@@ -20,7 +20,7 @@ export interface Point {
   y: number;
 }
 
-/** One advance: the entries from an `intent` up to the next one. */
+/** One advance: the entries that share an `advance` (`docs/log.md`). */
 export interface Advance {
   entries: readonly LogEntry[];
   /** Whether any entry shows something happening; an advance without one has nothing to play. */
@@ -38,22 +38,30 @@ const PLAYABLE = new Set([
 ]);
 
 /**
- * Splits log entries (in seq order) into advances: each `intent` starts one
- * (`docs/log.md`: every advance has exactly one). Snapshots are dropped; entries
- * before the first intent form an advance of their own.
+ * Splits log entries (in seq order) into advances: the entries that share an
+ * `advance` are one (`docs/log.md`). An advance holds an `intent` for every mob
+ * turn decided inside it, so intents don't mark where one ends; only entries
+ * stored before `advance` existed are split at each intent. Snapshots are
+ * dropped; entries before the first boundary form an advance of their own.
  */
 export function splitAdvances(entries: readonly LogEntry[]): Advance[] {
   const groups: LogEntry[][] = [];
+  let previous: LogEntry | undefined;
   for (const entry of entries) {
     if (entry.kind === 'snapshot') continue;
-    const last = groups[groups.length - 1];
-    if (entry.kind === 'intent' || last === undefined) groups.push([entry]);
-    else last.push(entry);
+    if (previous === undefined || startsAdvance(entry, previous)) groups.push([entry]);
+    else groups[groups.length - 1]!.push(entry);
+    previous = entry;
   }
   return groups.map((group) => ({
     entries: group,
     playable: group.some((entry) => PLAYABLE.has(entry.kind)),
   }));
+}
+
+function startsAdvance(entry: LogEntry, previous: LogEntry): boolean {
+  if (entry.advance !== undefined && previous.advance !== undefined) return entry.advance !== previous.advance;
+  return entry.kind === 'intent';
 }
 
 /** How far through an advance started at `startedAt`, 0 to 1. Wall time is passed in, never read. */

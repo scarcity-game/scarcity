@@ -92,6 +92,21 @@ describe('advances', () => {
     expect(splitAdvances([])).toEqual([]);
     expect(splitAdvances([snap])).toEqual([]);
   });
+
+  it('are the entries that share an advance, however many mob turns were decided inside it', () => {
+    const tag = (entry: ReturnType<typeof logEntry>, advance: number) => ({ ...entry, advance });
+    const playerIntent = tag(intent(10), 20);
+    const playerStep = tag(logEntry('action-start', 10, { resource: ORBITER }), 20);
+    const ratIntent = tag(intent(10.5, RAT), 20);
+    const ratStep = tag(logEntry('action-start', 10.5, { resource: RAT }), 20);
+    const goblinIntent = tag(intent(11, GOBLIN), 20);
+    const next = tag(intent(12), 25);
+    const advances = splitAdvances([playerIntent, playerStep, ratIntent, ratStep, goblinIntent, next]);
+    expect(advances.map((a) => a.entries)).toEqual([
+      [playerIntent, playerStep, ratIntent, ratStep, goblinIntent],
+      [next],
+    ]);
+  });
 });
 
 describe('motions overlap on the timeline (#539)', () => {

@@ -1,6 +1,8 @@
 package com.pessimisticit.scarcity.world.db;
 
 import com.pessimisticit.scarcity.world.engine.LogEntry;
+import tools.jackson.databind.node.JsonNodeFactory;
+import tools.jackson.databind.node.ObjectNode;
 import java.sql.Array;
 import java.sql.PreparedStatement;
 import java.sql.Timestamp;
@@ -24,8 +26,16 @@ final class LogTable {
         this.retention = retention;
     }
 
+    /**
+     * Appends one advance's entries (or a new log's first snapshot), in seq order. Each body gets {@code advance},
+     * the seq of the first of them (docs/log.md, "An entry"), so a reader can tell where one advance ends.
+     */
     void append(String areaId, Instant wallTime, List<LogEntry> entries) {
+        if (entries.isEmpty()) {
+            return;
+        }
         Timestamp ts = Timestamp.from(wallTime);
+        long advance = entries.getFirst().seq();
         jdbc.batchUpdate("INSERT INTO area_log (area_id, seq, game_time, wall_time, kind, cause, root, resource, body) "
                 + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?::jsonb)", entries, entries.size(), (ps, e) -> {
                     ps.setString(1, areaId);
@@ -36,8 +46,15 @@ final class LogTable {
                     ps.setObject(6, e.cause(), Types.BIGINT);
                     ps.setLong(7, e.root());
                     ps.setString(8, e.resource());
-                    ps.setString(9, e.bodyJson().toString());
+                    ps.setString(9, body(advance, e).toString());
                 });
+    }
+
+    private static ObjectNode body(long advance, LogEntry entry) {
+        ObjectNode body = JsonNodeFactory.instance.objectNode();
+        body.put("advance", advance);
+        body.setAll(entry.bodyJson());
+        return body;
     }
 
     void saveHead(String areaId, long lastSeq, Instant lastSnapshotAt) {
