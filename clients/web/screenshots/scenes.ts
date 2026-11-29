@@ -1,6 +1,7 @@
 // The scenes. To add one, add an entry: a name and a `show` function that
 // brings the page into the state to photograph (the area view is already open).
 import type { Page } from '@playwright/test';
+import { socketControl } from './mock.ts';
 import {
   AREA,
   BEDROCK_WALL,
@@ -150,6 +151,24 @@ async function clientTab(page: Page): Promise<void> {
   await showMessages(page);
 }
 
+// The socket dropped (1012, a drain) and the retries are refused: one ws-error message, no recovery.
+async function lostConnection(page: Page): Promise<void> {
+  socketControl.refuse = true;
+  // Strict mode in dev opens a first socket that is already stopped; close them all.
+  await Promise.all(socketControl.sockets.map((socket) => socket.close({ code: 1012 })));
+  await page.getByRole('tab', { name: 'Client' }).click();
+  await page.getByText(/subscriptions socket closed/).waitFor();
+  await showMessages(page);
+}
+
+// A request the server refused (the wait intent: 409), then its message in the Client tab.
+async function failedRequest(page: Page): Promise<void> {
+  await waitRefused(page);
+  await page.getByRole('tab', { name: 'Client' }).click();
+  await page.getByText(/POST \/api\/world\/intents/).waitFor();
+  await showMessages(page);
+}
+
 // Hovers the first log entry that names an entity: its mark gets the dashed ring.
 async function hoverLog(page: Page): Promise<void> {
   await showEverything(page);
@@ -248,6 +267,13 @@ export const scenes: Scene[] = [
   { name: 'messages', show: showMessages },
   { name: 'messages-all', show: showEverything },
   { name: 'messages-client', show: clientTab },
+  { name: 'messages-client-lost', show: lostConnection },
+  {
+    name: 'messages-client-failed',
+    path: `${ARENA_BASE}00`,
+    title: 'Arena',
+    show: failedRequest,
+  },
   { name: 'selected', show: (page) => mark(page, MOUSE).click() },
   { name: 'select-mouse-centre', show: pressMouseCentre },
   { name: 'stairs-selected', show: (page) => stairsSelected(page, STAIRS, 'link') },
