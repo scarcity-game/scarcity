@@ -48,11 +48,7 @@ class ApplyChildrenTest extends AbstractDbTest {
         assertThat(value(store.get(area).orElseThrow())).isEqualTo(20.5);
 
         // Assert created resources have correct version and parentVersion
-        assertThat(result.created()).hasSize(2);
-        assertThat(result.created().get(0).version()).isEqualTo(1);
-        assertThat(result.created().get(0).parentVersion()).isEqualTo(initialVersion + 1);
-        assertThat(result.created().get(1).version()).isEqualTo(1);
-        assertThat(result.created().get(1).parentVersion()).isEqualTo(initialVersion + 1);
+        assertCreatedAtVersionOne(result, initialVersion + 1);
 
         // Assert deleted resources no longer exist
         assertThat(store.get(ent1)).isEmpty();
@@ -88,11 +84,7 @@ class ApplyChildrenTest extends AbstractDbTest {
         assertThat(result.children()).containsExactly(newEnt1.id(), newEnt2.id());
 
         // Assert created resources have correct version and parentVersion
-        assertThat(result.created()).hasSize(2);
-        assertThat(result.created().get(0).version()).isEqualTo(1);
-        assertThat(result.created().get(0).parentVersion()).isEqualTo(initialVersion + 1);
-        assertThat(result.created().get(1).version()).isEqualTo(1);
-        assertThat(result.created().get(1).parentVersion()).isEqualTo(initialVersion + 1);
+        assertCreatedAtVersionOne(result, initialVersion + 1);
     }
 
     @Test
@@ -213,5 +205,14 @@ class ApplyChildrenTest extends AbstractDbTest {
         assertThatThrownBy(() -> tx.execute(s -> store.applyChildren(newArea.id(), List.of(),
                 List.of(), resource(ResourceKind.AREA, 1).withId(newArea.id()))))
                 .isInstanceOf(ResourceNotFoundException.class);
+    }
+
+    /** Two created resources, each at version 1, whose parent is at {@code parentVersion}. */
+    private static void assertCreatedAtVersionOne(ChildrenWrite result, long parentVersion) {
+        assertThat(result.created()).hasSize(2);
+        assertThat(result.created().get(0).version()).isEqualTo(1);
+        assertThat(result.created().get(0).parentVersion()).isEqualTo(parentVersion);
+        assertThat(result.created().get(1).version()).isEqualTo(1);
+        assertThat(result.created().get(1).parentVersion()).isEqualTo(parentVersion);
     }
 }
