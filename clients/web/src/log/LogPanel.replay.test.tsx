@@ -1,7 +1,10 @@
 import { fireEvent, render } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { throwEntries } from '../replay/throwFixture.ts';
 import { LogPanel } from './LogPanel.tsx';
+import { showEveryMessage } from '../test/showEveryMessage.ts';
+
+beforeEach(showEveryMessage);
 
 describe('LogPanel in replay mode', () => {
   it('marks the current entry, expands its tree and scrolls to it (without using scrollIntoView)', () => {

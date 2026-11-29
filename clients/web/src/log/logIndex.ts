@@ -25,3 +25,38 @@ export function buildLogIndex(entries: readonly LogEntry[]): LogIndex {
   }
   return { rows, rowOfSeq, names };
 }
+
+/** What an entry without `category`, `type` or `level` reads as (docs/log.md, "Messages"). */
+export const DEFAULT_CATEGORY = 'game';
+export const DEFAULT_TYPE = 'event';
+export const DEFAULT_LEVEL = 2;
+
+export const categoryOf = (entry: LogEntry): string => entry.category ?? DEFAULT_CATEGORY;
+export const levelOf = (entry: LogEntry): number => entry.level ?? DEFAULT_LEVEL;
+
+export interface MessageFilter {
+  category: string;
+  minLevel: number;
+  /** Shown whatever their level: entries the player went to by a cause link. */
+  revealed: ReadonlySet<number>;
+  /** The replay's entry, shown whatever its level. */
+  currentSeq: number | null;
+}
+
+/** The rows of one category at or above a minimum level, and how many the category has in all. */
+export interface FilteredIndex {
+  index: LogIndex;
+  total: number;
+}
+
+/** The index of a tab: its category's rows from `minLevel` up (plus revealed ones); names are kept. */
+export function filterIndex(full: LogIndex, filter: MessageFilter): FilteredIndex {
+  const inCategory = full.rows.filter((entry) => categoryOf(entry) === filter.category);
+  const shown = (entry: LogEntry) =>
+    levelOf(entry) >= filter.minLevel ||
+    filter.revealed.has(entry.seq) ||
+    entry.seq === filter.currentSeq;
+  const rows = inCategory.filter(shown);
+  const rowOfSeq = new Map(rows.map((entry, row) => [entry.seq, row]));
+  return { index: { rows, rowOfSeq, names: full.names }, total: inCategory.length };
+}

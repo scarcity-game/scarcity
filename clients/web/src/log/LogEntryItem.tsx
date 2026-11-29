@@ -1,4 +1,4 @@
-import type { KeyboardEvent, MouseEvent } from 'react';
+import type { CSSProperties, KeyboardEvent, MouseEvent } from 'react';
 import {
   contactPartner,
   describe,
@@ -10,6 +10,8 @@ import {
   formatLogTime,
   reportedDraw,
 } from './format.ts';
+import { messageColours, type MessageCategory } from '../prefs/messages.ts';
+import { DEFAULT_TYPE, categoryOf, levelOf } from './logIndex.ts';
 import type { LogEntry } from './types.ts';
 
 /** What every entry of the log needs to render and react. */
@@ -67,7 +69,9 @@ function LogDraws({ entry }: { entry: LogEntry }) {
   return (
     <ul className="log-draws">
       {reported !== null && (
-        <li className="log-draw log-draw-reported" title={exactDraw(reported)}>{drawText({ ...reported, for: 'reported' })}</li>
+        <li className="log-draw log-draw-reported" title={exactDraw(reported)}>
+          {drawText({ ...reported, for: 'reported' })}
+        </li>
       )}
       {entry.draws.map((draw, i) => (
         <li key={i} className="log-draw" title={exactDraw(draw)}>
@@ -100,14 +104,21 @@ function LogEntryHead({ entry, view }: { entry: LogEntry; view: EntryView }) {
   const entityId = entityOf(entry);
   return (
     <>
-      <span className="log-time" title={exactLogTime(entry.time)}>{formatLogTime(entry.time)}</span>{' '}
+      <span className="log-level" title={`Level ${levelOf(entry)} of 11`}>
+        L{levelOf(entry)}
+      </span>{' '}
+      <span className="log-time" title={exactLogTime(entry.time)}>
+        {formatLogTime(entry.time)}
+      </span>{' '}
       <span className="log-kind">{entry.kind}</span>{' '}
       {entityId !== null && (
         <>
           <LogName entityId={entityId} view={view} />{' '}
         </>
       )}
-      <span className="log-what" title={exactDetail(entry)}>{describe(entry)}</span>
+      <span className="log-what" title={exactDetail(entry)}>
+        {describe(entry)}
+      </span>
     </>
   );
 }
@@ -181,6 +192,15 @@ function LogActedUpon({ entry, view }: { entry: LogEntry; view: EntryView }) {
   );
 }
 
+/** The row's colours: its type's, from the preferences (the level is also written out, never colour alone). */
+function rowStyle(entry: LogEntry): CSSProperties {
+  const { fg, bg } = messageColours(
+    categoryOf(entry) as MessageCategory,
+    entry.type ?? DEFAULT_TYPE,
+  );
+  return { color: fg, backgroundColor: bg };
+}
+
 export function LogEntryItem({ entry, view }: { entry: LogEntry; view: EntryView }) {
   const { currentSeq, onSelect, onHighlight } = view;
   return (
@@ -188,6 +208,8 @@ export function LogEntryItem({ entry, view }: { entry: LogEntry; view: EntryView
       className={entry.seq === currentSeq ? 'log-entry log-current' : 'log-entry'}
       data-seq={entry.seq}
       data-kind={entry.kind}
+      data-level={levelOf(entry)}
+      style={rowStyle(entry)}
       tabIndex={0}
       aria-current={entry.seq === currentSeq ? 'true' : undefined}
       {...selectHandlers(entry.seq, onSelect)}

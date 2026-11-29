@@ -62,6 +62,59 @@ button.log-name {
 
 .log-entry {
   overflow-wrap: anywhere;
+  padding: 0.1rem 0.35rem;
+  margin-bottom: 1px;
+}
+
+.log-level {
+  font-variant-numeric: tabular-nums;
+  font-weight: bold;
+  font-size: 0.75rem;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  padding: 0 0.25rem;
+}
+
+.messages-tabs {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.messages-tabs button {
+  font: inherit;
+  padding: 0.15rem 0.7rem;
+  border: 1px solid currentColor;
+  border-bottom: none;
+  border-radius: 4px 4px 0 0;
+  background: none;
+  color: inherit;
+  opacity: 0.7;
+  cursor: pointer;
+}
+
+.messages-tabs button[aria-selected='true'] {
+  opacity: 1;
+  font-weight: bold;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+
+.messages-tabpanel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.messages-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.2rem 0;
+  font-size: 0.85rem;
+}
+
+.messages-toolbar select {
+  margin-left: 0.4rem;
 }
 
 .log-entry:hover,
@@ -85,7 +138,8 @@ button.log-name {
 
 .log-current {
   outline: 2px solid currentColor;
-  background: color-mix(in srgb, currentColor 12%, transparent);
+  outline-offset: -2px;
+  font-weight: 600;
 }
 
 .log-entry[tabindex] {

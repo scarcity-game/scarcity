@@ -150,7 +150,20 @@ const interrupted: LogEntry = {
   changes: [snapshotChange(HUMANOID, { ...humanoidState, position: stoppedAt, hp: 19 })].map((c) => ({ ...c, op: 'changed' as const, version: 7 })),
 };
 
-export const log: LogEntry[] = [snapshot, ...throwEntries, walk, walkOn, bite, interrupted];
+// What world writes on each entry (docs/log.md, "Messages"): the type and level by kind and action.
+function withMessage(entry: LogEntry): LogEntry {
+  const action = entry.actionInProgress?.type;
+  let type = 'event';
+  let level = 2;
+  if (entry.kind === 'snapshot') [type, level] = ['snapshot', 0];
+  else if (entry.kind === 'intent') [type, level] = ['intent', 4];
+  else if (entry.loggedEffect?.type === 'damage') [type, level] = ['damage', 7];
+  else if (action === 'step') [type, level] = ['movement', 3];
+  else if (action === 'wait') [type, level] = ['wait', 1];
+  return { ...entry, category: 'game', type, level };
+}
+
+export const log: LogEntry[] = [snapshot, ...throwEntries, walk, walkOn, bite, interrupted].map(withMessage);
 
 /** A second game holding only `area`: its game page lists the one area. */
 export const SOLO_GAME = 'game:00000000-0000-4000-8000-000000000002';

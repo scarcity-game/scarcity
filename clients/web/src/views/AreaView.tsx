@@ -477,8 +477,8 @@ function LogSection(props: LogSectionProps) {
   const { player, state } = replay;
   return (
     <div className="area-log">
-      <h2>Log</h2>
-      {logError && <p className="form-error">Log: {logError}</p>}
+      <h2>Messages</h2>
+      {logError && <p className="form-error">Messages: {logError}</p>}
       <LogPanel
         entries={player !== null ? player.replay.entries : logEntries}
         resources={view}

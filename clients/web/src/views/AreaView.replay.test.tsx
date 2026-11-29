@@ -4,6 +4,9 @@ import { AREA, PEBBLE, PILLAR, throwEntries, throwSnapshot } from '../replay/thr
 import { ALICE, json, mockApi, storeTestSession } from '../test/mockApi.ts';
 import { renderAt } from '../test/renderAt.tsx';
 import { StubWebSocket } from '../test/stubWebSocket.ts';
+import { showEveryMessage } from '../test/showEveryMessage.ts';
+
+beforeEach(showEveryMessage);
 
 const GAME = 'game:00000000-0000-4000-8000-000000000001';
 const ORBITER = 'entity:00000000-0000-4000-8000-000000000004';

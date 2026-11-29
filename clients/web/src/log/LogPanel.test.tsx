@@ -1,8 +1,11 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi, beforeEach } from 'vitest';
 import type { Resource } from '../resources/cache.ts';
 import { LogPanel } from './LogPanel.tsx';
 import type { LogDraw, LogEntry } from './types.ts';
+import { showEveryMessage } from '../test/showEveryMessage.ts';
+
+beforeEach(showEveryMessage);
 
 const ORBITER = 'entity:00000000-0000-4000-8000-000000000004';
 const PILLAR = 'entity:00000000-0000-4000-8000-000000000003';
