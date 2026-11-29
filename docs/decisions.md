@@ -18,6 +18,20 @@ idle), interest management and fog of war, deltas in patches, Redis Streams
 for fan-out, area leases across `world` instances, and services that control NPCs at different levels of intelligence through
 the same intents API.
 
+## 2026-11-29: blood is a few splats, varied by id and drawn translucent (#541, #544)
+Direction from the human: 3-5 splat sprites, some transparency, small colour shifts between splats, so many
+splats in one spot look messy without unique shapes, and those under the top one still show.
+- **Few shapes, many looks.** One decal sheet (`splatter`) of 4 splats. A stain's id picks the splat, its size,
+  stretch, mirror and a small colour shift; its **`direction`** (now kept on `Stain`, the way `bleed` drew the
+  blood flying) turns it, so the splats of a fight fan away from the blows.
+- **Overlap shows through an edge and opacity.** Each splat has a darker edge and middle (`outline`), and is
+  drawn at its stage's opacity as a whole. Splats over each other build up, and the edges of those under show
+  through. Plain alpha, not `multiply`: on the dark floor multiply makes blood black.
+- **The stage is data** (`sprites.json` `stains`): a colour per `bloodColor`, and per stage a tint, an edge
+  and an opacity. Fresh blood is bright, dried blood darker and browner, a bloodstain faded.
+- **Fresh blood lies on old**: stains go under everything, the oldest stage lowest. Blood on a wall lies along
+  the wall's face, flattened.
+
 ## 2026-11-29: a corpse is drawn from the dead creature's category, in poses of its own (#541, #544)
 Direction from the human: 2-3 dead poses per body category, turned by the client, tinted green-grey as they rot,
 and 2-3 skeleton poses for creatures with internal skeletons.

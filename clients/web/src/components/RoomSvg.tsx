@@ -2,9 +2,10 @@ import { useId, type KeyboardEvent, type MouseEvent, type PointerEvent } from 'r
 import type { MoveOverlay as Move } from '../game/control/useMoveMode.ts';
 import { nameOf } from '../inspector/facts.ts';
 import type { Resource } from '../resources/cache.ts';
-import { drawnRadius } from '../sprites/choice.ts';
+import { drawnRadius, phaseOf } from '../sprites/choice.ts';
 import { EntitySprite } from '../sprites/Sprite.tsx';
 import { manifest } from '../sprites/manifest.ts';
+import { wallTurnAt } from '../sprites/stain.ts';
 import { FloorCells } from './FloorCells.tsx';
 import { PREFS } from '../prefs/catalogue.ts';
 import { usePreference } from '../prefs/store.ts';
@@ -120,10 +121,12 @@ interface EntityMarkProps {
   flags: RingFlags;
   events: RoomEvents;
   actedUpon?: ReadonlyMap<string, string>;
+  /** For a stain on a wall: the screen angle of the wall's face. */
+  wallTurn?: number;
 }
 
 /** A mark: no label (#79); its name is its accessible name, and the entity panel shows the rest. */
-function EntityMark({ entity, pos, flags, events, actedUpon }: EntityMarkProps) {
+function EntityMark({ entity, pos, flags, events, actedUpon, wallTurn }: EntityMarkProps) {
   const { x, y } = toSvg(pos);
   return (
     <g
@@ -137,7 +140,7 @@ function EntityMark({ entity, pos, flags, events, actedUpon }: EntityMarkProps) 
       aria-pressed={flags.selected}
       {...markHandlers(entity.id, events)}
     >
-      <EntitySprite entity={entity} actedUpon={actedUpon} x={x} y={y} />
+      <EntitySprite entity={entity} actedUpon={actedUpon} x={x} y={y} wallTurn={wallTurn} />
       <Rings x={x} y={y} r={drawnRadius(entity.radius)} flags={flags} />
     </g>
   );
@@ -377,15 +380,30 @@ function PolygonMark({ entity, polygon, fill, flags, events }: PolygonMarkProps)
 
 /**
  * Entities others may stand on or over (`overlap`: a corpse, a stain, stairs) first, so the marks of those
- * standing there are drawn over them; otherwise in the given order.
+ * standing there are drawn over them; otherwise in the given order. Stains go under everything else, the
+ * oldest stage lowest (fresh blood lies on old stains), and within a stage in an order their ids pick.
  */
 export function underFirst(entities: readonly Resource[]): Resource[] {
-  return [...entities.filter((e) => e.overlap === true), ...entities.filter((e) => e.overlap !== true)];
+  const stages = Object.keys(manifest.stains.stages);
+  const stageOf = (e: Resource) => (typeof e.prototype === 'string' ? stages.indexOf(e.prototype) : -1);
+  const stains = entities
+    .filter((e) => stageOf(e) >= 0)
+    .sort((a, b) => stageOf(b) - stageOf(a) || phaseOf(a.id, 0x7fffffff) - phaseOf(b.id, 0x7fffffff));
+  const rest = entities.filter((e) => stageOf(e) < 0);
+  return [...stains, ...rest.filter((e) => e.overlap === true), ...rest.filter((e) => e.overlap !== true)];
+}
+
+/** For a stain `on` a wall: the screen angle of the wall's face nearest it, to draw it along. */
+function wallTurnOf(entity: Resource, pos: Point, byId: ReadonlyMap<string, Resource>, cells?: Cells): number | undefined {
+  const wall = typeof entity.on === 'string' ? byId.get(entity.on) : undefined;
+  const polygon = wall === undefined ? null : polygonOf(wall, cells);
+  return polygon ? wallTurnAt(pos, polygon) : undefined;
 }
 
 function RoomMarks(props: RoomSvgProps) {
   const { entities, cells, actedUpon, onSelect, onHover } = props;
   const events: RoomEvents = { onSelect, onHover };
+  const byId = new Map(entities.map((e) => [e.id, e]));
   return underFirst(entities).map((entity) => {
     const pos = pointOf(entity);
     // A wall is its cell's polygon: never a disc, even while its cell is not loaded.
@@ -398,6 +416,7 @@ function RoomMarks(props: RoomSvgProps) {
         flags={flagsOf(entity.id, props)}
         actedUpon={actedUpon}
         events={events}
+        wallTurn={wallTurnOf(entity, pos, byId, cells)}
       />
     );
   });

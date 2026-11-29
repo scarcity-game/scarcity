@@ -235,3 +235,91 @@ export const graveyard = {
   ...{ id: GRAVEYARD, resourceKind: 'area', version: 1, children: graveyardEntities.map((e) => e.id) },
   ...{ name: 'Graveyard', time: 900, depth: 1 },
 };
+
+// A battlefield (#544): blood of a fight (docs/resources.md, "Stains") in a walled room. A fresh fight by the east
+// wall: a goblin struck a wild dog many times, the blood flew away from the blows, some onto the wall; an old fight
+// in the west, only stains and dried blood round a rotten corpse; blue and green blood; the goblin stands on blood.
+export const BATTLEFIELD = 'area:00000000-0000-4000-8000-000000000600';
+const fieldId = (n: number) => `entity:00000000-0000-4000-8000-000000000${String(600 + n)}`;
+const fieldWalls = wallsOf(40, 40, [
+  ['north wall', [-0.3, 4, 6.3, 4.3]],
+  ['south wall', [-0.3, -0.3, 6.3, 0]],
+  ['west wall', [-0.3, 0, 0, 4]],
+  ['east wall', [6, 0, 6.3, 4]],
+]);
+const EAST_FACE = 6;
+/** A seeded random source (mulberry32), so the screenshots stay the same. */
+function seeded(seed: number) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(a ^ (a >>> 15), a | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+type Fight = { from: { x: number; y: number }; at: { x: number; y: number }; spread: number; stages: string[]; bloodColor: string; reach?: number };
+let stainNo = 0;
+/** Blood of `fight`: one stain per stage listed, flown from the blow through the target, onto the east wall when it reaches it. */
+function bloodOf({ from, at, spread, stages, bloodColor, reach: far = 0.7 }: Fight, rng: () => number) {
+  const line = Math.atan2(at.y - from.y, at.x - from.x);
+  return stages.map((stage) => {
+    const direction = line + (rng() - 0.5) * 2 * spread;
+    const reach = 0.2 + rng() * far;
+    let position = { x: at.x + Math.cos(direction) * reach, y: at.y + Math.sin(direction) * reach };
+    let on: string | undefined;
+    if (position.x > EAST_FACE) {
+      const t = (EAST_FACE - at.x) / Math.cos(direction);
+      position = { x: EAST_FACE, y: at.y + Math.sin(direction) * t };
+      on = fieldWalls[3]!.id;
+    }
+    stainNo += 1;
+    const name = { blood: 'blood', 'dried-blood': 'dried blood', bloodstain: 'bloodstain' }[stage];
+    return entity(fieldId(stainNo), {
+      entityKind: 'fixed', prototype: stage, name, bloodColor, direction, position, radius: 0.06 + rng() * 0.1,
+      overlap: true, damageable: false, ...(on ? { on } : {}),
+    });
+  });
+}
+const rng = seeded(544);
+const fresh = (n: number) => Array.from({ length: n }, (_, i) => (i % 3 === 2 ? 'dried-blood' : 'blood'));
+const stained = (n: number) => Array.from({ length: n }, (_, i) => (i % 3 === 0 ? 'dried-blood' : 'bloodstain'));
+const fieldStains = [
+  ...bloodOf({ from: { x: 3.9, y: 2.1 }, at: { x: 5, y: 2.1 }, spread: 0.8, stages: fresh(22), bloodColor: 'red', reach: 1.1 }, rng),
+  ...bloodOf({ from: { x: 5.2, y: 2.2 }, at: { x: 4.6, y: 2.1 }, spread: 0.6, stages: fresh(5), bloodColor: 'red' }, rng),
+  ...bloodOf({ from: { x: 0.6, y: 3.2 }, at: { x: 1.5, y: 1.4 }, spread: Math.PI, stages: stained(18), bloodColor: 'red' }, rng),
+  ...bloodOf({ from: { x: 2.2, y: 0.6 }, at: { x: 2.9, y: 3.1 }, spread: 0.4, stages: fresh(6), bloodColor: 'blue' }, rng),
+  ...bloodOf({ from: { x: 4.2, y: 0.4 }, at: { x: 4.4, y: 0.9 }, spread: 0.6, stages: fresh(5), bloodColor: 'green' }, rng),
+];
+/** A fresh red stain on the east wall, to select. */
+export const WALL_BLOOD = fieldStains.find((e) => (e as { on?: string }).on !== undefined)!.id;
+// The goblin of the fresh fight, standing on blood.
+const FIELD_GOBLIN = fieldId(90);
+export const battlefieldEntities = [
+  ...fieldWalls.map((w) => entity(w.id, w.state)),
+  entity(FIELD_GOBLIN, { entityKind: 'mob', prototype: 'goblin', name: 'goblin', position: { x: 4.45, y: 2.1 }, radius: 0.25, mass: 40000, overlap: false, damageable: true, hp: 8 }),
+  ...fieldStains,
+  entity(fieldId(91), { entityKind: 'fixed', prototype: 'corpse', name: 'wild dog corpse', of: 'wild-dog', bones: true, position: { x: 5.05, y: 2.1 }, radius: 0.22, mass: 1000, overlap: true, damageable: false }),
+  entity(fieldId(92), { entityKind: 'fixed', prototype: 'rotten-corpse', name: 'rotten goblin corpse', of: 'goblin', bones: true, position: { x: 1.5, y: 1.4 }, radius: 0.25, mass: 1000, overlap: true, damageable: false }),
+];
+export const battlefieldCells = fieldWalls.map((w) => w.cell);
+export const battlefield = {
+  ...{ id: BATTLEFIELD, resourceKind: 'area', version: 1, children: [...battlefieldEntities.map((e) => e.id), ...battlefieldCells.map((c) => c.id)] },
+  ...{ name: 'Battlefield', time: 900, depth: 1 },
+};
+
+// The battlefield's log: the goblin's last blow on the wild dog, the blood it splattered, the dog's death, and an
+// older stain drying (docs/action-types.md, "Blood", "Ageing").
+const DOG = fieldId(93);
+const fieldEntry = (seq: number, [type, target]: [string, string], result: unknown, time = 895): LogEntry => ({
+  ...{ seq, area: BATTLEFIELD, time, kind: 'effect', cause: null, root: seq, resource: null, draws: [], changes: [] },
+  loggedEffect: { type, params: { target } },
+  result,
+});
+const wallStain = fieldStains.find((e) => (e as { on?: string }).on !== undefined)! as unknown as { id: string; on: string; position: { x: number; y: number } };
+export const battlefieldLog: LogEntry[] = [
+  fieldEntry(1, ['next-stage', fieldStains[30]!.id], { from: 'blood', into: 'dried-blood', lasts: 356.2 }, 880),
+  fieldEntry(2, ['damage', DOG], { hpBefore: 3.1, hpAfter: 0 }),
+  fieldEntry(3, ['bleed', DOG], { threshold: 0.27, gap: 0.73, blood: wallStain.id, on: wallStain.on, at: wallStain.position, lasts: 101.4 }),
+  fieldEntry(4, ['die', DOG], { corpse: fieldId(91), lasts: 196.5 }),
+].map((e) => ({ ...e, category: 'game', type: e.loggedEffect?.type === 'die' ? 'death' : 'event', level: e.loggedEffect?.type === 'die' ? 6 : 2 }));

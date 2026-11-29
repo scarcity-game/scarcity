@@ -75,7 +75,7 @@ public final class Bleed implements Effect<Bleed.Params> {
     public record Skipped(String skipped) {
     }
 
-    private record Spray(Position at, String wall) {
+    private record Spray(Position at, double direction, String wall) {
     }
 
     @Override
@@ -110,7 +110,7 @@ public final class Bleed implements Effect<Bleed.Params> {
         double radius = ctx.draw("radius", Draws.vary(ctx.random(),
                 creature.radius() * (SIZE_BASE + SIZE_GROWTH * gap), Draws.VARIATION)).value();
         BloodColor color = creature.bloodColor().orElseThrow();
-        String blood = ctx.create(ctx.areaId(), Stain.at(Stain.BLOOD, color, spray.at(), radius, spray.wall()));
+        String blood = ctx.create(ctx.areaId(), Stain.at(Stain.BLOOD, color, spray.at(), radius, spray.direction(), spray.wall()));
         double lasts = Ageing.of(Stain.BLOOD).map(a -> Age.start(ctx, blood, a)).orElse(0.0);
         ctx.result(new Splatter(threshold, gap, blood, spray.wall(), spray.at(), lasts));
     }
@@ -127,11 +127,11 @@ public final class Bleed implements Effect<Bleed.Params> {
         Position edge = RayCast.along(centre, dx, dy, target.radius());
         RayCast.Hit hit = RayCast.first(ctx, edge, dx, dy, 0.0, params.target());
         if (hit.t() > distance) {
-            return new Spray(RayCast.along(edge, dx, dy, distance), null);
+            return new Spray(RayCast.along(edge, dx, dy, distance), direction, null);
         }
         Position at = RayCast.along(edge, dx, dy, Math.max(0.0, hit.t()));
         boolean wall = Material.WALL.equals(ctx.peek(hit.entity()).prototype());
-        return new Spray(at, wall ? hit.entity() : null);
+        return new Spray(at, direction, wall ? hit.entity() : null);
     }
 
     /** The spray's direction: a gaussian about the line from {@code from} through the target, or uniform. */

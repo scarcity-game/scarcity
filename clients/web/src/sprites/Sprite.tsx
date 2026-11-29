@@ -14,6 +14,7 @@ import {
   type Look,
   type RemainsLook,
 } from './choice.ts';
+import type { StainLook } from './stain.ts';
 import { reportGap } from './gaps.ts';
 import {
   manifest,
@@ -181,6 +182,24 @@ function RemainsSprite({ entity, remains, x, y }: { entity: Resource; remains: R
   );
 }
 
+/**
+ * A stain: its splat, turned and scaled on each axis, at its stage's opacity (on the whole group, so a splat's
+ * own parts never darken each other where they overlap; splats over each other do, and their edges show through).
+ */
+function StainSprite({ stain, x, y }: { stain: StainLook; x: number; y: number }) {
+  return (
+    <g
+      className="sprite sprite-stain"
+      pointerEvents="none"
+      opacity={stain.opacity}
+      transform={`translate(${x} ${y}) rotate(${stain.turn}) scale(${stain.scaleX} ${stain.scaleY})`}
+      style={coloursStyle(stain.colours)}
+    >
+      <use href={`#${stain.frame}`} {...BOX} />
+    </g>
+  );
+}
+
 interface EntitySpriteProps {
   entity: Resource;
   /** Entities that are the target of an effect in the advance on screen, each to the effect's type. */
@@ -188,6 +207,8 @@ interface EntitySpriteProps {
   /** Where it is drawn: SVG coordinates of its centre (world units, y flipped). */
   x: number;
   y: number;
+  /** For a stain on a wall: the screen angle of the wall's face, to draw it along (`wallTurnAt`). */
+  wallTurn?: number;
 }
 
 /**
@@ -197,14 +218,15 @@ interface EntitySpriteProps {
  * `<use>`s are rebuilt at every animation frame, and a press on a node that goes before the release
  * is never a click (#393); the hit disc is the one stable target.
  */
-export function EntitySprite({ entity, actedUpon, x, y }: EntitySpriteProps) {
-  const look = lookOf(entity, manifest, reportGap);
+export function EntitySprite({ entity, actedUpon, x, y, wallTurn }: EntitySpriteProps) {
+  const look = lookOf(entity, manifest, reportGap, wallTurn);
   const radius = drawnRadius(entity.radius);
   return (
     <>
       <circle className="sprite-hit" cx={x} cy={y} r={radius} fill="transparent" />
       {look.kind === 'disc' && <Disc x={x} y={y} radius={radius} color={look.color} />}
       {look.kind === 'remains' && <RemainsSprite entity={entity} remains={look.remains} x={x} y={y} />}
+      {look.kind === 'stain' && <StainSprite stain={look.stain} x={x} y={y} />}
       {look.kind === 'sprite' && <PlayingSprite entity={entity} look={look} actedUpon={actedUpon} x={x} y={y} />}
     </>
   );
@@ -226,6 +248,11 @@ export function SpriteIcon({ entity, size = 40 }: { entity: Resource; size?: num
       {look.kind === 'remains' && (
         <g style={coloursStyle(look.remains.colours)}>
           <use href={`#${look.remains.frame}`} {...BOX} />
+        </g>
+      )}
+      {look.kind === 'stain' && (
+        <g style={coloursStyle(look.stain.colours)} opacity={look.stain.opacity}>
+          <use href={`#${look.stain.frame}`} {...BOX} />
         </g>
       )}
       {look.kind === 'sprite' && <IconUses look={look} />}

@@ -10,6 +10,7 @@ import {
   HUMANOID,
   MOUSE,
   ROTTEN_GOBLIN,
+  WALL_BLOOD,
   STAIRS,
   WALL,
 } from './fixtures.ts';
@@ -27,6 +28,8 @@ export interface Scene {
 export const AREA_PATH = `/games/00000000-0000-4000-8000-000000000001/areas/${AREA.slice('area:'.length)}`;
 const DIVE_PATH =
   '/games/00000000-0000-4000-8000-000000000001/areas/00000000-0000-4000-8000-000000000300';
+const BATTLEFIELD_PATH =
+  '/games/00000000-0000-4000-8000-000000000001/areas/00000000-0000-4000-8000-000000000600';
 const GRAVEYARD_PATH =
   '/games/00000000-0000-4000-8000-000000000001/areas/00000000-0000-4000-8000-000000000500';
 const ARENA_BASE =
@@ -102,6 +105,15 @@ async function zoomArena(page: Page, centre: boolean): Promise<void> {
   await page.mouse.wheel(0, -600);
   if (centre) await page.getByRole('button', { name: 'Centre', exact: true }).click();
   await page.mouse.move(box.x + 4, box.y + box.height - 4);
+}
+
+// Zooms in with the wheel at an entity's mark (the zoom keeps the point under the pointer), then moves off the marks.
+async function zoomAt(page: Page, id: string): Promise<void> {
+  const box = (await mark(page, id).boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.wheel(0, -300);
+  await page.waitForTimeout(300);
+  await page.mouse.move(4, 700);
 }
 
 // Selects the orbiter and follows it: the map centres on it.
@@ -293,6 +305,11 @@ export const scenes: Scene[] = [
   { name: 'arena', path: `${ARENA_BASE}00`, title: 'Arena', show: async () => {} },
   { name: 'remains', path: GRAVEYARD_PATH, title: 'Graveyard', show: async () => {} },
   { name: 'remains-selected', path: GRAVEYARD_PATH, title: 'Graveyard', show: (page) => mark(page, ROTTEN_GOBLIN).click() },
+  { name: 'blood', path: BATTLEFIELD_PATH, title: 'Battlefield', show: async () => {} },
+  { name: 'blood-log', path: BATTLEFIELD_PATH, title: 'Battlefield', show: showEverything },
+  { name: 'blood-zoomed', path: BATTLEFIELD_PATH, title: 'Battlefield', show: (page) => zoomAt(page, WALL_BLOOD) },
+  // Splats lie on each other, so the one on the wall is sent its click: a click at its place lands on the top one.
+  { name: 'blood-selected', path: BATTLEFIELD_PATH, title: 'Battlefield', show: (page) => mark(page, WALL_BLOOD).dispatchEvent('click') },
   {
     name: 'preferences',
     path: `${ARENA_BASE}00`,

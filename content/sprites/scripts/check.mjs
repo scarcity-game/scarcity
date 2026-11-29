@@ -24,6 +24,10 @@ const REDUCED_STATES = { stone: ['idle', 'moving'] };
  */
 const REMAINS_RULES = { dead: [2, 3], bones: [2, 3] };
 const REMAINS_SLOTS = new Set(['bone', 'outline']);
+/** A decal (a stain's splats) has one state, `splat`, of 3-4 frames the client picks one of (frameMs 0). */
+const SPLAT_FRAMES = [3, 4];
+/** The game's blood colours: the stains' `bloodColors` covers every one. */
+const BLOOD_COLORS = 'libs/world-model/src/main/java/com/pessimisticit/scarcity/world/model/BloodColor.java';
 /** Size caps per symbol: a sprite frame or overlay, and a pattern's one tile. A backstop against pasted-in art, not a style rule. */
 const MAX_FRAME_BYTES = 2 * 1024;
 const MAX_TILE_BYTES = 12 * 1024;
@@ -158,6 +162,14 @@ function checkStates(name, category) {
   const states = Object.keys(category.states);
   if (category.kind === 'static') {
     if (states.join() !== 'static' || category.states.static.frames.length !== 1) fail(`category ${name}: a static category has one state "static" with one frame`);
+    return;
+  }
+  if (category.kind === 'decal') {
+    const splat = category.states.splat;
+    const [min, max] = SPLAT_FRAMES;
+    if (states.join() !== 'splat' || splat.frames.length < min || splat.frames.length > max || splat.frameMs !== 0) {
+      fail(`category ${name}: a decal has one state "splat" of ${min}-${max} frames, frameMs 0`);
+    }
     return;
   }
   const expected = REDUCED_STATES[name] ?? Object.keys(STATE_RULES);
@@ -309,6 +321,27 @@ function checkRemains() {
 }
 
 /**
+ * Stains: the category is a decal; every blood colour of the game has a colour; every stage is a prototype; and
+ * every fixed prototype others stand on with no radius of its own (a mark, not a thing) is a stage or a remains.
+ */
+function checkStains() {
+  const { category, bloodColors, stages } = manifest.stains;
+  if (manifest.categories[category]?.kind !== 'decal') fail(`stains: category ${category} is not a decal category`);
+  const colours = [...readFileSync(join(repo, BLOOD_COLORS), 'utf8').matchAll(/@JsonProperty\("([a-z-]+)"\)/g)].map((m) => m[1]);
+  if (!colours.length) fail(`${BLOOD_COLORS}: no blood colours found`);
+  for (const c of colours) if (!bloodColors[c]) fail(`stains: blood colour ${c} has no colour in bloodColors`);
+  for (const c of Object.keys(bloodColors)) if (!colours.includes(c)) fail(`stains: bloodColors ${c} is not a blood colour of the game`);
+  const known = new Set(prototypeFiles.map(({ json }) => json.prototype));
+  for (const stage of Object.keys(stages)) if (!known.has(stage)) fail(`stains: stage ${stage}: no such prototype`);
+  for (const { dir, file, json } of prototypeFiles) {
+    const mark = json.entityKind === 'fixed' && json.overlap === true && json.radius === undefined;
+    if (mark && !stages[json.prototype] && !manifest.remains[json.prototype]) {
+      fail(`${dir}/${file}: a mark with no radius, but neither a stains stage nor a remains`);
+    }
+  }
+}
+
+/**
  * Every pattern a material names exists, and every material has a fallback in `materials` that is
  * one of its own patterns: a game with no `materialPatterns` draws it so.
  */
@@ -337,6 +370,7 @@ checkCoverage();
 checkMaterials();
 checkSlots();
 checkRemains();
+checkStains();
 
 if (problems.length) {
   console.error(problems.map((p) => `FAIL ${p}`).join('\n'));

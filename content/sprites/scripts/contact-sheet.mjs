@@ -2,7 +2,7 @@
 // Render it with `rsvg-convert -z 1 docs/contact-sheet.svg -o docs/contact-sheet.png`.
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { loadManifest, loadSheets, symbolBodies, composeFrame, root, shownAppearances, remainsLook } from './lib.mjs';
+import { loadManifest, loadSheets, symbolBodies, composeFrame, root, shownAppearances, remainsLook, stainLook } from './lib.mjs';
 
 const CELL = 72;
 const LABEL = 120;
@@ -39,16 +39,36 @@ function row(proto, appearance, y, ground) {
   return out;
 }
 
+/** A blood colour's stains: every splat at each stage, at the stage's opacity. */
+function stainRow(bloodColor, y, ground) {
+  const { category } = manifest.stains;
+  let out = `<text x="8" y="${y + 40}" fill="${ground.fg}" font-family="sans-serif" font-size="13">${bloodColor} blood</text>`;
+  let n = 0;
+  for (const stage of Object.keys(manifest.stains.stages)) {
+    const { appearance, opacity } = stainLook(manifest, bloodColor, stage);
+    manifest.categories[category].states.splat.frames.forEach((_, i) => {
+      out += `<g opacity="${opacity}">${sprite(appearance, 'splat', i, LABEL + SMALL + 40 + n * CELL, y + CELL / 2, 64)}</g>`;
+      n += 1;
+    });
+  }
+  return out;
+}
+
 const protos = shownAppearances(manifest);
+const bloods = Object.keys(manifest.stains.bloodColors);
+const rows = protos.length + bloods.length;
 const width = LABEL + SMALL + 20 + 19 * CELL;
-const height = GROUNDS.length * (protos.length * CELL + 30);
+const height = GROUNDS.length * (rows * CELL + 30);
 let body = '';
 GROUNDS.forEach((ground, g) => {
-  const top = g * (protos.length * CELL + 30);
-  body += `<rect x="0" y="${top}" width="${width}" height="${protos.length * CELL + 30}" fill="${ground.bg}"/>`;
-  body += `<text x="8" y="${top + 20}" fill="${ground.fg}" font-family="sans-serif" font-size="12">${ground.name} ground: 16 px, 32 px, then every frame at 64 px (idle, moving, acting, acted-upon: hit by a physical effect, then a magic one; then the remains: corpse, rotten corpse, bones)</text>`;
+  const top = g * (rows * CELL + 30);
+  body += `<rect x="0" y="${top}" width="${width}" height="${rows * CELL + 30}" fill="${ground.bg}"/>`;
+  body += `<text x="8" y="${top + 20}" fill="${ground.fg}" font-family="sans-serif" font-size="12">${ground.name} ground: 16 px, 32 px, then every frame at 64 px (idle, moving, acting, acted-upon: hit by a physical effect, then a magic one; then the remains: corpse, rotten corpse, bones; and each blood colour's splats: fresh, dried, stain)</text>`;
   protos.forEach(([proto, appearance], i) => {
     body += row(proto, appearance, top + 30 + i * CELL, ground);
+  });
+  bloods.forEach((blood, i) => {
+    body += stainRow(blood, top + 30 + (protos.length + i) * CELL, ground);
   });
 });
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">${body}</svg>\n`;

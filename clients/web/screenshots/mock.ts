@@ -1,7 +1,7 @@
 // A mocked backend for the browser: REST by route interception, the
 // subscriptions WebSocket by routeWebSocket, a session in sessionStorage.
 import type { BrowserContext, Page, Route, WebSocketRoute } from '@playwright/test';
-import { area, arenaOther, arenaOtherEntities, arenaYours, arenaYoursEntities, DIVE, dive, diveCells, diveEntities, entities, graveyard, graveyardEntities, roomCells, game, log, SOLO_GAME, soloGame, USER } from './fixtures.ts';
+import { area, arenaOther, BATTLEFIELD, battlefield, battlefieldCells, battlefieldEntities, battlefieldLog, arenaOtherEntities, arenaYours, arenaYoursEntities, DIVE, dive, diveCells, diveEntities, entities, graveyard, graveyardEntities, roomCells, game, log as gameLog, SOLO_GAME, soloGame, USER } from './fixtures.ts';
 
 const profiles = {
   profiles: [
@@ -30,6 +30,7 @@ function logReply(params: URLSearchParams): Reply {
   const after = Number(params.get('after') ?? 0);
   const limit = Number(params.get('limit') ?? 500);
   const kind = params.get('kind');
+  const log = params.get('area') === BATTLEFIELD ? battlefieldLog : gameLog;
   const pool = log.filter((e) => e.seq > after && (kind === null || e.kind === kind));
   return ok({ entries: pool.slice(0, limit), first: log[0]!.seq, last: log[log.length - 1]!.seq });
 }
@@ -62,7 +63,7 @@ const listedPage = (items: Held[]): Reply => ok({ items: items.map(listed), page
 /** The game's areas: the first is active too, so "Active" shows two of five. */
 function areaList(params: URLSearchParams): Reply {
   const child = params.get('child');
-  if (child !== null) return listedPage([area, ...moreAreas, dive, arenaYours, arenaOther, graveyard].filter((a) => a.children.includes(child)).slice(0, 1));
+  if (child !== null) return listedPage([area, ...moreAreas, dive, arenaYours, arenaOther, graveyard, battlefield].filter((a) => a.children.includes(child)).slice(0, 1));
   if (params.get('game') === SOLO_GAME) return listedPage([area]);
   const all = [{ ...area, activeEntity: { ...diver, entity: area.children[0] } }, ...moreAreas];
   return listedPage(params.getAll('has').includes('activeEntity') ? all.filter((a) => 'activeEntity' in a) : all);
@@ -82,11 +83,15 @@ function diveReply(id: string): Reply | null {
   return id === `${DIVE}/children` ? page([...diveEntities, ...diveCells]) : null;
 }
 
-/** The arena areas (one where it is the user's turn, one where it is not), and the graveyard of remains. */
+/** The arena areas (one where it is the user's turn, one where it is not), the graveyard of remains and the battlefield of blood. */
 function arenaReply(id: string): Reply | null {
-  for (const [a, entities] of [[arenaYours, arenaYoursEntities], [arenaOther, arenaOtherEntities], [graveyard, graveyardEntities]] as const) {
+  const areas = [
+    [arenaYours, arenaYoursEntities], [arenaOther, arenaOtherEntities], [graveyard, graveyardEntities],
+    [battlefield, [...battlefieldEntities, ...battlefieldCells]],
+  ] as const;
+  for (const [a, entities] of areas) {
     if (id === a.id) return ok(a);
-    if (id === `${a.id}/children`) return page(entities);
+    if (id === `${a.id}/children`) return page([...entities]);
   }
   return null;
 }

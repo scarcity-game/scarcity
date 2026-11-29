@@ -108,9 +108,51 @@ function describeLineAttack(e: LogEntry): string {
   return landed === null ? `${at} -> missed` : `${at} -> missed, landed at ${landed}`
 }
 
+type Fields = Record<string, unknown>
+
+function fieldsOf(value: unknown): Fields {
+  return value && typeof value === 'object' ? (value as Fields) : {}
+}
+
+// A creature died (`die`): the corpse it left, or why it was skipped. The entry's subject is the creature.
+function describeDie(result: Fields): string {
+  if (typeof result.corpse === 'string') return `dies, leaving ${shortId(result.corpse)}`
+  return 'dies' + (result.skipped ? ` -> skipped: ${String(result.skipped)}` : '')
+}
+
+// A wound bled (`bleed`): where the blood landed, or that it did not.
+function describeBleed(result: Fields): string {
+  if (typeof result.blood === 'string') {
+    const at = pointText(result.at)
+    const where = typeof result.on === 'string' ? `on the wall ${shortId(result.on)}` : 'on the floor'
+    return `bleeds: ${shortId(result.blood)} ${where}` + (at === null ? '' : ` at ${at}`)
+  }
+  if (result.skipped) return `bleed -> skipped: ${String(result.skipped)}`
+  return 'does not bleed'
+}
+
+// Something aged into its next stage (`next-stage`): blood dried, a corpse rotted.
+function describeNextStage(result: Fields): string {
+  if (typeof result.into === 'string') return `${String(result.from)} becomes ${result.into}`
+  return 'next-stage' + (result.skipped ? ` -> skipped: ${String(result.skipped)}` : '')
+}
+
+const EFFECT_TEXT: Record<string, (result: Fields) => string> = {
+  die: describeDie,
+  bleed: describeBleed,
+  'next-stage': describeNextStage,
+}
+
 function describeEffect(e: LogEntry): string {
-  if (e.loggedEffect?.type === 'line-attack') return describeLineAttack(e)
-  return e.loggedEffect?.type + (e.result !== undefined ? ' -> ' + compactJson(e.result) : '')
+  const type = e.loggedEffect?.type
+  if (type === 'line-attack') return describeLineAttack(e)
+  const text = type === undefined ? undefined : EFFECT_TEXT[type]
+  if (text) return text(fieldsOf(e.result))
+  return describeAnyEffect(type, e.result)
+}
+
+function describeAnyEffect(type: string | undefined, result: unknown): string {
+  return type + (result !== undefined ? ' -> ' + compactJson(result) : '')
 }
 
 // A channel moved on (a step part of the way): where it got to, and whether it was stopped there.

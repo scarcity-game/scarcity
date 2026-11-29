@@ -48,7 +48,7 @@ export function slotsIn(markup) {
 export function shownAppearances(manifest) {
   const used = new Set(Object.values(manifest.appearances).map((a) => a.category));
   const samples = Object.entries(manifest.categories)
-    .filter(([name, c]) => c.sample && !used.has(name))
+    .filter(([name, c]) => c.sample && !used.has(name) && c.kind !== 'decal')
     .map(([name, c]) => [`${name} (sample)`, { category: name, colours: c.sample, overlays: [] }]);
   return [...Object.entries(manifest.appearances), ...samples];
 }
@@ -120,6 +120,17 @@ export function remainsLook(manifest, appearance, stage) {
   const tinted = Object.fromEntries(Object.entries(appearance.colours)
     .map(([slot, colour]) => [slot, mix(colour, remains.tint.colour, remains.tint.amount)]));
   return { state: remains.state, appearance: { ...appearance, colours: { ...tinted, ...remains.colours }, overlays: [] } };
+}
+
+/**
+ * A stain of `bloodColor` at `stage` as the client draws it (with no per-stain shift): an appearance of the decal
+ * category, and the stage's opacity.
+ */
+export function stainLook(manifest, bloodColor, stage) {
+  const { category, bloodColors, stages } = manifest.stains;
+  const { tint, outline, opacity } = stages[stage];
+  const blood = mix(bloodColors[bloodColor], tint.colour, tint.amount);
+  return { appearance: { category, colours: { blood, outline: mix(blood, outline.colour, outline.amount) }, overlays: [] }, opacity };
 }
 
 /** The play view's dark ground, and the contrast a category's large slots need against it in its sample. */

@@ -115,7 +115,7 @@ class AgeingTest {
     @Test
     void bloodDriesThenStainsAndTheStainLasts() {
         String id = "entity:00000000-0000-4000-8000-000000000030";
-        Stain blood = Stain.at(Stain.BLOOD, BloodColor.RED, AT, 0.1, null);
+        Stain blood = Stain.at(Stain.BLOOD, BloodColor.RED, AT, 0.1, 0.0, null);
         // gaussian 1.0 -> 350 + 35 = 385 s dried
         FakeContext ctx = ctx(Map.of(id, blood), new ScriptedRandom().normal(1.0));
         NextStage.INSTANCE.run(new NextStage.Params(id), ctx);

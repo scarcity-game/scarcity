@@ -32,3 +32,39 @@ describe('RoomSvg with a corpse', () => {
     expect(mark.querySelector('.sprite-disc')).toBeNull();
   });
 });
+
+describe('RoomSvg with stains', () => {
+  const blood = (id: string, prototype: string, fields: Record<string, unknown> = {}) =>
+    entity(id, { prototype, bloodColor: 'red', overlap: true, radius: 0.15, ...fields });
+  const order = (entities: Resource[]) => {
+    const { container } = render(<RoomSvg entities={entities} />);
+    return [...container.querySelectorAll('[data-entity-id]')].map((n) => n.getAttribute('data-entity-id'));
+  };
+
+  it('draws stains under corpses and creatures, the oldest stage lowest', () => {
+    const goblin = entity('entity:goblin', { prototype: 'goblin' });
+    const corpse = entity('entity:corpse', { prototype: 'corpse', of: 'goblin', overlap: true });
+    const ids = order([goblin, corpse, blood('entity:fresh', 'blood'), blood('entity:old', 'bloodstain'), blood('entity:dry', 'dried-blood')]);
+    expect(ids).toEqual(['entity:old', 'entity:dry', 'entity:fresh', 'entity:corpse', 'entity:goblin']);
+  });
+
+  it('draws a splat turned the way the blood flew', () => {
+    const { container } = render(<RoomSvg entities={[blood('entity:b', 'blood', { direction: Math.PI })]} />);
+    const sprite = container.querySelector('[data-entity-id="entity:b"] .sprite-stain')!;
+    expect(sprite.getAttribute('transform')).toMatch(/rotate\(-180\)/);
+    expect(sprite.querySelector('use')!.getAttribute('href')).toMatch(/^#splatter\.splat\.\d$/);
+  });
+
+  it('draws blood on a wall along the wall\'s face', () => {
+    const wall = entity('entity:wall', {
+      prototype: 'wall',
+      position: undefined,
+      radius: undefined,
+      polygon: [{ x: 0, y: 0 }, { x: 4, y: 0 }, { x: 4, y: 4 }, { x: 0, y: 4 }],
+    });
+    const onWall = blood('entity:b', 'blood', { position: { x: 4, y: 2 }, on: 'entity:wall', direction: 0 });
+    const { container } = render(<RoomSvg entities={[wall, onWall]} />);
+    const sprite = container.querySelector('[data-entity-id="entity:b"] .sprite-stain')!;
+    expect(sprite.getAttribute('transform')).toMatch(/rotate\(-?90\)/);
+  });
+});
