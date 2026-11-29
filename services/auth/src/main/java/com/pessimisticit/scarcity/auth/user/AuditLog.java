@@ -22,13 +22,13 @@ final class AuditLog {
 
     static final String LOGGER_NAME = "com.pessimisticit.scarcity.auth.audit";
 
-    private static final Logger log = LoggerFactory.getLogger(LOGGER_NAME);
+    private static final Logger LOG = LoggerFactory.getLogger(LOGGER_NAME);
 
     private AuditLog() {
     }
 
     static void registered(UUID userId) {
-        log.atInfo()
+        LOG.atInfo()
                 .addKeyValue("event.action", "register")
                 .addKeyValue("event.outcome", "success")
                 .addKeyValue("user.id", userId.toString())
@@ -36,7 +36,7 @@ final class AuditLog {
     }
 
     static void registerFailedUsernameTaken() {
-        log.atInfo()
+        LOG.atInfo()
                 .addKeyValue("event.action", "register")
                 .addKeyValue("event.outcome", "failure")
                 .addKeyValue("event.reason", "username_taken")
@@ -44,7 +44,7 @@ final class AuditLog {
     }
 
     static void loggedIn(UUID userId) {
-        log.atInfo()
+        LOG.atInfo()
                 .addKeyValue("event.action", "login")
                 .addKeyValue("event.outcome", "success")
                 .addKeyValue("user.id", userId.toString())
@@ -53,7 +53,7 @@ final class AuditLog {
 
     /** A legacy (pre-NFKC) hash was replaced by one of the normalised password. Never the password. */
     static void passwordHashUpgraded(UUID userId) {
-        log.atInfo()
+        LOG.atInfo()
                 .addKeyValue("event.action", "password_hash_upgrade")
                 .addKeyValue("event.outcome", "success")
                 .addKeyValue("user.id", userId.toString())
@@ -62,7 +62,7 @@ final class AuditLog {
 
     /** Unknown user, wrong password, malformed username, over-long password: all the same. */
     static void loginFailed() {
-        log.atInfo()
+        LOG.atInfo()
                 .addKeyValue("event.action", "login")
                 .addKeyValue("event.outcome", "failure")
                 .addKeyValue("event.reason", "invalid_credentials")

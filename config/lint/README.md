@@ -7,6 +7,7 @@ fails the build. Docker builds run `package` and don't lint. Introduced in #105.
 | file | what |
 |---|---|
 | `checkstyle.xml` | limits: cyclomatic complexity 10 (a switch counts once), NPath 200, method length 60 (blank lines not counted), parameters 7, if nesting 2, for nesting 2, boolean operators 3 per expression, file length 500; plus unused/star imports, empty catch, switch default, equals/hashCode, a newline (LF) at the end of the file |
+| `checkstyle-naming.xml` | naming conventions, below; run over main **and test** sources |
 | `pmd-ruleset.xml` | cognitive complexity 15, GodClass, ExcessiveImports, if nesting (depth 3), CloseResource, unused private methods and locals, and `InstanceFieldInitialisedAtDeclaration` (an XPath rule: an instance field is assigned in the constructor, never at its declaration; `static` constants are exempt) |
 | (root `pom.xml`) | copy-paste detection, below |
 | `checkstyle-suppressions.xml` | baseline: the files and checks that failed on 2026-11-13 |
@@ -45,6 +46,21 @@ identical.
 ```bash
 mvn -ntp -q pmd:cpd-check@lint-cpd -Dlint.failOnViolation=false
 ```
+
+## Naming conventions (#559)
+`checkstyle-naming.xml` (execution `lint-checkstyle-naming`, in `verify`)
+turns on `MethodName`, `MemberName`, `ParameterName`, `LocalVariableName`,
+`TypeName` and `ConstantName` with Checkstyle's **default patterns**
+(camelCase members, methods, parameters and locals; UpperCamelCase types;
+`UPPER_SNAKE_CASE` for `static final` constants). The codebase had no
+deliberate convention that differs; the only violations were the loggers,
+`private static final Logger log`, now `LOG`.
+- Unlike the other checks it also runs over **test** sources (it is a
+  separate execution because `checkstyle.xml` is main-only and carries the
+  complexity limits).
+- It has no baseline and no suppressions. A name that can't change (a JSON
+  wire key: record components are the wire format) is reported to the human,
+  not suppressed.
 
 ## Run it
 From a module directory, like CI:

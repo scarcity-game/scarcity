@@ -29,7 +29,7 @@ import org.slf4j.LoggerFactory;
  */
 public class PostgresChangeSubscriber implements ChangeSubscriber {
 
-    private static final Logger log = LoggerFactory.getLogger(PostgresChangeSubscriber.class);
+    private static final Logger LOG = LoggerFactory.getLogger(PostgresChangeSubscriber.class);
     /** application_name of the LISTEN connection, visible in pg_stat_activity. */
     public static final String APPLICATION_NAME = "resource-changes-listener";
     private static final int POLL_MS = 50;
@@ -150,7 +150,7 @@ public class PostgresChangeSubscriber implements ChangeSubscriber {
                 poll();
             } catch (Exception e) {
                 if (running) {
-                    log.warn("resource-changes listener connection lost ({}); retrying in {} ms", e.toString(),
+                    LOG.warn("resource-changes listener connection lost ({}); retrying in {} ms", e.toString(),
                             backoff);
                 }
             } finally {
@@ -179,12 +179,12 @@ public class PostgresChangeSubscriber implements ChangeSubscriber {
         try {
             c.setClientInfo("ApplicationName", APPLICATION_NAME);
         } catch (java.sql.SQLClientInfoException e) {
-            log.debug("could not set application_name", e);
+            LOG.debug("could not set application_name", e);
         }
         execute(c, "LISTEN", Channels.TURNS);
         reconcile(c);
         listening = true;
-        log.info("listening on {}", Channels.TURNS);
+        LOG.info("listening on {}", Channels.TURNS);
     }
 
     private void poll() throws SQLException {
@@ -274,14 +274,14 @@ public class PostgresChangeSubscriber implements ChangeSubscriber {
         try {
             value = Json.MAPPER.readValue(payload, type);
         } catch (Exception e) {
-            log.warn("undecodable {} payload ignored: {}", type.getSimpleName(), e.toString());
+            LOG.warn("undecodable {} payload ignored: {}", type.getSimpleName(), e.toString());
             return;
         }
         for (Consumer<T> l : to) {
             try {
                 l.accept(value);
             } catch (Throwable e) {
-                log.warn("change listener threw", e);
+                LOG.warn("change listener threw", e);
             }
         }
     }

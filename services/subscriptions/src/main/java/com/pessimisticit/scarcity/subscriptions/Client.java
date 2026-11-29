@@ -23,7 +23,7 @@ import org.springframework.web.util.UriComponentsBuilder;
  */
 final class Client {
 
-    private static final Logger log = LoggerFactory.getLogger(Client.class);
+    private static final Logger LOG = LoggerFactory.getLogger(Client.class);
 
     static final int CLOSE_BAD_FRAME = 4400;
     static final int CLOSE_UNAUTHORIZED = 4401;
@@ -86,7 +86,7 @@ final class Client {
             out.sendMessage(message);
         } catch (IOException | RuntimeException e) {
             // Includes SessionLimitExceededException (slow client): the decorator has closed the socket.
-            log.debug("send to {} failed: {}", id(), e.toString());
+            LOG.debug("send to {} failed: {}", id(), e.toString());
         }
     }
 
@@ -97,7 +97,7 @@ final class Client {
         try {
             out.sendMessage(new PingMessage());
         } catch (IOException | RuntimeException e) {
-            log.debug("ping to {} failed: {}", id(), e.toString());
+            LOG.debug("ping to {} failed: {}", id(), e.toString());
         }
     }
 
@@ -105,7 +105,7 @@ final class Client {
         try {
             out.close(new CloseStatus(code, reason));
         } catch (IOException | RuntimeException e) {
-            log.debug("close of {} failed: {}", id(), e.toString());
+            LOG.debug("close of {} failed: {}", id(), e.toString());
         }
     }
 

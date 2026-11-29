@@ -43,7 +43,7 @@ import io.micrometer.tracing.Tracer;
 @Component
 public class AreaRegistry {
 
-    private static final Logger log = LoggerFactory.getLogger(AreaRegistry.class);
+    private static final Logger LOG = LoggerFactory.getLogger(AreaRegistry.class);
 
     private final ConcurrentHashMap<String, Area> areas;
     private final WorldClient worldClient;
@@ -172,7 +172,7 @@ public class AreaRegistry {
         if (batch.area() == null || (batch.changes().isEmpty() && !batch.reloading())
                 || batch.changes().stream().anyMatch(c -> c == null || !c.json().hasNonNull("id")
                         || !c.json().hasNonNull("resourceKind"))) {
-            log.warn("invalid batch ignored (area={})", batch.area());
+            LOG.warn("invalid batch ignored (area={})", batch.area());
             return;
         }
         Area a = areas.get(batch.area());
@@ -185,7 +185,7 @@ public class AreaRegistry {
                 return null;
             });
         } catch (Exception e) {
-            log.warn("fan-out of a batch for {} failed", batch.area(), e);
+            LOG.warn("fan-out of a batch for {} failed", batch.area(), e);
         }
     }
 
@@ -243,7 +243,7 @@ public class AreaRegistry {
                 a.mergeLogSeq(fetched.logSeq());
             }
         } catch (RuntimeException e) {
-            log.warn("could not read {} again after a reload or a stub: {}", a.id, e.toString());
+            LOG.warn("could not read {} again after a reload or a stub: {}", a.id, e.toString());
         }
     }
 

@@ -27,7 +27,7 @@ import org.springframework.stereotype.Component;
 @Component
 class AreaAdvance {
 
-    private static final Logger log = LoggerFactory.getLogger(AreaAdvance.class);
+    private static final Logger LOG = LoggerFactory.getLogger(AreaAdvance.class);
 
     private final ResourceStore resourceStore;
     private final AreaLock areaLock;
@@ -73,7 +73,7 @@ class AreaAdvance {
         // null: the publisher takes the current span's traceparent, world.advance's.
         areaRepository.commit(head, snapshot, result, null);
         events.record(result.log().stream().filter(AreaAdvance::isEvent).count());
-        result.blocked().forEach((id, why) -> log.warn("{}: blocked in the advance: {}", id, why));
+        result.blocked().forEach((id, why) -> LOG.warn("{}: blocked in the advance: {}", id, why));
         return new Run(new Intents.Advanced(areaId, result.area().time(), result.lastSeq(), versionAfter(result, entity)),
                 areaId, result);
     }
