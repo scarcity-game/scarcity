@@ -16,6 +16,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.micrometer.metrics.test.autoconfigure.AutoConfigureMetrics;
@@ -576,7 +577,7 @@ class SubscriptionsIntegrationTest {
         b.send("{\"type\":\"subscribe\",\"area\":\"" + area + "\"}");
         a.awaitType("checksum");
         b.awaitType("checksum");
-        a.ws.sendClose(1000, "bye").get(5, java.util.concurrent.TimeUnit.SECONDS);
+        a.ws.sendClose(1000, "bye").get(5, TimeUnit.SECONDS);
         assertThat(a.awaitClose(5000)).isEqualTo(1000);
         publish(area, entityId(81), 2, 2.0);
         assertThat(b.awaitType("changes").path("changes").get(0).path("version").asLong()).isEqualTo(2);
@@ -584,7 +585,7 @@ class SubscriptionsIntegrationTest {
         assertThat(b.await(f -> "changes".equals(f.path("type").asText())
                 && f.path("changes").get(0).path("version").asLong() == 3, 5000)).isNotNull();
         // Last socket leaves: the area's map is dropped.
-        b.ws.sendClose(1000, "bye").get(5, java.util.concurrent.TimeUnit.SECONDS);
+        b.ws.sendClose(1000, "bye").get(5, TimeUnit.SECONDS);
         long deadline = System.currentTimeMillis() + 5000;
         while (registry.hasArea(area) && System.currentTimeMillis() < deadline) {
             Thread.sleep(50);

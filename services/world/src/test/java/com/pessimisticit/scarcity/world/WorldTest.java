@@ -1,5 +1,6 @@
 package com.pessimisticit.scarcity.world;
 
+import java.util.concurrent.TimeUnit;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import com.pessimisticit.scarcity.resourcemodel.ChangeBatch;
@@ -93,7 +94,7 @@ abstract class WorldTest {
         if (LISTENING.compareAndSet(false, true)) {
             subscriber.addListener(BATCHES::add);
             // An area's batches come on its own channel (#378); the tests watch the test room's.
-            subscriber.listen(WorldIds.AREA).get(10, java.util.concurrent.TimeUnit.SECONDS);
+            subscriber.listen(WorldIds.AREA).get(10, TimeUnit.SECONDS);
         }
         if (!subscriber.awaitListening(Duration.ofSeconds(10))) {
             throw new IllegalStateException("the subscriber isn't listening");

@@ -12,6 +12,7 @@ import com.pessimisticit.scarcity.world.model.InvalidAction;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Stairs;
 import com.pessimisticit.scarcity.world.model.WorldJson;
+import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
@@ -131,7 +132,7 @@ class StepTest {
 
     @Test
     void anEntityWithAPolygonCannotStep() {
-        Entity block = TestArea.wall(1.0, 1.0, 2.0, 2.0).withSpeed(1.0).withActions(java.util.List.of("step"));
+        Entity block = TestArea.wall(1.0, 1.0, 2.0, 2.0).withSpeed(1.0).withActions(List.of("step"));
         Actor self = TestArea.actor(ORBITER, block, Map.of());
         assertThatThrownBy(() -> CATALOGUE.start(step(5.0, 5.0), self)).isInstanceOf(InvalidAction.class)
                 .hasMessageContaining("polygon: only a circle can step");

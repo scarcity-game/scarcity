@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.pessimisticit.scarcity.resourcemodel.ChangeBatch.Change;
 import com.pessimisticit.scarcity.resourcemodel.ChangeBatch.Change.Kind;
+import com.pessimisticit.scarcity.world.model.Controller;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.ResourceKind;
@@ -45,7 +46,7 @@ class ChangeJsonTest {
 
     @Test
     void aKeyThatIsGoneOrNullIsUnset() {
-        Entity before = stored(2.5, 3).withController(new com.pessimisticit.scarcity.world.model.Controller.Service(
+        Entity before = stored(2.5, 3).withController(new Controller.Service(
                 "microbe"));
         Entity after = before.withController(null).withVersion(4);
 
@@ -76,7 +77,7 @@ class ChangeJsonTest {
     @Test
     void appliedToTheOldResourceAnUpdateGivesTheNewOne() {
         Entity controlled = stored(2.5, 3)
-                .withController(new com.pessimisticit.scarcity.world.model.Controller.Service("microbe"));
+                .withController(new Controller.Service("microbe"));
         Entity before = controlled.withChildren(List.of("item:a", "item:b"));
         Entity changed = before.withHp(0.5).withController(null);
         Entity after = changed.<Entity>withVersion(4).withChildren(List.of("item:b", "item:c"));

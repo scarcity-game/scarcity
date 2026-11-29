@@ -1,5 +1,6 @@
 package com.pessimisticit.scarcity.controller;
 
+import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.JWSHeader;
 import com.nimbusds.jose.crypto.RSASSASigner;
@@ -27,7 +28,7 @@ public final class TestJwks implements AutoCloseable {
     public TestJwks() throws IOException {
         try {
             this.key = new RSAKeyGenerator(2048).keyID("test-key").generate();
-        } catch (com.nimbusds.jose.JOSEException e) {
+        } catch (JOSEException e) {
             throw new IllegalStateException(e);
         }
         byte[] jwks = new JWKSet(key.toPublicJWK()).toString().getBytes(StandardCharsets.UTF_8);
@@ -65,7 +66,7 @@ public final class TestJwks implements AutoCloseable {
     }
 
     /** A token signed with a key auth doesn't publish. */
-    public String forgedWorldToken() throws com.nimbusds.jose.JOSEException {
+    public String forgedWorldToken() throws JOSEException {
         RSAKey other = new RSAKeyGenerator(2048).keyID("test-key").generate();
         return sign(new JWTClaimsSet.Builder().issuer("scarcity-auth").subject("world").claim("kind", "service")
                 .expirationTime(Date.from(Instant.now().plusSeconds(900))).build(), other);
@@ -77,7 +78,7 @@ public final class TestJwks implements AutoCloseable {
                     new JWSHeader.Builder(JWSAlgorithm.RS256).keyID(signingKey.getKeyID()).build(), claims);
             jwt.sign(new RSASSASigner(signingKey));
             return jwt.serialize();
-        } catch (com.nimbusds.jose.JOSEException e) {
+        } catch (JOSEException e) {
             throw new IllegalStateException(e);
         }
     }

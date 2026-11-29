@@ -2,6 +2,14 @@ package com.pessimisticit.scarcity.world;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.pessimisticit.scarcity.resourcemodel.ChangeBatch;
+import com.pessimisticit.scarcity.resourcemodel.TurnNotice;
+import com.pessimisticit.scarcity.world.model.Position;
+import com.pessimisticit.scarcity.world.model.ResourceKind;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.concurrent.TimeUnit;
 import tools.jackson.databind.JsonNode;
 import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.Entity;
@@ -23,8 +31,8 @@ class CrossingTest extends WorldTest {
 
     private void setUp() throws Exception {
         insertHero();
-        Entity hero = entity(HERO).withActions(java.util.List.of("step", "wait", "traverse"));
-        Entity stairs = Stairs.down("stairs").withPosition(new com.pessimisticit.scarcity.world.model.Position(2.5, 2.0));
+        Entity hero = entity(HERO).withActions(List.of("step", "wait", "traverse"));
+        Entity stairs = Stairs.down("stairs").withPosition(new Position(2.5, 2.0));
         tx.executeWithoutResult(s -> {
             store.update(hero);
             store.create(stairs.withId(STAIRS), WorldIds.AREA);
@@ -41,7 +49,7 @@ class CrossingTest extends WorldTest {
 
     /** The level's mouse, played by microbe. */
     private String mouseIn(String areaId) {
-        return store.children(areaId, com.pessimisticit.scarcity.world.model.ResourceKind.ENTITY, 0, 50).items()
+        return store.children(areaId, ResourceKind.ENTITY, 0, 50).items()
                 .stream().filter(e -> ((Entity) e).prototype().equals("mouse")).findFirst().orElseThrow().id();
     }
 
@@ -83,13 +91,13 @@ class CrossingTest extends WorldTest {
         assertThat(((Stairs) pair).toArea()).as("and the pair names the level above").isEqualTo(WorldIds.AREA);
         assertThat(entity(HERO).position()).isEqualTo(pair.position());
         assertThat(entity(HERO).controller()).isNotNull();
-        var items = store.children(below, com.pessimisticit.scarcity.world.model.ResourceKind.ENTITY, 0, 50).items();
+        var items = store.children(below, ResourceKind.ENTITY, 0, 50).items();
         assertThat(items).as("the placeholder is gone").noneMatch(Placeholder.class::isInstance);
         assertThat(items).as("stairs up and down").filteredOn(Stairs.class::isInstance).hasSize(2);
         assertThat(items).as("a mouse").anyMatch(e -> ((Entity) e).prototype().equals("mouse"));
         assertThat(items).as("generated walls").filteredOn(e -> ((Entity) e).prototype().equals("wall"))
                 .hasSizeGreaterThan(4);
-        assertThat(store.children(below, com.pessimisticit.scarcity.world.model.ResourceKind.CELL, 0, 50).total())
+        assertThat(store.children(below, ResourceKind.CELL, 0, 50).total())
                 .as("the level's cells (#353)").isGreaterThan(4);
     }
 
@@ -203,8 +211,8 @@ class CrossingTest extends WorldTest {
     @Test
     void theNewLevelIsPublishedAsAReloadThatItsNextBatchChainsFrom() throws Exception {
         setUp();
-        java.util.concurrent.ConcurrentLinkedQueue<com.pessimisticit.scarcity.resourcemodel.TurnNotice> notices =
-                new java.util.concurrent.ConcurrentLinkedQueue<>();
+        ConcurrentLinkedQueue<TurnNotice> notices =
+                new ConcurrentLinkedQueue<>();
         subscriber.addTurnListener(notices::add);
         traverse(HERO, STAIRS);
         var response = postIntent(waitIntent(WorldIds.ORBITER, 1.0), ORBITAL);
@@ -220,10 +228,10 @@ class CrossingTest extends WorldTest {
                 .singleElement().satisfies(n -> assertThat(n.mustRead()).isTrue());
         long reloadSeq = jdbc.queryForObject("SELECT last_seq FROM area_log_head WHERE area_id = ?", Long.class,
                 below);
-        subscriber.listen(below).get(10, java.util.concurrent.TimeUnit.SECONDS);
+        subscriber.listen(below).get(10, TimeUnit.SECONDS);
         mouseWaits(mouseIn(below));
 
-        java.util.List<com.pessimisticit.scarcity.resourcemodel.ChangeBatch> ofBelow = new java.util.ArrayList<>();
+        List<ChangeBatch> ofBelow = new ArrayList<>();
         deadline = System.currentTimeMillis() + 10_000;
         while (ofBelow.isEmpty() && System.currentTimeMillis() < deadline) {
             BATCHES.stream().filter(b -> b.area().equals(below)).forEach(ofBelow::add);

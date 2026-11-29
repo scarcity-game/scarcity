@@ -6,6 +6,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.KeyPair;
 
+import java.time.Clock;
+import java.time.Duration;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -44,7 +46,7 @@ class JwtConfigTest {
         KeyPair keys = TestKeys.rsa3072();
         Path file = dir.resolve("private.pem");
         Files.writeString(file, TestKeys.pkcs8Pem(keys));
-        String expectedKid = new TokenService(keys, java.time.Duration.ofHours(1), java.time.Clock.systemUTC()).keyId();
+        String expectedKid = new TokenService(keys, Duration.ofHours(1), Clock.systemUTC()).keyId();
 
         runner.withPropertyValues("auth.jwt.private-key-path=" + file)
                 .run(ctx -> assertThat(ctx.getBean(TokenService.class).keyId()).isEqualTo(expectedKid));

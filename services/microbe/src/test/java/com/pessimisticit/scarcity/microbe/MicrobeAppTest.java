@@ -15,6 +15,7 @@ import java.net.http.HttpResponse;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
+import org.assertj.core.data.Offset;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.micrometer.metrics.test.autoconfigure.AutoConfigureMetrics;
@@ -78,8 +79,8 @@ class MicrobeAppTest {
         assertThat(heading.path("dist").asString()).isEqualTo("uniform");
         double angle = heading.path("value").asDouble();
         JsonNode to = answer.path("actionSpec").path("params").path("to");
-        assertThat(to.path("x").asDouble()).isCloseTo(4.0 + Math.cos(angle), org.assertj.core.data.Offset.offset(1e-9));
-        assertThat(to.path("y").asDouble()).isCloseTo(4.0 + Math.sin(angle), org.assertj.core.data.Offset.offset(1e-9));
+        assertThat(to.path("x").asDouble()).isCloseTo(4.0 + Math.cos(angle), Offset.offset(1e-9));
+        assertThat(to.path("y").asDouble()).isCloseTo(4.0 + Math.sin(angle), Offset.offset(1e-9));
         assertThat(answer.path("reported").path("choices").toString()).isEqualTo("[\"step\"]");
         assertThat(get("/actuator/prometheus"))
                 .contains("microbe_intents_total{application=\"microbe\",outcome=\"ok\"} 1.0");

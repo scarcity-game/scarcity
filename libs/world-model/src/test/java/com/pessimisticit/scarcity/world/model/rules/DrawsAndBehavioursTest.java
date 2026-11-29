@@ -10,6 +10,8 @@ import com.pessimisticit.scarcity.world.model.Draws;
 import com.pessimisticit.scarcity.world.model.InvalidAction;
 import com.pessimisticit.scarcity.world.model.WorldJson;
 import java.util.List;
+import java.util.SplittableRandom;
+import org.assertj.core.data.Offset;
 import org.junit.jupiter.api.Test;
 
 /** Draws (the old BehavioursTest pick boundaries among them) and Behaviour.next. */
@@ -64,19 +66,19 @@ class DrawsAndBehavioursTest {
 
     @Test
     void varyIsPositiveFiniteAndSpreadAsAskedOverManySeeds() {
-        java.util.SplittableRandom seeds = new java.util.SplittableRandom(1);
+        SplittableRandom seeds = new SplittableRandom(1);
         double sum = 0.0;
         double sumSquares = 0.0;
         int n = 20_000;
         for (int i = 0; i < n; i++) {
-            Draw.Gaussian d = Draws.vary(new java.util.SplittableRandom(seeds.nextLong()), 0.04, Draws.VARIATION);
+            Draw.Gaussian d = Draws.vary(new SplittableRandom(seeds.nextLong()), 0.04, Draws.VARIATION);
             assertThat(d.value()).isGreaterThan(0.0).isFinite();
             sum += d.value();
             sumSquares += d.value() * d.value();
         }
         double mean = sum / n;
-        assertThat(mean).isCloseTo(0.04, org.assertj.core.data.Offset.offset(0.0001));
-        assertThat(Math.sqrt(sumSquares / n - mean * mean)).isCloseTo(0.002, org.assertj.core.data.Offset.offset(0.0001));
+        assertThat(mean).isCloseTo(0.04, Offset.offset(0.0001));
+        assertThat(Math.sqrt(sumSquares / n - mean * mean)).isCloseTo(0.002, Offset.offset(0.0001));
     }
 
     @Test

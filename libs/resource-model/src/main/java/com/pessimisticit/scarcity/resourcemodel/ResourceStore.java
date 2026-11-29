@@ -6,6 +6,7 @@ import java.util.Optional;
 
 import com.pessimisticit.scarcity.world.model.Resource;
 import com.pessimisticit.scarcity.world.model.ResourceKind;
+import java.util.SortedMap;
 
 /**
  * Persistence of resources. Implementations join the caller's transaction and do not start
@@ -68,7 +69,7 @@ public interface ResourceStore {
      * Every resource of {@code type} in the area {@code areaId} (by its {@code area_id}), grouped by
      * parent id, each group in children order: an area's items with their holders, in one query.
      */
-    java.util.SortedMap<String, java.util.List<Resource>> inArea(String areaId, ResourceKind type);
+    SortedMap<String, List<Resource>> inArea(String areaId, ResourceKind type);
 
     /**
      * The versions of {@code id} and everything under it (children, their children, ...), id to version,
@@ -100,6 +101,6 @@ public interface ResourceStore {
      * deleted child has children. Validation happens before any write, so a rejected call changes
      * nothing even if the caller's transaction is not rolled back.
      */
-    ChildrenWrite applyChildren(String parentId, java.util.List<Resource> creates, java.util.List<String> deletes,
+    ChildrenWrite applyChildren(String parentId, List<Resource> creates, List<String> deletes,
             Resource newParent);
 }

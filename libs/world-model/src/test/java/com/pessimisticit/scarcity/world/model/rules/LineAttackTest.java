@@ -79,7 +79,7 @@ class LineAttackTest {
 
     @Test
     void aWallInTheWayIsHitOnItsNearFace() {
-        Map<String, Entity> entities = new java.util.HashMap<>(TestArea.seed());
+        Map<String, Entity> entities = new HashMap<>(TestArea.seed());
         entities.put(TestArea.WALL, TestArea.wall(6.5, 3.0, 7.0, 5.0));
         FakeContext ctx = attack(entities, PILLAR_CENTRE, 0.0);
         assertThat(result(ctx).hit()).isEqualTo(TestArea.WALL);

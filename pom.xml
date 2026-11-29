@@ -146,6 +146,7 @@
           <configuration>
             <rulesets>
               <ruleset>${lint.dir}/pmd-ruleset.xml</ruleset>
+              <ruleset>${lint.dir}/pmd-ruleset-all-sources.xml</ruleset>
             </rulesets>
             <targetJdk>${java.version}</targetJdk>
             <!-- true for cpd-check (it has no setting of its own: the forked cpd

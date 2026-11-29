@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.SortedMap;
 import java.util.TreeMap;
 import java.util.random.RandomGenerator;
@@ -71,7 +72,7 @@ final class Store {
         return new AreaSnapshot(area, List.copyOf(entities.values()), held, roots, cells);
     }
 
-    java.util.Optional<AdvanceResult> refresh(long seq) {
+    Optional<AdvanceResult> refresh(long seq) {
         return Engine.refresh(snapshot(), seq, catalogue);
     }
 
@@ -91,13 +92,13 @@ final class Store {
     }
 
     /** Warms the area up to {@code until} and applies the result, if anything happened. */
-    java.util.Optional<AdvanceResult> warmUp(double until, RandomGenerator rng) {
+    Optional<AdvanceResult> warmUp(double until, RandomGenerator rng) {
         return warmUp(until, rng, Decider.NONE);
     }
 
-    java.util.Optional<AdvanceResult> warmUp(double until, RandomGenerator rng, Decider decider) {
+    Optional<AdvanceResult> warmUp(double until, RandomGenerator rng, Decider decider) {
         AreaSnapshot before = snapshot();
-        java.util.Optional<AdvanceResult> r = Engine.warmUp(before, until, rng, nextSeq, catalogue, decider);
+        Optional<AdvanceResult> r = Engine.warmUp(before, until, rng, nextSeq, catalogue, decider);
         r.ifPresent(result -> {
             Invariants.checkWarmUp(before, result, nextSeq);
             if (decider == Decider.NONE) {

@@ -7,17 +7,19 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.pessimisticit.scarcity.world.model.Ids;
 import com.pessimisticit.scarcity.world.model.ResourceKind;
+import java.util.List;
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
 class ResourceJsonTest {
 
     @Test
     void nullTraceparentIsOmittedAndPresentOneRoundTrips() throws Exception {
-        ChangeBatch b = batch("area:x", java.util.List.of(change("entity:y", 3, null)), null);
+        ChangeBatch b = batch("area:x", List.of(change("entity:y", 3, null)), null);
         assertThat(Json.MAPPER.writeValueAsString(b)).isEqualTo("{\"area\":\"area:x\",\"changes\":["
                 + "{\"resourceKind\":\"entity\",\"id\":\"entity:y\",\"version\":3,\"set\":{}}]}");
         ChangeBatch full = batch("area:x",
-                java.util.List.of(change("entity:y", 3, Json.MAPPER.createObjectNode().put("x", 1.5))),
+                List.of(change("entity:y", 3, Json.MAPPER.createObjectNode().put("x", 1.5))),
                 "00-" + "a".repeat(32) + "-" + "b".repeat(16) + "-01");
         String json = Json.MAPPER.writeValueAsString(full);
         assertThat(json).contains("\"x\":1.5").contains("\"traceparent\":\"00-");
@@ -34,7 +36,7 @@ class ResourceJsonTest {
         }
         assertThat(Ids.isValid("area:not-a-uuid")).isFalse();
         assertThat(Ids.isValid("nope")).isFalse();
-        assertThat(Ids.isValid("zone:" + java.util.UUID.randomUUID())).isFalse();
+        assertThat(Ids.isValid("zone:" + UUID.randomUUID())).isFalse();
         assertThatThrownBy(() -> Ids.kindOf("")).isInstanceOf(IllegalArgumentException.class);
     }
 }

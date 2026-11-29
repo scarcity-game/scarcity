@@ -1,8 +1,6 @@
 package com.pessimisticit.scarcity.resourcemodel.autoconfigure;
 
 import java.sql.DriverManager;
-import java.util.concurrent.CompletableFuture;
-import java.util.function.Consumer;
 
 import javax.sql.DataSource;
 
@@ -14,12 +12,10 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnSingleCandidate;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
-import org.springframework.context.SmartLifecycle;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.jdbc.core.JdbcTemplate;
 
-import com.pessimisticit.scarcity.resourcemodel.ChangeBatch;
 import com.pessimisticit.scarcity.resourcemodel.ChangePublisher;
 import com.pessimisticit.scarcity.resourcemodel.ChangeSubscriber;
 import com.pessimisticit.scarcity.resourcemodel.JdbcResourceStore;
@@ -29,7 +25,6 @@ import com.pessimisticit.scarcity.resourcemodel.PostgresChangePublisher;
 import com.pessimisticit.scarcity.resourcemodel.PostgresChangeSubscriber;
 import com.pessimisticit.scarcity.resourcemodel.ResourceStore;
 import com.pessimisticit.scarcity.resourcemodel.TraceparentSource;
-import com.pessimisticit.scarcity.resourcemodel.TurnNotice;
 import com.zaxxer.hikari.HikariDataSource;
 
 import io.micrometer.tracing.Tracer;
@@ -69,63 +64,6 @@ public class ResourceModelAutoConfiguration {
             return dataSource.getConnection();
         };
         return new LifecycleSubscriber(new PostgresChangeSubscriber(factory));
-    }
-
-    /** Starts/stops the subscriber with the application context. */
-    static final class LifecycleSubscriber implements ChangeSubscriber, SmartLifecycle {
-        private final PostgresChangeSubscriber postgresChangeSubscriber;
-        private volatile boolean running;
-
-        LifecycleSubscriber(PostgresChangeSubscriber postgresChangeSubscriber) {
-            this.postgresChangeSubscriber = postgresChangeSubscriber;
-        }
-
-        @Override
-        public void addListener(Consumer<ChangeBatch> l) {
-            postgresChangeSubscriber.addListener(l);
-        }
-
-        @Override
-        public void addTurnListener(Consumer<TurnNotice> l) {
-            postgresChangeSubscriber.addTurnListener(l);
-        }
-
-        @Override
-        public CompletableFuture<Void> listen(String areaId) {
-            return postgresChangeSubscriber.listen(areaId);
-        }
-
-        @Override
-        public void unlisten(String areaId) {
-            postgresChangeSubscriber.unlisten(areaId);
-        }
-
-        @Override
-        public boolean isListening() {
-            return postgresChangeSubscriber.isListening();
-        }
-
-        @Override
-        public boolean awaitListening(java.time.Duration timeout) throws InterruptedException {
-            return postgresChangeSubscriber.awaitListening(timeout);
-        }
-
-        @Override
-        public void start() {
-            postgresChangeSubscriber.start();
-            running = true;
-        }
-
-        @Override
-        public void stop() {
-            postgresChangeSubscriber.stop();
-            running = false;
-        }
-
-        @Override
-        public boolean isRunning() {
-            return running;
-        }
     }
 
     /** Only evaluated when micrometer-tracing is present; keeps its classes out of the core path. */

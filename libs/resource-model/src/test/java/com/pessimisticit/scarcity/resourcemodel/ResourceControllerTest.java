@@ -10,6 +10,7 @@ import com.pessimisticit.scarcity.world.model.Ids;
 import com.pessimisticit.scarcity.world.model.Mob;
 import com.pessimisticit.scarcity.world.model.Resource;
 import com.pessimisticit.scarcity.world.model.ResourceKind;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
@@ -223,7 +224,7 @@ class ResourceControllerTest extends AbstractDbTest {
         String e2 = create(resource(ResourceKind.ENTITY, 2), area);
         TestApp.LOG_SEQS.put(area, 31L);
         // the area is at 3 (two children added), each entity at 1
-        String checksum = VersionChecksum.hex(VersionChecksum.of(java.util.Map.of(area, 3L, e1, 1L, e2, 1L)));
+        String checksum = VersionChecksum.hex(VersionChecksum.of(Map.of(area, 3L, e1, 1L, e2, 1L)));
 
         mvc.perform(get("/resources/" + area + "/versions"))
                 .andExpect(status().isOk())

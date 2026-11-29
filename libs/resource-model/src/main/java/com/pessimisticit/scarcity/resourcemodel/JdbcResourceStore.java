@@ -6,11 +6,16 @@ import com.pessimisticit.scarcity.world.model.Resource;
 import com.pessimisticit.scarcity.world.model.ResourceKind;
 import com.pessimisticit.scarcity.world.model.WorldJson;
 import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
+import java.util.Set;
+import java.util.SortedMap;
+import java.util.TreeMap;
 import org.springframework.jdbc.core.JdbcTemplate;
 import tools.jackson.databind.JsonNode;
 import org.springframework.jdbc.core.RowMapper;
@@ -60,7 +65,7 @@ public class JdbcResourceStore implements ResourceStore {
     };
 
     private static Map<String, Integer> counts(String json) {
-        Map<String, Integer> out = new java.util.TreeMap<>();
+        Map<String, Integer> out = new TreeMap<>();
         WorldJson.fromJson(json, JsonNode.class).properties().forEach(e -> out.put(e.getKey(), e.getValue().asInt()));
         return out;
     }
@@ -104,7 +109,7 @@ public class JdbcResourceStore implements ResourceStore {
 
     @Override
     public Map<String, Long> versions(String id) {
-        Map<String, Long> out = new java.util.LinkedHashMap<>();
+        Map<String, Long> out = new LinkedHashMap<>();
         jdbc.query("""
                 WITH RECURSIVE tree(id, version, depth) AS (
                     SELECT id, version, 0 FROM resources WHERE id = ?
@@ -132,8 +137,8 @@ public class JdbcResourceStore implements ResourceStore {
     }
 
     @Override
-    public java.util.SortedMap<String, List<Resource>> inArea(String areaId, ResourceKind type) {
-        java.util.SortedMap<String, List<Resource>> out = new java.util.TreeMap<>();
+    public SortedMap<String, List<Resource>> inArea(String areaId, ResourceKind type) {
+        SortedMap<String, List<Resource>> out = new TreeMap<>();
         jdbc.query(SELECT.replace("SELECT r.id,", "SELECT r.parent_id, r.id,")
                 + " WHERE r.area_id = ? AND r.type = ? ORDER BY r.created_at, r.id", rs -> {
                     out.computeIfAbsent(rs.getString("parent_id"), p -> new ArrayList<>()).add(MAPPER.mapRow(rs, 0));
@@ -237,7 +242,7 @@ public class JdbcResourceStore implements ResourceStore {
         if (creates.isEmpty() && deletes.isEmpty() && newParent == null) {
             throw new IllegalArgumentException("nothing to apply");
         }
-        java.util.Set<String> seen = new java.util.HashSet<>();
+        Set<String> seen = new HashSet<>();
         for (String id : deletes) {
             if (!seen.add(id)) {
                 throw new IllegalArgumentException("id listed twice: " + id);

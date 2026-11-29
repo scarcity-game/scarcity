@@ -4,9 +4,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.pessimisticit.scarcity.world.gen.Recorder;
 import com.pessimisticit.scarcity.world.model.Cell;
+import com.pessimisticit.scarcity.world.model.Draw;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Materials;
 import com.pessimisticit.scarcity.world.model.Position;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -72,7 +74,7 @@ class LevelOutlineTest {
         for (long seed = 0; seed < 200; seed++) {
             Levels.Level level = level(seed);
             boolean triangle = level.draws().stream().anyMatch(d -> d.name().equals("outline.sides")
-                    && ((com.pessimisticit.scarcity.world.model.Draw.Uniform) d.draw()).value() < 1.0);
+                    && ((Draw.Uniform) d.draw()).value() < 1.0);
             if (triangle) {
                 double area = level.cells().stream().mapToDouble(c -> area(c.polygon())).sum();
                 assertThat(area / (level.width() * level.height())).isBetween(0.35, 0.65);
@@ -114,7 +116,7 @@ class LevelOutlineTest {
 
     /** Each edge with its ends in a fixed order, so both cells holding it give the same key. */
     private static List<List<Position>> edges(List<Position> polygon) {
-        List<List<Position>> edges = new java.util.ArrayList<>();
+        List<List<Position>> edges = new ArrayList<>();
         for (int i = 0; i < polygon.size(); i++) {
             Position a = polygon.get(i);
             Position b = polygon.get((i + 1) % polygon.size());

@@ -11,6 +11,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.BooleanSupplier;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.web.client.RestClient;
 
 class TurnSocketTest {
 
@@ -57,7 +58,7 @@ class TurnSocketTest {
     }
 
     private TurnSocket start(ControllerProperties props) {
-        turnSocket = new TurnSocket(new ServiceToken(org.springframework.web.client.RestClient.builder(), props,
+        turnSocket = new TurnSocket(new ServiceToken(RestClient.builder(), props,
                 Clock.systemUTC()), recordingTurns, props, Clock.systemUTC());
         turnSocket.start();
         return turnSocket;

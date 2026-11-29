@@ -10,6 +10,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.Date;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -173,7 +174,7 @@ class TokenServiceTest {
         assertThat(key.getAlgorithm()).isEqualTo(JWSAlgorithm.RS256);
 
         @SuppressWarnings("unchecked")
-        Map<String, Object> jwk = ((java.util.List<Map<String, Object>>) json.get("keys")).getFirst();
+        Map<String, Object> jwk = ((List<Map<String, Object>>) json.get("keys")).getFirst();
         assertThat(jwk.keySet()).containsExactlyInAnyOrder("kid", "kty", "alg", "use", "n", "e");
     }
 

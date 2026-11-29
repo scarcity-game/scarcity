@@ -4,9 +4,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.within;
 
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.SplittableRandom;
 import org.junit.jupiter.api.Test;
 
 /** The materials catalogue, derived masses and a game's material patterns (docs/resources.md, "Materials"). */
@@ -151,7 +154,7 @@ class MaterialsTest {
 
     @Test
     void differentSeedsMayDrawDifferentMaps() {
-        java.util.Set<Map<String, String>> maps = new java.util.HashSet<>();
+        Set<Map<String, String>> maps = new HashSet<>();
         for (long seed = 0; seed < 20; seed++) {
             maps.add(MaterialPatterns.draw(seed).patterns());
         }
@@ -186,7 +189,7 @@ class MaterialsTest {
 
     @Test
     void aSeedKnowsWhetherAnotherBuildMadeIt() {
-        GameSeed seed = GameSeed.draw(new java.util.SplittableRandom(1), "abc123");
+        GameSeed seed = GameSeed.draw(new SplittableRandom(1), "abc123");
 
         assertThat(seed.value()).isBetween(0L, GameSeed.LIMIT - 1);
         assertThat(seed.sameBuild("abc123")).isTrue();

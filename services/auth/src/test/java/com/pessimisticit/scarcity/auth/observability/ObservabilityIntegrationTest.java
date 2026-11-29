@@ -36,6 +36,7 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpStatusCode;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.web.client.RestClient;
@@ -381,7 +382,7 @@ class ObservabilityIntegrationTest {
                 .retrieve().toBodilessEntity();
         assertThat(ok.getStatusCode().value()).isEqualTo(200);
         HttpStatusCode unauthorized = client.post().uri("/api/auth/login")
-                .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                .contentType(MediaType.APPLICATION_JSON)
                 .body(Map.of("username", unique("nobody"), "password", "whatever1"))
                 .exchange((req, res) -> res.getStatusCode());
         assertThat(unauthorized.value()).isEqualTo(401);

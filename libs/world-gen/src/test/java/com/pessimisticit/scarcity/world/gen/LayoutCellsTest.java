@@ -13,6 +13,7 @@ import java.util.SplittableRandom;
 import java.util.function.LongFunction;
 import java.util.stream.LongStream;
 import java.util.stream.Stream;
+import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -165,6 +166,6 @@ class LayoutCellsTest {
         assertThat(cellPolygons).isEqualTo(new HashSet<>(polygons.stream().map(Entity::polygon).toList()));
         double total = fromCells.stream().mapToDouble(Entity::mass).sum();
         assertThat(total).isCloseTo(polygons.stream().mapToDouble(Entity::mass).sum(),
-                org.assertj.core.api.Assertions.within(1e-6 * total));
+                Assertions.within(1e-6 * total));
     }
 }

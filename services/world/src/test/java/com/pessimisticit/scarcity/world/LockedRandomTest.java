@@ -10,6 +10,8 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 
@@ -37,14 +39,14 @@ class LockedRandomTest {
         Set<Long> seen = ConcurrentHashMap.newKeySet();
         ExecutorService pool = Executors.newFixedThreadPool(threads);
         try {
-            List<java.util.concurrent.Future<?>> runs = IntStream.range(0, threads)
+            List<Future<?>> runs = IntStream.range(0, threads)
                     .mapToObj(t -> pool.submit(() -> {
                         go.await();
                         for (int i = 0; i < each; i++) {
                             seen.add(locked.nextLong());
                         }
                         return null;
-                    })).collect(java.util.stream.Collectors.toList());
+                    })).collect(Collectors.toList());
             go.countDown();
             for (var run : runs) {
                 run.get();

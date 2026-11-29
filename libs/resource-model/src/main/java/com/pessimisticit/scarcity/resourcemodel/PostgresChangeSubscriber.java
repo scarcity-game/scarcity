@@ -1,6 +1,7 @@
 package com.pessimisticit.scarcity.resourcemodel;
 
 import java.sql.Connection;
+import java.sql.SQLClientInfoException;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.time.Duration;
@@ -178,7 +179,7 @@ public class PostgresChangeSubscriber implements ChangeSubscriber {
         c.setAutoCommit(true);
         try {
             c.setClientInfo("ApplicationName", APPLICATION_NAME);
-        } catch (java.sql.SQLClientInfoException e) {
+        } catch (SQLClientInfoException e) {
             LOG.debug("could not set application_name", e);
         }
         execute(c, "LISTEN", Channels.TURNS);

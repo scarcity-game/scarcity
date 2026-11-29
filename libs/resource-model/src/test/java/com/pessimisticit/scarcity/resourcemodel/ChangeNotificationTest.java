@@ -15,6 +15,7 @@ import java.util.concurrent.TimeUnit;
 import com.pessimisticit.scarcity.world.model.Ids;
 import com.pessimisticit.scarcity.world.model.Resource;
 import com.pessimisticit.scarcity.world.model.ResourceKind;
+import java.util.stream.IntStream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -177,7 +178,7 @@ class ChangeNotificationTest extends AbstractDbTest {
         assertThat(parts).allSatisfy(p -> assertThat(p.logSeq()).isEqualTo(99L));
         assertThat(parts).allSatisfy(p -> assertThat(p.fromLogSeq()).isEqualTo(98L));
         assertThat(parts).extracting(ChangeBatch::part)
-                .containsExactlyElementsOf(java.util.stream.IntStream.rangeClosed(1, parts.size()).boxed().toList());
+                .containsExactlyElementsOf(IntStream.rangeClosed(1, parts.size()).boxed().toList());
         assertThat(parts).allSatisfy(p -> assertThat(p.parts()).isEqualTo(parts.size()));
     }
 

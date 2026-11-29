@@ -10,6 +10,7 @@ import com.pessimisticit.scarcity.controller.StubWorld;
 import com.pessimisticit.scarcity.controller.TestClock;
 import com.pessimisticit.scarcity.controller.CapturedLogs;
 import ch.qos.logback.classic.Level;
+import java.util.ArrayList;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import com.pessimisticit.scarcity.controller.StubWorld.Answer;
@@ -356,8 +357,8 @@ class PlayerTest {
         }
     }
 
-    private static java.util.List<String> fieldNames(JsonNode node) {
-        java.util.List<String> names = new java.util.ArrayList<>();
+    private static List<String> fieldNames(JsonNode node) {
+        List<String> names = new ArrayList<>();
         node.propertyNames().forEach(names::add);
         return names;
     }

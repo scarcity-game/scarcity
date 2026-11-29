@@ -7,6 +7,7 @@ import static org.assertj.core.api.Assertions.within;
 import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.Ids;
 import com.pessimisticit.scarcity.world.model.Position;
+import com.pessimisticit.scarcity.world.model.Resource;
 import com.pessimisticit.scarcity.world.model.ResourceKind;
 import com.pessimisticit.scarcity.world.model.WorldJson;
 import java.util.ArrayList;
@@ -101,7 +102,7 @@ class CellMeshTest {
         CellMesh again = CellMesh.of(mesh.cells());
         assertThat(again.cells()).isEqualTo(mesh.cells());
         Cell cell = mesh.cells().get(0);
-        assertThat(WorldJson.fromJson(WorldJson.toJson(cell), com.pessimisticit.scarcity.world.model.Resource.class))
+        assertThat(WorldJson.fromJson(WorldJson.toJson(cell), Resource.class))
                 .isEqualTo(cell);
         assertThat(WorldJson.toJson(at(mesh, 3.5, 2.5))).contains("\"kind\":\"floor\"", "\"clearance\":0.5");
     }

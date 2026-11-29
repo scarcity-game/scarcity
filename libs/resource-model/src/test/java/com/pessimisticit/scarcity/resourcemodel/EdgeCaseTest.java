@@ -9,6 +9,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
@@ -18,6 +19,8 @@ import com.pessimisticit.scarcity.world.model.Resource;
 import com.pessimisticit.scarcity.world.model.ResourceKind;
 import org.junit.jupiter.api.Test;
 
+import org.springframework.context.SmartLifecycle;
+import org.springframework.dao.DataAccessException;
 import tools.jackson.databind.node.ObjectNode;
 
 /** Independent edge-case probes: multi-byte payload sizing, hostile filters, stop/start, forward compat. */
@@ -65,7 +68,7 @@ class EdgeCaseTest extends AbstractDbTest {
         BlockingQueue<ChangeBatch> q = new LinkedBlockingQueue<>();
         subscriber.addListener(q::add);
         assertThat(subscriber.awaitListening(Duration.ofSeconds(15))).isTrue();
-        if (subscriber instanceof org.springframework.context.SmartLifecycle l) {
+        if (subscriber instanceof SmartLifecycle l) {
             l.stop();
             assertThat(l.isRunning()).isFalse();
             l.start();
@@ -88,14 +91,14 @@ class EdgeCaseTest extends AbstractDbTest {
     void hostileFilterKeysAndValues() {
         String g = create(resource(ResourceKind.GAME, "x"), null);
         for (String key : new String[] {"a'b", "a b", "a;b", "", "x".repeat(65), "a\"b", "k\u0000", "日"}) {
-            assertThatThrownBy(() -> store.list(ResourceKind.GAME, java.util.Map.of(key, "v"), 0, 10))
+            assertThatThrownBy(() -> store.list(ResourceKind.GAME, Map.of(key, "v"), 0, 10))
                     .isInstanceOf(IllegalArgumentException.class);
         }
         for (String val : new String[] {"' OR '1'='1", "x'; DROP TABLE resources;--", "\\", "%", "_", "x\u0000"}) {
             try {
-                assertThat(store.list(ResourceKind.GAME, java.util.Map.of("name", val), 0, 10).items()
+                assertThat(store.list(ResourceKind.GAME, Map.of("name", val), 0, 10).items()
                         .stream().anyMatch(r -> r.id().equals(g))).isFalse();
-            } catch (org.springframework.dao.DataAccessException e) {
+            } catch (DataAccessException e) {
                 // NUL char rejected by Postgres is acceptable; table must still exist
             }
         }

@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientResponseException;
@@ -23,8 +24,8 @@ public class WorldClient {
     private final RestClient rest;
 
     WorldClient(RestClient.Builder builder, SubscriptionsProperties subscriptionsProperties) {
-        org.springframework.http.client.SimpleClientHttpRequestFactory f =
-                new org.springframework.http.client.SimpleClientHttpRequestFactory();
+        SimpleClientHttpRequestFactory f =
+                new SimpleClientHttpRequestFactory();
         f.setConnectTimeout((int) subscriptionsProperties.worldConnectTimeout().toMillis());
         f.setReadTimeout((int) subscriptionsProperties.worldReadTimeout().toMillis());
         this.rest = builder.requestFactory(f).baseUrl(subscriptionsProperties.worldUrl()).build();

@@ -8,6 +8,7 @@ import static org.assertj.core.api.Assertions.within;
 
 import com.pessimisticit.scarcity.world.engine.LogEntry.Kind;
 import com.pessimisticit.scarcity.world.model.Entity;
+import com.pessimisticit.scarcity.world.model.Materials;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Timing;
 import java.util.List;
@@ -93,7 +94,7 @@ class ChannelTest {
     @Test
     void aWallInterruptsTheStepAtTheMoversRadiusAndIsLoggedAsTheContact() {
         String wall = "entity:00000000-0000-4000-8000-0000000000b1";
-        Entity stone = com.pessimisticit.scarcity.world.model.Materials.get("granite").wall(List.of(
+        Entity stone = Materials.get("granite").wall(List.of(
                 new Position(7.0, 6.0), new Position(9.0, 6.0), new Position(9.0, 6.5), new Position(7.0, 6.5)));
         Store store = room().put(ORBITER, Room.orbiter().withRadius(0.3)).put(wall, stone);
         AdvanceResult r = store.advance(Room.intent(Room.stepTo(8.0, 6.5)), new ScriptedRandom());
