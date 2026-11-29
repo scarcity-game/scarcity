@@ -67,7 +67,7 @@ class LogEntryTest {
         LogEntry damage = r.log().get(3);
         assertThat(Room.object(damage.bodyJson().toString())).isEqualTo(Room.object("""
                 {"category":"game","type":"damage","level":5,
-                 "loggedEffect":{"type":"damage","params":{"target":"%s","mean":2.0,"sd":0.5,"min":0.5,"max":4.0}},
+                 "loggedEffect":{"type":"damage","params":{"target":"%s","from":{"x":8.0,"y":4.0},"mean":2.0,"sd":0.5,"min":0.5,"max":4.0}},
                  "result":{"hpBefore":100.0,"hpAfter":97.8},
                  "draws":[{"for":"damage","dist":"gaussian","mean":2.0,"sd":0.5,"truncate":{"min":0.5,"max":4.0},
                            "value":2.2}],

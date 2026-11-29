@@ -12,7 +12,7 @@ import com.pessimisticit.scarcity.world.model.Position;
  * the nearest obstacle other than {@code source} (an entity with a shape
  * that doesn't overlap; in an enclosed area there is always one, a wall if
  * nothing nearer). The projectile gets there at once: it {@code damage}s
- * what the line met, then lands where the line stopped and may
+ * what the line met (from {@code from}), then lands where the line stopped and may
  * {@code break}. All of it is the source's doing, so the damage's source is
  * the thrower, not the projectile (there is no projectile entity).
  */
@@ -80,7 +80,7 @@ public final class LineAttack implements Effect<LineAttack.Params> {
         double mass = ctx.draw("mass", Draws.vary(ctx.random(), projectile.state().at(from).mass(), Draws.VARIATION))
                 .value();
         if (hit.entity() != null) {
-            ctx.trigger(damage.call(Damage.Params.of(hit.entity(), projectile.damageRoll())));
+            ctx.trigger(damage.call(Damage.Params.of(hit.entity(), from, projectile.damageRoll())));
         }
         ctx.trigger(breakEffect.call(
                 new Break.Params(point, mass, projectile.p(), projectile.item(), projectile.debris())));

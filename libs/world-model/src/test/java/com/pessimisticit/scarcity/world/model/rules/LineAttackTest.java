@@ -122,7 +122,7 @@ class LineAttackTest {
     void theProjectileHitsAtOnceThenLandsWhereTheLineStopped() {
         FakeContext ctx = attack(TestArea.seed(), PILLAR_CENTRE, 0.0);
         assertThat(ctx.triggered).extracting(EffectCall::type).containsExactly("damage", "break");
-        assertThat(ctx.triggered.get(0).params()).isEqualTo(Damage.Params.of(PILLAR, new DamageRoll(2.0, 0.5, 0.5, 4.0)));
+        assertThat(ctx.triggered.get(0).params()).isEqualTo(Damage.Params.of(PILLAR, FROM, new DamageRoll(2.0, 0.5, 0.5, 4.0)));
         Break.Params landed = landing(ctx);
         assertThat(landed.at()).isEqualTo(result(ctx).point());
         assertThat(landed.p()).isEqualTo(TestArea.projectile().p());

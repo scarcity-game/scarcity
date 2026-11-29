@@ -19,7 +19,7 @@ import com.pessimisticit.scarcity.world.model.rules.MessageType;
  * source's {@code level} and sd {@link #HIT_SD}; it hits when the value is higher than the target's
  * {@code level} (0 for a target with none). A hit triggers {@code damage}: a gaussian with mean the
  * source's {@code strength} and sd {@link #DAMAGE_SD} of it, truncated to [0, largest double), so
- * never negative and with no real upper bound. Hit or miss, the source joins the target's {@code foes}
+ * never negative and with no real upper bound, from the source's position. Hit or miss, the source joins the target's {@code foes}
  * (docs/resources.md, "Factions"), before the draws.
  */
 public final class MeleeAttack implements Effect<MeleeAttack.Params> {
@@ -93,7 +93,7 @@ public final class MeleeAttack implements Effect<MeleeAttack.Params> {
         boolean hit = roll.value() > targetLevel;
         ctx.result(new Result(targetLevel, hit));
         if (hit) {
-            ctx.trigger(damage.call(Damage.Params.of(params.target(), damageRoll(striker))));
+            ctx.trigger(damage.call(Damage.Params.of(params.target(), ctx.peek(params.source()).position(), damageRoll(striker))));
         }
     }
 }

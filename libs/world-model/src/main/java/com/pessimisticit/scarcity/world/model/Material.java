@@ -18,6 +18,10 @@ public record Material(
         @JsonProperty(required = true) double weight,
         @JsonProperty(required = true) List<String> patterns) {
 
+    /** The prototype of every wall entity (docs/resources.md, "Walls"). */
+    public static final String WALL = "wall";
+
+
     /** How tall a wall or a pillar stands, floor to ceiling, in metres. */
     public static final double HEIGHT = 3.0;
 
@@ -58,7 +62,7 @@ public record Material(
 
     /** A wall of this material with this outline: the {@code wall} prototype, named "{@code <name>} wall". */
     public Entity wall(List<Position> polygon) {
-        return make(Prototypes.get("wall").withPolygon(polygon).withName(name + " wall"));
+        return make(Prototypes.get(WALL).withPolygon(polygon).withName(name + " wall"));
     }
 
     /**
@@ -66,7 +70,7 @@ public record Material(
      * shape the cell's polygon, its mass from the cell's area (docs/resources.md, "Walls").
      */
     public Entity wall(Cell wallCell) {
-        Entity wall = Prototypes.get("wall").withName(name + " wall").withCell(wallCell);
+        Entity wall = Prototypes.get(WALL).withName(name + " wall").withCell(wallCell);
         return wall.withMaterial(name).withMass(mass(wallCell.area()));
     }
 }

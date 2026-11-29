@@ -100,7 +100,7 @@ made. It also keeps the module Jackson-only.
   depends on the action, so the catalogue decodes them (`BoundAction` is the
   typed form; review on #127).
 - **Rule classes get their collaborators through constructors.** A rule
-  that sets off another takes it as an `Action`/`Effect` (`new Break(settle)`, `new Damage(die)` (death at 0 hp leaves a corpse), `new Settle(createItem, stack)`, `new LineAttack(damage,
+  that sets off another takes it as an `Action`/`Effect` (`new Break(settle)`, `new Damage(bleed, die)` (a wound may bleed, `Bleed`; death at 0 hp leaves a corpse), `new Settle(createItem, stack)`, `new LineAttack(damage,
   breakEffect)`, `new Throw(lineAttack)`, `new Decay(destroy)`, `new
   Traverse(depart)`, `new Arrive(appear)`), so a test can wire a fake.
   `Catalogue.standard()` is the one place that wires them; rules without

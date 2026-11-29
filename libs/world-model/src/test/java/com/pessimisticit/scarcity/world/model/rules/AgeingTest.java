@@ -3,6 +3,7 @@ package com.pessimisticit.scarcity.world.model.rules;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.pessimisticit.scarcity.world.model.Ageable;
+import com.pessimisticit.scarcity.world.model.BloodColor;
 import com.pessimisticit.scarcity.world.model.Body;
 import com.pessimisticit.scarcity.world.model.Corpse;
 import com.pessimisticit.scarcity.world.model.Creature;
@@ -30,7 +31,7 @@ class AgeingTest {
     }
 
     private static Corpse corpse(String stage, boolean bones) {
-        Creature dead = (Creature) goblin().withBody(new Body(bones, "blood"));
+        Creature dead = (Creature) goblin().withBody(new Body(bones));
         return (Corpse) Corpse.of(dead).atStage(stage);
     }
 
@@ -114,7 +115,7 @@ class AgeingTest {
     @Test
     void bloodDriesThenStainsAndTheStainLasts() {
         String id = "entity:00000000-0000-4000-8000-000000000030";
-        Stain blood = Stain.at(Stain.BLOOD, AT, 0.1, null);
+        Stain blood = Stain.at(Stain.BLOOD, BloodColor.RED, AT, 0.1, null);
         // gaussian 1.0 -> 350 + 35 = 385 s dried
         FakeContext ctx = ctx(Map.of(id, blood), new ScriptedRandom().normal(1.0));
         NextStage.INSTANCE.run(new NextStage.Params(id), ctx);
@@ -170,7 +171,8 @@ class AgeingTest {
     @Test
     void creaturesWithBloodAndBonesHaveABody() {
         for (String creature : new String[] {"goblin", "wild-dog", "mouse"}) {
-            assertThat(((Creature) Prototypes.get(creature)).body()).as(creature).isEqualTo(new Body(true, "blood"));
+            assertThat(((Creature) Prototypes.get(creature)).body()).as(creature).isEqualTo(new Body(true));
+            assertThat(((Creature) Prototypes.get(creature)).bloodColor()).as(creature).contains(BloodColor.RED);
         }
     }
 }

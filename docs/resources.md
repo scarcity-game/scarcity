@@ -125,11 +125,15 @@ world sends the relations of the area's game with each intelligence turn
 
 ### Bodies
 A creature (a `mob`, `npc` or `player`) may have a `body`, from its
-prototype: `{"bones": bool, "blood": <the prototype of the stain it bleeds, or
-null>}`, e.g. `{"bones": true, "blood": "blood"}` on the goblin, the wild dog,
-the mouse and the diver. One with a body leaves a corpse when it dies, and one
-with `blood` bleeds (#543). An entity with no `body` (a pillar, the orbiter, a
-mob made before #542) leaves nothing.
+prototype: `{"bones": bool}`, e.g. `{"bones": true}` on the goblin, the wild
+dog, the mouse and the diver. One with a body leaves a corpse when it dies.
+An entity with no `body` (a pillar, the orbiter, a mob made before #542)
+leaves nothing.
+
+A creature that bleeds has a `bloodColor`, from its prototype: `red`,
+`blue`, `green`, `yellow` or `black` (`BloodColor`); not all blood is red.
+The goblin, the wild dog, the mouse and the diver bleed `red`. One without it
+(an ooze, a spectre) leaves no blood (`action-types.md`, `bleed`).
 
 ### Corpses
 A **corpse** is a `fixed` entity with `overlap: true`, not `damageable`, left
@@ -144,9 +148,10 @@ its id; a rotten corpse without bones is destroyed instead. While it ages its
 ### Stains
 A **stain** is a mark on the floor or on a wall: a `fixed` entity with
 `overlap: true`, not `damageable` and no `mass`, a `radius` for its size, and
-`on`, the wall entity it is on (absent on the floor). Blood ages through
+`on`, the wall entity it is on (absent on the floor), and `bloodColor`, the
+colour of the blood (that of the creature that bled it). Blood ages through
 `blood`, `dried-blood` and `bloodstain` (`action-types.md`, "Ageing"), the last
-for good. Hits make it from #543; scorch marks are later.
+for good. A hit makes it (`action-types.md`, `bleed`); scorch marks are later.
 
 ### Shapes
 An entity's **shape** is its `radius` (a circle) or its `polygon`. In Java
