@@ -64,7 +64,7 @@ public class SubscriptionsHandler extends TextWebSocketHandler {
             if (!c.authed) {
                 c.close(Client.CLOSE_UNAUTHORIZED, "auth timeout");
             }
-        }, Instant.now().plus(subscriptionsProperties.getAuthTimeout()));
+        }, Instant.now().plus(subscriptionsProperties.authTimeout()));
     }
 
     @Override

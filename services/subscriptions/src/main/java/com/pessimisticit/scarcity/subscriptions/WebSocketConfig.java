@@ -38,8 +38,8 @@ public class WebSocketConfig implements WebSocketConfigurer {
     @Bean
     ServletServerContainerFactoryBean webSocketContainer() {
         ServletServerContainerFactoryBean c = new ServletServerContainerFactoryBean();
-        c.setMaxTextMessageBufferSize(subscriptionsProperties.getMaxMessageBytes());
-        c.setMaxBinaryMessageBufferSize(subscriptionsProperties.getMaxMessageBytes());
+        c.setMaxTextMessageBufferSize(subscriptionsProperties.maxMessageBytes());
+        c.setMaxBinaryMessageBufferSize(subscriptionsProperties.maxMessageBytes());
         return c;
     }
 

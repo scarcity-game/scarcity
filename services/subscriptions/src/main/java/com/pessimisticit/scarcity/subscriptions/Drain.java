@@ -50,11 +50,11 @@ class Drain implements SmartLifecycle {
         if (subscriptionsHandler.clients().isEmpty()) {
             return;
         }
-        sleep(subscriptionsProperties.getDrainDelay());
+        sleep(subscriptionsProperties.drainDelay());
         List<Client> open = new ArrayList<>(subscriptionsHandler.clients());
         Collections.shuffle(open, ThreadLocalRandom.current());
-        log.info("draining {} socket(s) over {}", open.size(), subscriptionsProperties.getDrainWindow());
-        long gap = open.isEmpty() ? 0 : subscriptionsProperties.getDrainWindow().toNanos() / open.size();
+        log.info("draining {} socket(s) over {}", open.size(), subscriptionsProperties.drainWindow());
+        long gap = open.isEmpty() ? 0 : subscriptionsProperties.drainWindow().toNanos() / open.size();
         for (Client c : open) {
             c.close(Client.CLOSE_RESTART, "draining");
             sleep(Duration.ofNanos(gap));
