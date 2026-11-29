@@ -1,7 +1,10 @@
 import { fireEvent, render } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { LogPanel } from './LogPanel.tsx';
 import type { LogEntry } from './types.ts';
+import { showEveryMessage } from '../test/showEveryMessage.ts';
+
+beforeEach(showEveryMessage);
 
 // Create a large set of log entries for testing windowing
 const makeEntries = (n: number): LogEntry[] => {

@@ -4,6 +4,9 @@ import { ALICE, json, mockApi, storeTestSession } from '../test/mockApi.ts';
 import { currentLocation, renderAt } from '../test/renderAt.tsx';
 import { StubWebSocket } from '../test/stubWebSocket.ts';
 import { checksumHex, versionChecksum } from '../resources/versionChecksum.ts';
+import { showEveryMessage } from '../test/showEveryMessage.ts';
+
+beforeEach(showEveryMessage);
 
 const GAME = 'game:00000000-0000-4000-8000-000000000001';
 const AREA = 'area:00000000-0000-4000-8000-000000000002';
@@ -287,7 +290,7 @@ describe('games and game views', () => {
         logPage([logEntry(2, { root: 2, actionInProgress: { type: 'wait', seq: 2 } })]),
     });
     const { container, unmount } = renderAt(AREA_PATH);
-    const logPanel = await screen.findByRole('region', { name: 'Log' });
+    const logPanel = await screen.findByRole('region', { name: 'Messages' });
     await waitFor(() => expect(logPanel.querySelector('[data-seq="1"]')).not.toBeNull());
     expect(
       within(logPanel).getByText('behaviour: categorical weights=[2, 1] u=0.7 -> value=1'),

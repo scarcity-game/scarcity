@@ -3,6 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ALICE, json, mockApi, storeTestSession } from '../test/mockApi.ts';
 import { renderAt } from '../test/renderAt.tsx';
 import { StubWebSocket } from '../test/stubWebSocket.ts';
+import { showEveryMessage } from '../test/showEveryMessage.ts';
+
+beforeEach(showEveryMessage);
 
 const GAME = 'game:00000000-0000-4000-8000-000000000001';
 const AREA = 'area:00000000-0000-4000-8000-000000000002';
@@ -109,7 +112,7 @@ describe('area view log follows logSeq', () => {
       ],
     });
     renderAt(AREA_PATH);
-    const logPanel = await screen.findByRole('region', { name: 'Log' });
+    const logPanel = await screen.findByRole('region', { name: 'Messages' });
     await waitFor(() => expect(logPanel.querySelector('[data-seq="1"]')).not.toBeNull());
 
     const logRequests = (after: number) =>
@@ -140,7 +143,7 @@ describe('area view log follows logSeq', () => {
     });
 
     renderAt(AREA_PATH);
-    const logPanel = await screen.findByRole('region', { name: 'Log' });
+    const logPanel = await screen.findByRole('region', { name: 'Messages' });
     await waitFor(() => expect(logPanel.querySelector('[data-seq="1"]')).not.toBeNull());
 
     const ws = StubWebSocket.last;

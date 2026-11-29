@@ -1,10 +1,8 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
+import { MESSAGE_CATEGORIES, type MessageCategory } from '../prefs/messages.ts';
 import type { Resource } from '../resources/cache.ts';
-import { shortId } from './format.ts';
-import { LogEntryItem, type EntryView } from './LogEntryItem.tsx';
-import { buildLogIndex, type LogIndex } from './logIndex.ts';
-import { useAverageHeight, useLogScroll, type LogScroll } from './useLogScroll.ts';
-import { visibleWindow, type RowWindow } from './logWindow.ts';
+import { buildLogIndex } from './logIndex.ts';
+import { MessagesTab } from './MessagesTab.tsx';
 import type { LogEntry } from './types.ts';
 
 interface LogPanelProps {
@@ -20,74 +18,47 @@ interface LogPanelProps {
   onSelectEntity?: (entityId: string) => void;
 }
 
-function entityName(id: string, resources: ReadonlyMap<string, Resource>, index: LogIndex): string {
-  const cached = resources.get(id)?.name;
-  if (typeof cached === 'string') return cached;
-  return index.names.get(id) ?? shortId(id);
-}
+const tabId = (category: MessageCategory) => `messages-tab-${category}`;
+const panelId = (category: MessageCategory) => `messages-panel-${category}`;
 
-interface LogRowsProps {
-  index: LogIndex;
-  scroll: LogScroll;
-  window: RowWindow;
-  view: EntryView;
-}
-
-function LogRows({ index, scroll, window, view }: LogRowsProps) {
-  const { start, end } = window;
-  const avgPx = scroll.avgRef.current;
+function Tabs(props: { active: MessageCategory; onChange: (category: MessageCategory) => void }) {
+  const { active, onChange } = props;
   return (
-    <>
-      <div aria-hidden="true" style={{ height: start * avgPx }} />
-      <ul className="log-rows">
-        {index.rows.slice(start, end).map((entry) => (
-          <LogEntryItem key={entry.seq} entry={entry} view={view} />
-        ))}
-      </ul>
-      <div aria-hidden="true" style={{ height: (index.rows.length - end) * avgPx }} />
-    </>
+    <div role="tablist" aria-label="Message categories" className="messages-tabs">
+      {MESSAGE_CATEGORIES.map(({ id, label }) => (
+        <button
+          key={id}
+          type="button"
+          role="tab"
+          id={tabId(id)}
+          aria-selected={id === active}
+          aria-controls={panelId(id)}
+          tabIndex={id === active ? 0 : -1}
+          onClick={() => onChange(id)}
+        >
+          {label}
+        </button>
+      ))}
+    </div>
   );
 }
 
-// The window of rows to render; it always holds the current entry's row.
-function useLogWindow(index: LogIndex, scroll: LogScroll, currentSeq: number | null): RowWindow {
-  const window = visibleWindow({
-    rowCount: index.rows.length,
-    scrollTop: scroll.scrollTop,
-    avgPx: scroll.avgRef.current,
-    stick: scroll.stickRef.current,
-    currentSeq,
-    currentRow: currentSeq === null ? undefined : index.rowOfSeq.get(currentSeq),
-  });
-  useAverageHeight(scroll, window.end - window.start);
-  return window;
-}
-
-function entryView(props: LogPanelProps, index: LogIndex): EntryView {
-  const { resources, onHighlight, currentSeq = null, onSelect, onSelectEntity } = props;
-  const nameOf = (id: string) => entityName(id, resources, index);
-  const entryOf = (seq: number) => {
-    const row = index.rowOfSeq.get(seq);
-    return row === undefined ? undefined : index.rows[row];
-  };
-  return { currentSeq, nameOf, entryOf, onHighlight, onSelect, onSelectEntity };
-}
-
+/** The Messages panel (#263): a tab per category, each with its own minimum level. */
 export function LogPanel(props: LogPanelProps) {
-  const { entries, currentSeq = null } = props;
-  const index = useMemo(() => buildLogIndex(entries), [entries]);
-  const scroll = useLogScroll(index, entries, currentSeq);
-  const window = useLogWindow(index, scroll, currentSeq);
-  const view = entryView(props, index);
-
+  const { entries, ...rest } = props;
+  const [active, setActive] = useState<MessageCategory>('game');
+  const full = useMemo(() => buildLogIndex(entries), [entries]);
+  const label = MESSAGE_CATEGORIES.find((c) => c.id === active)?.label ?? '';
   return (
-    <section className="log-panel" aria-label="Log">
-      <div className="log-scroll" ref={scroll.scrollRef} onScroll={scroll.onScroll}>
-        {index.rows.length === 0 ? (
-          <p className="log-empty">No log entries yet.</p>
-        ) : (
-          <LogRows index={index} scroll={scroll} window={window} view={view} />
-        )}
+    <section className="log-panel" aria-label="Messages">
+      <Tabs active={active} onChange={setActive} />
+      <div
+        role="tabpanel"
+        id={panelId(active)}
+        aria-labelledby={tabId(active)}
+        className="messages-tabpanel"
+      >
+        <MessagesTab key={active} {...rest} category={active} label={label} full={full} />
       </div>
     </section>
   );

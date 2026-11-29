@@ -1,5 +1,5 @@
 // Takes screenshots of the client against a mocked backend. See AGENTS.md,
-// "Screenshots". Usage: npm run screenshots -- [--only a,b] [--out dir] [--app dir] [--full-page]
+// "Screenshots". Usage: npm run screenshots -- [--only a,b] [--out dir] [--app dir] [--full-page] [--dark]
 import { chromium, type Browser, type Page } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
@@ -27,7 +27,7 @@ async function startVite(app: string): Promise<ViteDevServer> {
 }
 
 async function openArea(browser: Browser, base: string, scene: Scene, size: { width: number; height: number }): Promise<Page> {
-  const context = await browser.newContext({ viewport: size });
+  const context = await browser.newContext({ viewport: size, colorScheme: process.argv.includes('--dark') ? 'dark' : 'light' });
   const page = await context.newPage();
   const unmatched = await mockBackend(context, page);
   page.on('pageerror', (e) => console.error(`  page error: ${e.message}`));

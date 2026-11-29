@@ -131,8 +131,28 @@ async function soloGamePage(page: Page): Promise<void> {
   await page.getByRole('link', { name: 'Test room' }).waitFor();
 }
 
+// The Messages panel's Game tab with its minimum level at 0: every entry shown (the default, 5, hides most).
+async function showEverything(page: Page): Promise<void> {
+  await page.getByRole('combobox', { name: 'Minimum level, Game' }).selectOption('0');
+  await showMessages(page);
+}
+
+// The panel is below the fold when the screen is narrow.
+async function showMessages(page: Page): Promise<void> {
+  await page.getByRole('region', { name: /^(Messages|Log)$/ }).scrollIntoViewIfNeeded();
+  await page.mouse.move(4, 700); // off the marks
+}
+
+// The Client tab: no client messages yet, an empty state.
+async function clientTab(page: Page): Promise<void> {
+  await page.getByRole('tab', { name: 'Client' }).click();
+  await page.getByText('No Client messages yet.').waitFor();
+  await showMessages(page);
+}
+
 // Hovers the first log entry that names an entity: its mark gets the dashed ring.
 async function hoverLog(page: Page): Promise<void> {
+  await showEverything(page);
   await page.locator('.log-entry .log-name').first().hover();
 }
 
@@ -225,6 +245,9 @@ export const scenes: Scene[] = [
   { name: 'area-list-all', show: areaListAll },
   { name: 'hover', show: (page) => mark(page, HUMANOID).hover() },
   { name: 'log-hover', show: hoverLog },
+  { name: 'messages', show: showMessages },
+  { name: 'messages-all', show: showEverything },
+  { name: 'messages-client', show: clientTab },
   { name: 'selected', show: (page) => mark(page, MOUSE).click() },
   { name: 'select-mouse-centre', show: pressMouseCentre },
   { name: 'stairs-selected', show: (page) => stairsSelected(page, STAIRS, 'link') },
