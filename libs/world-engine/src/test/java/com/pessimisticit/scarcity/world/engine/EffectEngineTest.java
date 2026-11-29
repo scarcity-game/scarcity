@@ -34,13 +34,19 @@ class EffectEngineTest {
     record Target(@JsonProperty(required = true) String target) {
     }
 
-    /** {@code smite}: at its start, damages the target and then destroys it. */
-    static final class Smite implements Action<Target> {
-        static final Smite INSTANCE = new Smite();
+    /** An action on a {@link Target} that lasts 1.0 and has no effects but those its {@code onStart} gives. */
+    abstract static class TargetAction implements Action<Target> {
+        private final String name;
+        private final Timing timing;
+
+        TargetAction(String name, Timing timing) {
+            this.name = name;
+            this.timing = timing;
+        }
 
         @Override
         public String name() {
-            return "smite";
+            return name;
         }
 
         @Override
@@ -50,12 +56,21 @@ class EffectEngineTest {
 
         @Override
         public Timing timing() {
-            return Timing.START;
+            return timing;
         }
 
         @Override
         public double duration(Target params, Entity self) {
             return 1.0;
+        }
+    }
+
+    /** {@code smite}: at its start, damages the target and then destroys it. */
+    static final class Smite extends TargetAction {
+        static final Smite INSTANCE = new Smite();
+
+        private Smite() {
+            super("smite", Timing.START);
         }
 
         @Override
@@ -67,27 +82,11 @@ class EffectEngineTest {
     }
 
     /** {@code strike}: at its start, damages the target. */
-    static final class Strike implements Action<Target> {
+    static final class Strike extends TargetAction {
         static final Strike INSTANCE = new Strike();
 
-        @Override
-        public String name() {
-            return "strike";
-        }
-
-        @Override
-        public Class<Target> params() {
-            return Target.class;
-        }
-
-        @Override
-        public Timing timing() {
-            return Timing.START;
-        }
-
-        @Override
-        public double duration(Target params, Entity self) {
-            return 1.0;
+        private Strike() {
+            super("strike", Timing.START);
         }
 
         @Override
@@ -117,27 +116,11 @@ class EffectEngineTest {
     }
 
     /** {@code shout}: sets off an echo at its start. */
-    static final class Shout implements Action<Target> {
+    static final class Shout extends TargetAction {
         static final Shout INSTANCE = new Shout();
 
-        @Override
-        public String name() {
-            return "shout";
-        }
-
-        @Override
-        public Class<Target> params() {
-            return Target.class;
-        }
-
-        @Override
-        public Timing timing() {
-            return Timing.START;
-        }
-
-        @Override
-        public double duration(Target params, Entity self) {
-            return 1.0;
+        private Shout() {
+            super("shout", Timing.START);
         }
 
         @Override
@@ -147,27 +130,11 @@ class EffectEngineTest {
     }
 
     /** {@code conjure}: creates a rat at (1, 1) that starts a wait of 0.5. */
-    static final class Conjure implements Action<Target> {
+    static final class Conjure extends TargetAction {
         static final Conjure INSTANCE = new Conjure();
 
-        @Override
-        public String name() {
-            return "conjure";
-        }
-
-        @Override
-        public Class<Target> params() {
-            return Target.class;
-        }
-
-        @Override
-        public Timing timing() {
-            return Timing.NONE;
-        }
-
-        @Override
-        public double duration(Target params, Entity self) {
-            return 1.0;
+        private Conjure() {
+            super("conjure", Timing.NONE);
         }
 
         @Override
@@ -195,11 +162,22 @@ class EffectEngineTest {
         return new ActionSpec(action, Room.object("{\"target\":\"" + target + "\"}"));
     }
 
-    @Test
-    void anEffectChangesAnEntityInTheMiddleOfItsAction() {
+    /** The store, with the rat damageable and at 5 hp. */
+    private static Store woundableRatStore() {
         Store store = store();
         store.put(RAT, store.state(RAT).withDamageable(true).withHp(5.0));
-        AdvanceResult r = store.advance(Room.intent(at("strike", RAT)), new ScriptedRandom().normal(0.0));
+        return store;
+    }
+
+    /** Advances one intent, {@code action} on {@code target}, with the draws set to their mean. */
+    private static AdvanceResult advance(Store store, String action, String target) {
+        return store.advance(Room.intent(at(action, target)), new ScriptedRandom().normal(0.0));
+    }
+
+    @Test
+    void anEffectChangesAnEntityInTheMiddleOfItsAction() {
+        Store store = woundableRatStore();
+        AdvanceResult r = advance(store, "strike", RAT);
 
         EffectEntry damage = Entries.as(r.log().get(2), EffectEntry.class);
         assertThat(damage.loggedEffect().type()).isEqualTo("damage");
@@ -216,9 +194,8 @@ class EffectEngineTest {
 
     @Test
     void anEffectInterruptsTheActionOfTheEntityItActsUpon() {
-        Store store = store();
-        store.put(RAT, store.state(RAT).withDamageable(true).withHp(5.0));
-        AdvanceResult r = store.advance(Room.intent(at("strike", RAT)), new ScriptedRandom().normal(0.0));
+        Store store = woundableRatStore();
+        AdvanceResult r = advance(store, "strike", RAT);
 
         EffectEntry damage = Entries.as(r.log().get(2), EffectEntry.class);
         assertThat(damage.actedUpon()).containsExactly(new EffectEntry.ActedUpon(RAT, true));
@@ -238,7 +215,7 @@ class EffectEngineTest {
         store.put(RAT, store.state(RAT).withDamageable(true).withHp(5.0).withBehaviour(null)
                 .withAction(new ActionInProgress("strike", Room.object("{\"target\":\"" + PILLAR + "\"}"), 10.0, 11.0,
                         Timing.START, null, null)));
-        AdvanceResult r = store.advance(Room.intent(at("strike", RAT)), new ScriptedRandom().normal(0.0));
+        AdvanceResult r = advance(store, "strike", RAT);
 
         assertThat(Entries.as(r.log().get(2), EffectEntry.class).actedUpon()).containsExactly(new EffectEntry.ActedUpon(RAT, false));
         assertThat(r.log()).noneMatch(e -> e.kind() == Kind.ACTION_INTERRUPTED);
@@ -248,7 +225,7 @@ class EffectEngineTest {
     @Test
     void destroyingAnEntityCancelsItsActionWhichNeverEnds() {
         Store store = store();
-        AdvanceResult r = store.advance(Room.intent(at("smite", RAT)), new ScriptedRandom().normal(0.0));
+        AdvanceResult r = advance(store, "smite", RAT);
 
         assertThat(r.log()).extracting(LogEntry::kind).containsExactly(Kind.INTENT, Kind.ACTION_START,
                 Kind.EFFECT, Kind.EFFECT, Kind.ACTION_CANCELLED, Kind.ACTION_END);
@@ -265,7 +242,7 @@ class EffectEngineTest {
     @Test
     void anEntityChangedThenDestroyedInOneAdvanceLogsNoVersion() {
         Store store = store();
-        AdvanceResult r = store.advance(Room.intent(at("smite", PILLAR)), new ScriptedRandom().normal(0.0));
+        AdvanceResult r = advance(store, "smite", PILLAR);
 
         EffectEntry damage = Entries.as(r.log().get(2), EffectEntry.class);
         assertThat(damage.loggedEffect().type()).isEqualTo("damage");

@@ -2,6 +2,7 @@ package com.pessimisticit.scarcity.world.gen;
 
 import com.pessimisticit.scarcity.world.model.Position;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -127,17 +128,13 @@ public interface Tessellation {
 
         @Override
         public Map<String, Object> params(double width, double height, double side) {
-            Map<String, Object> params = new LinkedHashMap<>();
-            params.put("width", width);
-            params.put("height", height);
-            params.put("edge", EDGE * side);
-            return params;
+            return latticeParams(width, height, EDGE * side);
         }
 
         @Override
         public CellGraph make(double width, double height, double side, Recorder recorder) {
-            return new PolygonGraph(new HexLattice(width, height, EDGE * side, "hexagons", recorder).hexagons(),
-                    new Position(0.0, 0.0), new Position(width, height));
+            return latticeGraph(new HexLattice(width, height, EDGE * side, "hexagons", recorder).hexagons(),
+                    width, height);
         }
     }
 
@@ -158,17 +155,27 @@ public interface Tessellation {
 
         @Override
         public Map<String, Object> params(double width, double height, double side) {
-            Map<String, Object> params = new LinkedHashMap<>();
-            params.put("width", width);
-            params.put("height", height);
-            params.put("edge", EDGE * side);
-            return params;
+            return latticeParams(width, height, EDGE * side);
         }
 
         @Override
         public CellGraph make(double width, double height, double side, Recorder recorder) {
-            return new PolygonGraph(new HexLattice(width, height, EDGE * side, "rhombille", recorder).rhombs(),
-                    new Position(0.0, 0.0), new Position(width, height));
+            return latticeGraph(new HexLattice(width, height, EDGE * side, "rhombille", recorder).rhombs(),
+                    width, height);
         }
+    }
+
+    /** The parameters of a lattice tiling for its log: the box and the cells' edge. */
+    private static Map<String, Object> latticeParams(double width, double height, double edge) {
+        Map<String, Object> params = new LinkedHashMap<>();
+        params.put("width", width);
+        params.put("height", height);
+        params.put("edge", edge);
+        return params;
+    }
+
+    /** The cells of a lattice tiling, a graph of the box from (0, 0) to {@code (width, height)}. */
+    private static CellGraph latticeGraph(List<List<Position>> cells, double width, double height) {
+        return new PolygonGraph(cells, new Position(0.0, 0.0), new Position(width, height));
     }
 }

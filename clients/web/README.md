@@ -259,8 +259,9 @@ socket reports a newer `logSeq` (polled every 5 s while the socket is not live);
 
 ## Game time and animation
 The area view shows the area's game time, `area.state.time`, as it is (`game time 1042.00`), and it jumps with each
-update. What an advance did is animated in the room: each game time of the advance gets one short beat (about
-250 ms, whatever its length in game time), in log order; entities move along their step or flight, and the
+update. What an advance did is animated in the room: the advance plays for a fixed time (the "Animation duration"
+preference, 500 ms by default) and its actions are placed on it by game time, so a goblin that starts moving two game
+seconds into a five-second advance starts at 40% of it; entities move along their step or flight, and the
 entities that act get a ring. If advances arrive faster than they play, the older ones jump to their end state.
 The resources panel and the readout always show the current state. The log shows what each controller chose, e.g.
 `orbital chose throw (reported: p = 0.25, u = 0.61)`, with the reported draw in full.

@@ -167,7 +167,7 @@ function PlayingSprite({ entity, look, actedUpon, x, y }: PlayingSpriteProps) {
 
 interface EntitySpriteProps {
   entity: Resource;
-  /** Entities that are the target of an effect in the beat on screen, each to the effect's type. */
+  /** Entities that are the target of an effect in the advance on screen, each to the effect's type. */
   actedUpon?: ReadonlyMap<string, string>;
   /** Where it is drawn: SVG coordinates of its centre (world units, y flipped). */
   x: number;

@@ -58,12 +58,12 @@ class EffectsTest {
     }
 
     @Test
-    void damageThatLeavesHpAt0DestroysTheTarget() {
+    void damageThatLeavesHpAt0KillsTheTarget() {
         FakeContext ctx = ctx(Map.of(PILLAR, TestArea.pillar().withHp(1.0)), new ScriptedRandom().normal(3.0));
         Damage.INSTANCE.run(new Damage.Params(PILLAR, 2.0, 0.5, 0.5, 4.0), ctx);
         assertThat(ctx.entities.get(PILLAR).hp()).isEqualTo(0.0);
-        assertThat(ctx.triggered).extracting(EffectCall::type).containsExactly("destroy");
-        assertThat(ctx.triggered.get(0).params()).isEqualTo(new Destroy.Params(PILLAR));
+        assertThat(ctx.triggered).extracting(EffectCall::type).containsExactly("die");
+        assertThat(ctx.triggered.get(0).params()).isEqualTo(new Die.Params(PILLAR));
     }
 
     @Test

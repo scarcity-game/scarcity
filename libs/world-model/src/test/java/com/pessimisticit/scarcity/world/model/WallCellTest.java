@@ -1,14 +1,12 @@
 package com.pessimisticit.scarcity.world.model;
 
+import static com.pessimisticit.scarcity.world.model.TestCells.wallCell;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.within;
 
-import com.pessimisticit.scarcity.world.model.mesh.CellMesh;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
-import java.util.List;
 import java.util.Map;
-import java.util.Random;
 import org.junit.jupiter.api.Test;
 
 /** A wall names its cell and takes its shape from it (docs/resources.md, "Walls"). */
@@ -16,16 +14,6 @@ class WallCellTest {
 
     private static final String AREA = "area:00000000-0000-4000-8000-000000000001";
     private static final String WALL = "entity:00000000-0000-4000-8000-0000000000a1";
-
-    /** Two 1 m squares side by side: floor at x 0..1, wall at x 1..2. */
-    private static Cell wallCell() {
-        Random rng = new Random(1);
-        CellMesh mesh = CellMesh.generate(List.of(
-                new CellMesh.Piece(List.of(new Position(0, 0), new Position(1, 0), new Position(1, 1), new Position(0, 1)), true),
-                new CellMesh.Piece(List.of(new Position(1, 0), new Position(2, 0), new Position(2, 1), new Position(1, 1)), false)),
-                () -> Ids.newId(ResourceKind.CELL, rng));
-        return mesh.cells().stream().filter(c -> c.kind() == Cell.Kind.WALL).findFirst().orElseThrow().withVersion(1);
-    }
 
     @Test
     void aWallTakesItsShapeAndMassFromItsCellAndWritesOnlyTheId() {

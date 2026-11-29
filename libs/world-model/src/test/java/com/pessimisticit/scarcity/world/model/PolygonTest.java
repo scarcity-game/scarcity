@@ -4,7 +4,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.util.List;
+import java.util.stream.Stream;
+import org.junit.jupiter.api.Named;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 /** An entity with a polygon instead of a radius: walls (#294, docs/resources.md "Shapes", "Walls"). */
 class PolygonTest {
@@ -110,13 +115,6 @@ class PolygonTest {
     }
 
     @Test
-    void clockwiseIsRejected() {
-        List<Position> clockwise = List.of(new Position(0, 0), new Position(0, 2), new Position(2, 2), new Position(2, 0));
-
-        assertThatThrownBy(() -> wall(clockwise)).hasMessageStartingWith("polygon: must be");
-    }
-
-    @Test
     void concaveIsRejected() {
         List<Position> arrow = List.of(
                 new Position(0, 0), new Position(4, 0), new Position(2, 1), new Position(4, 4), new Position(0, 4));
@@ -124,20 +122,21 @@ class PolygonTest {
         assertThatThrownBy(() -> wall(arrow)).hasMessageStartingWith("polygon: must be convex");
     }
 
-    @Test
-    void aSelfCrossingStarIsRejected() {
-        List<Position> star = List.of(
-                new Position(0, 2), new Position(-1.2, -1.6), new Position(1.9, 0.6),
-                new Position(-1.9, 0.6), new Position(1.2, -1.6));
-
-        assertThatThrownBy(() -> wall(star)).hasMessageStartingWith("polygon: must be");
+    @ParameterizedTest
+    @MethodSource("notCounterClockwiseOrDegenerate")
+    void aPolygonThatIsNotConvexCounterClockwiseIsRejected(List<Position> polygon) {
+        assertThatThrownBy(() -> wall(polygon)).hasMessageStartingWith("polygon: must be");
     }
 
-    @Test
-    void aDegenerateLineIsRejected() {
-        List<Position> line = List.of(new Position(0, 0), new Position(1, 0), new Position(2, 0));
-
-        assertThatThrownBy(() -> wall(line)).hasMessageStartingWith("polygon: must be");
+    static Stream<Arguments> notCounterClockwiseOrDegenerate() {
+        return Stream.of(
+                Arguments.of(Named.of("clockwise", List.of(
+                        new Position(0, 0), new Position(0, 2), new Position(2, 2), new Position(2, 0)))),
+                Arguments.of(Named.of("self-crossing star", List.of(
+                        new Position(0, 2), new Position(-1.2, -1.6), new Position(1.9, 0.6),
+                        new Position(-1.9, 0.6), new Position(1.2, -1.6)))),
+                Arguments.of(Named.of("degenerate line", List.of(
+                        new Position(0, 0), new Position(1, 0), new Position(2, 0)))));
     }
 
     @Test

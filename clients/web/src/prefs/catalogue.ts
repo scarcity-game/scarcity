@@ -1,21 +1,21 @@
-import { DEFAULT_ANIMATION_SPEED, SKIP_ANIMATION } from '../game/animation.ts';
+import { DEFAULT_ANIMATION_MS, SKIP_ANIMATION } from '../game/animation.ts';
 import { booleanPreference, choicePreference, type Preference } from './store.ts';
 
 /** Every preference the client has. Code reads one with `readPreference` or `usePreference`. */
-export const ANIMATION_SPEEDS = [
-  { value: 0.5, label: 'Slow' },
-  { value: 1, label: 'Normal' },
-  { value: DEFAULT_ANIMATION_SPEED, label: 'Fast' },
-  { value: 4, label: 'Very fast' },
+export const ANIMATION_DURATIONS = [
+  { value: 250, label: '250 ms' },
+  { value: DEFAULT_ANIMATION_MS, label: '500 ms' },
+  { value: 1000, label: '1 s' },
+  { value: 2000, label: '2 s' },
   { value: SKIP_ANIMATION, label: 'Off (skip)' },
 ] as const;
 
 export const PREFS = {
-  /** How fast an advance plays: a multiple of the 250 ms beat, or 0 to snap to the end state. */
-  animationSpeed: choicePreference<number>(
-    'scarcity.animationSpeed.v1',
-    DEFAULT_ANIMATION_SPEED,
-    ANIMATION_SPEEDS.map((s) => s.value),
+  /** How long each advance plays (ms), whatever game time it spans, or 0 to snap to the end state. */
+  animationDuration: choicePreference<number>(
+    'scarcity.animationDuration.v1',
+    DEFAULT_ANIMATION_MS,
+    ANIMATION_DURATIONS.map((d) => d.value),
   ),
   /** With more than one advance waiting, the older ones snap to their end state (off: every action plays). */
   skipBacklog: booleanPreference('scarcity.skipBacklog.v1'),
@@ -56,10 +56,10 @@ export const PREFERENCE_SECTIONS: PreferenceSection[] = [
     items: [
       {
         kind: 'choice',
-        preference: PREFS.animationSpeed,
-        label: 'Animation speed',
-        hint: 'How fast actions play. Off jumps every action straight to its end.',
-        options: ANIMATION_SPEEDS,
+        preference: PREFS.animationDuration,
+        label: 'Animation duration',
+        hint: 'How long each turn takes to play, however much game time it covers: actions start at their place in it and overlap. Off jumps every turn straight to its end.',
+        options: ANIMATION_DURATIONS,
       },
       {
         kind: 'switch',

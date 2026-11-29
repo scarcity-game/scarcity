@@ -15,43 +15,40 @@ import {
 } from './animTestKit.ts';
 
 const T0 = 1_000_000; // wall time, injected: the animator never reads a clock
+const GOBLIN = 'entity:00000000-0000-4000-8000-000000000010';
 
 beforeEach(() => resetSeq());
 
-/** An advance of three beats: the orbiter steps (game time 11), a rat waits (11.5), the orbiter steps again (61). */
-function threeBeats() {
+const started = (time: number, id: string) => logEntry('action-start', time, { resource: id });
+
+/**
+ * An advance of 50 game seconds: the orbiter starts stepping at game time 10 and arrives at 60, a
+ * rat waits in between. It plays for the duration preference (500 ms by default), however long that is in game time.
+ */
+function longAdvance() {
   return [
     intent(10),
-    stepEnd(11, ORBITER, at(4, 0), { reached: true }),
-    waitEnd(11.5, RAT, 10, 10),
-    stepEnd(61, ORBITER, at(4, 8), { reached: true }),
+    started(10, ORBITER),
+    waitEnd(35, RAT, 10, 10),
+    stepEnd(60, ORBITER, at(4, 8), { reached: true }),
   ];
 }
 
 const before = () => world(entity(ORBITER, 0, 0), entity(RAT, 10, 10));
 const after = () => world(entity(ORBITER, 4, 8), entity(RAT, 10, 10));
 
-/** An animator that was handed the three beats, with the store already at the end state. */
-function startThreeBeats() {
-  const animator = new AreaAnimator();
-  const truth = after();
-  animator.hold(before(), T0);
-  animator.push(threeBeats(), truth, T0);
-  const orbiterAt = (ms: number) => {
-    animator.tick(T0 + ms);
-    return positionIn(animator.frame(truth, T0 + ms).resources, ORBITER);
-  };
-  return { animator, truth, orbiterAt };
-}
-
-/** A function pushing an advance: an intent at game time `time`, then the orbiter's step to (4, y). */
+/** A function pushing an advance: an intent at game time `time`, then the orbiter's step to (4, y) over a second. */
 function stepPusher(animator: AreaAnimator, truth: ReturnType<typeof world>) {
   return (time: number, y: number, wall: number) =>
-    animator.push(
-      [intent(time), stepEnd(time + 1, ORBITER, at(4, y), { reached: true })],
-      truth,
-      wall,
-    );
+    animator.push(stepAdvance(time, y), truth, wall);
+}
+
+function stepAdvance(time: number, y: number) {
+  return [
+    intent(time),
+    started(time, ORBITER),
+    stepEnd(time + 1, ORBITER, at(4, y), { reached: true }),
+  ];
 }
 
 describe('AreaAnimator', () => {
@@ -64,38 +61,84 @@ describe('AreaAnimator', () => {
     expect(animator.busy).toBe(false);
   });
 
-  it('plays one beat per game time, 250 ms each whatever the game time between them, in log order', () => {
-    const { animator, truth, orbiterAt } = startThreeBeats();
+  it('plays an advance for 500 ms whatever its game time, the orbiter moving all along', () => {
+    const animator = new AreaAnimator();
+    const truth = after();
+    animator.hold(before(), T0);
+    animator.push(longAdvance(), truth, T0);
+    const orbiterAt = (ms: number) => {
+      animator.tick(T0 + ms);
+      return positionIn(animator.frame(truth, T0 + ms).resources, ORBITER);
+    };
     expect(animator.busy).toBe(true);
-    // beat 1 (game time 11): the orbiter steps (0,0) -> (4,0)
     expect(orbiterAt(0)).toEqual(at(0, 0));
-    expect(orbiterAt(125)).toEqual(at(2, 0));
-    expect(orbiterAt(249)?.x).toBeCloseTo(3.984);
-    // beat 2 (11.5, half a game time unit later): the rat waits; the orbiter is where beat 1 left it
-    expect(orbiterAt(250)).toEqual(at(4, 0));
-    expect(orbiterAt(499)).toEqual(at(4, 0));
-    // beat 3 (61, fifty game time units later): the same 250 ms
-    expect(orbiterAt(500)).toEqual(at(4, 0));
-    expect(orbiterAt(625)).toEqual(at(4, 4));
+    expect(orbiterAt(125)).toEqual(at(1, 2));
+    expect(orbiterAt(250)).toEqual(at(2, 4));
+    expect(orbiterAt(499)?.y).toBeCloseTo(7.984);
     expect(animator.busy).toBe(true);
-    // done: the truth
-    expect(orbiterAt(750)).toEqual(at(4, 8));
+    expect(orbiterAt(500)).toEqual(at(4, 8));
     expect(animator.busy).toBe(false);
-    expect(animator.frame(truth, T0 + 750).resources).toBe(truth);
+    expect(animator.frame(truth, T0 + 500).resources).toBe(truth);
   });
 
-  it('a beat is as long as the speed says, read at the start of each beat', () => {
-    let speed = 2;
-    const animator = new AreaAnimator({ speed: () => speed });
-    animator.push(threeBeats(), before(), T0);
-    animator.tick(T0 + 124);
-    expect(animator.busy).toBe(true); // still beat 1
-    animator.tick(T0 + 125); // beat 1 (125 ms at speed 2) is over
-    speed = 1;
-    animator.tick(T0 + 250); // beat 2 began at 125 and took 125 ms; beat 3 now lasts 250 ms
-    animator.tick(T0 + 499);
-    expect(animator.busy).toBe(true);
+  it('places actions by game time: 5 s at 500 ms, the player from 0 ms, a goblin from 200 ms, both arriving at 500 ms', () => {
+    const animator = new AreaAnimator();
+    const truth = world(entity(ORBITER, 5, 0), entity(GOBLIN, 10, 6));
+    animator.push(
+      [
+        intent(100),
+        started(100, ORBITER),
+        started(102, GOBLIN),
+        stepEnd(105, ORBITER, at(5, 0), { reached: true }),
+        stepEnd(105, GOBLIN, at(10, 6), { reached: true }),
+      ],
+      world(entity(ORBITER, 0, 0), entity(GOBLIN, 10, 0)),
+      T0,
+    );
+    const positions = (ms: number) => {
+      const frame = animator.frame(truth, T0 + ms).resources;
+      return [positionIn(frame, ORBITER), positionIn(frame, GOBLIN)];
+    };
+    expect(positions(0)).toEqual([at(0, 0), at(10, 0)]);
+    expect(positions(100)).toEqual([at(1, 0), at(10, 0)]);
+    expect(positions(200)).toEqual([at(2, 0), at(10, 0)]); // the goblin starts now
+    expect(positions(350)[0]).toEqual(at(3.5, 0));
+    expect(positions(350)[1]?.y).toBeCloseTo(3);
     animator.tick(T0 + 500);
+    expect(animator.busy).toBe(false);
+    expect(positions(500)).toEqual([at(5, 0), at(10, 6)]);
+  });
+
+  it('an advance with no game time passing plays its changes together over the whole 500 ms', () => {
+    const animator = new AreaAnimator();
+    animator.push(
+      [
+        intent(7),
+        stepEnd(7, ORBITER, at(4, 0), { reached: true }),
+        stepEnd(7, RAT, at(10, 6), { reached: true }),
+      ],
+      before(),
+      T0,
+    );
+    const frame = animator.frame(before(), T0 + 250).resources;
+    expect(positionIn(frame, ORBITER)).toEqual(at(2, 0));
+    expect(positionIn(frame, RAT)).toEqual(at(10, 8));
+  });
+
+  it('plays for the duration it is given, read as each advance starts', () => {
+    let duration = 1000;
+    const animator = new AreaAnimator({ duration: () => duration });
+    animator.push(longAdvance(), before(), T0);
+    duration = 250; // too late for this one
+    animator.tick(T0 + 999);
+    expect(animator.busy).toBe(true);
+    expect(positionIn(animator.frame(after(), T0 + 500).resources, ORBITER)).toEqual(at(2, 4));
+    animator.tick(T0 + 1000);
+    expect(animator.busy).toBe(false);
+    animator.push(stepAdvance(70, 12), after(), T0 + 1000); // the next one takes 250 ms
+    animator.tick(T0 + 1249);
+    expect(animator.busy).toBe(true);
+    animator.tick(T0 + 1250);
     expect(animator.busy).toBe(false);
   });
 
@@ -107,9 +150,9 @@ describe('AreaAnimator', () => {
     expect(positionIn(animator.frame(truth, T0 + 100).resources, ORBITER)).toEqual(at(0, 0));
     animator.tick(T0 + 100);
     expect(animator.busy).toBe(true);
-    animator.push(threeBeats(), truth, T0 + 200);
+    animator.push(longAdvance(), truth, T0 + 200);
     expect(positionIn(animator.frame(truth, T0 + 200).resources, ORBITER)).toEqual(at(0, 0));
-    expect(positionIn(animator.frame(truth, T0 + 325).resources, ORBITER)).toEqual(at(2, 0));
+    expect(positionIn(animator.frame(truth, T0 + 325).resources, ORBITER)).toEqual(at(1, 2));
   });
 
   it('gives up holding when the log entries do not come: back to the truth', () => {
@@ -125,28 +168,24 @@ describe('AreaAnimator', () => {
 
   it('entries that arrive first (no hold) play from the state shown when they arrive', () => {
     const animator = new AreaAnimator();
-    animator.push(threeBeats(), before(), T0);
-    expect(positionIn(animator.frame(after(), T0 + 125).resources, ORBITER)).toEqual(at(2, 0));
+    animator.push(longAdvance(), before(), T0);
+    expect(positionIn(animator.frame(after(), T0 + 250).resources, ORBITER)).toEqual(at(2, 4));
   });
 
   it('queues an advance that arrives mid-animation and plays it after the current one', () => {
     const animator = new AreaAnimator();
     const truth = world(entity(ORBITER, 4, 12), entity(RAT, 10, 10));
-    animator.push(threeBeats(), before(), T0);
+    animator.push(longAdvance(), before(), T0);
     animator.tick(T0 + 100);
-    animator.push(
-      [intent(70), stepEnd(71, ORBITER, at(4, 12), { reached: true })],
-      truth,
-      T0 + 100,
-    );
+    animator.push(stepAdvance(70, 12), truth, T0 + 100);
     expect(animator.queued).toBe(1);
     expect(animator.skipped).toBe(0);
     // the current advance is not cut short
-    animator.tick(T0 + 700);
-    expect(positionIn(animator.frame(truth, T0 + 700).resources, ORBITER)?.y).toBeCloseTo(8 * 0.8);
-    animator.tick(T0 + 750);
-    // the queued one plays its beat from where the first ended: (4,8) -> (4,12)
-    expect(positionIn(animator.frame(truth, T0 + 875).resources, ORBITER)).toEqual(at(4, 10));
+    animator.tick(T0 + 400);
+    expect(positionIn(animator.frame(truth, T0 + 400).resources, ORBITER)?.y).toBeCloseTo(8 * 0.8);
+    animator.tick(T0 + 500);
+    // the queued one plays from where the first ended: (4,8) -> (4,12)
+    expect(positionIn(animator.frame(truth, T0 + 750).resources, ORBITER)).toEqual(at(4, 10));
     animator.tick(T0 + 1000);
     expect(animator.busy).toBe(false);
   });
@@ -163,8 +202,8 @@ describe('AreaAnimator', () => {
     const seen: boolean[] = [];
     animator.subscribe(() => seen.push(animator.busy));
     animator.hold(before(), T0);
-    animator.push(threeBeats(), after(), T0 + 1);
-    animator.tick(T0 + 751);
+    animator.push(longAdvance(), after(), T0 + 1);
+    animator.tick(T0 + 501);
     expect(seen[0]).toBe(true);
     expect(seen[seen.length - 1]).toBe(false);
   });
@@ -173,7 +212,7 @@ describe('AreaAnimator', () => {
     const animator = new AreaAnimator();
     const listener = vi.fn();
     animator.subscribe(listener);
-    animator.push(threeBeats(), before(), T0);
+    animator.push(longAdvance(), before(), T0);
     animator.reset();
     expect(animator.busy).toBe(false);
     expect(animator.queued).toBe(0);
@@ -181,15 +220,15 @@ describe('AreaAnimator', () => {
     expect(animator.frame(after(), T0 + 10).actedUpon.size).toBe(0);
   });
 
-  it("names the targets of a beat's effects as acted upon", () => {
+  it('names the targets of an effect as acted upon from its moment on', () => {
     const animator = new AreaAnimator();
-    const hit = logEntry('effect', 11, { resource: RAT, loggedEffect: { type: 'damage' } });
+    const hit = logEntry('effect', 12, { resource: RAT, loggedEffect: { type: 'damage' } });
     animator.hold(before(), T0);
-    animator.push([intent(10), hit], after(), T0);
-    const frame = animator.frame(after(), T0 + 10);
-    expect([...frame.actedUpon]).toEqual([[RAT, 'damage']]);
-    animator.tick(T0 + 300);
-    expect(animator.frame(after(), T0 + 300).actedUpon.size).toBe(0); // the beat is over
+    animator.push([intent(10), started(10, ORBITER), hit, waitEnd(20, ORBITER, 0, 0)], after(), T0);
+    expect(animator.frame(after(), T0 + 10).actedUpon.size).toBe(0);
+    expect([...animator.frame(after(), T0 + 100).actedUpon]).toEqual([[RAT, 'damage']]);
+    animator.tick(T0 + 600);
+    expect(animator.frame(after(), T0 + 600).actedUpon.size).toBe(0); // the advance is over
   });
 });
 
@@ -197,40 +236,24 @@ describe('AreaAnimator: the backlog', () => {
   it('by default every queued advance plays in turn, none snaps', () => {
     const animator = new AreaAnimator();
     const truth = world(entity(ORBITER, 4, 20), entity(RAT, 10, 10));
-    animator.push(threeBeats(), before(), T0);
+    animator.push(longAdvance(), before(), T0);
     const pushStep = stepPusher(animator, truth);
     pushStep(70, 12, T0 + 10);
     pushStep(80, 16, T0 + 20);
     pushStep(90, 20, T0 + 30);
     expect(animator.queued).toBe(3);
-    animator.tick(T0 + 750); // the first advance is over; (4,8) -> (4,12) plays
+    animator.tick(T0 + 500); // the first advance is over; (4,8) -> (4,12) plays
     expect([animator.skipped, animator.queued]).toEqual([0, 2]);
-    expect(positionIn(animator.frame(truth, T0 + 750 + 125).resources, ORBITER)).toEqual(at(4, 10));
-    animator.tick(T0 + 750 + 500); // two more beats: (4,16) -> (4,20) plays
-    expect(positionIn(animator.frame(truth, T0 + 1250 + 125).resources, ORBITER)).toEqual(
-      at(4, 18),
-    );
-    animator.tick(T0 + 1250 + 250);
+    expect(positionIn(animator.frame(truth, T0 + 750).resources, ORBITER)).toEqual(at(4, 10));
+    animator.tick(T0 + 1000); // (4,12) -> (4,16) plays
+    expect(positionIn(animator.frame(truth, T0 + 1250).resources, ORBITER)).toEqual(at(4, 14));
+    animator.tick(T0 + 2000);
     expect(animator.busy).toBe(false);
   });
 
-  it('follows the speed it is given: a beat of 250 / speed ms, read as each beat starts', () => {
-    let speed = 2;
-    const animator = new AreaAnimator({ speed: () => speed });
-    const truth = world(entity(ORBITER, 4, 20), entity(RAT, 10, 10));
-    animator.push(threeBeats(), before(), T0);
-    animator.tick(T0 + 124);
-    expect(animator.busy).toBe(true);
-    speed = 1;
-    animator.tick(T0 + 125); // the first beat (125 ms) ends; the next one lasts 250 ms
-    animator.tick(T0 + 125 + 249);
-    expect(animator.busy).toBe(true);
-    expect(truth.size).toBeGreaterThan(0);
-  });
-
-  it('speed 0 (off) snaps every advance to its end state at once, even a lone one', () => {
-    const animator = new AreaAnimator({ speed: () => 0 });
-    animator.push(threeBeats(), before(), T0);
+  it('duration 0 (off) snaps every advance to its end state at once, even a lone one', () => {
+    const animator = new AreaAnimator({ duration: () => 0 });
+    animator.push(longAdvance(), before(), T0);
     expect(animator.busy).toBe(false);
     expect(animator.skipped).toBe(1);
   });
@@ -239,67 +262,54 @@ describe('AreaAnimator: the backlog', () => {
     let skip = false;
     const animator = new AreaAnimator({ skipBacklog: () => skip });
     const truth = world(entity(ORBITER, 4, 20), entity(RAT, 10, 10));
-    animator.push(threeBeats(), before(), T0);
+    animator.push(longAdvance(), before(), T0);
     const pushStep = stepPusher(animator, truth);
     pushStep(70, 12, T0 + 10);
     pushStep(80, 16, T0 + 20);
     pushStep(90, 20, T0 + 30);
     skip = true;
-    animator.tick(T0 + 750);
+    animator.tick(T0 + 500);
     expect(animator.skipped).toBe(2);
-    expect(positionIn(animator.frame(truth, T0 + 750 + 125).resources, ORBITER)).toEqual(at(4, 18));
+    expect(positionIn(animator.frame(truth, T0 + 750).resources, ORBITER)).toEqual(at(4, 18));
   });
 
   it('skipping on: past one queued advance the older ones snap to their end state, not sped up', () => {
     const animator = new AreaAnimator({ skipBacklog: () => true });
     const truth = world(entity(ORBITER, 4, 20), entity(RAT, 10, 10));
-    animator.push(threeBeats(), before(), T0);
+    animator.push(longAdvance(), before(), T0);
     const pushStep = stepPusher(animator, truth);
     pushStep(70, 12, T0 + 10);
     pushStep(80, 16, T0 + 20);
     pushStep(90, 20, T0 + 30);
     // only the newest waits to play; the two before it will snap
     expect(animator.queued).toBe(1);
-    animator.tick(T0 + 750); // the first advance is over
-    // the snapped ones were applied at once (no beat of theirs plays) and the newest plays: (4,16) -> (4,20)
+    animator.tick(T0 + 500); // the first advance is over
+    // the snapped ones were applied at once and the newest plays: (4,16) -> (4,20)
     expect([animator.skipped, animator.queued]).toEqual([2, 0]);
-    expect(positionIn(animator.frame(truth, T0 + 750 + 125).resources, ORBITER)).toEqual(at(4, 18));
-    // that beat takes the normal 250 ms
-    animator.tick(T0 + 750 + 249);
+    expect(positionIn(animator.frame(truth, T0 + 750).resources, ORBITER)).toEqual(at(4, 18));
+    // that advance takes the normal 500 ms
+    animator.tick(T0 + 999);
     expect(animator.busy).toBe(true);
-    animator.tick(T0 + 750 + 250);
+    animator.tick(T0 + 1000);
     expect(animator.busy).toBe(false);
   });
 
   it('skipping on: two advances in one push, the older snaps when a third waits behind a playing one', () => {
     const animator = new AreaAnimator({ skipBacklog: () => true });
     const truth = world(entity(ORBITER, 4, 16), entity(RAT, 10, 10));
-    animator.push(threeBeats(), before(), T0);
-    animator.push(
-      [
-        intent(70),
-        stepEnd(71, ORBITER, at(4, 12), { reached: true }),
-        intent(80),
-        stepEnd(81, ORBITER, at(4, 16), { reached: true }),
-      ],
-      truth,
-      T0 + 10,
-    );
-    animator.tick(T0 + 750);
+    animator.push(longAdvance(), before(), T0);
+    animator.push([...stepAdvance(70, 12), ...stepAdvance(80, 16)], truth, T0 + 10);
+    animator.tick(T0 + 500);
     expect(animator.skipped).toBe(1);
-    expect(positionIn(animator.frame(truth, T0 + 875).resources, ORBITER)).toEqual(at(4, 14));
+    expect(positionIn(animator.frame(truth, T0 + 750).resources, ORBITER)).toEqual(at(4, 14));
   });
 
   it('skipping on: an advance arriving with nothing waiting is not skipped', () => {
     const animator = new AreaAnimator({ skipBacklog: () => true });
     const truth = after();
-    animator.push(threeBeats(), before(), T0);
-    animator.tick(T0 + 750);
-    animator.push(
-      [intent(70), stepEnd(71, ORBITER, at(4, 12), { reached: true })],
-      truth,
-      T0 + 800,
-    );
+    animator.push(longAdvance(), before(), T0);
+    animator.tick(T0 + 500);
+    animator.push(stepAdvance(70, 12), truth, T0 + 800);
     expect(animator.skipped).toBe(0);
     expect(animator.busy).toBe(true);
   });

@@ -94,8 +94,8 @@ final class Navigation {
             if (crosses(from, to, a, b)) {
                 return 0.0;
             }
-            best = Math.min(best, Math.min(Math.min(toSegment(from, a, b), toSegment(to, a, b)),
-                    Math.min(toSegment(a, from, to), toSegment(b, from, to))));
+            best = Math.min(best, Math.min(Math.min(Clearance.toSegment(from, a, b), Clearance.toSegment(to, a, b)),
+                    Math.min(Clearance.toSegment(a, from, to), Clearance.toSegment(b, from, to))));
         }
         return best;
     }
@@ -110,12 +110,5 @@ final class Navigation {
 
     private static double cross(Position a, Position b, Position c) {
         return (b.x() - a.x()) * (c.y() - a.y()) - (b.y() - a.y()) * (c.x() - a.x());
-    }
-
-    private static double toSegment(Position p, Position a, Position b) {
-        double ex = b.x() - a.x();
-        double ey = b.y() - a.y();
-        double s = Math.clamp(((p.x() - a.x()) * ex + (p.y() - a.y()) * ey) / (ex * ex + ey * ey), 0.0, 1.0);
-        return Math.hypot(p.x() - a.x() - s * ex, p.y() - a.y() - s * ey);
     }
 }

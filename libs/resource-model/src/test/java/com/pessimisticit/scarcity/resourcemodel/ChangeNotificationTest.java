@@ -81,29 +81,9 @@ class ChangeNotificationTest extends AbstractDbTest {
     @Test
     void bigBatchIsSplitIntoSeveralNotificationsUnderTheLimit() throws Exception {
         String area = listenedArea();
-        List<ChangeBatch.Change> changes = new ArrayList<>();
-        for (int i = 0; i < 300; i++) {
-            changes.add(change("entity:" + i, i + 1, Json.MAPPER.createObjectNode().put("pad", "p".repeat(40))
-                    .put("i", i)));
-        }
-        try (RawListener raw = new RawListener(area)) {
-            tx.executeWithoutResult(s -> publisher.publish(batch(area, changes, null)));
-            List<String> payloads = raw.collect(l -> l.stream().filter(p -> p.contains(area))
-                    .mapToInt(p -> countChanges(p)).sum() >= 300);
-            assertThat(payloads.size()).isGreaterThan(1);
-            assertThat(payloads).allSatisfy(p -> assertThat(p.getBytes(StandardCharsets.UTF_8).length)
-                    .isLessThan(8000));
-        }
-        List<ChangeBatch> parts = new ArrayList<>();
-        int total = 0;
-        while (total < 300) {
-            ChangeBatch b = awaitForArea(area);
-            parts.add(b);
-            total += b.changes().size();
-        }
-        assertThat(parts.size()).isGreaterThan(1);
-        List<ChangeBatch.Change> all = parts.stream().flatMap(b -> b.changes().stream()).toList();
-        assertThat(all).isEqualTo(changes);
+        List<ChangeBatch.Change> changes = paddedChanges(300);
+        assertPublishedSplitUnderLimit(area, changes, null);
+        awaitSplitParts(area, changes);
     }
 
     private static int countChanges(String payload) {
@@ -144,27 +124,12 @@ class ChangeNotificationTest extends AbstractDbTest {
     @Test
     void splitBatchDeliversDeletedChangesToo() throws Exception {
         String area = listenedArea();
-        List<ChangeBatch.Change> changes = new ArrayList<>();
-        for (int i = 0; i < 300; i++) {
-            if (i % 10 == 0) {
-                changes.add(ChangeBatch.Change.deleted("entity:" + i, ResourceKind.ENTITY));
-            } else {
-                changes.add(change("entity:" + i, i + 1, Json.MAPPER.createObjectNode().put("pad", "p".repeat(40))
-                        .put("i", i)));
-            }
+        List<ChangeBatch.Change> changes = paddedChanges(300);
+        for (int i = 0; i < changes.size(); i += 10) {
+            changes.set(i, ChangeBatch.Change.deleted("entity:" + i, ResourceKind.ENTITY));
         }
         tx.executeWithoutResult(s -> publisher.publish(batch(area, changes, null)));
-
-        List<ChangeBatch> parts = new ArrayList<>();
-        int total = 0;
-        while (total < 300) {
-            ChangeBatch b = awaitForArea(area);
-            parts.add(b);
-            total += b.changes().size();
-        }
-        assertThat(parts.size()).isGreaterThan(1);
-        List<ChangeBatch.Change> all = parts.stream().flatMap(b -> b.changes().stream()).toList();
-        assertThat(all).isEqualTo(changes);
+        awaitSplitParts(area, changes);
     }
 
     @Test
@@ -206,27 +171,9 @@ class ChangeNotificationTest extends AbstractDbTest {
     @Test
     void splitBatchKeepsLogSeqOnEveryPart() throws Exception {
         String area = listenedArea();
-        List<ChangeBatch.Change> changes = new ArrayList<>();
-        for (int i = 0; i < 300; i++) {
-            changes.add(change("entity:" + i, i + 1, Json.MAPPER.createObjectNode().put("pad", "p".repeat(40))
-                    .put("i", i)));
-        }
-        try (RawListener raw = new RawListener(area)) {
-            tx.executeWithoutResult(s -> publisher.publish(batch(area, changes, 99L, null)));
-            List<String> payloads = raw.collect(l -> l.stream().filter(p -> p.contains(area))
-                    .mapToInt(p -> countChanges(p)).sum() >= 300);
-            assertThat(payloads.size()).isGreaterThan(1);
-            assertThat(payloads).allSatisfy(p -> assertThat(p.getBytes(StandardCharsets.UTF_8).length)
-                    .isLessThan(8000));
-        }
-        List<ChangeBatch> parts = new ArrayList<>();
-        int total = 0;
-        while (total < 300) {
-            ChangeBatch b = awaitForArea(area);
-            parts.add(b);
-            total += b.changes().size();
-        }
-        assertThat(parts.size()).isGreaterThan(1);
+        List<ChangeBatch.Change> changes = paddedChanges(300);
+        assertPublishedSplitUnderLimit(area, changes, 99L);
+        List<ChangeBatch> parts = awaitSplitParts(area, changes);
         assertThat(parts).allSatisfy(p -> assertThat(p.logSeq()).isEqualTo(99L));
         assertThat(parts).allSatisfy(p -> assertThat(p.fromLogSeq()).isEqualTo(98L));
         assertThat(parts).extracting(ChangeBatch::part)
@@ -265,5 +212,47 @@ class ChangeNotificationTest extends AbstractDbTest {
         assertThat(b.changes()).hasSize(1);
         assertThat(b.logSeq()).isEqualTo(7L);
         assertThat(b.changes().get(0).json().size()).isEqualTo(3);
+    }
+
+    /** {@code count} updates of entities {@code entity:0..}, each with a 40-byte pad, so a batch of them is split. */
+    private static List<ChangeBatch.Change> paddedChanges(int count) {
+        List<ChangeBatch.Change> changes = new ArrayList<>();
+        for (int i = 0; i < count; i++) {
+            changes.add(change("entity:" + i, i + 1, Json.MAPPER.createObjectNode().put("pad", "p".repeat(40))
+                    .put("i", i)));
+        }
+        return changes;
+    }
+
+    /**
+     * Publishes {@code changes} as one batch and checks the raw notifications: there are several, and each is
+     * under the size limit. {@code logSeq} is the batch's log sequence, or null.
+     */
+    private void assertPublishedSplitUnderLimit(String area, List<ChangeBatch.Change> changes, Long logSeq)
+            throws Exception {
+        try (RawListener raw = new RawListener(area)) {
+            tx.executeWithoutResult(s -> publisher.publish(batch(area, changes, logSeq, null)));
+            List<String> payloads = raw.collect(l -> l.stream().filter(p -> p.contains(area))
+                    .mapToInt(p -> countChanges(p)).sum() >= changes.size());
+            assertThat(payloads.size()).isGreaterThan(1);
+            assertThat(payloads).allSatisfy(p -> assertThat(p.getBytes(StandardCharsets.UTF_8).length)
+                    .isLessThan(8000));
+        }
+    }
+
+    /** Receives the parts of a batch of {@code changes}: there are several, and they concatenate to {@code changes}. */
+    private List<ChangeBatch> awaitSplitParts(String area, List<ChangeBatch.Change> changes)
+            throws InterruptedException {
+        List<ChangeBatch> parts = new ArrayList<>();
+        int total = 0;
+        while (total < changes.size()) {
+            ChangeBatch b = awaitForArea(area);
+            parts.add(b);
+            total += b.changes().size();
+        }
+        assertThat(parts.size()).isGreaterThan(1);
+        List<ChangeBatch.Change> all = parts.stream().flatMap(b -> b.changes().stream()).toList();
+        assertThat(all).isEqualTo(changes);
+        return parts;
     }
 }

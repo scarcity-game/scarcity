@@ -1,12 +1,11 @@
 package com.pessimisticit.scarcity.world.model;
 
+import static com.pessimisticit.scarcity.world.model.TestCells.wallCell;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.pessimisticit.scarcity.world.model.mesh.CellMesh;
 import java.util.List;
 import java.util.Map;
-import java.util.Random;
 import org.junit.jupiter.api.Test;
 
 class TurnRequestTest {
@@ -58,15 +57,5 @@ class TurnRequestTest {
         String json = WorldJson.toJson(new TurnAnswer(wait, null));
         assertThat(json).doesNotContain("reported");
         assertThat(WorldJson.fromJson(json, TurnAnswer.class).actionSpec().type()).isEqualTo("wait");
-    }
-
-    /** Two 1 m squares side by side: floor at x 0..1, wall at x 1..2. */
-    private static Cell wallCell() {
-        Random rng = new Random(1);
-        CellMesh mesh = CellMesh.generate(List.of(
-                new CellMesh.Piece(List.of(new Position(0, 0), new Position(1, 0), new Position(1, 1), new Position(0, 1)), true),
-                new CellMesh.Piece(List.of(new Position(1, 0), new Position(2, 0), new Position(2, 1), new Position(1, 1)), false)),
-                () -> Ids.newId(ResourceKind.CELL, rng));
-        return mesh.cells().stream().filter(c -> c.kind() == Cell.Kind.WALL).findFirst().orElseThrow().withVersion(1);
     }
 }

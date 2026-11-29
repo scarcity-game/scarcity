@@ -2,7 +2,7 @@ package com.pessimisticit.scarcity.world.model;
 
 /** A character a user plays. */
 @StoredResource
-public final class Player extends Entity {
+public final class Player extends Creature {
 
     /** For Jackson. */
     private Player() {

@@ -32,8 +32,8 @@ class ResourceApiTest extends WorldTest {
         String tok = TestSupport.validToken();
         JsonNode games = json(get(port, "/api/world/resources?type=game", tok));
         assertThat(games.path("items")).hasSize(2);
-        assertThat(games.path("items").get(0).path("id").asText()).isEqualTo(WorldIds.GAME);
-        assertThat(games.path("items").get(1).path("id").asText()).isEqualTo(WorldIds.DIVE_GAME);
+        assertThat(idAt(games, 0)).isEqualTo(WorldIds.GAME);
+        assertThat(idAt(games, 1)).isEqualTo(WorldIds.DIVE_GAME);
         assertThat(games.path("items").get(1).path("seed").path("build").asText())
                 .as("the dive game's seed names this build (world.build.sha)").isEqualTo("abc1234");
         assertThat(games.path("items").get(1).path("materialPatterns").path("granite").isTextual()).isTrue();
@@ -41,12 +41,12 @@ class ResourceApiTest extends WorldTest {
 
         JsonNode areas = json(get(port, "/api/world/resources/" + WorldIds.GAME + "/children?type=area", tok));
         assertThat(areas.path("items")).hasSize(1);
-        assertThat(areas.path("items").get(0).path("id").asText()).isEqualTo(WorldIds.AREA);
+        assertThat(idAt(areas, 0)).isEqualTo(WorldIds.AREA);
 
         JsonNode ents = json(get(port, "/api/world/resources/" + WorldIds.AREA + "/children", tok));
         assertThat(ents.path("items")).hasSize(6);
-        assertThat(ents.path("items").get(0).path("id").asText()).isEqualTo(WorldIds.PILLAR);
-        assertThat(ents.path("items").get(1).path("id").asText()).isEqualTo(WorldIds.ORBITER);
+        assertThat(idAt(ents, 0)).isEqualTo(WorldIds.PILLAR);
+        assertThat(idAt(ents, 1)).isEqualTo(WorldIds.ORBITER);
         assertThat(ents.path("items").get(2).path("prototype").asText()).isEqualTo("wall");
         assertThat(ents.path("items").get(2).path("polygon")).hasSize(4);
 
@@ -58,6 +58,11 @@ class ResourceApiTest extends WorldTest {
                 .isEqualTo(304);
         assertThat(get(port, "/api/world/resources/entity:00000000-0000-4000-8000-0000000000ff", tok)
                 .statusCode()).isEqualTo(404);
+    }
+
+    /** The id of the item at {@code index} in a resource list. */
+    private static String idAt(JsonNode list, int index) {
+        return list.path("items").get(index).path("id").asText();
     }
 
     @Test
