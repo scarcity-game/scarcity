@@ -106,14 +106,10 @@ is written, so its `changed` entries from that advance carry `version: null`.
   intent throw (orbiter, by orbital)
   └─ action-start throw (orbiter)
      └─ effect line-attack
-        └─ effect create (pebble)
-           └─ action-start fly (pebble)
-              └─ action-end fly
-                 ├─ effect damage (pillar)
-                 └─ effect break (pebble)
-                    ├─ effect destroy (pebble)
-                    └─ effect settle (rubble, 30 g)  (makes a stash when none is within 0.5 m)
-                       └─ effect create-item (rubble)  (or stack, onto rubble already there)
+        ├─ effect damage (pillar)  (the source is the orbiter)
+        └─ effect break (where the line stopped)
+           └─ effect settle (rubble, 30 g)  (makes a stash when none is within 0.5 m)
+              └─ effect create-item (rubble)  (or stack, onto rubble already there)
   ```
 - When an action ends and the behaviour starts the next one at the same game
   time, that is two entries: the `action-end`, then the `action-start`. Both
@@ -143,7 +139,7 @@ whether an entity is **played by a user** (its `controller` is
 | entry | type | level |
 |---|---|---|
 | `intent` | `intent` | 4 |
-| `step`, `traverse`, `arrive`, `fly`, `depart`, `appear`, and `contact` | `movement` | 3 |
+| `step`, `traverse`, `arrive`, `depart`, `appear`, and `contact` | `movement` | 3 |
 | `strike`, `melee-attack`, `throw`, `line-attack` | `attack` | 5, or 7 when an entity a user plays is the attacker or the target |
 | `damage` | `damage` | 5, or 7 when an entity a user plays is the target or the source (the entity whose own action set the chain off) |
 | `destroy` of something with hp | `death` | 6, or 9 when a user plays it |

@@ -81,8 +81,8 @@ class RejectionTest {
 
     @Test
     void everyStartRuleOfTheCatalogue() {
-        rejected(snapshot(), Room.intent(new ActionSpec("fly", Room.object("{}"))), Reason.INVALID,
-                "fly: not in the entity's actions [step, wait, throw]");
+        rejected(snapshot(), Room.intent(new ActionSpec("decay", Room.object("{}"))), Reason.INVALID,
+                "decay: not in the entity's actions [step, wait, throw]");
         rejected(snapshot(), Room.intent(Room.stepTo(8.0, 4.0)), Reason.INVALID,
                 "step: to: a zero-length step (it is the entity's position)");
         rejected(snapshot(), Room.intent(new ActionSpec("wait", Room.object("{}"))),

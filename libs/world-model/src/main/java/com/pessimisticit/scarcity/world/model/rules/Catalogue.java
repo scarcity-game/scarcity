@@ -44,13 +44,12 @@ public final class Catalogue {
         CreateItem createItem = CreateItem.INSTANCE;
         Stack stack = Stack.INSTANCE;
         Settle settle = new Settle(createItem, stack);
-        Break breakEffect = new Break(destroy, settle);
-        Fly fly = new Fly(damage, breakEffect);
-        LineAttack lineAttack = new LineAttack(create, damage, fly);
+        Break breakEffect = new Break(settle);
+        LineAttack lineAttack = new LineAttack(damage, breakEffect);
         SpawnWait spawnWait = SpawnWait.INSTANCE;
         SpawnMake spawnMake = new SpawnMake(create);
         return of(
-                List.of(new Spawn(spawnWait, spawnMake), Step.INSTANCE, Wait.INSTANCE, new Throw(lineAttack), fly, decay, new Traverse(depart),
+                List.of(new Spawn(spawnWait, spawnMake), Step.INSTANCE, Wait.INSTANCE, new Throw(lineAttack), decay, new Traverse(depart),
                         new Arrive(appear), DigAction.INSTANCE, FillAction.INSTANCE),
                 List.of(spawnWait, spawnMake, lineAttack, create, destroy, damage, breakEffect, settle, createItem, stack, depart, appear, Fill.INSTANCE, Dig.INSTANCE));
     }

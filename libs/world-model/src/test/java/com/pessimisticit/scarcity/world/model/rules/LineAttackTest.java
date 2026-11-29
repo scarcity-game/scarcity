@@ -10,7 +10,6 @@ import com.pessimisticit.scarcity.world.model.Draw;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.ItemTemplate;
 import com.pessimisticit.scarcity.world.model.Position;
-import com.pessimisticit.scarcity.world.model.WorldJson;
 import java.util.HashMap;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
@@ -19,8 +18,7 @@ import org.junit.jupiter.api.Test;
 class LineAttackTest {
 
     private static final LineAttack LINE_ATTACK = new LineAttack(
-            Create.INSTANCE, Damage.INSTANCE, new Fly(Damage.INSTANCE, new Break(
-                    Destroy.INSTANCE, new Settle(CreateItem.INSTANCE, Stack.INSTANCE))));
+            Damage.INSTANCE, new Break(new Settle(CreateItem.INSTANCE, Stack.INSTANCE)));
     private static final Position FROM = new Position(8.0, 4.0);
     private static final Position PILLAR_CENTRE = new Position(5.0, 4.0);
 
@@ -53,23 +51,17 @@ class LineAttackTest {
     }
 
     @Test
-    void theProjectilesRadiusAndMassAreRecordedDraws() {
-        Entity base = TestArea.projectile().state().at(FROM);
+    void theProjectilesMassIsARecordedDraw() {
+        double base = TestArea.projectile().state().at(FROM).mass();
         FakeContext ctx = new FakeContext(TestArea.ROOM, TestArea.enclosed(TestArea.seed()),
-                new ScriptedRandom().normal(0.0, 1.0, -2.0));
+                new ScriptedRandom().normal(0.0, -2.0));
         LINE_ATTACK.run(new LineAttack.Params(ORBITER, FROM, PILLAR_CENTRE, 0.2, TestArea.projectile()), ctx);
-        double radius = base.radius() + 1.0 * 0.05 * base.radius();
-        double mass = base.mass() - 2.0 * 0.05 * base.mass();
-        assertThat(ctx.draws).extracting(FakeContext.Drawn::forWhat).containsExactly("scatter", "radius", "mass");
-        Draw.Gaussian radiusDraw = (Draw.Gaussian) ctx.draws.get(1).draw();
-        Draw.Gaussian massDraw = (Draw.Gaussian) ctx.draws.get(2).draw();
-        assertThat(radiusDraw.mean()).isEqualTo(base.radius());
-        assertThat(radiusDraw.sd()).isCloseTo(0.05 * base.radius(), within(1e-15));
-        assertThat(radiusDraw.value()).isCloseTo(radius, within(1e-15));
-        assertThat(massDraw.value()).isCloseTo(mass, within(1e-12));
-        Create.Params created = (Create.Params) ctx.triggered.get(0).params();
-        assertThat(created.entity().radius()).isEqualTo(radiusDraw.value());
-        assertThat(created.entity().mass()).isEqualTo(massDraw.value());
+        assertThat(ctx.draws).extracting(FakeContext.Drawn::forWhat).containsExactly("scatter", "mass");
+        Draw.Gaussian massDraw = (Draw.Gaussian) ctx.draws.get(1).draw();
+        assertThat(massDraw.mean()).isEqualTo(base);
+        assertThat(massDraw.sd()).isCloseTo(0.05 * base, within(1e-12));
+        assertThat(massDraw.value()).isCloseTo(base - 2.0 * 0.05 * base, within(1e-12));
+        assertThat(landing(ctx).mass()).isEqualTo(massDraw.value());
     }
 
     @Test
@@ -122,31 +114,29 @@ class LineAttackTest {
         assertThat(result(ctx).hit()).isEqualTo(PILLAR);
     }
 
-    @Test
-    void itCreatesTheProjectileFlyingToThePoint() {
-        FakeContext ctx = attack(TestArea.seed(), PILLAR_CENTRE, 0.0);
-        assertThat(ctx.triggered).hasSize(1);
-        assertThat(ctx.triggered.get(0).effect()).isSameAs(Create.INSTANCE);
-        Create.Params create = (Create.Params) ctx.triggered.get(0).params();
-        assertThat(create.parent()).isEqualTo(FakeContext.AREA);
-        assertThat(create.entity().name()).isEqualTo("pebble");
-        assertThat(create.entity().position()).isEqualTo(FROM);
-        assertThat(create.actionSpec().type()).isEqualTo("fly");
-        Fly.Params fly = WorldJson.fromJson(create.actionSpec().params(), Fly.Params.class);
-        assertThat(fly.from()).isEqualTo(FROM);
-        assertThat(fly.to()).isEqualTo(result(ctx).point());
-        assertThat(fly.hit()).isEqualTo(PILLAR);
-        assertThat(fly.speed()).isEqualTo(6.0);
-        assertThat(fly.damageRoll()).isEqualTo(new DamageRoll(2.0, 0.5, 0.5, 4.0));
-        assertThat(fly.item()).isEqualTo(new ItemTemplate("pebble"));
-        assertThat(fly.debris()).isEqualTo(new ItemTemplate("rubble"));
+    private static Break.Params landing(FakeContext ctx) {
+        return (Break.Params) ctx.triggered.get(ctx.triggered.size() - 1).params();
     }
 
     @Test
-    void aMissFliesToTheWallAndHitsIt() {
+    void theProjectileHitsAtOnceThenLandsWhereTheLineStopped() {
+        FakeContext ctx = attack(TestArea.seed(), PILLAR_CENTRE, 0.0);
+        assertThat(ctx.triggered).extracting(EffectCall::type).containsExactly("damage", "break");
+        assertThat(ctx.triggered.get(0).params()).isEqualTo(Damage.Params.of(PILLAR, new DamageRoll(2.0, 0.5, 0.5, 4.0)));
+        Break.Params landed = landing(ctx);
+        assertThat(landed.at()).isEqualTo(result(ctx).point());
+        assertThat(landed.p()).isEqualTo(TestArea.projectile().p());
+        assertThat(landed.item()).isEqualTo(new ItemTemplate("pebble"));
+        assertThat(landed.debris()).isEqualTo(new ItemTemplate("rubble"));
+        assertThat(ctx.created).isEmpty();
+        assertThat(ctx.started).isEmpty();
+    }
+
+    @Test
+    void aMissHitsTheWallAndLandsAtIt() {
         FakeContext ctx = attack(TestArea.seed(), PILLAR_CENTRE, 1.5);
-        Create.Params create = (Create.Params) ctx.triggered.get(0).params();
-        assertThat(create.actionSpec().params().path("hit").asString()).isEqualTo(WEST);
+        assertThat(((Damage.Params) ctx.triggered.get(0).params()).target()).isEqualTo(WEST);
+        assertThat(landing(ctx).at()).isEqualTo(result(ctx).point());
     }
 
     @Test
@@ -158,28 +148,29 @@ class LineAttackTest {
     }
 
     @Test
-    void aThrowFromAgainstTheWallIntoItHitsItAtOnceWithNoProjectile() {
-        FakeContext ctx = new FakeContext(TestArea.ROOM, TestArea.walls(), new ScriptedRandom().normal(0.0));
+    void aThrowFromAgainstTheWallIntoItHitsItAndLandsAtTheThrower() {
+        FakeContext ctx = new FakeContext(TestArea.ROOM, TestArea.walls(), new ScriptedRandom().normal(0.0, 0.0));
         Position from = new Position(0.0, 4.0);
         LineAttack.Params p = new LineAttack.Params(ORBITER, from, new Position(-1.0, 4.0), 0.0,
                 TestArea.projectile());
         LINE_ATTACK.run(p, ctx);
         assertThat(result(ctx)).isEqualTo(new LineAttack.Result(Math.PI, WEST, from));
-        assertThat(ctx.triggered).hasSize(1);
+        assertThat(ctx.triggered).extracting(EffectCall::type).containsExactly("damage", "break");
         assertThat(((Damage.Params) ctx.triggered.get(0).params()).target()).isEqualTo(WEST);
+        assertThat(landing(ctx).at()).isEqualTo(from);
     }
 
     @Test
-    void aThrowIntoAnEntityItTouchesHitsAtOnceWithNoProjectile() {
+    void aThrowIntoAnEntityItTouchesHitsItAndLandsAtTheThrower() {
         Position touching = new Position(8.0, 4.0 + 0.5);
         FakeContext ctx = new FakeContext(TestArea.ROOM, Map.of("entity:post", post(8.0, 4.5)),
-                new ScriptedRandom().normal(0.0));
+                new ScriptedRandom().normal(0.0, 0.0));
         LineAttack.Params p = new LineAttack.Params(ORBITER, FROM, touching, 0.0, TestArea.projectile());
         LINE_ATTACK.run(p, ctx);
         assertThat(result(ctx).hit()).isEqualTo("entity:post");
         assertThat(result(ctx).point()).isEqualTo(FROM);
-        assertThat(ctx.triggered).hasSize(1);
-        assertThat(ctx.triggered.get(0).params()).isInstanceOf(Damage.Params.class);
+        assertThat(ctx.triggered).extracting(EffectCall::type).containsExactly("damage", "break");
         assertThat(((Damage.Params) ctx.triggered.get(0).params()).target()).isEqualTo("entity:post");
+        assertThat(landing(ctx).at()).isEqualTo(FROM);
     }
 }

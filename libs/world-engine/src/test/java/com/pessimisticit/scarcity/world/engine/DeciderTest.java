@@ -97,7 +97,7 @@ class DeciderTest {
     void aDecisionTheRulesRejectEndsTheAdvanceAndSaysWhy() {
         Store store = room();
         Scripted decider = new Scripted(turn -> Optional.of(new Decider.Decision(
-                new ActionSpec("fly", Room.object("{}")), null)));
+                new ActionSpec("decay", Room.object("{}")), null)));
 
         AdvanceResult r = store.advance(Room.intent(Room.waitFor(3.0)), new ScriptedRandom(), decider);
 

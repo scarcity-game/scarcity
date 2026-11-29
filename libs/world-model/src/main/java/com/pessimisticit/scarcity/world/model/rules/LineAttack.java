@@ -4,7 +4,6 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.pessimisticit.scarcity.world.model.Check;
 import com.pessimisticit.scarcity.world.model.Draws;
-import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Position;
 
 /**
@@ -12,19 +11,19 @@ import com.pessimisticit.scarcity.world.model.Position;
  * a gaussian scatter (sd {@code spread}, radians) and follows the line to
  * the nearest obstacle other than {@code source} (an entity with a shape
  * that doesn't overlap; in an enclosed area there is always one, a wall if
- * nothing nearer). Then creates the projectile at {@code from}, flying to where the
- * line stopped.
+ * nothing nearer). The projectile gets there at once: it {@code damage}s
+ * what the line met, then lands where the line stopped and may
+ * {@code break}. All of it is the source's doing, so the damage's source is
+ * the thrower, not the projectile (there is no projectile entity).
  */
 public final class LineAttack implements Effect<LineAttack.Params> {
 
-    private final Effect<Create.Params> create;
     private final Effect<Damage.Params> damage;
-    private final Action<Fly.Params> fly;
+    private final Effect<Break.Params> breakEffect;
 
-    public LineAttack(Effect<Create.Params> create, Effect<Damage.Params> damage, Action<Fly.Params> fly) {
-        this.create = create;
+    public LineAttack(Effect<Damage.Params> damage, Effect<Break.Params> breakEffect) {
         this.damage = damage;
-        this.fly = fly;
+        this.breakEffect = breakEffect;
     }
 
     public record Params(
@@ -75,37 +74,15 @@ public final class LineAttack implements Effect<LineAttack.Params> {
         if (!(hit.t() >= 0.0 && Double.isFinite(hit.t()))) {
             throw new IllegalArgumentException("line-attack: no line from " + from + " at " + direction);
         }
-        if (hit.t() == 0.0) {
-            contact(params, ctx, direction, hit.entity());
-            return;
-        }
         Position point = RayCast.along(from, dx, dy, hit.t());
         ctx.result(new Result(direction, hit.entity(), point));
-        Entity state = varied(params.projectile().state().at(from), ctx);
-        ctx.trigger(create.call(projectile(ctx.areaId(), params.projectile(), state, from, point, hit.entity())));
-    }
-
-    /**
-     * The line is zero long: the thrower touches what it aims into. A
-     * zero-length flight has no duration, so no projectile is created. An
-     * entity touched is hit at once ({@code damage}, no {@code break}: there
-     * is no projectile to break).
-     */
-    private void contact(Params params, EffectContext ctx, double direction, String hit) {
-        ctx.result(new Result(direction, hit, params.from()));
-        ctx.trigger(damage.call(Damage.Params.of(hit, params.projectile().damageRoll())));
-    }
-
-    /** The projectile's {@code radius} and {@code mass}, each varied by a recorded draw ({@link Draws#vary}). */
-    private static Entity varied(Entity state, EffectContext ctx) {
-        double radius = ctx.draw("radius", Draws.vary(ctx.random(), state.radius(), Draws.VARIATION)).value();
-        double mass = ctx.draw("mass", Draws.vary(ctx.random(), state.mass(), Draws.VARIATION)).value();
-        return state.withRadius(radius).withMass(mass);
-    }
-
-    private Create.Params projectile(String area, Projectile p, Entity state, Position from, Position to,
-            String hit) {
-        Fly.Params flight = new Fly.Params(from, to, p.speed(), hit, p.damageRoll(), p.p(), p.item(), p.debris());
-        return new Create.Params(area, state, fly.spec(flight));
+        Projectile projectile = params.projectile();
+        double mass = ctx.draw("mass", Draws.vary(ctx.random(), projectile.state().at(from).mass(), Draws.VARIATION))
+                .value();
+        if (hit.entity() != null) {
+            ctx.trigger(damage.call(Damage.Params.of(hit.entity(), projectile.damageRoll())));
+        }
+        ctx.trigger(breakEffect.call(
+                new Break.Params(point, mass, projectile.p(), projectile.item(), projectile.debris())));
     }
 }

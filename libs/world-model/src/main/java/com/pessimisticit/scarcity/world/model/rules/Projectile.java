@@ -7,8 +7,10 @@ import com.pessimisticit.scarcity.world.model.ItemTemplate;
 
 /**
  * What a {@code throw} throws (docs/action-types.md, "Action types"): the
- * projectile's state without a position, its flight speed, its damage, its
- * break chance {@code p}, and the items it lands as: {@code item} whole, {@code debris} broken.
+ * projectile's state without a position (its prototype gives the mass it
+ * lands with), its flight speed (a projectile lands at once; a client may
+ * animate the flight with it), its damage, its break chance {@code p}, and
+ * the items it lands as: {@code item} whole, {@code debris} broken.
  */
 public record Projectile(
         @JsonProperty(required = true) EntityTemplate state,
