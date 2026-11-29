@@ -1,7 +1,6 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { beatMs } from '../game/animation.ts';
 import { PREFS } from './catalogue.ts';
 import { MESSAGE_TYPES } from './messages.ts';
 import { PreferencesLink, PreferencesPage } from './PreferencesPage.tsx';
@@ -36,22 +35,29 @@ describe('PreferencesPage', () => {
     expect(screen.getByText('elsewhere')).toBeInTheDocument();
   });
 
-  it('offers animation speed, fast by default, and applies and remembers a choice', () => {
+  it('offers an animation duration per advance, 500 ms by default, and applies and remembers a choice', () => {
     renderApp('/preferences');
-    const select = screen.getByRole('combobox', { name: /Animation speed/ });
-    expect(select).toHaveValue('2');
+    const select = screen.getByRole('combobox', { name: /Animation duration/ });
+    expect(select).toHaveValue('500');
     expect(
       within(select)
         .getAllByRole('option')
         .map((o) => o.textContent),
-    ).toEqual(['Slow', 'Normal', 'Fast', 'Very fast', 'Off (skip)']);
+    ).toEqual(['250 ms', '500 ms', '1 s', '2 s', 'Off (skip)']);
     fireEvent.change(select, { target: { value: '0' } });
-    expect(readPreference(PREFS.animationSpeed)).toBe(0);
-    expect(window.localStorage.getItem(PREFS.animationSpeed.storageKey)).toBe('0');
-    expect(beatMs(readPreference(PREFS.animationSpeed) || 1)).toBe(250);
-    fireEvent.change(select, { target: { value: '2' } });
-    expect(window.localStorage.getItem(PREFS.animationSpeed.storageKey)).toBeNull();
-    expect(beatMs(readPreference(PREFS.animationSpeed))).toBe(125);
+    expect(readPreference(PREFS.animationDuration)).toBe(0);
+    expect(window.localStorage.getItem('scarcity.animationDuration.v1')).toBe('0');
+    fireEvent.change(select, { target: { value: '2000' } });
+    expect(readPreference(PREFS.animationDuration)).toBe(2000);
+    fireEvent.change(select, { target: { value: '500' } });
+    expect(window.localStorage.getItem('scarcity.animationDuration.v1')).toBeNull();
+    expect(readPreference(PREFS.animationDuration)).toBe(500);
+  });
+
+  it('does not read an old speed multiplier as a duration', () => {
+    window.localStorage.setItem('scarcity.animationSpeed.v1', '4');
+    renderApp('/preferences');
+    expect(readPreference(PREFS.animationDuration)).toBe(500);
   });
 
   it('Back goes to the start when the page was opened directly', () => {

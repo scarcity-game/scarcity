@@ -8,12 +8,12 @@ export const MAX_RATE = 4;
 
 export interface ClockSettings {
   running: boolean;
-  /** Clock ms per wall ms: the animation speed times the replay speed. */
+  /** Clock ms per wall ms: the replay speed (1 live). */
   rate: number;
 }
 
 /**
- * The time sprite frames are chosen by. It is not game time and not the beat clock: it runs
+ * The time sprite frames are chosen by. It is not game time and not the animation clock: it runs
  * at `rate` times wall time while `running`, and stands still when not (a paused replay).
  * It ticks only while something listens and it runs. `wall` is injected for tests.
  */

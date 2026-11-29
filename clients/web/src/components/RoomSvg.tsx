@@ -161,7 +161,7 @@ interface RoomSvgProps extends RoomEvents {
   onStopFollow?: () => void;
   /** The selected entity; drawn with a ring. */
   selectedId?: string | null;
-  /** Entities an effect of the beat on screen has as its target; their sprite shows being acted upon. */
+  /** Entities an effect of the advance on screen has as its target; their sprite shows being acted upon. */
   actedUpon?: ReadonlyMap<string, string>;
   /**
    * Move mode on the user's entity's turn: the reach and the preview are drawn, a click on the

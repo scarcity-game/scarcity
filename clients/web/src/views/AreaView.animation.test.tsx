@@ -8,8 +8,8 @@ import { writePreference } from '../prefs/store.ts';
 import { showEveryMessage } from '../test/showEveryMessage.ts';
 
 beforeEach(showEveryMessage);
-// These tests sample frames of a beat, so they play at the unhurried 250 ms beat.
-beforeEach(() => writePreference(PREFS.animationSpeed, 1));
+// These tests sample frames of an advance, so they play at the unhurried 1 s.
+beforeEach(() => writePreference(PREFS.animationDuration, 1000));
 
 const GAME = 'game:00000000-0000-4000-8000-000000000001';
 const AREA = 'area:00000000-0000-4000-8000-000000000002';
@@ -167,14 +167,19 @@ function receiveAdvance(ws: StubWebSocket) {
       logSeq: 4,
       changes: [
         { id: AREA, resourceKind: 'area', version: 4, set: { time: 1043.0 } },
-        { id: ORBITER, resourceKind: 'entity', version: 2, set: { position: orbiter(2, 4, 4).position } },
+        {
+          id: ORBITER,
+          resourceKind: 'entity',
+          version: 2,
+          set: { position: orbiter(2, 4, 4).position },
+        },
       ],
     }),
   );
 }
 
 describe('area view animates an advance', () => {
-  it('shows the new game time at once, and walks the orbiter to its end state over the beats', async () => {
+  it('shows the new game time at once, and walks the orbiter to its end state over the advance', async () => {
     const { container, ws, mark } = await openLiveView();
     const recording = recordOrbiterX(container, mark);
 
