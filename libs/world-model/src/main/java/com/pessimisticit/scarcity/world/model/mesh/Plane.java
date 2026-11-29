@@ -15,7 +15,7 @@ public final class Plane {
     }
 
     /** The centre of mass of a convex polygon's area. */
-    static Position centroid(List<Position> polygon) {
+    public static Position centroid(List<Position> polygon) {
         Position origin = polygon.get(0);
         double twiceArea = 0.0;
         double cx = 0.0;

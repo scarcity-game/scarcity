@@ -1,9 +1,5 @@
 package com.pessimisticit.scarcity.world.model;
 
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.UncheckedIOException;
-import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -66,20 +62,7 @@ public final class Prototypes {
     }
 
     private static Entity load(String prototype) {
-        if (!prototype.matches("[a-z][a-z0-9-]*")) {
-            throw new IllegalArgumentException("prototype: not a prototype name: " + prototype);
-        }
-        try (InputStream in = Prototypes.class.getResourceAsStream("/prototypes/" + prototype + ".json")) {
-            if (in == null) {
-                throw new IllegalArgumentException("prototype: unknown prototype '" + prototype + "'");
-            }
-            Entity entity = WorldJson.fromJson(new String(in.readAllBytes(), StandardCharsets.UTF_8), Entity.class);
-            if (!prototype.equals(entity.prototype())) {
-                throw new IllegalStateException("prototype file " + prototype + ".json says " + entity.prototype());
-            }
-            return derived(entity);
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
-        }
+        return derived(PrototypeFiles.read(Prototypes.class, "/prototypes/" + prototype + ".json",
+                "prototype", prototype, Entity.class, Entity::prototype));
     }
 }
