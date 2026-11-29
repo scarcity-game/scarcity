@@ -1,6 +1,11 @@
 import { useId, type KeyboardEvent } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router';
-import { PREFERENCE_SECTIONS, type PreferenceItem, type SwitchItem } from './catalogue.ts';
+import {
+  PREFERENCE_SECTIONS,
+  type ChoiceItem,
+  type PreferenceItem,
+  type SwitchItem,
+} from './catalogue.ts';
 import { MessagesPreferences } from './MessagesPreferences.tsx';
 import { usePreference } from './store.ts';
 
@@ -25,11 +30,39 @@ function SwitchControl({ item }: { item: SwitchItem }) {
   );
 }
 
+function ChoiceControl({ item }: { item: ChoiceItem }) {
+  const [value, set] = usePreference(item.preference);
+  const id = useId();
+  const hintId = useId();
+  return (
+    <div className="pref-item">
+      <label htmlFor={id}>{item.label} </label>
+      <select
+        id={id}
+        value={value}
+        aria-describedby={hintId}
+        onChange={(e) => set(Number(e.target.value))}
+      >
+        {item.options.map((o) => (
+          <option key={o.value} value={o.value}>
+            {o.label}
+          </option>
+        ))}
+      </select>
+      <p id={hintId} className="pref-hint">
+        {item.hint}
+      </p>
+    </div>
+  );
+}
+
 /** The control for one item, by its kind. */
 function PreferenceControl({ item }: { item: PreferenceItem }) {
   switch (item.kind) {
     case 'switch':
       return <SwitchControl item={item} />;
+    case 'choice':
+      return <ChoiceControl item={item} />;
   }
 }
 

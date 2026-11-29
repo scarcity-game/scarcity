@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { beatMs } from '../game/animation.ts';
 import { PREFS } from './catalogue.ts';
 import { MESSAGE_TYPES } from './messages.ts';
 import { PreferencesLink, PreferencesPage } from './PreferencesPage.tsx';
@@ -33,6 +34,24 @@ describe('PreferencesPage', () => {
     fireEvent.click(tab('Messages'));
     fireEvent.click(screen.getByRole('link', { name: 'Back' }));
     expect(screen.getByText('elsewhere')).toBeInTheDocument();
+  });
+
+  it('offers animation speed, fast by default, and applies and remembers a choice', () => {
+    renderApp('/preferences');
+    const select = screen.getByRole('combobox', { name: /Animation speed/ });
+    expect(select).toHaveValue('2');
+    expect(
+      within(select)
+        .getAllByRole('option')
+        .map((o) => o.textContent),
+    ).toEqual(['Slow', 'Normal', 'Fast', 'Very fast', 'Off (skip)']);
+    fireEvent.change(select, { target: { value: '0' } });
+    expect(readPreference(PREFS.animationSpeed)).toBe(0);
+    expect(window.localStorage.getItem(PREFS.animationSpeed.storageKey)).toBe('0');
+    expect(beatMs(readPreference(PREFS.animationSpeed) || 1)).toBe(250);
+    fireEvent.change(select, { target: { value: '2' } });
+    expect(window.localStorage.getItem(PREFS.animationSpeed.storageKey)).toBeNull();
+    expect(beatMs(readPreference(PREFS.animationSpeed))).toBe(125);
   });
 
   it('Back goes to the start when the page was opened directly', () => {

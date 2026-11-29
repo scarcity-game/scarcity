@@ -10,10 +10,17 @@ import { applyEntry } from '../replay/replay.ts';
  */
 export const BEAT_MS = 250;
 
-/** The one speed knob: 1 is the beat above, 2 halves it. A per-viewer preference can set it later (#155). */
-export const animationSpeed = 1;
+/**
+ * The speed a viewer who never chose one gets: 2 halves the beat (125 ms). The beat of 250 ms
+ * (speed 1) read as far too slow in play. The viewer's choice is `PREFS.animationSpeed` (#155).
+ */
+export const DEFAULT_ANIMATION_SPEED = 2;
 
-export function beatMs(speed: number = animationSpeed): number {
+/** The speed that means "no animation": every advance snaps to its end state. */
+export const SKIP_ANIMATION = 0;
+
+/** The speed knob: 1 is the beat above, 2 halves it, `SKIP_ANIMATION` plays nothing. */
+export function beatMs(speed = 1): number {
   return BEAT_MS / speed;
 }
 

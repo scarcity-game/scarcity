@@ -1,11 +1,11 @@
 import type { LogEntry } from '../log/types.ts';
 import type { Resource } from '../resources/cache.ts';
 import {
-  animationSpeed,
   applyAdvance,
   beatMs,
   beatProgress,
   planBeat,
+  SKIP_ANIMATION,
   resourcesAt,
   splitAdvances,
   type Advance,
@@ -22,7 +22,7 @@ export interface Frame {
 }
 
 export interface AnimatorOptions {
-  /** The animation speed factor, read at the start of every beat. */
+  /** The animation speed factor, read at the start of every advance and beat; `SKIP_ANIMATION` (0) snaps. Default 1. */
   speed?: () => number;
   /** How long to show the old state while waiting for the log entries of a change (wall ms). */
   holdMs?: number;
@@ -66,7 +66,7 @@ export class AreaAnimator {
   private listeners = new Set<() => void>();
 
   constructor(options: AnimatorOptions = {}) {
-    this.speed = options.speed ?? (() => animationSpeed);
+    this.speed = options.speed ?? (() => 1);
     this.holdMs = options.holdMs ?? 3000;
     this.skipBacklog = options.skipBacklog ?? (() => false);
   }
@@ -159,15 +159,20 @@ export class AreaAnimator {
         this.base = null;
         return;
       }
-      const snap = this.queue.length > 0 && this.skipBacklog();
+      const snap = this.snaps();
       if (snap || next.beats.length === 0) {
-        if (snap) this.skippedCount += 1;
+        if (snap && next.beats.length > 0) this.skippedCount += 1;
         this.base = applyAdvance(this.base, next);
         continue;
       }
       this.playing = this.beginBeat(next, 0, this.base, now);
       return;
     }
+  }
+
+  /** Whether the advance just taken off the queue snaps: animation is off, or it is a backlog and skipping is on. */
+  private snaps(): boolean {
+    return this.speed() === SKIP_ANIMATION || (this.queue.length > 0 && this.skipBacklog());
   }
 
   private beginBeat(

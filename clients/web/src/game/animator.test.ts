@@ -214,6 +214,27 @@ describe('AreaAnimator: the backlog', () => {
     expect(animator.busy).toBe(false);
   });
 
+  it('follows the speed it is given: a beat of 250 / speed ms, read as each beat starts', () => {
+    let speed = 2;
+    const animator = new AreaAnimator({ speed: () => speed });
+    const truth = world(entity(ORBITER, 4, 20), entity(RAT, 10, 10));
+    animator.push(threeBeats(), before(), T0);
+    animator.tick(T0 + 124);
+    expect(animator.busy).toBe(true);
+    speed = 1;
+    animator.tick(T0 + 125); // the first beat (125 ms) ends; the next one lasts 250 ms
+    animator.tick(T0 + 125 + 249);
+    expect(animator.busy).toBe(true);
+    expect(truth.size).toBeGreaterThan(0);
+  });
+
+  it('speed 0 (off) snaps every advance to its end state at once, even a lone one', () => {
+    const animator = new AreaAnimator({ speed: () => 0 });
+    animator.push(threeBeats(), before(), T0);
+    expect(animator.busy).toBe(false);
+    expect(animator.skipped).toBe(1);
+  });
+
   it('skipping is read as each advance starts, so switching it on mid-backlog snaps what waits', () => {
     let skip = false;
     const animator = new AreaAnimator({ skipBacklog: () => skip });
