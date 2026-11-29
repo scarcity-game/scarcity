@@ -6,6 +6,7 @@ import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;
 import java.net.InetSocketAddress;
+import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
@@ -15,6 +16,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Function;
+import org.springframework.web.client.RestClient;
 
 /**
  * A stand-in for world's API, and auth's service-token exchange, on a random port: entities
@@ -39,12 +41,16 @@ public final class StubWorld implements AutoCloseable {
             + "\"logSeq\":3,\"version\":2}";
 
     /** One request: what came in and when, and when the answer went out. */
-    public record Request(String method, String path, Map<String, List<String>> headers, String body,
-            Instant received, Instant answered) {
+    public record Request(String method, String path, String queryString, Map<String, List<String>> headers,
+            String body, Instant received, Instant answered) {
 
         public String header(String name) {
             return headers.entrySet().stream().filter(e -> e.getKey().equalsIgnoreCase(name))
                     .map(e -> e.getValue().getFirst()).findFirst().orElse(null);
+        }
+
+        public String full_path() {
+            return queryString == null || queryString.isEmpty() ? path : path + "?" + queryString;
         }
     }
 
@@ -149,19 +155,60 @@ public final class StubWorld implements AutoCloseable {
         children.put(area, List.copyOf(ids));
     }
 
+    public ServiceToken serviceToken() {
+        ControllerProperties props = Fixtures.props(url(), "ws://unused", KEY);
+        return new ServiceToken(RestClient.builder(), props, new TestClock());
+    }
+
     private void resource(HttpExchange ex) throws IOException {
         String id = ex.getRequestURI().getPath().substring("/api/world/resources/".length());
         if (id.endsWith(CHILDREN)) {
-            answer(ex, page(id.substring(0, id.length() - CHILDREN.length())));
+            answer(ex, page(id.substring(0, id.length() - CHILDREN.length()), ex.getRequestURI()));
             return;
         }
         answer(ex, entities.getOrDefault(id, Answer.error(404, "no resource " + id)));
     }
 
-    private Answer page(String area) {
+    private Answer page(String area, URI uri) {
         List<String> ids = children.getOrDefault(area, List.of());
-        String items = String.join(",", ids.stream().map(i -> entities.get(i).body()).toList());
-        return Answer.ok("{\"items\":[" + items + "],\"page\":0,\"size\":200,\"total\":" + ids.size() + "}");
+        int page = parseQueryInt(uri, "page", 0);
+        int size = parseQueryInt(uri, "size", 200);
+
+        if (size <= 0) {
+            size = 200;
+        } else if (size > 200) {
+            size = 200;
+        }
+
+        int start = page * size;
+        int end = Math.min(start + size, ids.size());
+
+        if (start >= ids.size()) {
+            return Answer.ok("{\"items\":[],\"page\":" + page + ",\"size\":" + size + ",\"total\":" + ids.size() + "}");
+        }
+
+        List<String> pageIds = ids.subList(start, end);
+        String items = String.join(",", pageIds.stream().map(i -> entities.get(i).body()).toList());
+        return Answer.ok("{\"items\":[" + items + "],\"page\":" + page + ",\"size\":" + size + ",\"total\":" + ids.size() + "}");
+    }
+
+    private int parseQueryInt(URI uri, String key, int defaultValue) {
+        String query = uri.getQuery();
+        if (query == null) {
+            return defaultValue;
+        }
+        String[] pairs = query.split("&");
+        for (String pair : pairs) {
+            int idx = pair.indexOf("=");
+            if (idx > 0 && pair.substring(0, idx).equals(key)) {
+                try {
+                    return Integer.parseInt(pair.substring(idx + 1));
+                } catch (NumberFormatException e) {
+                    return defaultValue;
+                }
+            }
+        }
+        return defaultValue;
     }
 
     private void token(HttpExchange ex) throws IOException {
@@ -191,8 +238,9 @@ public final class StubWorld implements AutoCloseable {
         byte[] bytes = answer.body().getBytes(StandardCharsets.UTF_8);
         ex.getResponseHeaders().add("Content-Type", "application/json");
         Instant answered = Instant.now();
+        String query = ex.getRequestURI().getQuery();
         requests.add(new Request(ex.getRequestMethod(), ex.getRequestURI().getPath(),
-                Map.copyOf(ex.getRequestHeaders()), requestBody, received, answered));
+                query, Map.copyOf(ex.getRequestHeaders()), requestBody, received, answered));
         ex.sendResponseHeaders(answer.status(), bytes.length == 0 ? -1 : bytes.length);
         if (bytes.length > 0) {
             ex.getResponseBody().write(bytes);
