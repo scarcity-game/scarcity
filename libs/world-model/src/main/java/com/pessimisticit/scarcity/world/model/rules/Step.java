@@ -5,6 +5,7 @@ import com.pessimisticit.scarcity.world.model.Check;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.InvalidAction;
 import com.pessimisticit.scarcity.world.model.Position;
+import com.pessimisticit.scarcity.world.model.Sweep;
 import com.pessimisticit.scarcity.world.model.Timing;
 import java.util.Map;
 import java.util.Optional;
@@ -24,6 +25,9 @@ public final class Step implements Action<Step.Params> {
 
     /** The longest one step may take, in seconds of game time: its reach is speed x this. */
     public static final double MAX_DURATION = 5.0;
+
+    /** Distance tolerance for reach check: a step within TOUCH of the reach is accepted. */
+    private static final double REACH_TOLERANCE = Sweep.TOUCH;
 
     private Step() {
     }
@@ -80,7 +84,7 @@ public final class Step implements Action<Step.Params> {
             throw new InvalidAction("to: a zero-length step (it is the entity's position)");
         }
         double distance = self.entity().position().distanceTo(params.to());
-        if (distance > reach(self.entity())) {
+        if (distance > reach(self.entity()) + REACH_TOLERANCE) {
             throw new InvalidAction("to: " + distance + " m away, beyond the entity's reach of " + reach(self.entity())
                     + " m (speed " + self.entity().speed() + " m/s x " + MAX_DURATION + " s)");
         }

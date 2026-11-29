@@ -6,6 +6,7 @@ import com.pessimisticit.scarcity.world.model.Check;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.InvalidAction;
 import com.pessimisticit.scarcity.world.model.Stairs;
+import com.pessimisticit.scarcity.world.model.Sweep;
 import com.pessimisticit.scarcity.world.model.Timing;
 import com.pessimisticit.scarcity.world.model.WorldJson;
 import java.util.List;
@@ -21,6 +22,9 @@ public final class Traverse implements Action<Traverse.Params> {
 
     /** How close the entity must be to the stairs, in distance units. */
     public static final double REACH = 1.0;
+
+    /** Distance tolerance for reach check: a target within TOUCH of the reach is accepted. */
+    private static final double REACH_TOLERANCE = Sweep.TOUCH;
 
     /** Time units a crossing takes. */
     public static final double DURATION = 1.0;
@@ -75,7 +79,7 @@ public final class Traverse implements Action<Traverse.Params> {
             throw new InvalidAction("stairs: " + params.stairs() + " lead up, and there is no level above");
         }
         double distance = self.entity().position().distanceTo(stairs.position());
-        if (distance > REACH) {
+        if (distance > REACH + REACH_TOLERANCE) {
             throw new InvalidAction("stairs: " + distance + " away, more than the reach of " + REACH);
         }
     }

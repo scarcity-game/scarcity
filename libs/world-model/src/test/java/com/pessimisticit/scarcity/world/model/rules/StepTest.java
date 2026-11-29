@@ -166,6 +166,43 @@ class StepTest {
     }
 
     @Test
+    void aStepWithRoundingErrorAtReachIsAccepted() {
+        // A step whose target is calculated to be at exactly the entity's reach,
+        // but due to floating-point rounding in the calculation, the distance comes
+        // out a hair over the reach (a few ULPs), should still be accepted.
+        // This tests the diagonal rounding case mentioned in the issue.
+        Entity mover = TestArea.orbiter().withSpeed(0.5);
+        Actor self = TestArea.actor(ORBITER, mover, Map.of());
+
+        // At 0.5 m/s the reach is 2.5 m. Use a waypoint at a small angle where
+        // the division in ApproachChoice.toward() causes rounding that makes
+        // the computed distance slightly over 2.5 m (about 2 ULPs).
+        double fromX = 8.0;
+        double fromY = 4.0;
+        double waypointX = 17.999920000106666;
+        double waypointY = 4.039999893333419;
+
+        // Calculate what the target would be (mimicking ApproachChoice.toward)
+        double distanceToWaypoint = mover.position().distanceTo(new Position(waypointX, waypointY));
+        double reach = Step.reach(mover);
+        double length = Math.min(reach, distanceToWaypoint);
+        double targetX = fromX + (waypointX - fromX) * length / distanceToWaypoint;
+        double targetY = fromY + (waypointY - fromY) * length / distanceToWaypoint;
+
+        Position target = new Position(targetX, targetY);
+
+        // Verify the distance is indeed slightly over reach due to rounding
+        double computedDistance = mover.position().distanceTo(target);
+        assertThat(computedDistance).as("distance to target").isGreaterThan(reach);
+        assertThat(computedDistance - reach).as("overflow (a few ULPs)").isBetween(0.0, 1e-10);
+
+        // The step should be accepted despite the rounding
+        BoundAction<?> step = CATALOGUE.start(step(targetX, targetY), self);
+        Applied a = step.apply(self);
+        assertThat(result(a).reached()).isTrue();
+    }
+
+    @Test
     void aZeroLengthStepIsInvalid() {
         assertThatThrownBy(() -> run(TestArea.orbiter(), 8.0, 4.0))
                 .isInstanceOf(InvalidAction.class)
