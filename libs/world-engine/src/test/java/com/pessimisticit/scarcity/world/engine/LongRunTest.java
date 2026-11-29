@@ -94,10 +94,9 @@ class LongRunTest {
         for (int i = 0; i < log.size(); i++) {
             assertThat(log.get(i).seq()).isEqualTo(i + 1L);
         }
-        assertThat(log).anyMatch(e -> e.loggedEffect() != null && e.loggedEffect().type().equals("break"));
-        assertThat(log).anyMatch(e -> e.loggedEffect() != null && e.loggedEffect().type().equals("damage"));
-        assertThat(log).anyMatch(e -> RAT.equals(e.resource()) && e.kind() == LogEntry.Kind.ACTION_START
-                && e.actionInProgress().type().equals("step"));
+        assertThat(Entries.effects(log, "break")).isNotEmpty();
+        assertThat(Entries.effects(log, "damage")).isNotEmpty();
+        assertThat(Entries.of(log, ActionStartEntry.class, RAT)).anyMatch(e -> e.actionInProgress().type().equals("step"));
         assertThat(store.area().time()).isGreaterThanOrEqualTo(UNTIL);
 
         Store again = run(42);

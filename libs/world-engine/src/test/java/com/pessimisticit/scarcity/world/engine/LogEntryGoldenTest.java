@@ -9,6 +9,7 @@ import com.pessimisticit.scarcity.world.model.ActionInProgress;
 import com.pessimisticit.scarcity.world.model.Draw;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Timing;
+import com.pessimisticit.scarcity.world.model.rules.MessageType;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
@@ -34,15 +35,15 @@ class LogEntryGoldenTest {
         Draw.Gaussian hit = new Draw.Gaussian(2.0, 0.5, new Draw.Truncate(0.5, 4.0), 2.2);
         Map<String, Long> versions = Map.of(PILLAR, 2L, RAT, 3L, ORBITER, 4L);
         return List.of(
-                LogEntry.snapshot(1, store.snapshot()),
-                LogEntry.intent(new LogEntry.Head(2, 10.0, null, 2), ORBITER, Room.ORBITAL, Room.waitFor(1.5),
+                new SnapshotEntry(1, store.snapshot()),
+                new IntentEntry(new LogEntry.Head(2, 10.0, null, 2), ORBITER, Room.ORBITAL, Room.waitFor(1.5),
                         Room.object("{\"draw\":{\"u\":0.42},\"note\":\"not checked\"}")),
-                LogEntry.actionStart(new LogEntry.Head(3, 10.0, 2L, 2), ORBITER, wait(10.0, 11.5, 3, null),
+                new ActionStartEntry(MessageType.WAIT.tag(), new LogEntry.Head(3, 10.0, 2L, 2), ORBITER, wait(10.0, 11.5, 3, null),
                         List.of(), null, Room.orbiter()).withVersions(versions::get),
-                LogEntry.actionStart(new LogEntry.Head(4, 10.0, null, 4), RAT, wait(10.0, 11.0, 4, pick),
+                new ActionStartEntry(MessageType.WAIT.tag(), new LogEntry.Head(4, 10.0, null, 4), RAT, wait(10.0, 11.0, 4, pick),
                         List.of(new LoggedDraw("behaviour", pick)), null, Room.rat(Room.repeatWait(1.0)))
                         .withVersions(versions::get),
-                LogEntry.loggedEffect(new LogEntry.Head(5, 10.5, 3L, 2),
+                new EffectEntry(MessageType.DAMAGE.tag(), new LogEntry.Head(5, 10.5, 3L, 2),
                         new LoggedEffect("damage", Room.object(
                                 "{\"target\":\"" + PILLAR + "\",\"mean\":2.0,\"sd\":0.5,\"min\":0.5,\"max\":4.0}")),
                         Room.object("{\"hpBefore\":100.0,\"hpAfter\":97.8}"),
@@ -52,23 +53,23 @@ class LogEntryGoldenTest {
                                         {"resourceKind":"entity","entityKind":"fixed","prototype":"pebble",
                                          "name":"pebble","position":{"x":5.0,"y":4.0},"radius":0.02}"""), Room.AREA),
                                 LogChange.destroyed(RAT)),
-                        List.of(new LogEntry.ActedUpon(PILLAR, true), new LogEntry.ActedUpon(ORBITER, false)))
+                        List.of(new EffectEntry.ActedUpon(PILLAR, true), new EffectEntry.ActedUpon(ORBITER, false)))
                         .withVersions(versions::get),
-                LogEntry.cancelled(new LogEntry.Head(6, 10.5, 5L, 2), RAT, wait(10.0, 11.0, 4, pick)),
-                LogEntry.actionEnd(new LogEntry.Head(7, 11.5, 3L, 2), ORBITER, wait(10.0, 11.5, 3, null),
+                new ActionCancelledEntry(MessageType.WAIT.tag(), new LogEntry.Head(6, 10.5, 5L, 2), RAT, wait(10.0, 11.0, 4, pick)),
+                new ActionEndEntry(MessageType.WAIT.tag(), new LogEntry.Head(7, 11.5, 3L, 2), ORBITER, wait(10.0, 11.5, 3, null),
                         Room.object("{\"waited\":1.5}"), Room.orbiter()).withVersions(versions::get),
-                LogEntry.queue(new LogEntry.Head(8, 11.5, null, 8)),
-                LogEntry.catchUp(new LogEntry.Head(9, 1011.5, null, 9), 11.5, 1011.5),
-                LogEntry.actionProgress(new LogEntry.Head(10, 1012.5, 3L, 2), ORBITER,
+                new QueueEntry(new LogEntry.Head(8, 11.5, null, 8)),
+                new CatchUpEntry(new LogEntry.Head(9, 1011.5, null, 9), 11.5, 1011.5),
+                new ActionProgressEntry(MessageType.MOVEMENT.tag().progress(), new LogEntry.Head(10, 1012.5, 3L, 2), ORBITER,
                         new ActionInProgress("step", Room.object("{\"to\":{\"x\":6.0,\"y\":4.0}}"), 1011.5, 1015.5,
                                 Timing.CHANNEL, 3L, null),
                         Room.object("{\"from\":{\"x\":8.0,\"y\":4.0},\"at\":{\"x\":7.5,\"y\":4.0},"
                                 + "\"distance\":0.5}"),
                         Room.orbiter().withPosition(new Position(7.5, 4.0))).withVersions(versions::get),
-                LogEntry.contact(new LogEntry.Head(11, 1012.0, null, 11), ORBITER,
+                new ContactEntry(new LogEntry.Head(11, 1012.0, null, 11), ORBITER,
                         Room.object("{\"resources\":[\"" + ORBITER + "\",\"" + RAT + "\"],"
                                 + "\"at\":[{\"x\":7.5,\"y\":4.0},{\"x\":7.0,\"y\":4.0}],\"distance\":0.5}")),
-                LogEntry.actionInterrupted(new LogEntry.Head(12, 1012.0, 11L, 11), ORBITER,
+                new ActionInterruptedEntry(MessageType.MOVEMENT.tag(), new LogEntry.Head(12, 1012.0, 11L, 11), ORBITER,
                         new ActionInProgress("step", Room.object("{\"to\":{\"x\":6.0,\"y\":4.0}}"), 1011.5, 1015.5,
                                 Timing.CHANNEL, 3L, null),
                         Room.object("{\"to\":{\"x\":6.0,\"y\":4.0},\"reached\":false,"

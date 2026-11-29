@@ -3,7 +3,6 @@ package com.pessimisticit.scarcity.world.engine;
 import static com.pessimisticit.scarcity.world.engine.Room.ORBITER;
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.pessimisticit.scarcity.world.engine.LogEntry.Kind;
 import com.pessimisticit.scarcity.world.model.Behaviour;
 import com.pessimisticit.scarcity.world.model.Controller;
 import com.pessimisticit.scarcity.world.model.Entity;
@@ -32,7 +31,7 @@ class DenTest {
         ScriptedRandom random = new ScriptedRandom().uniform(0.0, 0.0).normal(0, 0, 0, 0, 0, 0, 0, 0, 0);
         AdvanceResult r = store.advance(Room.intent(Room.waitFor(7.0)), random);
 
-        List<LogEntry> effects = r.log().stream().filter(e -> e.kind() == Kind.EFFECT).toList();
+        List<EffectEntry> effects = Entries.of(r.log(), EffectEntry.class);
         assertThat(effects).extracting(e -> e.loggedEffect().type())
                 .containsExactly("spawn-wait", "spawn-make", "create", "spawn-wait");
         assertThat(effects.get(0).draws()).extracting(LoggedDraw::forWhat).containsExactly("interval");

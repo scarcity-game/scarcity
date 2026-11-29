@@ -54,7 +54,7 @@ In this order, inside the caller's transaction:
    skips the publish: a crossing publishes `publishReload` for the arrival area
    instead. `AreaLogSeqs` is the `LogSeqSource` for `…/versions` (0 for an
    area with no head yet).
-4. Write the entries: the snapshot first when one was due (`LogEntry.snapshot`,
+4. Write the entries: the snapshot first when one was due (`new SnapshotEntry`,
    with the versions loaded), then the result's. Each row gets `wallTime`
    = `head.now()`, and its body is `LogEntry.bodyJson()`.
 5. Write the head: `last_seq` from the result, and `last_snapshot_at` = now

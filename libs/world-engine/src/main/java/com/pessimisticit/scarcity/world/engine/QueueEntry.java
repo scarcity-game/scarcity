@@ -1,0 +1,22 @@
+package com.pessimisticit.scarcity.world.engine;
+
+import tools.jackson.databind.node.ObjectNode;
+import com.pessimisticit.scarcity.world.model.rules.MessageType;
+
+/** The queue written without an intent (docs/log.md, "queue"); it changes no entity. */
+public final class QueueEntry extends LogEntry {
+
+    QueueEntry(Head head) {
+        super(head, MessageType.TURN.tag());
+    }
+
+    @Override
+    public Kind kind() {
+        return Kind.QUEUE;
+    }
+
+    @Override
+    void writeBody(ObjectNode node) {
+        // a queue has no keys of its own
+    }
+}

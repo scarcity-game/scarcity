@@ -10,6 +10,7 @@ import com.pessimisticit.scarcity.world.engine.AdvanceResult;
 import com.pessimisticit.scarcity.world.engine.AreaSnapshot;
 import com.pessimisticit.scarcity.world.engine.LogEntry;
 import com.pessimisticit.scarcity.world.engine.LoggedDraw;
+import com.pessimisticit.scarcity.world.engine.SnapshotEntry;
 import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.ActionInProgress;
 import com.pessimisticit.scarcity.world.model.Area;
@@ -144,7 +145,7 @@ public final class AreaRepository {
         }
         List<LogEntry> entries = new ArrayList<>();
         if (head.snapshotDue()) {
-            entries.add(LogEntry.snapshot(head.snapshotSeq(), snapshot));
+            entries.add(new SnapshotEntry(head.snapshotSeq(), snapshot));
         }
         entries.addAll(result.log());
         logTable.append(areaId, head.now(), entries);
@@ -175,7 +176,7 @@ public final class AreaRepository {
             throw new IllegalStateException(head.areaId() + " already has a log, up to " + head.lastSeq());
         }
         logTable.append(head.areaId(), head.now(),
-                List.of(LogEntry.snapshot(head.snapshotSeq(), snapshot, generation, draws)));
+                List.of(new SnapshotEntry(head.snapshotSeq(), snapshot, generation, draws)));
         logTable.saveHead(head.areaId(), head.snapshotSeq(), head.now());
     }
 
