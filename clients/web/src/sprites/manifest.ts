@@ -4,7 +4,10 @@ import manifestJson from '../../../../content/sprites/sprites.json';
 import effects from '../../../../content/sprites/effects.svg?raw';
 import overlays from '../../../../content/sprites/overlays.svg?raw';
 
-export type SpriteState = 'idle' | 'moving' | 'acting' | 'acted-upon' | 'static';
+export type SpriteState = 'idle' | 'moving' | 'acting' | 'acted-upon' | 'static' | RemainsState;
+
+/** The poses of a dead creature: lying (`dead`) or its skeleton (`bones`); poses to pick one of, not an animation. */
+export type RemainsState = 'dead' | 'bones';
 
 /** A named point of a frame on the 32-unit grid: [x, y] or [x, y, degrees clockwise from pointing right]. */
 export type Anchor = [number, number] | [number, number, number];
@@ -59,6 +62,16 @@ export interface WallPattern {
   fallbackColor: string;
 }
 
+/**
+ * How a remains prototype (a corpse at one stage) is drawn: from the dead creature's appearance, in its category's
+ * `state`, every colour mixed toward `tint.colour` by `tint.amount`, then `colours` (the `bone` slot) over them.
+ */
+export interface Remains {
+  state: RemainsState;
+  tint: { colour: string; amount: number };
+  colours?: Colours;
+}
+
 export interface SpriteManifest {
   grid: number;
   patterns: Record<string, WallPattern>;
@@ -69,6 +82,8 @@ export interface SpriteManifest {
   effects: Effects;
   /** A prototype to its default appearance. */
   appearances: Record<string, Appearance>;
+  /** A remains prototype (`corpse`, `rotten-corpse`, `bones`) to how it is drawn. */
+  remains: Record<string, Remains>;
 }
 
 export const manifest = manifestJson as unknown as SpriteManifest;

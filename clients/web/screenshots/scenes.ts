@@ -9,6 +9,7 @@ import {
   FLOOR_CELL,
   HUMANOID,
   MOUSE,
+  ROTTEN_GOBLIN,
   STAIRS,
   WALL,
 } from './fixtures.ts';
@@ -26,6 +27,8 @@ export interface Scene {
 export const AREA_PATH = `/games/00000000-0000-4000-8000-000000000001/areas/${AREA.slice('area:'.length)}`;
 const DIVE_PATH =
   '/games/00000000-0000-4000-8000-000000000001/areas/00000000-0000-4000-8000-000000000300';
+const GRAVEYARD_PATH =
+  '/games/00000000-0000-4000-8000-000000000001/areas/00000000-0000-4000-8000-000000000500';
 const ARENA_BASE =
   '/games/00000000-0000-4000-8000-000000000001/areas/00000000-0000-4000-8000-0000000004';
 const waitForWait = (page: Page) =>
@@ -288,6 +291,8 @@ export const scenes: Scene[] = [
   { name: 'floor-cells', show: floorCells },
   { name: 'floor-cell-selected', show: floorCellSelected },
   { name: 'arena', path: `${ARENA_BASE}00`, title: 'Arena', show: async () => {} },
+  { name: 'remains', path: GRAVEYARD_PATH, title: 'Graveyard', show: async () => {} },
+  { name: 'remains-selected', path: GRAVEYARD_PATH, title: 'Graveyard', show: (page) => mark(page, ROTTEN_GOBLIN).click() },
   {
     name: 'preferences',
     path: `${ARENA_BASE}00`,

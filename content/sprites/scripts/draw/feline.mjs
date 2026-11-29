@@ -2,21 +2,23 @@
 // A cat facing right: a long, low, arched body on four short legs (detail), a small round head with
 // two triangular ears and no muzzle, accent eyes, and a long tail hooked up over the back.
 // Anchors: `head` (headgear, between the ears), `back` (a pack or saddle), `impact`.
-import { sheet, S, f } from './kit.mjs';
+import { sheet, S, f, deadEye, lying } from './kit.mjs';
+import { quadruped } from './bones.mjs';
 
 const SHIFT = 2;
 
 /**
  * body: [x, y]; head: [x, y]; legs: [x, foot y] four times, back to front (the top rides the body);
- * tail: three points after the rump [x, y, x, y, x, y]; arch: the back's hump; ears: 0 up, 1 flat; bite: open jaws.
+ * a leg may give a third value, the foot's x (stuck out at an angle); tail: three points after the rump [x, y, x, y, x, y];
+ * arch: the back's hump; ears: 0 up, 1 flat; bite: open jaws; dead: crossed-out eyes.
  */
-function cat({ body: [bx0, by], head: [hx0, hy], legs: legs0, tail, arch = 0, ears = 0, bite = false, len = 0 }) {
+function cat({ body: [bx0, by], head: [hx0, hy], legs: legs0, tail, arch = 0, ears = 0, bite = false, len = 0, dead = false }) {
   // Everything is drawn about the origin, then moved right: the curled tail takes the left of the box.
   const [bx, hx] = [bx0 + SHIFT, hx0 + SHIFT];
-  const legs = legs0.map(([x, y]) => [x + SHIFT, y]);
+  const legs = legs0.map(([x, y, fx = x]) => [x + SHIFT, y, fx + SHIFT]);
   const [t1x, t1y, t2x, t2y, t3x, t3y] = tail.map((n, i) => (i % 2 ? n : n + SHIFT + 0.8));
   const tailD = `M${f(bx - 8)} ${f(by)}Q${f(t1x)} ${f(t1y)} ${f(t2x)} ${f(t2y)}Q${f(t3x)} ${f(t3y)} ${f(t3x + 3)} ${f(t3y - 0.5)}`;
-  const legD = legs.map(([x, y]) => `M${f(x)} ${f(by + 2)}V${f(y)}`).join('');
+  const legD = legs.map(([x, y, fx]) => `M${f(x)} ${f(by + 2)}L${f(fx)} ${f(y)}`).join('');
   const e = ears * 2;
   const ear = (dx) => `<polygon points="${f(hx + dx - 2.2)},${f(hy - 2)} ${f(hx + dx + 0.3 - e * 0.5)},${f(hy - 8 + e * 1.5)} ${f(hx + dx + 2.4)},${f(hy - 2.4)}" fill="${S.body}"/>`;
   const jaws = bite
@@ -35,7 +37,8 @@ function cat({ body: [bx0, by], head: [hx0, hy], legs: legs0, tail, arch = 0, ea
     ear(2.2),
     `<circle cx="${f(hx)}" cy="${f(hy)}" r="4.8" fill="${S.body}"/>`,
     jaws,
-    `<g fill="${S.accent}" stroke="none"><ellipse cx="${f(hx + 1.2)}" cy="${f(hy - 0.8)}" rx="1.2" ry="1.4"/><ellipse cx="${f(hx + 4.2)}" cy="${f(hy - 0.8)}" rx="1" ry="1.3"/></g>`,
+    dead ? deadEye(hx + 1, hy - 0.8, 2.2) + deadEye(hx + 4, hy - 0.8, 2)
+      : `<g fill="${S.accent}" stroke="none"><ellipse cx="${f(hx + 1.2)}" cy="${f(hy - 0.8)}" rx="1.2" ry="1.4"/><ellipse cx="${f(hx + 4.2)}" cy="${f(hy - 0.8)}" rx="1" ry="1.3"/></g>`,
   ].join('');
   return { svg, anchors: { head: [hx, hy - 5.5], back: [bx, by - 5.5 - arch], impact: [hx + 1, hy - 9] } };
 }
@@ -66,4 +69,10 @@ sheet('feline', {
     cat({ body: [-4, 3.5], head: [3.5, -1], legs: legsAt(11.5, [-9, -6, 1, 4]), tail: [-14, 0, -14, -7, -11, -11], arch: 2.5, ears: 0.5 }),
     cat({ body: [-2, 7], head: [4.5, 6.5], legs: legsAt(11.5, [-8, -4, 3, 7]), tail: [-14, 8, -14, 6, -10, 8], ears: 1 }),
   ],
+  // Dead, on its side: stretched out with the legs stiff, then curled nose to tail.
+  dead: [
+    cat({ dead: true, len: 1.5, body: [-2, 3], head: [7.5, 3], legs: [[-8, 11, -12], [-5, 11, -7], [3, 11, 5], [6, 11, 10]], tail: [-14, 4, -15, 6, -15, 9], ears: 1 }).svg,
+    lying(cat({ dead: true, body: [-2, 4], head: [3.5, 8], legs: [[-7, 9, -3], [-4, 9, -1], [3, 9, 0], [6, 9, 2]], tail: [-12, 9, -6, 12, 0, 12], arch: 2, ears: 1 }).svg, 20),
+  ],
+  bones: quadruped({ snout: 2.5, tail: 9, legs: 6 }),
 }, { sample: { body: '#9c7a4a', accent: '#d9c35a', detail: '#5e4628', outline: '#1f170d' } });

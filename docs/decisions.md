@@ -18,6 +18,21 @@ idle), interest management and fog of war, deltas in patches, Redis Streams
 for fan-out, area leases across `world` instances, and services that control NPCs at different levels of intelligence through
 the same intents API.
 
+## 2026-11-29: a corpse is drawn from the dead creature's category, in poses of its own (#541, #544)
+Direction from the human: 2-3 dead poses per body category, turned by the client, tinted green-grey as they rot,
+and 2-3 skeleton poses for creatures with internal skeletons.
+- **Remains are states of the creature's category**, `dead` and `bones` (2-3 poses each, `frameMs` 0), drawn
+  by the category's own draw script, so a goblin corpse is a goblin lying down in the goblin's colours. Not new
+  categories: a new appearance of a category gets its corpse for free. Spectre has none (no body).
+- **The stage is data** (`sprites.json` `remains`): which state, a tint every colour is mixed toward, and
+  colours over it. A fresh corpse is greyed, a rotten one green-grey; no new art per stage.
+- **One bone colour.** A bones frame paints only `bone` and `outline`, and `remains.bones` sets `bone`, so every
+  skeleton is bone-coloured whatever the creature's colours. The bones poses come from five body plans
+  (`scripts/draw/bones.mjs`), so skeletons share a look.
+- **Pose and turn come from the id**, so a corpse keeps them through its stages and on every client. Remains
+  are seen from above and turned freely; the poses differ in shape, not angle.
+- **Remains are drawn under the living**: the room draws `overlap: true` entities first.
+
 ## 2026-11-28: a death leaves a corpse, and corpses and stains age a stage at a time (#541, #542)
 Direction from the human: combat leaves marks. Blood dries (about 5 min of game time) and stains
 (about 6 h); corpses rot, then end as bones if the creature had any.

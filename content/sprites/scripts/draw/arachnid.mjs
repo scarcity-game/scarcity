@@ -2,12 +2,12 @@
 // A spider facing right: big round abdomen behind, head in front with fangs,
 // eight legs splayed four to a side with the knees up and out; the far pair of
 // each side is darker, shorter and behind the body.
-import { sheet, S, f, limbs } from './kit.mjs';
+import { sheet, S, f, limbs, deadEye, lying } from './kit.mjs';
 
 /** A leg: hip, a high knee, a foot on the ground; `lift` raises knee and foot. */
 const leg = (hip, [kx, ky], [fx, fy], lift = 0) => [hip, [kx, ky - lift], [fx, fy - lift * 1.5]];
 
-function spider({ dx = 0, dy = 0, rear = 0, lift = [0, 0], fangs = 0, crouch = 0 }) {
+function spider({ dx = 0, dy = 0, rear = 0, lift = [0, 0], fangs = 0, crouch = 0, dead = false }) {
   const p = (px, py) => [px + dx, py + dy];
   // crouch drops the body and flattens the knees towards the ground, feet stay put.
   const k = (px, py) => p(px * (1 + crouch * 0.06), py + crouch * 2);
@@ -41,7 +41,8 @@ function spider({ dx = 0, dy = 0, rear = 0, lift = [0, 0], fangs = 0, crouch = 0
     // The accent marks share one group: the hourglass on the abdomen and two eyes.
     `<g fill="${S.accent}" stroke="none">`
       + `<path d="M${f(ax - 2)} ${f(ay - 3.5)}H${f(ax + 2)}L${f(ax - 2)} ${f(ay + 1.5)}H${f(ax + 2)}Z"/>`
-      + `<circle cx="${f(hx + 2)}" cy="${f(hy - 1.2)}" r="1.2"/><circle cx="${f(hx - 0.5)}" cy="${f(hy - 1.6)}" r="1"/></g>`,
+      + (dead ? '</g>' + deadEye(hx + 1.2, hy - 1.2, 2.4)
+        : `<circle cx="${f(hx + 2)}" cy="${f(hy - 1.2)}" r="1.2"/><circle cx="${f(hx - 0.5)}" cy="${f(hy - 1.6)}" r="1"/></g>`),
   ].join('');
   // The effect's icon (drawn by the client) lands on the head, where the star used to be.
   return { svg, anchors: { impact: [hx + 1, hy - 7] } };
@@ -59,4 +60,9 @@ sheet('arachnid', {
   acting: [spider({ rear: 1.5 }), spider({ rear: 2.5, dx: 0.5, fangs: 1.5 })],
   // Struck: it jolts back with the front legs flung up, then cowers flat.
   'acted-upon': [spider({ dx: -1, rear: 2.5 }), spider({ crouch: 2 })],
+  // Dead: on its back with the legs curled up over it, then flattened with the legs splayed.
+  dead: [
+    lying(spider({ dead: true, lift: [5, 5], crouch: -1 }).svg, 180),
+    spider({ dead: true, crouch: 3, rear: -1, fangs: 1 }).svg,
+  ],
 }, { sample: { body: '#6b5a48', accent: '#c43d2e', detail: '#43372b', outline: '#17120d' } });

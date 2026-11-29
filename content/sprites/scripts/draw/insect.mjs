@@ -1,7 +1,7 @@
 // Draws categories/insect.svg: `npm run draw -- insect`.
 // A wasp facing right, hovering: head in front, thorax, a striped abdomen with
 // a stinger behind, two big translucent wings held up and back, thin legs below.
-import { sheet, S, f, limbs } from './kit.mjs';
+import { sheet, S, f, limbs, deadEye, lying } from './kit.mjs';
 
 
 /** A leaf-shaped wing from its root to a tip, `w` wide at the middle. */
@@ -20,7 +20,7 @@ function wing([rx, ry], [tx, ty], w) {
  * flap: 0 wings fully up .. 1 swept down and back. curl: abdomen bent down and
  * forward, sting: the stinger pushed out. cower: tucked, legs and wings in.
  */
-function wasp({ dx = 0, dy = 0, flap = 0, curl = 0, sting = 0, cower = 0 }) {
+function wasp({ dx = 0, dy = 0, flap = 0, curl = 0, sting = 0, cower = 0, dead = false }) {
   const p = (px, py) => [px + dx, py + dy];
   const [tx, ty] = p(0, 3);
   const [hx, hy] = p(7, 3.5 + curl * 0.3);
@@ -44,7 +44,7 @@ function wasp({ dx = 0, dy = 0, flap = 0, curl = 0, sting = 0, cower = 0 }) {
       + `<rect x="${f(ax + 0.8)}" y="${f(ay - 3.8)}" width="2" height="7.4"/></g>`,
     `<circle cx="${f(tx)}" cy="${f(ty)}" r="4.2" fill="${S.body}"/>`,
     `<circle cx="${f(hx)}" cy="${f(hy)}" r="3.5" fill="${S.body}"/>`,
-    `<circle cx="${f(hx + 1.2)}" cy="${f(hy - 0.8)}" r="1.2" fill="${S.accent}" stroke="none"/>`,
+    dead ? deadEye(hx + 1, hy - 0.6, 2.2) : `<circle cx="${f(hx + 1.2)}" cy="${f(hy - 0.8)}" r="1.2" fill="${S.accent}" stroke="none"/>`,
   ].join('');
   return { svg, anchors: { impact: [hx + 1, hy - 6] } };
 }
@@ -59,4 +59,9 @@ sheet('insect', {
   ],
   acting: [wasp({ curl: 0.6, flap: 0.5 }), wasp({ curl: 1, sting: 1, flap: 0, dx: 1 })],
   'acted-upon': [wasp({ dx: -1, flap: 0.9 }), wasp({ dy: 1.5, cower: 1 })],
+  // Dead: on its back with the legs tucked up and the abdomen curled, then on its side with the wings flat.
+  dead: [
+    lying(wasp({ dead: true, cower: 1, curl: 0.8 }).svg, 180),
+    lying(wasp({ dead: true, flap: 1, curl: 0.3 }).svg, 90),
+  ],
 }, { sample: { body: '#a8862f', accent: '#2a2016', detail: '#cfc8b0', outline: '#1d1810' } });

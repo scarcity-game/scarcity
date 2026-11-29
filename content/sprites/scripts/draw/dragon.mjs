@@ -1,7 +1,8 @@
 // Draws categories/dragon.svg: `npm run draw -- dragon`.
 // A heavy four-legged reptile facing right: a barrel body on stout legs, a tapering tail behind, two big
 // wings raised high over the back, a long neck rising to a horned head. Wings and neck are the read.
-import { sheet, S, f, tube, leaf, limbs, turn } from './kit.mjs';
+import { sheet, S, f, tube, leaf, limbs, turn, deadEye, lying } from './kit.mjs';
+import { winged } from './bones.mjs';
 
 const P = (pts) => pts.map(([x, y]) => `${f(x)} ${f(y)}`);
 
@@ -15,7 +16,7 @@ function wing(s, deg, len, fill) {
   return `<path d="M${P(ring).join('L')}Z" fill="${fill}"/><path d="${d}" fill="none" stroke-width="1.5"/>`;
 }
 
-function dragon({ dx = 0, dy = 0, flap = 0, neck = 0, jaw = 0, crouch = 0, tail = 0, lean = 0 }) {
+function dragon({ dx = 0, dy = 0, flap = 0, neck = 0, jaw = 0, crouch = 0, tail = 0, lean = 0, dead = false }) {
   const bx = dx - 2.5;
   const by = dy + 6 + crouch;
   const s = [bx + 1, by - 3];
@@ -36,7 +37,7 @@ function dragon({ dx = 0, dy = 0, flap = 0, neck = 0, jaw = 0, crouch = 0, tail 
     `<path d="M${P([[hx - 3, hy - 2.5], [hx + 1, hy - 3], [hx + 5.5, hy - 1], [hx + 5.5, hy + 1], [hx + 1, hy + 2], [hx - 3, hy + 2]]).join('L')}Z" fill="${S.body}"/>`,
     `<path d="M${P([[hx, hy + 1.5], [hx + 5, hy + 1.2 + jaw * 0.4], [hx + 4.6 + jaw * 0.2, hy + 3.2 + jaw], [hx + 0.5, hy + 3]]).join('L')}Z" fill="${S.detail}"/>`,
     `<path d="${leaf(hx - 2, hy - 2, 6.5, 1.8, -140)}" fill="${S.accent}"/>`,
-    `<circle cx="${f(hx + 1.2)}" cy="${f(hy - 0.8)}" r="1" fill="${S.accent}" stroke="none"/>`,
+    dead ? deadEye(hx + 1.2, hy - 0.6, 2.2) : `<circle cx="${f(hx + 1.2)}" cy="${f(hy - 0.8)}" r="1" fill="${S.accent}" stroke="none"/>`,
   ].join('');
   return {
     svg,
@@ -54,6 +55,12 @@ sheet('dragon', {
   ],
   acting: [dragon({ neck: 2, lean: -2, jaw: 0.5, flap: 0.4 }), dragon({ neck: 1.5, lean: 1.5, jaw: 3, flap: -0.5, dx: 0.5 })],
   'acted-upon': [dragon({ dx: -0.5, lean: -3, neck: 1.5, flap: 0, jaw: 1.5 }), dragon({ crouch: 1, neck: -4, lean: -1, flap: -1.5, dx: -0.5 })],
+  // Dead: slumped on its side, the wings flung out and the jaw slack; then curled, neck laid back over the body.
+  dead: [
+    lying(dragon({ dead: true, crouch: 2, neck: -5, lean: 3, jaw: 2, flap: 3 }).svg, 30),
+    lying(dragon({ dead: true, crouch: 2, neck: -3, lean: -6, jaw: 1, flap: -3, tail: -2 }).svg, -40),
+  ],
+  bones: winged({ snout: 5, tail: 9, horns: true }),
 }, {
   slots: {
     body: { paints: 'the scaled body, neck, head and tail', large: true },

@@ -2,12 +2,13 @@
 // A lizard facing right: a long low body near the ground, a wedge head, four
 // short splayed legs (the far pair darker, behind the body) and a tail that
 // tapers away behind and swings with the step. Acting opens the jaw.
-import { sheet, S, f, limbs, tube } from './kit.mjs';
+import { sheet, S, f, limbs, tube, deadEye, lying } from './kit.mjs';
+import { quadruped } from './bones.mjs';
 
 /** A leg: shoulder, an elbow out to the side, a foot on the ground; `lift` raises the foot. */
 const leg = (hip, elbow, foot, lift = 0) => [hip, [elbow[0], elbow[1] - lift * 0.6], [foot[0], foot[1] - lift]];
 
-function lizard({ dx = 0, dy = 0, lift = [0, 0], sway = 0, jaw = 0, rear = 0, flat = 0 }) {
+function lizard({ dx = 0, dy = 0, lift = [0, 0], sway = 0, jaw = 0, rear = 0, flat = 0, dead = false }) {
   const y = 3 + dy + flat * 2.5;
   const p = (px, py) => [px + dx - 0.8, py + y];
   const [bx, by] = p(-1, 0);
@@ -33,7 +34,7 @@ function lizard({ dx = 0, dy = 0, lift = [0, 0], sway = 0, jaw = 0, rear = 0, fl
     // Lower jaw (dropped by `jaw`), then the wedge head.
     jaw ? `<path d="M${f(hx - 1)} ${f(hy + 1.5)}L${f(hx + 6.5)} ${f(hy + 1.5 + jaw * 2.2)}L${f(hx + 6)} ${f(hy + 1)}Z" fill="${S.detail}"/>` : '',
     `<path d="M${f(hx - 3.5)} ${f(hy - 2.5)}Q${f(hx)} ${f(hy - 4.2)} ${f(hx + 3)} ${f(hy - 2)}L${f(hx + 8)} ${f(hy + 0.8)}L${f(hx + 7)} ${f(hy + 2.2)}L${f(hx - 3)} ${f(hy + 3.5)}Z" fill="${S.body}"/>`,
-    `<circle cx="${f(hx + 1)}" cy="${f(hy - 1)}" r="1.2" fill="${S.accent}" stroke="none"/>`,
+    dead ? deadEye(hx + 1, hy - 0.6, 2.2) : `<circle cx="${f(hx + 1)}" cy="${f(hy - 1)}" r="1.2" fill="${S.accent}" stroke="none"/>`,
   ].join('');
   return {
     svg,
@@ -53,4 +54,10 @@ sheet('lizard', {
   acting: [lizard({ rear: 1.5, dx: -0.3 }), lizard({ rear: 0, jaw: 4.5, dx: 0.4, sway: -1 })],
   // Struck: it is thrown back with the head up, then lies flat.
   'acted-upon': [lizard({ rear: 3, dx: -0.3, dy: -0.5, sway: 2 }), lizard({ flat: 1, dx: -0.3 })],
+  // Dead: flat with the tail curled round, then belly up with the legs in the air.
+  dead: [
+    lizard({ dead: true, flat: 1, sway: 4, jaw: 1.5 }).svg,
+    lying(lizard({ dead: true, lift: [3, 3], sway: -2 }).svg, 180),
+  ],
+  bones: quadruped({ snout: 4, tail: 9, splay: true }),
 }, { sample: { body: '#6f7448', accent: '#d1a43a', detail: '#4c4f30', outline: '#1b1c10' } });

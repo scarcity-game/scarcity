@@ -20,7 +20,7 @@ is data in `sprites.json`, not code.
 | `patterns/<name>.svg` | one wall pattern: a single tileable `<symbol id="pattern.<name>" viewBox="0 0 64 64">` |
 | `sprites.json` | the manifest; `sprites.schema.json` is its JSON Schema |
 | `docs/categories.md` | the creature categories to draw: research, and one brief per category (silhouette, neighbours, slots, motion, sample colours) |
-| `scripts/draw/<category>.mjs` | the script that writes `categories/<category>.svg` and its `sprites.json` entry; `scripts/draw/kit.mjs` holds the shared pieces: the generic slots `S`, `paints` (a category's own named slots), `limbs` (outlined limbs), `tube` (a tapering body), `leaf` (a pointed oval: wing, ear, flame), `turn` (rotate points), `bar` (a straight arm or shin, with its angle for a hand anchor), `held` (a club, spear or staff in a hand, with a knob) and `sheet` (the writer; `{ fit: true }` moves every frame by one offset so they all fit the box). `humanoid.mjs` is the model for gear anchors (hands with the forearm's angle) and for named slots. Every creature category has one |
+| `scripts/draw/<category>.mjs` | the script that writes `categories/<category>.svg` and its `sprites.json` entry; `scripts/draw/kit.mjs` holds the shared pieces: the generic slots `S`, `paints` (a category's own named slots), `limbs` (outlined limbs), `tube` (a tapering body), `leaf` (a pointed oval: wing, ear, flame), `turn` (rotate points), `bar` (a straight arm or shin, with its angle for a hand anchor), `held` (a club, spear or staff in a hand, with a knob), `deadEye` and `lying` (for dead poses) and `sheet` (the writer; `{ fit: true }` moves every frame by one offset so they all fit the box). `scripts/draw/bones.mjs` draws the `bones` poses from a body plan (`biped`, `quadruped`, `serpent`, `bird`, `winged`) `humanoid.mjs` is the model for gear anchors (hands with the forearm's angle) and for named slots. Every creature category has one |
 | `scripts/sheet.mjs` | `npm run sheet -- <category> --png` writes `docs/sheet-<category>.png` (git-ignored): every frame at 128 px on the grid with the radius circle, every frame at 16, 32 and 64 px on dark and light ground, and every category side by side, filled and as a silhouette |
 | `scripts/check.mjs` | `npm test`: the rules below |
 | `scripts/preview.mjs` | `npm run preview` writes `preview.html` (git-ignored): every appearance and state, animated, at 16, 32, 64 px on dark and light ground |
@@ -40,7 +40,13 @@ is data in `sprites.json`, not code.
   needs them `head`, `hand.main`, `hand.off`, `hip.main`, `back`. Draw scripts write them (`sheet()`).
   Static categories have one state `static` with one frame and `frameMs` 0.
   Animated ones have `idle` (2-4 frames), `moving` (4), `acting` (2-4) and
-  `acted-upon` (2-4); `stone` has only `idle` and `moving`.
+  `acted-upon` (2-4); `stone` has only `idle` and `moving`. They may also have the **remains** states,
+  `dead` (2-3 poses of the dead creature) and `bones` (2-3 of its skeleton), with `frameMs` 0: the client
+  picks one pose per corpse, not an animation (see "Remains").
+- `remains`: a remains prototype (`corpse`, `rotten-corpse`, `bones`) to `{state, tint: {colour, amount}, colours?}`:
+  the client draws a corpse from its `of` prototype's appearance, in that category's `state`, every colour mixed
+  toward `tint.colour` by `tint.amount` (a fresh corpse greyed, a rotten one green-grey), then `colours` over them
+  (`bone`: the colour of every skeleton). No overlays: the corpse holds no gear (yet).
 - `overlays`: name to a symbol id (drawn where it is), or `{symbol, anchor, at}`: drawn moved (and turned) from
   its rest point `at` to the frame's `anchor`, so it follows the pose. Every frame of a category that an
   appearance with it uses needs that anchor, and the overlay paints only with that category's slots.
@@ -61,6 +67,20 @@ is data in `sprites.json`, not code.
   `libs/world-model/src/main/resources/materials.json`, the first of that material's `patterns`
   (`granite` → `ashlar`, `oak` → `timber`). A game draws its own map over the same candidates.
 
+## Remains
+A creature with a `body` (docs/resources.md, "Bodies") leaves a corpse, which ages into a rotten corpse and, with
+bones, into bones. They are drawn from the dead creature's own category:
+- **`dead`**: 2-3 poses of the creature lying dead, seen from above: on its side or back with the limbs stiff or
+  sprawled, curled up, belly up. Draw them with the category's own function (its slots, a `dead` flag that
+  crosses out the eyes with `deadEye`), turned with `lying(svg, deg)`. Poses must differ in **shape**, not only
+  in angle: the client turns each corpse by an angle of its own (from its id), so any pose is seen at any angle.
+- **`bones`**: 2-3 poses of its skeleton, for a creature with an internal skeleton (not an arachnid, insect, ooze,
+  fungus, eye, spectre or skeleton). Use a plan of `scripts/draw/bones.mjs`: on its back or side, folded, and
+  fallen apart. A bones frame paints only with `bone` and `outline`, so every skeleton is the same bone colour.
+- `sheet()` centres each remains pose on the origin (the client turns it about there) and shrinks one that is
+  bigger than the box; `fit` leaves them alone. They need no anchors, and overlays are not drawn on them.
+- A category without `dead` poses is drawn lying in its first idle frame; one without `bones` in its `dead` poses.
+
 ## Patterns
 - **Tile:** `viewBox="0 0 64 64"`, everything inside the tile. It repeats edge to edge, so **nothing may show a
   seam**: a shape that crosses an edge is drawn as its pieces on both sides (cut flush at the edge, fill only,
@@ -76,7 +96,7 @@ is data in `sprites.json`, not code.
 - **Grid:** 32 x 32, `viewBox="-16 -16 32 32"` on the sheet and every symbol, origin at
   the entity's `position`. The circle of radius 16 is the entity's `radius`
   (#206); the client scales each sprite to it. Keep the silhouette inside the box and mostly inside the circle.
-- **View:** front three-quarter, upright like a token, never rotated. Animated sprites face **right**.
+- **View:** front three-quarter, upright like a token, never rotated. Animated sprites face **right**. The remains poses are the exception: lying, seen from above, turned by the client ("Remains").
 - **Legible at 16 px and good at 64 px:** bold solid shapes, no detail below 2 units, no stroke thinner than 1.5.
 - **Colour only through slots:** `fill`/`stroke` are `var(--sprite-<slot>, #fallback)` with a slot of the
   category's `slots`, `none` or `currentColor`. Every sprite has an outline (slot `outline`, 1.5 wide) so it
@@ -100,7 +120,7 @@ is missing or a symbol is not named (stray) or misnamed; an element, attribute o
 outside the rules; a shape has no `fill`; a stroke is under 1.5; a symbol's bounding box
 (strokes included) leaves the viewBox; a frame or overlay symbol is over 2 KB, or a pattern tile over 12 KB; a state has the wrong number
 of frames; a frame paints with a slot its category lacks, an overlay with one an appearance's category
-lacks, or a pattern with one other than the generic four; an appearance or a sample misses a slot or names
+lacks, a bones frame with anything but `bone` and `outline`, or a pattern with one other than the generic four; a remains state has the wrong number of poses or a `frameMs` other than 0; a prototype with a `body` is drawn from a category with no `dead` poses, or with bones and no `bones` poses; a `remains` entry is no prototype; an appearance or a sample misses a slot or names
 one its category lacks; a large slot's sample colour has contrast under 2.4 with the dark ground; or a prototype in `libs/world-model/src/main/resources/prototypes/*.json` or
 `libs/world-seed/src/main/resources/seed/*.json` has no appearance (`placeholder` excepted, and any fixed prototype with no `radius`: it is a polygon, drawn with its material's pattern, #297). The test also reads the materials catalogue (`libs/world-model/src/main/resources/materials.json`): every pattern a material names must be in `patterns`, and `materials` must have exactly the catalogue's materials, each mapped to one of its own patterns. `bedrock` (very dark, cross-hatched and banded in strata) is the marker pattern of the walls on an area's outline: it is no rock, so keep it unlike every rock pattern.
 Those two directories are in this module's `paths` in `modules.yaml`, so **a new prototype

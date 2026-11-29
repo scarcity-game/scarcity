@@ -18,6 +18,12 @@ const STATE_RULES = {
   idle: [2, 4], moving: [4, 4], acting: [2, 4], 'acted-upon': [2, 4],
 };
 const REDUCED_STATES = { stone: ['idle', 'moving'] };
+/**
+ * The remains states, optional on an animated category: `dead` (a corpse, lying) and `bones` (its skeleton),
+ * each 2-3 poses the client picks one of and turns (frameMs 0). A bones frame paints only with `bone` and `outline`.
+ */
+const REMAINS_RULES = { dead: [2, 3], bones: [2, 3] };
+const REMAINS_SLOTS = new Set(['bone', 'outline']);
 /** Size caps per symbol: a sprite frame or overlay, and a pattern's one tile. A backstop against pasted-in art, not a style rule. */
 const MAX_FRAME_BYTES = 2 * 1024;
 const MAX_TILE_BYTES = 12 * 1024;
@@ -58,7 +64,9 @@ function checkSlots() {
   };
   for (const [name, category] of Object.entries(manifest.categories)) {
     const slots = new Set(Object.keys(category.slots));
-    for (const { frames } of Object.values(category.states)) for (const id of frames) uses(id, slots, `category ${name}`);
+    for (const [state, { frames }] of Object.entries(category.states)) {
+      for (const id of frames) uses(id, state === 'bones' ? REMAINS_SLOTS : slots, state === 'bones' ? 'a bones frame (bone, outline)' : `category ${name}`);
+    }
     if (!category.sample) continue;
     checkColours(`category ${name} sample`, category.sample, category.slots);
     for (const [slot, { large }] of Object.entries(category.slots)) {
@@ -153,11 +161,14 @@ function checkStates(name, category) {
     return;
   }
   const expected = REDUCED_STATES[name] ?? Object.keys(STATE_RULES);
-  if (states.slice().sort().join() !== expected.slice().sort().join()) fail(`category ${name}: states must be ${expected.join(', ')}, got ${states.join(', ')}`);
+  const living = states.filter((s) => !REMAINS_RULES[s]);
+  if (living.slice().sort().join() !== expected.slice().sort().join()) fail(`category ${name}: states must be ${expected.join(', ')} (and optionally dead, bones), got ${states.join(', ')}`);
   for (const [state, { frames, frameMs }] of Object.entries(category.states)) {
-    const [min, max] = STATE_RULES[state] ?? [1, 4];
+    const remains = REMAINS_RULES[state];
+    const [min, max] = remains ?? STATE_RULES[state] ?? [1, 4];
     if (frames.length < min || frames.length > max) fail(`category ${name} ${state}: ${frames.length} frames, need ${min}-${max}`);
-    if (!(frameMs > 0)) fail(`category ${name} ${state}: frameMs must be above 0`);
+    if (remains && frameMs !== 0) fail(`category ${name} ${state}: frameMs must be 0 (its frames are poses, not an animation)`);
+    if (!remains && !(frameMs > 0)) fail(`category ${name} ${state}: frameMs must be above 0`);
   }
   checkAnchors(name, category);
 }
@@ -235,31 +246,38 @@ function checkAppearances() {
   }
 }
 
-/** An anchored overlay is drawn only on frames that have its anchor: its appearance's category needs it on every frame. */
+/**
+ * An anchored overlay is drawn only on frames that have its anchor: its appearance's category needs it on every
+ * frame but the remains (a corpse is drawn without overlays).
+ */
 function checkOverlayAnchor(proto, category, name, anchor) {
   for (const [state, { frames, anchors }] of Object.entries(category.states)) {
+    if (REMAINS_RULES[state]) continue;
     frames.forEach((id, i) => {
       if (!anchors?.[i]?.[anchor]) fail(`appearance ${proto}: overlay ${name} hangs on ${anchor}, which frame ${id} lacks`);
     });
   }
 }
 
+/** Every prototype JSON of the game, as {dir, file, json}. */
+const prototypeFiles = PROTOTYPE_DIRS.flatMap((dir) => readdirSync(join(repo, dir))
+  .filter((f) => f.endsWith('.json'))
+  .map((file) => ({ dir, file, json: JSON.parse(readFileSync(join(repo, dir, file), 'utf8')) })));
+
 function prototypesOnDisk() {
   const names = new Set();
-  for (const dir of PROTOTYPE_DIRS) {
-    for (const file of readdirSync(join(repo, dir)).filter((f) => f.endsWith('.json'))) {
-      const json = JSON.parse(readFileSync(join(repo, dir, file), 'utf8'));
-      const proto = json.prototype;
-      // A fixed entity with no radius is a polygon (a wall), drawn with its material's pattern, not a
-      // sprite (docs/resources.md, "Walls"; #297); its material comes from the level, not the prototype.
-      // A placeholder has no radius either, and is excepted by NO_SPRITE.
-      if (json.radius === undefined && json.entityKind === 'fixed' && proto !== 'placeholder') continue;
-      if (json.material !== undefined && !manifest.materials[json.material]) {
-        fail(`${dir}/${file}: material "${json.material}" has no pattern in sprites.json`);
-      }
-      if (proto) names.add(proto);
-      else fail(`${dir}/${file}: no "prototype" key`);
+  for (const { dir, file, json } of prototypeFiles) {
+    const proto = json.prototype;
+    // A fixed entity with no radius is a polygon (a wall), drawn with its material's pattern, not a
+    // sprite (docs/resources.md, "Walls"; #297); its material comes from the level, not the prototype.
+    // A placeholder has no radius either, and is excepted by NO_SPRITE; the remains (corpse, rotten-corpse,
+    // bones) take the dead creature's radius and are drawn from its appearance (`remains`).
+    if (json.radius === undefined && json.entityKind === 'fixed' && proto !== 'placeholder') continue;
+    if (json.material !== undefined && !manifest.materials[json.material]) {
+      fail(`${dir}/${file}: material "${json.material}" has no pattern in sprites.json`);
     }
+    if (proto) names.add(proto);
+    else fail(`${dir}/${file}: no "prototype" key`);
   }
   return names;
 }
@@ -269,6 +287,24 @@ function checkCoverage() {
     if (!NO_SPRITE.has(proto) && !manifest.appearances[proto]) {
       fail(`prototype "${proto}" has no appearance in sprites.json (add one, or draw a new category)`);
     }
+  }
+}
+
+/**
+ * Remains: each `remains` entry is a prototype of the game, and a creature with a `body` (it leaves a corpse)
+ * is drawn from a category with `dead` poses, and with `bones` poses when it has bones.
+ */
+function checkRemains() {
+  const known = new Set(prototypeFiles.map(({ json }) => json.prototype));
+  for (const proto of Object.keys(manifest.remains)) {
+    if (!known.has(proto)) fail(`remains ${proto}: no such prototype`);
+  }
+  for (const { dir, file, json } of prototypeFiles) {
+    const appearance = manifest.appearances[json.prototype];
+    const category = appearance && manifest.categories[appearance.category];
+    if (!json.body || !category) continue;
+    if (!category.states.dead) fail(`${dir}/${file}: it leaves a corpse, but category ${appearance.category} has no dead poses`);
+    if (json.body.bones && !category.states.bones) fail(`${dir}/${file}: it has bones, but category ${appearance.category} has no bones poses`);
   }
 }
 
@@ -300,6 +336,7 @@ checkAppearances();
 checkCoverage();
 checkMaterials();
 checkSlots();
+checkRemains();
 
 if (problems.length) {
   console.error(problems.map((p) => `FAIL ${p}`).join('\n'));

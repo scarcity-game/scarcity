@@ -3,7 +3,7 @@
 // wide ribs and gaps between them, a pelvis bar, chunky bone limbs and a rusty blade in the main hand.
 // The gaps through the ribcage and the skull on a bare neck are what set it apart from `humanoid` (a
 // solid body) and `spectre` (hooded, legless). Anchors as in humanoid.mjs: `head` is the skull's crown.
-import { sheet, S, f, bar, held } from './kit.mjs';
+import { sheet, S, f, bar, held, lying } from './kit.mjs';
 
 const BONE = 3;
 const joint = ([x, y], r = 1.9) => `<circle cx="${f(x)}" cy="${f(y)}" r="${r}" fill="${S.body}"/>`;
@@ -11,8 +11,9 @@ const joint = ([x, y], r = 1.9) => `<circle cx="${f(x)}" cy="${f(y)}" r="${r}" f
 /**
  * t: the torso's shift right; b: its drop; squat: shorter from the top. legs: [hip, foot] x of the back and
  * front leg. off, main: hands. blade: the weapon's angle (deg, clockwise from right; -65 points up and forward).
+ * dead: the eyes' glow gone out.
  */
-function bones({ t = 0, b = 0, squat = 0, legs = [[-4, -4], [4, 4]], off = [-9, 4], main = [10, 4], blade = -60, tilt = 0, up = 0 }) {
+function bones({ t = 0, b = 0, squat = 0, legs = [[-4, -4], [4, 4]], off = [-9, 4], main = [10, 4], blade = -60, tilt = 0, up = 0, dead = false }) {
   const top = -5 + b + squat;
   const [hx, hy] = [1 + t + tilt, -9 + b + squat];
   const shoulder = -2.5 + b + squat;
@@ -35,8 +36,8 @@ function bones({ t = 0, b = 0, squat = 0, legs = [[-4, -4], [4, 4]], off = [-9, 
     `<rect x="${f(-4 + t * 0.6)}" y="${f(5 + b)}" width="9" height="2.6" fill="${S.body}"/>`,
     `<circle cx="${f(hx)}" cy="${f(hy)}" r="5" fill="${S.body}"/>`,
     `<rect x="${f(hx - 2.2)}" y="${f(hy + 3.6)}" width="6" height="2.6" fill="${S.body}" stroke="none"/>`,
-    `<circle cx="${f(hx + 2.7)}" cy="${f(hy - 0.8)}" r="1.5" fill="${S.accent}" stroke="none"/>`,
-    `<circle cx="${f(hx - 1.6)}" cy="${f(hy - 0.8)}" r="1.4" fill="${S.accent}" stroke="none"/>`,
+    `<circle cx="${f(hx + 2.7)}" cy="${f(hy - 0.8)}" r="1.5" fill="${dead ? S.outline : S.accent}" stroke="none"/>`,
+    `<circle cx="${f(hx - 1.6)}" cy="${f(hy - 0.8)}" r="1.4" fill="${dead ? S.outline : S.accent}" stroke="none"/>`,
     sword.svg, mainArm.svg, joint(main, 2),
   ].join('');
   return {
@@ -68,5 +69,10 @@ sheet('skeleton', {
   'acted-upon': [
     bones({ t: -2, tilt: -1, up: 1.5, off: [-10, -3], main: [8, -5], blade: -60, legs: [[-5.5, -7.5], [2, 3]] }),
     bones({ t: -3, b: 1, squat: 1, tilt: -1, up: 1.5, off: [-12, 6], main: [3, 5], blade: -30, legs: [[-6, -8], [1, 3]] }),
+  ],
+  // Destroyed, the glow gone from its eyes: fallen flat on its back with the blade dropped, then slumped in a heap.
+  dead: [
+    lying(bones({ dead: true, off: [-11, -2], main: [11, -3], blade: 40, legs: [[-4, -8], [4, 8]] }).svg, 90),
+    lying(bones({ dead: true, b: 2, squat: 2, tilt: 1, off: [2, 8], main: [8, 7], blade: 170, legs: [[-4, 3], [3, 7]] }).svg, 70),
   ],
 }, { sample: { body: '#d8d0bc', accent: '#5fd0c0', detail: '#8a8270', outline: '#1d1a14' } });

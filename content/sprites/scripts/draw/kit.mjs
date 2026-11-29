@@ -28,6 +28,15 @@ export const GENERIC_SLOTS = {
 /** A number with at most one decimal and no trailing zeros, to keep sheets small. */
 export const f = (n) => String(Math.round(n * 10) / 10);
 
+/** A dead creature's eye: a cross in the outline colour, `size` across, at (x, y). */
+export const deadEye = (x, y, size = 2.6) => {
+  const h = size / 2;
+  return `<path d="M${f(x - h)} ${f(y - h)}L${f(x + h)} ${f(y + h)}M${f(x - h)} ${f(y + h)}L${f(x + h)} ${f(y - h)}" fill="none" stroke-width="1.5"/>`;
+};
+
+/** A frame's shapes turned `deg` degrees about the origin (a corpse lying on its side or back). */
+export const lying = (svg, deg) => `<g transform="rotate(${deg})">${svg}</g>`;
+
 /** Wraps one frame's shapes in the outlined group every frame has. */
 export const frame = (inner) =>
   `<g stroke="${S.outline}" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">${inner}</g>`;
@@ -108,7 +117,7 @@ export function held([hx, hy], deg, length, { fill = S.detail, width = 2, knob =
 const roundAnchors = (anchors) =>
   Object.fromEntries(Object.entries(anchors).map(([k, v]) => [k, v.map((n) => Number(f(n)))]));
 
-const FRAME_MS = { idle: 600, moving: 120, acting: 150, 'acted-upon': 150, static: 0 };
+const FRAME_MS = { idle: 600, moving: 120, acting: 150, 'acted-upon': 150, static: 0, dead: 0, bones: 0 };
 
 /** The colour of a category's plain disc: its first large slot's sample colour. */
 const discColour = (slots, sample) =>
@@ -145,6 +154,8 @@ function writeManifestEntry(name, states, sample, slots) {
   writeFileSync(path, `${JSON.stringify(manifest, null, 2)}\n`);
 }
 
+/** The remains states: poses the client picks one of and turns about the origin, not frames of an animation. */
+const REMAINS = new Set(['dead', 'bones']);
 const LIMIT = 16;
 const xml = new XMLParser({ preserveOrder: true, ignoreAttributes: false, attributeNamePrefix: '', trimValues: false });
 
@@ -172,17 +183,34 @@ export function fitShift(extents) {
   return [axis(u.minX, u.maxX, 'x'), axis(u.minY, u.maxY, 'y')];
 }
 
-/** Every frame moved by fitShift, anchors too. */
+/** Every frame moved by fitShift, anchors too (the remains poses are placed on their own, by `settle`). */
 function fitStates(name, states, wrap) {
-  const [dx, dy] = fitShift(Object.values(states).flat().map(({ svg }) => frameExtent(svg, wrap)));
+  const living = Object.entries(states).filter(([state]) => !REMAINS.has(state)).flatMap(([, frames]) => frames);
+  const [dx, dy] = fitShift(living.map(({ svg }) => frameExtent(svg, wrap)));
   if (!dx && !dy) return states;
   console.log(`fit: moved every ${name} frame by (${f(dx)}, ${f(dy)}) to fit the box`);
   const move = (anchors = {}) => Object.fromEntries(Object.entries(anchors)
     .map(([k, [x, y, ...rest]]) => [k, [x + dx, y + dy, ...rest]]));
-  return Object.fromEntries(Object.entries(states).map(([state, frames]) => [state, frames.map(({ svg, anchors }) => ({
+  return Object.fromEntries(Object.entries(states).map(([state, frames]) => [state, REMAINS.has(state) ? frames : frames.map(({ svg, anchors }) => ({
     svg: `<g transform="translate(${f(dx)} ${f(dy)})">${svg}</g>`,
     ...(anchors ? { anchors: move(anchors) } : {}),
   }))]));
+}
+
+/** How far a remains pose may reach from the middle, strokes included: inside the box with a little room. */
+const REMAINS_HALF = 15.5;
+
+/**
+ * A remains pose centred on the origin (the client turns it about there), and shrunk to fit when it is
+ * bigger than the box. Its own offset: poses are never shown one after another, so they cannot jitter.
+ */
+function settle({ svg }, wrap) {
+  const e = frameExtent(svg, wrap);
+  const [cx, cy] = [(e.minX + e.maxX) / 2, (e.minY + e.maxY) / 2];
+  const k = Math.min(1, (2 * REMAINS_HALF) / Math.max(e.maxX - e.minX, e.maxY - e.minY));
+  if (Math.abs(cx) < 0.05 && Math.abs(cy) < 0.05 && k === 1) return { svg };
+  const transform = [k < 1 ? `scale(${Math.floor(k * 100) / 100})` : '', `translate(${f(-cx)} ${f(-cy)})`].filter(Boolean).join(' ');
+  return { svg: `<g transform="${transform}">${svg}</g>` };
 }
 
 /**
@@ -197,6 +225,8 @@ export function sheet(name, input, { wrap = frame, sample, slots, fit = false } 
   let states = Object.fromEntries(Object.entries(input).map(([state, frames]) =>
     [state, frames.map((fr) => (typeof fr === 'string' ? { svg: fr } : fr))]));
   if (fit) states = fitStates(name, states, wrap);
+  states = Object.fromEntries(Object.entries(states).map(([state, frames]) =>
+    [state, REMAINS.has(state) ? frames.map((fr) => settle(fr, wrap)) : frames]));
   const symbols = Object.entries(states).flatMap(([state, frames]) =>
     frames.map(({ svg }, i) => `<symbol id="${name}.${state}.${i}" viewBox="-16 -16 32 32">${wrap(svg)}</symbol>`));
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-16 -16 32 32">\n${symbols.join('\n')}\n</svg>\n`;

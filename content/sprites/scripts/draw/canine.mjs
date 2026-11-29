@@ -2,15 +2,17 @@
 // A dog facing right: a long body on four straight legs (detail), a pointed
 // ear, a long muzzle (detail) with a dark nose, an accent eye and a raised tail.
 // Anchors: `head` (headgear, between the ears), `back` (a pack or saddle), `impact`.
-import { sheet, S, f } from './kit.mjs';
+import { sheet, S, f, deadEye, lying } from './kit.mjs';
+import { quadruped } from './bones.mjs';
 
 /**
  * body: [x, y]; head: [x, y]; legs: [x, foot y] four times, back to front (the top rides the body);
- * tail: [start x, start y, tip x, tip y]; bite: jaws open under the muzzle.
+ * a leg may give a third value, the foot's x (a leg stuck out at an angle); tail: [start x, start y, tip x, tip y];
+ * bite: jaws open under the muzzle; dead: a crossed-out eye.
  */
-function dog({ body: [bx, by], head: [hx, hy], legs, tail: [tx, ty, ex, ey], bite = false }) {
+function dog({ body: [bx, by], head: [hx, hy], legs, tail: [tx, ty, ex, ey], bite = false, dead = false }) {
   const tailD = `M${f(tx)} ${f(ty)}Q${f(tx - 3)} ${f(ty - 2)} ${f(ex)} ${f(ey)}`;
-  const legD = legs.map(([x, y]) => `M${f(x)} ${f(by + 2)}V${f(y)}`).join('');
+  const legD = legs.map(([x, y, fx = x]) => `M${f(x)} ${f(by + 2)}L${f(fx)} ${f(y)}`).join('');
   const jaws = bite
     ? `<polygon points="${f(hx + 4)},${f(hy + 2.2)} ${f(hx + 10)},${f(hy + 2.2)} ${f(hx + 8)},${f(hy + 6.2)}" fill="${S.outline}"/>`
       + `<polygon points="${f(hx + 6)},${f(hy + 2.4)} ${f(hx + 8)},${f(hy + 2.4)} ${f(hx + 7.4)},${f(hy + 4.2)}" fill="${S.accent}" stroke="none"/>`
@@ -26,7 +28,7 @@ function dog({ body: [bx, by], head: [hx, hy], legs, tail: [tx, ty, ex, ey], bit
     `<ellipse cx="${f(hx + 5)}" cy="${f(hy + 1.2)}" rx="4.5" ry="2.4" fill="${S.detail}"/>`,
     jaws,
     `<circle cx="${f(hx + 9)}" cy="${f(hy + 0.4)}" r="1.4" fill="${S.outline}" stroke="none"/>`,
-    `<circle cx="${f(hx + 2)}" cy="${f(hy - 1)}" r="1.1" fill="${S.accent}" stroke="none"/>`,
+    dead ? deadEye(hx + 1.8, hy - 0.8, 2.4) : `<circle cx="${f(hx + 2)}" cy="${f(hy - 1)}" r="1.1" fill="${S.accent}" stroke="none"/>`,
   ].join('');
   return { svg, anchors: { head: [hx, hy - 4.5], back: [bx, by - 5.5], impact: [hx + 1, hy - 8] } };
 }
@@ -56,4 +58,11 @@ sheet('canine', {
     dog({ body: [-2, 3], head: [5, 3], legs: legsAt(10, [-8, -4, 3, 8]), tail: [-8, 2, -12, -5] }),
     dog({ body: [-2, 3], head: [4, 4], legs: legsAt(9, [-8, -4, 3, 8]), tail: [-9, 3, -13, -1] }),
   ],
+  // Dead, on its side: legs stuck out stiff, then curled with the legs drawn in, then sprawled with the head flung back.
+  dead: [
+    dog({ dead: true, body: [-2, 0], head: [5, 1], legs: [[-7, 9, -11], [-4, 10, -6], [4, 10, 6], [7, 9, 11]], tail: [-9, 0, -13, 3] }).svg,
+    lying(dog({ dead: true, body: [-2, 1], head: [3.5, 4], legs: [[-7, 7, -3], [-4, 7, 0], [3, 7, -1], [6, 7, 2]], tail: [-8, 2, -6, 9] }).svg, 30),
+    lying(dog({ dead: true, body: [-2, 0], head: [5, -3], legs: [[-7, 10, -12], [-4, 8, -9], [3, 8, 8], [6, 10, 12]], tail: [-9, 0, -13, -3] }).svg, -20),
+  ],
+  bones: quadruped({ snout: 5, tail: 5 }),
 });

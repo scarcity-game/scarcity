@@ -3,7 +3,8 @@
 // shoulders and a barbed tail. Skin is body, wings and horns are detail (kept light enough to read on dark
 // ground), eyes and claws accent. Anchors: `head` (between the horns, for a crown), `hand.main` and
 // `hand.off` (with the forearm's angle: the hand holds fire) and `impact`.
-import { sheet, S, f, bar, leaf, tube, turn } from './kit.mjs';
+import { sheet, S, f, bar, leaf, tube, turn, deadEye, lying } from './kit.mjs';
+import { biped } from './bones.mjs';
 
 const P = (pts) => pts.map(([x, y]) => `${f(x)} ${f(y)}`).join('L');
 
@@ -24,9 +25,9 @@ function wing(s, flap) {
 
 /**
  * t: torso shift right (a lean); b: bob down; squat: shorter from the top. legs: [hip, foot] x of both legs;
- * off, main: the hands; flap: wing angle (negative raises them); tail: how high the tail tip curls.
+ * off, main: the hands; flap: wing angle (negative raises them); tail: how high the tail tip curls; dead: a crossed-out eye.
  */
-function demon({ t = 0, b = 0, squat = 0, legs = [[-3, -3], [3, 3]], off = [-7, 4], main = [9, 4], flap = 0, tail = 0 }) {
+function demon({ t = 0, b = 0, squat = 0, legs = [[-3, -3], [3, 3]], off = [-7, 4], main = [9, 4], flap = 0, tail = 0, dead = false }) {
   const top = -3 + b + squat;
   const [hx, hy] = [1.5 + t, -6.5 + b + squat];
   const shoulder = -0.5 + b + squat;
@@ -46,7 +47,7 @@ function demon({ t = 0, b = 0, squat = 0, legs = [[-3, -3], [3, 3]], off = [-7, 
     `<polygon points="${f(-4.5 + t)},${f(top)} ${f(5.5 + t)},${f(top)} ${f(6.5 + t)},${f(6 + b)} ${f(-5.5 + t)},${f(6 + b)}" fill="${S.body}"/>`,
     horn(-2.5, -1), horn(2.5, 1),
     `<circle cx="${f(hx)}" cy="${f(hy)}" r="4.4" fill="${S.body}"/>`,
-    `<circle cx="${f(hx + 2.6)}" cy="${f(hy - 0.6)}" r="1.1" fill="${S.accent}" stroke="none"/>`,
+    dead ? deadEye(hx + 2.2, hy - 0.4) : `<circle cx="${f(hx + 2.6)}" cy="${f(hy - 0.6)}" r="1.1" fill="${S.accent}" stroke="none"/>`,
     mainArm.svg, hand(main),
   ].join('');
   return {
@@ -78,6 +79,12 @@ sheet('demon', {
     demon({ t: -2, off: [-11, -3], main: [6, -7], legs: [[-5.5, -7.5], [2, 3]], flap: -10, tail: 3 }),
     demon({ t: -3, b: 1, squat: 1, off: [-12, 6], main: [3, 4], legs: [[-6, -8], [1, 3]], flap: 25, tail: -1 }),
   ],
+  // Dead, seen from above: on its back with the wings crumpled under it, then face down with the wings spread.
+  dead: [
+    lying(demon({ dead: true, off: [-11, -2], main: [12, -4], legs: [[-3.5, -8], [3.5, 8]], flap: 30, tail: -2 }).svg, 90),
+    lying(demon({ dead: true, off: [-4, -11], main: [8, -11], legs: [[-3, -5], [3, 5]], flap: -25, tail: 3 }).svg, -90),
+  ],
+  bones: biped({ horns: true, tail: 6 }),
 }, {
   fit: true,
   slots: {

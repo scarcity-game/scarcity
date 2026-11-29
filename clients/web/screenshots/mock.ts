@@ -1,7 +1,7 @@
 // A mocked backend for the browser: REST by route interception, the
 // subscriptions WebSocket by routeWebSocket, a session in sessionStorage.
 import type { BrowserContext, Page, Route, WebSocketRoute } from '@playwright/test';
-import { area, arenaOther, arenaOtherEntities, arenaYours, arenaYoursEntities, DIVE, dive, diveCells, diveEntities, entities, roomCells, game, log, SOLO_GAME, soloGame, USER } from './fixtures.ts';
+import { area, arenaOther, arenaOtherEntities, arenaYours, arenaYoursEntities, DIVE, dive, diveCells, diveEntities, entities, graveyard, graveyardEntities, roomCells, game, log, SOLO_GAME, soloGame, USER } from './fixtures.ts';
 
 const profiles = {
   profiles: [
@@ -62,7 +62,7 @@ const listedPage = (items: Held[]): Reply => ok({ items: items.map(listed), page
 /** The game's areas: the first is active too, so "Active" shows two of five. */
 function areaList(params: URLSearchParams): Reply {
   const child = params.get('child');
-  if (child !== null) return listedPage([area, ...moreAreas, dive, arenaYours, arenaOther].filter((a) => a.children.includes(child)).slice(0, 1));
+  if (child !== null) return listedPage([area, ...moreAreas, dive, arenaYours, arenaOther, graveyard].filter((a) => a.children.includes(child)).slice(0, 1));
   if (params.get('game') === SOLO_GAME) return listedPage([area]);
   const all = [{ ...area, activeEntity: { ...diver, entity: area.children[0] } }, ...moreAreas];
   return listedPage(params.getAll('has').includes('activeEntity') ? all.filter((a) => 'activeEntity' in a) : all);
@@ -82,9 +82,9 @@ function diveReply(id: string): Reply | null {
   return id === `${DIVE}/children` ? page([...diveEntities, ...diveCells]) : null;
 }
 
-/** The arena areas: one where it is the user's turn, one where it is not. */
+/** The arena areas (one where it is the user's turn, one where it is not), and the graveyard of remains. */
 function arenaReply(id: string): Reply | null {
-  for (const [a, entities] of [[arenaYours, arenaYoursEntities], [arenaOther, arenaOtherEntities]] as const) {
+  for (const [a, entities] of [[arenaYours, arenaYoursEntities], [arenaOther, arenaOtherEntities], [graveyard, graveyardEntities]] as const) {
     if (id === a.id) return ok(a);
     if (id === `${a.id}/children`) return page(entities);
   }

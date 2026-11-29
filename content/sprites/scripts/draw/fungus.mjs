@@ -2,7 +2,7 @@
 // A mushroom: a broad domed cap with pale spots on a thick, rooted stem, pale
 // gills under the cap's rim. No limbs; it barely moves: it breathes, shuffles
 // its root-foot, puffs spores, and bends away when struck.
-import { sheet, S, f, tube } from './kit.mjs';
+import { sheet, S, f, tube, lying } from './kit.mjs';
 
 const BASE = 14;
 
@@ -57,4 +57,9 @@ sheet('fungus', {
   acting: [fungus({ squash: 1.2, puff: 0.5 }), fungus({ lift: 0.5, puff: 1 })],
   // Struck: the cap is knocked back, then the whole mushroom cowers, squashed flat.
   'acted-upon': [fungus({ dx: 0, sway: -3, lift: 0.5 }), fungus({ squash: 1.6, sway: 1, dx: -1 })],
+  // Dead: toppled over on its side, then fallen with the cap squashed and bent off the stem.
+  dead: [
+    lying(fungus({ lift: 1 }).svg, 90),
+    lying(fungus({ squash: 2, sway: 4, slide: -2 }).svg, -100),
+  ],
 }, { sample: { body: '#8a4a3a', accent: '#e6d6b0', detail: '#cbbfa6', outline: '#1d120e' } });

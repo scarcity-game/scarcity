@@ -2,7 +2,8 @@
 // A mouse facing right: a round body, the head forward with a big round ear
 // (accent inside), a pink snout, two feet and a curled tail (accent).
 // Anchors: `head` (headgear, on the crown), `back` (a pack), `impact`.
-import { sheet, S, f } from './kit.mjs';
+import { sheet, S, f, deadEye, lying } from './kit.mjs';
+import { quadruped } from './bones.mjs';
 
 const ell = (cx, cy, rx, ry, fill, extra = '') =>
   `<ellipse cx="${f(cx)}" cy="${f(cy)}" rx="${f(rx)}" ry="${f(ry)}" fill="${fill}"${extra}/>`;
@@ -10,9 +11,9 @@ const dot = (cx, cy, r, fill, extra = '') => `<circle cx="${f(cx)}" cy="${f(cy)}
 
 /**
  * body: [cx, cy, rx, ry]; head: [x, y]; feet: [back x, front x, y]; tail: [start x, start y, tip y];
- * ear: how much higher the ear sits; bite: open mouth with a tooth instead of the snout.
+ * ear: how much higher the ear sits; bite: open mouth with a tooth instead of the snout; dead: a crossed-out eye.
  */
-function mouse({ body: [bx, by, rx, ry], head: [hx, hy], feet: [f0, f1, fy], tail: [tx, ty, tip], ear = 0, bite = false }) {
+function mouse({ body: [bx, by, rx, ry], head: [hx, hy], feet: [f0, f1, fy], tail: [tx, ty, tip], ear = 0, bite = false, dead = false }) {
   const tailD = `M${f(tx)} ${f(ty)}Q-13.5 ${f(ty)} -13 ${f(tip)}`;
   const [ex, ey] = [hx - 3, hy - 6 - ear];
   const mouth = bite
@@ -29,7 +30,7 @@ function mouse({ body: [bx, by, rx, ry], head: [hx, hy], feet: [f0, f1, fy], tai
     ell(hx, hy, 5.5, 4.5, S.body),
     mouth,
     dot(ex, ey, 4, S.body), dot(ex, ey, 2, S.accent, ' stroke="none"'),
-    dot(hx + 2, hy - 1.5, 1.1, S.outline, ' stroke="none"'),
+    dead ? deadEye(hx + 2, hy - 1.3, 2.4) : dot(hx + 2, hy - 1.5, 1.1, S.outline, ' stroke="none"'),
   ].join('');
   return { svg, anchors: { head: [ex + 1, ey - 1], back: [bx - 1, by - ry], impact: [hx + 1, hy - 8] } };
 }
@@ -58,4 +59,10 @@ sheet('rodent', {
     mouse({ body: [-2, 3, 11, 5], head: [7.5, 3], feet: [-8, 7, 9], tail: [-9, 3.5, -0.5], ear: -1 }),
     mouse({ body: [-2, -1.5, 9.5, 6], head: [7.5, -3.5], feet: [-8, 8, 6], tail: [-9, -1, -12] }),
   ],
+  // Dead: belly up with the feet in the air, then flat on its side, the tail limp.
+  dead: [
+    lying(mouse({ dead: true, body: [-2, 1.5, 9.5, 6.5], head: [7.5, 1.5], feet: [-5, 4, 8.5], tail: [-9, 2, 6] }).svg, 180),
+    mouse({ dead: true, body: [-2, 2, 11, 5.5], head: [8, 2.5], feet: [-9, 6, 9], tail: [-10, 2.5, 7], ear: -1.5 }).svg,
+  ],
+  bones: quadruped({ snout: 4, tail: 8, legs: 6 }),
 });

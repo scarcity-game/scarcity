@@ -3,7 +3,7 @@
 // clear of the ground. Idle bobs and blinks; moving drifts with the nerve
 // streaming behind; acting widens the eye (a gaze); struck, it is knocked
 // back and squints, then shrinks and sinks.
-import { sheet, S, f, limbs, tube } from './kit.mjs';
+import { sheet, S, f, limbs, tube, lying } from './kit.mjs';
 
 /**
  * dx, y: where the ball's centre is; r: its radius; look: how far the iris
@@ -49,5 +49,10 @@ sheet('eye', {
   'acted-upon': [
     eye({ dx: -3, y: -5, lid: 0.7, look: 2, sway: 6 }),
     eye({ dx: 0, y: -1, r: 8.5, iris: 4, lid: 0.45, look: 1, sway: 1, tip: 9.5 }),
+  ],
+  // Dead: fallen with the lid half down and the gaze dull, the nerve trailing; then shrunken, the lid shut.
+  dead: [
+    lying(eye({ y: -3, lid: 0.6, look: 0, iris: 4, sway: 7, tip: 11 }).svg, 90),
+    lying(eye({ y: -1, r: 7.5, lid: 1, sway: -5, tip: 10 }).svg, -60),
   ],
 }, { sample: { body: '#d6c8b4', accent: '#4f8ac0', detail: '#9a4a40', outline: '#1d1612' } });

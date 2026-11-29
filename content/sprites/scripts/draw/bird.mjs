@@ -2,9 +2,10 @@
 // A bird facing right: an egg-shaped body standing upright on two thin legs, a
 // round head with a beak pointing right, a tail fanned behind and a folded wing
 // on the side. A peck drops the head forward; a flare lifts the wing.
-import { sheet, S, f, limbs } from './kit.mjs';
+import { sheet, S, f, limbs, deadEye, lying } from './kit.mjs';
+import { bird as birdBones } from './bones.mjs';
 
-function bird({ dx = 0, dy = 0, lean = 0, head = [0, 0], flare = 0, beak = 0, squat = 0, tail = 0, legs = [0, 0] }) {
+function bird({ dx = 0, dy = 0, lean = 0, head = [0, 0], flare = 0, beak = 0, squat = 0, tail = 0, legs = [0, 0], dead = false }) {
   const gy = 12.5; // the ground
   // lean tilts the whole upper body forward (right); squat sinks it onto the legs.
   const bx = dx + lean * 0.5, by = dy + 2 + squat;
@@ -27,7 +28,8 @@ function bird({ dx = 0, dy = 0, lean = 0, head = [0, 0], flare = 0, beak = 0, sq
     `<ellipse cx="${f(bx)}" cy="${f(by)}" rx="6.5" ry="7.5" fill="${S.body}"/>`,
     `<g fill="${S.detail}">${wingFlare}${wing}</g>`,
     `<circle cx="${f(hx)}" cy="${f(hy)}" r="4.2" fill="${S.body}"/>`,
-    `<g fill="${S.accent}">${beakPath}<circle cx="${f(hx + 1.2)}" cy="${f(hy - 1.3)}" r="1.1" stroke="none"/></g>`,
+    dead ? `<g fill="${S.accent}">${beakPath}</g>${deadEye(hx + 1, hy - 1.2, 2.2)}`
+      : `<g fill="${S.accent}">${beakPath}<circle cx="${f(hx + 1.2)}" cy="${f(hy - 1.3)}" r="1.1" stroke="none"/></g>`,
   ].join('');
   return { svg, anchors: { impact: [hx + 2, hy - 4] } };
 }
@@ -49,4 +51,10 @@ sheet('bird', {
     bird({ dx: -1.5, dy: 1.5, lean: -2.5, head: [-1, -1], flare: 1.5, beak: 2, legs: [2, 2] }),
     bird({ dx: 0, squat: 3, head: [-1, 2], tail: -1 }),
   ],
+  // Dead: on its side with a wing flung out, then on its back with the feet curled up.
+  dead: [
+    lying(bird({ dead: true, flare: 3, head: [1.5, 3], beak: 1, legs: [3, 5] }).svg, 90),
+    lying(bird({ dead: true, squat: 1, head: [2, 2], legs: [4, 4], tail: 1 }).svg, 180),
+  ],
+  bones: birdBones(),
 }, { sample: { body: '#5c544c', accent: '#d1a540', detail: '#3a3633', outline: '#100e0d' } });
