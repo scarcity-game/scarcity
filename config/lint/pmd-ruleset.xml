@@ -11,6 +11,10 @@
     xsi:schemaLocation="http://pmd.sourceforge.net/ruleset/2.0.0 https://pmd.sourceforge.io/ruleset_2_0_0.xsd">
   <description>Scarcity complexity and resource rules</description>
 
+  <!-- The plugin includes test sources for copy-paste detection (cpd-check);
+       the rules below lint main sources only. -->
+  <exclude-pattern>.*/src/test/.*</exclude-pattern>
+
   <rule ref="category/java/design.xml/CognitiveComplexity">
     <properties>
       <property name="reportLevel" value="15"/>
