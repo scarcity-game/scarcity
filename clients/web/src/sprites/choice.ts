@@ -1,14 +1,19 @@
 // Pure rules: which sprite an entity gets, which state it shows, which frame and how big.
 import type { Resource } from '../resources/cache.ts';
 import type { Anchor, Appearance, Colours, Overlay, SpriteManifest, SpriteState, StateFrames } from './manifest.ts';
+import { mix, phaseOf } from './pick.ts';
+import { stainOf, type StainLook } from './stain.ts';
+
+export { mix, phaseOf } from './pick.ts';
 
 /**
  * What an entity is drawn as: its appearance's sprite, a dead creature's remains (one pose of the dead
- * creature's category, turned and tinted), or a plain disc.
+ * creature's category, turned and tinted), a stain (one splat, turned and tinted), or a plain disc.
  */
 export type Look =
   | { kind: 'sprite'; appearance: Appearance }
   | { kind: 'remains'; remains: RemainsLook }
+  | { kind: 'stain'; stain: StainLook }
   | { kind: 'disc'; color: string };
 
 /** A dead creature's remains as drawn: one frame of its category, turned `turn` degrees, in `colours`. */
@@ -53,15 +58,19 @@ export function appearanceOf(entity: Resource, manifest: SpriteManifest): Appear
 /**
  * What an entity looks like. One with an appearance is its sprite. One without is a disc in the
  * colour of its category, when its prototype names one (`prototype: "humanoid"`), else a neutral disc.
+ * A stain on a wall is drawn along it: `wallTurn` is the screen angle of the wall's face (`wallTurnAt`).
  * `gap` is called with the reason for each fallback, so the caller can report it.
  */
 export function lookOf(
   entity: Resource,
   manifest: SpriteManifest,
   gap: (reason: string) => void = () => {},
+  wallTurn?: number,
 ): Look {
   const remains = remainsOf(entity, manifest);
   if (remains !== undefined) return { kind: 'remains', remains };
+  const stain = stainOf(entity, manifest, wallTurn);
+  if (stain !== undefined) return { kind: 'stain', stain };
   const appearance = appearanceOf(entity, manifest);
   if (appearance !== undefined && manifest.categories[appearance.category] !== undefined) {
     return { kind: 'sprite', appearance };
@@ -87,14 +96,6 @@ function discColor(
   }
   gap(`no appearance for prototype "${prototype ?? ''}"; drawing a neutral disc`);
   return NEUTRAL_COLOR;
-}
-
-/** `hex` (#rrggbb) mixed toward `toward` by `amount` (0..1); content/sprites mixes the same way (`scripts/lib.mjs`). */
-export function mix(hex: string, toward: string, amount: number): string {
-  const ch = (h: string, i: number) => parseInt(h.slice(i, i + 2), 16);
-  return `#${[1, 3, 5]
-    .map((i) => Math.round(ch(hex, i) + (ch(toward, i) - ch(hex, i)) * amount).toString(16).padStart(2, '0'))
-    .join('')}`;
 }
 
 /**
@@ -161,13 +162,6 @@ export function frameIndex(state: StateFrames, clockMs: number, phaseMs = 0): nu
   const count = state.frames.length;
   if (count <= 1 || state.frameMs <= 0) return 0;
   return Math.floor((clockMs + phaseMs) / state.frameMs) % count;
-}
-
-/** A stable offset in `[0, spanMs)` from an id, so entities of one category do not step in unison. */
-export function phaseOf(id: string, spanMs: number): number {
-  let hash = 0;
-  for (const ch of id) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
-  return hash % Math.max(1, spanMs);
 }
 
 /** Where an overlay goes on a frame with these anchors: its symbol and SVG transform, or null when it hangs on an anchor the frame lacks. */

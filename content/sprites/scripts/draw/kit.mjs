@@ -117,7 +117,7 @@ export function held([hx, hy], deg, length, { fill = S.detail, width = 2, knob =
 const roundAnchors = (anchors) =>
   Object.fromEntries(Object.entries(anchors).map(([k, v]) => [k, v.map((n) => Number(f(n)))]));
 
-const FRAME_MS = { idle: 600, moving: 120, acting: 150, 'acted-upon': 150, static: 0, dead: 0, bones: 0 };
+const FRAME_MS = { idle: 600, moving: 120, acting: 150, 'acted-upon': 150, static: 0, dead: 0, bones: 0, splat: 0 };
 
 /** The colour of a category's plain disc: its first large slot's sample colour. */
 const discColour = (slots, sample) =>
@@ -132,7 +132,7 @@ function writeManifestEntry(name, states, sample, slots) {
   const path = join(root, 'sprites.json');
   const manifest = JSON.parse(readFileSync(path, 'utf8'));
   const old = manifest.categories[name] ?? {};
-  const kind = states.static ? 'static' : 'animated';
+  const kind = states.static ? 'static' : (states.splat ? 'decal' : 'animated');
   const ownSlots = slots ?? old.slots ?? GENERIC_SLOTS;
   const ownSample = sample ?? old.sample;
   const entry = {

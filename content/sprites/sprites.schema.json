@@ -4,7 +4,7 @@
   "title": "Scarcity sprite manifest",
   "type": "object",
   "additionalProperties": false,
-  "required": ["grid", "categories", "overlays", "effects", "appearances", "remains", "patterns", "materials"],
+  "required": ["grid", "categories", "overlays", "effects", "appearances", "remains", "stains", "patterns", "materials"],
   "properties": {
     "$schema": { "type": "string" },
     "grid": { "const": 32 },
@@ -62,14 +62,38 @@
         "required": ["state", "tint"],
         "properties": {
           "state": { "enum": ["dead", "bones"] },
-          "tint": {
+          "tint": { "$ref": "#/definitions/tint" },
+          "colours": { "$ref": "#/definitions/colours", "description": "Colours set after the tint, e.g. `bone`." }
+        }
+      }
+    },
+    "stains": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["category", "bloodColors", "stages"],
+      "description": "How a stain is drawn (docs/resources.md, \"Stains\"): a `splat` frame of `category`, picked, turned along its `direction`, stretched and mirrored by its id; `blood` its `bloodColor`'s colour, then its stage's tint; `outline` (the edge) that mixed toward the stage's `outline`; at the stage's `opacity`.",
+      "properties": {
+        "category": { "type": "string", "pattern": "^[a-z][a-z-]*$", "description": "A `decal` category." },
+        "bloodColors": {
+          "type": "object",
+          "description": "Every `bloodColor` of the game to its fresh colour.",
+          "propertyNames": { "pattern": "^[a-z][a-z-]*$" },
+          "additionalProperties": { "$ref": "#/definitions/colour" }
+        },
+        "stages": {
+          "type": "object",
+          "description": "A stain prototype (a stage) to its tint, its edge and its opacity.",
+          "propertyNames": { "pattern": "^[a-z][a-z-]*$" },
+          "additionalProperties": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["colour", "amount"],
-            "description": "Every slot colour is mixed toward `colour` by `amount` (0: unchanged, 1: all `colour`).",
-            "properties": { "colour": { "$ref": "#/definitions/colour" }, "amount": { "type": "number", "minimum": 0, "maximum": 1 } }
-          },
-          "colours": { "$ref": "#/definitions/colours", "description": "Colours set after the tint, e.g. `bone`." }
+            "required": ["tint", "outline", "opacity"],
+            "properties": {
+              "tint": { "$ref": "#/definitions/tint" },
+              "outline": { "$ref": "#/definitions/tint" },
+              "opacity": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 }
+            }
+          }
         }
       }
     },
@@ -112,12 +136,19 @@
         }
       ]
     },
+    "tint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["colour", "amount"],
+      "description": "Every slot colour is mixed toward `colour` by `amount` (0: unchanged, 1: all `colour`).",
+      "properties": { "colour": { "$ref": "#/definitions/colour" }, "amount": { "type": "number", "minimum": 0, "maximum": 1 } }
+    },
     "category": {
       "type": "object",
       "additionalProperties": false,
       "required": ["kind", "file", "fallbackColor", "slots", "states"],
       "properties": {
-        "kind": { "enum": ["static", "animated"] },
+        "kind": { "enum": ["static", "animated", "decal"], "description": "`static`: one frame; `animated`: a creature's states; `decal`: a mark on the floor or a wall, a few `splat` frames the client picks one of." },
         "file": { "type": "string", "pattern": "^categories/[a-z][a-z-]*\\.svg$" },
         "fallbackColor": { "$ref": "#/definitions/colour" },
         "slots": {
@@ -132,7 +163,7 @@
         "states": {
           "type": "object",
           "minProperties": 1,
-          "propertyNames": { "enum": ["static", "idle", "moving", "acting", "acted-upon", "dead", "bones"] },
+          "propertyNames": { "enum": ["static", "idle", "moving", "acting", "acted-upon", "dead", "bones", "splat"] },
           "additionalProperties": { "$ref": "#/definitions/state" }
         }
       }
@@ -143,7 +174,7 @@
       "required": ["frames", "frameMs"],
       "properties": {
         "frames": { "type": "array", "minItems": 1, "maxItems": 4, "uniqueItems": true, "items": { "$ref": "#/definitions/symbolId" } },
-        "frameMs": { "type": "number", "minimum": 0, "description": "Frame duration in ms; 0 for a static sprite and for the remains states (`dead`, `bones`), whose frames are poses the client picks one of, not an animation." },
+        "frameMs": { "type": "number", "minimum": 0, "description": "Frame duration in ms; 0 for a static sprite, for the remains states (`dead`, `bones`) and for a decal's `splat`, whose frames are poses the client picks one of, not an animation." },
         "anchors": {
           "type": "array",
           "description": "One per frame: the named points of that frame (impact, head, hand.main, ...).",

@@ -152,6 +152,18 @@ describe('describe', () => {
     expect(describeFn(entry)).toBe('damage')
   })
 
+  it.each([
+    ['die', { corpse: 'entity:c', lasts: 200 }, 'dies, leaving entity:…c'],
+    ['bleed', { threshold: 0.2, gap: 0.1, blood: 'entity:b', on: null, at: { x: 1, y: 2 }, lasts: 100 }, 'bleeds: entity:…b on the floor at (1, 2) m'],
+    ['bleed', { threshold: 0.2, gap: 0.1, blood: 'entity:b', on: 'entity:w', at: { x: 1, y: 2 }, lasts: 100 }, 'bleeds: entity:…b on the wall entity:…w at (1, 2) m'],
+    ['bleed', { threshold: 0.3 }, 'does not bleed'],
+    ['bleed', { skipped: 'no blood' }, 'bleed -> skipped: no blood'],
+    ['next-stage', { from: 'blood', into: 'dried-blood', lasts: 350 }, 'blood becomes dried-blood'],
+  ])('describes a %s entry', (type, result, text) => {
+    const entry = { kind: 'effect', loggedEffect: { type, params: { target: 'entity:t' } }, result } as unknown as LogEntry
+    expect(describeFn(entry)).toBe(text)
+  })
+
   it('describes line-attack effect entries with hit', () => {
     const entry = {
       kind: 'effect',

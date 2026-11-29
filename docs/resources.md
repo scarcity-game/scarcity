@@ -148,8 +148,10 @@ its id; a rotten corpse without bones is destroyed instead. While it ages its
 ### Stains
 A **stain** is a mark on the floor or on a wall: a `fixed` entity with
 `overlap: true`, not `damageable` and no `mass`, a `radius` for its size, and
-`on`, the wall entity it is on (absent on the floor), and `bloodColor`, the
-colour of the blood (that of the creature that bled it). Blood ages through
+`on`, the wall entity it is on (absent on the floor), `bloodColor`, the
+colour of the blood (that of the creature that bled it), and `direction`, the
+way the blood flew, in radians from the x axis (clients draw a splatter's
+streaks along it). Blood ages through
 `blood`, `dried-blood` and `bloodstain` (`action-types.md`, "Ageing"), the last
 for good. A hit makes it (`action-types.md`, `bleed`); scorch marks are later.
 

@@ -4,7 +4,7 @@ import manifestJson from '../../../../content/sprites/sprites.json';
 import effects from '../../../../content/sprites/effects.svg?raw';
 import overlays from '../../../../content/sprites/overlays.svg?raw';
 
-export type SpriteState = 'idle' | 'moving' | 'acting' | 'acted-upon' | 'static' | RemainsState;
+export type SpriteState = 'idle' | 'moving' | 'acting' | 'acted-upon' | 'static' | RemainsState | 'splat';
 
 /** The poses of a dead creature: lying (`dead`) or its skeleton (`bones`); poses to pick one of, not an animation. */
 export type RemainsState = 'dead' | 'bones';
@@ -28,7 +28,8 @@ export interface PaintSlot {
 }
 
 export interface SpriteCategory {
-  kind: 'static' | 'animated';
+  /** `decal`: a mark on the floor or a wall, `splat` frames to pick one of (a stain). */
+  kind: 'static' | 'animated' | 'decal';
   fallbackColor: string;
   /** Its paint slots by name: the sheets colour each through `var(--sprite-<slot>, ...)`. */
   slots: Record<string, PaintSlot>;
@@ -68,8 +69,25 @@ export interface WallPattern {
  */
 export interface Remains {
   state: RemainsState;
-  tint: { colour: string; amount: number };
+  tint: Tint;
   colours?: Colours;
+}
+
+/** Colours mixed toward `colour` by `amount` (0: unchanged, 1: all `colour`). */
+export interface Tint {
+  colour: string;
+  amount: number;
+}
+
+/**
+ * How a stain is drawn (docs/resources.md, "Stains"): a `splat` frame of the decal `category`, its `blood` slot the
+ * colour of its `bloodColor` tinted for its stage, its `outline` slot that darkened by the stage's `outline`, at
+ * the stage's `opacity`.
+ */
+export interface Stains {
+  category: string;
+  bloodColors: Record<string, string>;
+  stages: Record<string, { tint: Tint; outline: Tint; opacity: number }>;
 }
 
 export interface SpriteManifest {
@@ -84,6 +102,8 @@ export interface SpriteManifest {
   appearances: Record<string, Appearance>;
   /** A remains prototype (`corpse`, `rotten-corpse`, `bones`) to how it is drawn. */
   remains: Record<string, Remains>;
+  /** How the stain prototypes (`blood`, `dried-blood`, `bloodstain`) are drawn. */
+  stains: Stains;
 }
 
 export const manifest = manifestJson as unknown as SpriteManifest;

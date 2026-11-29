@@ -49,6 +49,7 @@ class BleedTest {
         assertThat(blood.prototype()).isEqualTo(Stain.BLOOD);
         assertThat(blood.bloodColor()).contains(BloodColor.RED);
         assertThat(blood.on()).isNull();
+        assertThat(blood.direction()).hasValue(0.0);
         assertThat(blood.position().x()).isCloseTo(5.25 + 0.4, within(1e-9));
         assertThat(blood.position().y()).isCloseTo(4.0, within(1e-9));
         assertThat(blood.radius()).isCloseTo(0.25 * 0.5, within(1e-9));

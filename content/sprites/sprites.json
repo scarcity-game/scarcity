@@ -4694,6 +4694,35 @@
           "frameMs": 0
         }
       }
+    },
+    "splatter": {
+      "kind": "decal",
+      "file": "categories/splatter.svg",
+      "fallbackColor": "#b02020",
+      "slots": {
+        "blood": {
+          "paints": "the blood",
+          "large": true
+        },
+        "outline": {
+          "paints": "the drying edge and the thick middle"
+        }
+      },
+      "sample": {
+        "blood": "#b02020",
+        "outline": "#4a0808"
+      },
+      "states": {
+        "splat": {
+          "frames": [
+            "splatter.splat.0",
+            "splatter.splat.1",
+            "splatter.splat.2",
+            "splatter.splat.3"
+          ],
+          "frameMs": 0
+        }
+      }
     }
   },
   "overlays": {
@@ -4930,6 +4959,51 @@
       },
       "colours": {
         "bone": "#d8ceb4"
+      }
+    }
+  },
+  "stains": {
+    "category": "splatter",
+    "bloodColors": {
+      "red": "#8e1212",
+      "blue": "#2a4f9e",
+      "green": "#3f8a26",
+      "yellow": "#b89a1e",
+      "black": "#55505e"
+    },
+    "stages": {
+      "blood": {
+        "tint": {
+          "colour": "#000000",
+          "amount": 0
+        },
+        "outline": {
+          "colour": "#0c0404",
+          "amount": 0.5
+        },
+        "opacity": 0.85
+      },
+      "dried-blood": {
+        "tint": {
+          "colour": "#3a1a0e",
+          "amount": 0.45
+        },
+        "outline": {
+          "colour": "#0c0404",
+          "amount": 0.45
+        },
+        "opacity": 0.8
+      },
+      "bloodstain": {
+        "tint": {
+          "colour": "#4e3a2c",
+          "amount": 0.6
+        },
+        "outline": {
+          "colour": "#0c0404",
+          "amount": 0.3
+        },
+        "opacity": 0.55
       }
     }
   },

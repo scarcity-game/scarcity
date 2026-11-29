@@ -29,7 +29,7 @@ is data in `sprites.json`, not code.
 
 ## The manifest (`sprites.json`)
 - `grid`: `32`.
-- `categories`: name to `{kind: "static"|"animated", file, fallbackColor, slots, sample?, states: {<state>: {frames: [symbol id...], frameMs, anchors?}}}`.
+- `categories`: name to `{kind: "static"|"animated"|"decal", file, fallbackColor, slots, sample?, states: {<state>: {frames: [symbol id...], frameMs, anchors?}}}`.
   `slots` names the category's paint slots, the parts an appearance colours: slot to `{paints, large?}` (what
   it paints; `large` when it fills a large area, so its sample colour must read on dark ground). Every
   category has `outline`. Most use the generic four, `body` (the main mass), `accent` (the bright or magic
@@ -42,11 +42,17 @@ is data in `sprites.json`, not code.
   Animated ones have `idle` (2-4 frames), `moving` (4), `acting` (2-4) and
   `acted-upon` (2-4); `stone` has only `idle` and `moving`. They may also have the **remains** states,
   `dead` (2-3 poses of the dead creature) and `bones` (2-3 of its skeleton), with `frameMs` 0: the client
-  picks one pose per corpse, not an animation (see "Remains").
+  picks one pose per corpse, not an animation (see "Remains"). A decal category (`splatter`) has one state,
+  `splat`: 3-4 splats with `frameMs` 0 (see "Stains").
 - `remains`: a remains prototype (`corpse`, `rotten-corpse`, `bones`) to `{state, tint: {colour, amount}, colours?}`:
   the client draws a corpse from its `of` prototype's appearance, in that category's `state`, every colour mixed
   toward `tint.colour` by `tint.amount` (a fresh corpse greyed, a rotten one green-grey), then `colours` over them
   (`bone`: the colour of every skeleton). No overlays: the corpse holds no gear (yet).
+- `stains`: `{category, bloodColors: {<bloodColor>: colour}, stages: {<stain prototype>: {tint, outline, opacity}}}`:
+  how a stain is drawn (see "Stains"): a splat of the decal `category`, its `blood` slot the colour of the
+  stain's `bloodColor` mixed toward the stage's `tint`, its `outline` that mixed toward the stage's `outline`,
+  the whole splat at the stage's `opacity`. Fresh blood is bright and nearly opaque, dried blood darker and
+  browner, a bloodstain faded.
 - `overlays`: name to a symbol id (drawn where it is), or `{symbol, anchor, at}`: drawn moved (and turned) from
   its rest point `at` to the frame's `anchor`, so it follows the pose. Every frame of a category that an
   appearance with it uses needs that anchor, and the overlay paints only with that category's slots.
@@ -80,6 +86,18 @@ bones, into bones. They are drawn from the dead creature's own category:
 - `sheet()` centres each remains pose on the origin (the client turns it about there) and shrinks one that is
   bigger than the box; `fit` leaves them alone. They need no anchors, and overlays are not drawn on them.
 - A category without `dead` poses is drawn lying in its first idle frame; one without `bones` in its `dead` poses.
+
+## Stains
+Blood from a wound is a stain (docs/resources.md, "Stains"), drawn from the `splatter` sheet
+(`scripts/draw/splatter.mjs`). A spot hit many times holds many splats, so a few shapes must make a mess:
+- **`splat`**: 3-4 splats: a round splash, a throw with a tail, a smear and a spray. Each points along **+x**
+  (the way the blood flew), with its main pool about the origin at radius about 10 (the client draws that the
+  size of the stain's `radius`) and drops out to the box. They are seeded noise (`pool`, `thrown`), so a redraw
+  is the same.
+- Two slots: `blood`, and `outline`: the darker drying edge round each pool and its thick middle. The edge is
+  what keeps each splat of a pile readable through the ones over it. Drops have no edge.
+- The client picks a splat, a size, a stretch, a mirror and a small colour shift from the stain's id, turns it
+  to the stain's `direction`, and draws it at its stage's opacity; one on a wall lies along the wall, flattened.
 
 ## Patterns
 - **Tile:** `viewBox="0 0 64 64"`, everything inside the tile. It repeats edge to edge, so **nothing may show a
@@ -120,7 +138,7 @@ is missing or a symbol is not named (stray) or misnamed; an element, attribute o
 outside the rules; a shape has no `fill`; a stroke is under 1.5; a symbol's bounding box
 (strokes included) leaves the viewBox; a frame or overlay symbol is over 2 KB, or a pattern tile over 12 KB; a state has the wrong number
 of frames; a frame paints with a slot its category lacks, an overlay with one an appearance's category
-lacks, a bones frame with anything but `bone` and `outline`, or a pattern with one other than the generic four; a remains state has the wrong number of poses or a `frameMs` other than 0; a prototype with a `body` is drawn from a category with no `dead` poses, or with bones and no `bones` poses; a `remains` entry is no prototype; an appearance or a sample misses a slot or names
+lacks, a bones frame with anything but `bone` and `outline`, or a pattern with one other than the generic four; a remains state has the wrong number of poses or a `frameMs` other than 0; a prototype with a `body` is drawn from a category with no `dead` poses, or with bones and no `bones` poses; a `remains` entry is no prototype; a decal category has other than one `splat` state of 3-4 frames with `frameMs` 0; `stains` names no decal category, misses a `bloodColor` of the game (`BloodColor.java`) or names one it lacks, or a stage that is no prototype; a fixed prototype others stand on with no `radius` (a mark) is neither a `stains` stage nor a `remains`; an appearance or a sample misses a slot or names
 one its category lacks; a large slot's sample colour has contrast under 2.4 with the dark ground; or a prototype in `libs/world-model/src/main/resources/prototypes/*.json` or
 `libs/world-seed/src/main/resources/seed/*.json` has no appearance (`placeholder` excepted, and any fixed prototype with no `radius`: it is a polygon, drawn with its material's pattern, #297). The test also reads the materials catalogue (`libs/world-model/src/main/resources/materials.json`): every pattern a material names must be in `patterns`, and `materials` must have exactly the catalogue's materials, each mapped to one of its own patterns. `bedrock` (very dark, cross-hatched and banded in strata) is the marker pattern of the walls on an area's outline: it is no rock, so keep it unlike every rock pattern.
 Those two directories are in this module's `paths` in `modules.yaml`, so **a new prototype
