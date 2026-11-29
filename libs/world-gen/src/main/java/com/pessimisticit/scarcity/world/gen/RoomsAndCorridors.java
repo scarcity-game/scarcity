@@ -3,7 +3,6 @@ package com.pessimisticit.scarcity.world.gen;
 import com.pessimisticit.scarcity.world.model.Position;
 import java.util.ArrayList;
 import java.util.BitSet;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -37,6 +36,16 @@ public final class RoomsAndCorridors implements Generator {
             if (!(minSide > 0.0) || !(maxSide > minSide) || attempts < 1) {
                 throw new IllegalArgumentException("sides: need 0 < minSide < maxSide and attempts >= 1");
             }
+        }
+
+        /** The settings, as the log has them. */
+        Params logged() {
+            return Params.start()
+                    .put("minRooms", minRooms)
+                    .put("maxRooms", maxRooms)
+                    .put("minSide", minSide)
+                    .put("maxSide", maxSide)
+                    .put("attempts", attempts);
         }
     }
 
@@ -76,13 +85,7 @@ public final class RoomsAndCorridors implements Generator {
 
     @Override
     public Map<String, Object> params(double need) {
-        Map<String, Object> params = new LinkedHashMap<>();
-        params.put("minRooms", settings.minRooms());
-        params.put("maxRooms", settings.maxRooms());
-        params.put("minSide", settings.minSide());
-        params.put("maxSide", settings.maxSide());
-        params.put("attempts", settings.attempts());
-        return params;
+        return settings.logged().map();
     }
 
     @Override

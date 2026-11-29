@@ -22,27 +22,27 @@ import java.util.List;
  * edge no other cell shares (on the box) are {@code onBorder}. A cell that collapses to nothing
  * (a site on top of another) is left out, so cell numbers are those of the cells that remain.
  */
-public final class VoronoiGraph implements CellGraph {
-
-    private final double width;
-    private final double height;
-    private final PolygonGraph graph;
+public final class VoronoiGraph extends PolygonGraph {
 
     public VoronoiGraph(double width, double height, int sites, int relaxations, Recorder recorder) {
-        if (!(width > 0.0) || !(height > 0.0) || sites < 3 || relaxations < 0) {
-            throw new IllegalArgumentException("voronoi: need a positive box, 3 or more sites and no negative relaxations");
-        }
-        this.width = width;
-        this.height = height;
-        List<Position> points = draw(sites, recorder);
-        for (int round = 0; round < relaxations; round++) {
-            points = VoronoiCells.clip(width, height, points).stream().map(VoronoiCells::centroid).toList();
-        }
-        this.graph = new PolygonGraph(VoronoiVertices.cells(width, height, points), new Position(0.0, 0.0),
+        super(cells(width, height, sites, relaxations, recorder), new Position(0.0, 0.0),
                 new Position(width, height));
     }
 
-    private List<Position> draw(int sites, Recorder recorder) {
+    /** The cells of the tessellation: the sites drawn, relaxed, then their vertices. */
+    private static List<List<Position>> cells(double width, double height, int sites, int relaxations,
+            Recorder recorder) {
+        if (!(width > 0.0) || !(height > 0.0) || sites < 3 || relaxations < 0) {
+            throw new IllegalArgumentException("voronoi: need a positive box, 3 or more sites and no negative relaxations");
+        }
+        List<Position> points = draw(width, height, sites, recorder);
+        for (int round = 0; round < relaxations; round++) {
+            points = VoronoiCells.clip(width, height, points).stream().map(VoronoiCells::centroid).toList();
+        }
+        return VoronoiVertices.cells(width, height, points);
+    }
+
+    private static List<Position> draw(double width, double height, int sites, Recorder recorder) {
         List<Position> points = new ArrayList<>(sites);
         for (int i = 0; i < sites; i++) {
             double x = recorder.uniform("voronoi.site[" + i + "].x", 0.0, width);
@@ -50,40 +50,5 @@ public final class VoronoiGraph implements CellGraph {
             points.add(new Position(x, y));
         }
         return points;
-    }
-
-    @Override
-    public int size() {
-        return graph.size();
-    }
-
-    @Override
-    public List<Position> polygon(int cell) {
-        return graph.polygon(cell);
-    }
-
-    @Override
-    public Position centroid(int cell) {
-        return graph.centroid(cell);
-    }
-
-    @Override
-    public List<Integer> neighbours(int cell) {
-        return graph.neighbours(cell);
-    }
-
-    @Override
-    public boolean onBorder(int cell) {
-        return graph.onBorder(cell);
-    }
-
-    @Override
-    public double minEdge() {
-        return graph.minEdge();
-    }
-
-    @Override
-    public List<Position> bounds() {
-        return graph.bounds();
     }
 }

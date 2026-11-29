@@ -80,7 +80,7 @@ final class Clearance {
         return best;
     }
 
-    private static double toSegment(Position p, Position a, Position b) {
+    static double toSegment(Position p, Position a, Position b) {
         double ex = b.x() - a.x();
         double ey = b.y() - a.y();
         double s = Math.clamp(((p.x() - a.x()) * ex + (p.y() - a.y()) * ey) / (ex * ex + ey * ey), 0.0, 1.0);
