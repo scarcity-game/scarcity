@@ -19,7 +19,7 @@ import java.util.Map;
  * {@link IllegalArgumentException} naming the cell and the edge's endpoints. A T-junction, a gap
  * and a vertex that is nearly but not exactly shared all fail it.
  */
-final class PolygonGraph implements CellGraph {
+class PolygonGraph implements CellGraph {
 
     private final List<List<Position>> polygons;
     private final List<Position> centroids;

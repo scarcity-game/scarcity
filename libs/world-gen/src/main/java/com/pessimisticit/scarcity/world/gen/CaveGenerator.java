@@ -3,7 +3,6 @@ package com.pessimisticit.scarcity.world.gen;
 import java.util.ArrayList;
 import java.util.BitSet;
 import java.util.Comparator;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -46,6 +45,16 @@ public final class CaveGenerator implements Generator {
                 throw new IllegalArgumentException("caves: need minRegion, minRoomy and attempts >= 1");
             }
         }
+
+        /** The settings, as the log has them. */
+        Params logged() {
+            return Params.start()
+                    .put("fill", fill)
+                    .put("smoothing", smoothing)
+                    .put("minRegion", minRegion)
+                    .put("minRoomy", minRoomy)
+                    .put("attempts", attempts);
+        }
     }
 
     private final Settings settings;
@@ -62,14 +71,7 @@ public final class CaveGenerator implements Generator {
     /** The settings, then {@code clearance}: the room a disc needs between the stairs. */
     @Override
     public Map<String, Object> params(double need) {
-        Map<String, Object> params = new LinkedHashMap<>();
-        params.put("fill", settings.fill());
-        params.put("smoothing", settings.smoothing());
-        params.put("minRegion", settings.minRegion());
-        params.put("minRoomy", settings.minRoomy());
-        params.put("attempts", settings.attempts());
-        params.put("clearance", need);
-        return params;
+        return settings.logged().put("clearance", need).map();
     }
 
     /**
