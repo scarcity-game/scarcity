@@ -26,6 +26,12 @@ class AdvanceTest {
         return r.log().stream().map(LogEntry::kind).toList();
     }
 
+    /** The log entries at {@code time}, each as its kind's wire name and its resource. */
+    private static List<String> entriesAt(AdvanceResult r, double time) {
+        return r.log().stream().filter(e -> e.time() == time)
+                .map(e -> e.kind().wire() + " " + e.resource()).toList();
+    }
+
     @Test
     void theAdvanceStopsWhenTheControlledEntityIsIdleAgain() {
         Store store = room(null);
@@ -121,9 +127,7 @@ class AdvanceTest {
         Store store = room(Room.rat(Room.repeatWait(1.0)));
         AdvanceResult r = store.advance(Room.intent(Room.waitFor(2.0)), new ScriptedRandom());
 
-        List<String> atTwelve = r.log().stream().filter(e -> e.time() == 12.0)
-                .map(e -> e.kind().wire() + " " + e.resource()).toList();
-        assertThat(atTwelve).containsExactly(
+        assertThat(entriesAt(r, 12.0)).containsExactly(
                 "action-end " + ORBITER, "action-end " + RAT, "action-start " + RAT);
         assertThat(store.state(RAT).actionInProgress().end()).isEqualTo(13.0);
         assertThat(r.area().time()).isEqualTo(12.0);
@@ -137,9 +141,7 @@ class AdvanceTest {
         Store store = room(null).put(low, Room.rat(Room.repeatWait(1.0)));
         AdvanceResult r = store.advance(Room.intent(Room.waitFor(2.0)), new ScriptedRandom());
 
-        List<String> atTwelve = r.log().stream().filter(e -> e.time() == 12.0)
-                .map(e -> e.kind().wire() + " " + e.resource()).toList();
-        assertThat(atTwelve).containsExactly(
+        assertThat(entriesAt(r, 12.0)).containsExactly(
                 "action-end " + low, "action-start " + low, "action-end " + ORBITER);
     }
 
