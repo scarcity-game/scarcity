@@ -188,4 +188,36 @@ class StepTest {
                 .isInstanceOf(InvalidAction.class)
                 .hasMessage("step: speed: the entity has none, so it can't step");
     }
+
+    @Test
+    void aStepToExactlyReachWithFloatingPointRoundingIsValid() {
+        // Test the diagonal case where floating-point rounding makes distance come out slightly over reach
+        // The bug: when a controller aims at exactly the reach (speed × 5s), Math.hypot can produce
+        // 2.5000000000000004 against a reach of 2.5, causing rejection
+
+        Entity mover = TestArea.orbiter().withSpeed(0.5);
+        double reach = Step.reach(mover);
+
+        // Use 30 degrees: reach * cos(π/6) and reach * sin(π/6) produce rounding up
+        // distance computes to 2.5000000000000004 (4.44e-16 over reach)
+        double angle = Math.PI / 6;  // 30 degrees
+        double targetX = 8.0 + reach * Math.cos(angle);
+        double targetY = 4.0 + reach * Math.sin(angle);
+
+        Position from = mover.position();
+        double computedDistance = from.distanceTo(new Position(targetX, targetY));
+
+        // Verify the bug: computed distance exceeds reach due to floating-point rounding
+        assertThat(computedDistance).as("distance computed from (%.1f, %.1f) to (%.16f, %.16f)",
+                from.x(), from.y(), targetX, targetY).isGreaterThan(reach);
+        assertThat(computedDistance - reach).as("over by").isCloseTo(4.44e-16, within(1e-18));
+
+        // Now test that validation accepts it despite rounding
+        Actor self = TestArea.actor(ORBITER, mover, Map.of(PILLAR, TestArea.pillar()));
+
+        // This should not throw InvalidAction despite computedDistance > reach by a few ULP
+        BoundAction<?> step = CATALOGUE.start(step(targetX, targetY), self);
+        Applied a = step.apply(self);
+        assertThat(result(a).reached()).isTrue();
+    }
 }

@@ -597,4 +597,12 @@ listed every id and version.
   orbiter are seeded at it (from 0.5). The mouse stays at 0.5 m/s. A
   pebble flies; it doesn't step.
 - Entities already stored keep their speed; only new seeds and new dive
+
+## 2026-11-29: floating-point tolerance for reach validation
+- Steps whose computed distance exceeds reach by up to `1e-9` (the geometric
+  "touching" tolerance `Contacts.TOUCH`) are accepted. This accommodates
+  floating-point rounding when controllers aim at exactly the reach along
+  diagonal paths. A step that is genuinely beyond reach (by more than `1e-9`)
+  is still rejected. (The diver, for example, uses `min(distance to goal, reach)`
+  which can produce distances that round up to slightly over the exact reach.)
   games get the new one.

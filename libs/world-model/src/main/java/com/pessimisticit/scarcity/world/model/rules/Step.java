@@ -80,7 +80,7 @@ public final class Step implements Action<Step.Params> {
             throw new InvalidAction("to: a zero-length step (it is the entity's position)");
         }
         double distance = self.entity().position().distanceTo(params.to());
-        if (distance > reach(self.entity())) {
+        if (distance > reach(self.entity()) + Contacts.TOUCH) {
             throw new InvalidAction("to: " + distance + " m away, beyond the entity's reach of " + reach(self.entity())
                     + " m (speed " + self.entity().speed() + " m/s x " + MAX_DURATION + " s)");
         }
