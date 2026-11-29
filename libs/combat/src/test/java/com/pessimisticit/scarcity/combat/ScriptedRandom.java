@@ -2,13 +2,15 @@ package com.pessimisticit.scarcity.combat;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
+import java.util.SplittableRandom;
 import java.util.random.RandomGenerator;
 
-/** A generator that returns scripted uniforms and gaussians, and fails when one runs out. */
+/** A generator that returns scripted uniforms and gaussians, and fails when one runs out; ids ({@code nextLong}) come from a fixed seed. */
 final class ScriptedRandom implements RandomGenerator {
 
     private final Deque<Double> uniforms;
     private final Deque<Double> normals;
+    private final SplittableRandom ids = new SplittableRandom(1);
 
     ScriptedRandom() {
         this.uniforms = new ArrayDeque<>();
@@ -41,7 +43,7 @@ final class ScriptedRandom implements RandomGenerator {
 
     @Override
     public long nextLong() {
-        throw new AssertionError("nextLong is not scripted");
+        return ids.nextLong();
     }
 
     private static double next(Deque<Double> q, String what) {

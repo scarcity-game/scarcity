@@ -22,7 +22,13 @@ public final class Prototypes {
             Stairs.DOWN, Stairs.class,
             Stairs.UP, Stairs.class,
             Stash.PROTOTYPE, Stash.class,
-            Placeholder.PROTOTYPE, Placeholder.class);
+            Placeholder.PROTOTYPE, Placeholder.class,
+            Corpse.FRESH, Corpse.class,
+            Corpse.ROTTEN, Corpse.class,
+            Corpse.BONES, Corpse.class,
+            Stain.BLOOD, Stain.class,
+            Stain.DRIED, Stain.class,
+            Stain.BLOODSTAIN, Stain.class);
 
     private static final Map<String, Entity> LOADED = new ConcurrentHashMap<>();
 

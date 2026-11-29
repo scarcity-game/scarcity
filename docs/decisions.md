@@ -18,6 +18,22 @@ idle), interest management and fog of war, deltas in patches, Redis Streams
 for fan-out, area leases across `world` instances, and services that control NPCs at different levels of intelligence through
 the same intents API.
 
+## 2026-11-28: a death leaves a corpse, and corpses and stains age a stage at a time (#541, #542)
+Direction from the human: combat leaves marks. Blood dries (about 5 min of game time) and stains
+(about 6 h); corpses rot, then end as bones if the creature had any.
+- **A stage is a prototype.** `corpse`, `rotten-corpse`, `bones` (class `Corpse`) and `blood`,
+  `dried-blood`, `bloodstain` (class `Stain`) are prototypes of two classes, as stairs are, so a
+  client draws a stage by its prototype and nothing reads a `stage` key.
+- **Ageing is an action and a table.** `age` (an `end` action) triggers `next-stage`, which turns
+  the entity into the next prototype and starts the next `age`. The stages and their gaussian
+  waits are one data file, `ageing.json`, not keys on every entity. A duration can't draw, so
+  the effect that makes a stage draws its wait (as `spawn-wait` does).
+- **Dying is its own effect.** `damage` to 0 hp triggers `die`, which leaves the corpse and
+  destroys the creature; `destroy` stays the plain removal.
+- **A body is a creature's.** `body` (`bones`, `blood`) is on a new `Creature` class (mob, npc,
+  player), not on every entity. Mobs made before this have none and leave no corpse; no reseed.
+- **The times are first guesses:** 2 days to rot, 30 days to bones, 10% sd.
+
 ## 2026-11-28: a projectile lands at once, and its damage is the thrower's (#533)
 A `throw` created a pebble entity that `fly`s for distance / speed of game time, then hit and broke.
 The damage was set off by the pebble's own action, so its source was the pebble: a hit by a user's

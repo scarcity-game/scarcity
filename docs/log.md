@@ -142,8 +142,9 @@ whether an entity is **played by a user** (its `controller` is
 | `step`, `traverse`, `arrive`, `depart`, `appear`, and `contact` | `movement` | 3 |
 | `strike`, `melee-attack`, `throw`, `line-attack` | `attack` | 5, or 7 when an entity a user plays is the attacker or the target |
 | `damage` | `damage` | 5, or 7 when an entity a user plays is the target or the source (the entity whose own action set the chain off) |
-| `destroy` of something with hp | `death` | 6, or 9 when a user plays it |
+| `die`, and `destroy` of something with hp | `death` | 6, or 9 when a user plays it |
 | `wait`, `spawn-wait` | `wait` | 1 |
+| `age`, `next-stage` (a corpse or a stain changing) | `event` | 1 |
 | `queue`, `catch-up` | `turn` | 0 |
 | `snapshot` | `snapshot` | 0 |
 | anything else (`create`, `destroy` without hp, `break`, `decay`, `settle`, …) | `event` | 2 |

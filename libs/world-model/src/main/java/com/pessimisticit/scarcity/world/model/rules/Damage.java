@@ -9,17 +9,17 @@ import com.pessimisticit.scarcity.world.model.Entity;
 /**
  * {@code damage}: lowers the target's {@code hp} by a gaussian draw
  * truncated to [{@code min}, {@code max}), not below 0. A target left at 0
- * is dead: the effect triggers {@code destroy} of it, in the same advance.
+ * is dead: the effect triggers {@code die} of it, in the same advance, which leaves its corpse.
  * A target that is gone or has no {@code hp} is skipped, with no draw.
  */
 public final class Damage implements Effect<Damage.Params> {
 
-    public static final Damage INSTANCE = new Damage(Destroy.INSTANCE);
+    public static final Damage INSTANCE = new Damage(Die.INSTANCE);
 
-    private final Effect<Destroy.Params> destroy;
+    private final Effect<Die.Params> die;
 
-    public Damage(Effect<Destroy.Params> destroy) {
-        this.destroy = destroy;
+    public Damage(Effect<Die.Params> die) {
+        this.die = die;
     }
 
     public record Params(
@@ -75,7 +75,7 @@ public final class Damage implements Effect<Damage.Params> {
         ctx.update(params.target(), s -> s.withHp(after));
         ctx.result(new Result(before, after));
         if (after <= 0.0) {
-            ctx.trigger(destroy.call(new Destroy.Params(params.target())));
+            ctx.trigger(die.call(new Die.Params(params.target())));
         }
     }
 }

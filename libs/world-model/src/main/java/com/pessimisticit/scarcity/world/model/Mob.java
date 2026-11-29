@@ -2,7 +2,7 @@ package com.pessimisticit.scarcity.world.model;
 
 /** A creature or a thing that moves: a mouse, a pebble in flight. */
 @StoredResource
-public final class Mob extends Entity {
+public final class Mob extends Creature {
 
     /** For Jackson. */
     private Mob() {

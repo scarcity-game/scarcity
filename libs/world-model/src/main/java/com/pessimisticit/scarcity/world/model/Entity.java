@@ -5,32 +5,26 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonSetter;
 import java.util.List;
+import java.util.function.Consumer;
 import java.util.stream.Stream;
 
 /**
- * An {@code entity}: something that occupies a position in an area
- * (docs/resources.md, actions in docs/actions.md). The class is picked by
- * {@code entityKind} and {@code prototype} ({@link Prototypes}); a prototype
- * is data (its defaults are a JSON file), and gets a class only when it has
- * keys of its own ({@link Stairs}).
+ * An {@code entity}: something at a position in an area (docs/resources.md; actions: docs/actions.md). Its class
+ * is picked by {@code entityKind} and {@code prototype} ({@link Prototypes}); a prototype is data (a JSON file of
+ * its defaults), with a class only when it has keys of its own ({@link Stairs}, {@link Creature}).
  *
- * <p>Every entity but a placeholder is a physical object, in SI units
- * (docs/resources.md): {@code mass} in grams and {@code radius} in metres,
- * which a stored one has ({@link #requireStored()}); {@code speed} in m/s
- * for one that moves. {@code overlap}: others can stand on or in it.
- * {@code damageable}: damage affects its {@code hp}, which it has exactly
- * when it is damageable. Both flags are always written, and absent in JSON
- * reads as false. A creature has {@link Attributes} ({@code level},
- * {@code strength}, {@code dexterity}, {@code intelligence}: all four or none)
- * and a {@code faction}, both from its prototype.
+ * <p>Every entity but a placeholder is a physical object, in SI units (docs/resources.md): {@code mass} in grams
+ * and {@code radius} in metres, which a stored one has ({@link #requireStored()}); {@code speed} in m/s for one
+ * that moves. {@code overlap}: others can stand on or in it. {@code damageable}: damage affects its {@code hp},
+ * which it has exactly when it is damageable. Both flags are always written, and absent in JSON reads as false. A
+ * creature has {@link Attributes} ({@code level}, {@code strength}, {@code dexterity}, {@code intelligence}: all
+ * four or none) and a {@code faction}, both from its prototype.
  *
- * <p>Optional keys ({@code mass}, {@code speed}, {@code vision}, {@code radius},
- * {@code hp}, {@code actionInProgress}, {@code behaviour},
- * {@code controller}) are null here and absent in JSON. {@code actions} is
- * never null; an empty list is absent in JSON. An entity has at most one of
- * {@code behaviour} and {@code controller}. {@code position} is null on a
- * prototype and on the template of an entity not created yet
- * ({@link EntityTemplate}); the store needs it ({@link #requireStored()}).
+ * <p>Optional keys ({@code mass}, {@code speed}, {@code vision}, {@code radius}, {@code hp},
+ * {@code actionInProgress}, {@code behaviour}, {@code controller}) are null here and absent in JSON.
+ * {@code actions} is never null; an empty list is absent in JSON. An entity has at most one of {@code behaviour}
+ * and {@code controller}. {@code position} is null on a prototype and on the template of an entity not created
+ * yet ({@link EntityTemplate}); the store needs it ({@link #requireStored()}).
  */
 public abstract class Entity extends Resource {
 
@@ -332,103 +326,71 @@ public abstract class Entity extends Resource {
 
     /** The same entity with this outline (a convex polygon), and its centroid as the position; null drops it. */
     public final Entity withPolygon(List<Position> newPolygon) {
-        Entity copy = copy();
-        copy.polygon = newPolygon == null ? null : List.copyOf(newPolygon);
-        copy.validate();
-        return copy;
+        return validated(c -> c.polygon = newPolygon == null ? null : List.copyOf(newPolygon));
     }
 
     public final Entity withName(String newName) {
-        Entity copy = copy();
-        copy.name = newName;
-        copy.validate();
-        return copy;
+        return validated(c -> c.name = newName);
     }
 
     public final Entity withMass(Double newMass) {
-        Entity copy = copy();
-        copy.mass = newMass;
-        copy.validate();
-        return copy;
+        return validated(c -> c.mass = newMass);
     }
 
     /** The same entity made of {@code newMaterial} (a {@link Materials} name); null drops it. */
     public final Entity withMaterial(String newMaterial) {
-        Entity copy = copy();
-        copy.material = newMaterial;
-        copy.validate();
-        return copy;
+        return validated(c -> c.material = newMaterial);
     }
 
     public final Entity withSpeed(Double newSpeed) {
-        Entity copy = copy();
-        copy.speed = newSpeed;
-        copy.validate();
-        return copy;
+        return validated(c -> c.speed = newSpeed);
     }
 
     public final Entity withVision(Double newVision) {
-        Entity copy = copy();
-        copy.vision = newVision;
-        copy.validate();
-        return copy;
+        return validated(c -> c.vision = newVision);
     }
 
     public final Entity withRadius(Double newRadius) {
-        Entity copy = copy();
-        copy.radius = newRadius;
-        copy.validate();
-        return copy;
+        return validated(c -> c.radius = newRadius);
     }
 
     public final Entity withHp(Double newHp) {
-        Entity copy = copy();
-        copy.hp = newHp;
-        copy.validate();
-        return copy;
+        return validated(c -> c.hp = newHp);
     }
 
     /** The same entity with these attributes; null drops them. */
     public final Entity withAttributes(Attributes newAttributes) {
-        Entity copy = copy();
-        copy.level = newAttributes == null ? null : newAttributes.level();
-        copy.strength = newAttributes == null ? null : newAttributes.strength();
-        copy.dexterity = newAttributes == null ? null : newAttributes.dexterity();
-        copy.intelligence = newAttributes == null ? null : newAttributes.intelligence();
-        copy.validate();
-        return copy;
+        return validated(c -> {
+            c.level = newAttributes == null ? null : newAttributes.level();
+            c.strength = newAttributes == null ? null : newAttributes.strength();
+            c.dexterity = newAttributes == null ? null : newAttributes.dexterity();
+            c.intelligence = newAttributes == null ? null : newAttributes.intelligence();
+        });
     }
 
     /** The same entity on the side {@code newFaction}; null drops it. */
     public final Entity withFaction(String newFaction) {
-        Entity copy = copy();
-        copy.faction = newFaction;
-        copy.validate();
-        return copy;
+        return validated(c -> c.faction = newFaction);
     }
 
     /** The same entity with this reach (m, edge to edge); null drops it, back to its radius. */
     public final Entity withReach(Double newReach) {
-        Entity copy = copy();
-        copy.reach = newReach;
-        copy.validate();
-        return copy;
+        return validated(c -> c.reach = newReach);
     }
 
     /** The same entity with this strike time (s); null drops it, back to the default. */
     public final Entity withStrikeTime(Double newStrikeTime) {
-        Entity copy = copy();
-        copy.strikeTime = newStrikeTime;
-        copy.validate();
-        return copy;
+        return validated(c -> c.strikeTime = newStrikeTime);
     }
 
     /** The same entity made by the den {@code newSpawner}, an entity id; null drops it. */
     public final Entity withSpawner(String newSpawner) {
-        Entity copy = copy();
-        copy.spawner = newSpawner;
-        copy.validate();
-        return copy;
+        return validated(c -> c.spawner = newSpawner);
+    }
+
+    /** The same entity as {@code newPrototype}, one its class's {@code validate} accepts (a stage, {@link Ageable}). */
+    protected final Entity withPrototype(String newPrototype) {
+        return validated(c -> c.prototype = newPrototype);
     }
 
     /** The same entity with {@code foe}, an entity id, among its {@link #foes()}; itself if it is already. */
@@ -436,10 +398,7 @@ public abstract class Entity extends Resource {
         if (foes.contains(foe)) {
             return this;
         }
-        Entity copy = copy();
-        copy.foes = Stream.concat(foes.stream(), Stream.of(foe)).toList();
-        copy.validate();
-        return copy;
+        return validated(c -> c.foes = Stream.concat(foes.stream(), Stream.of(foe)).toList());
     }
 
     public final Entity withOverlap(boolean newOverlap) {
@@ -457,10 +416,7 @@ public abstract class Entity extends Resource {
     }
 
     public final Entity withActions(List<String> newActions) {
-        Entity copy = copy();
-        copy.actions = newActions;
-        copy.validate();
-        return copy;
+        return validated(c -> c.actions = newActions);
     }
 
     /** The same entity doing {@code a}; null makes it idle. */
@@ -471,15 +427,17 @@ public abstract class Entity extends Resource {
     }
 
     public final Entity withBehaviour(Behaviour newBehaviour) {
-        Entity copy = copy();
-        copy.behaviour = newBehaviour;
-        copy.validate();
-        return copy;
+        return validated(c -> c.behaviour = newBehaviour);
     }
 
     public final Entity withController(Controller newController) {
+        return validated(c -> c.controller = newController);
+    }
+
+    /** A copy with {@code change} made to it, validated. */
+    private Entity validated(Consumer<Entity> change) {
         Entity copy = copy();
-        copy.controller = newController;
+        change.accept(copy);
         copy.validate();
         return copy;
     }

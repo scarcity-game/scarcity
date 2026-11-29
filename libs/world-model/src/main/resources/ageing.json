@@ -1,0 +1,8 @@
+{
+  "ageing": {
+    "blood": {"into": "dried-blood", "after": {"mean": 300.0, "sd": 30.0, "min": 150.0, "max": 450.0}},
+    "dried-blood": {"into": "bloodstain", "after": {"mean": 21600.0, "sd": 2160.0, "min": 10800.0, "max": 32400.0}},
+    "corpse": {"into": "rotten-corpse", "after": {"mean": 172800.0, "sd": 17280.0, "min": 86400.0, "max": 259200.0}},
+    "rotten-corpse": {"into": "bones", "after": {"mean": 2592000.0, "sd": 259200.0, "min": 1296000.0, "max": 3888000.0}}
+  }
+}
