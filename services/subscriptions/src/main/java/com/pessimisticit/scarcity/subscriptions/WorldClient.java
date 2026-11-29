@@ -25,9 +25,9 @@ public class WorldClient {
     WorldClient(RestClient.Builder builder, SubscriptionsProperties subscriptionsProperties) {
         org.springframework.http.client.SimpleClientHttpRequestFactory f =
                 new org.springframework.http.client.SimpleClientHttpRequestFactory();
-        f.setConnectTimeout((int) subscriptionsProperties.getWorldConnectTimeout().toMillis());
-        f.setReadTimeout((int) subscriptionsProperties.getWorldReadTimeout().toMillis());
-        this.rest = builder.requestFactory(f).baseUrl(subscriptionsProperties.getWorldUrl()).build();
+        f.setConnectTimeout((int) subscriptionsProperties.worldConnectTimeout().toMillis());
+        f.setReadTimeout((int) subscriptionsProperties.worldReadTimeout().toMillis());
+        this.rest = builder.requestFactory(f).baseUrl(subscriptionsProperties.worldUrl()).build();
     }
 
     /** world answered with a non-2xx status (or something unusable: 502). */

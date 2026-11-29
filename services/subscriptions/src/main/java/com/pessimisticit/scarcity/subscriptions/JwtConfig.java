@@ -14,8 +14,8 @@ public class JwtConfig {
     /** RS256 against auth's JWKS, fetched lazily on the first token (startup doesn't need auth). */
     @Bean
     JwtDecoder jwtDecoder(SubscriptionsProperties props) {
-        NimbusJwtDecoder decoder = NimbusJwtDecoder.withJwkSetUri(props.getJwksUri()).build();
-        OAuth2TokenValidator<Jwt> validator = JwtValidators.createDefaultWithIssuer(props.getJwtIssuer());
+        NimbusJwtDecoder decoder = NimbusJwtDecoder.withJwkSetUri(props.jwksUri()).build();
+        OAuth2TokenValidator<Jwt> validator = JwtValidators.createDefaultWithIssuer(props.jwtIssuer());
         decoder.setJwtValidator(validator);
         return decoder;
     }

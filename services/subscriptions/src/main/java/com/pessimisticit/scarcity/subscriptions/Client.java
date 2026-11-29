@@ -53,7 +53,7 @@ final class Client {
         this.areas = ConcurrentHashMap.newKeySet();
         this.fedAreas = ConcurrentHashMap.newKeySet();
         this.out = new ConcurrentWebSocketSessionDecorator(session,
-                (int) subscriptionsProperties.getSendTimeLimit().toMillis(), subscriptionsProperties.getSendBufferBytes());
+                (int) subscriptionsProperties.sendTimeLimit().toMillis(), subscriptionsProperties.sendBufferBytes());
     }
 
     /** The connect URL's {@code area} query parameter (docs/websocket.md, "Endpoint"), or null. */

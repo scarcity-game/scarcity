@@ -6,7 +6,6 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.net.URI;
-import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -29,9 +28,7 @@ class DrainTest {
     final Drain drain;
 
     DrainTest() {
-        this.subscriptionsProperties = new SubscriptionsProperties();
-        subscriptionsProperties.setDrainDelay(Duration.ofMillis(10));
-        subscriptionsProperties.setDrainWindow(Duration.ofMillis(30));
+        this.subscriptionsProperties = TestProperties.with("drain-delay", "10ms", "drain-window", "30ms");
         this.subscriptionsHandler = new SubscriptionsHandler(subscriptionsProperties, null, null, null,
                 mock(TaskScheduler.class), new ObjectMapper());
         this.events = new ArrayList<>();
@@ -69,8 +66,8 @@ class DrainTest {
 
     @Test
     void withNoSocketOpenItOnlyRefusesTraffic() {
-        subscriptionsProperties.setDrainDelay(Duration.ofHours(1));
-        drain.stop();
+        Drain drainAfterAnHour = new Drain(subscriptionsHandler, TestProperties.with("drain-delay", "1h"), events::add);
+        drainAfterAnHour.stop();
         assertThat(events).hasSize(1);
     }
 
