@@ -182,6 +182,15 @@
             <phase>verify</phase>
             <goals><goal>check</goal></goals>
           </execution>
+          <execution>
+            <id>lint-checkstyle-naming</id>
+            <phase>verify</phase>
+            <goals><goal>check</goal></goals>
+            <configuration>
+              <configLocation>${lint.dir}/checkstyle-naming.xml</configLocation>
+              <includeTestSourceDirectory>true</includeTestSourceDirectory>
+            </configuration>
+          </execution>
         </executions>
       </plugin>
       <plugin>

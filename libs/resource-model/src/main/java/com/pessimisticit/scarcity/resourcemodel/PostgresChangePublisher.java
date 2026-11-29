@@ -25,7 +25,7 @@ public class PostgresChangePublisher implements ChangePublisher {
     /** Room for {@code "part":n,"parts":n} on every part, so a part sized without them still fits. */
     private static final int PART_KEYS_BYTES = 40;
 
-    private static final Logger log = LoggerFactory.getLogger(PostgresChangePublisher.class);
+    private static final Logger LOG = LoggerFactory.getLogger(PostgresChangePublisher.class);
 
     private final JdbcTemplate jdbc;
     private final TraceparentSource traceparentSource;
@@ -96,7 +96,7 @@ public class PostgresChangePublisher implements ChangePublisher {
         if (bytes(c) <= room) {
             return c;
         }
-        log.warn("change {} v{} too large for one notification; sent as a stub", c.id(), c.version());
+        LOG.warn("change {} v{} too large for one notification; sent as a stub", c.id(), c.version());
         return c.stub();
     }
 

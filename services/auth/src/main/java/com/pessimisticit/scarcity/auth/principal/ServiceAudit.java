@@ -10,13 +10,13 @@ import org.slf4j.LoggerFactory;
  */
 final class ServiceAudit {
 
-    private static final Logger log = LoggerFactory.getLogger("com.pessimisticit.scarcity.auth.audit");
+    private static final Logger LOG = LoggerFactory.getLogger("com.pessimisticit.scarcity.auth.audit");
 
     private ServiceAudit() {
     }
 
     static void issued(String principal) {
-        log.atInfo()
+        LOG.atInfo()
                 .addKeyValue("event.action", "service_token")
                 .addKeyValue("event.outcome", "success")
                 .addKeyValue("service.principal", principal)
@@ -24,7 +24,7 @@ final class ServiceAudit {
     }
 
     static void refused() {
-        log.atInfo()
+        LOG.atInfo()
                 .addKeyValue("event.action", "service_token")
                 .addKeyValue("event.outcome", "failure")
                 .addKeyValue("event.reason", "invalid_key")

@@ -14,13 +14,13 @@ import com.pessimisticit.scarcity.auth.AuthProperties;
 @Configuration(proxyBeanMethods = false)
 public class JwtConfig {
 
-    private static final Logger log = LoggerFactory.getLogger(JwtConfig.class);
+    private static final Logger LOG = LoggerFactory.getLogger(JwtConfig.class);
 
     @Bean
     TokenService tokenService(AuthProperties properties, Clock clock) {
         AuthProperties.Jwt jwt = properties.jwt();
         TokenService service = new TokenService(signingKey(jwt.privateKeyPath()), jwt.ttl(), clock);
-        log.info("JWT signing key ready, kid={}", service.keyId());
+        LOG.info("JWT signing key ready, kid={}", service.keyId());
         return service;
     }
 
@@ -30,7 +30,7 @@ public class JwtConfig {
      */
     static KeyPair signingKey(String privateKeyPath) {
         if (privateKeyPath == null || privateKeyPath.isBlank()) {
-            log.warn("AUTH_JWT_PRIVATE_KEY_PATH is not set: generating an EPHEMERAL RSA-{} signing key. "
+            LOG.warn("AUTH_JWT_PRIVATE_KEY_PATH is not set: generating an EPHEMERAL RSA-{} signing key. "
                     + "Tokens will not survive a restart and replicas will not agree. Dev/test only.",
                     RsaKeys.EPHEMERAL_BITS);
             return RsaKeys.generate(RsaKeys.EPHEMERAL_BITS);

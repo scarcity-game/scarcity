@@ -33,7 +33,7 @@ import org.springframework.web.client.RestClient;
 @Configuration(proxyBeanMethods = false)
 public class WorldConfig {
 
-    private static final Logger log = LoggerFactory.getLogger(WorldConfig.class);
+    private static final Logger LOG = LoggerFactory.getLogger(WorldConfig.class);
 
     /** The standard rules and the fighting rules (libs/combat, #451). */
     @Bean
@@ -130,7 +130,7 @@ public class WorldConfig {
     ApplicationRunner seedTestArea(Seeder seeder, AreaAdvance areaAdvance, TransactionTemplate tx) {
         return args -> {
             for (String areaId : seeder.seedAreas()) {
-                log.info("seeded {}", areaId);
+                LOG.info("seeded {}", areaId);
                 tx.executeWithoutResult(s -> areaAdvance.refreshQueue(areaId));
             }
         };

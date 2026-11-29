@@ -34,7 +34,7 @@ import jakarta.annotation.PreDestroy;
 @Component
 public class TurnFeed {
 
-    private static final Logger log = LoggerFactory.getLogger(TurnFeed.class);
+    private static final Logger LOG = LoggerFactory.getLogger(TurnFeed.class);
 
     private final AreaRegistry areaRegistry;
     private final WorldClient worldClient;
@@ -113,7 +113,7 @@ public class TurnFeed {
         try {
             up = worldClient.area(area, c.token).get("activeEntity");
         } catch (RuntimeException e) {
-            log.warn("turn feed of {}: could not read {}: {}", c.id(), area, e.toString());
+            LOG.warn("turn feed of {}: could not read {}: {}", c.id(), area, e.toString());
             return;
         }
         if (up != null && up.isObject() && TurnFrames.controls(up.path("controller"), c)) {
@@ -126,7 +126,7 @@ public class TurnFeed {
         try {
             areas = worldClient.areas(c.token);
         } catch (RuntimeException e) {
-            log.warn("turn feed of {}: could not list the areas: {}", c.id(), e.toString());
+            LOG.warn("turn feed of {}: could not list the areas: {}", c.id(), e.toString());
             error(c, "could not list areas");
             return;
         }
@@ -147,7 +147,7 @@ public class TurnFeed {
             areaRegistry.subscribe(c, area);
         } catch (RuntimeException e) {
             c.fedAreas.remove(area);
-            log.warn("turn feed of {}: could not join {}: {}", c.id(), area, e.toString());
+            LOG.warn("turn feed of {}: could not join {}: {}", c.id(), area, e.toString());
             error(c, "could not load area " + area);
         }
     }

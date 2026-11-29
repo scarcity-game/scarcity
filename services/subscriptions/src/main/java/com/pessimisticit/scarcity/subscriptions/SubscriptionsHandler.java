@@ -31,7 +31,7 @@ import com.pessimisticit.scarcity.world.model.ResourceKind;
 @Component
 public class SubscriptionsHandler extends TextWebSocketHandler {
 
-    private static final Logger log = LoggerFactory.getLogger(SubscriptionsHandler.class);
+    private static final Logger LOG = LoggerFactory.getLogger(SubscriptionsHandler.class);
 
     private final Map<String, Client> clients;
     private final SubscriptionsProperties subscriptionsProperties;
@@ -95,7 +95,7 @@ public class SubscriptionsHandler extends TextWebSocketHandler {
                 default -> error(c, "unknown type");
             }
         } catch (RuntimeException e) {
-            log.warn("frame handling failed for {}", c.id(), e);
+            LOG.warn("frame handling failed for {}", c.id(), e);
             error(c, "internal error");
         }
     }
@@ -110,7 +110,7 @@ public class SubscriptionsHandler extends TextWebSocketHandler {
         try {
             jwt = jwtDecoder.decode(t.asText());
         } catch (JwtException | IllegalArgumentException e) {
-            log.debug("rejected token for {}: {}", c.id(), e.toString());
+            LOG.debug("rejected token for {}: {}", c.id(), e.toString());
             c.close(Client.CLOSE_UNAUTHORIZED, "invalid token");
             return;
         }
@@ -159,7 +159,7 @@ public class SubscriptionsHandler extends TextWebSocketHandler {
                 default -> error(c, "could not load area: world answered " + e.status());
             }
         } catch (RestClientException e) {
-            log.warn("world unreachable while subscribing {} to {}: {}", c.id(), area, e.toString());
+            LOG.warn("world unreachable while subscribing {} to {}: {}", c.id(), area, e.toString());
             error(c, "could not load area: world unavailable");
         }
     }
@@ -203,7 +203,7 @@ public class SubscriptionsHandler extends TextWebSocketHandler {
 
     @Override
     public void handleTransportError(WebSocketSession session, Throwable exception) {
-        log.debug("transport error on {}: {}", session.getId(), exception.toString());
+        LOG.debug("transport error on {}: {}", session.getId(), exception.toString());
     }
 
     private JsonNode parse(String payload) {

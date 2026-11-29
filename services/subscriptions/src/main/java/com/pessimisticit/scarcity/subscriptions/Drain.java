@@ -24,7 +24,7 @@ import org.springframework.stereotype.Component;
 @Component
 class Drain implements SmartLifecycle {
 
-    private static final Logger log = LoggerFactory.getLogger(Drain.class);
+    private static final Logger LOG = LoggerFactory.getLogger(Drain.class);
 
     private final SubscriptionsHandler subscriptionsHandler;
     private final SubscriptionsProperties subscriptionsProperties;
@@ -53,7 +53,7 @@ class Drain implements SmartLifecycle {
         sleep(subscriptionsProperties.drainDelay());
         List<Client> open = new ArrayList<>(subscriptionsHandler.clients());
         Collections.shuffle(open, ThreadLocalRandom.current());
-        log.info("draining {} socket(s) over {}", open.size(), subscriptionsProperties.drainWindow());
+        LOG.info("draining {} socket(s) over {}", open.size(), subscriptionsProperties.drainWindow());
         long gap = open.isEmpty() ? 0 : subscriptionsProperties.drainWindow().toNanos() / open.size();
         for (Client c : open) {
             c.close(Client.CLOSE_RESTART, "draining");
