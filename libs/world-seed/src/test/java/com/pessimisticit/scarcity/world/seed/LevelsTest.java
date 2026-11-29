@@ -90,8 +90,7 @@ class LevelsTest {
         Set<Object> rounds = new HashSet<>();
         for (int seed = 0; seed < 60; seed++) {
             Levels.Level level = Levels.make(0, new SplittableRandom(seed));
-            Map<String, Draw> byName = new HashMap<>();
-            level.draws().forEach(d -> byName.put(d.name(), d.draw()));
+            Map<String, Draw> byName = drawsByName(level);
             if (!"voronoi".equals(level.tessellation().get("type"))) {
                 assertThat(byName).doesNotContainKey("level.relaxations");
                 continue;
@@ -109,8 +108,7 @@ class LevelsTest {
     void theMouseIsAsDrawn() {
         for (int seed = 0; seed < 50; seed++) {
             Levels.Level level = Levels.make(0, new SplittableRandom(seed));
-            Map<String, Draw> byName = new HashMap<>();
-            level.draws().forEach(d -> byName.put(d.name(), d.draw()));
+            Map<String, Draw> byName = drawsByName(level);
             Draw.Gaussian radius = (Draw.Gaussian) byName.get("mouse.radius");
             Draw.Gaussian mass = (Draw.Gaussian) byName.get("mouse.mass");
             assertThat(level.mouse().radius()).isEqualTo(radius.value()).isPositive();
@@ -155,8 +153,7 @@ class LevelsTest {
     void theStairsMassesAreVariedAroundThePrototypes() {
         for (int seed = 0; seed < 30; seed++) {
             Levels.Level level = Levels.make(1, new SplittableRandom(seed));
-            Map<String, Draw> byName = new HashMap<>();
-            level.draws().forEach(d -> byName.put(d.name(), d.draw()));
+            Map<String, Draw> byName = drawsByName(level);
             Draw.Gaussian up = (Draw.Gaussian) byName.get("stairs.up.mass");
             Draw.Gaussian down = (Draw.Gaussian) byName.get("stairs.down.mass");
             assertThat(up.mean()).isEqualTo(Prototypes.get("stairs-up").mass());
@@ -187,6 +184,13 @@ class LevelsTest {
             assertThat(TestArea.mouse(i).mass()).isEqualTo(20.0);
             assertThat(TestArea.mouse(i).speed()).isEqualTo(0.5);
         }
+    }
+
+    /** The level's draws by name, for the tests that read one draw's value. */
+    private static Map<String, Draw> drawsByName(Levels.Level level) {
+        Map<String, Draw> byName = new HashMap<>();
+        level.draws().forEach(d -> byName.put(d.name(), d.draw()));
+        return byName;
     }
 
     private static void assertClear(Levels.Level level, Position p, double radius, String what) {
