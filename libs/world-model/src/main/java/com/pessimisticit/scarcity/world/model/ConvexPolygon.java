@@ -1,6 +1,7 @@
 package com.pessimisticit.scarcity.world.model;
 
 import java.util.HashSet;
+import com.pessimisticit.scarcity.world.model.mesh.Plane;
 import java.util.List;
 
 /**
@@ -40,19 +41,7 @@ final class ConvexPolygon {
 
     /** The centre of mass of the enclosed area (the polygon must have passed {@link #check}). */
     static Position centroid(List<Position> vertices) {
-        Position origin = vertices.get(0);
-        double twiceArea = 0.0;
-        double cx = 0.0;
-        double cy = 0.0;
-        for (int i = 1; i < vertices.size() - 1; i++) {
-            Position a = vertices.get(i);
-            Position b = vertices.get(i + 1);
-            double cross = cross(origin, a, b);
-            twiceArea += cross;
-            cx += cross * (origin.x() + a.x() + b.x());
-            cy += cross * (origin.y() + a.y() + b.y());
-        }
-        return new Position(cx / (3.0 * twiceArea), cy / (3.0 * twiceArea));
+        return Plane.centroid(vertices);
     }
 
     /** Every vertex is on the left of, or on, the edge from vertex {@code i} to the next: that is convex and counter-clockwise. */
