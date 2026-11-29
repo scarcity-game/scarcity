@@ -68,13 +68,24 @@ public class World {
 
     /**
      * The entities in the area {@code id} now: {@code GET /api/world/resources/{id}/children?type=entity},
-     * the first {@value #PAGE} of them (a level holds a handful).
+     * all pages until {@code total} are read (a level holds a handful).
      */
     public List<Entity> entities(String id) {
-        JsonNode body = http.get().uri("/api/world/resources/{id}/children?type=entity&size={size}", id, PAGE)
-                .exchange((request, response) -> read(response.getStatusCode().value(), response.getBody()));
         List<Entity> entities = new ArrayList<>();
-        body.path("items").forEach(item -> entities.add(WorldJson.fromJson(item, Entity.class)));
+        int page = 0;
+        while (true) {
+            final int currentPage = page;
+            JsonNode body = http.get().uri(uri -> uri.path("/api/world/resources/{id}/children")
+                    .queryParam("type", "entity").queryParam("size", PAGE).queryParam("page", currentPage)
+                    .build(id))
+                    .exchange((request, response) -> read(response.getStatusCode().value(), response.getBody()));
+            body.path("items").forEach(item -> entities.add(WorldJson.fromJson(item, Entity.class)));
+            int total = body.path("total").asInt();
+            if (entities.size() >= total) {
+                break;
+            }
+            page++;
+        }
         return List.copyOf(entities);
     }
 

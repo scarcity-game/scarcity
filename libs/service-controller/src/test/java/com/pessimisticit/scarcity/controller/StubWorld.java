@@ -40,7 +40,7 @@ public final class StubWorld implements AutoCloseable {
 
     /** One request: what came in and when, and when the answer went out. */
     public record Request(String method, String path, Map<String, List<String>> headers, String body,
-            Instant received, Instant answered) {
+            Instant received, Instant answered, String queryString) {
 
         public String header(String name) {
             return headers.entrySet().stream().filter(e -> e.getKey().equalsIgnoreCase(name))
@@ -152,16 +152,32 @@ public final class StubWorld implements AutoCloseable {
     private void resource(HttpExchange ex) throws IOException {
         String id = ex.getRequestURI().getPath().substring("/api/world/resources/".length());
         if (id.endsWith(CHILDREN)) {
-            answer(ex, page(id.substring(0, id.length() - CHILDREN.length())));
+            String area = id.substring(0, id.length() - CHILDREN.length());
+            String query = ex.getRequestURI().getQuery();
+            int page = 0;
+            int size = 200;
+            if (query != null) {
+                for (String param : query.split("&")) {
+                    if (param.startsWith("page=")) {
+                        page = Integer.parseInt(param.substring(5));
+                    } else if (param.startsWith("size=")) {
+                        size = Integer.parseInt(param.substring(5));
+                    }
+                }
+            }
+            answer(ex, page(area, page, size));
             return;
         }
         answer(ex, entities.getOrDefault(id, Answer.error(404, "no resource " + id)));
     }
 
-    private Answer page(String area) {
+    private Answer page(String area, int page, int size) {
         List<String> ids = children.getOrDefault(area, List.of());
-        String items = String.join(",", ids.stream().map(i -> entities.get(i).body()).toList());
-        return Answer.ok("{\"items\":[" + items + "],\"page\":0,\"size\":200,\"total\":" + ids.size() + "}");
+        int from = page * size;
+        int to = Math.min(from + size, ids.size());
+        List<String> pageIds = ids.subList(from, to);
+        String items = String.join(",", pageIds.stream().map(i -> entities.get(i).body()).toList());
+        return Answer.ok("{\"items\":[" + items + "],\"page\":" + page + ",\"size\":" + size + ",\"total\":" + ids.size() + "}");
     }
 
     private void token(HttpExchange ex) throws IOException {
@@ -191,8 +207,9 @@ public final class StubWorld implements AutoCloseable {
         byte[] bytes = answer.body().getBytes(StandardCharsets.UTF_8);
         ex.getResponseHeaders().add("Content-Type", "application/json");
         Instant answered = Instant.now();
+        String query = ex.getRequestURI().getQuery();
         requests.add(new Request(ex.getRequestMethod(), ex.getRequestURI().getPath(),
-                Map.copyOf(ex.getRequestHeaders()), requestBody, received, answered));
+                Map.copyOf(ex.getRequestHeaders()), requestBody, received, answered, query));
         ex.sendResponseHeaders(answer.status(), bytes.length == 0 ? -1 : bytes.length);
         if (bytes.length > 0) {
             ex.getResponseBody().write(bytes);
