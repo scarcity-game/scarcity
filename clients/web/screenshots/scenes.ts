@@ -246,6 +246,14 @@ async function noDens(page: Page): Promise<void> {
   await page.getByRole('alert').getByText('Choose at least one den.').waitFor();
 }
 
+// Keyboard focus (#565): a key press first, so the browser matches :focus-visible.
+async function focusMark(page: Page, id: string, select: boolean): Promise<void> {
+  const target = mark(page, id);
+  if (select) await target.click();
+  await page.keyboard.press('Shift');
+  await target.focus();
+}
+
 export const scenes: Scene[] = [
   {
     name: 'preferences-general',
@@ -289,6 +297,8 @@ export const scenes: Scene[] = [
     title: 'Arena',
     show: failedRequest,
   },
+  { name: 'focused', show: (page) => focusMark(page, MOUSE, false) },
+  { name: 'focused-selected', show: (page) => focusMark(page, MOUSE, true) },
   { name: 'selected', show: (page) => mark(page, MOUSE).click() },
   { name: 'select-mouse-centre', show: pressMouseCentre },
   { name: 'stairs-selected', show: (page) => stairsSelected(page, STAIRS, 'link') },
