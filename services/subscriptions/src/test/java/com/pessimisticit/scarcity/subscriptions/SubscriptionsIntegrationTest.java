@@ -71,6 +71,14 @@ class SubscriptionsIntegrationTest {
                 HttpResponse.BodyHandlers.ofString());
     }
 
+    WsClient subscribedAuthed(String area, long version, Map<String, Long> kids) throws Exception {
+        WORLD.area(area, version, kids);
+        WsClient s = authed();
+        s.send("{\"type\":\"subscribe\",\"area\":\"" + area + "\"}");
+        s.awaitType("checksum");
+        return s;
+    }
+
     WsClient authed() throws Exception {
         WsClient c = WsClient.connect(port);
         c.auth(TestSupport.validToken());
@@ -493,10 +501,7 @@ class SubscriptionsIntegrationTest {
     @Test
     void deletedChangeForAnUnknownResourceIsHarmless() throws Exception {
         String a = areaId(180);
-        WORLD.area(a, 1, Map.of(entityId(181), 1L));
-        WsClient s = authed();
-        s.send("{\"type\":\"subscribe\",\"area\":\"" + a + "\"}");
-        s.awaitType("checksum");
+        WsClient s = subscribedAuthed(a, 1, Map.of(entityId(181), 1L));
         publishChanges(a, ChangeBatch.Change.deleted(entityId(182), ResourceKind.ENTITY));
         publish(a, entityId(181), 2, 1.0);
         assertThat(checksumOf(s, Map.of(a, 1L, entityId(181), 2L))).isNotNull();
@@ -505,10 +510,7 @@ class SubscriptionsIntegrationTest {
     @Test
     void createThenDeleteInSuccessiveBatchesLeavesNoEntry() throws Exception {
         String a = areaId(183);
-        WORLD.area(a, 1, Map.of(entityId(184), 1L));
-        WsClient s = authed();
-        s.send("{\"type\":\"subscribe\",\"area\":\"" + a + "\"}");
-        s.awaitType("checksum");
+        WsClient s = subscribedAuthed(a, 1, Map.of(entityId(184), 1L));
         publish(a, entityId(185), 1, 1.0);
         publishChanges(a, ChangeBatch.Change.deleted(entityId(185), ResourceKind.ENTITY));
         publish(a, entityId(184), 2, 1.0);
