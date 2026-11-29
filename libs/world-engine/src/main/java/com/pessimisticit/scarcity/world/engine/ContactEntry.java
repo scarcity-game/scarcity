@@ -1,0 +1,36 @@
+package com.pessimisticit.scarcity.world.engine;
+
+import tools.jackson.databind.node.ObjectNode;
+import com.pessimisticit.scarcity.world.model.rules.MessageType;
+
+/** A moving entity touched something (docs/log.md, "contact"). */
+public final class ContactEntry extends LogEntry {
+
+    private final String entity;
+    private final ObjectNode result;
+
+    ContactEntry(Head head, String entity, ObjectNode result) {
+        super(head, MessageType.MOVEMENT.tag());
+        this.entity = entity;
+        this.result = copy(result);
+    }
+
+    @Override
+    public Kind kind() {
+        return Kind.CONTACT;
+    }
+
+    @Override
+    public String resource() {
+        return entity;
+    }
+
+    public ObjectNode result() {
+        return copy(result);
+    }
+
+    @Override
+    void writeBody(ObjectNode node) {
+        putJson(node, "result", result);
+    }
+}

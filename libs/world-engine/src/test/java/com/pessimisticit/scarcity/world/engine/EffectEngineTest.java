@@ -201,7 +201,7 @@ class EffectEngineTest {
         store.put(RAT, store.state(RAT).withDamageable(true).withHp(5.0));
         AdvanceResult r = store.advance(Room.intent(at("strike", RAT)), new ScriptedRandom().normal(0.0));
 
-        LogEntry damage = r.log().get(2);
+        EffectEntry damage = Entries.as(r.log().get(2), EffectEntry.class);
         assertThat(damage.loggedEffect().type()).isEqualTo("damage");
         assertThat(damage.changes()).singleElement().satisfies(c -> {
             assertThat(c.id()).isEqualTo(RAT);
@@ -210,8 +210,8 @@ class EffectEngineTest {
             assertThat(hit.actionInProgress().type()).isEqualTo("wait");
             assertThat(hit.actionInProgress().end()).isEqualTo(11.0);
         });
-        assertThat(r.log()).noneMatch(e -> e.kind() == Kind.ACTION_END && e.time() == 11.0 && RAT.equals(e.resource())
-                && e.actionInProgress().seq() == null);
+        assertThat(Entries.of(r.log(), ActionEndEntry.class, RAT))
+                .noneMatch(e -> e.time() == 11.0 && e.actionInProgress().seq() == null);
     }
 
     @Test
@@ -220,10 +220,9 @@ class EffectEngineTest {
         store.put(RAT, store.state(RAT).withDamageable(true).withHp(5.0));
         AdvanceResult r = store.advance(Room.intent(at("strike", RAT)), new ScriptedRandom().normal(0.0));
 
-        LogEntry damage = r.log().get(2);
-        assertThat(damage.actedUpon()).containsExactly(new LogEntry.ActedUpon(RAT, true));
-        LogEntry interrupted = r.log().stream().filter(e -> e.kind() == Kind.ACTION_INTERRUPTED).findFirst()
-                .orElseThrow();
+        EffectEntry damage = Entries.as(r.log().get(2), EffectEntry.class);
+        assertThat(damage.actedUpon()).containsExactly(new EffectEntry.ActedUpon(RAT, true));
+        ActionInterruptedEntry interrupted = Entries.of(r.log(), ActionInterruptedEntry.class).getFirst();
         assertThat(interrupted.resource()).isEqualTo(RAT);
         assertThat(interrupted.cause()).isEqualTo(damage.seq());
         assertThat(interrupted.time()).isEqualTo(10.0);
@@ -241,7 +240,7 @@ class EffectEngineTest {
                         Timing.START, null, null)));
         AdvanceResult r = store.advance(Room.intent(at("strike", RAT)), new ScriptedRandom().normal(0.0));
 
-        assertThat(r.log().get(2).actedUpon()).containsExactly(new LogEntry.ActedUpon(RAT, false));
+        assertThat(Entries.as(r.log().get(2), EffectEntry.class).actedUpon()).containsExactly(new EffectEntry.ActedUpon(RAT, false));
         assertThat(r.log()).noneMatch(e -> e.kind() == Kind.ACTION_INTERRUPTED);
         assertThat(r.log()).anyMatch(e -> e.kind() == Kind.ACTION_END && RAT.equals(e.resource()));
     }
@@ -254,7 +253,7 @@ class EffectEngineTest {
         assertThat(r.log()).extracting(LogEntry::kind).containsExactly(Kind.INTENT, Kind.ACTION_START,
                 Kind.EFFECT, Kind.EFFECT, Kind.ACTION_CANCELLED, Kind.ACTION_END);
         LogEntry destroy = r.log().get(3);
-        LogEntry cancelled = r.log().get(4);
+        ActionCancelledEntry cancelled = Entries.as(r.log().get(4), ActionCancelledEntry.class);
         assertThat(cancelled.cause()).isEqualTo(destroy.seq());
         assertThat(cancelled.resource()).isEqualTo(RAT);
         assertThat(cancelled.actionInProgress().end()).isEqualTo(11.0);
@@ -268,7 +267,7 @@ class EffectEngineTest {
         Store store = store();
         AdvanceResult r = store.advance(Room.intent(at("smite", PILLAR)), new ScriptedRandom().normal(0.0));
 
-        LogEntry damage = r.log().get(2);
+        EffectEntry damage = Entries.as(r.log().get(2), EffectEntry.class);
         assertThat(damage.loggedEffect().type()).isEqualTo("damage");
         assertThat(damage.changes()).singleElement().satisfies(c -> {
             assertThat(c.id()).isEqualTo(PILLAR);

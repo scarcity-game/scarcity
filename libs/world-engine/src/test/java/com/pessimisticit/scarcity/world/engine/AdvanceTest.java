@@ -33,8 +33,8 @@ class AdvanceTest {
 
         assertThat(r.area().time()).isEqualTo(12.0);
         assertThat(kinds(r)).containsExactly(Kind.INTENT, Kind.ACTION_START, Kind.ACTION_END);
-        LogEntry intent = r.log().get(0);
-        LogEntry start = r.log().get(1);
+        IntentEntry intent = Entries.as(r.log().get(0), IntentEntry.class);
+        ActionStartEntry start = Entries.as(r.log().get(1), ActionStartEntry.class);
         LogEntry end = r.log().get(2);
         assertThat(intent.controller()).isEqualTo(Room.ORBITAL);
         assertThat(intent.actionSpec()).isEqualTo(Room.waitFor(2.0));
@@ -55,7 +55,7 @@ class AdvanceTest {
 
         assertThat(r.area().time()).isEqualTo(12.0);
         assertThat(store.state(ORBITER).position().x()).isEqualTo(9.0);
-        assertThat(r.log().getLast().result()).isEqualTo(Room.object("""
+        assertThat(Entries.as(r.log().getLast(), ActionEndEntry.class).result()).isEqualTo(Room.object("""
                 {"to":{"x":9.0,"y":4.0},"reached":true,"stoppedAt":{"x":9.0,"y":4.0}}"""));
     }
 
@@ -64,8 +64,7 @@ class AdvanceTest {
         Store store = room(Room.rat(Room.repeatWait(0.3)));
         AdvanceResult r = store.advance(Room.intent(Room.waitFor(1.0)), new ScriptedRandom());
 
-        List<LogEntry> ratStarts = r.log().stream()
-                .filter(e -> e.kind() == Kind.ACTION_START && RAT.equals(e.resource())).toList();
+        List<ActionStartEntry> ratStarts = Entries.of(r.log(), ActionStartEntry.class, RAT);
         assertThat(ratStarts).hasSize(4);
         for (int i = 1; i < ratStarts.size(); i++) {
             ActionInProgress before = ratStarts.get(i - 1).actionInProgress();
@@ -87,8 +86,7 @@ class AdvanceTest {
         ScriptedRandom rng = new ScriptedRandom().uniform(0.1, 0.9, 0.2, 0.3);
         AdvanceResult r = store.advance(Room.intent(Room.waitFor(2.0)), rng);
 
-        List<LogEntry> ratStarts = r.log().stream()
-                .filter(e -> e.kind() == Kind.ACTION_START && RAT.equals(e.resource())).toList();
+        List<ActionStartEntry> ratStarts = Entries.of(r.log(), ActionStartEntry.class, RAT);
         assertThat(ratStarts).extracting(e -> e.actionInProgress().start()).containsExactly(10.0, 10.5, 11.5, 12.0);
         assertThat(ratStarts.getFirst().draws()).containsExactly(
                 new LoggedDraw("behaviour", new Draw.Categorical(List.of(1.0, 3.0), 0.1, 0)));

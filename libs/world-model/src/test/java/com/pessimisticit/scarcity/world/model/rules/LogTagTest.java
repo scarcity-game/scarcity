@@ -31,10 +31,10 @@ class LogTagTest {
 
     @Test
     void aLevelIsFrom0To11() {
-        assertThat(new LogTag("x", 0).level()).isZero();
-        assertThat(new LogTag("x", 11).level()).isEqualTo(11);
-        assertThatThrownBy(() -> new LogTag("x", 12)).hasMessageContaining("level");
-        assertThatThrownBy(() -> new LogTag("x", -1)).hasMessageContaining("level");
+        assertThat(new LogTag(MessageType.EVENT, 0).level()).isZero();
+        assertThat(new LogTag(MessageType.EVENT, 11).level()).isEqualTo(11);
+        assertThatThrownBy(() -> new LogTag(MessageType.EVENT, 12)).hasMessageContaining("level");
+        assertThatThrownBy(() -> new LogTag(MessageType.EVENT, -1)).hasMessageContaining("level");
     }
 
     @Test
@@ -47,30 +47,39 @@ class LogTagTest {
 
     @Test
     void damageIsLevel5BetweenMobsAnd7WhenAUsersEntityIsHitOrHits() {
-        assertThat(Damage.INSTANCE.logTag(HIT_PILLAR, servicePlayed(), ORBITER)).isEqualTo(new LogTag("damage", 5));
-        assertThat(Damage.INSTANCE.logTag(HIT_PILLAR, played(PILLAR), ORBITER)).isEqualTo(new LogTag("damage", 7));
-        assertThat(Damage.INSTANCE.logTag(HIT_PILLAR, played(ORBITER), ORBITER)).isEqualTo(new LogTag("damage", 7));
+        assertThat(Damage.INSTANCE.logTag(HIT_PILLAR, servicePlayed(), ORBITER)).isEqualTo(new LogTag(MessageType.DAMAGE, 5));
+        assertThat(Damage.INSTANCE.logTag(HIT_PILLAR, played(PILLAR), ORBITER)).isEqualTo(new LogTag(MessageType.DAMAGE, 7));
+        assertThat(Damage.INSTANCE.logTag(HIT_PILLAR, played(ORBITER), ORBITER)).isEqualTo(new LogTag(MessageType.DAMAGE, 7));
     }
 
     @Test
     void destroyingSomethingWithHpIsADeath() {
         Destroy.Params pillar = new Destroy.Params(PILLAR);
-        assertThat(Destroy.INSTANCE.logTag(pillar, servicePlayed(), ORBITER)).isEqualTo(new LogTag("death", 6));
-        assertThat(Destroy.INSTANCE.logTag(pillar, played(PILLAR), ORBITER)).isEqualTo(new LogTag("death", 9));
+        assertThat(Destroy.INSTANCE.logTag(pillar, servicePlayed(), ORBITER)).isEqualTo(new LogTag(MessageType.DEATH, 6));
+        assertThat(Destroy.INSTANCE.logTag(pillar, played(PILLAR), ORBITER)).isEqualTo(new LogTag(MessageType.DEATH, 9));
         assertThat(Destroy.INSTANCE.logTag(new Destroy.Params(ORBITER), servicePlayed(), ORBITER))
-                .isEqualTo(LogTag.EVENT);
+                .isEqualTo(MessageType.EVENT.tag());
     }
 
     @Test
     void movementIsLevel3AndItsProgressLevel1() {
         Step step = Step.INSTANCE;
         Step.Params params = new Step.Params(new Position(1.0, 1.0));
-        assertThat(step.logTag(params, ORBITER, servicePlayed())).isEqualTo(new LogTag("movement", 3));
-        assertThat(step.logTag(params, ORBITER, servicePlayed()).progress()).isEqualTo(new LogTag("movement", 1));
+        assertThat(step.logTag(params, ORBITER, servicePlayed())).isEqualTo(new LogTag(MessageType.MOVEMENT, 3));
+        assertThat(step.logTag(params, ORBITER, servicePlayed()).progress()).isEqualTo(new LogTag(MessageType.MOVEMENT, 1));
+    }
+
+    @Test
+    void everyAreaLogTypeIsAGameMessageNamedInLowerCase() {
+        assertThat(MessageType.values()).allMatch(t -> t.category() == MessageCategory.GAME);
+        assertThat(MessageType.values()).extracting(MessageType::wire).containsExactly(
+                "event", "movement", "wait", "intent", "turn", "snapshot", "attack", "damage", "death");
+        assertThat(MessageType.values()).extracting(t -> t.tag().level()).containsExactly(2, 3, 1, 4, 0, 0, 5, 5, 6);
+        assertThat(MessageCategory.OOC.wire()).isEqualTo("ooc");
     }
 
     @Test
     void anUntaggedRuleIsAnEvent() {
-        assertThat(Create.INSTANCE.logTag(null, servicePlayed(), ORBITER)).isEqualTo(LogTag.EVENT);
+        assertThat(Create.INSTANCE.logTag(null, servicePlayed(), ORBITER)).isEqualTo(MessageType.EVENT.tag());
     }
 }

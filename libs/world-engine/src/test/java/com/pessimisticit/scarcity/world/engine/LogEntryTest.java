@@ -43,7 +43,7 @@ class LogEntryTest {
         AdvanceResult r = Engine.advance(example().snapshot(), Room.intent(Room.throwAt(5.0, 4.0, 0.1)),
                 new ScriptedRandom().normal(0.0, 0.0, 0.0, 0.4).uniform(0.1), 20, Catalogue.standard());
 
-        assertThat(r.log()).extracting(e -> e.kind().wire() + " " + e.logTag().type() + " " + e.logTag().level())
+        assertThat(r.log()).extracting(e -> e.kind().wire() + " " + e.logTag().type().wire() + " " + e.logTag().level())
                 .containsExactly(
                         "intent intent 4",
                         "action-start attack 5", // the throw
@@ -91,7 +91,7 @@ class LogEntryTest {
     @Test
     void aSnapshotListsTheAreaAndEveryEntityWithItsVersion() {
         AreaSnapshot snapshot = example().snapshot();
-        LogEntry entry = LogEntry.snapshot(19, snapshot);
+        LogEntry entry = new SnapshotEntry(19, snapshot);
 
         assertThat(entry.kind()).isEqualTo(LogEntry.Kind.SNAPSHOT);
         assertThat(entry.root()).isEqualTo(19);

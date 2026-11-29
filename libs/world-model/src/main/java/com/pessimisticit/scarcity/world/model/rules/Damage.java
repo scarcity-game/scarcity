@@ -58,7 +58,7 @@ public final class Damage implements Effect<Damage.Params> {
 
     @Override
     public LogTag logTag(Params params, AreaView areaView, String source) {
-        return LogTag.involving("damage", LogTag.ATTACK_LEVEL, LogTag.PLAYED_ATTACK_LEVEL, areaView, params.target(), source);
+        return MessageType.DAMAGE.involving(areaView, params.target(), source);
     }
 
     @Override

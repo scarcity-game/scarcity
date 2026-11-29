@@ -57,7 +57,7 @@ public final class Fly implements Action<Fly.Params> {
 
     @Override
     public LogTag logTag(Params params, String self, AreaView areaView) {
-        return LogTag.MOVEMENT;
+        return MessageType.MOVEMENT.tag();
     }
 
     @Override

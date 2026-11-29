@@ -27,13 +27,13 @@ public final class Destroy implements Effect<Destroy.Params> {
         return Params.class;
     }
 
-    /** A {@code death} when the target is damageable (it has hp), else an {@link LogTag#EVENT}. */
+    /** A {@code death} when the target is damageable (it has hp), else an {@link MessageType#EVENT}. */
     @Override
     public LogTag logTag(Params params, AreaView areaView, String source) {
         if (!areaView.exists(params.target()) || !areaView.peek(params.target()).damageable()) {
-            return LogTag.EVENT;
+            return MessageType.EVENT.tag();
         }
-        return LogTag.involving("death", 6, 9, areaView, params.target());
+        return MessageType.DEATH.involving(areaView, params.target());
     }
 
     @Override

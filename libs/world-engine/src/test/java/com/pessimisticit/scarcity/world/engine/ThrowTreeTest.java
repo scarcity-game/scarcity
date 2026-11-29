@@ -7,7 +7,6 @@ import static com.pessimisticit.scarcity.world.engine.Room.RAT;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 
-import com.pessimisticit.scarcity.world.engine.LogEntry.Kind;
 import com.pessimisticit.scarcity.world.model.ActionInProgress;
 import com.pessimisticit.scarcity.world.model.Draw;
 import com.pessimisticit.scarcity.world.model.Stash;
@@ -37,7 +36,7 @@ class ThrowTreeTest {
     /** {@code seq kind subject <- cause}; the subject is the resource or the effect type. */
     private static List<String> tree(List<LogEntry> log) {
         return log.stream().map(e -> e.seq() + " " + e.kind().wire() + " "
-                + (e.loggedEffect() != null ? e.loggedEffect().type() : name(e.resource())) + " <- " + e.cause()).toList();
+                + (e instanceof EffectEntry effect ? effect.loggedEffect().type() : name(e.resource())) + " <- " + e.cause()).toList();
     }
 
     private static String name(String id) {
@@ -90,7 +89,7 @@ class ThrowTreeTest {
                 new ScriptedRandom().normal(0.0, 0.0, 0.0, 0.4).uniform(0.1));
 
         String pebble = r.log().get(3).changes().getFirst().id();
-        LogEntry settle = r.log().get(9);
+        EffectEntry settle = Entries.as(r.log().get(9), EffectEntry.class);
         String stash = settle.changes().getFirst().id();
         assertThat(r.log().get(3).changes().getFirst()).satisfies(c -> {
             assertThat(c.op()).isEqualTo(LogChange.Op.CREATED);
@@ -127,10 +126,9 @@ class ThrowTreeTest {
 
         AdvanceResult r = store.advance(Room.intent(Room.throwAt(5.0, 4.0, 0.1)),
                 new ScriptedRandom().normal(0.0, 0.0, 0.0, 0.4).uniform(0.1));
-        LogEntry settle = r.log().stream().filter(e -> e.loggedEffect() != null
-                && e.loggedEffect().type().equals("settle")).findFirst().orElseThrow();
+        EffectEntry settle = Entries.effects(r.log(), "settle").getFirst();
         assertThat(settle.result().get("newStash").asBoolean()).isFalse();
-        LogEntry stack = r.log().get(r.log().indexOf(settle) + 1);
+        EffectEntry stack = Entries.as(r.log().get(r.log().indexOf(settle) + 1), EffectEntry.class);
         assertThat(stack.loggedEffect().type()).isEqualTo("stack");
         assertThat(stack.result().get("massAfter").asDouble()).isEqualTo(60.0);
         assertThat(r.created()).isEmpty();
@@ -153,7 +151,7 @@ class ThrowTreeTest {
                 new ScriptedRandom().normal(10.0, 0.0, 0.0).uniform(0.9));
 
         // The pebble hits a wall, which has no hp: the damage is skipped.
-        assertThat(r.log()).filteredOn(e -> e.loggedEffect() != null && e.loggedEffect().type().equals("damage"))
+        assertThat(Entries.effects(r.log(), "damage"))
                 .singleElement().satisfies(e -> {
                     assertThat(Room.walls()).containsKey(e.loggedEffect().params().get("target").asString());
                     assertThat(e.result().get("skipped").asString()).isEqualTo("no hp");
@@ -166,7 +164,7 @@ class ThrowTreeTest {
             assertThat(item.count()).isEqualTo(1.0);
             assertThat(item.mass()).isEqualTo(30.0);
         });
-        assertThat(r.log()).noneMatch(e -> e.actionInProgress() != null && e.actionInProgress().type().equals("decay"));
+        assertThat(Entries.of(r.log(), ActionEntry.class)).noneMatch(e -> e.actionInProgress().type().equals("decay"));
     }
 
     private static Draw.Gaussian varied(double value) {

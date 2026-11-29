@@ -9,7 +9,8 @@ import com.pessimisticit.scarcity.world.engine.AreaSnapshot;
 import com.pessimisticit.scarcity.world.engine.Engine;
 import com.pessimisticit.scarcity.world.engine.Intent;
 import com.pessimisticit.scarcity.world.engine.IntentRejected;
-import com.pessimisticit.scarcity.world.engine.LogEntry;
+import com.pessimisticit.scarcity.world.engine.ActionStartEntry;
+import com.pessimisticit.scarcity.world.engine.EffectEntry;
 import com.pessimisticit.scarcity.world.engine.LoggedDraw;
 import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.Attributes;
@@ -23,6 +24,7 @@ import com.pessimisticit.scarcity.world.model.Turn;
 import com.pessimisticit.scarcity.world.model.WorldJson;
 import com.pessimisticit.scarcity.world.model.rules.Catalogue;
 import com.pessimisticit.scarcity.world.model.rules.LogTag;
+import com.pessimisticit.scarcity.world.model.rules.MessageType;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
@@ -65,14 +67,15 @@ class StrikeTest {
                 Intent.of(STRIKER, Strike.specFor(TARGET), BRAWLER), rng, 1, CATALOGUE);
     }
 
-    private static Optional<LogEntry> effect(AdvanceResult r, String type) {
-        return r.log().stream().filter(e -> e.loggedEffect() != null && e.loggedEffect().type().equals(type))
-                .findFirst();
+    private static Optional<EffectEntry> effect(AdvanceResult r, String type) {
+        return r.log().stream().filter(EffectEntry.class::isInstance).map(EffectEntry.class::cast)
+                .filter(e -> e.loggedEffect().type().equals(type)).findFirst();
     }
 
-    private static LogEntry strikeStart(AdvanceResult r) {
-        return r.log().stream().filter(e -> STRIKER.equals(e.resource()) && e.kind() == LogEntry.Kind.ACTION_START
-                && e.actionInProgress().type().equals(Strike.NAME)).findFirst().orElseThrow();
+    private static ActionStartEntry strikeStart(AdvanceResult r) {
+        return r.log().stream().filter(ActionStartEntry.class::isInstance).map(ActionStartEntry.class::cast)
+                .filter(e -> STRIKER.equals(e.resource()) && e.actionInProgress().type().equals(Strike.NAME))
+                .findFirst().orElseThrow();
     }
 
     @Test
@@ -103,10 +106,10 @@ class StrikeTest {
     void aHitDrawsDamageAroundStrengthAndLogsBothDraws() {
         // hit: 2.0 + 1.0 * 0.5 = 2.5 > 1.5; damage: 4.0 + 0.4 * 1.0 = 4.4
         AdvanceResult r = strike(striker(), target(0.5, 10.0), new ScriptedRandom().normal(0.5, 1.0));
-        LogEntry attack = effect(r, "melee-attack").orElseThrow();
+        EffectEntry attack = effect(r, "melee-attack").orElseThrow();
         assertThat(attack.draws()).containsExactly(new LoggedDraw("hit", new Draw.Gaussian(2.0, 1.0, null, 2.5)));
         assertThat(attack.result()).isEqualTo(WorldJson.toTree(new MeleeAttack.Result(1.5, true)));
-        LogEntry damage = effect(r, "damage").orElseThrow();
+        EffectEntry damage = effect(r, "damage").orElseThrow();
         assertThat(damage.cause()).isEqualTo(attack.seq());
         assertThat(damage.draws()).containsExactly(new LoggedDraw("damage",
                 new Draw.Gaussian(4.0, 0.4, new Draw.Truncate(0.0, Double.MAX_VALUE), 4.4)));
@@ -118,16 +121,16 @@ class StrikeTest {
     void aStrikeIsLevel5BetweenMobsAnd7AtAUsersEntityAndAKillIsADeath() {
         // hit: 2.5 > 1.5; damage 4.4 of 10 hp, then 4.4 of 3 hp: dead
         AdvanceResult mobs = strike(striker(), target(0.5, 10.0), new ScriptedRandom().normal(0.5, 1.0));
-        assertThat(strikeStart(mobs).logTag()).isEqualTo(new LogTag("attack", 5));
-        assertThat(effect(mobs, "melee-attack").orElseThrow().logTag()).isEqualTo(new LogTag("attack", 5));
-        assertThat(effect(mobs, "damage").orElseThrow().logTag()).isEqualTo(new LogTag("damage", 5));
+        assertThat(strikeStart(mobs).logTag()).isEqualTo(new LogTag(MessageType.ATTACK, 5));
+        assertThat(effect(mobs, "melee-attack").orElseThrow().logTag()).isEqualTo(new LogTag(MessageType.ATTACK, 5));
+        assertThat(effect(mobs, "damage").orElseThrow().logTag()).isEqualTo(new LogTag(MessageType.DAMAGE, 5));
 
         Entity played = target(0.5, 3.0).withController(new Controller.User("user-1"));
         AdvanceResult atUser = strike(striker(), played, new ScriptedRandom().normal(0.5, 1.0));
-        assertThat(strikeStart(atUser).logTag()).isEqualTo(new LogTag("attack", 7));
-        assertThat(effect(atUser, "melee-attack").orElseThrow().logTag()).isEqualTo(new LogTag("attack", 7));
-        assertThat(effect(atUser, "damage").orElseThrow().logTag()).isEqualTo(new LogTag("damage", 7));
-        assertThat(effect(atUser, "destroy").orElseThrow().logTag()).isEqualTo(new LogTag("death", 9));
+        assertThat(strikeStart(atUser).logTag()).isEqualTo(new LogTag(MessageType.ATTACK, 7));
+        assertThat(effect(atUser, "melee-attack").orElseThrow().logTag()).isEqualTo(new LogTag(MessageType.ATTACK, 7));
+        assertThat(effect(atUser, "damage").orElseThrow().logTag()).isEqualTo(new LogTag(MessageType.DAMAGE, 7));
+        assertThat(effect(atUser, "destroy").orElseThrow().logTag()).isEqualTo(new LogTag(MessageType.DEATH, 9));
     }
 
     @Test
@@ -152,7 +155,7 @@ class StrikeTest {
     void damageIsNeverBelowZero() {
         // The damage draw's z of -50 would be 4.0 - 20 = -16: rejected, and the next, 0.0, is the damage.
         AdvanceResult r = strike(striker(), target(0.5, 10.0), new ScriptedRandom().normal(1.0, -50.0, 0.0));
-        LogEntry damage = effect(r, "damage").orElseThrow();
+        EffectEntry damage = effect(r, "damage").orElseThrow();
         assertThat(damage.draws().get(0).draw()).isEqualTo(
                 new Draw.Gaussian(4.0, 0.4, new Draw.Truncate(0.0, Double.MAX_VALUE), 4.0));
         assertThat(MeleeAttack.damageRoll(new Attributes(1.0, 0.5, 1.0, 1.0)).min()).isEqualTo(0.0);

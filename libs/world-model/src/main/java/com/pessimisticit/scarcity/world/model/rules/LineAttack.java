@@ -61,7 +61,7 @@ public final class LineAttack implements Effect<LineAttack.Params> {
 
     @Override
     public LogTag logTag(Params params, AreaView areaView, String source) {
-        return LogTag.involving(LogTag.ATTACK, LogTag.ATTACK_LEVEL, LogTag.PLAYED_ATTACK_LEVEL, areaView, params.source());
+        return MessageType.ATTACK.involving(areaView, params.source());
     }
 
     @Override

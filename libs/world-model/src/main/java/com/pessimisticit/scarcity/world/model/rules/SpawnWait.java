@@ -38,7 +38,7 @@ public final class SpawnWait implements Effect<SpawnWait.Params> {
 
     @Override
     public LogTag logTag(Params params, AreaView areaView, String source) {
-        return LogTag.WAIT;
+        return MessageType.WAIT.tag();
     }
 
     @Override

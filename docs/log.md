@@ -131,8 +131,10 @@ Every entry reads as one of the player's messages (`decisions.md`,
 - `level`: an integer from 0 to 11, how much it matters. A client hides the
   messages under a minimum level of the reader's choosing.
 
-Each action and effect type declares its own tag (`logTag` in
-`libs/world-model`), which may look at the area as it is before the entry:
+The types and their levels are one enum, `MessageType` in `libs/world-model`
+(its category, its level, and its level when a user's entity takes part);
+each action and effect type declares its own tag (`logTag`), which may look at
+the area as it is before the entry:
 whether an entity is **played by a user** (its `controller` is
 `{"kind":"user"}`). An action's `action-start`, `action-end`,
 `action-interrupted` and `action-cancelled` carry the action's tag; its

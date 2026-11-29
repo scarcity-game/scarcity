@@ -19,10 +19,10 @@ public interface Effect<P extends Record> {
     /**
      * How the effect's log entry reads among the player's messages (docs/log.md, "Messages"),
      * from the area as it is before the effect runs. {@code source} is the entity whose own action
-     * set the chain off. {@link LogTag#EVENT} by default.
+     * set the chain off. {@link MessageType#EVENT} by default.
      */
     default LogTag logTag(P params, AreaView areaView, String source) {
-        return LogTag.EVENT;
+        return MessageType.EVENT.tag();
     }
 
     /** A call of this effect with {@code params}, to trigger. */

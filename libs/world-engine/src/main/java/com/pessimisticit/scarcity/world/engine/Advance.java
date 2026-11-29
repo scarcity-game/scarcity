@@ -89,7 +89,7 @@ final class Advance {
     /** An admitted intent: its entry, then its action started now and all that follows at once. */
     private void begin(Intent intent, BoundAction<?> bound) {
         long seq = ledger.allocate();
-        ledger.add(LogEntry.intent(new LogEntry.Head(seq, now, null, seq), intent.entity(), intent.controller(),
+        ledger.add(new IntentEntry(new LogEntry.Head(seq, now, null, seq), intent.entity(), intent.controller(),
                 intent.actionSpec(), intent.reported()));
         start(intent.entity(), bound, null, new Work.Origin(now, seq, seq, intent.entity()));
         drain();
@@ -108,7 +108,7 @@ final class Advance {
         double target = until - Arrive.WARM_UP;
         if (now < target) {
             long seq = ledger.allocate();
-            ledger.add(LogEntry.catchUp(new LogEntry.Head(seq, target, null, seq), now, target));
+            ledger.add(new CatchUpEntry(new LogEntry.Head(seq, target, null, seq), now, target));
             now = target;
         }
         AdvanceResult result = finish(null, until);
@@ -192,7 +192,7 @@ final class Advance {
             return Optional.empty();
         }
         long seq = ledger.allocate();
-        ledger.add(LogEntry.queue(new LogEntry.Head(seq, now, null, seq)));
+        ledger.add(new QueueEntry(new LogEntry.Head(seq, now, null, seq)));
         areaRun.setQueue(queue);
         return Optional.of(new AdvanceResult(areaRun.area().withVersion(areaVersion + 1), areaVersion + 1, areaRun.writes(),
                 ledger.finish(areaRun::writtenVersion), List.of(), blocked));
@@ -241,7 +241,7 @@ final class Advance {
         ids.sort(Comparator.naturalOrder());
         long seq = ledger.allocate();
         LogEntry.Head head = new LogEntry.Head(seq, now, null, seq);
-        ledger.add(LogEntry.contact(head, event.id(), forecast.result(event)));
+        ledger.add(new ContactEntry(head, event.id(), forecast.result(event)));
         Work.Origin cause = new Work.Origin(now, seq, seq, null);
         ids.forEach(id -> interrupt(id, cause, false));
         ids.stream().filter(id -> areaRun.peek(id).behaviour() != null).forEach(id -> startBehaviour(id, now));
@@ -290,7 +290,7 @@ final class Advance {
         long seq = ledger.allocate();
         long root = action.seq() == null ? seq : ledger.rootOf(action.seq());
         ObjectNode result = progress.result() == null ? null : WorldJson.toObject(progress.result());
-        ledger.add(LogEntry.actionProgress(bound.logTag(id, areaRun).progress(),
+        ledger.add(new ActionProgressEntry(bound.logTag(id, areaRun).progress(),
                 new LogEntry.Head(seq, now, action.seq(), root), id, logged(after),
                 result, moved));
         if (progress.stopped()) {
@@ -318,7 +318,7 @@ final class Advance {
         Applied applied = changes ? bound.apply(actor(id, state)) : Applied.of(state);
         Entity after = settle(id, applied, action.end());
         LogEntry.Head head = new LogEntry.Head(seq, action.end(), action.seq(), root);
-        ledger.add(LogEntry.actionEnd(bound.logTag(id, areaRun), head, id, logged(action), json(applied), after));
+        ledger.add(new ActionEndEntry(bound.logTag(id, areaRun), head, id, logged(action), json(applied), after));
         schedule(bound.onEnd(actor(id, after)), new Work.Origin(action.end(), seq, root, id));
         drain();
         if (areaRun.exists(id) && areaRun.peek(id).idle() && areaRun.peek(id).behaviour() != null) {
@@ -370,7 +370,7 @@ final class Advance {
         Applied applied = bound.timing() == Timing.START ? bound.apply(actor(id, started)) : Applied.of(started);
         areaRun.put(id, applied.entity());
         List<LoggedDraw> draws = draw == null ? List.of() : List.of(new LoggedDraw("behaviour", draw));
-        ledger.add(LogEntry.actionStart(bound.logTag(id, areaRun),
+        ledger.add(new ActionStartEntry(bound.logTag(id, areaRun),
                 new LogEntry.Head(seq, origin.time(), own ? null : origin.cause(), root),
                 id, logged(action), draws, json(applied), applied.entity()));
         schedule(bound.onStart(actor(id, applied.entity())), new Work.Origin(origin.time(), seq, root, id));
@@ -402,17 +402,17 @@ final class Advance {
         EffectRun ctx = new EffectRun(areaRun, rng, self);
         LogTag logTag = r.call().logTag(areaRun, origin.source());
         r.call().run(ctx);
-        List<LogEntry.ActedUpon> actedUpon = actedUpon(ctx, origin.source());
-        ledger.add(LogEntry.loggedEffect(logTag, new LogEntry.Head(seq, origin.time(), origin.cause(), origin.root()),
+        List<EffectEntry.ActedUpon> actedUpon = actedUpon(ctx, origin.source());
+        ledger.add(new EffectEntry(logTag, new LogEntry.Head(seq, origin.time(), origin.cause(), origin.root()),
                 new LoggedEffect(r.call().type(), r.call().paramsJson()), ctx.loggedResult(), ctx.draws(),
                 ctx.changes(), actedUpon));
         for (EffectRun.Cancelled c : ctx.cancelled()) {
             LogTag cancelledTag = resume(c.entity(), c.actionInProgress()).logTag(c.entity(), areaRun);
-            ledger.add(LogEntry.cancelled(cancelledTag,
+            ledger.add(new ActionCancelledEntry(cancelledTag,
                     new LogEntry.Head(ledger.allocate(), origin.time(), seq, origin.root()),
                     c.entity(), logged(c.actionInProgress())));
         }
-        actedUpon.stream().filter(LogEntry.ActedUpon::interrupted)
+        actedUpon.stream().filter(EffectEntry.ActedUpon::interrupted)
                 .forEach(a -> interrupt(a.resource(), self, true));
         ctx.departures().forEach(areaRun::depart);
         pushAll(ctx.followUps());
@@ -423,12 +423,12 @@ final class Advance {
      * interrupted: not the {@code source}, whose own action set the chain off, and not one in
      * recovery (docs/actions.md, "Interruption").
      */
-    private List<LogEntry.ActedUpon> actedUpon(EffectRun ctx, String source) {
-        List<LogEntry.ActedUpon> acted = new ArrayList<>();
+    private List<EffectEntry.ActedUpon> actedUpon(EffectRun ctx, String source) {
+        List<EffectEntry.ActedUpon> acted = new ArrayList<>();
         for (String id : ctx.actedUpon()) {
             Entity state = areaRun.exists(id) ? areaRun.peek(id) : null;
             if (!id.equals(source) && state != null && state.actionInProgress() != null) {
-                acted.add(new LogEntry.ActedUpon(id, resume(id, state.actionInProgress()).interruptible()));
+                acted.add(new EffectEntry.ActedUpon(id, resume(id, state.actionInProgress()).interruptible()));
             }
         }
         return acted;
@@ -446,7 +446,7 @@ final class Advance {
         Applied applied = bound.interrupt(actor(id, state));
         Entity after = settle(id, applied, cause.time());
         LogEntry.Head head = new LogEntry.Head(ledger.allocate(), cause.time(), cause.cause(), cause.root());
-        ledger.add(LogEntry.actionInterrupted(bound.logTag(id, areaRun), head, id, logged(action.endingAt(cause.time())), json(applied), after));
+        ledger.add(new ActionInterruptedEntry(bound.logTag(id, areaRun), head, id, logged(action.endingAt(cause.time())), json(applied), after));
         if (pickNext && after.behaviour() != null) {
             startBehaviour(id, cause.time());
         }

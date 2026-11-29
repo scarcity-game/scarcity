@@ -38,7 +38,7 @@ public final class Appear implements Effect<Appear.Params> {
 
     @Override
     public LogTag logTag(Params params, AreaView areaView, String source) {
-        return LogTag.MOVEMENT;
+        return MessageType.MOVEMENT.tag();
     }
 
     @Override

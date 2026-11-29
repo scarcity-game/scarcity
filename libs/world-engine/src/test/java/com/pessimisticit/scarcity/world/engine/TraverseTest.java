@@ -105,8 +105,7 @@ class TraverseTest {
         Store store = arriving(0.0, Arrive.WARM_UP);
         AdvanceResult r = store.warmUp(1500.0, new ScriptedRandom()).orElseThrow();
 
-        LogEntry jump = r.log().getFirst();
-        assertThat(jump.kind()).isEqualTo(LogEntry.Kind.CATCH_UP);
+        CatchUpEntry jump = Entries.as(r.log().getFirst(), CatchUpEntry.class);
         assertThat(jump.result().path("from").asDouble()).isEqualTo(0.0);
         assertThat(jump.result().path("to").asDouble()).isEqualTo(1500.0 - Arrive.WARM_UP);
         assertThat(store.area().time()).isEqualTo(1500.0);

@@ -31,7 +31,7 @@ public final class Wait implements Action<Wait.Params> {
 
     @Override
     public LogTag logTag(Params params, String self, AreaView areaView) {
-        return LogTag.WAIT;
+        return MessageType.WAIT.tag();
     }
 
     @Override

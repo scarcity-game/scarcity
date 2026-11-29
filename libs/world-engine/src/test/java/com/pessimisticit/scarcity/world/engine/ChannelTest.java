@@ -26,8 +26,8 @@ class ChannelTest {
         return Room.walled(10.0).put(PILLAR, Room.pillar()).put(ORBITER, Room.orbiter());
     }
 
-    private static List<LogEntry> of(AdvanceResult r, Kind kind, String resource) {
-        return r.log().stream().filter(e -> e.kind() == kind && resource.equals(e.resource())).toList();
+    private static <T extends LogEntry> List<T> of(AdvanceResult r, Class<T> type, String resource) {
+        return Entries.of(r.log(), type, resource);
     }
 
     private static Position at(LogEntry e) {
@@ -39,7 +39,7 @@ class ChannelTest {
         AdvanceResult r = room().advance(Room.intent(Room.stepTo(8.0, 6.0)), new ScriptedRandom());
 
         assertThat(r.log().stream().map(LogEntry::kind)).containsExactly(Kind.INTENT, Kind.ACTION_START, Kind.ACTION_END);
-        assertThat(r.log().get(1).actionInProgress().timing()).isEqualTo(Timing.CHANNEL);
+        assertThat(Entries.as(r.log().get(1), ActionStartEntry.class).actionInProgress().timing()).isEqualTo(Timing.CHANNEL);
         assertThat(r.area().time()).isEqualTo(14.0);
     }
 
@@ -48,15 +48,15 @@ class ChannelTest {
         Store store = room().put(RAT, Room.rat(Room.repeatWait(1.0)));
         AdvanceResult r = store.advance(Room.intent(Room.stepTo(8.0, 6.0)), new ScriptedRandom());
 
-        List<LogEntry> progress = of(r, Kind.ACTION_PROGRESS, ORBITER);
+        List<ActionProgressEntry> progress = of(r, ActionProgressEntry.class, ORBITER);
         assertThat(progress).extracting(LogEntry::time).containsExactly(11.0, 12.0, 13.0);
         assertThat(progress).extracting(ChannelTest::at).containsExactly(
                 new Position(8.0, 4.5), new Position(8.0, 5.0), new Position(8.0, 5.5));
-        LogEntry start = of(r, Kind.ACTION_START, ORBITER).getFirst();
+        ActionStartEntry start = of(r, ActionStartEntry.class, ORBITER).getFirst();
         assertThat(progress).allMatch(e -> e.cause() == start.seq() && e.root() == start.root());
         assertThat(progress.get(1).result()).isEqualTo(Room.object("""
                 {"from":{"x":8.0,"y":4.5},"at":{"x":8.0,"y":5.0},"distance":0.5}"""));
-        assertThat(of(r, Kind.ACTION_END, ORBITER).getFirst().time()).isEqualTo(14.0);
+        assertThat(of(r, ActionEndEntry.class, ORBITER).getFirst().time()).isEqualTo(14.0);
         assertThat(store.state(ORBITER).position()).isEqualTo(new Position(8.0, 6.0));
         assertThat(r.writes().stream().filter(w -> w.id().equals(ORBITER))).hasSize(1);
     }
@@ -75,17 +75,17 @@ class ChannelTest {
         Store store = room().put(RAT, Room.rat(Room.repeatWait(1.0))).put(BLOCKER, mob(6.0, 6.0, 8.0, 6.0));
         AdvanceResult r = store.advance(Room.intent(Room.stepTo(8.0, 6.5)), new ScriptedRandom());
 
-        LogEntry contact = r.log().stream().filter(e -> e.kind() == Kind.CONTACT).findFirst().orElseThrow();
+        ContactEntry contact = Entries.of(r.log(), ContactEntry.class).getFirst();
         assertThat(contact.time()).as("exactly when the edges touch, not at the next event").isEqualTo(13.0);
         assertThat(contact.result().get("resources")).hasSize(2);
         assertThat(contact.result().get("distance").asDouble()).isEqualTo(0.5);
-        LogEntry interrupted = of(r, Kind.ACTION_INTERRUPTED, ORBITER).getFirst();
+        ActionInterruptedEntry interrupted = of(r, ActionInterruptedEntry.class, ORBITER).getFirst();
         assertThat(interrupted.cause()).isEqualTo(contact.seq());
         assertThat(interrupted.time()).isEqualTo(13.0);
         assertThat(interrupted.result()).isEqualTo(Room.object("""
                 {"to":{"x":8.0,"y":6.5},"reached":false,"stoppedAt":{"x":8.0,"y":5.5}}"""));
-        assertThat(of(r, Kind.ACTION_END, ORBITER)).as("an interrupted action does not end").isEmpty();
-        assertThat(of(r, Kind.ACTION_INTERRUPTED, BLOCKER)).as("the blocker was not moving").isEmpty();
+        assertThat(of(r, ActionEndEntry.class, ORBITER)).as("an interrupted action does not end").isEmpty();
+        assertThat(of(r, ActionInterruptedEntry.class, BLOCKER)).as("the blocker was not moving").isEmpty();
         assertThat(store.state(ORBITER).position()).isEqualTo(new Position(8.0, 5.5));
         assertThat(r.area().time()).isEqualTo(13.0);
     }
@@ -98,11 +98,11 @@ class ChannelTest {
         Store store = room().put(ORBITER, Room.orbiter().withRadius(0.3)).put(wall, stone);
         AdvanceResult r = store.advance(Room.intent(Room.stepTo(8.0, 6.5)), new ScriptedRandom());
 
-        LogEntry contact = r.log().stream().filter(e -> e.kind() == Kind.CONTACT).findFirst().orElseThrow();
+        ContactEntry contact = Entries.of(r.log(), ContactEntry.class).getFirst();
         assertThat(contact.time()).as("from y 4.0 to 5.7, at speed 0.5").isCloseTo(13.4, within(1e-9));
         assertThat(contact.result().get("resources").get(1).asText()).isEqualTo(wall);
         assertThat(contact.result().get("distance").asDouble()).as("the mover's radius").isEqualTo(0.3);
-        assertThat(of(r, Kind.ACTION_INTERRUPTED, ORBITER).getFirst().cause()).isEqualTo(contact.seq());
+        assertThat(of(r, ActionInterruptedEntry.class, ORBITER).getFirst().cause()).isEqualTo(contact.seq());
         assertThat(store.state(ORBITER).position().y()).isCloseTo(5.7, within(1e-9));
     }
 
@@ -111,12 +111,12 @@ class ChannelTest {
         Store store = room().put(BLOCKER, mob(8.0, 7.0, 8.0, 5.0));
         AdvanceResult r = store.advance(Room.intent(Room.stepTo(8.0, 6.5)), new ScriptedRandom());
 
-        LogEntry contact = r.log().stream().filter(e -> e.kind() == Kind.CONTACT).findFirst().orElseThrow();
+        ContactEntry contact = Entries.of(r.log(), ContactEntry.class).getFirst();
         assertThat(contact.time()).isCloseTo(10.0 + 5.0 / 3.0, within(1e-9));
         assertThat(contact.resource()).as("the lower id of the pair").isEqualTo(ORBITER);
-        assertThat(of(r, Kind.ACTION_INTERRUPTED, ORBITER)).singleElement()
+        assertThat(of(r, ActionInterruptedEntry.class, ORBITER)).singleElement()
                 .satisfies(e -> assertThat(e.cause()).isEqualTo(contact.seq()));
-        assertThat(of(r, Kind.ACTION_INTERRUPTED, BLOCKER)).singleElement()
+        assertThat(of(r, ActionInterruptedEntry.class, BLOCKER)).singleElement()
                 .satisfies(e -> assertThat(e.cause()).isEqualTo(contact.seq()));
         double gap = store.state(BLOCKER).position().y() - store.state(ORBITER).position().y();
         assertThat(gap).as("their edges touch").isCloseTo(0.5, within(1e-9));
@@ -128,7 +128,7 @@ class ChannelTest {
         store.put(ORBITER, store.state(ORBITER).withRadius(0.5));
         AdvanceResult r = store.advance(Room.intent(Room.stepTo(9.8, 4.0)), new ScriptedRandom());
 
-        LogEntry contact = r.log().stream().filter(e -> e.kind() == Kind.CONTACT).findFirst().orElseThrow();
+        ContactEntry contact = Entries.of(r.log(), ContactEntry.class).getFirst();
         assertThat(contact.result().get("resources").get(1).asString()).isEqualTo(Room.EAST_WALL);
         assertThat(store.state(ORBITER).position().x()).isCloseTo(9.5, within(1e-9));
     }
