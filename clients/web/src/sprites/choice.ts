@@ -78,7 +78,7 @@ const MOVING_ACTIONS: ReadonlySet<string> = new Set(['step', 'fly']);
 const IDLE_ACTIONS: ReadonlySet<string> = new Set(['wait', 'decay', 'arrive']);
 
 /**
- * The state an entity shows: `acted-upon` when an effect of the beat on screen has it as its
+ * The state an entity shows: `acted-upon` when an effect of the advance on screen has it as its
  * target (from the log), else `moving` for a `step` or `fly` in progress, `acting` for any
  * other action that is not a wait, else `idle` (from `actionInProgress`). A category without
  * the state shows `idle`, or its only state (`static`).

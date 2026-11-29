@@ -1,16 +1,14 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
-  BEAT_MS,
-  DEFAULT_ANIMATION_SPEED,
+  Timeline,
+  actedUponAt,
+  advanceProgress,
   applyAdvance,
-  beatMs,
-  beatProgress,
   lerpPoint,
   motionTarget,
-  planBeat,
+  planAdvance,
   resourcesAt,
   splitAdvances,
-  toBeats,
 } from './animation.ts';
 import {
   AREA,
@@ -32,131 +30,189 @@ import {
 
 beforeEach(() => resetSeq());
 
-describe('the beat', () => {
-  it('is one constant behind a single speed value, and the default is twice as fast', () => {
-    expect(BEAT_MS).toBe(250);
-    expect(DEFAULT_ANIMATION_SPEED).toBe(2);
-    expect(beatMs(DEFAULT_ANIMATION_SPEED)).toBe(125);
-    expect(beatMs()).toBe(250);
-    expect(beatMs(2)).toBe(125);
-    expect(beatMs(0.5)).toBe(500);
+const GOBLIN = 'entity:00000000-0000-4000-8000-000000000010';
+
+/** The plan of one advance made of these entries. */
+function planOf(before: ReturnType<typeof world>, ...entries: ReturnType<typeof logEntry>[]) {
+  const [advance] = splitAdvances(entries);
+  return planAdvance(before, advance!);
+}
+
+const started = (time: number, id: string) => logEntry('action-start', time, { resource: id });
+
+describe('progress', () => {
+  it('runs 0 to 1 through an advance on the wall time it is given', () => {
+    const start = 1000;
+    expect(advanceProgress(start, start, 500)).toBe(0);
+    expect(advanceProgress(start, start + 125, 500)).toBeCloseTo(0.25);
+    expect(advanceProgress(start, start + 500, 500)).toBe(1);
+    expect(advanceProgress(start, start + 9999, 500)).toBe(1);
+    expect(advanceProgress(start, start - 5, 500)).toBe(0);
   });
 
-  it('progress runs 0 to 1 through a beat on the wall time it is given', () => {
-    const start = 1_000_000;
-    expect(beatProgress(start, start, 250)).toBe(0);
-    expect(beatProgress(start, start + 62.5, 250)).toBeCloseTo(0.25);
-    expect(beatProgress(start, start + 125, 250)).toBeCloseTo(0.5);
-    expect(beatProgress(start, start + 250, 250)).toBe(1);
-    expect(beatProgress(start, start + 9999, 250)).toBe(1);
-    expect(beatProgress(start, start - 5, 250)).toBe(0);
-  });
-
-  it('progress is 1 for a beat with no length', () => {
-    expect(beatProgress(0, 0, 0)).toBe(1);
+  it('is 1 for an advance with no length', () => {
+    expect(advanceProgress(0, 0, 0)).toBe(1);
   });
 });
 
-describe('beats and advances', () => {
-  it('entries at the same game time are one beat, in log order; a new time is a new beat', () => {
-    const a = logEntry('action-start', 10, { resource: ORBITER });
-    const b = logEntry('effect', 10);
-    const c = logEntry('action-end', 11, { resource: RAT });
-    const d = logEntry('action-end', 11, { resource: ORBITER });
-    const e = logEntry('action-end', 61, { resource: RAT });
-    const beats = toBeats([a, b, c, d, e]);
-    expect(beats.map((x) => x.time)).toEqual([10, 11, 61]);
-    expect(beats[0]!.entries).toEqual([a, b]);
-    expect(beats[1]!.entries).toEqual([c, d]);
+describe('the timeline', () => {
+  const timeline = new Timeline([intent(10), logEntry('effect', 12), logEntry('effect', 20)]);
+
+  it('maps game time to (t - t0) / (t1 - t0)', () => {
+    expect(timeline.start).toBe(10);
+    expect(timeline.at(10)).toBe(0);
+    expect(timeline.at(12)).toBeCloseTo(0.2);
+    expect(timeline.at(15)).toBeCloseTo(0.5);
+    expect(timeline.at(20)).toBe(1);
+    expect(timeline.startAt(12)).toBeCloseTo(0.2);
   });
 
-  it('a wait of 1.0 and a short step each get one beat, whatever their game time', () => {
-    const wait = waitEnd(11, RAT, 1, 1);
-    const step = stepEnd(11.05, ORBITER, at(1, 0), { reached: true });
-    const longWait = waitEnd(71.05, RAT, 1, 1);
-    const beats = toBeats([wait, step, longWait]);
-    expect(beats).toHaveLength(3);
-    expect(beats.map((b) => b.entries.length)).toEqual([1, 1, 1]);
+  it('keeps a time outside the advance on its ends', () => {
+    expect(timeline.startAt(3)).toBe(0);
+    expect(timeline.at(99)).toBe(1);
   });
 
-  it('intents and snapshots show nothing: they make no beat', () => {
-    const entries = [
-      logEntry('snapshot', 0),
-      intent(10),
-      logEntry('action-start', 10),
-      logEntry('intent', 10),
-    ];
-    const beats = toBeats(entries);
-    expect(beats).toHaveLength(1);
-    expect(beats[0]!.entries.map((e) => e.kind)).toEqual(['action-start']);
+  it('with no game time passing, a motion spans it all and an instant shows at its end', () => {
+    const still = new Timeline([intent(7), logEntry('effect', 7)]);
+    expect(still.startAt(7)).toBe(0);
+    expect(still.at(7)).toBe(1);
   });
+});
 
-  it('an intent starts an advance; snapshots are dropped; entries before the first intent are their own', () => {
+describe('advances', () => {
+  it('start at an intent, drop snapshots, and are playable when an entry shows something', () => {
     const lead = logEntry('action-end', 9, { resource: RAT });
     const snap = logEntry('snapshot', 9);
     const i1 = intent(10);
     const s1 = logEntry('action-start', 10, { resource: ORBITER });
     const i2 = intent(12);
-    const s2 = logEntry('action-start', 12, { resource: ORBITER });
-    const advances = splitAdvances([lead, snap, i1, s1, i2, s2]);
-    expect(advances.map((a) => a.entries)).toEqual([[lead], [i1, s1], [i2, s2]]);
-    expect(advances.map((a) => a.beats.length)).toEqual([1, 1, 1]);
+    const advances = splitAdvances([lead, snap, i1, s1, i2]);
+    expect(advances.map((a) => a.entries)).toEqual([[lead], [i1, s1], [i2]]);
+    expect(advances.map((a) => a.playable)).toEqual([true, true, false]);
     expect(splitAdvances([])).toEqual([]);
     expect(splitAdvances([snap])).toEqual([]);
   });
 });
 
-describe('a step along its segment', () => {
-  const before = world(entity(ORBITER, 2, 2));
+describe('motions overlap on the timeline (#539)', () => {
+  // A 5 s advance: the orbiter starts a step at 0 s, the goblin at 2 s, both arrive at 5 s.
+  const before = world(entity(ORBITER, 0, 0), entity(GOBLIN, 10, 0));
+  const plan = planOf(
+    before,
+    intent(0),
+    started(0, ORBITER),
+    started(2, GOBLIN),
+    stepEnd(5, ORBITER, at(5, 0), { reached: true }),
+    stepEnd(5, GOBLIN, at(10, 6), { reached: true }),
+  );
 
-  it('is interpolated from where it was to where it is going', () => {
-    const plan = planBeat(before, toBeats([stepEnd(11, ORBITER, at(6, 2), { reached: true })])[0]!);
-    expect(plan.motions.get(ORBITER)).toEqual({ from: at(2, 2), to: at(6, 2) });
-    expect(positionIn(resourcesAt(plan, 0), ORBITER)).toEqual(at(2, 2));
-    expect(positionIn(resourcesAt(plan, 0.25), ORBITER)).toEqual(at(3, 2));
-    expect(positionIn(resourcesAt(plan, 0.5), ORBITER)).toEqual(at(4, 2));
-    expect(positionIn(resourcesAt(plan, 1), ORBITER)).toEqual(at(6, 2));
+  it("starts each mover at its action's start and ends both together", () => {
+    expect(plan.motions.map((m) => [m.id, m.start, m.end])).toEqual([
+      [ORBITER, 0, 1],
+      [GOBLIN, 0.4, 1], // 2 s of 5 s: 200 ms of 500
+    ]);
   });
 
-  it('moves part of the way in each beat of an action-progress, then the rest at its end', () => {
-    const progress = logEntry('action-progress', 11, {
+  it('draws the orbiter moving from the start and the goblin only from 200 ms of 500', () => {
+    const frameAt = (ms: number) => resourcesAt(plan, ms / 500);
+    expect(positionIn(frameAt(0), ORBITER)).toEqual(at(0, 0));
+    expect(positionIn(frameAt(100), ORBITER)).toEqual(at(1, 0));
+    expect(positionIn(frameAt(100), GOBLIN)).toEqual(at(10, 0));
+    expect(positionIn(frameAt(200), GOBLIN)).toEqual(at(10, 0));
+    expect(positionIn(frameAt(350), ORBITER)).toEqual(at(3.5, 0));
+    expect(positionIn(frameAt(350), GOBLIN)?.y).toBeCloseTo(3);
+    expect(positionIn(frameAt(500), ORBITER)).toEqual(at(5, 0));
+    expect(positionIn(frameAt(500), GOBLIN)).toEqual(at(10, 6));
+  });
+
+  it('ends exactly at the state after the entries', () => {
+    expect(resourcesAt(plan, 1)).toEqual(plan.after);
+    const [advance] = splitAdvances([
+      intent(0),
+      stepEnd(5, ORBITER, at(5, 0), { reached: true }),
+      stepEnd(5, GOBLIN, at(10, 6), { reached: true }),
+    ]);
+    expect(planAdvance(before, advance!).after).toEqual(applyAdvance(before, advance!));
+  });
+
+  it('moves an action begun in an earlier advance from the advance first game time', () => {
+    // no action-start here: the step began before this advance
+    const late = planOf(
+      before,
+      intent(10),
+      stepEnd(15, ORBITER, at(5, 0), { reached: true }),
+      waitEnd(20, GOBLIN, 10, 0),
+    );
+    expect(late.motions.map((m) => [m.id, m.start, m.end])).toEqual([[ORBITER, 0, 0.5]]);
+    expect(positionIn(resourcesAt(late, 0.25), ORBITER)).toEqual(at(2.5, 0));
+    expect(positionIn(resourcesAt(late, 0.5), ORBITER)).toEqual(at(5, 0));
+  });
+
+  it('with no game time passing, plays every motion together over the whole advance', () => {
+    const together = planOf(
+      before,
+      intent(7),
+      stepEnd(7, ORBITER, at(4, 0), { reached: true }),
+      stepEnd(7, GOBLIN, at(10, 8), { reached: true }),
+    );
+    const half = resourcesAt(together, 0.5);
+    expect(positionIn(half, ORBITER)).toEqual(at(2, 0));
+    expect(positionIn(half, GOBLIN)).toEqual(at(10, 4));
+    expect(resourcesAt(together, 1)).toEqual(together.after);
+  });
+
+  it('moves part of the way at an action-progress, then the rest at its end', () => {
+    const state = world(entity(ORBITER, 2, 2));
+    const progress = logEntry('action-progress', 12, {
       resource: ORBITER,
       changes: [changed(ORBITER, 4, 2)],
     });
-    const beats = toBeats([progress, stepEnd(12, ORBITER, at(6, 2), { reached: true })]);
-    expect(beats.map((b) => b.time)).toEqual([11, 12]);
-    const first = planBeat(before, beats[0]!);
-    expect(first.motions.get(ORBITER)).toEqual({ from: at(2, 2), to: at(4, 2) });
-    expect(positionIn(resourcesAt(first, 0.5), ORBITER)).toEqual(at(3, 2));
-    const second = planBeat(first.after, beats[1]!);
-    expect(second.motions.get(ORBITER)).toEqual({ from: at(4, 2), to: at(6, 2) });
+    const channel = planOf(
+      state,
+      intent(10),
+      started(10, ORBITER),
+      progress,
+      stepEnd(14, ORBITER, at(6, 2), { reached: true }),
+    );
+    expect(channel.motions.map((m) => [m.from, m.to, m.start, m.end])).toEqual([
+      [at(2, 2), at(4, 2), 0, 0.5],
+      [at(4, 2), at(6, 2), 0.5, 1],
+    ]);
+    expect(positionIn(resourcesAt(channel, 0.25), ORBITER)).toEqual(at(3, 2));
+    expect(positionIn(resourcesAt(channel, 0.75), ORBITER)).toEqual(at(5, 2));
   });
+});
+
+describe('a step along its segment', () => {
+  const before = world(entity(ORBITER, 2, 2));
+  const run = (...entries: ReturnType<typeof logEntry>[]) =>
+    planOf(before, intent(10), started(10, ORBITER), ...entries);
 
   it('goes to stoppedAt, not to params.to, when it was blocked', () => {
-    const blocked = stepEndWith({
-      time: 11,
-      id: ORBITER,
-      to: at(9, 2),
-      result: { reached: false, to: at(9, 2), stoppedAt: at(4, 2) },
-      state: at(4, 2),
-    });
-    const plan = planBeat(before, toBeats([blocked])[0]!);
-    expect(plan.motions.get(ORBITER)).toEqual({ from: at(2, 2), to: at(4, 2) });
+    const plan = run(
+      stepEndWith({
+        time: 11,
+        id: ORBITER,
+        to: at(9, 2),
+        result: { reached: false, to: at(9, 2), stoppedAt: at(4, 2) },
+        state: at(4, 2),
+      }),
+    );
+    expect(plan.motions[0]).toMatchObject({ from: at(2, 2), to: at(4, 2) });
     expect(positionIn(resourcesAt(plan, 0.5), ORBITER)).toEqual(at(3, 2));
     expect(positionIn(resourcesAt(plan, 1), ORBITER)).toEqual(at(4, 2));
   });
 
   it("stops an interrupted step at the entry's position, never at params.to", () => {
-    const interrupted = logEntry('action-interrupted', 11, {
-      resource: ORBITER,
-      actionInProgress: { type: 'step', params: { to: at(9, 2) }, start: 10, end: 11 },
-      result: { reached: false, to: at(9, 2), stoppedAt: at(3.5, 2) },
-      changes: [changed(ORBITER, 3.5, 2)],
-    });
-    const beats = toBeats([interrupted]);
-    expect(beats.map((b) => b.time)).toEqual([11]);
-    const plan = planBeat(before, beats[0]!);
-    expect(plan.motions.get(ORBITER)).toEqual({ from: at(2, 2), to: at(3.5, 2) });
+    const plan = run(
+      logEntry('action-interrupted', 11, {
+        resource: ORBITER,
+        actionInProgress: { type: 'step', params: { to: at(9, 2) }, start: 10, end: 11 },
+        result: { reached: false, to: at(9, 2), stoppedAt: at(3.5, 2) },
+        changes: [changed(ORBITER, 3.5, 2)],
+      }),
+    );
+    expect(plan.motions[0]).toMatchObject({ from: at(2, 2), to: at(3.5, 2) });
     expect(positionIn(resourcesAt(plan, 1), ORBITER)).toEqual(at(3.5, 2));
   });
 
@@ -172,20 +228,7 @@ describe('a step along its segment', () => {
       resource: ORBITER,
       result: { resources: [ORBITER, RAT] },
     });
-    expect(toBeats([contact, interrupted])).toHaveLength(1);
-  });
-
-  it('marks everything an effect acted upon, interrupted or in recovery', () => {
-    const effect = logEntry('effect', 11, {
-      loggedEffect: { type: 'damage' },
-      actedUpon: [
-        { resource: ORBITER, interrupted: true },
-        { resource: RAT, interrupted: false },
-      ],
-    });
-    const plan = planBeat(before, toBeats([effect])[0]!);
-    expect([...plan.actedUpon.keys()].sort()).toEqual([ORBITER, RAT].sort());
-    expect(plan.actedUpon.get(RAT)).toBe('damage');
+    expect(splitAdvances([contact])[0]!.playable).toBe(false);
   });
 
   it('motionTarget: stoppedAt when blocked, params.to when reached, else the resulting state', () => {
@@ -209,9 +252,11 @@ describe('a step along its segment', () => {
     expect(motionTarget(effect, { id: ORBITER, type: 'entity', op: 'changed' })).toBeNull();
   });
 
-  it('a step that goes nowhere makes no motion', () => {
-    const plan = planBeat(before, toBeats([stepEnd(11, ORBITER, at(2, 2), { reached: true })])[0]!);
-    expect(plan.motions.size).toBe(0);
+  it('a step that goes nowhere makes no motion, and neither does a wait', () => {
+    expect(run(stepEnd(11, ORBITER, at(2, 2), { reached: true })).motions).toEqual([]);
+    const waiting = planOf(world(entity(RAT, 3, 3)), intent(10), waitEnd(11, RAT, 3, 3));
+    expect(waiting.motions).toEqual([]);
+    expect(positionIn(resourcesAt(waiting, 0.5), RAT)).toEqual(at(3, 3));
   });
 
   it('lerpPoint is linear', () => {
@@ -219,41 +264,15 @@ describe('a step along its segment', () => {
   });
 });
 
-describe('entries at the same game time play together', () => {
-  it('two entities that move at the same time are both on their segments in one frame', () => {
-    const state = world(entity(ORBITER, 0, 0), entity(RAT, 10, 10));
-    const beats = toBeats([
-      stepEnd(11, ORBITER, at(4, 0), { reached: true }),
-      stepEnd(11, RAT, at(10, 6), { reached: true }),
-    ]);
-    expect(beats).toHaveLength(1);
-    const plan = planBeat(state, beats[0]!);
-    const half = resourcesAt(plan, 0.5);
-    expect(positionIn(half, ORBITER)).toEqual(at(2, 0));
-    expect(positionIn(half, RAT)).toEqual(at(10, 8));
-  });
-
-  it('several entries for one entity in a beat make one segment, first position to last', () => {
-    const state = world(entity(ORBITER, 0, 0));
-    const first = logEntry('effect', 5, {
-      loggedEffect: { type: 'x' },
-      changes: [changed(ORBITER, 2, 0)],
-    });
-    const second = logEntry('effect', 5, {
-      loggedEffect: { type: 'x' },
-      changes: [changed(ORBITER, 4, 0)],
-    });
-    const plan = planBeat(state, toBeats([first, second])[0]!);
-    expect(plan.motions.get(ORBITER)).toEqual({ from: at(0, 0), to: at(4, 0) });
-  });
-
-  it('what is created in the beat is there from its start, what is destroyed stays until its end', () => {
-    const state = world(entity(PEBBLE, 2, 2));
-    const destroy = logEntry('effect', 7, {
+describe('instants show at their moment', () => {
+  const state = world(entity(PEBBLE, 2, 2));
+  const destroy = (time: number) =>
+    logEntry('effect', time, {
       loggedEffect: { type: 'destroy' },
       changes: [{ id: PEBBLE, type: 'entity', op: 'destroyed' }],
     });
-    const create = logEntry('effect', 7, {
+  const create = (time: number) =>
+    logEntry('effect', time, {
       loggedEffect: { type: 'create' },
       changes: [
         {
@@ -266,20 +285,48 @@ describe('entries at the same game time play together', () => {
         },
       ],
     });
-    const plan = planBeat(state, toBeats([destroy, create])[0]!);
+
+  it('what is created appears at its game time and what is destroyed goes at its', () => {
+    const plan = planOf(state, intent(0), create(2), destroy(8), waitEnd(10, PEBBLE, 2, 2));
     const early = resourcesAt(plan, 0.1);
+    expect(early.has(RAT)).toBe(false);
     expect(early.has(PEBBLE)).toBe(true);
-    expect(early.has(RAT)).toBe(true);
-    const done = resourcesAt(plan, 1);
-    expect(done.has(PEBBLE)).toBe(false);
-    expect(done.has(RAT)).toBe(true);
+    const middle = resourcesAt(plan, 0.5);
+    expect(middle.has(RAT)).toBe(true);
+    expect(middle.has(PEBBLE)).toBe(true);
+    const late = resourcesAt(plan, 0.9);
+    expect(late.has(RAT)).toBe(true);
+    expect(late.has(PEBBLE)).toBe(false);
+    expect(resourcesAt(plan, 1).has(PEBBLE)).toBe(false);
   });
 
-  it('a wait moves nothing', () => {
-    const state = world(entity(RAT, 3, 3));
-    const plan = planBeat(state, toBeats([waitEnd(11, RAT, 3, 3)])[0]!);
-    expect(plan.motions.size).toBe(0);
-    expect(positionIn(resourcesAt(plan, 0.5), RAT)).toEqual(at(3, 3));
+  it('marks what an effect acted upon from its moment, at least over the last quarter', () => {
+    const interrupted = logEntry('effect', 4, {
+      loggedEffect: { type: 'damage' },
+      actedUpon: [
+        { resource: ORBITER, interrupted: true },
+        { resource: RAT, interrupted: false },
+      ],
+    });
+    const plan = planOf(state, intent(0), interrupted, waitEnd(10, PEBBLE, 2, 2));
+    expect(actedUponAt(plan, 0.3).size).toBe(0);
+    expect([...actedUponAt(plan, 0.4).keys()].sort()).toEqual([ORBITER, RAT].sort());
+    expect(actedUponAt(plan, 0.9).get(RAT)).toBe('damage');
+    // an effect at the very end is marked over the last quarter
+    const last = planOf(
+      state,
+      intent(0),
+      logEntry('effect', 10, { resource: RAT, loggedEffect: { type: 'hit' } }),
+    );
+    expect(actedUponAt(last, 0.7).size).toBe(0);
+    expect(actedUponAt(last, 0.75).get(RAT)).toBe('hit');
+    // with no game time passing it is marked all along
+    const together = planOf(
+      state,
+      intent(5),
+      logEntry('effect', 5, { resource: RAT, loggedEffect: { type: 'hit' } }),
+    );
+    expect(actedUponAt(together, 0).get(RAT)).toBe('hit');
   });
 });
 

@@ -15,7 +15,7 @@ export interface AreaAnimation {
   hold(truth: Resources): void;
   /** The log now holds these entries (the whole log, newest last). Only entries after the log was first read play. */
   follow(entries: readonly LogEntry[], truth: Resources): void;
-  /** What to draw: the truth, or the truth's older state with the running beat on it. */
+  /** What to draw: the truth, or the truth's older state with the running advance on it. */
   frame(truth: Resources): Frame;
 }
 
@@ -23,7 +23,7 @@ export interface AreaAnimation {
 function newAnimator(): AreaAnimator {
   return new AreaAnimator({
     skipBacklog: () => readPreference(PREFS.skipBacklog),
-    speed: () => readPreference(PREFS.animationSpeed),
+    duration: () => readPreference(PREFS.animationDuration),
   });
 }
 

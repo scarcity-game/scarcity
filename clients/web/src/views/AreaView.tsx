@@ -12,9 +12,6 @@ import { useOwnEntity } from '../game/control/useOwnEntity.ts';
 import { useMoveMode, type MoveMode } from '../game/control/useMoveMode.ts';
 import type { OwnEntity } from '../game/turn.ts';
 import { GameTimeReadout } from '../components/GameTimeReadout.tsx';
-import { SKIP_ANIMATION } from '../game/animation.ts';
-import { PREFS } from '../prefs/catalogue.ts';
-import { usePreference } from '../prefs/store.ts';
 import { SpriteClockContext, useOwnedSpriteClock } from '../sprites/clock.ts';
 import { SpriteSheets } from '../sprites/Sprite.tsx';
 import { useAreaAnimation, type AreaAnimation } from '../game/useAreaAnimation.ts';
@@ -581,12 +578,9 @@ function AreaLayout(props: AreaLayoutProps) {
 
 /** The sprites' clock: running live, and in a replay while it plays, at the replay's speed. */
 function useAreaSpriteClock(replayState: PlayerState | null) {
-  const [animationSpeed] = usePreference(PREFS.animationSpeed);
-  // Sprites keep their own pace when animation is off (a speed of 0 would freeze them).
-  const spriteSpeed = animationSpeed === SKIP_ANIMATION ? 1 : animationSpeed;
   return useOwnedSpriteClock({
     running: replayState === null || replayState.playing,
-    rate: spriteSpeed * (replayState?.speed ?? 1),
+    rate: replayState?.speed ?? 1,
   });
 }
 
