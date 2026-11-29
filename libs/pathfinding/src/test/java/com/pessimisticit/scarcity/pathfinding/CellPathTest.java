@@ -63,6 +63,14 @@ class CellPathTest {
         return LongStream.range(0, 20);
     }
 
+    /** Plans the diver to {@code to}, asserting the way and that every leg of the path is clear. */
+    private static Pathfinder.Plan planClear(AreaView view, Position to, Pathfinder.Way way) {
+        Pathfinder.Plan plan = Pathfinder.plan(view, DIVER, to, Pathfinder.Settings.DEFAULT);
+        assertThat(plan.way()).isEqualTo(way);
+        assertEveryLegIsClear(view, plan.path().orElseThrow());
+        return plan;
+    }
+
     @ParameterizedTest
     @MethodSource("seeds")
     void onEveryGeneratedLevelTheDiverReachesTheStairsDownByLegsItCanTake(long seed) {
@@ -107,9 +115,7 @@ class CellPathTest {
     @Test
     void anAreaWithNoCellsIsStillPlannedRoundItsWalls() {
         AreaView view = PathfinderTest.bare(diverAt(2.0, 6.0), wall(4.8, 1.5, 5.2, 8.0));
-        Pathfinder.Plan plan = Pathfinder.plan(view, DIVER, new Position(8.0, 6.0), Pathfinder.Settings.DEFAULT);
-        assertThat(plan.way()).isEqualTo(Pathfinder.Way.NO_CELLS);
-        assertEveryLegIsClear(view, plan.path().orElseThrow());
+        planClear(view, new Position(8.0, 6.0), Pathfinder.Way.NO_CELLS);
     }
 
     @Test
@@ -123,9 +129,7 @@ class CellPathTest {
 
         assertThat(plan.path()).contains(List.of(to));
         AreaView off = room(diverAt(2.0, 6.5), wall(4.8, 0.0, 5.2, 3.15), wall(4.8, 3.85, 5.2, 8.0));
-        Pathfinder.Plan through = Pathfinder.plan(off, DIVER, new Position(8.0, 6.5), Pathfinder.Settings.DEFAULT);
-        assertThat(through.way()).isEqualTo(Pathfinder.Way.CELLS);
-        assertEveryLegIsClear(off, through.path().orElseThrow());
+        planClear(off, new Position(8.0, 6.5), Pathfinder.Way.CELLS);
     }
 
     @Test
@@ -159,12 +163,7 @@ class CellPathTest {
     void anotherMoverNearInTheWayIsGoneAround() {
         // A pillar in the gap's mouth, 1.5 m ahead: its cells are left out, so the way is round it.
         AreaView view = room(diverAt(2.0, 4.0), pillar(3.5, 4.0), wall(4.8, 1.5, 5.2, 8.0));
-        Position to = new Position(8.0, 4.0);
-
-        Pathfinder.Plan plan = Pathfinder.plan(view, DIVER, to, Pathfinder.Settings.DEFAULT);
-
-        assertThat(plan.way()).isEqualTo(Pathfinder.Way.CELLS);
-        assertEveryLegIsClear(view, plan.path().orElseThrow());
+        planClear(view, new Position(8.0, 4.0), Pathfinder.Way.CELLS);
     }
 
     @Test
