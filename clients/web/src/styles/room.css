@@ -24,8 +24,17 @@
   outline: none;
 }
 
-.entity-mark:focus-visible {
-  outline: 2px solid currentColor;
+/* The keyboard focus is a ring drawn in the mark (a CSS outline on the SVG group would be
+   2 metres wide): hidden until the mark has focus-visible, 2 px whatever the zoom. */
+.focus-ring {
+  display: none;
+  pointer-events: none;
+  stroke-dasharray: 1 3;
+  stroke-linecap: round;
+}
+
+.entity-mark:focus-visible .focus-ring {
+  display: inline;
 }
 
 .selected-ring {

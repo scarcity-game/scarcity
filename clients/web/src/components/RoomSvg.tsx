@@ -75,6 +75,7 @@ function Rings({ x, y, r, flags }: { x: number; y: number; r: number; flags: Rin
   const { highlighted, selected } = flags;
   return (
     <>
+      <Ring x={x} y={y} r={r + 0.6} className="focus-ring" strokeWidth={2} />
       {selected && <Ring x={x} y={y} r={r + 0.35} className="selected-ring" strokeWidth={2} />}
       {highlighted && (
         <Ring x={x} y={y} r={r + 0.25} className="highlight-ring" strokeWidth={3} dashed />
@@ -333,7 +334,22 @@ interface PolygonMarkProps {
 }
 
 function PolygonOutline({ points, flags }: { points: string; flags: RingFlags }) {
-  if (!flags.selected && !flags.highlighted) return null;
+  return (
+    <>
+      <polygon
+        className="focus-ring"
+        points={points}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={2}
+        vectorEffect="non-scaling-stroke"
+      />
+      {(flags.selected || flags.highlighted) && <PolygonRing points={points} flags={flags} />}
+    </>
+  );
+}
+
+function PolygonRing({ points, flags }: { points: string; flags: RingFlags }) {
   return (
     <polygon
       className={flags.selected ? 'selected-ring' : 'highlight-ring'}

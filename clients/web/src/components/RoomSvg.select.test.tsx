@@ -60,4 +60,11 @@ describe('RoomSvg selection and hover', () => {
     expect(mark).toHaveAttribute('aria-pressed', 'true');
     expect(container.querySelector('.selected-ring')).not.toBeNull();
   });
+
+  it('draws the keyboard focus as a non-scaling ring inside the mark, not a CSS outline', () => {
+    const { mark } = renderRoom();
+    const ring = mark.querySelector('.focus-ring');
+    expect(ring).not.toBeNull();
+    expect(ring).toHaveAttribute('vector-effect', 'non-scaling-stroke');
+  });
 });
