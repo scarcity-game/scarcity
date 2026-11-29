@@ -375,10 +375,18 @@ function PolygonMark({ entity, polygon, fill, flags, events }: PolygonMarkProps)
   );
 }
 
+/**
+ * Entities others may stand on or over (`overlap`: a corpse, a stain, stairs) first, so the marks of those
+ * standing there are drawn over them; otherwise in the given order.
+ */
+export function underFirst(entities: readonly Resource[]): Resource[] {
+  return [...entities.filter((e) => e.overlap === true), ...entities.filter((e) => e.overlap !== true)];
+}
+
 function RoomMarks(props: RoomSvgProps) {
   const { entities, cells, actedUpon, onSelect, onHover } = props;
   const events: RoomEvents = { onSelect, onHover };
-  return entities.map((entity) => {
+  return underFirst(entities).map((entity) => {
     const pos = pointOf(entity);
     // A wall is its cell's polygon: never a disc, even while its cell is not loaded.
     if (!pos || polygonOf(entity, cells) || typeof entity.cell === 'string') return null;

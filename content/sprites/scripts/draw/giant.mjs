@@ -3,7 +3,8 @@
 // small head (detail, skin) thrust forward and low between them, tusks (accent), huge bar arms hanging to the
 // knees, short thick legs and a knobbed club (accent). Anchors: `head` (helms), `hand.main` and `hand.off`
 // (with the forearm's angle), `hip.main`, `back` and `impact` (above the head).
-import { sheet, S, f, bar, held, limbs } from './kit.mjs';
+import { sheet, S, f, bar, held, limbs, deadEye, lying } from './kit.mjs';
+import { biped } from './bones.mjs';
 
 const pt = (x, y) => `${f(x)},${f(y)}`;
 const deg = (a, b) => (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI;
@@ -11,10 +12,10 @@ const deg = (a, b) => (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI;
 /**
  * t: shift right; b: bob down; lean: the head and shoulders pitched forward (x); legs: [hipx, footx] of back
  * and front leg; off, main: the hands; club: its angle in degrees (0 = right, -90 = up) and len its length;
- * duck: how far the head sinks into the shoulders.
+ * duck: how far the head sinks into the shoulders; dead: a crossed-out eye.
  */
 function giant({ t = 0, b = 0, lean = 0, duck = 0, legs = [[-4, -6], [3, 5]], off = [-8, 7], main = [8, 7],
-  club = 50, len = 5.5, rise = 0 }) {
+  club = 50, len = 5.5, rise = 0, dead = false }) {
   const top = -11 + b + duck * 0.4 + rise;
   const hx = 8.5 + t + lean;
   const hy = -5.5 + b + duck;
@@ -35,7 +36,7 @@ function giant({ t = 0, b = 0, lean = 0, duck = 0, legs = [[-4, -6], [3, 5]], of
     `<rect x="${f(-6 + t)}" y="${f(bot - 3)}" width="11" height="2" fill="${S.accent}" stroke="none"/>`,
     // small head thrust forward, tusks and an eye
     `<circle cx="${f(hx)}" cy="${f(hy)}" r="3.8" fill="${S.detail}"/>`,
-    `<circle cx="${f(hx + 2)}" cy="${f(hy - 1)}" r="1" fill="${S.accent}" stroke="none"/>`,
+    dead ? deadEye(hx + 1.6, hy - 0.8, 2.2) : `<circle cx="${f(hx + 2)}" cy="${f(hy - 1)}" r="1" fill="${S.accent}" stroke="none"/>`,
     `<polygon points="${pt(hx + 2.5, hy + 2)} ${pt(hx + 4.6, hy + 0.2)} ${pt(hx + 4.4, hy + 3.4)}" fill="${S.accent}" stroke-width="1.5"/>`,
     // club and the main arm in front
     cl.svg,
@@ -74,4 +75,10 @@ sheet('giant', {
     giant({ t: -3, lean: -3, duck: -1, legs: [[-6, -9], [2, 3]], off: [-8, 2], main: [4, 3], club: -160, len: 5 }),
     giant({ t: -2, b: 2, duck: 2, lean: 1, legs: [[-5, -7], [2, 3]], off: [-5, -2], main: [9, -7], club: -60, len: 5 }),
   ],
+  // Dead, seen from above: fallen flat on its back, the club dropped; then face down, the arms out ahead.
+  dead: [
+    lying(giant({ dead: true, legs: [[-4, -8], [3, 7]], off: [-11, 1], main: [11, 0], club: 120, len: 7 }).svg, 90),
+    lying(giant({ dead: true, lean: 2, duck: 1, legs: [[-4, -5], [3, 4]], off: [4, -12], main: [11, -9], club: -20, len: 6 }).svg, -90),
+  ],
+  bones: biped({ scale: 0.95 }),
 }, { sample: { body: '#5d5a3f', accent: '#c9b27a', detail: '#8a7a5a', outline: '#1b1a10' } });

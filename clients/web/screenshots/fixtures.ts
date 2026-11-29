@@ -208,3 +208,30 @@ export const arenaOtherEntities = arenaEntities(['entity:00000000-0000-4000-8000
 const turn = (e: { id: string; controller?: unknown }) => ({ entity: e.id, controller: e.controller, since: 100 });
 export const arenaYours = arenaArea(ARENA_YOURS, 'Arena', arenaYoursEntities, turn(arenaYoursEntities[0]!));
 export const arenaOther = arenaArea(ARENA_OTHER, 'Arena (mouse to act)', arenaOtherEntities, turn(arenaOtherEntities[1]!));
+
+// A graveyard (#544): the remains of each creature with a body at each stage (docs/resources.md, "Corpses"),
+// a row per creature (fresh, rotten, bones, then more fresh ones for other poses and turns), and a goblin
+// standing on a corpse, listed first: the corpse is drawn under it.
+export const GRAVEYARD = 'area:00000000-0000-4000-8000-000000000500';
+const graveId = (n: number) => `entity:00000000-0000-4000-8000-0000000005${String(n).padStart(2, '0')}`;
+/** The rotten goblin corpse, beside the goblin. */
+export const ROTTEN_GOBLIN = graveId(2);
+type Creature = [of: string, name: string, radius: number];
+const remains = (n: number, [of, name, radius]: Creature, stage: string, position: { x: number; y: number }) => {
+  const named = { corpse: `${name} corpse`, 'rotten-corpse': `rotten ${name} corpse`, bones: `${name} bones` }[stage];
+  return entity(graveId(n), {
+    entityKind: 'fixed', prototype: stage, name: named, of, bones: true, position, radius,
+    mass: 1000, overlap: true, damageable: false,
+  });
+};
+const STAGES = ['corpse', 'rotten-corpse', 'bones', 'corpse', 'corpse', 'corpse'];
+const creatures: Creature[] = [['goblin', 'goblin', 0.25], ['wild-dog', 'wild dog', 0.22], ['mouse', 'mouse', 0.04]];
+export const graveyardEntities = [
+  entity(graveId(90), { entityKind: 'mob', prototype: 'goblin', name: 'goblin', position: { x: 1, y: 4.5 }, radius: 0.25, mass: 40000, overlap: false, damageable: true, hp: 8 }),
+  ...creatures.flatMap((creature, row) =>
+    STAGES.map((stage, col) => remains(row * 10 + col + 1, creature, stage, { x: 1 + col * 0.9, y: 4.5 - row * 1.1 }))),
+];
+export const graveyard = {
+  ...{ id: GRAVEYARD, resourceKind: 'area', version: 1, children: graveyardEntities.map((e) => e.id) },
+  ...{ name: 'Graveyard', time: 900, depth: 1 },
+};

@@ -12,6 +12,7 @@ import {
   spriteScale,
   stateOf,
   type Look,
+  type RemainsLook,
 } from './choice.ts';
 import { reportGap } from './gaps.ts';
 import {
@@ -165,6 +166,21 @@ function PlayingSprite({ entity, look, actedUpon, x, y }: PlayingSpriteProps) {
   );
 }
 
+/** A dead creature's remains: its pose, turned, scaled to the entity's radius and tinted for its stage. */
+function RemainsSprite({ entity, remains, x, y }: { entity: Resource; remains: RemainsLook; x: number; y: number }) {
+  const scale = spriteScale(entity.radius, manifest.grid);
+  return (
+    <g
+      className="sprite sprite-remains"
+      pointerEvents="none"
+      transform={`translate(${x} ${y}) scale(${scale}) rotate(${remains.turn})`}
+      style={coloursStyle(remains.colours)}
+    >
+      <use href={`#${remains.frame}`} {...BOX} />
+    </g>
+  );
+}
+
 interface EntitySpriteProps {
   entity: Resource;
   /** Entities that are the target of an effect in the advance on screen, each to the effect's type. */
@@ -187,11 +203,9 @@ export function EntitySprite({ entity, actedUpon, x, y }: EntitySpriteProps) {
   return (
     <>
       <circle className="sprite-hit" cx={x} cy={y} r={radius} fill="transparent" />
-      {look.kind === 'disc' ? (
-        <Disc x={x} y={y} radius={radius} color={look.color} />
-      ) : (
-        <PlayingSprite entity={entity} look={look} actedUpon={actedUpon} x={x} y={y} />
-      )}
+      {look.kind === 'disc' && <Disc x={x} y={y} radius={radius} color={look.color} />}
+      {look.kind === 'remains' && <RemainsSprite entity={entity} remains={look.remains} x={x} y={y} />}
+      {look.kind === 'sprite' && <PlayingSprite entity={entity} look={look} actedUpon={actedUpon} x={x} y={y} />}
     </>
   );
 }
@@ -208,11 +222,13 @@ export function SpriteIcon({ entity, size = 40 }: { entity: Resource; size?: num
       aria-hidden="true"
       data-icon={look.kind}
     >
-      {look.kind === 'disc' ? (
-        <circle r={15} fill={look.color} stroke="#231d17" strokeWidth={1.5} />
-      ) : (
-        <IconUses look={look} />
+      {look.kind === 'disc' && <circle r={15} fill={look.color} stroke="#231d17" strokeWidth={1.5} />}
+      {look.kind === 'remains' && (
+        <g style={coloursStyle(look.remains.colours)}>
+          <use href={`#${look.remains.frame}`} {...BOX} />
+        </g>
       )}
+      {look.kind === 'sprite' && <IconUses look={look} />}
     </svg>
   );
 }

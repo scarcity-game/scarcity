@@ -2,15 +2,20 @@
 // A stag-like beast facing right: a big barrel body held high on four long straight legs with dark
 // hooves (detail), a neck rising to a long head with a muzzle, two tall horns (accent) and a short tail.
 // Anchors: `head` (between the horns), `back` (a saddle or pack), `impact`.
-import { sheet, S, f, leaf, limbs, tube } from './kit.mjs';
+import { sheet, S, f, leaf, limbs, tube, deadEye, lying } from './kit.mjs';
+import { quadruped } from './bones.mjs';
 
 /**
  * body: [x, y]; head: [x, y] (the skull centre); legs: [x, foot y] four times, back to front (the top rides the
- * body); horn: degrees the horns point (-90 up, 0 forward); tail: [dx, dy] of the tip from the rump.
+ * body; a third value is the hoof's x, a leg stuck out at an angle); horn: degrees the horns point (-90 up, 0 forward);
+ * tail: [dx, dy] of the tip from the rump; dead: a crossed-out eye.
  */
-function beast({ body: [bx, by], head: [hx, hy], legs, horn = -60, hl = 6, tail = [-2, 3], flinch = false }) {
-  const legD = legs.map(([x, y]) => [[x, by + 1], [x, y]]);
-  const hooves = legs.map(([x, y]) => [[x, y - 1.8], [x, y]]);
+function beast({ body: [bx, by], head: [hx, hy], legs, horn = -60, hl = 6, tail = [-2, 3], flinch = false, dead = false }) {
+  const legD = legs.map(([x, y, fx = x]) => [[x, by + 1], [fx, y]]);
+  const hooves = legs.map(([x, y, fx = x]) => {
+    const len = Math.hypot(fx - x, y - by - 1) || 1;
+    return [[fx - ((fx - x) / len) * 1.8, y - ((y - by - 1) / len) * 1.8], [fx, y]];
+  });
   const neck = tube([[bx + 5, by - 1], [(bx + 5 + hx) / 2, (by - 1 + hy) / 2 + 1], [hx, hy + 1]], [5.5, 4.6, 4]);
   const horns = [horn - 22, horn + 12].map((d, i) => `<path d="${leaf(hx - 1 + i * 1.5, hy - 2, hl, 2.4, d)}" fill="${S.accent}"/>`).join('');
   return {
@@ -25,7 +30,7 @@ function beast({ body: [bx, by], head: [hx, hy], legs, horn = -60, hl = 6, tail 
       `<ellipse cx="${f(hx)}" cy="${f(hy)}" rx="3.4" ry="3" fill="${S.body}"/>`,
       `<ellipse cx="${f(hx + 4.2)}" cy="${f(hy + 1.8)}" rx="4" ry="2.3" fill="${S.detail}"/>`,
       `<circle cx="${f(hx + 7.5)}" cy="${f(hy + 1.4)}" r="1.1" fill="${S.outline}" stroke="none"/>`,
-      `<circle cx="${f(hx + 0.8)}" cy="${f(hy - 0.4)}" r="1" fill="${S.accent}" stroke="none"/>`,
+      dead ? deadEye(hx + 0.8, hy - 0.4, 2.2) : `<circle cx="${f(hx + 0.8)}" cy="${f(hy - 0.4)}" r="1" fill="${S.accent}" stroke="none"/>`,
     ].join(''),
     anchors: { head: [hx - 0.5, hy - 5], back: [bx - 1, by - 6], impact: flinch ? [hx - 1, hy - 6] : [hx + 1, hy - 4] },
   };
@@ -56,4 +61,10 @@ sheet('ungulate', {
     beast({ body: [-3, 1], head: [3, -8], horn: -80, hl: 4.4, legs: [[-7, 11.5], [-4, 11.5], [3, 7.5], [7, 7.5]], tail: [-2, 1], flinch: true }),
     beast({ body: [-3, 3], head: [3, -3], horn: -70, legs: legsAt(11.5, -3, [-6, -3, 5, 8]), tail: [-2, 5], flinch: true }),
   ],
+  // Dead, on its side: legs stiff and out, neck flat; then legs folded under, the head turned back over the body.
+  dead: [
+    beast({ dead: true, body: [-2, -2], head: [9, -1], horn: -10, legs: [[-7, 10, -11], [-4, 10, -6], [3, 10, 5], [6, 10, 10]], tail: [-3, 2] }).svg,
+    lying(beast({ dead: true, body: [0, 0], head: [-3, -6], horn: -150, hl: 5, legs: [[-6, 6, -2], [-3, 6, 1], [4, 6, 0], [7, 6, 3]], tail: [-2, 3] }).svg, 15),
+  ],
+  bones: quadruped({ snout: 6, tail: 3, legs: 10, horns: true }),
 }, { sample: { body: '#6d5038', accent: '#d8ccb0', detail: '#3f2c1d', outline: '#1a120b' } });

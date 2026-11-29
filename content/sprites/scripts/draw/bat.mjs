@@ -2,7 +2,8 @@
 // A bat facing right, hovering: two wide webbed wings (finger bones, scalloped
 // hem) either side of a small furred body, a round head with big ears and
 // fangs. The wings are the read; flap raises and lowers the tips.
-import { sheet, S, f } from './kit.mjs';
+import { sheet, S, f, deadEye, lying } from './kit.mjs';
+import { winged } from './bones.mjs';
 
 /** One wing as [x, y] points in its own frame (x outward from the shoulder, y up is negative). */
 const wingPoints = (flap, reach) => {
@@ -26,7 +27,7 @@ function wing(ox, oy, sign, flap, reach, fill) {
   return `<path d="${d}" fill="${fill}"/><path d="${bones}" fill="none" stroke-width="1.5"/>`;
 }
 
-function bat({ dx = 0, dy = 0, flap = 0, lean = 0, fangs = 0, curl = 0, fold = 1 }) {
+function bat({ dx = 0, dy = 0, flap = 0, lean = 0, fangs = 0, curl = 0, fold = 1, dead = false }) {
   const bx = dx;
   const by = dy + 2;
   // The near (left in the picture, behind) wing is a little smaller and flaps a little behind.
@@ -40,8 +41,9 @@ function bat({ dx = 0, dy = 0, flap = 0, lean = 0, fangs = 0, curl = 0, fold = 1
     `<path d="M${f(hx - 2.5)} ${f(hy - 1.5)}L${f(hx - 3.5)} ${f(hy - 7.5)}L${f(hx)} ${f(hy - 3.5)}Z`
       + `M${f(hx + 0.5)} ${f(hy - 3.5)}L${f(hx + 3.5)} ${f(hy - 8)}L${f(hx + 4)} ${f(hy - 1)}Z" fill="${S.body}"/>`,
     `<ellipse cx="${f(hx)}" cy="${f(hy)}" rx="3.4" ry="3.1" fill="${S.body}"/>`,
-    `<g fill="${S.accent}" stroke="none">`
-      + `<circle cx="${f(hx + 1)}" cy="${f(hy - 0.8)}" r="1.1"/><circle cx="${f(hx + 3)}" cy="${f(hy - 0.6)}" r="0.9"/>`
+    (dead ? deadEye(hx + 1, hy - 0.8, 2) + deadEye(hx + 3.4, hy - 0.6, 2) : '')
+      + `<g fill="${S.accent}" stroke="none">`
+      + (dead ? '' : `<circle cx="${f(hx + 1)}" cy="${f(hy - 0.8)}" r="1.1"/><circle cx="${f(hx + 3)}" cy="${f(hy - 0.6)}" r="0.9"/>`)
       + `<path d="M${f(hx + 1.5)} ${f(hy + 2)}L${f(hx + 2.3)} ${f(hy + 4 + fangs)}L${f(hx + 3.1)} ${f(hy + 2)}Z"/></g>`,
   ].join('');
   return { svg, anchors: { impact: [hx + 1, hy - 8], head: [hx, hy] } };
@@ -57,6 +59,12 @@ sheet('bat', {
   ],
   acting: [bat({ flap: 0.8, lean: -1 }), bat({ flap: -0.8, lean: 2, dx: 0.5, curl: -1, fangs: 1.5, dy: 1 })],
   'acted-upon': [bat({ flap: 1.2, dx: -1, lean: -2 }), bat({ flap: -1.4, curl: 2, dy: 1, fold: 0.7 })],
+  // Dead: flat on its back with the wings spread, then crumpled with the wings folded, head lolled.
+  dead: [
+    bat({ dead: true, flap: 0.2, fangs: 1 }).svg,
+    lying(bat({ dead: true, flap: -1.6, curl: 2, fold: 0.6 }).svg, 120),
+  ],
+  bones: winged(),
 }, {
   slots: {
     body: { paints: 'the furred body, head and ears', large: true },

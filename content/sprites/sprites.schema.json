@@ -4,7 +4,7 @@
   "title": "Scarcity sprite manifest",
   "type": "object",
   "additionalProperties": false,
-  "required": ["grid", "categories", "overlays", "effects", "appearances", "patterns", "materials"],
+  "required": ["grid", "categories", "overlays", "effects", "appearances", "remains", "patterns", "materials"],
   "properties": {
     "$schema": { "type": "string" },
     "grid": { "const": 32 },
@@ -51,6 +51,27 @@
       "minProperties": 1,
       "propertyNames": { "pattern": "^[a-z][a-z-]*$" },
       "additionalProperties": { "$ref": "#/definitions/appearance" }
+    },
+    "remains": {
+      "type": "object",
+      "description": "A remains prototype (a corpse at each stage) to how it is drawn: from the appearance of the dead creature's prototype (its `of`), in the category's `state` (`dead` or `bones`), its colours mixed toward `tint`, and `colours` (the `bone` slot of a bones frame) over them.",
+      "propertyNames": { "pattern": "^[a-z][a-z-]*$" },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["state", "tint"],
+        "properties": {
+          "state": { "enum": ["dead", "bones"] },
+          "tint": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["colour", "amount"],
+            "description": "Every slot colour is mixed toward `colour` by `amount` (0: unchanged, 1: all `colour`).",
+            "properties": { "colour": { "$ref": "#/definitions/colour" }, "amount": { "type": "number", "minimum": 0, "maximum": 1 } }
+          },
+          "colours": { "$ref": "#/definitions/colours", "description": "Colours set after the tint, e.g. `bone`." }
+        }
+      }
     },
     "patterns": {
       "type": "object",
@@ -111,7 +132,7 @@
         "states": {
           "type": "object",
           "minProperties": 1,
-          "propertyNames": { "enum": ["static", "idle", "moving", "acting", "acted-upon"] },
+          "propertyNames": { "enum": ["static", "idle", "moving", "acting", "acted-upon", "dead", "bones"] },
           "additionalProperties": { "$ref": "#/definitions/state" }
         }
       }
@@ -122,7 +143,7 @@
       "required": ["frames", "frameMs"],
       "properties": {
         "frames": { "type": "array", "minItems": 1, "maxItems": 4, "uniqueItems": true, "items": { "$ref": "#/definitions/symbolId" } },
-        "frameMs": { "type": "number", "minimum": 0, "description": "Frame duration in ms; 0 for a static sprite." },
+        "frameMs": { "type": "number", "minimum": 0, "description": "Frame duration in ms; 0 for a static sprite and for the remains states (`dead`, `bones`), whose frames are poses the client picks one of, not an animation." },
         "anchors": {
           "type": "array",
           "description": "One per frame: the named points of that frame (impact, head, hand.main, ...).",

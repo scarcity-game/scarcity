@@ -5,7 +5,8 @@
 // dress it. Anchors name where gear goes: `head` (headgear), `hand.main` and
 // `hand.off` (held things, with the forearm's angle), `hip.main` (a hung lantern
 // or sheath), `back` (a pack or quiver) and `impact` (the effect icon).
-import { sheet, paints, f, bar } from './kit.mjs';
+import { sheet, paints, f, bar, deadEye, lying } from './kit.mjs';
+import { biped } from './bones.mjs';
 
 const SLOTS = {
   skin: { paints: 'the face and hands' },
@@ -48,7 +49,7 @@ function hair(x, y) {
  * from the top. legs: [hip, foot] x of the back and front leg. off, main: the hands. Head and shoulders ride
  * the torso, so the head anchor and anything hung on it follow the pose.
  */
-function person({ t = 0, b = 0, squat = 0, legs = [[-3.5, -3.5], [3.5, 3.5]], off = [-7, 4], main = [9, 4] }) {
+function person({ t = 0, b = 0, squat = 0, legs = [[-3.5, -3.5], [3.5, 3.5]], off = [-7, 4], main = [9, 4], dead = false }) {
   const top = -5 + b + squat;
   const [hx, hy] = [1 + t, -8 + b + squat];
   const shoulder = -2 + b + squat;
@@ -62,7 +63,7 @@ function person({ t = 0, b = 0, squat = 0, legs = [[-3.5, -3.5], [3.5, 3.5]], of
     `<rect x="${f(-5.8 + t)}" y="${f(2 + b + squat * 0.5)}" width="12.6" height="2" fill="${P.secondary}" stroke="none"/>`,
     `<circle cx="${f(hx)}" cy="${f(hy)}" r="4.5" fill="${P.skin}"/>`,
     hair(hx, hy),
-    `<circle cx="${f(hx + 2.6)}" cy="${f(hy - 0.6)}" r="1" fill="${P.eyes}" stroke="none"/>`,
+    dead ? deadEye(hx + 2.2, hy - 0.4) : `<circle cx="${f(hx + 2.6)}" cy="${f(hy - 0.6)}" r="1" fill="${P.eyes}" stroke="none"/>`,
     mainArm.svg, hand(main),
   ].join('');
   return {
@@ -98,4 +99,11 @@ sheet('humanoid', {
     person({ t: -2, off: [-11, -4], main: [6, -8], legs: [[-5.5, -7.5], [2, 3]] }),
     person({ t: -3, b: 1, squat: 1, off: [-12, 6], main: [3, 4], legs: [[-6, -8], [1, 3]] }),
   ],
+  // Dead, seen from above: sprawled on its back, curled on its side, face down with the arms over the head.
+  dead: [
+    lying(person({ dead: true, off: [-11, -3], main: [12, -5], legs: [[-3.5, -9], [3.5, 8]] }).svg, 90),
+    lying(person({ dead: true, b: 1, squat: 1, off: [3, 6], main: [9, 7], legs: [[-3, 3], [3, 8]] }).svg, 90),
+    lying(person({ dead: true, off: [-4, -12], main: [7, -12], legs: [[-3, -5], [3, 5]] }).svg, -90),
+  ],
+  bones: biped(),
 }, { slots: SLOTS, sample: SAMPLE });

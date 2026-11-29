@@ -1,9 +1,22 @@
 // Pure rules: which sprite an entity gets, which state it shows, which frame and how big.
 import type { Resource } from '../resources/cache.ts';
-import type { Anchor, Appearance, Overlay, SpriteManifest, SpriteState, StateFrames } from './manifest.ts';
+import type { Anchor, Appearance, Colours, Overlay, SpriteManifest, SpriteState, StateFrames } from './manifest.ts';
 
-/** What an entity is drawn as: its appearance's sprite, or a plain disc. */
-export type Look = { kind: 'sprite'; appearance: Appearance } | { kind: 'disc'; color: string };
+/**
+ * What an entity is drawn as: its appearance's sprite, a dead creature's remains (one pose of the dead
+ * creature's category, turned and tinted), or a plain disc.
+ */
+export type Look =
+  | { kind: 'sprite'; appearance: Appearance }
+  | { kind: 'remains'; remains: RemainsLook }
+  | { kind: 'disc'; color: string };
+
+/** A dead creature's remains as drawn: one frame of its category, turned `turn` degrees, in `colours`. */
+export interface RemainsLook {
+  frame: string;
+  turn: number;
+  colours: Colours;
+}
 
 /** Colour of the disc for a category the manifest does not know (or no prototype at all). */
 export const NEUTRAL_COLOR = '#8a8a8a';
@@ -47,6 +60,8 @@ export function lookOf(
   manifest: SpriteManifest,
   gap: (reason: string) => void = () => {},
 ): Look {
+  const remains = remainsOf(entity, manifest);
+  if (remains !== undefined) return { kind: 'remains', remains };
   const appearance = appearanceOf(entity, manifest);
   if (appearance !== undefined && manifest.categories[appearance.category] !== undefined) {
     return { kind: 'sprite', appearance };
@@ -72,6 +87,46 @@ function discColor(
   }
   gap(`no appearance for prototype "${prototype ?? ''}"; drawing a neutral disc`);
   return NEUTRAL_COLOR;
+}
+
+/** `hex` (#rrggbb) mixed toward `toward` by `amount` (0..1); content/sprites mixes the same way (`scripts/lib.mjs`). */
+export function mix(hex: string, toward: string, amount: number): string {
+  const ch = (h: string, i: number) => parseInt(h.slice(i, i + 2), 16);
+  return `#${[1, 3, 5]
+    .map((i) => Math.round(ch(hex, i) + (ch(toward, i) - ch(hex, i)) * amount).toString(16).padStart(2, '0'))
+    .join('')}`;
+}
+
+/**
+ * The remains of a dead creature (docs/resources.md, "Corpses"): an entity whose prototype is in the manifest's
+ * `remains` and whose `of` names a prototype with an appearance. It is drawn in its stage's state of that
+ * appearance's category (`bones` falls back to `dead`, `dead` to the first idle frame, lying on its side), one
+ * pose and one turn picked by its id so it stays put, its colours tinted for the stage. Undefined for anything else.
+ */
+export function remainsOf(entity: Resource, manifest: SpriteManifest): RemainsLook | undefined {
+  const dead = deadOf(entity, manifest);
+  if (dead === undefined) return undefined;
+  const { remains, appearance, states } = dead;
+  const wanted = remains.state === 'bones' && states.bones === undefined ? 'dead' : remains.state;
+  const poses = states[wanted];
+  const tinted = Object.fromEntries(
+    Object.entries(appearance.colours).map(([slot, colour]) => [slot, mix(colour, remains.tint.colour, remains.tint.amount)]),
+  );
+  const colours = { ...tinted, ...remains.colours };
+  // A category with no remains poses lies down in its first idle (or static) frame.
+  if (poses === undefined) return { frame: (states.idle ?? states.static!).frames[0]!, turn: 90, colours };
+  const hash = phaseOf(entity.id, 0x7fffffff);
+  return { frame: poses.frames[hash % poses.frames.length]!, turn: Math.floor(hash / 7) % 360, colours };
+}
+
+/** A remains entity's stage (`remains`), and the appearance and category states of the creature it was. */
+function deadOf(entity: Resource, manifest: SpriteManifest) {
+  const stage = prototypeOf(entity);
+  const remains = stage === null ? undefined : manifest.remains[stage];
+  const appearance = typeof entity.of === 'string' ? manifest.appearances[entity.of] : undefined;
+  const category = appearance === undefined ? undefined : manifest.categories[appearance.category];
+  if (remains === undefined || appearance === undefined || category === undefined) return undefined;
+  return { remains, appearance, states: category.states };
 }
 
 const MOVING_ACTIONS: ReadonlySet<string> = new Set(['step', 'fly']);

@@ -358,6 +358,22 @@
               ]
             }
           ]
+        },
+        "dead": {
+          "frames": [
+            "humanoid.dead.0",
+            "humanoid.dead.1",
+            "humanoid.dead.2"
+          ],
+          "frameMs": 0
+        },
+        "bones": {
+          "frames": [
+            "humanoid.bones.0",
+            "humanoid.bones.1",
+            "humanoid.bones.2"
+          ],
+          "frameMs": 0
         }
       }
     },
@@ -558,6 +574,21 @@
               ]
             }
           ]
+        },
+        "dead": {
+          "frames": [
+            "rodent.dead.0",
+            "rodent.dead.1"
+          ],
+          "frameMs": 0
+        },
+        "bones": {
+          "frames": [
+            "rodent.bones.0",
+            "rodent.bones.1",
+            "rodent.bones.2"
+          ],
+          "frameMs": 0
         }
       }
     },
@@ -758,6 +789,22 @@
               ]
             }
           ]
+        },
+        "dead": {
+          "frames": [
+            "canine.dead.0",
+            "canine.dead.1",
+            "canine.dead.2"
+          ],
+          "frameMs": 0
+        },
+        "bones": {
+          "frames": [
+            "canine.bones.0",
+            "canine.bones.1",
+            "canine.bones.2"
+          ],
+          "frameMs": 0
         }
       }
     },
@@ -884,6 +931,13 @@
               ]
             }
           ]
+        },
+        "dead": {
+          "frames": [
+            "arachnid.dead.0",
+            "arachnid.dead.1"
+          ],
+          "frameMs": 0
         }
       }
     },
@@ -1010,6 +1064,13 @@
               ]
             }
           ]
+        },
+        "dead": {
+          "frames": [
+            "ooze.dead.0",
+            "ooze.dead.1"
+          ],
+          "frameMs": 0
         }
       }
     },
@@ -1136,6 +1197,21 @@
               ]
             }
           ]
+        },
+        "dead": {
+          "frames": [
+            "bird.dead.0",
+            "bird.dead.1"
+          ],
+          "frameMs": 0
+        },
+        "bones": {
+          "frames": [
+            "bird.bones.0",
+            "bird.bones.1",
+            "bird.bones.2"
+          ],
+          "frameMs": 0
         }
       }
     },
@@ -1262,6 +1338,21 @@
               ]
             }
           ]
+        },
+        "dead": {
+          "frames": [
+            "serpent.dead.0",
+            "serpent.dead.1"
+          ],
+          "frameMs": 0
+        },
+        "bones": {
+          "frames": [
+            "serpent.bones.0",
+            "serpent.bones.1",
+            "serpent.bones.2"
+          ],
+          "frameMs": 0
         }
       }
     },
@@ -1608,6 +1699,21 @@
               ]
             }
           ]
+        },
+        "dead": {
+          "frames": [
+            "smallfolk.dead.0",
+            "smallfolk.dead.1"
+          ],
+          "frameMs": 0
+        },
+        "bones": {
+          "frames": [
+            "smallfolk.bones.0",
+            "smallfolk.bones.1",
+            "smallfolk.bones.2"
+          ],
+          "frameMs": 0
         }
       }
     },
@@ -1814,6 +1920,13 @@
               ]
             }
           ]
+        },
+        "dead": {
+          "frames": [
+            "fungus.dead.0",
+            "fungus.dead.1"
+          ],
+          "frameMs": 0
         }
       }
     },
@@ -2060,6 +2173,21 @@
               ]
             }
           ]
+        },
+        "dead": {
+          "frames": [
+            "lizard.dead.0",
+            "lizard.dead.1"
+          ],
+          "frameMs": 0
+        },
+        "bones": {
+          "frames": [
+            "lizard.bones.0",
+            "lizard.bones.1",
+            "lizard.bones.2"
+          ],
+          "frameMs": 0
         }
       }
     },
@@ -2266,6 +2394,21 @@
               ]
             }
           ]
+        },
+        "dead": {
+          "frames": [
+            "feline.dead.0",
+            "feline.dead.1"
+          ],
+          "frameMs": 0
+        },
+        "bones": {
+          "frames": [
+            "feline.bones.0",
+            "feline.bones.1",
+            "feline.bones.2"
+          ],
+          "frameMs": 0
         }
       }
     },
@@ -2472,6 +2615,21 @@
               ]
             }
           ]
+        },
+        "dead": {
+          "frames": [
+            "ungulate.dead.0",
+            "ungulate.dead.1"
+          ],
+          "frameMs": 0
+        },
+        "bones": {
+          "frames": [
+            "ungulate.bones.0",
+            "ungulate.bones.1",
+            "ungulate.bones.2"
+          ],
+          "frameMs": 0
         }
       }
     },
@@ -2818,6 +2976,21 @@
               ]
             }
           ]
+        },
+        "dead": {
+          "frames": [
+            "giant.dead.0",
+            "giant.dead.1"
+          ],
+          "frameMs": 0
+        },
+        "bones": {
+          "frames": [
+            "giant.bones.0",
+            "giant.bones.1",
+            "giant.bones.2"
+          ],
+          "frameMs": 0
         }
       }
     },
@@ -3164,6 +3337,13 @@
               ]
             }
           ]
+        },
+        "dead": {
+          "frames": [
+            "skeleton.dead.0",
+            "skeleton.dead.1"
+          ],
+          "frameMs": 0
         }
       }
     },
@@ -3431,6 +3611,21 @@
               ]
             }
           ]
+        },
+        "dead": {
+          "frames": [
+            "demon.dead.0",
+            "demon.dead.1"
+          ],
+          "frameMs": 0
+        },
+        "bones": {
+          "frames": [
+            "demon.bones.0",
+            "demon.bones.1",
+            "demon.bones.2"
+          ],
+          "frameMs": 0
         }
       }
     },
@@ -3873,6 +4068,13 @@
               ]
             }
           ]
+        },
+        "dead": {
+          "frames": [
+            "insect.dead.0",
+            "insect.dead.1"
+          ],
+          "frameMs": 0
         }
       }
     },
@@ -4040,6 +4242,21 @@
               ]
             }
           ]
+        },
+        "dead": {
+          "frames": [
+            "bat.dead.0",
+            "bat.dead.1"
+          ],
+          "frameMs": 0
+        },
+        "bones": {
+          "frames": [
+            "bat.bones.0",
+            "bat.bones.1",
+            "bat.bones.2"
+          ],
+          "frameMs": 0
         }
       }
     },
@@ -4287,6 +4504,21 @@
               ]
             }
           ]
+        },
+        "dead": {
+          "frames": [
+            "dragon.dead.0",
+            "dragon.dead.1"
+          ],
+          "frameMs": 0
+        },
+        "bones": {
+          "frames": [
+            "dragon.bones.0",
+            "dragon.bones.1",
+            "dragon.bones.2"
+          ],
+          "frameMs": 0
         }
       }
     },
@@ -4453,6 +4685,13 @@
               ]
             }
           ]
+        },
+        "dead": {
+          "frames": [
+            "eye.dead.0",
+            "eye.dead.1"
+          ],
+          "frameMs": 0
         }
       }
     }
@@ -4666,6 +4905,32 @@
         "outline": "#2a1c10"
       },
       "overlays": []
+    }
+  },
+  "remains": {
+    "corpse": {
+      "state": "dead",
+      "tint": {
+        "colour": "#6b6158",
+        "amount": 0.3
+      }
+    },
+    "rotten-corpse": {
+      "state": "dead",
+      "tint": {
+        "colour": "#6f7d46",
+        "amount": 0.6
+      }
+    },
+    "bones": {
+      "state": "bones",
+      "tint": {
+        "colour": "#6b6158",
+        "amount": 0.3
+      },
+      "colours": {
+        "bone": "#d8ceb4"
+      }
     }
   },
   "patterns": {

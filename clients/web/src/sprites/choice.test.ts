@@ -8,8 +8,10 @@ import {
   effectIcon,
   frameIndex,
   lookOf,
+  mix,
   overlayPlacement,
   phaseOf,
+  remainsOf,
   spriteScale,
   stateOf,
 } from './choice.ts';
@@ -168,5 +170,58 @@ describe('effectIcon', () => {
     const m = { ...manifest, effects: { ...manifest.effects, types: { fireball: 'magic' } } };
     expect(effectIcon(m, 'fireball').symbol).toBe('effect.magic');
     expect(effectIcon(m, 'melee-attack').symbol).toBe('effect.physical');
+  });
+});
+
+describe('remainsOf: a dead creature drawn from its `of` prototype', () => {
+  const corpse = (prototype: string, fields: Record<string, unknown> = {}) =>
+    entity({ id: 'entity:corpse-7', prototype, of: 'goblin', ...fields });
+  const goblin = manifest.appearances.goblin!;
+
+  it('draws a corpse in one of its category\'s dead poses, tinted for its stage', () => {
+    const look = remainsOf(corpse('corpse'), manifest)!;
+    expect(manifest.categories.humanoid!.states.dead!.frames).toContain(look.frame);
+    const { tint } = manifest.remains.corpse!;
+    expect(look.colours.skin).toBe(mix(goblin.colours.skin!, tint.colour, tint.amount));
+    expect(look.turn).toBeGreaterThanOrEqual(0);
+    expect(look.turn).toBeLessThan(360);
+  });
+
+  it('keeps the pose and turn of one corpse, and tints a rotten one further', () => {
+    const fresh = remainsOf(corpse('corpse'), manifest)!;
+    const rotten = remainsOf(corpse('rotten-corpse'), manifest)!;
+    expect(rotten.frame).toBe(fresh.frame);
+    expect(rotten.turn).toBe(fresh.turn);
+    expect(rotten.colours.primary).not.toBe(fresh.colours.primary);
+  });
+
+  it('draws bones in the bones poses, in the bone colour', () => {
+    const look = remainsOf(corpse('bones'), manifest)!;
+    expect(manifest.categories.humanoid!.states.bones!.frames).toContain(look.frame);
+    expect(look.colours.bone).toBe(manifest.remains.bones!.colours!.bone);
+  });
+
+  it('lies a category with no remains poses down in its first idle frame', () => {
+    const sprites = {
+      ...manifest,
+      appearances: { ...manifest.appearances, ghost: { category: 'spectre', colours: {}, overlays: [] } },
+    };
+    const look = remainsOf(corpse('corpse', { of: 'ghost' }), sprites)!;
+    expect(look.frame).toBe(manifest.categories.spectre!.states.idle!.frames[0]);
+    expect(look.turn).toBe(90);
+  });
+
+  it('is nothing for a living entity, or a corpse of an unknown prototype', () => {
+    expect(remainsOf(entity({ prototype: 'goblin' }), manifest)).toBeUndefined();
+    expect(remainsOf(corpse('corpse', { of: 'nobody' }), manifest)).toBeUndefined();
+    expect(lookOf(corpse('corpse'), manifest).kind).toBe('remains');
+  });
+});
+
+describe('mix', () => {
+  it('moves each channel toward the target by the amount', () => {
+    expect(mix('#000000', '#ffffff', 0)).toBe('#000000');
+    expect(mix('#000000', '#ffffff', 1)).toBe('#ffffff');
+    expect(mix('#204060', '#406080', 0.5)).toBe('#305070');
   });
 });

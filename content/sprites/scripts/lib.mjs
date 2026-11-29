@@ -102,6 +102,26 @@ export function composeFrame(manifest, bodies, categoryName, state, i, appearanc
   return out;
 }
 
+/** `hex` (#rrggbb) mixed toward `toward` by `amount` (0..1). The client mixes the same way (clients/web/src/sprites). */
+export function mix(hex, toward, amount) {
+  const ch = (h, i) => parseInt(h.slice(i, i + 2), 16);
+  return `#${[1, 3, 5].map((i) => Math.round(ch(hex, i) + (ch(toward, i) - ch(hex, i)) * amount)
+    .toString(16).padStart(2, '0')).join('')}`;
+}
+
+/**
+ * How a remains prototype (`corpse`, `rotten-corpse`, `bones`) of a creature drawn as `appearance` looks: the
+ * appearance's category in the remains' state, each colour mixed toward the tint, its own colours over them,
+ * and no overlays. Null when the category lacks that state.
+ */
+export function remainsLook(manifest, appearance, stage) {
+  const remains = manifest.remains[stage];
+  if (!manifest.categories[appearance.category].states[remains.state]) return null;
+  const tinted = Object.fromEntries(Object.entries(appearance.colours)
+    .map(([slot, colour]) => [slot, mix(colour, remains.tint.colour, remains.tint.amount)]));
+  return { state: remains.state, appearance: { ...appearance, colours: { ...tinted, ...remains.colours }, overlays: [] } };
+}
+
 /** The play view's dark ground, and the contrast a category's large slots need against it in its sample. */
 export const DARK_GROUND = '#16130f';
 export const MIN_SAMPLE_CONTRAST = 2.4;

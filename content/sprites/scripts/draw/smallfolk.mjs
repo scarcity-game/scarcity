@@ -3,17 +3,18 @@
 // and a big nose sitting right on a small round tunic (body), stubby bandy legs, and a crude knobbed
 // club (accent) in the main hand. Anchors: `head` (hats, hoods), `hand.main` and `hand.off` (with the
 // forearm's angle), `hip.main`, `back` and `impact` (the effect icon, above and ahead of the head).
-import { sheet, S, f, frame, limbs, leaf } from './kit.mjs';
+import { sheet, S, f, frame, limbs, leaf, deadEye, lying } from './kit.mjs';
+import { biped } from './bones.mjs';
 
 const pt = (x, y) => `${f(x)},${f(y)}`;
 
 /**
  * t: body shift right; b: bob down; squat: how far the head sinks onto the body; legs: [hipx, footx] of
  * back and front leg; off, main: the hands; club: the club's angle in degrees (0 = right, -90 = up);
- * ear: how far the ears droop (degrees), tilt: the head's lean forward (units of x).
+ * ear: how far the ears droop (degrees), tilt: the head's lean forward (units of x); dead: a crossed-out eye.
  */
 function smallfolk({ t = 0, b = 0, squat = 0, legs = [[-3, -5.5], [3, 5.5]], off = [-7, 8], main = [3, 9],
-  club = -10, ear = 0, tilt = 0, len = 9 }) {
+  club = -10, ear = 0, tilt = 0, len = 9, dead = false }) {
   const [hx, hy] = [t + tilt, 0 + b + squat];
   const topBody = 5 + b + squat;
   const bot = 10.5 + b;
@@ -37,8 +38,8 @@ function smallfolk({ t = 0, b = 0, squat = 0, legs = [[-3, -5.5], [3, 5.5]], off
     `<path d="${leaf(hx + 0, hy - 4, 9, 4.2, -75 + ear)}" fill="${S.detail}"/>`,
     `<circle cx="${f(hx)}" cy="${f(hy)}" r="6.2" fill="${S.detail}"/>`,
     `<circle cx="${f(hx + 6.5)}" cy="${f(hy + 1.5)}" r="2.6" fill="${S.detail}"/>`,
-    `<circle cx="${f(hx + 3)}" cy="${f(hy - 1.5)}" r="1.4" fill="${S.accent}" stroke="none"/>`,
-    `<circle cx="${f(hx + 3.4)}" cy="${f(hy - 1.5)}" r="0.7" fill="${S.outline}" stroke="none"/>`,
+    dead ? deadEye(hx + 3, hy - 1.5, 2.4) : `<circle cx="${f(hx + 3)}" cy="${f(hy - 1.5)}" r="1.4" fill="${S.accent}" stroke="none"/>`
+      + `<circle cx="${f(hx + 3.4)}" cy="${f(hy - 1.5)}" r="0.7" fill="${S.outline}" stroke="none"/>`,
     // club in front, then the hand on it
     limbs([[mainFrom, main]], S.body, 3),
     limbs([[main, knob]], S.accent, 2.4),
@@ -77,4 +78,10 @@ sheet('smallfolk', {
     smallfolk({ t: -3, tilt: -1, legs: [[-5, -8], [2, 3]], off: [-8, 0], main: [4, 4], club: -175, ear: -25, len: 8 }),
     smallfolk({ t: -2, b: 1, squat: 2, tilt: 1, legs: [[-5, -7], [1, 2]], off: [-6, 4], main: [4, 3], club: 95, ear: 40, len: 7 }),
   ],
+  // Dead, seen from above: flat on its back with the club flung wide, then curled up on its side, ears limp.
+  dead: [
+    lying(smallfolk({ dead: true, legs: [[-3, -8], [3, 8]], off: [-10, 1], main: [9, 2], club: 20, ear: 30 }).svg, 90),
+    lying(smallfolk({ dead: true, squat: 2, tilt: 1, legs: [[-3, 2], [2, 6]], off: [2, 9], main: [6, 9], club: 150, len: 7, ear: 50 }).svg, 80),
+  ],
+  bones: biped({ scale: 0.75 }),
 }, { sample: { body: '#7a6244', accent: '#b0532e', detail: '#7f9a4a', outline: '#1e1a10' } });

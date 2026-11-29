@@ -41,4 +41,6 @@ sheet('ooze', {
   acting: [ooze({ pod: 5, h: 12 }), ooze({ pod: 9, h: 11, dx: -1 })],
   // Struck: it is thrown back and stands tall, then flattens.
   'acted-upon': [ooze({ dx: -2, w: 10, h: 15, lean: -3 }), ooze({ w: 13, h: 7, lean: 0 })],
+  // Dead: run out into a flat puddle, then a low splat with a pseudopod lying slack.
+  dead: [ooze({ w: 14, h: 4, lean: 0 }).svg, ooze({ w: 12, h: 6, lean: -3, pod: 3 }).svg],
 }, { sample: { body: '#5d8a4a', accent: '#d9e6a0', detail: '#3a5a2e', outline: '#121c0e' } });
