@@ -2,39 +2,47 @@ package com.pessimisticit.scarcity.world.model.rules;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.pessimisticit.scarcity.world.model.Check;
+import com.pessimisticit.scarcity.world.model.Creature;
 import com.pessimisticit.scarcity.world.model.Draw;
 import com.pessimisticit.scarcity.world.model.Draws;
 import com.pessimisticit.scarcity.world.model.Entity;
+import com.pessimisticit.scarcity.world.model.Position;
 
 /**
  * {@code damage}: lowers the target's {@code hp} by a gaussian draw
  * truncated to [{@code min}, {@code max}), not below 0. A target left at 0
  * is dead: the effect triggers {@code die} of it, in the same advance, which leaves its corpse.
+ * {@code from} is where the blow came from (the striker, the line attack's start): a creature with a
+ * {@code bloodColor} that lost hp first triggers {@code bleed}, with the fraction of its hp it lost.
  * A target that is gone or has no {@code hp} is skipped, with no draw.
  */
 public final class Damage implements Effect<Damage.Params> {
 
-    public static final Damage INSTANCE = new Damage(Die.INSTANCE);
+    public static final Damage INSTANCE = new Damage(Bleed.INSTANCE, Die.INSTANCE);
 
+    private final Effect<Bleed.Params> bleed;
     private final Effect<Die.Params> die;
 
-    public Damage(Effect<Die.Params> die) {
+    public Damage(Effect<Bleed.Params> bleed, Effect<Die.Params> die) {
+        this.bleed = bleed;
         this.die = die;
     }
 
     public record Params(
             @JsonProperty(required = true) String target,
+            @JsonProperty(required = true) Position from,
             @JsonProperty(required = true) double mean,
             @JsonProperty(required = true) double sd,
             @JsonProperty(required = true) double min,
             @JsonProperty(required = true) double max) {
         public Params {
             Check.text(target, "target");
+            Check.required(from, "from");
             new DamageRoll(mean, sd, min, max);
         }
 
-        public static Params of(String target, DamageRoll roll) {
-            return new Params(target, roll.mean(), roll.sd(), roll.min(), roll.max());
+        public static Params of(String target, Position from, DamageRoll roll) {
+            return new Params(target, from, roll.mean(), roll.sd(), roll.min(), roll.max());
         }
     }
 
@@ -74,6 +82,9 @@ public final class Damage implements Effect<Damage.Params> {
         double after = Math.max(0.0, before - draw.value());
         ctx.update(params.target(), s -> s.withHp(after));
         ctx.result(new Result(before, after));
+        if (after < before && target instanceof Creature creature && creature.bloodColor().isPresent()) {
+            ctx.trigger(bleed.call(new Bleed.Params(params.target(), params.from(), (before - after) / before)));
+        }
         if (after <= 0.0) {
             ctx.trigger(die.call(new Die.Params(params.target())));
         }

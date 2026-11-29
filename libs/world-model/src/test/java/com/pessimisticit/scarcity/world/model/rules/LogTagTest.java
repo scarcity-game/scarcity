@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Test;
 /** How rules tag their log entries (docs/log.md, "Messages"). */
 class LogTagTest {
 
-    private static final Damage.Params HIT_PILLAR = new Damage.Params(PILLAR, 2.0, 0.5, 0.5, 4.0);
+    private static final Damage.Params HIT_PILLAR = new Damage.Params(PILLAR, new Position(8.0, 4.0), 2.0, 0.5, 0.5, 4.0);
 
     private static AreaView played(String id) {
         Map<String, Entity> entities = new TreeMap<>(TestArea.seed());

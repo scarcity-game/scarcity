@@ -32,6 +32,7 @@ class EffectsTest {
     private static final Decay DECAY = new Decay(Destroy.INSTANCE);
     private static final Settle SETTLE = new Settle(CreateItem.INSTANCE, Stack.INSTANCE);
     private static final Break BREAK = new Break(SETTLE);
+    private static final Position FROM = new Position(8.0, 4.0);
     private static final LineAttack LINE_ATTACK = new LineAttack(Damage.INSTANCE, BREAK);
     private static final Throw THROW = new Throw(LINE_ATTACK);
 
@@ -43,7 +44,7 @@ class EffectsTest {
     void damageDrawsTruncatedAndLowersHp() {
         // gaussian 1.0 -> 2.0 + 0.5 * 1.0 = 2.5
         FakeContext ctx = ctx(TestArea.seed(), new ScriptedRandom().normal(1.0));
-        Damage.INSTANCE.run(new Damage.Params(PILLAR, 2.0, 0.5, 0.5, 4.0), ctx);
+        Damage.INSTANCE.run(new Damage.Params(PILLAR, FROM, 2.0, 0.5, 0.5, 4.0), ctx);
         assertThat(ctx.entities.get(PILLAR).hp()).isEqualTo(97.5);
         assertThat(ctx.result).isEqualTo(new Damage.Result(100.0, 97.5));
         assertThat(WorldJson.toTree(ctx.draws.get(0).draw())).isEqualTo(TestArea.tree("""
@@ -53,14 +54,14 @@ class EffectsTest {
     @Test
     void damageNeverTakesHpBelowZero() {
         FakeContext ctx = ctx(Map.of(PILLAR, TestArea.pillar().withHp(1.0)), new ScriptedRandom().normal(3.0));
-        Damage.INSTANCE.run(new Damage.Params(PILLAR, 2.0, 0.5, 0.5, 4.0), ctx);
+        Damage.INSTANCE.run(new Damage.Params(PILLAR, FROM, 2.0, 0.5, 0.5, 4.0), ctx);
         assertThat(ctx.result).isEqualTo(new Damage.Result(1.0, 0.0));
     }
 
     @Test
     void damageThatLeavesHpAt0KillsTheTarget() {
         FakeContext ctx = ctx(Map.of(PILLAR, TestArea.pillar().withHp(1.0)), new ScriptedRandom().normal(3.0));
-        Damage.INSTANCE.run(new Damage.Params(PILLAR, 2.0, 0.5, 0.5, 4.0), ctx);
+        Damage.INSTANCE.run(new Damage.Params(PILLAR, FROM, 2.0, 0.5, 0.5, 4.0), ctx);
         assertThat(ctx.entities.get(PILLAR).hp()).isEqualTo(0.0);
         assertThat(ctx.triggered).extracting(EffectCall::type).containsExactly("die");
         assertThat(ctx.triggered.get(0).params()).isEqualTo(new Die.Params(PILLAR));
@@ -70,7 +71,7 @@ class EffectsTest {
     void damageThatLeavesSomeHpDestroysNothing() {
         // gaussian -1.0 -> 2.0 - 0.5 = 1.5, from 1.6
         FakeContext ctx = ctx(Map.of(PILLAR, TestArea.pillar().withHp(1.6)), new ScriptedRandom().normal(-1.0));
-        Damage.INSTANCE.run(new Damage.Params(PILLAR, 2.0, 0.5, 0.5, 4.0), ctx);
+        Damage.INSTANCE.run(new Damage.Params(PILLAR, FROM, 2.0, 0.5, 0.5, 4.0), ctx);
         assertThat(ctx.entities.get(PILLAR).hp()).isCloseTo(0.1, within(1e-12));
         assertThat(ctx.triggered).isEmpty();
     }
@@ -78,9 +79,9 @@ class EffectsTest {
     @Test
     void damageSkipsATargetWithoutHpOrAGoneOneWithoutADraw() {
         FakeContext ctx = ctx(TestArea.seed(), new ScriptedRandom());
-        Damage.INSTANCE.run(new Damage.Params(ORBITER, 2.0, 0.5, 0.5, 4.0), ctx);
+        Damage.INSTANCE.run(new Damage.Params(ORBITER, FROM, 2.0, 0.5, 0.5, 4.0), ctx);
         assertThat(ctx.result).isEqualTo(new Damage.Skipped("no hp"));
-        Damage.INSTANCE.run(new Damage.Params("entity:gone", 2.0, 0.5, 0.5, 4.0), ctx);
+        Damage.INSTANCE.run(new Damage.Params("entity:gone", FROM, 2.0, 0.5, 0.5, 4.0), ctx);
         assertThat(ctx.result).isEqualTo(new Damage.Skipped("no hp"));
         assertThat(ctx.draws).isEmpty();
     }

@@ -38,7 +38,8 @@ public final class Catalogue {
         Create create = Create.INSTANCE;
         Destroy destroy = Destroy.INSTANCE;
         Die die = Die.INSTANCE;
-        Damage damage = new Damage(die);
+        Bleed bleed = Bleed.INSTANCE;
+        Damage damage = new Damage(bleed, die);
         NextStage nextStage = NextStage.INSTANCE;
         Depart depart = Depart.INSTANCE;
         Appear appear = Appear.INSTANCE;
@@ -53,7 +54,7 @@ public final class Catalogue {
         return of(
                 List.of(new Spawn(spawnWait, spawnMake), Step.INSTANCE, Wait.INSTANCE, new Throw(lineAttack), decay, new Traverse(depart),
                         new Arrive(appear), new Age(nextStage), DigAction.INSTANCE, FillAction.INSTANCE),
-                List.of(spawnWait, spawnMake, lineAttack, create, destroy, die, nextStage, damage, breakEffect, settle, createItem, stack, depart, appear, Fill.INSTANCE, Dig.INSTANCE));
+                List.of(spawnWait, spawnMake, lineAttack, create, destroy, die, nextStage, damage, bleed, breakEffect, settle, createItem, stack, depart, appear, Fill.INSTANCE, Dig.INSTANCE));
     }
 
     /** A catalogue of these types; two with one name are an error. */

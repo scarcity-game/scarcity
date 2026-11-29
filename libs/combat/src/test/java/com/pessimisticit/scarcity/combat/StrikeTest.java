@@ -16,6 +16,7 @@ import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.Attributes;
 import com.pessimisticit.scarcity.world.model.Controller;
 import com.pessimisticit.scarcity.world.model.Corpse;
+import com.pessimisticit.scarcity.world.model.Creature;
 import com.pessimisticit.scarcity.world.model.Draw;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Npc;
@@ -23,6 +24,7 @@ import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Prototypes;
 import com.pessimisticit.scarcity.world.model.Turn;
 import com.pessimisticit.scarcity.world.model.WorldJson;
+import com.pessimisticit.scarcity.world.model.rules.Bleed;
 import com.pessimisticit.scarcity.world.model.rules.Catalogue;
 import com.pessimisticit.scarcity.world.model.rules.LogTag;
 import com.pessimisticit.scarcity.world.model.rules.MessageType;
@@ -47,8 +49,13 @@ class StrikeTest {
                 .withController(BRAWLER).withId(STRIKER).withVersion(1);
     }
 
-    /** A target of radius 0.2 with its centre at {@code x} on the x axis: level 1.5, {@code hp}. */
+    /** A target of radius 0.2 with its centre at {@code x} on the x axis: level 1.5, {@code hp}, no blood. */
     private static Entity target(double x, double hp) {
+        return ((Creature) bleeding(x, hp)).withBloodColor(null);
+    }
+
+    /** {@link #target} with the mouse's red blood. */
+    private static Entity bleeding(double x, double hp) {
         return Prototypes.get("mouse").withName("dog").withRadius(0.2).withPosition(new Position(x, 0.0))
                 .withAttributes(new Attributes(1.5, 1.0, 1.0, 1.0)).withHp(hp).withId(TARGET).withVersion(1);
     }
@@ -160,6 +167,16 @@ class StrikeTest {
         assertThat(damage.draws().get(0).draw()).isEqualTo(
                 new Draw.Gaussian(4.0, 0.4, new Draw.Truncate(0.0, Double.MAX_VALUE), 4.0));
         assertThat(MeleeAttack.damageRoll(new Attributes(1.0, 0.5, 1.0, 1.0)).min()).isEqualTo(0.0);
+    }
+
+    @Test
+    void aHitOnACreatureWithBloodBleedsFromTheStriker() {
+        // hit, damage 4.4 of 10 hp: 0.44 of it; threshold 0.25 + 0.1 * 3.0 = 0.55, not beaten
+        AdvanceResult r = strike(striker(), bleeding(0.5, 10.0), new ScriptedRandom().normal(0.5, 1.0, 3.0));
+        EffectEntry bleed = effect(r, "bleed").orElseThrow();
+        assertThat(bleed.cause()).isEqualTo(effect(r, "damage").orElseThrow().seq());
+        assertThat(bleed.loggedEffect().params().get("from")).isEqualTo(WorldJson.toTree(new Position(0.0, 0.0)));
+        assertThat(bleed.result()).isEqualTo(WorldJson.toTree(new Bleed.Clean(0.55)));
     }
 
     @Test
