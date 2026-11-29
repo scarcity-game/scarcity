@@ -41,19 +41,15 @@ class LogEntryTest {
     @Test
     void everyEntryOfAThrowHasItsRulesTag() {
         AdvanceResult r = Engine.advance(example().snapshot(), Room.intent(Room.throwAt(5.0, 4.0, 0.1)),
-                new ScriptedRandom().normal(0.0, 0.0, 0.0, 0.4).uniform(0.1), 20, Catalogue.standard());
+                new ScriptedRandom().normal(0.0, 0.0, 0.4).uniform(0.1), 20, Catalogue.standard());
 
         assertThat(r.log()).extracting(e -> e.kind().wire() + " " + e.logTag().type().wire() + " " + e.logTag().level())
                 .containsExactly(
                         "intent intent 4",
                         "action-start attack 5", // the throw
                         "effect attack 5", // line-attack
-                        "effect event 2", // create the pebble
-                        "action-start movement 3", // its flight
-                        "action-end movement 3",
-                        "effect damage 5", // to the pillar, which no user plays
+                        "effect damage 5", // to the pillar, by the orbiter: no user plays either
                         "effect event 2", // break
-                        "effect event 2", // destroy the pebble, which has no hp: not a death
                         "effect event 2", // settle
                         "effect event 2", // create-item (the rubble)
                         "action-end wait 1", // the rat
@@ -66,9 +62,9 @@ class LogEntryTest {
     @Test
     void effectAndActionBodiesHaveTheirDrawsResultsAndChanges() {
         AdvanceResult r = Engine.advance(example().snapshot(), Room.intent(Room.throwAt(5.0, 4.0, 0.1)),
-                new ScriptedRandom().normal(0.0, 0.0, 0.0, 0.4).uniform(0.1), 20, Catalogue.standard());
+                new ScriptedRandom().normal(0.0, 0.0, 0.4).uniform(0.1), 20, Catalogue.standard());
 
-        LogEntry damage = r.log().get(6);
+        LogEntry damage = r.log().get(3);
         assertThat(Room.object(damage.bodyJson().toString())).isEqualTo(Room.object("""
                 {"category":"game","type":"damage","level":5,
                  "loggedEffect":{"type":"damage","params":{"target":"%s","mean":2.0,"sd":0.5,"min":0.5,"max":4.0}},
@@ -79,13 +75,9 @@ class LogEntryTest {
                              "state":{"resourceKind":"entity","entityKind":"fixed","prototype":"pillar","id":"%s","version":2,"name":"pillar",
                                       "position":{"x":5.0,"y":4.0},"radius":0.5,
                                       "hp":97.8,"overlap":false,"damageable":true}}]}""".formatted(PILLAR, PILLAR, PILLAR)));
-        LogEntry destroy = r.log().get(8);
-        assertThat(destroy.bodyJson().get("changes").get(0)).isEqualTo(Room.object(
-                "{\"id\":\"%s\",\"type\":\"entity\",\"op\":\"destroyed\"}".formatted(destroy.changes().getFirst().id())));
-        LogEntry flyStart = r.log().get(4);
-        assertThat(flyStart.bodyJson().get("changes").get(0).get("version").isNull()).isTrue();
-        assertThat(flyStart.bodyJson().get("actionInProgress").get("seq").asLong()).isEqualTo(24);
-        assertThat(flyStart.bodyJson().has("result")).isFalse();
+        LogEntry throwStart = r.log().get(1);
+        assertThat(throwStart.bodyJson().get("actionInProgress").get("seq").asLong()).isEqualTo(21);
+        assertThat(throwStart.bodyJson().has("result")).isFalse();
     }
 
     @Test

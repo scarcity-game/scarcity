@@ -18,6 +18,25 @@ idle), interest management and fog of war, deltas in patches, Redis Streams
 for fan-out, area leases across `world` instances, and services that control NPCs at different levels of intelligence through
 the same intents API.
 
+## 2026-11-28: a projectile lands at once, and its damage is the thrower's (#533)
+A `throw` created a pebble entity that `fly`s for distance / speed of game time, then hit and broke.
+The damage was set off by the pebble's own action, so its source was the pebble: a hit by a user's
+entity didn't count as theirs (the levels of #261), and a pebble mid-flight was an entity every
+client, controller and advance had to account for.
+- **Instant.** `line-attack` casts the line, then at once triggers `damage` on what it met and
+  `break` where it stopped. There is no projectile entity and no `fly` action (gone from the
+  catalogue and the `pebble` prototype). A flight of a few tenths of a second was never a game
+  decision: nothing could act in it.
+- **The thrower's damage.** The chain runs inside the throw's start, so the source of `damage` is
+  the thrower.
+- **The projectile still lands and may break.** `break` takes the landing point and the drawn
+  `mass` (no `radius` draw any more: nothing has the projectile's shape) and settles `item` or
+  `debris` there. A throw from against what it aims into lands at the thrower.
+- **The wire format of `throw` is kept.** `projectile.speed` is now for a client to animate the
+  flight from the `line-attack` entry (`from` → `result.point`).
+- **Reseed the test game** (V21, as V20): only orbital throws, so a pebble left mid-`fly` can only
+  be there.
+
 ## 2026-11-28: every message has a category, a type and a level 0–11; game entries are tagged by their rule (#261, #262)
 - **What.** A message shown to a player has a `category` (`game`, `client`,
   `server`, `ooc`), a `type` (what it is about: `damage`, `intent`,

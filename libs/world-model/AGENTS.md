@@ -60,7 +60,7 @@ generated resources vary (root `AGENTS.md`, "Randomness"): a gaussian with mean
 `value` and sd `Draws.VARIATION` (5%) of it, truncated to
 `[Double.MIN_VALUE, 2 * value)`, so never zero or negative; the upper bound is
 finite so the logged record is valid JSON. `line-attack` varies the projectile's
-`radius` and `mass` this way (draws `radius`, `mass`).
+`mass` this way (draw `mass`), the mass it lands with.
 
 All records are immutable: lists are copied, and `params` is copied in and
 out (`params()` replaces the generated accessor and returns a copy).
@@ -100,9 +100,8 @@ made. It also keeps the module Jackson-only.
   depends on the action, so the catalogue decodes them (`BoundAction` is the
   typed form; review on #127).
 - **Rule classes get their collaborators through constructors.** A rule
-  that sets off another takes it as an `Action`/`Effect` (`new Fly(damage,
-  breakEffect)`, `new Break(destroy, settle)`, `new Damage(destroy)` (death at 0 hp), `new Settle(createItem, stack)`, `new LineAttack(create,
-  damage, fly)`, `new Throw(lineAttack)`, `new Decay(destroy)`, `new
+  that sets off another takes it as an `Action`/`Effect` (`new Break(settle)`, `new Damage(destroy)` (death at 0 hp), `new Settle(createItem, stack)`, `new LineAttack(damage,
+  breakEffect)`, `new Throw(lineAttack)`, `new Decay(destroy)`, `new
   Traverse(depart)`, `new Arrive(appear)`), so a test can wire a fake.
   `Catalogue.standard()` is the one place that wires them; rules without
   collaborators (`Step`, `Wait`, `Create`, `Destroy`, `Depart`,
@@ -151,7 +150,7 @@ made. It also keeps the module Jackson-only.
 ## Tests
 `RoundTripTest` (every fixture under `src/test/resources/states/`: today's
 seed, the orbiter mid-action with a draw, the controlled orbiter, a player, a
-flying pebble, a repeat behaviour; area, game and draws), `InvalidInputTest`
+pebble with nested action params, a repeat behaviour; area, game and draws), `InvalidInputTest`
 (each error names its key, unknown keys rejected), `ModelTest`
 (immutability, withers, ids), `EntityTemplateTest`. The fixtures are copies, not the seed itself:
 the seed moves to `libs/world-seed` in #111.

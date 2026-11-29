@@ -9,7 +9,6 @@ import com.pessimisticit.scarcity.resourcemodel.ChangeBatch.Change;
 import com.pessimisticit.scarcity.world.engine.AdvanceResult;
 import com.pessimisticit.scarcity.world.engine.AreaSnapshot;
 import com.pessimisticit.scarcity.world.engine.Engine;
-import com.pessimisticit.scarcity.world.engine.LogChange;
 import com.pessimisticit.scarcity.world.engine.LogEntry;
 import com.pessimisticit.scarcity.world.engine.Write;
 import com.pessimisticit.scarcity.world.model.Item;
@@ -43,12 +42,6 @@ class CommitTest extends DbTest {
 
     private static List<JsonNode> list(JsonNode array) {
         return StreamSupport.stream(array.spliterator(), false).toList();
-    }
-
-    /** The first entity the advance created: the pebble of a throw. */
-    private static String firstCreated(AdvanceResult r) {
-        return r.log().stream().flatMap(e -> e.changes().stream())
-                .filter(c -> c.op() == LogChange.Op.CREATED).findFirst().orElseThrow().id();
     }
 
     private List<String> sorted(String... ids) {
@@ -141,23 +134,6 @@ class CommitTest extends DbTest {
     }
 
     @Test
-    void aPebbleCreatedAndDestroyedInOneAdvanceIsNeverWrittenAndLogsNoVersion() {
-        AdvanceResult r = advance(room.area, room.throwAtPillar(), Room.hitAndBreak(), T0);
-        String pebble = firstCreated(r);
-
-        assertThat(resourceStore.exists(pebble)).isFalse();
-        assertThat(r.write(pebble)).isEmpty();
-        List<JsonNode> about = log().stream()
-                .flatMap(e -> list(e.get("changes")).stream())
-                .filter(c -> c.get("id").asText().equals(pebble))
-                .toList();
-        assertThat(about.getFirst().get("op").asText()).isEqualTo("created");
-        assertThat(about.getLast().get("op").asText()).isEqualTo("destroyed");
-        assertThat(about.subList(0, about.size() - 1)).hasSizeGreaterThan(1)
-                .allMatch(c -> c.get("version").isNull());
-    }
-
-    @Test
     void everyLoggedVersionIsTheOneTheStoreWrote() {
         AdvanceResult r = advance(room.area, room.throwAtPillar(), Room.hitAndBreak(), T0);
         for (JsonNode e : log()) {
@@ -193,7 +169,7 @@ class CommitTest extends DbTest {
         JsonNode effect = log.stream().filter(e -> e.get("kind").asText().equals("effect")).findFirst().orElseThrow();
         assertThat(effect.get("resource").isNull()).isTrue();
         assertThat(effect.get("loggedEffect").get("type").asText()).isEqualTo("line-attack");
-        assertThat(effect.get("draws")).hasSize(3);
+        assertThat(effect.get("draws")).as("scatter, mass").hasSize(2);
     }
 
     @Test

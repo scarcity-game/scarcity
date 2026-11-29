@@ -12,11 +12,10 @@ import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.ItemTemplate;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.WorldJson;
-import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
-/** damage, break, create, destroy, and the effects that fly, decay and throw set off. */
+/** damage, break, create, destroy, and the effects that decay and throw set off. */
 class EffectsTest {
 
     private static final String PEBBLE = "entity:00000000-0000-4000-8000-000000000010";
@@ -27,18 +26,17 @@ class EffectsTest {
 
     private static Entity pebble() {
         return TestArea.state("""
-                {"resourceKind":"entity","entityKind":"mob","prototype":"pebble","name":"pebble","position":{"x":5.5,"y":4.0},"mass":31.5,"speed":6.0,"actions":["fly"]}""");
+                {"resourceKind":"entity","entityKind":"mob","prototype":"pebble","name":"pebble","position":{"x":5.5,"y":4.0},"mass":31.5,"speed":6.0,"actions":["decay"]}""");
     }
 
     private static final Decay DECAY = new Decay(Destroy.INSTANCE);
     private static final Settle SETTLE = new Settle(CreateItem.INSTANCE, Stack.INSTANCE);
-    private static final Break BREAK = new Break(Destroy.INSTANCE, SETTLE);
-    private static final Fly FLY = new Fly(Damage.INSTANCE, BREAK);
-    private static final LineAttack LINE_ATTACK = new LineAttack(Create.INSTANCE, Damage.INSTANCE, FLY);
+    private static final Break BREAK = new Break(SETTLE);
+    private static final LineAttack LINE_ATTACK = new LineAttack(Damage.INSTANCE, BREAK);
     private static final Throw THROW = new Throw(LINE_ATTACK);
 
     private static Break.Params breakPebble(double p) {
-        return new Break.Params(PEBBLE, p, new ItemTemplate("pebble"), new ItemTemplate("rubble"));
+        return new Break.Params(new Position(5.5, 4.0), 31.5, p, new ItemTemplate("pebble"), new ItemTemplate("rubble"));
     }
 
     @Test
@@ -88,13 +86,12 @@ class EffectsTest {
     }
 
     @Test
-    void aBreakDestroysTheTargetAndSettlesRubbleOfItsMassWhereItWas() {
-        FakeContext ctx = ctx(Map.of(PEBBLE, pebble()), new ScriptedRandom().uniform(0.1));
+    void aBreakSettlesRubbleOfItsMassWhereItLanded() {
+        FakeContext ctx = ctx(Map.of(), new ScriptedRandom().uniform(0.1));
         BREAK.run(breakPebble(0.5), ctx);
         assertThat(ctx.draws).containsExactly(new FakeContext.Drawn("break", new Draw.Bernoulli(0.5, 0.1, true)));
-        assertThat(ctx.triggered).extracting(EffectCall::type).containsExactly("destroy", "settle");
-        assertThat(ctx.triggered.get(0).params()).isEqualTo(new Destroy.Params(PEBBLE));
-        Settle.Params settle = (Settle.Params) ctx.triggered.get(1).params();
+        assertThat(ctx.triggered).extracting(EffectCall::type).containsExactly("settle");
+        Settle.Params settle = (Settle.Params) ctx.triggered.get(0).params();
         assertThat(settle.at()).isEqualTo(new Position(5.5, 4.0));
         assertThat(settle.item().prototype()).isEqualTo("rubble");
         assertThat(settle.item().measure()).isEqualTo(Item.Measure.MASS);
@@ -105,23 +102,14 @@ class EffectsTest {
 
     @Test
     void noBreakSettlesOnePebbleOfItsMass() {
-        FakeContext ctx = ctx(Map.of(PEBBLE, pebble()), new ScriptedRandom().uniform(0.9));
+        FakeContext ctx = ctx(Map.of(), new ScriptedRandom().uniform(0.9));
         BREAK.run(breakPebble(0.5), ctx);
         assertThat(ctx.draws.get(0).draw()).isEqualTo(new Draw.Bernoulli(0.5, 0.9, false));
-        assertThat(ctx.triggered).extracting(EffectCall::type).containsExactly("destroy", "settle");
-        Item pebble = ((Settle.Params) ctx.triggered.get(1).params()).item();
+        assertThat(ctx.triggered).extracting(EffectCall::type).containsExactly("settle");
+        Item pebble = ((Settle.Params) ctx.triggered.get(0).params()).item();
         assertThat(pebble.prototype()).isEqualTo("pebble");
         assertThat(pebble.count()).isEqualTo(1.0);
         assertThat(pebble.mass()).isEqualTo(31.5);
-        assertThat(ctx.started).isEmpty();
-    }
-
-    @Test
-    void breakingSomethingGoneDoesNothing() {
-        FakeContext ctx = ctx(Map.of(), new ScriptedRandom());
-        BREAK.run(breakPebble(0.5), ctx);
-        assertThat(ctx.draws).isEmpty();
-        assertThat(ctx.triggered).isEmpty();
         assertThat(ctx.started).isEmpty();
     }
 
@@ -144,52 +132,6 @@ class EffectsTest {
         Destroy.INSTANCE.run(new Destroy.Params(PEBBLE), ctx);
         assertThat(ctx.destroyed).containsExactly(PEBBLE);
         assertThat(ctx.exists(PEBBLE)).isFalse();
-    }
-
-    @Test
-    void aFlightLandsThenDamagesTheHitAndBreaks() {
-        Fly.Params p = new Fly.Params(new Position(8.0, 4.0), new Position(5.5, 4.0), 6.0, PILLAR,
-                new DamageRoll(2.0, 0.5, 0.5, 4.0), 0.5, new ItemTemplate("pebble"), new ItemTemplate("rubble"));
-        Actor self = TestArea.actor(PEBBLE, pebble().withPosition(new Position(8.0, 4.0)), Map.of());
-        assertThat(FLY.duration(p, self.entity())).isEqualTo(2.5 / 6.0);
-        Applied landed = FLY.apply(p, self);
-        assertThat(landed.entity().position()).isEqualTo(new Position(5.5, 4.0));
-        List<EffectCall<?>> calls = FLY.onEnd(p, self);
-        assertThat(calls).extracting(EffectCall::type).containsExactly("damage", "break");
-        assertThat(calls.get(0).params()).isEqualTo(new Damage.Params(PILLAR, 2.0, 0.5, 0.5, 4.0));
-        assertThat(calls.get(1).params()).isEqualTo(breakPebble(0.5));
-    }
-
-    @Test
-    void aFlyWiredToAFakeDamageTriggersTheFake() {
-        Effect<Damage.Params> fakeDamage = new Effect<>() {
-            @Override
-            public String name() {
-                return "fake-damage";
-            }
-
-            @Override
-            public Class<Damage.Params> params() {
-                return Damage.Params.class;
-            }
-
-            @Override
-            public void run(Damage.Params params, EffectContext ctx) {
-            }
-        };
-        Fly fly = new Fly(fakeDamage, BREAK);
-        Fly.Params p = new Fly.Params(new Position(8.0, 4.0), new Position(5.5, 4.0), 6.0, PILLAR,
-                new DamageRoll(2.0, 0.5, 0.5, 4.0), 0.5, new ItemTemplate("pebble"), new ItemTemplate("rubble"));
-        Actor self = TestArea.actor(PEBBLE, pebble().withPosition(new Position(8.0, 4.0)), Map.of());
-        assertThat(fly.onEnd(p, self)).extracting(EffectCall::type).containsExactly("fake-damage", "break");
-    }
-
-    @Test
-    void aFlightThatHitNothingOnlyBreaks() {
-        Fly.Params p = new Fly.Params(new Position(8.0, 4.0), new Position(0.0, 4.0), 6.0, null,
-                new DamageRoll(2.0, 0.5, 0.5, 4.0), 0.5, new ItemTemplate("pebble"), new ItemTemplate("rubble"));
-        Actor self = TestArea.actor(PEBBLE, pebble(), Map.of());
-        assertThat(FLY.onEnd(p, self)).extracting(EffectCall::type).containsExactly("break");
     }
 
     @Test
