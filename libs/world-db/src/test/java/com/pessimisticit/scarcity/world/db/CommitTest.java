@@ -175,6 +175,20 @@ class CommitTest extends DbTest {
     }
 
     @Test
+    void everyEntryNamesItsAdvanceByTheSeqOfTheAdvancesFirstEntry() {
+        AdvanceResult first = advance(room.area, room.throwAtPillar(), Room.hitAndBreak(), T0);
+        AdvanceResult second = advance(room.area, room.waitFor(1.0), new ScriptedRandom(), T0);
+        List<JsonNode> log = log();
+
+        long secondStart = second.log().getFirst().seq();
+        assertThat(log).hasSize(first.log().size() + 1 + second.log().size());
+        for (JsonNode e : log) {
+            long seq = e.get("seq").asLong();
+            assertThat(e.get("advance").asLong()).as("seq %d", seq).isEqualTo(seq < secondStart ? 1 : secondStart);
+        }
+    }
+
+    @Test
     void aRolledBackAdvanceLeavesNoRowsNoHeadAndPublishesNothing() throws Exception {
         long before = areaVersion();
         assertThatThrownBy(() -> tx.executeWithoutResult(s -> {

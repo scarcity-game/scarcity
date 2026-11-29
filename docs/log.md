@@ -28,6 +28,13 @@ can replay an area from it without knowing any game rules.
   cause is its own root. One action and everything it sets off is one tree.
 - **Playback, not re-simulation.** Each entry carries the resulting state of
   what it changed. A client replays by applying `changes` in `seq` order.
+- **`advance`** is the `seq` of the first entry its advance wrote (the
+  `snapshot`, when one was due, else the first thing it logged: its
+  `intent` or `queue`, or a warm-up's first entry; a new log's first
+  snapshot is its own). All the entries one advance wrote
+  share it, so a client tells where one advance ends by it, never by
+  counting intents: an advance holds one intent per turn decided in it
+  (`actions.md`, "Game time"). Older entries, stored before it was added, have none.
 - One write per resource per advance still holds (`actions.md`). When several
   entries change a resource in one advance they all carry the one version
   that advance wrote, each with the state as it was after that entry.
@@ -45,6 +52,7 @@ can replay an area from it without knowing any game rules.
   "root": 5010,
   "resource": "entity:…0004",                // who or what it is about; null for the area as a whole
   "category": "game", "type": "movement", "level": 3,   // how it reads among the messages (below)
+  "advance": 5007,                           // the seq of its advance's first entry
   "actionInProgress": { "type": "step", "params": {…}, "start": 1042.0, "end": 1043.0, "timing": "end", "seq": 5010 },
   "draws": [],                               // every random draw this entry made
   "changes": [
@@ -94,9 +102,11 @@ is written, so its `changed` entries from that advance carry `version: null`.
   saying what was drawn (`"behaviour"`, `"scatter"`, `"damage"`, `"break"`).
   A controller's own pick is not a draw of the game: if it reports one, it
   sits in the `intent` entry's `reported`, never in `draws`.
-- Every advance has exactly one `intent` entry (a queue refresh has one `queue` entry instead, and no game time passes; a warm-up or catch-up has none) (after the `snapshot`, if
-  one is due), so the log of a controlled area reads as a list of decisions,
-  each followed by everything it led to.
+- Every advance starts with an `intent` entry (a queue refresh has one `queue` entry instead, and no game time passes; a warm-up or catch-up starts with none) (after the `snapshot`, if
+  one is due), and has one more for each mob's turn decided inside it
+  (`actions.md`, "Game time"), so the log of a controlled area reads as a
+  list of decisions, each followed by everything it led to. Where an
+  advance ends is in `advance`, above.
 - `root` is inherited down the chain: everything a `throw` sets off, down to
   the rubble settling in a stash and the throw's own end, has the throw's
   `intent` as its root (later advances included: an action's end inherits
