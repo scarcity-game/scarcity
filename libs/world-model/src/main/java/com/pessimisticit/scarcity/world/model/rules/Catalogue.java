@@ -37,7 +37,9 @@ public final class Catalogue {
     public static Catalogue standard() {
         Create create = Create.INSTANCE;
         Destroy destroy = Destroy.INSTANCE;
-        Damage damage = new Damage(destroy);
+        Die die = Die.INSTANCE;
+        Damage damage = new Damage(die);
+        NextStage nextStage = NextStage.INSTANCE;
         Depart depart = Depart.INSTANCE;
         Appear appear = Appear.INSTANCE;
         Decay decay = new Decay(destroy);
@@ -50,8 +52,8 @@ public final class Catalogue {
         SpawnMake spawnMake = new SpawnMake(create);
         return of(
                 List.of(new Spawn(spawnWait, spawnMake), Step.INSTANCE, Wait.INSTANCE, new Throw(lineAttack), decay, new Traverse(depart),
-                        new Arrive(appear), DigAction.INSTANCE, FillAction.INSTANCE),
-                List.of(spawnWait, spawnMake, lineAttack, create, destroy, damage, breakEffect, settle, createItem, stack, depart, appear, Fill.INSTANCE, Dig.INSTANCE));
+                        new Arrive(appear), new Age(nextStage), DigAction.INSTANCE, FillAction.INSTANCE),
+                List.of(spawnWait, spawnMake, lineAttack, create, destroy, die, nextStage, damage, breakEffect, settle, createItem, stack, depart, appear, Fill.INSTANCE, Dig.INSTANCE));
     }
 
     /** A catalogue of these types; two with one name are an error. */

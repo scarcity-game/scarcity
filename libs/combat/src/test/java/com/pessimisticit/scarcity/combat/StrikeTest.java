@@ -15,6 +15,7 @@ import com.pessimisticit.scarcity.world.engine.LoggedDraw;
 import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.Attributes;
 import com.pessimisticit.scarcity.world.model.Controller;
+import com.pessimisticit.scarcity.world.model.Corpse;
 import com.pessimisticit.scarcity.world.model.Draw;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Npc;
@@ -119,18 +120,18 @@ class StrikeTest {
 
     @Test
     void aStrikeIsLevel5BetweenMobsAnd7AtAUsersEntityAndAKillIsADeath() {
-        // hit: 2.5 > 1.5; damage 4.4 of 10 hp, then 4.4 of 3 hp: dead
+        // hit: 2.5 > 1.5; damage 4.4 of 10 hp, then 4.4 of 3 hp: dead, and the corpse's wait
         AdvanceResult mobs = strike(striker(), target(0.5, 10.0), new ScriptedRandom().normal(0.5, 1.0));
         assertThat(strikeStart(mobs).logTag()).isEqualTo(new LogTag(MessageType.ATTACK, 5));
         assertThat(effect(mobs, "melee-attack").orElseThrow().logTag()).isEqualTo(new LogTag(MessageType.ATTACK, 5));
         assertThat(effect(mobs, "damage").orElseThrow().logTag()).isEqualTo(new LogTag(MessageType.DAMAGE, 5));
 
         Entity played = target(0.5, 3.0).withController(new Controller.User("user-1"));
-        AdvanceResult atUser = strike(striker(), played, new ScriptedRandom().normal(0.5, 1.0));
+        AdvanceResult atUser = strike(striker(), played, new ScriptedRandom().normal(0.5, 1.0, 0.0));
         assertThat(strikeStart(atUser).logTag()).isEqualTo(new LogTag(MessageType.ATTACK, 7));
         assertThat(effect(atUser, "melee-attack").orElseThrow().logTag()).isEqualTo(new LogTag(MessageType.ATTACK, 7));
         assertThat(effect(atUser, "damage").orElseThrow().logTag()).isEqualTo(new LogTag(MessageType.DAMAGE, 7));
-        assertThat(effect(atUser, "destroy").orElseThrow().logTag()).isEqualTo(new LogTag(MessageType.DEATH, 9));
+        assertThat(effect(atUser, "die").orElseThrow().logTag()).isEqualTo(new LogTag(MessageType.DEATH, 9));
     }
 
     @Test
@@ -162,10 +163,18 @@ class StrikeTest {
     }
 
     @Test
-    void aStrikeThatTakesTheLastHpKills() {
-        AdvanceResult r = strike(striker(), target(0.5, 3.0), new ScriptedRandom().normal(1.0, 0.0));
-        assertThat(effect(r, "destroy")).isPresent();
+    void aStrikeThatTakesTheLastHpKillsAndLeavesACorpse() {
+        // hit, damage 4.0 of 3 hp, then the corpse's wait: 200 s, the mean
+        AdvanceResult r = strike(striker(), target(0.5, 3.0), new ScriptedRandom().normal(1.0, 0.0, 0.0));
+        EffectEntry die = effect(r, "die").orElseThrow();
         assertThat(r.destroyed()).containsExactly(TARGET);
+        String corpse = die.result().get("corpse").asString();
+        Corpse made = (Corpse) r.write(corpse).orElseThrow().resource();
+        assertThat(made.prototype()).isEqualTo(Corpse.FRESH);
+        assertThat(made.name()).isEqualTo("dog corpse");
+        assertThat(made.of()).isEqualTo("mouse");
+        assertThat(made.position()).isEqualTo(new Position(0.5, 0.0));
+        assertThat(made.actionInProgress().end()).isEqualTo(200.0);
     }
 
     @Test

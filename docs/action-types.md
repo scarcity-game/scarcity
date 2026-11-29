@@ -77,12 +77,14 @@ on the action itself.
 |---|---|---|---|
 | `line-attack` | `source`, `from`, `at`, `spread`, `projectile` | `scatter`: gaussian, mean 0.0, sd `spread` (radians); `mass`: the projectile's, gaussian (`Draws.vary`) with mean the prototype's value, sd 5% of it, truncated to `[Double.MIN_VALUE, 2 × mean)` | Aims from `from` at the point `at` (`{x, y}`; it must differ from `from`), adds the scatter, and follows the line to the first thing it meets: the nearest obstacle (an entity that doesn't `overlap`, other than `source`, whatever its shape: `resources.md`, "Shapes"). An area is enclosed, so every line meets one. `result`: `{"direction", "hit": <id>, "point"}`. **The projectile gets there at once** (#533): there is no projectile entity and no flight in game time. It triggers `damage` of the entity hit with the projectile's `damageRoll` (an entity that isn't `damageable`, such as a wall, is skipped as for any target with no hp), then `break` at `point` with the drawn `mass`. Both are set off by the thrower's action, so the thrower is their source: the thrower's, not a pebble's, damage (`log.md`, "Messages"). A client may animate the flight from `from` to `point` at `projectile.speed`. If the line is zero long (the thrower touches what it aims into), `point` is `from`. |
 | `create` | `parent`, `entity`, `actionSpec` (optional) | | Creates `entity` (a typed entity, with its `id` minted by the engine). If `actionSpec` is given, starts that action on it. |
-| `damage` | `target`, `mean`, `sd`, `min`, `max` | `damage`: gaussian truncated to `[min, max)` | Lowers the target's `hp` by the value, not below 0.0. `result`: `{"hpBefore", "hpAfter"}`. **Death:** a target left at 0.0 is dead, and the effect triggers `destroy` of it, in the same advance, whatever did the damage (a thrown pebble, later a strike); its `destroy` entry follows the `damage` entry in the log. No corpse is left (#449). A target that is gone or not `damageable` is skipped with no draw (`result`: `{"skipped": "no hp"}`). |
+| `damage` | `target`, `mean`, `sd`, `min`, `max` | `damage`: gaussian truncated to `[min, max)` | Lowers the target's `hp` by the value, not below 0.0. `result`: `{"hpBefore", "hpAfter"}`. **Death:** a target left at 0.0 is dead, and the effect triggers `die` of it, in the same advance, whatever did the damage (a thrown pebble, a strike); its `die` entry follows the `damage` entry in the log. A target that is gone or not `damageable` is skipped with no draw (`result`: `{"skipped": "no hp"}`). |
 | `break` | `at` (`{x, y}`), `mass` (g), `p`, `item`, `debris` | `break`: bernoulli, `p` | A projectile that landed at `at` becomes an item (`resources.md`, "Items and stashes"): it triggers `settle` at `at` of one item: if true the `debris` item (`{"prototype": name}`, a `mass` item such as `rubble`) of `mass`; if false the `item` (`{"prototype": name}`, such as `pebble`), `count` 1 and `mass` for a `count` item. |
 | `settle` | `at` (`{x, y}`), `item` (a typed item without an id) | | Puts `item` to rest at `at`. The stash it joins is the nearest whose position is within twice its current `radius` (docs/resources.md, "Items and stashes") of `at`, ties by id; with none, it makes a new stash at `at` itself (a `created` change on its entry, as `create` would log). Then, if the stash holds an item like it (the same `prototype`, neither `unique`), it triggers `stack` of `item` onto that one; else `create-item` of `item` in the stash. `result`: `{"stash", "newStash": bool}`. |
 | `create-item` | `parent` (a stash), `item` | | Creates `item` (its `id` minted by the engine) as a child of `parent`; the entry also has a `changed` change of `parent`, which is written for it (`resources.md`, "Items and stashes"). `result`: `{"item"}`. |
 | `stack` | `target` (an item), `item` | | Adds `item`'s `mass`, and its `count` for a `count` item, to `target` (an item like it: the same `prototype`, neither `unique`). `result`: `{"countBefore", "countAfter", "massBefore", "massAfter"}`, the counts `null` for a `mass` item. |
 | `destroy` | `target` | | Destroys the target. |
+| `die` | `target` | `wait`: gaussian, the `corpse` stage's `after` (see "Ageing"), only when a corpse is left | The target is dead: it is destroyed (an action in progress cancelled), and if it is a creature with a `body` (`resources.md`, "Bodies") it leaves a `corpse` (`resources.md`, "Corpses") at its position, with its `radius` and `mass`, `of` its prototype and its body's `bones`, named "<its name> corpse", and starts the corpse's `age` with the drawn wait. Its log tag is a `death` (`log.md`, "Messages"). `result`: `{"corpse": <id or null>, "lasts": <the wait, or null>}`. A target that is gone is skipped (`{"skipped": "gone"}`). |
+| `next-stage` | `target` | `wait`: gaussian, the new stage's `after`, only when the new stage ages too | Moves something that ages on to its next stage (see "Ageing"): it becomes the stage's `into` prototype, keeping its id, position and keys (a corpse is renamed: "rotten goblin corpse", "goblin bones"), and if that stage ages too, starts its `age` with the drawn wait. A rotten corpse without `bones` is destroyed instead of becoming `bones`. `result`: `{"from", "into": <prototype, or null when destroyed>, "lasts": <the wait, or null>}`. A target that is gone, doesn't age, or is at a stage that lasts is skipped (`{"skipped": "gone" \| "doesn't age" \| "lasts"}`). |
 | `depart` | `entity`, `stairs` | | Removes `entity` from the area and reports it as a departure by `stairs` (docs/actions.md, "Crossing areas"). If the stairs' `to` is null, `to` and `toArea` are set here to the ids the paired stairs and the new area are made with (two ids drawn from the area's generator, not logged as draws). `result`: `{"toStairs", "toArea", "made"}`: the stairs and area the entity arrives at, always set, and whether the area is made for this crossing (a first visit). |
 | `fill` | `cell` | | Turns a `floor` cell into a solid one (`wall`, or `rock` if no floor touches it) through `CellMesh.close`: every cell the mesh changes (the cell, neighbours that become walls, walls left touching no floor that become `rock`, and the `clearance` and `width` that moved) is a `changed` change of type `cell`. A cell that became a `wall` gets a `wall` entity naming it, in the level's material (the first wall's, by id; `granite` when the level has none); a wall that became `rock` loses its entity (`destroyed`). `result`: `{"cell", "kindBefore", "kindAfter", "changed", "wallsCreated", "wallsDestroyed"}`. A cell that is gone or not `floor` is skipped (`result`: `{"skipped": reason}`). |
 | `dig` | `cell` | | The reverse, through `CellMesh.open`: turns a `wall` cell into `floor`, destroys its wall entity, and makes `rock` neighbours that now touch floor walls (with entities). Same `result`; a cell that is not a `wall` is skipped. |
@@ -99,7 +101,7 @@ truncated, `{"dist":"uniform","min":0.0,"max":6.283185307179586,"value":1.9}` (i
 
 ### Action types
 The catalogue is kept to what the test area needs. A controller can choose
-`step`, `wait`, `throw` and `traverse` (and `strike`, below). `decay` and `arrive` are started by effects or by the engine (a placeholder's behaviour). Nothing in the test area decays since stashes (2026-11-24); `decay` stays in the catalogue.
+`step`, `wait`, `throw` and `traverse` (and `strike`, below). `decay`, `age` and `arrive` are started by effects or by the engine (a placeholder's behaviour). Nothing in the test area decays since stashes (2026-11-24); `decay` stays in the catalogue.
 
 | type | timing | duration | what it does |
 |---|---|---|---|
@@ -107,6 +109,7 @@ The catalogue is kept to what the test area needs. A controller can choose
 | `wait` | `none` | `params.duration` (above 0) | Nothing. The resource spends the time. |
 | `throw` | `start` | `params.recovery` | At its start triggers `line-attack` from the entity's position at the point `params.at`, with `params.spread` and `params.projectile` (the projectile's state, whose prototype gives the mass it lands with; its flight speed, for a client to animate the flight it makes at once; its damage, break chance, and the items it lands as). The duration is the recovery before the entity can act again. `projectile` is `{"state": <an entity template, `{"prototype": name}`>, "speed", "damageRoll": {"mean","sd","min","max"}, "p": <break chance>, "item": <an item template, what it lands as whole>, "debris": <an item template, what it breaks into>}`, e.g. `"item": {"prototype": "pebble"}, "debris": {"prototype": "rubble"}`. Aiming (choosing `at`) is the controller's decision. |
 | `decay` | `end` | `params.duration` | At its end triggers `destroy` of itself. |
+| `age` | `end` | `params.duration` | One stage of something that ages (see "Ageing"): at its end triggers `next-stage` of itself. Started by `die` and `next-stage` with a drawn wait, never chosen. Its entries are `event`s at level 1. |
 | `traverse` | `end` | 1.0 | `params.stairs` is stairs in this area within 1.0 of the entity. At its end triggers `depart` of the entity by them. |
 | `dig` | `end` | 1.0 | A debugging and test action (an entity has it only if its prototype lists it; none does yet): `params.cell` must be a `wall` cell of the area. At its end triggers the `dig` effect on it. |
 | `fill` | `end` | 1.0 | The same for a `floor` cell and the `fill` effect. |
@@ -127,6 +130,28 @@ unless it has `overlap`), `damageable` and `hp`.
 
 `orbit-step` (moving along a circle) was removed on 2026-11-13. Orbiting is
 now the controller's choice of `step` targets.
+
+### Ageing
+Corpses and stains change as game time passes (#541). Each stage is a
+prototype of one class (`Corpse`, `Stain`: `resources.md`, "Corpses" and
+"Stains"), and `libs/world-model`'s `ageing.json` says, per prototype, what it
+becomes and after how long: `{"into": <prototype or null>, "after": {"mean",
+"sd", "min", "max"}}`, seconds of game time, a gaussian truncated to
+`[min, max)`. A prototype it doesn't list lasts. A duration can't draw, so
+whatever makes a stage (`die`, `next-stage`) draws its wait as `wait` and starts
+`age` with it.
+
+| stage | becomes | after (mean, sd, truncated to) |
+|---|---|---|
+| `blood` | `dried-blood` | 100 s, sd 10 s, `[50, 150)` |
+| `dried-blood` | `bloodstain` | 350 s, sd 35 s, `[175, 525)` |
+| `bloodstain` | lasts | |
+| `corpse` | `rotten-corpse` | 200 s, sd 20 s, `[100, 300)` |
+| `rotten-corpse` | `bones`, or gone without bones | 600 s, sd 60 s, `[300, 900)` |
+| `bones` | lasts | |
+
+Game time passes only when someone acts, so a corpse in an area nobody is in
+keeps until someone comes back and time runs on.
 
 ### Combat (`libs/combat`)
 The fighting rules (#451, epic #449) are a lib of their own: `Combat.standard()`

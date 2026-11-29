@@ -62,7 +62,7 @@ clients never make values up. Units are SI: lengths in **metres**, mass in
 | `polygon` | the entity is this convex polygon: 3 or more vertices `{x, y}` in **area coordinates** (metres, not relative to `position`), counter-clockwise, no two equal. Its `position` is the polygon's centroid, written by the server, for selection and the inspector only. Only fixed entities have one for now. A wall has none of its own: its shape is its cell's `polygon` ("Walls", below) |
 | `overlap` | boolean: others can stand on or in it (stairs, a stash), so it is no obstacle to a step or a thrown line. Always written; absent reads as false |
 | `damageable` | boolean: damage affects its `hp`. Always written; absent reads as false |
-| `hp` | present exactly when `damageable` is true. An entity whose `hp` reaches 0 is destroyed (`action-types.md`, `damage`), so one still in play has `hp` > 0 |
+| `hp` | present exactly when `damageable` is true. An entity whose `hp` reaches 0 dies: it is destroyed, leaving a corpse if it has a `body` (`action-types.md`, `damage` and `die`), so one still in play has `hp` > 0 |
 | `speed` | m/s, on things that move. **1 m/s is the usual speed** of an entity that walks (a person); faster or slower is a choice of its prototype. A `step` goes at most speed × 5 s (`action-types.md`) |
 | `stepReach` | metres, how far one `step` may go: `speed` × 5 s, on every entity with a `speed`. **Derived**: the server writes it so a client can draw the reach without copying the rule, and drops it on read, so it is never a source and never disagrees with `speed` |
 | `vision` | metres, how far it sees. From its prototype (10 m for every creature for now). A client frames the entity it controls to this radius; no rule reads it yet (line of sight, #238) |
@@ -122,6 +122,31 @@ by the standard relations. An arena (#455) makes its fighting factions
 hostile to each other and not to `player`, so its spectator is left alone.
 world sends the relations of the area's game with each intelligence turn
 (`actions.md`, "Intelligence services").
+
+### Bodies
+A creature (a `mob`, `npc` or `player`) may have a `body`, from its
+prototype: `{"bones": bool, "blood": <the prototype of the stain it bleeds, or
+null>}`, e.g. `{"bones": true, "blood": "blood"}` on the goblin, the wild dog,
+the mouse and the diver. One with a body leaves a corpse when it dies, and one
+with `blood` bleeds (#543). An entity with no `body` (a pillar, the orbiter, a
+mob made before #542) leaves nothing.
+
+### Corpses
+A **corpse** is a `fixed` entity with `overlap: true`, not `damageable`, left
+where a creature with a body died (`action-types.md`, `die`). It has the dead
+creature's `radius` and `mass`, `of` (the dead creature's prototype, which a
+client draws it from) and `bones` (whether it had any). It ages through three
+prototypes (`action-types.md`, "Ageing"): `corpse` ("goblin corpse"),
+`rotten-corpse` ("rotten goblin corpse") and `bones` ("goblin bones"), keeping
+its id; a rotten corpse without bones is destroyed instead. While it ages its
+`actionInProgress` is an `age`.
+
+### Stains
+A **stain** is a mark on the floor or on a wall: a `fixed` entity with
+`overlap: true`, not `damageable` and no `mass`, a `radius` for its size, and
+`on`, the wall entity it is on (absent on the floor). Blood ages through
+`blood`, `dried-blood` and `bloodstain` (`action-types.md`, "Ageing"), the last
+for good. Hits make it from #543; scorch marks are later.
 
 ### Shapes
 An entity's **shape** is its `radius` (a circle) or its `polygon`. In Java

@@ -1,0 +1,1 @@
+{"resourceKind":"entity","entityKind":"fixed","prototype":"rotten-corpse","name":"rotten corpse","actions":["age"],"overlap":true,"damageable":false}
