@@ -2,6 +2,8 @@ package com.pessimisticit.scarcity.world.gen;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.lang.management.ManagementFactory;
+import java.lang.management.ThreadMXBean;
 import java.util.SplittableRandom;
 import org.junit.jupiter.api.Test;
 
@@ -32,10 +34,13 @@ class WorldGenVoronoiTest extends CaveLevelContract {
     @Test
     void aLevelSixteenTimesTheAreaIsMadeInSeconds() {
         // 96 x 72 m, about 10,800 cells (#371): it once took minutes, and its caves need more than
-        // a hundred rounds of joining passages.
-        long start = System.nanoTime();
+        // a hundred rounds of joining passages. It takes about 4 s on one core, run alone. The bound
+        // is on this thread's CPU time, not the wall clock, so a loaded machine (other tests run in
+        // parallel, other builds) does not fail it (#553); making levels uses no other thread.
+        ThreadMXBean threads = ManagementFactory.getThreadMXBean();
+        long start = threads.getCurrentThreadCpuTime();
         Layout big = WorldGen.voronoi(96.0, 72.0, DIVER, WorldGen.VoronoiSettings.DEFAULT, new SplittableRandom(11));
         assertThat(big.cells()).hasSizeGreaterThan(10_000);
-        assertThat((System.nanoTime() - start) / 1e9).as("seconds").isLessThan(30.0);
+        assertThat((threads.getCurrentThreadCpuTime() - start) / 1e9).as("CPU seconds").isLessThan(30.0);
     }
 }
