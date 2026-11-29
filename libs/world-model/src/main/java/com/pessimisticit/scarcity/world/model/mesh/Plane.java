@@ -41,7 +41,9 @@ public final class Plane {
         double ey = b.y() - a.y();
         double len2 = ex * ex + ey * ey;
         double t = len2 == 0.0 ? 0.0 : Math.clamp(((p.x() - a.x()) * ex + (p.y() - a.y()) * ey) / len2, 0.0, 1.0);
-        return Math.hypot(p.x() - (a.x() + t * ex), p.y() - (a.y() + t * ey));
+        double dx = p.x() - (a.x() + t * ex);
+        double dy = p.y() - (a.y() + t * ey);
+        return Math.sqrt(dx * dx + dy * dy);
     }
 
     /** Whether {@code p} is inside the polygon or on its boundary. */
