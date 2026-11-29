@@ -22,6 +22,19 @@ export function booleanPreference(storageKey: string, fallback = false): Prefere
   };
 }
 
+/** One of a fixed set of values; anything stored that isn't one of them reads as the fallback. */
+export function choicePreference<T extends string | number>(
+  storageKey: string,
+  fallback: T,
+  options: readonly T[],
+): Preference<T> {
+  return {
+    storageKey,
+    fallback,
+    parse: (stored) => options.find((option) => option === stored),
+  };
+}
+
 const listeners = new Set<() => void>();
 // The last value read per key, with the stored text it came from: a snapshot stays the same
 // object until the stored text changes (`useSyncExternalStore` needs that for object values).

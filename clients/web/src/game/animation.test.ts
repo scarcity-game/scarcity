@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
   BEAT_MS,
-  animationSpeed,
+  DEFAULT_ANIMATION_SPEED,
   applyAdvance,
   beatMs,
   beatProgress,
@@ -33,9 +33,10 @@ import {
 beforeEach(() => resetSeq());
 
 describe('the beat', () => {
-  it('is one constant behind a single speed value', () => {
+  it('is one constant behind a single speed value, and the default is twice as fast', () => {
     expect(BEAT_MS).toBe(250);
-    expect(animationSpeed).toBe(1);
+    expect(DEFAULT_ANIMATION_SPEED).toBe(2);
+    expect(beatMs(DEFAULT_ANIMATION_SPEED)).toBe(125);
     expect(beatMs()).toBe(250);
     expect(beatMs(2)).toBe(125);
     expect(beatMs(0.5)).toBe(500);
@@ -118,7 +119,10 @@ describe('a step along its segment', () => {
   });
 
   it('moves part of the way in each beat of an action-progress, then the rest at its end', () => {
-    const progress = logEntry('action-progress', 11, { resource: ORBITER, changes: [changed(ORBITER, 4, 2)] });
+    const progress = logEntry('action-progress', 11, {
+      resource: ORBITER,
+      changes: [changed(ORBITER, 4, 2)],
+    });
     const beats = toBeats([progress, stepEnd(12, ORBITER, at(6, 2), { reached: true })]);
     expect(beats.map((b) => b.time)).toEqual([11, 12]);
     const first = planBeat(before, beats[0]!);
@@ -142,7 +146,7 @@ describe('a step along its segment', () => {
     expect(positionIn(resourcesAt(plan, 1), ORBITER)).toEqual(at(4, 2));
   });
 
-  it('stops an interrupted step at the entry\'s position, never at params.to', () => {
+  it("stops an interrupted step at the entry's position, never at params.to", () => {
     const interrupted = logEntry('action-interrupted', 11, {
       resource: ORBITER,
       actionInProgress: { type: 'step', params: { to: at(9, 2) }, start: 10, end: 11 },
@@ -164,7 +168,10 @@ describe('a step along its segment', () => {
       changes: [{ id: ORBITER, type: 'entity', op: 'changed' }],
     });
     expect(motionTarget(interrupted, interrupted.changes[0]!)).toEqual(at(3, 2));
-    const contact = logEntry('contact', 11, { resource: ORBITER, result: { resources: [ORBITER, RAT] } });
+    const contact = logEntry('contact', 11, {
+      resource: ORBITER,
+      result: { resources: [ORBITER, RAT] },
+    });
     expect(toBeats([contact, interrupted])).toHaveLength(1);
   });
 

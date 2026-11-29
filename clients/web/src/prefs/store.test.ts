@@ -2,6 +2,7 @@ import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import {
   booleanPreference,
+  choicePreference,
   readPreference,
   usePreference,
   writePreference,
@@ -9,6 +10,20 @@ import {
 } from './store.ts';
 
 const flag = booleanPreference('test.flag.v1');
+
+describe('choicePreference', () => {
+  const speed = choicePreference('test.speed.v1', 2, [0, 1, 2]);
+
+  it('reads only one of its options, else the fallback', () => {
+    expect(readPreference(speed)).toBe(2);
+    for (const stored of ['3', '"1"', 'null', '{']) {
+      window.localStorage.setItem(speed.storageKey, stored);
+      expect(readPreference(speed)).toBe(2);
+    }
+    window.localStorage.setItem(speed.storageKey, '0');
+    expect(readPreference(speed)).toBe(0);
+  });
+});
 
 describe('preferences store', () => {
   it('reads the fallback when nothing, or nothing usable, is stored', () => {

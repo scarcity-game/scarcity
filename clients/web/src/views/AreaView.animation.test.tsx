@@ -3,9 +3,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ALICE, json, mockApi, storeTestSession } from '../test/mockApi.ts';
 import { renderAt } from '../test/renderAt.tsx';
 import { StubWebSocket } from '../test/stubWebSocket.ts';
+import { PREFS } from '../prefs/catalogue.ts';
+import { writePreference } from '../prefs/store.ts';
 import { showEveryMessage } from '../test/showEveryMessage.ts';
 
 beforeEach(showEveryMessage);
+// These tests sample frames of a beat, so they play at the unhurried 250 ms beat.
+beforeEach(() => writePreference(PREFS.animationSpeed, 1));
 
 const GAME = 'game:00000000-0000-4000-8000-000000000001';
 const AREA = 'area:00000000-0000-4000-8000-000000000002';

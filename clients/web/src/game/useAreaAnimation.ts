@@ -19,6 +19,14 @@ export interface AreaAnimation {
   frame(truth: Resources): Frame;
 }
 
+/** An animator that reads the viewer's preferences as it goes, so a change applies at once. */
+function newAnimator(): AreaAnimator {
+  return new AreaAnimator({
+    skipBacklog: () => readPreference(PREFS.skipBacklog),
+    speed: () => readPreference(PREFS.animationSpeed),
+  });
+}
+
 /**
  * Wires an `AreaAnimator` to a view: redraws every `FRAME_MS` while it is busy,
  * and works out which log entries are new. The history read when the view
@@ -26,9 +34,7 @@ export interface AreaAnimation {
  * `now` is the wall clock, injected so a test can drive it.
  */
 export function useAreaAnimation(areaId: string, now: () => number = Date.now): AreaAnimation {
-  const [animator] = useState(
-    () => new AreaAnimator({ skipBacklog: () => readPreference(PREFS.skipBacklog) }),
-  );
+  const [animator] = useState(newAnimator);
   const armedRef = useRef(false);
   const seenRef = useRef(0);
   const nowRef = useRef(now);
