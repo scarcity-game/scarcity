@@ -2,13 +2,18 @@ package com.pessimisticit.scarcity.auth;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.pessimisticit.scarcity.auth.jwt.RsaKeys;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
 import java.security.interfaces.RSAPublicKey;
+import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Base64;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -251,8 +256,8 @@ class AuthApiIntegrationTest {
         String[] parts = valid.split("\\.");
         assertProblem(get("/api/auth/me", "Bearer " + parts[0] + "." + parts[1] + "." + "AAAA" + parts[2].substring(4)), 401);
 
-        TokenService otherKey = new TokenService(com.pessimisticit.scarcity.auth.jwt.RsaKeys.generate(2048),
-                Duration.ofHours(1), java.time.Clock.systemUTC());
+        TokenService otherKey = new TokenService(RsaKeys.generate(2048),
+                Duration.ofHours(1), Clock.systemUTC());
         assertProblem(get("/api/auth/me", "Bearer " + otherKey.mint(id, username).token()), 401);
 
         String expired = tokens.mint(id, username, Instant.now().minus(Duration.ofHours(2))).token();
@@ -391,9 +396,9 @@ class AuthApiIntegrationTest {
         assertThat(Instant.parse(body.get("expiresAt").asText())).isEqualTo(claims.getExpirationTime().toInstant());
 
         // alg=none with our kid and the same claims must be rejected.
-        java.util.Base64.Encoder b64 = java.util.Base64.getUrlEncoder().withoutPadding();
+        Base64.Encoder b64 = Base64.getUrlEncoder().withoutPadding();
         String header = b64.encodeToString(("{\"alg\":\"none\",\"kid\":\"" + tokens.keyId() + "\"}")
-                .getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                .getBytes(StandardCharsets.UTF_8));
         String unsigned = header + "." + jwt.getParsedParts()[1] + ".";
         assertProblem(get("/api/auth/me", "Bearer " + unsigned), 401);
     }
@@ -474,7 +479,7 @@ class AuthApiIntegrationTest {
     }
 
     private static List<String> fieldNames(JsonNode node) {
-        List<String> names = new java.util.ArrayList<>();
+        List<String> names = new ArrayList<>();
         node.propertyNames().forEach(names::add);
         return names;
     }

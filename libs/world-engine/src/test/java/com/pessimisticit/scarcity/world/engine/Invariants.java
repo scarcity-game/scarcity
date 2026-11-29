@@ -9,6 +9,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 
 /** The rules of docs/log.md and docs/actions.md every advance must keep. */
@@ -82,7 +83,7 @@ final class Invariants {
         }
         for (Write w : r.writes()) {
             assertThat(changes).as("an entry covers " + w.id())
-                    .anyMatch(c -> c.id().equals(w.id()) && java.util.Objects.equals(c.version(), w.version()));
+                    .anyMatch(c -> c.id().equals(w.id()) && Objects.equals(c.version(), w.version()));
         }
     }
 

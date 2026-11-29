@@ -12,6 +12,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.List;
 import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BooleanSupplier;
 import org.junit.jupiter.api.AfterEach;
@@ -54,7 +55,7 @@ class TurnDispatchTest extends WorldTest {
                     "{\"token\":\"" + TestSupport.serviceToken("world") + "\",\"expiresIn\":900}"));
             STUB.createContext("/turn", TurnDispatchTest::turn);
             // Several at once: an intent the stub posts to world runs an advance that asks it again.
-            STUB.setExecutor(java.util.concurrent.Executors.newCachedThreadPool());
+            STUB.setExecutor(Executors.newCachedThreadPool());
             STUB.start();
         } catch (IOException e) {
             throw new ExceptionInInitializerError(e);

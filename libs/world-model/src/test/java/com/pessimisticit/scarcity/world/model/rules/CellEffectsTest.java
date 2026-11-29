@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.function.Supplier;
+import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 /** {@code fill} and {@code dig} on a strip of six 1 m squares: floor, wall, then four rocks. */
@@ -99,7 +100,7 @@ class CellEffectsTest {
     void theActionsValidateTheCellAndTriggerTheEffectAtTheirEnd() {
         Actor actor = new Actor("entity:x", ctx.entities.values().iterator().next(), ctx);
         DigAction.INSTANCE.validate(new CellAction.Params(at(1)), actor);
-        org.assertj.core.api.Assertions.assertThatThrownBy(
+        Assertions.assertThatThrownBy(
                 () -> DigAction.INSTANCE.validate(new CellAction.Params(at(0)), actor))
                 .hasMessageContaining("needs a wall");
         assertThat(FillAction.INSTANCE.onEnd(new CellAction.Params(at(0)), actor))

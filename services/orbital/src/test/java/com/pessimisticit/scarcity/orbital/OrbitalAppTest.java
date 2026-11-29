@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.pessimisticit.scarcity.controller.StubWorld;
 import com.pessimisticit.scarcity.controller.StubSubscriptions;
+import java.util.function.Predicate;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import com.pessimisticit.scarcity.controller.StubWorld.Request;
@@ -117,7 +118,7 @@ class OrbitalAppTest {
         T get() throws Exception;
     }
 
-    private static <T> T eventually(Call<T> call, java.util.function.Predicate<T> done) throws Exception {
+    private static <T> T eventually(Call<T> call, Predicate<T> done) throws Exception {
         long deadline = System.nanoTime() + Duration.ofSeconds(10).toNanos();
         T value = call.get();
         while (!done.test(value) && System.nanoTime() < deadline) {

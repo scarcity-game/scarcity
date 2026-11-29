@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.SplittableRandom;
 import java.util.stream.LongStream;
+import org.assertj.core.data.Offset;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -52,7 +53,7 @@ class PenroseGraphTest {
             total += area(graph.polygon(c));
             pieces.add(new CellMesh.Piece(graph.polygon(c), !graph.onBorder(c)));
         }
-        assertThat(total).isCloseTo(W * H, org.assertj.core.data.Offset.offset(1e-6));
+        assertThat(total).isCloseTo(W * H, Offset.offset(1e-6));
         // The mesh refuses overlaps; every edge between cells is shared whole (no T-junction).
         int[] n = {0};
         List<Cell> cells = CellMesh.generate(pieces, () -> "cell:00000000-0000-4000-8000-%012d".formatted(++n[0])).cells();
@@ -72,7 +73,7 @@ class PenroseGraphTest {
                 continue;
             }
             for (int i = 0; i < 4; i++) {
-                assertThat(p.get(i).distanceTo(p.get((i + 1) % 4))).isCloseTo(EDGE, org.assertj.core.data.Offset.offset(1e-9));
+                assertThat(p.get(i).distanceTo(p.get((i + 1) % 4))).isCloseTo(EDGE, Offset.offset(1e-9));
             }
             double a = area(p);
             String kind = Math.abs(a - EDGE * EDGE * Math.sin(Math.toRadians(72))) < 1e-9 ? "thick"
@@ -80,7 +81,7 @@ class PenroseGraphTest {
             kinds.merge(kind, 1, Integer::sum);
         }
         assertThat(kinds).doesNotContainKey("other");
-        assertThat((double) kinds.get("thick") / kinds.get("thin")).isCloseTo(PHI, org.assertj.core.data.Offset.offset(0.15));
+        assertThat((double) kinds.get("thick") / kinds.get("thin")).isCloseTo(PHI, Offset.offset(0.15));
     }
 
     @Test

@@ -53,7 +53,7 @@ class TurnRequestTest {
 
     @Test
     void anAnswerWithoutReportedLeavesTheKeyOut() {
-        ActionSpec wait = new ActionSpec("wait", WorldJson.toObject(java.util.Map.of("duration", 1.0)));
+        ActionSpec wait = new ActionSpec("wait", WorldJson.toObject(Map.of("duration", 1.0)));
         String json = WorldJson.toJson(new TurnAnswer(wait, null));
         assertThat(json).doesNotContain("reported");
         assertThat(WorldJson.fromJson(json, TurnAnswer.class).actionSpec().type()).isEqualTo("wait");

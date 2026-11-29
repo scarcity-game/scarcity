@@ -4,6 +4,7 @@ import static com.pessimisticit.scarcity.resourcemodel.Changes.batch;
 import static com.pessimisticit.scarcity.resourcemodel.Changes.change;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import io.micrometer.tracing.Span;
 import java.util.List;
 
 import com.pessimisticit.scarcity.world.model.Ids;
@@ -41,7 +42,7 @@ class TracingTest extends AbstractDbTest {
     void publisherFillsTraceparentFromCurrentSpanAndConsumerContinuesIt() throws Exception {
         PostgresChangePublisher pub = new PostgresChangePublisher(jdbc, MicrometerTracing.source(tracer));
         String area = "area:" + unique();
-        io.micrometer.tracing.Span producer = tracer.nextSpan().name("producer").start();
+        Span producer = tracer.nextSpan().name("producer").start();
         try (RawListener raw = new RawListener(area);
                 Tracer.SpanInScope ignored = tracer.withSpan(producer)) {
             tx.executeWithoutResult(s -> pub.publish(batch(area,
@@ -52,7 +53,7 @@ class TracingTest extends AbstractDbTest {
             assertThat(got.traceparent()).isEqualTo(expected);
 
             String consumed = MicrometerTracing.inChildSpan(tracer, got, "consume", () -> {
-                io.micrometer.tracing.Span cur = tracer.currentSpan();
+                Span cur = tracer.currentSpan();
                 return cur.context().traceId() + "/" + cur.context().spanId();
             });
             List<SpanData> spans = exporter.getFinishedSpanItems();

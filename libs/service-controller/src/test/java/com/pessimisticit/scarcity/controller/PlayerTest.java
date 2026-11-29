@@ -3,6 +3,7 @@ package com.pessimisticit.scarcity.controller;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.pessimisticit.scarcity.controller.StubWorld.Answer;
+import com.pessimisticit.scarcity.world.model.Controller;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Materials;
@@ -86,7 +87,7 @@ class PlayerTest {
 
     private void mouse(String id, double x, double y) {
         put(id, Prototypes.get("mouse").withPosition(new Position(x, y)).withActions(List.of("step", "wait"))
-                .withController(new com.pessimisticit.scarcity.world.model.Controller.Service("tester")));
+                .withController(new Controller.Service("tester")));
     }
 
     private void wall(String id, double x0, double y0, double x1, double y1) {
@@ -190,7 +191,7 @@ class PlayerTest {
         mouse(A, 5.0, 4.0);
         stubWorld.entity(A, 7, WorldJson.toJson(Prototypes.get("mouse").withPosition(new Position(5.0, 4.0))
                 .withActions(List.of("wait")).withController(
-                        new com.pessimisticit.scarcity.world.model.Controller.Service("tester")))
+                        new Controller.Service("tester")))
                 .replace("{\"resourceKind\":\"entity\",", "{"));
     }
 

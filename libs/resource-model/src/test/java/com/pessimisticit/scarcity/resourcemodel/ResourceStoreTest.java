@@ -3,6 +3,7 @@ package com.pessimisticit.scarcity.resourcemodel;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import java.util.List;
 import java.util.Map;
 
 import com.pessimisticit.scarcity.world.model.Ids;
@@ -193,12 +194,12 @@ class ResourceStoreTest extends AbstractDbTest {
         create(resource(ResourceKind.AREA, 1), game);
         String a2 = create(resource(ResourceKind.AREA, 2), game);
         String ent = create(resource(ResourceKind.ENTITY, 1), a2);
-        assertThat(store.list(ResourceKind.AREA, game, ent, Map.of(), java.util.List.of(), 0, 50).items())
+        assertThat(store.list(ResourceKind.AREA, game, ent, Map.of(), List.of(), 0, 50).items())
                 .extracting(Resource::id).containsExactly(a2);
-        assertThat(store.list(ResourceKind.GAME, null, ent, Map.of(), java.util.List.of(), 0, 50).total()).isZero();
-        assertThat(store.list(ResourceKind.AREA, null, Ids.newId(ResourceKind.ENTITY), Map.of(), java.util.List.of(),
+        assertThat(store.list(ResourceKind.GAME, null, ent, Map.of(), List.of(), 0, 50).total()).isZero();
+        assertThat(store.list(ResourceKind.AREA, null, Ids.newId(ResourceKind.ENTITY), Map.of(), List.of(),
                 0, 50).total()).isZero();
-        assertThatThrownBy(() -> store.list(ResourceKind.AREA, null, "nope", Map.of(), java.util.List.of(), 0, 50))
+        assertThatThrownBy(() -> store.list(ResourceKind.AREA, null, "nope", Map.of(), List.of(), 0, 50))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 }

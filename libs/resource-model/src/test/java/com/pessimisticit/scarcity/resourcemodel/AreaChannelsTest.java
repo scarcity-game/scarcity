@@ -5,6 +5,7 @@ import static com.pessimisticit.scarcity.resourcemodel.Changes.change;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
@@ -115,7 +116,7 @@ class AreaChannelsTest extends AbstractDbTest {
     }
 
     private List<String> areasUntil(String area) throws InterruptedException {
-        List<String> seen = new java.util.ArrayList<>();
+        List<String> seen = new ArrayList<>();
         long deadline = System.currentTimeMillis() + 10_000;
         while (System.currentTimeMillis() < deadline) {
             ChangeBatch b = received.poll(200, TimeUnit.MILLISECONDS);

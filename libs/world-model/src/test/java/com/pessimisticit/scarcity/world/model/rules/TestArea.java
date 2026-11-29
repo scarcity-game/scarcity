@@ -1,5 +1,9 @@
 package com.pessimisticit.scarcity.world.model.rules;
 
+import com.pessimisticit.scarcity.world.model.Materials;
+import com.pessimisticit.scarcity.world.model.Position;
+import java.util.HashMap;
+import java.util.List;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.node.ObjectNode;
@@ -48,11 +52,11 @@ final class TestArea {
 
     /** A granite wall, the rectangle from (x0, y0) to (x1, y1). */
     static Entity wall(double x0, double y0, double x1, double y1) {
-        return com.pessimisticit.scarcity.world.model.Materials.get("granite").wall(java.util.List.of(
-                new com.pessimisticit.scarcity.world.model.Position(x0, y0),
-                new com.pessimisticit.scarcity.world.model.Position(x1, y0),
-                new com.pessimisticit.scarcity.world.model.Position(x1, y1),
-                new com.pessimisticit.scarcity.world.model.Position(x0, y1)));
+        return Materials.get("granite").wall(List.of(
+                new Position(x0, y0),
+                new Position(x1, y0),
+                new Position(x1, y1),
+                new Position(x0, y1)));
     }
 
     /** The four walls, 0.5 thick, outside [0, 10] x [0, 8], overlapping at the corners. */
@@ -67,7 +71,7 @@ final class TestArea {
 
     /** {@code entities} with the room's walls. */
     static Map<String, Entity> enclosed(Map<String, Entity> entities) {
-        Map<String, Entity> all = new java.util.HashMap<>(walls());
+        Map<String, Entity> all = new HashMap<>(walls());
         all.putAll(entities);
         return all;
     }
@@ -81,7 +85,7 @@ final class TestArea {
     }
 
     static Actor actor(String id, Entity self, Map<String, Entity> others) {
-        java.util.Map<String, Entity> all = new java.util.HashMap<>(others);
+        Map<String, Entity> all = new HashMap<>(others);
         all.put(id, self);
         return new Actor(id, self, view(all));
     }

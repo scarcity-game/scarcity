@@ -2,6 +2,8 @@ package com.pessimisticit.scarcity.resourcemodel;
 
 import java.util.Collections;
 import com.pessimisticit.scarcity.world.model.Cell;
+import java.util.concurrent.TimeUnit;
+import java.util.function.Predicate;
 import tools.jackson.databind.node.ObjectNode;
 import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.Entity;
@@ -120,7 +122,7 @@ abstract class AbstractDbTest {
     /** A fresh area id whose batches the wired subscriber receives from now on. */
     String listenedArea() throws Exception {
         String area = "area:" + unique();
-        subscriber.listen(area).get(10, java.util.concurrent.TimeUnit.SECONDS);
+        subscriber.listen(area).get(10, TimeUnit.SECONDS);
         return area;
     }
 
@@ -139,7 +141,7 @@ abstract class AbstractDbTest {
         }
 
         /** Collects payloads until {@code done} is satisfied or 10 s pass. */
-        List<String> collect(java.util.function.Predicate<List<String>> done) throws SQLException {
+        List<String> collect(Predicate<List<String>> done) throws SQLException {
             List<String> out = new ArrayList<>();
             long deadline = System.currentTimeMillis() + 10_000;
             PGConnection pg = c.unwrap(PGConnection.class);

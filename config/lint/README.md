@@ -9,6 +9,7 @@ fails the build. Docker builds run `package` and don't lint. Introduced in #105.
 | `checkstyle.xml` | limits: cyclomatic complexity 10 (a switch counts once), NPath 200, method length 60 (blank lines not counted), parameters 7, if nesting 2, for nesting 2, boolean operators 3 per expression, file length 500; plus unused/star imports, empty catch, switch default, equals/hashCode, a newline (LF) at the end of the file |
 | `checkstyle-naming.xml` | naming conventions, below; run over main **and test** sources |
 | `pmd-ruleset.xml` | cognitive complexity 15, GodClass, ExcessiveImports, if nesting (depth 3), CloseResource, unused private methods and locals, and `InstanceFieldInitialisedAtDeclaration` (an XPath rule: an instance field is assigned in the constructor, never at its declaration; `static` constants are exempt) |
+| `pmd-ruleset-all-sources.xml` | rules that apply to **test sources too** (this ruleset has no `src/test` exclude): `NoFullyQualifiedClassName` (an XPath rule: no class written with its package, `java.util.List`; import it) and PMD's `UnnecessaryFullyQualifiedName` |
 | (root `pom.xml`) | copy-paste detection, below |
 | `checkstyle-suppressions.xml` | baseline: the files and checks that failed on 2026-11-13 |
 | `pmd-baseline.properties` | baseline: `class=Rule,Rule` that failed on 2026-11-13 |
@@ -20,9 +21,21 @@ fails the build. Docker builds run `package` and don't lint. Introduced in #105.
   inside a baselined file a new violation of the same check slips through.
   Review catches those; the entries go away as the files are split (for
   world, with #103).
-- Tests aren't linted by Checkstyle or PMD (long scenario tests are fine;
-  `pmd-ruleset.xml` excludes `src/test`), but follow the instance-field rule
+- Tests aren't linted by Checkstyle or by `pmd-ruleset.xml` (long scenario
+  tests are fine; it excludes `src/test`), but follow the instance-field rule
   too (#132); to check them, temporarily remove that `exclude-pattern`.
+  The rules in `pmd-ruleset-all-sources.xml` do run on tests.
+
+## No fully qualified class names
+`java.util.List<String> names` says in a dozen characters what the import
+already said once, and buries the type in the line; a reader skims past the
+package every time. Import the class and write its simple name. The rule
+flags a class written with a package prefix (nested types such as
+`Map.Entry` are fine). Only a real clash (two classes of one simple name in
+one file) justifies a qualified name, and then the answer is to rename or
+restructure, not to suppress. The rule needs compiled classes on PMD's
+classpath to tell `Levels.Level` (a nested type) from a package, so run it
+after `test-compile`, as `verify` does. There is no baseline for it.
 
 ## Copy-paste detection (#545)
 `pmd:cpd-check` (execution `lint-cpd`, in `verify`) fails when a run of

@@ -2,6 +2,7 @@ package com.pessimisticit.scarcity.world.db;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.sql.Timestamp;
 import tools.jackson.databind.JsonNode;
 import com.pessimisticit.scarcity.world.engine.AdvanceResult;
 import com.pessimisticit.scarcity.world.engine.AreaSnapshot;
@@ -59,7 +60,7 @@ class SnapshotTest extends DbTest {
         assertThat(snapshots.get(1).get("seq").asLong()).isEqualTo(third.log().getFirst().seq() - 1);
         assertThat(snapshots.get(1).get("time").asDouble()).isEqualTo(2.0);
         assertThat(JDBC.queryForObject("SELECT last_snapshot_at FROM area_log_head WHERE area_id = ?",
-                java.sql.Timestamp.class, room.area).toInstant()).isEqualTo(T0.plus(Duration.ofMinutes(60)));
+                Timestamp.class, room.area).toInstant()).isEqualTo(T0.plus(Duration.ofMinutes(60)));
     }
 
     @Test

@@ -13,6 +13,7 @@ import java.nio.file.Files;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Predicate;
 import org.apache.catalina.Context;
 import org.apache.catalina.LifecycleException;
@@ -34,7 +35,7 @@ public final class StubSubscriptions implements AutoCloseable {
     public final List<Long> subscribeTimes;
     /** The close code of every connection that has closed, in order. */
     public final List<Integer> closeCodes;
-    private final java.util.concurrent.atomic.AtomicInteger subscribeErrors;
+    private final AtomicInteger subscribeErrors;
     private volatile Predicate<String> accepted;
     private final Tomcat tomcat;
 
@@ -43,7 +44,7 @@ public final class StubSubscriptions implements AutoCloseable {
         this.sessions = new CopyOnWriteArrayList<>();
         this.subscribeTimes = new CopyOnWriteArrayList<>();
         this.closeCodes = new CopyOnWriteArrayList<>();
-        this.subscribeErrors = new java.util.concurrent.atomic.AtomicInteger();
+        this.subscribeErrors = new AtomicInteger();
         this.accepted = token -> true;
         this.tomcat = new Tomcat();
         current = this;

@@ -1,0 +1,29 @@
+<?xml version="1.0"?>
+<!--
+  PMD rules for main AND test Java sources. pmd-ruleset.xml excludes
+  src/test; rules that apply to tests too live here, in a ruleset without
+  that exclude-pattern. No baseline entries may be added for them.
+-->
+<ruleset name="scarcity-all-sources"
+    xmlns="http://pmd.sourceforge.net/ruleset/2.0.0"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://pmd.sourceforge.net/ruleset/2.0.0 https://pmd.sourceforge.io/ruleset_2_0_0.xsd">
+  <description>Scarcity rules for main and test sources</description>
+
+  <rule ref="category/java/codestyle.xml/UnnecessaryFullyQualifiedName"/>
+  <rule name="NoFullyQualifiedClassName" language="java"
+      message="Import ''{0}'' instead of writing its fully qualified name"
+      class="net.sourceforge.pmd.lang.rule.xpath.XPathRule">
+    <description>No fully qualified class names in code: import the class
+      and use its simple name. A nested type such as Map.Entry has no
+      package qualifier and is fine.</description>
+    <priority>3</priority>
+    <properties>
+      <property name="xpath">
+        <value><![CDATA[
+//ClassType[@PackageQualifier != '']
+        ]]></value>
+      </property>
+    </properties>
+  </rule>
+</ruleset>

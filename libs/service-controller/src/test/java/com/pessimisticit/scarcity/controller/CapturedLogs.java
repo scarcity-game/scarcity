@@ -16,7 +16,7 @@ public final class CapturedLogs implements AutoCloseable {
     private final ListAppender<ILoggingEvent> appender;
 
     public CapturedLogs() {
-        this.root = (Logger) LoggerFactory.getLogger(org.slf4j.Logger.ROOT_LOGGER_NAME);
+        this.root = (Logger) LoggerFactory.getLogger(Logger.ROOT_LOGGER_NAME);
         this.previous = root.getLevel();
         this.appender = new ListAppender<>();
         appender.start();

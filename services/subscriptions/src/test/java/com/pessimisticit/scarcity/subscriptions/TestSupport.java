@@ -1,17 +1,23 @@
 package com.pessimisticit.scarcity.subscriptions;
 
+import com.pessimisticit.scarcity.resourcemodel.VersionChecksum;
 import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.WebSocket;
+import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
+import java.util.TreeSet;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionStage;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.LinkedBlockingQueue;
@@ -202,14 +208,14 @@ final class TestSupport {
             }
             ObjectNode out = JSON.createObjectNode();
             if (versions) {
-                Map<String, Long> all = new java.util.LinkedHashMap<>();
+                Map<String, Long> all = new LinkedHashMap<>();
                 all.put(id, version);
-                all.putAll(new java.util.TreeMap<>(children.get(id)));
+                all.putAll(new TreeMap<>(children.get(id)));
                 out.put("id", id);
                 ObjectNode v = out.putObject("versions");
                 all.forEach(v::put);
-                out.put("checksum", com.pessimisticit.scarcity.resourcemodel.VersionChecksum.hex(
-                        com.pessimisticit.scarcity.resourcemodel.VersionChecksum.of(all)));
+                out.put("checksum", VersionChecksum.hex(
+                        VersionChecksum.of(all)));
                 if (logSeqs.containsKey(id)) {
                     out.put("logSeq", logSeqs.get(id));
                 }
@@ -231,7 +237,7 @@ final class TestSupport {
                     }
                 }
                 List<Map.Entry<String, Long>> all = new ArrayList<>(
-                        new java.util.TreeMap<>(children.get(id)).entrySet());
+                        new TreeMap<>(children.get(id)).entrySet());
                 ArrayNode items = out.putArray("items");
                 for (int i = page * size; i < Math.min(all.size(), (page + 1) * size); i++) {
                     items.addObject().put("resourceKind", "entity").put("id", all.get(i).getKey())
@@ -260,7 +266,7 @@ final class TestSupport {
                     page = Integer.parseInt(kv.substring(5));
                 }
             }
-            List<String> ids = new ArrayList<>(new java.util.TreeSet<>(areaVersions.keySet()));
+            List<String> ids = new ArrayList<>(new TreeSet<>(areaVersions.keySet()));
             ObjectNode out = JSON.createObjectNode();
             ArrayNode items = out.putArray("items");
             for (int i = page * size; i < Math.min(ids.size(), (page + 1) * size); i++) {
@@ -357,7 +363,7 @@ final class TestSupport {
         }
 
         @Override
-        public java.util.concurrent.CompletionStage<?> onText(WebSocket webSocket, CharSequence data, boolean last) {
+        public CompletionStage<?> onText(WebSocket webSocket, CharSequence data, boolean last) {
             buf.append(data);
             if (last) {
                 try {
@@ -386,14 +392,14 @@ final class TestSupport {
         }
 
         @Override
-        public java.util.concurrent.CompletionStage<?> onPing(WebSocket webSocket, java.nio.ByteBuffer message) {
+        public CompletionStage<?> onPing(WebSocket webSocket, ByteBuffer message) {
             pings.incrementAndGet();
             webSocket.request(1);
             return WebSocket.Listener.super.onPing(webSocket, message);
         }
 
         @Override
-        public java.util.concurrent.CompletionStage<?> onClose(WebSocket webSocket, int statusCode, String reason) {
+        public CompletionStage<?> onClose(WebSocket webSocket, int statusCode, String reason) {
             closed.complete(statusCode);
             return null;
         }

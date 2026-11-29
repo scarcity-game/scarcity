@@ -19,6 +19,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.TimeUnit;
 import java.util.random.RandomGenerator;
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.BeforeAll;
@@ -105,7 +106,7 @@ abstract class DbTest {
     /** Receives {@code areaId}'s batches from now on (an area's batches come on its own channel). */
     static void listenTo(String areaId) throws Exception {
         listen();
-        subscriber.listen(areaId).get(10, java.util.concurrent.TimeUnit.SECONDS);
+        subscriber.listen(areaId).get(10, TimeUnit.SECONDS);
     }
 
     /** The area's batches once {@code n} have arrived (fails after 10 s). */

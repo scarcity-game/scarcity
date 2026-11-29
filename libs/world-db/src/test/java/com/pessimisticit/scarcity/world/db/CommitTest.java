@@ -3,6 +3,8 @@ package com.pessimisticit.scarcity.world.db;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import java.util.HashMap;
+import java.util.Map;
 import tools.jackson.databind.JsonNode;
 import com.pessimisticit.scarcity.resourcemodel.ChangeBatch;
 import com.pessimisticit.scarcity.resourcemodel.ChangeBatch.Change;
@@ -118,7 +120,7 @@ class CommitTest extends DbTest {
 
     @Test
     void eachUpdateAppliedToWhatTheStoreHeldGivesWhatItHoldsNow() throws Exception {
-        java.util.Map<String, ObjectNode> before = new java.util.HashMap<>();
+        Map<String, ObjectNode> before = new HashMap<>();
         for (String id : List.of(room.area, room.orbiter, room.pillar, room.rat)) {
             before.put(id, (ObjectNode) WorldJson.toTree(resourceStore.get(id).orElseThrow()));
         }

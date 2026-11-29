@@ -9,12 +9,14 @@ import com.pessimisticit.scarcity.controller.TurnFrame;
 import com.pessimisticit.scarcity.controller.World;
 import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.Entity;
+import com.pessimisticit.scarcity.world.model.Materials;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.WorldJson;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
 import com.pessimisticit.scarcity.world.model.rules.Step;
 import com.pessimisticit.scarcity.world.model.rules.Traverse;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -158,7 +160,7 @@ class ChoicesTest {
     private Entity levelWithWall(String id, double x0, double y0, double x1, double y1) {
         Entity self = level(4.0, 4.0, true);
         stubWorld.entity(id, 1, wall(x0, y0, x1, y1));
-        List<String> children = new java.util.ArrayList<>(List.of(Fixtures.STAIRS_UP, Fixtures.STAIRS_DOWN,
+        List<String> children = new ArrayList<>(List.of(Fixtures.STAIRS_UP, Fixtures.STAIRS_DOWN,
                 Fixtures.DIVER));
         children.add(id);
         stubWorld.children(StubWorld.AREA, children);
@@ -166,7 +168,7 @@ class ChoicesTest {
     }
 
     private static String wall(double x0, double y0, double x1, double y1) {
-        return WorldJson.toJson(com.pessimisticit.scarcity.world.model.Materials.get("granite").wall(List.of(
+        return WorldJson.toJson(Materials.get("granite").wall(List.of(
                 new Position(x0, y0), new Position(x1, y0), new Position(x1, y1), new Position(x0, y1))));
     }
 
@@ -187,7 +189,7 @@ class ChoicesTest {
     void stairsWalledInMakeItWait() {
         // A box round the stairs down at (1.5, 1.5), from (0.5, 0.5) to (2.5, 2.5).
         Entity self = level(4.0, 4.0, true);
-        List<String> children = new java.util.ArrayList<>(List.of(Fixtures.STAIRS_UP, Fixtures.STAIRS_DOWN,
+        List<String> children = new ArrayList<>(List.of(Fixtures.STAIRS_UP, Fixtures.STAIRS_DOWN,
                 Fixtures.DIVER));
         String[] ids = {WALL + "1", WALL + "2", WALL + "3", WALL + "4"};
         double[][] box = {{0.5, 0.5, 2.5, 0.7}, {0.5, 2.3, 2.5, 2.5}, {0.5, 0.5, 0.7, 2.5}, {2.3, 0.5, 2.5, 2.5}};

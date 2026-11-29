@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -58,10 +59,10 @@ class WireFormatGoldenTest {
                 + "\"name\":\"r\",\"pending\":[],\"time\":0.0}";
         Resource area = WorldJson.fromJson(listed, Resource.class);
 
-        assertThat(area.childCounts()).containsExactly(java.util.Map.entry("cell", 3), java.util.Map.entry("entity", 1));
+        assertThat(area.childCounts()).containsExactly(Map.entry("cell", 3), Map.entry("entity", 1));
         assertThat(area.children()).isNull();
         assertThat(WorldJson.toJson(area)).isEqualTo(listed);
-        assertThat(WorldJson.toJson(area.withChildCounts(java.util.Map.of()))).contains("\"childCounts\":{}");
+        assertThat(WorldJson.toJson(area.withChildCounts(Map.of()))).contains("\"childCounts\":{}");
         assertThatThrownBy(() -> WorldJson.fromJson(listed.replace("cell", "zone"), Resource.class))
                 .isInstanceOf(WorldJsonException.class);
         assertThatThrownBy(() -> WorldJson.fromJson(listed.replace(":3", ":0"), Resource.class))

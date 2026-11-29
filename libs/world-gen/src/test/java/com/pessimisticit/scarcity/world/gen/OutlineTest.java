@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.within;
 import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.Position;
 import java.util.BitSet;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.SplittableRandom;
@@ -133,7 +134,7 @@ class OutlineTest {
 
     @Test
     void aPolygonsSidesAreDrawnAndFourIsTheBox() {
-        Set<Integer> seen = new java.util.HashSet<>();
+        Set<Integer> seen = new HashSet<>();
         for (long seed = 0; seed < 60; seed++) {
             Recorder recorder = new Recorder(new SplittableRandom(seed));
             List<Position> polygon = Outline.Polygon.DEFAULT.draw(W, H, recorder);
