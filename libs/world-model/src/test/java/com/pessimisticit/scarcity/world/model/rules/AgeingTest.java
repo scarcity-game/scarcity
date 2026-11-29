@@ -36,7 +36,7 @@ class AgeingTest {
 
     @Test
     void aDeadCreatureLeavesAFreshCorpseThatStartsAgeing() {
-        // gaussian 1.0 -> 172800 + 17280 = 190080 s fresh
+        // gaussian 1.0 -> 200 + 20 = 220 s fresh
         FakeContext ctx = ctx(Map.of(GOBLIN, goblin()), new ScriptedRandom().normal(1.0));
         Die.INSTANCE.run(new Die.Params(GOBLIN), ctx);
 
@@ -55,9 +55,9 @@ class AgeingTest {
         assertThat(ctx.started).hasSize(1);
         assertThat(ctx.started.get(0).id()).isEqualTo(ctx.created.get(0));
         assertThat(ctx.started.get(0).actionSpec().type()).isEqualTo("age");
-        assertThat(ctx.started.get(0).actionSpec().params().get("duration").asDouble()).isEqualTo(190_080.0);
+        assertThat(ctx.started.get(0).actionSpec().params().get("duration").asDouble()).isEqualTo(220.0);
         assertThat(ctx.draws).extracting(FakeContext.Drawn::forWhat).containsExactly("wait");
-        assertThat(ctx.result).isEqualTo(new Die.Result(ctx.created.get(0), 190_080.0));
+        assertThat(ctx.result).isEqualTo(new Die.Result(ctx.created.get(0), 220.0));
     }
 
     @Test
@@ -79,7 +79,7 @@ class AgeingTest {
 
     @Test
     void aFreshCorpseRotsKeepingItsPlaceAndStartsItsNextWait() {
-        // gaussian 0.0 -> 30 days
+        // gaussian 0.0 -> 600 s, the mean
         FakeContext ctx = ctx(Map.of(CORPSE, corpse(Corpse.FRESH, true)), new ScriptedRandom().normal(0.0));
         NextStage.INSTANCE.run(new NextStage.Params(CORPSE), ctx);
 
@@ -88,8 +88,8 @@ class AgeingTest {
         assertThat(rotten.name()).isEqualTo("rotten goblin corpse");
         assertThat(rotten.position()).isEqualTo(AT);
         assertThat(rotten.of()).isEqualTo("goblin");
-        assertThat(ctx.started.get(0).actionSpec().params().get("duration").asDouble()).isEqualTo(2_592_000.0);
-        assertThat(ctx.result).isEqualTo(new NextStage.Result(Corpse.FRESH, Corpse.ROTTEN, 2_592_000.0));
+        assertThat(ctx.started.get(0).actionSpec().params().get("duration").asDouble()).isEqualTo(600.0);
+        assertThat(ctx.result).isEqualTo(new NextStage.Result(Corpse.FRESH, Corpse.ROTTEN, 600.0));
     }
 
     @Test
@@ -115,11 +115,11 @@ class AgeingTest {
     void bloodDriesThenStainsAndTheStainLasts() {
         String id = "entity:00000000-0000-4000-8000-000000000030";
         Stain blood = Stain.at(Stain.BLOOD, AT, 0.1, null);
-        // gaussian -1.0 -> 300 - 30 = 270 s; then 21600 + 2160 = 23760 s
+        // gaussian 1.0 -> 350 + 35 = 385 s dried
         FakeContext ctx = ctx(Map.of(id, blood), new ScriptedRandom().normal(1.0));
         NextStage.INSTANCE.run(new NextStage.Params(id), ctx);
         assertThat(ctx.entities.get(id).prototype()).isEqualTo(Stain.DRIED);
-        assertThat(ctx.result).isEqualTo(new NextStage.Result(Stain.BLOOD, Stain.DRIED, 23_760.0));
+        assertThat(ctx.result).isEqualTo(new NextStage.Result(Stain.BLOOD, Stain.DRIED, 385.0));
 
         NextStage.INSTANCE.run(new NextStage.Params(id), ctx);
         assertThat(ctx.entities.get(id).prototype()).isEqualTo(Stain.BLOODSTAIN);

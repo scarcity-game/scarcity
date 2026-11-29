@@ -143,11 +143,11 @@ whatever makes a stage (`die`, `next-stage`) draws its wait as `wait` and starts
 
 | stage | becomes | after (mean, sd, truncated to) |
 |---|---|---|
-| `blood` | `dried-blood` | 300 s (5 min), sd 30 s, `[150, 450)` |
-| `dried-blood` | `bloodstain` | 21 600 s (6 h), sd 2 160 s, `[10 800, 32 400)` |
+| `blood` | `dried-blood` | 100 s, sd 10 s, `[50, 150)` |
+| `dried-blood` | `bloodstain` | 350 s, sd 35 s, `[175, 525)` |
 | `bloodstain` | lasts | |
-| `corpse` | `rotten-corpse` | 172 800 s (2 days), sd 17 280 s, `[86 400, 259 200)` |
-| `rotten-corpse` | `bones`, or gone without bones | 2 592 000 s (30 days), sd 259 200 s, `[1 296 000, 3 888 000)` |
+| `corpse` | `rotten-corpse` | 200 s, sd 20 s, `[100, 300)` |
+| `rotten-corpse` | `bones`, or gone without bones | 600 s, sd 60 s, `[300, 900)` |
 | `bones` | lasts | |
 
 Game time passes only when someone acts, so a corpse in an area nobody is in

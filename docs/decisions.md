@@ -32,7 +32,10 @@ Direction from the human: combat leaves marks. Blood dries (about 5 min of game 
   destroys the creature; `destroy` stays the plain removal.
 - **A body is a creature's.** `body` (`bones`, `blood`) is on a new `Creature` class (mob, npc,
   player), not on every entity. Mobs made before this have none and leave no corpse; no reseed.
-- **The times are first guesses:** 2 days to rot, 30 days to bones, 10% sd.
+- **The times are for now, scaled to play (the human, on #554):** an action takes about a second,
+  so blood dries (100 s) and a corpse rots (200 s) in about the time it takes to clear a level, and
+  blood stains (350 s) and a corpse turns to bones (600 s) over a few levels. Each has a 10% sd,
+  truncated to half to one and a half times its mean. Revisit once the length of a game is known.
 
 ## 2026-11-28: a projectile lands at once, and its damage is the thrower's (#533)
 A `throw` created a pebble entity that `fly`s for distance / speed of game time, then hit and broke.

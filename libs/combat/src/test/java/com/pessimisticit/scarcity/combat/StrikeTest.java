@@ -164,7 +164,7 @@ class StrikeTest {
 
     @Test
     void aStrikeThatTakesTheLastHpKillsAndLeavesACorpse() {
-        // hit, damage 4.0 of 3 hp, then the corpse's wait: 172800 s, the mean
+        // hit, damage 4.0 of 3 hp, then the corpse's wait: 200 s, the mean
         AdvanceResult r = strike(striker(), target(0.5, 3.0), new ScriptedRandom().normal(1.0, 0.0, 0.0));
         EffectEntry die = effect(r, "die").orElseThrow();
         assertThat(r.destroyed()).containsExactly(TARGET);
@@ -174,7 +174,7 @@ class StrikeTest {
         assertThat(made.name()).isEqualTo("dog corpse");
         assertThat(made.of()).isEqualTo("mouse");
         assertThat(made.position()).isEqualTo(new Position(0.5, 0.0));
-        assertThat(made.actionInProgress().end()).isEqualTo(172_800.0);
+        assertThat(made.actionInProgress().end()).isEqualTo(200.0);
     }
 
     @Test
