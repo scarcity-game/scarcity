@@ -1,6 +1,6 @@
 // A mocked backend for the browser: REST by route interception, the
 // subscriptions WebSocket by routeWebSocket, a session in sessionStorage.
-import type { BrowserContext, Page, Route } from '@playwright/test';
+import type { BrowserContext, Page, Route, WebSocketRoute } from '@playwright/test';
 import { area, arenaOther, arenaOtherEntities, arenaYours, arenaYoursEntities, DIVE, dive, diveCells, diveEntities, entities, roomCells, game, log, SOLO_GAME, soloGame, USER } from './fixtures.ts';
 
 const profiles = {
@@ -136,12 +136,25 @@ function onSocketFrame(data: string | Buffer, send: (frame: unknown) => void): v
   if (frame.type === 'subscribe') send({ type: 'subscribed', area: frame.area });
 }
 
+/** The sockets the page opened, and whether a new one is refused: a scene drops the connection with these. */
+export const socketControl: { sockets: WebSocketRoute[]; refuse: boolean } = {
+  sockets: [],
+  refuse: false,
+};
+
 /** Mocks REST under /api/, the session and the subscriptions socket. Returns the requests it could not answer. */
 export async function mockBackend(context: BrowserContext, target: Page): Promise<string[]> {
   const unmatched: string[] = [];
+  socketControl.sockets = [];
+  socketControl.refuse = false;
   await context.addInitScript({ content: `sessionStorage.setItem('scarcity.session', ${JSON.stringify(session())});` });
   await context.route((url) => url.pathname.startsWith('/api/'), (route) => fulfil(route, unmatched));
   await target.routeWebSocket(/\/api\/subscriptions\/ws/, (socket) => {
+    if (socketControl.refuse) {
+      void socket.close({ code: 1006 });
+      return;
+    }
+    socketControl.sockets.push(socket);
     socket.onMessage((data) => onSocketFrame(data, (frame) => socket.send(JSON.stringify(frame))));
   });
   return unmatched;

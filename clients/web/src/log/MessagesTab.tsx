@@ -68,7 +68,7 @@ interface ViewInput {
   onSelect: ((seq: number) => void) | undefined;
 }
 
-function entryView({ props, full, onSelect }: ViewInput): EntryView {
+export function entryView({ props, full, onSelect }: ViewInput): EntryView {
   const { resources, onHighlight, currentSeq = null, onSelectEntity } = props;
   const nameOf = (id: string) => entityName(id, resources, full);
   const entryOf = (seq: number) => {
@@ -78,7 +78,7 @@ function entryView({ props, full, onSelect }: ViewInput): EntryView {
   return { currentSeq, nameOf, entryOf, onHighlight, onSelect, onSelectEntity };
 }
 
-function MinLevelControl(props: { category: MessageCategory; label: string; hidden: number }) {
+export function MinLevelControl(props: { category: MessageCategory; label: string; hidden: number }) {
   const { category, label, hidden } = props;
   const [level, setLevel] = useMinLevel(category);
   const levels = Array.from({ length: MAX_LEVEL - MIN_LEVEL + 1 }, (_, i) => MIN_LEVEL + i);
@@ -107,20 +107,20 @@ function MinLevelControl(props: { category: MessageCategory; label: string; hidd
 
 const NONE: ReadonlySet<number> = new Set();
 
-function emptyText(label: string, total: number): string {
+export function emptyText(label: string, total: number): string {
   if (total === 0) {
     return label === 'Game' ? 'No log entries yet.' : `No ${label} messages yet.`;
   }
   return `Every ${label} message is under the minimum level.`;
 }
 
-interface Filtered extends FilteredIndex {
+export interface Filtered extends FilteredIndex {
   /** Selects through `onSelect`, showing the entry first if it is hidden. */
   select: ((seq: number) => void) | undefined;
 }
 
 // The tab's rows: its category from the minimum level up, plus what a cause link revealed.
-function useFiltered(category: MessageCategory, full: LogIndex, props: TabProps): Filtered {
+export function useFiltered(category: MessageCategory, full: LogIndex, props: TabProps): Filtered {
   const { currentSeq = null, onSelect } = props;
   const [minLevel] = useMinLevel(category);
   const [reveal, setReveal] = useState<{ level: number; seqs: ReadonlySet<number> }>({

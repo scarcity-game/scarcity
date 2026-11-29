@@ -1,3 +1,5 @@
+import { reportConnection, reportSocketError } from '../log/clientMessages.ts';
+
 // Client for the subscriptions WebSocket (protocol: /AGENTS.md, "WebSocket
 // protocol"). Framework free; the WebSocket constructor and timers can be
 // injected for tests.
@@ -116,6 +118,8 @@ export class SubscriptionsClient {
   private reconnectTimer: unknown = null;
   private pingTimer: unknown = null;
   private attempts = 0;
+  /** A failure was reported and no recovery since: the next `ready` is a recovery. */
+  private failureReported = false;
   private readonly wanted = new Set<string>();
   private readonly timers: Timers;
 
@@ -188,6 +192,7 @@ export class SubscriptionsClient {
       return new Impl(this.options.url);
     } catch (err) {
       this.lastError = err instanceof Error ? err.message : String(err);
+      if (!this.stopped) this.reportFailure(null);
       this.scheduleReconnect();
       return null;
     }
@@ -204,12 +209,20 @@ export class SubscriptionsClient {
       this.clearTimers();
       detach(socket);
       console.debug('[ws] closed', code);
+      if (!this.stopped) this.reportFailure(code);
       if (code === CLOSE_UNAUTHORIZED) {
         this.giveUp();
       } else if (!this.stopped) {
         this.scheduleReconnect();
       }
     };
+  }
+
+  // The first failure after a recovery (or the start) is reported; the retries after it are not.
+  private reportFailure(code: number | null): void {
+    if (this.failureReported) return;
+    this.failureReported = true;
+    reportSocketError(`The subscriptions socket ${failureText(code)}`);
   }
 
   private giveUp(): void {
@@ -270,6 +283,8 @@ export class SubscriptionsClient {
   };
 
   private onReady(): void {
+    if (this.failureReported) reportConnection('The subscriptions socket is live again');
+    this.failureReported = false;
     this.ready = true;
     this.backoff = BACKOFF_START_MS;
     this.attempts = 1;
@@ -314,6 +329,12 @@ export class SubscriptionsClient {
     this.status = status;
     this.options.handlers?.onStatus?.(status, this.lastError);
   }
+}
+
+function failureText(code: number | null): string {
+  if (code === null) return 'failed; reconnecting';
+  if (code === CLOSE_UNAUTHORIZED) return 'was rejected: the session is invalid or expired';
+  return `closed (code ${code}); reconnecting`;
 }
 
 function detach(socket: WebSocketLike): void {

@@ -1,3 +1,5 @@
+import { reportRestError } from '../log/clientMessages.ts';
+
 // A small typed HTTP client for the Scarcity services.
 //
 // Always same-origin relative URLs (`/api/<service>/...`): in production the
@@ -76,6 +78,25 @@ export interface RequestOptions {
  * success bodies. An abort is rethrown as-is (a DOMException named AbortError).
  */
 export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  try {
+    return await perform<T>(path, options);
+  } catch (err) {
+    if (isApiError(err)) reportRestError(restErrorText(path, options, err));
+    throw err;
+  }
+}
+
+// What the Client tab says of a failed request: never a token or a header, and no query string.
+function restErrorText(path: string, options: RequestOptions, err: ApiError): string {
+  const method = options.method ?? (options.body === undefined ? 'GET' : 'POST');
+  const what = `${method} ${path.split(/[?#]/)[0]}`;
+  if (err.kind === 'network') return `${what}: the server could not be reached`;
+  if (err.kind === 'invalid-response') return `${what}: the response was not valid JSON`;
+  const problem = [err.title, err.detail].filter((part) => part !== undefined).join(': ');
+  return `${what}: HTTP ${err.status}${problem === '' ? '' : ` ${problem}`}`;
+}
+
+async function perform<T>(path: string, options: RequestOptions): Promise<T> {
   const response = await send(path, options);
   if (response.status === 304 && options.ifNoneMatch) {
     return undefined as T;

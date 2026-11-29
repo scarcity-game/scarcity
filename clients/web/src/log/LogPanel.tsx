@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { MESSAGE_CATEGORIES, type MessageCategory } from '../prefs/messages.ts';
 import type { Resource } from '../resources/cache.ts';
 import { buildLogIndex } from './logIndex.ts';
+import { ClientTab } from './ClientTab.tsx';
 import { MessagesTab } from './MessagesTab.tsx';
 import type { LogEntry } from './types.ts';
 
@@ -58,7 +59,11 @@ export function LogPanel(props: LogPanelProps) {
         aria-labelledby={tabId(active)}
         className="messages-tabpanel"
       >
-        <MessagesTab key={active} {...rest} category={active} label={label} full={full} />
+        {active === 'client' ? (
+          <ClientTab {...rest} full={full} />
+        ) : (
+          <MessagesTab key={active} {...rest} category={active} label={label} full={full} />
+        )}
       </div>
     </section>
   );
