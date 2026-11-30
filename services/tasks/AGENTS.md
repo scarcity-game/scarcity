@@ -18,6 +18,14 @@ Read `docs/resources.md` ("Game status") and the `docs/decisions.md` entry
   `GameActivity.lock`, its activity read again; a closed game's turns are
   cleared (`TurnOutbox.none(jdbc).clearGame`). `GameSweepProperties`
   (`tasks.games`): `idle-after`, `close-after`.
+- `GameArchiver`: the archiver (#505), after the sweep (`@Order`). It
+  archives each closed game past its grace (`Game.archived`, under
+  `GameActivity.lock`), then deletes archived games' areas one per
+  transaction (`GameArchive.delete`: every row with the area's `area_id`,
+  its log, log head and turn, and +1 on the game's version) until
+  `budget` is spent; an archived game with areas left is carried on with by
+  the next run. `GameArchiveProperties` (`tasks.archive`): `grace` (a game a
+  user played), `unplayed-grace` (only services played it), `budget`.
 
 A new job is one new `Task` bean, safe to run twice and to overlap a world
 advance (take the game row's lock as the sweep does).
@@ -35,7 +43,8 @@ is too short to scrape, so the counts are the log lines, and a failed run is
 a failed Job in the CronJob's history.
 
 ## Tests
-`GameSweepTest` (Testcontainers): Postgres with the world schema made by
+`GameSweepTest` and `GameArchiverTest` extend `TasksDbTest`
+(Testcontainers, one container and context): Postgres with the world schema made by
 Flyway from `classpath:db/world`, as world makes it; the Spring context
-starts the app, whose own run sweeps the empty schema. `TaskRunTest`: the
+starts the app, whose own run works on the empty schema. `TaskRunTest`: the
 exit code and that every task runs.

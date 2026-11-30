@@ -339,7 +339,7 @@ A game's `status` (#503, part of #500) says whether it can be played:
 | `open` | someone is in the game: it can be played and spectated |
 | `idle` | open, but nobody has acted in it for 7 days of wall time; it can still be played, and is `open` again once someone acts |
 | `closed` | over: abandoned by its owner or the service playing it (#572), won (#504), everyone in it died, or idle for 30 days (`closedBecause: idle`). It can be spectated, not played |
-| `archived` | closed for longer than the grace period: its areas and their log are deleted, and only the game remains (#505) |
+| `archived` | closed for longer than its grace (7 days, or 1 day if only services played it): its areas and their log are deleted, and only the game remains, with no children (#505) |
 
 - **Acting.** Game time only passes when someone acts, so `world` keeps the
   wall time of each area's last intent, and a game's is the latest of its
@@ -352,6 +352,15 @@ A game's `status` (#503, part of #500) says whether it can be played:
   `open` again, and either quiet for 30 days `closed` (`tasks.games`:
   `idle-after`, `close-after`; the schedule is the CronJob's). A status lags
   behind by up to one sweep.
+- **The archiver** (#505) runs after the sweep, in the same `tasks` run. A
+  `closed` game is `archived` 7 days after it closed if a user controls an
+  entity in it, 1 day after if only services played it (a dive, an orbiter;
+  `tasks.archive`: `grace`, `unplayed-grace`); `statusAt` is then when it
+  was archived, and `closedBecause` stays. Its areas are then deleted, one
+  at a time, with their cells, entities, items, log and turns; each adds one
+  to the game's `version`. A run deletes for a few minutes at most and the
+  next carries on, so an `archived` game can still list areas for a while.
+  Reading a deleted area is a `404`.
 - **A closed or archived game takes no intents**: `POST /intents` there is
   a `409` and nothing is written (`actions.md`). Its areas' turns are
   deleted from world's turn outbox, and the turn feed doesn't list them

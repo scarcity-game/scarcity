@@ -28,3 +28,11 @@ tasks:
   games:
     idle-after: 7d
     close-after: 30d
+  # The archiver (docs/resources.md, "Game status"; #505), after the sweep: a closed game is archived and its
+  # areas deleted grace after it closed, or unplayed-grace when only services played it (no user controls an
+  # entity in it). Deleting stops after budget, under the CronJob's activeDeadlineSeconds (600); the next run
+  # carries on.
+  archive:
+    grace: 7d
+    unplayed-grace: 1d
+    budget: 4m

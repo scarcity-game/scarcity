@@ -8,8 +8,11 @@ Tasks:
 - **Game sweep** (#503): idles and closes the games nobody acts in
   (`docs/resources.md`, "Game status"). `tasks.games.idle-after` (7d) and
   `close-after` (30d).
-
-Next: the archiver (#505).
+- **Archiver** (#505): archives the games closed for longer than their grace
+  and deletes their areas, keeping the game row. `tasks.archive.grace` (7d,
+  a game a user played), `unplayed-grace` (1d, one only services played:
+  a dive, an orbiter) and `budget` (4m of deleting per run; the next run
+  carries on).
 
 ## Run it locally
 Against a local Postgres that world has migrated:
@@ -26,4 +29,4 @@ echo "exit $?"
 mvn -B -ntp -q -pl services/tasks -am install -DskipTests
 mvn -B -ntp -q -pl services/tasks verify
 ```
-`GameSweepTest` needs Docker (Testcontainers); `TaskRunTest` doesn't.
+`GameSweepTest` and `GameArchiverTest` need Docker (Testcontainers); `TaskRunTest` doesn't.

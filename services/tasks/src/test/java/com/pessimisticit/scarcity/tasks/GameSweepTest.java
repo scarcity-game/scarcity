@@ -12,40 +12,16 @@ import com.pessimisticit.scarcity.world.model.ResourceKind;
 import java.sql.Timestamp;
 import java.time.Duration;
 import java.time.Instant;
-import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.support.TransactionTemplate;
-import org.testcontainers.postgresql.PostgreSQLContainer;
-import org.testcontainers.utility.DockerImageName;
 
 /**
- * The game sweep (docs/resources.md, "Game status"; #503, #578) against Postgres (prod's version) with the world
- * schema made from libs/world-db's migrations, as world makes it. The context's own run sweeps the empty schema.
+ * The game sweep (docs/resources.md, "Game status"; #503, #578) against Postgres ({@link TasksDbTest}).
  */
-@SpringBootTest
-class GameSweepTest {
-
-    static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer(DockerImageName.parse("postgres:18.6"));
-
-    static {
-        POSTGRES.start();
-        Flyway.configure().dataSource(POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword())
-                .locations("classpath:db/world").schemas("world").defaultSchema("world").createSchemas(true)
-                .load().migrate();
-    }
-
-    @DynamicPropertySource
-    static void props(DynamicPropertyRegistry r) {
-        r.add("spring.datasource.url", POSTGRES::getJdbcUrl);
-        r.add("spring.datasource.username", POSTGRES::getUsername);
-        r.add("spring.datasource.password", POSTGRES::getPassword);
-    }
+class GameSweepTest extends TasksDbTest {
 
     @Autowired GameSweep gameSweep;
     @Autowired GameSweepProperties gameSweepProperties;
@@ -59,7 +35,7 @@ class GameSweepTest {
 
     @BeforeEach
     void empty() {
-        jdbc.execute("TRUNCATE resources, area_log_head, turn_outbox");
+        jdbc.execute("TRUNCATE resources, area_log, area_log_head, turn_outbox");
     }
 
     /** A game with one area, nobody having acted in it, and a turn of the area's in the outbox. */
