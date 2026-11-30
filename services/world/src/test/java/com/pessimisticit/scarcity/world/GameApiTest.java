@@ -33,7 +33,8 @@ class GameApiTest extends WorldTest {
     @Test
     void theProfilesListTheDiveWithNoOptions() throws Exception {
         JsonNode profiles = json(get(port, "/api/world/games/profiles", TestSupport.validToken())).path("profiles");
-        assertThat(profiles.findValuesAsString("name")).containsExactly("arena", "dive");
+        assertThat(StreamSupport.stream(profiles.spliterator(), false).map(p -> p.path("name").asText()))
+                .containsExactly("arena", "dive");
         assertThat(profiles.path(1).path("options").isObject()).isTrue();
         assertThat(profiles.path(1).path("options").isEmpty()).isTrue();
     }
