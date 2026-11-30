@@ -64,14 +64,17 @@ class WorldGenTest {
             assertThat(WorldJson.fromJson(WorldJson.toJson(wall), Entity.class)).isEqualTo(wall);
         }
         // Every point near the open space is in an open cell or inside a wall: the walls enclose it.
+        // Only the cells and walls filed near each point are looked at (#441).
+        Buckets open = new Buckets(layout.openCells(), 1.0);
+        Buckets walls = new Buckets(layout.walls().stream().map(Entity::polygon).toList(), 1.0);
         for (double x = 0.05; x < 24.0; x += 0.1) {
             for (double y = 0.05; y < 17.6; y += 0.1) {
                 Position p = new Position(x, y);
-                if (layout.openCells().stream().anyMatch(c -> inside(p, c))
-                        || layout.openCells().stream().noneMatch(c -> distance(p, c) < NEAR)) {
+                List<List<Position>> near = open.near(p, NEAR);
+                if (near.stream().anyMatch(c -> inside(p, c)) || near.stream().noneMatch(c -> distance(p, c) < NEAR)) {
                     continue;
                 }
-                assertThat(layout.walls()).as("%s is covered", p).anyMatch(w -> inside(p, w.polygon()));
+                assertThat(walls.near(p, 0.0)).as("%s is covered", p).anyMatch(w -> inside(p, w));
             }
         }
         // And no open cell is under a wall.

@@ -7,9 +7,12 @@ import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.WorldJson;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.BitSet;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.SplittableRandom;
 import java.util.stream.IntStream;
@@ -93,20 +96,36 @@ abstract class CaveLevelContract {
         List<List<Position>> cells = layout.openCells();
         int up = cellAt(cells, layout.up());
         int down = cellAt(cells, layout.down());
+        // Cells that share an edge, found by its two vertices rather than by comparing every pair (#441).
+        Map<List<Position>, List<Integer>> byEdge = new HashMap<>();
+        for (int c = 0; c < cells.size(); c++) {
+            List<Position> cell = cells.get(c);
+            for (int k = 0; k < cell.size(); k++) {
+                byEdge.computeIfAbsent(edge(cell.get(k), cell.get((k + 1) % cell.size())), e -> new ArrayList<>()).add(c);
+            }
+        }
+        Buckets walls = new Buckets(layout.walls().stream().map(Entity::polygon).toList(), 1.0);
         boolean[] seen = new boolean[cells.size()];
         ArrayDeque<Integer> queue = new ArrayDeque<>(List.of(up));
         seen[up] = true;
         while (!queue.isEmpty()) {
             int a = queue.poll();
-            for (int b = 0; b < cells.size(); b++) {
-                if (!seen[b] && cells.get(b).stream().filter(cells.get(a)::contains).count() == 2
-                        && roomAlong(layout, VoronoiCells.centroid(cells.get(a)), VoronoiCells.centroid(cells.get(b)), need)) {
-                    seen[b] = true;
-                    queue.add(b);
+            List<Position> cell = cells.get(a);
+            for (int k = 0; k < cell.size(); k++) {
+                for (int b : byEdge.get(edge(cell.get(k), cell.get((k + 1) % cell.size())))) {
+                    if (!seen[b] && roomAlong(walls, VoronoiCells.centroid(cell), VoronoiCells.centroid(cells.get(b)), need)) {
+                        seen[b] = true;
+                        queue.add(b);
+                    }
                 }
             }
         }
         assertThat(seen[down]).as("a route for a disc of radius %s", need).isTrue();
+    }
+
+    /** An edge as its two ends, in the same order from either cell. */
+    private static List<Position> edge(Position a, Position b) {
+        return a.x() < b.x() || a.x() == b.x() && a.y() <= b.y() ? List.of(a, b) : List.of(b, a);
     }
 
     private static int cellAt(List<List<Position>> cells, Position p) {
@@ -114,10 +133,10 @@ abstract class CaveLevelContract {
                 .orElseThrow();
     }
 
-    private static boolean roomAlong(Layout layout, Position from, Position to, double need) {
+    private static boolean roomAlong(Buckets walls, Position from, Position to, double need) {
         for (int k = 0; k <= 20; k++) {
             Position p = new Position(from.x() + (to.x() - from.x()) * k / 20.0, from.y() + (to.y() - from.y()) * k / 20.0);
-            if (layout.walls().stream().anyMatch(w -> Geometry.distance(p, w.polygon()) < need)) {
+            if (walls.near(p, need).stream().anyMatch(w -> Geometry.distance(p, w) < need)) {
                 return false;
             }
         }
@@ -136,20 +155,25 @@ abstract class CaveLevelContract {
         // (A grid of points near the open space, as for squares, doesn't work here: rock behind a
         // tiny edge between two walls is near an open cell but touches it only at a point.) The ring
         // stays inside the cells that meet at the corner: under half the way to any other vertex.
-        List<Position> vertices = made(seed).graph().size() == 0 ? List.of() : allVertices(made(seed).graph());
+        // Only the cells, walls and vertices filed near each point are looked at (#441).
+        CellGraph graph = made(seed).graph();
+        Buckets vertices = new Buckets(graph.size() == 0 ? List.of()
+                : allVertices(graph).stream().map(List::of).toList(), 1.0);
+        Buckets open = new Buckets(layout.openCells(), 1.0);
+        Buckets walls = new Buckets(layout.walls().stream().map(Entity::polygon).toList(), 1.0);
         for (Position corner : openVertices(layout)) {
             double ring = ring(corner, vertices);
             for (int k = 0; k < 16; k++) {
                 Position p = new Position(corner.x() + ring * Math.cos(k * Math.PI / 8),
                         corner.y() + ring * Math.sin(k * Math.PI / 8));
-                assertThat(covered(layout, p)).as("%s round %s", p, corner).isTrue();
+                assertThat(covered(open, walls, p)).as("%s round %s", p, corner).isTrue();
             }
         }
         for (List<Position> cell : layout.openCells()) {
             // A point past the box's side is no hole: a sliver of a cell can be a few millimetres wide there.
             assertThat(outsideOfEveryEdge(cell).stream().filter(p -> p.x() >= 0 && p.x() <= W && p.y() >= 0 && p.y() <= H).toList())
                     .as("just past an open cell's edge")
-                    .allSatisfy(p -> assertThat(covered(layout, p)).isTrue());
+                    .allSatisfy(p -> assertThat(covered(open, walls, p)).isTrue());
             Position middle = VoronoiCells.centroid(cell);
             assertThat(layout.walls()).noneMatch(w -> WorldGenTest.inside(middle, w.polygon()));
         }
@@ -204,18 +228,19 @@ abstract class CaveLevelContract {
         }).toList();
     }
 
-    private static boolean covered(Layout layout, Position p) {
-        return layout.openCells().stream().anyMatch(c -> WorldGenTest.inside(p, c))
-                || layout.walls().stream().anyMatch(w -> WorldGenTest.inside(p, w.polygon()));
+    private static boolean covered(Buckets open, Buckets walls, Position p) {
+        return open.near(p, 0.0).stream().anyMatch(c -> WorldGenTest.inside(p, c))
+                || walls.near(p, 0.0).stream().anyMatch(w -> WorldGenTest.inside(p, w));
     }
 
     private static List<Position> allVertices(CellGraph graph) {
         return IntStream.range(0, graph.size()).boxed().flatMap(c -> graph.polygon(c).stream()).distinct().toList();
     }
 
-    private static double ring(Position corner, List<Position> vertices) {
-        double nearest = vertices.stream().filter(v -> !v.equals(corner)).mapToDouble(corner::distanceTo)
-                .min().orElse(Double.POSITIVE_INFINITY);
+    /** Only vertices within 2.5 rings can make it smaller, so only those near the corner are looked at. */
+    private static double ring(Position corner, Buckets vertices) {
+        double nearest = vertices.near(corner, 2.5 * RING).stream().map(List::getFirst).filter(v -> !v.equals(corner))
+                .mapToDouble(corner::distanceTo).min().orElse(Double.POSITIVE_INFINITY);
         return Math.min(RING, nearest / 2.5);
     }
 

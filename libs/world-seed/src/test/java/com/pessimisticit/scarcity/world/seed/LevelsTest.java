@@ -27,8 +27,9 @@ class LevelsTest {
 
     private static final double DIVER = DiveGame.diver().radius();
     /**
-     * Levels about a fifth of the full ranges' mean area, for tests of placement rather than size:
-     * a level's cost grows faster than its area, and the stairs and spawns are most crowded here.
+     * Levels about a fifth of the full ranges' mean area, for tests of placement, the log or the
+     * draws rather than of size (#441, #442): a level's cost grows faster than its area, and the
+     * stairs and spawns are most crowded here.
      */
     private static final LevelShape.Ranges SMALL = new LevelShape.Ranges(20.0, 30.0, 15.0, 22.0, 1.0, 1.3);
 
@@ -75,7 +76,7 @@ class LevelsTest {
     void theStrategyIsDrawnAndTheLogNamesTheTessellationAndGeneratorWithTheirParameters() {
         Set<Object> seen = new HashSet<>();
         for (int seed = 0; seed < 40; seed++) {
-            Levels.Level level = Levels.make(0, new SplittableRandom(seed));
+            Levels.Level level = Levels.make(0, new SplittableRandom(seed), SMALL);
             Draw.Categorical strategy = (Draw.Categorical) level.draws().getFirst().draw();
             assertThat(strategy.weights()).isEqualTo(Levels.STRATEGY_WEIGHTS);
             String way = Levels.STRATEGIES.get(strategy.value());
@@ -96,7 +97,7 @@ class LevelsTest {
     void aVoronoiLevelDrawsItsRelaxationRoundsAndTheLogShowsThem() {
         Set<Object> rounds = new HashSet<>();
         for (int seed = 0; seed < 60; seed++) {
-            Levels.Level level = Levels.make(0, new SplittableRandom(seed));
+            Levels.Level level = Levels.make(0, new SplittableRandom(seed), SMALL);
             Map<String, Draw> byName = drawsByName(level);
             if (!"voronoi".equals(level.tessellation().get("type"))) {
                 assertThat(byName).doesNotContainKey("level.relaxations");
@@ -114,7 +115,7 @@ class LevelsTest {
     @Test
     void theMouseIsAsDrawn() {
         for (int seed = 0; seed < 50; seed++) {
-            Levels.Level level = Levels.make(0, new SplittableRandom(seed));
+            Levels.Level level = Levels.make(0, new SplittableRandom(seed), SMALL);
             Map<String, Draw> byName = drawsByName(level);
             Draw.Gaussian radius = (Draw.Gaussian) byName.get("mouse.radius");
             Draw.Gaussian mass = (Draw.Gaussian) byName.get("mouse.mass");
@@ -140,7 +141,7 @@ class LevelsTest {
     void theWallsAreOfTheDrawnMaterialAndWeighTheirAreaOfItThreeMetresTall() {
         Set<String> seen = new HashSet<>();
         for (int seed = 0; seed < 60; seed++) {
-            Levels.Level level = Levels.make(0, new SplittableRandom(seed));
+            Levels.Level level = Levels.make(0, new SplittableRandom(seed), SMALL);
             Draw.Categorical draw = (Draw.Categorical) level.draws().get(1).draw();
             Material material = Materials.all().get(draw.value());
             assertThat(level.material()).isEqualTo(material);
@@ -159,7 +160,7 @@ class LevelsTest {
     @Test
     void theStairsMassesAreVariedAroundThePrototypes() {
         for (int seed = 0; seed < 30; seed++) {
-            Levels.Level level = Levels.make(1, new SplittableRandom(seed));
+            Levels.Level level = Levels.make(1, new SplittableRandom(seed), SMALL);
             Map<String, Draw> byName = drawsByName(level);
             Draw.Gaussian up = (Draw.Gaussian) byName.get("stairs.up.mass");
             Draw.Gaussian down = (Draw.Gaussian) byName.get("stairs.down.mass");
