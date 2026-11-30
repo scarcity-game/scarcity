@@ -23,6 +23,7 @@ COPY services/orbital/pom.xml services/orbital/
 COPY services/microbe/pom.xml services/microbe/
 COPY services/brawler/pom.xml services/brawler/
 COPY services/diver/pom.xml services/diver/
+COPY services/tasks/pom.xml services/tasks/
 # The real lifecycle up to package, over the poms alone, resolves exactly what the image builds
 # need (dependency:go-offline misses some, e.g. test-scope ones). There is no code yet, so the
 # Boot repackage is skipped, and the empty jars it makes are removed.

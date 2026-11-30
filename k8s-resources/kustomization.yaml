@@ -20,6 +20,7 @@ resources:
   - microbe
   - brawler
   - diver
+  - tasks
 images:
   - name: auth-image
     newName: ghcr.io/scarcity-game/scarcity-auth
@@ -44,4 +45,7 @@ images:
     newTag: latest
   - name: client-web-image
     newName: ghcr.io/scarcity-game/scarcity-client-web
+    newTag: latest
+  - name: tasks-image
+    newName: ghcr.io/scarcity-game/scarcity-tasks
     newTag: latest

@@ -28,6 +28,25 @@ and stops at game time 8 hours (a `TurnGate`, `orbital.max-time`); the owner aba
   game nobody plays.
 - **Profiles with no options share `NoOptionsProfile`** (dive, orbiter).
 
+## 2026-11-29: scheduled jobs run in `tasks`, a k8s CronJob (#500, #578)
+Direction from the human: take the scheduled work out of `world`, which is getting big, and run it on a cron
+spec instead of a `SmartLifecycle` with a fixed delay in every world pod.
+- **`services/tasks` runs each task once and exits** (0, or 1 if any failed). The CronJob (`*/5`,
+  `concurrencyPolicy: Forbid`, no retry: the next run is minutes away) is the schedule. The game sweep is its
+  first task; the archiver (#505) is its next.
+- **It writes the world schema through the same libraries, not hand-written SQL.** The sweep's rules are
+  `Game.swept`, its locking is `GameActivity`'s, and its write goes through `ResourceStore` (the version bump);
+  SQL would copy all three and drift.
+- **The world schema belongs to `libs/world-db`**, which now holds its migrations (`db/world`). `world` runs
+  them at startup; `tasks` never migrates, it only reads and writes. This is the one exception to "a service
+  never reads another service's tables": both services are users of world-db's schema, not owners of it.
+- **Its metrics are log lines.** A run lasts seconds, too short for a Prometheus scrape, so each task logs what
+  it changed and failed on; the CronJob's failed runs show in its history. `world.games.swept` is gone.
+- **CI deploys a CronJob like a Deployment** (`workload: cronjob` in modules.yaml): its image is pinned the
+  same way, and there is no rollout to wait for.
+- **`TurnDispatcher` stays in world**: it is woken by every advance that writes a turn and needs seconds, not
+  minutes.
+
 ## 2026-11-29: users start dive games; the diver stops at its last depth (#500, #504)
 Direction from the human: rather than the diver closing its game through an intent (and a "won" status), and
 something starting the next dive, a signed-in user starts a dive (`POST /games`, profile `dive`) and owns it,
@@ -54,9 +73,9 @@ games stop growing the database.
 - **The game row is the lock between playing and closing.** An advance takes `FOR KEY SHARE` on its game row
   (advances don't wait for each other); a status change takes `FOR UPDATE` and reads the activity again. So an
   intent that saw the game playable commits before it closes, and the sweep never closes a game someone just
-  acted in. Every world pod sweeps; the lock makes two sweeps agree.
+  acted in. The lock also makes two sweeps agree.
 - **The sweep moves both ways** (`idle` back to `open` too), so the advance never writes the game row. A status
-  lags by up to one sweep (10 minutes).
+  lags by up to one sweep (5 minutes; the sweep runs in `tasks`, #578).
 - **The turn feed lists playable games, then their areas with someone up**, instead of every area. Closed games
   give no turns, and the listing no longer grows with every level made.
 - Every game says its `status` (a migration wrote `open` on the old ones), so the feed can filter by equality.

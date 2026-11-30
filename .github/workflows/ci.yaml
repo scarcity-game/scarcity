@@ -383,15 +383,23 @@ jobs:
           CHANGED: ${{ needs.plan.outputs.deployables }}
           ALL: ${{ needs.plan.outputs.all_deployables }}
         run: |
-          for row in $(jq -r '.[] | "\(.name)=\(.image)"' <<<"$ALL"); do
+          for row in $(jq -r '.[] | "\(.name)=\(.workload // "deployment")=\(.image)"' <<<"$ALL"); do
             name="${row%%=*}"
-            image="${row#*=}"
+            rest="${row#*=}"
+            workload="${rest%%=*}"
+            image="${rest#*=}"
+            # A CronJob's pod template sits one level deeper than a Deployment's.
+            if [ "$workload" = cronjob ]; then
+              pod=".spec.jobTemplate.spec.template.spec"
+            else
+              pod=".spec.template.spec"
+            fi
             if jq -e --arg n "$name" 'any(.[]; .name == $n)' <<<"$CHANGED" > /dev/null; then
               ref="${image}:sha-${GITHUB_SHA}"
               echo "${name}: changed -> ${ref}"
             else
-              ref=$(kubectl -n scarcity get "deployment/${name}" \
-                -o jsonpath="{.spec.template.spec.containers[?(@.name==\"${name}\")].image}" 2>/dev/null || true)
+              ref=$(kubectl -n scarcity get "${workload}/${name}" \
+                -o jsonpath="{${pod}.containers[?(@.name==\"${name}\")].image}" 2>/dev/null || true)
               if [ -z "$ref" ]; then
                 ref="${image}:latest"
                 echo "::warning::${name} is not deployed yet and has no changes; falling back to ${ref}"
@@ -409,6 +417,7 @@ jobs:
         env:
           ALL: ${{ needs.plan.outputs.all_deployables }}
         run: |
-          for name in $(jq -r '.[].name' <<<"$ALL"); do
+          # A CronJob has no rollout: its next run starts from the new image.
+          for name in $(jq -r '.[] | select((.workload // "deployment") == "deployment") | .name' <<<"$ALL"); do
             kubectl -n scarcity rollout status "deployment/${name}" --timeout=5m
           done

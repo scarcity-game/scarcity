@@ -40,7 +40,7 @@ abstract class DbTest {
         DATA_SOURCE.setJdbcUrl(POSTGRES.getJdbcUrl());
         DATA_SOURCE.setUsername(POSTGRES.getUsername());
         DATA_SOURCE.setPassword(POSTGRES.getPassword());
-        Path migrations = Path.of("../../services/world/src/main/resources/db/migration").toAbsolutePath().normalize();
+        Path migrations = Path.of("../../libs/world-db/src/main/resources/db/world").toAbsolutePath().normalize();
         Flyway.configure().dataSource(DATA_SOURCE).locations("filesystem:" + migrations).load().migrate();
         JDBC = new JdbcTemplate(DATA_SOURCE);
     }

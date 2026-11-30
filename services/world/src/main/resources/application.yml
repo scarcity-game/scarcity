@@ -13,6 +13,8 @@ spring:
       # The library's `resources` table is unqualified: it lives in this service's schema.
       schema: world
   flyway:
+    # The world schema's migrations are libs/world-db's (#578); world runs them, tasks doesn't.
+    locations: classpath:db/world
     schemas: world
     default-schema: world
     create-schemas: true
@@ -61,12 +63,6 @@ scarcity:
     # Expected JWT issuer (auth's `iss`).
     jwt-issuer: scarcity-auth
 world:
-  # Game status (docs/resources.md, "Game status"; #503): a game nobody acted in (intelligence services
-  # don't count) for idle-after is idle, for close-after closed. The sweep looks every `every`.
-  games:
-    idle-after: 7d
-    close-after: 30d
-    every: 10m
   # Intelligence services (docs/actions.md, "Intelligence services"; #373). The registry maps a
   # service principal to its base URL and the range (metres) of the context its turns carry; a
   # principal not in it gets `turn` frames. Empty here: k8s registers microbe through env

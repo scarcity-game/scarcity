@@ -347,10 +347,11 @@ A game's `status` (#503, part of #500) says whether it can be played:
   (`actions.md`, "Intelligence services") doesn't count: it plays the
   game's creatures, not its characters, so a level with only mice in it
   doesn't keep its game open. The time isn't part of the resource's JSON.
-- **The sweep.** Every 10 minutes `world` makes `open` games quiet for 7
-  days `idle`, `idle` ones that someone acted in `open` again, and either
-  quiet for 30 days `closed` (`world.games`: `idle-after`, `close-after`,
-  `every`). A status lags behind by up to one sweep.
+- **The sweep.** Every 5 minutes `tasks` (a k8s CronJob, #578) makes
+  `open` games quiet for 7 days `idle`, `idle` ones that someone acted in
+  `open` again, and either quiet for 30 days `closed` (`tasks.games`:
+  `idle-after`, `close-after`; the schedule is the CronJob's). A status lags
+  behind by up to one sweep.
 - **A closed or archived game takes no intents**: `POST /intents` there is
   a `409` and nothing is written (`actions.md`). Its areas' turns are
   deleted from world's turn outbox, and the turn feed doesn't list them

@@ -85,6 +85,14 @@ On every push to `main`, `.github/workflows/ci.yaml`:
    credentials from `postgres-secrets`, and a schema named after your module,
    managed with Flyway.
 
+### A scheduled job instead of a Deployment
+A module that runs on a schedule and exits (`services/tasks`) has a CronJob
+named `<name>` in `cronjob.yaml` instead of a Deployment and Service, and
+`workload: cronjob` in `modules.yaml`. CI pins its image the same way (read
+from the live CronJob) and waits for no rollout: the next run uses the new
+image. The rules above hold, except the ports, probes and Service: it serves
+nothing.
+
 ### Hard constraints
 - The deploy service account (`scarcity:github-actions`) is namespace-scoped.
   Kustomize output must not include a Namespace, ClusterRole, ClusterRoleBinding,
