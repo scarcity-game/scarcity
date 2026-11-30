@@ -1,6 +1,7 @@
 package com.pessimisticit.scarcity.subscriptions;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -56,7 +57,7 @@ public class WorldClient {
 
     public Loaded fetch(String area, String token) {
         try {
-            JsonNode v = get("/api/world/resources/" + area + "/versions", token);
+            JsonNode v = get("/api/world/resources/{id}/versions", token, area);
             Map<String, Long> versions = new HashMap<>();
             v.path("versions").properties().forEach(e -> versions.put(e.getKey(), e.getValue().asLong()));
             Long logSeq = v.path("logSeq").isNumber() ? v.path("logSeq").asLong() : null;
@@ -72,7 +73,7 @@ public class WorldClient {
     /** The area as world returns it. */
     public JsonNode area(String area, String token) {
         try {
-            return get("/api/world/resources/" + area, token);
+            return get("/api/world/resources/{id}", token, area);
         } catch (RestClientResponseException e) {
             throw new WorldException(e.getStatusCode().value(), "world answered " + e.getStatusCode().value(), e);
         }
@@ -88,8 +89,8 @@ public class WorldClient {
         List<JsonNode> out = new ArrayList<>();
         try {
             for (String status : PLAYABLE) {
-                for (JsonNode game : pages("type=game&status=" + status, token)) {
-                    out.addAll(pages("type=area&game=" + game.path("id").asText() + "&has=activeEntity", token));
+                for (JsonNode game : pages("type=game&status={status}", token, status)) {
+                    out.addAll(pages("type=area&game={game}&has=activeEntity", token, game.path("id").asText()));
                 }
             }
             return out;
@@ -98,12 +99,18 @@ public class WorldClient {
         }
     }
 
-    /** Every item of every page of {@code ?query}. */
-    private List<JsonNode> pages(String query, String token) {
+    /**
+     * Every item of every page of {@code ?query}; the query is a URI template, so the {@code uri} metric tag is the
+     * template and not a value per game.
+     */
+    private List<JsonNode> pages(String query, String token, Object... variables) {
         List<JsonNode> out = new ArrayList<>();
         int page = 0;
         while (true) {
-            JsonNode p = get("/api/world/resources?" + query + "&size=" + PAGE_SIZE + "&page=" + page, token);
+            Object[] all = Arrays.copyOf(variables, variables.length + 2);
+            all[variables.length] = PAGE_SIZE;
+            all[variables.length + 1] = page;
+            JsonNode p = get("/api/world/resources?" + query + "&size={size}&page={page}", token, all);
             JsonNode items = p.path("items");
             items.forEach(out::add);
             page++;
@@ -113,8 +120,9 @@ public class WorldClient {
         }
     }
 
-    private JsonNode get(String uri, String token) {
-        JsonNode n = rest.get().uri(uri).header("Authorization", "Bearer " + token).retrieve().body(JsonNode.class);
+    /** A GET of a URI template with its variables (never a concatenated URI: the metric tag would be per value). */
+    private JsonNode get(String uriTemplate, String token, Object... variables) {
+        JsonNode n = rest.get().uri(uriTemplate, variables).header("Authorization", "Bearer " + token).retrieve().body(JsonNode.class);
         if (n == null) {
             throw new WorldException(502, "empty answer from world", null);
         }
