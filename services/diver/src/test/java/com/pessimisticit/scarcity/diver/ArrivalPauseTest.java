@@ -12,7 +12,7 @@ class ArrivalPauseTest {
     private static final String DIVER = "entity:diver";
 
     private final ArrivalPause pause = new ArrivalPause(new DiverProperties(
-            PAUSE, new DiverProperties.StepSettings(1.0), new DiverProperties.WaitSettings(1.0)));
+            PAUSE, 100, new DiverProperties.StepSettings(1.0), new DiverProperties.WaitSettings(1.0)));
 
     private static TurnFrame frame(String area, long version) {
         return new TurnFrame(area, DIVER, version, 0.0);

@@ -33,7 +33,7 @@ import org.testcontainers.utility.DockerImageName;
  * its own JVM) on one Testcontainers Postgres, world seeded with the dive game, every level of it
  * generated from world's seed (#311). With no area configured and no pause, the diver must find
  * its way round the walls to the stairs down, level after level, down to depth {@link #DEPTH},
- * with no intent of its rejected.
+ * with no intent of its rejected, and stop there: {@code diver.max-depth} is {@link #DEPTH} (#504).
  */
 class PlaysTheDiveTest {
 
@@ -126,6 +126,7 @@ class PlaysTheDiveTest {
                 "--controller.api-key=" + Fixtures.KEY,
                 "--controller.think=0s",
                 "--diver.arrival-pause=0s",
+                "--diver.max-depth=" + DEPTH,
                 "--controller.seed=1")) {
             long deadline = System.nanoTime() + Duration.ofSeconds(150).toNanos();
             Optional<JsonNode> below = Optional.empty();
@@ -149,6 +150,14 @@ class PlaysTheDiveTest {
                     .isLessThanOrEqualTo(MAX_WAITS);
             MeterRegistry meters = diver.getBean(MeterRegistry.class);
             assertThat(meters.get("diver.intents").tag("outcome", "invalid").counter().count()).isZero();
+
+            // At the last depth the diver rests: it posts nothing there, and the level stands still.
+            String last = below.get().path("id").asText();
+            Thread.sleep(3000);
+            assertThat(entries(read("/api/world/log?area=" + last + "&kind=intent", token)))
+                    .as("intents at the last depth").noneMatch(e -> Fixtures.DIVER.equals(e.path("resource").asText()));
+            assertThat(levelWithTheDiver(token, DEPTH + 1)).as("a level below the last").isEmpty();
+            assertThat(meters.get("diver.intents").tag("outcome", "resting").counter().count()).isPositive();
         }
     }
 

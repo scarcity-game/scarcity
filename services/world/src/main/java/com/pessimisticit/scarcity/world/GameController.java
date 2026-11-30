@@ -2,13 +2,12 @@ package com.pessimisticit.scarcity.world;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.pessimisticit.scarcity.world.model.Controller;
-import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Owner;
-import com.pessimisticit.scarcity.world.model.Prototypes;
 import com.pessimisticit.scarcity.world.model.WorldJson;
 import com.pessimisticit.scarcity.world.model.WorldJsonException;
-import com.pessimisticit.scarcity.world.seed.ArenaGame;
 import java.net.URI;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -34,11 +33,14 @@ public class GameController {
 
     private static final String PREFIX = "/api/world/";
 
-    private final Games games;
+    /** By name, in the order they are listed: the arena first. */
+    private final Map<String, GameProfile> gameProfiles;
     private final GameAbandon gameAbandon;
 
-    GameController(Games games, GameAbandon gameAbandon) {
-        this.games = games;
+    GameController(List<GameProfile> profiles, GameAbandon gameAbandon) {
+        this.gameProfiles = new LinkedHashMap<>();
+        profiles.stream().sorted(Comparator.comparing(GameProfile::name))
+                .forEach(p -> this.gameProfiles.put(p.name(), p));
         this.gameAbandon = gameAbandon;
     }
 
@@ -46,15 +48,7 @@ public class GameController {
     record GameRequest(@JsonProperty(required = true) String profile, @JsonProperty(required = true) JsonNode options) {
     }
 
-    /** A mob an arena may use, as the form shows it. */
-    record Mob(String prototype, String name, String faction) {
-    }
-
-    /** The {@code arena} profile's options: which mobs, and at most how many dens of each. */
-    record ArenaOptions(List<Mob> mobs, int maxDensPerMob) {
-    }
-
-    record Profile(String name, ArenaOptions options) {
+    record Profile(String name, Object options) {
     }
 
     record Profiles(List<Profile> profiles) {
@@ -62,11 +56,7 @@ public class GameController {
 
     @GetMapping(path = PREFIX + "games/profiles", produces = MediaType.APPLICATION_JSON_VALUE)
     public Profiles profiles() {
-        List<Mob> mobs = ArenaGame.MOBS.stream().map(p -> {
-            Entity prototype = Prototypes.get(p);
-            return new Mob(p, prototype.name(), prototype.faction());
-        }).toList();
-        return new Profiles(List.of(new Profile(ArenaGame.PROFILE, new ArenaOptions(mobs, ArenaGame.MAX_DENS_PER_MOB))));
+        return new Profiles(gameProfiles.values().stream().map(p -> new Profile(p.name(), p.options())).toList());
     }
 
     @PostMapping(path = PREFIX + "games", consumes = MediaType.APPLICATION_JSON_VALUE,
@@ -77,12 +67,12 @@ public class GameController {
         if (owner.isEmpty()) {
             return error(HttpStatus.FORBIDDEN, "only a user may make a game");
         }
-        if (!ArenaGame.PROFILE.equals(request.profile())) {
+        GameProfile profile = gameProfiles.get(request.profile());
+        if (profile == null) {
             throw new WorldJsonException("game at 'profile': unknown profile '" + request.profile() + "', known: "
-                    + List.of(ArenaGame.PROFILE), "profile", null);
+                    + gameProfiles.keySet(), "profile", null);
         }
-        ArenaGame.Options options = WorldJson.fromJson(request.options(), ArenaGame.Options.class, "options");
-        Games.Made made = games.arena(options, owner.get());
+        Games.Made made = profile.make(request.options(), owner.get());
         return ResponseEntity.created(URI.create(PREFIX + "resources/" + made.game()))
                 .contentType(MediaType.APPLICATION_JSON).body(made);
     }

@@ -6,6 +6,7 @@ import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.Controller;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Game;
+import com.pessimisticit.scarcity.world.seed.WorldIds;
 import java.net.URI;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
@@ -27,6 +28,49 @@ class GameApiTest extends WorldTest {
         assertThat(StreamSupport.stream(arena.path("options").path("mobs").spliterator(), false)
                 .map(m -> m.path("prototype").asText() + "/" + m.path("faction").asText()))
                 .containsExactly("goblin/goblin", "wild-dog/beast");
+    }
+
+    @Test
+    void theProfilesListTheDiveWithNoOptions() throws Exception {
+        JsonNode profiles = json(get(port, "/api/world/games/profiles", TestSupport.validToken())).path("profiles");
+        assertThat(StreamSupport.stream(profiles.spliterator(), false).map(p -> p.path("name").asText()))
+                .containsExactly("arena", "dive");
+        assertThat(profiles.path(1).path("options").isObject()).isTrue();
+        assertThat(profiles.path(1).path("options").isEmpty()).isTrue();
+    }
+
+    @Test
+    void aDiveIsMadeForItsOwnerWithTheDiverUp() throws Exception {
+        HttpResponse<String> r = postGame("{\"profile\":\"dive\",\"options\":{}}", TestSupport.userToken(SUB));
+        assertThat(r.statusCode()).as(r.body()).isEqualTo(201);
+        JsonNode made = json(r);
+        String gameId = made.path("game").asText();
+        String areaId = made.path("area").asText();
+        assertThat(gameId).isNotEqualTo(WorldIds.DIVE_GAME);
+
+        Game game = (Game) resource(gameId);
+        assertThat(game.ownedBy(SUB)).isTrue();
+        assertThat(game.seed()).isNotNull();
+        Area area = (Area) resource(areaId);
+        assertThat(area.depth()).isZero();
+        assertThat(area.activeEntity().entity()).isEqualTo(made.path("entity").asText());
+        Entity diver = entity(made.path("entity").asText());
+        assertThat(diver.prototype()).isEqualTo("diver");
+        assertThat(diver.controller()).isEqualTo(new Controller.Service("diver"));
+        assertThat(resource(areaId).children()).anyMatch(id -> id.startsWith("cell:"));
+
+        JsonNode first = json(get(port, "/api/world/log?area=" + areaId, TestSupport.validToken()))
+                .path("entries").path(0);
+        assertThat(first.path("kind").asText()).isEqualTo("snapshot");
+        assertThat(first.has("generation")).isTrue();
+    }
+
+    @Test
+    void aDiveTakesNoOptions() throws Exception {
+        HttpResponse<String> r = postGame("{\"profile\":\"dive\",\"options\":{\"depth\":3}}",
+                TestSupport.userToken(SUB));
+        assertThat(r.statusCode()).as(r.body()).isEqualTo(400);
+        assertThat(json(r).path("error").asText()).contains("options");
     }
 
     @Test

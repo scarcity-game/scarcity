@@ -15,6 +15,7 @@ const profiles = {
         maxDensPerMob: 4,
       },
     },
+    { name: 'dive', options: {} },
   ],
 };
 

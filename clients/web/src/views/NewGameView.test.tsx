@@ -15,6 +15,8 @@ const PROFILES = {
         maxDensPerMob: 4,
       },
     },
+    { name: 'dive', options: {} },
+    { name: 'labyrinth', options: { size: 3 } },
   ],
 };
 const GAME_UUID = '00000000-0000-4000-8000-0000000000aa';
@@ -131,5 +133,36 @@ describe('the new game form errors', () => {
     });
     renderAt('/games/new');
     expect(await screen.findByText(/HTTP 500/)).toBeInTheDocument();
+  });
+});
+
+describe('a new dive', () => {
+  it('offers the profiles this page knows, the arena first', async () => {
+    mockApi(base);
+    await open();
+    const kinds = screen.getAllByRole('radio').map((r) => (r as HTMLInputElement).value);
+    expect(kinds).toEqual(['arena', 'dive']);
+    expect(screen.getByRole('radio', { name: 'Arena' })).toBeChecked();
+  });
+
+  it('posts the dive with no options and opens the game', async () => {
+    const api = mockApi({ ...base, 'POST /api/world/games': () => json(201, MADE) });
+    await open();
+    fireEvent.click(screen.getByRole('radio', { name: 'Dive' }));
+    expect(screen.queryByLabelText(/Dens of goblin/)).toBeNull();
+    expect(screen.getByText(/takes the stairs down level after level/)).toBeInTheDocument();
+    submit();
+    await waitFor(() => expect(currentLocation()).toBe(`/games/${GAME_UUID}`));
+    expect(posted(api)?.body).toEqual({ profile: 'dive', options: {} });
+  });
+
+  it('shows no choice when the server has only one known profile', async () => {
+    mockApi({
+      'GET /api/auth/me': () => json(200, ALICE),
+      'GET /api/world/games/profiles': () => json(200, { profiles: [PROFILES.profiles[1]] }),
+    });
+    renderAt('/games/new');
+    await screen.findByText(/takes the stairs down/);
+    expect(screen.queryByRole('radio')).toBeNull();
   });
 });

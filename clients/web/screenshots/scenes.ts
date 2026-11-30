@@ -294,6 +294,16 @@ export const scenes: Scene[] = [
     },
   },
   { name: 'new-game-error', path: '/games/new', title: 'New game', bare: true, show: noDens },
+  {
+    name: 'new-game-dive',
+    path: '/games/new',
+    title: 'New game',
+    bare: true,
+    show: async (page) => {
+      await page.getByRole('radio', { name: 'Dive' }).click();
+      await page.getByText(/takes the stairs down/).waitFor();
+    },
+  },
   { name: 'area', show: async () => {} },
   { name: 'area-list', show: areaList },
   { name: 'game-areas', show: gamePage },

@@ -13,9 +13,27 @@ export interface ArenaOptions {
   maxDensPerMob: number;
 }
 
+/** A profile as the server lists it; the form knows `arena` and `dive` and leaves out any other. */
 export interface Profile {
   name: string;
+  options: unknown;
+}
+
+export interface ArenaProfile extends Profile {
+  name: 'arena';
   options: ArenaOptions;
+}
+
+/** A dive (#504): the diver npc goes down level after level; it has no options. */
+export interface DiveProfile extends Profile {
+  name: 'dive';
+  options: Record<string, never>;
+}
+
+export type KnownProfile = ArenaProfile | DiveProfile;
+
+export function isKnownProfile(profile: Profile): profile is KnownProfile {
+  return profile.name === 'arena' || profile.name === 'dive';
 }
 
 export interface Den {
@@ -34,11 +52,8 @@ export async function listProfiles(request: Request, signal?: AbortSignal): Prom
   return body.profiles;
 }
 
-export function createGame(request: Request, profile: string, dens: Den[]): Promise<NewGame> {
-  return request<NewGame>('/api/world/games', {
-    method: 'POST',
-    body: { profile, options: { dens } },
-  });
+export function createGame(request: Request, profile: string, options: object): Promise<NewGame> {
+  return request<NewGame>('/api/world/games', { method: 'POST', body: { profile, options } });
 }
 
 /** The owner gives the game up (`docs/resources.md`, "Game status"): the answer is the game, now closed. */

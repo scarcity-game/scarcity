@@ -18,6 +18,19 @@ idle), interest management and fog of war, deltas in patches, Redis Streams
 for fan-out, area leases across `world` instances, and services that control NPCs at different levels of intelligence through
 the same intents API.
 
+## 2026-11-29: users start dive games; the diver stops at its last depth (#500, #504)
+Direction from the human: rather than the diver closing its game through an intent (and a "won" status), and
+something starting the next dive, a signed-in user starts a dive (`POST /games`, profile `dive`) and owns it,
+`diver` plays it as before, and at depth 100 the diver simply stops posting intents. The owner abandons the game
+(#572); one nobody abandons idles and is closed by the sweep (#503), then archived (#505).
+- **Stopping is the controller's choice, not a rule.** A `TurnGate` in libs/service-controller rests a turn:
+  nothing is posted and the entity stays up, so the level stands still (game time passes only when someone
+  acts). No new action, no new status, no new automation.
+- **A profile is one class** (`GameProfile`: `ArenaProfile`, `DiveProfile`), found by name, so a new kind of
+  game adds a class, not a branch.
+- **A made game is announced with a reload**, as a crossing announces a level, so the turn feed joins the diver
+  to its first turn without a reconnect.
+
 ## 2026-11-29: a game has a status, and activity is kept per area (#500, #503)
 Direction from the human (#500): games are `open`, `idle` (7 days with nobody acting), `closed` (on purpose,
 won, everyone died, or 30 days idle) and `archived` (closed past a grace period, its state deleted), so finished

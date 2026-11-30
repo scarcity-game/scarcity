@@ -1,0 +1,47 @@
+package com.pessimisticit.scarcity.world.seed;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.pessimisticit.scarcity.world.model.Controller;
+import com.pessimisticit.scarcity.world.model.Entity;
+import com.pessimisticit.scarcity.world.model.Owner;
+import java.util.List;
+import java.util.SplittableRandom;
+import java.util.stream.Stream;
+import org.junit.jupiter.api.Test;
+
+/** A dive game a user starts (#504): new ids, its owner, the diver up for {@code diver}. */
+class DiveMakeTest {
+
+    private static final LevelShape.Ranges SMALL = new LevelShape.Ranges(20.0, 30.0, 15.0, 22.0, 1.0, 1.3);
+    private static final Owner OWNER = new Owner("0b5c8a5e-3f0e-4c4e-9a0a-8f1f6f1f2f3f", "alice");
+
+    private static DiveGame.Dive make(long seed) {
+        SplittableRandom rng = new SplittableRandom(seed);
+        return DiveGame.make(OWNER, Levels.make(0, rng, SMALL), rng, "abc123");
+    }
+
+    @Test
+    void theUserOwnsItAndTheDiverIsUpForTheDiverService() {
+        DiveGame.Dive dive = make(1);
+        assertThat(dive.game().owner()).isEqualTo(OWNER);
+        assertThat(dive.game().seed().build()).isEqualTo("abc123");
+        assertThat(dive.area().depth()).isZero();
+        assertThat(dive.area().activeEntity().entity()).isEqualTo(dive.diver().id());
+        assertThat(dive.diver().controller()).isEqualTo(new Controller.Service("diver"));
+        assertThat(dive.area().pending()).extracting(t -> t.entity()).containsExactly(dive.mouse().id());
+        assertThat(dive.diver().position()).isEqualTo(dive.level().up());
+    }
+
+    @Test
+    void everyIdIsNewAndNoneIsTheSeededDiveGames() {
+        DiveGame.Dive a = make(1);
+        DiveGame.Dive b = make(2);
+        assertThat(a.game().id()).startsWith("game:").isNotEqualTo(b.game().id()).isNotEqualTo(WorldIds.DIVE_GAME);
+        assertThat(a.area().id()).startsWith("area:").isNotEqualTo(b.area().id()).isNotEqualTo(WorldIds.DIVE_AREA);
+        List<String> ids = Stream.concat(Stream.of(a.stairsUp(), a.stairsDown(), a.diver(), a.mouse()),
+                a.walls().stream()).map(Entity::id).toList();
+        assertThat(ids).doesNotHaveDuplicates().allMatch(id -> id.startsWith("entity:"))
+                .doesNotContain(WorldIds.DIVER, WorldIds.DIVE_MOUSE);
+    }
+}

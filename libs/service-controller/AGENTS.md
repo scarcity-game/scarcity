@@ -152,14 +152,16 @@ and repeats it after every `changes` or `reload` frame for the area and every
 checksum (about 30 s). Nothing polls.
 
 1. `Turns.offer`: ignored if that entity and version is being played, or
-   already settled (`ok`, `conflict`, `stale`). Otherwise it plays
+   already settled (`ok`, `conflict`, `stale`, `resting`). Otherwise it plays
    `controller.think` later (or what an optional `TurnDelay` bean returns for
    the frame; diver pauses once per area) on the one thread
    `<principal>-turns`, so turns
    never overlap. A turn that failed (`unreachable`, `invalid`, …) plays
    again on the next repeat; that repeat is the back-off.
 2. `Player.turn` (one `<principal>.turn` observation, so its calls carry one
-   `traceparent` and world's advance joins that trace): `GET` the entity. If
+   `traceparent` and world's advance joins that trace): first an optional
+   `TurnGate` bean may rest the turn (outcome `resting`): nothing is read or
+   posted, and the entity stays up (diver at its last depth, #504). Else `GET` the entity. If
    it has an `action`, or its version is behind the turn's, the turn ends
    (`stale`): a newer turn will come. If its version is *ahead* of the turn's
    (subscriptions' version map is stale, and every repeat of the turn carries
