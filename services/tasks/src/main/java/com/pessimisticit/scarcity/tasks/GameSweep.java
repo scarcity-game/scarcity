@@ -11,6 +11,7 @@ import java.util.Locale;
 import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -22,6 +23,7 @@ import org.springframework.transaction.support.TransactionTemplate;
  * and with a sweep still running when the next one starts.
  */
 @Component
+@Order(1)
 class GameSweep implements Task {
 
     private static final Logger LOG = LoggerFactory.getLogger(GameSweep.class);

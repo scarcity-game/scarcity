@@ -1,6 +1,7 @@
 package com.pessimisticit.scarcity.tasks;
 
 import com.pessimisticit.scarcity.world.db.GameActivity;
+import com.pessimisticit.scarcity.world.db.GameArchive;
 import com.pessimisticit.scarcity.world.db.TurnOutbox;
 import java.time.Clock;
 import org.springframework.boot.SpringApplication;
@@ -29,6 +30,11 @@ public class TasksApplication {
     @Bean
     GameActivity gameActivity(JdbcTemplate jdbc) {
         return new GameActivity(jdbc);
+    }
+
+    @Bean
+    GameArchive gameArchive(JdbcTemplate jdbc) {
+        return new GameArchive(jdbc);
     }
 
     /** Only for clearing a closed game's turns: tasks offers no turns and wakes no dispatcher. */

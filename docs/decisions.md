@@ -28,12 +28,30 @@ and stops at game time 8 hours (a `TurnGate`, `orbital.max-time`); the owner aba
   game nobody plays.
 - **Profiles with no options share `NoOptionsProfile`** (dive, orbiter).
 
+## 2026-11-30: closed games are archived and their areas deleted (#500, #505)
+- **The archiver is a `tasks` step**, after the sweep: each closed game past its grace is archived under its
+  row's lock, then its areas are deleted. The game row stays as a tombstone (links and later aggregates still
+  resolve), with no children.
+- **Archive first, then delete**, so the game says what is happening to it while its areas go, and an archived
+  game that still has areas is the work left: a run stopped by its budget (4 minutes, under the CronJob's
+  10-minute deadline) or a crash loses nothing, the next run carries on.
+- **One area per transaction**: a level's rows (about 4 MB) commit in a moment, and nothing waits on a game's
+  hundred levels at once. Each delete adds one to the game's version, as the store does when a child goes, so a
+  cached game is read again.
+- **The grace depends on who played**: 7 days when a user controls an entity in the game, 1 day when only
+  services did (a dive, an orbiter). A game records no kind, and who played is what decides whether anyone
+  wants to look back at it. At one closed dive every 2.4 hours the backlog is then about 10 dives, not 70.
+- **Deleting is SQL in `libs/world-db` (`GameArchive`)**, not the store's per-resource delete: an area is
+  thousands of rows, and every row with its `area_id` goes in one statement. The store's rule that a resource's
+  children go with it holds: no row's parent is in another area (the stairs delete an entity and create it
+  again).
+
 ## 2026-11-29: scheduled jobs run in `tasks`, a k8s CronJob (#500, #578)
 Direction from the human: take the scheduled work out of `world`, which is getting big, and run it on a cron
 spec instead of a `SmartLifecycle` with a fixed delay in every world pod.
 - **`services/tasks` runs each task once and exits** (0, or 1 if any failed). The CronJob (`*/5`,
   `concurrencyPolicy: Forbid`, no retry: the next run is minutes away) is the schedule. The game sweep is its
-  first task; the archiver (#505) is its next.
+  first task; the archiver (#505) is its second.
 - **It writes the world schema through the same libraries, not hand-written SQL.** The sweep's rules are
   `Game.swept`, its locking is `GameActivity`'s, and its write goes through `ResourceStore` (the version bump);
   SQL would copy all three and drift.

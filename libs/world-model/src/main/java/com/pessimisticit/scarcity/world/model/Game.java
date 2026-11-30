@@ -165,6 +165,18 @@ public final class Game extends Resource {
     }
 
     /**
+     * The closed game archived at {@code at} (#505): its areas are being deleted, and it keeps why it was closed.
+     *
+     * @throws IllegalStateException if it isn't closed
+     */
+    public Game archived(Instant at) {
+        if (status != GameStatus.CLOSED) {
+            throw new IllegalStateException(id() + " is " + status.name().toLowerCase(Locale.ROOT) + ", not closed");
+        }
+        return withStatus(GameStatus.ARCHIVED, closedBecause, at);
+    }
+
+    /**
      * What the sweep makes of the game at {@code now}, nobody having acted in it since {@code lastActive}
      * (docs/resources.md, "Game status"): idle after {@code idleAfter}, open again once someone acts, closed
      * ({@code idle}) after {@code closeAfter}. Itself when nothing changes.
