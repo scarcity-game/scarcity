@@ -67,7 +67,9 @@ class ResourceControllerTest extends AbstractDbTest {
                 .andExpect(jsonPath("$.version").value(2))
                 .andExpect(jsonPath("$.children[0]").value(area))
                 .andExpect(jsonPath("$.name").value("g"))
-                .andExpect(jsonPath("$.length()").value(5));
+                // Every game says its status (#503).
+                .andExpect(jsonPath("$.status").value("open"))
+                .andExpect(jsonPath("$.length()").value(6));
         mvc.perform(get("/resources/" + game).header(HttpHeaders.IF_NONE_MATCH, "\"2\""))
                 .andExpect(status().isNotModified())
                 .andExpect(header().string("ETag", "\"2\""))
