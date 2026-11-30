@@ -13,6 +13,10 @@ public record Position(
     }
 
     public double distanceTo(Position other) {
-        return Math.hypot(other.x - x, other.y - y);
+        // Not Math.hypot: its guard against overflow costs several times the square root, and an
+        // area's coordinates are nowhere near overflowing when squared.
+        double dx = other.x - x;
+        double dy = other.y - y;
+        return Math.sqrt(dx * dx + dy * dy);
     }
 }

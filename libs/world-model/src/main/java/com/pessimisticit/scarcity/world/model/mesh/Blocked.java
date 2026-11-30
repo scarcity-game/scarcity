@@ -2,6 +2,7 @@ package com.pessimisticit.scarcity.world.model.mesh;
 
 import com.pessimisticit.scarcity.world.model.Position;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
@@ -27,6 +28,11 @@ final class Blocked {
     private record Blocker(List<Position> polygon, Position from, Position to) {
         double distance(Position p) {
             return polygon != null ? Plane.toPolygon(p, polygon) : Plane.toSegment(p, from, to);
+        }
+
+        /** From the nearest point of the segment {@code a} to {@code b}. */
+        double distance(Position a, Position b) {
+            return polygon != null ? Plane.segmentToPolygon(a, b, polygon) : Plane.segmentToSegment(a, b, from, to);
         }
     }
 
@@ -86,12 +92,18 @@ final class Blocked {
      * Twice the greatest distance from a point of the edge {@code from} to {@code to}, between
      * the floor cells {@code a} and {@code b}, to the nearest blocker: the widest disc that crosses
      * it. Blockers are gathered nearest the edge first, until none left can be nearer than the
-     * widest point so far.
+     * widest point. While gathering, that point is bounded from the {@link #SAMPLES} steps alone,
+     * kept up to date one blocker at a time: the distance to the nearest blocker changes no faster
+     * than the point moves, so between two steps it is at most half a step above the higher. The
+     * widest point is found once at the end, from those steps and, near the best of them, from
+     * only the blockers that can be the nearest there.
      */
     double width(String a, String b, Position from, Position to) {
         List<Blocker> blockers = new ArrayList<>();
-        double[] peak = {Double.POSITIVE_INFINITY};
-        DoubleUnaryOperator gap = t -> nearest(blockers, Plane.along(from, to, t));
+        double[] steps = new double[SAMPLES + 1];
+        Arrays.fill(steps, Double.POSITIVE_INFINITY);
+        double halfStep = from.distanceTo(to) / (2.0 * SAMPLES);
+        double[] bound = {Double.POSITIVE_INFINITY};
         Query query = new Query() {
             @Override
             public double toPolygon(List<Position> polygon) {
@@ -106,16 +118,33 @@ final class Blocked {
         search(query, List.of(a, b), new Visitor() {
             @Override
             public double bound() {
-                return peak[0];
+                return bound[0];
             }
 
             @Override
             public void found(Blocker blocker, double distance) {
                 blockers.add(blocker);
-                peak[0] = peak(gap);
+                double highest = 0.0;
+                for (int k = 0; k <= SAMPLES; k++) {
+                    steps[k] = Math.min(steps[k], blocker.distance(Plane.along(from, to, (double) k / SAMPLES)));
+                    highest = Math.max(highest, steps[k]);
+                }
+                bound[0] = highest + halfStep;
             }
         });
-        return 2.0 * peak[0];
+        if (blockers.isEmpty()) {
+            return Double.POSITIVE_INFINITY;
+        }
+        int best = best(steps);
+        double lo = Math.max(0.0, (best - 1.0) / SAMPLES);
+        double hi = Math.min(1.0, (best + 1.0) / SAMPLES);
+        // Between those steps the gap is at most half a step above the best: a blocker farther
+        // than that from every point there is never the nearest one.
+        double reach = steps[best] + halfStep;
+        Position start = Plane.along(from, to, lo);
+        Position end = Plane.along(from, to, hi);
+        List<Blocker> near = blockers.stream().filter(x -> x.distance(start, end) <= reach).toList();
+        return 2.0 * refine(steps, best, t -> nearest(near, Plane.along(from, to, t)));
     }
 
     private void search(Query query, Collection<String> seeds, Visitor visitor) {
@@ -164,15 +193,26 @@ final class Blocked {
      * neighbourhood unless two peaks lie within one step, an error under 1/64 of the edge.
      */
     static double peak(DoubleUnaryOperator f) {
+        double[] steps = new double[SAMPLES + 1];
+        for (int k = 0; k <= SAMPLES; k++) {
+            steps[k] = f.applyAsDouble((double) k / SAMPLES);
+        }
+        return refine(steps, best(steps), f);
+    }
+
+    /** The first of the steps with the greatest value. */
+    private static int best(double[] steps) {
         int best = 0;
-        double bestValue = f.applyAsDouble(0.0);
-        for (int k = 1; k <= SAMPLES; k++) {
-            double value = f.applyAsDouble((double) k / SAMPLES);
-            if (value > bestValue) {
+        for (int k = 1; k < steps.length; k++) {
+            if (steps[k] > steps[best]) {
                 best = k;
-                bestValue = value;
             }
         }
+        return best;
+    }
+
+    /** The golden-section search of {@link #peak} in the steps either side of the best one. */
+    private static double refine(double[] steps, int best, DoubleUnaryOperator f) {
         double lo = Math.max(0.0, (best - 1.0) / SAMPLES);
         double hi = Math.min(1.0, (best + 1.0) / SAMPLES);
         for (int i = 0; i < REFINE; i++) {
@@ -184,6 +224,6 @@ final class Blocked {
                 hi = m2;
             }
         }
-        return Math.max(bestValue, f.applyAsDouble((lo + hi) / 2.0));
+        return Math.max(steps[best], f.applyAsDouble((lo + hi) / 2.0));
     }
 }

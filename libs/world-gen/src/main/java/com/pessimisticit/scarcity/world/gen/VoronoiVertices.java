@@ -2,7 +2,6 @@ package com.pessimisticit.scarcity.world.gen;
 
 import com.pessimisticit.scarcity.world.model.Position;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
@@ -79,7 +78,29 @@ final class VoronoiVertices {
 
     /** The cell's site and the corner's two lines, ascending, each once: sides are negative. */
     private static List<Integer> key(int site, VoronoiCells.Corner corner) {
-        return Arrays.stream(new int[] {site, corner.lineA(), corner.lineB()}).distinct().sorted().boxed().toList();
+        // Sorted by hand, not with a stream: this runs twice for every corner of every cell.
+        int a = site;
+        int b = corner.lineA();
+        int c = corner.lineB();
+        if (a > b) {
+            int t = a;
+            a = b;
+            b = t;
+        }
+        if (b > c) {
+            int t = b;
+            b = c;
+            c = t;
+        }
+        if (a > b) {
+            int t = a;
+            a = b;
+            b = t;
+        }
+        if (a == b) {
+            return b == c ? List.of(a) : List.of(a, c);
+        }
+        return b == c ? List.of(a, b) : List.of(a, b, c);
     }
 
     /** Where the lines of {@code key} meet, from the sites in ascending order so every cell agrees. */
