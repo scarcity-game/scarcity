@@ -112,6 +112,9 @@ class TurnDispatchTest extends WorldTest {
                 "SELECT body::text FROM area_log WHERE area_id = ? AND kind = 'intent'", String.class, WorldIds.AREA));
         assertThat(entry.path("controller").path("principal").asText()).isEqualTo("orbital");
         assertThat(entry.path("reported").path("draw").path("dist").asText()).isEqualTo("categorical");
+        // An intelligence service plays creatures, not characters: nobody acted in the game (#503).
+        assertThat(jdbc.queryForList("SELECT last_intent_at FROM area_log_head WHERE area_id = ?", Object.class,
+                WorldIds.AREA)).containsOnlyNulls();
     }
 
     @Test

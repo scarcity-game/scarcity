@@ -131,6 +131,20 @@ abstract class WorldTest {
         tx.executeWithoutResult(s -> store.create(hero, WorldIds.AREA));
     }
 
+    /** An arena body for {@link #postGame}: two goblin dens and a wild dog's. */
+    static final String ARENA = "{\"profile\":\"arena\",\"options\":{\"dens\":["
+            + "{\"prototype\":\"goblin\",\"count\":2},{\"prototype\":\"wild-dog\",\"count\":1}]}}";
+
+    HttpResponse<String> postGame(String body, String token) throws Exception {
+        HttpRequest.Builder b = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + "/api/world/games"))
+                .header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(body));
+        if (token != null) {
+            b.header("Authorization", "Bearer " + token);
+        }
+        return http.send(b.build(), HttpResponse.BodyHandlers.ofString());
+    }
+
     HttpResponse<String> get(int p, String path, String token, String... headers) throws Exception {
         HttpRequest.Builder b = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + p + path));
         if (token != null) {

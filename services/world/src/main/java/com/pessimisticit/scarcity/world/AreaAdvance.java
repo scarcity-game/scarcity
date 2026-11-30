@@ -20,9 +20,10 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 /**
- * One intent's advance, inside the caller's transaction: lock the area, load
- * it, check that the caller controls the entity (403), advance, commit. The
- * engine checks {@code ifVersion} (409) and the start rules (409, 422).
+ * One intent's advance, inside the caller's transaction: lock the area, check that its game can be played
+ * (409), load it, check that the caller controls the entity (403), advance, commit, and note that someone
+ * acted unless an intelligence service did (docs/resources.md, "Game status"). The engine checks
+ * {@code ifVersion} (409) and the start rules (409, 422).
  */
 @Component
 class AreaAdvance {
@@ -33,15 +34,17 @@ class AreaAdvance {
     private final AreaLock areaLock;
     private final AreaRepository areaRepository;
     private final Engines engines;
+    private final GamePlay gamePlay;
     private final Clock clock;
     private final DistributionSummary events;
 
     AreaAdvance(ResourceStore resourceStore, AreaLock areaLock, AreaRepository areaRepository, Engines engines,
-            Clock clock, MeterRegistry meters) {
+            GamePlay gamePlay, Clock clock, MeterRegistry meters) {
         this.resourceStore = resourceStore;
         this.areaLock = areaLock;
         this.areaRepository = areaRepository;
         this.engines = engines;
+        this.gamePlay = gamePlay;
         this.clock = clock;
         this.events = DistributionSummary.builder("world.advance.events")
                 .description("action starts and ends processed by one advance")
@@ -62,6 +65,7 @@ class AreaAdvance {
     Run run(Controller caller, IntentRequest request) {
         String areaId = resourceStore.areaOf(request.entity()).orElseThrow(() -> unknown(request.entity()));
         AreaHead head = areaLock.begin(areaId, clock.instant());
+        gamePlay.requirePlayable(areaId);
         AreaSnapshot snapshot = areaRepository.load(areaId);
         Entity entity = snapshot.entities().stream().filter(e -> e.id().equals(request.entity())).findFirst()
                 .orElseThrow(() -> unknown(request.entity()));
@@ -72,6 +76,7 @@ class AreaAdvance {
         AdvanceResult result = engines.advance(snapshot, request.by(caller), head.nextSeq());
         // null: the publisher takes the current span's traceparent, world.advance's.
         areaRepository.commit(head, snapshot, result, null);
+        gamePlay.acted(areaId, caller, head.now());
         events.record(result.log().stream().filter(AreaAdvance::isEvent).count());
         result.blocked().forEach((id, why) -> LOG.warn("{}: blocked in the advance: {}", id, why));
         return new Run(new Intents.Advanced(areaId, result.area().time(), result.lastSeq(), versionAfter(result, entity)),

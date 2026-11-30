@@ -3,8 +3,11 @@ package com.pessimisticit.scarcity.world.model;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -14,6 +17,11 @@ import java.util.Map;
  * of that material's {@code patterns}. A seeded game's map is {@link MaterialPatterns#draw} of its
  * seed. The map is never null; empty (absent in JSON) when the game has none, and a client then
  * uses {@code content/sprites}' {@code materials}. Its children are its areas.
+ *
+ * <p>Its {@code status} ({@link GameStatus}, "Game status"; #503) says whether it can be played:
+ * {@code open} when made, absent in JSON read as {@code open}. {@code statusAt} is the wall time the
+ * status was set (absent: since the game was made), and {@code closedBecause} why a closed or
+ * archived game was closed.
  *
  * <p>A stored map that no longer fits the catalogue (a material removed, a pattern no longer
  * allowed) is not an error: it is made again, from the seed, or each material's first pattern
@@ -29,6 +37,9 @@ public final class Game extends Resource {
     private Map<String, String> materialPatterns;
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private Map<String, Faction> factions;
+    private GameStatus status;
+    private Instant statusAt;
+    private ClosedBecause closedBecause;
     @JsonIgnore
     private boolean remade;
 
@@ -101,6 +112,60 @@ public final class Game extends Resource {
         return copy;
     }
 
+    /** Never null. */
+    public GameStatus status() {
+        return status;
+    }
+
+    /** When the status was set; null: since the game was made. */
+    public Instant statusAt() {
+        return statusAt;
+    }
+
+    /** Why a closed or archived game was closed; null on an open or idle one. */
+    public ClosedBecause closedBecause() {
+        return closedBecause;
+    }
+
+    /** Whether intents are taken in it. */
+    public boolean playable() {
+        return status.playable();
+    }
+
+    /**
+     * The game closed at {@code at} because of {@code because}.
+     *
+     * @throws IllegalStateException if it is already closed or archived
+     */
+    public Game closed(ClosedBecause because, Instant at) {
+        if (!playable()) {
+            throw new IllegalStateException(id() + " is already " + status.name().toLowerCase(Locale.ROOT));
+        }
+        return withStatus(GameStatus.CLOSED, Check.required(because, "closedBecause"), at);
+    }
+
+    /**
+     * What the sweep makes of the game at {@code now}, nobody having acted in it since {@code lastActive}
+     * (docs/resources.md, "Game status"): idle after {@code idleAfter}, open again once someone acts, closed
+     * ({@code idle}) after {@code closeAfter}. Itself when nothing changes.
+     */
+    public Game swept(Instant lastActive, Instant now, Duration idleAfter, Duration closeAfter) {
+        GameStatus next = status.swept(Duration.between(lastActive, now), idleAfter, closeAfter);
+        if (next == status) {
+            return this;
+        }
+        return withStatus(next, next == GameStatus.CLOSED ? ClosedBecause.IDLE : null, now);
+    }
+
+    private Game withStatus(GameStatus newStatus, ClosedBecause because, Instant at) {
+        Game copy = copy();
+        copy.status = newStatus;
+        copy.closedBecause = because;
+        copy.statusAt = Check.required(at, "statusAt");
+        copy.validate();
+        return copy;
+    }
+
     /** True when the stored map no longer fitted the catalogue and was made again on read. */
     public boolean remade() {
         return remade;
@@ -112,6 +177,12 @@ public final class Game extends Resource {
         Check.text(name, "name");
         materialPatterns = materialPatterns == null ? Map.of() : ordered(materialPatterns);
         factions = factions == null ? Map.of() : Factions.checked(factions);
+        status = status == null ? GameStatus.OPEN : status;
+        if (status.playable() != (closedBecause == null)) {
+            throw new IllegalArgumentException("closedBecause: " + (closedBecause == null
+                    ? "required on a " + status.name().toLowerCase(Locale.ROOT) + " game"
+                    : "only on a closed or archived game"));
+        }
         if (!MaterialPatterns.valid(materialPatterns)) {
             materialPatterns = seed != null ? MaterialPatterns.draw(seed.value()).patterns()
                     : Materials.fallbackPatterns();

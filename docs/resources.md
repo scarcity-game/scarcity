@@ -318,13 +318,45 @@ with a weight above 0, the same weights in the same order as without bedrock (it
 | `seed` | a generated game only: `{"value", "build"}`. `value` is an integer in [0, 2^53) (exact in JavaScript), the source of the game's own draws (its `materialPatterns`; its levels are drawn as they are made, and logged in their snapshots, `log.md`). `build` is the git sha of the server that made it (`unknown` from a local build). The same value and build make the same game; a seed from another build may not, so a client should warn its players when `build` differs from the running server's, and the world logs a warning for it at start |
 | `materialPatterns` | "Materials", above |
 | `factions` | the game's faction relations ("Factions", above); absent: the standard ones |
+| `status` | `open`, `idle`, `closed` or `archived` ("Game status", below); a new game is `open` |
+| `statusAt` | the wall time (ISO 8601, UTC) the status was set; absent: `open` since the game was made |
+| `closedBecause` | a `closed` or `archived` game only: `abandoned`, `won`, `died` or `idle` |
 
 ```json
 {"resourceKind": "game", "id": "game:…", "version": 2, "children": ["area:…"],
  "name": "Dive game",
  "seed": {"value": 6529064058449557, "build": "3f9c2e1"},
- "materialPatterns": {"granite": "setts", "limestone": "ashlar", "oak": "timber", "…": "…"}}
+ "materialPatterns": {"granite": "setts", "limestone": "ashlar", "oak": "timber", "…": "…"},
+ "status": "open"}
 ```
+
+### Game status
+A game's `status` (#503, part of #500) says whether it can be played:
+
+| status | meaning |
+|---|---|
+| `open` | someone is in the game: it can be played and spectated |
+| `idle` | open, but nobody has acted in it for 7 days of wall time; it can still be played, and is `open` again once someone acts |
+| `closed` | over: abandoned by its owner or the service playing it (#572), won (#504), everyone in it died, or idle for 30 days (`closedBecause: idle`). It can be spectated, not played |
+| `archived` | closed for longer than the grace period: its areas and their log are deleted, and only the game remains (#505) |
+
+- **Acting.** Game time only passes when someone acts, so `world` keeps the
+  wall time of each area's last intent, and a game's is the latest of its
+  areas' (or when it was made). An intent from an intelligence service
+  (`actions.md`, "Intelligence services") doesn't count: it plays the
+  game's creatures, not its characters, so a level with only mice in it
+  doesn't keep its game open. The time isn't part of the resource's JSON.
+- **The sweep.** Every 10 minutes `world` makes `open` games quiet for 7
+  days `idle`, `idle` ones that someone acted in `open` again, and either
+  quiet for 30 days `closed` (`world.games`: `idle-after`, `close-after`,
+  `every`). A status lags behind by up to one sweep.
+- **A closed or archived game takes no intents**: `POST /intents` there is
+  a `409` and nothing is written (`actions.md`). Its areas' turns are
+  deleted from world's turn outbox, and the turn feed doesn't list them
+  (`websocket.md`), so no controller is given a turn in it again. An intent
+  that read the game playable commits before the game closes.
+- A game's status changes are not published over `LISTEN/NOTIFY` (a game is
+  in no area); a client reads the game again.
 
 Accounts: a **user** is a login account (the `auth` service). A **character** is
 a `player` entity that a user plays. Permadeath kills the character, never the

@@ -17,19 +17,6 @@ import tools.jackson.databind.JsonNode;
 /** {@code POST /api/world/games} and {@code GET /api/world/games/profiles} (#455). */
 class GameApiTest extends WorldTest {
 
-    private static final String ARENA = "{\"profile\":\"arena\",\"options\":{\"dens\":["
-            + "{\"prototype\":\"goblin\",\"count\":2},{\"prototype\":\"wild-dog\",\"count\":1}]}}";
-
-    private HttpResponse<String> postGame(String body, String token) throws Exception {
-        HttpRequest.Builder b = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + "/api/world/games"))
-                .header("Content-Type", "application/json")
-                .POST(HttpRequest.BodyPublishers.ofString(body));
-        if (token != null) {
-            b.header("Authorization", "Bearer " + token);
-        }
-        return http.send(b.build(), HttpResponse.BodyHandlers.ofString());
-    }
-
     @Test
     void theProfilesListTheArenaAndItsMobs() throws Exception {
         HttpResponse<String> r = get(port, "/api/world/games/profiles", TestSupport.validToken());

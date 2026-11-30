@@ -20,6 +20,8 @@ public final class IntentRejected extends RuntimeException {
          * player, npc or arrival is in the area (docs/actions.md, "Turns").
          */
         NOT_ACTIVE,
+        /** 409: the area's game is closed or archived: it can be spectated, not played (docs/resources.md, "Game status"). */
+        GAME_CLOSED,
         /** 422: a start rule failed (the catalogue's message). */
         INVALID
     }

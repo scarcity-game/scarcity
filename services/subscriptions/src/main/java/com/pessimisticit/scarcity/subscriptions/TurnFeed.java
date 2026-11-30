@@ -21,8 +21,8 @@ import jakarta.annotation.PreDestroy;
 /**
  * The turn feed (docs/websocket.md, {@code "turns": true}): a socket that subscribes to it is
  * subscribed to every area whose {@code activeEntity} it controls, wherever that area is, so a
- * controller hears of turns in areas made after it connected. On subscribe it reads every area
- * from world with the socket's token; after that it follows every area's turn notices (on their own
+ * controller hears of turns in areas made after it connected. On subscribe it reads from world, with the
+ * socket's token, the areas where someone is up in the games that can be played (a closed game gives no turns); after that it follows every area's turn notices (on their own
  * channel, so a pod hears them for areas none of its sockets is in): a notice whose controller is the
  * socket's joins it to that area, and a notice to read the area (a reload: a crossing, where a new
  * level's active entity is in no delta; or a stub of the area) reads the area from world with the
@@ -124,7 +124,7 @@ public class TurnFeed {
     private void joinAll(Client c) {
         List<JsonNode> areas;
         try {
-            areas = worldClient.areas(c.token);
+            areas = worldClient.playableAreas(c.token);
         } catch (RuntimeException e) {
             LOG.warn("turn feed of {}: could not list the areas: {}", c.id(), e.toString());
             error(c, "could not list areas");

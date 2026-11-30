@@ -789,6 +789,31 @@ class SubscriptionsIntegrationTest {
         assertThat(turnFrames(microbe)).allMatch(f -> f.path("area").asText().equals(mine));
     }
 
+    @Test
+    void theTurnFeedLeavesOutTheAreasOfAClosedGame() throws Exception {
+        String open = areaId(410);
+        String idle = areaId(411);
+        String closed = areaId(412);
+        String idleGame = "game:00000000-0000-4000-8000-000000000411";
+        String closedGame = "game:00000000-0000-4000-8000-000000000412";
+        WORLD.gameOf.put(idle, idleGame);
+        WORLD.gameStatus.put(idleGame, "idle");
+        WORLD.gameOf.put(closed, closedGame);
+        WORLD.gameStatus.put(closedGame, "closed");
+        for (String a : List.of(open, idle, closed)) {
+            String mouse = entityId(Integer.parseInt(a.substring(a.length() - 3)) + 10);
+            WORLD.area(a, 1, Map.of(mouse, 1L), queue(mouse, service("microbe-c"), 1.0));
+        }
+        WsClient microbe = authedWith(TestSupport.serviceToken("microbe-c"));
+        microbe.send("{\"type\":\"subscribe\",\"turns\":true}");
+
+        microbe.awaitType("turn");
+        microbe.awaitType("turn");
+        Thread.sleep(300);
+        assertThat(subscribedAreas(microbe)).containsExactlyInAnyOrder(open, idle);
+        assertThat(turnFrames(microbe)).noneMatch(f -> f.path("area").asText().equals(closed));
+    }
+
     // ---- wire format ----
 
     /** The first frame of {@code type} the socket received, as sent; waits for one if none came yet. */

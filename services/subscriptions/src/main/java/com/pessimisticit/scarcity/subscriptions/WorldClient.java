@@ -21,6 +21,8 @@ import tools.jackson.databind.JsonNode;
 public class WorldClient {
 
     private static final int PAGE_SIZE = 200;
+    /** The game statuses whose areas give turns (docs/resources.md, "Game status"). */
+    private static final List<String> PLAYABLE = List.of("open", "idle");
     private final RestClient rest;
 
     WorldClient(RestClient.Builder builder, SubscriptionsProperties subscriptionsProperties) {
@@ -76,22 +78,38 @@ public class WorldClient {
         }
     }
 
-    /** Every area world holds (all pages of {@code ?type=area}), as world returns them, for the turn feed. */
-    public List<JsonNode> areas(String token) {
+    /**
+     * The areas where someone is up in every game that can be played, for the turn feed: each open or idle game
+     * ({@code ?type=game&status=}), then its areas that have an {@code activeEntity}
+     * ({@code ?type=area&game=&has=activeEntity}), all pages, as world returns them. A closed game's areas are left
+     * out: nobody is given a turn there (docs/resources.md, "Game status").
+     */
+    public List<JsonNode> playableAreas(String token) {
         List<JsonNode> out = new ArrayList<>();
         try {
-            int page = 0;
-            while (true) {
-                JsonNode p = get("/api/world/resources?type=area&size=" + PAGE_SIZE + "&page=" + page, token);
-                JsonNode items = p.path("items");
-                items.forEach(out::add);
-                page++;
-                if (items.isEmpty() || (long) page * p.path("size").asInt(PAGE_SIZE) >= p.path("total").asLong()) {
-                    return out;
+            for (String status : PLAYABLE) {
+                for (JsonNode game : pages("type=game&status=" + status, token)) {
+                    out.addAll(pages("type=area&game=" + game.path("id").asText() + "&has=activeEntity", token));
                 }
             }
+            return out;
         } catch (RestClientResponseException e) {
             throw new WorldException(e.getStatusCode().value(), "world answered " + e.getStatusCode().value(), e);
+        }
+    }
+
+    /** Every item of every page of {@code ?query}. */
+    private List<JsonNode> pages(String query, String token) {
+        List<JsonNode> out = new ArrayList<>();
+        int page = 0;
+        while (true) {
+            JsonNode p = get("/api/world/resources?" + query + "&size=" + PAGE_SIZE + "&page=" + page, token);
+            JsonNode items = p.path("items");
+            items.forEach(out::add);
+            page++;
+            if (items.isEmpty() || (long) page * p.path("size").asInt(PAGE_SIZE) >= p.path("total").asLong()) {
+                return out;
+            }
         }
     }
 

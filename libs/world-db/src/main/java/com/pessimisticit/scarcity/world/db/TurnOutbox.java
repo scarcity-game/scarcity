@@ -105,6 +105,12 @@ public final class TurnOutbox {
                 """, error, delay.toMillis() / 1000.0, due.areaId(), due.entity(), due.since());
     }
 
+    /** Deletes the turns of every area of {@code gameId}: it closed, and nobody is given a turn in it again. */
+    public int clearGame(String gameId) {
+        return jdbc.update("DELETE FROM turn_outbox o USING resources a WHERE a.id = o.area_id AND a.parent_id = ?",
+                gameId);
+    }
+
     /** The turns waiting per principal, and when the oldest of each was written. */
     public Map<String, Waiting> waiting() {
         Map<String, Waiting> out = new TreeMap<>();

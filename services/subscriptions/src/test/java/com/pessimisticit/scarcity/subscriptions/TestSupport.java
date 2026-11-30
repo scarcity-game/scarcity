@@ -134,6 +134,8 @@ final class TestSupport {
     static final class StubWorld {
         static final int UNAUTHORIZED_AREA = 998;
         static final int BROKEN_AREA = 999;
+        /** The game of every area not given one. */
+        static final String GAME = "game:00000000-0000-4000-8000-000000000001";
 
         final HttpServer server;
         final Map<String, Long> areaVersions;
@@ -143,6 +145,10 @@ final class TestSupport {
         final List<String> authHeaders;
         /** An area's log head for {@code /versions}; absent: left out of the answer. */
         final Map<String, Long> logSeqs;
+        /** An area's game; absent: {@link #GAME}. */
+        final Map<String, String> gameOf;
+        /** A game's status; absent: open. */
+        final Map<String, String> gameStatus;
 
         StubWorld() throws IOException {
             this.areaVersions = new ConcurrentHashMap<>();
@@ -151,6 +157,8 @@ final class TestSupport {
             this.calls = new ConcurrentHashMap<>();
             this.authHeaders = new CopyOnWriteArrayList<>();
             this.logSeqs = new ConcurrentHashMap<>();
+            this.gameOf = new ConcurrentHashMap<>();
+            this.gameStatus = new ConcurrentHashMap<>();
             server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
             server.createContext("/api/world/resources/", this::handle);
             server.createContext("/api/world/resources", this::list);
@@ -248,29 +256,36 @@ final class TestSupport {
             reply(ex, 200, out.toString());
         }
 
-        /** {@code GET /api/world/resources?type=area&size=&page=}: every registered area, with its state. */
+        /**
+         * {@code GET /api/world/resources?type=game&status=} (the games of the registered areas) and
+         * {@code ?type=area[&game=][&has=activeEntity]} (the registered areas, with their state), paged.
+         */
         private void list(HttpExchange ex) throws IOException {
             String auth = ex.getRequestHeaders().getFirst("Authorization");
             if (auth == null || !auth.startsWith("Bearer ")) {
                 reply(ex, 401, "");
                 return;
             }
-            calls.computeIfAbsent("?type=area", k -> new AtomicInteger()).incrementAndGet();
-            int size = 50;
-            int page = 0;
+            Map<String, String> q = new LinkedHashMap<>();
             String query = ex.getRequestURI().getQuery();
             for (String kv : query == null ? new String[0] : query.split("&")) {
-                if (kv.startsWith("size=")) {
-                    size = Math.min(200, Integer.parseInt(kv.substring(5)));
-                } else if (kv.startsWith("page=")) {
-                    page = Integer.parseInt(kv.substring(5));
-                }
+                int eq = kv.indexOf('=');
+                q.put(kv.substring(0, eq), kv.substring(eq + 1));
             }
-            List<String> ids = new ArrayList<>(new TreeSet<>(areaVersions.keySet()));
+            int size = Math.min(200, Integer.parseInt(q.getOrDefault("size", "50")));
+            int page = Integer.parseInt(q.getOrDefault("page", "0"));
+            boolean games = "game".equals(q.get("type"));
+            calls.computeIfAbsent(games ? "?type=game" : "?type=area", k -> new AtomicInteger()).incrementAndGet();
+            List<String> ids = games ? games(q.get("status")) : areas(q.get("game"), "activeEntity".equals(q.get("has")));
             ObjectNode out = JSON.createObjectNode();
             ArrayNode items = out.putArray("items");
             for (int i = page * size; i < Math.min(ids.size(), (page + 1) * size); i++) {
                 String id = ids.get(i);
+                if (games) {
+                    items.addObject().put("resourceKind", "game").put("id", id).put("version", 1)
+                            .put("status", gameStatus.getOrDefault(id, "open"));
+                    continue;
+                }
                 ObjectNode item = items.addObject().put("resourceKind", "area").put("id", id)
                         .put("version", areaVersions.get(id));
                 ObjectNode state = states.get(id);
@@ -280,6 +295,20 @@ final class TestSupport {
             }
             out.put("page", page).put("size", size).put("total", ids.size());
             reply(ex, 200, out.toString());
+        }
+
+        private List<String> games(String status) {
+            TreeSet<String> all = new TreeSet<>(gameStatus.keySet());
+            areaVersions.keySet().forEach(a -> all.add(gameOf.getOrDefault(a, GAME)));
+            return all.stream().filter(g -> status == null || status.equals(gameStatus.getOrDefault(g, "open")))
+                    .toList();
+        }
+
+        private List<String> areas(String game, boolean up) {
+            return new TreeSet<>(areaVersions.keySet()).stream()
+                    .filter(a -> game == null || game.equals(gameOf.getOrDefault(a, GAME)))
+                    .filter(a -> !up || (states.get(a) != null && states.get(a).path("activeEntity").isObject()))
+                    .toList();
         }
 
         private static void reply(HttpExchange ex, int status, String body) throws IOException {
