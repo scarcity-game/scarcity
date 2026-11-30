@@ -19,6 +19,9 @@
 #   dockerfile  (deploy only) path to the Dockerfile, relative to repo root
 #   context     (deploy only) docker build context, relative to repo root
 #   image       (deploy only) the image is pushed here, tagged sha-<git sha> and latest
+#   workload    (deploy only, optional) deployment (the default) | cronjob: the kind of
+#               the k8s object named <name>. A CronJob gets its image pinned like a
+#               Deployment and has no rollout to wait for.
 #
 # Change detection (see .github/workflows/ci.yaml):
 #   CI only tests, builds and rolls out modules with a changed file under `path`
@@ -139,11 +142,11 @@ modules:
     deploy: false
 
   # Loads an area and commits an advance (resources, batch, area log, lock). Testcontainers;
-  # its tables are services/world's migrations, so those rebuild it too.
+  # its tables are its own migrations (src/main/resources/db/world), which world and tasks run against.
   - name: world-db
     kind: library
     path: libs/world-db
-    paths: [pom.xml, .mvn, config/lint, libs/resource-model, libs/world-model, libs/world-engine, services/world/src/main/resources/db/migration]
+    paths: [pom.xml, .mvn, config/lint, libs/resource-model, libs/world-model, libs/world-engine]
     toolchain: java
     test: |
       mvn -B -ntp -q -f ../../pom.xml -pl libs/world-db -am install -Dtest=NoSuchTest -Dsurefire.failIfNoSpecifiedTests=false -Dcheckstyle.skip -Dpmd.skip
@@ -153,7 +156,7 @@ modules:
   - name: world-seed
     kind: library
     path: libs/world-seed
-    paths: [pom.xml, .mvn, config/lint, libs/resource-model, libs/world-model, libs/world-gen, services/world/src/main/resources/db/migration]
+    paths: [pom.xml, .mvn, config/lint, libs/resource-model, libs/world-model, libs/world-gen, libs/world-db/src/main/resources/db/world]
     toolchain: java
     test: |
       mvn -B -ntp -q -f ../../pom.xml -pl libs/world-seed -am install -Dtest=NoSuchTest -Dsurefire.failIfNoSpecifiedTests=false -Dcheckstyle.skip -Dpmd.skip
@@ -255,6 +258,22 @@ modules:
     dockerfile: services/diver/Dockerfile
     context: .
     image: ghcr.io/scarcity-game/scarcity-diver
+
+  # Scheduled jobs over the world schema (#578): a k8s CronJob starts it, it runs each task once
+  # (the game sweep; the archiver, #505) and exits. Its tests make the schema from world-db's migrations.
+  - name: tasks
+    kind: service
+    path: services/tasks
+    paths: [pom.xml, .mvn, config/lint, libs/observability, libs/resource-model, libs/world-model, libs/world-engine, libs/world-db]
+    toolchain: java
+    test: |
+      mvn -B -ntp -q -f ../../pom.xml -pl services/tasks -am install -Dtest=NoSuchTest -Dsurefire.failIfNoSpecifiedTests=false -Dcheckstyle.skip -Dpmd.skip
+      mvn -B -ntp -q -f ../../pom.xml -pl services/tasks verify
+    deploy: true
+    workload: cronjob
+    dockerfile: services/tasks/Dockerfile
+    context: .
+    image: ghcr.io/scarcity-game/scarcity-tasks
 
   # SVG sprites by category and variant (#207). Its test also fails when a prototype in the
   # model or the seed has no variant, so a new prototype needs a sprite before it merges, and when

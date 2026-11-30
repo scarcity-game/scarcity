@@ -1,0 +1,30 @@
+spring:
+  application:
+    name: scarcity-tasks
+  config:
+    # Tracing and trace-correlated logs. Metrics stay in-process: a run is too short to scrape, so
+    # the counts go to the log, one line per task.
+    import: classpath:scarcity-observability.yml
+  # One run and exit (#578): no web server, so no management port either.
+  main:
+    web-application-type: none
+  datasource:
+    # Local-dev defaults; k8s overrides via SPRING_DATASOURCE_URL/USERNAME/PASSWORD.
+    url: jdbc:postgresql://localhost:5432/scarcity
+    username: scarcity
+    password: scarcity
+    hikari:
+      # The world schema (libs/world-db). world runs its migrations; tasks only reads and writes it.
+      schema: world
+      maximum-pool-size: 2
+
+scarcity:
+  observability:
+    service-name: tasks
+
+tasks:
+  # The game sweep (docs/resources.md, "Game status"; #503): a game nobody acted in (a player's
+  # intents count, an intelligence service's don't) for idle-after is idle, for close-after closed.
+  games:
+    idle-after: 7d
+    close-after: 30d

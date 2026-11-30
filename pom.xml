@@ -72,6 +72,7 @@
     <module>services/microbe</module>
     <module>services/brawler</module>
     <module>services/diver</module>
+    <module>services/tasks</module>
   </modules>
 
   <build>

@@ -69,7 +69,8 @@ one batch and writes at least the `intent` entry. There are no empty
 advances.
 
 ## Tables
-The SQL is in `services/world/src/main/resources/db/migration`, and released
+The SQL is in `src/main/resources/db/world` (#578: the world schema is this
+library's; `world` runs the migrations at startup, `tasks` only uses the schema), and released
 files are never edited:
 - `resources` (`V1`, a copy of resource-model's): through `ResourceStore` only.
 - `area_log(area_id, seq, game_time, wall_time, kind, cause, root, resource, body jsonb)`,
@@ -77,8 +78,8 @@ files are never edited:
   `(area_id, wall_time)` (`V2`).
 - `area_log_head(area_id PK, last_seq, last_snapshot_at)` (`V2`).
 
-The tests run Flyway on those files, so `modules.yaml` lists that directory
-in this module's `paths`.
+The tests run Flyway on those files; libs/world-seed's do too, so `modules.yaml`
+lists this directory in its `paths`.
 
 ## Tests (Testcontainers)
 `DbTest` starts one Postgres (prod's version), migrates it, and builds the

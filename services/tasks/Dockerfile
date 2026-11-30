@@ -1,0 +1,51 @@
+# syntax=docker/dockerfile:1
+# Build context: the REPO ROOT (see modules.yaml), e.g.
+#   docker build -f services/tasks/Dockerfile -t scarcity-tasks .
+
+# >>> maven-deps: the shared dependency stage (config/docker/README.md). Source: config/docker/maven-deps.Dockerfile
+FROM maven:3.9-eclipse-temurin-25 AS deps
+WORKDIR /src
+COPY pom.xml ./
+COPY libs/observability/pom.xml libs/observability/
+COPY libs/resource-model/pom.xml libs/resource-model/
+COPY libs/world-model/pom.xml libs/world-model/
+COPY libs/world-engine/pom.xml libs/world-engine/
+COPY libs/world-gen/pom.xml libs/world-gen/
+COPY libs/pathfinding/pom.xml libs/pathfinding/
+COPY libs/combat/pom.xml libs/combat/
+COPY libs/world-db/pom.xml libs/world-db/
+COPY libs/world-seed/pom.xml libs/world-seed/
+COPY libs/service-controller/pom.xml libs/service-controller/
+COPY services/auth/pom.xml services/auth/
+COPY services/world/pom.xml services/world/
+COPY services/subscriptions/pom.xml services/subscriptions/
+COPY services/orbital/pom.xml services/orbital/
+COPY services/microbe/pom.xml services/microbe/
+COPY services/brawler/pom.xml services/brawler/
+COPY services/diver/pom.xml services/diver/
+COPY services/tasks/pom.xml services/tasks/
+# The real lifecycle up to package, over the poms alone, resolves exactly what the image builds
+# need (dependency:go-offline misses some, e.g. test-scope ones). There is no code yet, so the
+# Boot repackage is skipped, and the empty jars it makes are removed.
+RUN mvn -B -ntp -q -DskipTests -Dspring-boot.repackage.skip=true package \
+ && find . -name target -type d -prune -exec rm -rf {} +
+# <<< maven-deps
+
+FROM deps AS build
+
+COPY libs/observability/src libs/observability/src
+COPY libs/resource-model/src libs/resource-model/src
+COPY libs/world-model/src libs/world-model/src
+COPY libs/world-engine/src libs/world-engine/src
+COPY libs/world-db/src libs/world-db/src
+COPY services/tasks/src services/tasks/src
+RUN mvn -B -ntp -q -pl services/tasks -am package -DskipTests
+
+FROM eclipse-temurin:25-jre
+RUN groupadd --system --gid 10001 scarcity \
+ && useradd --system --uid 10001 --gid 10001 --no-create-home --shell /usr/sbin/nologin scarcity
+WORKDIR /app
+COPY --from=build /src/services/tasks/target/scarcity-tasks.jar /app/app.jar
+USER 10001:10001
+# One run per CronJob run: no ports. JVM flags as services/world's Dockerfile (MaxRAMPercentage).
+ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "-jar", "/app/app.jar"]

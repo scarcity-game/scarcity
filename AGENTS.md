@@ -83,7 +83,7 @@ The game rules are split one way (the engine never touches the database):
 | `libs/world-engine` | the advance: events, effects, log entries in memory. Pure | world-model |
 | `libs/pathfinding` | paths of straight legs round an area's obstacles (walls, entities), for controllers: A* over floor cells within a budget, pulled tight through their openings, each leg checked with the rules' `Contacts` | world-model |
 | `libs/combat` | the fighting rules (`strike` and its hit and damage draws), added to the standard catalogue (`Combat.standard()`) | world-model |
-| `libs/world-db` | loading and committing an area, the area log tables, the lock, publishing | world-engine, resource-model |
+| `libs/world-db` | loading and committing an area, the area log tables, the lock, publishing; the world schema's migrations | world-engine, resource-model |
 | `libs/world-seed` | the test area definition and seeding, and the games made from a profile (arena, dive, orbiter) | world-model, resource-model |
 | `services/world` | HTTP (resources, log, intents), security, wiring; runs `Combat.standard()` | all of the above |
 | `libs/service-controller` | what a service that plays entities shares: service token, world client, subscriptions socket, turns, weighted choices (Spring auto-configuration) | world-model |
@@ -91,6 +91,7 @@ The game rules are split one way (the engine never touches the database):
 | `services/microbe` | plays the mice in every area, an intelligence service: world POSTs it each turn with the mouse's surroundings, it answers a random step or a wait | service-controller, observability |
 | `services/brawler` | plays the fighters, an intelligence service: strikes the nearest creature it is hostile to under the game's faction relations (or one of its foes), steps toward it round walls, or waits | service-controller, combat, pathfinding, observability |
 | `services/diver` | plays the dive game's diver: told its turns by the turn feed, walks to the stairs down (round walls) and takes them, level after level | service-controller, pathfinding, observability |
+| `services/tasks` | the scheduled jobs over the world schema, one run per k8s CronJob run: the game sweep (idles and closes quiet games) | world-db, resource-model, observability |
 | `content/sprites` | SVG sprites by category, and the manifest giving each prototype its appearance: a colour per paint slot, and overlays (setting: `docs/setting.md`) | none (its test reads the prototype JSON of `libs/world-model` and `libs/world-seed`) |
 
 Rules are objects, not branches: every action, effect, behaviour kind and

@@ -1,0 +1,88 @@
+# The scheduled jobs over the world schema (services/tasks, #578): each run starts the app, which
+# runs every task once (the game sweep) and exits, 1 if any failed. No Service and no ports.
+# A failed run isn't retried: the next one is at most 5 minutes away, and every task is safe to
+# run again. Forbid keeps a slow run from overlapping the next.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: tasks
+  labels:
+    app: tasks
+spec:
+  schedule: "*/5 * * * *"
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 240
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 600
+      ttlSecondsAfterFinished: 86400
+      template:
+        metadata:
+          labels:
+            app: tasks
+        spec:
+          restartPolicy: Never
+          enableServiceLinks: false
+          imagePullSecrets:
+            - name: ghcr-example-image-pull-secret
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            runAsGroup: 10001
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: tasks
+              image: tasks-image
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
+              env:
+                - name: SPRING_PROFILES_ACTIVE
+                  value: k8s
+                - name: SPRING_DATASOURCE_URL
+                  value: jdbc:postgresql://postgres-service:5432/scarcity
+                - name: SPRING_DATASOURCE_USERNAME
+                  valueFrom:
+                    secretKeyRef:
+                      name: postgres-secrets
+                      key: username
+                - name: SPRING_DATASOURCE_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: postgres-secrets
+                      key: password
+                # Tracing: OTLP/HTTP to the cluster collector (Alloy). Leave the
+                # endpoint unset to disable export; never set it to "".
+                - name: MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT
+                  value: http://alloy.observability.svc:4318/v1/traces
+                - name: POD_NAMESPACE
+                  valueFrom:
+                    fieldRef:
+                      fieldPath: metadata.namespace
+                - name: POD_NAME
+                  valueFrom:
+                    fieldRef:
+                      fieldPath: metadata.name
+                - name: OTEL_RESOURCE_ATTRIBUTES
+                  value: k8s.namespace.name=$(POD_NAMESPACE),k8s.pod.name=$(POD_NAME)
+              volumeMounts:
+                - name: tmp
+                  mountPath: /tmp
+              # A short run: SerialGC below the G1 thresholds (#368) is fine here.
+              resources:
+                requests:
+                  memory: 256Mi
+                  cpu: 100m
+                limits:
+                  memory: 512Mi
+                  cpu: 1000m
+          volumes:
+            - name: tmp
+              emptyDir:
+                sizeLimit: 64Mi

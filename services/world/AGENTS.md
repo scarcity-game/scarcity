@@ -149,7 +149,9 @@ Properties: `scarcity.resource-api.prefix=/api/world/resources`,
 No volumes. The container is read-only-fs friendly.
 
 ## Database
-Schema `world`, Flyway (`schemas`, `default-schema: world`, `create-schemas: true`).
+Schema `world`, Flyway (`locations: classpath:db/world`, `schemas`, `default-schema: world`, `create-schemas: true`).
+The migrations are libs/world-db's (`src/main/resources/db/world`, #578); world runs them, and `services/tasks`
+uses the schema too (the game sweep).
 `V1__resources.sql` is a **copy** of `libs/resource-model/.../db/resource-model/resources.sql`
 (never edit a released migration; add a new `V<n>__...` for changes). `V2__area_log.sql`
 holds world-db's log tables. `V3__start_clean.sql` empties the tables once (the clean start). The library's `resources`

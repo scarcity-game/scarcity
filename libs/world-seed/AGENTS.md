@@ -57,7 +57,7 @@ advanced. `BootstrapUpMigrationTest` runs it on the old shape. Computing `up` at
 any area is #158.
 
 ## Tests (Testcontainers)
-`DbTest`: one Postgres with services/world's migrations (so `modules.yaml`
+`DbTest`: one Postgres with the world schema's migrations (libs/world-db, so `modules.yaml`
 lists that directory in `paths`), tables truncated before each test (the
 ids are fixed). `FreshSeedTest`: versions, children and states; seeding
 again writes nothing; two instances at once seed once.
