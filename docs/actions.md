@@ -347,7 +347,8 @@ with the context it needs, and the response carries the chosen intent
   from the committed area, calls the service outside any area transaction,
   and applies the answer like `POST /intents`, authorisation included. The
   row is deleted once the intent is applied, or when applying it gives
-  `409`: the turn is stale, and a newer one exists.
+  `409`: the turn is stale, and a newer one exists, or the game closed. A
+  game that closes has its areas' rows deleted (`resources.md`, "Game status").
 - **No timeout, no default.** A `5xx`, a `4xx`, a connection error, a body
   that isn't an intent, or an intent that applying it rejects with `422` is
   retried, with exponential backoff and jitter (250 ms doubling up to
@@ -389,7 +390,7 @@ controls.
 | 401 | no valid credentials |
 | 403 | the caller doesn't control the entity |
 | 404 | unknown entity |
-| 409 | the entity already has an action, is pending (another one is the active entity, "Turns"), or `ifVersion` doesn't match |
+| 409 | the entity already has an action, is pending (another one is the active entity, "Turns"), `ifVersion` doesn't match, or the area's game is `closed` or `archived` (`resources.md`, "Game status": nothing is written) |
 | 422 | unknown action type, type not in the entity's `actions`, invalid params, or a duration that isn't positive and finite |
 
 Errors have the `{"error": "…"}` body of the resource API.

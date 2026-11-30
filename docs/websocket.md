@@ -116,10 +116,13 @@ checksum computed from it, current from the batches: an update sets the
 resource's version, `created` adds it, `deleted` removes it, and a `reload`
 reads the area again. It keeps the area's `activeEntity` from that read, then
 from the area's updates (`set.activeEntity`, or `unset`), never from an older
-area version. For the turn feed it first lists every area
-(`GET …/resources?type=area`, all pages) with the subscriber's JWT, and joins
-the socket to each area its entity is up in, then to the area of every batch
-that puts one up. It never reads `world`'s tables.
+area version. For the turn feed it first lists, with the subscriber's JWT,
+the games that can be played (`GET …/resources?type=game&status=open`, then
+`status=idle`) and the areas of each where someone is up
+(`?type=area&game=<id>&has=activeEntity`), all pages, and joins the socket to
+each area its entity is up in, then to the area of every batch that puts one
+up. A closed or archived game's areas are never listed (`resources.md`, "Game
+status"), and they advance no more. It never reads `world`'s tables.
 
 ## Reconnecting and resume
 A socket can close at any time: a drain (`1012`), a restart of the router

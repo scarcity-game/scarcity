@@ -6,6 +6,7 @@ import com.pessimisticit.scarcity.world.db.AreaLock;
 import com.pessimisticit.scarcity.world.db.AreaLogReader;
 import com.pessimisticit.scarcity.world.db.AreaLogSeqs;
 import com.pessimisticit.scarcity.world.db.AreaRepository;
+import com.pessimisticit.scarcity.world.db.GameActivity;
 import com.pessimisticit.scarcity.world.db.LogSettings;
 import com.pessimisticit.scarcity.world.db.TurnOutbox;
 import com.pessimisticit.scarcity.combat.Combat;
@@ -45,6 +46,11 @@ public class WorldConfig {
     LogSettings logSettings(@Value("${scarcity.world.log.snapshot-interval-minutes}") long snapshotMinutes,
             @Value("${scarcity.world.log.retention-hours}") long retentionHours) {
         return new LogSettings(Duration.ofMinutes(snapshotMinutes), Duration.ofHours(retentionHours));
+    }
+
+    @Bean
+    GameActivity gameActivity(JdbcTemplate jdbc) {
+        return new GameActivity(jdbc);
     }
 
     @Bean

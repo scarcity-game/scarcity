@@ -3,6 +3,7 @@ package com.pessimisticit.scarcity.world.model;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ObjectNode;
 import java.util.List;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -86,7 +87,9 @@ class RoundTripTest {
         assertThat(WorldJson.toTree(none).has("activeEntity")).isFalse();
         assertThat(WorldJson.toTree(none).path("pending").isArray()).isTrue();
         assertThat(a.withQueue(List.of())).isEqualTo(new Area("Test room", 1042.5));
-        assertThat(WorldJson.toTree(WorldJson.fromJson(game, Game.class))).isEqualTo(game);
+        // A game with no status is open, and says so when written (#503).
+        assertThat(WorldJson.toTree(WorldJson.fromJson(game, Game.class)))
+                .isEqualTo(((ObjectNode) game.deepCopy()).put("status", "open"));
     }
 
     @Test

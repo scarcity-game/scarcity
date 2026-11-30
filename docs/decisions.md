@@ -18,6 +18,26 @@ idle), interest management and fog of war, deltas in patches, Redis Streams
 for fan-out, area leases across `world` instances, and services that control NPCs at different levels of intelligence through
 the same intents API.
 
+## 2026-11-29: a game has a status, and activity is kept per area (#500, #503)
+Direction from the human (#500): games are `open`, `idle` (7 days with nobody acting), `closed` (on purpose,
+won, everyone died, or 30 days idle) and `archived` (closed past a grace period, its state deleted), so finished
+games stop growing the database.
+- **Activity lives on the area's log head, not the game.** `area_log_head.last_intent_at` is written by the
+  advance that already holds that row; a game's activity is the latest of its areas'. Writing it to the game
+  row would make every advance of a game wait for the others, and the dive game's areas advance at once
+  (microbe's mice).
+- **Intelligence services don't count as acting.** microbe and brawler play creatures. If their intents counted,
+  a level left with only mice in it would keep its game open forever.
+- **The game row is the lock between playing and closing.** An advance takes `FOR KEY SHARE` on its game row
+  (advances don't wait for each other); a status change takes `FOR UPDATE` and reads the activity again. So an
+  intent that saw the game playable commits before it closes, and the sweep never closes a game someone just
+  acted in. Every world pod sweeps; the lock makes two sweeps agree.
+- **The sweep moves both ways** (`idle` back to `open` too), so the advance never writes the game row. A status
+  lags by up to one sweep (10 minutes).
+- **The turn feed lists playable games, then their areas with someone up**, instead of every area. Closed games
+  give no turns, and the listing no longer grows with every level made.
+- Every game says its `status` (a migration wrote `open` on the old ones), so the feed can filter by equality.
+
 ## 2026-11-29: blood is a few splats, varied by id and drawn translucent (#541, #544)
 Direction from the human: 3-5 splat sprites, some transparency, small colour shifts between splats, so many
 splats in one spot look messy without unique shapes, and those under the top one still show.
