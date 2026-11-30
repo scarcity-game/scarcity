@@ -416,7 +416,8 @@ idle since time 0 and taken in id order. Its `options` must be `{}`. Its log beg
 a reload for the area as for a dive. The orbiter stops at game time 8 hours
 (`orbital.max-time`, 28800 s): a turn that comes then or later gets no intent,
 and the room stands still until the owner abandons the game or the sweep
-closes it. The seeded test area's orbiter stops there too.
+closes it. The seeded test area's orbiter stops there too. Production seeds
+no games (`world.seed.enabled: false`, #581): users make them all.
 
 **The arena** (#449, #455; `libs/world-seed` `ArenaGame`) is one room, a
 regular 12-gon of circumradius 20 m (about 39 m across) standing on a side,

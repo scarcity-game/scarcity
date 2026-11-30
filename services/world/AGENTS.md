@@ -115,6 +115,8 @@ dispatch has a span, `world.turn.dispatch`, tagged with `scarcity.principal`
 and `scarcity.attempt`.
 
 ### Seed
+`world.seed.enabled` (default true; `WORLD_SEED_ENABLED=false` in k8s, #581) turns seeding on: in
+production users make every game, so nothing is seeded there.
 At startup, an `ApplicationRunner` (`WorldConfig`, after Flyway) calls
 world-seed's `Seeder.seed()`: the test area if there is no game yet. The ids,
 states and versions are world-seed's (its AGENTS.md). `V3__start_clean` emptied

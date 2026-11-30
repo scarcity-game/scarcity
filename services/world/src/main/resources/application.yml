@@ -61,6 +61,9 @@ scarcity:
     # Expected JWT issuer (auth's `iss`).
     jwt-issuer: scarcity-auth
 world:
+  # Seed the test area and the dive game at startup when they are missing (#581). Off in k8s.
+  seed:
+    enabled: true
   # Game status (docs/resources.md, "Game status"; #503): a game nobody acted in (intelligence services
   # don't count) for idle-after is idle, for close-after closed. The sweep looks every `every`.
   games:
