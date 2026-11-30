@@ -4,6 +4,7 @@ import com.pessimisticit.scarcity.world.model.Position;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.stream.LongStream;
 
 /**
  * The Voronoi cells of some sites in a box, by half-plane clipping: each cell starts as the box and
@@ -83,14 +84,14 @@ final class VoronoiCells {
      */
     private static long[] band(List<Position> sites, int i, PolygonGrid grid, double inner, double outer) {
         Position site = sites.get(i);
-        List<Long> keys = new ArrayList<>();
+        LongStream.Builder keys = LongStream.builder();
         grid.near(site.x(), site.y(), site.x(), site.y(), outer * (1 + 1e-6), j -> {
             float d = (float) site.distanceTo(sites.get(j));
             if (j != i && d > inner && d <= outer) {
                 keys.add(((long) Float.floatToIntBits(d) << 32) | j);
             }
         });
-        long[] sorted = keys.stream().mapToLong(Long::longValue).toArray();
+        long[] sorted = keys.build().toArray();
         Arrays.sort(sorted);
         return sorted;
     }

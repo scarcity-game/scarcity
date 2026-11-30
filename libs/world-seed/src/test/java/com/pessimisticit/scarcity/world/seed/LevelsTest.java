@@ -26,6 +26,11 @@ import org.junit.jupiter.api.Test;
 class LevelsTest {
 
     private static final double DIVER = DiveGame.diver().radius();
+    /**
+     * Levels about a fifth of the full ranges' mean area, for tests of placement rather than size:
+     * a level's cost grows faster than its area, and the stairs and spawns are most crowded here.
+     */
+    private static final LevelShape.Ranges SMALL = new LevelShape.Ranges(20.0, 30.0, 15.0, 22.0, 1.0, 1.3);
 
     @Test
     void theDiverIsNoWiderThanTheCorridorsAreMadeFor() {
@@ -34,8 +39,10 @@ class LevelsTest {
 
     @Test
     void nothingStartsInsideOrTouchingAWall() {
+        // Small levels (#442): placing the stairs and the mouse doesn't depend on a level's size,
+        // and full-size levels made this the slowest test in the module.
         for (int seed = 0; seed < 200; seed++) {
-            Levels.Level level = Levels.make(seed % 5, new SplittableRandom(seed));
+            Levels.Level level = Levels.make(seed % 5, new SplittableRandom(seed), SMALL);
             Entity mouse = level.mouse();
             assertClear(level, level.up(), DIVER, "the diver on the stairs up, seed " + seed);
             assertClear(level, level.stairsDown().position(), 0.0, "the stairs down, seed " + seed);
