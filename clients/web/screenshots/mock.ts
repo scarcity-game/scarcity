@@ -106,15 +106,21 @@ function resourceReply(path: string, params: URLSearchParams): Reply | null {
   return null;
 }
 
+/** A refused intent, or the solo game abandoned (#572). */
+function postReply(pathname: string): Reply | null {
+  if (pathname === '/api/world/intents') {
+    return { status: 409, body: { error: 'the entity changed since the intent was made (ifVersion)' } };
+  }
+  if (pathname === `/api/world/games/${encodeURIComponent(SOLO_GAME)}/abandon`) {
+    return ok({ ...soloGame, version: 2, status: 'closed', statusAt: '2026-11-29T21:00:00Z', closedBecause: 'abandoned' });
+  }
+  return null;
+}
+
 /** The reply to a request, or null for a path the mock does not know. */
 export function reply(url: URL, method = 'GET'): Reply | null {
   const { pathname, searchParams } = url;
-  if (method === 'POST' && pathname === '/api/world/intents') {
-    return { status: 409, body: { error: 'the entity changed since the intent was made (ifVersion)' } };
-  }
-  if (method === 'POST' && pathname === `/api/world/games/${encodeURIComponent(SOLO_GAME)}/abandon`) {
-    return ok({ ...soloGame, version: 2, status: 'closed', statusAt: '2026-11-29T21:00:00Z', closedBecause: 'abandoned' });
-  }
+  if (method === 'POST') return postReply(pathname);
   if (pathname === '/api/auth/me') return ok(USER);
   if (pathname === '/api/world/games/profiles') return ok(profiles);
   if (pathname === '/api/world/log') return logReply(searchParams);
