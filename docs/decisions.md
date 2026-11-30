@@ -18,6 +18,16 @@ idle), interest management and fog of war, deltas in patches, Redis Streams
 for fan-out, area leases across `world` instances, and services that control NPCs at different levels of intelligence through
 the same intents API.
 
+## 2026-11-29: users make orbiter games; the orbiter stops after 8 game hours (#500, #576)
+Direction from the human: the same as dives (#504) for the orbiter. A signed-in user makes an orbiter game
+(`POST /games`, profile `orbiter`, a copy of the test area with new ids) and owns it; `orbital` plays every orbiter
+and stops at game time 8 hours (a `TurnGate`, `orbital.max-time`); the owner abandons the game.
+- **orbital takes the turn feed**, not the test area alone, and throws at the nearest `pillar` in the orbiter's
+  area rather than a fixed entity id, so one orbital plays every orbiter game.
+- **The seeded test area stops too**, once its game time is past 8 hours; it is then idle and closed like any
+  game nobody plays.
+- **Profiles with no options share `NoOptionsProfile`** (dive, orbiter).
+
 ## 2026-11-29: users start dive games; the diver stops at its last depth (#500, #504)
 Direction from the human: rather than the diver closing its game through an intent (and a "won" status), and
 something starting the next dive, a signed-in user starts a dive (`POST /games`, profile `dive`) and owns it,

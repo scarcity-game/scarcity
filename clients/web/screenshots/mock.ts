@@ -16,6 +16,7 @@ const profiles = {
       },
     },
     { name: 'dive', options: {} },
+    { name: 'orbiter', options: {} },
   ],
 };
 

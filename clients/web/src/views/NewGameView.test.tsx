@@ -16,6 +16,7 @@ const PROFILES = {
       },
     },
     { name: 'dive', options: {} },
+    { name: 'orbiter', options: {} },
     { name: 'labyrinth', options: { size: 3 } },
   ],
 };
@@ -136,12 +137,12 @@ describe('the new game form errors', () => {
   });
 });
 
-describe('a new dive', () => {
+describe('a new dive or orbiter game', () => {
   it('offers the profiles this page knows, the arena first', async () => {
     mockApi(base);
     await open();
     const kinds = screen.getAllByRole('radio').map((r) => (r as HTMLInputElement).value);
-    expect(kinds).toEqual(['arena', 'dive']);
+    expect(kinds).toEqual(['arena', 'dive', 'orbiter']);
     expect(screen.getByRole('radio', { name: 'Arena' })).toBeChecked();
   });
 
@@ -154,6 +155,16 @@ describe('a new dive', () => {
     submit();
     await waitFor(() => expect(currentLocation()).toBe(`/games/${GAME_UUID}`));
     expect(posted(api)?.body).toEqual({ profile: 'dive', options: {} });
+  });
+
+  it('posts the orbiter game with no options', async () => {
+    const api = mockApi({ ...base, 'POST /api/world/games': () => json(201, MADE) });
+    await open();
+    fireEvent.click(screen.getByRole('radio', { name: 'Orbiter' }));
+    expect(screen.getByText(/throws pebbles at it for 8 game hours/)).toBeInTheDocument();
+    submit();
+    await waitFor(() => expect(currentLocation()).toBe(`/games/${GAME_UUID}`));
+    expect(posted(api)?.body).toEqual({ profile: 'orbiter', options: {} });
   });
 
   it('shows no choice when the server has only one known profile', async () => {

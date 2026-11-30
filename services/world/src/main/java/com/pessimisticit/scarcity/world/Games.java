@@ -5,8 +5,11 @@ import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Owner;
 import com.pessimisticit.scarcity.world.seed.ArenaGame;
 import com.pessimisticit.scarcity.world.seed.DiveGame;
+import com.pessimisticit.scarcity.world.seed.OrbiterGame;
 import java.util.List;
+import java.util.Map;
 import java.util.random.RandomGenerator;
+import java.util.stream.Stream;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -85,5 +88,26 @@ class Games {
             areaAdvance.announce(areaId);
         });
         return new Made(gameId, areaId, dive.diver().id());
+    }
+
+    /**
+     * An orbiter game owned by {@code owner} (#576): the test area's room with new ids, the orbiter up for the
+     * {@code orbital} service, and a reload published for the area so the turn feed hands it its first turn.
+     * {@code entity} is the orbiter: the owner plays nothing in it.
+     */
+    Made orbiter(Owner owner) {
+        OrbiterGame.Orbiter orbiter = OrbiterGame.make(owner, rng, worldBuildProperties.sha());
+        String gameId = orbiter.game().id();
+        String areaId = orbiter.area().id();
+        tx.executeWithoutResult(s -> {
+            resourceStore.create(orbiter.game(), null);
+            resourceStore.create(orbiter.area(), gameId);
+            Stream.of(Stream.of(orbiter.pillar(), orbiter.orbiter()), orbiter.mice().stream(), orbiter.walls().stream())
+                    .flatMap(e -> e).forEach(entity -> resourceStore.create(entity, areaId));
+            levelLog.start(areaId, Map.of("profile", OrbiterGame.PROFILE), List.of());
+            areaAdvance.refreshQueue(areaId);
+            areaAdvance.announce(areaId);
+        });
+        return new Made(gameId, areaId, orbiter.orbiter().id());
     }
 }

@@ -84,10 +84,10 @@ The game rules are split one way (the engine never touches the database):
 | `libs/pathfinding` | paths of straight legs round an area's obstacles (walls, entities), for controllers: A* over floor cells within a budget, pulled tight through their openings, each leg checked with the rules' `Contacts` | world-model |
 | `libs/combat` | the fighting rules (`strike` and its hit and damage draws), added to the standard catalogue (`Combat.standard()`) | world-model |
 | `libs/world-db` | loading and committing an area, the area log tables, the lock, publishing | world-engine, resource-model |
-| `libs/world-seed` | the test area definition and seeding, and the games made from a profile (the arena) | world-model, resource-model |
+| `libs/world-seed` | the test area definition and seeding, and the games made from a profile (arena, dive, orbiter) | world-model, resource-model |
 | `services/world` | HTTP (resources, log, intents), security, wiring; runs `Combat.standard()` | all of the above |
 | `libs/service-controller` | what a service that plays entities shares: service token, world client, subscriptions socket, turns, weighted choices (Spring auto-configuration) | world-model |
-| `services/orbital` | plays the test area's orbiter: told its turns over the subscriptions WebSocket, acts through the intents API | service-controller, observability |
+| `services/orbital` | plays the orbiters (the test area's and every orbiter game's) until 8 game hours: told its turns by the turn feed, acts through the intents API | service-controller, observability |
 | `services/microbe` | plays the mice in every area, an intelligence service: world POSTs it each turn with the mouse's surroundings, it answers a random step or a wait | service-controller, observability |
 | `services/brawler` | plays the fighters, an intelligence service: strikes the nearest creature it is hostile to under the game's faction relations (or one of its foes), steps toward it round walls, or waits | service-controller, combat, pathfinding, observability |
 | `services/diver` | plays the dive game's diver: told its turns by the turn feed, walks to the stairs down (round walls) and takes them, level after level | service-controller, pathfinding, observability |

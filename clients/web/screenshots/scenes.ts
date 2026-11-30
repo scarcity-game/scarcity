@@ -304,6 +304,16 @@ export const scenes: Scene[] = [
       await page.getByText(/takes the stairs down/).waitFor();
     },
   },
+  {
+    name: 'new-game-orbiter',
+    path: '/games/new',
+    title: 'New game',
+    bare: true,
+    show: async (page) => {
+      await page.getByRole('radio', { name: 'Orbiter' }).click();
+      await page.getByText(/throws pebbles/).waitFor();
+    },
+  },
   { name: 'area', show: async () => {} },
   { name: 'area-list', show: areaList },
   { name: 'game-areas', show: gamePage },

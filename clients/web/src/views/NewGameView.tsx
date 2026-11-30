@@ -6,7 +6,7 @@ import {
   isKnownProfile,
   listProfiles,
   type ArenaProfile,
-  type DiveProfile,
+  type WatchProfile,
   type KnownProfile,
   type Mob,
 } from '../api/games.ts';
@@ -38,7 +38,11 @@ function useProfiles(): Profiles {
   return { profiles, error };
 }
 
-const KIND_LABELS: Record<KnownProfile['name'], string> = { arena: 'Arena', dive: 'Dive' };
+const KIND_LABELS: Record<KnownProfile['name'], string> = {
+  arena: 'Arena',
+  dive: 'Dive',
+  orbiter: 'Orbiter',
+};
 
 function KindChoice(props: {
   profiles: KnownProfile[];
@@ -68,7 +72,7 @@ function ProfileForm({ profile }: { profile: KnownProfile }) {
   return profile.name === 'arena' ? (
     <ArenaForm profile={profile} />
   ) : (
-    <DiveForm profile={profile} />
+    <WatchForm profile={profile} />
   );
 }
 
@@ -132,14 +136,21 @@ function CreateButton({ pending }: { pending: boolean }) {
   );
 }
 
-function DiveForm({ profile }: { profile: DiveProfile }) {
+const WATCH_ABOUT: Record<WatchProfile['name'], string> = {
+  dive:
+    'A dive: the diver, played by the server, takes the stairs down level after level until it ' +
+    'reaches its last depth, and stops there.',
+  orbiter:
+    'An orbiter game: one room with a pillar and three mice. The orbiter, played by the server, ' +
+    'circles the pillar and throws pebbles at it for 8 game hours, and stops there.',
+};
+
+function WatchForm({ profile }: { profile: WatchProfile }) {
   const { message, pending, submit } = useSubmit(profile, () => ({ options: {} }));
   return (
     <form className="auth-form new-game-form" onSubmit={submit} noValidate>
       <p>
-        A dive: the diver, played by the server, takes the stairs down level after level until it
-        reaches its last depth, and stops there. You watch. Abandon the game from its page when you
-        are done.
+        {WATCH_ABOUT[profile.name]} You watch. Abandon the game from its page when you are done.
       </p>
       <FormError message={message} />
       <CreateButton pending={pending} />
