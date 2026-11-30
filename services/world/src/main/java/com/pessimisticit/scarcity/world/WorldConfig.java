@@ -131,10 +131,16 @@ public class WorldConfig {
     /**
      * Seeds the games if they are missing (libs/world-seed), then refreshes the queue of each area it created
      * (the queue is already right; this offers its turn to the outbox). Nothing else is swept at startup (#342).
+     * Nothing at all when {@code world.seed.enabled} is false (#581).
      */
     @Bean
-    ApplicationRunner seedTestArea(Seeder seeder, AreaAdvance areaAdvance, TransactionTemplate tx) {
+    ApplicationRunner seedTestArea(Seeder seeder, AreaAdvance areaAdvance, TransactionTemplate tx,
+            WorldSeedProperties worldSeedProperties) {
         return args -> {
+            if (!worldSeedProperties.enabled()) {
+                LOG.info("seeding is off (world.seed.enabled)");
+                return;
+            }
             for (String areaId : seeder.seedAreas()) {
                 LOG.info("seeded {}", areaId);
                 tx.executeWithoutResult(s -> areaAdvance.refreshQueue(areaId));
