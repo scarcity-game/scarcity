@@ -400,7 +400,8 @@ options may be, so a client doesn't hard-code them:
 **A dive** (#504; `libs/world-seed` `DiveGame.make`) is a dive game of the
 caller's own, made as the seeded one is but with new ids: depth 0 generated as
 a crossing makes a level (its log begins with its `snapshot`), the diver on its
-stairs up and up from time 0, played by the `diver` service, the mouse pending.
+stairs up, played by the `diver` service, and the mouse, both idle since time 0, so the
+queue takes them in id order (`actions.md`, "Turns"): with new ids either may be first.
 Its `options` must be `{}`. world publishes a reload for the area, so the turn
 feed hands the diver its first turn. The diver stops at its last depth
 (`diver.max-depth`, 100): it posts nothing more, and the level stands still
@@ -408,9 +409,9 @@ until the owner abandons the game or the sweep closes it ("Game status").
 
 **An orbiter game** (#576; `libs/world-seed` `OrbiterGame.make`) is a copy of
 the test area of the caller's own, with new ids: the room, its walls, the
-pillar, the orbiter up from time 0 (played by the `orbital` service, which
-takes its turns from the turn feed and throws at the nearest pillar) and the
-three mice pending. Its `options` must be `{}`. Its log begins with a
+pillar, the orbiter (played by the `orbital` service, which takes its turns
+from the turn feed and throws at the nearest pillar) and the three mice, all
+idle since time 0 and taken in id order. Its `options` must be `{}`. Its log begins with a
 `snapshot` whose `generation` is `{"profile": "orbiter"}`, and world publishes
 a reload for the area as for a dive. The orbiter stops at game time 8 hours
 (`orbital.max-time`, 28800 s): a turn that comes then or later gets no intent,

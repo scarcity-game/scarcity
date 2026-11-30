@@ -12,6 +12,7 @@ import java.net.URI;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.util.List;
+import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
@@ -29,6 +30,15 @@ class GameApiTest extends WorldTest {
         assertThat(StreamSupport.stream(arena.path("options").path("mobs").spliterator(), false)
                 .map(m -> m.path("prototype").asText() + "/" + m.path("faction").asText()))
                 .containsExactly("goblin/goblin", "wild-dog/beast");
+    }
+
+    /**
+     * The area's turn queue, the active entity first. Everyone in a new game is idle since 0, so the queue takes them
+     * in id order (docs/actions.md, "Turns"), and the ids are new: the npc the game is about is not always first.
+     */
+    private static List<String> queued(Area area) {
+        return Stream.concat(Stream.of(area.activeEntity()), area.pending().stream())
+                .map(t -> t.entity()).toList();
     }
 
     @Test
@@ -56,7 +66,7 @@ class GameApiTest extends WorldTest {
         assertThat(game.seed()).isNotNull();
         Area area = (Area) resource(areaId);
         assertThat(area.depth()).isZero();
-        assertThat(area.activeEntity().entity()).isEqualTo(made.path("entity").asText());
+        assertThat(queued(area)).contains(made.path("entity").asText());
         Entity diver = entity(made.path("entity").asText());
         assertThat(diver.prototype()).isEqualTo("diver");
         assertThat(diver.controller()).isEqualTo(new Controller.Service("diver"));
@@ -78,8 +88,8 @@ class GameApiTest extends WorldTest {
         assertThat(area.id()).isNotEqualTo(WorldIds.AREA);
         assertThat(area.time()).isZero();
         Entity orbiter = entity(made.path("entity").asText());
-        assertThat(List.of(area.activeEntity().entity(), orbiter.prototype()))
-                .containsExactly(orbiter.id(), "orbiter");
+        assertThat(queued(area)).contains(orbiter.id());
+        assertThat(orbiter.prototype()).isEqualTo("orbiter");
         assertThat(orbiter.controller()).isEqualTo(new Controller.Service("orbital"));
         assertThat(area.children()).hasSize(2 + TestArea.MICE.size() + TestArea.walls().size())
                 .doesNotContain(WorldIds.ORBITER, WorldIds.PILLAR);
