@@ -340,7 +340,11 @@ with the context it needs, and the response carries the chosen intent
   the turn's `version`.
 - **In the advance, then the outbox.** A turn is first asked for inside
   the advance that makes it, with the context taken from the area as the
-  advance has it ("Game time"). If the advance commits with an
+  advance has it ("Game time"). An entity the advance made (a den's new
+  mob, fresh blood) isn't stored yet; it is sent with its id and `version`
+  1, the first it is written at, so a mob made in the advance takes its
+  turns in it and the others see it at once. Inside the advance the answer
+  starts like an intent without a version check. If the advance commits with an
   `activeEntity` whose controller is a registered principal (the service
   couldn't answer, or the budget ran out), the same transaction writes a row
   to world's turn outbox. A dispatcher claims due rows, builds the context

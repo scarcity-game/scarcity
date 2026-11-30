@@ -173,8 +173,4 @@ class GameApiTest extends WorldTest {
         assertThat(get(port, "/api/world/games/profiles", null).statusCode()).isEqualTo(401);
         assertThat(postGame(ARENA, ORBITAL).statusCode()).isEqualTo(403);
     }
-
-    private List<Entity> children(String areaId) {
-        return resource(areaId).children().stream().filter(id -> id.startsWith("entity:")).map(this::entity).toList();
-    }
 }

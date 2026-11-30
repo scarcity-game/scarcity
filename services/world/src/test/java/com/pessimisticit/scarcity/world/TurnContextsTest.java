@@ -57,18 +57,24 @@ class TurnContextsTest {
     }
 
     @Test
-    void inAnAdvanceAnEntityItMadeIsLeftOutAndOneThatIsUpHasNoContextYet() {
-        // As an advance holds the area: the stash its throw just made has no id or version on it.
+    void inAnAdvanceAnEntityItMadeIsSentWithItsIdAndFirstVersion() {
+        // As an advance holds the area: the mouse a den just made has no id or version on it.
         Map<String, Entity> entities = new TreeMap<>();
         snapshot.entities().forEach(e -> entities.put(e.id(), e));
-        String stash = "entity:00000000-0000-4000-8000-0000000000a5";
-        entities.put(stash, mouse(new Position(0.55, 0.5)));
+        String made = "entity:00000000-0000-4000-8000-0000000000a5";
+        entities.put(made, mouse(new Position(0.55, 0.5)));
         Map<String, Cell> byId = new TreeMap<>(snapshot.cells());
         AreaView view = AreaView.of(AREA, snapshot.area(), entities, byId);
 
         TurnRequest r = TurnContexts.of(view, MOUSE, 3.0, 0.2, Factions.standard()).orElseThrow();
-        assertThat(r.entities()).extracting(Entity::id).containsExactly(NEAR);
-        assertThat(TurnContexts.of(view, stash, 3.0, 0.2, Factions.standard())).isEmpty();
+        assertThat(r.entities()).extracting(Entity::id).containsExactlyInAnyOrder(NEAR, made);
+        Entity seen = r.entities().stream().filter(e -> e.id().equals(made)).findFirst().orElseThrow();
+        assertThat(seen.version()).isEqualTo(TurnContexts.FIRST_VERSION);
+
+        TurnRequest own = TurnContexts.of(view, made, 3.0, 0.2, Factions.standard()).orElseThrow();
+        assertThat(own.self().id()).isEqualTo(made);
+        assertThat(own.version()).isEqualTo(TurnContexts.FIRST_VERSION);
+        assertThat(own.entities()).extracting(Entity::id).containsExactlyInAnyOrder(MOUSE, NEAR);
     }
 
     @Test

@@ -22,6 +22,9 @@ import java.util.TreeSet;
  */
 final class TurnContexts {
 
+    /** The version an entity the advance made is sent with: the first one it is written at. */
+    static final long FIRST_VERSION = 1L;
+
     private TurnContexts() {
     }
 
@@ -39,17 +42,24 @@ final class TurnContexts {
     /**
      * The request for {@code entity}'s turn in {@code areaView}, the area as an advance has it now
      * (a turn decided inside the advance): its entities' versions are as loaded. An entity the
-     * advance made isn't stored yet (no id or version on it, a thrown stone's stash) and is left out;
-     * empty when the turn's own entity is one, so its turn is dispatched once the advance commits.
+     * advance made (a den's new mob, fresh blood, a thrown stone's stash) isn't stored yet: it is
+     * sent with its id and {@link #FIRST_VERSION}, so a mob made in the advance takes its turns in it
+     * and the others see it. The version is never checked here: the answer starts inside the advance.
      */
     static Optional<TurnRequest> of(AreaView areaView, String entity, double since, double range,
             Map<String, Faction> factions) {
-        Entity self = areaView.entities().get(entity);
-        if (self == null || !self.stored()) {
-            return Optional.empty();
+        List<Entity> all = areaView.entities().entrySet().stream()
+                .map(e -> asSent(e.getKey(), e.getValue()))
+                .toList();
+        return of(areaView.areaId(), all, areaView.cells().values(), entity, new Reach(since, range, factions));
+    }
+
+    private static Entity asSent(String id, Entity entity) {
+        if (entity.stored()) {
+            return entity;
         }
-        List<Entity> stored = areaView.entities().values().stream().filter(Entity::stored).toList();
-        return of(areaView.areaId(), stored, areaView.cells().values(), entity, new Reach(since, range, factions));
+        Entity withId = entity.id() == null ? entity.withId(id) : entity;
+        return withId.withVersion(FIRST_VERSION);
     }
 
     private static Optional<TurnRequest> of(String areaId, Collection<Entity> all, Collection<Cell> allCells,
