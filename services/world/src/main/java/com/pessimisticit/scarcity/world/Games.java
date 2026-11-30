@@ -2,6 +2,7 @@ package com.pessimisticit.scarcity.world;
 
 import com.pessimisticit.scarcity.resourcemodel.ResourceStore;
 import com.pessimisticit.scarcity.world.model.Entity;
+import com.pessimisticit.scarcity.world.model.Owner;
 import com.pessimisticit.scarcity.world.seed.ArenaGame;
 import java.util.random.RandomGenerator;
 import org.springframework.stereotype.Component;
@@ -35,9 +36,9 @@ class Games {
         this.tx = tx;
     }
 
-    /** An arena watched by the user {@code sub}. */
-    Made arena(ArenaGame.Options options, String sub) {
-        ArenaGame.Arena arena = ArenaGame.make(options, sub, rng, worldBuildProperties.sha());
+    /** An arena made and watched by {@code owner}. */
+    Made arena(ArenaGame.Options options, Owner owner) {
+        ArenaGame.Arena arena = ArenaGame.make(options, owner, rng, worldBuildProperties.sha());
         String gameId = arena.game().id();
         String areaId = arena.area().id();
         tx.executeWithoutResult(s -> {

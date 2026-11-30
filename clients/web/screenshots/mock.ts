@@ -1,7 +1,7 @@
 // A mocked backend for the browser: REST by route interception, the
 // subscriptions WebSocket by routeWebSocket, a session in sessionStorage.
 import type { BrowserContext, Page, Route, WebSocketRoute } from '@playwright/test';
-import { area, arenaOther, BATTLEFIELD, battlefield, battlefieldCells, battlefieldEntities, battlefieldLog, arenaOtherEntities, arenaYours, arenaYoursEntities, DIVE, dive, diveCells, diveEntities, entities, graveyard, graveyardEntities, roomCells, game, log as gameLog, SOLO_GAME, soloGame, USER } from './fixtures.ts';
+import { area, arenaOther, bobsGame, BATTLEFIELD, battlefield, battlefieldCells, battlefieldEntities, battlefieldLog, arenaOtherEntities, arenaYours, arenaYoursEntities, DIVE, dive, diveCells, diveEntities, entities, graveyard, graveyardEntities, roomCells, game, log as gameLog, SOLO_GAME, soloGame, USER } from './fixtures.ts';
 
 const profiles = {
   profiles: [
@@ -98,7 +98,7 @@ function arenaReply(id: string): Reply | null {
 
 function resourceReply(path: string, params: URLSearchParams): Reply | null {
   if (path === '/api/world/resources' && params.get('type') === 'area') return areaList(params);
-  if (path === '/api/world/resources') return listedPage([game]);
+  if (path === '/api/world/resources') return listedPage([game, soloGame, bobsGame]);
   const id = decodeURIComponent(path.slice('/api/world/resources/'.length));
   const solo = soloReply(id) ?? diveReply(id) ?? arenaReply(id);
   if (solo) return solo;
@@ -106,12 +106,21 @@ function resourceReply(path: string, params: URLSearchParams): Reply | null {
   return null;
 }
 
+/** A refused intent, or the solo game abandoned (#572). */
+function postReply(pathname: string): Reply | null {
+  if (pathname === '/api/world/intents') {
+    return { status: 409, body: { error: 'the entity changed since the intent was made (ifVersion)' } };
+  }
+  if (pathname === `/api/world/games/${encodeURIComponent(SOLO_GAME)}/abandon`) {
+    return ok({ ...soloGame, version: 2, status: 'closed', statusAt: '2026-11-29T21:00:00Z', closedBecause: 'abandoned' });
+  }
+  return null;
+}
+
 /** The reply to a request, or null for a path the mock does not know. */
 export function reply(url: URL, method = 'GET'): Reply | null {
   const { pathname, searchParams } = url;
-  if (method === 'POST' && pathname === '/api/world/intents') {
-    return { status: 409, body: { error: 'the entity changed since the intent was made (ifVersion)' } };
-  }
+  if (method === 'POST') return postReply(pathname);
   if (pathname === '/api/auth/me') return ok(USER);
   if (pathname === '/api/world/games/profiles') return ok(profiles);
   if (pathname === '/api/world/log') return logReply(searchParams);

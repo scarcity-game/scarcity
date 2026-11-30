@@ -21,7 +21,8 @@ import java.util.Map;
  * <p>Its {@code status} ({@link GameStatus}, "Game status"; #503) says whether it can be played:
  * {@code open} when made, absent in JSON read as {@code open}. {@code statusAt} is the wall time the
  * status was set (absent: since the game was made), and {@code closedBecause} why a closed or
- * archived game was closed.
+ * archived game was closed. {@code owner} is the user who made the game ({@link Owner}, #572); null on a
+ * game a seeder or a service made.
  *
  * <p>A stored map that no longer fits the catalogue (a material removed, a pattern no longer
  * allowed) is not an error: it is made again, from the seed, or each material's first pattern
@@ -40,6 +41,7 @@ public final class Game extends Resource {
     private GameStatus status;
     private Instant statusAt;
     private ClosedBecause closedBecause;
+    private Owner owner;
     @JsonIgnore
     private boolean remade;
 
@@ -125,6 +127,24 @@ public final class Game extends Resource {
     /** Why a closed or archived game was closed; null on an open or idle one. */
     public ClosedBecause closedBecause() {
         return closedBecause;
+    }
+
+    /** The user who made it; null when a seeder or a service did. */
+    public Owner owner() {
+        return owner;
+    }
+
+    /** The same game, owned by {@code newOwner}. */
+    public Game withOwner(Owner newOwner) {
+        Game copy = copy();
+        copy.owner = Check.required(newOwner, "owner");
+        copy.validate();
+        return copy;
+    }
+
+    /** Whether the user {@code sub} owns it. */
+    public boolean ownedBy(String sub) {
+        return owner != null && owner.sub().equals(sub);
     }
 
     /** Whether intents are taken in it. */

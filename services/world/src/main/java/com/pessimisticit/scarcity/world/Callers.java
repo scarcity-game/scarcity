@@ -1,6 +1,8 @@
 package com.pessimisticit.scarcity.world;
 
 import com.pessimisticit.scarcity.world.model.Controller;
+import com.pessimisticit.scarcity.world.model.Owner;
+import java.util.Optional;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 
@@ -20,6 +22,22 @@ final class Callers {
     static final String USER = "user";
 
     private Callers() {
+    }
+
+    /** auth's claim with a user's name; absent on a service principal's token. */
+    static final String USERNAME = "username";
+
+    /**
+     * The user calling, as a game's {@link Owner}: their {@code sub} and {@code username}; empty for a service
+     * principal or a user token without a username.
+     */
+    static Optional<Owner> owner(Authentication auth) {
+        if (!(of(auth) instanceof Controller.User user)) {
+            return Optional.empty();
+        }
+        String username = ((JwtAuthenticationToken) auth).getToken().getClaimAsString(USERNAME);
+        return username == null || username.isBlank() ? Optional.empty()
+                : Optional.of(new Owner(user.sub(), username));
     }
 
     static Controller of(Authentication auth) {

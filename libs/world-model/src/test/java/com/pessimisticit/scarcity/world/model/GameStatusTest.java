@@ -104,4 +104,19 @@ class GameStatusTest {
         assertThatThrownBy(() -> WorldJson.fromJson("{" + id + "\"status\":\"open\",\"closedBecause\":\"won\"}",
                 Game.class)).hasMessageContaining("closedBecause");
     }
+
+    @Test
+    void theOwnerIsTheUserWhoMadeTheGame() {
+        Owner alice = new Owner("00000000-0000-4000-8000-0000000000aa", "alice");
+        Game owned = game().withOwner(alice);
+        assertThat(owned.ownedBy(alice.sub())).isTrue();
+        assertThat(owned.ownedBy("someone else")).isFalse();
+        assertThat(game().ownedBy(null)).isFalse();
+        JsonNode json = WorldJson.toTree(owned);
+        assertThat(json.path("owner").path("sub").asString()).isEqualTo(alice.sub());
+        assertThat(json.path("owner").path("username").asString()).isEqualTo("alice");
+        assertThat(WorldJson.toTree(game()).has("owner")).isFalse();
+        assertThat(WorldJson.fromJson(WorldJson.toTree(owned.withVersion(1)), Game.class).owner()).isEqualTo(alice);
+        assertThatThrownBy(() -> new Owner(alice.sub(), " ")).hasMessageContaining("owner.username");
+    }
 }

@@ -10,6 +10,7 @@ import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.EntityTemplate;
 import com.pessimisticit.scarcity.world.model.Faction;
 import com.pessimisticit.scarcity.world.model.Game;
+import com.pessimisticit.scarcity.world.model.Owner;
 import com.pessimisticit.scarcity.world.model.GameSeed;
 import com.pessimisticit.scarcity.world.model.Ids;
 import com.pessimisticit.scarcity.world.model.Position;
@@ -122,14 +123,14 @@ public final class ArenaGame {
     }
 
     /**
-     * An arena with {@code options}, watched by the user {@code sub}. {@code rng} draws the game's seed
-     * ({@code build} the server's git sha), the dens' spots ({@code den[i].x}, {@code den[i].y}, every
+     * An arena with {@code options}, made and watched by {@code owner}. {@code rng} draws the
+     * game's seed ({@code build} the server's git sha), the dens' spots ({@code den[i].x}, {@code den[i].y}, every
      * spot tried) and the ids.
      *
      * @throws IllegalStateException if a den finds no spot in {@link #DEN_ATTEMPTS}
      */
-    public static Arena make(Options options, String sub, RandomGenerator rng, String build) {
-        Controller watcher = new Controller.User(sub);
+    public static Arena make(Options options, Owner owner, RandomGenerator rng, String build) {
+        Controller watcher = new Controller.User(owner.sub());
         Recorder recorder = new Recorder(rng);
         Position middle = MIDDLE;
         List<Entity> dens = new ArrayList<>();
@@ -143,7 +144,7 @@ public final class ArenaGame {
         }
         String spectatorId = Ids.newId(ResourceKind.ENTITY, rng);
         Entity spectator = TestArea.load(SPECTATOR).withPosition(middle).withController(watcher).withId(spectatorId);
-        Game game = new Game("Arena", GameSeed.draw(rng, build)).withFactions(factions(options));
+        Game game = new Game("Arena", GameSeed.draw(rng, build)).withFactions(factions(options)).withOwner(owner);
         Area area = new Area("Arena", 0.0, 0, new Turn(spectatorId, watcher, 0.0), List.of());
         List<Entity> walls = Rooms.regular(SIDES, RADIUS, MIDDLE, Rooms.THICKNESS).stream()
                 .map(w -> w.<Entity>withId(Ids.newId(ResourceKind.ENTITY, rng))).toList();

@@ -7,6 +7,7 @@ import com.pessimisticit.scarcity.world.model.Behaviour;
 import com.pessimisticit.scarcity.world.model.Controller;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Faction;
+import com.pessimisticit.scarcity.world.model.Owner;
 import com.pessimisticit.scarcity.world.model.Factions;
 import com.pessimisticit.scarcity.world.model.Player;
 import com.pessimisticit.scarcity.world.model.Position;
@@ -24,6 +25,7 @@ import org.junit.jupiter.api.Test;
 class ArenaGameTest {
 
     private static final String SUB = "0b5c8a5e-3f0e-4c4e-9a0a-8f1f6f1f2f3f";
+    private static final Owner OWNER = new Owner(SUB, "alice");
 
     private static ArenaGame.Options options(String json) {
         return WorldJson.fromJson(json, ArenaGame.Options.class);
@@ -31,7 +33,7 @@ class ArenaGameTest {
 
     private static ArenaGame.Arena make(long seed) {
         return ArenaGame.make(options("{\"dens\":[{\"prototype\":\"goblin\",\"count\":2},"
-                + "{\"prototype\":\"wild-dog\",\"count\":1}]}"), SUB, new SplittableRandom(seed), "abc123");
+                + "{\"prototype\":\"wild-dog\",\"count\":1}]}"), OWNER, new SplittableRandom(seed), "abc123");
     }
 
     @Test
@@ -54,7 +56,7 @@ class ArenaGameTest {
     void theDensStandApartInTheRoom() {
         for (long seed = 0; seed < 200; seed++) {
             ArenaGame.Arena arena = ArenaGame.make(options("{\"dens\":[{\"prototype\":\"goblin\",\"count\":4},"
-                    + "{\"prototype\":\"wild-dog\",\"count\":4}]}"), SUB, new SplittableRandom(seed), "abc123");
+                    + "{\"prototype\":\"wild-dog\",\"count\":4}]}"), OWNER, new SplittableRandom(seed), "abc123");
             List<Position> spots = Stream.concat(Stream.of(arena.spectator()), arena.dens().stream())
                     .map(Entity::position).toList();
             for (int i = 0; i < spots.size(); i++) {
@@ -101,6 +103,11 @@ class ArenaGameTest {
         assertThat(factions.get("goblin").hostileTo()).containsExactly("beast");
         assertThat(factions.get("beast").hostileTo()).containsExactly("goblin");
         assertThat(factions.values()).noneMatch(f -> f.hostileTo().contains(Factions.PLAYER));
+    }
+
+    @Test
+    void theUserWhoMadeTheArenaOwnsIt() {
+        assertThat(make(1).game().owner()).isEqualTo(OWNER);
     }
 
     @Test

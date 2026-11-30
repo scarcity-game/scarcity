@@ -61,3 +61,48 @@
   border-radius: 0.25rem;
   text-decoration: none;
 }
+
+.game-status {
+  margin-bottom: 1rem;
+}
+
+.game-status button {
+  font: inherit;
+  padding: 0.25rem 1rem;
+}
+
+.abandon-confirm {
+  max-width: 32rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #c62828;
+  border-radius: 0.25rem;
+}
+
+.abandon-confirm p {
+  margin-top: 0;
+}
+
+.game-status button.danger {
+  color: #fff;
+  background: #c62828;
+  border: 1px solid #c62828;
+  border-radius: 0.25rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  .abandon-confirm {
+    border-color: #ff8a80;
+  }
+}
+
+.game-status-tag {
+  padding: 0 0.4rem;
+  border: 1px solid currentColor;
+  border-radius: 0.25rem;
+  font-size: 0.85em;
+}
+
+.game-status-closed,
+.game-status-archived {
+  opacity: 0.7;
+}

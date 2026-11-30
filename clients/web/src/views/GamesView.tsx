@@ -5,8 +5,10 @@ import { useAuth } from '../auth/AuthProvider.tsx';
 import type { ListedResource, ResourceBody } from '../resources/cache.ts';
 import { gamePath } from '../resources/routeIds.ts';
 import { listResources } from '../resources/worldApi.ts';
+import { gameStatus, ownerText, statusText } from './gameFacts.ts';
 
-export const resourceName = (r: ResourceBody): string => (typeof r.name === 'string' ? r.name : r.id);
+export const resourceName = (r: ResourceBody): string =>
+  typeof r.name === 'string' ? r.name : r.id;
 
 const NewGameLink = () => (
   <p>
@@ -16,8 +18,20 @@ const NewGameLink = () => (
   </p>
 );
 
+// One game: its name (to its page), its status, who made it, and its id.
+function GameRow({ game, userId }: { game: ListedResource; userId: string | undefined }) {
+  const madeBy = ownerText(game, userId);
+  return (
+    <li>
+      <Link to={gamePath(game.id)}>{resourceName(game)}</Link>{' '}
+      <span className={`game-status-tag game-status-${gameStatus(game)}`}>{statusText(game)}</span>
+      {madeBy && <span className="game-owner"> · {madeBy}</span>} <code>{game.id}</code>
+    </li>
+  );
+}
+
 export function GamesView() {
-  const { authRequest } = useAuth();
+  const { authRequest, user } = useAuth();
   const [games, setGames] = useState<ListedResource[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -39,9 +53,7 @@ export function GamesView() {
       {games && games.length > 0 && (
         <ul className="resource-list">
           {games.map((game) => (
-            <li key={game.id}>
-              <Link to={gamePath(game.id)}>{resourceName(game)}</Link> <code>{game.id}</code>
-            </li>
+            <GameRow key={game.id} game={game} userId={user?.id} />
           ))}
         </ul>
       )}

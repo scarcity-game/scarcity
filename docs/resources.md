@@ -321,6 +321,7 @@ with a weight above 0, the same weights in the same order as without bedrock (it
 | `status` | `open`, `idle`, `closed` or `archived` ("Game status", below); a new game is `open` |
 | `statusAt` | the wall time (ISO 8601, UTC) the status was set; absent: `open` since the game was made |
 | `closedBecause` | a `closed` or `archived` game only: `abandoned`, `won`, `died` or `idle` |
+| `owner` | the user who made the game (`POST /games`, below; #572): `{"sub", "username"}`, from their token then (a list names the owner without asking auth); absent on a game a seeder or a service made |
 
 ```json
 {"resourceKind": "game", "id": "game:…", "version": 2, "children": ["area:…"],
@@ -357,6 +358,13 @@ A game's `status` (#503, part of #500) says whether it can be played:
   that read the game playable commits before the game closes.
 - A game's status changes are not published over `LISTEN/NOTIFY` (a game is
   in no area); a client reads the game again.
+- **Its owner abandons it** (#572): `POST /api/world/games/<game id>/abandon`
+  (no body) closes an `open` or `idle` game with `closedBecause: abandoned`,
+  under the same lock as the sweep, deletes its turns from the outbox, and
+  answers **200** with the game as it now is. Anyone but the `owner.sub` (another
+  user, a service principal, anyone on a game with no owner) is a **403**, a
+  game already `closed` or `archived` a **409**, an unknown one a **404**,
+  each `{"error"}`, and nothing is written.
 
 Accounts: a **user** is a login account (the `auth` service). A **character** is
 a `player` entity that a user plays. Permadeath kills the character, never the
@@ -371,7 +379,8 @@ token a **401**) makes a game from a **profile**, with new ids throughout
 {"profile": "arena", "options": {"dens": [{"prototype": "goblin", "count": 2}, {"prototype": "wild-dog", "count": 1}]}}
 ```
 
-It answers **201** with `Location: /api/world/resources/<game id>` and
+The caller is the game's `owner` ("Game status"). It answers **201** with
+`Location: /api/world/resources/<game id>` and
 `{"game": "game:…", "area": "area:…", "entity": "entity:…"}`, `entity` being the
 caller's own in the area. An unknown profile, options that don't fit it, an
 unknown key or a body that isn't JSON is a **400** `{"error"}`, and nothing is
