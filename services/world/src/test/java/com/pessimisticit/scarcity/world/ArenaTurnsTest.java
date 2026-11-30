@@ -17,6 +17,7 @@ import java.util.concurrent.Executors;
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import tools.jackson.databind.JsonNode;
@@ -65,6 +66,7 @@ class ArenaTurnsTest extends WorldTest {
     }
 
     @Test
+    @Timeout(60)
     void theMobsTheDensMakeTakeTheirTurnsInTheSpectatorsAdvance() throws Exception {
         JsonNode made = json(postGame(ARENA, TestSupport.userToken(SUB)));
         String areaId = made.path("area").asText();
@@ -93,10 +95,8 @@ class ArenaTurnsTest extends WorldTest {
     }
 
     private static void turn(HttpExchange ex) throws IOException {
-        try (ex) {
-            ASKED.add(JSON.readTree(ex.getRequestBody().readAllBytes()));
-            reply(ex, WAIT);
-        }
+        ASKED.add(JSON.readTree(ex.getRequestBody().readAllBytes()));
+        reply(ex, WAIT);
     }
 
     private static void reply(HttpExchange ex, String body) throws IOException {
@@ -104,5 +104,6 @@ class ArenaTurnsTest extends WorldTest {
         ex.getResponseHeaders().add("Content-Type", "application/json");
         ex.sendResponseHeaders(200, bytes.length);
         ex.getResponseBody().write(bytes);
+        ex.close();
     }
 }
