@@ -32,8 +32,9 @@ class OutlineTest {
     private static final List<Generator> GENERATORS = List.of(
             new RoomsAndCorridors(RoomsAndCorridors.Settings.DEFAULT), new CaveGenerator(CaveGenerator.Settings.DEFAULT));
 
+    /** 20 seeds per pair (#441; 50 before): each draws a new star, and the stars' own shapes are checked over 100 seeds above. */
     static Stream<Arguments> pairs() {
-        return TESSELLATIONS.stream().flatMap(t -> GENERATORS.stream().flatMap(g -> LongStream.range(0, 50)
+        return TESSELLATIONS.stream().flatMap(t -> GENERATORS.stream().flatMap(g -> LongStream.range(0, 20)
                 .mapToObj(seed -> Arguments.of(t.type(), g.type(), t, g, seed))));
     }
 

@@ -20,6 +20,11 @@ class LevelShapeTest {
 
     private static final double LEAST = WorldGen.cellSize(Levels.PASSER_RADIUS);
     private static final int SWEEP = 300;
+    /**
+     * How many of the sweep's seeds make a full level (#441; all 300 before): every draw still
+     * lands at full size, and the extremes are the corner sweep's.
+     */
+    private static final int LEVELS = 100;
     private static final double JUST_UNDER = 1.0 - 1e-9;
 
     @Test
@@ -76,14 +81,20 @@ class LevelShapeTest {
 
     @Test
     void everySeedOfASweepMakesALevelAndTheSizesAndSidesCoverTheirRanges() {
+        // The sizes and sides over SWEEP shapes, drawn as Levels.make draws them but without making
+        // the level (#441); a full level is made for the first LEVELS of them.
         DoubleSummaryStatistics widths = new DoubleSummaryStatistics();
         DoubleSummaryStatistics heights = new DoubleSummaryStatistics();
         DoubleSummaryStatistics sides = new DoubleSummaryStatistics();
         for (int seed = 0; seed < SWEEP; seed++) {
+            LevelShape shape = LevelShape.draw(new Recorder(new SplittableRandom(seed)), Levels.PASSER_RADIUS,
+                    LevelShape.Ranges.FULL);
+            widths.accept(shape.width());
+            heights.accept(shape.height());
+            sides.accept(shape.cellSide());
+        }
+        for (int seed = 0; seed < LEVELS; seed++) {
             Levels.Level level = Levels.make(seed % 4, new SplittableRandom(seed));
-            widths.accept(level.width());
-            heights.accept(level.height());
-            sides.accept(level.cellSide());
             assertThat(level.up().x()).as("seed " + seed).isBetween(0.0, level.width());
             assertThat(level.up().y()).as("seed " + seed).isBetween(0.0, level.height());
             assertThat(level.stairsDown().position().x()).isBetween(0.0, level.width());

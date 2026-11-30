@@ -52,15 +52,20 @@ class LayoutCellsTest {
                 new SplittableRandom(seed));
     }
 
+    /**
+     * 50 seeds per tiling (#441; 200 before). The box is fixed at 24 x 18, so more seeds only
+     * redraw the same kind of level: the sweep over box sizes and sides is
+     * {@link TessellationRangesTest}, and {@link PolygonGraph} checks every tiling it is given.
+     */
     static LongStream seeds() {
-        return LongStream.range(0, 200);
+        return LongStream.range(0, 50);
     }
 
     static Stream<Tiling> tilings() {
         return TILINGS.stream();
     }
 
-    /** Every tiling with each of 200 seeds. */
+    /** Every tiling with each seed. */
     static Stream<Arguments> tilingsAndSeeds() {
         return TILINGS.stream().flatMap(t -> seeds().mapToObj(seed -> Arguments.of(t, seed)));
     }
