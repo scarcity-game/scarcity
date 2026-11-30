@@ -167,7 +167,8 @@ export const log: LogEntry[] = [snapshot, ...throwEntries, walk, walkOn, bite, i
 
 /** A second game holding only `area`: its game page lists the one area. */
 export const SOLO_GAME = 'game:00000000-0000-4000-8000-000000000002';
-export const soloGame = { id: SOLO_GAME, resourceKind: 'game', version: 1, children: [AREA], name: 'Solo area' };
+// The signed-in user made it, so its page offers them "Abandon game" (#572).
+export const soloGame = { id: SOLO_GAME, resourceKind: 'game', version: 1, children: [AREA], name: 'Solo area', status: 'open', owner: USER.id };
 
 // A dive level as world generates it (#311): libs/world-seed `Levels.make(1, new SplittableRandom(311))`, rounded to
 // mm. Squares of 0.8 m with rooms and corridors in a 24 x 18 m box; the diver on the stairs up, the stairs down, a mouse.

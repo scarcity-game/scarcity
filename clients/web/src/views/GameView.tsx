@@ -7,6 +7,7 @@ import { getResource } from '../resources/worldApi.ts';
 import { findFollowedArea } from '../resources/followedArea.ts';
 import { areaPath, segmentToId } from '../resources/routeIds.ts';
 import { AreaListPanel } from './AreaListPanel.tsx';
+import { GameStatusPanel } from './GameStatusPanel.tsx';
 import { resourceName } from './GamesView.tsx';
 import { NotFoundView } from './NotFoundView.tsx';
 
@@ -19,6 +20,7 @@ export function GameView() {
 
 interface GameAreas {
   game: Resource | null;
+  setGame: (game: Resource) => void;
   error: string | null;
   followed: ListedResource | null;
 }
@@ -41,7 +43,7 @@ function useLoadedGame(gameId: string, setError: SetError) {
     return () => controller.abort();
   }, [authRequest, gameId, setError]);
 
-  return game;
+  return [game, setGame] as const;
 }
 
 // With several areas, go where the game's player (or npc) is. It may be between areas
@@ -79,9 +81,9 @@ function useFollowedArea(gameId: string, areaCount: number | null, setError: Set
 
 function useGameAreas(gameId: string): GameAreas {
   const [error, setError] = useState<string | null>(null);
-  const game = useLoadedGame(gameId, setError);
+  const [game, setGame] = useLoadedGame(gameId, setError);
   const followed = useFollowedArea(gameId, game ? game.children.length : null, setError);
-  return { game, error, followed };
+  return { game, setGame, error, followed };
 }
 
 // With several areas the list shows while the followed one is looked for; with one there is
@@ -117,7 +119,7 @@ function AreaStatus({
 }
 
 function GameLoaded({ gameId }: { gameId: string }) {
-  const { game, error, followed } = useGameAreas(gameId);
+  const { game, setGame, error, followed } = useGameAreas(gameId);
 
   if (followed) return <Navigate to={areaPath(gameId, followed.id)} replace />;
 
@@ -127,6 +129,7 @@ function GameLoaded({ gameId }: { gameId: string }) {
       <p>
         <Link to="/games">All games</Link>
       </p>
+      {game && <GameStatusPanel game={game} onAbandoned={setGame} />}
       <AreaStatus gameId={gameId} game={game} error={error} />
     </>
   );

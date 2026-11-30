@@ -122,8 +122,8 @@ public final class ArenaGame {
     }
 
     /**
-     * An arena with {@code options}, watched by the user {@code sub}. {@code rng} draws the game's seed
-     * ({@code build} the server's git sha), the dens' spots ({@code den[i].x}, {@code den[i].y}, every
+     * An arena with {@code options}, made and watched by the user {@code sub}, its owner. {@code rng} draws the
+     * game's seed ({@code build} the server's git sha), the dens' spots ({@code den[i].x}, {@code den[i].y}, every
      * spot tried) and the ids.
      *
      * @throws IllegalStateException if a den finds no spot in {@link #DEN_ATTEMPTS}
@@ -143,7 +143,7 @@ public final class ArenaGame {
         }
         String spectatorId = Ids.newId(ResourceKind.ENTITY, rng);
         Entity spectator = TestArea.load(SPECTATOR).withPosition(middle).withController(watcher).withId(spectatorId);
-        Game game = new Game("Arena", GameSeed.draw(rng, build)).withFactions(factions(options));
+        Game game = new Game("Arena", GameSeed.draw(rng, build)).withFactions(factions(options)).withOwner(sub);
         Area area = new Area("Arena", 0.0, 0, new Turn(spectatorId, watcher, 0.0), List.of());
         List<Entity> walls = Rooms.regular(SIDES, RADIUS, MIDDLE, Rooms.THICKNESS).stream()
                 .map(w -> w.<Entity>withId(Ids.newId(ResourceKind.ENTITY, rng))).toList();

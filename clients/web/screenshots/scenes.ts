@@ -147,6 +147,20 @@ async function soloGamePage(page: Page): Promise<void> {
   await page.getByRole('link', { name: 'Test room' }).waitFor();
 }
 
+// The owner's "Abandon game", asked to confirm (#572).
+async function abandonConfirm(page: Page): Promise<void> {
+  await soloGamePage(page);
+  await page.getByRole('button', { name: 'Abandon game' }).click();
+  await page.getByRole('group', { name: 'Abandon this game' }).waitFor();
+}
+
+// The owner's game once abandoned: closed, with no control left.
+async function abandoned(page: Page): Promise<void> {
+  await abandonConfirm(page);
+  await page.getByRole('button', { name: 'Abandon', exact: true }).click();
+  await page.getByText('Closed: abandoned by its owner').waitFor();
+}
+
 // The Messages panel's Game tab with its minimum level at 0: every entry shown (the default, 5, hides most).
 async function showEverything(page: Page): Promise<void> {
   await page.getByRole('combobox', { name: 'Minimum level, Game' }).selectOption('0');
@@ -284,6 +298,8 @@ export const scenes: Scene[] = [
   { name: 'area-list', show: areaList },
   { name: 'game-areas', show: gamePage },
   { name: 'game-one-area', show: soloGamePage },
+  { name: 'game-abandon-confirm', show: abandonConfirm },
+  { name: 'game-abandoned', show: abandoned },
   { name: 'area-list-all', show: areaListAll },
   { name: 'hover', show: (page) => mark(page, HUMANOID).hover() },
   { name: 'log-hover', show: hoverLog },

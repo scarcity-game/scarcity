@@ -112,6 +112,9 @@ export function reply(url: URL, method = 'GET'): Reply | null {
   if (method === 'POST' && pathname === '/api/world/intents') {
     return { status: 409, body: { error: 'the entity changed since the intent was made (ifVersion)' } };
   }
+  if (method === 'POST' && pathname === `/api/world/games/${encodeURIComponent(SOLO_GAME)}/abandon`) {
+    return ok({ ...soloGame, version: 2, status: 'closed', statusAt: '2026-11-29T21:00:00Z', closedBecause: 'abandoned' });
+  }
   if (pathname === '/api/auth/me') return ok(USER);
   if (pathname === '/api/world/games/profiles') return ok(profiles);
   if (pathname === '/api/world/log') return logReply(searchParams);

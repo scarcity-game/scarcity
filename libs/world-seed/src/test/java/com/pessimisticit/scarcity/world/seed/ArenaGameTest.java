@@ -104,6 +104,11 @@ class ArenaGameTest {
     }
 
     @Test
+    void theUserWhoMadeTheArenaOwnsIt() {
+        assertThat(make(1).game().owner()).isEqualTo(SUB);
+    }
+
+    @Test
     void everyResourceHasANewId() {
         ArenaGame.Arena a = make(1);
         ArenaGame.Arena b = make(2);

@@ -222,3 +222,9 @@ function httpErrorMessage(err: ApiError, unauthorized: string | undefined): stri
   if (err.title) return err.title;
   return `Something went wrong (HTTP ${err.status}). Please try again.`;
 }
+
+/** The world's `{"error": "…"}` of a refused request, else the client's usual wording. */
+export function worldErrorMessage(err: unknown): string {
+  const text = err instanceof ApiError ? err.problem?.error : undefined;
+  return typeof text === 'string' && text !== '' ? text : errorMessage(err);
+}

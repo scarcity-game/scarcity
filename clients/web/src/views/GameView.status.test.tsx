@@ -1,0 +1,102 @@
+import { fireEvent, screen, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ALICE, json, mockApi, storeTestSession } from '../test/mockApi.ts';
+import { renderAt } from '../test/renderAt.tsx';
+import { StubWebSocket } from '../test/stubWebSocket.ts';
+
+const U = (n: number) => `00000000-0000-4000-8000-0000000000${n}`;
+const GAME = `game:${U(31)}`;
+const AREA = `area:${U(32)}`;
+const enc = encodeURIComponent;
+const GAME_PATH = `/games/${U(31)}`;
+const ABANDON = `POST /api/world/games/${enc(GAME)}/abandon`;
+
+const area = { id: AREA, resourceKind: 'area', version: 1, children: [], name: 'Arena', time: 0 };
+
+function game(fields: Record<string, unknown> = {}) {
+  return { id: GAME, resourceKind: 'game', version: 2, children: [AREA], name: 'Arena', ...fields };
+}
+
+function serve(gameBody: Record<string, unknown>, abandon?: () => Response) {
+  return mockApi({
+    'GET /api/auth/me': () => json(200, ALICE),
+    [`GET /api/world/resources/${enc(GAME)}`]: () => json(200, gameBody),
+    [`GET /api/world/resources?type=area&game=${enc(GAME)}&size=50&page=0`]: () =>
+      json(200, { items: [area], page: 0, size: 50, total: 1 }),
+    ...(abandon ? { [ABANDON]: abandon } : {}),
+  });
+}
+
+function statusPanel() {
+  return screen.findByRole('region', { name: 'Game status' });
+}
+
+beforeEach(() => {
+  StubWebSocket.reset();
+  vi.stubGlobal('WebSocket', StubWebSocket);
+  vi.spyOn(console, 'debug').mockImplementation(() => {});
+  storeTestSession({ token: 'jwt-alice' });
+});
+afterEach(() => vi.unstubAllGlobals());
+
+describe('the game page shows the game status', () => {
+  it('reads a game without a status as open, and offers no abandon to someone else', async () => {
+    serve(game({ owner: 'someone-else' }));
+    renderAt(GAME_PATH);
+    const panel = await statusPanel();
+    expect(panel).toHaveTextContent('Status: Open');
+    expect(within(panel).queryByRole('button', { name: 'Abandon game' })).toBeNull();
+  });
+
+  it('says why a closed game was closed', async () => {
+    serve(game({ status: 'closed', closedBecause: 'idle', owner: ALICE.id }));
+    renderAt(GAME_PATH);
+    const panel = await statusPanel();
+    expect(panel).toHaveTextContent('Status: Closed: nobody played it for 30 days');
+    expect(within(panel).queryByRole('button', { name: 'Abandon game' })).toBeNull();
+  });
+});
+
+describe('the owner abandons their game', () => {
+  it('asks first, and Cancel posts nothing', async () => {
+    const api = serve(game({ status: 'open', owner: ALICE.id }));
+    renderAt(GAME_PATH);
+    const panel = await statusPanel();
+    expect(panel).toHaveTextContent('You made this game');
+    fireEvent.click(within(panel).getByRole('button', { name: 'Abandon game' }));
+    const confirm = within(panel).getByRole('group', { name: 'Abandon this game' });
+    expect(confirm).toHaveTextContent('nobody can play it again');
+    fireEvent.click(within(confirm).getByRole('button', { name: 'Cancel' }));
+    expect(within(panel).getByRole('button', { name: 'Abandon game' })).toBeInTheDocument();
+    expect(api.requests.filter((r) => r.method === 'POST')).toHaveLength(0);
+  });
+
+  it('closes the game and shows it closed', async () => {
+    const closed = game({
+      version: 3,
+      status: 'closed',
+      closedBecause: 'abandoned',
+      owner: ALICE.id,
+    });
+    const api = serve(game({ status: 'idle', owner: ALICE.id }), () => json(200, closed));
+    renderAt(GAME_PATH);
+    const panel = await statusPanel();
+    expect(panel).toHaveTextContent('Status: Idle');
+    fireEvent.click(within(panel).getByRole('button', { name: 'Abandon game' }));
+    fireEvent.click(within(panel).getByRole('button', { name: 'Abandon' }));
+    expect(await within(panel).findByText('Closed: abandoned by its owner')).toBeInTheDocument();
+    expect(within(panel).queryByRole('button', { name: /Abandon/ })).toBeNull();
+    const post = api.requests.find((r) => r.method === 'POST');
+    expect(post?.headers.get('Authorization')).toBe('Bearer jwt-alice');
+  });
+
+  it("shows the server's refusal and keeps the control", async () => {
+    serve(game({ owner: ALICE.id }), () => json(409, { error: `${GAME} is already over` }));
+    renderAt(GAME_PATH);
+    const panel = await statusPanel();
+    fireEvent.click(within(panel).getByRole('button', { name: 'Abandon game' }));
+    fireEvent.click(within(panel).getByRole('button', { name: 'Abandon' }));
+    expect(await within(panel).findByRole('alert')).toHaveTextContent('already over');
+    expect(within(panel).getByRole('button', { name: 'Abandon' })).toBeEnabled();
+  });
+});

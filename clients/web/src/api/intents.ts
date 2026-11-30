@@ -1,5 +1,5 @@
 // Intents (`docs/actions.md` "Intents"): a controller's choice of the next action for its resource.
-import { ApiError, errorMessage } from './client.ts';
+import { worldErrorMessage } from './client.ts';
 import type { Request } from '../resources/worldApi.ts';
 
 /** The 200 answer: the area, its game time, the log head, and the entity's version after the advance. */
@@ -38,6 +38,5 @@ export function postStep(
 
 /** The server's `{"error": "…"}` of a refused intent, else the client's usual wording. */
 export function intentErrorMessage(err: unknown): string {
-  const text = err instanceof ApiError ? err.problem?.error : undefined;
-  return typeof text === 'string' && text !== '' ? text : errorMessage(err);
+  return worldErrorMessage(err);
 }

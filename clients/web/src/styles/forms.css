@@ -61,3 +61,36 @@
   border-radius: 0.25rem;
   text-decoration: none;
 }
+
+.game-status {
+  margin-bottom: 1rem;
+}
+
+.game-status button {
+  font: inherit;
+  padding: 0.25rem 1rem;
+}
+
+.abandon-confirm {
+  max-width: 32rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #c62828;
+  border-radius: 0.25rem;
+}
+
+.abandon-confirm p {
+  margin-top: 0;
+}
+
+.game-status button.danger {
+  color: #fff;
+  background: #c62828;
+  border: 1px solid #c62828;
+  border-radius: 0.25rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  .abandon-confirm {
+    border-color: #ff8a80;
+  }
+}
