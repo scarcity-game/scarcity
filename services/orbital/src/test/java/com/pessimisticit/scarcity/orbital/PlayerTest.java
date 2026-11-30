@@ -171,6 +171,16 @@ class PlayerTest {
     }
 
     @Test
+    void throwAimsAtTheNearestPillar() throws IOException {
+        String near = "entity:00000000-0000-4000-8000-000000000099";
+        stubWorld.entity(near, 1, StubWorld.PILLAR_STATE.replace("\"x\":5.0,\"y\":4.0", "\"x\":7.0,\"y\":4.5"));
+        stubWorld.children(StubWorld.AREA, List.of(StubWorld.ORBITER, StubWorld.PILLAR, near));
+        assertThat(turn(player(Map.of("throw", 1.0)))).isEqualTo(Outcome.OK);
+        assertThat(lastIntent().path("actionSpec").path("params").path("at").toString())
+                .isEqualTo("{\"x\":7.0,\"y\":4.5}");
+    }
+
+    @Test
     void aBusyEntityIsLeftAlone() {
         stubWorld.entity(StubWorld.ORBITER, 3, BUSY_ORBITER);
         assertThat(turn(player(Fixtures.WEIGHTS))).isEqualTo(Outcome.STALE);
@@ -236,7 +246,7 @@ class PlayerTest {
         JsonNode reported = lastIntent().path("reported");
         assertThat(reported.path("fallback").path("reason").asText()).isEqualTo("no feasible choice");
         assertThat(reported.path("considered").path("throw").path("infeasible").asText())
-                .isEqualTo("target " + StubWorld.PILLAR + " not in " + StubWorld.AREA);
+                .isEqualTo("no pillar in " + StubWorld.AREA);
         assertThat(count(Outcome.FALLBACK)).isEqualTo(2.0);
         assertThat(count(Outcome.UNAVAILABLE)).isZero();
         assertThat(player.lastAccepted()).isPresent();

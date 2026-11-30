@@ -3,7 +3,6 @@ package com.pessimisticit.scarcity.orbital;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.pessimisticit.scarcity.controller.ControllerProperties;
-import com.pessimisticit.scarcity.controller.StubWorld;
 import java.time.Duration;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
@@ -36,9 +35,12 @@ class OrbitalPropertiesTest {
             assertThat(ctx).hasNotFailed();
             ControllerProperties props = ctx.getBean(ControllerProperties.class);
             assertThat(props.principal()).isEqualTo("orbital");
-            assertThat(ctx.getBean(OrbitalProperties.class).waitSettings().duration()).isEqualTo(1.0);
+            OrbitalProperties orbital = ctx.getBean(OrbitalProperties.class);
+            assertThat(orbital.waitSettings().duration()).isEqualTo(1.0);
+            assertThat(orbital.maxTime()).isEqualTo(8 * 3600.0);
+            assertThat(orbital.throwSettings().targetPrototype()).isEqualTo("pillar");
             assertThat(props.think()).isEqualTo(Duration.ofSeconds(1));
-            assertThat(props.area()).isEqualTo(StubWorld.AREA);
+            assertThat(props.area()).as("the turn feed").isNull();
             assertThat(props.subscriptionsUrl().toString()).isEqualTo("ws://localhost:8080/api/subscriptions/ws");
             assertThat(props.toString()).contains("apiKey=<hidden>").doesNotContain(Fixtures.KEY);
         });
@@ -57,7 +59,8 @@ class OrbitalPropertiesTest {
             {"orbital.wait.duration=-1", "waitSettings.duration"},
             {"orbital.throw.spread=-0.1", "throwSettings.spread"},
             {"orbital.throw.recovery=0", "throwSettings.recovery"},
-            {"orbital.throw.target=pillar", "throwSettings.target"},
+            {"orbital.throw.target-prototype=", "throwSettings.targetPrototype"},
+            {"orbital.max-time=0", "maxTime"},
             {"controller.area=entity:x", "area"},
             {"controller.think=-1s", "think"},
             {"controller.reconnect=0s", "reconnect"},

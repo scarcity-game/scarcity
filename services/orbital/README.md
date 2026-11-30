@@ -1,10 +1,11 @@
 # orbital
 
-Plays the test area's orbiter, the way a player would. It gets a token from
+Plays the orbiters, the way a player would: the test area's, and the one in
+every orbiter game a user makes (#576), until game time 8 hours, when it stops. It gets a token from
 auth with its API key and keeps a WebSocket open to subscriptions. When the
 game says the orbiter is the active entity, it waits a moment and reads the orbiter from
 world. Then it draws one of the orbiter's actions by weight (step round the
-orbit, wait, or throw a pebble at the pillar) and posts it as an intent. It
+orbit, wait, or throw a pebble at the nearest pillar) and posts it as an intent. It
 never acts unless it has been told it is its turn.
 
 Its draws are logged on world's `intent` entries (`reported`), so the log shows

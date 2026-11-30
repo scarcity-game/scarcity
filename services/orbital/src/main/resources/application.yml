@@ -42,9 +42,9 @@ controller:
   world-url: ${WORLD_URL:http://localhost:8080}
   # The subscriptions WebSocket. k8s: ws://subscriptions:8080/api/subscriptions/ws
   subscriptions-url: ${SUBSCRIPTIONS_URL:ws://localhost:8080/api/subscriptions/ws}
-  # The area subscribed to. Its turns come for every entity whose controller is
-  # {"kind":"service","principal":"orbital"}.
-  area: ${ORBITAL_AREA:area:00000000-0000-4000-8000-000000000002}
+  # No area: the turn feed, so orbital plays the orbiter of every orbiter game (#576) and of the test
+  # area: every entity whose controller is {"kind":"service","principal":"orbital"}.
+  area: ${ORBITAL_AREA:}
   # The wait between being told a turn has come and acting on it.
   think: ${ORBITAL_THINK:1s}
   # The WebSocket's reconnect wait: doubles from reconnect up to reconnect-max.
@@ -61,6 +61,8 @@ controller:
     throw: 1.0
 
 orbital:
+  # A turn at this game time (seconds) or later gets no intent: the orbiter stops, 8 game hours in (#576).
+  max-time: ${ORBITAL_MAX_TIME:28800}
   # step: to the next point on a circle, `arc` further round from the entity's actual angle.
   step:
     position: {x: 5.0, y: 4.0}
@@ -68,9 +70,9 @@ orbital:
     arc: 0.5
   wait:
     duration: 1.0
-  # throw: at the target's current position.
+  # throw: at the current position of the nearest entity of the target prototype.
   throw:
-    target: entity:00000000-0000-4000-8000-000000000003
+    target-prototype: pillar
     spread: 0.2
     recovery: 2.0
     # The projectile's params (docs/action-types.md, `throw`), read with world-model.

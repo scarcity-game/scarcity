@@ -6,11 +6,13 @@ import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.Controller;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Game;
+import com.pessimisticit.scarcity.world.seed.TestArea;
 import com.pessimisticit.scarcity.world.seed.WorldIds;
 import java.net.URI;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.util.List;
+import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
@@ -30,13 +32,24 @@ class GameApiTest extends WorldTest {
                 .containsExactly("goblin/goblin", "wild-dog/beast");
     }
 
+    /**
+     * The area's turn queue, the active entity first. Everyone in a new game is idle since 0, so the queue takes them
+     * in id order (docs/actions.md, "Turns"), and the ids are new: the npc the game is about is not always first.
+     */
+    private static List<String> queued(Area area) {
+        return Stream.concat(Stream.of(area.activeEntity()), area.pending().stream())
+                .map(t -> t.entity()).toList();
+    }
+
     @Test
-    void theProfilesListTheDiveWithNoOptions() throws Exception {
+    void theProfilesListTheDiveAndTheOrbiterWithNoOptions() throws Exception {
         JsonNode profiles = json(get(port, "/api/world/games/profiles", TestSupport.validToken())).path("profiles");
         assertThat(StreamSupport.stream(profiles.spliterator(), false).map(p -> p.path("name").asText()))
-                .containsExactly("arena", "dive");
-        assertThat(profiles.path(1).path("options").isObject()).isTrue();
-        assertThat(profiles.path(1).path("options").isEmpty()).isTrue();
+                .containsExactly("arena", "dive", "orbiter");
+        for (int i : new int[] {1, 2}) {
+            assertThat(profiles.path(i).path("options").isObject()).isTrue();
+            assertThat(profiles.path(i).path("options").isEmpty()).isTrue();
+        }
     }
 
     @Test
@@ -53,7 +66,7 @@ class GameApiTest extends WorldTest {
         assertThat(game.seed()).isNotNull();
         Area area = (Area) resource(areaId);
         assertThat(area.depth()).isZero();
-        assertThat(area.activeEntity().entity()).isEqualTo(made.path("entity").asText());
+        assertThat(queued(area)).contains(made.path("entity").asText());
         Entity diver = entity(made.path("entity").asText());
         assertThat(diver.prototype()).isEqualTo("diver");
         assertThat(diver.controller()).isEqualTo(new Controller.Service("diver"));
@@ -63,6 +76,25 @@ class GameApiTest extends WorldTest {
                 .path("entries").path(0);
         assertThat(first.path("kind").asText()).isEqualTo("snapshot");
         assertThat(first.has("generation")).isTrue();
+    }
+
+    @Test
+    void anOrbiterGameIsACopyOfTheTestAreaForItsOwnerWithTheOrbiterUp() throws Exception {
+        HttpResponse<String> r = postGame("{\"profile\":\"orbiter\",\"options\":{}}", TestSupport.userToken(SUB));
+        assertThat(r.statusCode()).as(r.body()).isEqualTo(201);
+        JsonNode made = json(r);
+        assertThat(((Game) resource(made.path("game").asText())).ownedBy(SUB)).isTrue();
+        Area area = (Area) resource(made.path("area").asText());
+        assertThat(area.id()).isNotEqualTo(WorldIds.AREA);
+        assertThat(area.time()).isZero();
+        Entity orbiter = entity(made.path("entity").asText());
+        assertThat(queued(area)).contains(orbiter.id());
+        assertThat(orbiter.prototype()).isEqualTo("orbiter");
+        assertThat(orbiter.controller()).isEqualTo(new Controller.Service("orbital"));
+        assertThat(area.children()).hasSize(2 + TestArea.MICE.size() + TestArea.walls().size())
+                .doesNotContain(WorldIds.ORBITER, WorldIds.PILLAR);
+        assertThat(postGame("{\"profile\":\"orbiter\",\"options\":[]}", TestSupport.userToken(SUB)).statusCode())
+                .isEqualTo(400);
     }
 
     @Test

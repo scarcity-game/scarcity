@@ -13,7 +13,7 @@ export interface ArenaOptions {
   maxDensPerMob: number;
 }
 
-/** A profile as the server lists it; the form knows `arena` and `dive` and leaves out any other. */
+/** A profile as the server lists it; the form knows `arena`, `dive` and `orbiter` and leaves out any other. */
 export interface Profile {
   name: string;
   options: unknown;
@@ -30,10 +30,21 @@ export interface DiveProfile extends Profile {
   options: Record<string, never>;
 }
 
-export type KnownProfile = ArenaProfile | DiveProfile;
+/** An orbiter game (#576): the test room, its orbiter played until 8 game hours; it has no options. */
+export interface OrbiterProfile extends Profile {
+  name: 'orbiter';
+  options: Record<string, never>;
+}
+
+/** A profile with no options: the server plays it, and its owner watches. */
+export type WatchProfile = DiveProfile | OrbiterProfile;
+
+export type KnownProfile = ArenaProfile | WatchProfile;
+
+const KNOWN: ReadonlySet<string> = new Set<KnownProfile['name']>(['arena', 'dive', 'orbiter']);
 
 export function isKnownProfile(profile: Profile): profile is KnownProfile {
-  return profile.name === 'arena' || profile.name === 'dive';
+  return KNOWN.has(profile.name);
 }
 
 export interface Den {

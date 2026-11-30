@@ -41,9 +41,15 @@ final class Fixtures {
                 1L, WEIGHTS, null);
     }
 
+    /** orbital's settings as application.yml has them, but for {@code maxTime}. */
+    static OrbitalProperties properties(double maxTime) {
+        return new OrbitalProperties(ORBIT, new WaitSettings(1.0), new ThrowSettings("pillar", 0.2, 2.0, PROJECTILE),
+                maxTime);
+    }
+
     static List<Choice> choices() {
         return List.of(new StepChoice(ORBIT), new WaitChoice(new WaitSettings(1.0)),
-                new ThrowChoice(new ThrowSettings(StubWorld.PILLAR, 0.2, 2.0, PROJECTILE)));
+                new ThrowChoice(new ThrowSettings("pillar", 0.2, 2.0, PROJECTILE)));
     }
 
     static ServiceToken token(String url, String key, Clock clock) {
