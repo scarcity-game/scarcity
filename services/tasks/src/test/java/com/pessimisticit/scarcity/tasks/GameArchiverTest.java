@@ -104,8 +104,8 @@ class GameArchiverTest extends TasksDbTest {
         // Archived, then one per area deleted.
         assertThat(archived.version()).isEqualTo(closedVersion + 3);
         assertGone(dive);
-        // An open game is left as it was.
-        assertThat(rows("resources", open.areas())).isEqualTo(6);
+        // An open game is left as it was: each area, its cell, entity and item.
+        assertThat(rows("resources", open.areas())).isEqualTo(8);
         assertThat(rows("area_log", open.areas())).isEqualTo(2);
 
         assertThat(gameArchiver.run()).isEqualTo(new Task.Outcome(0, 0));
@@ -117,7 +117,7 @@ class GameArchiverTest extends TasksDbTest {
         closedFor(played, gameArchiveProperties.unplayedGrace().plusMinutes(1));
         assertThat(gameArchiver.run()).isEqualTo(new Task.Outcome(0, 0));
         assertThat(read(played.game()).status()).isEqualTo(GameStatus.CLOSED);
-        assertThat(rows("resources", played.areas())).isEqualTo(6);
+        assertThat(rows("resources", played.areas())).isEqualTo(8);
 
         empty();
         Made old = game(USER);
