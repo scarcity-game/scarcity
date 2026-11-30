@@ -9,6 +9,7 @@ const GAME = `game:${U(31)}`;
 const AREA = `area:${U(32)}`;
 const enc = encodeURIComponent;
 const GAME_PATH = `/games/${U(31)}`;
+const MINE = { sub: ALICE.id, username: ALICE.username };
 const ABANDON = `POST /api/world/games/${enc(GAME)}/abandon`;
 
 const area = { id: AREA, resourceKind: 'area', version: 1, children: [], name: 'Arena', time: 0 };
@@ -41,15 +42,15 @@ afterEach(() => vi.unstubAllGlobals());
 
 describe('the game page shows the game status', () => {
   it('reads a game without a status as open, and offers no abandon to someone else', async () => {
-    serve(game({ owner: 'someone-else' }));
+    serve(game({ owner: { sub: 'someone-else', username: 'bob' } }));
     renderAt(GAME_PATH);
     const panel = await statusPanel();
-    expect(panel).toHaveTextContent('Status: Open');
+    expect(panel).toHaveTextContent('Status: Open · Made by bob');
     expect(within(panel).queryByRole('button', { name: 'Abandon game' })).toBeNull();
   });
 
   it('says why a closed game was closed', async () => {
-    serve(game({ status: 'closed', closedBecause: 'idle', owner: ALICE.id }));
+    serve(game({ status: 'closed', closedBecause: 'idle', owner: MINE }));
     renderAt(GAME_PATH);
     const panel = await statusPanel();
     expect(panel).toHaveTextContent('Status: Closed: nobody played it for 30 days');
@@ -59,10 +60,10 @@ describe('the game page shows the game status', () => {
 
 describe('the owner abandons their game', () => {
   it('asks first, and Cancel posts nothing', async () => {
-    const api = serve(game({ status: 'open', owner: ALICE.id }));
+    const api = serve(game({ status: 'open', owner: MINE }));
     renderAt(GAME_PATH);
     const panel = await statusPanel();
-    expect(panel).toHaveTextContent('You made this game');
+    expect(panel).toHaveTextContent('Made by you');
     fireEvent.click(within(panel).getByRole('button', { name: 'Abandon game' }));
     const confirm = within(panel).getByRole('group', { name: 'Abandon this game' });
     expect(confirm).toHaveTextContent('nobody can play it again');
@@ -76,9 +77,9 @@ describe('the owner abandons their game', () => {
       version: 3,
       status: 'closed',
       closedBecause: 'abandoned',
-      owner: ALICE.id,
+      owner: MINE,
     });
-    const api = serve(game({ status: 'idle', owner: ALICE.id }), () => json(200, closed));
+    const api = serve(game({ status: 'idle', owner: MINE }), () => json(200, closed));
     renderAt(GAME_PATH);
     const panel = await statusPanel();
     expect(panel).toHaveTextContent('Status: Idle');
@@ -91,7 +92,7 @@ describe('the owner abandons their game', () => {
   });
 
   it("shows the server's refusal and keeps the control", async () => {
-    serve(game({ owner: ALICE.id }), () => json(409, { error: `${GAME} is already over` }));
+    serve(game({ owner: MINE }), () => json(409, { error: `${GAME} is already over` }));
     renderAt(GAME_PATH);
     const panel = await statusPanel();
     fireEvent.click(within(panel).getByRole('button', { name: 'Abandon game' }));

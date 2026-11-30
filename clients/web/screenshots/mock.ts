@@ -1,7 +1,7 @@
 // A mocked backend for the browser: REST by route interception, the
 // subscriptions WebSocket by routeWebSocket, a session in sessionStorage.
 import type { BrowserContext, Page, Route, WebSocketRoute } from '@playwright/test';
-import { area, arenaOther, BATTLEFIELD, battlefield, battlefieldCells, battlefieldEntities, battlefieldLog, arenaOtherEntities, arenaYours, arenaYoursEntities, DIVE, dive, diveCells, diveEntities, entities, graveyard, graveyardEntities, roomCells, game, log as gameLog, SOLO_GAME, soloGame, USER } from './fixtures.ts';
+import { area, arenaOther, bobsGame, BATTLEFIELD, battlefield, battlefieldCells, battlefieldEntities, battlefieldLog, arenaOtherEntities, arenaYours, arenaYoursEntities, DIVE, dive, diveCells, diveEntities, entities, graveyard, graveyardEntities, roomCells, game, log as gameLog, SOLO_GAME, soloGame, USER } from './fixtures.ts';
 
 const profiles = {
   profiles: [
@@ -98,7 +98,7 @@ function arenaReply(id: string): Reply | null {
 
 function resourceReply(path: string, params: URLSearchParams): Reply | null {
   if (path === '/api/world/resources' && params.get('type') === 'area') return areaList(params);
-  if (path === '/api/world/resources') return listedPage([game]);
+  if (path === '/api/world/resources') return listedPage([game, soloGame, bobsGame]);
   const id = decodeURIComponent(path.slice('/api/world/resources/'.length));
   const solo = soloReply(id) ?? diveReply(id) ?? arenaReply(id);
   if (solo) return solo;

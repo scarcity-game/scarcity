@@ -87,7 +87,7 @@ export const entities = [
   entity(STAIRS, { ...stairsState, to: DIVE_STAIRS }),
 ];
 
-export const game = { id: GAME, resourceKind: 'game', version: 2, children: [AREA], name: 'Test area', seed: 332,
+export const game = { id: GAME, resourceKind: 'game', version: 2, children: [AREA], name: 'Test area', seed: 332, status: 'open',
   // A game maps each wall material to the pattern every area of it draws it with (docs/resources.md "Materials").
   materialPatterns: { granite: 'setts', oak: 'timber', steel: 'carved', brick: 'brick' } };
 export const area = {
@@ -168,7 +168,9 @@ export const log: LogEntry[] = [snapshot, ...throwEntries, walk, walkOn, bite, i
 /** A second game holding only `area`: its game page lists the one area. */
 export const SOLO_GAME = 'game:00000000-0000-4000-8000-000000000002';
 // The signed-in user made it, so its page offers them "Abandon game" (#572).
-export const soloGame = { id: SOLO_GAME, resourceKind: 'game', version: 1, children: [AREA], name: 'Solo area', status: 'open', owner: USER.id };
+export const soloGame = { id: SOLO_GAME, resourceKind: 'game', version: 1, children: [AREA], name: 'Solo area', status: 'open', owner: { sub: USER.id, username: USER.username } };
+/** Someone else's arena, abandoned: the games list shows a closed game and its owner. */
+export const bobsGame = { id: 'game:00000000-0000-4000-8000-000000000003', resourceKind: 'game', version: 4, children: [AREA], name: 'Arena', status: 'closed', statusAt: '2026-11-28T18:00:00Z', closedBecause: 'abandoned', owner: { sub: '0d6f0c1e-2222-4c2e-9a77-000000000002', username: 'bob' } };
 
 // A dive level as world generates it (#311): libs/world-seed `Levels.make(1, new SplittableRandom(311))`, rounded to
 // mm. Squares of 0.8 m with rooms and corridors in a 24 x 18 m box; the diver on the stairs up, the stairs down, a mouse.

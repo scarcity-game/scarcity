@@ -94,3 +94,15 @@
     border-color: #ff8a80;
   }
 }
+
+.game-status-tag {
+  padding: 0 0.4rem;
+  border: 1px solid currentColor;
+  border-radius: 0.25rem;
+  font-size: 0.85em;
+}
+
+.game-status-closed,
+.game-status-archived {
+  opacity: 0.7;
+}

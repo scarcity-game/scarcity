@@ -3,6 +3,7 @@ package com.pessimisticit.scarcity.world;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.pessimisticit.scarcity.world.model.Controller;
 import com.pessimisticit.scarcity.world.model.Entity;
+import com.pessimisticit.scarcity.world.model.Owner;
 import com.pessimisticit.scarcity.world.model.Prototypes;
 import com.pessimisticit.scarcity.world.model.WorldJson;
 import com.pessimisticit.scarcity.world.model.WorldJsonException;
@@ -10,6 +11,7 @@ import com.pessimisticit.scarcity.world.seed.ArenaGame;
 import java.net.URI;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -71,7 +73,8 @@ public class GameController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<?> create(@RequestBody JsonNode body, Authentication auth) {
         GameRequest request = WorldJson.fromJson(body, GameRequest.class, "game");
-        if (!(Callers.of(auth) instanceof Controller.User user)) {
+        Optional<Owner> owner = Callers.owner(auth);
+        if (owner.isEmpty()) {
             return error(HttpStatus.FORBIDDEN, "only a user may make a game");
         }
         if (!ArenaGame.PROFILE.equals(request.profile())) {
@@ -79,7 +82,7 @@ public class GameController {
                     + List.of(ArenaGame.PROFILE), "profile", null);
         }
         ArenaGame.Options options = WorldJson.fromJson(request.options(), ArenaGame.Options.class, "options");
-        Games.Made made = games.arena(options, user.sub());
+        Games.Made made = games.arena(options, owner.get());
         return ResponseEntity.created(URI.create(PREFIX + "resources/" + made.game()))
                 .contentType(MediaType.APPLICATION_JSON).body(made);
     }

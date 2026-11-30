@@ -321,7 +321,7 @@ with a weight above 0, the same weights in the same order as without bedrock (it
 | `status` | `open`, `idle`, `closed` or `archived` ("Game status", below); a new game is `open` |
 | `statusAt` | the wall time (ISO 8601, UTC) the status was set; absent: `open` since the game was made |
 | `closedBecause` | a `closed` or `archived` game only: `abandoned`, `won`, `died` or `idle` |
-| `owner` | the `sub` of the user who made the game (`POST /games`, below; #572); absent on a game a seeder or a service made |
+| `owner` | the user who made the game (`POST /games`, below; #572): `{"sub", "username"}`, from their token then (a list names the owner without asking auth); absent on a game a seeder or a service made |
 
 ```json
 {"resourceKind": "game", "id": "game:…", "version": 2, "children": ["area:…"],
@@ -361,7 +361,7 @@ A game's `status` (#503, part of #500) says whether it can be played:
 - **Its owner abandons it** (#572): `POST /api/world/games/<game id>/abandon`
   (no body) closes an `open` or `idle` game with `closedBecause: abandoned`,
   under the same lock as the sweep, deletes its turns from the outbox, and
-  answers **200** with the game as it now is. Anyone but the `owner` (another
+  answers **200** with the game as it now is. Anyone but the `owner.sub` (another
   user, a service principal, anyone on a game with no owner) is a **403**, a
   game already `closed` or `archived` a **409**, an unknown one a **404**,
   each `{"error"}`, and nothing is written.

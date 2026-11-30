@@ -139,7 +139,8 @@ class GameStatusApiTest extends WorldTest {
     void theUserWhoMadeAGameOwnsIt() throws Exception {
         Arena arena = arena();
         JsonNode game = json(get(port, "/api/world/resources/" + arena.game(), TestSupport.validToken()));
-        assertThat(game.path("owner").asText()).isEqualTo(SUB);
+        assertThat(game.path("owner").path("sub").asText()).isEqualTo(SUB);
+        assertThat(game.path("owner").path("username").asText()).isEqualTo("tester");
         assertThat(game(arena.game()).ownedBy(SUB)).isTrue();
     }
 

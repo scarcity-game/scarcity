@@ -3,39 +3,9 @@ import { abandonGame } from '../api/games.ts';
 import { worldErrorMessage } from '../api/client.ts';
 import { useAuth } from '../auth/AuthProvider.tsx';
 import type { Resource } from '../resources/cache.ts';
+import { isPlayable, ownedBy, ownerText, statusText } from './gameFacts.ts';
 
-// A game's status (`docs/resources.md`, "Game status"), and its owner's control to abandon it (#572).
-
-const STATUS_LABELS: Record<string, string> = {
-  open: 'Open',
-  idle: 'Idle',
-  closed: 'Closed',
-  archived: 'Archived',
-};
-
-const CLOSED_BECAUSE: Record<string, string> = {
-  abandoned: 'abandoned by its owner',
-  won: 'won',
-  died: 'everyone in it died',
-  idle: 'nobody played it for 30 days',
-};
-
-/** A game without a status is open, as the server reads it. */
-export function gameStatus(game: Resource): string {
-  return typeof game.status === 'string' ? game.status : 'open';
-}
-
-function isPlayable(game: Resource): boolean {
-  const status = gameStatus(game);
-  return status === 'open' || status === 'idle';
-}
-
-function statusText(game: Resource): string {
-  const label = STATUS_LABELS[gameStatus(game)] ?? gameStatus(game);
-  const because = typeof game.closedBecause === 'string' ? game.closedBecause : null;
-  if (because === null) return label;
-  return `${label}: ${CLOSED_BECAUSE[because] ?? because}`;
-}
+// A game's status (`docs/resources.md`, "Game status"), its owner, and the owner's control to abandon it (#572).
 
 interface Abandon {
   confirming: boolean;
@@ -125,12 +95,13 @@ export function GameStatusPanel({
   onAbandoned: (game: Resource) => void;
 }) {
   const { user } = useAuth();
-  const owned = user !== null && game.owner === user.id;
+  const owned = ownedBy(game, user?.id);
+  const madeBy = ownerText(game, user?.id);
   return (
     <section className="game-status" aria-label="Game status">
       <p>
         Status: <strong>{statusText(game)}</strong>
-        {owned && <span className="game-owner"> · You made this game</span>}
+        {madeBy && <span className="game-owner"> · {madeBy}</span>}
       </p>
       {owned && isPlayable(game) && <AbandonControl game={game} onAbandoned={onAbandoned} />}
     </section>
