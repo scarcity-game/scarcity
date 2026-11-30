@@ -4,6 +4,8 @@ package com.pessimisticit.scarcity.controller;
 public enum Outcome {
     /** world accepted the intent. */
     OK("ok"),
+    /** A {@link TurnGate} rested the turn: nothing was posted, by choice. */
+    RESTING("resting"),
     /** The entity has moved on since the turn frame (a newer version, or busy); nothing was posted. */
     STALE("stale"),
     /** 409: the entity changed, or is no longer up, since it was read. */

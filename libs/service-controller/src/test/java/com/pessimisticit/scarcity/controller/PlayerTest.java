@@ -15,6 +15,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.SplittableRandom;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -47,6 +48,10 @@ class PlayerTest {
 
     /** A scurry like microbe's (a clear 1 m step on a drawn heading) and a wait, weighted 3:1. */
     private Player player(long seed) {
+        return player(seed, turn -> Optional.empty());
+    }
+
+    private Player player(long seed, TurnGate turnGate) {
         SplittableRandom rng = new SplittableRandom(seed);
         Choice scurry = new Choice() {
             @Override
@@ -74,7 +79,7 @@ class PlayerTest {
         TestClock clock = new TestClock();
         World world = new World(RestClient.builder(), props, new ServiceToken(RestClient.builder(), props, clock));
         Chooser chooser = new Chooser(List.of(scurry, wait), Map.of("step", 3.0, "wait", 1.0), rng);
-        return new Player(world, chooser, props, clock, new SimpleMeterRegistry());
+        return new Player(world, chooser, props, clock, new SimpleMeterRegistry(), turnGate);
     }
 
     /** Puts {@code entity} in the stub's area as {@code id} (its JSON without the keys the stub adds). */
@@ -97,6 +102,19 @@ class PlayerTest {
 
     private JsonNode lastIntent() {
         return JSON.readTree(stubWorld.posts().getLast().body());
+    }
+
+    @Test
+    void aTurnTheGateRestsReadsAndPostsNothing() {
+        mouse(A, 2.0, 2.0);
+        stubWorld.intents(body -> Answer.ok(StubWorld.ACCEPTED));
+        Player player = player(3, turn -> Optional.of("resting at the last depth"));
+        int reads = stubWorld.worldRequests().size();
+
+        assertThat(player.turn(stubWorld.turn(A))).isEqualTo(Outcome.RESTING);
+        assertThat(stubWorld.posts()).isEmpty();
+        assertThat(stubWorld.worldRequests()).hasSize(reads);
+        assertThat(player.lastAccepted()).isEmpty();
     }
 
     @Test

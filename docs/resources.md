@@ -382,7 +382,8 @@ token a **401**) makes a game from a **profile**, with new ids throughout
 The caller is the game's `owner` ("Game status"). It answers **201** with
 `Location: /api/world/resources/<game id>` and
 `{"game": "game:…", "area": "area:…", "entity": "entity:…"}`, `entity` being the
-caller's own in the area. An unknown profile, options that don't fit it, an
+caller's own in the area (the arena's spectator), or the one the game is about
+(the dive's diver). An unknown profile, options that don't fit it, an
 unknown key or a body that isn't JSON is a **400** `{"error"}`, and nothing is
 written. `GET /api/world/games/profiles` lists the profiles and what their
 options may be, so a client doesn't hard-code them:
@@ -391,8 +392,18 @@ options may be, so a client doesn't hard-code them:
 {"profiles": [{"name": "arena", "options": {
   "mobs": [{"prototype": "goblin", "name": "goblin", "faction": "goblin"},
            {"prototype": "wild-dog", "name": "wild dog", "faction": "beast"}],
-  "maxDensPerMob": 4}}]}
+  "maxDensPerMob": 4}},
+  {"name": "dive", "options": {}}]}
 ```
+
+**A dive** (#504; `libs/world-seed` `DiveGame.make`) is a dive game of the
+caller's own, made as the seeded one is but with new ids: depth 0 generated as
+a crossing makes a level (its log begins with its `snapshot`), the diver on its
+stairs up and up from time 0, played by the `diver` service, the mouse pending.
+Its `options` must be `{}`. world publishes a reload for the area, so the turn
+feed hands the diver its first turn. The diver stops at its last depth
+(`diver.max-depth`, 100): it posts nothing more, and the level stands still
+until the owner abandons the game or the sweep closes it ("Game status").
 
 **The arena** (#449, #455; `libs/world-seed` `ArenaGame`) is one room, a
 regular 12-gon of circumradius 20 m (about 39 m across) standing on a side,

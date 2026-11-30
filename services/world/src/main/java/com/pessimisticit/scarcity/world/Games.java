@@ -4,6 +4,8 @@ import com.pessimisticit.scarcity.resourcemodel.ResourceStore;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Owner;
 import com.pessimisticit.scarcity.world.seed.ArenaGame;
+import com.pessimisticit.scarcity.world.seed.DiveGame;
+import java.util.List;
 import java.util.random.RandomGenerator;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -24,10 +26,12 @@ class Games {
     private final AreaAdvance areaAdvance;
     private final RandomGenerator rng;
     private final WorldBuildProperties worldBuildProperties;
+    private final LevelMaker levelMaker;
     private final TransactionTemplate tx;
 
     Games(ResourceStore resourceStore, LevelLog levelLog, AreaAdvance areaAdvance, RandomGenerator rng,
-            WorldBuildProperties worldBuildProperties, TransactionTemplate tx) {
+            WorldBuildProperties worldBuildProperties, LevelMaker levelMaker, TransactionTemplate tx) {
+        this.levelMaker = levelMaker;
         this.resourceStore = resourceStore;
         this.levelLog = levelLog;
         this.areaAdvance = areaAdvance;
@@ -55,5 +59,31 @@ class Games {
             areaAdvance.refreshQueue(areaId);
         });
         return new Made(gameId, areaId, arena.spectator().id());
+    }
+
+    /**
+     * A dive game owned by {@code owner} (#504): depth 0 made as a crossing makes a level, the diver up for the
+     * {@code diver} service, and a reload published for the area so the turn feed hands the diver its first turn.
+     * {@code entity} is the diver: the owner plays nothing in it.
+     */
+    Made dive(Owner owner) {
+        DiveGame.Dive dive = DiveGame.make(owner, levelMaker.make(0), rng, worldBuildProperties.sha());
+        String gameId = dive.game().id();
+        String areaId = dive.area().id();
+        tx.executeWithoutResult(s -> {
+            resourceStore.create(dive.game(), null);
+            resourceStore.create(dive.area(), gameId);
+            for (Entity entity : List.of(dive.stairsUp(), dive.stairsDown(), dive.diver(), dive.mouse())) {
+                resourceStore.create(entity, areaId);
+            }
+            for (Entity wall : dive.walls()) {
+                resourceStore.create(wall, areaId);
+            }
+            dive.level().cells().forEach(cell -> resourceStore.create(cell, areaId));
+            levelMaker.begin(areaId, dive.level());
+            areaAdvance.refreshQueue(areaId);
+            areaAdvance.announce(areaId);
+        });
+        return new Made(gameId, areaId, dive.diver().id());
     }
 }

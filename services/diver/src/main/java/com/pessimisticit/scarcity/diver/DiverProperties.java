@@ -1,6 +1,7 @@
 package com.pessimisticit.scarcity.diver;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import java.time.Duration;
@@ -14,11 +15,13 @@ import org.springframework.validation.annotation.Validated;
  * the services are is {@code controller} (libs/service-controller).
  *
  * @param arrivalPause wall-clock pause on the first turn in each area, so people can watch
+ * @param maxDepth the depth the dive ends at: on a level this deep or deeper the diver posts nothing more (#504)
  */
 @Validated
 @ConfigurationProperties("diver")
 public record DiverProperties(
         @NotNull @DurationMin(millis = 0) Duration arrivalPause,
+        @Min(1) int maxDepth,
         @NotNull @Valid @Name("step") StepSettings stepSettings,
         @NotNull @Valid @Name("wait") WaitSettings waitSettings) {
 

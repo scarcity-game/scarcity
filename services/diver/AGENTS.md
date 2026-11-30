@@ -35,6 +35,13 @@ categorical draw has one weight; the log still records it.
   `diver.wait.duration`. Turns are strictly ordered, so waiting is what gives
   the entity in the way its turn; without it the area deadlocks.
 
+**The last depth** (#504): `diver.max-depth` (100, env `DIVER_MAX_DEPTH`;
+depth 0 is the first level). On a level that deep or deeper `DepthLimit`, a
+`TurnGate` of libs/service-controller, rests every turn: the diver posts
+nothing more, stays up, and its level stands still. Its game's owner abandons
+the game, or world's sweep idles and closes it (docs/resources.md, "Game
+status"). Nothing closes a game through an intent.
+
 **Wall-clock pause**: `diver.arrival-pause` (5 s), so people can watch (an npc
 that simulates a player may wait, docs/actions.md "Crossing areas"). It is
 taken once per area, on the diver's first turn after it arrives there (the

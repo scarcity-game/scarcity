@@ -1,25 +1,33 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { errorMessage, isAbortError } from '../api/client.ts';
-import { createGame, listProfiles, type Mob, type Profile } from '../api/games.ts';
+import {
+  createGame,
+  isKnownProfile,
+  listProfiles,
+  type ArenaProfile,
+  type DiveProfile,
+  type KnownProfile,
+  type Mob,
+} from '../api/games.ts';
 import { useAuth } from '../auth/AuthProvider.tsx';
 import { FormError } from '../forms/Field.tsx';
 import { gamePath } from '../resources/routeIds.ts';
 import { densOf, initialCounts, serverMessage, type Counts } from './newGameForm.ts';
 
-const ARENA = 'arena';
+type Profiles = { profiles: KnownProfile[] | null; error: string | null };
 
-function useProfile(): { profile: Profile | null; error: string | null } {
+function useProfiles(): Profiles {
   const { authRequest } = useAuth();
-  const [profile, setProfile] = useState<Profile | null>(null);
+  const [profiles, setProfiles] = useState<KnownProfile[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
     const controller = new AbortController();
     listProfiles(authRequest, controller.signal).then(
-      (profiles) => {
-        const found = profiles.find((p) => p.name === ARENA);
-        if (found) setProfile(found);
-        else setError('This server cannot make arena games.');
+      (all) => {
+        const known = all.filter(isKnownProfile);
+        if (known.length > 0) setProfiles(known);
+        else setError('This server cannot make any game this page knows.');
       },
       (err: unknown) => {
         if (!isAbortError(err)) setError(errorMessage(err));
@@ -27,17 +35,64 @@ function useProfile(): { profile: Profile | null; error: string | null } {
     );
     return () => controller.abort();
   }, [authRequest]);
-  return { profile, error };
+  return { profiles, error };
+}
+
+const KIND_LABELS: Record<KnownProfile['name'], string> = { arena: 'Arena', dive: 'Dive' };
+
+function KindChoice(props: {
+  profiles: KnownProfile[];
+  chosen: string;
+  onChoose(name: string): void;
+}) {
+  return (
+    <fieldset className="game-kind">
+      <legend>Kind of game</legend>
+      {props.profiles.map((p) => (
+        <label key={p.name}>
+          <input
+            type="radio"
+            name="kind"
+            value={p.name}
+            checked={props.chosen === p.name}
+            onChange={() => props.onChoose(p.name)}
+          />{' '}
+          {KIND_LABELS[p.name]}
+        </label>
+      ))}
+    </fieldset>
+  );
+}
+
+function ProfileForm({ profile }: { profile: KnownProfile }) {
+  return profile.name === 'arena' ? (
+    <ArenaForm profile={profile} />
+  ) : (
+    <DiveForm profile={profile} />
+  );
+}
+
+function Forms({ profiles, first }: { profiles: KnownProfile[]; first: KnownProfile }) {
+  const [chosen, setChosen] = useState<string>(first.name);
+  const profile = profiles.find((p) => p.name === chosen) ?? first;
+  return (
+    <>
+      {profiles.length > 1 && (
+        <KindChoice profiles={profiles} chosen={profile.name} onChoose={setChosen} />
+      )}
+      <ProfileForm key={profile.name} profile={profile} />
+    </>
+  );
 }
 
 export function NewGameView() {
-  const { profile, error } = useProfile();
+  const { profiles, error } = useProfiles();
   return (
     <>
       <h1>New game</h1>
       {error && <p className="form-error">{error}</p>}
-      {!error && profile === null && <p>Loading…</p>}
-      {profile && <ArenaForm profile={profile} />}
+      {!error && profiles === null && <p>Loading…</p>}
+      {profiles?.[0] && <Forms profiles={profiles} first={profiles[0]} />}
       <p>
         <Link to="/games">Back to games</Link>
       </p>
@@ -45,7 +100,8 @@ export function NewGameView() {
   );
 }
 
-function useSubmit(profile: Profile, counts: Counts) {
+/** Posts the game and opens it; `options` gives what to send, or what is wrong with the form. */
+function useSubmit(profile: KnownProfile, options: () => { options: object } | { error: string }) {
   const { authRequest } = useAuth();
   const navigate = useNavigate();
   const [message, setMessage] = useState<string | null>(null);
@@ -53,12 +109,12 @@ function useSubmit(profile: Profile, counts: Counts) {
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    const result = densOf(profile.options.mobs, counts, profile.options.maxDensPerMob);
+    const result = options();
     if ('error' in result) return setMessage(result.error);
     setMessage(null);
     setPending(true);
     try {
-      const made = await createGame(authRequest, profile.name, result.dens);
+      const made = await createGame(authRequest, profile.name, result.options);
       void navigate(gamePath(made.game));
     } catch (err) {
       setMessage(serverMessage(err) ?? errorMessage(err));
@@ -68,10 +124,36 @@ function useSubmit(profile: Profile, counts: Counts) {
   return { message, pending, submit };
 }
 
-function ArenaForm({ profile }: { profile: Profile }) {
+function CreateButton({ pending }: { pending: boolean }) {
+  return (
+    <button type="submit" disabled={pending}>
+      {pending ? 'Creating…' : 'Create game'}
+    </button>
+  );
+}
+
+function DiveForm({ profile }: { profile: DiveProfile }) {
+  const { message, pending, submit } = useSubmit(profile, () => ({ options: {} }));
+  return (
+    <form className="auth-form new-game-form" onSubmit={submit} noValidate>
+      <p>
+        A dive: the diver, played by the server, takes the stairs down level after level until it
+        reaches its last depth, and stops there. You watch. Abandon the game from its page when you
+        are done.
+      </p>
+      <FormError message={message} />
+      <CreateButton pending={pending} />
+    </form>
+  );
+}
+
+function ArenaForm({ profile }: { profile: ArenaProfile }) {
   const { mobs, maxDensPerMob } = profile.options;
   const [counts, setCounts] = useState<Counts>(() => initialCounts(mobs));
-  const { message, pending, submit } = useSubmit(profile, counts);
+  const { message, pending, submit } = useSubmit(profile, () => {
+    const result = densOf(mobs, counts, maxDensPerMob);
+    return 'error' in result ? result : { options: { dens: result.dens } };
+  });
   return (
     <form className="auth-form new-game-form" onSubmit={submit} noValidate>
       <p>
@@ -88,9 +170,7 @@ function ArenaForm({ profile }: { profile: Profile }) {
         />
       ))}
       <FormError message={message} />
-      <button type="submit" disabled={pending}>
-        {pending ? 'Creating…' : 'Create game'}
-      </button>
+      <CreateButton pending={pending} />
     </form>
   );
 }

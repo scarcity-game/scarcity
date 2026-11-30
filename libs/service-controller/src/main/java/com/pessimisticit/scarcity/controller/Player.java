@@ -17,6 +17,8 @@ import java.util.Optional;
 import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.client.ResourceAccessException;
 
 /**
@@ -26,7 +28,7 @@ import org.springframework.web.client.ResourceAccessException;
  * one of the feasible ones by weight, and post it as an intent with the entity's version as
  * {@code ifVersion} and the draws as {@code reported}. With nothing feasible, or when world
  * refuses the intent (422), the entity waits instead and chooses afresh when it is up again:
- * nothing is remembered between turns (#316). Every failure ends the turn with an
+ * nothing is remembered between turns (#316). A {@link TurnGate} may rest a turn first: nothing is posted. Every failure ends the turn with an
  * {@link Outcome}; nothing is thrown. One turn at a time ({@link Turns}).
  */
 public class Player {
@@ -41,11 +43,26 @@ public class Player {
     private final Clock clock;
     private final String principal;
     private final OutcomeCounters counters;
+    private final TurnGate turnGate;
     private final Set<String> warned;
     private volatile Instant lastAccepted;
 
+    @Autowired
+    public Player(World world, Chooser chooser, ControllerProperties controllerProperties, Clock clock,
+            MeterRegistry meters, ObjectProvider<TurnGate> turnGates) {
+        this(world, chooser, controllerProperties, clock, meters,
+                turnGates.getIfAvailable(() -> turn -> Optional.empty()));
+    }
+
+    /** A player with no {@link TurnGate}: every turn is played. */
     public Player(World world, Chooser chooser, ControllerProperties controllerProperties, Clock clock,
             MeterRegistry meters) {
+        this(world, chooser, controllerProperties, clock, meters, turn -> Optional.empty());
+    }
+
+    public Player(World world, Chooser chooser, ControllerProperties controllerProperties, Clock clock,
+            MeterRegistry meters, TurnGate turnGate) {
+        this.turnGate = turnGate;
         this.warned = new HashSet<>();
         this.world = world;
         this.planner = new Planner(chooser, controllerProperties.fallbackWait());
@@ -87,6 +104,11 @@ public class Player {
     }
 
     private Outcome play(TurnFrame turn) {
+        Optional<String> rest = turnGate.rest(turn);
+        if (rest.isPresent()) {
+            LOG.debug("{} rests in {}: {}", turn.entity(), turn.area(), rest.get());
+            return Outcome.RESTING;
+        }
         Entity self = world.entity(turn.entity());
         if (!self.idle() || !playable(turn, self)) {
             LOG.debug("{} is at version {}, not the turn's {}; waiting for the next turn", self.id(),

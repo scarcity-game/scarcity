@@ -31,7 +31,7 @@ import org.junit.jupiter.api.Test;
 class ChoicesTest {
 
     private static final DiverProperties SETTINGS = new DiverProperties(
-            Duration.ZERO, new DiverProperties.StepSettings(1.0), new DiverProperties.WaitSettings(1.0));
+            Duration.ZERO, 100, new DiverProperties.StepSettings(1.0), new DiverProperties.WaitSettings(1.0));
 
     private final StubWorld stubWorld;
     private final World world;
