@@ -197,4 +197,9 @@ abstract class WorldTest {
     Entity entity(String id) {
         return (Entity) resource(id);
     }
+
+    /** The entities in an area, as stored. */
+    List<Entity> children(String areaId) {
+        return resource(areaId).children().stream().filter(id -> id.startsWith("entity:")).map(this::entity).toList();
+    }
 }
