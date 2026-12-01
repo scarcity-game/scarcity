@@ -1,4 +1,4 @@
-package com.pessimisticit.scarcity.world;
+package com.pessimisticit.scarcity.observability;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -8,30 +8,44 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.pessimisticit.scarcity.world.engine.IntentRejected;
 import io.micrometer.tracing.Span;
 import io.micrometer.tracing.Tracer;
+import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 class SpansTest {
 
+    /** A service's "no": an answer, not a failure. */
+    static final class Refused extends RuntimeException {
+        Refused() {
+            super("refused");
+        }
+    }
+
     private final Tracer tracer = mock(Tracer.class);
     private final Span span = mock(Span.class);
-    private final Spans spans = new Spans(tracer);
+    private final SpanAnswer refusals = (s, e) -> {
+        if (e instanceof Refused) {
+            s.tag("refused", "true");
+            return true;
+        }
+        return false;
+    };
+    private final Spans spans = new Spans(tracer, List.of(refusals));
 
     @BeforeEach
     void setUp() {
         when(tracer.nextSpan()).thenReturn(span);
-        when(span.name("world.step")).thenReturn(span);
+        when(span.name("step")).thenReturn(span);
         when(span.start()).thenReturn(span);
         when(tracer.withSpan(span)).thenReturn(mock(Tracer.SpanInScope.class));
     }
 
     @Test
     void aStepRunsInsideItsSpanWithItsTagsAndEndsIt() {
-        assertThat(spans.in("world.step", Map.of("scarcity.entity", "entity:1"), () -> 7)).isEqualTo(7);
+        assertThat(spans.in("step", Map.of("scarcity.entity", "entity:1"), () -> 7)).isEqualTo(7);
 
         verify(tracer).withSpan(span);
         verify(span).tag("scarcity.entity", "entity:1");
@@ -39,14 +53,14 @@ class SpansTest {
     }
 
     @Test
-    void aRejectionIsTaggedNotAnError() {
-        IntentRejected rejected = new IntentRejected(IntentRejected.Reason.NOT_CONTROLLED, "not yours");
+    void anAnswerIsTaggedNotAnError() {
+        Refused refused = new Refused();
 
-        assertThatThrownBy(() -> spans.in("world.step", () -> {
-            throw rejected;
-        })).isSameAs(rejected);
+        assertThatThrownBy(() -> spans.in("step", () -> {
+            throw refused;
+        })).isSameAs(refused);
 
-        verify(span).tag("scarcity.rejected", "NOT_CONTROLLED");
+        verify(span).tag("refused", "true");
         verify(span, never()).error(any());
         verify(span).end();
     }
@@ -55,7 +69,7 @@ class SpansTest {
     void anyOtherFailureIsAnError() {
         IllegalStateException failure = new IllegalStateException("broken");
 
-        assertThatThrownBy(() -> spans.in("world.step", () -> {
+        assertThatThrownBy(() -> spans.in("step", () -> {
             throw failure;
         })).isSameAs(failure);
 

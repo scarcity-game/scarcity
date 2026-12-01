@@ -1,5 +1,6 @@
 package com.pessimisticit.scarcity.world;
 
+import com.pessimisticit.scarcity.observability.Spans;
 import com.pessimisticit.scarcity.resourcemodel.ResourceNotFoundException;
 import com.pessimisticit.scarcity.world.db.AreaRepository;
 import com.pessimisticit.scarcity.world.db.TurnOutbox;

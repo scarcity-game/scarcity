@@ -37,7 +37,7 @@ needs another value for one of its keys sets the env var.
 ## What it configures (`ObservabilityAutoConfiguration`)
 | applies | beans |
 |---|---|
-| always | `SemconvClientRequestObservationConvention` (OTel semconv on HTTP client spans), `SemconvClientSpanAttributesHandler` (integer `http.response.status_code`, `server.port`) |
+| always | `SemconvClientRequestObservationConvention` (OTel semconv on HTTP client spans), `SemconvClientSpanAttributesHandler` (integer `http.response.status_code`, `server.port`), `Spans` |
 | servlet web apps (`Server`) | `SemconvServerRequestObservationConvention`, `SemconvServerSpanAttributesHandler`, `noActuatorServerObservations` |
 | datasource-micrometer present (`Jdbc`) | `SemconvQueryObservationConvention` (`db.system`, `db.query.text`), `jdbcOnlyInsideAnotherObservation` |
 
@@ -56,6 +56,17 @@ exposed, sampling 1.0, W3C propagation only, no OTLP endpoint unless
 datasource-micrometer settings (query spans only, no bind values), and ECS
 JSON logs in the `k8s` profile.
 
+## A service's own spans (`Spans`)
+`spans.in("world.area.load", () -> load(id))` runs a step in a child span of
+the current one: in scope while it runs, an error when it throws, always
+ended; `in(name, tags, step)` adds tags, `start(name)` is for a step that
+doesn't fit a lambda (the caller ends it). An exception that is an answer
+rather than a failure (world's rejected intent) gets a `SpanAnswer` bean in
+the service: it tags the span and the span is not marked as an error. Work
+that wants a timer as well as a span uses an `Observation` instead
+(`Observation.createNotStarted(name, registry).observe(...)`). Don't write
+the start/scope/error/end sequence by hand.
+
 Outgoing HTTP clients are observed only when built from Boot's injected
 `RestClient.Builder` (never `RestClient.create()`).
 
@@ -63,6 +74,7 @@ Outgoing HTTP clients are observed only when built from Boot's injected
 `mvn -B -f ../../pom.xml -pl libs/observability -am verify` (no Docker).
 `ObservabilityAutoConfigurationTest`: which beans apply in a servlet app, a
 non-web app without JDBC, and that a service's own convention wins.
+`SpansTest`: scope, tags, end, answers tagged, other exceptions errors.
 `ObservabilityConfigTest`: the actuator and JDBC predicates. The end-to-end
 proof (span attributes, metric tag sets, ECS lines) is auth's
 `ObservabilityIntegrationTest` and `EcsLoggingIntegrationTest`.

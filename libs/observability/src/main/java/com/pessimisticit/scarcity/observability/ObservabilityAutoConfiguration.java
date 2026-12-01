@@ -16,6 +16,7 @@ import org.springframework.http.server.observation.ServerRequestObservationConte
 
 import io.micrometer.observation.ObservationPredicate;
 import io.micrometer.observation.ObservationRegistry;
+import io.micrometer.tracing.Tracer;
 import net.ttddyy.observation.tracing.QueryObservationConvention;
 
 /**
@@ -25,7 +26,7 @@ import net.ttddyy.observation.tracing.QueryObservationConvention;
  *
  * <ul>
  * <li>Always: semconv attributes on HTTP client spans (RestClient and RestTemplate built
- * from Boot's builders).</li>
+ * from Boot's builders), and {@link Spans} for a service's own child spans.</li>
  * <li>Servlet web apps: semconv on HTTP server spans, and no observations of actuator
  * requests.</li>
  * <li>With datasource-micrometer on the classpath: semconv on JDBC query spans, and JDBC
@@ -47,6 +48,16 @@ public class ObservabilityAutoConfiguration {
             ObservationProperties observations) {
         return new SemconvClientRequestObservationConvention(
                 observations.getHttp().getClient().getRequests().getName());
+    }
+
+    /**
+     * Child spans round a service's own steps; every {@link SpanAnswer} bean says which exceptions are
+     * answers rather than failures. Without a tracer (tracing off) the spans go nowhere.
+     */
+    @Bean
+    @ConditionalOnMissingBean
+    Spans spans(ObjectProvider<Tracer> tracer, ObjectProvider<SpanAnswer> answers) {
+        return new Spans(tracer.getIfAvailable(() -> Tracer.NOOP), answers.orderedStream().toList());
     }
 
     /** Integer-typed {@code http.response.status_code} and {@code server.port} on HTTP client spans. */

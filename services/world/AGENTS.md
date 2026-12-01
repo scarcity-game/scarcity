@@ -65,7 +65,7 @@ a `world.advance` span, and `AreaAdvance.run` does the work:
    the current span's traceparent (`world.area.commit`) on the batch.
 
 Spans (#592): each step of the advance is a child of `world.advance`, through
-`Spans`: `world.advance.lock` (1), `world.area.load` (2), `world.engine` (4),
+`Spans` (`libs/observability`): `world.advance.lock` (1), `world.area.load` (2), `world.engine` (4),
 `world.area.commit` (5), `world.game.acted`, `world.crossing` (its own lock,
 load, `world.crossing.make`, `world.engine.warm-up` and commit), and
 `world.advance.tx-commit` (the database commit). Inside `world.engine`, each
@@ -73,8 +73,8 @@ intelligence turn is `world.intelligence.turn` (tags `scarcity.principal`,
 `scarcity.entity`), with `world.intelligence.context` (the request) and
 `world.intelligence.call` (JSON, the HTTP client span, parsing). Time in
 `world.engine` outside those is the engine's own. A rejection tags
-`scarcity.rejected` on the span it passes through; only other exceptions are
-errors. Name a new step's span `world.<noun>[.<step>]`.
+`scarcity.rejected` on the span it passes through (`RejectionAnswer`, a
+`SpanAnswer`); only other exceptions are errors. Name a new step's span `world.<noun>[.<step>]`.
 
 A rejection is an `IntentRejected`, which rolls back: nothing is written, the
 head row included. 200 is `{"area", "time", "logSeq", "version"}` (`version`
