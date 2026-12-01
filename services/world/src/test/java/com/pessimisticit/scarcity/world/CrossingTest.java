@@ -113,12 +113,16 @@ class CrossingTest extends WorldTest {
         var first = entries.get(0);
         assertThat(first.path("seq").asLong()).isEqualTo(1L);
         assertThat(first.path("kind").asText()).isEqualTo("snapshot");
-        // The level's strategy is its first draw (#312): squares with rooms, or Voronoi or Penrose with
-        // caves; its wall material the second, then its size, cell side (#395), outline and openness.
+        // The level's strategy is its first draw (#312): squares with rooms, a tiling with caves, or
+        // squares or rhombille with a maze (#422); its wall material the second, then its size, cell
+        // side (#395), outline and openness.
         String way = first.path("generation").path("tessellation").path("type").asText();
-        assertThat(way).isIn(Levels.STRATEGIES);
-        assertThat(first.path("generation").path("generator").path("type").asText())
-                .isEqualTo(way.equals("squares") ? "rooms-and-corridors" : "cave");
+        String generator = first.path("generation").path("generator").path("type").asText();
+        assertThat(Levels.STRATEGIES).as("the tiling and generator are a strategy")
+                .contains(generator.equals("maze") ? way + "-maze" : way);
+        if (!generator.equals("maze")) {
+            assertThat(generator).isEqualTo(way.equals("squares") ? "rooms-and-corridors" : "cave");
+        }
         var draws = first.path("draws");
         assertThat(draws.get(0).path("for").asText()).isEqualTo("level.strategy");
         assertThat(draws.get(1).path("for").asText()).isEqualTo("level.material");
