@@ -7,6 +7,8 @@ import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.TurnAnswer;
 import com.pessimisticit.scarcity.world.model.WorldJson;
 import com.pessimisticit.scarcity.world.model.rules.Wait;
+import io.micrometer.observation.Observation;
+import io.micrometer.observation.ObservationRegistry;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -21,6 +23,8 @@ import tools.jackson.databind.node.ObjectNode;
  * ({@link TurnAnswer}: the action and {@code reported}, every draw made). With nothing feasible,
  * or when the caller says the answer was refused ({@link #fallback}), the entity waits instead.
  * Shared by both modes: the socket's {@link Player} posts the answer, the endpoint returns it.
+ * Given observations, each choice plans in a {@code <principal>.choice} observation (span
+ * {@code <principal>.choice.<name>}, tag {@code choice}), so a trace shows what a turn's time went on.
  */
 public final class Planner {
 
@@ -28,10 +32,19 @@ public final class Planner {
 
     private final Chooser chooser;
     private final double fallbackWait;
+    private final ObservationRegistry observations;
+    private final String principal;
 
+    /** A planner whose choices aren't observed. */
     public Planner(Chooser chooser, double fallbackWait) {
+        this(chooser, fallbackWait, ObservationRegistry.NOOP, "planner");
+    }
+
+    public Planner(Chooser chooser, double fallbackWait, ObservationRegistry observations, String principal) {
         this.chooser = chooser;
         this.fallbackWait = fallbackWait;
+        this.observations = observations;
+        this.principal = principal;
     }
 
     /** How a turn is to be answered. */
@@ -61,7 +74,7 @@ public final class Planner {
         Entity self = situation.entity();
         Map<Choice, Choice.Plan> plans = new LinkedHashMap<>();
         for (Choice choice : chooser.eligible(self.actions())) {
-            plans.put(choice, choice.plan(situation));
+            plans.put(choice, plan(choice, situation));
         }
         Optional<Pick> pick = chooser.pick(self.actions(), choice -> plans.get(choice).feasible());
         if (pick.isEmpty()) {
@@ -71,6 +84,13 @@ public final class Planner {
         Choice.Plan plan = plans.get(pick.get().choice());
         return new Decision(Kind.CHOSEN, pick.get().choice(),
                 new TurnAnswer(plan.actionSpec(), reported(pick.get(), plans)));
+    }
+
+    private Choice.Plan plan(Choice choice, Choice.Situation situation) {
+        return Observation.createNotStarted(principal + ".choice", observations)
+                .contextualName(principal + ".choice." + choice.name())
+                .lowCardinalityKeyValue("choice", choice.name())
+                .observe(() -> choice.plan(situation));
     }
 
     /**

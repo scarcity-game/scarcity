@@ -22,10 +22,12 @@ class IntelligenceClient {
 
     private final Map<String, RestClient> clients;
     private final WorldServiceToken worldServiceToken;
+    private final Spans spans;
 
     IntelligenceClient(RestClient.Builder builder, IntelligenceProperties intelligenceProperties,
-            WorldServiceToken worldServiceToken) {
+            WorldServiceToken worldServiceToken, Spans spans) {
         this.worldServiceToken = worldServiceToken;
+        this.spans = spans;
         this.clients = new TreeMap<>();
         SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
         factory.setConnectTimeout(intelligenceProperties.timeout());
@@ -35,11 +37,17 @@ class IntelligenceClient {
     }
 
     /**
-     * The service's answer to {@code request}.
+     * The service's answer to {@code request}, in a {@code world.intelligence.call} span: the request's
+     * JSON, the HTTP exchange (its own client span) and the answer's parsing (#592).
      *
      * @throws Failed if it doesn't give one: an error status, a body that isn't an answer, or no answer
      */
     TurnAnswer turn(String principal, TurnRequest request) {
+        return spans.in("world.intelligence.call", Map.of("scarcity.principal", principal),
+                () -> call(principal, request));
+    }
+
+    private TurnAnswer call(String principal, TurnRequest request) {
         RestClient client = clients.get(principal);
         if (client == null) {
             throw new Failed(principal + " is not a registered intelligence service");
@@ -62,10 +70,11 @@ class IntelligenceClient {
     }
 
     private Reply post(RestClient client, TurnRequest request) {
+        String body = WorldJson.toJson(request);
         return client.post().uri("/turn")
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + worldServiceToken.current())
                 .contentType(MediaType.APPLICATION_JSON).accept(MediaType.APPLICATION_JSON)
-                .body(WorldJson.toJson(request))
+                .body(body)
                 .exchange((req, response) -> new Reply(response.getStatusCode().value(),
                         new String(response.getBody().readAllBytes(), StandardCharsets.UTF_8)));
     }

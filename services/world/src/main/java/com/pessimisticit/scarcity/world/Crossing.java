@@ -2,7 +2,6 @@ package com.pessimisticit.scarcity.world;
 
 import com.pessimisticit.scarcity.resourcemodel.ResourceStore;
 import com.pessimisticit.scarcity.world.db.AreaHead;
-import com.pessimisticit.scarcity.world.db.AreaLock;
 import com.pessimisticit.scarcity.world.db.AreaRepository;
 import com.pessimisticit.scarcity.world.engine.AdvanceResult;
 import com.pessimisticit.scarcity.world.engine.AreaSnapshot;
@@ -12,7 +11,6 @@ import com.pessimisticit.scarcity.world.model.ResourceKind;
 import com.pessimisticit.scarcity.world.model.rules.Arrive;
 import com.pessimisticit.scarcity.world.model.rules.Departure;
 import com.pessimisticit.scarcity.world.seed.Levels;
-import java.time.Clock;
 import java.util.Optional;
 import java.util.random.RandomGenerator;
 import org.springframework.stereotype.Component;
@@ -29,21 +27,21 @@ import org.springframework.stereotype.Component;
 class Crossing {
 
     private final ResourceStore resourceStore;
-    private final AreaLock areaLock;
+    private final AreaLocks areaLocks;
     private final AreaRepository areaRepository;
     private final Engines engines;
     private final RandomGenerator rng;
-    private final Clock clock;
     private final LevelMaker levelMaker;
+    private final Spans spans;
 
-    Crossing(ResourceStore resourceStore, AreaLock areaLock, AreaRepository areaRepository, Engines engines,
-            RandomGenerator rng, Clock clock, LevelMaker levelMaker) {
+    Crossing(ResourceStore resourceStore, AreaLocks areaLocks, AreaRepository areaRepository, Engines engines,
+            RandomGenerator rng, LevelMaker levelMaker, Spans spans) {
+        this.spans = spans;
         this.resourceStore = resourceStore;
-        this.areaLock = areaLock;
+        this.areaLocks = areaLocks;
         this.areaRepository = areaRepository;
         this.engines = engines;
         this.rng = rng;
-        this.clock = clock;
         this.levelMaker = levelMaker;
     }
 
@@ -62,10 +60,11 @@ class Crossing {
 
     private String carry(String fromArea, AdvanceResult result, Departure departure) {
         double gameTime = result.area().time();
-        Levels.Level level = departure.made() ? make(fromArea, result, departure) : null;
+        Levels.Level level = departure.made()
+                ? spans.in("world.crossing.make", () -> make(fromArea, result, departure)) : null;
         String toArea = departure.toArea();
-        areaLock.begin(toArea, clock.instant());
-        AreaSnapshot snapshot = areaRepository.load(toArea);
+        areaLocks.begin(toArea);
+        AreaSnapshot snapshot = spans.in("world.area.load", () -> areaRepository.load(toArea));
         Entity stairs = snapshot.entities().stream().filter(e -> e.id().equals(departure.toStairs())).findFirst()
                 .orElseThrow(() -> new IllegalStateException(toArea + " has no stairs " + departure.toStairs()));
         double duration = Arrive.warmUp(snapshot.area().time(), gameTime);
@@ -75,7 +74,7 @@ class Crossing {
             // The made level's log begins with how it was made, the placeholder already in it.
             levelMaker.begin(toArea, level);
         }
-        long logSeq = warmUp(toArea, areaLock.begin(toArea, clock.instant()), gameTime);
+        long logSeq = warmUp(toArea, areaLocks.begin(toArea), gameTime);
         areaRepository.publishReload(toArea, logSeq, null);
         return toArea;
     }
@@ -107,9 +106,11 @@ class Crossing {
      * @return the area's log head afterwards
      */
     private long warmUp(String areaId, AreaHead head, double gameTime) {
-        AreaSnapshot snapshot = areaRepository.load(areaId);
-        Optional<AdvanceResult> result = engines.warmUp(snapshot, gameTime, head.nextSeq());
-        result.ifPresent(r -> areaRepository.commit(head, snapshot, r, null, false));
+        AreaSnapshot snapshot = spans.in("world.area.load", () -> areaRepository.load(areaId));
+        Optional<AdvanceResult> result = spans.in("world.engine.warm-up",
+                () -> engines.warmUp(snapshot, gameTime, head.nextSeq()));
+        result.ifPresent(r -> spans.in("world.area.commit",
+                () -> areaRepository.commit(head, snapshot, r, null, false)));
         return result.map(AdvanceResult::lastSeq).orElse(head.lastSeq());
     }
 }

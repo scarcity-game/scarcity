@@ -54,7 +54,8 @@ switch one off (0).
 The quarry and its way are found once per turn and shared by the choices,
 like diver's `Stairway`.
 
-Metrics `brawler.intents{outcome}`, observation `brawler.turn`.
+Metrics `brawler.intents{outcome}`, observation `brawler.turn`, and `brawler.path`
+(tag `purpose`: `quarry`, `roam`) around each pathfinding search (`Paths`, #592).
 
 ## Configuration (`application.yml`: `controller` and `brawler`, `@Validated`)
 | env var / key | default | meaning |

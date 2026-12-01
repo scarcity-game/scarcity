@@ -1,6 +1,7 @@
 package com.pessimisticit.scarcity.controller;
 
 import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.observation.ObservationRegistry;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
@@ -25,8 +26,8 @@ class EndpointConfiguration {
     static final String ISSUER = "scarcity-auth";
 
     @Bean
-    Planner planner(Chooser chooser, CommonProperties commonProperties) {
-        return new Planner(chooser, commonProperties.fallbackWait());
+    Planner planner(Chooser chooser, CommonProperties commonProperties, ObservationRegistry observations) {
+        return new Planner(chooser, commonProperties.fallbackWait(), observations, commonProperties.principal());
     }
 
     @Bean

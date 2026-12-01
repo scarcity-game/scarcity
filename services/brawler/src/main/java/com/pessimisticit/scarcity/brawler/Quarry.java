@@ -27,8 +27,10 @@ public class Quarry {
     private Situation situation;
     private Optional<Entity> lastTarget;
     private Optional<List<Position>> lastRoute;
+    private final Paths paths;
 
-    public Quarry() {
+    public Quarry(Paths paths) {
+        this.paths = paths;
         this.lastTarget = Optional.empty();
     }
 
@@ -85,11 +87,11 @@ public class Quarry {
         return living && e.damageable() && e.radius() != null;
     }
 
-    private static Optional<List<Position>> plan(Situation turn, Entity target) {
+    private Optional<List<Position>> plan(Situation turn, Entity target) {
         Entity self = turn.entity();
         if (self.speed() == null || self.radius() == null) {
             return Optional.empty();
         }
-        return Pathfinder.path(turn.areaView(), self.id(), standAt(self, target));
+        return paths.path(Paths.Purpose.QUARRY, turn.areaView(), self.id(), standAt(self, target));
     }
 }

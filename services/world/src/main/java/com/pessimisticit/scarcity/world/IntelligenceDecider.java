@@ -32,12 +32,14 @@ class IntelligenceDecider {
     private final IntelligenceProperties intelligenceProperties;
     private final IntelligenceClient intelligenceClient;
     private final GameFactions gameFactions;
+    private final Spans spans;
     private final Clock clock;
     /** Per principal: when it last failed inside an advance. */
     private final Map<String, Instant> failedAt;
 
     IntelligenceDecider(IntelligenceProperties intelligenceProperties, IntelligenceClient intelligenceClient,
-            GameFactions gameFactions, Clock clock) {
+            GameFactions gameFactions, Clock clock, Spans spans) {
+        this.spans = spans;
         this.intelligenceProperties = intelligenceProperties;
         this.gameFactions = gameFactions;
         this.intelligenceClient = intelligenceClient;
@@ -64,8 +66,14 @@ class IntelligenceDecider {
         };
     }
 
+    /** One turn, in a {@code world.intelligence.turn} span (#592). */
     private Optional<Decider.Decision> decide(AreaView areaView, Turn turn, Instant deadline) {
         String principal = ((Controller.Service) turn.controller()).principal();
+        return spans.in("world.intelligence.turn", Map.of("scarcity.principal", principal, "scarcity.entity",
+                turn.entity()), () -> decide(areaView, turn, deadline, principal));
+    }
+
+    private Optional<Decider.Decision> decide(AreaView areaView, Turn turn, Instant deadline, String principal) {
         Instant now = clock.instant();
         Instant failed = failedAt.get(principal);
         if (now.isAfter(deadline) || failed != null && now.isBefore(failed.plus(intelligenceProperties.timeout()))) {
@@ -73,8 +81,8 @@ class IntelligenceDecider {
         }
         try {
             double range = intelligenceProperties.services().get(principal).range();
-            Optional<TurnRequest> request = TurnContexts.of(areaView, turn.entity(), turn.since(), range,
-                    gameFactions.of(areaView.areaId()));
+            Optional<TurnRequest> request = spans.in("world.intelligence.context", () -> TurnContexts.of(areaView,
+                    turn.entity(), turn.since(), range, gameFactions.of(areaView.areaId())));
             if (request.isEmpty()) {
                 return Optional.empty();
             }

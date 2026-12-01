@@ -141,7 +141,10 @@ to make the intent).
   none feasible gives the fallback `wait` of `controller.fallback-wait` if `wait` is among
   the entity's actions. If it is not, the answer is **422** (logged at WARN): the
   service has nothing to say, and world applies its own policy.
-- **Metrics and span**: observation `<principal>.turn` (tag `outcome`) and counters
+- **Metrics and span**: observation `<principal>.turn` (tag `outcome`), with
+  `<principal>.turn.auth` (the token check, before it), `<principal>.turn.context` (parsing
+  the request and building the view) and, in the `Planner`, one `<principal>.choice`
+  observation per choice (span `<principal>.choice.<name>`, tag `choice`); and counters
   `<principal>.intents{outcome}`: `ok`, `fallback`, `unavailable` (the 422), `denied`
   (401, 403, 503), `invalid` (400), `error` (500).
 - Nothing is kept between turns, so any replica can answer any turn.

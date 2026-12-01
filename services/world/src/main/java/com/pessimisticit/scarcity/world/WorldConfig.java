@@ -79,14 +79,14 @@ public class WorldConfig {
 
     @Bean
     IntelligenceClient intelligenceClient(RestClient.Builder builder, IntelligenceProperties intelligenceProperties,
-            WorldServiceToken worldServiceToken) {
-        return new IntelligenceClient(builder, intelligenceProperties, worldServiceToken);
+            WorldServiceToken worldServiceToken, Spans spans) {
+        return new IntelligenceClient(builder, intelligenceProperties, worldServiceToken, spans);
     }
 
     @Bean
     IntelligenceDecider intelligenceDecider(IntelligenceProperties intelligenceProperties,
-            IntelligenceClient intelligenceClient, GameFactions gameFactions, Clock clock) {
-        return new IntelligenceDecider(intelligenceProperties, intelligenceClient, gameFactions, clock);
+            IntelligenceClient intelligenceClient, GameFactions gameFactions, Clock clock, Spans spans) {
+        return new IntelligenceDecider(intelligenceProperties, intelligenceClient, gameFactions, clock, spans);
     }
 
     @Bean
@@ -97,12 +97,12 @@ public class WorldConfig {
     @Bean
     TurnDispatch turnDispatch(AreaRepository areaRepository, IntelligenceProperties intelligenceProperties,
             IntelligenceClient intelligenceClient, Intents intents, GameFactions gameFactions,
-            PlatformTransactionManager transactionManager) {
+            PlatformTransactionManager transactionManager, Spans spans) {
         TransactionTemplate readOnly = new TransactionTemplate(transactionManager);
         readOnly.setReadOnly(true);
         readOnly.setIsolationLevel(TransactionDefinition.ISOLATION_REPEATABLE_READ);
         return new TurnDispatch(areaRepository, intelligenceProperties, intelligenceClient, intents, gameFactions,
-                readOnly);
+                readOnly, spans);
     }
 
     @Bean

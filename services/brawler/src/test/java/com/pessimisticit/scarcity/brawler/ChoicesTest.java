@@ -17,6 +17,7 @@ import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Prototypes;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
 import com.pessimisticit.scarcity.world.model.rules.Step;
+import io.micrometer.observation.ObservationRegistry;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -40,10 +41,11 @@ class ChoicesTest {
     static final Map<String, Faction> ARENA = Map.of("goblin", new Faction(List.of("beast")),
             "beast", new Faction(List.of("goblin")));
 
-    private final Quarry quarry = new Quarry();
+    private final Paths paths = new Paths(ObservationRegistry.NOOP);
+    private final Quarry quarry = new Quarry(paths);
     private final BrawlerProperties properties = new BrawlerProperties(new BrawlerProperties.StepSettings(1.0),
             new BrawlerProperties.WaitSettings(1.0));
-    private final Roaming roaming = new Roaming(properties, RandomGenerator.of("L64X128MixRandom"));
+    private final Roaming roaming = new Roaming(properties, RandomGenerator.of("L64X128MixRandom"), paths);
     private final List<Choice> choices = List.of(new StrikeChoice(quarry),
             new StepChoice(quarry, roaming, properties), new WaitChoice(quarry, roaming, properties));
 
