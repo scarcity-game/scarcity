@@ -133,7 +133,8 @@ class CrossingTest extends WorldTest {
         // outline's own draws (a polygon's sides, a star's vertices), then the layout's.
         assertThat(draws.get(5).path("for").asText()).isEqualTo("level.outline");
         assertThat(draws.get(6).path("for").asText())
-                .isEqualTo(way.equals("squares") ? "level.openness.roomSides" : "level.openness.fill");
+                .isEqualTo(generator.equals("maze") ? "level.openness.loops"
+                        : way.equals("squares") ? "level.openness.roomSides" : "level.openness.fill");
         int layout = 7;
         if (way.equals("voronoi")) {
             assertThat(draws.get(layout).path("for").asText()).isEqualTo("level.relaxations");
@@ -148,7 +149,9 @@ class CrossingTest extends WorldTest {
         while (draws.get(layout).path("for").asText().startsWith("outline.")) {
             layout++;
         }
-        assertThat(draws.get(layout).path("for").asText()).isEqualTo(Map.of("squares", "rooms", "voronoi",
+        // A maze on squares draws its start first; on rhombille, the lattice's origin as a cave does.
+        assertThat(draws.get(layout).path("for").asText()).isEqualTo(generator.equals("maze") && way.equals("squares")
+                ? "maze.start" : Map.of("squares", "rooms", "voronoi",
                 "voronoi.site[0].x", "penrose", "penrose.offset[0]", "hexagons", "hexagons.origin.x", "rhombille",
                 "rhombille.origin.x").get(way));
         assertThat(draws.get(draws.size() - 1).path("for").asText()).isEqualTo("mouse.intelligence");
