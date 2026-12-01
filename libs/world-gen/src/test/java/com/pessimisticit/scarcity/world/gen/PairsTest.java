@@ -23,7 +23,7 @@ class PairsTest {
 
     private static final List<Tessellation> TESSELLATIONS = List.of(new Tessellation.Squares(),
             Tessellation.Voronoi.DEFAULT, Tessellation.Penrose.DEFAULT,
-            new Tessellation.Hexagons(), new Tessellation.Rhombille());
+            new Tessellation.Hexagons(), new Tessellation.Rhombille(), new Tessellation.Fractalizing());
 
     private static final List<Generator> GENERATORS = List.of(
             new RoomsAndCorridors(RoomsAndCorridors.Settings.DEFAULT), new CaveGenerator(CaveGenerator.Settings.DEFAULT),

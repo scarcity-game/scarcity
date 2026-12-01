@@ -116,7 +116,7 @@ public interface Tessellation {
      * Regular hexagons ({@link HexLattice}) of mean area {@code side²}, so a hexagon's side is
      * {@code side √(2 / 3√3)}, clipped to the box (#419). Every interior cell has six neighbours.
      */
-    record Hexagons() implements Tessellation {
+    record Hexagons() implements LatticeTiling {
 
         /** A hexagon's side, in units of {@code side}, for an area of {@code side²}: about 0.62. */
         public static final double EDGE = Math.sqrt(2 / (3 * Math.sqrt(3)));
@@ -127,8 +127,8 @@ public interface Tessellation {
         }
 
         @Override
-        public Map<String, Object> params(double width, double height, double side) {
-            return latticeParams(width, height, EDGE * side);
+        public double edge() {
+            return EDGE;
         }
 
         @Override
@@ -143,7 +143,7 @@ public interface Tessellation {
      * its centre, 60 and 120 degrees, of mean area {@code side²}, so a rhomb's side is
      * {@code side √(2 / √3)}. Cells meet three or six at a vertex.
      */
-    record Rhombille() implements Tessellation {
+    record Rhombille() implements LatticeTiling {
 
         /** A rhomb's side, in units of {@code side}, for an area of {@code side²}: about 1.07. */
         public static final double EDGE = Math.sqrt(2 / Math.sqrt(3));
@@ -154,8 +154,8 @@ public interface Tessellation {
         }
 
         @Override
-        public Map<String, Object> params(double width, double height, double side) {
-            return latticeParams(width, height, EDGE * side);
+        public double edge() {
+            return EDGE;
         }
 
         @Override
@@ -165,13 +165,48 @@ public interface Tessellation {
         }
     }
 
-    /** The parameters of a lattice tiling for its log: the box and the cells' edge. */
-    private static Map<String, Object> latticeParams(double width, double height, double edge) {
-        Map<String, Object> params = new LinkedHashMap<>();
-        params.put("width", width);
-        params.put("height", height);
-        params.put("edge", edge);
-        return params;
+    /**
+     * The fractalizing truncated trihexagonal tiling (#596, {@link FractalMotif}): regular triangles,
+     * squares, hexagons and dodecagons of one edge, of mean area {@code side²}, so the edge is
+     * {@code side √(765 / A)} for a period of area {@code A} edges² holding 765 tiles, about
+     * 0.77 {@code side}. Tiles differ a lot in size: a dodecagon is about 11 times a triangle.
+     */
+    record Fractalizing() implements LatticeTiling {
+
+        /** The edge, in units of {@code side}, for a mean tile area of {@code side²}: about 0.77. */
+        public static final double EDGE = 1 / Math.sqrt(FractalMotif.meanArea());
+
+        @Override
+        public String type() {
+            return "fractalizing";
+        }
+
+        @Override
+        public double edge() {
+            return EDGE;
+        }
+
+        @Override
+        public CellGraph make(double width, double height, double side, Recorder recorder) {
+            return latticeGraph(new FractalLattice(width, height, EDGE * side, "fractalizing", recorder).cells(),
+                    width, height);
+        }
+    }
+
+    /** A tiling of cells of one edge, {@link #edge()} in units of {@code side}: its log parameters are the box and that edge. */
+    interface LatticeTiling extends Tessellation {
+
+        /** The cells' edge, in units of {@code side}. */
+        double edge();
+
+        @Override
+        default Map<String, Object> params(double width, double height, double side) {
+            Map<String, Object> params = new LinkedHashMap<>();
+            params.put("width", width);
+            params.put("height", height);
+            params.put("edge", edge() * side);
+            return params;
+        }
     }
 
     /** The cells of a lattice tiling, a graph of the box from (0, 0) to {@code (width, height)}. */
