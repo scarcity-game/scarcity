@@ -1,0 +1,44 @@
+package com.pessimisticit.scarcity.brawler;
+
+import com.pessimisticit.scarcity.pathfinding.Pathfinder;
+import com.pessimisticit.scarcity.world.model.Position;
+import com.pessimisticit.scarcity.world.model.rules.AreaView;
+import io.micrometer.observation.Observation;
+import io.micrometer.observation.ObservationRegistry;
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
+import org.springframework.stereotype.Component;
+
+/**
+ * {@link Pathfinder#path}, each search in a {@code brawler.path} observation (a span and a timer) tagged with
+ * what it is for, {@code quarry} or {@code roam}, so a trace shows what pathfinding costs a turn (#592).
+ */
+@Component
+public class Paths {
+
+    /** What a search is for: the {@code purpose} tag. */
+    public enum Purpose {
+        /** The way to where the brawler strikes its target from ({@link Quarry}). */
+        QUARRY,
+        /** The way to a drawn point ({@link Roaming}). */
+        ROAM;
+
+        String tag() {
+            return name().toLowerCase(Locale.ROOT);
+        }
+    }
+
+    private final ObservationRegistry observations;
+
+    public Paths(ObservationRegistry observations) {
+        this.observations = observations;
+    }
+
+    /** {@link Pathfinder#path}{@code (view, moverId, to)}. */
+    public Optional<List<Position>> path(Purpose purpose, AreaView view, String moverId, Position to) {
+        return Observation.createNotStarted("brawler.path", observations)
+                .lowCardinalityKeyValue("purpose", purpose.tag())
+                .observe(() -> Pathfinder.path(view, moverId, to));
+    }
+}

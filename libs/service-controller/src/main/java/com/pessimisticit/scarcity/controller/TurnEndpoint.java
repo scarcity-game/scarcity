@@ -32,7 +32,8 @@ import org.springframework.web.bind.annotation.RestController;
  * valid token; {@code 403} a valid token that isn't world's; {@code 422} no choice is feasible and the
  * entity can't wait (world retries); {@code 503} auth's keys can't be reached (world retries).
  * There is no stale check, world applies the answer with {@code ifVersion}. Each turn is one
- * {@code <principal>.turn} observation (a span and a timer) and counts in
+ * {@code <principal>.turn} observation (a span and a timer), with the token check before it in
+ * {@code <principal>.turn.auth} and the request's view in {@code <principal>.turn.context} (parsing it too), and counts in
  * {@code <principal>.intents{outcome}}.
  */
 @RestController
@@ -58,7 +59,8 @@ class TurnEndpoint {
     @PostMapping(path = "/turn", produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<String> turn(@RequestHeader(name = "Authorization", required = false) String authorization,
             @RequestBody String body) {
-        ResponseEntity<String> refusal = refusal(worldCaller.check(authorization));
+        ResponseEntity<String> refusal = refusal(Observation.createNotStarted(turnName + ".auth", observations)
+                .observe(() -> worldCaller.check(authorization)));
         if (refusal != null) {
             counters.count(Outcome.DENIED);
             return refusal;
@@ -88,10 +90,11 @@ class TurnEndpoint {
     /** Never throws: a turn that fails is a 4xx or 5xx. */
     private Played play(String body) {
         try {
-            TurnRequest request = WorldJson.fromJson(body, TurnRequest.class);
-            Planner.Decision decision = planner.decide(situation(request));
+            Choice.Situation situation = Observation.createNotStarted(turnName + ".context", observations)
+                    .observe(() -> situation(WorldJson.fromJson(body, TurnRequest.class)));
+            Planner.Decision decision = planner.decide(situation);
             if (decision.kind() == Planner.Kind.UNAVAILABLE) {
-                LOG.warn("{}: no feasible choice and it can't wait; answering 422", request.entity());
+                LOG.warn("{}: no feasible choice and it can't wait; answering 422", situation.entity().id());
                 return new Played(Outcome.UNAVAILABLE,
                         error(HttpStatus.UNPROCESSABLE_CONTENT, "no feasible choice, and the entity can't wait"));
             }

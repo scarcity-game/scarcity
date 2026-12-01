@@ -35,17 +35,19 @@ public class Roaming {
 
     private final double maxDistance;
     private final RandomGenerator rng;
+    private final Paths paths;
     private Situation situation;
     private Plan lastPlan;
 
     @Autowired
-    public Roaming(BrawlerProperties brawlerProperties, RandomGenerator rng) {
-        this(brawlerProperties.stepSettings().maxDistance(), rng);
+    public Roaming(BrawlerProperties brawlerProperties, RandomGenerator rng, Paths paths) {
+        this(brawlerProperties.stepSettings().maxDistance(), rng, paths);
     }
 
-    Roaming(double maxDistance, RandomGenerator rng) {
+    Roaming(double maxDistance, RandomGenerator rng, Paths paths) {
         this.maxDistance = maxDistance;
         this.rng = rng;
+        this.paths = paths;
     }
 
     /** The roam for this turn: feasible with a step toward a drawn point, or not with why. */
@@ -70,7 +72,7 @@ public class Roaming {
             draws.put("heading." + i, heading);
             draws.put("distance." + i, distance);
             Position point = ClearStep.along(self.position(), heading.value(), distance.value());
-            Optional<List<Position>> route = Pathfinder.path(turn.areaView(), self.id(), point);
+            Optional<List<Position>> route = paths.path(Paths.Purpose.ROAM, turn.areaView(), self.id(), point);
             if (route.isPresent() && !route.get().isEmpty()) {
                 Position to = ChaseChoice.toward(self.position(), route.get().getFirst(), limit);
                 return Plan.of(Step.INSTANCE.spec(new Step.Params(to)), draws);

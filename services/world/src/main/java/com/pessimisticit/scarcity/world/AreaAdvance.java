@@ -2,7 +2,6 @@ package com.pessimisticit.scarcity.world;
 
 import com.pessimisticit.scarcity.resourcemodel.ResourceStore;
 import com.pessimisticit.scarcity.world.db.AreaHead;
-import com.pessimisticit.scarcity.world.db.AreaLock;
 import com.pessimisticit.scarcity.world.db.AreaRepository;
 import com.pessimisticit.scarcity.world.engine.AdvanceResult;
 import com.pessimisticit.scarcity.world.engine.AreaSnapshot;
@@ -13,7 +12,6 @@ import com.pessimisticit.scarcity.world.model.Controller;
 import com.pessimisticit.scarcity.world.model.Entity;
 import io.micrometer.core.instrument.DistributionSummary;
 import io.micrometer.core.instrument.MeterRegistry;
-import java.time.Clock;
 import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -23,7 +21,9 @@ import org.springframework.stereotype.Component;
  * One intent's advance, inside the caller's transaction: lock the area, check that its game can be played
  * (409), load it, check that the caller controls the entity (403), advance, commit, and note that someone
  * acted unless an intelligence service did (docs/resources.md, "Game status"). The engine checks
- * {@code ifVersion} (409) and the start rules (409, 422).
+ * {@code ifVersion} (409) and the start rules (409, 422). Each step is a span (#592):
+ * {@code world.advance.lock}, {@code world.area.load}, {@code world.engine}, {@code world.area.commit}
+ * and {@code world.game.acted}.
  */
 @Component
 class AreaAdvance {
@@ -31,21 +31,21 @@ class AreaAdvance {
     private static final Logger LOG = LoggerFactory.getLogger(AreaAdvance.class);
 
     private final ResourceStore resourceStore;
-    private final AreaLock areaLock;
+    private final AreaLocks areaLocks;
     private final AreaRepository areaRepository;
     private final Engines engines;
     private final GamePlay gamePlay;
-    private final Clock clock;
     private final DistributionSummary events;
+    private final Spans spans;
 
-    AreaAdvance(ResourceStore resourceStore, AreaLock areaLock, AreaRepository areaRepository, Engines engines,
-            GamePlay gamePlay, Clock clock, MeterRegistry meters) {
+    AreaAdvance(ResourceStore resourceStore, AreaLocks areaLocks, AreaRepository areaRepository, Engines engines,
+            GamePlay gamePlay, MeterRegistry meters, Spans spans) {
         this.resourceStore = resourceStore;
-        this.areaLock = areaLock;
+        this.areaLocks = areaLocks;
         this.areaRepository = areaRepository;
         this.engines = engines;
         this.gamePlay = gamePlay;
-        this.clock = clock;
+        this.spans = spans;
         this.events = DistributionSummary.builder("world.advance.events")
                 .description("action starts and ends processed by one advance")
                 .register(meters);
@@ -64,19 +64,20 @@ class AreaAdvance {
      */
     Run run(Controller caller, IntentRequest request) {
         String areaId = resourceStore.areaOf(request.entity()).orElseThrow(() -> unknown(request.entity()));
-        AreaHead head = areaLock.begin(areaId, clock.instant());
+        AreaHead head = areaLocks.begin(areaId);
         gamePlay.requirePlayable(areaId);
-        AreaSnapshot snapshot = areaRepository.load(areaId);
+        AreaSnapshot snapshot = spans.in("world.area.load", () -> areaRepository.load(areaId));
         Entity entity = snapshot.entities().stream().filter(e -> e.id().equals(request.entity())).findFirst()
                 .orElseThrow(() -> unknown(request.entity()));
         if (!caller.equals(entity.controller())) {
             throw new IntentRejected(IntentRejected.Reason.NOT_CONTROLLED,
                     "the caller doesn't control " + entity.id());
         }
-        AdvanceResult result = engines.advance(snapshot, request.by(caller), head.nextSeq());
-        // null: the publisher takes the current span's traceparent, world.advance's.
-        areaRepository.commit(head, snapshot, result, null);
-        gamePlay.acted(areaId, caller, head.now());
+        AdvanceResult result = spans.in("world.engine",
+                () -> engines.advance(snapshot, request.by(caller), head.nextSeq()));
+        // null: the publisher takes the current span's traceparent, world.area.commit's.
+        spans.in("world.area.commit", () -> areaRepository.commit(head, snapshot, result, null));
+        spans.in("world.game.acted", () -> gamePlay.acted(areaId, caller, head.now()));
         events.record(result.log().stream().filter(AreaAdvance::isEvent).count());
         result.blocked().forEach((id, why) -> LOG.warn("{}: blocked in the advance: {}", id, why));
         return new Run(new Intents.Advanced(areaId, result.area().time(), result.lastSeq(), versionAfter(result, entity)),
@@ -91,8 +92,8 @@ class AreaAdvance {
      * @return whether it wrote the queue
      */
     boolean refreshQueue(String areaId) {
-        AreaHead head = areaLock.begin(areaId, clock.instant());
-        AreaSnapshot snapshot = areaRepository.load(areaId);
+        AreaHead head = areaLocks.begin(areaId);
+        AreaSnapshot snapshot = spans.in("world.area.load", () -> areaRepository.load(areaId));
         Optional<AdvanceResult> result = engines.refresh(snapshot, head.nextSeq());
         if (result.isPresent()) {
             areaRepository.commit(head, snapshot, result.get(), null);
@@ -107,7 +108,7 @@ class AreaAdvance {
      * made: a game made in this transaction, so the turn feed joins a controller to its first turn (#504).
      */
     void announce(String areaId) {
-        AreaHead head = areaLock.begin(areaId, clock.instant());
+        AreaHead head = areaLocks.begin(areaId);
         areaRepository.publishReload(areaId, head.lastSeq(), null);
     }
 

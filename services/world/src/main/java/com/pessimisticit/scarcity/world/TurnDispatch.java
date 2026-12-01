@@ -39,11 +39,13 @@ class TurnDispatch {
     private final IntelligenceClient intelligenceClient;
     private final Intents intents;
     private final GameFactions gameFactions;
+    private final Spans spans;
     private final TransactionTemplate readOnly;
 
     TurnDispatch(AreaRepository areaRepository, IntelligenceProperties intelligenceProperties,
             IntelligenceClient intelligenceClient, Intents intents, GameFactions gameFactions,
-            TransactionTemplate readOnly) {
+            TransactionTemplate readOnly, Spans spans) {
+        this.spans = spans;
         this.gameFactions = gameFactions;
         this.areaRepository = areaRepository;
         this.intelligenceProperties = intelligenceProperties;
@@ -57,7 +59,8 @@ class TurnDispatch {
      * @throws RuntimeException if world itself failed (the database): retried like a service failure
      */
     Outcome run(TurnOutbox.Due due) {
-        Optional<TurnRequest> request = readOnly.execute(s -> request(due));
+        Optional<TurnRequest> request = spans.in("world.intelligence.context",
+                () -> readOnly.execute(s -> request(due)));
         if (request == null || request.isEmpty()) {
             return Outcome.STALE;
         }

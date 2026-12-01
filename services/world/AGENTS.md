@@ -54,14 +54,27 @@ caller with `Callers`: a JWT with `kind=service` is `Controller.Service(sub)`, a
 is `Controller.User(sub)`, and anything else is an error. `Intents.post` runs one transaction in
 a `world.advance` span, and `AreaAdvance.run` does the work:
 
-1. `store.areaOf(entity)` (404 if none), then `AreaLock.begin(area, now)`;
+1. `store.areaOf(entity)` (404 if none), then `AreaLocks.begin(area)`
+   (`AreaLock.begin` at the clock's now);
 2. `AreaRepository.load`; the entity must be in the area (404);
 3. the entity's `controller` must equal the caller (403);
 4. `Engine.advance(snapshot, intent, rng, head.nextSeq(), catalogue)`: the
    engine checks `ifVersion` (409), an action in progress (409) and the start
    rules (422);
 5. `AreaRepository.commit(head, snapshot, result, null)`: the publisher puts
-   the current span's traceparent (`world.advance`) on the batch.
+   the current span's traceparent (`world.area.commit`) on the batch.
+
+Spans (#592): each step of the advance is a child of `world.advance`, through
+`Spans`: `world.advance.lock` (1), `world.area.load` (2), `world.engine` (4),
+`world.area.commit` (5), `world.game.acted`, `world.crossing` (its own lock,
+load, `world.crossing.make`, `world.engine.warm-up` and commit), and
+`world.advance.tx-commit` (the database commit). Inside `world.engine`, each
+intelligence turn is `world.intelligence.turn` (tags `scarcity.principal`,
+`scarcity.entity`), with `world.intelligence.context` (the request) and
+`world.intelligence.call` (JSON, the HTTP client span, parsing). Time in
+`world.engine` outside those is the engine's own. A rejection tags
+`scarcity.rejected` on the span it passes through; only other exceptions are
+errors. Name a new step's span `world.<noun>[.<step>]`.
 
 A rejection is an `IntentRejected`, which rolls back: nothing is written, the
 head row included. 200 is `{"area", "time", "logSeq", "version"}` (`version`
@@ -112,7 +125,8 @@ Metrics: `world.turns.dispatched` (counter, tags `principal` and `outcome`:
 `applied`, `stale`, `invalid`, `failed`), `world.turns.waiting` and
 `world.turns.oldest` (gauges per principal, refreshed every poll). Each
 dispatch has a span, `world.turn.dispatch`, tagged with `scarcity.principal`
-and `scarcity.attempt`.
+and `scarcity.attempt`, with `world.intelligence.context`, `world.intelligence.call`
+and the `world.advance` that applies the answer inside it.
 
 ### Seed
 `world.seed.enabled` (default true; `WORLD_SEED_ENABLED=false` in k8s, #581) turns seeding on: in
