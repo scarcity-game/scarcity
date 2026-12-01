@@ -1,6 +1,5 @@
 package com.pessimisticit.scarcity.world;
 
-import com.pessimisticit.scarcity.world.games.Games;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import org.springframework.boot.context.properties.ConfigurationProperties;

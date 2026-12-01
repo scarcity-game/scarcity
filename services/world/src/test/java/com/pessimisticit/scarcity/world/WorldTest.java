@@ -23,8 +23,10 @@ import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.List;
 import java.util.SplittableRandom;
+import java.util.Collections;
+import java.util.IdentityHashMap;
+import java.util.Set;
 import java.util.concurrent.ConcurrentLinkedQueue;
-import java.util.concurrent.atomic.AtomicBoolean;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.micrometer.metrics.test.autoconfigure.AutoConfigureMetrics;
@@ -64,7 +66,8 @@ public abstract class WorldTest {
 
     /** Every batch the service published, in order; cleared before each test. */
     protected static final ConcurrentLinkedQueue<ChangeBatch> BATCHES = new ConcurrentLinkedQueue<>();
-    private static final AtomicBoolean LISTENING = new AtomicBoolean();
+    /** The subscribers already listening: each cached Spring context has its own. */
+    private static final Set<ChangeSubscriber> LISTENING = Collections.newSetFromMap(new IdentityHashMap<>());
 
     @DynamicPropertySource
     static void props(DynamicPropertyRegistry r) {
@@ -93,7 +96,7 @@ public abstract class WorldTest {
 
     @BeforeEach
     void freshTestArea() throws Exception {
-        if (LISTENING.compareAndSet(false, true)) {
+        if (LISTENING.add(subscriber)) {
             subscriber.addListener(BATCHES::add);
             // An area's batches come on its own channel (#378); the tests watch the test room's.
             subscriber.listen(WorldIds.AREA).get(10, TimeUnit.SECONDS);
