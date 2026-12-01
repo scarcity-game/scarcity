@@ -9,5 +9,5 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
  * their own games and a seeded one, owned by nobody, could never be abandoned.
  */
 @ConfigurationProperties("world.seed")
-record WorldSeedProperties(@DefaultValue("true") boolean enabled) {
+public record WorldSeedProperties(@DefaultValue("true") boolean enabled) {
 }

@@ -1,5 +1,7 @@
 package com.pessimisticit.scarcity.world;
 
+import com.pessimisticit.scarcity.world.levels.LevelLog;
+import com.pessimisticit.scarcity.world.play.Intents;
 import java.util.concurrent.TimeUnit;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
@@ -47,21 +49,21 @@ import org.springframework.transaction.support.TransactionTemplate;
         "world.build.sha=abc1234"})
 @AutoConfigureMetrics
 @AutoConfigureTracing // Boot tests switch metrics export off by default
-abstract class WorldTest {
+public abstract class WorldTest {
 
-    static final ObjectMapper JSON = new ObjectMapper();
+    protected static final ObjectMapper JSON = new ObjectMapper();
     /** The sub of TestSupport's tokens. */
-    static final String SUB = "00000000-0000-4000-8000-0000000000aa";
+    protected static final String SUB = "00000000-0000-4000-8000-0000000000aa";
     /** A user-controlled entity some tests insert; the test area has none yet. Before the orbiter by id. */
-    static final String HERO = "entity:00000000-0000-4000-8000-000000000000";
+    protected static final String HERO = "entity:00000000-0000-4000-8000-000000000000";
 
     /** orbital's service token; the orbiter names orbital as its controller. */
-    static final String ORBITAL = TestSupport.serviceToken("orbital");
+    protected static final String ORBITAL = TestSupport.serviceToken("orbital");
     /** The service token of a principal that controls nothing. */
-    static final String STRANGER = TestSupport.serviceToken("stranger");
+    protected static final String STRANGER = TestSupport.serviceToken("stranger");
 
     /** Every batch the service published, in order; cleared before each test. */
-    static final ConcurrentLinkedQueue<ChangeBatch> BATCHES = new ConcurrentLinkedQueue<>();
+    protected static final ConcurrentLinkedQueue<ChangeBatch> BATCHES = new ConcurrentLinkedQueue<>();
     private static final AtomicBoolean LISTENING = new AtomicBoolean();
 
     @DynamicPropertySource
@@ -72,20 +74,20 @@ abstract class WorldTest {
         r.add("spring.security.oauth2.resourceserver.jwt.jwk-set-uri", TestSupport::jwksUri);
     }
 
-    @Autowired ResourceStore store;
-    @Autowired JdbcTemplate jdbc;
-    @Autowired TransactionTemplate tx;
-    @Autowired LevelLog levelLog;
-    @Autowired WorldBuildProperties worldBuildProperties;
-    @Autowired Intents intents;
-    @Autowired ChangeSubscriber subscriber;
-    @Autowired MeterRegistry meters;
-    @LocalServerPort int port;
-    @LocalManagementPort int mgmtPort;
+    @Autowired protected ResourceStore store;
+    @Autowired protected JdbcTemplate jdbc;
+    @Autowired protected TransactionTemplate tx;
+    @Autowired protected LevelLog levelLog;
+    @Autowired protected WorldBuildProperties worldBuildProperties;
+    @Autowired protected Intents intents;
+    @Autowired protected ChangeSubscriber subscriber;
+    @Autowired protected MeterRegistry meters;
+    @LocalServerPort protected int port;
+    @LocalManagementPort protected int mgmtPort;
 
-    final HttpClient http;
+    protected final HttpClient http;
 
-    WorldTest() {
+    protected WorldTest() {
         this.http = HttpClient.newHttpClient();
     }
 
@@ -122,7 +124,7 @@ abstract class WorldTest {
      * orbiter's, so with both idle from 0 the hero is up and the orbiter pending
      * (docs/actions.md, "Turns").
      */
-    void insertHero() throws Exception {
+    protected void insertHero() throws Exception {
         ObjectNode state = (ObjectNode) JSON.readTree("{\"resourceKind\":\"entity\",\"entityKind\":\"player\","
                 + "\"prototype\":\"hero\",\"name\":\"hero\","
                 + "\"position\":{\"x\":2.0,\"y\":2.0},\"mass\":70000.0,\"speed\":1.0,\"radius\":0.3,\"actions\":[\"step\",\"wait\"],"
@@ -132,10 +134,10 @@ abstract class WorldTest {
     }
 
     /** An arena body for {@link #postGame}: two goblin dens and a wild dog's. */
-    static final String ARENA = "{\"profile\":\"arena\",\"options\":{\"dens\":["
+    protected static final String ARENA = "{\"profile\":\"arena\",\"options\":{\"dens\":["
             + "{\"prototype\":\"goblin\",\"count\":2},{\"prototype\":\"wild-dog\",\"count\":1}]}}";
 
-    HttpResponse<String> postGame(String body, String token) throws Exception {
+    protected HttpResponse<String> postGame(String body, String token) throws Exception {
         HttpRequest.Builder b = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + "/api/world/games"))
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(body));
@@ -145,7 +147,7 @@ abstract class WorldTest {
         return http.send(b.build(), HttpResponse.BodyHandlers.ofString());
     }
 
-    HttpResponse<String> get(int p, String path, String token, String... headers) throws Exception {
+    protected HttpResponse<String> get(int p, String path, String token, String... headers) throws Exception {
         HttpRequest.Builder b = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + p + path));
         if (token != null) {
             b.header("Authorization", "Bearer " + token);
@@ -157,7 +159,7 @@ abstract class WorldTest {
     }
 
     /** {@code POST /api/world/intents} with the given headers (name, value, ...) and no token. */
-    HttpResponse<String> postIntentWith(String body, String... headers) throws Exception {
+    protected HttpResponse<String> postIntentWith(String body, String... headers) throws Exception {
         HttpRequest.Builder b = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + "/api/world/intents"))
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(body));
@@ -167,7 +169,7 @@ abstract class WorldTest {
         return http.send(b.build(), HttpResponse.BodyHandlers.ofString());
     }
 
-    HttpResponse<String> postIntent(String body, String token) throws Exception {
+    protected HttpResponse<String> postIntent(String body, String token) throws Exception {
         HttpRequest.Builder b = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + "/api/world/intents"))
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(body));
@@ -177,29 +179,29 @@ abstract class WorldTest {
         return http.send(b.build(), HttpResponse.BodyHandlers.ofString());
     }
 
-    static String waitIntent(String entity, double duration) {
+    protected static String waitIntent(String entity, double duration) {
         return "{\"entity\":\"" + entity + "\",\"actionSpec\":{\"type\":\"wait\",\"params\":{\"duration\":" + duration
                 + "}}}";
     }
 
-    static JsonNode json(HttpResponse<String> r) throws Exception {
+    protected static JsonNode json(HttpResponse<String> r) throws Exception {
         return JSON.readTree(r.body());
     }
 
-    Resource resource(String id) {
+    protected Resource resource(String id) {
         return store.get(id).orElseThrow();
     }
 
-    Area area() {
+    protected Area area() {
         return (Area) resource(WorldIds.AREA);
     }
 
-    Entity entity(String id) {
+    protected Entity entity(String id) {
         return (Entity) resource(id);
     }
 
     /** The entities in an area, as stored. */
-    List<Entity> children(String areaId) {
+    protected List<Entity> children(String areaId) {
         return resource(areaId).children().stream().filter(id -> id.startsWith("entity:")).map(this::entity).toList();
     }
 }

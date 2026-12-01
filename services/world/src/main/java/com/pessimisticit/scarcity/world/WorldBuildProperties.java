@@ -1,5 +1,6 @@
 package com.pessimisticit.scarcity.world;
 
+import com.pessimisticit.scarcity.world.games.Games;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import org.springframework.boot.context.properties.ConfigurationProperties;
@@ -14,6 +15,6 @@ import org.springframework.validation.annotation.Validated;
  */
 @Validated
 @ConfigurationProperties("world.build")
-record WorldBuildProperties(
+public record WorldBuildProperties(
         @NotNull @Pattern(regexp = "[0-9A-Za-z._-]{1,64}") @DefaultValue("unknown") String sha) {
 }
