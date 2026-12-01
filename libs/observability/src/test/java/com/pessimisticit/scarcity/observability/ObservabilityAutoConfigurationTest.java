@@ -32,6 +32,7 @@ class ObservabilityAutoConfigurationTest {
             assertThat(context).hasBean("noActuatorServerObservations");
             assertThat(context).hasSingleBean(SemconvQueryObservationConvention.class);
             assertThat(context).hasBean("jdbcOnlyInsideAnotherObservation");
+            assertThat(context).hasSingleBean(Spans.class);
         });
     }
 
@@ -42,6 +43,7 @@ class ObservabilityAutoConfigurationTest {
                 .run(context -> {
                     assertThat(context).hasSingleBean(SemconvClientRequestObservationConvention.class);
                     assertThat(context).hasSingleBean(SemconvClientSpanAttributesHandler.class);
+                    assertThat(context).hasSingleBean(Spans.class);
                     assertThat(context).doesNotHaveBean(SemconvServerRequestObservationConvention.class);
                     assertThat(context).doesNotHaveBean(SemconvServerSpanAttributesHandler.class);
                     assertThat(context).doesNotHaveBean("noActuatorServerObservations");

@@ -1,5 +1,6 @@
 package com.pessimisticit.scarcity.world;
 
+import com.pessimisticit.scarcity.observability.Spans;
 import com.pessimisticit.scarcity.world.model.TurnAnswer;
 import com.pessimisticit.scarcity.world.model.TurnRequest;
 import com.pessimisticit.scarcity.world.model.WorldJson;

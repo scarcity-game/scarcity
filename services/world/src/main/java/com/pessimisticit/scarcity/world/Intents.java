@@ -1,9 +1,10 @@
 package com.pessimisticit.scarcity.world;
 
+import com.pessimisticit.scarcity.observability.Spans;
 import com.pessimisticit.scarcity.world.engine.IntentRejected;
 import com.pessimisticit.scarcity.world.model.Controller;
 import io.micrometer.tracing.Span;
-import io.micrometer.tracing.Tracer;
+import java.util.Map;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
@@ -21,14 +22,12 @@ public class Intents {
     private final AreaAdvance areaAdvance;
     private final Crossing crossing;
     private final TransactionTemplate tx;
-    private final Tracer tracer;
     private final Spans spans;
 
-    Intents(AreaAdvance areaAdvance, Crossing crossing, TransactionTemplate tx, Tracer tracer, Spans spans) {
+    Intents(AreaAdvance areaAdvance, Crossing crossing, TransactionTemplate tx, Spans spans) {
         this.areaAdvance = areaAdvance;
         this.crossing = crossing;
         this.tx = tx;
-        this.tracer = tracer;
         this.spans = spans;
     }
 
@@ -43,23 +42,12 @@ public class Intents {
      * @throws IntentRejected if the intent can't start; nothing was written
      */
     public Advanced post(Controller caller, IntentRequest request) {
-        Span span = tracer.nextSpan().name("world.advance").tag("scarcity.entity", request.entity()).start();
-        try (Tracer.SpanInScope ignored = tracer.withSpan(span)) {
-            return tx.execute(s -> {
-                spanCommit();
-                AreaAdvance.Run run = areaAdvance.run(caller, request);
-                spans.in("world.crossing", () -> crossing.carry(run.areaId(), run.result()));
-                return run.advanced();
-            });
-        } catch (IntentRejected e) {
-            span.tag("scarcity.rejected", e.reason().name());
-            throw e;
-        } catch (RuntimeException e) {
-            span.error(e);
-            throw e;
-        } finally {
-            span.end();
-        }
+        return spans.in("world.advance", Map.of("scarcity.entity", request.entity()), () -> tx.execute(s -> {
+            spanCommit();
+            AreaAdvance.Run run = areaAdvance.run(caller, request);
+            spans.in("world.crossing", () -> crossing.carry(run.areaId(), run.result()));
+            return run.advanced();
+        }));
     }
 
     /** A {@code world.advance.tx-commit} span from just before the transaction commits until it has. */

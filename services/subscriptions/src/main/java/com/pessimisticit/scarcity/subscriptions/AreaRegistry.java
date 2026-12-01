@@ -2,6 +2,7 @@ package com.pessimisticit.scarcity.subscriptions;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 import org.slf4j.Logger;
@@ -11,10 +12,10 @@ import org.springframework.web.socket.TextMessage;
 
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.node.ObjectNode;
+import com.pessimisticit.scarcity.observability.Spans;
 import com.pessimisticit.scarcity.resourcemodel.ChangeBatch;
 import com.pessimisticit.scarcity.resourcemodel.MicrometerTracing;
 
-import io.micrometer.tracing.Span;
 import io.micrometer.tracing.Tracer;
 
 /**
@@ -50,13 +51,15 @@ public class AreaRegistry {
     private final AreaListens areaListens;
     private final ObjectMapper json;
     private final Tracer tracer;
+    private final Spans spans;
 
-    AreaRegistry(WorldClient worldClient, AreaListens areaListens, ObjectMapper json, Tracer tracer) {
+    AreaRegistry(WorldClient worldClient, AreaListens areaListens, ObjectMapper json, Tracer tracer, Spans spans) {
         this.areas = new ConcurrentHashMap<>();
         this.worldClient = worldClient;
         this.areaListens = areaListens;
         this.json = json;
         this.tracer = tracer;
+        this.spans = spans;
     }
 
     /**
@@ -147,16 +150,8 @@ public class AreaRegistry {
             }
             // Before the load, so a batch committed while loading is received and merged (keeping the max).
             areaListens.listen(a);
-            Span span = tracer.nextSpan().name("subscriptions.load-area").tag("area", a.id).start();
-            WorldClient.Loaded fetched;
-            try (Tracer.SpanInScope ignored = tracer.withSpan(span)) {
-                fetched = worldClient.fetch(a.id, token);
-            } catch (RuntimeException e) {
-                span.error(e);
-                throw e;
-            } finally {
-                span.end();
-            }
+            WorldClient.Loaded fetched =
+                    spans.in("subscriptions.load-area", Map.of("area", a.id), () -> worldClient.fetch(a.id, token));
             synchronized (a) {
                 // Batches that arrived while loading are already in the map: keep the max.
                 fetched.versions().forEach((id, v) -> a.versions.merge(id, v, Math::max));
