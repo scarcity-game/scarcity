@@ -4,6 +4,7 @@ import com.pessimisticit.scarcity.world.gen.CaveGenerator;
 import com.pessimisticit.scarcity.world.gen.Generator;
 import com.pessimisticit.scarcity.world.gen.Layout;
 import com.pessimisticit.scarcity.world.gen.MaterialDraws;
+import com.pessimisticit.scarcity.world.gen.MazeGenerator;
 import com.pessimisticit.scarcity.world.gen.Outline;
 import com.pessimisticit.scarcity.world.gen.Recorder;
 import com.pessimisticit.scarcity.world.gen.RoomsAndCorridors;
@@ -30,7 +31,8 @@ import java.util.random.RandomGenerator;
 /**
  * Makes a dive level (#172, #311, #312) with {@code libs/world-gen}, sized for
  * the diver: squares with rooms and corridors, or a Voronoi tessellation or an
- * aperiodic Penrose rhomb tiling, hexagons or the rhombille tiling with caves, drawn per level ({@code level.strategy},
+ * aperiodic Penrose rhomb tiling, hexagons or the rhombille tiling with caves, or squares or the rhombille
+ * tiling with a maze (#422), drawn per level ({@code level.strategy},
  * a categorical over {@link #STRATEGIES} by {@link #STRATEGY_WEIGHTS}, Voronoi twice as likely as
  * each of the others, so each is possible at every depth; choosing by depth is #418's; a Voronoi level
  * draws its relaxation rounds, {@code level.relaxations}, #424). The stairs back up are at the layout's up point (where a
@@ -103,6 +105,13 @@ public final class Levels {
             Levels::rooms);
     private static final Openness CAVES_OPENNESS = new Openness("fill", LevelShape.FILL_MEAN,
             LevelShape.FILL_MIN, LevelShape.FILL_MAX, Levels::caves);
+    private static final Openness MAZE_OPENNESS = new Openness("loops", LevelShape.LOOPS_MEAN,
+            LevelShape.LOOPS_MIN, LevelShape.LOOPS_MAX, Levels::maze);
+
+    /** A maze (#422) whose chambers the tree didn't join are joined with probability {@code loops}. */
+    private static MazeGenerator maze(double loops, LevelShape shape, double share) {
+        return new MazeGenerator(new MazeGenerator.Settings(MazeGenerator.Settings.DEFAULT.chamber(), loops));
+    }
 
     /** A level's tessellation, with any of its parameters that are drawn per level drawn from {@code recorder}. */
     @FunctionalInterface
@@ -125,14 +134,20 @@ public final class Levels {
 
     /**
      * A way a level is made (#386): a tessellation, drawn after the openness ({@code tessellation}), and, from its
-     * openness draw, a generator; named by the tessellation's type ({@code name}). The level's log describes both
-     * as {@code {type, params}}, from them.
+     * openness draw, a generator; named by the tessellation's type ({@code name}), or with the generator's after it
+     * when the tessellation has another way ({@code squares-maze}). The level's log describes both as
+     * {@code {type, params}}, from them.
      */
     private record Strategy(String name, TessellationOf tessellation, Openness openness, double weight) {
 
         /** A way whose tessellation draws nothing. */
         static Strategy fixed(Tessellation tessellation, Openness openness, double weight) {
             return new Strategy(tessellation.type(), r -> tessellation, openness, weight);
+        }
+
+        /** A maze on a tessellation that draws nothing (#422), named {@code <tessellation>-maze}. */
+        static Strategy maze(Tessellation tessellation, double weight) {
+            return new Strategy(tessellation.type() + "-maze", r -> tessellation, MAZE_OPENNESS, weight);
         }
     }
 
@@ -142,7 +157,9 @@ public final class Levels {
             new Strategy(Tessellation.Voronoi.DEFAULT.type(), Levels::voronoi, CAVES_OPENNESS, 2.0),
             Strategy.fixed(Tessellation.Penrose.DEFAULT, CAVES_OPENNESS, 1.0),
             Strategy.fixed(new Tessellation.Hexagons(), CAVES_OPENNESS, 1.0),
-            Strategy.fixed(new Tessellation.Rhombille(), CAVES_OPENNESS, 1.0));
+            Strategy.fixed(new Tessellation.Rhombille(), CAVES_OPENNESS, 1.0),
+            Strategy.maze(new Tessellation.Squares(), 1.0),
+            Strategy.maze(new Tessellation.Rhombille(), 1.0));
 
     /** The ways' names, in the order the {@code level.strategy} draw indexes them. */
     public static final List<String> STRATEGIES = WAYS.stream().map(Strategy::name).toList();

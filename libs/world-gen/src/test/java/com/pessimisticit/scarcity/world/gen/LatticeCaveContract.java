@@ -21,8 +21,8 @@ abstract class LatticeCaveContract extends CaveLevelContract {
     }
 
     @Override
-    CaveGenerator.Settings caves() {
-        return CaveGenerator.Settings.DEFAULT;
+    Generator generator() {
+        return new CaveGenerator(CaveGenerator.Settings.DEFAULT);
     }
 
     @Override
