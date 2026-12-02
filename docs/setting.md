@@ -30,23 +30,23 @@ says which kind).
 | `humanoid` | animated | `player`, `diver` (lantern), `orbiter` (mage's hood), `goblin` (green skin, no overlay) |
 | `rodent` | animated | `mouse`; later `rat` and kin |
 | `canine` | animated | `wild-dog`; later `wolf` and kin |
-| `arachnid` | animated | none yet; spiders and scorpions (`docs/categories.md` in `content/sprites` lists the categories to come) |
-| `ooze` | animated | none yet; jellies and slimes (`docs/categories.md` in `content/sprites` lists the categories to come) |
-| `spectre` | animated | none yet; ghosts and wraiths (`docs/categories.md` in `content/sprites` lists the categories to come) |
-| `fungus` | animated | none yet; mushrooms and moulds (`docs/categories.md` in `content/sprites` lists the categories to come) |
-| `bird` | animated | none yet; crows, owls and vultures |
-| `serpent` | animated | none yet; snakes and adders |
-| `dragon` | animated | none yet; dragons and wyverns |
-| `insect` | animated | none yet; wasps, moths and flies |
-| `bat` | animated | none yet; bats and giant bats |
-| `eye` | animated | none yet; floating eyes |
-| `skeleton` | animated | none yet; skeletons and liches (crown overlay) |
-| `feline` | animated | none yet; cat, lynx |
-| `smallfolk` | animated | none yet; kobolds and gnomes (the goblin stays on `humanoid`) |
-| `lizard` | animated | none yet; lizards, newts and drakes |
-| `ungulate` | animated | none yet; boar, yak, deer, horse |
-| `giant` | animated | none yet; ogres and trolls |
-| `demon` | animated | none yet; imps and demons |
+| `arachnid` | animated | `cave-spider`; later spiders and scorpions (`docs/categories.md` in `content/sprites` lists the categories to come) |
+| `ooze` | animated | `green-slime`; later jellies and slimes (`docs/categories.md` in `content/sprites` lists the categories to come) |
+| `spectre` | animated | `ghost`; later ghosts and wraiths (`docs/categories.md` in `content/sprites` lists the categories to come) |
+| `fungus` | animated | `toadstool`; later mushrooms and moulds (`docs/categories.md` in `content/sprites` lists the categories to come) |
+| `bird` | animated | `crow`; later crows, owls and vultures |
+| `serpent` | animated | `adder`; later snakes and adders |
+| `dragon` | animated | `wyrmling`; later dragons and wyverns |
+| `insect` | animated | `giant-wasp`; later wasps, moths and flies |
+| `bat` | animated | `cave-bat`; later bats and giant bats |
+| `eye` | animated | `floating-eye`; later floating eyes |
+| `skeleton` | animated | `skeleton`; later skeletons and liches (crown overlay) |
+| `feline` | animated | `wildcat`; later cat, lynx |
+| `smallfolk` | animated | `kobold`; later kobolds and gnomes (the goblin stays on `humanoid`) |
+| `lizard` | animated | `giant-newt`; later lizards, newts and drakes |
+| `ungulate` | animated | `wild-boar`; later boar, yak, deer, horse |
+| `giant` | animated | `young-ogre`; later ogres and trolls |
+| `demon` | animated | `imp`; later imps and demons |
 | `stone` | animated | `pebble` (a thrown sling stone) |
 | `pillar` | static | `pillar` |
 | `rubble` | static | `rubble` |

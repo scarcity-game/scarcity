@@ -8,6 +8,7 @@ import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.Controller;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Game;
+import com.pessimisticit.scarcity.world.seed.ArenaGame;
 import com.pessimisticit.scarcity.world.seed.TestArea;
 import com.pessimisticit.scarcity.world.seed.WorldIds;
 import java.net.URI;
@@ -31,7 +32,8 @@ class GameApiTest extends WorldTest {
         assertThat(arena.path("options").path("maxDensPerMob").asInt()).isEqualTo(4);
         assertThat(StreamSupport.stream(arena.path("options").path("mobs").spliterator(), false)
                 .map(m -> m.path("prototype").asText() + "/" + m.path("faction").asText()))
-                .containsExactly("goblin/goblin", "wild-dog/beast");
+                .startsWith("goblin/goblin", "wild-dog/beast", "cave-spider/swarm")
+                .hasSize(ArenaGame.MOBS.size());
     }
 
     /**
@@ -146,7 +148,7 @@ class GameApiTest extends WorldTest {
         List<Entity> mobs = children(areaId).stream().filter(e -> e.spawner() != null).toList();
         assertThat(mobs).isNotEmpty().allSatisfy(m -> {
             assertThat(dens).contains(m.spawner());
-            assertThat(m.prototype()).isIn("goblin", "wild-dog");
+            assertThat(m.prototype()).isIn(ArenaGame.MOBS);
         });
     }
 

@@ -3,6 +3,12 @@
     "goblin": {"hostileTo": ["player"]},
     "beast": {"hostileTo": ["player"]},
     "demon": {"hostileTo": ["player", "angel"]},
-    "vermin": {"hostileTo": []}
+    "vermin": {"hostileTo": []},
+    "swarm": {"hostileTo": ["player"]},
+    "reptile": {"hostileTo": ["player"]},
+    "winged": {"hostileTo": ["player"]},
+    "giant": {"hostileTo": ["player"]},
+    "undead": {"hostileTo": ["player"]},
+    "aberration": {"hostileTo": ["player"]}
   }
 }

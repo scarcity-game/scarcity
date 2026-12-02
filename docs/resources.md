@@ -116,6 +116,12 @@ The standard relations are `libs/world-model`'s `factions.json`:
 | `beast` | `player` |
 | `demon` | `player`, `angel` |
 | `vermin` | none |
+| `swarm` (spiders, wasps) | `player` |
+| `reptile` (snakes, newts, wyrmlings) | `player` |
+| `winged` (crows, bats) | `player` |
+| `giant` | `player` |
+| `undead` (skeletons, ghosts) | `player` |
+| `aberration` (oozes, eyes, fungi) | `player` |
 
 A game may set its own in `factions` ("Games", below); without one it plays
 by the standard relations. An arena (#455) makes its fighting factions
@@ -401,7 +407,8 @@ options may be, so a client doesn't hard-code them:
 ```json
 {"profiles": [{"name": "arena", "options": {
   "mobs": [{"prototype": "goblin", "name": "goblin", "faction": "goblin"},
-           {"prototype": "wild-dog", "name": "wild dog", "faction": "beast"}],
+           {"prototype": "wild-dog", "name": "wild dog", "faction": "beast"},
+           {"prototype": "cave-spider", "name": "cave spider", "faction": "swarm"}, "…"],
   "maxDensPerMob": 4}},
   {"name": "dive", "options": {}},
   {"name": "orbiter", "options": {}}]}
