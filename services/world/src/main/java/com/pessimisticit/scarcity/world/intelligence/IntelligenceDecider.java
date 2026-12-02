@@ -82,9 +82,9 @@ public class IntelligenceDecider {
             return Optional.empty();
         }
         try {
-            double range = intelligenceProperties.services().get(principal).range();
+            IntelligenceProperties.Service service = intelligenceProperties.services().get(principal);
             Optional<TurnRequest> request = spans.in("world.intelligence.context", () -> TurnContexts.of(areaView,
-                    turn.entity(), turn.since(), range, gameFactions.of(areaView.areaId())));
+                    turn.entity(), turn.since(), service, gameFactions.of(areaView.areaId())));
             if (request.isEmpty()) {
                 return Optional.empty();
             }
