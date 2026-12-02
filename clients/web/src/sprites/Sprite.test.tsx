@@ -124,6 +124,19 @@ describe('animated frames', () => {
   });
 });
 
+describe('remains', () => {
+  const corpse = entity({ prototype: 'corpse', of: 'goblin' });
+
+  it('are marked with sprite-remains in the room and in an icon, so the stylesheet greys them', () => {
+    const room = inSvg(<EntitySprite entity={corpse} x={1} y={1} />);
+    expect(room.container.querySelector('g.sprite-remains')).not.toBeNull();
+    const icon = render(<SpriteIcon entity={corpse} />);
+    expect(icon.container.querySelector('g.sprite-remains')).not.toBeNull();
+    const live = render(<SpriteIcon entity={entity({ prototype: 'goblin' })} />);
+    expect(live.container.querySelector('.sprite-remains')).toBeNull();
+  });
+});
+
 describe('SpriteIcon and SpriteSheets', () => {
   it('shows the idle frame in its colours, or a disc', () => {
     const icon = render(<SpriteIcon entity={entity({ prototype: 'mouse' })} />);
