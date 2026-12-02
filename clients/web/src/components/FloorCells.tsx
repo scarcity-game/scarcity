@@ -41,6 +41,7 @@ function FloorCell({ cell, points, selected, onSelect }: FloorCellProps) {
       aria-label="floor cell"
       aria-pressed={selected}
       onClick={(e: MouseEvent) => {
+        if (!onSelect) return;
         e.stopPropagation();
         select();
       }}

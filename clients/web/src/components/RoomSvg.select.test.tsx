@@ -68,3 +68,41 @@ describe('RoomSvg selection and hover', () => {
     expect(ring).toHaveAttribute('vector-effect', 'non-scaling-stroke');
   });
 });
+
+describe('RoomSvg selection in move mode', () => {
+  function renderMoving() {
+    const onSelect = vi.fn();
+    const onHover = vi.fn();
+    const onStep = vi.fn();
+    const move = {
+      from: { x: 1, y: 1 },
+      reach: 3,
+      radius: 0.5,
+      preview: null,
+      onHover: vi.fn(),
+      onStep,
+    };
+    render(<RoomSvg entities={[mouse]} onSelect={onSelect} onHover={onHover} move={move} />);
+    return { onSelect, onHover, onStep, mark: screen.getByRole('button', { name: 'mouse' }) };
+  }
+
+  it('steps on a click on a mark instead of selecting it', () => {
+    const { onSelect, onStep, mark } = renderMoving();
+    fireEvent.click(mark);
+    expect(onStep).toHaveBeenCalledTimes(1);
+    expect(onSelect).not.toHaveBeenCalled();
+  });
+
+  it('neither selects with the keyboard nor reports hover', () => {
+    const { onSelect, onHover, mark } = renderMoving();
+    fireEvent.keyDown(mark, { key: 'Enter' });
+    fireEvent.pointerEnter(mark);
+    expect(onSelect).not.toHaveBeenCalled();
+    expect(onHover).not.toHaveBeenCalled();
+  });
+
+  it('marks the map as moving so the CSS makes marks see-through', () => {
+    renderMoving();
+    expect(screen.getByRole('img', { name: 'Room' })).toHaveClass('moving');
+  });
+});
