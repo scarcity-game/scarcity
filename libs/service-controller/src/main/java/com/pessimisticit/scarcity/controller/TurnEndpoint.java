@@ -10,6 +10,7 @@ import com.pessimisticit.scarcity.world.model.WorldJsonException;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
 import io.micrometer.observation.Observation;
 import io.micrometer.observation.ObservationRegistry;
+import java.nio.charset.StandardCharsets;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import org.slf4j.Logger;
@@ -33,7 +34,8 @@ import org.springframework.web.bind.annotation.RestController;
  * entity can't wait (world retries); {@code 503} auth's keys can't be reached (world retries).
  * There is no stale check, world applies the answer with {@code ifVersion}. Each turn is one
  * {@code <principal>.turn} observation (a span and a timer), with the token check before it in
- * {@code <principal>.turn.auth} and the request's view in {@code <principal>.turn.context} (parsing it too), and counts in
+ * {@code <principal>.turn.auth} and the request's view in {@code <principal>.turn.context} (split into
+ * {@code .turn.parse} and {@code .turn.situation}), and counts in
  * {@code <principal>.intents{outcome}}.
  */
 @RestController
@@ -90,8 +92,7 @@ class TurnEndpoint {
     /** Never throws: a turn that fails is a 4xx or 5xx. */
     private Played play(String body) {
         try {
-            Choice.Situation situation = Observation.createNotStarted(turnName + ".context", observations)
-                    .observe(() -> situation(WorldJson.fromJson(body, TurnRequest.class)));
+            Choice.Situation situation = context(body);
             Planner.Decision decision = planner.decide(situation);
             if (decision.kind() == Planner.Kind.UNAVAILABLE) {
                 LOG.warn("{}: no feasible choice and it can't wait; answering 422", situation.entity().id());
@@ -113,6 +114,25 @@ class TurnEndpoint {
      * range, each wall resolved against its cell. A wall whose cell isn't among the cells is dropped,
      * not an error: the view is then without it. The entity's own cell must be there.
      */
+    /**
+     * The turn's situation, in {@code <principal>.turn.context}: tagged with the body's bytes, it holds
+     * {@code .turn.parse} (the JSON to a {@link TurnRequest}, tagged with its entities and cells) and
+     * {@code .turn.situation} (the request to a {@link Choice.Situation}) (#592).
+     */
+    private Choice.Situation context(String body) {
+        Observation context = Observation.createNotStarted(turnName + ".context", observations)
+                .highCardinalityKeyValue("scarcity.turn.bytes",
+                        String.valueOf(body.getBytes(StandardCharsets.UTF_8).length));
+        return context.observe(() -> {
+            Observation parse = Observation.createNotStarted(turnName + ".parse", observations);
+            TurnRequest request = parse.observe(() -> WorldJson.fromJson(body, TurnRequest.class));
+            context.highCardinalityKeyValue("scarcity.turn.entities", String.valueOf(request.entities().size()));
+            context.highCardinalityKeyValue("scarcity.turn.cells", String.valueOf(request.cells().size()));
+            return Observation.createNotStarted(turnName + ".situation", observations)
+                    .observe(() -> situation(request));
+        });
+    }
+
     static Choice.Situation situation(TurnRequest request) {
         Map<String, Cell> cells = new LinkedHashMap<>();
         request.cells().forEach(c -> cells.put(c.id(), c));
