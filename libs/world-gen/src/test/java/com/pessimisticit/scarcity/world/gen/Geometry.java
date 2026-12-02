@@ -9,6 +9,17 @@ final class Geometry {
     private Geometry() {
     }
 
+    /** The area of the counter-clockwise polygon {@code p}: negative if it runs clockwise. */
+    static double area(List<Position> p) {
+        double twice = 0.0;
+        for (int i = 0; i < p.size(); i++) {
+            Position a = p.get(i);
+            Position b = p.get((i + 1) % p.size());
+            twice += a.x() * b.y() - b.x() * a.y();
+        }
+        return twice / 2;
+    }
+
     /** From {@code p} to the convex, counter-clockwise polygon {@code v}: 0 inside it. */
     static double distance(Position p, List<Position> v) {
         if (WorldGenTest.inside(p, v)) {

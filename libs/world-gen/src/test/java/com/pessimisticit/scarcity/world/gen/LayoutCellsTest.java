@@ -45,7 +45,8 @@ class LayoutCellsTest {
             new Tiling("penrose", seed -> WorldGen.penrose(W, H, DIVER, WorldGen.PenroseSettings.DEFAULT,
                     new SplittableRandom(seed))),
             new Tiling("hexagons", seed -> cavesOn(new Tessellation.Hexagons(), seed)),
-            new Tiling("rhombille", seed -> cavesOn(new Tessellation.Rhombille(), seed)));
+            new Tiling("rhombille", seed -> cavesOn(new Tessellation.Rhombille(), seed)),
+            new Tiling("fractalizing", seed -> cavesOn(new Tessellation.Fractalizing(), seed)));
 
     private static Layout cavesOn(Tessellation tessellation, long seed) {
         return WorldGen.make(W, H, DIVER, tessellation, new CaveGenerator(CaveGenerator.Settings.DEFAULT),
