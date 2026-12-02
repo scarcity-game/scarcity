@@ -4,6 +4,7 @@ import com.pessimisticit.scarcity.observability.Spans;
 import com.pessimisticit.scarcity.world.model.TurnAnswer;
 import com.pessimisticit.scarcity.world.model.TurnRequest;
 import com.pessimisticit.scarcity.world.model.WorldJson;
+import io.micrometer.tracing.Span;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.TreeMap;
@@ -39,7 +40,8 @@ class IntelligenceClient {
 
     /**
      * The service's answer to {@code request}, in a {@code world.intelligence.call} span: the request's
-     * JSON, the HTTP exchange (its own client span) and the answer's parsing (#592).
+     * JSON (a {@code world.intelligence.serialize} span tagged with its size), the HTTP exchange (its own
+     * client span) and the answer's parsing (#592).
      *
      * @throws Failed if it doesn't give one: an error status, a body that isn't an answer, or no answer
      */
@@ -54,10 +56,11 @@ class IntelligenceClient {
             throw new Failed(principal + " is not a registered intelligence service");
         }
         try {
-            Reply reply = post(client, request);
+            String body = serialised(request);
+            Reply reply = post(client, body);
             if (reply.status() == UNAUTHORIZED) {
                 worldServiceToken.renew();
-                reply = post(client, request);
+                reply = post(client, body);
             }
             if (reply.status() != 200) {
                 throw new Failed(principal + " answered " + reply.status() + ": " + abbreviate(reply.body()));
@@ -70,8 +73,24 @@ class IntelligenceClient {
         }
     }
 
-    private Reply post(RestClient client, TurnRequest request) {
-        String body = WorldJson.toJson(request);
+    /** {@code request}'s JSON, in a span tagged with its bytes and how many entities and cells it carries. */
+    private String serialised(TurnRequest request) {
+        Span span = spans.start("world.intelligence.serialize");
+        try {
+            String body = WorldJson.toJson(request);
+            span.tag("scarcity.turn.bytes", body.getBytes(StandardCharsets.UTF_8).length);
+            span.tag("scarcity.turn.entities", request.entities().size());
+            span.tag("scarcity.turn.cells", request.cells().size());
+            return body;
+        } catch (RuntimeException e) {
+            span.error(e);
+            throw e;
+        } finally {
+            span.end();
+        }
+    }
+
+    private Reply post(RestClient client, String body) {
         return client.post().uri("/turn")
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + worldServiceToken.current())
                 .contentType(MediaType.APPLICATION_JSON).accept(MediaType.APPLICATION_JSON)
