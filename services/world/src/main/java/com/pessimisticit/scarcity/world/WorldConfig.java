@@ -11,23 +11,15 @@ import com.pessimisticit.scarcity.world.db.LogSettings;
 import com.pessimisticit.scarcity.world.db.TurnOutbox;
 import com.pessimisticit.scarcity.combat.Combat;
 import com.pessimisticit.scarcity.world.model.rules.Catalogue;
-import com.pessimisticit.scarcity.world.seed.Seeder;
 import java.time.Duration;
-import java.util.random.RandomGenerator;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.transaction.support.TransactionTemplate;
 
-/** The world libs as beans, and seeding the test area at startup. */
+/** The world libs shared by every package as beans: the rules catalogue and the database side (world-db). */
 @Configuration(proxyBeanMethods = false)
 public class WorldConfig {
-
-    private static final Logger LOG = LoggerFactory.getLogger(WorldConfig.class);
 
     /** The standard rules and the fighting rules (libs/combat, #451). */
     @Bean
@@ -66,31 +58,5 @@ public class WorldConfig {
     @Bean
     AreaLogReader areaLogReader(JdbcTemplate jdbc) {
         return new AreaLogReader(jdbc);
-    }
-
-    @Bean
-    Seeder seeder(ResourceStore store, TransactionTemplate tx, RandomGenerator rng, LevelLog levelLog,
-            WorldBuildProperties worldBuildProperties, LevelProperties levelProperties) {
-        return new Seeder(store, tx, rng, levelLog::start, worldBuildProperties.sha(), levelProperties.ranges());
-    }
-
-    /**
-     * Seeds the games if they are missing (libs/world-seed), then refreshes the queue of each area it created
-     * (the queue is already right; this offers its turn to the outbox). Nothing else is swept at startup (#342).
-     * Nothing at all when {@code world.seed.enabled} is false (#581).
-     */
-    @Bean
-    ApplicationRunner seedTestArea(Seeder seeder, AreaAdvance areaAdvance, TransactionTemplate tx,
-            WorldSeedProperties worldSeedProperties) {
-        return args -> {
-            if (!worldSeedProperties.enabled()) {
-                LOG.info("seeding is off (world.seed.enabled)");
-                return;
-            }
-            for (String areaId : seeder.seedAreas()) {
-                LOG.info("seeded {}", areaId);
-                tx.executeWithoutResult(s -> areaAdvance.refreshQueue(areaId));
-            }
-        };
     }
 }

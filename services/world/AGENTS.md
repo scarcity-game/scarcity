@@ -13,6 +13,22 @@ change batches). Java 25, Spring Boot 4.1, package
 `com.pessimisticit.scarcity.world`. Consumers: `subscriptions`, the web
 client, `orbital`.
 
+## Packages (#580)
+`com.pessimisticit.scarcity.world` is split by area. A class is `public` only because another package uses it;
+the rest is package-private, so the public members are the seams. One `@Configuration` per package that builds beans.
+- `world` (root): `WorldApplication` (clock, random source), `WorldConfig` (the catalogue and the database side:
+  world-db's beans, shared by every package), `SecurityConfig`, `WorldBuildProperties`, `WorldRandomProperties`,
+  `WorldSeedProperties`, `LockedRandom`, `RejectionAnswer`.
+- `world.games`: `Games`, `GameController`, the profiles (`GameProfile` and its subclasses), `GameAbandon`,
+  `GameFactions`; `GamesConfig` (`GameFactions`, the `Seeder` and the startup seeding).
+- `world.play`: `Intents`, `IntentController`, `IntentRequest`, `GamePlay`, `AreaAdvance`, `AreaLocks`, `Crossing`,
+  `Engines`, `Callers`.
+- `world.levels`: `LevelMaker`, `LevelLog`, `LevelProperties`, `LogController`.
+- `world.intelligence`: the client, decider, properties, turn contexts, dispatch and dispatcher, `WorldServiceToken`;
+  `IntelligenceConfig`.
+Tests sit in the package of the class they test. `WorldTest` and `TestSupport` (the shared Testcontainers base and
+tokens) stay in the root test package, public (members `protected`), for the subclasses in the other packages.
+
 ## Contract
 
 ### Ports and paths
@@ -131,7 +147,7 @@ and the `world.advance` that applies the answer inside it.
 ### Seed
 `world.seed.enabled` (default true; `WORLD_SEED_ENABLED=false` in k8s, #581) turns seeding on: in
 production users make every game, so nothing is seeded there.
-At startup, an `ApplicationRunner` (`WorldConfig`, after Flyway) calls
+At startup, an `ApplicationRunner` (`GamesConfig`, after Flyway) calls
 world-seed's `Seeder.seed()`: the test area if there is no game yet. The ids,
 states and versions are world-seed's (its AGENTS.md). `V3__start_clean` emptied
 the tick loop's area, so the deployed world was seeded afresh (#111, #112).

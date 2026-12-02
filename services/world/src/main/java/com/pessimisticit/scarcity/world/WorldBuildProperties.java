@@ -14,6 +14,6 @@ import org.springframework.validation.annotation.Validated;
  */
 @Validated
 @ConfigurationProperties("world.build")
-record WorldBuildProperties(
+public record WorldBuildProperties(
         @NotNull @Pattern(regexp = "[0-9A-Za-z._-]{1,64}") @DefaultValue("unknown") String sha) {
 }

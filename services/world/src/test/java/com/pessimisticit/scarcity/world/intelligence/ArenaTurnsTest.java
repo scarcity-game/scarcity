@@ -1,0 +1,113 @@
+package com.pessimisticit.scarcity.world.intelligence;
+
+import org.springframework.test.annotation.DirtiesContext;
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.pessimisticit.scarcity.world.TestSupport;
+import com.pessimisticit.scarcity.world.WorldTest;
+import com.pessimisticit.scarcity.world.model.Area;
+import com.pessimisticit.scarcity.world.model.Entity;
+import com.sun.net.httpserver.HttpExchange;
+import com.sun.net.httpserver.HttpServer;
+import java.io.IOException;
+import java.net.InetSocketAddress;
+import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
+import java.util.Set;
+import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.concurrent.Executors;
+import java.util.stream.Collectors;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import tools.jackson.databind.JsonNode;
+
+/**
+ * An arena's mobs, made by their dens while the spectator waits, take their turns inside the
+ * spectator's advance (docs/actions.md, "Intelligence services"): a mob the advance made is asked
+ * about with its id and first version, so the wait is one advance, not one per spawn.
+ * {@code brawler} is a stub that always waits a second.
+ */
+@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
+class ArenaTurnsTest extends WorldTest {
+
+    private static final HttpServer STUB;
+    /** The bodies {@code /turn} was posted. */
+    private static final ConcurrentLinkedQueue<JsonNode> ASKED = new ConcurrentLinkedQueue<>();
+    private static final String WAIT = "{\"actionSpec\":{\"type\":\"wait\",\"params\":{\"duration\":1.0}},"
+            + "\"reported\":{\"draw\":{\"dist\":\"categorical\",\"weights\":[1.0],\"u\":0.5,\"value\":0}}}";
+
+    static {
+        try {
+            STUB = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+            STUB.createContext("/api/auth/service-token", ex -> reply(ex,
+                    "{\"token\":\"" + TestSupport.serviceToken("world") + "\",\"expiresIn\":900}"));
+            STUB.createContext("/turn", ArenaTurnsTest::turn);
+            STUB.setExecutor(Executors.newCachedThreadPool());
+            STUB.start();
+        } catch (IOException e) {
+            throw new ExceptionInInitializerError(e);
+        }
+    }
+
+    @DynamicPropertySource
+    static void intelligence(DynamicPropertyRegistry r) {
+        String base = "http://127.0.0.1:" + STUB.getAddress().getPort();
+        r.add("world.intelligence.services.brawler.base-url", () -> base);
+        r.add("world.intelligence.services.brawler.range", () -> "8.0");
+        r.add("world.intelligence.auth-url", () -> base);
+        r.add("world.intelligence.api-key", () -> "test-key");
+        r.add("world.intelligence.timeout", () -> "2s");
+    }
+
+    @AfterEach
+    void clear() {
+        jdbc.execute("TRUNCATE turn_outbox");
+        ASKED.clear();
+    }
+
+    @Test
+    @Timeout(60)
+    void theMobsTheDensMakeTakeTheirTurnsInTheSpectatorsAdvance() throws Exception {
+        JsonNode made = json(postGame(ARENA, TestSupport.userToken(SUB)));
+        String areaId = made.path("area").asText();
+        String spectator = made.path("entity").asText();
+
+        HttpResponse<String> r = postIntent(waitIntent(spectator, 60.0), TestSupport.userToken(SUB));
+        assertThat(r.statusCode()).as(r.body()).isEqualTo(200);
+
+        // The advance ran to the spectator's next turn, with no mob's turn left for the dispatcher.
+        Area area = (Area) resource(areaId);
+        assertThat(area.time()).isEqualTo(60.0);
+        assertThat(area.activeEntity().entity()).isEqualTo(spectator);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM turn_outbox", Long.class)).isZero();
+
+        List<Entity> mobs = children(areaId).stream().filter(e -> e.spawner() != null).toList();
+        assertThat(mobs).isNotEmpty();
+        // Each mob was first asked about as the advance made it: its own id, at version 1.
+        Set<String> askedAtFirst = ASKED.stream()
+                .filter(a -> a.path("version").asLong() == TurnContexts.FIRST_VERSION)
+                .map(a -> a.path("self").path("id").asText())
+                .collect(Collectors.toSet());
+        assertThat(askedAtFirst).containsAll(mobs.stream().map(Entity::id).toList());
+        // Every intent, the spectator's and the mobs', is in one advance.
+        assertThat(jdbc.queryForObject("SELECT count(DISTINCT body->>'advance') FROM area_log "
+                + "WHERE area_id = ? AND kind = 'intent'", Long.class, areaId)).isEqualTo(1L);
+    }
+
+    private static void turn(HttpExchange ex) throws IOException {
+        ASKED.add(JSON.readTree(ex.getRequestBody().readAllBytes()));
+        reply(ex, WAIT);
+    }
+
+    private static void reply(HttpExchange ex, String body) throws IOException {
+        byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
+        ex.getResponseHeaders().add("Content-Type", "application/json");
+        ex.sendResponseHeaders(200, bytes.length);
+        ex.getResponseBody().write(bytes);
+        ex.close();
+    }
+}
