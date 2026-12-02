@@ -22,8 +22,9 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
 /**
- * What a level of caves on any tessellation must be (#312): every tessellation's test extends
- * this with the graph it makes and the layout {@link WorldGen} makes on it, from a seed.
+ * What a level of caves on any tessellation must be (#312), and a maze's (#422): every
+ * tessellation's test extends this with the graph it makes, the generator, and the layout
+ * {@link WorldGen} makes with both, from a seed.
  */
 abstract class CaveLevelContract {
 
@@ -38,8 +39,8 @@ abstract class CaveLevelContract {
     /** The tessellation, its draws taken from {@code recorder}, as the layout's maker makes it. */
     abstract CellGraph graph(Recorder recorder);
 
-    /** The cave generator's settings the layout's maker uses. */
-    abstract CaveGenerator.Settings caves();
+    /** The generator the layout's maker uses. */
+    abstract Generator generator();
 
     /** The layout {@link WorldGen} makes from {@code seed}. */
     abstract Layout layout(long seed);
@@ -63,7 +64,7 @@ abstract class CaveLevelContract {
     Made made(long seed) {
         Recorder recorder = new Recorder(new SplittableRandom(seed));
         CellGraph graph = graph(recorder);
-        return new Made(graph, new CaveGenerator(caves()).generate(graph, recorder, DIVER + WorldGen.MARGIN));
+        return new Made(graph, generator().generate(graph, recorder, DIVER + WorldGen.MARGIN));
     }
 
     @Test
@@ -203,16 +204,26 @@ abstract class CaveLevelContract {
             assertThat(Geometry.distance(layout.down(), wall.polygon())).isGreaterThan(STAIRS);
         }
         assertThat(layout.spawns()).isNotEmpty().doesNotContain(layout.up(), layout.down());
+        assertStairsApart(layout, seed);
+    }
+
+    /** The stairs are far apart: more than 5 m as the crow flies. */
+    void assertStairsApart(Layout layout, long seed) {
         assertThat(layout.up().distanceTo(layout.down())).isGreaterThan(5.0);
     }
 
     @Test
     void everyDrawIsNamedAndKeepsItsDistribution() {
         List<Recorder.Named> draws = layout(3).draws();
-        assertThat(draws).extracting(Recorder.Named::name).doesNotHaveDuplicates()
-                .contains(firstDraw(), "cave.stairsUp")
-                .anyMatch(n -> n.matches("cave\\[0\\]\\.cell\\[\\d+]\\.open"));
+        assertThat(draws).extracting(Recorder.Named::name).doesNotHaveDuplicates().contains(firstDraw());
         assertThat(draws.getFirst().draw()).isInstanceOf(Draw.Uniform.class);
+        assertGeneratorDraws(draws);
+    }
+
+    /** The cave generator's draws are among {@code draws}, each with its distribution. */
+    void assertGeneratorDraws(List<Recorder.Named> draws) {
+        assertThat(draws).extracting(Recorder.Named::name).contains("cave.stairsUp")
+                .anyMatch(n -> n.matches("cave\\[0\\]\\.cell\\[\\d+]\\.open"));
         assertThat(draws.stream().filter(d -> d.name().startsWith("cave[0].cell")).findFirst().orElseThrow().draw())
                 .isInstanceOf(Draw.Bernoulli.class);
     }

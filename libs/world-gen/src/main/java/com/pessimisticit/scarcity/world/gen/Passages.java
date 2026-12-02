@@ -31,12 +31,17 @@ final class Passages {
     private final BitSet open;
     private final Map<Position, List<Integer>> cellsAt;
     private final Set<BitSet> widened;
+    /** The regions left apart rather than filled in, when only some regions are joined. */
+    private final Set<BitSet> apart;
+    private final boolean fill;
 
-    private Passages(CellGraph graph, BitSet open) {
+    private Passages(CellGraph graph, BitSet open, boolean fill) {
         this.graph = graph;
         this.open = open;
+        this.fill = fill;
         this.cellsAt = new HashMap<>();
         this.widened = new HashSet<>();
+        this.apart = new HashSet<>();
         for (int c = 0; c < graph.size(); c++) {
             for (Position v : graph.polygon(c)) {
                 cellsAt.computeIfAbsent(v, k -> new ArrayList<>()).add(c);
@@ -51,11 +56,25 @@ final class Passages {
      * @throws IllegalStateException if no cell has room
      */
     static BitSet widen(CellGraph graph, BitSet open, double need) {
-        Passages passages = new Passages(graph, open);
+        return widen(graph, open, need, null);
+    }
+
+    /**
+     * As {@link #widen(CellGraph, BitSet, double)}, but only the regions holding a cell of
+     * {@code anchors} are joined (all of them when it is null); the others are left as they are,
+     * open, out of the disc's reach. A maze's nooks (#422) are such regions: joining each would
+     * open the walls round it. With anchors, a region that can't be joined is left apart too, not
+     * filled in: in a maze, filling a chamber would cut off every chamber beyond it.
+     *
+     * @return the biggest region holding an anchor
+     */
+    static BitSet widen(CellGraph graph, BitSet open, double need, BitSet anchors) {
+        Passages passages = new Passages(graph, open, anchors == null);
         // Each round joins one region to another or fills it in, so there are never more rounds than cells.
         int rounds = Math.max(ROUNDS, graph.size());
         for (int round = 0; round < rounds; round++) {
-            List<BitSet> regions = new Navigation(graph, open, need).regions();
+            List<BitSet> regions = new Navigation(graph, open, need).regions().stream()
+                    .filter(r -> anchors == null || r.intersects(anchors) && !passages.apart.contains(r)).toList();
             if (regions.isEmpty()) {
                 throw new IllegalStateException("passages: no cell is " + need + " m from every wall");
             }
@@ -78,7 +97,9 @@ final class Passages {
         if (widened.add((BitSet) region.clone())) {
             openWayFrom(region, regions);
         }
-        if (open.cardinality() == before) {
+        if (open.cardinality() == before && !fill) {
+            apart.add(region);
+        } else if (open.cardinality() == before) {
             open.andNot(region);
             open.and(Connectivity.reachable(graph, open, regions.getFirst().nextSetBit(0)));
         }

@@ -17,8 +17,8 @@ class WorldGenVoronoiTest extends CaveLevelContract {
     }
 
     @Override
-    CaveGenerator.Settings caves() {
-        return WorldGen.VoronoiSettings.DEFAULT.caves();
+    Generator generator() {
+        return new CaveGenerator(WorldGen.VoronoiSettings.DEFAULT.caves());
     }
 
     @Override

@@ -13,7 +13,9 @@ order. Pure Java on `libs/world-model`. `Levels` uses it in #311.
 The others are caves on a Voronoi tessellation (`WorldGen.voronoi`) and on
 an aperiodic Penrose rhomb tiling (`WorldGen.penrose`), and on hexagons and
 the rhombille tiling (`Tessellation.Hexagons`, `Tessellation.Rhombille`, both
-cut from one `HexLattice`), made with `WorldGen.make`.
+cut from one `HexLattice`), made with `WorldGen.make`. Any tessellation can
+also have a maze (`MazeGenerator`, #422): a recursive backtracker's spanning
+tree over chambers a few cells across, with one-cell walls between them.
 
 See [AGENTS.md](AGENTS.md) for the API and the rules it keeps.
 

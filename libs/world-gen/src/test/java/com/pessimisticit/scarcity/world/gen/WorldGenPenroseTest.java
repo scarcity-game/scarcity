@@ -14,8 +14,8 @@ class WorldGenPenroseTest extends CaveLevelContract {
     }
 
     @Override
-    CaveGenerator.Settings caves() {
-        return WorldGen.PenroseSettings.DEFAULT.caves();
+    Generator generator() {
+        return new CaveGenerator(WorldGen.PenroseSettings.DEFAULT.caves());
     }
 
     @Override

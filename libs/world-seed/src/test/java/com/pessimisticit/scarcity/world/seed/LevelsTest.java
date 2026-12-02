@@ -80,17 +80,21 @@ class LevelsTest {
             Draw.Categorical strategy = (Draw.Categorical) level.draws().getFirst().draw();
             assertThat(strategy.weights()).isEqualTo(Levels.STRATEGY_WEIGHTS);
             String way = Levels.STRATEGIES.get(strategy.value());
-            seen.add(level.tessellation().get("type"));
-            assertThat(level.tessellation().get("type")).isEqualTo(way);
-            assertThat(level.generator().get("type")).isEqualTo(way.equals("squares") ? "rooms-and-corridors" : "cave");
+            seen.add(way);
+            boolean maze = way.endsWith("-maze");
+            assertThat(level.tessellation().get("type")).isEqualTo(way.replace("-maze", ""));
+            assertThat(level.generator().get("type"))
+                    .isEqualTo(maze ? "maze" : way.equals("squares") ? "rooms-and-corridors" : "cave");
             String firstLayoutDraw = level.draws().stream().map(Recorder.Named::name)
                     .filter(n -> !n.startsWith("level.") && !n.startsWith("outline.")).findFirst().orElseThrow();
             assertThat(firstLayoutDraw).isEqualTo(Map.of("squares", "rooms", "voronoi", "voronoi.site[0].x",
-                    "penrose", "penrose.offset[0]", "hexagons", "hexagons.origin.x", "rhombille", "rhombille.origin.x").get(way));
+                    "penrose", "penrose.offset[0]", "hexagons", "hexagons.origin.x", "rhombille", "rhombille.origin.x",
+                    "squares-maze", "maze.start", "rhombille-maze", "rhombille.origin.x").get(way));
             assertThat(level.tessellation().get("params")).asInstanceOf(InstanceOfAssertFactories.MAP).isNotEmpty();
             assertThat(level.generator().get("params")).asInstanceOf(InstanceOfAssertFactories.MAP).isNotEmpty();
         }
-        assertThat(seen).containsExactlyInAnyOrder("squares", "voronoi", "penrose", "hexagons", "rhombille");
+        assertThat(seen).containsExactlyInAnyOrder("squares", "voronoi", "penrose", "hexagons", "rhombille",
+                "squares-maze", "rhombille-maze");
     }
 
     @Test

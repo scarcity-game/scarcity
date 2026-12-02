@@ -70,6 +70,15 @@ public record LevelShape(double width, double height, double cellSide) {
     public static final double ROOMS_MAX = 1.3;
 
     /**
+     * Mazes (#422): the chance each pair of neighbouring chambers the maze's tree didn't join is joined too
+     * ({@code loops}), centred on 0.15 (sd 0.03), truncated to [{@value #LOOPS_MIN}, {@value #LOOPS_MAX}): few
+     * enough that it reads as a maze, enough that not every way is a dead end.
+     */
+    public static final double LOOPS_MEAN = 0.15;
+    public static final double LOOPS_MIN = 0.05;
+    public static final double LOOPS_MAX = 0.3;
+
+    /**
      * The ranges the size and cell side are drawn from: {@link #FULL} in production, a narrow one where a test
      * wants small quick levels (services/world's {@code world.levels}). The widths and heights are the
      * gaussians of {@link #WIDTH_MEAN} and {@link #HEIGHT_MEAN}, each mean held inside the range, truncated

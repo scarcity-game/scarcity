@@ -85,11 +85,10 @@ public final class CaveGenerator implements Generator {
             BitSet open = attempt(graph, recorder, attempt);
             BitSet region = open.isEmpty() ? open : roomy(graph, open, need);
             if (region.cardinality() >= settings.minRoomy()) {
-                double[] clearance = Clearance.of(graph, open);
-                List<Integer> clear = region.stream().filter(c -> clearance[c] > STAIRS_CLEAR).boxed().toList();
+                Placement placement = new Placement(graph, open, region);
                 // A small cave (as in a small outline) may have no room for two stairs: draw again.
-                if (clear.size() >= 2) {
-                    return place(graph, open, clearance, clear, recorder);
+                if (placement.fits()) {
+                    return placement.place(recorder, "cave.stairsUp");
                 }
             }
         }
@@ -162,32 +161,5 @@ public final class CaveGenerator implements Generator {
             }
         }
         return biggest.nextSetBit(0);
-    }
-
-    /** The stairs on two of the {@code clear} cells (more than {@link #STAIRS_CLEAR} from every wall), and the spawns. */
-    private static Plan place(CellGraph graph, BitSet open, double[] clearance, List<Integer> clear,
-            Recorder recorder) {
-        int up = clear.get(recorder.index("cave.stairsUp", clear.size()));
-        int[] steps = WorldGen.steps(graph, open, up);
-        int down = clear.stream().reduce(up, (best, c) -> steps[c] > steps[best] ? c : best);
-        // The stairs' own cells are 0 from themselves, so not far from them.
-        List<Integer> spawns = open.stream().filter(c -> clearance[c] > SPAWN_CLEAR
-                && far(graph, c, up) && far(graph, c, down)).boxed().toList();
-        return new Plan(open, up, down, spawns.isEmpty() ? nearSpawns(open, clearance, up, down) : spawns);
-    }
-
-    /**
-     * The spawns of a small cave whose every clear cell is near the stairs: the clear cells but the stairs' own,
-     * or failing those any open cell but theirs. They draw nothing, so a cave with spawns far from the stairs
-     * is made as before.
-     */
-    private static List<Integer> nearSpawns(BitSet open, double[] clearance, int up, int down) {
-        List<Integer> others = open.stream().filter(c -> c != up && c != down).boxed().toList();
-        List<Integer> clear = others.stream().filter(c -> clearance[c] > SPAWN_CLEAR).toList();
-        return clear.isEmpty() ? others : clear;
-    }
-
-    private static boolean far(CellGraph graph, int cell, int stairs) {
-        return graph.centroid(cell).distanceTo(graph.centroid(stairs)) >= SPAWN_APART;
     }
 }

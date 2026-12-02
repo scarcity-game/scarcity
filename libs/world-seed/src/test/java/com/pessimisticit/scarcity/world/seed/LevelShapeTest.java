@@ -58,20 +58,22 @@ class LevelShapeTest {
         Draw.Gaussian openness = (Draw.Gaussian) named.draw();
         String type = (String) level.generator().get("type");
         Map<?, ?> params = (Map<?, ?>) level.generator().get("params");
-        if (type.equals("cave")) {
-            assertThat(named.name()).isEqualTo("level.openness.fill");
-            assertThat(openness.mean()).isEqualTo(LevelShape.FILL_MEAN);
-            assertThat(openness.sd()).isEqualTo(LevelShape.OPENNESS_SD * LevelShape.FILL_MEAN);
-            assertThat(openness.truncate()).isEqualTo(new Draw.Truncate(LevelShape.FILL_MIN, LevelShape.FILL_MAX));
-            assertThat(params.get("fill")).isEqualTo(openness.value());
-        } else {
-            assertThat(named.name()).isEqualTo("level.openness.roomSides");
-            assertThat(openness.mean()).isEqualTo(LevelShape.ROOMS_MEAN);
-            assertThat(openness.sd()).isEqualTo(LevelShape.OPENNESS_SD * LevelShape.ROOMS_MEAN);
-            assertThat(openness.truncate()).isEqualTo(new Draw.Truncate(LevelShape.ROOMS_MIN, LevelShape.ROOMS_MAX));
+        Map<String, String> what = Map.of("cave", "fill", "maze", "loops", "rooms-and-corridors", "roomSides");
+        Map<String, Range> ranges = Map.of(
+                "cave", new Range(LevelShape.FILL_MEAN, LevelShape.FILL_MIN, LevelShape.FILL_MAX),
+                "maze", new Range(LevelShape.LOOPS_MEAN, LevelShape.LOOPS_MIN, LevelShape.LOOPS_MAX),
+                "rooms-and-corridors", new Range(LevelShape.ROOMS_MEAN, LevelShape.ROOMS_MIN, LevelShape.ROOMS_MAX));
+        Range range = ranges.get(type);
+        assertThat(named.name()).isEqualTo("level.openness." + what.get(type));
+        assertThat(openness.mean()).isEqualTo(range.mean());
+        assertThat(openness.sd()).isEqualTo(LevelShape.OPENNESS_SD * range.mean());
+        assertThat(openness.truncate()).isEqualTo(new Draw.Truncate(range.min(), range.max()));
+        if (type.equals("rooms-and-corridors")) {
             double min = Math.max(2.4 * openness.value(), 2.0 * level.cellSide());
             assertThat((double) params.get("minSide")).isEqualTo(min);
             assertThat((double) params.get("maxSide")).isEqualTo(Math.max(5.6 * openness.value(), 1.5 * min));
+        } else {
+            assertThat(params.get(what.get(type))).isEqualTo(openness.value());
         }
         Map<?, ?> tessellation = (Map<?, ?>) level.tessellation().get("params");
         if (tessellation.containsKey("size")) {
@@ -173,15 +175,28 @@ class LevelShapeTest {
         return way == VORONOI ? new int[] {0, 2, Levels.RELAXATION_WEIGHTS.size() - 1} : new int[] {-1};
     }
 
+    /** An openness draw's centre and truncation. */
+    private record Range(double mean, double min, double max) {
+    }
+
+    /** Strategy {@code way}'s openness: room sides for squares, loops for a maze, else the caves' fill. */
+    private static Range opennessOf(int way) {
+        String name = Levels.STRATEGIES.get(way);
+        if (name.equals("squares")) {
+            return new Range(LevelShape.ROOMS_MEAN, LevelShape.ROOMS_MIN, LevelShape.ROOMS_MAX);
+        }
+        return name.endsWith("-maze") ? new Range(LevelShape.LOOPS_MEAN, LevelShape.LOOPS_MIN, LevelShape.LOOPS_MAX)
+                : new Range(LevelShape.FILL_MEAN, LevelShape.FILL_MIN, LevelShape.FILL_MAX);
+    }
+
     /** The {@code level.outline} and {@code outline.sides} points of a triangle, an octagon and a star. */
     private static final double[][] OUTLINE_CORNERS = {{0.25, 0.0}, {0.25, JUST_UNDER}, {0.75, 0.0}};
 
     /** The level whose draws are the given points: {@code u} of the way along each uniform, the side and openness values. */
     private static Levels.Level corner(int way, double widthAt, double heightAt, double side, boolean open,
             double[] outlineAt, int rounds) {
-        boolean caves = way > 0;
-        double target = open == caves ? (caves ? LevelShape.FILL_MIN : LevelShape.ROOMS_MIN)
-                : (caves ? LevelShape.FILL_MAX : LevelShape.ROOMS_MAX);
+        Range range = opennessOf(way);
+        double target = open ? range.min() : range.max();
         double sideTimes = side == LevelShape.SIDE_MAX ? side - 1e-9 : side;
         return level(way, widthAt, heightAt, sideTimes, target, outlineAt, rounds, 1);
     }
@@ -194,8 +209,7 @@ class LevelShapeTest {
      */
     private static Levels.Level level(int way, double widthAt, double heightAt, double sideTimes, double openness,
             double[] outlineAt, int rounds, long seed) {
-        boolean caves = way > 0;
-        double mean = caves ? LevelShape.FILL_MEAN : LevelShape.ROOMS_MEAN;
+        double mean = opennessOf(way).mean();
         List<Double> uniforms = way == VORONOI
                 ? List.of(strategyPoint(way), 0.0, outlineAt[0], categoricalPoint(Levels.RELAXATION_WEIGHTS, rounds),
                         outlineAt[1])
