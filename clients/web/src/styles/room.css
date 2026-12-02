@@ -102,6 +102,12 @@
   opacity: 0.55;
 }
 
+/* In move mode the marks and floor cells are see-through: the pointer and the click go to the map. */
+.room-svg.moving .entity-mark,
+.room-svg.moving .floor-cell {
+  pointer-events: none;
+}
+
 /* Move mode (the action bar's Move): the step reach, and the step under the pointer. */
 .room-svg:has(.move-overlay) {
   cursor: crosshair;

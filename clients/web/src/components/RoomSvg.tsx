@@ -101,6 +101,7 @@ function markHandlers(id: string, { onSelect, onHover }: RoomEvents) {
   const leave = () => onHover?.(null, null);
   return {
     onClick: (e: MouseEvent) => {
+      if (!onSelect) return; // not selectable (move mode): the click is the map's
       e.stopPropagation();
       select();
     },
@@ -194,7 +195,8 @@ function followOf({ followedId, followFraming, onStopFollow, entities }: RoomSvg
 /**
  * The area as an SVG in world units. The world's origin is bottom-left with y
  * up, SVG's is top-left with y down, so every y is drawn at `height - y`.
- * A click on a mark selects it; a click on the empty map clears the selection (in move mode: steps).
+ * A click on a mark selects it; a click on the empty map clears the selection. In move mode no mark
+ * is selectable or hoverable and any click, on a mark too, steps.
  */
 export function RoomSvg(props: RoomSvgProps) {
   const { move } = props;
@@ -205,7 +207,7 @@ export function RoomSvg(props: RoomSvgProps) {
   return (
     <>
       <svg
-        className="room-svg"
+        className={move ? 'room-svg moving' : 'room-svg'}
         role="img"
         aria-label="Room"
         aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown + - 0"
@@ -223,8 +225,10 @@ export function RoomSvg(props: RoomSvgProps) {
 }
 
 /** What the map draws, bottom to top: floor cells (the "Show floor cells" preference), walls, moves, move mode, marks. */
-function RoomLayers(props: RoomSvgProps & { scope: string; cellsShown: boolean }) {
-  const { cellsShown, move } = props;
+function RoomLayers(allProps: RoomSvgProps & { scope: string; cellsShown: boolean }) {
+  const { cellsShown, move } = allProps;
+  // In move mode nothing on the map is selectable or hoverable: a click anywhere is a step target.
+  const props = move ? { ...allProps, onSelect: undefined, onHover: undefined } : allProps;
   return (
     <>
       <PatternDefs {...props} />
