@@ -246,7 +246,7 @@ export function SpriteIcon({ entity, size = 40 }: { entity: Resource; size?: num
     >
       {look.kind === 'disc' && <circle r={15} fill={look.color} stroke="#231d17" strokeWidth={1.5} />}
       {look.kind === 'remains' && (
-        <g style={coloursStyle(look.remains.colours)}>
+        <g className="sprite-remains" style={coloursStyle(look.remains.colours)}>
           <use href={`#${look.remains.frame}`} {...BOX} />
         </g>
       )}
