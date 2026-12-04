@@ -3,7 +3,9 @@ package com.pessimisticit.scarcity.world.seed;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.pessimisticit.scarcity.world.gen.Recorder;
 import com.pessimisticit.scarcity.world.model.Behaviour;
+import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.Controller;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Faction;
@@ -54,11 +56,12 @@ class ArenaGameTest {
 
     @Test
     void theDensStandApartInTheRoom() {
+        ArenaGame.Options eight = options("{\"dens\":[{\"prototype\":\"goblin\",\"count\":4},"
+                + "{\"prototype\":\"wild-dog\",\"count\":4}]}");
         for (long seed = 0; seed < 200; seed++) {
-            ArenaGame.Arena arena = ArenaGame.make(options("{\"dens\":[{\"prototype\":\"goblin\",\"count\":4},"
-                    + "{\"prototype\":\"wild-dog\",\"count\":4}]}"), OWNER, new SplittableRandom(seed), "abc123");
-            List<Position> spots = Stream.concat(Stream.of(arena.spectator()), arena.dens().stream())
-                    .map(Entity::position).toList();
+            SplittableRandom rng = new SplittableRandom(seed);
+            List<Position> spots = Stream.concat(Stream.of(ArenaGame.MIDDLE),
+                    ArenaGame.dens(eight, new Recorder(rng), rng).stream().map(Entity::position)).toList();
             for (int i = 0; i < spots.size(); i++) {
                 Position p = spots.get(i);
                 Position m = ArenaGame.MIDDLE;
@@ -72,13 +75,44 @@ class ArenaGameTest {
     }
 
     @Test
-    void everySpotTriedIsADraw() {
+    void theRoomIsHexagonsAndEverySpotTriedIsADraw() {
         ArenaGame.Arena arena = make(3);
-        assertThat(arena.draws()).isNotEmpty().allMatch(d -> d.name().matches("den\\[[0-2]]\\.[xy]"));
+        assertThat(arena.draws()).extracting(Recorder.Named::name).startsWith("outline.sides", "hexagons.origin.x")
+                .allMatch(n -> n.startsWith("outline.") || n.startsWith("hexagons.") || n.matches("den\\[[0-2]]\\.[xy]"));
         assertThat(arena.draws().getLast().name()).isEqualTo("den[2].y");
         assertThat(arena.generation()).containsEntry("profile", "arena")
                 .containsEntry("room", Map.of("shape", "regular", "sides", ArenaGame.SIDES,
-                        "radius", ArenaGame.RADIUS, "middle", ArenaGame.MIDDLE));
+                        "radius", ArenaGame.RADIUS, "middle", ArenaGame.MIDDLE, "cellSide", ArenaGame.CELL_SIDE))
+                .containsKeys("tessellation", "generator");
+        assertThat(((Map<?, ?>) arena.generation().get("tessellation")).get("type")).isEqualTo("hexagons");
+        assertThat(((Map<?, ?>) arena.generation().get("generator")).get("type")).isEqualTo("open");
+    }
+
+    @Test
+    void theRoomIsFloorInsideARingOfBedrockWalls() {
+        ArenaGame.Arena arena = make(4);
+        List<Cell> floor = arena.cells().stream().filter(c -> c.kind() == Cell.Kind.FLOOR).toList();
+        List<Cell> wallCells = arena.cells().stream().filter(c -> c.kind() == Cell.Kind.WALL).toList();
+        assertThat(arena.cells()).allMatch(c -> c.id().startsWith("cell:"));
+        assertThat(floor.size()).isGreaterThan(5 * wallCells.size());
+        assertThat(arena.walls()).hasSize(wallCells.size()).allMatch(w -> "bedrock wall".equals(w.name()));
+        Position m = ArenaGame.MIDDLE;
+        assertThat(wallCells).allMatch(c -> Math.hypot(c.position().x() - m.x(), c.position().y() - m.y())
+                > ArenaGame.INRADIUS - 2 * ArenaGame.CELL_SIDE);
+    }
+
+    @Test
+    void everyDenAndTheSpectatorStandOnFloorClearOfTheWalls() {
+        for (long seed = 0; seed < 5; seed++) {
+            ArenaGame.Arena arena = ArenaGame.make(options("{\"dens\":[{\"prototype\":\"goblin\",\"count\":4},"
+                    + "{\"prototype\":\"wild-dog\",\"count\":4}]}"), OWNER, new SplittableRandom(seed), "abc123");
+            List<Cell> wallCells = arena.cells().stream().filter(c -> c.kind() == Cell.Kind.WALL).toList();
+            for (Entity e : Stream.concat(Stream.of(arena.spectator()), arena.dens().stream()).toList()) {
+                Position p = e.position();
+                assertThat(wallCells).as("seed %d", seed).allMatch(c -> c.polygon().stream()
+                        .allMatch(v -> Math.hypot(v.x() - p.x(), v.y() - p.y()) >= ArenaGame.DEN_MARGIN));
+            }
+        }
     }
 
     @Test
@@ -118,7 +152,7 @@ class ArenaGameTest {
         assertThat(a.area().id()).startsWith("area:").isNotEqualTo(b.area().id());
         List<String> ids = Stream.of(List.of(a.spectator()), a.dens(), a.walls()).flatMap(List::stream)
                 .map(Entity::id).toList();
-        assertThat(ids).hasSize(1 + 3 + ArenaGame.SIDES).doesNotHaveDuplicates().allMatch(id -> id.startsWith("entity:"));
+        assertThat(ids).hasSize(1 + 3 + a.walls().size()).doesNotHaveDuplicates().allMatch(id -> id.startsWith("entity:"));
         assertThat(a.game().seed().build()).isEqualTo("abc123");
     }
 
