@@ -15,6 +15,7 @@ import com.pessimisticit.scarcity.world.model.ResourceKind;
 import com.pessimisticit.scarcity.world.model.TurnRequest;
 import com.pessimisticit.scarcity.world.model.mesh.CellMesh;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
+import java.net.URI;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -24,13 +25,15 @@ import org.junit.jupiter.api.Test;
 /** What an intelligence service is told of a turn (docs/actions.md, "Intelligence services"). */
 class TurnContextsTest {
 
+    private static final URI BASE_URL = URI.create("http://microbe:8080");
     private static final String AREA = "area:00000000-0000-4000-8000-000000000002";
     private static final String MOUSE = "entity:00000000-0000-4000-8000-0000000000a1";
     private static final String NEAR = "entity:00000000-0000-4000-8000-0000000000a2";
     private static final String FAR = "entity:00000000-0000-4000-8000-0000000000a3";
     private static final String WALL = "entity:00000000-0000-4000-8000-0000000000a4";
+    private static final String BLOOD = "entity:00000000-0000-4000-8000-0000000000a6";
 
-    /** Floor at x 0..1 and wall at x 1..2; the mouse at (0.5, 0.5), a mouse beside it, one 10 m off. */
+    /** Floor at x 0..1 and wall at x 1..2; the mouse at (0.5, 0.5), a mouse and blood beside it, a mouse 10 m off. */
     private final List<Cell> cells = cells();
     private final Cell floor = cells.stream().filter(c -> c.kind() == Cell.Kind.FLOOR).findFirst().orElseThrow();
     private final Cell wallCell = cells.stream().filter(c -> c.kind() == Cell.Kind.WALL).findFirst().orElseThrow();
@@ -38,7 +41,7 @@ class TurnContextsTest {
 
     @Test
     void aShortRangeHoldsTheCellItIsInAndWhatIsBesideIt() {
-        TurnRequest r = TurnContexts.of(snapshot, MOUSE, 3.0, 0.2, Factions.standard()).orElseThrow();
+        TurnRequest r = TurnContexts.of(snapshot, MOUSE, 3.0, service(0.2), Factions.standard()).orElseThrow();
         assertThat(r.cells()).extracting(Cell::id).containsExactly(floor.id());
         // The wall cell is 0.5 m off: neither it nor its wall is in range.
         assertThat(r.entities()).extracting(Entity::id).containsExactly(NEAR);
@@ -51,7 +54,7 @@ class TurnContextsTest {
 
     @Test
     void aWallIsInRangeWithItsCellWhereverItsCentreIs() {
-        TurnRequest r = TurnContexts.of(snapshot, MOUSE, 3.0, 1.0, Factions.standard()).orElseThrow();
+        TurnRequest r = TurnContexts.of(snapshot, MOUSE, 3.0, service(1.0), Factions.standard()).orElseThrow();
         assertThat(r.cells()).extracting(Cell::id).containsExactlyInAnyOrder(floor.id(), wallCell.id());
         assertThat(r.entities()).extracting(Entity::id).containsExactlyInAnyOrder(NEAR, WALL);
     }
@@ -66,21 +69,34 @@ class TurnContextsTest {
         Map<String, Cell> byId = new TreeMap<>(snapshot.cells());
         AreaView view = AreaView.of(AREA, snapshot.area(), entities, byId);
 
-        TurnRequest r = TurnContexts.of(view, MOUSE, 3.0, 0.2, Factions.standard()).orElseThrow();
+        TurnRequest r = TurnContexts.of(view, MOUSE, 3.0, service(0.2), Factions.standard()).orElseThrow();
         assertThat(r.entities()).extracting(Entity::id).containsExactlyInAnyOrder(NEAR, made);
         Entity seen = r.entities().stream().filter(e -> e.id().equals(made)).findFirst().orElseThrow();
         assertThat(seen.version()).isEqualTo(TurnContexts.FIRST_VERSION);
 
-        TurnRequest own = TurnContexts.of(view, made, 3.0, 0.2, Factions.standard()).orElseThrow();
+        TurnRequest own = TurnContexts.of(view, made, 3.0, service(0.2), Factions.standard()).orElseThrow();
         assertThat(own.self().id()).isEqualTo(made);
         assertThat(own.version()).isEqualTo(TurnContexts.FIRST_VERSION);
         assertThat(own.entities()).extracting(Entity::id).containsExactlyInAnyOrder(MOUSE, NEAR);
     }
 
     @Test
+    void anOverlappingEntityIsSentOnlyToAServiceThatAsksForIt() {
+        // The blood beside the mouse is in range of both; the tests above don't see it.
+        IntelligenceProperties.Service overlapping = new IntelligenceProperties.Service(BASE_URL, 0.2, true);
+        TurnRequest r = TurnContexts.of(snapshot, MOUSE, 3.0, overlapping, Factions.standard()).orElseThrow();
+        assertThat(r.entities()).extracting(Entity::id).containsExactlyInAnyOrder(NEAR, BLOOD);
+    }
+
+    @Test
     void anEntityThatIsGoneHasNoTurn() {
-        assertThat(TurnContexts.of(snapshot, "entity:00000000-0000-4000-8000-0000000000ff", 3.0, 1.0,
+        assertThat(TurnContexts.of(snapshot, "entity:00000000-0000-4000-8000-0000000000ff", 3.0, service(1.0),
                 Factions.standard())).isEmpty();
+    }
+
+    /** A service that isn't sent overlapping entities, the default. */
+    private static IntelligenceProperties.Service service(double range) {
+        return new IntelligenceProperties.Service(BASE_URL, range, false);
     }
 
     private AreaSnapshot snapshot() {
@@ -88,6 +104,7 @@ class TurnContextsTest {
                 stored(mouse(new Position(0.5, 0.5)), MOUSE),
                 stored(mouse(new Position(0.6, 0.5)), NEAR),
                 stored(mouse(new Position(10.5, 0.5)), FAR),
+                stored(Prototypes.get("blood").withPosition(new Position(0.55, 0.5)), BLOOD),
                 stored(Materials.get("granite").wall(wallCell), WALL));
         Map<String, Cell> byId = new TreeMap<>();
         cells.forEach(c -> byId.put(c.id(), c));

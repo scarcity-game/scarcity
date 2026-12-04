@@ -18,6 +18,18 @@ idle), interest management and fog of war, deltas in patches, Redis Streams
 for fan-out, area leases across `world` instances, and services that control NPCs at different levels of intelligence through
 the same intents API.
 
+## 2026-12-02: intelligence services aren't sent overlapping entities unless they ask (#592)
+Traces of a 1–3 s advance showed a brawler turn request at ~200 KB median with ~400 entities, nearly all blood,
+dried blood, stains and corpses: an area fought in for a while holds hundreds of them within 8 m. Parsing that was
+~11 ms of a ~26 ms turn, and an advance decides 30–55 turns one after another. Neither brawler nor microbe reads
+an `overlap` entity (pathfinding and contacts skip them), so world leaves them out of the turn request unless the
+service's registry entry sets `overlapping: true` (`actions.md`, "Intelligence services").
+- **Opt in, not opt out.** A service that wants marks (a scavenger, a tracker) says so; the default is the cheap one.
+- **Per service, not per prototype.** A filter by prototype list was simpler to get wrong as prototypes are added;
+  `overlap` is the property that already says "takes no room".
+- Marks piling up is still a cost to area loads, commits and clients; making them fade or merge is a design
+  question for the combat-marks follow-ups.
+
 ## 2026-11-29: users make orbiter games; the orbiter stops after 8 game hours (#500, #576)
 Direction from the human: the same as dives (#504) for the orbiter. A signed-in user makes an orbiter game
 (`POST /games`, profile `orbiter`, a copy of the test area with new ids) and owns it; `orbital` plays every orbiter

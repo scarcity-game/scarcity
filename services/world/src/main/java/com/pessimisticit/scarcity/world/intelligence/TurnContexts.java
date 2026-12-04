@@ -18,7 +18,10 @@ import java.util.TreeSet;
 /**
  * What an intelligence service is told of a turn (docs/actions.md, "Intelligence services"): the
  * entity, the cells whose polygon comes within range of it, the entities whose position is within
- * range, the walls of those cells, and the faction relations of the area's game.
+ * range, the walls of those cells, and the faction relations of the area's game. Entities others may
+ * stand on or over ({@code overlap}: blood, corpses, stairs, stashes, dens) are sent only to a service
+ * registered with {@code overlapping} (#592): an area's marks pile up into hundreds, and no service
+ * that plays fighters looks at them.
  */
 final class TurnContexts {
 
@@ -33,10 +36,10 @@ final class TurnContexts {
      *
      * @return empty when the entity isn't in the area any more: the turn is stale
      */
-    static Optional<TurnRequest> of(AreaSnapshot snapshot, String entity, double since, double range,
-            Map<String, Faction> factions) {
+    static Optional<TurnRequest> of(AreaSnapshot snapshot, String entity, double since,
+            IntelligenceProperties.Service service, Map<String, Faction> factions) {
         return of(snapshot.area().id(), snapshot.entities(), snapshot.cells().values(), entity,
-                new Reach(since, range, factions));
+                new Reach(since, service, factions));
     }
 
     /**
@@ -46,12 +49,12 @@ final class TurnContexts {
      * sent with its id and {@link #FIRST_VERSION}, so a mob made in the advance takes its turns in it
      * and the others see it. The version is never checked here: the answer starts inside the advance.
      */
-    static Optional<TurnRequest> of(AreaView areaView, String entity, double since, double range,
-            Map<String, Faction> factions) {
+    static Optional<TurnRequest> of(AreaView areaView, String entity, double since,
+            IntelligenceProperties.Service service, Map<String, Faction> factions) {
         List<Entity> all = areaView.entities().entrySet().stream()
                 .map(e -> asSent(e.getKey(), e.getValue()))
                 .toList();
-        return of(areaView.areaId(), all, areaView.cells().values(), entity, new Reach(since, range, factions));
+        return of(areaView.areaId(), all, areaView.cells().values(), entity, new Reach(since, service, factions));
     }
 
     private static Entity asSent(String id, Entity entity) {
@@ -64,7 +67,7 @@ final class TurnContexts {
 
     private static Optional<TurnRequest> of(String areaId, Collection<Entity> all, Collection<Cell> allCells,
             String entity, Reach reach) {
-        double range = reach.range();
+        double range = reach.service().range();
         Optional<Entity> found = all.stream().filter(e -> e.id().equals(entity)).findFirst();
         if (found.isEmpty()) {
             return Optional.empty();
@@ -81,7 +84,7 @@ final class TurnContexts {
         }
         List<Entity> entities = new ArrayList<>();
         for (Entity e : all) {
-            if (!e.id().equals(entity) && inRange(e, at, range, cellIds)) {
+            if (!e.id().equals(entity) && reach.sends(e) && inRange(e, at, range, cellIds)) {
                 entities.add(e);
             }
         }
@@ -89,8 +92,13 @@ final class TurnContexts {
                 reach.factions()));
     }
 
-    /** The turn's own parts of the request: since when, how far it sees, and the game's factions. */
-    private record Reach(double since, double range, Map<String, Faction> factions) {
+    /** The turn's own parts: since when, the service (how far it sees, and what), and the game's factions. */
+    private record Reach(double since, IntelligenceProperties.Service service, Map<String, Faction> factions) {
+
+        /** Whether the service is sent {@code e} at all, in range or not: an overlapping one only if it asks. */
+        boolean sends(Entity e) {
+            return service.overlapping() || !e.overlap();
+        }
     }
 
     private static boolean inRange(Entity e, Position at, double range, Set<String> cellIds) {

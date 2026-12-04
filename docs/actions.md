@@ -304,10 +304,11 @@ calls world. Instead, world POSTs it each turn of an entity it controls,
 with the context it needs, and the response carries the chosen intent
 (#372, `decisions.md` 2026-11-26).
 - **The registry.** world's configuration maps each intelligence principal
-  to `{base-url, range}`, e.g. `microbe → http://microbe:8080, 8.0`. A
+  to `{base-url, range, overlapping}`, e.g. `microbe → http://microbe:8080, 8.0`. A
   service principal that isn't in it is an npc service and gets `turn`
   frames instead. Range is per service for now; a perception stat per
-  prototype may replace it.
+  prototype may replace it. `overlapping` (default `false`) says whether the
+  service is sent the entities others may stand on or over (below).
 - **The turn request.** `POST <base-url>/turn` with world's service token
   (`sub=world`, `kind=service`) as `Authorization: Bearer`. The service
   rejects any other caller with `403`. The body:
@@ -333,7 +334,10 @@ with the context it needs, and the response carries the chosen intent
   entity is in range when its position is within `range` of `self`'s, or
   when it is a wall whose cell is in range. Walls come unresolved, naming
   their cell, as in the resource API. Items aren't sent: no intelligence
-  plays an entity that holds any.
+  plays an entity that holds any. Entities with `overlap: true` (blood,
+  stains, corpses, bones, stairs, stashes, dens) are sent only to a service
+  registered with `overlapping: true`: an area's marks pile up into hundreds
+  within range, and parsing them was most of a turn's cost (#592).
 - **The turn response.** `200` with `{"actionSpec": …, "reported": …}`,
   the intent's body without `entity` and `ifVersion`. world applies it as
   an intent of the principal for the turn's entity, with `ifVersion` set to

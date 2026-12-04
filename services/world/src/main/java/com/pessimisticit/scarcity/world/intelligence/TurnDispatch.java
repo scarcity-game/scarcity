@@ -91,7 +91,7 @@ class TurnDispatch {
         if (up == null || !up.entity().equals(due.entity()) || up.since() != due.since()) {
             return Optional.empty();
         }
-        double range = intelligenceProperties.services().get(due.principal()).range();
-        return TurnContexts.of(snapshot, due.entity(), due.since(), range, gameFactions.of(due.areaId()));
+        IntelligenceProperties.Service service = intelligenceProperties.services().get(due.principal());
+        return TurnContexts.of(snapshot, due.entity(), due.since(), service, gameFactions.of(due.areaId()));
     }
 }
