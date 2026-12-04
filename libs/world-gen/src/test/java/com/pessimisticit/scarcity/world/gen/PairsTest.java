@@ -27,7 +27,7 @@ class PairsTest {
 
     private static final List<Generator> GENERATORS = List.of(
             new RoomsAndCorridors(RoomsAndCorridors.Settings.DEFAULT), new CaveGenerator(CaveGenerator.Settings.DEFAULT),
-            new MazeGenerator(MazeGenerator.Settings.DEFAULT));
+            new MazeGenerator(MazeGenerator.Settings.DEFAULT), new OpenGenerator());
 
     static Stream<Arguments> pairs() {
         return TESSELLATIONS.stream().flatMap(t -> GENERATORS.stream().flatMap(g -> Stream.iterate(0L, s -> s + 1)

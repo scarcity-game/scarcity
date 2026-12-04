@@ -436,14 +436,18 @@ and the room stands still until the owner abandons the game or the sweep
 closes it. The seeded test area's orbiter stops there too. Production seeds
 no games (`world.seed.enabled: false`, #581): users make them all.
 
-**The arena** (#449, #455; `libs/world-seed` `ArenaGame`) is one room, a
-regular 12-gon of circumradius 20 m (about 39 m across) standing on a side,
-its middle at (21, 21), walled in granite (a 0.5 m trapezoid outside each
-side), area time 0. `options.dens` lists at least one of the
+**The arena** (#449, #455; `libs/world-seed` `ArenaGame`) is one room of
+hexagonal `cell`s, a regular 12-gon of circumradius 20 m (about 39 m across)
+standing on a side in the square box from (0, 0) it fills, its middle at
+the box's, area time 0. The cells are as wide as the biggest arena mob needs
+(`cellSize` of its radius: 1.2 m for the young ogre); every one is floor but
+the ring on the outline's edge, whose walls are bedrock (`world-gen`'s `open`
+generator; the hexagons' origin is drawn, `hexagons.origin.*`, as in a dive
+level). `options.dens` lists at least one of the
 `mobs`, each once, with a `count` of 1 to `maxDensPerMob`. Each den spawns
 its prototype (cap 3, wait a gaussian of mean 15 s, sd 5 s, truncated to
 `[5, 40)`) for `brawler`. Its spot is drawn uniformly in the square round the
-circle 1.5 m inside the walls (`den[i].x`, `den[i].y`, every spot tried),
+circle two cells and 1.5 m inside the outline's inradius (`den[i].x`, `den[i].y`, every spot tried),
 until it is in that circle and 4 m from every other den and from the
 middle. The user who made it is in the
 middle as a **spectator**: a `player` (prototype `spectator`) that doesn't

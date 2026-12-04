@@ -126,6 +126,7 @@ class GameApiTest extends WorldTest {
 
         List<Entity> children = children(areaId);
         assertThat(children).filteredOn(e -> "den".equals(e.prototype())).hasSize(3);
+        assertThat(resource(areaId).children()).anyMatch(id -> id.startsWith("cell:"));
         Entity spectator = entity(spectatorId);
         assertThat(spectator.controller()).isEqualTo(new Controller.User(SUB));
         assertThat(((Area) resource(areaId)).activeEntity().entity())
@@ -135,7 +136,9 @@ class GameApiTest extends WorldTest {
         JsonNode first = log.path("entries").path(0);
         assertThat(first.path("kind").asText()).isEqualTo("snapshot");
         assertThat(first.path("generation").path("profile").asText()).isEqualTo("arena");
-        assertThat(first.path("draws").path(0).path("for").asText()).isEqualTo("den[0].x");
+        assertThat(first.path("generation").path("tessellation").path("type").asText()).isEqualTo("hexagons");
+        assertThat(first.path("draws").path(0).path("for").asText()).isEqualTo("outline.sides");
+        assertThat(first.path("draws").findValuesAsString("for")).contains("den[0].x");
     }
 
     @Test

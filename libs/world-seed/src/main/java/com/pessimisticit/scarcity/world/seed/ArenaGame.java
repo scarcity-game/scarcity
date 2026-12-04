@@ -2,8 +2,10 @@ package com.pessimisticit.scarcity.world.seed;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.pessimisticit.scarcity.world.gen.Recorder;
+import com.pessimisticit.scarcity.world.gen.WorldGen;
 import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.Behaviour;
+import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.Check;
 import com.pessimisticit.scarcity.world.model.Controller;
 import com.pessimisticit.scarcity.world.model.Entity;
@@ -28,8 +30,9 @@ import java.util.Set;
 import java.util.random.RandomGenerator;
 
 /**
- * The arena (#449, #455): a game made from the {@code arena} profile. One room, a regular polygon
- * walled in granite ({@link Rooms#regular}), a den per
+ * The arena (#449, #455): a game made from the {@code arena} profile. One room of hexagonal cells, a
+ * regular polygon of {@link #SIDES} sides all floor but the ring of cells on its edge, which are its
+ * bedrock walls ({@link ArenaRoom}), a den per
  * {@link DenCount} placed apart at drawn spots, each spawning its prototype's mobs for
  * {@code brawler}, and the user who made it as a spectator, a {@code player} who steps and waits, in the
  * middle. The game's own faction relations make each chosen faction hostile to the others and not
@@ -46,12 +49,23 @@ public final class ArenaGame {
             "giant-newt", "wyrmling", "crow", "cave-bat", "wildcat", "wild-boar", "kobold", "young-ogre", "skeleton",
             "ghost", "imp", "green-slime", "floating-eye", "toadstool");
 
-    /** The room: a regular polygon of this many sides and this circumradius (metres), standing on a side. */
+    /** The room's outline: a regular polygon of this many sides and this circumradius (metres), standing on a side. */
     public static final int SIDES = 12;
     public static final double RADIUS = 20.0;
 
-    /** The room's middle, its walls clear of the area's origin. */
-    public static final Position MIDDLE = new Position(RADIUS + 1.0, RADIUS + 1.0);
+    /** The outline's inradius, and the side of the square box from the origin it fills, twice that. */
+    public static final double INRADIUS = RADIUS * Math.cos(Math.PI / SIDES);
+    public static final double BOX = 2 * INRADIUS;
+
+    /** The room's middle: the box's. */
+    public static final Position MIDDLE = new Position(INRADIUS, INRADIUS);
+
+    /** The biggest arena mob's radius (the spectator is smaller): every cell is wide enough for it. */
+    public static final double PASSER_RADIUS = MOBS.stream().mapToDouble(p -> Prototypes.get(p).radius()).max()
+            .orElseThrow();
+
+    /** The cell side, the least a passer of {@link #PASSER_RADIUS} fits ({@link WorldGen#cellSize}). */
+    public static final double CELL_SIDE = WorldGen.cellSize(PASSER_RADIUS);
 
     /** At most this many dens of one prototype. */
     public static final int MAX_DENS_PER_MOB = 4;
@@ -60,8 +74,11 @@ public final class ArenaGame {
     public static final double DEN_MARGIN = 1.5;
     public static final double DEN_SPACING = 4.0;
 
-    /** How far a den's centre may be from the middle: the polygon's inradius less {@link #DEN_MARGIN}. */
-    public static final double DEN_REACH = RADIUS * Math.cos(Math.PI / SIDES) - DEN_MARGIN;
+    /**
+     * How far a den's centre may be from the middle: the outline's inradius less two cells (the ring of
+     * wall cells inside it, and any part of one) and {@link #DEN_MARGIN}.
+     */
+    public static final double DEN_REACH = INRADIUS - 2 * CELL_SIDE - DEN_MARGIN;
 
     /** Spots tried per den before the arena is given up (it never is in {@code ArenaGameTest}'s sweep). */
     public static final int DEN_ATTEMPTS = 100;
@@ -112,31 +129,53 @@ public final class ArenaGame {
     }
 
     /**
-     * A made arena: its resources, each with its id, and how it was made for the area's first log
-     * entry: {@code generation} ({@code {profile, options, room}}) and every draw, in order.
+     * A made arena: its resources, each with its id, the room's {@code cells}, and how it was made for the
+     * area's first log entry: {@code generation} ({@code {profile, options, room, tessellation, generator}})
+     * and every draw, in order.
      */
     public record Arena(Game game, Area area, Entity spectator, List<Entity> dens, List<Entity> walls,
-            Map<String, Object> generation, List<Recorder.Named> draws) {
+            List<Cell> cells, Map<String, Object> generation, List<Recorder.Named> draws) {
         public Arena {
             dens = List.copyOf(dens);
             walls = List.copyOf(walls);
+            cells = List.copyOf(cells);
             draws = List.copyOf(draws);
         }
     }
 
     /**
-     * An arena with {@code options}, made and watched by {@code owner}. {@code rng} draws the
-     * game's seed ({@code build} the server's git sha), the dens' spots ({@code den[i].x}, {@code den[i].y}, every
-     * spot tried) and the ids.
+     * An arena with {@code options}, made and watched by {@code owner}. {@code rng} draws the room's
+     * cells (the hexagons' origin, and the cells' ids), the game's seed ({@code build} the server's git sha),
+     * the dens' spots ({@code den[i].x}, {@code den[i].y}, every spot tried) and the other ids.
      *
      * @throws IllegalStateException if a den finds no spot in {@link #DEN_ATTEMPTS}
      */
     public static Arena make(Options options, Owner owner, RandomGenerator rng, String build) {
         Controller watcher = new Controller.User(owner.sub());
+        ArenaRoom room = ArenaRoom.make(rng);
         Recorder recorder = new Recorder(rng);
         Position middle = MIDDLE;
+        List<Entity> dens = dens(options, recorder, rng);
+        String spectatorId = Ids.newId(ResourceKind.ENTITY, rng);
+        Entity spectator = TestArea.load(SPECTATOR).withPosition(middle).withController(watcher).withId(spectatorId);
+        Game game = new Game("Arena", GameSeed.draw(rng, build)).withFactions(factions(options)).withOwner(owner);
+        Area area = new Area("Arena", 0.0, 0, new Turn(spectatorId, watcher, 0.0), List.of());
+        List<Entity> walls = room.walls().stream().map(w -> w.<Entity>withId(Ids.newId(ResourceKind.ENTITY, rng)))
+                .toList();
+        List<Recorder.Named> draws = new ArrayList<>(room.draws());
+        draws.addAll(recorder.draws());
+        return new Arena(game.withId(Ids.newId(ResourceKind.GAME, rng)),
+                area.withId(Ids.newId(ResourceKind.AREA, rng)), spectator, dens, walls, room.cells(),
+                generation(options), draws);
+    }
+
+    /**
+     * The dens of {@code options}, each at a spot drawn from {@code recorder} ({@link #spot}) apart from the
+     * middle's and the others', with an id from {@code rng}.
+     */
+    static List<Entity> dens(Options options, Recorder recorder, RandomGenerator rng) {
         List<Entity> dens = new ArrayList<>();
-        List<Position> taken = new ArrayList<>(List.of(middle));
+        List<Position> taken = new ArrayList<>(List.of(MIDDLE));
         for (DenCount count : options.dens()) {
             for (int i = 0; i < count.count(); i++) {
                 Position spot = spot(recorder, dens.size(), taken);
@@ -144,15 +183,7 @@ public final class ArenaGame {
                 dens.add(den(count.prototype(), spot).withId(Ids.newId(ResourceKind.ENTITY, rng)));
             }
         }
-        String spectatorId = Ids.newId(ResourceKind.ENTITY, rng);
-        Entity spectator = TestArea.load(SPECTATOR).withPosition(middle).withController(watcher).withId(spectatorId);
-        Game game = new Game("Arena", GameSeed.draw(rng, build)).withFactions(factions(options)).withOwner(owner);
-        Area area = new Area("Arena", 0.0, 0, new Turn(spectatorId, watcher, 0.0), List.of());
-        List<Entity> walls = Rooms.regular(SIDES, RADIUS, MIDDLE, Rooms.THICKNESS).stream()
-                .map(w -> w.<Entity>withId(Ids.newId(ResourceKind.ENTITY, rng))).toList();
-        return new Arena(game.withId(Ids.newId(ResourceKind.GAME, rng)),
-                area.withId(Ids.newId(ResourceKind.AREA, rng)), spectator, dens, walls,
-                generation(options), recorder.draws());
+        return dens;
     }
 
     /** Each chosen faction hostile to every other chosen one, in the options' order; never to {@code player}. */
@@ -195,10 +226,12 @@ public final class ArenaGame {
         room.put("sides", SIDES);
         room.put("radius", RADIUS);
         room.put("middle", MIDDLE);
+        room.put("cellSide", CELL_SIDE);
         Map<String, Object> generation = new LinkedHashMap<>();
         generation.put("profile", PROFILE);
         generation.put("options", Map.of("dens", options.dens()));
         generation.put("room", room);
+        ArenaRoom.describe(generation);
         return generation;
     }
 }
