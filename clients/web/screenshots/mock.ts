@@ -1,7 +1,7 @@
 // A mocked backend for the browser: REST by route interception, the
 // subscriptions WebSocket by routeWebSocket, a session in sessionStorage.
 import type { BrowserContext, Page, Route, WebSocketRoute } from '@playwright/test';
-import { area, arenaOther, bobsGame, BATTLEFIELD, battlefield, battlefieldCells, battlefieldEntities, battlefieldLog, arenaOtherEntities, arenaYours, arenaYoursEntities, DIVE, dive, diveCells, diveEntities, entities, graveyard, graveyardEntities, roomCells, game, log as gameLog, SOLO_GAME, soloGame, USER } from './fixtures.ts';
+import { area, arenaOther, bobsGame, BATTLEFIELD, battlefield, battlefieldCells, battlefieldEntities, battlefieldLog, arenaOtherEntities, arenaYours, arenaYoursEntities, DIVE, dive, diveCells, diveEntities, entities, bestiary, bestiaryCells, bestiaryEntities, graveyard, graveyardEntities, roomCells, game, log as gameLog, SOLO_GAME, soloGame, USER } from './fixtures.ts';
 
 const profiles = {
   profiles: [
@@ -65,7 +65,7 @@ const listedPage = (items: Held[]): Reply => ok({ items: items.map(listed), page
 /** The game's areas: the first is active too, so "Active" shows two of five. */
 function areaList(params: URLSearchParams): Reply {
   const child = params.get('child');
-  if (child !== null) return listedPage([area, ...moreAreas, dive, arenaYours, arenaOther, graveyard, battlefield].filter((a) => a.children.includes(child)).slice(0, 1));
+  if (child !== null) return listedPage([area, ...moreAreas, dive, arenaYours, arenaOther, graveyard, battlefield, bestiary].filter((a) => a.children.includes(child)).slice(0, 1));
   if (params.get('game') === SOLO_GAME) return listedPage([area]);
   const all = [{ ...area, activeEntity: { ...diver, entity: area.children[0] } }, ...moreAreas];
   return listedPage(params.getAll('has').includes('activeEntity') ? all.filter((a) => 'activeEntity' in a) : all);
@@ -90,6 +90,7 @@ function arenaReply(id: string): Reply | null {
   const areas = [
     [arenaYours, arenaYoursEntities], [arenaOther, arenaOtherEntities], [graveyard, graveyardEntities],
     [battlefield, [...battlefieldEntities, ...battlefieldCells]],
+    [bestiary, [...bestiaryEntities, ...bestiaryCells]],
   ] as const;
   for (const [a, entities] of areas) {
     if (id === a.id) return ok(a);

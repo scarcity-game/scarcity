@@ -4934,6 +4934,176 @@
         "outline": "#2a1c10"
       },
       "overlays": []
+    },
+    "cave-spider": {
+      "category": "arachnid",
+      "colours": {
+        "body": "#5a4a3c",
+        "accent": "#b8452e",
+        "detail": "#3a2e24",
+        "outline": "#15100b"
+      },
+      "overlays": []
+    },
+    "giant-wasp": {
+      "category": "insect",
+      "colours": {
+        "body": "#c9a02a",
+        "accent": "#2a2016",
+        "detail": "#e6e0c8",
+        "outline": "#1d1810"
+      },
+      "overlays": []
+    },
+    "adder": {
+      "category": "serpent",
+      "colours": {
+        "body": "#7a6a3a",
+        "accent": "#2a2418",
+        "detail": "#c9b878",
+        "outline": "#1a1810"
+      },
+      "overlays": []
+    },
+    "giant-newt": {
+      "category": "lizard",
+      "colours": {
+        "body": "#d0742e",
+        "accent": "#e8d24a",
+        "detail": "#4a5a30",
+        "outline": "#1b1c10"
+      },
+      "overlays": []
+    },
+    "wyrmling": {
+      "category": "dragon",
+      "colours": {
+        "body": "#3f7a5a",
+        "accent": "#e0c050",
+        "detail": "#8a6a3a",
+        "outline": "#0f1f16"
+      },
+      "overlays": []
+    },
+    "crow": {
+      "category": "bird",
+      "colours": {
+        "body": "#5a5a66",
+        "accent": "#c9a040",
+        "detail": "#2c2c34",
+        "outline": "#0e0e12"
+      },
+      "overlays": []
+    },
+    "cave-bat": {
+      "category": "bat",
+      "colours": {
+        "body": "#6e5a4c",
+        "accent": "#d05a44",
+        "detail": "#5e4a6e",
+        "outline": "#120e0c"
+      },
+      "overlays": []
+    },
+    "wildcat": {
+      "category": "feline",
+      "colours": {
+        "body": "#a08258",
+        "accent": "#c8b060",
+        "detail": "#5a4228",
+        "outline": "#1f170d"
+      },
+      "overlays": []
+    },
+    "wild-boar": {
+      "category": "ungulate",
+      "colours": {
+        "body": "#7a5a4a",
+        "accent": "#e0d6ba",
+        "detail": "#3a281c",
+        "outline": "#1a120b"
+      },
+      "overlays": []
+    },
+    "kobold": {
+      "category": "smallfolk",
+      "colours": {
+        "body": "#a0603a",
+        "accent": "#d8c060",
+        "detail": "#7a8a50",
+        "outline": "#1e1410"
+      },
+      "overlays": []
+    },
+    "young-ogre": {
+      "category": "giant",
+      "colours": {
+        "body": "#8a8a5a",
+        "accent": "#c8b27a",
+        "detail": "#a08a64",
+        "outline": "#1b1a10"
+      },
+      "overlays": []
+    },
+    "skeleton": {
+      "category": "skeleton",
+      "colours": {
+        "body": "#d8d0bc",
+        "accent": "#5fd0c0",
+        "detail": "#8a8270",
+        "outline": "#1d1a14"
+      },
+      "overlays": []
+    },
+    "ghost": {
+      "category": "spectre",
+      "colours": {
+        "body": "#9ca8b8",
+        "accent": "#7ae0d0",
+        "detail": "#2c323c",
+        "outline": "#101216"
+      },
+      "overlays": []
+    },
+    "imp": {
+      "category": "demon",
+      "colours": {
+        "body": "#b04a3a",
+        "accent": "#f2b84a",
+        "detail": "#7a3a5a",
+        "outline": "#1d0a08"
+      },
+      "overlays": []
+    },
+    "green-slime": {
+      "category": "ooze",
+      "colours": {
+        "body": "#5d9a4a",
+        "accent": "#d9e6a0",
+        "detail": "#3a5a2e",
+        "outline": "#121c0e"
+      },
+      "overlays": []
+    },
+    "floating-eye": {
+      "category": "eye",
+      "colours": {
+        "body": "#d6c8b4",
+        "accent": "#4f8ac0",
+        "detail": "#9a4a40",
+        "outline": "#1d1612"
+      },
+      "overlays": []
+    },
+    "toadstool": {
+      "category": "fungus",
+      "colours": {
+        "body": "#b04a3a",
+        "accent": "#e6d6b0",
+        "detail": "#cbbfa6",
+        "outline": "#1d120e"
+      },
+      "overlays": []
     }
   },
   "remains": {

@@ -42,7 +42,9 @@ public final class ArenaGame {
     public static final String PROFILE = "arena";
 
     /** The mob prototypes an arena may use: those that fight ({@code strike}). */
-    public static final List<String> MOBS = List.of("goblin", "wild-dog");
+    public static final List<String> MOBS = List.of("goblin", "wild-dog", "cave-spider", "giant-wasp", "adder",
+            "giant-newt", "wyrmling", "crow", "cave-bat", "wildcat", "wild-boar", "kobold", "young-ogre", "skeleton",
+            "ghost", "imp", "green-slime", "floating-eye", "toadstool");
 
     /** The room: a regular polygon of this many sides and this circumradius (metres), standing on a side. */
     public static final int SIDES = 12;

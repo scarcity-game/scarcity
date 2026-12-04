@@ -33,7 +33,8 @@ class FactionsTest {
 
     @Test
     void theStandardRelationsAreTheFile() {
-        assertThat(Factions.standard()).containsOnlyKeys("goblin", "beast", "demon", "vermin");
+        assertThat(Factions.standard()).containsOnlyKeys("goblin", "beast", "demon", "vermin", "swarm", "reptile",
+                "winged", "giant", "undead", "aberration");
         assertThat(Factions.standard().get("goblin").hostileTo()).containsExactly(Factions.PLAYER);
         assertThat(Factions.standard().get("demon").hostileTo()).containsExactly(Factions.PLAYER, "angel");
         assertThat(Factions.standard().get("vermin")).isEqualTo(Faction.NEUTRAL);

@@ -30,6 +30,8 @@ const DIVE_PATH =
   '/games/00000000-0000-4000-8000-000000000001/areas/00000000-0000-4000-8000-000000000300';
 const BATTLEFIELD_PATH =
   '/games/00000000-0000-4000-8000-000000000001/areas/00000000-0000-4000-8000-000000000600';
+const BESTIARY_PATH =
+  '/games/00000000-0000-4000-8000-000000000001/areas/00000000-0000-4000-8000-000000000700';
 const GRAVEYARD_PATH =
   '/games/00000000-0000-4000-8000-000000000001/areas/00000000-0000-4000-8000-000000000500';
 const ARENA_BASE =
@@ -349,6 +351,8 @@ export const scenes: Scene[] = [
   { name: 'floor-cells', show: floorCells },
   { name: 'floor-cell-selected', show: floorCellSelected },
   { name: 'arena', path: `${ARENA_BASE}00`, title: 'Arena', show: async () => {} },
+  { name: 'bestiary', path: BESTIARY_PATH, title: 'Bestiary', show: async () => {} },
+  { name: 'bestiary-zoomed', path: BESTIARY_PATH, title: 'Bestiary', show: async (page) => { const kobold = 'entity:00000000-0000-4000-8000-000000000722'; await zoomAt(page, kobold); await zoomAt(page, kobold); } },
   { name: 'remains', path: GRAVEYARD_PATH, title: 'Graveyard', show: async () => {} },
   { name: 'remains-selected', path: GRAVEYARD_PATH, title: 'Graveyard', show: (page) => mark(page, ROTTEN_GOBLIN).click() },
   { name: 'blood', path: BATTLEFIELD_PATH, title: 'Battlefield', show: async () => {} },

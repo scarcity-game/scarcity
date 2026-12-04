@@ -326,3 +326,35 @@ export const battlefieldLog: LogEntry[] = [
   fieldEntry(3, ['bleed', DOG], { threshold: 0.27, gap: 0.73, blood: wallStain.id, on: wallStain.on, at: wallStain.position, lasts: 101.4 }),
   fieldEntry(4, ['die', DOG], { corpse: fieldId(91), lasts: 196.5 }),
 ].map((e) => ({ ...e, category: 'game', type: e.loggedEffect?.type === 'die' ? 'death' : 'event', level: e.loggedEffect?.type === 'die' ? 6 : 2 }));
+
+// A bestiary: every creature prototype with a sprite category, in a walled room, four rows of five, each
+// standing still, so one picture shows how every category and appearance reads. Values from the prototypes.
+export const BESTIARY = 'area:00000000-0000-4000-8000-000000000700';
+const bestiaryWalls = wallsOf(50, 50, [
+  ['north wall', [-0.3, 7, 8.3, 7.3]],
+  ['south wall', [-0.3, -0.3, 8.3, 0]],
+  ['west wall', [-0.3, 0, 0, 7]],
+  ['east wall', [8, 0, 8.3, 7]],
+]);
+// prototype, name, radius, mass (grams), hp
+const BEASTS: Array<[string, string, number, number, number]> = [
+  ['goblin', 'goblin', 0.25, 40000, 8], ['wild-dog', 'wild dog', 0.22, 18000, 6], ['mouse', 'mouse', 0.04, 20, 3],
+  ['cave-spider', 'cave spider', 0.2, 3000, 4], ['giant-wasp', 'giant wasp', 0.08, 150, 2],
+  ['adder', 'adder', 0.1, 600, 3], ['giant-newt', 'giant newt', 0.15, 2000, 4], ['wyrmling', 'wyrmling', 0.3, 15000, 9],
+  ['crow', 'crow', 0.1, 500, 2], ['cave-bat', 'cave bat', 0.07, 60, 2], ['wildcat', 'wildcat', 0.2, 5000, 5],
+  ['wild-boar', 'wild boar', 0.4, 90000, 10], ['kobold', 'kobold', 0.2, 25000, 5], ['young-ogre', 'young ogre', 0.45, 150000, 10],
+  ['skeleton', 'skeleton', 0.25, 9000, 6], ['ghost', 'ghost', 0.25, 100, 5], ['imp', 'imp', 0.2, 12000, 6],
+  ['green-slime', 'green slime', 0.3, 20000, 7], ['floating-eye', 'floating eye', 0.2, 3000, 5], ['toadstool', 'toadstool', 0.2, 4000, 5],
+];
+export const bestiaryEntities = [
+  ...bestiaryWalls.map((w) => entity(w.id, w.state)),
+  ...BEASTS.map(([prototype, name, radius, mass, hp], i) => entity(`entity:00000000-0000-4000-8000-0000000007${String(10 + i)}`, {
+    entityKind: 'mob', prototype, name, radius, mass, hp, overlap: false, damageable: true,
+    position: { x: 1.2 + (i % 5) * 1.4, y: 5.7 - Math.floor(i / 5) * 1.4 },
+  })),
+];
+export const bestiaryCells = bestiaryWalls.map((w) => w.cell);
+export const bestiary = {
+  ...{ id: BESTIARY, resourceKind: 'area', version: 1, children: [...bestiaryEntities.map((e) => e.id), ...bestiaryCells.map((c) => c.id)] },
+  ...{ name: 'Bestiary', time: 900, depth: 1 },
+};

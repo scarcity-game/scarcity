@@ -1,0 +1,1 @@
+{"resourceKind":"entity","entityKind":"mob","prototype":"kobold","name":"kobold","mass":25000.0,"speed":0.8,"vision":10.0,"radius":0.2,"hp":5.0,"level":1.2,"strength":1.6,"dexterity":5.0,"intelligence":2.0,"faction":"goblin","actions":["step","wait","strike"],"overlap":false,"damageable":true,"body":{"bones":true},"bloodColor":"red"}
