@@ -16,6 +16,7 @@
       <property name="checkAll" value="true"/>
     </properties>
   </rule>
+  <rule ref="category/java/bestpractices.xml/UnusedPrivateField"/>
   <rule name="NoFullyQualifiedClassName" language="java"
       message="Import ''{0}'' instead of writing its fully qualified name"
       class="net.sourceforge.pmd.lang.rule.xpath.XPathRule">
