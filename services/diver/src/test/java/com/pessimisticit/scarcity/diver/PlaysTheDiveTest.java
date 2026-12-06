@@ -6,8 +6,13 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import com.pessimisticit.scarcity.controller.ServiceProcess;
 import com.pessimisticit.scarcity.controller.ServiceToken;
+import com.github.dockerjava.api.model.ExposedPort;
+import com.github.dockerjava.api.model.PortBinding;
+import com.github.dockerjava.api.model.Ports;
+import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
 import java.io.IOException;
+import java.net.ServerSocket;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -20,6 +25,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -63,34 +69,48 @@ class PlaysTheDiveTest {
 
     @BeforeAll
     static void startServices() throws Exception {
-        POSTGRES.start();
+        int dbPort = freePort();
+        POSTGRES.withCreateContainerCmdModifier(cmd -> cmd.getHostConfig().withPortBindings(
+                new PortBinding(Ports.Binding.bindPort(dbPort), new ExposedPort(5432))));
+        CompletableFuture<Void> postgres = CompletableFuture.runAsync(POSTGRES::start);
         Map<String, String> db = Map.of(
-                "SPRING_DATASOURCE_URL", POSTGRES.getJdbcUrl(),
+                "SPRING_DATASOURCE_URL", "jdbc:postgresql://localhost:" + dbPort + "/test",
                 "SPRING_DATASOURCE_USERNAME", POSTGRES.getUsername(),
-                "SPRING_DATASOURCE_PASSWORD", POSTGRES.getPassword());
+                "SPRING_DATASOURCE_PASSWORD", POSTGRES.getPassword(),
+                // The services boot while the container does: their pools wait for it.
+                "SPRING_DATASOURCE_HIKARI_INITIALIZATIONFAILTIMEOUT", "60000");
         Path keys = Files.createTempDirectory("service-api-keys");
         Files.writeString(keys.resolve("diver"), Fixtures.KEY + "\n");
         // world's own key (#374): it exchanges it for the token it calls microbe with.
         Files.writeString(keys.resolve("world"), WORLD_KEY + "\n");
 
+        // All four boot at once: each is told the others' addresses, known at launch. microbe and
+        // subscriptions fetch auth's keys on the first token they verify, world calls microbe on the
+        // first mouse's turn (retrying with backoff), subscriptions calls world when a client asks.
         auth = start("auth", db, Map.of("AUTH_SERVICE_KEYS_DIR", keys.toString(),
                 "AUTH_PASSWORD_BCRYPT_STRENGTH", "10"));
-        auth.awaitReady();
         String jwks = auth.url + "/api/auth/.well-known/jwks.json";
-        // An intelligence service: it needs only auth's keys, and is up before world, which is told its address.
+        // An intelligence service: it needs only auth's keys; world is told its address.
         ServiceProcess microbe = start("microbe", Map.of(), Map.of("AUTH_JWKS_URI", jwks, "MICROBE_SEED", "1"));
-        microbe.awaitReady();
         Map<String, String> worldEnv = new HashMap<>(SMALL_LEVELS);
         worldEnv.putAll(Map.of("AUTH_JWKS_URI", jwks, "WORLD_RANDOM_SEED", "311",
                 "WORLD_INTELLIGENCE_SERVICES_MICROBE_BASEURL", microbe.url,
                 "WORLD_INTELLIGENCE_SERVICES_MICROBE_RANGE", "8.0",
                 "AUTH_URL", auth.url, "WORLD_API_KEY", WORLD_KEY));
         world = start("world", db, worldEnv);
-        world.awaitReady();
         // A failed turn is played again on the next checksum: 1 s here, not 30 s.
         subscriptions = start("subscriptions", db, Map.of("AUTH_JWKS_URI", jwks, "WORLD_URL", world.url,
                 "SUBSCRIPTIONS_CHECKSUM_INTERVAL", "1s"));
-        subscriptions.awaitReady();
+        postgres.join();
+        for (ServiceProcess p : SERVICES) {
+            p.awaitReady();
+        }
+    }
+
+    private static int freePort() throws IOException {
+        try (ServerSocket socket = new ServerSocket(0)) {
+            return socket.getLocalPort();
+        }
     }
 
     private static String socket() {
@@ -131,7 +151,7 @@ class PlaysTheDiveTest {
             long deadline = System.nanoTime() + Duration.ofSeconds(150).toNanos();
             Optional<JsonNode> below = Optional.empty();
             while (System.nanoTime() < deadline && below.isEmpty()) {
-                Thread.sleep(250);
+                Thread.sleep(100);
                 below = levelWithTheDiver(token, DEPTH);
             }
             assertThat(below).as("the diver at depth %d after 150 s\n%s\n%s", DEPTH, world.tail(),
@@ -151,13 +171,18 @@ class PlaysTheDiveTest {
             MeterRegistry meters = diver.getBean(MeterRegistry.class);
             assertThat(meters.get("diver.intents").tag("outcome", "invalid").counter().count()).isZero();
 
-            // At the last depth the diver rests: it posts nothing there, and the level stands still.
+            // At the last depth the diver rests: told its turn there, it posts nothing, and the level stands
+            // still (no one else acts, so no turn follows).
             String last = below.get().path("id").asText();
-            Thread.sleep(3000);
+            Counter resting = meters.get("diver.intents").tag("outcome", "resting").counter();
+            long restDeadline = System.nanoTime() + Duration.ofSeconds(10).toNanos();
+            while (resting.count() == 0 && System.nanoTime() < restDeadline) {
+                Thread.sleep(50);
+            }
+            assertThat(resting.count()).as("turns rested at the last depth").isPositive();
             assertThat(entries(read("/api/world/log?area=" + last + "&kind=intent", token)))
                     .as("intents at the last depth").noneMatch(e -> Fixtures.DIVER.equals(e.path("resource").asText()));
             assertThat(levelWithTheDiver(token, DEPTH + 1)).as("a level below the last").isEmpty();
-            assertThat(meters.get("diver.intents").tag("outcome", "resting").counter().count()).isPositive();
         }
     }
 
