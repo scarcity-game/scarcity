@@ -88,6 +88,10 @@ deliberate convention that differs; the only violations were the loggers,
   value is. Geometry keeps `x`, `y`, `z`, `dx`, `dy`; loop counters keep `i`, `j`, `k`
   (`allowOneCharVarInForLoop`); `catch (… e)` stays (`CatchParameterName` is default). Today's
   hits are baselined per file in `checkstyle-all-sources-suppressions.xml` and get fixed one file at a time.
+- `LambdaParameterName` is stricter than the default: a lambda parameter has
+  two or more characters (`entry`, not `e`), or is the unnamed `_`. A one-letter
+  name makes the reader look up the type to know what the lambda works on. It
+  is baselined by file (epic #615).
 - The other naming checks have no baseline and no suppressions. A name that can't change (a JSON
   wire key: record components are the wire format) is reported to the human,
   not suppressed.

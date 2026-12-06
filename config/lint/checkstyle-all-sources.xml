@@ -11,6 +11,13 @@
   and import-order checks are baselined in
   checkstyle-all-sources-suppressions.xml. The
   complexity limits are main-only, in checkstyle.xml. See README.md.
+  patterns (lambda parameters are stricter: two or more characters, or _),
+  hygiene and import order. The default-pattern naming checks have no
+  baseline: a name that can't be changed (a JSON wire key) is reported to the
+  human, never suppressed. LambdaParameterName, the hygiene and the
+  import-order checks are baselined in checkstyle-all-sources-suppressions.xml.
+  Entries need the human's OK; epic #615's rules were approved on 2026-12-06.
+  The complexity limits are main-only, in checkstyle.xml. See README.md.
 -->
 <module name="Checker">
   <property name="severity" value="error"/>
@@ -47,6 +54,10 @@
     <!-- Checkstyle's default legal-name pattern, minus names that say nothing -->
     <module name="IllegalIdentifierName">
       <property name="format" value="^(?!(?:tmp|obj|data|res|val|list|map|arr|kv|sb)$)(?!var$|\S*\$)\S+$"/>
+    </module>
+    <!-- a lambda parameter is a word (entry, not e), or the unnamed _ -->
+    <module name="LambdaParameterName">
+      <property name="format" value="^(_|[a-z][a-zA-Z0-9]+)$"/>
     </module>
 
     <!-- hygiene -->
