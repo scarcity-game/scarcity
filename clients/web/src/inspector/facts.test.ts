@@ -91,6 +91,34 @@ describe('entityFacts', () => {
     expect(valuesOf(resource({ damageable: false }))).not.toHaveProperty('hp');
   });
 
+  it('shows attributes as plain numbers like hp, and the faction', () => {
+    const mouse = resource({
+      level: 1.0123456,
+      strength: 0.5,
+      dexterity: 4.0,
+      intelligence: 0.9999999,
+      faction: 'vermin',
+    });
+    const facts = entityFacts(mouse);
+    expect(facts.map((f) => [f.label, f.value]).filter(([l]) => l !== 'name')).toEqual(
+      expect.arrayContaining([
+        ['level', '1.012'],
+        ['strength', '0.5'],
+        ['dexterity', '4'],
+        ['intelligence', '1'],
+        ['faction', 'vermin'],
+      ]),
+    );
+    expect(facts.find((f) => f.label === 'level')?.title).toBe('1.0123456');
+    expect(facts.find((f) => f.label === 'intelligence')?.title).toBe('0.9999999');
+  });
+
+  it('shows neither attributes nor faction when the entity has none', () => {
+    const labels = entityFacts(diver).map((f) => f.label);
+    for (const key of ['level', 'strength', 'dexterity', 'intelligence', 'faction'])
+      expect(labels).not.toContain(key);
+  });
+
   it('reads overlap as false when absent, as the contract says', () => {
     expect(valuesOf(resource({})).collision).toBe('solid: others cannot overlap it');
     expect(valuesOf(resource({ overlap: true })).collision).toBe('others can overlap it');
