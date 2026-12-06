@@ -1,16 +1,14 @@
 package com.pessimisticit.scarcity.observability;
 
+import io.micrometer.common.KeyValue;
+import io.micrometer.common.KeyValues;
 import java.io.IOException;
 import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
-
 import org.springframework.http.client.ClientHttpRequest;
 import org.springframework.http.client.observation.ClientRequestObservationContext;
 import org.springframework.http.client.observation.DefaultClientRequestObservationConvention;
-
-import io.micrometer.common.KeyValue;
-import io.micrometer.common.KeyValues;
 
 /**
  * HTTP client observations (RestClient, RestTemplate) with OpenTelemetry semantic-convention
