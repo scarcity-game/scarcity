@@ -35,6 +35,10 @@
     <module name="LocalVariableName"/>
     <module name="TypeName"/>
     <module name="ConstantName"/>
+    <!-- Checkstyle's default legal-name pattern, minus names that say nothing -->
+    <module name="IllegalIdentifierName">
+      <property name="format" value="^(?!(?:tmp|obj|data|res|val|list|map|arr|kv|sb)$)(?!var$|\S*\$)\S+$"/>
+    </module>
 
     <!-- hygiene -->
     <module name="UnusedImports"/>
