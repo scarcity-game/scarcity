@@ -43,10 +43,9 @@ public record Ageing(String into, @JsonProperty(required = true) Spawn.Interval 
         return STANDARD;
     }
 
-    /** Draws how long this stage lasts, recorded in {@code ctx} as {@code wait}. */
+    /** Draws how long this stage lasts (not logged: only strike draws are, AGENTS.md "Randomness"). */
     public double drawWait(EffectContext ctx) {
-        return ctx.draw("wait", Draws.truncatedGaussian(
-                ctx.random(), after.mean(), after.sd(), after.min(), after.max())).value();
+        return Draws.truncatedGaussian(ctx.random(), after.mean(), after.sd(), after.min(), after.max()).value();
     }
 
     private static Map<String, Ageing> load() {

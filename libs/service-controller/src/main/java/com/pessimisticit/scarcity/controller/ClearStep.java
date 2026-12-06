@@ -2,7 +2,6 @@ package com.pessimisticit.scarcity.controller;
 
 import com.pessimisticit.scarcity.controller.Choice.Plan;
 import com.pessimisticit.scarcity.controller.Choice.Situation;
-import com.pessimisticit.scarcity.world.model.Draw;
 import com.pessimisticit.scarcity.world.model.Draws;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Position;
@@ -10,7 +9,6 @@ import com.pessimisticit.scarcity.world.model.rules.AreaView;
 import com.pessimisticit.scarcity.world.model.rules.Contacts;
 import com.pessimisticit.scarcity.world.model.rules.Motion;
 import com.pessimisticit.scarcity.world.model.rules.Step;
-import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.random.RandomGenerator;
 
@@ -46,21 +44,17 @@ public final class ClearStep {
 
     /**
      * A clear step of {@code distance} along a heading drawn uniformly from {@code [0, 2π)}: up to
-     * {@link #TRIES} draws, each recorded as {@code heading.1}, {@code heading.2}, … in order, the
-     * last of them the one taken. Not feasible when none of them is clear.
+     * {@link #TRIES} draws, the last of them the one taken. Not feasible when none of them is clear.
      */
     public static Plan anyHeading(Situation situation, RandomGenerator rng, double distance) {
         Entity self = situation.entity();
-        Map<String, Draw> draws = new LinkedHashMap<>();
         for (int i = 1; i <= TRIES; i++) {
-            Draw.Uniform heading = Draws.uniform(rng, 0.0, TURN);
-            draws.put("heading." + i, heading);
-            Position to = along(self.position(), heading.value(), distance);
+            Position to = along(self.position(), Draws.uniform(rng, 0.0, TURN).value(), distance);
             if (clear(situation.areaView(), self, to)) {
-                return Plan.of(Step.INSTANCE.spec(new Step.Params(to)), draws);
+                return Plan.of(Step.INSTANCE.spec(new Step.Params(to)));
             }
         }
-        return Plan.none("no clear step in " + TRIES + " headings", draws);
+        return Plan.none("no clear step in " + TRIES + " headings");
     }
 
     /** The point {@code distance} from {@code from} at {@code angle}. */

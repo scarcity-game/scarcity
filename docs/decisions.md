@@ -18,6 +18,21 @@ idle), interest management and fog of war, deltas in patches, Redis Streams
 for fan-out, area leases across `world` instances, and services that control NPCs at different levels of intelligence through
 the same intents API.
 
+## 2026-12-06: only a strike's hit and damage draws are logged (#515)
+Players don't need the draws behind level building, spawning or choosing an action, and the log was mostly
+them. Only the combat draws stay: `melee-attack`'s `hit` and `damage`'s `damage`, each with its distribution
+(root `AGENTS.md`, "Randomness").
+- **Dropped:** a generated area's and an arena's first-snapshot `draws` (always `[]` now; `generation` stays);
+  `spawn-make`'s pick, the made mob's varied values and its spot; `spawn-wait`'s interval; a behaviour's pick
+  (no longer on `action-start` nor on the state's `actionInProgress.draw`, which is gone); a controller's
+  reported pick and its plan draws (`reported` keeps `choices` and the infeasible ones' reasons);
+  `line-attack`'s scatter and projectile mass; `break`; `bleed`'s threshold, direction, distance and radius;
+  `die`'s and `next-stage`'s ageing wait. None of these feeds a damage value.
+- **Still true:** every draw comes from the one seeded source in the same order and number, so a game
+  replays from its seed; stat variation (`Draws.vary`) still happens, unlogged.
+- **Kept the key.** Every entry still has `draws` (empty but on an `effect` of a strike), so the log's shape
+  and old rows are unchanged; stored `actionInProgress.draw` is stripped by migration V23.
+
 ## 2026-12-02: intelligence services aren't sent overlapping entities unless they ask (#592)
 Traces of a 1–3 s advance showed a brawler turn request at ~200 KB median with ~400 entities, nearly all blood,
 dried blood, stains and corpses: an area fought in for a while holds hundreds of them within 8 m. Parsing that was

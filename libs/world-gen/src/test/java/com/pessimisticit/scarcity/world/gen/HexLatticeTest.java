@@ -33,7 +33,7 @@ class HexLatticeTest {
     }
 
     private static CellGraph graph(Tessellation tessellation, long seed) {
-        return tessellation.make(W, H, 1.0, new Recorder(new SplittableRandom(seed)));
+        return tessellation.make(W, H, 1.0, new Chance(new SplittableRandom(seed)));
     }
 
     @ParameterizedTest
@@ -74,7 +74,7 @@ class HexLatticeTest {
 
     @Test
     void eachRhombIsAHexagonsCentreAndThreeOfItsCorners() {
-        HexLattice lattice = new HexLattice(W, H, SIDE, "t", new Recorder(new SplittableRandom(1)));
+        HexLattice lattice = new HexLattice(W, H, SIDE, new Chance(new SplittableRandom(1)));
         List<List<Position>> hexagons = lattice.hexagons();
         List<List<Position>> rhombs = lattice.rhombs();
         List<Position> hexagon = hexagons.stream().filter(h -> h.size() == 6).skip(40).findFirst().orElseThrow();
@@ -86,10 +86,6 @@ class HexLatticeTest {
 
     @Test
     void theOriginIsDrawnSoSeedsDiffer() {
-        Recorder recorder = new Recorder(new SplittableRandom(3));
-        new Tessellation.Hexagons().make(W, H, 1.0, recorder);
-        assertThat(recorder.draws()).extracting(Recorder.Named::name).containsExactly("hexagons.origin.x",
-                "hexagons.origin.y");
         assertThat(graph(new Tessellation.Hexagons(), 3).polygon(0)).isNotEqualTo(
                 graph(new Tessellation.Hexagons(), 4).polygon(0));
     }

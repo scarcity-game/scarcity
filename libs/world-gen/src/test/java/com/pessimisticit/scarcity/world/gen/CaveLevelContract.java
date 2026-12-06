@@ -2,7 +2,6 @@ package com.pessimisticit.scarcity.world.gen;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.pessimisticit.scarcity.world.model.Draw;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.WorldJson;
@@ -36,17 +35,14 @@ abstract class CaveLevelContract {
     /** The ring probed round an open cell's corner: 2 mm, or less where another vertex is nearer (a short Voronoi edge). */
     private static final double RING = 0.002;
 
-    /** The tessellation, its draws taken from {@code recorder}, as the layout's maker makes it. */
-    abstract CellGraph graph(Recorder recorder);
+    /** The tessellation, its draws taken from {@code chance}, as the layout's maker makes it. */
+    abstract CellGraph graph(Chance chance);
 
     /** The generator the layout's maker uses. */
     abstract Generator generator();
 
     /** The layout {@link WorldGen} makes from {@code seed}. */
     abstract Layout layout(long seed);
-
-    /** The name of the tessellation's first draw. */
-    abstract String firstDraw();
 
     /** The most walls a level may have (#186: its size in JSON); tilings with smaller cells say more. */
     int maxWalls() {
@@ -62,9 +58,9 @@ abstract class CaveLevelContract {
     }
 
     Made made(long seed) {
-        Recorder recorder = new Recorder(new SplittableRandom(seed));
-        CellGraph graph = graph(recorder);
-        return new Made(graph, generator().generate(graph, recorder, DIVER + WorldGen.MARGIN));
+        Chance chance = new Chance(new SplittableRandom(seed));
+        CellGraph graph = graph(chance);
+        return new Made(graph, generator().generate(graph, chance, DIVER + WorldGen.MARGIN));
     }
 
     @Test
@@ -210,22 +206,6 @@ abstract class CaveLevelContract {
     /** The stairs are far apart: more than 5 m as the crow flies. */
     void assertStairsApart(Layout layout, long seed) {
         assertThat(layout.up().distanceTo(layout.down())).isGreaterThan(5.0);
-    }
-
-    @Test
-    void everyDrawIsNamedAndKeepsItsDistribution() {
-        List<Recorder.Named> draws = layout(3).draws();
-        assertThat(draws).extracting(Recorder.Named::name).doesNotHaveDuplicates().contains(firstDraw());
-        assertThat(draws.getFirst().draw()).isInstanceOf(Draw.Uniform.class);
-        assertGeneratorDraws(draws);
-    }
-
-    /** The cave generator's draws are among {@code draws}, each with its distribution. */
-    void assertGeneratorDraws(List<Recorder.Named> draws) {
-        assertThat(draws).extracting(Recorder.Named::name).contains("cave.stairsUp")
-                .anyMatch(n -> n.matches("cave\\[0\\]\\.cell\\[\\d+]\\.open"));
-        assertThat(draws.stream().filter(d -> d.name().startsWith("cave[0].cell")).findFirst().orElseThrow().draw())
-                .isInstanceOf(Draw.Bernoulli.class);
     }
 
     /** A point 1 cm outside the middle of each edge of the convex, counter-clockwise polygon. */

@@ -48,7 +48,7 @@ class OutlineTest {
     }
 
     private static List<Position> star(long seed) {
-        return Outline.Star.DEFAULT.draw(W, H, new Recorder(new SplittableRandom(seed)));
+        return Outline.Star.DEFAULT.draw(W, H, new Chance(new SplittableRandom(seed)));
     }
 
     @ParameterizedTest
@@ -74,16 +74,6 @@ class OutlineTest {
         // 69 of the first 100 with the default settings; the rest are convex but not boxes.
         long concave = LongStream.range(0, 100).filter(seed -> !convex(star(seed))).count();
         assertThat(concave).isGreaterThan(50);
-    }
-
-    @Test
-    void aStarsDrawsAreNamedAndRecorded() {
-        Recorder recorder = new Recorder(new SplittableRandom(4));
-        List<Position> star = Outline.Star.DEFAULT.draw(W, H, recorder);
-        List<String> names = recorder.draws().stream().map(Recorder.Named::name).toList();
-        assertThat(names.getFirst()).isEqualTo("outline.vertices");
-        assertThat(names).hasSize(1 + 2 * star.size())
-                .contains("outline.vertex[0].angle", "outline.vertex[0].reach");
     }
 
     @ParameterizedTest
@@ -137,9 +127,8 @@ class OutlineTest {
     void aPolygonsSidesAreDrawnAndFourIsTheBox() {
         Set<Integer> seen = new HashSet<>();
         for (long seed = 0; seed < 60; seed++) {
-            Recorder recorder = new Recorder(new SplittableRandom(seed));
-            List<Position> polygon = Outline.Polygon.DEFAULT.draw(W, H, recorder);
-            assertThat(recorder.draws()).extracting(Recorder.Named::name).containsExactly("outline.sides");
+            Chance chance = new Chance(new SplittableRandom(seed));
+            List<Position> polygon = Outline.Polygon.DEFAULT.draw(W, H, chance);
             seen.add(polygon == null ? 4 : polygon.size());
         }
         assertThat(seen).containsExactlyInAnyOrder(3, 4, 5, 6, 7, 8);
@@ -185,12 +174,11 @@ class OutlineTest {
     private static void crossableAndEndsInItsOuterCells(Outline outline, Tessellation tessellation,
             Generator generator, long seed) {
         Layout layout = WorldGen.make(W, H, DIVER, outline, tessellation, generator, new SplittableRandom(seed));
-        Recorder recorder = new Recorder(new SplittableRandom(seed));
-        List<Position> star = outline.draw(W, H, recorder);
-        CellGraph graph = WorldGen.trim(tessellation.make(W, H, WorldGen.cellSize(DIVER), recorder), star);
-        Plan plan = generator.generate(graph, recorder, DIVER + WorldGen.MARGIN);
+        Chance chance = new Chance(new SplittableRandom(seed));
+        List<Position> star = outline.draw(W, H, chance);
+        CellGraph graph = WorldGen.trim(tessellation.make(W, H, WorldGen.cellSize(DIVER), chance), star);
+        Plan plan = generator.generate(graph, chance, DIVER + WorldGen.MARGIN);
 
-        assertThat(layout.draws()).isEqualTo(recorder.draws());
         assertThat(layout.cells()).hasSize(graph.size());
         assertThat(layout.cells()).allMatch(c -> Outline.contains(star, VoronoiCells.centroid(c.polygon())));
         BitSet open = plan.open();

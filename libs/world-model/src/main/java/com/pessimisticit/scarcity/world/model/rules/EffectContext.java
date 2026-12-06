@@ -67,6 +67,10 @@ public interface EffectContext extends AreaView {
     /** Sets the log entry's {@code result}. */
     void result(Record result);
 
-    /** Adds {@code draw} to the log entry's {@code draws} with {@code "for": forWhat}, and returns it. */
+    /**
+     * Adds {@code draw} to the log entry's {@code draws} with {@code "for": forWhat}, and returns it. Only
+     * a strike's {@code hit} and {@code damage} are logged (AGENTS.md, "Randomness"); other draws use
+     * {@link #random()} directly.
+     */
     <D extends Draw> D draw(String forWhat, D draw);
 }

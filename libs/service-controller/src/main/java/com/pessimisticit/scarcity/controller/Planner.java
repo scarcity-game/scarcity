@@ -2,7 +2,6 @@ package com.pessimisticit.scarcity.controller;
 
 import com.pessimisticit.scarcity.controller.Chooser.Pick;
 import com.pessimisticit.scarcity.world.model.ActionSpec;
-import com.pessimisticit.scarcity.world.model.Draw;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.TurnAnswer;
 import com.pessimisticit.scarcity.world.model.WorldJson;
@@ -20,7 +19,7 @@ import tools.jackson.databind.node.ObjectNode;
 /**
  * Plans a turn, with no I/O: every choice the entity may take ({@link Chooser#eligible}) plans,
  * one of the feasible ones is drawn by weight, and the result is the intent's body
- * ({@link TurnAnswer}: the action and {@code reported}, every draw made). With nothing feasible,
+ * ({@link TurnAnswer}: the action and {@code reported}, the choices drawn from). With nothing feasible,
  * or when the caller says the answer was refused ({@link #fallback}), the entity waits instead.
  * Shared by both modes: the socket's {@link Player} posts the answer, the endpoint returns it.
  * Given observations, each choice plans in a {@code <principal>.choice} observation (span
@@ -79,7 +78,7 @@ public final class Planner {
         Optional<Pick> pick = chooser.pick(self.actions(), choice -> plans.get(choice).feasible());
         if (pick.isEmpty()) {
             LOG.debug("{} has no feasible choice among its actions {}", self.id(), self.actions());
-            return fallback(self, "no feasible choice", considered(plans, null));
+            return fallback(self, "no feasible choice", considered(plans));
         }
         Choice.Plan plan = plans.get(pick.get().choice());
         return new Decision(Kind.CHOSEN, pick.get().choice(),
@@ -111,7 +110,7 @@ public final class Planner {
         return new Decision(Kind.FALLBACK, null, new TurnAnswer(spec, reported));
     }
 
-    /** {@code reported} of a fallback wait: why, and no categorical draw. */
+    /** {@code reported} of a fallback wait: why. */
     private record FallbackReported(Fallback fallback) {
     }
 
@@ -119,17 +118,12 @@ public final class Planner {
     }
 
     /**
-     * {@code reported}: the categorical {@code draw}, and the feasible {@code choices} its weights
-     * and value index; {@code plan}, the drawn choice's own draws; {@code considered}, what the
-     * other choices planned this turn.
+     * {@code reported}: the feasible {@code choices} the pick was drawn from, and {@code considered}, why
+     * the others were not feasible this turn. No draw is reported.
      */
     private static ObjectNode reported(Pick pick, Map<Choice, Choice.Plan> plans) {
-        ObjectNode reported = WorldJson.toObject(new Reported(pick.draw(), pick.names()));
-        Map<String, Draw> chosen = plans.get(pick.choice()).draws();
-        if (!chosen.isEmpty()) {
-            reported.set("plan", draws(chosen));
-        }
-        ObjectNode considered = considered(plans, pick.choice());
+        ObjectNode reported = WorldJson.toObject(new Reported(pick.names()));
+        ObjectNode considered = considered(plans);
         if (considered != null) {
             reported.set("considered", considered);
         }
@@ -137,35 +131,20 @@ public final class Planner {
     }
 
     /**
-     * What each choice but {@code drawn} planned this turn, by name: {@code infeasible} (why) when
-     * it wasn't feasible, and {@code plan}, its draws, when it made any. A feasible choice with no
-     * draws is left out; null when that leaves nothing.
+     * Each choice that wasn't feasible this turn, by name, with why ({@code infeasible}); null when every
+     * choice was.
      */
-    private static ObjectNode considered(Map<Choice, Choice.Plan> plans, Choice drawn) {
+    private static ObjectNode considered(Map<Choice, Choice.Plan> plans) {
         ObjectNode considered = WorldJson.toObject(Map.of());
         plans.forEach((choice, plan) -> {
-            if (choice == drawn || plan.feasible() && plan.draws().isEmpty()) {
-                return;
-            }
-            ObjectNode entry = considered.putObject(choice.name());
             if (!plan.feasible()) {
-                entry.put("infeasible", plan.reason());
-            }
-            if (!plan.draws().isEmpty()) {
-                entry.set("plan", draws(plan.draws()));
+                considered.putObject(choice.name()).put("infeasible", plan.reason());
             }
         });
         return considered.isEmpty() ? null : considered;
     }
 
-    /** One by one, in the order made: each Draw carries its own "dist" (a map's values would lose it). */
-    private static ObjectNode draws(Map<String, Draw> draws) {
-        ObjectNode node = WorldJson.toObject(Map.of());
-        draws.forEach((name, draw) -> node.set(name, WorldJson.toObject(draw)));
-        return node;
-    }
-
-    /** {@code reported}: the draw, and the choices its weights and value index. */
-    private record Reported(Draw draw, List<String> choices) {
+    /** {@code reported}: the choices the pick was drawn from. */
+    private record Reported(List<String> choices) {
     }
 }

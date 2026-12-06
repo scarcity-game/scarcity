@@ -11,9 +11,9 @@ import org.junit.jupiter.api.Test;
 class WorldGenVoronoiTest extends CaveLevelContract {
 
     @Override
-    CellGraph graph(Recorder recorder) {
+    CellGraph graph(Chance chance) {
         return new VoronoiGraph(W, H, WorldGen.sites(W, H, DIVER), WorldGen.VoronoiSettings.DEFAULT.relaxations(),
-                recorder);
+                chance);
     }
 
     @Override
@@ -24,11 +24,6 @@ class WorldGenVoronoiTest extends CaveLevelContract {
     @Override
     Layout layout(long seed) {
         return WorldGen.voronoi(W, H, DIVER, WorldGen.VoronoiSettings.DEFAULT, new SplittableRandom(seed));
-    }
-
-    @Override
-    String firstDraw() {
-        return "voronoi.site[0].x";
     }
 
     @Test

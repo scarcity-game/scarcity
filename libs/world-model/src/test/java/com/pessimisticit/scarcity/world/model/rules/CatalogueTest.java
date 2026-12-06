@@ -110,7 +110,7 @@ class CatalogueTest {
     void aStartedThrowIsBoundAndBuildsItsActionInProgress() {
         BoundAction<?> bound = CATALOGUE.start(spec("throw", throwAt("{\"x\":5.0,\"y\":4.0}")), orbiter());
         assertThat(bound.action()).isInstanceOf(Throw.class);
-        ActionInProgress a = bound.inProgress(orbiter().entity(), 10.0, 7L, null);
+        ActionInProgress a = bound.inProgress(orbiter().entity(), 10.0, 7L);
         assertThat(a.type()).isEqualTo("throw");
         assertThat(a.start()).isEqualTo(10.0);
         assertThat(a.end()).isEqualTo(12.0);
@@ -197,11 +197,11 @@ class CatalogueTest {
     @Test
     void resumeDecodesWithoutTheStartRules() {
         ActionInProgress decaying = new ActionInProgress("decay", TestArea.object("{\"duration\":20.0}"),
-                10.0, 30.0, Timing.END, null, null);
+                10.0, 30.0, Timing.END, null);
         BoundAction<?> bound = CATALOGUE.resume(decaying);
         assertThat(bound.params()).isEqualTo(new Decay.Params(20.0));
         assertThat(bound.onEnd(orbiter())).containsExactly(Destroy.INSTANCE.call(new Destroy.Params(ORBITER)));
-        ActionInProgress broken = new ActionInProgress("decay", TestArea.object("{}"), 10.0, 30.0, Timing.END, null, null);
+        ActionInProgress broken = new ActionInProgress("decay", TestArea.object("{}"), 10.0, 30.0, Timing.END, null);
         assertThatThrownBy(() -> CATALOGUE.resume(broken)).isInstanceOf(InvalidAction.class)
                 .hasMessage("decay params at 'duration': duration: required");
     }

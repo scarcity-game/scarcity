@@ -54,7 +54,7 @@ can replay an area from it without knowing any game rules.
   "category": "game", "type": "movement", "level": 3,   // how it reads among the messages (below)
   "advance": 5007,                           // the seq of its advance's first entry
   "actionInProgress": { "type": "step", "params": {…}, "start": 1042.0, "end": 1043.0, "timing": "end", "seq": 5010 },
-  "draws": [],                               // every random draw this entry made
+  "draws": [],                               // a strike's hit and damage draws; empty on every other entry
   "changes": [
     { "id": "entity:…0004", "type": "entity", "op": "changed", "version": 812, "state": { … } }
   ]
@@ -82,13 +82,13 @@ is written, so its `changed` entries from that advance carry `version: null`.
 ### Kinds
 | kind | when | cause | carries |
 |---|---|---|---|
-| `snapshot` | the log of an area begins; then once per snapshot interval | `null` | `changes`: the area and every resource in it, `op: "snapshot"`, with current version and full state. No resource is written. The first snapshot of an area that generation made also has `generation`: `{"tessellation": {"type", "params"}, "generator": {"type", "params"}, "outline": {"type", "params"}}` (the outline is `box` or `star`, #387) and `draws`, every random choice that made it (`decisions.md`, 2026-11-21), its wall material (`level.material`) and its stairs' and mouse's varied values among them. An arena's (`resources.md`, "New games") has `generation` `{"profile", "options", "room": {"shape": "regular", "sides", "radius", "middle"}}` and its dens' spots as `draws`. A game's own draws are not here: its `seed` replays them (`resources.md`, "Games") |
+| `snapshot` | the log of an area begins; then once per snapshot interval | `null` | `changes`: the area and every resource in it, `op: "snapshot"`, with current version and full state. No resource is written. The first snapshot of an area that generation made also has `generation`: `{"tessellation": {"type", "params"}, "generator": {"type", "params"}, "outline": {"type", "params"}}` (the outline is `box` or `star`, #387). An arena's (`resources.md`, "New games") has `generation` `{"profile", "options", "room": {"shape": "regular", "sides", "radius", "middle"}}`. The draws that made either are not logged (`decisions.md`, 2026-12-06): the seed replays them |
 | `intent` | a controller's intent is accepted (`actions.md`, "Intents") | `null` | `resource`: the entity; `controller`: `{"kind":"service","principal"}` or `{"kind":"user","sub"}`; `actionSpec`: `{"type","params"}`; `reported` (if sent): verbatim, not checked by the server; `changes`: none |
 | `effect` | an effect happens (`action-types.md`, "Effects") | the entry of the action start, action end or effect that triggered it | `loggedEffect`: `{"type","params"}`; `actedUpon`: the resources it acted upon that had an action in progress, each `{"resource","interrupted"}` (false for one in recovery); `result` (if the type has one); `draws`; `changes` |
 | `action-cancelled` | a resource with an action in progress is destroyed | the `destroy` effect's entry | `actionInProgress` |
 | `contact` | the forecast first contact of a moving entity's edge with another entity's edge, whatever its shape (`actions.md`, "Interruption") | `null` | `resource`: the smaller id of the pair; `result`: `{"resources": [the mover, what it touches], "at": [where each is; a polygon's `position` is its centroid], "distance": the sum of the radii, or the mover's radius for a polygon}`. No `changes`: the `action-interrupted` entries it causes carry them |
 | `action-interrupted` | an action in progress is interrupted (`actions.md`, "Interruption"): by an effect that acts upon the resource, or by a `contact` | the `effect` entry, or the `contact` entry | `actionInProgress` (its `end` is the entry's `time`); `result` (the action type's, e.g. `step`'s `{"to","reached","stoppedAt"}`); `changes`: the resource where it stopped, without the `actionInProgress`. It replaces the `action-end` the action would have had |
-| `action-start` | an action starts | `null` (a behaviour's pick), the `intent` entry, or the entry of the effect that started it | `actionInProgress`; `draws` (the behaviour's pick, if it was random); `changes`: the resource, with the new `action` in its state and, for a `start` effect, the effect |
+| `action-start` | an action starts | `null` (a behaviour's pick), the `intent` entry, or the entry of the effect that started it | `actionInProgress`; `changes`: the resource, with the new `action` in its state and, for a `start` effect, the effect. A behaviour's random pick is not logged |
 | `action-progress` | a `channel` action is moved on to the time of an event while it runs (`actions.md`, "Actions"): one entry per channel per game time at which something else happens | the `seq` of its `action-start` | `actionInProgress`; `result` (the action type's, e.g. `step`'s `{"from","at","distance"}`); `changes`: the resource where it has got to |
 | `action-end` | an action ends | the `seq` of its `action-start` | `actionInProgress`; `changes`: the resource, without the `actionInProgress` and, for an `end` effect, with the effect |
 | `queue` | the queue was written without an intent (`actions.md`, "Turns"): at startup, for an area whose stored `activeEntity`/`pending` lacked a controlled idle entity | `null` | nothing: no `resource`, no `changes`; the area's new version is covered by this entry like an `intent`'s |
@@ -99,9 +99,12 @@ is written, so its `changed` entries from that advance carry `version: null`.
   finds the log entry for what it sees. An action that started before the log
   existed has none; its `action-end` has `cause: null`.
 - A draw in `draws` is the same record as in `action-types.md`, plus `"for"`
-  saying what was drawn (`"behaviour"`, `"scatter"`, `"damage"`, `"break"`).
-  A controller's own pick is not a draw of the game: if it reports one, it
-  sits in the `intent` entry's `reported`, never in `draws`.
+  saying what was drawn. Only a strike's draws are logged: `"hit"` on the
+  `melee-attack` entry and `"damage"` on the `damage` entry (root `AGENTS.md`,
+  "Randomness"). Every other draw (generation, spawning, scatter, breakage,
+  blood, ageing, a behaviour's pick) is taken from the seeded source unlogged.
+  A controller reports no draws: its `reported` names the `choices` it drew
+  from and why others were infeasible.
 - Every advance starts with an `intent` entry (a queue refresh has one `queue` entry instead, and no game time passes; a warm-up or catch-up starts with none) (after the `snapshot`, if
   one is due), and has one more for each mob's turn decided inside it
   (`actions.md`, "Game time"), so the log of a controlled area reads as a

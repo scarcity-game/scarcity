@@ -67,7 +67,7 @@ public final class LineAttack implements Effect<LineAttack.Params> {
     public void run(Params params, EffectContext ctx) {
         Position from = params.from();
         double aim = Math.atan2(params.at().y() - from.y(), params.at().x() - from.x());
-        double direction = aim + ctx.draw("scatter", Draws.gaussian(ctx.random(), 0.0, params.spread())).value();
+        double direction = aim + Draws.gaussian(ctx.random(), 0.0, params.spread()).value();
         double dx = Math.cos(direction);
         double dy = Math.sin(direction);
         RayCast.Hit hit = RayCast.first(ctx, from, dx, dy, 0.0, params.source());
@@ -77,8 +77,7 @@ public final class LineAttack implements Effect<LineAttack.Params> {
         Position point = RayCast.along(from, dx, dy, hit.t());
         ctx.result(new Result(direction, hit.entity(), point));
         Projectile projectile = params.projectile();
-        double mass = ctx.draw("mass", Draws.vary(ctx.random(), projectile.state().at(from).mass(), Draws.VARIATION))
-                .value();
+        double mass = Draws.vary(ctx.random(), projectile.state().at(from).mass(), Draws.VARIATION).value();
         if (hit.entity() != null) {
             ctx.trigger(damage.call(Damage.Params.of(hit.entity(), from, projectile.damageRoll())));
         }

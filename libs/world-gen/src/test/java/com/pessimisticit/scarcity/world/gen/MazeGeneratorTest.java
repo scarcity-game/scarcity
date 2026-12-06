@@ -33,7 +33,7 @@ class MazeGeneratorTest {
     }
 
     private static CellGraph graph(Tessellation tessellation, long seed) {
-        return tessellation.make(W, H, SIDE, new Recorder(new SplittableRandom(seed)));
+        return tessellation.make(W, H, SIDE, new Chance(new SplittableRandom(seed)));
     }
 
     private static Chambers chambers(CellGraph graph) {
@@ -83,7 +83,7 @@ class MazeGeneratorTest {
         Chambers chambers = chambers(graph(tessellation, seed));
         List<Integer> group = MazeGenerator.biggestGroup(chambers);
         Set<Chambers.Pair> tree = MazeGenerator.backtrack(chambers, group.getFirst(),
-                new Recorder(new SplittableRandom(seed)));
+                new Chance(new SplittableRandom(seed)));
 
         assertThat(tree).hasSize(group.size() - 1).allMatch(p -> chambers.pairs().contains(p));
         // A tree of n - 1 edges that joins all n chambers has no cycle.
@@ -112,13 +112,13 @@ class MazeGeneratorTest {
         group.forEach(k -> cores.or(chambers.core(k)));
 
         BitSet none = new MazeGenerator(new MazeGenerator.Settings(4.0, 0.0)).carve(chambers,
-                new Recorder(new SplittableRandom(4)));
+                new Chance(new SplittableRandom(4)));
         BitSet all = new MazeGenerator(new MazeGenerator.Settings(4.0, 1.0)).carve(chambers,
-                new Recorder(new SplittableRandom(4)));
+                new Chance(new SplittableRandom(4)));
 
         // The same draws again: the start, then the tree.
-        Recorder replay = new Recorder(new SplittableRandom(4));
-        int start = group.get(replay.index("maze.start", group.size()));
+        Chance replay = new Chance(new SplittableRandom(4));
+        int start = group.get(replay.index(group.size()));
         BitSet treeDoors = (BitSet) cores.clone();
         MazeGenerator.backtrack(chambers, start, replay).forEach(p -> treeDoors.or(chambers.doors(p)));
         BitSet everyDoor = (BitSet) cores.clone();
@@ -133,9 +133,9 @@ class MazeGeneratorTest {
     void aMazeIsDrawnFromItsSeedAndLogsItsSettings() {
         CellGraph graph = graph(new Tessellation.Squares(), 5);
         MazeGenerator maze = new MazeGenerator(MazeGenerator.Settings.DEFAULT);
-        Plan a = maze.generate(graph, new Recorder(new SplittableRandom(5)), 0.4);
-        Plan b = maze.generate(graph, new Recorder(new SplittableRandom(5)), 0.4);
-        Plan c = maze.generate(graph, new Recorder(new SplittableRandom(6)), 0.4);
+        Plan a = maze.generate(graph, new Chance(new SplittableRandom(5)), 0.4);
+        Plan b = maze.generate(graph, new Chance(new SplittableRandom(5)), 0.4);
+        Plan c = maze.generate(graph, new Chance(new SplittableRandom(6)), 0.4);
 
         assertThat(a).isEqualTo(b);
         assertThat(c.open()).isNotEqualTo(a.open());
@@ -153,9 +153,9 @@ class MazeGeneratorTest {
 
     @Test
     void anAreaWithRoomForOneChamberHasNoMaze() {
-        CellGraph graph = new Tessellation.Squares().make(4.0, 4.0, SIDE, new Recorder(new SplittableRandom(1)));
+        CellGraph graph = new Tessellation.Squares().make(4.0, 4.0, SIDE, new Chance(new SplittableRandom(1)));
         assertThatThrownBy(() -> new MazeGenerator(MazeGenerator.Settings.DEFAULT).generate(graph,
-                new Recorder(new SplittableRandom(1)), 0.4)).isInstanceOf(IllegalStateException.class)
+                new Chance(new SplittableRandom(1)), 0.4)).isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("chamber");
     }
 

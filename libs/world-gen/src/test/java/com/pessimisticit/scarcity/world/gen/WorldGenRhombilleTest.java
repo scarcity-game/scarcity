@@ -11,9 +11,4 @@ class WorldGenRhombilleTest extends LatticeCaveContract {
     int maxWalls() {
         return 320;
     }
-
-    @Override
-    String firstDraw() {
-        return "rhombille.origin.x";
-    }
 }

@@ -9,7 +9,6 @@ import com.pessimisticit.scarcity.resourcemodel.ResourceStore;
 import com.pessimisticit.scarcity.world.engine.AdvanceResult;
 import com.pessimisticit.scarcity.world.engine.AreaSnapshot;
 import com.pessimisticit.scarcity.world.engine.LogEntry;
-import com.pessimisticit.scarcity.world.engine.LoggedDraw;
 import com.pessimisticit.scarcity.world.engine.SnapshotEntry;
 import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.ActionInProgress;
@@ -166,17 +165,17 @@ public final class AreaRepository {
 
     /**
      * Begins the log of an area that generation just made (docs/log.md, {@code snapshot}): its first
-     * snapshot, with {@code generation} and every draw that made it. Nothing is published; the caller
+     * snapshot, with {@code generation}. Nothing is published; the caller
      * takes the lock again ({@link AreaLock#begin}) for anything it runs next.
      *
      * @throws IllegalStateException if the area already has a log
      */
-    public void startLog(AreaHead head, AreaSnapshot snapshot, ObjectNode generation, List<LoggedDraw> draws) {
+    public void startLog(AreaHead head, AreaSnapshot snapshot, ObjectNode generation) {
         if (head.lastSeq() != 0) {
             throw new IllegalStateException(head.areaId() + " already has a log, up to " + head.lastSeq());
         }
         logTable.append(head.areaId(), head.now(),
-                List.of(new SnapshotEntry(head.snapshotSeq(), snapshot, generation, draws)));
+                List.of(new SnapshotEntry(head.snapshotSeq(), snapshot, generation)));
         logTable.saveHead(head.areaId(), head.snapshotSeq(), head.now());
     }
 

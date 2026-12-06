@@ -17,7 +17,7 @@ import java.util.Set;
  * the ids of the {@code outer} cells, those on the area's edge (its {@link Outline}, or its box),
  * its {@code openCells} (each a convex, counter-clockwise polygon; not stored in the area, for tests
  * and placement), where the stairs {@code up} and {@code down} go, the other room cells'
- * centroids as {@code spawns}, and every {@code draws} that made it, in order.
+ * centroids as {@code spawns}.
  */
 public record Layout(
         List<Entity> walls,
@@ -26,8 +26,7 @@ public record Layout(
         List<List<Position>> openCells,
         Position up,
         Position down,
-        List<Position> spawns,
-        List<Recorder.Named> draws) {
+        List<Position> spawns) {
 
     public Layout {
         walls = List.copyOf(walls);
@@ -35,7 +34,6 @@ public record Layout(
         outer = List.copyOf(outer);
         openCells = openCells.stream().map(List::copyOf).toList();
         spawns = List.copyOf(spawns);
-        draws = List.copyOf(draws);
     }
 
     /** The walls made of {@code material}: its name, and the mass of their area of it, {@link Material#HEIGHT} tall. */

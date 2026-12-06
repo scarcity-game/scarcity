@@ -89,13 +89,14 @@ class TurnEndpointTest {
     }
 
     @Test
-    void aTurnFromWorldGivesAnIntentWithItsDraws() throws Exception {
+    void aTurnFromWorldGivesAnIntentWithTheChoicesItWasDrawnFrom() throws Exception {
         HttpResponse<String> response = post(JWKS.worldToken(), body(List.of(), List.of()));
 
         assertThat(response.statusCode()).isEqualTo(200);
         JsonNode answer = WorldJson.readTree(response.body());
         assertThat(answer.at("/actionSpec/type").asString()).isEqualTo("wait");
-        assertThat(answer.at("/reported/draw/dist").asString()).isEqualTo("categorical");
+        assertThat(answer.at("/reported/choices").isArray()).isTrue();
+        assertThat(answer.at("/reported/draw").isMissingNode()).as("no draw is reported").isTrue();
         assertThat(answer.has("entity")).isFalse();
         assertThat(answer.has("ifVersion")).isFalse();
     }

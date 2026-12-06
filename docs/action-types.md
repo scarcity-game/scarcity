@@ -26,20 +26,14 @@ interface (`libs/world-model`), not a branch in the engine.
 - Weights are positive, finite floats; there is at least one choice. Every
   choice's action type must be in the resource's `actions`. A behaviour that
   breaks these rules starts nothing.
-- **A random pick is recorded on the action it started**, with everything
-  needed to check it:
-
-  ```json
-  "draw": {"dist": "categorical", "weights": [1.0, 1.0], "u": 0.6180339887, "value": 1}
-  ```
-
-  `u` is uniform in `[0, 1)`; `value` is the index into `choices` of the first
-  choice whose cumulative weight divided by the sum is greater than `u`. An
-  action that wasn't picked at random has no `draw`.
+- **A random pick is a categorical draw** from the area's seeded source, and
+  is not logged (root `AGENTS.md`, "Randomness"): `u` is uniform in `[0, 1)`;
+  the pick is the first choice whose cumulative weight divided by the sum is
+  greater than `u`.
 - Each start in a chain draws again. When an advance runs several chained
   actions, only the last one is in the written state (one write per resource
   per advance);
-  every action and draw is in the area log ([`log.md`](log.md)).
+  every action is in the area log ([`log.md`](log.md)).
 - For now `world` draws from one generator of its own. Seeding, the other
   distributions and the shared format of a draw record belong to the
   randomness library that is still to be built (`AGENTS.md`, "Randomness").
@@ -72,6 +66,11 @@ on the action itself.
 - A chain of effects that doesn't stop is a bug in the rules: an advance that
   processes more than 100,000 events and effects fails and rolls back.
 
+The `draws` column says what each effect draws from the seeded source, in
+order (a game replays from its seed). Only `damage`'s `damage` draw and
+`melee-attack`'s `hit` (under "Combat") go in the entry's `draws`; every other
+draw is taken unlogged (`decisions.md`, 2026-12-06).
+
 ### Effect types
 | type | params | draws | what it does |
 |---|---|---|---|
@@ -91,7 +90,7 @@ on the action itself.
 | `dig` | `cell` | | The reverse, through `CellMesh.open`: turns a `wall` cell into `floor`, destroys its wall entity, and makes `rock` neighbours that now touch floor walls (with entities). Same `result`; a cell that is not a `wall` is skipped. |
 | `appear` | `placeholder` | | Replaces the placeholder by the entity it holds, at the placeholder's position, with the entity's own id. `result`: `{"entity", "at"}`. |
 | `spawn-wait` | `den`, `spawn` (the `spawn` params) | `interval`: gaussian, mean and sd of `spawn.interval`, truncated to `[min, max)` | Draws the wait of a den's cycle and starts a `spawn` on `den` with `waited` set to it, interrupting the arming `spawn` that set this off (see `spawn`). `result`: `{"interval"}`. |
-| `spawn-make` | `den`, `spawn` (the `spawn` params) | in this order, as each is reached: `pick`: categorical over the `choices`' weights; `radius`: gaussian (`Draws.vary`, mean the prototype's, sd 5%, truncated to `[Double.MIN_VALUE, 2 × mean)`); `spot`: uniform in `[0, 2π)`, once per angle tried, at most 8; `mass`, `speed` (each `Draws.vary`, only if the prototype has it); `level`, `strength`, `dexterity`, `intelligence` (`Attributes.vary`, only if the prototype has them) | Counts the entities in the area whose `spawner` is `den`; at `spawn.cap` or more it makes nothing and draws nothing (`result`: `{"skipped": "at cap"}`). Otherwise it picks a prototype and draws the mob's `radius`, then tries up to 8 angles for a spot on the ring at distance den radius + mob radius + 0.05 m from the den's centre. A spot is free if the mob, moved there from the den's centre, meets no obstacle (the geometry of `step`: `Shape.contact`, so walls and entities that don't `overlap` count, and a spot outside the area or behind a wall is refused). With none free it makes nothing (`{"skipped": "no room"}`; the draws stay in the log). Otherwise it draws the rest and triggers `create` of the mob (from the prototype: its faction and actions, with the varied `radius`, `mass`, `speed` and attributes, no behaviour, `controller` = `spawn.controller`, `spawner` = `den`). `result`: `{"prototype", "position"}`. |
+| `spawn-make` | `den`, `spawn` (the `spawn` params) | in this order, as each is reached, none logged: `pick`: categorical over the `choices`' weights; `radius`: gaussian (`Draws.vary`, mean the prototype's, sd 5%, truncated to `[Double.MIN_VALUE, 2 × mean)`); `spot`: uniform in `[0, 2π)`, once per angle tried, at most 8; `mass`, `speed` (each `Draws.vary`, only if the prototype has it); `level`, `strength`, `dexterity`, `intelligence` (`Attributes.vary`, only if the prototype has them) | Counts the entities in the area whose `spawner` is `den`; at `spawn.cap` or more it makes nothing and draws nothing (`result`: `{"skipped": "at cap"}`). Otherwise it picks a prototype and draws the mob's `radius`, then tries up to 8 angles for a spot on the ring at distance den radius + mob radius + 0.05 m from the den's centre. A spot is free if the mob, moved there from the den's centre, meets no obstacle (the geometry of `step`: `Shape.contact`, so walls and entities that don't `overlap` count, and a spot outside the area or behind a wall is refused). With none free it makes nothing (`{"skipped": "no room"}`; the draws were still taken from the seeded source). Otherwise it draws the rest and triggers `create` of the mob (from the prototype: its faction and actions, with the varied `radius`, `mass`, `speed` and attributes, no behaviour, `controller` = `spawn.controller`, `spawner` = `den`). `result`: `{"prototype", "position"}`. |
 
 Draw records, alongside `categorical`:
 `{"dist":"gaussian","mean":0.0,"sd":0.2,"value":0.031}`, with

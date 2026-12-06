@@ -84,12 +84,12 @@ public final class WorldGen {
             throw new IllegalArgumentException("cell side " + side + " m is below " + cellSize(passerRadius)
                     + " m, the least a passer of radius " + passerRadius + " m fits through");
         }
-        Recorder recorder = new Recorder(rng);
-        List<Position> shape = outline.draw(width, height, recorder);
-        CellGraph whole = tessellation.make(width, height, side, recorder);
+        Chance chance = new Chance(rng);
+        List<Position> shape = outline.draw(width, height, chance);
+        CellGraph whole = tessellation.make(width, height, side, chance);
         CellGraph graph = shape == null ? whole : trim(whole, shape);
-        Plan plan = generator.generate(graph, recorder, passerRadius + MARGIN);
-        return layout(graph, plan, recorder);
+        Plan plan = generator.generate(graph, chance, passerRadius + MARGIN);
+        return layout(graph, plan, chance);
     }
 
     /** The cells of {@code graph} whose centroid is inside {@code shape}: the most of them that are joined edge to edge. */
@@ -153,29 +153,29 @@ public final class WorldGen {
     }
 
     /** The layout of {@code plan} on {@code graph}. */
-    static Layout layout(CellGraph graph, Plan plan, Recorder recorder) {
-        return layout(graph, plan.open(), plan.up(), plan.down(), plan.spawns(), recorder);
+    static Layout layout(CellGraph graph, Plan plan, Chance chance) {
+        return layout(graph, plan.open(), plan.up(), plan.down(), plan.spawns(), chance);
     }
 
     /** The layout of the {@code open} cells: stairs on the cells {@code up} and {@code down}, a spawn at each of {@code spawnCells}. */
-    static Layout layout(CellGraph graph, BitSet open, int up, int down, List<Integer> spawnCells, Recorder recorder) {
+    static Layout layout(CellGraph graph, BitSet open, int up, int down, List<Integer> spawnCells, Chance chance) {
         List<Position> spawns = spawnCells.stream().map(graph::centroid).toList();
         List<List<Position>> openCells = open.stream().mapToObj(graph::polygon).toList();
-        List<Cell> cells = cells(graph, open, recorder);
+        List<Cell> cells = cells(graph, open, chance);
         return new Layout(graph.walls(open), cells, outer(graph, cells), openCells, graph.centroid(up),
-                graph.centroid(down), spawns, recorder.draws());
+                graph.centroid(down), spawns);
     }
 
     /**
-     * The cells of {@code graph}, open as in {@code open}, in a mesh: ids from the recorder's source
+     * The cells of {@code graph}, open as in {@code open}, in a mesh: ids from the chance's source
      * (undrawn, after every choice), so a seed makes the same ids.
      */
-    static List<Cell> cells(CellGraph graph, BitSet open, Recorder recorder) {
+    static List<Cell> cells(CellGraph graph, BitSet open, Chance chance) {
         List<CellMesh.Piece> pieces = new ArrayList<>(graph.size());
         for (int cell = 0; cell < graph.size(); cell++) {
             pieces.add(new CellMesh.Piece(graph.polygon(cell), open.get(cell)));
         }
-        return CellMesh.generate(pieces, recorder::newCellId).cells();
+        return CellMesh.generate(pieces, chance::newCellId).cells();
     }
 
     /** The ids of the cells on the graph's edge, in the order of {@code cells}. */

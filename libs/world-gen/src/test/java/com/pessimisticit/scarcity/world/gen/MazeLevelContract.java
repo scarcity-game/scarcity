@@ -2,8 +2,6 @@ package com.pessimisticit.scarcity.world.gen;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.pessimisticit.scarcity.world.model.Draw;
-import java.util.List;
 import java.util.SplittableRandom;
 
 /**
@@ -20,8 +18,8 @@ abstract class MazeLevelContract extends CaveLevelContract {
     }
 
     @Override
-    CellGraph graph(Recorder recorder) {
-        return tessellation.make(W, H, WorldGen.cellSize(DIVER), recorder);
+    CellGraph graph(Chance chance) {
+        return tessellation.make(W, H, WorldGen.cellSize(DIVER), chance);
     }
 
     @Override
@@ -44,17 +42,5 @@ abstract class MazeLevelContract extends CaveLevelContract {
         Made made = made(seed);
         int[] steps = WorldGen.steps(made.graph(), made.cave().open(), made.cave().up());
         assertThat(steps[made.cave().down()] * WorldGen.cellSize(DIVER)).isGreaterThan(5.0);
-    }
-
-    @Override
-    void assertGeneratorDraws(List<Recorder.Named> draws) {
-        assertThat(draws).extracting(Recorder.Named::name).contains("maze.start", "maze.step[0]", "maze.stairsUp")
-                .anyMatch(n -> n.matches("maze\\.loop\\[\\d+,\\d+]"))
-                .allMatch(n -> !n.startsWith("cave"));
-        assertThat(draws.stream().filter(d -> d.name().startsWith("maze.loop")).findFirst().orElseThrow().draw())
-                .isInstanceOfSatisfying(Draw.Bernoulli.class,
-                        b -> assertThat(b.p()).isEqualTo(MazeGenerator.Settings.DEFAULT.loops()));
-        assertThat(draws.stream().filter(d -> d.name().startsWith("maze.step")).findFirst().orElseThrow().draw())
-                .isInstanceOf(Draw.Uniform.class);
     }
 }

@@ -9,8 +9,8 @@ import org.junit.jupiter.api.Test;
 class WorldGenPenroseTest extends CaveLevelContract {
 
     @Override
-    CellGraph graph(Recorder recorder) {
-        return new PenroseGraph(W, H, WorldGen.PenroseSettings.DEFAULT.edge() * WorldGen.cellSize(DIVER), recorder);
+    CellGraph graph(Chance chance) {
+        return new PenroseGraph(W, H, WorldGen.PenroseSettings.DEFAULT.edge() * WorldGen.cellSize(DIVER), chance);
     }
 
     @Override
@@ -21,11 +21,6 @@ class WorldGenPenroseTest extends CaveLevelContract {
     @Override
     Layout layout(long seed) {
         return WorldGen.penrose(W, H, DIVER, WorldGen.PenroseSettings.DEFAULT, new SplittableRandom(seed));
-    }
-
-    @Override
-    String firstDraw() {
-        return "penrose.offset[0]";
     }
 
     @Test

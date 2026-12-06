@@ -166,13 +166,12 @@ class PlayerTest {
             assertThat(reported.path("choices").toString()).isEqualTo("[\"wait\"]");
             JsonNode step = reported.path("considered").path("step");
             assertThat(step.path("infeasible").asString()).isEqualTo("no clear step in 10 headings");
-            assertThat(step.path("plan").size()).isEqualTo(ClearStep.TRIES);
-            assertThat(step.path("plan").path("heading.1").path("dist").asString()).isEqualTo("uniform");
+            assertThat(step.has("plan")).as("no draw is reported").isFalse();
         }
     }
 
     @Test
-    void theDrawnStepIsClearAndAnUnchosenStepsDrawsAreReportedToo() {
+    void theDrawnStepIsClearAndOnlyAnInfeasibleChoiceIsReportedAsConsidered() {
         mouse(A, 5.0, 4.0);
         stubWorld.intents(body -> Answer.ok(StubWorld.ACCEPTED));
         Player player = player(11);
@@ -183,15 +182,12 @@ class PlayerTest {
             JsonNode intent = lastIntent();
             JsonNode reported = intent.path("reported");
             assertThat(reported.path("choices").toString()).isEqualTo("[\"step\",\"wait\"]");
+            assertThat(reported.has("plan")).as("no draw is reported").isFalse();
+            assertThat(reported.has("considered")).as("both were feasible").isFalse();
             if (intent.path("actionSpec").path("type").asString().equals("step")) {
                 sawStep = true;
-                assertThat(reported.path("plan").path("heading.1").path("dist").asString()).isEqualTo("uniform");
-                assertThat(reported.has("considered")).as("wait drew nothing").isFalse();
             } else {
                 sawWait = true;
-                assertThat(reported.path("considered").path("step").path("plan").path("heading.1").path("dist")
-                        .asString()).isEqualTo("uniform");
-                assertThat(reported.path("considered").path("step").has("infeasible")).isFalse();
             }
         }
         assertThat(sawStep && sawWait).isTrue();

@@ -178,12 +178,10 @@ checksum (about 30 s). Nothing polls.
 4. `Chooser.pick(actions, feasible)`: a categorical draw (`Draws.categorical`,
    one seeded `SplittableRandom`) over the **feasible** choices only, by weight.
 5. `POST` the drawn plan with `ifVersion` = the entity's version as just read, and
-   `reported: {"draw": {"dist":"categorical","weights","u","value"}, "choices": [names],
-   "plan": {its draws}, "considered": {name: {"infeasible": reason, "plan": {draws}}}}`:
-   `value` indexes `choices` (and `weights`); `plan` is the drawn choice's own
-   draws, and `considered` what the other choices planned (an infeasible one
-   with why, any with draws with them; neither key when empty). world logs it
-   verbatim.
+   `reported: {"choices": [names], "considered": {name: {"infeasible": reason}}}`:
+   `choices` are the feasible ones drawn from, in order, and `considered` why the
+   others were not feasible (no key when every one was). No draw is reported
+   (root `AGENTS.md`, "Randomness"). world logs it verbatim.
 
 **The fallback wait.** Turns are strictly ordered, so an active entity whose
 controller posts nothing stalls every entity in the area. When no choice yields

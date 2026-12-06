@@ -22,7 +22,7 @@ class VoronoiGraphTest {
     private static final double H = 18.0;
 
     static VoronoiGraph graph(long seed, int sites, int relaxations) {
-        return new VoronoiGraph(W, H, sites, relaxations, new Recorder(new SplittableRandom(seed)));
+        return new VoronoiGraph(W, H, sites, relaxations, new Chance(new SplittableRandom(seed)));
     }
 
     static LongStream seeds() {
@@ -84,12 +84,7 @@ class VoronoiGraphTest {
     }
 
     @Test
-    void sitesAreNamedDrawsAndTheirNumberComesFromTheCellSize() {
-        Recorder recorder = new Recorder(new SplittableRandom(2));
-        new VoronoiGraph(W, H, 10, 1, recorder);
-        assertThat(recorder.draws()).hasSize(20);
-        assertThat(recorder.draws().get(0).name()).isEqualTo("voronoi.site[0].x");
-        assertThat(recorder.draws().get(19).name()).isEqualTo("voronoi.site[9].y");
+    void theNumberOfSitesComesFromTheCellSize() {
         // Mean cell area W * H / sites = cellSize^2.
         assertThat(WorldGen.sites(W, H, 0.3)).isEqualTo(675);
         assertThat(WorldGen.sites(W, H, 0.6)).isEqualTo(169);

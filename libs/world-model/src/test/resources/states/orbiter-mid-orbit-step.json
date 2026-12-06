@@ -27,17 +27,7 @@
     "start": 1042.0,
     "end": 1043.0,
     "timing": "end",
-    "seq": 8812,
-    "draw": {
-      "dist": "categorical",
-      "weights": [
-        2.0,
-        1.0,
-        1.0
-      ],
-      "u": 0.6180339887,
-      "value": 1
-    }
+    "seq": 8812
   },
   "behaviour": {
     "kind": "random",

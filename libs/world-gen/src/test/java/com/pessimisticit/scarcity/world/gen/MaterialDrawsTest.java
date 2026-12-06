@@ -2,7 +2,7 @@ package com.pessimisticit.scarcity.world.gen;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.pessimisticit.scarcity.world.model.Draw;
+import com.pessimisticit.scarcity.world.model.Draws;
 import com.pessimisticit.scarcity.world.model.Material;
 import com.pessimisticit.scarcity.world.model.Materials;
 import java.util.List;
@@ -13,19 +13,13 @@ class MaterialDrawsTest {
 
     @Test
     void aLevelsMaterialIsOneCategoricalDrawByWeight() {
-        Recorder recorder = new Recorder(new SplittableRandom(1));
+        Material material = MaterialDraws.wall(new Chance(new SplittableRandom(1)));
 
-        Material material = MaterialDraws.wall(recorder);
-
-        assertThat(recorder.draws()).hasSize(1);
-        Recorder.Named named = recorder.draws().getFirst();
-        assertThat(named.name()).isEqualTo("level.material");
-        Draw.Categorical draw = (Draw.Categorical) named.draw();
-        assertThat(draw.weights()).isEqualTo(LEGACY_WEIGHTS);
-        assertThat(Materials.get(LEGACY_NAMES.get(draw.value()))).isEqualTo(material);
+        int index = Draws.categorical(new SplittableRandom(1), LEGACY_WEIGHTS).value();
+        assertThat(Materials.get(LEGACY_NAMES.get(index))).isEqualTo(material);
     }
 
-    /** The catalogue's weights as they were before bedrock: the draw's recorded params must stay these. */
+    /** The catalogue's weights as they were before bedrock: the draw's params must stay these. */
     private static final List<Double> LEGACY_WEIGHTS =
             List.of(6.0, 5.0, 4.0, 3.0, 3.0, 2.0, 1.0, 3.0, 1.0, 1.0, 1.0, 0.5, 0.25, 0.5);
     private static final List<String> LEGACY_NAMES = List.of("granite", "limestone", "sandstone", "basalt", "slate",
@@ -34,13 +28,13 @@ class MaterialDrawsTest {
     @Test
     void theLevelMaterialDrawIsAsItWasBeforeBedrock() {
         for (long seed = 0; seed < 5000; seed++) {
-            Recorder recorder = new Recorder(new SplittableRandom(seed));
-            Material material = MaterialDraws.wall(recorder);
+            SplittableRandom rng = new SplittableRandom(seed);
+            Material material = MaterialDraws.wall(new Chance(rng));
 
-            Recorder expected = new Recorder(new SplittableRandom(seed));
-            int index = expected.categorical(MaterialDraws.WALL, LEGACY_WEIGHTS);
-            assertThat(recorder.draws()).isEqualTo(expected.draws());
+            SplittableRandom expected = new SplittableRandom(seed);
+            int index = Draws.categorical(expected, LEGACY_WEIGHTS).value();
             assertThat(material.name()).isEqualTo(LEGACY_NAMES.get(index));
+            assertThat(rng.nextLong()).as("one draw, as before").isEqualTo(expected.nextLong());
         }
     }
 
@@ -48,7 +42,7 @@ class MaterialDrawsTest {
     void bedrockIsNeverDrawn() {
         SplittableRandom rng = new SplittableRandom(3);
         for (int i = 0; i < 20_000; i++) {
-            assertThat(MaterialDraws.wall(new Recorder(rng)).name()).isNotEqualTo(Materials.BEDROCK);
+            assertThat(MaterialDraws.wall(new Chance(rng)).name()).isNotEqualTo(Materials.BEDROCK);
         }
     }
 
@@ -58,7 +52,7 @@ class MaterialDrawsTest {
         int granite = 0;
         int oak = 0;
         for (int i = 0; i < 2000; i++) {
-            String name = MaterialDraws.wall(new Recorder(rng)).name();
+            String name = MaterialDraws.wall(new Chance(rng)).name();
             granite += name.equals("granite") ? 1 : 0;
             oak += name.equals("oak") ? 1 : 0;
         }

@@ -19,7 +19,7 @@ class LogEntryTest {
                 .put(PILLAR, Room.pillar())
                 .put(ORBITER, Room.orbiter())
                 .put(RAT, Room.rat(Room.repeatWait(1.0)).withAction(new ActionInProgress("wait",
-                        Room.object("{\"duration\":1.0}"), 10.0, 11.0, Timing.NONE, 15L, null)))
+                        Room.object("{\"duration\":1.0}"), 10.0, 11.0, Timing.NONE, 15L)))
                 .logFrom(20, Map.of(15L, 15L));
     }
 

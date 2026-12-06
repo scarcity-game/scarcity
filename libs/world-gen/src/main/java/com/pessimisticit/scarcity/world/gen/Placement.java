@@ -32,9 +32,9 @@ final class Placement {
         return clear.size() >= 2;
     }
 
-    /** The plan, the up stairs drawn as {@code stairsUp} from the clear cells; {@link #fits} must hold. */
-    Plan place(Recorder recorder, String stairsUp) {
-        int up = clear.get(recorder.index(stairsUp, clear.size()));
+    /** The plan, the up stairs drawn from the clear cells; {@link #fits} must hold. */
+    Plan place(Chance chance) {
+        int up = clear.get(chance.index(clear.size()));
         int[] steps = WorldGen.steps(graph, open, up);
         int down = clear.stream().reduce(up, (best, c) -> steps[c] > steps[best] ? c : best);
         // The stairs' own cells are 0 from themselves, so not far from them.

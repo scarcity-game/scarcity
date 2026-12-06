@@ -9,6 +9,7 @@ import com.pessimisticit.scarcity.world.model.Draws;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.SplittableRandom;
 import org.junit.jupiter.api.Test;
 
 class ChooserTest {
@@ -23,7 +24,6 @@ class ChooserTest {
         for (int i = 0; i < 100; i++) {
             Pick pick = chooser.pick(List.of("throw", "fly", "step")).orElseThrow();
             assertThat(pick.names()).containsExactly("step", "throw");
-            assertThat(pick.draw().weights()).containsExactly(2.0, 1.0);
         }
         assertThat(chooser.pick(List.of("fly"))).isEmpty();
         assertThat(chooser.pick(List.of())).isEmpty();
@@ -34,7 +34,6 @@ class ChooserTest {
         Chooser chooser = Fixtures.chooser(Fixtures.WEIGHTS, 7);
         Pick pick = chooser.pick(ALL, choice -> choice.name().equals("wait")).orElseThrow();
         assertThat(pick.names()).containsExactly("wait");
-        assertThat(pick.draw().weights()).containsExactly(1.0);
         assertThat(pick.choice().name()).isEqualTo("wait");
         assertThat(chooser.pick(ALL, choice -> false)).isEmpty();
     }
@@ -50,14 +49,14 @@ class ChooserTest {
     @Test
     void picksFollowTheWeightsOverTenThousandSeededDraws() {
         Chooser chooser = Fixtures.chooser(Fixtures.WEIGHTS, 7);
+        SplittableRandom same = new SplittableRandom(7);
         Map<String, Integer> counts = new HashMap<>();
         int n = 10_000;
         for (int i = 0; i < n; i++) {
             Pick pick = chooser.pick(ALL).orElseThrow();
             assertThat(pick.names()).containsExactly("step", "wait", "throw");
-            assertThat(pick.draw().weights()).containsExactly(2.0, 1.0, 1.0);
-            assertThat(pick.draw().value()).isEqualTo(Draws.pick(pick.draw().weights(), pick.draw().u()));
-            assertThat(pick.choice().name()).isEqualTo(pick.names().get(pick.draw().value()));
+            assertThat(pick.choice().name()).as("one categorical draw by weight per pick")
+                    .isEqualTo(pick.names().get(Draws.categorical(same, List.of(2.0, 1.0, 1.0)).value()));
             counts.merge(pick.choice().name(), 1, Integer::sum);
         }
         // sd of a share near 0.5 over 10,000 draws is 0.005; 0.02 is four of them.
@@ -71,7 +70,7 @@ class ChooserTest {
         Chooser a = Fixtures.chooser(Fixtures.WEIGHTS, 99);
         Chooser b = Fixtures.chooser(Fixtures.WEIGHTS, 99);
         for (int i = 0; i < 100; i++) {
-            assertThat(a.pick(ALL).orElseThrow().draw()).isEqualTo(b.pick(ALL).orElseThrow().draw());
+            assertThat(a.pick(ALL).orElseThrow().choice().name()).isEqualTo(b.pick(ALL).orElseThrow().choice().name());
         }
     }
 

@@ -6,7 +6,6 @@ import static org.assertj.core.api.Assertions.within;
 
 import com.pessimisticit.scarcity.world.model.ActionSpec;
 import com.pessimisticit.scarcity.world.model.Controller;
-import com.pessimisticit.scarcity.world.model.Draw;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.EntityTemplate;
 import com.pessimisticit.scarcity.world.model.Position;
@@ -57,16 +56,11 @@ class SpawnTest {
         return ((Create.Params) ctx.triggered.get(0).params()).entity();
     }
 
-    private static List<String> names(FakeContext ctx) {
-        return ctx.draws.stream().map(FakeContext.Drawn::forWhat).toList();
-    }
-
     @Test
     void theWaitIsADrawnIntervalAndStartsTheWaitingAction() {
         FakeContext ctx = new FakeContext(TestArea.ROOM, room(), new ScriptedRandom().normal(-1.5));
         SpawnWait.INSTANCE.run(new SpawnWait.Params(DEN, PARAMS), ctx);
-        Draw.Gaussian expected = new Draw.Gaussian(4.0, 1.0, new Draw.Truncate(1.0, 8.0), 2.5);
-        assertThat(ctx.draws).containsExactly(new FakeContext.Drawn("interval", expected));
+        assertThat(ctx.draws).as("the interval isn't logged").isEmpty();
         assertThat(ctx.result).isEqualTo(new SpawnWait.Result(2.5));
         assertThat(ctx.started).hasSize(1);
         assertThat(ctx.started.get(0).id()).isEqualTo(DEN);
@@ -111,39 +105,36 @@ class SpawnTest {
     }
 
     @Test
-    void thePickIsALoggedCategoricalDrawAndTheMobTakesItsValuesFromTheDraws() {
+    void thePickIsByWeightAndTheMobsValuesAreVariedInOrderWithNothingLogged() {
         Spawn.Params spawn = params(List.of(new Spawn.Choice(3.0, "pebble"), new Spawn.Choice(1.0, "mouse")));
         ScriptedRandom random = new ScriptedRandom().uniform(0.9, 0.0)
                 .normal(1.0, 2.0, -1.0, 1.0, -1.0, 0.5, 0.0);
         FakeContext ctx = make(room(), random, spawn);
-        assertThat(ctx.draws.get(0)).isEqualTo(new FakeContext.Drawn("pick", new Draw.Categorical(List.of(3.0, 1.0), 0.9, 1)));
-        assertThat(names(ctx)).containsExactly("pick", "radius", "spot", "mass", "speed", "level", "strength",
-                "dexterity", "intelligence");
+        assertThat(ctx.draws).isEmpty();
+        assertThat(random.left()).as("pick, radius, spot, mass, speed and the four attributes").isZero();
+        Entity base = new EntityTemplate("mouse").at(new Position(0, 0));
         Entity mob = created(ctx);
         assertThat(mob.prototype()).isEqualTo("mouse");
-        assertThat(mob.radius()).isEqualTo(draw(ctx, 1));
-        assertThat(mob.mass()).isEqualTo(draw(ctx, 3));
-        assertThat(mob.speed()).isEqualTo(draw(ctx, 4));
-        assertThat(mob.attributes().level()).isEqualTo(draw(ctx, 5));
-        assertThat(mob.attributes().intelligence()).isEqualTo(draw(ctx, 8));
-        assertThat(mob.radius()).isCloseTo(0.04 * 1.05, within(1e-12));
+        assertThat(mob.radius()).isCloseTo(varied(base.radius(), 1.0), within(1e-12));
+        assertThat(mob.mass()).isCloseTo(varied(base.mass(), 2.0), within(1e-12));
+        assertThat(mob.speed()).isCloseTo(varied(base.speed(), -1.0), within(1e-12));
+        assertThat(mob.attributes().level()).isCloseTo(varied(base.attributes().level(), 1.0), within(1e-12));
+        assertThat(mob.attributes().intelligence()).isEqualTo(base.attributes().intelligence());
         assertThat(mob.spawner()).isEqualTo(DEN);
         assertThat(mob.controller()).isEqualTo(BRAWLER);
         assertThat(mob.faction()).isEqualTo("vermin");
         assertThat(mob.actions()).isEqualTo(new EntityTemplate("mouse").at(new Position(0, 0)).actions());
     }
 
-    private static double draw(FakeContext ctx, int index) {
-        return ((Draw.Gaussian) ctx.draws.get(index).draw()).value();
+    /** {@code value} varied by {@link com.pessimisticit.scarcity.world.model.Draws#vary} with a standard normal {@code z}. */
+    private static double varied(double value, double z) {
+        return value + 0.05 * value * z;
     }
 
     @Test
     void theMobIsPlacedOnTheRingAtTheDrawnAngle() {
         FakeContext ctx = make(room(), new ScriptedRandom().uniform(0.0, 0.25).normal(0, 0, 0, 0, 0, 0, 0), mice());
-        Draw.Uniform spot = (Draw.Uniform) ctx.draws.get(2).draw();
-        assertThat(spot.min()).isEqualTo(0.0);
-        assertThat(spot.max()).isCloseTo(2 * Math.PI, within(1e-12));
-        assertThat(spot.value()).isCloseTo(Math.PI / 2, within(1e-12));
+        assertThat(ctx.draws).isEmpty();
         Entity mob = created(ctx);
         double distance = 0.5 + mob.radius() + Placement.MARGIN;
         assertThat(mob.position().x()).isCloseTo(2.0, within(1e-9));
@@ -187,14 +178,15 @@ class SpawnTest {
         Map<String, Entity> entities = new HashMap<>(TestArea.walls());
         entities.put(DEN, den(0.3, 4.0));
         // angle pi is into the west wall (x -0.5 to 0), angle 0 is free
-        FakeContext ctx = make(entities, new ScriptedRandom().uniform(0.0, 0.5, 0.0).normal(0, 0, 0, 0, 0, 0, 0), mice());
-        assertThat(ctx.draws.stream().filter(d -> d.forWhat().equals("spot"))).hasSize(2);
+        ScriptedRandom random = new ScriptedRandom().uniform(0.0, 0.5, 0.0).normal(0, 0, 0, 0, 0, 0, 0);
+        FakeContext ctx = make(entities, random, mice());
+        assertThat(random.left()).as("two spots drawn").isZero();
         assertThat(created(ctx).position().x()).isGreaterThan(0.3);
         assertThat(ctx.result).isInstanceOf(SpawnMake.Made.class);
     }
 
     @Test
-    void aDenBoxedInByEntitiesMakesNothingAfterEightRecordedAngles() {
+    void aDenBoxedInByEntitiesMakesNothingAfterEightAngles() {
         Entity[] posts = new Entity[8];
         double[] us = new double[8];
         for (int k = 0; k < 8; k++) {
@@ -204,18 +196,20 @@ class SpawnTest {
                     .formatted(2.0 + 0.9 * Math.cos(angle), 4.0 + 0.9 * Math.sin(angle)));
             us[k] = k / 8.0;
         }
-        FakeContext ctx = make(room(posts), new ScriptedRandom().uniform(0.0).uniform(us).normal(0.0), mice());
+        ScriptedRandom random = new ScriptedRandom().uniform(0.0).uniform(us).normal(0.0);
+        FakeContext ctx = make(room(posts), random, mice());
         assertThat(ctx.result).isEqualTo(new SpawnMake.Skipped("no room"));
-        assertThat(names(ctx)).containsExactly("pick", "radius", "spot", "spot", "spot", "spot", "spot", "spot", "spot", "spot");
+        assertThat(random.left()).as("pick, radius and eight spots drawn").isZero();
         assertThat(ctx.triggered).isEmpty();
     }
 
     @Test
     void aSpotBehindAThinWallIsNotReachable() {
         Entity thin = TestArea.wall(2.5, 3.0, 2.52, 5.0);
-        FakeContext ctx = make(room(thin), new ScriptedRandom().uniform(0.0, 0.0, 0.5).normal(0, 0, 0, 0, 0, 0, 0), mice());
+        ScriptedRandom random = new ScriptedRandom().uniform(0.0, 0.0, 0.5).normal(0, 0, 0, 0, 0, 0, 0);
+        FakeContext ctx = make(room(thin), random, mice());
         // angle 0 puts the mob at x = 2.59, beyond the thin wall: refused; angle pi is free
-        assertThat(ctx.draws.stream().filter(d -> d.forWhat().equals("spot"))).hasSize(2);
+        assertThat(random.left()).as("two spots drawn").isZero();
         assertThat(created(ctx).position().x()).isLessThan(2.0);
     }
 }

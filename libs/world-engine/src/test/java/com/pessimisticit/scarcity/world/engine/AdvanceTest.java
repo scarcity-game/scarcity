@@ -7,7 +7,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.pessimisticit.scarcity.world.engine.LogEntry.Kind;
 import com.pessimisticit.scarcity.world.model.ActionInProgress;
-import com.pessimisticit.scarcity.world.model.Draw;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Timing;
 import java.util.List;
@@ -46,7 +45,7 @@ class AdvanceTest {
         assertThat(intent.actionSpec()).isEqualTo(Room.waitFor(2.0));
         assertThat(start.cause()).isEqualTo(intent.seq());
         assertThat(start.actionInProgress()).isEqualTo(new ActionInProgress("wait", Room.object("{\"duration\":2.0}"),
-                10.0, 12.0, Timing.NONE, start.seq(), null));
+                10.0, 12.0, Timing.NONE, start.seq()));
         assertThat(end.cause()).isEqualTo(start.seq());
         assertThat(end.root()).isEqualTo(intent.seq());
         assertThat(r.writes()).containsExactly(new Write(ORBITER, Write.Op.CHANGED, 2L, Room.orbiter().withId(ORBITER).withVersion(2)));
@@ -76,7 +75,7 @@ class AdvanceTest {
             ActionInProgress before = ratStarts.get(i - 1).actionInProgress();
             assertThat(ratStarts.get(i).actionInProgress().start()).isEqualTo(before.end());
             assertThat(ratStarts.get(i).cause()).as("a behaviour's start has no cause").isNull();
-            assertThat(ratStarts.get(i).draws()).as("a repeat draws nothing").isEmpty();
+            assertThat(ratStarts.get(i).draws()).as("a behaviour's start logs no draw").isEmpty();
         }
         assertThat(r.writes().stream().filter(w -> w.id().equals(RAT))).hasSize(1);
         assertThat(r.log().stream().flatMap(e -> e.changes().stream()).filter(c -> c.id().equals(RAT)))
@@ -94,11 +93,9 @@ class AdvanceTest {
 
         List<ActionStartEntry> ratStarts = Entries.of(r.log(), ActionStartEntry.class, RAT);
         assertThat(ratStarts).extracting(e -> e.actionInProgress().start()).containsExactly(10.0, 10.5, 11.5, 12.0);
-        assertThat(ratStarts.getFirst().draws()).containsExactly(
-                new LoggedDraw("behaviour", new Draw.Categorical(List.of(1.0, 3.0), 0.1, 0)));
-        assertThat(ratStarts.getFirst().actionInProgress().draw()).as("the entry's action has no draw").isNull();
-        assertThat(store.state(RAT).actionInProgress().draw()).as("the state's does")
-                .isEqualTo(new Draw.Categorical(List.of(1.0, 3.0), 0.3, 1));
+        assertThat(ratStarts).as("a random pick isn't logged").allMatch(e -> e.draws().isEmpty());
+        assertThat(store.state(RAT).actionInProgress().params()).as("the last pick, u 0.3: weight 3")
+                .isEqualTo(Room.object("{\"duration\":1.0}"));
         assertThat(rng.exhausted()).isTrue();
     }
 
@@ -148,7 +145,7 @@ class AdvanceTest {
     @Test
     void anActionThatStartedBeforeTheLogEndsWithoutACause() {
         Entity waiting = Room.rat(Room.repeatWait(1.0)).withAction(new ActionInProgress("wait",
-                Room.object("{\"duration\":1.0}"), 9.5, 10.5, Timing.NONE, null, null));
+                Room.object("{\"duration\":1.0}"), 9.5, 10.5, Timing.NONE, null));
         Store store = room(waiting);
         AdvanceResult r = store.advance(Room.intent(Room.waitFor(1.0)), new ScriptedRandom());
 
@@ -161,7 +158,7 @@ class AdvanceTest {
     @Test
     void anActionWhoseStartWasPrunedIsItsOwnRoot() {
         Entity waiting = Room.rat(null).withAction(new ActionInProgress("wait",
-                Room.object("{\"duration\":1.0}"), 9.5, 10.5, Timing.NONE, 40L, null));
+                Room.object("{\"duration\":1.0}"), 9.5, 10.5, Timing.NONE, 40L));
         Store store = room(waiting).logFrom(100, Map.of());
         AdvanceResult r = store.advance(Room.intent(Room.waitFor(1.0)), new ScriptedRandom());
 

@@ -6,14 +6,13 @@ import com.pessimisticit.scarcity.world.gen.Layout;
 import com.pessimisticit.scarcity.world.gen.MaterialDraws;
 import com.pessimisticit.scarcity.world.gen.MazeGenerator;
 import com.pessimisticit.scarcity.world.gen.Outline;
-import com.pessimisticit.scarcity.world.gen.Recorder;
+import com.pessimisticit.scarcity.world.gen.Chance;
 import com.pessimisticit.scarcity.world.gen.RoomsAndCorridors;
 import com.pessimisticit.scarcity.world.gen.Tessellation;
 import com.pessimisticit.scarcity.world.gen.WorldGen;
 import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.Controller;
-import com.pessimisticit.scarcity.world.model.Draw;
 import com.pessimisticit.scarcity.world.model.Draws;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Material;
@@ -21,7 +20,6 @@ import com.pessimisticit.scarcity.world.model.Materials;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Prototypes;
 import com.pessimisticit.scarcity.world.model.Stairs;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -32,10 +30,10 @@ import java.util.random.RandomGenerator;
  * Makes a dive level (#172, #311, #312) with {@code libs/world-gen}, sized for
  * the diver: squares with rooms and corridors, or a Voronoi tessellation or an
  * aperiodic Penrose rhomb tiling, hexagons or the rhombille tiling with caves, or squares or the rhombille
- * tiling with a maze (#422), drawn per level ({@code level.strategy},
- * a categorical over {@link #STRATEGIES} by {@link #STRATEGY_WEIGHTS}, Voronoi twice as likely as
+ * tiling with a maze (#422), drawn per level
+ * (a categorical over {@link #STRATEGIES} by {@link #STRATEGY_WEIGHTS}, Voronoi twice as likely as
  * each of the others, so each is possible at every depth; choosing by depth is #418's; a Voronoi level
- * draws its relaxation rounds, {@code level.relaxations}, #424). The stairs back up are at the layout's up point (where a
+ * draws its relaxation rounds, #424). The stairs back up are at the layout's up point (where a
  * traveller arrives), the stairs down at its down point and a mouse at a drawn
  * spawn point. Every level, the dive game's depth 0 included, is made this
  * way; a level is a function of its depth and the draws from the random source
@@ -48,12 +46,12 @@ public final class Levels {
 
     /**
      * How open a level is, drawn per level (#395) as a truncated gaussian centred on the old fixed value
-     * ({@code level.openness.<what>}; the constants are {@link LevelShape}'s), and what it makes of the generator.
+     * (the constants are {@link LevelShape}'s), and what it makes of the generator.
      */
-    private record Openness(String what, double mean, double min, double max, GeneratorOf generator) {
+    private record Openness(double mean, double min, double max, GeneratorOf generator) {
 
-        double draw(Recorder recorder) {
-            return recorder.truncatedGaussian("level.openness." + what, mean, LevelShape.OPENNESS_SD * mean, min, max);
+        double draw(Chance chance) {
+            return chance.truncatedGaussian(mean, LevelShape.OPENNESS_SD * mean, min, max);
         }
     }
 
@@ -101,11 +99,11 @@ public final class Levels {
     /** The share of a level's cells a cave must have a disc-sized way through; today's 40 of 675 is 6%. */
     private static final double ROOMY_SHARE = 0.06;
 
-    private static final Openness ROOMS_OPENNESS = new Openness("roomSides", LevelShape.ROOMS_MEAN, LevelShape.ROOMS_MIN, LevelShape.ROOMS_MAX,
-            Levels::rooms);
-    private static final Openness CAVES_OPENNESS = new Openness("fill", LevelShape.FILL_MEAN,
+    private static final Openness ROOMS_OPENNESS = new Openness(LevelShape.ROOMS_MEAN, LevelShape.ROOMS_MIN,
+            LevelShape.ROOMS_MAX, Levels::rooms);
+    private static final Openness CAVES_OPENNESS = new Openness(LevelShape.FILL_MEAN,
             LevelShape.FILL_MIN, LevelShape.FILL_MAX, Levels::caves);
-    private static final Openness MAZE_OPENNESS = new Openness("loops", LevelShape.LOOPS_MEAN,
+    private static final Openness MAZE_OPENNESS = new Openness(LevelShape.LOOPS_MEAN,
             LevelShape.LOOPS_MIN, LevelShape.LOOPS_MAX, Levels::maze);
 
     /** A maze (#422) whose chambers the tree didn't join are joined with probability {@code loops}. */
@@ -113,10 +111,10 @@ public final class Levels {
         return new MazeGenerator(new MazeGenerator.Settings(MazeGenerator.Settings.DEFAULT.chamber(), loops));
     }
 
-    /** A level's tessellation, with any of its parameters that are drawn per level drawn from {@code recorder}. */
+    /** A level's tessellation, with any of its parameters that are drawn per level drawn from {@code chance}. */
     @FunctionalInterface
     private interface TessellationOf {
-        Tessellation of(Recorder recorder);
+        Tessellation of(Chance chance);
     }
 
     /**
@@ -127,9 +125,9 @@ public final class Levels {
      */
     public static final List<Double> RELAXATION_WEIGHTS = List.of(1.0, 1.0, 2.0, 3.0, 2.0, 1.0);
 
-    /** A Voronoi tessellation of {@code level.relaxations} rounds, a categorical by {@link #RELAXATION_WEIGHTS}. */
-    private static Tessellation voronoi(Recorder recorder) {
-        return new Tessellation.Voronoi(recorder.categorical("level.relaxations", RELAXATION_WEIGHTS));
+    /** A Voronoi tessellation of drawn rounds, a categorical by {@link #RELAXATION_WEIGHTS}. */
+    private static Tessellation voronoi(Chance chance) {
+        return new Tessellation.Voronoi(chance.categorical(RELAXATION_WEIGHTS));
     }
 
     /**
@@ -151,7 +149,7 @@ public final class Levels {
         }
     }
 
-    /** The ways a level is made, in the order the {@code level.strategy} draw indexes them. */
+    /** The ways a level is made, in the order the strategy draw indexes them. */
     private static final List<Strategy> WAYS = List.of(
             Strategy.fixed(new Tessellation.Squares(), ROOMS_OPENNESS, 1.0),
             new Strategy(Tessellation.Voronoi.DEFAULT.type(), Levels::voronoi, CAVES_OPENNESS, 2.0),
@@ -161,14 +159,14 @@ public final class Levels {
             Strategy.maze(new Tessellation.Squares(), 1.0),
             Strategy.maze(new Tessellation.Rhombille(), 1.0));
 
-    /** The ways' names, in the order the {@code level.strategy} draw indexes them. */
+    /** The ways' names, in the order the strategy draw indexes them. */
     public static final List<String> STRATEGIES = WAYS.stream().map(Strategy::name).toList();
 
     /** How likely each way is, in the order of {@link #STRATEGIES}: Voronoi caves, the best liked, twice the others. */
     public static final List<Double> STRATEGY_WEIGHTS = WAYS.stream().map(Strategy::weight).toList();
 
     /**
-     * The shapes a level may have (#387), in the order the {@code level.outline} draw indexes them:
+     * The shapes a level may have (#387), in the order the outline draw indexes them:
      * a regular polygon of 3 to 8 sides stretched to its box (4 sides is the whole box), or a
      * star-shaped polygon in it, mostly not convex. The walls on its edge are
      * bedrock ({@link Materials#BEDROCK}).
@@ -187,17 +185,15 @@ public final class Levels {
      * {@code cells} (with their ids; the walls keep their own polygons until the client draws cells, #354), the
      * stairs up (at {@code up}, where a traveller arrives, leading nowhere yet) and down, its mouse,
      * and how it was made: the {@code tessellation} and {@code generator}, each {@code {type,
-     * params}}, and every draw, in order (docs/log.md, {@code snapshot}).
+     * params}} (docs/log.md, {@code snapshot}).
      */
     public record Level(int depth, double width, double height, double cellSide, Material material, List<Entity> walls, List<Cell> cells, Position up, Entity upStairs,
             Entity downStairs, Entity mouse,
-            Map<String, Object> tessellation, Map<String, Object> generator, Map<String, Object> outline,
-            List<Recorder.Named> draws) {
+            Map<String, Object> tessellation, Map<String, Object> generator, Map<String, Object> outline) {
 
         public Level {
             walls = List.copyOf(walls);
             cells = List.copyOf(cells);
-            draws = List.copyOf(draws);
         }
 
         /** The area, at time 0, with no one to act. */
@@ -220,13 +216,11 @@ public final class Levels {
     }
 
     /**
-     * The level at {@code depth}, every choice drawn from {@code rng} and recorded: the way it is
-     * made ({@code level.strategy}) and its wall material ({@code level.material},
-     * {@link MaterialDraws#wall}), its size ({@link LevelShape}: {@code level.width}, {@code level.height},
-     * {@code level.cellSide}) and openness ({@code level.openness.*}), a Voronoi level's relaxation rounds
-     * ({@code level.relaxations}), then the layout, the mouse's spawn, the mouse's radius, mass and
-     * speed and the stairs' masses, then the mouse's attributes ({@code mouse.level} and so on,
-     * {@link com.pessimisticit.scarcity.world.model.Attributes#vary}), each varied around its
+     * The level at {@code depth}, every choice drawn from {@code rng}, none logged: the way it is
+     * made and its wall material ({@link MaterialDraws#wall}), its size ({@link LevelShape}) and openness, a
+     * Voronoi level's relaxation rounds, then the layout, the mouse's spawn, the mouse's radius, mass and
+     * speed and the stairs' masses, then the mouse's attributes
+     * ({@link com.pessimisticit.scarcity.world.model.Attributes#vary}), each varied around its
      * prototype's ({@link Draws#vary}).
      */
     public static Level make(int depth, RandomGenerator rng) {
@@ -235,51 +229,41 @@ public final class Levels {
 
     /** {@link #make(int, RandomGenerator)} with the size and cell side drawn from {@code ranges}. */
     public static Level make(int depth, RandomGenerator rng, LevelShape.Ranges ranges) {
-        Recorder choosing = new Recorder(rng);
-        Strategy way = WAYS.get(choosing.categorical("level.strategy", STRATEGY_WEIGHTS));
-        Material material = MaterialDraws.wall(choosing);
-        LevelShape shape = LevelShape.draw(choosing, PASSER_RADIUS, ranges);
-        Outline outline = OUTLINES.get(choosing.index("level.outline", OUTLINES.size()));
-        Generator generator = way.openness().generator().of(way.openness().draw(choosing), shape,
+        Chance chance = new Chance(rng);
+        Strategy way = WAYS.get(chance.categorical(STRATEGY_WEIGHTS));
+        Material material = MaterialDraws.wall(chance);
+        LevelShape shape = LevelShape.draw(chance, PASSER_RADIUS, ranges);
+        Outline outline = OUTLINES.get(chance.index(OUTLINES.size()));
+        Generator generator = way.openness().generator().of(way.openness().draw(chance), shape,
                 outline.leastShare());
-        Tessellation tessellation = way.tessellation().of(choosing);
+        Tessellation tessellation = way.tessellation().of(chance);
         Layout layout = WorldGen.make(new WorldGen.Frame(shape.width(), shape.height(), shape.cellSide(), outline),
                 PASSER_RADIUS, tessellation, generator, rng);
-        Recorder placing = new Recorder(rng);
-        Position mouseAt = layout.spawns().get(placing.index("mouse.spawn", layout.spawns().size()));
-        List<Recorder.Named> draws = new ArrayList<>(choosing.draws());
-        draws.addAll(layout.draws());
-        draws.addAll(placing.draws());
-        Entity mouse = variedMouse(mouseAt, rng, draws);
-        Entity up = varied(Stairs.up("stairs up").withPosition(layout.up()), "stairs.up.mass", rng, draws);
-        Entity down = varied(Stairs.down("stairs down").withPosition(layout.down()), "stairs.down.mass", rng, draws);
-        mouse = mouse.withAttributes(mouse.attributes().vary(rng,
-                (name, draw) -> draws.add(new Recorder.Named("mouse." + name, draw))));
+        Position mouseAt = layout.spawns().get(chance.index(layout.spawns().size()));
+        Entity mouse = variedMouse(mouseAt, rng);
+        Entity up = varied(Stairs.up("stairs up").withPosition(layout.up()), rng);
+        Entity down = varied(Stairs.down("stairs down").withPosition(layout.down()), rng);
+        mouse = mouse.withAttributes(mouse.attributes().vary(rng));
         return new Level(depth, shape.width(), shape.height(), shape.cellSide(), material,
                 layout.walls(material, Materials.get(Materials.BEDROCK)),
                 layout.cells(), layout.up(), up, down, mouse,
                 typed(tessellation.type(), tessellation.params(shape.width(), shape.height(), shape.cellSide())),
                 typed(generator.type(), generator.params(PASSER_RADIUS + WorldGen.MARGIN)),
-                typed(outline.type(), outline.params()), draws);
+                typed(outline.type(), outline.params()));
     }
 
-    /** The mouse at {@code at}, its radius, mass and speed varied around the prototype's ({@code mouse.*}). */
-    private static Entity variedMouse(Position at, RandomGenerator rng, List<Recorder.Named> draws) {
+    /** The mouse at {@code at}, its radius, mass and speed varied around the prototype's. */
+    private static Entity variedMouse(Position at, RandomGenerator rng) {
         Entity base = Prototypes.get("mouse");
-        Draw.Gaussian radius = Draws.vary(rng, base.radius(), Draws.VARIATION);
-        Draw.Gaussian mass = Draws.vary(rng, base.mass(), Draws.VARIATION);
-        draws.add(new Recorder.Named("mouse.radius", radius));
-        draws.add(new Recorder.Named("mouse.mass", mass));
-        Draw.Gaussian speed = Draws.vary(rng, base.speed(), Draws.VARIATION);
-        draws.add(new Recorder.Named("mouse.speed", speed));
-        return mouse(at, radius.value(), mass.value(), speed.value());
+        double radius = Draws.vary(rng, base.radius(), Draws.VARIATION).value();
+        double mass = Draws.vary(rng, base.mass(), Draws.VARIATION).value();
+        double speed = Draws.vary(rng, base.speed(), Draws.VARIATION).value();
+        return mouse(at, radius, mass, speed);
     }
 
-    /** {@code entity} with its mass varied around its prototype's, the draw recorded as {@code name}. */
-    private static Entity varied(Entity entity, String name, RandomGenerator rng, List<Recorder.Named> draws) {
-        Draw.Gaussian mass = Draws.vary(rng, entity.mass(), Draws.VARIATION);
-        draws.add(new Recorder.Named(name, mass));
-        return entity.withMass(mass.value());
+    /** {@code entity} with its mass varied around its prototype's. */
+    private static Entity varied(Entity entity, RandomGenerator rng) {
+        return entity.withMass(Draws.vary(rng, entity.mass(), Draws.VARIATION).value());
     }
 
     /** {@code {type, params}}, in that order. */

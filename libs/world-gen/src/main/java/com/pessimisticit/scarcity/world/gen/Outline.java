@@ -21,10 +21,10 @@ public interface Outline {
     Map<String, Object> params();
 
     /**
-     * The polygon in the box, any choice drawn from {@code recorder}; null for the whole box,
+     * The polygon in the box, any choice drawn from {@code chance}; null for the whole box,
      * which keeps every cell and so leaves a tessellation as it is.
      */
-    List<Position> draw(double width, double height, Recorder recorder);
+    List<Position> draw(double width, double height, Chance chance);
 
     /** The least share of the box it may cover, for sizing what a generator asks of the cells left: 1 for the box. */
     default double leastShare() {
@@ -45,13 +45,13 @@ public interface Outline {
         }
 
         @Override
-        public List<Position> draw(double width, double height, Recorder recorder) {
+        public List<Position> draw(double width, double height, Chance chance) {
             return null;
         }
     }
 
     /**
-     * A regular polygon of {@code [minSides, maxSides]} sides ({@code outline.sides}, a uniform index), standing
+     * A regular polygon of {@code [minSides, maxSides]} sides (a uniform index), standing
      * on a flat side and stretched to fill the box: its leftmost, rightmost, lowest and highest points touch the
      * box's edges, so it is regular up to the box's aspect. Four sides is the whole box (null, as {@link Box}).
      */
@@ -90,8 +90,8 @@ public interface Outline {
         }
 
         @Override
-        public List<Position> draw(double width, double height, Recorder recorder) {
-            int n = minSides + recorder.index("outline.sides", maxSides - minSides + 1);
+        public List<Position> draw(double width, double height, Chance chance) {
+            int n = minSides + chance.index(maxSides - minSides + 1);
             return n == 4 ? null : stretched(n, width, height);
         }
 
@@ -133,10 +133,10 @@ public interface Outline {
 
     /**
      * A star-shaped polygon round the box's middle: {@code [minVertices, maxVertices]} vertices
-     * ({@code outline.vertices}), the {@code i}-th at the angle {@code 2π (i + jitter) / n}, its
-     * jitter uniform in {@code [-JITTER, JITTER]} ({@code outline.vertex[i].angle}), and at
+     * (a uniform index), the {@code i}-th at the angle {@code 2π (i + jitter) / n}, its
+     * jitter uniform in {@code [-JITTER, JITTER]}, and at
      * {@code reach} times the distance to the box's edge that way, {@code reach} uniform in
-     * {@code [minReach, 1]} ({@code outline.vertex[i].reach}). The angles rise, so the polygon is
+     * {@code [minReach, 1]}. The angles rise, so the polygon is
      * simple; its vertices reach out unevenly, so it is mostly not convex.
      */
     record Star(int minVertices, int maxVertices, double minReach) implements Outline {
@@ -180,12 +180,12 @@ public interface Outline {
         }
 
         @Override
-        public List<Position> draw(double width, double height, Recorder recorder) {
-            int n = minVertices + recorder.index("outline.vertices", maxVertices - minVertices + 1);
+        public List<Position> draw(double width, double height, Chance chance) {
+            int n = minVertices + chance.index(maxVertices - minVertices + 1);
             List<Position> polygon = new ArrayList<>(n);
             for (int i = 0; i < n; i++) {
-                double jitter = recorder.uniform("outline.vertex[" + i + "].angle", -JITTER, JITTER);
-                double reach = recorder.uniform("outline.vertex[" + i + "].reach", minReach, 1.0);
+                double jitter = chance.uniform(-JITTER, JITTER);
+                double reach = chance.uniform(minReach, 1.0);
                 double angle = 2 * Math.PI * (i + jitter) / n;
                 double toEdge = toEdge(width / 2, height / 2, angle);
                 polygon.add(new Position(width / 2 + reach * toEdge * Math.cos(angle),

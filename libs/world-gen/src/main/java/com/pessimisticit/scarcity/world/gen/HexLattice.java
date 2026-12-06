@@ -30,17 +30,17 @@ final class HexLattice {
     private final double originY;
     private final Map<Long, Position> vertices;
 
-    /** The lattice over the box, its origin drawn: {@code name.origin.x} and {@code .y}, within one period. */
-    HexLattice(double width, double height, double side, String name, Recorder recorder) {
+    /** The lattice over the box, its origin drawn within one period. */
+    HexLattice(double width, double height, double side, Chance chance) {
         if (!(width > 0.0) || !(height > 0.0) || !(side > 0.0)) {
-            throw new IllegalArgumentException(name + ": need a positive box and side");
+            throw new IllegalArgumentException("hexagonal lattice: need a positive box and side");
         }
         this.width = width;
         this.height = height;
         this.side = side;
         this.vertices = new HashMap<>();
-        this.originX = recorder.uniform(name + ".origin.x", 0.0, ROOT3 * side);
-        this.originY = recorder.uniform(name + ".origin.y", 0.0, 3.0 * side);
+        this.originX = chance.uniform(0.0, ROOT3 * side);
+        this.originY = chance.uniform(0.0, 3.0 * side);
     }
 
     /** The hexagons that reach into the box, clipped to it. */

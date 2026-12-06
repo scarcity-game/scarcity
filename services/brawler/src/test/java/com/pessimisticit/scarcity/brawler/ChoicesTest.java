@@ -8,7 +8,6 @@ import com.pessimisticit.scarcity.controller.Choice;
 import com.pessimisticit.scarcity.controller.TurnFrame;
 import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.Controller;
-import com.pessimisticit.scarcity.world.model.Draw;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Faction;
 import com.pessimisticit.scarcity.world.model.Factions;
@@ -149,13 +148,11 @@ class ChoicesTest {
     }
 
     @Test
-    void withNobodyInRangeItRoamsAndReportsTheDraws() {
+    void withNobodyInRangeItRoams() {
         Entity self = goblin(SELF, 0.0, 0.0);
         Choice.Plan plan = only(situation(self, ARENA));
         double limit = Math.min(1.0, Step.reach(self));
         assertThat(stepTo(plan).distanceTo(self.position())).isBetween(limit / 2 - 1e-9, limit + 1e-9);
-        assertThat(plan.draws()).containsKeys("heading.1", "distance.1");
-        assertThat(plan.draws().get("heading.1")).isInstanceOf(Draw.Uniform.class);
     }
 
     @Test

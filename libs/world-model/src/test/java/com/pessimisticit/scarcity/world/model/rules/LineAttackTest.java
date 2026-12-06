@@ -6,7 +6,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.within;
 
-import com.pessimisticit.scarcity.world.model.Draw;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.ItemTemplate;
 import com.pessimisticit.scarcity.world.model.Position;
@@ -47,21 +46,17 @@ class LineAttackTest {
         assertThat(result(ctx).direction()).isCloseTo(Math.PI, within(1e-9));
         assertThat(result(ctx).point().x()).isCloseTo(5.5, within(1e-9));
         assertThat(result(ctx).point().y()).isCloseTo(4.0, within(1e-9));
-        assertThat(ctx.draws).first().isEqualTo(new FakeContext.Drawn("scatter", new Draw.Gaussian(0.0, 0.2, null, 0.0)));
+        assertThat(ctx.draws).as("the scatter isn't logged").isEmpty();
     }
 
     @Test
-    void theProjectilesMassIsARecordedDraw() {
+    void theProjectileLandsWithAVariedMass() {
         double base = TestArea.projectile().state().at(FROM).mass();
         FakeContext ctx = new FakeContext(TestArea.ROOM, TestArea.enclosed(TestArea.seed()),
                 new ScriptedRandom().normal(0.0, -2.0));
         LINE_ATTACK.run(new LineAttack.Params(ORBITER, FROM, PILLAR_CENTRE, 0.2, TestArea.projectile()), ctx);
-        assertThat(ctx.draws).extracting(FakeContext.Drawn::forWhat).containsExactly("scatter", "mass");
-        Draw.Gaussian massDraw = (Draw.Gaussian) ctx.draws.get(1).draw();
-        assertThat(massDraw.mean()).isEqualTo(base);
-        assertThat(massDraw.sd()).isCloseTo(0.05 * base, within(1e-12));
-        assertThat(massDraw.value()).isCloseTo(base - 2.0 * 0.05 * base, within(1e-12));
-        assertThat(landing(ctx).mass()).isEqualTo(massDraw.value());
+        assertThat(ctx.draws).as("the mass isn't logged").isEmpty();
+        assertThat(landing(ctx).mass()).isCloseTo(base - 2.0 * 0.05 * base, within(1e-12));
     }
 
     @Test
@@ -72,9 +67,6 @@ class LineAttackTest {
         assertThat(result(ctx).direction()).isCloseTo(Math.PI + 0.3, within(1e-9));
         assertThat(result(ctx).point().x()).isCloseTo(0.0, within(1e-9));
         assertThat(result(ctx).point().y()).isCloseTo(4.0 - 8.0 * Math.tan(0.3), within(1e-9));
-        Draw.Gaussian scatter = (Draw.Gaussian) ctx.draws.get(0).draw();
-        assertThat(scatter.sd()).isEqualTo(0.2);
-        assertThat(scatter.value()).isCloseTo(0.3, within(1e-12));
     }
 
     @Test

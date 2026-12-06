@@ -107,18 +107,15 @@ class DrawsAndBehavioursTest {
 
     @Test
     void aRepeatPicksItsActionWithNoDraw() {
-        Behaviour.Pick pick = new Behaviour.Repeat(WAIT).next(new ScriptedRandom());
-        assertThat(pick).isEqualTo(new Behaviour.Pick(WAIT, null));
+        assertThat(new Behaviour.Repeat(WAIT).next(new ScriptedRandom())).isEqualTo(WAIT);
     }
 
     @Test
-    void aRandomBehaviourPicksByWeightAndRecordsTheDraw() {
+    void aRandomBehaviourPicksByWeight() {
         Behaviour random = WorldJson.fromJson(TestArea.tree("""
                 {"kind":"random","choices":[{"weight":2.0,"actionSpec":{"type":"wait","params":{"duration":1.0}}},
                  {"weight":1.0,"actionSpec":{"type":"step","params":{"to":{"x":1.0,"y":1.0}}}}]}"""), Behaviour.class);
-        Behaviour.Pick pick = random.next(new ScriptedRandom().uniform(0.7));
-        assertThat(pick.actionSpec()).isEqualTo(STEP);
-        assertThat(pick.draw()).isEqualTo(new Draw.Categorical(List.of(2.0, 1.0), 0.7, 1));
+        assertThat(random.next(new ScriptedRandom().uniform(0.7))).isEqualTo(STEP);
         assertThat(random.options()).containsExactly(WAIT, STEP);
         assertThat(new Behaviour.Repeat(WAIT).options()).containsExactly(WAIT);
     }

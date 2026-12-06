@@ -8,14 +8,14 @@ import java.util.Map;
 
 /**
  * Caves on any {@link CellGraph} (#234, #312), by cellular automaton: every cell that isn't on
- * the border is drawn open with probability {@code fill} (a {@code bernoulli}, {@code cave[t].cell[c].open}),
+ * the border is drawn open with probability {@code fill} (a {@code bernoulli}),
  * then {@code smoothing} rounds make a cell open when more than half of itself and its
  * neighbours are. Border cells stay solid. Open regions of fewer than {@code minRegion} cells
  * are filled in, the others are joined to the biggest by {@link Connectivity}, and every passage
  * narrower than the passer needs is widened ({@link Passages}).
  *
  * <p>The stairs go on cells whose centroid is more than {@link #STAIRS_CLEAR} from any wall: the
- * up stairs on one drawn ({@code cave.stairsUp}) from those, the down stairs on the one farthest
+ * up stairs on one drawn from those, the down stairs on the one farthest
  * from it through open cells. Spawns are the other cells with room for a mouse (in a small cave where
  * all of those are near the stairs, the cells near them).
  */
@@ -77,18 +77,18 @@ public final class CaveGenerator implements Generator {
     /**
      * A cave in {@code graph} that a disc of radius {@code need} can cross: the stairs are on cells
      * it can reach from each other ({@link Navigation}), and a passage too narrow for it is widened.
-     * A cave with too little room for it is drawn again ({@code cave[t].cell[c].open}).
+     * A cave with too little room for it is drawn again.
      */
     @Override
-    public Plan generate(CellGraph graph, Recorder recorder, double need) {
+    public Plan generate(CellGraph graph, Chance chance, double need) {
         for (int attempt = 0; attempt < settings.attempts(); attempt++) {
-            BitSet open = attempt(graph, recorder, attempt);
+            BitSet open = attempt(graph, chance);
             BitSet region = open.isEmpty() ? open : roomy(graph, open, need);
             if (region.cardinality() >= settings.minRoomy()) {
                 Placement placement = new Placement(graph, open, region);
                 // A small cave (as in a small outline) may have no room for two stairs: draw again.
                 if (placement.fits()) {
-                    return placement.place(recorder, "cave.stairsUp");
+                    return placement.place(chance);
                 }
             }
         }
@@ -105,8 +105,8 @@ public final class CaveGenerator implements Generator {
         }
     }
 
-    private BitSet attempt(CellGraph graph, Recorder recorder, int attempt) {
-        BitSet open = fill(graph, recorder, attempt);
+    private BitSet attempt(CellGraph graph, Chance chance) {
+        BitSet open = fill(graph, chance);
         for (int round = 0; round < settings.smoothing(); round++) {
             open = smooth(graph, open);
         }
@@ -117,10 +117,10 @@ public final class CaveGenerator implements Generator {
         return open;
     }
 
-    private BitSet fill(CellGraph graph, Recorder recorder, int attempt) {
+    private BitSet fill(CellGraph graph, Chance chance) {
         BitSet open = new BitSet(graph.size());
         for (int c = 0; c < graph.size(); c++) {
-            if (!graph.onBorder(c) && recorder.bernoulli("cave[" + attempt + "].cell[" + c + "].open", settings.fill())) {
+            if (!graph.onBorder(c) && chance.bernoulli(settings.fill())) {
                 open.set(c);
             }
         }

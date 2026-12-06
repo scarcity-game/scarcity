@@ -9,7 +9,7 @@ import java.util.Map;
 /**
  * The fractalizing truncated trihexagonal tiling ({@link FractalMotif}) laid over the box (#596):
  * the period's tiles repeated on the lattice, each of edge {@code edge}, from an origin drawn within
- * one period ({@code name.origin.x}, {@code .y}: x over {@code PERIOD} edges and y over
+ * one period (x over {@code PERIOD} edges and y over
  * {@code PERIOD √3 / 2}, a rectangle that holds each offset of the lattice once), and clipped to the
  * box with {@link BoxClip}.
  *
@@ -29,17 +29,17 @@ final class FractalLattice {
     private final double originY;
     private final Map<Cyclotomic, Position> vertices;
 
-    /** The lattice over the box, its origin drawn: {@code name.origin.x} and {@code .y}, within one period. */
-    FractalLattice(double width, double height, double edge, String name, Recorder recorder) {
+    /** The lattice over the box, its origin drawn within one period. */
+    FractalLattice(double width, double height, double edge, Chance chance) {
         if (!(width > 0.0) || !(height > 0.0) || !(edge > 0.0)) {
-            throw new IllegalArgumentException(name + ": need a positive box and edge");
+            throw new IllegalArgumentException("fractalizing lattice: need a positive box and edge");
         }
         this.width = width;
         this.height = height;
         this.edge = edge;
         this.vertices = new HashMap<>();
-        this.originX = recorder.uniform(name + ".origin.x", 0.0, FractalMotif.PERIOD * edge);
-        this.originY = recorder.uniform(name + ".origin.y", 0.0, FractalMotif.PERIOD * ROOT3 / 2 * edge);
+        this.originX = chance.uniform(0.0, FractalMotif.PERIOD * edge);
+        this.originY = chance.uniform(0.0, FractalMotif.PERIOD * ROOT3 / 2 * edge);
     }
 
     /** The tiles that reach into the box, clipped to it. */

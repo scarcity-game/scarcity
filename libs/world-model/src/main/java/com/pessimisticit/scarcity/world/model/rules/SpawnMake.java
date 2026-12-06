@@ -3,7 +3,6 @@ package com.pessimisticit.scarcity.world.model.rules;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.pessimisticit.scarcity.world.model.Attributes;
 import com.pessimisticit.scarcity.world.model.Check;
-import com.pessimisticit.scarcity.world.model.Draw;
 import com.pessimisticit.scarcity.world.model.Draws;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.EntityTemplate;
@@ -13,9 +12,9 @@ import java.util.Optional;
 
 /**
  * {@code spawn-make}: the end of a den's cycle. Makes nothing if the den already has {@code cap}
- * mobs alive (entities whose {@code spawner} is the den); otherwise draws one prototype by weight
- * ({@code pick}), varies its {@code radius}, {@code mass}, {@code speed} and attributes
- * ({@link Draws#vary}), finds a free spot on the ring around the den ({@link Placement}) and
+ * mobs alive (entities whose {@code spawner} is the den); otherwise draws one prototype by weight,
+ * varies its {@code radius}, {@code mass}, {@code speed} and attributes ({@link Draws#vary}; none of
+ * these draws is logged), finds a free spot on the ring around the den ({@link Placement}) and
  * triggers {@code create} of it, controlled as the params say and with {@code spawner} the den.
  */
 public final class SpawnMake implements Effect<SpawnMake.Params> {
@@ -62,7 +61,7 @@ public final class SpawnMake implements Effect<SpawnMake.Params> {
         Entity den = ctx.peek(params.den());
         String prototype = pick(spawn.choices(), ctx);
         Entity mob = new EntityTemplate(prototype).at(den.position());
-        mob = mob.withRadius(varied(ctx, "radius", mob.radius()));
+        mob = mob.withRadius(varied(ctx, mob.radius()));
         Optional<Position> spot = Placement.find(ctx, params.den(), mob);
         if (spot.isEmpty()) {
             ctx.result(new Skipped("no room"));
@@ -74,27 +73,26 @@ public final class SpawnMake implements Effect<SpawnMake.Params> {
 
     private static String pick(List<Spawn.Choice> choices, EffectContext ctx) {
         List<Double> weights = choices.stream().map(Spawn.Choice::weight).toList();
-        Draw.Categorical pick = ctx.draw("pick", Draws.categorical(ctx.random(), weights));
-        return choices.get(pick.value()).prototype();
+        return choices.get(Draws.categorical(ctx.random(), weights).value()).prototype();
     }
 
     /** The mob with its mass, speed and attributes varied, its controller and its spawner. */
     private static Entity made(EffectContext ctx, Entity base, Params params) {
         Entity mob = base;
         if (mob.mass() != null) {
-            mob = mob.withMass(varied(ctx, "mass", mob.mass()));
+            mob = mob.withMass(varied(ctx, mob.mass()));
         }
         if (mob.speed() != null) {
-            mob = mob.withSpeed(varied(ctx, "speed", mob.speed()));
+            mob = mob.withSpeed(varied(ctx, mob.speed()));
         }
         Attributes attributes = mob.attributes();
         if (attributes != null) {
-            mob = mob.withAttributes(attributes.vary(ctx.random(), ctx::draw));
+            mob = mob.withAttributes(attributes.vary(ctx.random()));
         }
         return mob.withBehaviour(null).withController(params.spawn().controller()).withSpawner(params.den());
     }
 
-    private static double varied(EffectContext ctx, String name, double value) {
-        return ctx.draw(name, Draws.vary(ctx.random(), value, Draws.VARIATION)).value();
+    private static double varied(EffectContext ctx, double value) {
+        return Draws.vary(ctx.random(), value, Draws.VARIATION).value();
     }
 }

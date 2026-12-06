@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.pessimisticit.scarcity.controller.Choice.Plan;
 import com.pessimisticit.scarcity.world.model.Area;
-import com.pessimisticit.scarcity.world.model.Draw;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Materials;
@@ -18,7 +17,7 @@ import java.util.Map;
 import java.util.SplittableRandom;
 import org.junit.jupiter.api.Test;
 
-/** A clear step is one world lets run to its end; up to ten headings are tried, each one recorded. */
+/** A clear step is one world lets run to its end; up to ten headings are tried. */
 class ClearStepTest {
 
     private static final String MOUSE = "entity:00000000-0000-4000-8000-0000000000e1";
@@ -70,34 +69,40 @@ class ClearStepTest {
     }
 
     @Test
-    void aMouseInACornerMostlyFindsAClearHeadingAndRecordsEveryOneItTried() {
+    void aMouseInACornerMostlyFindsAClearHeadingAndTakesTheFirstClearOne() {
         // Touching the south and west walls: only headings into the room's quarter, about 1 in 4,
         // are clear, so ten tries miss about 0.75^10 = 6% of the time.
         Entity cornered = mouse(0.04, 0.04);
         Choice.Situation situation = situation(cornered, room());
         int feasible = 0;
         for (long seed = 0; seed < 200; seed++) {
-            Plan plan = ClearStep.anyHeading(situation, new SplittableRandom(seed), 1.0);
+            SplittableRandom rng = new SplittableRandom(seed);
+            Plan plan = ClearStep.anyHeading(situation, rng, 1.0);
             if (!plan.feasible()) {
-                assertThat(plan.draws()).hasSize(ClearStep.TRIES);
+                assertThat(rng.nextLong()).as("ten headings drawn").isEqualTo(afterHeadings(seed, ClearStep.TRIES));
                 continue;
             }
             feasible++;
-            List<String> names = List.copyOf(plan.draws().keySet());
-            assertThat(names).hasSizeBetween(1, ClearStep.TRIES);
-            for (int i = 0; i < names.size(); i++) {
-                assertThat(names.get(i)).isEqualTo("heading." + (i + 1));
-                Draw.Uniform heading = (Draw.Uniform) plan.draws().get(names.get(i));
-                assertThat(heading.min()).isZero();
-                assertThat(heading.max()).isEqualTo(2 * Math.PI);
-            }
-            Draw.Uniform taken = (Draw.Uniform) plan.draws().get(names.getLast());
             Position to = WorldJson.fromJson(plan.actionSpec().params(), Step.Params.class).to();
-            assertThat(to).isEqualTo(ClearStep.along(cornered.position(), taken.value(), 1.0));
             assertThat(ClearStep.clear(situation.areaView(), cornered, to)).isTrue();
+            SplittableRandom replay = new SplittableRandom(seed);
+            Position first = ClearStep.along(cornered.position(), 2 * Math.PI * replay.nextDouble(), 1.0);
+            while (!ClearStep.clear(situation.areaView(), cornered, first)) {
+                first = ClearStep.along(cornered.position(), 2 * Math.PI * replay.nextDouble(), 1.0);
+            }
+            assertThat(to).isEqualTo(first);
         }
         // Expected 188 of 200 (sd about 3.4).
         assertThat(feasible).isBetween(170, 200);
+    }
+
+    /** The next long of the source of {@code seed} after {@code n} headings. */
+    private static long afterHeadings(long seed, int n) {
+        SplittableRandom rng = new SplittableRandom(seed);
+        for (int i = 0; i < n; i++) {
+            rng.nextDouble();
+        }
+        return rng.nextLong();
     }
 
     @Test
@@ -108,10 +113,11 @@ class ClearStepTest {
                 "entity:00000000-0000-4000-8000-0000000000d2", wall(5.25, 3.5, 5.5, 4.5),
                 "entity:00000000-0000-4000-8000-0000000000d3", wall(4.5, 4.25, 5.5, 4.5),
                 "entity:00000000-0000-4000-8000-0000000000d4", wall(4.5, 3.5, 4.75, 4.5));
-        Plan plan = ClearStep.anyHeading(situation(mouse(5.0, 4.0), box), new SplittableRandom(1), 1.0);
+        SplittableRandom rng = new SplittableRandom(1);
+        Plan plan = ClearStep.anyHeading(situation(mouse(5.0, 4.0), box), rng, 1.0);
         assertThat(plan.feasible()).isFalse();
         assertThat(plan.reason()).isEqualTo("no clear step in 10 headings");
-        assertThat(plan.draws()).hasSize(ClearStep.TRIES);
+        assertThat(rng.nextLong()).as("ten headings drawn").isEqualTo(afterHeadings(1, ClearStep.TRIES));
     }
 
     @Test

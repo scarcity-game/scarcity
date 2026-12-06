@@ -1,6 +1,5 @@
 package com.pessimisticit.scarcity.controller;
 
-import com.pessimisticit.scarcity.world.model.Draw;
 import com.pessimisticit.scarcity.world.model.Draws;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -84,18 +83,16 @@ public class Chooser {
         if (open.isEmpty()) {
             return Optional.empty();
         }
-        Draw.Categorical draw = Draws.categorical(rng, openWeights);
-        return Optional.of(new Pick(open.get(draw.value()), draw, open.stream().map(Choice::name).toList()));
+        int index = Draws.categorical(rng, openWeights).value();
+        return Optional.of(new Pick(open.get(index), open.stream().map(Choice::name).toList()));
     }
 
     /**
-     * A drawn choice.
+     * A drawn choice; the draw itself is not reported.
      *
-     * @param draw    the categorical draw over the feasible choices' weights; {@code value} is
-     *                the index into {@code names}
-     * @param names   the feasible choices, in the order of {@code draw.weights}
+     * @param names   the feasible choices it was drawn from, in order
      */
-    public record Pick(Choice choice, Draw.Categorical draw, List<String> names) {
+    public record Pick(Choice choice, List<String> names) {
         public Pick {
             names = List.copyOf(names);
         }

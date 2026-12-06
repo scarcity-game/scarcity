@@ -38,7 +38,7 @@ class ArenaTurnsTest extends WorldTest {
     /** The bodies {@code /turn} was posted. */
     private static final ConcurrentLinkedQueue<JsonNode> ASKED = new ConcurrentLinkedQueue<>();
     private static final String WAIT = "{\"actionSpec\":{\"type\":\"wait\",\"params\":{\"duration\":1.0}},"
-            + "\"reported\":{\"draw\":{\"dist\":\"categorical\",\"weights\":[1.0],\"u\":0.5,\"value\":0}}}";
+            + "\"reported\":{\"choices\":[\"wait\"]}}";
 
     static {
         try {

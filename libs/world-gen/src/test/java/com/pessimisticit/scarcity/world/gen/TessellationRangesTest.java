@@ -41,7 +41,7 @@ class TessellationRangesTest {
             double height = 15.0 + sizes.nextDouble() * 39.0;
             double side = 1.0 + sizes.nextDouble() * 0.7;
             long seed = sizes.nextLong();
-            assertThatCode(() -> tessellation.make(width, height, side, new Recorder(new SplittableRandom(seed))))
+            assertThatCode(() -> tessellation.make(width, height, side, new Chance(new SplittableRandom(seed))))
                     .as("%s, %s x %s, side %s, seed %d", tessellation.type(), width, height, side, seed)
                     .doesNotThrowAnyException();
         }
@@ -54,7 +54,7 @@ class TessellationRangesTest {
     @Test
     void aSliverAtTheBottomSideIsKept() {
         assertThatCode(() -> Tessellation.Penrose.DEFAULT.make(66.83593155157503, 34.199269907994065,
-                1.3766945212110522, new Recorder(new SplittableRandom(6091129598413085158L))))
+                1.3766945212110522, new Chance(new SplittableRandom(6091129598413085158L))))
                 .doesNotThrowAnyException();
     }
 }

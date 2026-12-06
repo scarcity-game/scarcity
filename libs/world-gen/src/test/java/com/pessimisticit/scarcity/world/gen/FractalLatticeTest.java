@@ -80,7 +80,7 @@ class FractalLatticeTest {
     @ParameterizedTest
     @MethodSource("seeds")
     void theCellsFillTheBoxEdgeToEdge(long seed) {
-        CellGraph graph = new Tessellation.Fractalizing().make(W, H, 1.0, new Recorder(new SplittableRandom(seed)));
+        CellGraph graph = new Tessellation.Fractalizing().make(W, H, 1.0, new Chance(new SplittableRandom(seed)));
         double total = 0.0;
         for (int c = 0; c < graph.size(); c++) {
             assertThat(Geometry.area(graph.polygon(c))).isPositive();
@@ -100,9 +100,9 @@ class FractalLatticeTest {
     }
 
     @Test
-    void sameSeedSameGraphAndTheOriginDrawsAreRecorded() {
-        Recorder one = new Recorder(new SplittableRandom(3));
-        Recorder two = new Recorder(new SplittableRandom(3));
+    void sameSeedSameGraph() {
+        Chance one = new Chance(new SplittableRandom(3));
+        Chance two = new Chance(new SplittableRandom(3));
         CellGraph a = new Tessellation.Fractalizing().make(W, H, 1.0, one);
         CellGraph b = new Tessellation.Fractalizing().make(W, H, 1.0, two);
         assertThat(a.size()).isEqualTo(b.size());
@@ -110,7 +110,5 @@ class FractalLatticeTest {
             assertThat(a.polygon(c)).isEqualTo(b.polygon(c));
             assertThat(a.neighbours(c)).isEqualTo(b.neighbours(c));
         }
-        assertThat(one.draws()).extracting(Recorder.Named::name)
-                .containsExactly("fractalizing.origin.x", "fractalizing.origin.y");
     }
 }

@@ -10,7 +10,6 @@ import com.pessimisticit.scarcity.controller.StubWorld;
 import com.pessimisticit.scarcity.controller.TestClock;
 import com.pessimisticit.scarcity.controller.CapturedLogs;
 import ch.qos.logback.classic.Level;
-import java.util.ArrayList;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import com.pessimisticit.scarcity.controller.StubWorld.Answer;
@@ -89,12 +88,7 @@ class PlayerTest {
                 within(1e-9));
         assertThat(intent.path("actionSpec").path("params").size()).isEqualTo(1);
 
-        JsonNode draw = intent.path("reported").path("draw");
-        assertThat(draw.path("dist").asText()).isEqualTo("categorical");
-        assertThat(JSON.convertValue(draw.path("weights"), double[].class)).containsExactly(2.0, 1.0, 1.0);
-        assertThat(draw.path("u").asDouble()).isBetween(0.0, 1.0);
-        assertThat(draw.path("value").asInt()).isZero();
-        assertThat(fieldNames(draw)).containsExactlyInAnyOrder("dist", "weights", "u", "value");
+        assertThat(intent.path("reported").has("draw")).as("the pick's draw is not reported").isFalse();
         assertThat(JSON.convertValue(intent.path("reported").path("choices"), String[].class))
                 .containsExactly("step", "wait", "throw");
         assertThat(player.lastAccepted()).contains(testClock.instant());
@@ -365,11 +359,5 @@ class PlayerTest {
             assertThat(logs.lines()).noneSatisfy(line -> assertThat(line).contains(Fixtures.KEY));
             assertThat(logs.lines()).noneSatisfy(line -> assertThat(line).contains("token-"));
         }
-    }
-
-    private static List<String> fieldNames(JsonNode node) {
-        List<String> names = new ArrayList<>();
-        node.propertyNames().forEach(names::add);
-        return names;
     }
 }

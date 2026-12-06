@@ -3,7 +3,6 @@ package com.pessimisticit.scarcity.world.seed;
 import com.pessimisticit.scarcity.world.gen.Layout;
 import com.pessimisticit.scarcity.world.gen.OpenGenerator;
 import com.pessimisticit.scarcity.world.gen.Outline;
-import com.pessimisticit.scarcity.world.gen.Recorder;
 import com.pessimisticit.scarcity.world.gen.Tessellation;
 import com.pessimisticit.scarcity.world.gen.WorldGen;
 import com.pessimisticit.scarcity.world.model.Cell;
@@ -18,10 +17,9 @@ import java.util.random.RandomGenerator;
 /**
  * The arena's room: hexagonal cells of side {@link ArenaGame#CELL_SIDE} in a regular {@link ArenaGame#SIDES}-gon
  * ({@link Outline.Polygon} of those sides, filling a {@link ArenaGame#BOX} square from the origin), every cell
- * floor but the ring on its edge ({@link OpenGenerator}), whose walls are bedrock. Its {@code walls} have no ids;
- * {@code draws} are the outline's and the hexagons' (the cells' ids come from the same source, undrawn).
+ * floor but the ring on its edge ({@link OpenGenerator}), whose walls are bedrock. Its {@code walls} have no ids.
  */
-record ArenaRoom(List<Entity> walls, List<Cell> cells, List<Recorder.Named> draws) {
+record ArenaRoom(List<Entity> walls, List<Cell> cells) {
 
     static final Tessellation TESSELLATION = new Tessellation.Hexagons();
 
@@ -30,7 +28,6 @@ record ArenaRoom(List<Entity> walls, List<Cell> cells, List<Recorder.Named> draw
     ArenaRoom {
         walls = List.copyOf(walls);
         cells = List.copyOf(cells);
-        draws = List.copyOf(draws);
     }
 
     /** The room, its choices drawn from {@code rng}. */
@@ -40,7 +37,7 @@ record ArenaRoom(List<Entity> walls, List<Cell> cells, List<Recorder.Named> draw
                 GENERATOR, rng);
         // Every wall is on the edge, so bedrock: the granite is for any that were not.
         List<Entity> walls = layout.walls(Materials.get(Rooms.MATERIAL), Materials.get(Materials.BEDROCK));
-        return new ArenaRoom(walls, layout.cells(), layout.draws());
+        return new ArenaRoom(walls, layout.cells());
     }
 
     /** How the room is made, for the area's first log entry: its {@code tessellation} and {@code generator}, each {@code {type, params}}. */

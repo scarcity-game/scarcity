@@ -38,9 +38,9 @@ class PairsTest {
     @MethodSource("pairs")
     void theStairsAreJoinedForThePasser(String tessellationType, String generatorType, Tessellation tessellation,
             Generator generator, long seed) {
-        Recorder recorder = new Recorder(new SplittableRandom(seed));
-        CellGraph graph = tessellation.make(W, H, WorldGen.cellSize(DIVER), recorder);
-        Plan plan = generator.generate(graph, recorder, NEED);
+        Chance chance = new Chance(new SplittableRandom(seed));
+        CellGraph graph = tessellation.make(W, H, WorldGen.cellSize(DIVER), chance);
+        Plan plan = generator.generate(graph, chance, NEED);
         BitSet open = plan.open();
 
         assertThat(plan.up()).isNotEqualTo(plan.down());
@@ -56,13 +56,12 @@ class PairsTest {
     void makeIsTheTessellationThenTheGenerator(String tessellationType, String generatorType,
             Tessellation tessellation, Generator generator, long seed) {
         Layout layout = WorldGen.make(W, H, DIVER, tessellation, generator, new SplittableRandom(seed));
-        Recorder recorder = new Recorder(new SplittableRandom(seed));
-        CellGraph graph = tessellation.make(W, H, WorldGen.cellSize(DIVER), recorder);
-        Plan plan = generator.generate(graph, recorder, NEED);
+        Chance chance = new Chance(new SplittableRandom(seed));
+        CellGraph graph = tessellation.make(W, H, WorldGen.cellSize(DIVER), chance);
+        Plan plan = generator.generate(graph, chance, NEED);
 
         assertThat(layout.up()).isEqualTo(graph.centroid(plan.up()));
         assertThat(layout.down()).isEqualTo(graph.centroid(plan.down()));
-        assertThat(layout.draws()).isEqualTo(recorder.draws());
         assertThat(layout.cells()).hasSize(graph.size());
     }
 }

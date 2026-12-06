@@ -65,6 +65,16 @@ async function enterReplay(page: Page): Promise<void> {
   for (let i = 0; i < 4; i += 1) await page.getByRole('button', { name: 'Next entry' }).click();
 }
 
+// The replay on the orbital's intent that starts the throw (Messages at every level, the line in view).
+async function replayIntent(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Replay', exact: true }).click();
+  await page.getByRole('region', { name: 'Replay controls' }).waitFor();
+  await page.getByRole('button', { name: 'Next action' }).click();
+  await page.getByRole('combobox', { name: 'Minimum level, Game' }).selectOption('0');
+  await page.locator('.log-entry[data-kind="intent"]').first().scrollIntoViewIfNeeded();
+  await page.mouse.move(4, 700); // off the marks
+}
+
 // The replay on the last entry, where the orbiter has started to walk (its sprite shows moving).
 async function walking(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Replay', exact: true }).click();
@@ -327,6 +337,7 @@ export const scenes: Scene[] = [
   { name: 'log-hover', show: hoverLog },
   { name: 'messages', show: showMessages },
   { name: 'messages-all', show: showEverything },
+  { name: 'replay-intent', show: replayIntent },
   { name: 'messages-client', show: clientTab },
   { name: 'messages-client-lost', show: lostConnection },
   {

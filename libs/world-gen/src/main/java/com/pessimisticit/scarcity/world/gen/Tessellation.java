@@ -19,8 +19,8 @@ public interface Tessellation {
     /** Its parameters as a level's log gives them ({@code tessellation.params}). */
     Map<String, Object> params(double width, double height, double side);
 
-    /** The cells, any choice drawn from {@code recorder}. */
-    CellGraph make(double width, double height, double side, Recorder recorder);
+    /** The cells, any choice drawn from {@code chance}. */
+    CellGraph make(double width, double height, double side, Chance chance);
 
     /** Squares of {@code side}, as many as fit (#234). */
     record Squares() implements Tessellation {
@@ -40,7 +40,7 @@ public interface Tessellation {
         }
 
         @Override
-        public CellGraph make(double width, double height, double side, Recorder recorder) {
+        public CellGraph make(double width, double height, double side, Chance chance) {
             return new SquareGrid((int) Math.floor(width / side), (int) Math.floor(height / side), side);
         }
     }
@@ -71,8 +71,8 @@ public interface Tessellation {
         }
 
         @Override
-        public CellGraph make(double width, double height, double side, Recorder recorder) {
-            return new VoronoiGraph(width, height, sites(width, height, side), relaxations, recorder);
+        public CellGraph make(double width, double height, double side, Chance chance) {
+            return new VoronoiGraph(width, height, sites(width, height, side), relaxations, chance);
         }
     }
 
@@ -107,8 +107,8 @@ public interface Tessellation {
         }
 
         @Override
-        public CellGraph make(double width, double height, double side, Recorder recorder) {
-            return new PenroseGraph(width, height, edge * side, recorder);
+        public CellGraph make(double width, double height, double side, Chance chance) {
+            return new PenroseGraph(width, height, edge * side, chance);
         }
     }
 
@@ -132,8 +132,8 @@ public interface Tessellation {
         }
 
         @Override
-        public CellGraph make(double width, double height, double side, Recorder recorder) {
-            return latticeGraph(new HexLattice(width, height, EDGE * side, "hexagons", recorder).hexagons(),
+        public CellGraph make(double width, double height, double side, Chance chance) {
+            return latticeGraph(new HexLattice(width, height, EDGE * side, chance).hexagons(),
                     width, height);
         }
     }
@@ -159,8 +159,8 @@ public interface Tessellation {
         }
 
         @Override
-        public CellGraph make(double width, double height, double side, Recorder recorder) {
-            return latticeGraph(new HexLattice(width, height, EDGE * side, "rhombille", recorder).rhombs(),
+        public CellGraph make(double width, double height, double side, Chance chance) {
+            return latticeGraph(new HexLattice(width, height, EDGE * side, chance).rhombs(),
                     width, height);
         }
     }
@@ -187,8 +187,8 @@ public interface Tessellation {
         }
 
         @Override
-        public CellGraph make(double width, double height, double side, Recorder recorder) {
-            return latticeGraph(new FractalLattice(width, height, EDGE * side, "fractalizing", recorder).cells(),
+        public CellGraph make(double width, double height, double side, Chance chance) {
+            return latticeGraph(new FractalLattice(width, height, EDGE * side, chance).cells(),
                     width, height);
         }
     }

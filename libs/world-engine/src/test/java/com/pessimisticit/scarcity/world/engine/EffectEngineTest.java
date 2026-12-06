@@ -154,7 +154,7 @@ class EffectEngineTest {
                 {"resourceKind":"entity","entityKind":"npc","prototype":"wizard","name":"wizard","position":{"x":8.0,"y":4.0},
                  "actions":["wait","smite","strike","shout","conjure"],"controller":{"kind":"service","principal":"orbital"}}""");
         Entity rat = Room.rat(Room.repeatWait(1.0)).withAction(new ActionInProgress("wait",
-                Room.object("{\"duration\":1.0}"), 10.0, 11.0, Timing.NONE, null, null));
+                Room.object("{\"duration\":1.0}"), 10.0, 11.0, Timing.NONE, null));
         return new Store(Room.area(10.0), RULES).put(PILLAR, Room.pillar()).put(ORBITER, wizard).put(RAT, rat);
     }
 
@@ -214,7 +214,7 @@ class EffectEngineTest {
         Store store = store();
         store.put(RAT, store.state(RAT).withDamageable(true).withHp(5.0).withBehaviour(null)
                 .withAction(new ActionInProgress("strike", Room.object("{\"target\":\"" + PILLAR + "\"}"), 10.0, 11.0,
-                        Timing.START, null, null)));
+                        Timing.START, null)));
         AdvanceResult r = advance(store, "strike", RAT);
 
         assertThat(Entries.as(r.log().get(2), EffectEntry.class).actedUpon()).containsExactly(new EffectEntry.ActedUpon(RAT, false));
