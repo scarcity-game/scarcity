@@ -35,7 +35,7 @@
       <property name="countEmpty" value="false"/>
     </module>
     <module name="ParameterNumber">
-      <property name="max" value="7"/>
+      <property name="max" value="5"/>
       <property name="ignoreOverriddenMethods" value="true"/>
       <property name="tokens" value="METHOD_DEF, CTOR_DEF"/>
     </module>
