@@ -5,9 +5,10 @@
 <!--
   Checks that apply to main AND test sources (execution
   lint-checkstyle-all-sources): naming conventions with Checkstyle's default
-  patterns, and hygiene. Naming has no baseline: a name that can't be changed
+  patterns, hygiene and import order. Naming has no baseline: a name that can't be changed
   (a JSON wire key) is reported to the human, never suppressed. The hygiene
-  checks are baselined in checkstyle-all-sources-suppressions.xml. The
+  and import-order checks are baselined in
+  checkstyle-all-sources-suppressions.xml. The
   complexity limits are main-only, in checkstyle.xml. See README.md.
 -->
 <module name="Checker">
@@ -36,5 +37,12 @@
     <module name="AvoidStarImport"/>
     <module name="EmptyCatchBlock"/>
     <module name="EqualsHashCode"/>
+
+    <!-- static imports first, a blank line, then all the others, A-Z -->
+    <module name="CustomImportOrder">
+      <property name="customImportOrderRules" value="STATIC###THIRD_PARTY_PACKAGE"/>
+      <property name="sortImportsInGroupAlphabetically" value="true"/>
+      <property name="separateLineBetweenGroups" value="true"/>
+    </module>
   </module>
 </module>
