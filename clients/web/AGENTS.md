@@ -52,23 +52,13 @@ responsibility each).
 | `max-nested-callbacks` | 3 |
 | `id-length` | names of 2+ characters; only `x`, `y`, `i`, `_` may be one letter (property names are not checked). A name says what it is: `event`, not `e`. |
 | `no-restricted-syntax` | no inline cast to an object type (`x as { to?: unknown }`, also `as { … } | null`) in production files: it hides an unchecked shape. Read the field through a typed reader (`resources/fields.ts`, `log/results.ts`). |
+| `func-style` | `declaration`: a named function is `function f() {}`, not `const f = () => {}` (callbacks and arrow functions passed as values are fine) |
 
 - Test files (`*.test.ts(x)`, `src/test/`) get a looser `max-lines-per-function`
   (400, because `describe` blocks are long by nature); every other limit applies
   to them too. A `describe` over 15 statements is split into nested `describe`s,
   a long `it` into helper functions.
-- Today's `id-length` hits are baselined in `eslint-suppressions.json` (bulk
-  suppressions); entries are deleted as files are fixed, never added. Entries
-  need the human's OK; epic #615's rules were approved on 2026-12-06.
-- `no-restricted-imports` (`clients/web/eslint.config.js`) forbids a module
-  outside `src/views/` from importing a `views/*View` module (except the route
-  table, `src/routes.tsx`, which composes the screens). Views are screens, not
-  shared libraries: a helper such as `resourceName` belongs in `resources/` so
-  that game code doesn't depend on a screen. Today's hits are baselined in
-  `eslint-suppressions.json` (bulk suppressions); entries are deleted as the
-  imports are moved, never added. Entries need the human's OK; epic #615's
-  rules were approved on 2026-12-06.
-- **No baseline and no `eslint-disable` for the other rules.** Code over a limit is
+- **No `eslint-disable` for these rules, and no new baseline entries.** `eslint-suppressions.json` lists today's `func-style` hits only (epic #615, approved by the human on 2026-12-06); each is fixed and its entry deleted. Code over a limit is
   split (functions, components, hooks), not suppressed.
 - `id-denylist` bans the vague names `data`, `res`, `obj`, `tmp`, `val`, `cb`,
   `fn`, `msg`, `ev` for variables, parameters and properties: a name says what

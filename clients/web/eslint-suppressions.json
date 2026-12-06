@@ -1,5 +1,8 @@
 {
   "screenshots/fixtures.ts": {
+    "func-style": {
+      "count": 18
+    },
     "id-length": {
       "count": 37
     },
@@ -8,6 +11,9 @@
     }
   },
   "screenshots/mock.ts": {
+    "func-style": {
+      "count": 3
+    },
     "id-denylist": {
       "count": 2
     },
@@ -24,6 +30,9 @@
     }
   },
   "screenshots/scenes.ts": {
+    "func-style": {
+      "count": 2
+    },
     "id-length": {
       "count": 8
     }
@@ -42,6 +51,9 @@
     }
   },
   "src/auth/AuthProvider.tsx": {
+    "func-style": {
+      "count": 3
+    },
     "id-length": {
       "count": 1
     }
@@ -62,16 +74,35 @@
     }
   },
   "src/components/FloorCells.tsx": {
+    "func-style": {
+      "count": 1
+    },
     "id-length": {
       "count": 3
     }
   },
+  "src/components/GameTimeReadout.test.tsx": {
+    "func-style": {
+      "count": 1
+    }
+  },
+  "src/components/RoomSvg.bounds.test.tsx": {
+    "func-style": {
+      "count": 2
+    }
+  },
   "src/components/RoomSvg.cells.test.tsx": {
+    "func-style": {
+      "count": 3
+    },
     "id-length": {
       "count": 3
     }
   },
   "src/components/RoomSvg.follow.test.tsx": {
+    "func-style": {
+      "count": 3
+    },
     "id-length": {
       "count": 4
     }
@@ -81,26 +112,50 @@
       "count": 1
     }
   },
+  "src/components/RoomSvg.move.test.tsx": {
+    "func-style": {
+      "count": 3
+    }
+  },
   "src/components/RoomSvg.pan.test.tsx": {
     "id-length": {
       "count": 6
     }
   },
   "src/components/RoomSvg.polygon.test.tsx": {
+    "func-style": {
+      "count": 1
+    },
     "id-length": {
       "count": 4
     }
   },
   "src/components/RoomSvg.remains.test.tsx": {
+    "func-style": {
+      "count": 3
+    },
     "id-length": {
       "count": 2
     }
   },
+  "src/components/RoomSvg.test.tsx": {
+    "func-style": {
+      "count": 1
+    }
+  },
   "src/components/RoomSvg.tsx": {
+    "func-style": {
+      "count": 5
+    },
     "id-length": {
       "count": 16
     },
     "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/components/shapes.test.ts": {
+    "func-style": {
       "count": 1
     }
   },
@@ -110,6 +165,9 @@
     }
   },
   "src/components/useMapView.ts": {
+    "func-style": {
+      "count": 8
+    },
     "id-denylist": {
       "count": 1
     },
@@ -123,6 +181,9 @@
     }
   },
   "src/format/units.ts": {
+    "func-style": {
+      "count": 1
+    },
     "id-length": {
       "count": 3
     }
@@ -141,6 +202,9 @@
     }
   },
   "src/game/animTestKit.ts": {
+    "func-style": {
+      "count": 10
+    },
     "id-length": {
       "count": 3
     },
@@ -149,6 +213,9 @@
     }
   },
   "src/game/animation.test.ts": {
+    "func-style": {
+      "count": 6
+    },
     "id-length": {
       "count": 6
     }
@@ -161,8 +228,18 @@
       "count": 2
     }
   },
+  "src/game/animator.test.ts": {
+    "func-style": {
+      "count": 5
+    }
+  },
   "src/game/control/ActionBar.tsx": {
     "id-length": {
+      "count": 1
+    }
+  },
+  "src/game/control/ControlHud.tsx": {
+    "func-style": {
       "count": 1
     }
   },
@@ -176,6 +253,11 @@
   },
   "src/game/control/MoveAction.tsx": {
     "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/game/control/UnitFrame.test.ts": {
+    "func-style": {
       "count": 1
     }
   },
@@ -198,6 +280,9 @@
     }
   },
   "src/game/control/useMoveMode.ts": {
+    "func-style": {
+      "count": 3
+    },
     "id-length": {
       "count": 6
     }
@@ -230,7 +315,15 @@
       "count": 1
     }
   },
+  "src/inspector/StairsInspector.test.tsx": {
+    "func-style": {
+      "count": 3
+    }
+  },
   "src/inspector/cellFacts.test.ts": {
+    "func-style": {
+      "count": 2
+    },
     "id-length": {
       "count": 3
     }
@@ -241,11 +334,17 @@
     }
   },
   "src/inspector/facts.test.ts": {
+    "func-style": {
+      "count": 1
+    },
     "id-length": {
       "count": 11
     }
   },
   "src/inspector/facts.ts": {
+    "func-style": {
+      "count": 1
+    },
     "id-length": {
       "count": 8
     },
@@ -254,51 +353,111 @@
     }
   },
   "src/inspector/useSelection.ts": {
+    "func-style": {
+      "count": 2
+    },
     "id-length": {
       "count": 3
     }
   },
+  "src/layout/AreaScreen.test.tsx": {
+    "func-style": {
+      "count": 2
+    }
+  },
+  "src/layout/AreaScreen.tsx": {
+    "func-style": {
+      "count": 1
+    }
+  },
+  "src/layout/Layout.tsx": {
+    "func-style": {
+      "count": 1
+    }
+  },
   "src/layout/Splitter.tsx": {
+    "func-style": {
+      "count": 3
+    },
     "id-length": {
       "count": 5
     }
   },
+  "src/layout/layoutStore.test.tsx": {
+    "func-style": {
+      "count": 1
+    }
+  },
+  "src/layout/layoutStore.ts": {
+    "func-style": {
+      "count": 2
+    }
+  },
+  "src/layout/useNarrow.ts": {
+    "func-style": {
+      "count": 1
+    }
+  },
   "src/log/ClientTab.test.tsx": {
+    "func-style": {
+      "count": 1
+    },
     "id-length": {
       "count": 2
     }
   },
   "src/log/ClientTab.tsx": {
+    "func-style": {
+      "count": 1
+    },
     "id-length": {
       "count": 3
     }
   },
   "src/log/LogEntryItem.tsx": {
+    "func-style": {
+      "count": 2
+    },
     "id-length": {
       "count": 8
     }
   },
   "src/log/LogPanel.test.tsx": {
+    "func-style": {
+      "count": 3
+    },
     "id-length": {
       "count": 1
     }
   },
   "src/log/LogPanel.tsx": {
+    "func-style": {
+      "count": 2
+    },
     "id-length": {
       "count": 1
     }
   },
   "src/log/LogPanel.window.test.tsx": {
+    "func-style": {
+      "count": 1
+    },
     "id-length": {
       "count": 1
     }
   },
   "src/log/Messages.test.tsx": {
+    "func-style": {
+      "count": 2
+    },
     "id-length": {
       "count": 1
     }
   },
   "src/log/MessagesTab.tsx": {
+    "func-style": {
+      "count": 2
+    },
     "id-length": {
       "count": 2
     }
@@ -306,6 +465,11 @@
   "src/log/clientMessages.test.ts": {
     "id-length": {
       "count": 1
+    }
+  },
+  "src/log/clientMessages.ts": {
+    "func-style": {
+      "count": 2
     }
   },
   "src/log/format.ts": {
@@ -317,21 +481,33 @@
     }
   },
   "src/log/logIndex.test.ts": {
+    "func-style": {
+      "count": 2
+    },
     "id-length": {
       "count": 2
     }
   },
   "src/log/logIndex.ts": {
+    "func-style": {
+      "count": 3
+    },
     "id-length": {
       "count": 2
     }
   },
   "src/log/logStore.live.test.ts": {
+    "func-style": {
+      "count": 4
+    },
     "id-length": {
       "count": 7
     }
   },
   "src/log/logStore.test.ts": {
+    "func-style": {
+      "count": 3
+    },
     "id-length": {
       "count": 2
     }
@@ -341,17 +517,31 @@
       "count": 1
     }
   },
+  "src/log/useLogScroll.ts": {
+    "func-style": {
+      "count": 2
+    }
+  },
   "src/prefs/MessagesPreferences.tsx": {
+    "func-style": {
+      "count": 1
+    },
     "id-length": {
       "count": 5
     }
   },
   "src/prefs/PreferencesPage.test.tsx": {
+    "func-style": {
+      "count": 2
+    },
     "id-length": {
       "count": 2
     }
   },
   "src/prefs/PreferencesPage.tsx": {
+    "func-style": {
+      "count": 2
+    },
     "id-length": {
       "count": 7
     },
@@ -365,11 +555,17 @@
     }
   },
   "src/prefs/messages.test.ts": {
+    "func-style": {
+      "count": 1
+    },
     "id-length": {
       "count": 7
     }
   },
   "src/prefs/messages.ts": {
+    "func-style": {
+      "count": 1
+    },
     "id-length": {
       "count": 2
     }
@@ -380,21 +576,33 @@
     }
   },
   "src/replay/loader.test.ts": {
+    "func-style": {
+      "count": 4
+    },
     "id-length": {
       "count": 4
     }
   },
   "src/replay/player.test.ts": {
+    "func-style": {
+      "count": 3
+    },
     "id-length": {
       "count": 3
     }
   },
   "src/replay/player.ts": {
+    "func-style": {
+      "count": 2
+    },
     "id-length": {
       "count": 3
     }
   },
   "src/replay/replay.test.ts": {
+    "func-style": {
+      "count": 5
+    },
     "id-length": {
       "count": 4
     }
@@ -404,7 +612,15 @@
       "count": 6
     }
   },
+  "src/replay/throwFixture.ts": {
+    "func-style": {
+      "count": 6
+    }
+  },
   "src/resources/cache.test.ts": {
+    "func-style": {
+      "count": 2
+    },
     "id-denylist": {
       "count": 1
     }
@@ -415,6 +631,9 @@
     }
   },
   "src/resources/sync.test.ts": {
+    "func-style": {
+      "count": 6
+    },
     "id-denylist": {
       "count": 1
     },
@@ -427,12 +646,28 @@
       "count": 1
     }
   },
+  "src/resources/worldApi.ts": {
+    "func-style": {
+      "count": 1
+    }
+  },
   "src/sprites/Sprite.test.tsx": {
+    "func-style": {
+      "count": 3
+    },
     "id-length": {
       "count": 9
     }
   },
+  "src/sprites/Sprite.tsx": {
+    "func-style": {
+      "count": 1
+    }
+  },
   "src/sprites/choice.test.ts": {
+    "func-style": {
+      "count": 3
+    },
     "id-length": {
       "count": 2
     }
@@ -445,17 +680,31 @@
       "count": 1
     }
   },
+  "src/sprites/clock.test.ts": {
+    "func-style": {
+      "count": 1
+    }
+  },
   "src/sprites/pick.ts": {
+    "func-style": {
+      "count": 1
+    },
     "id-length": {
       "count": 1
     }
   },
   "src/sprites/stain.test.ts": {
+    "func-style": {
+      "count": 3
+    },
     "id-length": {
       "count": 4
     }
   },
   "src/sprites/stain.ts": {
+    "func-style": {
+      "count": 1
+    },
     "id-length": {
       "count": 8
     }
@@ -483,7 +732,15 @@
       "count": 1
     }
   },
+  "src/tracing/scrub.test.ts": {
+    "func-style": {
+      "count": 1
+    }
+  },
   "src/tracing/sdk.test.ts": {
+    "func-style": {
+      "count": 3
+    },
     "id-length": {
       "count": 3
     }
@@ -494,6 +751,9 @@
     }
   },
   "src/views/AreaListPanel.tsx": {
+    "func-style": {
+      "count": 1
+    },
     "id-length": {
       "count": 8
     },
@@ -502,81 +762,149 @@
     }
   },
   "src/views/AreaListView.test.tsx": {
+    "func-style": {
+      "count": 5
+    },
     "id-length": {
       "count": 3
     }
   },
   "src/views/AreaView.animation.test.tsx": {
+    "func-style": {
+      "count": 7
+    },
     "id-length": {
       "count": 2
     }
   },
+  "src/views/AreaView.control.test.tsx": {
+    "func-style": {
+      "count": 2
+    }
+  },
   "src/views/AreaView.entities.test.tsx": {
+    "func-style": {
+      "count": 3
+    },
     "id-length": {
       "count": 1
     }
   },
   "src/views/AreaView.follow.test.tsx": {
+    "func-style": {
+      "count": 11
+    },
     "id-length": {
       "count": 3
     }
   },
   "src/views/AreaView.log.test.tsx": {
+    "func-style": {
+      "count": 6
+    },
     "id-length": {
       "count": 6
     }
   },
+  "src/views/AreaView.materials.test.tsx": {
+    "func-style": {
+      "count": 2
+    }
+  },
   "src/views/AreaView.move.test.tsx": {
+    "func-style": {
+      "count": 6
+    },
     "id-length": {
       "count": 1
     }
   },
   "src/views/AreaView.replay.test.tsx": {
+    "func-style": {
+      "count": 5
+    },
     "id-length": {
       "count": 2
     }
   },
+  "src/views/AreaView.select.test.tsx": {
+    "func-style": {
+      "count": 2
+    }
+  },
   "src/views/AreaView.test.tsx": {
+    "func-style": {
+      "count": 7
+    },
     "id-length": {
       "count": 6
     }
   },
   "src/views/AreaView.tsx": {
+    "func-style": {
+      "count": 1
+    },
     "id-length": {
       "count": 3
     }
   },
   "src/views/AreaView.wait.test.tsx": {
+    "func-style": {
+      "count": 8
+    },
     "id-length": {
       "count": 7
     }
   },
+  "src/views/GameStatusPanel.tsx": {
+    "func-style": {
+      "count": 1
+    }
+  },
   "src/views/GameView.follow.test.tsx": {
+    "func-style": {
+      "count": 11
+    },
     "id-length": {
       "count": 7
     }
   },
   "src/views/GameView.status.test.tsx": {
+    "func-style": {
+      "count": 1
+    },
     "id-length": {
       "count": 4
     }
   },
   "src/views/GameView.test.tsx": {
+    "func-style": {
+      "count": 1
+    },
     "id-length": {
       "count": 2
     }
   },
   "src/views/GameView.tsx": {
+    "func-style": {
+      "count": 2
+    },
     "id-length": {
       "count": 1
     }
   },
   "src/views/GamesView.test.tsx": {
+    "func-style": {
+      "count": 1
+    },
     "id-length": {
       "count": 2
     }
   },
   "src/views/GamesView.tsx": {
+    "func-style": {
+      "count": 2
+    },
     "id-length": {
       "count": 1
     }
@@ -587,11 +915,17 @@
     }
   },
   "src/views/LoginView.tsx": {
+    "func-style": {
+      "count": 2
+    },
     "id-length": {
       "count": 2
     }
   },
   "src/views/NewGameView.test.tsx": {
+    "func-style": {
+      "count": 5
+    },
     "id-length": {
       "count": 2
     }
@@ -607,13 +941,24 @@
     }
   },
   "src/views/RegisterView.tsx": {
+    "func-style": {
+      "count": 1
+    },
     "id-length": {
       "count": 2
     }
   },
   "src/views/newGameForm.ts": {
+    "func-style": {
+      "count": 1
+    },
     "id-length": {
       "count": 1
+    }
+  },
+  "src/views/useFollowing.test.ts": {
+    "func-style": {
+      "count": 3
     }
   },
   "src/views/useFollowing.ts": {
@@ -625,6 +970,9 @@
     }
   },
   "src/ws/subscriptionsClient.messages.test.ts": {
+    "func-style": {
+      "count": 1
+    },
     "id-length": {
       "count": 1
     }
