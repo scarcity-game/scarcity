@@ -2,8 +2,7 @@
 <!--
   PMD rules for all Java main sources (#105). The build fails on any
   violation. Existing code is baselined in pmd-baseline.properties
-  (class=Rule,Rule): entries may be deleted, never added, without the
-  human's OK (root AGENTS.md, "Conventions").
+  (class=Rule,Rule): entries may be deleted. Entries need the human's OK; epic #615's rules were approved on 2026-12-06.
 -->
 <ruleset name="scarcity"
     xmlns="http://pmd.sourceforge.net/ruleset/2.0.0"
@@ -40,6 +39,31 @@
       <property name="xpath">
         <value><![CDATA[
 //FieldDeclaration[not(pmd-java:modifiers() = 'static')]/VariableDeclarator[@Initializer = true()]/VariableId
+        ]]></value>
+      </property>
+    </properties>
+  </rule>
+  <rule name="StaticMethodOnProjectType" language="java"
+      message="Static method ''{0}'' takes a project type first: move it onto that type, or onto a small object that holds it"
+      class="net.sourceforge.pmd.lang.rule.xpath.XPathRule">
+    <description>A non-private static method whose first parameter is a class of
+      this project belongs on that type (or on a small object holding it):
+      Factions.hostile(map, self, other) becomes factions.hostile(self, other).
+      Exempt: factory methods returning their own declaring type, and main (#615).</description>
+    <priority>3</priority>
+    <properties>
+      <property name="xpath">
+        <value><![CDATA[
+//MethodDeclaration[pmd-java:modifiers() = 'static'][not(pmd-java:modifiers() = 'private')][@Name != 'main']
+  [FormalParameters/FormalParameter[1]/ClassType[not(ClassType)][let $n := @SimpleName return (
+    /CompilationUnit/ImportDeclaration[@ImportedSimpleName = $n][starts-with(@ImportedName, 'com.pessimisticit.scarcity.')]
+    or (starts-with(/CompilationUnit/PackageDeclaration/@Name, 'com.pessimisticit.scarcity')
+      and not(/CompilationUnit/ImportDeclaration[@ImportedSimpleName = $n])
+      and not($n = ('String', 'Object', 'Class', 'Number', 'Integer', 'Long', 'Double', 'Float', 'Short', 'Byte', 'Boolean',
+        'Character', 'CharSequence', 'StringBuilder', 'Throwable', 'Exception', 'RuntimeException', 'Error', 'Iterable',
+        'Comparable', 'Runnable', 'Record', 'Enum', 'Void', 'Math', 'System', 'Thread', 'AutoCloseable'))
+      and not($n = ancestor::*/TypeParameters/TypeParameter/@Name)))]]
+  [not(ClassType/@SimpleName = ../../@SimpleName)]
         ]]></value>
       </property>
     </properties>
