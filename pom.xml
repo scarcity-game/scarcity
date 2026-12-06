@@ -33,7 +33,7 @@
     <!-- false only to regenerate the baseline (config/lint/README.md) -->
     <lint.failOnViolation>true</lint.failOnViolation>
     <!-- copy-paste detection: a duplicate is at least this many tokens -->
-    <lint.cpd.minimumTokens>100</lint.cpd.minimumTokens>
+    <lint.cpd.minimumTokens>75</lint.cpd.minimumTokens>
     <!-- JDBC spans/metrics via datasource-proxy. Not managed by Boot; 2.3.x
          is built against Boot 4.1. -->
     <datasource-micrometer.version>2.3.1</datasource-micrometer.version>
@@ -209,6 +209,10 @@
             <id>lint-cpd</id>
             <phase>verify</phase>
             <goals><goal>cpd-check</goal></goals>
+            <configuration>
+              <!-- CPD's own format (groups of classes), not PMD's baseline -->
+              <excludeFromFailureFile>${lint.dir}/cpd-baseline.properties</excludeFromFailureFile>
+            </configuration>
           </execution>
         </executions>
       </plugin>
