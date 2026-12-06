@@ -156,6 +156,19 @@ function physicalFacts(entity: Resource, cells?: CellLookup): Fact[] {
   return facts;
 }
 
+const ATTRIBUTES = ['level', 'strength', 'dexterity', 'intelligence'] as const;
+
+/** A creature's attributes (plain numbers, like hp) and faction; a key the entity lacks has no row. */
+export function creatureFacts(entity: Resource): Fact[] {
+  const attributes = ATTRIBUTES.filter((key) => entity[key] !== undefined).map((key) => ({
+    label: key,
+    ...plainNumber(entity[key]),
+  }));
+  const faction =
+    entity.faction === undefined ? [] : [{ label: 'faction', value: textOf(entity.faction) }];
+  return [...attributes, ...faction];
+}
+
 /**
  * Where stairs lead: their direction (from the prototype, `stairs-down` or
  * `stairs-up`) and the paired stairs' id, "not made yet" while the level
@@ -180,6 +193,7 @@ export function entityFacts(entity: Resource, cells?: CellLookup, leadsTo?: stri
     ...identityFacts(entity),
     ...stairsFacts(entity, leadsTo),
     ...physicalFacts(entity, cells),
+    ...creatureFacts(entity),
     { label: 'action', ...actionOf(entity) },
     { label: 'controller', value: controllerOf(entity) },
   ];
