@@ -137,8 +137,7 @@ class GameApiTest extends WorldTest {
         assertThat(first.path("kind").asText()).isEqualTo("snapshot");
         assertThat(first.path("generation").path("profile").asText()).isEqualTo("arena");
         assertThat(first.path("generation").path("tessellation").path("type").asText()).isEqualTo("hexagons");
-        assertThat(first.path("draws").path(0).path("for").asText()).isEqualTo("outline.sides");
-        assertThat(first.path("draws").findValuesAsString("for")).contains("den[0].x");
+        assertThat(first.path("draws").isEmpty()).as("no generation draw is logged").isTrue();
     }
 
     @Test

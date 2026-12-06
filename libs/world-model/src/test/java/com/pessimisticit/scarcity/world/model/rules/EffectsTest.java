@@ -6,7 +6,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 
 import com.pessimisticit.scarcity.world.model.ActionSpec;
-import com.pessimisticit.scarcity.world.model.Draw;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.ItemTemplate;
@@ -90,7 +89,7 @@ class EffectsTest {
     void aBreakSettlesRubbleOfItsMassWhereItLanded() {
         FakeContext ctx = ctx(Map.of(), new ScriptedRandom().uniform(0.1));
         BREAK.run(breakPebble(0.5), ctx);
-        assertThat(ctx.draws).containsExactly(new FakeContext.Drawn("break", new Draw.Bernoulli(0.5, 0.1, true)));
+        assertThat(ctx.draws).as("the break draw isn't logged").isEmpty();
         assertThat(ctx.triggered).extracting(EffectCall::type).containsExactly("settle");
         Settle.Params settle = (Settle.Params) ctx.triggered.get(0).params();
         assertThat(settle.at()).isEqualTo(new Position(5.5, 4.0));
@@ -105,7 +104,6 @@ class EffectsTest {
     void noBreakSettlesOnePebbleOfItsMass() {
         FakeContext ctx = ctx(Map.of(), new ScriptedRandom().uniform(0.9));
         BREAK.run(breakPebble(0.5), ctx);
-        assertThat(ctx.draws.get(0).draw()).isEqualTo(new Draw.Bernoulli(0.5, 0.9, false));
         assertThat(ctx.triggered).extracting(EffectCall::type).containsExactly("settle");
         Item pebble = ((Settle.Params) ctx.triggered.get(0).params()).item();
         assertThat(pebble.prototype()).isEqualTo("pebble");

@@ -3,7 +3,6 @@ package com.pessimisticit.scarcity.world.engine;
 import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.JsonNodeFactory;
 import tools.jackson.databind.node.ObjectNode;
-import com.pessimisticit.scarcity.world.model.ActionInProgress;
 import com.pessimisticit.scarcity.world.model.WorldJson;
 import com.pessimisticit.scarcity.world.model.rules.Applied;
 import com.pessimisticit.scarcity.world.model.rules.LogTag;
@@ -90,6 +89,7 @@ public abstract class LogEntry {
         return null;
     }
 
+    /** The draws behind the entry: only an {@code effect}'s strike draws ({@code hit}, {@code damage}) are logged. */
     public List<LoggedDraw> draws() {
         return List.of();
     }
@@ -163,11 +163,6 @@ public abstract class LogEntry {
         return changes.stream()
                 .map(c -> c.version() == null && c.op() != LogChange.Op.DESTROYED ? c.withVersion(version.apply(c.id())) : c)
                 .toList();
-    }
-
-    /** The action as an entry carries it: its draw is in the entry's {@code draws}. */
-    static ActionInProgress logged(ActionInProgress a) {
-        return new ActionInProgress(a.type(), a.params(), a.start(), a.end(), a.timing(), a.seq(), null);
     }
 
     /** An {@link Applied}'s result as an entry carries it, or null when it has none. */

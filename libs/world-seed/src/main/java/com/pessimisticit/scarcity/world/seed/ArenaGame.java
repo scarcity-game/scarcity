@@ -1,7 +1,7 @@
 package com.pessimisticit.scarcity.world.seed;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.pessimisticit.scarcity.world.gen.Recorder;
+import com.pessimisticit.scarcity.world.gen.Chance;
 import com.pessimisticit.scarcity.world.gen.WorldGen;
 import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.Behaviour;
@@ -130,55 +130,51 @@ public final class ArenaGame {
 
     /**
      * A made arena: its resources, each with its id, the room's {@code cells}, and how it was made for the
-     * area's first log entry: {@code generation} ({@code {profile, options, room, tessellation, generator}})
-     * and every draw, in order.
+     * area's first log entry: {@code generation} ({@code {profile, options, room, tessellation, generator}}).
      */
     public record Arena(Game game, Area area, Entity spectator, List<Entity> dens, List<Entity> walls,
-            List<Cell> cells, Map<String, Object> generation, List<Recorder.Named> draws) {
+            List<Cell> cells, Map<String, Object> generation) {
         public Arena {
             dens = List.copyOf(dens);
             walls = List.copyOf(walls);
             cells = List.copyOf(cells);
-            draws = List.copyOf(draws);
         }
     }
 
     /**
      * An arena with {@code options}, made and watched by {@code owner}. {@code rng} draws the room's
      * cells (the hexagons' origin, and the cells' ids), the game's seed ({@code build} the server's git sha),
-     * the dens' spots ({@code den[i].x}, {@code den[i].y}, every spot tried) and the other ids.
+     * the dens' spots (every spot tried) and the other ids.
      *
      * @throws IllegalStateException if a den finds no spot in {@link #DEN_ATTEMPTS}
      */
     public static Arena make(Options options, Owner owner, RandomGenerator rng, String build) {
         Controller watcher = new Controller.User(owner.sub());
         ArenaRoom room = ArenaRoom.make(rng);
-        Recorder recorder = new Recorder(rng);
+        Chance chance = new Chance(rng);
         Position middle = MIDDLE;
-        List<Entity> dens = dens(options, recorder, rng);
+        List<Entity> dens = dens(options, chance, rng);
         String spectatorId = Ids.newId(ResourceKind.ENTITY, rng);
         Entity spectator = TestArea.load(SPECTATOR).withPosition(middle).withController(watcher).withId(spectatorId);
         Game game = new Game("Arena", GameSeed.draw(rng, build)).withFactions(factions(options)).withOwner(owner);
         Area area = new Area("Arena", 0.0, 0, new Turn(spectatorId, watcher, 0.0), List.of());
         List<Entity> walls = room.walls().stream().map(w -> w.<Entity>withId(Ids.newId(ResourceKind.ENTITY, rng)))
                 .toList();
-        List<Recorder.Named> draws = new ArrayList<>(room.draws());
-        draws.addAll(recorder.draws());
         return new Arena(game.withId(Ids.newId(ResourceKind.GAME, rng)),
                 area.withId(Ids.newId(ResourceKind.AREA, rng)), spectator, dens, walls, room.cells(),
-                generation(options), draws);
+                generation(options));
     }
 
     /**
-     * The dens of {@code options}, each at a spot drawn from {@code recorder} ({@link #spot}) apart from the
+     * The dens of {@code options}, each at a spot drawn from {@code chance} ({@link #spot}) apart from the
      * middle's and the others', with an id from {@code rng}.
      */
-    static List<Entity> dens(Options options, Recorder recorder, RandomGenerator rng) {
+    static List<Entity> dens(Options options, Chance chance, RandomGenerator rng) {
         List<Entity> dens = new ArrayList<>();
         List<Position> taken = new ArrayList<>(List.of(MIDDLE));
         for (DenCount count : options.dens()) {
             for (int i = 0; i < count.count(); i++) {
-                Position spot = spot(recorder, dens.size(), taken);
+                Position spot = spot(chance, dens.size(), taken);
                 taken.add(spot);
                 dens.add(den(count.prototype(), spot).withId(Ids.newId(ResourceKind.ENTITY, rng)));
             }
@@ -207,10 +203,10 @@ public final class ArenaGame {
      * A spot within {@link #DEN_REACH} of the middle and at least {@link #DEN_SPACING} from every taken
      * one, tried uniformly in the square round that circle.
      */
-    private static Position spot(Recorder recorder, int index, List<Position> taken) {
+    private static Position spot(Chance chance, int index, List<Position> taken) {
         for (int attempt = 0; attempt < DEN_ATTEMPTS; attempt++) {
-            double x = recorder.uniform("den[" + index + "].x", MIDDLE.x() - DEN_REACH, MIDDLE.x() + DEN_REACH);
-            double y = recorder.uniform("den[" + index + "].y", MIDDLE.y() - DEN_REACH, MIDDLE.y() + DEN_REACH);
+            double x = chance.uniform(MIDDLE.x() - DEN_REACH, MIDDLE.x() + DEN_REACH);
+            double y = chance.uniform(MIDDLE.y() - DEN_REACH, MIDDLE.y() + DEN_REACH);
             Position spot = new Position(x, y);
             boolean inside = Math.hypot(MIDDLE.x() - x, MIDDLE.y() - y) <= DEN_REACH;
             if (inside && taken.stream().allMatch(p -> Math.hypot(p.x() - x, p.y() - y) >= DEN_SPACING)) {

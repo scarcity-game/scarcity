@@ -11,22 +11,20 @@ import java.util.List;
  * A {@code snapshot} (docs/log.md, "Snapshots and pruning"): the area and every entity, item and cell, with their
  * current versions. The caller writes one first when one is due, and gives the engine {@code seq + 1} as its next seq.
  * The first snapshot of an area that generation made also has its {@code generation} ({@code tessellation} and
- * {@code generator}) and every draw that made it.
+ * {@code generator}); the draws that made it are not logged.
  */
 public final class SnapshotEntry extends LogEntry {
 
     private final List<LogChange> changes;
-    private final List<LoggedDraw> draws;
     private final ObjectNode generation;
 
     public SnapshotEntry(long seq, AreaSnapshot snapshot) {
-        this(seq, snapshot, null, List.of());
+        this(seq, snapshot, null);
     }
 
-    public SnapshotEntry(long seq, AreaSnapshot snapshot, ObjectNode generation, List<LoggedDraw> draws) {
+    public SnapshotEntry(long seq, AreaSnapshot snapshot, ObjectNode generation) {
         super(new Head(seq, snapshot.area().time(), null, seq), MessageType.SNAPSHOT.tag());
         this.changes = List.copyOf(changesOf(snapshot));
-        this.draws = List.copyOf(draws);
         this.generation = copy(generation);
     }
 
@@ -52,11 +50,6 @@ public final class SnapshotEntry extends LogEntry {
     @Override
     public List<LogChange> changes() {
         return changes;
-    }
-
-    @Override
-    public List<LoggedDraw> draws() {
-        return draws;
     }
 
     /** The generation that made the area, on its first snapshot; else null. */

@@ -1,6 +1,6 @@
 package com.pessimisticit.scarcity.world.seed;
 
-import com.pessimisticit.scarcity.world.gen.Recorder;
+import com.pessimisticit.scarcity.world.gen.Chance;
 import com.pessimisticit.scarcity.world.gen.WorldGen;
 
 /**
@@ -83,7 +83,7 @@ public record LevelShape(double width, double height, double cellSide) {
      * wants small quick levels (services/world's {@code world.levels}). The widths and heights are the
      * gaussians of {@link #WIDTH_MEAN} and {@link #HEIGHT_MEAN}, each mean held inside the range, truncated
      * to [min, max); the side is the gaussian of {@link #SIDE_MEAN} and {@link #SIDE_SD} truncated to
-     * [{@code sideMin}, {@code sideMax}) times the least side. Every draw is still recorded.
+     * [{@code sideMin}, {@code sideMax}) times the least side.
      */
     public record Ranges(double minWidth, double maxWidth, double minHeight, double maxHeight, double sideMin,
             double sideMax) {
@@ -100,19 +100,18 @@ public record LevelShape(double width, double height, double cellSide) {
         }
     }
 
-    /** The width, height and cell side of a level for a passer of {@code passerRadius}, each drawn and recorded. */
-    static LevelShape draw(Recorder recorder, double passerRadius, Ranges ranges) {
-        double width = centred(recorder, "level.width", WIDTH_MEAN, WIDTH_SD, ranges.minWidth(), ranges.maxWidth());
-        double height = centred(recorder, "level.height", HEIGHT_MEAN, HEIGHT_SD, ranges.minHeight(),
-                ranges.maxHeight());
+    /** The width, height and cell side of a level for a passer of {@code passerRadius}, each drawn. */
+    static LevelShape draw(Chance chance, double passerRadius, Ranges ranges) {
+        double width = centred(chance, WIDTH_MEAN, WIDTH_SD, ranges.minWidth(), ranges.maxWidth());
+        double height = centred(chance, HEIGHT_MEAN, HEIGHT_SD, ranges.minHeight(), ranges.maxHeight());
         double least = WorldGen.cellSize(passerRadius);
-        double side = recorder.truncatedGaussian("level.cellSide", SIDE_MEAN * least, SIDE_SD * least,
+        double side = chance.truncatedGaussian(SIDE_MEAN * least, SIDE_SD * least,
                 ranges.sideMin() * least, ranges.sideMax() * least);
         return new LevelShape(width, height, side);
     }
 
     /** A gaussian of {@code mean}, held inside [min, max] so a narrow range is still quick to draw, truncated to it. */
-    private static double centred(Recorder recorder, String name, double mean, double sd, double min, double max) {
-        return recorder.truncatedGaussian(name, Math.clamp(mean, min, max), sd, min, max);
+    private static double centred(Chance chance, double mean, double sd, double min, double max) {
+        return chance.truncatedGaussian(Math.clamp(mean, min, max), sd, min, max);
     }
 }

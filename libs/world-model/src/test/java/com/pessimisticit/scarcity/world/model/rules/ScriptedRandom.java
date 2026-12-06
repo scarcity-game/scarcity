@@ -29,6 +29,11 @@ final class ScriptedRandom implements RandomGenerator {
         return this;
     }
 
+    /** How many scripted values were not drawn: 0 when the code under test took every one. */
+    int left() {
+        return uniforms.size() + normals.size();
+    }
+
     @Override
     public double nextDouble() {
         return next(uniforms, "uniform");

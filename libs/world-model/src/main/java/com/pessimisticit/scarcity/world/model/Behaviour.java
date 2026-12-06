@@ -24,13 +24,14 @@ import java.util.random.RandomGenerator;
 public sealed interface Behaviour permits Behaviour.Repeat, Behaviour.Random {
 
     /**
-     * The next action to start. Whether its type is in the entity's
-     * {@code actions} and its params are valid is the catalogue's check.
+     * The next action to start; a random pick's draw is not logged. Whether
+     * its type is in the entity's {@code actions} and its params are valid
+     * is the catalogue's check.
      *
      * @throws InvalidAction if this behaviour can't pick (a random one with
      *     no choices, or a weight that isn't positive and finite)
      */
-    Pick next(RandomGenerator rng);
+    ActionSpec next(RandomGenerator rng);
 
     /**
      * Every action this behaviour may pick. The engine checks them all
@@ -39,13 +40,6 @@ public sealed interface Behaviour permits Behaviour.Repeat, Behaviour.Random {
      */
     List<ActionSpec> options();
 
-    /** A behaviour's choice; {@code draw} is the random pick, null when there was none. */
-    record Pick(ActionSpec actionSpec, Draw draw) {
-        public Pick {
-            Check.required(actionSpec, "action");
-        }
-    }
-
     /** The same action every time; no draw. */
     record Repeat(@JsonProperty(required = true) ActionSpec actionSpec) implements Behaviour {
         public Repeat {
@@ -53,8 +47,8 @@ public sealed interface Behaviour permits Behaviour.Repeat, Behaviour.Random {
         }
 
         @Override
-        public Pick next(RandomGenerator rng) {
-            return new Pick(actionSpec, null);
+        public ActionSpec next(RandomGenerator rng) {
+            return actionSpec;
         }
 
         @Override
@@ -70,14 +64,14 @@ public sealed interface Behaviour permits Behaviour.Repeat, Behaviour.Random {
         }
 
         @Override
-        public Pick next(RandomGenerator rng) {
-            Draw.Categorical draw;
+        public ActionSpec next(RandomGenerator rng) {
+            int index;
             try {
-                draw = Draws.categorical(rng, choices.stream().map(Choice::weight).toList());
+                index = Draws.categorical(rng, choices.stream().map(Choice::weight).toList()).value();
             } catch (IllegalArgumentException e) {
                 throw new InvalidAction("random behaviour: " + e.getMessage(), e);
             }
-            return new Pick(choices.get(draw.value()).actionSpec(), draw);
+            return choices.get(index).actionSpec();
         }
 
         @Override

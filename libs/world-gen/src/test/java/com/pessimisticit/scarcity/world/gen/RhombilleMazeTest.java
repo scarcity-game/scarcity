@@ -12,9 +12,4 @@ class RhombilleMazeTest extends MazeLevelContract {
     int maxWalls() {
         return 320;
     }
-
-    @Override
-    String firstDraw() {
-        return "rhombille.origin.x";
-    }
 }

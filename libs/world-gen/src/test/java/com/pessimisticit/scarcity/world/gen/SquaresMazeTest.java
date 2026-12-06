@@ -6,9 +6,4 @@ class SquaresMazeTest extends MazeLevelContract {
     SquaresMazeTest() {
         super(new Tessellation.Squares());
     }
-
-    @Override
-    String firstDraw() {
-        return "maze.start";
-    }
 }

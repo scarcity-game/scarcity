@@ -37,7 +37,7 @@ class BleedTest {
         Bleed.INSTANCE.run(hit(4.0, 0.2), ctx);
         assertThat(ctx.result).isEqualTo(new Bleed.Clean(0.25));
         assertThat(ctx.created).isEmpty();
-        assertThat(ctx.draws).extracting(FakeContext.Drawn::forWhat).containsExactly("threshold");
+        assertThat(ctx.draws).as("bleed draws aren't logged").isEmpty();
     }
 
     @Test
@@ -53,8 +53,7 @@ class BleedTest {
         assertThat(blood.position().x()).isCloseTo(5.25 + 0.4, within(1e-9));
         assertThat(blood.position().y()).isCloseTo(4.0, within(1e-9));
         assertThat(blood.radius()).isCloseTo(0.25 * 0.5, within(1e-9));
-        assertThat(ctx.draws).extracting(FakeContext.Drawn::forWhat)
-                .containsExactly("threshold", "direction", "distance", "radius", "wait");
+        assertThat(ctx.draws).as("bleed draws aren't logged").isEmpty();
         assertThat(ctx.started).extracting(FakeContext.Started::id).containsExactly(BLOOD);
     }
 

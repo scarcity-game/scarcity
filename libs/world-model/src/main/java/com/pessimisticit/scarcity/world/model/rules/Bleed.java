@@ -100,15 +100,15 @@ public final class Bleed implements Effect<Bleed.Params> {
             ctx.result(new Skipped(target == null ? "gone" : "no blood"));
             return;
         }
-        double threshold = ctx.draw("threshold", Draws.gaussian(ctx.random(), THRESHOLD_MEAN, THRESHOLD_SD)).value();
+        double threshold = Draws.gaussian(ctx.random(), THRESHOLD_MEAN, THRESHOLD_SD).value();
         if (params.fraction() <= threshold) {
             ctx.result(new Clean(threshold));
             return;
         }
         double gap = params.fraction() - threshold;
         Spray spray = spray(ctx, creature, params, gap);
-        double radius = ctx.draw("radius", Draws.vary(ctx.random(),
-                creature.radius() * (SIZE_BASE + SIZE_GROWTH * gap), Draws.VARIATION)).value();
+        double radius = Draws.vary(ctx.random(), creature.radius() * (SIZE_BASE + SIZE_GROWTH * gap),
+                Draws.VARIATION).value();
         BloodColor color = creature.bloodColor().orElseThrow();
         String blood = ctx.create(ctx.areaId(), Stain.at(Stain.BLOOD, color, spray.at(), radius, spray.direction(), spray.wall()));
         double lasts = Ageing.of(Stain.BLOOD).map(a -> Age.start(ctx, blood, a)).orElse(0.0);
@@ -120,8 +120,7 @@ public final class Bleed implements Effect<Bleed.Params> {
         Position centre = target.position();
         double direction = aim(ctx, params.from(), centre);
         double mean = REACH * gap;
-        double distance = ctx.draw("distance", Draws.truncatedGaussian(
-                ctx.random(), mean, REACH_SD * mean, 0.0, 2.0 * mean)).value();
+        double distance = Draws.truncatedGaussian(ctx.random(), mean, REACH_SD * mean, 0.0, 2.0 * mean).value();
         double dx = Math.cos(direction);
         double dy = Math.sin(direction);
         Position edge = RayCast.along(centre, dx, dy, target.radius());
@@ -137,9 +136,9 @@ public final class Bleed implements Effect<Bleed.Params> {
     /** The spray's direction: a gaussian about the line from {@code from} through the target, or uniform. */
     private static double aim(EffectContext ctx, Position from, Position centre) {
         if (from.equals(centre)) {
-            return ctx.draw("direction", Draws.uniform(ctx.random(), -Math.PI, Math.PI)).value();
+            return Draws.uniform(ctx.random(), -Math.PI, Math.PI).value();
         }
         double line = Math.atan2(centre.y() - from.y(), centre.x() - from.x());
-        return ctx.draw("direction", Draws.gaussian(ctx.random(), line, SPRAY_SD)).value();
+        return Draws.gaussian(ctx.random(), line, SPRAY_SD).value();
     }
 }

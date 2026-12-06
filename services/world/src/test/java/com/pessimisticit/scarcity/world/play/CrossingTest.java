@@ -19,7 +19,6 @@ import com.pessimisticit.scarcity.world.model.Placeholder;
 import com.pessimisticit.scarcity.world.model.Stairs;
 import com.pessimisticit.scarcity.world.seed.Levels;
 import com.pessimisticit.scarcity.world.seed.WorldIds;
-import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 /** Taking stairs makes the level below, then carries the traveller there and back (#168). */
@@ -115,9 +114,8 @@ class CrossingTest extends WorldTest {
         var first = entries.get(0);
         assertThat(first.path("seq").asLong()).isEqualTo(1L);
         assertThat(first.path("kind").asText()).isEqualTo("snapshot");
-        // The level's strategy is its first draw (#312): squares with rooms, a tiling with caves, or
-        // squares or rhombille with a maze (#422); its wall material the second, then its size, cell
-        // side (#395), outline and openness.
+        // How it was made (#312, #387, #395, #422): its strategy's tiling and generator, and its outline; the
+        // draws that made it are not logged (#515).
         String way = first.path("generation").path("tessellation").path("type").asText();
         String generator = first.path("generation").path("generator").path("type").asText();
         assertThat(Levels.STRATEGIES).as("the tiling and generator are a strategy")
@@ -125,39 +123,9 @@ class CrossingTest extends WorldTest {
         if (!generator.equals("maze")) {
             assertThat(generator).isEqualTo(way.equals("squares") ? "rooms-and-corridors" : "cave");
         }
-        var draws = first.path("draws");
-        assertThat(draws.get(0).path("for").asText()).isEqualTo("level.strategy");
-        assertThat(draws.get(1).path("for").asText()).isEqualTo("level.material");
-        assertThat(draws.get(2).path("for").asText()).isEqualTo("level.width");
-        assertThat(draws.get(3).path("for").asText()).isEqualTo("level.height");
-        assertThat(draws.get(4).path("for").asText()).isEqualTo("level.cellSide");
-        // Its outline (#387), then its openness, a Voronoi level's relaxation rounds (#424), then the
-        // outline's own draws (a polygon's sides, a star's vertices), then the layout's.
-        assertThat(draws.get(5).path("for").asText()).isEqualTo("level.outline");
-        assertThat(draws.get(6).path("for").asText())
-                .isEqualTo(generator.equals("maze") ? "level.openness.loops"
-                        : way.equals("squares") ? "level.openness.roomSides" : "level.openness.fill");
-        int layout = 7;
-        if (way.equals("voronoi")) {
-            assertThat(draws.get(layout).path("for").asText()).isEqualTo("level.relaxations");
-            assertThat(first.path("generation").path("tessellation").path("params").path("relaxations").asInt())
-                    .isEqualTo(draws.get(layout).path("value").asInt());
-            layout++;
-        }
         String outline = first.path("generation").path("outline").path("type").asText();
         assertThat(outline).isIn("polygon", "star");
-        assertThat(draws.get(layout).path("for").asText())
-                .isEqualTo(outline.equals("star") ? "outline.vertices" : "outline.sides");
-        while (draws.get(layout).path("for").asText().startsWith("outline.")) {
-            layout++;
-        }
-        // A maze on squares draws its start first; on rhombille, the lattice's origin as a cave does.
-        assertThat(draws.get(layout).path("for").asText()).isEqualTo(generator.equals("maze") && way.equals("squares")
-                ? "maze.start" : Map.of("squares", "rooms", "voronoi",
-                "voronoi.site[0].x", "penrose", "penrose.offset[0]", "hexagons", "hexagons.origin.x", "rhombille",
-                "rhombille.origin.x").get(way));
-        assertThat(draws.get(draws.size() - 1).path("for").asText()).isEqualTo("mouse.intelligence");
-        assertThat(draws.get(0).has("dist")).isTrue();
+        assertThat(first.path("draws").isEmpty()).as("no generation draw is logged").isTrue();
         assertThat(first.path("changes").toString()).as("the placeholder is in it").contains("placeholder");
         assertThat(entries.get(1).path("kind").asText()).as("the warm-up follows, with no second snapshot")
                 .isNotEqualTo("snapshot");

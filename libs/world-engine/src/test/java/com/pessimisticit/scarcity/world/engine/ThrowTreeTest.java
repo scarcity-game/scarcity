@@ -26,7 +26,7 @@ class ThrowTreeTest {
                 .put(PILLAR, Room.pillar())
                 .put(ORBITER, Room.orbiter())
                 .put(RAT, Room.rat(Room.repeatWait(1.0)).withAction(new ActionInProgress("wait",
-                        Room.object("{\"duration\":1.0}"), 10.0, 11.0, Timing.NONE, 15L, null)))
+                        Room.object("{\"duration\":1.0}"), 10.0, 11.0, Timing.NONE, 15L)))
                 .logFrom(20, Map.of(15L, 15L));
     }
 
@@ -64,12 +64,8 @@ class ThrowTreeTest {
         assertThat(r.log().get(7).root()).isEqualTo(15);
         assertThat(rng.exhausted()).isTrue();
 
-        assertThat(r.log().get(2).draws()).containsExactly(
-                new LoggedDraw("scatter", new Draw.Gaussian(0.0, 0.1, null, 0.0)), new LoggedDraw("mass", varied(30.0)));
-        assertThat(r.log().get(3).draws()).containsExactly(new LoggedDraw("damage",
-                new Draw.Gaussian(2.0, 0.5, new Draw.Truncate(0.5, 4.0), 2.2)));
-        assertThat(r.log().get(4).draws()).containsExactly(
-                new LoggedDraw("break", new Draw.Bernoulli(0.5, 0.1, true)));
+        assertThat(r.log()).as("only the damage draw is logged").flatExtracting(LogEntry::draws).containsExactly(
+                new LoggedDraw("damage", new Draw.Gaussian(2.0, 0.5, new Draw.Truncate(0.5, 4.0), 2.2)));
         assertThat(r.area().time()).isEqualTo(12.0);
         assertThat(store.state(PILLAR).hp()).isCloseTo(97.8, within(1e-12));
     }
@@ -153,9 +149,5 @@ class ThrowTreeTest {
             assertThat(item.mass()).isEqualTo(30.0);
         });
         assertThat(Entries.of(r.log(), ActionEntry.class)).noneMatch(e -> e.actionInProgress().type().equals("decay"));
-    }
-
-    private static Draw.Gaussian varied(double value) {
-        return new Draw.Gaussian(value, 0.05 * value, new Draw.Truncate(Double.MIN_VALUE, 2 * value), value);
     }
 }

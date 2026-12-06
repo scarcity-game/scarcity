@@ -15,16 +15,18 @@ class OpenGeneratorTest {
 
     @Test
     void everyCellButTheBordersIsOpenAndNothingIsDrawn() {
-        Recorder recorder = new Recorder(new SplittableRandom(3));
-        CellGraph graph = new Tessellation.Hexagons().make(SIDE, SIDE, WorldGen.cellSize(PASSER), recorder);
-        int before = recorder.draws().size();
-        Plan plan = new OpenGenerator().generate(graph, recorder, PASSER + WorldGen.MARGIN);
+        SplittableRandom rng = new SplittableRandom(3);
+        Chance chance = new Chance(rng);
+        CellGraph graph = new Tessellation.Hexagons().make(SIDE, SIDE, WorldGen.cellSize(PASSER), chance);
+        SplittableRandom untouched = new SplittableRandom(3);
+        new Tessellation.Hexagons().make(SIDE, SIDE, WorldGen.cellSize(PASSER), new Chance(untouched));
+        Plan plan = new OpenGenerator().generate(graph, chance, PASSER + WorldGen.MARGIN);
         BitSet open = plan.open();
 
         for (int c = 0; c < graph.size(); c++) {
             assertThat(open.get(c)).as("cell %d", c).isEqualTo(!graph.onBorder(c));
         }
-        assertThat(recorder.draws()).hasSize(before);
+        assertThat(rng.nextLong()).isEqualTo(untouched.nextLong());
         assertThat(plan.spawns()).isNotEmpty().allMatch(open::get);
     }
 

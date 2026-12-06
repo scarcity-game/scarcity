@@ -6,7 +6,7 @@ import java.util.List;
 
 /**
  * A Voronoi tessellation of the box [0, width] by [0, height] (#234, #312): {@code sites} points
- * drawn uniformly in the box ({@code voronoi.site[i].x}, {@code .y}), then {@code relaxations}
+ * drawn uniformly in the box, then {@code relaxations}
  * rounds of Lloyd relaxation, each moving every site to the centroid of its cell. Few rounds
  * leave cells of very different sizes, many make them even.
  *
@@ -24,29 +24,29 @@ import java.util.List;
  */
 public final class VoronoiGraph extends PolygonGraph {
 
-    public VoronoiGraph(double width, double height, int sites, int relaxations, Recorder recorder) {
-        super(cells(width, height, sites, relaxations, recorder), new Position(0.0, 0.0),
+    public VoronoiGraph(double width, double height, int sites, int relaxations, Chance chance) {
+        super(cells(width, height, sites, relaxations, chance), new Position(0.0, 0.0),
                 new Position(width, height));
     }
 
     /** The cells of the tessellation: the sites drawn, relaxed, then their vertices. */
     private static List<List<Position>> cells(double width, double height, int sites, int relaxations,
-            Recorder recorder) {
+            Chance chance) {
         if (!(width > 0.0) || !(height > 0.0) || sites < 3 || relaxations < 0) {
             throw new IllegalArgumentException("voronoi: need a positive box, 3 or more sites and no negative relaxations");
         }
-        List<Position> points = draw(width, height, sites, recorder);
+        List<Position> points = draw(width, height, sites, chance);
         for (int round = 0; round < relaxations; round++) {
             points = VoronoiCells.clip(width, height, points).stream().map(VoronoiCells::centroid).toList();
         }
         return VoronoiVertices.cells(width, height, points);
     }
 
-    private static List<Position> draw(double width, double height, int sites, Recorder recorder) {
+    private static List<Position> draw(double width, double height, int sites, Chance chance) {
         List<Position> points = new ArrayList<>(sites);
         for (int i = 0; i < sites; i++) {
-            double x = recorder.uniform("voronoi.site[" + i + "].x", 0.0, width);
-            double y = recorder.uniform("voronoi.site[" + i + "].y", 0.0, height);
+            double x = chance.uniform(0.0, width);
+            double y = chance.uniform(0.0, height);
             points.add(new Position(x, y));
         }
         return points;

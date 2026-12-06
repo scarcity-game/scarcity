@@ -30,7 +30,7 @@ public final class OpenGenerator implements Generator {
      * @throws IllegalStateException if the disc's biggest region has fewer than two cells
      */
     @Override
-    public Plan generate(CellGraph graph, Recorder recorder, double need) {
+    public Plan generate(CellGraph graph, Chance chance, double need) {
         BitSet open = new BitSet(graph.size());
         for (int c = 0; c < graph.size(); c++) {
             if (!graph.onBorder(c)) {

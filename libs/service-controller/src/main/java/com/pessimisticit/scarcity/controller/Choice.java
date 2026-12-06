@@ -1,13 +1,10 @@
 package com.pessimisticit.scarcity.controller;
 
 import com.pessimisticit.scarcity.world.model.ActionSpec;
-import com.pessimisticit.scarcity.world.model.Draw;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Faction;
 import com.pessimisticit.scarcity.world.model.Factions;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
-import java.util.Collections;
-import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 
@@ -19,14 +16,13 @@ import java.util.Objects;
  */
 public interface Choice {
 
-    /** The key of its weight in {@code controller.weights}, and its name in the reported draw. */
+    /** The key of its weight in {@code controller.weights}, and its name in {@code reported.choices}. */
     String name();
 
     /**
      * What it would do for the entity now: a feasible plan, or {@link Plan#none} with why not
-     * (the stairs are out of reach, no clear step was found). Either way, with every draw made
-     * while planning. A choice found infeasible is left out of this turn's draw only; it is asked
-     * again on the next turn.
+     * (the stairs are out of reach, no clear step was found). A choice found infeasible is left out
+     * of this turn's draw only; it is asked again on the next turn.
      */
     Plan plan(Situation situation);
 
@@ -49,35 +45,23 @@ public interface Choice {
 
     /**
      * What a choice decided: the action ({@code null}: not feasible now, and {@code reason} says
-     * why), and the draws it made to plan it, by what each was for and in the order made. They go
-     * into the intent's {@code reported}, so the log shows every random outcome.
+     * why). The draws it made to plan it are not reported.
      */
-    record Plan(ActionSpec actionSpec, Map<String, Draw> draws, String reason) {
+    record Plan(ActionSpec actionSpec, String reason) {
         public Plan {
-            draws = Collections.unmodifiableMap(new LinkedHashMap<>(draws));
             if (actionSpec == null) {
                 Objects.requireNonNull(reason, "reason");
             }
         }
 
-        /** A feasible plan with no draws. */
-        public static Plan of(ActionSpec actionSpec) {
-            return of(actionSpec, Map.of());
-        }
-
         /** A feasible plan. */
-        public static Plan of(ActionSpec actionSpec, Map<String, Draw> draws) {
-            return new Plan(Objects.requireNonNull(actionSpec, "actionSpec"), draws, null);
+        public static Plan of(ActionSpec actionSpec) {
+            return new Plan(Objects.requireNonNull(actionSpec, "actionSpec"), null);
         }
 
-        /** Not feasible now, with no draws. */
+        /** Not feasible now. */
         public static Plan none(String reason) {
-            return none(reason, Map.of());
-        }
-
-        /** Not feasible now, after the draws made while looking. */
-        public static Plan none(String reason, Map<String, Draw> draws) {
-            return new Plan(null, draws, reason);
+            return new Plan(null, reason);
         }
 
         /** Whether world should accept it now. */

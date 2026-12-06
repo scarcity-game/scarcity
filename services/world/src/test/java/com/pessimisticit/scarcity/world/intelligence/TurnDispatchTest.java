@@ -42,7 +42,7 @@ class TurnDispatchTest extends WorldTest {
     private static final ConcurrentLinkedQueue<JsonNode> ASKED = new ConcurrentLinkedQueue<>();
     private static final ConcurrentLinkedQueue<String> AUTHORIZATIONS = new ConcurrentLinkedQueue<>();
     private static final String WAIT = "{\"actionSpec\":{\"type\":\"wait\",\"params\":{\"duration\":1.0}},"
-            + "\"reported\":{\"draw\":{\"dist\":\"categorical\",\"weights\":[1.0],\"u\":0.5,\"value\":0}}}";
+            + "\"reported\":{\"choices\":[\"wait\"]}}";
 
     /** The stub's answer to one turn: a status and a body. */
     @FunctionalInterface
@@ -112,11 +112,11 @@ class TurnDispatchTest extends WorldTest {
         assertThat(asked.path("cells").isArray()).isTrue();
         // world's own service token, a JWT from the exchange.
         assertThat(AUTHORIZATIONS.peek()).startsWith("Bearer ey");
-        // Logged as the orbital's intent, with its reported draw.
+        // Logged as the orbital's intent, with what it reported.
         JsonNode entry = JSON.readTree(jdbc.queryForObject(
                 "SELECT body::text FROM area_log WHERE area_id = ? AND kind = 'intent'", String.class, WorldIds.AREA));
         assertThat(entry.path("controller").path("principal").asText()).isEqualTo("orbital");
-        assertThat(entry.path("reported").path("draw").path("dist").asText()).isEqualTo("categorical");
+        assertThat(entry.path("reported").path("choices").path(0).asText()).isEqualTo("wait");
         // An intelligence service plays creatures, not characters: nobody acted in the game (#503).
         assertThat(jdbc.queryForList("SELECT last_intent_at FROM area_log_head WHERE area_id = ?", Object.class,
                 WorldIds.AREA)).containsOnlyNulls();

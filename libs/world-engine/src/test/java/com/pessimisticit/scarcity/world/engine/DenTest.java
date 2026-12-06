@@ -34,9 +34,7 @@ class DenTest {
         List<EffectEntry> effects = Entries.of(r.log(), EffectEntry.class);
         assertThat(effects).extracting(e -> e.loggedEffect().type())
                 .containsExactly("spawn-wait", "spawn-make", "create", "spawn-wait");
-        assertThat(effects.get(0).draws()).extracting(LoggedDraw::forWhat).containsExactly("interval");
-        assertThat(effects.get(1).draws()).extracting(LoggedDraw::forWhat).containsExactly("pick", "radius", "spot",
-                "mass", "speed", "level", "strength", "dexterity", "intelligence");
+        assertThat(effects).as("no spawn draw is logged").allMatch(e -> e.draws().isEmpty());
         assertThat(effects.get(0).result().get("interval").asDouble()).isEqualTo(3.0);
 
         List<Entity> mobs = store.entities().values().stream().filter(e -> DEN.equals(e.spawner())).toList();

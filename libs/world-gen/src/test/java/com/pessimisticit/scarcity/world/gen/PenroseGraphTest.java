@@ -29,7 +29,7 @@ class PenroseGraphTest {
     }
 
     private static PenroseGraph graph(long seed) {
-        return new PenroseGraph(W, H, EDGE, new Recorder(new SplittableRandom(seed)));
+        return new PenroseGraph(W, H, EDGE, new Chance(new SplittableRandom(seed)));
     }
 
     private static double area(List<Position> p) {
@@ -86,10 +86,6 @@ class PenroseGraphTest {
 
     @Test
     void theOffsetsAndRotationAreDrawnSoSeedsDiffer() {
-        Recorder recorder = new Recorder(new SplittableRandom(3));
-        new PenroseGraph(W, H, EDGE, recorder);
-        assertThat(recorder.draws()).extracting(Recorder.Named::name).containsExactly("penrose.offset[0]",
-                "penrose.offset[1]", "penrose.offset[2]", "penrose.offset[3]", "penrose.rotation");
         assertThat(graph(3).polygon(0)).isEqualTo(graph(3).polygon(0));
         assertThat(graph(3).polygon(0)).isNotEqualTo(graph(4).polygon(0));
     }

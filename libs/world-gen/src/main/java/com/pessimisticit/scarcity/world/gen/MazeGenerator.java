@@ -16,13 +16,13 @@ import java.util.Set;
  * on every tiling and the walls between are one cell thick.
  *
  * <p>The tree is a <b>recursive backtracker</b> (long winding passages): from a drawn chamber
- * ({@code maze.start}) of the biggest group of chambers joined by doors, go on to a drawn
- * chamber next to the current one not yet visited ({@code maze.step[i]}, drawn only when there
+ * of the biggest group of chambers joined by doors, go on to a drawn
+ * chamber next to the current one not yet visited (drawn only when there
  * are two or more), opening the doors between; where there is none, go back. Then each pair of
  * neighbouring visited chambers that the tree didn't join has its doors opened with probability
- * {@code loops} ({@code maze.loop[a,b]}), which adds loops and leaves fewer dead ends. Passages
+ * {@code loops}, which adds loops and leaves fewer dead ends. Passages
  * too narrow for a disc of radius {@code need} are widened ({@link Passages}), as for caves, and
- * the stairs and spawns go where a cave's do ({@link Placement}; {@code maze.stairsUp}): the stairs
+ * the stairs and spawns go where a cave's do ({@link Placement}): the stairs
  * down at the far end of the maze from the stairs up.
  */
 public final class MazeGenerator implements Generator {
@@ -75,19 +75,19 @@ public final class MazeGenerator implements Generator {
     }
 
     @Override
-    public Plan generate(CellGraph graph, Recorder recorder, double need) {
+    public Plan generate(CellGraph graph, Chance chance, double need) {
         Chambers chambers = new Chambers(graph, settings.chamber() * Chambers.meanSide(graph));
         if (chambers.size() < 2) {
             throw new IllegalStateException("maze: " + chambers.size() + " chamber(s) fit; the area is too small");
         }
-        BitSet open = carve(chambers, recorder);
+        BitSet open = carve(chambers, chance);
         BitSet region = Passages.widen(graph, open, need, roomiest(graph, chambers, open));
         Placement placement = new Placement(graph, open, region);
         if (!placement.fits()) {
             throw new IllegalStateException("maze: no room for two stairs " + CaveGenerator.STAIRS_CLEAR
                     + " m from every wall; the chambers are too small");
         }
-        return placement.place(recorder, "maze.stairsUp");
+        return placement.place(chance);
     }
 
     /**
@@ -106,10 +106,10 @@ public final class MazeGenerator implements Generator {
     }
 
     /** The open cells: the visited chambers' cores, the tree's doors and the loops' doors. */
-    BitSet carve(Chambers chambers, Recorder recorder) {
+    BitSet carve(Chambers chambers, Chance chance) {
         List<Integer> group = biggestGroup(chambers);
-        int start = group.get(recorder.index("maze.start", group.size()));
-        Set<Chambers.Pair> tree = backtrack(chambers, start, recorder);
+        int start = group.get(chance.index(group.size()));
+        Set<Chambers.Pair> tree = backtrack(chambers, start, chance);
         BitSet open = new BitSet();
         for (int k : group) {
             open.or(chambers.core(k));
@@ -120,7 +120,7 @@ public final class MazeGenerator implements Generator {
                 continue;
             }
             if (tree.contains(pair)
-                    || recorder.bernoulli("maze.loop[" + pair.a() + "," + pair.b() + "]", settings.loops())) {
+                    || chance.bernoulli(settings.loops())) {
                 open.or(chambers.doors(pair));
             }
         }
@@ -128,13 +128,12 @@ public final class MazeGenerator implements Generator {
     }
 
     /** The tree's pairs: a recursive backtracker from {@code start}, with an explicit stack. */
-    static Set<Chambers.Pair> backtrack(Chambers chambers, int start, Recorder recorder) {
+    static Set<Chambers.Pair> backtrack(Chambers chambers, int start, Chance chance) {
         Set<Chambers.Pair> tree = new HashSet<>();
         BitSet visited = new BitSet(chambers.size());
         Deque<Integer> stack = new ArrayDeque<>();
         visited.set(start);
         stack.push(start);
-        int step = 0;
         while (!stack.isEmpty()) {
             int current = stack.peek();
             List<Integer> next = chambers.neighbours(current).stream().filter(k -> !visited.get(k)).toList();
@@ -143,7 +142,7 @@ public final class MazeGenerator implements Generator {
                 continue;
             }
             int chosen = next.size() == 1 ? next.getFirst()
-                    : next.get(recorder.index("maze.step[" + step++ + "]", next.size()));
+                    : next.get(chance.index(next.size()));
             tree.add(current < chosen ? new Chambers.Pair(current, chosen) : new Chambers.Pair(chosen, current));
             visited.set(chosen);
             stack.push(chosen);

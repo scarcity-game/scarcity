@@ -53,11 +53,8 @@ class InvalidInputTest {
         entity("""
                 {"resourceKind":"entity","entityKind":"mob","prototype":"o","name":"o","position":{"x":1.0,"y":0.0},"controller":{"kind":"ai"}}""")
                 .hasMessage("Entity at 'controller': kind: unknown Controller 'ai'");
-        entity("""
-                {"resourceKind":"entity","entityKind":"mob","prototype":"o","name":"o","position":{"x":1.0,"y":0.0},
-                 "actionInProgress":{"type":"wait","params":{},"start":0.0,"end":1.0,"timing":"none",
-                           "draw":{"dist":"poisson","value":3}}}""")
-                .hasMessage("Entity at 'actionInProgress.draw': dist: unknown Draw 'poisson'");
+        assertThatThrownBy(() -> WorldJson.fromJson("{\"dist\":\"poisson\",\"value\":3}", Draw.class))
+                .isInstanceOf(WorldJsonException.class).hasMessageContaining("dist: unknown Draw 'poisson'");
     }
 
     @Test

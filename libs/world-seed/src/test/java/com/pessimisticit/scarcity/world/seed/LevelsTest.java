@@ -3,9 +3,10 @@ package com.pessimisticit.scarcity.world.seed;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 
-import com.pessimisticit.scarcity.world.gen.Recorder;
+import com.pessimisticit.scarcity.world.gen.Chance;
+import com.pessimisticit.scarcity.world.gen.MaterialDraws;
 import com.pessimisticit.scarcity.world.model.Attributes;
-import com.pessimisticit.scarcity.world.model.Draw;
+import com.pessimisticit.scarcity.world.model.Draws;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.GameSeed;
 import com.pessimisticit.scarcity.world.model.MaterialPatterns;
@@ -13,7 +14,6 @@ import com.pessimisticit.scarcity.world.model.Material;
 import com.pessimisticit.scarcity.world.model.Materials;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Prototypes;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -55,21 +55,14 @@ class LevelsTest {
     }
 
     @Test
-    void aLevelIsAFunctionOfItsDrawsAndRecordsThemAll() {
+    void aLevelIsAFunctionOfItsDraws() {
         Levels.Level a = Levels.make(3, new SplittableRandom(7));
         Levels.Level b = Levels.make(3, new SplittableRandom(7));
 
         assertThat(a.walls()).usingRecursiveFieldByFieldElementComparator().isEqualTo(b.walls());
-        assertThat(a.draws()).isEqualTo(b.draws());
         assertThat(a.up()).isEqualTo(b.up());
         assertThat(a.mouse()).isEqualTo(b.mouse());
         assertThat(a.material()).isEqualTo(b.material());
-        assertThat(a.draws()).extracting(Recorder.Named::name).startsWith("level.strategy", "level.material");
-        assertThat(a.draws()).extracting(Recorder.Named::name).last().isEqualTo("mouse.intelligence");
-        assertThat(a.draws()).extracting(Recorder.Named::name).containsSubsequence("mouse.spawn", "mouse.radius",
-                "mouse.mass", "mouse.speed", "stairs.up.mass", "stairs.down.mass",
-                "mouse.level", "mouse.strength", "mouse.dexterity", "mouse.intelligence");
-        assertThat(a.draws()).extracting(Recorder.Named::name).doesNotHaveDuplicates();
     }
 
     @Test
@@ -77,19 +70,13 @@ class LevelsTest {
         Set<Object> seen = new HashSet<>();
         for (int seed = 0; seed < 40; seed++) {
             Levels.Level level = Levels.make(0, new SplittableRandom(seed), SMALL);
-            Draw.Categorical strategy = (Draw.Categorical) level.draws().getFirst().draw();
-            assertThat(strategy.weights()).isEqualTo(Levels.STRATEGY_WEIGHTS);
-            String way = Levels.STRATEGIES.get(strategy.value());
+            String way = Levels.STRATEGIES.get(
+                    Draws.categorical(new SplittableRandom(seed), Levels.STRATEGY_WEIGHTS).value());
             seen.add(way);
             boolean maze = way.endsWith("-maze");
             assertThat(level.tessellation().get("type")).isEqualTo(way.replace("-maze", ""));
             assertThat(level.generator().get("type"))
                     .isEqualTo(maze ? "maze" : way.equals("squares") ? "rooms-and-corridors" : "cave");
-            String firstLayoutDraw = level.draws().stream().map(Recorder.Named::name)
-                    .filter(n -> !n.startsWith("level.") && !n.startsWith("outline.")).findFirst().orElseThrow();
-            assertThat(firstLayoutDraw).isEqualTo(Map.of("squares", "rooms", "voronoi", "voronoi.site[0].x",
-                    "penrose", "penrose.offset[0]", "hexagons", "hexagons.origin.x", "rhombille", "rhombille.origin.x",
-                    "squares-maze", "maze.start", "rhombille-maze", "rhombille.origin.x").get(way));
             assertThat(level.tessellation().get("params")).asInstanceOf(InstanceOfAssertFactories.MAP).isNotEmpty();
             assertThat(level.generator().get("params")).asInstanceOf(InstanceOfAssertFactories.MAP).isNotEmpty();
         }
@@ -102,43 +89,38 @@ class LevelsTest {
         Set<Object> rounds = new HashSet<>();
         for (int seed = 0; seed < 60; seed++) {
             Levels.Level level = Levels.make(0, new SplittableRandom(seed), SMALL);
-            Map<String, Draw> byName = drawsByName(level);
+            Map<?, ?> params = (Map<?, ?>) level.tessellation().get("params");
             if (!"voronoi".equals(level.tessellation().get("type"))) {
-                assertThat(byName).doesNotContainKey("level.relaxations");
+                assertThat(params.containsKey("relaxations")).isFalse();
                 continue;
             }
-            Draw.Categorical drawn = (Draw.Categorical) byName.get("level.relaxations");
-            assertThat(drawn.weights()).isEqualTo(Levels.RELAXATION_WEIGHTS);
-            assertThat(level.tessellation().get("params")).asInstanceOf(InstanceOfAssertFactories.MAP)
-                    .containsEntry("relaxations", drawn.value());
-            rounds.add(drawn.value());
+            assertThat((int) params.get("relaxations")).isBetween(0, Levels.RELAXATION_WEIGHTS.size() - 1);
+            rounds.add(params.get("relaxations"));
         }
         assertThat(rounds).as("rounds seen over 60 seeds").hasSizeGreaterThan(2);
     }
 
     @Test
-    void theMouseIsAsDrawn() {
+    void theMouseIsVariedAroundItsPrototype() {
+        Entity prototype = Prototypes.get("mouse");
         for (int seed = 0; seed < 50; seed++) {
-            Levels.Level level = Levels.make(0, new SplittableRandom(seed), SMALL);
-            Map<String, Draw> byName = drawsByName(level);
-            Draw.Gaussian radius = (Draw.Gaussian) byName.get("mouse.radius");
-            Draw.Gaussian mass = (Draw.Gaussian) byName.get("mouse.mass");
-            assertThat(level.mouse().radius()).isEqualTo(radius.value()).isPositive();
-            assertThat(level.mouse().mass()).isEqualTo(mass.value()).isPositive();
-            Draw.Gaussian speed = (Draw.Gaussian) byName.get("mouse.speed");
-            assertThat(level.mouse().speed()).isEqualTo(speed.value()).isPositive();
-            assertThat(speed.mean()).isEqualTo(0.5);
-            assertThat(radius.mean()).isEqualTo(0.04);
-            assertThat(mass.mean()).isEqualTo(20.0);
-            assertThat(radius.sd()).isCloseTo(0.002, within(1e-15));
-            assertThat(level.mouse().faction()).isEqualTo("vermin");
-            Draw.Gaussian strength = (Draw.Gaussian) byName.get("mouse.strength");
-            assertThat(strength.mean()).isEqualTo(0.5);
-            assertThat(level.mouse().attributes()).isEqualTo(new Attributes(
-                    ((Draw.Gaussian) byName.get("mouse.level")).value(), strength.value(),
-                    ((Draw.Gaussian) byName.get("mouse.dexterity")).value(),
-                    ((Draw.Gaussian) byName.get("mouse.intelligence")).value()));
+            Entity mouse = Levels.make(0, new SplittableRandom(seed), SMALL).mouse();
+            assertVaried(mouse.radius(), prototype.radius());
+            assertVaried(mouse.mass(), prototype.mass());
+            assertVaried(mouse.speed(), prototype.speed());
+            assertThat(mouse.faction()).isEqualTo("vermin");
+            Attributes attributes = mouse.attributes();
+            Attributes base = prototype.attributes();
+            assertVaried(attributes.level(), base.level());
+            assertVaried(attributes.strength(), base.strength());
+            assertVaried(attributes.dexterity(), base.dexterity());
+            assertVaried(attributes.intelligence(), base.intelligence());
         }
+    }
+
+    /** {@code value} is drawn about {@code mean} as {@code Draws.vary} draws: in (0, 2 mean), and not the mean. */
+    private static void assertVaried(double value, double mean) {
+        assertThat(value).isPositive().isLessThan(2 * mean).isNotEqualTo(mean);
     }
 
     @Test
@@ -146,8 +128,9 @@ class LevelsTest {
         Set<String> seen = new HashSet<>();
         for (int seed = 0; seed < 60; seed++) {
             Levels.Level level = Levels.make(0, new SplittableRandom(seed), SMALL);
-            Draw.Categorical draw = (Draw.Categorical) level.draws().get(1).draw();
-            Material material = Materials.all().get(draw.value());
+            SplittableRandom rng = new SplittableRandom(seed);
+            Draws.categorical(rng, Levels.STRATEGY_WEIGHTS);
+            Material material = MaterialDraws.wall(new Chance(rng));
             assertThat(level.material()).isEqualTo(material);
             seen.add(material.name());
             for (Entity wall : level.walls()) {
@@ -165,13 +148,8 @@ class LevelsTest {
     void theStairsMassesAreVariedAroundThePrototypes() {
         for (int seed = 0; seed < 30; seed++) {
             Levels.Level level = Levels.make(1, new SplittableRandom(seed), SMALL);
-            Map<String, Draw> byName = drawsByName(level);
-            Draw.Gaussian up = (Draw.Gaussian) byName.get("stairs.up.mass");
-            Draw.Gaussian down = (Draw.Gaussian) byName.get("stairs.down.mass");
-            assertThat(up.mean()).isEqualTo(Prototypes.get("stairs-up").mass());
-            assertThat(down.sd()).isCloseTo(0.05 * Prototypes.get("stairs-down").mass(), within(1e-6));
-            assertThat(level.stairsUp("entity:00000000-0000-4000-8000-000000000001", "area:00000000-0000-4000-8000-000000000002").mass()).isEqualTo(up.value());
-            assertThat(level.stairsDown().mass()).isEqualTo(down.value());
+            assertVaried(level.stairsUp(null, null).mass(), Prototypes.get("stairs-up").mass());
+            assertVaried(level.stairsDown().mass(), Prototypes.get("stairs-down").mass());
             assertThat(level.stairsUp(null, null).position()).isEqualTo(level.up());
         }
     }
@@ -185,8 +163,8 @@ class LevelsTest {
         assertThat(patterns).containsOnlyKeys(Materials.all().stream().filter(Material::drawable).map(Material::name).toList())
                 .isEqualTo(MaterialPatterns.draw(5L).patterns());
         assertThat(DiveGame.game(seed).seed()).isEqualTo(seed);
-        assertThat(level.draws()).extracting(Recorder.Named::name).first().isEqualTo("level.strategy");
-        assertThat(level.draws()).extracting(Recorder.Named::name).noneMatch(n -> n.startsWith("game."));
+        assertThat(level.material()).as("the level's first draws are its own")
+                .isEqualTo(Levels.make(0, new SplittableRandom(5)).material());
     }
 
     @Test
@@ -196,13 +174,6 @@ class LevelsTest {
             assertThat(TestArea.mouse(i).mass()).isEqualTo(20.0);
             assertThat(TestArea.mouse(i).speed()).isEqualTo(0.5);
         }
-    }
-
-    /** The level's draws by name, for the tests that read one draw's value. */
-    private static Map<String, Draw> drawsByName(Levels.Level level) {
-        Map<String, Draw> byName = new HashMap<>();
-        level.draws().forEach(d -> byName.put(d.name(), d.draw()));
-        return byName;
     }
 
     private static void assertClear(Levels.Level level, Position p, double radius, String what) {

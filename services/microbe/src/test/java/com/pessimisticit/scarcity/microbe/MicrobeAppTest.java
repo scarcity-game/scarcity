@@ -29,7 +29,7 @@ import tools.jackson.databind.JsonNode;
 
 /**
  * The wired service, as world calls it: {@code POST /turn} with a token from a test JWKS answers a
- * mouse's turn with one step, its heading draw reported, and refuses anyone else.
+ * mouse's turn with one step, and refuses anyone else.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
         "management.server.port=0",
@@ -69,18 +69,16 @@ class MicrobeAppTest {
     }
 
     @Test
-    void itAnswersAMouseTurnWithAStepAndItsHeadingReported() throws Exception {
+    void itAnswersAMouseTurnWithAStepOfItsDistance() throws Exception {
         HttpResponse<String> response = post(JWKS.worldToken(), turn());
 
         assertThat(response.statusCode()).as(response.body()).isEqualTo(200);
         JsonNode answer = WorldJson.readTree(response.body());
         assertThat(answer.path("actionSpec").path("type").asString()).isEqualTo("step");
-        JsonNode heading = answer.path("reported").path("plan").path("heading.1");
-        assertThat(heading.path("dist").asString()).isEqualTo("uniform");
-        double angle = heading.path("value").asDouble();
         JsonNode to = answer.path("actionSpec").path("params").path("to");
-        assertThat(to.path("x").asDouble()).isCloseTo(4.0 + Math.cos(angle), Offset.offset(1e-9));
-        assertThat(to.path("y").asDouble()).isCloseTo(4.0 + Math.sin(angle), Offset.offset(1e-9));
+        assertThat(Math.hypot(to.path("x").asDouble() - 4.0, to.path("y").asDouble() - 4.0))
+                .isCloseTo(1.0, Offset.offset(1e-9));
+        assertThat(answer.path("reported").has("plan")).as("no draw is reported").isFalse();
         assertThat(answer.path("reported").path("choices").toString()).isEqualTo("[\"step\"]");
         assertThat(get("/actuator/prometheus"))
                 .contains("microbe_intents_total{application=\"microbe\",outcome=\"ok\"} 1.0");

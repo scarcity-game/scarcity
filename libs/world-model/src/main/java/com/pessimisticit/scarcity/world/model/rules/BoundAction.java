@@ -2,7 +2,6 @@ package com.pessimisticit.scarcity.world.model.rules;
 
 import tools.jackson.databind.node.ObjectNode;
 import com.pessimisticit.scarcity.world.model.ActionInProgress;
-import com.pessimisticit.scarcity.world.model.Draw;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Timing;
 import com.pessimisticit.scarcity.world.model.WorldJson;
@@ -70,9 +69,9 @@ public record BoundAction<P extends Record>(Action<P> action, P params) {
         return WorldJson.toObject(params);
     }
 
-    /** The {@code action} key of an entity that starts this at {@code start}; {@code seq} and {@code draw} may be null. */
-    public ActionInProgress inProgress(Entity self, double start, Long seq, Draw draw) {
-        return new ActionInProgress(name(), paramsJson(), start, start + duration(self), timing(), seq, draw);
+    /** The {@code action} key of an entity that starts this at {@code start}; {@code seq} may be null. */
+    public ActionInProgress inProgress(Entity self, double start, Long seq) {
+        return new ActionInProgress(name(), paramsJson(), start, start + duration(self), timing(), seq);
     }
 
     void validate(Actor self) {

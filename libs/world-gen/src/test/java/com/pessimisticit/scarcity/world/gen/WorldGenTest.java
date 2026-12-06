@@ -3,7 +3,6 @@ package com.pessimisticit.scarcity.world.gen;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 
-import com.pessimisticit.scarcity.world.model.Draw;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.WorldJson;
@@ -49,7 +48,7 @@ class WorldGenTest {
     void everyOpenCellIsReachableFromTheFirstRoom(long seed) {
         SquareGrid grid = new SquareGrid(30, 22, 0.8);
         RoomsAndCorridors.Rooms plan = new RoomsAndCorridors(RoomsAndCorridors.Settings.DEFAULT)
-                .rooms(grid, new Recorder(new SplittableRandom(seed)));
+                .rooms(grid, new Chance(new SplittableRandom(seed)));
         BitSet open = plan.open();
         assertThat(Connectivity.reachable(grid, open, plan.rooms().getFirst().centre())).isEqualTo(open);
         assertThat(open.stream()).noneMatch(grid::onBorder);
@@ -110,18 +109,6 @@ class WorldGenTest {
         }
         // #186: a level is one batch when it is made, a reload for subscribers; keep it bounded.
         assertThat(layout.walls()).hasSizeBetween(10, 400);
-    }
-
-    @Test
-    void everyDrawIsNamedAndKeepsItsDistribution() {
-        List<Recorder.Named> draws = layout(3).draws();
-        assertThat(draws.getFirst().name()).isEqualTo("rooms");
-        assertThat(draws.getFirst().draw()).isEqualTo(new Draw.Uniform(0.0, 5.0,
-                ((Draw.Uniform) draws.getFirst().draw()).value()));
-        assertThat(draws).extracting(Recorder.Named::name).doesNotHaveDuplicates()
-                .anyMatch(n -> n.startsWith("room[0].try[0].width"))
-                .anyMatch(n -> n.startsWith("corridor[1].bendFirstAlongX"));
-        assertThat(WorldJson.toJson(draws.getFirst().draw())).contains("\"dist\":\"uniform\"");
     }
 
     /** Whether {@code p} is in the closed convex, counter-clockwise polygon. */

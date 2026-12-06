@@ -9,8 +9,8 @@ import org.springframework.stereotype.Component;
 
 /**
  * {@code step} a fixed distance in a direction drawn uniformly from {@code [0, 2π)}, one that is
- * clear as the area is this turn ({@link ClearStep#anyHeading}: up to ten headings, each the
- * intent's {@code reported.plan.heading.<n>}, the last one taken). With no clear heading, step
+ * clear as the area is this turn ({@link ClearStep#anyHeading}: up to ten headings, the last one
+ * taken). With no clear heading, step
  * isn't feasible this turn and the mouse waits (#316).
  */
 @Component

@@ -7,8 +7,8 @@ import com.pessimisticit.scarcity.world.model.Position;
  * pentagrid method. Five families of parallel lines, family {@code j} at right angles to the unit
  * vector {@code e_j} at {@code rotation + 72° j} and offset by {@code γ_j}, cross; each crossing of
  * two lines is one rhomb, thick (72°) or thin (36°), each side {@code edge} metres. The offsets
- * {@code γ_0..γ_3} and the rotation are drawn ({@code penrose.offset[j]},
- * {@code penrose.rotation}); {@code γ_4} is minus their sum, so the tiling is a true Penrose one.
+ * {@code γ_0..γ_3} and the rotation are drawn; {@code γ_4} is minus their sum, so the tiling is a
+ * true Penrose one.
  *
  * <p>Every vertex is {@code Σ K_j e_j} for five integers {@code K}: its key. A vertex's position
  * is computed once per key, so rhombs that meet hold equal {@link Position}s and the tiling is
@@ -21,8 +21,8 @@ public final class PenroseGraph extends PolygonGraph {
 
     private final double edge;
 
-    public PenroseGraph(double width, double height, double edge, Recorder recorder) {
-        this(new PenroseTiling(width, height, edge, recorder));
+    public PenroseGraph(double width, double height, double edge, Chance chance) {
+        this(new PenroseTiling(width, height, edge, chance));
     }
 
     private PenroseGraph(PenroseTiling tiling) {

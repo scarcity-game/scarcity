@@ -33,7 +33,7 @@ class OccupancyTest {
     private static Entity mouse(Double until) {
         Entity mouse = Room.rat(null).withController(MICROBE);
         return until == null ? mouse : mouse.withAction(new ActionInProgress("wait",
-                Room.object("{\"duration\":30.0}"), until - 30.0, until, Timing.NONE, null, null));
+                Room.object("{\"duration\":30.0}"), until - 30.0, until, Timing.NONE, null));
     }
 
     @Test

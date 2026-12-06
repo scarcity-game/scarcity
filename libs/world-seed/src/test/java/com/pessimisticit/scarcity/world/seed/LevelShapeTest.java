@@ -4,9 +4,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.data.Offset.offset;
 
-import com.pessimisticit.scarcity.world.gen.Recorder;
+import com.pessimisticit.scarcity.world.gen.Chance;
+import com.pessimisticit.scarcity.world.gen.MaterialDraws;
 import com.pessimisticit.scarcity.world.gen.WorldGen;
-import com.pessimisticit.scarcity.world.model.Draw;
+import com.pessimisticit.scarcity.world.model.Draws;
 import java.util.ArrayList;
 import java.util.DoubleSummaryStatistics;
 import java.util.List;
@@ -31,31 +32,31 @@ class LevelShapeTest {
     void theShapeIsDrawnAfterTheStrategyAndMaterialInOrderWithItsDistributions() {
         for (int seed = 0; seed < 30; seed++) {
             Levels.Level level = Levels.make(0, new SplittableRandom(seed));
-            List<Recorder.Named> draws = level.draws();
-            assertThat(draws).extracting(Recorder.Named::name).startsWith("level.strategy", "level.material",
-                    "level.width", "level.height", "level.cellSide");
-            Draw.Gaussian width = (Draw.Gaussian) draws.get(2).draw();
-            Draw.Gaussian height = (Draw.Gaussian) draws.get(3).draw();
-            Draw.Gaussian side = (Draw.Gaussian) draws.get(4).draw();
-            assertThat(width).extracting(Draw.Gaussian::mean, Draw.Gaussian::sd, Draw.Gaussian::truncate)
-                    .containsExactly(LevelShape.WIDTH_MEAN, LevelShape.WIDTH_SD,
-                            new Draw.Truncate(LevelShape.MIN_WIDTH, LevelShape.MAX_WIDTH));
-            assertThat(height).extracting(Draw.Gaussian::mean, Draw.Gaussian::sd, Draw.Gaussian::truncate)
-                    .containsExactly(LevelShape.HEIGHT_MEAN, LevelShape.HEIGHT_SD,
-                            new Draw.Truncate(LevelShape.MIN_HEIGHT, LevelShape.MAX_HEIGHT));
-            assertThat(side.mean()).isEqualTo(LevelShape.SIDE_MEAN * LEAST);
-            assertThat(side.sd()).isEqualTo(LevelShape.SIDE_SD * LEAST);
-            assertThat(side.truncate()).isEqualTo(new Draw.Truncate(LevelShape.SIDE_MIN * LEAST, LevelShape.SIDE_MAX * LEAST));
-            assertThat(level.width()).isEqualTo(width.value());
-            assertThat(level.height()).isEqualTo(height.value());
-            assertThat(level.cellSide()).isEqualTo(side.value()).isGreaterThanOrEqualTo(LEAST);
-            assertOpenness(level, draws.stream().filter(d -> d.name().startsWith("level.openness.")).findFirst()
-                    .orElseThrow());
+            SplittableRandom rng = afterStrategyAndMaterial(seed);
+            double width = Draws.truncatedGaussian(rng, LevelShape.WIDTH_MEAN, LevelShape.WIDTH_SD,
+                    LevelShape.MIN_WIDTH, LevelShape.MAX_WIDTH).value();
+            double height = Draws.truncatedGaussian(rng, LevelShape.HEIGHT_MEAN, LevelShape.HEIGHT_SD,
+                    LevelShape.MIN_HEIGHT, LevelShape.MAX_HEIGHT).value();
+            double side = Draws.truncatedGaussian(rng, LevelShape.SIDE_MEAN * LEAST, LevelShape.SIDE_SD * LEAST,
+                    LevelShape.SIDE_MIN * LEAST, LevelShape.SIDE_MAX * LEAST).value();
+            assertThat(level.width()).isEqualTo(width);
+            assertThat(level.height()).isEqualTo(height);
+            assertThat(level.cellSide()).isEqualTo(side).isGreaterThanOrEqualTo(LEAST);
+            rng.nextDouble(); // the outline
+            assertOpenness(level, rng);
         }
     }
 
-    private static void assertOpenness(Levels.Level level, Recorder.Named named) {
-        Draw.Gaussian openness = (Draw.Gaussian) named.draw();
+    /** The source of level {@code seed} with its strategy and wall material drawn. */
+    private static SplittableRandom afterStrategyAndMaterial(long seed) {
+        SplittableRandom rng = new SplittableRandom(seed);
+        Draws.categorical(rng, Levels.STRATEGY_WEIGHTS);
+        MaterialDraws.wall(new Chance(rng));
+        return rng;
+    }
+
+    /** The openness, drawn next from {@code rng} over its generator's range, is what the generator was given. */
+    private static void assertOpenness(Levels.Level level, SplittableRandom rng) {
         String type = (String) level.generator().get("type");
         Map<?, ?> params = (Map<?, ?>) level.generator().get("params");
         Map<String, String> what = Map.of("cave", "fill", "maze", "loops", "rooms-and-corridors", "roomSides");
@@ -64,16 +65,14 @@ class LevelShapeTest {
                 "maze", new Range(LevelShape.LOOPS_MEAN, LevelShape.LOOPS_MIN, LevelShape.LOOPS_MAX),
                 "rooms-and-corridors", new Range(LevelShape.ROOMS_MEAN, LevelShape.ROOMS_MIN, LevelShape.ROOMS_MAX));
         Range range = ranges.get(type);
-        assertThat(named.name()).isEqualTo("level.openness." + what.get(type));
-        assertThat(openness.mean()).isEqualTo(range.mean());
-        assertThat(openness.sd()).isEqualTo(LevelShape.OPENNESS_SD * range.mean());
-        assertThat(openness.truncate()).isEqualTo(new Draw.Truncate(range.min(), range.max()));
+        double openness = Draws.truncatedGaussian(rng, range.mean(), LevelShape.OPENNESS_SD * range.mean(),
+                range.min(), range.max()).value();
         if (type.equals("rooms-and-corridors")) {
-            double min = Math.max(2.4 * openness.value(), 2.0 * level.cellSide());
+            double min = Math.max(2.4 * openness, 2.0 * level.cellSide());
             assertThat((double) params.get("minSide")).isEqualTo(min);
-            assertThat((double) params.get("maxSide")).isEqualTo(Math.max(5.6 * openness.value(), 1.5 * min));
+            assertThat((double) params.get("maxSide")).isEqualTo(Math.max(5.6 * openness, 1.5 * min));
         } else {
-            assertThat(params.get(what.get(type))).isEqualTo(openness.value());
+            assertThat(params.get(what.get(type))).isEqualTo(openness);
         }
         Map<?, ?> tessellation = (Map<?, ?>) level.tessellation().get("params");
         if (tessellation.containsKey("size")) {
@@ -89,7 +88,7 @@ class LevelShapeTest {
         DoubleSummaryStatistics heights = new DoubleSummaryStatistics();
         DoubleSummaryStatistics sides = new DoubleSummaryStatistics();
         for (int seed = 0; seed < SWEEP; seed++) {
-            LevelShape shape = LevelShape.draw(new Recorder(new SplittableRandom(seed)), Levels.PASSER_RADIUS,
+            LevelShape shape = LevelShape.draw(new Chance(new SplittableRandom(seed)), Levels.PASSER_RADIUS,
                     LevelShape.Ranges.FULL);
             widths.accept(shape.width());
             heights.accept(shape.height());
@@ -115,16 +114,16 @@ class LevelShapeTest {
     }
 
     @Test
-    void narrowRangesGiveSmallLevelsWithTheDrawsStillRecordedAsGaussiansOverThem() {
+    void narrowRangesGiveSmallLevelsDrawnAsGaussiansOverThem() {
         LevelShape.Ranges small = new LevelShape.Ranges(20.0, 21.0, 15.0, 16.0, 1.0, 1.1);
         for (int seed = 0; seed < 10; seed++) {
             Levels.Level level = Levels.make(0, new SplittableRandom(seed), small);
             assertThat(level.width()).isBetween(20.0, 21.0);
             assertThat(level.height()).isBetween(15.0, 16.0);
             assertThat(level.cellSide()).isBetween(LEAST, 1.1 * LEAST);
-            Draw.Gaussian width = (Draw.Gaussian) level.draws().get(2).draw();
-            assertThat(width.mean()).isEqualTo(21.0);
-            assertThat(width.truncate()).isEqualTo(new Draw.Truncate(20.0, 21.0));
+            double width = Draws.truncatedGaussian(afterStrategyAndMaterial(seed), 21.0, LevelShape.WIDTH_SD,
+                    20.0, 21.0).value();
+            assertThat(level.width()).as("the mean held inside the range").isEqualTo(width);
         }
         assertThat(LevelShape.Ranges.FULL.maxWidth()).isEqualTo(LevelShape.MAX_WIDTH);
         assertThatThrownBy(() -> new LevelShape.Ranges(20.0, 20.0, 15.0, 16.0, 1.0, 1.1))

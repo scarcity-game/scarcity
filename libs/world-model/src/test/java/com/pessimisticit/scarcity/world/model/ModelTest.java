@@ -15,7 +15,7 @@ class ModelTest {
     @Test
     void paramsCannotBeChangedFromOutside() {
         ObjectNode params = JsonNodeFactory.instance.objectNode().put("duration", 1.0);
-        ActionInProgress a = new ActionInProgress("wait", params, 0.0, 1.0, Timing.NONE, null, null);
+        ActionInProgress a = new ActionInProgress("wait", params, 0.0, 1.0, Timing.NONE, null);
 
         params.put("duration", 9.0);
         a.params().put("duration", 7.0);
@@ -27,7 +27,7 @@ class ModelTest {
     void withersKeepEverythingElse() {
         Entity pillar = WorldJson.fromJson(Fixtures.state("pillar.json"), Entity.class);
         ActionInProgress decay = new ActionInProgress("decay",
-                JsonNodeFactory.instance.objectNode().put("duration", 20.0), 3.0, 23.0, Timing.END, 5L, null);
+                JsonNodeFactory.instance.objectNode().put("duration", 20.0), 3.0, 23.0, Timing.END, 5L);
 
         Entity damaged = pillar.withHp(97.5);
         Entity busy = damaged.withAction(decay);

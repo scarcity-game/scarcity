@@ -8,8 +8,8 @@ import java.util.List;
 import java.util.function.Function;
 
 /**
- * An entry about one entity's action (docs/log.md): the action as the entry carries it (without its {@code draw},
- * which is in {@code draws}), its result if it has one, and the entity's state after it, if it changed.
+ * An entry about one entity's action (docs/log.md): the action, its result if it has one, and the entity's state
+ * after it, if it changed.
  */
 public abstract class ActionEntry extends LogEntry {
 

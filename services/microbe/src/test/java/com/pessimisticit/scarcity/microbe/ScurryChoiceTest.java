@@ -8,7 +8,6 @@ import com.pessimisticit.scarcity.controller.Choice.Situation;
 import com.pessimisticit.scarcity.controller.ClearStep;
 import com.pessimisticit.scarcity.controller.TurnFrame;
 import com.pessimisticit.scarcity.world.model.Area;
-import com.pessimisticit.scarcity.world.model.Draw;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Materials;
@@ -45,18 +44,15 @@ class ScurryChoiceTest {
     }
 
     @Test
-    void inOpenFloorTheFirstHeadingIsTakenAndReported() {
+    void inOpenFloorTheFirstHeadingIsTaken() {
         Situation situation = inRoom(5.0, 4.0);
         Plan plan = new ScurryChoice(1.0, new SplittableRandom(3)).plan(situation);
 
-        assertThat(plan.draws()).containsOnlyKeys("heading.1");
-        Draw.Uniform heading = (Draw.Uniform) plan.draws().get("heading.1");
-        assertThat(heading.min()).isEqualTo(0.0);
-        assertThat(heading.max()).isEqualTo(2 * Math.PI);
+        double heading = 2 * Math.PI * new SplittableRandom(3).nextDouble();
         Position to = WorldJson.fromJson(plan.actionSpec().params(), Step.Params.class).to();
         assertThat(plan.actionSpec().type()).isEqualTo("step");
-        assertThat(to.x()).isCloseTo(5.0 + Math.cos(heading.value()), offset(1e-9));
-        assertThat(to.y()).isCloseTo(4.0 + Math.sin(heading.value()), offset(1e-9));
+        assertThat(to.x()).isCloseTo(5.0 + Math.cos(heading), offset(1e-9));
+        assertThat(to.y()).isCloseTo(4.0 + Math.sin(heading), offset(1e-9));
     }
 
     @Test
@@ -73,8 +69,6 @@ class ScurryChoiceTest {
                 feasible++;
                 Position to = WorldJson.fromJson(plan.actionSpec().params(), Step.Params.class).to();
                 assertThat(ClearStep.clear(situation.areaView(), situation.entity(), to)).isTrue();
-            } else {
-                assertThat(plan.draws()).hasSize(ClearStep.TRIES);
             }
         }
         assertThat(feasible / (double) n).as("turns with a clear step").isGreaterThan(0.99);

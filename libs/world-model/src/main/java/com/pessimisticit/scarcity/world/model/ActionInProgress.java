@@ -5,8 +5,7 @@ import tools.jackson.databind.node.ObjectNode;
 
 /**
  * An entity's {@code action}: what it is doing now (docs/actions.md,
- * "Actions"). {@code seq} is the log entry of its start; {@code draw} is the
- * behaviour's random pick, if it was one. Both are optional.
+ * "Actions"). {@code seq}, optional, is the log entry of its start.
  */
 public record ActionInProgress(
         @JsonProperty(required = true) String type,
@@ -14,8 +13,7 @@ public record ActionInProgress(
         @JsonProperty(required = true) double start,
         @JsonProperty(required = true) double end,
         @JsonProperty(required = true) Timing timing,
-        Long seq,
-        Draw draw) {
+        Long seq) {
 
     public ActionInProgress {
         Check.text(type, "type");
@@ -42,7 +40,7 @@ public record ActionInProgress(
 
     /** This action ending at {@code time} instead: a channel that was stopped (docs/actions.md, "Actions"). */
     public ActionInProgress endingAt(double time) {
-        return new ActionInProgress(type, params, start, time, timing, seq, draw);
+        return new ActionInProgress(type, params, start, time, timing, seq);
     }
 
     public double duration() {

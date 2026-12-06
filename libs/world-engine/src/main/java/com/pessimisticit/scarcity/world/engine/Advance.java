@@ -1,11 +1,9 @@
 package com.pessimisticit.scarcity.world.engine;
 
 import static com.pessimisticit.scarcity.world.engine.LogEntry.json;
-import static com.pessimisticit.scarcity.world.engine.LogEntry.logged;
 
 import tools.jackson.databind.node.ObjectNode;
 import com.pessimisticit.scarcity.world.model.ActionInProgress;
-import com.pessimisticit.scarcity.world.model.Draw;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.InvalidAction;
 import com.pessimisticit.scarcity.world.model.Timing;
@@ -91,7 +89,7 @@ final class Advance {
         long seq = ledger.allocate();
         ledger.add(new IntentEntry(new LogEntry.Head(seq, now, null, seq), intent.entity(), intent.controller(),
                 intent.actionSpec(), intent.reported()));
-        start(intent.entity(), bound, null, new Work.Origin(now, seq, seq, intent.entity()));
+        start(intent.entity(), bound, new Work.Origin(now, seq, seq, intent.entity()));
         drain();
     }
 
@@ -291,7 +289,7 @@ final class Advance {
         long root = action.seq() == null ? seq : ledger.rootOf(action.seq());
         ObjectNode result = progress.result() == null ? null : WorldJson.toObject(progress.result());
         ledger.add(new ActionProgressEntry(bound.logTag(id, areaRun).progress(),
-                new LogEntry.Head(seq, now, action.seq(), root), id, logged(after),
+                new LogEntry.Head(seq, now, action.seq(), root), id, after,
                 result, moved));
         if (progress.stopped()) {
             end(id, moved);
@@ -318,7 +316,7 @@ final class Advance {
         Applied applied = changes ? bound.apply(actor(id, state)) : Applied.of(state);
         Entity after = settle(id, applied, action.end());
         LogEntry.Head head = new LogEntry.Head(seq, action.end(), action.seq(), root);
-        ledger.add(new ActionEndEntry(bound.logTag(id, areaRun), head, id, logged(action), json(applied), after));
+        ledger.add(new ActionEndEntry(bound.logTag(id, areaRun), head, id, action, json(applied), after));
         schedule(bound.onEnd(actor(id, after)), new Work.Origin(action.end(), seq, root, id));
         drain();
         if (areaRun.exists(id) && areaRun.peek(id).idle() && areaRun.peek(id).behaviour() != null) {
@@ -328,26 +326,22 @@ final class Advance {
 
     /** Starts the behaviour's pick at {@code time}, or blocks the entity for this advance if it can't. */
     private void startBehaviour(String id, double time) {
-        Pick pick = pick(id, areaRun.peek(id));
-        if (pick != null) {
-            start(id, pick.bound(), pick.draw(), new Work.Origin(time, -1, -1, id));
+        BoundAction<?> bound = pick(id, areaRun.peek(id));
+        if (bound != null) {
+            start(id, bound, new Work.Origin(time, -1, -1, id));
         }
-    }
-
-    private record Pick(BoundAction<?> bound, Draw draw) {
     }
 
     /**
      * Every choice's type must be listed before the behaviour draws
      * (docs/action-types.md, "Behaviours"); the pick must then pass every start
-     * rule. A pick that doesn't starts nothing, and its draw isn't logged.
+     * rule. A pick that doesn't starts nothing.
      */
-    private Pick pick(String id, Entity state) {
+    private BoundAction<?> pick(String id, Entity state) {
         Actor self = actor(id, state);
         try {
             state.behaviour().options().forEach(option -> catalogue.listed(option, state));
-            var chosen = state.behaviour().next(rng);
-            return new Pick(catalogue.start(chosen.actionSpec(), self), chosen.draw());
+            return catalogue.start(state.behaviour().next(rng), self);
         } catch (InvalidAction e) {
             blocked.put(id, e.getMessage());
             return null;
@@ -359,20 +353,19 @@ final class Advance {
      * its change, for a {@code start} timing), the entry, then its effects.
      * A negative {@code origin.cause} is a behaviour's start: no cause, its own root.
      */
-    private void start(String id, BoundAction<?> bound, Draw draw, Work.Origin origin) {
+    private void start(String id, BoundAction<?> bound, Work.Origin origin) {
         long seq = ledger.allocate();
         boolean own = origin.cause() < 0;
         long root = own ? seq : origin.root();
         Entity state = areaRun.peek(id);
-        ActionInProgress action = bound.inProgress(state, origin.time(), seq, draw);
+        ActionInProgress action = bound.inProgress(state, origin.time(), seq);
         Entity started = state.withAction(action);
         idleSince.remove(id);
         Applied applied = bound.timing() == Timing.START ? bound.apply(actor(id, started)) : Applied.of(started);
         areaRun.put(id, applied.entity());
-        List<LoggedDraw> draws = draw == null ? List.of() : List.of(new LoggedDraw("behaviour", draw));
         ledger.add(new ActionStartEntry(bound.logTag(id, areaRun),
                 new LogEntry.Head(seq, origin.time(), own ? null : origin.cause(), root),
-                id, logged(action), draws, json(applied), applied.entity()));
+                id, action, json(applied), applied.entity()));
         schedule(bound.onStart(actor(id, applied.entity())), new Work.Origin(origin.time(), seq, root, id));
     }
 
@@ -392,7 +385,7 @@ final class Advance {
         } catch (InvalidAction e) {
             throw new IllegalStateException("an effect can't start " + e.getMessage() + " on " + s.entity(), e);
         }
-        start(s.entity(), bound, null, s.origin());
+        start(s.entity(), bound, s.origin());
     }
 
     void runEffect(Work.RunEffect r) {
@@ -410,7 +403,7 @@ final class Advance {
             LogTag cancelledTag = resume(c.entity(), c.actionInProgress()).logTag(c.entity(), areaRun);
             ledger.add(new ActionCancelledEntry(cancelledTag,
                     new LogEntry.Head(ledger.allocate(), origin.time(), seq, origin.root()),
-                    c.entity(), logged(c.actionInProgress())));
+                    c.entity(), c.actionInProgress()));
         }
         actedUpon.stream().filter(EffectEntry.ActedUpon::interrupted)
                 .forEach(a -> interrupt(a.resource(), self, true));
@@ -446,7 +439,8 @@ final class Advance {
         Applied applied = bound.interrupt(actor(id, state));
         Entity after = settle(id, applied, cause.time());
         LogEntry.Head head = new LogEntry.Head(ledger.allocate(), cause.time(), cause.cause(), cause.root());
-        ledger.add(new ActionInterruptedEntry(bound.logTag(id, areaRun), head, id, logged(action.endingAt(cause.time())), json(applied), after));
+        ledger.add(new ActionInterruptedEntry(bound.logTag(id, areaRun), head, id, action.endingAt(cause.time()),
+                json(applied), after));
         if (pickNext && after.behaviour() != null) {
             startBehaviour(id, cause.time());
         }

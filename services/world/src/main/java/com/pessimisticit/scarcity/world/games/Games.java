@@ -63,7 +63,7 @@ public class Games {
             }
             resourceStore.create(arena.spectator(), areaId);
             arena.cells().forEach(cell -> resourceStore.create(cell, areaId));
-            levelLog.start(areaId, arena.generation(), arena.draws());
+            levelLog.start(areaId, arena.generation());
             areaAdvance.refreshQueue(areaId);
         });
         return new Made(gameId, areaId, arena.spectator().id());
@@ -109,7 +109,7 @@ public class Games {
             resourceStore.create(orbiter.area(), gameId);
             Stream.of(Stream.of(orbiter.pillar(), orbiter.orbiter()), orbiter.mice().stream(), orbiter.walls().stream())
                     .flatMap(e -> e).forEach(entity -> resourceStore.create(entity, areaId));
-            levelLog.start(areaId, Map.of("profile", OrbiterGame.PROFILE), List.of());
+            levelLog.start(areaId, Map.of("profile", OrbiterGame.PROFILE));
             areaAdvance.refreshQueue(areaId);
             areaAdvance.announce(areaId);
         });

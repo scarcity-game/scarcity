@@ -3,9 +3,7 @@ package com.pessimisticit.scarcity.world.model;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.SplittableRandom;
 import org.junit.jupiter.api.Test;
 
@@ -47,18 +45,16 @@ class AttributesTest {
     }
 
     @Test
-    void eachAttributeIsDrawnAroundThePrototypesAndRecorded() {
+    void eachAttributeIsDrawnAroundThePrototypesInOrder() {
         Attributes base = Prototypes.get("mouse").attributes();
-        Map<String, Draw.Gaussian> draws = new LinkedHashMap<>();
-        Attributes varied = base.vary(new SplittableRandom(3), draws::put);
+        Attributes varied = base.vary(new SplittableRandom(3));
 
-        assertThat(draws.keySet()).containsExactly("level", "strength", "dexterity", "intelligence");
-        assertThat(varied).isEqualTo(new Attributes(draws.get("level").value(), draws.get("strength").value(),
-                draws.get("dexterity").value(), draws.get("intelligence").value()));
-        assertThat(List.of(draws.get("level").mean(), draws.get("strength").mean(), draws.get("dexterity").mean(),
-                draws.get("intelligence").mean())).containsExactly(1.0, 0.5, 4.0, 1.0);
-        assertThat(draws.get("dexterity").sd()).isEqualTo(4.0 * Draws.VARIATION);
-        assertThat(draws.get("strength").truncate()).isEqualTo(new Draw.Truncate(Double.MIN_VALUE, 1.0));
+        SplittableRandom rng = new SplittableRandom(3);
+        List<Double> expected = List.of(Draws.vary(rng, 1.0, Draws.VARIATION).value(),
+                Draws.vary(rng, 0.5, Draws.VARIATION).value(), Draws.vary(rng, 4.0, Draws.VARIATION).value(),
+                Draws.vary(rng, 1.0, Draws.VARIATION).value());
+        assertThat(varied).isEqualTo(new Attributes(expected.get(0), expected.get(1), expected.get(2),
+                expected.get(3)));
         assertThat(varied).isNotEqualTo(base);
     }
 

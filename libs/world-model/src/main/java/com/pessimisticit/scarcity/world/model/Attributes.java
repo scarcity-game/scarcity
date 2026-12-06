@@ -1,6 +1,5 @@
 package com.pessimisticit.scarcity.world.model;
 
-import java.util.function.BiConsumer;
 import java.util.random.RandomGenerator;
 
 /**
@@ -31,21 +30,17 @@ public record Attributes(double level, double strength, double dexterity, double
 
     /**
      * These attributes varied as a generated resource's are ({@link Draws#vary}, sd
-     * {@link Draws#VARIATION} of each), drawn in the order level, strength, dexterity, intelligence;
-     * each draw is passed to {@code record} under the attribute's name.
+     * {@link Draws#VARIATION} of each), drawn in the order level, strength, dexterity, intelligence.
      */
-    public Attributes vary(RandomGenerator rng, BiConsumer<String, Draw.Gaussian> record) {
+    public Attributes vary(RandomGenerator rng) {
         return new Attributes(
-                varied(rng, record, "level", level),
-                varied(rng, record, "strength", strength),
-                varied(rng, record, "dexterity", dexterity),
-                varied(rng, record, "intelligence", intelligence));
+                varied(rng, level),
+                varied(rng, strength),
+                varied(rng, dexterity),
+                varied(rng, intelligence));
     }
 
-    private static double varied(RandomGenerator rng, BiConsumer<String, Draw.Gaussian> record, String name,
-            double value) {
-        Draw.Gaussian draw = Draws.vary(rng, value, Draws.VARIATION);
-        record.accept(name, draw);
-        return draw.value();
+    private static double varied(RandomGenerator rng, double value) {
+        return Draws.vary(rng, value, Draws.VARIATION).value();
     }
 }

@@ -3,11 +3,11 @@ package com.pessimisticit.scarcity.world.gen;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.pessimisticit.scarcity.world.model.Draw;
+import com.pessimisticit.scarcity.world.model.Draws;
 import java.util.SplittableRandom;
 import org.junit.jupiter.api.Test;
 
-/** A drawn cell side (#395) and the recorded truncated gaussian. */
+/** A drawn cell side (#395) and the truncated gaussian it is drawn with. */
 class WorldGenSideTest {
 
     private static final double PASSER = 0.3;
@@ -30,14 +30,10 @@ class WorldGenSideTest {
     }
 
     @Test
-    void aTruncatedGaussianIsRecordedWithItsTruncation() {
-        Recorder recorder = new Recorder(new SplittableRandom(1));
-        double value = recorder.truncatedGaussian("x", 1.0, 0.5, 0.5, 2.0);
+    void aTruncatedGaussianIsTheModelsDrawWithinItsBounds() {
+        double value = new Chance(new SplittableRandom(1)).truncatedGaussian(1.0, 0.5, 0.5, 2.0);
 
-        Draw.Gaussian draw = (Draw.Gaussian) recorder.draws().getFirst().draw();
-        assertThat(recorder.draws().getFirst().name()).isEqualTo("x");
-        assertThat(draw.value()).isEqualTo(value).isBetween(0.5, 2.0);
-        assertThat(draw).extracting(Draw.Gaussian::mean, Draw.Gaussian::sd, Draw.Gaussian::truncate)
-                .containsExactly(1.0, 0.5, new Draw.Truncate(0.5, 2.0));
+        assertThat(value).isBetween(0.5, 2.0)
+                .isEqualTo(Draws.truncatedGaussian(new SplittableRandom(1), 1.0, 0.5, 0.5, 2.0).value());
     }
 }

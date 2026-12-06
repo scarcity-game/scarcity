@@ -2,9 +2,8 @@ package com.pessimisticit.scarcity.world.seed;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.pessimisticit.scarcity.world.gen.Recorder;
+import com.pessimisticit.scarcity.world.gen.Outline;
 import com.pessimisticit.scarcity.world.model.Cell;
-import com.pessimisticit.scarcity.world.model.Draw;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Materials;
 import com.pessimisticit.scarcity.world.model.Position;
@@ -61,27 +60,21 @@ class LevelOutlineTest {
             Levels.Level level = level(seed);
             Object type = level.outline().get("type");
             seen.merge(type, 1, Integer::sum);
-            List<String> names = level.draws().stream().map(Recorder.Named::name).toList();
-            assertThat(names).contains("level.outline");
-            assertThat(names.contains("outline.vertices")).isEqualTo("star".equals(type));
-            assertThat(names.contains("outline.sides")).isEqualTo("polygon".equals(type));
+            assertThat(level.outline().get("params")).isEqualTo(
+                    "star".equals(type) ? Outline.Star.DEFAULT.params() : Outline.Polygon.DEFAULT.params());
         }
         assertThat(seen.keySet()).containsExactlyInAnyOrder("polygon", "star");
     }
 
     @Test
     void aTriangleLevelIsAboutHalfItsBox() {
-        for (long seed = 0; seed < 200; seed++) {
-            Levels.Level level = level(seed);
-            boolean triangle = level.draws().stream().anyMatch(d -> d.name().equals("outline.sides")
-                    && ((Draw.Uniform) d.draw()).value() < 1.0);
-            if (triangle) {
-                double area = level.cells().stream().mapToDouble(c -> area(c.polygon())).sum();
-                assertThat(area / (level.width() * level.height())).isBetween(0.35, 0.65);
-                return;
-            }
-        }
-        throw new AssertionError("no triangle level in 200 seeds");
+        // The least covered polygon level is a triangle; any polygon of more sides covers more of its box.
+        double least = LongStream.range(0, 200).mapToObj(LevelOutlineTest::level)
+                .filter(level -> "polygon".equals(level.outline().get("type")))
+                .mapToDouble(level -> level.cells().stream().mapToDouble(c -> area(c.polygon())).sum()
+                        / (level.width() * level.height()))
+                .min().orElseThrow();
+        assertThat(least).isBetween(0.35, 0.6);
     }
 
     @Test

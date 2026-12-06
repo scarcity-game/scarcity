@@ -16,8 +16,8 @@ abstract class LatticeCaveContract extends CaveLevelContract {
     }
 
     @Override
-    CellGraph graph(Recorder recorder) {
-        return tessellation.make(W, H, WorldGen.cellSize(DIVER), recorder);
+    CellGraph graph(Chance chance) {
+        return tessellation.make(W, H, WorldGen.cellSize(DIVER), chance);
     }
 
     @Override

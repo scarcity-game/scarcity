@@ -5,7 +5,7 @@ import com.pessimisticit.scarcity.world.model.rules.Step;
 
 /**
  * The roam half of {@link StepChoice}: {@code step} toward a point drawn by {@link Roaming}, feasible
- * only with nobody to fight in range and a way to the point. The point's draws are reported.
+ * only with nobody to fight in range and a way to the point.
  */
 final class RoamChoice implements Choice {
 

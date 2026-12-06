@@ -58,7 +58,7 @@ class RejectionTest {
     @Test
     void aBusyEntity() {
         AreaSnapshot busy = new Store(Room.area(10.0)).put(ORBITER, Room.orbiter().withAction(new ActionInProgress(
-                "wait", Room.object("{\"duration\":2.0}"), 9.0, 11.0, Timing.NONE, 3L, null))).snapshot();
+                "wait", Room.object("{\"duration\":2.0}"), 9.0, 11.0, Timing.NONE, 3L))).snapshot();
         rejected(busy, Room.intent(Room.waitFor(1.0)), Reason.BUSY,
                 "entity: " + ORBITER + " already has an action (wait until 11.0)");
     }

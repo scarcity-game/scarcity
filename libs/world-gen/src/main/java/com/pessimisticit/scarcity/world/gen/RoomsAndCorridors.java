@@ -89,8 +89,8 @@ public final class RoomsAndCorridors implements Generator {
     }
 
     @Override
-    public Plan generate(CellGraph graph, Recorder recorder, double need) {
-        Rooms drawn = rooms(graph, recorder);
+    public Plan generate(CellGraph graph, Chance chance, double need) {
+        Rooms drawn = rooms(graph, chance);
         BitSet open = drawn.open();
         BitSet region = wideEnough(graph, need) ? open : Passages.widen(graph, open, need);
         List<Room> rooms = drawn.rooms().stream().filter(r -> region.get(r.centre())).toList();
@@ -144,12 +144,12 @@ public final class RoomsAndCorridors implements Generator {
     }
 
     /** The rooms and their corridors, before any widening. */
-    public Rooms rooms(CellGraph graph, Recorder recorder) {
+    public Rooms rooms(CellGraph graph, Chance chance) {
         BitSet open = new BitSet(graph.size());
         List<Room> rooms = new ArrayList<>();
-        int count = settings.minRooms() + recorder.index("rooms", settings.maxRooms() - settings.minRooms() + 1);
+        int count = settings.minRooms() + chance.index(settings.maxRooms() - settings.minRooms() + 1);
         for (int i = 0; i < count; i++) {
-            Room room = place(graph, recorder, open, i);
+            Room room = place(graph, chance, open);
             if (room != null) {
                 room.cells().forEach(open::set);
                 rooms.add(room);
@@ -161,20 +161,19 @@ public final class RoomsAndCorridors implements Generator {
         }
         for (int i = 1; i < rooms.size(); i++) {
             corridor(graph, open, rooms.get(i - 1).centre(), rooms.get(i).centre(),
-                    recorder.bernoulli("corridor[" + i + "].bendFirstAlongX", 0.5));
+                    chance.bernoulli(0.5));
         }
         Connectivity.connect(graph, open, rooms.getFirst().centre());
         return new Rooms(open, rooms.stream().filter(r -> open.get(r.centre())).toList());
     }
 
-    /** Room {@code i}: drawn until it touches no open cell, or null after {@code attempts}. */
-    private Room place(CellGraph graph, Recorder recorder, BitSet open, int i) {
+    /** A room: drawn until it touches no open cell, or null after {@code attempts}. */
+    private Room place(CellGraph graph, Chance chance, BitSet open) {
         List<Position> bounds = graph.bounds();
         double margin = graph.minEdge();
         for (int t = 0; t < settings.attempts(); t++) {
-            String name = "room[" + i + "].try[" + t + "].";
-            double w = recorder.uniform(name + "width", settings.minSide(), settings.maxSide());
-            double h = recorder.uniform(name + "height", settings.minSide(), settings.maxSide());
+            double w = chance.uniform(settings.minSide(), settings.maxSide());
+            double h = chance.uniform(settings.minSide(), settings.maxSide());
             double xMax = bounds.get(1).x() - margin - w;
             double yMax = bounds.get(1).y() - margin - h;
             double x0 = bounds.get(0).x() + margin;
@@ -182,8 +181,8 @@ public final class RoomsAndCorridors implements Generator {
             if (xMax <= x0 || yMax <= y0) {
                 continue;
             }
-            double x = recorder.uniform(name + "x", x0, xMax);
-            double y = recorder.uniform(name + "y", y0, yMax);
+            double x = chance.uniform(x0, xMax);
+            double y = chance.uniform(y0, yMax);
             Room room = room(graph, x, y, x + w, y + h);
             if (room != null && !touches(graph, room, open)) {
                 return room;

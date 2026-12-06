@@ -24,7 +24,7 @@ final class PenroseTiling {
     private final double[] offset;
     private final Map<List<Integer>, Position> vertices;
 
-    PenroseTiling(double width, double height, double edge, Recorder recorder) {
+    PenroseTiling(double width, double height, double edge, Chance chance) {
         if (!(width > 0.0) || !(height > 0.0) || !(edge > 0.0)) {
             throw new IllegalArgumentException("penrose: need a positive box and edge");
         }
@@ -37,11 +37,11 @@ final class PenroseTiling {
         this.vertices = new HashMap<>();
         double sum = 0.0;
         for (int j = 0; j < FAMILIES - 1; j++) {
-            offset[j] = recorder.uniform("penrose.offset[" + j + "]", 0.0, 1.0);
+            offset[j] = chance.uniform(0.0, 1.0);
             sum += offset[j];
         }
         offset[FAMILIES - 1] = -sum;
-        double rotation = recorder.uniform("penrose.rotation", 0.0, 2 * Math.PI / FAMILIES);
+        double rotation = chance.uniform(0.0, 2 * Math.PI / FAMILIES);
         for (int j = 0; j < FAMILIES; j++) {
             ex[j] = Math.cos(rotation + 2 * Math.PI * j / FAMILIES);
             ey[j] = Math.sin(rotation + 2 * Math.PI * j / FAMILIES);

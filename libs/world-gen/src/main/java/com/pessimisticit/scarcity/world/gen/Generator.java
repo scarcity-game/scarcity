@@ -15,9 +15,9 @@ public interface Generator {
     Map<String, Object> params(double need);
 
     /**
-     * The plan on {@code graph}, every choice drawn from {@code recorder}. A disc of radius
+     * The plan on {@code graph}, every choice drawn from {@code chance}. A disc of radius
      * {@code need} should be able to go from the stairs up to the stairs down; {@link WorldGen#make}
      * checks that it can.
      */
-    Plan generate(CellGraph graph, Recorder recorder, double need);
+    Plan generate(CellGraph graph, Chance chance, double need);
 }

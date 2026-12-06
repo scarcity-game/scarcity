@@ -47,7 +47,7 @@ public final class Break implements Effect<Break.Params> {
 
     @Override
     public void run(Params params, EffectContext ctx) {
-        boolean broke = ctx.draw("break", Draws.bernoulli(ctx.random(), params.p())).value();
+        boolean broke = Draws.bernoulli(ctx.random(), params.p()).value();
         ItemTemplate becomes = broke ? params.debris() : params.item();
         ctx.trigger(settle.call(new Settle.Params(params.at(), becomes.of(params.mass()))));
     }

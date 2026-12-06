@@ -57,7 +57,7 @@ class AgeingTest {
         assertThat(ctx.started.get(0).id()).isEqualTo(ctx.created.get(0));
         assertThat(ctx.started.get(0).actionSpec().type()).isEqualTo("age");
         assertThat(ctx.started.get(0).actionSpec().params().get("duration").asDouble()).isEqualTo(220.0);
-        assertThat(ctx.draws).extracting(FakeContext.Drawn::forWhat).containsExactly("wait");
+        assertThat(ctx.draws).as("the wait isn't logged").isEmpty();
         assertThat(ctx.result).isEqualTo(new Die.Result(ctx.created.get(0), 220.0));
     }
 

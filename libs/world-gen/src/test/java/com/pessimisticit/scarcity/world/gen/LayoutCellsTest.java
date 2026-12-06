@@ -133,23 +133,23 @@ class LayoutCellsTest {
 
     @ParameterizedTest
     @MethodSource("tilings")
-    void cellIdsAreDrawnFromTheSeedAndAreNotNamedDraws(Tiling tiling) {
+    void cellIdsAreDrawnFromTheSeed(Tiling tiling) {
         assertThat(tiling.make().apply(3).cells()).isEqualTo(tiling.make().apply(3).cells());
         assertThat(tiling.make().apply(3).cells()).extracting(Cell::id)
                 .isNotEqualTo(tiling.make().apply(4).cells().stream().map(Cell::id).toList());
-        assertThat(tiling.make().apply(3).draws()).extracting(Recorder.Named::name)
-                .allMatch(name -> !name.contains("cell:") && !name.startsWith("cell"));
     }
 
     @Test
-    void voronoiDrawsAreThoseOfTheGeneratorAlone() {
-        // The draws are those of the generator alone: ids come after them and are not recorded.
-        Recorder recorder = new Recorder(new SplittableRandom(3));
+    void cellIdsAreDrawnAfterEveryChoice() {
+        // The plan is the generator's alone: ids come after its choices.
+        Chance chance = new Chance(new SplittableRandom(3));
         VoronoiGraph graph = new VoronoiGraph(W, H, WorldGen.sites(W, H, DIVER),
-                WorldGen.VoronoiSettings.DEFAULT.relaxations(), recorder);
-        new CaveGenerator(WorldGen.VoronoiSettings.DEFAULT.caves()).generate(graph, recorder, DIVER + WorldGen.MARGIN);
+                WorldGen.VoronoiSettings.DEFAULT.relaxations(), chance);
+        Plan plan = new CaveGenerator(WorldGen.VoronoiSettings.DEFAULT.caves())
+                .generate(graph, chance, DIVER + WorldGen.MARGIN);
         Layout voronoi = WorldGen.voronoi(W, H, DIVER, WorldGen.VoronoiSettings.DEFAULT, new SplittableRandom(3));
-        assertThat(voronoi.draws()).isEqualTo(recorder.draws());
+        assertThat(voronoi.up()).isEqualTo(graph.centroid(plan.up()));
+        assertThat(voronoi.down()).isEqualTo(graph.centroid(plan.down()));
     }
 
     @ParameterizedTest

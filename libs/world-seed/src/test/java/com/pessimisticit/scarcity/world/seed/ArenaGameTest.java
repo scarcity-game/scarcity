@@ -3,7 +3,7 @@ package com.pessimisticit.scarcity.world.seed;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.pessimisticit.scarcity.world.gen.Recorder;
+import com.pessimisticit.scarcity.world.gen.Chance;
 import com.pessimisticit.scarcity.world.model.Behaviour;
 import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.Controller;
@@ -61,7 +61,7 @@ class ArenaGameTest {
         for (long seed = 0; seed < 200; seed++) {
             SplittableRandom rng = new SplittableRandom(seed);
             List<Position> spots = Stream.concat(Stream.of(ArenaGame.MIDDLE),
-                    ArenaGame.dens(eight, new Recorder(rng), rng).stream().map(Entity::position)).toList();
+                    ArenaGame.dens(eight, new Chance(rng), rng).stream().map(Entity::position)).toList();
             for (int i = 0; i < spots.size(); i++) {
                 Position p = spots.get(i);
                 Position m = ArenaGame.MIDDLE;
@@ -75,11 +75,8 @@ class ArenaGameTest {
     }
 
     @Test
-    void theRoomIsHexagonsAndEverySpotTriedIsADraw() {
+    void theRoomIsHexagons() {
         ArenaGame.Arena arena = make(3);
-        assertThat(arena.draws()).extracting(Recorder.Named::name).startsWith("outline.sides", "hexagons.origin.x")
-                .allMatch(n -> n.startsWith("outline.") || n.startsWith("hexagons.") || n.matches("den\\[[0-2]]\\.[xy]"));
-        assertThat(arena.draws().getLast().name()).isEqualTo("den[2].y");
         assertThat(arena.generation()).containsEntry("profile", "arena")
                 .containsEntry("room", Map.of("shape", "regular", "sides", ArenaGame.SIDES,
                         "radius", ArenaGame.RADIUS, "middle", ArenaGame.MIDDLE, "cellSide", ArenaGame.CELL_SIDE))

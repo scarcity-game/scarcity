@@ -6,9 +6,4 @@ class WorldGenHexagonsTest extends LatticeCaveContract {
     WorldGenHexagonsTest() {
         super(new Tessellation.Hexagons());
     }
-
-    @Override
-    String firstDraw() {
-        return "hexagons.origin.x";
-    }
 }
