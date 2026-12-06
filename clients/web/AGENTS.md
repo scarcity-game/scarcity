@@ -59,6 +59,14 @@ responsibility each).
 - Today's `id-length` hits are baselined in `eslint-suppressions.json` (bulk
   suppressions); entries are deleted as files are fixed, never added. Entries
   need the human's OK; epic #615's rules were approved on 2026-12-06.
+- `no-restricted-imports` (`clients/web/eslint.config.js`) forbids a module
+  outside `src/views/` from importing a `views/*View` module (except the route
+  table, `src/routes.tsx`, which composes the screens). Views are screens, not
+  shared libraries: a helper such as `resourceName` belongs in `resources/` so
+  that game code doesn't depend on a screen. Today's hits are baselined in
+  `eslint-suppressions.json` (bulk suppressions); entries are deleted as the
+  imports are moved, never added. Entries need the human's OK; epic #615's
+  rules were approved on 2026-12-06.
 - **No baseline and no `eslint-disable` for the other rules.** Code over a limit is
   split (functions, components, hooks), not suppressed.
 - **A limit is raised only with the human's OK**, never to get a change through.
