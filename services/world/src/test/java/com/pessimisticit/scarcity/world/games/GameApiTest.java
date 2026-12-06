@@ -11,8 +11,6 @@ import com.pessimisticit.scarcity.world.model.Game;
 import com.pessimisticit.scarcity.world.seed.ArenaGame;
 import com.pessimisticit.scarcity.world.seed.TestArea;
 import com.pessimisticit.scarcity.world.seed.WorldIds;
-import java.net.URI;
-import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.util.List;
 import java.util.stream.Stream;
