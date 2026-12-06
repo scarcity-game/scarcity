@@ -70,6 +70,11 @@ responsibility each).
 - **No baseline and no `eslint-disable` for the other rules.** Code over a limit is
   split (functions, components, hooks), not suppressed.
 - **A limit is raised only with the human's OK**, never to get a change through.
+- **Prettier check.** `npm run lint` also runs `prettier --check .` (config in
+  `.prettierrc.json`: single quotes, width 100), so unformatted code fails the
+  build. Files that are not formatted yet are listed in `.prettierignore` under
+  `# Baseline (epic #615)`; format one with `npx prettier --write <file>` and delete
+  its line. Never add a line.
 - The React Compiler rules of `eslint-plugin-react-hooks` (`refs`, `immutability`,
   `set-state-in-effect`) are not enabled; the code reads and writes refs during
   render on purpose in a few places (`useLatest`, `useAreaAnimation`, `useLogScroll`).
