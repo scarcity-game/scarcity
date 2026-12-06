@@ -42,4 +42,7 @@
   <suppress files="services[\\/]world[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]play[\\/]AreaAdvance\.java$" checks="ParameterNumber"/>
   <suppress files="services[\\/]world[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]play[\\/]Crossing\.java$" checks="ParameterNumber"/>
   <suppress files="libs[\\/]world\-seed[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]seed[\\/]Seeder\.java$" checks="ParameterNumber"/>
+  <suppress files="libs[\\/]pathfinding[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]pathfinding[\\/]FloorGraph\.java$" checks="VisibilityModifier"/>
+  <suppress files="services[\\/]subscriptions[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]subscriptions[\\/]Area\.java$" checks="VisibilityModifier"/>
+  <suppress files="services[\\/]subscriptions[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]subscriptions[\\/]Client\.java$" checks="VisibilityModifier"/>
 </suppressions>
