@@ -185,11 +185,12 @@
             <goals><goal>check</goal></goals>
           </execution>
           <execution>
-            <id>lint-checkstyle-naming</id>
+            <id>lint-checkstyle-all-sources</id>
             <phase>verify</phase>
             <goals><goal>check</goal></goals>
             <configuration>
-              <configLocation>${lint.dir}/checkstyle-naming.xml</configLocation>
+              <configLocation>${lint.dir}/checkstyle-all-sources.xml</configLocation>
+              <propertyExpansion>checkstyle.suppressions.file=${lint.dir}/checkstyle-all-sources-suppressions.xml</propertyExpansion>
               <includeTestSourceDirectory>true</includeTestSourceDirectory>
             </configuration>
           </execution>

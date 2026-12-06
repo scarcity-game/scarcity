@@ -6,8 +6,9 @@ fails the build. Docker builds run `package` and don't lint. Introduced in #105.
 
 | file | what |
 |---|---|
-| `checkstyle.xml` | limits: cyclomatic complexity 10 (a switch counts once), NPath 200, method length 60 (blank lines not counted), parameters 7, if nesting 2, for nesting 2, boolean operators 3 per expression, file length 500; plus unused/star imports, empty catch, switch default, equals/hashCode, a newline (LF) at the end of the file |
-| `checkstyle-naming.xml` | naming conventions, below; run over main **and test** sources |
+| `checkstyle.xml` | main-only limits: cyclomatic complexity 10 (a switch counts once), NPath 200, method length 60 (blank lines not counted), parameters 7, if nesting 2, for nesting 2, boolean operators 3 per expression, file length 500, switch default (long scenario tests are fine) |
+| `checkstyle-all-sources.xml` | checks for main **and test** sources (execution `lint-checkstyle-all-sources`, mirrors `pmd-ruleset-all-sources.xml`): the naming conventions below, and hygiene: unused imports, star imports, empty catch blocks, `equals` without `hashCode`, a newline (LF) at the end of the file. Test code is code too: dead imports and swallowed exceptions hide mistakes there as well |
+| `checkstyle-all-sources-suppressions.xml` | baseline for the hygiene checks of `checkstyle-all-sources.xml` (2026-12-06, epic #615); naming has none |
 | `pmd-ruleset.xml` | cognitive complexity 15, GodClass, ExcessiveImports, if nesting (depth 3), CloseResource, unused private methods and locals, and `InstanceFieldInitialisedAtDeclaration` (an XPath rule: an instance field is assigned in the constructor, never at its declaration; `static` constants are exempt) |
 | `pmd-ruleset-all-sources.xml` | rules that apply to **test sources too** (this ruleset has no `src/test` exclude): `NoFullyQualifiedClassName` (an XPath rule: no class written with its package, `java.util.List`; import it) and PMD's `UnnecessaryFullyQualifiedName` |
 | (root `pom.xml`) | copy-paste detection, below |
@@ -15,8 +16,8 @@ fails the build. Docker builds run `package` and don't lint. Introduced in #105.
 | `pmd-baseline.properties` | baseline: `class=Rule,Rule` that failed on 2026-11-13 |
 
 ## The baseline is a ratchet
-- Delete an entry when the code it covers is fixed (or deleted). Never add
-  one without the human's OK. New modules have none.
+- Delete an entry when the code it covers is fixed (or deleted). Entries need
+  the human's OK; epic #615's rules were approved on 2026-12-06. New modules have none.
 - An entry covers a whole file (Checkstyle) or class (PMD) for that check, so
   inside a baselined file a new violation of the same check slips through.
   Review catches those; the entries go away as the files are split (for
@@ -61,17 +62,17 @@ mvn -ntp -q pmd:cpd-check@lint-cpd -Dlint.failOnViolation=false
 ```
 
 ## Naming conventions (#559)
-`checkstyle-naming.xml` (execution `lint-checkstyle-naming`, in `verify`)
+`checkstyle-all-sources.xml` (execution `lint-checkstyle-all-sources`, in `verify`)
 turns on `MethodName`, `MemberName`, `ParameterName`, `LocalVariableName`,
 `TypeName` and `ConstantName` with Checkstyle's **default patterns**
 (camelCase members, methods, parameters and locals; UpperCamelCase types;
 `UPPER_SNAKE_CASE` for `static final` constants). The codebase had no
 deliberate convention that differs; the only violations were the loggers,
 `private static final Logger log`, now `LOG`.
-- Unlike the other checks it also runs over **test** sources (it is a
-  separate execution because `checkstyle.xml` is main-only and carries the
+- Unlike `checkstyle.xml` it also runs over **test** sources (a separate
+  execution, because `checkstyle.xml` is main-only and carries the
   complexity limits).
-- It has no baseline and no suppressions. A name that can't change (a JSON
+- The naming checks have no baseline and no suppressions. A name that can't change (a JSON
   wire key: record components are the wire format) is reported to the human,
   not suppressed.
 
