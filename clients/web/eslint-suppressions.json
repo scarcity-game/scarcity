@@ -1,0 +1,562 @@
+{
+  "screenshots/fixtures.ts": {
+    "id-length": {
+      "count": 37
+    }
+  },
+  "screenshots/mock.ts": {
+    "id-length": {
+      "count": 5
+    }
+  },
+  "screenshots/run.ts": {
+    "id-length": {
+      "count": 2
+    }
+  },
+  "screenshots/scenes.ts": {
+    "id-length": {
+      "count": 8
+    }
+  },
+  "src/auth/AuthProvider.test.tsx": {
+    "id-length": {
+      "count": 3
+    }
+  },
+  "src/auth/AuthProvider.tsx": {
+    "id-length": {
+      "count": 1
+    }
+  },
+  "src/auth/openRedirect.test.tsx": {
+    "id-length": {
+      "count": 1
+    }
+  },
+  "src/auth/sessionStore.ts": {
+    "id-length": {
+      "count": 1
+    }
+  },
+  "src/auth/validation.ts": {
+    "id-length": {
+      "count": 2
+    }
+  },
+  "src/components/FloorCells.tsx": {
+    "id-length": {
+      "count": 3
+    }
+  },
+  "src/components/RoomSvg.cells.test.tsx": {
+    "id-length": {
+      "count": 3
+    }
+  },
+  "src/components/RoomSvg.follow.test.tsx": {
+    "id-length": {
+      "count": 4
+    }
+  },
+  "src/components/RoomSvg.hit.test.tsx": {
+    "id-length": {
+      "count": 1
+    }
+  },
+  "src/components/RoomSvg.pan.test.tsx": {
+    "id-length": {
+      "count": 6
+    }
+  },
+  "src/components/RoomSvg.polygon.test.tsx": {
+    "id-length": {
+      "count": 4
+    }
+  },
+  "src/components/RoomSvg.remains.test.tsx": {
+    "id-length": {
+      "count": 2
+    }
+  },
+  "src/components/RoomSvg.tsx": {
+    "id-length": {
+      "count": 16
+    }
+  },
+  "src/components/shapes.ts": {
+    "id-length": {
+      "count": 6
+    }
+  },
+  "src/components/useMapView.ts": {
+    "id-length": {
+      "count": 10
+    }
+  },
+  "src/components/viewport.ts": {
+    "id-length": {
+      "count": 1
+    }
+  },
+  "src/format/units.ts": {
+    "id-length": {
+      "count": 3
+    }
+  },
+  "src/forms/Field.tsx": {
+    "id-length": {
+      "count": 1
+    }
+  },
+  "src/game/WaitControl.tsx": {
+    "id-length": {
+      "count": 3
+    }
+  },
+  "src/game/animTestKit.ts": {
+    "id-length": {
+      "count": 3
+    }
+  },
+  "src/game/animation.test.ts": {
+    "id-length": {
+      "count": 6
+    }
+  },
+  "src/game/animation.ts": {
+    "id-length": {
+      "count": 7
+    }
+  },
+  "src/game/control/ActionBar.tsx": {
+    "id-length": {
+      "count": 1
+    }
+  },
+  "src/game/control/ItemsPanel.tsx": {
+    "id-length": {
+      "count": 1
+    }
+  },
+  "src/game/control/UnitFrame.tsx": {
+    "id-length": {
+      "count": 2
+    }
+  },
+  "src/game/control/stepPreview.test.ts": {
+    "id-length": {
+      "count": 2
+    }
+  },
+  "src/game/control/stepPreview.ts": {
+    "id-length": {
+      "count": 2
+    }
+  },
+  "src/game/control/useMoveMode.ts": {
+    "id-length": {
+      "count": 6
+    }
+  },
+  "src/game/turn.ts": {
+    "id-length": {
+      "count": 2
+    }
+  },
+  "src/game/useAreaAnimation.ts": {
+    "id-length": {
+      "count": 2
+    }
+  },
+  "src/game/useWait.ts": {
+    "id-length": {
+      "count": 3
+    }
+  },
+  "src/inspector/HoverCard.tsx": {
+    "id-length": {
+      "count": 1
+    }
+  },
+  "src/inspector/Inspector.tsx": {
+    "id-length": {
+      "count": 1
+    }
+  },
+  "src/inspector/cellFacts.test.ts": {
+    "id-length": {
+      "count": 3
+    }
+  },
+  "src/inspector/cellFacts.ts": {
+    "id-length": {
+      "count": 4
+    }
+  },
+  "src/inspector/facts.test.ts": {
+    "id-length": {
+      "count": 11
+    }
+  },
+  "src/inspector/facts.ts": {
+    "id-length": {
+      "count": 8
+    }
+  },
+  "src/inspector/useSelection.ts": {
+    "id-length": {
+      "count": 3
+    }
+  },
+  "src/layout/Splitter.tsx": {
+    "id-length": {
+      "count": 5
+    }
+  },
+  "src/log/ClientTab.test.tsx": {
+    "id-length": {
+      "count": 2
+    }
+  },
+  "src/log/ClientTab.tsx": {
+    "id-length": {
+      "count": 3
+    }
+  },
+  "src/log/LogEntryItem.tsx": {
+    "id-length": {
+      "count": 8
+    }
+  },
+  "src/log/LogPanel.test.tsx": {
+    "id-length": {
+      "count": 1
+    }
+  },
+  "src/log/LogPanel.tsx": {
+    "id-length": {
+      "count": 1
+    }
+  },
+  "src/log/LogPanel.window.test.tsx": {
+    "id-length": {
+      "count": 1
+    }
+  },
+  "src/log/Messages.test.tsx": {
+    "id-length": {
+      "count": 1
+    }
+  },
+  "src/log/MessagesTab.tsx": {
+    "id-length": {
+      "count": 2
+    }
+  },
+  "src/log/clientMessages.test.ts": {
+    "id-length": {
+      "count": 1
+    }
+  },
+  "src/log/format.ts": {
+    "id-length": {
+      "count": 23
+    }
+  },
+  "src/log/logIndex.test.ts": {
+    "id-length": {
+      "count": 2
+    }
+  },
+  "src/log/logIndex.ts": {
+    "id-length": {
+      "count": 2
+    }
+  },
+  "src/log/logStore.live.test.ts": {
+    "id-length": {
+      "count": 7
+    }
+  },
+  "src/log/logStore.test.ts": {
+    "id-length": {
+      "count": 2
+    }
+  },
+  "src/log/logStore.ts": {
+    "id-length": {
+      "count": 1
+    }
+  },
+  "src/prefs/MessagesPreferences.tsx": {
+    "id-length": {
+      "count": 5
+    }
+  },
+  "src/prefs/PreferencesPage.test.tsx": {
+    "id-length": {
+      "count": 2
+    }
+  },
+  "src/prefs/PreferencesPage.tsx": {
+    "id-length": {
+      "count": 7
+    }
+  },
+  "src/prefs/catalogue.ts": {
+    "id-length": {
+      "count": 1
+    }
+  },
+  "src/prefs/messages.test.ts": {
+    "id-length": {
+      "count": 7
+    }
+  },
+  "src/prefs/messages.ts": {
+    "id-length": {
+      "count": 2
+    }
+  },
+  "src/replay/ReplayControls.tsx": {
+    "id-length": {
+      "count": 2
+    }
+  },
+  "src/replay/loader.test.ts": {
+    "id-length": {
+      "count": 4
+    }
+  },
+  "src/replay/player.test.ts": {
+    "id-length": {
+      "count": 3
+    }
+  },
+  "src/replay/player.ts": {
+    "id-length": {
+      "count": 3
+    }
+  },
+  "src/replay/replay.test.ts": {
+    "id-length": {
+      "count": 4
+    }
+  },
+  "src/replay/replay.ts": {
+    "id-length": {
+      "count": 6
+    }
+  },
+  "src/resources/sync.test.ts": {
+    "id-length": {
+      "count": 15
+    }
+  },
+  "src/resources/sync.ts": {
+    "id-length": {
+      "count": 1
+    }
+  },
+  "src/sprites/Sprite.test.tsx": {
+    "id-length": {
+      "count": 9
+    }
+  },
+  "src/sprites/choice.test.ts": {
+    "id-length": {
+      "count": 2
+    }
+  },
+  "src/sprites/choice.ts": {
+    "id-length": {
+      "count": 1
+    }
+  },
+  "src/sprites/pick.ts": {
+    "id-length": {
+      "count": 1
+    }
+  },
+  "src/sprites/stain.test.ts": {
+    "id-length": {
+      "count": 4
+    }
+  },
+  "src/sprites/stain.ts": {
+    "id-length": {
+      "count": 8
+    }
+  },
+  "src/styles/rings.test.ts": {
+    "id-length": {
+      "count": 4
+    }
+  },
+  "src/test/mockApi.ts": {
+    "id-length": {
+      "count": 1
+    }
+  },
+  "src/test/stubWebSocket.ts": {
+    "id-length": {
+      "count": 1
+    }
+  },
+  "src/tracing/RouteTracker.test.tsx": {
+    "id-length": {
+      "count": 1
+    }
+  },
+  "src/tracing/sdk.test.ts": {
+    "id-length": {
+      "count": 3
+    }
+  },
+  "src/views/AreaListPanel.tsx": {
+    "id-length": {
+      "count": 8
+    }
+  },
+  "src/views/AreaListView.test.tsx": {
+    "id-length": {
+      "count": 3
+    }
+  },
+  "src/views/AreaView.animation.test.tsx": {
+    "id-length": {
+      "count": 2
+    }
+  },
+  "src/views/AreaView.entities.test.tsx": {
+    "id-length": {
+      "count": 1
+    }
+  },
+  "src/views/AreaView.follow.test.tsx": {
+    "id-length": {
+      "count": 3
+    }
+  },
+  "src/views/AreaView.log.test.tsx": {
+    "id-length": {
+      "count": 6
+    }
+  },
+  "src/views/AreaView.move.test.tsx": {
+    "id-length": {
+      "count": 1
+    }
+  },
+  "src/views/AreaView.replay.test.tsx": {
+    "id-length": {
+      "count": 2
+    }
+  },
+  "src/views/AreaView.test.tsx": {
+    "id-length": {
+      "count": 6
+    }
+  },
+  "src/views/AreaView.tsx": {
+    "id-length": {
+      "count": 3
+    }
+  },
+  "src/views/AreaView.wait.test.tsx": {
+    "id-length": {
+      "count": 7
+    }
+  },
+  "src/views/GameView.follow.test.tsx": {
+    "id-length": {
+      "count": 7
+    }
+  },
+  "src/views/GameView.status.test.tsx": {
+    "id-length": {
+      "count": 4
+    }
+  },
+  "src/views/GameView.test.tsx": {
+    "id-length": {
+      "count": 2
+    }
+  },
+  "src/views/GameView.tsx": {
+    "id-length": {
+      "count": 1
+    }
+  },
+  "src/views/GamesView.test.tsx": {
+    "id-length": {
+      "count": 2
+    }
+  },
+  "src/views/GamesView.tsx": {
+    "id-length": {
+      "count": 1
+    }
+  },
+  "src/views/LoginView.test.tsx": {
+    "id-length": {
+      "count": 2
+    }
+  },
+  "src/views/LoginView.tsx": {
+    "id-length": {
+      "count": 2
+    }
+  },
+  "src/views/NewGameView.test.tsx": {
+    "id-length": {
+      "count": 2
+    }
+  },
+  "src/views/NewGameView.tsx": {
+    "id-length": {
+      "count": 3
+    }
+  },
+  "src/views/RegisterView.test.tsx": {
+    "id-length": {
+      "count": 1
+    }
+  },
+  "src/views/RegisterView.tsx": {
+    "id-length": {
+      "count": 2
+    }
+  },
+  "src/views/newGameForm.ts": {
+    "id-length": {
+      "count": 1
+    }
+  },
+  "src/views/useFollowing.ts": {
+    "id-length": {
+      "count": 3
+    }
+  },
+  "src/ws/subscriptionsClient.messages.test.ts": {
+    "id-length": {
+      "count": 1
+    }
+  },
+  "src/ws/subscriptionsClient.test.ts": {
+    "id-length": {
+      "count": 9
+    }
+  },
+  "src/ws/subscriptionsClient.ts": {
+    "id-length": {
+      "count": 2
+    }
+  },
+  "vite.config.ts": {
+    "id-length": {
+      "count": 1
+    }
+  }
+}
