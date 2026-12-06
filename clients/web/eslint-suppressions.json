@@ -8,6 +8,9 @@
     }
   },
   "screenshots/mock.ts": {
+    "id-denylist": {
+      "count": 2
+    },
     "id-length": {
       "count": 5
     },
@@ -26,6 +29,9 @@
     }
   },
   "src/api/client.ts": {
+    "id-denylist": {
+      "count": 2
+    },
     "no-restricted-syntax": {
       "count": 1
     }
@@ -104,6 +110,9 @@
     }
   },
   "src/components/useMapView.ts": {
+    "id-denylist": {
+      "count": 1
+    },
     "id-length": {
       "count": 10
     }
@@ -395,7 +404,20 @@
       "count": 6
     }
   },
+  "src/resources/cache.test.ts": {
+    "id-denylist": {
+      "count": 1
+    }
+  },
+  "src/resources/cache.ts": {
+    "id-denylist": {
+      "count": 1
+    }
+  },
   "src/resources/sync.test.ts": {
+    "id-denylist": {
+      "count": 1
+    },
     "id-length": {
       "count": 15
     }
@@ -449,6 +471,9 @@
     }
   },
   "src/test/stubWebSocket.ts": {
+    "id-denylist": {
+      "count": 7
+    },
     "id-length": {
       "count": 1
     }
@@ -605,11 +630,17 @@
     }
   },
   "src/ws/subscriptionsClient.test.ts": {
+    "id-denylist": {
+      "count": 1
+    },
     "id-length": {
       "count": 9
     }
   },
   "src/ws/subscriptionsClient.ts": {
+    "id-denylist": {
+      "count": 59
+    },
     "id-length": {
       "count": 2
     }

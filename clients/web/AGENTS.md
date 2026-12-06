@@ -70,6 +70,10 @@ responsibility each).
   rules were approved on 2026-12-06.
 - **No baseline and no `eslint-disable` for the other rules.** Code over a limit is
   split (functions, components, hooks), not suppressed.
+- `id-denylist` bans the vague names `data`, `res`, `obj`, `tmp`, `val`, `cb`,
+  `fn`, `msg`, `ev` for variables, parameters and properties: a name says what
+  the thing is. Current hits are baselined in `eslint-suppressions.json`
+  (epic #615); entries need the human's OK, and are only deleted.
 - **A limit is raised only with the human's OK**, never to get a change through.
 - **Prettier check.** `npm run lint` also runs `prettier --check .` (config in
   `.prettierrc.json`: single quotes, width 100), so unformatted code fails the
