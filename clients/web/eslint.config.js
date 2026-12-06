@@ -9,14 +9,8 @@ const limits = {
   'max-params': ['error', 4],
   'max-statements': ['error', 15],
   'max-nested-callbacks': ['error', 3],
-  'max-lines-per-function': [
-    'error',
-    { max: 30, skipBlankLines: true, skipComments: true },
-  ],
-  'id-length': [
-    'error',
-    { min: 2, exceptions: ['x', 'y', 'i', '_'], properties: 'never' },
-  ],
+  'max-lines-per-function': ['error', { max: 30, skipBlankLines: true, skipComments: true }],
+  'id-length': ['error', { min: 2, exceptions: ['x', 'y', 'i', '_'], properties: 'never' }],
 };
 
 export default tseslint.config(
@@ -34,12 +28,23 @@ export default tseslint.config(
   },
   { files: ['**/*.{ts,tsx}'], rules: limits },
   {
+    files: ['**/*.{ts,tsx}'],
+    ignores: ['**/*.test.{ts,tsx}', 'src/test/**'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'TSAsExpression > TSTypeLiteral, TSAsExpression > TSUnionType > TSTypeLiteral',
+          message:
+            'No inline cast to an object type: read the field through a typed reader (resources/fields.ts, log/results.ts).',
+        },
+      ],
+    },
+  },
+  {
     files: ['**/*.test.{ts,tsx}', 'src/test/**'],
     rules: {
-      'max-lines-per-function': [
-        'error',
-        { max: 400, skipBlankLines: true, skipComments: true },
-      ],
+      'max-lines-per-function': ['error', { max: 400, skipBlankLines: true, skipComments: true }],
     },
   },
 );

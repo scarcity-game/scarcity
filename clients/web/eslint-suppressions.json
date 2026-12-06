@@ -2,11 +2,17 @@
   "screenshots/fixtures.ts": {
     "id-length": {
       "count": 37
+    },
+    "no-restricted-syntax": {
+      "count": 3
     }
   },
   "screenshots/mock.ts": {
     "id-length": {
       "count": 5
+    },
+    "no-restricted-syntax": {
+      "count": 1
     }
   },
   "screenshots/run.ts": {
@@ -17,6 +23,11 @@
   "screenshots/scenes.ts": {
     "id-length": {
       "count": 8
+    }
+  },
+  "src/api/client.ts": {
+    "no-restricted-syntax": {
+      "count": 1
     }
   },
   "src/auth/AuthProvider.test.tsx": {
@@ -82,6 +93,9 @@
   "src/components/RoomSvg.tsx": {
     "id-length": {
       "count": 16
+    },
+    "no-restricted-syntax": {
+      "count": 1
     }
   },
   "src/components/shapes.ts": {
@@ -117,6 +131,9 @@
   "src/game/animTestKit.ts": {
     "id-length": {
       "count": 3
+    },
+    "no-restricted-syntax": {
+      "count": 1
     }
   },
   "src/game/animation.test.ts": {
@@ -127,6 +144,9 @@
   "src/game/animation.ts": {
     "id-length": {
       "count": 7
+    },
+    "no-restricted-syntax": {
+      "count": 2
     }
   },
   "src/game/control/ActionBar.tsx": {
@@ -161,6 +181,9 @@
   },
   "src/game/turn.ts": {
     "id-length": {
+      "count": 2
+    },
+    "no-restricted-syntax": {
       "count": 2
     }
   },
@@ -202,6 +225,9 @@
   "src/inspector/facts.ts": {
     "id-length": {
       "count": 8
+    },
+    "no-restricted-syntax": {
+      "count": 1
     }
   },
   "src/inspector/useSelection.ts": {
@@ -262,6 +288,9 @@
   "src/log/format.ts": {
     "id-length": {
       "count": 23
+    },
+    "no-restricted-syntax": {
+      "count": 4
     }
   },
   "src/log/logIndex.test.ts": {
@@ -302,6 +331,9 @@
   "src/prefs/PreferencesPage.tsx": {
     "id-length": {
       "count": 7
+    },
+    "no-restricted-syntax": {
+      "count": 1
     }
   },
   "src/prefs/catalogue.ts": {
@@ -372,6 +404,9 @@
   "src/sprites/choice.ts": {
     "id-length": {
       "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 1
     }
   },
   "src/sprites/pick.ts": {
@@ -414,9 +449,17 @@
       "count": 3
     }
   },
+  "src/tracing/sdk.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
   "src/views/AreaListPanel.tsx": {
     "id-length": {
       "count": 8
+    },
+    "no-restricted-syntax": {
+      "count": 1
     }
   },
   "src/views/AreaListView.test.tsx": {
@@ -537,6 +580,9 @@
   "src/views/useFollowing.ts": {
     "id-length": {
       "count": 3
+    },
+    "no-restricted-syntax": {
+      "count": 1
     }
   },
   "src/ws/subscriptionsClient.messages.test.ts": {

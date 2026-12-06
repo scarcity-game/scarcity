@@ -51,6 +51,7 @@ responsibility each).
 | `max-statements` | 15 |
 | `max-nested-callbacks` | 3 |
 | `id-length` | names of 2+ characters; only `x`, `y`, `i`, `_` may be one letter (property names are not checked). A name says what it is: `event`, not `e`. |
+| `no-restricted-syntax` | no inline cast to an object type (`x as { to?: unknown }`, also `as { … } | null`) in production files: it hides an unchecked shape. Read the field through a typed reader (`resources/fields.ts`, `log/results.ts`). |
 
 - Test files (`*.test.ts(x)`, `src/test/`) get a looser `max-lines-per-function`
   (400, because `describe` blocks are long by nature); every other limit applies
