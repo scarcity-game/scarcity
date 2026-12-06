@@ -32,6 +32,25 @@ export default tseslint.config(
       'react-hooks/exhaustive-deps': 'error',
     },
   },
+  {
+    // The route table composes screens, and a view may use another view; every
+    // other module importing a view would make shared code live in a screen.
+    ignores: ['src/views/**', 'src/routes.tsx'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['**/views/*View', '**/views/*View.tsx'],
+              message:
+                'Shared code does not belong in a view; move it to a shared module (for example resources/) and import it from the view.',
+            },
+          ],
+        },
+      ],
+    },
+  },
   { files: ['**/*.{ts,tsx}'], rules: limits },
   {
     files: ['**/*.test.{ts,tsx}', 'src/test/**'],

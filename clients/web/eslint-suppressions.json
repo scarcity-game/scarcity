@@ -112,6 +112,9 @@
   "src/game/WaitControl.tsx": {
     "id-length": {
       "count": 3
+    },
+    "no-restricted-imports": {
+      "count": 1
     }
   },
   "src/game/animTestKit.ts": {
@@ -137,11 +140,22 @@
   "src/game/control/ItemsPanel.tsx": {
     "id-length": {
       "count": 1
+    },
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/game/control/MoveAction.tsx": {
+    "no-restricted-imports": {
+      "count": 1
     }
   },
   "src/game/control/UnitFrame.tsx": {
     "id-length": {
       "count": 2
+    },
+    "no-restricted-imports": {
+      "count": 1
     }
   },
   "src/game/control/stepPreview.test.ts": {
