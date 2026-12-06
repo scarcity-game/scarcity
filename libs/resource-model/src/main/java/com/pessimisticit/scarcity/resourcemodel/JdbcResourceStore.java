@@ -1,10 +1,10 @@
 package com.pessimisticit.scarcity.resourcemodel;
 
-import java.sql.Array;
 import com.pessimisticit.scarcity.world.model.Ids;
 import com.pessimisticit.scarcity.world.model.Resource;
 import com.pessimisticit.scarcity.world.model.ResourceKind;
 import com.pessimisticit.scarcity.world.model.WorldJson;
+import java.sql.Array;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -12,13 +12,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-
 import java.util.Set;
 import java.util.SortedMap;
 import java.util.TreeMap;
 import org.springframework.jdbc.core.JdbcTemplate;
-import tools.jackson.databind.JsonNode;
 import org.springframework.jdbc.core.RowMapper;
+import tools.jackson.databind.JsonNode;
 
 
 /** {@link ResourceStore} over the {@code resources} table (see resources.sql). */
