@@ -21,7 +21,7 @@ import io.micrometer.common.KeyValues;
  * {@code server.address} and {@code error.type} (exception class, or the status code for a
  * 4xx/5xx; for clients both are errors). Spring's {@code http.url} is replaced by
  * {@code url.full}. The integers {@code http.response.status_code} and {@code server.port}
- * come from {@link SemconvTypedSpanAttributesHandler}.
+ * come from {@link SemconvClientSpanAttributesHandler}.
  *
  * <p>Span name: {@code "{METHOD}"}, or {@code "{METHOD} {uri template path}"} (query part
  * dropped) when the request was made from a URI template.

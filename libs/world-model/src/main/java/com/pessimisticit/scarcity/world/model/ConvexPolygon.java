@@ -5,7 +5,7 @@ import com.pessimisticit.scarcity.world.model.mesh.Plane;
 import java.util.List;
 
 /**
- * The geometry of a {@link Wall}'s outline: the checks (3 or more vertices, no two equal,
+ * The geometry of a {@link Cell}'s outline: the checks (3 or more vertices, no two equal,
  * convex, counter-clockwise) and the centroid. Vertices are in area coordinates.
  */
 final class ConvexPolygon {
