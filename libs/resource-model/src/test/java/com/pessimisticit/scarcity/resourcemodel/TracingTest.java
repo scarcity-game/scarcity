@@ -7,9 +7,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import io.micrometer.tracing.Span;
 import java.util.List;
 
-import com.pessimisticit.scarcity.world.model.Ids;
-import com.pessimisticit.scarcity.world.model.Resource;
-import com.pessimisticit.scarcity.world.model.ResourceKind;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
