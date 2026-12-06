@@ -13,6 +13,10 @@ const limits = {
     'error',
     { max: 30, skipBlankLines: true, skipComments: true },
   ],
+  'id-length': [
+    'error',
+    { min: 2, exceptions: ['x', 'y', 'i', '_'], properties: 'never' },
+  ],
 };
 
 export default tseslint.config(

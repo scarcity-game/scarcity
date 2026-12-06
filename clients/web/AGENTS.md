@@ -50,12 +50,16 @@ responsibility each).
 | `max-params` | 4 |
 | `max-statements` | 15 |
 | `max-nested-callbacks` | 3 |
+| `id-length` | names of 2+ characters; only `x`, `y`, `i`, `_` may be one letter (property names are not checked). A name says what it is: `event`, not `e`. |
 
 - Test files (`*.test.ts(x)`, `src/test/`) get a looser `max-lines-per-function`
   (400, because `describe` blocks are long by nature); every other limit applies
   to them too. A `describe` over 15 statements is split into nested `describe`s,
   a long `it` into helper functions.
-- **No baseline and no `eslint-disable` for these rules.** Code over a limit is
+- Today's `id-length` hits are baselined in `eslint-suppressions.json` (bulk
+  suppressions); entries are deleted as files are fixed, never added. Entries
+  need the human's OK; epic #615's rules were approved on 2026-12-06.
+- **No baseline and no `eslint-disable` for the other rules.** Code over a limit is
   split (functions, components, hooks), not suppressed.
 - **A limit is raised only with the human's OK**, never to get a change through.
 - The React Compiler rules of `eslint-plugin-react-hooks` (`refs`, `immutability`,
