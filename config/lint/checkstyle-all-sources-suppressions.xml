@@ -10,7 +10,6 @@
 <suppressions>
   <suppress files="libs[\\/]resource\-model[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]resourcemodel[\\/]AbstractDbTest\.java$" checks="UnusedImports"/>
   <suppress files="libs[\\/]resource\-model[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]resourcemodel[\\/]ApplyChildrenTest\.java$" checks="UnusedImports"/>
-  <suppress files="libs[\\/]resource\-model[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]resourcemodel[\\/]ChangeNotificationTest\.java$" checks="UnusedImports"/>
   <suppress files="libs[\\/]resource\-model[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]resourcemodel[\\/]EdgeCaseTest\.java$" checks="UnusedImports"/>
   <suppress files="libs[\\/]resource\-model[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]resourcemodel[\\/]ResourceControllerTest\.java$" checks="UnusedImports"/>
   <suppress files="libs[\\/]resource\-model[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]resourcemodel[\\/]TracingTest\.java$" checks="UnusedImports"/>
