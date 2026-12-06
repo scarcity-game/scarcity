@@ -75,6 +75,11 @@ deliberate convention that differs; the only violations were the loggers,
   execution, because `checkstyle.xml` is main-only and carries the
   complexity limits).
 - `IllegalIdentifierName` forbids Checkstyle's default illegal names plus `tmp`, `obj`, `data`, `res`, `val`, `list`, `map`, `arr`, `kv`, `sb`: a name should say what the thing is. Baselined per file (epic #615).
+- **Short names** (epic #615): `ParameterName`, `LocalVariableName` and `PatternVariableName` require
+  `^(_|[ijkxyz]|d[xy]|[a-z][a-zA-Z0-9]+)$`: at least two characters, so a reader can tell what a
+  value is. Geometry keeps `x`, `y`, `z`, `dx`, `dy`; loop counters keep `i`, `j`, `k`
+  (`allowOneCharVarInForLoop`); `catch (… e)` stays (`CatchParameterName` is default). Today's
+  hits are baselined per file in `checkstyle-all-sources-suppressions.xml` and get fixed one file at a time.
 - The other naming checks have no baseline and no suppressions. A name that can't change (a JSON
   wire key: record components are the wire format) is reported to the human,
   not suppressed.
