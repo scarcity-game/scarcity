@@ -251,6 +251,11 @@
       "count": 5
     }
   },
+  "src/game/animator.ts": {
+    "@typescript-eslint/prefer-readonly": {
+      "count": 1
+    }
+  },
   "src/game/control/ActionBar.tsx": {
     "id-length": {
       "count": 1
@@ -538,6 +543,9 @@
     }
   },
   "src/log/logStore.ts": {
+    "@typescript-eslint/prefer-readonly": {
+      "count": 1
+    },
     "id-length": {
       "count": 1
     }
@@ -620,6 +628,9 @@
     }
   },
   "src/replay/player.ts": {
+    "@typescript-eslint/prefer-readonly": {
+      "count": 1
+    },
     "func-style": {
       "count": 2
     },
@@ -657,6 +668,9 @@
     }
   },
   "src/resources/cache.ts": {
+    "@typescript-eslint/prefer-readonly": {
+      "count": 1
+    },
     "id-denylist": {
       "count": 1
     }
@@ -673,6 +687,9 @@
     }
   },
   "src/resources/sync.ts": {
+    "@typescript-eslint/prefer-readonly": {
+      "count": 1
+    },
     "id-length": {
       "count": 1
     }
