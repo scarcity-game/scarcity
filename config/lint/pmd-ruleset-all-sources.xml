@@ -2,7 +2,7 @@
 <!--
   PMD rules for main AND test Java sources. pmd-ruleset.xml excludes
   src/test; rules that apply to tests too live here, in a ruleset without
-  that exclude-pattern. No baseline entries may be added for them.
+  that exclude-pattern. Entries need the human's OK; epic #615's rules were approved on 2026-12-06.
 -->
 <ruleset name="scarcity-all-sources"
     xmlns="http://pmd.sourceforge.net/ruleset/2.0.0"
@@ -11,6 +11,11 @@
   <description>Scarcity rules for main and test sources</description>
 
   <rule ref="category/java/codestyle.xml/UnnecessaryFullyQualifiedName"/>
+  <rule ref="category/java/bestpractices.xml/UnusedFormalParameter">
+    <properties>
+      <property name="checkAll" value="true"/>
+    </properties>
+  </rule>
   <rule name="NoFullyQualifiedClassName" language="java"
       message="Import ''{0}'' instead of writing its fully qualified name"
       class="net.sourceforge.pmd.lang.rule.xpath.XPathRule">
