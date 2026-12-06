@@ -8,7 +8,6 @@ import {
   exactLogTime,
   entityOf,
   formatLogTime,
-  reportedDraw,
 } from './format.ts';
 import { messageColours, type MessageCategory } from '../prefs/messages.ts';
 import { DEFAULT_TYPE, categoryOf, levelOf } from './logIndex.ts';
@@ -63,16 +62,11 @@ function highlightHandlers(entityId: string | null, onHighlight: EntryView['onHi
   };
 }
 
+/** The draws behind an effect: a strike's hit and damage (docs/log.md), each in full on hover. */
 function LogDraws({ entry }: { entry: LogEntry }) {
-  const reported = reportedDraw(entry);
-  if (entry.draws.length === 0 && reported === null) return null;
+  if (entry.draws.length === 0) return null;
   return (
     <ul className="log-draws">
-      {reported !== null && (
-        <li className="log-draw log-draw-reported" title={exactDraw(reported)}>
-          {drawText({ ...reported, for: 'reported' })}
-        </li>
-      )}
       {entry.draws.map((draw, i) => (
         <li key={i} className="log-draw" title={exactDraw(draw)}>
           {drawText(draw)}

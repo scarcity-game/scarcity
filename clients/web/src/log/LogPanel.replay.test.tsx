@@ -40,15 +40,15 @@ describe('LogPanel in replay mode', () => {
     expect(onSelect).toHaveBeenCalledTimes(3);
   });
 
-  it('shows the intent that starts the throw tree, with its reported draw, and selects it', () => {
+  it('shows the intent that starts the throw tree, and selects it', () => {
     const onSelect = vi.fn();
     const { container } = render(
       <LogPanel entries={throwEntries} resources={new Map()} currentSeq={null} onSelect={onSelect} />,
     );
     const intent = container.querySelector('.log-entry[data-seq="13"]')!;
     expect(intent).toHaveAttribute('data-kind', 'intent');
-    expect(intent.querySelector(':scope > .log-what')).toHaveTextContent('orbital chose throw (reported: p = 0.25, u = 0.61)');
-    expect(intent.querySelector(':scope > .log-draws')).toHaveTextContent('reported: categorical');
+    expect(intent.querySelector(':scope > .log-what')).toHaveTextContent('orbital chose throw');
+    expect(intent.querySelector(':scope > .log-draws')).toBeNull();
     fireEvent.click(intent);
     expect(onSelect).toHaveBeenLastCalledWith(13);
   });

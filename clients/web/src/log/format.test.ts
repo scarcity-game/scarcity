@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { fmtValue, drawText, shortId, entityOf, describe as describeFn, contactPartner, formatLogTime, reportedDraw } from './format.ts'
+import { fmtValue, drawText, shortId, entityOf, describe as describeFn, contactPartner, formatLogTime } from './format.ts'
 import type { LogEntry } from './types.ts'
 
 describe('fmtValue', () => {
@@ -199,43 +199,18 @@ describe('describe: intents and the other kinds', () => {
     controller: { kind: 'service', principal: 'orbital' },
     actionSpec: { type: 'throw', params: {} },
   }
-  const draw = { dist: 'categorical', weights: [2.0, 1.0, 1.0], u: 0.61, value: 2 }
-
-  it('describes an intent with its reported draw: p from the weights, u as sent', () => {
-    expect(describeFn({ ...intent, reported: { draw } } as unknown as LogEntry)).toBe(
-      'orbital chose throw (reported: p = 0.25, u = 0.61)',
-    )
-  })
-
-  it('describes an intent without a reported draw', () => {
+  it('describes an intent as who chose what, whatever it reported', () => {
     expect(describeFn(intent as unknown as LogEntry)).toBe('orbital chose throw')
     expect(describeFn({ ...intent, reported: { choices: ['wait'] } } as unknown as LogEntry)).toBe('orbital chose throw')
     expect(describeFn({ ...intent, reported: 'x' } as unknown as LogEntry)).toBe('orbital chose throw')
+    expect(describeFn({ ...intent, reported: { draw: { dist: 'uniform', u: 0.5, value: 1 } } } as unknown as LogEntry))
+      .toBe('orbital chose throw')
   })
-
-  it('marks a reported draw it cannot work p out of as reported', () => {
-    expect(describeFn({ ...intent, reported: { draw: { dist: 'uniform', value: 1 } } } as unknown as LogEntry)).toBe(
-      'orbital chose throw (reported)',
-    )
-    expect(describeFn({ ...intent, reported: { draw: { dist: 'uniform', u: 0.5, value: 1 } } } as unknown as LogEntry)).toBe(
-      'orbital chose throw (reported: u = 0.5)',
-    )
-  })
-
   it('names a user controller by the end of its id, and a missing one generically', () => {
     const user = { ...intent, controller: { kind: 'user', sub: '1111-2222-abcd' } }
     expect(describeFn(user as unknown as LogEntry)).toBe('user …abcd chose throw')
     expect(describeFn({ kind: 'intent' } as unknown as LogEntry)).toBe('controller chose an action')
   })
-
-  it('reportedDraw returns the draw only when it is an object with a dist', () => {
-    expect(reportedDraw({ reported: { draw } } as unknown as LogEntry)).toEqual(draw)
-    expect(reportedDraw({ reported: { draw: [1] } } as unknown as LogEntry)).toBeNull()
-    expect(reportedDraw({ reported: { draw: { value: 1 } } } as unknown as LogEntry)).toBeNull()
-    expect(reportedDraw({ reported: null } as unknown as LogEntry)).toBeNull()
-    expect(reportedDraw({} as unknown as LogEntry)).toBeNull()
-  })
-
   it('describes snapshot entries', () => {
     const entry = { kind: 'snapshot', changes: [{ id: 'entity:123' }] } as unknown as LogEntry
     expect(describeFn(entry)).toBe('snapshot (1 resources)')

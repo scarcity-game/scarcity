@@ -31,7 +31,6 @@ function entry(
   };
 }
 
-const scatter: LogDraw = { for: 'scatter', dist: 'gaussian', mean: 0.0, sd: 0.2, value: 0.031 };
 const damage: LogDraw = {
   for: 'damage',
   dist: 'gaussian',
@@ -40,7 +39,6 @@ const damage: LogDraw = {
   truncate: { min: 0.5, max: 4.0 },
   value: 2.5,
 };
-const brk: LogDraw = { for: 'break', dist: 'bernoulli', p: 0.5, u: 0.12, value: true };
 
 // seq 100 is the root of the throw tree.
 const throwTree: LogEntry[] = [
@@ -48,12 +46,10 @@ const throwTree: LogEntry[] = [
     root: 100,
     resource: ORBITER,
     actionInProgress: { type: 'throw', seq: 100 },
-    draws: [{ for: 'behaviour', dist: 'categorical', weights: [2.0, 1.0, 1.0], u: 0.7, value: 2 }],
   }),
   entry(101, 'effect', 100, {
     loggedEffect: { type: 'line-attack', params: { source: ORBITER } },
     result: { hit: PILLAR },
-    draws: [scatter],
   }),
   entry(102, 'effect', 101, {
     loggedEffect: { type: 'create' },
@@ -71,7 +67,7 @@ const throwTree: LogEntry[] = [
     result: { hpBefore: 100.0, hpAfter: 97.5 },
     draws: [damage],
   }),
-  entry(106, 'effect', 104, { loggedEffect: { type: 'break' }, draws: [brk] }),
+  entry(106, 'effect', 104, { loggedEffect: { type: 'break' } }),
 ];
 
 const resource = (id: string, name: string): Resource => ({
@@ -130,7 +126,7 @@ describe('LogPanel', () => {
     expect(start.querySelector('.log-what')).toHaveTextContent('start throw');
   });
 
-  it('shows names from the cache and the changes, and every draw in full', () => {
+  it('shows names from the cache and the changes, and the damage draw in full', () => {
     const { container } = render(<LogPanel entries={throwTree} resources={resources} />);
     // Names from the cache, from the entry's changes (pebble) and the action in words.
     expect(container.querySelector('[data-seq="103"] .log-name')).toHaveTextContent('pebble');
@@ -139,17 +135,11 @@ describe('LogPanel', () => {
       'damage -> {"hpBefore":100,"hpAfter":97.5}',
     );
     expect(container.querySelector('[data-seq="101"] .log-what')).toHaveTextContent('line-attack');
-    // Every draw in full.
-    expect(
-      screen.getByText('behaviour: categorical weights=[2, 1, 1] u=0.7 -> value=2'),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText('scatter: gaussian mean=0 sd=0.2 -> value=0.031'),
-    ).toBeInTheDocument();
+    // The damage draw in full; the throw's other effects log none.
     expect(
       screen.getByText('damage: gaussian mean=2.5 sd=1 truncate=[0.5, 4) -> value=2.5'),
     ).toBeInTheDocument();
-    expect(screen.getByText('break: bernoulli p=0.5 u=0.12 -> value=true')).toBeInTheDocument();
+    expect(container.querySelectorAll('.log-draw')).toHaveLength(1);
   });
 
   it('links an entry to a cause from an earlier time, and selects it on a click', () => {
@@ -234,7 +224,7 @@ describe('LogPanel', () => {
         ...extra,
       });
 
-    it('shows who chose what, and the reported draw in full, marked as reported', () => {
+    it('shows who chose what, and no draw even if one was reported', () => {
       const reported = {
         draw: { dist: 'categorical', weights: [2.0, 1.0, 1.0], u: 0.61, value: 2 },
       };
@@ -243,12 +233,8 @@ describe('LogPanel', () => {
       );
       const line = container.querySelector('[data-seq="1"]')!;
       expect(line.querySelector('.log-name')).toHaveTextContent('orbiter');
-      expect(line.querySelector('.log-what')).toHaveTextContent(
-        'orbital chose throw (reported: p = 0.25, u = 0.61)',
-      );
-      expect(line.querySelector('.log-draw-reported')).toHaveTextContent(
-        'reported: categorical weights=[2, 1, 1] u=0.61 -> value=2',
-      );
+      expect(line.querySelector('.log-what')).toHaveTextContent('orbital chose throw');
+      expect(line.querySelector('.log-draws')).toBeNull();
     });
 
     it('shows an intent without a reported draw plainly, with no draw list', () => {
@@ -286,10 +272,10 @@ describe('LogPanel', () => {
 
 describe('LogPanel numbers', () => {
   it('cuts numbers to 4 figures and keeps the exact ones in tooltips', () => {
-    const draw = { for: 'scatter', dist: 'gaussian', mean: 4.2, sd: 1.123456789, value: 3.714159265 };
+    const draw = { for: 'hit', dist: 'gaussian', mean: 4.2, sd: 1.123456789, value: 3.714159265 };
     const entry = { ...throwTree[0]!, time: 2149, draws: [draw] };
     render(<LogPanel entries={[entry]} resources={resources} />);
-    const line = screen.getByText('scatter: gaussian mean=4.2 sd=1.123 -> value=3.714');
+    const line = screen.getByText('hit: gaussian mean=4.2 sd=1.123 -> value=3.714');
     expect(line).toHaveAttribute('title', JSON.stringify(draw));
     expect(screen.getByText('35:49')).toHaveAttribute('title', '2149 s');
   });

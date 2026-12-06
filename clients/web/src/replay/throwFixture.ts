@@ -37,7 +37,7 @@ export const throwEntries: LogEntry[] = [
     resource: ORBITER,
     controller: { kind: 'service', principal: 'orbital' },
     actionSpec: { type: 'throw', params: { at: { x: 5, y: 4 } } },
-    reported: { draw: { dist: 'categorical', weights: [2.0, 1.0, 1.0], u: 0.61, value: 2 }, choices: ['step', 'wait', 'throw'] },
+    reported: { choices: ['step', 'wait', 'throw'] },
   }),
   entry(14, 1041, 'action-start', { cause: 13, root: 13, resource: ORBITER, actionInProgress: { type: 'throw', seq: 14 }, changes: [ch(ORBITER, 4, orb({ actionInProgress: { type: 'throw', seq: 14 } }))] }),
   entry(15, 1041, 'effect', { cause: 14, root: 13, loggedEffect: { type: 'create' }, changes: [created(PEBBLE, peb(2, 2))] }),

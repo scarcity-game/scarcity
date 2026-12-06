@@ -55,34 +55,8 @@ export function controllerName(by: LogBy | undefined): string {
   return by.kind
 }
 
-/** The draw a controller reported with its intent (`reported.draw`), as the log carries it, or null. */
-export function reportedDraw(e: LogEntry): LogDraw | null {
-  const reported = e.reported
-  if (typeof reported !== 'object' || reported === null) return null
-  const draw = (reported as { draw?: unknown }).draw
-  if (typeof draw !== 'object' || draw === null || Array.isArray(draw)) return null
-  if (typeof (draw as { dist?: unknown }).dist !== 'string') return null
-  return draw as LogDraw
-}
-
-/** The probability of a reported categorical draw's value (weights[value] / sum), or null. */
-function reportedP(draw: LogDraw): number | null {
-  const weights = draw.weights
-  if (draw.dist !== 'categorical' || !Array.isArray(weights) || typeof draw.value !== 'number') return null
-  const w = weights[draw.value]
-  const sum = weights.reduce((a: number, b: unknown) => a + (typeof b === 'number' ? b : 0), 0)
-  return typeof w === 'number' && sum > 0 ? w / sum : null
-}
-
 function describeIntent(e: LogEntry): string {
-  const text = controllerName(e.controller) + ' chose ' + (e.actionSpec?.type ?? 'an action')
-  const draw = reportedDraw(e)
-  if (draw === null) return text
-  const parts: string[] = []
-  const p = reportedP(draw)
-  if (p !== null) parts.push('p = ' + formatNumber(p))
-  if (typeof draw.u === 'number') parts.push('u = ' + formatNumber(draw.u))
-  return parts.length > 0 ? `${text} (reported: ${parts.join(', ')})` : `${text} (reported)`
+  return controllerName(e.controller) + ' chose ' + (e.actionSpec?.type ?? 'an action')
 }
 
 /** Where a missed line-attack landed, as text, or null when the result has no point. */
