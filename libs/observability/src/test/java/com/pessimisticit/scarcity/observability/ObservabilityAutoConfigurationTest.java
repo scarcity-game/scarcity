@@ -2,18 +2,17 @@ package com.pessimisticit.scarcity.observability;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import net.ttddyy.observation.tracing.QueryObservationConvention;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.actuate.autoconfigure.endpoint.EndpointAutoConfiguration;
 import org.springframework.boot.actuate.autoconfigure.endpoint.web.WebEndpointAutoConfiguration;
-import org.springframework.boot.micrometer.observation.autoconfigure.ObservationAutoConfiguration;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
+import org.springframework.boot.micrometer.observation.autoconfigure.ObservationAutoConfiguration;
 import org.springframework.boot.test.context.FilteredClassLoader;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.boot.test.context.runner.WebApplicationContextRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-
-import net.ttddyy.observation.tracing.QueryObservationConvention;
 
 /** Which parts apply where: client always, server in servlet apps, JDBC with datasource-micrometer. */
 class ObservabilityAutoConfigurationTest {
