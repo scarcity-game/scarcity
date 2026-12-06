@@ -82,4 +82,19 @@
       </property>
     </properties>
   </rule>
+  <rule name="OptionalField" language="java"
+      message="Field ''{0}'' is an Optional; hold the value or null, or keep the Optional out of state"
+      class="net.sourceforge.pmd.lang.rule.xpath.XPathRule">
+    <description>A field is never typed Optional: Optional is a return type, and a
+      field of it is state that can be null, empty or present. Record components
+      are values and exempt (#615).</description>
+    <priority>3</priority>
+    <properties>
+      <property name="xpath">
+        <value><![CDATA[
+//FieldDeclaration[ClassType[@SimpleName = 'Optional']]/VariableDeclarator/VariableId
+        ]]></value>
+      </property>
+    </properties>
+  </rule>
 </ruleset>
