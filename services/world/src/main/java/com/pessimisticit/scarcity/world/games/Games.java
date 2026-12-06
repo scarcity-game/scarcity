@@ -62,6 +62,7 @@ public class Games {
                 resourceStore.create(entity, areaId);
             }
             resourceStore.create(arena.spectator(), areaId);
+            arena.cells().forEach(cell -> resourceStore.create(cell, areaId));
             levelLog.start(areaId, arena.generation(), arena.draws());
             areaAdvance.refreshQueue(areaId);
         });
