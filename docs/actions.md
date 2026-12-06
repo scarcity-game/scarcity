@@ -61,7 +61,7 @@ decision and its reasons are in `decisions-settled.md` (2026-11-16, crossing are
 - **Levels are made lazily.** Stairs down with a null `to` lead to an area
   not made yet. The first `traverse` makes it, generated (`libs/world-gen`,
   #311) from the area's random source; its log begins with a snapshot that
-  records how it was made and every draw (`log.md`, `snapshot`).
+  records how it was made (`log.md`, `snapshot`); its draws are not logged.
 - **One transaction** takes the entity out of the old area, puts a
   **placeholder** at the stairs in the new area (it holds the entity's id and
   attributes and takes no part in play), and, on a first visit, creates the
@@ -283,7 +283,7 @@ A **controller** says who decides what a resource does next:
 - **Decisions belong to the controller, outcomes to the game.** Choosing an
   action and its params is the controller's job: what to do, where to move,
   where to aim. The game decides what that choice leads to (scatter, hits,
-  damage, breakage) and records every draw in the log. So the rules take
+  damage, breakage) and logs a strike's hit and damage draws. So the rules take
   points, not targets: `step` goes to a point, and `throw` aims at a point.
 - A `service` controller is a JWT with `kind=service` whose `sub` is the
   principal, which the service gets for its API key from auth (root
@@ -291,10 +291,9 @@ A **controller** says who decides what a resource does next:
   the dive game's diver by `diver`. These are **npc services**: they
   simulate players, so they hear their turns in every area from the turn
   feed (`websocket.md`) and post intents. The levels' mice are played by
-  `microbe`, an **intelligence service** ("Intelligence services", below). A service reports the draws behind its choice
-  in the intent's `reported` (`draw`, `plan` for the choice's own, and
-  `considered` for the draws of the choices it planned and didn't take, or
-  found infeasible; `libs/service-controller/AGENTS.md`, "A turn"). A
+  `microbe`, an **intelligence service** ("Intelligence services", below). A service reports, in the
+  intent's `reported`, the `choices` it drew from and `considered`, why the others were
+  infeasible (`libs/service-controller/AGENTS.md`, "A turn"); it reports no draws. A
   `user` controller is a player with a user JWT whose `sub` matches.
 
 ### Intelligence services
@@ -377,7 +376,7 @@ controls.
   "entity": "entity:00000000-0000-4000-8000-000000000004",
   "actionSpec": {"type": "step", "params": {"to": {"x": 7.6, "y": 5.5}}},
   "ifVersion": 812,                                   // optional: the entity version the choice was made on
-  "reported": {"draw": {"dist": "categorical", "weights": [2.0, 1.0, 1.0], "u": 0.42, "value": 0}}  // optional
+  "reported": {"choices": ["step", "wait", "throw"]}  // optional
 }
 ```
 

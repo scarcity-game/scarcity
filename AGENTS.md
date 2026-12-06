@@ -23,10 +23,10 @@ take game time.
   are floating point. Don't quantise to a grid unless a module says so.
 - **Online only.** All game state lives on the server. Clients render and send
   intents; they never decide outcomes.
-- **Information dense.** Every random outcome records its exact distribution
-  and parameters, e.g. `{"dist":"gaussian","mean":4.2,"sd":1.1,
-  "truncate":[1,5),"value":3.71}`. Logs are shown to players. Never summarise
-  a distribution as "1-5".
+- **Information dense.** Every logged random outcome (a strike's hit and
+  damage) records its exact distribution and parameters, e.g.
+  `{"dist":"gaussian","mean":4.2,"sd":1.1,"truncate":[1,5),"value":3.71}`.
+  Logs are shown to players. Never summarise a distribution as "1-5".
 - **Game time passes only when someone acts.** An area advances when a
   controller (a player, or a service such as `orbital`) sends an intent, and
   stands still otherwise (`docs/actions.md`). Keep the design open for
@@ -176,11 +176,15 @@ copy it into a service. The collector endpoint comes from the k8s agent. Spans a
 player-facing record.
 
 ### Randomness
-All randomness goes through one seeded source, and every draw records its
-distribution, parameters, bounds and result as game-log data.
+All randomness goes through one seeded source, so a game replays from its
+seed: never change the order or number of draws without saying so. Only a
+strike's `hit` and `damage` draws are game-log data, each with its
+distribution, parameters, bounds and result. Generation, spawn and choice
+draws (level building, dens, a behaviour's or a controller's pick, scatter,
+breakage, blood, ageing waits) are not logged (`docs/decisions.md`, 2026-12-06).
 **Resource generation is random when possible:** when the game makes an entity
 or item from a prototype, its physical values (size, mass, speed, ...) are
-drawn around the prototype's, not copied (`Draws.vary`), each draw recorded.
+drawn around the prototype's, not copied (`Draws.vary`), unlogged.
 
 ## Deployment
 A push to `main` deploys every changed `deploy: true` module.

@@ -26,20 +26,14 @@ interface (`libs/world-model`), not a branch in the engine.
 - Weights are positive, finite floats; there is at least one choice. Every
   choice's action type must be in the resource's `actions`. A behaviour that
   breaks these rules starts nothing.
-- **A random pick is recorded on the action it started**, with everything
-  needed to check it:
-
-  ```json
-  "draw": {"dist": "categorical", "weights": [1.0, 1.0], "u": 0.6180339887, "value": 1}
-  ```
-
-  `u` is uniform in `[0, 1)`; `value` is the index into `choices` of the first
-  choice whose cumulative weight divided by the sum is greater than `u`. An
-  action that wasn't picked at random has no `draw`.
+- **A random pick is a categorical draw** from the area's seeded source, and
+  is not logged (root `AGENTS.md`, "Randomness"): `u` is uniform in `[0, 1)`;
+  the pick is the first choice whose cumulative weight divided by the sum is
+  greater than `u`.
 - Each start in a chain draws again. When an advance runs several chained
   actions, only the last one is in the written state (one write per resource
   per advance);
-  every action and draw is in the area log ([`log.md`](log.md)).
+  every action is in the area log ([`log.md`](log.md)).
 - For now `world` draws from one generator of its own. Seeding, the other
   distributions and the shared format of a draw record belong to the
   randomness library that is still to be built (`AGENTS.md`, "Randomness").
@@ -71,6 +65,11 @@ on the action itself.
   is cancelled and never ends.
 - A chain of effects that doesn't stop is a bug in the rules: an advance that
   processes more than 100,000 events and effects fails and rolls back.
+
+The `draws` column says what each effect draws from the seeded source, in
+order (a game replays from its seed). Only `damage`'s `damage` draw and
+`melee-attack`'s `hit` (under "Combat") go in the entry's `draws`; every other
+draw is taken unlogged (`decisions.md`, 2026-12-06).
 
 ### Effect types
 | type | params | draws | what it does |
