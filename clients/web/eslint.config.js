@@ -37,6 +37,16 @@ export default tseslint.config(
     },
   },
   {
+    files: ['**/*.{ts,tsx}'],
+    rules: {
+      ...limits,
+      'id-denylist': [
+        'error',
+        'data', 'res', 'obj', 'tmp', 'val', 'cb', 'fn', 'msg', 'ev',
+      ],
+    },
+  },
+  {
     // The route table composes screens, and a view may use another view; every
     // other module importing a view would make shared code live in a screen.
     ignores: ['src/views/**', 'src/routes.tsx'],
