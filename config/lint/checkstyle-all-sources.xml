@@ -6,6 +6,7 @@
   Checks that apply to main AND test sources (execution
   lint-checkstyle-all-sources): naming conventions with Checkstyle's default
   patterns, hygiene and import order. Naming has no baseline: a name that can't be changed
+  patterns, and hygiene. Naming has no baseline, except the short-name rule (#615), baselined per file: a name that can't be changed
   (a JSON wire key) is reported to the human, never suppressed. The hygiene
   and import-order checks are baselined in
   checkstyle-all-sources-suppressions.xml. The
@@ -31,8 +32,16 @@
   <module name="TreeWalker">
     <module name="MethodName"/>
     <module name="MemberName"/>
-    <module name="ParameterName"/>
-    <module name="LocalVariableName"/>
+    <module name="ParameterName">
+      <property name="format" value="^(_|[ijkxyz]|d[xy]|[a-z][a-zA-Z0-9]+)$"/>
+    </module>
+    <module name="LocalVariableName">
+      <property name="format" value="^(_|[ijkxyz]|d[xy]|[a-z][a-zA-Z0-9]+)$"/>
+      <property name="allowOneCharVarInForLoop" value="true"/>
+    </module>
+    <module name="PatternVariableName">
+      <property name="format" value="^(_|[ijkxyz]|d[xy]|[a-z][a-zA-Z0-9]+)$"/>
+    </module>
     <module name="TypeName"/>
     <module name="ConstantName"/>
     <!-- Checkstyle's default legal-name pattern, minus names that say nothing -->
