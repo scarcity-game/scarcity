@@ -21,7 +21,7 @@ import io.micrometer.observation.ObservationRegistry;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.random.RandomGenerator;
+import java.util.random.RandomGeneratorFactory;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -45,7 +45,9 @@ class ChoicesTest {
     private final Quarry quarry = new Quarry(paths);
     private final BrawlerProperties properties = new BrawlerProperties(new BrawlerProperties.StepSettings(1.0),
             new BrawlerProperties.WaitSettings(1.0));
-    private final Roaming roaming = new Roaming(properties, RandomGenerator.of("L64X128MixRandom"), paths);
+    // Seeded so a blocked roam (all TRIES) cannot flake the tests (#600).
+    private final Roaming roaming =
+            new Roaming(properties, RandomGeneratorFactory.of("L64X128MixRandom").create(600L), paths);
     private final List<Choice> choices = List.of(new StrikeChoice(quarry),
             new StepChoice(quarry, roaming, properties), new WaitChoice(quarry, roaming, properties));
 
