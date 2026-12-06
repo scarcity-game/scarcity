@@ -26,7 +26,7 @@ import jakarta.servlet.http.HttpServletResponse;
  * {@code user_agent.original}. Micrometer's {@code http.url} is replaced by {@code url.path}.
  *
  * <p>Key-values are strings. The integer attributes ({@code http.response.status_code},
- * {@code server.port}) are set by {@link SemconvTypedSpanAttributesHandler}.
+ * {@code server.port}) are set by {@link SemconvServerSpanAttributesHandler}.
  *
  * <p>The span name is the semconv {@code "{METHOD} {route}"}, or just {@code "{METHOD}"}
  * without a matched route. The metric name stays {@link #getName()}.

@@ -11,7 +11,7 @@ import java.util.Objects;
  * @param parent the entity an item is in; null for an entity (its parent is the area)
  * @param version the version to write: 1 for {@code CREATED}, the
  *     snapshot's + 1 for {@code CHANGED}, null for {@code DESTROYED}
- * @param state null for {@code DESTROYED}
+ * @param resource null for {@code DESTROYED}
  */
 public record Write(String id, Op op, Long version, Resource resource, String parent) {
 
