@@ -44,4 +44,25 @@
       </property>
     </properties>
   </rule>
+  <rule name="StaticUtilityClass" language="java"
+      message="Static utility class: make its statics instance methods of the type they work on, or make the class an object"
+      class="net.sourceforge.pmd.lang.rule.xpath.XPathRule">
+    <description>A class with a private no-argument constructor and no instance
+      methods only groups static functions. They belong on the type they work
+      on, or the class should be an object (#615). Constant holders (no
+      methods) and Jackson creators are exempt.</description>
+    <priority>3</priority>
+    <properties>
+      <property name="xpath">
+        <value><![CDATA[
+//ClassDeclaration[
+    ClassBody/ConstructorDeclaration[@Visibility = 'private'][@Arity = 0]
+    and ClassBody/MethodDeclaration
+    and not(ClassBody/MethodDeclaration[not(pmd-java:modifiers() = 'static')])
+    and not(ClassBody/ConstructorDeclaration/ModifierList/Annotation[pmd-java:typeIs('com.fasterxml.jackson.annotation.JsonCreator')])
+]
+        ]]></value>
+      </property>
+    </properties>
+  </rule>
 </ruleset>
