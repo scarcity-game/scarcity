@@ -34,6 +34,19 @@ export default tseslint.config(
   },
   { files: ['**/*.{ts,tsx}'], rules: { ...limits, 'no-nested-ternary': 'error' } },
   {
+    // Typed linting: rules that need type information.
+    files: ['**/*.{ts,tsx}'],
+    languageOptions: {
+      parserOptions: {
+        projectService: true,
+        tsconfigRootDir: import.meta.dirname,
+      },
+    },
+    rules: {
+      '@typescript-eslint/switch-exhaustiveness-check': 'error',
+    },
+  },
+  {
     files: ['**/*.{ts,tsx}'],
     rules: {
       ...limits,
