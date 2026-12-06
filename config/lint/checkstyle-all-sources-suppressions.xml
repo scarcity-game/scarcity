@@ -21,7 +21,6 @@
   <suppress files="libs[\\/]pathfinding[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]pathfinding[\\/]PathfinderTest\.java$" checks="CustomImportOrder"/>
   <suppress files="libs[\\/]resource\-model[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]resourcemodel[\\/]JdbcResourceStore\.java$" checks="CustomImportOrder"/>
   <suppress files="libs[\\/]resource\-model[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]resourcemodel[\\/]ListWhere\.java$" checks="CustomImportOrder"/>
-  <suppress files="libs[\\/]resource\-model[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]resourcemodel[\\/]MicrometerTracing\.java$" checks="CustomImportOrder"/>
   <suppress files="libs[\\/]resource\-model[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]resourcemodel[\\/]PostgresChangePublisher\.java$" checks="CustomImportOrder"/>
   <suppress files="libs[\\/]resource\-model[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]resourcemodel[\\/]PostgresChangeSubscriber\.java$" checks="CustomImportOrder"/>
   <suppress files="libs[\\/]resource\-model[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]resourcemodel[\\/]ResourceStore\.java$" checks="CustomImportOrder"/>
