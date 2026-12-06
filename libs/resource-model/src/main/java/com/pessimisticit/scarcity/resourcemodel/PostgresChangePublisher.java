@@ -3,13 +3,10 @@ package com.pessimisticit.scarcity.resourcemodel;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.jdbc.core.JdbcTemplate;
-
 import tools.jackson.core.JacksonException;
-
 /**
  * {@code pg_notify(<the area's channel>, json)} through the caller's transaction ({@link Channels#area}), and,
  * when the batch changes who is up, a {@link TurnNotice} on {@link Channels#TURNS}. Postgres limits
