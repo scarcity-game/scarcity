@@ -9,7 +9,7 @@ fails the build. Docker builds run `package` and don't lint. Introduced in #105.
 | `checkstyle.xml` | main-only limits: cyclomatic complexity 10 (a switch counts once), NPath 200, method length 60 (blank lines not counted), parameters 7, if nesting 2, for nesting 2, boolean operators 3 per expression, file length 500, switch default (long scenario tests are fine) |
 | `checkstyle-all-sources.xml` | checks for main **and test** sources (execution `lint-checkstyle-all-sources`, mirrors `pmd-ruleset-all-sources.xml`): the naming conventions below, and hygiene: unused imports, star imports, empty catch blocks, `equals` without `hashCode`, a newline (LF) at the end of the file. Test code is code too: dead imports and swallowed exceptions hide mistakes there as well |
 | (in `checkstyle-all-sources.xml`) | trailing whitespace (`RegexpSingleline` `\s+$`), main and test sources: spaces or tabs left at the end of a line make noise in diffs, and `.editorconfig` only asks editors to trim them. No baseline |
-| `checkstyle-all-sources-suppressions.xml` | baseline for the hygiene checks of `checkstyle-all-sources.xml` (2026-12-06, epic #615); naming has none |
+| `checkstyle-all-sources-suppressions.xml` | baseline, by file and check, for the rules of `checkstyle-all-sources.xml` (epic #615, 2026-12-06); entries go as the files are fixed |
 | `CustomImportOrder` (in `checkstyle-all-sources.xml`) | import order, main and tests: static imports first, a blank line, then all the others in one block, A–Z (no blank lines between packages). One order means an added import has one place to go, so diffs stay small and branches don't conflict over it. Baselined by file in `checkstyle-all-sources-suppressions.xml` |
 | `pmd-ruleset.xml` | cognitive complexity 15, GodClass, ExcessiveImports, if nesting (depth 3), CloseResource, unused private methods and locals, and `InstanceFieldInitialisedAtDeclaration` (an XPath rule: an instance field is assigned in the constructor, never at its declaration; `static` constants are exempt) |
 | `pmd-ruleset-all-sources.xml` | rules that apply to **test sources too** (this ruleset has no `src/test` exclude): `NoFullyQualifiedClassName` (an XPath rule: no class written with its package, `java.util.List`; import it) PMD's `UnnecessaryFullyQualifiedName`, and `UnusedFormalParameter` with `checkAll=true` (a method or constructor parameter its body never reads, on any visibility: a dead parameter misleads callers about what the method uses; `checkAll=false` would see only 6 of the 26 hits, those of private methods), and `UnusedPrivateField` (a private field nothing reads or writes: dead code, delete it) |
@@ -74,7 +74,8 @@ deliberate convention that differs; the only violations were the loggers,
 - Unlike `checkstyle.xml` it also runs over **test** sources (a separate
   execution, because `checkstyle.xml` is main-only and carries the
   complexity limits).
-- The naming checks have no baseline and no suppressions. A name that can't change (a JSON
+- `IllegalIdentifierName` forbids Checkstyle's default illegal names plus `tmp`, `obj`, `data`, `res`, `val`, `list`, `map`, `arr`, `kv`, `sb`: a name should say what the thing is. Baselined per file (epic #615).
+- The other naming checks have no baseline and no suppressions. A name that can't change (a JSON
   wire key: record components are the wire format) is reported to the human,
   not suppressed.
 
