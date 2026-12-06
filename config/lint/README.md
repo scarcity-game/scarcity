@@ -15,6 +15,7 @@ fails the build. Docker builds run `package` and don't lint. Introduced in #105.
 | `pmd-ruleset-all-sources.xml` | rules that apply to **test sources too** (this ruleset has no `src/test` exclude): `NoFullyQualifiedClassName` (an XPath rule: no class written with its package, `java.util.List`; import it) PMD's `UnnecessaryFullyQualifiedName`, and `UnusedFormalParameter` with `checkAll=true` (a method or constructor parameter its body never reads, on any visibility: a dead parameter misleads callers about what the method uses; `checkAll=false` would see only 6 of the 26 hits, those of private methods), and `UnusedPrivateField` (a private field nothing reads or writes: dead code, delete it) |
 | (root `pom.xml`) | copy-paste detection, below |
 | `checkstyle-suppressions.xml` | baseline: the files and checks that failed on 2026-11-13 |
+| `cpd-baseline.properties` | baseline of known CPD duplicates at 75 tokens (2026-12-06, epic #615), groups of classes |
 | `pmd-baseline.properties` | baseline: `class=Rule,Rule` that failed on 2026-11-13 |
 
 ## The baseline is a ratchet
@@ -42,19 +43,22 @@ after `test-compile`, as `verify` does. There is no baseline for it.
 
 ## Copy-paste detection (#545)
 `pmd:cpd-check` (execution `lint-cpd`, in `verify`) fails when a run of
-**100 or more tokens** (`lint.cpd.minimumTokens`) appears twice, in main or
+**75 or more tokens** (`lint.cpd.minimumTokens`) appears twice, in main or
 test sources, in the same module. Literals and identifiers are ignored
 (`ignoreLiterals`, `ignoreIdentifiers`), so copies that differ only in
 names and numbers (the same setup loop with 150, then 200, then 450) count as
 identical.
-- 100 is PMD's default: roughly a dozen lines of code, enough to skip
+- 75 (PMD's default is 100, lowered in epic #615): roughly ten lines of code, enough to skip
   getters, imports and boilerplate and to catch a pasted block.
 - Tests are included, because that is where scenario setups get pasted.
   The plugin has one `includeTests` for PMD and CPD (the forked `cpd` goal
   ignores execution-level configuration), so `pmd-ruleset.xml` excludes
   `src/test` from the PMD rules instead.
-- Fix a hit by extracting a shared helper, method or base class. There is no
-  baseline for CPD and none may be added without the human's OK. A hit
+- Fix a hit by extracting a shared helper, method or base class. The baseline is
+  `cpd-baseline.properties` (CPD's own format, set on the `lint-cpd` execution; PMD's
+  `pmd-baseline.properties` is a different format): one line per group of classes, and a
+  duplicate whose files are all in the group is not a failure. Delete lines as code is
+  fixed. Entries need the human's OK; epic #615's rules were approved on 2026-12-06. A hit
   across modules isn't seen (each module is scanned alone).
 - The report is `<module>/target/cpd.xml` (`<duplication tokens lines>`
   with a `<file path line>` per copy). To list every hit without failing:
