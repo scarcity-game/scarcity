@@ -1,6 +1,7 @@
 import js from '@eslint/js';
 import reactHooks from 'eslint-plugin-react-hooks';
 import tseslint from 'typescript-eslint';
+import unicorn from 'eslint-plugin-unicorn';
 
 // Complexity limits: see AGENTS.md. A limit is raised only with the human's OK.
 const limits = {
@@ -28,6 +29,14 @@ export default tseslint.config(
     rules: {
       'react-hooks/rules-of-hooks': 'error',
       'react-hooks/exhaustive-deps': 'error',
+    },
+  },
+  {
+    // Epic #615: no Array.prototype.reduce; a loop or a named step says what
+    // accumulates. Only this rule of the plugin is on.
+    plugins: { unicorn },
+    rules: {
+      'unicorn/no-array-reduce': 'error',
     },
   },
   {
