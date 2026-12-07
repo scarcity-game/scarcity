@@ -32,14 +32,14 @@ final class RayCast {
     static Hit first(AreaView view, Position from, double dx, double dy, double clearance, String ignore) {
         Hit nearest = new Hit(Double.POSITIVE_INFINITY, null);
         for (Map.Entry<String, Entity> e : view.entities().entrySet()) {
-            Entity s = e.getValue();
-            Shape shape = s.shape();
-            if (shape == null || s.overlap() || e.getKey().equals(ignore)) {
+            Entity entity = e.getValue();
+            Shape shape = entity.shape();
+            if (shape == null || entity.overlap() || e.getKey().equals(ignore)) {
                 continue;
             }
-            double t = shape.contact(from, dx, dy, clearance);
-            if (t < nearest.t()) {
-                nearest = new Hit(t, e.getKey());
+            double contactT = shape.contact(from, dx, dy, clearance);
+            if (contactT < nearest.t()) {
+                nearest = new Hit(contactT, e.getKey());
             }
         }
         if (nearest.entity() == null) {
