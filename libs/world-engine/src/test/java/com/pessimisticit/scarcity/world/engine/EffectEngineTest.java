@@ -177,9 +177,9 @@ class EffectEngineTest {
     @Test
     void anEffectChangesAnEntityInTheMiddleOfItsAction() {
         Store store = woundableRatStore();
-        AdvanceResult r = advance(store, "strike", RAT);
+        AdvanceResult result = advance(store, "strike", RAT);
 
-        EffectEntry damage = Entries.as(r.log().get(2), EffectEntry.class);
+        EffectEntry damage = Entries.as(result.log().get(2), EffectEntry.class);
         assertThat(damage.loggedEffect().type()).isEqualTo("damage");
         assertThat(damage.changes()).singleElement().satisfies(c -> {
             assertThat(c.id()).isEqualTo(RAT);
@@ -188,23 +188,23 @@ class EffectEngineTest {
             assertThat(hit.actionInProgress().type()).isEqualTo("wait");
             assertThat(hit.actionInProgress().end()).isEqualTo(11.0);
         });
-        assertThat(Entries.of(r.log(), ActionEndEntry.class, RAT))
+        assertThat(Entries.of(result.log(), ActionEndEntry.class, RAT))
                 .noneMatch(e -> e.time() == 11.0 && e.actionInProgress().seq() == null);
     }
 
     @Test
     void anEffectInterruptsTheActionOfTheEntityItActsUpon() {
         Store store = woundableRatStore();
-        AdvanceResult r = advance(store, "strike", RAT);
+        AdvanceResult result = advance(store, "strike", RAT);
 
-        EffectEntry damage = Entries.as(r.log().get(2), EffectEntry.class);
+        EffectEntry damage = Entries.as(result.log().get(2), EffectEntry.class);
         assertThat(damage.actedUpon()).containsExactly(new EffectEntry.ActedUpon(RAT, true));
-        ActionInterruptedEntry interrupted = Entries.of(r.log(), ActionInterruptedEntry.class).getFirst();
+        ActionInterruptedEntry interrupted = Entries.of(result.log(), ActionInterruptedEntry.class).getFirst();
         assertThat(interrupted.resource()).isEqualTo(RAT);
         assertThat(interrupted.cause()).isEqualTo(damage.seq());
         assertThat(interrupted.time()).isEqualTo(10.0);
         assertThat(interrupted.actionInProgress().type()).isEqualTo("wait");
-        assertThat(r.log()).as("the interrupted wait never ends; the behaviour starts the next one at once")
+        assertThat(result.log()).as("the interrupted wait never ends; the behaviour starts the next one at once")
                 .filteredOn(e -> e.kind() == Kind.ACTION_START && RAT.equals(e.resource()))
                 .first().satisfies(e -> assertThat(e.time()).isEqualTo(10.0));
     }
@@ -215,67 +215,74 @@ class EffectEngineTest {
         store.put(RAT, store.state(RAT).withDamageable(true).withHp(5.0).withBehaviour(null)
                 .withAction(new ActionInProgress("strike", Room.object("{\"target\":\"" + PILLAR + "\"}"), 10.0, 11.0,
                         Timing.START, null)));
-        AdvanceResult r = advance(store, "strike", RAT);
+        AdvanceResult result = advance(store, "strike", RAT);
 
-        assertThat(Entries.as(r.log().get(2), EffectEntry.class).actedUpon()).containsExactly(new EffectEntry.ActedUpon(RAT, false));
-        assertThat(r.log()).noneMatch(e -> e.kind() == Kind.ACTION_INTERRUPTED);
-        assertThat(r.log()).anyMatch(e -> e.kind() == Kind.ACTION_END && RAT.equals(e.resource()));
+        assertThat(Entries.as(result.log().get(2), EffectEntry.class).actedUpon()).containsExactly(new EffectEntry.ActedUpon(RAT, false));
+        assertThat(result.log()).noneMatch(e -> e.kind() == Kind.ACTION_INTERRUPTED);
+        assertThat(result.log()).anyMatch(e -> e.kind() == Kind.ACTION_END && RAT.equals(e.resource()));
     }
 
     @Test
     void destroyingAnEntityCancelsItsActionWhichNeverEnds() {
         Store store = store();
-        AdvanceResult r = advance(store, "smite", RAT);
+        AdvanceResult result = advance(store, "smite", RAT);
 
-        assertThat(r.log()).extracting(LogEntry::kind).containsExactly(Kind.INTENT, Kind.ACTION_START,
+        assertThat(result.log()).extracting(LogEntry::kind).containsExactly(Kind.INTENT, Kind.ACTION_START,
                 Kind.EFFECT, Kind.EFFECT, Kind.ACTION_CANCELLED, Kind.ACTION_END);
-        LogEntry destroy = r.log().get(3);
-        ActionCancelledEntry cancelled = Entries.as(r.log().get(4), ActionCancelledEntry.class);
+        LogEntry destroy = result.log().get(3);
+        ActionCancelledEntry cancelled = Entries.as(result.log().get(4), ActionCancelledEntry.class);
         assertThat(cancelled.cause()).isEqualTo(destroy.seq());
         assertThat(cancelled.resource()).isEqualTo(RAT);
         assertThat(cancelled.actionInProgress().end()).isEqualTo(11.0);
-        assertThat(r.log()).noneMatch(e -> e.kind() == Kind.ACTION_END && RAT.equals(e.resource()));
-        assertThat(r.destroyed()).containsExactly(RAT);
+        assertThat(result.log()).noneMatch(e -> e.kind() == Kind.ACTION_END && RAT.equals(e.resource()));
+        assertThat(result.destroyed()).containsExactly(RAT);
         assertThat(store.has(RAT)).isFalse();
     }
 
     @Test
     void anEntityChangedThenDestroyedInOneAdvanceLogsNoVersion() {
         Store store = store();
-        AdvanceResult r = advance(store, "smite", PILLAR);
+        AdvanceResult result = advance(store, "smite", PILLAR);
 
-        EffectEntry damage = Entries.as(r.log().get(2), EffectEntry.class);
+        EffectEntry damage = Entries.as(result.log().get(2), EffectEntry.class);
         assertThat(damage.loggedEffect().type()).isEqualTo("damage");
         assertThat(damage.changes()).singleElement().satisfies(c -> {
             assertThat(c.id()).isEqualTo(PILLAR);
             assertThat(c.version()).isNull();
             assertThat(((Entity) c.state()).hp()).isEqualTo(99.0);
         });
-        assertThat(r.log().get(3).changes()).containsExactly(LogChange.destroyed(PILLAR));
-        assertThat(r.write(PILLAR)).contains(new Write(PILLAR, Write.Op.DESTROYED, null, null));
-        assertThat(r.log()).noneMatch(e -> e.kind() == Kind.ACTION_CANCELLED);
+        assertThat(result.log().get(3).changes()).containsExactly(LogChange.destroyed(PILLAR));
+        assertThat(result.write(PILLAR)).contains(new Write(PILLAR, Write.Op.DESTROYED, null, null));
+        assertThat(result.log()).noneMatch(e -> e.kind() == Kind.ACTION_CANCELLED);
     }
 
     @Test
     void aCreatedEntityStartsItsActionAndIsWrittenOnceAsCreated() {
         Store store = store();
-        AdvanceResult r = store.advance(Room.intent(at("conjure", AREA)), new ScriptedRandom());
+        AdvanceResult result = store.advance(Room.intent(at("conjure", AREA)), new ScriptedRandom());
 
-        String created = r.created().getFirst();
-        LogEntry create = r.log().get(2);
+        String created = result.created().getFirst();
+        LogEntry create = result.log().get(2);
         assertThat(create.changes()).singleElement().satisfies(c -> {
             assertThat(c.op()).isEqualTo(LogChange.Op.CREATED);
             assertThat(c.version()).isEqualTo(1L);
             assertThat(c.parent()).isEqualTo(AREA);
         });
-        LogEntry start = r.log().get(3);
+        LogEntry start = result.log().get(3);
         assertThat(start.resource()).isEqualTo(created);
         assertThat(start.cause()).isEqualTo(create.seq());
-        LogEntry end = r.log().stream().filter(e -> e.kind() == Kind.ACTION_END && created.equals(e.resource()))
+        LogEntry end = result.log().stream().filter(e -> e.kind() == Kind.ACTION_END && created.equals(e.resource()))
                 .findFirst().orElseThrow();
         assertThat(end.time()).isEqualTo(10.5);
-        assertThat(end.root()).isEqualTo(r.log().getFirst().seq());
-        assertThat(r.write(created)).hasValueSatisfying(w -> {
+        assertThat(end.root()).isEqualTo(result.log().getFirst().seq());
+        assertThat(result.write(created)).hasValueSatisfying(w -> {
+            assertThat(w.op()).isEqualTo(Write.Op.CREATED);
+            assertThat(w.version()).isEqualTo(1L);
+            assertThat(w.entity().idle()).isTrue();
+        });
+        assertThat(created).startsWith("entity:");
+        assertThat(end.root()).isEqualTo(result.log().getFirst().seq());
+        assertThat(result.write(created)).hasValueSatisfying(w -> {
             assertThat(w.op()).isEqualTo(Write.Op.CREATED);
             assertThat(w.version()).isEqualTo(1L);
             assertThat(w.entity().idle()).isTrue();
