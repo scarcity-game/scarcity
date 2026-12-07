@@ -598,7 +598,6 @@
   <suppress files="services[\\/]subscriptions[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]subscriptions[\\/]TestSupport\.java$" checks="LambdaParameterName"/>
   <suppress files="services[\\/]subscriptions[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]subscriptions[\\/]WorldClientMetricsTest\.java$" checks="LambdaParameterName"/>
   <suppress files="services[\\/]tasks[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]tasks[\\/]GameArchiver\.java$" checks="LambdaParameterName"/>
-  <suppress files="services[\\/]tasks[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]tasks[\\/]GameSweep\.java$" checks="LambdaParameterName"/>
   <suppress files="services[\\/]tasks[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]tasks[\\/]GameArchiverTest\.java$" checks="LambdaParameterName"/>
   <suppress files="services[\\/]tasks[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]tasks[\\/]GameSweepTest\.java$" checks="LambdaParameterName"/>
   <suppress files="services[\\/]world[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]SecurityConfig\.java$" checks="LambdaParameterName"/>

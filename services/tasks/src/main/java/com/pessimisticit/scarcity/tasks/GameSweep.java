@@ -74,7 +74,7 @@ class GameSweep implements Task {
                 == game.get()) {
             return false;
         }
-        Boolean written = tx.execute(s -> write(gameId, now));
+        Boolean written = tx.execute(ignored -> write(gameId, now));
         return Boolean.TRUE.equals(written);
     }
 
