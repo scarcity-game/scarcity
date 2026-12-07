@@ -35,9 +35,9 @@ class PenroseGraphTest {
     private static double area(List<Position> p) {
         double twice = 0.0;
         for (int i = 0; i < p.size(); i++) {
-            Position a = p.get(i);
-            Position b = p.get((i + 1) % p.size());
-            twice += a.x() * b.y() - b.x() * a.y();
+            Position first = p.get(i);
+            Position second = p.get((i + 1) % p.size());
+            twice += first.x() * second.y() - second.x() * first.y();
         }
         return twice / 2;
     }
@@ -55,8 +55,8 @@ class PenroseGraphTest {
         }
         assertThat(total).isCloseTo(W * H, Offset.offset(1e-6));
         // The mesh refuses overlaps; every edge between cells is shared whole (no T-junction).
-        int[] n = {0};
-        List<Cell> cells = CellMesh.generate(pieces, () -> "cell:00000000-0000-4000-8000-%012d".formatted(++n[0])).cells();
+        int[] count = {0};
+        List<Cell> cells = CellMesh.generate(pieces, () -> "cell:00000000-0000-4000-8000-%012d".formatted(++count[0])).cells();
         assertThat(cells).hasSize(graph.size());
         for (int c = 0; c < graph.size(); c++) {
             assertThat(graph.neighbours(c)).doesNotContain(c);
@@ -68,16 +68,16 @@ class PenroseGraphTest {
         PenroseGraph graph = graph(7);
         Map<String, Integer> kinds = new HashMap<>();
         for (int c = 0; c < graph.size(); c++) {
-            List<Position> p = graph.polygon(c);
-            if (graph.onBorder(c) || p.size() != 4) {
+            List<Position> polygon = graph.polygon(c);
+            if (graph.onBorder(c) || polygon.size() != 4) {
                 continue;
             }
             for (int i = 0; i < 4; i++) {
-                assertThat(p.get(i).distanceTo(p.get((i + 1) % 4))).isCloseTo(EDGE, Offset.offset(1e-9));
+                assertThat(polygon.get(i).distanceTo(polygon.get((i + 1) % 4))).isCloseTo(EDGE, Offset.offset(1e-9));
             }
-            double a = area(p);
-            String kind = Math.abs(a - EDGE * EDGE * Math.sin(Math.toRadians(72))) < 1e-9 ? "thick"
-                    : Math.abs(a - EDGE * EDGE * Math.sin(Math.toRadians(36))) < 1e-9 ? "thin" : "other";
+            double polygonArea = area(polygon);
+            String kind = Math.abs(polygonArea - EDGE * EDGE * Math.sin(Math.toRadians(72))) < 1e-9 ? "thick"
+                    : Math.abs(polygonArea - EDGE * EDGE * Math.sin(Math.toRadians(36))) < 1e-9 ? "thin" : "other";
             kinds.merge(kind, 1, Integer::sum);
         }
         assertThat(kinds).doesNotContainKey("other");
@@ -101,11 +101,11 @@ class PenroseGraphTest {
                 centres.add(graph.centroid(c));
             }
         }
-        Position a = centres.get(centres.size() / 2);
+        Position mid = centres.get(centres.size() / 2);
         int periodic = 0;
-        for (Position b : centres.subList(0, 200)) {
-            double dx = b.x() - a.x();
-            double dy = b.y() - a.y();
+        for (Position other : centres.subList(0, 200)) {
+            double dx = other.x() - mid.x();
+            double dy = other.y() - mid.y();
             if (dx == 0 && dy == 0) {
                 continue;
             }
