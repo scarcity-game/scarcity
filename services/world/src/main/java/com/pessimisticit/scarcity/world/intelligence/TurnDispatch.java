@@ -63,8 +63,8 @@ class TurnDispatch {
      * @throws RuntimeException if world itself failed (the database): retried like a service failure
      */
     Outcome run(TurnOutbox.Due due) {
-        Optional<TurnRequest> request = spans.in("world.intelligence.context",
-                () -> readOnly.execute(s -> request(due)));
+    Optional<TurnRequest> request = spans.in("world.intelligence.context",
+            () -> readOnly.execute(status -> request(due)));
         if (request == null || request.isEmpty()) {
             return Outcome.STALE;
         }
