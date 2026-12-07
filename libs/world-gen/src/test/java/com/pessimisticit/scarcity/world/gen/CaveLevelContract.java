@@ -106,8 +106,8 @@ abstract class CaveLevelContract {
         ArrayDeque<Integer> queue = new ArrayDeque<>(List.of(up));
         seen[up] = true;
         while (!queue.isEmpty()) {
-            int a = queue.poll();
-            List<Position> cell = cells.get(a);
+            int cellIndex = queue.poll();
+            List<Position> cell = cells.get(cellIndex);
             for (int k = 0; k < cell.size(); k++) {
                 for (int b : byEdge.get(edge(cell.get(k), cell.get((k + 1) % cell.size())))) {
                     if (!seen[b] && roomAlong(walls, VoronoiCells.centroid(cell), VoronoiCells.centroid(cells.get(b)), need)) {
@@ -132,8 +132,8 @@ abstract class CaveLevelContract {
 
     private static boolean roomAlong(Buckets walls, Position from, Position to, double need) {
         for (int k = 0; k <= 20; k++) {
-            Position p = new Position(from.x() + (to.x() - from.x()) * k / 20.0, from.y() + (to.y() - from.y()) * k / 20.0);
-            if (walls.near(p, need).stream().anyMatch(w -> Geometry.distance(p, w) < need)) {
+            Position sample = new Position(from.x() + (to.x() - from.x()) * k / 20.0, from.y() + (to.y() - from.y()) * k / 20.0);
+            if (walls.near(sample, need).stream().anyMatch(w -> Geometry.distance(sample, w) < need)) {
                 return false;
             }
         }
@@ -161,9 +161,9 @@ abstract class CaveLevelContract {
         for (Position corner : openVertices(layout)) {
             double ring = ring(corner, vertices);
             for (int k = 0; k < 16; k++) {
-                Position p = new Position(corner.x() + ring * Math.cos(k * Math.PI / 8),
+                Position sample = new Position(corner.x() + ring * Math.cos(k * Math.PI / 8),
                         corner.y() + ring * Math.sin(k * Math.PI / 8));
-                assertThat(covered(open, walls, p)).as("%s round %s", p, corner).isTrue();
+                assertThat(covered(open, walls, sample)).as("%s round %s", sample, corner).isTrue();
             }
         }
         for (List<Position> cell : layout.openCells()) {
@@ -211,11 +211,11 @@ abstract class CaveLevelContract {
     /** A point 1 cm outside the middle of each edge of the convex, counter-clockwise polygon. */
     private static List<Position> outsideOfEveryEdge(List<Position> polygon) {
         return IntStream.range(0, polygon.size()).mapToObj(i -> {
-            Position a = polygon.get(i);
-            Position b = polygon.get((i + 1) % polygon.size());
-            double len = a.distanceTo(b);
-            return new Position((a.x() + b.x()) / 2 + 0.01 * (b.y() - a.y()) / len,
-                    (a.y() + b.y()) / 2 - 0.01 * (b.x() - a.x()) / len);
+            Position vertexA = polygon.get(i);
+            Position vertexB = polygon.get((i + 1) % polygon.size());
+            double len = vertexA.distanceTo(vertexB);
+            return new Position((vertexA.x() + vertexB.x()) / 2 + 0.01 * (vertexB.y() - vertexA.y()) / len,
+                    (vertexA.y() + vertexB.y()) / 2 - 0.01 * (vertexB.x() - vertexA.x()) / len);
         }).toList();
     }
 
