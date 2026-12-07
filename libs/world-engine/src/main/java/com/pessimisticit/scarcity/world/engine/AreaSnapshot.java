@@ -1,19 +1,19 @@
 package com.pessimisticit.scarcity.world.engine;
 
-import com.pessimisticit.scarcity.world.model.Item;
-import java.util.Collections;
-import java.util.SortedMap;
-import java.util.TreeMap;
 import com.pessimisticit.scarcity.world.model.ActionInProgress;
 import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.Entity;
+import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.SortedMap;
+import java.util.TreeMap;
 
 /**
  * An area, its entities, their items and its cells as the caller loaded them, with their versions.
