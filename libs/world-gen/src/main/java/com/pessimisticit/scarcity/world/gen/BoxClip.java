@@ -19,36 +19,36 @@ final class BoxClip {
 
     /** The part of the convex {@code polygon} in [0, width] by [0, height]; null if nothing of it with any area is. */
     static List<Position> toBox(List<Position> polygon, double width, double height) {
-        List<Position> p = polygon;
-        p = side(p, 0, 0.0, true);
-        p = side(p, 0, width, false);
-        p = side(p, 1, 0.0, true);
-        p = side(p, 1, height, false);
-        p = distinct(p);
-        return p.size() >= 3 && area(p) > 0.0 ? p : null;
+        List<Position> polygonList = polygon;
+        polygonList = side(polygonList, 0, 0.0, true);
+        polygonList = side(polygonList, 0, width, false);
+        polygonList = side(polygonList, 1, 0.0, true);
+        polygonList = side(polygonList, 1, height, false);
+        polygonList = distinct(polygonList);
+        return polygonList.size() >= 3 && area(polygonList) > 0.0 ? polygonList : null;
     }
 
     /** Keeps the part where coordinate {@code axis} is at least (or, if not {@code above}, at most) {@code at}. */
     private static List<Position> side(List<Position> polygon, int axis, double at, boolean above) {
         List<Position> out = new ArrayList<>();
         for (int i = 0; i < polygon.size(); i++) {
-            Position a = polygon.get(i);
-            Position b = polygon.get((i + 1) % polygon.size());
-            boolean aIn = inside(a, axis, at, above);
-            boolean bIn = inside(b, axis, at, above);
+            Position positionA = polygon.get(i);
+            Position positionB = polygon.get((i + 1) % polygon.size());
+            boolean aIn = inside(positionA, axis, at, above);
+            boolean bIn = inside(positionB, axis, at, above);
             if (aIn) {
-                out.add(a);
+                out.add(positionA);
             }
             if (aIn != bIn) {
-                out.add(crossing(a, b, axis, at));
+                out.add(crossing(positionA, positionB, axis, at));
             }
         }
         return out;
     }
 
     private static boolean inside(Position p, int axis, double at, boolean above) {
-        double v = axis == 0 ? p.x() : p.y();
-        return above ? v >= at : v <= at;
+        double coord = axis == 0 ? p.x() : p.y();
+        return above ? coord >= at : coord <= at;
     }
 
     /** Where the segment crosses the line, from its lower end (by x, then y), the line's coordinate exact. */
@@ -57,19 +57,19 @@ final class BoxClip {
         Position from = aFirst ? a : b;
         Position to = aFirst ? b : a;
         if (axis == 0) {
-            double t = (at - from.x()) / (to.x() - from.x());
-            return new Position(at, from.y() + t * (to.y() - from.y()));
+            double tParam = (at - from.x()) / (to.x() - from.x());
+            return new Position(at, from.y() + tParam * (to.y() - from.y()));
         }
-        double t = (at - from.y()) / (to.y() - from.y());
-        return new Position(from.x() + t * (to.x() - from.x()), at);
+        double tParam = (at - from.y()) / (to.y() - from.y());
+        return new Position(from.x() + tParam * (to.x() - from.x()), at);
     }
 
     private static double area(List<Position> polygon) {
         double twice = 0.0;
         for (int i = 0; i < polygon.size(); i++) {
-            Position a = polygon.get(i);
-            Position b = polygon.get((i + 1) % polygon.size());
-            twice += a.x() * b.y() - b.x() * a.y();
+            Position positionA = polygon.get(i);
+            Position positionB = polygon.get((i + 1) % polygon.size());
+            twice += positionA.x() * positionB.y() - positionB.x() * positionA.y();
         }
         return twice / 2;
     }
