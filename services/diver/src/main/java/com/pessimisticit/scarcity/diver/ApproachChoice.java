@@ -51,7 +51,7 @@ public final class ApproachChoice implements Choice {
         if (Stairway.inReach(situation.entity(), stairs.get())) {
             return Plan.none("the stairs down are in reach");
         }
-        Optional<List<Position>> route = stairway.route(situation).filter(r -> !r.isEmpty());
+        Optional<List<Position>> route = stairway.route(situation).filter(entry -> !entry.isEmpty());
         if (route.isEmpty()) {
             return Plan.none("no way to the stairs down");
         }
