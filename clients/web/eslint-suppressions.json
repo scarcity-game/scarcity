@@ -629,6 +629,9 @@
   "src/replay/replay.ts": {
     "id-length": {
       "count": 6
+    },
+    "no-restricted-syntax": {
+      "count": 1
     }
   },
   "src/replay/throwFixture.ts": {
@@ -726,6 +729,9 @@
     },
     "id-length": {
       "count": 8
+    },
+    "no-restricted-syntax": {
+      "count": 1
     }
   },
   "src/styles/rings.test.ts": {

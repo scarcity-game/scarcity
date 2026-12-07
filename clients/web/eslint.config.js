@@ -81,6 +81,10 @@ export default tseslint.config(
           message:
             'No inline cast to an object type: read the field through a typed reader (resources/fields.ts, log/results.ts).',
         },
+        {
+          selector: "CallExpression > MemberExpression.callee[property.name='forEach']",
+          message: 'No .forEach (epic #615): use a for...of loop.',
+        },
       ],
     },
   },
