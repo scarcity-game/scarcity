@@ -32,8 +32,6 @@
     <pmd.version>7.28.0</pmd.version>
     <!-- false only to regenerate the baseline (config/lint/README.md) -->
     <lint.failOnViolation>true</lint.failOnViolation>
-    <!-- copy-paste detection: a duplicate is at least this many tokens -->
-    <lint.cpd.minimumTokens>75</lint.cpd.minimumTokens>
     <!-- JDBC spans/metrics via datasource-proxy. Not managed by Boot; 2.3.x
          is built against Boot 4.1. -->
     <datasource-micrometer.version>2.3.1</datasource-micrometer.version>
@@ -166,9 +164,8 @@
               <ruleset>${lint.dir}/pmd-ruleset-all-sources.xml</ruleset>
             </rulesets>
             <targetJdk>${java.version}</targetJdk>
-            <!-- true for cpd-check (it has no setting of its own: the forked cpd
-                 goal ignores execution configuration); pmd-ruleset.xml
-                 excludes src/test from the rules -->
+            <!-- true so pmd-ruleset-all-sources.xml reaches test sources;
+                 pmd-ruleset.xml excludes src/test from its rules -->
             <includeTests>true</includeTests>
             <linkXRef>false</linkXRef>
             <!-- Render the report as Doxia xdoc markup, not as a site page: the
@@ -179,11 +176,6 @@
             <printFailingErrors>true</printFailingErrors>
             <failOnViolation>${lint.failOnViolation}</failOnViolation>
             <excludeFromFailureFile>${lint.dir}/pmd-baseline.properties</excludeFromFailureFile>
-            <!-- cpd-check: copy-paste detection. Literals and identifiers are
-                 ignored, so blocks that differ only in names and numbers match. -->
-            <ignoreLiterals>true</ignoreLiterals>
-            <ignoreIdentifiers>true</ignoreIdentifiers>
-            <minimumTokens>${lint.cpd.minimumTokens}</minimumTokens>
           </configuration>
         </plugin>
       </plugins>
@@ -220,15 +212,6 @@
             <id>lint-pmd</id>
             <phase>verify</phase>
             <goals><goal>check</goal></goals>
-          </execution>
-          <execution>
-            <id>lint-cpd</id>
-            <phase>verify</phase>
-            <goals><goal>cpd-check</goal></goals>
-            <configuration>
-              <!-- CPD's own format (groups of classes), not PMD's baseline -->
-              <excludeFromFailureFile>${lint.dir}/cpd-baseline.properties</excludeFromFailureFile>
-            </configuration>
           </execution>
         </executions>
       </plugin>

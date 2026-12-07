@@ -18,6 +18,12 @@ idle), interest management and fog of war, deltas in patches, Redis Streams
 for fan-out, area leases across `world` instances, and services that control NPCs at different levels of intelligence through
 the same intents API.
 
+## 2026-12-07: no copy-paste detection in the Java lint
+CPD (`pmd:cpd-check`, #545) is off, and its baseline is gone. With identifiers and literals ignored, every
+new `Effect` matched another on its boilerplate (records, `name`, `params`, `logTag`, `run`), so a hit asked
+for either a baseline entry or a contortion of the class to dodge the token match, neither of which improves
+the code. Pasted logic is left to review; the other lint rules stay (`config/lint/README.md`).
+
 ## 2026-12-06: creatures carry items as children; slots come from the body category (#520, #512)
 A creature carries items the way a stash holds them, as its item children (#512's open question, settled for
 items), and wears one by marking it `equipped`; slots belong to its category (`docs/resources.md`,
