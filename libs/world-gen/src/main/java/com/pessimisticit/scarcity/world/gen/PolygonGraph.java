@@ -69,7 +69,7 @@ class PolygonGraph implements CellGraph {
         Map<List<Position>, List<Integer>> holders = new HashMap<>();
         for (int c = 0; c < polygons.size(); c++) {
             for (List<Position> edge : edges(polygons.get(c))) {
-                holders.computeIfAbsent(edge, e -> new ArrayList<>()).add(c);
+                holders.computeIfAbsent(edge, entry -> new ArrayList<>()).add(c);
             }
         }
         return holders;
@@ -104,13 +104,13 @@ class PolygonGraph implements CellGraph {
 
     private static BitSet border(Map<List<Position>, List<Integer>> holders, int cells) {
         BitSet border = new BitSet(cells);
-        holders.values().stream().filter(h -> h.size() == 1).forEach(h -> border.set(h.getFirst()));
+        holders.values().stream().filter(holder -> holder.size() == 1).forEach(holder -> border.set(holder.getFirst()));
         return border;
     }
 
     private static double minEdge(Map<List<Position>, List<Integer>> holders) {
-        return holders.entrySet().stream().filter(e -> e.getValue().size() > 1)
-                .mapToDouble(e -> e.getKey().get(0).distanceTo(e.getKey().get(1))).min().orElse(Double.POSITIVE_INFINITY);
+        return holders.entrySet().stream().filter(entry -> entry.getValue().size() > 1)
+                .mapToDouble(entry -> entry.getKey().get(0).distanceTo(entry.getKey().get(1))).min().orElse(Double.POSITIVE_INFINITY);
     }
 
     private static List<List<Integer>> neighbours(Map<List<Position>, List<Integer>> holders,
