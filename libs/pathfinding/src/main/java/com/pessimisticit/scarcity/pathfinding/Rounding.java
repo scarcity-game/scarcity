@@ -47,25 +47,25 @@ final class Rounding {
 
     /** The legs round {@code given}, the first the start and the last the goal; the radii as fitted. */
     static Rounded round(List<Circle> given) {
-        int n = given.size();
-        Circle[] c = given.toArray(Circle[]::new);
-        fit(c);
-        fit(c);
-        Position[] leave = new Position[n];
-        Position[] arrive = new Position[n];
-        for (int i = 0; i + 1 < n; i++) {
-            Position[] t = tangent(c[i], c[i + 1]);
-            leave[i] = t[0];
-            arrive[i + 1] = t[1];
+        int size = given.size();
+        Circle[] circles = given.toArray(Circle[]::new);
+        fit(circles);
+        fit(circles);
+        Position[] leave = new Position[size];
+        Position[] arrive = new Position[size];
+        for (int i = 0; i + 1 < size; i++) {
+            Position[] points = tangent(circles[i], circles[i + 1]);
+            leave[i] = points[0];
+            arrive[i + 1] = points[1];
         }
         List<Position> points = new ArrayList<>();
         List<Integer> owners = new ArrayList<>();
         List<Integer> backward = new ArrayList<>();
-        for (int i = 1; i < n; i++) {
+        for (int i = 1; i < size; i++) {
             int before = points.size();
-            if (c[i].radius() == 0.0) {
-                points.add(c[i].centre());
-            } else if (!arc(c[i], arrive[i], leave[i], points)) {
+            if (circles[i].radius() == 0.0) {
+                points.add(circles[i].centre());
+            } else if (!arc(circles[i], arrive[i], leave[i], points)) {
                 backward.add(i);
             }
             for (int k = before; k < points.size(); k++) {
@@ -76,21 +76,21 @@ final class Rounding {
     }
 
     /** Shrinks the radii of neighbouring circles that leave no tangent between them. */
-    private static void fit(Circle[] c) {
-        for (int i = 0; i + 1 < c.length; i++) {
-            Circle a = c[i];
-            Circle b = c[i + 1];
-            double d = a.centre().distanceTo(b.centre()) * FIT;
-            if (Math.abs(b.side() * b.radius() - a.side() * a.radius()) <= d) {
+    private static void fit(Circle[] circles) {
+        for (int i = 0; i + 1 < circles.length; i++) {
+            Circle first = circles[i];
+            Circle second = circles[i + 1];
+            double distance = first.centre().distanceTo(second.centre()) * FIT;
+            if (Math.abs(second.side() * second.radius() - first.side() * first.radius()) <= distance) {
                 continue;
             }
-            if (a.side() != b.side() && a.side() != 0 && b.side() != 0) {
-                c[i] = a.withRadius(Math.min(a.radius(), d / 2));
-                c[i + 1] = b.withRadius(Math.min(b.radius(), d / 2));
-            } else if (a.radius() > b.radius()) {
-                c[i] = a.withRadius(b.radius() + d);
+            if (first.side() != second.side() && first.side() != 0 && second.side() != 0) {
+                circles[i] = first.withRadius(Math.min(first.radius(), distance / 2));
+                circles[i + 1] = second.withRadius(Math.min(second.radius(), distance / 2));
+            } else if (first.radius() > second.radius()) {
+                circles[i] = first.withRadius(second.radius() + distance);
             } else {
-                c[i + 1] = b.withRadius(a.radius() + d);
+                circles[i + 1] = second.withRadius(first.radius() + distance);
             }
         }
     }
@@ -101,14 +101,14 @@ final class Rounding {
         Position c2 = b.centre();
         double dx = c2.x() - c1.x();
         double dy = c2.y() - c1.y();
-        double d = Math.hypot(dx, dy);
-        if (d == 0.0) {
+        double distance = Math.hypot(dx, dy);
+        if (distance == 0.0) {
             return new Position[] {c1, c2};
         }
         double k = b.side() * b.radius() - a.side() * a.radius();
-        double lambda = Math.sqrt(Math.max(0.0, d * d - k * k));
-        double ux = (lambda * dx + k * dy) / (d * d);
-        double uy = (lambda * dy - k * dx) / (d * d);
+        double lambda = Math.sqrt(Math.max(0.0, distance * distance - k * k));
+        double ux = (lambda * dx + k * dy) / (distance * distance);
+        double uy = (lambda * dy - k * dx) / (distance * distance);
         double norm = Math.hypot(ux, uy);
         ux /= norm;
         uy /= norm;
@@ -125,9 +125,9 @@ final class Rounding {
      */
     private static boolean arc(Circle circle, Position from, Position to, List<Position> points) {
         Position centre = circle.centre();
-        double a = Math.atan2(from.y() - centre.y(), from.x() - centre.x());
-        double b = Math.atan2(to.y() - centre.y(), to.x() - centre.x());
-        double sweep = normal(circle.side() > 0 ? b - a : a - b);
+        double fromAngle = Math.atan2(from.y() - centre.y(), from.x() - centre.x());
+        double toAngle = Math.atan2(to.y() - centre.y(), to.x() - centre.x());
+        double sweep = normal(circle.side() > 0 ? toAngle - fromAngle : fromAngle - toAngle);
         if (sweep < TINY || sweep > 2 * Math.PI - TINY) {
             points.add(from);
             return true;
@@ -135,18 +135,18 @@ final class Rounding {
         if (sweep > Math.PI) {
             return false;
         }
-        int m = (int) Math.ceil(sweep / MOST);
-        double half = sweep / (2 * m);
+        int segments = (int) Math.ceil(sweep / MOST);
+        double half = sweep / (2 * segments);
         double out = circle.radius() / Math.cos(half);
-        for (int j = 1; j <= m; j++) {
-            double angle = a + circle.side() * (2 * j - 1) * half;
+        for (int j = 1; j <= segments; j++) {
+            double angle = fromAngle + circle.side() * (2 * j - 1) * half;
             points.add(new Position(centre.x() + out * Math.cos(angle), centre.y() + out * Math.sin(angle)));
         }
         return true;
     }
 
     private static double normal(double angle) {
-        double a = angle % (2 * Math.PI);
-        return a < 0 ? a + 2 * Math.PI : a;
+        double result = angle % (2 * Math.PI);
+        return result < 0 ? result + 2 * Math.PI : result;
     }
 }
