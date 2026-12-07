@@ -18,10 +18,10 @@ public final class Die implements Effect<Die.Params> {
     /** Wired to the standard {@code settle}, for rules that take it without the catalogue ({@link Damage#INSTANCE}). */
     public static final Die INSTANCE = new Die(new Settle(CreateItem.INSTANCE, Stack.INSTANCE));
 
-    private final Effect<Settle.Params> settle;
+    private final Drop drop;
 
     public Die(Effect<Settle.Params> settle) {
-        this.settle = settle;
+        this.drop = new Drop(settle);
     }
 
     public record Params(@JsonProperty(required = true) String target) {
@@ -64,7 +64,7 @@ public final class Die implements Effect<Die.Params> {
             return;
         }
         Entity dead = ctx.peek(id);
-        Drop.dropAll(ctx, id, ctx.itemsIn(id), settle);
+        drop.dropAll(ctx, id, ctx.itemsIn(id));
         ctx.destroy(id);
         if (!(dead instanceof Creature creature) || creature.body() == null) {
             ctx.result(new Result(null, null));

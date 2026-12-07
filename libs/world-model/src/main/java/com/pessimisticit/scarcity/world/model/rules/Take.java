@@ -13,12 +13,10 @@ import java.util.Optional;
  */
 public final class Take implements Effect<Take.Params> {
 
-    private final Effect<CreateItem.Params> createItem;
-    private final Effect<Stack.Params> stack;
+    private final Stow stow;
 
     public Take(Effect<CreateItem.Params> createItem, Effect<Stack.Params> stack) {
-        this.createItem = createItem;
-        this.stack = stack;
+        this.stow = new Stow(createItem, stack);
     }
 
     public record Params(@JsonProperty(required = true) String item, @JsonProperty(required = true) String by) {
@@ -61,13 +59,6 @@ public final class Take implements Effect<Take.Params> {
         Item item = ctx.peekItem(params.item()).unstored();
         ctx.destroyItem(params.item());
         ctx.result(new Result(from.get()));
-        Optional<String> like = ctx.itemsIn(params.by()).stream()
-                .filter(id -> ctx.peekItem(id).likes(item))
-                .findFirst();
-        if (like.isPresent()) {
-            ctx.trigger(stack.call(new Stack.Params(like.get(), item)));
-        } else {
-            ctx.trigger(createItem.call(new CreateItem.Params(params.by(), item)));
-        }
+        stow.into(ctx, params.by(), item);
     }
 }

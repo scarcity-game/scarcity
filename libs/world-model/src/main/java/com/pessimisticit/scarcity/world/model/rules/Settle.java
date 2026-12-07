@@ -17,12 +17,10 @@ import java.util.Optional;
  */
 public final class Settle implements Effect<Settle.Params> {
 
-    private final Effect<CreateItem.Params> createItem;
-    private final Effect<Stack.Params> stack;
+    private final Stow stow;
 
     public Settle(Effect<CreateItem.Params> createItem, Effect<Stack.Params> stack) {
-        this.createItem = createItem;
-        this.stack = stack;
+        this.stow = new Stow(createItem, stack);
     }
 
     /** {@code item} is a typed item without an id. */
@@ -52,14 +50,7 @@ public final class Settle implements Effect<Settle.Params> {
         Optional<String> near = nearest(ctx, params.at());
         String stashId = near.orElseGet(() -> ctx.create(ctx.areaId(), Stash.at(params.at())));
         ctx.result(new Result(stashId, near.isEmpty()));
-        Optional<String> like = ctx.itemsIn(stashId).stream()
-                .filter(id -> ctx.peekItem(id).likes(params.item()))
-                .findFirst();
-        if (like.isPresent()) {
-            ctx.trigger(stack.call(new Stack.Params(like.get(), params.item())));
-        } else {
-            ctx.trigger(createItem.call(new CreateItem.Params(stashId, params.item())));
-        }
+        stow.into(ctx, stashId, params.item());
     }
 
     /** The nearest stash within its join distance of {@code at}; entities are by id, so a tie goes to the lower. */

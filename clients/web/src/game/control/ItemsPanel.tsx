@@ -58,7 +58,9 @@ function ActionButton(props: {
 
 function ItemRow(props: { item: Resource; entity: Resource; doing: Doing; ground: boolean }) {
   const { item, entity, doing, ground } = props;
-  const slots = textList(item, 'slots').map(slotLabel).join(', ');
+  const slots = textList(item, 'slots')
+    .map((slot) => slotLabel(slot))
+    .join(', ');
   return (
     <li>
       <span className="item-amount">{amountOf(item)}</span> {resourceName(item)}

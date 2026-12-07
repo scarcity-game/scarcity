@@ -9,12 +9,14 @@ const AREA = 'area:00000000-0000-4000-8000-000000000002';
 const SPECTATOR = 'entity:00000000-0000-4000-8000-000000000006';
 const NEAR = 'entity:00000000-0000-4000-8000-000000000007';
 const FAR = 'entity:00000000-0000-4000-8000-000000000008';
-const id = (n: number) => `item:00000000-0000-4000-8000-0000000001${String(n).padStart(2, '0')}`;
-const SWORD = id(1);
-const CAP = id(2);
-const CLUB = id(3);
-const BUCKLER = id(4);
-const AMULET = id(5);
+function itemUuid(serial: number) {
+  return `item:00000000-0000-4000-8000-0000000001${String(serial).padStart(2, '0')}`;
+}
+const SWORD = itemUuid(1);
+const CAP = itemUuid(2);
+const CLUB = itemUuid(3);
+const BUCKLER = itemUuid(4);
+const AMULET = itemUuid(5);
 const enc = encodeURIComponent;
 const AREA_PATH =
   '/games/00000000-0000-4000-8000-000000000001/areas/00000000-0000-4000-8000-000000000002';
@@ -22,36 +24,42 @@ const INTENTS = 'POST /api/world/intents';
 
 const mine = { kind: 'user', sub: ALICE.id };
 const myTurn = { entity: SPECTATOR, controller: mine, since: 0 };
-const area = (activeEntity: unknown) => ({
-  id: AREA,
-  resourceKind: 'area',
-  version: 3,
-  children: [SPECTATOR, NEAR, FAR],
-  name: 'Arena',
-  time: 10.0,
-  activeEntity,
-});
-const entity = (keys: Record<string, unknown>) => ({
-  resourceKind: 'entity',
-  version: 1,
-  children: [],
-  radius: 0.3,
-  ...keys,
-});
-const item = (itemId: string, name: string, keys: Record<string, unknown> = {}) => ({
-  id: itemId,
-  resourceKind: 'item',
-  version: 1,
-  children: [],
-  prototype: name,
-  name,
-  measure: 'unique',
-  mass: 1000,
-  ...keys,
-});
+function area(activeEntity: unknown) {
+  return {
+    id: AREA,
+    resourceKind: 'area',
+    version: 3,
+    children: [SPECTATOR, NEAR, FAR],
+    name: 'Arena',
+    time: 10.0,
+    activeEntity,
+  };
+}
+function entity(keys: Record<string, unknown>) {
+  return {
+    resourceKind: 'entity',
+    version: 1,
+    children: [],
+    radius: 0.3,
+    ...keys,
+  };
+}
+function item(itemId: string, name: string, keys: Record<string, unknown> = {}) {
+  return {
+    id: itemId,
+    resourceKind: 'item',
+    version: 1,
+    children: [],
+    prototype: name,
+    name,
+    measure: 'unique',
+    mass: 1000,
+    ...keys,
+  };
+}
 const humanoidSlots = ['hand.main', 'hand.off', 'head', 'neck', 'body'];
-const spectator = (keys: Record<string, unknown> = {}) =>
-  entity({
+function spectator(keys: Record<string, unknown> = {}) {
+  return entity({
     id: SPECTATOR,
     version: 5,
     children: [SWORD, CAP, CLUB],
@@ -69,8 +77,9 @@ const spectator = (keys: Record<string, unknown> = {}) =>
     controller: mine,
     ...keys,
   });
-const stash = (stashId: string, x: number, children: string[]) =>
-  entity({
+}
+function stash(stashId: string, x: number, children: string[]) {
+  return entity({
     id: stashId,
     entityKind: 'npc',
     prototype: 'stash',
@@ -78,6 +87,7 @@ const stash = (stashId: string, x: number, children: string[]) =>
     position: { x, y: 20 },
     children,
   });
+}
 const items = [
   item(SWORD, 'short sword', { slots: ['hand.main'], equipped: true }),
   item(CAP, 'leather cap', { slots: ['head'] }),
@@ -86,14 +96,21 @@ const items = [
   item(AMULET, 'amulet', { slots: ['neck'] }),
 ];
 
-const page = (list: unknown[]) =>
-  json(200, { items: list, page: 0, size: 200, total: list.length });
-const pageOf = (parent: string, list: unknown[]) => ({
-  [`GET /api/world/resources/${enc(parent)}/children?size=200&page=0`]: () => page(list),
-});
-const byId = (...ids: string[]) => items.filter((i) => ids.includes(i.id));
+function page(list: unknown[]) {
+  return json(200, { items: list, page: 0, size: 200, total: list.length });
+}
+function pageOf(parent: string, list: unknown[]) {
+  return {
+    [`GET /api/world/resources/${enc(parent)}/children?size=200&page=0`]: () => page(list),
+  };
+}
+function byId(...ids: string[]) {
+  return items.filter((candidate) => ids.includes(candidate.id));
+}
 
-const accepted = () => json(200, { area: AREA, time: 11, logSeq: 9, version: 6 });
+function accepted() {
+  return json(200, { area: AREA, time: 11, logSeq: 9, version: 6 });
+}
 
 function mockWorld(own = spectator(), active: unknown = myTurn, intent = accepted) {
   const near = stash(NEAR, 21, [BUCKLER]);
@@ -131,9 +148,12 @@ async function openPanel(name: 'Inventory' | 'Equipment') {
   return panel;
 }
 
-const button = (panel: HTMLElement, name: string) => within(panel).getByRole('button', { name });
-const posts = (api: ReturnType<typeof mockWorld>) =>
-  api.requests.filter((r) => r.path === '/api/world/intents');
+function button(panel: HTMLElement, name: string) {
+  return within(panel).getByRole('button', { name });
+}
+function posts(api: ReturnType<typeof mockWorld>) {
+  return api.requests.filter((request) => request.path === '/api/world/intents');
+}
 
 describe('the action bar', () => {
   it('has no button of its own for the item actions', async () => {
@@ -196,7 +216,7 @@ describe('the inventory panel', () => {
   it('disables every button when it is not my turn', async () => {
     mockWorld(spectator(), { entity: NEAR, controller: { kind: 'service' }, since: 0 });
     const panel = await openPanel('Inventory');
-    for (const b of within(panel).getAllByRole('button')) expect(b).toBeDisabled();
+    for (const each of within(panel).getAllByRole('button')) expect(each).toBeDisabled();
   });
 
   it('disables a button whose action type the entity lacks', async () => {

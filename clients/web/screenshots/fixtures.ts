@@ -201,21 +201,30 @@ const SPECTATOR_SLOTS = ['hand.main', 'hand.off', 'head', 'neck', 'body', 'cloak
 const spectatorState = { entityKind: 'player', prototype: 'spectator', name: 'spectator', position: { x: 2, y: 2 }, mass: 70000, radius: 0.3, speed: 1, stepReach: 5, vision: 10, overlap: true, damageable: false, actions: ['step', 'wait', 'pick-up', 'drop', 'equip', 'unequip'], category: 'humanoid', slots: SPECTATOR_SLOTS, controller: { kind: 'user', sub: USER.id } };
 const arenaMouse = { ...mouseState, position: { x: 6, y: 5 }, controller: { kind: 'service', principal: 'microbe' } };
 // Items (#520): the spectator carries a short sword (wielded) and a leather cap; a stash 0.8 m east holds a buckler and an amulet.
-const item = (id: string, name: string, state: Record<string, unknown>) => ({
-  id, resourceKind: 'item', version: 1, children: [] as string[], prototype: name.replace(' ', '-'), name, measure: 'unique', ...state,
-});
-const arenaItems = (n: number) => {
-  const id = (i: number) => `item:00000000-0000-4000-8000-00000000${n}0${i}`;
+type FixtureItem = { id: string } & Record<string, unknown>;
+function item(id: string, name: string, state: Record<string, unknown>): FixtureItem {
+  return { id, resourceKind: 'item', version: 1, children: [], prototype: name.replace(' ', '-'), name, measure: 'unique', ...state };
+}
+interface ArenaItems {
+  carried: FixtureItem[];
+  stashed: FixtureItem[];
+}
+function arenaItems(serial: number): ArenaItems {
+  function itemId(index: number) {
+    return `item:00000000-0000-4000-8000-00000000${serial}0${index}`;
+  }
   return {
-    carried: [item(id(1), 'short sword', { mass: 1200, slots: ['hand.main'], equipped: true }), item(id(2), 'leather cap', { mass: 300, slots: ['head'] })],
-    stashed: [item(id(3), 'buckler', { mass: 1500, slots: ['hand.off'] }), item(id(4), 'amulet', { mass: 50, slots: ['neck'] })],
+    carried: [item(itemId(1), 'short sword', { mass: 1200, slots: ['hand.main'], equipped: true }), item(itemId(2), 'leather cap', { mass: 300, slots: ['head'] })],
+    stashed: [item(itemId(3), 'buckler', { mass: 1500, slots: ['hand.off'] }), item(itemId(4), 'amulet', { mass: 50, slots: ['neck'] })],
   };
-};
-const arenaEntities = (ids: [string, string], stashId: string, held: ReturnType<typeof arenaItems>) => [
-  entity(ids[0], { ...spectatorState, version: 5, children: held.carried.map((i) => i.id) }),
-  entity(ids[1], arenaMouse),
-  entity(stashId, { entityKind: 'npc', prototype: 'stash', name: 'stash', position: { x: 2.8, y: 2 }, radius: 0.2, children: held.stashed.map((i) => i.id) }),
-];
+}
+function arenaEntities(ids: [string, string], stashId: string, held: ArenaItems) {
+  return [
+    entity(ids[0], { ...spectatorState, version: 5, children: held.carried.map((carried) => carried.id) }),
+    entity(ids[1], arenaMouse),
+    entity(stashId, { entityKind: 'npc', prototype: 'stash', name: 'stash', position: { x: 2.8, y: 2 }, radius: 0.2, children: held.stashed.map((stashed) => stashed.id) }),
+  ];
+}
 export const arenaYoursItems = arenaItems(41);
 export const arenaOtherItems = arenaItems(42);
 const arenaArea = (id: string, name: string, children: unknown[], activeEntity: unknown) => ({

@@ -24,14 +24,14 @@ public final class Drop extends HeldItemEffect {
     @Override
     void apply(String item, String holder, EffectContext ctx) {
         ctx.result(new Result(holder));
-        dropAll(ctx, holder, List.of(item), settle);
+        dropAll(ctx, holder, List.of(item));
     }
 
     /**
      * Takes each of {@code items} from {@code holder} and settles it, unequipped, at the holder's position: a
      * {@code drop}, and what a dead creature leaves of what it carried ({@code die}).
      */
-    static void dropAll(EffectContext ctx, String holder, List<String> items, Effect<Settle.Params> settle) {
+    void dropAll(EffectContext ctx, String holder, List<String> items) {
         Position at = ctx.peek(holder).position();
         for (String id : items) {
             Item item = ctx.peekItem(id).withEquipped(false).unstored();

@@ -28,7 +28,9 @@ export function slotLabel(slot: string): string {
 /** A list-of-text key of a resource (`slots`, `actions`); anything else reads as empty. */
 export function textList(resource: Resource, key: string): string[] {
   const value = resource[key];
-  return Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : [];
+  return Array.isArray(value)
+    ? value.filter((entry): entry is string => typeof entry === 'string')
+    : [];
 }
 
 export function isEquipped(item: Resource): boolean {
@@ -39,14 +41,14 @@ export function isEquipped(item: Resource): boolean {
 export function canEquip(item: Resource, entity: Resource): boolean {
   const slots = textList(item, 'slots');
   const own = textList(entity, 'slots');
-  return slots.length > 0 && slots.every((s) => own.includes(s)) && !isEquipped(item);
+  return slots.length > 0 && slots.every((slot) => own.includes(slot)) && !isEquipped(item);
 }
 
 /** The entity's item children that the view holds, in its order. */
 export function carriedItems(entity: Resource, view: ReadonlyMap<string, Resource>): Resource[] {
   return entity.children
     .map((id) => view.get(id))
-    .filter((r): r is Resource => r?.resourceKind === 'item');
+    .filter((resource): resource is Resource => resource?.resourceKind === 'item');
 }
 
 /** Whether `stash` is a stash whose centre is within reach of the point `here`. */
@@ -67,8 +69,10 @@ export function groundItems(entity: Resource, view: ReadonlyMap<string, Resource
 /** The entity's slots in canonical order (names the table doesn't know go last, in their order). */
 export function slotsOf(entity: Resource): string[] {
   const order = Object.keys(SLOT_LABELS);
-  const rank = (slot: string) => (order.includes(slot) ? order.indexOf(slot) : order.length);
-  return textList(entity, 'slots').sort((a, b) => rank(a) - rank(b));
+  function rank(slot: string) {
+    return order.includes(slot) ? order.indexOf(slot) : order.length;
+  }
+  return textList(entity, 'slots').sort((left, right) => rank(left) - rank(right));
 }
 
 /** The carried item that fills `slot`, if any. */

@@ -89,8 +89,8 @@ function diveReply(id: string): Reply | null {
 function itemsReply(id: string): Reply | null {
   const held = [...arenaYoursItems.carried, ...arenaYoursItems.stashed, ...arenaOtherItems.carried, ...arenaOtherItems.stashed];
   const holders = [...arenaYoursEntities, ...arenaOtherEntities];
-  const holder = holders.find((e) => id === `${e.id}/children`);
-  return holder ? page(holder.children.map((c) => held.find((i) => i.id === c)!)) : null;
+  const holder = holders.find((candidate) => id === `${candidate.id}/children`);
+  return holder ? page(holder.children.map((child) => held.find((each) => each.id === child)!)) : null;
 }
 
 /** The arena areas (one where it is the user's turn, one where it is not), the graveyard of remains and the battlefield of blood. */

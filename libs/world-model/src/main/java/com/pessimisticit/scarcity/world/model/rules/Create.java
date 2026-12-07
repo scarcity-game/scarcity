@@ -29,7 +29,7 @@ public final class Create implements Effect<Create.Params> {
             Check.text(parent, "parent");
             Check.required(entity, "state");
             items = items == null ? List.of() : List.copyOf(items);
-            items.forEach(i -> Check.required(i, "items"));
+            items.forEach(item -> Check.required(item, "items"));
         }
 
         /** An entity that holds nothing. */

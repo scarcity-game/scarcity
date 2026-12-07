@@ -66,7 +66,7 @@ class ItemsEngineTest {
 
         act(store, "drop", "item", carried.getKey());
         assertThat(store.itemsIn(ORBITER)).isEmpty();
-        String stash = store.entities().entrySet().stream().filter(e -> e.getValue() instanceof Stash)
+        String stash = store.entities().entrySet().stream().filter(entry -> entry.getValue() instanceof Stash)
                 .map(Map.Entry::getKey).findFirst().orElseThrow();
         assertThat(store.state(stash).position()).isEqualTo(new Position(8.0, 4.0));
         Item dropped = only(store.itemsIn(stash)).getValue();
@@ -83,7 +83,7 @@ class ItemsEngineTest {
         assertThat(store.has(RAT)).isFalse();
         assertThat(store.items()).doesNotContainKey(CAP);
         String stash = store.entities().entrySet().stream()
-                .filter(e -> e.getValue() instanceof Stash && !e.getKey().equals(STASH))
+                .filter(entry -> entry.getValue() instanceof Stash && !entry.getKey().equals(STASH))
                 .map(Map.Entry::getKey).findFirst().orElseThrow();
         assertThat(store.state(stash).position()).isEqualTo(new Position(2.0, 2.0));
         Item cap = only(store.itemsIn(stash)).getValue();

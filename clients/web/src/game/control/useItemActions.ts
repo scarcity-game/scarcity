@@ -26,16 +26,19 @@ export function useItemActions(entity: Resource, myTurn: boolean): ItemActions {
   const { id, version } = entity;
   const post = useCallback(
     (type: ItemActionType, item: string) => {
-      setOutcome((o) => ({ ...o, busy: true, error: null }));
+      setOutcome((previous) => ({ ...previous, busy: true, error: null }));
       postItemAction(authRequest, id, { type, item }, version).then(
         (result) => setOutcome({ busy: false, error: null, settled: result.version }),
         (err: unknown) =>
-          setOutcome((o) => ({ ...o, busy: false, error: intentErrorMessage(err) })),
+          setOutcome((previous) => ({ ...previous, busy: false, error: intentErrorMessage(err) })),
       );
     },
     [authRequest, id, version],
   );
-  const clearError = useCallback(() => setOutcome((o) => ({ ...o, error: null })), []);
+  const clearError = useCallback(
+    () => setOutcome((previous) => ({ ...previous, error: null })),
+    [],
+  );
   useClearAfter(outcome.error, clearError);
   const ready = myTurn && !outcome.busy && version >= outcome.settled;
   return { ready, error: outcome.error, post };

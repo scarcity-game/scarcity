@@ -78,7 +78,7 @@ abstract class ItemAction implements Action<ItemAction.Params> {
     }
 
     /** That {@code self} holds the item. */
-    static void requireCarried(Item item, String holder, Actor self) {
+    final void requireCarried(Item item, String holder, Actor self) {
         if (!holder.equals(self.id())) {
             throw new InvalidAction("item: " + item.name() + " is not carried by it, but in " + holder);
         }

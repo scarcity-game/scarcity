@@ -34,7 +34,7 @@ public final class EquipAction extends ItemAction {
         }
         if (!(self.entity() instanceof Creature creature) || !creature.fits(item.slots())) {
             throw new InvalidAction("item: " + item.name() + " needs " + Equip.names(item.slots())
-                    + ", and its body has " + Equip.names(self.entity() instanceof Creature c ? c.slots() : null));
+                    + ", and its body has " + Equip.names(self.entity() instanceof Creature body ? body.slots() : null));
         }
     }
 

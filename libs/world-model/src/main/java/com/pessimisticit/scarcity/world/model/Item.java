@@ -139,7 +139,7 @@ public final class Item extends Resource {
             }
             return;
         }
-        slots.forEach(s -> Check.required(s, "slots"));
+        slots.forEach(slot -> Check.required(slot, "slots"));
         EnumSet<Slot> set = EnumSet.copyOf(slots);
         if (set.size() != slots.size()) {
             throw new IllegalArgumentException("slots: a slot listed twice in " + slots);

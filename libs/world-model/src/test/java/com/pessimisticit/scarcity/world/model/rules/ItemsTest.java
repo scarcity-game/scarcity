@@ -66,7 +66,7 @@ class ItemsTest {
         CATALOGUE.start(spec(type, item), actor(ctx, who));
     }
 
-    private static void refused(FakeContext ctx, String who, String type, String item, String message) {
+    private static void rejected(FakeContext ctx, String who, String type, String item, String message) {
         assertThatThrownBy(() -> start(ctx, who, type, item)).isInstanceOf(InvalidAction.class)
                 .hasMessageContaining(message);
     }
@@ -111,9 +111,9 @@ class ItemsTest {
         FakeContext ctx = ctx();
         String dagger = ctx.createItem(STASH, item("dagger"));
         String carried = ctx.createItem(GOBLIN, item("dagger"));
-        refused(ctx, DOG, "pick-up", dagger, "more than the reach of 1.0");
-        refused(ctx, DOG, "pick-up", carried, "is not on the floor");
-        refused(ctx, GOBLIN, "pick-up", "item:00000000-0000-4000-8000-000000000001", "no item");
+        rejected(ctx, DOG, "pick-up", dagger, "more than the reach of 1.0");
+        rejected(ctx, DOG, "pick-up", carried, "is not on the floor");
+        rejected(ctx, GOBLIN, "pick-up", "item:00000000-0000-4000-8000-000000000001", "no item");
     }
 
     @Test
@@ -126,12 +126,12 @@ class ItemsTest {
         String lying = ctx.createItem(STASH, item("buckler"));
 
         start(ctx, DOG, "equip", collar);
-        refused(ctx, DOG, "equip", dogDagger, "needs hand.main, and its body has neck, barding");
-        refused(ctx, GOBLIN, "equip", pebble, "can't be equipped");
-        refused(ctx, GOBLIN, "equip", worn, "equipped already");
-        refused(ctx, GOBLIN, "equip", lying, "is not carried by it");
-        refused(ctx, GOBLIN, "unequip", ctx.createItem(GOBLIN, item("leather-cap")), "is not equipped");
-        refused(ctx, GOBLIN, "drop", lying, "is not carried by it");
+        rejected(ctx, DOG, "equip", dogDagger, "needs hand.main, and its body has neck, barding");
+        rejected(ctx, GOBLIN, "equip", pebble, "can't be equipped");
+        rejected(ctx, GOBLIN, "equip", worn, "equipped already");
+        rejected(ctx, GOBLIN, "equip", lying, "is not carried by it");
+        rejected(ctx, GOBLIN, "unequip", ctx.createItem(GOBLIN, item("leather-cap")), "is not equipped");
+        rejected(ctx, GOBLIN, "drop", lying, "is not carried by it");
         start(ctx, GOBLIN, "unequip", worn);
         start(ctx, GOBLIN, "drop", worn);
     }
@@ -177,7 +177,7 @@ class ItemsTest {
         new Die(SETTLE).run(new Die.Params(GOBLIN), ctx);
         assertThat(ctx.destroyed).containsExactly(GOBLIN);
         assertThat(ctx.items()).isEmpty();
-        assertThat(ctx.triggered.stream().map(c -> (Object) c.params()).toList()).containsExactly(
+        assertThat(ctx.triggered.stream().map(effect -> (Object) effect.params()).toList()).containsExactly(
                 new Settle.Params(new Position(5.6, 4.0), item("dagger")),
                 new Settle.Params(new Position(5.6, 4.0), item("leather-cap")));
     }

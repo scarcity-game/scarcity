@@ -21,7 +21,7 @@ public record Category(@JsonProperty(required = true) List<Slot> slots) {
 
     public Category {
         Check.required(slots, "slots");
-        slots.forEach(s -> Check.required(s, "slots"));
+        slots.forEach(slot -> Check.required(slot, "slots"));
         EnumSet<Slot> set = slots.isEmpty() ? EnumSet.noneOf(Slot.class) : EnumSet.copyOf(slots);
         if (set.size() != slots.size()) {
             throw new IllegalArgumentException("slots: a slot listed twice in " + slots);
