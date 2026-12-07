@@ -27,10 +27,10 @@ class LogEntryTest {
     void anIntentCarriesWhoWhatAndTheReportedPickVerbatim() {
         Intent intent = new Intent(ORBITER, Room.waitFor(2.0), Room.ORBITAL, null,
                 Room.object("{\"draw\":{\"u\":0.42},\"note\":\"not checked\"}"));
-        AdvanceResult r = Engine.advance(example().snapshot(), intent, new ScriptedRandom(), 20,
+        AdvanceResult advanceResult = Engine.advance(example().snapshot(), intent, new ScriptedRandom(), 20,
                 Catalogue.standard());
 
-        assertThat(r.log().getFirst().bodyJson()).isEqualTo(Room.object("""
+        assertThat(advanceResult.log().getFirst().bodyJson()).isEqualTo(Room.object("""
                 {"category":"game","type":"intent","level":4,
                  "controller":{"kind":"service","principal":"orbital"},
                  "actionSpec":{"type":"wait","params":{"duration":2.0}},
@@ -40,10 +40,10 @@ class LogEntryTest {
 
     @Test
     void everyEntryOfAThrowHasItsRulesTag() {
-        AdvanceResult r = Engine.advance(example().snapshot(), Room.intent(Room.throwAt(5.0, 4.0, 0.1)),
+        AdvanceResult advanceResult = Engine.advance(example().snapshot(), Room.intent(Room.throwAt(5.0, 4.0, 0.1)),
                 new ScriptedRandom().normal(0.0, 0.0, 0.4).uniform(0.1), 20, Catalogue.standard());
 
-        assertThat(r.log()).extracting(e -> e.kind().wire() + " " + e.logTag().type().wire() + " " + e.logTag().level())
+        assertThat(advanceResult.log()).extracting(e -> e.kind().wire() + " " + e.logTag().type().wire() + " " + e.logTag().level())
                 .containsExactly(
                         "intent intent 4",
                         "action-start attack 5", // the throw
@@ -61,10 +61,10 @@ class LogEntryTest {
 
     @Test
     void effectAndActionBodiesHaveTheirDrawsResultsAndChanges() {
-        AdvanceResult r = Engine.advance(example().snapshot(), Room.intent(Room.throwAt(5.0, 4.0, 0.1)),
+        AdvanceResult advanceResult = Engine.advance(example().snapshot(), Room.intent(Room.throwAt(5.0, 4.0, 0.1)),
                 new ScriptedRandom().normal(0.0, 0.0, 0.4).uniform(0.1), 20, Catalogue.standard());
 
-        LogEntry damage = r.log().get(3);
+        LogEntry damage = advanceResult.log().get(3);
         assertThat(Room.object(damage.bodyJson().toString())).isEqualTo(Room.object("""
                 {"category":"game","type":"damage","level":5,
                  "loggedEffect":{"type":"damage","params":{"target":"%s","from":{"x":8.0,"y":4.0},"mean":2.0,"sd":0.5,"min":0.5,"max":4.0}},
@@ -75,7 +75,7 @@ class LogEntryTest {
                              "state":{"resourceKind":"entity","entityKind":"fixed","prototype":"pillar","id":"%s","version":2,"name":"pillar",
                                       "position":{"x":5.0,"y":4.0},"radius":0.5,
                                       "hp":97.8,"overlap":false,"damageable":true}}]}""".formatted(PILLAR, PILLAR, PILLAR)));
-        LogEntry throwStart = r.log().get(1);
+        LogEntry throwStart = advanceResult.log().get(1);
         assertThat(throwStart.bodyJson().get("actionInProgress").get("seq").asLong()).isEqualTo(21);
         assertThat(throwStart.bodyJson().has("result")).isFalse();
     }
