@@ -168,7 +168,6 @@
   <suppress files="libs[\\/]resource\-model[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]resourcemodel[\\/]EdgeCaseTest\.java$" checks="PatternVariableName"/>
   <suppress files="libs[\\/]resource\-model[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]resourcemodel[\\/]ResourceJsonTest\.java$" checks="LocalVariableName"/>
   <suppress files="libs[\\/]resource\-model[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]resourcemodel[\\/]ResourceStoreTest\.java$" checks="LocalVariableName"/>
-  <suppress files="libs[\\/]resource\-model[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]resourcemodel[\\/]SubscriberListeningTest\.java$" checks="LocalVariableName"/>
   <suppress files="libs[\\/]service\-controller[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]controller[\\/]Player\.java$" checks="ParameterName"/>
   <suppress files="libs[\\/]service\-controller[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]controller[\\/]TurnSocket\.java$" checks="LocalVariableName"/>
   <suppress files="libs[\\/]service\-controller[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]controller[\\/]TurnSocket\.java$" checks="ParameterName"/>
