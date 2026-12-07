@@ -122,8 +122,8 @@ class TurnOutboxTest extends DbTest {
     }
 
     private static int rows(String area) {
-        Integer n = JDBC.queryForObject("SELECT count(*) FROM turn_outbox WHERE area_id = ?", Integer.class, area);
-        return n == null ? 0 : n;
+        Integer count = JDBC.queryForObject("SELECT count(*) FROM turn_outbox WHERE area_id = ?", Integer.class, area);
+        return count == null ? 0 : count;
     }
 
     private static String newArea() {
