@@ -75,8 +75,8 @@ class PathfinderTest {
             Map<String, Entity> moved = new HashMap<>(view.entities());
             moved.put(DIVER, view.peek(DIVER).withPosition(at));
             Motion along = new Motion((next.x() - at.x()) / length, (next.y() - at.y()) / length);
-            double t = Contacts.first(AreaView.of(AREA, view.area(), moved), Map.of(), DIVER, along).time();
-            assertThat(t).as("leg " + at + " to " + next).isGreaterThanOrEqualTo(length);
+            double time = Contacts.first(AreaView.of(AREA, view.area(), moved), Map.of(), DIVER, along).time();
+            assertThat(time).as("leg " + at + " to " + next).isGreaterThanOrEqualTo(length);
             at = next;
         }
     }
