@@ -29,9 +29,9 @@ class DenTest {
         Store store = room();
         // the interval, then radius, mass, speed and four attributes, then the next cycle's interval; the pick and the spot are uniform
         ScriptedRandom random = new ScriptedRandom().uniform(0.0, 0.0).normal(0, 0, 0, 0, 0, 0, 0, 0, 0);
-        AdvanceResult r = store.advance(Room.intent(Room.waitFor(7.0)), random);
+        AdvanceResult result = store.advance(Room.intent(Room.waitFor(7.0)), random);
 
-        List<EffectEntry> effects = Entries.of(r.log(), EffectEntry.class);
+        List<EffectEntry> effects = Entries.of(result.log(), EffectEntry.class);
         assertThat(effects).extracting(e -> e.loggedEffect().type())
                 .containsExactly("spawn-wait", "spawn-make", "create", "spawn-wait");
         assertThat(effects).as("no spawn draw is logged").allMatch(e -> e.draws().isEmpty());
@@ -43,6 +43,6 @@ class DenTest {
         assertThat(mobs.get(0).position().distanceTo(new Position(2.0, 4.0))).isGreaterThan(0.5);
         assertThat(random.exhausted()).isTrue();
         // the game stops there: the new mob is a controlled entity and waits for its controller's turn
-        assertThat(r.area().time()).isEqualTo(13.0);
+        assertThat(result.area().time()).isEqualTo(13.0);
     }
 }
