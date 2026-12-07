@@ -1,9 +1,9 @@
 package com.pessimisticit.scarcity.world.engine;
 
-import tools.jackson.databind.JsonNode;
 import com.pessimisticit.scarcity.world.model.ActionSpec;
 import com.pessimisticit.scarcity.world.model.Controller;
 import java.util.Objects;
+import tools.jackson.databind.JsonNode;
 
 /**
  * A controller's choice of the next action for an entity (docs/actions.md,
