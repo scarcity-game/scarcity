@@ -1,34 +1,31 @@
 package com.pessimisticit.scarcity.resourcemodel.api;
 
+import com.pessimisticit.scarcity.resourcemodel.LogSeqSource;
+import com.pessimisticit.scarcity.resourcemodel.Page;
+import com.pessimisticit.scarcity.resourcemodel.ResourceStore;
+import com.pessimisticit.scarcity.resourcemodel.VersionChecksum;
+import com.pessimisticit.scarcity.world.model.Ids;
+import com.pessimisticit.scarcity.world.model.Resource;
+import com.pessimisticit.scarcity.world.model.ResourceKind;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.transaction.annotation.Isolation;
-import org.springframework.transaction.annotation.Transactional;
-import com.pessimisticit.scarcity.resourcemodel.LogSeqSource;
-import com.pessimisticit.scarcity.resourcemodel.VersionChecksum;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-
-import com.pessimisticit.scarcity.resourcemodel.Page;
-import com.pessimisticit.scarcity.resourcemodel.ResourceStore;
-import com.pessimisticit.scarcity.world.model.Ids;
-import com.pessimisticit.scarcity.world.model.Resource;
-import com.pessimisticit.scarcity.world.model.ResourceKind;
-
 /**
  * The generic resource API (list by filter, list children, get one). No auth checks.
  * {@code game=<game id>} limits a list to that game; {@code has=<key>} (repeatable) keeps resources whose JSON has that key non-null. {@code size} above 200 is clamped to 200; {@code size} below 1, a negative {@code page},
