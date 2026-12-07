@@ -2,7 +2,6 @@ package com.pessimisticit.scarcity.world.levels;
 
 import com.pessimisticit.scarcity.world.db.AreaLogReader;
 import java.util.Map;
-
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -10,7 +9,6 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-
 import tools.jackson.databind.node.ObjectNode;
 
 /** Reads the area log (contract: {@code docs/log.md}, "Reading the log"). */
