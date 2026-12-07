@@ -137,14 +137,14 @@ class CommitTest extends DbTest {
 
     @Test
     void everyLoggedVersionIsTheOneTheStoreWrote() {
-        AdvanceResult r = advance(room.area, room.throwAtPillar(), Room.hitAndBreak(), T0);
-        for (JsonNode e : log()) {
-            for (JsonNode c : list(e.get("changes"))) {
-                JsonNode v = c.get("version");
-                if (v != null && !v.isNull() && !"snapshot".equals(c.get("op").asText())) {
-                    Write w = r.write(c.get("id").asText()).orElseThrow();
-                    assertThat(v.asLong()).as(e.get("seq") + " " + c.get("id")).isEqualTo(w.version());
-                    assertThat(resourceStore.get(w.id()).orElseThrow().version()).isEqualTo(w.version());
+        AdvanceResult advanceResult = advance(room.area, room.throwAtPillar(), Room.hitAndBreak(), T0);
+        for (JsonNode changeEntry : log()) {
+            for (JsonNode change : list(changeEntry.get("changes"))) {
+                JsonNode version = change.get("version");
+                if (version != null && !version.isNull() && !"snapshot".equals(change.get("op").asText())) {
+                    Write write = advanceResult.write(change.get("id").asText()).orElseThrow();
+                    assertThat(version.asLong()).as(changeEntry.get("seq") + " " + change.get("id")).isEqualTo(write.version());
+                    assertThat(resourceStore.get(write.id()).orElseThrow().version()).isEqualTo(write.version());
                 }
             }
         }
@@ -152,23 +152,22 @@ class CommitTest extends DbTest {
 
     @Test
     void theEntriesAreStoredInTheContractShapeWithGaplessSeq() {
-        AdvanceResult r = advance(room.area, room.throwAtPillar(), Room.hitAndBreak(), T0);
-        List<JsonNode> log = log();
-
-        assertThat(log).hasSize(r.log().size() + 1);
-        for (int i = 0; i < log.size(); i++) {
-            assertThat(log.get(i).get("seq").asLong()).isEqualTo(i + 1);
-            assertThat(log.get(i).get("area").asText()).isEqualTo(room.area);
-            assertThat(log.get(i).get("wallTime").asText()).isEqualTo(T0.toString());
+        AdvanceResult advanceResult = advance(room.area, room.throwAtPillar(), Room.hitAndBreak(), T0);
+        List<JsonNode> logEntries = log();
+        assertThat(logEntries).hasSize(advanceResult.log().size() + 1);
+        for (int i = 0; i < logEntries.size(); i++) {
+            assertThat(logEntries.get(i).get("seq").asLong()).isEqualTo(i + 1);
+            assertThat(logEntries.get(i).get("area").asText()).isEqualTo(room.area);
+            assertThat(logEntries.get(i).get("wallTime").asText()).isEqualTo(T0.toString());
         }
-        JsonNode intent = log.get(1);
-        LogEntry engine = r.log().getFirst();
+        JsonNode intent = logEntries.get(1);
+        LogEntry engine = advanceResult.log().getFirst();
         assertThat(intent.get("kind").asText()).isEqualTo("intent");
         assertThat(intent.get("cause").isNull()).isTrue();
         assertThat(intent.get("resource").asText()).isEqualTo(room.orbiter);
         assertThat(intent.get("controller")).isEqualTo(engine.bodyJson().get("controller"));
         assertThat(intent.get("time").asDouble()).isEqualTo(engine.time());
-        JsonNode effect = log.stream().filter(e -> e.get("kind").asText().equals("effect")).findFirst().orElseThrow();
+        JsonNode effect = logEntries.stream().filter(e -> e.get("kind").asText().equals("effect")).findFirst().orElseThrow();
         assertThat(effect.get("resource").isNull()).isTrue();
         assertThat(effect.get("loggedEffect").get("type").asText()).isEqualTo("line-attack");
         assertThat(effect.get("draws")).as("scatter and mass aren't logged").isEmpty();
@@ -194,17 +193,15 @@ class CommitTest extends DbTest {
         assertThatThrownBy(() -> tx.executeWithoutResult(s -> {
             AreaHead head = areaLock.begin(room.area, T0);
             AreaSnapshot snapshot = areaRepository.load(room.area);
-            AdvanceResult r = Engine.advance(snapshot, room.throwAtPillar(), Room.hitAndBreak(), head.nextSeq(),
+            AdvanceResult advanceResult = Engine.advance(snapshot, room.throwAtPillar(), Room.hitAndBreak(), head.nextSeq(),
                     Catalogue.standard());
-            areaRepository.commit(head, snapshot, r, TRACEPARENT);
+            areaRepository.commit(head, snapshot, advanceResult, TRACEPARENT);
             throw new IllegalStateException("the caller fails after the commit");
         })).hasMessage("the caller fails after the commit");
-
         assertThat(areaVersion()).isEqualTo(before);
         assertThat(resourceStore.children(room.area, ResourceKind.ENTITY, 0, 10).total()).isEqualTo(3);
         assertThat(log()).isEmpty();
         assertThat(JDBC.queryForList("SELECT 1 FROM area_log_head WHERE area_id = ?", room.area)).isEmpty();
-
         AdvanceResult committed = advance(room.area, room.waitFor(1.0), new ScriptedRandom(), T0);
         List<ChangeBatch> batches = batches(room.area, 1);
         assertThat(batches).hasSize(1);
@@ -217,10 +214,10 @@ class CommitTest extends DbTest {
         assertThatThrownBy(() -> tx.executeWithoutResult(s -> {
             AreaHead head = areaLock.begin(room.area, T0);
             AreaSnapshot snapshot = areaRepository.load(room.area);
-            AdvanceResult r = Engine.advance(snapshot, room.waitFor(1.0), new ScriptedRandom(), head.nextSeq(),
+            AdvanceResult advanceResult = Engine.advance(snapshot, room.waitFor(1.0), new ScriptedRandom(), head.nextSeq(),
                     Catalogue.standard());
             resourceStore.update(resourceStore.get(room.rat).orElseThrow());
-            areaRepository.commit(head, snapshot, r, TRACEPARENT);
+            areaRepository.commit(head, snapshot, advanceResult, TRACEPARENT);
         })).isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining(room.rat + ": the advance expected version 2 but the store wrote 3");
         assertThat(log()).isEmpty();
@@ -231,9 +228,9 @@ class CommitTest extends DbTest {
         assertThatThrownBy(() -> tx.executeWithoutResult(s -> {
             AreaHead head = areaLock.begin(room.area, T0);
             AreaSnapshot snapshot = areaRepository.load(room.area);
-            AdvanceResult r = Engine.advance(snapshot, room.waitFor(1.0), new ScriptedRandom(), head.lastSeq() + 1,
+            AdvanceResult advanceResult = Engine.advance(snapshot, room.waitFor(1.0), new ScriptedRandom(), head.lastSeq() + 1,
                     Catalogue.standard());
-            areaRepository.commit(head, snapshot, r, TRACEPARENT);
+            areaRepository.commit(head, snapshot, advanceResult, TRACEPARENT);
         })).isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("the advance's log starts at 1, the head's next seq is 2");
     }
