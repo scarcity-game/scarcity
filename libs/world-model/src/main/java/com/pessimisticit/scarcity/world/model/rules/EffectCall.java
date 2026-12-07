@@ -1,8 +1,8 @@
 package com.pessimisticit.scarcity.world.model.rules;
 
-import tools.jackson.databind.node.ObjectNode;
 import com.pessimisticit.scarcity.world.model.WorldJson;
 import java.util.Objects;
+import tools.jackson.databind.node.ObjectNode;
 
 /** An effect to run with its typed params, as an action or another effect sets it off. */
 public record EffectCall<P extends Record>(Effect<P> effect, P params) {
