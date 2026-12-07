@@ -67,7 +67,7 @@ class Crossing {
         String toArea = departure.toArea();
         areaLocks.begin(toArea);
         AreaSnapshot snapshot = spans.in("world.area.load", () -> areaRepository.load(toArea));
-        Entity stairs = snapshot.entities().stream().filter(e -> e.id().equals(departure.toStairs())).findFirst()
+        Entity stairs = snapshot.entities().stream().filter(entry -> entry.id().equals(departure.toStairs())).findFirst()
                 .orElseThrow(() -> new IllegalStateException(toArea + " has no stairs " + departure.toStairs()));
         double duration = Arrive.warmUp(snapshot.area().time(), gameTime);
         Entity placeholder = Arrive.placeholder(departure.entity(), stairs.position(), duration);
@@ -111,8 +111,8 @@ class Crossing {
         AreaSnapshot snapshot = spans.in("world.area.load", () -> areaRepository.load(areaId));
         Optional<AdvanceResult> result = spans.in("world.engine.warm-up",
                 () -> engines.warmUp(snapshot, gameTime, head.nextSeq()));
-        result.ifPresent(r -> spans.in("world.area.commit",
-                () -> areaRepository.commit(head, snapshot, r, null, false)));
+        result.ifPresent(advanceResult -> spans.in("world.area.commit",
+                () -> areaRepository.commit(head, snapshot, advanceResult, null, false)));
         return result.map(AdvanceResult::lastSeq).orElse(head.lastSeq());
     }
 }
