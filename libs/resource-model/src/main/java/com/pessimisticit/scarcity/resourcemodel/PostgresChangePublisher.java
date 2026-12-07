@@ -38,15 +38,15 @@ public class PostgresChangePublisher implements ChangePublisher {
 
     @Override
     public void publish(ChangeBatch batch) {
-        ChangeBatch b = batch;
-        if (b.traceparent() == null && traceparentSource != null) {
-            b = b.withTraceparent(traceparentSource.current());
+        ChangeBatch batchParam = batch;
+        if (batchParam.traceparent() == null && traceparentSource != null) {
+            batchParam = batchParam.withTraceparent(traceparentSource.current());
         }
-        if (!b.reloading() && b.changes().isEmpty()) {
+        if (!batchParam.reloading() && batchParam.changes().isEmpty()) {
             return;
         }
-        sendBatch(b);
-        TurnNotice notice = TurnNotice.of(b);
+        sendBatch(batchParam);
+        TurnNotice notice = TurnNotice.of(batchParam);
         if (notice != null) {
             send(Channels.TURNS, json(notice));
         }
