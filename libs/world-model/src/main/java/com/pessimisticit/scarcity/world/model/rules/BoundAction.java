@@ -1,6 +1,5 @@
 package com.pessimisticit.scarcity.world.model.rules;
 
-import tools.jackson.databind.node.ObjectNode;
 import com.pessimisticit.scarcity.world.model.ActionInProgress;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Timing;
@@ -8,6 +7,7 @@ import com.pessimisticit.scarcity.world.model.WorldJson;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import tools.jackson.databind.node.ObjectNode;
 
 /**
  * An action type with its decoded params, from {@link Catalogue#start} or
