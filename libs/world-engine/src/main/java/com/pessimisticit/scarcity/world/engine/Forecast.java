@@ -68,10 +68,10 @@ final class Forecast {
         }
         Event best = null;
         for (Map.Entry<String, Motion> m : motions.entrySet()) {
-            Contacts.Contact c = Contacts.first(areaRun, motions, m.getKey(), m.getValue());
-            double time = at + c.time();
+            Contacts.Contact contact = Contacts.first(areaRun, motions, m.getKey(), m.getValue());
+            double time = at + contact.time();
             if (time < actions.get(m.getKey()).end() - Contacts.TOUCH) {
-                Event event = new Event(time, m.getKey(), c.other(), true);
+                Event event = new Event(time, m.getKey(), contact.other(), true);
                 best = event.before(best) ? event : best;
             }
         }
