@@ -30,7 +30,7 @@ public final class AreaLock {
         jdbc.update("INSERT INTO area_log_head (area_id, last_seq, last_snapshot_at) VALUES (?, 0, NULL) "
                 + "ON CONFLICT DO NOTHING", areaId);
         return jdbc.queryForObject("SELECT last_seq, last_snapshot_at FROM area_log_head WHERE area_id = ? "
-                + "FOR UPDATE", (rs, i) -> {
+                + "FOR UPDATE", (rs, entry) -> {
                     Timestamp ts = rs.getTimestamp("last_snapshot_at");
                     Instant last = ts == null ? null : ts.toInstant();
                     return new AreaHead(areaId, rs.getLong("last_seq"), last, now, snapshotDue(last, now));
