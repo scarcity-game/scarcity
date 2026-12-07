@@ -65,9 +65,9 @@ final class ConvexPolygon {
     private static double area2(List<Position> vertices) {
         double sum = 0.0;
         for (int i = 0; i < vertices.size(); i++) {
-            Position a = vertices.get(i);
-            Position b = vertices.get((i + 1) % vertices.size());
-            sum += a.x() * b.y() - b.x() * a.y();
+            Position first = vertices.get(i);
+            Position second = vertices.get((i + 1) % vertices.size());
+            sum += first.x() * second.y() - second.x() * first.y();
         }
         return sum;
     }
