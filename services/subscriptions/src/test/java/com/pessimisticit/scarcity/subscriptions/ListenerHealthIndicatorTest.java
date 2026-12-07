@@ -4,11 +4,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import com.pessimisticit.scarcity.resourcemodel.ChangeSubscriber;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.health.contributor.Health;
 import org.springframework.boot.health.contributor.Status;
 
-import com.pessimisticit.scarcity.resourcemodel.ChangeSubscriber;
 
 class ListenerHealthIndicatorTest {
 
