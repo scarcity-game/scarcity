@@ -1,12 +1,11 @@
 package com.pessimisticit.scarcity.world.engine;
 
-import tools.jackson.databind.node.ObjectNode;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.rules.MessageType;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-
+import tools.jackson.databind.node.ObjectNode;
 /**
  * A {@code snapshot} (docs/log.md, "Snapshots and pruning"): the area and every entity, item and cell, with their
  * current versions. The caller writes one first when one is due, and gives the engine {@code seq + 1} as its next seq.
