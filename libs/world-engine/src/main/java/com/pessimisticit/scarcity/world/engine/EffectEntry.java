@@ -1,11 +1,11 @@
 package com.pessimisticit.scarcity.world.engine;
 
-import tools.jackson.databind.node.ArrayNode;
-import tools.jackson.databind.node.ObjectNode;
 import com.pessimisticit.scarcity.world.model.WorldJson;
 import com.pessimisticit.scarcity.world.model.rules.LogTag;
 import java.util.List;
 import java.util.function.Function;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.ObjectNode;
 
 /** An {@code effect} ran (docs/log.md): what it was, its result, its draws, what it changed and whom it acted upon. */
 public final class EffectEntry extends LogEntry {
