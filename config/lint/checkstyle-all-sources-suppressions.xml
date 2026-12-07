@@ -113,7 +113,6 @@
   <suppress files="services[\\/]world[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]TestSupport\.java$" checks="CustomImportOrder"/>
   <suppress files="services[\\/]world[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]WorldTest\.java$" checks="CustomImportOrder"/>
   <suppress files="services[\\/]world[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]intelligence[\\/]ArenaTurnsTest\.java$" checks="CustomImportOrder"/>
-  <suppress files="services[\\/]world[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]intelligence[\\/]ServiceTokenTest\.java$" checks="CustomImportOrder"/>
   <suppress files="services[\\/]world[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]intelligence[\\/]TurnDispatchTest\.java$" checks="CustomImportOrder"/>
   <suppress files="services[\\/]world[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]levels[\\/]LogApiTest\.java$" checks="CustomImportOrder"/>
   <suppress files="services[\\/]world[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]play[\\/]CrossingTest\.java$" checks="CustomImportOrder"/>
