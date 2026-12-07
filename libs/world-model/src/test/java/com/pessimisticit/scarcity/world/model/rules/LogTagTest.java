@@ -69,12 +69,11 @@ class LogTagTest {
         assertThat(step.logTag(params, ORBITER, servicePlayed()).progress()).isEqualTo(new LogTag(MessageType.MOVEMENT, 1));
     }
 
-    @Test
     void everyAreaLogTypeIsAGameMessageNamedInLowerCase() {
-        assertThat(MessageType.values()).allMatch(t -> t.category() == MessageCategory.GAME);
+        assertThat(MessageType.values()).allMatch(entry -> entry.category() == MessageCategory.GAME);
         assertThat(MessageType.values()).extracting(MessageType::wire).containsExactly(
                 "event", "movement", "wait", "intent", "turn", "snapshot", "attack", "damage", "death");
-        assertThat(MessageType.values()).extracting(t -> t.tag().level()).containsExactly(2, 3, 1, 4, 0, 0, 5, 5, 6);
+        assertThat(MessageType.values()).extracting(entry -> entry.tag().level()).containsExactly(2, 3, 1, 4, 0, 0, 5, 5, 6);
         assertThat(MessageCategory.OOC.wire()).isEqualTo("ooc");
     }
 
