@@ -55,9 +55,9 @@ final class MeshIndex {
 
     /** Adds a cell, owning its edges; throws if another cell owns one of them already (the cells overlap). */
     void add(String id, Cell.Kind kind, List<Position> polygon, Long version) {
-        int n = polygon.size();
-        for (int i = 0; i < n; i++) {
-            Edge edge = new Edge(polygon.get(i), polygon.get((i + 1) % n));
+        int polygonSize = polygon.size();
+        for (int i = 0; i < polygonSize; i++) {
+            Edge edge = new Edge(polygon.get(i), polygon.get((i + 1) % polygonSize));
             String owner = owners.putIfAbsent(edge, id);
             if (owner != null) {
                 throw new IllegalArgumentException("polygon: " + id + " and " + owner + " share the edge "
@@ -75,9 +75,9 @@ final class MeshIndex {
     /** Removes a cell and its edges; its clearance goes, the widths stay for the caller to prune. */
     void remove(String id) {
         List<Position> polygon = polygons.remove(id);
-        int n = polygon.size();
-        for (int i = 0; i < n; i++) {
-            owners.remove(new Edge(polygon.get(i), polygon.get((i + 1) % n)));
+        int polygonSize = polygon.size();
+        for (int i = 0; i < polygonSize; i++) {
+            owners.remove(new Edge(polygon.get(i), polygon.get((i + 1) % polygonSize)));
             Set<String> at = byVertex.get(polygon.get(i));
             at.remove(id);
             if (at.isEmpty()) {
@@ -210,11 +210,11 @@ final class MeshIndex {
     /** The cell as a resource, its neighbours and derived values as they are now. */
     Cell cell(String id) {
         List<Position> polygon = polygons.get(id);
-        int n = polygon.size();
-        List<Cell.Neighbour> neighbours = new ArrayList<>(n);
-        for (int i = 0; i < n; i++) {
+        int polygonSize = polygon.size();
+        List<Cell.Neighbour> neighbours = new ArrayList<>(polygonSize);
+        for (int i = 0; i < polygonSize; i++) {
             String other = across(id, i);
-            Double width = open(id) && open(other) ? widths.get(Link.of(polygon.get(i), polygon.get((i + 1) % n))) : null;
+            Double width = open(id) && open(other) ? widths.get(Link.of(polygon.get(i), polygon.get((i + 1) % polygonSize))) : null;
             neighbours.add(new Cell.Neighbour(other, width));
         }
         Cell cell = Cell.of(id, kinds.get(id), polygon, neighbours, open(id) ? clearances.get(id) : null);
