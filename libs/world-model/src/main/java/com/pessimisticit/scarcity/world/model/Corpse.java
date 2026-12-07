@@ -86,11 +86,11 @@ public final class Corpse extends Fixed implements Ageable {
 
     /** The dead creature's name, from this stage's name. */
     private String creatureName() {
-        String n = name();
+        String name = name();
         return switch (prototype()) {
-            case ROTTEN -> strip(strip(n, "rotten ", true), " corpse", false);
-            case BONES -> strip(n, " bones", false);
-            default -> strip(n, " corpse", false);
+            case ROTTEN -> strip(strip(name, "rotten ", true), " corpse", false);
+            case BONES -> strip(name, " bones", false);
+            default -> strip(name, " corpse", false);
         };
     }
 
