@@ -1,7 +1,7 @@
 package com.pessimisticit.scarcity.world.engine;
 
-import tools.jackson.databind.node.ObjectNode;
 import com.pessimisticit.scarcity.world.model.rules.MessageType;
+import tools.jackson.databind.node.ObjectNode;
 
 /** A moving entity touched something (docs/log.md, "contact"). */
 public final class ContactEntry extends LogEntry {
