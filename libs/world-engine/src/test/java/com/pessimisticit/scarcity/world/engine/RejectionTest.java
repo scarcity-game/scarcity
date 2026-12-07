@@ -9,13 +9,13 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import com.pessimisticit.scarcity.world.engine.IntentRejected.Reason;
 import com.pessimisticit.scarcity.world.model.ActionInProgress;
 import com.pessimisticit.scarcity.world.model.ActionSpec;
-import com.pessimisticit.scarcity.world.model.Timing;
-import com.pessimisticit.scarcity.world.model.rules.Catalogue;
-import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.Controller;
+import com.pessimisticit.scarcity.world.model.Timing;
 import com.pessimisticit.scarcity.world.model.Turn;
+import com.pessimisticit.scarcity.world.model.rules.Catalogue;
 import java.util.List;
+import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.junit.jupiter.api.Test;
 
 /** An intent that can't start is rejected with its reason; nothing happens and no draw is made. */
