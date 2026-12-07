@@ -58,15 +58,15 @@ class ResourceStoreTest extends AbstractDbTest {
         assertThat(store.get(area).orElseThrow().children()).containsExactly(ent);
         assertThat(store.get(game).orElseThrow().version()).isEqualTo(2);
 
-        WriteResult w = tx.execute(s -> store.update(resource(Ids.kindOf(ent), 1.25).withId(ent)));
-        assertThat(w.version()).isEqualTo(2);
-        assertThat(w.parentVersion()).isNull();
+        WriteResult writeResult = tx.execute(s -> store.update(resource(Ids.kindOf(ent), 1.25).withId(ent)));
+        assertThat(writeResult.version()).isEqualTo(2);
+        assertThat(writeResult.parentVersion()).isNull();
         assertThat(tx.execute(s -> store.update(resource(Ids.kindOf(ent), 2.5).withId(ent))).version()).isEqualTo(3);
         assertThat(value(store.get(ent).orElseThrow())).isEqualTo(2.5);
         assertThat(store.get(area).orElseThrow().version()).isEqualTo(2);
 
-        WriteResult d = tx.execute(s -> store.delete(ent));
-        assertThat(d.parentVersion()).isEqualTo(3);
+        WriteResult deleteResult = tx.execute(s -> store.delete(ent));
+        assertThat(deleteResult.parentVersion()).isEqualTo(3);
         assertThat(store.get(area).orElseThrow().version()).isEqualTo(3);
         assertThat(store.get(area).orElseThrow().children()).isEmpty();
         assertThat(store.get(ent)).isEmpty();
@@ -83,9 +83,9 @@ class ResourceStoreTest extends AbstractDbTest {
         assertThat(store.parentOf(game)).isEmpty();
         assertThat(store.parentOf(area)).contains(game);
         assertThat(store.parentOf(ent)).contains(area);
-        WriteResult w = tx.execute(s -> store.update(resource(ResourceKind.ENTITY, 2).withId(ent)));
-        assertThat(w.areaId()).isEqualTo(area);
-        assertThat(w.parentId()).isEqualTo(area);
+        WriteResult writeResult = tx.execute(s -> store.update(resource(ResourceKind.ENTITY, 2).withId(ent)));
+        assertThat(writeResult.areaId()).isEqualTo(area);
+        assertThat(writeResult.parentId()).isEqualTo(area);
     }
 
     @Test
