@@ -69,16 +69,16 @@ class DeciderTest {
         Store store = room();
         Scripted decider = new Scripted(turn -> waitFor(1.0));
 
-        AdvanceResult r = store.advance(Room.intent(Room.waitFor(3.0)), new ScriptedRandom(), decider);
+        AdvanceResult result = store.advance(Room.intent(Room.waitFor(3.0)), new ScriptedRandom(), decider);
 
         // The mouse is up at 10, 11 and 12; at 13 both are idle and the orbiter (…04) is before the
         // rat (…09): the advance stops there, the rat pending.
         assertThat(decider.asked).extracting(Turn::since).containsExactly(10.0, 11.0, 12.0);
-        assertThat(r.area().time()).isEqualTo(13.0);
-        assertThat(r.area().activeEntity()).isEqualTo(new Turn(ORBITER, Room.ORBITAL, 13.0));
-        assertThat(r.area().pending()).containsExactly(new Turn(RAT, MICROBE, 13.0));
+        assertThat(result.area().time()).isEqualTo(13.0);
+        assertThat(result.area().activeEntity()).isEqualTo(new Turn(ORBITER, Room.ORBITAL, 13.0));
+        assertThat(result.area().pending()).containsExactly(new Turn(RAT, MICROBE, 13.0));
         // Every decided turn is logged as its controller's intent.
-        assertThat(r.log().stream().filter(e -> e.kind() == LogEntry.Kind.INTENT)).hasSize(4);
+        assertThat(result.log().stream().filter(e -> e.kind() == LogEntry.Kind.INTENT)).hasSize(4);
     }
 
     @Test
@@ -86,11 +86,11 @@ class DeciderTest {
         Store store = room();
         Scripted decider = new Scripted(turn -> turn.since() < 11.0 ? waitFor(1.0) : Optional.empty());
 
-        AdvanceResult r = store.advance(Room.intent(Room.waitFor(3.0)), new ScriptedRandom(), decider);
+        AdvanceResult result = store.advance(Room.intent(Room.waitFor(3.0)), new ScriptedRandom(), decider);
 
-        assertThat(r.area().time()).isEqualTo(11.0);
-        assertThat(r.area().activeEntity()).isEqualTo(new Turn(RAT, MICROBE, 11.0));
-        assertThat(r.blocked()).isEmpty();
+        assertThat(result.area().time()).isEqualTo(11.0);
+        assertThat(result.area().activeEntity()).isEqualTo(new Turn(RAT, MICROBE, 11.0));
+        assertThat(result.blocked()).isEmpty();
     }
 
     @Test
@@ -99,11 +99,11 @@ class DeciderTest {
         Scripted decider = new Scripted(turn -> Optional.of(new Decider.Decision(
                 new ActionSpec("decay", Room.object("{}")), null)));
 
-        AdvanceResult r = store.advance(Room.intent(Room.waitFor(3.0)), new ScriptedRandom(), decider);
+        AdvanceResult result = store.advance(Room.intent(Room.waitFor(3.0)), new ScriptedRandom(), decider);
 
-        assertThat(r.area().time()).isEqualTo(10.0);
-        assertThat(r.area().activeEntity()).isEqualTo(new Turn(RAT, MICROBE, 10.0));
-        assertThat(r.blocked()).containsKey(RAT);
+        assertThat(result.area().time()).isEqualTo(10.0);
+        assertThat(result.area().activeEntity()).isEqualTo(new Turn(RAT, MICROBE, 10.0));
+        assertThat(result.blocked()).containsKey(RAT);
         assertThat(store.state(RAT).idle()).isTrue();
     }
 
@@ -125,8 +125,8 @@ class DeciderTest {
     @Test
     void withoutADeciderTheAdvanceStopsAtTheMouseAsBefore() {
         Store store = room();
-        AdvanceResult r = store.advance(Room.intent(Room.waitFor(3.0)), new ScriptedRandom());
-        assertThat(r.area().time()).isEqualTo(10.0);
-        assertThat(r.area().activeEntity()).isEqualTo(new Turn(RAT, MICROBE, 10.0));
+        AdvanceResult result = store.advance(Room.intent(Room.waitFor(3.0)), new ScriptedRandom());
+        assertThat(result.area().time()).isEqualTo(10.0);
+        assertThat(result.area().activeEntity()).isEqualTo(new Turn(RAT, MICROBE, 10.0));
     }
 }
