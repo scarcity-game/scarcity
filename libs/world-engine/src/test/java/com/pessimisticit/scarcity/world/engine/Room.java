@@ -81,10 +81,10 @@ final class Room {
 
     /** A rat at (2, 2) that can wait and step, with {@code behaviour} (JSON; null: none). */
     static Entity rat(String behaviour) {
-        String b = behaviour == null ? "" : ",\"behaviour\":" + behaviour;
+        String behaviourJson = behaviour == null ? "" : ",\"behaviour\":" + behaviour;
         return state("""
                 {"resourceKind":"entity","entityKind":"mob","prototype":"rat","name":"rat","position":{"x":2.0,"y":2.0},"speed":1.0,
-                 "actions":["wait","step"]%s}""".formatted(b));
+                 "actions":["wait","step"]%s}""".formatted(behaviourJson));
     }
 
     static String repeatWait(double duration) {
