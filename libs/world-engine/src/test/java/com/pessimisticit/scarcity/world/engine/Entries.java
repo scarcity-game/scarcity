@@ -15,12 +15,12 @@ final class Entries {
 
     /** The entries of {@code type} about {@code resource}, in log order. */
     static <T extends LogEntry> List<T> of(List<LogEntry> log, Class<T> type, String resource) {
-        return of(log, type).stream().filter(e -> resource.equals(e.resource())).toList();
+        return of(log, type).stream().filter(entry -> resource.equals(entry.resource())).toList();
     }
 
     /** The effects of {@code effectType}, in log order. */
     static List<EffectEntry> effects(List<LogEntry> log, String effectType) {
-        return of(log, EffectEntry.class).stream().filter(e -> e.loggedEffect().type().equals(effectType)).toList();
+        return of(log, EffectEntry.class).stream().filter(entry -> entry.loggedEffect().type().equals(effectType)).toList();
     }
 
     /** {@code entry} as a {@code type}; fails when it is another kind. */
