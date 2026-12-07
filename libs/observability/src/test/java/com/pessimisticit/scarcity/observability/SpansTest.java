@@ -26,9 +26,9 @@ class SpansTest {
 
     private final Tracer tracer = mock(Tracer.class);
     private final Span span = mock(Span.class);
-    private final SpanAnswer refusals = (s, e) -> {
-        if (e instanceof Refused) {
-            s.tag("refused", "true");
+    private final SpanAnswer refusals = (span, entry) -> {
+        if (entry instanceof Refused) {
+            span.tag("refused", "true");
             return true;
         }
         return false;

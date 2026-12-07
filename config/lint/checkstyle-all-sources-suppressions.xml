@@ -421,7 +421,6 @@
   <suppress files="services[\\/]world[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]play[\\/]IntentApiTest\.java$" checks="ParameterName"/>
   <suppress files="libs[\\/]combat[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]combat[\\/]MeleeAttack\.java$" checks="LambdaParameterName"/>
   <suppress files="libs[\\/]combat[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]combat[\\/]StrikeTest\.java$" checks="LambdaParameterName"/>
-  <suppress files="libs[\\/]observability[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]observability[\\/]SpansTest\.java$" checks="LambdaParameterName"/>
   <suppress files="libs[\\/]pathfinding[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]pathfinding[\\/]Erosion\.java$" checks="LambdaParameterName"/>
   <suppress files="libs[\\/]pathfinding[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]pathfinding[\\/]FloorGraph\.java$" checks="LambdaParameterName"/>
   <suppress files="libs[\\/]pathfinding[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]pathfinding[\\/]Mender\.java$" checks="LambdaParameterName"/>
