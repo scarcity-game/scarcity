@@ -135,9 +135,9 @@ public record ChangeBatch(
             if (!Objects.equals(before.id(), after.id())) {
                 throw new IllegalArgumentException("an update of " + before.id() + " to " + after.id());
             }
-            ObjectNode b = (ObjectNode) WorldJson.toTree(before);
-            ObjectNode a = (ObjectNode) WorldJson.toTree(after);
-            return update(after.resourceKind(), after.id(), after.version(), setOf(b, a), unsetOf(b, a),
+            ObjectNode beforeNode = (ObjectNode) WorldJson.toTree(before);
+            ObjectNode afterNode = (ObjectNode) WorldJson.toTree(after);
+            return update(after.resourceKind(), after.id(), after.version(), setOf(beforeNode, afterNode), unsetOf(beforeNode, afterNode),
                     childrenAdded, childrenRemoved);
         }
 
@@ -254,8 +254,8 @@ public record ChangeBatch(
 
         /** {@code set}, empty when absent. */
         public ObjectNode set() {
-            JsonNode s = json.get("set");
-            return s instanceof ObjectNode o ? o : JsonNodeFactory.instance.objectNode();
+            JsonNode setNode = json.get("set");
+            return setNode instanceof ObjectNode o ? o : JsonNodeFactory.instance.objectNode();
         }
 
         public List<String> unset() {
@@ -272,9 +272,9 @@ public record ChangeBatch(
 
         private List<String> ids(String key) {
             List<String> out = new ArrayList<>();
-            JsonNode a = json.get(key);
-            if (a != null) {
-                Iterator<JsonNode> it = a.values().iterator();
+            JsonNode arrayNode = json.get(key);
+            if (arrayNode != null) {
+                Iterator<JsonNode> it = arrayNode.values().iterator();
                 it.forEachRemaining(n -> out.add(n.asString()));
             }
             return out;
