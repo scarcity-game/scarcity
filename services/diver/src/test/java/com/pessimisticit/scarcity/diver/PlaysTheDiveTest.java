@@ -158,8 +158,8 @@ class PlaysTheDiveTest {
                     SERVICES.getLast().tail()).isPresent();
 
             List<JsonNode> intents = entries(read("/api/world/log?area=" + DIVE_AREA + "&kind=intent", token))
-                    .stream().filter(e -> Fixtures.DIVER.equals(e.path("resource").asText())).toList();
-            List<String> types = intents.stream().map(e -> e.path("actionSpec").path("type").asText()).toList();
+                    .stream().filter(entry -> Fixtures.DIVER.equals(entry.path("resource").asText())).toList();
+            List<String> types = intents.stream().map(entry -> entry.path("actionSpec").path("type").asText()).toList();
             assertThat(types).as("steps to the stairs, then down them").last().isEqualTo("traverse");
             // It waits when its way is blocked by something that may move (a mouse in a passage, WaitChoice),
             // which depends on where the seeded levels put the mouse, so a wait is allowed; a few, not many.
@@ -181,7 +181,7 @@ class PlaysTheDiveTest {
             }
             assertThat(resting.count()).as("turns rested at the last depth").isPositive();
             assertThat(entries(read("/api/world/log?area=" + last + "&kind=intent", token)))
-                    .as("intents at the last depth").noneMatch(e -> Fixtures.DIVER.equals(e.path("resource").asText()));
+                    .as("intents at the last depth").noneMatch(entry -> Fixtures.DIVER.equals(entry.path("resource").asText()));
             assertThat(levelWithTheDiver(token, DEPTH + 1)).as("a level below the last").isEmpty();
         }
     }
