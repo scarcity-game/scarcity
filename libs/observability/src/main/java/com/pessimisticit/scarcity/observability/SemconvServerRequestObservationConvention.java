@@ -1,15 +1,13 @@
 package com.pessimisticit.scarcity.observability;
 
-import java.util.ArrayList;
-import java.util.List;
-
-import org.springframework.http.server.observation.DefaultServerRequestObservationConvention;
-import org.springframework.http.server.observation.ServerRequestObservationContext;
-
 import io.micrometer.common.KeyValue;
 import io.micrometer.common.KeyValues;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import java.util.ArrayList;
+import java.util.List;
+import org.springframework.http.server.observation.DefaultServerRequestObservationConvention;
+import org.springframework.http.server.observation.ServerRequestObservationContext;
 
 /**
  * HTTP server observations with OpenTelemetry semantic-convention span attributes.
