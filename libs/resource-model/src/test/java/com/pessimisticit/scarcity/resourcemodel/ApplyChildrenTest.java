@@ -30,7 +30,7 @@ class ApplyChildrenTest extends AbstractDbTest {
         Resource newEnt2 = resource(ResourceKind.ENTITY, "new2");
 
         // Apply changes: 2 creates + 2 deletes + new state
-        ChildrenWrite result = tx.execute(s -> store.applyChildren(area, List.of(newEnt1, newEnt2),
+        ChildrenWrite result = tx.execute(tx -> store.applyChildren(area, List.of(newEnt1, newEnt2),
                 List.of(ent1, ent2), resource(ResourceKind.AREA, 20.5).withId(area)));
 
         // Assert version bump
@@ -66,7 +66,7 @@ class ApplyChildrenTest extends AbstractDbTest {
         Resource newEnt2 = resource(ResourceKind.ENTITY, "new2");
 
         // Apply changes: 2 creates + null deletes + null state
-        ChildrenWrite result = tx.execute(s -> store.applyChildren(area, List.of(newEnt1, newEnt2),
+        ChildrenWrite result = tx.execute(tx -> store.applyChildren(area, List.of(newEnt1, newEnt2),
                 List.of(), null));
 
         // Assert version bump
@@ -97,7 +97,7 @@ class ApplyChildrenTest extends AbstractDbTest {
         long initialVersion = store.get(area).orElseThrow().version();
 
         // Apply changes: null creates + 1 delete + null state
-        ChildrenWrite result = tx.execute(s -> store.applyChildren(area, List.of(),
+        ChildrenWrite result = tx.execute(tx -> store.applyChildren(area, List.of(),
                 List.of(ent1), null));
 
         // Assert version bump
@@ -127,7 +127,7 @@ class ApplyChildrenTest extends AbstractDbTest {
         long initialVersion = store.get(area).orElseThrow().version();
 
         // Apply changes: null creates + null deletes + new state
-        ChildrenWrite result = tx.execute(s -> store.applyChildren(area, List.of(),
+        ChildrenWrite result = tx.execute(tx -> store.applyChildren(area, List.of(),
                 List.of(), resource(ResourceKind.AREA, 20.5).withId(area)));
 
         // Assert version bump
@@ -155,9 +155,8 @@ class ApplyChildrenTest extends AbstractDbTest {
         long initialVersion = store.get(area1).orElseThrow().version();
 
         // Try to delete the entity from area2 (should fail)
-        assertThatThrownBy(() -> tx.execute(s -> store.applyChildren(area2, List.of(),
-                List.of(ent), null)))
-                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> tx.execute(tx -> store.applyChildren(area2, List.of(),
+                List.of(ent), null))).isInstanceOf(IllegalArgumentException.class);
 
         // Assert parent version, children and other child are unchanged
         assertThat(store.get(area1).orElseThrow().version()).isEqualTo(initialVersion);
@@ -174,9 +173,8 @@ class ApplyChildrenTest extends AbstractDbTest {
         Resource newEnt = resource(ResourceKind.ENTITY, "new");
 
         // Try to both create and delete the same ID (should fail)
-        assertThatThrownBy(() -> tx.execute(s -> store.applyChildren(area, List.of(newEnt),
-                List.of(newEnt.id()), null)))
-                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> tx.execute(tx -> store.applyChildren(area, List.of(newEnt),
+                List.of(newEnt.id()), null))).isInstanceOf(IllegalArgumentException.class);
 
         // Assert parent version unchanged and new id does not exist
         assertThat(store.get(area).orElseThrow().version()).isEqualTo(1);
@@ -189,9 +187,8 @@ class ApplyChildrenTest extends AbstractDbTest {
         String area = create(resource(ResourceKind.AREA, 10.5), game);
 
         // Try to call with empty lists and null state (should fail)
-        assertThatThrownBy(() -> tx.execute(s -> store.applyChildren(area, List.of(),
-                List.of(), null)))
-                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> tx.execute(tx -> store.applyChildren(area, List.of(),
+                List.of(), null))).isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
@@ -201,9 +198,8 @@ class ApplyChildrenTest extends AbstractDbTest {
         Resource newArea = resource(ResourceKind.AREA, 10.5);
 
         // Try to apply children to a non-existent parent (should fail)
-        assertThatThrownBy(() -> tx.execute(s -> store.applyChildren(newArea.id(), List.of(),
-                List.of(), resource(ResourceKind.AREA, 1).withId(newArea.id()))))
-                .isInstanceOf(ResourceNotFoundException.class);
+        assertThatThrownBy(() -> tx.execute(tx -> store.applyChildren(newArea.id(), List.of(),
+                List.of(), resource(ResourceKind.AREA, 1).withId(newArea.id())))).isInstanceOf(ResourceNotFoundException.class);
     }
 
     /** Two created resources, each at version 1, whose parent is at {@code parentVersion}. */
