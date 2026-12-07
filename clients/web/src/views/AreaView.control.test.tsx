@@ -100,9 +100,7 @@ describe('the controls for my entity: the frame and the bar', () => {
     );
     fireEvent.click(screen.getByRole('button', { name: 'Equipment' }));
     expect(screen.queryByRole('region', { name: 'Inventory' })).toBeNull();
-    expect(screen.getByRole('region', { name: 'Equipment' })).toHaveTextContent(
-      'Nothing equipped.',
-    );
+    expect(screen.getByRole('region', { name: 'Equipment' })).toHaveTextContent('can wear nothing');
     fireEvent.click(screen.getByRole('button', { name: 'Equipment' }));
     expect(screen.queryByRole('region', { name: 'Equipment' })).toBeNull();
   });

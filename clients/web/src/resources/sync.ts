@@ -111,7 +111,7 @@ export class AreaSync {
   async load(): Promise<void> {
     this.loaded = false;
     const area = await this.api.get(this.areaId);
-    const children = await this.api.children(this.areaId);
+    const children = await this.childrenWithItems();
     if (this.closed) return;
     this.putAll(area, children);
     this.loaded = true;
@@ -301,7 +301,7 @@ export class AreaSync {
       do {
         this.reloadAgain = false;
         const area = await this.api.get(this.areaId);
-        const children = await this.api.children(this.areaId);
+        const children = await this.childrenWithItems();
         if (this.closed) return false;
         this.putAll(area, children);
       } while (this.reloadAgain);
@@ -310,6 +310,17 @@ export class AreaSync {
       if (!this.closed) this.onError(err instanceof Error ? err.message : String(err));
       return false;
     }
+  }
+
+  /**
+   * The area's children and, for each that holds some (a creature's items, a stash's), theirs: a
+   * page of the area lists only its own children, and the items are grandchildren.
+   */
+  private async childrenWithItems(): Promise<Resource[]> {
+    const children = await this.api.children(this.areaId);
+    const holders = children.filter((child) => child.children.length > 0);
+    const items = await Promise.all(holders.map((holder) => this.api.children(holder.id)));
+    return children.concat(...items);
   }
 
   private putAll(area: Resource | undefined, children: Resource[]): void {

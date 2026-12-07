@@ -13,6 +13,9 @@ interface Props {
   move: MoveMode;
 }
 
+/** Operated from the Inventory and Equipment panels, so they get no button of their own. */
+const PANEL_ACTIONS: readonly string[] = ['pick-up', 'drop', 'equip', 'unequip'];
+
 /** The action types the entity has, in its own order (`docs/resources.md`, `actions`). */
 export function actionsOf(entity: Resource): string[] {
   const actions = entity.actions;
@@ -53,9 +56,11 @@ export function ActionBar(props: Props) {
   const { entity, openPanel, onTogglePanel } = props;
   return (
     <div className="action-bar" role="toolbar" aria-label="Actions">
-      {actionsOf(entity).map((type) => (
-        <Action key={type} type={type} {...props} />
-      ))}
+      {actionsOf(entity)
+        .filter((type) => !PANEL_ACTIONS.includes(type))
+        .map((type) => (
+          <Action key={type} type={type} {...props} />
+        ))}
       <span className="action-bar-gap" />
       <PanelToggle kind="inventory" label="Inventory" {...{ openPanel, onTogglePanel }} />
       <PanelToggle kind="equipment" label="Equipment" {...{ openPanel, onTogglePanel }} />

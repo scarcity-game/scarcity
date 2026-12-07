@@ -36,6 +36,22 @@ export function postStep(
   });
 }
 
+/** The item actions (`docs/action-types.md`): each takes `{item}` and is made on `ifVersion` of `entity`. */
+export type ItemActionType = 'pick-up' | 'drop' | 'equip' | 'unequip';
+
+/** Posts `pick-up`, `drop`, `equip` or `unequip` of `item` for `entity`. */
+export function postItemAction(
+  request: Request,
+  entity: string,
+  action: { type: ItemActionType; item: string },
+  ifVersion: number,
+): Promise<IntentResult> {
+  return request<IntentResult>('/api/world/intents', {
+    method: 'POST',
+    body: { entity, actionSpec: { type: action.type, params: { item: action.item } }, ifVersion },
+  });
+}
+
 /** The server's `{"error": "…"}` of a refused intent, else the client's usual wording. */
 export function intentErrorMessage(err: unknown): string {
   return worldErrorMessage(err);

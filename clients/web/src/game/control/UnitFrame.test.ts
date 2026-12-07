@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Resource } from '../../resources/cache.ts';
-import { carriedItems } from './ItemsPanel.tsx';
+import { carriedItems } from './itemRules.ts';
 import { unitStats } from './UnitFrame.tsx';
 
 const entity = (keys: Record<string, unknown>): Resource => ({

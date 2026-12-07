@@ -7,6 +7,10 @@ const LABELS: Readonly<Record<string, string>> = {
   throw: 'Throw',
   dig: 'Dig',
   fill: 'Fill',
+  'pick-up': 'Pick up',
+  drop: 'Drop',
+  equip: 'Equip',
+  unequip: 'Unequip',
 };
 
 export function actionLabel(type: string): string {
