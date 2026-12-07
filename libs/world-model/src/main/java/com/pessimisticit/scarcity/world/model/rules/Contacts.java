@@ -38,15 +38,15 @@ public final class Contacts {
         Contact nearest = new Contact(Double.POSITIVE_INFINITY, null);
         if (!mover.overlap()) {
             for (Map.Entry<String, Entity> e : view.entities().entrySet()) {
-                Entity s = e.getValue();
-                Shape shape = s.shape();
-                if (shape == null || s.overlap() || e.getKey().equals(id)) {
+                Entity otherEntity = e.getValue();
+                Shape shape = otherEntity.shape();
+                if (shape == null || otherEntity.overlap() || e.getKey().equals(id)) {
                     continue;
                 }
                 Motion other = motions.getOrDefault(e.getKey(), Motion.STILL);
-                double t = shape.contact(mover.position(), motion.vx() - other.vx(), motion.vy() - other.vy(), radius);
-                if (t < nearest.time()) {
-                    nearest = new Contact(t, e.getKey());
+                double contactTime = shape.contact(mover.position(), motion.vx() - other.vx(), motion.vy() - other.vy(), radius);
+                if (contactTime < nearest.time()) {
+                    nearest = new Contact(contactTime, e.getKey());
                 }
             }
         }
