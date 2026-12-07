@@ -2,15 +2,13 @@ package com.pessimisticit.scarcity.subscriptions;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import jakarta.validation.Validation;
+import jakarta.validation.Validator;
 import java.time.Duration;
-
 import org.junit.jupiter.api.Test;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.web.client.RestClient;
-
-import jakarta.validation.Validation;
-import jakarta.validation.Validator;
 
 /** Defaults, validation and use of the world call timeouts. */
 class SubscriptionsPropertiesTest {
@@ -32,7 +30,7 @@ class SubscriptionsPropertiesTest {
         SubscriptionsProperties subscriptionsProperties = new SubscriptionsProperties(defaults.worldUrl(),
                 defaults.jwksUri(), defaults.jwtIssuer(), defaults.authTimeout(), defaults.checksumInterval(),
                 defaults.pingInterval(), defaults.maxMessageBytes(), defaults.sendBufferBytes(),
-                defaults.sendTimeLimit(), null, null, defaults.drainDelay(), defaults.drainWindow());
+                defaults.sendTimeLimit(), defaults.drainDelay(), defaults.drainWindow(), null, null);
 
         assertThat(validator.validate(subscriptionsProperties)).hasSize(2);
     }
