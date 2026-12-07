@@ -3,12 +3,12 @@ package com.pessimisticit.scarcity.world;
 import java.security.SecureRandom;
 import java.time.Clock;
 import java.util.SplittableRandom;
+import java.util.random.RandomGenerator;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
 import org.springframework.context.annotation.Bean;
-import java.util.random.RandomGenerator;
 
 @SpringBootApplication
 @ConfigurationPropertiesScan
