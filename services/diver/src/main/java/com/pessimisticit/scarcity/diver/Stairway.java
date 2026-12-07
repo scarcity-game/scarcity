@@ -32,9 +32,9 @@ public class Stairway {
         if (turn != situation) {
             Entity self = turn.entity();
             lastStairs = turn.areaView().entities().values().stream()
-                    .filter(e -> e instanceof Stairs s && s.leadsDown())
+                    .filter(entry -> entry instanceof Stairs s && s.leadsDown())
                     .map(Stairs.class::cast)
-                    .min(Comparator.comparingDouble(s -> s.position().distanceTo(self.position())));
+                    .min(Comparator.comparingDouble(stairs -> stairs.position().distanceTo(self.position())));
             lastRoute = null;
             situation = turn;
         }
@@ -50,7 +50,7 @@ public class Stairway {
     public synchronized Optional<List<Position>> route(Situation turn) {
         Optional<Stairs> stairs = down(turn);
         if (lastRoute == null) {
-            lastRoute = stairs.flatMap(s -> plan(turn, s.position()));
+            lastRoute = stairs.flatMap(stairsOpt -> plan(turn, stairsOpt.position()));
         }
         return lastRoute;
     }
