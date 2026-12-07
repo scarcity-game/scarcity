@@ -72,6 +72,7 @@ responsibility each).
   a `for...of` loop can `break`, `return` and `await`. `eslint-plugin-unicorn` 80 no longer
   ships `no-array-for-each`, so the selector stands in. The two hits are baselined in
   `eslint-suppressions.json` (epic #615).
+- `react-x/no-array-index-key` (`eslint-plugin-react-x`, only this rule) bans an array index in a React `key`: when the list reorders or an item is removed, React reuses the wrong component state. Use a stable id. Current hits are baselined in `eslint-suppressions.json` (epic #615); entries need the human's OK, and are only deleted.
 - **A limit is raised only with the human's OK**, never to get a change through.
 - **Prettier check.** `npm run lint` also runs `prettier --check .` (config in
   `.prettierrc.json`: single quotes, width 100), so unformatted code fails the
