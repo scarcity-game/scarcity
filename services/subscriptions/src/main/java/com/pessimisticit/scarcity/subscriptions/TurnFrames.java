@@ -2,9 +2,7 @@ package com.pessimisticit.scarcity.subscriptions;
 
 import java.util.List;
 import java.util.Map;
-
 import org.springframework.web.socket.TextMessage;
-
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.node.ObjectNode;
