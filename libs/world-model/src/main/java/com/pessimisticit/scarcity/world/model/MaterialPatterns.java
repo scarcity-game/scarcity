@@ -38,9 +38,9 @@ public final class MaterialPatterns {
             List<String> candidates = m.patterns();
             int index = 0;
             if (candidates.size() > 1) {
-                Draw.Uniform u = Draws.uniform(rng, 0.0, candidates.size());
-                draws.put(PREFIX + m.name(), u);
-                index = Math.min(candidates.size() - 1, (int) Math.floor(u.value()));
+                Draw.Uniform uniform = Draws.uniform(rng, 0.0, candidates.size());
+                draws.put(PREFIX + m.name(), uniform);
+                index = Math.min(candidates.size() - 1, (int) Math.floor(uniform.value()));
             }
             patterns.put(m.name(), candidates.get(index));
         }
