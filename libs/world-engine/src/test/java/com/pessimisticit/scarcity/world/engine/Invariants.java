@@ -44,13 +44,13 @@ final class Invariants {
         assertThat(r.areaVersion()).isEqualTo(before.area().version() + 1);
         Map<Long, Long> rootBySeq = new HashMap<>();
         for (int i = 0; i < log.size(); i++) {
-            LogEntry e = log.get(i);
-            assertThat(e.seq()).as("gapless seq").isEqualTo(nextSeq + i);
+            LogEntry entry = log.get(i);
+            assertThat(entry.seq()).as("gapless seq").isEqualTo(nextSeq + i);
             if (i > 0) {
-                assertThat(e.time()).as("time never decreases").isGreaterThanOrEqualTo(log.get(i - 1).time());
+                assertThat(entry.time()).as("time never decreases").isGreaterThanOrEqualTo(log.get(i - 1).time());
             }
-            assertThat(e.root()).as("root of " + e.seq()).isEqualTo(expectedRoot(e, rootBySeq, before));
-            rootBySeq.put(e.seq(), e.root());
+            assertThat(entry.root()).as("root of " + entry.seq()).isEqualTo(expectedRoot(entry, rootBySeq, before));
+            rootBySeq.put(entry.seq(), entry.root());
         }
         checkWrites(before, r);
     }
@@ -71,19 +71,19 @@ final class Invariants {
         existing.addAll(before.cells().keySet());
         before.items().values().forEach(list -> list.forEach(item -> existing.add(item.id())));
         Map<String, Write> byId = new HashMap<>();
-        for (Write w : r.writes()) {
-            assertThat(byId.put(w.id(), w)).as("one write of " + w.id()).isNull();
-            assertThat(existing.contains(w.id())).as(w.id() + " existed").isEqualTo(w.op() != Write.Op.CREATED);
+        for (Write write : r.writes()) {
+            assertThat(byId.put(write.id(), write)).as("one write of " + write.id()).isNull();
+            assertThat(existing.contains(write.id())).as(write.id() + " existed").isEqualTo(write.op() != Write.Op.CREATED);
         }
         List<LogChange> changes = r.log().stream().flatMap(e -> e.changes().stream()).toList();
         for (LogChange c : changes) {
-            Write w = byId.get(c.id());
-            Long expected = w == null || c.op() == LogChange.Op.DESTROYED ? null : w.version();
+            Write write2 = byId.get(c.id());
+            Long expected = write2 == null || c.op() == LogChange.Op.DESTROYED ? null : write2.version();
             assertThat(c.version()).as("logged version of " + c.id()).isEqualTo(expected);
         }
-        for (Write w : r.writes()) {
-            assertThat(changes).as("an entry covers " + w.id())
-                    .anyMatch(c -> c.id().equals(w.id()) && Objects.equals(c.version(), w.version()));
+        for (Write write : r.writes()) {
+            assertThat(changes).as("an entry covers " + write.id())
+                    .anyMatch(c -> c.id().equals(write.id()) && Objects.equals(c.version(), write.version()));
         }
     }
 
