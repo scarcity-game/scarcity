@@ -116,9 +116,9 @@ class OutlineTest {
         double max = Double.NEGATIVE_INFINITY;
         for (int i = 0; i < n; i++) {
             double angle = -Math.PI / 2 + Math.PI / n + 2 * Math.PI * i / n;
-            double v = x ? Math.cos(angle) : Math.sin(angle);
-            min = Math.min(min, v);
-            max = Math.max(max, v);
+            double value = x ? Math.cos(angle) : Math.sin(angle);
+            min = Math.min(min, value);
+            max = Math.max(max, value);
         }
         return max - min;
     }
@@ -193,11 +193,11 @@ class OutlineTest {
     }
 
     private static boolean onEdge(Cell cell, List<Cell> cells) {
-        List<Position> p = cell.polygon();
-        for (int i = 0; i < p.size(); i++) {
-            Position a = p.get(i);
-            Position b = p.get((i + 1) % p.size());
-            boolean shared = cells.stream().filter(o -> o != cell).anyMatch(o -> holds(o.polygon(), b, a));
+        List<Position> polygon = cell.polygon();
+        for (int i = 0; i < polygon.size(); i++) {
+            Position first = polygon.get(i);
+            Position second = polygon.get((i + 1) % polygon.size());
+            boolean shared = cells.stream().filter(o -> o != cell).anyMatch(o -> holds(o.polygon(), second, first));
             if (!shared) {
                 return true;
             }
@@ -217,19 +217,19 @@ class OutlineTest {
     private static double area(List<Position> polygon) {
         double twice = 0.0;
         for (int i = 0; i < polygon.size(); i++) {
-            Position a = polygon.get(i);
-            Position b = polygon.get((i + 1) % polygon.size());
-            twice += a.x() * b.y() - b.x() * a.y();
+            Position first = polygon.get(i);
+            Position second = polygon.get((i + 1) % polygon.size());
+            twice += first.x() * second.y() - second.x() * first.y();
         }
         return twice / 2;
     }
 
     private static boolean convex(List<Position> polygon) {
         for (int i = 0; i < polygon.size(); i++) {
-            Position a = polygon.get(i);
-            Position b = polygon.get((i + 1) % polygon.size());
-            Position c = polygon.get((i + 2) % polygon.size());
-            if ((b.x() - a.x()) * (c.y() - b.y()) - (b.y() - a.y()) * (c.x() - b.x()) < 0) {
+            Position first = polygon.get(i);
+            Position second = polygon.get((i + 1) % polygon.size());
+            Position third = polygon.get((i + 2) % polygon.size());
+            if ((second.x() - first.x()) * (third.y() - second.y()) - (second.y() - first.y()) * (third.x() - second.x()) < 0) {
                 return false;
             }
         }
