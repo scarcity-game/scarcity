@@ -96,7 +96,7 @@ class LongRunTest {
         }
         assertThat(Entries.effects(log, "break")).isNotEmpty();
         assertThat(Entries.effects(log, "damage")).isNotEmpty();
-        assertThat(Entries.of(log, ActionStartEntry.class, RAT)).anyMatch(e -> e.actionInProgress().type().equals("step"));
+        assertThat(Entries.of(log, ActionStartEntry.class, RAT)).anyMatch(entry -> entry.actionInProgress().type().equals("step"));
         assertThat(store.area().time()).isGreaterThanOrEqualTo(UNTIL);
 
         Store again = run(42);
