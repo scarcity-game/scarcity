@@ -68,9 +68,10 @@ responsibility each).
 - `unicorn/no-array-reduce` (`eslint-plugin-unicorn`, only this rule is on) forbids
   `Array.prototype.reduce`: a loop or a named step says what accumulates. The one
   hit is baselined in `eslint-suppressions.json` (epic #615).
-- `unicorn/no-array-callback-reference` forbids passing a function by name to an array
-  method (`.map(toSvg)`): the callback's extra arguments (index, array) are hidden. Write
-  `.map((x) => toSvg(x))`. Current hits are baselined in `eslint-suppressions.json` (epic #615).
+- `.forEach` calls are forbidden (`no-restricted-syntax`, a selector in `eslint.config.js`):
+  a `for...of` loop can `break`, `return` and `await`. `eslint-plugin-unicorn` 80 no longer
+  ships `no-array-for-each`, so the selector stands in. The two hits are baselined in
+  `eslint-suppressions.json` (epic #615).
 - **A limit is raised only with the human's OK**, never to get a change through.
 - **Prettier check.** `npm run lint` also runs `prettier --check .` (config in
   `.prettierrc.json`: single quotes, width 100), so unformatted code fails the
