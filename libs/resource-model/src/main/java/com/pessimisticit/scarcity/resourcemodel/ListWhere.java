@@ -1,12 +1,11 @@
 package com.pessimisticit.scarcity.resourcemodel;
 
+import com.pessimisticit.scarcity.world.model.Ids;
+import com.pessimisticit.scarcity.world.model.ResourceKind;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
-
-import com.pessimisticit.scarcity.world.model.Ids;
-import com.pessimisticit.scarcity.world.model.ResourceKind;
 
 /** The WHERE clause and bound arguments of {@link ResourceStore#list}, for the table alias {@code r}. */
 record ListWhere(String sql, List<Object> args) {
