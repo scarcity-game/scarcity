@@ -131,12 +131,12 @@ public final class RoomsAndCorridors implements Generator {
     static double width(List<Position> polygon) {
         double width = Double.POSITIVE_INFINITY;
         for (int i = 0; i < polygon.size(); i++) {
-            Position a = polygon.get(i);
-            Position b = polygon.get((i + 1) % polygon.size());
-            double length = a.distanceTo(b);
+            Position vertexA = polygon.get(i);
+            Position vertexB = polygon.get((i + 1) % polygon.size());
+            double length = vertexA.distanceTo(vertexB);
             double far = 0.0;
             for (Position p : polygon) {
-                far = Math.max(far, Math.abs((b.x() - a.x()) * (p.y() - a.y()) - (b.y() - a.y()) * (p.x() - a.x())) / length);
+                far = Math.max(far, Math.abs((vertexB.x() - vertexA.x()) * (p.y() - vertexA.y()) - (vertexB.y() - vertexA.y()) * (p.x() - vertexA.x())) / length);
             }
             width = Math.min(width, far);
         }
@@ -172,10 +172,10 @@ public final class RoomsAndCorridors implements Generator {
         List<Position> bounds = graph.bounds();
         double margin = graph.minEdge();
         for (int t = 0; t < settings.attempts(); t++) {
-            double w = chance.uniform(settings.minSide(), settings.maxSide());
-            double h = chance.uniform(settings.minSide(), settings.maxSide());
-            double xMax = bounds.get(1).x() - margin - w;
-            double yMax = bounds.get(1).y() - margin - h;
+            double width = chance.uniform(settings.minSide(), settings.maxSide());
+            double height = chance.uniform(settings.minSide(), settings.maxSide());
+            double xMax = bounds.get(1).x() - margin - width;
+            double yMax = bounds.get(1).y() - margin - height;
             double x0 = bounds.get(0).x() + margin;
             double y0 = bounds.get(0).y() + margin;
             if (xMax <= x0 || yMax <= y0) {
@@ -183,14 +183,13 @@ public final class RoomsAndCorridors implements Generator {
             }
             double x = chance.uniform(x0, xMax);
             double y = chance.uniform(y0, yMax);
-            Room room = room(graph, x, y, x + w, y + h);
+            Room room = room(graph, x, y, x + width, y + height);
             if (room != null && !touches(graph, room, open)) {
                 return room;
             }
         }
         return null;
     }
-
     /** The cells of the box [x0, x1] x [y0, y1], or null when it has no cell all of whose neighbours are in it. */
     static Room room(CellGraph graph, double x0, double y0, double x1, double y1) {
         BitSet in = new BitSet(graph.size());
@@ -212,15 +211,14 @@ public final class RoomsAndCorridors implements Generator {
         int centre = -1;
         double best = Double.POSITIVE_INFINITY;
         for (int c = in.nextSetBit(0); c >= 0; c = in.nextSetBit(c + 1)) {
-            double d = graph.centroid(c).distanceTo(middle);
-            if (d < best && graph.neighbours(c).stream().allMatch(in::get)) {
-                best = d;
+            double distance = graph.centroid(c).distanceTo(middle);
+            if (distance < best && graph.neighbours(c).stream().allMatch(in::get)) {
+                best = distance;
                 centre = c;
             }
         }
         return centre;
     }
-
     /** Whether the room's cells are open already or next to an open cell. */
     private static boolean touches(CellGraph graph, Room room, BitSet open) {
         for (int c : room.cells()) {
@@ -238,8 +236,8 @@ public final class RoomsAndCorridors implements Generator {
         Position bend = alongXFirst ? new Position(to.x(), from.y()) : new Position(from.x(), to.y());
         double half = graph.minEdge() / 2;
         for (int c = 0; c < graph.size(); c++) {
-            Position p = graph.centroid(c);
-            if (!graph.onBorder(c) && (near(p, from, bend, half) || near(p, bend, to, half))) {
+            Position cellCentroid = graph.centroid(c);
+            if (!graph.onBorder(c) && (near(cellCentroid, from, bend, half) || near(cellCentroid, bend, to, half))) {
                 open.set(c);
             }
         }
@@ -250,7 +248,7 @@ public final class RoomsAndCorridors implements Generator {
         double ex = b.x() - a.x();
         double ey = b.y() - a.y();
         double len2 = ex * ex + ey * ey;
-        double s = len2 == 0.0 ? 0.0 : Math.clamp(((p.x() - a.x()) * ex + (p.y() - a.y()) * ey) / len2, 0.0, 1.0);
-        return Math.hypot(p.x() - (a.x() + s * ex), p.y() - (a.y() + s * ey)) < half;
+        double seg = len2 == 0.0 ? 0.0 : Math.clamp(((p.x() - a.x()) * ex + (p.y() - a.y()) * ey) / len2, 0.0, 1.0);
+        return Math.hypot(p.x() - (a.x() + seg * ex), p.y() - (a.y() + seg * ey)) < half;
     }
 }
