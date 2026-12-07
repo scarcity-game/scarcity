@@ -55,7 +55,7 @@ class BoxClipTest {
 
     /** The one vertex on the side x = 0 with y between the two. */
     private static Position onSideBetween(List<Position> polygon, double yLow, double yHigh) {
-        List<Position> found = polygon.stream().filter(v -> v.x() == 0.0 && v.y() > yLow && v.y() < yHigh).toList();
+        List<Position> found = polygon.stream().filter(entry -> entry.x() == 0.0 && entry.y() > yLow && entry.y() < yHigh).toList();
         assertThat(found).hasSize(1);
         return found.getFirst();
     }
