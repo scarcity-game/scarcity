@@ -46,7 +46,6 @@
   <suppress files="libs[\\/]resource\-model[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]resourcemodel[\\/]autoconfigure[\\/]ResourceModelAutoConfiguration\.java$" checks="CustomImportOrder"/>
   <suppress files="libs[\\/]resource\-model[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]resourcemodel[\\/]ApplyChildrenTest\.java$" checks="CustomImportOrder"/>
   <suppress files="libs[\\/]resource\-model[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]resourcemodel[\\/]AreaChannelsTest\.java$" checks="CustomImportOrder"/>
-  <suppress files="libs[\\/]resource\-model[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]resourcemodel[\\/]EdgeCaseTest\.java$" checks="CustomImportOrder"/>
   <suppress files="libs[\\/]world\-db[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]db[\\/]LockTest\.java$" checks="CustomImportOrder"/>
   <suppress files="libs[\\/]world\-engine[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]engine[\\/]ActionProgressEntry\.java$" checks="CustomImportOrder"/>
   <suppress files="libs[\\/]world\-engine[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]engine[\\/]AreaSnapshot\.java$" checks="CustomImportOrder"/>
