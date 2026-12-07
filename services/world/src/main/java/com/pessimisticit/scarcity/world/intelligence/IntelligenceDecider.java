@@ -1,8 +1,8 @@
 package com.pessimisticit.scarcity.world.intelligence;
 
-import com.pessimisticit.scarcity.world.games.GameFactions;
 import com.pessimisticit.scarcity.observability.Spans;
 import com.pessimisticit.scarcity.world.engine.Decider;
+import com.pessimisticit.scarcity.world.games.GameFactions;
 import com.pessimisticit.scarcity.world.model.Controller;
 import com.pessimisticit.scarcity.world.model.Turn;
 import com.pessimisticit.scarcity.world.model.TurnAnswer;
