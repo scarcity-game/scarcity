@@ -15,8 +15,8 @@ class ResourceJsonTest {
 
     @Test
     void nullTraceparentIsOmittedAndPresentOneRoundTrips() throws Exception {
-        ChangeBatch b = batch("area:x", List.of(change("entity:y", 3, null)), null);
-        assertThat(Json.MAPPER.writeValueAsString(b)).isEqualTo("{\"area\":\"area:x\",\"changes\":["
+        ChangeBatch batch = batch("area:x", List.of(change("entity:y", 3, null)), null);
+        assertThat(Json.MAPPER.writeValueAsString(batch)).isEqualTo("{\"area\":\"area:x\",\"changes\":["
                 + "{\"resourceKind\":\"entity\",\"id\":\"entity:y\",\"version\":3,\"set\":{}}]}");
         ChangeBatch full = batch("area:x",
                 List.of(change("entity:y", 3, Json.MAPPER.createObjectNode().put("x", 1.5))),
