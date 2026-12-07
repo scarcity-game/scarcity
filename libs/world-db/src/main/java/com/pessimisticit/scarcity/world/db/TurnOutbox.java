@@ -86,7 +86,7 @@ public final class TurnOutbox {
                          ORDER BY next_at LIMIT ? FOR UPDATE SKIP LOCKED) due
                  WHERE o.area_id = due.area_id
                 RETURNING o.area_id, o.entity, o.since, o.principal, o.attempts
-                """, (rs, i) -> new Due(rs.getString(1), rs.getString(2), rs.getDouble(3), rs.getString(4),
+                """, (rs, entry) -> new Due(rs.getString(1), rs.getString(2), rs.getDouble(3), rs.getString(4),
                         rs.getInt(5)), lease.toMillis() / 1000.0, limit);
     }
 
