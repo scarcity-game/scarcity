@@ -1,14 +1,14 @@
 package com.pessimisticit.scarcity.world.engine;
 
-import tools.jackson.databind.node.ArrayNode;
-import tools.jackson.databind.node.JsonNodeFactory;
-import tools.jackson.databind.node.ObjectNode;
 import com.pessimisticit.scarcity.world.model.WorldJson;
 import com.pessimisticit.scarcity.world.model.rules.Applied;
 import com.pessimisticit.scarcity.world.model.rules.LogTag;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Function;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.JsonNodeFactory;
+import tools.jackson.databind.node.ObjectNode;
 
 /**
  * One area log entry (docs/log.md): one subclass per {@link Kind}, each made with exactly what its kind carries and
