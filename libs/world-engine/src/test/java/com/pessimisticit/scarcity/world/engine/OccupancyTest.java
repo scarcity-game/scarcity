@@ -46,9 +46,9 @@ class OccupancyTest {
         assertThat(r.area().pending()).isEmpty();
 
         assertThatThrownBy(() -> store.advance(Intent.of(RAT, Room.waitFor(1.0), MICROBE), new ScriptedRandom()))
-                .isInstanceOfSatisfying(IntentRejected.class, e -> {
-                    assertThat(e.reason()).isEqualTo(Reason.NOT_ACTIVE);
-                    assertThat(e.getMessage()).contains("no player, npc or arrival");
+                .isInstanceOfSatisfying(IntentRejected.class, entry -> {
+                    assertThat(entry.reason()).isEqualTo(Reason.NOT_ACTIVE);
+                    assertThat(entry.getMessage()).contains("no player, npc or arrival");
                 });
         assertThat(store.area().time()).isEqualTo(10.0);
     }
