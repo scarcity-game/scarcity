@@ -40,10 +40,9 @@ class OccupancyTest {
     void anAreaWithOnlyMobsHasNoActiveEntityAndRefusesTheirIntents() {
         Area area = new Area("Test room", 10.0, 0, new Turn(RAT, MICROBE, 10.0), List.of());
         Store store = new Store(area.withId(Room.AREA).withVersion(5)).put(RAT, mouse(null));
-
-        AdvanceResult r = store.refresh(1).orElseThrow();
-        assertThat(r.area().activeEntity()).isNull();
-        assertThat(r.area().pending()).isEmpty();
+        AdvanceResult result = store.refresh(1).orElseThrow();
+        assertThat(result.area().activeEntity()).isNull();
+        assertThat(result.area().pending()).isEmpty();
 
         assertThatThrownBy(() -> store.advance(Intent.of(RAT, Room.waitFor(1.0), MICROBE), new ScriptedRandom()))
                 .isInstanceOfSatisfying(IntentRejected.class, e -> {
@@ -59,14 +58,13 @@ class OccupancyTest {
         Store store = new Store(Room.area(10.0)).put(ORBITER, traveller)
                 .put(STAIRS, Stairs.down("stairs").withPosition(new Position(8.5, 4.0)))
                 .put(RAT, mouse(40.0));
-
-        AdvanceResult r = store.advance(Room.intent(
+        AdvanceResult result = store.advance(Room.intent(
                 new ActionSpec("traverse", Room.object("{\"stairs\":\"" + STAIRS + "\"}"))), new ScriptedRandom());
 
-        assertThat(r.departures()).hasSize(1);
-        assertThat(r.area().time()).as("it stops at the departure, not at the mouse's wait").isEqualTo(11.0);
+        assertThat(result.departures()).hasSize(1);
+        assertThat(result.area().time()).as("it stops at the departure, not at the mouse's wait").isEqualTo(11.0);
         assertThat(store.state(RAT).actionInProgress()).as("the mouse's wait is paused").isNotNull();
-        assertThat(r.area().activeEntity()).isNull();
+        assertThat(result.area().activeEntity()).isNull();
     }
 
     @Test
