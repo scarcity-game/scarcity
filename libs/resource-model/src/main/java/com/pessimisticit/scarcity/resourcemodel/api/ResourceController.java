@@ -71,13 +71,13 @@ public class ResourceController {
     public Page<Resource> children(@PathVariable String id, @RequestParam Map<String, String> params) {
         Ids.kindOf(id);
         String type = params.get("type");
-        ResourceKind t = type == null || type.isEmpty() ? null : ResourceKind.of(type);
+        ResourceKind kind = type == null || type.isEmpty() ? null : ResourceKind.of(type);
         int page = page(params);
         int size = size(params);
         if (!resourceStore.exists(id)) {
             throw new NotFound(id);
         }
-        return resourceStore.children(id, t, page, size);
+        return resourceStore.children(id, kind, page, size);
     }
 
     /**
@@ -105,12 +105,12 @@ public class ResourceController {
     public ResponseEntity<Resource> get(@PathVariable String id,
             @RequestHeader(value = HttpHeaders.IF_NONE_MATCH, required = false) String ifNoneMatch) {
         Ids.kindOf(id);
-        Resource r = resourceStore.get(id).orElseThrow(() -> new NotFound(id));
-        String etag = "\"" + r.version() + "\"";
+        Resource resource = resourceStore.get(id).orElseThrow(() -> new NotFound(id));
+        String etag = "\"" + resource.version() + "\"";
         if (matches(ifNoneMatch, etag)) {
             return ResponseEntity.status(HttpStatus.NOT_MODIFIED).eTag(etag).build();
         }
-        return ResponseEntity.ok().eTag(etag).body(r);
+        return ResponseEntity.ok().eTag(etag).body(resource);
     }
 
     private static boolean matches(String header, String etag) {
@@ -118,8 +118,8 @@ public class ResourceController {
             return false;
         }
         for (String part : header.split(",")) {
-            String p = part.trim();
-            if (p.equals("*") || p.equals(etag) || p.equals("W/" + etag)) {
+            String partValue = part.trim();
+            if (partValue.equals("*") || partValue.equals(etag) || partValue.equals("W/" + etag)) {
                 return true;
             }
         }
@@ -139,12 +139,12 @@ public class ResourceController {
     }
 
     private static int intParam(Map<String, String> params, String name, int dflt) {
-        String v = params.get(name);
-        if (v == null || v.isEmpty()) {
+        String value = params.get(name);
+        if (value == null || value.isEmpty()) {
             return dflt;
         }
         try {
-            return Integer.parseInt(v);
+            return Integer.parseInt(value);
         } catch (NumberFormatException e) {
             throw new IllegalArgumentException(name + " must be an integer");
         }
