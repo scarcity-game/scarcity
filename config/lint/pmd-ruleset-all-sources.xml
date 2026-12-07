@@ -55,4 +55,26 @@
       </property>
     </properties>
   </rule>
+  <rule name="ArrayAsTuple" language="java"
+      message="Use a record or a small object instead of an array as a tuple"
+      class="net.sourceforge.pmd.lang.rule.xpath.XPathRule">
+    <description>An array of a primitive type or of Position holding one or
+      two elements (double[] best = {a, b}, new double[]{t0, t1}) is a
+      tuple: use a record or a small object with named parts. The values a
+      for-each loop runs over (for (int i : new int[] {1, 2})) are not a tuple.</description>
+    <priority>3</priority>
+    <properties>
+      <property name="xpath">
+        <value><![CDATA[
+(
+  //ArrayAllocation[not(parent::ForeachStatement)][ArrayType[@ArrayDepth = 1][PrimitiveType or ClassType[@SimpleName = 'Position']]]
+    /ArrayInitializer[count(*) = (1, 2)]
+|
+  //VariableDeclarator[parent::*/ArrayType[@ArrayDepth = 1][PrimitiveType or ClassType[@SimpleName = 'Position']]]
+    /ArrayInitializer[count(*) = (1, 2)]
+)
+        ]]></value>
+      </property>
+    </properties>
+  </rule>
 </ruleset>
