@@ -44,7 +44,7 @@ final class Passages {
         this.apart = new HashSet<>();
         for (int c = 0; c < graph.size(); c++) {
             for (Position v : graph.polygon(c)) {
-                cellsAt.computeIfAbsent(v, k -> new ArrayList<>()).add(c);
+                cellsAt.computeIfAbsent(v, entry -> new ArrayList<>()).add(c);
             }
         }
     }
@@ -74,7 +74,7 @@ final class Passages {
         int rounds = Math.max(ROUNDS, graph.size());
         for (int round = 0; round < rounds; round++) {
             List<BitSet> regions = new Navigation(graph, open, need).regions().stream()
-                    .filter(r -> anchors == null || r.intersects(anchors) && !passages.apart.contains(r)).toList();
+                    .filter(region -> anchors == null || region.intersects(anchors) && !passages.apart.contains(region)).toList();
             if (regions.isEmpty()) {
                 throw new IllegalStateException("passages: no cell is " + need + " m from every wall");
             }
@@ -107,13 +107,13 @@ final class Passages {
 
     private void openWayFrom(BitSet region, List<BitSet> regions) {
         BitSet others = new BitSet(graph.size());
-        regions.stream().filter(r -> r != region).forEach(others::or);
+        regions.stream().filter(other -> other != region).forEach(others::or);
         int[] parent = new int[graph.size()];
         Arrays.fill(parent, -2);
         Deque<Integer> queue = new ArrayDeque<>();
-        region.stream().forEach(c -> {
-            parent[c] = -1;
-            queue.add(c);
+        region.stream().forEach(cell -> {
+            parent[cell] = -1;
+            queue.add(cell);
         });
         while (!queue.isEmpty()) {
             int cell = queue.poll();
@@ -134,7 +134,7 @@ final class Passages {
     private void widenAlong(int[] parent, int end) {
         for (int c = end; c != -1; c = parent[c]) {
             for (Position v : graph.polygon(c)) {
-                cellsAt.get(v).stream().filter(n -> !graph.onBorder(n)).forEach(open::set);
+                cellsAt.get(v).stream().filter(neighbour -> !graph.onBorder(neighbour)).forEach(open::set);
             }
         }
     }
