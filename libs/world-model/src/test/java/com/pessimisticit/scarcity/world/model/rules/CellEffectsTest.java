@@ -32,16 +32,16 @@ class CellEffectsTest {
             pieces.add(new CellMesh.Piece(List.of(new Position(col, 0), new Position(col + 1.0, 0),
                     new Position(col + 1.0, 1), new Position(col, 1)), col == 0));
         }
-        return CellMesh.generate(pieces, cellIds).cells().stream().map(c -> c.<Cell>withVersion(1)).toList();
+        return CellMesh.generate(pieces, cellIds).cells().stream().map(cell -> cell.<Cell>withVersion(1)).toList();
     }
 
     private FakeContext context() {
         FakeContext fake = new FakeContext(TestArea.ROOM, Map.of(), new ScriptedRandom());
-        strip.forEach(c -> fake.cells.put(c.id(), c));
+        strip.forEach(cell -> fake.cells.put(cell.id(), cell));
         Map<String, Entity> walls = new HashMap<>();
-        for (Cell c : strip) {
-            if (c.kind() == Cell.Kind.WALL) {
-                walls.put(Ids.newId(ResourceKind.ENTITY, rng), Materials.get("basalt").wall(c));
+        for (Cell cell : strip) {
+            if (cell.kind() == Cell.Kind.WALL) {
+                walls.put(Ids.newId(ResourceKind.ENTITY, rng), Materials.get("basalt").wall(cell));
             }
         }
         walls.forEach((id, wall) -> fake.entities.put(id, wall.withId(id)));
@@ -49,7 +49,7 @@ class CellEffectsTest {
     }
 
     private String at(int col) {
-        return strip.stream().filter(c -> c.position().x() == col + 0.5).findFirst().orElseThrow().id();
+        return strip.stream().filter(cell -> cell.position().x() == col + 0.5).findFirst().orElseThrow().id();
     }
 
     @Test
@@ -66,7 +66,6 @@ class CellEffectsTest {
         assertThat(ctx.result).isInstanceOf(CellEdit.Result.class);
     }
 
-    @Test
     void fillIsTheReverseOfDig() {
         Dig.INSTANCE.run(new Dig.Params(at(1)), ctx);
         Fill.INSTANCE.run(new Fill.Params(at(1)), ctx);
@@ -74,7 +73,7 @@ class CellEffectsTest {
         assertThat(ctx.cells.get(at(2)).kind()).isEqualTo(Cell.Kind.ROCK);
         assertThat(ctx.created).hasSize(2);
         assertThat(ctx.destroyed).hasSize(2);
-        assertThat(ctx.entities.values().stream().filter(e -> e.cell() != null)).hasSize(1);
+        assertThat(ctx.entities.values().stream().filter(entity -> entity.cell() != null)).hasSize(1);
     }
 
     @Test
