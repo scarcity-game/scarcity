@@ -1,9 +1,9 @@
 package com.pessimisticit.scarcity.world.play;
 
-import com.pessimisticit.scarcity.world.intelligence.IntelligenceProperties;
 import com.pessimisticit.scarcity.resourcemodel.ResourceStore;
 import com.pessimisticit.scarcity.world.db.GameActivity;
 import com.pessimisticit.scarcity.world.engine.IntentRejected;
+import com.pessimisticit.scarcity.world.intelligence.IntelligenceProperties;
 import com.pessimisticit.scarcity.world.model.Controller;
 import com.pessimisticit.scarcity.world.model.Game;
 import java.time.Instant;
