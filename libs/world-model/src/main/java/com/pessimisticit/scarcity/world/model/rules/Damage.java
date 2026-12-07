@@ -80,7 +80,7 @@ public final class Damage implements Effect<Damage.Params> {
                 ctx.random(), params.mean(), params.sd(), params.min(), params.max()));
         double before = target.hp();
         double after = Math.max(0.0, before - draw.value());
-        ctx.update(params.target(), s -> s.withHp(after));
+        ctx.update(params.target(), entityState -> entityState.withHp(after));
         ctx.result(new Result(before, after));
         if (after < before && target instanceof Creature creature && creature.bloodColor().isPresent()) {
             ctx.trigger(bleed.call(new Bleed.Params(params.target(), params.from(), (before - after) / before)));
