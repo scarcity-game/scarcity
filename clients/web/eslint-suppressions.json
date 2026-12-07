@@ -196,9 +196,6 @@
   "src/game/WaitControl.tsx": {
     "id-length": {
       "count": 3
-    },
-    "no-restricted-imports": {
-      "count": 1
     }
   },
   "src/game/animTestKit.ts": {
@@ -246,14 +243,6 @@
   "src/game/control/ItemsPanel.tsx": {
     "id-length": {
       "count": 1
-    },
-    "no-restricted-imports": {
-      "count": 1
-    }
-  },
-  "src/game/control/MoveAction.tsx": {
-    "no-restricted-imports": {
-      "count": 1
     }
   },
   "src/game/control/UnitFrame.test.ts": {
@@ -264,9 +253,6 @@
   "src/game/control/UnitFrame.tsx": {
     "id-length": {
       "count": 2
-    },
-    "no-restricted-imports": {
-      "count": 1
     }
   },
   "src/game/control/stepPreview.test.ts": {
@@ -331,6 +317,9 @@
   "src/inspector/cellFacts.ts": {
     "id-length": {
       "count": 4
+    },
+    "no-nested-ternary": {
+      "count": 1
     }
   },
   "src/inspector/facts.test.ts": {
@@ -412,6 +401,9 @@
     },
     "id-length": {
       "count": 3
+    },
+    "no-nested-ternary": {
+      "count": 1
     }
   },
   "src/log/LogEntryItem.tsx": {
@@ -544,6 +536,9 @@
     },
     "id-length": {
       "count": 7
+    },
+    "no-nested-ternary": {
+      "count": 1
     },
     "no-restricted-syntax": {
       "count": 1
@@ -717,6 +712,9 @@
   "src/test/mockApi.ts": {
     "id-length": {
       "count": 1
+    },
+    "no-nested-ternary": {
+      "count": 1
     }
   },
   "src/test/stubWebSocket.ts": {
@@ -825,6 +823,9 @@
     },
     "id-length": {
       "count": 2
+    },
+    "no-nested-ternary": {
+      "count": 1
     }
   },
   "src/views/AreaView.select.test.tsx": {
@@ -983,6 +984,9 @@
     },
     "id-length": {
       "count": 9
+    },
+    "no-nested-ternary": {
+      "count": 1
     }
   },
   "src/ws/subscriptionsClient.ts": {
