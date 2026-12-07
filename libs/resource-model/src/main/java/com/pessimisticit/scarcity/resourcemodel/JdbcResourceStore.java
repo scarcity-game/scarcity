@@ -58,9 +58,9 @@ public class JdbcResourceStore implements ResourceStore {
         if (rs.getArray("children") != null) {
             return MAPPER.mapRow(rs, i);
         }
-        Resource r = StoredState.read(rs.getString("id"), ResourceKind.of(rs.getString("type")), rs.getLong("version"),
+        Resource resource = StoredState.read(rs.getString("id"), ResourceKind.of(rs.getString("type")), rs.getLong("version"),
                 List.of(), rs.getString("state"));
-        return r.withChildCounts(counts(rs.getString("child_counts")));
+        return resource.withChildCounts(counts(rs.getString("child_counts")));
     };
 
     private static Map<String, Integer> counts(String json) {
@@ -199,15 +199,15 @@ public class JdbcResourceStore implements ResourceStore {
     @Override
     public WriteResult update(Resource resource) {
         String id = resource.id();
-        List<WriteResult> r = jdbc.query("""
+        List<WriteResult> results = jdbc.query("""
                 UPDATE resources SET state = ?::jsonb, version = version + 1, updated_at = clock_timestamp()
                  WHERE id = ? RETURNING type, version, area_id, parent_id
                 """, (rs, i) -> new WriteResult(id, ResourceKind.of(rs.getString(1)), rs.getLong(2),
                 rs.getString(3), rs.getString(4), null), StoredState.of(resource), id);
-        if (r.isEmpty()) {
+        if (results.isEmpty()) {
             throw new ResourceNotFoundException(id);
         }
-        return r.get(0);
+        return results.get(0);
     }
 
     @Override
