@@ -1,6 +1,7 @@
 import js from '@eslint/js';
 import reactX from 'eslint-plugin-react-x';
 import reactHooks from 'eslint-plugin-react-hooks';
+import sonarjs from 'eslint-plugin-sonarjs';
 import tseslint from 'typescript-eslint';
 import unicorn from 'eslint-plugin-unicorn';
 
@@ -64,6 +65,13 @@ export default tseslint.config(
       'unicorn/no-array-reduce': 'error',
       'unicorn/no-array-callback-reference': 'error',
     },
+  },
+  {
+    // Duplicated function bodies: extract the shared code, or rename one of
+    // the two when they only look alike (epic #615). Only this rule of the
+    // plugin's `recommended` preset is on.
+    plugins: { sonarjs },
+    rules: { 'sonarjs/no-identical-functions': 'error' },
   },
   {
     // Only this rule of eslint-plugin-react-x (eslint-plugin-react does not

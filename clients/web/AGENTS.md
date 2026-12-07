@@ -54,6 +54,7 @@ responsibility each).
 | `no-restricted-syntax` | no inline cast to an object type (`x as { to?: unknown }`, also `as { … } | null`) in production files: it hides an unchecked shape. Read the field through a typed reader (`resources/fields.ts`, `log/results.ts`). |
 | `func-style` | `declaration`: a named function is `function f() {}`, not `const f = () => {}` (callbacks and arrow functions passed as values are fine) |
 | `no-nested-ternary` | none: a ternary inside a ternary reads as a puzzle; use `if`/early returns or a lookup (existing hits are in `eslint-suppressions.json`) |
+| `sonarjs/no-identical-functions` | two functions of at least 3 lines with the same body (`eslint-plugin-sonarjs`, the only rule enabled from it). Copy-pasted logic is one function; two functions that only look alike are extracted or renamed so the rule stays useful. 0 hits today, so no baseline entries. |
 
 - **Typed linting** is on for `ts`/`tsx` (`parserOptions.projectService`), with
   `@typescript-eslint/switch-exhaustiveness-check`: a `switch` on a union or enum
