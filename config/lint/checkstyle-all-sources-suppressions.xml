@@ -267,7 +267,6 @@
   <suppress files="libs[\\/]world\-model[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]model[\\/]Resource\.java$" checks="PatternVariableName"/>
   <suppress files="libs[\\/]world\-model[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]model[\\/]ResourceDeserializer\.java$" checks="ParameterName"/>
   <suppress files="libs[\\/]world\-model[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]model[\\/]Shape\.java$" checks="ParameterName"/>
-  <suppress files="libs[\\/]world\-model[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]model[\\/]Sweep\.java$" checks="LocalVariableName"/>
   <suppress files="libs[\\/]world\-model[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]model[\\/]Sweep\.java$" checks="ParameterName"/>
   <suppress files="libs[\\/]world\-model[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]model[\\/]WorldJson\.java$" checks="ParameterName"/>
   <suppress files="libs[\\/]world\-model[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]model[\\/]WorldJson\.java$" checks="PatternVariableName"/>
