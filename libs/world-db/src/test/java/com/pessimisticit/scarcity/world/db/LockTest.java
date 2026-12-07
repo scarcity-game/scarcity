@@ -27,7 +27,7 @@ class LockTest extends DbTest {
     void aSecondBeginWaitsForTheFirstCommitAndContinuesItsSeq() throws Exception {
         CountDownLatch firstHolds = new CountDownLatch(1);
         CountDownLatch release = new CountDownLatch(1);
-        CompletableFuture<AdvanceResult> first = CompletableFuture.supplyAsync(() -> tx.execute(s -> {
+        CompletableFuture<AdvanceResult> first = CompletableFuture.supplyAsync(() -> tx.execute(entry -> {
             AreaHead head = areaLock.begin(room.area, T0);
             firstHolds.countDown();
             await(release);
@@ -62,7 +62,7 @@ class LockTest extends DbTest {
 
     @Test
     void theFirstBeginCreatesTheHeadAndASnapshotIsDue() {
-        AreaHead head = tx.execute(s -> areaLock.begin(room.area, T0));
+        AreaHead head = tx.execute(entry -> areaLock.begin(room.area, T0));
         assertThat(head.lastSeq()).isZero();
         assertThat(head.lastSnapshotAt()).isNull();
         assertThat(head.snapshotDue()).isTrue();
