@@ -457,7 +457,6 @@
   <suppress files="libs[\\/]service\-controller[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]controller[\\/]TurnSocketTest\.java$" checks="LambdaParameterName"/>
   <suppress files="libs[\\/]world\-db[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]db[\\/]AreaLock\.java$" checks="LambdaParameterName"/>
   <suppress files="libs[\\/]world\-db[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]db[\\/]AreaLogSeqs\.java$" checks="LambdaParameterName"/>
-  <suppress files="libs[\\/]world\-db[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]db[\\/]AreaRepository\.java$" checks="LambdaParameterName"/>
   <suppress files="libs[\\/]world\-db[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]db[\\/]LogTable\.java$" checks="LambdaParameterName"/>
   <suppress files="libs[\\/]world\-db[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]db[\\/]ResourceWrites\.java$" checks="LambdaParameterName"/>
   <suppress files="libs[\\/]world\-db[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]db[\\/]TurnOutbox\.java$" checks="LambdaParameterName"/>
