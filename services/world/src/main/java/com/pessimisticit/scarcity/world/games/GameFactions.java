@@ -21,7 +21,7 @@ public class GameFactions {
 
     public Map<String, Faction> of(String areaId) {
         return resourceStore.parentOf(areaId).flatMap(resourceStore::get)
-                .filter(Game.class::isInstance).map(g -> ((Game) g).relations())
+                .filter(Game.class::isInstance).map(entry -> ((Game) entry).relations())
                 .orElse(Factions.standard());
     }
 }
