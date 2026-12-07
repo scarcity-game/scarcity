@@ -1,10 +1,10 @@
 package com.pessimisticit.scarcity.world.engine;
 
-import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.node.ObjectNode;
 import com.pessimisticit.scarcity.world.model.ActionSpec;
 import com.pessimisticit.scarcity.world.model.Controller;
 import com.pessimisticit.scarcity.world.model.rules.MessageType;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ObjectNode;
 
 /** An {@code intent} (docs/log.md): who sent which action for which entity, and what it reported. */
 public final class IntentEntry extends LogEntry {
