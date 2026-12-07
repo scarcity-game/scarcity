@@ -2,9 +2,9 @@ package com.pessimisticit.scarcity.auth.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.pessimisticit.scarcity.auth.AuthProperties;
 import java.sql.SQLTransientConnectionException;
 import java.time.Duration;
-
 import org.junit.jupiter.api.Test;
 import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -13,8 +13,6 @@ import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.CannotGetJdbcConnectionException;
 import org.springframework.transaction.CannotCreateTransactionException;
-
-import com.pessimisticit.scarcity.auth.AuthProperties;
 
 class ApiExceptionHandlerTest {
 

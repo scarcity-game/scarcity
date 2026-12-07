@@ -74,7 +74,6 @@
   <suppress files="services[\\/]auth[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]auth[\\/]principal[\\/]ServiceTokenIntegrationTest\.java$" checks="CustomImportOrder"/>
   <suppress files="services[\\/]auth[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]auth[\\/]user[\\/]AuthServiceAuditTest\.java$" checks="CustomImportOrder"/>
   <suppress files="services[\\/]auth[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]auth[\\/]user[\\/]CredentialsPolicyTest\.java$" checks="CustomImportOrder"/>
-  <suppress files="services[\\/]auth[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]auth[\\/]web[\\/]ApiExceptionHandlerTest\.java$" checks="CustomImportOrder"/>
   <suppress files="services[\\/]auth[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]auth[\\/]web[\\/]DatabaseUnavailableIntegrationTest\.java$" checks="CustomImportOrder"/>
   <suppress files="services[\\/]diver[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]diver[\\/]DiverAppTest\.java$" checks="CustomImportOrder"/>
   <suppress files="services[\\/]diver[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]diver[\\/]DiverPropertiesTest\.java$" checks="CustomImportOrder"/>
