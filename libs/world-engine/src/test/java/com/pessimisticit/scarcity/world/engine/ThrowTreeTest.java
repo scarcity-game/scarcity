@@ -32,8 +32,8 @@ class ThrowTreeTest {
 
     /** {@code seq kind subject <- cause}; the subject is the resource or the effect type. */
     private static List<String> tree(List<LogEntry> log) {
-        return log.stream().map(e -> e.seq() + " " + e.kind().wire() + " "
-                + (e instanceof EffectEntry effect ? effect.loggedEffect().type() : name(e.resource())) + " <- " + e.cause()).toList();
+        return log.stream().map(entry -> entry.seq() + " " + entry.kind().wire() + " "
+                + (entry instanceof EffectEntry effect ? effect.loggedEffect().type() : name(entry.resource())) + " <- " + entry.cause()).toList();
     }
 
     private static String name(String id) {
@@ -59,8 +59,8 @@ class ThrowTreeTest {
                 "29 action-end orbiter <- 21",
                 "30 action-end rat <- 28",
                 "31 action-start rat <- null");
-        assertThat(r.log().subList(0, 7)).allMatch(e -> e.root() == 20);
-        assertThat(r.log().subList(0, 7)).as("the projectile lands at once").allMatch(e -> e.time() == 10.0);
+        assertThat(r.log().subList(0, 7)).allMatch(entry -> entry.root() == 20);
+        assertThat(r.log().subList(0, 7)).as("the projectile lands at once").allMatch(entry -> entry.time() == 10.0);
         assertThat(r.log().get(7).root()).isEqualTo(15);
         assertThat(rng.exhausted()).isTrue();
 
@@ -78,7 +78,7 @@ class ThrowTreeTest {
 
         EffectEntry settle = Entries.as(r.log().get(5), EffectEntry.class);
         String stash = settle.changes().getFirst().id();
-        assertThat(r.log().stream().flatMap(e -> e.changes().stream()).filter(c -> c.op() == LogChange.Op.CREATED))
+        assertThat(r.log().stream().flatMap(entry -> entry.changes().stream()).filter(change -> change.op() == LogChange.Op.CREATED))
                 .as("only the stash and its rubble").extracting(LogChange::type).containsExactly("entity", "item");
         assertThat(settle.result().get("stash").asString()).isEqualTo(stash);
         assertThat(settle.result().get("newStash").asBoolean()).isTrue();
@@ -120,8 +120,8 @@ class ThrowTreeTest {
         assertThat(store.state(stash).mass()).as("its items' total").isEqualTo(60.0);
         assertThat(store.state(stash).radius()).as("a 60 g pile is still the smallest")
                 .isEqualTo(Stash.radiusFor(60.0)).isEqualTo(Stash.MIN_RADIUS);
-        assertThat(r.log().stream().flatMap(e -> e.changes().stream()))
-                .anyMatch(c -> c.id().equals(stash) && c.op() == LogChange.Op.CHANGED);
+        assertThat(r.log().stream().flatMap(entry -> entry.changes().stream()))
+                .anyMatch(change -> change.id().equals(stash) && change.op() == LogChange.Op.CHANGED);
         assertThat(r.write(rubble).orElseThrow().version()).isEqualTo(2L);
         assertThat(store.itemsIn(stash)).containsOnlyKeys(rubble);
         assertThat(store.itemsIn(stash).get(rubble).mass()).isEqualTo(60.0);
@@ -136,9 +136,9 @@ class ThrowTreeTest {
 
         // The pebble hits a wall, which has no hp: the damage is skipped.
         assertThat(Entries.effects(r.log(), "damage"))
-                .singleElement().satisfies(e -> {
-                    assertThat(Room.walls()).containsKey(e.loggedEffect().params().get("target").asString());
-                    assertThat(e.result().get("skipped").asString()).isEqualTo("no hp");
+                .singleElement().satisfies(entry -> {
+                    assertThat(Room.walls()).containsKey(entry.loggedEffect().params().get("target").asString());
+                    assertThat(entry.result().get("skipped").asString()).isEqualTo("no hp");
                 });
         assertThat(r.write(PILLAR)).isEmpty();
         String stash = r.created().getFirst();
@@ -148,6 +148,6 @@ class ThrowTreeTest {
             assertThat(item.count()).isEqualTo(1.0);
             assertThat(item.mass()).isEqualTo(30.0);
         });
-        assertThat(Entries.of(r.log(), ActionEntry.class)).noneMatch(e -> e.actionInProgress().type().equals("decay"));
+        assertThat(Entries.of(r.log(), ActionEntry.class)).noneMatch(entry -> entry.actionInProgress().type().equals("decay"));
     }
 }
