@@ -62,16 +62,16 @@ final class Forecast {
         for (Map.Entry<String, Entity> e : areaRun.entities().entrySet()) {
             ActionInProgress action = e.getValue().actionInProgress();
             if (action != null && action.timing() == Timing.CHANNEL) {
-                motionOf.apply(e.getKey(), e.getValue()).ifPresent(m -> motions.put(e.getKey(), m));
+                motionOf.apply(e.getKey(), e.getValue()).ifPresent(motion -> motions.put(e.getKey(), motion));
                 actions.put(e.getKey(), action);
             }
         }
         Event best = null;
-        for (Map.Entry<String, Motion> m : motions.entrySet()) {
-            Contacts.Contact c = Contacts.first(areaRun, motions, m.getKey(), m.getValue());
+        for (Map.Entry<String, Motion> entry : motions.entrySet()) {
+            Contacts.Contact c = Contacts.first(areaRun, motions, entry.getKey(), entry.getValue());
             double time = at + c.time();
-            if (time < actions.get(m.getKey()).end() - Contacts.TOUCH) {
-                Event event = new Event(time, m.getKey(), c.other(), true);
+            if (time < actions.get(entry.getKey()).end() - Contacts.TOUCH) {
+                Event event = new Event(time, entry.getKey(), c.other(), true);
                 best = event.before(best) ? event : best;
             }
         }
