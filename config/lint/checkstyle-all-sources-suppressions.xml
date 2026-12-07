@@ -539,7 +539,6 @@
   <suppress files="libs[\\/]world\-model[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]model[\\/]mesh[\\/]MeshIndex\.java$" checks="LambdaParameterName"/>
   <suppress files="libs[\\/]world\-model[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]model[\\/]rules[\\/]AreaView\.java$" checks="LambdaParameterName"/>
   <suppress files="libs[\\/]world\-model[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]model[\\/]rules[\\/]Bleed\.java$" checks="LambdaParameterName"/>
-  <suppress files="libs[\\/]world\-model[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]model[\\/]rules[\\/]CellEdit\.java$" checks="LambdaParameterName"/>
   <suppress files="libs[\\/]world\-model[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]model[\\/]rules[\\/]Damage\.java$" checks="LambdaParameterName"/>
   <suppress files="libs[\\/]world\-model[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]model[\\/]rules[\\/]Depart\.java$" checks="LambdaParameterName"/>
   <suppress files="libs[\\/]world\-model[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]model[\\/]rules[\\/]Die\.java$" checks="LambdaParameterName"/>
