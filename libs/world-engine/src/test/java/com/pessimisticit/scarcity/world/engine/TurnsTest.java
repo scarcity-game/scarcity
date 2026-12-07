@@ -64,7 +64,7 @@ class TurnsTest {
 
         // p2 may not act while pending; nothing changes.
         assertThatThrownBy(() -> store.advance(p2(1.0), new ScriptedRandom()))
-                .isInstanceOfSatisfying(IntentRejected.class, e -> assertThat(e.reason()).isEqualTo(Reason.NOT_ACTIVE));
+                .isInstanceOfSatisfying(IntentRejected.class, exception -> assertThat(exception.reason()).isEqualTo(Reason.NOT_ACTIVE));
         assertThat(store.area()).isEqualTo(second.area());
 
         // The orbiter acts; p2 is up from 12.
@@ -118,10 +118,10 @@ class TurnsTest {
         assertThat(r.area().pending()).containsExactly(new Turn(P2, PLAYER, 10.0));
         assertThat(r.areaVersion()).isEqualTo(6);
         assertThat(r.writes()).isEmpty();
-        assertThat(r.log()).singleElement().satisfies(e -> {
-            assertThat(e.seq()).isEqualTo(7);
-            assertThat(e.kind()).isEqualTo(LogEntry.Kind.QUEUE);
-            assertThat(e.changes()).isEmpty();
+        assertThat(r.log()).singleElement().satisfies(entry -> {
+            assertThat(entry.seq()).isEqualTo(7);
+            assertThat(entry.kind()).isEqualTo(LogEntry.Kind.QUEUE);
+            assertThat(entry.changes()).isEmpty();
         });
     }
 
