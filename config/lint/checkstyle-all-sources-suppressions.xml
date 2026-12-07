@@ -64,7 +64,6 @@
   <suppress files="services[\\/]auth[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]auth[\\/]user[\\/]AuthService\.java$" checks="CustomImportOrder"/>
   <suppress files="services[\\/]auth[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]auth[\\/]user[\\/]UserRepository\.java$" checks="CustomImportOrder"/>
   <suppress files="services[\\/]auth[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]auth[\\/]web[\\/]ApiExceptionHandler\.java$" checks="CustomImportOrder"/>
-  <suppress files="services[\\/]auth[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]auth[\\/]web[\\/]AuthController\.java$" checks="CustomImportOrder"/>
   <suppress files="services[\\/]auth[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]auth[\\/]web[\\/]DatabaseUnavailable\.java$" checks="CustomImportOrder"/>
   <suppress files="services[\\/]auth[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]auth[\\/]web[\\/]JsonConfig\.java$" checks="CustomImportOrder"/>
   <suppress files="services[\\/]auth[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]auth[\\/]AuthApiIntegrationTest\.java$" checks="CustomImportOrder"/>
