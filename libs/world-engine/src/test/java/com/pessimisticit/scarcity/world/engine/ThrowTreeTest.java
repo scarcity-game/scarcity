@@ -44,9 +44,9 @@ class ThrowTreeTest {
     void aThrowThatHitsAndBreaksIsOneTreeAndTheRatStillActs() {
         Store store = example();
         ScriptedRandom rng = new ScriptedRandom().normal(0.0, 0.0, 0.4).uniform(0.1);
-        AdvanceResult r = store.advance(Room.intent(Room.throwAt(5.0, 4.0, 0.1)), rng);
+        AdvanceResult result = store.advance(Room.intent(Room.throwAt(5.0, 4.0, 0.1)), rng);
 
-        assertThat(tree(r.log())).containsExactly(
+        assertThat(tree(result.log())).containsExactly(
                 "20 intent orbiter <- null",
                 "21 action-start orbiter <- 20",
                 "22 effect line-attack <- 21",
@@ -59,37 +59,37 @@ class ThrowTreeTest {
                 "29 action-end orbiter <- 21",
                 "30 action-end rat <- 28",
                 "31 action-start rat <- null");
-        assertThat(r.log().subList(0, 7)).allMatch(e -> e.root() == 20);
-        assertThat(r.log().subList(0, 7)).as("the projectile lands at once").allMatch(e -> e.time() == 10.0);
-        assertThat(r.log().get(7).root()).isEqualTo(15);
+        assertThat(result.log().subList(0, 7)).allMatch(e -> e.root() == 20);
+        assertThat(result.log().subList(0, 7)).as("the projectile lands at once").allMatch(e -> e.time() == 10.0);
+        assertThat(result.log().get(7).root()).isEqualTo(15);
         assertThat(rng.exhausted()).isTrue();
 
-        assertThat(r.log()).as("only the damage draw is logged").flatExtracting(LogEntry::draws).containsExactly(
+        assertThat(result.log()).as("only the damage draw is logged").flatExtracting(LogEntry::draws).containsExactly(
                 new LoggedDraw("damage", new Draw.Gaussian(2.0, 0.5, new Draw.Truncate(0.5, 4.0), 2.2)));
-        assertThat(r.area().time()).isEqualTo(12.0);
+        assertThat(result.area().time()).isEqualTo(12.0);
         assertThat(store.state(PILLAR).hp()).isCloseTo(97.8, within(1e-12));
     }
 
     @Test
     void noProjectileIsMadeAndItsRubbleLiesInANewStashWhereItLanded() {
         Store store = example();
-        AdvanceResult r = store.advance(Room.intent(Room.throwAt(5.0, 4.0, 0.1)),
+        AdvanceResult result = store.advance(Room.intent(Room.throwAt(5.0, 4.0, 0.1)),
                 new ScriptedRandom().normal(0.0, 0.0, 0.4).uniform(0.1));
 
-        EffectEntry settle = Entries.as(r.log().get(5), EffectEntry.class);
+        EffectEntry settle = Entries.as(result.log().get(5), EffectEntry.class);
         String stash = settle.changes().getFirst().id();
-        assertThat(r.log().stream().flatMap(e -> e.changes().stream()).filter(c -> c.op() == LogChange.Op.CREATED))
+        assertThat(result.log().stream().flatMap(e -> e.changes().stream()).filter(c -> c.op() == LogChange.Op.CREATED))
                 .as("only the stash and its rubble").extracting(LogChange::type).containsExactly("entity", "item");
         assertThat(settle.result().get("stash").asString()).isEqualTo(stash);
         assertThat(settle.result().get("newStash").asBoolean()).isTrue();
-        LogChange made = r.log().get(6).changes().getFirst();
+        LogChange made = result.log().get(6).changes().getFirst();
         assertThat(made.type()).isEqualTo("item");
         assertThat(made.parent()).isEqualTo(stash);
         assertThat(store.state(stash).position().x()).as("the pillar's near side").isCloseTo(5.5, within(1e-9));
-        assertThat(r.created()).containsExactly(stash);
-        assertThat(r.destroyed()).isEmpty();
-        assertThat(r.writes()).extracting(Write::id).containsExactly(PILLAR, ORBITER, RAT, stash, made.id());
-        assertThat(r.write(stash).orElseThrow().version()).as("made, then its first item: one bump").isEqualTo(2L);
+        assertThat(result.created()).containsExactly(stash);
+        assertThat(result.destroyed()).isEmpty();
+        assertThat(result.writes()).extracting(Write::id).containsExactly(PILLAR, ORBITER, RAT, stash, made.id());
+        assertThat(result.write(stash).orElseThrow().version()).as("made, then its first item: one bump").isEqualTo(2L);
         assertThat(store.state(stash)).isInstanceOf(Stash.class);
         assertThat(store.state(stash).radius()).as("a 30 g pile: the smallest radius").isEqualTo(Stash.radiusFor(30.0));
         assertThat(store.state(stash).mass()).as("its one item's").isEqualTo(30.0);
@@ -108,46 +108,46 @@ class ThrowTreeTest {
         String stash = Entries.effects(store.log(), "settle").getFirst().changes().getFirst().id();
         String rubble = store.itemsIn(stash).firstKey();
 
-        AdvanceResult r = store.advance(Room.intent(Room.throwAt(5.0, 4.0, 0.1)),
+        AdvanceResult result = store.advance(Room.intent(Room.throwAt(5.0, 4.0, 0.1)),
                 new ScriptedRandom().normal(0.0, 0.0, 0.4).uniform(0.1));
-        EffectEntry settle = Entries.effects(r.log(), "settle").getFirst();
+        EffectEntry settle = Entries.effects(result.log(), "settle").getFirst();
         assertThat(settle.result().get("newStash").asBoolean()).isFalse();
-        EffectEntry stack = Entries.as(r.log().get(r.log().indexOf(settle) + 1), EffectEntry.class);
+        EffectEntry stack = Entries.as(result.log().get(result.log().indexOf(settle) + 1), EffectEntry.class);
         assertThat(stack.loggedEffect().type()).isEqualTo("stack");
         assertThat(stack.result().get("massAfter").asDouble()).isEqualTo(60.0);
-        assertThat(r.created()).isEmpty();
-        assertThat(r.write(stash).orElseThrow().version()).as("its mass grew with its items', logged as a change").isEqualTo(3L);
+        assertThat(result.created()).isEmpty();
+        assertThat(result.write(stash).orElseThrow().version()).as("its mass grew with its items', logged as a change").isEqualTo(3L);
         assertThat(store.state(stash).mass()).as("its items' total").isEqualTo(60.0);
         assertThat(store.state(stash).radius()).as("a 60 g pile is still the smallest")
                 .isEqualTo(Stash.radiusFor(60.0)).isEqualTo(Stash.MIN_RADIUS);
-        assertThat(r.log().stream().flatMap(e -> e.changes().stream()))
+        assertThat(result.log().stream().flatMap(e -> e.changes().stream()))
                 .anyMatch(c -> c.id().equals(stash) && c.op() == LogChange.Op.CHANGED);
-        assertThat(r.write(rubble).orElseThrow().version()).isEqualTo(2L);
+        assertThat(result.write(rubble).orElseThrow().version()).isEqualTo(2L);
         assertThat(store.itemsIn(stash)).containsOnlyKeys(rubble);
         assertThat(store.itemsIn(stash).get(rubble).mass()).isEqualTo(60.0);
-        assertThat(stack.root()).as("under the second throw").isEqualTo(r.log().getFirst().seq());
+        assertThat(stack.root()).as("under the second throw").isEqualTo(result.log().getFirst().seq());
     }
 
     @Test
     void aMissHitsTheWallAndAPebbleThatDoesNotBreakLiesThereAsAPebble() {
         Store store = example();
-        AdvanceResult r = store.advance(Room.intent(Room.throwAt(5.0, 4.0, 0.1)),
+        AdvanceResult result = store.advance(Room.intent(Room.throwAt(5.0, 4.0, 0.1)),
                 new ScriptedRandom().normal(10.0, 0.0).uniform(0.9));
 
         // The pebble hits a wall, which has no hp: the damage is skipped.
-        assertThat(Entries.effects(r.log(), "damage"))
+        assertThat(Entries.effects(result.log(), "damage"))
                 .singleElement().satisfies(e -> {
                     assertThat(Room.walls()).containsKey(e.loggedEffect().params().get("target").asString());
                     assertThat(e.result().get("skipped").asString()).isEqualTo("no hp");
                 });
-        assertThat(r.write(PILLAR)).isEmpty();
-        String stash = r.created().getFirst();
+        assertThat(result.write(PILLAR)).isEmpty();
+        String stash = result.created().getFirst();
         assertThat(store.state(stash)).isInstanceOf(Stash.class);
         assertThat(store.itemsIn(stash).values()).singleElement().satisfies(item -> {
             assertThat(item.prototype()).isEqualTo("pebble");
             assertThat(item.count()).isEqualTo(1.0);
             assertThat(item.mass()).isEqualTo(30.0);
         });
-        assertThat(Entries.of(r.log(), ActionEntry.class)).noneMatch(e -> e.actionInProgress().type().equals("decay"));
+        assertThat(Entries.of(result.log(), ActionEntry.class)).noneMatch(e -> e.actionInProgress().type().equals("decay"));
     }
 }
