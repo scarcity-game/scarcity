@@ -25,7 +25,7 @@ class PlayTimeTest {
 
     @Test
     void aTurnAtOrAfterItRests() {
-        assertThat(playTime.rest(at(EIGHT_HOURS))).hasValueSatisfying(r -> assertThat(r).contains("28800"));
+        assertThat(playTime.rest(at(EIGHT_HOURS))).hasValueSatisfying(entry -> assertThat(entry).contains("28800"));
         assertThat(playTime.rest(at(EIGHT_HOURS + 100))).isPresent();
     }
 }
