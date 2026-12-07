@@ -24,6 +24,7 @@
   </rule>
   <rule ref="category/java/bestpractices.xml/JUnitJupiterTestShouldBePackagePrivate"/>
   <rule ref="category/java/bestpractices.xml/AvoidReassigningLoopVariables"/>
+  <rule ref="category/java/bestpractices.xml/UnusedAssignment"/>
   <rule name="NoFullyQualifiedClassName" language="java"
       message="Import ''{0}'' instead of writing its fully qualified name"
       class="net.sourceforge.pmd.lang.rule.xpath.XPathRule">
