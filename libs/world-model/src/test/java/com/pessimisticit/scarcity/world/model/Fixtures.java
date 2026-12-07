@@ -1,10 +1,10 @@
 package com.pessimisticit.scarcity.world.model;
 
-import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.ObjectMapper;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 /** Test JSON: files under {@code states/}, and plain trees for comparing (no model mapping). */
 final class Fixtures {
