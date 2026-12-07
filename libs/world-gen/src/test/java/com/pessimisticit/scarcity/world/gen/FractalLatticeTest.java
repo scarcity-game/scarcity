@@ -42,17 +42,17 @@ class FractalLatticeTest {
     @Test
     void everyTileIsRegularWithEdgeOneAndCounterClockwise() {
         for (List<Cyclotomic> tile : FractalMotif.tiles()) {
-            int n = tile.size();
-            double angle = Math.PI * (n - 2) / n;
-            for (int i = 0; i < n; i++) {
-                Cyclotomic a = tile.get(i);
-                Cyclotomic b = tile.get((i + 1) % n);
-                Cyclotomic c = tile.get((i + 2) % n);
-                assertThat(Math.hypot(b.x() - a.x(), b.y() - a.y())).isCloseTo(1.0, offset(1e-12));
-                double ux = a.x() - b.x();
-                double uy = a.y() - b.y();
-                double vx = c.x() - b.x();
-                double vy = c.y() - b.y();
+            int size = tile.size();
+            double angle = Math.PI * (size - 2) / size;
+            for (int i = 0; i < size; i++) {
+                Cyclotomic first = tile.get(i);
+                Cyclotomic second = tile.get((i + 1) % size);
+                Cyclotomic third = tile.get((i + 2) % size);
+                assertThat(Math.hypot(second.x() - first.x(), second.y() - first.y())).isCloseTo(1.0, offset(1e-12));
+                double ux = first.x() - second.x();
+                double uy = first.y() - second.y();
+                double vx = third.x() - second.x();
+                double vy = third.y() - second.y();
                 assertThat(Math.atan2(ux * vy - uy * vx, ux * vx + uy * vy)).isCloseTo(-angle, offset(1e-12));
             }
         }
@@ -103,12 +103,12 @@ class FractalLatticeTest {
     void sameSeedSameGraph() {
         Chance one = new Chance(new SplittableRandom(3));
         Chance two = new Chance(new SplittableRandom(3));
-        CellGraph a = new Tessellation.Fractalizing().make(W, H, 1.0, one);
-        CellGraph b = new Tessellation.Fractalizing().make(W, H, 1.0, two);
-        assertThat(a.size()).isEqualTo(b.size());
-        for (int c = 0; c < a.size(); c++) {
-            assertThat(a.polygon(c)).isEqualTo(b.polygon(c));
-            assertThat(a.neighbours(c)).isEqualTo(b.neighbours(c));
+        CellGraph graphOne = new Tessellation.Fractalizing().make(W, H, 1.0, one);
+        CellGraph graphTwo = new Tessellation.Fractalizing().make(W, H, 1.0, two);
+        assertThat(graphOne.size()).isEqualTo(graphTwo.size());
+        for (int c = 0; c < graphOne.size(); c++) {
+            assertThat(graphOne.polygon(c)).isEqualTo(graphTwo.polygon(c));
+            assertThat(graphOne.neighbours(c)).isEqualTo(graphTwo.neighbours(c));
         }
     }
 }
