@@ -33,8 +33,8 @@ final class Corners {
         double reach = (c.radius() + clearance) / Math.cos(Math.PI / CIRCLE_CORNERS);
         List<Position> corners = new ArrayList<>(CIRCLE_CORNERS);
         for (int k = 0; k < CIRCLE_CORNERS; k++) {
-            double a = 2 * Math.PI * k / CIRCLE_CORNERS;
-            corners.add(new Position(c.position().x() + reach * Math.cos(a), c.position().y() + reach * Math.sin(a)));
+            double angle = 2 * Math.PI * k / CIRCLE_CORNERS;
+            corners.add(new Position(c.position().x() + reach * Math.cos(angle), c.position().y() + reach * Math.sin(angle)));
         }
         return corners;
     }
@@ -45,18 +45,18 @@ final class Corners {
      * three points on an arc around it instead.
      */
     private static List<Position> polygon(List<Position> vertices, double clearance) {
-        int n = vertices.size();
-        List<Position> corners = new ArrayList<>(n);
-        for (int i = 0; i < n; i++) {
-            Position v = vertices.get(i);
-            double[] in = normal(vertices.get((i + n - 1) % n), v);
-            double[] out = normal(v, vertices.get((i + 1) % n));
+        int size = vertices.size();
+        List<Position> corners = new ArrayList<>(size);
+        for (int i = 0; i < size; i++) {
+            Position vertex = vertices.get(i);
+            double[] in = normal(vertices.get((i + size - 1) % size), vertex);
+            double[] out = normal(vertex, vertices.get((i + 1) % size));
             double cos = in[0] * out[0] + in[1] * out[1];
             if (1.0 + cos >= SHARP) {
                 double k = clearance / (1.0 + cos);
-                corners.add(new Position(v.x() + k * (in[0] + out[0]), v.y() + k * (in[1] + out[1])));
+                corners.add(new Position(vertex.x() + k * (in[0] + out[0]), vertex.y() + k * (in[1] + out[1])));
             } else {
-                corners.addAll(arc(v, in, out, clearance));
+                corners.addAll(arc(vertex, in, out, clearance));
             }
         }
         return corners;
