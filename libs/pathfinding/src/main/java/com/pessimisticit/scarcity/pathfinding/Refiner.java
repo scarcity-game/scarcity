@@ -33,15 +33,15 @@ final class Refiner {
 
     /** The waypoints after {@code from} round {@code circles} (the first {@code from}, the last the goal). */
     List<Position> refine(Position from, List<Rounding.Circle> circles) {
-        List<Rounding.Circle> c = new ArrayList<>(circles);
-        Rounding.Rounded rounded = Rounding.round(c);
+        List<Rounding.Circle> working = new ArrayList<>(circles);
+        Rounding.Rounded rounded = Rounding.round(working);
         for (int round = 0; round < 4 * circles.size() + 16; round++) {
             if (!rounded.backward().isEmpty()) {
-                dropped.add(c.remove((int) rounded.backward().getFirst()).centre());
-            } else if (!adjust(from, c, rounded)) {
+                dropped.add(working.remove((int) rounded.backward().getFirst()).centre());
+            } else if (!adjust(from, working, rounded)) {
                 return rounded.points();
             }
-            rounded = Rounding.round(c);
+            rounded = Rounding.round(working);
         }
         return rounded.points();
     }
