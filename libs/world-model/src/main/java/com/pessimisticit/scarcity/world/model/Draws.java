@@ -60,11 +60,11 @@ public final class Draws {
         return truncatedGaussian(rng, value, fraction * value, Double.MIN_VALUE, VARY_CEILING * value);
     }
 
-    /** True when {@code u < p}, {@code u} uniform in [0, 1). */
+    /** True when {@code uniformValue < p}, {@code uniformValue} uniform in [0, 1). */
     public static Draw.Bernoulli bernoulli(RandomGenerator rng, double p) {
         Check.probability(p, "p");
-        double u = rng.nextDouble();
-        return new Draw.Bernoulli(p, u, u < p);
+        double uniformValue = rng.nextDouble();
+        return new Draw.Bernoulli(p, uniformValue, uniformValue < p);
     }
 
     /** A value uniform in {@code [min, max)}. */
@@ -80,15 +80,15 @@ public final class Draws {
             throw new IllegalArgumentException("weights: at least one is needed");
         }
         weights.forEach(w -> Check.positive(w, "weights"));
-        double u = rng.nextDouble();
-        return new Draw.Categorical(weights, u, pick(weights, u));
+        double uniformValue = rng.nextDouble();
+        return new Draw.Categorical(weights, uniformValue, pick(weights, uniformValue));
     }
 
     /**
      * The first index whose cumulative weight divided by the sum is greater
-     * than {@code u}. Assumes positive finite weights and {@code u} in [0, 1).
+     * than {@code uniformValue}. Assumes positive finite weights and {@code uniformValue} in [0, 1).
      */
-    public static int pick(List<Double> weights, double u) {
+    public static int pick(List<Double> weights, double uniformValue) {
         double total = 0.0;
         for (double w : weights) {
             total += w;
@@ -96,7 +96,7 @@ public final class Draws {
         double cumulative = 0.0;
         for (int i = 0; i < weights.size(); i++) {
             cumulative += weights.get(i);
-            if (cumulative / total > u) {
+            if (cumulative / total > uniformValue) {
                 return i;
             }
         }
