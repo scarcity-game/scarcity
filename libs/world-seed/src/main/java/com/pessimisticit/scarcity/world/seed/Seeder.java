@@ -78,7 +78,7 @@ public final class Seeder {
      */
     public List<String> seedAreas() {
         try {
-            List<String> created = tx.execute(s -> seedMissing());
+            List<String> created = tx.execute(entry -> seedMissing());
             return created == null ? List.of() : created;
         } catch (DuplicateKeyException e) {
             // Another instance seeded between our exists() and insert; its transaction won.
@@ -109,9 +109,9 @@ public final class Seeder {
      */
     private void checkBuild(String gameId) {
         resourceStore.get(gameId).filter(Game.class::isInstance).map(Game.class::cast)
-                .filter(g -> g.seed() != null && !g.seed().sameBuild(build))
-                .ifPresent(g -> LOG.warn("game {} was made by build {}, this is {}: remaking it from its seed {} may"
-                        + " differ", gameId, g.seed().build(), build, g.seed().value()));
+                .filter(game -> game.seed() != null && !game.seed().sameBuild(build))
+                .ifPresent(game -> LOG.warn("game {} was made by build {}, this is {}: remaking it from its seed {} may"
+                        + " differ", gameId, game.seed().build(), build, game.seed().value()));
     }
 
     /**

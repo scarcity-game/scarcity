@@ -560,7 +560,6 @@
   <suppress files="libs[\\/]world\-seed[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]seed[\\/]DiveGame\.java$" checks="LambdaParameterName"/>
   <suppress files="libs[\\/]world\-seed[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]seed[\\/]Levels\.java$" checks="LambdaParameterName"/>
   <suppress files="libs[\\/]world\-seed[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]seed[\\/]OrbiterGame\.java$" checks="LambdaParameterName"/>
-  <suppress files="libs[\\/]world\-seed[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]seed[\\/]Seeder\.java$" checks="LambdaParameterName"/>
   <suppress files="libs[\\/]world\-seed[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]seed[\\/]WorldIds\.java$" checks="LambdaParameterName"/>
   <suppress files="libs[\\/]world\-seed[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]seed[\\/]ArenaGameTest\.java$" checks="LambdaParameterName"/>
   <suppress files="libs[\\/]world\-seed[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]seed[\\/]DiveGameTest\.java$" checks="LambdaParameterName"/>
