@@ -55,7 +55,7 @@ public final class DiveGame {
         Area area = new Area(depthZero.name(), depthZero.time(), depthZero.depth(),
                 new Turn(diver.id(), diver.controller(), 0.0), List.of(new Turn(mouse.id(), Levels.MICROBE, 0.0)))
                 .withId(Ids.newId(ResourceKind.AREA, rng));
-        List<Entity> walls = level.walls().stream().map(w -> w.<Entity>withId(Ids.newId(ResourceKind.ENTITY, rng)))
+        List<Entity> walls = level.walls().stream().map(wall -> wall.<Entity>withId(Ids.newId(ResourceKind.ENTITY, rng)))
                 .toList();
         return new Dive(game, area, level.stairsUp(null, null).withId(Ids.newId(ResourceKind.ENTITY, rng)),
                 level.stairsDown().withId(Ids.newId(ResourceKind.ENTITY, rng)), diver, mouse, walls, level);
