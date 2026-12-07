@@ -190,7 +190,6 @@
   <suppress files="libs[\\/]world\-engine[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]engine[\\/]Advance\.java$" checks="ParameterName"/>
   <suppress files="libs[\\/]world\-engine[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]engine[\\/]AreaSnapshot\.java$" checks="LocalVariableName"/>
   <suppress files="libs[\\/]world\-engine[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]engine[\\/]AreaSnapshot\.java$" checks="ParameterName"/>
-  <suppress files="libs[\\/]world\-engine[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]engine[\\/]EffectRun\.java$" checks="LocalVariableName"/>
   <suppress files="libs[\\/]world\-engine[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]engine[\\/]EffectRun\.java$" checks="ParameterName"/>
   <suppress files="libs[\\/]world\-engine[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]engine[\\/]Forecast\.java$" checks="LocalVariableName"/>
   <suppress files="libs[\\/]world\-engine[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]engine[\\/]LogEntry\.java$" checks="ParameterName"/>
