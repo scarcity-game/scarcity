@@ -2,9 +2,9 @@ package com.pessimisticit.scarcity.controller;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import tools.jackson.databind.JsonNode;
 import com.pessimisticit.scarcity.world.model.WorldJson;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.JsonNode;
 
 class FramesTest {
 
