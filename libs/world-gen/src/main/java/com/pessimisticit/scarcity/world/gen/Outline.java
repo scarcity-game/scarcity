@@ -83,16 +83,16 @@ public interface Outline {
         @Override
         public double leastShare() {
             double least = 1.0;
-            for (int n = minSides; n <= maxSides; n++) {
-                least = Math.min(least, share(n));
+            for (int sides = minSides; sides <= maxSides; sides++) {
+                least = Math.min(least, share(sides));
             }
             return least;
         }
 
         @Override
         public List<Position> draw(double width, double height, Chance chance) {
-            int n = minSides + chance.index(maxSides - minSides + 1);
-            return n == 4 ? null : stretched(n, width, height);
+            int sides = minSides + chance.index(maxSides - minSides + 1);
+            return sides == 4 ? null : stretched(sides, width, height);
         }
 
         /** The upright {@code n}-gon stretched to the box, counter-clockwise from the right end of its base. */
@@ -123,11 +123,11 @@ public interface Outline {
         /** The share of its box the stretched {@code n}-gon covers (stretching keeps it). */
         private static double share(int n) {
             List<Position> unit = upright(n);
-            double w = unit.stream().mapToDouble(Position::x).max().orElseThrow()
+            double width = unit.stream().mapToDouble(Position::x).max().orElseThrow()
                     - unit.stream().mapToDouble(Position::x).min().orElseThrow();
-            double h = unit.stream().mapToDouble(Position::y).max().orElseThrow()
+            double height = unit.stream().mapToDouble(Position::y).max().orElseThrow()
                     - unit.stream().mapToDouble(Position::y).min().orElseThrow();
-            return 0.5 * n * Math.sin(2 * Math.PI / n) / (w * h);
+            return 0.5 * n * Math.sin(2 * Math.PI / n) / (width * height);
         }
     }
 
@@ -181,12 +181,12 @@ public interface Outline {
 
         @Override
         public List<Position> draw(double width, double height, Chance chance) {
-            int n = minVertices + chance.index(maxVertices - minVertices + 1);
-            List<Position> polygon = new ArrayList<>(n);
-            for (int i = 0; i < n; i++) {
+            int vertices = minVertices + chance.index(maxVertices - minVertices + 1);
+            List<Position> polygon = new ArrayList<>(vertices);
+            for (int i = 0; i < vertices; i++) {
                 double jitter = chance.uniform(-JITTER, JITTER);
                 double reach = chance.uniform(minReach, 1.0);
-                double angle = 2 * Math.PI * (i + jitter) / n;
+                double angle = 2 * Math.PI * (i + jitter) / vertices;
                 double toEdge = toEdge(width / 2, height / 2, angle);
                 polygon.add(new Position(width / 2 + reach * toEdge * Math.cos(angle),
                         height / 2 + reach * toEdge * Math.sin(angle)));
@@ -207,10 +207,10 @@ public interface Outline {
     static boolean contains(List<Position> polygon, Position p) {
         boolean inside = false;
         for (int i = 0, j = polygon.size() - 1; i < polygon.size(); j = i++) {
-            Position a = polygon.get(i);
-            Position b = polygon.get(j);
-            if ((a.y() > p.y()) != (b.y() > p.y())
-                    && p.x() < (b.x() - a.x()) * (p.y() - a.y()) / (b.y() - a.y()) + a.x()) {
+            Position current = polygon.get(i);
+            Position previous = polygon.get(j);
+            if ((previous.y() > p.y()) != (current.y() > p.y())
+                    && p.x() < (current.x() - previous.x()) * (p.y() - previous.y()) / (current.y() - previous.y()) + previous.x()) {
                 inside = !inside;
             }
         }
