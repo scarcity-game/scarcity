@@ -46,10 +46,10 @@ abstract class AbstractDbTest {
     }
 
     @DynamicPropertySource
-    static void props(DynamicPropertyRegistry r) {
-        r.add("spring.datasource.url", POSTGRES::getJdbcUrl);
-        r.add("spring.datasource.username", POSTGRES::getUsername);
-        r.add("spring.datasource.password", POSTGRES::getPassword);
+    static void props(DynamicPropertyRegistry registry) {
+        registry.add("spring.datasource.url", POSTGRES::getJdbcUrl);
+        registry.add("spring.datasource.username", POSTGRES::getUsername);
+        registry.add("spring.datasource.password", POSTGRES::getPassword);
     }
 
     @Autowired
@@ -69,7 +69,7 @@ abstract class AbstractDbTest {
      * item's mass (1 g otherwise), a cell's clearance (0.5 m otherwise).
      */
     static Resource resource(ResourceKind kind, Object v) {
-        Resource r = switch (kind) {
+        Resource resource = switch (kind) {
             case GAME -> new Game(String.valueOf(v));
             case AREA -> new Area(String.valueOf(v), v instanceof Number n ? n.doubleValue() : 0.0);
             case ENTITY -> {
@@ -82,7 +82,7 @@ abstract class AbstractDbTest {
                     Collections.nCopies(4, new Cell.Neighbour(null, null)),
                     v instanceof Number n ? n.doubleValue() : 0.5);
         };
-        return r.withId(Ids.newId(kind));
+        return resource.withId(Ids.newId(kind));
     }
 
     /** An entity named {@code tag} with {@code hp} n, to list by filter. */
@@ -97,12 +97,12 @@ abstract class AbstractDbTest {
     }
 
     /** What {@link #resource} put in: the name, the time of an area or the hp of an entity that has one. */
-    static Object value(Resource r) {
-        return switch (r) {
+    static Object value(Resource resource) {
+        return switch (resource) {
             case Game g -> g.name();
             case Area a -> a.time();
             case Entity e -> e.hp() != null ? e.hp() : e.name();
-            default -> throw new IllegalArgumentException(r.getClass().getName());
+            default -> throw new IllegalArgumentException(resource.getClass().getName());
         };
     }
 
