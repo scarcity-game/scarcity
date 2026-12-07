@@ -68,10 +68,10 @@ public final class Settle implements Effect<Settle.Params> {
         double bestDistance = Double.POSITIVE_INFINITY;
         for (Map.Entry<String, Entity> e : view.entities().entrySet()) {
             if (e.getValue() instanceof Stash stash) {
-                double d = stash.position().distanceTo(at);
-                if (d <= stash.joinDistance() && d < bestDistance) {
+                double distance = stash.position().distanceTo(at);
+                if (distance <= stash.joinDistance() && distance < bestDistance) {
                     best = e.getKey();
-                    bestDistance = d;
+                    bestDistance = distance;
                 }
             }
         }
