@@ -154,9 +154,9 @@ public final class Pathfinder {
         queue.add(home);
         seen.add(home);
         while (!queue.isEmpty()) {
-            int c = queue.poll();
-            counts[c]++;
-            for (int link = graph.first[c]; link < graph.first[c + 1]; link++) {
+            int cell = queue.poll();
+            counts[cell]++;
+            for (int link = graph.first[cell]; link < graph.first[cell + 1]; link++) {
                 int next = graph.to[link];
                 if (seen.add(next) && FloorGraph.distance(graph.polygons.get(next), at) < reach) {
                     queue.add(next);
@@ -178,8 +178,8 @@ public final class Pathfinder {
     private List<Funnel.Bend> straightened(List<Funnel.Bend> bends) {
         List<Funnel.Bend> out = new ArrayList<>(bends);
         for (int i = out.size() - 2; i >= 1; i--) {
-            Funnel.Bend b = out.get(i);
-            if (b.corner() == null && cuttable(out.get(i - 1), out.get(i + 1), i + 1 == out.size() - 1)) {
+            Funnel.Bend bend = out.get(i);
+            if (bend.corner() == null && cuttable(out.get(i - 1), out.get(i + 1), i + 1 == out.size() - 1)) {
                 out.remove(i);
             }
         }
@@ -188,8 +188,8 @@ public final class Pathfinder {
 
     /** Whether the tangent from round {@code a} to round {@code b} is clear. */
     private boolean cuttable(Funnel.Bend a, Funnel.Bend b, boolean last) {
-        Position[] t = Rounding.tangent(Rounding.Circle.of(a), Rounding.Circle.of(b));
-        return probe.clear(t[0], t[1], last);
+        Position[] tangent = Rounding.tangent(Rounding.Circle.of(a), Rounding.Circle.of(b));
+        return probe.clear(tangent[0], tangent[1], last);
     }
 
 }
