@@ -21,12 +21,12 @@ public final class Plane {
         double cx = 0.0;
         double cy = 0.0;
         for (int i = 1; i < polygon.size() - 1; i++) {
-            Position a = polygon.get(i);
-            Position b = polygon.get(i + 1);
-            double c = cross(origin, a, b);
-            twiceArea += c;
-            cx += c * (origin.x() + a.x() + b.x());
-            cy += c * (origin.y() + a.y() + b.y());
+            Position vertexA = polygon.get(i);
+            Position vertexB = polygon.get(i + 1);
+            double triangleCross = cross(origin, vertexA, vertexB);
+            twiceArea += triangleCross;
+            cx += triangleCross * (origin.x() + vertexA.x() + vertexB.x());
+            cy += triangleCross * (origin.y() + vertexA.y() + vertexB.y());
         }
         return new Position(cx / (3.0 * twiceArea), cy / (3.0 * twiceArea));
     }
@@ -36,21 +36,21 @@ public final class Plane {
         return new Position(a.x() + (b.x() - a.x()) * t, a.y() + (b.y() - a.y()) * t);
     }
 
-    static double toSegment(Position p, Position a, Position b) {
-        double ex = b.x() - a.x();
-        double ey = b.y() - a.y();
+    static double toSegment(Position p, Position vertexA, Position vertexB) {
+        double ex = vertexB.x() - vertexA.x();
+        double ey = vertexB.y() - vertexA.y();
         double len2 = ex * ex + ey * ey;
-        double t = len2 == 0.0 ? 0.0 : Math.clamp(((p.x() - a.x()) * ex + (p.y() - a.y()) * ey) / len2, 0.0, 1.0);
-        double dx = p.x() - (a.x() + t * ex);
-        double dy = p.y() - (a.y() + t * ey);
+        double tParam = len2 == 0.0 ? 0.0 : Math.clamp(((p.x() - vertexA.x()) * ex + (p.y() - vertexA.y()) * ey) / len2, 0.0, 1.0);
+        double dx = p.x() - (vertexA.x() + tParam * ex);
+        double dy = p.y() - (vertexA.y() + tParam * ey);
         return Math.sqrt(dx * dx + dy * dy);
     }
 
     /** Whether {@code p} is inside the polygon or on its boundary. */
     static boolean inside(Position p, List<Position> polygon) {
-        int n = polygon.size();
-        for (int i = 0; i < n; i++) {
-            if (cross(polygon.get(i), polygon.get((i + 1) % n), p) < 0.0) {
+        int polygonSize = polygon.size();
+        for (int i = 0; i < polygonSize; i++) {
+            if (cross(polygon.get(i), polygon.get((i + 1) % polygonSize), p) < 0.0) {
                 return false;
             }
         }
@@ -63,9 +63,9 @@ public final class Plane {
             return 0.0;
         }
         double best = Double.POSITIVE_INFINITY;
-        int n = polygon.size();
-        for (int i = 0; i < n; i++) {
-            best = Math.min(best, toSegment(p, polygon.get(i), polygon.get((i + 1) % n)));
+        int polygonSize = polygon.size();
+        for (int i = 0; i < polygonSize; i++) {
+            best = Math.min(best, toSegment(p, polygon.get(i), polygon.get((i + 1) % polygonSize)));
         }
         return best;
     }
@@ -106,9 +106,9 @@ public final class Plane {
             return 0.0;
         }
         double best = Double.POSITIVE_INFINITY;
-        int n = polygon.size();
-        for (int i = 0; i < n; i++) {
-            best = Math.min(best, segmentToSegment(a, b, polygon.get(i), polygon.get((i + 1) % n)));
+        int polygonSize = polygon.size();
+        for (int i = 0; i < polygonSize; i++) {
+            best = Math.min(best, segmentToSegment(a, b, polygon.get(i), polygon.get((i + 1) % polygonSize)));
         }
         return best;
     }
