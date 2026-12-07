@@ -32,7 +32,7 @@ public final class WaitChoice implements Choice {
         if (stairs.isPresent() && Stairway.inReach(situation.entity(), stairs.get())) {
             return Plan.none("the stairs down are in reach");
         }
-        if (stairs.isPresent() && stairway.route(situation).filter(r -> !r.isEmpty()).isPresent()) {
+        if (stairs.isPresent() && stairway.route(situation).filter(route -> !route.isEmpty()).isPresent()) {
             return Plan.none("there is a way to the stairs down");
         }
         return Plan.of(Wait.INSTANCE.spec(params));
