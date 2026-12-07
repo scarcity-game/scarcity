@@ -68,12 +68,12 @@ class WorldGenTest {
         Buckets walls = new Buckets(layout.walls().stream().map(Entity::polygon).toList(), 1.0);
         for (double x = 0.05; x < 24.0; x += 0.1) {
             for (double y = 0.05; y < 17.6; y += 0.1) {
-                Position p = new Position(x, y);
-                List<List<Position>> near = open.near(p, NEAR);
-                if (near.stream().anyMatch(c -> inside(p, c)) || near.stream().noneMatch(c -> distance(p, c) < NEAR)) {
+                Position point = new Position(x, y);
+                List<List<Position>> near = open.near(point, NEAR);
+                if (near.stream().anyMatch(c -> inside(point, c)) || near.stream().noneMatch(c -> distance(point, c) < NEAR)) {
                     continue;
                 }
-                assertThat(walls.near(p, 0.0)).as("%s is covered", p).anyMatch(w -> inside(p, w));
+                assertThat(walls.near(point, 0.0)).as("%s is covered", point).anyMatch(w -> inside(point, w));
             }
         }
         // And no open cell is under a wall.
@@ -111,12 +111,12 @@ class WorldGenTest {
         assertThat(layout.walls()).hasSizeBetween(10, 400);
     }
 
-    /** Whether {@code p} is in the closed convex, counter-clockwise polygon. */
-    static boolean inside(Position p, List<Position> polygon) {
+    /** Whether {@code point} is in the closed convex, counter-clockwise polygon. */
+    static boolean inside(Position point, List<Position> polygon) {
         for (int i = 0; i < polygon.size(); i++) {
-            Position a = polygon.get(i);
-            Position b = polygon.get((i + 1) % polygon.size());
-            if ((b.x() - a.x()) * (p.y() - a.y()) - (b.y() - a.y()) * (p.x() - a.x()) < 0.0) {
+            Position vertexA = polygon.get(i);
+            Position vertexB = polygon.get((i + 1) % polygon.size());
+            if ((vertexB.x() - vertexA.x()) * (point.y() - vertexA.y()) - (vertexB.y() - vertexA.y()) * (point.x() - vertexA.x()) < 0.0) {
                 return false;
             }
         }
