@@ -162,6 +162,9 @@
   "src/components/shapes.ts": {
     "id-length": {
       "count": 6
+    },
+    "unicorn/no-array-reduce": {
+      "count": 1
     }
   },
   "src/components/useMapView.ts": {

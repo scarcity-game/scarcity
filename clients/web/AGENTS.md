@@ -65,6 +65,9 @@ responsibility each).
   `fn`, `msg`, `ev` for variables, parameters and properties: a name says what
   the thing is. Current hits are baselined in `eslint-suppressions.json`
   (epic #615); entries need the human's OK, and are only deleted.
+- `unicorn/no-array-reduce` (`eslint-plugin-unicorn`, only this rule is on) forbids
+  `Array.prototype.reduce`: a loop or a named step says what accumulates. The one
+  hit is baselined in `eslint-suppressions.json` (epic #615).
 - **A limit is raised only with the human's OK**, never to get a change through.
 - **Prettier check.** `npm run lint` also runs `prettier --check .` (config in
   `.prettierrc.json`: single quotes, width 100), so unformatted code fails the
