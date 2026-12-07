@@ -49,7 +49,7 @@ class PathfinderTest {
     static AreaView room(Entity diver, Entity... others) {
         AreaView bare = bare(diver, others);
         List<Entity> walls = bare.entities().values().stream()
-                .filter(e -> e.prototype().equals("wall")).toList();
+                .filter(entry -> entry.prototype().equals("wall")).toList();
         return AreaView.of(AREA, bare.area(), bare.entities(), Grid.cells(walls, 1.0));
     }
 
@@ -126,7 +126,7 @@ class PathfinderTest {
 
         assertThat(path.getLast()).isEqualTo(to);
         assertThat(path).hasSizeGreaterThan(1);
-        assertThat(path).as("round the wall's lower end").anyMatch(p -> p.y() < 1.5 - RADIUS);
+        assertThat(path).as("round the wall's lower end").anyMatch(cell -> cell.y() < 1.5 - RADIUS);
         assertEveryLegIsClear(view, path);
     }
 
