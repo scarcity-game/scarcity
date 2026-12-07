@@ -19,17 +19,17 @@ class WireFormatGoldenTest {
     @Test
     void everyResourceKindAndEntityClassIsWrittenAsItsGolden() {
         List<String> lines = Golden.lines("resources.jsonl");
-        List<String> written = lines.stream().map(l -> WorldJson.toJson(WorldJson.fromJson(l, Resource.class))).toList();
+        List<String> written = lines.stream().map(entry -> WorldJson.toJson(WorldJson.fromJson(entry, Resource.class))).toList();
 
         Golden.assertLines("resources.jsonl", written);
-        assertThat(lines.stream().map(l -> WorldJson.fromJson(l, Resource.class).getClass().getSimpleName()).distinct())
+        assertThat(lines.stream().map(entry -> WorldJson.fromJson(entry, Resource.class).getClass().getSimpleName()).distinct())
                 .containsExactlyInAnyOrder("Game", "Area", "Fixed", "Stairs", "Placeholder", "Player", "Npc", "Mob");
     }
 
     @Test
     void everyDistributionIsWrittenAsItsGolden() {
         List<String> written = Golden.lines("draws.jsonl").stream()
-                .map(l -> WorldJson.toJson(WorldJson.fromJson(l, Draw.class))).toList();
+                .map(entry -> WorldJson.toJson(WorldJson.fromJson(entry, Draw.class))).toList();
 
         Golden.assertLines("draws.jsonl", written);
     }
@@ -50,7 +50,7 @@ class WireFormatGoldenTest {
     })
     void strictRejectionsStayRejections(String json, String path) {
         assertThatThrownBy(() -> WorldJson.fromJson(json, Draw.class))
-                .isInstanceOfSatisfying(WorldJsonException.class, e -> assertThat(e.path()).isEqualTo(path));
+                .isInstanceOfSatisfying(WorldJsonException.class, ex -> assertThat(ex.path()).isEqualTo(path));
     }
 
     @Test
