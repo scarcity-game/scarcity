@@ -52,7 +52,6 @@
   <suppress files="libs[\\/]world\-seed[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]seed[\\/]DiveGameTest\.java$" checks="CustomImportOrder"/>
   <suppress files="libs[\\/]world\-seed[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]seed[\\/]FreshSeedTest\.java$" checks="CustomImportOrder"/>
   <suppress files="libs[\\/]world\-seed[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]seed[\\/]LevelsTest\.java$" checks="CustomImportOrder"/>
-  <suppress files="services[\\/]auth[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]auth[\\/]principal[\\/]ServiceTokenController\.java$" checks="CustomImportOrder"/>
   <suppress files="services[\\/]auth[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]auth[\\/]user[\\/]AuthService\.java$" checks="CustomImportOrder"/>
   <suppress files="services[\\/]auth[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]auth[\\/]web[\\/]ApiExceptionHandler\.java$" checks="CustomImportOrder"/>
   <suppress files="services[\\/]auth[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]auth[\\/]HttpGoldenTest\.java$" checks="CustomImportOrder"/>
