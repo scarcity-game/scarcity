@@ -87,7 +87,7 @@ public final class MeleeAttack implements Effect<MeleeAttack.Params> {
             ctx.result(new Skipped(striker == null ? "no attributes" : "no hp"));
             return;
         }
-        ctx.update(params.target(), e -> e.withFoe(params.source()));
+        ctx.update(params.target(), entry -> entry.withFoe(params.source()));
         double targetLevel = target.attributes() == null ? 0.0 : target.attributes().level();
         Draw.Gaussian roll = ctx.draw("hit", Draws.gaussian(ctx.random(), striker.level(), HIT_SD));
         boolean hit = roll.value() > targetLevel;
