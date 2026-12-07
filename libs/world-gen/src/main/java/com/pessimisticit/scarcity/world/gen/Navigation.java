@@ -89,13 +89,13 @@ final class Navigation {
     private static double distance(Position from, Position to, List<Position> polygon) {
         double best = Double.POSITIVE_INFINITY;
         for (int i = 0; i < polygon.size(); i++) {
-            Position a = polygon.get(i);
-            Position b = polygon.get((i + 1) % polygon.size());
-            if (crosses(from, to, a, b)) {
+            Position vertexA = polygon.get(i);
+            Position vertexB = polygon.get((i + 1) % polygon.size());
+            if (crosses(from, to, vertexA, vertexB)) {
                 return 0.0;
             }
-            best = Math.min(best, Math.min(Math.min(Clearance.toSegment(from, a, b), Clearance.toSegment(to, a, b)),
-                    Math.min(Clearance.toSegment(a, from, to), Clearance.toSegment(b, from, to))));
+            best = Math.min(best, Math.min(Math.min(Clearance.toSegment(from, vertexA, vertexB), Clearance.toSegment(to, vertexA, vertexB)),
+                    Math.min(Clearance.toSegment(vertexA, from, to), Clearance.toSegment(vertexB, from, to))));
         }
         return best;
     }
