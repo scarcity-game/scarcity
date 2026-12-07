@@ -7,17 +7,15 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import com.pessimisticit.scarcity.auth.AuthProperties;
+import com.pessimisticit.scarcity.auth.jwt.TokenService;
+import com.pessimisticit.scarcity.auth.user.AuthExceptions.UsernameTakenException;
 import java.time.Duration;
-
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.dao.DuplicateKeyException;
-
-import com.pessimisticit.scarcity.auth.AuthProperties;
-import com.pessimisticit.scarcity.auth.jwt.TokenService;
-import com.pessimisticit.scarcity.auth.user.AuthExceptions.UsernameTakenException;
 
 /**
  * The register race (pre-check passes, the unique index then rejects the insert) can't be
