@@ -50,13 +50,13 @@ final class CellSearch {
     }
 
     Optional<Corridor> search(int start, int goal, Position from, Position to) {
-        int n = graph.size();
-        double[] cost = new double[n];
-        double[] estimate = new double[n];
-        int[] previous = new int[n];
-        int[] via = new int[n];
-        int[] hops = new int[n];
-        boolean[] closed = new boolean[n];
+        int size = graph.size();
+        double[] cost = new double[size];
+        double[] estimate = new double[size];
+        int[] previous = new int[size];
+        int[] via = new int[size];
+        int[] hops = new int[size];
+        boolean[] closed = new boolean[size];
         Arrays.fill(cost, Double.POSITIVE_INFINITY);
         IntHeap open = new IntHeap(estimate);
         cost[start] = 0.0;
@@ -65,31 +65,31 @@ final class CellSearch {
         open.push(start);
         expanded = 0;
         while (!open.isEmpty()) {
-            int u = open.pop();
-            if (u == goal) {
+            int current = open.pop();
+            if (current == goal) {
                 return Optional.of(corridor(goal, previous, via));
             }
             if (expanded == settings.budget()) {
                 return Optional.empty();
             }
             expanded++;
-            closed[u] = true;
-            Position at = point(u, start, goal, from, to);
-            for (int link = graph.first[u]; link < graph.first[u + 1]; link++) {
-                int v = graph.to[link];
-                if (closed[v] || !passable(link, v, goal) || refuse(v, goal, hops[u] + 1)) {
+            closed[current] = true;
+            Position at = point(current, start, goal, from, to);
+            for (int link = graph.first[current]; link < graph.first[current + 1]; link++) {
+                int neighbor = graph.to[link];
+                if (closed[neighbor] || !passable(link, neighbor, goal) || refuse(neighbor, goal, hops[current] + 1)) {
                     continue;
                 }
                 Position mid = Geometry.midpoint(graph.left[link], graph.right[link]);
-                Position next = point(v, start, goal, from, to);
-                double c = cost[u] + at.distanceTo(mid) + mid.distanceTo(next) + penalty(v);
-                if (c < cost[v]) {
-                    cost[v] = c;
-                    estimate[v] = c + next.distanceTo(to);
-                    previous[v] = u;
-                    via[v] = link;
-                    hops[v] = hops[u] + 1;
-                    open.push(v);
+                Position next = point(neighbor, start, goal, from, to);
+                double newCost = cost[current] + at.distanceTo(mid) + mid.distanceTo(next) + penalty(neighbor);
+                if (newCost < cost[neighbor]) {
+                    cost[neighbor] = newCost;
+                    estimate[neighbor] = newCost + next.distanceTo(to);
+                    previous[neighbor] = current;
+                    via[neighbor] = link;
+                    hops[neighbor] = hops[current] + 1;
+                    open.push(neighbor);
                 }
             }
         }
