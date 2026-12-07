@@ -79,6 +79,6 @@ final class FractalLattice {
 
     private Position vertex(Cyclotomic key) {
         return vertices.computeIfAbsent(key,
-                k -> new Position(originX + edge * k.x(), originY + edge * k.y()));
+                corner -> new Position(originX + edge * corner.x(), originY + edge * corner.y()));
     }
 }
