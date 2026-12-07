@@ -1,17 +1,15 @@
 package com.pessimisticit.scarcity.world.engine;
-
-import tools.jackson.databind.ObjectMapper;
-import tools.jackson.databind.node.ObjectNode;
 import com.pessimisticit.scarcity.world.model.ActionSpec;
 import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.Controller;
 import com.pessimisticit.scarcity.world.model.Entity;
-import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Materials;
+import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.WorldJson;
 import java.util.List;
 import java.util.Map;
-
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 /**
  * The test room of the seed (10 x 8, the pillar at (5, 4), the orbiter at
  * (8, 4) played by orbital) and a rat whose behaviour each test picks.
