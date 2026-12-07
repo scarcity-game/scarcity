@@ -35,7 +35,6 @@
   <suppress files="libs[\\/]service\-controller[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]controller[\\/]ServiceToken\.java$" checks="CustomImportOrder"/>
   <suppress files="libs[\\/]service\-controller[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]controller[\\/]SocketListener\.java$" checks="CustomImportOrder"/>
   <suppress files="libs[\\/]service\-controller[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]controller[\\/]TurnSocket\.java$" checks="CustomImportOrder"/>
-  <suppress files="libs[\\/]service\-controller[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]controller[\\/]World\.java$" checks="CustomImportOrder"/>
   <suppress files="libs[\\/]service\-controller[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]controller[\\/]ClearStepTest\.java$" checks="CustomImportOrder"/>
   <suppress files="libs[\\/]service\-controller[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]controller[\\/]FramesTest\.java$" checks="CustomImportOrder"/>
   <suppress files="libs[\\/]service\-controller[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]controller[\\/]PlayerTest\.java$" checks="CustomImportOrder"/>
