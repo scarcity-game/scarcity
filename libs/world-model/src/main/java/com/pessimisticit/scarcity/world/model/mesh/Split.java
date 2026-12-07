@@ -37,29 +37,29 @@ record Split(List<Position> left, List<Position> right, List<Crossing> crossed) 
         if (length == 0.0) {
             throw new IllegalArgumentException("line: needs two different points");
         }
-        int n = polygon.size();
-        double[] side = new double[n];
-        for (int i = 0; i < n; i++) {
-            double s = Plane.cross(a, b, polygon.get(i)) / length;
-            side[i] = Math.abs(s) <= ON_LINE ? 0.0 : s;
+        int polygonSize = polygon.size();
+        double[] side = new double[polygonSize];
+        for (int i = 0; i < polygonSize; i++) {
+            double sideValue = Plane.cross(a, b, polygon.get(i)) / length;
+            side[i] = Math.abs(sideValue) <= ON_LINE ? 0.0 : sideValue;
         }
         List<Position> left = new ArrayList<>();
         List<Position> right = new ArrayList<>();
         List<Crossing> crossed = new ArrayList<>();
-        for (int i = 0; i < n; i++) {
-            Position v = polygon.get(i);
+        for (int i = 0; i < polygonSize; i++) {
+            Position vertex = polygon.get(i);
             if (side[i] >= 0.0) {
-                left.add(v);
+                left.add(vertex);
             }
             if (side[i] <= 0.0) {
-                right.add(v);
+                right.add(vertex);
             }
-            int j = (i + 1) % n;
+            int j = (i + 1) % polygonSize;
             if (side[i] * side[j] < 0.0) {
-                Position at = Plane.along(v, polygon.get(j), side[i] / (side[i] - side[j]));
+                Position at = Plane.along(vertex, polygon.get(j), side[i] / (side[i] - side[j]));
                 left.add(at);
                 right.add(at);
-                crossed.add(new Crossing(v, polygon.get(j), at));
+                crossed.add(new Crossing(vertex, polygon.get(j), at));
             }
         }
         require(left, "left");
@@ -82,20 +82,20 @@ record Split(List<Position> left, List<Position> right, List<Crossing> crossed) 
 
     private static double area(List<Position> piece) {
         double sum = 0.0;
-        int n = piece.size();
-        for (int i = 0; i < n; i++) {
-            Position p = piece.get(i);
-            Position q = piece.get((i + 1) % n);
-            sum += p.x() * q.y() - q.x() * p.y();
+        int pieceSize = piece.size();
+        for (int i = 0; i < pieceSize; i++) {
+            Position p0 = piece.get(i);
+            Position p1 = piece.get((i + 1) % pieceSize);
+            sum += p0.x() * p1.y() - p1.x() * p0.y();
         }
         return sum / 2.0;
     }
 
     private static double perimeter(List<Position> piece) {
         double sum = 0.0;
-        int n = piece.size();
-        for (int i = 0; i < n; i++) {
-            sum += piece.get(i).distanceTo(piece.get((i + 1) % n));
+        int pieceSize = piece.size();
+        for (int i = 0; i < pieceSize; i++) {
+            sum += piece.get(i).distanceTo(piece.get((i + 1) % pieceSize));
         }
         return sum;
     }
@@ -106,14 +106,14 @@ record Split(List<Position> left, List<Position> right, List<Crossing> crossed) 
      */
     static List<Position> insert(List<Position> polygon, Crossing crossing) {
         List<Position> result = new ArrayList<>(polygon.size() + 1);
-        int n = polygon.size();
-        for (int i = 0; i < n; i++) {
+        int polygonSize = polygon.size();
+        for (int i = 0; i < polygonSize; i++) {
             result.add(polygon.get(i));
-            if (polygon.get(i).equals(crossing.to()) && polygon.get((i + 1) % n).equals(crossing.from())) {
+            if (polygon.get(i).equals(crossing.to()) && polygon.get((i + 1) % polygonSize).equals(crossing.from())) {
                 result.add(crossing.at());
             }
         }
-        if (result.size() != n + 1) {
+        if (result.size() != polygonSize + 1) {
             throw new IllegalStateException("polygon: has no edge " + crossing.to() + " to " + crossing.from());
         }
         return result;
