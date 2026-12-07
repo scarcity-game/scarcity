@@ -110,7 +110,7 @@ final class Holdings {
 
     private void hold(String holder, String id) {
         holderOf.put(id, holder);
-        held.computeIfAbsent(holder, h -> new ArrayList<>()).add(id);
+        held.computeIfAbsent(holder, key -> new ArrayList<>()).add(id);
     }
 
     /** Whether {@code holder}'s items changed in this advance: it is written for it. */
