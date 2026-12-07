@@ -55,6 +55,10 @@ responsibility each).
 | `func-style` | `declaration`: a named function is `function f() {}`, not `const f = () => {}` (callbacks and arrow functions passed as values are fine) |
 | `no-nested-ternary` | none: a ternary inside a ternary reads as a puzzle; use `if`/early returns or a lookup (existing hits are in `eslint-suppressions.json`) |
 
+- **Typed linting** is on for `ts`/`tsx` (`parserOptions.projectService`), with
+  `@typescript-eslint/switch-exhaustiveness-check`: a `switch` on a union or enum
+  names every member (or has a `default`), so a new member can't fall through
+  silently.
 - Test files (`*.test.ts(x)`, `src/test/`) get a looser `max-lines-per-function`
   (400, because `describe` blocks are long by nature); every other limit applies
   to them too. A `describe` over 15 statements is split into nested `describe`s,
