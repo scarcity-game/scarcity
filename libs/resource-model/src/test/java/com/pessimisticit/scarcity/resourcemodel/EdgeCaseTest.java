@@ -34,23 +34,23 @@ class EdgeCaseTest extends AbstractDbTest {
         try (RawListener raw = new RawListener(areas.toArray(String[]::new))) {
             for (int i = 0, n = 2300; n <= 2700; i++, n += 7) {
                 String area = areas.get(i);
-                ObjectNode p = Json.MAPPER.createObjectNode().put("s", "日".repeat(n)); // 3 bytes each
-                List<ChangeBatch.Change> cs = List.of(change("entity:a", 1, p), change("entity:b", 2, p));
+                ObjectNode patch = Json.MAPPER.createObjectNode().put("s", "日".repeat(n)); // 3 bytes each
+                List<ChangeBatch.Change> cs = List.of(change("entity:a", 1, patch), change("entity:b", 2, patch));
                 tx.executeWithoutResult(s -> publisher.publish(batch(area, cs, null)));
             }
-            List<String> payloads = raw.collect(l -> areas.stream().allMatch(a -> l.stream().anyMatch(p -> p.contains(a))));
+            List<String> payloads = raw.collect(l -> areas.stream().allMatch(area -> l.stream().anyMatch(payload -> payload.contains(area))));
             assertThat(payloads.size()).isGreaterThanOrEqualTo(areas.size());
-            assertThat(payloads).allSatisfy(p -> assertThat(p.getBytes(StandardCharsets.UTF_8).length).isLessThan(8000));
+            assertThat(payloads).allSatisfy(payload -> assertThat(payload.getBytes(StandardCharsets.UTF_8).length).isLessThan(8000));
             // every change survives, with its patch or (when it can't fit) at least its version
-            for (String a : areas) {
-                int seen = payloads.stream().filter(p -> p.contains(a)).mapToInt(p -> {
+            for (String area : areas) {
+                int seen = payloads.stream().filter(payload -> payload.contains(area)).mapToInt(payload -> {
                     try {
-                        return Json.MAPPER.readValue(p, ChangeBatch.class).changes().size();
+                        return Json.MAPPER.readValue(payload, ChangeBatch.class).changes().size();
                     } catch (Exception e) {
                         throw new AssertionError(e);
                     }
                 }).sum();
-                assertThat(seen).as(a).isEqualTo(2);
+                assertThat(seen).as(area).isEqualTo(2);
             }
         }
     }
@@ -62,8 +62,8 @@ class EdgeCaseTest extends AbstractDbTest {
 
     @Test
     void stopThenStartListensAgain() throws Exception {
-        BlockingQueue<ChangeBatch> q = new LinkedBlockingQueue<>();
-        subscriber.addListener(q::add);
+        BlockingQueue<ChangeBatch> queue = new LinkedBlockingQueue<>();
+        subscriber.addListener(queue::add);
         assertThat(subscriber.awaitListening(Duration.ofSeconds(15))).isTrue();
         if (subscriber instanceof SmartLifecycle l) {
             l.stop();
@@ -73,20 +73,19 @@ class EdgeCaseTest extends AbstractDbTest {
         assertThat(subscriber.awaitListening(Duration.ofSeconds(15))).isTrue();
         String area = listenedArea();
         tx.executeWithoutResult(s -> publisher.publish(batch(area, List.of(change("entity:1", 1, null)), null)));
-        ChangeBatch b = null;
+        ChangeBatch batch = null;
         long deadline = System.currentTimeMillis() + 10_000;
-        while (b == null && System.currentTimeMillis() < deadline) {
-            ChangeBatch x = q.poll(200, TimeUnit.MILLISECONDS);
+        while (batch == null && System.currentTimeMillis() < deadline) {
+            ChangeBatch x = queue.poll(200, TimeUnit.MILLISECONDS);
             if (x != null && area.equals(x.area())) {
-                b = x;
+                batch = x;
             }
         }
-        assertThat(b).isNotNull();
+        assertThat(batch).isNotNull();
     }
-
     @Test
     void hostileFilterKeysAndValues() {
-        String g = create(resource(ResourceKind.GAME, "x"), null);
+        String gameId = create(resource(ResourceKind.GAME, "x"), null);
         for (String key : new String[] {"a'b", "a b", "a;b", "", "x".repeat(65), "a\"b", "k\u0000", "日"}) {
             assertThatThrownBy(() -> store.list(ResourceKind.GAME, Map.of(key, "v"), 0, 10))
                     .isInstanceOf(IllegalArgumentException.class);
@@ -94,33 +93,33 @@ class EdgeCaseTest extends AbstractDbTest {
         for (String val : new String[] {"' OR '1'='1", "x'; DROP TABLE resources;--", "\\", "%", "_", "x\u0000"}) {
             try {
                 assertThat(store.list(ResourceKind.GAME, Map.of("name", val), 0, 10).items()
-                        .stream().anyMatch(r -> r.id().equals(g))).isFalse();
+                        .stream().anyMatch(r -> r.id().equals(gameId))).isFalse();
             } catch (DataAccessException e) {
                 // NUL char rejected by Postgres is acceptable; table must still exist
             }
         }
-        assertThat(store.get(g)).isPresent();
+        assertThat(store.get(gameId)).isPresent();
     }
     @Test
     void unknownFieldInPayloadStillDecodes() throws Exception {
         // forward compatibility: a newer publisher may add a field
-        ChangeBatch b = Json.MAPPER.readValue(
+        ChangeBatch batch = Json.MAPPER.readValue(
                 "{\"area\":\"area:x\",\"changes\":[],\"traceparent\":null,\"extra\":1}", ChangeBatch.class);
-        assertThat(b.area()).isEqualTo("area:x");
+        assertThat(batch.area()).isEqualTo("area:x");
     }
 
     @Test
     void childDeleteBumpsParentOnceAndChildUpdateDoesNot() {
-        String g = create(resource(ResourceKind.GAME, 1), null);
-        long v0 = store.get(g).get().version();
-        String a = create(resource(ResourceKind.AREA, 1), g);
-        assertThat(store.get(g).get().version()).isEqualTo(v0 + 1);
-        assertThat(store.get(g).get().children()).containsExactly(a);
-        tx.executeWithoutResult(s -> store.update(resource(Ids.kindOf(a), 2).withId(a)));
-        assertThat(store.get(g).get().version()).isEqualTo(v0 + 1);
-        assertThat(store.get(a).get().version()).isEqualTo(2);
-        tx.executeWithoutResult(s -> store.delete(a));
-        assertThat(store.get(g).get().version()).isEqualTo(v0 + 2);
-        assertThat(store.get(g).get().children()).isEmpty();
+        String gameId = create(resource(ResourceKind.GAME, 1), null);
+        long v0 = store.get(gameId).get().version();
+        String areaId = create(resource(ResourceKind.AREA, 1), gameId);
+        assertThat(store.get(gameId).get().version()).isEqualTo(v0 + 1);
+        assertThat(store.get(gameId).get().children()).containsExactly(areaId);
+        tx.executeWithoutResult(s -> store.update(resource(Ids.kindOf(areaId), 2).withId(areaId)));
+        assertThat(store.get(gameId).get().version()).isEqualTo(v0 + 1);
+        assertThat(store.get(areaId).get().version()).isEqualTo(2);
+        tx.executeWithoutResult(s -> store.delete(areaId));
+        assertThat(store.get(gameId).get().version()).isEqualTo(v0 + 2);
+        assertThat(store.get(gameId).get().children()).isEmpty();
     }
 }
