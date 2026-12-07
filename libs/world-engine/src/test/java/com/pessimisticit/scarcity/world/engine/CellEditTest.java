@@ -32,13 +32,13 @@ class CellEditTest {
         return CellMesh.generate(pieces, () -> Ids.newId(ResourceKind.CELL, rng)).cells();
     }
 
-    private Store store() {
-        Entity digger = Room.orbiter().withActions(List.of("step", "wait", "dig", "fill"));
-        Store s = new Store(Room.area(10.0)).putCells(strip).put(ORBITER, digger);
-        strip.stream().filter(c -> c.kind() == Cell.Kind.WALL).forEach(c ->
-                s.put(Ids.newId(ResourceKind.ENTITY, rng), Materials.get("granite").wall(c)));
-        return s;
-    }
+private Store store() {
+    Entity digger = Room.orbiter().withActions(List.of("step", "wait", "dig", "fill"));
+    Store store = new Store(Room.area(10.0)).putCells(strip).put(ORBITER, digger);
+    strip.stream().filter(c -> c.kind() == Cell.Kind.WALL).forEach(c ->
+            store.put(Ids.newId(ResourceKind.ENTITY, rng), Materials.get("granite").wall(c)));
+    return store;
+}
 
     private String at(int col) {
         return strip.stream().filter(c -> c.position().x() == col + 0.5).findFirst().orElseThrow().id();
@@ -49,30 +49,30 @@ class CellEditTest {
                 new ScriptedRandom());
     }
 
-    @Test
-    void digWritesTheChangedCellsAtTheNextVersionAndLogsThemWithTheirStates() {
-        AdvanceResult r = run("dig", at(1));
-        assertThat(store.cell(at(1)).kind()).isEqualTo(Cell.Kind.FLOOR);
-        assertThat(store.cell(at(2)).kind()).isEqualTo(Cell.Kind.WALL);
-        assertThat(r.writes().stream().filter(Write::cell).map(Write::id)).contains(at(1), at(2));
-        assertThat(r.writes().stream().filter(Write::cell).map(w -> w.version())).containsOnly(2L);
-        assertThat(r.created()).hasSize(1);
-        assertThat(r.destroyed()).hasSize(1);
-        List<LogChange> cellChanges = r.log().stream().flatMap(e -> e.changes().stream())
-                .filter(c -> c.type().equals("cell")).toList();
-        assertThat(cellChanges).extracting(LogChange::id).contains(at(1), at(2));
-        assertThat(cellChanges).allSatisfy(c -> {
-            assertThat(c.op()).isEqualTo(LogChange.Op.CHANGED);
-            assertThat(c.version()).isEqualTo(2L);
-        });
-    }
+@Test
+void digWritesTheChangedCellsAtTheNextVersionAndLogsThemWithTheirStates() {
+    AdvanceResult result = run("dig", at(1));
+    assertThat(store.cell(at(1)).kind()).isEqualTo(Cell.Kind.FLOOR);
+    assertThat(store.cell(at(2)).kind()).isEqualTo(Cell.Kind.WALL);
+    assertThat(result.writes().stream().filter(Write::cell).map(Write::id)).contains(at(1), at(2));
+    assertThat(result.writes().stream().filter(Write::cell).map(w -> w.version())).containsOnly(2L);
+    assertThat(result.created()).hasSize(1);
+    assertThat(result.destroyed()).hasSize(1);
+    List<LogChange> cellChanges = result.log().stream().flatMap(e -> e.changes().stream())
+            .filter(c -> c.type().equals("cell")).toList();
+    assertThat(cellChanges).extracting(LogChange::id).contains(at(1), at(2));
+    assertThat(cellChanges).allSatisfy(c -> {
+        assertThat(c.op()).isEqualTo(LogChange.Op.CHANGED);
+        assertThat(c.version()).isEqualTo(2L);
+    });
+}
 
     @Test
     void fillAfterDigRestoresTheKindsAndCountsVersionsUp() {
         run("dig", at(1));
-        AdvanceResult r = run("fill", at(1));
+        AdvanceResult result = run("fill", at(1));
         assertThat(store.cell(at(1)).kind()).isEqualTo(Cell.Kind.WALL);
         assertThat(store.cell(at(2)).kind()).isEqualTo(Cell.Kind.ROCK);
-        assertThat(r.writes().stream().filter(Write::cell).map(w -> w.version())).containsOnly(3L);
+        assertThat(result.writes().stream().filter(Write::cell).map(w -> w.version())).containsOnly(3L);
     }
 }
