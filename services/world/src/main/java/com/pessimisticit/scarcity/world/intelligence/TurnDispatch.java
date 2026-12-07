@@ -1,18 +1,18 @@
 package com.pessimisticit.scarcity.world.intelligence;
 
-import com.pessimisticit.scarcity.world.play.IntentRequest;
-import com.pessimisticit.scarcity.world.play.Intents;
-import com.pessimisticit.scarcity.world.games.GameFactions;
 import com.pessimisticit.scarcity.observability.Spans;
 import com.pessimisticit.scarcity.resourcemodel.ResourceNotFoundException;
 import com.pessimisticit.scarcity.world.db.AreaRepository;
 import com.pessimisticit.scarcity.world.db.TurnOutbox;
 import com.pessimisticit.scarcity.world.engine.AreaSnapshot;
 import com.pessimisticit.scarcity.world.engine.IntentRejected;
+import com.pessimisticit.scarcity.world.games.GameFactions;
 import com.pessimisticit.scarcity.world.model.Controller;
 import com.pessimisticit.scarcity.world.model.Turn;
 import com.pessimisticit.scarcity.world.model.TurnAnswer;
 import com.pessimisticit.scarcity.world.model.TurnRequest;
+import com.pessimisticit.scarcity.world.play.IntentRequest;
+import com.pessimisticit.scarcity.world.play.Intents;
 import java.util.Locale;
 import java.util.Optional;
 import org.springframework.transaction.support.TransactionTemplate;
