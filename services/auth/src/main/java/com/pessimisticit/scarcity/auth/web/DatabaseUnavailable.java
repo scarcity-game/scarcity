@@ -1,7 +1,6 @@
 package com.pessimisticit.scarcity.auth.web;
 
 import java.sql.SQLTransientConnectionException;
-
 import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.transaction.CannotCreateTransactionException;
 
