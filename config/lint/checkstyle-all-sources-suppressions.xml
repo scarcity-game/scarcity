@@ -52,7 +52,6 @@
   <suppress files="libs[\\/]world\-seed[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]seed[\\/]DiveGameTest\.java$" checks="CustomImportOrder"/>
   <suppress files="libs[\\/]world\-seed[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]seed[\\/]FreshSeedTest\.java$" checks="CustomImportOrder"/>
   <suppress files="libs[\\/]world\-seed[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]seed[\\/]LevelsTest\.java$" checks="CustomImportOrder"/>
-  <suppress files="services[\\/]auth[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]auth[\\/]HttpGoldenTest\.java$" checks="CustomImportOrder"/>
   <suppress files="services[\\/]auth[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]auth[\\/]jwt[\\/]JwtConfigTest\.java$" checks="CustomImportOrder"/>
   <suppress files="services[\\/]auth[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]auth[\\/]jwt[\\/]TokenServiceTest\.java$" checks="CustomImportOrder"/>
   <suppress files="services[\\/]auth[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]auth[\\/]observability[\\/]InMemorySpans\.java$" checks="CustomImportOrder"/>
