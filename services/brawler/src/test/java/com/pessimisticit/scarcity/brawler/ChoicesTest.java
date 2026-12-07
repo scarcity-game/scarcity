@@ -77,7 +77,7 @@ class ChoicesTest {
     }
 
     private List<Choice.Plan> feasible(Choice.Situation situation) {
-        return choices.stream().map(c -> c.plan(situation)).filter(Choice.Plan::feasible).toList();
+        return choices.stream().map(entry -> entry.plan(situation)).filter(Choice.Plan::feasible).toList();
     }
 
     private Choice.Plan only(Choice.Situation situation) {
@@ -173,7 +173,7 @@ class ChoicesTest {
             for (String id : List.copyOf(fighters.keySet())) {
                 Entity self = fighters.get(id);
                 Map<String, Entity> inRange = new LinkedHashMap<>(fighters);
-                inRange.values().removeIf(e -> e.position().distanceTo(self.position()) > 8.0);
+                inRange.values().removeIf(cell -> cell.position().distanceTo(self.position()) > 8.0);
                 AreaView view = AreaView.of(AREA, new Area(AREA, 0.0), inRange);
                 Choice.Situation situation = new Choice.Situation(new TurnFrame(AREA, id, 1, 0.0), self, view, ARENA);
                 Choice.Plan plan = only(situation);
