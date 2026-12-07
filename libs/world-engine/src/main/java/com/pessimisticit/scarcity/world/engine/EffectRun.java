@@ -94,9 +94,9 @@ final class EffectRun implements EffectContext {
     /** Puts {@code next} in the log changes: into the entity's entry if it has one, else as a new one. */
     private void record(String id, Entity next) {
         for (int i = 0; i < changes.size(); i++) {
-            LogChange c = changes.get(i);
-            if (c.id().equals(id) && c.op() != LogChange.Op.DESTROYED) {
-                changes.set(i, c.withState(next));
+            LogChange change = changes.get(i);
+            if (change.id().equals(id) && change.op() != LogChange.Op.DESTROYED) {
+                changes.set(i, change.withState(next));
                 return;
             }
         }
@@ -134,9 +134,9 @@ final class EffectRun implements EffectContext {
         areaRun.putItem(id, state);
         refreshStash(areaRun.holderOf(id));
         for (int i = 0; i < changes.size(); i++) {
-            LogChange c = changes.get(i);
-            if (c.id().equals(id) && c.op() != LogChange.Op.DESTROYED) {
-                changes.set(i, c.withState(state));
+            LogChange change = changes.get(i);
+            if (change.id().equals(id) && change.op() != LogChange.Op.DESTROYED) {
+                changes.set(i, change.withState(state));
                 return;
             }
         }
@@ -202,9 +202,9 @@ final class EffectRun implements EffectContext {
     public void updateCell(Cell state) {
         areaRun.putCell(state);
         for (int i = 0; i < changes.size(); i++) {
-            LogChange c = changes.get(i);
-            if (c.id().equals(state.id())) {
-                changes.set(i, c.withState(state));
+            LogChange change = changes.get(i);
+            if (change.id().equals(state.id())) {
+                changes.set(i, change.withState(state));
                 return;
             }
         }
