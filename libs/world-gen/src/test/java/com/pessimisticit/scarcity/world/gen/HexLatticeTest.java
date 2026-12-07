@@ -25,9 +25,9 @@ class HexLatticeTest {
     private static double area(List<Position> p) {
         double twice = 0.0;
         for (int i = 0; i < p.size(); i++) {
-            Position a = p.get(i);
-            Position b = p.get((i + 1) % p.size());
-            twice += a.x() * b.y() - b.x() * a.y();
+            Position first = p.get(i);
+            Position second = p.get((i + 1) % p.size());
+            twice += first.x() * second.y() - second.x() * first.y();
         }
         return twice / 2;
     }
