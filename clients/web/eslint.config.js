@@ -9,7 +9,11 @@ const limits = {
   'max-params': ['error', 4],
   'max-statements': ['error', 15],
   'max-nested-callbacks': ['error', 3],
-  'max-lines-per-function': ['error', { max: 30, skipBlankLines: true, skipComments: true }],
+  'func-style': ['error', 'declaration'],
+  'max-lines-per-function': [
+    'error',
+    { max: 30, skipBlankLines: true, skipComments: true },
+  ],
   'id-length': ['error', { min: 2, exceptions: ['x', 'y', 'i', '_'], properties: 'never' }],
 };
 
