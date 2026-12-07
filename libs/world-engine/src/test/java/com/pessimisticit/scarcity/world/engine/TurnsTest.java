@@ -20,10 +20,10 @@ class TurnsTest {
     private static final Controller PLAYER = new Controller.User("00000000-0000-4000-8000-0000000000aa");
 
     private static Entity player(String action) {
-        String a = action == null ? "" : ",\"actionInProgress\":" + action;
+        String actionJsonFragment = action == null ? "" : ",\"actionInProgress\":" + action;
         return Room.state("""
                 {"resourceKind":"entity","entityKind":"player","prototype":"p2","name":"p2","position":{"x":1.0,"y":1.0},"actions":["wait","decay"],
-                 "controller":{"kind":"user","sub":"00000000-0000-4000-8000-0000000000aa"}%s}""".formatted(a));
+                 "controller":{"kind":"user","sub":"00000000-0000-4000-8000-0000000000aa"}%s}""".formatted(actionJsonFragment));
     }
 
     private static Store room(Turn activeEntity, List<Turn> pending) {
@@ -38,11 +38,11 @@ class TurnsTest {
     @Test
     void oneControllerIsUpWhenItsActionEnds() {
         Store store = room(new Turn(ORBITER, Room.ORBITAL, 10.0), List.of());
-        AdvanceResult r = store.advance(Room.intent(Room.waitFor(2.0)), new ScriptedRandom());
+        AdvanceResult result = store.advance(Room.intent(Room.waitFor(2.0)), new ScriptedRandom());
 
-        assertThat(r.area().activeEntity()).isEqualTo(new Turn(ORBITER, Room.ORBITAL, 12.0));
-        assertThat(r.area().pending()).isEmpty();
-        assertThat(store.area()).isEqualTo(r.area());
+        assertThat(result.area().activeEntity()).isEqualTo(new Turn(ORBITER, Room.ORBITAL, 12.0));
+        assertThat(result.area().pending()).isEmpty();
+        assertThat(store.area()).isEqualTo(result.area());
     }
 
     @Test
@@ -79,11 +79,11 @@ class TurnsTest {
         // p2 has waited since 4.0, the orbiter since 10.0: p2 goes first although its id is higher.
         Store store = room(new Turn(P2, PLAYER, 4.0), List.of(new Turn(ORBITER, Room.ORBITAL, 10.0)))
                 .put(P2, player(null));
-        AdvanceResult r = store.advance(p2(1.0), new ScriptedRandom());
+        AdvanceResult result = store.advance(p2(1.0), new ScriptedRandom());
 
-        assertThat(r.area().time()).isEqualTo(10.0);
-        assertThat(r.area().activeEntity()).isEqualTo(new Turn(ORBITER, Room.ORBITAL, 10.0));
-        assertThat(r.area().pending()).isEmpty();
+        assertThat(result.area().time()).isEqualTo(10.0);
+        assertThat(result.area().activeEntity()).isEqualTo(new Turn(ORBITER, Room.ORBITAL, 10.0));
+        assertThat(result.area().pending()).isEmpty();
     }
 
     @Test
@@ -91,34 +91,34 @@ class TurnsTest {
         // p2's decay ends at 11 and destroys it; the orbiter's wait runs on to 15.
         Store store = room(new Turn(ORBITER, Room.ORBITAL, 10.0), List.of()).put(P2, player("""
                 {"type":"decay","params":{"duration":3.0},"start":8.0,"end":11.0,"timing":"end"}"""));
-        AdvanceResult r = store.advance(Room.intent(Room.waitFor(5.0)), new ScriptedRandom());
+        AdvanceResult result = store.advance(Room.intent(Room.waitFor(5.0)), new ScriptedRandom());
 
-        assertThat(r.destroyed()).containsExactly(P2);
-        assertThat(r.area().time()).isEqualTo(15.0);
-        assertThat(r.area().activeEntity()).isEqualTo(new Turn(ORBITER, Room.ORBITAL, 15.0));
-        assertThat(r.area().pending()).isEmpty();
+        assertThat(result.destroyed()).containsExactly(P2);
+        assertThat(result.area().time()).isEqualTo(15.0);
+        assertThat(result.area().activeEntity()).isEqualTo(new Turn(ORBITER, Room.ORBITAL, 15.0));
+        assertThat(result.area().pending()).isEmpty();
     }
 
     @Test
     void anAreaWithNobodyRecordedQueuesIdleControllersFromNow() {
         Store store = room(null, List.of()).put(P2, player(null));
-        AdvanceResult r = store.advance(Room.intent(Room.waitFor(2.0)), new ScriptedRandom());
+        AdvanceResult result = store.advance(Room.intent(Room.waitFor(2.0)), new ScriptedRandom());
 
-        assertThat(r.area().activeEntity()).isEqualTo(new Turn(P2, PLAYER, 10.0));
+        assertThat(result.area().activeEntity()).isEqualTo(new Turn(P2, PLAYER, 10.0));
     }
 
     @Test
     void anAreaWithNoQueueGetsOneFromItsEntitiesWithoutTimePassing() {
         Store store = room(null, List.of()).put(P2, player(null));
 
-        AdvanceResult r = store.refresh(7).orElseThrow();
+        AdvanceResult result = store.refresh(7).orElseThrow();
 
-        assertThat(r.area().time()).isEqualTo(10.0);
-        assertThat(r.area().activeEntity()).isEqualTo(new Turn(ORBITER, Room.ORBITAL, 10.0));
-        assertThat(r.area().pending()).containsExactly(new Turn(P2, PLAYER, 10.0));
-        assertThat(r.areaVersion()).isEqualTo(6);
-        assertThat(r.writes()).isEmpty();
-        assertThat(r.log()).singleElement().satisfies(e -> {
+        assertThat(result.area().time()).isEqualTo(10.0);
+        assertThat(result.area().activeEntity()).isEqualTo(new Turn(ORBITER, Room.ORBITAL, 10.0));
+        assertThat(result.area().pending()).containsExactly(new Turn(P2, PLAYER, 10.0));
+        assertThat(result.areaVersion()).isEqualTo(6);
+        assertThat(result.writes()).isEmpty();
+        assertThat(result.log()).singleElement().satisfies(e -> {
             assertThat(e.seq()).isEqualTo(7);
             assertThat(e.kind()).isEqualTo(LogEntry.Kind.QUEUE);
             assertThat(e.changes()).isEmpty();
@@ -136,9 +136,9 @@ class TurnsTest {
     void aMissingEntryIsQueuedFromNowAndTheKnownOneKeepsItsSince() {
         Store store = room(new Turn(ORBITER, Room.ORBITAL, 4.0), List.of()).put(P2, player(null));
 
-        AdvanceResult r = store.refresh(7).orElseThrow();
+        AdvanceResult result = store.refresh(7).orElseThrow();
 
-        assertThat(r.area().activeEntity()).isEqualTo(new Turn(ORBITER, Room.ORBITAL, 4.0));
-        assertThat(r.area().pending()).containsExactly(new Turn(P2, PLAYER, 10.0));
+        assertThat(result.area().activeEntity()).isEqualTo(new Turn(ORBITER, Room.ORBITAL, 4.0));
+        assertThat(result.area().pending()).containsExactly(new Turn(P2, PLAYER, 10.0));
     }
 }
