@@ -1,7 +1,5 @@
 package com.pessimisticit.scarcity.world.db;
 
-import tools.jackson.databind.ObjectMapper;
-import tools.jackson.databind.node.ObjectNode;
 import com.pessimisticit.scarcity.resourcemodel.ResourceStore;
 import com.pessimisticit.scarcity.world.engine.Intent;
 import com.pessimisticit.scarcity.world.model.ActionSpec;
@@ -12,6 +10,8 @@ import com.pessimisticit.scarcity.world.model.Ids;
 import com.pessimisticit.scarcity.world.model.ResourceKind;
 import com.pessimisticit.scarcity.world.model.WorldJson;
 import org.springframework.transaction.support.TransactionTemplate;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 /**
  * A test room in the database, with fresh ids: 10 x 8, a pillar at (5, 4),

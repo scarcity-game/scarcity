@@ -1,7 +1,7 @@
 package com.pessimisticit.scarcity.world.engine;
 
-import tools.jackson.databind.node.ObjectNode;
 import java.util.Objects;
+import tools.jackson.databind.node.ObjectNode;
 
 /** An effect entry's {@code effect}: {@code {"type", "params"}}. */
 public record LoggedEffect(String type, ObjectNode params) {

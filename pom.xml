@@ -33,7 +33,7 @@
     <!-- false only to regenerate the baseline (config/lint/README.md) -->
     <lint.failOnViolation>true</lint.failOnViolation>
     <!-- copy-paste detection: a duplicate is at least this many tokens -->
-    <lint.cpd.minimumTokens>100</lint.cpd.minimumTokens>
+    <lint.cpd.minimumTokens>75</lint.cpd.minimumTokens>
     <!-- JDBC spans/metrics via datasource-proxy. Not managed by Boot; 2.3.x
          is built against Boot 4.1. -->
     <datasource-micrometer.version>2.3.1</datasource-micrometer.version>
@@ -92,6 +92,22 @@
               <TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE>/var/run/docker.sock</TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE>
             </environmentVariables>
           </configuration>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-compiler-plugin</artifactId>
+          <executions>
+            <execution>
+              <!-- Broken {@link} and @see targets in Javadoc fail the main
+                   compile; no baseline, fix the comment. -->
+              <id>default-compile</id>
+              <configuration>
+                <compilerArgs>
+                  <arg>-Xdoclint:reference</arg>
+                </compilerArgs>
+              </configuration>
+            </execution>
+          </executions>
         </plugin>
         <plugin>
           <groupId>org.apache.maven.plugins</groupId>
@@ -185,11 +201,12 @@
             <goals><goal>check</goal></goals>
           </execution>
           <execution>
-            <id>lint-checkstyle-naming</id>
+            <id>lint-checkstyle-all-sources</id>
             <phase>verify</phase>
             <goals><goal>check</goal></goals>
             <configuration>
-              <configLocation>${lint.dir}/checkstyle-naming.xml</configLocation>
+              <configLocation>${lint.dir}/checkstyle-all-sources.xml</configLocation>
+              <propertyExpansion>checkstyle.suppressions.file=${lint.dir}/checkstyle-all-sources-suppressions.xml</propertyExpansion>
               <includeTestSourceDirectory>true</includeTestSourceDirectory>
             </configuration>
           </execution>
@@ -208,6 +225,10 @@
             <id>lint-cpd</id>
             <phase>verify</phase>
             <goals><goal>cpd-check</goal></goals>
+            <configuration>
+              <!-- CPD's own format (groups of classes), not PMD's baseline -->
+              <excludeFromFailureFile>${lint.dir}/cpd-baseline.properties</excludeFromFailureFile>
+            </configuration>
           </execution>
         </executions>
       </plugin>

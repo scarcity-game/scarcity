@@ -1,16 +1,14 @@
 package com.pessimisticit.scarcity.observability;
 
+import io.micrometer.common.KeyValue;
+import io.micrometer.common.KeyValues;
 import java.io.IOException;
 import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
-
 import org.springframework.http.client.ClientHttpRequest;
 import org.springframework.http.client.observation.ClientRequestObservationContext;
 import org.springframework.http.client.observation.DefaultClientRequestObservationConvention;
-
-import io.micrometer.common.KeyValue;
-import io.micrometer.common.KeyValues;
 
 /**
  * HTTP client observations (RestClient, RestTemplate) with OpenTelemetry semantic-convention
@@ -21,7 +19,7 @@ import io.micrometer.common.KeyValues;
  * {@code server.address} and {@code error.type} (exception class, or the status code for a
  * 4xx/5xx; for clients both are errors). Spring's {@code http.url} is replaced by
  * {@code url.full}. The integers {@code http.response.status_code} and {@code server.port}
- * come from {@link SemconvTypedSpanAttributesHandler}.
+ * come from {@link SemconvClientSpanAttributesHandler}.
  *
  * <p>Span name: {@code "{METHOD}"}, or {@code "{METHOD} {uri template path}"} (query part
  * dropped) when the request was made from a URI template.

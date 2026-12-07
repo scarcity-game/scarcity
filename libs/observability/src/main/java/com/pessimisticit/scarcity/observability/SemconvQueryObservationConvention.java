@@ -1,11 +1,10 @@
 package com.pessimisticit.scarcity.observability;
 
+import io.micrometer.common.KeyValue;
+import io.micrometer.common.KeyValues;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-
-import io.micrometer.common.KeyValue;
-import io.micrometer.common.KeyValues;
 import net.ttddyy.observation.tracing.QueryContext;
 import net.ttddyy.observation.tracing.QueryObservationConvention;
 

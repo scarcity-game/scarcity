@@ -1,10 +1,10 @@
 package com.pessimisticit.scarcity.world.engine;
 
-import tools.jackson.databind.node.ObjectNode;
 import com.pessimisticit.scarcity.world.model.ActionInProgress;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.rules.LogTag;
 import java.util.List;
+import tools.jackson.databind.node.ObjectNode;
 
 /** An effect interrupted an action (docs/log.md, "action-interrupted"). */
 public final class ActionInterruptedEntry extends ActionEntry {

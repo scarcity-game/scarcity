@@ -76,8 +76,10 @@ The stubs and `ServiceProcess` are service-controller's test-jar.
 - `DiverPropertiesTest`: the defaults (the feed, 5 s) bind; bad values fail startup.
 - `DiverAppTest`: against the stubs, it subscribes to the feed, and the
   diver's turn becomes a step toward the stairs down.
-- `PlaysTheDiveTest`: auth's, world's, subscriptions' and microbe's jars (microbe started before world, with only auth's keys) on
-  one Testcontainers Postgres, the dive game seeded, every level generated
+- `PlaysTheDiveTest`: auth's, world's, subscriptions' and microbe's jars on
+  one Testcontainers Postgres, all five starting at once (each service is told
+  the others' addresses, known at launch; the database has a fixed free host
+  port and the pools wait for it), the dive game seeded, every level generated
   from world's `WORLD_RANDOM_SEED` (311); diver in-process with no pause must
   find its way round the walls to the stairs down, level after level, and
   arrive at depth 3, with no intent invalid.

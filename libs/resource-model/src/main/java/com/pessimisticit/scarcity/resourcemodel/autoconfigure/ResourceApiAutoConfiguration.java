@@ -1,5 +1,9 @@
 package com.pessimisticit.scarcity.resourcemodel.autoconfigure;
 
+import com.pessimisticit.scarcity.resourcemodel.LogSeqSource;
+import com.pessimisticit.scarcity.resourcemodel.ResourceStore;
+import com.pessimisticit.scarcity.resourcemodel.api.ResourceController;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
@@ -9,10 +13,6 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.context.annotation.Bean;
 import org.springframework.web.servlet.DispatcherServlet;
 
-import com.pessimisticit.scarcity.resourcemodel.LogSeqSource;
-import com.pessimisticit.scarcity.resourcemodel.ResourceStore;
-import org.springframework.beans.factory.ObjectProvider;
-import com.pessimisticit.scarcity.resourcemodel.api.ResourceController;
 
 /** Registers the REST controller (prefix: {@code scarcity.resource-api.prefix}) in servlet apps with a store. */
 @AutoConfiguration(after = ResourceModelAutoConfiguration.class)

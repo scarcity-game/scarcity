@@ -50,14 +50,35 @@ responsibility each).
 | `max-params` | 4 |
 | `max-statements` | 15 |
 | `max-nested-callbacks` | 3 |
+| `id-length` | names of 2+ characters; only `x`, `y`, `i`, `_` may be one letter (property names are not checked). A name says what it is: `event`, not `e`. |
+| `no-restricted-syntax` | no inline cast to an object type (`x as { to?: unknown }`, also `as { … } | null`) in production files: it hides an unchecked shape. Read the field through a typed reader (`resources/fields.ts`, `log/results.ts`). |
+| `func-style` | `declaration`: a named function is `function f() {}`, not `const f = () => {}` (callbacks and arrow functions passed as values are fine) |
+| `no-nested-ternary` | none: a ternary inside a ternary reads as a puzzle; use `if`/early returns or a lookup (existing hits are in `eslint-suppressions.json`) |
 
 - Test files (`*.test.ts(x)`, `src/test/`) get a looser `max-lines-per-function`
   (400, because `describe` blocks are long by nature); every other limit applies
   to them too. A `describe` over 15 statements is split into nested `describe`s,
   a long `it` into helper functions.
-- **No baseline and no `eslint-disable` for these rules.** Code over a limit is
+- **No `eslint-disable` for these rules, and no new baseline entries.** `eslint-suppressions.json` lists today's `func-style` hits only (epic #615, approved by the human on 2026-12-06); each is fixed and its entry deleted. Code over a limit is
   split (functions, components, hooks), not suppressed.
+- `id-denylist` bans the vague names `data`, `res`, `obj`, `tmp`, `val`, `cb`,
+  `fn`, `msg`, `ev` for variables, parameters and properties: a name says what
+  the thing is. Current hits are baselined in `eslint-suppressions.json`
+  (epic #615); entries need the human's OK, and are only deleted.
+- `unicorn/no-array-reduce` (`eslint-plugin-unicorn`, only this rule is on) forbids
+  `Array.prototype.reduce`: a loop or a named step says what accumulates. The one
+  hit is baselined in `eslint-suppressions.json` (epic #615).
+- `.forEach` calls are forbidden (`no-restricted-syntax`, a selector in `eslint.config.js`):
+  a `for...of` loop can `break`, `return` and `await`. `eslint-plugin-unicorn` 80 no longer
+  ships `no-array-for-each`, so the selector stands in. The two hits are baselined in
+  `eslint-suppressions.json` (epic #615).
+- `react-x/no-array-index-key` (`eslint-plugin-react-x`, only this rule) bans an array index in a React `key`: when the list reorders or an item is removed, React reuses the wrong component state. Use a stable id. Current hits are baselined in `eslint-suppressions.json` (epic #615); entries need the human's OK, and are only deleted.
 - **A limit is raised only with the human's OK**, never to get a change through.
+- **Prettier check.** `npm run lint` also runs `prettier --check .` (config in
+  `.prettierrc.json`: single quotes, width 100), so unformatted code fails the
+  build. Files that are not formatted yet are listed in `.prettierignore` under
+  `# Baseline (epic #615)`; format one with `npx prettier --write <file>` and delete
+  its line. Never add a line.
 - The React Compiler rules of `eslint-plugin-react-hooks` (`refs`, `immutability`,
   `set-state-in-effect`) are not enabled; the code reads and writes refs during
   render on purpose in a few places (`useLatest`, `useAreaAnimation`, `useLogScroll`).

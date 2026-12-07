@@ -1,9 +1,18 @@
 package com.pessimisticit.scarcity.resourcemodel.autoconfigure;
 
+import com.pessimisticit.scarcity.resourcemodel.ChangePublisher;
+import com.pessimisticit.scarcity.resourcemodel.ChangeSubscriber;
+import com.pessimisticit.scarcity.resourcemodel.JdbcResourceStore;
+import com.pessimisticit.scarcity.resourcemodel.ListenConnectionFactory;
+import com.pessimisticit.scarcity.resourcemodel.MicrometerTracing;
+import com.pessimisticit.scarcity.resourcemodel.PostgresChangePublisher;
+import com.pessimisticit.scarcity.resourcemodel.PostgresChangeSubscriber;
+import com.pessimisticit.scarcity.resourcemodel.ResourceStore;
+import com.pessimisticit.scarcity.resourcemodel.TraceparentSource;
+import com.zaxxer.hikari.HikariDataSource;
+import io.micrometer.tracing.Tracer;
 import java.sql.DriverManager;
-
 import javax.sql.DataSource;
-
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
@@ -15,19 +24,6 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.jdbc.core.JdbcTemplate;
-
-import com.pessimisticit.scarcity.resourcemodel.ChangePublisher;
-import com.pessimisticit.scarcity.resourcemodel.ChangeSubscriber;
-import com.pessimisticit.scarcity.resourcemodel.JdbcResourceStore;
-import com.pessimisticit.scarcity.resourcemodel.ListenConnectionFactory;
-import com.pessimisticit.scarcity.resourcemodel.MicrometerTracing;
-import com.pessimisticit.scarcity.resourcemodel.PostgresChangePublisher;
-import com.pessimisticit.scarcity.resourcemodel.PostgresChangeSubscriber;
-import com.pessimisticit.scarcity.resourcemodel.ResourceStore;
-import com.pessimisticit.scarcity.resourcemodel.TraceparentSource;
-import com.zaxxer.hikari.HikariDataSource;
-
-import io.micrometer.tracing.Tracer;
 
 @AutoConfiguration(
         afterName = {"org.springframework.boot.jdbc.autoconfigure.JdbcTemplateAutoConfiguration",

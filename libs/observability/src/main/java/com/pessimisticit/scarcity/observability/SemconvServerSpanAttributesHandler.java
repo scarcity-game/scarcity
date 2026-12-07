@@ -1,10 +1,10 @@
 package com.pessimisticit.scarcity.observability;
 
-import org.springframework.http.server.observation.ServerRequestObservationContext;
-
 import io.micrometer.observation.Observation;
 import io.micrometer.observation.ObservationHandler;
 import io.micrometer.tracing.Span;
+import org.springframework.http.server.observation.ServerRequestObservationContext;
+
 
 /** {@link TypedSpanAttributes} on HTTP server spans: the response status and the local port. */
 public class SemconvServerSpanAttributesHandler implements ObservationHandler<ServerRequestObservationContext> {

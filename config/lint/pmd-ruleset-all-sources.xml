@@ -2,7 +2,7 @@
 <!--
   PMD rules for main AND test Java sources. pmd-ruleset.xml excludes
   src/test; rules that apply to tests too live here, in a ruleset without
-  that exclude-pattern. No baseline entries may be added for them.
+  that exclude-pattern. Entries need the human's OK; epic #615's rules were approved on 2026-12-06.
 -->
 <ruleset name="scarcity-all-sources"
     xmlns="http://pmd.sourceforge.net/ruleset/2.0.0"
@@ -11,6 +11,20 @@
   <description>Scarcity rules for main and test sources</description>
 
   <rule ref="category/java/codestyle.xml/UnnecessaryFullyQualifiedName"/>
+  <rule ref="category/java/bestpractices.xml/UnusedFormalParameter">
+    <properties>
+      <property name="checkAll" value="true"/>
+    </properties>
+  </rule>
+  <rule ref="category/java/bestpractices.xml/UnusedPrivateField"/>
+  <rule ref="category/java/bestpractices.xml/UnitTestShouldIncludeAssert">
+    <properties>
+      <property name="extraAssertMethodNames" value="andExpect,verify,verifyNoInteractions,verifyNoMoreInteractions,verifyComplete,expectNext,expectError,expectComplete,assertThrows,assertDoesNotThrow,await,untilAsserted,fail,rejected,planClear,entity,eventually,awaitSplitParts,crossableAndEndsInItsOuterCells"/>
+    </properties>
+  </rule>
+  <rule ref="category/java/bestpractices.xml/JUnitJupiterTestShouldBePackagePrivate"/>
+  <rule ref="category/java/bestpractices.xml/AvoidReassigningLoopVariables"/>
+  <rule ref="category/java/bestpractices.xml/UnusedAssignment"/>
   <rule name="NoFullyQualifiedClassName" language="java"
       message="Import ''{0}'' instead of writing its fully qualified name"
       class="net.sourceforge.pmd.lang.rule.xpath.XPathRule">
@@ -22,6 +36,43 @@
       <property name="xpath">
         <value><![CDATA[
 //ClassType[@PackageQualifier != '']
+        ]]></value>
+      </property>
+    </properties>
+  </rule>
+  <rule name="NestedTernary" language="java"
+      message="Split the nested conditional expression into an if or a named method"
+      class="net.sourceforge.pmd.lang.rule.xpath.XPathRule">
+    <description>A conditional expression (?:) whose condition or branch is
+      itself a conditional expression, directly or in parentheses, is hard to
+      read. A conditional inside a lambda body in a branch is not nested.</description>
+    <priority>3</priority>
+    <properties>
+      <property name="xpath">
+        <value><![CDATA[
+//ConditionalExpression[ConditionalExpression]
+        ]]></value>
+      </property>
+    </properties>
+  </rule>
+  <rule name="ArrayAsTuple" language="java"
+      message="Use a record or a small object instead of an array as a tuple"
+      class="net.sourceforge.pmd.lang.rule.xpath.XPathRule">
+    <description>An array of a primitive type or of Position holding one or
+      two elements (double[] best = {a, b}, new double[]{t0, t1}) is a
+      tuple: use a record or a small object with named parts. The values a
+      for-each loop runs over (for (int i : new int[] {1, 2})) are not a tuple.</description>
+    <priority>3</priority>
+    <properties>
+      <property name="xpath">
+        <value><![CDATA[
+(
+  //ArrayAllocation[not(parent::ForeachStatement)][ArrayType[@ArrayDepth = 1][PrimitiveType or ClassType[@SimpleName = 'Position']]]
+    /ArrayInitializer[count(*) = (1, 2)]
+|
+  //VariableDeclarator[parent::*/ArrayType[@ArrayDepth = 1][PrimitiveType or ClassType[@SimpleName = 'Position']]]
+    /ArrayInitializer[count(*) = (1, 2)]
+)
         ]]></value>
       </property>
     </properties>

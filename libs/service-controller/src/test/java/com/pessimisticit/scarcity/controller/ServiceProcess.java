@@ -15,7 +15,6 @@ import java.time.Duration;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.TimeUnit;
 
 /**
  * One of the repo's services, run from its jar in its own JVM (so services'
@@ -44,8 +43,11 @@ public final class ServiceProcess implements AutoCloseable {
         Map<String, String> all = new HashMap<>(env);
         all.put("SERVER_PORT", Integer.toString(port));
         all.put("MANAGEMENT_SERVER_PORT", Integer.toString(management));
+        // A short-lived test JVM: the C1 compiler alone and the serial collector spend less CPU booting
+        // (several services boot at once) and playing than the defaults do.
         ProcessBuilder builder = new ProcessBuilder(Path.of(System.getProperty("java.home"), "bin", "java").toString(),
-                "--sun-misc-unsafe-memory-access=allow", "-jar", jar.getAbsolutePath());
+                "--sun-misc-unsafe-memory-access=allow", "-XX:TieredStopAtLevel=1", "-XX:+UseSerialGC",
+                "-jar", jar.getAbsolutePath());
         builder.environment().putAll(all);
         builder.redirectErrorStream(true).redirectOutput(log.toFile());
         this.process = builder.start();
@@ -67,7 +69,7 @@ public final class ServiceProcess implements AutoCloseable {
             } catch (IOException notYet) {
                 // still starting
             }
-            Thread.sleep(250);
+            Thread.sleep(50);
         }
         throw new AssertionError(name + " not ready after " + STARTUP + ":\n" + tail());
     }
@@ -77,12 +79,10 @@ public final class ServiceProcess implements AutoCloseable {
         return name + ":\n" + String.join("\n", lines.subList(Math.max(0, lines.size() - 40), lines.size()));
     }
 
+    /** Kills the process: a test's service has nothing to drain, and a graceful stop takes seconds. */
     @Override
     public void close() throws InterruptedException {
-        process.destroy();
-        if (!process.waitFor(20, TimeUnit.SECONDS)) {
-            process.destroyForcibly();
-        }
+        process.destroyForcibly().waitFor();
     }
 
     private static int freePort() throws IOException {

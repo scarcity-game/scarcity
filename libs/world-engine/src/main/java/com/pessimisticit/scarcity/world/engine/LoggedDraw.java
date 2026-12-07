@@ -1,10 +1,10 @@
 package com.pessimisticit.scarcity.world.engine;
 
-import tools.jackson.databind.node.JsonNodeFactory;
-import tools.jackson.databind.node.ObjectNode;
 import com.pessimisticit.scarcity.world.model.Draw;
 import com.pessimisticit.scarcity.world.model.WorldJson;
 import java.util.Objects;
+import tools.jackson.databind.node.JsonNodeFactory;
+import tools.jackson.databind.node.ObjectNode;
 
 /** A draw in an effect entry's {@code draws}: the draw and what it was for ({@code "hit"}, {@code "damage"}). */
 public record LoggedDraw(String forWhat, Draw draw) {

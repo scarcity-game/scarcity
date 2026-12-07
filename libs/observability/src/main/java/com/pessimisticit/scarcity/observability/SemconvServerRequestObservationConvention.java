@@ -1,15 +1,13 @@
 package com.pessimisticit.scarcity.observability;
 
-import java.util.ArrayList;
-import java.util.List;
-
-import org.springframework.http.server.observation.DefaultServerRequestObservationConvention;
-import org.springframework.http.server.observation.ServerRequestObservationContext;
-
 import io.micrometer.common.KeyValue;
 import io.micrometer.common.KeyValues;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import java.util.ArrayList;
+import java.util.List;
+import org.springframework.http.server.observation.DefaultServerRequestObservationConvention;
+import org.springframework.http.server.observation.ServerRequestObservationContext;
 
 /**
  * HTTP server observations with OpenTelemetry semantic-convention span attributes.
@@ -26,7 +24,7 @@ import jakarta.servlet.http.HttpServletResponse;
  * {@code user_agent.original}. Micrometer's {@code http.url} is replaced by {@code url.path}.
  *
  * <p>Key-values are strings. The integer attributes ({@code http.response.status_code},
- * {@code server.port}) are set by {@link SemconvTypedSpanAttributesHandler}.
+ * {@code server.port}) are set by {@link SemconvServerSpanAttributesHandler}.
  *
  * <p>The span name is the semconv {@code "{METHOD} {route}"}, or just {@code "{METHOD}"}
  * without a matched route. The metric name stays {@link #getName()}.

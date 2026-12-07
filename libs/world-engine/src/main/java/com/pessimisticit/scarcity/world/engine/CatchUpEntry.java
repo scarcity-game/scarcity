@@ -1,8 +1,8 @@
 package com.pessimisticit.scarcity.world.engine;
 
+import com.pessimisticit.scarcity.world.model.rules.MessageType;
 import tools.jackson.databind.node.JsonNodeFactory;
 import tools.jackson.databind.node.ObjectNode;
-import com.pessimisticit.scarcity.world.model.rules.MessageType;
 
 /** The area's time moved from {@code from} to {@code to} with nothing happening (docs/log.md, "catch-up"). */
 public final class CatchUpEntry extends LogEntry {

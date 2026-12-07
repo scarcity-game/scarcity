@@ -4,9 +4,9 @@
 <!--
   Complexity and hygiene limits for all Java main sources (#105). The build
   fails on any violation. Existing code is baselined in
-  checkstyle-suppressions.xml: entries may be deleted, never added, without
-  the human's OK (root AGENTS.md, "Conventions"). A method over a limit gets
-  split, not suppressed.
+  checkstyle-suppressions.xml. Entries need the human's OK; epic #615's rules were approved on 2026-12-06.
+  A method over a limit gets split, not suppressed. The hygiene checks that
+  also cover tests live in checkstyle-all-sources.xml.
 -->
 <module name="Checker">
   <property name="severity" value="error"/>
@@ -19,9 +19,6 @@
 
   <module name="FileLength">
     <property name="max" value="500"/>
-  </module>
-  <module name="NewlineAtEndOfFile">
-    <property name="lineSeparator" value="lf"/>
   </module>
 
   <module name="TreeWalker">
@@ -38,7 +35,7 @@
       <property name="countEmpty" value="false"/>
     </module>
     <module name="ParameterNumber">
-      <property name="max" value="7"/>
+      <property name="max" value="5"/>
       <property name="ignoreOverriddenMethods" value="true"/>
       <property name="tokens" value="METHOD_DEF, CTOR_DEF"/>
     </module>
@@ -52,11 +49,15 @@
       <property name="max" value="3"/>
     </module>
 
+    <module name="AnonInnerLength">
+      <property name="max" value="15"/>
+    </module>
+
     <!-- hygiene -->
-    <module name="UnusedImports"/>
-    <module name="AvoidStarImport"/>
-    <module name="EmptyCatchBlock"/>
     <module name="MissingSwitchDefault"/>
-    <module name="EqualsHashCode"/>
+    <module name="VisibilityModifier">
+      <property name="packageAllowed" value="false"/>
+      <property name="protectedAllowed" value="false"/>
+    </module>
   </module>
 </module>
