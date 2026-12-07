@@ -49,6 +49,10 @@
       <property name="max" value="3"/>
     </module>
 
+    <module name="AnonInnerLength">
+      <property name="max" value="15"/>
+    </module>
+
     <!-- hygiene -->
     <module name="MissingSwitchDefault"/>
     <module name="VisibilityModifier">
