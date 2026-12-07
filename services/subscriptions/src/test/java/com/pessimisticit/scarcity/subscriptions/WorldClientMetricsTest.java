@@ -66,7 +66,7 @@ class WorldClientMetricsTest {
         worldClient.playableAreas("t");
 
         Set<String> uris = meterRegistry.find("http.client.requests").timers().stream()
-                .map(t -> t.getId().getTag("uri"))
+                .map(entry -> entry.getId().getTag("uri"))
                 .collect(Collectors.toSet());
         assertThat(uris).containsExactlyInAnyOrder(
                 "/api/world/resources/{id}/versions",
