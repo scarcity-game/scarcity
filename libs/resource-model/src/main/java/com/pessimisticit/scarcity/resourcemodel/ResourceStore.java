@@ -1,11 +1,10 @@
 package com.pessimisticit.scarcity.resourcemodel;
 
+import com.pessimisticit.scarcity.world.model.Resource;
+import com.pessimisticit.scarcity.world.model.ResourceKind;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-
-import com.pessimisticit.scarcity.world.model.Resource;
-import com.pessimisticit.scarcity.world.model.ResourceKind;
 import java.util.SortedMap;
 
 /**
