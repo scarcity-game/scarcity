@@ -48,6 +48,7 @@ export default tseslint.config(
     plugins: { unicorn },
     rules: {
       'unicorn/no-array-reduce': 'error',
+      'unicorn/no-array-callback-reference': 'error',
     },
   },
   {

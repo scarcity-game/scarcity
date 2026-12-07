@@ -8,6 +8,9 @@
     },
     "no-restricted-syntax": {
       "count": 3
+    },
+    "unicorn/no-array-callback-reference": {
+      "count": 2
     }
   },
   "screenshots/mock.ts": {
@@ -21,6 +24,9 @@
       "count": 5
     },
     "no-restricted-syntax": {
+      "count": 1
+    },
+    "unicorn/no-array-callback-reference": {
       "count": 1
     }
   },
@@ -79,6 +85,9 @@
     },
     "id-length": {
       "count": 3
+    },
+    "unicorn/no-array-callback-reference": {
+      "count": 1
     }
   },
   "src/components/GameTimeReadout.test.tsx": {
@@ -152,6 +161,9 @@
     },
     "no-restricted-syntax": {
       "count": 1
+    },
+    "unicorn/no-array-callback-reference": {
+      "count": 1
     }
   },
   "src/components/shapes.test.ts": {
@@ -162,6 +174,9 @@
   "src/components/shapes.ts": {
     "id-length": {
       "count": 6
+    },
+    "unicorn/no-array-callback-reference": {
+      "count": 1
     },
     "unicorn/no-array-reduce": {
       "count": 1
@@ -473,6 +488,9 @@
     },
     "no-restricted-syntax": {
       "count": 4
+    },
+    "unicorn/no-array-callback-reference": {
+      "count": 1
     }
   },
   "src/log/logIndex.test.ts": {
@@ -489,6 +507,9 @@
     },
     "id-length": {
       "count": 2
+    },
+    "unicorn/no-array-callback-reference": {
+      "count": 1
     }
   },
   "src/log/logStore.live.test.ts": {
@@ -744,6 +765,9 @@
     },
     "id-length": {
       "count": 3
+    },
+    "unicorn/no-array-callback-reference": {
+      "count": 2
     }
   },
   "src/tracing/sdk.ts": {
