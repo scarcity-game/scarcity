@@ -68,4 +68,18 @@
       </property>
     </properties>
   </rule>
+  <rule name="SwitchOnString" language="java"
+      message="Dispatch on a sealed type or an enum, not on a String"
+      class="net.sourceforge.pmd.lang.rule.xpath.XPathRule">
+    <description>A switch statement or expression whose selector is a String.
+      Dispatch on a sealed type or an enum instead (epic #615).</description>
+    <priority>3</priority>
+    <properties>
+      <property name="xpath">
+        <value><![CDATA[
+(//SwitchStatement | //SwitchExpression)[*[1][pmd-java:typeIs('java.lang.String')]]
+        ]]></value>
+      </property>
+    </properties>
+  </rule>
 </ruleset>
