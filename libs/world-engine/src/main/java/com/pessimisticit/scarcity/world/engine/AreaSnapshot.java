@@ -73,9 +73,9 @@ public record AreaSnapshot(Area area, List<Entity> entities, SortedMap<String, L
 
     /** An action that ends before the area's time would make time run backwards. */
     private static void checkPending(Entity e, double time) {
-        ActionInProgress a = e.actionInProgress();
-        if (a != null && a.end() < time) {
-            throw new IllegalArgumentException("entities: " + e.id() + ": action ends at " + a.end()
+        ActionInProgress actionInProgress = e.actionInProgress();
+        if (actionInProgress != null && actionInProgress.end() < time) {
+            throw new IllegalArgumentException("entities: " + e.id() + ": action ends at " + actionInProgress.end()
                     + ", before the area's time " + time);
         }
     }
