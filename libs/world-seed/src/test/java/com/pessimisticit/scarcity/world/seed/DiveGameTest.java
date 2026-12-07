@@ -49,7 +49,7 @@ class DiveGameTest extends DbTest {
         assertThat(area.depth()).isZero();
         assertThat(area.time()).isZero();
         assertThat(area.activeEntity().entity()).isEqualTo(WorldIds.DIVER);
-        assertThat(area.pending()).extracting(t -> t.entity()).containsExactly(WorldIds.DIVE_MOUSE);
+        assertThat(area.pending()).extracting(entry -> entry.entity()).containsExactly(WorldIds.DIVE_MOUSE);
 
         assertThat(get(WorldIds.DIVE_STAIRS_UP)).isInstanceOf(Stairs.class);
         assertThat(((Stairs) get(WorldIds.DIVE_STAIRS_DOWN)).to()).isNull();
