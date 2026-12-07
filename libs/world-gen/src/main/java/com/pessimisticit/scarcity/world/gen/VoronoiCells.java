@@ -86,9 +86,9 @@ final class VoronoiCells {
         Position site = sites.get(i);
         LongStream.Builder keys = LongStream.builder();
         grid.near(site.x(), site.y(), site.x(), site.y(), outer * (1 + 1e-6), j -> {
-            float d = (float) site.distanceTo(sites.get(j));
-            if (j != i && d > inner && d <= outer) {
-                keys.add(((long) Float.floatToIntBits(d) << 32) | j);
+            float distance = (float) site.distanceTo(sites.get(j));
+            if (j != i && distance > inner && distance <= outer) {
+                keys.add(((long) Float.floatToIntBits(distance) << 32) | j);
             }
         });
         long[] sorted = keys.build().toArray();
@@ -117,17 +117,17 @@ final class VoronoiCells {
         double limit = (nx * (site.x() + other.x()) + ny * (site.y() + other.y())) / 2.0;
         List<Corner> out = new ArrayList<>(polygon.size() + 1);
         for (int k = 0; k < polygon.size(); k++) {
-            Corner a = polygon.get(k);
-            Corner b = polygon.get((k + 1) % polygon.size());
-            double sa = nx * a.at().x() + ny * a.at().y() - limit;
-            double sb = nx * b.at().x() + ny * b.at().y() - limit;
+            Corner cornerA = polygon.get(k);
+            Corner cornerB = polygon.get((k + 1) % polygon.size());
+            double sa = nx * cornerA.at().x() + ny * cornerA.at().y() - limit;
+            double sb = nx * cornerB.at().x() + ny * cornerB.at().y() - limit;
             if (sa <= 0.0) {
-                out.add(a);
+                out.add(cornerA);
             }
             if ((sa < 0.0 && sb > 0.0) || (sa > 0.0 && sb < 0.0)) {
-                double t = sa / (sa - sb);
-                Position at = new Position(a.at().x() + t * (b.at().x() - a.at().x()), a.at().y() + t * (b.at().y() - a.at().y()));
-                out.add(new Corner(at, a.lineTo(b), j));
+                double tParam = sa / (sa - sb);
+                Position at = new Position(cornerA.at().x() + tParam * (cornerB.at().x() - cornerA.at().x()), cornerA.at().y() + tParam * (cornerB.at().y() - cornerA.at().y()));
+                out.add(new Corner(at, cornerA.lineTo(cornerB), j));
             }
         }
         return out;
@@ -139,12 +139,12 @@ final class VoronoiCells {
         double cx = 0.0;
         double cy = 0.0;
         for (int k = 0; k < polygon.size(); k++) {
-            Position a = polygon.get(k);
-            Position b = polygon.get((k + 1) % polygon.size());
-            double cross = a.x() * b.y() - b.x() * a.y();
+            Position posA = polygon.get(k);
+            Position posB = polygon.get((k + 1) % polygon.size());
+            double cross = posA.x() * posB.y() - posB.x() * posA.y();
             twiceArea += cross;
-            cx += cross * (a.x() + b.x());
-            cy += cross * (a.y() + b.y());
+            cx += cross * (posA.x() + posB.x());
+            cy += cross * (posA.y() + posB.y());
         }
         if (!(twiceArea > 1e-12)) {
             return new Position(polygon.stream().mapToDouble(Position::x).average().orElse(0.0),
