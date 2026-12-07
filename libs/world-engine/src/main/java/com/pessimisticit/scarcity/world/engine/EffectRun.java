@@ -1,6 +1,5 @@
 package com.pessimisticit.scarcity.world.engine;
 
-import tools.jackson.databind.node.ObjectNode;
 import com.pessimisticit.scarcity.world.model.ActionInProgress;
 import com.pessimisticit.scarcity.world.model.ActionSpec;
 import com.pessimisticit.scarcity.world.model.Area;
@@ -21,7 +20,7 @@ import java.util.Set;
 import java.util.SortedMap;
 import java.util.function.UnaryOperator;
 import java.util.random.RandomGenerator;
-
+import tools.jackson.databind.node.ObjectNode;
 /**
  * What one effect does, collected for its log entry: the changes (each
  * with the state right after this effect), draws, result, the actions it
