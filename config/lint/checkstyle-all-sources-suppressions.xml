@@ -576,7 +576,6 @@
   <suppress files="services[\\/]auth[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]auth[\\/]Golden\.java$" checks="LambdaParameterName"/>
   <suppress files="services[\\/]auth[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]auth[\\/]observability[\\/]EcsLoggingIntegrationTest\.java$" checks="LambdaParameterName"/>
   <suppress files="services[\\/]auth[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]auth[\\/]observability[\\/]ObservabilityIntegrationTest\.java$" checks="LambdaParameterName"/>
-  <suppress files="services[\\/]auth[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]auth[\\/]user[\\/]AuthServiceAuditTest\.java$" checks="LambdaParameterName"/>
   <suppress files="services[\\/]auth[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]auth[\\/]user[\\/]CredentialsPolicyTest\.java$" checks="LambdaParameterName"/>
   <suppress files="services[\\/]brawler[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]brawler[\\/]Quarry\.java$" checks="LambdaParameterName"/>
   <suppress files="services[\\/]brawler[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]brawler[\\/]ChoicesTest\.java$" checks="LambdaParameterName"/>
