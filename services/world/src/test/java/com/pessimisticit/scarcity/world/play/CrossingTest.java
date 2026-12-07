@@ -34,7 +34,7 @@ class CrossingTest extends WorldTest {
         insertHero();
         Entity hero = entity(HERO).withActions(List.of("step", "wait", "traverse"));
         Entity stairs = Stairs.down("stairs").withPosition(new Position(2.5, 2.0));
-        tx.executeWithoutResult(s -> {
+        tx.executeWithoutResult(entry -> {
             store.update(hero);
             store.create(stairs.withId(STAIRS), WorldIds.AREA);
         });
@@ -51,7 +51,7 @@ class CrossingTest extends WorldTest {
     /** The level's mouse, played by microbe. */
     private String mouseIn(String areaId) {
         return store.children(areaId, ResourceKind.ENTITY, 0, 50).items()
-                .stream().filter(e -> ((Entity) e).prototype().equals("mouse")).findFirst().orElseThrow().id();
+                .stream().filter(cell -> ((Entity) cell).prototype().equals("mouse")).findFirst().orElseThrow().id();
     }
 
     private void mouseWaits(String mouse) throws Exception {
@@ -95,8 +95,8 @@ class CrossingTest extends WorldTest {
         var items = store.children(below, ResourceKind.ENTITY, 0, 50).items();
         assertThat(items).as("the placeholder is gone").noneMatch(Placeholder.class::isInstance);
         assertThat(items).as("stairs up and down").filteredOn(Stairs.class::isInstance).hasSize(2);
-        assertThat(items).as("a mouse").anyMatch(e -> ((Entity) e).prototype().equals("mouse"));
-        assertThat(items).as("generated walls").filteredOn(e -> ((Entity) e).prototype().equals("wall"))
+        assertThat(items).as("a mouse").anyMatch(cell -> ((Entity) cell).prototype().equals("mouse"));
+        assertThat(items).as("generated walls").filteredOn(cell -> ((Entity) cell).prototype().equals("wall"))
                 .hasSizeGreaterThan(4);
         assertThat(store.children(below, ResourceKind.CELL, 0, 50).total())
                 .as("the level's cells (#353)").isGreaterThan(4);
@@ -198,11 +198,11 @@ class CrossingTest extends WorldTest {
         // The level's batches come on its own channel (#378), which nobody could LISTEN on before the level was
         // made: its reload is seen by the notice every subscriber gets, and the chain by the level's log head.
         long deadline = System.currentTimeMillis() + 10_000;
-        while (notices.stream().noneMatch(n -> n.area().equals(below)) && System.currentTimeMillis() < deadline) {
+        while (notices.stream().noneMatch(entry -> entry.area().equals(below)) && System.currentTimeMillis() < deadline) {
             Thread.sleep(20);
         }
-        assertThat(notices).filteredOn(n -> n.area().equals(below)).as("the reload's notice")
-                .singleElement().satisfies(n -> assertThat(n.mustRead()).isTrue());
+        assertThat(notices).filteredOn(entry -> entry.area().equals(below)).as("the reload's notice")
+                .singleElement().satisfies(entry -> assertThat(entry.mustRead()).isTrue());
         long reloadSeq = jdbc.queryForObject("SELECT last_seq FROM area_log_head WHERE area_id = ?", Long.class,
                 below);
         subscriber.listen(below).get(10, TimeUnit.SECONDS);
@@ -211,7 +211,7 @@ class CrossingTest extends WorldTest {
         List<ChangeBatch> ofBelow = new ArrayList<>();
         deadline = System.currentTimeMillis() + 10_000;
         while (ofBelow.isEmpty() && System.currentTimeMillis() < deadline) {
-            BATCHES.stream().filter(b -> b.area().equals(below)).forEach(ofBelow::add);
+            BATCHES.stream().filter(batch -> batch.area().equals(below)).forEach(ofBelow::add);
             Thread.sleep(20);
         }
 
