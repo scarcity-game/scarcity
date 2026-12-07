@@ -448,7 +448,6 @@
   <suppress files="libs[\\/]service\-controller[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]controller[\\/]Chooser\.java$" checks="LambdaParameterName"/>
   <suppress files="libs[\\/]service\-controller[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]controller[\\/]Player\.java$" checks="LambdaParameterName"/>
   <suppress files="libs[\\/]service\-controller[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]controller[\\/]TurnEndpoint\.java$" checks="LambdaParameterName"/>
-  <suppress files="libs[\\/]service\-controller[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]controller[\\/]CapturedLogs\.java$" checks="LambdaParameterName"/>
   <suppress files="libs[\\/]service\-controller[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]controller[\\/]PlayerTest\.java$" checks="LambdaParameterName"/>
   <suppress files="libs[\\/]service\-controller[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]controller[\\/]ServiceTokenTest\.java$" checks="LambdaParameterName"/>
   <suppress files="libs[\\/]service\-controller[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]controller[\\/]StubSubscriptions\.java$" checks="LambdaParameterName"/>
