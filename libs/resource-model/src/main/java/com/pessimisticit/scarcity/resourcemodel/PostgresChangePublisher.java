@@ -38,43 +38,43 @@ public class PostgresChangePublisher implements ChangePublisher {
 
     @Override
     public void publish(ChangeBatch batch) {
-        ChangeBatch b = batch;
-        if (b.traceparent() == null && traceparentSource != null) {
-            b = b.withTraceparent(traceparentSource.current());
+        ChangeBatch batchParam = batch;
+        if (batchParam.traceparent() == null && traceparentSource != null) {
+            batchParam = batchParam.withTraceparent(traceparentSource.current());
         }
-        if (!b.reloading() && b.changes().isEmpty()) {
+        if (!batchParam.reloading() && batchParam.changes().isEmpty()) {
             return;
         }
-        sendBatch(b);
-        TurnNotice notice = TurnNotice.of(b);
+        sendBatch(batchParam);
+        TurnNotice notice = TurnNotice.of(batchParam);
         if (notice != null) {
             send(Channels.TURNS, json(notice));
         }
     }
 
-    private void sendBatch(ChangeBatch b) {
-        String channel = Channels.area(b.area());
-        if (b.reloading()) {
-            send(channel, json(b));
+    private void sendBatch(ChangeBatch batch) {
+        String channel = Channels.area(batch.area());
+        if (batch.reloading()) {
+            send(channel, json(batch));
             return;
         }
-        List<List<ChangeBatch.Change>> parts = split(b);
+        List<List<ChangeBatch.Change>> parts = split(batch);
         if (parts.size() == 1) {
-            send(channel, json(b.withChanges(parts.getFirst())));
+            send(channel, json(batch.withChanges(parts.getFirst())));
             return;
         }
         for (int i = 0; i < parts.size(); i++) {
-            send(channel, json(b.part(parts.get(i), i + 1, parts.size())));
+            send(channel, json(batch.part(parts.get(i), i + 1, parts.size())));
         }
     }
 
-    private static List<List<ChangeBatch.Change>> split(ChangeBatch b) {
+    private static List<List<ChangeBatch.Change>> split(ChangeBatch batch) {
         int limit = MAX_PAYLOAD_BYTES - PART_KEYS_BYTES;
-        int base = bytes(b.part(List.of(), 1, 1));
+        int base = bytes(batch.part(List.of(), 1, 1));
         List<List<ChangeBatch.Change>> parts = new ArrayList<>();
         List<ChangeBatch.Change> current = new ArrayList<>();
         int used = base;
-        for (ChangeBatch.Change c : b.changes()) {
+        for (ChangeBatch.Change c : batch.changes()) {
             ChangeBatch.Change fitted = fit(c, limit - base);
             int cs = bytes(fitted) + 1; // + comma
             if (!current.isEmpty() && used + cs > limit) {
@@ -89,21 +89,21 @@ public class PostgresChangePublisher implements ChangePublisher {
         return parts;
     }
 
-    private static ChangeBatch.Change fit(ChangeBatch.Change c, int room) {
-        if (bytes(c) <= room) {
-            return c;
+    private static ChangeBatch.Change fit(ChangeBatch.Change change, int room) {
+        if (bytes(change) <= room) {
+            return change;
         }
-        LOG.warn("change {} v{} too large for one notification; sent as a stub", c.id(), c.version());
-        return c.stub();
+        LOG.warn("change {} v{} too large for one notification; sent as a stub", change.id(), change.version());
+        return change.stub();
     }
 
-    private static int bytes(Object o) {
-        return json(o).getBytes(StandardCharsets.UTF_8).length;
+    private static int bytes(Object object) {
+        return json(object).getBytes(StandardCharsets.UTF_8).length;
     }
 
-    private static String json(Object o) {
+    private static String json(Object object) {
         try {
-            return Json.MAPPER.writeValueAsString(o);
+            return Json.MAPPER.writeValueAsString(object);
         } catch (JacksonException e) {
             throw new IllegalArgumentException("batch not serialisable", e);
         }
