@@ -80,9 +80,9 @@ class AreaChannelsTest extends AbstractDbTest {
                 .put("kind", "service").put("principal", "orbital");
         tx.executeWithoutResult(s -> publisher.publish(batch(area, List.of(
                 change("entity:1", 2, null), change(area, ResourceKind.AREA, 5, up, null)), 9L, null)));
-        TurnNotice n = noticeFor(area);
-        assertThat(n.mustRead()).isFalse();
-        assertThat(n.controller().path("principal").asText()).isEqualTo("orbital");
+        TurnNotice notice = noticeFor(area);
+        assertThat(notice.mustRead()).isFalse();
+        assertThat(notice.controller().path("principal").asText()).isEqualTo("orbital");
     }
 
     @Test
@@ -100,9 +100,9 @@ class AreaChannelsTest extends AbstractDbTest {
         tx.executeWithoutResult(s -> publisher.publish(ChangeBatch.reload(marker, 1L, null)));
         long deadline = System.currentTimeMillis() + 10_000;
         while (System.currentTimeMillis() < deadline) {
-            TurnNotice n = notices.poll(200, TimeUnit.MILLISECONDS);
-            assertThat(n == null || !area.equals(n.area())).isTrue();
-            if (n != null && marker.equals(n.area())) {
+            TurnNotice notice = notices.poll(200, TimeUnit.MILLISECONDS);
+            assertThat(notice == null || !area.equals(notice.area())).isTrue();
+            if (notice != null && marker.equals(notice.area())) {
                 return;
             }
         }
@@ -110,19 +110,19 @@ class AreaChannelsTest extends AbstractDbTest {
     }
 
     private PostgresChangeSubscriber postgres() throws Exception {
-        var f = subscriber.getClass().getDeclaredField("postgresChangeSubscriber");
-        f.setAccessible(true);
-        return (PostgresChangeSubscriber) f.get(subscriber);
+        var field = subscriber.getClass().getDeclaredField("postgresChangeSubscriber");
+        field.setAccessible(true);
+        return (PostgresChangeSubscriber) field.get(subscriber);
     }
 
     private List<String> areasUntil(String area) throws InterruptedException {
         List<String> seen = new ArrayList<>();
         long deadline = System.currentTimeMillis() + 10_000;
         while (System.currentTimeMillis() < deadline) {
-            ChangeBatch b = received.poll(200, TimeUnit.MILLISECONDS);
-            if (b != null) {
-                seen.add(b.area());
-                if (area.equals(b.area())) {
+            ChangeBatch batch = received.poll(200, TimeUnit.MILLISECONDS);
+            if (batch != null) {
+                seen.add(batch.area());
+                if (area.equals(batch.area())) {
                     return seen;
                 }
             }
@@ -133,9 +133,9 @@ class AreaChannelsTest extends AbstractDbTest {
     private TurnNotice noticeFor(String area) throws InterruptedException {
         long deadline = System.currentTimeMillis() + 10_000;
         while (System.currentTimeMillis() < deadline) {
-            TurnNotice n = notices.poll(200, TimeUnit.MILLISECONDS);
-            if (n != null && area.equals(n.area())) {
-                return n;
+            TurnNotice notice = notices.poll(200, TimeUnit.MILLISECONDS);
+            if (notice != null && area.equals(notice.area())) {
+                return notice;
             }
         }
         throw new AssertionError("no notice for " + area);
