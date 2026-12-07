@@ -114,7 +114,6 @@
   <suppress files="services[\\/]world[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]intelligence[\\/]TurnDispatchTest\.java$" checks="CustomImportOrder"/>
   <suppress files="services[\\/]world[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]levels[\\/]LogApiTest\.java$" checks="CustomImportOrder"/>
   <suppress files="services[\\/]world[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]play[\\/]CrossingTest\.java$" checks="CustomImportOrder"/>
-  <suppress files="services[\\/]world[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]play[\\/]IntentApiTest\.java$" checks="CustomImportOrder"/>
   <suppress files="libs[\\/]observability[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]observability[\\/]HttpSemconv\.java$" checks="IllegalIdentifierName"/>
   <suppress files="libs[\\/]observability[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]observability[\\/]SemconvClientRequestObservationConvention\.java$" checks="IllegalIdentifierName"/>
   <suppress files="libs[\\/]observability[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]observability[\\/]SemconvQueryObservationConvention\.java$" checks="IllegalIdentifierName"/>
