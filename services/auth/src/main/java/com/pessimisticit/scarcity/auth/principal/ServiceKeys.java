@@ -53,9 +53,9 @@ final class ServiceKeys {
         }
         List<Entry> entries = new ArrayList<>();
         try (DirectoryStream<Path> files = Files.newDirectoryStream(path)) {
-            for (Path file : files) {
-                read(file).ifPresent(e -> add(entries, e));
-            }
+                for (Path file : files) {
+                    read(file).ifPresent(entry -> add(entries, entry));
+                }
         } catch (IOException e) {
             throw new UncheckedIOException("cannot read auth.service-token.keys-dir", e);
         }
