@@ -73,7 +73,7 @@ class ChoicesTest {
     private Choice.Situation situation(Entity self) {
         if (current == null) {
             Map<String, Entity> entities = new LinkedHashMap<>();
-            world.entities(StubWorld.AREA).forEach(e -> entities.put(e.id(), e));
+            world.entities(StubWorld.AREA).forEach(entry -> entities.put(entry.id(), entry));
             entities.put(self.id(), self);
             AreaView view = AreaView.of(StubWorld.AREA, new Area(StubWorld.AREA, 0.0), entities);
             current = new Choice.Situation(turn(), self, view);
@@ -82,7 +82,7 @@ class ChoicesTest {
     }
 
     private List<String> open(Entity self) {
-        return choices.stream().filter(c -> c.plan(situation(self)).feasible()).map(Choice::name).toList();
+        return choices.stream().filter(client -> client.plan(situation(self)).feasible()).map(Choice::name).toList();
     }
 
     @Test
