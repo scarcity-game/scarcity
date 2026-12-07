@@ -100,7 +100,7 @@ public final class MazeGenerator implements Generator {
         for (int k = 0; k < chambers.size(); k++) {
             BitSet core = chambers.core(k);
             core.and(open);
-            core.stream().boxed().max(Comparator.comparingDouble(c -> clearance[c])).ifPresent(roomiest::set);
+            core.stream().boxed().max(Comparator.comparingDouble(chamber -> clearance[chamber])).ifPresent(roomiest::set);
         }
         return roomiest;
     }
@@ -136,7 +136,7 @@ public final class MazeGenerator implements Generator {
         stack.push(start);
         while (!stack.isEmpty()) {
             int current = stack.peek();
-            List<Integer> next = chambers.neighbours(current).stream().filter(k -> !visited.get(k)).toList();
+            List<Integer> next = chambers.neighbours(current).stream().filter(chamber -> !visited.get(chamber)).toList();
             if (next.isEmpty()) {
                 stack.pop();
                 continue;
