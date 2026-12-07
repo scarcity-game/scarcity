@@ -73,7 +73,7 @@ class FreshSeedTest extends DbTest {
     void twoInstancesSeedingAtOnceSeedOnce() throws Exception {
         CountDownLatch go = new CountDownLatch(1);
         List<CompletableFuture<Boolean>> runs = List.of(1, 2).stream()
-                .map(i -> CompletableFuture.supplyAsync(() -> {
+                .map(iteration -> CompletableFuture.supplyAsync(() -> {
                     awaitQuietly(go);
                     return seeder().seed();
                 }))
