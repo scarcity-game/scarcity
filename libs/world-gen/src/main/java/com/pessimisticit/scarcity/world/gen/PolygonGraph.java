@@ -95,10 +95,10 @@ class PolygonGraph implements CellGraph {
     }
 
     private static boolean onSide(List<Position> edge, Position lower, Position upper) {
-        Position a = edge.get(0);
-        Position b = edge.get(1);
-        boolean onX = a.x() == b.x() && (a.x() == lower.x() || a.x() == upper.x());
-        boolean onY = a.y() == b.y() && (a.y() == lower.y() || a.y() == upper.y());
+        Position first = edge.get(0);
+        Position second = edge.get(1);
+        boolean onX = first.x() == second.x() && (first.x() == lower.x() || first.x() == upper.x());
+        boolean onY = first.y() == second.y() && (first.y() == lower.y() || first.y() == upper.y());
         return onX || onY;
     }
 
@@ -134,10 +134,10 @@ class PolygonGraph implements CellGraph {
     private static List<List<Position>> edges(List<Position> polygon) {
         List<List<Position>> edges = new ArrayList<>(polygon.size());
         for (int k = 0; k < polygon.size(); k++) {
-            Position a = polygon.get(k);
-            Position b = polygon.get((k + 1) % polygon.size());
-            boolean aFirst = a.x() < b.x() || (a.x() == b.x() && a.y() < b.y());
-            edges.add(aFirst ? List.of(a, b) : List.of(b, a));
+            Position current = polygon.get(k);
+            Position next = polygon.get((k + 1) % polygon.size());
+            boolean aFirst = current.x() < next.x() || (current.x() == next.x() && current.y() < next.y());
+            edges.add(aFirst ? List.of(current, next) : List.of(next, current));
         }
         return edges;
     }
