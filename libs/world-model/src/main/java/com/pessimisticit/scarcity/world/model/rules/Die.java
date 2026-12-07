@@ -65,7 +65,7 @@ public final class Die implements Effect<Die.Params> {
             return;
         }
         String corpse = ctx.create(ctx.areaId(), Corpse.of(creature));
-        Double wait = Ageing.of(Corpse.FRESH).map(a -> Age.start(ctx, corpse, a)).orElse(null);
+        Double wait = Ageing.of(Corpse.FRESH).map(age -> Age.start(ctx, corpse, age)).orElse(null);
         ctx.result(new Result(corpse, wait));
     }
 }
