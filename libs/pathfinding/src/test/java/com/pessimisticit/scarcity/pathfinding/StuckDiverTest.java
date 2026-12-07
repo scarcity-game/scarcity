@@ -38,8 +38,8 @@ class StuckDiverTest {
     @Test
     void followingTheWayAlwaysTakesTheDiverToTheStairsWithoutRevisitingAPoint() {
         List<Position> starts = new ArrayList<>(List.of(A, B));
-        area.cells().values().stream().filter(c -> c.kind().open()).map(Cell::position)
-                .filter(p -> p.distanceTo(area.stairs()) > 0.5).forEach(starts::add);
+        area.cells().values().stream().filter(entry -> entry.kind().open()).map(Cell::position)
+                .filter(position -> position.distanceTo(area.stairs()) > 0.5).forEach(starts::add);
         int walked = 0;
         for (Position start : starts) {
             if (area.path(start).isPresent()) {
