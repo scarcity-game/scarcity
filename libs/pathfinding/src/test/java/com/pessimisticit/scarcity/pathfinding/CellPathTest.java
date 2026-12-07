@@ -48,7 +48,7 @@ class CellPathTest {
         }
         entities.put(DIVER, diverAt(layout.up().x(), layout.up().y()));
         Map<String, Cell> cells = new HashMap<>();
-        layout.cells().forEach(c -> cells.put(c.id(), c));
+        layout.cells().forEach(cell -> cells.put(cell.id(), cell));
         return AreaView.of(AREA, new Area("level", 0.0), entities, cells);
     }
 
@@ -187,7 +187,7 @@ class CellPathTest {
         double mb = (threads.getCurrentThreadAllocatedBytes() - bytes) / 1e6 / runs;
         System.out.printf("large voronoi: %d cells, %d entities, %.1f ms and %.1f MB allocated per plan, "
                 + "%d cells expanded, %d legs mended, %s%n", view.cells().size(), view.entities().size(), ms, mb,
-                plan.expanded(), plan.mended(), plan.path().map(p -> p.size() + " waypoints").orElse("no path"));
+                plan.expanded(), plan.mended(), plan.path().map(path -> path.size() + " waypoints").orElse("no path"));
 
         assertThat(ms).isLessThan(2000.0);
         if (plan.path().isPresent()) {

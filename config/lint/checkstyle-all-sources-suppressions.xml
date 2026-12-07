@@ -429,7 +429,6 @@
   <suppress files="libs[\\/]pathfinding[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]pathfinding[\\/]Probe\.java$" checks="LambdaParameterName"/>
   <suppress files="libs[\\/]pathfinding[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]pathfinding[\\/]VisibilityGraph\.java$" checks="LambdaParameterName"/>
   <suppress files="libs[\\/]pathfinding[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]pathfinding[\\/]AreaFixture\.java$" checks="LambdaParameterName"/>
-  <suppress files="libs[\\/]pathfinding[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]pathfinding[\\/]CellPathTest\.java$" checks="LambdaParameterName"/>
   <suppress files="libs[\\/]pathfinding[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]pathfinding[\\/]Grid\.java$" checks="LambdaParameterName"/>
   <suppress files="libs[\\/]pathfinding[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]pathfinding[\\/]PathfinderTest\.java$" checks="LambdaParameterName"/>
   <suppress files="libs[\\/]pathfinding[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]pathfinding[\\/]StuckDiverTest\.java$" checks="LambdaParameterName"/>
