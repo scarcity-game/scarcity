@@ -44,6 +44,6 @@ final class Ledger {
     }
 
     List<LogEntry> finish(Function<String, Long> version) {
-        return entries.stream().map(e -> e.withVersions(version)).toList();
+        return entries.stream().map(entry -> entry.withVersions(version)).toList();
     }
 }
