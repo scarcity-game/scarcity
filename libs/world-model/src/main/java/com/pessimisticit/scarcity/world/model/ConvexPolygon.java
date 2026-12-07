@@ -1,7 +1,7 @@
 package com.pessimisticit.scarcity.world.model;
 
-import java.util.HashSet;
 import com.pessimisticit.scarcity.world.model.mesh.Plane;
+import java.util.HashSet;
 import java.util.List;
 
 /**
