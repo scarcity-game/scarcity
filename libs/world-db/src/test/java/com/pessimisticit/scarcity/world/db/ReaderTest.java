@@ -21,7 +21,7 @@ class ReaderTest extends DbTest {
 
     private static List<Long> seqs(JsonNode page) {
         List<Long> out = new ArrayList<>();
-        page.get("entries").forEach(e -> out.add(e.get("seq").asLong()));
+        page.get("entries").forEach(entry -> out.add(entry.get("seq").asLong()));
         return out;
     }
 
@@ -45,7 +45,7 @@ class ReaderTest extends DbTest {
         advance(room.area, room.waitFor(1.0), new ScriptedRandom(), T0);
         advance(room.area, room.waitFor(1.0), new ScriptedRandom(), T0);
         JsonNode intents = areaLogReader.read(room.area, 0, 10, "intent");
-        assertThat(intents.get("entries")).hasSize(2).allMatch(e -> e.get("kind").asText().equals("intent"));
+        assertThat(intents.get("entries")).hasSize(2).allMatch(entry -> entry.get("kind").asText().equals("intent"));
     }
 
     @Test
