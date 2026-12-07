@@ -1,7 +1,7 @@
 package com.pessimisticit.scarcity.world.engine;
 
-import tools.jackson.databind.node.ObjectNode;
 import com.pessimisticit.scarcity.world.model.rules.MessageType;
+import tools.jackson.databind.node.ObjectNode;
 
 /** The queue written without an intent (docs/log.md, "queue"); it changes no entity. */
 public final class QueueEntry extends LogEntry {
