@@ -111,9 +111,9 @@ final class Chambers {
     private static double area(List<Position> polygon) {
         double twice = 0.0;
         for (int i = 0; i < polygon.size(); i++) {
-            Position a = polygon.get(i);
-            Position b = polygon.get((i + 1) % polygon.size());
-            twice += a.x() * b.y() - b.x() * a.y();
+            Position firstVertex = polygon.get(i);
+            Position nextVertex = polygon.get((i + 1) % polygon.size());
+            twice += firstVertex.x() * nextVertex.y() - nextVertex.x() * firstVertex.y();
         }
         return Math.abs(twice) / 2;
     }
@@ -125,8 +125,8 @@ final class Chambers {
                 .toList();
         List<Integer> seeds = new ArrayList<>();
         for (int c : order) {
-            Position p = graph.centroid(c);
-            if (seeds.stream().allMatch(s -> graph.centroid(s).distanceTo(p) >= spacing)) {
+            Position centroid = graph.centroid(c);
+            if (seeds.stream().allMatch(s -> graph.centroid(s).distanceTo(centroid) >= spacing)) {
                 seeds.add(c);
             }
         }
