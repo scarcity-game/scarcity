@@ -37,4 +37,19 @@
       </property>
     </properties>
   </rule>
+  <rule name="NestedTernary" language="java"
+      message="Split the nested conditional expression into an if or a named method"
+      class="net.sourceforge.pmd.lang.rule.xpath.XPathRule">
+    <description>A conditional expression (?:) whose condition or branch is
+      itself a conditional expression, directly or in parentheses, is hard to
+      read. A conditional inside a lambda body in a branch is not nested.</description>
+    <priority>3</priority>
+    <properties>
+      <property name="xpath">
+        <value><![CDATA[
+//ConditionalExpression[ConditionalExpression]
+        ]]></value>
+      </property>
+    </properties>
+  </rule>
 </ruleset>
