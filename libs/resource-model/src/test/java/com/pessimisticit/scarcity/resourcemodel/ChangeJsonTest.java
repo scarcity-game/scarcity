@@ -58,9 +58,9 @@ class ChangeJsonTest {
 
     @Test
     void sameNumberWrittenDifferentlyIsNoChange() {
-        ObjectNode a = Json.MAPPER.createObjectNode().put("time", 3);
-        ObjectNode b = Json.MAPPER.createObjectNode().put("time", 3.0);
-        assertThat(a.get("time").equals(Change::compareNodes, b.get("time"))).isTrue();
+        ObjectNode nodeA = Json.MAPPER.createObjectNode().put("time", 3);
+        ObjectNode nodeB = Json.MAPPER.createObjectNode().put("time", 3.0);
+        assertThat(nodeA.get("time").equals(Change::compareNodes, nodeB.get("time"))).isTrue();
     }
 
     @Test
