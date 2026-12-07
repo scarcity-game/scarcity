@@ -1,8 +1,6 @@
 package com.pessimisticit.scarcity.world.db;
 
 import com.pessimisticit.scarcity.world.engine.LogEntry;
-import tools.jackson.databind.node.JsonNodeFactory;
-import tools.jackson.databind.node.ObjectNode;
 import java.sql.Array;
 import java.sql.PreparedStatement;
 import java.sql.Timestamp;
@@ -14,6 +12,11 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import org.springframework.jdbc.core.JdbcTemplate;
+import tools.jackson.databind.node.JsonNodeFactory;
+import tools.jackson.databind.node.ObjectNode;
+
+
+
 
 /** The writes to {@code area_log} and {@code area_log_head}, inside the caller's transaction. */
 final class LogTable {
