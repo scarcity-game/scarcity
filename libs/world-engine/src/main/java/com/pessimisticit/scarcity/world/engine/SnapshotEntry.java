@@ -33,7 +33,7 @@ public final class SnapshotEntry extends LogEntry {
                 snapshot.area(), null));
         snapshot.entities().stream()
                 .sorted(Comparator.comparing(Entity::id))
-                .forEach(e -> changes.add(new LogChange(e.id(), "entity", LogChange.Op.SNAPSHOT, e.version(), e, null)));
+                .forEach(entry -> changes.add(new LogChange(entry.id(), "entity", LogChange.Op.SNAPSHOT, entry.version(), entry, null)));
         snapshot.items().forEach((holder, items) -> items.forEach(item -> changes.add(
                 new LogChange(item.id(), "item", LogChange.Op.SNAPSHOT, item.version(), item, holder))));
         snapshot.cells().values().forEach(cell -> changes.add(
