@@ -53,9 +53,9 @@ final class Erosion {
     Opening opening(int from, int link) {
         Set<Integer> near = near(from, graph.to[link]);
         for (double clearance : clearances) {
-            Opening o = opening(link, near, clearance);
-            if (o != null) {
-                return o;
+            Opening opening = opening(link, near, clearance);
+            if (opening != null) {
+                return opening;
             }
         }
         // Not even that clear anywhere: the search let it through on its width, so the middle.
@@ -80,10 +80,10 @@ final class Erosion {
         if (free[1] < free[0]) {
             return null;
         }
-        Position l = Geometry.toward(left, right, free[0]);
-        Position r = Geometry.toward(left, right, free[1]);
-        return new Opening(l, r, corner(free[0] > 0.0, l, blocked, by, free[0], 1, clearance),
-                corner(free[1] < length, r, blocked, by, free[1], 0, clearance), clearance);
+        Position leftEnd = Geometry.toward(left, right, free[0]);
+        Position rightEnd = Geometry.toward(left, right, free[1]);
+        return new Opening(leftEnd, rightEnd, corner(free[0] > 0.0, leftEnd, blocked, by, free[0], 1, clearance),
+                corner(free[1] < length, rightEnd, blocked, by, free[1], 0, clearance), clearance);
     }
 
     /** The solid polygons touching a vertex of either cell, ascending. */
