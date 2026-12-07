@@ -20,7 +20,7 @@ class CredentialsPolicyTest {
             "émile", "名前です", "a@b", "tab\tx", "abc\n", "ab😀"})
     void invalidUsernames(String username) {
         assertThat(CredentialsPolicy.checkUsername(username)).isNotEmpty()
-                .allMatch(e -> e.field().equals("username"));
+                .allMatch(entry -> entry.field().equals("username"));
     }
 
     @Test
@@ -44,7 +44,7 @@ class CredentialsPolicyTest {
         assertThat(CredentialsPolicy.checkPassword("a".repeat(72))).isEmpty();
         assertThat(CredentialsPolicy.checkPassword("a".repeat(73)))
                 .singleElement()
-                .satisfies(e -> assertThat(e.message()).contains("72 bytes"));
+                .satisfies(entry -> assertThat(entry.message()).contains("72 bytes"));
         // 24 x 3-byte chars = 72 bytes: ok. 25 = 75 bytes: rejected although only 25 characters.
         assertThat(CredentialsPolicy.checkPassword("€".repeat(24))).isEmpty();
         assertThat(CredentialsPolicy.checkPassword("€".repeat(25))).isNotEmpty();
