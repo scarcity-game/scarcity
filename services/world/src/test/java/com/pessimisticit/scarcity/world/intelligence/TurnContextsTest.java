@@ -35,8 +35,8 @@ class TurnContextsTest {
 
     /** Floor at x 0..1 and wall at x 1..2; the mouse at (0.5, 0.5), a mouse and blood beside it, a mouse 10 m off. */
     private final List<Cell> cells = cells();
-    private final Cell floor = cells.stream().filter(c -> c.kind() == Cell.Kind.FLOOR).findFirst().orElseThrow();
-    private final Cell wallCell = cells.stream().filter(c -> c.kind() == Cell.Kind.WALL).findFirst().orElseThrow();
+    private final Cell floor = cells.stream().filter(cell -> cell.kind() == Cell.Kind.FLOOR).findFirst().orElseThrow();
+    private final Cell wallCell = cells.stream().filter(cell -> cell.kind() == Cell.Kind.WALL).findFirst().orElseThrow();
     private final AreaSnapshot snapshot = snapshot();
 
     @Test
@@ -63,7 +63,7 @@ class TurnContextsTest {
     void inAnAdvanceAnEntityItMadeIsSentWithItsIdAndFirstVersion() {
         // As an advance holds the area: the mouse a den just made has no id or version on it.
         Map<String, Entity> entities = new TreeMap<>();
-        snapshot.entities().forEach(e -> entities.put(e.id(), e));
+        snapshot.entities().forEach(entity -> entities.put(entity.id(), entity));
         String made = "entity:00000000-0000-4000-8000-0000000000a5";
         entities.put(made, mouse(new Position(0.55, 0.5)));
         Map<String, Cell> byId = new TreeMap<>(snapshot.cells());
@@ -71,7 +71,7 @@ class TurnContextsTest {
 
         TurnRequest r = TurnContexts.of(view, MOUSE, 3.0, service(0.2), Factions.standard()).orElseThrow();
         assertThat(r.entities()).extracting(Entity::id).containsExactlyInAnyOrder(NEAR, made);
-        Entity seen = r.entities().stream().filter(e -> e.id().equals(made)).findFirst().orElseThrow();
+        Entity seen = r.entities().stream().filter(entity -> entity.id().equals(made)).findFirst().orElseThrow();
         assertThat(seen.version()).isEqualTo(TurnContexts.FIRST_VERSION);
 
         TurnRequest own = TurnContexts.of(view, made, 3.0, service(0.2), Factions.standard()).orElseThrow();
@@ -107,7 +107,7 @@ class TurnContextsTest {
                 stored(Prototypes.get("blood").withPosition(new Position(0.55, 0.5)), BLOOD),
                 stored(Materials.get("granite").wall(wallCell), WALL));
         Map<String, Cell> byId = new TreeMap<>();
-        cells.forEach(c -> byId.put(c.id(), c));
+        cells.forEach(cell -> byId.put(cell.id(), cell));
         Area area = (Area) new Area("test", 3.0).withId(AREA);
         return new AreaSnapshot(area, entities, new TreeMap<>(), Map.of(), new TreeMap<>(byId));
     }
@@ -126,6 +126,6 @@ class TurnContextsTest {
                 new CellMesh.Piece(List.of(new Position(0, 0), new Position(1, 0), new Position(1, 1), new Position(0, 1)), true),
                 new CellMesh.Piece(List.of(new Position(1, 0), new Position(2, 0), new Position(2, 1), new Position(1, 1)), false)),
                 () -> Ids.newId(ResourceKind.CELL, rng));
-        return mesh.cells().stream().map(c -> (Cell) c.withVersion(1)).toList();
+        return mesh.cells().stream().map(cell -> (Cell) cell.withVersion(1)).toList();
     }
 }

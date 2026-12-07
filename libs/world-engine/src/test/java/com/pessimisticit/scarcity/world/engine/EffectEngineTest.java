@@ -181,15 +181,15 @@ class EffectEngineTest {
 
         EffectEntry damage = Entries.as(r.log().get(2), EffectEntry.class);
         assertThat(damage.loggedEffect().type()).isEqualTo("damage");
-        assertThat(damage.changes()).singleElement().satisfies(c -> {
-            assertThat(c.id()).isEqualTo(RAT);
-            Entity hit = (Entity) c.state();
+        assertThat(damage.changes()).singleElement().satisfies(change -> {
+            assertThat(change.id()).isEqualTo(RAT);
+            Entity hit = (Entity) change.state();
             assertThat(hit.hp()).isEqualTo(4.0);
             assertThat(hit.actionInProgress().type()).isEqualTo("wait");
             assertThat(hit.actionInProgress().end()).isEqualTo(11.0);
         });
         assertThat(Entries.of(r.log(), ActionEndEntry.class, RAT))
-                .noneMatch(e -> e.time() == 11.0 && e.actionInProgress().seq() == null);
+                .noneMatch(logEntry -> logEntry.time() == 11.0 && logEntry.actionInProgress().seq() == null);
     }
 
     @Test
@@ -205,8 +205,8 @@ class EffectEngineTest {
         assertThat(interrupted.time()).isEqualTo(10.0);
         assertThat(interrupted.actionInProgress().type()).isEqualTo("wait");
         assertThat(r.log()).as("the interrupted wait never ends; the behaviour starts the next one at once")
-                .filteredOn(e -> e.kind() == Kind.ACTION_START && RAT.equals(e.resource()))
-                .first().satisfies(e -> assertThat(e.time()).isEqualTo(10.0));
+                .filteredOn(logEntry -> logEntry.kind() == Kind.ACTION_START && RAT.equals(logEntry.resource()))
+                .first().satisfies(logEntry -> assertThat(logEntry.time()).isEqualTo(10.0));
     }
 
     @Test
@@ -218,8 +218,8 @@ class EffectEngineTest {
         AdvanceResult r = advance(store, "strike", RAT);
 
         assertThat(Entries.as(r.log().get(2), EffectEntry.class).actedUpon()).containsExactly(new EffectEntry.ActedUpon(RAT, false));
-        assertThat(r.log()).noneMatch(e -> e.kind() == Kind.ACTION_INTERRUPTED);
-        assertThat(r.log()).anyMatch(e -> e.kind() == Kind.ACTION_END && RAT.equals(e.resource()));
+        assertThat(r.log()).noneMatch(logEntry -> logEntry.kind() == Kind.ACTION_INTERRUPTED);
+        assertThat(r.log()).anyMatch(logEntry -> logEntry.kind() == Kind.ACTION_END && RAT.equals(logEntry.resource()));
     }
 
     @Test
@@ -234,7 +234,7 @@ class EffectEngineTest {
         assertThat(cancelled.cause()).isEqualTo(destroy.seq());
         assertThat(cancelled.resource()).isEqualTo(RAT);
         assertThat(cancelled.actionInProgress().end()).isEqualTo(11.0);
-        assertThat(r.log()).noneMatch(e -> e.kind() == Kind.ACTION_END && RAT.equals(e.resource()));
+        assertThat(r.log()).noneMatch(logEntry -> logEntry.kind() == Kind.ACTION_END && RAT.equals(logEntry.resource()));
         assertThat(r.destroyed()).containsExactly(RAT);
         assertThat(store.has(RAT)).isFalse();
     }
@@ -246,14 +246,14 @@ class EffectEngineTest {
 
         EffectEntry damage = Entries.as(r.log().get(2), EffectEntry.class);
         assertThat(damage.loggedEffect().type()).isEqualTo("damage");
-        assertThat(damage.changes()).singleElement().satisfies(c -> {
-            assertThat(c.id()).isEqualTo(PILLAR);
-            assertThat(c.version()).isNull();
-            assertThat(((Entity) c.state()).hp()).isEqualTo(99.0);
+        assertThat(damage.changes()).singleElement().satisfies(change -> {
+            assertThat(change.id()).isEqualTo(PILLAR);
+            assertThat(change.version()).isNull();
+            assertThat(((Entity) change.state()).hp()).isEqualTo(99.0);
         });
         assertThat(r.log().get(3).changes()).containsExactly(LogChange.destroyed(PILLAR));
         assertThat(r.write(PILLAR)).contains(new Write(PILLAR, Write.Op.DESTROYED, null, null));
-        assertThat(r.log()).noneMatch(e -> e.kind() == Kind.ACTION_CANCELLED);
+        assertThat(r.log()).noneMatch(logEntry -> logEntry.kind() == Kind.ACTION_CANCELLED);
     }
 
     @Test
@@ -263,22 +263,22 @@ class EffectEngineTest {
 
         String created = r.created().getFirst();
         LogEntry create = r.log().get(2);
-        assertThat(create.changes()).singleElement().satisfies(c -> {
-            assertThat(c.op()).isEqualTo(LogChange.Op.CREATED);
-            assertThat(c.version()).isEqualTo(1L);
-            assertThat(c.parent()).isEqualTo(AREA);
+        assertThat(create.changes()).singleElement().satisfies(change -> {
+            assertThat(change.op()).isEqualTo(LogChange.Op.CREATED);
+            assertThat(change.version()).isEqualTo(1L);
+            assertThat(change.parent()).isEqualTo(AREA);
         });
         LogEntry start = r.log().get(3);
         assertThat(start.resource()).isEqualTo(created);
         assertThat(start.cause()).isEqualTo(create.seq());
-        LogEntry end = r.log().stream().filter(e -> e.kind() == Kind.ACTION_END && created.equals(e.resource()))
+        LogEntry end = r.log().stream().filter(logEntry -> logEntry.kind() == Kind.ACTION_END && created.equals(logEntry.resource()))
                 .findFirst().orElseThrow();
         assertThat(end.time()).isEqualTo(10.5);
         assertThat(end.root()).isEqualTo(r.log().getFirst().seq());
-        assertThat(r.write(created)).hasValueSatisfying(w -> {
-            assertThat(w.op()).isEqualTo(Write.Op.CREATED);
-            assertThat(w.version()).isEqualTo(1L);
-            assertThat(w.entity().idle()).isTrue();
+        assertThat(r.write(created)).hasValueSatisfying(write -> {
+            assertThat(write.op()).isEqualTo(Write.Op.CREATED);
+            assertThat(write.version()).isEqualTo(1L);
+            assertThat(write.entity().idle()).isTrue();
         });
         assertThat(created).startsWith("entity:");
     }

@@ -39,10 +39,10 @@ class TracingTest extends AbstractDbTest {
         Span producer = tracer.nextSpan().name("producer").start();
         try (RawListener raw = new RawListener(area);
                 Tracer.SpanInScope ignored = tracer.withSpan(producer)) {
-            tx.executeWithoutResult(s -> pub.publish(batch(area,
+            tx.executeWithoutResult(_ -> pub.publish(batch(area,
                     List.of(change("entity:1", 2, null)), null)));
             String expected = "00-" + producer.context().traceId() + "-" + producer.context().spanId() + "-01";
-            List<String> payloads = raw.collect(l -> l.stream().anyMatch(p -> p.contains(area)));
+            List<String> payloads = raw.collect(batch -> batch.stream().anyMatch(payload -> payload.contains(area)));
             ChangeBatch got = Json.MAPPER.readValue(payloads.get(0), ChangeBatch.class);
             assertThat(got.traceparent()).isEqualTo(expected);
 

@@ -239,7 +239,7 @@ class PlayerTest {
 
         assertThat(outcome).isEqualTo(Outcome.STALE);
         assertThat(stubWorld.worldRequests().stream()
-                .filter(r -> r.path().equals("/api/world/resources/" + StubWorld.AREA))).isEmpty();
+                .filter(request -> request.path().equals("/api/world/resources/" + StubWorld.AREA))).isEmpty();
     }
 
     @Test

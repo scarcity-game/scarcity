@@ -30,15 +30,15 @@ public final class CapturedLogs implements AutoCloseable {
 
     /** Each event as "LEVEL logger message" plus its stack trace. */
     public List<String> lines() {
-        return events().stream().map(e -> e.getLevel() + " " + e.getLoggerName() + " " + e.getFormattedMessage()
-                + (e.getThrowableProxy() == null ? "" : "\n" + ThrowableProxyUtil.asString(e.getThrowableProxy())))
+        return events().stream().map(event -> event.getLevel() + " " + event.getLoggerName() + " " + event.getFormattedMessage()
+                + (event.getThrowableProxy() == null ? "" : "\n" + ThrowableProxyUtil.asString(event.getThrowableProxy())))
                 .toList();
     }
 
     /** The messages at {@code level} logged by the calling thread (a cached Spring context's loop may log too). */
     public List<String> at(Level level) {
         String thread = Thread.currentThread().getName();
-        return events().stream().filter(e -> e.getLevel() == level && e.getThreadName().equals(thread))
+        return events().stream().filter(event -> event.getLevel() == level && event.getThreadName().equals(thread))
                 .map(ILoggingEvent::getFormattedMessage).toList();
     }
 

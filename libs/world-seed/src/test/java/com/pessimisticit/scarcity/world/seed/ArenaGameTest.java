@@ -88,13 +88,13 @@ class ArenaGameTest {
     @Test
     void theRoomIsFloorInsideARingOfBedrockWalls() {
         ArenaGame.Arena arena = make(4);
-        List<Cell> floor = arena.cells().stream().filter(c -> c.kind() == Cell.Kind.FLOOR).toList();
-        List<Cell> wallCells = arena.cells().stream().filter(c -> c.kind() == Cell.Kind.WALL).toList();
-        assertThat(arena.cells()).allMatch(c -> c.id().startsWith("cell:"));
+        List<Cell> floor = arena.cells().stream().filter(cell -> cell.kind() == Cell.Kind.FLOOR).toList();
+        List<Cell> wallCells = arena.cells().stream().filter(cell -> cell.kind() == Cell.Kind.WALL).toList();
+        assertThat(arena.cells()).allMatch(cell -> cell.id().startsWith("cell:"));
         assertThat(floor.size()).isGreaterThan(5 * wallCells.size());
-        assertThat(arena.walls()).hasSize(wallCells.size()).allMatch(w -> "bedrock wall".equals(w.name()));
+        assertThat(arena.walls()).hasSize(wallCells.size()).allMatch(wall -> "bedrock wall".equals(wall.name()));
         Position m = ArenaGame.MIDDLE;
-        assertThat(wallCells).allMatch(c -> Math.hypot(c.position().x() - m.x(), c.position().y() - m.y())
+        assertThat(wallCells).allMatch(cell -> Math.hypot(cell.position().x() - m.x(), cell.position().y() - m.y())
                 > ArenaGame.INRADIUS - 2 * ArenaGame.CELL_SIDE);
     }
 
@@ -103,11 +103,11 @@ class ArenaGameTest {
         for (long seed = 0; seed < 5; seed++) {
             ArenaGame.Arena arena = ArenaGame.make(options("{\"dens\":[{\"prototype\":\"goblin\",\"count\":4},"
                     + "{\"prototype\":\"wild-dog\",\"count\":4}]}"), OWNER, new SplittableRandom(seed), "abc123");
-            List<Cell> wallCells = arena.cells().stream().filter(c -> c.kind() == Cell.Kind.WALL).toList();
+            List<Cell> wallCells = arena.cells().stream().filter(cell -> cell.kind() == Cell.Kind.WALL).toList();
             for (Entity e : Stream.concat(Stream.of(arena.spectator()), arena.dens().stream()).toList()) {
                 Position p = e.position();
-                assertThat(wallCells).as("seed %d", seed).allMatch(c -> c.polygon().stream()
-                        .allMatch(v -> Math.hypot(v.x() - p.x(), v.y() - p.y()) >= ArenaGame.DEN_MARGIN));
+                assertThat(wallCells).as("seed %d", seed).allMatch(cell -> cell.polygon().stream()
+                        .allMatch(vertex -> Math.hypot(vertex.x() - p.x(), vertex.y() - p.y()) >= ArenaGame.DEN_MARGIN));
             }
         }
     }
@@ -133,7 +133,7 @@ class ArenaGameTest {
         assertThat(factions).containsOnlyKeys("goblin", "beast");
         assertThat(factions.get("goblin").hostileTo()).containsExactly("beast");
         assertThat(factions.get("beast").hostileTo()).containsExactly("goblin");
-        assertThat(factions.values()).noneMatch(f -> f.hostileTo().contains(Factions.PLAYER));
+        assertThat(factions.values()).noneMatch(faction -> faction.hostileTo().contains(Factions.PLAYER));
     }
 
     @Test
@@ -155,7 +155,7 @@ class ArenaGameTest {
 
     @Test
     void everyArenaMobFights() {
-        assertThat(ArenaGame.MOBS).allMatch(p -> Prototypes.get(p).actions().contains("strike"));
+        assertThat(ArenaGame.MOBS).allMatch(prototype -> Prototypes.get(prototype).actions().contains("strike"));
     }
 
     @Test

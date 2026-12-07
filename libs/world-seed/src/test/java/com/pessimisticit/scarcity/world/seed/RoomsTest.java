@@ -68,8 +68,8 @@ class RoomsTest {
     }
 
     private static boolean covered(List<Entity> walls, double x, double y) {
-        return walls.stream().anyMatch(w -> {
-            List<Position> p = w.polygon();
+        return walls.stream().anyMatch(wall -> {
+            List<Position> p = wall.polygon();
             return x >= p.get(0).x() && x <= p.get(1).x() && y >= p.get(0).y() && y <= p.get(2).y();
         });
     }

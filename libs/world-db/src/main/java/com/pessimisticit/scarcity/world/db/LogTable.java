@@ -40,16 +40,16 @@ final class LogTable {
         Timestamp ts = Timestamp.from(wallTime);
         long advance = entries.getFirst().seq();
         jdbc.batchUpdate("INSERT INTO area_log (area_id, seq, game_time, wall_time, kind, cause, root, resource, body) "
-                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?::jsonb)", entries, entries.size(), (ps, e) -> {
+                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?::jsonb)", entries, entries.size(), (ps, logEntry) -> {
                     ps.setString(1, areaId);
-                    ps.setLong(2, e.seq());
-                    ps.setDouble(3, e.time());
+                    ps.setLong(2, logEntry.seq());
+                    ps.setDouble(3, logEntry.time());
                     ps.setTimestamp(4, ts);
-                    ps.setString(5, e.kind().wire());
-                    ps.setObject(6, e.cause(), Types.BIGINT);
-                    ps.setLong(7, e.root());
-                    ps.setString(8, e.resource());
-                    ps.setString(9, body(advance, e).toString());
+                    ps.setString(5, logEntry.kind().wire());
+                    ps.setObject(6, logEntry.cause(), Types.BIGINT);
+                    ps.setLong(7, logEntry.root());
+                    ps.setString(8, logEntry.resource());
+                    ps.setString(9, body(advance, logEntry).toString());
                 });
     }
 

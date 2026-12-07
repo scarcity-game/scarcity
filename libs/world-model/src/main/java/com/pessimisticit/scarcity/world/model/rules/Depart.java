@@ -63,7 +63,7 @@ public final class Depart implements Effect<Depart.Params> {
             toArea = Ids.newId(ResourceKind.AREA, ctx.random());
             String linkedStairs = toStairs;
             String linkedArea = toArea;
-            ctx.update(params.stairs(), s -> ((Stairs) s).withTo(linkedStairs, linkedArea));
+            ctx.update(params.stairs(), entity -> ((Stairs) entity).withTo(linkedStairs, linkedArea));
         }
         ctx.destroy(params.entity());
         ctx.depart(new Departure(traveller, params.stairs(), toStairs, toArea, made));

@@ -66,15 +66,15 @@ final class CellEdit {
     }
 
     private static Optional<String> wallOf(EffectContext ctx, String cellId) {
-        return ctx.entities().entrySet().stream().filter(e -> cellId.equals(e.getValue().cell())).map(Map.Entry::getKey)
+        return ctx.entities().entrySet().stream().filter(entry -> cellId.equals(entry.getValue().cell())).map(Map.Entry::getKey)
                 .findFirst();
     }
 
     /** The material of the first wall (by id) that has one, else granite. */
     private static Material levelMaterial(EffectContext ctx) {
         return ctx.entities().values().stream()
-                .filter(e -> e.cell() != null && e.material() != null)
-                .map(e -> Materials.get(e.material()))
+                .filter(entity -> entity.cell() != null && entity.material() != null)
+                .map(entity -> Materials.get(entity.material()))
                 .findFirst()
                 .orElseGet(() -> Materials.get(DEFAULT_MATERIAL));
     }

@@ -111,7 +111,7 @@ public final class Bleed implements Effect<Bleed.Params> {
                 Draws.VARIATION).value();
         BloodColor color = creature.bloodColor().orElseThrow();
         String blood = ctx.create(ctx.areaId(), Stain.at(Stain.BLOOD, color, spray.at(), radius, spray.direction(), spray.wall()));
-        double lasts = Ageing.of(Stain.BLOOD).map(a -> Age.start(ctx, blood, a)).orElse(0.0);
+        double lasts = Ageing.of(Stain.BLOOD).map(ageing -> Age.start(ctx, blood, ageing)).orElse(0.0);
         ctx.result(new Splatter(threshold, gap, blood, spray.wall(), spray.at(), lasts));
     }
 

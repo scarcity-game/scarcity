@@ -66,7 +66,7 @@ public final class AreaRepository {
      */
     public AreaSnapshot load(String areaId) {
         Area area = resourceStore.get(areaId).filter(Area.class::isInstance).map(Area.class::cast)
-                .map(a -> a.<Area>withChildren(null))
+                .map(stored -> stored.<Area>withChildren(null))
                 .orElseThrow(() -> new ResourceNotFoundException(areaId));
         List<Entity> entities = entities(areaId);
         return new AreaSnapshot(area, entities, items(areaId), logTable.roots(areaId, actionSeqs(entities)), cells(areaId));
@@ -74,20 +74,20 @@ public final class AreaRepository {
 
     private SortedMap<String, Cell> cells(String areaId) {
         SortedMap<String, Cell> cells = new TreeMap<>();
-        children(areaId, ResourceKind.CELL).forEach(r -> cells.put(r.id(), (Cell) r));
+        children(areaId, ResourceKind.CELL).forEach(resource -> cells.put(resource.id(), (Cell) resource));
         return cells;
     }
 
     private SortedMap<String, List<Item>> items(String areaId) {
         SortedMap<String, List<Item>> items = new TreeMap<>();
         resourceStore.inArea(areaId, ResourceKind.ITEM).forEach((holder, list) ->
-                items.put(holder, list.stream().map(r -> ((Item) r).<Item>withChildren(null)).toList()));
+                items.put(holder, list.stream().map(resource -> ((Item) resource).<Item>withChildren(null)).toList()));
         return items;
     }
 
     private List<Entity> entities(String areaId) {
         List<Entity> entities = new ArrayList<>();
-        children(areaId, ResourceKind.ENTITY).forEach(e -> entities.add(((Entity) e).withChildren(null)));
+        children(areaId, ResourceKind.ENTITY).forEach(resource -> entities.add(((Entity) resource).withChildren(null)));
         return entities;
     }
 

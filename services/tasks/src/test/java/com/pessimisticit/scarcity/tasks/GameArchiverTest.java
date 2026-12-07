@@ -42,7 +42,7 @@ class GameArchiverTest extends TasksDbTest {
     private Made game(String controller) {
         String game = Ids.newId(ResourceKind.GAME);
         List<String> areas = List.of(Ids.newId(ResourceKind.AREA), Ids.newId(ResourceKind.AREA));
-        tx.executeWithoutResult(s -> {
+        tx.executeWithoutResult(_ -> {
             store.create(new Game("g").withId(game), null);
             areas.forEach(area -> store.create(new Area("room", 0.0).withId(area), game));
         });
@@ -69,7 +69,7 @@ class GameArchiverTest extends TasksDbTest {
 
     /** Closes the game {@code ago} in the past. */
     private void closedFor(Made made, Duration ago) {
-        tx.executeWithoutResult(s -> store.update(read(made.game()).closed(ClosedBecause.WON, Instant.now().minus(ago))));
+        tx.executeWithoutResult(_ -> store.update(read(made.game()).closed(ClosedBecause.WON, Instant.now().minus(ago))));
     }
 
     private Game read(String id) {
@@ -132,7 +132,7 @@ class GameArchiverTest extends TasksDbTest {
         // As a run cut short by its budget leaves it: archived, its areas still there.
         Made made = game(SERVICE);
         closedFor(made, Duration.ofMinutes(1));
-        tx.executeWithoutResult(s -> store.update(read(made.game()).archived(Instant.now())));
+        tx.executeWithoutResult(_ -> store.update(read(made.game()).archived(Instant.now())));
 
         assertThat(gameArchiver.run()).isEqualTo(new Task.Outcome(2, 0));
         assertGone(made);

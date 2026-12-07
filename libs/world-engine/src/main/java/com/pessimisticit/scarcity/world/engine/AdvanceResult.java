@@ -52,10 +52,10 @@ public record AdvanceResult(
     }
 
     public Optional<Write> write(String id) {
-        return writes.stream().filter(w -> w.id().equals(id)).findFirst();
+        return writes.stream().filter(write -> write.id().equals(id)).findFirst();
     }
 
     private List<String> ids(Write.Op op) {
-        return writes.stream().filter(w -> w.op() == op && !w.item()).map(Write::id).toList();
+        return writes.stream().filter(write -> write.op() == op && !write.item()).map(Write::id).toList();
     }
 }

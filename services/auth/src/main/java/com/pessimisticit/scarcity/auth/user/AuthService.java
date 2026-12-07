@@ -115,7 +115,7 @@ public class AuthService {
             throw new InvalidTokenException(true);
         }
         return tokenService.verify(bearerToken)
-                .flatMap(t -> userRepository.findById(t.userId()))
+                .flatMap(verifiedToken -> userRepository.findById(verifiedToken.userId()))
                 .orElseThrow(() -> new InvalidTokenException(false));
     }
 }

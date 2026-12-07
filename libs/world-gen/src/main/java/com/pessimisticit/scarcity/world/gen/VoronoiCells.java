@@ -85,10 +85,10 @@ final class VoronoiCells {
     private static long[] band(List<Position> sites, int i, PolygonGrid grid, double inner, double outer) {
         Position site = sites.get(i);
         LongStream.Builder keys = LongStream.builder();
-        grid.near(site.x(), site.y(), site.x(), site.y(), outer * (1 + 1e-6), j -> {
-            float d = (float) site.distanceTo(sites.get(j));
-            if (j != i && d > inner && d <= outer) {
-                keys.add(((long) Float.floatToIntBits(d) << 32) | j);
+        grid.near(site.x(), site.y(), site.x(), site.y(), outer * (1 + 1e-6), other -> {
+            float d = (float) site.distanceTo(sites.get(other));
+            if (other != i && d > inner && d <= outer) {
+                keys.add(((long) Float.floatToIntBits(d) << 32) | other);
             }
         });
         long[] sorted = keys.build().toArray();

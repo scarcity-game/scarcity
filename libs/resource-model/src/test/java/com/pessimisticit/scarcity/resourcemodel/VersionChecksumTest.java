@@ -23,7 +23,7 @@ class VersionChecksumTest {
         assertThat(cases.size()).isGreaterThan(4);
         for (JsonNode c : cases) {
             Map<String, Long> versions = new LinkedHashMap<>();
-            c.get("versions").properties().forEach(e -> versions.put(e.getKey(), e.getValue().asLong()));
+            c.get("versions").properties().forEach(entry -> versions.put(entry.getKey(), entry.getValue().asLong()));
             assertThat(VersionChecksum.hex(VersionChecksum.of(versions))).as(c.get("name").asString())
                     .isEqualTo(c.get("checksum").asString());
         }

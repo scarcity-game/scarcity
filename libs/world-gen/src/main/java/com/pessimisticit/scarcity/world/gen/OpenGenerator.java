@@ -45,10 +45,10 @@ public final class OpenGenerator implements Generator {
                     + " joined cells, two are needed");
         }
         int up = roomy.stream().reduce(roomy.getFirst(),
-                (best, c) -> navigation.clearance(c) > navigation.clearance(best) ? c : best);
+                (best, cell) -> navigation.clearance(cell) > navigation.clearance(best) ? cell : best);
         int[] steps = WorldGen.steps(graph, open, up);
-        int down = roomy.stream().reduce(up, (best, c) -> steps[c] > steps[best] ? c : best);
-        List<Integer> spawns = roomy.stream().filter(c -> c != up && c != down).toList();
+        int down = roomy.stream().reduce(up, (best, cell) -> steps[cell] > steps[best] ? cell : best);
+        List<Integer> spawns = roomy.stream().filter(cell -> cell != up && cell != down).toList();
         return new Plan(open, up, down, spawns);
     }
 }

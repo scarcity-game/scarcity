@@ -25,7 +25,7 @@ class MaterialsTest {
         assertThat(all).hasSizeBetween(5, 20);
         assertThat(all.stream().map(Material::name).distinct()).hasSameSizeAs(all);
         // Grams per cubic metre, from pine (0.5 t/m3) to iron (7.87 t/m3).
-        assertThat(all).allSatisfy(m -> assertThat(m.density()).isBetween(400_000.0, 8_000_000.0));
+        assertThat(all).allSatisfy(material -> assertThat(material.density()).isBetween(400_000.0, 8_000_000.0));
         assertThat(Materials.get("granite").density()).isEqualTo(2_700_000.0);
         assertThat(Materials.get("steel").density()).isEqualTo(7_850_000.0);
     }
@@ -133,7 +133,7 @@ class MaterialsTest {
                 .isEqualTo(MaterialPatterns.draw(42L).patterns());
         assertThat(a.materialPatterns().keySet())
                 .containsExactlyElementsOf(Materials.all().stream().filter(Material::drawable).map(Material::name).toList());
-        a.materialPatterns().forEach((m, p) -> assertThat(Materials.get(m).patterns()).contains(p));
+        a.materialPatterns().forEach((material, pattern) -> assertThat(Materials.get(material).patterns()).contains(pattern));
         assertThat(a.materialPatterns()).containsEntry("oak", "timber").containsEntry("pine", "timber");
         assertThat(a.remade()).isFalse();
 
@@ -148,8 +148,8 @@ class MaterialsTest {
 
         assertThat(draws).containsKey("game.pattern.granite").doesNotContainKeys("game.pattern.brick",
                 "game.pattern.oak", "game.pattern.pine");
-        assertThat(draws).hasSize((int) Materials.all().stream().filter(m -> m.patterns().size() > 1).count());
-        assertThat(draws.values()).allSatisfy(d -> assertThat(d).isInstanceOf(Draw.Uniform.class));
+        assertThat(draws).hasSize((int) Materials.all().stream().filter(material -> material.patterns().size() > 1).count());
+        assertThat(draws.values()).allSatisfy(draw -> assertThat(draw).isInstanceOf(Draw.Uniform.class));
     }
 
     @Test

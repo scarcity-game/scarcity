@@ -64,7 +64,7 @@ class TurnDispatch {
      */
     Outcome run(TurnOutbox.Due due) {
         Optional<TurnRequest> request = spans.in("world.intelligence.context",
-                () -> readOnly.execute(s -> request(due)));
+                () -> readOnly.execute(_ -> request(due)));
         if (request == null || request.isEmpty()) {
             return Outcome.STALE;
         }

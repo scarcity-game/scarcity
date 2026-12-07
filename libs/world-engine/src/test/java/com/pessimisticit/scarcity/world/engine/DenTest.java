@@ -32,12 +32,12 @@ class DenTest {
         AdvanceResult r = store.advance(Room.intent(Room.waitFor(7.0)), random);
 
         List<EffectEntry> effects = Entries.of(r.log(), EffectEntry.class);
-        assertThat(effects).extracting(e -> e.loggedEffect().type())
+        assertThat(effects).extracting(effectEntry -> effectEntry.loggedEffect().type())
                 .containsExactly("spawn-wait", "spawn-make", "create", "spawn-wait");
-        assertThat(effects).as("no spawn draw is logged").allMatch(e -> e.draws().isEmpty());
+        assertThat(effects).as("no spawn draw is logged").allMatch(effectEntry -> effectEntry.draws().isEmpty());
         assertThat(effects.get(0).result().get("interval").asDouble()).isEqualTo(3.0);
 
-        List<Entity> mobs = store.entities().values().stream().filter(e -> DEN.equals(e.spawner())).toList();
+        List<Entity> mobs = store.entities().values().stream().filter(entity -> DEN.equals(entity.spawner())).toList();
         assertThat(mobs).hasSize(1);
         assertThat(mobs.get(0).controller()).isEqualTo(new Controller.Service("brawler"));
         assertThat(mobs.get(0).position().distanceTo(new Position(2.0, 4.0))).isGreaterThan(0.5);

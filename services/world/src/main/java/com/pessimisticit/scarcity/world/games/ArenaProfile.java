@@ -34,9 +34,9 @@ class ArenaProfile implements GameProfile {
 
     @Override
     public Options options() {
-        List<Mob> mobs = ArenaGame.MOBS.stream().map(p -> {
-            Entity prototype = Prototypes.get(p);
-            return new Mob(p, prototype.name(), prototype.faction());
+        List<Mob> mobs = ArenaGame.MOBS.stream().map(mob -> {
+            Entity prototype = Prototypes.get(mob);
+            return new Mob(mob, prototype.name(), prototype.faction());
         }).toList();
         return new Options(mobs, ArenaGame.MAX_DENS_PER_MOB);
     }

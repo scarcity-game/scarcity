@@ -97,7 +97,7 @@ class TraverseTest {
         assertThat(store.state(ORBITER).position()).isEqualTo(new Position(5.0, 4.0));
         assertThat(store.entities().values()).noneMatch(Placeholder.class::isInstance);
         assertThat(store.area().time()).isEqualTo(3.0);
-        assertThat(r.log()).noneMatch(e -> e.kind() == LogEntry.Kind.CATCH_UP);
+        assertThat(r.log()).noneMatch(logEntry -> logEntry.kind() == LogEntry.Kind.CATCH_UP);
     }
 
     @Test

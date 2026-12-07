@@ -61,7 +61,7 @@ final class AreaRun implements AreaView {
         this.cells = new TreeMap<>(areaSnapshot.cells());
         this.cellView = Collections.unmodifiableSortedMap(cells);
         this.cellVersions = new HashMap<>();
-        areaSnapshot.cells().values().forEach(c -> cellVersions.put(c.id(), c.version()));
+        areaSnapshot.cells().values().forEach(cell -> cellVersions.put(cell.id(), cell.version()));
         this.touchedCells = new TreeSet<>();
     }
 
@@ -199,12 +199,12 @@ final class AreaRun implements AreaView {
      * is left, or no player or npc is here any more, so the area stops.
      */
     boolean needsDecision() {
-        return !occupied() || entities.values().stream().noneMatch(e -> e.controller() != null) || anyIdle();
+        return !occupied() || entities.values().stream().noneMatch(entity -> entity.controller() != null) || anyIdle();
     }
 
     /** A controlled entity is idle: someone has to decide. */
     boolean anyIdle() {
-        return entities.values().stream().anyMatch(e -> e.controller() != null && e.idle());
+        return entities.values().stream().anyMatch(entity -> entity.controller() != null && entity.idle());
     }
 
     /** A player or npc is here, or arriving: only then does the area run and give turns (docs/actions.md, "Turns"). */

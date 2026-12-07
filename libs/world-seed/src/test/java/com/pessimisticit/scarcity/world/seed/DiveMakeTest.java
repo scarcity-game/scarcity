@@ -29,7 +29,7 @@ class DiveMakeTest {
         assertThat(dive.area().depth()).isZero();
         assertThat(dive.area().activeEntity().entity()).isEqualTo(dive.diver().id());
         assertThat(dive.diver().controller()).isEqualTo(new Controller.Service("diver"));
-        assertThat(dive.area().pending()).extracting(t -> t.entity()).containsExactly(dive.mouse().id());
+        assertThat(dive.area().pending()).extracting(turn -> turn.entity()).containsExactly(dive.mouse().id());
         assertThat(dive.diver().position()).isEqualTo(dive.level().up());
     }
 

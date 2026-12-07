@@ -42,7 +42,7 @@ class GameSweepTest extends TasksDbTest {
     private Made game() {
         String game = Ids.newId(ResourceKind.GAME);
         String area = Ids.newId(ResourceKind.AREA);
-        tx.executeWithoutResult(s -> {
+        tx.executeWithoutResult(_ -> {
             store.create(new Game("g").withId(game), null);
             store.create(new Area("room", 0.0).withId(area), game);
         });
@@ -100,7 +100,7 @@ class GameSweepTest extends TasksDbTest {
     @Test
     void anAbandonedGameIsLeftAlone() {
         Made made = game();
-        tx.executeWithoutResult(s -> store.update(read(made.game()).closed(ClosedBecause.ABANDONED, Instant.now())));
+        tx.executeWithoutResult(_ -> store.update(read(made.game()).closed(ClosedBecause.ABANDONED, Instant.now())));
         quietFor(made, gameSweepProperties.closeAfter().plusMinutes(1));
         assertThat(gameSweep.run()).isEqualTo(new Task.Outcome(0, 0));
         assertThat(read(made.game()).closedBecause()).isEqualTo(ClosedBecause.ABANDONED);

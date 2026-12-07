@@ -140,12 +140,12 @@ public final class Levels {
 
         /** A way whose tessellation draws nothing. */
         static Strategy fixed(Tessellation tessellation, Openness openness, double weight) {
-            return new Strategy(tessellation.type(), r -> tessellation, openness, weight);
+            return new Strategy(tessellation.type(), _ -> tessellation, openness, weight);
         }
 
         /** A maze on a tessellation that draws nothing (#422), named {@code <tessellation>-maze}. */
         static Strategy maze(Tessellation tessellation, double weight) {
-            return new Strategy(tessellation.type() + "-maze", r -> tessellation, MAZE_OPENNESS, weight);
+            return new Strategy(tessellation.type() + "-maze", _ -> tessellation, MAZE_OPENNESS, weight);
         }
     }
 

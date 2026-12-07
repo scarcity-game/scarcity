@@ -78,7 +78,7 @@ public interface AreaView {
      */
     static AreaView of(String areaId, Area area, Map<String, Entity> entities, Map<String, Cell> cells) {
         Map<String, Entity> resolved = new TreeMap<>();
-        entities.forEach((id, e) -> resolved.put(id, resolve(e, cells)));
+        entities.forEach((id, entity) -> resolved.put(id, resolve(entity, cells)));
         return new WithCells(areaId, area, Collections.unmodifiableSortedMap(new TreeMap<>(resolved)),
                 Collections.unmodifiableSortedMap(new TreeMap<>(cells)));
     }

@@ -46,10 +46,10 @@ final class HexLattice {
     /** The hexagons that reach into the box, clipped to it. */
     List<List<Position>> hexagons() {
         List<List<Position>> cells = new ArrayList<>();
-        forEachCentre((i, j) -> {
+        forEachCentre((col, row) -> {
             List<Position> hexagon = new ArrayList<>(6);
             for (int[] corner : CORNERS) {
-                hexagon.add(vertex(i + corner[0], j + corner[1]));
+                hexagon.add(vertex(col + corner[0], row + corner[1]));
             }
             add(cells, hexagon);
         });
@@ -59,13 +59,13 @@ final class HexLattice {
     /** The rhombs, three to a hexagon: its centre and three corners in a row, each 60 and 120 degrees. */
     List<List<Position>> rhombs() {
         List<List<Position>> cells = new ArrayList<>();
-        forEachCentre((i, j) -> {
+        forEachCentre((col, row) -> {
             for (int k = 0; k < 6; k += 2) {
                 List<Position> rhomb = new ArrayList<>(4);
-                rhomb.add(vertex(i, j));
+                rhomb.add(vertex(col, row));
                 for (int m = 0; m < 3; m++) {
                     int[] corner = CORNERS[(k + m) % 6];
-                    rhomb.add(vertex(i + corner[0], j + corner[1]));
+                    rhomb.add(vertex(col + corner[0], row + corner[1]));
                 }
                 add(cells, rhomb);
             }
@@ -96,7 +96,7 @@ final class HexLattice {
 
     private Position vertex(int i, int j) {
         long key = ((long) i << 32) ^ (j & 0xffffffffL);
-        return vertices.computeIfAbsent(key, k -> new Position(
+        return vertices.computeIfAbsent(key, _ -> new Position(
                 originX + (i * ROOT3 * side + j * ROOT3 * side / 2) / 3,
                 originY + j * 1.5 * side / 3));
     }

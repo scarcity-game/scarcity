@@ -43,8 +43,8 @@ class AreaChannelsTest extends AbstractDbTest {
     void onlyTheAreasListenedToArrive() throws Exception {
         String heard = listenedArea();
         String unheard = "area:" + unique();
-        tx.executeWithoutResult(s -> publisher.publish(batch(unheard, List.of(change("entity:1", 1, null)), null)));
-        tx.executeWithoutResult(s -> publisher.publish(batch(heard, List.of(change("entity:1", 1, null)), null)));
+        tx.executeWithoutResult(_ -> publisher.publish(batch(unheard, List.of(change("entity:1", 1, null)), null)));
+        tx.executeWithoutResult(_ -> publisher.publish(batch(heard, List.of(change("entity:1", 1, null)), null)));
         // one connection's notifications arrive in order: once heard's is here, unheard's would be too
         assertThat(areasUntil(heard)).doesNotContain(unheard);
     }
@@ -67,8 +67,8 @@ class AreaChannelsTest extends AbstractDbTest {
         }
         assertThat(pg.activeChannels()).doesNotContain(channel);
         String marker = listenedArea();
-        tx.executeWithoutResult(s -> publisher.publish(batch(area, List.of(change("entity:1", 1, null)), null)));
-        tx.executeWithoutResult(s -> publisher.publish(batch(marker, List.of(change("entity:1", 1, null)), null)));
+        tx.executeWithoutResult(_ -> publisher.publish(batch(area, List.of(change("entity:1", 1, null)), null)));
+        tx.executeWithoutResult(_ -> publisher.publish(batch(marker, List.of(change("entity:1", 1, null)), null)));
         assertThat(areasUntil(marker)).doesNotContain(area);
     }
 
@@ -78,7 +78,7 @@ class AreaChannelsTest extends AbstractDbTest {
         ObjectNode up = Json.MAPPER.createObjectNode();
         up.putObject("activeEntity").put("entity", "entity:1").putObject("controller")
                 .put("kind", "service").put("principal", "orbital");
-        tx.executeWithoutResult(s -> publisher.publish(batch(area, List.of(
+        tx.executeWithoutResult(_ -> publisher.publish(batch(area, List.of(
                 change("entity:1", 2, null), change(area, ResourceKind.AREA, 5, up, null)), 9L, null)));
         TurnNotice n = noticeFor(area);
         assertThat(n.mustRead()).isFalse();
@@ -88,7 +88,7 @@ class AreaChannelsTest extends AbstractDbTest {
     @Test
     void aReloadSendsANoticeToReadTheArea() throws Exception {
         String area = "area:" + unique();
-        tx.executeWithoutResult(s -> publisher.publish(ChangeBatch.reload(area, 3L, null)));
+        tx.executeWithoutResult(_ -> publisher.publish(ChangeBatch.reload(area, 3L, null)));
         assertThat(noticeFor(area).mustRead()).isTrue();
     }
 
@@ -96,8 +96,8 @@ class AreaChannelsTest extends AbstractDbTest {
     void aBatchThatLeavesWhoIsUpAloneSendsNoNotice() throws Exception {
         String area = "area:" + unique();
         String marker = "area:" + unique();
-        tx.executeWithoutResult(s -> publisher.publish(batch(area, List.of(change("entity:1", 2, null)), null)));
-        tx.executeWithoutResult(s -> publisher.publish(ChangeBatch.reload(marker, 1L, null)));
+        tx.executeWithoutResult(_ -> publisher.publish(batch(area, List.of(change("entity:1", 2, null)), null)));
+        tx.executeWithoutResult(_ -> publisher.publish(ChangeBatch.reload(marker, 1L, null)));
         long deadline = System.currentTimeMillis() + 10_000;
         while (System.currentTimeMillis() < deadline) {
             TurnNotice n = notices.poll(200, TimeUnit.MILLISECONDS);

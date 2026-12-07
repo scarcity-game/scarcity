@@ -31,9 +31,9 @@ class CellsTest extends DbTest {
                 new CellMesh.Piece(List.of(new Position(11, 0), new Position(12, 0), new Position(12, 1), new Position(11, 1)), false)),
                 () -> Ids.newId(ResourceKind.CELL));
         this.wall = Ids.newId(ResourceKind.ENTITY);
-        this.wallCell = mesh.cells().stream().filter(c -> c.kind() == Cell.Kind.WALL).findFirst().orElseThrow();
-        tx.executeWithoutResult(s -> {
-            mesh.cells().forEach(c -> resourceStore.create(c, room.area));
+        this.wallCell = mesh.cells().stream().filter(cell -> cell.kind() == Cell.Kind.WALL).findFirst().orElseThrow();
+        tx.executeWithoutResult(_ -> {
+            mesh.cells().forEach(cell -> resourceStore.create(cell, room.area));
             Entity entity = Materials.get("granite").wall(wallCell).withId(wall);
             resourceStore.create(entity, room.area);
         });
@@ -41,10 +41,10 @@ class CellsTest extends DbTest {
 
     @Test
     void loadGivesTheCellsAndTheWallItsCellsShape() {
-        AreaSnapshot loaded = tx.execute(s -> areaRepository.load(room.area));
+        AreaSnapshot loaded = tx.execute(_ -> areaRepository.load(room.area));
         assertThat(loaded.cells()).hasSize(2).containsKey(wallCell.id());
         assertThat(loaded.cells().get(wallCell.id()).kind()).isEqualTo(Cell.Kind.WALL);
-        Entity read = loaded.entities().stream().filter(e -> e.id().equals(wall)).findFirst().orElseThrow();
+        Entity read = loaded.entities().stream().filter(entity -> entity.id().equals(wall)).findFirst().orElseThrow();
         assertThat(read.cell()).isEqualTo(wallCell.id());
         assertThat(read.shape()).isEqualTo(new Shape.Polygon(wallCell.polygon()));
     }
@@ -54,7 +54,7 @@ class CellsTest extends DbTest {
         advance(room.area, room.waitFor(1.0), new ScriptedRandom(), T0);
         List<String> types = new ArrayList<>();
         JsonNode snapshot = areaLogReader.read(room.area, 0, AreaLogReader.MAX_LIMIT, "snapshot").get("entries").get(0);
-        snapshot.get("changes").forEach(c -> types.add(c.get("type").asText()));
+        snapshot.get("changes").forEach(change -> types.add(change.get("type").asText()));
         assertThat(types).filteredOn("cell"::equals).hasSize(2);
     }
 }
