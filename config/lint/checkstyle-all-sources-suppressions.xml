@@ -62,7 +62,6 @@
   <suppress files="libs[\\/]world\-engine[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]engine[\\/]Intent\.java$" checks="CustomImportOrder"/>
   <suppress files="libs[\\/]world\-engine[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]engine[\\/]IntentEntry\.java$" checks="CustomImportOrder"/>
   <suppress files="libs[\\/]world\-engine[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]engine[\\/]LogChange\.java$" checks="CustomImportOrder"/>
-  <suppress files="libs[\\/]world\-engine[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]engine[\\/]LogEntry\.java$" checks="CustomImportOrder"/>
   <suppress files="libs[\\/]world\-engine[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]engine[\\/]LoggedDraw\.java$" checks="CustomImportOrder"/>
   <suppress files="libs[\\/]world\-engine[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]engine[\\/]LoggedEffect\.java$" checks="CustomImportOrder"/>
   <suppress files="libs[\\/]world\-engine[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]engine[\\/]QueueEntry\.java$" checks="CustomImportOrder"/>
