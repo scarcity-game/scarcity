@@ -482,7 +482,6 @@
   <suppress files="libs[\\/]world\-engine[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]engine[\\/]AdvanceTest\.java$" checks="LambdaParameterName"/>
   <suppress files="libs[\\/]world\-engine[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]engine[\\/]CellEditTest\.java$" checks="LambdaParameterName"/>
   <suppress files="libs[\\/]world\-engine[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]engine[\\/]ChannelTest\.java$" checks="LambdaParameterName"/>
-  <suppress files="libs[\\/]world\-engine[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]engine[\\/]DeciderTest\.java$" checks="LambdaParameterName"/>
   <suppress files="libs[\\/]world\-engine[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]engine[\\/]DenTest\.java$" checks="LambdaParameterName"/>
   <suppress files="libs[\\/]world\-engine[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]engine[\\/]EffectEngineTest\.java$" checks="LambdaParameterName"/>
   <suppress files="libs[\\/]world\-engine[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]engine[\\/]Entries\.java$" checks="LambdaParameterName"/>

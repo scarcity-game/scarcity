@@ -78,7 +78,7 @@ class DeciderTest {
         assertThat(r.area().activeEntity()).isEqualTo(new Turn(ORBITER, Room.ORBITAL, 13.0));
         assertThat(r.area().pending()).containsExactly(new Turn(RAT, MICROBE, 13.0));
         // Every decided turn is logged as its controller's intent.
-        assertThat(r.log().stream().filter(e -> e.kind() == LogEntry.Kind.INTENT)).hasSize(4);
+        assertThat(r.log().stream().filter(entry -> entry.kind() == LogEntry.Kind.INTENT)).hasSize(4);
     }
 
     @Test
