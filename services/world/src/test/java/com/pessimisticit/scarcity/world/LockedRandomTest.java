@@ -40,7 +40,7 @@ class LockedRandomTest {
         ExecutorService pool = Executors.newFixedThreadPool(threads);
         try {
             List<Future<?>> runs = IntStream.range(0, threads)
-                    .mapToObj(t -> pool.submit(() -> {
+                    .mapToObj(threadIndex -> pool.submit(() -> {
                         go.await();
                         for (int i = 0; i < each; i++) {
                             seen.add(locked.nextLong());
