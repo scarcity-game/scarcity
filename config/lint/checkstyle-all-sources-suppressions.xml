@@ -515,7 +515,6 @@
   <suppress files="libs[\\/]world\-gen[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]gen[\\/]BoxClipTest\.java$" checks="LambdaParameterName"/>
   <suppress files="libs[\\/]world\-gen[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]gen[\\/]Buckets\.java$" checks="LambdaParameterName"/>
   <suppress files="libs[\\/]world\-gen[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]gen[\\/]CaveLevelContract\.java$" checks="LambdaParameterName"/>
-  <suppress files="libs[\\/]world\-gen[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]gen[\\/]FractalLatticeTest\.java$" checks="LambdaParameterName"/>
   <suppress files="libs[\\/]world\-gen[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]gen[\\/]HexLatticeTest\.java$" checks="LambdaParameterName"/>
   <suppress files="libs[\\/]world\-gen[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]gen[\\/]LayoutCellsTest\.java$" checks="LambdaParameterName"/>
   <suppress files="libs[\\/]world\-gen[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]gen[\\/]MazeGeneratorTest\.java$" checks="LambdaParameterName"/>

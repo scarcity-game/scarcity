@@ -33,10 +33,10 @@ class FractalLatticeTest {
     void thePeriodHolds765TilesOfTheFourKinds() {
         List<List<Cyclotomic>> tiles = FractalMotif.tiles();
         assertThat(tiles).hasSize(765);
-        assertThat(tiles.stream().filter(t -> t.size() == 3).count()).isEqualTo(342);
-        assertThat(tiles.stream().filter(t -> t.size() == 4).count()).isEqualTo(288);
-        assertThat(tiles.stream().filter(t -> t.size() == 6).count()).isEqualTo(75);
-        assertThat(tiles.stream().filter(t -> t.size() == 12).count()).isEqualTo(60);
+        assertThat(tiles.stream().filter(tile -> tile.size() == 3).count()).isEqualTo(342);
+        assertThat(tiles.stream().filter(tile -> tile.size() == 4).count()).isEqualTo(288);
+        assertThat(tiles.stream().filter(tile -> tile.size() == 6).count()).isEqualTo(75);
+        assertThat(tiles.stream().filter(tile -> tile.size() == 12).count()).isEqualTo(60);
     }
 
     @Test
