@@ -1,15 +1,13 @@
 package com.pessimisticit.scarcity.auth.jwt;
 
+import com.pessimisticit.scarcity.auth.AuthProperties;
 import java.nio.file.Path;
 import java.security.KeyPair;
 import java.time.Clock;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-
-import com.pessimisticit.scarcity.auth.AuthProperties;
 
 @Configuration(proxyBeanMethods = false)
 public class JwtConfig {
