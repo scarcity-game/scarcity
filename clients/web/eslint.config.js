@@ -1,4 +1,5 @@
 import js from '@eslint/js';
+import reactX from 'eslint-plugin-react-x';
 import reactHooks from 'eslint-plugin-react-hooks';
 import tseslint from 'typescript-eslint';
 import unicorn from 'eslint-plugin-unicorn';
@@ -50,6 +51,12 @@ export default tseslint.config(
       'unicorn/no-array-reduce': 'error',
       'unicorn/no-array-callback-reference': 'error',
     },
+  },
+  {
+    // Only this rule of eslint-plugin-react-x (eslint-plugin-react does not
+    // support ESLint 10).
+    plugins: { 'react-x': reactX },
+    rules: { 'react-x/no-array-index-key': 'error' },
   },
   {
     files: ['**/*.{ts,tsx}'],

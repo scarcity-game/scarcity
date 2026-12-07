@@ -422,6 +422,9 @@
     },
     "no-nested-ternary": {
       "count": 1
+    },
+    "react-x/no-array-index-key": {
+      "count": 1
     }
   },
   "src/log/LogEntryItem.tsx": {
@@ -430,6 +433,9 @@
     },
     "id-length": {
       "count": 8
+    },
+    "react-x/no-array-index-key": {
+      "count": 1
     }
   },
   "src/log/LogPanel.test.tsx": {
