@@ -1,11 +1,17 @@
 package com.pessimisticit.scarcity.world.model.rules;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.pessimisticit.scarcity.world.model.ActionSpec;
 import com.pessimisticit.scarcity.world.model.Check;
 import com.pessimisticit.scarcity.world.model.Entity;
+import com.pessimisticit.scarcity.world.model.Item;
+import java.util.List;
 
-/** {@code create}: creates an entity with {@code state} in {@code parent}, and starts {@code start} on it if given. */
+/**
+ * {@code create}: creates an entity with {@code state} in {@code parent}, makes {@code items} (typed items without
+ * ids) its children in order, and starts {@code start} on it if given.
+ */
 public final class Create implements Effect<Create.Params> {
 
     public static final Create INSTANCE = new Create();
@@ -13,14 +19,22 @@ public final class Create implements Effect<Create.Params> {
     private Create() {
     }
 
-    /** {@code start} is null when the new entity starts idle. */
+    /** {@code start} is null when the new entity starts idle; {@code items} empty (absent) when it holds none. */
     public record Params(
             @JsonProperty(required = true) String parent,
             @JsonProperty(required = true) Entity entity,
-            ActionSpec actionSpec) {
+            ActionSpec actionSpec,
+            @JsonInclude(JsonInclude.Include.NON_EMPTY) List<Item> items) {
         public Params {
             Check.text(parent, "parent");
             Check.required(entity, "state");
+            items = items == null ? List.of() : List.copyOf(items);
+            items.forEach(i -> Check.required(i, "items"));
+        }
+
+        /** An entity that holds nothing. */
+        public Params(String parent, Entity entity, ActionSpec actionSpec) {
+            this(parent, entity, actionSpec, List.of());
         }
     }
 
@@ -37,6 +51,7 @@ public final class Create implements Effect<Create.Params> {
     @Override
     public void run(Params params, EffectContext ctx) {
         String id = ctx.create(params.parent(), params.entity());
+        params.items().forEach(item -> ctx.createItem(id, item));
         if (params.actionSpec() != null) {
             ctx.startAction(id, params.actionSpec());
         }

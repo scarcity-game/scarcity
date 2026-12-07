@@ -14,6 +14,10 @@ const PROTOTYPE_DIRS = [
 const NO_SPRITE = new Set(['placeholder']);
 /** The materials catalogue (docs/resources.md, "Materials"): each names the patterns a game may draw it with. */
 const MATERIALS = 'libs/world-model/src/main/resources/materials.json';
+/** The game's body categories and their equipment slots (docs/resources.md, "Equipment"). */
+const BODY_CATEGORIES = 'libs/world-model/src/main/resources/categories.json';
+/** The entity kinds that are creatures, and so have a body category. */
+const CREATURE_KINDS = new Set(['mob', 'npc', 'player']);
 const STATE_RULES = {
   idle: [2, 4], moving: [4, 4], acting: [2, 4], 'acted-upon': [2, 4],
 };
@@ -303,6 +307,26 @@ function checkCoverage() {
 }
 
 /**
+ * Body categories (docs/resources.md, "Equipment"): each of the game's categories is a sprite category, a
+ * prototype's `category` is the one it is drawn as, and a creature drawn as one of them names it.
+ */
+function checkBodyCategories() {
+  const bodies = readJson(join(repo, BODY_CATEGORIES)).categories;
+  for (const name of Object.keys(bodies)) {
+    if (!manifest.categories[name]) fail(`${BODY_CATEGORIES}: ${name} is not a sprite category`);
+  }
+  for (const { dir, file, json } of prototypeFiles) {
+    const drawn = manifest.appearances[json.prototype]?.category;
+    if (json.category !== undefined && json.category !== drawn) {
+      fail(`${dir}/${file}: category "${json.category}", but it is drawn as "${drawn}"`);
+    }
+    if (json.category === undefined && CREATURE_KINDS.has(json.entityKind) && bodies[drawn]) {
+      fail(`${dir}/${file}: drawn as "${drawn}", so its "category" must say so`);
+    }
+  }
+}
+
+/**
  * Remains: each `remains` entry is a prototype of the game, and a creature with a `body` (it leaves a corpse)
  * is drawn from a category with `dead` poses, and with `bones` poses when it has bones.
  */
@@ -367,6 +391,7 @@ checkSchema();
 checkSymbolsMatchManifest(parseAll());
 checkAppearances();
 checkCoverage();
+checkBodyCategories();
 checkMaterials();
 checkSlots();
 checkRemains();

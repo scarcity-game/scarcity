@@ -281,7 +281,7 @@ modules:
   - name: sprites
     kind: content
     path: content/sprites
-    paths: [libs/world-model/src/main/resources/prototypes, libs/world-model/src/main/resources/materials.json, libs/world-seed/src/main/resources/seed]
+    paths: [libs/world-model/src/main/resources/prototypes, libs/world-model/src/main/resources/materials.json, libs/world-model/src/main/resources/categories.json, libs/world-seed/src/main/resources/seed]
     toolchain: node
     test: npm ci && npm test
     deploy: false

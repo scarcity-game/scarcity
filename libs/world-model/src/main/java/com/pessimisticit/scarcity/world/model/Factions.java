@@ -1,10 +1,6 @@
 package com.pessimisticit.scarcity.world.model;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.UncheckedIOException;
-import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -60,15 +56,6 @@ public final class Factions {
     }
 
     private static Map<String, Faction> load() {
-        String path = "/factions.json";
-        try (InputStream in = Factions.class.getResourceAsStream(path)) {
-            if (in == null) {
-                throw new IllegalStateException("missing resource " + path);
-            }
-            return checked(WorldJson.fromJson(new String(in.readAllBytes(), StandardCharsets.UTF_8), File.class)
-                    .factions());
-        } catch (IOException e) {
-            throw new UncheckedIOException(path, e);
-        }
+        return checked(WorldJson.fromResource("/factions.json", File.class).factions());
     }
 }

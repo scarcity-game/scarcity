@@ -8,7 +8,11 @@ import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.Controller;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Game;
+import com.pessimisticit.scarcity.world.model.Item;
+import com.pessimisticit.scarcity.world.model.Position;
+import com.pessimisticit.scarcity.world.model.Stash;
 import com.pessimisticit.scarcity.world.seed.ArenaGame;
+import com.pessimisticit.scarcity.world.seed.ArenaRack;
 import com.pessimisticit.scarcity.world.seed.TestArea;
 import com.pessimisticit.scarcity.world.seed.WorldIds;
 import java.net.URI;
@@ -152,6 +156,36 @@ class GameApiTest extends WorldTest {
             assertThat(dens).contains(m.spawner());
             assertThat(m.prototype()).isIn(ArenaGame.MOBS);
         });
+    }
+
+    @Test
+    void theSpectatorPicksUpGearFromTheRackAndWearsIt() throws Exception {
+        JsonNode made = json(postGame(ARENA, TestSupport.userToken(SUB)));
+        String areaId = made.path("area").asText();
+        String spectator = made.path("entity").asText();
+        Entity rack = children(areaId).stream().filter(e -> e instanceof Stash).findFirst().orElseThrow();
+        String sword = resource(rack.id()).children().stream()
+                .filter(id -> "short-sword".equals(((Item) resource(id)).prototype())).findFirst().orElseThrow();
+
+        assertThat(act(spectator, "pick-up", "{\"item\":\"" + sword + "\"}").statusCode())
+                .as("the rack is 1.5 m away, out of reach").isEqualTo(422);
+        Position near = new Position(ArenaRack.SPOT.x() - 0.5, ArenaRack.SPOT.y());
+        assertThat(act(spectator, "step", "{\"to\":{\"x\":" + near.x() + ",\"y\":" + near.y() + "}}").statusCode())
+                .isEqualTo(200);
+        assertThat(act(spectator, "pick-up", "{\"item\":\"" + sword + "\"}").statusCode()).isEqualTo(200);
+
+        List<String> carried = resource(spectator).children();
+        assertThat(carried).hasSize(1).doesNotContain(sword);
+        assertThat(resource(rack.id()).children()).hasSize(ArenaRack.ITEMS.size() - 1).doesNotContain(sword);
+        assertThat(act(spectator, "equip", "{\"item\":\"" + carried.getFirst() + "\"}").statusCode()).isEqualTo(200);
+        Item worn = (Item) resource(carried.getFirst());
+        assertThat(worn.prototype()).isEqualTo("short-sword");
+        assertThat(worn.equipped()).isTrue();
+    }
+
+    private HttpResponse<String> act(String entity, String type, String params) throws Exception {
+        return postIntent("{\"entity\":\"" + entity + "\",\"actionSpec\":{\"type\":\"" + type + "\",\"params\":"
+                + params + "}}", TestSupport.userToken(SUB));
     }
 
     @Test

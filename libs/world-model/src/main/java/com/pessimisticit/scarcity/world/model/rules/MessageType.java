@@ -22,7 +22,9 @@ public enum MessageType {
     ATTACK(MessageCategory.GAME, 5, 7),
     DAMAGE(MessageCategory.GAME, 5, 7),
     /** Something with hp destroyed. */
-    DEATH(MessageCategory.GAME, 6, 9);
+    DEATH(MessageCategory.GAME, 6, 9),
+    /** Picking up, dropping, equipping and unequipping an item: pick-up, take, drop, equip, unequip. */
+    ITEM(MessageCategory.GAME, 2, 5);
 
     private final MessageCategory category;
     private final int level;

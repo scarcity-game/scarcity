@@ -16,6 +16,7 @@ import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.SortedMap;
 import java.util.SortedSet;
@@ -106,9 +107,9 @@ final class AreaRun implements AreaView {
         return holdings.destroy(id);
     }
 
-    /** The entity that holds the item. */
-    String holderOf(String id) {
-        return holdings.holderOf(id);
+    @Override
+    public Optional<String> holderOf(String id) {
+        return Optional.ofNullable(holdings.holderOf(id));
     }
 
     /** Whether the entity holds any item. */

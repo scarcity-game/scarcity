@@ -1,5 +1,8 @@
 package com.pessimisticit.scarcity.world.model;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonSetter;
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -7,12 +10,16 @@ import java.util.Optional;
  * from its prototype, and so leaves a corpse when it dies. {@code body} is null, and absent in
  * JSON, on one that has none (a pebble in flight, the orbiter). {@code bloodColor} is the colour of
  * the blood it bleeds when hit ({@code bleed}), absent on one that doesn't bleed (an ooze, a spectre).
+ * {@code category} is its body {@link Category} (docs/resources.md, "Equipment"), from its prototype, which
+ * gives it its equipment {@link #slots()}; absent on one stored before categories, which wears nothing.
  */
 public abstract class Creature extends Entity {
 
     private Body body;
 
     private BloodColor bloodColor;
+
+    private String category;
 
     /** For Jackson. */
     protected Creature() {
@@ -32,6 +39,34 @@ public abstract class Creature extends Entity {
         return Optional.ofNullable(bloodColor);
     }
 
+    /** The name of its body {@link Category}; null when it has none. */
+    public String category() {
+        return category;
+    }
+
+    /**
+     * The slots it can wear items in, its category's; null (absent in JSON) when there are none. Derived, so it
+     * is written (for a client to list) and dropped on read, never a second source.
+     */
+    @JsonProperty("slots")
+    public List<Slot> slots() {
+        List<Slot> slots = category == null ? List.of() : Category.of(category).orElseThrow().slots();
+        return slots.isEmpty() ? null : slots;
+    }
+
+    /** Read and dropped: {@link #slots} is derived from the category. */
+    @JsonSetter("slots")
+    @SuppressWarnings("unused")
+    private void writtenSlots(List<Slot> ignored) {
+        // Derived again from the category.
+    }
+
+    /** Whether it has every one of {@code wanted} among its {@link #slots()}. */
+    public boolean fits(List<Slot> wanted) {
+        List<Slot> own = slots();
+        return own != null && own.containsAll(wanted);
+    }
+
     /** The same creature with this blood; null: it doesn't bleed. */
     public final Creature withBloodColor(BloodColor newBloodColor) {
         Creature copy = copy();
@@ -44,5 +79,14 @@ public abstract class Creature extends Entity {
         Creature copy = copy();
         copy.body = newBody;
         return copy;
+    }
+
+    @Override
+    protected void validate() {
+        super.validate();
+        if (category != null && Category.of(Check.text(category, "category")).isEmpty()) {
+            throw new IllegalArgumentException("category: unknown '" + category + "', not one of "
+                    + Category.standard().keySet());
+        }
     }
 }

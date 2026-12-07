@@ -42,8 +42,8 @@ without `id`, `version`, `children` and `resourceKind`, which have columns.
 |---|---|---|---|
 | `game` | areas | one run or world. A generated one has a `seed`; its `materialPatterns` say how its walls look ("Materials", below) | dungeon 123 |
 | `area` | entities, cells | one connected space, enclosed by its walls; it has no size of its own ("Walls", below). Its `depth` is its level: 0 is the first, and a larger depth is further down (absent reads as 0, and it is always written) | citadel 456 |
-| `entity` | items (only a stash, for now) | something that occupies a position in an area. Its `entityKind` is `fixed` (doesn't move), `player` (a character), `npc` (a scripted character a service plays like a player), `mob` (a creature that moves by itself, hostile or neutral) | orc 789 |
-| `item` | (items, later) | a thing that can't act and can be picked up: lying in a stash ("Items and stashes", below), later carried | pebble 012 |
+| `entity` | items (a stash's, or what a creature carries) | something that occupies a position in an area. Its `entityKind` is `fixed` (doesn't move), `player` (a character), `npc` (a scripted character a service plays like a player), `mob` (a creature that moves by itself, hostile or neutral) | orc 789 |
+| `item` | (items, later) | a thing that can't act and can be picked up: lying in a stash, or carried, and maybe worn, by a creature ("Items and stashes", "Equipment", below) | pebble 012 |
 | `cell` | nothing | one convex piece of an area's floor plan: `floor`, `wall` or `rock`, with its neighbours ("Cells", below). A `wall` entity's shape is its cell's polygon | cell 345 |
 
 So `game:123 ⊃ area:456 ⊃ entity:789 ⊃ item:012`, and `area:456 ⊃ cell:345`. Use these words in code, APIs
@@ -450,9 +450,12 @@ its prototype (cap 3, wait a gaussian of mean 15 s, sd 5 s, truncated to
 circle two cells and 1.5 m inside the outline's inradius (`den[i].x`, `den[i].y`, every spot tried),
 until it is in that circle and 4 m from every other den and from the
 middle. The user who made it is in the
-middle as a **spectator**: a `player` (prototype `spectator`) that doesn't
-fight (`actions: ["step", "wait"]`, not `damageable`, `overlap`), up from time 0, so
-time moves when they step or wait (`actions.md`, "Turns"). Since it `overlap`s, its
+middle as a **spectator**: a `player` (prototype `spectator`, category `humanoid`) that doesn't
+fight (`actions: ["step", "wait", "pick-up", "drop", "equip", "unequip"]`, not `damageable`, `overlap`), up from time 0, so
+time moves when they act (`actions.md`, "Turns"). 1.5 m east of them lies a **rack**: a stash of one of
+each sample item to try on (short sword, buckler, leather cap, leather armour, cloak, leather boots, copper
+ring, copper bracelet, amulet), each item's mass drawn about its prototype's (`Draws.vary`) after every
+other draw of the arena, then its id, then the stash's ("Equipment", below). Since it `overlap`s, its
 steps go through the mobs and never block them. The game's `factions`
 make each chosen faction hostile to the other chosen ones and none to
 `player`, so the mobs fight each other and leave the spectator alone. The
@@ -515,7 +518,7 @@ has (its items have it, and it adds none).
   that comes to rest within **twice the stash's current radius** of its
   position joins it (`settle`).
 - **A stash goes away with its last item.** Whatever removes an item from a
-  stash (picking it up, later) destroys the stash in the same advance when
+  stash (`take`, a pick-up) destroys the stash in the same advance when
   none is left. There is no empty stash.
 - Stashes don't move and don't merge with one another. How an item comes to
   rest in one is the `settle` effect (`action-types.md`).
@@ -523,10 +526,70 @@ has (its items have it, and it adds none).
   one bump for all of it in the advance, like an area whose children change.
   A stash made in an advance together with its first item is at version 2:
   made, then given the item. Combining onto an item changes only that item.
-- An item carries the `area_id` of its stash's area, so loading an area loads
+- An item carries the `area_id` of its holder's area, so loading an area loads
   its entities and their items together. Its changes are in the area's
   batches and log like an entity's (`"type": "item"`), and it counts in the
   area's checksum (above).
+
+A creature **carries** items too: they are its children, as a stash's are
+(the creature is written with one bump when they change, like a stash; its
+own `mass` stays its body's). Moving an item from one holder to another
+(`take`, `drop`) removes it from the first and makes it anew in the second,
+**with a new id**, or stacks it onto a like item there: an item's id is
+not kept across holders. A creature that dies drops what it carried, each
+item settling where it fell (`action-types.md`, `die`); one carrying items
+can't take the stairs yet (#709).
+
+### Equipment
+A creature (a `mob`, `npc` or `player`) has a **`category`**: its body
+plan, from its prototype, the same name as its sprite category
+(`content/sprites`; a test checks they agree). Its category says which
+**slots** it can wear items in, `libs/world-model`'s `categories.json`
+(`Category`). The entity's **`slots`** key lists them, in the order below:
+**derived**, written so a client can show them, and dropped on read like
+`stepReach`; absent when there are none. A creature stored before
+categories has neither key and wears nothing.
+
+| slot | holds |
+|---|---|
+| `hand.main` | a weapon or tool |
+| `hand.off` | a shield, a second weapon, a light |
+| `head` | a helmet, a hood |
+| `neck` | an amulet, a collar |
+| `body` | body armour |
+| `cloak` | a cloak or cape |
+| `bracelet` | a bracelet |
+| `ring` | a ring |
+| `boots` | boots |
+| `barding` | a four-legged animal's armour |
+
+| category | slots |
+|---|---|
+| `humanoid`, `smallfolk`, `giant`, `skeleton` | `hand.main`, `hand.off`, `head`, `neck`, `body`, `cloak`, `bracelet`, `ring`, `boots` |
+| `demon` (wings and a tail: no armour, horns left bare), `spectre` (weapons and jewellery, no armour) | `hand.main`, `hand.off`, `neck`, `bracelet`, `ring` |
+| `canine`, `ungulate` | `neck`, `barding` |
+| `feline`, `dragon`, `fungus`, `eye` | `neck` |
+| `ooze`, `rodent`, `insect`, `arachnid`, `serpent`, `lizard`, `bird`, `bat` | none (they may still carry) |
+
+An item that can be worn has **`slots`** too, from its prototype: the slots
+it fills when equipped, all at once (a great club fills both hands). Only a
+`unique` item has them. **`equipped`** is `true` while the creature that
+carries it wears or wields it, and absent otherwise. A creature equips an
+item only into slots its category has, and wears at most one item in each
+slot: equipping takes off what was there (`action-types.md`, `equip`).
+Carrying and wearing are separate: any creature may carry any item; only an
+item in its slots is worn. An item that leaves a creature is no longer
+equipped.
+
+```json
+{"resourceKind": "item", "id": "item:…", "version": 2, "children": [],
+ "prototype": "great-club", "name": "great club", "measure": "unique", "mass": 4512.3,
+ "slots": ["hand.main", "hand.off"], "equipped": true}
+```
+
+The sample items (`prototypes/items/`) have no stats of their own yet; a
+weapon doesn't change a strike (#711), and carried mass doesn't slow
+anyone (#710). Mobs come with some of them (`action-types.md`, "Kits").
 
 ## Versions
 - Every resource has an integer `version`, incremented by one on every change,

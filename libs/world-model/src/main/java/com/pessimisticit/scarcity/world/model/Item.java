@@ -2,16 +2,21 @@ package com.pessimisticit.scarcity.world.model;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
+import java.util.EnumSet;
+import java.util.List;
 
 /**
- * A thing that can't act and can be picked up (docs/resources.md, "Items and stashes"): for now
- * it lies in a {@link Stash}. Its {@link Measure} comes from its prototype: a {@code count} item
+ * A thing that can't act and can be picked up (docs/resources.md, "Items and stashes"): it lies in a
+ * {@link Stash}, or a creature carries it. Its {@link Measure} comes from its prototype: a {@code count} item
  * has a whole {@code count} of at least 1, and a {@code mass} or {@code unique} item has none.
  * {@code mass} is the total, in grams, always above 0. Two {@code count} or two {@code mass} items
  * with the same prototype are alike and {@link #combine}; a {@code unique} item is like no other.
+ * {@code slots} (from its prototype, only on a {@code unique} item) are those it fills when a creature
+ * equips it, and {@code equipped} says one does (docs/resources.md, "Equipment").
  */
 @StoredResource
-@JsonPropertyOrder({"resourceKind", "id", "version", "children", "prototype", "name", "measure", "count", "mass"})
+@JsonPropertyOrder({"resourceKind", "id", "version", "children", "prototype", "name", "measure", "count", "mass",
+    "slots", "equipped"})
 public final class Item extends Resource {
 
     /** How an item is reckoned: by number (pebbles), by weight (rubble), or as one of a kind (a sword). */
@@ -26,6 +31,8 @@ public final class Item extends Resource {
     private Measure measure;
     private Double count;
     private Double mass;
+    private List<Slot> slots;
+    private Boolean equipped;
 
     /** For Jackson. */
     private Item() {
@@ -58,6 +65,24 @@ public final class Item extends Resource {
         return mass;
     }
 
+    /** The slots it fills when equipped, in {@link Slot} order; empty when it can't be. */
+    public List<Slot> slots() {
+        return slots == null ? List.of() : slots;
+    }
+
+    /** Whether the creature that holds it wears or wields it. */
+    public boolean equipped() {
+        return equipped != null;
+    }
+
+    /** The same item worn ({@code true}) or not; only one with {@link #slots()} can be. */
+    public Item withEquipped(boolean newEquipped) {
+        Item copy = copy();
+        copy.equipped = newEquipped ? Boolean.TRUE : null;
+        copy.validate();
+        return copy;
+    }
+
     /** Whether {@code other} is alike: the same prototype, and neither is {@code unique}. */
     public boolean likes(Item other) {
         return measure != Measure.UNIQUE && other.measure != Measure.UNIQUE && prototype.equals(other.prototype);
@@ -76,11 +101,12 @@ public final class Item extends Resource {
         return copy;
     }
 
-    /** One of a {@code count} or {@code unique} item, or a {@code mass} item, of {@code grams}. */
+    /** One of a {@code count} or {@code unique} item, or a {@code mass} item, of {@code grams}; not equipped. */
     public Item of(double grams) {
         Item copy = copy();
         copy.mass = grams;
         copy.count = measure == Measure.COUNT ? 1.0 : null;
+        copy.equipped = null;
         copy.validate();
         return copy;
     }
@@ -101,5 +127,26 @@ public final class Item extends Resource {
         } else if (count != null) {
             throw new IllegalArgumentException("count: only a count item has one");
         }
+        validateSlots();
+    }
+
+    private void validateSlots() {
+        equipped = Boolean.FALSE.equals(equipped) ? null : equipped;
+        if (slots == null || slots.isEmpty()) {
+            slots = null;
+            if (equipped != null) {
+                throw new IllegalArgumentException("equipped: an item with no slots can't be");
+            }
+            return;
+        }
+        slots.forEach(s -> Check.required(s, "slots"));
+        EnumSet<Slot> set = EnumSet.copyOf(slots);
+        if (set.size() != slots.size()) {
+            throw new IllegalArgumentException("slots: a slot listed twice in " + slots);
+        }
+        if (measure != Measure.UNIQUE) {
+            throw new IllegalArgumentException("slots: only a unique item has them");
+        }
+        slots = List.copyOf(set);
     }
 }

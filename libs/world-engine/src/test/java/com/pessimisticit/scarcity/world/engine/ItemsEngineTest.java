@@ -1,0 +1,93 @@
+package com.pessimisticit.scarcity.world.engine;
+
+import static com.pessimisticit.scarcity.world.engine.Room.ORBITER;
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.pessimisticit.scarcity.world.model.ActionSpec;
+import com.pessimisticit.scarcity.world.model.Entity;
+import com.pessimisticit.scarcity.world.model.Item;
+import com.pessimisticit.scarcity.world.model.ItemTemplate;
+import com.pessimisticit.scarcity.world.model.Position;
+import com.pessimisticit.scarcity.world.model.Stash;
+import com.pessimisticit.scarcity.world.model.rules.Catalogue;
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.Test;
+
+/** Items moving between stashes and the creatures that carry them, through whole advances (docs/resources.md). */
+class ItemsEngineTest {
+
+    private static final String STASH = "entity:00000000-0000-4000-8000-0000000000c1";
+    private static final String RAT = "entity:00000000-0000-4000-8000-0000000000c2";
+    private static final String DAGGER = "item:00000000-0000-4000-8000-0000000000c3";
+    private static final String CAP = "item:00000000-0000-4000-8000-0000000000c4";
+    private static final Catalogue RULES = Catalogue.standard()
+            .with(List.of(EffectEngineTest.Strike.INSTANCE), List.of());
+
+    /** A humanoid at (8, 4) played by orbital, a stash beside it with a dagger, and a rat at 1 hp holding a cap. */
+    private static Store store() {
+        Entity carrier = Room.state("""
+                {"resourceKind":"entity","entityKind":"npc","prototype":"orbiter","name":"orbiter","category":"humanoid",
+                 "position":{"x":8.0,"y":4.0},"radius":0.3,"mass":70000.0,
+                 "actions":["wait","strike","pick-up","drop","equip","unequip"],
+                 "controller":{"kind":"service","principal":"orbital"}}""");
+        Item dagger = new ItemTemplate("dagger").of(450.0);
+        Entity rat = Room.rat(null).withDamageable(true).withHp(1.0);
+        return new Store(Room.area(10.0), RULES).put(ORBITER, carrier)
+                .put(STASH, Stash.at(new Position(8.5, 4.0)).withMass(450.0))
+                .putItem(STASH, DAGGER, dagger)
+                .put(RAT, rat)
+                .putItem(RAT, CAP, new ItemTemplate("leather-cap").of(350.0).withEquipped(true));
+    }
+
+    private static AdvanceResult act(Store store, String type, String key, String id) {
+        ActionSpec spec = new ActionSpec(type, Room.object("{\"" + key + "\":\"" + id + "\"}"));
+        return store.advance(Room.intent(spec), new ScriptedRandom().normal(0.0));
+    }
+
+    private static Map.Entry<String, Item> only(Map<String, Item> items) {
+        assertThat(items).hasSize(1);
+        return items.entrySet().iterator().next();
+    }
+
+    @Test
+    void pickingUpTheLastItemTakesTheStashWithItAndTheCarrierWearsAndDropsIt() {
+        Store store = store();
+        act(store, "pick-up", "item", DAGGER);
+
+        assertThat(store.has(STASH)).as("a stash goes with its last item").isFalse();
+        Map.Entry<String, Item> carried = only(store.itemsIn(ORBITER));
+        assertThat(carried.getKey()).as("a new id in its new holder").isNotEqualTo(DAGGER);
+        assertThat(carried.getValue().prototype()).isEqualTo("dagger");
+        assertThat(store.area().time()).isEqualTo(11.0);
+
+        act(store, "equip", "item", carried.getKey());
+        assertThat(store.items().get(carried.getKey()).equipped()).isTrue();
+
+        act(store, "drop", "item", carried.getKey());
+        assertThat(store.itemsIn(ORBITER)).isEmpty();
+        String stash = store.entities().entrySet().stream().filter(e -> e.getValue() instanceof Stash)
+                .map(Map.Entry::getKey).findFirst().orElseThrow();
+        assertThat(store.state(stash).position()).isEqualTo(new Position(8.0, 4.0));
+        Item dropped = only(store.itemsIn(stash)).getValue();
+        assertThat(dropped.prototype()).isEqualTo("dagger");
+        assertThat(dropped.equipped()).isFalse();
+        assertThat(store.state(stash).mass()).isEqualTo(450.0);
+    }
+
+    @Test
+    void theDeadLeaveWhatTheyCarriedInAStashWhereTheyFell() {
+        Store store = store();
+        act(store, "strike", "target", RAT);
+
+        assertThat(store.has(RAT)).isFalse();
+        assertThat(store.items()).doesNotContainKey(CAP);
+        String stash = store.entities().entrySet().stream()
+                .filter(e -> e.getValue() instanceof Stash && !e.getKey().equals(STASH))
+                .map(Map.Entry::getKey).findFirst().orElseThrow();
+        assertThat(store.state(stash).position()).isEqualTo(new Position(2.0, 2.0));
+        Item cap = only(store.itemsIn(stash)).getValue();
+        assertThat(cap.prototype()).isEqualTo("leather-cap");
+        assertThat(cap.equipped()).isFalse();
+    }
+}

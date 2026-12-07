@@ -88,7 +88,8 @@ class CatalogueTest {
 
     @Test
     void theStandardCatalogueIsTheDocTables() throws IOException {
-        assertThat(docTable("Action types")).containsExactly("age", "arrive", "decay", "dig", "fill", "spawn", "step", "throw", "traverse", "wait");
+        assertThat(docTable("Action types")).containsExactly("age", "arrive", "decay", "dig", "drop", "equip", "fill",
+                "pick-up", "spawn", "step", "throw", "traverse", "unequip", "wait");
         assertThat(CATALOGUE.actionNames()).isEqualTo(docTable("Action types"));
         assertThat(CATALOGUE.effectNames()).isEqualTo(docTable("Effect types"));
     }

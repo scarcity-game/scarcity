@@ -7,13 +7,16 @@ import com.pessimisticit.scarcity.world.gen.Chance;
 import com.pessimisticit.scarcity.world.model.Behaviour;
 import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.Controller;
+import com.pessimisticit.scarcity.world.model.Creature;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Faction;
+import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.Owner;
 import com.pessimisticit.scarcity.world.model.Factions;
 import com.pessimisticit.scarcity.world.model.Player;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Prototypes;
+import com.pessimisticit.scarcity.world.model.Stash;
 import com.pessimisticit.scarcity.world.model.WorldJson;
 import com.pessimisticit.scarcity.world.model.WorldJsonException;
 import com.pessimisticit.scarcity.world.model.rules.Spawn;
@@ -52,6 +55,21 @@ class ArenaGameTest {
             spawned.add(spawn.choices().get(0).prototype());
         }
         assertThat(spawned).containsExactly("goblin", "goblin", "wild-dog");
+    }
+
+    @Test
+    void theSpectatorCanTryOnTheRackBesideThem() {
+        ArenaGame.Arena arena = make(1);
+        Entity stash = arena.rack().stash();
+        assertThat(stash).isInstanceOf(Stash.class);
+        assertThat(stash.position()).isEqualTo(ArenaRack.SPOT);
+        assertThat(arena.rack().items()).extracting(Item::prototype).containsExactlyElementsOf(ArenaRack.ITEMS);
+        double total = arena.rack().items().stream().mapToDouble(Item::mass).sum();
+        assertThat(stash.mass()).isEqualTo(total);
+        assertThat(stash.radius()).isEqualTo(Stash.radiusFor(total));
+        Creature spectator = (Creature) arena.spectator();
+        assertThat(arena.rack().items()).allMatch(item -> spectator.fits(item.slots()));
+        assertThat(make(1).rack()).as("the same seed makes the same rack").isEqualTo(arena.rack());
     }
 
     @Test
@@ -113,12 +131,12 @@ class ArenaGameTest {
     }
 
     @Test
-    void theSpectatorIsAPlayerWhoStepsAndWaitsAndIsUp() {
+    void theSpectatorIsAPlayerWhoStepsWaitsAndHandlesItemsAndIsUp() {
         ArenaGame.Arena arena = make(1);
         Entity spectator = arena.spectator();
         assertThat(spectator).isInstanceOf(Player.class);
         assertThat(spectator.controller()).isEqualTo(new Controller.User(SUB));
-        assertThat(spectator.actions()).containsExactly("step", "wait");
+        assertThat(spectator.actions()).containsExactly("step", "wait", "pick-up", "drop", "equip", "unequip");
         assertThat(spectator.stepReach()).isEqualTo(5.0);
         assertThat(spectator.vision()).isEqualTo(10.0);
         assertThat(spectator.damageable()).isFalse();
