@@ -32,7 +32,7 @@ class ServiceTokenTest {
         assertThat(token.current()).isEqualTo("token-1");
         testClock.advance(Duration.ofSeconds(1)); // 600 of 900
         assertThat(token.current()).isEqualTo("token-2");
-        assertThat(stubWorld.requests).allSatisfy(r -> assertThat(r.header("X-Api-Key")).isEqualTo(Fixtures.KEY));
+        assertThat(stubWorld.requests).allSatisfy(entry -> assertThat(entry.header("X-Api-Key")).isEqualTo(Fixtures.KEY));
     }
 
     @Test
@@ -49,7 +49,7 @@ class ServiceTokenTest {
         ServiceToken token = Fixtures.token(stubWorld.url(), "wrong-" + Fixtures.KEY, testClock);
         try (CapturedLogs logs = new CapturedLogs()) {
             assertThatThrownBy(token::current).isInstanceOfSatisfying(ServiceToken.Refused.class,
-                    e -> assertThat(e.status()).isEqualTo(401));
+                    exception -> assertThat(exception.status()).isEqualTo(401));
             Fixtures.token(stubWorld.url(), Fixtures.KEY, testClock).current();
             assertThat(logs.lines()).noneSatisfy(line -> assertThat(line).contains(Fixtures.KEY))
                     .noneSatisfy(line -> assertThat(line).contains("token-1"));
