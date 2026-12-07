@@ -63,19 +63,19 @@ public final class Connectivity {
         int[] parent = new int[graph.size()];
         Arrays.fill(parent, -2);
         Deque<Integer> queue = new ArrayDeque<>();
-        reached.stream().forEach(c -> {
-            parent[c] = -1;
-            queue.add(c);
+        reached.stream().forEach(cell -> {
+            parent[cell] = -1;
+            queue.add(cell);
         });
         while (!queue.isEmpty()) {
-            int cell = queue.poll();
-            for (int n : graph.neighbours(cell)) {
+            int cell0 = queue.poll();
+            for (int n : graph.neighbours(cell0)) {
                 if (parent[n] != -2 || graph.onBorder(n)) {
                     continue;
                 }
-                parent[n] = cell;
+                parent[n] = cell0;
                 if (open.get(n)) {
-                    return open(open, parent, cell);
+                    return open(open, parent, cell0);
                 }
                 queue.add(n);
             }
