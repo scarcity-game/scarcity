@@ -29,7 +29,7 @@ class SnapshotTest extends DbTest {
 
     @Test
     void theFirstAdvanceStartsTheLogWithASnapshotAtTheVersionsItLoaded() {
-        AreaSnapshot before = tx.execute(s -> areaRepository.load(room.area));
+        AreaSnapshot before = tx.execute(entry -> areaRepository.load(room.area));
         advance(room.area, room.waitFor(1.0), new ScriptedRandom(), T0);
 
         JsonNode snapshot = log(null).getFirst();
@@ -84,7 +84,7 @@ class SnapshotTest extends DbTest {
         String stash = thrown.created().getFirst();
         long ratSeq = thrown.write(room.rat).orElseThrow().entity().actionInProgress().seq();
 
-        AreaSnapshot loaded = tx.execute(s -> areaRepository.load(room.area));
+        AreaSnapshot loaded = tx.execute(client -> areaRepository.load(room.area));
         assertThat(loaded.roots()).containsEntry(ratSeq, ratSeq).hasSize(1);
         assertThat(loaded.entities()).hasSize(4);
         assertThat(loaded.items()).containsOnlyKeys(stash);
@@ -97,6 +97,6 @@ class SnapshotTest extends DbTest {
         assertThat(loaded.area()).isEqualTo(thrown.area());
 
         JDBC.update("DELETE FROM area_log WHERE area_id = ? AND seq = ?", room.area, ratSeq);
-        assertThat(tx.execute(s -> areaRepository.load(room.area)).roots()).doesNotContainKey(ratSeq);
+        assertThat(tx.execute(client -> areaRepository.load(room.area)).roots()).doesNotContainKey(ratSeq);
     }
 }
