@@ -71,7 +71,7 @@ class GameAbandon {
      * @throws Refused if it is unknown, not {@code sub}'s, or not playable
      */
     Game abandon(String gameId, String sub) {
-        return tx.execute(s -> {
+        return tx.execute(entry -> {
             Optional<Game> game = gameActivity.lock(gameId).flatMap(last -> resourceStore.get(gameId))
                     .filter(Game.class::isInstance).map(Game.class::cast);
             if (game.isEmpty()) {
