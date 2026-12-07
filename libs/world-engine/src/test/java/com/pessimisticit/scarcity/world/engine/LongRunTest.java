@@ -59,12 +59,12 @@ class LongRunTest {
 
     private static void check(Store store) {
         for (Entity e : store.entities().values()) {
-            Position p = e.position();
-            double r = Contacts.TOUCH;
+            Position position = e.position();
+            double radius = Contacts.TOUCH;
             if (e.polygon() == null) {
                 // Debris lands on a wall's face, give or take a rounding error.
-                assertThat(p.x() >= -r && p.x() <= 10.0 + r && p.y() >= -r && p.y() <= 8.0 + r)
-                        .as(e.id() + " at " + p + " is inside the walls").isTrue();
+                assertThat(position.x() >= -radius && position.x() <= 10.0 + radius && position.y() >= -radius && position.y() <= 8.0 + radius)
+                        .as(e.id() + " at " + position + " is inside the walls").isTrue();
             }
         }
         // Debris stays bounded without decay: stashes lie more than the smallest join distance apart, and each holds
