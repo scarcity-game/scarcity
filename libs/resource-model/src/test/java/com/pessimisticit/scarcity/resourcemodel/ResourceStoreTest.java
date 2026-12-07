@@ -58,14 +58,14 @@ class ResourceStoreTest extends AbstractDbTest {
         assertThat(store.get(area).orElseThrow().children()).containsExactly(ent);
         assertThat(store.get(game).orElseThrow().version()).isEqualTo(2);
 
-        WriteResult w = tx.execute(s -> store.update(resource(Ids.kindOf(ent), 1.25).withId(ent)));
+        WriteResult w = tx.execute(transaction -> store.update(resource(Ids.kindOf(ent), 1.25).withId(ent)));
         assertThat(w.version()).isEqualTo(2);
         assertThat(w.parentVersion()).isNull();
-        assertThat(tx.execute(s -> store.update(resource(Ids.kindOf(ent), 2.5).withId(ent))).version()).isEqualTo(3);
+        assertThat(tx.execute(transaction -> store.update(resource(Ids.kindOf(ent), 2.5).withId(ent))).version()).isEqualTo(3);
         assertThat(value(store.get(ent).orElseThrow())).isEqualTo(2.5);
         assertThat(store.get(area).orElseThrow().version()).isEqualTo(2);
 
-        WriteResult d = tx.execute(s -> store.delete(ent));
+        WriteResult d = tx.execute(transaction -> store.delete(ent));
         assertThat(d.parentVersion()).isEqualTo(3);
         assertThat(store.get(area).orElseThrow().version()).isEqualTo(3);
         assertThat(store.get(area).orElseThrow().children()).isEmpty();
@@ -83,7 +83,7 @@ class ResourceStoreTest extends AbstractDbTest {
         assertThat(store.parentOf(game)).isEmpty();
         assertThat(store.parentOf(area)).contains(game);
         assertThat(store.parentOf(ent)).contains(area);
-        WriteResult w = tx.execute(s -> store.update(resource(ResourceKind.ENTITY, 2).withId(ent)));
+        WriteResult w = tx.execute(transaction -> store.update(resource(ResourceKind.ENTITY, 2).withId(ent)));
         assertThat(w.areaId()).isEqualTo(area);
         assertThat(w.parentId()).isEqualTo(area);
     }
@@ -95,11 +95,11 @@ class ResourceStoreTest extends AbstractDbTest {
         String ent = create(resource(ResourceKind.ENTITY, "before"), area);
         long areaV = store.get(area).orElseThrow().version();
 
-        tx.executeWithoutResult(s -> {
+        tx.executeWithoutResult(transaction -> {
             store.update(resource(Ids.kindOf(ent), "after").withId(ent));
             store.create(resource(ResourceKind.ENTITY, 1), area);
             store.delete(ent);
-            s.setRollbackOnly();
+            transaction.setRollbackOnly();
         });
 
         assertThat(store.get(ent).orElseThrow().version()).isEqualTo(1);
@@ -111,18 +111,18 @@ class ResourceStoreTest extends AbstractDbTest {
     @Test
     void errors() {
         assertThatThrownBy(() -> tx.executeWithoutResult(
-                s -> store.update(resource(Ids.kindOf(Ids.newId(ResourceKind.ENTITY)), 1).withId(Ids.newId(ResourceKind.ENTITY)))))
+                transaction -> store.update(resource(Ids.kindOf(Ids.newId(ResourceKind.ENTITY)), 1).withId(Ids.newId(ResourceKind.ENTITY)))))
                 .isInstanceOf(ResourceNotFoundException.class);
         assertThatThrownBy(() -> tx.executeWithoutResult(
-                s -> store.create(resource(ResourceKind.ENTITY, 1),
+                transaction -> store.create(resource(ResourceKind.ENTITY, 1),
                         Ids.newId(ResourceKind.AREA))))
                 .isInstanceOf(ResourceNotFoundException.class);
         String game = create(resource(ResourceKind.GAME, 1), null);
         String area = create(resource(ResourceKind.AREA, 1), game);
-        assertThatThrownBy(() -> tx.executeWithoutResult(s -> store.delete(game)))
+        assertThatThrownBy(() -> tx.executeWithoutResult(transaction -> store.delete(game)))
                 .isInstanceOf(IllegalStateException.class);
         assertThat(area).isNotNull();
-        assertThatThrownBy(() -> tx.executeWithoutResult(s -> store.create(
+        assertThatThrownBy(() -> tx.executeWithoutResult(transaction -> store.create(
                 resource(ResourceKind.ENTITY, 1).withId(Ids.newId(ResourceKind.AREA)), null)))
                 .isInstanceOf(IllegalArgumentException.class);
     }
