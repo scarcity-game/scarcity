@@ -1,14 +1,5 @@
 package com.pessimisticit.scarcity.auth.user;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
-
-import org.springframework.dao.DuplicateKeyException;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-import org.springframework.stereotype.Service;
-
 import com.pessimisticit.scarcity.auth.AuthProperties;
 import com.pessimisticit.scarcity.auth.jwt.TokenService;
 import com.pessimisticit.scarcity.auth.jwt.TokenService.IssuedToken;
@@ -17,6 +8,13 @@ import com.pessimisticit.scarcity.auth.user.AuthExceptions.InvalidRequestExcepti
 import com.pessimisticit.scarcity.auth.user.AuthExceptions.InvalidTokenException;
 import com.pessimisticit.scarcity.auth.user.AuthExceptions.UsernameTakenException;
 import com.pessimisticit.scarcity.auth.user.CredentialsPolicy.FieldError;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+import org.springframework.dao.DuplicateKeyException;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.stereotype.Service;
 
 @Service
 public class AuthService {
