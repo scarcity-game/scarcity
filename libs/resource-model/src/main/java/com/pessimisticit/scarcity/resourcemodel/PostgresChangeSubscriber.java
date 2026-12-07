@@ -79,9 +79,9 @@ public class PostgresChangeSubscriber implements ChangeSubscriber {
             if (active.contains(channel)) {
                 return CompletableFuture.completedFuture(null);
             }
-            CompletableFuture<Void> f = new CompletableFuture<>();
-            waiting.computeIfAbsent(channel, c -> new ArrayList<>()).add(f);
-            return f;
+            CompletableFuture<Void> future = new CompletableFuture<>();
+            waiting.computeIfAbsent(channel, c -> new ArrayList<>()).add(future);
+            return future;
         }
     }
 
@@ -106,13 +106,13 @@ public class PostgresChangeSubscriber implements ChangeSubscriber {
     public synchronized void stop() {
         running = false;
         listening = false;
-        Thread t = thread;
+        Thread threadToInterrupt = thread;
         thread = null;
         closeQuietly();
-        if (t != null) {
-            t.interrupt();
+        if (threadToInterrupt != null) {
+            threadToInterrupt.interrupt();
             try {
-                t.join(5000);
+                threadToInterrupt.join(5000);
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
             }
@@ -173,26 +173,26 @@ public class PostgresChangeSubscriber implements ChangeSubscriber {
     }
 
     private void connect() throws SQLException {
-        Connection c = listenConnectionFactory.open();
-        connection = c;
-        c.setAutoCommit(true);
+        Connection conn = listenConnectionFactory.open();
+        connection = conn;
+        conn.setAutoCommit(true);
         try {
-            c.setClientInfo("ApplicationName", APPLICATION_NAME);
+            conn.setClientInfo("ApplicationName", APPLICATION_NAME);
         } catch (SQLClientInfoException e) {
             LOG.debug("could not set application_name", e);
         }
-        execute(c, "LISTEN", Channels.TURNS);
-        reconcile(c);
+        execute(conn, "LISTEN", Channels.TURNS);
+        reconcile(conn);
         listening = true;
         LOG.info("listening on {}", Channels.TURNS);
     }
 
     private void poll() throws SQLException {
-        Connection c = connection;
-        PGConnection pg = c.unwrap(PGConnection.class);
+        Connection conn = connection;
+        PGConnection pg = conn.unwrap(PGConnection.class);
         long lastCheck = System.nanoTime();
         while (running) {
-            reconcile(c);
+            reconcile(conn);
             PGNotification[] ns = pg.getNotifications(POLL_MS);
             if (ns != null) {
                 for (PGNotification n : ns) {
@@ -200,7 +200,7 @@ public class PostgresChangeSubscriber implements ChangeSubscriber {
                 }
             }
             if (System.nanoTime() - lastCheck > KEEPALIVE_NANOS) {
-                try (Statement s = c.createStatement()) {
+                try (Statement s = conn.createStatement()) {
                     s.execute("SELECT 1");
                 }
                 lastCheck = System.nanoTime();
@@ -287,11 +287,11 @@ public class PostgresChangeSubscriber implements ChangeSubscriber {
     }
 
     private void closeQuietly() {
-        Connection c = connection;
+        Connection conn = connection;
         connection = null;
-        if (c != null) {
+        if (conn != null) {
             try {
-                c.close();
+                conn.close();
             } catch (SQLException ignored) {
                 // already dead
             }
