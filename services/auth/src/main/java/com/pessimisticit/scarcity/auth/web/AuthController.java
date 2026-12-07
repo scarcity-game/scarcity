@@ -1,11 +1,14 @@
 package com.pessimisticit.scarcity.auth.web;
 
+import com.pessimisticit.scarcity.auth.jwt.TokenService;
+import com.pessimisticit.scarcity.auth.jwt.TokenService.IssuedToken;
+import com.pessimisticit.scarcity.auth.user.AuthService;
+import com.pessimisticit.scarcity.auth.user.User;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
-
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -18,11 +21,6 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
-
-import com.pessimisticit.scarcity.auth.jwt.TokenService;
-import com.pessimisticit.scarcity.auth.jwt.TokenService.IssuedToken;
-import com.pessimisticit.scarcity.auth.user.AuthService;
-import com.pessimisticit.scarcity.auth.user.User;
 
 @RestController
 @RequestMapping("/api/auth")
