@@ -38,9 +38,9 @@ public final class MicrometerTracing {
             throws Exception {
         Span.Builder builder = tracer.spanBuilder().name(name);
         String tp = batch.traceparent();
-        Matcher m = tp == null ? null : TRACEPARENT.matcher(tp);
-        if (m != null && m.matches()) {
-            builder.setParent(tracer.traceContextBuilder().traceId(m.group(1)).spanId(m.group(2))
+        Matcher matcher = tp == null ? null : TRACEPARENT.matcher(tp);
+        if (matcher != null && matcher.matches()) {
+            builder.setParent(tracer.traceContextBuilder().traceId(matcher.group(1)).spanId(matcher.group(2))
                     .sampled(true).build());
         }
         Span span = builder.start();
