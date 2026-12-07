@@ -6,6 +6,11 @@ import static com.pessimisticit.scarcity.subscriptions.TestSupport.areaId;
 import static com.pessimisticit.scarcity.subscriptions.TestSupport.entityId;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.pessimisticit.scarcity.resourcemodel.ChangeBatch;
+import com.pessimisticit.scarcity.resourcemodel.ChangePublisher;
+import com.pessimisticit.scarcity.resourcemodel.VersionChecksum;
+import com.pessimisticit.scarcity.subscriptions.TestSupport.WsClient;
+import com.pessimisticit.scarcity.world.model.ResourceKind;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -15,7 +20,6 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-
 import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,14 +31,8 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.support.TransactionTemplate;
-
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ObjectNode;
-import com.pessimisticit.scarcity.resourcemodel.ChangeBatch;
-import com.pessimisticit.scarcity.resourcemodel.ChangePublisher;
-import com.pessimisticit.scarcity.resourcemodel.VersionChecksum;
-import com.pessimisticit.scarcity.world.model.ResourceKind;
-import com.pessimisticit.scarcity.subscriptions.TestSupport.WsClient;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
         "management.server.port=0",
