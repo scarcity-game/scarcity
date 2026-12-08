@@ -64,7 +64,7 @@ final class Chambers {
         this.cores = cores(owner, rock);
         this.doors = doors(owner, rock);
         this.neighbours = new ArrayList<>();
-        seeds.forEach(s -> neighbours.add(new ArrayList<>()));
+        seeds.forEach(seed -> neighbours.add(new ArrayList<>()));
         for (Pair pair : doors.keySet()) {
             neighbours.get(pair.a()).add(pair.b());
             neighbours.get(pair.b()).add(pair.a());
@@ -104,7 +104,7 @@ final class Chambers {
 
     /** The mean cell's side: the square root of the mean cell area, the {@code side} a {@link Tessellation} was asked for. */
     static double meanSide(CellGraph graph) {
-        double area = IntStream.range(0, graph.size()).mapToDouble(c -> area(graph.polygon(c))).sum();
+        double area = IntStream.range(0, graph.size()).mapToDouble(cell -> area(graph.polygon(cell))).sum();
         return Math.sqrt(area / graph.size());
     }
 
@@ -119,15 +119,15 @@ final class Chambers {
     }
 
     private static List<Integer> seeds(CellGraph graph, double spacing) {
-        List<Integer> order = IntStream.range(0, graph.size()).filter(c -> !graph.onBorder(c)).boxed()
-                .sorted(Comparator.<Integer>comparingDouble(c -> graph.centroid(c).y())
-                        .thenComparingDouble(c -> graph.centroid(c).x()))
+        List<Integer> order = IntStream.range(0, graph.size()).filter(cell -> !graph.onBorder(cell)).boxed()
+                .sorted(Comparator.<Integer>comparingDouble(cell -> graph.centroid(cell).y())
+                        .thenComparingDouble(cell -> graph.centroid(cell).x()))
                 .toList();
         List<Integer> seeds = new ArrayList<>();
-        for (int c : order) {
-            Position p = graph.centroid(c);
-            if (seeds.stream().allMatch(s -> graph.centroid(s).distanceTo(p) >= spacing)) {
-                seeds.add(c);
+        for (int cell : order) {
+            Position p = graph.centroid(cell);
+            if (seeds.stream().allMatch(seed -> graph.centroid(seed).distanceTo(p) >= spacing)) {
+                seeds.add(cell);
             }
         }
         return seeds;
@@ -163,21 +163,21 @@ final class Chambers {
     /** The rock between chambers: of each two neighbours in different chambers, the one farther from its seed. */
     private BitSet between(int[] owner, double[] fromSeed) {
         BitSet rock = new BitSet(graph.size());
-        for (int c = 0; c < graph.size(); c++) {
-            if (owner[c] < 0) {
+        for (int cell = 0; cell < graph.size(); cell++) {
+            if (owner[cell] < 0) {
                 continue;
             }
-            for (int n : touching.get(c)) {
-                if (owner[n] >= 0 && owner[n] != owner[c] && farther(c, n, fromSeed)) {
-                    rock.set(c);
+            for (int neighbour : touching.get(cell)) {
+                if (owner[neighbour] >= 0 && owner[neighbour] != owner[cell] && farther(cell, neighbour, fromSeed)) {
+                    rock.set(cell);
                 }
             }
         }
         return rock;
     }
 
-    private static boolean farther(int c, int n, double[] fromSeed) {
-        return fromSeed[c] > fromSeed[n] || fromSeed[c] == fromSeed[n] && c > n;
+    private static boolean farther(int cell, int neighbour, double[] fromSeed) {
+        return fromSeed[cell] > fromSeed[neighbour] || fromSeed[cell] == fromSeed[neighbour] && cell > neighbour;
     }
 
     private List<BitSet> cores(int[] owner, BitSet rock) {
@@ -204,43 +204,43 @@ final class Chambers {
         Arrays.fill(core, -1);
         for (int k = 0; k < cores.size(); k++) {
             int chamber = k;
-            cores.get(k).stream().forEach(c -> core[c] = chamber);
+            cores.get(k).stream().forEach(cell -> core[cell] = chamber);
         }
         SortedMap<Pair, BitSet> between = new TreeMap<>();
-        for (int c = rock.nextSetBit(0); c >= 0; c = rock.nextSetBit(c + 1)) {
-            int mine = owner[c];
-            for (int n : touching.get(c)) {
-                int theirs = owner[n];
-                if (theirs >= 0 && theirs != mine && onlyTouches(c, mine, theirs, core)) {
+        for (int cell = rock.nextSetBit(0); cell >= 0; cell = rock.nextSetBit(cell + 1)) {
+            int mine = owner[cell];
+            for (int neighbour : touching.get(cell)) {
+                int theirs = owner[neighbour];
+                if (theirs >= 0 && theirs != mine && onlyTouches(cell, mine, theirs, core)) {
                     between.computeIfAbsent(mine < theirs ? new Pair(mine, theirs) : new Pair(theirs, mine),
-                            p -> new BitSet(graph.size())).set(c);
+                            pair -> new BitSet(graph.size())).set(cell);
                 }
             }
         }
-        between.entrySet().removeIf(e -> !joins(e.getKey(), e.getValue()));
+        between.entrySet().removeIf(entry -> !joins(entry.getKey(), entry.getValue()));
         return between;
     }
 
     /** The cells that share a vertex with each cell, border cells too, in order. */
     private static List<List<Integer>> touching(CellGraph graph) {
         Map<Position, List<Integer>> at = new HashMap<>();
-        for (int c = 0; c < graph.size(); c++) {
-            for (Position v : graph.polygon(c)) {
-                at.computeIfAbsent(v, k -> new ArrayList<>()).add(c);
+        for (int cell = 0; cell < graph.size(); cell++) {
+            for (Position vertex : graph.polygon(cell)) {
+                at.computeIfAbsent(vertex, chamber -> new ArrayList<>()).add(cell);
             }
         }
         List<List<Integer>> touching = new ArrayList<>();
         for (int c = 0; c < graph.size(); c++) {
             int cell = c;
-            touching.add(graph.polygon(c).stream().flatMap(v -> at.get(v).stream()).filter(n -> n != cell).distinct()
+            touching.add(graph.polygon(c).stream().flatMap(vertex -> at.get(vertex).stream()).filter(neighbour -> neighbour != cell).distinct()
                     .sorted().toList());
         }
         return touching;
     }
 
     /** Whether the cell touches no core but those of chambers {@code a} and {@code b}. */
-    private boolean onlyTouches(int cell, int a, int b, int[] core) {
-        return touching.get(cell).stream().allMatch(n -> core[n] < 0 || core[n] == a || core[n] == b);
+    private boolean onlyTouches(int cell, int first, int second, int[] core) {
+        return touching.get(cell).stream().allMatch(neighbour -> core[neighbour] < 0 || core[neighbour] == first || core[neighbour] == second);
     }
 
     /** Whether opening the doors joins the pair's cores. */
