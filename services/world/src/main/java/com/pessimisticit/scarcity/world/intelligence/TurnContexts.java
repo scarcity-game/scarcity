@@ -52,7 +52,7 @@ final class TurnContexts {
     static Optional<TurnRequest> of(AreaView areaView, String entity, double since,
             IntelligenceProperties.Service service, Map<String, Faction> factions) {
         List<Entity> all = areaView.entities().entrySet().stream()
-                .map(e -> asSent(e.getKey(), e.getValue()))
+                .map(entry -> asSent(entry.getKey(), entry.getValue()))
                 .toList();
         return of(areaView.areaId(), all, areaView.cells().values(), entity, new Reach(since, service, factions));
     }
@@ -68,7 +68,7 @@ final class TurnContexts {
     private static Optional<TurnRequest> of(String areaId, Collection<Entity> all, Collection<Cell> allCells,
             String entity, Reach reach) {
         double range = reach.service().range();
-        Optional<Entity> found = all.stream().filter(e -> e.id().equals(entity)).findFirst();
+        Optional<Entity> found = all.stream().filter(entityMatch -> entityMatch.id().equals(entity)).findFirst();
         if (found.isEmpty()) {
             return Optional.empty();
         }
@@ -83,28 +83,27 @@ final class TurnContexts {
             }
         }
         List<Entity> entities = new ArrayList<>();
-        for (Entity e : all) {
-            if (!e.id().equals(entity) && reach.sends(e) && inRange(e, at, range, cellIds)) {
-                entities.add(e);
+        for (Entity entityItem : all) {
+            if (!entityItem.id().equals(entity) && reach.sends(entityItem) && inRange(entityItem, at, range, cellIds)) {
+                entities.add(entityItem);
             }
         }
         return Optional.of(new TurnRequest(areaId, entity, self.version(), reach.since(), range, self, entities, cells,
                 reach.factions()));
     }
-
-    /** The turn's own parts: since when, the service (how far it sees, and what), and the game's factions. */
     private record Reach(double since, IntelligenceProperties.Service service, Map<String, Faction> factions) {
 
-        /** Whether the service is sent {@code e} at all, in range or not: an overlapping one only if it asks. */
-        boolean sends(Entity e) {
-            return service.overlapping() || !e.overlap();
+        /** Whether the service is sent {@code entity} at all, in range or not: an overlapping one only if it asks. */
+        boolean sends(Entity entity) {
+            return service.overlapping() || !entity.overlap();
         }
+    }
+    private static boolean inRange(Entity entity, Position at, double range, Set<String> cellIds) {
+        if (entity.cell() != null) {
+            return cellIds.contains(entity.cell());
+        }
+        return entity.position() != null && entity.position().distanceTo(at) <= range;
     }
 
-    private static boolean inRange(Entity e, Position at, double range, Set<String> cellIds) {
-        if (e.cell() != null) {
-            return cellIds.contains(e.cell());
-        }
-        return e.position() != null && e.position().distanceTo(at) <= range;
-    }
+
 }
