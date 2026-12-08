@@ -634,9 +634,6 @@
     }
   },
   "src/replay/replay.ts": {
-    "id-length": {
-      "count": 6
-    },
     "no-restricted-syntax": {
       "count": 1
     }
