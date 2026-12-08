@@ -157,17 +157,16 @@ class OutlineTest {
         }
     }
 
-    @ParameterizedTest(name = "{0} with {1}, seed {4}")
+    @ParameterizedTest(name = "{0} with {1}, seed {2}")
     @MethodSource("pairs")
-    void aStarShapedLevelIsCrossableAndEndsInItsOuterCells(String tessellationType, String generatorType,
-            Tessellation tessellation, Generator generator, long seed) {
+    void aStarShapedLevelIsCrossableAndEndsInItsOuterCells(Tessellation tessellation, Generator generator, long seed) {
         crossableAndEndsInItsOuterCells(Outline.Star.DEFAULT, tessellation, generator, seed);
     }
 
-    @ParameterizedTest(name = "{0}-gon, {1} with {2}, seed {5}")
+    @ParameterizedTest(name = "{0}-gon, {1} with {2}, seed {3}")
     @MethodSource("polygonPairs")
-    void aPolygonLevelIsCrossableAndEndsInItsOuterCells(int numberOfSides, String tessellationType, String generatorType,
-            Tessellation tessellation, Generator generator, long seed) {
+    void aPolygonLevelIsCrossableAndEndsInItsOuterCells(int numberOfSides, Tessellation tessellation,
+            Generator generator, long seed) {
         crossableAndEndsInItsOuterCells(new Outline.Polygon(numberOfSides, numberOfSides), tessellation, generator, seed);
     }
 
