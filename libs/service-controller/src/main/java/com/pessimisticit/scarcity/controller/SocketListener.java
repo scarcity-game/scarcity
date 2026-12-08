@@ -45,8 +45,8 @@ final class SocketListener implements WebSocket.Listener {
     }
 
     @Override
-    public CompletionStage<?> onText(WebSocket ws, CharSequence data, boolean last) {
-        text.append(data);
+    public CompletionStage<?> onText(WebSocket ws, CharSequence textData, boolean last) {
+        text.append(textData);
         if (last) {
             String whole = text.toString();
             text.setLength(0);
