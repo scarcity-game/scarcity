@@ -628,9 +628,6 @@
   "src/replay/replay.test.ts": {
     "func-style": {
       "count": 5
-    },
-    "id-length": {
-      "count": 4
     }
   },
   "src/replay/replay.ts": {
