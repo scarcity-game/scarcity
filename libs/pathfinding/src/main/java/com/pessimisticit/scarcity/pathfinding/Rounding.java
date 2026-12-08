@@ -34,6 +34,10 @@ final class Rounding {
      * The waypoints after the start, each with the index of the circle it goes round (or is), and
      * the circles whose arc turned back on itself: the path doesn't need them.
      */
+    /** A pair of positions (a tangent's two touching points). */
+    record Tangent(Position p1, Position p2) {
+    }
+
     record Rounded(List<Position> points, List<Integer> owners, List<Integer> backward) {
     }
 
@@ -54,9 +58,9 @@ final class Rounding {
         Position[] leave = new Position[n];
         Position[] arrive = new Position[n];
         for (int i = 0; i + 1 < n; i++) {
-            Position[] t = tangent(c[i], c[i + 1]);
-            leave[i] = t[0];
-            arrive[i + 1] = t[1];
+            Tangent t = tangent(c[i], c[i + 1]);
+            leave[i] = t.p1();
+            arrive[i + 1] = t.p2();
         }
         List<Position> points = new ArrayList<>();
         List<Integer> owners = new ArrayList<>();
@@ -96,14 +100,14 @@ final class Rounding {
     }
 
     /** The tangent from {@code a} to {@code b} that has each centre on its side: its two touching points. */
-    static Position[] tangent(Circle a, Circle b) {
+    static Tangent tangent(Circle a, Circle b) {
         Position c1 = a.centre();
         Position c2 = b.centre();
         double dx = c2.x() - c1.x();
         double dy = c2.y() - c1.y();
         double d = Math.hypot(dx, dy);
         if (d == 0.0) {
-            return new Position[] {c1, c2};
+            return new Tangent(c1, c2);
         }
         double k = b.side() * b.radius() - a.side() * a.radius();
         double lambda = Math.sqrt(Math.max(0.0, d * d - k * k));
@@ -115,8 +119,8 @@ final class Rounding {
         // Left of u is (-uy, ux); a touching point is the centre less side * radius of it.
         double s1 = a.side() * a.radius();
         double s2 = b.side() * b.radius();
-        return new Position[] {new Position(c1.x() + s1 * uy, c1.y() - s1 * ux),
-            new Position(c2.x() + s2 * uy, c2.y() - s2 * ux)};
+        return new Tangent(new Position(c1.x() + s1 * uy, c1.y() - s1 * ux),
+            new Position(c2.x() + s2 * uy, c2.y() - s2 * ux));
     }
 
     /**

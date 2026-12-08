@@ -188,8 +188,8 @@ public final class Pathfinder {
 
     /** Whether the tangent from round {@code a} to round {@code b} is clear. */
     private boolean cuttable(Funnel.Bend a, Funnel.Bend b, boolean last) {
-        Position[] t = Rounding.tangent(Rounding.Circle.of(a), Rounding.Circle.of(b));
-        return probe.clear(t[0], t[1], last);
+        Rounding.Tangent t = Rounding.tangent(Rounding.Circle.of(a), Rounding.Circle.of(b));
+        return probe.clear(t.p1(), t.p2(), last);
     }
 
 }
