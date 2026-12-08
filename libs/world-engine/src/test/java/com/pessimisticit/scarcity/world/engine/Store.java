@@ -57,8 +57,8 @@ final class Store {
     }
 
     /** Adds the area's cells (stored ones, version 1). */
-    Store putCells(List<Cell> list) {
-        list.forEach(c -> cells.put(c.id(), c.withVersion(1)));
+    Store putCells(List<Cell> cells) {
+        cells.forEach(c -> this.cells.put(c.id(), c.withVersion(1)));
         return this;
     }
 
