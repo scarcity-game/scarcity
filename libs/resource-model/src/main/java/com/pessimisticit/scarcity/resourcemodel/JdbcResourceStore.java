@@ -99,7 +99,7 @@ public class JdbcResourceStore implements ResourceStore {
     }
 
     @Override
-    public Page<Resource> list(ResourceKind type, String gameId, String childId, Map<String, String> filter,
+    public Page<Resource> find(ResourceKind type, String gameId, String childId, Map<String, String> filter,
             List<String> has, int page, int size) {
         checkPaging(page, size);
         ListWhere where = ListWhere.of(type, gameId, childId, filter, has);
