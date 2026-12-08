@@ -22,7 +22,7 @@ describe('RoomSvg with a corpse', () => {
 
   it('draws the corpse under a creature standing on it, whatever the order it came in', () => {
     const { container } = render(<RoomSvg entities={[goblin, corpse]} />);
-    const ids = [...container.querySelectorAll('[data-entity-id]')].map((n) => n.getAttribute('data-entity-id'));
+    const ids = [...container.querySelectorAll('[data-entity-id]')].map((element) => element.getAttribute('data-entity-id'));
     expect(ids.indexOf('entity:corpse')).toBeLessThan(ids.indexOf('entity:goblin'));
   });
 
@@ -42,7 +42,7 @@ function blood(id: string, prototype: string, fields: Record<string, unknown> = 
 }
 function order(entities: Resource[]) {
   const { container } = render(<RoomSvg entities={entities} />);
-  return [...container.querySelectorAll('[data-entity-id]')].map((n) => n.getAttribute('data-entity-id'));
+  return [...container.querySelectorAll('[data-entity-id]')].map((element) => element.getAttribute('data-entity-id'));
 }
 
   it('draws stains under corpses and creatures, the oldest stage lowest', () => {
