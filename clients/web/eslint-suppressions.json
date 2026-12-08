@@ -426,9 +426,6 @@
     "func-style": {
       "count": 2
     },
-    "id-length": {
-      "count": 8
-    },
     "react-x/no-array-index-key": {
       "count": 1
     }
