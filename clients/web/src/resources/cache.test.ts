@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { ResourceStore, type Resource } from './cache.ts';
 
-const res = (
+const createResource = (
   id: string,
   version: number,
   state: Record<string, unknown> = {},
@@ -18,7 +18,7 @@ describe('ResourceStore', () => {
   describe('applyPatch', () => {
     it('with children replaces the list', () => {
       const store = new ResourceStore();
-      const initialResource = res('item:123', 1, {}, ['child1', 'child2']);
+      const initialResource = createResource('item:123', 1, {}, ['child1', 'child2']);
       store.put(initialResource);
 
       const patched = store.applyChange({ id: 'item:123', resourceKind: 'item', version: 2, foo: 'bar', children: ['newChild1', 'newChild2'] });
@@ -30,7 +30,7 @@ describe('ResourceStore', () => {
 
     it('without children keeps it', () => {
       const store = new ResourceStore();
-      const initialResource = res('item:123', 1, {}, ['child1', 'child2']);
+      const initialResource = createResource('item:123', 1, {}, ['child1', 'child2']);
       store.put(initialResource);
 
       const patched = store.applyChange({ id: 'item:123', resourceKind: 'item', version: 2, foo: 'bar' });
@@ -44,7 +44,7 @@ describe('ResourceStore', () => {
   describe('remove', () => {
     it('drops the resource and returns true and notifies once', () => {
       const store = new ResourceStore();
-      const resource = res('item:123', 1, { foo: 'bar' });
+      const resource = createResource('item:123', 1, { foo: 'bar' });
       store.put(resource);
 
       const listener = vi.fn();
@@ -76,8 +76,8 @@ describe('ResourceStore', () => {
       store.subscribe(listener);
 
       const putTwo = () => {
-        store.put(res('item:123', 1, { foo: 'bar' }));
-        store.put(res('item:456', 1, { baz: 'qux' }));
+        store.put(createResource('item:123', 1, { foo: 'bar' }));
+        store.put(createResource('item:456', 1, { baz: 'qux' }));
       };
       store.batch(putTwo);
 
@@ -88,8 +88,8 @@ describe('ResourceStore', () => {
   describe('ids', () => {
     it('lists the ids', () => {
       const store = new ResourceStore();
-      store.put(res('item:123', 1, {}));
-      store.put(res('item:456', 1, {}));
+      store.put(createResource('item:123', 1, {}));
+      store.put(createResource('item:456', 1, {}));
 
       expect(store.ids()).toEqual(['item:123', 'item:456']);
     });
