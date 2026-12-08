@@ -21,9 +21,9 @@ class LogApiTest extends WorldTest {
     private static final String AREA = "area=" + WorldIds.AREA;
 
     private JsonNode ok(String query) throws Exception {
-        HttpResponse<String> r = get(port, "/api/world/log" + query, TestSupport.validToken());
-        assertThat(r.statusCode()).as(query + ": " + r.body()).isEqualTo(200);
-        return json(r);
+        HttpResponse<String> response = get(port, "/api/world/log" + query, TestSupport.validToken());
+        assertThat(response.statusCode()).as(query + ": " + response.body()).isEqualTo(200);
+        return json(response);
     }
 
     private static List<Long> seqs(JsonNode page) {
