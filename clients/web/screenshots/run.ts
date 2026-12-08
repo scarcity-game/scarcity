@@ -30,7 +30,7 @@ async function openArea(browser: Browser, base: string, scene: Scene, size: { wi
   const context = await browser.newContext({ viewport: size, colorScheme: process.argv.includes('--dark') ? 'dark' : 'light' });
   const page = await context.newPage();
   const unmatched = await mockBackend(context, page);
-  page.on('pageerror', (e) => console.error(`  page error: ${e.message}`));
+  page.on('pageerror', (event) => console.error(`  page error: ${event.message}`));
   await page.goto(base + (scene.path ?? AREA_PATH));
   await page.getByRole('heading', { level: 1, name: scene.title ?? 'Test room' }).waitFor();
   if (!scene.bare) await page.locator('[data-entity-id]').first().waitFor();
@@ -60,7 +60,7 @@ async function main(): Promise<void> {
   const browser = await chromium.launch();
   try {
     const base = server.resolvedUrls!.local[0]!.replace(/\/$/, '');
-    for (const scene of scenes.filter((s) => !only || only.includes(s.name))) await shoot(browser, base, scene, out);
+    for (const scene of scenes.filter((scene) => !only || only.includes(scene.name))) await shoot(browser, base, scene, out);
   } finally {
     await browser.close();
     await server.close();
