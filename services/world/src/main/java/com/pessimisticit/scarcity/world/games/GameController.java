@@ -40,7 +40,7 @@ public class GameController {
     GameController(List<GameProfile> profiles, GameAbandon gameAbandon) {
         this.gameProfiles = new LinkedHashMap<>();
         profiles.stream().sorted(Comparator.comparing(GameProfile::name))
-                .forEach(p -> this.gameProfiles.put(p.name(), p));
+                .forEach(profile -> this.gameProfiles.put(profile.name(), profile));
         this.gameAbandon = gameAbandon;
     }
 
@@ -56,7 +56,7 @@ public class GameController {
 
     @GetMapping(path = PREFIX + "games/profiles", produces = MediaType.APPLICATION_JSON_VALUE)
     public Profiles profiles() {
-        return new Profiles(gameProfiles.values().stream().map(p -> new Profile(p.name(), p.options())).toList());
+        return new Profiles(gameProfiles.values().stream().map(profile -> new Profile(profile.name(), profile.options())).toList());
     }
 
     @PostMapping(path = PREFIX + "games", consumes = MediaType.APPLICATION_JSON_VALUE,
@@ -88,22 +88,22 @@ public class GameController {
     }
 
     @ExceptionHandler(GameAbandon.Refused.class)
-    ResponseEntity<Map<String, String>> refused(GameAbandon.Refused e) {
-        HttpStatus status = switch (e.refusal()) {
+    ResponseEntity<Map<String, String>> refused(GameAbandon.Refused ex) {
+        HttpStatus status = switch (ex.refusal()) {
             case UNKNOWN -> HttpStatus.NOT_FOUND;
             case NOT_OWNER -> HttpStatus.FORBIDDEN;
             case NOT_PLAYABLE -> HttpStatus.CONFLICT;
         };
-        return error(status, e.getMessage());
+        return error(status, ex.getMessage());
     }
 
     @ExceptionHandler(WorldJsonException.class)
-    ResponseEntity<Map<String, String>> invalid(WorldJsonException e) {
-        return error(HttpStatus.BAD_REQUEST, e.getMessage());
+    ResponseEntity<Map<String, String>> invalid(WorldJsonException ex) {
+        return error(HttpStatus.BAD_REQUEST, ex.getMessage());
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
-    ResponseEntity<Map<String, String>> malformed(HttpMessageNotReadableException e) {
+    ResponseEntity<Map<String, String>> malformed(HttpMessageNotReadableException ex) {
         return error(HttpStatus.BAD_REQUEST, "malformed body");
     }
 
