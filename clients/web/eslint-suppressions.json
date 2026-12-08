@@ -668,9 +668,6 @@
     },
     "id-denylist": {
       "count": 1
-    },
-    "id-length": {
-      "count": 15
     }
   },
   "src/resources/sync.ts": {
