@@ -3,6 +3,10 @@ package com.pessimisticit.scarcity.world.model;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
 import java.util.stream.Collectors;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.DatabindException;
@@ -15,6 +19,7 @@ import tools.jackson.databind.exc.MismatchedInputException;
 import tools.jackson.databind.exc.UnrecognizedPropertyException;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ObjectNode;
+
 /**
  * The one JSON mapping of the model. Strict on input: scalars are not
  * coerced ({@code "1.0"} is not a number), every key must be one the model
@@ -100,6 +105,23 @@ public final class WorldJson {
             return checked(type.cast(MAPPER.readValue(json, type)));
         } catch (JacksonException | IllegalArgumentException | ClassCastException e) {
             throw invalid(type.getSimpleName(), e);
+        }
+    }
+
+    /**
+     * The classpath resource {@code path} (from the root: {@code /factions.json}) read as a {@code type}, by the
+     * same rules as {@link #fromJson(String, Class)}.
+     *
+     * @throws IllegalStateException if there is no such resource
+     */
+    public static <T> T fromResource(String path, Class<T> type) {
+        try (InputStream in = WorldJson.class.getResourceAsStream(path)) {
+            if (in == null) {
+                throw new IllegalStateException("missing resource " + path);
+            }
+            return fromJson(new String(in.readAllBytes(), StandardCharsets.UTF_8), type);
+        } catch (IOException e) {
+            throw new UncheckedIOException(path, e);
         }
     }
 

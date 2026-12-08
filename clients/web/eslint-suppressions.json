@@ -1,7 +1,7 @@
 {
   "screenshots/fixtures.ts": {
     "func-style": {
-      "count": 18
+      "count": 17
     },
     "id-length": {
       "count": 37
@@ -263,11 +263,6 @@
   },
   "src/game/control/ControlHud.tsx": {
     "func-style": {
-      "count": 1
-    }
-  },
-  "src/game/control/ItemsPanel.tsx": {
-    "id-length": {
       "count": 1
     }
   },

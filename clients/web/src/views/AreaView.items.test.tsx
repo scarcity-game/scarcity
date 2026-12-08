@@ -1,0 +1,274 @@
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ALICE, json, mockApi, storeTestSession } from '../test/mockApi.ts';
+import { renderAt } from '../test/renderAt.tsx';
+import { StubWebSocket } from '../test/stubWebSocket.ts';
+
+const GAME = 'game:00000000-0000-4000-8000-000000000001';
+const AREA = 'area:00000000-0000-4000-8000-000000000002';
+const SPECTATOR = 'entity:00000000-0000-4000-8000-000000000006';
+const NEAR = 'entity:00000000-0000-4000-8000-000000000007';
+const FAR = 'entity:00000000-0000-4000-8000-000000000008';
+function itemUuid(serial: number) {
+  return `item:00000000-0000-4000-8000-0000000001${String(serial).padStart(2, '0')}`;
+}
+const SWORD = itemUuid(1);
+const CAP = itemUuid(2);
+const CLUB = itemUuid(3);
+const BUCKLER = itemUuid(4);
+const AMULET = itemUuid(5);
+const enc = encodeURIComponent;
+const AREA_PATH =
+  '/games/00000000-0000-4000-8000-000000000001/areas/00000000-0000-4000-8000-000000000002';
+const INTENTS = 'POST /api/world/intents';
+
+const mine = { kind: 'user', sub: ALICE.id };
+const myTurn = { entity: SPECTATOR, controller: mine, since: 0 };
+function area(activeEntity: unknown) {
+  return {
+    id: AREA,
+    resourceKind: 'area',
+    version: 3,
+    children: [SPECTATOR, NEAR, FAR],
+    name: 'Arena',
+    time: 10.0,
+    activeEntity,
+  };
+}
+function entity(keys: Record<string, unknown>) {
+  return {
+    resourceKind: 'entity',
+    version: 1,
+    children: [],
+    radius: 0.3,
+    ...keys,
+  };
+}
+function item(itemId: string, name: string, keys: Record<string, unknown> = {}) {
+  return {
+    id: itemId,
+    resourceKind: 'item',
+    version: 1,
+    children: [],
+    prototype: name,
+    name,
+    measure: 'unique',
+    mass: 1000,
+    ...keys,
+  };
+}
+const humanoidSlots = ['hand.main', 'hand.off', 'head', 'neck', 'body'];
+function spectator(keys: Record<string, unknown> = {}) {
+  return entity({
+    id: SPECTATOR,
+    version: 5,
+    children: [SWORD, CAP, CLUB],
+    entityKind: 'player',
+    prototype: 'spectator',
+    name: 'spectator',
+    category: 'humanoid',
+    slots: humanoidSlots,
+    position: { x: 20, y: 20 },
+    speed: 1,
+    stepReach: 5,
+    vision: 10,
+    damageable: false,
+    actions: ['step', 'wait', 'pick-up', 'drop', 'equip', 'unequip'],
+    controller: mine,
+    ...keys,
+  });
+}
+function stash(stashId: string, x: number, children: string[]) {
+  return entity({
+    id: stashId,
+    entityKind: 'npc',
+    prototype: 'stash',
+    name: 'stash',
+    position: { x, y: 20 },
+    children,
+  });
+}
+const items = [
+  item(SWORD, 'short sword', { slots: ['hand.main'], equipped: true }),
+  item(CAP, 'leather cap', { slots: ['head'] }),
+  item(CLUB, 'great club', { slots: ['hand.main', 'hand.off'], equipped: true }),
+  item(BUCKLER, 'buckler', { slots: ['hand.off'] }),
+  item(AMULET, 'amulet', { slots: ['neck'] }),
+];
+
+function page(list: unknown[]) {
+  return json(200, { items: list, page: 0, size: 200, total: list.length });
+}
+function pageOf(parent: string, list: unknown[]) {
+  return {
+    [`GET /api/world/resources/${enc(parent)}/children?size=200&page=0`]: () => page(list),
+  };
+}
+function byId(...ids: string[]) {
+  return items.filter((candidate) => ids.includes(candidate.id));
+}
+
+function accepted() {
+  return json(200, { area: AREA, time: 11, logSeq: 9, version: 6 });
+}
+
+function mockWorld(own = spectator(), active: unknown = myTurn, intent = accepted) {
+  const near = stash(NEAR, 21, [BUCKLER]);
+  const far = stash(FAR, 21.5, [AMULET]);
+  return mockApi({
+    'GET /api/auth/me': () => json(200, ALICE),
+    [`GET /api/world/resources?type=game`]: () => page([]),
+    [`GET /api/world/resources/${enc(GAME)}`]: () =>
+      json(200, { id: GAME, resourceKind: 'game', version: 2, children: [AREA], name: 'G' }),
+    [`GET /api/world/resources/${enc(AREA)}`]: () => json(200, area(active)),
+    ...pageOf(AREA, [own, near, far]),
+    ...pageOf(SPECTATOR, byId(...own.children)),
+    ...pageOf(NEAR, byId(BUCKLER)),
+    ...pageOf(FAR, byId(AMULET)),
+    [INTENTS]: intent,
+  });
+}
+
+beforeEach(() => {
+  StubWebSocket.reset();
+  vi.stubGlobal('WebSocket', StubWebSocket);
+  vi.spyOn(console, 'debug').mockImplementation(() => {});
+  storeTestSession({ token: 'jwt-alice' });
+});
+afterEach(() => vi.unstubAllGlobals());
+
+async function openPanel(name: 'Inventory' | 'Equipment') {
+  renderAt(AREA_PATH);
+  await screen.findByRole('region', { name: 'Your entity' });
+  act(() => StubWebSocket.last.open());
+  fireEvent.click(screen.getByRole('button', { name }));
+  const panel = await screen.findByRole('region', { name });
+  if (name === 'Inventory') await within(panel).findByText('buckler');
+  else await within(panel).findAllByRole('button');
+  return panel;
+}
+
+function button(panel: HTMLElement, name: string) {
+  return within(panel).getByRole('button', { name });
+}
+function posts(api: ReturnType<typeof mockWorld>) {
+  return api.requests.filter((request) => request.path === '/api/world/intents');
+}
+
+describe('the action bar', () => {
+  it('has no button of its own for the item actions', async () => {
+    mockWorld();
+    await openPanel('Inventory');
+    const bar = screen.getByRole('toolbar', { name: 'Actions' });
+    for (const label of ['Pick up', 'Drop', 'Equip', 'Unequip']) {
+      expect(within(bar).queryByRole('button', { name: label })).toBeNull();
+    }
+  });
+});
+
+describe('the inventory panel', () => {
+  it('offers Equip, Unequip and Drop for what is carried, with the equipped slots', async () => {
+    mockWorld();
+    const panel = await openPanel('Inventory');
+    expect(within(panel).getByText('equipped: Main hand')).toBeInTheDocument();
+    expect(within(panel).getByText('equipped: Main hand, Off hand')).toBeInTheDocument();
+    expect(button(panel, 'Unequip short sword')).toBeEnabled();
+    expect(within(panel).queryByRole('button', { name: 'Equip short sword' })).toBeNull();
+    expect(button(panel, 'Equip leather cap')).toBeEnabled();
+    expect(within(panel).queryByRole('button', { name: 'Unequip leather cap' })).toBeNull();
+    expect(button(panel, 'Drop leather cap')).toBeEnabled();
+  });
+
+  it('lists only the stash items within 1 m, each with Pick up', async () => {
+    mockWorld();
+    const panel = await openPanel('Inventory');
+    expect(within(panel).getByRole('heading', { name: 'On the ground' })).toBeInTheDocument();
+    expect(button(panel, 'Pick up buckler')).toBeEnabled();
+    expect(within(panel).queryByText('amulet')).toBeNull();
+  });
+
+  it('posts each action with the item, on the entity version', async () => {
+    const api = mockWorld();
+    const panel = await openPanel('Inventory');
+    fireEvent.click(button(panel, 'Pick up buckler'));
+    await waitFor(() => expect(posts(api)).toHaveLength(1));
+    expect(posts(api)[0]!.body).toEqual({
+      entity: SPECTATOR,
+      actionSpec: { type: 'pick-up', params: { item: BUCKLER } },
+      ifVersion: 5,
+    });
+  });
+
+  it.each([
+    ['Equip leather cap', 'equip', CAP],
+    ['Unequip short sword', 'unequip', SWORD],
+    ['Drop leather cap', 'drop', CAP],
+  ])('%s posts %s', async (label, type, target) => {
+    const api = mockWorld();
+    const panel = await openPanel('Inventory');
+    fireEvent.click(button(panel, label));
+    await waitFor(() => expect(posts(api)).toHaveLength(1));
+    expect(posts(api)[0]!.body).toMatchObject({
+      actionSpec: { type, params: { item: target } },
+    });
+  });
+
+  it('disables every button when it is not my turn', async () => {
+    mockWorld(spectator(), { entity: NEAR, controller: { kind: 'service' }, since: 0 });
+    const panel = await openPanel('Inventory');
+    for (const each of within(panel).getAllByRole('button')) expect(each).toBeDisabled();
+  });
+
+  it('disables a button whose action type the entity lacks', async () => {
+    mockWorld(spectator({ actions: ['step', 'wait', 'drop'] }));
+    const panel = await openPanel('Inventory');
+    expect(button(panel, 'Pick up buckler')).toBeDisabled();
+    expect(button(panel, 'Equip leather cap')).toBeDisabled();
+    expect(button(panel, 'Drop leather cap')).toBeEnabled();
+  });
+
+  it('offers no Equip for an item whose slot the entity lacks', async () => {
+    mockWorld(spectator({ slots: ['hand.main'] }));
+    const panel = await openPanel('Inventory');
+    expect(within(panel).queryByRole('button', { name: 'Equip leather cap' })).toBeNull();
+  });
+
+  it('shows the server refusal', async () => {
+    mockWorld(spectator(), myTurn, () => json(422, { error: 'the item is not within reach' }));
+    const panel = await openPanel('Inventory');
+    fireEvent.click(button(panel, 'Drop leather cap'));
+    expect(await within(panel).findByRole('alert')).toHaveTextContent(
+      'the item is not within reach',
+    );
+  });
+});
+
+describe('the equipment panel', () => {
+  it('has a row per slot in order, a two-handed item in both hands, and empty slots', async () => {
+    mockWorld(spectator({ children: [SWORD, CAP] }));
+    const panel = await openPanel('Equipment');
+    const rows = within(panel)
+      .getAllByRole('listitem')
+      .map((li) => li.textContent);
+    expect(rows).toEqual([
+      'Main hand short sword Unequip',
+      'Off hand empty',
+      'Head empty',
+      'Neck empty',
+      'Body empty',
+    ]);
+  });
+
+  it('shows a two-handed item in both hand rows and Unequip posts it', async () => {
+    const api = mockWorld(spectator({ children: [CLUB] }));
+    const panel = await openPanel('Equipment');
+    const rows = within(panel).getAllByRole('listitem');
+    expect(rows[0]).toHaveTextContent('Main hand great club');
+    expect(rows[1]).toHaveTextContent('Off hand great club');
+    fireEvent.click(within(rows[1]!).getByRole('button', { name: 'Unequip great club' }));
+    await waitFor(() => expect(posts(api)).toHaveLength(1));
+    expect(posts(api)[0]!.body).toMatchObject({
+      actionSpec: { type: 'unequip', params: { item: CLUB } },
+    });
+  });
+});

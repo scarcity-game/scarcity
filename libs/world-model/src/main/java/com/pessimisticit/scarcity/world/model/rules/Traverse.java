@@ -12,7 +12,8 @@ import java.util.List;
 
 /**
  * {@code traverse}: takes the stairs {@code params.stairs}, within {@link #REACH}
- * of the entity. Stairs up that lead nowhere (depth 0) can't be taken. It takes {@link #DURATION}; at its end the {@code depart}
+ * of the entity. Stairs up that lead nowhere (depth 0) can't be taken, and an entity that carries items can't
+ * cross yet (its items would stay behind). It takes {@link #DURATION}; at its end the {@code depart}
  * effect removes the entity from the area (docs/actions.md, "Crossing areas").
  */
 public final class Traverse implements Action<Traverse.Params> {
@@ -82,6 +83,9 @@ public final class Traverse implements Action<Traverse.Params> {
         double distance = self.entity().position().distanceTo(stairs.position());
         if (distance > REACH) {
             throw new InvalidAction("stairs: " + distance + " away, more than the reach of " + REACH);
+        }
+        if (!self.areaView().itemsIn(self.id()).isEmpty()) {
+            throw new InvalidAction("stairs: it carries items, which can't cross to another area yet");
         }
     }
 

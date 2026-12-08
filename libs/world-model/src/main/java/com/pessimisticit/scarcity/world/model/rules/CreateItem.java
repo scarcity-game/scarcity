@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.pessimisticit.scarcity.world.model.Check;
 import com.pessimisticit.scarcity.world.model.Item;
 
-/** {@code create-item}: makes {@code item} (its id minted by the engine) as a child of the stash {@code parent}. */
+/** {@code create-item}: makes {@code item} (its id minted by the engine) as a child of the entity {@code parent}, a stash or a creature. */
 public final class CreateItem implements Effect<CreateItem.Params> {
 
     public static final CreateItem INSTANCE = new CreateItem();

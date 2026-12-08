@@ -1,6 +1,6 @@
 # Java lint
 
-Checkstyle, PMD and PMD's copy-paste detector (CPD) run on every Java module's **main** sources in `verify`
+Checkstyle and PMD run on every Java module's **main** sources in `verify`
 (so in CI's test command), configured once in the root `pom.xml`. A violation
 fails the build. Docker builds run `package` and don't lint. Introduced in #105.
 
@@ -29,9 +29,7 @@ fails the build. Docker builds run `package` and don't lint. Introduced in #105.
 | `pmd-ruleset.xml` | cognitive complexity 15, GodClass, ExcessiveImports, if nesting (depth 3), CloseResource, unused private methods and locals, `InstanceFieldInitialisedAtDeclaration` (an XPath rule: an instance field is assigned in the constructor, never at its declaration; `static` constants are exempt), and `OptionalField` (an XPath rule: no field is typed `Optional<…>`; `Optional` is a return type, and in a field it is state that can be null, empty or present. Record components are values and exempt) |
 | `FunctionalInterfaceInSignature` (in `pmd-ruleset.xml`, main only) | a `java.util.function` type (`Function`, `BiFunction`, `Supplier`, `Consumer`, `Predicate`, ...) as the type of a parameter of a non-private method or constructor, of a field, or of a record component. A named interface or a strategy object says what the function is for (`Forecast`'s `BiFunction<String, Entity, Optional<Motion>>` would be `Motions`). `Spans`, which runs work inside a span, is exempt |
 | `pmd-ruleset-all-sources.xml` | rules that apply to **test sources too** (this ruleset has no `src/test` exclude): `NoFullyQualifiedClassName` (an XPath rule: no class written with its package, `java.util.List`; import it) PMD's `UnnecessaryFullyQualifiedName`, and `ArrayAsTuple` (an XPath rule: an array of a primitive type or of `Position` with one or two elements, `new double[] {t0, t1}` or `double[] best = {a, b}`, is a tuple; use a record or a small object with named parts. The values a for-each loop runs over are exempt) |
-| (root `pom.xml`) | copy-paste detection, below |
 | `checkstyle-suppressions.xml` | baseline: the files and checks that failed on 2026-11-13 |
-| `cpd-baseline.properties` | baseline of known CPD duplicates at 75 tokens (2026-12-06, epic #615), groups of classes |
 | `pmd-baseline.properties` | baseline: `class=Rule,Rule` that failed on 2026-11-13 |
 
 ## The baseline is a ratchet
@@ -56,32 +54,6 @@ one file) justifies a qualified name, and then the answer is to rename or
 restructure, not to suppress. The rule needs compiled classes on PMD's
 classpath to tell `Levels.Level` (a nested type) from a package, so run it
 after `test-compile`, as `verify` does. There is no baseline for it.
-
-## Copy-paste detection (#545)
-`pmd:cpd-check` (execution `lint-cpd`, in `verify`) fails when a run of
-**75 or more tokens** (`lint.cpd.minimumTokens`) appears twice, in main or
-test sources, in the same module. Literals and identifiers are ignored
-(`ignoreLiterals`, `ignoreIdentifiers`), so copies that differ only in
-names and numbers (the same setup loop with 150, then 200, then 450) count as
-identical.
-- 75 (PMD's default is 100, lowered in epic #615): roughly ten lines of code, enough to skip
-  getters, imports and boilerplate and to catch a pasted block.
-- Tests are included, because that is where scenario setups get pasted.
-  The plugin has one `includeTests` for PMD and CPD (the forked `cpd` goal
-  ignores execution-level configuration), so `pmd-ruleset.xml` excludes
-  `src/test` from the PMD rules instead.
-- Fix a hit by extracting a shared helper, method or base class. The baseline is
-  `cpd-baseline.properties` (CPD's own format, set on the `lint-cpd` execution; PMD's
-  `pmd-baseline.properties` is a different format): one line per group of classes, and a
-  duplicate whose files are all in the group is not a failure. Delete lines as code is
-  fixed. Entries need the human's OK; epic #615's rules were approved on 2026-12-06. A hit
-  across modules isn't seen (each module is scanned alone).
-- The report is `<module>/target/cpd.xml` (`<duplication tokens lines>`
-  with a `<file path line>` per copy). To list every hit without failing:
-
-```bash
-mvn -ntp -q pmd:cpd-check@lint-cpd -Dlint.failOnViolation=false
-```
 
 ## Naming conventions (#559)
 `checkstyle-all-sources.xml` (execution `lint-checkstyle-all-sources`, in `verify`)

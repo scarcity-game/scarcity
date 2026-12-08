@@ -21,7 +21,9 @@ export function ControlHud({ own, view, centred, onCentre, move }: Props) {
   const toggle = (kind: ItemsPanelKind) => setOpenPanel((open) => (open === kind ? null : kind));
   return (
     <div className="control-hud">
-      {openPanel && <ItemsPanel kind={openPanel} entity={own.entity} view={view} />}
+      {openPanel && (
+        <ItemsPanel kind={openPanel} entity={own.entity} view={view} myTurn={own.myTurn} />
+      )}
       <div className="control-hud-row">
         <UnitFrame entity={own.entity} myTurn={own.myTurn} centred={centred} onCentre={onCentre} />
         <ActionBar

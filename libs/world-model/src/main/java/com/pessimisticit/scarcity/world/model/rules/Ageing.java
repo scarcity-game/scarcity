@@ -4,10 +4,6 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.pessimisticit.scarcity.world.model.Check;
 import com.pessimisticit.scarcity.world.model.Draws;
 import com.pessimisticit.scarcity.world.model.WorldJson;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.UncheckedIOException;
-import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -49,16 +45,7 @@ public record Ageing(String into, @JsonProperty(required = true) Spawn.Interval 
     }
 
     private static Map<String, Ageing> load() {
-        String path = "/ageing.json";
-        try (InputStream in = Ageing.class.getResourceAsStream(path)) {
-            if (in == null) {
-                throw new IllegalStateException("missing resource " + path);
-            }
-            Map<String, Ageing> read = WorldJson.fromJson(
-                    new String(in.readAllBytes(), StandardCharsets.UTF_8), File.class).ageing();
-            return Collections.unmodifiableMap(new LinkedHashMap<>(read));
-        } catch (IOException e) {
-            throw new UncheckedIOException(path, e);
-        }
+        return Collections.unmodifiableMap(
+                new LinkedHashMap<>(WorldJson.fromResource("/ageing.json", File.class).ageing()));
     }
 }

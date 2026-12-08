@@ -18,6 +18,32 @@ idle), interest management and fog of war, deltas in patches, Redis Streams
 for fan-out, area leases across `world` instances, and services that control NPCs at different levels of intelligence through
 the same intents API.
 
+## 2026-12-07: no copy-paste detection in the Java lint
+CPD (`pmd:cpd-check`, #545) is off, and its baseline is gone. With identifiers and literals ignored, every
+new `Effect` matched another on its boilerplate (records, `name`, `params`, `logTag`, `run`), so a hit asked
+for either a baseline entry or a contortion of the class to dodge the token match, neither of which improves
+the code. Pasted logic is left to review; the other lint rules stay (`config/lint/README.md`).
+
+## 2026-12-06: creatures carry items as children; slots come from the body category (#520, #512)
+A creature carries items the way a stash holds them, as its item children (#512's open question, settled for
+items), and wears one by marking it `equipped`; slots belong to its category (`docs/resources.md`,
+"Equipment"; the table follows the proposal on #520 as revised there).
+- **Category, not prototype.** One table to read, and it is the sprite category, so the sprites check
+  compares each prototype's `category` with its appearance's. Slots are added to a category, never to a
+  prototype; a prototype may override them if one ever needs to.
+- **`equipped` lives on the item**, not a slot map on the entity: an item that leaves its holder can't leave a
+  dangling reference, and equipping writes only items. The entity's `slots` is derived, like `stepReach`.
+- **Moving an item makes it anew.** Pick-up and drop destroy the item in its old holder and create (or stack)
+  it in the new one, through the `create-item`, `stack` and `settle` that stashes already use, so the store,
+  the batches and the log needed nothing new. An item's id isn't kept across holders; no rule needs it to be
+  yet. Keeping ids would need a reparenting write in `libs/resource-model` and a `moved` log change.
+- **Fixed durations, no draws.** Picking up and equipping take a set time and nothing is left to chance, so
+  nothing is logged as a draw. Mobs' kits draw a bernoulli and a mass per piece in `spawn-make` (unlogged), after
+  the attributes: **a den's draws change order and number** from this change on, so a game made before it
+  doesn't replay the same. The arena's rack draws its masses and ids after everything else it draws.
+- **Deferred:** crossing areas with items (#709; `traverse` is refused while carrying), encumbrance (#710),
+  weapons and armour in combat (#711), and drawing gear on sprites (#512).
+
 ## 2026-12-06: only a strike's hit and damage draws are logged (#515)
 Players don't need the draws behind level building, spawning or choosing an action, and the log was mostly
 them. Only the combat draws stay: `melee-attack`'s `hit` and `damage`'s `damage`, each with its distribution

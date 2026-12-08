@@ -8,6 +8,7 @@ import com.pessimisticit.scarcity.world.model.Item;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.SortedMap;
 import java.util.TreeMap;
 
@@ -21,7 +22,7 @@ public interface AreaView {
     /** The entities of the area, ascending by id (created ones included, destroyed ones not). */
     SortedMap<String, Entity> entities();
 
-    /** The area's items (in its stashes), by id; none unless the view holds them. */
+    /** The area's items (in its stashes and carried by its creatures), by id; none unless the view holds them. */
     default SortedMap<String, Item> items() {
         return Collections.emptySortedMap();
     }
@@ -29,6 +30,11 @@ public interface AreaView {
     /** The ids of the items {@code parentId} holds, in the order they were added; none unless the view holds items. */
     default List<String> itemsIn(String parentId) {
         return List.of();
+    }
+
+    /** The entity that holds the item {@code id} (a stash, or a creature that carries it); empty if no entity does. */
+    default Optional<String> holderOf(String id) {
+        return entities().keySet().stream().filter(entityId -> itemsIn(entityId).contains(id)).findFirst();
     }
 
     default Item peekItem(String id) {

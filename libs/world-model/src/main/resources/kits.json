@@ -1,0 +1,43 @@
+{
+  "kits": {
+    "goblin": [
+      {"item": {"prototype": "dagger"}, "p": 0.5},
+      {"item": {"prototype": "leather-cap"}, "p": 0.3},
+      {"item": {"prototype": "leather-armour"}, "p": 0.15}
+    ],
+    "kobold": [
+      {"item": {"prototype": "dagger"}, "p": 0.4},
+      {"item": {"prototype": "copper-ring"}, "p": 0.1}
+    ],
+    "young-ogre": [
+      {"item": {"prototype": "great-club"}, "p": 0.7}
+    ],
+    "skeleton": [
+      {"item": {"prototype": "short-sword"}, "p": 0.5},
+      {"item": {"prototype": "buckler"}, "p": 0.3}
+    ],
+    "imp": [
+      {"item": {"prototype": "copper-ring"}, "p": 0.3},
+      {"item": {"prototype": "copper-bracelet"}, "p": 0.2}
+    ],
+    "ghost": [
+      {"item": {"prototype": "dagger"}, "p": 0.2},
+      {"item": {"prototype": "amulet"}, "p": 0.2}
+    ],
+    "wild-dog": [
+      {"item": {"prototype": "spiked-collar"}, "p": 0.25}
+    ],
+    "wild-boar": [
+      {"item": {"prototype": "hide-barding"}, "p": 0.15}
+    ],
+    "wyrmling": [
+      {"item": {"prototype": "amulet"}, "p": 0.15}
+    ],
+    "floating-eye": [
+      {"item": {"prototype": "amulet"}, "p": 0.1}
+    ],
+    "toadstool": [
+      {"item": {"prototype": "amulet"}, "p": 0.1}
+    ]
+  }
+}

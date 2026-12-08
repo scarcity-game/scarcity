@@ -49,6 +49,13 @@ final class Store {
         return this;
     }
 
+    /** Adds a stored item (version 1) to {@code holder}, an entity already put. */
+    Store putItem(String holder, String id, Item item) {
+        items.put(id, item.withId(id).withVersion(1));
+        holderOf.put(id, holder);
+        return this;
+    }
+
     /** Adds the area's cells (stored ones, version 1). */
     Store putCells(List<Cell> list) {
         list.forEach(c -> cells.put(c.id(), c.withVersion(1)));

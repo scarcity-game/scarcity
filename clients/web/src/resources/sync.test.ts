@@ -70,6 +70,20 @@ describe('AreaSync: loading', () => {
     await sync.load();
     expect(store.ids().sort()).toEqual([AREA, E1, E2].sort());
   });
+
+  it('loads the items of the entities too, which a page of the area does not list', async () => {
+    const I1 = 'item:00000000-0000-4000-8000-0000000000b1';
+    const I2 = 'item:00000000-0000-4000-8000-0000000000b2';
+    const { store, sync } = setup({
+      [AREA]: res(AREA, 3, {}, [E1, E2]),
+      [E1]: res(E1, 1, {}, [I1]),
+      [E2]: res(E2, 2, { prototype: 'stash' }, [I2]),
+      [I1]: res(I1, 1),
+      [I2]: res(I2, 1),
+    });
+    await sync.load();
+    expect(store.ids().sort()).toEqual([AREA, E1, E2, I1, I2].sort());
+  });
 });
 
 describe('AreaSync: changes', () => {
@@ -261,7 +275,7 @@ describe('AreaSync: bulk resync', () => {
     expect(gets.map(([id]) => id).sort()).toEqual([...ids].sort());
   });
 
-  it('GETs a deeper descendant that still differs after the bulk load', async () => {
+  it('the bulk load lists the items of entities too, so no GET is left for them', async () => {
     const ITEM = 'item:00000000-0000-4000-8000-0000000000f1';
     const { store, sync, children, gets, server } = await cellsMoved(MANY - 1, {
       [E1]: res(E1, 1, {}, [ITEM]),
@@ -274,9 +288,9 @@ describe('AreaSync: bulk resync', () => {
     server[ITEM] = res(ITEM, 2);
     await sync.resync();
     await new Promise((r) => setTimeout(r, 0));
-    expect(children).toHaveBeenCalledTimes(1);
-    // The bulk load's GET of the area, then the item.
-    expect(gets.map(([id]) => id)).toEqual([AREA, ITEM]);
+    expect(children.mock.calls.map(([id]) => id)).toEqual([AREA, E1]);
+    // Only the bulk load's GET of the area.
+    expect(gets.map(([id]) => id)).toEqual([AREA]);
     expect(store.get(ITEM)?.version).toBe(2);
   });
 

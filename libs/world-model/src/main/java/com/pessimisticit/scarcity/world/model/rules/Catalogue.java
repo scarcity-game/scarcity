@@ -37,24 +37,30 @@ public final class Catalogue {
     public static Catalogue standard() {
         Create create = Create.INSTANCE;
         Destroy destroy = Destroy.INSTANCE;
-        Die die = Die.INSTANCE;
+        CreateItem createItem = CreateItem.INSTANCE;
+        Stack stack = Stack.INSTANCE;
+        Settle settle = new Settle(createItem, stack);
+        Die die = new Die(settle);
         Bleed bleed = Bleed.INSTANCE;
         Damage damage = new Damage(bleed, die);
         NextStage nextStage = NextStage.INSTANCE;
         Depart depart = Depart.INSTANCE;
         Appear appear = Appear.INSTANCE;
         Decay decay = new Decay(destroy);
-        CreateItem createItem = CreateItem.INSTANCE;
-        Stack stack = Stack.INSTANCE;
-        Settle settle = new Settle(createItem, stack);
         Break breakEffect = new Break(settle);
         LineAttack lineAttack = new LineAttack(damage, breakEffect);
         SpawnWait spawnWait = SpawnWait.INSTANCE;
         SpawnMake spawnMake = new SpawnMake(create);
+        Take take = new Take(createItem, stack);
+        Drop drop = new Drop(settle);
+        Equip equip = Equip.INSTANCE;
+        Unequip unequip = Unequip.INSTANCE;
         return of(
                 List.of(new Spawn(spawnWait, spawnMake), Step.INSTANCE, Wait.INSTANCE, new Throw(lineAttack), decay, new Traverse(depart),
-                        new Arrive(appear), new Age(nextStage), DigAction.INSTANCE, FillAction.INSTANCE),
-                List.of(spawnWait, spawnMake, lineAttack, create, destroy, die, nextStage, damage, bleed, breakEffect, settle, createItem, stack, depart, appear, Fill.INSTANCE, Dig.INSTANCE));
+                        new Arrive(appear), new Age(nextStage), DigAction.INSTANCE, FillAction.INSTANCE,
+                        new PickUp(take), new DropAction(drop), new EquipAction(equip), new UnequipAction(unequip)),
+                List.of(spawnWait, spawnMake, lineAttack, create, destroy, die, nextStage, damage, bleed, breakEffect, settle, createItem, stack, depart, appear, Fill.INSTANCE, Dig.INSTANCE,
+                        take, drop, equip, unequip));
     }
 
     /** A catalogue of these types; two with one name are an error. */

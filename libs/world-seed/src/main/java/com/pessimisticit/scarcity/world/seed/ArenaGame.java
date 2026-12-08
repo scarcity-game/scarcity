@@ -34,8 +34,9 @@ import java.util.random.RandomGenerator;
  * regular polygon of {@link #SIDES} sides all floor but the ring of cells on its edge, which are its
  * bedrock walls ({@link ArenaRoom}), a den per
  * {@link DenCount} placed apart at drawn spots, each spawning its prototype's mobs for
- * {@code brawler}, and the user who made it as a spectator, a {@code player} who steps and waits, in the
- * middle. The game's own faction relations make each chosen faction hostile to the others and not
+ * {@code brawler}, and the user who made it as a spectator, a {@code player} who steps, waits and picks up,
+ * drops and equips items, in the middle, with a rack of gear to try beside them ({@link ArenaRack}). The game's own
+ * faction relations make each chosen faction hostile to the others and not
  * to {@code player}, so the mobs fight each other and leave the spectator alone. Every resource
  * has a new id, drawn from the same source.
  */
@@ -133,7 +134,7 @@ public final class ArenaGame {
      * area's first log entry: {@code generation} ({@code {profile, options, room, tessellation, generator}}).
      */
     public record Arena(Game game, Area area, Entity spectator, List<Entity> dens, List<Entity> walls,
-            List<Cell> cells, Map<String, Object> generation) {
+            List<Cell> cells, ArenaRack rack, Map<String, Object> generation) {
         public Arena {
             dens = List.copyOf(dens);
             walls = List.copyOf(walls);
@@ -144,7 +145,7 @@ public final class ArenaGame {
     /**
      * An arena with {@code options}, made and watched by {@code owner}. {@code rng} draws the room's
      * cells (the hexagons' origin, and the cells' ids), the game's seed ({@code build} the server's git sha),
-     * the dens' spots (every spot tried) and the other ids.
+     * the dens' spots (every spot tried), the other ids, and last the rack's ({@link ArenaRack#make}).
      *
      * @throws IllegalStateException if a den finds no spot in {@link #DEN_ATTEMPTS}
      */
@@ -162,7 +163,7 @@ public final class ArenaGame {
                 .toList();
         return new Arena(game.withId(Ids.newId(ResourceKind.GAME, rng)),
                 area.withId(Ids.newId(ResourceKind.AREA, rng)), spectator, dens, walls, room.cells(),
-                generation(options));
+                ArenaRack.make(rng), generation(options));
     }
 
     /**

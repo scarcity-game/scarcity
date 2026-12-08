@@ -16,6 +16,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.SortedMap;
 import java.util.function.UnaryOperator;
@@ -122,6 +123,11 @@ final class EffectRun implements EffectContext {
     }
 
     @Override
+    public Optional<String> holderOf(String id) {
+        return areaRun.holderOf(id);
+    }
+
+    @Override
     public String createItem(String parentId, Item item) {
         String id = areaRun.createItem(rng, parentId, item);
         changes.add(LogChange.itemCreated(id, item, parentId));
@@ -132,7 +138,7 @@ final class EffectRun implements EffectContext {
     @Override
     public void updateItem(String id, Item state) {
         areaRun.putItem(id, state);
-        refreshStash(areaRun.holderOf(id));
+        refreshStash(areaRun.holderOf(id).orElseThrow());
         for (int i = 0; i < changes.size(); i++) {
             LogChange c = changes.get(i);
             if (c.id().equals(id) && c.op() != LogChange.Op.DESTROYED) {

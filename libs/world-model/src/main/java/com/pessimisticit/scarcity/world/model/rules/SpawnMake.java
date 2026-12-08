@@ -3,9 +3,11 @@ package com.pessimisticit.scarcity.world.model.rules;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.pessimisticit.scarcity.world.model.Attributes;
 import com.pessimisticit.scarcity.world.model.Check;
+import com.pessimisticit.scarcity.world.model.Creature;
 import com.pessimisticit.scarcity.world.model.Draws;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.EntityTemplate;
+import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.Position;
 import java.util.List;
 import java.util.Optional;
@@ -13,9 +15,10 @@ import java.util.Optional;
 /**
  * {@code spawn-make}: the end of a den's cycle. Makes nothing if the den already has {@code cap}
  * mobs alive (entities whose {@code spawner} is the den); otherwise draws one prototype by weight,
- * varies its {@code radius}, {@code mass}, {@code speed} and attributes ({@link Draws#vary}; none of
- * these draws is logged), finds a free spot on the ring around the den ({@link Placement}) and
- * triggers {@code create} of it, controlled as the params say and with {@code spawner} the den.
+ * varies its {@code radius}, {@code mass}, {@code speed} and attributes ({@link Draws#vary}), draws its gear
+ * ({@link Kit#draw}; none of these draws is logged), finds a free spot on the ring around the den
+ * ({@link Placement}) and triggers {@code create} of it with its gear, controlled as the params say and with
+ * {@code spawner} the den.
  */
 public final class SpawnMake implements Effect<SpawnMake.Params> {
 
@@ -68,7 +71,9 @@ public final class SpawnMake implements Effect<SpawnMake.Params> {
             return;
         }
         ctx.result(new Made(prototype, spot.get()));
-        ctx.trigger(create.call(new Create.Params(ctx.areaId(), made(ctx, mob, params).withPosition(spot.get()), null)));
+        Entity made = made(ctx, mob, params);
+        List<Item> gear = made instanceof Creature creature ? Kit.draw(ctx.random(), creature) : List.of();
+        ctx.trigger(create.call(new Create.Params(ctx.areaId(), made.withPosition(spot.get()), null, gear)));
     }
 
     private static String pick(List<Spawn.Choice> choices, EffectContext ctx) {

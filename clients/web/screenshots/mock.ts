@@ -1,7 +1,7 @@
 // A mocked backend for the browser: REST by route interception, the
 // subscriptions WebSocket by routeWebSocket, a session in sessionStorage.
 import type { BrowserContext, Page, Route, WebSocketRoute } from '@playwright/test';
-import { area, arenaOther, bobsGame, BATTLEFIELD, battlefield, battlefieldCells, battlefieldEntities, battlefieldLog, arenaOtherEntities, arenaYours, arenaYoursEntities, DIVE, dive, diveCells, diveEntities, entities, bestiary, bestiaryCells, bestiaryEntities, graveyard, graveyardEntities, roomCells, game, log as gameLog, SOLO_GAME, soloGame, USER } from './fixtures.ts';
+import { area, arenaOther, bobsGame, BATTLEFIELD, battlefield, battlefieldCells, battlefieldEntities, battlefieldLog, arenaOtherEntities, arenaYours, arenaYoursEntities, arenaYoursItems, arenaOtherItems, DIVE, dive, diveCells, diveEntities, entities, bestiary, bestiaryCells, bestiaryEntities, graveyard, graveyardEntities, roomCells, game, log as gameLog, SOLO_GAME, soloGame, USER } from './fixtures.ts';
 
 const profiles = {
   profiles: [
@@ -85,6 +85,14 @@ function diveReply(id: string): Reply | null {
   return id === `${DIVE}/children` ? page([...diveEntities, ...diveCells]) : null;
 }
 
+/** The items of an arena's creatures and stashes: a page of the entity's children. */
+function itemsReply(id: string): Reply | null {
+  const held = [...arenaYoursItems.carried, ...arenaYoursItems.stashed, ...arenaOtherItems.carried, ...arenaOtherItems.stashed];
+  const holders = [...arenaYoursEntities, ...arenaOtherEntities];
+  const holder = holders.find((candidate) => id === `${candidate.id}/children`);
+  return holder ? page(holder.children.map((child) => held.find((each) => each.id === child)!)) : null;
+}
+
 /** The arena areas (one where it is the user's turn, one where it is not), the graveyard of remains and the battlefield of blood. */
 function arenaReply(id: string): Reply | null {
   const areas = [
@@ -96,7 +104,7 @@ function arenaReply(id: string): Reply | null {
     if (id === a.id) return ok(a);
     if (id === `${a.id}/children`) return page([...entities]);
   }
-  return null;
+  return itemsReply(id);
 }
 
 function resourceReply(path: string, params: URLSearchParams): Reply | null {

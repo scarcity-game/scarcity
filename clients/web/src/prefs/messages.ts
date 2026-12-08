@@ -49,6 +49,7 @@ export const MESSAGE_TYPES: MessageType[] = [
   { id: 'attack', label: 'Attack', category: 'game', defaults: pair('#7c2d12', '#ffedd5') },
   { id: 'damage', label: 'Damage', category: 'game', defaults: pair('#7c2d12', '#fdba74') },
   { id: 'death', label: 'Death', category: 'game', defaults: pair('#ffffff', '#991b1b') },
+  { id: 'item', label: 'Item', category: 'game', defaults: pair('#134e4a', '#ccfbf1') },
   { id: 'wait', label: 'Wait', category: 'game', defaults: pair('#4b5563', '#f9fafb') },
   { id: 'event', label: 'Event', category: 'game', defaults: pair('#374151', '#f3f4f6') },
   { id: 'turn', label: 'Turn', category: 'game', defaults: pair('#4b5563', '#e5e7eb') },

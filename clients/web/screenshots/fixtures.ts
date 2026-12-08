@@ -197,17 +197,44 @@ export { diveEntities };
 
 // An arena (#482, #518): the spectator, as `seed/spectator.json` makes it, is a `player` the signed-in user controls, and a mouse. In one area it is the
 // spectator's turn, in the other the mouse's.
-const spectatorState = { entityKind: 'player', prototype: 'spectator', name: 'spectator', position: { x: 2, y: 2 }, mass: 70000, radius: 0.3, speed: 1, stepReach: 5, vision: 10, overlap: true, damageable: false, actions: ['step', 'wait'], controller: { kind: 'user', sub: USER.id } };
+const SPECTATOR_SLOTS = ['hand.main', 'hand.off', 'head', 'neck', 'body', 'cloak', 'bracelet', 'ring', 'boots'];
+const spectatorState = { entityKind: 'player', prototype: 'spectator', name: 'spectator', position: { x: 2, y: 2 }, mass: 70000, radius: 0.3, speed: 1, stepReach: 5, vision: 10, overlap: true, damageable: false, actions: ['step', 'wait', 'pick-up', 'drop', 'equip', 'unequip'], category: 'humanoid', slots: SPECTATOR_SLOTS, controller: { kind: 'user', sub: USER.id } };
 const arenaMouse = { ...mouseState, position: { x: 6, y: 5 }, controller: { kind: 'service', principal: 'microbe' } };
-const arenaEntities = (ids: [string, string]) => [entity(ids[0], { ...spectatorState, version: 5 }), entity(ids[1], arenaMouse)];
+// Items (#520): the spectator carries a short sword (wielded) and a leather cap; a stash 0.8 m east holds a buckler and an amulet.
+type FixtureItem = { id: string } & Record<string, unknown>;
+function item(id: string, name: string, state: Record<string, unknown>): FixtureItem {
+  return { id, resourceKind: 'item', version: 1, children: [], prototype: name.replace(' ', '-'), name, measure: 'unique', ...state };
+}
+interface ArenaItems {
+  carried: FixtureItem[];
+  stashed: FixtureItem[];
+}
+function arenaItems(serial: number): ArenaItems {
+  function itemId(index: number) {
+    return `item:00000000-0000-4000-8000-00000000${serial}0${index}`;
+  }
+  return {
+    carried: [item(itemId(1), 'short sword', { mass: 1200, slots: ['hand.main'], equipped: true }), item(itemId(2), 'leather cap', { mass: 300, slots: ['head'] })],
+    stashed: [item(itemId(3), 'buckler', { mass: 1500, slots: ['hand.off'] }), item(itemId(4), 'amulet', { mass: 50, slots: ['neck'] })],
+  };
+}
+function arenaEntities(ids: [string, string], stashId: string, held: ArenaItems) {
+  return [
+    entity(ids[0], { ...spectatorState, version: 5, children: held.carried.map((carried) => carried.id) }),
+    entity(ids[1], arenaMouse),
+    entity(stashId, { entityKind: 'npc', prototype: 'stash', name: 'stash', position: { x: 2.8, y: 2 }, radius: 0.2, children: held.stashed.map((stashed) => stashed.id) }),
+  ];
+}
+export const arenaYoursItems = arenaItems(41);
+export const arenaOtherItems = arenaItems(42);
 const arenaArea = (id: string, name: string, children: unknown[], activeEntity: unknown) => ({
   ...{ id, resourceKind: 'area', version: 3, children: (children as { id: string }[]).map((e) => e.id), name, time: 120, depth: 1 },
   activeEntity,
 });
 export const ARENA_YOURS = 'area:00000000-0000-4000-8000-000000000400';
 export const ARENA_OTHER = 'area:00000000-0000-4000-8000-000000000410';
-export const arenaYoursEntities = arenaEntities(['entity:00000000-0000-4000-8000-000000000401', 'entity:00000000-0000-4000-8000-000000000402']);
-export const arenaOtherEntities = arenaEntities(['entity:00000000-0000-4000-8000-000000000411', 'entity:00000000-0000-4000-8000-000000000412']);
+export const arenaYoursEntities = arenaEntities(['entity:00000000-0000-4000-8000-000000000401', 'entity:00000000-0000-4000-8000-000000000402'], 'entity:00000000-0000-4000-8000-000000000403', arenaYoursItems);
+export const arenaOtherEntities = arenaEntities(['entity:00000000-0000-4000-8000-000000000411', 'entity:00000000-0000-4000-8000-000000000412'], 'entity:00000000-0000-4000-8000-000000000413', arenaOtherItems);
 const turn = (e: { id: string; controller?: unknown }) => ({ entity: e.id, controller: e.controller, since: 100 });
 export const arenaYours = arenaArea(ARENA_YOURS, 'Arena', arenaYoursEntities, turn(arenaYoursEntities[0]!));
 export const arenaOther = arenaArea(ARENA_OTHER, 'Arena (mouse to act)', arenaOtherEntities, turn(arenaOtherEntities[1]!));

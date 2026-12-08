@@ -1,10 +1,6 @@
 package com.pessimisticit.scarcity.world.model;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.UncheckedIOException;
-import java.nio.charset.StandardCharsets;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -66,21 +62,12 @@ public final class Materials {
 
     private static Map<String, Material> load() {
         String path = "/materials.json";
-        try (InputStream in = Materials.class.getResourceAsStream(path)) {
-            if (in == null) {
-                throw new IllegalStateException("missing resource " + path);
+        Map<String, Material> byName = new LinkedHashMap<>();
+        for (Material m : WorldJson.fromResource(path, Catalogue.class).materials()) {
+            if (byName.put(m.name(), m) != null) {
+                throw new IllegalStateException(path + ": material " + m.name() + " is listed twice");
             }
-            Catalogue catalogue = WorldJson.fromJson(new String(in.readAllBytes(), StandardCharsets.UTF_8),
-                    Catalogue.class);
-            Map<String, Material> byName = new LinkedHashMap<>();
-            for (Material m : catalogue.materials()) {
-                if (byName.put(m.name(), m) != null) {
-                    throw new IllegalStateException(path + ": material " + m.name() + " is listed twice");
-                }
-            }
-            return byName;
-        } catch (IOException e) {
-            throw new UncheckedIOException(path, e);
         }
+        return byName;
     }
 }

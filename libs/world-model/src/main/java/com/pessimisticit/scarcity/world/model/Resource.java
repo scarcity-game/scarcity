@@ -98,6 +98,16 @@ public abstract class Resource implements Cloneable {
         return self(copy);
     }
 
+    /** A copy with no id, version, children or counts: what it is, as the template of a new resource. */
+    public final <T extends Resource> T unstored() {
+        Resource copy = copy();
+        copy.id = null;
+        copy.version = null;
+        copy.children = null;
+        copy.childCounts = null;
+        return self(copy);
+    }
+
     /** A copy with no {@code children} and these {@code childCounts}, as a listing gives a game or an area. */
     public final <T extends Resource> T withChildCounts(Map<String, Integer> counts) {
         Resource copy = copy();
