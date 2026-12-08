@@ -45,12 +45,12 @@ import tools.jackson.databind.node.ObjectNode;
 class SubscriptionsIntegrationTest {
 
     @DynamicPropertySource
-    static void props(DynamicPropertyRegistry r) {
-        r.add("spring.datasource.url", TestSupport.POSTGRES::getJdbcUrl);
-        r.add("spring.datasource.username", TestSupport.POSTGRES::getUsername);
-        r.add("spring.datasource.password", TestSupport.POSTGRES::getPassword);
-        r.add("scarcity.subscriptions.jwks-uri", TestSupport::jwksUri);
-        r.add("scarcity.subscriptions.world-url", WORLD::url);
+    static void props(DynamicPropertyRegistry registry) {
+        registry.add("spring.datasource.url", TestSupport.POSTGRES::getJdbcUrl);
+        registry.add("spring.datasource.username", TestSupport.POSTGRES::getUsername);
+        registry.add("spring.datasource.password", TestSupport.POSTGRES::getPassword);
+        registry.add("scarcity.subscriptions.jwks-uri", TestSupport::jwksUri);
+        registry.add("scarcity.subscriptions.world-url", WORLD::url);
     }
 
     @Autowired ChangePublisher publisher;
@@ -65,8 +65,8 @@ class SubscriptionsIntegrationTest {
         this.http = HttpClient.newHttpClient();
     }
 
-    HttpResponse<String> get(int p, String path) throws Exception {
-        return http.send(HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + p + path)).build(),
+    HttpResponse<String> get(int port, String path) throws Exception {
+        return http.send(HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + path)).build(),
                 HttpResponse.BodyHandlers.ofString());
     }
 
@@ -87,7 +87,7 @@ class SubscriptionsIntegrationTest {
 
     void publish(String area, String entity, long version, double x) {
         ObjectNode patch = JSON.createObjectNode().put("x", x);
-        tx.executeWithoutResult(s -> publisher.publish(ChangeBatch.of(area,
+        tx.executeWithoutResult(tx -> publisher.publish(ChangeBatch.of(area,
                 List.of(change(entity, ResourceKind.ENTITY, version, patch)), null, null, null)));
     }
 
@@ -97,10 +97,10 @@ class SubscriptionsIntegrationTest {
     }
 
     /** The next {@code checksum} frame that is the checksum of {@code versions}. */
-    JsonNode checksumOf(WsClient s, Map<String, Long> versions) throws Exception {
+    JsonNode checksumOf(WsClient client, Map<String, Long> versions) throws Exception {
         String expected = checksum(versions);
-        return s.await(f -> "checksum".equals(f.path("type").asText())
-                && expected.equals(f.path("checksum").asText()), 8000);
+        return client.await(frame -> "checksum".equals(frame.path("type").asText())
+                && expected.equals(frame.path("checksum").asText()), 8000);
     }
 
     // ---- boot ----
@@ -210,7 +210,7 @@ class SubscriptionsIntegrationTest {
         assertThat(sum.has("versions")).isFalse();
         assertThat(sum.path("checksum").asText()).isEqualTo(checksum(Map.of(area, 3L, entityId(11), 4L,
                 entityId(12), 7L)));
-        assertThat(WORLD.authHeaders).isNotEmpty().allMatch(h -> h.startsWith("Bearer ey"));
+        assertThat(WORLD.authHeaders).isNotEmpty().allMatch(header -> header.startsWith("Bearer ey"));
         assertThat(token).startsWith("ey");
     }
 
@@ -262,7 +262,7 @@ class SubscriptionsIntegrationTest {
         c.awaitType("changes");
         Thread.sleep(500);
         // One socket, subscribed twice: still exactly one changes frame.
-        assertThat(c.seen.stream().filter(f -> "changes".equals(f.path("type").asText()))).hasSize(1);
+        assertThat(c.seen.stream().filter(frame -> "changes".equals(frame.path("type").asText()))).hasSize(1);
     }
 
     @Test
@@ -331,11 +331,11 @@ class SubscriptionsIntegrationTest {
         JsonNode d = checksumOf(s1, Map.of(a1, 1L, entityId(62), 2L));
         assertThat(d.path("area").asText()).isEqualTo(a1);
         Thread.sleep(300);
-        assertThat(other.seen.stream().filter(f -> "changes".equals(f.path("type").asText()))).isEmpty();
+        assertThat(other.seen.stream().filter(frame -> "changes".equals(frame.path("type").asText()))).isEmpty();
         // An older version never lowers the map.
         publish(a1, entityId(62), 1, 0.0);
         s1.awaitType("changes");
-        JsonNode d2 = s1.await(f -> "checksum".equals(f.path("type").asText()), 8000);
+        JsonNode d2 = s1.await(frame -> "checksum".equals(frame.path("type").asText()), 8000);
         assertThat(d2.path("checksum").asText()).isEqualTo(checksum(Map.of(a1, 1L, entityId(62), 2L)));
     }
 
@@ -356,11 +356,11 @@ class SubscriptionsIntegrationTest {
     }
 
     void publishChanges(String area, ChangeBatch.Change... changes) {
-        tx.executeWithoutResult(s -> publisher.publish(ChangeBatch.of(area, List.of(changes), null, null, null)));
+        tx.executeWithoutResult(tx -> publisher.publish(ChangeBatch.of(area, List.of(changes), null, null, null)));
     }
 
     void publishSeq(String area, String entity, long version, Long logSeq) {
-        tx.executeWithoutResult(s -> publisher.publish(ChangeBatch.of(area,
+        tx.executeWithoutResult(tx -> publisher.publish(ChangeBatch.of(area,
                 List.of(change(entity, ResourceKind.ENTITY, version, JSON.createObjectNode().put("x", 1.0))),
                 logSeq == null ? null : logSeq - 1, logSeq, null)));
     }
@@ -546,7 +546,7 @@ class SubscriptionsIntegrationTest {
         c.send("{\"type\":\"ping\"}");
         assertThat(c.awaitType("pong").toString()).isEqualTo("{\"type\":\"pong\"}");
         Thread.sleep(500);
-        assertThat(c.seen.stream().filter(f -> "changes".equals(f.path("type").asText()))).isEmpty();
+        assertThat(c.seen.stream().filter(frame -> "changes".equals(frame.path("type").asText()))).isEmpty();
         assertThat(registry.hasArea(area)).isFalse();
     }
 
@@ -580,8 +580,8 @@ class SubscriptionsIntegrationTest {
         publish(area, entityId(81), 2, 2.0);
         assertThat(b.awaitType("changes").path("changes").get(0).path("version").asLong()).isEqualTo(2);
         publish(area, entityId(81), 3, 3.0);
-        assertThat(b.await(f -> "changes".equals(f.path("type").asText())
-                && f.path("changes").get(0).path("version").asLong() == 3, 5000)).isNotNull();
+        assertThat(b.await(frame -> "changes".equals(frame.path("type").asText())
+                && frame.path("changes").get(0).path("version").asLong() == 3, 5000)).isNotNull();
         // Last socket leaves: the area's map is dropped.
         b.ws.sendClose(1000, "bye").get(5, TimeUnit.SECONDS);
         long deadline = System.currentTimeMillis() + 5000;
@@ -654,8 +654,8 @@ class SubscriptionsIntegrationTest {
         return c;
     }
 
-    List<JsonNode> turnFrames(WsClient c) {
-        return c.seen.stream().filter(f -> "turn".equals(f.path("type").asText())).toList();
+    List<JsonNode> turnFrames(WsClient client) {
+        return client.seen.stream().filter(frame -> "turn".equals(frame.path("type").asText())).toList();
     }
 
     @Test
@@ -679,7 +679,7 @@ class SubscriptionsIntegrationTest {
         assertThat(t.path("version").asLong()).isEqualTo(7);
         assertThat(t.path("since").asDouble()).isEqualTo(12.0);
         Thread.sleep(300);
-        assertThat(turnFrames(orbital)).allMatch(f -> f.path("entity").asText().equals(orbiter));
+        assertThat(turnFrames(orbital)).allMatch(frame -> frame.path("entity").asText().equals(orbiter));
         // The hero is pending: its player hears nothing until it is up.
         assertThat(turnFrames(player)).isEmpty();
         assertThat(turnFrames(stranger)).isEmpty();
@@ -720,14 +720,14 @@ class SubscriptionsIntegrationTest {
         assertThat(t.path("entity").asText()).isEqualTo(orbiter);
         assertThat(t.path("version").asLong()).isEqualTo(2);
         assertThat(t.path("since").asDouble()).isEqualTo(14.0);
-        List<String> order = orbital.seen.stream().map(f -> f.path("type").asText())
+        List<String> order = orbital.seen.stream().map(frame -> frame.path("type").asText())
                 .filter(type -> type.equals("changes") || type.equals("turn")).toList();
         assertThat(order).startsWith("changes", "turn");
 
         // An older area version doesn't replace who is up: the next checksum still repeats 14.0.
         publishChanges(a, change(a, ResourceKind.AREA, 1, queue()));
         orbital.awaitType("changes");
-        orbital.await(f -> "checksum".equals(f.path("type").asText()), 8000);
+        orbital.await(frame -> "checksum".equals(frame.path("type").asText()), 8000);
         assertThat(orbital.awaitType("turn").path("since").asDouble()).isEqualTo(14.0);
         assertThat(turnFrames(player)).isEmpty();
 
@@ -751,7 +751,7 @@ class SubscriptionsIntegrationTest {
         orbital.send("{\"type\":\"subscribe\",\"area\":\"" + a + "\"}");
         orbital.awaitType("turn");
         // checksum-interval is 2s: the next checksum is followed by the same turn.
-        orbital.await(f -> "checksum".equals(f.path("type").asText()), 8000);
+        orbital.await(frame -> "checksum".equals(frame.path("type").asText()), 8000);
         JsonNode again = orbital.awaitType("turn");
         assertThat(again.path("entity").asText()).isEqualTo(orbiter);
         assertThat(again.path("version").asLong()).isEqualTo(5);
@@ -759,9 +759,9 @@ class SubscriptionsIntegrationTest {
 
     // ---- the turn feed (#170) ----
 
-    List<String> subscribedAreas(WsClient c) {
-        return c.seen.stream().filter(f -> "subscribed".equals(f.path("type").asText()) && f.has("area"))
-                .map(f -> f.path("area").asText()).toList();
+    List<String> subscribedAreas(WsClient client) {
+        return client.seen.stream().filter(frame -> "subscribed".equals(frame.path("type").asText()) && frame.has("area"))
+                .map(frame -> frame.path("area").asText()).toList();
     }
 
     @Test
@@ -784,7 +784,7 @@ class SubscriptionsIntegrationTest {
         assertThat(t.path("version").asLong()).isEqualTo(6);
         Thread.sleep(300);
         assertThat(subscribedAreas(microbe)).containsExactly(mine);
-        assertThat(turnFrames(microbe)).allMatch(f -> f.path("area").asText().equals(mine));
+        assertThat(turnFrames(microbe)).allMatch(frame -> frame.path("area").asText().equals(mine));
     }
 
     @Test
@@ -809,19 +809,19 @@ class SubscriptionsIntegrationTest {
         microbe.awaitType("turn");
         Thread.sleep(300);
         assertThat(subscribedAreas(microbe)).containsExactlyInAnyOrder(open, idle);
-        assertThat(turnFrames(microbe)).noneMatch(f -> f.path("area").asText().equals(closed));
+        assertThat(turnFrames(microbe)).noneMatch(frame -> frame.path("area").asText().equals(closed));
     }
 
     // ---- wire format ----
 
     /** The first frame of {@code type} the socket received, as sent; waits for one if none came yet. */
-    static String first(WsClient c, String type) throws Exception {
-        if (c.seen.stream().noneMatch(f -> type.equals(f.path("type").asText()))) {
-            c.awaitType(type);
+    static String first(WsClient client, String type) throws Exception {
+        if (client.seen.stream().noneMatch(frame -> type.equals(frame.path("type").asText()))) {
+            client.awaitType(type);
         }
-        for (int i = 0; i < c.seen.size(); i++) {
-            if (type.equals(c.seen.get(i).path("type").asText())) {
-                return c.raw.get(i);
+        for (int i = 0; i < client.seen.size(); i++) {
+            if (type.equals(client.seen.get(i).path("type").asText())) {
+                return client.raw.get(i);
             }
         }
         throw new AssertionError("no " + type + " frame");
@@ -852,7 +852,7 @@ class SubscriptionsIntegrationTest {
         feed.send("{\"type\":\"subscribe\",\"turns\":true}");
         lines.add(first(feed, "subscribed"));
 
-        tx.executeWithoutResult(s -> publisher.publish(ChangeBatch.of(a, List.of(
+        tx.executeWithoutResult(tx -> publisher.publish(ChangeBatch.of(a, List.of(
                 ChangeBatch.Change.update(ResourceKind.AREA, a, 4, queue(orbiter, service("orbital"), 14.0), null,
                         List.of(entityId(503)), List.of(entityId(502))),
                 change(orbiter, ResourceKind.ENTITY, 8, JSON.createObjectNode().put("x", 1.25).put("hp", 1.0E-7)),
@@ -860,7 +860,7 @@ class SubscriptionsIntegrationTest {
                 ChangeBatch.Change.deleted(entityId(502), ResourceKind.ENTITY)),
                 8810L, 8813L, "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01")));
         lines.add(first(orbital, "changes"));
-        tx.executeWithoutResult(s -> publisher.publish(ChangeBatch.reload(a, 8820L,
+        tx.executeWithoutResult(tx -> publisher.publish(ChangeBatch.reload(a, 8820L,
                 "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01")));
         lines.add(first(orbital, "reload"));
         orbital.send("{\"type\":\"ping\"}");
@@ -919,7 +919,7 @@ class SubscriptionsIntegrationTest {
         publish(a, mouse, 2, 3.0);
         Thread.sleep(300);
         assertThat(microbe.seen.subList(before, microbe.seen.size()))
-                .noneMatch(f -> "changes".equals(f.path("type").asText()));
+                .noneMatch(frame -> "changes".equals(frame.path("type").asText()));
     }
 
     @Test
@@ -938,7 +938,7 @@ class SubscriptionsIntegrationTest {
         // A crossing: world now has a new entity up in the area, and publishes a reload.
         String hero = entityId(432);
         WORLD.area(a, 3, Map.of(orbiter, 1L, hero, 5L), queue(hero, service("orbital"), 4.0));
-        tx.executeWithoutResult(s -> publisher.publish(ChangeBatch.reload(a, 21L, null)));
+        tx.executeWithoutResult(tx -> publisher.publish(ChangeBatch.reload(a, 21L, null)));
 
         JsonNode reload = orbital.awaitType("reload");
         assertThat(reload.path("area").asText()).isEqualTo(a);
@@ -961,7 +961,7 @@ class SubscriptionsIntegrationTest {
         String level = areaId(440);
         String mouse = entityId(441);
         WORLD.area(level, 1, Map.of(mouse, 1L), queue(mouse, service("microbe-d"), 0.0));
-        tx.executeWithoutResult(s -> publisher.publish(ChangeBatch.reload(level, 3L, null)));
+        tx.executeWithoutResult(tx -> publisher.publish(ChangeBatch.reload(level, 3L, null)));
 
         JsonNode t = microbe.awaitType("turn");
         assertThat(t.path("area").asText()).isEqualTo(level);
