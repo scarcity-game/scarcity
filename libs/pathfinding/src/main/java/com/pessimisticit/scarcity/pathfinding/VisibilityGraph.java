@@ -42,11 +42,10 @@ final class VisibilityGraph {
         int[] previous = new int[n];
         boolean[] closed = new boolean[n];
         cost[0] = 0.0;
-        PriorityQueue<double[]> open = new PriorityQueue<>((a, b) -> a[0] != b[0]
-                ? Double.compare(a[0], b[0]) : Double.compare(a[1], b[1]));
-        open.add(new double[] {from.distanceTo(to), 0});
+        PriorityQueue<Entry> open = new PriorityQueue<>((a, b) -> Double.compare(a.fCost(), b.fCost()));
+        open.add(new Entry(from.distanceTo(to), 0));
         while (!open.isEmpty()) {
-            int u = (int) open.poll()[1];
+            int u = open.poll().node();
             if (closed[u]) {
                 continue;
             }
@@ -60,7 +59,11 @@ final class VisibilityGraph {
     }
 
     /** The search's state: the cost to each node, the node before it, which are done, and the queue. */
-    private record Search(double[] cost, int[] previous, boolean[] closed, PriorityQueue<double[]> open) {
+    private record Search(double[] cost, int[] previous, boolean[] closed, PriorityQueue<Entry> open) {
+    }
+
+    /** The open queue entry: the f-cost and node index. */
+    private record Entry(double fCost, int node) {
     }
 
     /** Lowers the cost of every node a clear leg from {@code u} reaches more cheaply; node 1 is the target. */
@@ -71,7 +74,7 @@ final class VisibilityGraph {
             if (!s.closed()[v] && c < s.cost()[v] && probe.clear(nodes.get(u), nodes.get(v), last && v == 1)) {
                 s.cost()[v] = c;
                 s.previous()[v] = u;
-                s.open().add(new double[] {c + nodes.get(v).distanceTo(to), v});
+                s.open().add(new Entry(c + nodes.get(v).distanceTo(to), v));
             }
         }
     }
