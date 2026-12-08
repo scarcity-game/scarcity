@@ -42,7 +42,7 @@ class MazeGeneratorTest {
 
     @ParameterizedTest(name = "{0}, seed {2}")
     @MethodSource("tessellationsAndSeeds")
-    void chambersAreWalledFromEachOtherAndTheirDoorsJoinOnlyThem(String type, Tessellation tessellation, long seed) {
+    void chambersAreWalledFromEachOtherAndTheirDoorsJoinOnlyThem(String unused, Tessellation tessellation, long seed) {
         CellGraph graph = graph(tessellation, seed);
         Chambers chambers = chambers(graph);
         assertThat(chambers.size()).isGreaterThan(10);
@@ -79,7 +79,7 @@ class MazeGeneratorTest {
 
     @ParameterizedTest(name = "{0}, seed {2}")
     @MethodSource("tessellationsAndSeeds")
-    void theBacktrackerMakesASpanningTreeOfTheBiggestGroup(String type, Tessellation tessellation, long seed) {
+    void theBacktrackerMakesASpanningTreeOfTheBiggestGroup(String unused, Tessellation tessellation, long seed) {
         Chambers chambers = chambers(graph(tessellation, seed));
         List<Integer> group = MazeGenerator.biggestGroup(chambers);
         Set<Chambers.Pair> tree = MazeGenerator.backtrack(chambers, group.getFirst(),
