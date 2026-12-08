@@ -32,11 +32,11 @@ export const world = (...entities: Resource[]): Map<string, Resource> =>
         id: AREA,
         resourceKind: 'area',
         version: 1,
-        children: entities.map((e) => e.id),
+        children: entities.map((entity) => entity.id),
         time: 0,
       },
     ],
-    ...entities.map((e) => [e.id, e] as [string, Resource]),
+    ...entities.map((entity) => [entity.id, entity] as [string, Resource]),
   ]);
 
 /** The position an entity has in a set of resources, or null. */
@@ -46,8 +46,8 @@ export const positionIn = (resources: ReadonlyMap<string, Resource>, id: string)
 };
 
 let nextSeq = 1;
-export const resetSeq = (n = 1) => {
-  nextSeq = n;
+export const resetSeq = (entry = 1) => {
+  nextSeq = entry;
 };
 
 export function logEntry(kind: string, time: number, extra: Partial<LogEntry> = {}): LogEntry {

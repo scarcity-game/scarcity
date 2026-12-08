@@ -212,9 +212,6 @@
     "func-style": {
       "count": 10
     },
-    "id-length": {
-      "count": 3
-    },
     "no-restricted-syntax": {
       "count": 1
     }
