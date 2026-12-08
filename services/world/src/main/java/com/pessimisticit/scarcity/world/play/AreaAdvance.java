@@ -68,7 +68,7 @@ public class AreaAdvance {
         AreaHead head = areaLocks.begin(areaId);
         gamePlay.requirePlayable(areaId);
         AreaSnapshot snapshot = spans.in("world.area.load", () -> areaRepository.load(areaId));
-        Entity entity = snapshot.entities().stream().filter(e -> e.id().equals(request.entity())).findFirst()
+        Entity entity = snapshot.entities().stream().filter(candidate -> candidate.id().equals(request.entity())).findFirst()
                 .orElseThrow(() -> unknown(request.entity()));
         if (!caller.equals(entity.controller())) {
             throw new IntentRejected(IntentRejected.Reason.NOT_CONTROLLED,
@@ -117,8 +117,8 @@ public class AreaAdvance {
         return new IntentRejected(IntentRejected.Reason.UNKNOWN_ENTITY, "unknown entity " + entity);
     }
 
-    private static boolean isEvent(LogEntry e) {
-        return e.kind().event();
+    private static boolean isEvent(LogEntry logEntry) {
+        return logEntry.kind().event();
     }
 
     /** Null when the advance destroyed it. */
