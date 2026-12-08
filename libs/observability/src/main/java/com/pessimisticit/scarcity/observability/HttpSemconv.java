@@ -33,20 +33,20 @@ final class HttpSemconv {
 
     /** {@code url.full} without user info, query or fragment. */
     static String fullUrlWithoutQuery(URI uri) {
-        StringBuilder sb = new StringBuilder();
+        StringBuilder urlBuilder = new StringBuilder();
         if (uri.getScheme() != null) {
-            sb.append(uri.getScheme()).append("://");
+            urlBuilder.append(uri.getScheme()).append("://");
         }
         if (uri.getHost() != null) {
-            sb.append(uri.getHost());
+            urlBuilder.append(uri.getHost());
         }
         if (uri.getPort() != -1) {
-            sb.append(':').append(uri.getPort());
+            urlBuilder.append(':').append(uri.getPort());
         }
         if (uri.getRawPath() != null) {
-            sb.append(uri.getRawPath());
+            urlBuilder.append(uri.getRawPath());
         }
-        return sb.toString();
+        return urlBuilder.toString();
     }
 
     /** The URI's port, or the scheme default (80/443); -1 if neither is known. */
