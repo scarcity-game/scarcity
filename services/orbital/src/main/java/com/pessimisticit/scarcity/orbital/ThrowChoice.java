@@ -1,7 +1,6 @@
 package com.pessimisticit.scarcity.orbital;
 
 import com.pessimisticit.scarcity.controller.Choice;
-import tools.jackson.databind.JsonNode;
 import com.pessimisticit.scarcity.orbital.OrbitalProperties.ThrowSettings;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.WorldJson;
@@ -11,6 +10,8 @@ import java.util.Comparator;
 import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
+import tools.jackson.databind.JsonNode;
+
 
 /**
  * {@code throw} at the target's current position, as this turn's entities have it: the nearest entity of the
