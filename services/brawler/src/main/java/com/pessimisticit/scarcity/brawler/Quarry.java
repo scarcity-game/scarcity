@@ -25,13 +25,13 @@ import org.springframework.stereotype.Component;
 public class Quarry {
 
     private Situation situation;
-    private Optional<Entity> lastTarget;
-    private Optional<List<Position>> lastRoute;
+    private Entity lastTarget;
+    private List<Position> lastRoute;
     private final Paths paths;
 
     public Quarry(Paths paths) {
         this.paths = paths;
-        this.lastTarget = Optional.empty();
+        this.lastTarget = null;
     }
 
     /** The creature to fight this turn, if there is one in range. */
@@ -41,11 +41,12 @@ public class Quarry {
             lastTarget = turn.areaView().entities().values().stream()
                     .filter(e -> !e.id().equals(self.id()) && creature(e) && Factions.hostile(turn.factions(), self, e))
                     .min(Comparator.comparingDouble((Entity e) -> e.position().distanceTo(self.position()))
-                            .thenComparing(Entity::id));
+                            .thenComparing(Entity::id))
+                    .orElse(null);
             lastRoute = null;
             situation = turn;
         }
-        return lastTarget;
+        return Optional.ofNullable(lastTarget);
     }
 
     /**
@@ -56,9 +57,9 @@ public class Quarry {
     public synchronized Optional<List<Position>> route(Situation turn) {
         Optional<Entity> target = target(turn);
         if (lastRoute == null) {
-            lastRoute = target.flatMap(t -> plan(turn, t)).filter(r -> !r.isEmpty());
+            lastRoute = target.flatMap(t -> plan(turn, t)).filter(r -> !r.isEmpty()).orElse(null);
         }
-        return lastRoute;
+        return Optional.ofNullable(lastRoute);
     }
 
     /** Whether {@code target} is within {@code self}'s reach, edge to edge, as {@code strike} measures it. */
