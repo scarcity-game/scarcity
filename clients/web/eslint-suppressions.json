@@ -415,9 +415,6 @@
     "id-length": {
       "count": 3
     },
-    "no-nested-ternary": {
-      "count": 1
-    },
     "react-x/no-array-index-key": {
       "count": 1
     }
