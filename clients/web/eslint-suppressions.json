@@ -572,11 +572,6 @@
       "count": 1
     }
   },
-  "src/prefs/catalogue.ts": {
-    "id-length": {
-      "count": 1
-    }
-  },
   "src/prefs/messages.test.ts": {
     "func-style": {
       "count": 1
