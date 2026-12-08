@@ -21,7 +21,7 @@ public final class OpenGenerator implements Generator {
     /** Only {@code clearance}: the room a disc needs, which a room with no rock in it always has. */
     @Override
     public Map<String, Object> params(double need) {
-        return Params.start().put("clearance", need).map();
+        return Params.start().put("clearance", need).toMap();
     }
 
     /**

@@ -25,7 +25,7 @@ final class Params {
         return this;
     }
 
-    Map<String, Object> map() {
+    Map<String, Object> toMap() {
         return values;
     }
 }
