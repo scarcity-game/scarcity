@@ -112,7 +112,6 @@
   <suppress files="services[\\/]auth[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]auth[\\/]user[\\/]CredentialsPolicy\.java$" checks="ParameterName"/>
   <suppress files="services[\\/]auth[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]auth[\\/]AuthApiIntegrationTest\.java$" checks="ParameterName"/>
   <suppress files="services[\\/]auth[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]auth[\\/]observability[\\/]EcsLoggingIntegrationTest\.java$" checks="ParameterName"/>
-  <suppress files="services[\\/]auth[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]auth[\\/]observability[\\/]ObservabilityIntegrationTest\.java$" checks="LocalVariableName"/>
   <suppress files="services[\\/]diver[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]diver[\\/]Stairway\.java$" checks="PatternVariableName"/>
   <suppress files="services[\\/]diver[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]diver[\\/]PlaysTheDiveTest\.java$" checks="LocalVariableName"/>
   <suppress files="services[\\/]subscriptions[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]subscriptions[\\/]Client\.java$" checks="LocalVariableName"/>
