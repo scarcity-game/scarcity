@@ -919,9 +919,6 @@
   "src/views/GameView.status.test.tsx": {
     "func-style": {
       "count": 1
-    },
-    "id-length": {
-      "count": 4
     }
   },
   "src/views/GameView.test.tsx": {

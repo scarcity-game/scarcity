@@ -4,11 +4,11 @@ import { ALICE, json, mockApi, storeTestSession } from '../test/mockApi.ts';
 import { renderAt } from '../test/renderAt.tsx';
 import { StubWebSocket } from '../test/stubWebSocket.ts';
 
-const U = (n: number) => `00000000-0000-4000-8000-0000000000${n}`;
-const GAME = `game:${U(31)}`;
-const AREA = `area:${U(32)}`;
+const entry = (index: number) => `00000000-0000-4000-8000-0000000000${index}`;
+const GAME = `game:${entry(31)}`;
+const AREA = `area:${entry(32)}`;
 const enc = encodeURIComponent;
-const GAME_PATH = `/games/${U(31)}`;
+const GAME_PATH = `/games/${entry(31)}`;
 const MINE = { sub: ALICE.id, username: ALICE.username };
 const ABANDON = `POST /api/world/games/${enc(GAME)}/abandon`;
 
@@ -69,7 +69,7 @@ describe('the owner abandons their game', () => {
     expect(confirm).toHaveTextContent('nobody can play it again');
     fireEvent.click(within(confirm).getByRole('button', { name: 'Cancel' }));
     expect(within(panel).getByRole('button', { name: 'Abandon game' })).toBeInTheDocument();
-    expect(api.requests.filter((r) => r.method === 'POST')).toHaveLength(0);
+    expect(api.requests.filter((request) => request.method === 'POST')).toHaveLength(0);
   });
 
   it('closes the game and shows it closed', async () => {
@@ -87,7 +87,7 @@ describe('the owner abandons their game', () => {
     fireEvent.click(within(panel).getByRole('button', { name: 'Abandon' }));
     expect(await within(panel).findByText('Closed: abandoned by its owner')).toBeInTheDocument();
     expect(within(panel).queryByRole('button', { name: /Abandon/ })).toBeNull();
-    const post = api.requests.find((r) => r.method === 'POST');
+    const post = api.requests.find((request) => request.method === 'POST');
     expect(post?.headers.get('Authorization')).toBe('Bearer jwt-alice');
   });
 
