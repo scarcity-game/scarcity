@@ -48,22 +48,22 @@ public class ResourceController {
     }
 
     @GetMapping
-    public Page<Resource> list(@RequestParam MultiValueMap<String, String> query) {
+    public Page<Resource> listResources(@RequestParam MultiValueMap<String, String> query) {
         Map<String, String> params = query.toSingleValueMap();
-        List<String> has = query.getOrDefault("has", List.of());
+        List<String> hasFilters = query.getOrDefault("has", List.of());
         String type = params.get("type");
         if (type == null) {
             throw new IllegalArgumentException("type is required");
         }
         Map<String, String> filter = new LinkedHashMap<>(params);
         filter.keySet().removeAll(PAGING_PARAMS);
-        if (has.stream().anyMatch(String::isEmpty)) {
+        if (hasFilters.stream().anyMatch(String::isEmpty)) {
             throw new IllegalArgumentException("has must not be empty");
         }
-        if (filter.size() + has.size() > MAX_FILTERS) {
+        if (filter.size() + hasFilters.size() > MAX_FILTERS) {
             throw new IllegalArgumentException("at most " + MAX_FILTERS + " filter parameters");
         }
-        return resourceStore.list(ResourceKind.of(type), params.get("game"), params.get("child"), filter, has,
+        return resourceStore.list(ResourceKind.of(type), params.get("game"), params.get("child"), filter, hasFilters,
                 page(params), size(params));
     }
 
