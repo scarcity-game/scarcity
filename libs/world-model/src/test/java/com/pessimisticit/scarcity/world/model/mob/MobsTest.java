@@ -3,6 +3,7 @@ package com.pessimisticit.scarcity.world.model.mob;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.pessimisticit.scarcity.world.model.Appearances;
+import com.pessimisticit.scarcity.world.model.Corpse;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Factions;
 import com.pessimisticit.scarcity.world.model.Position;
@@ -49,6 +50,19 @@ class MobsTest {
         assertThat(((Entity) read).appearance()).isEqualTo(goblin.appearance());
         assertThat(goblin.appearance().colours()).containsEntry("skin", "#7f9a4a");
         assertThat(WorldJson.toJson(read)).isEqualTo(json);
+    }
+
+    @Test
+    void aCorpseHasItsCreaturesAppearanceAtEveryStageAndOnTheWire() {
+        Species goblin = (Species) Prototypes.get(Goblin.PROTOTYPE).withPosition(new Position(1, 2));
+        Corpse corpse = Corpse.of(goblin);
+
+        for (String stage : Corpse.STAGES) {
+            Entity aged = corpse.atStage(stage);
+            assertThat(aged.appearance()).as(stage).isEqualTo(goblin.appearance());
+            Entity read = (Entity) WorldJson.fromJson(WorldJson.toJson(aged), Resource.class);
+            assertThat(read.appearance()).as(stage + " read back").isEqualTo(goblin.appearance());
+        }
     }
 
     @Test

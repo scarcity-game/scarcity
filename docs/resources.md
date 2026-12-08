@@ -596,8 +596,8 @@ anyone (#710). Mobs come with some of them (`action-types.md`, "Kits").
 ### Appearance
 Every entity whose prototype is drawn as a sprite has an **`appearance`**:
 what a client draws it as. Like `slots` it is **derived**, written on the
-entity and dropped on read, never stored; absent when the prototype has none
-(a corpse is drawn from its `of`).
+entity and dropped on read, never stored; absent when the prototype has none.
+A corpse (any stage) has the appearance of the creature it was (`of`).
 
 ```json
 "appearance": {"category": "humanoid",
@@ -619,8 +619,8 @@ entity and dropped on read, never stored; absent when the prototype has none
   **mob** (`Goblin`: its game values and its colours). Each category has one
   mob so far, so the mob class holds every colour.
 - Every other prototype's is in `libs/world-model`'s `appearances.json`.
-- `content/sprites` checks both against its categories and, until the client
-  draws from `appearance` (#511), against `sprites.json`'s `appearances`.
+- `content/sprites` checks both against its categories. The client draws
+  only from `appearance`; it no longer keeps colours of its own.
 
 ## Versions
 - Every resource has an integer `version`, incremented by one on every change,

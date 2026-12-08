@@ -7,7 +7,7 @@
 import { execFileSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { loadManifest, loadSheets, symbolBodies, paint, root, anchorsOf, composeFrame } from './lib.mjs';
+import { loadAppearances, loadManifest, loadSheets, symbolBodies, paint, root, anchorsOf, composeFrame } from './lib.mjs';
 
 const [name, flag] = process.argv.slice(2);
 const manifest = loadManifest();
@@ -18,9 +18,9 @@ if (!category) {
 }
 const bodies = symbolBodies(loadSheets(manifest));
 const GROUNDS = [{ bg: '#16130f', fg: '#d8cfc0' }, { bg: '#d9d2c3', fg: '#2a241d' }];
-/** A category's colours: its sample, else its first appearance's, else none (the frames' fallbacks). */
+/** A category's colours: its sample, else the first game appearance's, else none (the frames' fallbacks). */
 function coloursOf(cat) {
-  const appearance = Object.values(manifest.appearances).find((a) => a.category === cat);
+  const appearance = Object.values(loadAppearances()).find((a) => a.category === cat);
   return manifest.categories[cat].sample ?? appearance?.colours ?? {};
 }
 

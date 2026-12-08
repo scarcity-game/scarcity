@@ -4,7 +4,7 @@
   "title": "Scarcity sprite manifest",
   "type": "object",
   "additionalProperties": false,
-  "required": ["grid", "categories", "overlays", "effects", "appearances", "remains", "stains", "patterns", "materials"],
+  "required": ["grid", "categories", "overlays", "effects", "remains", "stains", "patterns", "materials"],
   "properties": {
     "$schema": { "type": "string" },
     "grid": { "const": 32 },
@@ -45,16 +45,9 @@
         "default": { "type": "string" }
       }
     },
-    "appearances": {
-      "type": "object",
-      "description": "A prototype to its default appearance: what an entity of that prototype is drawn as.",
-      "minProperties": 1,
-      "propertyNames": { "pattern": "^[a-z][a-z-]*$" },
-      "additionalProperties": { "$ref": "#/definitions/appearance" }
-    },
     "remains": {
       "type": "object",
-      "description": "A remains prototype (a corpse at each stage) to how it is drawn: from the appearance of the dead creature's prototype (its `of`), in the category's `state` (`dead` or `bones`), its colours mixed toward `tint`, and `colours` (the `bone` slot of a bones frame) over them.",
+      "description": "A remains prototype (a corpse at each stage) to how it is drawn: from its `appearance` (the dead creature's, which the game writes on it), in the category's `state` (`dead` or `bones`), its colours mixed toward `tint`, and `colours` (the `bone` slot of a bones frame) over them.",
       "propertyNames": { "pattern": "^[a-z][a-z-]*$" },
       "additionalProperties": {
         "type": "object",
@@ -192,16 +185,6 @@
         "metres": { "type": "number", "exclusiveMinimum": 0, "description": "How many metres one tile spans in the area." },
         "fallbackColor": { "$ref": "#/definitions/colour" },
         "description": { "type": "string", "minLength": 1 }
-      }
-    },
-    "appearance": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["category", "colours", "overlays"],
-      "properties": {
-        "category": { "type": "string" },
-        "colours": { "$ref": "#/definitions/colours", "description": "A colour for each of the category's slots." },
-        "overlays": { "type": "array", "uniqueItems": true, "items": { "type": "string" } }
       }
     },
     "slotName": { "type": "string", "pattern": "^[a-z][a-z-]*$" },

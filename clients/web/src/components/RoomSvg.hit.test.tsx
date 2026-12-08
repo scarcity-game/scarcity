@@ -2,6 +2,7 @@ import { fireEvent, render } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import type { Resource } from '../resources/cache.ts';
 import { RoomSvg } from './RoomSvg.tsx';
+import { gameAppearances } from '../sprites/appearanceFixture.ts';
 
 function entity(id: string, prototype: string, entityKind: string, x: number): Resource {
   return {
@@ -14,6 +15,7 @@ function entity(id: string, prototype: string, entityKind: string, x: number): R
     name: prototype,
     position: { x, y: 2 },
     radius: 0.04,
+    appearance: gameAppearances[prototype],
   };
 }
 

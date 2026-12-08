@@ -5,7 +5,7 @@ import java.util.List;
 /**
  * What a creature leaves when it dies (docs/resources.md, "Corpses"): a fixed entity others stand
  * on, at its position, with its {@code radius} and {@code mass}, and {@code of}, the dead creature's
- * prototype, which a client draws it from. It ages ({@link Ageable}) through three prototypes:
+ * prototype, whose appearance it has: a client draws it from that. It ages ({@link Ageable}) through three prototypes:
  * {@link #FRESH} ({@code corpse}), {@link #ROTTEN} and {@link #BONES}. {@code bones} says whether the
  * creature had any; a rotten corpse without them is gone instead of becoming bones.
  */
@@ -56,6 +56,12 @@ public final class Corpse extends Fixed implements Ageable {
     /** Whether the creature had bones. */
     public boolean bones() {
         return bones;
+    }
+
+    /** The appearance of the creature this was, which a client draws its remains from; null when it has none. */
+    @Override
+    public Appearance appearance() {
+        return of == null ? null : Prototypes.get(of).appearance();
     }
 
     @Override

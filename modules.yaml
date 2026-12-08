@@ -49,7 +49,8 @@ modules:
     path: clients/web
     # The client bundles the sprites (#208): a new sprite rebuilds, tests and redeploys it.
     # Its checksum test reads the server's vectors (#186), so a change there tests it again.
-    paths: [content/sprites, libs/resource-model/src/test/resources/golden/version-checksums.json]
+    # Its sprite tests draw entities with the game's appearances (#511), read from libs/world-model.
+    paths: [content/sprites, libs/resource-model/src/test/resources/golden/version-checksums.json, libs/world-model/src/main/resources/appearances.json, libs/world-model/src/test/resources/golden/mobs.jsonl]
     toolchain: node
     test: npm ci && npm run lint && npm test && npm run build
     deploy: true
@@ -281,7 +282,7 @@ modules:
   - name: sprites
     kind: content
     path: content/sprites
-    paths: [libs/world-model/src/main/resources/prototypes, libs/world-model/src/main/resources/materials.json, libs/world-model/src/main/resources/categories.json, libs/world-seed/src/main/resources/seed]
+    paths: [libs/world-model/src/main/resources/prototypes, libs/world-model/src/main/resources/materials.json, libs/world-model/src/main/resources/categories.json, libs/world-model/src/main/resources/appearances.json, libs/world-model/src/test/resources/golden/mobs.jsonl, libs/world-seed/src/main/resources/seed]
     toolchain: node
     test: npm ci && npm test
     deploy: false

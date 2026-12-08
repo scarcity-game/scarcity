@@ -3,10 +3,9 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import Ajv from 'ajv';
 import { XMLParser } from 'fast-xml-parser';
-import { loadManifest, loadSheets, readJson, root, contrast, slotsIn, symbolBodies, DARK_GROUND, MIN_SAMPLE_CONTRAST } from './lib.mjs';
+import { loadAppearances, loadManifest, loadMobs, loadSheets, readJson, repo, root, contrast, slotsIn, symbolBodies, DARK_GROUND, MOB_DUMP, MIN_SAMPLE_CONTRAST } from './lib.mjs';
 import { elementProblems } from './svg-rules.mjs';
 
-const repo = join(root, '..', '..');
 const PROTOTYPE_DIRS = [
   'libs/world-model/src/main/resources/prototypes',
   'libs/world-seed/src/main/resources/seed',
@@ -16,10 +15,6 @@ const NO_SPRITE = new Set(['placeholder']);
 const MATERIALS = 'libs/world-model/src/main/resources/materials.json';
 /** The game's body categories and their equipment slots (docs/resources.md, "Equipment"). */
 const BODY_CATEGORIES = 'libs/world-model/src/main/resources/categories.json';
-/** The appearances of the prototypes that are data (docs/resources.md, "Appearance"). */
-const SERVER_APPEARANCES = 'libs/world-model/src/main/resources/appearances.json';
-/** Every mob class's prototype as JSON, one per line, written by `MobsTest` of `libs/world-model`. */
-const MOB_DUMP = 'libs/world-model/src/test/resources/golden/mobs.jsonl';
 /** The entity kinds that are creatures, and so have a body category. */
 const CREATURE_KINDS = new Set(['mob', 'npc', 'player']);
 const STATE_RULES = {
@@ -49,7 +44,8 @@ const fail = (message) => problems.push(message);
 
 const manifest = loadManifest();
 const sheets = loadSheets(manifest);
-
+/** What the game draws each prototype as (docs/resources.md, "Appearance"): the client draws these. */
+const appearances = loadAppearances();
 
 /** The slots a pattern tile may paint with: patterns are not recoloured, the generic four name their parts. */
 const PATTERN_SLOTS = new Set(['body', 'accent', 'detail', 'outline']);
@@ -88,7 +84,7 @@ function checkSlots() {
       }
     }
   }
-  for (const [proto, appearance] of Object.entries(manifest.appearances)) {
+  for (const [proto, appearance] of Object.entries(appearances)) {
     const category = manifest.categories[appearance.category];
     if (!category) continue;
     for (const o of appearance.overlays) {
@@ -249,9 +245,9 @@ function checkSymbolsMatchManifest(found) {
   }
 }
 
-/** Every appearance names a known category, gives each of its slots a colour, and uses known overlays. */
+/** Every appearance of the game names a known category, gives each of its slots a colour, and uses known overlays. */
 function checkAppearances() {
-  for (const [proto, appearance] of Object.entries(manifest.appearances)) {
+  for (const [proto, appearance] of Object.entries(appearances)) {
     const category = manifest.categories[appearance.category];
     if (!category) {
       fail(`appearance ${proto}: unknown category ${appearance.category}`);
@@ -287,31 +283,8 @@ const prototypeFiles = [
   ...PROTOTYPE_DIRS.flatMap((dir) => readdirSync(join(repo, dir))
     .filter((f) => f.endsWith('.json'))
     .map((file) => ({ dir, file, json: JSON.parse(readFileSync(join(repo, dir, file), 'utf8')) }))),
-  ...readFileSync(join(repo, MOB_DUMP), 'utf8').split('\n').filter((line) => line.trim())
-    .map((line) => JSON.parse(line))
-    .map((json) => ({ dir: MOB_DUMP, file: json.prototype, json })),
+  ...loadMobs().map((json) => ({ dir: MOB_DUMP, file: json.prototype, json })),
 ];
-
-/**
- * The game writes each entity's appearance (docs/resources.md, "Appearance"): a mob class's from the class, every
- * other prototype's from `appearances.json`. Until the client draws from it, each is the one in `sprites.json`.
- */
-function checkServerAppearances() {
-  const server = {
-    ...readJson(join(repo, SERVER_APPEARANCES)).appearances,
-    ...Object.fromEntries(prototypeFiles.filter(({ dir }) => dir === MOB_DUMP)
-      .map(({ json }) => [json.prototype, json.appearance])),
-  };
-  for (const [proto, { equipment, ...appearance }] of Object.entries(server)) {
-    const drawn = manifest.appearances[proto];
-    if (JSON.stringify(appearance) !== JSON.stringify(drawn)) {
-      fail(`appearance ${proto}: the game's ${JSON.stringify(appearance)} is not sprites.json's ${JSON.stringify(drawn)}`);
-    }
-  }
-  for (const proto of Object.keys(manifest.appearances)) {
-    if (!server[proto]) fail(`appearance ${proto}: in sprites.json, but the game gives none`);
-  }
-}
 
 function prototypesOnDisk() {
   const names = new Set();
@@ -333,8 +306,8 @@ function prototypesOnDisk() {
 
 function checkCoverage() {
   for (const proto of prototypesOnDisk()) {
-    if (!NO_SPRITE.has(proto) && !manifest.appearances[proto]) {
-      fail(`prototype "${proto}" has no appearance in sprites.json (add one, or draw a new category)`);
+    if (!NO_SPRITE.has(proto) && !appearances[proto]) {
+      fail(`prototype "${proto}" has no appearance in the game (a mob class's colours, or appearances.json)`);
     }
   }
 }
@@ -349,7 +322,7 @@ function checkBodyCategories() {
     if (!manifest.categories[name]) fail(`${BODY_CATEGORIES}: ${name} is not a sprite category`);
   }
   for (const { dir, file, json } of prototypeFiles) {
-    const drawn = manifest.appearances[json.prototype]?.category;
+    const drawn = appearances[json.prototype]?.category;
     if (json.category !== undefined && json.category !== drawn) {
       fail(`${dir}/${file}: category "${json.category}", but it is drawn as "${drawn}"`);
     }
@@ -369,7 +342,7 @@ function checkRemains() {
     if (!known.has(proto)) fail(`remains ${proto}: no such prototype`);
   }
   for (const { dir, file, json } of prototypeFiles) {
-    const appearance = manifest.appearances[json.prototype];
+    const appearance = appearances[json.prototype];
     const category = appearance && manifest.categories[appearance.category];
     if (!json.body || !category) continue;
     if (!category.states.dead) fail(`${dir}/${file}: it leaves a corpse, but category ${appearance.category} has no dead poses`);
@@ -423,7 +396,6 @@ function checkMaterials() {
 checkSchema();
 checkSymbolsMatchManifest(parseAll());
 checkAppearances();
-checkServerAppearances();
 checkCoverage();
 checkBodyCategories();
 checkMaterials();
@@ -437,4 +409,4 @@ if (problems.length) {
   process.exit(1);
 }
 const frames = Object.values(manifest.categories).flatMap((c) => Object.values(c.states)).reduce((n, s) => n + s.frames.length, 0);
-console.log(`sprites ok: ${Object.keys(manifest.categories).length} categories, ${frames} frames, ${Object.keys(manifest.overlays).length} overlays, ${Object.keys(manifest.appearances).length} appearances, ${Object.keys(manifest.patterns).length} patterns`);
+console.log(`sprites ok: ${Object.keys(manifest.categories).length} categories, ${frames} frames, ${Object.keys(manifest.overlays).length} overlays, ${Object.keys(appearances).length} appearances, ${Object.keys(manifest.patterns).length} patterns`);

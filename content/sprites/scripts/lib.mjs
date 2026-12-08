@@ -1,14 +1,36 @@
-// Shared helpers: load the manifest and the symbols of every sheet.
+// Shared helpers: load the manifest, the game's appearances and the symbols of every sheet.
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+export const repo = join(root, '..', '..');
 
 export const readJson = (path) => JSON.parse(readFileSync(path, 'utf8'));
 
 export function loadManifest() {
   return readJson(join(root, 'sprites.json'));
+}
+
+/** The appearances of the prototypes that are data (docs/resources.md, "Appearance"). */
+export const GAME_APPEARANCES = 'libs/world-model/src/main/resources/appearances.json';
+/** Every mob class's prototype as JSON, one per line, written by `MobsTest` of `libs/world-model`. */
+export const MOB_DUMP = 'libs/world-model/src/test/resources/golden/mobs.jsonl';
+
+/** Every mob class's prototype, as parsed JSON, from the dump. */
+export function loadMobs() {
+  return readFileSync(join(repo, MOB_DUMP), 'utf8').split('\n').filter((line) => line.trim()).map((line) => JSON.parse(line));
+}
+
+/**
+ * The game's appearance of each prototype, by prototype (docs/resources.md, "Appearance"): what it writes on each
+ * entity, and so what the client draws. A mob class's from the dump, every other prototype's from `appearances.json`.
+ */
+export function loadAppearances() {
+  return {
+    ...readJson(join(repo, GAME_APPEARANCES)).appearances,
+    ...Object.fromEntries(loadMobs().map((mob) => [mob.prototype, mob.appearance])),
+  };
 }
 
 /** Raw text of each sheet, by manifest file path. */
@@ -45,12 +67,12 @@ export function slotsIn(markup) {
  * What the preview and the contact sheet show: every prototype's appearance, then a
  * "<category> (sample)" row in its sample colours for each category no appearance uses yet.
  */
-export function shownAppearances(manifest) {
-  const used = new Set(Object.values(manifest.appearances).map((a) => a.category));
+export function shownAppearances(manifest, appearances) {
+  const used = new Set(Object.values(appearances).map((a) => a.category));
   const samples = Object.entries(manifest.categories)
     .filter(([name, c]) => c.sample && !used.has(name) && c.kind !== 'decal')
     .map(([name, c]) => [`${name} (sample)`, { category: name, colours: c.sample, overlays: [] }]);
-  return [...Object.entries(manifest.appearances), ...samples];
+  return [...Object.entries(appearances), ...samples];
 }
 
 /** A frame's anchors, {name: [x, y, deg?]}: the `i`th of its state's `anchors`, or none. */
