@@ -66,14 +66,14 @@ public final class Levels {
         Generator of(double openness, LevelShape shape, double share);
     }
 
-    private static RoomsAndCorridors rooms(double factor, LevelShape shape, double share) {
+
+    private static RoomsAndCorridors rooms(double factor, LevelShape shape, double unused) {
         RoomsAndCorridors.Settings base = RoomsAndCorridors.Settings.DEFAULT;
         double min = Math.max(base.minSide() * factor, ROOM_CELLS * shape.cellSide());
         double max = Math.max(base.maxSide() * factor, 1.5 * min);
         return new RoomsAndCorridors(new RoomsAndCorridors.Settings(base.minRooms(), base.maxRooms(), min, max,
                 ROOM_ATTEMPTS));
     }
-
     /** The fewest cells across a room (today's smallest, 2.4 m of 0.8 m cells, is three). */
     private static final double ROOM_CELLS = 2.0;
 
@@ -107,7 +107,7 @@ public final class Levels {
             LevelShape.LOOPS_MIN, LevelShape.LOOPS_MAX, Levels::maze);
 
     /** A maze (#422) whose chambers the tree didn't join are joined with probability {@code loops}. */
-    private static MazeGenerator maze(double loops, LevelShape shape, double share) {
+    private static MazeGenerator maze(double loops, LevelShape unused, double unused2) {
         return new MazeGenerator(new MazeGenerator.Settings(MazeGenerator.Settings.DEFAULT.chamber(), loops));
     }
 
