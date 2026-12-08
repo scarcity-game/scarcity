@@ -58,7 +58,7 @@ public class IntelligenceDecider {
         return new Decider() {
             @Override
             public boolean decides(Controller controller) {
-                return controller instanceof Controller.Service s && intelligenceProperties.registered(s.principal());
+                return controller instanceof Controller.Service service && intelligenceProperties.registered(service.principal());
             }
 
             @Override
