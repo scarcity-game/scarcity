@@ -111,9 +111,6 @@
   "src/components/RoomSvg.follow.test.tsx": {
     "func-style": {
       "count": 3
-    },
-    "id-length": {
-      "count": 4
     }
   },
   "src/components/RoomSvg.hit.test.tsx": {

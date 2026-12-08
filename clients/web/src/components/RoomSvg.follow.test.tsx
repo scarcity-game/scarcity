@@ -31,16 +31,16 @@ const room10x8: Resource = {
 };
 
 function viewBoxOf(svg: Element): [number, number, number, number] {
-  const [x = NaN, y = NaN, w = NaN, h = NaN] = (svg.getAttribute('viewBox') ?? '')
+  const [x = NaN, y = NaN, width = NaN, height = NaN] = (svg.getAttribute('viewBox') ?? '')
     .split(' ')
     .map(Number);
-  return [x, y, w, h];
+  return [x, y, width, height];
 }
 
 /** The world point (y up) at the middle of the view. */
 function centreOf(svg: Element): [number, number] {
-  const [x, y, w, h] = viewBoxOf(svg);
-  return [x + w / 2, -(y + h / 2)];
+  const [x, y, width, height] = viewBoxOf(svg);
+  return [x + width / 2, -(y + height / 2)];
 }
 
 function renderRoom(position: [number, number], followedId: string | null = 'entity:m') {
