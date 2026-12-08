@@ -76,12 +76,11 @@ public final class StubSubscriptions implements AutoCloseable {
         this.accepted = tokens;
     }
 
-    /** The next {@code n} subscribes get an {@code error} frame instead of {@code subscribed}. */
-    public void failSubscribes(int n) {
-        subscribeErrors.set(n);
+    /** The next {@code count} subscribes get an {@code error} frame instead of {@code subscribed}. */
+    public void failSubscribes(int count) {
+        subscribeErrors.set(count);
     }
 
-    /** Every connection that has been opened, closed or not. */
     public int connections() {
         return sessions.size();
     }
@@ -152,7 +151,7 @@ public final class StubSubscriptions implements AutoCloseable {
                 }
             } else if (text.contains("\"type\":\"subscribe\"")) {
                 stub.subscribeTimes.add(System.nanoTime());
-                if (stub.subscribeErrors.getAndUpdate(n -> Math.max(0, n - 1)) > 0) {
+                if (stub.subscribeErrors.getAndUpdate(remaining -> Math.max(0, remaining - 1)) > 0) {
                     session.getBasicRemote().sendText(
                             "{\"type\":\"error\",\"message\":\"could not load area: world unavailable\"}");
                     return;
