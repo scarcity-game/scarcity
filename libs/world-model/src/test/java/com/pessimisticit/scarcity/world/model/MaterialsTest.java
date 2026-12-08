@@ -126,20 +126,20 @@ class MaterialsTest {
     @Test
     void aSeededGamesMapIsDrawnFromItsSeedAlone() {
         GameSeed seed = new GameSeed(42L, "abc123");
-        Game a = new Game("Dive game", seed);
-        Game b = new Game("Dive game", new GameSeed(42L, "def456"));
+        Game gameA = new Game("Dive game", seed);
+        Game gameB = new Game("Dive game", new GameSeed(42L, "def456"));
 
-        assertThat(a.materialPatterns()).isEqualTo(b.materialPatterns())
+        assertThat(gameA.materialPatterns()).isEqualTo(gameB.materialPatterns())
                 .isEqualTo(MaterialPatterns.draw(42L).patterns());
-        assertThat(a.materialPatterns().keySet())
+        assertThat(gameA.materialPatterns().keySet())
                 .containsExactlyElementsOf(Materials.all().stream().filter(Material::drawable).map(Material::name).toList());
-        a.materialPatterns().forEach((m, p) -> assertThat(Materials.get(m).patterns()).contains(p));
-        assertThat(a.materialPatterns()).containsEntry("oak", "timber").containsEntry("pine", "timber");
-        assertThat(a.remade()).isFalse();
+        gameA.materialPatterns().forEach((m, p) -> assertThat(Materials.get(m).patterns()).contains(p));
+        assertThat(gameA.materialPatterns()).containsEntry("oak", "timber").containsEntry("pine", "timber");
+        assertThat(gameA.remade()).isFalse();
 
-        String json = WorldJson.toJson(a);
+        String json = WorldJson.toJson(gameA);
         assertThat(json).contains("\"seed\":{\"value\":42,\"build\":\"abc123\"}");
-        assertThat(WorldJson.fromJson(json, Game.class)).isEqualTo(a);
+        assertThat(WorldJson.fromJson(json, Game.class)).isEqualTo(gameA);
     }
 
     @Test
