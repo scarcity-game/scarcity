@@ -35,12 +35,12 @@ class OrbiterMakeTest {
 
     @Test
     void everyIdIsNewAndNoneIsTheTestAreas() {
-        OrbiterGame.Orbiter a = make(1);
-        OrbiterGame.Orbiter b = make(2);
-        assertThat(List.of(a.game().id(), a.area().id())).doesNotContain(b.game().id(), b.area().id())
+        OrbiterGame.Orbiter first = make(1);
+        OrbiterGame.Orbiter second = make(2);
+        assertThat(List.of(first.game().id(), first.area().id())).doesNotContain(second.game().id(), second.area().id())
                 .doesNotContain(WorldIds.GAME, WorldIds.AREA);
-        assertThat(a.game().id()).startsWith("game:");
-        List<String> ids = Stream.of(Stream.of(a.pillar(), a.orbiter()), a.mice().stream(), a.walls().stream())
+        assertThat(first.game().id()).startsWith("game:");
+        List<String> ids = Stream.of(Stream.of(first.pillar(), first.orbiter()), first.mice().stream(), first.walls().stream())
                 .flatMap(s -> s).map(Entity::id).toList();
         assertThat(ids).doesNotHaveDuplicates().allMatch(id -> id.startsWith("entity:"))
                 .doesNotContain(WorldIds.ORBITER, WorldIds.PILLAR, WorldIds.MOUSE_1);
