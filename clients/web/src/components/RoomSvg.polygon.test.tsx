@@ -36,8 +36,8 @@ describe('RoomSvg polygon entities', () => {
     const polygon = container.querySelector('[data-entity-id="entity:wall"] polygon');
     expect(polygon).toHaveAttribute('points', '0,0 20,0 20,-1 0,-1');
     expect(polygon?.getAttribute('fill')).toMatch(/^url\(#.+-ashlar\)$/);
-    const marks = [...container.querySelectorAll('[data-entity-id]')].map((g) =>
-      g.getAttribute('data-entity-id'),
+    const marks = [...container.querySelectorAll('[data-entity-id]')].map((entry) =>
+      entry.getAttribute('data-entity-id'),
     );
     expect(marks).toEqual(['entity:wall', 'entity:m']);
     expect(container.querySelector('[data-entity-id="entity:wall"] circle')).toBeNull();
@@ -54,8 +54,8 @@ describe('RoomSvg polygon entities', () => {
     expect(patterns[0]).toHaveAttribute('width', '1.6');
     expect(patterns[0]?.querySelector('rect')).toHaveAttribute('fill', '#6f7176');
     expect(patterns[0]?.querySelector('use')).toHaveAttribute('href', '#pattern.setts');
-    const fills = [...container.querySelectorAll('.polygon-shape')].map((p) =>
-      p.getAttribute('fill'),
+    const fills = [...container.querySelectorAll('.polygon-shape')].map((polygon) =>
+      polygon.getAttribute('fill'),
     );
     expect(fills[0]).toBe(fills[1]);
     expect(fills[0]).toBe(`url(#${patterns[0]?.id})`);
@@ -70,12 +70,12 @@ describe('RoomSvg polygon entities', () => {
 
   it('fits the view to the shapes, without a width or height', () => {
     const { container } = render(<RoomSvg entities={[mouse, wall]} />);
-    const [x, y, w, h] = (container.querySelector('svg')?.getAttribute('viewBox') ?? '')
+    const [x, y, width, height] = (container.querySelector('svg')?.getAttribute('viewBox') ?? '')
       .split(' ')
       .map(Number);
-    expect([x, w]).toEqual([-0.5, 21]);
+    expect([x, width]).toEqual([-0.5, 21]);
     expect(y).toBeCloseTo(-4.54);
-    expect(h).toBeCloseTo(5.04);
+    expect(height).toBeCloseTo(5.04);
     expect(container.querySelector('.room-border')).toBeNull();
   });
 
