@@ -26,9 +26,9 @@ class CombatTest {
                 in = line.equals("#### " + heading);
                 continue;
             }
-            Matcher m = ROW.matcher(line);
-            if (in && m.find()) {
-                names.add(m.group(1));
+            Matcher matcher = ROW.matcher(line);
+            if (in && matcher.find()) {
+                names.add(matcher.group(1));
             }
         }
         return names;
