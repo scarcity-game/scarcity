@@ -23,9 +23,9 @@ class GameApiTest extends WorldTest {
 
     @Test
     void theProfilesListTheArenaAndItsMobs() throws Exception {
-        HttpResponse<String> r = get(port, "/api/world/games/profiles", TestSupport.validToken());
-        assertThat(r.statusCode()).as(r.body()).isEqualTo(200);
-        JsonNode arena = json(r).path("profiles").path(0);
+        HttpResponse<String> response = get(port, "/api/world/games/profiles", TestSupport.validToken());
+        assertThat(response.statusCode()).as(response.body()).isEqualTo(200);
+        JsonNode arena = json(response).path("profiles").path(0);
         assertThat(arena.path("name").asText()).isEqualTo("arena");
         assertThat(arena.path("options").path("maxDensPerMob").asInt()).isEqualTo(4);
         assertThat(StreamSupport.stream(arena.path("options").path("mobs").spliterator(), false)
@@ -56,9 +56,9 @@ class GameApiTest extends WorldTest {
 
     @Test
     void aDiveIsMadeForItsOwnerWithTheDiverUp() throws Exception {
-        HttpResponse<String> r = postGame("{\"profile\":\"dive\",\"options\":{}}", TestSupport.userToken(SUB));
-        assertThat(r.statusCode()).as(r.body()).isEqualTo(201);
-        JsonNode made = json(r);
+        HttpResponse<String> response = postGame("{\"profile\":\"dive\",\"options\":{}}", TestSupport.userToken(SUB));
+        assertThat(response.statusCode()).as(response.body()).isEqualTo(201);
+        JsonNode made = json(response);
         String gameId = made.path("game").asText();
         String areaId = made.path("area").asText();
         assertThat(gameId).isNotEqualTo(WorldIds.DIVE_GAME);
@@ -82,9 +82,9 @@ class GameApiTest extends WorldTest {
 
     @Test
     void anOrbiterGameIsACopyOfTheTestAreaForItsOwnerWithTheOrbiterUp() throws Exception {
-        HttpResponse<String> r = postGame("{\"profile\":\"orbiter\",\"options\":{}}", TestSupport.userToken(SUB));
-        assertThat(r.statusCode()).as(r.body()).isEqualTo(201);
-        JsonNode made = json(r);
+        HttpResponse<String> response = postGame("{\"profile\":\"orbiter\",\"options\":{}}", TestSupport.userToken(SUB));
+        assertThat(response.statusCode()).as(response.body()).isEqualTo(201);
+        JsonNode made = json(response);
         assertThat(((Game) resource(made.path("game").asText())).ownedBy(SUB)).isTrue();
         Area area = (Area) resource(made.path("area").asText());
         assertThat(area.id()).isNotEqualTo(WorldIds.AREA);
@@ -101,21 +101,21 @@ class GameApiTest extends WorldTest {
 
     @Test
     void aDiveTakesNoOptions() throws Exception {
-        HttpResponse<String> r = postGame("{\"profile\":\"dive\",\"options\":{\"depth\":3}}",
+        HttpResponse<String> response = postGame("{\"profile\":\"dive\",\"options\":{\"depth\":3}}",
                 TestSupport.userToken(SUB));
-        assertThat(r.statusCode()).as(r.body()).isEqualTo(400);
-        assertThat(json(r).path("error").asText()).contains("options");
+        assertThat(response.statusCode()).as(response.body()).isEqualTo(400);
+        assertThat(json(response).path("error").asText()).contains("options");
     }
 
     @Test
     void anArenaIsMadeWithItsDensAndTheSpectatorUp() throws Exception {
-        HttpResponse<String> r = postGame(ARENA, TestSupport.userToken(SUB));
-        assertThat(r.statusCode()).as(r.body()).isEqualTo(201);
-        JsonNode made = json(r);
+        HttpResponse<String> response = postGame(ARENA, TestSupport.userToken(SUB));
+        assertThat(response.statusCode()).as(response.body()).isEqualTo(201);
+        JsonNode made = json(response);
         String gameId = made.path("game").asText();
         String areaId = made.path("area").asText();
         String spectatorId = made.path("entity").asText();
-        assertThat(r.headers().firstValue("Location")).hasValue("/api/world/resources/" + gameId);
+        assertThat(response.headers().firstValue("Location")).hasValue("/api/world/resources/" + gameId);
 
         HttpResponse<String> game = get(port, "/api/world/resources/" + gameId, TestSupport.validToken());
         assertThat(game.statusCode()).isEqualTo(200);
@@ -142,8 +142,8 @@ class GameApiTest extends WorldTest {
     void whenTheSpectatorWaitsTheDensSpawn() throws Exception {
         JsonNode made = json(postGame(ARENA, TestSupport.userToken(SUB)));
         String areaId = made.path("area").asText();
-        HttpResponse<String> r = postIntent(waitIntent(made.path("entity").asText(), 60.0), TestSupport.userToken(SUB));
-        assertThat(r.statusCode()).as(r.body()).isEqualTo(200);
+        HttpResponse<String> response = postIntent(waitIntent(made.path("entity").asText(), 60.0), TestSupport.userToken(SUB));
+        assertThat(response.statusCode()).as(response.body()).isEqualTo(200);
         List<String> dens = children(areaId).stream().filter(e -> "den".equals(e.prototype())).map(Entity::id).toList();
         List<Entity> mobs = children(areaId).stream().filter(e -> e.spawner() != null).toList();
         assertThat(mobs).isNotEmpty().allSatisfy(m -> {
@@ -164,9 +164,9 @@ class GameApiTest extends WorldTest {
                 "{\"profile\":\"arena\"}",
                 "{\"profile\":\"arena\",\"options\":{\"dens\":[]},\"extra\":1}",
                 "not json")) {
-            HttpResponse<String> r = postGame(body, TestSupport.userToken(SUB));
-            assertThat(r.statusCode()).as(body + " -> " + r.body()).isEqualTo(400);
-            assertThat(json(r).path("error").asText()).as(body).isNotBlank();
+        HttpResponse<String> response = postGame(body, TestSupport.userToken(SUB));
+        assertThat(response.statusCode()).as(body + " -> " + response.body()).isEqualTo(400);
+        assertThat(json(response).path("error").asText()).as(body).isNotBlank();
         }
         assertThat(jdbc.queryForObject("SELECT count(*) FROM resources", Long.class)).isEqualTo(before);
     }
