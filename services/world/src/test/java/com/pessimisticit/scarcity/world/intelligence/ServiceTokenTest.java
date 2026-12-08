@@ -17,10 +17,10 @@ class ServiceTokenTest extends WorldTest {
 
     @Test
     void aServiceTokenPostsForTheEntityItsPrincipalControls() throws Exception {
-        HttpResponse<String> r = postIntent(waitIntent(WorldIds.ORBITER, 1.0), ORBITAL);
-        assertThat(r.statusCode()).as(r.body()).isEqualTo(200);
+        HttpResponse<String> response = postIntent(waitIntent(WorldIds.ORBITER, 1.0), ORBITAL);
+        assertThat(response.statusCode()).as(response.body()).isEqualTo(200);
         // The orbiter is the only controlled entity: idle again when its wait ends.
-        assertThat(json(r).path("time").asDouble()).isEqualTo(1.0);
+        assertThat(json(response).path("time").asDouble()).isEqualTo(1.0);
         assertThat(area().time()).isEqualTo(1.0);
         // It is up again, from the end of its wait (#148).
         Turn up = area().activeEntity();
@@ -77,10 +77,10 @@ class ServiceTokenTest extends WorldTest {
 
     @Test
     void anApiKeyIsAPlain401() throws Exception {
-        HttpResponse<String> r = postIntentWith(waitIntent(WorldIds.ORBITER, 1.0),
+        HttpResponse<String> response = postIntentWith(waitIntent(WorldIds.ORBITER, 1.0),
                 "X-Api-Key", "orbital-test-key-5f0c2a9e41d7");
-        assertThat(r.statusCode()).isEqualTo(401);
-        assertThat(r.body()).isEmpty();
+        assertThat(response.statusCode()).isEqualTo(401);
+        assertThat(response.body()).isEmpty();
         assertThat(resource(WorldIds.ORBITER).version()).isEqualTo(1);
     }
 }
