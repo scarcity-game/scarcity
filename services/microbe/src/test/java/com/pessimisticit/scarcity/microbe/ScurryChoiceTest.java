@@ -60,8 +60,8 @@ class ScurryChoiceTest {
         ScurryChoice choice = new ScurryChoice(1.0, new SplittableRandom(1));
         SplittableRandom where = new SplittableRandom(2);
         int feasible = 0;
-        int n = 2000;
-        for (int i = 0; i < n; i++) {
+        int iterations = 2000;
+        for (int i = 0; i < iterations; i++) {
             // Anywhere the mouse (radius 0.2) fits, against the walls included.
             Situation situation = inRoom(where.nextDouble(0.2, 9.8), where.nextDouble(0.2, 7.8));
             Plan plan = choice.plan(situation);
@@ -71,6 +71,6 @@ class ScurryChoiceTest {
                 assertThat(ClearStep.clear(situation.areaView(), situation.entity(), to)).isTrue();
             }
         }
-        assertThat(feasible / (double) n).as("turns with a clear step").isGreaterThan(0.99);
+        assertThat(feasible / (double) iterations).as("turns with a clear step").isGreaterThan(0.99);
     }
 }
