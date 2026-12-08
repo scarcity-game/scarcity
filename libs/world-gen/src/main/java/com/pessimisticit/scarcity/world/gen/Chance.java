@@ -28,12 +28,12 @@ public final class Chance {
         return Draws.truncatedGaussian(rng, mean, sd, min, max).value();
     }
 
-    /** One of {@code n} options: a uniform draw over [0, n), floored. */
-    public int index(int n) {
-        if (n < 1) {
+    /** One of {@code optionCount} options: a uniform draw over [0, optionCount), floored. */
+    public int index(int optionCount) {
+        if (optionCount < 1) {
             throw new IllegalArgumentException("nothing to choose from");
         }
-        return Math.min(n - 1, (int) Math.floor(uniform(0.0, n)));
+        return Math.min(optionCount - 1, (int) Math.floor(uniform(0.0, optionCount)));
     }
 
     /** One of {@code weights.size()} options, each as likely as its weight: a categorical draw. */
@@ -41,8 +41,8 @@ public final class Chance {
         return Draws.categorical(rng, weights).value();
     }
 
-    public boolean bernoulli(double p) {
-        return Draws.bernoulli(rng, p).value();
+    public boolean bernoulli(double probability) {
+        return Draws.bernoulli(rng, probability).value();
     }
 
     /**
