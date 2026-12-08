@@ -837,9 +837,6 @@
   "src/views/AreaView.follow.test.tsx": {
     "func-style": {
       "count": 11
-    },
-    "id-length": {
-      "count": 3
     }
   },
   "src/views/AreaView.log.test.tsx": {
