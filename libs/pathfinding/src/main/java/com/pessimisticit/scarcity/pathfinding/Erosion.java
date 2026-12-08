@@ -21,10 +21,18 @@ final class Erosion {
     record Opening(Position left, Position right, Position leftCorner, Position rightCorner, double clearance) {
     }
 
+    /** A 2-element interval [t0, t1]. */
+    private record Interval(double t0, double t1) {
+    }
+
+    /** Two clearance values: the primary clearance and the least clearance. */
+    private record Clearances(double clearance, double least) {
+    }
+
     private static final int STEPS = 60;
 
     private final FloorGraph graph;
-    private final double[] clearances;
+    private final Clearances clearances;
     private final Map<Position, List<Integer>> touching;
     private final List<List<Position>> solids;
 
@@ -35,7 +43,7 @@ final class Erosion {
      */
     Erosion(FloorGraph graph, double clearance, double least, List<List<Position>> extra) {
         this.graph = graph;
-        this.clearances = new double[] {clearance, least};
+        this.clearances = new Clearances(clearance, least);
         this.touching = new HashMap<>();
         this.solids = new ArrayList<>();
         List<List<Position>> all = new ArrayList<>(graph.solids);
@@ -52,7 +60,7 @@ final class Erosion {
     /** The opening {@code link}, out of floor cell {@code from}, as the mover crosses it. */
     Opening opening(int from, int link) {
         Set<Integer> near = near(from, graph.to[link]);
-        for (double clearance : clearances) {
+        for (double clearance : new double[] {clearances.clearance(), clearances.least()}) {
             Opening o = opening(link, near, clearance);
             if (o != null) {
                 return o;
@@ -67,23 +75,23 @@ final class Erosion {
         Position left = graph.left[link];
         Position right = graph.right[link];
         double length = left.distanceTo(right);
-        List<double[]> blocked = new ArrayList<>();
+        List<Interval> blocked = new ArrayList<>();
         List<Integer> by = new ArrayList<>();
         for (int s : near) {
-            double[] cut = cut(solids.get(s), left, right, length, clearance);
+            Interval cut = cut(solids.get(s), left, right, length, clearance);
             if (cut != null) {
                 blocked.add(cut);
                 by.add(s);
             }
         }
-        double[] free = longestFree(blocked, length);
-        if (free[1] < free[0]) {
+        Interval free = longestFree(blocked, length);
+        if (free.t1 < free.t0) {
             return null;
         }
-        Position l = Geometry.toward(left, right, free[0]);
-        Position r = Geometry.toward(left, right, free[1]);
-        return new Opening(l, r, corner(free[0] > 0.0, l, blocked, by, free[0], 1, clearance),
-                corner(free[1] < length, r, blocked, by, free[1], 0, clearance), clearance);
+        Position l = Geometry.toward(left, right, free.t0);
+        Position r = Geometry.toward(left, right, free.t1);
+        return new Opening(l, r, corner(free.t0 > 0.0, l, blocked, by, free.t0, 1, clearance),
+                corner(free.t1 < length, r, blocked, by, free.t1, 0, clearance), clearance);
     }
 
     /** The solid polygons touching a vertex of either cell, ascending. */
@@ -98,7 +106,7 @@ final class Erosion {
     }
 
     /** The stretch {@code [t0, t1]} of the edge from {@code a}, {@code length} long, within the clearance of {@code polygon}; null if none. */
-    private static double[] cut(List<Position> polygon, Position a, Position b, double length, double clearance) {
+    private static Interval cut(List<Position> polygon, Position a, Position b, double length, double clearance) {
         // Distance to a convex polygon is convex along a line: find its least, then each edge of the dip.
         double lo = 0.0;
         double hi = length;
@@ -115,7 +123,7 @@ final class Erosion {
         if (at(polygon, a, b, least) >= clearance) {
             return null;
         }
-        return new double[] {edge(polygon, a, b, least, 0.0, clearance), edge(polygon, a, b, least, length, clearance)};
+        return new Interval(edge(polygon, a, b, least, 0.0, clearance), edge(polygon, a, b, least, length, clearance));
     }
 
     /** Where, between {@code inside} (within the clearance) and {@code toward}, the edge leaves the clearance. */
@@ -142,19 +150,19 @@ final class Erosion {
     }
 
     /** The longest stretch of {@code [0, length]} outside every blocked interval; empty (t0 > t1) if there is none. */
-    private static double[] longestFree(List<double[]> blocked, double length) {
-        List<double[]> sorted = new ArrayList<>(blocked);
-        sorted.sort((x, y) -> Double.compare(x[0], y[0]));
-        double[] best = {0.0, -1.0};
+    private static Interval longestFree(List<Interval> blocked, double length) {
+        List<Interval> sorted = new ArrayList<>(blocked);
+        sorted.sort((x, y) -> Double.compare(x.t0, y.t0));
+        Interval best = new Interval(0.0, -1.0);
         double from = 0.0;
-        for (double[] cut : sorted) {
-            if (cut[0] > from && cut[0] - from > best[1] - best[0]) {
-                best = new double[] {from, cut[0]};
+        for (Interval cut : sorted) {
+            if (cut.t0 > from && cut.t0 - from > best.t1 - best.t0) {
+                best = new Interval(from, cut.t0);
             }
-            from = Math.max(from, cut[1]);
+            from = Math.max(from, cut.t1);
         }
-        if (length > from && length - from > best[1] - best[0]) {
-            best = new double[] {from, length};
+        if (length > from && length - from > best.t1 - best.t0) {
+            best = new Interval(from, length);
         }
         return best;
     }
@@ -163,15 +171,15 @@ final class Erosion {
      * The corner nearest {@code p} of a polygon whose cut has its end {@code which} (0: start, 1:
      * end) at {@code t}, if it is within the clearance (plus rounding) of it.
      */
-    private Position corner(boolean moved, Position p, List<double[]> blocked, List<Integer> by, double t,
+    private Position corner(boolean moved, Position p, List<Interval> blocked, List<Integer> by, double t,
             int which, double clearance) {
         if (!moved) {
             return null;
         }
         Position best = null;
         for (int i = 0; i < blocked.size(); i++) {
-            double[] cut = blocked.get(i);
-            if (Math.abs(cut[which] - t) > 1e-9) {
+            Interval cut = blocked.get(i);
+            if (Math.abs((which == 0 ? cut.t0 : cut.t1) - t) > 1e-9) {
                 continue;
             }
             for (Position v : solids.get(by.get(i))) {
