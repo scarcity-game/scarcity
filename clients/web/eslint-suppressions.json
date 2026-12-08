@@ -460,9 +460,6 @@
   "src/log/Messages.test.tsx": {
     "func-style": {
       "count": 2
-    },
-    "id-length": {
-      "count": 1
     }
   },
   "src/log/MessagesTab.tsx": {
