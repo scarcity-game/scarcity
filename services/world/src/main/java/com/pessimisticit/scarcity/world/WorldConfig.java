@@ -1,5 +1,6 @@
 package com.pessimisticit.scarcity.world;
 
+import com.pessimisticit.scarcity.combat.Combat;
 import com.pessimisticit.scarcity.resourcemodel.ChangePublisher;
 import com.pessimisticit.scarcity.resourcemodel.ResourceStore;
 import com.pessimisticit.scarcity.world.db.AreaLock;
@@ -9,7 +10,6 @@ import com.pessimisticit.scarcity.world.db.AreaRepository;
 import com.pessimisticit.scarcity.world.db.GameActivity;
 import com.pessimisticit.scarcity.world.db.LogSettings;
 import com.pessimisticit.scarcity.world.db.TurnOutbox;
-import com.pessimisticit.scarcity.combat.Combat;
 import com.pessimisticit.scarcity.world.model.rules.Catalogue;
 import java.time.Duration;
 import org.springframework.beans.factory.annotation.Value;
