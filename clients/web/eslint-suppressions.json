@@ -474,11 +474,6 @@
       "count": 4
     }
   },
-  "src/test/mockApi.ts": {
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
   "src/test/stubWebSocket.ts": {
     "id-denylist": {
       "count": 7

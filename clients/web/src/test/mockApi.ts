@@ -15,8 +15,18 @@ type Handler = (request: RecordedRequest) => Response | Promise<Response>;
  * list of requests seen. An unmocked request fails the fetch (and so shows up
  * as a network error in the UI) and is recorded in `unmatched`.
  */
+function getPath(input: RequestInfo | URL): string {
+  if (typeof input === 'string') {
+    return input;
+  }
+  if (input instanceof URL) {
+    return input.href;
+  }
+  return input.url;
+}
+
 function requestOf(input: RequestInfo | URL, init: RequestInit): RecordedRequest {
-  const path = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+  const path = getPath(input);
   const method = (init.method ?? 'GET').toUpperCase();
   const headers = new Headers(init.headers);
   const body = typeof init.body === 'string' ? (JSON.parse(init.body) as unknown) : undefined;
