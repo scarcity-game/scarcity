@@ -37,9 +37,9 @@ class CatalogueTest {
                 in = line.equals("### " + heading);
                 continue;
             }
-            Matcher m = ROW.matcher(line);
-            if (in && m.find()) {
-                names.add(m.group(1));
+        Matcher matcher = ROW.matcher(line);
+        if (in && matcher.find()) {
+            names.add(matcher.group(1));
             }
         }
         return names;
@@ -111,13 +111,13 @@ class CatalogueTest {
     void aStartedThrowIsBoundAndBuildsItsActionInProgress() {
         BoundAction<?> bound = CATALOGUE.start(spec("throw", throwAt("{\"x\":5.0,\"y\":4.0}")), orbiter());
         assertThat(bound.action()).isInstanceOf(Throw.class);
-        ActionInProgress a = bound.inProgress(orbiter().entity(), 10.0, 7L);
-        assertThat(a.type()).isEqualTo("throw");
-        assertThat(a.start()).isEqualTo(10.0);
-        assertThat(a.end()).isEqualTo(12.0);
-        assertThat(a.timing()).isEqualTo(Timing.START);
-        assertThat(a.seq()).isEqualTo(7L);
-        assertThat(a.params()).isEqualTo(TestArea.object(throwAt("{\"x\":5.0,\"y\":4.0}")));
+        ActionInProgress actionInProgress = bound.inProgress(orbiter().entity(), 10.0, 7L);
+        assertThat(actionInProgress.type()).isEqualTo("throw");
+        assertThat(actionInProgress.start()).isEqualTo(10.0);
+        assertThat(actionInProgress.end()).isEqualTo(12.0);
+        assertThat(actionInProgress.timing()).isEqualTo(Timing.START);
+        assertThat(actionInProgress.seq()).isEqualTo(7L);
+        assertThat(actionInProgress.params()).isEqualTo(TestArea.object(throwAt("{\"x\":5.0,\"y\":4.0}")));
         assertThat(bound.onStart(orbiter())).extracting(EffectCall::type).containsExactly("line-attack");
     }
 
