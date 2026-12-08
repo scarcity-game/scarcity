@@ -39,8 +39,8 @@ public class Quarry {
         if (turn != situation) {
             Entity self = turn.entity();
             lastTarget = turn.areaView().entities().values().stream()
-                    .filter(e -> !e.id().equals(self.id()) && creature(e) && Factions.hostile(turn.factions(), self, e))
-                    .min(Comparator.comparingDouble((Entity e) -> e.position().distanceTo(self.position()))
+                    .filter(entity -> !entity.id().equals(self.id()) && creature(entity) && Factions.hostile(turn.factions(), self, entity))
+                    .min(Comparator.comparingDouble((Entity entity) -> entity.position().distanceTo(self.position()))
                             .thenComparing(Entity::id));
             lastRoute = null;
             situation = turn;
@@ -56,7 +56,7 @@ public class Quarry {
     public synchronized Optional<List<Position>> route(Situation turn) {
         Optional<Entity> target = target(turn);
         if (lastRoute == null) {
-            lastRoute = target.flatMap(t -> plan(turn, t)).filter(r -> !r.isEmpty());
+            lastRoute = target.flatMap(entity -> plan(turn, entity)).filter(routes -> !routes.isEmpty());
         }
         return lastRoute;
     }
@@ -82,9 +82,9 @@ public class Quarry {
                 from.y() + (to.y() - from.y()) * stand / distance);
     }
 
-    private static boolean creature(Entity e) {
-        boolean living = e instanceof Mob || e instanceof Npc || e instanceof Player;
-        return living && e.damageable() && e.radius() != null;
+    private static boolean creature(Entity entity) {
+        boolean living = entity instanceof Mob || entity instanceof Npc || entity instanceof Player;
+        return living && entity.damageable() && entity.radius() != null;
     }
 
     private Optional<List<Position>> plan(Situation turn, Entity target) {
