@@ -22,11 +22,11 @@ class HexLatticeTest {
         return LongStream.range(0, 40);
     }
 
-    private static double area(List<Position> p) {
+    private static double area(List<Position> vertices) {
         double twice = 0.0;
-        for (int i = 0; i < p.size(); i++) {
-            Position a = p.get(i);
-            Position b = p.get((i + 1) % p.size());
+        for (int i = 0; i < vertices.size(); i++) {
+            Position a = vertices.get(i);
+            Position b = vertices.get((i + 1) % vertices.size());
             twice += a.x() * b.y() - b.x() * a.y();
         }
         return twice / 2;
@@ -77,9 +77,9 @@ class HexLatticeTest {
         HexLattice lattice = new HexLattice(W, H, SIDE, new Chance(new SplittableRandom(1)));
         List<List<Position>> hexagons = lattice.hexagons();
         List<List<Position>> rhombs = lattice.rhombs();
-        List<Position> hexagon = hexagons.stream().filter(h -> h.size() == 6).skip(40).findFirst().orElseThrow();
+        List<Position> hexagon = hexagons.stream().filter(hex -> hex.size() == 6).skip(40).findFirst().orElseThrow();
         // The rhombs sharing three corners with a whole hexagon, equal in floats: its three.
-        long cut = rhombs.stream().filter(r -> r.size() == 4 && r.stream().filter(hexagon::contains).count() == 3)
+        long cut = rhombs.stream().filter(rhomb -> rhomb.size() == 4 && rhomb.stream().filter(hexagon::contains).count() == 3)
                 .count();
         assertThat(cut).isEqualTo(3);
     }
