@@ -83,9 +83,6 @@
     "func-style": {
       "count": 1
     },
-    "id-length": {
-      "count": 3
-    },
     "unicorn/no-array-callback-reference": {
       "count": 1
     }
