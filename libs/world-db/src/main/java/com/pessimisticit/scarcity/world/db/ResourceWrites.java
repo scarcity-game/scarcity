@@ -52,7 +52,7 @@ final class ResourceWrites {
     List<Change> write(AreaSnapshot snapshot, AdvanceResult result) {
         Map<String, Resource> before = new HashMap<>();
         snapshot.entities().forEach(e -> before.put(e.id(), e));
-        snapshot.items().values().forEach(list -> list.forEach(i -> before.put(i.id(), i)));
+snapshot.items().values().forEach(items -> items.forEach(i -> before.put(i.id(), i)));
         snapshot.cells().values().forEach(c -> before.put(c.id(), c));
         Map<String, Held> held = held(result);
         Set<String> gone = result.writes().stream()
