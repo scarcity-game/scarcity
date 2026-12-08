@@ -142,7 +142,6 @@
   <suppress files="libs[\\/]service\-controller[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]controller[\\/]BackOffTest\.java$" checks="LocalVariableName"/>
   <suppress files="libs[\\/]service\-controller[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]controller[\\/]ChooserTest\.java$" checks="LocalVariableName"/>
   <suppress files="libs[\\/]service\-controller[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]controller[\\/]ClearStepTest\.java$" checks="ParameterName"/>
-  <suppress files="libs[\\/]world\-db[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]db[\\/]AreaLogReader\.java$" checks="LocalVariableName"/>
   <suppress files="libs[\\/]world\-db[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]db[\\/]AreaRepository\.java$" checks="LocalVariableName"/>
   <suppress files="libs[\\/]world\-db[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]db[\\/]ResourceWrites\.java$" checks="LocalVariableName"/>
   <suppress files="libs[\\/]world\-db[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]db[\\/]ResourceWrites\.java$" checks="ParameterName"/>
