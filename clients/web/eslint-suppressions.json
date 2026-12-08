@@ -753,9 +753,6 @@
     }
   },
   "src/test/mockApi.ts": {
-    "id-length": {
-      "count": 1
-    },
     "no-nested-ternary": {
       "count": 1
     }
