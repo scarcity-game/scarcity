@@ -7,9 +7,9 @@ import { showEveryMessage } from '../test/showEveryMessage.ts';
 beforeEach(showEveryMessage);
 
 // Create a large set of log entries for testing windowing
-const makeEntries = (n: number): LogEntry[] => {
+const makeEntries = (count: number): LogEntry[] => {
   const entries: LogEntry[] = [];
-  for (let i = 1; i <= n; i += 3) {
+  for (let i = 1; i <= count; i += 3) {
     // Create three entries per tree
     entries.push({
       seq: i,
