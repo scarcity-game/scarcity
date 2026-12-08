@@ -35,7 +35,7 @@ class StepReachTest {
         ObjectNode json = WorldJson.toObject(Prototypes.get("goblin"));
         json.put("stepReach", 99.0);
 
-        Entity read = WorldJson.fromJson(json, Resource.class) instanceof Entity e ? e : null;
+        Entity read = WorldJson.fromJson(json, Resource.class) instanceof Entity entity ? entity : null;
 
         assertThat(read).isNotNull();
         assertThat(read.stepReach()).isEqualTo(read.speed() * Entity.MAX_STEP_DURATION);
