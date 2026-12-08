@@ -16,13 +16,13 @@ final class Rounding {
     /** A corner to go round on {@code side} (+1: on the left; -1: on the right) at {@code radius}; radius 0 and side 0 for a point. */
     record Circle(Position centre, int side, double radius) {
 
-        static Circle point(Position p) {
-            return new Circle(p, 0, 0.0);
+        static Circle point(Position position) {
+            return new Circle(position, 0, 0.0);
         }
 
-        static Circle of(Funnel.Bend b) {
-            return b.corner() != null && b.clearance() > 0.0
-                    ? new Circle(b.corner(), b.side(), b.clearance()) : point(b.at());
+        static Circle of(Funnel.Bend bend) {
+            return bend.corner() != null && bend.clearance() > 0.0
+                    ? new Circle(bend.corner(), bend.side(), bend.clearance()) : point(bend.at());
         }
 
         Circle withRadius(double newRadius) {
@@ -76,36 +76,36 @@ final class Rounding {
     }
 
     /** Shrinks the radii of neighbouring circles that leave no tangent between them. */
-    private static void fit(Circle[] c) {
-        for (int i = 0; i + 1 < c.length; i++) {
-            Circle a = c[i];
-            Circle b = c[i + 1];
+    private static void fit(Circle[] circles) {
+        for (int i = 0; i + 1 < circles.length; i++) {
+            Circle a = circles[i];
+            Circle b = circles[i + 1];
             double d = a.centre().distanceTo(b.centre()) * FIT;
             if (Math.abs(b.side() * b.radius() - a.side() * a.radius()) <= d) {
                 continue;
             }
             if (a.side() != b.side() && a.side() != 0 && b.side() != 0) {
-                c[i] = a.withRadius(Math.min(a.radius(), d / 2));
-                c[i + 1] = b.withRadius(Math.min(b.radius(), d / 2));
+                circles[i] = a.withRadius(Math.min(a.radius(), d / 2));
+                circles[i + 1] = b.withRadius(Math.min(b.radius(), d / 2));
             } else if (a.radius() > b.radius()) {
-                c[i] = a.withRadius(b.radius() + d);
+                circles[i] = a.withRadius(b.radius() + d);
             } else {
-                c[i + 1] = b.withRadius(a.radius() + d);
+                circles[i + 1] = b.withRadius(a.radius() + d);
             }
         }
     }
 
     /** The tangent from {@code a} to {@code b} that has each centre on its side: its two touching points. */
-    static Position[] tangent(Circle a, Circle b) {
-        Position c1 = a.centre();
-        Position c2 = b.centre();
+    static Position[] tangent(Circle firstCircle, Circle secondCircle) {
+        Position c1 = firstCircle.centre();
+        Position c2 = secondCircle.centre();
         double dx = c2.x() - c1.x();
         double dy = c2.y() - c1.y();
         double d = Math.hypot(dx, dy);
         if (d == 0.0) {
             return new Position[] {c1, c2};
         }
-        double k = b.side() * b.radius() - a.side() * a.radius();
+        double k = secondCircle.side() * secondCircle.radius() - firstCircle.side() * firstCircle.radius();
         double lambda = Math.sqrt(Math.max(0.0, d * d - k * k));
         double ux = (lambda * dx + k * dy) / (d * d);
         double uy = (lambda * dy - k * dx) / (d * d);
@@ -113,8 +113,8 @@ final class Rounding {
         ux /= norm;
         uy /= norm;
         // Left of u is (-uy, ux); a touching point is the centre less side * radius of it.
-        double s1 = a.side() * a.radius();
-        double s2 = b.side() * b.radius();
+        double s1 = firstCircle.side() * firstCircle.radius();
+        double s2 = secondCircle.side() * secondCircle.radius();
         return new Position[] {new Position(c1.x() + s1 * uy, c1.y() - s1 * ux),
             new Position(c2.x() + s2 * uy, c2.y() - s2 * ux)};
     }
