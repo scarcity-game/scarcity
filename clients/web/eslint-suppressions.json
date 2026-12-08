@@ -176,9 +176,6 @@
     }
   },
   "src/log/LogEntryItem.tsx": {
-    "id-length": {
-      "count": 8
-    },
     "react-x/no-array-index-key": {
       "count": 1
     }
