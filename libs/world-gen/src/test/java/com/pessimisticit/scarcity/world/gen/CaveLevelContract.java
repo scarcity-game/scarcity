@@ -204,7 +204,7 @@ abstract class CaveLevelContract {
     }
 
     /** The stairs are far apart: more than 5 m as the crow flies. */
-    void assertStairsApart(Layout layout, long seed) {
+    void assertStairsApart(Layout layout, long unused) {
         assertThat(layout.up().distanceTo(layout.down())).isGreaterThan(5.0);
     }
 
