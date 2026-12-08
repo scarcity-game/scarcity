@@ -116,7 +116,7 @@ describe('area view log follows logSeq', () => {
     await waitFor(() => expect(logPanel.querySelector('[data-seq="1"]')).not.toBeNull());
 
     const logRequests = (after: number) =>
-      api.requests.filter((r) => r.path === `/api/world/log?area=${enc(AREA)}&after=${after}&limit=500`).length;
+      api.requests.filter((request) => request.path === `/api/world/log?area=${enc(AREA)}&after=${after}&limit=500`).length;
 
     const ws = StubWebSocket.last;
     act(() => ws.open());
@@ -126,7 +126,7 @@ describe('area view log follows logSeq', () => {
     await waitFor(() => expect(logRequests(1)).toBe(1));
 
     // Wait 300 ms
-    await new Promise((r) => setTimeout(r, 300));
+    await new Promise((resolve) => setTimeout(resolve, 300));
 
     const before = logRequests(1);
 
@@ -151,16 +151,16 @@ describe('area view log follows logSeq', () => {
     act(() => ws.receive({ type: 'ready', user: ALICE.id, username: 'alice' }));
 
     // Wait 300 ms
-    await new Promise((r) => setTimeout(r, 300));
+    await new Promise((resolve) => setTimeout(resolve, 300));
 
     // Receive a checksum with logSeq = 1
     act(() => ws.receive({ type: 'checksum', area: AREA, checksum: '00000000', logSeq: 1 }));
 
-    const count = api.requests.filter((r) => r.path.startsWith('/api/world/log')).length;
+    const count = api.requests.filter((request) => request.path.startsWith('/api/world/log')).length;
 
     // Wait 3000 ms (3 seconds)
-    await new Promise((r) => setTimeout(r, 3000));
+    await new Promise((resolve) => setTimeout(resolve, 3000));
 
-    expect(api.requests.filter((r) => r.path.startsWith('/api/world/log')).length).toBe(count);
+    expect(api.requests.filter((request) => request.path.startsWith('/api/world/log')).length).toBe(count);
   }, 10000);
 });
