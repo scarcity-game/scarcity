@@ -15,12 +15,12 @@ describe('stepPreview', () => {
   });
 
   it('pulls a target beyond the reach back to its edge on the same line', () => {
-    const p = stepPreview(from, { x: 8, y: 11 }, 5, 1)!;
-    expect(p.pulledBack).toBe(true);
-    expect(p.distance).toBe(5);
-    expect(p.to.x).toBeCloseTo(5);
-    expect(p.to.y).toBeCloseTo(7);
-    expect(p.duration).toBe(5);
+    const result = stepPreview(from, { x: 8, y: 11 }, 5, 1)!;
+    expect(result.pulledBack).toBe(true);
+    expect(result.distance).toBe(5);
+    expect(result.to.x).toBeCloseTo(5);
+    expect(result.to.y).toBeCloseTo(7);
+    expect(result.duration).toBe(5);
   });
 
   it('is null for a zero-length step', () => {
@@ -28,9 +28,9 @@ describe('stepPreview', () => {
   });
 
   it('pulls nothing back without a reach, and has no duration without a speed', () => {
-    const p = stepPreview(from, { x: 102, y: 3 }, undefined, undefined)!;
-    expect(p).toMatchObject({ to: { x: 102, y: 3 }, distance: 100, pulledBack: false });
-    expect(p.duration).toBeNaN();
+    const result = stepPreview(from, { x: 102, y: 3 }, undefined, undefined)!;
+    expect(result).toMatchObject({ to: { x: 102, y: 3 }, distance: 100, pulledBack: false });
+    expect(result.duration).toBeNaN();
   });
 });
 
