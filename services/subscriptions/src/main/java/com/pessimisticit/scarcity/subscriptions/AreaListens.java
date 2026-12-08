@@ -1,13 +1,11 @@
 package com.pessimisticit.scarcity.subscriptions;
 
+import com.pessimisticit.scarcity.resourcemodel.ChangeSubscriber;
 import java.time.Duration;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
-
 import org.springframework.stereotype.Component;
-
-import com.pessimisticit.scarcity.resourcemodel.ChangeSubscriber;
 
 /** Starts and stops an {@link Area}'s batches (its channel's LISTEN, #378) for {@link AreaRegistry}. */
 @Component
