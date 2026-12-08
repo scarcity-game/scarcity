@@ -61,12 +61,12 @@ final class TestArea {
 
     /** The four walls, 0.5 thick, outside [0, 10] x [0, 8], overlapping at the corners. */
     static Map<String, Entity> walls() {
-        double t = 0.5;
+        double thickness = 0.5;
         return Map.of(
-                "entity:00000000-0000-4000-8000-0000000000c1", wall(-t, -t, WIDTH + t, 0.0),
-                "entity:00000000-0000-4000-8000-0000000000c2", wall(WIDTH, -t, WIDTH + t, HEIGHT + t),
-                "entity:00000000-0000-4000-8000-0000000000c3", wall(-t, HEIGHT, WIDTH + t, HEIGHT + t),
-                "entity:00000000-0000-4000-8000-0000000000c4", wall(-t, -t, 0.0, HEIGHT + t));
+                "entity:00000000-0000-4000-8000-0000000000c1", wall(-thickness, -thickness, WIDTH + thickness, 0.0),
+                "entity:00000000-0000-4000-8000-0000000000c2", wall(WIDTH, -thickness, WIDTH + thickness, HEIGHT + thickness),
+                "entity:00000000-0000-4000-8000-0000000000c3", wall(-thickness, HEIGHT, WIDTH + thickness, HEIGHT + thickness),
+                "entity:00000000-0000-4000-8000-0000000000c4", wall(-thickness, -thickness, 0.0, HEIGHT + thickness));
     }
 
     /** {@code entities} with the room's walls. */
