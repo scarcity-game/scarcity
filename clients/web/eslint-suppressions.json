@@ -763,9 +763,6 @@
   "src/test/stubWebSocket.ts": {
     "id-denylist": {
       "count": 7
-    },
-    "id-length": {
-      "count": 1
     }
   },
   "src/tracing/RouteTracker.test.tsx": {
