@@ -75,23 +75,23 @@ final class Mender {
         return points.size() - 1;
     }
 
-    /** A visibility graph over the obstacles whose bounding boxes come within {@link #NEARBY} of the stretch from {@code a}. */
-    private VisibilityGraph nearby(Position a, List<Position> stretch) {
+    /** A visibility graph over the obstacles whose bounding boxes come within {@link #NEARBY} of the stretch from {@code start}. */
+    private VisibilityGraph nearby(Position start, List<Position> stretch) {
         List<Entity> near = new ArrayList<>();
         List<String> ids = new ArrayList<>();
-        probe.entities().forEach((id, e) -> {
-            if (!id.equals(probe.moverId()) && e.shape() != null && !e.overlap() && near(e, a, stretch)) {
-                near.add(e);
+        probe.entities().forEach((id, entity) -> {
+            if (!id.equals(probe.moverId()) && entity.shape() != null && !entity.overlap() && near(entity, start, stretch)) {
+                near.add(entity);
                 ids.add(id);
             }
         });
         return new VisibilityGraph(probe.with(near, ids));
     }
 
-    private static boolean near(Entity e, Position a, List<Position> stretch) {
-        Position at = a;
+    private static boolean near(Entity entity, Position start, List<Position> stretch) {
+        Position at = start;
         for (Position p : stretch) {
-            if (Geometry.segmentDistance(at, p, e.position()) - Pathfinder.extent(e.shape()) <= NEARBY) {
+            if (Geometry.segmentDistance(at, p, entity.position()) - Pathfinder.extent(entity.shape()) <= NEARBY) {
                 return true;
             }
             at = p;
