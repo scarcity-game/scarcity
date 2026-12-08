@@ -54,13 +54,13 @@ class ArenaTurnsTest extends WorldTest {
     }
 
     @DynamicPropertySource
-    static void intelligence(DynamicPropertyRegistry r) {
+    static void intelligence(DynamicPropertyRegistry registry) {
         String base = "http://127.0.0.1:" + STUB.getAddress().getPort();
-        r.add("world.intelligence.services.brawler.base-url", () -> base);
-        r.add("world.intelligence.services.brawler.range", () -> "8.0");
-        r.add("world.intelligence.auth-url", () -> base);
-        r.add("world.intelligence.api-key", () -> "test-key");
-        r.add("world.intelligence.timeout", () -> "2s");
+        registry.add("world.intelligence.services.brawler.base-url", () -> base);
+        registry.add("world.intelligence.services.brawler.range", () -> "8.0");
+        registry.add("world.intelligence.auth-url", () -> base);
+        registry.add("world.intelligence.api-key", () -> "test-key");
+        registry.add("world.intelligence.timeout", () -> "2s");
     }
 
     @AfterEach
@@ -76,8 +76,8 @@ class ArenaTurnsTest extends WorldTest {
         String areaId = made.path("area").asText();
         String spectator = made.path("entity").asText();
 
-        HttpResponse<String> r = postIntent(waitIntent(spectator, 60.0), TestSupport.userToken(SUB));
-        assertThat(r.statusCode()).as(r.body()).isEqualTo(200);
+        HttpResponse<String> response = postIntent(waitIntent(spectator, 60.0), TestSupport.userToken(SUB));
+        assertThat(response.statusCode()).as(response.body()).isEqualTo(200);
 
         // The advance ran to the spectator's next turn, with no mob's turn left for the dispatcher.
         Area area = (Area) resource(areaId);
