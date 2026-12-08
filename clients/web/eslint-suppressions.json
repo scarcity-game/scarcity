@@ -279,11 +279,6 @@
       "count": 1
     }
   },
-  "src/log/LogPanel.test.tsx": {
-    "id-length": {
-      "count": 1
-    }
-  },
   "src/log/LogPanel.window.test.tsx": {
     "id-length": {
       "count": 1
