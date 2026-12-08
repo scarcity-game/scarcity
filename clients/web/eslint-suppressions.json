@@ -51,11 +51,6 @@
       "count": 1
     }
   },
-  "src/auth/AuthProvider.test.tsx": {
-    "id-length": {
-      "count": 3
-    }
-  },
   "src/auth/AuthProvider.tsx": {
     "func-style": {
       "count": 3
