@@ -75,13 +75,13 @@ class StrikeTest {
                 Intent.of(STRIKER, Strike.specFor(TARGET), BRAWLER), rng, 1, CATALOGUE);
     }
 
-    private static Optional<EffectEntry> effect(AdvanceResult r, String type) {
-        return r.log().stream().filter(EffectEntry.class::isInstance).map(EffectEntry.class::cast)
+    private static Optional<EffectEntry> effect(AdvanceResult result, String type) {
+        return result.log().stream().filter(EffectEntry.class::isInstance).map(EffectEntry.class::cast)
                 .filter(e -> e.loggedEffect().type().equals(type)).findFirst();
     }
 
-    private static ActionStartEntry strikeStart(AdvanceResult r) {
-        return r.log().stream().filter(ActionStartEntry.class::isInstance).map(ActionStartEntry.class::cast)
+    private static ActionStartEntry strikeStart(AdvanceResult result) {
+        return result.log().stream().filter(ActionStartEntry.class::isInstance).map(ActionStartEntry.class::cast)
                 .filter(e -> STRIKER.equals(e.resource()) && e.actionInProgress().type().equals(Strike.NAME))
                 .findFirst().orElseThrow();
     }
