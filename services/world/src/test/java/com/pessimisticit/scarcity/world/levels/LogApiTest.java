@@ -28,13 +28,13 @@ class LogApiTest extends WorldTest {
 
     private static List<Long> seqs(JsonNode page) {
         List<Long> out = new ArrayList<>();
-        page.path("entries").forEach(e -> out.add(e.path("seq").asLong()));
+        page.path("entries").forEach(entry -> out.add(entry.path("seq").asLong()));
         return out;
     }
 
-    /** {@code n} orbiter waits: a snapshot, then intent, action-start, action-end each. */
-    private void waits(int n) {
-        for (int i = 0; i < n; i++) {
+    /** {@code count} orbiter waits: a snapshot, then intent, action-start, action-end each. */
+    private void waits(int count) {
+        for (int i = 0; i < count; i++) {
             intents.post(new Controller.Service("orbital"),
                     new IntentRequest(WorldIds.ORBITER, new ActionSpec("wait",
                             JSON.createObjectNode().put("duration", 1.0)), null, null));
