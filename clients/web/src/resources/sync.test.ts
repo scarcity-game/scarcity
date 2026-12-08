@@ -26,30 +26,30 @@ const update = (id: string, version: number, delta: Partial<Change> = {}): Chang
 function setup(server: Record<string, Resource | 'same'>, logSeq?: number) {
   const store = new ResourceStore();
   const gets: [string, number | undefined][] = [];
-  const get = vi.fn(async (id: string, v?: number) => {
-    gets.push([id, v]);
-    const r = server[id];
-    if (!r) throw new Error(`404 ${id}`);
-    return r === 'same' ? undefined : r;
+  const get = vi.fn(async (id: string, version?: number) => {
+    gets.push([id, version]);
+    const resource = server[id];
+    if (!resource) throw new Error(`404 ${id}`);
+    return resource === 'same' ? undefined : resource;
   });
   const children = vi.fn(async (id: string) => {
     const area = server[id];
     return area && area !== 'same'
-      ? area.children.map((c) => server[c]).filter((r): r is Resource => !!r && r !== 'same')
+      ? area.children.map((childId) => server[childId]).filter((child): child is Resource => !!child && child !== 'same')
       : [];
   });
   const versions = vi.fn(async (id: string) => {
     const out: Record<string, number> = {};
-    for (const r of Object.values(server)) if (r !== 'same') out[r.id] = r.version;
+    for (const resource of Object.values(server)) if (resource !== 'same') out[resource.id] = resource.version;
     return { id, versions: out, checksum: checksumHex(versionChecksum(Object.entries(out))), logSeq };
   });
   const onError = vi.fn();
   const sync = new AreaSync(AREA, store, { get, children, versions }, onError);
-  const settle = () => new Promise((r) => setTimeout(r, 0));
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
   return { store, sync, gets, get, children, versions, onError, settle };
 }
 
-const checksumOf = (rs: Resource[]) => checksumHex(versionChecksum(rs.map((r) => [r.id, r.version])));
+const checksumOf = (rs: Resource[]) => checksumHex(versionChecksum(rs.map((resource) => [resource.id, resource.version])));
 
 describe('applyUpdate', () => {
   it('sets, unsets and moves children, keeping the rest', () => {
@@ -88,10 +88,10 @@ describe('AreaSync: loading', () => {
 
 describe('AreaSync: changes', () => {
   async function loaded(extra: Record<string, Resource | 'same'> = {}) {
-    const s = setup({ [AREA]: res(AREA, 3, {}, [E1]), [E1]: res(E1, 4, { x: 1 }), ...extra });
-    await s.sync.load();
-    s.gets.length = 0;
-    return s;
+    const state = setup({ [AREA]: res(AREA, 3, {}, [E1]), [E1]: res(E1, 4, { x: 1 }), ...extra });
+    await state.sync.load();
+    state.gets.length = 0;
+    return state;
   }
 
   it('applies an update at cached + 1 without a GET', async () => {
@@ -160,10 +160,10 @@ describe('AreaSync: changes', () => {
 
 describe('AreaSync: the logSeq chain', () => {
   async function loadedAt(logSeq: number) {
-    const s = setup({ [AREA]: res(AREA, 3, {}, [E1]), [E1]: res(E1, 4) }, logSeq);
-    await s.sync.load();
-    s.sync.handleChecksum(s.sync.checksum(), logSeq);
-    return s;
+    const state = setup({ [AREA]: res(AREA, 3, {}, [E1]), [E1]: res(E1, 4) }, logSeq);
+    await state.sync.load();
+    state.sync.handleChecksum(state.sync.checksum(), logSeq);
+    return state;
   }
 
   it('follows consecutive batches without a resync', async () => {
@@ -244,17 +244,17 @@ const cellId = (i: number) => `cell:00000000-0000-4000-8000-${String(i).padStart
 const MANY = BULK_THRESHOLD + 4;
 
 /** A server with an area of `n` cells at version 1, loaded, then every cell moved on to version 2. */
-async function cellsMoved(n: number, extra: Record<string, Resource> = {}) {
-  const ids = Array.from({ length: n }, (_, i) => cellId(i));
+async function cellsMoved(count: number, extra: Record<string, Resource> = {}) {
+  const ids = Array.from({ length: count }, (_, i) => cellId(i));
   const server: Record<string, Resource> = { [AREA]: res(AREA, 1, {}, ids), ...extra };
   for (const id of ids) server[id] = res(id, 1);
-  const s = setup(server, 7);
-  await s.sync.load();
-  s.get.mockClear();
-  s.children.mockClear();
-  s.gets.length = 0;
+  const state = setup(server, 7);
+  await state.sync.load();
+  state.get.mockClear();
+  state.children.mockClear();
+  state.gets.length = 0;
   for (const id of ids) server[id] = res(id, 2);
-  return { ...s, server, ids };
+  return { ...state, server, ids };
 }
 
 describe('AreaSync: bulk resync', () => {
@@ -263,14 +263,14 @@ describe('AreaSync: bulk resync', () => {
     await sync.resync();
     expect(children).toHaveBeenCalledTimes(1);
     expect(gets.filter(([id]) => id.startsWith('cell:'))).toEqual([]);
-    for (const r of Object.values(server)) expect(store.get(r.id)?.version).toBe(r.version);
+    for (const resource of Object.values(server)) expect(store.get(resource.id)?.version).toBe(resource.version);
     expect(sync.logSeq).toBe(7);
   });
 
   it('GETs each id when few differ', async () => {
     const { sync, children, gets, ids } = await cellsMoved(BULK_THRESHOLD);
     await sync.resync();
-    await new Promise((r) => setTimeout(r, 0));
+    await new Promise((resolve) => setTimeout(resolve, 0));
     expect(children).not.toHaveBeenCalled();
     expect(gets.map(([id]) => id).sort()).toEqual([...ids].sort());
   });
@@ -287,7 +287,7 @@ describe('AreaSync: bulk resync', () => {
     store.put(res(ITEM, 1));
     server[ITEM] = res(ITEM, 2);
     await sync.resync();
-    await new Promise((r) => setTimeout(r, 0));
+    await new Promise((resolve) => setTimeout(resolve, 0));
     expect(children.mock.calls.map(([id]) => id)).toEqual([AREA, E1]);
     // Only the bulk load's GET of the area.
     expect(gets.map(([id]) => id)).toEqual([AREA]);
@@ -309,7 +309,7 @@ describe('AreaSync: bulk resync', () => {
   it('holds back the checksum comparison while the bulk load runs', async () => {
     const { sync, children, versions, settle } = await cellsMoved(MANY);
     let release: () => void = () => {};
-    children.mockImplementationOnce(() => new Promise((r) => (release = () => r([]))));
+    children.mockImplementationOnce(() => new Promise((resolve) => (release = () => resolve([]))));
     const run = sync.resync();
     for (let i = 0; i < 3; i++) await settle();
     versions.mockClear();
