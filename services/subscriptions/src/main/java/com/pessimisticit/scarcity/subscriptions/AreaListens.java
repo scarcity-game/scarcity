@@ -21,32 +21,32 @@ class AreaListens {
     }
 
     /**
-     * Caller holds {@code a}'s load lock. Once per area: blocks until its batches are received; throws if that
+     * Caller holds {@code area}'s load lock. Once per area: blocks until its batches are received; throws if that
      * takes over {@link #TIMEOUT} (the listen still counts, and {@link #release} undoes it).
      */
-    void listen(Area a) {
-        synchronized (a) {
-            if (a.listened) {
+    void listen(Area area) {
+        synchronized (area) {
+            if (area.listened) {
                 return;
             }
-            a.listened = true;
+            area.listened = true;
         }
-        String area = a.id;
+        String areaId = area.id;
         try {
-            changeSubscriber.listen(area).get(TIMEOUT.toMillis(), TimeUnit.MILLISECONDS);
+            changeSubscriber.listen(areaId).get(TIMEOUT.toMillis(), TimeUnit.MILLISECONDS);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            throw new IllegalStateException("interrupted while listening on " + area, e);
+            throw new IllegalStateException("interrupted while listening on " + areaId, e);
         } catch (ExecutionException | TimeoutException e) {
-            throw new IllegalStateException("could not listen on " + area + " in " + TIMEOUT, e);
+            throw new IllegalStateException("could not listen on " + areaId + " in " + TIMEOUT, e);
         }
     }
 
-    /** Caller holds {@code a}'s monitor (it is retired). Undoes its {@link #listen}, if it made one. */
-    void release(Area a) {
-        if (a.listened) {
-            a.listened = false;
-            changeSubscriber.unlisten(a.id);
+    /** Caller holds {@code area}'s monitor (it is retired). Undoes its {@link #listen}, if it made one. */
+    void release(Area area) {
+        if (area.listened) {
+            area.listened = false;
+            changeSubscriber.unlisten(area.id);
         }
     }
 }
