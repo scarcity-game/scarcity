@@ -1,6 +1,5 @@
 package com.pessimisticit.scarcity.world.play;
 
-import tools.jackson.databind.JsonNode;
 import com.pessimisticit.scarcity.world.engine.IntentRejected;
 import com.pessimisticit.scarcity.world.model.WorldJson;
 import com.pessimisticit.scarcity.world.model.WorldJsonException;
@@ -17,6 +16,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
+import tools.jackson.databind.JsonNode;
 
 /**
  * {@code POST /api/world/intents} (contract: docs/actions.md, "Intents").
