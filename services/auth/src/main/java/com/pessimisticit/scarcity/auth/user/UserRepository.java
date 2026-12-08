@@ -65,7 +65,7 @@ public class UserRepository {
                 .optional();
     }
 
-    private static User map(ResultSet rs, int row) throws SQLException {
+    private static User map(ResultSet rs, int unused) throws SQLException {
         return new User(
                 rs.getObject("id", UUID.class),
                 rs.getString("username"),
