@@ -51,8 +51,8 @@ public final class Strike implements Action<Strike.Params> {
     }
 
     /** The gap between two circles' edges: centre distance minus both radii; negative when they overlap. */
-    public static double gap(Entity a, Entity b) {
-        return a.position().distanceTo(b.position()) - a.radius() - b.radius();
+    public static double gap(Entity striker, Entity target) {
+        return striker.position().distanceTo(target.position()) - striker.radius() - target.radius();
     }
 
     @Override
