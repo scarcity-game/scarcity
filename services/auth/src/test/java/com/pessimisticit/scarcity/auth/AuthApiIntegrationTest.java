@@ -452,7 +452,7 @@ class AuthApiIntegrationTest {
     }
 
     private void assertValidationAt(String path, Object body, String... fields) throws Exception {
-        HttpResponse<String> r = body instanceof String s ? postRaw(path, s) : post(path, body);
+        HttpResponse<String> r = body instanceof String bodyStr ? postRaw(path, bodyStr) : post(path, body);
         JsonNode problem = assertProblem(r, 400);
         List<String> reported = problem.get("errors").findValuesAsString("field");
         assertThat(reported).as("errors in %s", r.body()).contains(fields);
