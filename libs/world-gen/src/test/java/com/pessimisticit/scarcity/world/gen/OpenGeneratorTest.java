@@ -36,9 +36,9 @@ class OpenGeneratorTest {
                 new Outline.Polygon(12, 12)), PASSER, new Tessellation.Hexagons(), new OpenGenerator(),
                 new SplittableRandom(7));
 
-        assertThat(layout.cells()).filteredOn(c -> !layout.outer().contains(c.id()))
-                .isNotEmpty().allMatch(c -> c.kind() == Cell.Kind.FLOOR);
-        assertThat(layout.cells()).filteredOn(c -> c.kind() == Cell.Kind.WALL).extracting(Cell::id)
+        assertThat(layout.cells()).filteredOn(cell -> !layout.outer().contains(cell.id()))
+                .isNotEmpty().allMatch(cell -> cell.kind() == Cell.Kind.FLOOR);
+        assertThat(layout.cells()).filteredOn(cell -> cell.kind() == Cell.Kind.WALL).extracting(Cell::id)
                 .isNotEmpty().allMatch(layout.outer()::contains);
     }
 }

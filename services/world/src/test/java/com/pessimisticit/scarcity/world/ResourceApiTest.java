@@ -89,7 +89,7 @@ class ResourceApiTest extends WorldTest {
         assertThat(v.path("versions").has(WorldIds.ORBITER)).isTrue();
         assertThat(v.path("versions").has(WorldIds.PILLAR)).isTrue();
         Map<String, Long> versions = new HashMap<>();
-        v.path("versions").properties().forEach(e -> versions.put(e.getKey(), e.getValue().asLong()));
+        v.path("versions").properties().forEach(entry -> versions.put(entry.getKey(), entry.getValue().asLong()));
         assertThat(v.path("checksum").asText()).isEqualTo(VersionChecksum
                 .hex(VersionChecksum.of(versions)));
         assertThat(v.path("logSeq").isNumber()).as("the seeded area has a log head").isTrue();

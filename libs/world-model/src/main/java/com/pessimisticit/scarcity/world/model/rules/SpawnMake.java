@@ -53,7 +53,7 @@ public final class SpawnMake implements Effect<SpawnMake.Params> {
     @Override
     public void run(Params params, EffectContext ctx) {
         Spawn.Params spawn = params.spawn();
-        long alive = ctx.entities().values().stream().filter(e -> params.den().equals(e.spawner())).count();
+        long alive = ctx.entities().values().stream().filter(entity -> params.den().equals(entity.spawner())).count();
         if (alive >= spawn.cap()) {
             ctx.result(new Skipped("at cap"));
             return;

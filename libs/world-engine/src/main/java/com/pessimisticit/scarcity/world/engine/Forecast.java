@@ -62,7 +62,7 @@ final class Forecast {
         for (Map.Entry<String, Entity> e : areaRun.entities().entrySet()) {
             ActionInProgress action = e.getValue().actionInProgress();
             if (action != null && action.timing() == Timing.CHANNEL) {
-                motionOf.apply(e.getKey(), e.getValue()).ifPresent(m -> motions.put(e.getKey(), m));
+                motionOf.apply(e.getKey(), e.getValue()).ifPresent(motion -> motions.put(e.getKey(), motion));
                 actions.put(e.getKey(), action);
             }
         }

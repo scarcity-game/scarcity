@@ -47,7 +47,7 @@ public class GamesConfig {
             }
             for (String areaId : seeder.seedAreas()) {
                 LOG.info("seeded {}", areaId);
-                tx.executeWithoutResult(s -> areaAdvance.refreshQueue(areaId));
+                tx.executeWithoutResult(_ -> areaAdvance.refreshQueue(areaId));
             }
         };
     }

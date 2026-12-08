@@ -49,7 +49,7 @@ class LevelOutlineTest {
     void mostLevelsShowTheirEdge() {
         // A level whose open cells all keep off its edge has no bedrock wall; most reach it.
         long showing = seeds().filter(seed -> level(seed).walls().stream()
-                .anyMatch(w -> Materials.BEDROCK.equals(w.material()))).count();
+                .anyMatch(wall -> Materials.BEDROCK.equals(wall.material()))).count();
         assertThat(showing).isGreaterThan(seeds().count() / 2);
     }
 
@@ -71,7 +71,7 @@ class LevelOutlineTest {
         // The least covered polygon level is a triangle; any polygon of more sides covers more of its box.
         double least = LongStream.range(0, 200).mapToObj(LevelOutlineTest::level)
                 .filter(level -> "polygon".equals(level.outline().get("type")))
-                .mapToDouble(level -> level.cells().stream().mapToDouble(c -> area(c.polygon())).sum()
+                .mapToDouble(level -> level.cells().stream().mapToDouble(cell -> area(cell.polygon())).sum()
                         / (level.width() * level.height()))
                 .min().orElseThrow();
         assertThat(least).isBetween(0.35, 0.6);
@@ -82,7 +82,7 @@ class LevelOutlineTest {
         for (long seed = 0; seed < 60; seed++) {
             Levels.Level level = level(seed);
             if ("star".equals(level.outline().get("type"))) {
-                double area = level.cells().stream().mapToDouble(c -> area(c.polygon())).sum();
+                double area = level.cells().stream().mapToDouble(cell -> area(cell.polygon())).sum();
                 assertThat(area).isLessThan(0.8 * level.width() * level.height());
                 return;
             }
@@ -100,7 +100,7 @@ class LevelOutlineTest {
         }
         Set<List<Position>> edge = new HashSet<>();
         for (Cell cell : cells) {
-            if (edges(cell.polygon()).stream().anyMatch(e -> holders.get(e) == 1)) {
+            if (edges(cell.polygon()).stream().anyMatch(polygonEdge -> holders.get(polygonEdge) == 1)) {
                 edge.add(cell.polygon());
             }
         }

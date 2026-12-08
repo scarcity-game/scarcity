@@ -43,13 +43,13 @@ public final class OrbiterGame {
                 .withId(Ids.newId(ResourceKind.GAME, rng));
         Entity orbiter = TestArea.orbiter().withId(Ids.newId(ResourceKind.ENTITY, rng));
         List<Entity> mice = IntStream.range(0, TestArea.MICE.size())
-                .mapToObj(i -> TestArea.mouse(i).<Entity>withId(Ids.newId(ResourceKind.ENTITY, rng))).toList();
+                .mapToObj(index -> TestArea.mouse(index).<Entity>withId(Ids.newId(ResourceKind.ENTITY, rng))).toList();
         Area room = TestArea.area();
         Area area = new Area(room.name(), room.time(), room.depth(), new Turn(orbiter.id(), orbiter.controller(), 0.0),
-                mice.stream().map(m -> new Turn(m.id(), Levels.MICROBE, 0.0)).toList())
+                mice.stream().map(mouse -> new Turn(mouse.id(), Levels.MICROBE, 0.0)).toList())
                 .withId(Ids.newId(ResourceKind.AREA, rng));
         Entity pillar = TestArea.pillar().withId(Ids.newId(ResourceKind.ENTITY, rng));
-        List<Entity> walls = TestArea.walls().stream().map(w -> w.<Entity>withId(Ids.newId(ResourceKind.ENTITY, rng)))
+        List<Entity> walls = TestArea.walls().stream().map(wall -> wall.<Entity>withId(Ids.newId(ResourceKind.ENTITY, rng)))
                 .toList();
         return new Orbiter(game, area, pillar, orbiter, mice, walls);
     }

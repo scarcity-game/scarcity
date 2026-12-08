@@ -49,7 +49,7 @@ public final class MaterialPatterns {
 
     /** Whether every entry names a catalogue material and one of its patterns. */
     public static boolean valid(Map<String, String> patterns) {
-        return patterns.entrySet().stream().allMatch(e -> problem(e.getKey(), e.getValue()) == null);
+        return patterns.entrySet().stream().allMatch(entry -> problem(entry.getKey(), entry.getValue()) == null);
     }
 
     /** What is wrong with drawing {@code material} with {@code pattern}; null if nothing. */

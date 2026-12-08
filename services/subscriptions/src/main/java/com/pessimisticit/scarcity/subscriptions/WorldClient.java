@@ -57,7 +57,7 @@ public class WorldClient {
         try {
             JsonNode v = get("/api/world/resources/{id}/versions", token, area);
             Map<String, Long> versions = new HashMap<>();
-            v.path("versions").properties().forEach(e -> versions.put(e.getKey(), e.getValue().asLong()));
+            v.path("versions").properties().forEach(entry -> versions.put(entry.getKey(), entry.getValue().asLong()));
             Long logSeq = v.path("logSeq").isNumber() ? v.path("logSeq").asLong() : null;
             JsonNode a = area(area, token);
             long areaVersion = a.path("version").asLong();

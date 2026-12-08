@@ -20,7 +20,7 @@ public final class AreaLogSeqs implements LogSeqSource {
     @Override
     public OptionalLong logSeq(String areaId) {
         List<Long> heads = jdbc.query("SELECT last_seq FROM area_log_head WHERE area_id = ?",
-                (rs, i) -> rs.getLong(1), areaId);
+                (rs, _) -> rs.getLong(1), areaId);
         return OptionalLong.of(heads.isEmpty() ? 0 : heads.getFirst());
     }
 }

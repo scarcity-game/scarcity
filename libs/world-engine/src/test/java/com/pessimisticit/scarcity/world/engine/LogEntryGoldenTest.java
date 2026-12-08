@@ -79,7 +79,7 @@ class LogEntryGoldenTest {
     void everyKindOfEntryHasTheBodyOfItsGolden() {
         List<LogEntry> entries = oneOfEachKind();
         List<String> lines = entries.stream()
-                .map(e -> "{\"kind\":\"" + e.kind().wire() + "\",\"body\":" + e.bodyJson().toString() + "}")
+                .map(logEntry -> "{\"kind\":\"" + logEntry.kind().wire() + "\",\"body\":" + logEntry.bodyJson().toString() + "}")
                 .toList();
 
         Golden.assertLines("log-entries.jsonl", lines);

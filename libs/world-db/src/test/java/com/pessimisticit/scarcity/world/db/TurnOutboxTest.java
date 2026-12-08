@@ -25,23 +25,23 @@ class TurnOutboxTest extends DbTest {
     @Test
     void anIntelligenceTurnIsWrittenAndOthersClearTheRow() {
         String area = newArea();
-        tx.executeWithoutResult(s -> outbox.offer(area, up(MICROBE, 3.0)));
+        tx.executeWithoutResult(_ -> outbox.offer(area, up(MICROBE, 3.0)));
         assertThat(rows(area)).isEqualTo(1);
         assertThat(woken).hasValue(1);
 
-        tx.executeWithoutResult(s -> outbox.offer(area, up(new Controller.Service("diver"), 4.0)));
+        tx.executeWithoutResult(_ -> outbox.offer(area, up(new Controller.Service("diver"), 4.0)));
         assertThat(rows(area)).isZero();
-        tx.executeWithoutResult(s -> outbox.offer(area, up(MICROBE, 5.0)));
-        tx.executeWithoutResult(s -> outbox.offer(area, new Area(area, 6.0)));
+        tx.executeWithoutResult(_ -> outbox.offer(area, up(MICROBE, 5.0)));
+        tx.executeWithoutResult(_ -> outbox.offer(area, new Area(area, 6.0)));
         assertThat(rows(area)).isZero();
     }
 
     @Test
     void aRolledBackAdvanceWritesNothingAndWakesNobody() {
         String area = newArea();
-        tx.executeWithoutResult(s -> {
+        tx.executeWithoutResult(status -> {
             outbox.offer(area, up(MICROBE, 3.0));
-            s.setRollbackOnly();
+            status.setRollbackOnly();
         });
         assertThat(rows(area)).isZero();
         assertThat(woken).hasValue(0);
@@ -50,10 +50,10 @@ class TurnOutboxTest extends DbTest {
     @Test
     void theSameTurnOfferedAgainKeepsItsAttempts() {
         String area = newArea();
-        tx.executeWithoutResult(s -> outbox.offer(area, up(MICROBE, 3.0)));
+        tx.executeWithoutResult(_ -> outbox.offer(area, up(MICROBE, 3.0)));
         TurnOutbox.Due due = claimMine(area);
         outbox.retry(due, "boom", Duration.ZERO);
-        tx.executeWithoutResult(s -> outbox.offer(area, up(MICROBE, 3.0)));
+        tx.executeWithoutResult(_ -> outbox.offer(area, up(MICROBE, 3.0)));
         assertThat(JDBC.queryForObject("SELECT attempts FROM turn_outbox WHERE area_id = ?", Integer.class, area))
                 .isEqualTo(1);
     }
@@ -61,16 +61,16 @@ class TurnOutboxTest extends DbTest {
     @Test
     void aClaimedTurnIsLeasedAndFinishingItKeepsANewerOne() {
         String area = newArea();
-        tx.executeWithoutResult(s -> outbox.offer(area, up(MICROBE, 3.0)));
+        tx.executeWithoutResult(_ -> outbox.offer(area, up(MICROBE, 3.0)));
         TurnOutbox.Due due = claimMine(area);
         assertThat(due.entity()).isEqualTo(MOUSE);
         assertThat(due.since()).isEqualTo(3.0);
         assertThat(due.principal()).isEqualTo("microbe");
         // Leased: nobody claims it again until the lease ends.
-        assertThat(outbox.claim(1000, Duration.ofMinutes(1))).noneMatch(d -> d.areaId().equals(area));
+        assertThat(outbox.claim(1000, Duration.ofMinutes(1))).noneMatch(claimed -> claimed.areaId().equals(area));
 
         // The intent's advance wrote the mouse's next turn before the dispatcher finished this one.
-        tx.executeWithoutResult(s -> outbox.offer(area, up(MICROBE, 4.0)));
+        tx.executeWithoutResult(_ -> outbox.offer(area, up(MICROBE, 4.0)));
         outbox.finish(due);
         assertThat(rows(area)).isEqualTo(1);
         assertThat(claimMine(area).since()).isEqualTo(4.0);
@@ -79,10 +79,10 @@ class TurnOutboxTest extends DbTest {
     @Test
     void aRetryCountsTheAttemptAndWaits() {
         String area = newArea();
-        tx.executeWithoutResult(s -> outbox.offer(area, up(MICROBE, 3.0)));
+        tx.executeWithoutResult(_ -> outbox.offer(area, up(MICROBE, 3.0)));
         TurnOutbox.Due due = claimMine(area);
         outbox.retry(due, "503 from microbe", Duration.ofMinutes(5));
-        assertThat(outbox.claim(1000, Duration.ofMinutes(1))).noneMatch(d -> d.areaId().equals(area));
+        assertThat(outbox.claim(1000, Duration.ofMinutes(1))).noneMatch(claimed -> claimed.areaId().equals(area));
         outbox.retry(due, "503 from microbe", Duration.ZERO);
         TurnOutbox.Due again = claimMine(area);
         assertThat(again.attempts()).isEqualTo(2);
@@ -94,10 +94,10 @@ class TurnOutboxTest extends DbTest {
     @Test
     void twoDispatchersNeverClaimOneTurn() throws Exception {
         List<String> areas = List.of(newArea(), newArea(), newArea(), newArea());
-        tx.executeWithoutResult(s -> areas.forEach(a -> outbox.offer(a, up(MICROBE, 1.0))));
+        tx.executeWithoutResult(_ -> areas.forEach(areaId -> outbox.offer(areaId, up(MICROBE, 1.0))));
         CountDownLatch held = new CountDownLatch(1);
         CountDownLatch release = new CountDownLatch(1);
-        Thread first = Thread.ofPlatform().start(() -> tx.executeWithoutResult(s -> {
+        Thread first = Thread.ofPlatform().start(() -> tx.executeWithoutResult(_ -> {
             // Holds the rows it locked until the second dispatcher has claimed.
             JDBC.query("SELECT area_id FROM turn_outbox WHERE area_id IN (?, ?) FOR UPDATE", rs -> { },
                     areas.get(0), areas.get(1));
@@ -113,7 +113,7 @@ class TurnOutboxTest extends DbTest {
     }
 
     private TurnOutbox.Due claimMine(String area) {
-        return outbox.claim(1000, Duration.ofMinutes(1)).stream().filter(d -> d.areaId().equals(area))
+        return outbox.claim(1000, Duration.ofMinutes(1)).stream().filter(due -> due.areaId().equals(area))
                 .findFirst().orElseThrow();
     }
 

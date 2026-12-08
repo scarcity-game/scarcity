@@ -30,7 +30,7 @@ class GameActivityTest extends DbTest {
         String game = Ids.newId(ResourceKind.GAME);
         String first = Ids.newId(ResourceKind.AREA);
         String second = Ids.newId(ResourceKind.AREA);
-        tx.executeWithoutResult(s -> {
+        tx.executeWithoutResult(_ -> {
             resourceStore.create(new Game("g").withId(game), null);
             resourceStore.create(new Area("one", 0.0).withId(first), game);
             resourceStore.create(new Area("two", 0.0).withId(second), game);
@@ -52,7 +52,7 @@ class GameActivityTest extends DbTest {
     void aGameWasLastActiveAtTheLatestTouchOfAnyOfItsAreas() {
         Made made = game();
         Instant later = made.createdAt().plusSeconds(60);
-        tx.executeWithoutResult(s -> {
+        tx.executeWithoutResult(_ -> {
             gameActivity.touch(made.first(), later.plusSeconds(30));
             gameActivity.touch(made.second(), later);
         });
@@ -68,7 +68,7 @@ class GameActivityTest extends DbTest {
     void onlyOpenAndIdleGamesArePlayable() {
         Made open = game();
         Made closed = game();
-        tx.executeWithoutResult(s -> resourceStore.update(((Game) resourceStore.get(closed.game()).orElseThrow())
+        tx.executeWithoutResult(_ -> resourceStore.update(((Game) resourceStore.get(closed.game()).orElseThrow())
                 .closed(ClosedBecause.ABANDONED, T0)));
         assertThat(gameActivity.playable()).contains(open.game()).doesNotContain(closed.game());
     }
@@ -78,13 +78,13 @@ class GameActivityTest extends DbTest {
         Made made = game();
         Made other = game();
         TurnOutbox outbox = new TurnOutbox(JDBC, "microbe"::equals, () -> { });
-        tx.executeWithoutResult(s -> {
+        tx.executeWithoutResult(_ -> {
             for (String area : new String[] {made.first(), made.second(), other.first()}) {
                 outbox.offer(area, new Area("a", 1.0).withQueue(List.of(
                         new Turn(Ids.newId(ResourceKind.ENTITY), new Controller.Service("microbe"), 1.0))));
             }
         });
-        Integer cleared = tx.execute(s -> outbox.clearGame(made.game()));
+        Integer cleared = tx.execute(_ -> outbox.clearGame(made.game()));
         assertThat(cleared).isEqualTo(2);
         assertThat(JDBC.queryForObject("SELECT count(*) FROM turn_outbox WHERE area_id = ?", Integer.class,
                 other.first())).isEqualTo(1);
@@ -95,7 +95,7 @@ class GameActivityTest extends DbTest {
         Made made = game();
         CountDownLatch shared = new CountDownLatch(1);
         CountDownLatch release = new CountDownLatch(1);
-        Thread advance = Thread.ofPlatform().start(() -> tx.executeWithoutResult(s -> {
+        Thread advance = Thread.ofPlatform().start(() -> tx.executeWithoutResult(_ -> {
             gameActivity.share(made.game());
             shared.countDown();
             await(release);
@@ -103,7 +103,7 @@ class GameActivityTest extends DbTest {
         }));
         await(shared);
         AtomicLong lockedAt = new AtomicLong();
-        Thread sweep = Thread.ofPlatform().start(() -> tx.executeWithoutResult(s -> {
+        Thread sweep = Thread.ofPlatform().start(() -> tx.executeWithoutResult(_ -> {
             Optional<Instant> last = gameActivity.lock(made.game());
             lockedAt.set(System.nanoTime());
             assertThat(last).contains(made.createdAt().plusSeconds(5));
@@ -121,19 +121,19 @@ class GameActivityTest extends DbTest {
         Made made = game();
         CountDownLatch first = new CountDownLatch(1);
         CountDownLatch done = new CountDownLatch(1);
-        Thread holder = Thread.ofPlatform().start(() -> tx.executeWithoutResult(s -> {
+        Thread holder = Thread.ofPlatform().start(() -> tx.executeWithoutResult(_ -> {
             gameActivity.share(made.game());
             first.countDown();
             await(done);
         }));
         await(first);
-        tx.executeWithoutResult(s -> gameActivity.share(made.game()));
+        tx.executeWithoutResult(_ -> gameActivity.share(made.game()));
         done.countDown();
         holder.join(10_000);
     }
 
     private Optional<Instant> lock(String game) {
-        Optional<Instant> last = tx.execute(s -> gameActivity.lock(game));
+        Optional<Instant> last = tx.execute(_ -> gameActivity.lock(game));
         return last;
     }
 

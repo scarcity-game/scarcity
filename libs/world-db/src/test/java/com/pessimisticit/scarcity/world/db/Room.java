@@ -38,7 +38,7 @@ final class Room {
         this.pillar = Ids.newId(ResourceKind.ENTITY);
         this.orbiter = Ids.newId(ResourceKind.ENTITY);
         this.rat = Ids.newId(ResourceKind.ENTITY);
-        tx.executeWithoutResult(s -> {
+        tx.executeWithoutResult(_ -> {
             resourceStore.create(new Area("Test room", 0.0).withId(area), null);
             resourceStore.create(entity(pillar, """
                     {"resourceKind":"entity","entityKind":"fixed","prototype":"pillar","name":"pillar",

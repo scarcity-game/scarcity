@@ -120,14 +120,14 @@ public abstract class Resource implements Cloneable {
         }
         if (children != null) {
             children = List.copyOf(children);
-            children.forEach(c -> Check.text(c, "children"));
+            children.forEach(child -> Check.text(child, "children"));
         }
         if (childCounts != null) {
             childCounts = Collections.unmodifiableSortedMap(new TreeMap<>(childCounts));
-            childCounts.forEach((kind, n) -> {
+            childCounts.forEach((kind, count) -> {
                 ResourceKind.of(kind);
-                if (n == null || n < 1) {
-                    throw new IllegalArgumentException("childCounts: " + kind + " must be >= 1, got " + n);
+                if (count == null || count < 1) {
+                    throw new IllegalArgumentException("childCounts: " + kind + " must be >= 1, got " + count);
                 }
             });
         }

@@ -26,7 +26,7 @@ final class Golden {
     static List<String> lines(String file) {
         try {
             return Files.readAllLines(DIR.resolve(file), StandardCharsets.UTF_8).stream()
-                    .filter(l -> !l.isBlank()).toList();
+                    .filter(line -> !line.isBlank()).toList();
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }

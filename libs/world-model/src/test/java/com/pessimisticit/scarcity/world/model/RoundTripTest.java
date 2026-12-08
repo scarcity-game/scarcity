@@ -44,7 +44,7 @@ class RoundTripTest {
         assertThat(s.actionInProgress().seq()).isEqualTo(8812L);
         assertThat(s.actionInProgress().duration()).isEqualTo(1.0);
         assertThat(s.behaviour()).isInstanceOfSatisfying(Behaviour.Random.class,
-                r -> assertThat(r.choices()).extracting(Behaviour.Choice::weight).containsExactly(2.0, 1.0));
+                random -> assertThat(random.choices()).extracting(Behaviour.Choice::weight).containsExactly(2.0, 1.0));
         assertThat(s.controller()).isNull();
     }
 

@@ -26,7 +26,7 @@ class OrbiterMakeTest {
         assertThat(made.orbiter().controller()).isEqualTo(new Controller.Service("orbital"));
         assertThat(made.area().activeEntity().entity()).isEqualTo(made.orbiter().id());
         assertThat(made.area().time()).isZero();
-        assertThat(made.area().pending()).extracting(t -> t.entity())
+        assertThat(made.area().pending()).extracting(turn -> turn.entity())
                 .containsExactlyElementsOf(made.mice().stream().map(Entity::id).toList());
         assertThat(made.pillar().position()).isEqualTo(TestArea.PILLAR);
         assertThat(made.orbiter().position()).isEqualTo(TestArea.orbiter().position());
@@ -41,7 +41,7 @@ class OrbiterMakeTest {
                 .doesNotContain(WorldIds.GAME, WorldIds.AREA);
         assertThat(a.game().id()).startsWith("game:");
         List<String> ids = Stream.of(Stream.of(a.pillar(), a.orbiter()), a.mice().stream(), a.walls().stream())
-                .flatMap(s -> s).map(Entity::id).toList();
+                .flatMap(entities -> entities).map(Entity::id).toList();
         assertThat(ids).doesNotHaveDuplicates().allMatch(id -> id.startsWith("entity:"))
                 .doesNotContain(WorldIds.ORBITER, WorldIds.PILLAR, WorldIds.MOUSE_1);
     }

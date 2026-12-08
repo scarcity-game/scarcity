@@ -37,7 +37,7 @@ class AuthServiceAuditTest {
 
         assertThatThrownBy(() -> auth.register("Racer_1", PASSWORD)).isInstanceOf(UsernameTakenException.class);
 
-        String audit = output.getAll().lines().filter(l -> l.contains("register failed")).findFirst().orElseThrow(
+        String audit = output.getAll().lines().filter(line -> line.contains("register failed")).findFirst().orElseThrow(
                 () -> new AssertionError("no audit line in\n" + output.getAll()));
         assertThat(audit).contains("register failed: username_taken").contains("INFO")
                 .doesNotContain("Racer_1").doesNotContain(PASSWORD);

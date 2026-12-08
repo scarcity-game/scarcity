@@ -42,7 +42,7 @@ public class Intents {
      * @throws IntentRejected if the intent can't start; nothing was written
      */
     public Advanced post(Controller caller, IntentRequest request) {
-        return spans.in("world.advance", Map.of("scarcity.entity", request.entity()), () -> tx.execute(s -> {
+        return spans.in("world.advance", Map.of("scarcity.entity", request.entity()), () -> tx.execute(_ -> {
             spanCommit();
             AreaAdvance.Run run = areaAdvance.run(caller, request);
             spans.in("world.crossing", () -> crossing.carry(run.areaId(), run.result()));

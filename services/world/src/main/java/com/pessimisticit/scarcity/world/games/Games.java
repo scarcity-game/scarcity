@@ -53,7 +53,7 @@ public class Games {
         ArenaGame.Arena arena = ArenaGame.make(options, owner, rng, worldBuildProperties.sha());
         String gameId = arena.game().id();
         String areaId = arena.area().id();
-        tx.executeWithoutResult(s -> {
+        tx.executeWithoutResult(_ -> {
             resourceStore.create(arena.game(), null);
             resourceStore.create(arena.area(), gameId);
             for (Entity entity : arena.walls()) {
@@ -79,7 +79,7 @@ public class Games {
         DiveGame.Dive dive = DiveGame.make(owner, levelMaker.make(0), rng, worldBuildProperties.sha());
         String gameId = dive.game().id();
         String areaId = dive.area().id();
-        tx.executeWithoutResult(s -> {
+        tx.executeWithoutResult(_ -> {
             resourceStore.create(dive.game(), null);
             resourceStore.create(dive.area(), gameId);
             for (Entity entity : List.of(dive.stairsUp(), dive.stairsDown(), dive.diver(), dive.mouse())) {
@@ -105,11 +105,11 @@ public class Games {
         OrbiterGame.Orbiter orbiter = OrbiterGame.make(owner, rng, worldBuildProperties.sha());
         String gameId = orbiter.game().id();
         String areaId = orbiter.area().id();
-        tx.executeWithoutResult(s -> {
+        tx.executeWithoutResult(_ -> {
             resourceStore.create(orbiter.game(), null);
             resourceStore.create(orbiter.area(), gameId);
             Stream.of(Stream.of(orbiter.pillar(), orbiter.orbiter()), orbiter.mice().stream(), orbiter.walls().stream())
-                    .flatMap(e -> e).forEach(entity -> resourceStore.create(entity, areaId));
+                    .flatMap(entities -> entities).forEach(entity -> resourceStore.create(entity, areaId));
             levelLog.start(areaId, Map.of("profile", OrbiterGame.PROFILE));
             areaAdvance.refreshQueue(areaId);
             areaAdvance.announce(areaId);

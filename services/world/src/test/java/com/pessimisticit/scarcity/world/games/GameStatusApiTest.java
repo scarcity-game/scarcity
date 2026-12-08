@@ -65,7 +65,7 @@ class GameStatusApiTest extends WorldTest {
     @Test
     void aClosedGameTakesNoIntentsAndWritesNothing() throws Exception {
         Arena arena = arena();
-        tx.executeWithoutResult(s -> store.update(game(arena.game()).closed(ClosedBecause.ABANDONED, Instant.now())));
+        tx.executeWithoutResult(_ -> store.update(game(arena.game()).closed(ClosedBecause.ABANDONED, Instant.now())));
         long version = resource(arena.area()).version();
 
         HttpResponse<String> r = postIntent(waitIntent(arena.spectator(), 1.0), TestSupport.userToken(SUB));
@@ -83,7 +83,7 @@ class GameStatusApiTest extends WorldTest {
         Arena arena = arena();
         Instant now = Instant.now();
         // The sweep (services/tasks) idles a quiet game; here it is idled by hand.
-        tx.executeWithoutResult(s -> store.update(game(arena.game())
+        tx.executeWithoutResult(_ -> store.update(game(arena.game())
                 .swept(now.minus(Duration.ofDays(8)), now, Duration.ofDays(7), Duration.ofDays(30))));
         assertThat(game(arena.game()).status()).isEqualTo(GameStatus.IDLE);
 
