@@ -1,8 +1,5 @@
 {
   "screenshots/fixtures.ts": {
-    "func-style": {
-      "count": 17
-    },
     "id-length": {
       "count": 37
     },
