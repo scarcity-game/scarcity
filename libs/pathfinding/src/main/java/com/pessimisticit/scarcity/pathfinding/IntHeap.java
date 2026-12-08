@@ -83,9 +83,9 @@ final class IntHeap {
     }
 
     private void swap(int i, int j) {
-        int a = heap[i];
+        int temp = heap[i];
         heap[i] = heap[j];
-        heap[j] = a;
+        heap[j] = temp;
         slot[heap[i]] = i;
         slot[heap[j]] = j;
     }
