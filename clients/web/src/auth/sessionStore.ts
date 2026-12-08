@@ -59,11 +59,11 @@ export function isExpired(session: Pick<Session, 'expiresAt'>, now: number = Dat
 
 function isSession(value: unknown): value is Session {
   if (typeof value !== 'object' || value === null) return false;
-  const v = value as Record<string, unknown>;
+  const entry = value as Record<string, unknown>;
   return (
-    typeof v.token === 'string' &&
-    v.token !== '' &&
-    typeof v.expiresAt === 'string' &&
-    isUser(v.user)
+    typeof entry.token === 'string' &&
+    entry.token !== '' &&
+    typeof entry.expiresAt === 'string' &&
+    isUser(entry.user)
   );
 }
