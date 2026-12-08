@@ -96,8 +96,8 @@ describe('SubscriptionsClient', () => {
   });
 
   it('passes the logSeqs and part numbers of checksum, changes and reload frames to the handlers', () => {
-    const h = { onChecksum: vi.fn(), onChanges: vi.fn(), onReload: vi.fn() };
-    const client = make(h);
+    const handlers = { onChecksum: vi.fn(), onChanges: vi.fn(), onReload: vi.fn() };
+    const client = make(handlers);
     client.start();
     const ws = StubWebSocket.last;
     goLive(ws);
@@ -105,54 +105,54 @@ describe('SubscriptionsClient', () => {
     ws.receive({ type: 'changes', area: AREA, changes: [], fromLogSeq: 7, logSeq: 8, part: 1, parts: 2 });
     ws.receive({ type: 'changes', area: AREA, changes: [], logSeq: 'x' });
     ws.receive({ type: 'reload', area: AREA, logSeq: 12 });
-    expect(h.onChecksum).toHaveBeenCalledWith(AREA, '0000002a', 7);
-    expect(h.onChanges).toHaveBeenNthCalledWith(1, AREA, {
+    expect(handlers.onChecksum).toHaveBeenCalledWith(AREA, '0000002a', 7);
+    expect(handlers.onChanges).toHaveBeenNthCalledWith(1, AREA, {
       changes: [],
       fromLogSeq: 7,
       logSeq: 8,
       part: 1,
       parts: 2,
     });
-    expect(h.onChanges).toHaveBeenNthCalledWith(2, AREA, {
+    expect(handlers.onChanges).toHaveBeenNthCalledWith(2, AREA, {
       changes: [],
       fromLogSeq: undefined,
       logSeq: undefined,
       part: undefined,
       parts: undefined,
     });
-    expect(h.onReload).toHaveBeenCalledWith(AREA, 12);
+    expect(handlers.onReload).toHaveBeenCalledWith(AREA, 12);
   });
 
   it('dispatches checksum, changes, subscribed and unsubscribed; a digest is unknown now', () => {
-    const h = {
+    const handlers = {
       onChecksum: vi.fn(),
       onChanges: vi.fn(),
       onSubscribed: vi.fn(),
       onUnsubscribed: vi.fn(),
     };
-    const { ws } = startLive(h);
+    const { ws } = startLive(handlers);
     ws.receive({ type: 'subscribed', area: AREA });
     ws.receive({ type: 'checksum', area: AREA, checksum: '00000003', extra: 1 });
     ws.receive({ type: 'digest', area: AREA, versions: { [AREA]: 3 } });
     const changes = [{ id: 'entity:o', resourceKind: 'entity', version: 2, set: { n: 2 } }];
     ws.receive({ type: 'changes', area: AREA, changes, traceparent: 'x' });
     ws.receive({ type: 'unsubscribed', area: AREA });
-    expect(h.onSubscribed).toHaveBeenCalledWith(AREA);
-    expect(h.onChecksum).toHaveBeenCalledTimes(1);
-    expect(h.onChecksum).toHaveBeenCalledWith(AREA, '00000003', undefined);
-    expect(h.onChanges).toHaveBeenCalledWith(AREA, expect.objectContaining({ changes }));
-    expect(h.onUnsubscribed).toHaveBeenCalledWith(AREA);
+    expect(handlers.onSubscribed).toHaveBeenCalledWith(AREA);
+    expect(handlers.onChecksum).toHaveBeenCalledTimes(1);
+    expect(handlers.onChecksum).toHaveBeenCalledWith(AREA, '00000003', undefined);
+    expect(handlers.onChanges).toHaveBeenCalledWith(AREA, expect.objectContaining({ changes }));
+    expect(handlers.onUnsubscribed).toHaveBeenCalledWith(AREA);
   });
 
   it('dispatches error and pong; ignores junk', () => {
-    const h = { onError: vi.fn(), onPong: vi.fn() };
-    const { client, ws } = startLive(h);
+    const handlers = { onError: vi.fn(), onPong: vi.fn() };
+    const { client, ws } = startLive(handlers);
     ws.receive({ type: 'pong' });
     ws.receive({ type: 'error', message: 'bad area' });
     ws.receive({ type: 'mystery' });
     ws.onmessage?.({ data: 'not json' });
-    expect(h.onPong).toHaveBeenCalled();
-    expect(h.onError).toHaveBeenCalledWith('bad area');
+    expect(handlers.onPong).toHaveBeenCalled();
+    expect(handlers.onError).toHaveBeenCalledWith('bad area');
     expect(client.lastError).toBe('bad area');
     expect(client.status).toBe('live'); // an error frame leaves the socket open
   });
@@ -167,8 +167,8 @@ describe('SubscriptionsClient', () => {
       versions: async () => ({ id: AREA, versions: {}, checksum: '00000000' }),
     });
     const client = make({
-      onChecksum: (_a, c, l) => sync.handleChecksum(c, l),
-      onChanges: (_a, b) => sync.handleChanges(b),
+      onChecksum: (_a, _checksum, _logSeq) => sync.handleChecksum(_checksum, _logSeq),
+      onChanges: (_a, _changes) => sync.handleChanges(_changes),
     });
     client.subscribe(AREA);
     client.start();
@@ -247,12 +247,12 @@ describe('SubscriptionsClient', () => {
     await vi.advanceTimersByTimeAsync(24_999);
     expect(ws.types()).not.toContain('ping');
     await vi.advanceTimersByTimeAsync(1);
-    expect(ws.types().filter((t) => t === 'ping')).toHaveLength(1);
+    expect(ws.types().filter((type) => type === 'ping')).toHaveLength(1);
     await vi.advanceTimersByTimeAsync(25_000);
-    expect(ws.types().filter((t) => t === 'ping')).toHaveLength(2);
+    expect(ws.types().filter((type) => type === 'ping')).toHaveLength(2);
     ws.serverClose(1006);
     await vi.advanceTimersByTimeAsync(24_000);
-    expect(ws.types().filter((t) => t === 'ping')).toHaveLength(2);
+    expect(ws.types().filter((type) => type === 'ping')).toHaveLength(2);
   });
 
   it('stop() closes the socket without reconnecting', async () => {
