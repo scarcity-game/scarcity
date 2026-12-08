@@ -19,7 +19,6 @@ import org.junit.jupiter.api.Test;
 class SpawnTest {
 
     private static final String DEN = "entity:00000000-0000-4000-8000-0000000000d1";
-    private static final String MOB = "entity:00000000-0000-4000-8000-0000000000d2";
     private static final Controller BRAWLER = new Controller.Service("brawler");
     private static final Spawn.Params PARAMS = params(List.of(new Spawn.Choice(1.0, "mouse"), new Spawn.Choice(3.0, "pebble")));
     private static final SpawnMake MAKE = new SpawnMake(Create.INSTANCE);
