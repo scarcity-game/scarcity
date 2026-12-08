@@ -109,13 +109,13 @@ final class Client {
     }
 
     void cancelTimers() {
-        ScheduledFuture<?> a = authTimer;
-        if (a != null) {
-            a.cancel(false);
+        ScheduledFuture<?> authTimerFuture = authTimer;
+        if (authTimerFuture != null) {
+            authTimerFuture.cancel(false);
         }
-        ScheduledFuture<?> x = expiryTimer;
-        if (x != null) {
-            x.cancel(false);
+        ScheduledFuture<?> expiryTimerFuture = expiryTimer;
+        if (expiryTimerFuture != null) {
+            expiryTimerFuture.cancel(false);
         }
     }
 }
