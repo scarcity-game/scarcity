@@ -116,12 +116,12 @@ final class TestSupport {
     }
 
     /** Area id with a recognisable suffix. */
-    static String areaId(int n) {
-        return String.format("area:00000000-0000-4000-8000-%012d", n);
+    static String areaId(int id) {
+        return String.format("area:00000000-0000-4000-8000-%012d", id);
     }
 
-    static String entityId(int n) {
-        return String.format("entity:00000000-0000-4000-8000-%012d", n);
+    static String entityId(int id) {
+        return String.format("entity:00000000-0000-4000-8000-%012d", id);
     }
 
     /**
@@ -195,9 +195,9 @@ final class TestSupport {
             boolean versions = path.endsWith("/versions");
             String id = kids ? path.substring(0, path.length() - "/children".length())
                     : versions ? path.substring(0, path.length() - "/versions".length()) : path;
-            calls.computeIfAbsent(id, k -> new AtomicInteger()).incrementAndGet();
+            calls.computeIfAbsent(id, key -> new AtomicInteger()).incrementAndGet();
             String auth = ex.getRequestHeaders().getFirst("Authorization");
-            calls.computeIfAbsent(id + "|" + auth, k -> new AtomicInteger()).incrementAndGet();
+            calls.computeIfAbsent(id + "|" + auth, key -> new AtomicInteger()).incrementAndGet();
             authHeaders.add(auth);
             if (auth == null || !auth.startsWith("Bearer ") || id.equals(areaId(UNAUTHORIZED_AREA))) {
                 reply(ex, 401, "");
@@ -273,7 +273,7 @@ final class TestSupport {
             int size = Math.min(200, Integer.parseInt(q.getOrDefault("size", "50")));
             int page = Integer.parseInt(q.getOrDefault("page", "0"));
             boolean games = "game".equals(q.get("type"));
-            calls.computeIfAbsent(games ? "?type=game" : "?type=area", k -> new AtomicInteger()).incrementAndGet();
+            calls.computeIfAbsent(games ? "?type=game" : "?type=area", key -> new AtomicInteger()).incrementAndGet();
             List<String> ids = games ? games(q.get("status")) : areas(q.get("game"), "activeEntity".equals(q.get("has")));
             ObjectNode out = JSON.createObjectNode();
             ArrayNode items = out.putArray("items");
@@ -297,15 +297,15 @@ final class TestSupport {
 
         private List<String> games(String status) {
             TreeSet<String> all = new TreeSet<>(gameStatus.keySet());
-            areaVersions.keySet().forEach(a -> all.add(gameOf.getOrDefault(a, GAME)));
-            return all.stream().filter(g -> status == null || status.equals(gameStatus.getOrDefault(g, "open")))
+            areaVersions.keySet().forEach(area -> all.add(gameOf.getOrDefault(area, GAME)));
+            return all.stream().filter(game -> status == null || status.equals(gameStatus.getOrDefault(game, "open")))
                     .toList();
         }
 
         private List<String> areas(String game, boolean up) {
             return new TreeSet<>(areaVersions.keySet()).stream()
-                    .filter(a -> game == null || game.equals(gameOf.getOrDefault(a, GAME)))
-                    .filter(a -> !up || (states.get(a) != null && states.get(a).path("activeEntity").isObject()))
+                    .filter(area -> game == null || game.equals(gameOf.getOrDefault(area, GAME)))
+                    .filter(area -> !up || (states.get(area) != null && states.get(area).path("activeEntity").isObject()))
                     .toList();
         }
 
@@ -352,23 +352,23 @@ final class TestSupport {
             send("{\"type\":\"auth\",\"token\":\"" + token + "\"}");
         }
 
-        /** Next frame matching {@code p}; earlier non-matching frames are dropped. */
-        JsonNode await(Predicate<JsonNode> p, long timeoutMillis) throws Exception {
+        /** Next frame matching {@code predicate}; earlier non-matching frames are dropped. */
+        JsonNode await(Predicate<JsonNode> predicate, long timeoutMillis) throws Exception {
             long deadline = System.currentTimeMillis() + timeoutMillis;
             while (true) {
                 long left = deadline - System.currentTimeMillis();
-                JsonNode f = left <= 0 ? null : frames.poll(left, TimeUnit.MILLISECONDS);
-                if (f == null) {
+                JsonNode frame = left <= 0 ? null : frames.poll(left, TimeUnit.MILLISECONDS);
+                if (frame == null) {
                     throw new AssertionError("no matching frame in " + timeoutMillis + " ms; saw " + seen);
                 }
-                if (p.test(f)) {
-                    return f;
+                if (predicate.test(frame)) {
+                    return frame;
                 }
             }
         }
 
         JsonNode awaitType(String type) throws Exception {
-            return await(f -> type.equals(f.path("type").asText()), 8000);
+            return await(frame -> type.equals(frame.path("type").asText()), 8000);
         }
 
         /** Next frame, whatever it is. */
