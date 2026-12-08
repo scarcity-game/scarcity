@@ -148,12 +148,12 @@ class ChoicesTest {
     @Test
     void touchingAMouseBetweenItAndTheStairsItStepsRoundIt() {
         // radii 0.3 + 0.1; the mouse 0.4 away on the line from (4, 4) to (1.5, 1.5)
-        double d = 0.4 / Math.sqrt(2);
-        Entity self = levelWithMouse(4.0 - d, 4.0 - d);
+        double distance = 0.4 / Math.sqrt(2);
+        Entity self = levelWithMouse(4.0 - distance, 4.0 - distance);
         assertThat(open(self)).containsExactly("step");
         Position to = WorldJson.fromJson(choices.getFirst().plan(situation(self)).actionSpec().params(),
                 Step.Params.class).to();
-        Position mouse = new Position(4.0 - d, 4.0 - d);
+        Position mouse = new Position(4.0 - distance, 4.0 - distance);
         assertThat(to.distanceTo(mouse)).as("not straight through it").isGreaterThan(0.4);
     }
 
@@ -205,8 +205,8 @@ class ChoicesTest {
 
     @Test
     void touchingAMouseBehindItItStillSteps() {
-        double d = 0.4 / Math.sqrt(2);
-        Entity self = levelWithMouse(4.0 + d, 4.0 + d);
+        double distance = 0.4 / Math.sqrt(2);
+        Entity self = levelWithMouse(4.0 + distance, 4.0 + distance);
         assertThat(open(self)).containsExactly("step");
     }
 
