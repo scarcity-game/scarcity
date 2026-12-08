@@ -132,8 +132,8 @@ function useViewState(base: Box, follow: MapFollow | null) {
   // magnified, when it was fitted).
   const sized = custom ?? (follow ? followSize(base, follow) : base);
   const box = follow ? centreBox(sized, follow.point) : sized;
-  function edit(fn: (b: Box) => Box) {
-    setCustom(fn(box));
+  function edit(updateFn: (b: Box) => Box) {
+    setCustom(updateFn(box));
   }
   const actions: ViewActions = {
     // A manual pan ends following; zooming keeps it.
