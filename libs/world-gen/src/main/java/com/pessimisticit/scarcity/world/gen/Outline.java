@@ -96,13 +96,13 @@ public interface Outline {
         }
 
         /** The upright {@code n}-gon stretched to the box, counter-clockwise from the right end of its base. */
-        static List<Position> stretched(int n, double width, double height) {
-            List<Position> unit = upright(n);
+        static List<Position> stretched(int nSides, double width, double height) {
+            List<Position> unit = upright(nSides);
             double minX = unit.stream().mapToDouble(Position::x).min().orElseThrow();
             double maxX = unit.stream().mapToDouble(Position::x).max().orElseThrow();
             double minY = unit.stream().mapToDouble(Position::y).min().orElseThrow();
             double maxY = unit.stream().mapToDouble(Position::y).max().orElseThrow();
-            List<Position> polygon = new ArrayList<>(n);
+            List<Position> polygon = new ArrayList<>(nSides);
             for (Position p : unit) {
                 polygon.add(new Position(width * (p.x() - minX) / (maxX - minX),
                         height * (p.y() - minY) / (maxY - minY)));
@@ -111,23 +111,23 @@ public interface Outline {
         }
 
         /** A regular {@code n}-gon on the unit circle with a flat side at the bottom, counter-clockwise. */
-        private static List<Position> upright(int n) {
-            List<Position> unit = new ArrayList<>(n);
-            for (int i = 0; i < n; i++) {
-                double angle = -Math.PI / 2 + Math.PI / n + 2 * Math.PI * i / n;
+        private static List<Position> upright(int nSides) {
+            List<Position> unit = new ArrayList<>(nSides);
+            for (int i = 0; i < nSides; i++) {
+                double angle = -Math.PI / 2 + Math.PI / nSides + 2 * Math.PI * i / nSides;
                 unit.add(new Position(Math.cos(angle), Math.sin(angle)));
             }
             return unit;
         }
 
         /** The share of its box the stretched {@code n}-gon covers (stretching keeps it). */
-        private static double share(int n) {
-            List<Position> unit = upright(n);
+        private static double share(int nSides) {
+            List<Position> unit = upright(nSides);
             double w = unit.stream().mapToDouble(Position::x).max().orElseThrow()
                     - unit.stream().mapToDouble(Position::x).min().orElseThrow();
             double h = unit.stream().mapToDouble(Position::y).max().orElseThrow()
                     - unit.stream().mapToDouble(Position::y).min().orElseThrow();
-            return 0.5 * n * Math.sin(2 * Math.PI / n) / (w * h);
+            return 0.5 * nSides * Math.sin(2 * Math.PI / nSides) / (w * h);
         }
     }
 
@@ -204,13 +204,13 @@ public interface Outline {
     }
 
     /** Whether {@code p} is inside {@code polygon} (even-odd rule; a simple polygon, either way round). */
-    static boolean contains(List<Position> polygon, Position p) {
+    static boolean contains(List<Position> polygon, Position point) {
         boolean inside = false;
         for (int i = 0, j = polygon.size() - 1; i < polygon.size(); j = i++) {
             Position a = polygon.get(i);
             Position b = polygon.get(j);
-            if ((a.y() > p.y()) != (b.y() > p.y())
-                    && p.x() < (b.x() - a.x()) * (p.y() - a.y()) / (b.y() - a.y()) + a.x()) {
+            if ((a.y() > point.y()) != (b.y() > point.y())
+                    && point.x() < (b.x() - a.x()) * (point.y() - a.y()) / (b.y() - a.y()) + a.x()) {
                 inside = !inside;
             }
         }
