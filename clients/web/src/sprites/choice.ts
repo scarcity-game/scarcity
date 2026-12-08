@@ -170,13 +170,13 @@ export function overlayPlacement(
   anchors: Readonly<Record<string, Anchor>>,
 ): { symbol: string; transform: string | undefined } | null {
   if (typeof overlay === 'string') return { symbol: overlay, transform: undefined };
-  const a = anchors[overlay.anchor];
-  if (a === undefined) return null;
-  const deg = (a[2] ?? 0) - (overlay.at[2] ?? 0);
+  const anchor = anchors[overlay.anchor];
+  if (anchor === undefined) return null;
+  const deg = (anchor[2] ?? 0) - (overlay.at[2] ?? 0);
   const turn = deg === 0 ? '' : ` rotate(${deg})`;
   return {
     symbol: overlay.symbol,
-    transform: `translate(${a[0]} ${a[1]})${turn} translate(${-overlay.at[0]} ${-overlay.at[1]})`,
+    transform: `translate(${anchor[0]} ${anchor[1]})${turn} translate(${-overlay.at[0]} ${-overlay.at[1]})`,
   };
 }
 

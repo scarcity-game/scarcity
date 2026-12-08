@@ -708,9 +708,6 @@
     }
   },
   "src/sprites/choice.ts": {
-    "id-length": {
-      "count": 1
-    },
     "no-restricted-syntax": {
       "count": 1
     }
