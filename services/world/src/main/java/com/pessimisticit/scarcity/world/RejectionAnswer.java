@@ -10,8 +10,8 @@ import org.springframework.stereotype.Component;
 class RejectionAnswer implements SpanAnswer {
 
     @Override
-    public boolean tag(Span span, RuntimeException e) {
-        if (e instanceof IntentRejected rejected) {
+    public boolean tag(Span span, RuntimeException exception) {
+        if (exception instanceof IntentRejected rejected) {
             span.tag("scarcity.rejected", rejected.reason().name());
             return true;
         }
