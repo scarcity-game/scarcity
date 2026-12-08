@@ -58,10 +58,10 @@ class DiverAppTest {
     int managementPort;
 
     @DynamicPropertySource
-    static void props(DynamicPropertyRegistry r) {
-        r.add("controller.auth-url", WORLD::url);
-        r.add("controller.world-url", WORLD::url);
-        r.add("controller.subscriptions-url", SUBSCRIPTIONS::url);
+    static void props(DynamicPropertyRegistry registry) {
+        registry.add("controller.auth-url", WORLD::url);
+        registry.add("controller.world-url", WORLD::url);
+        registry.add("controller.subscriptions-url", SUBSCRIPTIONS::url);
     }
 
     @AfterAll
@@ -72,7 +72,7 @@ class DiverAppTest {
 
     @Test
     void itPlaysTheDiverFromTheFeedTowardTheStairsDown() throws Exception {
-        eventually(this::health, h -> h.path("components").path("subscription").path("status").asText().equals("UP"));
+        eventually(this::health, health -> health.path("components").path("subscription").path("status").asText().equals("UP"));
         assertThat(SUBSCRIPTIONS.received).contains("{\"type\":\"subscribe\",\"turns\":true}");
 
         WORLD.area(new Area("level", 3.0).withId(StubWorld.AREA).withVersion(2));
