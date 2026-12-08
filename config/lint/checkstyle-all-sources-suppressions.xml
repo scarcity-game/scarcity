@@ -54,7 +54,6 @@
   <suppress files="libs[\\/]world\-seed[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]seed[\\/]LevelsTest\.java$" checks="CustomImportOrder"/>
   <suppress files="services[\\/]subscriptions[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]subscriptions[\\/]Area\.java$" checks="CustomImportOrder"/>
   <suppress files="libs[\\/]observability[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]observability[\\/]SemconvClientRequestObservationConvention\.java$" checks="IllegalIdentifierName"/>
-  <suppress files="libs[\\/]observability[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]observability[\\/]SemconvServerRequestObservationConvention\.java$" checks="IllegalIdentifierName"/>
   <suppress files="libs[\\/]resource\-model[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]resourcemodel[\\/]JdbcResourceStore\.java$" checks="IllegalIdentifierName"/>
   <suppress files="libs[\\/]resource\-model[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]resourcemodel[\\/]ResourceStore\.java$" checks="IllegalIdentifierName"/>
   <suppress files="libs[\\/]resource\-model[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]resourcemodel[\\/]EdgeCaseTest\.java$" checks="IllegalIdentifierName"/>
