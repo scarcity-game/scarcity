@@ -9,6 +9,6 @@ import io.micrometer.tracing.Span;
 @FunctionalInterface
 public interface SpanAnswer {
 
-    /** Tags {@code span} and returns true when {@code e} is this kind of answer; false leaves both alone. */
-    boolean tag(Span span, RuntimeException e);
+    /** Tags {@code span} and returns true when {@code exception} is this kind of answer; false leaves both alone. */
+    boolean tag(Span span, RuntimeException exception);
 }
