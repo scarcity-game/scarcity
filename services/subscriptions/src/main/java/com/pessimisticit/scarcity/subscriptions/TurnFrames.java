@@ -42,9 +42,9 @@ final class TurnFrames {
         if (user == null) {
             return false;
         }
-        return switch (controller.path("kind").asText()) {
-            case "user" -> !c.service && user.equals(controller.path("sub").asText(null));
-            case "service" -> c.service && user.equals(controller.path("principal").asText(null));
+        return switch (ControllerKind.fromString(controller.path("kind").asText())) {
+            case USER -> !c.service && user.equals(controller.path("sub").asText(null));
+            case SERVICE -> c.service && user.equals(controller.path("principal").asText(null));
             default -> false;
         };
     }
