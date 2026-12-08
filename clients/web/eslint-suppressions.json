@@ -951,9 +951,6 @@
   "src/views/GamesView.tsx": {
     "func-style": {
       "count": 2
-    },
-    "id-length": {
-      "count": 1
     }
   },
   "src/views/LoginView.test.tsx": {
