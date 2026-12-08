@@ -71,16 +71,16 @@ abstract class AbstractDbTest {
     static Resource resource(ResourceKind kind, Object v) {
         Resource r = switch (kind) {
             case GAME -> new Game(String.valueOf(v));
-            case AREA -> new Area(String.valueOf(v), v instanceof Number n ? n.doubleValue() : 0.0);
+            case AREA -> new Area(String.valueOf(v), v instanceof Number number ? number.doubleValue() : 0.0);
             case ENTITY -> {
                 Entity mob = physical(new Mob("test", String.valueOf(v)));
-                yield v instanceof Number n ? mob.withDamageable(true).withHp(n.doubleValue()) : mob;
+                yield v instanceof Number number ? mob.withDamageable(true).withHp(number.doubleValue()) : mob;
             }
-            case ITEM -> new ItemTemplate("rubble").of(v instanceof Number n ? n.doubleValue() : 1.0);
+            case ITEM -> new ItemTemplate("rubble").of(v instanceof Number number ? number.doubleValue() : 1.0);
             case CELL -> Cell.of(null, Cell.Kind.FLOOR,
                     List.of(new Position(0, 0), new Position(1, 0), new Position(1, 1), new Position(0, 1)),
                     Collections.nCopies(4, new Cell.Neighbour(null, null)),
-                    v instanceof Number n ? n.doubleValue() : 0.5);
+                    v instanceof Number number ? number.doubleValue() : 0.5);
         };
         return r.withId(Ids.newId(kind));
     }
@@ -99,9 +99,9 @@ abstract class AbstractDbTest {
     /** What {@link #resource} put in: the name, the time of an area or the hp of an entity that has one. */
     static Object value(Resource r) {
         return switch (r) {
-            case Game g -> g.name();
-            case Area a -> a.time();
-            case Entity e -> e.hp() != null ? e.hp() : e.name();
+            case Game game -> game.name();
+            case Area area -> area.time();
+            case Entity entity -> entity.hp() != null ? entity.hp() : entity.name();
             default -> throw new IllegalArgumentException(r.getClass().getName());
         };
     }
