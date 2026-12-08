@@ -20,10 +20,10 @@ class HttpGoldenTest extends WorldTest {
 
     private final List<String> lines = new ArrayList<>();
 
-    private void record(String request, HttpResponse<String> r) {
-        String type = r.headers().firstValue("Content-Type").orElse("-");
-        lines.add(request + " -> " + r.statusCode() + " " + type + " "
-                + r.body().replaceAll(WALL_TIME, "\"wallTime\":\"<masked>\""));
+    private void record(String request, HttpResponse<String> response) {
+        String type = response.headers().firstValue("Content-Type").orElse("-");
+        lines.add(request + " -> " + response.statusCode() + " " + type + " "
+                + response.body().replaceAll(WALL_TIME, "\"wallTime\":\"<masked>\""));
     }
 
     private void get(String path) throws Exception {
