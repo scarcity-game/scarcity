@@ -301,7 +301,6 @@
   <suppress files="services[\\/]diver[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]diver[\\/]PlaysTheDiveTest\.java$" checks="LocalVariableName"/>
   <suppress files="services[\\/]microbe[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]microbe[\\/]ScurryChoiceTest\.java$" checks="LocalVariableName"/>
   <suppress files="services[\\/]orbital[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]orbital[\\/]StepChoice\.java$" checks="LocalVariableName"/>
-  <suppress files="services[\\/]orbital[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]orbital[\\/]OrbitalAppTest\.java$" checks="ParameterName"/>
   <suppress files="services[\\/]subscriptions[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]subscriptions[\\/]Area\.java$" checks="ParameterName"/>
   <suppress files="services[\\/]subscriptions[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]subscriptions[\\/]AreaListens\.java$" checks="ParameterName"/>
   <suppress files="services[\\/]subscriptions[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]subscriptions[\\/]AreaRegistry\.java$" checks="LocalVariableName"/>
