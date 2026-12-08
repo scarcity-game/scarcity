@@ -27,17 +27,17 @@ public final class WorldIds {
     public static final String DIVER = "entity:00000000-0000-4000-8000-000000000015";
 
     // The test room's four walls (#296), in Rooms.enclose order: south, north, west, east.
-    public static final List<String> WALLS = IntStream.range(0, 4).mapToObj(i -> entity(0x21 + i)).toList();
+    public static final List<String> WALLS = IntStream.range(0, 4).mapToObj(index -> entity(0x21 + index)).toList();
 
     private WorldIds() {
     }
 
-    /** The id of the dive game's depth 0 wall {@code i}, in the generator's order (#311); there are a few dozen. */
-    public static String diveWall(int i) {
-        return entity(0x100 + i);
+    /** The id of the dive game's depth 0 wall {@code index}, in the generator's order (#311); there are a few dozen. */
+    public static String diveWall(int index) {
+        return entity(0x100 + index);
     }
 
-    private static String entity(int n) {
-        return String.format("entity:00000000-0000-4000-8000-%012x", n);
+    private static String entity(int id) {
+        return String.format("entity:00000000-0000-4000-8000-%012x", id);
     }
 }
