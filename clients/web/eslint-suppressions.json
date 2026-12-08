@@ -898,9 +898,6 @@
   "src/views/AreaView.wait.test.tsx": {
     "func-style": {
       "count": 8
-    },
-    "id-length": {
-      "count": 7
     }
   },
   "src/views/GameStatusPanel.tsx": {
