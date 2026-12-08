@@ -422,9 +422,9 @@ class AuthApiIntegrationTest {
     void healthProbesAreUpOnTheManagementPortAndOnlyHealthAndPrometheusAreExposed() throws Exception {
         assertThat(managementPort).isNotEqualTo(port);
         for (String path : List.of("/actuator/health", "/actuator/health/liveness", "/actuator/health/readiness")) {
-            HttpResponse<String> r = getAt(managementPort, path);
-            assertThat(r.statusCode()).as(path).isEqualTo(200);
-            assertThat(json.readTree(r.body()).get("status").asText()).isEqualTo("UP");
+            HttpResponse<String> response = getAt(managementPort, path);
+            assertThat(response.statusCode()).as(path).isEqualTo(200);
+            assertThat(json.readTree(response.body()).get("status").asText()).isEqualTo("UP");
         }
         assertThat(getAt(managementPort, "/actuator/prometheus").statusCode()).isEqualTo(200);
         for (String path : List.of("/actuator/env", "/actuator/info", "/actuator/beans", "/actuator/metrics",
@@ -439,9 +439,9 @@ class AuthApiIntegrationTest {
                 "/actuator/health/readiness", "/actuator/prometheus", "/actuator/env",
                 "/api/auth/actuator/health", "/api/auth/actuator/prometheus", "/api/auth/prometheus",
                 "/api/auth/metrics", "/livez", "/readyz", "/metrics", "/prometheus")) {
-            HttpResponse<String> r = get(path, null);
-            assertThat(r.statusCode()).as(path).isEqualTo(404);
-            assertThat(r.body()).as(path).doesNotContain("jvm_").doesNotContain("\"UP\"");
+            HttpResponse<String> response = get(path, null);
+            assertThat(response.statusCode()).as(path).isEqualTo(404);
+            assertThat(response.body()).as(path).doesNotContain("jvm_").doesNotContain("\"UP\"");
         }
     }
 
@@ -452,10 +452,10 @@ class AuthApiIntegrationTest {
     }
 
     private void assertValidationAt(String path, Object body, String... fields) throws Exception {
-        HttpResponse<String> r = body instanceof String s ? postRaw(path, s) : post(path, body);
-        JsonNode problem = assertProblem(r, 400);
+        HttpResponse<String> response = body instanceof String s ? postRaw(path, s) : post(path, body);
+        JsonNode problem = assertProblem(response, 400);
         List<String> reported = problem.get("errors").findValuesAsString("field");
-        assertThat(reported).as("errors in %s", r.body()).contains(fields);
+        assertThat(reported).as("errors in %s", response.body()).contains(fields);
     }
 
     private JsonNode assertProblem(HttpResponse<String> r, int status) throws Exception {
@@ -505,11 +505,11 @@ class AuthApiIntegrationTest {
     }
 
     private HttpResponse<String> get(String path, String authorization) throws Exception {
-        HttpRequest.Builder b = HttpRequest.newBuilder(uri(path)).GET();
+        HttpRequest.Builder builder = HttpRequest.newBuilder(uri(path)).GET();
         if (authorization != null) {
-            b.header("Authorization", authorization);
+            builder.header("Authorization", authorization);
         }
-        return send(b);
+        return send(builder);
     }
 
     private HttpResponse<String> getAt(int atPort, String path) throws Exception {
