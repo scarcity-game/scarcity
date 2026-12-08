@@ -460,9 +460,6 @@
   "src/replay/player.ts": {
     "@typescript-eslint/prefer-readonly": {
       "count": 1
-    },
-    "id-length": {
-      "count": 3
     }
   },
   "src/replay/replay.test.ts": {
