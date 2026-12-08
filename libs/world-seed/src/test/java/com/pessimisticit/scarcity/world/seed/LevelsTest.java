@@ -56,13 +56,13 @@ class LevelsTest {
 
     @Test
     void aLevelIsAFunctionOfItsDraws() {
-        Levels.Level a = Levels.make(3, new SplittableRandom(7));
-        Levels.Level b = Levels.make(3, new SplittableRandom(7));
+        Levels.Level first = Levels.make(3, new SplittableRandom(7));
+        Levels.Level second = Levels.make(3, new SplittableRandom(7));
 
-        assertThat(a.walls()).usingRecursiveFieldByFieldElementComparator().isEqualTo(b.walls());
-        assertThat(a.up()).isEqualTo(b.up());
-        assertThat(a.mouse()).isEqualTo(b.mouse());
-        assertThat(a.material()).isEqualTo(b.material());
+        assertThat(first.walls()).usingRecursiveFieldByFieldElementComparator().isEqualTo(second.walls());
+        assertThat(first.up()).isEqualTo(second.up());
+        assertThat(first.mouse()).isEqualTo(second.mouse());
+        assertThat(first.material()).isEqualTo(second.material());
     }
 
     @Test
@@ -187,9 +187,9 @@ class LevelsTest {
     private static double area(List<Position> vertices) {
         double twice = 0.0;
         for (int i = 0; i < vertices.size(); i++) {
-            Position a = vertices.get(i);
-            Position b = vertices.get((i + 1) % vertices.size());
-            twice += a.x() * b.y() - b.x() * a.y();
+            Position current = vertices.get(i);
+            Position next = vertices.get((i + 1) % vertices.size());
+            twice += current.x() * next.y() - next.x() * current.y();
         }
         return twice / 2.0;
     }
@@ -199,13 +199,13 @@ class LevelsTest {
         boolean inside = true;
         double nearest = Double.POSITIVE_INFINITY;
         for (int i = 0; i < vertices.size(); i++) {
-            Position a = vertices.get(i);
-            Position b = vertices.get((i + 1) % vertices.size());
-            double ex = b.x() - a.x();
-            double ey = b.y() - a.y();
-            inside &= ex * (position.y() - a.y()) - ey * (position.x() - a.x()) >= 0.0;
-            double s = Math.clamp(((position.x() - a.x()) * ex + (position.y() - a.y()) * ey) / (ex * ex + ey * ey), 0.0, 1.0);
-            nearest = Math.min(nearest, Math.hypot(position.x() - a.x() - s * ex, position.y() - a.y() - s * ey));
+            Position current = vertices.get(i);
+            Position next = vertices.get((i + 1) % vertices.size());
+            double ex = next.x() - current.x();
+            double ey = next.y() - current.y();
+            inside &= ex * (position.y() - current.y()) - ey * (position.x() - current.x()) >= 0.0;
+            double tParam = Math.clamp(((position.x() - current.x()) * ex + (position.y() - current.y()) * ey) / (ex * ex + ey * ey), 0.0, 1.0);
+            nearest = Math.min(nearest, Math.hypot(position.x() - current.x() - tParam * ex, position.y() - current.y() - tParam * ey));
         }
         return inside ? 0.0 : nearest;
     }
