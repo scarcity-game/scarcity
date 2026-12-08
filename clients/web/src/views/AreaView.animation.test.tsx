@@ -144,7 +144,7 @@ async function openLiveView() {
   const ws = StubWebSocket.last;
   act(() => ws.open());
   act(() => ws.receive({ type: 'ready', user: ALICE.id, username: 'alice' }));
-  await new Promise((r) => setTimeout(r, 100));
+  await new Promise((resolve) => setTimeout(resolve, 100));
   return { container, ws, mark };
 }
 
@@ -189,7 +189,7 @@ describe('area view animates an advance', () => {
 
     // The orbiter ends at its end state ...
     await waitFor(() => expect(mark()).toHaveAttribute('cx', '4'), { timeout: 2000 });
-    await new Promise((r) => setTimeout(r, 100));
+    await new Promise((resolve) => setTimeout(resolve, 100));
     recording.stop();
     expect(mark()).toHaveAttribute('cx', '4');
     // ... after having been drawn on the way, never past either end.
