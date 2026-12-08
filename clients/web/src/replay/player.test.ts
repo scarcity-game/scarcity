@@ -5,10 +5,10 @@ import { PEBBLE, PILLAR, throwEntries, throwSnapshot } from './throwFixture.ts';
 
 describe('ReplayPlayer', () => {
   let player: ReplayPlayer;
-  let t = 0;
+  let time = 0;
 
   const make = () =>
-    new ReplayPlayer(new Replay(throwSnapshot, throwEntries), { now: () => t, intervalMs: 50 });
+    new ReplayPlayer(new Replay(throwSnapshot, throwEntries), { now: () => time, intervalMs: 50 });
 
   beforeEach(() => {
     vi.useFakeTimers();
@@ -20,7 +20,7 @@ describe('ReplayPlayer', () => {
   });
 
   const run = (ms: number) => {
-    t += ms;
+    time += ms;
     vi.advanceTimersByTime(ms);
   };
 
@@ -95,10 +95,10 @@ describe('ReplayPlayer', () => {
     run(300);
     player.pause();
 
-    const g = player.getSnapshot().gameTime;
+    const gameTime = player.getSnapshot().gameTime;
     run(1000);
 
-    expect(player.getSnapshot().gameTime).toBe(g);
+    expect(player.getSnapshot().gameTime).toBe(gameTime);
   });
 
   describe('seeking and stepping', () => {

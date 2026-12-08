@@ -609,9 +609,6 @@
   "src/replay/player.test.ts": {
     "func-style": {
       "count": 3
-    },
-    "id-length": {
-      "count": 3
     }
   },
   "src/replay/player.ts": {
