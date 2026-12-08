@@ -1038,9 +1038,6 @@
   "src/ws/subscriptionsClient.ts": {
     "id-denylist": {
       "count": 59
-    },
-    "id-length": {
-      "count": 2
     }
   },
   "vite.config.ts": {
