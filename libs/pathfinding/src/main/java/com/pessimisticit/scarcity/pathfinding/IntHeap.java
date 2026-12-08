@@ -25,13 +25,13 @@ final class IntHeap {
         return size == 0;
     }
 
-    /** Adds {@code v}, or moves it up after its key was lowered. */
-    void push(int v) {
-        int at = slot[v];
+    /** Adds {@code value}, or moves it up after its key was lowered. */
+    void push(int value) {
+        int at = slot[value];
         if (at < 0) {
             at = size++;
-            heap[at] = v;
-            slot[v] = at;
+            heap[at] = value;
+            slot[value] = at;
         }
         up(at);
     }
@@ -49,8 +49,8 @@ final class IntHeap {
         return top;
     }
 
-    private boolean less(int a, int b) {
-        return key[a] < key[b] || key[a] == key[b] && a < b;
+    private boolean less(int i, int j) {
+        return key[i] < key[j] || key[i] == key[j] && i < j;
     }
 
     private void up(int at) {
