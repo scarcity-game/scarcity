@@ -58,7 +58,6 @@
   <suppress files="libs[\\/]resource\-model[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]resourcemodel[\\/]EdgeCaseTest\.java$" checks="IllegalIdentifierName"/>
   <suppress files="libs[\\/]world\-model[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]model[\\/]rules[\\/]Catalogue\.java$" checks="IllegalIdentifierName"/>
   <suppress files="libs[\\/]pathfinding[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]pathfinding[\\/]Corners\.java$" checks="PatternVariableName"/>
-  <suppress files="libs[\\/]pathfinding[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]pathfinding[\\/]Geometry\.java$" checks="ParameterName"/>
   <suppress files="libs[\\/]pathfinding[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]pathfinding[\\/]Probe\.java$" checks="ParameterName"/>
   <suppress files="libs[\\/]pathfinding[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]pathfinding[\\/]VisibilityGraph\.java$" checks="ParameterName"/>
   <suppress files="libs[\\/]resource\-model[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]resourcemodel[\\/]PostgresChangePublisher\.java$" checks="LocalVariableName"/>
