@@ -369,7 +369,6 @@
   <suppress files="services[\\/]world[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]HttpGoldenTest\.java$" checks="ParameterName"/>
   <suppress files="services[\\/]world[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]LazyJwksTest\.java$" checks="LocalVariableName"/>
   <suppress files="services[\\/]world[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]LazyJwksTest\.java$" checks="ParameterName"/>
-  <suppress files="services[\\/]world[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]ResourceApiTest\.java$" checks="LocalVariableName"/>
   <suppress files="services[\\/]world[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]WorldTest\.java$" checks="LocalVariableName"/>
   <suppress files="services[\\/]world[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]WorldTest\.java$" checks="ParameterName"/>
   <suppress files="services[\\/]world[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]games[\\/]GameApiTest\.java$" checks="LocalVariableName"/>

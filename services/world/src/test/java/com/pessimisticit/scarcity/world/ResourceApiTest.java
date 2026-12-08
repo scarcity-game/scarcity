@@ -16,9 +16,9 @@ class ResourceApiTest extends WorldTest {
     @Test
     void theApiRequiresAValidJwt() throws Exception {
         assertThat(get(port, "/api/world/resources?type=game", null).statusCode()).isEqualTo(401);
-        HttpResponse<String> r = get(port, "/api/world/resources?type=game", "not.a.jwt");
-        assertThat(r.statusCode()).isEqualTo(401);
-        assertThat(r.body()).isEmpty();
+        HttpResponse<String> response = get(port, "/api/world/resources?type=game", "not.a.jwt");
+        assertThat(response.statusCode()).isEqualTo(401);
+        assertThat(response.body()).isEmpty();
         // Signed by a key the JWKS doesn't have, wrong issuer, expired.
         assertThat(get(port, "/api/world/resources?type=game",
                 TestSupport.token(TestSupport.OTHER_KEY, "scarcity-auth", 60_000)).statusCode()).isEqualTo(401);
@@ -73,26 +73,26 @@ class ResourceApiTest extends WorldTest {
         assertThat(mgmtPort).isNotEqualTo(port);
         assertThat(get(mgmtPort, "/actuator/health", null).statusCode()).isEqualTo(200);
         assertThat(get(mgmtPort, "/actuator/health/readiness", null).statusCode()).isEqualTo(200);
-        HttpResponse<String> p = get(mgmtPort, "/actuator/prometheus", null);
-        assertThat(p.statusCode()).isEqualTo(200);
-        assertThat(p.body()).contains("jvm_memory");
+        HttpResponse<String> prometheusResponse = get(mgmtPort, "/actuator/prometheus", null);
+        assertThat(prometheusResponse.statusCode()).isEqualTo(200);
+        assertThat(prometheusResponse.body()).contains("jvm_memory");
         assertThat(get(port, "/actuator/health", null).statusCode()).isIn(401, 404);
     }
 
     @Test
     void versionsGiveTheAreaAndItsEntitiesWithTheirChecksumAndTheLogHead() throws Exception {
         String tok = TestSupport.validToken();
-        JsonNode v = json(get(port, "/api/world/resources/" + WorldIds.AREA + "/versions", tok));
+        JsonNode versionsNode = json(get(port, "/api/world/resources/" + WorldIds.AREA + "/versions", tok));
 
-        assertThat(v.path("id").asText()).isEqualTo(WorldIds.AREA);
-        assertThat(v.path("versions").has(WorldIds.AREA)).isTrue();
-        assertThat(v.path("versions").has(WorldIds.ORBITER)).isTrue();
-        assertThat(v.path("versions").has(WorldIds.PILLAR)).isTrue();
+        assertThat(versionsNode.path("id").asText()).isEqualTo(WorldIds.AREA);
+        assertThat(versionsNode.path("versions").has(WorldIds.AREA)).isTrue();
+        assertThat(versionsNode.path("versions").has(WorldIds.ORBITER)).isTrue();
+        assertThat(versionsNode.path("versions").has(WorldIds.PILLAR)).isTrue();
         Map<String, Long> versions = new HashMap<>();
-        v.path("versions").properties().forEach(e -> versions.put(e.getKey(), e.getValue().asLong()));
-        assertThat(v.path("checksum").asText()).isEqualTo(VersionChecksum
+        versionsNode.path("versions").properties().forEach(e -> versions.put(e.getKey(), e.getValue().asLong()));
+        assertThat(versionsNode.path("checksum").asText()).isEqualTo(VersionChecksum
                 .hex(VersionChecksum.of(versions)));
-        assertThat(v.path("logSeq").isNumber()).as("the seeded area has a log head").isTrue();
+        assertThat(versionsNode.path("logSeq").isNumber()).as("the seeded area has a log head").isTrue();
         assertThat(get(port, "/api/world/resources/" + WorldIds.AREA + "/versions", null).statusCode())
                 .isEqualTo(401);
     }
