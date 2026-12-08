@@ -14,7 +14,7 @@ export interface LogIndex {
 }
 
 export function buildLogIndex(entries: readonly LogEntry[]): LogIndex {
-  const rows = [...entries].sort((a, b) => a.seq - b.seq);
+  const rows = [...entries].sort((entryA, entryB) => entryA.seq - entryB.seq);
   const rowOfSeq = new Map(rows.map((entry, row) => [entry.seq, row]));
   const names = new Map<string, string>();
   for (const entry of rows) {
