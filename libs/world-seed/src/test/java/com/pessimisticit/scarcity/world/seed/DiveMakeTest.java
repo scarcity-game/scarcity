@@ -35,12 +35,12 @@ class DiveMakeTest {
 
     @Test
     void everyIdIsNewAndNoneIsTheSeededDiveGames() {
-        DiveGame.Dive a = make(1);
-        DiveGame.Dive b = make(2);
-        assertThat(a.game().id()).startsWith("game:").isNotEqualTo(b.game().id()).isNotEqualTo(WorldIds.DIVE_GAME);
-        assertThat(a.area().id()).startsWith("area:").isNotEqualTo(b.area().id()).isNotEqualTo(WorldIds.DIVE_AREA);
-        List<String> ids = Stream.concat(Stream.of(a.stairsUp(), a.stairsDown(), a.diver(), a.mouse()),
-                a.walls().stream()).map(Entity::id).toList();
+        DiveGame.Dive dive1 = make(1);
+        DiveGame.Dive dive2 = make(2);
+        assertThat(dive1.game().id()).startsWith("game:").isNotEqualTo(dive2.game().id()).isNotEqualTo(WorldIds.DIVE_GAME);
+        assertThat(dive1.area().id()).startsWith("area:").isNotEqualTo(dive2.area().id()).isNotEqualTo(WorldIds.DIVE_AREA);
+        List<String> ids = Stream.concat(Stream.of(dive1.stairsUp(), dive1.stairsDown(), dive1.diver(), dive1.mouse()),
+                dive1.walls().stream()).map(Entity::id).toList();
         assertThat(ids).doesNotHaveDuplicates().allMatch(id -> id.startsWith("entity:"))
                 .doesNotContain(WorldIds.DIVER, WorldIds.DIVE_MOUSE);
     }
