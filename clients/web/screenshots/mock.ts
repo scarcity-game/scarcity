@@ -37,19 +37,19 @@ function logReply(params: URLSearchParams): Reply {
   const limit = Number(params.get('limit') ?? 500);
   const kind = params.get('kind');
   const log = params.get('area') === BATTLEFIELD ? battlefieldLog : gameLog;
-  const pool = log.filter((e) => e.seq > after && (kind === null || e.kind === kind));
+  const pool = log.filter((entry) => entry.seq > after && (kind === null || entry.kind === kind));
   return ok({ entries: pool.slice(0, limit), first: log[0]!.seq, last: log[log.length - 1]!.seq });
 }
 
 const diver = { entity: 'entity:00000000-0000-4000-8000-000000000015', controller: { kind: 'service', principal: 'diver' }, since: 40 };
-const moreAreas = [2, 3, 4, 5].map((n) => ({
+const moreAreas = [2, 3, 4, 5].map((index) => ({
   ...area,
-  id: `area:00000000-0000-4000-8000-0000000001${n}0`,
-  name: `Depth ${n} cellar`,
-  depth: n,
-  time: 40 * n,
-  children: area.children.slice(0, n),
-  ...(n === 3 ? { activeEntity: diver } : {}),
+  id: `area:00000000-0000-4000-8000-0000000001${index}0`,
+  name: `Depth ${index} cellar`,
+  depth: index,
+  time: 40 * index,
+  children: area.children.slice(0, index),
+  ...(index === 3 ? { activeEntity: diver } : {}),
 }));
 
 type Held = { children: string[] };
@@ -71,10 +71,10 @@ function listedPage(items: Held[]): Reply {
 /** The game's areas: the first is active too, so "Active" shows two of five. */
 function areaList(params: URLSearchParams): Reply {
   const child = params.get('child');
-  if (child !== null) return listedPage([area, ...moreAreas, dive, arenaYours, arenaOther, graveyard, battlefield, bestiary].filter((a) => a.children.includes(child)).slice(0, 1));
+  if (child !== null) return listedPage([area, ...moreAreas, dive, arenaYours, arenaOther, graveyard, battlefield, bestiary].filter((areaEntry) => areaEntry.children.includes(child)).slice(0, 1));
   if (params.get('game') === SOLO_GAME) return listedPage([area]);
   const all = [{ ...area, activeEntity: { ...diver, entity: area.children[0] } }, ...moreAreas];
-  return listedPage(params.getAll('has').includes('activeEntity') ? all.filter((a) => 'activeEntity' in a) : all);
+  return listedPage(params.getAll('has').includes('activeEntity') ? all.filter((areaEntry) => 'activeEntity' in areaEntry) : all);
 }
 
 function soloReply(id: string): Reply | null {
@@ -106,9 +106,9 @@ function arenaReply(id: string): Reply | null {
     [battlefield, [...battlefieldEntities, ...battlefieldCells]],
     [bestiary, [...bestiaryEntities, ...bestiaryCells]],
   ] as const;
-  for (const [a, entities] of areas) {
-    if (id === a.id) return ok(a);
-    if (id === `${a.id}/children`) return page([...entities]);
+  for (const [areaEntry, entities] of areas) {
+    if (id === areaEntry.id) return ok(areaEntry);
+    if (id === `${areaEntry.id}/children`) return page([...entities]);
   }
   return itemsReply(id);
 }
