@@ -256,11 +256,6 @@
       "count": 1
     }
   },
-  "src/sprites/Sprite.test.tsx": {
-    "id-length": {
-      "count": 9
-    }
-  },
   "src/sprites/choice.test.ts": {
     "func-style": {
       "count": 3
