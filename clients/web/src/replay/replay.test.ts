@@ -269,16 +269,16 @@ describe('Replay', () => {
   });
 
   it('effect roots: an intent starts a tree; so does an action a behaviour started, but not one an intent started', () => {
-    const e = (seq: number, kind: string, cause: number | null, root: number) =>
+    const makeEntry = (seq: number, kind: string, cause: number | null, root: number) =>
       entry(seq, 1000 + seq, kind, { cause, root });
     const replay = new Replay(throwSnapshot, [
-      e(11, 'intent', null, 11), // a tree with an effect: a root
-      e(12, 'action-start', 11, 11), // started by the intent: not a root
-      e(13, 'effect', 12, 11),
-      e(14, 'intent', null, 14), // a tree without effects: not a root
-      e(15, 'action-start', 14, 14),
-      e(16, 'action-start', null, 16), // a behaviour's pick, with an effect: a root
-      e(17, 'effect', 16, 16),
+      makeEntry(11, 'intent', null, 11), // a tree with an effect: a root
+      makeEntry(12, 'action-start', 11, 11), // started by the intent: not a root
+      makeEntry(13, 'effect', 12, 11),
+      makeEntry(14, 'intent', null, 14), // a tree without effects: not a root
+      makeEntry(15, 'action-start', 14, 14),
+      makeEntry(16, 'action-start', null, 16), // a behaviour's pick, with an effect: a root
+      makeEntry(17, 'effect', 16, 16),
     ]);
     expect(replay.effectRoots).toEqual([0, 5]);
   });
@@ -287,13 +287,13 @@ describe('Replay', () => {
   it('resources is a new map only when the state changes', () => {
     const replay = new Replay(throwSnapshot, throwEntries);
 
-    const a = replay.resources;
+    const resourcesA = replay.resources;
     replay.seekIndex(0);
-    const b = replay.resources;
-    expect(b).not.toBe(a); // Should be different object
+    const resourcesB = replay.resources;
+    expect(resourcesB).not.toBe(resourcesA); // Should be different object
 
     replay.seekIndex(0);
-    expect(replay.resources).toBe(b); // Should be same object (no change)
+    expect(replay.resources).toBe(resourcesB); // Should be same object (no change)
   });
 
   // Test 13: areaEntities lists the area children in order
@@ -302,7 +302,7 @@ describe('Replay', () => {
 
     replay.seekSeq(15);
     const entities = replay.areaEntities(AREA);
-    expect(entities.map(r => r.id)).toEqual([PILLAR, ORBITER, PEBBLE]);
+    expect(entities.map(entity => entity.id)).toEqual([PILLAR, ORBITER, PEBBLE]);
   });
 
   // Test 14: binary search optimizations
