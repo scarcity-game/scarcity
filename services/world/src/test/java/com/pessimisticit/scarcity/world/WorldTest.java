@@ -69,11 +69,11 @@ public abstract class WorldTest {
     private static final Set<ChangeSubscriber> LISTENING = Collections.newSetFromMap(new IdentityHashMap<>());
 
     @DynamicPropertySource
-    static void props(DynamicPropertyRegistry r) {
-        r.add("spring.datasource.url", TestSupport.POSTGRES::getJdbcUrl);
-        r.add("spring.datasource.username", TestSupport.POSTGRES::getUsername);
-        r.add("spring.datasource.password", TestSupport.POSTGRES::getPassword);
-        r.add("spring.security.oauth2.resourceserver.jwt.jwk-set-uri", TestSupport::jwksUri);
+    static void props(DynamicPropertyRegistry registry) {
+        registry.add("spring.datasource.url", TestSupport.POSTGRES::getJdbcUrl);
+        registry.add("spring.datasource.username", TestSupport.POSTGRES::getUsername);
+        registry.add("spring.datasource.password", TestSupport.POSTGRES::getPassword);
+        registry.add("spring.security.oauth2.resourceserver.jwt.jwk-set-uri", TestSupport::jwksUri);
     }
 
     @Autowired protected ResourceStore store;
@@ -132,7 +132,7 @@ public abstract class WorldTest {
                 + "\"position\":{\"x\":2.0,\"y\":2.0},\"mass\":70000.0,\"speed\":1.0,\"radius\":0.3,\"actions\":[\"step\",\"wait\"],"
                 + "\"controller\":{\"kind\":\"user\",\"sub\":\"" + SUB + "\"}}");
         Entity hero = WorldJson.fromJson(state, Entity.class).withId(HERO);
-        tx.executeWithoutResult(s -> store.create(hero, WorldIds.AREA));
+        tx.executeWithoutResult(transaction -> store.create(hero, WorldIds.AREA));
     }
 
     /** An arena body for {@link #postGame}: two goblin dens and a wild dog's. */
@@ -149,8 +149,8 @@ public abstract class WorldTest {
         return http.send(b.build(), HttpResponse.BodyHandlers.ofString());
     }
 
-    protected HttpResponse<String> get(int p, String path, String token, String... headers) throws Exception {
-        HttpRequest.Builder b = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + p + path));
+    protected HttpResponse<String> get(int port, String path, String token, String... headers) throws Exception {
+        HttpRequest.Builder b = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + path));
         if (token != null) {
             b.header("Authorization", "Bearer " + token);
         }
@@ -186,8 +186,8 @@ public abstract class WorldTest {
                 + "}}}";
     }
 
-    protected static JsonNode json(HttpResponse<String> r) throws Exception {
-        return JSON.readTree(r.body());
+    protected static JsonNode json(HttpResponse<String> response) throws Exception {
+        return JSON.readTree(response.body());
     }
 
     protected Resource resource(String id) {
