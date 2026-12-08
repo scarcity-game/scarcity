@@ -25,11 +25,11 @@ public class WorldClient {
     private final RestClient rest;
 
     WorldClient(RestClient.Builder builder, SubscriptionsProperties subscriptionsProperties) {
-        SimpleClientHttpRequestFactory f =
+        SimpleClientHttpRequestFactory factory =
                 new SimpleClientHttpRequestFactory();
-        f.setConnectTimeout((int) subscriptionsProperties.worldConnectTimeout().toMillis());
-        f.setReadTimeout((int) subscriptionsProperties.worldReadTimeout().toMillis());
-        this.rest = builder.requestFactory(f).baseUrl(subscriptionsProperties.worldUrl()).build();
+        factory.setConnectTimeout((int) subscriptionsProperties.worldConnectTimeout().toMillis());
+        factory.setReadTimeout((int) subscriptionsProperties.worldReadTimeout().toMillis());
+        this.rest = builder.requestFactory(factory).baseUrl(subscriptionsProperties.worldUrl()).build();
     }
 
     /** world answered with a non-2xx status (or something unusable: 502). */
@@ -55,14 +55,14 @@ public class WorldClient {
 
     public Loaded fetch(String area, String token) {
         try {
-            JsonNode v = get("/api/world/resources/{id}/versions", token, area);
+            JsonNode versionsResponse = get("/api/world/resources/{id}/versions", token, area);
             Map<String, Long> versions = new HashMap<>();
-            v.path("versions").properties().forEach(e -> versions.put(e.getKey(), e.getValue().asLong()));
-            Long logSeq = v.path("logSeq").isNumber() ? v.path("logSeq").asLong() : null;
-            JsonNode a = area(area, token);
-            long areaVersion = a.path("version").asLong();
+            versionsResponse.path("versions").properties().forEach(e -> versions.put(e.getKey(), e.getValue().asLong()));
+            Long logSeq = versionsResponse.path("logSeq").isNumber() ? versionsResponse.path("logSeq").asLong() : null;
+            JsonNode areaNode = area(area, token);
+            long areaVersion = areaNode.path("version").asLong();
             versions.merge(area, areaVersion, Math::max);
-            return new Loaded(versions, logSeq, areaVersion, a.get("activeEntity"));
+            return new Loaded(versions, logSeq, areaVersion, areaNode.get("activeEntity"));
         } catch (RestClientResponseException e) {
             throw new WorldException(e.getStatusCode().value(), "world answered " + e.getStatusCode().value(), e);
         }
@@ -108,11 +108,11 @@ public class WorldClient {
             Object[] all = Arrays.copyOf(variables, variables.length + 2);
             all[variables.length] = PAGE_SIZE;
             all[variables.length + 1] = page;
-            JsonNode p = get("/api/world/resources?" + query + "&size={size}&page={page}", token, all);
-            JsonNode items = p.path("items");
+            JsonNode pageResponse = get("/api/world/resources?" + query + "&size={size}&page={page}", token, all);
+            JsonNode items = pageResponse.path("items");
             items.forEach(out::add);
             page++;
-            if (items.isEmpty() || (long) page * p.path("size").asInt(PAGE_SIZE) >= p.path("total").asLong()) {
+            if (items.isEmpty() || (long) page * pageResponse.path("size").asInt(PAGE_SIZE) >= pageResponse.path("total").asLong()) {
                 return out;
             }
         }
@@ -120,10 +120,10 @@ public class WorldClient {
 
     /** A GET of a URI template with its variables (never a concatenated URI: the metric tag would be per value). */
     private JsonNode get(String uriTemplate, String token, Object... variables) {
-        JsonNode n = rest.get().uri(uriTemplate, variables).header("Authorization", "Bearer " + token).retrieve().body(JsonNode.class);
-        if (n == null) {
+        JsonNode body = rest.get().uri(uriTemplate, variables).header("Authorization", "Bearer " + token).retrieve().body(JsonNode.class);
+        if (body == null) {
             throw new WorldException(502, "empty answer from world", null);
         }
-        return n;
+        return body;
     }
 }
