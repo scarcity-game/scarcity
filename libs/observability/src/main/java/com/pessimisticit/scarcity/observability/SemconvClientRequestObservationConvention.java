@@ -48,23 +48,22 @@ public class SemconvClientRequestObservationConvention extends DefaultClientRequ
         return method;
     }
 
-    @Override
     public KeyValues getHighCardinalityKeyValues(ClientRequestObservationContext context) {
-        List<KeyValue> kv = new ArrayList<>();
+        List<KeyValue> keyValues = new ArrayList<>();
         ClientHttpRequest request = context.getCarrier();
         if (request != null) {
-            kv.add(KeyValue.of("http.request.method", HttpSemconv.method(request.getMethod().name())));
+            keyValues.add(KeyValue.of("http.request.method", HttpSemconv.method(request.getMethod().name())));
             URI uri = request.getURI();
-            kv.add(KeyValue.of("url.full", HttpSemconv.fullUrlWithoutQuery(uri)));
+            keyValues.add(KeyValue.of("url.full", HttpSemconv.fullUrlWithoutQuery(uri)));
             if (uri.getHost() != null) {
-                kv.add(KeyValue.of("server.address", uri.getHost()));
+                keyValues.add(KeyValue.of("server.address", uri.getHost()));
             }
         }
         String errorType = errorType(context);
         if (errorType != null) {
-            kv.add(KeyValue.of("error.type", errorType));
+            keyValues.add(KeyValue.of("error.type", errorType));
         }
-        return KeyValues.of(kv);
+        return KeyValues.of(keyValues);
     }
 
     /**
