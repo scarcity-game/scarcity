@@ -50,7 +50,7 @@ final class VoronoiVertices {
         for (int i = 0; i < clipped.size(); i++) {
             for (VoronoiCells.Corner corner : clipped.get(i)) {
                 List<Integer> key = key(i, corner);
-                Position at = placed.computeIfAbsent(key, k -> place(k, width, height, sites));
+                Position at = placed.computeIfAbsent(key, keyList -> place(keyList, width, height, sites));
                 if (at.distanceTo(corner.at()) > AGREE) {
                     throw new IllegalStateException("voronoi: vertex " + key + " computed at " + at
                             + ", clipped at " + corner.at());
@@ -105,8 +105,8 @@ final class VoronoiVertices {
 
     /** Where the lines of {@code key} meet, from the sites in ascending order so every cell agrees. */
     private static Position place(List<Integer> key, double width, double height, List<Position> sites) {
-        List<Integer> sides = key.stream().filter(k -> k < 0).toList();
-        List<Position> on = key.stream().filter(k -> k >= 0).map(sites::get).toList();
+        List<Integer> sides = key.stream().filter(keyElement -> keyElement < 0).toList();
+        List<Position> on = key.stream().filter(keyElement -> keyElement >= 0).map(sites::get).toList();
         return switch (sides.size()) {
             case 0 -> circumcentre(on.get(0), on.get(1), on.get(2));
             case 1 -> onSide(on.get(0), on.get(1), sides.getFirst(), width, height);
@@ -114,22 +114,22 @@ final class VoronoiVertices {
         };
     }
 
-    private static Position circumcentre(Position a, Position b, Position c) {
-        double bx = b.x() - a.x();
-        double by = b.y() - a.y();
-        double cx = c.x() - a.x();
-        double cy = c.y() - a.y();
+    private static Position circumcentre(Position first, Position second, Position third) {
+        double bx = second.x() - first.x();
+        double by = second.y() - first.y();
+        double cx = third.x() - first.x();
+        double cy = third.y() - first.y();
         double d = 2.0 * (bx * cy - by * cx);
         double b2 = bx * bx + by * by;
         double c2 = cx * cx + cy * cy;
-        return new Position(a.x() + (cy * b2 - by * c2) / d, a.y() + (bx * c2 - cx * b2) / d);
+        return new Position(first.x() + (cy * b2 - by * c2) / d, first.y() + (bx * c2 - cx * b2) / d);
     }
 
     /** Where the bisector of a and b meets a side: that side's coordinate is exact. */
-    private static Position onSide(Position a, Position b, int side, double width, double height) {
-        double rhs = b.x() * b.x() + b.y() * b.y() - a.x() * a.x() - a.y() * a.y();
-        double dx = 2.0 * (b.x() - a.x());
-        double dy = 2.0 * (b.y() - a.y());
+    private static Position onSide(Position first, Position second, int side, double width, double height) {
+        double rhs = second.x() * second.x() + second.y() * second.y() - first.x() * first.x() - first.y() * first.y();
+        double dx = 2.0 * (second.x() - first.x());
+        double dy = 2.0 * (second.y() - first.y());
         return switch (side) {
             case VoronoiCells.BOTTOM -> new Position(rhs / dx, 0.0);
             case VoronoiCells.TOP -> new Position((rhs - dy * height) / dx, height);
@@ -139,9 +139,9 @@ final class VoronoiVertices {
         };
     }
 
-    private static Position corner(int s, int t, double width, double height) {
-        boolean right = s == VoronoiCells.RIGHT || t == VoronoiCells.RIGHT;
-        boolean top = s == VoronoiCells.TOP || t == VoronoiCells.TOP;
+    private static Position corner(int side1, int side2, double width, double height) {
+        boolean right = side1 == VoronoiCells.RIGHT || side2 == VoronoiCells.RIGHT;
+        boolean top = side1 == VoronoiCells.TOP || side2 == VoronoiCells.TOP;
         return new Position(right ? width : 0.0, top ? height : 0.0);
     }
 
@@ -151,7 +151,7 @@ final class VoronoiVertices {
      */
     private static Map<Position, Position> merge(Collection<Position> positions) {
         List<Position> sorted = positions.stream().distinct()
-                .sorted((p, q) -> p.x() != q.x() ? Double.compare(p.x(), q.x()) : Double.compare(p.y(), q.y()))
+                .sorted((first, second) -> first.x() != second.x() ? Double.compare(first.x(), second.x()) : Double.compare(first.y(), second.y()))
                 .toList();
         int[] parent = new int[sorted.size()];
         for (int i = 0; i < parent.length; i++) {
