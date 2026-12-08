@@ -2,13 +2,11 @@ package com.pessimisticit.scarcity.diver;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.ObjectMapper;
-import com.pessimisticit.scarcity.controller.ServiceProcess;
-import com.pessimisticit.scarcity.controller.ServiceToken;
 import com.github.dockerjava.api.model.ExposedPort;
 import com.github.dockerjava.api.model.PortBinding;
 import com.github.dockerjava.api.model.Ports;
+import com.pessimisticit.scarcity.controller.ServiceProcess;
+import com.pessimisticit.scarcity.controller.ServiceToken;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
 import java.io.IOException;
@@ -33,6 +31,8 @@ import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.utility.DockerImageName;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * diver in-process against the real auth, world, subscriptions and microbe (each from its jar, in
