@@ -666,9 +666,6 @@
     "func-style": {
       "count": 6
     },
-    "id-denylist": {
-      "count": 1
-    },
     "id-length": {
       "count": 15
     }
