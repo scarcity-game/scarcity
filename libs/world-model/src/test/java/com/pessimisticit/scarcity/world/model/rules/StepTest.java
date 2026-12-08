@@ -31,16 +31,15 @@ class StepTest {
         return step.apply(self);
     }
 
-    private static Step.Result result(Applied a) {
-        return (Step.Result) a.result();
+    private static Step.Result result(Applied applied) {
+        return (Step.Result) applied.result();
     }
 
-    private static Entity withRadius(double r) {
+    private static Entity withRadius(double radius) {
         return TestArea.state("""
                 {"resourceKind":"entity","entityKind":"mob","prototype":"orbiter","name":"orbiter","position":{"x":8.0,"y":4.0},"speed":0.5,"radius":%s,
-                 "actions":["step"]}""".formatted(r));
+                 "actions":["step"]}""".formatted(radius));
     }
-
     @Test
     void aFreeStepReachesItsPointAndTakesDistanceOverSpeed() {
         Actor self = TestArea.actor(ORBITER, TestArea.orbiter(), Map.of(PILLAR, TestArea.pillar()));
