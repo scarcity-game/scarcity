@@ -532,9 +532,6 @@
   "src/log/logStore.ts": {
     "@typescript-eslint/prefer-readonly": {
       "count": 1
-    },
-    "id-length": {
-      "count": 1
     }
   },
   "src/log/useLogScroll.ts": {
