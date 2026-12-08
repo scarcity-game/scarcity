@@ -24,17 +24,17 @@ final class Corners {
 
     static List<Position> of(Shape shape, double clearance) {
         return switch (shape) {
-            case Shape.Circle c -> circle(c, clearance);
-            case Shape.Polygon p -> polygon(p.vertices(), clearance);
+            case Shape.Circle circle -> circle(circle, clearance);
+            case Shape.Polygon polygon -> polygon(polygon.vertices(), clearance);
         };
     }
 
-    private static List<Position> circle(Shape.Circle c, double clearance) {
-        double reach = (c.radius() + clearance) / Math.cos(Math.PI / CIRCLE_CORNERS);
+    private static List<Position> circle(Shape.Circle circle, double clearance) {
+        double reach = (circle.radius() + clearance) / Math.cos(Math.PI / CIRCLE_CORNERS);
         List<Position> corners = new ArrayList<>(CIRCLE_CORNERS);
         for (int k = 0; k < CIRCLE_CORNERS; k++) {
             double angle = 2 * Math.PI * k / CIRCLE_CORNERS;
-            corners.add(new Position(c.position().x() + reach * Math.cos(angle), c.position().y() + reach * Math.sin(angle)));
+            corners.add(new Position(circle.position().x() + reach * Math.cos(angle), circle.position().y() + reach * Math.sin(angle)));
         }
         return corners;
     }
@@ -62,8 +62,8 @@ final class Corners {
         return corners;
     }
 
-    /** Points at {@code n1}, the bisector and {@code n2} from {@code v}, far enough out that the chords between them clear it. */
-    private static List<Position> arc(Position v, double[] n1, double[] n2, double clearance) {
+    /** Points at {@code n1}, the bisector and {@code n2} from {@code vertex}, far enough out that the chords between them clear it. */
+    private static List<Position> arc(Position vertex, double[] n1, double[] n2, double clearance) {
         double bx = n1[0] + n2[0];
         double by = n1[1] + n2[1];
         double len = Math.hypot(bx, by);
@@ -72,15 +72,15 @@ final class Corners {
         double reach = clearance / Math.cos(half / 2);
         List<Position> points = new ArrayList<>(3);
         for (double[] d : List.of(n1, mid, n2)) {
-            points.add(new Position(v.x() + reach * d[0], v.y() + reach * d[1]));
+            points.add(new Position(vertex.x() + reach * d[0], vertex.y() + reach * d[1]));
         }
         return points;
     }
 
-    /** The outward unit normal of the edge {@code a} to {@code b} of a counter-clockwise polygon. */
-    private static double[] normal(Position a, Position b) {
-        double ex = b.x() - a.x();
-        double ey = b.y() - a.y();
+    /** The outward unit normal of the edge {@code p1} to {@code p2} of a counter-clockwise polygon. */
+    private static double[] normal(Position p1, Position p2) {
+        double ex = p2.x() - p1.x();
+        double ey = p2.y() - p1.y();
         double len = Math.hypot(ex, ey);
         return new double[] {ey / len, -ex / len};
     }
