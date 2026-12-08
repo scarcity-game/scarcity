@@ -11,8 +11,8 @@ export function initialCounts(mobs: Mob[]): Counts {
 /** A whole number of 0 to `max`, else null. */
 export function parseCount(text: string, max: number): number | null {
   if (!/^\d+$/.test(text.trim())) return null;
-  const n = Number(text);
-  return n <= max ? n : null;
+  const number = Number(text);
+  return number <= max ? number : null;
 }
 
 export type DensResult = { dens: Den[] } | { error: string };
