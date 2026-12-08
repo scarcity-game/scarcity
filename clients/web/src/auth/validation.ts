@@ -12,12 +12,12 @@ export const PASSWORD_MAX_BYTES = 72;
 const USERNAME_PATTERN = /^[A-Za-z0-9_-]*$/;
 const LONE_SURROGATE = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/;
 
-export function codePointLength(s: string): number {
-  return [...s].length;
+export function codePointLength(str: string): number {
+  return [...str].length;
 }
 
-export function utf8ByteLength(s: string): number {
-  return new TextEncoder().encode(s).length;
+export function utf8ByteLength(str: string): number {
+  return new TextEncoder().encode(str).length;
 }
 
 /** Returns an error message, or undefined when the username is acceptable. */
