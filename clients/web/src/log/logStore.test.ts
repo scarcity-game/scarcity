@@ -28,7 +28,7 @@ function fakeServer(initial: LogEntry[]) {
     calls.push({ after, limit });
     const held = log.entries;
     return {
-      entries: held.filter((e) => e.seq > after).slice(0, limit),
+      entries: held.filter((entry) => entry.seq > after).slice(0, limit),
       first: held[0]?.seq ?? null,
       last: held[held.length - 1]?.seq ?? null,
     };
@@ -37,7 +37,7 @@ function fakeServer(initial: LogEntry[]) {
 }
 
 function seqs(store: LogStore) {
-  return store.getSnapshot().map((e) => e.seq);
+  return store.getSnapshot().map((entry) => entry.seq);
 }
 
 describe('LogStore', () => {
