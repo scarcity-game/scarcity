@@ -178,14 +178,14 @@ final class TestSupport {
         }
 
         int callsFor(String id) {
-            AtomicInteger n = calls.get(id);
-            return n == null ? 0 : n.get();
+            AtomicInteger count = calls.get(id);
+            return count == null ? 0 : count.get();
         }
 
         /** Calls for {@code id} made with {@code token}: other clients' reads of the same id do not count. */
         int callsFor(String id, String token) {
-            AtomicInteger n = calls.get(id + "|Bearer " + token);
-            return n == null ? 0 : n.get();
+            AtomicInteger count = calls.get(id + "|Bearer " + token);
+            return count == null ? 0 : count.get();
         }
 
         private void handle(HttpExchange ex) throws IOException {
@@ -218,8 +218,8 @@ final class TestSupport {
                 all.put(id, version);
                 all.putAll(new TreeMap<>(children.get(id)));
                 out.put("id", id);
-                ObjectNode v = out.putObject("versions");
-                all.forEach(v::put);
+                ObjectNode versionsNode = out.putObject("versions");
+                all.forEach(versionsNode::put);
                 out.put("checksum", VersionChecksum.hex(
                         VersionChecksum.of(all)));
                 if (logSeqs.containsKey(id)) {
@@ -264,17 +264,17 @@ final class TestSupport {
                 reply(ex, 401, "");
                 return;
             }
-            Map<String, String> q = new LinkedHashMap<>();
+            Map<String, String> queryParams = new LinkedHashMap<>();
             String query = ex.getRequestURI().getQuery();
             for (String kv : query == null ? new String[0] : query.split("&")) {
                 int eq = kv.indexOf('=');
-                q.put(kv.substring(0, eq), kv.substring(eq + 1));
+                queryParams.put(kv.substring(0, eq), kv.substring(eq + 1));
             }
-            int size = Math.min(200, Integer.parseInt(q.getOrDefault("size", "50")));
-            int page = Integer.parseInt(q.getOrDefault("page", "0"));
-            boolean games = "game".equals(q.get("type"));
+            int size = Math.min(200, Integer.parseInt(queryParams.getOrDefault("size", "50")));
+            int page = Integer.parseInt(queryParams.getOrDefault("page", "0"));
+            boolean games = "game".equals(queryParams.get("type"));
             calls.computeIfAbsent(games ? "?type=game" : "?type=area", k -> new AtomicInteger()).incrementAndGet();
-            List<String> ids = games ? games(q.get("status")) : areas(q.get("game"), "activeEntity".equals(q.get("has")));
+            List<String> ids = games ? games(queryParams.get("status")) : areas(queryParams.get("game"), "activeEntity".equals(queryParams.get("has")));
             ObjectNode out = JSON.createObjectNode();
             ArrayNode items = out.putArray("items");
             for (int i = page * size; i < Math.min(ids.size(), (page + 1) * size); i++) {
@@ -310,11 +310,11 @@ final class TestSupport {
         }
 
         private static void reply(HttpExchange ex, int status, String body) throws IOException {
-            byte[] b = body.getBytes(StandardCharsets.UTF_8);
+            byte[] bodyBytes = body.getBytes(StandardCharsets.UTF_8);
             ex.getResponseHeaders().add("Content-Type", "application/json");
-            ex.sendResponseHeaders(status, b.length == 0 ? -1 : b.length);
-            if (b.length > 0) {
-                ex.getResponseBody().write(b);
+            ex.sendResponseHeaders(status, bodyBytes.length == 0 ? -1 : bodyBytes.length);
+            if (bodyBytes.length > 0) {
+                ex.getResponseBody().write(bodyBytes);
             }
             ex.close();
         }
@@ -336,12 +336,12 @@ final class TestSupport {
 
         /** A socket for {@code area} ({@code ?area=…}, docs/websocket.md "Endpoint"); null: none. */
         static WsClient connect(int port, String area) throws Exception {
-            WsClient c = new WsClient();
+            WsClient client = new WsClient();
             String query = area == null ? "" : "?area=" + area;
-            c.ws = HttpClient.newHttpClient().newWebSocketBuilder()
-                    .buildAsync(URI.create("ws://127.0.0.1:" + port + "/api/subscriptions/ws" + query), c)
+            client.ws = HttpClient.newHttpClient().newWebSocketBuilder()
+                    .buildAsync(URI.create("ws://127.0.0.1:" + port + "/api/subscriptions/ws" + query), client)
                     .get(10, TimeUnit.SECONDS);
-            return c;
+            return client;
         }
 
         void send(String text) throws Exception {
@@ -357,12 +357,12 @@ final class TestSupport {
             long deadline = System.currentTimeMillis() + timeoutMillis;
             while (true) {
                 long left = deadline - System.currentTimeMillis();
-                JsonNode f = left <= 0 ? null : frames.poll(left, TimeUnit.MILLISECONDS);
-                if (f == null) {
+                JsonNode frame = left <= 0 ? null : frames.poll(left, TimeUnit.MILLISECONDS);
+                if (frame == null) {
                     throw new AssertionError("no matching frame in " + timeoutMillis + " ms; saw " + seen);
                 }
-                if (p.test(f)) {
-                    return f;
+                if (p.test(frame)) {
+                    return frame;
                 }
             }
         }
@@ -371,13 +371,12 @@ final class TestSupport {
             return await(f -> type.equals(f.path("type").asText()), 8000);
         }
 
-        /** Next frame, whatever it is. */
         JsonNode next() throws Exception {
-            JsonNode f = frames.poll(8, TimeUnit.SECONDS);
-            if (f == null) {
+            JsonNode frame = frames.poll(8, TimeUnit.SECONDS);
+            if (frame == null) {
                 throw new AssertionError("no frame; saw " + seen);
             }
-            return f;
+            return frame;
         }
 
         int awaitClose(long timeoutMillis) throws Exception {
@@ -393,14 +392,10 @@ final class TestSupport {
         public CompletionStage<?> onText(WebSocket webSocket, CharSequence data, boolean last) {
             buf.append(data);
             if (last) {
-                try {
-                    JsonNode f = JSON.readTree(buf.toString());
+                    JsonNode frame = JSON.readTree(buf.toString());
                     raw.add(buf.toString());
-                    seen.add(f);
-                    frames.add(f);
-                } catch (Exception e) {
-                    throw new IllegalStateException(e);
-                }
+                    seen.add(frame);
+                    frames.add(frame);
                 buf.setLength(0);
             }
             webSocket.request(1);
