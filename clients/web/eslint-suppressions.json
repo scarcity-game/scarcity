@@ -677,9 +677,6 @@
   "src/ws/subscriptionsClient.test.ts": {
     "id-denylist": {
       "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 1
     }
   },
   "src/ws/subscriptionsClient.ts": {
