@@ -2,24 +2,24 @@ package com.pessimisticit.scarcity.world.play;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.pessimisticit.scarcity.world.TestSupport;
-import com.pessimisticit.scarcity.world.WorldTest;
 import com.pessimisticit.scarcity.resourcemodel.ChangeBatch;
 import com.pessimisticit.scarcity.resourcemodel.TurnNotice;
+import com.pessimisticit.scarcity.world.TestSupport;
+import com.pessimisticit.scarcity.world.WorldTest;
+import com.pessimisticit.scarcity.world.model.Area;
+import com.pessimisticit.scarcity.world.model.Entity;
+import com.pessimisticit.scarcity.world.model.Placeholder;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.ResourceKind;
+import com.pessimisticit.scarcity.world.model.Stairs;
+import com.pessimisticit.scarcity.world.seed.Levels;
+import com.pessimisticit.scarcity.world.seed.WorldIds;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.TimeUnit;
-import tools.jackson.databind.JsonNode;
-import com.pessimisticit.scarcity.world.model.Area;
-import com.pessimisticit.scarcity.world.model.Entity;
-import com.pessimisticit.scarcity.world.model.Placeholder;
-import com.pessimisticit.scarcity.world.model.Stairs;
-import com.pessimisticit.scarcity.world.seed.Levels;
-import com.pessimisticit.scarcity.world.seed.WorldIds;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.JsonNode;
 
 /** Taking stairs makes the level below, then carries the traveller there and back (#168). */
 class CrossingTest extends WorldTest {
