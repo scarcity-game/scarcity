@@ -858,9 +858,6 @@
   "src/views/AreaView.move.test.tsx": {
     "func-style": {
       "count": 6
-    },
-    "id-length": {
-      "count": 1
     }
   },
   "src/views/AreaView.replay.test.tsx": {
