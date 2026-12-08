@@ -72,7 +72,7 @@ final class Advance {
         this.areaVersion = areaSnapshot.area().version();
         this.now = areaSnapshot.area().time();
         this.progressedTo = now;
-        areaSnapshot.area().queue().forEach(t -> idleSince.put(t.entity(), t.since()));
+        areaSnapshot.area().queue().forEach(turn -> idleSince.put(turn.entity(), turn.since()));
     }
 
     AdvanceResult areaRun(Intent intent) {
@@ -206,8 +206,8 @@ final class Advance {
             return List.of();
         }
         return areaRun.entities().entrySet().stream()
-                .filter(e -> e.getValue().controller() != null && e.getValue().idle())
-                .map(e -> new Turn(e.getKey(), e.getValue().controller(), idleSince.getOrDefault(e.getKey(), now)))
+                .filter(entry -> entry.getValue().controller() != null && entry.getValue().idle())
+                .map(entry -> new Turn(entry.getKey(), entry.getValue().controller(), idleSince.getOrDefault(entry.getKey(), now)))
                 .sorted(Comparator.comparingDouble(Turn::since).thenComparing(Turn::entity))
                 .toList();
     }
@@ -369,35 +369,35 @@ final class Advance {
         schedule(bound.onStart(actor(id, applied.entity())), new Work.Origin(origin.time(), seq, root, id));
     }
 
-    void startFromEffect(Work.StartAction s) {
-        if (!areaRun.exists(s.entity())) {
-            throw new IllegalStateException("cannot start " + s.actionSpec().type() + " on " + s.entity()
+    void startFromEffect(Work.StartAction startAction) {
+        if (!areaRun.exists(startAction.entity())) {
+            throw new IllegalStateException("cannot start " + startAction.actionSpec().type() + " on " + startAction.entity()
                     + ": it doesn't exist");
         }
-        Entity state = areaRun.peek(s.entity());
+        Entity state = areaRun.peek(startAction.entity());
         if (!state.idle()) {
-            interrupt(s.entity(), s.origin(), false);
-            state = areaRun.peek(s.entity());
+            interrupt(startAction.entity(), startAction.origin(), false);
+            state = areaRun.peek(startAction.entity());
         }
         BoundAction<?> bound;
         try {
-            bound = catalogue.start(s.actionSpec(), actor(s.entity(), state));
+            bound = catalogue.start(startAction.actionSpec(), actor(startAction.entity(), state));
         } catch (InvalidAction e) {
-            throw new IllegalStateException("an effect can't start " + e.getMessage() + " on " + s.entity(), e);
+            throw new IllegalStateException("an effect can't start " + e.getMessage() + " on " + startAction.entity(), e);
         }
-        start(s.entity(), bound, s.origin());
+        start(startAction.entity(), bound, startAction.origin());
     }
 
-    void runEffect(Work.RunEffect r) {
-        Work.Origin origin = r.origin();
+    void runEffect(Work.RunEffect runEffect) {
+        Work.Origin origin = runEffect.origin();
         long seq = ledger.allocate();
         Work.Origin self = new Work.Origin(origin.time(), seq, origin.root(), origin.source());
         EffectRun ctx = new EffectRun(areaRun, rng, self);
-        LogTag logTag = r.call().logTag(areaRun, origin.source());
-        r.call().run(ctx);
+        LogTag logTag = runEffect.call().logTag(areaRun, origin.source());
+        runEffect.call().run(ctx);
         List<EffectEntry.ActedUpon> actedUpon = actedUpon(ctx, origin.source());
         ledger.add(new EffectEntry(logTag, new LogEntry.Head(seq, origin.time(), origin.cause(), origin.root()),
-                new LoggedEffect(r.call().type(), r.call().paramsJson()), ctx.loggedResult(), ctx.draws(),
+                new LoggedEffect(runEffect.call().type(), runEffect.call().paramsJson()), ctx.loggedResult(), ctx.draws(),
                 ctx.changes(), actedUpon));
         for (EffectRun.Cancelled c : ctx.cancelled()) {
             LogTag cancelledTag = resume(c.entity(), c.actionInProgress()).logTag(c.entity(), areaRun);
@@ -406,7 +406,7 @@ final class Advance {
                     c.entity(), c.actionInProgress()));
         }
         actedUpon.stream().filter(EffectEntry.ActedUpon::interrupted)
-                .forEach(a -> interrupt(a.resource(), self, true));
+                .forEach(acted -> interrupt(acted.resource(), self, true));
         ctx.departures().forEach(areaRun::depart);
         pushAll(ctx.followUps());
     }
@@ -455,7 +455,7 @@ final class Advance {
     }
 
     private void schedule(List<EffectCall<?>> calls, Work.Origin origin) {
-        pushAll(calls.stream().<Work>map(c -> new Work.RunEffect(c, origin)).toList());
+        pushAll(calls.stream().<Work>map(call -> new Work.RunEffect(call, origin)).toList());
     }
 
     /** Pushes {@code items} so that they run in their order, before anything pushed earlier. */
