@@ -85,16 +85,16 @@ class EcsLoggingIntegrationTest {
                 .header("traceparent", traceparent(traceId, randomSpanId())).GET());
         assertThat(r.statusCode()).isEqualTo(200);
         SpanData server = awaitSpans(tracerProvider, exporter, all -> all.stream()
-                .anyMatch(s -> s.getTraceId().equals(traceId) && s.getKind() == SpanKind.SERVER)).stream()
-                .filter(s -> s.getTraceId().equals(traceId)).findFirst().orElseThrow();
+                .anyMatch(span -> span.getTraceId().equals(traceId) && span.getKind() == SpanKind.SERVER)).stream()
+                .filter(span -> span.getTraceId().equals(traceId)).findFirst().orElseThrow();
 
         List<JsonNode> lines = jsonLines(output, from);
         // DispatcherServlet (DEBUG) logs the request line and "Completed 200 OK" for this request.
         List<JsonNode> inRequest = lines.stream()
-                .filter(l -> traceId.equals(l.path("traceId").asText(null))).toList();
+                .filter(line -> traceId.equals(line.path("traceId").asText(null))).toList();
         assertThat(inRequest).as("lines of trace %s in\n%s", traceId, output.getAll()).hasSizeGreaterThanOrEqualTo(2);
-        assertThat(inRequest).anyMatch(l -> l.get("message").asText().contains(marker));
-        assertThat(inRequest).anyMatch(l -> l.get("message").asText().contains("Completed 200 OK"));
+        assertThat(inRequest).anyMatch(line -> line.get("message").asText().contains(marker));
+        assertThat(inRequest).anyMatch(line -> line.get("message").asText().contains("Completed 200 OK"));
         for (JsonNode line : inRequest) {
             // Micrometer Tracing's MDC keys, emitted by Boot's ECS formatter as top-level fields.
             assertThat(line.get("traceId").asText()).isEqualTo(traceId).matches("[0-9a-f]{32}");
@@ -169,21 +169,21 @@ class EcsLoggingIntegrationTest {
             }
         }
         // Server spans end after the response; wait for all of them so every line was written.
-        awaitSpans(tracerProvider, exporter, all -> calls.stream().allMatch(c -> all.stream()
-                .anyMatch(s -> s.getTraceId().equals(c.traceId()) && s.getKind() == SpanKind.SERVER)));
+        awaitSpans(tracerProvider, exporter, all -> calls.stream().allMatch(call -> all.stream()
+                .anyMatch(span -> span.getTraceId().equals(call.traceId()) && span.getKind() == SpanKind.SERVER)));
         List<SpanData> spans = InMemorySpans.flush(tracerProvider, exporter);
 
         List<JsonNode> audit = jsonLines(output, from).stream()
-                .filter(l -> AUDIT_LOGGER.equals(l.at("/log/logger").asText())).toList();
+                .filter(line -> AUDIT_LOGGER.equals(line.at("/log/logger").asText())).toList();
         JsonNode[] lineOf = new JsonNode[calls.size()];
         for (int i = 0; i < calls.size(); i++) {
             Call c = calls.get(i);
-            List<JsonNode> mine = audit.stream().filter(l -> c.traceId().equals(l.path("traceId").asText(null))).toList();
+            List<JsonNode> mine = audit.stream().filter(line -> c.traceId().equals(line.path("traceId").asText(null))).toList();
             assertThat(mine).as("audit lines for %s %s in\n%s", c.path(), c.username(), audit).hasSize(1);
             JsonNode line = mine.getFirst();
             lineOf[i] = line;
             SpanData server = spans.stream()
-                    .filter(s -> s.getTraceId().equals(c.traceId()) && s.getKind() == SpanKind.SERVER)
+                    .filter(span -> span.getTraceId().equals(c.traceId()) && span.getKind() == SpanKind.SERVER)
                     .findFirst().orElseThrow();
             assertThat(line.get("traceId").isTextual()).isTrue();
             assertThat(line.get("spanId").asText()).isEqualTo(server.getSpanId());
@@ -242,13 +242,13 @@ class EcsLoggingIntegrationTest {
      * test class's, Boot's first "Starting ..." line still uses the previous logging setup.
      */
     private List<JsonNode> jsonLines(CapturedOutput output, int from) {
-        return output.getAll().substring(from).lines().filter(l -> !l.isBlank()).map(l -> {
+        return output.getAll().substring(from).lines().filter(line -> !line.isBlank()).map(line -> {
             try {
-                JsonNode node = json.readTree(l);
-                assertThat(node.isObject()).as(l).isTrue();
+                JsonNode node = json.readTree(line);
+                assertThat(node.isObject()).as(line).isTrue();
                 return node;
             } catch (Exception e) {
-                throw new AssertionError("not a JSON log line: " + l, e);
+                throw new AssertionError("not a JSON log line: " + line, e);
             }
         }).toList();
     }
@@ -258,16 +258,16 @@ class EcsLoggingIntegrationTest {
     }
 
     private HttpResponse<String> post(String path, String body, String traceparent) throws Exception {
-        HttpRequest.Builder b = HttpRequest.newBuilder(URI.create("http://localhost:" + port + path))
+        HttpRequest.Builder builder = HttpRequest.newBuilder(URI.create("http://localhost:" + port + path))
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(body));
         if (traceparent != null) {
-            b.header("traceparent", traceparent);
+            builder.header("traceparent", traceparent);
         }
-        return send(b);
+        return send(builder);
     }
 
-    private HttpResponse<String> send(HttpRequest.Builder b) throws Exception {
-        return http.send(b.timeout(Duration.ofSeconds(30)).build(), HttpResponse.BodyHandlers.ofString());
+    private HttpResponse<String> send(HttpRequest.Builder builder) throws Exception {
+        return http.send(builder.timeout(Duration.ofSeconds(30)).build(), HttpResponse.BodyHandlers.ofString());
     }
 }
