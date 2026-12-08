@@ -88,7 +88,7 @@ describe('area view entities appear and disappear', () => {
     await waitFor(() =>
       expect(container.querySelector('[data-entity-id="' + ORBITER + '"]')).not.toBeNull(),
     ); // children loaded
-    const notLog = () => api.requests.filter((r) => !r.path.startsWith('/api/world/log'));
+    const notLog = () => api.requests.filter((request) => !request.path.startsWith('/api/world/log'));
     const beforeLength = notLog().length;
     const ws = StubWebSocket.last;
     act(() => ws.open());
