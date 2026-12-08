@@ -60,6 +60,8 @@ responsibility each).
   `@typescript-eslint/switch-exhaustiveness-check`: a `switch` on a union or enum
   names every member (or has a `default`), so a new member can't fall through
   silently.
+- `@typescript-eslint/prefer-readonly`: a private class field that is only
+  assigned in the constructor is `readonly`, so state that never changes says so.
 - Test files (`*.test.ts(x)`, `src/test/`) get a looser `max-lines-per-function`
   (400, because `describe` blocks are long by nature); every other limit applies
   to them too. A `describe` over 15 statements is split into nested `describe`s,
