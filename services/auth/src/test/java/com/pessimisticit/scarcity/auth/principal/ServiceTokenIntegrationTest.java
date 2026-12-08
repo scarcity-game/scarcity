@@ -50,8 +50,8 @@ class ServiceTokenIntegrationTest {
     private static final String PATH = "/api/auth/service-token";
 
     @DynamicPropertySource
-    static void props(DynamicPropertyRegistry r) {
-        r.add("auth.service-token.keys-dir", ServiceTokenIntegrationTest::keysDir);
+    static void props(DynamicPropertyRegistry registry) {
+        registry.add("auth.service-token.keys-dir", ServiceTokenIntegrationTest::keysDir);
     }
 
     private static String keysDir() {
