@@ -120,12 +120,12 @@ final class VoronoiCells {
             Corner a = polygon.get(k);
             Corner b = polygon.get((k + 1) % polygon.size());
             double sa = nx * a.at().x() + ny * a.at().y() - limit;
-            double sb = nx * b.at().x() + ny * b.at().y() - limit;
+            double sbDist = nx * b.at().x() + ny * b.at().y() - limit;
             if (sa <= 0.0) {
                 out.add(a);
             }
-            if ((sa < 0.0 && sb > 0.0) || (sa > 0.0 && sb < 0.0)) {
-                double t = sa / (sa - sb);
+            if ((sa < 0.0 && sbDist > 0.0) || (sa > 0.0 && sbDist < 0.0)) {
+                double t = sa / (sa - sbDist);
                 Position at = new Position(a.at().x() + t * (b.at().x() - a.at().x()), a.at().y() + t * (b.at().y() - a.at().y()));
                 out.add(new Corner(at, a.lineTo(b), j));
             }
