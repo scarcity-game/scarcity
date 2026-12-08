@@ -22,10 +22,10 @@ import org.springframework.test.context.DynamicPropertySource;
 class LazyJwksTest {
 
     @DynamicPropertySource
-    static void props(DynamicPropertyRegistry r) {
-        r.add("spring.datasource.url", TestSupport.POSTGRES::getJdbcUrl);
-        r.add("spring.datasource.username", TestSupport.POSTGRES::getUsername);
-        r.add("spring.datasource.password", TestSupport.POSTGRES::getPassword);
+    static void props(DynamicPropertyRegistry registry) {
+        registry.add("spring.datasource.url", TestSupport.POSTGRES::getJdbcUrl);
+        registry.add("spring.datasource.username", TestSupport.POSTGRES::getUsername);
+        registry.add("spring.datasource.password", TestSupport.POSTGRES::getPassword);
     }
 
     @LocalServerPort int port;
