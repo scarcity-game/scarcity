@@ -37,10 +37,10 @@ public class WebSocketConfig implements WebSocketConfigurer {
     /** A text frame above the limit closes the socket with 1009 (message too big). */
     @Bean
     ServletServerContainerFactoryBean webSocketContainer() {
-        ServletServerContainerFactoryBean c = new ServletServerContainerFactoryBean();
-        c.setMaxTextMessageBufferSize(subscriptionsProperties.maxMessageBytes());
-        c.setMaxBinaryMessageBufferSize(subscriptionsProperties.maxMessageBytes());
-        return c;
+        ServletServerContainerFactoryBean container = new ServletServerContainerFactoryBean();
+        container.setMaxTextMessageBufferSize(subscriptionsProperties.maxMessageBytes());
+        container.setMaxBinaryMessageBufferSize(subscriptionsProperties.maxMessageBytes());
+        return container;
     }
 
     /** Wires the LISTEN source (area batches, turn notices) to the registry and the turn feed, and runs the periodic checksum and ping. */
