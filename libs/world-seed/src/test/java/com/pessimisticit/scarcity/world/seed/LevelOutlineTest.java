@@ -111,10 +111,10 @@ class LevelOutlineTest {
     private static List<List<Position>> edges(List<Position> polygon) {
         List<List<Position>> edges = new ArrayList<>();
         for (int i = 0; i < polygon.size(); i++) {
-            Position a = polygon.get(i);
-            Position b = polygon.get((i + 1) % polygon.size());
-            boolean aFirst = a.x() < b.x() || a.x() == b.x() && a.y() < b.y();
-            edges.add(aFirst ? List.of(a, b) : List.of(b, a));
+            Position current = polygon.get(i);
+            Position next = polygon.get((i + 1) % polygon.size());
+            boolean aFirst = current.x() < next.x() || current.x() == next.x() && current.y() < next.y();
+            edges.add(aFirst ? List.of(current, next) : List.of(next, current));
         }
         return edges;
     }
@@ -122,9 +122,9 @@ class LevelOutlineTest {
     private static double area(List<Position> polygon) {
         double twice = 0.0;
         for (int i = 0; i < polygon.size(); i++) {
-            Position a = polygon.get(i);
-            Position b = polygon.get((i + 1) % polygon.size());
-            twice += a.x() * b.y() - b.x() * a.y();
+            Position current = polygon.get(i);
+            Position next = polygon.get((i + 1) % polygon.size());
+            twice += current.x() * next.y() - next.x() * current.y();
         }
         return twice / 2;
     }
