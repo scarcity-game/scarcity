@@ -124,52 +124,52 @@ public class TurnSocket implements SmartLifecycle {
     }
 
     /** Connects {@code c} with a token other than {@code notThis} (the one a socket being replaced has). */
-    private void open(Connection c, String notThis) {
+    private void open(Connection connection, String notThis) {
         try {
-            c.bearer = serviceToken.fresh(notThis);
+            connection.bearer = serviceToken.fresh(notThis);
         } catch (RuntimeException e) {
             LOG.warn("no service token: {}", e.getMessage());
-            c.lost(null);
+            connection.lost(null);
             return;
         }
         URI url = socketUrl();
         LOG.info("connecting to {}", url);
         http.newWebSocketBuilder().connectTimeout(CONNECT_TIMEOUT)
-                .buildAsync(url, new SocketListener(c))
+                .buildAsync(url, new SocketListener(connection))
                 .whenComplete((ws, failure) -> {
                     if (failure != null) {
                         LOG.warn("could not connect: {}", rootMessage(failure));
-                        c.lost(null);
+                        connection.lost(null);
                     }
                 });
     }
 
-    private synchronized boolean live(Connection c) {
-        return running && (c == connection || c == pending);
+    private synchronized boolean live(Connection candidate) {
+        return running && (candidate == connection || candidate == pending);
     }
 
     /** Opens a replacement when {@code c}'s token is due for renewal. */
-    private void scheduleRotation(Connection c) {
+    private void scheduleRotation(Connection connection) {
         if (rotation != null) {
             rotation.cancel(false);
         }
         long nanos = Math.max(0, Duration.between(clock.instant(), serviceToken.renewAt()).toNanos());
-        rotation = timer.schedule(() -> rotate(c), nanos, TimeUnit.NANOSECONDS);
+        rotation = timer.schedule(() -> rotate(connection), nanos, TimeUnit.NANOSECONDS);
     }
 
     /** Heard from {@code c}'s socket: the silence watchdog starts again. */
-    private synchronized void resetSilence(Connection c, WebSocket ws) {
-        if (c.silence != null) {
-            c.silence.cancel(false);
+    private synchronized void resetSilence(Connection connection, WebSocket ws) {
+        if (connection.silence != null) {
+            connection.silence.cancel(false);
         }
-        if (!live(c)) {
+        if (!live(connection)) {
             return;
         }
-        c.silence = timer.schedule(() -> {
-            if (live(c)) {
+        connection.silence = timer.schedule(() -> {
+            if (live(connection)) {
                 LOG.warn("nothing from subscriptions for {}; dropping the socket", controllerProperties.silence());
                 ws.abort();
-                c.lost(null);
+                connection.lost(null);
             }
         }, controllerProperties.silence().toNanos(), TimeUnit.NANOSECONDS);
     }
@@ -192,8 +192,8 @@ public class TurnSocket implements SmartLifecycle {
         return controllerProperties.feed() ? Frames.subscribeTurns() : Frames.subscribe(controllerProperties.area());
     }
 
-    static String rootMessage(Throwable t) {
-        Throwable root = t;
+    static String rootMessage(Throwable throwable) {
+        Throwable root = throwable;
         while (root.getCause() != null) {
             root = root.getCause();
         }
