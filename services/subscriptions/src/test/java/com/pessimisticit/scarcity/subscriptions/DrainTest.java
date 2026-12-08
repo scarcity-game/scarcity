@@ -37,19 +37,19 @@ class DrainTest {
     }
 
     static WebSocketSession session(String id, String uri) {
-        WebSocketSession s = mock(WebSocketSession.class);
-        when(s.getId()).thenReturn(id);
-        when(s.getUri()).thenReturn(URI.create(uri));
-        when(s.isOpen()).thenReturn(true);
-        return s;
+        WebSocketSession session = mock(WebSocketSession.class);
+        when(session.getId()).thenReturn(id);
+        when(session.getUri()).thenReturn(URI.create(uri));
+        when(session.isOpen()).thenReturn(true);
+        return session;
     }
 
     @Test
     void stoppingRefusesTrafficThenClosesEverySocketWith1012() throws Exception {
-        WebSocketSession a = session("a", "ws://h/api/subscriptions/ws?area=area:x");
-        WebSocketSession b = session("b", "ws://h/api/subscriptions/ws");
-        subscriptionsHandler.afterConnectionEstablished(a);
-        subscriptionsHandler.afterConnectionEstablished(b);
+        WebSocketSession sessionA = session("a", "ws://h/api/subscriptions/ws?area=area:x");
+        WebSocketSession sessionB = session("b", "ws://h/api/subscriptions/ws");
+        subscriptionsHandler.afterConnectionEstablished(sessionA);
+        subscriptionsHandler.afterConnectionEstablished(sessionB);
         drain.start();
 
         drain.stop();
@@ -57,7 +57,7 @@ class DrainTest {
         assertThat(drain.isRunning()).isFalse();
         assertThat(events).singleElement().satisfies(e -> assertThat(((AvailabilityChangeEvent<?>) e).getState())
                 .isEqualTo(ReadinessState.REFUSING_TRAFFIC));
-        for (WebSocketSession s : List.of(a, b)) {
+        for (WebSocketSession s : List.of(sessionA, sessionB)) {
             ArgumentCaptor<CloseStatus> status = ArgumentCaptor.forClass(CloseStatus.class);
             verify(s).close(status.capture());
             assertThat(status.getValue().getCode()).isEqualTo(1012);
