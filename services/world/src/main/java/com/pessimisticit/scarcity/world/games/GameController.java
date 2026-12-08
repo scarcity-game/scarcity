@@ -102,11 +102,11 @@ public class GameController {
         return error(HttpStatus.BAD_REQUEST, e.getMessage());
     }
 
+
     @ExceptionHandler(HttpMessageNotReadableException.class)
-    ResponseEntity<Map<String, String>> malformed(HttpMessageNotReadableException e) {
+    ResponseEntity<Map<String, String>> malformed(HttpMessageNotReadableException unused) {
         return error(HttpStatus.BAD_REQUEST, "malformed body");
     }
-
     private static ResponseEntity<Map<String, String>> error(HttpStatus status, String message) {
         return ResponseEntity.status(status).contentType(MediaType.APPLICATION_JSON)
                 .body(Map.of("error", message == null ? status.getReasonPhrase() : message));
