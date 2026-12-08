@@ -39,12 +39,12 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     }
 
     @ExceptionHandler(UsernameTakenException.class)
-    ProblemDetail taken(UsernameTakenException e) {
+    ProblemDetail taken(UsernameTakenException unused) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, "Username is already taken");
     }
 
     @ExceptionHandler(BadCredentialsException.class)
-    ProblemDetail badCredentials(BadCredentialsException e) {
+    ProblemDetail badCredentials(BadCredentialsException unused) {
         // Must be byte-identical for unknown user and wrong password.
         return ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, "Invalid username or password");
     }
