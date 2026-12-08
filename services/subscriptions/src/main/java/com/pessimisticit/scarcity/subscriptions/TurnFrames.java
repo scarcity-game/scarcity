@@ -20,8 +20,8 @@ final class TurnFrames {
 
     /** Caller holds the area's monitor ({@code versions} is the area's map). */
     static List<TextMessage> of(ObjectMapper json, String area, JsonNode activeEntity, Map<String, Long> versions,
-            Client c) {
-        if (activeEntity == null || !controls(activeEntity.path("controller"), c)) {
+            Client client) {
+        if (activeEntity == null || !controls(activeEntity.path("controller"), client)) {
             return List.of();
         }
         String entity = activeEntity.path("entity").asText();
