@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.BitSet;
 import java.util.Deque;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * Where a disc of a given clearance can go in a set of open cells, on any {@link CellGraph}
@@ -79,10 +80,10 @@ final class Navigation {
     boolean joined(int a, int b) {
         Position from = graph.centroid(a);
         Position to = graph.centroid(b);
-        boolean[] near = {false};
+        final AtomicBoolean near = new AtomicBoolean(false);
         walls.near(Math.min(from.x(), to.x()), Math.min(from.y(), to.y()), Math.max(from.x(), to.x()),
-                Math.max(from.y(), to.y()), need, i -> near[0] = near[0] || distance(from, to, walls.polygon(i)) < need);
-        return !near[0];
+                Math.max(from.y(), to.y()), need, i -> { if (near.get()) return; near.set(distance(from, to, walls.polygon(i)) < need); });
+        return !near.get();
     }
 
     /** From the segment {@code from}-{@code to} to a convex polygon outside it. */
