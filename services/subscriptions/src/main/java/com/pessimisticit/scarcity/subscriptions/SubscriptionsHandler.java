@@ -98,91 +98,91 @@ public class SubscriptionsHandler extends TextWebSocketHandler {
         }
     }
 
-    private void authenticate(Client c, JsonNode frame) {
+private void authenticate(Client client, JsonNode frame) {
         JsonNode t = frame.get("token");
         if (t == null || !t.isTextual() || t.asText().isEmpty()) {
-            c.close(Client.CLOSE_UNAUTHORIZED, "invalid token");
+            client.close(Client.CLOSE_UNAUTHORIZED, "invalid token");
             return;
         }
         Jwt jwt;
         try {
             jwt = jwtDecoder.decode(t.asText());
         } catch (JwtException | IllegalArgumentException e) {
-            LOG.debug("rejected token for {}: {}", c.id(), e.toString());
-            c.close(Client.CLOSE_UNAUTHORIZED, "invalid token");
+            LOG.debug("rejected token for {}: {}", client.id(), e.toString());
+            client.close(Client.CLOSE_UNAUTHORIZED, "invalid token");
             return;
         }
         Instant exp = jwt.getExpiresAt();
         // The decoder tolerates 60 s of clock skew; this service doesn't.
         if (exp == null || !exp.isAfter(Instant.now()) || jwt.getSubject() == null) {
-            c.close(Client.CLOSE_UNAUTHORIZED, "invalid token");
+            client.close(Client.CLOSE_UNAUTHORIZED, "invalid token");
             return;
         }
-        c.user = jwt.getSubject();
-        c.username = jwt.getClaimAsString("username");
-        c.service = "service".equals(jwt.getClaimAsString("kind"));
-        c.token = t.asText();
-        c.authed = true;
-        c.expiryTimer = scheduler.schedule(() -> c.close(Client.CLOSE_UNAUTHORIZED, "token expired"), exp);
+        client.user = jwt.getSubject();
+        client.username = jwt.getClaimAsString("username");
+        client.service = "service".equals(jwt.getClaimAsString("kind"));
+        client.token = t.asText();
+        client.authed = true;
+        client.expiryTimer = scheduler.schedule(() -> client.close(Client.CLOSE_UNAUTHORIZED, "token expired"), exp);
         ObjectNode ready = json.createObjectNode();
         ready.put("type", "ready");
-        ready.put("user", c.user);
-        ready.put("username", c.username);
-        c.send(text(ready.toString()));
+        ready.put("user", client.user);
+        ready.put("username", client.username);
+        client.send(text(ready.toString()));
     }
 
-    private void subscribe(Client c, JsonNode frame) {
+private void subscribe(Client client, JsonNode frame) {
         if (frame.path("turns").asBoolean(false)) {
-            if (c.area != null) {
-                error(c, "the turn feed needs a socket with no area");
+            if (client.area != null) {
+                error(client, "the turn feed needs a socket with no area");
                 return;
             }
-            turnFeed.subscribe(c);
+            turnFeed.subscribe(client);
             return;
         }
-        String area = areaOf(c, frame);
+        String area = areaOf(client, frame);
         if (area == null) {
             return;
         }
-        if (c.area != null && !c.area.equals(area)) {
-            error(c, "not this socket's area");
+        if (client.area != null && !client.area.equals(area)) {
+            error(client, "not this socket's area");
             return;
         }
         try {
-            areaRegistry.subscribe(c, area);
+            areaRegistry.subscribe(client, area);
         } catch (WorldClient.WorldException e) {
             switch (e.status()) {
-                case 404 -> error(c, "unknown area");
-                case 401 -> c.close(Client.CLOSE_UNAUTHORIZED, "token rejected");
-                default -> error(c, "could not load area: world answered " + e.status());
+                case 404 -> error(client, "unknown area");
+                case 401 -> client.close(Client.CLOSE_UNAUTHORIZED, "token rejected");
+                default -> error(client, "could not load area: world answered " + e.status());
             }
         } catch (RestClientException e) {
-            LOG.warn("world unreachable while subscribing {} to {}: {}", c.id(), area, e.toString());
-            error(c, "could not load area: world unavailable");
+            LOG.warn("world unreachable while subscribing {} to {}: {}", client.id(), area, e.toString());
+            error(client, "could not load area: world unavailable");
         }
     }
 
-    private void unsubscribe(Client c, JsonNode frame) {
+private void unsubscribe(Client client, JsonNode frame) {
         if (frame.path("turns").asBoolean(false)) {
-            turnFeed.unsubscribe(c);
+            turnFeed.unsubscribe(client);
             return;
         }
-        String area = areaOf(c, frame);
+        String area = areaOf(client, frame);
         if (area == null) {
             return;
         }
-        areaRegistry.unsubscribe(c, area);
+        areaRegistry.unsubscribe(client, area);
         ObjectNode out = json.createObjectNode();
         out.put("type", "unsubscribed");
         out.put("area", area);
-        c.send(text(out.toString()));
+        client.send(text(out.toString()));
     }
 
     /** The frame's area id if it is a well-formed {@code area:...} id; else an error is sent and null returned. */
-    private String areaOf(Client c, JsonNode frame) {
+private String areaOf(Client client, JsonNode frame) {
         JsonNode a = frame.get("area");
         if (a == null || !a.isTextual() || !Ids.isValid(a.asText()) || Ids.kindOf(a.asText()) != ResourceKind.AREA) {
-            error(c, "invalid area id");
+            error(client, "invalid area id");
             return null;
         }
         return a.asText();
@@ -213,14 +213,14 @@ public class SubscriptionsHandler extends TextWebSocketHandler {
         }
     }
 
-    private void error(Client c, String message) {
+private void error(Client client, String message) {
         ObjectNode out = json.createObjectNode();
         out.put("type", "error");
         out.put("message", message);
-        c.send(text(out.toString()));
+        client.send(text(out.toString()));
     }
 
-    private static TextMessage text(String s) {
-        return new TextMessage(s);
+private static TextMessage text(String message) {
+        return new TextMessage(message);
     }
 }
