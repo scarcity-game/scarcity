@@ -58,19 +58,19 @@ class RoomsTest {
         List<Entity> starters = List.of(TestArea.pillar(), TestArea.orbiter(), TestArea.mouse(0),
                 TestArea.mouse(1), TestArea.mouse(2));
         for (Entity entity : starters) {
-            Position p = entity.position();
-            double r = entity.radius() == null ? 0.0 : entity.radius();
-            assertThat(p.x() - r).as(entity.prototype()).isGreaterThanOrEqualTo(0.0);
-            assertThat(p.y() - r).isGreaterThanOrEqualTo(0.0);
-            assertThat(p.x() + r).isLessThanOrEqualTo(10.0);
-            assertThat(p.y() + r).isLessThanOrEqualTo(8.0);
+            Position position = entity.position();
+            double radius = entity.radius() == null ? 0.0 : entity.radius();
+            assertThat(position.x() - radius).as(entity.prototype()).isGreaterThanOrEqualTo(0.0);
+            assertThat(position.y() - radius).isGreaterThanOrEqualTo(0.0);
+            assertThat(position.x() + radius).isLessThanOrEqualTo(10.0);
+            assertThat(position.y() + radius).isLessThanOrEqualTo(8.0);
         }
     }
 
     private static boolean covered(List<Entity> walls, double x, double y) {
         return walls.stream().anyMatch(w -> {
-            List<Position> p = w.polygon();
-            return x >= p.get(0).x() && x <= p.get(1).x() && y >= p.get(0).y() && y <= p.get(2).y();
+            List<Position> polygon = w.polygon();
+            return x >= polygon.get(0).x() && x <= polygon.get(1).x() && y >= polygon.get(0).y() && y <= polygon.get(2).y();
         });
     }
 }
