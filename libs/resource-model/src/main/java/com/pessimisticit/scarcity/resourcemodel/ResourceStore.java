@@ -29,36 +29,36 @@ public interface ResourceStore {
      * Resources of {@code type} whose state has {@code state->>key = value} for every filter entry.
      * Ordered by creation. {@code size} must be 1..{@value #MAX_SIZE}, {@code page} >= 0.
      */
-    default Page<Resource> list(ResourceKind type, Map<String, String> filter, int page, int size) {
-        return list(type, null, filter, page, size);
+    default Page<Resource> find(ResourceKind type, Map<String, String> filter, int page, int size) {
+        return find(type, null, filter, page, size);
     }
 
     /**
-     * As {@link #list(ResourceKind, Map, int, int)}, limited to resources inside the game {@code gameId}
+     * As {@link #find(ResourceKind, Map, int, int)}, limited to resources inside the game {@code gameId}
      * (null: all games): the game itself, its areas, their entities. One query.
      * Throws IllegalArgumentException if {@code gameId} is not a well-formed game id; an unknown game
      * gives an empty page.
      */
-    default Page<Resource> list(ResourceKind type, String gameId, Map<String, String> filter, int page, int size) {
-        return list(type, gameId, filter, List.of(), page, size);
+    default Page<Resource> find(ResourceKind type, String gameId, Map<String, String> filter, int page, int size) {
+        return find(type, gameId, filter, List.of(), page, size);
     }
 
     /**
-     * As {@link #list(ResourceKind, String, Map, int, int)}, and also only resources whose state has each key
+     * As {@link #find(ResourceKind, String, Map, int, int)}, and also only resources whose state has each key
      * in {@code has} as a top-level key with a non-null value (presence filter). Keys are checked like filter
      * keys (IllegalArgumentException).
      */
-    default Page<Resource> list(ResourceKind type, String gameId, Map<String, String> filter, List<String> has,
+    default Page<Resource> find(ResourceKind type, String gameId, Map<String, String> filter, List<String> has,
             int page, int size) {
-        return list(type, gameId, null, filter, has, page, size);
+        return find(type, gameId, null, filter, has, page, size);
     }
 
     /**
-     * As {@link #list(ResourceKind, String, Map, List, int, int)}, and also only the resource holding
+     * As {@link #find(ResourceKind, String, Map, List, int, int)}, and also only the resource holding
      * {@code childId} among its children (null: any), so at most one. IllegalArgumentException if
      * {@code childId} is not a well-formed id; an unknown one gives an empty page.
      */
-    Page<Resource> list(ResourceKind type, String gameId, String childId, Map<String, String> filter,
+    Page<Resource> find(ResourceKind type, String gameId, String childId, Map<String, String> filter,
             List<String> has, int page, int size);
 
     /** Direct children of {@code parentId}, optionally of one type. Empty page if none (or no parent). */

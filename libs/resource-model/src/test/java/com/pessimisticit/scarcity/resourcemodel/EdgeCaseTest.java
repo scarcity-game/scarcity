@@ -88,12 +88,12 @@ class EdgeCaseTest extends AbstractDbTest {
     void hostileFilterKeysAndValues() {
         String g = create(resource(ResourceKind.GAME, "x"), null);
         for (String key : new String[] {"a'b", "a b", "a;b", "", "x".repeat(65), "a\"b", "k\u0000", "日"}) {
-            assertThatThrownBy(() -> store.list(ResourceKind.GAME, Map.of(key, "v"), 0, 10))
+            assertThatThrownBy(() -> store.find(ResourceKind.GAME, Map.of(key, "v"), 0, 10))
                     .isInstanceOf(IllegalArgumentException.class);
         }
         for (String val : new String[] {"' OR '1'='1", "x'; DROP TABLE resources;--", "\\", "%", "_", "x\u0000"}) {
             try {
-                assertThat(store.list(ResourceKind.GAME, Map.of("name", val), 0, 10).items()
+                assertThat(store.find(ResourceKind.GAME, Map.of("name", val), 0, 10).items()
                         .stream().anyMatch(resource -> resource.id().equals(g))).isFalse();
             } catch (DataAccessException e) {
                 // NUL char rejected by Postgres is acceptable; table must still exist
