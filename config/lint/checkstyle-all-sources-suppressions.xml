@@ -304,7 +304,6 @@
   <suppress files="libs[\\/]world\-model[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]model[\\/]rules[\\/]StepTest\.java$" checks="LocalVariableName"/>
   <suppress files="libs[\\/]world\-model[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]model[\\/]rules[\\/]StepTest\.java$" checks="ParameterName"/>
   <suppress files="libs[\\/]world\-model[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]model[\\/]rules[\\/]TestArea\.java$" checks="LocalVariableName"/>
-  <suppress files="libs[\\/]world\-seed[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]seed[\\/]Rooms\.java$" checks="LocalVariableName"/>
   <suppress files="libs[\\/]world\-seed[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]seed[\\/]WorldIds\.java$" checks="ParameterName"/>
   <suppress files="libs[\\/]world\-seed[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]seed[\\/]ArenaGameTest\.java$" checks="LocalVariableName"/>
   <suppress files="libs[\\/]world\-seed[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]seed[\\/]DiveMakeTest\.java$" checks="LocalVariableName"/>
