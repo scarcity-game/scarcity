@@ -24,9 +24,9 @@ class IntentApiTest extends WorldTest {
     void anIntentAdvancesTheAreaAndReturnsItsTimeSeqAndTheEntityVersion() throws Exception {
         insertHero();
         double ok = intentCount("ok");
-        HttpResponse<String> r = postIntent(waitIntent(HERO, 1.0), TestSupport.validToken());
-        assertThat(r.statusCode()).as(r.body()).isEqualTo(200);
-        JsonNode body = json(r);
+        HttpResponse<String> response = postIntent(waitIntent(HERO, 1.0), TestSupport.validToken());
+        assertThat(response.statusCode()).as(response.body()).isEqualTo(200);
+        JsonNode body = json(response);
         assertThat(body.path("area").asText()).isEqualTo(WorldIds.AREA);
         // The orbiter is controlled, idle and pending: it is up at once.
         assertThat(body.path("time").asDouble()).isEqualTo(0.0);
@@ -114,10 +114,10 @@ class IntentApiTest extends WorldTest {
         };
         ExecutorService pool = Executors.newFixedThreadPool(2);
         try {
-            Future<Integer> a = pool.submit(post);
-            Future<Integer> b = pool.submit(post);
+            Future<Integer> futureA = pool.submit(post);
+            Future<Integer> futureB = pool.submit(post);
             go.countDown();
-            assertThat(List.of(a.get(), b.get())).containsExactlyInAnyOrder(200, 409);
+            assertThat(List.of(futureA.get(), futureB.get())).containsExactlyInAnyOrder(200, 409);
         } finally {
             pool.shutdownNow();
         }
@@ -152,7 +152,7 @@ class IntentApiTest extends WorldTest {
     }
 
     private double intentCount(String outcome) {
-        var c = meters.find("world.intents").tag("outcome", outcome).counter();
-        return c == null ? 0 : c.count();
+        var counter = meters.find("world.intents").tag("outcome", outcome).counter();
+        return counter == null ? 0 : counter.count();
     }
 }
