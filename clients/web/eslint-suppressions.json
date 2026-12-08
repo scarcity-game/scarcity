@@ -193,11 +193,6 @@
       "count": 10
     }
   },
-  "src/components/viewport.ts": {
-    "id-length": {
-      "count": 1
-    }
-  },
   "src/format/units.ts": {
     "func-style": {
       "count": 1
