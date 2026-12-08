@@ -72,8 +72,8 @@ public final class CredentialsPolicy {
         return errors;
     }
 
-    static int utf8Length(String s) {
-        return s.getBytes(StandardCharsets.UTF_8).length;
+    static int utf8Length(String str) {
+        return str.getBytes(StandardCharsets.UTF_8).length;
     }
 
     /** True if bcrypt can hash this password without truncation (and without throwing). */
