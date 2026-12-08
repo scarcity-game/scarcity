@@ -93,7 +93,7 @@ public final class RoomsAndCorridors implements Generator {
         Rooms drawn = rooms(graph, chance);
         BitSet open = drawn.open();
         BitSet region = wideEnough(graph, need) ? open : Passages.widen(graph, open, need);
-        List<Room> rooms = drawn.rooms().stream().filter(r -> region.get(r.centre())).toList();
+        List<Room> rooms = drawn.rooms().stream().filter(room -> region.get(room.centre())).toList();
         if (rooms.size() < 2) {
             throw new IllegalStateException("rooms: " + rooms.size() + " room(s) a disc of " + need
                     + " m can reach; the cells are too small for " + settings);
@@ -164,7 +164,7 @@ public final class RoomsAndCorridors implements Generator {
                     chance.bernoulli(0.5));
         }
         Connectivity.connect(graph, open, rooms.getFirst().centre());
-        return new Rooms(open, rooms.stream().filter(r -> open.get(r.centre())).toList());
+        return new Rooms(open, rooms.stream().filter(room -> open.get(room.centre())).toList());
     }
 
     /** A room: drawn until it touches no open cell, or null after {@code attempts}. */
@@ -203,8 +203,8 @@ public final class RoomsAndCorridors implements Generator {
         return centre < 0 ? null : new Room(in.stream().boxed().toList(), centre);
     }
 
-    private static boolean within(Position p, double x0, double y0, double x1, double y1) {
-        return p.x() >= x0 && p.x() <= x1 && p.y() >= y0 && p.y() <= y1;
+    private static boolean within(Position position, double x0, double y0, double x1, double y1) {
+        return position.x() >= x0 && position.x() <= x1 && position.y() >= y0 && position.y() <= y1;
     }
 
     /** The cell of {@code in} nearest {@code middle} all of whose neighbours are in it; -1 if none is. */
@@ -232,25 +232,25 @@ public final class RoomsAndCorridors implements Generator {
     }
 
     /** Opens the cells within half a cell of the L from {@code a} to {@code b}. */
-    private static void corridor(CellGraph graph, BitSet open, int a, int b, boolean alongXFirst) {
-        Position from = graph.centroid(a);
-        Position to = graph.centroid(b);
-        Position bend = alongXFirst ? new Position(to.x(), from.y()) : new Position(from.x(), to.y());
+    private static void corridor(CellGraph graph, BitSet open, int from, int to, boolean alongXFirst) {
+        Position fromPos = graph.centroid(from);
+        Position toPos = graph.centroid(to);
+        Position bend = alongXFirst ? new Position(toPos.x(), fromPos.y()) : new Position(fromPos.x(), toPos.y());
         double half = graph.minEdge() / 2;
         for (int c = 0; c < graph.size(); c++) {
             Position p = graph.centroid(c);
-            if (!graph.onBorder(c) && (near(p, from, bend, half) || near(p, bend, to, half))) {
+            if (!graph.onBorder(c) && (near(p, fromPos, bend, half) || near(p, bend, toPos, half))) {
                 open.set(c);
             }
         }
     }
 
     /** Whether {@code p} is less than {@code half} from the segment {@code ab}. */
-    private static boolean near(Position p, Position a, Position b, double half) {
-        double ex = b.x() - a.x();
-        double ey = b.y() - a.y();
+    private static boolean near(Position position, Position fromPos, Position toPos, double half) {
+        double ex = toPos.x() - fromPos.x();
+        double ey = toPos.y() - fromPos.y();
         double len2 = ex * ex + ey * ey;
-        double s = len2 == 0.0 ? 0.0 : Math.clamp(((p.x() - a.x()) * ex + (p.y() - a.y()) * ey) / len2, 0.0, 1.0);
-        return Math.hypot(p.x() - (a.x() + s * ex), p.y() - (a.y() + s * ey)) < half;
+        double s = len2 == 0.0 ? 0.0 : Math.clamp(((position.x() - fromPos.x()) * ex + (position.y() - fromPos.y()) * ey) / len2, 0.0, 1.0);
+        return Math.hypot(position.x() - (fromPos.x() + s * ex), position.y() - (fromPos.y() + s * ey)) < half;
     }
 }
