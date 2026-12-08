@@ -1,10 +1,10 @@
 package com.pessimisticit.scarcity.subscriptions;
 
+import com.pessimisticit.scarcity.resourcemodel.ChangeSubscriber;
 import org.springframework.boot.health.contributor.Health;
 import org.springframework.boot.health.contributor.HealthIndicator;
 import org.springframework.stereotype.Component;
 
-import com.pessimisticit.scarcity.resourcemodel.ChangeSubscriber;
 
 /**
  * UP while the LISTEN connection is open (readiness group member {@code changeListener}).
