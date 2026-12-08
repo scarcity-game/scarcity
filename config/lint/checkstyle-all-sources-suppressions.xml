@@ -74,7 +74,6 @@
   <suppress files="libs[\\/]combat[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]combat[\\/]ScriptedRandom\.java$" checks="ParameterName"/>
   <suppress files="libs[\\/]combat[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]combat[\\/]StrikeTest\.java$" checks="ParameterName"/>
   <suppress files="libs[\\/]observability[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]observability[\\/]SpanAnswer\.java$" checks="ParameterName"/>
-  <suppress files="libs[\\/]pathfinding[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]pathfinding[\\/]Buckets\.java$" checks="ParameterName"/>
   <suppress files="libs[\\/]pathfinding[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]pathfinding[\\/]Corners\.java$" checks="PatternVariableName"/>
   <suppress files="libs[\\/]pathfinding[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]pathfinding[\\/]Erosion\.java$" checks="LocalVariableName"/>
   <suppress files="libs[\\/]pathfinding[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]pathfinding[\\/]Erosion\.java$" checks="ParameterName"/>

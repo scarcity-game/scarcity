@@ -80,11 +80,11 @@ final class Buckets {
         return (int) Math.clamp(Math.floor((y - minY) / size), 0, rows - 1);
     }
 
-    /** The polygons whose bounding boxes touch the bucket {@code p} falls in, ascending. */
-    int[] near(Position p) {
+    /** The polygons whose bounding boxes touch the bucket {@code position} falls in, ascending. */
+    int[] near(Position position) {
         if (buckets.length == 0) {
             return NONE;
         }
-        return buckets[row(p.y()) * cols + col(p.x())];
+        return buckets[row(position.y()) * cols + col(position.x())];
     }
 }
