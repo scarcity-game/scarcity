@@ -80,8 +80,8 @@ public final class AreaRepository {
 
     private SortedMap<String, List<Item>> items(String areaId) {
         SortedMap<String, List<Item>> items = new TreeMap<>();
-        resourceStore.inArea(areaId, ResourceKind.ITEM).forEach((holder, list) ->
-                items.put(holder, list.stream().map(resource -> ((Item) resource).<Item>withChildren(null)).toList()));
+        resourceStore.inArea(areaId, ResourceKind.ITEM).forEach((holder, itemList) ->
+                items.put(holder, itemList.stream().map(resource -> ((Item) resource).<Item>withChildren(null)).toList()));
         return items;
     }
 
