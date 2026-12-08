@@ -20,11 +20,11 @@ import org.springframework.stereotype.Component;
 public class Stairway {
 
     private Situation situation;
-    private Optional<Stairs> lastStairs;
-    private Optional<List<Position>> lastRoute;
+    private Stairs lastStairs;
+    private List<Position> lastRoute;
 
     public Stairway() {
-        this.lastStairs = Optional.empty();
+        this.lastStairs = null;
     }
 
     /** The nearest stairs down in the turn's area, if it has any. */
@@ -34,11 +34,12 @@ public class Stairway {
             lastStairs = turn.areaView().entities().values().stream()
                     .filter(entity -> entity instanceof Stairs downStairs && downStairs.leadsDown())
                     .map(Stairs.class::cast)
-                    .min(Comparator.comparingDouble(downStairs -> downStairs.position().distanceTo(self.position())));
+                    .min(Comparator.comparingDouble(downStairs -> downStairs.position().distanceTo(self.position())))
+                    .orElse(null);
             lastRoute = null;
             situation = turn;
         }
-        return lastStairs;
+        return Optional.ofNullable(lastStairs);
     }
 
     /**
@@ -50,9 +51,9 @@ public class Stairway {
     public synchronized Optional<List<Position>> route(Situation turn) {
         Optional<Stairs> stairs = down(turn);
         if (lastRoute == null) {
-            lastRoute = stairs.flatMap(downStairs -> plan(turn, downStairs.position()));
+            lastRoute = stairs.flatMap(downStairs -> plan(turn, downStairs.position())).orElse(null);
         }
-        return lastRoute;
+        return Optional.ofNullable(lastRoute);
     }
 
     private static Optional<List<Position>> plan(Situation turn, Position to) {
