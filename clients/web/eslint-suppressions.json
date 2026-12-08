@@ -982,11 +982,6 @@
       "count": 3
     }
   },
-  "src/views/RegisterView.test.tsx": {
-    "id-length": {
-      "count": 1
-    }
-  },
   "src/views/RegisterView.tsx": {
     "func-style": {
       "count": 1

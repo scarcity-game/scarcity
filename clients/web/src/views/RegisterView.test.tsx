@@ -18,7 +18,7 @@ describe('register', () => {
 
     expect(await screen.findByText(/Welcome, alice\./)).toBeInTheDocument();
     expect(currentLocation()).toBe('/');
-    expect(api.requests.map((r) => `${r.method} ${r.path}`)).toEqual([
+    expect(api.requests.map((entry) => `${entry.method} ${entry.path}`)).toEqual([
       'POST /api/auth/register',
       'POST /api/auth/login',
       'GET /api/auth/me',
