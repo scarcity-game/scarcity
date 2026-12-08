@@ -172,8 +172,8 @@ export class AreaSync {
   checksum(): string {
     const ids = [this.areaId, ...this.descendantsOf(this.areaId)];
     const versions = ids.flatMap((id) => {
-      const r = this.store.get(id);
-      return r ? [[id, r.version] as const] : [];
+      const entry = this.store.get(id);
+      return entry ? [[id, entry.version] as const] : [];
     });
     return checksumHex(versionChecksum(versions));
   }

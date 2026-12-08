@@ -364,11 +364,6 @@
       "count": 1
     }
   },
-  "src/resources/sync.ts": {
-    "id-length": {
-      "count": 1
-    }
-  },
   "src/sprites/Sprite.test.tsx": {
     "id-length": {
       "count": 9
