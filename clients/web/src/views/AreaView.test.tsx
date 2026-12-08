@@ -109,8 +109,8 @@ type Api = ReturnType<typeof mockWorld>;
 
 /** Every request to a path starting with `prefix` carried the session's token. */
 function expectAuthorized(api: Api, prefix: string) {
-  for (const r of api.requests.filter((r) => r.path.startsWith(prefix))) {
-    expect(r.headers.get('Authorization')).toBe('Bearer jwt-alice');
+  for (const entry of api.requests.filter((entry) => entry.path.startsWith(prefix))) {
+    expect(entry.headers.get('Authorization')).toBe('Bearer jwt-alice');
   }
 }
 
@@ -258,7 +258,7 @@ describe('games and game views', () => {
     const api = mockWorld();
     renderAt(`/games/${enc(GAME)}/areas/${enc(AREA)}`);
     expect(await screen.findByRole('heading', { level: 1, name: 'Test room' })).toBeInTheDocument();
-    expect(api.requests.some((r) => r.path.includes('game%3Agame'))).toBe(false);
+    expect(api.requests.some((entry) => entry.path.includes('game%3Agame'))).toBe(false);
     expect(StubWebSocket.last.url.endsWith(`/ws?area=${AREA}`)).toBe(true);
   });
 
@@ -266,14 +266,14 @@ describe('games and game views', () => {
     const api = mockWorld();
     renderAt(`/games/${enc(AREA)}`);
     expect(await screen.findByRole('heading', { level: 1, name: 'Not found' })).toBeInTheDocument();
-    expect(api.requests.filter((r) => r.path.startsWith('/api/world'))).toHaveLength(0);
+    expect(api.requests.filter((entry) => entry.path.startsWith('/api/world'))).toHaveLength(0);
   });
 
   it('shows not-found for an area segment with the wrong prefix', async () => {
     const api = mockWorld();
     renderAt(`/games/${enc(GAME)}/areas/${enc(GAME)}`);
     expect(await screen.findByRole('heading', { level: 1, name: 'Not found' })).toBeInTheDocument();
-    expect(api.requests.filter((r) => r.path.startsWith('/api/world'))).toHaveLength(0);
+    expect(api.requests.filter((entry) => entry.path.startsWith('/api/world'))).toHaveLength(0);
   });
 
   it('shows the log, reads new entries when the socket goes live, highlights the entity and stops on close', async () => {
@@ -320,7 +320,7 @@ async function expectHoverRingsEntity(container: HTMLElement, logPanel: HTMLElem
 /** Closing the view stops the polling. */
 async function expectPollingStopsOnClose(api: Api, unmount: () => void) {
   unmount();
-  const logRequests = () => api.requests.filter((r) => r.path.startsWith('/api/world/log')).length;
+  const logRequests = () => api.requests.filter((entry) => entry.path.startsWith('/api/world/log')).length;
   const count = logRequests();
   await new Promise((resolve) => setTimeout(resolve, 1300));
   expect(logRequests()).toBe(count);

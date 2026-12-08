@@ -882,9 +882,6 @@
   "src/views/AreaView.test.tsx": {
     "func-style": {
       "count": 7
-    },
-    "id-length": {
-      "count": 6
     }
   },
   "src/views/AreaView.tsx": {
