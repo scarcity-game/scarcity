@@ -55,12 +55,12 @@ final class Funnel {
         return out;
     }
 
-    private static Portal portal(Erosion.Opening o) {
-        double clearance = o.clearance();
-        Position left = o.left();
-        Position right = o.right();
-        return new Portal(left, right, bend(left, o.leftCorner(), 1, clearance),
-                bend(right, o.rightCorner(), -1, clearance));
+    private static Portal portal(Erosion.Opening opening) {
+        double clearance = opening.clearance();
+        Position left = opening.left();
+        Position right = opening.right();
+        return new Portal(left, right, bend(left, opening.leftCorner(), 1, clearance),
+                bend(right, opening.rightCorner(), -1, clearance));
     }
 
     private static Bend bend(Position at, Position corner, int side, double clearance) {
