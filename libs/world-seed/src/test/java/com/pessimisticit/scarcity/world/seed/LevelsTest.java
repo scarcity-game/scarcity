@@ -56,13 +56,13 @@ class LevelsTest {
 
     @Test
     void aLevelIsAFunctionOfItsDraws() {
-        Levels.Level a = Levels.make(3, new SplittableRandom(7));
-        Levels.Level b = Levels.make(3, new SplittableRandom(7));
+        Levels.Level first = Levels.make(3, new SplittableRandom(7));
+        Levels.Level second = Levels.make(3, new SplittableRandom(7));
 
-        assertThat(a.walls()).usingRecursiveFieldByFieldElementComparator().isEqualTo(b.walls());
-        assertThat(a.up()).isEqualTo(b.up());
-        assertThat(a.mouse()).isEqualTo(b.mouse());
-        assertThat(a.material()).isEqualTo(b.material());
+        assertThat(first.walls()).usingRecursiveFieldByFieldElementComparator().isEqualTo(second.walls());
+        assertThat(first.up()).isEqualTo(second.up());
+        assertThat(first.mouse()).isEqualTo(second.mouse());
+        assertThat(first.material()).isEqualTo(second.material());
     }
 
     @Test
@@ -186,9 +186,9 @@ class LevelsTest {
     private static double area(List<Position> v) {
         double twice = 0.0;
         for (int i = 0; i < v.size(); i++) {
-            Position a = v.get(i);
-            Position b = v.get((i + 1) % v.size());
-            twice += a.x() * b.y() - b.x() * a.y();
+            Position current = v.get(i);
+            Position next = v.get((i + 1) % v.size());
+            twice += current.x() * next.y() - next.x() * current.y();
         }
         return twice / 2.0;
     }
@@ -198,13 +198,13 @@ class LevelsTest {
         boolean inside = true;
         double nearest = Double.POSITIVE_INFINITY;
         for (int i = 0; i < v.size(); i++) {
-            Position a = v.get(i);
-            Position b = v.get((i + 1) % v.size());
-            double ex = b.x() - a.x();
-            double ey = b.y() - a.y();
-            inside &= ex * (p.y() - a.y()) - ey * (p.x() - a.x()) >= 0.0;
-            double s = Math.clamp(((p.x() - a.x()) * ex + (p.y() - a.y()) * ey) / (ex * ex + ey * ey), 0.0, 1.0);
-            nearest = Math.min(nearest, Math.hypot(p.x() - a.x() - s * ex, p.y() - a.y() - s * ey));
+            Position current = v.get(i);
+            Position next = v.get((i + 1) % v.size());
+            double ex = next.x() - current.x();
+            double ey = next.y() - current.y();
+            inside &= ex * (p.y() - current.y()) - ey * (p.x() - current.x()) >= 0.0;
+            double tParam = Math.clamp(((p.x() - current.x()) * ex + (p.y() - current.y()) * ey) / (ex * ex + ey * ey), 0.0, 1.0);
+            nearest = Math.min(nearest, Math.hypot(p.x() - current.x() - tParam * ex, p.y() - current.y() - tParam * ey));
         }
         return inside ? 0.0 : nearest;
     }
