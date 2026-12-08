@@ -44,9 +44,6 @@
     }
   },
   "src/api/client.ts": {
-    "id-denylist": {
-      "count": 2
-    },
     "no-restricted-syntax": {
       "count": 1
     }
