@@ -69,7 +69,7 @@ final class Chambers {
             neighbours.get(pair.a()).add(pair.b());
             neighbours.get(pair.b()).add(pair.a());
         }
-        neighbours.forEach(list -> list.sort(Comparator.naturalOrder()));
+        neighbours.forEach(chamberNeighbours -> chamberNeighbours.sort(Comparator.naturalOrder()));
     }
 
     /** How many chambers there are. */
