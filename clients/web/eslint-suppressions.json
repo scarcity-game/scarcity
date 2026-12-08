@@ -533,11 +533,6 @@
       "count": 1
     }
   },
-  "src/sprites/stain.test.ts": {
-    "id-length": {
-      "count": 4
-    }
-  },
   "src/sprites/stain.ts": {
     "id-length": {
       "count": 8
