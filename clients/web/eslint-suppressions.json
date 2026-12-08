@@ -808,9 +808,6 @@
   "src/views/AreaListView.test.tsx": {
     "func-style": {
       "count": 5
-    },
-    "id-length": {
-      "count": 3
     }
   },
   "src/views/AreaView.animation.test.tsx": {
