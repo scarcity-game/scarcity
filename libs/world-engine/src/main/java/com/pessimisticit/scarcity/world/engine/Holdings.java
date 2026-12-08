@@ -44,8 +44,8 @@ final class Holdings {
         this.created = new LinkedHashSet<>();
         this.destroyed = new HashSet<>();
         this.holdersChanged = new HashSet<>();
-        snapshot.forEach((holder, list) -> {
-            for (Item item : list) {
+        snapshot.forEach((holder, holderItems) -> {
+            for (Item item : holderItems) {
                 items.put(item.id(), item);
                 versions.put(item.id(), item.version());
                 hold(holder, item.id());
@@ -147,7 +147,7 @@ final class Holdings {
     /** Each stored item's holder as the snapshot had it, for the writes of destroyed ones. */
     static Map<String, String> holders(SortedMap<String, List<Item>> snapshot) {
         Map<String, String> out = new HashMap<>();
-        snapshot.forEach((holder, list) -> list.forEach(item -> out.put(item.id(), holder)));
+        snapshot.forEach((holder, holderItems) -> holderItems.forEach(item -> out.put(item.id(), holder)));
         return out;
     }
 }
