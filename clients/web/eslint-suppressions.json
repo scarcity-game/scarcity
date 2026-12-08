@@ -1042,10 +1042,5 @@
     "id-length": {
       "count": 2
     }
-  },
-  "vite.config.ts": {
-    "id-length": {
-      "count": 1
-    }
   }
 }
