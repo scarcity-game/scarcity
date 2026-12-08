@@ -47,9 +47,9 @@ describe('stateOf: from actionInProgress', () => {
 
 describe('stateOf: from the log', () => {
   it('shows acted-upon for the target of an effect, even while moving', () => {
-    const e = entity(doing('step'));
-    expect(stateOf(e, new Map([['entity:1', 'damage']]), ALL)).toBe('acted-upon');
-    expect(stateOf(e, new Map([['entity:2', 'damage']]), ALL)).toBe('moving');
+    const entry = entity(doing('step'));
+    expect(stateOf(entry, new Map([['entity:1', 'damage']]), ALL)).toBe('acted-upon');
+    expect(stateOf(entry, new Map([['entity:2', 'damage']]), ALL)).toBe('moving');
   });
 
   it('falls back to idle when the category lacks the state, then to static', () => {
@@ -164,12 +164,11 @@ describe('overlayPlacement', () => {
     expect(overlayPlacement({ symbol: 'overlay.hood', anchor: 'head', at: [0, 0] }, {})).toBeNull();
   });
 });
-
 describe('effectIcon', () => {
   it('picks the kind of the effect type, else the default kind', () => {
-    const m = { ...manifest, effects: { ...manifest.effects, types: { fireball: 'magic' } } };
-    expect(effectIcon(m, 'fireball').symbol).toBe('effect.magic');
-    expect(effectIcon(m, 'melee-attack').symbol).toBe('effect.physical');
+    const manifest2 = { ...manifest, effects: { ...manifest.effects, types: { fireball: 'magic' } } };
+    expect(effectIcon(manifest2, 'fireball').symbol).toBe('effect.magic');
+    expect(effectIcon(manifest2, 'melee-attack').symbol).toBe('effect.physical');
   });
 });
 
