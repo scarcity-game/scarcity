@@ -70,17 +70,17 @@ class TurnDispatchTest extends WorldTest {
     }
 
     @DynamicPropertySource
-    static void intelligence(DynamicPropertyRegistry r) {
+    static void intelligence(DynamicPropertyRegistry registry) {
         String base = "http://127.0.0.1:" + STUB.getAddress().getPort();
-        r.add("world.intelligence.services.orbital.base-url", () -> base);
-        r.add("world.intelligence.services.orbital.range", () -> "8.0");
-        r.add("world.intelligence.auth-url", () -> base);
-        r.add("world.intelligence.api-key", () -> "test-key");
-        r.add("world.intelligence.backoff", () -> "10ms");
-        r.add("world.intelligence.backoff-max", () -> "40ms");
-        r.add("world.intelligence.poll", () -> "50ms");
-        r.add("world.intelligence.timeout", () -> "2s");
-        r.add("world.intelligence.lease", () -> "5s");
+        registry.add("world.intelligence.services.orbital.base-url", () -> base);
+        registry.add("world.intelligence.services.orbital.range", () -> "8.0");
+        registry.add("world.intelligence.auth-url", () -> base);
+        registry.add("world.intelligence.api-key", () -> "test-key");
+        registry.add("world.intelligence.backoff", () -> "10ms");
+        registry.add("world.intelligence.backoff-max", () -> "40ms");
+        registry.add("world.intelligence.poll", () -> "50ms");
+        registry.add("world.intelligence.timeout", () -> "2s");
+        registry.add("world.intelligence.lease", () -> "5s");
     }
 
     @Autowired AreaRepository areaRepository;
@@ -135,7 +135,7 @@ class TurnDispatchTest extends WorldTest {
         assertThat(area().time()).isEqualTo(3.0);
         assertThat(area().version()).isEqualTo(version + 1);
         // The in-advance turns saw the orbiter as the advance had it: idle, at its own version.
-        assertThat(ASKED).extracting(a -> a.path("since").asDouble()).startsWith(0.0, 1.0, 2.0);
+        assertThat(ASKED).extracting(answer -> answer.path("since").asDouble()).startsWith(0.0, 1.0, 2.0);
     }
 
     @Test
@@ -187,7 +187,7 @@ class TurnDispatchTest extends WorldTest {
         insertHero();
         // Refreshing the queue writes it: the hero is up (its id is below the orbiter's), a user's
         // turn, so the commit clears the orbiter's row.
-        tx.executeWithoutResult(s -> areaAdvance.refreshQueue(WorldIds.AREA));
+        tx.executeWithoutResult(transaction -> areaAdvance.refreshQueue(WorldIds.AREA));
         assertThat(jdbc.queryForObject("SELECT count(*) FROM turn_outbox", Integer.class)).isZero();
     }
 
@@ -198,16 +198,15 @@ class TurnDispatchTest extends WorldTest {
         long version = area().version();
 
         // What the startup runner does for each area the seed created.
-        Boolean wrote = tx.execute(s -> areaAdvance.refreshQueue(WorldIds.AREA));
+        Boolean wrote = tx.execute(transaction -> areaAdvance.refreshQueue(WorldIds.AREA));
         assertThat(wrote).isFalse();
-
         assertThat(area().version()).as("the seeded queue is right, so nothing is written").isEqualTo(version);
         assertThat(jdbc.queryForObject("SELECT count(*) FROM turn_outbox WHERE entity = ?", Integer.class,
                 WorldIds.ORBITER)).isEqualTo(1);
     }
 
     private void offerTheOrbitersTurn() {
-        tx.executeWithoutResult(s -> areaRepository.offerTurn(WorldIds.AREA, area()));
+        tx.executeWithoutResult(transaction -> areaRepository.offerTurn(WorldIds.AREA, area()));
     }
 
     private int intents() {
