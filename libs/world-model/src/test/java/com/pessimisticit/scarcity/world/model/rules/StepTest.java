@@ -45,10 +45,10 @@ class StepTest {
         Actor self = TestArea.actor(ORBITER, TestArea.orbiter(), Map.of(PILLAR, TestArea.pillar()));
         BoundAction<?> step = CATALOGUE.start(step(8.0, 6.0), self);
         assertThat(step.duration(self.entity())).isEqualTo(4.0);
-        Applied a = step.apply(self);
-        assertThat(result(a).reached()).isTrue();
-        assertThat(result(a).stoppedAt()).isEqualTo(new Position(8.0, 6.0));
-        assertThat(a.entity().position()).isEqualTo(new Position(8.0, 6.0));
+        Applied applied = step.apply(self);
+        assertThat(result(applied).reached()).isTrue();
+        assertThat(result(applied).stoppedAt()).isEqualTo(new Position(8.0, 6.0));
+        assertThat(applied.entity().position()).isEqualTo(new Position(8.0, 6.0));
     }
 
     /** The room's east wall, from x 10 to 10.5. */
@@ -63,9 +63,9 @@ class StepTest {
 
     @Test
     void thePillarIsTouchedAtItsEdge() {
-        Contacts.Contact c = contact(TestArea.orbiter().withSpeed(1.0), 3.0, 4.0);
-        assertThat(c.other()).isEqualTo(PILLAR);
-        assertThat(c.time()).as("from x 8.0 to the edge at 5.5, at speed 1.0").isCloseTo(2.5, within(1e-12));
+        Contacts.Contact contact = contact(TestArea.orbiter().withSpeed(1.0), 3.0, 4.0);
+        assertThat(contact.other()).isEqualTo(PILLAR);
+        assertThat(contact.time()).as("from x 8.0 to the edge at 5.5, at speed 1.0").isCloseTo(2.5, within(1e-12));
     }
 
     @Test
@@ -73,8 +73,8 @@ class StepTest {
         Entity stairs = Stairs.down("stairs down")
                 .withPosition(new Position(7.0, 4.0));
         Actor self = TestArea.actor(ORBITER, withRadius(0.3), Map.of("entity:00000000-0000-4000-8000-0000000000aa", stairs));
-        Applied a = CATALOGUE.start(step(6.0, 4.0), self).apply(self);
-        assertThat(result(a).reached()).isTrue();
+        Applied applied = CATALOGUE.start(step(6.0, 4.0), self).apply(self);
+        assertThat(result(applied).reached()).isTrue();
     }
 
     @Test
@@ -84,9 +84,9 @@ class StepTest {
 
     @Test
     void theRoomsWallIsTouchedByAMoverWithARadiusAtItsEdge() {
-        Contacts.Contact c = contact(withRadius(0.5), 9.8, 4.0);
-        assertThat(c.other()).isEqualTo(EAST);
-        assertThat(c.time()).isCloseTo(3.0, within(1e-12));
+        Contacts.Contact contact = contact(withRadius(0.5), 9.8, 4.0);
+        assertThat(contact.other()).isEqualTo(EAST);
+        assertThat(contact.time()).isCloseTo(3.0, within(1e-12));
     }
 
     @Test
@@ -106,9 +106,9 @@ class StepTest {
 
     @Test
     void aWallStopsAMoverItsRadiusShortOfItsFace() {
-        Contacts.Contact c = wallContact(withRadius(0.3), 9.8, 4.0);
-        assertThat(c.other()).isEqualTo(TestArea.WALL);
-        assertThat(c.time()).as("from x 8.0 to 8.7, at speed 0.5").isCloseTo(1.4, within(1e-12));
+        Contacts.Contact contact = wallContact(withRadius(0.3), 9.8, 4.0);
+        assertThat(contact.other()).isEqualTo(TestArea.WALL);
+        assertThat(contact.time()).as("from x 8.0 to 8.7, at speed 0.5").isCloseTo(1.4, within(1e-12));
     }
 
     @Test
@@ -139,17 +139,17 @@ class StepTest {
 
     @Test
     void aMoverIgnoresItself() {
-        Applied a = run(withRadius(0.5), 8.0, 6.0);
-        assertThat(result(a).reached()).isTrue();
+        Applied applied = run(withRadius(0.5), 8.0, 6.0);
+        assertThat(result(applied).reached()).isTrue();
     }
 
     @Test
     void anInterruptedStepStaysWhereItIsAndSaysSo() {
         Entity halfway = TestArea.orbiter().withPosition(new Position(6.0, 4.0));
         Actor self = TestArea.actor(ORBITER, halfway, Map.of(PILLAR, TestArea.pillar()));
-        Applied a = CATALOGUE.start(step(4.0, 4.0), self).interrupt(self);
-        assertThat(a.entity().position()).isEqualTo(new Position(6.0, 4.0));
-        assertThat(WorldJson.toTree(a.result())).isEqualTo(TestArea.tree("""
+        Applied applied = CATALOGUE.start(step(4.0, 4.0), self).interrupt(self);
+        assertThat(applied.entity().position()).isEqualTo(new Position(6.0, 4.0));
+        assertThat(WorldJson.toTree(applied.result())).isEqualTo(TestArea.tree("""
                 {"to":{"x":4.0,"y":4.0},"reached":false,"stoppedAt":{"x":6.0,"y":4.0}}"""));
     }
 
@@ -183,9 +183,9 @@ class StepTest {
     @Test
     void aStepPastTheWallIsValidAndStopsAtIt() {
         // To x 10.5, beyond the east wall's face at x 10: valid, and the wall is met after 2 m.
-        Contacts.Contact c = contact(TestArea.orbiter(), 10.5, 4.0);
-        assertThat(c.other()).isEqualTo(EAST);
-        assertThat(c.time()).isCloseTo(4.0, within(1e-12));
+        Contacts.Contact contact = contact(TestArea.orbiter(), 10.5, 4.0);
+        assertThat(contact.other()).isEqualTo(EAST);
+        assertThat(contact.time()).isCloseTo(4.0, within(1e-12));
     }
 
     @Test
