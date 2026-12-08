@@ -203,11 +203,6 @@
       "count": 1
     }
   },
-  "src/game/WaitControl.tsx": {
-    "id-length": {
-      "count": 3
-    }
-  },
   "src/game/animTestKit.ts": {
     "func-style": {
       "count": 10

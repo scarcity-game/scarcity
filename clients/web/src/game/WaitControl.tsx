@@ -20,7 +20,7 @@ export function WaitAction({ entity, myTurn }: { entity: Resource; myTurn: boole
         <input
           type="checkbox"
           checked={wait.auto}
-          onChange={(e) => wait.setAuto(e.target.checked)}
+          onChange={(event) => wait.setAuto(event.target.checked)}
         />{' '}
         Auto
       </label>
@@ -43,10 +43,10 @@ function DurationSelect({
   return (
     <label>
       Wait for{' '}
-      <select value={duration} onChange={(e) => onChange(Number(e.target.value))}>
-        {WAIT_DURATIONS.map((d) => (
-          <option key={d} value={d}>
-            {formatQuantity(d, 'time')}
+      <select value={duration} onChange={(event) => onChange(Number(event.target.value))}>
+        {WAIT_DURATIONS.map((duration) => (
+          <option key={duration} value={duration}>
+            {formatQuantity(duration, 'time')}
           </option>
         ))}
       </select>
