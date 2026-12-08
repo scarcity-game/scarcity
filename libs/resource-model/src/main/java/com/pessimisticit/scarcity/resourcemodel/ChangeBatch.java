@@ -255,7 +255,7 @@ public record ChangeBatch(
         /** {@code set}, empty when absent. */
         public ObjectNode set() {
             JsonNode s = json.get("set");
-            return s instanceof ObjectNode o ? o : JsonNodeFactory.instance.objectNode();
+            return s instanceof ObjectNode setNode ? setNode : JsonNodeFactory.instance.objectNode();
         }
 
         public List<String> unset() {
