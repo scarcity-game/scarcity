@@ -91,23 +91,23 @@ export interface RoomEvents {
   onHover?: (entityId: string | null, mark: SVGGElement | null) => void;
 }
 
-function isActivation(e: KeyboardEvent): boolean {
-  return e.key === 'Enter' || e.key === ' ';
+function isActivation(event: KeyboardEvent): boolean {
+  return event.key === 'Enter' || event.key === ' ';
 }
 
 function markHandlers(id: string, { onSelect, onHover }: RoomEvents) {
   const select = () => onSelect?.(id);
-  const enter = (e: { currentTarget: SVGGElement }) => onHover?.(id, e.currentTarget);
+  const enter = (event: { currentTarget: SVGGElement }) => onHover?.(id, event.currentTarget);
   const leave = () => onHover?.(null, null);
   return {
-    onClick: (e: MouseEvent) => {
+    onClick: (event: MouseEvent) => {
       if (!onSelect) return; // not selectable (move mode): the click is the map's
-      e.stopPropagation();
+      event.stopPropagation();
       select();
     },
-    onKeyDown: (e: KeyboardEvent) => {
-      if (!isActivation(e)) return;
-      e.preventDefault();
+    onKeyDown: (event: KeyboardEvent) => {
+      if (!isActivation(event)) return;
+      event.preventDefault();
       select();
     },
     onPointerEnter: enter,
@@ -184,7 +184,7 @@ function flagsOf(id: string, { highlightId, selectedId }: RoomSvgProps): RingFla
 
 /** The view's follow: the followed entity's drawn position, when it is in this room. */
 function followOf({ followedId, followFraming, onStopFollow, entities }: RoomSvgProps) {
-  const entity = followedId ? entities.find((e) => e.id === followedId) : undefined;
+  const entity = followedId ? entities.find((event) => event.id === followedId) : undefined;
   const pos = entity && pointOf(entity);
   if (!pos) return null;
   const radius = typeof entity.vision === 'number' ? entity.vision : undefined;
@@ -249,13 +249,13 @@ function RoomLayers(allProps: RoomSvgProps & { scope: string; cellsShown: boolea
  * preview. Composed with the view's drag handlers.
  */
 function mapPointer(view: ReturnType<typeof useMapView>, { move, onSelect }: RoomSvgProps) {
-  const worldAt = (e: { clientX: number; clientY: number }) =>
-    toSvg(view.unitAt({ x: e.clientX, y: e.clientY }));
+  const worldAt = (event: { clientX: number; clientY: number }) =>
+    toSvg(view.unitAt({ x: event.clientX, y: event.clientY }));
   return {
-    onClick: (e: MouseEvent) => (move ? move.onStep(worldAt(e)) : onSelect?.(null)),
-    onPointerMove: (e: PointerEvent<SVGSVGElement>) => {
-      view.svgProps.onPointerMove(e);
-      move?.onHover(worldAt(e));
+    onClick: (event: MouseEvent) => (move ? move.onStep(worldAt(event)) : onSelect?.(null)),
+    onPointerMove: (event: PointerEvent<SVGSVGElement>) => {
+      view.svgProps.onPointerMove(event);
+      move?.onHover(worldAt(event));
     },
     onPointerLeave: () => move?.onHover(null),
   };
@@ -405,12 +405,12 @@ function PolygonMark({ entity, polygon, fill, flags, events }: PolygonMarkProps)
  */
 export function underFirst(entities: readonly Resource[]): Resource[] {
   const stages = Object.keys(manifest.stains.stages);
-  const stageOf = (e: Resource) => (typeof e.prototype === 'string' ? stages.indexOf(e.prototype) : -1);
+  const stageOf = (event: Resource) => (typeof event.prototype === 'string' ? stages.indexOf(event.prototype) : -1);
   const stains = entities
-    .filter((e) => stageOf(e) >= 0)
-    .sort((a, b) => stageOf(b) - stageOf(a) || phaseOf(a.id, 0x7fffffff) - phaseOf(b.id, 0x7fffffff));
-  const rest = entities.filter((e) => stageOf(e) < 0);
-  return [...stains, ...rest.filter((e) => e.overlap === true), ...rest.filter((e) => e.overlap !== true)];
+    .filter((event) => stageOf(event) >= 0)
+    .sort((first: Resource, second: Resource) => stageOf(second) - stageOf(first) || phaseOf(first.id, 0x7fffffff) - phaseOf(second.id, 0x7fffffff));
+  const rest = entities.filter((event) => stageOf(event) < 0);
+  return [...stains, ...rest.filter((event) => event.overlap === true), ...rest.filter((event) => event.overlap !== true)];
 }
 
 /** For a stain `on` a wall: the screen angle of the wall's face nearest it, to draw it along. */
@@ -423,7 +423,7 @@ function wallTurnOf(entity: Resource, pos: Point, byId: ReadonlyMap<string, Reso
 function RoomMarks(props: RoomSvgProps) {
   const { entities, cells, actedUpon, onSelect, onHover } = props;
   const events: RoomEvents = { onSelect, onHover };
-  const byId = new Map(entities.map((e) => [e.id, e]));
+  const byId = new Map(entities.map((event) => [event.id, event]));
   return underFirst(entities).map((entity) => {
     const pos = pointOf(entity);
     // A wall is its cell's polygon: never a disc, even while its cell is not loaded.
