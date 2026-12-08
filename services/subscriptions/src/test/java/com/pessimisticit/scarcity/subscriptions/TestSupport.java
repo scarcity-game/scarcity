@@ -159,7 +159,7 @@ final class TestSupport {
             this.gameStatus = new ConcurrentHashMap<>();
             server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
             server.createContext("/api/world/resources/", this::handle);
-            server.createContext("/api/world/resources", this::list);
+            server.createContext("/api/world/resources", this::listResources);
             server.start();
         }
 
@@ -235,11 +235,11 @@ final class TestSupport {
             } else {
                 int size = 50;
                 int page = 0;
-                for (String kv : query == null ? new String[0] : query.split("&")) {
-                    if (kv.startsWith("size=")) {
-                        size = Math.min(200, Integer.parseInt(kv.substring(5)));
-                    } else if (kv.startsWith("page=")) {
-                        page = Integer.parseInt(kv.substring(5));
+                for (String queryParam : query == null ? new String[0] : query.split("&")) {
+                    if (queryParam.startsWith("size=")) {
+                        size = Math.min(200, Integer.parseInt(queryParam.substring(5)));
+                    } else if (queryParam.startsWith("page=")) {
+                        page = Integer.parseInt(queryParam.substring(5));
                     }
                 }
                 List<Map.Entry<String, Long>> all = new ArrayList<>(
@@ -258,7 +258,7 @@ final class TestSupport {
          * {@code GET /api/world/resources?type=game&status=} (the games of the registered areas) and
          * {@code ?type=area[&game=][&has=activeEntity]} (the registered areas, with their state), paged.
          */
-        private void list(HttpExchange ex) throws IOException {
+        private void listResources(HttpExchange ex) throws IOException {
             String auth = ex.getRequestHeaders().getFirst("Authorization");
             if (auth == null || !auth.startsWith("Bearer ")) {
                 reply(ex, 401, "");
@@ -266,9 +266,9 @@ final class TestSupport {
             }
             Map<String, String> q = new LinkedHashMap<>();
             String query = ex.getRequestURI().getQuery();
-            for (String kv : query == null ? new String[0] : query.split("&")) {
-                int eq = kv.indexOf('=');
-                q.put(kv.substring(0, eq), kv.substring(eq + 1));
+            for (String queryParam : query == null ? new String[0] : query.split("&")) {
+                int eq = queryParam.indexOf('=');
+                q.put(queryParam.substring(0, eq), queryParam.substring(eq + 1));
             }
             int size = Math.min(200, Integer.parseInt(q.getOrDefault("size", "50")));
             int page = Integer.parseInt(q.getOrDefault("page", "0"));
@@ -390,8 +390,8 @@ final class TestSupport {
         }
 
         @Override
-        public CompletionStage<?> onText(WebSocket webSocket, CharSequence data, boolean last) {
-            buf.append(data);
+        public CompletionStage<?> onText(WebSocket webSocket, CharSequence text, boolean last) {
+            buf.append(text);
             if (last) {
                 try {
                     JsonNode f = JSON.readTree(buf.toString());
