@@ -35,7 +35,7 @@ public record AreaSnapshot(Area area, List<Entity> entities, SortedMap<String, L
         SortedMap<String, Cell> byId = cells;
         entities = entities.stream().map(e -> AreaView.resolve(e, byId)).toList();
         SortedMap<String, List<Item>> held = new TreeMap<>();
-        items.forEach((holder, list) -> held.put(holder, List.copyOf(list)));
+        items.forEach((holder, itemList) -> held.put(holder, List.copyOf(itemList)));
         items = Collections.unmodifiableSortedMap(held);
         roots = Map.copyOf(roots);
         Set<String> ids = new HashSet<>();
