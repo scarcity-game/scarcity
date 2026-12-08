@@ -206,7 +206,6 @@
   <suppress files="libs[\\/]world\-gen[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]gen[\\/]CaveLevelContract\.java$" checks="ParameterName"/>
   <suppress files="libs[\\/]world\-gen[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]gen[\\/]FractalLatticeTest\.java$" checks="LocalVariableName"/>
   <suppress files="libs[\\/]world\-gen[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]gen[\\/]Geometry\.java$" checks="LocalVariableName"/>
-  <suppress files="libs[\\/]world\-gen[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]gen[\\/]Geometry\.java$" checks="ParameterName"/>
   <suppress files="libs[\\/]world\-gen[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]gen[\\/]HexLatticeTest\.java$" checks="LocalVariableName"/>
   <suppress files="libs[\\/]world\-gen[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]gen[\\/]HexLatticeTest\.java$" checks="ParameterName"/>
   <suppress files="libs[\\/]world\-gen[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]gen[\\/]LayoutCellsTest\.java$" checks="LocalVariableName"/>
