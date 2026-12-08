@@ -117,10 +117,10 @@ class ObservabilityIntegrationTest {
         String traceId = randomTraceId();
         String parentSpanId = randomSpanId();
 
-        HttpResponse<String> r = post(port, "/api/auth/register",
+        HttpResponse<String> response = post(port, "/api/auth/register",
                 Map.of("username", unique("trace"), "password", "correct horse battery"),
                 traceparent(traceId, parentSpanId));
-        assertThat(r.statusCode()).as(r.body()).isEqualTo(201);
+        assertThat(response.statusCode()).as(response.body()).isEqualTo(201);
 
         List<SpanData> spans = awaitSpans(tracerProvider, exporter,
                 all -> all.stream().anyMatch(s -> s.getKind() == SpanKind.SERVER && s.getTraceId().equals(traceId)));
@@ -150,10 +150,10 @@ class ObservabilityIntegrationTest {
     @Test
     void w3cOnlyB3HeadersAreIgnored() throws Exception {
         String b3TraceId = randomTraceId();
-        HttpResponse<String> r = get(port, "/api/auth/.well-known/jwks.json", Map.of(
+        HttpResponse<String> response = get(port, "/api/auth/.well-known/jwks.json", Map.of(
                 "b3", b3TraceId + "-" + randomSpanId() + "-1",
                 "X-B3-TraceId", b3TraceId, "X-B3-SpanId", randomSpanId(), "X-B3-Sampled", "1"));
-        assertThat(r.statusCode()).isEqualTo(200);
+        assertThat(response.statusCode()).isEqualTo(200);
         List<SpanData> spans = awaitSpans(tracerProvider, exporter,
                 all -> all.stream().anyMatch(s -> s.getKind() == SpanKind.SERVER));
         SpanData server = spans.stream().filter(s -> s.getKind() == SpanKind.SERVER).findFirst().orElseThrow();
@@ -173,8 +173,8 @@ class ObservabilityIntegrationTest {
         assertThat(context.getBeansOfType(SpanExporter.class).values()).containsExactly(exporter);
         assertThat(context.getBean(Tracer.class)).isNotEqualTo(Tracer.NOOP);
 
-        HttpResponse<String> r = get(port, "/api/auth/.well-known/jwks.json", Map.of());
-        assertThat(r.statusCode()).isEqualTo(200);
+        HttpResponse<String> response = get(port, "/api/auth/.well-known/jwks.json", Map.of());
+        assertThat(response.statusCode()).isEqualTo(200);
         assertThat(awaitSpans(tracerProvider, exporter, all -> !all.isEmpty())).isNotEmpty();
         assertThat(output.getAll()).doesNotContainIgnoringCase("otlp")
                 .doesNotContain("Failed to export")
@@ -230,10 +230,10 @@ class ObservabilityIntegrationTest {
                 .statusCode()).isEqualTo(401);
         awaitSpans(tracerProvider, exporter, all -> all.stream().anyMatch(s -> s.getKind() == SpanKind.SERVER));
 
-        HttpResponse<String> r = get(managementPort, "/actuator/prometheus", Map.of());
-        assertThat(r.statusCode()).isEqualTo(200);
-        assertThat(r.headers().firstValue("Content-Type")).hasValueSatisfying(ct -> assertThat(ct).startsWith("text/plain"));
-        String body = r.body();
+        HttpResponse<String> response = get(managementPort, "/actuator/prometheus", Map.of());
+        assertThat(response.statusCode()).isEqualTo(200);
+        assertThat(response.headers().firstValue("Content-Type")).hasValueSatisfying(ct -> assertThat(ct).startsWith("text/plain"));
+        String body = response.body();
         assertThat(body).contains("# TYPE http_server_requests_seconds")
                 .contains("http_server_requests_seconds_count{application=\"auth\"")
                 .contains("uri=\"/api/auth/login\"")
@@ -282,9 +282,9 @@ class ObservabilityIntegrationTest {
     void logLinesInsideARequestCarryItsTraceAndSpanIds(CapturedOutput output) throws Exception {
         String traceId = randomTraceId();
         String marker = UUID.randomUUID().toString();
-        HttpResponse<String> r = get(port, "/api/auth/.well-known/jwks.json?probe=" + marker,
+        HttpResponse<String> response = get(port, "/api/auth/.well-known/jwks.json?probe=" + marker,
                 Map.of("traceparent", traceparent(traceId, randomSpanId())));
-        assertThat(r.statusCode()).isEqualTo(200);
+        assertThat(response.statusCode()).isEqualTo(200);
         SpanData server = awaitSpans(tracerProvider, exporter,
                 all -> all.stream().anyMatch(s -> s.getTraceId().equals(traceId))).stream()
                 .filter(s -> s.getTraceId().equals(traceId)).findFirst().orElseThrow();
@@ -464,9 +464,9 @@ class ObservabilityIntegrationTest {
         Set<String> keys = new TreeSet<>();
         Pattern label = Pattern.compile("([A-Za-z_][A-Za-z0-9_]*)=\"");
         prometheus.lines().filter(l -> l.startsWith(metric + "{")).forEach(l -> {
-            Matcher m = label.matcher(l.substring(metric.length() + 1, l.lastIndexOf('}')));
-            while (m.find()) {
-                keys.add(m.group(1));
+            Matcher matcher = label.matcher(l.substring(metric.length() + 1, l.lastIndexOf('}')));
+            while (matcher.find()) {
+                keys.add(matcher.group(1));
             }
         });
         assertThat(keys).as("samples of %s", metric).isNotEmpty();
@@ -536,19 +536,19 @@ class ObservabilityIntegrationTest {
     }
 
     private HttpResponse<String> post(int atPort, String path, Object body, String traceparent) throws Exception {
-        HttpRequest.Builder b = HttpRequest.newBuilder(URI.create("http://localhost:" + atPort + path))
+        HttpRequest.Builder builder = HttpRequest.newBuilder(URI.create("http://localhost:" + atPort + path))
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(json.writeValueAsString(body)));
         if (traceparent != null) {
-            b.header("traceparent", traceparent);
+            builder.header("traceparent", traceparent);
         }
-        return send(b);
+        return send(builder);
     }
 
     private HttpResponse<String> get(int atPort, String path, Map<String, String> headers) throws Exception {
-        HttpRequest.Builder b = HttpRequest.newBuilder(URI.create("http://localhost:" + atPort + path)).GET();
-        headers.forEach(b::header);
-        return send(b);
+        HttpRequest.Builder builder = HttpRequest.newBuilder(URI.create("http://localhost:" + atPort + path)).GET();
+        headers.forEach(builder::header);
+        return send(builder);
     }
 
     private HttpResponse<String> send(HttpRequest.Builder b) throws Exception {
