@@ -45,12 +45,12 @@ public class LogController {
     }
 
     private static long longParam(Map<String, String> params, String name, long dflt) {
-        String v = params.get(name);
-        if (v == null || v.isEmpty()) {
+        String value = params.get(name);
+        if (value == null || value.isEmpty()) {
             return dflt;
         }
         try {
-            return Long.parseLong(v);
+            return Long.parseLong(value);
         } catch (NumberFormatException e) {
             throw new IllegalArgumentException(name + " must be an integer");
         }
