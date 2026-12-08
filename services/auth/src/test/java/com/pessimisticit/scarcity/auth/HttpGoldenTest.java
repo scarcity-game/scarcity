@@ -38,8 +38,8 @@ class HttpGoldenTest {
     private static final String USER = "{\"username\":\"Golden_Ada\",\"password\":\"" + PASSWORD + "\"}";
 
     @DynamicPropertySource
-    static void props(DynamicPropertyRegistry r) {
-        r.add("auth.service-token.keys-dir", HttpGoldenTest::keysDir);
+    static void props(DynamicPropertyRegistry registry) {
+        registry.add("auth.service-token.keys-dir", HttpGoldenTest::keysDir);
     }
 
     private static String keysDir() {
@@ -66,11 +66,11 @@ class HttpGoldenTest {
                 .replaceAll("\"kid\":\"[^\"]+\"", "\"kid\":\"<kid>\"");
     }
 
-    private HttpResponse<String> send(String line, HttpRequest.Builder b) throws Exception {
-        HttpResponse<String> r = http.send(b.timeout(Duration.ofSeconds(30)).build(), HttpResponse.BodyHandlers.ofString());
-        lines.add(masked(line) + " -> " + r.statusCode() + " "
-                + r.headers().firstValue("Content-Type").orElse("-") + " " + masked(r.body()));
-        return r;
+    private HttpResponse<String> send(String line, HttpRequest.Builder builder) throws Exception {
+        HttpResponse<String> response = http.send(builder.timeout(Duration.ofSeconds(30)).build(), HttpResponse.BodyHandlers.ofString());
+        lines.add(masked(line) + " -> " + response.statusCode() + " "
+                + response.headers().firstValue("Content-Type").orElse("-") + " " + masked(response.body()));
+        return response;
     }
 
     private HttpResponse<String> post(String path, String body, String... headers) throws Exception {
