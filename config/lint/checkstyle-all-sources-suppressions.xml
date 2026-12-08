@@ -109,7 +109,6 @@
   <suppress files="libs[\\/]combat[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]combat[\\/]Strike\.java$" checks="ParameterName"/>
   <suppress files="libs[\\/]combat[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]combat[\\/]CombatTest\.java$" checks="LocalVariableName"/>
   <suppress files="libs[\\/]combat[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]combat[\\/]ScriptedRandom\.java$" checks="ParameterName"/>
-  <suppress files="libs[\\/]combat[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]combat[\\/]StrikeTest\.java$" checks="LocalVariableName"/>
   <suppress files="libs[\\/]combat[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]combat[\\/]StrikeTest\.java$" checks="ParameterName"/>
   <suppress files="libs[\\/]observability[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]observability[\\/]SpanAnswer\.java$" checks="ParameterName"/>
   <suppress files="libs[\\/]observability[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]observability[\\/]Spans\.java$" checks="ParameterName"/>
