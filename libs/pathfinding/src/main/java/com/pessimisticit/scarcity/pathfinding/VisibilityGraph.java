@@ -42,7 +42,7 @@ final class VisibilityGraph {
         int[] previous = new int[nodeCount];
         boolean[] closed = new boolean[nodeCount];
         cost[0] = 0.0;
-        PriorityQueue<Entry> open = new PriorityQueue<>((a, b) -> Double.compare(a.fCost(), b.fCost()));
+        PriorityQueue<Entry> open = new PriorityQueue<>((left, right) -> Double.compare(left.fCost(), right.fCost()));
         open.add(new Entry(from.distanceTo(to), 0));
         while (!open.isEmpty()) {
             int nodeIndex = open.poll().node();
@@ -66,15 +66,15 @@ final class VisibilityGraph {
     private record Entry(double fCost, int node) {
     }
 
-    /** Lowers the cost of every node a clear leg from {@code u} reaches more cheaply; node 1 is the target. */
-    private void relax(int u, List<Position> nodes, Search s, boolean last) {
+    /** Lowers the cost of every node a clear leg from {@code node} reaches more cheaply; node 1 is the target. */
+    private void relax(int node, List<Position> nodes, Search search, boolean last) {
         Position to = nodes.get(1);
         for (int v = 1; v < nodes.size(); v++) {
-            double newCost = s.cost()[u] + nodes.get(u).distanceTo(nodes.get(v));
-            if (!s.closed()[v] && newCost < s.cost()[v] && probe.clear(nodes.get(u), nodes.get(v), last && v == 1)) {
-                s.cost()[v] = newCost;
-                s.previous()[v] = u;
-                s.open().add(new Entry(newCost + nodes.get(v).distanceTo(to), v));
+            double newCost = search.cost()[node] + nodes.get(node).distanceTo(nodes.get(v));
+            if (!search.closed()[v] && newCost < search.cost()[v] && probe.clear(nodes.get(node), nodes.get(v), last && v == 1)) {
+                search.cost()[v] = newCost;
+                search.previous()[v] = node;
+                search.open().add(new Entry(newCost + nodes.get(v).distanceTo(to), v));
             }
         }
     }
@@ -101,20 +101,20 @@ final class VisibilityGraph {
     }
 
     /**
-     * Whether {@code p} is more than the clearance (plus {@link #SLACK}) from every obstacle but
+     * Whether {@code position} is more than the clearance (plus {@link #SLACK}) from every obstacle but
      * {@code own}. A point is within reach of a convex shape exactly when moving toward the
      * shape's centre closes on it at once.
      */
-    private boolean clearOfOthers(Position p, Entity own, List<Entity> obstacles) {
+    private boolean clearOfOthers(Position position, Entity own, List<Entity> obstacles) {
         double reach = probe.radius() + Pathfinder.MARGIN + SLACK;
         for (Entity obstacle : obstacles) {
             if (obstacle == own) {
                 continue;
             }
             Position centre = obstacle.position();
-            double dx = centre.x() - p.x();
-            double dy = centre.y() - p.y();
-            if (dx == 0.0 && dy == 0.0 || obstacle.shape().contact(p, dx, dy, reach) <= 0.0) {
+            double dx = centre.x() - position.x();
+            double dy = centre.y() - position.y();
+            if (dx == 0.0 && dy == 0.0 || obstacle.shape().contact(position, dx, dy, reach) <= 0.0) {
                 return false;
             }
         }
