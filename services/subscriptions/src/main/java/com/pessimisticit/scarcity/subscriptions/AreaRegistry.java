@@ -66,57 +66,57 @@ public class AreaRegistry {
      * is subscribed then.
      */
     void subscribe(Client c, String areaId) {
-        Area a;
+        Area area;
         while (true) {
-            a = areas.computeIfAbsent(areaId, Area::new);
-            synchronized (a) {
-                if (a.retired) {
+            area = areas.computeIfAbsent(areaId, Area::new);
+            synchronized (area) {
+                if (area.retired) {
                     continue;
                 }
-                if (a.clients.contains(c)) {
+                if (area.clients.contains(c)) {
                     c.send(subscribed(areaId));
-                    c.send(a.checksum(json));
-                    a.turnFrames(json, c).forEach(c::send);
+                    c.send(area.checksum(json));
+                    area.turnFrames(json, c).forEach(c::send);
                     return;
                 }
-                a.pending++;
+                area.pending++;
                 break;
             }
         }
         try {
-            ensureLoaded(a, c.token);
+            ensureLoaded(area, c.token);
         } catch (RuntimeException e) {
-            synchronized (a) {
-                a.pending--;
-                retireIfIdle(a);
+            synchronized (area) {
+                area.pending--;
+                retireIfIdle(area);
             }
             throw e;
         }
-        synchronized (a) {
-            a.pending--;
-            a.clients.add(c);
+        synchronized (area) {
+            area.pending--;
+            area.clients.add(c);
             c.areas.add(areaId);
             if (!c.isOpen()) {
                 // Closed while loading; its cleanup may already have run.
-                a.clients.remove(c);
+                area.clients.remove(c);
                 c.areas.remove(areaId);
-                retireIfIdle(a);
+                retireIfIdle(area);
                 return;
             }
             c.send(subscribed(areaId));
-            c.send(a.checksum(json));
-            a.turnFrames(json, c).forEach(c::send);
+            c.send(area.checksum(json));
+            area.turnFrames(json, c).forEach(c::send);
         }
     }
 
     /** Returns true if {@code c} was subscribed. */
     boolean unsubscribe(Client c, String areaId) {
-        Area a = areas.get(areaId);
+        Area area = areas.get(areaId);
         boolean was = c.areas.remove(areaId);
-        if (a != null) {
-            synchronized (a) {
-                was |= a.clients.remove(c);
-                retireIfIdle(a);
+        if (area != null) {
+            synchronized (area) {
+                was |= area.clients.remove(c);
+                retireIfIdle(area);
             }
         }
         return was;
@@ -130,34 +130,34 @@ public class AreaRegistry {
     }
 
     /** Caller holds the area's monitor. The last socket gone: drop the version map and stop the area's batches. */
-    private void retireIfIdle(Area a) {
-        if (a.clients.isEmpty() && a.pending == 0) {
-            a.retired = true;
-            areas.remove(a.id, a);
-            areaListens.release(a);
+    private void retireIfIdle(Area area) {
+        if (area.clients.isEmpty() && area.pending == 0) {
+            area.retired = true;
+            areas.remove(area.id, area);
+            areaListens.release(area);
         }
     }
-
-    private void ensureLoaded(Area a, String token) {
-        synchronized (a.loadLock) {
-            synchronized (a) {
-                if (a.loaded) {
+    private void ensureLoaded(Area area, String token) {
+        synchronized (area.loadLock) {
+            synchronized (area) {
+                if (area.loaded) {
                     return;
                 }
             }
             // Before the load, so a batch committed while loading is received and merged (keeping the max).
-            areaListens.listen(a);
+            areaListens.listen(area);
             WorldClient.Loaded fetched =
-                    spans.in("subscriptions.load-area", Map.of("area", a.id), () -> worldClient.fetch(a.id, token));
-            synchronized (a) {
+                    spans.in("subscriptions.load-area", Map.of("area", area.id), () -> worldClient.fetch(area.id, token));
+            synchronized (area) {
                 // Batches that arrived while loading are already in the map: keep the max.
-                fetched.versions().forEach((id, v) -> a.versions.merge(id, v, Math::max));
-                a.setActiveEntity(fetched.activeEntity(), fetched.areaVersion());
-                a.mergeLogSeq(fetched.logSeq());
-                a.loaded = true;
+                fetched.versions().forEach((id, v) -> area.versions.merge(id, v, Math::max));
+                area.setActiveEntity(fetched.activeEntity(), fetched.areaVersion());
+                area.mergeLogSeq(fetched.logSeq());
+                area.loaded = true;
             }
         }
     }
+
 
     /** Called on the LISTEN thread for every committed batch. */
     void onBatch(ChangeBatch batch) {
@@ -167,13 +167,13 @@ public class AreaRegistry {
             LOG.warn("invalid batch ignored (area={})", batch.area());
             return;
         }
-        Area a = areas.get(batch.area());
-        if (a == null) {
+        Area area = areas.get(batch.area());
+        if (area == null) {
             return;
         }
         try {
             MicrometerTracing.inChildSpan(tracer, batch, "subscriptions.fanout", () -> {
-                fanOut(a, batch);
+                fanOut(area, batch);
                 return null;
             });
         } catch (Exception e) {
@@ -181,22 +181,22 @@ public class AreaRegistry {
         }
     }
 
-    private void fanOut(Area a, ChangeBatch batch) {
+    private void fanOut(Area area, ChangeBatch batch) {
         List<Client> targets;
         boolean stale;
-        synchronized (a) {
-            if (a.retired) {
+        synchronized (area) {
+            if (area.retired) {
                 return;
             }
-            stale = batch.reloading() || a.missed(batch) | a.merge(batch);
-            a.mergeLogSeq(batch.logSeq());
-            targets = new ArrayList<>(a.clients);
+            stale = batch.reloading() || area.missed(batch) | area.merge(batch);
+            area.mergeLogSeq(batch.logSeq());
+            targets = new ArrayList<>(area.clients);
         }
         if (targets.isEmpty()) {
             return;
         }
         if (stale) {
-            reread(a, targets.getFirst().token);
+            reread(area, targets.getFirst().token);
         }
         ObjectNode frame = json.createObjectNode();
         if (batch.reloading()) {
@@ -216,7 +216,7 @@ public class AreaRegistry {
         for (Client t : targets) {
             t.send(message);
         }
-        sendTurns(a, targets);
+        sendTurns(area, targets);
     }
 
     /**
@@ -225,26 +225,26 @@ public class AreaRegistry {
      * {@code token}, a subscriber's. On failure the map stays as it was; the next checksum shows clients
      * what is off.
      */
-    private void reread(Area a, String token) {
+    private void reread(Area area, String token) {
         try {
-            WorldClient.Loaded fetched = worldClient.fetch(a.id, token);
-            synchronized (a) {
-                a.versions.clear();
-                a.versions.putAll(fetched.versions());
-                a.setActiveEntity(fetched.activeEntity(), fetched.areaVersion());
-                a.mergeLogSeq(fetched.logSeq());
+            WorldClient.Loaded fetched = worldClient.fetch(area.id, token);
+            synchronized (area) {
+                area.versions.clear();
+                area.versions.putAll(fetched.versions());
+                area.setActiveEntity(fetched.activeEntity(), fetched.areaVersion());
+                area.mergeLogSeq(fetched.logSeq());
             }
         } catch (RuntimeException e) {
-            LOG.warn("could not read {} again after a reload or a stub: {}", a.id, e.toString());
+            LOG.warn("could not read {} again after a reload or a stub: {}", area.id, e.toString());
         }
     }
 
     /** Sends each of {@code targets} its turn frame, if it controls the active entity. */
-    private void sendTurns(Area a, List<Client> targets) {
+    private void sendTurns(Area area, List<Client> targets) {
         for (Client t : targets) {
             List<TextMessage> frames;
-            synchronized (a) {
-                frames = a.turnFrames(json, t);
+            synchronized (area) {
+                frames = area.turnFrames(json, t);
             }
             frames.forEach(t::send);
         }
@@ -252,20 +252,20 @@ public class AreaRegistry {
 
     /** Sends each socket one checksum per subscribed area from the in-memory maps. */
     void sendChecksums() {
-        for (Area a : areas.values()) {
+        for (Area area : areas.values()) {
             List<Client> targets;
             TextMessage message;
-            synchronized (a) {
-                if (a.retired || a.clients.isEmpty() || !a.loaded) {
+            synchronized (area) {
+                if (area.retired || area.clients.isEmpty() || !area.loaded) {
                     continue;
                 }
-                targets = new ArrayList<>(a.clients);
-                message = a.checksum(json);
+                targets = new ArrayList<>(area.clients);
+                message = area.checksum(json);
             }
             for (Client t : targets) {
                 t.send(message);
             }
-            sendTurns(a, targets);
+            sendTurns(area, targets);
         }
     }
 
