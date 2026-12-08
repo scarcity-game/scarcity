@@ -484,9 +484,6 @@
     }
   },
   "src/log/format.ts": {
-    "id-length": {
-      "count": 23
-    },
     "no-restricted-syntax": {
       "count": 4
     },

@@ -1,29 +1,29 @@
 import { compactJson, exactJson, exactQuantity, formatNumber, formatPoint, formatQuantity } from '../format/units.ts'
 import type { LogBy, LogDraw, LogEntry } from './types.ts'
 
-function isRange(v: unknown): v is { min: number; max: number } {
-  return typeof v === 'object' && v !== null && 'min' in v && 'max' in v
+function isRange(value: unknown): value is { min: number; max: number } {
+  return typeof value === 'object' && value !== null && 'min' in value && 'max' in value
 }
 
-function isLiteral(v: unknown): boolean {
-  return typeof v === 'boolean' || v === null || v === undefined
+function isLiteral(value: unknown): boolean {
+  return typeof value === 'boolean' || value === null || value === undefined
 }
 
-export function fmtValue(v: unknown): string {
-  if (typeof v === 'number') return formatNumber(v)
-  if (isLiteral(v)) return String(v)
-  if (isRange(v)) return `[${formatNumber(v.min)}, ${formatNumber(v.max)})`
-  if (Array.isArray(v)) return `[${v.map(fmtValue).join(', ')}]`
-  return compactJson(v)
+export function fmtValue(value: unknown): string {
+  if (typeof value === 'number') return formatNumber(value)
+  if (isLiteral(value)) return String(value)
+  if (isRange(value)) return `[${formatNumber(value.min)}, ${formatNumber(value.max)})`
+  if (Array.isArray(value)) return `[${value.map(fmtValue).join(', ')}]`
+  return compactJson(value)
 }
 
-export function drawText(d: LogDraw): string {
-  const parts = [(d.for ?? 'draw') + ': ' + d.dist]
-  for (const [key, value] of Object.entries(d)) {
+export function drawText(draw: LogDraw): string {
+  const parts = [(draw.for ?? 'draw') + ': ' + draw.dist]
+  for (const [key, value] of Object.entries(draw)) {
     if (key === 'for' || key === 'dist' || key === 'value') continue
     parts.push(`${key}=${fmtValue(value)}`)
   }
-  parts.push(`-> value=${d.dist === 'categorical' ? String(d.value) : fmtValue(d.value)}`)
+  parts.push(`-> value=${draw.dist === 'categorical' ? String(draw.value) : fmtValue(draw.value)}`)
   return parts.join(' ')
 }
 
@@ -33,18 +33,18 @@ export function shortId(id: string): string {
   return `${prefix}:…${suffix.slice(-4)}`
 }
 
-function effectParam(e: LogEntry, key: 'target' | 'source'): string | null {
-  const value = e.loggedEffect?.params?.[key]
+function effectParam(entry: LogEntry, key: 'target' | 'source'): string | null {
+  const value = entry.loggedEffect?.params?.[key]
   return value && typeof value === 'string' ? value : null
 }
 
-export function entityOf(e: LogEntry): string|null {
-  if (e.resource) return e.resource
-  const target = effectParam(e, 'target')
+export function entityOf(entry: LogEntry): string|null {
+  if (entry.resource) return entry.resource
+  const target = effectParam(entry, 'target')
   if (target !== null) return target
-  const firstEntityChange = (e.changes ?? []).find(c => c.type === 'entity')
+  const firstEntityChange = (entry.changes ?? []).find(change => change.type === 'entity')
   if (firstEntityChange) return firstEntityChange.id
-  return effectParam(e, 'source')
+  return effectParam(entry, 'source')
 }
 
 /** The controller that sent an intent: a service's principal, or a user's short id. */
@@ -55,8 +55,8 @@ export function controllerName(by: LogBy | undefined): string {
   return by.kind
 }
 
-function describeIntent(e: LogEntry): string {
-  return controllerName(e.controller) + ' chose ' + (e.actionSpec?.type ?? 'an action')
+function describeIntent(entry: LogEntry): string {
+  return controllerName(entry.controller) + ' chose ' + (entry.actionSpec?.type ?? 'an action')
 }
 
 /** Where a missed line-attack landed, as text, or null when the result has no point. */
@@ -72,9 +72,9 @@ function hitText(result: unknown): string | null {
   return result && typeof result === 'object' && 'hit' in result ? `hit ${result.hit || 'unknown'}` : null
 }
 
-function describeLineAttack(e: LogEntry): string {
-  const target = e.loggedEffect?.params?.target
-  const result = e.result
+function describeLineAttack(entry: LogEntry): string {
+  const target = entry.loggedEffect?.params?.target
+  const result = entry.result
   const at = `line-attack at ${target || 'unknown'}`
   const hit = hitText(result)
   if (hit !== null) return `${at} -> ${hit}`
@@ -117,12 +117,12 @@ const EFFECT_TEXT: Record<string, (result: Fields) => string> = {
   'next-stage': describeNextStage,
 }
 
-function describeEffect(e: LogEntry): string {
-  const type = e.loggedEffect?.type
-  if (type === 'line-attack') return describeLineAttack(e)
+function describeEffect(entry: LogEntry): string {
+  const type = entry.loggedEffect?.type
+  if (type === 'line-attack') return describeLineAttack(entry)
   const text = type === undefined ? undefined : EFFECT_TEXT[type]
-  if (text) return text(fieldsOf(e.result))
-  return describeAnyEffect(type, e.result)
+  if (text) return text(fieldsOf(entry.result))
+  return describeAnyEffect(type, entry.result)
 }
 
 function describeAnyEffect(type: string | undefined, result: unknown): string {
@@ -130,23 +130,23 @@ function describeAnyEffect(type: string | undefined, result: unknown): string {
 }
 
 // A channel moved on (a step part of the way): where it got to, and whether it was stopped there.
-function describeProgress(e: LogEntry): string {
-  const result = e.result as { at?: { x: number; y: number }; blocked?: boolean } | null | undefined
-  const type = e.actionInProgress?.type ?? ''
+function describeProgress(entry: LogEntry): string {
+  const result = entry.result as { at?: { x: number; y: number }; blocked?: boolean } | null | undefined
+  const type = entry.actionInProgress?.type ?? ''
   if (!result?.at) return 'progress ' + type
   const where = formatPoint(result.at.x, result.at.y)
   return `${type} at ${where}` + (result.blocked ? ', blocked' : '')
 }
 
-function describeInterrupted(e: LogEntry): string {
-  const type = e.actionInProgress?.type ?? ''
-  const stopped = pointText((e.result as { stoppedAt?: unknown } | null | undefined)?.stoppedAt)
+function describeInterrupted(entry: LogEntry): string {
+  const type = entry.actionInProgress?.type ?? ''
+  const stopped = pointText((entry.result as { stoppedAt?: unknown } | null | undefined)?.stoppedAt)
   return 'interrupted ' + type + (stopped === null ? '' : ' at ' + stopped)
 }
 
 function pointText(value: unknown): string | null {
-  const p = value as { x?: unknown; y?: unknown } | null | undefined
-  return typeof p?.x === 'number' && typeof p.y === 'number' ? formatPoint(p.x, p.y) : null
+  const point = value as { x?: unknown; y?: unknown } | null | undefined
+  return typeof point?.x === 'number' && typeof point.y === 'number' ? formatPoint(point.x, point.y) : null
 }
 
 /** What a `contact` entry touches besides `mover`: an entity id, or null for the area's boundary. */
@@ -157,39 +157,39 @@ export function contactPartner(contact: LogEntry, mover: string | null): string 
   return typeof other === 'string' && other !== 'boundary' ? other : null
 }
 
-const DESCRIBERS: Record<string, (e: LogEntry) => string> = {
-  'action-start': (e) => 'start ' + (e.actionInProgress?.type ?? ''),
+const DESCRIBERS: Record<string, (entry: LogEntry) => string> = {
+  'action-start': (entry) => 'start ' + (entry.actionInProgress?.type ?? ''),
   'action-progress': describeProgress,
-  'action-end': (e) => 'end ' + (e.actionInProgress?.type ?? ''),
+  'action-end': (entry) => 'end ' + (entry.actionInProgress?.type ?? ''),
   queue: () => 'queue written',
-  'action-cancelled': (e) => 'cancelled ' + (e.actionInProgress?.type ?? ''),
+  'action-cancelled': (entry) => 'cancelled ' + (entry.actionInProgress?.type ?? ''),
   effect: describeEffect,
   'action-interrupted': describeInterrupted,
-  contact: (e) => 'contact' + (e.result === undefined ? '' : ' ' + compactJson(e.result)),
+  contact: (entry) => 'contact' + (entry.result === undefined ? '' : ' ' + compactJson(entry.result)),
   intent: describeIntent,
-  snapshot: (e) => 'snapshot (' + e.changes.length + ' resources)',
+  snapshot: (entry) => 'snapshot (' + entry.changes.length + ' resources)',
 }
 
-export function describe(e: LogEntry): string {
-  return Object.hasOwn(DESCRIBERS, e.kind) ? DESCRIBERS[e.kind]!(e) : e.kind
+export function describe(entry: LogEntry): string {
+  return Object.hasOwn(DESCRIBERS, entry.kind) ? DESCRIBERS[entry.kind]!(entry) : entry.kind
 }
 
-export function formatLogTime(t: number): string {
-  return formatQuantity(t, 'time')
+export function formatLogTime(time: number): string {
+  return formatQuantity(time, 'time')
 }
 
 /** A game time with all its digits, for a tooltip. */
-export function exactLogTime(t: number): string {
-  return exactQuantity(t, 'time')
+export function exactLogTime(time: number): string {
+  return exactQuantity(time, 'time')
 }
 
 /** A draw with all its digits, for a tooltip: the log is information dense, only the display is short. */
-export function exactDraw(d: LogDraw): string {
-  return exactJson(d)
+export function exactDraw(draw: LogDraw): string {
+  return exactJson(draw)
 }
 
 /** What a line's numbers were before they were cut (its result, else what was reported), or undefined. */
-export function exactDetail(e: LogEntry): string | undefined {
-  const exact = e.result !== undefined ? e.result : e.reported
+export function exactDetail(entry: LogEntry): string | undefined {
+  const exact = entry.result !== undefined ? entry.result : entry.reported
   return exact === undefined || exact === null ? undefined : exactJson(exact)
 }
