@@ -96,11 +96,11 @@ const YEAR = 365 * DAY;
 
 /** The clock part of a time: "m:ss" under an hour unless `withHours`, else "h:mm:ss". */
 function clockOf(total: number, withHours: boolean): string {
-  const h = Math.floor(total / HOUR) % 24;
-  const m = Math.floor(total / MINUTE) % 60;
+  const hours = Math.floor(total / HOUR) % 24;
+  const minutes = Math.floor(total / MINUTE) % 60;
   const ss = String(total % 60).padStart(2, '0');
-  if (total < HOUR && !withHours) return `${m}:${ss}`;
-  return `${h}:${String(m).padStart(2, '0')}:${ss}`;
+  if (total < HOUR && !withHours) return `${minutes}:${ss}`;
+  return `${hours}:${String(minutes).padStart(2, '0')}:${ss}`;
 }
 
 /** Whole seconds as "35:49", "15:07:12", "3d 15:07:12" or "2y 3d 15:07:12". */
@@ -151,7 +151,7 @@ export function exactQuantity(value: number, quantity: Quantity): string {
 /** A point in metres, both numbers in the unit that fits the larger one: "(150, 20) cm". */
 export function formatPoint(x: number, y: number): string {
   const unit = unitFor(SCALES.length, Math.max(Math.abs(x), Math.abs(y)));
-  const part = (v: number) => formatNumber(v / unit.factor);
+  const part = (value: number) => formatNumber(value / unit.factor);
   return `(${part(x)}, ${part(y)}) ${unit.symbol}`;
 }
 
