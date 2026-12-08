@@ -29,7 +29,7 @@ class MazeGeneratorTest {
             new Tessellation.Rhombille());
 
     static Stream<Arguments> tessellationsAndSeeds() {
-        return TESSELLATIONS.stream().flatMap(t -> Stream.of(1L, 2L, 3L).map(seed -> Arguments.of(t.type(), t, seed)));
+        return TESSELLATIONS.stream().flatMap(tessellation -> Stream.of(1L, 2L, 3L).map(seed -> Arguments.of(tessellation.type(), tessellation, seed)));
     }
 
     private static CellGraph graph(Tessellation tessellation, long seed) {
@@ -52,9 +52,9 @@ class MazeGeneratorTest {
             int chamber = k;
             assertThat(chambers.core(k).get(chambers.seed(k))).isTrue();
             assertThat(chambers.core(k).stream()).noneMatch(graph::onBorder);
-            chambers.core(k).stream().forEach(c -> {
-                assertThat(core[c]).as("cell %s in two cores", c).isEqualTo(-1);
-                core[c] = chamber;
+            chambers.core(k).stream().forEach(cell -> {
+                assertThat(core[cell]).as("cell %s in two cores", cell).isEqualTo(-1);
+                core[cell] = chamber;
             });
         }
         for (int c = 0; c < graph.size(); c++) {
@@ -66,9 +66,9 @@ class MazeGeneratorTest {
         assertThat(chambers.pairs()).isNotEmpty();
         for (Chambers.Pair pair : chambers.pairs()) {
             BitSet doors = chambers.doors(pair);
-            assertThat(doors.stream()).allMatch(c -> core[c] < 0).noneMatch(graph::onBorder);
-            doors.stream().forEach(c -> assertThat(touching(graph, c)).allMatch(
-                    n -> core[n] < 0 || core[n] == pair.a() || core[n] == pair.b()));
+            assertThat(doors.stream()).allMatch(cell -> core[cell] < 0).noneMatch(graph::onBorder);
+            doors.stream().forEach(cell -> assertThat(touching(graph, cell)).allMatch(
+                    neighbour -> core[neighbour] < 0 || core[neighbour] == pair.a() || core[neighbour] == pair.b()));
             BitSet open = chambers.core(pair.a());
             open.or(chambers.core(pair.b()));
             open.or(doors);
@@ -85,7 +85,7 @@ class MazeGeneratorTest {
         Set<Chambers.Pair> tree = MazeGenerator.backtrack(chambers, group.getFirst(),
                 new Chance(new SplittableRandom(seed)));
 
-        assertThat(tree).hasSize(group.size() - 1).allMatch(p -> chambers.pairs().contains(p));
+        assertThat(tree).hasSize(group.size() - 1).allMatch(pair -> chambers.pairs().contains(pair));
         // A tree of n - 1 edges that joins all n chambers has no cycle.
         BitSet joined = new BitSet();
         joined.set(group.getFirst());
@@ -109,7 +109,7 @@ class MazeGeneratorTest {
         Chambers chambers = chambers(graph);
         List<Integer> group = MazeGenerator.biggestGroup(chambers);
         BitSet cores = new BitSet();
-        group.forEach(k -> cores.or(chambers.core(k)));
+        group.forEach(chamber -> cores.or(chambers.core(chamber)));
 
         BitSet none = new MazeGenerator(new MazeGenerator.Settings(4.0, 0.0)).carve(chambers,
                 new Chance(new SplittableRandom(4)));
@@ -120,9 +120,9 @@ class MazeGeneratorTest {
         Chance replay = new Chance(new SplittableRandom(4));
         int start = group.get(replay.index(group.size()));
         BitSet treeDoors = (BitSet) cores.clone();
-        MazeGenerator.backtrack(chambers, start, replay).forEach(p -> treeDoors.or(chambers.doors(p)));
+        MazeGenerator.backtrack(chambers, start, replay).forEach(pair -> treeDoors.or(chambers.doors(pair)));
         BitSet everyDoor = (BitSet) cores.clone();
-        chambers.pairs().forEach(p -> everyDoor.or(chambers.doors(p)));
+        chambers.pairs().forEach(pair -> everyDoor.or(chambers.doors(pair)));
 
         assertThat(none).isEqualTo(treeDoors);
         assertThat(all).isEqualTo(everyDoor);

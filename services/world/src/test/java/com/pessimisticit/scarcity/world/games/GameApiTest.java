@@ -33,7 +33,7 @@ class GameApiTest extends WorldTest {
         assertThat(arena.path("name").asText()).isEqualTo("arena");
         assertThat(arena.path("options").path("maxDensPerMob").asInt()).isEqualTo(4);
         assertThat(StreamSupport.stream(arena.path("options").path("mobs").spliterator(), false)
-                .map(m -> m.path("prototype").asText() + "/" + m.path("faction").asText()))
+                .map(mob -> mob.path("prototype").asText() + "/" + mob.path("faction").asText()))
                 .startsWith("goblin/goblin", "wild-dog/beast", "cave-spider/swarm")
                 .hasSize(ArenaGame.MOBS.size());
     }
@@ -44,13 +44,13 @@ class GameApiTest extends WorldTest {
      */
     private static List<String> queued(Area area) {
         return Stream.concat(Stream.of(area.activeEntity()), area.pending().stream())
-                .map(t -> t.entity()).toList();
+                .map(turn -> turn.entity()).toList();
     }
 
     @Test
     void theProfilesListTheDiveAndTheOrbiterWithNoOptions() throws Exception {
         JsonNode profiles = json(get(port, "/api/world/games/profiles", TestSupport.validToken())).path("profiles");
-        assertThat(StreamSupport.stream(profiles.spliterator(), false).map(p -> p.path("name").asText()))
+        assertThat(StreamSupport.stream(profiles.spliterator(), false).map(profile -> profile.path("name").asText()))
                 .containsExactly("arena", "dive", "orbiter");
         for (int i : new int[] {1, 2}) {
             assertThat(profiles.path(i).path("options").isObject()).isTrue();
@@ -127,7 +127,7 @@ class GameApiTest extends WorldTest {
         assertThat(((Game) resource(gameId)).factions()).containsOnlyKeys("goblin", "beast");
 
         List<Entity> children = children(areaId);
-        assertThat(children).filteredOn(e -> "den".equals(e.prototype())).hasSize(3);
+        assertThat(children).filteredOn(entity -> "den".equals(entity.prototype())).hasSize(3);
         assertThat(resource(areaId).children()).anyMatch(id -> id.startsWith("cell:"));
         Entity spectator = entity(spectatorId);
         assertThat(spectator.controller()).isEqualTo(new Controller.User(SUB));
@@ -148,11 +148,11 @@ class GameApiTest extends WorldTest {
         String areaId = made.path("area").asText();
         HttpResponse<String> r = postIntent(waitIntent(made.path("entity").asText(), 60.0), TestSupport.userToken(SUB));
         assertThat(r.statusCode()).as(r.body()).isEqualTo(200);
-        List<String> dens = children(areaId).stream().filter(e -> "den".equals(e.prototype())).map(Entity::id).toList();
-        List<Entity> mobs = children(areaId).stream().filter(e -> e.spawner() != null).toList();
-        assertThat(mobs).isNotEmpty().allSatisfy(m -> {
-            assertThat(dens).contains(m.spawner());
-            assertThat(m.prototype()).isIn(ArenaGame.MOBS);
+        List<String> dens = children(areaId).stream().filter(entity -> "den".equals(entity.prototype())).map(Entity::id).toList();
+        List<Entity> mobs = children(areaId).stream().filter(entity -> entity.spawner() != null).toList();
+        assertThat(mobs).isNotEmpty().allSatisfy(mob -> {
+            assertThat(dens).contains(mob.spawner());
+            assertThat(mob.prototype()).isIn(ArenaGame.MOBS);
         });
     }
 
@@ -161,7 +161,7 @@ class GameApiTest extends WorldTest {
         JsonNode made = json(postGame(ARENA, TestSupport.userToken(SUB)));
         String areaId = made.path("area").asText();
         String spectator = made.path("entity").asText();
-        Entity rack = children(areaId).stream().filter(e -> e instanceof Stash).findFirst().orElseThrow();
+        Entity rack = children(areaId).stream().filter(Stash.class::isInstance).findFirst().orElseThrow();
         String sword = resource(rack.id()).children().stream()
                 .filter(id -> "short-sword".equals(((Item) resource(id)).prototype())).findFirst().orElseThrow();
 

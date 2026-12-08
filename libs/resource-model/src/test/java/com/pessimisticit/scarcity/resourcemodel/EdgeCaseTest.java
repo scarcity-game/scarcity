@@ -36,16 +36,16 @@ class EdgeCaseTest extends AbstractDbTest {
                 String area = areas.get(i);
                 ObjectNode p = Json.MAPPER.createObjectNode().put("s", "日".repeat(n)); // 3 bytes each
                 List<ChangeBatch.Change> cs = List.of(change("entity:a", 1, p), change("entity:b", 2, p));
-                tx.executeWithoutResult(s -> publisher.publish(batch(area, cs, null)));
+                tx.executeWithoutResult(_ -> publisher.publish(batch(area, cs, null)));
             }
-            List<String> payloads = raw.collect(l -> areas.stream().allMatch(a -> l.stream().anyMatch(p -> p.contains(a))));
+            List<String> payloads = raw.collect(batch -> areas.stream().allMatch(area -> batch.stream().anyMatch(payload -> payload.contains(area))));
             assertThat(payloads.size()).isGreaterThanOrEqualTo(areas.size());
-            assertThat(payloads).allSatisfy(p -> assertThat(p.getBytes(StandardCharsets.UTF_8).length).isLessThan(8000));
+            assertThat(payloads).allSatisfy(payload -> assertThat(payload.getBytes(StandardCharsets.UTF_8).length).isLessThan(8000));
             // every change survives, with its patch or (when it can't fit) at least its version
             for (String a : areas) {
-                int seen = payloads.stream().filter(p -> p.contains(a)).mapToInt(p -> {
+                int seen = payloads.stream().filter(payload -> payload.contains(a)).mapToInt(payload -> {
                     try {
-                        return Json.MAPPER.readValue(p, ChangeBatch.class).changes().size();
+                        return Json.MAPPER.readValue(payload, ChangeBatch.class).changes().size();
                     } catch (Exception e) {
                         throw new AssertionError(e);
                     }
@@ -57,7 +57,7 @@ class EdgeCaseTest extends AbstractDbTest {
 
     @Test
     void emptyBatchPublishesNothingAndDoesNotThrow() {
-        tx.executeWithoutResult(s -> publisher.publish(batch("area:" + unique(), List.of(), null)));
+        tx.executeWithoutResult(_ -> publisher.publish(batch("area:" + unique(), List.of(), null)));
     }
 
     @Test
@@ -72,7 +72,7 @@ class EdgeCaseTest extends AbstractDbTest {
         }
         assertThat(subscriber.awaitListening(Duration.ofSeconds(15))).isTrue();
         String area = listenedArea();
-        tx.executeWithoutResult(s -> publisher.publish(batch(area, List.of(change("entity:1", 1, null)), null)));
+        tx.executeWithoutResult(_ -> publisher.publish(batch(area, List.of(change("entity:1", 1, null)), null)));
         ChangeBatch b = null;
         long deadline = System.currentTimeMillis() + 10_000;
         while (b == null && System.currentTimeMillis() < deadline) {
@@ -94,7 +94,7 @@ class EdgeCaseTest extends AbstractDbTest {
         for (String val : new String[] {"' OR '1'='1", "x'; DROP TABLE resources;--", "\\", "%", "_", "x\u0000"}) {
             try {
                 assertThat(store.list(ResourceKind.GAME, Map.of("name", val), 0, 10).items()
-                        .stream().anyMatch(r -> r.id().equals(g))).isFalse();
+                        .stream().anyMatch(resource -> resource.id().equals(g))).isFalse();
             } catch (DataAccessException e) {
                 // NUL char rejected by Postgres is acceptable; table must still exist
             }
@@ -116,10 +116,10 @@ class EdgeCaseTest extends AbstractDbTest {
         String a = create(resource(ResourceKind.AREA, 1), g);
         assertThat(store.get(g).get().version()).isEqualTo(v0 + 1);
         assertThat(store.get(g).get().children()).containsExactly(a);
-        tx.executeWithoutResult(s -> store.update(resource(Ids.kindOf(a), 2).withId(a)));
+        tx.executeWithoutResult(_ -> store.update(resource(Ids.kindOf(a), 2).withId(a)));
         assertThat(store.get(g).get().version()).isEqualTo(v0 + 1);
         assertThat(store.get(a).get().version()).isEqualTo(2);
-        tx.executeWithoutResult(s -> store.delete(a));
+        tx.executeWithoutResult(_ -> store.delete(a));
         assertThat(store.get(g).get().version()).isEqualTo(v0 + 2);
         assertThat(store.get(g).get().children()).isEmpty();
     }

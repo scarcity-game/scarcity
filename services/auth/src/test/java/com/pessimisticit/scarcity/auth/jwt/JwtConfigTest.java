@@ -2,10 +2,11 @@ package com.pessimisticit.scarcity.auth.jwt;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.pessimisticit.scarcity.auth.AuthProperties;
+import com.pessimisticit.scarcity.auth.Clocks;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.KeyPair;
-
 import java.time.Clock;
 import java.time.Duration;
 import org.junit.jupiter.api.Test;
@@ -13,9 +14,6 @@ import org.junit.jupiter.api.io.TempDir;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.context.annotation.Configuration;
-
-import com.pessimisticit.scarcity.auth.AuthProperties;
-import com.pessimisticit.scarcity.auth.Clocks;
 
 /** Startup behaviour of the signing key: env set -> must load; unset -> ephemeral. */
 class JwtConfigTest {

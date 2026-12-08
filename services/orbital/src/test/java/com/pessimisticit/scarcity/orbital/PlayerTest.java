@@ -1,18 +1,17 @@
 package com.pessimisticit.scarcity.orbital;
 
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 
+import ch.qos.logback.classic.Level;
+import com.pessimisticit.scarcity.controller.CapturedLogs;
 import com.pessimisticit.scarcity.controller.Outcome;
 import com.pessimisticit.scarcity.controller.Player;
-import com.pessimisticit.scarcity.controller.TurnFrame;
 import com.pessimisticit.scarcity.controller.StubWorld;
-import com.pessimisticit.scarcity.controller.TestClock;
-import com.pessimisticit.scarcity.controller.CapturedLogs;
-import ch.qos.logback.classic.Level;
-import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.ObjectMapper;
 import com.pessimisticit.scarcity.controller.StubWorld.Answer;
+import com.pessimisticit.scarcity.controller.TestClock;
+import com.pessimisticit.scarcity.controller.TurnFrame;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.io.IOException;
 import java.net.ServerSocket;
@@ -22,6 +21,8 @@ import java.util.Map;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 class PlayerTest {
 
@@ -102,9 +103,9 @@ class PlayerTest {
         turn(player);
         assertThat(stubWorld.tokensIssued()).isEqualTo(1);
         assertThat(stubWorld.worldRequests()).hasSize(8); // orbiter, the area's entities and cells, intent; twice
-        assertThat(stubWorld.worldRequests()).allSatisfy(r -> {
-            assertThat(r.header("Authorization")).isEqualTo("Bearer token-1");
-            assertThat(r.header("X-Api-Key")).isNull();
+        assertThat(stubWorld.worldRequests()).allSatisfy(request -> {
+            assertThat(request.header("Authorization")).isEqualTo("Bearer token-1");
+            assertThat(request.header("X-Api-Key")).isNull();
         });
     }
 
@@ -119,7 +120,7 @@ class PlayerTest {
         testClock.advance(Duration.ofMinutes(9));
         turn(player);
         assertThat(stubWorld.tokensIssued()).isEqualTo(2);
-        assertThat(stubWorld.worldRequests()).extracting(r -> r.header("Authorization")).containsExactly(
+        assertThat(stubWorld.worldRequests()).extracting(request -> request.header("Authorization")).containsExactly(
                 "Bearer token-1", "Bearer token-1", "Bearer token-1", "Bearer token-1",
                 "Bearer token-1", "Bearer token-1", "Bearer token-1", "Bearer token-1",
                 "Bearer token-2", "Bearer token-2", "Bearer token-2", "Bearer token-2",
@@ -234,7 +235,7 @@ class PlayerTest {
         try (CapturedLogs logs = new CapturedLogs()) {
             assertThat(turn(player)).isEqualTo(Outcome.FALLBACK);
             assertThat(turn(player)).isEqualTo(Outcome.FALLBACK);
-            assertThat(stubWorld.posts()).hasSize(2).allSatisfy(r -> assertThat(r.body()).contains(WAIT));
+            assertThat(stubWorld.posts()).hasSize(2).allSatisfy(request -> assertThat(request.body()).contains(WAIT));
             assertThat(logs.at(Level.WARN)).isEmpty();
         }
         JsonNode reported = lastIntent().path("reported");
@@ -291,7 +292,7 @@ class PlayerTest {
             stubWorld.entity(StubWorld.ORBITER, 1, StubWorld.IDLE_ORBITER);
             stubWorld.intents(body -> Answer.error(403, "not controlled by orbital"));
             assertThat(turn(player)).isEqualTo(Outcome.DENIED);
-            assertThat(logs.at(Level.ERROR)).hasSize(2).allSatisfy(m -> assertThat(m).startsWith("world refused orbital"));
+            assertThat(logs.at(Level.ERROR)).hasSize(2).allSatisfy(message -> assertThat(message).startsWith("world refused orbital"));
         }
         assertThat(stubWorld.tokensIssued()).isEqualTo(2);
         assertThat(stubWorld.worldRequests().getLast().header("Authorization")).isEqualTo("Bearer token-2");

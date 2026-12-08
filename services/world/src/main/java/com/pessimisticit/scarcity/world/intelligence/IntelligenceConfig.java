@@ -1,10 +1,10 @@
 package com.pessimisticit.scarcity.world.intelligence;
 
-import com.pessimisticit.scarcity.world.play.Intents;
-import com.pessimisticit.scarcity.world.games.GameFactions;
 import com.pessimisticit.scarcity.observability.Spans;
 import com.pessimisticit.scarcity.world.db.AreaRepository;
 import com.pessimisticit.scarcity.world.db.TurnOutbox;
+import com.pessimisticit.scarcity.world.games.GameFactions;
+import com.pessimisticit.scarcity.world.play.Intents;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.tracing.Tracer;
 import java.time.Clock;

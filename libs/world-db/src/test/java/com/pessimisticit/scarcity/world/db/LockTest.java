@@ -2,7 +2,6 @@ package com.pessimisticit.scarcity.world.db;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import tools.jackson.databind.JsonNode;
 import com.pessimisticit.scarcity.world.engine.AdvanceResult;
 import com.pessimisticit.scarcity.world.engine.AreaSnapshot;
 import com.pessimisticit.scarcity.world.engine.Engine;
@@ -13,6 +12,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.JsonNode;
 
 /** {@link AreaLock}: two advances of one area run one after the other. */
 class LockTest extends DbTest {
@@ -27,7 +27,7 @@ class LockTest extends DbTest {
     void aSecondBeginWaitsForTheFirstCommitAndContinuesItsSeq() throws Exception {
         CountDownLatch firstHolds = new CountDownLatch(1);
         CountDownLatch release = new CountDownLatch(1);
-        CompletableFuture<AdvanceResult> first = CompletableFuture.supplyAsync(() -> tx.execute(s -> {
+        CompletableFuture<AdvanceResult> first = CompletableFuture.supplyAsync(() -> tx.execute(_ -> {
             AreaHead head = areaLock.begin(room.area, T0);
             firstHolds.countDown();
             await(release);
@@ -62,7 +62,7 @@ class LockTest extends DbTest {
 
     @Test
     void theFirstBeginCreatesTheHeadAndASnapshotIsDue() {
-        AreaHead head = tx.execute(s -> areaLock.begin(room.area, T0));
+        AreaHead head = tx.execute(_ -> areaLock.begin(room.area, T0));
         assertThat(head.lastSeq()).isZero();
         assertThat(head.lastSnapshotAt()).isNull();
         assertThat(head.snapshotDue()).isTrue();

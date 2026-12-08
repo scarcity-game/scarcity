@@ -43,7 +43,7 @@ class LogEntryTest {
         AdvanceResult r = Engine.advance(example().snapshot(), Room.intent(Room.throwAt(5.0, 4.0, 0.1)),
                 new ScriptedRandom().normal(0.0, 0.0, 0.4).uniform(0.1), 20, Catalogue.standard());
 
-        assertThat(r.log()).extracting(e -> e.kind().wire() + " " + e.logTag().type().wire() + " " + e.logTag().level())
+        assertThat(r.log()).extracting(logEntry -> logEntry.kind().wire() + " " + logEntry.logTag().type().wire() + " " + logEntry.logTag().level())
                 .containsExactly(
                         "intent intent 4",
                         "action-start attack 5", // the throw
@@ -90,7 +90,7 @@ class LogEntryTest {
         assertThat(entry.cause()).isNull();
         assertThat(entry.time()).isEqualTo(10.0);
         assertThat(entry.changes()).extracting(LogChange::id).containsExactly(Room.AREA, PILLAR, ORBITER, RAT);
-        assertThat(entry.changes()).allMatch(c -> c.op() == LogChange.Op.SNAPSHOT);
+        assertThat(entry.changes()).allMatch(change -> change.op() == LogChange.Op.SNAPSHOT);
         assertThat(entry.changes().getFirst().version()).isEqualTo(5L);
         assertThat(entry.bodyJson().get("changes").get(0).get("state").get("time").asDouble()).isEqualTo(10.0);
     }

@@ -2,24 +2,24 @@ package com.pessimisticit.scarcity.world.play;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.pessimisticit.scarcity.world.TestSupport;
-import com.pessimisticit.scarcity.world.WorldTest;
 import com.pessimisticit.scarcity.resourcemodel.ChangeBatch;
 import com.pessimisticit.scarcity.resourcemodel.TurnNotice;
+import com.pessimisticit.scarcity.world.TestSupport;
+import com.pessimisticit.scarcity.world.WorldTest;
+import com.pessimisticit.scarcity.world.model.Area;
+import com.pessimisticit.scarcity.world.model.Entity;
+import com.pessimisticit.scarcity.world.model.Placeholder;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.ResourceKind;
+import com.pessimisticit.scarcity.world.model.Stairs;
+import com.pessimisticit.scarcity.world.seed.Levels;
+import com.pessimisticit.scarcity.world.seed.WorldIds;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.TimeUnit;
-import tools.jackson.databind.JsonNode;
-import com.pessimisticit.scarcity.world.model.Area;
-import com.pessimisticit.scarcity.world.model.Entity;
-import com.pessimisticit.scarcity.world.model.Placeholder;
-import com.pessimisticit.scarcity.world.model.Stairs;
-import com.pessimisticit.scarcity.world.seed.Levels;
-import com.pessimisticit.scarcity.world.seed.WorldIds;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.JsonNode;
 
 /** Taking stairs makes the level below, then carries the traveller there and back (#168). */
 class CrossingTest extends WorldTest {
@@ -34,7 +34,7 @@ class CrossingTest extends WorldTest {
         insertHero();
         Entity hero = entity(HERO).withActions(List.of("step", "wait", "traverse"));
         Entity stairs = Stairs.down("stairs").withPosition(new Position(2.5, 2.0));
-        tx.executeWithoutResult(s -> {
+        tx.executeWithoutResult(_ -> {
             store.update(hero);
             store.create(stairs.withId(STAIRS), WorldIds.AREA);
         });
@@ -51,7 +51,7 @@ class CrossingTest extends WorldTest {
     /** The level's mouse, played by microbe. */
     private String mouseIn(String areaId) {
         return store.children(areaId, ResourceKind.ENTITY, 0, 50).items()
-                .stream().filter(e -> ((Entity) e).prototype().equals("mouse")).findFirst().orElseThrow().id();
+                .stream().filter(resource -> ((Entity) resource).prototype().equals("mouse")).findFirst().orElseThrow().id();
     }
 
     private void mouseWaits(String mouse) throws Exception {
@@ -95,8 +95,8 @@ class CrossingTest extends WorldTest {
         var items = store.children(below, ResourceKind.ENTITY, 0, 50).items();
         assertThat(items).as("the placeholder is gone").noneMatch(Placeholder.class::isInstance);
         assertThat(items).as("stairs up and down").filteredOn(Stairs.class::isInstance).hasSize(2);
-        assertThat(items).as("a mouse").anyMatch(e -> ((Entity) e).prototype().equals("mouse"));
-        assertThat(items).as("generated walls").filteredOn(e -> ((Entity) e).prototype().equals("wall"))
+        assertThat(items).as("a mouse").anyMatch(resource -> ((Entity) resource).prototype().equals("mouse"));
+        assertThat(items).as("generated walls").filteredOn(resource -> ((Entity) resource).prototype().equals("wall"))
                 .hasSizeGreaterThan(4);
         assertThat(store.children(below, ResourceKind.CELL, 0, 50).total())
                 .as("the level's cells (#353)").isGreaterThan(4);
@@ -198,11 +198,11 @@ class CrossingTest extends WorldTest {
         // The level's batches come on its own channel (#378), which nobody could LISTEN on before the level was
         // made: its reload is seen by the notice every subscriber gets, and the chain by the level's log head.
         long deadline = System.currentTimeMillis() + 10_000;
-        while (notices.stream().noneMatch(n -> n.area().equals(below)) && System.currentTimeMillis() < deadline) {
+        while (notices.stream().noneMatch(notice -> notice.area().equals(below)) && System.currentTimeMillis() < deadline) {
             Thread.sleep(20);
         }
-        assertThat(notices).filteredOn(n -> n.area().equals(below)).as("the reload's notice")
-                .singleElement().satisfies(n -> assertThat(n.mustRead()).isTrue());
+        assertThat(notices).filteredOn(notice -> notice.area().equals(below)).as("the reload's notice")
+                .singleElement().satisfies(notice -> assertThat(notice.mustRead()).isTrue());
         long reloadSeq = jdbc.queryForObject("SELECT last_seq FROM area_log_head WHERE area_id = ?", Long.class,
                 below);
         subscriber.listen(below).get(10, TimeUnit.SECONDS);
@@ -211,7 +211,7 @@ class CrossingTest extends WorldTest {
         List<ChangeBatch> ofBelow = new ArrayList<>();
         deadline = System.currentTimeMillis() + 10_000;
         while (ofBelow.isEmpty() && System.currentTimeMillis() < deadline) {
-            BATCHES.stream().filter(b -> b.area().equals(below)).forEach(ofBelow::add);
+            BATCHES.stream().filter(batch -> batch.area().equals(below)).forEach(ofBelow::add);
             Thread.sleep(20);
         }
 

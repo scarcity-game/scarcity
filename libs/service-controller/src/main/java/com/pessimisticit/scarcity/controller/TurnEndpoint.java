@@ -135,7 +135,7 @@ class TurnEndpoint {
 
     static Choice.Situation situation(TurnRequest request) {
         Map<String, Cell> cells = new LinkedHashMap<>();
-        request.cells().forEach(c -> cells.put(c.id(), c));
+        request.cells().forEach(cell -> cells.put(cell.id(), cell));
         Map<String, Entity> entities = new LinkedHashMap<>();
         for (Entity entity : request.entities()) {
             if (entity.cell() != null && !cells.containsKey(entity.cell())) {

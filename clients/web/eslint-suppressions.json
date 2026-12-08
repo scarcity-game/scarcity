@@ -236,6 +236,9 @@
     }
   },
   "src/game/animation.ts": {
+    "@typescript-eslint/switch-exhaustiveness-check": {
+      "count": 1
+    },
     "id-length": {
       "count": 7
     },

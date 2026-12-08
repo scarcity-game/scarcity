@@ -48,8 +48,8 @@ public final class ThrowChoice implements Choice {
     public Plan plan(Situation situation) {
         Entity self = situation.entity();
         Optional<Entity> nearest = situation.areaView().entities().values().stream()
-                .filter(e -> targetPrototype.equals(e.prototype()) && !e.id().equals(self.id()))
-                .min(Comparator.comparingDouble(e -> e.position().distanceTo(self.position())));
+                .filter(entity -> targetPrototype.equals(entity.prototype()) && !entity.id().equals(self.id()))
+                .min(Comparator.comparingDouble(entity -> entity.position().distanceTo(self.position())));
         if (nearest.isEmpty()) {
             return Plan.none("no " + targetPrototype + " in " + situation.turnFrame().area());
         }

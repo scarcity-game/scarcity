@@ -35,7 +35,7 @@ public record Material(
         if (patterns.isEmpty()) {
             throw new IllegalArgumentException("patterns: a material needs at least one");
         }
-        patterns.forEach(p -> Check.text(p, "patterns"));
+        patterns.forEach(pattern -> Check.text(pattern, "patterns"));
     }
 
     /** Whether level generation may draw this material as a wall: its {@code weight} is above 0. */

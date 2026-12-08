@@ -68,7 +68,7 @@ public final class NextStage implements Effect<NextStage.Params> {
             ctx.result(new Result(ageable.prototype(), null, null));
             return;
         }
-        ctx.update(id, e -> ((Ageable) e).atStage(next));
+        ctx.update(id, entity -> ((Ageable) entity).atStage(next));
         Optional<Ageing> nextAgeing = Ageing.of(next);
         Double wait = null;
         if (nextAgeing.isPresent()) {

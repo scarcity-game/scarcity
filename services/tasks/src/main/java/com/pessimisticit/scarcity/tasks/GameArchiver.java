@@ -67,7 +67,7 @@ class GameArchiver implements Task {
         int failed = 0;
         for (String gameId : gameArchive.closedBefore(now.minus(gameArchiveProperties.unplayedGrace()))) {
             try {
-                changed += Boolean.TRUE.equals(tx.execute(s -> archive(gameId, now))) ? 1 : 0;
+                changed += Boolean.TRUE.equals(tx.execute(_ -> archive(gameId, now))) ? 1 : 0;
             } catch (RuntimeException e) {
                 failed++;
                 LOG.warn("archiving {} failed: {}", gameId, e.toString());
@@ -108,7 +108,7 @@ class GameArchiver implements Task {
                     return new Outcome(changed, failed);
                 }
                 try {
-                    Integer rows = tx.execute(s -> gameArchive.delete(gameId, areaId));
+                    Integer rows = tx.execute(_ -> gameArchive.delete(gameId, areaId));
                     changed++;
                     LOG.debug("{}: deleted {}, {} resources", gameId, areaId, rows);
                 } catch (RuntimeException e) {

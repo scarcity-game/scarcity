@@ -43,8 +43,8 @@ public final class StubWorld implements AutoCloseable {
             Instant received, Instant answered) {
 
         public String header(String name) {
-            return headers.entrySet().stream().filter(e -> e.getKey().equalsIgnoreCase(name))
-                    .map(e -> e.getValue().getFirst()).findFirst().orElse(null);
+            return headers.entrySet().stream().filter(entry -> entry.getKey().equalsIgnoreCase(name))
+                    .map(entry -> entry.getValue().getFirst()).findFirst().orElse(null);
         }
     }
 
@@ -136,12 +136,12 @@ public final class StubWorld implements AutoCloseable {
 
     /** The intents posted. */
     public List<Request> posts() {
-        return requests.stream().filter(r -> r.path().equals("/api/world/intents")).toList();
+        return requests.stream().filter(request -> request.path().equals("/api/world/intents")).toList();
     }
 
     /** The requests to world (not to auth). */
     public List<Request> worldRequests() {
-        return requests.stream().filter(r -> r.path().startsWith("/api/world/")).toList();
+        return requests.stream().filter(request -> request.path().startsWith("/api/world/")).toList();
     }
 
     /** Serves {@code ids} (set with {@link #entity}) at {@code GET /api/world/resources/{area}/children}. */
@@ -161,11 +161,11 @@ public final class StubWorld implements AutoCloseable {
     private Answer page(String area, String query) {
         String type = text(query, "type");
         List<String> ids = children.getOrDefault(area, List.of()).stream()
-                .filter(i -> type == null || i.startsWith(type + ":")).toList();
+                .filter(id -> type == null || id.startsWith(type + ":")).toList();
         int page = param(query, "page");
         int size = Math.min(param(query, "size"), 200);
         List<String> slice = ids.subList(Math.min(page * size, ids.size()), Math.min((page + 1) * size, ids.size()));
-        String items = String.join(",", slice.stream().map(i -> entities.get(i).body()).toList());
+        String items = String.join(",", slice.stream().map(id -> entities.get(id).body()).toList());
         return Answer.ok("{\"items\":[" + items + "],\"page\":" + page + ",\"size\":" + size + ",\"total\":"
                 + ids.size() + "}");
     }

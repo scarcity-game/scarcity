@@ -24,7 +24,7 @@ final class Placement {
         this.graph = graph;
         this.open = open;
         this.clearance = Clearance.of(graph, open);
-        this.clear = region.stream().filter(c -> clearance[c] > CaveGenerator.STAIRS_CLEAR).boxed().toList();
+        this.clear = region.stream().filter(cell -> clearance[cell] > CaveGenerator.STAIRS_CLEAR).boxed().toList();
     }
 
     /** Whether there is room for both stairs: two cells clear enough. */
@@ -36,10 +36,10 @@ final class Placement {
     Plan place(Chance chance) {
         int up = clear.get(chance.index(clear.size()));
         int[] steps = WorldGen.steps(graph, open, up);
-        int down = clear.stream().reduce(up, (best, c) -> steps[c] > steps[best] ? c : best);
+        int down = clear.stream().reduce(up, (best, cell) -> steps[cell] > steps[best] ? cell : best);
         // The stairs' own cells are 0 from themselves, so not far from them.
-        List<Integer> spawns = open.stream().filter(c -> clearance[c] > CaveGenerator.SPAWN_CLEAR
-                && far(c, up) && far(c, down)).boxed().toList();
+        List<Integer> spawns = open.stream().filter(cell -> clearance[cell] > CaveGenerator.SPAWN_CLEAR
+                && far(cell, up) && far(cell, down)).boxed().toList();
         return new Plan(open, up, down, spawns.isEmpty() ? nearSpawns(up, down) : spawns);
     }
 
@@ -49,8 +49,8 @@ final class Placement {
      * is made as before.
      */
     private List<Integer> nearSpawns(int up, int down) {
-        List<Integer> others = open.stream().filter(c -> c != up && c != down).boxed().toList();
-        List<Integer> clearOthers = others.stream().filter(c -> clearance[c] > CaveGenerator.SPAWN_CLEAR).toList();
+        List<Integer> others = open.stream().filter(cell -> cell != up && cell != down).boxed().toList();
+        List<Integer> clearOthers = others.stream().filter(cell -> clearance[cell] > CaveGenerator.SPAWN_CLEAR).toList();
         return clearOthers.isEmpty() ? others : clearOthers;
     }
 

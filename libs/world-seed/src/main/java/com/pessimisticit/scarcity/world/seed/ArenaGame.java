@@ -62,7 +62,7 @@ public final class ArenaGame {
     public static final Position MIDDLE = new Position(INRADIUS, INRADIUS);
 
     /** The biggest arena mob's radius (the spectator is smaller): every cell is wide enough for it. */
-    public static final double PASSER_RADIUS = MOBS.stream().mapToDouble(p -> Prototypes.get(p).radius()).max()
+    public static final double PASSER_RADIUS = MOBS.stream().mapToDouble(mob -> Prototypes.get(mob).radius()).max()
             .orElseThrow();
 
     /** The cell side, the least a passer of {@link #PASSER_RADIUS} fits ({@link WorldGen#cellSize}). */
@@ -159,7 +159,7 @@ public final class ArenaGame {
         Entity spectator = TestArea.load(SPECTATOR).withPosition(middle).withController(watcher).withId(spectatorId);
         Game game = new Game("Arena", GameSeed.draw(rng, build)).withFactions(factions(options)).withOwner(owner);
         Area area = new Area("Arena", 0.0, 0, new Turn(spectatorId, watcher, 0.0), List.of());
-        List<Entity> walls = room.walls().stream().map(w -> w.<Entity>withId(Ids.newId(ResourceKind.ENTITY, rng)))
+        List<Entity> walls = room.walls().stream().map(wall -> wall.<Entity>withId(Ids.newId(ResourceKind.ENTITY, rng)))
                 .toList();
         return new Arena(game.withId(Ids.newId(ResourceKind.GAME, rng)),
                 area.withId(Ids.newId(ResourceKind.AREA, rng)), spectator, dens, walls, room.cells(),
@@ -186,10 +186,10 @@ public final class ArenaGame {
     /** Each chosen faction hostile to every other chosen one, in the options' order; never to {@code player}. */
     static Map<String, Faction> factions(Options options) {
         Set<String> chosen = new LinkedHashSet<>();
-        options.dens().forEach(d -> chosen.add(Prototypes.get(d.prototype()).faction()));
+        options.dens().forEach(den -> chosen.add(Prototypes.get(den.prototype()).faction()));
         Map<String, Faction> factions = new LinkedHashMap<>();
         for (String faction : chosen) {
-            factions.put(faction, new Faction(chosen.stream().filter(f -> !f.equals(faction)).toList()));
+            factions.put(faction, new Faction(chosen.stream().filter(other -> !other.equals(faction)).toList()));
         }
         return factions;
     }
@@ -210,7 +210,7 @@ public final class ArenaGame {
             double y = chance.uniform(MIDDLE.y() - DEN_REACH, MIDDLE.y() + DEN_REACH);
             Position spot = new Position(x, y);
             boolean inside = Math.hypot(MIDDLE.x() - x, MIDDLE.y() - y) <= DEN_REACH;
-            if (inside && taken.stream().allMatch(p -> Math.hypot(p.x() - x, p.y() - y) >= DEN_SPACING)) {
+            if (inside && taken.stream().allMatch(placed -> Math.hypot(placed.x() - x, placed.y() - y) >= DEN_SPACING)) {
                 return spot;
             }
         }

@@ -3,16 +3,14 @@ package com.pessimisticit.scarcity.auth.jwt;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.pessimisticit.scarcity.auth.jwt.RsaKeys.InvalidKeyFileException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.KeyPair;
 import java.security.interfaces.RSAPrivateCrtKey;
 import java.security.interfaces.RSAPublicKey;
-
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-
-import com.pessimisticit.scarcity.auth.jwt.RsaKeys.InvalidKeyFileException;
 
 class RsaKeysTest {
 

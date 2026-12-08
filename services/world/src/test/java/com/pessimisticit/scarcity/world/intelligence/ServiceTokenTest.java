@@ -1,15 +1,15 @@
 package com.pessimisticit.scarcity.world.intelligence;
 
-import org.springframework.test.annotation.DirtiesContext;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.pessimisticit.scarcity.world.TestSupport;
 import com.pessimisticit.scarcity.world.WorldTest;
-import com.pessimisticit.scarcity.world.seed.WorldIds;
-import java.net.http.HttpResponse;
 import com.pessimisticit.scarcity.world.model.Controller;
 import com.pessimisticit.scarcity.world.model.Turn;
+import com.pessimisticit.scarcity.world.seed.WorldIds;
+import java.net.http.HttpResponse;
 import org.junit.jupiter.api.Test;
+import org.springframework.test.annotation.DirtiesContext;
 
 /** Service principals' JWTs, {@code kind=service} (root AGENTS.md, "Auth"; #147). */
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)

@@ -73,7 +73,7 @@ public final class EffectEntry extends LogEntry {
     void writeAfterChanges(ObjectNode node) {
         if (!actedUpon.isEmpty()) {
             ArrayNode actedNode = node.putArray("actedUpon");
-            actedUpon.forEach(a -> actedNode.add(WorldJson.toObject(a)));
+            actedUpon.forEach(acted -> actedNode.add(WorldJson.toObject(acted)));
         }
     }
 }

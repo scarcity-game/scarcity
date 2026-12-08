@@ -40,7 +40,7 @@ public class Chooser {
         this.choices = List.copyOf(choices);
         this.rng = rng;
         Map<String, Choice> byName = new HashMap<>();
-        this.choices.forEach(c -> byName.put(c.name(), c));
+        this.choices.forEach(choice -> byName.put(choice.name(), choice));
         weights.forEach((name, weight) -> {
             Choice choice = byName.get(name);
             if (choice == null) {

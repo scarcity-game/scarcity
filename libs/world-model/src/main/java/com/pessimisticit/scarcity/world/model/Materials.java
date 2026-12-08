@@ -56,7 +56,7 @@ public final class Materials {
      */
     public static Map<String, String> fallbackPatterns() {
         Map<String, String> patterns = new LinkedHashMap<>();
-        BY_NAME.values().stream().filter(Material::drawable).forEach(m -> patterns.put(m.name(), m.patterns().getFirst()));
+        BY_NAME.values().stream().filter(Material::drawable).forEach(material -> patterns.put(material.name(), material.patterns().getFirst()));
         return patterns;
     }
 

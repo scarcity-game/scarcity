@@ -1,5 +1,7 @@
 package com.pessimisticit.scarcity.subscriptions;
 
+import com.pessimisticit.scarcity.resourcemodel.ChangeSubscriber;
+import jakarta.annotation.PostConstruct;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -8,10 +10,6 @@ import org.springframework.web.socket.config.annotation.EnableWebSocket;
 import org.springframework.web.socket.config.annotation.WebSocketConfigurer;
 import org.springframework.web.socket.config.annotation.WebSocketHandlerRegistry;
 import org.springframework.web.socket.server.standard.ServletServerContainerFactoryBean;
-
-import com.pessimisticit.scarcity.resourcemodel.ChangeSubscriber;
-
-import jakarta.annotation.PostConstruct;
 
 @Configuration(proxyBeanMethods = false)
 @EnableWebSocket

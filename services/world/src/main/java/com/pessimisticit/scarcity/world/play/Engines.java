@@ -1,10 +1,10 @@
 package com.pessimisticit.scarcity.world.play;
 
-import com.pessimisticit.scarcity.world.intelligence.IntelligenceDecider;
 import com.pessimisticit.scarcity.world.engine.AdvanceResult;
 import com.pessimisticit.scarcity.world.engine.AreaSnapshot;
 import com.pessimisticit.scarcity.world.engine.Engine;
 import com.pessimisticit.scarcity.world.engine.Intent;
+import com.pessimisticit.scarcity.world.intelligence.IntelligenceDecider;
 import com.pessimisticit.scarcity.world.model.rules.Catalogue;
 import java.util.Optional;
 import java.util.random.RandomGenerator;

@@ -1,22 +1,19 @@
 package com.pessimisticit.scarcity.subscriptions;
 
+import com.pessimisticit.scarcity.observability.Spans;
+import com.pessimisticit.scarcity.resourcemodel.ChangeBatch;
+import com.pessimisticit.scarcity.resourcemodel.MicrometerTracing;
+import io.micrometer.tracing.Tracer;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.socket.TextMessage;
-
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.node.ObjectNode;
-import com.pessimisticit.scarcity.observability.Spans;
-import com.pessimisticit.scarcity.resourcemodel.ChangeBatch;
-import com.pessimisticit.scarcity.resourcemodel.MicrometerTracing;
-
-import io.micrometer.tracing.Tracer;
 
 /**
  * area id to sockets, plus the area's version map ({@code id -> version}, the max seen), from which the

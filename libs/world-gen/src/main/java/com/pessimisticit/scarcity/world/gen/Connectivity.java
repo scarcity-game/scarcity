@@ -63,9 +63,9 @@ public final class Connectivity {
         int[] parent = new int[graph.size()];
         Arrays.fill(parent, -2);
         Deque<Integer> queue = new ArrayDeque<>();
-        reached.stream().forEach(c -> {
-            parent[c] = -1;
-            queue.add(c);
+        reached.stream().forEach(source -> {
+            parent[source] = -1;
+            queue.add(source);
         });
         while (!queue.isEmpty()) {
             int cell = queue.poll();

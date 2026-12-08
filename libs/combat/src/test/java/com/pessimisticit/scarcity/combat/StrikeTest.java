@@ -113,16 +113,16 @@ class StrikeTest {
     @Test
     void aHitDrawsDamageAroundStrengthAndLogsBothDraws() {
         // hit: 2.0 + 1.0 * 0.5 = 2.5 > 1.5; damage: 4.0 + 0.4 * 1.0 = 4.4
-        AdvanceResult r = strike(striker(), target(0.5, 10.0), new ScriptedRandom().normal(0.5, 1.0));
-        EffectEntry attack = effect(r, "melee-attack").orElseThrow();
+        AdvanceResult result = strike(striker(), target(0.5, 10.0), new ScriptedRandom().normal(0.5, 1.0));
+        EffectEntry attack = effect(result, "melee-attack").orElseThrow();
         assertThat(attack.draws()).containsExactly(new LoggedDraw("hit", new Draw.Gaussian(2.0, 1.0, null, 2.5)));
         assertThat(attack.result()).isEqualTo(WorldJson.toTree(new MeleeAttack.Result(1.5, true)));
-        EffectEntry damage = effect(r, "damage").orElseThrow();
+        EffectEntry damage = effect(result, "damage").orElseThrow();
         assertThat(damage.cause()).isEqualTo(attack.seq());
         assertThat(damage.draws()).containsExactly(new LoggedDraw("damage",
                 new Draw.Gaussian(4.0, 0.4, new Draw.Truncate(0.0, Double.MAX_VALUE), 4.4)));
         assertThat(damage.result().get("hpAfter").asDouble()).isEqualTo(5.6, within(1e-12));
-        assertThat(strikeStart(r).actionInProgress().end()).isEqualTo(Strike.DEFAULT_TIME);
+        assertThat(strikeStart(result).actionInProgress().end()).isEqualTo(Strike.DEFAULT_TIME);
     }
 
     @Test
@@ -144,26 +144,26 @@ class StrikeTest {
     @Test
     void aMissDrawsNoDamage() {
         // hit: 2.0 - 0.5 = 1.5, not higher than the target's 1.5
-        AdvanceResult r = strike(striker(), target(0.5, 10.0), new ScriptedRandom().normal(-0.5));
-        assertThat(effect(r, "melee-attack").orElseThrow().result())
+        AdvanceResult result = strike(striker(), target(0.5, 10.0), new ScriptedRandom().normal(-0.5));
+        assertThat(effect(result, "melee-attack").orElseThrow().result())
                 .isEqualTo(WorldJson.toTree(new MeleeAttack.Result(1.5, false)));
-        assertThat(effect(r, "damage")).isEmpty();
-        assertThat(((Entity) r.write(TARGET).orElseThrow().resource()).foes()).as("a miss makes a foe too")
+        assertThat(effect(result, "damage")).isEmpty();
+        assertThat(((Entity) result.write(TARGET).orElseThrow().resource()).foes()).as("a miss makes a foe too")
                 .containsExactly(STRIKER);
     }
 
     @Test
     void theStrikerJoinsTheTargetsFoesOnce() {
-        AdvanceResult r = strike(striker(), target(0.5, 10.0).withFoe(STRIKER), new ScriptedRandom().normal(-0.5));
-        assertThat(((Entity) r.write(TARGET).orElseThrow().resource()).foes()).containsExactly(STRIKER);
-        assertThat(((Entity) r.write(STRIKER).orElseThrow().resource()).foes()).isEmpty();
+        AdvanceResult result = strike(striker(), target(0.5, 10.0).withFoe(STRIKER), new ScriptedRandom().normal(-0.5));
+        assertThat(((Entity) result.write(TARGET).orElseThrow().resource()).foes()).containsExactly(STRIKER);
+        assertThat(((Entity) result.write(STRIKER).orElseThrow().resource()).foes()).isEmpty();
     }
 
     @Test
     void damageIsNeverBelowZero() {
         // The damage draw's z of -50 would be 4.0 - 20 = -16: rejected, and the next, 0.0, is the damage.
-        AdvanceResult r = strike(striker(), target(0.5, 10.0), new ScriptedRandom().normal(1.0, -50.0, 0.0));
-        EffectEntry damage = effect(r, "damage").orElseThrow();
+        AdvanceResult result = strike(striker(), target(0.5, 10.0), new ScriptedRandom().normal(1.0, -50.0, 0.0));
+        EffectEntry damage = effect(result, "damage").orElseThrow();
         assertThat(damage.draws().get(0).draw()).isEqualTo(
                 new Draw.Gaussian(4.0, 0.4, new Draw.Truncate(0.0, Double.MAX_VALUE), 4.0));
         assertThat(MeleeAttack.damageRoll(new Attributes(1.0, 0.5, 1.0, 1.0)).min()).isEqualTo(0.0);
@@ -172,9 +172,9 @@ class StrikeTest {
     @Test
     void aHitOnACreatureWithBloodBleedsFromTheStriker() {
         // hit, damage 4.4 of 10 hp: 0.44 of it; threshold 0.25 + 0.1 * 3.0 = 0.55, not beaten
-        AdvanceResult r = strike(striker(), bleeding(0.5, 10.0), new ScriptedRandom().normal(0.5, 1.0, 3.0));
-        EffectEntry bleed = effect(r, "bleed").orElseThrow();
-        assertThat(bleed.cause()).isEqualTo(effect(r, "damage").orElseThrow().seq());
+        AdvanceResult result = strike(striker(), bleeding(0.5, 10.0), new ScriptedRandom().normal(0.5, 1.0, 3.0));
+        EffectEntry bleed = effect(result, "bleed").orElseThrow();
+        assertThat(bleed.cause()).isEqualTo(effect(result, "damage").orElseThrow().seq());
         assertThat(bleed.loggedEffect().params().get("from")).isEqualTo(WorldJson.toTree(new Position(0.0, 0.0)));
         assertThat(bleed.result()).isEqualTo(WorldJson.toTree(new Bleed.Clean(0.55)));
     }
@@ -182,11 +182,11 @@ class StrikeTest {
     @Test
     void aStrikeThatTakesTheLastHpKillsAndLeavesACorpse() {
         // hit, damage 4.0 of 3 hp, then the corpse's wait: 200 s, the mean
-        AdvanceResult r = strike(striker(), target(0.5, 3.0), new ScriptedRandom().normal(1.0, 0.0, 0.0));
-        EffectEntry die = effect(r, "die").orElseThrow();
-        assertThat(r.destroyed()).containsExactly(TARGET);
+        AdvanceResult result = strike(striker(), target(0.5, 3.0), new ScriptedRandom().normal(1.0, 0.0, 0.0));
+        EffectEntry die = effect(result, "die").orElseThrow();
+        assertThat(result.destroyed()).containsExactly(TARGET);
         String corpse = die.result().get("corpse").asString();
-        Corpse made = (Corpse) r.write(corpse).orElseThrow().resource();
+        Corpse made = (Corpse) result.write(corpse).orElseThrow().resource();
         assertThat(made.prototype()).isEqualTo(Corpse.FRESH);
         assertThat(made.name()).isEqualTo("dog corpse");
         assertThat(made.of()).isEqualTo("mouse");
@@ -196,7 +196,7 @@ class StrikeTest {
 
     @Test
     void theStrikeTakesThePrototypesStrikeTime() {
-        AdvanceResult r = strike(striker().withStrikeTime(0.6), target(0.5, 10.0), new ScriptedRandom().normal(-3.0));
-        assertThat(strikeStart(r).actionInProgress().end()).isEqualTo(0.6);
+        AdvanceResult result = strike(striker().withStrikeTime(0.6), target(0.5, 10.0), new ScriptedRandom().normal(-3.0));
+        assertThat(strikeStart(result).actionInProgress().end()).isEqualTo(0.6);
     }
 }

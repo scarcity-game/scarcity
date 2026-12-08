@@ -1,11 +1,11 @@
 package com.pessimisticit.scarcity.world.play;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import tools.jackson.databind.JsonNode;
+import com.pessimisticit.scarcity.world.engine.Intent;
 import com.pessimisticit.scarcity.world.model.ActionSpec;
 import com.pessimisticit.scarcity.world.model.Check;
 import com.pessimisticit.scarcity.world.model.Controller;
-import com.pessimisticit.scarcity.world.engine.Intent;
+import tools.jackson.databind.JsonNode;
 
 /**
  * The body of {@code POST /api/world/intents} (docs/actions.md, "Intents").

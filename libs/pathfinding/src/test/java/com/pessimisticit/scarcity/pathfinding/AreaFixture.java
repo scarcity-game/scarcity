@@ -76,8 +76,8 @@ final class AreaFixture {
 
     /** The open cells' centres more than half a metre from the stairs and within {@code reach} of {@code near}. */
     List<Position> openCellsNear(Position near, double reach) {
-        return cells.values().stream().filter(c -> c.kind().open()).map(Cell::position)
-                .filter(p -> p.distanceTo(stairs) > 0.5 && p.distanceTo(near) <= reach).toList();
+        return cells.values().stream().filter(cell -> cell.kind().open()).map(Cell::position)
+                .filter(position -> position.distanceTo(stairs) > 0.5 && position.distanceTo(near) <= reach).toList();
     }
 
     /** Plans afresh at every point, as the diver does each turn, and goes to the first waypoint. */

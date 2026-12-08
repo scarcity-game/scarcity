@@ -1,5 +1,9 @@
 package com.pessimisticit.scarcity.auth.web;
-
+import com.pessimisticit.scarcity.auth.AuthProperties;
+import com.pessimisticit.scarcity.auth.user.AuthExceptions.BadCredentialsException;
+import com.pessimisticit.scarcity.auth.user.AuthExceptions.InvalidRequestException;
+import com.pessimisticit.scarcity.auth.user.AuthExceptions.InvalidTokenException;
+import com.pessimisticit.scarcity.auth.user.AuthExceptions.UsernameTakenException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
@@ -9,12 +13,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
-
-import com.pessimisticit.scarcity.auth.AuthProperties;
-import com.pessimisticit.scarcity.auth.user.AuthExceptions.BadCredentialsException;
-import com.pessimisticit.scarcity.auth.user.AuthExceptions.InvalidRequestException;
-import com.pessimisticit.scarcity.auth.user.AuthExceptions.InvalidTokenException;
-import com.pessimisticit.scarcity.auth.user.AuthExceptions.UsernameTakenException;
 
 /**
  * Maps every error to RFC 7807 {@code application/problem+json}. The superclass covers

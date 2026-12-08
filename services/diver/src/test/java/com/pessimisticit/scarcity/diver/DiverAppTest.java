@@ -2,8 +2,6 @@ package com.pessimisticit.scarcity.diver;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.ObjectMapper;
 import com.pessimisticit.scarcity.controller.StubSubscriptions;
 import com.pessimisticit.scarcity.controller.StubWorld;
 import com.pessimisticit.scarcity.world.model.Area;
@@ -25,6 +23,8 @@ import org.springframework.boot.test.web.server.LocalManagementPort;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * The wired service against a stub auth, world and subscriptions: it subscribes to the turn

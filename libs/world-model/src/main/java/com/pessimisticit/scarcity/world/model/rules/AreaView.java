@@ -34,7 +34,7 @@ public interface AreaView {
 
     /** The entity that holds the item {@code id} (a stash, or a creature that carries it); empty if no entity does. */
     default Optional<String> holderOf(String id) {
-        return entities().keySet().stream().filter(e -> itemsIn(e).contains(id)).findFirst();
+        return entities().keySet().stream().filter(entityId -> itemsIn(entityId).contains(id)).findFirst();
     }
 
     default Item peekItem(String id) {
@@ -84,7 +84,7 @@ public interface AreaView {
      */
     static AreaView of(String areaId, Area area, Map<String, Entity> entities, Map<String, Cell> cells) {
         Map<String, Entity> resolved = new TreeMap<>();
-        entities.forEach((id, e) -> resolved.put(id, resolve(e, cells)));
+        entities.forEach((id, entity) -> resolved.put(id, resolve(entity, cells)));
         return new WithCells(areaId, area, Collections.unmodifiableSortedMap(new TreeMap<>(resolved)),
                 Collections.unmodifiableSortedMap(new TreeMap<>(cells)));
     }

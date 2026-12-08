@@ -1,8 +1,10 @@
 package com.pessimisticit.scarcity.auth.principal;
 
+import com.pessimisticit.scarcity.auth.AuthProperties;
+import com.pessimisticit.scarcity.auth.jwt.TokenService;
+import com.pessimisticit.scarcity.auth.jwt.TokenService.IssuedToken;
 import java.time.Duration;
 import java.util.Optional;
-
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -13,10 +15,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-import com.pessimisticit.scarcity.auth.AuthProperties;
-import com.pessimisticit.scarcity.auth.jwt.TokenService;
-import com.pessimisticit.scarcity.auth.jwt.TokenService.IssuedToken;
 
 /**
  * {@code POST /api/auth/service-token}: a service principal exchanges its API key

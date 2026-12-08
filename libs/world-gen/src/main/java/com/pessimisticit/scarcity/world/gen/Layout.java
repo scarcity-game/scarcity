@@ -38,7 +38,7 @@ public record Layout(
 
     /** The walls made of {@code material}: its name, and the mass of their area of it, {@link Material#HEIGHT} tall. */
     public List<Entity> walls(Material material) {
-        return walls.stream().map(w -> material.wall(w.polygon())).toList();
+        return walls.stream().map(wall -> material.wall(wall.polygon())).toList();
     }
 
     /**
@@ -48,8 +48,8 @@ public record Layout(
     public List<Entity> walls(Material material, Material edge) {
         Set<String> rim = new HashSet<>(outer);
         Set<List<Position>> rimPolygons = new HashSet<>();
-        cells.stream().filter(c -> rim.contains(c.id())).forEach(c -> rimPolygons.add(c.polygon()));
-        return walls.stream().map(w -> (rimPolygons.contains(w.polygon()) ? edge : material).wall(w.polygon()))
+        cells.stream().filter(cell -> rim.contains(cell.id())).forEach(cell -> rimPolygons.add(cell.polygon()));
+        return walls.stream().map(wall -> (rimPolygons.contains(wall.polygon()) ? edge : material).wall(wall.polygon()))
                 .toList();
     }
 
@@ -72,7 +72,7 @@ public record Layout(
      */
     public List<Entity> cellWalls(Material material, Material edge) {
         Set<String> rim = new HashSet<>(outer);
-        return cells.stream().filter(c -> c.kind() == Cell.Kind.WALL)
-                .map(c -> (rim.contains(c.id()) ? edge : material).wall(c)).toList();
+        return cells.stream().filter(cell -> cell.kind() == Cell.Kind.WALL)
+                .map(cell -> (rim.contains(cell.id()) ? edge : material).wall(cell)).toList();
     }
 }

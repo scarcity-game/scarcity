@@ -30,8 +30,8 @@ class PairsTest {
             new MazeGenerator(MazeGenerator.Settings.DEFAULT), new OpenGenerator());
 
     static Stream<Arguments> pairs() {
-        return TESSELLATIONS.stream().flatMap(t -> GENERATORS.stream().flatMap(g -> Stream.iterate(0L, s -> s + 1)
-                .limit(20).map(seed -> Arguments.of(t.type(), g.type(), t, g, seed))));
+        return TESSELLATIONS.stream().flatMap(tessellation -> GENERATORS.stream().flatMap(generator -> Stream.iterate(0L, seed -> seed + 1)
+                .limit(20).map(seed -> Arguments.of(tessellation.type(), generator.type(), tessellation, generator, seed))));
     }
 
     @ParameterizedTest(name = "{0} with {1}, seed {4}")
@@ -46,8 +46,8 @@ class PairsTest {
         assertThat(plan.up()).isNotEqualTo(plan.down());
         assertThat(open.get(plan.up()) && open.get(plan.down())).isTrue();
         assertThat(new Navigation(graph, open, NEED - ROUNDING).regions()).as("the disc's regions")
-                .anyMatch(r -> r.get(plan.up()) && r.get(plan.down()));
-        assertThat(plan.spawns()).isNotEmpty().allMatch(open::get).noneMatch(c -> c == plan.up() || c == plan.down());
+                .anyMatch(region -> region.get(plan.up()) && region.get(plan.down()));
+        assertThat(plan.spawns()).isNotEmpty().allMatch(open::get).noneMatch(cell -> cell == plan.up() || cell == plan.down());
         assertThat(open.stream()).noneMatch(graph::onBorder);
     }
 

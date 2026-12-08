@@ -2,17 +2,16 @@ package com.pessimisticit.scarcity.subscriptions;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.io.IOException;
-import java.net.InetSocketAddress;
-import java.nio.charset.StandardCharsets;
-import java.util.Set;
-import java.util.stream.Collectors;
-
 import com.sun.net.httpserver.HttpServer;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.observation.DefaultMeterObservationHandler;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import io.micrometer.observation.ObservationRegistry;
+import java.io.IOException;
+import java.net.InetSocketAddress;
+import java.nio.charset.StandardCharsets;
+import java.util.Set;
+import java.util.stream.Collectors;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -66,7 +65,7 @@ class WorldClientMetricsTest {
         worldClient.playableAreas("t");
 
         Set<String> uris = meterRegistry.find("http.client.requests").timers().stream()
-                .map(t -> t.getId().getTag("uri"))
+                .map(timer -> timer.getId().getTag("uri"))
                 .collect(Collectors.toSet());
         assertThat(uris).containsExactlyInAnyOrder(
                 "/api/world/resources/{id}/versions",

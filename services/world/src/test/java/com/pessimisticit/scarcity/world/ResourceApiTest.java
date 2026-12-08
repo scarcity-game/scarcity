@@ -3,12 +3,12 @@ package com.pessimisticit.scarcity.world;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.pessimisticit.scarcity.resourcemodel.VersionChecksum;
-import java.util.HashMap;
-import java.util.Map;
-import tools.jackson.databind.JsonNode;
 import com.pessimisticit.scarcity.world.seed.WorldIds;
 import java.net.http.HttpResponse;
+import java.util.HashMap;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.JsonNode;
 
 /** The resource API over the seeded test area, JWT enforcement, and actuator. */
 class ResourceApiTest extends WorldTest {
@@ -89,7 +89,7 @@ class ResourceApiTest extends WorldTest {
         assertThat(v.path("versions").has(WorldIds.ORBITER)).isTrue();
         assertThat(v.path("versions").has(WorldIds.PILLAR)).isTrue();
         Map<String, Long> versions = new HashMap<>();
-        v.path("versions").properties().forEach(e -> versions.put(e.getKey(), e.getValue().asLong()));
+        v.path("versions").properties().forEach(entry -> versions.put(entry.getKey(), entry.getValue().asLong()));
         assertThat(v.path("checksum").asText()).isEqualTo(VersionChecksum
                 .hex(VersionChecksum.of(versions)));
         assertThat(v.path("logSeq").isNumber()).as("the seeded area has a log head").isTrue();

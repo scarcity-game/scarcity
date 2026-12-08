@@ -26,7 +26,7 @@ public sealed interface Draw permits Draw.Categorical, Draw.Gaussian, Draw.Berno
             @JsonProperty(required = true) int value) implements Draw {
         public Categorical {
             weights = List.copyOf(Check.required(weights, "weights"));
-            weights.forEach(w -> Check.finite(w, "weights"));
+            weights.forEach(weight -> Check.finite(weight, "weights"));
             Check.finite(u, "u");
         }
     }

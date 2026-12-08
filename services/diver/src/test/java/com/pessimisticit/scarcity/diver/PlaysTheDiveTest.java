@@ -2,13 +2,11 @@ package com.pessimisticit.scarcity.diver;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.ObjectMapper;
-import com.pessimisticit.scarcity.controller.ServiceProcess;
-import com.pessimisticit.scarcity.controller.ServiceToken;
 import com.github.dockerjava.api.model.ExposedPort;
 import com.github.dockerjava.api.model.PortBinding;
 import com.github.dockerjava.api.model.Ports;
+import com.pessimisticit.scarcity.controller.ServiceProcess;
+import com.pessimisticit.scarcity.controller.ServiceToken;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
 import java.io.IOException;
@@ -33,6 +31,8 @@ import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.utility.DockerImageName;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * diver in-process against the real auth, world, subscriptions and microbe (each from its jar, in
@@ -158,8 +158,8 @@ class PlaysTheDiveTest {
                     SERVICES.getLast().tail()).isPresent();
 
             List<JsonNode> intents = entries(read("/api/world/log?area=" + DIVE_AREA + "&kind=intent", token))
-                    .stream().filter(e -> Fixtures.DIVER.equals(e.path("resource").asText())).toList();
-            List<String> types = intents.stream().map(e -> e.path("actionSpec").path("type").asText()).toList();
+                    .stream().filter(intent -> Fixtures.DIVER.equals(intent.path("resource").asText())).toList();
+            List<String> types = intents.stream().map(intent -> intent.path("actionSpec").path("type").asText()).toList();
             assertThat(types).as("steps to the stairs, then down them").last().isEqualTo("traverse");
             // It waits when its way is blocked by something that may move (a mouse in a passage, WaitChoice),
             // which depends on where the seeded levels put the mouse, so a wait is allowed; a few, not many.
@@ -181,7 +181,7 @@ class PlaysTheDiveTest {
             }
             assertThat(resting.count()).as("turns rested at the last depth").isPositive();
             assertThat(entries(read("/api/world/log?area=" + last + "&kind=intent", token)))
-                    .as("intents at the last depth").noneMatch(e -> Fixtures.DIVER.equals(e.path("resource").asText()));
+                    .as("intents at the last depth").noneMatch(intent -> Fixtures.DIVER.equals(intent.path("resource").asText()));
             assertThat(levelWithTheDiver(token, DEPTH + 1)).as("a level below the last").isEmpty();
         }
     }
