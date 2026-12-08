@@ -231,9 +231,6 @@
     "@typescript-eslint/switch-exhaustiveness-check": {
       "count": 1
     },
-    "id-length": {
-      "count": 7
-    },
     "no-restricted-syntax": {
       "count": 2
     }
