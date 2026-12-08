@@ -52,6 +52,6 @@ describe('RouteTracker', () => {
     await vi.waitFor(() => expect(exporter.getFinishedSpans()).toHaveLength(3));
     const spans = exporter.getFinishedSpans();
     expect(spans.map((span) => span.name)).toEqual(['navigate /*', 'navigate /', 'navigate /login']);
-    expect(JSON.stringify(spans.map((s) => [s.name, s.attributes]))).not.toMatch(/alice|secret|next/);
+    expect(JSON.stringify(spans.map((span) => [span.name, span.attributes]))).not.toMatch(/alice|secret|next/);
   });
 });
