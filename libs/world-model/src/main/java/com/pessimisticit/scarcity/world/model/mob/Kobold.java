@@ -1,0 +1,36 @@
+package com.pessimisticit.scarcity.world.model.mob;
+
+import com.pessimisticit.scarcity.world.model.Attributes;
+import com.pessimisticit.scarcity.world.model.BloodColor;
+import com.pessimisticit.scarcity.world.model.Body;
+import java.util.Map;
+
+/** The kobold: a {@link Smallfolk} of the {@link Goblinkin}. */
+public final class Kobold extends Smallfolk implements Goblinkin {
+
+    /** Its prototype's name. */
+    public static final String PROTOTYPE = "kobold";
+
+    private static final Map<String, String> COLOURS = colours(
+            "body", "#a0603a",
+            "accent", "#d8c060",
+            "detail", "#7a8a50",
+            "outline", "#1e1410");
+
+    /** For Jackson, and the blank {@link #defaults()} fills. */
+    private Kobold() {
+        super(PROTOTYPE, "kobold");
+    }
+
+    /** The prototype: every kobold of the game is made from it. */
+    static Species defaults() {
+        return made(new Kobold(), new Profile(25_000.0, 0.8, 10.0, 0.2, 5.0,
+                new Attributes(1.2, 1.6, 5.0, 2.0),
+                FIGHTER, new Body(true), BloodColor.RED));
+    }
+
+    @Override
+    protected Map<String, String> colours() {
+        return COLOURS;
+    }
+}

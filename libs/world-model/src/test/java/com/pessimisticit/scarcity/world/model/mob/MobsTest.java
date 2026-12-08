@@ -1,0 +1,64 @@
+package com.pessimisticit.scarcity.world.model.mob;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.pessimisticit.scarcity.world.model.Appearances;
+import com.pessimisticit.scarcity.world.model.Entity;
+import com.pessimisticit.scarcity.world.model.Factions;
+import com.pessimisticit.scarcity.world.model.Position;
+import com.pessimisticit.scarcity.world.model.Prototypes;
+import com.pessimisticit.scarcity.world.model.Resource;
+import com.pessimisticit.scarcity.world.model.WorldJson;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+
+/** The mob classes: their prototypes, how they read back, and the dump {@code content/sprites} checks. */
+class MobsTest {
+
+    /**
+     * Every mob class's prototype as JSON, one per line: {@code content/sprites} reads it as it reads the JSON
+     * prototypes ({@code npm test}). Rewrite it with {@code -Dgolden.update=true} when a mob class changes.
+     */
+    private static final Path DUMP = Path.of("src/test/resources/golden/mobs.jsonl");
+
+    @Test
+    void everyMobClassIsAPrototypeOfAStandardFactionWithItsCategory() {
+        for (Species species : Mobs.all().values()) {
+            String name = species.prototype();
+            assertThat(Prototypes.get(name)).as(name).isSameAs(species);
+            assertThat(Factions.standard()).as(name).containsKey(species.faction());
+            assertThat(species.faction()).as(name).isEqualTo(species.factionName());
+            assertThat(species.appearance().category()).as(name).isEqualTo(species.category());
+            assertThat(Appearances.of(name)).as(name + " is a class, not in appearances.json").isEmpty();
+        }
+    }
+
+    @Test
+    void aStoredMobReadsBackAsItsClassWithTheClassAppearance() {
+        Entity goblin = Prototypes.get(Goblin.PROTOTYPE).withPosition(new Position(1, 2));
+        String json = WorldJson.toJson(goblin);
+        String tampered = json.replace("\"#7f9a4a\"", "\"#000000\"");
+
+        Resource read = WorldJson.fromJson(tampered, Resource.class);
+
+        assertThat(read).isInstanceOf(Goblin.class);
+        assertThat(((Entity) read).appearance()).isEqualTo(goblin.appearance());
+        assertThat(goblin.appearance().colours()).containsEntry("skin", "#7f9a4a");
+        assertThat(WorldJson.toJson(read)).isEqualTo(json);
+    }
+
+    @Test
+    void theDumpIsEveryMobClassAsItsPrototype() throws IOException {
+        List<String> lines = Mobs.all().values().stream().map(WorldJson::toJson).toList();
+        String text = String.join("\n", lines) + "\n";
+        if (Boolean.getBoolean("golden.update")) {
+            Files.writeString(DUMP, text, StandardCharsets.UTF_8);
+            return;
+        }
+        assertThat(text).as(DUMP.toString()).isEqualTo(Files.readString(DUMP, StandardCharsets.UTF_8));
+    }
+}

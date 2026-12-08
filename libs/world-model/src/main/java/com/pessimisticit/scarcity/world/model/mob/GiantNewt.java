@@ -1,0 +1,36 @@
+package com.pessimisticit.scarcity.world.model.mob;
+
+import com.pessimisticit.scarcity.world.model.Attributes;
+import com.pessimisticit.scarcity.world.model.BloodColor;
+import com.pessimisticit.scarcity.world.model.Body;
+import java.util.Map;
+
+/** The giant newt: a {@link Lizard} of the {@link Reptile}. */
+public final class GiantNewt extends Lizard implements Reptile {
+
+    /** Its prototype's name. */
+    public static final String PROTOTYPE = "giant-newt";
+
+    private static final Map<String, String> COLOURS = colours(
+            "body", "#d0742e",
+            "accent", "#e8d24a",
+            "detail", "#4a5a30",
+            "outline", "#1b1c10");
+
+    /** For Jackson, and the blank {@link #defaults()} fills. */
+    private GiantNewt() {
+        super(PROTOTYPE, "giant newt");
+    }
+
+    /** The prototype: every giant newt of the game is made from it. */
+    static Species defaults() {
+        return made(new GiantNewt(), new Profile(2_000.0, 0.9, 8.0, 0.15, 4.0,
+                new Attributes(1.2, 1.5, 5.0, 1.0),
+                FIGHTER, new Body(true), BloodColor.RED));
+    }
+
+    @Override
+    protected Map<String, String> colours() {
+        return COLOURS;
+    }
+}

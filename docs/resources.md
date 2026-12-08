@@ -30,7 +30,9 @@ reads it. There is no `state` object.
 
 `Resource` is an abstract class in `libs/world-model`: `Game`, `Area` and
 `Entity` extend it, `Entity` is extended by `Fixed` (and `Stairs`), `Mob`,
-`Npc` and `Player`. An entity's `prototype` names a JSON file in
+`Npc` and `Player`. An entity's `prototype` names its template: a creature
+of the game is a mob class (`Mob` → category → faction → mob, "Appearance"
+below), every other prototype a JSON file in
 `libs/world-model/src/main/resources/prototypes/`; a prototype whose class has
 extra fields (`stairs-down` and `stairs-up`, both `Stairs`) reads as that class. A client never decides the class:
 the server reads it from `resourceKind`, `entityKind` and `prototype`, and
@@ -590,6 +592,35 @@ equipped.
 The sample items (`prototypes/items/`) have no stats of their own yet; a
 weapon doesn't change a strike (#711), and carried mass doesn't slow
 anyone (#710). Mobs come with some of them (`action-types.md`, "Kits").
+
+### Appearance
+Every entity whose prototype is drawn as a sprite has an **`appearance`**:
+what a client draws it as. Like `slots` it is **derived**, written on the
+entity and dropped on read, never stored; absent when the prototype has none
+(a corpse is drawn from its `of`).
+
+```json
+"appearance": {"category": "humanoid",
+  "colours": {"skin": "#7f9a4a", "hair": "#2e2a1a", "eyes": "#d9b13a", "primary": "#5f4b32",
+              "secondary": "#b0532e", "limbs": "#4c3c28", "outline": "#1e1a10"},
+  "overlays": [], "equipment": []}
+```
+
+- `category`: a sprite category of `content/sprites` (for a creature, its
+  body category). `colours`: one `#rrggbb` per paint slot of the category.
+  `overlays`: what the prototype always wears (the diver's lantern, the
+  stairs' chevrons). `equipment`: the overlays of what it wears, empty until
+  equipment is drawn (#512).
+- **Colours never vary**: every goblin looks the same.
+- A **mob class** gives its own. The mobs are classes in `libs/world-model`
+  (`…model.mob`): `Mob` → **category** (`Humanoid`, `Canine`: the sprite and
+  body category) → **faction** (`Goblinkin`, an interface, since a faction
+  spans categories: the goblin is `Humanoid`, the kobold `Smallfolk`) → the
+  **mob** (`Goblin`: its game values and its colours). Each category has one
+  mob so far, so the mob class holds every colour.
+- Every other prototype's is in `libs/world-model`'s `appearances.json`.
+- `content/sprites` checks both against its categories and, until the client
+  draws from `appearance` (#511), against `sprites.json`'s `appearances`.
 
 ## Versions
 - Every resource has an integer `version`, incremented by one on every change,

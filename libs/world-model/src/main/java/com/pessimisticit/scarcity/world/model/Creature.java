@@ -29,6 +29,12 @@ public abstract class Creature extends Entity {
         super(prototype, name);
     }
 
+    /** One of {@code category}, which a mob class says (docs/resources.md, "Appearance"). */
+    protected Creature(String prototype, String name, String category) {
+        super(prototype, name);
+        this.category = category;
+    }
+
     /** What its body is made of; null when it has none, and leaves no corpse. */
     public Body body() {
         return body;

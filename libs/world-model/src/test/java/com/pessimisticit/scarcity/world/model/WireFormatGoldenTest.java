@@ -23,7 +23,7 @@ class WireFormatGoldenTest {
 
         Golden.assertLines("resources.jsonl", written);
         assertThat(lines.stream().map(line -> WorldJson.fromJson(line, Resource.class).getClass().getSimpleName()).distinct())
-                .containsExactlyInAnyOrder("Game", "Area", "Fixed", "Stairs", "Placeholder", "Player", "Npc", "Mob");
+                .containsExactlyInAnyOrder("Game", "Area", "Fixed", "Stairs", "Placeholder", "Player", "Npc", "Mouse");
     }
 
     @Test

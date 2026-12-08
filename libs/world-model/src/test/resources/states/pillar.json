@@ -2,6 +2,7 @@
   "resourceKind": "entity",
   "entityKind": "fixed",
   "prototype": "pillar",
+  "appearance": {"category": "pillar", "colours": {"body": "#857d72", "accent": "#a69d8f", "detail": "#5e574e", "outline": "#231d17"}, "overlays": [], "equipment": []},
   "name": "pillar",
   "position": {
     "x": 5.0,

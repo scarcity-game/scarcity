@@ -1,0 +1,34 @@
+package com.pessimisticit.scarcity.world.model.mob;
+
+import com.pessimisticit.scarcity.world.model.Attributes;
+import java.util.Map;
+
+/** The toadstool: a {@link Fungus} of the {@link Aberration}. */
+public final class Toadstool extends Fungus implements Aberration {
+
+    /** Its prototype's name. */
+    public static final String PROTOTYPE = "toadstool";
+
+    private static final Map<String, String> COLOURS = colours(
+            "body", "#b04a3a",
+            "accent", "#e6d6b0",
+            "detail", "#cbbfa6",
+            "outline", "#1d120e");
+
+    /** For Jackson, and the blank {@link #defaults()} fills. */
+    private Toadstool() {
+        super(PROTOTYPE, "toadstool");
+    }
+
+    /** The prototype: every toadstool of the game is made from it. */
+    static Species defaults() {
+        return made(new Toadstool(), new Profile(4_000.0, 0.15, 6.0, 0.2, 5.0,
+                new Attributes(1.2, 1.5, 1.0, 1.0),
+                FIGHTER, null, null));
+    }
+
+    @Override
+    protected Map<String, String> colours() {
+        return COLOURS;
+    }
+}

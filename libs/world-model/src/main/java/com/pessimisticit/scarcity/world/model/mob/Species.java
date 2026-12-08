@@ -1,0 +1,71 @@
+package com.pessimisticit.scarcity.world.model.mob;
+
+import com.pessimisticit.scarcity.world.model.Appearance;
+import com.pessimisticit.scarcity.world.model.Attributes;
+import com.pessimisticit.scarcity.world.model.BloodColor;
+import com.pessimisticit.scarcity.world.model.Body;
+import com.pessimisticit.scarcity.world.model.Creature;
+import com.pessimisticit.scarcity.world.model.Entity;
+import com.pessimisticit.scarcity.world.model.Mob;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * A mob that is a class, not a JSON prototype (docs/resources.md, "Appearance"): {@code Mob} → category
+ * ({@link Humanoid}) → faction ({@link Goblinkin}, an interface) → the mob ({@link Goblin}). The category class
+ * says how it is drawn and what it can wear, the faction whose side it is on, and the mob class its game values
+ * ({@link Profile}) and its colours. Colours never vary: every goblin has the same. {@link Mobs} lists them all.
+ */
+public abstract class Species extends Mob implements FactionMember {
+
+    /** The actions of a mob that fights. */
+    protected static final List<String> FIGHTER = List.of("step", "wait", "strike");
+
+    protected Species(String prototype, String name, String category) {
+        super(prototype, name, category);
+    }
+
+    /**
+     * A mob's game values, in SI units (docs/resources.md).
+     *
+     * @param body       null when it leaves no corpse
+     * @param bloodColor null when it doesn't bleed
+     */
+    protected record Profile(double mass, double speed, double vision, double radius, double hp,
+            Attributes attributes, List<String> actions, Body body, BloodColor bloodColor) {
+    }
+
+    /** Paint slot to colour, one for each slot of its category; the same for every mob of the class. */
+    protected abstract Map<String, String> colours();
+
+    /** Its category, its class's colours and no overlays: a mob of a class always looks the same. */
+    @Override
+    public Appearance appearance() {
+        return new Appearance(category(), colours(), List.of(), List.of());
+    }
+
+    /** {@code blank} with the values of {@code profile} and its faction: a damageable mob others can't stand on. */
+    protected static Species made(Species blank, Profile profile) {
+        Entity entity = blank.withMass(profile.mass())
+                .withSpeed(profile.speed())
+                .withVision(profile.vision())
+                .withRadius(profile.radius())
+                .withDamageable(true)
+                .withHp(profile.hp())
+                .withAttributes(profile.attributes())
+                .withFaction(blank.factionName())
+                .withActions(profile.actions());
+        return (Species) ((Creature) entity).withBody(profile.body()).withBloodColor(profile.bloodColor());
+    }
+
+    /** {@code pairs} of slot and colour, as a map in their order. */
+    protected static Map<String, String> colours(String... pairs) {
+        Map<String, String> bySlot = new LinkedHashMap<>();
+        for (int i = 0; i < pairs.length; i += 2) {
+            bySlot.put(pairs[i], pairs[i + 1]);
+        }
+        return Collections.unmodifiableMap(bySlot);
+    }
+}

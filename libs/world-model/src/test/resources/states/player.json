@@ -2,6 +2,7 @@
   "resourceKind": "entity",
   "entityKind": "player",
   "prototype": "player",
+  "appearance": {"category": "humanoid", "colours": {"skin": "#e0b894", "hair": "#4a3626", "eyes": "#231b14", "primary": "#7d8573", "secondary": "#a8895a", "limbs": "#646a5c", "outline": "#231b14"}, "overlays": [], "equipment": []},
   "name": "Ada",
   "position": {
     "x": 1.5,
