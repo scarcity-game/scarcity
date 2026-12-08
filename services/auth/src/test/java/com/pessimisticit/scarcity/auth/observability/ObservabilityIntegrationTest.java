@@ -123,10 +123,10 @@ class ObservabilityIntegrationTest {
         assertThat(r.statusCode()).as(r.body()).isEqualTo(201);
 
         List<SpanData> spans = awaitSpans(tracerProvider, exporter,
-                all -> all.stream().anyMatch(s -> s.getKind() == SpanKind.SERVER && s.getTraceId().equals(traceId)));
-        List<SpanData> inTrace = spans.stream().filter(s -> s.getTraceId().equals(traceId)).toList();
+                all -> all.stream().anyMatch(span -> span.getKind() == SpanKind.SERVER && span.getTraceId().equals(traceId)));
+        List<SpanData> inTrace = spans.stream().filter(span -> span.getTraceId().equals(traceId)).toList();
 
-        SpanData server = inTrace.stream().filter(s -> s.getKind() == SpanKind.SERVER).findFirst().orElseThrow();
+        SpanData server = inTrace.stream().filter(span -> span.getKind() == SpanKind.SERVER).findFirst().orElseThrow();
         assertThat(server.getParentSpanId()).isEqualTo(parentSpanId);
         assertThat(server.getParentSpanContext().isRemote()).isTrue();
         assertThat(server.getName()).isEqualTo("POST /api/auth/register");
@@ -135,16 +135,16 @@ class ObservabilityIntegrationTest {
 
         List<SpanData> jdbcSpans = inTrace.stream().filter(ObservabilityIntegrationTest::isJdbcQuery).toList();
         assertThat(jdbcSpans).as("JDBC query spans in %s", inTrace).isNotEmpty();
-        assertThat(jdbcSpans).anySatisfy(s -> assertThat(sql(s)).containsIgnoringCase("insert into auth.users"));
+        assertThat(jdbcSpans).anySatisfy(span -> assertThat(sql(span)).containsIgnoringCase("insert into auth.users"));
         for (SpanData s : jdbcSpans) {
             assertThat(s.getKind()).isEqualTo(SpanKind.CLIENT);
             assertThat(s.getResource().getAttribute(AttributeKey.stringKey("service.name"))).isEqualTo("auth");
             assertThat(isDescendantOf(s, server, inTrace)).as("%s under the server span", s.getName()).isTrue();
             // SQL text with placeholders, never the bound values.
-            assertThat(s.getAttributes().asMap().keySet()).noneMatch(k -> k.getKey().startsWith("jdbc.params"));
+            assertThat(s.getAttributes().asMap().keySet()).noneMatch(attributeKey -> attributeKey.getKey().startsWith("jdbc.params"));
         }
         // Lean: no connection or result-set spans.
-        assertThat(inTrace).allMatch(s -> s.getKind() == SpanKind.SERVER || isJdbcQuery(s));
+        assertThat(inTrace).allMatch(span -> span.getKind() == SpanKind.SERVER || isJdbcQuery(span));
     }
 
     @Test
@@ -155,8 +155,8 @@ class ObservabilityIntegrationTest {
                 "X-B3-TraceId", b3TraceId, "X-B3-SpanId", randomSpanId(), "X-B3-Sampled", "1"));
         assertThat(r.statusCode()).isEqualTo(200);
         List<SpanData> spans = awaitSpans(tracerProvider, exporter,
-                all -> all.stream().anyMatch(s -> s.getKind() == SpanKind.SERVER));
-        SpanData server = spans.stream().filter(s -> s.getKind() == SpanKind.SERVER).findFirst().orElseThrow();
+                all -> all.stream().anyMatch(span -> span.getKind() == SpanKind.SERVER));
+        SpanData server = spans.stream().filter(span -> span.getKind() == SpanKind.SERVER).findFirst().orElseThrow();
         assertThat(server.getTraceId()).isNotEqualTo(b3TraceId);
         assertThat(server.getParentSpanContext().isValid()).isFalse();
     }
@@ -207,8 +207,8 @@ class ObservabilityIntegrationTest {
 
         // Six server spans, plus their JDBC children.
         List<SpanData> spans = awaitSpans(tracerProvider, exporter,
-                all -> all.stream().filter(s -> s.getKind() == SpanKind.SERVER).count() >= 6);
-        assertThat(spans.stream().filter(s -> s.getKind() == SpanKind.SERVER).count()).isGreaterThanOrEqualTo(6);
+                all -> all.stream().filter(span -> span.getKind() == SpanKind.SERVER).count() >= 6);
+        assertThat(spans.stream().filter(span -> span.getKind() == SpanKind.SERVER).count()).isGreaterThanOrEqualTo(6);
         assertThat(spans).anyMatch(ObservabilityIntegrationTest::isJdbcQuery);
 
         String everything = String.join("\n", spanText(spans));
@@ -228,7 +228,7 @@ class ObservabilityIntegrationTest {
         // Make sure there is at least one observed request and query.
         assertThat(post(port, "/api/auth/login", Map.of("username", unique("nobody"), "password", "whatever1"), null)
                 .statusCode()).isEqualTo(401);
-        awaitSpans(tracerProvider, exporter, all -> all.stream().anyMatch(s -> s.getKind() == SpanKind.SERVER));
+        awaitSpans(tracerProvider, exporter, all -> all.stream().anyMatch(span -> span.getKind() == SpanKind.SERVER));
 
         HttpResponse<String> r = get(managementPort, "/actuator/prometheus", Map.of());
         assertThat(r.statusCode()).isEqualTo(200);
@@ -260,7 +260,7 @@ class ObservabilityIntegrationTest {
         // Control: an API request in the same window is traced, so the pipeline is live.
         get(port, "/api/auth/.well-known/jwks.json", headers);
         List<SpanData> spans = awaitSpans(tracerProvider, exporter,
-                all -> all.stream().anyMatch(s -> s.getKind() == SpanKind.SERVER));
+                all -> all.stream().anyMatch(span -> span.getKind() == SpanKind.SERVER));
         Thread.sleep(300);
         spans = flush(tracerProvider, exporter);
 
@@ -286,8 +286,8 @@ class ObservabilityIntegrationTest {
                 Map.of("traceparent", traceparent(traceId, randomSpanId())));
         assertThat(r.statusCode()).isEqualTo(200);
         SpanData server = awaitSpans(tracerProvider, exporter,
-                all -> all.stream().anyMatch(s -> s.getTraceId().equals(traceId))).stream()
-                .filter(s -> s.getTraceId().equals(traceId)).findFirst().orElseThrow();
+                all -> all.stream().anyMatch(span -> span.getTraceId().equals(traceId))).stream()
+                .filter(span -> span.getTraceId().equals(traceId)).findFirst().orElseThrow();
 
         // DispatcherServlet (DEBUG) logs the request line and "Completed 200 OK" inside the request.
         List<String> lines = output.getAll().lines().toList();
@@ -295,7 +295,7 @@ class ObservabilityIntegrationTest {
         assertThat(start).as("request log line in\n%s", output.getAll()).isNotNegative();
         String requestLine = lines.get(start);
         String completed = lines.subList(start, lines.size()).stream()
-                .filter(l -> l.contains("Completed 200 OK")).findFirst().orElseThrow();
+                .filter(line -> line.contains("Completed 200 OK")).findFirst().orElseThrow();
 
         // Boot's default correlation pattern: "[<traceId>-<spanId>]".
         String correlation = "[" + traceId + "-" + server.getSpanId() + "]";
@@ -329,7 +329,7 @@ class ObservabilityIntegrationTest {
                 Map.of("traceparent", traceparent(notFound, randomSpanId()))).statusCode()).isEqualTo(404);
 
         List<SpanData> spans = awaitSpans(tracerProvider, exporter, all -> List.of(registered, unauthorized, notFound)
-                .stream().allMatch(t -> all.stream().anyMatch(s -> s.getTraceId().equals(t) && s.getKind() == SpanKind.SERVER)));
+                .stream().allMatch(traceId -> all.stream().anyMatch(span -> span.getTraceId().equals(traceId) && span.getKind() == SpanKind.SERVER)));
 
         SpanData reg = serverSpan(spans, registered);
         System.err.println("server span attributes (register): " + reg.getAttributes());
@@ -349,7 +349,7 @@ class ObservabilityIntegrationTest {
         assertThat(reg.getAttributes().get(AttributeKey.stringKey("uri"))).isEqualTo("/api/auth/register");
         assertThat(reg.getAttributes().get(AttributeKey.stringKey("status"))).isEqualTo("201");
         // The status code is an int attribute (TraceQL: {span.http.response.status_code = 201}), not a string.
-        assertThat(reg.getAttributes().asMap().keySet()).filteredOn(k -> k.getKey().equals("http.response.status_code"))
+        assertThat(reg.getAttributes().asMap().keySet()).filteredOn(attributeKey -> attributeKey.getKey().equals("http.response.status_code"))
                 .singleElement().extracting(AttributeKey::getType).isEqualTo(AttributeType.LONG);
 
         SpanData login = serverSpan(spans, unauthorized);
@@ -385,12 +385,12 @@ class ObservabilityIntegrationTest {
         assertThat(unauthorized.value()).isEqualTo(401);
 
         List<SpanData> spans = awaitSpans(tracerProvider, exporter,
-                all -> all.stream().filter(s -> s.getKind() == SpanKind.CLIENT && !isJdbcQuery(s)).count() >= 2
-                        && all.stream().filter(s -> s.getKind() == SpanKind.SERVER).count() >= 2);
-        List<SpanData> clientSpans = spans.stream().filter(s -> s.getKind() == SpanKind.CLIENT && !isJdbcQuery(s)).toList();
+                all -> all.stream().filter(span -> span.getKind() == SpanKind.CLIENT && !isJdbcQuery(span)).count() >= 2
+                        && all.stream().filter(span -> span.getKind() == SpanKind.SERVER).count() >= 2);
+        List<SpanData> clientSpans = spans.stream().filter(span -> span.getKind() == SpanKind.CLIENT && !isJdbcQuery(span)).toList();
         System.err.println("client spans: " + clientSpans);
 
-        SpanData get = clientSpans.stream().filter(s -> "GET".equals(s.getAttributes().get(METHOD))).findFirst().orElseThrow();
+        SpanData get = clientSpans.stream().filter(span -> "GET".equals(span.getAttributes().get(METHOD))).findFirst().orElseThrow();
         assertThat(get.getName()).isEqualTo("GET /api/auth/.well-known/jwks.json");
         assertThat(get.getAttributes().get(STATUS_CODE)).isEqualTo(200L);
         assertThat(get.getAttributes().get(AttributeKey.stringKey("url.full")))
@@ -401,11 +401,11 @@ class ObservabilityIntegrationTest {
         assertThat(get.getAttributes().get(AttributeKey.stringKey("http.url"))).isNull();
         assertThat(String.join("\n", spanText(List.of(get)))).doesNotContain("client-secret-query");
         // The client sent traceparent: the server span is its child.
-        SpanData serverOfGet = spans.stream().filter(s -> s.getKind() == SpanKind.SERVER
-                && s.getParentSpanId().equals(get.getSpanId())).findFirst().orElseThrow();
+        SpanData serverOfGet = spans.stream().filter(span -> span.getKind() == SpanKind.SERVER
+                && span.getParentSpanId().equals(get.getSpanId())).findFirst().orElseThrow();
         assertThat(serverOfGet.getTraceId()).isEqualTo(get.getTraceId());
 
-        SpanData post = clientSpans.stream().filter(s -> "POST".equals(s.getAttributes().get(METHOD))).findFirst().orElseThrow();
+        SpanData post = clientSpans.stream().filter(span -> "POST".equals(span.getAttributes().get(METHOD))).findFirst().orElseThrow();
         assertThat(post.getName()).isEqualTo("POST /api/auth/login");
         assertThat(post.getAttributes().get(STATUS_CODE)).isEqualTo(401L);
         // For clients a 4xx is an error.
@@ -423,8 +423,8 @@ class ObservabilityIntegrationTest {
         assertThat(post(port, "/api/auth/register", Map.of("username", unique("db"), "password", SECRET_PASSWORD),
                 traceparent(traceId, randomSpanId())).statusCode()).isEqualTo(201);
         List<SpanData> jdbcSpans = awaitSpans(tracerProvider, exporter,
-                all -> all.stream().anyMatch(s -> s.getKind() == SpanKind.SERVER && s.getTraceId().equals(traceId)))
-                .stream().filter(s -> s.getTraceId().equals(traceId) && isJdbcQuery(s)).toList();
+                all -> all.stream().anyMatch(span -> span.getKind() == SpanKind.SERVER && span.getTraceId().equals(traceId)))
+                .stream().filter(span -> span.getTraceId().equals(traceId) && isJdbcQuery(span)).toList();
         assertThat(jdbcSpans).isNotEmpty();
         System.err.println("jdbc span attributes: " + jdbcSpans.getFirst().getAttributes());
         for (SpanData s : jdbcSpans) {
@@ -434,7 +434,7 @@ class ObservabilityIntegrationTest {
                     .isEqualTo(s.getAttributes().get(AttributeKey.stringKey("jdbc.query[0]")))
                     .contains("?");
         }
-        assertThat(jdbcSpans).anySatisfy(s -> assertThat(s.getAttributes().get(AttributeKey.stringKey("db.query.text")))
+        assertThat(jdbcSpans).anySatisfy(span -> assertThat(span.getAttributes().get(AttributeKey.stringKey("db.query.text")))
                 .containsIgnoringCase("insert into auth.users"));
     }
 
@@ -443,7 +443,7 @@ class ObservabilityIntegrationTest {
         assertThat(post(port, "/api/auth/login", Map.of("username", unique("nobody"), "password", "whatever1"), null)
                 .statusCode()).isEqualTo(401);
         assertThat(get(port, "/api/auth/.well-known/jwks.json", Map.of()).statusCode()).isEqualTo(200);
-        awaitSpans(tracerProvider, exporter, all -> all.stream().filter(s -> s.getKind() == SpanKind.SERVER).count() >= 2);
+        awaitSpans(tracerProvider, exporter, all -> all.stream().filter(span -> span.getKind() == SpanKind.SERVER).count() >= 2);
 
         String body = get(managementPort, "/actuator/prometheus", Map.of()).body();
         assertThat(tagKeys(body, "http_server_requests_seconds_count"))
@@ -463,8 +463,8 @@ class ObservabilityIntegrationTest {
     private static Set<String> tagKeys(String prometheus, String metric) {
         Set<String> keys = new TreeSet<>();
         Pattern label = Pattern.compile("([A-Za-z_][A-Za-z0-9_]*)=\"");
-        prometheus.lines().filter(l -> l.startsWith(metric + "{")).forEach(l -> {
-            Matcher m = label.matcher(l.substring(metric.length() + 1, l.lastIndexOf('}')));
+        prometheus.lines().filter(line -> line.startsWith(metric + "{")).forEach(line -> {
+            Matcher m = label.matcher(line.substring(metric.length() + 1, line.lastIndexOf('}')));
             while (m.find()) {
                 keys.add(m.group(1));
             }
@@ -474,20 +474,20 @@ class ObservabilityIntegrationTest {
     }
 
     private static SpanData serverSpan(List<SpanData> spans, String traceId) {
-        return spans.stream().filter(s -> s.getTraceId().equals(traceId) && s.getKind() == SpanKind.SERVER)
+        return spans.stream().filter(span -> span.getTraceId().equals(traceId) && span.getKind() == SpanKind.SERVER)
                 .findFirst().orElseThrow();
     }
 
     // ---------------------------------------------------------------- helpers
 
-    static boolean isJdbcQuery(SpanData s) {
-        return s.getAttributes().asMap().keySet().stream().anyMatch(k -> k.getKey().startsWith("jdbc.query"));
+    static boolean isJdbcQuery(SpanData span) {
+        return span.getAttributes().asMap().keySet().stream().anyMatch(attributeKey -> attributeKey.getKey().startsWith("jdbc.query"));
     }
 
-    private static String sql(SpanData s) {
-        return s.getAttributes().asMap().entrySet().stream()
-                .filter(e -> e.getKey().getKey().startsWith("jdbc.query"))
-                .map(e -> String.valueOf(e.getValue())).findFirst().orElse("");
+    private static String sql(SpanData span) {
+        return span.getAttributes().asMap().entrySet().stream()
+                .filter(entry -> entry.getKey().getKey().startsWith("jdbc.query"))
+                .map(entry -> String.valueOf(entry.getValue())).findFirst().orElse("");
     }
 
     private static boolean isDescendantOf(SpanData span, SpanData ancestor, List<SpanData> trace) {
@@ -497,7 +497,7 @@ class ObservabilityIntegrationTest {
                 return true;
             }
             String current = parent;
-            parent = trace.stream().filter(s -> s.getSpanId().equals(current)).map(SpanData::getParentSpanId)
+            parent = trace.stream().filter(spanData -> spanData.getSpanId().equals(current)).map(SpanData::getParentSpanId)
                     .findFirst().orElse(null);
             if (parent == null) {
                 return false;
@@ -512,12 +512,12 @@ class ObservabilityIntegrationTest {
         for (SpanData s : spans) {
             out.add(s.getName());
             out.add(s.getStatus().getDescription());
-            s.getAttributes().forEach((k, v) -> out.add(k.getKey() + "=" + v));
+            s.getAttributes().forEach((attributeKey, value) -> out.add(attributeKey.getKey() + "=" + value));
             for (EventData e : s.getEvents()) {
                 out.add(e.getName());
-                e.getAttributes().forEach((k, v) -> out.add(k.getKey() + "=" + v));
+                e.getAttributes().forEach((attributeKey, value) -> out.add(attributeKey.getKey() + "=" + value));
             }
-            s.getLinks().forEach(l -> l.getAttributes().forEach((k, v) -> out.add(k.getKey() + "=" + v)));
+            s.getLinks().forEach(link -> link.getAttributes().forEach((attributeKey, value) -> out.add(attributeKey.getKey() + "=" + value)));
         }
         return out;
     }
@@ -551,7 +551,7 @@ class ObservabilityIntegrationTest {
         return send(b);
     }
 
-    private HttpResponse<String> send(HttpRequest.Builder b) throws Exception {
-        return http.send(b.timeout(Duration.ofSeconds(30)).build(), HttpResponse.BodyHandlers.ofString());
+    private HttpResponse<String> send(HttpRequest.Builder builder) throws Exception {
+        return http.send(builder.timeout(Duration.ofSeconds(30)).build(), HttpResponse.BodyHandlers.ofString());
     }
 }
