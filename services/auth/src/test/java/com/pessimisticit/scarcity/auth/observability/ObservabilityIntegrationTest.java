@@ -381,7 +381,7 @@ class ObservabilityIntegrationTest {
         HttpStatusCode unauthorized = client.post().uri("/api/auth/login")
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(Map.of("username", unique("nobody"), "password", "whatever1"))
-                .exchange((req, res) -> res.getStatusCode());
+                .exchange((req, response) -> response.getStatusCode());
         assertThat(unauthorized.value()).isEqualTo(401);
 
         List<SpanData> spans = awaitSpans(tracerProvider, exporter,
