@@ -46,8 +46,8 @@ final class Refiner {
         return rounded.points();
     }
 
-    /** Changes {@code c} for the first leg of {@code rounded} that isn't clear; false if all are, or there's nothing to do. */
-    private boolean adjust(Position from, List<Rounding.Circle> c, Rounding.Rounded rounded) {
+    /** Changes {@code circles} for the first leg of {@code rounded} that isn't clear; false if all are, or there's nothing to do. */
+    private boolean adjust(Position from, List<Rounding.Circle> circles, Rounding.Rounded rounded) {
         List<Position> points = rounded.points();
         Position at = from;
         for (int k = 0; k < points.size(); k++) {
@@ -55,54 +55,54 @@ final class Refiner {
             Entity hit = probe.hit(at, next, k == points.size() - 1);
             if (hit != null) {
                 int before = k == 0 ? 0 : rounded.owners().get(k - 1);
-                return change(c, before, rounded.owners().get(k), at, next, hit.shape());
+                return change(circles, before, rounded.owners().get(k), at, next, hit.shape());
             }
             at = next;
         }
         return false;
     }
 
-    private boolean change(List<Rounding.Circle> c, int before, int after, Position a, Position b, Shape shape) {
-        Rounding.Circle corner = corner(shape, a, b, c);
+    private boolean change(List<Rounding.Circle> circles, int before, int after, Position start, Position end, Shape shape) {
+        Rounding.Circle corner = corner(shape, start, end, circles);
         if (corner == null || before == after) {
-            return tighten(c, after);
+            return tighten(circles, after);
         }
-        c.add(after, corner);
+        circles.add(after, corner);
         return true;
     }
 
-    /** Whether {@code p} is a circle's centre already, or was one the path turned back on (adding it again would loop). */
-    private boolean taken(List<Rounding.Circle> c, Position p) {
-        return dropped.contains(p) || c.stream().anyMatch(existing -> existing.centre().equals(p));
+    /** Whether {@code position} is a circle's centre already, or was one the path turned back on (adding it again would loop). */
+    private boolean taken(List<Rounding.Circle> circles, Position position) {
+        return dropped.contains(position) || circles.stream().anyMatch(existing -> existing.centre().equals(position));
     }
 
-    private boolean tighten(List<Rounding.Circle> c, int i) {
-        Rounding.Circle circle = c.get(i);
+    private boolean tighten(List<Rounding.Circle> circles, int i) {
+        Rounding.Circle circle = circles.get(i);
         if (circle.radius() <= tightest + 1e-9) {
             return false;
         }
-        c.set(i, circle.withRadius(Math.max(tightest, (circle.radius() + tightest) / 2)));
+        circles.set(i, circle.withRadius(Math.max(tightest, (circle.radius() + tightest) / 2)));
         return true;
     }
 
     /**
      * The circle to go round so the leg {@code a b} misses {@code shape}: the disc itself, or the
-     * polygon's corner nearest the leg that isn't among {@code c} yet; null when there is none.
+     * polygon's corner nearest the leg that isn't among {@code circles} yet; null when there is none.
      */
-    private Rounding.Circle corner(Shape shape, Position a, Position b, List<Rounding.Circle> c) {
+    private Rounding.Circle corner(Shape shape, Position start, Position end, List<Rounding.Circle> circles) {
         Position centre = null;
         double radius = clearance;
         if (shape instanceof Shape.Circle disc) {
-            centre = taken(c, disc.position()) ? null : disc.position();
+            centre = taken(circles, disc.position()) ? null : disc.position();
             radius = disc.radius() + clearance;
         } else {
             for (Position v : ((Shape.Polygon) shape).vertices()) {
-                if (!taken(c, v) && (centre == null
-                        || Geometry.segmentDistance(a, b, v) < Geometry.segmentDistance(a, b, centre))) {
+                if (!taken(circles, v) && (centre == null
+                        || Geometry.segmentDistance(start, end, v) < Geometry.segmentDistance(start, end, centre))) {
                     centre = v;
                 }
             }
         }
-        return centre == null ? null : new Rounding.Circle(centre, Geometry.cross(a, b, centre) >= 0.0 ? 1 : -1, radius);
+        return centre == null ? null : new Rounding.Circle(centre, Geometry.cross(start, end, centre) >= 0.0 ? 1 : -1, radius);
     }
 }
