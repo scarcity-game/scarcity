@@ -90,10 +90,10 @@ class CellMeshTest {
     @Test
     void aCorridorOneCellWideIsOneMetreWide() {
         CellMesh mesh = grid(7, 3, ids(3), (c, r) -> r == 1 && c >= 1 && c <= 5);
-        Cell a = at(mesh, 2.5, 1.5);
-        Cell b = at(mesh, 3.5, 1.5);
-        assertThat(a.neighbours().get(edgeTo(a, b.id())).width()).isCloseTo(1.0, within(1e-6));
-        assertThat(a.clearance()).isCloseTo(0.5, within(1e-9));
+        Cell cellA = at(mesh, 2.5, 1.5);
+        Cell cellB = at(mesh, 3.5, 1.5);
+        assertThat(cellA.neighbours().get(edgeTo(cellA, cellB.id())).width()).isCloseTo(1.0, within(1e-6));
+        assertThat(cellA.clearance()).isCloseTo(0.5, within(1e-9));
     }
 
     @Test
@@ -188,12 +188,12 @@ class CellMeshTest {
     }
 
     private static boolean trySplit(CellMesh mesh, Cell cell, Random rng, Supplier<String> ids) {
-        Position c = cell.position();
+        Position centre = cell.position();
         double angle = rng.nextDouble() * Math.PI;
-        Position a = new Position(c.x() - Math.cos(angle), c.y() - Math.sin(angle));
-        Position b = new Position(c.x() + Math.cos(angle), c.y() + Math.sin(angle));
+        Position rayA = new Position(centre.x() - Math.cos(angle), centre.y() - Math.sin(angle));
+        Position rayB = new Position(centre.x() + Math.cos(angle), centre.y() + Math.sin(angle));
         try {
-            mesh.split(cell.id(), a, b, ids);
+            mesh.split(cell.id(), rayA, rayB, ids);
             return true;
         } catch (IllegalArgumentException refused) {
             assertThat(refused).hasMessageStartingWith("line:");
@@ -220,10 +220,10 @@ class CellMeshTest {
         double total = 0.0;
         for (Cell cell : mesh.cells()) {
             total += cell.area();
-            List<Position> p = cell.polygon();
-            for (int i = 0; i < p.size(); i++) {
-                Position from = p.get(i);
-                Position to = p.get((i + 1) % p.size());
+            List<Position> polygon = cell.polygon();
+            for (int i = 0; i < polygon.size(); i++) {
+                Position from = polygon.get(i);
+                Position to = polygon.get((i + 1) % polygon.size());
                 String other = cell.neighbours().get(i).cell();
                 if (other == null) {
                     assertThat(onOutside(from) && onOutside(to)).as("an outside edge of " + cell.id()).isTrue();
@@ -258,9 +258,9 @@ class CellMeshTest {
     }
 
     private static boolean hasEdge(Cell cell, Position from, Position to, String across) {
-        List<Position> p = cell.polygon();
-        for (int i = 0; i < p.size(); i++) {
-            if (p.get(i).equals(from) && p.get((i + 1) % p.size()).equals(to)) {
+        List<Position> polygon = cell.polygon();
+        for (int i = 0; i < polygon.size(); i++) {
+            if (polygon.get(i).equals(from) && polygon.get((i + 1) % polygon.size()).equals(to)) {
                 return across.equals(cell.neighbours().get(i).cell());
             }
         }
