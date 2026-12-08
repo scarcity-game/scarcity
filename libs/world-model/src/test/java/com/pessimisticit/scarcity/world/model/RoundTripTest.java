@@ -33,19 +33,19 @@ class RoundTripTest {
 
     @Test
     void typedAccessToTheOrbiterMidAction() {
-        Entity s = WorldJson.fromJson(Fixtures.state("orbiter-mid-orbit-step.json"), Entity.class);
+        Entity state = WorldJson.fromJson(Fixtures.state("orbiter-mid-orbit-step.json"), Entity.class);
 
-        assertThat(s.entityKind()).isEqualTo(EntityKind.NPC);
-        assertThat(s.position()).isEqualTo(new Position(7.6, 5.5));
-        assertThat(s.speed()).isEqualTo(0.5);
-        assertThat(s.radius()).isNull();
-        assertThat(s.actions()).containsExactly("orbit-step", "wait", "throw");
-        assertThat(s.actionInProgress().timing()).isEqualTo(Timing.END);
-        assertThat(s.actionInProgress().seq()).isEqualTo(8812L);
-        assertThat(s.actionInProgress().duration()).isEqualTo(1.0);
-        assertThat(s.behaviour()).isInstanceOfSatisfying(Behaviour.Random.class,
+        assertThat(state.entityKind()).isEqualTo(EntityKind.NPC);
+        assertThat(state.position()).isEqualTo(new Position(7.6, 5.5));
+        assertThat(state.speed()).isEqualTo(0.5);
+        assertThat(state.radius()).isNull();
+        assertThat(state.actions()).containsExactly("orbit-step", "wait", "throw");
+        assertThat(state.actionInProgress().timing()).isEqualTo(Timing.END);
+        assertThat(state.actionInProgress().seq()).isEqualTo(8812L);
+        assertThat(state.actionInProgress().duration()).isEqualTo(1.0);
+        assertThat(state.behaviour()).isInstanceOfSatisfying(Behaviour.Random.class,
                 r -> assertThat(r.choices()).extracting(Behaviour.Choice::weight).containsExactly(2.0, 1.0));
-        assertThat(s.controller()).isNull();
+        assertThat(state.controller()).isNull();
     }
 
     @Test
@@ -60,7 +60,7 @@ class RoundTripTest {
 
     @Test
     void areaAndGameRoundTrip() {
-        JsonNode area = Fixtures.tree("""
+        JsonNode areaJson = Fixtures.tree("""
                 {"resourceKind":"area","name":"Test room","time":1042.5,"depth":0,
                  "activeEntity":{"entity":"entity:00000000-0000-4000-8000-000000000004",
                        "controller":{"kind":"service","principal":"orbital"},"since":1040.0},
@@ -69,15 +69,15 @@ class RoundTripTest {
                              "since":1041.0}]}""");
         JsonNode game = Fixtures.tree("{\"resourceKind\":\"game\",\"name\":\"Test area\"}");
 
-        Area a = WorldJson.fromJson(area, Area.class);
+        Area area = WorldJson.fromJson(areaJson, Area.class);
 
-        assertThat(WorldJson.toTree(a)).isEqualTo(area);
-        assertThat(a.time()).isEqualTo(1042.5);
-        assertThat(a.activeEntity()).isEqualTo(new Turn("entity:00000000-0000-4000-8000-000000000004",
+        assertThat(WorldJson.toTree(area)).isEqualTo(areaJson);
+        assertThat(area.time()).isEqualTo(1042.5);
+        assertThat(area.activeEntity()).isEqualTo(new Turn("entity:00000000-0000-4000-8000-000000000004",
                 new Controller.Service("orbital"), 1040.0));
-        assertThat(a.queue()).hasSize(2).startsWith(a.activeEntity());
-        assertThat(a.withTime(1050.0)).isEqualTo(new Area("Test room", 1050.0, 0, a.activeEntity(), a.pending()));
-        assertThat(a.withQueue(a.queue())).isEqualTo(a);
+        assertThat(area.queue()).hasSize(2).startsWith(area.activeEntity());
+        assertThat(area.withTime(1050.0)).isEqualTo(new Area("Test room", 1050.0, 0, area.activeEntity(), area.pending()));
+        assertThat(area.withQueue(area.queue())).isEqualTo(area);
         // Nobody up: no up key, an empty pending list (written, not dropped).
         Area none = WorldJson.fromJson(Fixtures.tree("""
                 {"name":"Test room","time":0.0}"""), Area.class);
@@ -85,7 +85,7 @@ class RoundTripTest {
         assertThat(none.queue()).isEmpty();
         assertThat(WorldJson.toTree(none).has("activeEntity")).isFalse();
         assertThat(WorldJson.toTree(none).path("pending").isArray()).isTrue();
-        assertThat(a.withQueue(List.of())).isEqualTo(new Area("Test room", 1042.5));
+        assertThat(area.withQueue(List.of())).isEqualTo(new Area("Test room", 1042.5));
         // A game with no status is open, and says so when written (#503).
         assertThat(WorldJson.toTree(WorldJson.fromJson(game, Game.class)))
                 .isEqualTo(((ObjectNode) game.deepCopy()).put("status", "open"));
@@ -136,9 +136,9 @@ class RoundTripTest {
 
     @Test
     void optionalValuesAreAbsentNotNull() {
-        Entity s = new Fixed("rock", "rock").withPosition(new Position(1.0, 1.0));
+        Entity entity = new Fixed("rock", "rock").withPosition(new Position(1.0, 1.0));
 
-        assertThat(Fixtures.tree(WorldJson.toJson(s))).isEqualTo(Fixtures.tree("{\"resourceKind\":\"entity\",\"entityKind\":\"fixed\","
+        assertThat(Fixtures.tree(WorldJson.toJson(entity))).isEqualTo(Fixtures.tree("{\"resourceKind\":\"entity\",\"entityKind\":\"fixed\","
                 + "\"prototype\":\"rock\",\"name\":\"rock\",\"position\":{\"x\":1.0,\"y\":1.0},"
                 + "\"overlap\":false,\"damageable\":false}"));
     }
