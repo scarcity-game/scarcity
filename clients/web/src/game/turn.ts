@@ -27,8 +27,8 @@ export function ownEntity(
   sub: string,
 ): OwnEntity | null {
   if (area === undefined) return null;
-  const own = area.children.map((id) => view.get(id)).filter((e) => controlledBy(e, sub));
+  const own = area.children.map((id) => view.get(id)).filter((entity) => controlledBy(entity, sub));
   const active = activeEntityId(area);
-  const entity = own.find((e) => e?.id === active) ?? own[0];
+  const entity = own.find((entity) => entity?.id === active) ?? own[0];
   return entity === undefined ? null : { entity, myTurn: entity.id === active };
 }

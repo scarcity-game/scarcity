@@ -287,9 +287,6 @@
     }
   },
   "src/game/turn.ts": {
-    "id-length": {
-      "count": 2
-    },
     "no-restricted-syntax": {
       "count": 2
     }
