@@ -55,10 +55,10 @@ final class ScriptedRandom implements RandomGenerator {
         return ids.nextLong();
     }
 
-    private static double next(Deque<Double> q, String what) {
-        if (q.isEmpty()) {
+    private static double next(Deque<Double> queue, String what) {
+        if (queue.isEmpty()) {
             throw new AssertionError("no scripted " + what + " left");
         }
-        return q.removeFirst();
+        return queue.removeFirst();
     }
 }
