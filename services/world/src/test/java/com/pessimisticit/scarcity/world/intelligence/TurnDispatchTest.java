@@ -210,9 +210,9 @@ class TurnDispatchTest extends WorldTest {
     }
 
     private int intents() {
-        Integer n = jdbc.queryForObject("SELECT count(*) FROM area_log WHERE area_id = ? AND kind = 'intent'",
+        Integer count = jdbc.queryForObject("SELECT count(*) FROM area_log WHERE area_id = ? AND kind = 'intent'",
                 Integer.class, WorldIds.AREA);
-        return n == null ? 0 : n;
+        return count == null ? 0 : count;
     }
 
     private double dispatched(String outcome) {
@@ -225,8 +225,8 @@ class TurnDispatchTest extends WorldTest {
     private static void answers(List<Answer> answers) {
         ConcurrentLinkedQueue<Answer> queue = new ConcurrentLinkedQueue<>(answers);
         TURNS.set(asked -> {
-            Answer a = queue.poll();
-            return a == null ? unavailable(asked) : a;
+            Answer answer = queue.poll();
+            return answer == null ? unavailable(asked) : answer;
         });
     }
 
@@ -243,8 +243,8 @@ class TurnDispatchTest extends WorldTest {
             JsonNode asked = JSON.readTree(new String(ex.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
             ASKED.add(asked);
             AUTHORIZATIONS.add(String.valueOf(ex.getRequestHeaders().getFirst("Authorization")));
-            Answer a = TURNS.get().next(asked);
-            reply(ex, a.status(), a.body());
+            Answer answer = TURNS.get().next(asked);
+            reply(ex, answer.status(), answer.body());
         } catch (Exception e) {
             reply(ex, 500, String.valueOf(e));
         }
