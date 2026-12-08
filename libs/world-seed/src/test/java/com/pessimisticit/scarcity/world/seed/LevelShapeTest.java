@@ -170,9 +170,10 @@ class LevelShapeTest {
     private static final int VORONOI = Levels.STRATEGIES.indexOf("voronoi");
 
     /** The relaxation rounds to try for strategy {@code way}: Voronoi's fewest, a middle and most, else none ({@code -1}). */
-    private static int[] roundsOf(int way) {
-        return way == VORONOI ? new int[] {0, 2, Levels.RELAXATION_WEIGHTS.size() - 1} : new int[] {-1};
+    private static List<Integer> roundsOf(int way) {
+        return way == VORONOI ? List.of(0, 2, Levels.RELAXATION_WEIGHTS.size() - 1) : List.of(-1);
     }
+
 
     /** An openness draw's centre and truncation. */
     private record Range(double mean, double min, double max) {
