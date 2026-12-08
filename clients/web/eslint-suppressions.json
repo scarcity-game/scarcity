@@ -14,9 +14,6 @@
     }
   },
   "screenshots/mock.ts": {
-    "id-denylist": {
-      "count": 2
-    },
     "id-length": {
       "count": 5
     },
