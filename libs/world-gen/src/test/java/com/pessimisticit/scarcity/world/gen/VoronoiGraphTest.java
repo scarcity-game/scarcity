@@ -45,9 +45,9 @@ class VoronoiGraphTest {
         for (int c = 0; c < voronoiGraph.size(); c++) {
             // A wall refuses a polygon that isn't 3+ distinct vertices, convex and counter-clockwise.
             assertThat(Prototypes.get("wall").withPolygon(voronoiGraph.polygon(c))).isNotNull();
-            assertThat(voronoiGraph.polygon(c)).allSatisfy(v -> {
-                assertThat(v.x()).isBetween(0.0, W);
-                assertThat(v.y()).isBetween(0.0, H);
+            assertThat(voronoiGraph.polygon(c)).allSatisfy(vertex -> {
+                assertThat(vertex.x()).isBetween(0.0, W);
+                assertThat(vertex.y()).isBetween(0.0, H);
             });
         }
     }
@@ -56,7 +56,7 @@ class VoronoiGraphTest {
     @MethodSource("seeds")
     void theCellsFillTheBoxAndNeighboursShareEqualVertices(long seed) {
         VoronoiGraph voronoiGraph = graph(seed, WorldGen.sites(W, H, 0.3), 3);
-        double area = IntStream.range(0, voronoiGraph.size()).mapToDouble(c -> area(voronoiGraph.polygon(c))).sum();
+        double area = IntStream.range(0, voronoiGraph.size()).mapToDouble(cellIndex -> area(voronoiGraph.polygon(cellIndex))).sum();
         assertThat(area).isCloseTo(W * H, within(0.05));
         for (int c = 0; c < voronoiGraph.size(); c++) {
             Set<Position> mine = new HashSet<>(voronoiGraph.polygon(c));
@@ -79,7 +79,7 @@ class VoronoiGraphTest {
         VoronoiGraph voronoiGraph = graph(1, 150, 2);
         for (int c = 0; c < voronoiGraph.size(); c++) {
             boolean touches = voronoiGraph.polygon(c).stream()
-                    .anyMatch(v -> v.x() == 0.0 || v.y() == 0.0 || v.x() == W || v.y() == H);
+                    .anyMatch(vertex -> vertex.x() == 0.0 || vertex.y() == 0.0 || vertex.x() == W || vertex.y() == H);
             assertThat(voronoiGraph.onBorder(c)).as("cell %d", c).isEqualTo(touches);
         }
     }
@@ -105,10 +105,10 @@ class VoronoiGraphTest {
     }
 
     /** The standard deviation of the cells' areas. */
-    private static double spread(VoronoiGraph g) {
-        double[] areas = IntStream.range(0, g.size()).mapToDouble(c -> area(g.polygon(c))).toArray();
+    private static double spread(VoronoiGraph graph) {
+        double[] areas = IntStream.range(0, graph.size()).mapToDouble(cellIndex -> area(graph.polygon(cellIndex))).toArray();
         double mean = Arrays.stream(areas).average().orElseThrow();
-        return Math.sqrt(Arrays.stream(areas).map(a -> (a - mean) * (a - mean)).average().orElseThrow());
+        return Math.sqrt(Arrays.stream(areas).map(area -> (area - mean) * (area - mean)).average().orElseThrow());
     }
 
     static double area(List<Position> polygon) {
