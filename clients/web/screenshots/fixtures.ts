@@ -12,10 +12,9 @@ export const STAIRS = 'entity:00000000-0000-4000-8000-000000000008';
 
 export const USER = { id: '6f1c2a9e-1111-4c2e-9a77-000000000001', username: 'alice', createdAt: '2026-11-09T10:15:30.123456Z' };
 
-const entity = (id: string, fields: Record<string, unknown>) => ({
-  ...{ id, resourceKind: 'entity', version: 1, children: [] },
-  ...fields,
-});
+function entity(id: string, fields: Record<string, unknown>) {
+  return { ...{ id, resourceKind: 'entity', version: 1, children: [] }, ...fields };
+}
 
 const body = { overlap: false, damageable: true };
 const humanoidState = { entityKind: 'mob', prototype: 'orbiter', name: 'orbiter', position: { x: 2, y: 2 }, mass: 70, radius: 0.25, speed: 1.4, ...body, hp: 20 };
@@ -28,24 +27,37 @@ export const DIVE_STAIRS = 'entity:00000000-0000-4000-8000-000000000316';
 
 type Box = [number, number, number, number];
 
-const cellId = (n: number) => `cell:00000000-0000-4000-8000-0000000004${String(n).padStart(2, '0')}`;
-const rectangle = ([x0, y0, x1, y1]: Box) => [{ x: x0, y: y0 }, { x: x1, y: y0 }, { x: x1, y: y1 }, { x: x0, y: y1 }];
-const centre = ([x0, y0, x1, y1]: Box) => ({ x: (x0 + x1) / 2, y: (y0 + y1) / 2 });
-const cell = (id: string, kind: string, box: Box, rest: Record<string, unknown> = {}) => ({
-  id, resourceKind: 'cell', version: 1, children: [], kind, polygon: rectangle(box), position: centre(box), neighbours: [] as unknown[], ...rest,
-});
+function cellId(n: number): string {
+  return `cell:00000000-0000-4000-8000-0000000004${String(n).padStart(2, '0')}`;
+}
+
+function rectangle([x0, y0, x1, y1]: Box): { x: number; y: number }[] {
+  return [{ x: x0, y: y0 }, { x: x1, y: y0 }, { x: x1, y: y1 }, { x: x0, y: y1 }];
+}
+
+function centre([x0, y0, x1, y1]: Box): { x: number; y: number } {
+  return { x: (x0 + x1) / 2, y: (y0 + y1) / 2 };
+}
+function cell(id: string, kind: string, box: Box, rest?: Record<string, unknown>) {
+  return {
+    id, resourceKind: 'cell', version: 1, children: [], kind, polygon: rectangle(box), position: centre(box), neighbours: [] as unknown[], ...(rest ?? {}),
+  };
+}
 
 /** A wall: a `stone-wall` fixed entity naming its `wall` cell (a rectangle); its position is the centroid. */
-const wallState = (name: string, box: Box, cell: string, material = 'granite') => ({
-  entityKind: 'fixed', prototype: 'stone-wall', name, material, mass: 5000000, overlap: false, damageable: false,
-  cell, position: centre(box),
-});
-const wallsOf = (first: number, cellFirst: number, walls: Array<[string, Box] | [string, Box, string]>) =>
-  walls.map(([name, box, material], i) => ({
+function wallState(name: string, box: Box, cell: string, material?: string) {
+  return {
+    entityKind: 'fixed', prototype: 'stone-wall', name, material: material ?? 'granite', mass: 5000000, overlap: false, damageable: false,
+    cell, position: centre(box),
+  };
+}
+function wallsOf(first: number, cellFirst: number, walls: Array<[string, Box] | [string, Box, string]>) {
+  return walls.map(([name, box, material], i) => ({
     id: `entity:00000000-0000-4000-8000-0000000002${String(first + i).padStart(2, '0')}`,
     state: wallState(name, box, cellId(cellFirst + i), material),
     cell: cell(cellId(cellFirst + i), 'wall', box),
   }));
+}
 
 /** Four walls around the 10 x 8 test room, leaving no gap (the corners belong to the north and south walls). */
 const roomWalls = wallsOf(0, 0, [
@@ -64,8 +76,9 @@ export const BEDROCK_WALL = roomWalls[2]!.id;
 const [north, south, west, east] = roomWalls.map((w) => w.cell.id);
 const [floorA, floorB, floorC, floorD] = [20, 21, 22, 23].map(cellId);
 const floorBoxes: Box[] = [[0, 0, 5, 4], [5, 0, 10, 4], [0, 4, 5, 8], [5, 4, 10, 8]];
-const floorOf = (n: number, neighbours: Array<Record<string, unknown>>, clearance: number) =>
-  cell(cellId(20 + n), 'floor', floorBoxes[n]!, { neighbours, clearance });
+function floorOf(n: number, neighbours: Array<Record<string, unknown>>, clearance: number) {
+  return cell(cellId(20 + n), 'floor', floorBoxes[n]!, { neighbours, clearance });
+}
 const floorCells = [
   floorOf(0, [{ cell: south }, { cell: floorB, width: 4 }, { cell: floorC, width: 5 }, { cell: west }], 2),
   floorOf(1, [{ cell: south }, { cell: east }, { cell: floorD, width: 5 }, { cell: floorA, width: 4 }], 2),
@@ -95,7 +108,9 @@ export const area = {
   ...{ name: 'Test room', time: 1042, depth: 1 },
 };
 
-const snapshotChange = (id: string, state: Record<string, unknown>): LogChange => ({ id, type: 'entity', op: 'snapshot', version: 1, state });
+function snapshotChange(id: string, state: Record<string, unknown>): LogChange {
+  return { id, type: 'entity', op: 'snapshot', version: 1, state };
+}
 const areaChange = throwSnapshot.changes[0]!;
 
 // The snapshot holds the room at the start of the throw. The throw's pebble and
@@ -227,15 +242,19 @@ function arenaEntities(ids: [string, string], stashId: string, held: ArenaItems)
 }
 export const arenaYoursItems = arenaItems(41);
 export const arenaOtherItems = arenaItems(42);
-const arenaArea = (id: string, name: string, children: unknown[], activeEntity: unknown) => ({
-  ...{ id, resourceKind: 'area', version: 3, children: (children as { id: string }[]).map((e) => e.id), name, time: 120, depth: 1 },
-  activeEntity,
-});
+function arenaArea(id: string, name: string, children: unknown[], activeEntity: unknown) {
+  return {
+    ...{ id, resourceKind: 'area', version: 3, children: (children as { id: string }[]).map((e) => e.id), name, time: 120, depth: 1 },
+    activeEntity,
+  };
+}
 export const ARENA_YOURS = 'area:00000000-0000-4000-8000-000000000400';
 export const ARENA_OTHER = 'area:00000000-0000-4000-8000-000000000410';
 export const arenaYoursEntities = arenaEntities(['entity:00000000-0000-4000-8000-000000000401', 'entity:00000000-0000-4000-8000-000000000402'], 'entity:00000000-0000-4000-8000-000000000403', arenaYoursItems);
 export const arenaOtherEntities = arenaEntities(['entity:00000000-0000-4000-8000-000000000411', 'entity:00000000-0000-4000-8000-000000000412'], 'entity:00000000-0000-4000-8000-000000000413', arenaOtherItems);
-const turn = (e: { id: string; controller?: unknown }) => ({ entity: e.id, controller: e.controller, since: 100 });
+function turn(e: { id: string; controller?: unknown }) {
+  return { entity: e.id, controller: e.controller, since: 100 };
+}
 export const arenaYours = arenaArea(ARENA_YOURS, 'Arena', arenaYoursEntities, turn(arenaYoursEntities[0]!));
 export const arenaOther = arenaArea(ARENA_OTHER, 'Arena (mouse to act)', arenaOtherEntities, turn(arenaOtherEntities[1]!));
 
@@ -243,17 +262,19 @@ export const arenaOther = arenaArea(ARENA_OTHER, 'Arena (mouse to act)', arenaOt
 // a row per creature (fresh, rotten, bones, then more fresh ones for other poses and turns), and a goblin
 // standing on a corpse, listed first: the corpse is drawn under it.
 export const GRAVEYARD = 'area:00000000-0000-4000-8000-000000000500';
-const graveId = (n: number) => `entity:00000000-0000-4000-8000-0000000005${String(n).padStart(2, '0')}`;
+function graveId(n: number): string {
+  return `entity:00000000-0000-4000-8000-0000000005${String(n).padStart(2, '0')}`;
+}
 /** The rotten goblin corpse, beside the goblin. */
 export const ROTTEN_GOBLIN = graveId(2);
 type Creature = [of: string, name: string, radius: number];
-const remains = (n: number, [of, name, radius]: Creature, stage: string, position: { x: number; y: number }) => {
+function remains(n: number, [of, name, radius]: Creature, stage: string, position: { x: number; y: number }) {
   const named = { corpse: `${name} corpse`, 'rotten-corpse': `rotten ${name} corpse`, bones: `${name} bones` }[stage];
   return entity(graveId(n), {
     entityKind: 'fixed', prototype: stage, name: named, of, bones: true, position, radius,
     mass: 1000, overlap: true, damageable: false,
   });
-};
+}
 const STAGES = ['corpse', 'rotten-corpse', 'bones', 'corpse', 'corpse', 'corpse'];
 const creatures: Creature[] = [['goblin', 'goblin', 0.25], ['wild-dog', 'wild dog', 0.22], ['mouse', 'mouse', 0.04]];
 export const graveyardEntities = [
@@ -270,7 +291,9 @@ export const graveyard = {
 // wall: a goblin struck a wild dog many times, the blood flew away from the blows, some onto the wall; an old fight
 // in the west, only stains and dried blood round a rotten corpse; blue and green blood; the goblin stands on blood.
 export const BATTLEFIELD = 'area:00000000-0000-4000-8000-000000000600';
-const fieldId = (n: number) => `entity:00000000-0000-4000-8000-000000000${String(600 + n)}`;
+function fieldId(n: number): string {
+  return `entity:00000000-0000-4000-8000-000000000${String(600 + n)}`;
+}
 const fieldWalls = wallsOf(40, 40, [
   ['north wall', [-0.3, 4, 6.3, 4.3]],
   ['south wall', [-0.3, -0.3, 6.3, 0]],
@@ -312,8 +335,13 @@ function bloodOf({ from, at, spread, stages, bloodColor, reach: far = 0.7 }: Fig
   });
 }
 const rng = seeded(544);
-const fresh = (n: number) => Array.from({ length: n }, (_, i) => (i % 3 === 2 ? 'dried-blood' : 'blood'));
-const stained = (n: number) => Array.from({ length: n }, (_, i) => (i % 3 === 0 ? 'dried-blood' : 'bloodstain'));
+function fresh(n: number): string[] {
+  return Array.from({ length: n }, (_, i) => (i % 3 === 2 ? 'dried-blood' : 'blood'));
+}
+
+function stained(n: number): string[] {
+  return Array.from({ length: n }, (_, i) => (i % 3 === 0 ? 'dried-blood' : 'bloodstain'));
+}
 const fieldStains = [
   ...bloodOf({ from: { x: 3.9, y: 2.1 }, at: { x: 5, y: 2.1 }, spread: 0.8, stages: fresh(22), bloodColor: 'red', reach: 1.1 }, rng),
   ...bloodOf({ from: { x: 5.2, y: 2.2 }, at: { x: 4.6, y: 2.1 }, spread: 0.6, stages: fresh(5), bloodColor: 'red' }, rng),
@@ -341,11 +369,13 @@ export const battlefield = {
 // The battlefield's log: the goblin's last blow on the wild dog, the blood it splattered, the dog's death, and an
 // older stain drying (docs/action-types.md, "Blood", "Ageing").
 const DOG = fieldId(93);
-const fieldEntry = (seq: number, [type, target]: [string, string], result: unknown, time = 895): LogEntry => ({
-  ...{ seq, area: BATTLEFIELD, time, kind: 'effect', cause: null, root: seq, resource: null, draws: [], changes: [] },
-  loggedEffect: { type, params: { target } },
-  result,
-});
+function fieldEntry(seq: number, [type, target]: [string, string], result: unknown, time?: number) {
+  return {
+    ...{ seq, area: BATTLEFIELD, time: time ?? 895, kind: 'effect', cause: null, root: seq, resource: null, draws: [], changes: [] },
+    loggedEffect: { type, params: { target } },
+    result,
+  };
+}
 const wallStain = fieldStains.find((e) => (e as { on?: string }).on !== undefined)! as unknown as { id: string; on: string; position: { x: number; y: number } };
 export const battlefieldLog: LogEntry[] = [
   fieldEntry(1, ['next-stage', fieldStains[30]!.id], { from: 'blood', into: 'dried-blood', lasts: 356.2 }, 880),
