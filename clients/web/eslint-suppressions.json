@@ -516,9 +516,6 @@
   "src/log/logStore.live.test.ts": {
     "func-style": {
       "count": 4
-    },
-    "id-length": {
-      "count": 7
     }
   },
   "src/log/logStore.test.ts": {

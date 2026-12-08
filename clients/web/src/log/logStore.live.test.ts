@@ -25,7 +25,7 @@ function fakeServer(initial: LogEntry[]) {
     calls.push({ after, limit });
     const held = log.entries;
     return {
-      entries: held.filter((e) => e.seq > after).slice(0, limit),
+      entries: held.filter((entry) => entry.seq > after).slice(0, limit),
       first: held[0]?.seq ?? null,
       last: held[held.length - 1]?.seq ?? null,
     };
@@ -39,16 +39,16 @@ function gated(initial: LogEntry[]) {
   let gate: Promise<void> | null = null;
   let release: () => void = () => {};
   const fetchPage = vi.fn(async (after: number, limit: number) => {
-    const g = gate;
-    if (g) await g;
+    const gatePromise = gate;
+    if (gatePromise) await gatePromise;
     return server.fetchPage(after, limit);
   });
   return {
     server,
     fetchPage,
     close() {
-      gate = new Promise<void>((r) => {
-        release = r;
+      gate = new Promise<void>((resolve) => {
+        release = resolve;
       });
     },
     open() {
@@ -58,17 +58,17 @@ function gated(initial: LogEntry[]) {
   };
 }
 
-const seqs = (store: LogStore) => store.getSnapshot().map((e) => e.seq);
+const seqs = (store: LogStore) => store.getSnapshot().map((entry) => entry.seq);
 
 /** A live store that has read entries 1 and 2 through a gate. */
 async function startedLiveStore() {
-  const g = gated(range(1, 2));
-  const store = new LogStore(g.fetchPage, { pollMs: 5000 });
+  const gatedServer = gated(range(1, 2));
+  const store = new LogStore(gatedServer.fetchPage, { pollMs: 5000 });
   store.setLive(true);
   store.start();
   await vi.advanceTimersByTimeAsync(0);
   expect(seqs(store)).toEqual([1, 2]);
-  return { g, store };
+  return { gatedServer, store };
 }
 
 describe('LogStore live mode', () => {
@@ -210,41 +210,41 @@ describe('LogStore live mode', () => {
   });
 
   it('a read in flight is not doubled', async () => {
-    const { g, store } = await startedLiveStore();
+    const { gatedServer: server, store } = await startedLiveStore();
 
-    g.close();
-    g.server.log.entries = range(1, 3);
+    server.close();
+    server.server.log.entries = range(1, 3);
     store.notifyLogSeq(3); // This starts a read that blocks on the gate
     store.notifyLogSeq(3); // This should not cause another read
     store.notifyLogSeq(3); // This should not cause another read
 
-    const n = g.fetchPage.mock.calls.length;
+    const callCount = server.fetchPage.mock.calls.length;
 
-    g.open();
+    server.open();
     await vi.advanceTimersByTimeAsync(0);
 
     expect(seqs(store)).toEqual([1, 2, 3]);
-    expect(g.fetchPage.mock.calls.length).toBe(n); // No extra reads
+    expect(server.fetchPage.mock.calls.length).toBe(callCount); // No extra reads
   });
 
   it('a logSeq that moves on during a read causes one more read', async () => {
-    const { g, store } = await startedLiveStore();
+    const { gatedServer: server, store } = await startedLiveStore();
 
-    g.close();
-    g.server.log.entries = range(1, 3);
+    server.close();
+    server.server.log.entries = range(1, 3);
     store.notifyLogSeq(3);
     await vi.advanceTimersByTimeAsync(0);
 
-    g.server.log.entries = range(1, 4);
+    server.server.log.entries = range(1, 4);
     store.notifyLogSeq(4);
 
-    const n = g.fetchPage.mock.calls.length;
+    const callCount = server.fetchPage.mock.calls.length;
 
-    g.open();
+    server.open();
     await vi.advanceTimersByTimeAsync(0);
 
     expect(seqs(store)).toEqual([1, 2, 3, 4]);
     // Expect exactly one more fetch after the initial ones
-    expect(g.fetchPage.mock.calls.length).toBe(n + 1);
+    expect(server.fetchPage.mock.calls.length).toBe(callCount + 1);
   });
 });
