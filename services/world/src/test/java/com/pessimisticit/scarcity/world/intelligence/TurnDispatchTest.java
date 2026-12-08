@@ -235,10 +235,9 @@ class TurnDispatchTest extends WorldTest {
         TURNS.set(TurnDispatchTest::unavailable);
     }
 
-    private static Answer unavailable(JsonNode asked) {
+    private static Answer unavailable(JsonNode unused) {
         return new Answer(503, "{\"error\":\"down\"}");
     }
-
     private static void turn(HttpExchange ex) throws IOException {
         try {
             JsonNode asked = JSON.readTree(new String(ex.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
