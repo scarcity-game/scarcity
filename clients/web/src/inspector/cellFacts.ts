@@ -21,10 +21,16 @@ function neighboursOf(cell: Resource): Neighbour[] {
 }
 
 /** One edge: the kind of the cell across it ("edge" where the tiling ends), and the width of a floor-floor edge. */
+/** Decide what text to show for a neighbour cell. */
+function neighbourKind(cell: string | null, loaded: unknown): string {
+  if (cell === null) return 'edge';
+  if (typeof loaded === 'string') return loaded;
+  return 'not loaded';
+}
+
 function neighbourText(neighbour: Neighbour, lookup: CellLookup | undefined): string {
   const loaded = neighbour.cell === null ? undefined : lookup?.get(neighbour.cell)?.kind;
-  const kind =
-    neighbour.cell === null ? 'edge' : typeof loaded === 'string' ? loaded : 'not loaded';
+  const kind = neighbourKind(neighbour.cell, loaded);
   return neighbour.width === undefined
     ? kind
     : `${kind} ${formatQuantity(neighbour.width, 'length')}`;
