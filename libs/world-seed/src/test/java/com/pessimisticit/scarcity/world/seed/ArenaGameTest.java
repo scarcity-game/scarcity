@@ -63,12 +63,12 @@ class ArenaGameTest {
             List<Position> spots = Stream.concat(Stream.of(ArenaGame.MIDDLE),
                     ArenaGame.dens(eight, new Chance(rng), rng).stream().map(Entity::position)).toList();
             for (int i = 0; i < spots.size(); i++) {
-                Position p = spots.get(i);
-                Position m = ArenaGame.MIDDLE;
-                assertThat(Math.hypot(p.x() - m.x(), p.y() - m.y())).isLessThanOrEqualTo(ArenaGame.DEN_REACH);
+                Position spot = spots.get(i);
+                Position middle = ArenaGame.MIDDLE;
+                assertThat(Math.hypot(spot.x() - middle.x(), spot.y() - middle.y())).isLessThanOrEqualTo(ArenaGame.DEN_REACH);
                 for (int j = 0; j < i; j++) {
-                    Position q = spots.get(j);
-                    assertThat(Math.hypot(p.x() - q.x(), p.y() - q.y())).isGreaterThanOrEqualTo(ArenaGame.DEN_SPACING);
+                    Position otherSpot = spots.get(j);
+                    assertThat(Math.hypot(spot.x() - otherSpot.x(), spot.y() - otherSpot.y())).isGreaterThanOrEqualTo(ArenaGame.DEN_SPACING);
                 }
             }
         }
@@ -93,8 +93,8 @@ class ArenaGameTest {
         assertThat(arena.cells()).allMatch(c -> c.id().startsWith("cell:"));
         assertThat(floor.size()).isGreaterThan(5 * wallCells.size());
         assertThat(arena.walls()).hasSize(wallCells.size()).allMatch(w -> "bedrock wall".equals(w.name()));
-        Position m = ArenaGame.MIDDLE;
-        assertThat(wallCells).allMatch(c -> Math.hypot(c.position().x() - m.x(), c.position().y() - m.y())
+        Position middle = ArenaGame.MIDDLE;
+        assertThat(wallCells).allMatch(c -> Math.hypot(c.position().x() - middle.x(), c.position().y() - middle.y())
                 > ArenaGame.INRADIUS - 2 * ArenaGame.CELL_SIDE);
     }
 
@@ -105,9 +105,9 @@ class ArenaGameTest {
                     + "{\"prototype\":\"wild-dog\",\"count\":4}]}"), OWNER, new SplittableRandom(seed), "abc123");
             List<Cell> wallCells = arena.cells().stream().filter(c -> c.kind() == Cell.Kind.WALL).toList();
             for (Entity e : Stream.concat(Stream.of(arena.spectator()), arena.dens().stream()).toList()) {
-                Position p = e.position();
+                Position position = e.position();
                 assertThat(wallCells).as("seed %d", seed).allMatch(c -> c.polygon().stream()
-                        .allMatch(v -> Math.hypot(v.x() - p.x(), v.y() - p.y()) >= ArenaGame.DEN_MARGIN));
+                        .allMatch(v -> Math.hypot(v.x() - position.x(), v.y() - position.y()) >= ArenaGame.DEN_MARGIN));
             }
         }
     }
@@ -143,19 +143,19 @@ class ArenaGameTest {
 
     @Test
     void everyResourceHasANewId() {
-        ArenaGame.Arena a = make(1);
-        ArenaGame.Arena b = make(2);
-        assertThat(a.game().id()).startsWith("game:").isNotEqualTo(b.game().id()).isNotEqualTo(WorldIds.GAME);
-        assertThat(a.area().id()).startsWith("area:").isNotEqualTo(b.area().id());
-        List<String> ids = Stream.of(List.of(a.spectator()), a.dens(), a.walls()).flatMap(List::stream)
+        ArenaGame.Arena arena1 = make(1);
+        ArenaGame.Arena arena2 = make(2);
+        assertThat(arena1.game().id()).startsWith("game:").isNotEqualTo(arena2.game().id()).isNotEqualTo(WorldIds.GAME);
+        assertThat(arena1.area().id()).startsWith("area:").isNotEqualTo(arena2.area().id());
+        List<String> ids = Stream.of(List.of(arena1.spectator()), arena1.dens(), arena1.walls()).flatMap(List::stream)
                 .map(Entity::id).toList();
-        assertThat(ids).hasSize(1 + 3 + a.walls().size()).doesNotHaveDuplicates().allMatch(id -> id.startsWith("entity:"));
-        assertThat(a.game().seed().build()).isEqualTo("abc123");
+        assertThat(ids).hasSize(1 + 3 + arena1.walls().size()).doesNotHaveDuplicates().allMatch(id -> id.startsWith("entity:"));
+        assertThat(arena1.game().seed().build()).isEqualTo("abc123");
     }
 
     @Test
     void everyArenaMobFights() {
-        assertThat(ArenaGame.MOBS).allMatch(p -> Prototypes.get(p).actions().contains("strike"));
+        assertThat(ArenaGame.MOBS).allMatch(mob -> Prototypes.get(mob).actions().contains("strike"));
     }
 
     @Test
