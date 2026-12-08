@@ -54,7 +54,7 @@ export function LogPanel(props: LogPanelProps) {
   const { entries, ...rest } = props;
   const [active, setActive] = useState<MessageCategory>('game');
   const full = useMemo(() => buildLogIndex(entries), [entries]);
-  const label = MESSAGE_CATEGORIES.find((c) => c.id === active)?.label ?? '';
+  const label = MESSAGE_CATEGORIES.find((category) => category.id === active)?.label ?? '';
   return (
     <section className="log-panel" aria-label="Messages">
       <Tabs active={active} onChange={setActive} />
