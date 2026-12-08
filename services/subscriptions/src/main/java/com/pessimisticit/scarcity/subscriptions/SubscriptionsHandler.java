@@ -58,146 +58,146 @@ public class SubscriptionsHandler extends TextWebSocketHandler {
 
     @Override
     public void afterConnectionEstablished(WebSocketSession session) {
-        Client c = new Client(session, Client.socketArea(session), subscriptionsProperties);
-        clients.put(session.getId(), c);
-        c.authTimer = scheduler.schedule(() -> {
-            if (!c.authed) {
-                c.close(Client.CLOSE_UNAUTHORIZED, "auth timeout");
+        Client client = new Client(session, Client.socketArea(session), subscriptionsProperties);
+        clients.put(session.getId(), client);
+        client.authTimer = scheduler.schedule(() -> {
+            if (!client.authed) {
+                client.close(Client.CLOSE_UNAUTHORIZED, "auth timeout");
             }
         }, Instant.now().plus(subscriptionsProperties.authTimeout()));
     }
 
     @Override
     protected void handleTextMessage(WebSocketSession session, TextMessage message) {
-        Client c = clients.get(session.getId());
-        if (c == null) {
+        Client client = clients.get(session.getId());
+        if (client == null) {
             return;
         }
         JsonNode frame = parse(message.getPayload());
         String type = frame != null && frame.path("type").isTextual() ? frame.get("type").asText() : null;
-        if (!c.authed) {
+        if (!client.authed) {
             if (!"auth".equals(type)) {
-                c.close(Client.CLOSE_BAD_FRAME, "auth frame required");
+                client.close(Client.CLOSE_BAD_FRAME, "auth frame required");
                 return;
             }
-            authenticate(c, frame);
+            authenticate(client, frame);
             return;
         }
         if (frame == null) {
-            error(c, "malformed frame");
+            error(client, "malformed frame");
             return;
         }
         try {
             switch (type == null ? "" : type) {
-                case "ping" -> c.send(text("{\"type\":\"pong\"}"));
-                case "subscribe" -> subscribe(c, frame);
-                case "unsubscribe" -> unsubscribe(c, frame);
-                default -> error(c, "unknown type");
+                case "ping" -> client.send(text("{\"type\":\"pong\"}"));
+                case "subscribe" -> subscribe(client, frame);
+                case "unsubscribe" -> unsubscribe(client, frame);
+                default -> error(client, "unknown type");
             }
         } catch (RuntimeException e) {
-            LOG.warn("frame handling failed for {}", c.id(), e);
-            error(c, "internal error");
+            LOG.warn("frame handling failed for {}", client.id(), e);
+            error(client, "internal error");
         }
     }
 
-    private void authenticate(Client c, JsonNode frame) {
-        JsonNode t = frame.get("token");
-        if (t == null || !t.isTextual() || t.asText().isEmpty()) {
-            c.close(Client.CLOSE_UNAUTHORIZED, "invalid token");
+    private void authenticate(Client client, JsonNode frame) {
+        JsonNode token = frame.get("token");
+        if (token == null || !token.isTextual() || token.asText().isEmpty()) {
+            client.close(Client.CLOSE_UNAUTHORIZED, "invalid token");
             return;
         }
         Jwt jwt;
         try {
-            jwt = jwtDecoder.decode(t.asText());
+            jwt = jwtDecoder.decode(token.asText());
         } catch (JwtException | IllegalArgumentException e) {
-            LOG.debug("rejected token for {}: {}", c.id(), e.toString());
-            c.close(Client.CLOSE_UNAUTHORIZED, "invalid token");
+            LOG.debug("rejected token for {}: {}", client.id(), e.toString());
+            client.close(Client.CLOSE_UNAUTHORIZED, "invalid token");
             return;
         }
         Instant exp = jwt.getExpiresAt();
         // The decoder tolerates 60 s of clock skew; this service doesn't.
         if (exp == null || !exp.isAfter(Instant.now()) || jwt.getSubject() == null) {
-            c.close(Client.CLOSE_UNAUTHORIZED, "invalid token");
+            client.close(Client.CLOSE_UNAUTHORIZED, "invalid token");
             return;
         }
-        c.user = jwt.getSubject();
-        c.username = jwt.getClaimAsString("username");
-        c.service = "service".equals(jwt.getClaimAsString("kind"));
-        c.token = t.asText();
-        c.authed = true;
-        c.expiryTimer = scheduler.schedule(() -> c.close(Client.CLOSE_UNAUTHORIZED, "token expired"), exp);
+        client.user = jwt.getSubject();
+        client.username = jwt.getClaimAsString("username");
+        client.service = "service".equals(jwt.getClaimAsString("kind"));
+        client.token = token.asText();
+        client.authed = true;
+        client.expiryTimer = scheduler.schedule(() -> client.close(Client.CLOSE_UNAUTHORIZED, "token expired"), exp);
         ObjectNode ready = json.createObjectNode();
         ready.put("type", "ready");
-        ready.put("user", c.user);
-        ready.put("username", c.username);
-        c.send(text(ready.toString()));
+        ready.put("user", client.user);
+        ready.put("username", client.username);
+        client.send(text(ready.toString()));
     }
 
-    private void subscribe(Client c, JsonNode frame) {
+    private void subscribe(Client client, JsonNode frame) {
         if (frame.path("turns").asBoolean(false)) {
-            if (c.area != null) {
-                error(c, "the turn feed needs a socket with no area");
+            if (client.area != null) {
+                error(client, "the turn feed needs a socket with no area");
                 return;
             }
-            turnFeed.subscribe(c);
+            turnFeed.subscribe(client);
             return;
         }
-        String area = areaOf(c, frame);
+        String area = areaOf(client, frame);
         if (area == null) {
             return;
         }
-        if (c.area != null && !c.area.equals(area)) {
-            error(c, "not this socket's area");
+        if (client.area != null && !client.area.equals(area)) {
+            error(client, "not this socket's area");
             return;
         }
         try {
-            areaRegistry.subscribe(c, area);
+            areaRegistry.subscribe(client, area);
         } catch (WorldClient.WorldException e) {
             switch (e.status()) {
-                case 404 -> error(c, "unknown area");
-                case 401 -> c.close(Client.CLOSE_UNAUTHORIZED, "token rejected");
-                default -> error(c, "could not load area: world answered " + e.status());
+                case 404 -> error(client, "unknown area");
+                case 401 -> client.close(Client.CLOSE_UNAUTHORIZED, "token rejected");
+                default -> error(client, "could not load area: world answered " + e.status());
             }
         } catch (RestClientException e) {
-            LOG.warn("world unreachable while subscribing {} to {}: {}", c.id(), area, e.toString());
-            error(c, "could not load area: world unavailable");
+            LOG.warn("world unreachable while subscribing {} to {}: {}", client.id(), area, e.toString());
+            error(client, "could not load area: world unavailable");
         }
     }
 
-    private void unsubscribe(Client c, JsonNode frame) {
+    private void unsubscribe(Client client, JsonNode frame) {
         if (frame.path("turns").asBoolean(false)) {
-            turnFeed.unsubscribe(c);
+            turnFeed.unsubscribe(client);
             return;
         }
-        String area = areaOf(c, frame);
+        String area = areaOf(client, frame);
         if (area == null) {
             return;
         }
-        areaRegistry.unsubscribe(c, area);
+        areaRegistry.unsubscribe(client, area);
         ObjectNode out = json.createObjectNode();
         out.put("type", "unsubscribed");
         out.put("area", area);
-        c.send(text(out.toString()));
+        client.send(text(out.toString()));
     }
 
     /** The frame's area id if it is a well-formed {@code area:...} id; else an error is sent and null returned. */
-    private String areaOf(Client c, JsonNode frame) {
-        JsonNode a = frame.get("area");
-        if (a == null || !a.isTextual() || !Ids.isValid(a.asText()) || Ids.kindOf(a.asText()) != ResourceKind.AREA) {
-            error(c, "invalid area id");
+    private String areaOf(Client client, JsonNode frame) {
+        JsonNode areaNode = frame.get("area");
+        if (areaNode == null || !areaNode.isTextual() || !Ids.isValid(areaNode.asText()) || Ids.kindOf(areaNode.asText()) != ResourceKind.AREA) {
+            error(client, "invalid area id");
             return null;
         }
-        return a.asText();
+        return areaNode.asText();
     }
 
     @Override
     public void afterConnectionClosed(WebSocketSession session, CloseStatus status) {
-        Client c = clients.remove(session.getId());
-        if (c != null) {
-            c.markClosed();
-            c.cancelTimers();
-            turnFeed.remove(c);
-            areaRegistry.remove(c);
+        Client client = clients.remove(session.getId());
+        if (client != null) {
+            client.markClosed();
+            client.cancelTimers();
+            turnFeed.remove(client);
+            areaRegistry.remove(client);
         }
     }
 
@@ -208,18 +208,18 @@ public class SubscriptionsHandler extends TextWebSocketHandler {
 
     private JsonNode parse(String payload) {
         try {
-            JsonNode n = json.readTree(payload);
-            return n != null && n.isObject() ? n : null;
+            JsonNode node = json.readTree(payload);
+            return node != null && node.isObject() ? node : null;
         } catch (Exception e) {
             return null;
         }
     }
 
-    private void error(Client c, String message) {
+    private void error(Client client, String message) {
         ObjectNode out = json.createObjectNode();
         out.put("type", "error");
         out.put("message", message);
-        c.send(text(out.toString()));
+        client.send(text(out.toString()));
     }
 
     private static TextMessage text(String s) {
