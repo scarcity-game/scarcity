@@ -156,9 +156,6 @@
     "func-style": {
       "count": 5
     },
-    "id-length": {
-      "count": 16
-    },
     "no-restricted-syntax": {
       "count": 1
     },
