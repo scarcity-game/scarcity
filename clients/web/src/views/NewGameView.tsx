@@ -52,16 +52,16 @@ function KindChoice(props: {
   return (
     <fieldset className="game-kind">
       <legend>Kind of game</legend>
-      {props.profiles.map((p) => (
-        <label key={p.name}>
+      {props.profiles.map((entry) => (
+        <label key={entry.name}>
           <input
             type="radio"
             name="kind"
-            value={p.name}
-            checked={props.chosen === p.name}
-            onChange={() => props.onChoose(p.name)}
+            value={entry.name}
+            checked={props.chosen === entry.name}
+            onChange={() => props.onChoose(entry.name)}
           />{' '}
-          {KIND_LABELS[p.name]}
+          {KIND_LABELS[entry.name]}
         </label>
       ))}
     </fieldset>
@@ -78,7 +78,7 @@ function ProfileForm({ profile }: { profile: KnownProfile }) {
 
 function Forms({ profiles, first }: { profiles: KnownProfile[]; first: KnownProfile }) {
   const [chosen, setChosen] = useState<string>(first.name);
-  const profile = profiles.find((p) => p.name === chosen) ?? first;
+  const profile = profiles.find((entry) => entry.name === chosen) ?? first;
   return (
     <>
       {profiles.length > 1 && (
@@ -208,7 +208,7 @@ function MobField({ mob, max, value, onChange }: MobFieldProps) {
         max={max}
         step={1}
         value={value}
-        onChange={(e) => onChange(e.target.value)}
+        onChange={(event) => onChange(event.target.value)}
       />
     </div>
   );
