@@ -13,11 +13,11 @@ final class TestProperties {
 
     /** The properties with these {@code key, value} pairs (keys under {@code scarcity.subscriptions}) and defaults elsewhere. */
     static SubscriptionsProperties with(String... keyValues) {
-        Map<String, String> map = new HashMap<>();
+        Map<String, String> configMap = new HashMap<>();
         for (int i = 0; i < keyValues.length; i += 2) {
-            map.put("scarcity.subscriptions." + keyValues[i], keyValues[i + 1]);
+            configMap.put("scarcity.subscriptions." + keyValues[i], keyValues[i + 1]);
         }
-        return new Binder(new MapConfigurationPropertySource(map))
+        return new Binder(new MapConfigurationPropertySource(configMap))
                 .bindOrCreate("scarcity.subscriptions", SubscriptionsProperties.class);
     }
 }
