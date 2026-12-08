@@ -57,8 +57,8 @@ final class Store {
     }
 
     /** Adds the area's cells (stored ones, version 1). */
-    Store putCells(List<Cell> list) {
-        list.forEach(c -> cells.put(c.id(), c.withVersion(1)));
+    Store putCells(List<Cell> cellsList) {
+        cellsList.forEach(cell -> cells.put(cell.id(), cell.withVersion(1)));
         return this;
     }
 
@@ -75,7 +75,7 @@ final class Store {
 
     AreaSnapshot snapshot() {
         SortedMap<String, List<Item>> held = new TreeMap<>();
-        items.forEach((id, item) -> held.computeIfAbsent(holderOf.get(id), h -> new ArrayList<>()).add(item));
+        items.forEach((id, item) -> held.computeIfAbsent(holderOf.get(id), holder -> new ArrayList<>()).add(item));
         return new AreaSnapshot(area, List.copyOf(entities.values()), held, roots, cells);
     }
 
@@ -89,13 +89,13 @@ final class Store {
 
     AdvanceResult advance(Intent intent, RandomGenerator rng, Decider decider) {
         AreaSnapshot before = snapshot();
-        AdvanceResult r = Engine.advance(before, intent, rng, nextSeq, catalogue, decider);
-        Invariants.check(before, r, nextSeq);
+        AdvanceResult result = Engine.advance(before, intent, rng, nextSeq, catalogue, decider);
+        Invariants.check(before, result, nextSeq);
         if (decider == Decider.NONE) {
-            Invariants.intents(r, 1);
+            Invariants.intents(result, 1);
         }
-        apply(r);
-        return r;
+        apply(result);
+        return result;
     }
 
     /** Warms the area up to {@code until} and applies the result, if anything happened. */
@@ -105,43 +105,43 @@ final class Store {
 
     Optional<AdvanceResult> warmUp(double until, RandomGenerator rng, Decider decider) {
         AreaSnapshot before = snapshot();
-        Optional<AdvanceResult> r = Engine.warmUp(before, until, rng, nextSeq, catalogue, decider);
-        r.ifPresent(result -> {
-            Invariants.checkWarmUp(before, result, nextSeq);
+        Optional<AdvanceResult> result = Engine.warmUp(before, until, rng, nextSeq, catalogue, decider);
+        result.ifPresent(resultValue -> {
+            Invariants.checkWarmUp(before, resultValue, nextSeq);
             if (decider == Decider.NONE) {
-                Invariants.intents(result, 0);
+                Invariants.intents(resultValue, 0);
             }
-            apply(result);
+            apply(resultValue);
         });
-        return r;
+        return result;
     }
 
-    private void apply(AdvanceResult r) {
-        area = r.area();
-        for (Write w : r.writes()) {
-            if (w.cell()) {
-                cells.put(w.id(), (Cell) w.resource());
-            } else if (w.item()) {
-                applyItem(w);
-            } else if (w.op() == Write.Op.DESTROYED) {
-                entities.remove(w.id());
+    private void apply(AdvanceResult result) {
+        area = result.area();
+        for (Write write : result.writes()) {
+            if (write.cell()) {
+                cells.put(write.id(), (Cell) write.resource());
+            } else if (write.item()) {
+                applyItem(write);
+            } else if (write.op() == Write.Op.DESTROYED) {
+                entities.remove(write.id());
             } else {
-                entities.put(w.id(), w.entity());
+                entities.put(write.id(), write.entity());
             }
         }
-        r.log().forEach(e -> roots.put(e.seq(), e.root()));
-        log.addAll(r.log());
-        nextSeq = r.lastSeq() + 1;
+        result.log().forEach(entry -> roots.put(entry.seq(), entry.root()));
+        log.addAll(result.log());
+        nextSeq = result.lastSeq() + 1;
         Invariants.afterApply(area, entities.values());
     }
 
-    private void applyItem(Write w) {
-        if (w.op() == Write.Op.DESTROYED) {
-            items.remove(w.id());
-            holderOf.remove(w.id());
+    private void applyItem(Write write) {
+        if (write.op() == Write.Op.DESTROYED) {
+            items.remove(write.id());
+            holderOf.remove(write.id());
         } else {
-            items.put(w.id(), (Item) w.resource());
-            holderOf.put(w.id(), w.parent());
+            items.put(write.id(), (Item) write.resource());
+            holderOf.put(write.id(), write.parent());
         }
     }
 
