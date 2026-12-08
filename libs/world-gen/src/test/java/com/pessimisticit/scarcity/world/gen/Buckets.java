@@ -35,18 +35,18 @@ final class Buckets {
             }
             for (long c = square(x0); c <= square(x1); c++) {
                 for (long r = square(y0); r <= square(y1); r++) {
-                    squares.computeIfAbsent(key(c, r), k -> new ArrayList<>()).add(polygon);
+                    squares.computeIfAbsent(key(c, r), key -> new ArrayList<>()).add(polygon);
                 }
             }
         }
     }
 
     /** Every polygon whose bounding box comes within {@code reach} of {@code p}, and maybe a few more, each once. */
-    List<List<Position>> near(Position p, double reach) {
+    List<List<Position>> near(Position position, double reach) {
         Set<List<Position>> seen = Collections.newSetFromMap(new IdentityHashMap<>());
         List<List<Position>> near = new ArrayList<>();
-        for (long c = square(p.x() - reach); c <= square(p.x() + reach); c++) {
-            for (long r = square(p.y() - reach); r <= square(p.y() + reach); r++) {
+        for (long c = square(position.x() - reach); c <= square(position.x() + reach); c++) {
+            for (long r = square(position.y() - reach); r <= square(position.y() + reach); r++) {
                 for (List<Position> polygon : squares.getOrDefault(key(c, r), List.of())) {
                     if (seen.add(polygon)) {
                         near.add(polygon);
