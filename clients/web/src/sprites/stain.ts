@@ -55,10 +55,10 @@ export function stainOf(entity: Resource, manifest: SpriteManifest, wallTurn?: n
 
 /** `hash` with its bits mixed (murmur3's finaliser), so ids that differ only at the end differ in every pick. */
 function scrambled(hash: number): number {
-  let h = hash;
-  h = Math.imul(h ^ (h >>> 16), 0x85ebca6b);
-  h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35);
-  return (h ^ (h >>> 16)) >>> 0;
+  let result = hash;
+  result = Math.imul(result ^ (result >>> 16), 0x85ebca6b);
+  result = Math.imul(result ^ (result >>> 13), 0xc2b2ae35);
+  return (result ^ (result >>> 16)) >>> 0;
 }
 
 function bloodOf(entity: Resource, manifest: SpriteManifest): string {
@@ -89,17 +89,17 @@ interface Point {
  */
 export function wallTurnAt(at: Point, polygon: readonly Point[]): number | undefined {
   let best: { d: number; turn: number } | undefined;
-  polygon.forEach((a, i) => {
-    const b = polygon[(i + 1) % polygon.length]!;
-    if (a.x === b.x && a.y === b.y) return;
-    const d = distanceToSegment(at, a, b);
-    if (best === undefined || d < best.d) best = { d, turn: (-Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI };
+  polygon.forEach((entry, i) => {
+    const next = polygon[(i + 1) % polygon.length]!;
+    if (entry.x === next.x && entry.y === next.y) return;
+    const dist = distanceToSegment(at, entry, next);
+    if (best === undefined || dist < best.d) best = { d: dist, turn: (-Math.atan2(next.y - entry.y, next.x - entry.x) * 180) / Math.PI };
   });
   return best?.turn;
 }
 
-function distanceToSegment(p: Point, a: Point, b: Point): number {
-  const [dx, dy] = [b.x - a.x, b.y - a.y];
-  const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy)));
-  return Math.hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy));
+function distanceToSegment(point: Point, segmentStart: Point, segmentEnd: Point): number {
+  const [dx, dy] = [segmentEnd.x - segmentStart.x, segmentEnd.y - segmentStart.y];
+  const tParam = Math.max(0, Math.min(1, ((point.x - segmentStart.x) * dx + (point.y - segmentStart.y) * dy) / (dx * dx + dy * dy)));
+  return Math.hypot(point.x - (segmentStart.x + tParam * dx), point.y - (segmentStart.y + tParam * dy));
 }
