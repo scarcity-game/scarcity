@@ -14,9 +14,6 @@
     }
   },
   "screenshots/mock.ts": {
-    "func-style": {
-      "count": 3
-    },
     "id-denylist": {
       "count": 2
     },
