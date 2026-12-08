@@ -11,23 +11,23 @@ export interface Selection {
 
 /** Where `mark` is inside the element that holds the map and its card. */
 export function anchorOf(mark: Element, map: Element): Anchor {
-  const m = mark.getBoundingClientRect();
-  const r = map.getBoundingClientRect();
+  const markRect = mark.getBoundingClientRect();
+  const mapRect = map.getBoundingClientRect();
   return {
-    left: m.left - r.left,
-    top: m.top - r.top,
-    width: m.width,
-    height: m.height,
-    mapWidth: r.width,
-    mapHeight: r.height,
+    left: markRect.left - mapRect.left,
+    top: markRect.top - mapRect.top,
+    width: markRect.width,
+    height: markRect.height,
+    mapWidth: mapRect.width,
+    mapHeight: mapRect.height,
   };
 }
 
 /** Esc clears the selection. */
 function useEscapeClears(select: (id: string | null) => void) {
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') select(null);
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') select(null);
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
