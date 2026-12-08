@@ -59,9 +59,6 @@
   "src/auth/AuthProvider.tsx": {
     "func-style": {
       "count": 3
-    },
-    "id-length": {
-      "count": 1
     }
   },
   "src/auth/openRedirect.test.tsx": {

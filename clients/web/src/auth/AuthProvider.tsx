@@ -185,7 +185,7 @@ function useExpiry(session: Session | null, controls: SessionControls): void {
     const check = () => {
       if (isExpired(expiry)) end();
     };
-    const cancelTimer = armExpiryTimer(expiry, end, () => setExpiryTick((n) => n + 1));
+    const cancelTimer = armExpiryTimer(expiry, end, () => setExpiryTick((tick) => tick + 1));
     if (cancelTimer === null) return;
     const onVisibility = () => {
       if (document.visibilityState === 'visible') check();
