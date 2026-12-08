@@ -2,7 +2,6 @@ package com.pessimisticit.scarcity.subscriptions;
 
 import java.util.HashMap;
 import java.util.Map;
-
 import org.springframework.boot.context.properties.bind.Binder;
 import org.springframework.boot.context.properties.source.MapConfigurationPropertySource;
 
