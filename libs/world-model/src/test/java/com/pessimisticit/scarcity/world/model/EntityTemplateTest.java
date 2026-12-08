@@ -10,14 +10,14 @@ class EntityTemplateTest {
 
     @Test
     void aTemplateRoundTripsAndPlacesAsAnIdleEntity() {
-        EntityTemplate t = WorldJson.fromJson("{\"prototype\":\"pebble\"}", EntityTemplate.class);
-        assertThat(WorldJson.toJson(t)).isEqualTo("{\"prototype\":\"pebble\"}");
-        Entity e = t.at(new Position(8.0, 4.0));
-        assertThat(e.position()).isEqualTo(new Position(8.0, 4.0));
-        assertThat(e.idle()).isTrue();
-        assertThat(e).isInstanceOf(Mob.class);
-        assertThat(WorldJson.toTree(e)).isEqualTo(Fixtures.tree("""
-                {"resourceKind":"entity","entityKind":"mob","prototype":"pebble","name":"pebble","position":{"x":8.0,"y":4.0},"mass":30.0,"speed":6.0,"radius":0.015,"overlap":true,"damageable":false,"stepReach":30.0}"""));
+        EntityTemplate template = WorldJson.fromJson("{\"prototype\":\"pebble\"}", EntityTemplate.class);
+        assertThat(WorldJson.toJson(template)).isEqualTo("{\"prototype\":\"pebble\"}");
+        Entity entity = template.at(new Position(8.0, 4.0));
+        assertThat(entity.position()).isEqualTo(new Position(8.0, 4.0));
+        assertThat(entity.idle()).isTrue();
+        assertThat(entity).isInstanceOf(Mob.class);
+        assertThat(WorldJson.toTree(entity)).isEqualTo(Fixtures.tree("""
+                {"resourceKind\":\"entity\",\"entityKind\":\"mob\",\"prototype\":\"pebble\",\"name\":\"pebble\",\"position\":{\"x\":8.0,\"y\":4.0},\"mass\":30.0,\"speed\":6.0,\"radius\":0.015,\"overlap\":true,\"damageable\":false,\"stepReach\":30.0}"""));
     }
 
     @Test
