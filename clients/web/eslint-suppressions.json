@@ -845,9 +845,6 @@
   "src/views/AreaView.log.test.tsx": {
     "func-style": {
       "count": 6
-    },
-    "id-length": {
-      "count": 6
     }
   },
   "src/views/AreaView.materials.test.tsx": {
