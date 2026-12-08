@@ -15,12 +15,12 @@ class ModelTest {
     @Test
     void paramsCannotBeChangedFromOutside() {
         ObjectNode params = JsonNodeFactory.instance.objectNode().put("duration", 1.0);
-        ActionInProgress a = new ActionInProgress("wait", params, 0.0, 1.0, Timing.NONE, null);
+        ActionInProgress action = new ActionInProgress("wait", params, 0.0, 1.0, Timing.NONE, null);
 
         params.put("duration", 9.0);
-        a.params().put("duration", 7.0);
+        action.params().put("duration", 7.0);
 
-        assertThat(a.params().get("duration").asDouble()).isEqualTo(1.0);
+        assertThat(action.params().get("duration").asDouble()).isEqualTo(1.0);
     }
 
     @Test
