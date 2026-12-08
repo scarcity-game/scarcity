@@ -123,6 +123,22 @@ public abstract class Entity extends Resource {
         // Derived again from the speed.
     }
 
+    /**
+     * What it is drawn as (docs/resources.md, "Appearance"): its prototype's, from {@link Appearances}; null (absent
+     * in JSON) when its prototype has none. Derived, so it is written (for a client to draw) and dropped on read.
+     */
+    @JsonProperty("appearance")
+    public Appearance appearance() {
+        return Appearances.of(prototype).orElse(null);
+    }
+
+    /** Read and dropped: {@link #appearance} is derived from the prototype. */
+    @JsonSetter("appearance")
+    @SuppressWarnings("unused")
+    private void writtenAppearance(Appearance ignored) {
+        // Derived again from the prototype.
+    }
+
     /** How far it sees, in metres, from its prototype; null on something that doesn't see. Nothing reads it yet (#238). */
     public Double vision() {
         return vision;

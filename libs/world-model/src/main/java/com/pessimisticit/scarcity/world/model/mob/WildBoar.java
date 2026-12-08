@@ -1,0 +1,36 @@
+package com.pessimisticit.scarcity.world.model.mob;
+
+import com.pessimisticit.scarcity.world.model.Attributes;
+import com.pessimisticit.scarcity.world.model.BloodColor;
+import com.pessimisticit.scarcity.world.model.Body;
+import java.util.Map;
+
+/** The wild boar: a {@link Ungulate} of the {@link Beast}. */
+public final class WildBoar extends Ungulate implements Beast {
+
+    /** Its prototype's name. */
+    public static final String PROTOTYPE = "wild-boar";
+
+    private static final Map<String, String> COLOURS = colours(
+            "body", "#7a5a4a",
+            "accent", "#e0d6ba",
+            "detail", "#3a281c",
+            "outline", "#1a120b");
+
+    /** For Jackson, and the blank {@link #defaults()} fills. */
+    private WildBoar() {
+        super(PROTOTYPE, "wild boar");
+    }
+
+    /** The prototype: every wild boar of the game is made from it. */
+    static Species defaults() {
+        return made(new WildBoar(), new Profile(90_000.0, 1.4, 8.0, 0.4, 10.0,
+                new Attributes(2.2, 4.0, 4.0, 1.0),
+                FIGHTER, new Body(true), BloodColor.RED));
+    }
+
+    @Override
+    protected Map<String, String> colours() {
+        return COLOURS;
+    }
+}

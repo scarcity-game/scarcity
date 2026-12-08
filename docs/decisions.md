@@ -18,6 +18,16 @@ idle), interest management and fog of war, deltas in patches, Redis Streams
 for fan-out, area leases across `world` instances, and services that control NPCs at different levels of intelligence through
 the same intents API.
 
+## 2026-12-08: mobs are classes; the server writes each entity's appearance (#510)
+The creatures of the game are Java classes, `Mob` → category → faction → mob (`Goblin extends Humanoid
+implements Goblinkin`), not JSON prototypes, so the category (how it is drawn, what it wears) and the faction
+are types, not strings to keep in step. The faction level is an interface because a faction spans categories
+(goblin and kobold). Every entity is written with a derived `appearance` (`docs/resources.md`, "Appearance"):
+a mob class's from the class, every other prototype's from `appearances.json`, so the client can stop owning
+colours (#511). #510 proposed that the faction set `primary` and the mob `secondary`; most categories have no
+such slots (#508), and each category has one mob so far, so the mob class holds all its colours until a
+category has two.
+
 ## 2026-12-07: no copy-paste detection in the Java lint
 CPD (`pmd:cpd-check`, #545) is off, and its baseline is gone. With identifiers and literals ignored, every
 new `Effect` matched another on its boilerplate (records, `name`, `params`, `logTag`, `run`), so a hit asked

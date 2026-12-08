@@ -16,6 +16,10 @@ const NO_SPRITE = new Set(['placeholder']);
 const MATERIALS = 'libs/world-model/src/main/resources/materials.json';
 /** The game's body categories and their equipment slots (docs/resources.md, "Equipment"). */
 const BODY_CATEGORIES = 'libs/world-model/src/main/resources/categories.json';
+/** The appearances of the prototypes that are data (docs/resources.md, "Appearance"). */
+const SERVER_APPEARANCES = 'libs/world-model/src/main/resources/appearances.json';
+/** Every mob class's prototype as JSON, one per line, written by `MobsTest` of `libs/world-model`. */
+const MOB_DUMP = 'libs/world-model/src/test/resources/golden/mobs.jsonl';
 /** The entity kinds that are creatures, and so have a body category. */
 const CREATURE_KINDS = new Set(['mob', 'npc', 'player']);
 const STATE_RULES = {
@@ -275,10 +279,39 @@ function checkOverlayAnchor(proto, category, name, anchor) {
   }
 }
 
-/** Every prototype JSON of the game, as {dir, file, json}. */
-const prototypeFiles = PROTOTYPE_DIRS.flatMap((dir) => readdirSync(join(repo, dir))
-  .filter((f) => f.endsWith('.json'))
-  .map((file) => ({ dir, file, json: JSON.parse(readFileSync(join(repo, dir, file), 'utf8')) })));
+/**
+ * Every prototype of the game, as {dir, file, json}: the JSON prototypes, and the mob classes of
+ * `libs/world-model` from their dump (one prototype JSON per line, written by its `MobsTest`).
+ */
+const prototypeFiles = [
+  ...PROTOTYPE_DIRS.flatMap((dir) => readdirSync(join(repo, dir))
+    .filter((f) => f.endsWith('.json'))
+    .map((file) => ({ dir, file, json: JSON.parse(readFileSync(join(repo, dir, file), 'utf8')) }))),
+  ...readFileSync(join(repo, MOB_DUMP), 'utf8').split('\n').filter((line) => line.trim())
+    .map((line) => JSON.parse(line))
+    .map((json) => ({ dir: MOB_DUMP, file: json.prototype, json })),
+];
+
+/**
+ * The game writes each entity's appearance (docs/resources.md, "Appearance"): a mob class's from the class, every
+ * other prototype's from `appearances.json`. Until the client draws from it, each is the one in `sprites.json`.
+ */
+function checkServerAppearances() {
+  const server = {
+    ...readJson(join(repo, SERVER_APPEARANCES)).appearances,
+    ...Object.fromEntries(prototypeFiles.filter(({ dir }) => dir === MOB_DUMP)
+      .map(({ json }) => [json.prototype, json.appearance])),
+  };
+  for (const [proto, { equipment, ...appearance }] of Object.entries(server)) {
+    const drawn = manifest.appearances[proto];
+    if (JSON.stringify(appearance) !== JSON.stringify(drawn)) {
+      fail(`appearance ${proto}: the game's ${JSON.stringify(appearance)} is not sprites.json's ${JSON.stringify(drawn)}`);
+    }
+  }
+  for (const proto of Object.keys(manifest.appearances)) {
+    if (!server[proto]) fail(`appearance ${proto}: in sprites.json, but the game gives none`);
+  }
+}
 
 function prototypesOnDisk() {
   const names = new Set();
@@ -390,6 +423,7 @@ function checkMaterials() {
 checkSchema();
 checkSymbolsMatchManifest(parseAll());
 checkAppearances();
+checkServerAppearances();
 checkCoverage();
 checkBodyCategories();
 checkMaterials();

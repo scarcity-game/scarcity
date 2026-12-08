@@ -1,15 +1,16 @@
 package com.pessimisticit.scarcity.world.model;
 
+import com.pessimisticit.scarcity.world.model.mob.Mobs;
+import com.pessimisticit.scarcity.world.model.mob.Species;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Entity prototypes: a name ({@code pillar}, {@code stairs-down}, {@code mouse})
- * and the defaults of that kind of entity, a flat entity JSON without an
- * {@code id}, a {@code version} or a {@code position}, in
- * {@code /prototypes/<name>.json}. Most prototypes are only data. One that has
- * keys of its own has a class, registered in {@link #CLASSES}; every other
- * prototype reads as its kind's class.
+ * Entity prototypes: a name ({@code pillar}, {@code stairs-down}, {@code goblin}) and the defaults of that kind of
+ * entity, an entity without an {@code id}, a {@code version} or a {@code position}. A creature of the game is a mob
+ * class ({@link Mobs}); every other prototype is a flat entity JSON in {@code /prototypes/<name>.json}. Most of those
+ * are only data. One that has keys of its own has a class, registered in {@link #CLASSES}; every other prototype
+ * reads as its kind's class.
  */
 public final class Prototypes {
 
@@ -39,7 +40,8 @@ public final class Prototypes {
         }
         return switch (kind) {
             case FIXED -> Fixed.class;
-            case MOB -> Mob.class;
+            case MOB -> prototype == null ? Mob.class
+                    : Mobs.prototype(prototype).<Class<? extends Entity>>map(Species::getClass).orElse(Mob.class);
             case NPC -> Npc.class;
             case PLAYER -> Player.class;
         };
@@ -52,7 +54,8 @@ public final class Prototypes {
      */
     public static Entity get(String prototype) {
         Check.text(prototype, "prototype");
-        return LOADED.computeIfAbsent(prototype, Prototypes::load);
+        return LOADED.computeIfAbsent(prototype,
+                name -> Mobs.prototype(name).<Entity>map(species -> species).orElseGet(() -> load(name)));
     }
 
     /**

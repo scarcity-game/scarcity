@@ -2,6 +2,7 @@
   "resourceKind": "entity",
   "entityKind": "mob",
   "prototype": "pebble",
+  "appearance": {"category": "stone", "colours": {"body": "#8d8a84", "accent": "#b4b0a8", "detail": "#5f5c57", "outline": "#26231f"}, "overlays": [], "equipment": []},
   "name": "pebble",
   "position": {
     "x": 8.0,

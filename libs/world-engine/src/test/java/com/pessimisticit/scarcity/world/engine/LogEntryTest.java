@@ -74,6 +74,7 @@ class LogEntryTest {
                  "changes":[{"id":"%s","type":"entity","op":"changed","version":2,
                              "state":{"resourceKind":"entity","entityKind":"fixed","prototype":"pillar","id":"%s","version":2,"name":"pillar",
                                       "position":{"x":5.0,"y":4.0},"radius":0.5,
+                                      "appearance":{"category":"pillar","colours":{"body":"#857d72","accent":"#a69d8f","detail":"#5e574e","outline":"#231d17"},"overlays":[],"equipment":[]},
                                       "hp":97.8,"overlap":false,"damageable":true}}]}""".formatted(PILLAR, PILLAR, PILLAR)));
         LogEntry throwStart = r.log().get(1);
         assertThat(throwStart.bodyJson().get("actionInProgress").get("seq").asLong()).isEqualTo(21);

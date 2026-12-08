@@ -1,0 +1,15 @@
+{
+  "appearances": {
+    "player": {"category":"humanoid","colours":{"skin":"#e0b894","hair":"#4a3626","eyes":"#231b14","primary":"#7d8573","secondary":"#a8895a","limbs":"#646a5c","outline":"#231b14"},"overlays":[]},
+    "diver": {"category":"humanoid","colours":{"skin":"#e0b894","hair":"#3b2a1c","eyes":"#2a1a0c","primary":"#b8742a","secondary":"#f2b84a","limbs":"#935d22","outline":"#2a1a0c"},"overlays":["lantern"]},
+    "spectator": {"category":"humanoid","colours":{"skin":"#e0b894","hair":"#9a958c","eyes":"#24272b","primary":"#8a8f96","secondary":"#c9ccd1","limbs":"#6e7278","outline":"#24272b"},"overlays":["hood"]},
+    "orbiter": {"category":"humanoid","colours":{"skin":"#e0b894","hair":"#2a2238","eyes":"#3fc8b6","primary":"#5d5380","secondary":"#3fc8b6","limbs":"#4a4266","outline":"#1c1630"},"overlays":["hood"]},
+    "den": {"category":"stairs","colours":{"body":"#4a3f33","accent":"#0e0c0a","detail":"#3a3128","outline":"#0e0c0a"},"overlays":[]},
+    "pebble": {"category":"stone","colours":{"body":"#8d8a84","accent":"#b4b0a8","detail":"#5f5c57","outline":"#26231f"},"overlays":[]},
+    "pillar": {"category":"pillar","colours":{"body":"#857d72","accent":"#a69d8f","detail":"#5e574e","outline":"#231d17"},"overlays":[]},
+    "rubble": {"category":"rubble","colours":{"body":"#7a7268","accent":"#968c7e","detail":"#55504a","outline":"#231d17"},"overlays":[]},
+    "stairs-down": {"category":"stairs","colours":{"body":"#6d665b","accent":"#15120f","detail":"#5a5348","outline":"#0e0c0a"},"overlays":["chevron-down"]},
+    "stairs-up": {"category":"stairs","colours":{"body":"#8a7f6c","accent":"#e9b95b","detail":"#f6dc9c","outline":"#2a2218"},"overlays":["chevron-up"]},
+    "stash": {"category":"stash","colours":{"accent":"#c8963e","body":"#8a7d68","detail":"#5b5349","outline":"#231d17"},"overlays":[]}
+  }
+}

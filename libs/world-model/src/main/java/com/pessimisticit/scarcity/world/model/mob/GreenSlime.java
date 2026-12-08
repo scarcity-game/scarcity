@@ -1,0 +1,34 @@
+package com.pessimisticit.scarcity.world.model.mob;
+
+import com.pessimisticit.scarcity.world.model.Attributes;
+import java.util.Map;
+
+/** The green slime: a {@link Ooze} of the {@link Aberration}. */
+public final class GreenSlime extends Ooze implements Aberration {
+
+    /** Its prototype's name. */
+    public static final String PROTOTYPE = "green-slime";
+
+    private static final Map<String, String> COLOURS = colours(
+            "body", "#5d9a4a",
+            "accent", "#d9e6a0",
+            "detail", "#3a5a2e",
+            "outline", "#121c0e");
+
+    /** For Jackson, and the blank {@link #defaults()} fills. */
+    private GreenSlime() {
+        super(PROTOTYPE, "green slime");
+    }
+
+    /** The prototype: every green slime of the game is made from it. */
+    static Species defaults() {
+        return made(new GreenSlime(), new Profile(20_000.0, 0.4, 6.0, 0.3, 7.0,
+                new Attributes(1.5, 2.0, 1.0, 1.0),
+                FIGHTER, null, null));
+    }
+
+    @Override
+    protected Map<String, String> colours() {
+        return COLOURS;
+    }
+}

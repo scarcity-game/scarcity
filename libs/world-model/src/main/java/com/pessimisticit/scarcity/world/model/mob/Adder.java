@@ -1,0 +1,36 @@
+package com.pessimisticit.scarcity.world.model.mob;
+
+import com.pessimisticit.scarcity.world.model.Attributes;
+import com.pessimisticit.scarcity.world.model.BloodColor;
+import com.pessimisticit.scarcity.world.model.Body;
+import java.util.Map;
+
+/** The adder: a {@link Serpent} of the {@link Reptile}. */
+public final class Adder extends Serpent implements Reptile {
+
+    /** Its prototype's name. */
+    public static final String PROTOTYPE = "adder";
+
+    private static final Map<String, String> COLOURS = colours(
+            "body", "#7a6a3a",
+            "accent", "#2a2418",
+            "detail", "#c9b878",
+            "outline", "#1a1810");
+
+    /** For Jackson, and the blank {@link #defaults()} fills. */
+    private Adder() {
+        super(PROTOTYPE, "adder");
+    }
+
+    /** The prototype: every adder of the game is made from it. */
+    static Species defaults() {
+        return made(new Adder(), new Profile(600.0, 1.0, 8.0, 0.1, 3.0,
+                new Attributes(1.3, 1.5, 7.0, 1.0),
+                FIGHTER, new Body(true), BloodColor.RED));
+    }
+
+    @Override
+    protected Map<String, String> colours() {
+        return COLOURS;
+    }
+}

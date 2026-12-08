@@ -61,6 +61,9 @@ is data in `sprites.json`, not code.
   upon (even a static sprite: then above the middle). Effect types not in `types` are `default` (`physical`).
 - `appearances`: prototype to its default appearance, `{category, colours: {<slot>: colour}, overlays: [...]}`,
   a colour for every slot of the category and no others. The client draws an entity with its prototype's.
+  The game now writes each entity's `appearance` itself (docs/resources.md, "Appearance": a mob class's
+  colours, `libs/world-model`'s `appearances.json` for the rest); `npm test` fails when the two differ, until the
+  client draws from the entity's (#511) and these go.
 - `fallbackColor` is what the client draws as a plain disc for a prototype with no appearance.
 - `sample` (optional): a colour for each slot of a category, for the preview, the contact sheet and
   `npm run sheet` while no appearance uses it, so a new category can be drawn and reviewed before its first
@@ -149,7 +152,7 @@ fails CI here until it has an appearance**: add one (an existing category with n
 overlays if it can be, else a new category and sheet).
 
 ## Adding a sprite
-1. New appearance of an existing category: add it to `appearances` in `sprites.json` (a colour per slot + overlays; a new overlay is a symbol in `overlays.svg` plus an entry in `overlays`).
+1. New appearance of an existing category: add it to `appearances` in `sprites.json` (a colour per slot + overlays; a new overlay is a symbol in `overlays.svg` plus an entry in `overlays`), and the same in the game: the mob class's `colours()` (then `MobsTest` with `-Dgolden.update=true`) or `libs/world-model`'s `appearances.json`.
 2. New category: follow its brief in `docs/categories.md` (or add one), then the loop below. The draw
    script writes its entry in `categories` (pass `sample` to `sheet()`); add its row to the setting
    table in `docs/setting.md`. Nothing changes in `clients/web`: the client globs `categories/*.svg`.

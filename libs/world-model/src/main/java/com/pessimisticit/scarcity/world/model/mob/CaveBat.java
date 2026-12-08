@@ -1,0 +1,36 @@
+package com.pessimisticit.scarcity.world.model.mob;
+
+import com.pessimisticit.scarcity.world.model.Attributes;
+import com.pessimisticit.scarcity.world.model.BloodColor;
+import com.pessimisticit.scarcity.world.model.Body;
+import java.util.Map;
+
+/** The cave bat: a {@link Bat} of the {@link Winged}. */
+public final class CaveBat extends Bat implements Winged {
+
+    /** Its prototype's name. */
+    public static final String PROTOTYPE = "cave-bat";
+
+    private static final Map<String, String> COLOURS = colours(
+            "body", "#6e5a4c",
+            "accent", "#d05a44",
+            "detail", "#5e4a6e",
+            "outline", "#120e0c");
+
+    /** For Jackson, and the blank {@link #defaults()} fills. */
+    private CaveBat() {
+        super(PROTOTYPE, "cave bat");
+    }
+
+    /** The prototype: every cave bat of the game is made from it. */
+    static Species defaults() {
+        return made(new CaveBat(), new Profile(60.0, 2.5, 10.0, 0.07, 2.0,
+                new Attributes(1.0, 0.8, 10.0, 1.0),
+                FIGHTER, new Body(true), BloodColor.RED));
+    }
+
+    @Override
+    protected Map<String, String> colours() {
+        return COLOURS;
+    }
+}
