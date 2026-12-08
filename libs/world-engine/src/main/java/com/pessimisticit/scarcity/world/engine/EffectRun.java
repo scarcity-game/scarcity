@@ -163,7 +163,7 @@ final class EffectRun implements EffectContext {
     /** The holder is written for its items' sake, so the entry says so, once (docs/log.md). */
     private void holderChanged(String holder) {
         refreshStash(holder);
-        if (changes.stream().noneMatch(c -> c.id().equals(holder))) {
+        if (changes.stream().noneMatch(change -> change.id().equals(holder))) {
             changes.add(LogChange.changed(holder, areaRun.peek(holder)));
         }
     }
@@ -176,7 +176,7 @@ final class EffectRun implements EffectContext {
         if (!(areaRun.peek(holder) instanceof Stash stash) || !areaRun.holdsItems(holder)) {
             return;
         }
-        double grams = areaRun.itemsIn(holder).stream().mapToDouble(i -> areaRun.items().get(i).mass()).sum();
+        double grams = areaRun.itemsIn(holder).stream().mapToDouble(itemId -> areaRun.items().get(itemId).mass()).sum();
         double radius = Stash.radiusFor(grams);
         if (stash.mass() == null || stash.mass() != grams || stash.radius() == null || stash.radius() != radius) {
             Entity next = stash.withMass(grams).withRadius(radius);
@@ -228,8 +228,8 @@ final class EffectRun implements EffectContext {
     }
 
     @Override
-    public void result(Record r) {
-        this.result = r == null ? null : WorldJson.toObject(r);
+    public void result(Record record) {
+        this.result = record == null ? null : WorldJson.toObject(record);
     }
 
     @Override
