@@ -54,13 +54,13 @@ class ArenaTurnsTest extends WorldTest {
     }
 
     @DynamicPropertySource
-    static void intelligence(DynamicPropertyRegistry r) {
+static void intelligence(DynamicPropertyRegistry registry) {
         String base = "http://127.0.0.1:" + STUB.getAddress().getPort();
-        r.add("world.intelligence.services.brawler.base-url", () -> base);
-        r.add("world.intelligence.services.brawler.range", () -> "8.0");
-        r.add("world.intelligence.auth-url", () -> base);
-        r.add("world.intelligence.api-key", () -> "test-key");
-        r.add("world.intelligence.timeout", () -> "2s");
+        registry.add("world.intelligence.services.brawler.base-url", () -> base);
+        registry.add("world.intelligence.services.brawler.range", () -> "8.0");
+        registry.add("world.intelligence.auth-url", () -> base);
+        registry.add("world.intelligence.api-key", () -> "test-key");
+        registry.add("world.intelligence.timeout", () -> "2s");
     }
 
     @AfterEach
@@ -85,12 +85,12 @@ class ArenaTurnsTest extends WorldTest {
         assertThat(area.activeEntity().entity()).isEqualTo(spectator);
         assertThat(jdbc.queryForObject("SELECT count(*) FROM turn_outbox", Long.class)).isZero();
 
-        List<Entity> mobs = children(areaId).stream().filter(e -> e.spawner() != null).toList();
+        List<Entity> mobs = children(areaId).stream().filter(entity -> entity.spawner() != null).toList();
         assertThat(mobs).isNotEmpty();
         // Each mob was first asked about as the advance made it: its own id, at version 1.
         Set<String> askedAtFirst = ASKED.stream()
-                .filter(a -> a.path("version").asLong() == TurnContexts.FIRST_VERSION)
-                .map(a -> a.path("self").path("id").asText())
+                .filter(node -> node.path("version").asLong() == TurnContexts.FIRST_VERSION)
+                .map(node -> node.path("self").path("id").asText())
                 .collect(Collectors.toSet());
         assertThat(askedAtFirst).containsAll(mobs.stream().map(Entity::id).toList());
         // Every intent, the spectator's and the mobs', is in one advance.
