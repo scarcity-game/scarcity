@@ -497,9 +497,6 @@
   "src/log/logIndex.test.ts": {
     "func-style": {
       "count": 2
-    },
-    "id-length": {
-      "count": 2
     }
   },
   "src/log/logIndex.ts": {
