@@ -210,22 +210,22 @@ public class Player {
         }
     }
 
-    private Outcome refused(String entity, WorldStatus status) {
-        return switch (status.status()) {
+    private Outcome refused(String entity, WorldStatus refusal) {
+        return switch (refusal.status()) {
             case 409 -> {
-                LOG.debug("{} changed or is no longer up ({}); waiting for the next turn", entity, status.error());
+                LOG.debug("{} changed or is no longer up ({}); waiting for the next turn", entity, refusal.error());
                 yield Outcome.CONFLICT;
             }
             case 401, 403 -> {
-                LOG.error("world refused {} ({}): check {}'s controller", principal, status.getMessage(), entity);
+                LOG.error("world refused {} ({}): check {}'s controller", principal, refusal.getMessage(), entity);
                 yield Outcome.DENIED;
             }
             case 404 -> {
-                LOG.error("world has no {} ({})", entity, status.getMessage());
+                LOG.error("world has no {} ({})", entity, refusal.getMessage());
                 yield Outcome.NOT_FOUND;
             }
             default -> {
-                LOG.error("world answered {}", status.getMessage());
+                LOG.error("world answered {}", refusal.getMessage());
                 yield Outcome.ERROR;
             }
         };
