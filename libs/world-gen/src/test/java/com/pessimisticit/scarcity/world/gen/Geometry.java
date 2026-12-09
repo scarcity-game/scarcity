@@ -31,8 +31,8 @@ final class Geometry {
             Position vertexB = v.get((i + 1) % v.size());
             double ex = vertexB.x() - vertexA.x();
             double ey = vertexB.y() - vertexA.y();
-            double scale = Math.clamp(((p.x() - vertexA.x()) * ex + (p.y() - vertexA.y()) * ey) / (ex * ex + ey * ey), 0.0, 1.0);
-            nearest = Math.min(nearest, Math.hypot(p.x() - vertexA.x() - scale * ex, p.y() - vertexA.y() - scale * ey));
+            double fraction = Math.clamp(((p.x() - vertexA.x()) * ex + (p.y() - vertexA.y()) * ey) / (ex * ex + ey * ey), 0.0, 1.0);
+            nearest = Math.min(nearest, Math.hypot(p.x() - vertexA.x() - fraction * ex, p.y() - vertexA.y() - fraction * ey));
         }
         return nearest;
     }
