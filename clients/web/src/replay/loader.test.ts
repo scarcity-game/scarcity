@@ -2,20 +2,23 @@ import { describe, expect, it, vi } from 'vitest';
 import type { LogEntry } from '../log/types.ts';
 import { loadReplay, ReplayPrunedError, type FetchKindPage } from './loader.ts';
 
-const e = (seq: number, kind = 'effect'): LogEntry => ({
-  seq,
-  area: 'area:a',
-  time: seq,
-  kind,
-  cause: null,
-  root: seq,
-  resource: null,
-  draws: [],
-  changes: [],
-});
+function e(seq: number, kind = 'effect'): LogEntry {
+  return {
+    seq,
+    area: 'area:a',
+    time: seq,
+    kind,
+    cause: null,
+    root: seq,
+    resource: null,
+    draws: [],
+    changes: [],
+  };
+}
 
-const range = (from: number, to: number): LogEntry[] =>
-  Array.from({ length: to - from + 1 }, (_, i) => e(from + i));
+function range(from: number, to: number): LogEntry[] {
+  return Array.from({ length: to - from + 1 }, (_, i) => e(from + i));
+}
 
 /** A log served like the world API; `log.entries` can be replaced between calls. */
 function fakeLog(entries: LogEntry[], onCall?: (log: Fake, after: number, kind: string | undefined) => void) {
@@ -41,7 +44,14 @@ interface Fake {
   fetchPage: FetchKindPage;
 }
 
-const bigLog = (): LogEntry[] => [e(1, 'snapshot'), ...range(2, 4), e(5, 'snapshot'), ...range(6, 1200)];
+function bigLog(): LogEntry[] { return [e(1, 'snapshot'), ...range(2, 4), e(5, 'snapshot'), ...range(6, 1200)]; }
+
+function createFetchPage(): FetchKindPage {
+  return async (_after: number, _limit: number, _kind: string | undefined, _signal?: AbortSignal) => {
+    void _after; void _limit; void _kind; void _signal;
+    throw new Error('boom');
+  };
+}
 
 describe('loadReplay', () => {
   it('finds the latest snapshot and loads every entry after it', async () => {
@@ -125,9 +135,7 @@ describe('loadReplay', () => {
   });
 
   it('rethrows a fetch error', async () => {
-    const fetchPage: FetchKindPage = async () => {
-      throw new Error('boom');
-    };
+    const fetchPage = createFetchPage();
     await expect(loadReplay(fetchPage)).rejects.toThrow('boom');
   });
 
