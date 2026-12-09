@@ -13,15 +13,17 @@ const AREA_PATH =
 const INTENTS = 'POST /api/world/intents';
 
 const mine = { kind: 'user', sub: ALICE.id };
-const areaRes = (activeEntity: unknown) => ({
-  id: AREA,
-  resourceKind: 'area',
-  version: 3,
-  children: [SPECTATOR],
-  name: 'Arena',
-  time: 10.0,
-  activeEntity,
-});
+function areaRes(activeEntity: unknown) {
+  return {
+    id: AREA,
+    resourceKind: 'area',
+    version: 3,
+    children: [SPECTATOR],
+    name: 'Arena',
+    time: 10.0,
+    activeEntity,
+  };
+}
 const spectator = {
   id: SPECTATOR,
   resourceKind: 'entity',
@@ -41,7 +43,9 @@ const spectator = {
 };
 const myTurn = { entity: SPECTATOR, controller: mine, since: 0 };
 
-const page = (items: unknown[]) => json(200, { items, page: 0, size: 200, total: items.length });
+function page(items: unknown[]) {
+  return json(200, { items, page: 0, size: 200, total: items.length });
+}
 
 function mockWorld(area: unknown, intents?: Parameters<typeof mockApi>[0]) {
   return mockApi({
@@ -55,7 +59,9 @@ function mockWorld(area: unknown, intents?: Parameters<typeof mockApi>[0]) {
   });
 }
 
-const accepted = () => json(200, { area: AREA, time: 11, logSeq: 9, version: 6 });
+function accepted() {
+  return json(200, { area: AREA, time: 11, logSeq: 9, version: 6 });
+}
 
 beforeEach(() => {
   StubWebSocket.reset();
@@ -78,10 +84,15 @@ async function openArea() {
   return svg;
 }
 
-const moveButton = () => screen.getByRole('button', { name: 'Move' });
-const intentPosts = (api: ReturnType<typeof mockWorld>) =>
-  api.requests.filter((r) => r.path === '/api/world/intents');
-const reachCircle = (svg: Element) => svg.querySelector('.move-reach');
+function moveButton() {
+  return screen.getByRole('button', { name: 'Move' });
+}
+function intentPosts(api: ReturnType<typeof mockWorld>) {
+  return api.requests.filter((r) => r.path === '/api/world/intents');
+}
+function reachCircle(svg: Element) {
+  return svg.querySelector('.move-reach');
+}
 
 describe('move mode', () => {
   it('is toggled by Move, which shows the reach round my entity; Esc leaves it', async () => {
