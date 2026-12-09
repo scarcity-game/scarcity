@@ -258,11 +258,6 @@
       "count": 1
     }
   },
-  "src/game/control/UnitFrame.test.ts": {
-    "func-style": {
-      "count": 1
-    }
-  },
   "src/game/control/UnitFrame.tsx": {
     "id-length": {
       "count": 2
