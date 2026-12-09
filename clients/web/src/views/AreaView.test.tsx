@@ -99,7 +99,7 @@ function mockWorld(extra: Record<string, () => Response> = {}) {
     [`GET /api/world/resources/${enc(AREA)}/children?size=200&page=0`]: () =>
       page([pillar, orbiter(1, 8, 4)]),
     ...extra,
-    // The log store's first request is a one-entry probe for first and last.
+    // The log store's first request is a one-request probe for first and last.
     [`GET /api/world/log?area=${enc(AREA)}&after=0&limit=1`]:
       extra[LOG_PATH(0)] ?? (() => logPage([])),
   });
@@ -109,8 +109,8 @@ type Api = ReturnType<typeof mockWorld>;
 
 /** Every request to a path starting with `prefix` carried the session's token. */
 function expectAuthorized(api: Api, prefix: string) {
-  for (const entry of api.requests.filter((entry) => entry.path.startsWith(prefix))) {
-    expect(entry.headers.get('Authorization')).toBe('Bearer jwt-alice');
+  for (const request of api.requests.filter((request) => request.path.startsWith(prefix))) {
+    expect(request.headers.get('Authorization')).toBe('Bearer jwt-alice');
   }
 }
 
@@ -258,7 +258,7 @@ describe('games and game views', () => {
     const api = mockWorld();
     renderAt(`/games/${enc(GAME)}/areas/${enc(AREA)}`);
     expect(await screen.findByRole('heading', { level: 1, name: 'Test room' })).toBeInTheDocument();
-    expect(api.requests.some((entry) => entry.path.includes('game%3Agame'))).toBe(false);
+    expect(api.requests.some((request) => request.path.includes('game%3Agame'))).toBe(false);
     expect(StubWebSocket.last.url.endsWith(`/ws?area=${AREA}`)).toBe(true);
   });
 
@@ -266,14 +266,14 @@ describe('games and game views', () => {
     const api = mockWorld();
     renderAt(`/games/${enc(AREA)}`);
     expect(await screen.findByRole('heading', { level: 1, name: 'Not found' })).toBeInTheDocument();
-    expect(api.requests.filter((entry) => entry.path.startsWith('/api/world'))).toHaveLength(0);
+    expect(api.requests.filter((request) => request.path.startsWith('/api/world'))).toHaveLength(0);
   });
 
   it('shows not-found for an area segment with the wrong prefix', async () => {
     const api = mockWorld();
     renderAt(`/games/${enc(GAME)}/areas/${enc(GAME)}`);
     expect(await screen.findByRole('heading', { level: 1, name: 'Not found' })).toBeInTheDocument();
-    expect(api.requests.filter((entry) => entry.path.startsWith('/api/world'))).toHaveLength(0);
+    expect(api.requests.filter((request) => request.path.startsWith('/api/world'))).toHaveLength(0);
   });
 
   it('shows the log, reads new entries when the socket goes live, highlights the entity and stops on close', async () => {
@@ -297,7 +297,7 @@ describe('games and game views', () => {
     ).toBeInTheDocument();
     expectAuthorized(api, '/api/world/log');
 
-    // Going live reads the log once (until then it polls every 5 s), which brings entry 2.
+    // Going live reads the log once (until then it polls every 5 s), which brings request 2.
     goLive(StubWebSocket.last);
     await waitFor(() => expect(logPanel.querySelector('[data-seq="2"]')).not.toBeNull());
 
@@ -306,7 +306,7 @@ describe('games and game views', () => {
   });
 });
 
-/** Hovering an entry rings its entity in the room. */
+/** Hovering an request rings its entity in the room. */
 async function expectHoverRingsEntity(container: HTMLElement, logPanel: HTMLElement) {
   await waitFor(() =>
     expect(container.querySelector(`[data-entity-id="${ORBITER}"]`)).not.toBeNull(),
@@ -320,7 +320,7 @@ async function expectHoverRingsEntity(container: HTMLElement, logPanel: HTMLElem
 /** Closing the view stops the polling. */
 async function expectPollingStopsOnClose(api: Api, unmount: () => void) {
   unmount();
-  const logRequests = () => api.requests.filter((entry) => entry.path.startsWith('/api/world/log')).length;
+  const logRequests = () => api.requests.filter((request) => request.path.startsWith('/api/world/log')).length;
   const count = logRequests();
   await new Promise((resolve) => setTimeout(resolve, 1300));
   expect(logRequests()).toBe(count);
