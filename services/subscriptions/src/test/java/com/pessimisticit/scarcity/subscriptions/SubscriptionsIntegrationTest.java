@@ -65,8 +65,8 @@ class SubscriptionsIntegrationTest {
         this.http = HttpClient.newHttpClient();
     }
 
-    HttpResponse<String> get(int port, String path) throws Exception {
-        return http.send(HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + path)).build(),
+    HttpResponse<String> get(int serverPort, String path) throws Exception {
+        return http.send(HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + serverPort + path)).build(),
                 HttpResponse.BodyHandlers.ofString());
     }
 
@@ -87,7 +87,7 @@ class SubscriptionsIntegrationTest {
 
     void publish(String area, String entity, long version, double x) {
         ObjectNode patch = JSON.createObjectNode().put("x", x);
-        tx.executeWithoutResult(tx -> publisher.publish(ChangeBatch.of(area,
+        tx.executeWithoutResult(status -> publisher.publish(ChangeBatch.of(area,
                 List.of(change(entity, ResourceKind.ENTITY, version, patch)), null, null, null)));
     }
 
@@ -356,11 +356,11 @@ class SubscriptionsIntegrationTest {
     }
 
     void publishChanges(String area, ChangeBatch.Change... changes) {
-        tx.executeWithoutResult(tx -> publisher.publish(ChangeBatch.of(area, List.of(changes), null, null, null)));
+        tx.executeWithoutResult(status -> publisher.publish(ChangeBatch.of(area, List.of(changes), null, null, null)));
     }
 
     void publishSeq(String area, String entity, long version, Long logSeq) {
-        tx.executeWithoutResult(tx -> publisher.publish(ChangeBatch.of(area,
+        tx.executeWithoutResult(status -> publisher.publish(ChangeBatch.of(area,
                 List.of(change(entity, ResourceKind.ENTITY, version, JSON.createObjectNode().put("x", 1.0))),
                 logSeq == null ? null : logSeq - 1, logSeq, null)));
     }
