@@ -123,23 +123,23 @@ public class TurnSocket implements SmartLifecycle {
         open(c, old.bearer);
     }
 
-    /** Connects {@code c} with a token other than {@code notThis} (the one a socket being replaced has). */
-    private void open(Connection connection, String notThis) {
+    /** Connects {@code attempt} with a token other than {@code notThis} (the one a socket being replaced has). */
+    private void open(Connection attempt, String notThis) {
         try {
-            connection.bearer = serviceToken.fresh(notThis);
+            attempt.bearer = serviceToken.fresh(notThis);
         } catch (RuntimeException e) {
             LOG.warn("no service token: {}", e.getMessage());
-            connection.lost(null);
+            attempt.lost(null);
             return;
         }
         URI url = socketUrl();
         LOG.info("connecting to {}", url);
         http.newWebSocketBuilder().connectTimeout(CONNECT_TIMEOUT)
-                .buildAsync(url, new SocketListener(connection))
+                .buildAsync(url, new SocketListener(attempt))
                 .whenComplete((ws, failure) -> {
                     if (failure != null) {
                         LOG.warn("could not connect: {}", rootMessage(failure));
-                        connection.lost(null);
+                        attempt.lost(null);
                     }
                 });
     }
@@ -148,28 +148,28 @@ public class TurnSocket implements SmartLifecycle {
         return running && (candidate == connection || candidate == pending);
     }
 
-    /** Opens a replacement when {@code c}'s token is due for renewal. */
-    private void scheduleRotation(Connection connection) {
+    /** Opens a replacement when {@code socket}'s token is due for renewal. */
+    private void scheduleRotation(Connection socket) {
         if (rotation != null) {
             rotation.cancel(false);
         }
         long nanos = Math.max(0, Duration.between(clock.instant(), serviceToken.renewAt()).toNanos());
-        rotation = timer.schedule(() -> rotate(connection), nanos, TimeUnit.NANOSECONDS);
+        rotation = timer.schedule(() -> rotate(socket), nanos, TimeUnit.NANOSECONDS);
     }
 
-    /** Heard from {@code c}'s socket: the silence watchdog starts again. */
-    private synchronized void resetSilence(Connection connection, WebSocket ws) {
-        if (connection.silence != null) {
-            connection.silence.cancel(false);
+    /** Heard from {@code socket}: the silence watchdog starts again. */
+    private synchronized void resetSilence(Connection socket, WebSocket ws) {
+        if (socket.silence != null) {
+            socket.silence.cancel(false);
         }
-        if (!live(connection)) {
+        if (!live(socket)) {
             return;
         }
-        connection.silence = timer.schedule(() -> {
-            if (live(connection)) {
+        socket.silence = timer.schedule(() -> {
+            if (live(socket)) {
                 LOG.warn("nothing from subscriptions for {}; dropping the socket", controllerProperties.silence());
                 ws.abort();
-                connection.lost(null);
+                socket.lost(null);
             }
         }, controllerProperties.silence().toNanos(), TimeUnit.NANOSECONDS);
     }
