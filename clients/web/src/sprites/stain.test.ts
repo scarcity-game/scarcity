@@ -61,10 +61,10 @@ describe('stainOf: a splat for a stain', () => {
 
   it('varies from stain to stain', () => {
     const looks = Array.from({ length: 20 }, (_, i) => stainOf(stain({ id: `entity:blood-${i}` }), manifest)!);
-    expect(new Set(looks.map((entry) => entry.frame)).size).toBeGreaterThan(1);
-    expect(new Set(looks.map((entry) => entry.turn)).size).toBeGreaterThan(10);
-    expect(new Set(looks.map((entry) => entry.colours.blood)).size).toBeGreaterThan(5);
-    expect(new Set(looks.map((entry) => Math.sign(entry.scaleY))).size).toBe(2);
+    expect(new Set(looks.map((look) => look.frame)).size).toBeGreaterThan(1);
+    expect(new Set(looks.map((look) => look.turn)).size).toBeGreaterThan(10);
+    expect(new Set(looks.map((look) => look.colours.blood)).size).toBeGreaterThan(5);
+    expect(new Set(looks.map((look) => Math.sign(look.scaleY))).size).toBe(2);
   });
 
   it('lies along a wall, flattened across it', () => {
@@ -82,7 +82,6 @@ describe('stainOf: a splat for a stain', () => {
 });
 
 describe('wallTurnAt: the face of a wall a stain is on', () => {
-
   const square = [{ x: 0, y: 0 }, { x: 4, y: 0 }, { x: 4, y: 2 }, { x: 0, y: 2 }];
 
   it('is the screen angle of the nearest edge', () => {
