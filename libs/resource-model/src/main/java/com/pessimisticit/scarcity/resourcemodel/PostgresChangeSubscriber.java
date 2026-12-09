@@ -80,7 +80,7 @@ public class PostgresChangeSubscriber implements ChangeSubscriber {
                 return CompletableFuture.completedFuture(null);
             }
             CompletableFuture<Void> f = new CompletableFuture<>();
-            waiting.computeIfAbsent(channel, c -> new ArrayList<>()).add(f);
+            waiting.computeIfAbsent(channel, channelKey -> new ArrayList<>()).add(f);
             return f;
         }
     }
@@ -89,7 +89,7 @@ public class PostgresChangeSubscriber implements ChangeSubscriber {
     public void unlisten(String areaId) {
         String channel = Channels.area(areaId);
         synchronized (lock) {
-            wanted.computeIfPresent(channel, (c, n) -> n > 1 ? n - 1 : null);
+            wanted.computeIfPresent(channel, (channelKey, count) -> count > 1 ? count - 1 : null);
         }
     }
 
@@ -209,7 +209,7 @@ public class PostgresChangeSubscriber implements ChangeSubscriber {
     }
 
     /** LISTENs to each wanted channel not yet active and UNLISTENs each active one no longer wanted. */
-    private void reconcile(Connection c) throws SQLException {
+    private void reconcile(Connection connection) throws SQLException {
         Set<String> add = new HashSet<>();
         Set<String> drop = new HashSet<>();
         synchronized (lock) {
@@ -232,10 +232,10 @@ public class PostgresChangeSubscriber implements ChangeSubscriber {
                 }
                 active.remove(ch);
             }
-            execute(c, "UNLISTEN", ch);
+            execute(connection, "UNLISTEN", ch);
         }
         for (String ch : add) {
-            execute(c, "LISTEN", ch);
+            execute(connection, "LISTEN", ch);
             activated(ch);
         }
     }
@@ -248,15 +248,15 @@ public class PostgresChangeSubscriber implements ChangeSubscriber {
             done = waiting.remove(channel);
         }
         if (done != null) {
-            done.forEach(f -> f.complete(null));
+            done.forEach(future -> future.complete(null));
         }
     }
 
-    private static void execute(Connection c, String verb, String channel) throws SQLException {
+    private static void execute(Connection connection, String verb, String channel) throws SQLException {
         if (!Channels.valid(channel)) {
             throw new IllegalArgumentException("not a channel of ours: " + channel);
         }
-        try (Statement s = c.createStatement()) {
+        try (Statement s = connection.createStatement()) {
             s.execute(verb + " " + channel);
         }
     }
