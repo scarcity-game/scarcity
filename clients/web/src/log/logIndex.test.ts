@@ -2,28 +2,32 @@ import { describe, expect, it } from 'vitest';
 import { buildLogIndex } from './logIndex.ts';
 import type { LogEntry } from './types.ts';
 
-const withAction = (entry: LogEntry, type: string): LogEntry => ({
-  ...entry,
-  actionInProgress: { type },
-});
+function withAction(entry: LogEntry, type: string): LogEntry {
+  return {
+    ...entry,
+    actionInProgress: { type },
+  };
+}
 
-const e = (
+function e(
   seq: number,
   kind: string,
   cause: number | null,
   root: number,
-): LogEntry => ({
-  seq,
-  area: 'area:a',
-  time: seq / 10,
-  kind,
-  cause,
-  root,
-  resource: null,
-  draws: [],
-  changes: [],
-  ...(kind === 'effect' ? { loggedEffect: { type: 'damage' } } : {}),
-});
+): LogEntry {
+  return {
+    seq,
+    area: 'area:a',
+    time: seq / 10,
+    kind,
+    cause,
+    root,
+    resource: null,
+    draws: [],
+    changes: [],
+    ...(kind === 'effect' ? { loggedEffect: { type: 'damage' } } : {}),
+  };
+}
 
 describe('buildLogIndex', () => {
   it('handles empty input', () => {
