@@ -2,13 +2,15 @@ import { describe, expect, it } from 'vitest';
 import type { Resource } from '../resources/cache.ts';
 import { MISSING, areaFacts, entityFacts, stairsFacts, nameOf, plainNumber } from './facts.ts';
 
-const resource = (state: Record<string, unknown>): Resource => ({
-  id: 'entity:1',
-  resourceKind: 'entity',
-  version: 3,
-  children: [],
-  ...state,
-});
+function resource(state: Record<string, unknown>): Resource {
+  return {
+    id: 'entity:1',
+    resourceKind: 'entity',
+    version: 3,
+    children: [],
+    ...state,
+  };
+}
 
 const diver = resource({
   entityKind: 'npc',
