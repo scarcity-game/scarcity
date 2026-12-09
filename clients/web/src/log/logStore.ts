@@ -98,20 +98,20 @@ export class LogStore {
     }
   }
 
-  /** The log now ends at seq `n` (logSeq of a changes, checksum or reload message). */
-  notifyLogSeq(n: number): void {
+  /** The log now ends at seq `seq` (logSeq of a changes, checksum or reload message). */
+  notifyLogSeq(seq: number): void {
     if (!this.running) return;
     this.seenLogSeq = true;
     if (this.live && !this.reading) this.clearTimer();
-    if (n <= this.lastSeq) return;
+    if (seq <= this.lastSeq) return;
     if (this.reading) {
-      // A read is in flight; one more follows only if n is beyond what it was asked for.
-      if (n > this.requested) {
-        this.requested = n;
+      // A read is in flight; one more follows only if seq is beyond what it was asked for.
+      if (seq > this.requested) {
+        this.requested = seq;
         this.again = true;
       }
     } else {
-      this.requested = n;
+      this.requested = seq;
       void this.readNow();
     }
   }
