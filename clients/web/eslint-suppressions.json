@@ -198,11 +198,6 @@
       "count": 1
     }
   },
-  "src/inspector/Inspector.tsx": {
-    "id-length": {
-      "count": 1
-    }
-  },
   "src/inspector/cellFacts.test.ts": {
     "id-length": {
       "count": 3
