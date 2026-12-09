@@ -450,9 +450,6 @@
     }
   },
   "src/log/LogPanel.window.test.tsx": {
-    "func-style": {
-      "count": 1
-    },
     "id-length": {
       "count": 1
     }
