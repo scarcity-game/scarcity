@@ -122,7 +122,7 @@ export class Replay {
 
   constructor(readonly snapshot: LogEntry, entries: readonly LogEntry[]) {
     // Create a copy of entries sorted by seq ascending
-    this.entries = [...entries].sort((a, b) => a.seq - b.seq);
+    this.entries = [...entries].sort((entryA, entryB) => entryA.seq - entryB.seq);
 
     // Initialize with the snapshot
     this._index = -1;
@@ -182,13 +182,13 @@ export class Replay {
       this.workingMap = new Map();
       applyEntry(this.workingMap, this.snapshot);
 
-      for (let j = 0; j <= i; j++) {
-        applyEntry(this.workingMap, this.entries[j]!);
+      for (let idx = 0; idx <= i; idx++) {
+        applyEntry(this.workingMap, this.entries[idx]!);
       }
     } else {
       // Go forwards: incremental application
-      for (let j = this._index + 1; j <= i; j++) {
-        applyEntry(this.workingMap, this.entries[j]!);
+      for (let idx = this._index + 1; idx <= i; idx++) {
+        applyEntry(this.workingMap, this.entries[idx]!);
       }
     }
 
@@ -215,17 +215,16 @@ export class Replay {
 
     this.seekIndex(i);
   }
-
-  seekTime(t: number): void {
-    // Find the last entry with time <= t using binary search
+  seekTime(time: number): void {
+    // Find the last entry with time <= time using binary search
     let left = 0;
     let right = this.entries.length - 1;
-    let i = -1;
+    let idx = -1;
 
     while (left <= right) {
       const mid = Math.floor((left + right) / 2);
-      if (this.entries[mid]!.time <= t) {
-        i = mid;
+      if (this.entries[mid]!.time <= time) {
+        idx = mid;
         left = mid + 1;
       } else {
         right = mid - 1;
@@ -233,14 +232,14 @@ export class Replay {
     }
 
     // For entries with the same time, we need to process all of them in seq order
-    if (i >= 0) {
-      const time = this.entries[i]!.time;
-      while (i + 1 < this.entries.length && this.entries[i + 1]!.time === time) {
-        i++;
+    if (idx >= 0) {
+      const entryTime = this.entries[idx]!.time;
+      while (idx + 1 < this.entries.length && this.entries[idx + 1]!.time === entryTime) {
+        idx++;
       }
     }
 
-    this.seekIndex(i);
+    this.seekIndex(idx);
   }
 
   rebuildAt(i: number): ReadonlyMap<string, Resource> {
@@ -248,8 +247,8 @@ export class Replay {
     const newMap = new Map<string, Resource>();
     applyEntry(newMap, this.snapshot);
 
-    for (let j = 0; j <= i; j++) {
-      applyEntry(newMap, this.entries[j]!);
+    for (let idx = 0; idx <= i; idx++) {
+      applyEntry(newMap, this.entries[idx]!);
     }
 
     return newMap;
