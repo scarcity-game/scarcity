@@ -74,20 +74,20 @@ class HttpGoldenTest {
     }
 
     private HttpResponse<String> post(String path, String body, String... headers) throws Exception {
-        HttpRequest.Builder b = HttpRequest.newBuilder(URI.create("http://localhost:" + port + path))
+        HttpRequest.Builder builder = HttpRequest.newBuilder(URI.create("http://localhost:" + port + path))
                 .header("Content-Type", "application/json").POST(HttpRequest.BodyPublishers.ofString(body));
         for (int i = 0; i < headers.length; i += 2) {
-            b.header(headers[i], headers[i + 1]);
+            builder.header(headers[i], headers[i + 1]);
         }
-        return send("POST " + path + " " + body, b);
+        return send("POST " + path + " " + body, builder);
     }
 
     private HttpResponse<String> get(String path, String bearer) throws Exception {
-        HttpRequest.Builder b = HttpRequest.newBuilder(URI.create("http://localhost:" + port + path)).GET();
+        HttpRequest.Builder builder = HttpRequest.newBuilder(URI.create("http://localhost:" + port + path)).GET();
         if (bearer != null) {
-            b.header("Authorization", "Bearer " + bearer);
+            builder.header("Authorization", "Bearer " + bearer);
         }
-        return send("GET " + path, b);
+        return send("GET " + path, builder);
     }
 
     @Test
