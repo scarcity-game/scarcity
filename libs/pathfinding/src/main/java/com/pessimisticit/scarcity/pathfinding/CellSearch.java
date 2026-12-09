@@ -103,21 +103,21 @@ final class CellSearch {
         return cell == goal ? to : graph.centroids.get(cell);
     }
 
-    private boolean passable(int link, int v, int goal) {
+    private boolean passable(int link, int cell, int goal) {
         double least = radius + Pathfinder.TIGHT;
-        return 2 * least <= graph.width[link] && (v == goal || least <= graph.clearance[v]);
+        return 2 * least <= graph.width[link] && (cell == goal || least <= graph.clearance[cell]);
     }
 
-    private boolean refuse(int v, int goal, int hop) {
-        if (occupants[v] == 0 || v == goal || hop > settings.near()) {
+    private boolean refuse(int cell, int goal, int hop) {
+        if (occupants[cell] == 0 || cell == goal || hop > settings.near()) {
             return false;
         }
-        refused.add(v);
+        refused.add(cell);
         return true;
     }
 
-    private double penalty(int v) {
-        return occupants[v] * settings.crowding();
+    private double penalty(int cell) {
+        return occupants[cell] * settings.crowding();
     }
 
     private static Corridor corridor(int goal, int[] previous, int[] via) {
