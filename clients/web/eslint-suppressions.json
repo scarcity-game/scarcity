@@ -162,11 +162,6 @@
       "count": 2
     }
   },
-  "src/game/control/stepPreview.test.ts": {
-    "id-length": {
-      "count": 2
-    }
-  },
   "src/game/control/useMoveMode.ts": {
     "func-style": {
       "count": 3
