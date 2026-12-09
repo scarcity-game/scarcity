@@ -52,14 +52,14 @@ function forgetSizes(): void {
 /** The region sizes, remembered per browser. `reset` restores the defaults and forgets the saved ones. */
 export function useLayoutSizes() {
   const [sizes, setSizes] = useState<LayoutSizes>(loadSizes);
-  const update = (patch: Partial<LayoutSizes>) => {
+  function update(patch: Partial<LayoutSizes>): void {
     const next = { ...sizes, ...patch };
     setSizes(next);
     saveSizes(next);
-  };
-  const reset = () => {
+  }
+  function reset(): void {
     setSizes(DEFAULT_SIZES);
     forgetSizes();
-  };
+  }
   return { sizes, update, reset };
 }
