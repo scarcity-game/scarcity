@@ -2,20 +2,23 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LogStore } from './logStore.ts';
 import type { LogEntry, LogPage } from './types.ts';
 
-const entry = (seq: number): LogEntry => ({
-  seq,
-  area: 'area:a',
-  time: seq,
-  kind: 'effect',
-  cause: null,
-  root: seq,
-  resource: null,
-  draws: [],
-  changes: [],
-});
+function entry(seq: number): LogEntry {
+  return {
+    seq,
+    area: 'area:a',
+    time: seq,
+    kind: 'effect',
+    cause: null,
+    root: seq,
+    resource: null,
+    draws: [],
+    changes: [],
+  };
+}
 
-const range = (from: number, to: number): LogEntry[] =>
-  Array.from({ length: to - from + 1 }, (_, i) => entry(from + i));
+function range(from: number, to: number): LogEntry[] {
+  return Array.from({ length: to - from + 1 }, (_, i) => entry(from + i));
+}
 
 /** A fake server over `log.entries`. */
 function fakeServer(initial: LogEntry[]) {
@@ -33,7 +36,9 @@ function fakeServer(initial: LogEntry[]) {
   return { log, calls, fetchPage };
 }
 
-const seqs = (store: LogStore) => store.getSnapshot().map((e) => e.seq);
+function seqs(store: LogStore) {
+  return store.getSnapshot().map((e) => e.seq);
+}
 
 describe('LogStore', () => {
   beforeEach(() => {
