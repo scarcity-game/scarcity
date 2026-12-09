@@ -3,24 +3,23 @@ import { ResourceStore, type Resource } from './cache.ts';
 import { applyUpdate, AreaSync, BULK_THRESHOLD, type Change } from './sync.ts';
 import { checksumHex, versionChecksum } from './versionChecksum.ts';
 
-const res = (
-  id: string,
-  version: number,
-  state: Record<string, unknown> = {},
-  children: string[] = [],
-): Resource => ({ id, resourceKind: id.split(':')[0] ?? '', version, children, ...state });
+function res(id: string, version: number, state: Record<string, unknown> = {}, children: string[] = []): Resource {
+  return { id, resourceKind: id.split(':')[0] ?? '', version, children, ...state };
+}
 
 const AREA = 'area:00000000-0000-4000-8000-0000000000a1';
 const E1 = 'entity:00000000-0000-4000-8000-0000000000e1';
 const E2 = 'entity:00000000-0000-4000-8000-0000000000e2';
 const E3 = 'entity:00000000-0000-4000-8000-0000000000e3';
 
-const update = (id: string, version: number, delta: Partial<Change> = {}): Change => ({
-  resourceKind: id.split(':')[0],
-  id,
-  version,
-  ...delta,
-});
+function update(id: string, version: number, delta: Partial<Change> = {}): Change {
+  return {
+    resourceKind: id.split(':')[0],
+    id,
+    version,
+    ...delta,
+  };
+}
 
 /** A world: what GET, children and versions answer. `'same'` answers 304. */
 function setup(server: Record<string, Resource | 'same'>, logSeq?: number) {
@@ -45,11 +44,15 @@ function setup(server: Record<string, Resource | 'same'>, logSeq?: number) {
   });
   const onError = vi.fn();
   const sync = new AreaSync(AREA, store, { get, children, versions }, onError);
-  const settle = () => new Promise((r) => setTimeout(r, 0));
+  function settle() {
+    return new Promise((r) => setTimeout(r, 0));
+  }
   return { store, sync, gets, get, children, versions, onError, settle };
 }
 
-const checksumOf = (rs: Resource[]) => checksumHex(versionChecksum(rs.map((r) => [r.id, r.version])));
+function checksumOf(rs: Resource[]): string {
+  return checksumHex(versionChecksum(rs.map((r) => [r.id, r.version])));
+}
 
 describe('applyUpdate', () => {
   it('sets, unsets and moves children, keeping the rest', () => {
@@ -240,7 +243,9 @@ describe('AreaSync: checksum and resync', () => {
   });
 });
 
-const cellId = (i: number) => `cell:00000000-0000-4000-8000-${String(i).padStart(12, '0')}`;
+function cellId(i: number): string {
+  return `cell:00000000-0000-4000-8000-${String(i).padStart(12, '0')}`;
+}
 const MANY = BULK_THRESHOLD + 4;
 
 /** A server with an area of `n` cells at version 1, loaded, then every cell moved on to version 2. */
@@ -308,8 +313,11 @@ describe('AreaSync: bulk resync', () => {
 
   it('holds back the checksum comparison while the bulk load runs', async () => {
     const { sync, children, versions, settle } = await cellsMoved(MANY);
-    let release: () => void = () => {};
-    children.mockImplementationOnce(() => new Promise((r) => (release = () => r([]))));
+    let resolveResolver: ((value: Resource[]) => void) | undefined;
+    function release() {
+      resolveResolver?.([]);
+    }
+    children.mockImplementationOnce(() => new Promise((r) => (resolveResolver = r)));
     const run = sync.resync();
     for (let i = 0; i < 3; i++) await settle();
     versions.mockClear();

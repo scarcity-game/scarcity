@@ -663,9 +663,6 @@
     }
   },
   "src/resources/sync.test.ts": {
-    "func-style": {
-      "count": 6
-    },
     "id-denylist": {
       "count": 1
     },
