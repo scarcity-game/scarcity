@@ -23,9 +23,9 @@ interface FloorCellProps {
   onSelect?: (id: string | null) => void;
 }
 
-function activate(e: KeyboardEvent, select: () => void): void {
-  if (e.key !== 'Enter' && e.key !== ' ') return;
-  e.preventDefault();
+function activate(event: KeyboardEvent, select: () => void): void {
+  if (event.key !== 'Enter' && event.key !== ' ') return;
+  event.preventDefault();
   select();
 }
 
@@ -40,12 +40,12 @@ function FloorCell({ cell, points, selected, onSelect }: FloorCellProps) {
       tabIndex={0}
       aria-label="floor cell"
       aria-pressed={selected}
-      onClick={(e: MouseEvent) => {
+      onClick={(event: MouseEvent) => {
         if (!onSelect) return;
-        e.stopPropagation();
+        event.stopPropagation();
         select();
       }}
-      onKeyDown={(e: KeyboardEvent) => activate(e, select)}
+      onKeyDown={(event: KeyboardEvent) => activate(event, select)}
     >
       <polygon
         className="floor-cell-shape"
