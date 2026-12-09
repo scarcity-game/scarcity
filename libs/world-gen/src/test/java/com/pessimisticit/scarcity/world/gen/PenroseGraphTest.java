@@ -109,9 +109,9 @@ class PenroseGraphTest {
             if (dx == 0 && dy == 0) {
                 continue;
             }
-            boolean all = centres.stream().filter(point -> point.x() + dx > 2 && point.x() + dx < W - 2 && point.y() + dy > 2
-                    && point.y() + dy < H - 2).allMatch(point2 -> centres.stream().anyMatch(other -> other.distanceTo(
-                            new Position(point2.x() + dx, point2.y() + dy)) < 1e-6));
+            boolean all = centres.stream().filter(centre -> centre.x() + dx > 2 && centre.x() + dx < W - 2 && centre.y() + dy > 2
+                    && centre.y() + dy < H - 2).allMatch(centre -> centres.stream().anyMatch(other -> other.distanceTo(
+                            new Position(centre.x() + dx, centre.y() + dy)) < 1e-6));
             periodic += all ? 1 : 0;
         }
         assertThat(periodic).isZero();
