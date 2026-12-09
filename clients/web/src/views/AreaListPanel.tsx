@@ -203,7 +203,9 @@ export function AreaListPanel({
   const shown = search.get('show');
   const filter: Filter = shown === 'all' || shown === 'active' ? shown : defaultFilter;
   const pages = useAreaPages(gameId, filter);
-  const choose = (f: Filter) => setSearch({ show: f }, { replace: true });
+  function choose(f: Filter) {
+    setSearch({ show: f }, { replace: true });
+  }
   return (
     <>
       <FilterChoice filter={filter} onChange={choose} />
