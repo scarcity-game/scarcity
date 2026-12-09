@@ -647,9 +647,6 @@
     }
   },
   "src/resources/cache.test.ts": {
-    "func-style": {
-      "count": 2
-    },
     "id-denylist": {
       "count": 1
     }

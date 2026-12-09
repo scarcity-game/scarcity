@@ -1,18 +1,20 @@
 import { describe, expect, it, vi } from 'vitest';
 import { ResourceStore, type Resource } from './cache.ts';
 
-const res = (
+function res(
   id: string,
   version: number,
   state: Record<string, unknown> = {},
   children: string[] = [],
-): Resource => ({
-  id,
-  resourceKind: id.split(':')[0] ?? '',
-  version,
-  children,
-  ...state,
-});
+): Resource {
+  return {
+    id,
+    resourceKind: id.split(':')[0] ?? '',
+    version,
+    children,
+    ...state,
+  };
+}
 
 describe('ResourceStore', () => {
   describe('applyPatch', () => {
@@ -75,11 +77,11 @@ describe('ResourceStore', () => {
       const listener = vi.fn();
       store.subscribe(listener);
 
-      const putTwo = () => {
-        store.put(res('item:123', 1, { foo: 'bar' }));
-        store.put(res('item:456', 1, { baz: 'qux' }));
-      };
-      store.batch(putTwo);
+function putTwo() {
+  store.put(res('item:123', 1, { foo: 'bar' }));
+  store.put(res('item:456', 1, { baz: 'qux' }));
+}
+        store.batch(putTwo);
 
       expect(listener).toHaveBeenCalledTimes(1);
     });
