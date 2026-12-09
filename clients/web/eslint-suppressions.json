@@ -280,11 +280,6 @@
       "count": 5
     }
   },
-  "src/layout/layoutStore.test.tsx": {
-    "func-style": {
-      "count": 1
-    }
-  },
   "src/log/ClientTab.test.tsx": {
     "id-length": {
       "count": 2
