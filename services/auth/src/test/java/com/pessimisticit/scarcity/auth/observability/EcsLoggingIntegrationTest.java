@@ -91,10 +91,10 @@ class EcsLoggingIntegrationTest {
         List<JsonNode> lines = jsonLines(output, from);
         // DispatcherServlet (DEBUG) logs the request line and "Completed 200 OK" for this request.
         List<JsonNode> inRequest = lines.stream()
-                .filter(line -> traceId.equals(line.path("traceId").asText(null))).toList();
+                .filter(logLine -> traceId.equals(logLine.path("traceId").asText(null))).toList();
         assertThat(inRequest).as("lines of trace %s in\n%s", traceId, output.getAll()).hasSizeGreaterThanOrEqualTo(2);
-        assertThat(inRequest).anyMatch(line -> line.get("message").asText().contains(marker));
-        assertThat(inRequest).anyMatch(line -> line.get("message").asText().contains("Completed 200 OK"));
+        assertThat(inRequest).anyMatch(logLine -> logLine.get("message").asText().contains(marker));
+        assertThat(inRequest).anyMatch(logLine -> logLine.get("message").asText().contains("Completed 200 OK"));
         for (JsonNode line : inRequest) {
             // Micrometer Tracing's MDC keys, emitted by Boot's ECS formatter as top-level fields.
             assertThat(line.get("traceId").asText()).isEqualTo(traceId).matches("[0-9a-f]{32}");
@@ -174,11 +174,11 @@ class EcsLoggingIntegrationTest {
         List<SpanData> spans = InMemorySpans.flush(tracerProvider, exporter);
 
         List<JsonNode> audit = jsonLines(output, from).stream()
-                .filter(line -> AUDIT_LOGGER.equals(line.at("/log/logger").asText())).toList();
+                .filter(logLine -> AUDIT_LOGGER.equals(logLine.at("/log/logger").asText())).toList();
         JsonNode[] lineOf = new JsonNode[calls.size()];
         for (int i = 0; i < calls.size(); i++) {
             Call c = calls.get(i);
-            List<JsonNode> mine = audit.stream().filter(line -> c.traceId().equals(line.path("traceId").asText(null))).toList();
+            List<JsonNode> mine = audit.stream().filter(logLine -> c.traceId().equals(logLine.path("traceId").asText(null))).toList();
             assertThat(mine).as("audit lines for %s %s in\n%s", c.path(), c.username(), audit).hasSize(1);
             JsonNode line = mine.getFirst();
             lineOf[i] = line;
@@ -242,13 +242,13 @@ class EcsLoggingIntegrationTest {
      * test class's, Boot's first "Starting ..." line still uses the previous logging setup.
      */
     private List<JsonNode> jsonLines(CapturedOutput output, int from) {
-        return output.getAll().substring(from).lines().filter(line -> !line.isBlank()).map(line -> {
+        return output.getAll().substring(from).lines().filter(logLine -> !logLine.isBlank()).map(logLine -> {
             try {
-                JsonNode node = json.readTree(line);
-                assertThat(node.isObject()).as(line).isTrue();
+                JsonNode node = json.readTree(logLine);
+                assertThat(node.isObject()).as(logLine).isTrue();
                 return node;
             } catch (Exception e) {
-                throw new AssertionError("not a JSON log line: " + line, e);
+                throw new AssertionError("not a JSON log line: " + logLine, e);
             }
         }).toList();
     }
