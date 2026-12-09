@@ -183,11 +183,6 @@
       "count": 2
     }
   },
-  "src/game/useAreaAnimation.ts": {
-    "id-length": {
-      "count": 2
-    }
-  },
   "src/game/useWait.ts": {
     "id-length": {
       "count": 3
