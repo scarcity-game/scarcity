@@ -50,10 +50,12 @@ function selectHandlers(seq: number, onSelect: EntryView['onSelect']) {
 
 // These events bubble from the row's buttons; the row handles them once.
 function highlightHandlers(entityId: string | null, onHighlight: EntryView['onHighlight']) {
-  const handler = (id: string | null) => (e: { stopPropagation(): void }) => {
-    e.stopPropagation();
-    onHighlight?.(id);
-  };
+  function handler(id: string | null) {
+    return (e: { stopPropagation(): void }) => {
+      e.stopPropagation();
+      onHighlight?.(id);
+    };
+  }
   return {
     onMouseOver: handler(entityId),
     onMouseOut: handler(null),
@@ -155,7 +157,9 @@ function interruptedBy(entry: LogEntry, view: EntryView): string | null {
   return cause.kind === 'contact' ? contactText(cause, entry.resource, view) : null;
 }
 
-const effectType = (effect: LogEntry): string => effect.loggedEffect?.type ?? '';
+function effectType(effect: LogEntry): string {
+  return effect.loggedEffect?.type ?? '';
+}
 
 function contactText(contact: LogEntry, mover: string | null, view: EntryView): string {
   const partner = contactPartner(contact, mover);
