@@ -25,7 +25,7 @@ export function loadStoredSession(): Session | null {
     const value: unknown = JSON.parse(raw);
     if (isSession(value)) return value;
   } catch {
-    // fall through: corrupt entry
+    // fall through: corrupt fields
   }
   clearStoredSession();
   return null;
@@ -59,11 +59,11 @@ export function isExpired(session: Pick<Session, 'expiresAt'>, now: number = Dat
 
 function isSession(value: unknown): value is Session {
   if (typeof value !== 'object' || value === null) return false;
-  const entry = value as Record<string, unknown>;
+  const fields = value as Record<string, unknown>;
   return (
-    typeof entry.token === 'string' &&
-    entry.token !== '' &&
-    typeof entry.expiresAt === 'string' &&
-    isUser(entry.user)
+    typeof fields.token === 'string' &&
+    fields.token !== '' &&
+    typeof fields.expiresAt === 'string' &&
+    isUser(fields.user)
   );
 }
