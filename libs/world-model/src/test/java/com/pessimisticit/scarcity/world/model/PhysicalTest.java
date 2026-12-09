@@ -13,8 +13,8 @@ class PhysicalTest {
 
     private static final String ID = "entity:00000000-0000-4000-8000-000000000003";
 
-    private static Entity stored(Entity e, String id) {
-        Entity withId = e.withPosition(new Position(1.0, 1.0)).withId(id);
+    private static Entity stored(Entity entity, String id) {
+        Entity withId = entity.withPosition(new Position(1.0, 1.0)).withId(id);
         return withId.withVersion(1);
     }
 
