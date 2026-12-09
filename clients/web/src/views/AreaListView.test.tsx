@@ -7,26 +7,34 @@ const GAME_UUID = '00000000-0000-4000-8000-000000000011';
 const GAME = `game:${GAME_UUID}`;
 const PATH = `/games/${GAME_UUID}/areas`;
 const enc = encodeURIComponent;
-const listKey = (page: number, active: boolean) =>
-  `GET /api/world/resources?type=area&game=${enc(GAME)}${active ? '&has=activeEntity' : ''}&size=50&page=${page}`;
+function listKey(page: number, active: boolean) {
+  return `GET /api/world/resources?type=area&game=${enc(GAME)}${active ? '&has=activeEntity' : ''}&size=50&page=${page}`;
+}
 
-const uuid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
-const area = (n: number, extra: Record<string, unknown> = {}) => ({
-  id: `area:${uuid(n)}`,
-  resourceKind: 'area',
-  version: 1,
-  childCounts: { cell: 40, entity: 2 },
-  name: `Cellar ${n}`,
-  depth: n,
-  time: 12.5,
-  ...extra,
-});
+function uuid(n: number) {
+  return `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
+}
+function area(n: number, extra: Record<string, unknown> = {}) {
+  return {
+    id: `area:${uuid(n)}`,
+    resourceKind: 'area',
+    version: 1,
+    childCounts: { cell: 40, entity: 2 },
+    name: `Cellar ${n}`,
+    depth: n,
+    time: 12.5,
+    ...extra,
+  };
+}
 const active = area(1, {
   activeEntity: { entity: 'entity:diver', controller: { kind: 'service', principal: 'diver' } },
 });
-const pageOf = (items: unknown[], page: number, total: number) =>
-  json(200, { items, page, size: 50, total });
-const me = () => json(200, ALICE);
+function pageOf(items: unknown[], page: number, total: number) {
+  return json(200, { items, page, size: 50, total });
+}
+function me() {
+  return json(200, ALICE);
+}
 
 beforeEach(() => storeTestSession({ token: 'jwt-alice' }));
 afterEach(() => vi.unstubAllGlobals());
