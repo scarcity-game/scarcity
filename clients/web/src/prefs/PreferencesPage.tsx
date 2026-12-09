@@ -110,7 +110,8 @@ export function PreferencesLink() {
 
 function Tabs({ tab, select }: { tab: TabId; select: (id: TabId) => void }) {
   const onKeyDown = (e: KeyboardEvent) => {
-    const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    const stepMap: Record<string, number> = { ArrowRight: 1, ArrowLeft: -1 };
+    const step = stepMap[e.key] ?? 0;
     if (step === 0) return;
     const index = (TABS.findIndex((t) => t.id === tab) + step + TABS.length) % TABS.length;
     const id = TABS[index]?.id ?? 'general';
