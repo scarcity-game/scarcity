@@ -155,11 +155,6 @@
       "count": 1
     }
   },
-  "src/components/shapes.test.ts": {
-    "func-style": {
-      "count": 1
-    }
-  },
   "src/components/shapes.ts": {
     "id-length": {
       "count": 6
