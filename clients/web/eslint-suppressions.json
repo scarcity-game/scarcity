@@ -85,11 +85,6 @@
       "count": 1
     }
   },
-  "src/components/GameTimeReadout.test.tsx": {
-    "func-style": {
-      "count": 1
-    }
-  },
   "src/components/RoomSvg.cells.test.tsx": {
     "func-style": {
       "count": 3
