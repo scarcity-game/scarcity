@@ -157,13 +157,13 @@ public class ResourceController {
     }
 
     @ExceptionHandler(NotFound.class)
-    ResponseEntity<Map<String, String>> notFound(NotFound e) {
-        return error(HttpStatus.NOT_FOUND, e.getMessage());
+    ResponseEntity<Map<String, String>> notFound(NotFound ex) {
+        return error(HttpStatus.NOT_FOUND, ex.getMessage());
     }
 
     @ExceptionHandler(IllegalArgumentException.class)
-    ResponseEntity<Map<String, String>> badRequest(IllegalArgumentException e) {
-        return error(HttpStatus.BAD_REQUEST, e.getMessage());
+    ResponseEntity<Map<String, String>> badRequest(IllegalArgumentException ex) {
+        return error(HttpStatus.BAD_REQUEST, ex.getMessage());
     }
 
     private static ResponseEntity<Map<String, String>> error(HttpStatus status, String message) {
