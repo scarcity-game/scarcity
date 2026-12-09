@@ -47,16 +47,16 @@ public class JdbcResourceStore implements ResourceStore {
               FROM resources r
             """;
 
-    private static final RowMapper<Resource> MAPPER = (rs, i) -> {
+    private static final RowMapper<Resource> MAPPER = (rs, rowIndex) -> {
         Array arr = rs.getArray("children");
         List<String> kids = arr == null ? List.of() : List.of((String[]) arr.getArray());
         return StoredState.read(rs.getString("id"), ResourceKind.of(rs.getString("type")), rs.getLong("version"),
                 kids, rs.getString("state"));
     };
 
-    private static final RowMapper<Resource> LISTED_MAPPER = (rs, i) -> {
+    private static final RowMapper<Resource> LISTED_MAPPER = (rs, rowIndex) -> {
         if (rs.getArray("children") != null) {
-            return MAPPER.mapRow(rs, i);
+            return MAPPER.mapRow(rs, rowIndex);
         }
         Resource r = StoredState.read(rs.getString("id"), ResourceKind.of(rs.getString("type")), rs.getLong("version"),
                 List.of(), rs.getString("state"));
@@ -65,7 +65,7 @@ public class JdbcResourceStore implements ResourceStore {
 
     private static Map<String, Integer> counts(String json) {
         Map<String, Integer> out = new TreeMap<>();
-        WorldJson.fromJson(json, JsonNode.class).properties().forEach(e -> out.put(e.getKey(), e.getValue().asInt()));
+        WorldJson.fromJson(json, JsonNode.class).properties().forEach(entry -> out.put(entry.getKey(), entry.getValue().asInt()));
         return out;
     }
 
@@ -88,13 +88,13 @@ public class JdbcResourceStore implements ResourceStore {
 
     @Override
     public Optional<String> areaOf(String id) {
-        return jdbc.query("SELECT area_id FROM resources WHERE id = ?", (rs, i) -> rs.getString(1), id).stream()
+        return jdbc.query("SELECT area_id FROM resources WHERE id = ?", (rs, rowIndex) -> rs.getString(1), id).stream()
                 .filter(Objects::nonNull).findFirst();
     }
 
     @Override
     public Optional<String> parentOf(String id) {
-        return jdbc.query("SELECT parent_id FROM resources WHERE id = ?", (rs, i) -> rs.getString(1), id).stream()
+        return jdbc.query("SELECT parent_id FROM resources WHERE id = ?", (rs, rowIndex) -> rs.getString(1), id).stream()
                 .filter(Objects::nonNull).findFirst();
     }
 
@@ -140,7 +140,7 @@ public class JdbcResourceStore implements ResourceStore {
         SortedMap<String, List<Resource>> out = new TreeMap<>();
         jdbc.query(SELECT.replace("SELECT r.id,", "SELECT r.parent_id, r.id,")
                 + " WHERE r.area_id = ? AND r.type = ? ORDER BY r.created_at, r.id", rs -> {
-                    out.computeIfAbsent(rs.getString("parent_id"), p -> new ArrayList<>()).add(MAPPER.mapRow(rs, 0));
+                    out.computeIfAbsent(rs.getString("parent_id"), parentIdKey -> new ArrayList<>()).add(MAPPER.mapRow(rs, 0));
                 }, areaId, type.prefix());
         return out;
     }
@@ -176,7 +176,7 @@ public class JdbcResourceStore implements ResourceStore {
             List<Object[]> rows = jdbc.query("""
                     UPDATE resources SET version = version + 1, updated_at = clock_timestamp()
                      WHERE id = ? RETURNING version, area_id
-                    """, (rs, i) -> new Object[] {rs.getLong(1), rs.getString(2)}, parentId);
+                    """, (rs, rowIndex) -> new Object[] {rs.getLong(1), rs.getString(2)}, parentId);
             if (rows.isEmpty()) {
                 throw new ResourceNotFoundException(parentId);
             }
@@ -202,7 +202,7 @@ public class JdbcResourceStore implements ResourceStore {
         List<WriteResult> r = jdbc.query("""
                 UPDATE resources SET state = ?::jsonb, version = version + 1, updated_at = clock_timestamp()
                  WHERE id = ? RETURNING type, version, area_id, parent_id
-                """, (rs, i) -> new WriteResult(id, ResourceKind.of(rs.getString(1)), rs.getLong(2),
+                """, (rs, rowIndex) -> new WriteResult(id, ResourceKind.of(rs.getString(1)), rs.getLong(2),
                 rs.getString(3), rs.getString(4), null), StoredState.of(resource), id);
         if (r.isEmpty()) {
             throw new ResourceNotFoundException(id);
@@ -214,7 +214,7 @@ public class JdbcResourceStore implements ResourceStore {
     public WriteResult delete(String id) {
         List<WriteResult> rows = jdbc.query("""
                 SELECT type, version, area_id, parent_id FROM resources WHERE id = ? FOR UPDATE
-                """, (rs, i) -> new WriteResult(id, ResourceKind.of(rs.getString(1)), rs.getLong(2),
+                """, (rs, rowIndex) -> new WriteResult(id, ResourceKind.of(rs.getString(1)), rs.getLong(2),
                 rs.getString(3), rs.getString(4), null), id);
         if (rows.isEmpty()) {
             throw new ResourceNotFoundException(id);
@@ -257,7 +257,7 @@ public class JdbcResourceStore implements ResourceStore {
         }
         // Lock the parent for the rest of the transaction; this also yields its area.
         List<String> parentRows = jdbc.query("SELECT area_id FROM resources WHERE id = ? FOR UPDATE",
-                (rs, i) -> rs.getString(1), parentId);
+                (rs, rowIndex) -> rs.getString(1), parentId);
         if (parentRows.isEmpty()) {
             throw new ResourceNotFoundException(parentId);
         }
@@ -266,7 +266,7 @@ public class JdbcResourceStore implements ResourceStore {
         for (String id : deletes) {
             List<WriteResult> rows = jdbc.query("""
                     SELECT type, version, area_id FROM resources WHERE id = ? AND parent_id = ? FOR UPDATE
-                    """, (rs, i) -> new WriteResult(id, ResourceKind.of(rs.getString(1)), rs.getLong(2),
+                    """, (rs, rowIndex) -> new WriteResult(id, ResourceKind.of(rs.getString(1)), rs.getLong(2),
                     rs.getString(3), parentId, null), id, parentId);
             if (rows.isEmpty()) {
                 throw new IllegalArgumentException(id + " is not a child of " + parentId);
@@ -301,8 +301,8 @@ public class JdbcResourceStore implements ResourceStore {
         List<String> children = jdbc.queryForList(
                 "SELECT id FROM resources WHERE parent_id = ? ORDER BY created_at, id", String.class, parentId);
         return new ChildrenWrite(parentId, parentVersion, children,
-                created.stream().map(w -> withParentVersion(w, parentVersion)).toList(),
-                deleted.stream().map(w -> withParentVersion(w, parentVersion)).toList());
+                created.stream().map(writeResult -> withParentVersion(writeResult, parentVersion)).toList(),
+                deleted.stream().map(writeResult -> withParentVersion(writeResult, parentVersion)).toList());
     }
 
     /** 1, or the version a stored resource carries: an entity arriving from another area continues its sequence. */
@@ -310,8 +310,8 @@ public class JdbcResourceStore implements ResourceStore {
         return resource.stored() ? resource.version() : 1L;
     }
 
-    private static WriteResult withParentVersion(WriteResult w, long parentVersion) {
-        return new WriteResult(w.id(), w.resourceKind(), w.version(), w.areaId(), w.parentId(), parentVersion);
+    private static WriteResult withParentVersion(WriteResult writeResult, long parentVersion) {
+        return new WriteResult(writeResult.id(), writeResult.resourceKind(), writeResult.version(), writeResult.areaId(), writeResult.parentId(), parentVersion);
     }
 
     private static boolean matches(ResourceKind kind, String id) {
