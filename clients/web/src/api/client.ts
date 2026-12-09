@@ -156,9 +156,14 @@ async function readJson<T>(response: Response): Promise<T> {
   }
 }
 
+function nameField(record: Record<string, unknown> | undefined, key: string): string | undefined {
+  const value = record?.[key];
+  return typeof value === 'string' ? value : undefined;
+}
+
 export function isAbortError(err: unknown): boolean {
   return (
-    typeof err === 'object' && err !== null && (err as { name?: unknown }).name === 'AbortError'
+    typeof err === 'object' && err !== null && nameField(err as Record<string, unknown>, 'name') === 'AbortError'
   );
 }
 
