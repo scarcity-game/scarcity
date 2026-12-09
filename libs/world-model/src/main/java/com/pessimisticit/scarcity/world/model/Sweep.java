@@ -44,14 +44,14 @@ public final class Sweep {
         if (near.distance() <= reach + TOUCH) {
             return near.nx() * vx + near.ny() * vy < 0.0 ? 0.0 : Double.POSITIVE_INFINITY;
         }
-        double t = Double.POSITIVE_INFINITY;
-        int n = vertices.size();
-        for (int i = 0; i < n; i++) {
-            Position a = vertices.get(i);
-            t = Math.min(t, edge(p, vx, vy, a, vertices.get((i + 1) % n), reach));
-            t = Math.min(t, circle(p, vx, vy, a, reach));
+        double minTime = Double.POSITIVE_INFINITY;
+        int size = vertices.size();
+        for (int i = 0; i < size; i++) {
+            Position currentVertex = vertices.get(i);
+            minTime = Math.min(minTime, edge(p, vx, vy, currentVertex, vertices.get((i + 1) % size), reach));
+            minTime = Math.min(minTime, circle(p, vx, vy, currentVertex, reach));
         }
-        return t;
+        return minTime;
     }
 
     /**
@@ -66,20 +66,20 @@ public final class Sweep {
         Nearest inside = new Nearest(0.0, 0.0, 0.0);
         double depth = Double.NEGATIVE_INFINITY;
         boolean in = true;
-        int n = vertices.size();
-        for (int i = 0; i < n; i++) {
-            Position a = vertices.get(i);
-            Position b = vertices.get((i + 1) % n);
-            double len = Math.hypot(b.x() - a.x(), b.y() - a.y());
-            double nx = (b.y() - a.y()) / len;
-            double ny = -(b.x() - a.x()) / len;
-            double side = (p.x() - a.x()) * nx + (p.y() - a.y()) * ny;
+        int size = vertices.size();
+        for (int i = 0; i < size; i++) {
+            Position currentVertex = vertices.get(i);
+            Position nextVertex = vertices.get((i + 1) % size);
+            double len = Math.hypot(nextVertex.x() - currentVertex.x(), nextVertex.y() - currentVertex.y());
+            double nx = (nextVertex.y() - currentVertex.y()) / len;
+            double ny = -(nextVertex.x() - currentVertex.x()) / len;
+            double side = (p.x() - currentVertex.x()) * nx + (p.y() - currentVertex.y()) * ny;
             in &= side <= 0.0;
             if (side > depth) {
                 depth = side;
                 inside = new Nearest(0.0, nx, ny);
             }
-            Nearest toEdge = toSegment(p, a, b);
+            Nearest toEdge = toSegment(p, currentVertex, nextVertex);
             if (toEdge.distance() < outside.distance()) {
                 outside = toEdge;
             }
@@ -91,11 +91,11 @@ public final class Sweep {
     private static Nearest toSegment(Position p, Position a, Position b) {
         double ex = b.x() - a.x();
         double ey = b.y() - a.y();
-        double s = Math.clamp(((p.x() - a.x()) * ex + (p.y() - a.y()) * ey) / (ex * ex + ey * ey), 0.0, 1.0);
-        double dx = p.x() - (a.x() + s * ex);
-        double dy = p.y() - (a.y() + s * ey);
-        double d = Math.hypot(dx, dy);
-        return d == 0.0 ? new Nearest(0.0, 0.0, 0.0) : new Nearest(d, dx / d, dy / d);
+        double tParameter = Math.clamp(((p.x() - a.x()) * ex + (p.y() - a.y()) * ey) / (ex * ex + ey * ey), 0.0, 1.0);
+        double dx = p.x() - (a.x() + tParameter * ex);
+        double dy = p.y() - (a.y() + tParameter * ey);
+        double distance = Math.hypot(dx, dy);
+        return distance == 0.0 ? new Nearest(0.0, 0.0, 0.0) : new Nearest(distance, dx / distance, dy / distance);
     }
 
     /**
@@ -111,8 +111,8 @@ public final class Sweep {
         if (toward <= 0.0 || out < reach) {
             return Double.POSITIVE_INFINITY;
         }
-        double t = (out - reach) / toward;
-        double along = (p.x() + t * vx - a.x()) * ex + (p.y() + t * vy - a.y()) * ey;
-        return along >= 0.0 && along <= len ? t : Double.POSITIVE_INFINITY;
+        double time = (out - reach) / toward;
+        double along = (p.x() + time * vx - a.x()) * ex + (p.y() + time * vy - a.y()) * ey;
+        return along >= 0.0 && along <= len ? time : Double.POSITIVE_INFINITY;
     }
 }
