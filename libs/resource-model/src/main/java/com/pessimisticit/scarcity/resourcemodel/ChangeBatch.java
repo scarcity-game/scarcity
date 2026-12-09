@@ -72,9 +72,9 @@ public record ChangeBatch(
         return new ChangeBatch(area, reload, newChanges, fromLogSeq, logSeq, part, parts, traceparent);
     }
 
-    /** This batch's {@code changes} as part {@code n} of {@code total} (1-based). */
-    public ChangeBatch part(List<Change> partChanges, int n, int total) {
-        return new ChangeBatch(area, reload, partChanges, fromLogSeq, logSeq, n, total, traceparent);
+    /** This batch's {@code changes} as part {@code partNumber} of {@code total} (1-based). */
+    public ChangeBatch part(List<Change> partChanges, int partNumber, int total) {
+        return new ChangeBatch(area, reload, partChanges, fromLogSeq, logSeq, partNumber, total, traceparent);
     }
 
     /**
@@ -112,11 +112,11 @@ public record ChangeBatch(
         }
 
         /** Number-aware node comparison: 0 when equal, 3 equal to 3.0. */
-        public static int compareNodes(JsonNode a, JsonNode b) {
-            if (a.isNumber() && b.isNumber()) {
-                return a.decimalValue().compareTo(b.decimalValue());
+        public static int compareNodes(JsonNode first, JsonNode second) {
+            if (first.isNumber() && second.isNumber()) {
+                return first.decimalValue().compareTo(second.decimalValue());
             }
-            return a.equals(b) ? 0 : 1;
+            return first.equals(second) ? 0 : 1;
         }
 
         @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
@@ -272,10 +272,10 @@ public record ChangeBatch(
 
         private List<String> ids(String key) {
             List<String> out = new ArrayList<>();
-            JsonNode a = json.get(key);
-            if (a != null) {
-                Iterator<JsonNode> it = a.values().iterator();
-                it.forEachRemaining(n -> out.add(n.asString()));
+            JsonNode array = json.get(key);
+            if (array != null) {
+                Iterator<JsonNode> it = array.values().iterator();
+                it.forEachRemaining(idNode -> out.add(idNode.asString()));
             }
             return out;
         }
@@ -290,16 +290,16 @@ public record ChangeBatch(
             }
             ObjectNode out = resource.deepCopy();
             out.put("version", version());
-            set().properties().forEach(e -> out.set(e.getKey(), e.getValue()));
+            set().properties().forEach(property -> out.set(property.getKey(), property.getValue()));
             unset().forEach(out::remove);
             List<String> removed = childrenRemoved();
             List<String> added = childrenAdded();
             if (!removed.isEmpty() || !added.isEmpty()) {
                 ArrayNode children = JsonNodeFactory.instance.arrayNode();
                 JsonNode old = out.path("children");
-                old.values().forEach(n -> {
-                    if (!removed.contains(n.asString())) {
-                        children.add(n);
+                old.values().forEach(childNode -> {
+                    if (!removed.contains(childNode.asString())) {
+                        children.add(childNode);
                     }
                 });
                 added.forEach(children::add);
