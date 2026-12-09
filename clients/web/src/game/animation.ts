@@ -261,7 +261,7 @@ export function planAdvance(before: ReadonlyMap<string, Resource>, advance: Adva
     applyEntry(running, entry);
     timed.push({ entry, at: timeline.at(entry.time) });
   }
-  timed.sort((aEntry, bEntry) => aEntry.at - bEntry.at); // stable: log order within a moment
+  timed.sort((first, second) => first.at - second.at); // stable: log order within a moment
   return { before, after: running, timed, motions: recorder.motions, actedUpon };
 }
 
