@@ -3,7 +3,9 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { ALICE, json, mockApi, storeTestSession } from '../test/mockApi.ts';
 import { renderAt } from '../test/renderAt.tsx';
 
-const U = (n: number) => `00000000-0000-4000-8000-0000000000${n}`;
+function U(n: number): string {
+  return `00000000-0000-4000-8000-0000000000${n}`;
+}
 
 const games = [
   { id: `game:${U(41)}`, resourceKind: 'game', version: 2, name: 'Test area', status: 'open' },
