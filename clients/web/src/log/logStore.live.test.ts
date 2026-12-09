@@ -210,41 +210,41 @@ describe('LogStore live mode', () => {
   });
 
   it('a read in flight is not doubled', async () => {
-    const { gatedServer: server, store } = await startedLiveStore();
+    const { gatedServer, store } = await startedLiveStore();
 
-    server.close();
-    server.server.log.entries = range(1, 3);
+    gatedServer.close();
+    gatedServer.server.log.entries = range(1, 3);
     store.notifyLogSeq(3); // This starts a read that blocks on the gate
     store.notifyLogSeq(3); // This should not cause another read
     store.notifyLogSeq(3); // This should not cause another read
 
-    const callCount = server.fetchPage.mock.calls.length;
+    const callCount = gatedServer.fetchPage.mock.calls.length;
 
-    server.open();
+    gatedServer.open();
     await vi.advanceTimersByTimeAsync(0);
 
     expect(seqs(store)).toEqual([1, 2, 3]);
-    expect(server.fetchPage.mock.calls.length).toBe(callCount); // No extra reads
+    expect(gatedServer.fetchPage.mock.calls.length).toBe(callCount); // No extra reads
   });
 
   it('a logSeq that moves on during a read causes one more read', async () => {
-    const { gatedServer: server, store } = await startedLiveStore();
+    const { gatedServer, store } = await startedLiveStore();
 
-    server.close();
-    server.server.log.entries = range(1, 3);
+    gatedServer.close();
+    gatedServer.server.log.entries = range(1, 3);
     store.notifyLogSeq(3);
     await vi.advanceTimersByTimeAsync(0);
 
-    server.server.log.entries = range(1, 4);
+    gatedServer.server.log.entries = range(1, 4);
     store.notifyLogSeq(4);
 
-    const callCount = server.fetchPage.mock.calls.length;
+    const callCount = gatedServer.fetchPage.mock.calls.length;
 
-    server.open();
+    gatedServer.open();
     await vi.advanceTimersByTimeAsync(0);
 
     expect(seqs(store)).toEqual([1, 2, 3, 4]);
     // Expect exactly one more fetch after the initial ones
-    expect(server.fetchPage.mock.calls.length).toBe(callCount + 1);
+    expect(gatedServer.fetchPage.mock.calls.length).toBe(callCount + 1);
   });
 });
