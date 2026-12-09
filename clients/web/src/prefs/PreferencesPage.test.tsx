@@ -46,7 +46,7 @@ describe('PreferencesPage', () => {
     expect(
       within(select)
         .getAllByRole('option')
-        .map((entry) => entry.textContent),
+        .map((option) => option.textContent),
     ).toEqual(['250 ms', '500 ms', '1 s', '2 s', 'Off (skip)']);
     fireEvent.change(select, { target: { value: '0' } });
     expect(readPreference(PREFS.animationDuration)).toBe(0);
@@ -100,8 +100,10 @@ describe('PreferencesPage', () => {
 
   it('Messages: lists every type under its category with a sample', () => {
     renderApp('/preferences?tab=messages');
-    for (const event of MESSAGE_TYPES) {
-      expect(screen.getByTestId(`sample-${event.category}-${event.id}`)).toBeInTheDocument();
+    for (const messageType of MESSAGE_TYPES) {
+      expect(
+        screen.getByTestId(`sample-${messageType.category}-${messageType.id}`),
+      ).toBeInTheDocument();
     }
     expect(
       within(screen.getByRole('group', { name: 'Server' })).getByText('System'),
