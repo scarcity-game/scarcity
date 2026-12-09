@@ -26,12 +26,12 @@ describe('login', () => {
 
     expect(await screen.findByText(/Welcome, alice\./)).toBeInTheDocument();
     expect(currentLocation()).toBe('/');
-    expect(api.requests.map((r) => `${r.method} ${r.path}`)).toEqual([
+    expect(api.requests.map((request) => `${request.method} ${request.path}`)).toEqual([
       'POST /api/auth/login',
       'GET /api/auth/me',
     ]);
     expect(api.requests[0]?.body).toEqual({ username: 'alice', password: 'correct horse' });
-    expect(api.requests.map((r) => r.headers.get('Authorization'))).toEqual([
+    expect(api.requests.map((request) => request.headers.get('Authorization'))).toEqual([
       null,
       'Bearer jwt-alice',
     ]);

@@ -614,11 +614,6 @@
       "count": 1
     }
   },
-  "src/views/LoginView.test.tsx": {
-    "id-length": {
-      "count": 2
-    }
-  },
   "src/views/LoginView.tsx": {
     "func-style": {
       "count": 2
