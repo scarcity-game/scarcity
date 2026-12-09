@@ -73,11 +73,11 @@ final class PenroseTiling {
         return cells;
     }
 
-    /** Adds the rhomb of every crossing of a line of family {@code r} with one of family {@code s}. */
-    private void crossings(int r, int s, double reach, List<List<Position>> cells) {
-        for (int kr = lowest(r, reach); kr <= highest(r, reach); kr++) {
-            for (int ks = lowest(s, reach); ks <= highest(s, reach); ks++) {
-                List<Position> piece = BoxClip.toBox(rhomb(r, s, kr, ks), width, height);
+    /** Adds the rhomb of every crossing of a line of family {@code familyR} with one of family {@code familyS}. */
+    private void crossings(int familyR, int familyS, double reach, List<List<Position>> cells) {
+        for (int kr = lowest(familyR, reach); kr <= highest(familyR, reach); kr++) {
+            for (int ks = lowest(familyS, reach); ks <= highest(familyS, reach); ks++) {
+                List<Position> piece = BoxClip.toBox(rhomb(familyR, familyS, kr, ks), width, height);
                 if (piece != null) {
                     cells.add(piece);
                 }
@@ -93,13 +93,13 @@ final class PenroseTiling {
         return (int) Math.ceil(reach - offset[j]) + 1;
     }
 
-    /** The rhomb where line {@code kr} of family {@code r} crosses line {@code ks} of family {@code s}, counter-clockwise. */
-    private List<Position> rhomb(int r, int s, int kr, int ks) {
-        double det = ex[r] * ey[s] - ey[r] * ex[s];
-        double br = kr + offset[r];
-        double bs = ks + offset[s];
-        double x = (br * ey[s] - ey[r] * bs) / det;
-        double y = (ex[r] * bs - br * ex[s]) / det;
+    /** The rhomb where line {@code kr} of family {@code familyR} crosses line {@code ks} of family {@code familyS}, counter-clockwise. */
+    private List<Position> rhomb(int familyR, int familyS, int kr, int ks) {
+        double det = ex[familyR] * ey[familyS] - ey[familyR] * ex[familyS];
+        double br = kr + offset[familyR];
+        double bs = ks + offset[familyS];
+        double x = (br * ey[familyS] - ey[familyR] * bs) / det;
+        double y = (ex[familyR] * bs - br * ex[familyS]) / det;
         int[] k = new int[FAMILIES];
         for (int j = 0; j < FAMILIES; j++) {
             k[j] = (int) Math.ceil(x * ex[j] + y * ey[j] - offset[j]);
@@ -107,8 +107,8 @@ final class PenroseTiling {
         List<Position> rhomb = new ArrayList<>(4);
         int[][] corners = {{kr, ks}, {kr + 1, ks}, {kr + 1, ks + 1}, {kr, ks + 1}};
         for (int[] c : corners) {
-            k[r] = c[0];
-            k[s] = c[1];
+            k[familyR] = c[0];
+            k[familyS] = c[1];
             rhomb.add(vertex(k));
         }
         // From (kr, ks) the sides run along e_r then e_s: counter-clockwise when e_s is left of e_r.
