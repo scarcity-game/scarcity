@@ -21,14 +21,14 @@ class AdvanceTest {
         return rat == null ? store : store.put(RAT, rat);
     }
 
-    private static List<Kind> kinds(AdvanceResult r) {
-        return r.log().stream().map(LogEntry::kind).toList();
+    private static List<Kind> kinds(AdvanceResult result) {
+        return result.log().stream().map(LogEntry::kind).toList();
     }
 
     /** The log entries at {@code time}, each as its kind's wire name and its resource. */
-    private static List<String> entriesAt(AdvanceResult r, double time) {
-        return r.log().stream().filter(e -> e.time() == time)
-                .map(e -> e.kind().wire() + " " + e.resource()).toList();
+    private static List<String> entriesAt(AdvanceResult result, double time) {
+        return result.log().stream().filter(entry -> entry.time() == time)
+                .map(entry -> entry.kind().wire() + " " + entry.resource()).toList();
     }
 
     @Test
@@ -77,10 +77,10 @@ class AdvanceTest {
             assertThat(ratStarts.get(i).cause()).as("a behaviour's start has no cause").isNull();
             assertThat(ratStarts.get(i).draws()).as("a behaviour's start logs no draw").isEmpty();
         }
-        assertThat(r.writes().stream().filter(w -> w.id().equals(RAT))).hasSize(1);
-        assertThat(r.log().stream().flatMap(e -> e.changes().stream()).filter(c -> c.id().equals(RAT)))
+        assertThat(r.writes().stream().filter(write -> write.id().equals(RAT))).hasSize(1);
+        assertThat(r.log().stream().flatMap(entry -> entry.changes().stream()).filter(change -> change.id().equals(RAT)))
                 .hasSize(7)
-                .allMatch(c -> c.version() == 2L);
+                .allMatch(change -> change.version() == 2L);
     }
 
     @Test
@@ -92,8 +92,8 @@ class AdvanceTest {
         AdvanceResult r = store.advance(Room.intent(Room.waitFor(2.0)), rng);
 
         List<ActionStartEntry> ratStarts = Entries.of(r.log(), ActionStartEntry.class, RAT);
-        assertThat(ratStarts).extracting(e -> e.actionInProgress().start()).containsExactly(10.0, 10.5, 11.5, 12.0);
-        assertThat(ratStarts).as("a random pick isn't logged").allMatch(e -> e.draws().isEmpty());
+        assertThat(ratStarts).extracting(start -> start.actionInProgress().start()).containsExactly(10.0, 10.5, 11.5, 12.0);
+        assertThat(ratStarts).as("a random pick isn't logged").allMatch(start -> start.draws().isEmpty());
         assertThat(store.state(RAT).actionInProgress().params()).as("the last pick, u 0.3: weight 3")
                 .isEqualTo(Room.object("{\"duration\":1.0}"));
         assertThat(rng.exhausted()).isTrue();
@@ -112,7 +112,7 @@ class AdvanceTest {
         AdvanceResult next = store.advance(Room.intent(Room.waitFor(5.0)), new ScriptedRandom());
         assertThat(next.area().time()).isEqualTo(16.0);
         LogEntry ratEnd = next.log().stream()
-                .filter(e -> e.kind() == Kind.ACTION_END && RAT.equals(e.resource())).findFirst().orElseThrow();
+                .filter(entry -> entry.kind() == Kind.ACTION_END && RAT.equals(entry.resource())).findFirst().orElseThrow();
         assertThat(ratEnd.time()).isEqualTo(15.0);
         assertThat(ratEnd.cause()).isEqualTo(rat.seq());
         assertThat(ratEnd.root()).as("its start's root, from the earlier advance").isEqualTo(rat.seq());
@@ -149,7 +149,7 @@ class AdvanceTest {
         Store store = room(waiting);
         AdvanceResult r = store.advance(Room.intent(Room.waitFor(1.0)), new ScriptedRandom());
 
-        LogEntry end = r.log().stream().filter(e -> e.kind() == Kind.ACTION_END && RAT.equals(e.resource()))
+        LogEntry end = r.log().stream().filter(entry -> entry.kind() == Kind.ACTION_END && RAT.equals(entry.resource()))
                 .findFirst().orElseThrow();
         assertThat(end.cause()).isNull();
         assertThat(end.root()).isEqualTo(end.seq());
@@ -162,7 +162,7 @@ class AdvanceTest {
         Store store = room(waiting).logFrom(100, Map.of());
         AdvanceResult r = store.advance(Room.intent(Room.waitFor(1.0)), new ScriptedRandom());
 
-        LogEntry end = r.log().stream().filter(e -> e.kind() == Kind.ACTION_END && RAT.equals(e.resource()))
+        LogEntry end = r.log().stream().filter(entry -> entry.kind() == Kind.ACTION_END && RAT.equals(entry.resource()))
                 .findFirst().orElseThrow();
         assertThat(end.cause()).isEqualTo(40L);
         assertThat(end.root()).isEqualTo(40L);
@@ -178,7 +178,7 @@ class AdvanceTest {
 
         assertThat(r.blocked()).containsOnlyKeys(RAT);
         assertThat(r.blocked().get(RAT)).isEqualTo("throw: not in the entity's actions [wait, step]");
-        assertThat(r.log()).noneMatch(e -> RAT.equals(e.resource()));
+        assertThat(r.log()).noneMatch(entry -> RAT.equals(entry.resource()));
         assertThat(r.write(RAT)).isEmpty();
     }
 
