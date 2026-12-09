@@ -2,7 +2,9 @@ import { act, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { GameTimeReadout } from './GameTimeReadout.tsx';
 
-const text = () => screen.getByRole('timer').textContent;
+function text() {
+  return screen.getByRole('timer').textContent;
+}
 
 describe('GameTimeReadout', () => {
   it('shows the area time in a fitting unit, the exact seconds as the tooltip', () => {
