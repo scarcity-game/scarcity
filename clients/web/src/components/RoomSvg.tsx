@@ -184,7 +184,7 @@ function flagsOf(id: string, { highlightId, selectedId }: RoomSvgProps): RingFla
 
 /** The view's follow: the followed entity's drawn position, when it is in this room. */
 function followOf({ followedId, followFraming, onStopFollow, entities }: RoomSvgProps) {
-  const entity = followedId ? entities.find((event) => event.id === followedId) : undefined;
+  const entity = followedId ? entities.find((candidate) => candidate.id === followedId) : undefined;
   const pos = entity && pointOf(entity);
   if (!pos) return null;
   const radius = typeof entity.vision === 'number' ? entity.vision : undefined;
@@ -405,12 +405,12 @@ function PolygonMark({ entity, polygon, fill, flags, events }: PolygonMarkProps)
  */
 export function underFirst(entities: readonly Resource[]): Resource[] {
   const stages = Object.keys(manifest.stains.stages);
-  const stageOf = (event: Resource) => (typeof event.prototype === 'string' ? stages.indexOf(event.prototype) : -1);
+  const stageOf = (entity: Resource) => (typeof entity.prototype === 'string' ? stages.indexOf(entity.prototype) : -1);
   const stains = entities
-    .filter((event) => stageOf(event) >= 0)
+    .filter((entity) => stageOf(entity) >= 0)
     .sort((first: Resource, second: Resource) => stageOf(second) - stageOf(first) || phaseOf(first.id, 0x7fffffff) - phaseOf(second.id, 0x7fffffff));
-  const rest = entities.filter((event) => stageOf(event) < 0);
-  return [...stains, ...rest.filter((event) => event.overlap === true), ...rest.filter((event) => event.overlap !== true)];
+  const rest = entities.filter((entity) => stageOf(entity) < 0);
+  return [...stains, ...rest.filter((entity) => entity.overlap === true), ...rest.filter((entity) => entity.overlap !== true)];
 }
 
 /** For a stain `on` a wall: the screen angle of the wall's face nearest it, to draw it along. */
@@ -423,7 +423,7 @@ function wallTurnOf(entity: Resource, pos: Point, byId: ReadonlyMap<string, Reso
 function RoomMarks(props: RoomSvgProps) {
   const { entities, cells, actedUpon, onSelect, onHover } = props;
   const events: RoomEvents = { onSelect, onHover };
-  const byId = new Map(entities.map((event) => [event.id, event]));
+  const byId = new Map(entities.map((entity) => [entity.id, entity]));
   return underFirst(entities).map((entity) => {
     const pos = pointOf(entity);
     // A wall is its cell's polygon: never a disc, even while its cell is not loaded.
