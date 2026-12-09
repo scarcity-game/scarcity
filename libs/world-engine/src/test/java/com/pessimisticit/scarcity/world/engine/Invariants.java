@@ -27,7 +27,7 @@ final class Invariants {
         check(before, result, nextSeq, false);
     }
 
-    /** Exactly {@code n} intent entries: an advance with no decider has only its caller's. */
+    /** Exactly {@code expectedCount} intent entries: an advance with no decider has only its caller's. */
     static void intents(AdvanceResult result, int expectedCount) {
         assertThat(result.log().stream().filter(entry -> entry.kind() == LogEntry.Kind.INTENT)).hasSize(expectedCount);
     }
