@@ -67,9 +67,9 @@ final class FractalMotif {
         return CELL;
     }
 
-    /** The lattice translation {@code coefficientA L + coefficientB L'}: {@code L} is {@link #PERIOD} along x, {@code L'} the same turned 60 degrees. */
-    static Cyclotomic lattice(int coefficientA, int coefficientB) {
-        return LATTICE.times(coefficientA).plus(LATTICE_TURNED.times(coefficientB));
+    /** The lattice translation {@code a L + b L'}: {@code L} is {@link #PERIOD} along x, {@code L'} the same turned 60 degrees. */
+    static Cyclotomic lattice(int a, int b) {
+        return LATTICE.times(a).plus(LATTICE_TURNED.times(b));
     }
 
     /** Mean tile area, in squared edges: the period's area over the number of tiles. */
