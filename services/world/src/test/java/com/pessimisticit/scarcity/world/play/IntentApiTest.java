@@ -56,7 +56,7 @@ class IntentApiTest extends WorldTest {
 
         JsonNode log = json(get(port, "/api/world/log?area=" + WorldIds.AREA, TestSupport.validToken()));
         List<String> kinds = new ArrayList<>();
-        log.path("entries").forEach(e -> kinds.add(e.path("kind").asText()));
+        log.path("entries").forEach(entry -> kinds.add(entry.path("kind").asText()));
         // The first advance of an area writes a snapshot first (docs/log.md).
         assertThat(kinds).containsExactly("snapshot", "intent", "action-start");
         assertThat(log.path("last").asLong()).isEqualTo(logSeq);
@@ -147,8 +147,8 @@ class IntentApiTest extends WorldTest {
         return "{\"entity\":\"" + entity + "\",\"actionSpec\":{\"type\":\"" + type + "\",\"params\":" + params + "}}";
     }
 
-    private static void assertStatus(HttpResponse<String> r, int status) {
-        assertThat(r.statusCode()).as(r.body()).isEqualTo(status);
+    private static void assertStatus(HttpResponse<String> response, int status) {
+        assertThat(response.statusCode()).as(response.body()).isEqualTo(status);
     }
 
     private double intentCount(String outcome) {
