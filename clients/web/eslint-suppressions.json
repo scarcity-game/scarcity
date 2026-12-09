@@ -392,11 +392,6 @@
       "count": 1
     }
   },
-  "src/resources/cache.ts": {
-    "@typescript-eslint/prefer-readonly": {
-      "count": 1
-    }
-  },
   "src/resources/sync.test.ts": {
     "id-denylist": {
       "count": 1
