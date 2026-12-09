@@ -95,7 +95,7 @@ public interface Outline {
             return n == 4 ? null : stretched(n, width, height);
         }
 
-        /** The upright {@code n}-gon stretched to the box, counter-clockwise from the right end of its base. */
+        /** The upright {@code nSides}-gon stretched to the box, counter-clockwise from the right end of its base. */
         static List<Position> stretched(int nSides, double width, double height) {
             List<Position> unit = upright(nSides);
             double minX = unit.stream().mapToDouble(Position::x).min().orElseThrow();
@@ -110,7 +110,7 @@ public interface Outline {
             return polygon;
         }
 
-        /** A regular {@code n}-gon on the unit circle with a flat side at the bottom, counter-clockwise. */
+        /** A regular {@code nSides}-gon on the unit circle with a flat side at the bottom, counter-clockwise. */
         private static List<Position> upright(int nSides) {
             List<Position> unit = new ArrayList<>(nSides);
             for (int i = 0; i < nSides; i++) {
@@ -120,7 +120,7 @@ public interface Outline {
             return unit;
         }
 
-        /** The share of its box the stretched {@code n}-gon covers (stretching keeps it). */
+        /** The share of its box the stretched {@code nSides}-gon covers (stretching keeps it). */
         private static double share(int nSides) {
             List<Position> unit = upright(nSides);
             double w = unit.stream().mapToDouble(Position::x).max().orElseThrow()
