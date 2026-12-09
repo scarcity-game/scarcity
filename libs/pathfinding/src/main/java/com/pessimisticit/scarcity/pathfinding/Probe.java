@@ -84,38 +84,38 @@ final class Probe {
     }
 
     /**
-     * Whether the mover, at {@code a} and moving toward {@code b}, gets there untouched: at its own
+     * Whether the mover, at {@code start} and moving toward {@code end}, gets there untouched: at its own
      * radius for the {@code last} leg (a target such as stairs may lie nearer a wall than the
      * margin), else at its radius grown by half the {@link Pathfinder#MARGIN}, so a {@code step}
      * along it isn't stopped by a rounding error.
      */
-    boolean clear(Position a, Position b, boolean last) {
-        return hit(a, b, last) == null;
+    boolean clear(Position start, Position end, boolean last) {
+        return hit(start, end, last) == null;
     }
 
     /**
-     * Whether the mover, at {@code p} with its radius grown by half the {@link Pathfinder#MARGIN},
+     * Whether the mover, at {@code point} with its radius grown by half the {@link Pathfinder#MARGIN},
      * touches no obstacle: a point a leg can end at.
      */
-    boolean standable(Position p) {
+    boolean standable(Position point) {
         double reach = radius + Pathfinder.MARGIN / 2;
         return Pathfinder.obstacles(entities, moverId).allMatch(o -> {
-            double dx = o.position().x() - p.x();
-            double dy = o.position().y() - p.y();
-            return !(dx == 0.0 && dy == 0.0) && o.shape().contact(p, dx, dy, reach) > 0.0;
+            double dx = o.position().x() - point.x();
+            double dy = o.position().y() - point.y();
+            return !(dx == 0.0 && dy == 0.0) && o.shape().contact(point, dx, dy, reach) > 0.0;
         });
     }
 
-    /** The entity the mover, at {@code a} and moving toward {@code b}, touches before it gets there (as {@link #clear}), or null. */
-    Entity hit(Position a, Position b, boolean last) {
-        double length = a.distanceTo(b);
+    /** The entity the mover, at {@code start} and moving toward {@code end}, touches before it gets there (as {@link #clear}), or null. */
+    Entity hit(Position start, Position end, boolean last) {
+        double length = start.distanceTo(end);
         if (length == 0.0) {
             return null;
         }
         double r = last ? radius : radius + Pathfinder.MARGIN / 2;
-        Entity there = mover.withPosition(a);
+        Entity there = mover.withPosition(start);
         entities.put(moverId, r > 0.0 ? there.withRadius(r) : there);
-        Motion along = new Motion((b.x() - a.x()) / length, (b.y() - a.y()) / length);
+        Motion along = new Motion((end.x() - start.x()) / length, (end.y() - start.y()) / length);
         try {
             Contacts.Contact contact = Contacts.first(view, Map.of(), moverId, along);
             return contact.time() >= length ? null : entities.get(contact.other());
