@@ -65,7 +65,7 @@ function listed<T extends Held>({ children, ...rest }: T): Omit<T, 'children'> &
 }
 
 function listedPage(items: Held[]): Reply {
-  return ok({ items: items.map(listed), page: 0, size: 50, total: items.length });
+  return ok({ items: items.map((entity) => listed(entity)), page: 0, size: 50, total: items.length });
 }
 
 /** The game's areas: the first is active too, so "Active" shows two of five. */
