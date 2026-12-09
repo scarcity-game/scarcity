@@ -116,12 +116,12 @@ final class TestSupport {
     }
 
     /** Area id with a recognisable suffix. */
-    static String areaId(int id) {
-        return String.format("area:00000000-0000-4000-8000-%012d", id);
+    static String areaId(int number) {
+        return String.format("area:00000000-0000-4000-8000-%012d", number);
     }
 
-    static String entityId(int id) {
-        return String.format("entity:00000000-0000-4000-8000-%012d", id);
+    static String entityId(int number) {
+        return String.format("entity:00000000-0000-4000-8000-%012d", number);
     }
 
     /**
