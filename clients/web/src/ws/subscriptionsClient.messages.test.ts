@@ -25,7 +25,7 @@ function startLive() {
   return { client, ws };
 }
 
-const kinds = () => getClientMessages().map((entry) => `${entry.type}/${entry.level}`);
+const kinds = () => getClientMessages().map((message) => `${message.type}/${message.level}`);
 
 beforeEach(() => {
   vi.useFakeTimers();
