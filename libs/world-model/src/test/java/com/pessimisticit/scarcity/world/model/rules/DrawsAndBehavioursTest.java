@@ -40,8 +40,8 @@ class DrawsAndBehavioursTest {
     void aTruncatedGaussianRecordsOnlyTheAcceptedValue() {
         // 2.0 + 0.5 * 10 = 7.0 and 2.0 - 5.0 = -3.0 are rejected, 2.0 + 0.5 * 1.0 = 2.5 is kept
         ScriptedRandom rng = new ScriptedRandom().normal(10.0, -10.0, 1.0);
-        Draw.Gaussian d = Draws.truncatedGaussian(rng, 2.0, 0.5, 0.5, 4.0);
-        assertThat(d).isEqualTo(new Draw.Gaussian(2.0, 0.5, new Draw.Truncate(0.5, 4.0), 2.5));
+        Draw.Gaussian draw = Draws.truncatedGaussian(rng, 2.0, 0.5, 0.5, 4.0);
+        assertThat(draw).isEqualTo(new Draw.Gaussian(2.0, 0.5, new Draw.Truncate(0.5, 4.0), 2.5));
     }
 
     @Test
@@ -54,11 +54,11 @@ class DrawsAndBehavioursTest {
 
     @Test
     void varyCentresOnTheValueWithFivePercentSdAndTruncatesAboveZero() {
-        Draw.Gaussian d = Draws.vary(new ScriptedRandom().normal(1.0), 30.0, Draws.VARIATION);
-        assertThat(d.mean()).isEqualTo(30.0);
-        assertThat(d.sd()).isEqualTo(1.5);
-        assertThat(d.truncate()).isEqualTo(new Draw.Truncate(Double.MIN_VALUE, 60.0));
-        assertThat(d.value()).isEqualTo(31.5);
+        Draw.Gaussian draw = Draws.vary(new ScriptedRandom().normal(1.0), 30.0, Draws.VARIATION);
+        assertThat(draw.mean()).isEqualTo(30.0);
+        assertThat(draw.sd()).isEqualTo(1.5);
+        assertThat(draw.truncate()).isEqualTo(new Draw.Truncate(Double.MIN_VALUE, 60.0));
+        assertThat(draw.value()).isEqualTo(31.5);
         // a draw at or below zero is rejected and redrawn: -25 sd, then exactly -20 sd (value 0.0), then 0 sd
         assertThat(Draws.vary(new ScriptedRandom().normal(-25.0, -20.0, 0.0), 30.0, Draws.VARIATION).value())
                 .isEqualTo(30.0);
@@ -69,16 +69,16 @@ class DrawsAndBehavioursTest {
         SplittableRandom seeds = new SplittableRandom(1);
         double sum = 0.0;
         double sumSquares = 0.0;
-        int n = 20_000;
-        for (int i = 0; i < n; i++) {
-            Draw.Gaussian d = Draws.vary(new SplittableRandom(seeds.nextLong()), 0.04, Draws.VARIATION);
-            assertThat(d.value()).isGreaterThan(0.0).isFinite();
-            sum += d.value();
-            sumSquares += d.value() * d.value();
+        int count = 20_000;
+        for (int i = 0; i < count; i++) {
+            Draw.Gaussian draw = Draws.vary(new SplittableRandom(seeds.nextLong()), 0.04, Draws.VARIATION);
+            assertThat(draw.value()).isGreaterThan(0.0).isFinite();
+            sum += draw.value();
+            sumSquares += draw.value() * draw.value();
         }
-        double mean = sum / n;
+        double mean = sum / count;
         assertThat(mean).isCloseTo(0.04, Offset.offset(0.0001));
-        assertThat(Math.sqrt(sumSquares / n - mean * mean)).isCloseTo(0.002, Offset.offset(0.0001));
+        assertThat(Math.sqrt(sumSquares / count - mean * mean)).isCloseTo(0.002, Offset.offset(0.0001));
     }
 
     @Test
@@ -98,10 +98,10 @@ class DrawsAndBehavioursTest {
 
     @Test
     void aUniformRecordsItsBoundsAndReadsBackFromJson() {
-        Draw.Uniform u = Draws.uniform(new ScriptedRandom().uniform(0.25), 0.0, 4.0);
-        assertThat(u).isEqualTo(new Draw.Uniform(0.0, 4.0, 1.0));
-        assertThat(WorldJson.toJson(u)).isEqualTo("{\"dist\":\"uniform\",\"min\":0.0,\"max\":4.0,\"value\":1.0}");
-        assertThat(WorldJson.fromJson(WorldJson.toJson(u), Draw.class)).isEqualTo(u);
+        Draw.Uniform uniform = Draws.uniform(new ScriptedRandom().uniform(0.25), 0.0, 4.0);
+        assertThat(uniform).isEqualTo(new Draw.Uniform(0.0, 4.0, 1.0));
+        assertThat(WorldJson.toJson(uniform)).isEqualTo("{\"dist\":\"uniform\",\"min\":0.0,\"max\":4.0,\"value\":1.0}");
+        assertThat(WorldJson.fromJson(WorldJson.toJson(uniform), Draw.class)).isEqualTo(uniform);
         assertThatThrownBy(() -> new Draw.Uniform(1.0, 1.0, 1.0)).hasMessageStartingWith("max: ");
     }
 
