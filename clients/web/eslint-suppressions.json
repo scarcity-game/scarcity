@@ -320,9 +320,6 @@
     }
   },
   "src/inspector/cellFacts.test.ts": {
-    "func-style": {
-      "count": 2
-    },
     "id-length": {
       "count": 3
     }
