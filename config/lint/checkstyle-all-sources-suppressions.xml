@@ -234,7 +234,6 @@
   <suppress files="services[\\/]subscriptions[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]subscriptions[\\/]TurnFrames\.java$" checks="ParameterName"/>
   <suppress files="services[\\/]subscriptions[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]subscriptions[\\/]WorldClient\.java$" checks="LocalVariableName"/>
   <suppress files="services[\\/]subscriptions[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]subscriptions[\\/]SubscriptionsIntegrationTest\.java$" checks="LocalVariableName"/>
-  <suppress files="services[\\/]subscriptions[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]subscriptions[\\/]SubscriptionsIntegrationTest\.java$" checks="ParameterName"/>
   <suppress files="services[\\/]subscriptions[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]subscriptions[\\/]TestSupport\.java$" checks="LocalVariableName"/>
   <suppress files="services[\\/]subscriptions[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]subscriptions[\\/]TestSupport\.java$" checks="ParameterName"/>
   <suppress files="services[\\/]world[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]games[\\/]GameController\.java$" checks="ParameterName"/>
