@@ -18,7 +18,9 @@ interface Props {
 /** The controls for the entity the signed-in user plays: its frame, its actions, its items. */
 export function ControlHud({ own, view, centred, onCentre, move }: Props) {
   const [openPanel, setOpenPanel] = useState<ItemsPanelKind | null>(null);
-  const toggle = (kind: ItemsPanelKind) => setOpenPanel((open) => (open === kind ? null : kind));
+  function toggle(kind: ItemsPanelKind) {
+    setOpenPanel((open) => (open === kind ? null : kind));
+  }
   return (
     <div className="control-hud">
       {openPanel && (
