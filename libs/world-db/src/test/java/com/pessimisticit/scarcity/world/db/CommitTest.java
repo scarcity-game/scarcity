@@ -39,10 +39,10 @@ class CommitTest extends DbTest {
     }
 
     private List<JsonNode> log() {
-        return list(areaLogReader.read(room.area, 0, AreaLogReader.MAX_LIMIT, null).get("entries"));
+        return toList(areaLogReader.read(room.area, 0, AreaLogReader.MAX_LIMIT, null).get("entries"));
     }
 
-    private static List<JsonNode> list(JsonNode array) {
+    private static List<JsonNode> toList(JsonNode array) {
         return StreamSupport.stream(array.spliterator(), false).toList();
     }
 
@@ -139,7 +139,7 @@ class CommitTest extends DbTest {
     void everyLoggedVersionIsTheOneTheStoreWrote() {
         AdvanceResult r = advance(room.area, room.throwAtPillar(), Room.hitAndBreak(), T0);
         for (JsonNode e : log()) {
-            for (JsonNode c : list(e.get("changes"))) {
+            for (JsonNode c : toList(e.get("changes"))) {
                 JsonNode v = c.get("version");
                 if (v != null && !v.isNull() && !"snapshot".equals(c.get("op").asText())) {
                     Write w = r.write(c.get("id").asText()).orElseThrow();
