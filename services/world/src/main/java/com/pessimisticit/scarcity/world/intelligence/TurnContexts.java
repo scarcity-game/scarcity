@@ -68,7 +68,7 @@ final class TurnContexts {
     private static Optional<TurnRequest> of(String areaId, Collection<Entity> all, Collection<Cell> allCells,
             String entity, Reach reach) {
         double range = reach.service().range();
-        Optional<Entity> found = all.stream().filter(entityMatch -> entityMatch.id().equals(entity)).findFirst();
+        Optional<Entity> found = all.stream().filter(candidate -> candidate.id().equals(entity)).findFirst();
         if (found.isEmpty()) {
             return Optional.empty();
         }
@@ -83,14 +83,16 @@ final class TurnContexts {
             }
         }
         List<Entity> entities = new ArrayList<>();
-        for (Entity entityItem : all) {
-            if (!entityItem.id().equals(entity) && reach.sends(entityItem) && inRange(entityItem, at, range, cellIds)) {
-                entities.add(entityItem);
+        for (Entity candidate : all) {
+            if (!candidate.id().equals(entity) && reach.sends(candidate) && inRange(candidate, at, range, cellIds)) {
+                entities.add(candidate);
             }
         }
         return Optional.of(new TurnRequest(areaId, entity, self.version(), reach.since(), range, self, entities, cells,
                 reach.factions()));
     }
+
+    /** The turn's own parts: since when, the service (how far it sees, and what), and the game's factions. */
     private record Reach(double since, IntelligenceProperties.Service service, Map<String, Faction> factions) {
 
         /** Whether the service is sent {@code entity} at all, in range or not: an overlapping one only if it asks. */
@@ -98,12 +100,11 @@ final class TurnContexts {
             return service.overlapping() || !entity.overlap();
         }
     }
+
     private static boolean inRange(Entity entity, Position at, double range, Set<String> cellIds) {
         if (entity.cell() != null) {
             return cellIds.contains(entity.cell());
         }
         return entity.position() != null && entity.position().distanceTo(at) <= range;
     }
-
-
 }
