@@ -88,7 +88,7 @@ final class FloorGraph {
         return polygons.size();
     }
 
-    /** The floor cell that holds {@code p}; failing that, the nearest one; -1 when there is no floor. */
+    /** The floor cell that holds {@code position}; failing that, the nearest one; -1 when there is no floor. */
     int locate(Position position) {
         int holding = containing(position);
         if (holding >= 0) {
@@ -106,7 +106,7 @@ final class FloorGraph {
         return nearest;
     }
 
-    /** The floor cell that holds {@code p}, or -1. */
+    /** The floor cell that holds {@code position}, or -1. */
     int containing(Position position) {
         for (int i : buckets.near(position)) {
             if (distance(polygons.get(i), position) == 0.0) {
