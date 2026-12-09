@@ -34,8 +34,8 @@ function useFetchedPages(gameId: string, filter: Filter, wanted: number) {
     const activeOnly = filter === 'active';
     listGameAreas(authRequest, gameId, { activeOnly, page: wanted - 1, signal: controller.signal })
       .then((page) => {
-        setLoaded((budget) => ({
-          areas: wanted === 1 ? page.items : [...budget.areas, ...page.items],
+        setLoaded((previous) => ({
+          areas: wanted === 1 ? page.items : [...previous.areas, ...page.items],
           total: page.total,
           loading: false,
           error: null,
@@ -43,7 +43,7 @@ function useFetchedPages(gameId: string, filter: Filter, wanted: number) {
       })
       .catch((err: unknown) => {
         if (!isAbortError(err))
-          setLoaded((budget) => ({ ...budget, loading: false, error: errorMessage(err) }));
+          setLoaded((previous) => ({ ...previous, loading: false, error: errorMessage(err) }));
       });
     return () => controller.abort();
   }, [authRequest, gameId, filter, wanted]);
@@ -61,8 +61,8 @@ function useAreaPages(gameId: string, filter: Filter): AreaPages {
     setLoaded({ areas: [], total: 0, loading: true, error: null });
   }
   const loadMore = useCallback(() => {
-    setLoaded((budget) => ({ ...budget, loading: true }));
-    setWanted((newValue) => newValue + 1);
+    setLoaded((previous) => ({ ...previous, loading: true }));
+    setWanted((count) => count + 1);
   }, [setLoaded]);
   return { ...loaded, loadMore };
 }
@@ -90,7 +90,7 @@ function AreaFacts({ area }: { area: ListedResource }) {
     typeof area.depth === 'number' ? `depth ${area.depth}` : null,
     typeof area.time === 'number' ? `time ${formatQuantity(area.time, 'time')}` : null,
     entityCount(area),
-  ].filter((item) => item !== null);
+  ].filter((fact) => fact !== null);
   return (
     <>
       <span
