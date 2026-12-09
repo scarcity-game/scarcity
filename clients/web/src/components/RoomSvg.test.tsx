@@ -3,13 +3,15 @@ import { describe, expect, it } from 'vitest';
 import type { Resource } from '../resources/cache.ts';
 import { RoomSvg } from './RoomSvg.tsx';
 
-const entity = (id: string, state: Record<string, unknown>): Resource => ({
-  id,
-  resourceKind: 'entity',
-  version: 1,
-  children: [],
-  ...state,
-});
+function entity(id: string, state: Record<string, unknown>): Resource {
+  return {
+    id,
+    resourceKind: 'entity',
+    version: 1,
+    children: [],
+    ...state,
+  };
+}
 
 describe('RoomSvg', () => {
   it('draws entities at (x, -y), a fixed one like a mobile one', () => {
