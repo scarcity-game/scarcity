@@ -69,6 +69,7 @@ public final class CaveGenerator implements Generator {
     }
 
     /** The settings, then {@code clearance}: the room a disc needs between the stairs. */
+    @Override
     public Map<String, Object> params(double need) {
         return settings.logged().put("clearance", need).toMap();
     }
