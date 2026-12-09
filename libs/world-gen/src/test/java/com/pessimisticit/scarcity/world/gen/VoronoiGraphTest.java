@@ -31,21 +31,21 @@ class VoronoiGraphTest {
 
     @Test
     void theSameSeedGivesTheSameCells() {
-        VoronoiGraph a = graph(5, 200, 2);
-        VoronoiGraph b = graph(5, 200, 2);
-        assertThat(IntStream.range(0, a.size()).mapToObj(a::polygon).toList())
-                .isEqualTo(IntStream.range(0, b.size()).mapToObj(b::polygon).toList());
-        assertThat(graph(6, 200, 2).polygon(0)).isNotEqualTo(a.polygon(0));
+        VoronoiGraph graphA = graph(5, 200, 2);
+        VoronoiGraph graphB = graph(5, 200, 2);
+        assertThat(IntStream.range(0, graphA.size()).mapToObj(graphA::polygon).toList())
+                .isEqualTo(IntStream.range(0, graphB.size()).mapToObj(graphB::polygon).toList());
+        assertThat(graph(6, 200, 2).polygon(0)).isNotEqualTo(graphA.polygon(0));
     }
 
     @ParameterizedTest
     @MethodSource("seeds")
     void everyCellIsAValidConvexPolygonInsideTheBox(long seed) {
-        VoronoiGraph g = graph(seed, WorldGen.sites(W, H, 0.3), 3);
-        for (int c = 0; c < g.size(); c++) {
+        VoronoiGraph voronoi = graph(seed, WorldGen.sites(W, H, 0.3), 3);
+        for (int c = 0; c < voronoi.size(); c++) {
             // A wall refuses a polygon that isn't 3+ distinct vertices, convex and counter-clockwise.
-            assertThat(Prototypes.get("wall").withPolygon(g.polygon(c))).isNotNull();
-            assertThat(g.polygon(c)).allSatisfy(v -> {
+            assertThat(Prototypes.get("wall").withPolygon(voronoi.polygon(c))).isNotNull();
+            assertThat(voronoi.polygon(c)).allSatisfy(v -> {
                 assertThat(v.x()).isBetween(0.0, W);
                 assertThat(v.y()).isBetween(0.0, H);
             });
@@ -55,31 +55,31 @@ class VoronoiGraphTest {
     @ParameterizedTest
     @MethodSource("seeds")
     void theCellsFillTheBoxAndNeighboursShareEqualVertices(long seed) {
-        VoronoiGraph g = graph(seed, WorldGen.sites(W, H, 0.3), 3);
-        double area = IntStream.range(0, g.size()).mapToDouble(c -> area(g.polygon(c))).sum();
+        VoronoiGraph voronoi = graph(seed, WorldGen.sites(W, H, 0.3), 3);
+        double area = IntStream.range(0, voronoi.size()).mapToDouble(c -> area(voronoi.polygon(c))).sum();
         assertThat(area).isCloseTo(W * H, within(0.05));
-        for (int c = 0; c < g.size(); c++) {
-            Set<Position> mine = new HashSet<>(g.polygon(c));
-            assertThat(g.neighbours(c)).doesNotHaveDuplicates().doesNotContain(c);
-            for (int n : g.neighbours(c)) {
+        for (int c = 0; c < voronoi.size(); c++) {
+            Set<Position> mine = new HashSet<>(voronoi.polygon(c));
+            assertThat(voronoi.neighbours(c)).doesNotHaveDuplicates().doesNotContain(c);
+            for (int n : voronoi.neighbours(c)) {
                 // Exactly equal Positions, not merely close: CellWalls compares them with equals.
-                long shared = g.polygon(n).stream().filter(mine::contains).count();
+                long shared = voronoi.polygon(n).stream().filter(mine::contains).count();
                 assertThat(shared).as("cells %d and %d", c, n).isEqualTo(2);
-                assertThat(g.neighbours(n)).contains(c);
+                assertThat(voronoi.neighbours(n)).contains(c);
             }
             // A cell with fewer neighbours than edges has an edge on the box.
-            assertThat(g.onBorder(c)).isEqualTo(g.neighbours(c).size() < g.polygon(c).size());
+            assertThat(voronoi.onBorder(c)).isEqualTo(voronoi.neighbours(c).size() < voronoi.polygon(c).size());
         }
-        assertThat(g.minEdge()).isGreaterThan(0.0);
+        assertThat(voronoi.minEdge()).isGreaterThan(0.0);
     }
 
     @Test
     void borderCellsAreTheOnesTouchingTheBox() {
-        VoronoiGraph g = graph(1, 150, 2);
-        for (int c = 0; c < g.size(); c++) {
-            boolean touches = g.polygon(c).stream()
+        VoronoiGraph voronoi = graph(1, 150, 2);
+        for (int c = 0; c < voronoi.size(); c++) {
+            boolean touches = voronoi.polygon(c).stream()
                     .anyMatch(v -> v.x() == 0.0 || v.y() == 0.0 || v.x() == W || v.y() == H);
-            assertThat(g.onBorder(c)).as("cell %d", c).isEqualTo(touches);
+            assertThat(voronoi.onBorder(c)).as("cell %d", c).isEqualTo(touches);
         }
     }
 
@@ -113,9 +113,9 @@ class VoronoiGraphTest {
     static double area(List<Position> polygon) {
         double twice = 0.0;
         for (int i = 0; i < polygon.size(); i++) {
-            Position a = polygon.get(i);
-            Position b = polygon.get((i + 1) % polygon.size());
-            twice += a.x() * b.y() - b.x() * a.y();
+            Position firstVertex = polygon.get(i);
+            Position secondVertex = polygon.get((i + 1) % polygon.size());
+            twice += firstVertex.x() * secondVertex.y() - secondVertex.x() * firstVertex.y();
         }
         return twice / 2.0;
     }
