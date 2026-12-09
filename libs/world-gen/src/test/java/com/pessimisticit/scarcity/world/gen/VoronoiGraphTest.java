@@ -107,7 +107,7 @@ class VoronoiGraphTest {
     private static double spread(VoronoiGraph graph) {
         double[] areas = IntStream.range(0, graph.size()).mapToDouble(cellIndex -> area(graph.polygon(cellIndex))).toArray();
         double mean = Arrays.stream(areas).average().orElseThrow();
-        return Math.sqrt(Arrays.stream(areas).map(area -> (area - mean) * (area - mean)).average().orElseThrow());
+        return Math.sqrt(Arrays.stream(areas).map(cellArea -> (cellArea - mean) * (cellArea - mean)).average().orElseThrow());
     }
 
     static double area(List<Position> polygon) {
