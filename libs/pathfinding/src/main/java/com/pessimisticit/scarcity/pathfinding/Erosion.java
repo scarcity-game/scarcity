@@ -53,9 +53,9 @@ final class Erosion {
     Opening opening(int from, int link) {
         Set<Integer> near = near(from, graph.to[link]);
         for (double clearance : clearances) {
-            Opening opening = opening(link, near, clearance);
-            if (opening != null) {
-                return opening;
+            Opening candidate = opening(link, near, clearance);
+            if (candidate != null) {
+                return candidate;
             }
         }
         // Not even that clear anywhere: the search let it through on its width, so the middle.
