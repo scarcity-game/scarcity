@@ -54,8 +54,8 @@ public class ResourceModelAutoConfiguration {
             if (props.getUrl() != null) {
                 return DriverManager.getConnection(props.getUrl(), props.getUsername(), props.getPassword());
             }
-            if (dataSource instanceof HikariDataSource h) {
-                return DriverManager.getConnection(h.getJdbcUrl(), h.getUsername(), h.getPassword());
+            if (dataSource instanceof HikariDataSource hds) {
+                return DriverManager.getConnection(hds.getJdbcUrl(), hds.getUsername(), hds.getPassword());
             }
             return dataSource.getConnection();
         };
