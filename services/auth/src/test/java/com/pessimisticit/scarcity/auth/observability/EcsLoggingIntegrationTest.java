@@ -80,10 +80,10 @@ class EcsLoggingIntegrationTest {
         int from = output.getAll().length();
         String traceId = randomTraceId();
         String marker = UUID.randomUUID().toString();
-        HttpResponse<String> r = send(HttpRequest.newBuilder(
+        HttpResponse<String> response = send(HttpRequest.newBuilder(
                 URI.create("http://localhost:" + port + "/api/auth/.well-known/jwks.json?probe=" + marker))
                 .header("traceparent", traceparent(traceId, randomSpanId())).GET());
-        assertThat(r.statusCode()).isEqualTo(200);
+        assertThat(response.statusCode()).isEqualTo(200);
         SpanData server = awaitSpans(tracerProvider, exporter, all -> all.stream()
                 .anyMatch(s -> s.getTraceId().equals(traceId) && s.getKind() == SpanKind.SERVER)).stream()
                 .filter(s -> s.getTraceId().equals(traceId)).findFirst().orElseThrow();
@@ -159,13 +159,13 @@ class EcsLoggingIntegrationTest {
                 new Call("/api/auth/login", malformed, SECRET_PASSWORD, 401, randomTraceId()),
                 new Call("/api/auth/login", username, tooLong, 401, randomTraceId()));
         String userId = null;
-        for (Call c : calls) {
-            HttpResponse<String> r = post(c.path(),
-                    json.writeValueAsString(Map.of("username", c.username(), "password", c.password())),
-                    traceparent(c.traceId(), randomSpanId()));
-            assertThat(r.statusCode()).as("%s %s: %s", c.path(), c.username(), r.body()).isEqualTo(c.status());
-            if (c.status() == 201) {
-                userId = json.readTree(r.body()).get("id").asText();
+        for (Call call : calls) {
+            HttpResponse<String> response = post(call.path(),
+                    json.writeValueAsString(Map.of("username", call.username(), "password", call.password())),
+                    traceparent(call.traceId(), randomSpanId()));
+            assertThat(response.statusCode()).as("%s %s: %s", call.path(), call.username(), response.body()).isEqualTo(call.status());
+            if (call.status() == 201) {
+                userId = json.readTree(response.body()).get("id").asText();
             }
         }
         // Server spans end after the response; wait for all of them so every line was written.
@@ -177,13 +177,13 @@ class EcsLoggingIntegrationTest {
                 .filter(l -> AUDIT_LOGGER.equals(l.at("/log/logger").asText())).toList();
         JsonNode[] lineOf = new JsonNode[calls.size()];
         for (int i = 0; i < calls.size(); i++) {
-            Call c = calls.get(i);
-            List<JsonNode> mine = audit.stream().filter(l -> c.traceId().equals(l.path("traceId").asText(null))).toList();
-            assertThat(mine).as("audit lines for %s %s in\n%s", c.path(), c.username(), audit).hasSize(1);
+            Call call = calls.get(i);
+            List<JsonNode> mine = audit.stream().filter(l -> call.traceId().equals(l.path("traceId").asText(null))).toList();
+            assertThat(mine).as("audit lines for %s %s in\n%s", call.path(), call.username(), audit).hasSize(1);
             JsonNode line = mine.getFirst();
             lineOf[i] = line;
             SpanData server = spans.stream()
-                    .filter(s -> s.getTraceId().equals(c.traceId()) && s.getKind() == SpanKind.SERVER)
+                    .filter(s -> s.getTraceId().equals(call.traceId()) && s.getKind() == SpanKind.SERVER)
                     .findFirst().orElseThrow();
             assertThat(line.get("traceId").isTextual()).isTrue();
             assertThat(line.get("spanId").asText()).isEqualTo(server.getSpanId());
@@ -194,7 +194,7 @@ class EcsLoggingIntegrationTest {
             assertThat(line.at("/service/name").asText()).isEqualTo("auth");
             // Key-value pairs with dotted keys are nested ECS objects, not flat "event.action" keys.
             assertThat(line.has("event.action")).isFalse();
-            assertThat(line.at("/event/action").asText()).isEqualTo(c.path().endsWith("register") ? "register" : "login");
+            assertThat(line.at("/event/action").asText()).isEqualTo(call.path().endsWith("register") ? "register" : "login");
             String text = line.toString();
             assertThat(text).doesNotContain(SECRET_PASSWORD).doesNotContain(tooLong);
         }
@@ -258,13 +258,13 @@ class EcsLoggingIntegrationTest {
     }
 
     private HttpResponse<String> post(String path, String body, String traceparent) throws Exception {
-        HttpRequest.Builder b = HttpRequest.newBuilder(URI.create("http://localhost:" + port + path))
+        HttpRequest.Builder builder = HttpRequest.newBuilder(URI.create("http://localhost:" + port + path))
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(body));
         if (traceparent != null) {
-            b.header("traceparent", traceparent);
+            builder.header("traceparent", traceparent);
         }
-        return send(b);
+        return send(builder);
     }
 
     private HttpResponse<String> send(HttpRequest.Builder b) throws Exception {
