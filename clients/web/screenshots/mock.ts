@@ -25,8 +25,12 @@ interface Reply {
   body: unknown;
 }
 
-const page = (items: unknown[]): Reply => ({ status: 200, body: { items, page: 0, size: 200, total: items.length } });
-const ok = (body: unknown): Reply => ({ status: 200, body });
+function page(items: unknown[]): Reply {
+  return { status: 200, body: { items, page: 0, size: 200, total: items.length } };
+}
+function ok(body: unknown): Reply {
+  return { status: 200, body };
+}
 
 function logReply(params: URLSearchParams): Reply {
   const after = Number(params.get('after') ?? 0);
@@ -60,7 +64,9 @@ function listed<T extends Held>({ children, ...rest }: T): Omit<T, 'children'> &
   return { ...rest, childCounts };
 }
 
-const listedPage = (items: Held[]): Reply => ok({ items: items.map(listed), page: 0, size: 50, total: items.length });
+function listedPage(items: Held[]): Reply {
+  return ok({ items: items.map(listed), page: 0, size: 50, total: items.length });
+}
 
 /** The game's areas: the first is active too, so "Active" shows two of five. */
 function areaList(params: URLSearchParams): Reply {
