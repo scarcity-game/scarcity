@@ -63,7 +63,7 @@ final class VisibilityGraph {
     private record Search(double[] cost, int[] previous, boolean[] closed, PriorityQueue<double[]> open) {
     }
 
-    /** Lowers the cost of every node a clear leg from {@code u} reaches more cheaply; node 1 is the target. */
+    /** Lowers the cost of every node a clear leg from {@code fromNode} reaches more cheaply; node 1 is the target. */
     private void relax(int fromNode, List<Position> nodes, Search s, boolean last) {
         Position to = nodes.get(1);
         for (int toNode = 1; toNode < nodes.size(); toNode++) {
