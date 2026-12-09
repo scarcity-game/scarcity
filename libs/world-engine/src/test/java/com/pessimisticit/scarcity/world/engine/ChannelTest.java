@@ -27,12 +27,12 @@ class ChannelTest {
         return Room.walled(10.0).put(PILLAR, Room.pillar()).put(ORBITER, Room.orbiter());
     }
 
-    private static <T extends LogEntry> List<T> of(AdvanceResult r, Class<T> type, String resource) {
-        return Entries.of(r.log(), type, resource);
+    private static <T extends LogEntry> List<T> of(AdvanceResult result, Class<T> type, String resource) {
+        return Entries.of(result.log(), type, resource);
     }
 
-    private static Position at(LogEntry e) {
-        return ((Entity) e.changes().getFirst().state()).position();
+    private static Position at(LogEntry entry) {
+        return ((Entity) entry.changes().getFirst().state()).position();
     }
 
     @Test
@@ -54,12 +54,12 @@ class ChannelTest {
         assertThat(progress).extracting(ChannelTest::at).containsExactly(
                 new Position(8.0, 4.5), new Position(8.0, 5.0), new Position(8.0, 5.5));
         ActionStartEntry start = of(r, ActionStartEntry.class, ORBITER).getFirst();
-        assertThat(progress).allMatch(e -> e.cause() == start.seq() && e.root() == start.root());
+        assertThat(progress).allMatch(progressEntry -> progressEntry.cause() == start.seq() && progressEntry.root() == start.root());
         assertThat(progress.get(1).result()).isEqualTo(Room.object("""
                 {"from":{"x":8.0,"y":4.5},"at":{"x":8.0,"y":5.0},"distance":0.5}"""));
         assertThat(of(r, ActionEndEntry.class, ORBITER).getFirst().time()).isEqualTo(14.0);
         assertThat(store.state(ORBITER).position()).isEqualTo(new Position(8.0, 6.0));
-        assertThat(r.writes().stream().filter(w -> w.id().equals(ORBITER))).hasSize(1);
+        assertThat(r.writes().stream().filter(write -> write.id().equals(ORBITER))).hasSize(1);
     }
 
     private static final String MOB = """
@@ -116,9 +116,9 @@ class ChannelTest {
         assertThat(contact.time()).isCloseTo(10.0 + 5.0 / 3.0, within(1e-9));
         assertThat(contact.resource()).as("the lower id of the pair").isEqualTo(ORBITER);
         assertThat(of(r, ActionInterruptedEntry.class, ORBITER)).singleElement()
-                .satisfies(e -> assertThat(e.cause()).isEqualTo(contact.seq()));
+                .satisfies(entry -> assertThat(entry.cause()).isEqualTo(contact.seq()));
         assertThat(of(r, ActionInterruptedEntry.class, BLOCKER)).singleElement()
-                .satisfies(e -> assertThat(e.cause()).isEqualTo(contact.seq()));
+                .satisfies(entry -> assertThat(entry.cause()).isEqualTo(contact.seq()));
         double gap = store.state(BLOCKER).position().y() - store.state(ORBITER).position().y();
         assertThat(gap).as("their edges touch").isCloseTo(0.5, within(1e-9));
     }
