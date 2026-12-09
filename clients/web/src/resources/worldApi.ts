@@ -14,7 +14,9 @@ interface Page<T> {
 const BASE = '/api/world/resources';
 
 // Resource ids contain ':' ("area:7f3c..."); encode the path segment.
-export const resourcePath = (id: string): string => `${BASE}/${encodeURIComponent(id)}`;
+export function resourcePath(id: string): string {
+  return `${BASE}/${encodeURIComponent(id)}`;
+}
 
 /** First page (default size 50) of the resources of a type. */
 export async function listResources(
