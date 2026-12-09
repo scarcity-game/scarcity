@@ -678,11 +678,6 @@
       "count": 1
     }
   },
-  "src/resources/worldApi.ts": {
-    "func-style": {
-      "count": 1
-    }
-  },
   "src/sprites/Sprite.test.tsx": {
     "id-length": {
       "count": 9
