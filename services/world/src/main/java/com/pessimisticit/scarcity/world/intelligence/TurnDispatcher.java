@@ -60,10 +60,10 @@ class TurnDispatcher implements SmartLifecycle {
         this.polling = new AtomicBoolean();
         this.waiting = new AtomicReference<>(Map.of());
         for (String principal : intelligenceProperties.services().keySet()) {
-            Gauge.builder("world.turns.waiting", waiting, waitingMap -> turns(waitingMap.get(), principal))
+            Gauge.builder("world.turns.waiting", waiting, waitingRef -> turns(waitingRef.get(), principal))
                     .description("turns owed to an intelligence service").tag("principal", principal)
                     .register(meters);
-            Gauge.builder("world.turns.oldest", waiting, waitingMap -> oldestSeconds(waitingMap.get(), principal))
+            Gauge.builder("world.turns.oldest", waiting, waitingRef -> oldestSeconds(waitingRef.get(), principal))
                     .description("seconds the oldest turn owed to an intelligence service has waited")
                     .baseUnit("seconds").tag("principal", principal).register(meters);
         }
