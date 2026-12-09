@@ -44,9 +44,9 @@ function DurationSelect({
     <label>
       Wait for{' '}
       <select value={duration} onChange={(event) => onChange(Number(event.target.value))}>
-        {WAIT_DURATIONS.map((duration) => (
-          <option key={duration} value={duration}>
-            {formatQuantity(duration, 'time')}
+        {WAIT_DURATIONS.map((seconds) => (
+          <option key={seconds} value={seconds}>
+            {formatQuantity(seconds, 'time')}
           </option>
         ))}
       </select>
