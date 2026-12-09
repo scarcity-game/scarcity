@@ -94,15 +94,15 @@ export class ReplayPlayer {
     this.commit();
   }
 
-  setSpeed(s: Speed): void {
+  setSpeed(speed: Speed): void {
     if (this.playing) this.step();
-    this.speed = s;
+    this.speed = speed;
     this.commit();
   }
 
-  /** The scrubber: move the playback clock to `t` (clamped to the range). */
-  seekTime(t: number): void {
-    this.moveTo(t);
+  /** The scrubber: move the playback clock to `time` (clamped to the range). */
+  seekTime(time: number): void {
+    this.moveTo(time);
     this.lastNow = this.now();
     this.commit();
   }
@@ -149,9 +149,9 @@ export class ReplayPlayer {
     this.stopTimer();
   }
 
-  private moveTo(t: number): void {
+  private moveTo(time: number): void {
     const { replay } = this;
-    this.gameTime = Math.max(replay.snapshot.time, Math.min(t, replay.endTime));
+    this.gameTime = Math.max(replay.snapshot.time, Math.min(time, replay.endTime));
     replay.seekTime(this.gameTime);
   }
 
