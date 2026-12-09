@@ -13,15 +13,23 @@ final class Clearance {
 
     private Clearance() {
     }
-    /** A mutable wrapper for a single double value. */
-    private static class DoubleBox {
-        private double value;
-        DoubleBox(double value) { this.value = value; }
-        double value() { return value; }
-        void update(double v) { if (v < value) value = v; }
+
+    /** The least of the distances offered to it, from infinity down; unlike a bare double it can be updated from inside a lambda. */
+    private static final class RunningMinimum {
+        private double least;
+
+        RunningMinimum() {
+            least = Double.POSITIVE_INFINITY;
+        }
+
+        double least() {
+            return least;
+        }
+
+        void offer(double distance) {
+            least = Math.min(least, distance);
+        }
     }
-
-
 
     /** Per cell, the distance from its centroid to the nearest wall cell; infinite for rock and when there is no wall. */
     static double[] of(CellGraph graph, BitSet open) {
@@ -72,10 +80,10 @@ final class Clearance {
     static double nearest(Position p, PolygonGrid walls) {
         double reach = 1.0;
         while (true) {
-            DoubleBox best = new DoubleBox(Double.POSITIVE_INFINITY);
-            walls.near(p.x(), p.y(), p.x(), p.y(), reach, i -> best.update(toWall(p, walls.polygon(i))));
-            if (best.value <= reach || reach > walls.span()) {
-                return best.value;
+            RunningMinimum minimum = new RunningMinimum();
+            walls.near(p.x(), p.y(), p.x(), p.y(), reach, i -> minimum.offer(toWall(p, walls.polygon(i))));
+            if (minimum.least() <= reach || reach > walls.span()) {
+                return minimum.least();
             }
             reach *= 2;
         }
