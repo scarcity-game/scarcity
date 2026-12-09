@@ -382,11 +382,6 @@
       "count": 4
     }
   },
-  "src/replay/replay.ts": {
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "src/resources/cache.test.ts": {
     "id-denylist": {
       "count": 1
