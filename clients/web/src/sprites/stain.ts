@@ -37,7 +37,9 @@ export function stainOf(entity: Resource, manifest: SpriteManifest, wallTurn?: n
   const splats = manifest.categories[manifest.stains.category]?.states.splat;
   if (stage === undefined || splats === undefined) return undefined;
   const hash = scrambled(phaseOf(entity.id, 0x7fffffff));
-  const pick = (shift: number, span: number) => Math.floor(hash / 2 ** shift) % span;
+  function pick(shift: number, span: number): number {
+    return Math.floor(hash / 2 ** shift) % span;
+  }
   const size = (0.8 + pick(4, 41) / 100) * (typeof entity.radius === 'number' ? entity.radius : 0.1) / SPLAT_POOL;
   const stretch = 1 + pick(10, 51) / 100;
   const mirror = pick(16, 2) === 0 ? 1 : -1;
