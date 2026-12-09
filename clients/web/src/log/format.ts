@@ -13,7 +13,7 @@ export function fmtValue(value: unknown): string {
   if (typeof value === 'number') return formatNumber(value)
   if (isLiteral(value)) return String(value)
   if (isRange(value)) return `[${formatNumber(value.min)}, ${formatNumber(value.max)})`
-  if (Array.isArray(value)) return `[${value.map(fmtValue).join(', ')}]`
+  if (Array.isArray(value)) return `[${value.map((entity) => fmtValue(entity)).join(', ')}]`
   return compactJson(value)
 }
 
