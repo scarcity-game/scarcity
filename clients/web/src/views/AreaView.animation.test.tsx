@@ -34,16 +34,18 @@ const pillar = {
   children: [],
   ...{ entityKind: 'fixed', name: 'pillar', position: { x: 5, y: 4 } },
 };
-const orbiter = (version: number, x: number, y: number) => ({
-  id: ORBITER,
-  resourceKind: 'entity',
-  version,
-  children: [],
-  ...{ entityKind: 'mob', name: 'orbiter', position: { x, y } },
-});
-
-const page = (items: unknown[]) => json(200, { items, page: 0, size: 200, total: items.length });
-
+function orbiter(version: number, x: number, y: number) {
+  return {
+    id: ORBITER,
+    resourceKind: 'entity',
+    version,
+    children: [],
+    ...{ entityKind: 'mob', name: 'orbiter', position: { x, y } },
+  };
+}
+function page(items: unknown[]) {
+  return json(200, { items, page: 0, size: 200, total: items.length });
+}
 beforeEach(() => {
   StubWebSocket.reset();
   vi.stubGlobal('WebSocket', StubWebSocket);
@@ -52,27 +54,31 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 
-const logEntry = (seq: number, extra: Record<string, unknown> = {}) => ({
-  seq,
-  area: AREA,
-  time: 1042 + seq,
-  kind: 'action-start',
-  cause: null,
-  root: seq,
-  resource: ORBITER,
-  actionInProgress: { type: 'throw', seq },
-  draws: [],
-  changes: [],
-  ...extra,
-});
-const logPage = (entries: unknown[]) =>
-  json(200, {
+function logEntry(seq: number, extra: Record<string, unknown> = {}) {
+  return {
+    seq,
+    area: AREA,
+    time: 1042 + seq,
+    kind: 'action-start',
+    cause: null,
+    root: seq,
+    resource: ORBITER,
+    actionInProgress: { type: 'throw', seq },
+    draws: [],
+    changes: [],
+    ...extra,
+  };
+}
+function logPage(entries: unknown[]) {
+  return json(200, {
     entries,
     first: entries.length ? 1 : null,
     last: entries.length ? (entries[entries.length - 1] as { seq: number }).seq : null,
   });
-const LOG_PATH = (after: number) => `GET /api/world/log?area=${enc(AREA)}&after=${after}&limit=500`;
-
+}
+function LOG_PATH(after: number) {
+  return `GET /api/world/log?area=${enc(AREA)}&after=${after}&limit=500`;
+}
 function mockWorld(extra: Record<string, (() => Response) | Array<() => Response>> = {}) {
   return mockApi({
     [LOG_PATH(0)]: () => logPage([]),
@@ -139,8 +145,10 @@ async function openLiveView() {
     [LOG_PATH(1)]: [() => logPage([]), () => logPage(newEntries)],
   });
   const { container } = renderAt(AREA_PATH);
-  const mark = () => container.querySelector(`[data-entity-id="${ORBITER}"] circle`);
-  await waitFor(() => expect(mark()).toHaveAttribute('cx', '8'));
+  function mark(container: HTMLElement) {
+    return container.querySelector(`[data-entity-id="${ORBITER}"] circle`);
+  }
+  await waitFor(() => expect(mark(container)).toHaveAttribute('cx', '8'));
   const ws = StubWebSocket.last;
   act(() => ws.open());
   act(() => ws.receive({ type: 'ready', user: ALICE.id, username: 'alice' }));
@@ -149,10 +157,10 @@ async function openLiveView() {
 }
 
 /** Every x the room draws for the orbiter, from now until `stop()`. */
-function recordOrbiterX(container: HTMLElement, mark: () => Element | null) {
+function recordOrbiterX(container: HTMLElement, mark: (container: HTMLElement) => Element | null) {
   const seen: number[] = [];
   const observer = new MutationObserver(() => {
-    const cx = mark()?.getAttribute('cx');
+    const cx = mark(container)?.getAttribute('cx');
     if (cx != null) seen.push(Number(cx));
   });
   observer.observe(container, { attributes: true, subtree: true, childList: true });
@@ -188,10 +196,10 @@ describe('area view animates an advance', () => {
     expect(screen.getByRole('timer')).toHaveTextContent('game time 17:23');
 
     // The orbiter ends at its end state ...
-    await waitFor(() => expect(mark()).toHaveAttribute('cx', '4'), { timeout: 2000 });
+    await waitFor(() => expect(mark(container)).toHaveAttribute('cx', '4'), { timeout: 2000 });
     await new Promise((r) => setTimeout(r, 100));
     recording.stop();
-    expect(mark()).toHaveAttribute('cx', '4');
+    expect(mark(container)).toHaveAttribute('cx', '4');
     // ... after having been drawn on the way, never past either end.
     expect(recording.seen.some((cx) => cx > 4 && cx < 8)).toBe(true);
     expect(Math.min(...recording.seen)).toBeGreaterThanOrEqual(4);
@@ -210,18 +218,20 @@ describe('area view animates an advance', () => {
       [LOG_PATH(4)]: () => logPage([]),
     });
     const { container } = renderAt(AREA_PATH);
-    const mark = () => container.querySelector(`[data-entity-id="${ORBITER}"] circle`);
+    function mark(container: HTMLElement) {
+      return container.querySelector(`[data-entity-id="${ORBITER}"] circle`);
+    }
     await waitFor(() => expect(container.querySelector('[data-seq="4"]')).not.toBeNull());
-    expect(mark()).toHaveAttribute('cx', '8');
+    expect(mark(container)).toHaveAttribute('cx', '8');
     expect(container.querySelector('[data-acting]')).toBeNull();
   });
 
   it('draws no ring on the map while a log entry plays', async () => {
     const { container, ws, mark } = await openLiveView();
     receiveAdvance(ws);
-    await waitFor(() => expect(mark()).not.toHaveAttribute('cx', '8'), { timeout: 2000 });
+    await waitFor(() => expect(mark(container)).not.toHaveAttribute('cx', '8'), { timeout: 2000 });
     expect(container.querySelector('.acting-ring')).toBeNull();
     expect(container.querySelector('[data-acting]')).toBeNull();
-    await waitFor(() => expect(mark()).toHaveAttribute('cx', '4'), { timeout: 2000 });
+    await waitFor(() => expect(mark(container)).toHaveAttribute('cx', '4'), { timeout: 2000 });
   });
 });
