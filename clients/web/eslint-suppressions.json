@@ -32,11 +32,6 @@
       "count": 2
     }
   },
-  "screenshots/scenes.ts": {
-    "id-length": {
-      "count": 8
-    }
-  },
   "src/api/client.ts": {
     "id-denylist": {
       "count": 2

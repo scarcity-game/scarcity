@@ -378,9 +378,9 @@ export const scenes: Scene[] = [
     name: 'preferences',
     path: `${ARENA_BASE}00`,
     title: 'Arena',
-    show: async (p) => {
-      await p.getByRole('button', { name: 'Preferences' }).click();
-      await p.getByRole('checkbox', { name: 'Show floor cells' }).check();
+    show: async (page) => {
+      await page.getByRole('button', { name: 'Preferences' }).click();
+      await page.getByRole('checkbox', { name: 'Show floor cells' }).check();
     },
   },
   { name: 'wait-your-turn', path: `${ARENA_BASE}00`, title: 'Arena', show: waitForWait },
@@ -395,43 +395,43 @@ export const scenes: Scene[] = [
     name: 'inventory',
     path: `${ARENA_BASE}00`,
     title: 'Arena',
-    show: (p) => openPanel(p, 'Inventory'),
+    show: (page) => openPanel(page, 'Inventory'),
   },
   {
     name: 'equipment',
     path: `${ARENA_BASE}00`,
     title: 'Arena',
-    show: (p) => openPanel(p, 'Equipment'),
+    show: (page) => openPanel(page, 'Equipment'),
   },
   {
     name: 'move-mode',
     path: `${ARENA_BASE}00`,
     title: 'Arena',
-    show: (p) => moveHover(p, 2.5, 1.5),
+    show: (page) => moveHover(page, 2.5, 1.5),
   },
   {
     name: 'move-pulled-back',
     path: `${ARENA_BASE}00`,
     title: 'Arena',
-    show: (p) => moveHover(p, 7, -4),
+    show: (page) => moveHover(page, 7, -4),
   },
   {
     name: 'move-not-your-turn',
     path: `${ARENA_BASE}10`,
     title: 'Arena (mouse to act)',
-    show: (p) => p.getByRole('button', { name: 'Move', exact: true }).click(),
+    show: (page) => page.getByRole('button', { name: 'Move', exact: true }).click(),
   },
   {
     name: 'arena-zoomed',
     path: `${ARENA_BASE}00`,
     title: 'Arena',
-    show: (p) => zoomArena(p, false),
+    show: (page) => zoomArena(page, false),
   },
   {
     name: 'arena-recentred',
     path: `${ARENA_BASE}00`,
     title: 'Arena',
-    show: (p) => zoomArena(p, true),
+    show: (page) => zoomArena(page, true),
   },
   { name: 'dive', path: DIVE_PATH, title: 'Dive level 2', show: async () => {} },
   { name: 'following', show: follow },
