@@ -26,9 +26,9 @@ export function anchorOf(mark: Element, map: Element): Anchor {
 /** Esc clears the selection. */
 function useEscapeClears(select: (id: string | null) => void) {
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
+    function onKey(e: KeyboardEvent) {
       if (e.key === 'Escape') select(null);
-    };
+    }
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
   }, [select]);
@@ -43,9 +43,9 @@ export function useSelection(map: () => Element | null): Selection {
   const [hover, setHover] = useState<Selection['hover']>(null);
   const select = useCallback((id: string | null) => setSelectedId(id), []);
   useEscapeClears(select);
-  const onHover = (id: string | null, mark: Element | null) => {
+  function onHover(id: string | null, mark: Element | null) {
     const container = map();
     setHover(id !== null && mark && container ? { id, anchor: anchorOf(mark, container) } : null);
-  };
+  }
   return { selectedId, select, hover, onHover };
 }
