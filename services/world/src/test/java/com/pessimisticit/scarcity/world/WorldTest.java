@@ -149,8 +149,8 @@ public abstract class WorldTest {
         return http.send(b.build(), HttpResponse.BodyHandlers.ofString());
     }
 
-    protected HttpResponse<String> get(int port, String path, String token, String... headers) throws Exception {
-        HttpRequest.Builder b = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + path));
+    protected HttpResponse<String> get(int serverPort, String path, String token, String... headers) throws Exception {
+        HttpRequest.Builder b = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + serverPort + path));
         if (token != null) {
             b.header("Authorization", "Bearer " + token);
         }
