@@ -48,26 +48,26 @@ public class TurnFeed {
         this.json = json;
     }
 
-    /** {@code c} subscribes to the feed (idempotent): {@code subscribed}, then the areas it is up in. */
-    void subscribe(Client c) {
-        feeds.add(c);
-        c.send(frame("subscribed"));
-        joins.execute(() -> joinAll(c));
+    /** {@code client} subscribes to the feed (idempotent): {@code subscribed}, then the areas it is up in. */
+    void subscribe(Client client) {
+        feeds.add(client);
+        client.send(frame("subscribed"));
+        joins.execute(() -> joinAll(client));
     }
 
-    /** {@code c} leaves the feed and every area it joined through it. */
-    void unsubscribe(Client c) {
-        feeds.remove(c);
-        for (String area : List.copyOf(c.fedAreas)) {
-            c.fedAreas.remove(area);
-            areaRegistry.unsubscribe(c, area);
+    /** {@code client} leaves the feed and every area it joined through it. */
+    void unsubscribe(Client client) {
+        feeds.remove(client);
+        for (String area : List.copyOf(client.fedAreas)) {
+            client.fedAreas.remove(area);
+            areaRegistry.unsubscribe(client, area);
         }
-        c.send(frame("unsubscribed"));
+        client.send(frame("unsubscribed"));
     }
 
     /** The socket closed; the registry drops its areas. */
-    void remove(Client c) {
-        feeds.remove(c);
+    void remove(Client client) {
+        feeds.remove(client);
     }
 
     /**
@@ -86,75 +86,75 @@ public class TurnFeed {
         if (controller == null) {
             return;
         }
-        for (Client c : feeds) {
-            if (!c.areas.contains(notice.area()) && TurnFrames.controls(controller, c)) {
-                joins.execute(() -> join(c, notice.area()));
+        for (Client client : feeds) {
+            if (!client.areas.contains(notice.area()) && TurnFrames.controls(controller, client)) {
+                joins.execute(() -> join(client, notice.area()));
             }
         }
     }
 
     /** Queues, for each feed not in {@code area}, a read of the area and a join if it is up there. */
     private void readAndJoin(String area) {
-        for (Client c : feeds) {
-            if (!c.areas.contains(area)) {
-                joins.execute(() -> joinIfUp(c, area));
+        for (Client client : feeds) {
+            if (!client.areas.contains(area)) {
+                joins.execute(() -> joinIfUp(client, area));
             }
         }
     }
 
-    /** Reads {@code area} with {@code c}'s token and joins {@code c} to it if {@code c} controls its active entity. */
-    private void joinIfUp(Client c, String area) {
-        if (!c.isOpen() || !feeds.contains(c) || c.areas.contains(area)) {
+    /** Reads {@code area} with {@code client}'s token and joins {@code client} to it if {@code client} controls its active entity. */
+    private void joinIfUp(Client client, String area) {
+        if (!client.isOpen() || !feeds.contains(client) || client.areas.contains(area)) {
             return;
         }
         JsonNode up;
         try {
-            up = worldClient.area(area, c.token).get("activeEntity");
+            up = worldClient.area(area, client.token).get("activeEntity");
         } catch (RuntimeException e) {
-            LOG.warn("turn feed of {}: could not read {}: {}", c.id(), area, e.toString());
+            LOG.warn("turn feed of {}: could not read {}: {}", client.id(), area, e.toString());
             return;
         }
-        if (up != null && up.isObject() && TurnFrames.controls(up.path("controller"), c)) {
-            join(c, area);
+        if (up != null && up.isObject() && TurnFrames.controls(up.path("controller"), client)) {
+            join(client, area);
         }
     }
 
-    private void joinAll(Client c) {
+    private void joinAll(Client client) {
         List<JsonNode> areas;
         try {
-            areas = worldClient.playableAreas(c.token);
+            areas = worldClient.playableAreas(client.token);
         } catch (RuntimeException e) {
-            LOG.warn("turn feed of {}: could not list the areas: {}", c.id(), e.toString());
-            error(c, "could not list areas");
+            LOG.warn("turn feed of {}: could not list the areas: {}", client.id(), e.toString());
+            error(client, "could not list areas");
             return;
         }
         for (JsonNode area : areas) {
             JsonNode up = area.get("activeEntity");
-            if (up != null && up.isObject() && TurnFrames.controls(up.path("controller"), c)) {
-                join(c, area.path("id").asText());
+            if (up != null && up.isObject() && TurnFrames.controls(up.path("controller"), client)) {
+                join(client, area.path("id").asText());
             }
         }
     }
 
-    private void join(Client c, String area) {
-        if (!c.isOpen() || !feeds.contains(c) || c.areas.contains(area)) {
+    private void join(Client client, String area) {
+        if (!client.isOpen() || !feeds.contains(client) || client.areas.contains(area)) {
             return;
         }
         try {
-            c.fedAreas.add(area);
-            areaRegistry.subscribe(c, area);
+            client.fedAreas.add(area);
+            areaRegistry.subscribe(client, area);
         } catch (RuntimeException e) {
-            c.fedAreas.remove(area);
-            LOG.warn("turn feed of {}: could not join {}: {}", c.id(), area, e.toString());
-            error(c, "could not load area " + area);
+            client.fedAreas.remove(area);
+            LOG.warn("turn feed of {}: could not join {}: {}", client.id(), area, e.toString());
+            error(client, "could not load area " + area);
         }
     }
 
-    private void error(Client c, String message) {
+    private void error(Client client, String message) {
         ObjectNode out = json.createObjectNode();
         out.put("type", "error");
         out.put("message", message);
-        c.send(new TextMessage(out.toString()));
+        client.send(new TextMessage(out.toString()));
     }
 
     private TextMessage frame(String type) {
