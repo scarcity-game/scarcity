@@ -251,8 +251,9 @@ describe('document load spans', () => {
   it('replace the page path with the route pattern and cut /api resource paths', async () => {
     const tracing = startTracing();
     const tracer = tracing.provider.getTracer('@opentelemetry/instrumentation-document-load');
-    const emit = (name: string, url: string) =>
+function emit(name: string, url: string) {
       tracer.startSpan(name, { attributes: { 'url.full': url } }, ROOT_CONTEXT).end();
+    }
 
     emit('documentLoad', `${ORIGIN}/profile/alice-secret?next=%2Fplay`);
     emit('documentFetch', `${ORIGIN}/play?token=abc`);
@@ -304,10 +305,10 @@ describe('OTLP export', () => {
     const tracing = startTracing({}); // the real BatchSpanProcessor + OTLP exporter
 
     await me('jwt-alice');
-    const flushedOnePost = async () => {
+async function flushedOnePost() {
       await tracing.provider.forceFlush();
       expect(api.requests.filter((r) => r.method === 'POST')).toHaveLength(1);
-    };
+    }
     await vi.waitFor(flushedOnePost, { timeout: 3000 });
     await new Promise((resolve) => setTimeout(resolve, 400));
     await tracing.provider.forceFlush();
@@ -322,8 +323,9 @@ describe('OTLP export', () => {
   });
 
   it('sends one request on a 429 with Retry-After, then pauses exports without unhandled rejections', async () => {
-    const tooMany = () =>
-      new Response('rate limited', { status: 429, headers: { 'Retry-After': '60' } });
+function tooMany() {
+      return new Response('rate limited', { status: 429, headers: { 'Retry-After': '60' } });
+    }
     const api = mockApi({ [`POST ${ORIGIN}/otlp/v1/traces`]: tooMany });
     const tracing = startTracing({});
     const tracer = tracing.provider.getTracer('test');
