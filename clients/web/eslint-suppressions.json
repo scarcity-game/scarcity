@@ -326,11 +326,6 @@
       "count": 1
     }
   },
-  "src/prefs/MessagesPreferences.tsx": {
-    "id-length": {
-      "count": 5
-    }
-  },
   "src/prefs/PreferencesPage.test.tsx": {
     "id-length": {
       "count": 2
