@@ -478,11 +478,6 @@
       "count": 1
     }
   },
-  "src/log/clientMessages.ts": {
-    "func-style": {
-      "count": 2
-    }
-  },
   "src/log/format.ts": {
     "id-length": {
       "count": 23
