@@ -147,11 +147,6 @@
       "count": 5
     }
   },
-  "src/game/animator.ts": {
-    "@typescript-eslint/prefer-readonly": {
-      "count": 1
-    }
-  },
   "src/game/control/ActionBar.tsx": {
     "id-length": {
       "count": 1

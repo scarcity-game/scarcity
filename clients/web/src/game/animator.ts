@@ -63,7 +63,7 @@ export class AreaAnimator {
   private readonly duration: () => number;
   private readonly holdMs: number;
   private readonly skipBacklog: () => boolean;
-  private listeners = new Set<() => void>();
+  private readonly listeners = new Set<() => void>();
 
   constructor(options: AnimatorOptions = {}) {
     this.duration = options.duration ?? (() => DEFAULT_ANIMATION_MS);
