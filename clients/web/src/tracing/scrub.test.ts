@@ -33,8 +33,10 @@ describe('scrubAttributes', () => {
 });
 
 describe('scrubPageUrl', () => {
+  function route(pathname: string): string {
+    return pathname === '/play' ? '/play' : '/*';
+  }
   it('replaces the path with the route pattern', () => {
-    const route = (pathname: string) => (pathname === '/play' ? '/play' : '/*');
     expect(scrubPageUrl('/play?next=x#y', route)).toBe(`${window.location.origin}/play`);
     expect(scrubPageUrl('/profile/alice', route)).toBe(`${window.location.origin}/*`);
   });
