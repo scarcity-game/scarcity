@@ -96,10 +96,10 @@ class ClearStepTest {
         assertThat(feasible).isBetween(170, 200);
     }
 
-    /** The next long of the source of {@code seed} after {@code n} headings. */
-    private static long afterHeadings(long seed, int n) {
+    /** The next long of the source of {@code seed} after {@code headings} headings. */
+    private static long afterHeadings(long seed, int headings) {
         SplittableRandom rng = new SplittableRandom(seed);
-        for (int i = 0; i < n; i++) {
+        for (int i = 0; i < headings; i++) {
             rng.nextDouble();
         }
         return rng.nextLong();
