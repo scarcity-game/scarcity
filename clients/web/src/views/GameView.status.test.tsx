@@ -4,11 +4,11 @@ import { ALICE, json, mockApi, storeTestSession } from '../test/mockApi.ts';
 import { renderAt } from '../test/renderAt.tsx';
 import { StubWebSocket } from '../test/stubWebSocket.ts';
 
-const entry = (index: number) => `00000000-0000-4000-8000-0000000000${index}`;
-const GAME = `game:${entry(31)}`;
-const AREA = `area:${entry(32)}`;
+const uuid = (suffix: number) => `00000000-0000-4000-8000-0000000000${suffix}`;
+const GAME = `game:${uuid(31)}`;
+const AREA = `area:${uuid(32)}`;
 const enc = encodeURIComponent;
-const GAME_PATH = `/games/${entry(31)}`;
+const GAME_PATH = `/games/${uuid(31)}`;
 const MINE = { sub: ALICE.id, username: ALICE.username };
 const ABANDON = `POST /api/world/games/${enc(GAME)}/abandon`;
 
