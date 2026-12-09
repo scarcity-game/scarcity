@@ -28,8 +28,8 @@ export function isArrowKey(key: string): boolean {
 
 /** The point `KEY_STEP` from `from` in the arrow's direction (up is north); null for another key. */
 export function arrowTarget(key: string, from: Point): Point | null {
-  const d = ARROW_DIRECTIONS[key];
-  return d ? { x: from.x + d.x * KEY_STEP, y: from.y + d.y * KEY_STEP } : null;
+  const dir = ARROW_DIRECTIONS[key];
+  return dir ? { x: from.x + dir.x * KEY_STEP, y: from.y + dir.y * KEY_STEP } : null;
 }
 
 /**
@@ -48,8 +48,8 @@ export function stepPreview(
   if (!(length > 0)) return null;
   const pulledBack = reach !== undefined && length > reach;
   const distance = pulledBack ? reach : length;
-  const k = distance / length;
-  const to = { x: from.x + dx * k, y: from.y + dy * k };
+  const ratio = distance / length;
+  const to = { x: from.x + dx * ratio, y: from.y + dy * ratio };
   const duration = speed !== undefined && speed > 0 ? distance / speed : Number.NaN;
   return { to, distance, duration, pulledBack };
 }
