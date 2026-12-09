@@ -70,13 +70,15 @@ const throwTree: LogEntry[] = [
   entry(106, 'effect', 104, { loggedEffect: { type: 'break' } }),
 ];
 
-const resource = (id: string, name: string): Resource => ({
-  id,
-  resourceKind: 'entity',
-  version: 1,
-  children: [],
-  name,
-});
+function resource(id: string, name: string): Resource {
+  return {
+    id,
+    resourceKind: 'entity',
+    version: 1,
+    children: [],
+    name,
+  };
+}
 const resources = new Map<string, Resource>([
   [ORBITER, resource(ORBITER, 'orbiter')],
   [PILLAR, resource(PILLAR, 'pillar')],
@@ -104,7 +106,9 @@ const interruptions: LogEntry[] = [
 describe('LogPanel interruptions', () => {
   it('shows the cause of an interruption and who was acted upon', () => {
     const { container } = render(<LogPanel entries={interruptions} resources={resources} />);
-    const text = (seq: number) => container.querySelector(`[data-seq="${seq}"]`)!.textContent;
+    function text(seq: number) {
+      return container.querySelector(`[data-seq="${seq}"]`)!.textContent;
+    }
     expect(text(201)).toContain('interrupted step at (3, 2) m by the damage effect');
     expect(text(203)).toContain('by contact with pillar');
     expect(text(205)).toContain("by contact with the area's boundary");
@@ -216,13 +220,14 @@ describe('LogPanel', () => {
   });
 
   describe('intent entries', () => {
-    const intent = (extra: Partial<LogEntry>) =>
-      entry(1, 'intent', null, {
+    function intent(extra: Partial<LogEntry>) {
+      return entry(1, 'intent', null, {
         resource: ORBITER,
         controller: { kind: 'service', principal: 'orbital' },
         actionSpec: { type: 'throw', params: {} },
         ...extra,
       });
+    }
 
     it('shows who chose what, and no draw even if one was reported', () => {
       const reported = {
