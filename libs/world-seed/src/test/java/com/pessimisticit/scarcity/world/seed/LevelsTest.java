@@ -50,7 +50,7 @@ class LevelsTest {
             assertClear(level, mouse.position(), mouse.radius(), "the mouse, seed " + seed);
             assertThat(mouse.position().distanceTo(level.up())).as("the mouse clear of the diver, seed " + seed)
                     .isGreaterThan(DIVER + mouse.radius());
-            assertThat(level.walls()).allSatisfy(w -> assertThat(w.prototype()).isEqualTo("wall"));
+            assertThat(level.walls()).allSatisfy(wall -> assertThat(wall.prototype()).isEqualTo("wall"));
         }
     }
 
@@ -176,35 +176,35 @@ class LevelsTest {
         }
     }
 
-    private static void assertClear(Levels.Level level, Position p, double radius, String what) {
+    private static void assertClear(Levels.Level level, Position position, double radius, String what) {
         for (Entity wall : level.walls()) {
-            assertThat(distance(p, wall.polygon())).as(what).isGreaterThan(radius);
+            assertThat(distance(position, wall.polygon())).as(what).isGreaterThan(radius);
         }
     }
 
     /** The area of a counter-clockwise polygon (the shoelace formula). */
-    private static double area(List<Position> v) {
+    private static double area(List<Position> vertices) {
         double twice = 0.0;
-        for (int i = 0; i < v.size(); i++) {
-            Position a = v.get(i);
-            Position b = v.get((i + 1) % v.size());
+        for (int i = 0; i < vertices.size(); i++) {
+            Position a = vertices.get(i);
+            Position b = vertices.get((i + 1) % vertices.size());
             twice += a.x() * b.y() - b.x() * a.y();
         }
         return twice / 2.0;
     }
 
-    /** From {@code p} to the convex, counter-clockwise polygon {@code v}: 0 inside it. */
-    private static double distance(Position p, List<Position> v) {
+    /** From {@code position} to the convex, counter-clockwise polygon {@code vertices}: 0 inside it. */
+    private static double distance(Position position, List<Position> vertices) {
         boolean inside = true;
         double nearest = Double.POSITIVE_INFINITY;
-        for (int i = 0; i < v.size(); i++) {
-            Position a = v.get(i);
-            Position b = v.get((i + 1) % v.size());
+        for (int i = 0; i < vertices.size(); i++) {
+            Position a = vertices.get(i);
+            Position b = vertices.get((i + 1) % vertices.size());
             double ex = b.x() - a.x();
             double ey = b.y() - a.y();
-            inside &= ex * (p.y() - a.y()) - ey * (p.x() - a.x()) >= 0.0;
-            double s = Math.clamp(((p.x() - a.x()) * ex + (p.y() - a.y()) * ey) / (ex * ex + ey * ey), 0.0, 1.0);
-            nearest = Math.min(nearest, Math.hypot(p.x() - a.x() - s * ex, p.y() - a.y() - s * ey));
+            inside &= ex * (position.y() - a.y()) - ey * (position.x() - a.x()) >= 0.0;
+            double s = Math.clamp(((position.x() - a.x()) * ex + (position.y() - a.y()) * ey) / (ex * ex + ey * ey), 0.0, 1.0);
+            nearest = Math.min(nearest, Math.hypot(position.x() - a.x() - s * ex, position.y() - a.y() - s * ey));
         }
         return inside ? 0.0 : nearest;
     }
