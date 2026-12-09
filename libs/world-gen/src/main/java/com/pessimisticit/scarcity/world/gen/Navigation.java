@@ -51,7 +51,7 @@ final class Navigation {
                 regions.add(region);
             }
         }
-        regions.sort((a, b) -> Integer.compare(b.cardinality(), a.cardinality()));
+        regions.sort((regionA, regionB) -> Integer.compare(regionB.cardinality(), regionA.cardinality()));
         return regions;
     }
 
@@ -76,12 +76,12 @@ final class Navigation {
      * Whether the line between the centroids of two adjacent cells is at least {@code need} from
      * every wall. Only walls whose boxes come within {@code need} of the line's box can be nearer.
      */
-    boolean joined(int a, int b) {
-        Position from = graph.centroid(a);
-        Position to = graph.centroid(b);
+    boolean joined(int fromCell, int toCell) {
+        Position from = graph.centroid(fromCell);
+        Position to = graph.centroid(toCell);
         boolean[] near = {false};
         walls.near(Math.min(from.x(), to.x()), Math.min(from.y(), to.y()), Math.max(from.x(), to.x()),
-                Math.max(from.y(), to.y()), need, i -> near[0] = near[0] || distance(from, to, walls.polygon(i)) < need);
+                Math.max(from.y(), to.y()), need, wallIndex -> near[0] = near[0] || distance(from, to, walls.polygon(wallIndex)) < need);
         return !near[0];
     }
 
@@ -100,15 +100,15 @@ final class Navigation {
         return best;
     }
 
-    private static boolean crosses(Position p, Position q, Position a, Position b) {
-        double d1 = cross(p, q, a);
-        double d2 = cross(p, q, b);
-        double d3 = cross(a, b, p);
-        double d4 = cross(a, b, q);
+    private static boolean crosses(Position from, Position to, Position p0, Position p1) {
+        double d1 = cross(from, to, p0);
+        double d2 = cross(from, to, p1);
+        double d3 = cross(p0, p1, from);
+        double d4 = cross(p0, p1, to);
         return ((d1 > 0) != (d2 > 0)) && ((d3 > 0) != (d4 > 0));
     }
 
-    private static double cross(Position a, Position b, Position c) {
-        return (b.x() - a.x()) * (c.y() - a.y()) - (b.y() - a.y()) * (c.x() - a.x());
+    private static double cross(Position p0, Position p1, Position p2) {
+        return (p1.x() - p0.x()) * (p2.y() - p0.y()) - (p1.y() - p0.y()) * (p2.x() - p0.x());
     }
 }
