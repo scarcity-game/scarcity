@@ -51,25 +51,25 @@ public class SemconvServerRequestObservationConvention extends DefaultServerRequ
     @Override
     public KeyValues getHighCardinalityKeyValues(ServerRequestObservationContext context) {
         HttpServletRequest request = context.getCarrier();
-        List<KeyValue> kv = new ArrayList<>();
-        kv.add(KeyValue.of("http.request.method", HttpSemconv.method(request.getMethod())));
-        addIfPresent(kv, "url.path", request.getRequestURI());
-        addIfPresent(kv, "url.scheme", request.getScheme());
-        addIfPresent(kv, "http.route", route(context));
-        addIfPresent(kv, "error.type", errorType(context));
-        addIfPresent(kv, "server.address", request.getServerName());
-        addIfPresent(kv, "network.protocol.version", HttpSemconv.protocolVersion(request.getProtocol()));
-        addIfPresent(kv, "user_agent.original", userAgent(request));
-        return KeyValues.of(kv);
+        List<KeyValue> keyValues = new ArrayList<>();
+        keyValues.add(KeyValue.of("http.request.method", HttpSemconv.method(request.getMethod())));
+        addIfPresent(keyValues, "url.path", request.getRequestURI());
+        addIfPresent(keyValues, "url.scheme", request.getScheme());
+        addIfPresent(keyValues, "http.route", route(context));
+        addIfPresent(keyValues, "error.type", errorType(context));
+        addIfPresent(keyValues, "server.address", request.getServerName());
+        addIfPresent(keyValues, "network.protocol.version", HttpSemconv.protocolVersion(request.getProtocol()));
+        addIfPresent(keyValues, "user_agent.original", userAgent(request));
+        return KeyValues.of(keyValues);
+
     }
 
-    private static void addIfPresent(List<KeyValue> kv, String key, String value) {
+    private static void addIfPresent(List<KeyValue> keyValues, String key, String value) {
         if (value != null) {
-            kv.add(KeyValue.of(key, value));
+            keyValues.add(KeyValue.of(key, value));
         }
     }
 
-    /** The {@code User-Agent}, cut to {@link #MAX_USER_AGENT_LENGTH}; null when absent or empty. */
     static String userAgent(HttpServletRequest request) {
         String userAgent = request.getHeader("User-Agent");
         if (userAgent == null || userAgent.isEmpty()) {
