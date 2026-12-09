@@ -36,9 +36,13 @@ const orbiter = {
   children: [],
   ...{ entityKind: 'mob', name: 'orbiter', position: { x: 8, y: 4 } },
 };
-const page = (items: unknown[]) => json(200, { items, page: 0, size: 200, total: items.length });
-const logPage = (entries: unknown[], first: number | null, last: number | null) =>
-  json(200, { entries, first, last });
+function page(items: unknown[]) {
+  return json(200, { items, page: 0, size: 200, total: items.length });
+}
+
+function logPage(entries: unknown[], first: number | null, last: number | null) {
+  return json(200, { entries, first, last });
+}
 
 const LOG = `GET /api/world/log?area=${enc(AREA)}`;
 
@@ -93,20 +97,23 @@ async function openArea() {
   return view;
 }
 
-const room = (container: HTMLElement, id: string) =>
-  container.querySelector(`[data-entity-id="${id}"]`);
+function room(container: HTMLElement, id: string) {
+  return container.querySelector(`[data-entity-id="${id}"]`);
+}
 
-const requestPath = (input: RequestInfo | URL) =>
-  typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+function requestPath(input: RequestInfo | URL) {
+  return typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+}
 
 /** A fetch that never answers the snapshot request, and rejects it when aborted. */
-const hangOnSnapshot = (input: RequestInfo | URL, init?: RequestInit) =>
-  new Promise<Response>((_resolve, reject) => {
+function hangOnSnapshot(input: RequestInfo | URL, init?: RequestInit) {
+  return new Promise<Response>((_resolve, reject) => {
     if (!requestPath(input).includes('kind=snapshot')) return;
     init?.signal?.addEventListener('abort', () =>
       reject(new DOMException('Aborted', 'AbortError')),
     );
   });
+}
 
 /** Presses Replay and waits for the controls. */
 async function enterReplay() {

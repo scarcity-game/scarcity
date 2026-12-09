@@ -864,9 +864,6 @@
     }
   },
   "src/views/AreaView.replay.test.tsx": {
-    "func-style": {
-      "count": 5
-    },
     "id-length": {
       "count": 2
     },
