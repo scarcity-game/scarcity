@@ -88,8 +88,9 @@ function ResetButton({
 
 function TypeRow({ type }: { type: MessageType }) {
   const [colours, set] = usePreference(colourPreference(type));
-  const change = (next: MessageColours) =>
+  function change(next: MessageColours) {
     set(next.fg === type.defaults.fg && next.bg === type.defaults.bg ? type.defaults : next);
+  }
   return (
     <li className="pref-type">
       <span className="pref-type-name">{type.label}</span>
