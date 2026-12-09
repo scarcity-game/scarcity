@@ -226,7 +226,7 @@ final class Chambers {
         Map<Position, List<Integer>> at = new HashMap<>();
         for (int cell = 0; cell < graph.size(); cell++) {
             for (Position vertex : graph.polygon(cell)) {
-                at.computeIfAbsent(vertex, chamber -> new ArrayList<>()).add(cell);
+                at.computeIfAbsent(vertex, key -> new ArrayList<>()).add(cell);
             }
         }
         List<List<Integer>> touching = new ArrayList<>();
