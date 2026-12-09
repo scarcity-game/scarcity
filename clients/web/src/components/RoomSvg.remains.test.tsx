@@ -4,15 +4,17 @@ import type { Resource } from '../resources/cache.ts';
 import { RoomSvg } from './RoomSvg.tsx';
 import { appearanceFor, drawnAs } from '../sprites/appearanceFixture.ts';
 
-const entity = (id: string, fields: Record<string, unknown>): Resource => ({
-  id,
-  resourceKind: 'entity',
-  version: 1,
-  children: [],
-  position: { x: 2, y: 2 },
-  radius: 0.25,
-  ...fields,
-});
+function entity(id: string, fields: Record<string, unknown>): Resource {
+  return {
+    id,
+    resourceKind: 'entity',
+    version: 1,
+    children: [],
+    position: { x: 2, y: 2 },
+    radius: 0.25,
+    ...fields,
+  };
+}
 
 describe('RoomSvg with a corpse', () => {
   const goblin = entity('entity:goblin', { ...drawnAs('goblin'), name: 'goblin' });
@@ -35,12 +37,13 @@ describe('RoomSvg with a corpse', () => {
 });
 
 describe('RoomSvg with stains', () => {
-  const blood = (id: string, prototype: string, fields: Record<string, unknown> = {}) =>
-    entity(id, { prototype, bloodColor: 'red', overlap: true, radius: 0.15, ...fields });
-  const order = (entities: Resource[]) => {
-    const { container } = render(<RoomSvg entities={entities} />);
-    return [...container.querySelectorAll('[data-entity-id]')].map((n) => n.getAttribute('data-entity-id'));
-  };
+function blood(id: string, prototype: string, fields: Record<string, unknown> = {}) {
+  return entity(id, { prototype, bloodColor: 'red', overlap: true, radius: 0.15, ...fields });
+}
+function order(entities: Resource[]) {
+  const { container } = render(<RoomSvg entities={entities} />);
+  return [...container.querySelectorAll('[data-entity-id]')].map((n) => n.getAttribute('data-entity-id'));
+}
 
   it('draws stains under corpses and creatures, the oldest stage lowest', () => {
     const goblin = entity('entity:goblin', { ...drawnAs('goblin') });
