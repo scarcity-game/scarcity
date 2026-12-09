@@ -55,10 +55,10 @@ function useStickToBottom(count: number) {
     const el = ref.current;
     if (el && stuck.current) el.scrollTop = el.scrollHeight;
   }, [count]);
-  const onScroll = () => {
+  function onScroll() {
     const el = ref.current;
     if (el) stuck.current = el.scrollHeight - el.scrollTop - el.clientHeight < 8;
-  };
+  }
   return { ref, onScroll };
 }
 
