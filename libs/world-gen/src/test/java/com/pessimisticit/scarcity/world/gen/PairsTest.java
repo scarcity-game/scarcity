@@ -36,7 +36,7 @@ class PairsTest {
 
     @ParameterizedTest(name = "{0} with {1}, seed {4}")
     @MethodSource("pairs")
-    void theStairsAreJoinedForThePasser(String unused1, String unused2, Tessellation tessellation,
+    void theStairsAreJoinedForThePasser(String tessellationType, String generatorType, Tessellation tessellation,
             Generator generator, long seed) {
         Chance chance = new Chance(new SplittableRandom(seed));
         CellGraph graph = tessellation.make(W, H, WorldGen.cellSize(DIVER), chance);
@@ -53,7 +53,7 @@ class PairsTest {
 
     @ParameterizedTest(name = "{0} with {1}, seed {4}")
     @MethodSource("pairs")
-    void makeIsTheTessellationThenTheGenerator(String unused1, String unused2,
+    void makeIsTheTessellationThenTheGenerator(String tessellationType, String generatorType,
             Tessellation tessellation, Generator generator, long seed) {
         Layout layout = WorldGen.make(W, H, DIVER, tessellation, generator, new SplittableRandom(seed));
         Chance chance = new Chance(new SplittableRandom(seed));
