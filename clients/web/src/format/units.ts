@@ -151,7 +151,9 @@ export function exactQuantity(value: number, quantity: Quantity): string {
 /** A point in metres, both numbers in the unit that fits the larger one: "(150, 20) cm". */
 export function formatPoint(x: number, y: number): string {
   const unit = unitFor(SCALES.length, Math.max(Math.abs(x), Math.abs(y)));
-  const part = (v: number) => formatNumber(v / unit.factor);
+  function part(v: number): string {
+    return formatNumber(v / unit.factor);
+  }
   return `(${part(x)}, ${part(y)}) ${unit.symbol}`;
 }
 
