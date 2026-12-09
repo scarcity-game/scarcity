@@ -212,7 +212,6 @@
   <suppress files="libs[\\/]world\-gen[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]gen[\\/]VoronoiGraphTest\.java$" checks="LocalVariableName"/>
   <suppress files="libs[\\/]world\-gen[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]gen[\\/]VoronoiGraphTest\.java$" checks="ParameterName"/>
   <suppress files="libs[\\/]world\-gen[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]gen[\\/]WorldGenTest\.java$" checks="LocalVariableName"/>
-  <suppress files="libs[\\/]world\-gen[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]gen[\\/]WorldGenTest\.java$" checks="ParameterName"/>
   <suppress files="libs[\\/]world\-model[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]model[\\/]Cell\.java$" checks="ParameterName"/>
   <suppress files="libs[\\/]world\-model[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]model[\\/]ConvexPolygon\.java$" checks="LocalVariableName"/>
   <suppress files="libs[\\/]world\-model[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]model[\\/]ConvexPolygon\.java$" checks="ParameterName"/>

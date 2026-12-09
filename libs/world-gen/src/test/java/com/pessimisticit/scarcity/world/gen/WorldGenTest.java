@@ -70,16 +70,16 @@ class WorldGenTest {
             for (double y = 0.05; y < 17.6; y += 0.1) {
                 Position p = new Position(x, y);
                 List<List<Position>> near = open.near(p, NEAR);
-                if (near.stream().anyMatch(c -> inside(p, c)) || near.stream().noneMatch(c -> distance(p, c) < NEAR)) {
+                if (near.stream().anyMatch(cell -> inside(p, cell)) || near.stream().noneMatch(cell -> distance(p, cell) < NEAR)) {
                     continue;
                 }
-                assertThat(walls.near(p, 0.0)).as("%s is covered", p).anyMatch(w -> inside(p, w));
+                assertThat(walls.near(p, 0.0)).as("%s is covered", p).anyMatch(wall -> inside(p, wall));
             }
         }
         // And no open cell is under a wall.
         for (List<Position> cell : layout.openCells()) {
             Position middle = centre(cell);
-            assertThat(layout.walls()).noneMatch(w -> inside(middle, w.polygon()));
+            assertThat(layout.walls()).noneMatch(wall -> inside(middle, wall.polygon()));
         }
     }
 
@@ -105,18 +105,18 @@ class WorldGenTest {
             assertThat(wall.polygon()).hasSize(4);
             assertThat(wall.polygon().get(2).x() - wall.polygon().get(0).x()).isCloseTo(cell, within(1e-9));
             assertThat(wall.polygon().get(2).y() - wall.polygon().get(0).y()).isCloseTo(cell, within(1e-9));
-            assertThat(layout.openCells()).anyMatch(c -> c.stream().anyMatch(wall.polygon()::contains));
+            assertThat(layout.openCells()).anyMatch(cList -> cList.stream().anyMatch(wall.polygon()::contains));
         }
         // #186: a level is one batch when it is made, a reload for subscribers; keep it bounded.
         assertThat(layout.walls()).hasSizeBetween(10, 400);
     }
 
     /** Whether {@code p} is in the closed convex, counter-clockwise polygon. */
-    static boolean inside(Position p, List<Position> polygon) {
+    static boolean inside(Position position, List<Position> polygon) {
         for (int i = 0; i < polygon.size(); i++) {
             Position a = polygon.get(i);
             Position b = polygon.get((i + 1) % polygon.size());
-            if ((b.x() - a.x()) * (p.y() - a.y()) - (b.y() - a.y()) * (p.x() - a.x()) < 0.0) {
+            if ((b.x() - a.x()) * (position.y() - a.y()) - (b.y() - a.y()) * (position.x() - a.x()) < 0.0) {
                 return false;
             }
         }
@@ -134,13 +134,13 @@ class WorldGenTest {
     }
 
     /** The distance from {@code p} to an axis-aligned rectangle; 0 inside it. */
-    private static double distance(Position p, List<Position> rectangle) {
+    private static double distance(Position position, List<Position> rectangle) {
         double x0 = rectangle.stream().mapToDouble(Position::x).min().orElseThrow();
         double x1 = rectangle.stream().mapToDouble(Position::x).max().orElseThrow();
         double y0 = rectangle.stream().mapToDouble(Position::y).min().orElseThrow();
         double y1 = rectangle.stream().mapToDouble(Position::y).max().orElseThrow();
-        double dx = Math.max(Math.max(x0 - p.x(), 0.0), p.x() - x1);
-        double dy = Math.max(Math.max(y0 - p.y(), 0.0), p.y() - y1);
+        double dx = Math.max(Math.max(x0 - position.x(), 0.0), position.x() - x1);
+        double dy = Math.max(Math.max(y0 - position.y(), 0.0), position.y() - y1);
         return Math.hypot(dx, dy);
     }
 }
