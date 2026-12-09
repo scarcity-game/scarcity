@@ -150,10 +150,10 @@ public class Player {
      */
     private Choice.Situation situation(TurnFrame turn, Entity self) {
         Map<String, Entity> entities = new LinkedHashMap<>();
-        world.entities(turn.area()).forEach(e -> entities.put(e.id(), e));
+        world.entities(turn.area()).forEach(entity -> entities.put(entity.id(), entity));
         entities.put(self.id(), self);
         Map<String, Cell> cells = new LinkedHashMap<>();
-        world.cells(turn.area()).forEach(c -> cells.put(c.id(), c));
+        world.cells(turn.area()).forEach(cell -> cells.put(cell.id(), cell));
         // Planning reads only the entities and cells, so the area's own state isn't read.
         AreaView view = AreaView.of(turn.area(), new Area(turn.area(), turn.since()), entities, cells);
         return new Choice.Situation(turn, self, view);
@@ -210,22 +210,22 @@ public class Player {
         }
     }
 
-    private Outcome refused(String entity, WorldStatus e) {
-        return switch (e.status()) {
+    private Outcome refused(String entity, WorldStatus refusal) {
+        return switch (refusal.status()) {
             case 409 -> {
-                LOG.debug("{} changed or is no longer up ({}); waiting for the next turn", entity, e.error());
+                LOG.debug("{} changed or is no longer up ({}); waiting for the next turn", entity, refusal.error());
                 yield Outcome.CONFLICT;
             }
             case 401, 403 -> {
-                LOG.error("world refused {} ({}): check {}'s controller", principal, e.getMessage(), entity);
+                LOG.error("world refused {} ({}): check {}'s controller", principal, refusal.getMessage(), entity);
                 yield Outcome.DENIED;
             }
             case 404 -> {
-                LOG.error("world has no {} ({})", entity, e.getMessage());
+                LOG.error("world has no {} ({})", entity, refusal.getMessage());
                 yield Outcome.NOT_FOUND;
             }
             default -> {
-                LOG.error("world answered {}", e.getMessage());
+                LOG.error("world answered {}", refusal.getMessage());
                 yield Outcome.ERROR;
             }
         };
