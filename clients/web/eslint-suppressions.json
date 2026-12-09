@@ -390,11 +390,6 @@
       "count": 1
     }
   },
-  "src/layout/layoutStore.ts": {
-    "func-style": {
-      "count": 2
-    }
-  },
   "src/layout/useNarrow.ts": {
     "func-style": {
       "count": 1
