@@ -54,9 +54,9 @@ final class Rounding {
         Position[] leave = new Position[size];
         Position[] arrive = new Position[size];
         for (int i = 0; i + 1 < size; i++) {
-            Position[] points = tangent(circles[i], circles[i + 1]);
-            leave[i] = points[0];
-            arrive[i + 1] = points[1];
+            Position[] tangentPair = tangent(circles[i], circles[i + 1]);
+            leave[i] = tangentPair[0];
+            arrive[i + 1] = tangentPair[1];
         }
         List<Position> points = new ArrayList<>();
         List<Integer> owners = new ArrayList<>();
