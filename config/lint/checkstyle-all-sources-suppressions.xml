@@ -271,7 +271,6 @@
   <suppress files="libs[\\/]world\-seed[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]seed[\\/]OrbiterMakeTest\.java$" checks="LocalVariableName"/>
   <suppress files="libs[\\/]world\-seed[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]seed[\\/]RoomsTest\.java$" checks="LocalVariableName"/>
   <suppress files="services[\\/]auth[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]auth[\\/]user[\\/]CredentialsPolicy\.java$" checks="ParameterName"/>
-  <suppress files="services[\\/]auth[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]auth[\\/]web[\\/]ApiExceptionHandler\.java$" checks="ParameterName"/>
   <suppress files="services[\\/]auth[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]auth[\\/]web[\\/]DatabaseUnavailable\.java$" checks="LocalVariableName"/>
   <suppress files="services[\\/]auth[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]auth[\\/]AuthApiIntegrationTest\.java$" checks="LocalVariableName"/>
   <suppress files="services[\\/]auth[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]auth[\\/]AuthApiIntegrationTest\.java$" checks="ParameterName"/>
