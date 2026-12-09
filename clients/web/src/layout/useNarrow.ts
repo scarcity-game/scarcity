@@ -13,7 +13,9 @@ export function useNarrow(): boolean {
   useEffect(() => {
     if (typeof window.matchMedia !== 'function') return;
     const query = window.matchMedia(NARROW_QUERY);
-    const onChange = () => setNarrow(query.matches);
+    function onChange() {
+      setNarrow(query.matches);
+    }
     query.addEventListener('change', onChange);
     return () => query.removeEventListener('change', onChange);
   }, []);
