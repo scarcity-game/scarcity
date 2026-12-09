@@ -113,11 +113,6 @@
       "count": 1
     }
   },
-  "src/components/RoomSvg.move.test.tsx": {
-    "func-style": {
-      "count": 3
-    }
-  },
   "src/components/RoomSvg.pan.test.tsx": {
     "id-length": {
       "count": 6
