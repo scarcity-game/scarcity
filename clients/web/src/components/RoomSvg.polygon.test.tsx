@@ -36,8 +36,8 @@ describe('RoomSvg polygon entities', () => {
     const polygon = container.querySelector('[data-entity-id="entity:wall"] polygon');
     expect(polygon).toHaveAttribute('points', '0,0 20,0 20,-1 0,-1');
     expect(polygon?.getAttribute('fill')).toMatch(/^url\(#.+-ashlar\)$/);
-    const marks = [...container.querySelectorAll('[data-entity-id]')].map((entry) =>
-      entry.getAttribute('data-entity-id'),
+    const marks = [...container.querySelectorAll('[data-entity-id]')].map((element) =>
+      element.getAttribute('data-entity-id'),
     );
     expect(marks).toEqual(['entity:wall', 'entity:m']);
     expect(container.querySelector('[data-entity-id="entity:wall"] circle')).toBeNull();
