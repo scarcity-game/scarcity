@@ -101,6 +101,7 @@ class EdgeCaseTest extends AbstractDbTest {
                 // NUL char rejected by Postgres is acceptable; table must still exist
             }
         }
+        assertThat(store.get(g)).isPresent();
     }
     @Test
     void unknownFieldInPayloadStillDecodes() throws Exception {
