@@ -91,9 +91,9 @@ final class Erosion {
     }
 
     /** The solid polygons touching a vertex of either cell, ascending. */
-    private Set<Integer> near(int cell1, int cell2) {
+    private Set<Integer> near(int firstCell, int secondCell) {
         Set<Integer> near = new LinkedHashSet<>();
-        for (int cell : new int[] {cell1, cell2}) {
+        for (int cell : new int[] {firstCell, secondCell}) {
             for (Position v : graph.polygons.get(cell)) {
                 near.addAll(touching.getOrDefault(v, List.of()));
             }
@@ -141,8 +141,8 @@ final class Erosion {
         return out;
     }
 
-    private static double at(List<Position> polygon, Position from, Position to, double param) {
-        return FloorGraph.distance(polygon, Geometry.toward(from, to, param));
+    private static double at(List<Position> polygon, Position from, Position to, double along) {
+        return FloorGraph.distance(polygon, Geometry.toward(from, to, along));
     }
 
     /** The longest stretch of {@code [0, length]} outside every blocked interval; empty (end < start) if there is none. */
@@ -165,9 +165,9 @@ final class Erosion {
 
     /**
      * The corner nearest {@code point} of a polygon whose cut has its end {@code which} (0: start, 1:
-     * end) at {@code param}, if it is within the clearance (plus rounding) of it.
+     * end) at {@code along}, if it is within the clearance (plus rounding) of it.
      */
-    private Position corner(boolean moved, Position point, List<Interval> blocked, List<Integer> by, double param,
+    private Position corner(boolean moved, Position point, List<Interval> blocked, List<Integer> by, double along,
             int which, double clearance) {
         if (!moved) {
             return null;
@@ -175,7 +175,7 @@ final class Erosion {
         Position best = null;
         for (int i = 0; i < blocked.size(); i++) {
             Interval cut = blocked.get(i);
-            if (Math.abs((which == 0 ? cut.start() : cut.end()) - param) > 1e-9) {
+            if (Math.abs((which == 0 ? cut.start() : cut.end()) - along) > 1e-9) {
                 continue;
             }
             for (Position v : solids.get(by.get(i))) {
