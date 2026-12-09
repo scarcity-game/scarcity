@@ -40,9 +40,9 @@ public final class Channels {
         return NAME.matcher(channel).matches();
     }
 
-    private static byte[] sha256(String s) {
+    private static byte[] sha256(String input) {
         try {
-            return MessageDigest.getInstance("SHA-256").digest(s.getBytes(StandardCharsets.UTF_8));
+            return MessageDigest.getInstance("SHA-256").digest(input.getBytes(StandardCharsets.UTF_8));
         } catch (NoSuchAlgorithmException e) {
             throw new IllegalStateException("no SHA-256", e);
         }
