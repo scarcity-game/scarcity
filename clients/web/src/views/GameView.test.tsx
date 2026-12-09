@@ -4,7 +4,9 @@ import { ALICE, json, mockApi, storeTestSession } from '../test/mockApi.ts';
 import { currentLocation, renderAt } from '../test/renderAt.tsx';
 import { StubWebSocket } from '../test/stubWebSocket.ts';
 
-const buildId = (id: number) => `00000000-0000-4000-8000-0000000000${id}`;
+function buildId(id: number): string {
+  return `00000000-0000-4000-8000-0000000000${id}`;
+}
 const GAME = `game:${buildId(21)}`;
 const AREA = `area:${buildId(22)}`;
 const enc = encodeURIComponent;
