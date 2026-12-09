@@ -2,7 +2,9 @@
 
 /** `hex` (#rrggbb) mixed toward `toward` by `amount` (0..1); content/sprites mixes the same way (`scripts/lib.mjs`). */
 export function mix(hex: string, toward: string, amount: number): string {
-  const ch = (h: string, i: number) => parseInt(h.slice(i, i + 2), 16);
+  function ch(h: string, i: number): number {
+    return parseInt(h.slice(i, i + 2), 16);
+  }
   return `#${[1, 3, 5]
     .map((i) => Math.round(ch(hex, i) + (ch(toward, i) - ch(hex, i)) * amount).toString(16).padStart(2, '0'))
     .join('')}`;
