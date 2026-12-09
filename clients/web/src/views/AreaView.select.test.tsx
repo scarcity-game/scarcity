@@ -27,7 +27,9 @@ const mouse = {
   ...{ mass: 20.0, radius: 0.04, speed: 0.5, overlap: false, damageable: true, hp: 3.0 },
   behaviour: { kind: 'random' },
 };
-const page = (items: unknown[]) => json(200, { items, page: 0, size: 200, total: items.length });
+function page(items: unknown[]) {
+  return json(200, { items, page: 0, size: 200, total: items.length });
+}
 
 beforeEach(() => {
   StubWebSocket.reset();
@@ -59,8 +61,9 @@ async function openArea() {
   return { container, mark, inspector };
 }
 
-const fact = (scope: HTMLElement, label: string) =>
-  scope.querySelector(`[data-fact="${label}"] dd`)?.textContent;
+function fact(scope: HTMLElement, label: string) {
+  return scope.querySelector(`[data-fact="${label}"] dd`)?.textContent;
+}
 
 describe('area view selection', () => {
   it('draws no labels, and shows the area and its entities in the inspector', async () => {

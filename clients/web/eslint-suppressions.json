@@ -868,11 +868,6 @@
       "count": 1
     }
   },
-  "src/views/AreaView.select.test.tsx": {
-    "func-style": {
-      "count": 2
-    }
-  },
   "src/views/AreaView.test.tsx": {
     "id-length": {
       "count": 6
