@@ -357,9 +357,6 @@
     "func-style": {
       "count": 3
     },
-    "id-length": {
-      "count": 2
-    },
     "unicorn/no-array-callback-reference": {
       "count": 1
     }
