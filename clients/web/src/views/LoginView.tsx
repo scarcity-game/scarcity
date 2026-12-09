@@ -33,11 +33,11 @@ function useLoginFields(): LoginFields {
   };
   const onUsername = (value: string) => {
     setUsername(value);
-    setErrors((errors) => ({ ...errors, username: undefined }));
+    setErrors((previous) => ({ ...previous, username: undefined }));
   };
   const onPassword = (value: string) => {
     setPassword(value);
-    setErrors((errors) => ({ ...errors, password: undefined }));
+    setErrors((previous) => ({ ...previous, password: undefined }));
   };
   return { username, password, errors, setErrors, refs, onUsername, onPassword };
 }
