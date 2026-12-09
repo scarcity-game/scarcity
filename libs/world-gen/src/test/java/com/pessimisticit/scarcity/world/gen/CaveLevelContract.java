@@ -98,7 +98,7 @@ abstract class CaveLevelContract {
         for (int c = 0; c < cells.size(); c++) {
             List<Position> cell = cells.get(c);
             for (int k = 0; k < cell.size(); k++) {
-                byEdge.computeIfAbsent(edge(cell.get(k), cell.get((k + 1) % cell.size())), e -> new ArrayList<>()).add(c);
+                byEdge.computeIfAbsent(edge(cell.get(k), cell.get((k + 1) % cell.size())), edgeList -> new ArrayList<>()).add(c);
             }
         }
         Buckets walls = new Buckets(layout.walls().stream().map(Entity::polygon).toList(), 1.0);
@@ -121,19 +121,19 @@ abstract class CaveLevelContract {
     }
 
     /** An edge as its two ends, in the same order from either cell. */
-    private static List<Position> edge(Position a, Position b) {
-        return a.x() < b.x() || a.x() == b.x() && a.y() <= b.y() ? List.of(a, b) : List.of(b, a);
+    private static List<Position> edge(Position first, Position second) {
+        return first.x() < second.x() || first.x() == second.x() && first.y() <= second.y() ? List.of(first, second) : List.of(second, first);
     }
 
-    private static int cellAt(List<List<Position>> cells, Position p) {
-        return IntStream.range(0, cells.size()).filter(i -> WorldGenTest.inside(p, cells.get(i))).findFirst()
+    private static int cellAt(List<List<Position>> cells, Position position) {
+        return IntStream.range(0, cells.size()).filter(index -> WorldGenTest.inside(position, cells.get(index))).findFirst()
                 .orElseThrow();
     }
 
     private static boolean roomAlong(Buckets walls, Position from, Position to, double need) {
         for (int k = 0; k <= 20; k++) {
-            Position p = new Position(from.x() + (to.x() - from.x()) * k / 20.0, from.y() + (to.y() - from.y()) * k / 20.0);
-            if (walls.near(p, need).stream().anyMatch(w -> Geometry.distance(p, w) < need)) {
+            Position point = new Position(from.x() + (to.x() - from.x()) * k / 20.0, from.y() + (to.y() - from.y()) * k / 20.0);
+            if (walls.near(point, need).stream().anyMatch(wall -> Geometry.distance(point, wall) < need)) {
                 return false;
             }
         }
@@ -168,11 +168,11 @@ abstract class CaveLevelContract {
         }
         for (List<Position> cell : layout.openCells()) {
             // A point past the box's side is no hole: a sliver of a cell can be a few millimetres wide there.
-            assertThat(outsideOfEveryEdge(cell).stream().filter(p -> p.x() >= 0 && p.x() <= W && p.y() >= 0 && p.y() <= H).toList())
+            assertThat(outsideOfEveryEdge(cell).stream().filter(point -> point.x() >= 0 && point.x() <= W && point.y() >= 0 && point.y() <= H).toList())
                     .as("just past an open cell's edge")
-                    .allSatisfy(p -> assertThat(covered(open, walls, p)).isTrue());
+                    .allSatisfy(point -> assertThat(covered(open, walls, point)).isTrue());
             Position middle = VoronoiCells.centroid(cell);
-            assertThat(layout.walls()).noneMatch(w -> WorldGenTest.inside(middle, w.polygon()));
+            assertThat(layout.walls()).noneMatch(wall -> WorldGenTest.inside(middle, wall.polygon()));
         }
     }
 
@@ -210,27 +210,27 @@ abstract class CaveLevelContract {
 
     /** A point 1 cm outside the middle of each edge of the convex, counter-clockwise polygon. */
     private static List<Position> outsideOfEveryEdge(List<Position> polygon) {
-        return IntStream.range(0, polygon.size()).mapToObj(i -> {
-            Position a = polygon.get(i);
-            Position b = polygon.get((i + 1) % polygon.size());
+        return IntStream.range(0, polygon.size()).mapToObj(index -> {
+            Position a = polygon.get(index);
+            Position b = polygon.get((index + 1) % polygon.size());
             double len = a.distanceTo(b);
             return new Position((a.x() + b.x()) / 2 + 0.01 * (b.y() - a.y()) / len,
                     (a.y() + b.y()) / 2 - 0.01 * (b.x() - a.x()) / len);
         }).toList();
     }
 
-    private static boolean covered(Buckets open, Buckets walls, Position p) {
-        return open.near(p, 0.0).stream().anyMatch(c -> WorldGenTest.inside(p, c))
-                || walls.near(p, 0.0).stream().anyMatch(w -> WorldGenTest.inside(p, w));
+    private static boolean covered(Buckets open, Buckets walls, Position position) {
+        return open.near(position, 0.0).stream().anyMatch(cell -> WorldGenTest.inside(position, cell))
+                || walls.near(position, 0.0).stream().anyMatch(wall -> WorldGenTest.inside(position, wall));
     }
 
     private static List<Position> allVertices(CellGraph graph) {
-        return IntStream.range(0, graph.size()).boxed().flatMap(c -> graph.polygon(c).stream()).distinct().toList();
+        return IntStream.range(0, graph.size()).boxed().flatMap(cell -> graph.polygon(cell).stream()).distinct().toList();
     }
 
     /** Only vertices within 2.5 rings can make it smaller, so only those near the corner are looked at. */
     private static double ring(Position corner, Buckets vertices) {
-        double nearest = vertices.near(corner, 2.5 * RING).stream().map(List::getFirst).filter(v -> !v.equals(corner))
+        double nearest = vertices.near(corner, 2.5 * RING).stream().map(List::getFirst).filter(vertex -> !vertex.equals(corner))
                 .mapToDouble(corner::distanceTo).min().orElse(Double.POSITIVE_INFINITY);
         return Math.min(RING, nearest / 2.5);
     }
