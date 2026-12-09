@@ -4,11 +4,11 @@ import { ALICE, json, mockApi, storeTestSession } from '../test/mockApi.ts';
 import { currentLocation, renderAt } from '../test/renderAt.tsx';
 import { StubWebSocket } from '../test/stubWebSocket.ts';
 
-const U = (n: number) => `00000000-0000-4000-8000-0000000000${n}`;
-const GAME = `game:${U(21)}`;
-const AREA = `area:${U(22)}`;
+const buildId = (id: number) => `00000000-0000-4000-8000-0000000000${id}`;
+const GAME = `game:${buildId(21)}`;
+const AREA = `area:${buildId(22)}`;
 const enc = encodeURIComponent;
-const GAME_PATH = `/games/${U(21)}`;
+const GAME_PATH = `/games/${buildId(21)}`;
 
 const area = {
   id: AREA,
@@ -42,7 +42,7 @@ describe('game page of a game with one area', () => {
     renderAt(GAME_PATH);
     expect(await screen.findByRole('link', { name: 'Only room' })).toHaveAttribute(
       'href',
-      `${GAME_PATH}/areas/${U(22)}`,
+      `${GAME_PATH}/areas/${buildId(22)}`,
     );
     expect(screen.getByRole('heading', { level: 1, name: 'Solo' })).toBeInTheDocument();
     expect(screen.queryByText(/Looking for the area/)).toBeNull();
