@@ -51,14 +51,14 @@ public class IntentController {
     }
 
     @ExceptionHandler(IntentRejected.class)
-    ResponseEntity<Map<String, String>> rejected(IntentRejected e) {
-        return error(status(e.reason()), e.getMessage());
+    ResponseEntity<Map<String, String>> rejected(IntentRejected exception) {
+        return error(status(exception.reason()), exception.getMessage());
     }
 
     @ExceptionHandler({WorldJsonException.class, HttpMessageNotReadableException.class})
-    ResponseEntity<Map<String, String>> malformed(RuntimeException e) {
+    ResponseEntity<Map<String, String>> malformed(RuntimeException exception) {
         count("malformed");
-        return error(HttpStatus.BAD_REQUEST, e instanceof WorldJsonException ? e.getMessage() : "malformed body");
+        return error(HttpStatus.BAD_REQUEST, exception instanceof WorldJsonException ? exception.getMessage() : "malformed body");
     }
 
     static HttpStatus status(IntentRejected.Reason reason) {
