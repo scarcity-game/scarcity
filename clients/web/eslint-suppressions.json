@@ -81,11 +81,6 @@
       "count": 1
     }
   },
-  "src/components/RoomSvg.pan.test.tsx": {
-    "id-length": {
-      "count": 6
-    }
-  },
   "src/components/RoomSvg.polygon.test.tsx": {
     "id-length": {
       "count": 4

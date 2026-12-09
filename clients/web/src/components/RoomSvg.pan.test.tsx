@@ -40,10 +40,10 @@ function renderRoom() {
 }
 
 function viewBoxOf(svg: Element): [number, number, number, number] {
-  const [x = NaN, y = NaN, w = NaN, h = NaN] = (svg.getAttribute('viewBox') ?? '')
+  const [x = NaN, y = NaN, width = NaN, height = NaN] = (svg.getAttribute('viewBox') ?? '')
     .split(' ')
     .map(Number);
-  return [x, y, w, h];
+  return [x, y, width, height];
 }
 
 function drag(target: Element, from: [number, number], to: [number, number]) {
@@ -62,10 +62,10 @@ describe('RoomSvg panning', () => {
   it('pans by dragging: the map follows the pointer', () => {
     const { svg } = renderRoom();
     drag(svg, [50, 50], [46, 53]);
-    const [x, y, w, h] = viewBoxOf(svg);
+    const [x, y, width, height] = viewBoxOf(svg);
     expect(x).toBeCloseTo(3.5);
     expect(y).toBeCloseTo(-11.5);
-    expect([w, h]).toEqual([11, 9]);
+    expect([width, height]).toEqual([11, 9]);
   });
 
   it('pans by the arrow keys when the map has focus', () => {
@@ -103,9 +103,9 @@ describe('RoomSvg panning', () => {
   it('keeps the point under the cursor fixed when zooming', () => {
     const { svg } = renderRoom();
     fireEvent.wheel(svg, { deltaY: -300, clientX: 5.5, clientY: 4.5 });
-    const [x, y, w, h] = viewBoxOf(svg);
-    expect(x + (5.5 / 11) * w).toBeCloseTo(-0.5 + 5.5);
-    expect(y + (4.5 / 9) * h).toBeCloseTo(-8.5 + 4.5);
+    const [x, y, width, height] = viewBoxOf(svg);
+    expect(x + (5.5 / 11) * width).toBeCloseTo(-0.5 + 5.5);
+    expect(y + (4.5 / 9) * height).toBeCloseTo(-8.5 + 4.5);
   });
 });
 
