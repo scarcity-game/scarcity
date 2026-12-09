@@ -34,13 +34,12 @@ public final class Rooms {
      * Together they cover [-t, W+t] x [-t, H+t] minus the room.
      */
     public static List<Entity> enclose(double width, double height, double thickness) {
-        double thicknessValue = thickness;
         Material granite = Materials.get(MATERIAL);
         return List.of(
-                wall(granite, -thicknessValue, -thicknessValue, width + thicknessValue, 0.0),
-                wall(granite, -thicknessValue, height, width + thicknessValue, height + thicknessValue),
-                wall(granite, -thicknessValue, -thicknessValue, 0.0, height + thicknessValue),
-                wall(granite, width, -thicknessValue, width + thicknessValue, height + thicknessValue));
+                wall(granite, -thickness, -thickness, width + thickness, 0.0),
+                wall(granite, -thickness, height, width + thickness, height + thickness),
+                wall(granite, -thickness, -thickness, 0.0, height + thickness),
+                wall(granite, width, -thickness, width + thickness, height + thickness));
     }
 
     private static Entity wall(Material material, double x0, double y0, double x1, double y1) {
