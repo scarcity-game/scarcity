@@ -17,15 +17,19 @@ import {
 } from './choice.ts';
 import { manifest } from './manifest.ts';
 
-const entity = (fields: Record<string, unknown> = {}): Resource => ({
-  id: 'entity:1',
-  resourceKind: 'entity',
-  version: 1,
-  children: [],
-  ...fields,
-});
+function entity(fields: Record<string, unknown> = {}): Resource {
+  return {
+    id: 'entity:1',
+    resourceKind: 'entity',
+    version: 1,
+    children: [],
+    ...fields,
+  };
+}
 
-const doing = (type: string) => ({ actionInProgress: { type, start: 1, end: 2 } });
+function doing(type: string) {
+  return { actionInProgress: { type, start: 1, end: 2 } };
+}
 const ALL = manifest.categories.humanoid!.states;
 
 describe('stateOf: from actionInProgress', () => {
@@ -174,8 +178,9 @@ describe('effectIcon', () => {
 });
 
 describe('remainsOf: a dead creature drawn from its `of` prototype', () => {
-  const corpse = (prototype: string, fields: Record<string, unknown> = {}) =>
-    entity({ id: 'entity:corpse-7', prototype, of: 'goblin', ...fields });
+  function corpse(prototype: string, fields: Record<string, unknown> = {}) {
+    return entity({ id: 'entity:corpse-7', prototype, of: 'goblin', ...fields });
+  }
   const goblin = manifest.appearances.goblin!;
 
   it('draws a corpse in one of its category\'s dead poses, tinted for its stage', () => {
