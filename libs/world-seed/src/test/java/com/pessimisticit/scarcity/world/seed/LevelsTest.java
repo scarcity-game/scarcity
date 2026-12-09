@@ -75,8 +75,9 @@ class LevelsTest {
             seen.add(way);
             boolean maze = way.endsWith("-maze");
             assertThat(level.tessellation().get("type")).isEqualTo(way.replace("-maze", ""));
+            String generatorType = generatorType(maze, way);
             assertThat(level.generator().get("type"))
-                    .isEqualTo(maze ? "maze" : way.equals("squares") ? "rooms-and-corridors" : "cave");
+                    .isEqualTo(generatorType);
             assertThat(level.tessellation().get("params")).asInstanceOf(InstanceOfAssertFactories.MAP).isNotEmpty();
             assertThat(level.generator().get("params")).asInstanceOf(InstanceOfAssertFactories.MAP).isNotEmpty();
         }
@@ -207,5 +208,15 @@ class LevelsTest {
             nearest = Math.min(nearest, Math.hypot(p.x() - a.x() - s * ex, p.y() - a.y() - s * ey));
         }
         return inside ? 0.0 : nearest;
+    }
+    /** Decides the generator type from the tessellation strategy. */
+    private static String generatorType(boolean maze, String way) {
+        if (maze) {
+            return "maze";
+        }
+        if (way.equals("squares")) {
+            return "rooms-and-corridors";
+        }
+        return "cave";
     }
 }
