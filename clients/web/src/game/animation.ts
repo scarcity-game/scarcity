@@ -70,13 +70,13 @@ export function advanceProgress(startedAt: number, now: number, duration: number
   return Math.min(1, Math.max(0, (now - startedAt) / duration));
 }
 
-export function lerpPoint(a: Point, b: Point, t: number): Point {
-  return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
+export function lerpPoint(from: Point, to: Point, progress: number): Point {
+  return { x: from.x + (to.x - from.x) * progress, y: from.y + (to.y - from.y) * progress };
 }
 
 export function pointOf(value: unknown): Point | null {
-  const p = value as Partial<Point> | null | undefined;
-  return p && typeof p.x === 'number' && typeof p.y === 'number' ? { x: p.x, y: p.y } : null;
+  const point = value as Partial<Point> | null | undefined;
+  return point && typeof point.x === 'number' && typeof point.y === 'number' ? { x: point.x, y: point.y } : null;
 }
 
 /**
@@ -261,7 +261,7 @@ export function planAdvance(before: ReadonlyMap<string, Resource>, advance: Adva
     applyEntry(running, entry);
     timed.push({ entry, at: timeline.at(entry.time) });
   }
-  timed.sort((a, b) => a.at - b.at); // stable: log order within a moment
+  timed.sort((first, second) => first.at - second.at); // stable: log order within a moment
   return { before, after: running, timed, motions: recorder.motions, actedUpon };
 }
 
@@ -280,8 +280,8 @@ export function resourcesAt(plan: AdvancePlan, progress: number): Map<string, Re
   for (const motion of plan.motions) {
     const resource = shown.get(motion.id);
     if (resource === undefined || progress < motion.start || progress >= motion.end) continue;
-    const t = (progress - motion.start) / (motion.end - motion.start);
-    shown.set(motion.id, { ...resource, position: lerpPoint(motion.from, motion.to, t) });
+    const progressFraction = (progress - motion.start) / (motion.end - motion.start);
+    shown.set(motion.id, { ...resource, position: lerpPoint(motion.from, motion.to, progressFraction) });
   }
   return shown;
 }
