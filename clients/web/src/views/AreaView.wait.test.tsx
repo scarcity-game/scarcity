@@ -80,7 +80,7 @@ async function openArea() {
 }
 
 const intentPosts = (api: ReturnType<typeof mockWorld>) =>
-  api.requests.filter((entry) => entry.path === '/api/world/intents');
+  api.requests.filter((request) => request.path === '/api/world/intents');
 
 const waitButton = () => screen.getByRole('button', { name: 'Wait' });
 
@@ -159,8 +159,10 @@ describe('the wait control: posting', () => {
     fireEvent.click(waitButton());
     await waitFor(() => expect(waitButton()).toBeDisabled());
     fireEvent.click(waitButton());
-    expect(api.requests.filter((entry) => entry.path === '/api/world/intents')).toHaveLength(1);
-    expect(api.requests.find((entry) => entry.path === '/api/world/intents')!.body).toMatchObject({
+    expect(api.requests.filter((request) => request.path === '/api/world/intents')).toHaveLength(1);
+    expect(
+      api.requests.find((request) => request.path === '/api/world/intents')!.body,
+    ).toMatchObject({
       actionSpec: { params: { duration: 5 } },
     });
     answer(json(200, { area: AREA, time: 20, logSeq: 9, version: 6 }));
@@ -198,7 +200,8 @@ describe('the wait control: auto', () => {
       [INTENTS]: () => json(200, { area: AREA, time: 20, logSeq: 9, version: 6 }),
     });
     const ws = await openArea();
-    const posts = () => api.requests.filter((entry) => entry.path === '/api/world/intents').length;
+    const posts = () =>
+      api.requests.filter((request) => request.path === '/api/world/intents').length;
     const auto = screen.getByRole('checkbox', { name: 'Auto' });
     expect(auto).not.toBeChecked();
     expect(posts()).toBe(0);
@@ -228,6 +231,6 @@ describe('the wait control: auto', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('stale');
     expect(screen.getByRole('checkbox', { name: 'Auto' })).not.toBeChecked();
     await new Promise((resolve) => setTimeout(resolve, 50));
-    expect(api.requests.filter((entry) => entry.path === '/api/world/intents')).toHaveLength(1);
+    expect(api.requests.filter((request) => request.path === '/api/world/intents')).toHaveLength(1);
   });
 });
