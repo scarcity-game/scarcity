@@ -248,7 +248,7 @@ public final class RoomsAndCorridors implements Generator {
         double ex = b.x() - a.x();
         double ey = b.y() - a.y();
         double len2 = ex * ex + ey * ey;
-        double seg = len2 == 0.0 ? 0.0 : Math.clamp(((p.x() - a.x()) * ex + (p.y() - a.y()) * ey) / len2, 0.0, 1.0);
-        return Math.hypot(p.x() - (a.x() + seg * ex), p.y() - (a.y() + seg * ey)) < half;
+        double fraction = len2 == 0.0 ? 0.0 : Math.clamp(((p.x() - a.x()) * ex + (p.y() - a.y()) * ey) / len2, 0.0, 1.0);
+        return Math.hypot(p.x() - (a.x() + fraction * ex), p.y() - (a.y() + fraction * ey)) < half;
     }
 }
