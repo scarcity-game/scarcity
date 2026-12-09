@@ -8,12 +8,12 @@ final class Geometry {
     private Geometry() {
     }
 
-    /** Twice the signed area of {@code a b c}: positive when {@code c} is left of the line from {@code a} to {@code b}. */
+    /** Twice the signed area of {@code from to point}: positive when {@code point} is left of the line from {@code from} to {@code to}. */
     static double cross(Position from, Position to, Position point) {
         return (to.x() - from.x()) * (point.y() - from.y()) - (to.y() - from.y()) * (point.x() - from.x());
     }
 
-    /** The distance from {@code p} to the segment {@code a b}. */
+    /** The distance from {@code point} to the segment {@code from to}. */
     static double segmentDistance(Position from, Position to, Position point) {
         double dx = to.x() - from.x();
         double dy = to.y() - from.y();
@@ -23,13 +23,13 @@ final class Geometry {
         return Math.hypot(from.x() + t * dx - point.x(), from.y() + t * dy - point.y());
     }
 
-    /** The point {@code t} metres from {@code a} toward {@code b}. */
-    static Position toward(Position from, Position to, double time) {
+    /** The point {@code distance} metres from {@code from} toward {@code to}. */
+    static Position toward(Position from, Position to, double distance) {
         double length = from.distanceTo(to);
         if (length == 0.0) {
             return from;
         }
-        return new Position(from.x() + (to.x() - from.x()) * time / length, from.y() + (to.y() - from.y()) * time / length);
+        return new Position(from.x() + (to.x() - from.x()) * distance / length, from.y() + (to.y() - from.y()) * distance / length);
     }
 
     static Position midpoint(Position from, Position to) {
