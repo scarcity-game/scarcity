@@ -245,6 +245,8 @@ describe('area view replay', () => {
     expect(container.querySelector('.area-room')).not.toHaveAttribute('data-replay');
 
     // 3. The live game time timer role 'timer' name 'Game time' is present
+    expect(screen.getByRole('timer', { name: 'Game time' })).toBeInTheDocument();
+
     // Wait another 300ms to ensure the disposed player doesn't bring anything back
     await new Promise((resolve) => setTimeout(resolve, 300));
 
