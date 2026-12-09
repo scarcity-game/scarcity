@@ -43,18 +43,18 @@ export function useWait(
 
   const post = useCallback(
     (seconds: number) => {
-      setOutcome((entry) => ({ ...entry, busy: true, error: null }));
+      setOutcome((previous) => ({ ...previous, busy: true, error: null }));
       postWait(request, id, seconds, version).then(
         (result) => setOutcome({ busy: false, error: null, settled: result.version }),
         (err: unknown) => {
           setAuto(false);
-          setOutcome((entry) => ({ ...entry, busy: false, error: intentErrorMessage(err) }));
+          setOutcome((previous) => ({ ...previous, busy: false, error: intentErrorMessage(err) }));
         },
       );
     },
     [request, id, version],
   );
-  const clearError = useCallback(() => setOutcome((entry) => ({ ...entry, error: null })), []);
+  const clearError = useCallback(() => setOutcome((previous) => ({ ...previous, error: null })), []);
 
   const ready = myTurn && !outcome.busy && version >= outcome.settled;
   useAutoWait(auto && ready, post, duration);
