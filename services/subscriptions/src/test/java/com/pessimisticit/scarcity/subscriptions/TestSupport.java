@@ -371,6 +371,7 @@ final class TestSupport {
             return await(f -> type.equals(f.path("type").asText()), 8000);
         }
 
+        /** Next frame, whatever it is. */
         JsonNode next() throws Exception {
             JsonNode frame = frames.poll(8, TimeUnit.SECONDS);
             if (frame == null) {
@@ -392,10 +393,14 @@ final class TestSupport {
         public CompletionStage<?> onText(WebSocket webSocket, CharSequence data, boolean last) {
             buf.append(data);
             if (last) {
+                try {
                     JsonNode frame = JSON.readTree(buf.toString());
                     raw.add(buf.toString());
                     seen.add(frame);
                     frames.add(frame);
+                } catch (Exception e) {
+                    throw new IllegalStateException(e);
+                }
                 buf.setLength(0);
             }
             webSocket.request(1);
