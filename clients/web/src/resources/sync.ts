@@ -77,7 +77,7 @@ export interface AreaApi {
  * `checksum`, and on a gap or a mismatch resyncs from `…/versions`. A `reload` loads the area afresh.
  */
 export class AreaSync {
-  private inFlight = new Map<string, { again: boolean }>();
+  private readonly inFlight = new Map<string, { again: boolean }>();
   private closed = false;
   private loaded = false;
   private resyncing = false;
