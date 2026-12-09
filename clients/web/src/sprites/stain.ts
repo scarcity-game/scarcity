@@ -89,11 +89,11 @@ interface Point {
  */
 export function wallTurnAt(at: Point, polygon: readonly Point[]): number | undefined {
   let best: { d: number; turn: number } | undefined;
-  polygon.forEach((entry, i) => {
-    const next = polygon[(i + 1) % polygon.length]!;
-    if (entry.x === next.x && entry.y === next.y) return;
-    const dist = distanceToSegment(at, entry, next);
-    if (best === undefined || dist < best.d) best = { d: dist, turn: (-Math.atan2(next.y - entry.y, next.x - entry.x) * 180) / Math.PI };
+  polygon.forEach((start, i) => {
+    const end = polygon[(i + 1) % polygon.length]!;
+    if (start.x === end.x && start.y === end.y) return;
+    const dist = distanceToSegment(at, start, end);
+    if (best === undefined || dist < best.d) best = { d: dist, turn: (-Math.atan2(end.y - start.y, end.x - start.x) * 180) / Math.PI };
   });
   return best?.turn;
 }
