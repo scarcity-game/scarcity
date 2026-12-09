@@ -21,18 +21,11 @@ final class Erosion {
     record Opening(Position left, Position right, Position leftCorner, Position rightCorner, double clearance) {
     }
 
-    /** A 2-element interval [t0, t1]. */
-    private record Interval(double t0, double t1) {
-    }
-
-    /** Two clearance values: the primary clearance and the least clearance. */
-    private record Clearances(double clearance, double least) {
-    }
-
     private static final int STEPS = 60;
 
     private final FloorGraph graph;
-    private final Clearances clearances;
+    private final double preferredClearance;
+    private final double leastClearance;
     private final Map<Position, List<Integer>> touching;
     private final List<List<Position>> solids;
 
@@ -43,7 +36,8 @@ final class Erosion {
      */
     Erosion(FloorGraph graph, double clearance, double least, List<List<Position>> extra) {
         this.graph = graph;
-        this.clearances = new Clearances(clearance, least);
+        this.preferredClearance = clearance;
+        this.leastClearance = least;
         this.touching = new HashMap<>();
         this.solids = new ArrayList<>();
         List<List<Position>> all = new ArrayList<>(graph.solids);
@@ -60,11 +54,13 @@ final class Erosion {
     /** The opening {@code link}, out of floor cell {@code from}, as the mover crosses it. */
     Opening opening(int from, int link) {
         Set<Integer> near = near(from, graph.to[link]);
-        for (double clearance : new double[] {clearances.clearance(), clearances.least()}) {
-            Opening o = opening(link, near, clearance);
-            if (o != null) {
-                return o;
-            }
+        Opening preferred = opening(link, near, preferredClearance);
+        if (preferred != null) {
+            return preferred;
+        }
+        Opening squeezed = opening(link, near, leastClearance);
+        if (squeezed != null) {
+            return squeezed;
         }
         // Not even that clear anywhere: the search let it through on its width, so the middle.
         Position middle = Geometry.midpoint(graph.left[link], graph.right[link]);
@@ -85,13 +81,13 @@ final class Erosion {
             }
         }
         Interval free = longestFree(blocked, length);
-        if (free.t1 < free.t0) {
+        if (free.end() < free.start()) {
             return null;
         }
-        Position l = Geometry.toward(left, right, free.t0);
-        Position r = Geometry.toward(left, right, free.t1);
-        return new Opening(l, r, corner(free.t0 > 0.0, l, blocked, by, free.t0, 1, clearance),
-                corner(free.t1 < length, r, blocked, by, free.t1, 0, clearance), clearance);
+        Position l = Geometry.toward(left, right, free.start());
+        Position r = Geometry.toward(left, right, free.end());
+        return new Opening(l, r, corner(free.start() > 0.0, l, blocked, by, free.start(), 1, clearance),
+                corner(free.end() < length, r, blocked, by, free.end(), 0, clearance), clearance);
     }
 
     /** The solid polygons touching a vertex of either cell, ascending. */
@@ -105,7 +101,7 @@ final class Erosion {
         return near;
     }
 
-    /** The stretch {@code [t0, t1]} of the edge from {@code a}, {@code length} long, within the clearance of {@code polygon}; null if none. */
+    /** The stretch {@code [start, end]} of the edge from {@code a}, {@code length} long, within the clearance of {@code polygon}; null if none. */
     private static Interval cut(List<Position> polygon, Position a, Position b, double length, double clearance) {
         // Distance to a convex polygon is convex along a line: find its least, then each edge of the dip.
         double lo = 0.0;
@@ -149,19 +145,19 @@ final class Erosion {
         return FloorGraph.distance(polygon, Geometry.toward(a, b, t));
     }
 
-    /** The longest stretch of {@code [0, length]} outside every blocked interval; empty (t0 > t1) if there is none. */
+    /** The longest stretch of {@code [0, length]} outside every blocked interval; empty (end < start) if there is none. */
     private static Interval longestFree(List<Interval> blocked, double length) {
         List<Interval> sorted = new ArrayList<>(blocked);
-        sorted.sort((x, y) -> Double.compare(x.t0, y.t0));
+        sorted.sort((x, y) -> Double.compare(x.start(), y.start()));
         Interval best = new Interval(0.0, -1.0);
         double from = 0.0;
         for (Interval cut : sorted) {
-            if (cut.t0 > from && cut.t0 - from > best.t1 - best.t0) {
-                best = new Interval(from, cut.t0);
+            if (cut.start() > from && cut.start() - from > best.end() - best.start()) {
+                best = new Interval(from, cut.start());
             }
-            from = Math.max(from, cut.t1);
+            from = Math.max(from, cut.end());
         }
-        if (length > from && length - from > best.t1 - best.t0) {
+        if (length > from && length - from > best.end() - best.start()) {
             best = new Interval(from, length);
         }
         return best;
@@ -179,7 +175,7 @@ final class Erosion {
         Position best = null;
         for (int i = 0; i < blocked.size(); i++) {
             Interval cut = blocked.get(i);
-            if (Math.abs((which == 0 ? cut.t0 : cut.t1) - t) > 1e-9) {
+            if (Math.abs((which == 0 ? cut.start() : cut.end()) - t) > 1e-9) {
                 continue;
             }
             for (Position v : solids.get(by.get(i))) {
