@@ -23,12 +23,24 @@ export const throwSnapshot: LogEntry = entry(10, 1040, 'snapshot', { cause: null
   ]
 });
 
-const ch = (id: string, version: number | null, state: Record<string, unknown>): LogChange => ({ id, type: 'entity', op: 'changed', version, state });
-const created = (id: string, state: Record<string, unknown>): LogChange => ({ id, type: 'entity', op: 'created', parent: AREA, version: 1, state });
-const destroyed = (id: string): LogChange => ({ id, type: 'entity', op: 'destroyed' });
-const orb = (extra: Record<string, unknown> = {}) => ({ entityKind: 'mob', prototype: 'orbiter', name: 'orbiter', position: { x: 2, y: 2 }, radius: 0.25, ...extra });
-const peb = (x: number, y: number, extra: Record<string, unknown> = {}) => ({ entityKind: 'mob', prototype: 'pebble', name: 'pebble', position: { x, y }, radius: 0.015, ...extra });
-const rub = (extra: Record<string, unknown> = {}) => ({ entityKind: 'fixed', prototype: 'rubble', name: 'rubble', position: { x: 5, y: 4 }, radius: 0.3, ...extra });
+function ch(id: string, version: number | null, state: Record<string, unknown>): LogChange {
+  return { id, type: 'entity', op: 'changed', version, state };
+}
+function created(id: string, state: Record<string, unknown>): LogChange {
+  return { id, type: 'entity', op: 'created', parent: AREA, version: 1, state };
+}
+function destroyed(id: string): LogChange {
+  return { id, type: 'entity', op: 'destroyed' };
+}
+function orb(extra: Record<string, unknown> = {}): Record<string, unknown> {
+  return { entityKind: 'mob', prototype: 'orbiter', name: 'orbiter', position: { x: 2, y: 2 }, radius: 0.25, ...extra };
+}
+function peb(x: number, y: number, extra: Record<string, unknown> = {}): Record<string, unknown> {
+  return { entityKind: 'mob', prototype: 'pebble', name: 'pebble', position: { x, y }, radius: 0.015, ...extra };
+}
+function rub(extra: Record<string, unknown> = {}): Record<string, unknown> {
+  return { entityKind: 'fixed', prototype: 'rubble', name: 'rubble', position: { x: 5, y: 4 }, radius: 0.3, ...extra };
+}
 
 export const throwEntries: LogEntry[] = [
   entry(11, 1040.5, 'action-start', { cause: null, root: 11, resource: ORBITER, actionInProgress: { type: 'wait', seq: 11 }, changes: [ch(ORBITER, 2, orb({ actionInProgress: { type: 'wait', seq: 11 } }))] }),
