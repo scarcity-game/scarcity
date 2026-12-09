@@ -684,9 +684,6 @@
     }
   },
   "src/ws/subscriptionsClient.messages.test.ts": {
-    "func-style": {
-      "count": 1
-    },
     "id-length": {
       "count": 1
     }
