@@ -29,11 +29,6 @@
       "count": 2
     }
   },
-  "src/api/client.ts": {
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "src/auth/AuthProvider.tsx": {
     "id-length": {
       "count": 1
