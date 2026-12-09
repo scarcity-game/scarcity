@@ -32,15 +32,15 @@ public class SemconvQueryObservationConvention implements QueryObservationConven
 
     @Override
     public KeyValues getHighCardinalityKeyValues(QueryContext context) {
-        List<KeyValue> kv = new ArrayList<>();
+        List<KeyValue> keyValues = new ArrayList<>();
         if (dbSystem != null) {
-            kv.add(KeyValue.of("db.system", dbSystem));
-            kv.add(KeyValue.of("db.system.name", dbSystem));
+            keyValues.add(KeyValue.of("db.system", dbSystem));
+            keyValues.add(KeyValue.of("db.system.name", dbSystem));
         }
         if (!context.getQueries().isEmpty()) {
-            kv.add(KeyValue.of("db.query.text", String.join("; ", context.getQueries())));
+            keyValues.add(KeyValue.of("db.query.text", String.join("; ", context.getQueries())));
         }
-        return QueryObservationConvention.super.getHighCardinalityKeyValues(context).and(kv);
+        return QueryObservationConvention.super.getHighCardinalityKeyValues(context).and(keyValues);
     }
 
     /**
