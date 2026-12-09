@@ -33,17 +33,17 @@ public record AreaSnapshot(Area area, List<Entity> entities, SortedMap<String, L
         Objects.requireNonNull(area, "area");
         cells = Collections.unmodifiableSortedMap(new TreeMap<>(cells));
         SortedMap<String, Cell> byId = cells;
-        entities = entities.stream().map(e -> AreaView.resolve(e, byId)).toList();
+        entities = entities.stream().map(entity -> AreaView.resolve(entity, byId)).toList();
         SortedMap<String, List<Item>> held = new TreeMap<>();
         items.forEach((holder, list) -> held.put(holder, List.copyOf(list)));
         items = Collections.unmodifiableSortedMap(held);
         roots = Map.copyOf(roots);
         Set<String> ids = new HashSet<>();
-        for (Entity e : entities) {
-            if (!ids.add(e.id())) {
-                throw new IllegalArgumentException("entities: " + e.id() + " is listed twice");
+        for (Entity entity : entities) {
+            if (!ids.add(entity.id())) {
+                throw new IllegalArgumentException("entities: " + entity.id() + " is listed twice");
             }
-            checkPending(e, area.time());
+            checkPending(entity, area.time());
         }
         for (Map.Entry<String, List<Item>> h : items.entrySet()) {
             if (!ids.contains(h.getKey())) {
@@ -72,10 +72,10 @@ public record AreaSnapshot(Area area, List<Entity> entities, SortedMap<String, L
     }
 
     /** An action that ends before the area's time would make time run backwards. */
-    private static void checkPending(Entity e, double time) {
-        ActionInProgress a = e.actionInProgress();
+    private static void checkPending(Entity entity, double time) {
+        ActionInProgress a = entity.actionInProgress();
         if (a != null && a.end() < time) {
-            throw new IllegalArgumentException("entities: " + e.id() + ": action ends at " + a.end()
+            throw new IllegalArgumentException("entities: " + entity.id() + ": action ends at " + a.end()
                     + ", before the area's time " + time);
         }
     }
