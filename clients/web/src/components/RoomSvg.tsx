@@ -96,9 +96,15 @@ function isActivation(e: KeyboardEvent): boolean {
 }
 
 function markHandlers(id: string, { onSelect, onHover }: RoomEvents) {
-  const select = () => onSelect?.(id);
-  const enter = (e: { currentTarget: SVGGElement }) => onHover?.(id, e.currentTarget);
-  const leave = () => onHover?.(null, null);
+  function select() {
+    onSelect?.(id);
+  }
+  function enter(e: { currentTarget: SVGGElement }) {
+    onHover?.(id, e.currentTarget);
+  }
+  function leave() {
+    onHover?.(null, null);
+  }
   return {
     onClick: (e: MouseEvent) => {
       if (!onSelect) return; // not selectable (move mode): the click is the map's
@@ -249,8 +255,9 @@ function RoomLayers(allProps: RoomSvgProps & { scope: string; cellsShown: boolea
  * preview. Composed with the view's drag handlers.
  */
 function mapPointer(view: ReturnType<typeof useMapView>, { move, onSelect }: RoomSvgProps) {
-  const worldAt = (e: { clientX: number; clientY: number }) =>
-    toSvg(view.unitAt({ x: e.clientX, y: e.clientY }));
+  function worldAt(e: { clientX: number; clientY: number }) {
+    return toSvg(view.unitAt({ x: e.clientX, y: e.clientY }));
+  }
   return {
     onClick: (e: MouseEvent) => (move ? move.onStep(worldAt(e)) : onSelect?.(null)),
     onPointerMove: (e: PointerEvent<SVGSVGElement>) => {
@@ -405,7 +412,9 @@ function PolygonMark({ entity, polygon, fill, flags, events }: PolygonMarkProps)
  */
 export function underFirst(entities: readonly Resource[]): Resource[] {
   const stages = Object.keys(manifest.stains.stages);
-  const stageOf = (e: Resource) => (typeof e.prototype === 'string' ? stages.indexOf(e.prototype) : -1);
+  function stageOf(e: Resource) {
+    return typeof e.prototype === 'string' ? stages.indexOf(e.prototype) : -1;
+  }
   const stains = entities
     .filter((e) => stageOf(e) >= 0)
     .sort((a, b) => stageOf(b) - stageOf(a) || phaseOf(a.id, 0x7fffffff) - phaseOf(b.id, 0x7fffffff));
