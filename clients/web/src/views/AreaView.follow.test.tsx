@@ -4,15 +4,15 @@ import { ALICE, json, mockApi, storeTestSession } from '../test/mockApi.ts';
 import { currentLocation, renderAt } from '../test/renderAt.tsx';
 import { StubWebSocket } from '../test/stubWebSocket.ts';
 
-const U = (n: number) => `00000000-0000-4000-8000-0000000000${n}`;
-const GAME = `game:${U(11)}`;
-const AREA_A = `area:${U(12)}`;
-const AREA_B = `area:${U(13)}`;
-const DIVER = `entity:${U(15)}`;
-const WALL = `entity:${U(17)}`;
-const MOUSE = `entity:${U(16)}`;
+const uuidPadded = (suffix: number) => `00000000-0000-4000-8000-0000000000${suffix}`;
+const GAME = `game:${uuidPadded(11)}`;
+const AREA_A = `area:${uuidPadded(12)}`;
+const AREA_B = `area:${uuidPadded(13)}`;
+const DIVER = `entity:${uuidPadded(15)}`;
+const WALL = `entity:${uuidPadded(17)}`;
+const MOUSE = `entity:${uuidPadded(16)}`;
 const enc = encodeURIComponent;
-const pathOf = (areaUuid: string) => `/games/${U(11)}/areas/${areaUuid}`;
+const pathOf = (areaUuid: string) => `/games/${uuidPadded(11)}/areas/${areaUuid}`;
 
 /** A wall box round x 0..10, y 0..8: the shapes the view fits to. */
 const WALL_SHAPE = {
@@ -86,7 +86,9 @@ function mockWorld(where: Where, logs: Logs = {}, onAreasListed: () => void = ()
   ] as const) {
     routes[`GET /api/world/resources/${enc(id)}`] = () => json(200, area(id, name));
     routes[`GET /api/world/resources/${enc(id)}/children?size=200&page=0`] = () =>
-      page([...held(id), WALL].map((e) => entity(e, e === DIVER ? 'npc' : 'mob')));
+      page(
+        [...held(id), WALL].map((entityId) => entity(entityId, entityId === DIVER ? 'npc' : 'mob')),
+      );
     routes[`GET /api/world/log?area=${enc(id)}&after=0&limit=1`] = () =>
       logPage(logOf(logs, id).slice(0, 1))();
     routes[`GET /api/world/log?area=${enc(id)}&after=0&limit=500`] = () =>
@@ -106,7 +108,7 @@ afterEach(() => vi.unstubAllGlobals());
 const markOf = (id: string) => document.querySelector(`[data-entity-id="${id}"]`) as Element;
 
 async function openDepthZero() {
-  renderAt(pathOf(U(12)));
+  renderAt(pathOf(uuidPadded(12)));
   const heading = await screen.findByRole(
     'heading',
     { level: 1, name: 'Depth 0' },
@@ -153,7 +155,7 @@ describe('a spectator who is not following', () => {
     diverLeavesDepthZero(logs);
     await waitFor(() => expect(markOf(DIVER)).toBeNull());
     expect(screen.getByRole('heading', { level: 1, name: 'Depth 0' })).toBeInTheDocument();
-    expect(currentLocation()).toBe(pathOf(U(12)));
+    expect(currentLocation()).toBe(pathOf(uuidPadded(12)));
   });
 
   it('stays when only selecting, not following, the entity that leaves', async () => {
@@ -165,7 +167,7 @@ describe('a spectator who is not following', () => {
     where[DIVER] = AREA_B;
     diverLeavesDepthZero(logs);
     await waitFor(() => expect(markOf(DIVER)).toBeNull());
-    expect(currentLocation()).toBe(pathOf(U(12)));
+    expect(currentLocation()).toBe(pathOf(uuidPadded(12)));
   });
 });
 
@@ -189,7 +191,7 @@ describe('a spectator who follows an entity', () => {
     where[DIVER] = AREA_B;
     diverLeavesDepthZero(logs);
     expect(await screen.findByRole('heading', { level: 1, name: 'Depth 1' })).toBeInTheDocument();
-    expect(currentLocation()).toBe(pathOf(U(13)));
+    expect(currentLocation()).toBe(pathOf(uuidPadded(13)));
     await waitFor(() => expect(markOf(DIVER)).not.toBeNull());
     fireEvent.click(markOf(DIVER));
     expect(screen.getByRole('button', { name: 'Stop following' })).toBeInTheDocument();
@@ -218,7 +220,7 @@ describe('a spectator who follows an entity', () => {
     where[DIVER] = AREA_B;
     diverLeavesDepthZero();
     await waitFor(() => expect(markOf(DIVER)).toBeNull());
-    expect(currentLocation()).toBe(pathOf(U(12)));
+    expect(currentLocation()).toBe(pathOf(uuidPadded(12)));
     logOf(logs, AREA_A).push(departEntry(1, AREA_A, DIVER, AREA_B));
     act(() =>
       StubWebSocket.last.receive({ type: 'checksum', area: AREA_A, checksum: 'x', logSeq: 1 }),
@@ -236,7 +238,7 @@ describe('a spectator who follows an entity', () => {
     where[DIVER] = AREA_B;
     diverLeavesDepthZero(logs);
     await waitFor(() => expect(markOf(DIVER)).toBeNull());
-    expect(currentLocation()).toBe(pathOf(U(12)));
+    expect(currentLocation()).toBe(pathOf(uuidPadded(12)));
   });
 
   it('centres the map on the followed entity', async () => {
