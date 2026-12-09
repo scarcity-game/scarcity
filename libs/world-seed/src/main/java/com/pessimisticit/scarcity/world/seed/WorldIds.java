@@ -37,7 +37,7 @@ public final class WorldIds {
         return entity(0x100 + index);
     }
 
-    private static String entity(int id) {
-        return String.format("entity:00000000-0000-4000-8000-%012x", id);
+    private static String entity(int suffix) {
+        return String.format("entity:00000000-0000-4000-8000-%012x", suffix);
     }
 }
