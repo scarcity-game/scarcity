@@ -26,9 +26,9 @@ class GameStatusApiTest extends WorldTest {
     }
 
     private Arena arena() throws Exception {
-        HttpResponse<String> r = postGame(ARENA, TestSupport.userToken(SUB));
-        assertThat(r.statusCode()).as(r.body()).isEqualTo(201);
-        JsonNode made = json(r);
+        HttpResponse<String> response = postGame(ARENA, TestSupport.userToken(SUB));
+        assertThat(response.statusCode()).as(response.body()).isEqualTo(201);
+        JsonNode made = json(response);
         return new Arena(made.path("game").asText(), made.path("area").asText(), made.path("entity").asText());
     }
 
@@ -57,8 +57,8 @@ class GameStatusApiTest extends WorldTest {
         Arena arena = arena();
         assertThat(lastIntentAt(arena.area())).isNull();
         Instant before = Instant.now().minusSeconds(1);
-        HttpResponse<String> r = postIntent(waitIntent(arena.spectator(), 1.0), TestSupport.userToken(SUB));
-        assertThat(r.statusCode()).as(r.body()).isEqualTo(200);
+        HttpResponse<String> response = postIntent(waitIntent(arena.spectator(), 1.0), TestSupport.userToken(SUB));
+        assertThat(response.statusCode()).as(response.body()).isEqualTo(200);
         assertThat(lastIntentAt(arena.area())).isAfter(before);
     }
 
@@ -68,9 +68,9 @@ class GameStatusApiTest extends WorldTest {
         tx.executeWithoutResult(_ -> store.update(game(arena.game()).closed(ClosedBecause.ABANDONED, Instant.now())));
         long version = resource(arena.area()).version();
 
-        HttpResponse<String> r = postIntent(waitIntent(arena.spectator(), 1.0), TestSupport.userToken(SUB));
-        assertThat(r.statusCode()).as(r.body()).isEqualTo(409);
-        assertThat(json(r).path("error").asText()).contains("closed");
+        HttpResponse<String> response = postIntent(waitIntent(arena.spectator(), 1.0), TestSupport.userToken(SUB));
+        assertThat(response.statusCode()).as(response.body()).isEqualTo(409);
+        assertThat(json(response).path("error").asText()).contains("closed");
         assertThat(resource(arena.area()).version()).isEqualTo(version);
         assertThat(lastIntentAt(arena.area())).isNull();
         // Spectating goes on.
@@ -87,18 +87,18 @@ class GameStatusApiTest extends WorldTest {
                 .swept(now.minus(Duration.ofDays(8)), now, Duration.ofDays(7), Duration.ofDays(30))));
         assertThat(game(arena.game()).status()).isEqualTo(GameStatus.IDLE);
 
-        HttpResponse<String> r = postIntent(waitIntent(arena.spectator(), 1.0), TestSupport.userToken(SUB));
-        assertThat(r.statusCode()).as(r.body()).isEqualTo(200);
+        HttpResponse<String> response = postIntent(waitIntent(arena.spectator(), 1.0), TestSupport.userToken(SUB));
+        assertThat(response.statusCode()).as(response.body()).isEqualTo(200);
         assertThat(lastIntentAt(arena.area())).isAfter(now.minusSeconds(1));
     }
 
     private HttpResponse<String> abandon(String gameId, String token) throws Exception {
-        HttpRequest.Builder b = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + "/api/world/games/"
+        HttpRequest.Builder requestBuilder = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + "/api/world/games/"
                 + gameId + "/abandon")).POST(HttpRequest.BodyPublishers.noBody());
         if (token != null) {
-            b.header("Authorization", "Bearer " + token);
+            requestBuilder.header("Authorization", "Bearer " + token);
         }
-        return http.send(b.build(), HttpResponse.BodyHandlers.ofString());
+        return http.send(requestBuilder.build(), HttpResponse.BodyHandlers.ofString());
     }
 
     @Test
@@ -116,9 +116,9 @@ class GameStatusApiTest extends WorldTest {
         jdbc.update("INSERT INTO turn_outbox (area_id, entity, since, principal) VALUES (?, ?, 0, 'microbe')",
                 arena.area(), arena.spectator());
 
-        HttpResponse<String> r = abandon(arena.game(), TestSupport.userToken(SUB));
-        assertThat(r.statusCode()).as(r.body()).isEqualTo(200);
-        JsonNode body = json(r);
+        HttpResponse<String> response = abandon(arena.game(), TestSupport.userToken(SUB));
+        assertThat(response.statusCode()).as(response.body()).isEqualTo(200);
+        JsonNode body = json(response);
         assertThat(body.path("status").asText()).isEqualTo("closed");
         assertThat(body.path("closedBecause").asText()).isEqualTo("abandoned");
         assertThat(body.path("version").asLong()).isEqualTo(game(arena.game()).version());
