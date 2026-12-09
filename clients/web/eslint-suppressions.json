@@ -175,9 +175,6 @@
     }
   },
   "src/components/useMapView.ts": {
-    "func-style": {
-      "count": 8
-    },
     "id-denylist": {
       "count": 1
     },
