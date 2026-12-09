@@ -38,7 +38,9 @@ function planOf(before: ReturnType<typeof world>, ...entries: ReturnType<typeof 
   return planAdvance(before, advance!);
 }
 
-const started = (time: number, id: string) => logEntry('action-start', time, { resource: id });
+function started(time: number, id: string) {
+  return logEntry('action-start', time, { resource: id });
+}
 
 describe('progress', () => {
   it('runs 0 to 1 through an advance on the wall time it is given', () => {
@@ -94,7 +96,9 @@ describe('advances', () => {
   });
 
   it('are the entries that share an advance, however many mob turns were decided inside it', () => {
-    const tag = (entry: ReturnType<typeof logEntry>, advance: number) => ({ ...entry, advance });
+    function tag(entry: ReturnType<typeof logEntry>, advance: number) {
+      return { ...entry, advance };
+    }
     const playerIntent = tag(intent(10), 20);
     const playerStep = tag(logEntry('action-start', 10, { resource: ORBITER }), 20);
     const ratIntent = tag(intent(10.5, RAT), 20);
@@ -129,7 +133,9 @@ describe('motions overlap on the timeline (#539)', () => {
   });
 
   it('draws the orbiter moving from the start and the goblin only from 200 ms of 500', () => {
-    const frameAt = (ms: number) => resourcesAt(plan, ms / 500);
+    function frameAt(ms: number) {
+      return resourcesAt(plan, ms / 500);
+    }
     expect(positionIn(frameAt(0), ORBITER)).toEqual(at(0, 0));
     expect(positionIn(frameAt(100), ORBITER)).toEqual(at(1, 0));
     expect(positionIn(frameAt(100), GOBLIN)).toEqual(at(10, 0));
@@ -200,8 +206,9 @@ describe('motions overlap on the timeline (#539)', () => {
 
 describe('a step along its segment', () => {
   const before = world(entity(ORBITER, 2, 2));
-  const run = (...entries: ReturnType<typeof logEntry>[]) =>
-    planOf(before, intent(10), started(10, ORBITER), ...entries);
+  function run(...entries: ReturnType<typeof logEntry>[]) {
+    return planOf(before, intent(10), started(10, ORBITER), ...entries);
+  }
 
   it('goes to stoppedAt, not to params.to, when it was blocked', () => {
     const plan = run(
@@ -281,13 +288,14 @@ describe('a step along its segment', () => {
 
 describe('instants show at their moment', () => {
   const state = world(entity(PEBBLE, 2, 2));
-  const destroy = (time: number) =>
-    logEntry('effect', time, {
+  function destroy(time: number) {
+    return logEntry('effect', time, {
       loggedEffect: { type: 'destroy' },
       changes: [{ id: PEBBLE, type: 'entity', op: 'destroyed' }],
     });
-  const create = (time: number) =>
-    logEntry('effect', time, {
+  }
+  function create(time: number) {
+    return logEntry('effect', time, {
       loggedEffect: { type: 'create' },
       changes: [
         {
@@ -300,6 +308,7 @@ describe('instants show at their moment', () => {
         },
       ],
     });
+  }
 
   it('what is created appears at its game time and what is destroyed goes at its', () => {
     const plan = planOf(state, intent(0), create(2), destroy(8), waitEnd(10, PEBBLE, 2, 2));

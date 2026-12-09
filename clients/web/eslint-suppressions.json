@@ -220,9 +220,6 @@
     }
   },
   "src/game/animation.test.ts": {
-    "func-style": {
-      "count": 6
-    },
     "id-length": {
       "count": 6
     }
