@@ -99,7 +99,7 @@ public abstract class LogEntry {
     }
 
     /** This entry with every change that has no version yet given {@code version.apply(id)}. */
-    LogEntry withVersions(Function<String, Long> unused) {
+    LogEntry withVersions(Function<String, Long> version) {
         return this;
     }
 
@@ -139,7 +139,7 @@ public abstract class LogEntry {
     abstract void writeBody(ObjectNode node);
 
     /** This kind's keys that come after {@code changes}; none by default. */
-    void writeAfterChanges(ObjectNode unused) {
+    void writeAfterChanges(ObjectNode node) {
     }
 
     static void putRecord(ObjectNode node, String key, Object value) {
