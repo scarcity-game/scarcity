@@ -63,9 +63,9 @@ class StepTest {
 
     @Test
     void thePillarIsTouchedAtItsEdge() {
-        Contacts.Contact contact = contact(TestArea.orbiter().withSpeed(1.0), 3.0, 4.0);
-        assertThat(contact.other()).isEqualTo(PILLAR);
-        assertThat(contact.time()).as("from x 8.0 to the edge at 5.5, at speed 1.0").isCloseTo(2.5, within(1e-12));
+        Contacts.Contact pillarContact = contact(TestArea.orbiter().withSpeed(1.0), 3.0, 4.0);
+        assertThat(pillarContact.other()).isEqualTo(PILLAR);
+        assertThat(pillarContact.time()).as("from x 8.0 to the edge at 5.5, at speed 1.0").isCloseTo(2.5, within(1e-12));
     }
 
     @Test
@@ -84,9 +84,9 @@ class StepTest {
 
     @Test
     void theRoomsWallIsTouchedByAMoverWithARadiusAtItsEdge() {
-        Contacts.Contact contact = contact(withRadius(0.5), 9.8, 4.0);
-        assertThat(contact.other()).isEqualTo(EAST);
-        assertThat(contact.time()).isCloseTo(3.0, within(1e-12));
+        Contacts.Contact eastWallContact = contact(withRadius(0.5), 9.8, 4.0);
+        assertThat(eastWallContact.other()).isEqualTo(EAST);
+        assertThat(eastWallContact.time()).isCloseTo(3.0, within(1e-12));
     }
 
     @Test
@@ -183,9 +183,9 @@ class StepTest {
     @Test
     void aStepPastTheWallIsValidAndStopsAtIt() {
         // To x 10.5, beyond the east wall's face at x 10: valid, and the wall is met after 2 m.
-        Contacts.Contact contact = contact(TestArea.orbiter(), 10.5, 4.0);
-        assertThat(contact.other()).isEqualTo(EAST);
-        assertThat(contact.time()).isCloseTo(4.0, within(1e-12));
+        Contacts.Contact eastWallContact = contact(TestArea.orbiter(), 10.5, 4.0);
+        assertThat(eastWallContact.other()).isEqualTo(EAST);
+        assertThat(eastWallContact.time()).isCloseTo(4.0, within(1e-12));
     }
 
     @Test
