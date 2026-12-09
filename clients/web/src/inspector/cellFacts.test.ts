@@ -2,20 +2,22 @@ import { describe, expect, it } from 'vitest';
 import type { Resource } from '../resources/cache.ts';
 import { entityFacts, factsOf, nameOf } from './facts.ts';
 
-const cell = (id: string, state: Record<string, unknown>): Resource => ({
-  id,
-  resourceKind: 'cell',
-  version: 1,
-  children: [],
-  polygon: [
-    { x: 0, y: 0 },
-    { x: 2, y: 0 },
-    { x: 2, y: 1 },
-    { x: 0, y: 1 },
-  ],
-  position: { x: 1, y: 0.5 },
-  ...state,
-});
+function cell(id: string, state: Record<string, unknown>): Resource {
+  return {
+    id,
+    resourceKind: 'cell',
+    version: 1,
+    children: [],
+    polygon: [
+      { x: 0, y: 0 },
+      { x: 2, y: 0 },
+      { x: 2, y: 1 },
+      { x: 0, y: 1 },
+    ],
+    position: { x: 1, y: 0.5 },
+    ...state,
+  };
+}
 
 const floor = cell('cell:f', {
   kind: 'floor',
@@ -31,8 +33,9 @@ const wallCell = cell('cell:w', { kind: 'wall', neighbours: [{ cell: 'cell:f' }]
 const floor2 = cell('cell:g', { kind: 'floor', clearance: 1, neighbours: [] });
 const lookup = new Map([floor, wallCell, floor2].map((c) => [c.id, c]));
 
-const values = (facts: { label: string; value: string }[]) =>
-  Object.fromEntries(facts.map((f) => [f.label, f.value]));
+function values(facts: { label: string; value: string }[]) {
+  return Object.fromEntries(facts.map((f) => [f.label, f.value]));
+}
 
 describe('a cell picked on the map', () => {
   it('shows its kind, neighbours, clearance and widths', () => {
