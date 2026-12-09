@@ -466,9 +466,6 @@
     }
   },
   "src/log/MessagesTab.tsx": {
-    "func-style": {
-      "count": 2
-    },
     "id-length": {
       "count": 2
     }
