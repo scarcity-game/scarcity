@@ -138,8 +138,18 @@ final class ResourceWrites {
      * The change for one entity or item that isn't a holder of changed items; a changed one is written
      * here (created and destroyed ones were, with their parent).
      */
+    private ResourceKind kind(Write w) {
+        if (w.item()) {
+            return ResourceKind.ITEM;
+        } else if (w.cell()) {
+            return ResourceKind.CELL;
+        } else {
+            return ResourceKind.ENTITY;
+        }
+    }
+
     private Change change(Write w, Map<String, Resource> before) {
-        ResourceKind kind = w.item() ? ResourceKind.ITEM : w.cell() ? ResourceKind.CELL : ResourceKind.ENTITY;
+        ResourceKind kind = kind(w);
         return switch (w.op()) {
             case DESTROYED -> Change.deleted(w.id(), kind);
             case CREATED -> Change.created(w.id(), kind, w.version());
