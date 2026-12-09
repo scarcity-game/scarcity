@@ -149,7 +149,7 @@ class AuthApiIntegrationTest {
                     .toList();
             List<Integer> statuses = pool.invokeAll(calls).stream().map(AuthApiIntegrationTest::join).toList();
             assertThat(statuses).containsOnly(201, 409);
-            assertThat(statuses).filteredOn(s -> s == 201).hasSize(1);
+            assertThat(statuses).filteredOn(statusCode -> statusCode == 201).hasSize(1);
         }
     }
 
@@ -245,7 +245,7 @@ class AuthApiIntegrationTest {
         HttpResponse<String> garbage = get("/api/auth/me", "Bearer not.a.jwt");
         assertProblem(garbage, 401);
         assertThat(garbage.headers().firstValue("WWW-Authenticate")).hasValueSatisfying(
-                h -> assertThat(h).contains("invalid_token"));
+                challenge -> assertThat(challenge).contains("invalid_token"));
 
         assertProblem(get("/api/auth/me", "Basic dXNlcjpwYXNz"), 401);
         assertProblem(get("/api/auth/me", "Bearer"), 401);
@@ -458,11 +458,11 @@ class AuthApiIntegrationTest {
         assertThat(reported).as("errors in %s", r.body()).contains(fields);
     }
 
-    private JsonNode assertProblem(HttpResponse<String> r, int status) throws Exception {
-        assertThat(r.statusCode()).as(r.body()).isEqualTo(status);
-        assertThat(r.headers().firstValue("Content-Type")).as("content type of " + status)
+    private JsonNode assertProblem(HttpResponse<String> response, int status) throws Exception {
+        assertThat(response.statusCode()).as(response.body()).isEqualTo(status);
+        assertThat(response.headers().firstValue("Content-Type")).as("content type of " + status)
                 .hasValueSatisfying(ct -> assertThat(ct).startsWith(PROBLEM_JSON));
-        JsonNode body = json.readTree(r.body());
+        JsonNode body = json.readTree(response.body());
         assertThat(body.get("status").asInt()).isEqualTo(status);
         assertThat(body.has("title")).isTrue();
         return body;
@@ -482,9 +482,9 @@ class AuthApiIntegrationTest {
         return names;
     }
 
-    private static <T> T join(Future<T> f) {
+    private static <T> T join(Future<T> future) {
         try {
-            return f.get();
+            return future.get();
         } catch (Exception e) {
             throw new IllegalStateException(e);
         }
