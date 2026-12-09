@@ -470,11 +470,6 @@
       "count": 2
     }
   },
-  "src/tracing/sdk.ts": {
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "src/views/AreaListPanel.tsx": {
     "id-length": {
       "count": 8

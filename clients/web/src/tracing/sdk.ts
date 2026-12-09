@@ -226,9 +226,18 @@ export function initTracing(
  * `error.type` (never its message). An abort is not an error: the app aborts
  * superseded requests on purpose.
  */
+/**
+ * Extracts the `name` field from an error-like object.
+ */
+function nameField(err: unknown): string | undefined {
+  if (err === null || err === undefined || typeof err !== 'object') return undefined;
+  const value = (err as Record<string, unknown>).name;
+  return typeof value === 'string' ? value : undefined;
+}
+
 function markFetchError(span: Span, _request: unknown, result: unknown): void {
   if (result instanceof Response) return;
-  const name = (result as { name?: unknown } | null)?.name;
+  const name = nameField(result);
   if (name === 'AbortError') return;
   span.setStatus({ code: SpanStatusCode.ERROR });
   span.setAttribute(
