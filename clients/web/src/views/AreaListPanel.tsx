@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router';
 import { exactQuantity, formatQuantity } from '../format/units.ts';
 import { errorMessage, isAbortError } from '../api/client.ts';
 import { useAuth } from '../auth/AuthProvider.tsx';
+import { activeEntityOf } from '../resources/fields.ts';
 import type { ListedResource } from '../resources/cache.ts';
 import { areaPath } from '../resources/routeIds.ts';
 import { listGameAreas } from '../resources/worldApi.ts';
@@ -68,8 +69,8 @@ function useAreaPages(gameId: string, filter: Filter): AreaPages {
 }
 
 function activeText(area: ListedResource): string | null {
-  const active = area.activeEntity as { entity?: unknown; controller?: Record<string, unknown> };
-  if (!active || typeof active !== 'object') return null;
+  const active = activeEntityOf(area);
+  if (!active) return null;
   const c = active.controller;
   const who = c
     ? `${String(c.kind)} ${String(c.principal ?? c.sub ?? '')}`.trim()

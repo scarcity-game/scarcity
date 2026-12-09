@@ -478,9 +478,6 @@
   "src/views/AreaListPanel.tsx": {
     "id-length": {
       "count": 8
-    },
-    "no-restricted-syntax": {
-      "count": 1
     }
   },
   "src/views/AreaListView.test.tsx": {
