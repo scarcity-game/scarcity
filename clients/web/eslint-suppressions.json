@@ -426,11 +426,6 @@
       "count": 2
     }
   },
-  "src/sprites/choice.ts": {
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "src/sprites/pick.ts": {
     "id-length": {
       "count": 1
