@@ -71,15 +71,15 @@ final class FloorGraph {
         List<Position> polygon = cell.polygon();
         for (int k = 0; k < polygon.size(); k++) {
             Cell.Neighbour across = cell.neighbours().get(k);
-            Position p1 = polygon.get(k);
-            Position p2 = polygon.get((k + 1) % polygon.size());
+            Position start = polygon.get(k);
+            Position end = polygon.get((k + 1) % polygon.size());
             Integer j = across.cell() == null ? null : index.get(across.cell());
             if (across.cell() == null) {
-                solids.add(List.of(p1, p2));
+                solids.add(List.of(start, end));
             } else if (j != null && across.width() != null) {
                 links.add(new int[] {j});
                 widths.add(across.width());
-                ends.add(new Position[] {p2, p1});
+                ends.add(new Position[] {end, start});
             }
         }
     }
@@ -121,12 +121,12 @@ final class FloorGraph {
         boolean inside = true;
         double best = Double.POSITIVE_INFINITY;
         for (int k = 0; k < polygon.size(); k++) {
-            Position p1 = polygon.get(k);
-            Position p2 = polygon.get((k + 1) % polygon.size());
-            if (Geometry.cross(p1, p2, p) < 0.0) {
+            Position start = polygon.get(k);
+            Position end = polygon.get((k + 1) % polygon.size());
+            if (Geometry.cross(start, end, p) < 0.0) {
                 inside = false;
             }
-            best = Math.min(best, Geometry.segmentDistance(p1, p2, p));
+            best = Math.min(best, Geometry.segmentDistance(start, end, p));
         }
         return inside ? 0.0 : best;
     }
