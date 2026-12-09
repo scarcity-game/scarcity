@@ -77,8 +77,8 @@ final class Invariants {
         }
         List<LogChange> changes = r.log().stream().flatMap(e -> e.changes().stream()).toList();
         for (LogChange c : changes) {
-            Write write2 = byId.get(c.id());
-            Long expected = write2 == null || c.op() == LogChange.Op.DESTROYED ? null : write2.version();
+            Write loggedWrite = byId.get(c.id());
+            Long expected = loggedWrite == null || c.op() == LogChange.Op.DESTROYED ? null : loggedWrite.version();
             assertThat(c.version()).as("logged version of " + c.id()).isEqualTo(expected);
         }
         for (Write write : r.writes()) {
