@@ -620,9 +620,6 @@
     }
   },
   "src/views/NewGameView.test.tsx": {
-    "func-style": {
-      "count": 5
-    },
     "id-length": {
       "count": 2
     }
