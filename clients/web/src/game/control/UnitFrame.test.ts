@@ -3,13 +3,15 @@ import type { Resource } from '../../resources/cache.ts';
 import { carriedItems } from './itemRules.ts';
 import { unitStats } from './UnitFrame.tsx';
 
-const entity = (keys: Record<string, unknown>): Resource => ({
-  id: 'entity:e',
-  resourceKind: 'entity',
-  version: 1,
-  children: [],
-  ...keys,
-});
+function entity(keys: Record<string, unknown>): Resource {
+  return {
+    id: 'entity:e',
+    resourceKind: 'entity',
+    version: 1,
+    children: [],
+    ...keys,
+  };
+}
 
 describe('unitStats', () => {
   it('shows speed, step reach and vision with their units', () => {
