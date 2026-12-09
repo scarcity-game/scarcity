@@ -44,23 +44,23 @@ function dragStep(
 function useDragPan(panByPixels: (dx: number, dy: number) => void) {
   const drag = useRef<Drag | null>(null);
   const swallowClick = useRef(false);
-  const onPointerDown = (e: PointerEvent<SVGSVGElement>) => {
+  function onPointerDown(e: PointerEvent<SVGSVGElement>) {
     if (e.button !== 0) return;
     swallowClick.current = false;
     drag.current = { pointerId: e.pointerId, x: e.clientX, y: e.clientY, moved: false };
-  };
-  const onPointerMove = (e: PointerEvent<SVGSVGElement>) => {
+  }
+  function onPointerMove(e: PointerEvent<SVGSVGElement>) {
     dragStep(drag.current, e, panByPixels);
-  };
-  const onPointerEnd = () => {
+  }
+  function onPointerEnd() {
     if (drag.current?.moved) swallowClick.current = true;
     drag.current = null;
-  };
-  const onClickCapture = (e: { stopPropagation: () => void }) => {
+  }
+  function onClickCapture(e: { stopPropagation: () => void }) {
     if (!swallowClick.current) return;
     swallowClick.current = false;
     e.stopPropagation();
-  };
+  }
   return {
     onPointerDown,
     onPointerMove,
@@ -132,7 +132,9 @@ function useViewState(base: Box, follow: MapFollow | null) {
   // magnified, when it was fitted).
   const sized = custom ?? (follow ? followSize(base, follow) : base);
   const box = follow ? centreBox(sized, follow.point) : sized;
-  const edit = (fn: (b: Box) => Box) => setCustom(fn(box));
+  function edit(fn: (b: Box) => Box) {
+    setCustom(fn(box));
+  }
   const actions: ViewActions = {
     // A manual pan ends following; zooming keeps it.
     panByUnits: (dx, dy) => {
@@ -156,18 +158,20 @@ function useViewState(base: Box, follow: MapFollow | null) {
 export function useMapView(base: Box, follow: MapFollow | null = null, arrowKeys = true) {
   const { box, isFitted, actions } = useViewState(base, follow);
   const svgRef = useRef<SVGSVGElement>(null);
-  const rectOf = () => svgRef.current?.getBoundingClientRect() ?? NO_RECT;
+  function rectOf() {
+    return svgRef.current?.getBoundingClientRect() ?? NO_RECT;
+  }
   const drag = useDragPan((dx, dy) => {
     const ppu = pixelsPerUnit(rectOf(), box);
     actions.panByUnits(-dx / ppu, -dy / ppu);
   });
-  const onWheel = (e: WheelEvent<SVGSVGElement>) => {
+  function onWheel(e: WheelEvent<SVGSVGElement>) {
     const focus = unitAt(rectOf(), box, { x: e.clientX, y: e.clientY });
     actions.zoomAround(Math.exp(-e.deltaY * 0.002), focus);
-  };
-  const onKeyDown = (e: KeyboardEvent<SVGSVGElement>) => {
+  }
+  function onKeyDown(e: KeyboardEvent<SVGSVGElement>) {
     if (viewKey(e.key, box, actions, arrowKeys)) e.preventDefault();
-  };
+  }
   return {
     viewBox: boxString(box),
     /** The point under a client (screen) position, in the SVG's user units. */
