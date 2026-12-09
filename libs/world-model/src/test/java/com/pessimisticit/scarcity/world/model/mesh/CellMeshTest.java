@@ -183,6 +183,7 @@ class CellMeshTest {
             assertInvariants(mesh);
             assertSameDerived(mesh, mesh.recomputed());
         }
+        assertThat(splits).as("splits that went through").isGreaterThan(15);
         assertThat(mesh.cells().stream().filter(cell -> cell.polygon().size() > 4)).as("cells that gained a vertex").isNotEmpty();
     }
 
