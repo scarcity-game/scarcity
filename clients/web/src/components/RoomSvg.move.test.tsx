@@ -3,24 +3,28 @@ import { describe, expect, it } from 'vitest';
 import type { Resource } from '../resources/cache.ts';
 import { RoomSvg } from './RoomSvg.tsx';
 
-const entity = (id: string, state: Record<string, unknown>): Resource => ({
-  id,
-  resourceKind: 'entity',
-  version: 1,
-  children: [],
-  entityKind: 'mob',
-  name: id.slice(-4),
-  ...state,
-});
+function entity(id: string, state: Record<string, unknown>): Resource {
+  return {
+    id,
+    resourceKind: 'entity',
+    version: 1,
+    children: [],
+    entityKind: 'mob',
+    name: id.slice(-4),
+    ...state,
+  };
+}
 
-const stepping = (id: string, x: number, y: number, to: { x: number; y: number }) =>
-  entity(id, {
+function stepping(id: string, x: number, y: number, to: { x: number; y: number }) {
+  return entity(id, {
     position: { x, y },
     actionInProgress: { type: 'step', params: { to }, start: 10, end: 14, timing: 'channel' },
   });
+}
 
-const arrows = (entities: Resource[]) =>
-  render(<RoomSvg entities={entities} />).container.querySelectorAll('line.move-arrow');
+function arrows(entities: Resource[]) {
+  return render(<RoomSvg entities={entities} />).container.querySelectorAll('line.move-arrow');
+}
 
 describe('RoomSvg move arrows', () => {
   it('draws an arrow from a stepping entity to where it is going, y flipped', () => {
