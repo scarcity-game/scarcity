@@ -1,6 +1,7 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ALICE, json, mockApi, storeTestSession } from '../test/mockApi.ts';
+import { json, ALICE, mockApi, storeTestSession } from '../test/mockApi.ts';
+import type { RecordedRequest } from '../test/mockApi.ts';
 import { currentLocation, renderAt } from '../test/renderAt.tsx';
 
 const PROFILES = {
@@ -30,14 +31,22 @@ const base = {
 beforeEach(() => storeTestSession({ token: 'jwt-alice' }));
 afterEach(() => vi.unstubAllGlobals());
 
-const goblins = () => screen.getByLabelText(/Dens of goblin/);
-const dogs = () => screen.getByLabelText(/Dens of wild dog/);
-const submit = () => fireEvent.click(screen.getByRole('button', { name: 'Create game' }));
-const open = async () => {
+function goblins() {
+  return screen.getByLabelText(/Dens of goblin/);
+}
+function dogs() {
+  return screen.getByLabelText(/Dens of wild dog/);
+}
+function submit() {
+  return fireEvent.click(screen.getByRole('button', { name: 'Create game' }));
+}
+async function open() {
   renderAt('/games/new');
   await screen.findByLabelText(/Dens of goblin/);
-};
-const posted = (api: ReturnType<typeof mockApi>) => api.requests.find((r) => r.method === 'POST');
+}
+function posted(api: { requests: RecordedRequest[] }) {
+  return api.requests.find((r) => r.method === 'POST');
+}
 
 describe('the games list', () => {
   it('has a New game button to the form', async () => {
