@@ -30,15 +30,19 @@ const pillar = {
   children: [],
   ...{ entityKind: 'fixed', name: 'pillar', position: { x: 5, y: 4 } },
 };
-const orbiter = (version: number, x: number, y: number) => ({
-  id: ORBITER,
-  resourceKind: 'entity',
-  version,
-  children: [],
-  ...{ entityKind: 'mob', name: 'orbiter', position: { x, y } },
-});
+function orbiter(version: number, x: number, y: number) {
+  return {
+    id: ORBITER,
+    resourceKind: 'entity',
+    version,
+    children: [],
+    ...{ entityKind: 'mob', name: 'orbiter', position: { x, y } },
+  };
+}
 
-const page = (items: unknown[]) => json(200, { items, page: 0, size: 200, total: items.length });
+function page(items: unknown[]) {
+  return json(200, { items, page: 0, size: 200, total: items.length });
+}
 
 beforeEach(() => {
   StubWebSocket.reset();
@@ -48,26 +52,31 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 
-const logEntry = (seq: number, extra: Record<string, unknown> = {}) => ({
-  seq,
-  area: AREA,
-  time: 1042 + seq,
-  kind: 'action-start',
-  cause: null,
-  root: seq,
-  resource: ORBITER,
-  actionInProgress: { type: 'throw', seq },
-  draws: [],
-  changes: [],
-  ...extra,
-});
-const logPage = (entries: unknown[]) =>
-  json(200, {
+function logEntry(seq: number, extra: Record<string, unknown> = {}) {
+  return {
+    seq,
+    area: AREA,
+    time: 1042 + seq,
+    kind: 'action-start',
+    cause: null,
+    root: seq,
+    resource: ORBITER,
+    actionInProgress: { type: 'throw', seq },
+    draws: [],
+    changes: [],
+    ...extra,
+  };
+}
+function logPage(entries: unknown[]) {
+  return json(200, {
     entries,
     first: entries.length ? 1 : null,
     last: entries.length ? (entries[entries.length - 1] as { seq: number }).seq : null,
   });
-const LOG_PATH = (after: number) => `GET /api/world/log?area=${enc(AREA)}&after=${after}&limit=500`;
+}
+function LOG_PATH(after: number) {
+  return `GET /api/world/log?area=${enc(AREA)}&after=${after}&limit=500`;
+}
 
 function mockWorld(extra: Record<string, (() => Response) | Array<() => Response>> = {}) {
   return mockApi({
@@ -115,8 +124,9 @@ describe('area view log follows logSeq', () => {
     const logPanel = await screen.findByRole('region', { name: 'Messages' });
     await waitFor(() => expect(logPanel.querySelector('[data-seq="1"]')).not.toBeNull());
 
-    const logRequests = (after: number) =>
-      api.requests.filter((r) => r.path === `/api/world/log?area=${enc(AREA)}&after=${after}&limit=500`).length;
+function logRequests(after: number) {
+  return api.requests.filter((r) => r.path === `/api/world/log?area=${enc(AREA)}&after=${after}&limit=500`).length;
+}
 
     const ws = StubWebSocket.last;
     act(() => ws.open());
