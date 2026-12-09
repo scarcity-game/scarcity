@@ -24,7 +24,7 @@ describe('the client message store', () => {
     reportRestError('GET /x: down', new Date(t0.getTime() + 1000));
     reportRestError('GET /y: down', new Date(t0.getTime() + 2000));
     reportRestError('GET /x: down', new Date(t0.getTime() + REPEAT_WINDOW_MS + 1));
-    expect(getClientMessages().map((entry) => entry.text)).toEqual([
+    expect(getClientMessages().map((message) => message.text)).toEqual([
       'GET /x: down',
       'GET /y: down',
       'GET /x: down',
