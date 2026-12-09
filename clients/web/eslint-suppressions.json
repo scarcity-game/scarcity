@@ -157,11 +157,6 @@
       "count": 1
     }
   },
-  "src/game/animation.test.ts": {
-    "id-length": {
-      "count": 6
-    }
-  },
   "src/game/animation.ts": {
     "@typescript-eslint/switch-exhaustiveness-check": {
       "count": 1

@@ -89,8 +89,8 @@ describe('advances', () => {
     const s1 = logEntry('action-start', 10, { resource: ORBITER });
     const i2 = intent(12);
     const advances = splitAdvances([lead, snap, i1, s1, i2]);
-    expect(advances.map((a) => a.entries)).toEqual([[lead], [i1, s1], [i2]]);
-    expect(advances.map((a) => a.playable)).toEqual([true, true, false]);
+    expect(advances.map((advance) => advance.entries)).toEqual([[lead], [i1, s1], [i2]]);
+    expect(advances.map((advance) => advance.playable)).toEqual([true, true, false]);
     expect(splitAdvances([])).toEqual([]);
     expect(splitAdvances([snap])).toEqual([]);
   });
@@ -106,7 +106,7 @@ describe('advances', () => {
     const goblinIntent = tag(intent(11, GOBLIN), 20);
     const next = tag(intent(12), 25);
     const advances = splitAdvances([playerIntent, playerStep, ratIntent, ratStep, goblinIntent, next]);
-    expect(advances.map((a) => a.entries)).toEqual([
+    expect(advances.map((advance) => advance.entries)).toEqual([
       [playerIntent, playerStep, ratIntent, ratStep, goblinIntent],
       [next],
     ]);
@@ -126,7 +126,7 @@ describe('motions overlap on the timeline (#539)', () => {
   );
 
   it("starts each mover at its action's start and ends both together", () => {
-    expect(plan.motions.map((m) => [m.id, m.start, m.end])).toEqual([
+    expect(plan.motions.map((motion) => [motion.id, motion.start, motion.end])).toEqual([
       [ORBITER, 0, 1],
       [GOBLIN, 0.4, 1], // 2 s of 5 s: 200 ms of 500
     ]);
@@ -164,7 +164,7 @@ describe('motions overlap on the timeline (#539)', () => {
       stepEnd(15, ORBITER, at(5, 0), { reached: true }),
       waitEnd(20, GOBLIN, 10, 0),
     );
-    expect(late.motions.map((m) => [m.id, m.start, m.end])).toEqual([[ORBITER, 0, 0.5]]);
+    expect(late.motions.map((motion) => [motion.id, motion.start, motion.end])).toEqual([[ORBITER, 0, 0.5]]);
     expect(positionIn(resourcesAt(late, 0.25), ORBITER)).toEqual(at(2.5, 0));
     expect(positionIn(resourcesAt(late, 0.5), ORBITER)).toEqual(at(5, 0));
   });
@@ -195,7 +195,7 @@ describe('motions overlap on the timeline (#539)', () => {
       progress,
       stepEnd(14, ORBITER, at(6, 2), { reached: true }),
     );
-    expect(channel.motions.map((m) => [m.from, m.to, m.start, m.end])).toEqual([
+    expect(channel.motions.map((motion) => [motion.from, motion.to, motion.start, motion.end])).toEqual([
       [at(2, 2), at(4, 2), 0, 0.5],
       [at(4, 2), at(6, 2), 0.5, 1],
     ]);
