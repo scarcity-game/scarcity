@@ -108,10 +108,10 @@ export class ResourceStore {
   }
 
   /** Execute a function within a batch context, deferring notifications until the end. */
-  batch(fn: () => void): void {
+  batch(batchFn: () => void): void {
     this.batchDepth++;
     try {
-      fn();
+      batchFn();
     } finally {
       this.batchDepth--;
       if (this.batchDepth === 0 && this.dirty) {
