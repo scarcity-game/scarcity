@@ -107,7 +107,7 @@ abstract class AbstractDbTest {
     }
 
     String create(Resource resource, String parent) {
-        tx.executeWithoutResult(status -> store.create(resource, parent));
+        tx.executeWithoutResult(_ -> store.create(resource, parent));
         return resource.id();
     }
 
