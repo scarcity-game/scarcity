@@ -259,8 +259,7 @@ class ObservabilityIntegrationTest {
         }
         // Control: an API request in the same window is traced, so the pipeline is live.
         get(port, "/api/auth/.well-known/jwks.json", headers);
-        List<SpanData> spans = awaitSpans(tracerProvider, exporter,
-                all -> all.stream().anyMatch(s -> s.getKind() == SpanKind.SERVER));
+        List<SpanData> spans;
         Thread.sleep(300);
         spans = flush(tracerProvider, exporter);
 
