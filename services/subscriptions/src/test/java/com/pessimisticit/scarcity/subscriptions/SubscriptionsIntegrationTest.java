@@ -129,7 +129,6 @@ class SubscriptionsIntegrationTest {
         assertThat(junk.awaitClose(5000)).isEqualTo(4400);
         WsClient ping = WsClient.connect(port);
         ping.send("{\"type\":\"ping\"}");
-        ping.send("{\"type\":\"ping\"}");
         assertThat(ping.awaitClose(5000)).isEqualTo(4400);
     }
 
@@ -270,8 +269,8 @@ class SubscriptionsIntegrationTest {
     void unknownAreaIsAnErrorAndNotSubscribed() throws Exception {
         WsClient client = authed();
         client.send("{\"type\":\"subscribe\",\"area\":\"" + areaId(50) + "\"}");
-        JsonNode event = client.next();
-        assertThat(event.toString()).isEqualTo("{\"type\":\"error\",\"message\":\"unknown area\"}");
+        JsonNode errorFrame = client.next();
+        assertThat(errorFrame.toString()).isEqualTo("{\"type\":\"error\",\"message\":\"unknown area\"}");
         assertThat(registry.hasArea(areaId(50))).isFalse();
         assertThat(client.closed.isDone()).isFalse();
     }
@@ -293,11 +292,11 @@ class SubscriptionsIntegrationTest {
     void worldFailuresBecomeErrorsOrClose() throws Exception {
         WsClient client = authed();
         client.send("{\"type\":\"subscribe\",\"area\":\"" + areaId(TestSupport.StubWorld.BROKEN_AREA) + "\"}");
-        JsonNode event = client.next();
-        assertThat(event.path("type").asText()).isEqualTo("error");
-        assertThat(event.path("message").asText()).contains("500");
+        JsonNode errorFrame = client.next();
+        assertThat(errorFrame.path("type").asText()).isEqualTo("error");
+        assertThat(errorFrame.path("message").asText()).contains("500");
         WsClient other = authed();
-        other.send("{\"type\":\"subscribe\",\"area\":\"\" + areaId(TestSupport.StubWorld.UNAUTHORIZED_AREA) + \"\"}");
+        other.send("{\"type\":\"subscribe\",\"area\":\"" + areaId(TestSupport.StubWorld.UNAUTHORIZED_AREA) + "\"}");
         assertThat(other.awaitClose(5000)).isEqualTo(4401);
     }
 
@@ -316,6 +315,7 @@ class SubscriptionsIntegrationTest {
         s1.awaitType("checksum");
         s2.awaitType("checksum");
         other.awaitType("checksum");
+
         publish(a1, entityId(62), 2, 6.5);
         for (WsClient socket : List.of(s1, s2)) {
             JsonNode changes = socket.awaitType("changes");
@@ -367,116 +367,116 @@ class SubscriptionsIntegrationTest {
 
     @Test
     void changesCarryLogSeqOnlyWhenTheBatchHasOne() throws Exception {
-        String areaId = areaId(180);
-        WORLD.area(areaId, 1, Map.of(entityId(181), 1L));
+        String area = areaId(180);
+        WORLD.area(area, 1, Map.of(entityId(181), 1L));
         WsClient socket = authed();
-        socket.send("{\"type\":\"subscribe\",\"area\":\"" + areaId + "\"}");
+        socket.send("{\"type\":\"subscribe\",\"area\":\"" + area + "\"}");
         socket.awaitType("checksum");
-        publishSeq(areaId, entityId(181), 2, 7L);
+        publishSeq(area, entityId(181), 2, 7L);
         JsonNode c1 = socket.awaitType("changes");
         assertThat(c1.path("logSeq").asLong()).isEqualTo(7);
-        publishSeq(areaId, entityId(181), 3, null);
+        publishSeq(area, entityId(181), 3, null);
         JsonNode c2 = socket.awaitType("changes");
         assertThat(c2.has("logSeq")).isFalse();
     }
 
     @Test
     void checksumOmitsLogSeqUntilOneIsKnownAndKeepsTheHighest() throws Exception {
-        String areaId = areaId(182);
-        WORLD.area(areaId, 1, Map.of(entityId(183), 1L));
+        String area = areaId(182);
+        WORLD.area(area, 1, Map.of(entityId(183), 1L));
         WsClient socket = authed();
-        socket.send("{\"type\":\"subscribe\",\"area\":\"" + areaId + "\"}");
+        socket.send("{\"type\":\"subscribe\",\"area\":\"" + area + "\"}");
         JsonNode checksum0 = socket.awaitType("checksum");
         assertThat(checksum0.has("logSeq")).isFalse();
-        publishSeq(areaId, entityId(183), 2, null);
-        assertThat(checksumOf(socket, Map.of(areaId, 1L, entityId(183), 2L)).has("logSeq")).isFalse();
-        publishSeq(areaId, entityId(183), 3, 9L);
-        JsonNode checksum1 = checksumOf(socket, Map.of(areaId, 1L, entityId(183), 3L));
+        publishSeq(area, entityId(183), 2, null);
+        assertThat(checksumOf(socket, Map.of(area, 1L, entityId(183), 2L)).has("logSeq")).isFalse();
+        publishSeq(area, entityId(183), 3, 9L);
+        JsonNode checksum1 = checksumOf(socket, Map.of(area, 1L, entityId(183), 3L));
         assertThat(checksum1.path("logSeq").asLong()).isEqualTo(9);
         // Split batch:
-        publishSeq(areaId, entityId(183), 4, 9L);
-        JsonNode checksum2 = checksumOf(socket, Map.of(areaId, 1L, entityId(183), 4L));
+        publishSeq(area, entityId(183), 4, 9L);
+        JsonNode checksum2 = checksumOf(socket, Map.of(area, 1L, entityId(183), 4L));
         assertThat(checksum2.path("logSeq").asLong()).isEqualTo(9); // logSeq still 9
         // Out of order:
-        publishSeq(areaId, entityId(183), 5, 5L);
-        JsonNode checksum3 = checksumOf(socket, Map.of(areaId, 1L, entityId(183), 5L));
+        publishSeq(area, entityId(183), 5, 5L);
+        JsonNode checksum3 = checksumOf(socket, Map.of(area, 1L, entityId(183), 5L));
         assertThat(checksum3.path("logSeq").asLong()).isEqualTo(9); // logSeq still 9
         // Batch without one:
-        publishSeq(areaId, entityId(183), 6, null);
-        JsonNode checksum4 = checksumOf(socket, Map.of(areaId, 1L, entityId(183), 6L));
+        publishSeq(area, entityId(183), 6, null);
+        JsonNode checksum4 = checksumOf(socket, Map.of(area, 1L, entityId(183), 6L));
         assertThat(checksum4.path("logSeq").asLong()).isEqualTo(9); // logSeq still 9
         // Then:
-        publishSeq(areaId, entityId(183), 7, 10L);
-        JsonNode checksum5 = checksumOf(socket, Map.of(areaId, 1L, entityId(183), 7L));
+        publishSeq(area, entityId(183), 7, 10L);
+        JsonNode checksum5 = checksumOf(socket, Map.of(area, 1L, entityId(183), 7L));
         assertThat(checksum5.path("logSeq").asLong()).isEqualTo(10);
     }
 
     @Test
     void checksumOnSubscribeCarriesTheLogSeqSeenForTheArea() throws Exception {
-        String areaId = areaId(184);
-        WORLD.area(areaId, 1, Map.of(entityId(185), 1L));
+        String area = areaId(184);
+        WORLD.area(area, 1, Map.of(entityId(185), 1L));
         WsClient s1 = authed();
-        s1.send("{\"type\":\"subscribe\",\"area\":\"" + areaId + "\"}");
+        s1.send("{\"type\":\"subscribe\",\"area\":\"" + area + "\"}");
         s1.awaitType("checksum");
-        publishSeq(areaId, entityId(185), 2, 4L);
+        publishSeq(area, entityId(185), 2, 4L);
         s1.awaitType("changes");
         WsClient s2 = authed();
-        s2.send("{\"type\":\"subscribe\",\"area\":\"" + areaId + "\"}");
+        s2.send("{\"type\":\"subscribe\",\"area\":\"" + area + "\"}");
         JsonNode checksum = s2.awaitType("checksum");
         assertThat(checksum.path("logSeq").asLong()).isEqualTo(4);
     }
 
     @Test
     void logSeqIsForgottenWhenTheAreaIsRetired() throws Exception {
-        String areaId = areaId(186);
-        WORLD.area(areaId, 1, Map.of(entityId(187), 1L));
+        String area = areaId(186);
+        WORLD.area(area, 1, Map.of(entityId(187), 1L));
         WsClient socket = authed();
-        socket.send("{\"type\":\"subscribe\",\"area\":\"" + areaId + "\"}");
+        socket.send("{\"type\":\"subscribe\",\"area\":\"" + area + "\"}");
         socket.awaitType("checksum");
-        publishSeq(areaId, entityId(187), 2, 6L);
+        publishSeq(area, entityId(187), 2, 6L);
         socket.awaitType("changes");
-        socket.send("{\"type\":\"unsubscribe\",\"area\":\"" + areaId + "\"}");
+        socket.send("{\"type\":\"unsubscribe\",\"area\":\"" + area + "\"}");
         socket.awaitType("unsubscribed");
-        assertThat(registry.hasArea(areaId)).isFalse();
-        socket.send("{\"type\":\"subscribe\",\"area\":\"" + areaId + "\"}");
+        assertThat(registry.hasArea(area)).isFalse();
+        socket.send("{\"type\":\"subscribe\",\"area\":\"" + area + "\"}");
         assertThat(socket.awaitType("checksum").has("logSeq")).isFalse();
     }
 
     @Test
     void createdResourceCountsInTheNextChecksum() throws Exception {
-        String areaId = areaId(170);
-        WORLD.area(areaId, 1, Map.of(entityId(171), 1L));
+        String area = areaId(170);
+        WORLD.area(area, 1, Map.of(entityId(171), 1L));
         WsClient socket = authed();
-        socket.send("{\"type\":\"subscribe\",\"area\":\"" + areaId + "\"}");
+        socket.send("{\"type\":\"subscribe\",\"area\":\"" + area + "\"}");
         socket.awaitType("checksum");
-        publishChanges(areaId, ChangeBatch.Change.created(entityId(172), ResourceKind.ENTITY, 1));
-        assertThat(checksumOf(socket, Map.of(areaId, 1L, entityId(171), 1L, entityId(172), 1L))).isNotNull();
+        publishChanges(area, ChangeBatch.Change.created(entityId(172), ResourceKind.ENTITY, 1));
+        assertThat(checksumOf(socket, Map.of(area, 1L, entityId(171), 1L, entityId(172), 1L))).isNotNull();
     }
 
     @Test
     void deletedResourceLeavesTheChecksumAndStaysGone() throws Exception {
-        String areaId = areaId(173);
-        WORLD.area(areaId, 1, Map.of(entityId(174), 1L, entityId(175), 1L));
+        String area = areaId(173);
+        WORLD.area(area, 1, Map.of(entityId(174), 1L, entityId(175), 1L));
         WsClient socket = authed();
-        socket.send("{\"type\":\"subscribe\",\"area\":\"" + areaId + "\"}");
+        socket.send("{\"type\":\"subscribe\",\"area\":\"" + area + "\"}");
         socket.awaitType("checksum");
-        publishChanges(areaId, ChangeBatch.Change.deleted(entityId(174), ResourceKind.ENTITY));
-        publishChanges(areaId, change(entityId(175), ResourceKind.ENTITY, 2, JSON.createObjectNode().put("x", 2.0)));
-        assertThat(checksumOf(socket, Map.of(areaId, 1L, entityId(175), 2L))).isNotNull();
+        publishChanges(area, ChangeBatch.Change.deleted(entityId(174), ResourceKind.ENTITY));
+        publishChanges(area, change(entityId(175), ResourceKind.ENTITY, 2, JSON.createObjectNode().put("x", 2.0)));
+        assertThat(checksumOf(socket, Map.of(area, 1L, entityId(175), 2L))).isNotNull();
         // A later change batch for another resource does not bring it back.
-        publishChanges(areaId, change(entityId(175), ResourceKind.ENTITY, 3, JSON.createObjectNode().put("x", 3.0)));
-        assertThat(checksumOf(socket, Map.of(areaId, 1L, entityId(175), 3L))).isNotNull();
+        publishChanges(area, change(entityId(175), ResourceKind.ENTITY, 3, JSON.createObjectNode().put("x", 3.0)));
+        assertThat(checksumOf(socket, Map.of(area, 1L, entityId(175), 3L))).isNotNull();
     }
 
     @Test
     void childrenAddedAndDeletedReachTheSocketAsPublishedAndPlainUpdatesHaveNeither() throws Exception {
-        String areaId = areaId(176);
-        WORLD.area(areaId, 1, Map.of(entityId(177), 1L));
+        String area = areaId(176);
+        WORLD.area(area, 1, Map.of(entityId(177), 1L));
         WsClient socket = authed();
-        socket.send("{\"type\":\"subscribe\",\"area\":\"" + areaId + "\"}");
+        socket.send("{\"type\":\"subscribe\",\"area\":\"" + area + "\"}");
         socket.awaitType("checksum");
-        publishChanges(areaId,
-                ChangeBatch.Change.update(ResourceKind.AREA, areaId, 2, JSON.createObjectNode().put("n", 1), null,
+        publishChanges(area,
+                ChangeBatch.Change.update(ResourceKind.AREA, area, 2, JSON.createObjectNode().put("n", 1), null,
                         List.of(entityId(178)), List.of(entityId(179))),
                 ChangeBatch.Change.deleted(entityId(179), ResourceKind.ENTITY));
         JsonNode first = socket.awaitType("changes").path("changes");
@@ -489,7 +489,7 @@ class SubscriptionsIntegrationTest {
         assertThat(first.get(1).has("version")).isFalse();
         assertThat(first.get(1).has("x")).isFalse();
         assertThat(first.get(1).has("set")).isFalse();
-        publish(areaId, entityId(177), 2, 1.5);
+        publish(area, entityId(177), 2, 1.5);
         JsonNode plain = socket.awaitType("changes").path("changes").get(0);
         assertThat(plain.has("childrenAdded")).isFalse();
         assertThat(plain.has("childrenRemoved")).isFalse();
@@ -499,20 +499,21 @@ class SubscriptionsIntegrationTest {
 
     @Test
     void deletedChangeForAnUnknownResourceIsHarmless() throws Exception {
-        String areaId = areaId(180);
-        WsClient socket = subscribedAuthed(areaId, 1, Map.of(entityId(181), 1L));
-        publishChanges(areaId, ChangeBatch.Change.deleted(entityId(182), ResourceKind.ENTITY));
-        publish(areaId, entityId(181), 2, 1.0);
-        assertThat(checksumOf(socket, Map.of(areaId, 1L, entityId(181), 2L))).isNotNull();
+        String area = areaId(180);
+        WsClient socket = subscribedAuthed(area, 1, Map.of(entityId(181), 1L));
+        publishChanges(area, ChangeBatch.Change.deleted(entityId(182), ResourceKind.ENTITY));
+        publish(area, entityId(181), 2, 1.0);
+        assertThat(checksumOf(socket, Map.of(area, 1L, entityId(181), 2L))).isNotNull();
     }
+
     @Test
     void createThenDeleteInSuccessiveBatchesLeavesNoEntry() throws Exception {
-        String areaId = areaId(183);
-        WsClient socket = subscribedAuthed(areaId, 1, Map.of(entityId(184), 1L));
-        publish(areaId, entityId(185), 1, 1.0);
-        publishChanges(areaId, ChangeBatch.Change.deleted(entityId(185), ResourceKind.ENTITY));
-        publish(areaId, entityId(184), 2, 1.0);
-        assertThat(checksumOf(socket, Map.of(areaId, 1L, entityId(184), 2L))).isNotNull();
+        String area = areaId(183);
+        WsClient socket = subscribedAuthed(area, 1, Map.of(entityId(184), 1L));
+        publish(area, entityId(185), 1, 1.0);
+        publishChanges(area, ChangeBatch.Change.deleted(entityId(185), ResourceKind.ENTITY));
+        publish(area, entityId(184), 2, 1.0);
+        assertThat(checksumOf(socket, Map.of(area, 1L, entityId(184), 2L))).isNotNull();
     }
 
     @Test
@@ -659,20 +660,21 @@ class SubscriptionsIntegrationTest {
 
     @Test
     void onSubscribeOnlyTheControllerOfTheEntityThatIsUpGetsATurn() throws Exception {
-        String areaId = areaId(300);
+        String area = areaId(300);
         String orbiter = entityId(301);
         String hero = entityId(302);
-        WORLD.area(areaId, 4, Map.of(orbiter, 7L, hero, 2L),
+        WORLD.area(area, 4, Map.of(orbiter, 7L, hero, 2L),
                 queue(orbiter, service("orbital"), 12.0, hero, user(USER_SUB), 12.5));
         WsClient orbital = authedWith(TestSupport.serviceToken("orbital"));
         WsClient player = authed();
         WsClient stranger = authedWith(TestSupport.serviceToken("stranger"));
         for (WsClient socket : List.of(orbital, player, stranger)) {
-            socket.send("{\"type\":\"subscribe\",\"area\":\"" + areaId + "\"}");
+            socket.send("{\"type\":\"subscribe\",\"area\":\"" + area + "\"}");
             socket.awaitType("checksum");
         }
+
         JsonNode turn = orbital.awaitType("turn");
-        assertThat(turn.path("area").asText()).isEqualTo(areaId);
+        assertThat(turn.path("area").asText()).isEqualTo(area);
         assertThat(turn.path("entity").asText()).isEqualTo(orbiter);
         assertThat(turn.path("version").asLong()).isEqualTo(7);
         assertThat(turn.path("since").asDouble()).isEqualTo(12.0);
@@ -685,11 +687,11 @@ class SubscriptionsIntegrationTest {
 
     @Test
     void aUserWhoseSubIsAPrincipalNameIsNotThatService() throws Exception {
-        String areaId = areaId(310);
+        String area = areaId(310);
         String orbiter = entityId(311);
-        WORLD.area(areaId, 1, Map.of(orbiter, 1L), queue(orbiter, user("orbital"), 0.0));
+        WORLD.area(area, 1, Map.of(orbiter, 1L), queue(orbiter, user("orbital"), 0.0));
         WsClient orbital = authedWith(TestSupport.serviceToken("orbital"));
-        orbital.send("{\"type\":\"subscribe\",\"area\":\"" + areaId + "\"}");
+        orbital.send("{\"type\":\"subscribe\",\"area\":\"" + area + "\"}");
         orbital.awaitType("checksum");
         Thread.sleep(300);
         assertThat(turnFrames(orbital)).isEmpty();
@@ -697,20 +699,21 @@ class SubscriptionsIntegrationTest {
 
     @Test
     void aBatchThatCarriesTheAreaSendsTheNewTurnAfterTheChanges() throws Exception {
-        String areaId = areaId(320);
+        String area = areaId(320);
         String orbiter = entityId(321);
-        WORLD.area(areaId, 1, Map.of(orbiter, 1L), queue());
+        WORLD.area(area, 1, Map.of(orbiter, 1L), queue());
         WsClient orbital = authedWith(TestSupport.serviceToken("orbital"));
         WsClient player = authed();
         for (WsClient socket : List.of(orbital, player)) {
-            socket.send("{\"type\":\"subscribe\",\"area\":\"" + areaId + "\"}");
+            socket.send("{\"type\":\"subscribe\",\"area\":\"" + area + "\"}");
             socket.awaitType("checksum");
         }
         Thread.sleep(200);
         assertThat(turnFrames(orbital)).isEmpty();
+
         // An advance: the orbiter changed (v2) and is up again at 14.
-        publishChanges(areaId,
-                change(areaId, ResourceKind.AREA, 2, queue(orbiter, service("orbital"), 14.0)),
+        publishChanges(area,
+                change(area, ResourceKind.AREA, 2, queue(orbiter, service("orbital"), 14.0)),
                 change(orbiter, ResourceKind.ENTITY, 2, JSON.createObjectNode().put("x", 1.0)));
         orbital.awaitType("changes");
         JsonNode turn = orbital.awaitType("turn");
@@ -720,16 +723,18 @@ class SubscriptionsIntegrationTest {
         List<String> order = orbital.seen.stream().map(f -> f.path("type").asText())
                 .filter(type -> type.equals("changes") || type.equals("turn")).toList();
         assertThat(order).startsWith("changes", "turn");
+
         // An older area version doesn't replace who is up: the next checksum still repeats 14.0.
-        publishChanges(areaId, change(areaId, ResourceKind.AREA, 1, queue()));
+        publishChanges(area, change(area, ResourceKind.AREA, 1, queue()));
         orbital.awaitType("changes");
         orbital.await(f -> "checksum".equals(f.path("type").asText()), 8000);
         assertThat(orbital.awaitType("turn").path("since").asDouble()).isEqualTo(14.0);
         assertThat(turnFrames(player)).isEmpty();
+
         // The orbiter acted, and the player's hero is up now: its turn goes to the player.
         String hero = entityId(322);
-        publishChanges(areaId,
-                change(areaId, ResourceKind.AREA, 3, queue(hero, user(USER_SUB), 15.0)),
+        publishChanges(area,
+                change(area, ResourceKind.AREA, 3, queue(hero, user(USER_SUB), 15.0)),
                 change(hero, ResourceKind.ENTITY, 4, JSON.createObjectNode().put("x", 2.0)));
         JsonNode turnHero = player.awaitType("turn");
         assertThat(turnHero.path("entity").asText()).isEqualTo(hero);
@@ -739,11 +744,11 @@ class SubscriptionsIntegrationTest {
 
     @Test
     void theTurnIsRepeatedWithEveryPeriodicChecksum() throws Exception {
-        String areaId = areaId(330);
+        String area = areaId(330);
         String orbiter = entityId(331);
-        WORLD.area(areaId, 1, Map.of(orbiter, 5L), queue(orbiter, service("orbital"), 3.0));
+        WORLD.area(area, 1, Map.of(orbiter, 5L), queue(orbiter, service("orbital"), 3.0));
         WsClient orbital = authedWith(TestSupport.serviceToken("orbital"));
-        orbital.send("{\"type\":\"subscribe\",\"area\":\"" + areaId + "\"}");
+        orbital.send("{\"type\":\"subscribe\",\"area\":\"" + area + "\"}");
         orbital.awaitType("turn");
         // checksum-interval is 2s: the next checksum is followed by the same turn.
         orbital.await(f -> "checksum".equals(f.path("type").asText()), 8000);
@@ -769,6 +774,7 @@ class SubscriptionsIntegrationTest {
         WORLD.area(theirs, 1, Map.of(orbiter, 1L), queue(orbiter, service("orbital"), 0.0));
         WsClient microbe = authedWith(TestSupport.serviceToken("microbe-a"));
         microbe.send("{\"type\":\"subscribe\",\"turns\":true}");
+
         JsonNode feed = microbe.awaitType("subscribed");
         assertThat(feed.path("turns").asBoolean()).isTrue();
         assertThat(feed.has("area")).isFalse();
@@ -789,7 +795,6 @@ class SubscriptionsIntegrationTest {
         String idleGame = "game:00000000-0000-4000-8000-000000000411";
         String closedGame = "game:00000000-0000-4000-8000-000000000412";
         WORLD.gameOf.put(idle, idleGame);
-        WORLD.gameStatus.put(idle, idleGame);
         WORLD.gameStatus.put(idleGame, "idle");
         WORLD.gameOf.put(closed, closedGame);
         WORLD.gameStatus.put(closedGame, "closed");
@@ -799,6 +804,7 @@ class SubscriptionsIntegrationTest {
         }
         WsClient microbe = authedWith(TestSupport.serviceToken("microbe-c"));
         microbe.send("{\"type\":\"subscribe\",\"turns\":true}");
+
         microbe.awaitType("turn");
         microbe.awaitType("turn");
         Thread.sleep(300);
@@ -828,9 +834,9 @@ class SubscriptionsIntegrationTest {
      */
     @Test
     void everyFrameTypeIsSentAsItsGolden() throws Exception {
-        String areaId = areaId(500);
+        String area = areaId(500);
         String orbiter = entityId(501);
-        WORLD.area(areaId, 3, Map.of(orbiter, 7L), queue(orbiter, service("orbital"), 12.5));
+        WORLD.area(area, 3, Map.of(orbiter, 7L), queue(orbiter, service("orbital"), 12.5));
         WsClient player = WsClient.connect(port);
         player.auth(TestSupport.validToken());
         WsClient orbital = authedWith(TestSupport.serviceToken("orbital"));
@@ -838,29 +844,32 @@ class SubscriptionsIntegrationTest {
         List<String> lines = new ArrayList<>();
         lines.add(first(player, "ready"));
         lines.add(first(orbital, "ready"));
-        orbital.send("{\"type\":\"subscribe\",\"area\":\"" + areaId + "\"}");
+
+        orbital.send("{\"type\":\"subscribe\",\"area\":\"" + area + "\"}");
         lines.add(first(orbital, "subscribed"));
         lines.add(first(orbital, "checksum"));
         lines.add(first(orbital, "turn"));
         feed.send("{\"type\":\"subscribe\",\"turns\":true}");
         lines.add(first(feed, "subscribed"));
-        tx.executeWithoutResult(s -> publisher.publish(ChangeBatch.of(areaId, List.of(
-                ChangeBatch.Change.update(ResourceKind.AREA, areaId, 4, queue(orbiter, service("orbital"), 14.0), null,
+
+        tx.executeWithoutResult(s -> publisher.publish(ChangeBatch.of(area, List.of(
+                ChangeBatch.Change.update(ResourceKind.AREA, area, 4, queue(orbiter, service("orbital"), 14.0), null,
                         List.of(entityId(503)), List.of(entityId(502))),
                 change(orbiter, ResourceKind.ENTITY, 8, JSON.createObjectNode().put("x", 1.25).put("hp", 1.0E-7)),
                 ChangeBatch.Change.created(entityId(503), ResourceKind.ENTITY, 1),
                 ChangeBatch.Change.deleted(entityId(502), ResourceKind.ENTITY)),
                 8810L, 8813L, "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01")));
         lines.add(first(orbital, "changes"));
-        tx.executeWithoutResult(s -> publisher.publish(ChangeBatch.reload(areaId, 8820L,
+        tx.executeWithoutResult(s -> publisher.publish(ChangeBatch.reload(area, 8820L,
                 "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01")));
         lines.add(first(orbital, "reload"));
         orbital.send("{\"type\":\"ping\"}");
         lines.add(first(orbital, "pong"));
         orbital.send("{\"type\":\"dance\"}");
         lines.add(first(orbital, "error"));
-        orbital.send("{\"type\":\"unsubscribe\",\"area\":\"" + areaId + "\"}");
+        orbital.send("{\"type\":\"unsubscribe\",\"area\":\"" + area + "\"}");
         lines.add(first(orbital, "unsubscribed"));
+
         Golden.assertLines("frames.jsonl", lines);
     }
 
@@ -871,6 +880,7 @@ class SubscriptionsIntegrationTest {
         microbe.awaitType("subscribed");
         Thread.sleep(200);
         assertThat(subscribedAreas(microbe)).isEmpty();
+
         // A level is made and warmed up: its first batch has the mouse up.
         String area = areaId(410);
         String mouse = entityId(411);
@@ -878,10 +888,12 @@ class SubscriptionsIntegrationTest {
         WORLD.area(area, 1, Map.of(mouse, 1L), up);
         publishChanges(area, change(area, ResourceKind.AREA, 1, up), change(mouse, ResourceKind.ENTITY, 1,
                 JSON.createObjectNode().put("x", 1.0)));
+
         JsonNode turn = microbe.awaitType("turn");
         assertThat(turn.path("area").asText()).isEqualTo(area);
         assertThat(turn.path("entity").asText()).isEqualTo(mouse);
         assertThat(subscribedAreas(microbe)).containsExactly(area);
+
         // Someone else's turn in another area joins nothing.
         String other = areaId(412);
         String orbiter = entityId(413);
@@ -893,17 +905,18 @@ class SubscriptionsIntegrationTest {
 
     @Test
     void unsubscribingTheFeedLeavesTheAreasItJoined() throws Exception {
-        String areaId = areaId(420);
+        String area = areaId(420);
         String mouse = entityId(421);
-        WORLD.area(areaId, 1, Map.of(mouse, 1L), queue(mouse, service("microbe-c"), 0.0));
+        WORLD.area(area, 1, Map.of(mouse, 1L), queue(mouse, service("microbe-c"), 0.0));
         WsClient microbe = authedWith(TestSupport.serviceToken("microbe-c"));
         microbe.send("{\"type\":\"subscribe\",\"turns\":true}");
         microbe.awaitType("turn");
+
         microbe.send("{\"type\":\"unsubscribe\",\"turns\":true}");
         JsonNode bye = microbe.awaitType("unsubscribed");
         assertThat(bye.path("turns").asBoolean()).isTrue();
         int before = microbe.seen.size();
-        publish(areaId, mouse, 2, 3.0);
+        publish(area, mouse, 2, 3.0);
         Thread.sleep(300);
         assertThat(microbe.seen.subList(before, microbe.seen.size()))
                 .noneMatch(f -> "changes".equals(f.path("type").asText()));
@@ -911,28 +924,30 @@ class SubscriptionsIntegrationTest {
 
     @Test
     void aReloadReadsTheAreaAgainAndSendsTheReloadThenTheTurn() throws Exception {
-        String areaId = areaId(430);
+        String area = areaId(430);
         String orbiter = entityId(431);
-        WORLD.area(areaId, 1, Map.of(orbiter, 1L), queue());
+        WORLD.area(area, 1, Map.of(orbiter, 1L), queue());
         String token = TestSupport.serviceToken("orbital");
         WsClient orbital = authedWith(token);
-        orbital.send("{\"type\":\"subscribe\",\"area\":\"" + areaId + "\"}");
+        orbital.send("{\"type\":\"subscribe\",\"area\":\"" + area + "\"}");
         orbital.awaitType("checksum");
         // Count only this subscriber's reads: open turn-feed clients of earlier tests join the reloaded
         // area asynchronously, with their own tokens.
-        int calls = WORLD.callsFor(areaId, token);
+        int calls = WORLD.callsFor(area, token);
+
         // A crossing: world now has a new entity up in the area, and publishes a reload.
         String hero = entityId(432);
-        WORLD.area(areaId, 3, Map.of(orbiter, 1L, hero, 5L), queue(hero, service("orbital"), 4.0));
-        tx.executeWithoutResult(s -> publisher.publish(ChangeBatch.reload(areaId, 21L, null)));
+        WORLD.area(area, 3, Map.of(orbiter, 1L, hero, 5L), queue(hero, service("orbital"), 4.0));
+        tx.executeWithoutResult(s -> publisher.publish(ChangeBatch.reload(area, 21L, null)));
+
         JsonNode reload = orbital.awaitType("reload");
-        assertThat(reload.path("area").asText()).isEqualTo(areaId);
+        assertThat(reload.path("area").asText()).isEqualTo(area);
         assertThat(reload.path("logSeq").asLong()).isEqualTo(21);
         JsonNode turn = orbital.awaitType("turn");
         assertThat(turn.path("entity").asText()).isEqualTo(hero);
         assertThat(turn.path("version").asLong()).isEqualTo(5);
-        assertThat(WORLD.callsFor(areaId, token)).as("the versions and the area, read again").isEqualTo(calls + 2);
-        assertThat(checksumOf(orbital, Map.of(areaId, 3L, orbiter, 1L, hero, 5L)).path("logSeq").asLong())
+        assertThat(WORLD.callsFor(area, token)).as("the versions and the area, read again").isEqualTo(calls + 2);
+        assertThat(checksumOf(orbital, Map.of(area, 3L, orbiter, 1L, hero, 5L)).path("logSeq").asLong())
                 .isEqualTo(21);
     }
 
@@ -942,10 +957,12 @@ class SubscriptionsIntegrationTest {
         microbe.send("{\"type\":\"subscribe\",\"turns\":true}");
         microbe.awaitType("subscribed");
         Thread.sleep(200);
+
         String area = areaId(440);
         String mouse = entityId(441);
         WORLD.area(area, 1, Map.of(mouse, 1L), queue(mouse, service("microbe-d"), 0.0));
         tx.executeWithoutResult(s -> publisher.publish(ChangeBatch.reload(area, 3L, null)));
+
         JsonNode turn = microbe.awaitType("turn");
         assertThat(turn.path("area").asText()).isEqualTo(area);
         assertThat(turn.path("entity").asText()).isEqualTo(mouse);
@@ -954,20 +971,22 @@ class SubscriptionsIntegrationTest {
 
     @Test
     void aBatchThisServiceMissedMakesItReadTheAreaAgain() throws Exception {
-        String areaId = areaId(450);
+        String area = areaId(450);
         String mouse = entityId(451);
-        WORLD.area(areaId, 1, Map.of(mouse, 1L));
-        WORLD.logSeqs.put(areaId, 10L);
+        WORLD.area(area, 1, Map.of(mouse, 1L));
+        WORLD.logSeqs.put(area, 10L);
         WsClient socket = authed();
-        socket.send("{\"type\":\"subscribe\",\"area\":\"" + areaId + "\"}");
+        socket.send("{\"type\":\"subscribe\",\"area\":\"" + area + "\"}");
         assertThat(socket.awaitType("checksum").path("logSeq").asLong()).isEqualTo(10);
-        int calls = WORLD.callsFor(areaId);
+        int calls = WORLD.callsFor(area);
+
         // Batch 10 -> 11 never reached this service; world has the mouse at 3 by now. 11 -> 12 arrives.
-        WORLD.area(areaId, 1, Map.of(mouse, 3L));
-        publishSeq(areaId, mouse, 3, 12L);
+        WORLD.area(area, 1, Map.of(mouse, 3L));
+        publishSeq(area, mouse, 3, 12L);
         socket.awaitType("changes");
-        assertThat(WORLD.callsFor(areaId)).as("read again").isEqualTo(calls + 2);
-        assertThat(checksumOf(socket, Map.of(areaId, 1L, mouse, 3L))).isNotNull();
+
+        assertThat(WORLD.callsFor(area)).as("read again").isEqualTo(calls + 2);
+        assertThat(checksumOf(socket, Map.of(area, 1L, mouse, 3L))).isNotNull();
     }
 
     // ---- the socket's area (docs/websocket.md, "Endpoint") ----
