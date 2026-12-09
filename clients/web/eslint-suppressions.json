@@ -42,9 +42,6 @@
   "src/components/FloorCells.tsx": {
     "func-style": {
       "count": 1
-    },
-    "unicorn/no-array-callback-reference": {
-      "count": 1
     }
   },
   "src/components/RoomSvg.cells.test.tsx": {
