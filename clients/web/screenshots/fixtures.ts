@@ -3,7 +3,7 @@
 // snapshot that holds the whole room, so the live view and the replay agree.
 import { AREA, ORBITER, PILLAR, RUBBLE, throwEntries, throwSnapshot } from '../src/replay/throwFixture.ts';
 import type { LogChange, LogEntry } from '../src/log/types.ts';
-import { gameAppearances } from '../src/sprites/appearanceFixture.ts';
+import { dressedAs, gameAppearances } from '../src/sprites/appearanceFixture.ts';
 
 export { AREA, PILLAR, RUBBLE };
 export const GAME = 'game:00000000-0000-4000-8000-000000000001';
@@ -17,7 +17,7 @@ export const USER = { id: '6f1c2a9e-1111-4c2e-9a77-000000000001', username: 'ali
 function drawn<T extends Record<string, unknown>>(state: T): T {
   const of = typeof state.of === 'string' ? state.of : state.prototype;
   const appearance = typeof of === 'string' ? gameAppearances[of] : undefined;
-  return appearance === undefined ? state : { ...state, appearance };
+  return appearance === undefined || state.appearance !== undefined ? state : { ...state, appearance };
 }
 
 const entity = (id: string, fields: Record<string, unknown>) =>
@@ -383,11 +383,20 @@ const BEASTS: Array<[string, string, number, number, number]> = [
   ['skeleton', 'skeleton', 0.25, 9000, 6], ['ghost', 'ghost', 0.25, 100, 5], ['imp', 'imp', 0.2, 12000, 6],
   ['green-slime', 'green slime', 0.3, 20000, 7], ['floating-eye', 'floating eye', 0.2, 3000, 5], ['toadstool', 'toadstool', 0.2, 4000, 5],
 ];
+/** What some beasts wear in the bestiary, so it shows equipment on each body that wields it (#512). */
+const GEAR: Record<string, string[]> = {
+  goblin: ['dagger', 'leather-cap', 'leather-armour'],
+  kobold: ['dagger', 'cloak'],
+  'young-ogre': ['great-club'],
+  skeleton: ['short-sword', 'buckler'],
+  ghost: ['dagger'],
+};
 export const bestiaryEntities = [
   ...bestiaryWalls.map((w) => entity(w.id, w.state)),
   ...BEASTS.map(([prototype, name, radius, mass, hp], i) => entity(`entity:00000000-0000-4000-8000-0000000007${String(10 + i)}`, {
     entityKind: 'mob', prototype, name, radius, mass, hp, overlap: false, damageable: true,
     position: { x: 1.2 + (i % 5) * 1.4, y: 5.7 - Math.floor(i / 5) * 1.4 },
+    ...(GEAR[prototype] ? dressedAs(prototype, GEAR[prototype]) : {}),
   })),
 ];
 export const bestiaryCells = bestiaryWalls.map((w) => w.cell);

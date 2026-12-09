@@ -58,6 +58,14 @@ export interface Appearance {
   category: string;
   colours: Colours;
   overlays: string[];
+  /** What it wears that is drawn, in slot order: absent or empty when nothing. */
+  equipment?: Worn[];
+}
+
+/** An item drawn on its wearer: an overlay in the item's own colours (the wearer's outline for any it lacks). */
+export interface Worn {
+  overlay: string;
+  colours: Colours;
 }
 
 /** A wall pattern: one tileable symbol `pattern.<name>`, repeated every `metres` in world space. */

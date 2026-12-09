@@ -12,6 +12,8 @@ import java.util.Optional;
  * the blood it bleeds when hit ({@code bleed}), absent on one that doesn't bleed (an ooze, a spectre).
  * {@code category} is its body {@link Category} (docs/resources.md, "Equipment"), from its prototype, which
  * gives it its equipment {@link #slots()}; absent on one stored before categories, which wears nothing.
+ * {@code wearing} names the item prototypes it has equipped, in slot order, which dress its {@link #appearance()};
+ * the engine keeps it in step with its items, absent when it wears nothing.
  */
 public abstract class Creature extends Entity {
 
@@ -20,6 +22,8 @@ public abstract class Creature extends Entity {
     private BloodColor bloodColor;
 
     private String category;
+
+    private List<String> wearing;
 
     /** For Jackson. */
     protected Creature() {
@@ -65,6 +69,28 @@ public abstract class Creature extends Entity {
     @SuppressWarnings("unused")
     private void writtenSlots(List<Slot> ignored) {
         // Derived again from the category.
+    }
+
+    /** The prototypes of the items it has equipped, in slot order; empty when none. */
+    public List<String> wearing() {
+        return wearing == null ? List.of() : wearing;
+    }
+
+    /** The same creature wearing items of {@code prototypes}, in slot order; empty: nothing. */
+    public final Creature withWearing(List<String> prototypes) {
+        Creature copy = copy();
+        copy.wearing = prototypes.isEmpty() ? null : List.copyOf(prototypes);
+        return copy;
+    }
+
+    /** Its prototype's appearance dressed in what it wears that is drawn; null when it has none. */
+    @Override
+    public Appearance appearance() {
+        Appearance own = prototypeAppearance();
+        if (own == null || wearing == null) {
+            return own;
+        }
+        return own.dressed(wearing.stream().flatMap(item -> Appearances.worn(item).stream()).toList());
     }
 
     /** Whether it has every one of {@code wanted} among its {@link #slots()}. */

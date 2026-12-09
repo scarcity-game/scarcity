@@ -55,7 +55,10 @@ is data in `sprites.json`, not code.
   browner, a bloodstain faded.
 - `overlays`: name to a symbol id (drawn where it is), or `{symbol, anchor, at}`: drawn moved (and turned) from
   its rest point `at` to the frame's `anchor`, so it follows the pose. Every frame of a category that an
-  appearance with it uses needs that anchor, and the overlay paints only with that category's slots.
+  appearance with it uses needs that anchor, and the overlay paints only with that category's slots. An
+  **equipment** overlay (a worn item, `libs/world-model`'s `appearances.json` `equipment`) paints with its own
+  `body`, `accent`, `detail` (the item's colours, which its look gives) and the wearer's `outline`; its anchor is
+  needed on every frame of each category whose body slots can wear the item.
 - `effects`: `{kinds: {<kind>: {symbol, colours}}, types: {<effect type>: <kind>}, default}`. The client draws
   the icon of an effect's kind, in the kind's own colours, at the `impact` anchor of whatever the effect acts
   upon (even a static sprite: then above the middle). Effect types not in `types` are `default` (`physical`).

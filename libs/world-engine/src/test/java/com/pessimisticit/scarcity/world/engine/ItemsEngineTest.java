@@ -4,6 +4,8 @@ import static com.pessimisticit.scarcity.world.engine.Room.ORBITER;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.pessimisticit.scarcity.world.model.ActionSpec;
+import com.pessimisticit.scarcity.world.model.Appearance;
+import com.pessimisticit.scarcity.world.model.Creature;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.ItemTemplate;
@@ -63,9 +65,14 @@ class ItemsEngineTest {
 
         act(store, "equip", "item", carried.getKey());
         assertThat(store.items().get(carried.getKey()).equipped()).isTrue();
+        Creature wearer = (Creature) store.state(ORBITER);
+        assertThat(wearer.wearing()).containsExactly("dagger");
+        assertThat(wearer.appearance().equipment()).extracting(Appearance.Worn::overlay).containsExactly("dagger");
 
         act(store, "drop", "item", carried.getKey());
         assertThat(store.itemsIn(ORBITER)).isEmpty();
+        assertThat(((Creature) store.state(ORBITER)).wearing()).as("dropped, no longer worn").isEmpty();
+        assertThat(store.state(ORBITER).appearance().equipment()).isEmpty();
         String stash = store.entities().entrySet().stream().filter(entry -> entry.getValue() instanceof Stash)
                 .map(Map.Entry::getKey).findFirst().orElseThrow();
         assertThat(store.state(stash).position()).isEqualTo(new Position(8.0, 4.0));

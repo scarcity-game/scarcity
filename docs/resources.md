@@ -609,9 +609,20 @@ A corpse (any stage) has the appearance of the creature it was (`of`).
 - `category`: a sprite category of `content/sprites` (for a creature, its
   body category). `colours`: one `#rrggbb` per paint slot of the category.
   `overlays`: what the prototype always wears (the diver's lantern, the
-  stairs' chevrons). `equipment`: the overlays of what it wears, empty until
-  equipment is drawn (#512).
-- **Colours never vary**: every goblin looks the same.
+  stairs' chevrons). `equipment`: what it wears that is drawn, in slot
+  order, each `{"overlay": "dagger", "colours": {"body": …, "accent": …,
+  "detail": …}}`: an overlay hung on an anchor of its frames (a weapon in
+  `hand.main`, a cap on `head`, a cloak on `back`), in the item's own
+  colours and the wearer's `outline`.
+- **What it wears.** A creature stores **`wearing`**, the prototypes of its
+  equipped items in slot order (absent when none); the engine keeps it in
+  step whenever an item it holds is made, changed or taken. Its appearance
+  is its prototype's dressed in them: each item's look, in `appearances.json`
+  `equipment` (`{overlay, colours, recolour}`), adds its overlay, and
+  `recolour` paints over the wearer's slots it has (leather armour turns a
+  humanoid's `primary` and `secondary` to leather; a kobold, with no such
+  slots, shows only the armour's overlay). An item with no look is not drawn.
+- **Colours never vary**: every goblin looks the same, until it wears something.
 - A **mob class** gives its own. The mobs are classes in `libs/world-model`
   (`…model.mob`): `Mob` → **category** (`Humanoid`, `Canine`: the sprite and
   body category) → **faction** (`Goblinkin`, an interface, since a faction

@@ -18,6 +18,15 @@ idle), interest management and fog of war, deltas in patches, Redis Streams
 for fan-out, area leases across `world` instances, and services that control NPCs at different levels of intelligence through
 the same intents API.
 
+## 2026-12-09: equipment is drawn from what a creature wears (#512)
+A creature stores `wearing`, the prototypes of its equipped items, which the engine keeps in step with its
+items, and its derived `appearance` is dressed in them (`docs/resources.md`, "Appearance"). Each item's look
+(`appearances.json` `equipment`) is an overlay on an anchor, in the item's own `body`/`accent`/`detail` and
+the wearer's `outline` (a dagger is steel on any wearer), plus an optional `recolour` of the wearer's slots:
+body armour recolours a humanoid's `primary`/`secondary` and adds a shoulder overlay, as #466 settled. Drawn
+now: weapons and buckler in the hands, cap, body armour, cloak. Not drawn: neck, bracelet, ring, boots,
+barding (no anchors, or a pixel at tile size). The spectre gained hand anchors, since it can wield.
+
 ## 2026-12-08: mobs are classes; the server writes each entity's appearance (#510)
 The creatures of the game are Java classes, `Mob` → category → faction → mob (`Goblin extends Humanoid
 implements Goblinkin`), not JSON prototypes, so the category (how it is drawn, what it wears) and the faction
