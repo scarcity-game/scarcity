@@ -33,11 +33,11 @@ class PenroseGraphTest {
         return new PenroseGraph(W, H, EDGE, new Chance(new SplittableRandom(seed)));
     }
 
-    private static double area(List<Position> p) {
+    private static double area(List<Position> polygon) {
         double twice = 0.0;
-        for (int i = 0; i < p.size(); i++) {
-            Position a = p.get(i);
-            Position b = p.get((i + 1) % p.size());
+        for (int i = 0; i < polygon.size(); i++) {
+            Position a = polygon.get(i);
+            Position b = polygon.get((i + 1) % polygon.size());
             twice += a.x() * b.y() - b.x() * a.y();
         }
         return twice / 2;
@@ -110,9 +110,9 @@ class PenroseGraphTest {
             if (dx == 0 && dy == 0) {
                 continue;
             }
-            boolean all = centres.stream().filter(p -> p.x() + dx > 2 && p.x() + dx < W - 2 && p.y() + dy > 2
-                    && p.y() + dy < H - 2).allMatch(p -> centres.stream().anyMatch(q -> q.distanceTo(
-                            new Position(p.x() + dx, p.y() + dy)) < 1e-6));
+            boolean all = centres.stream().filter(centre -> centre.x() + dx > 2 && centre.x() + dx < W - 2 && centre.y() + dy > 2
+                    && centre.y() + dy < H - 2).allMatch(centre -> centres.stream().anyMatch(other -> other.distanceTo(
+                            new Position(centre.x() + dx, centre.y() + dy)) < 1e-6));
             periodic += all ? 1 : 0;
         }
         assertThat(periodic).isZero();
