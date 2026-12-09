@@ -24,11 +24,6 @@
       "count": 1
     }
   },
-  "screenshots/run.ts": {
-    "id-length": {
-      "count": 2
-    }
-  },
   "src/auth/AuthProvider.tsx": {
     "id-length": {
       "count": 1
