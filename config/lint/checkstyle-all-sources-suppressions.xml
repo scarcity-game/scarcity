@@ -168,7 +168,6 @@
   <suppress files="libs[\\/]world\-engine[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]engine[\\/]TraverseTest\.java$" checks="LocalVariableName"/>
   <suppress files="libs[\\/]world\-engine[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]engine[\\/]TurnsTest\.java$" checks="LocalVariableName"/>
   <suppress files="libs[\\/]world\-gen[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]gen[\\/]BoxClip\.java$" checks="LocalVariableName"/>
-  <suppress files="libs[\\/]world\-gen[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]gen[\\/]BoxClip\.java$" checks="ParameterName"/>
   <suppress files="libs[\\/]world\-gen[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]gen[\\/]Chambers\.java$" checks="LocalVariableName"/>
   <suppress files="libs[\\/]world\-gen[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]gen[\\/]Chambers\.java$" checks="ParameterName"/>
   <suppress files="libs[\\/]world\-gen[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]gen[\\/]Chance\.java$" checks="ParameterName"/>

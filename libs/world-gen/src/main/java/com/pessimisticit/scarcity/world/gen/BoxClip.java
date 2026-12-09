@@ -46,16 +46,16 @@ final class BoxClip {
         return out;
     }
 
-    private static boolean inside(Position p, int axis, double at, boolean above) {
-        double v = axis == 0 ? p.x() : p.y();
+    private static boolean inside(Position position, int axis, double at, boolean above) {
+        double v = axis == 0 ? position.x() : position.y();
         return above ? v >= at : v <= at;
     }
 
     /** Where the segment crosses the line, from its lower end (by x, then y), the line's coordinate exact. */
-    private static Position crossing(Position a, Position b, int axis, double at) {
-        boolean aFirst = a.x() < b.x() || a.x() == b.x() && a.y() < b.y();
-        Position from = aFirst ? a : b;
-        Position to = aFirst ? b : a;
+    private static Position crossing(Position positionA, Position positionB, int axis, double at) {
+        boolean aFirst = positionA.x() < positionB.x() || positionA.x() == positionB.x() && positionA.y() < positionB.y();
+        Position from = aFirst ? positionA : positionB;
+        Position to = aFirst ? positionB : positionA;
         if (axis == 0) {
             double t = (at - from.x()) / (to.x() - from.x());
             return new Position(at, from.y() + t * (to.y() - from.y()));
