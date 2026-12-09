@@ -118,10 +118,10 @@ class TurnDispatcher implements SmartLifecycle {
         if (!running || !polling.compareAndSet(false, true)) {
             return;
         }
-        int n = free.drainPermits();
+        int permits = free.drainPermits();
         int handed = 0;
         try {
-            List<TurnOutbox.Due> due = n == 0 ? List.of() : turnOutbox.claim(n, intelligenceProperties.lease());
+            List<TurnOutbox.Due> due = permits == 0 ? List.of() : turnOutbox.claim(permits, intelligenceProperties.lease());
             for (TurnOutbox.Due d : due) {
                 workers.execute(() -> dispatch(d));
                 handed++;
@@ -130,7 +130,7 @@ class TurnDispatcher implements SmartLifecycle {
         } catch (RuntimeException e) {
             LOG.warn("turn poll failed: {}", e.toString());
         } finally {
-            free.release(n - handed);
+            free.release(permits - handed);
             polling.set(false);
         }
     }
