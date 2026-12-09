@@ -19,13 +19,13 @@ final class BoxClip {
 
     /** The part of the convex {@code polygon} in [0, width] by [0, height]; null if nothing of it with any area is. */
     static List<Position> toBox(List<Position> polygon, double width, double height) {
-        List<Position> polygonList = polygon;
-        polygonList = side(polygonList, 0, 0.0, true);
-        polygonList = side(polygonList, 0, width, false);
-        polygonList = side(polygonList, 1, 0.0, true);
-        polygonList = side(polygonList, 1, height, false);
-        polygonList = distinct(polygonList);
-        return polygonList.size() >= 3 && area(polygonList) > 0.0 ? polygonList : null;
+        List<Position> clipped = polygon;
+        clipped = side(clipped, 0, 0.0, true);
+        clipped = side(clipped, 0, width, false);
+        clipped = side(clipped, 1, 0.0, true);
+        clipped = side(clipped, 1, height, false);
+        clipped = distinct(clipped);
+        return clipped.size() >= 3 && area(clipped) > 0.0 ? clipped : null;
     }
 
     /** Keeps the part where coordinate {@code axis} is at least (or, if not {@code above}, at most) {@code at}. */
@@ -57,11 +57,11 @@ final class BoxClip {
         Position from = aFirst ? a : b;
         Position to = aFirst ? b : a;
         if (axis == 0) {
-            double tParam = (at - from.x()) / (to.x() - from.x());
-            return new Position(at, from.y() + tParam * (to.y() - from.y()));
+            double fraction = (at - from.x()) / (to.x() - from.x());
+            return new Position(at, from.y() + fraction * (to.y() - from.y()));
         }
-        double tParam = (at - from.y()) / (to.y() - from.y());
-        return new Position(from.x() + tParam * (to.x() - from.x()), at);
+        double fraction = (at - from.y()) / (to.y() - from.y());
+        return new Position(from.x() + fraction * (to.x() - from.x()), at);
     }
 
     private static double area(List<Position> polygon) {
