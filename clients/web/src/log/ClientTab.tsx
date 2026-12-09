@@ -17,12 +17,18 @@ type Row = { entry: LogEntry; wallTime: string } | { message: ClientMessage; wal
 const LABEL = 'Client';
 
 /** Log entries of the category and the client's own messages, in order of `wallTime`. */
+function compareWallTime(left: string, right: string): number {
+  if (left < right) return -1;
+  if (left > right) return 1;
+  return 0;
+}
+
 export function mergeRows(entries: readonly LogEntry[], messages: readonly ClientMessage[]): Row[] {
   const rows: Row[] = [
     ...entries.map((entry) => ({ entry, wallTime: entry.wallTime ?? '' })),
     ...messages.map((message) => ({ message, wallTime: message.wallTime })),
   ];
-  return rows.sort((a, b) => (a.wallTime < b.wallTime ? -1 : a.wallTime > b.wallTime ? 1 : 0));
+  return rows.sort((a, b) => compareWallTime(a.wallTime, b.wallTime));
 }
 
 function ClientMessageItem({ message }: { message: ClientMessage }) {
