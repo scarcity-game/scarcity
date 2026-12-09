@@ -78,10 +78,10 @@ class LayoutCellsTest {
             List<Position> polygon = cell.polygon();
             for (int i = 0; i < polygon.size(); i++) {
                 if (cell.neighbours().get(i).cell() == null) {
-                    Position p1 = polygon.get(i);
-                    Position p2 = polygon.get((i + 1) % polygon.size());
-                    assertThat(onOneSide(p1, p2, bounds))
-                            .as("seed %d: cell %s edge %s-%s has no neighbour inside the bounds", seed, cell.id(), p1, p2)
+                    Position start = polygon.get(i);
+                    Position end = polygon.get((i + 1) % polygon.size());
+                    assertThat(onOneSide(start, end, bounds))
+                            .as("seed %d: cell %s edge %s-%s has no neighbour inside the bounds", seed, cell.id(), start, end)
                             .isTrue();
                 }
             }
