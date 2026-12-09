@@ -313,11 +313,6 @@
       "count": 1
     }
   },
-  "src/layout/useNarrow.ts": {
-    "func-style": {
-      "count": 1
-    }
-  },
   "src/log/ClientTab.test.tsx": {
     "id-length": {
       "count": 2
