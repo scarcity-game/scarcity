@@ -231,26 +231,26 @@ public final class RoomsAndCorridors implements Generator {
         return false;
     }
 
-    /** Opens the cells within half a cell of the L from {@code a} to {@code b}. */
+    /** Opens the cells within half a cell of the L from cell {@code from} to cell {@code to}. */
     private static void corridor(CellGraph graph, BitSet open, int from, int to, boolean alongXFirst) {
-        Position fromPos = graph.centroid(from);
-        Position toPos = graph.centroid(to);
-        Position bend = alongXFirst ? new Position(toPos.x(), fromPos.y()) : new Position(fromPos.x(), toPos.y());
+        Position start = graph.centroid(from);
+        Position end = graph.centroid(to);
+        Position bend = alongXFirst ? new Position(end.x(), start.y()) : new Position(start.x(), end.y());
         double half = graph.minEdge() / 2;
         for (int c = 0; c < graph.size(); c++) {
             Position p = graph.centroid(c);
-            if (!graph.onBorder(c) && (near(p, fromPos, bend, half) || near(p, bend, toPos, half))) {
+            if (!graph.onBorder(c) && (near(p, start, bend, half) || near(p, bend, end, half))) {
                 open.set(c);
             }
         }
     }
 
-    /** Whether {@code p} is less than {@code half} from the segment {@code ab}. */
-    private static boolean near(Position position, Position fromPos, Position toPos, double half) {
-        double ex = toPos.x() - fromPos.x();
-        double ey = toPos.y() - fromPos.y();
+    /** Whether {@code position} is less than {@code half} from the segment from {@code start} to {@code end}. */
+    private static boolean near(Position position, Position start, Position end, double half) {
+        double ex = end.x() - start.x();
+        double ey = end.y() - start.y();
         double len2 = ex * ex + ey * ey;
-        double s = len2 == 0.0 ? 0.0 : Math.clamp(((position.x() - fromPos.x()) * ex + (position.y() - fromPos.y()) * ey) / len2, 0.0, 1.0);
-        return Math.hypot(position.x() - (fromPos.x() + s * ex), position.y() - (fromPos.y() + s * ey)) < half;
+        double s = len2 == 0.0 ? 0.0 : Math.clamp(((position.x() - start.x()) * ex + (position.y() - start.y()) * ey) / len2, 0.0, 1.0);
+        return Math.hypot(position.x() - (start.x() + s * ex), position.y() - (start.y() + s * ey)) < half;
     }
 }
