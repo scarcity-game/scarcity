@@ -4,17 +4,19 @@ import { lookOf } from './choice.ts';
 import { manifest } from './manifest.ts';
 import { ON_WALL, SPLAT_POOL, stainOf, wallTurnAt } from './stain.ts';
 
-const stain = (fields: Record<string, unknown> = {}): Resource => ({
-  id: 'entity:blood-3',
-  resourceKind: 'entity',
-  version: 1,
-  children: [],
-  prototype: 'blood',
-  bloodColor: 'red',
-  radius: 0.2,
-  position: { x: 1, y: 1 },
-  ...fields,
-});
+function stain(fields: Record<string, unknown> = {}): Resource {
+  return {
+    id: 'entity:blood-3',
+    resourceKind: 'entity',
+    version: 1,
+    children: [],
+    prototype: 'blood',
+    bloodColor: 'red',
+    radius: 0.2,
+    position: { x: 1, y: 1 },
+    ...fields,
+  };
+}
 
 const SPLATS = manifest.categories[manifest.stains.category]!.states.splat!.frames;
 
@@ -46,10 +48,14 @@ describe('stainOf: a splat for a stain', () => {
   it('is the colour of the blood, with a darker edge', () => {
     const red = stainOf(stain(), manifest)!.colours;
     const blue = stainOf(stain({ bloodColor: 'blue' }), manifest)!.colours;
-    const channel = (hex: string, i: number) => parseInt(hex.slice(i, i + 2), 16);
+    function channel(hex: string, i: number): number {
+      return parseInt(hex.slice(i, i + 2), 16);
+    }
     expect(channel(red.blood!, 1)).toBeGreaterThan(channel(red.blood!, 5));
     expect(channel(blue.blood!, 5)).toBeGreaterThan(channel(blue.blood!, 1));
-    const sum = (hex: string) => channel(hex, 1) + channel(hex, 3) + channel(hex, 5);
+    function sum(hex: string): number {
+      return channel(hex, 1) + channel(hex, 3) + channel(hex, 5);
+    }
     expect(sum(red.outline!)).toBeLessThan(sum(red.blood!));
   });
 
