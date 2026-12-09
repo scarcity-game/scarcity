@@ -9,30 +9,30 @@ final class Geometry {
     private Geometry() {
     }
 
-    /** The area of the counter-clockwise polygon {@code p}: negative if it runs clockwise. */
-    static double area(List<Position> p) {
+    /** The area of the counter-clockwise polygon {@code polygon}: negative if it runs clockwise. */
+    static double area(List<Position> polygon) {
         double twice = 0.0;
-        for (int i = 0; i < p.size(); i++) {
-            Position a = p.get(i);
-            Position b = p.get((i + 1) % p.size());
+        for (int i = 0; i < polygon.size(); i++) {
+            Position a = polygon.get(i);
+            Position b = polygon.get((i + 1) % polygon.size());
             twice += a.x() * b.y() - b.x() * a.y();
         }
         return twice / 2;
     }
 
-    /** From {@code p} to the convex, counter-clockwise polygon {@code v}: 0 inside it. */
-    static double distance(Position p, List<Position> v) {
-        if (WorldGenTest.inside(p, v)) {
+    /** From {@code point} to the convex, counter-clockwise polygon {@code vertices}: 0 inside it. */
+    static double distance(Position point, List<Position> vertices) {
+        if (WorldGenTest.inside(point, vertices)) {
             return 0.0;
         }
         double nearest = Double.POSITIVE_INFINITY;
-        for (int i = 0; i < v.size(); i++) {
-            Position a = v.get(i);
-            Position b = v.get((i + 1) % v.size());
+        for (int i = 0; i < vertices.size(); i++) {
+            Position a = vertices.get(i);
+            Position b = vertices.get((i + 1) % vertices.size());
             double ex = b.x() - a.x();
             double ey = b.y() - a.y();
-            double s = Math.clamp(((p.x() - a.x()) * ex + (p.y() - a.y()) * ey) / (ex * ex + ey * ey), 0.0, 1.0);
-            nearest = Math.min(nearest, Math.hypot(p.x() - a.x() - s * ex, p.y() - a.y() - s * ey));
+            double s = Math.clamp(((point.x() - a.x()) * ex + (point.y() - a.y()) * ey) / (ex * ex + ey * ey), 0.0, 1.0);
+            nearest = Math.min(nearest, Math.hypot(point.x() - a.x() - s * ex, point.y() - a.y() - s * ey));
         }
         return nearest;
     }
