@@ -15,7 +15,7 @@ export const PREFS = {
   animationDuration: choicePreference<number>(
     'scarcity.animationDuration.v1',
     DEFAULT_ANIMATION_MS,
-    ANIMATION_DURATIONS.map((entry) => entry.value),
+    ANIMATION_DURATIONS.map((duration) => duration.value),
   ),
   /** With more than one advance waiting, the older ones snap to their end state (off: every action plays). */
   skipBacklog: booleanPreference('scarcity.skipBacklog.v1'),
