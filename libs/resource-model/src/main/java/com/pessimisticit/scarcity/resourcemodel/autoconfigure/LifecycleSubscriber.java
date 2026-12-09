@@ -19,13 +19,13 @@ final class LifecycleSubscriber implements ChangeSubscriber, SmartLifecycle {
     }
 
     @Override
-    public void addListener(Consumer<ChangeBatch> l) {
-        postgresChangeSubscriber.addListener(l);
+    public void addListener(Consumer<ChangeBatch> listener) {
+        postgresChangeSubscriber.addListener(listener);
     }
 
     @Override
-    public void addTurnListener(Consumer<TurnNotice> l) {
-        postgresChangeSubscriber.addTurnListener(l);
+    public void addTurnListener(Consumer<TurnNotice> listener) {
+        postgresChangeSubscriber.addTurnListener(listener);
     }
 
     @Override
