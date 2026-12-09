@@ -93,6 +93,7 @@ public class TurnFeed {
         }
     }
 
+    /** Queues, for each feed not in {@code area}, a read of the area and a join if it is up there. */
     private void readAndJoin(String area) {
         for (Client client : feeds) {
             if (!client.areas.contains(area)) {
