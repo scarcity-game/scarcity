@@ -60,11 +60,13 @@ export function reportRestError(text: string, now: Date = new Date()): void {
   reportClientMessage('rest-error', REST_ERROR_LEVEL, text, now);
 }
 
-export const reportSocketError = (text: string): void =>
+export function reportSocketError(text: string): void {
   reportClientMessage('ws-error', WS_ERROR_LEVEL, text);
+}
 
-export const reportConnection = (text: string): void =>
+export function reportConnection(text: string): void {
   reportClientMessage('connection', CONNECTION_LEVEL, text);
+}
 
 export function getClientMessages(): readonly ClientMessage[] {
   return messages;
