@@ -60,10 +60,10 @@ class LongRunTest {
     private static void check(Store store) {
         for (Entity e : store.entities().values()) {
             Position position = e.position();
-            double radius = Contacts.TOUCH;
+            double slack = Contacts.TOUCH;
             if (e.polygon() == null) {
                 // Debris lands on a wall's face, give or take a rounding error.
-                assertThat(position.x() >= -radius && position.x() <= 10.0 + radius && position.y() >= -radius && position.y() <= 8.0 + radius)
+                assertThat(position.x() >= -slack && position.x() <= 10.0 + slack && position.y() >= -slack && position.y() <= 8.0 + slack)
                         .as(e.id() + " at " + position + " is inside the walls").isTrue();
             }
         }
