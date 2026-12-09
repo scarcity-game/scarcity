@@ -277,11 +277,6 @@
       "count": 2
     }
   },
-  "src/log/MessagesTab.tsx": {
-    "id-length": {
-      "count": 2
-    }
-  },
   "src/log/clientMessages.test.ts": {
     "id-length": {
       "count": 1

@@ -91,11 +91,11 @@ export function MinLevelControl(props: { category: MessageCategory; label: strin
         <select
           value={level}
           aria-label={`Minimum level, ${label}`}
-          onChange={(e) => setLevel(Number(e.target.value))}
+          onChange={(event) => setLevel(Number(event.target.value))}
         >
-          {levels.map((l) => (
-            <option key={l} value={l}>
-              {l}
+          {levels.map((option) => (
+            <option key={option} value={option}>
+              {option}
             </option>
           ))}
         </select>
