@@ -726,9 +726,6 @@
     }
   },
   "src/sprites/stain.test.ts": {
-    "func-style": {
-      "count": 3
-    },
     "id-length": {
       "count": 4
     }
