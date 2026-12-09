@@ -2,13 +2,15 @@ import { describe, expect, it } from 'vitest';
 import type { Resource } from '../resources/cache.ts';
 import { boundsOfEntity, boundsOfShapes, polygonOf, svgBoxOf } from './shapes.ts';
 
-const entity = (state: Record<string, unknown>): Resource => ({
-  id: 'entity:x',
-  resourceKind: 'entity',
-  version: 1,
-  children: [],
-  ...state,
-});
+function entity(state: Record<string, unknown>): Resource {
+  return {
+    id: 'entity:x',
+    resourceKind: 'entity',
+    version: 1,
+    children: [],
+    ...state,
+  };
+}
 
 const wall = entity({
   prototype: 'stone-wall',
