@@ -70,11 +70,13 @@ interface ViewInput {
 
 export function entryView({ props, full, onSelect }: ViewInput): EntryView {
   const { resources, onHighlight, currentSeq = null, onSelectEntity } = props;
-  const nameOf = (id: string) => entityName(id, resources, full);
-  const entryOf = (seq: number) => {
+  function nameOf(id: string): string {
+    return entityName(id, resources, full);
+  }
+  function entryOf(seq: number) {
     const row = full.rowOfSeq.get(seq);
     return row === undefined ? undefined : full.rows[row];
-  };
+  }
   return { currentSeq, nameOf, entryOf, onHighlight, onSelect, onSelectEntity };
 }
 
