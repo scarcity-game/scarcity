@@ -408,9 +408,6 @@
   "src/resources/sync.ts": {
     "@typescript-eslint/prefer-readonly": {
       "count": 1
-    },
-    "id-length": {
-      "count": 1
     }
   },
   "src/sprites/Sprite.test.tsx": {
