@@ -850,11 +850,6 @@
       "count": 6
     }
   },
-  "src/views/AreaView.materials.test.tsx": {
-    "func-style": {
-      "count": 2
-    }
-  },
   "src/views/AreaView.move.test.tsx": {
     "func-style": {
       "count": 6

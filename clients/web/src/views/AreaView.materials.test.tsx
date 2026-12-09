@@ -11,10 +11,12 @@ const enc = encodeURIComponent;
 const GAME_PATH = '/games/00000000-0000-4000-8000-000000000001';
 const AREA_PATH = `${GAME_PATH}/areas/00000000-0000-4000-8000-000000000002`;
 
-const resource = (id: string, kind: string, fields: object, children: string[] = []) => ({
-  ...{ id, resourceKind: kind, version: 1, children },
-  ...fields,
-});
+function resource(id: string, kind: string, fields: object, children: string[] = []) {
+  return {
+    ...{ id, resourceKind: kind, version: 1, children },
+    ...fields,
+  };
+}
 const wall = resource(WALL, 'entity', {
   entityKind: 'fixed',
   name: 'wall',
@@ -27,7 +29,9 @@ const wall = resource(WALL, 'entity', {
     { x: 0, y: 1 },
   ],
 });
-const page = (items: unknown[]) => json(200, { items, page: 0, size: 200, total: items.length });
+function page(items: unknown[]) {
+  return json(200, { items, page: 0, size: 200, total: items.length });
+}
 
 function mockWorld(gameFields: object) {
   const area = resource(AREA, 'area', { name: 'Test room', time: 0 }, [WALL]);
