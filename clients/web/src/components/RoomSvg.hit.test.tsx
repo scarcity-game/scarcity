@@ -29,7 +29,7 @@ const entities = [
 
 /** #393: a press on the sprite's own `<use>` was lost when the animation swapped the frame. */
 describe('RoomSvg hit area', () => {
-  it.each(entities.map((entry) => [entry.name, entry.id] as const))(
+  it.each(entities.map((fixture) => [fixture.name, fixture.id] as const))(
     'selects %s from a click on its centre, where a stable disc is the only hit target',
     (_name, id) => {
       const onSelect = vi.fn();
