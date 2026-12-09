@@ -32,8 +32,8 @@ record Cyclotomic(int a, int b, int c, int d) {
         return new Cyclotomic(a + other.a, b + other.b, c + other.c, d + other.d);
     }
 
-    Cyclotomic times(int n) {
-        return new Cyclotomic(a * n, b * n, c * n, d * n);
+    Cyclotomic times(int multiplier) {
+        return new Cyclotomic(a * multiplier, b * multiplier, c * multiplier, d * multiplier);
     }
 
     /** Turned 30 degrees counter-clockwise about (0, 0): times ω. */
