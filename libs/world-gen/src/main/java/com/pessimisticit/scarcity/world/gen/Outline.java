@@ -209,8 +209,8 @@ public interface Outline {
         for (int i = 0, j = polygon.size() - 1; i < polygon.size(); j = i++) {
             Position current = polygon.get(i);
             Position previous = polygon.get(j);
-            if ((previous.y() > p.y()) != (current.y() > p.y())
-                    && p.x() < (current.x() - previous.x()) * (p.y() - previous.y()) / (current.y() - previous.y()) + previous.x()) {
+            if ((current.y() > p.y()) != (previous.y() > p.y())
+                    && p.x() < (previous.x() - current.x()) * (p.y() - current.y()) / (previous.y() - current.y()) + current.x()) {
                 inside = !inside;
             }
         }
