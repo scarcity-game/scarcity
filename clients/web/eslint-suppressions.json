@@ -344,9 +344,6 @@
     }
   },
   "src/inspector/facts.ts": {
-    "func-style": {
-      "count": 1
-    },
     "id-length": {
       "count": 8
     },

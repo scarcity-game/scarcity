@@ -89,15 +89,17 @@ export function controllerOf(entity: Resource): string {
 export function actionOf(entity: Resource): Shown {
   const action = entity.actionInProgress as Record<string, unknown> | undefined;
   if (!action || typeof action !== 'object') return { value: 'idle' };
-  const text = (json: (value: unknown) => string, time: (n: number) => string) => {
-    const params = action.params === undefined ? '' : ` ${json(action.params)}`;
-    const start = numberOf(action.start);
-    const end = numberOf(action.end);
+  function textWith(json: (value: unknown) => string, time: (n: number) => string): string {
+    const actionParam = action;
+    if (!actionParam) return '';
+    const params = actionParam.params === undefined ? '' : ` ${json(actionParam.params)}`;
+    const start = numberOf(actionParam.start);
+    const end = numberOf(actionParam.end);
     const span = start === null || end === null ? '' : `, game time ${time(start)} to ${time(end)}`;
-    return `${textOf(action.type)}${params}${span}`;
-  };
-  const value = text(compactJson, (n) => formatQuantity(n, 'time'));
-  const exact = text(exactJson, (n) => exactQuantity(n, 'time'));
+    return `${textOf(actionParam.type)}${params}${span}`;
+  }
+  const value = textWith(compactJson, (n) => formatQuantity(n, 'time'));
+  const exact = textWith(exactJson, (n) => exactQuantity(n, 'time'));
   return exact === value ? { value } : { value, title: exact };
 }
 
