@@ -191,7 +191,7 @@ class CommitTest extends DbTest {
     @Test
     void aRolledBackAdvanceLeavesNoRowsNoHeadAndPublishesNothing() throws Exception {
         long before = areaVersion();
-        assertThatThrownBy(() -> tx.executeWithoutResult(tx -> {
+        assertThatThrownBy(() -> tx.executeWithoutResult(_ -> {
             AreaHead head = areaLock.begin(room.area, T0);
             AreaSnapshot snapshot = areaRepository.load(room.area);
             AdvanceResult r = Engine.advance(snapshot, room.throwAtPillar(), Room.hitAndBreak(), head.nextSeq(),
@@ -214,7 +214,7 @@ class CommitTest extends DbTest {
 
     @Test
     void aWriteWithoutTheLockFailsTheCommit() {
-        assertThatThrownBy(() -> tx.executeWithoutResult(tx -> {
+        assertThatThrownBy(() -> tx.executeWithoutResult(_ -> {
             AreaHead head = areaLock.begin(room.area, T0);
             AreaSnapshot snapshot = areaRepository.load(room.area);
             AdvanceResult r = Engine.advance(snapshot, room.waitFor(1.0), new ScriptedRandom(), head.nextSeq(),
@@ -228,7 +228,7 @@ class CommitTest extends DbTest {
 
     @Test
     void aResultThatDoesNotFollowTheHeadIsRefused() {
-        assertThatThrownBy(() -> tx.executeWithoutResult(tx -> {
+        assertThatThrownBy(() -> tx.executeWithoutResult(_ -> {
             AreaHead head = areaLock.begin(room.area, T0);
             AreaSnapshot snapshot = areaRepository.load(room.area);
             AdvanceResult r = Engine.advance(snapshot, room.waitFor(1.0), new ScriptedRandom(), head.lastSeq() + 1,
