@@ -8,17 +8,23 @@ import { appearanceFor, drawnAs } from './appearanceFixture.ts';
 import { manifest } from './manifest.ts';
 import { EntitySprite, SpriteIcon, SpriteSheets } from './Sprite.tsx';
 
-const entity = (fields: Record<string, unknown>): Resource => ({
-  id: 'entity:1',
-  resourceKind: 'entity',
-  version: 1,
-  children: [],
-  radius: 0.5,
-  ...fields,
-});
+function entity(fields: Record<string, unknown>): Resource {
+  return {
+    id: 'entity:1',
+    resourceKind: 'entity',
+    version: 1,
+    children: [],
+    radius: 0.5,
+    ...fields,
+  };
+}
+function inSvg(node: ReactNode) {
+  return render(<svg>{node}</svg>);
+}
+function firstHref(container: Element) {
+  return container.querySelector('use')?.getAttribute('href');
+}
 
-const inSvg = (node: ReactNode) => render(<svg>{node}</svg>);
-const firstHref = (container: Element) => container.querySelector('use')?.getAttribute('href');
 
 describe('EntitySprite', () => {
   it('draws one use of the frame, with its colours, scaled to the radius', () => {
