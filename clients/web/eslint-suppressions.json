@@ -421,11 +421,6 @@
       "count": 2
     }
   },
-  "src/replay/ReplayControls.tsx": {
-    "id-length": {
-      "count": 2
-    }
-  },
   "src/replay/loader.test.ts": {
     "id-length": {
       "count": 4

@@ -14,11 +14,11 @@ export function ReplayControls({ player, state, onExit }: { player: ReplayPlayer
         <button type="button" aria-label="Next action" disabled={!state.hasNextRoot} onClick={() => player.jumpRoot('next')}>Action ⏭</button>
       </div>
       <div className="replay-speed" role="group" aria-label="Speed">
-        {SPEEDS.map(s => (
-          <button type="button" key={s} aria-pressed={state.speed === s} onClick={() => player.setSpeed(s)}>{s}×</button>
+        {SPEEDS.map(speed => (
+          <button type="button" key={speed} aria-pressed={state.speed === speed} onClick={() => player.setSpeed(speed)}>{speed}×</button>
         ))}
       </div>
-      <label className="replay-scrubber">Game time <input type="range" aria-label="Game time" min={state.startTime} max={state.endTime} step="any" value={state.gameTime} onChange={(e) => player.seekTime(Number(e.target.value))} /></label>
+      <label className="replay-scrubber">Game time <input type="range" aria-label="Game time" min={state.startTime} max={state.endTime} step="any" value={state.gameTime} onChange={(event) => player.seekTime(Number(event.target.value))} /></label>
       <button type="button" className="replay-exit" onClick={onExit}>Back to live</button>
     </section>
   );
