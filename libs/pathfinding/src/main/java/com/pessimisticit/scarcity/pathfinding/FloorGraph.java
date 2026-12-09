@@ -86,16 +86,16 @@ final class FloorGraph {
         return polygons.size();
     }
 
-    /** The floor cell that holds {@code p}; failing that, the nearest one; -1 when there is no floor. */
-    int locate(Position p) {
-        int holding = containing(p);
+    /** The floor cell that holds {@code position}; failing that, the nearest one; -1 when there is no floor. */
+    int locate(Position position) {
+        int holding = containing(position);
         if (holding >= 0) {
             return holding;
         }
         int nearest = -1;
         double best = Double.POSITIVE_INFINITY;
         for (int i = 0; i < size(); i++) {
-            double d = distance(polygons.get(i), p);
+            double d = distance(polygons.get(i), position);
             if (d < best) {
                 best = d;
                 nearest = i;
@@ -104,10 +104,10 @@ final class FloorGraph {
         return nearest;
     }
 
-    /** The floor cell that holds {@code p}, or -1. */
-    int containing(Position p) {
-        for (int i : buckets.near(p)) {
-            if (distance(polygons.get(i), p) == 0.0) {
+    /** The floor cell that holds {@code position}, or -1. */
+    int containing(Position position) {
+        for (int i : buckets.near(position)) {
+            if (distance(polygons.get(i), position) == 0.0) {
                 return i;
             }
         }
@@ -115,16 +115,16 @@ final class FloorGraph {
     }
 
     /** 0 inside the convex counter-clockwise {@code polygon} or on its edge, else the distance to it. */
-    static double distance(List<Position> polygon, Position p) {
+    static double distance(List<Position> polygon, Position point) {
         boolean inside = true;
         double best = Double.POSITIVE_INFINITY;
         for (int k = 0; k < polygon.size(); k++) {
             Position a = polygon.get(k);
             Position b = polygon.get((k + 1) % polygon.size());
-            if (Geometry.cross(a, b, p) < 0.0) {
+            if (Geometry.cross(a, b, point) < 0.0) {
                 inside = false;
             }
-            best = Math.min(best, Geometry.segmentDistance(a, b, p));
+            best = Math.min(best, Geometry.segmentDistance(a, b, point));
         }
         return inside ? 0.0 : best;
     }
