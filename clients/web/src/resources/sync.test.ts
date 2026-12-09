@@ -88,10 +88,10 @@ describe('AreaSync: loading', () => {
 
 describe('AreaSync: changes', () => {
   async function loaded(extra: Record<string, Resource | 'same'> = {}) {
-    const state = setup({ [AREA]: res(AREA, 3, {}, [E1]), [E1]: res(E1, 4, { x: 1 }), ...extra });
-    await state.sync.load();
-    state.gets.length = 0;
-    return state;
+    const harness = setup({ [AREA]: res(AREA, 3, {}, [E1]), [E1]: res(E1, 4, { x: 1 }), ...extra });
+    await harness.sync.load();
+    harness.gets.length = 0;
+    return harness;
   }
 
   it('applies an update at cached + 1 without a GET', async () => {
@@ -160,10 +160,10 @@ describe('AreaSync: changes', () => {
 
 describe('AreaSync: the logSeq chain', () => {
   async function loadedAt(logSeq: number) {
-    const state = setup({ [AREA]: res(AREA, 3, {}, [E1]), [E1]: res(E1, 4) }, logSeq);
-    await state.sync.load();
-    state.sync.handleChecksum(state.sync.checksum(), logSeq);
-    return state;
+    const harness = setup({ [AREA]: res(AREA, 3, {}, [E1]), [E1]: res(E1, 4) }, logSeq);
+    await harness.sync.load();
+    harness.sync.handleChecksum(harness.sync.checksum(), logSeq);
+    return harness;
   }
 
   it('follows consecutive batches without a resync', async () => {
@@ -248,13 +248,13 @@ async function cellsMoved(count: number, extra: Record<string, Resource> = {}) {
   const ids = Array.from({ length: count }, (_, i) => cellId(i));
   const server: Record<string, Resource> = { [AREA]: res(AREA, 1, {}, ids), ...extra };
   for (const id of ids) server[id] = res(id, 1);
-  const state = setup(server, 7);
-  await state.sync.load();
-  state.get.mockClear();
-  state.children.mockClear();
-  state.gets.length = 0;
+  const harness = setup(server, 7);
+  await harness.sync.load();
+  harness.get.mockClear();
+  harness.children.mockClear();
+  harness.gets.length = 0;
   for (const id of ids) server[id] = res(id, 2);
-  return { ...state, server, ids };
+  return { ...harness, server, ids };
 }
 
 describe('AreaSync: bulk resync', () => {
