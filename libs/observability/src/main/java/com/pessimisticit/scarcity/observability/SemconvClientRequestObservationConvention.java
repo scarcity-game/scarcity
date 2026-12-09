@@ -48,6 +48,7 @@ public class SemconvClientRequestObservationConvention extends DefaultClientRequ
         return method;
     }
 
+    @Override
     public KeyValues getHighCardinalityKeyValues(ClientRequestObservationContext context) {
         List<KeyValue> keyValues = new ArrayList<>();
         ClientHttpRequest request = context.getCarrier();
