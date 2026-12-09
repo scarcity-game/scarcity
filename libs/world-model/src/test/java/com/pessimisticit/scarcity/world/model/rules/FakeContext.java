@@ -119,7 +119,7 @@ final class FakeContext implements EffectContext {
     public void destroyItem(String id) {
         peekItem(id);
         items.remove(id);
-        held.values().forEach(list -> list.remove(id));
+        held.values().forEach(heldItems -> heldItems.remove(id));
     }
 
     @Override
