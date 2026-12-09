@@ -49,14 +49,14 @@ public class LogController {
         }
         try {
             return Long.parseLong(v);
-        } catch (NumberFormatException e) {
+        } catch (NumberFormatException ex) {
             throw new IllegalArgumentException(name + " must be an integer");
         }
     }
 
     @ExceptionHandler(IllegalArgumentException.class)
-    ResponseEntity<Map<String, String>> badRequest(IllegalArgumentException e) {
+    ResponseEntity<Map<String, String>> badRequest(IllegalArgumentException ex) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).contentType(MediaType.APPLICATION_JSON)
-                .body(Map.of("error", e.getMessage() == null ? "Bad Request" : e.getMessage()));
+                .body(Map.of("error", ex.getMessage() == null ? "Bad Request" : ex.getMessage()));
     }
 }
