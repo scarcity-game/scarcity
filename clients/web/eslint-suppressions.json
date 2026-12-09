@@ -712,11 +712,6 @@
       "count": 1
     }
   },
-  "src/sprites/clock.test.ts": {
-    "func-style": {
-      "count": 1
-    }
-  },
   "src/sprites/pick.ts": {
     "id-length": {
       "count": 1

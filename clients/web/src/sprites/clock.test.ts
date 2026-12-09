@@ -8,10 +8,10 @@ beforeEach(() => {
 });
 afterEach(() => vi.useRealTimers());
 
-const advance = (ms: number) => {
+function advance(ms: number) {
   wall += ms;
   vi.advanceTimersByTime(ms);
-};
+}
 
 describe('SpriteClock', () => {
   it('stands still until it runs, and ticks only while someone listens', () => {
