@@ -434,9 +434,6 @@
     }
   },
   "src/log/LogPanel.test.tsx": {
-    "func-style": {
-      "count": 3
-    },
     "id-length": {
       "count": 1
     }
