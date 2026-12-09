@@ -121,7 +121,7 @@ describe('LogPanel', () => {
   it('renders every entry as its own row, in log order, with no nesting', () => {
     const { container } = render(<LogPanel entries={[...throwTree].reverse()} resources={resources} />);
     const rows = container.querySelectorAll('.log-rows > .log-entry');
-    expect([...rows].map((entry) => entry.getAttribute('data-seq'))).toEqual(
+    expect([...rows].map((row) => row.getAttribute('data-seq'))).toEqual(
       ['100', '101', '102', '103', '104', '105', '106'],
     );
     expect(container.querySelector('.log-entry .log-entry')).toBeNull();
