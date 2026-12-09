@@ -80,7 +80,7 @@ async function openArea() {
 
 const moveButton = () => screen.getByRole('button', { name: 'Move' });
 const intentPosts = (api: ReturnType<typeof mockWorld>) =>
-  api.requests.filter((entry) => entry.path === '/api/world/intents');
+  api.requests.filter((request) => request.path === '/api/world/intents');
 const reachCircle = (svg: Element) => svg.querySelector('.move-reach');
 
 describe('move mode', () => {
