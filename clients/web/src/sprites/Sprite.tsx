@@ -103,7 +103,9 @@ function EffectUse({
   );
 }
 
-const noSubscription = () => () => {};
+function noSubscription() {
+  return () => {};
+}
 
 /** The frame number now showing; the component re-renders only when it changes. */
 function useFrameNo(state: StateFrames, id: string): number {

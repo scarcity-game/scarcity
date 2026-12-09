@@ -691,11 +691,6 @@
       "count": 9
     }
   },
-  "src/sprites/Sprite.tsx": {
-    "func-style": {
-      "count": 1
-    }
-  },
   "src/sprites/choice.test.ts": {
     "func-style": {
       "count": 3
