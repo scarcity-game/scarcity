@@ -85,7 +85,7 @@ public final class RoomsAndCorridors implements Generator {
 
     @Override
     public Map<String, Object> params(double need) {
-        return settings.logged().map();
+        return settings.logged().toMap();
     }
 
     @Override
