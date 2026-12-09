@@ -86,10 +86,11 @@ public class SubscriptionsHandler extends TextWebSocketHandler {
             return;
         }
         try {
-            switch (type == null ? "" : type) {
-                case "ping" -> c.send(text("{\"type\":\"pong\"}"));
-                case "subscribe" -> subscribe(c, frame);
-                case "unsubscribe" -> unsubscribe(c, frame);
+            FrameType ft = type == null ? null : FrameType.of(type);
+            switch (ft) {
+                case PING -> c.send(text("{\"type\":\"pong\"}"));
+                case SUBSCRIBE -> subscribe(c, frame);
+                case UNSUBSCRIBE -> unsubscribe(c, frame);
                 default -> error(c, "unknown type");
             }
         } catch (RuntimeException e) {
