@@ -23,14 +23,14 @@ final class Clearance {
     static double[] of(CellGraph graph, BitSet open, PolygonGrid walls) {
         double[] clearance = new double[graph.size()];
         Arrays.fill(clearance, Double.POSITIVE_INFINITY);
-        open.stream().forEach(c -> clearance[c] = nearest(graph.centroid(c), walls));
+        open.stream().forEach(cell -> clearance[cell] = nearest(graph.centroid(cell), walls));
         return clearance;
     }
 
     /** The solid cells that touch an open one (share a vertex with it): the walls, in a grid. */
     static PolygonGrid walls(CellGraph graph, BitSet open) {
         Set<Position> vertices = new HashSet<>();
-        open.stream().forEach(c -> vertices.addAll(graph.polygon(c)));
+        open.stream().forEach(cell -> vertices.addAll(graph.polygon(cell)));
         List<List<Position>> walls = new ArrayList<>();
         double sizes = 0.0;
         for (int c = 0; c < graph.size(); c++) {
@@ -57,14 +57,14 @@ final class Clearance {
     }
 
     /**
-     * The distance from {@code p} to the nearest wall: searching ever wider round {@code p} until
+     * The distance from {@code position} to the nearest wall: searching ever wider round {@code position} until
      * the nearest found lies inside the reach searched, so no wall outside it can be nearer.
      */
-    static double nearest(Position p, PolygonGrid walls) {
+    static double nearest(Position position, PolygonGrid walls) {
         double reach = 1.0;
         while (true) {
             double[] best = {Double.POSITIVE_INFINITY};
-            walls.near(p.x(), p.y(), p.x(), p.y(), reach, i -> best[0] = Math.min(best[0], toWall(p, walls.polygon(i))));
+            walls.near(position.x(), position.y(), position.x(), position.y(), reach, index -> best[0] = Math.min(best[0], toWall(position, walls.polygon(index))));
             if (best[0] <= reach || reach > walls.span()) {
                 return best[0];
             }
@@ -72,20 +72,20 @@ final class Clearance {
         }
     }
 
-    private static double toWall(Position p, List<Position> wall) {
+    private static double toWall(Position position, List<Position> wall) {
         double best = Double.POSITIVE_INFINITY;
-        for (int i = 0; i < wall.size(); i++) {
-            best = Math.min(best, toSegment(p, wall.get(i), wall.get((i + 1) % wall.size())));
+        for (int index = 0; index < wall.size(); index++) {
+            best = Math.min(best, toSegment(position, wall.get(index), wall.get((index + 1) % wall.size())));
         }
         return best;
     }
 
-    static double toSegment(Position p, Position a, Position b) {
-        double ex = b.x() - a.x();
-        double ey = b.y() - a.y();
-        double s = Math.clamp(((p.x() - a.x()) * ex + (p.y() - a.y()) * ey) / (ex * ex + ey * ey), 0.0, 1.0);
-        double dx = p.x() - a.x() - s * ex;
-        double dy = p.y() - a.y() - s * ey;
+    static double toSegment(Position position, Position start, Position end) {
+        double ex = end.x() - start.x();
+        double ey = end.y() - start.y();
+        double s = Math.clamp(((position.x() - start.x()) * ex + (position.y() - start.y()) * ey) / (ex * ex + ey * ey), 0.0, 1.0);
+        double dx = position.x() - start.x() - s * ex;
+        double dy = position.y() - start.y() - s * ey;
         return Math.sqrt(dx * dx + dy * dy);
     }
 }

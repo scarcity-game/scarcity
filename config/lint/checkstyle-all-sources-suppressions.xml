@@ -173,7 +173,6 @@
   <suppress files="libs[\\/]world\-gen[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]gen[\\/]Chambers\.java$" checks="ParameterName"/>
   <suppress files="libs[\\/]world\-gen[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]gen[\\/]Chance\.java$" checks="ParameterName"/>
   <suppress files="libs[\\/]world\-gen[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]gen[\\/]Clearance\.java$" checks="LocalVariableName"/>
-  <suppress files="libs[\\/]world\-gen[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]gen[\\/]Clearance\.java$" checks="ParameterName"/>
   <suppress files="libs[\\/]world\-gen[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]gen[\\/]Cyclotomic\.java$" checks="ParameterName"/>
   <suppress files="libs[\\/]world\-gen[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]gen[\\/]FractalMotif\.java$" checks="ParameterName"/>
   <suppress files="libs[\\/]world\-gen[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]gen[\\/]MazeGenerator\.java$" checks="LocalVariableName"/>
