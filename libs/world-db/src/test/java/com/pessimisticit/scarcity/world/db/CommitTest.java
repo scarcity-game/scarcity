@@ -114,8 +114,8 @@ class CommitTest extends DbTest {
         assertThat(((Item) resourceStore.get(rubble).orElseThrow()).mass()).isEqualTo(60.0);
     }
 
-    private static List<String> ids(ChangeBatch b) {
-        return b.changes().stream().map(Change::id).toList();
+    private static List<String> ids(ChangeBatch batch) {
+        return batch.changes().stream().map(Change::id).toList();
     }
 
     @Test
@@ -168,7 +168,7 @@ class CommitTest extends DbTest {
         assertThat(intent.get("resource").asText()).isEqualTo(room.orbiter);
         assertThat(intent.get("controller")).isEqualTo(engine.bodyJson().get("controller"));
         assertThat(intent.get("time").asDouble()).isEqualTo(engine.time());
-        JsonNode effect = log.stream().filter(e -> e.get("kind").asText().equals("effect")).findFirst().orElseThrow();
+        JsonNode effect = log.stream().filter(entry -> entry.get("kind").asText().equals("effect")).findFirst().orElseThrow();
         assertThat(effect.get("resource").isNull()).isTrue();
         assertThat(effect.get("loggedEffect").get("type").asText()).isEqualTo("line-attack");
         assertThat(effect.get("draws")).as("scatter and mass aren't logged").isEmpty();
@@ -191,7 +191,7 @@ class CommitTest extends DbTest {
     @Test
     void aRolledBackAdvanceLeavesNoRowsNoHeadAndPublishesNothing() throws Exception {
         long before = areaVersion();
-        assertThatThrownBy(() -> tx.executeWithoutResult(s -> {
+        assertThatThrownBy(() -> tx.executeWithoutResult(_ -> {
             AreaHead head = areaLock.begin(room.area, T0);
             AreaSnapshot snapshot = areaRepository.load(room.area);
             AdvanceResult r = Engine.advance(snapshot, room.throwAtPillar(), Room.hitAndBreak(), head.nextSeq(),
@@ -214,7 +214,7 @@ class CommitTest extends DbTest {
 
     @Test
     void aWriteWithoutTheLockFailsTheCommit() {
-        assertThatThrownBy(() -> tx.executeWithoutResult(s -> {
+        assertThatThrownBy(() -> tx.executeWithoutResult(_ -> {
             AreaHead head = areaLock.begin(room.area, T0);
             AreaSnapshot snapshot = areaRepository.load(room.area);
             AdvanceResult r = Engine.advance(snapshot, room.waitFor(1.0), new ScriptedRandom(), head.nextSeq(),
@@ -228,7 +228,7 @@ class CommitTest extends DbTest {
 
     @Test
     void aResultThatDoesNotFollowTheHeadIsRefused() {
-        assertThatThrownBy(() -> tx.executeWithoutResult(s -> {
+        assertThatThrownBy(() -> tx.executeWithoutResult(_ -> {
             AreaHead head = areaLock.begin(room.area, T0);
             AreaSnapshot snapshot = areaRepository.load(room.area);
             AdvanceResult r = Engine.advance(snapshot, room.waitFor(1.0), new ScriptedRandom(), head.lastSeq() + 1,
