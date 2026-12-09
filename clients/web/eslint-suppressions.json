@@ -342,9 +342,6 @@
     },
     "id-length": {
       "count": 7
-    },
-    "no-restricted-syntax": {
-      "count": 1
     }
   },
   "src/prefs/catalogue.ts": {

@@ -7,6 +7,7 @@ import {
   type SwitchItem,
 } from './catalogue.ts';
 import { MessagesPreferences } from './MessagesPreferences.tsx';
+import { field } from '../resources/fields.ts';
 import { usePreference } from './store.ts';
 
 function SwitchControl({ item }: { item: SwitchItem }) {
@@ -92,7 +93,7 @@ function tabFrom(search: string | null): TabId {
 }
 
 function backTarget(state: unknown): string {
-  const from = (state as { from?: unknown } | null)?.from;
+  const from = field<unknown>(state, 'from');
   // Only a same-origin path: the state is set by our own link, but a history entry may be old.
   return typeof from === 'string' && /^\/(?!\/)/.test(from) ? from : '/';
 }
