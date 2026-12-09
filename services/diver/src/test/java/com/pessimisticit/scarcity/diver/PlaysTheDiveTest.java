@@ -121,9 +121,9 @@ class PlaysTheDiveTest {
             throws IOException {
         Map<String, String> all = new HashMap<>(db);
         all.putAll(env);
-        ServiceProcess p = new ServiceProcess(name, all);
-        SERVICES.add(p);
-        return p;
+        ServiceProcess process = new ServiceProcess(name, all);
+        SERVICES.add(process);
+        return process;
     }
 
     @AfterAll
@@ -200,11 +200,11 @@ class PlaysTheDiveTest {
     }
 
     private static String serviceToken(String key) throws IOException, InterruptedException {
-        HttpResponse<String> r = HTTP.send(HttpRequest.newBuilder(URI.create(auth.url + ServiceToken.PATH))
+        HttpResponse<String> response = HTTP.send(HttpRequest.newBuilder(URI.create(auth.url + ServiceToken.PATH))
                 .header(ServiceToken.API_KEY_HEADER, key).POST(HttpRequest.BodyPublishers.noBody()).build(),
                 HttpResponse.BodyHandlers.ofString());
-        assertThat(r.statusCode()).as(r.body()).isEqualTo(200);
-        return JSON.readTree(r.body()).path("token").asText();
+        assertThat(response.statusCode()).as(response.body()).isEqualTo(200);
+        return JSON.readTree(response.body()).path("token").asText();
     }
 
     private static List<JsonNode> entries(JsonNode log) {
@@ -216,13 +216,13 @@ class PlaysTheDiveTest {
     /** Whether the diver is among the area's entities, on any page: a generated level has a wall per cell. */
     private static boolean holdsTheDiver(String areaId, String token) throws Exception {
         for (int page = 0; ; page++) {
-            JsonNode p = read("/api/world/resources/" + areaId + "/children?type=entity&page=" + page, token);
-            for (JsonNode e : p.path("items")) {
+            JsonNode pageResponse = read("/api/world/resources/" + areaId + "/children?type=entity&page=" + page, token);
+            for (JsonNode e : pageResponse.path("items")) {
                 if (Fixtures.DIVER.equals(e.path("id").asText()) && "diver".equals(e.path("prototype").asText())) {
                     return true;
                 }
             }
-            if ((long) (page + 1) * p.path("size").asLong() >= p.path("total").asLong()) {
+            if ((long) (page + 1) * pageResponse.path("size").asLong() >= pageResponse.path("total").asLong()) {
                 return false;
             }
         }
