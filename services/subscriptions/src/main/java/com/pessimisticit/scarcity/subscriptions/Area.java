@@ -117,7 +117,7 @@ final class Area {
     }
 
     /** Caller holds this monitor. */
-    List<TextMessage> turnFrames(ObjectMapper json, Client c) {
-        return TurnFrames.of(json, id, activeEntity, versions, c);
+    List<TextMessage> turnFrames(ObjectMapper json, Client client) {
+        return TurnFrames.of(json, id, activeEntity, versions, client);
     }
 }
