@@ -281,13 +281,6 @@ class EffectEngineTest {
             assertThat(w.entity().idle()).isTrue();
         });
         assertThat(created).startsWith("entity:");
-        assertThat(end.root()).isEqualTo(result.log().getFirst().seq());
-        assertThat(result.write(created)).hasValueSatisfying(w -> {
-            assertThat(w.op()).isEqualTo(Write.Op.CREATED);
-            assertThat(w.version()).isEqualTo(1L);
-            assertThat(w.entity().idle()).isTrue();
-        });
-        assertThat(created).startsWith("entity:");
     }
 
     @Test
