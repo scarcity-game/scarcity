@@ -596,9 +596,6 @@
     }
   },
   "src/replay/loader.test.ts": {
-    "func-style": {
-      "count": 4
-    },
     "id-length": {
       "count": 4
     }
