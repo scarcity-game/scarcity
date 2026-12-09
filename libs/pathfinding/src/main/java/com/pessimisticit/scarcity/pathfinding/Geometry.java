@@ -8,31 +8,31 @@ final class Geometry {
     private Geometry() {
     }
 
-    /** Twice the signed area of {@code a b c}: positive when {@code c} is left of the line from {@code a} to {@code b}. */
-    static double cross(Position a, Position b, Position c) {
-        return (b.x() - a.x()) * (c.y() - a.y()) - (b.y() - a.y()) * (c.x() - a.x());
+    /** Twice the signed area of {@code from to point}: positive when {@code point} is left of the line from {@code from} to {@code to}. */
+    static double cross(Position from, Position to, Position point) {
+        return (to.x() - from.x()) * (point.y() - from.y()) - (to.y() - from.y()) * (point.x() - from.x());
     }
 
-    /** The distance from {@code p} to the segment {@code a b}. */
-    static double segmentDistance(Position a, Position b, Position p) {
-        double dx = b.x() - a.x();
-        double dy = b.y() - a.y();
+    /** The distance from {@code point} to the segment {@code from to}. */
+    static double segmentDistance(Position from, Position to, Position point) {
+        double dx = to.x() - from.x();
+        double dy = to.y() - from.y();
         double length2 = dx * dx + dy * dy;
         double t = length2 == 0.0 ? 0.0
-                : Math.clamp(((p.x() - a.x()) * dx + (p.y() - a.y()) * dy) / length2, 0.0, 1.0);
-        return Math.hypot(a.x() + t * dx - p.x(), a.y() + t * dy - p.y());
+                : Math.clamp(((point.x() - from.x()) * dx + (point.y() - from.y()) * dy) / length2, 0.0, 1.0);
+        return Math.hypot(from.x() + t * dx - point.x(), from.y() + t * dy - point.y());
     }
 
-    /** The point {@code t} metres from {@code a} toward {@code b}. */
-    static Position toward(Position a, Position b, double t) {
-        double length = a.distanceTo(b);
+    /** The point {@code distance} metres from {@code from} toward {@code to}. */
+    static Position toward(Position from, Position to, double distance) {
+        double length = from.distanceTo(to);
         if (length == 0.0) {
-            return a;
+            return from;
         }
-        return new Position(a.x() + (b.x() - a.x()) * t / length, a.y() + (b.y() - a.y()) * t / length);
+        return new Position(from.x() + (to.x() - from.x()) * distance / length, from.y() + (to.y() - from.y()) * distance / length);
     }
 
-    static Position midpoint(Position a, Position b) {
-        return new Position((a.x() + b.x()) / 2, (a.y() + b.y()) / 2);
+    static Position midpoint(Position from, Position to) {
+        return new Position((from.x() + to.x()) / 2, (from.y() + to.y()) / 2);
     }
 }
