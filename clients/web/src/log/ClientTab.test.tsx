@@ -26,7 +26,9 @@ function showClientTab(entries: LogEntry[] = []) {
   fireEvent.click(screen.getByRole('tab', { name: 'Client' }));
 }
 
-const rows = () => Array.from(document.querySelectorAll('.log-entry'));
+function rows() {
+  return Array.from(document.querySelectorAll('.log-entry'));
+}
 
 describe('the Client tab', () => {
   it('shows the empty state with no messages', () => {
