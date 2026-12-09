@@ -42,16 +42,16 @@ function textOf(value: unknown): string {
 
 /** A number without a unit (hp), or "—"; 4 significant figures, the exact number as the tooltip. */
 export function plainNumber(value: unknown): Shown {
-  const entry = numberOf(value);
-  return entry === null ? NOTHING : { value: formatNumber(entry), title: exactNumber(entry) };
+  const parsed = numberOf(value);
+  return parsed === null ? NOTHING : { value: formatNumber(parsed), title: exactNumber(parsed) };
 }
 
 /** A physical quantity in the unit that fits it, or "—" when the server didn't send one. */
 export function quantityOf(value: unknown, quantity: Quantity): Shown {
-  const entry = numberOf(value);
-  return entry === null
+  const parsed = numberOf(value);
+  return parsed === null
     ? NOTHING
-    : { value: formatQuantity(entry, quantity), title: exactQuantity(entry, quantity) };
+    : { value: formatQuantity(parsed, quantity), title: exactQuantity(parsed, quantity) };
 }
 
 /** The diameter (2 × radius, `docs/resources.md`). */
@@ -67,9 +67,9 @@ export function collisionOf(overlap: unknown): string {
 
 /** A position, scaled like a length. */
 export function positionOf(position: unknown): Shown {
-  const entry = position as { x?: unknown; y?: unknown } | undefined;
-  const x = numberOf(entry?.x);
-  const y = numberOf(entry?.y);
+  const point = position as { x?: unknown; y?: unknown } | undefined;
+  const x = numberOf(point?.x);
+  const y = numberOf(point?.y);
   return x === null || y === null ? NOTHING : { value: formatPoint(x, y), title: exactPoint(x, y) };
 }
 
@@ -89,15 +89,15 @@ export function controllerOf(entity: Resource): string {
 export function actionOf(entity: Resource): Shown {
   const action = entity.actionInProgress as Record<string, unknown> | undefined;
   if (!action || typeof action !== 'object') return { value: 'idle' };
-  const text = (json: (value: unknown) => string, time: (entry: number) => string) => {
+  const text = (json: (value: unknown) => string, time: (seconds: number) => string) => {
     const params = action.params === undefined ? '' : ` ${json(action.params)}`;
     const start = numberOf(action.start);
     const end = numberOf(action.end);
     const span = start === null || end === null ? '' : `, game time ${time(start)} to ${time(end)}`;
     return `${textOf(action.type)}${params}${span}`;
   };
-  const value = text(compactJson, (entry) => formatQuantity(entry, 'time'));
-  const exact = text(exactJson, (entry) => exactQuantity(entry, 'time'));
+  const value = text(compactJson, (seconds) => formatQuantity(seconds, 'time'));
+  const exact = text(exactJson, (seconds) => exactQuantity(seconds, 'time'));
   return exact === value ? { value } : { value, title: exact };
 }
 
