@@ -548,9 +548,6 @@
     }
   },
   "src/prefs/PreferencesPage.test.tsx": {
-    "func-style": {
-      "count": 2
-    },
     "id-length": {
       "count": 2
     }

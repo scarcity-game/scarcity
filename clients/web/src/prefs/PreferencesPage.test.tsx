@@ -17,8 +17,12 @@ function renderApp(start = '/somewhere?x=1') {
     </MemoryRouter>,
   );
 }
-const open = () => fireEvent.click(screen.getByRole('link', { name: 'Preferences' }));
-const tab = (name: string) => screen.getByRole('tab', { name });
+function open() {
+  fireEvent.click(screen.getByRole('link', { name: 'Preferences' }));
+}
+function tab(name: string) {
+  return screen.getByRole('tab', { name });
+}
 
 describe('PreferencesPage', () => {
   beforeEach(() => window.localStorage.clear());
