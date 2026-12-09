@@ -275,7 +275,7 @@ public record ChangeBatch(
             JsonNode array = json.get(key);
             if (array != null) {
                 Iterator<JsonNode> it = array.values().iterator();
-                it.forEachRemaining(nodeName -> out.add(nodeName.asString()));
+                it.forEachRemaining(idNode -> out.add(idNode.asString()));
             }
             return out;
         }
@@ -290,7 +290,7 @@ public record ChangeBatch(
             }
             ObjectNode out = resource.deepCopy();
             out.put("version", version());
-            set().properties().forEach(entry -> out.set(entry.getKey(), entry.getValue()));
+            set().properties().forEach(property -> out.set(property.getKey(), property.getValue()));
             unset().forEach(out::remove);
             List<String> removed = childrenRemoved();
             List<String> added = childrenAdded();
