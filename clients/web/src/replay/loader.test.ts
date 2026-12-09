@@ -71,10 +71,10 @@ describe('loadReplay', () => {
 
   it('fixes the range once loaded', async () => {
     let grown = false;
-    const log = fakeLog([entry(1, 'snapshot'), ...range(2, 600)], (log, after, kind) => {
+    const log = fakeLog([entry(1, 'snapshot'), ...range(2, 600)], (fake, after, kind) => {
       if (kind === undefined && after === 1 && !grown) {
         grown = true;
-        log.entries = [...log.entries, ...range(601, 700)];
+        fake.entries = [...fake.entries, ...range(601, 700)];
       }
     });
     const result = await loadReplay(log.fetchPage, { pageSize: 500 });
@@ -105,10 +105,10 @@ describe('loadReplay', () => {
 
   it('restarts once when the log is pruned underneath', async () => {
     let pruned = false;
-    const log = fakeLog([entry(1, 'snapshot'), ...range(2, 900)], (log, _a, kind) => {
+    const log = fakeLog([entry(1, 'snapshot'), ...range(2, 900)], (fake, _a, kind) => {
       if (kind === undefined && !pruned) {
         pruned = true;
-        log.entries = [entry(800, 'snapshot'), ...range(801, 900)];
+        fake.entries = [entry(800, 'snapshot'), ...range(801, 900)];
       }
     });
     const result = await loadReplay(log.fetchPage, { pageSize: 500 });
@@ -118,8 +118,8 @@ describe('loadReplay', () => {
   });
 
   it('gives an error when the log is pruned again on the restart', async () => {
-    const log = fakeLog([entry(1, 'snapshot'), ...range(2, 900)], (log, _a, kind) => {
-      if (kind === undefined) log.entries = [entry(log.entries[0]!.seq + 10, 'snapshot'), ...range(log.entries[0]!.seq + 11, 900)];
+    const log = fakeLog([entry(1, 'snapshot'), ...range(2, 900)], (fake, _a, kind) => {
+      if (kind === undefined) fake.entries = [entry(fake.entries[0]!.seq + 10, 'snapshot'), ...range(fake.entries[0]!.seq + 11, 900)];
     });
     await expect(loadReplay(log.fetchPage, { pageSize: 500 })).rejects.toBeInstanceOf(ReplayPrunedError);
   });
