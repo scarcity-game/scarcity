@@ -95,7 +95,7 @@ final class Rounding {
         }
     }
 
-    /** The tangent from {@code a} to {@code b} that has each centre on its side: its two touching points. */
+    /** The tangent from {@code firstCircle} to {@code secondCircle} that has each centre on its side: its two touching points. */
     static Position[] tangent(Circle firstCircle, Circle secondCircle) {
         Position c1 = firstCircle.centre();
         Position c2 = secondCircle.centre();
