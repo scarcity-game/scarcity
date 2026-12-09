@@ -63,7 +63,7 @@ public class ResourceController {
         if (filter.size() + has.size() > MAX_FILTERS) {
             throw new IllegalArgumentException("at most " + MAX_FILTERS + " filter parameters");
         }
-        return resourceStore.list(ResourceKind.of(type), params.get("game"), params.get("child"), filter, has,
+        return resourceStore.find(ResourceKind.of(type), params.get("game"), params.get("child"), filter, has,
                 page(params), size(params));
     }
 

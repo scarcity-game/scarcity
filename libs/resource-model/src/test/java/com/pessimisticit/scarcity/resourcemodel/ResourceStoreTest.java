@@ -22,24 +22,24 @@ class ResourceStoreTest extends AbstractDbTest {
         String e1 = create(resource(ResourceKind.ENTITY, 1), a1);
         String e2 = create(resource(ResourceKind.ENTITY, 2), a2);
         String e3 = create(resource(ResourceKind.ENTITY, 3), b1);
-        assertThat(store.list(ResourceKind.ENTITY, g1, Map.of(), 0, 50).items()).extracting(Resource::id)
+        assertThat(store.find(ResourceKind.ENTITY, g1, Map.of(), 0, 50).items()).extracting(Resource::id)
                 .containsExactly(e1, e2);
-        assertThat(store.list(ResourceKind.ENTITY, g2, Map.of(), 0, 50).items()).extracting(Resource::id)
+        assertThat(store.find(ResourceKind.ENTITY, g2, Map.of(), 0, 50).items()).extracting(Resource::id)
                 .containsExactly(e3);
-        assertThat(store.list(ResourceKind.AREA, g1, Map.of(), 0, 50).items()).extracting(Resource::id)
+        assertThat(store.find(ResourceKind.AREA, g1, Map.of(), 0, 50).items()).extracting(Resource::id)
                 .containsExactly(a1, a2);
-        assertThat(store.list(ResourceKind.GAME, g2, Map.of(), 0, 50).items()).extracting(Resource::id)
+        assertThat(store.find(ResourceKind.GAME, g2, Map.of(), 0, 50).items()).extracting(Resource::id)
                 .containsExactly(g2);
         // paging counts only the game's resources
-        Page<Resource> second = store.list(ResourceKind.ENTITY, g1, Map.of(), 1, 1);
+        Page<Resource> second = store.find(ResourceKind.ENTITY, g1, Map.of(), 1, 1);
         assertThat(second.total()).isEqualTo(2);
         assertThat(second.items()).extracting(Resource::id).containsExactly(e2);
         // the game is optional and an unknown game is empty
-        assertThat(store.list(ResourceKind.ENTITY, null, Map.of(), 0, 200).total()).isGreaterThanOrEqualTo(3);
-        assertThat(store.list(ResourceKind.ENTITY, Ids.newId(ResourceKind.GAME), Map.of(), 0, 50).total()).isZero();
-        assertThatThrownBy(() -> store.list(ResourceKind.ENTITY, a1, Map.of(), 0, 50))
+        assertThat(store.find(ResourceKind.ENTITY, null, Map.of(), 0, 200).total()).isGreaterThanOrEqualTo(3);
+        assertThat(store.find(ResourceKind.ENTITY, Ids.newId(ResourceKind.GAME), Map.of(), 0, 50).total()).isZero();
+        assertThatThrownBy(() -> store.find(ResourceKind.ENTITY, a1, Map.of(), 0, 50))
                 .isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> store.list(ResourceKind.ENTITY, "nope", Map.of(), 0, 50))
+        assertThatThrownBy(() -> store.find(ResourceKind.ENTITY, "nope", Map.of(), 0, 50))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
@@ -134,23 +134,23 @@ class ResourceStoreTest extends AbstractDbTest {
             create(tagged(tag, i), null);
         }
         create(tagged("other-" + tag, 0), null);
-        Page<Resource> p0 = store.list(ResourceKind.ENTITY, Map.of("name", tag), 0, 2);
-        Page<Resource> p2 = store.list(ResourceKind.ENTITY, Map.of("name", tag), 2, 2);
+        Page<Resource> p0 = store.find(ResourceKind.ENTITY, Map.of("name", tag), 0, 2);
+        Page<Resource> p2 = store.find(ResourceKind.ENTITY, Map.of("name", tag), 2, 2);
         assertThat(p0.total()).isEqualTo(5);
         assertThat(p0.items()).hasSize(2);
         assertThat(p2.items()).hasSize(1);
         assertThat(value(p0.items().get(0))).isEqualTo(0.0);
         assertThat(value(p2.items().get(0))).isEqualTo(4.0);
-        assertThat(store.list(ResourceKind.ENTITY, Map.of("name", tag, "hp", "3.0"), 0, 10).total()).isEqualTo(1);
-        assertThat(store.list(ResourceKind.AREA, Map.of("name", tag), 0, 10).total()).isZero();
+        assertThat(store.find(ResourceKind.ENTITY, Map.of("name", tag, "hp", "3.0"), 0, 10).total()).isEqualTo(1);
+        assertThat(store.find(ResourceKind.AREA, Map.of("name", tag), 0, 10).total()).isZero();
     }
 
     @Test
     void filterKeysAreValidatedAndNeverInjected() {
-        assertThatThrownBy(() -> store.list(ResourceKind.GAME, Map.of("a'; DROP TABLE resources;--", "x"), 0, 10))
+        assertThatThrownBy(() -> store.find(ResourceKind.GAME, Map.of("a'; DROP TABLE resources;--", "x"), 0, 10))
                 .isInstanceOf(IllegalArgumentException.class);
         // value is a bound parameter: a hostile value just matches nothing
-        assertThat(store.list(ResourceKind.GAME, Map.of("tag", "x' OR '1'='1"), 0, 10).total()).isZero();
+        assertThat(store.find(ResourceKind.GAME, Map.of("tag", "x' OR '1'='1"), 0, 10).total()).isZero();
         assertThat(jdbc.queryForObject("SELECT count(*) FROM resources", Long.class)).isNotNull();
     }
 
@@ -173,7 +173,7 @@ class ResourceStoreTest extends AbstractDbTest {
         create(resource(ResourceKind.ENTITY, 2), area);
         String item = create(resource(ResourceKind.ITEM, 1), ent);
 
-        Resource listedGame = store.list(ResourceKind.GAME, game, Map.of(), 0, 1).items().getFirst();
+        Resource listedGame = store.find(ResourceKind.GAME, game, Map.of(), 0, 1).items().getFirst();
         assertThat(listedGame.children()).isNull();
         assertThat(listedGame.childCounts()).containsExactly(Map.entry("area", 2));
         assertThat(store.children(game, ResourceKind.AREA, 0, 10).items())
@@ -193,12 +193,12 @@ class ResourceStoreTest extends AbstractDbTest {
         create(resource(ResourceKind.AREA, 1), game);
         String a2 = create(resource(ResourceKind.AREA, 2), game);
         String ent = create(resource(ResourceKind.ENTITY, 1), a2);
-        assertThat(store.list(ResourceKind.AREA, game, ent, Map.of(), List.of(), 0, 50).items())
+        assertThat(store.find(ResourceKind.AREA, game, ent, Map.of(), List.of(), 0, 50).items())
                 .extracting(Resource::id).containsExactly(a2);
-        assertThat(store.list(ResourceKind.GAME, null, ent, Map.of(), List.of(), 0, 50).total()).isZero();
-        assertThat(store.list(ResourceKind.AREA, null, Ids.newId(ResourceKind.ENTITY), Map.of(), List.of(),
+        assertThat(store.find(ResourceKind.GAME, null, ent, Map.of(), List.of(), 0, 50).total()).isZero();
+        assertThat(store.find(ResourceKind.AREA, null, Ids.newId(ResourceKind.ENTITY), Map.of(), List.of(),
                 0, 50).total()).isZero();
-        assertThatThrownBy(() -> store.list(ResourceKind.AREA, null, "nope", Map.of(), List.of(), 0, 50))
+        assertThatThrownBy(() -> store.find(ResourceKind.AREA, null, "nope", Map.of(), List.of(), 0, 50))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 }
