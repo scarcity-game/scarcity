@@ -11,6 +11,7 @@ import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Timing;
 import java.util.List;
 import java.util.Map;
+import org.junit.jupiter.api.Test;
 
 /** The stop rule, chaining and one write per resource (docs/actions.md, "Game time" and "Actions"). */
 class AdvanceTest {
@@ -30,6 +31,7 @@ class AdvanceTest {
                 .map(e -> e.kind().wire() + " " + e.resource()).toList();
     }
 
+    @Test
     void theAdvanceStopsWhenTheControlledEntityIsIdleAgain() {
         Store store = room(null);
         AdvanceResult result = store.advance(Room.intent(Room.waitFor(2.0)), new ScriptedRandom());
@@ -51,6 +53,7 @@ class AdvanceTest {
         assertThat(store.state(ORBITER).idle()).isTrue();
     }
 
+    @Test
     void aStepEndsWithItsResultAndTheNewPosition() {
         Store store = room(null);
         AdvanceResult result = store.advance(Room.intent(Room.stepTo(9.0, 4.0)), new ScriptedRandom());
@@ -61,6 +64,7 @@ class AdvanceTest {
                 {"to":{"x":9.0,"y":4.0},"reached":true,"stoppedAt":{"x":9.0,"y":4.0}}"""));
     }
 
+    @Test
     void chainedActionsStartAtTheEndBeforeAndAreWrittenOnce() {
         Store store = room(Room.rat(Room.repeatWait(0.3)));
         AdvanceResult result = store.advance(Room.intent(Room.waitFor(1.0)), new ScriptedRandom());
@@ -79,6 +83,7 @@ class AdvanceTest {
                 .allMatch(c -> c.version() == 2L);
     }
 
+    @Test
     void anNpcWithARandomBehaviourKeepsActingWhileTheControlledActionRuns() {
         Store store = room(Room.rat("""
                 {"kind":"random","choices":[{"weight":1.0,"actionSpec":%s},{"weight":3.0,"actionSpec":%s}]}"""
@@ -94,6 +99,7 @@ class AdvanceTest {
         assertThat(rng.exhausted()).isTrue();
     }
 
+    @Test
     void eventsAfterTheStopWaitForTheNextAdvance() {
         Store store = room(Room.rat(Room.repeatWait(5.0)));
         store.advance(Room.intent(Room.waitFor(1.0)), new ScriptedRandom());
@@ -113,6 +119,7 @@ class AdvanceTest {
         assertThat(store.state(RAT).actionInProgress().start()).isEqualTo(15.0);
     }
 
+    @Test
     void everyEventAtTheStopTimeIsProcessed() {
         Store store = room(Room.rat(Room.repeatWait(1.0)));
         AdvanceResult result = store.advance(Room.intent(Room.waitFor(2.0)), new ScriptedRandom());
@@ -123,6 +130,7 @@ class AdvanceTest {
         assertThat(result.area().time()).isEqualTo(12.0);
     }
 
+    @Test
     void eventsAtTheSameTimeResolveInOrderOfId() {
         // A rat whose id (…01) is below the orbiter's (…04): at 12 its end goes first, and its
         // next start follows at once, before the orbiter's end (docs/actions.md, "Events").
@@ -134,6 +142,7 @@ class AdvanceTest {
                 "action-end " + low, "action-start " + low, "action-end " + ORBITER);
     }
 
+    @Test
     void anActionThatStartedBeforeTheLogEndsWithoutACause() {
         Entity waiting = Room.rat(Room.repeatWait(1.0)).withAction(new ActionInProgress("wait",
                 Room.object("{\"duration\":1.0}"), 9.5, 10.5, Timing.NONE, null));
@@ -146,6 +155,7 @@ class AdvanceTest {
         assertThat(end.root()).isEqualTo(end.seq());
     }
 
+    @Test
     void anActionWhoseStartWasPrunedIsItsOwnRoot() {
         Entity waiting = Room.rat(null).withAction(new ActionInProgress("wait",
                 Room.object("{\"duration\":1.0}"), 9.5, 10.5, Timing.NONE, 40L));
@@ -159,6 +169,7 @@ class AdvanceTest {
         assertThat(result.log().getFirst().seq()).isEqualTo(100);
     }
 
+    @Test
     void aBehaviourWithAChoiceThatCannotStartStartsNothingAndDrawsNothing() {
         Store store = room(Room.rat("""
                 {"kind":"random","choices":[{"weight":1.0,"actionSpec":%s},
@@ -171,6 +182,7 @@ class AdvanceTest {
         assertThat(result.write(RAT)).isEmpty();
     }
 
+    @Test
     void anIntentWhoseStartLeavesAnotherControlledEntityIdleStopsAtOnce() {
         Entity second = Room.state("""
                 {"resourceKind":"entity","entityKind":"player","prototype":"p2","name":"p2","position":{"x":1.0,"y":1.0},"actions":["wait"],
