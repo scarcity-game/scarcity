@@ -35,8 +35,12 @@ function keyGrowth(key: string, orientation: SplitterProps['orientation']): numb
 /** Pointer handlers that turn a drag along the bar's axis into a new size. */
 function useSplitterDrag({ orientation, value, max, onChange }: SplitterProps) {
   const start = useRef<Start | null>(null);
-  const coordinate = (e: PointerEvent) => (orientation === 'vertical' ? e.clientX : e.clientY);
-  const end = () => (start.current = null);
+  function coordinate(e: PointerEvent) {
+    return orientation === 'vertical' ? e.clientX : e.clientY;
+  }
+  function end() {
+    start.current = null;
+  }
   return {
     onPointerDown: (e: PointerEvent<HTMLDivElement>) => {
       start.current = { pointerId: e.pointerId, at: coordinate(e), value };
@@ -55,12 +59,12 @@ function useSplitterDrag({ orientation, value, max, onChange }: SplitterProps) {
 export function Splitter(props: SplitterProps) {
   const { orientation, label, value, max, onChange } = props;
   const drag = useSplitterDrag(props);
-  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+  function onKeyDown(e: KeyboardEvent<HTMLDivElement>) {
     const growth = keyGrowth(e.key, orientation);
     if (growth === 0) return;
     e.preventDefault();
     onChange(clampSize(value + growth, max));
-  };
+  }
   return (
     <div
       className="splitter"

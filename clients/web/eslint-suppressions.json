@@ -378,9 +378,6 @@
     }
   },
   "src/layout/Splitter.tsx": {
-    "func-style": {
-      "count": 3
-    },
     "id-length": {
       "count": 5
     }
