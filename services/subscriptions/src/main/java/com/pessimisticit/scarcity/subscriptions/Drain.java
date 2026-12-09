@@ -74,12 +74,12 @@ class Drain implements SmartLifecycle {
         return Integer.MAX_VALUE;
     }
 
-    private static void sleep(Duration d) {
-        if (d.isZero() || d.isNegative()) {
+    private static void sleep(Duration duration) {
+        if (duration.isZero() || duration.isNegative()) {
             return;
         }
         try {
-            Thread.sleep(d);
+            Thread.sleep(duration);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }
