@@ -165,12 +165,12 @@ final class Blocked {
 
     private void expand(Query query, String id, Set<String> seen, PriorityQueue<Entry> queue) {
         List<Position> polygon = index.polygon(id);
-        int n = polygon.size();
-        for (int i = 0; i < n; i++) {
+        int size = polygon.size();
+        for (int i = 0; i < size; i++) {
             String other = index.across(id, i);
             if (other == null) {
                 Position from = polygon.get(i);
-                Position to = polygon.get((i + 1) % n);
+                Position to = polygon.get((i + 1) % size);
                 queue.add(new Entry(query.toSegment(from, to), null, from, to));
             } else if (seen.add(other)) {
                 queue.add(new Entry(query.toPolygon(index.polygon(other)), other, null, null));
