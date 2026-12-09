@@ -771,9 +771,6 @@
     }
   },
   "src/tracing/sdk.test.ts": {
-    "func-style": {
-      "count": 3
-    },
     "id-length": {
       "count": 3
     },
