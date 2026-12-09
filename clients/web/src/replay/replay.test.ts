@@ -38,10 +38,10 @@ describe('Replay', () => {
   it('pebble exists from seq 15 to 19', () => {
     const replay = new Replay(throwSnapshot, throwEntries);
     // Whether the pebble is in the resources, and in the area's children, at `seq`
-    const pebbleAt = (seq: number) => {
+function pebbleAt(seq: number) {
       replay.seekSeq(seq);
       return [replay.resources.has(PEBBLE), replay.resources.get(AREA)!.children.includes(PEBBLE)];
-    };
+    }
 
     expect(pebbleAt(14)).toEqual([false, false]); // before the pebble's creation
     expect(pebbleAt(15)).toEqual([true, true]); // at its creation
@@ -269,8 +269,9 @@ describe('Replay', () => {
   });
 
   it('effect roots: an intent starts a tree; so does an action a behaviour started, but not one an intent started', () => {
-    const e = (seq: number, kind: string, cause: number | null, root: number) =>
-      entry(seq, 1000 + seq, kind, { cause, root });
+function e(seq: number, kind: string, cause: number | null, root: number) {
+      return entry(seq, 1000 + seq, kind, { cause, root });
+    }
     const replay = new Replay(throwSnapshot, [
       e(11, 'intent', null, 11), // a tree with an effect: a root
       e(12, 'action-start', 11, 11), // started by the intent: not a root
@@ -308,7 +309,7 @@ describe('Replay', () => {
   // Test 14: binary search optimizations
   describe('binary search optimizations', () => {
     // Create a large replay with 12000 entries for performance testing
-    const createLargeReplay = () => {
+    function createLargeReplay() {
       const entries = [];
       for (let i = 1; i <= 12000; i++) {
         entries.push({
@@ -335,7 +336,7 @@ describe('Replay', () => {
         changes: []
       };
       return new Replay(snapshot, entries);
-    };
+    }
 
     it('seekSeq finds correct indices for various values', () => {
       const replay = createLargeReplay();
@@ -391,8 +392,9 @@ describe('Replay', () => {
 
     it('prevEffectRoot and nextEffectRoot work with binary search', () => {
       // A small replay with effect roots: seqs 1 and 3 start trees with an effect, seq 5 does not
-      const bare = (seq: number, kind: string, cause: number | null, root: number) =>
-        entry(seq, 1000 + seq - 1, kind, { cause, root, area: 'area:test' });
+      function bare(seq: number, kind: string, cause: number | null, root: number) {
+        return entry(seq, 1000 + seq - 1, kind, { cause, root, area: 'area:test' });
+      }
       const entries = [
         bare(1, 'action-start', null, 1),
         bare(2, 'effect', 1, 1),
@@ -401,10 +403,10 @@ describe('Replay', () => {
         bare(5, 'action-start', null, 5),
       ];
       const replay = new Replay(bare(0, 'snapshot', null, 0), entries);
-      const roots = (index: number) => {
+      function roots(index: number) {
         replay.seekIndex(index);
         return [replay.prevEffectRoot(), replay.nextEffectRoot()];
-      };
+      }
 
       // At index -1 (before any entries)
       expect([replay.prevEffectRoot(), replay.nextEffectRoot()]).toEqual([null, 0]);
