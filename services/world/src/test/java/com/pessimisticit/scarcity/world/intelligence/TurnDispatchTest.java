@@ -135,7 +135,7 @@ class TurnDispatchTest extends WorldTest {
         assertThat(area().time()).isEqualTo(3.0);
         assertThat(area().version()).isEqualTo(version + 1);
         // The in-advance turns saw the orbiter as the advance had it: idle, at its own version.
-        assertThat(ASKED).extracting(answer -> answer.path("since").asDouble()).startsWith(0.0, 1.0, 2.0);
+        assertThat(ASKED).extracting(asked -> asked.path("since").asDouble()).startsWith(0.0, 1.0, 2.0);
     }
 
     @Test
@@ -200,6 +200,7 @@ class TurnDispatchTest extends WorldTest {
         // What the startup runner does for each area the seed created.
         Boolean wrote = tx.execute(transaction -> areaAdvance.refreshQueue(WorldIds.AREA));
         assertThat(wrote).isFalse();
+
         assertThat(area().version()).as("the seeded queue is right, so nothing is written").isEqualTo(version);
         assertThat(jdbc.queryForObject("SELECT count(*) FROM turn_outbox WHERE entity = ?", Integer.class,
                 WorldIds.ORBITER)).isEqualTo(1);
