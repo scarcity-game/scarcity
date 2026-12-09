@@ -10,14 +10,14 @@ const enc = encodeURIComponent;
 const listKey = (page: number, active: boolean) =>
   `GET /api/world/resources?type=area&game=${enc(GAME)}${active ? '&has=activeEntity' : ''}&size=50&page=${page}`;
 
-const uuid = (entry: number) => `00000000-0000-4000-8000-${String(entry).padStart(12, '0')}`;
-const area = (entry: number, extra: Record<string, unknown> = {}) => ({
-  id: `area:${uuid(entry)}`,
+const uuid = (num: number) => `00000000-0000-4000-8000-${String(num).padStart(12, '0')}`;
+const area = (num: number, extra: Record<string, unknown> = {}) => ({
+  id: `area:${uuid(num)}`,
   resourceKind: 'area',
   version: 1,
   childCounts: { cell: 40, entity: 2 },
-  name: `Cellar ${entry}`,
-  depth: entry,
+  name: `Cellar ${num}`,
+  depth: num,
   time: 12.5,
   ...extra,
 });
