@@ -537,11 +537,6 @@
       "count": 1
     }
   },
-  "src/log/useLogScroll.ts": {
-    "func-style": {
-      "count": 2
-    }
-  },
   "src/prefs/MessagesPreferences.tsx": {
     "func-style": {
       "count": 1

@@ -75,7 +75,9 @@ function useFollow(refs: ScrollRefs, { index, entries, currentSeq }: Followed): 
 
 // After render, ensures the marked element is properly scrolled into view.
 function useNudge(refs: ScrollRefs): void {
-  const syncScrollTop = (value: number) => refs.setScrollTop(value);
+  function syncScrollTop(value: number) {
+    refs.setScrollTop(value);
+  }
   useLayoutEffect(() => {
     const el = refs.scrollRef.current;
     if (!el || !refs.pendingNudgeRef.current) return;
@@ -108,11 +110,11 @@ export function useLogScroll(
   useFollow(refs, { index, entries, currentSeq });
   useNudge(refs);
 
-  const onScroll = (event: UIEvent<HTMLDivElement>) => {
+  function onScroll(event: UIEvent<HTMLDivElement>) {
     const el = event.currentTarget;
     refs.stickRef.current = el.scrollTop + el.clientHeight >= el.scrollHeight - STICK_SLOP_PX;
     setScrollTop(el.scrollTop);
-  };
+  }
   return {
     scrollRef: refs.scrollRef,
     avgRef: refs.avgRef,
