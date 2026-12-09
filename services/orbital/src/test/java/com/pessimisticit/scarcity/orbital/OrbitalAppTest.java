@@ -57,10 +57,10 @@ class OrbitalAppTest {
     int managementPort;
 
     @DynamicPropertySource
-    static void props(DynamicPropertyRegistry r) {
-        r.add("controller.auth-url", WORLD::url);
-        r.add("controller.world-url", WORLD::url);
-        r.add("controller.subscriptions-url", SUBSCRIPTIONS::url);
+    static void props(DynamicPropertyRegistry registry) {
+        registry.add("controller.auth-url", WORLD::url);
+        registry.add("controller.world-url", WORLD::url);
+        registry.add("controller.subscriptions-url", SUBSCRIPTIONS::url);
     }
 
     @AfterAll
@@ -71,7 +71,7 @@ class OrbitalAppTest {
 
     @Test
     void aTurnBecomesOneIntentAfterThinkingInOneTrace() throws Exception {
-        eventually(this::health, h -> h.path("components").path("subscription").path("status").asText().equals("UP"));
+        eventually(this::health, health -> health.path("components").path("subscription").path("status").asText().equals("UP"));
         assertThat(WORLD.worldRequests()).as("nothing is played before a turn").isEmpty();
 
         WORLD.entity(StubWorld.ORBITER, 7, StubWorld.IDLE_ORBITER);
@@ -90,7 +90,7 @@ class OrbitalAppTest {
         List<Request> turn = WORLD.worldRequests();
         assertThat(turn).extracting(Request::method).first().isEqualTo("GET");
         String trace = traceId(post);
-        assertThat(turn).allSatisfy(r -> assertThat(traceId(r)).isEqualTo(trace));
+        assertThat(turn).allSatisfy(request -> assertThat(traceId(request)).isEqualTo(trace));
 
         JsonNode subscription = health().path("components").path("subscription");
         assertThat(subscription.path("details").path("lastAcceptedIntent").asText()).isNotEqualTo("never");
