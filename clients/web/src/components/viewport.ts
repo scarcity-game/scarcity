@@ -68,12 +68,12 @@ export function panBox(box: Box, base: Box, dx: number, dy: number): Box {
 
 /** Zooms by `factor` (above 1 magnifies), keeping the user-space point `focus` where it is on screen. */
 export function zoomBox(box: Box, base: Box, factor: number, focus: Point): Box {
-  const w = clamp(box.w / factor, base.w / MAX_ZOOM, base.w / MIN_ZOOM);
-  const ratio = w / box.w;
+  const width = clamp(box.w / factor, base.w / MAX_ZOOM, base.w / MIN_ZOOM);
+  const ratio = width / box.w;
   return {
     x: focus.x - (focus.x - box.x) * ratio,
     y: focus.y - (focus.y - box.y) * ratio,
-    w,
+    w: width,
     h: box.h * ratio,
   };
 }
