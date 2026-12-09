@@ -160,7 +160,15 @@ describe('SubscriptionsClient', () => {
   it('subscribe -> load by GET, then a changes frame applies an update', async () => {
     const store = new ResourceStore();
     const area = { id: AREA, resourceKind: 'area', version: 1, children: ['entity:o'] };
-    const get = vi.fn(async (id: string) => (id === AREA ? area : id === 'entity:o' ? ORBITER_V1 : undefined));
+    const get = vi.fn(async (id: string) => {
+      if (id === AREA) {
+        return area;
+      } else if (id === 'entity:o') {
+        return ORBITER_V1;
+      } else {
+        return undefined;
+      }
+    });
     const sync = new AreaSync(AREA, store, {
       get,
       children: async () => [ORBITER_V1],
