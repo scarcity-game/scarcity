@@ -38,7 +38,7 @@ describe('session restore', () => {
     });
 
     expect(await screen.findByText(/Welcome, Alice\./)).toBeInTheDocument();
-    expect(api.requests.map((r) => r.headers.get('Authorization'))).toContain('Bearer stored-jwt');
+    expect(api.requests.map((request) => request.headers.get('Authorization'))).toContain('Bearer stored-jwt');
     // The fresh user from /me replaces the stored copy.
     expect(readStoredSession()?.user.username).toBe('Alice');
   });
@@ -139,7 +139,7 @@ describe('logout', () => {
     expect(header().queryByText('alice')).toBeNull();
     expect(currentLocation()).toBe('/');
     // No server call: JWTs are not revocable.
-    expect(api.requests.map((r) => r.path)).toEqual(['/api/auth/me']);
+    expect(api.requests.map((request) => request.path)).toEqual(['/api/auth/me']);
   });
 });
 
@@ -183,7 +183,7 @@ describe('authRequest', () => {
 
     screen.getByRole('button', { name: 'call' }).click();
     expect(await screen.findByText('result: hp 4.2')).toBeInTheDocument();
-    const worldCall = api.requests.find((r) => r.path === '/api/world/me');
+    const worldCall = api.requests.find((request) => request.path === '/api/world/me');
     expect(worldCall?.headers.get('Authorization')).toBe('Bearer stored-jwt');
 
     screen.getByRole('button', { name: 'call' }).click();
