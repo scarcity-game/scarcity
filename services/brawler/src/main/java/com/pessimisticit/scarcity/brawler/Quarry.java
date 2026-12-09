@@ -56,7 +56,7 @@ public class Quarry {
     public synchronized Optional<List<Position>> route(Situation turn) {
         Optional<Entity> target = target(turn);
         if (lastRoute == null) {
-            lastRoute = target.flatMap(entity -> plan(turn, entity)).filter(routes -> !routes.isEmpty());
+            lastRoute = target.flatMap(entity -> plan(turn, entity)).filter(route -> !route.isEmpty());
         }
         return lastRoute;
     }
