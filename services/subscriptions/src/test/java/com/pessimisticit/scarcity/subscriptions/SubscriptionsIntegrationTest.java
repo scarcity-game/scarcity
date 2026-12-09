@@ -65,8 +65,8 @@ class SubscriptionsIntegrationTest {
         this.http = HttpClient.newHttpClient();
     }
 
-    HttpResponse<String> get(int port, String path) throws Exception {
-        return http.send(HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + path)).build(),
+    HttpResponse<String> get(int serverPort, String path) throws Exception {
+        return http.send(HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + serverPort + path)).build(),
                 HttpResponse.BodyHandlers.ofString());
     }
 
@@ -87,7 +87,7 @@ class SubscriptionsIntegrationTest {
 
     void publish(String area, String entity, long version, double x) {
         ObjectNode patch = JSON.createObjectNode().put("x", x);
-        tx.executeWithoutResult(tx -> publisher.publish(ChangeBatch.of(area,
+        tx.executeWithoutResult(status -> publisher.publish(ChangeBatch.of(area,
                 List.of(change(entity, ResourceKind.ENTITY, version, patch)), null, null, null)));
     }
 
@@ -356,11 +356,11 @@ class SubscriptionsIntegrationTest {
     }
 
     void publishChanges(String area, ChangeBatch.Change... changes) {
-        tx.executeWithoutResult(tx -> publisher.publish(ChangeBatch.of(area, List.of(changes), null, null, null)));
+        tx.executeWithoutResult(status -> publisher.publish(ChangeBatch.of(area, List.of(changes), null, null, null)));
     }
 
     void publishSeq(String area, String entity, long version, Long logSeq) {
-        tx.executeWithoutResult(tx -> publisher.publish(ChangeBatch.of(area,
+        tx.executeWithoutResult(status -> publisher.publish(ChangeBatch.of(area,
                 List.of(change(entity, ResourceKind.ENTITY, version, JSON.createObjectNode().put("x", 1.0))),
                 logSeq == null ? null : logSeq - 1, logSeq, null)));
     }
@@ -852,7 +852,7 @@ class SubscriptionsIntegrationTest {
         feed.send("{\"type\":\"subscribe\",\"turns\":true}");
         lines.add(first(feed, "subscribed"));
 
-        tx.executeWithoutResult(tx -> publisher.publish(ChangeBatch.of(a, List.of(
+        tx.executeWithoutResult(status -> publisher.publish(ChangeBatch.of(a, List.of(
                 ChangeBatch.Change.update(ResourceKind.AREA, a, 4, queue(orbiter, service("orbital"), 14.0), null,
                         List.of(entityId(503)), List.of(entityId(502))),
                 change(orbiter, ResourceKind.ENTITY, 8, JSON.createObjectNode().put("x", 1.25).put("hp", 1.0E-7)),
@@ -860,7 +860,7 @@ class SubscriptionsIntegrationTest {
                 ChangeBatch.Change.deleted(entityId(502), ResourceKind.ENTITY)),
                 8810L, 8813L, "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01")));
         lines.add(first(orbital, "changes"));
-        tx.executeWithoutResult(tx -> publisher.publish(ChangeBatch.reload(a, 8820L,
+        tx.executeWithoutResult(status -> publisher.publish(ChangeBatch.reload(a, 8820L,
                 "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01")));
         lines.add(first(orbital, "reload"));
         orbital.send("{\"type\":\"ping\"}");
@@ -938,7 +938,7 @@ class SubscriptionsIntegrationTest {
         // A crossing: world now has a new entity up in the area, and publishes a reload.
         String hero = entityId(432);
         WORLD.area(a, 3, Map.of(orbiter, 1L, hero, 5L), queue(hero, service("orbital"), 4.0));
-        tx.executeWithoutResult(tx -> publisher.publish(ChangeBatch.reload(a, 21L, null)));
+        tx.executeWithoutResult(status -> publisher.publish(ChangeBatch.reload(a, 21L, null)));
 
         JsonNode reload = orbital.awaitType("reload");
         assertThat(reload.path("area").asText()).isEqualTo(a);
@@ -961,7 +961,7 @@ class SubscriptionsIntegrationTest {
         String level = areaId(440);
         String mouse = entityId(441);
         WORLD.area(level, 1, Map.of(mouse, 1L), queue(mouse, service("microbe-d"), 0.0));
-        tx.executeWithoutResult(tx -> publisher.publish(ChangeBatch.reload(level, 3L, null)));
+        tx.executeWithoutResult(status -> publisher.publish(ChangeBatch.reload(level, 3L, null)));
 
         JsonNode t = microbe.awaitType("turn");
         assertThat(t.path("area").asText()).isEqualTo(level);
