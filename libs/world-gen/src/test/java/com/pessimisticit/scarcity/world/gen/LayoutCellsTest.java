@@ -101,15 +101,15 @@ class LayoutCellsTest {
         return List.of(new Position(box[0], box[1]), new Position(box[2], box[3]));
     }
 
-    private static boolean onOneSide(Position positionA, Position positionB, List<Position> bounds) {
+    private static boolean onOneSide(Position from, Position to, List<Position> bounds) {
         Position lo = bounds.get(0);
         Position hi = bounds.get(1);
-        return near(positionA.x(), lo.x()) && near(positionB.x(), lo.x()) || near(positionA.x(), hi.x()) && near(positionB.x(), hi.x())
-                || near(positionA.y(), lo.y()) && near(positionB.y(), lo.y()) || near(positionA.y(), hi.y()) && near(positionB.y(), hi.y());
+        return near(from.x(), lo.x()) && near(to.x(), lo.x()) || near(from.x(), hi.x()) && near(to.x(), hi.x())
+                || near(from.y(), lo.y()) && near(to.y(), lo.y()) || near(from.y(), hi.y()) && near(to.y(), hi.y());
     }
 
-    private static boolean near(double valueA, double valueB) {
-        return Math.abs(valueA - valueB) <= EPS;
+    private static boolean near(double actual, double bound) {
+        return Math.abs(actual - bound) <= EPS;
     }
 
     @ParameterizedTest
