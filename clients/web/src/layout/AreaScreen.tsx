@@ -48,8 +48,9 @@ function sizeStyle(sizes: LayoutSizes): CSSProperties {
 export function AreaScreen({ header, map, side, log }: AreaScreenProps) {
   const narrow = useNarrow();
   const { sizes, update, reset } = useLayoutSizes();
-  const splitter = (which: keyof LayoutSizes) =>
-    narrow ? null : <Splitters sizes={sizes} update={update} which={which} />;
+  function splitter(which: keyof LayoutSizes) {
+    return narrow ? null : <Splitters sizes={sizes} update={update} which={which} />;
+  }
   return (
     <div
       className="area-screen"
