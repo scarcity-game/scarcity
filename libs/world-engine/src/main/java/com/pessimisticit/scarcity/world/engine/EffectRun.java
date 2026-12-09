@@ -4,6 +4,7 @@ import com.pessimisticit.scarcity.world.model.ActionInProgress;
 import com.pessimisticit.scarcity.world.model.ActionSpec;
 import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.Cell;
+import com.pessimisticit.scarcity.world.model.Creature;
 import com.pessimisticit.scarcity.world.model.Draw;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Item;
@@ -13,6 +14,7 @@ import com.pessimisticit.scarcity.world.model.rules.Departure;
 import com.pessimisticit.scarcity.world.model.rules.EffectCall;
 import com.pessimisticit.scarcity.world.model.rules.EffectContext;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -138,7 +140,7 @@ final class EffectRun implements EffectContext {
     @Override
     public void updateItem(String id, Item state) {
         areaRun.putItem(id, state);
-        refreshStash(areaRun.holderOf(id).orElseThrow());
+        refreshHolder(areaRun.holderOf(id).orElseThrow());
         for (int i = 0; i < changes.size(); i++) {
             LogChange c = changes.get(i);
             if (c.id().equals(id) && c.op() != LogChange.Op.DESTROYED) {
@@ -162,7 +164,7 @@ final class EffectRun implements EffectContext {
 
     /** The holder is written for its items' sake, so the entry says so, once (docs/log.md). */
     private void holderChanged(String holder) {
-        refreshStash(holder);
+        refreshHolder(holder);
         if (changes.stream().noneMatch(c -> c.id().equals(holder))) {
             changes.add(LogChange.changed(holder, areaRun.peek(holder)));
         }
@@ -180,6 +182,30 @@ final class EffectRun implements EffectContext {
         double radius = Stash.radiusFor(grams);
         if (stash.mass() == null || stash.mass() != grams || stash.radius() == null || stash.radius() != radius) {
             Entity next = stash.withMass(grams).withRadius(radius);
+            areaRun.put(holder, next);
+            record(holder, next);
+        }
+    }
+
+    /** A holder's derived state after its items changed: a stash's size, a creature's {@code wearing}. */
+    private void refreshHolder(String holder) {
+        refreshStash(holder);
+        refreshWearing(holder);
+    }
+
+    /** A creature's {@code wearing}: the prototypes of its equipped items, in slot order (docs/resources.md). */
+    private void refreshWearing(String holder) {
+        if (!(areaRun.peek(holder) instanceof Creature creature)) {
+            return;
+        }
+        List<String> wearing = areaRun.itemsIn(holder).stream()
+                .map(item -> areaRun.items().get(item))
+                .filter(Item::equipped)
+                .sorted(Comparator.comparing(item -> item.slots().getFirst()))
+                .map(Item::prototype)
+                .toList();
+        if (!wearing.equals(creature.wearing())) {
+            Entity next = creature.withWearing(wearing);
             areaRun.put(holder, next);
             record(holder, next);
         }

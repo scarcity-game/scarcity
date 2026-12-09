@@ -1,6 +1,7 @@
 package com.pessimisticit.scarcity.world.model;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -10,29 +11,58 @@ import java.util.regex.Pattern;
 /**
  * What an entity is drawn as (docs/resources.md, "Appearance"): a sprite {@code category} of
  * {@code content/sprites}, a colour for each of its paint slots, the {@code overlays} its prototype always wears
- * (the diver's lantern) and those of its {@code equipment}. Written on the entity, derived from its prototype, never
+ * (the diver's lantern) and what it wears, {@code equipment}: each an overlay in the item's own colours. Written on the entity, derived from its prototype, never
  * stored.
  *
  * @param colours   paint slot to {@code #rrggbb}, in the order given
  * @param overlays  overlay names, empty for none
- * @param equipment overlay names of what it wears, empty for none
+ * @param equipment what it wears that is drawn, in slot order; empty for none
  */
 public record Appearance(@JsonProperty(required = true) String category,
-        @JsonProperty(required = true) Map<String, String> colours, List<String> overlays, List<String> equipment) {
+        @JsonProperty(required = true) Map<String, String> colours, List<String> overlays, List<Worn> equipment) {
+
+    /**
+     * An item drawn on its wearer: an overlay, in the item's colours (its paint slot to {@code #rrggbb}).
+     *
+     * @param colours the overlay's paint slots; the wearer's {@code outline} for any it doesn't give
+     */
+    public record Worn(@JsonProperty(required = true) String overlay, Map<String, String> colours) {
+        public Worn {
+            Check.text(overlay, "overlay");
+            colours = colours == null ? Map.of() : Collections.unmodifiableMap(new LinkedHashMap<>(colours));
+            colours.forEach((slot, colour) -> checkColour(slot, colour));
+        }
+    }
 
     private static final Pattern COLOUR = Pattern.compile("#[0-9a-f]{6}");
 
     public Appearance {
         Check.text(category, "category");
         Check.required(colours, "colours");
-        colours.forEach((slot, colour) -> {
-            Check.text(slot, "colours");
-            if (colour == null || !COLOUR.matcher(colour).matches()) {
-                throw new IllegalArgumentException("colours: " + slot + " is not #rrggbb: " + colour);
-            }
-        });
+        colours.forEach(Appearance::checkColour);
         colours = Collections.unmodifiableMap(new LinkedHashMap<>(colours));
         overlays = overlays == null ? List.of() : List.copyOf(overlays);
         equipment = equipment == null ? List.of() : List.copyOf(equipment);
+    }
+
+    /**
+     * This appearance dressed in {@code looks}, in order: each look's {@code recolour} painted over the slots this has
+     * (a later look over an earlier), and what it draws added to {@code equipment}.
+     */
+    public Appearance dressed(List<Appearances.Look> looks) {
+        Map<String, String> painted = new LinkedHashMap<>(colours);
+        List<Worn> worn = new ArrayList<>(equipment);
+        for (Appearances.Look look : looks) {
+            look.recolour().forEach(painted::replace);
+            worn.add(look.worn());
+        }
+        return new Appearance(category, painted, overlays, worn);
+    }
+
+    private static void checkColour(String slot, String colour) {
+        Check.text(slot, "colours");
+        if (colour == null || !COLOUR.matcher(colour).matches()) {
+            throw new IllegalArgumentException("colours: " + slot + " is not #rrggbb: " + colour);
+        }
     }
 }

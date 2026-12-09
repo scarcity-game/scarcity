@@ -2,8 +2,10 @@ package com.pessimisticit.scarcity.world.model.mob;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.pessimisticit.scarcity.world.model.Appearance;
 import com.pessimisticit.scarcity.world.model.Appearances;
 import com.pessimisticit.scarcity.world.model.Corpse;
+import com.pessimisticit.scarcity.world.model.Creature;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Factions;
 import com.pessimisticit.scarcity.world.model.Position;
@@ -74,5 +76,22 @@ class MobsTest {
             return;
         }
         assertThat(text).as(DUMP.toString()).isEqualTo(Files.readString(DUMP, StandardCharsets.UTF_8));
+    }
+
+    @Test
+    void armourRecoloursOnlyTheSlotsTheWearerHasAndWhatItWearsIsDrawnInItsOwnColours() {
+        Creature goblin = ((Creature) Prototypes.get(Goblin.PROTOTYPE)).withWearing(List.of("dagger", "leather-armour"));
+        Creature kobold = ((Creature) Prototypes.get(Kobold.PROTOTYPE)).withWearing(List.of("leather-armour"));
+
+        assertThat(goblin.appearance().colours()).containsEntry("primary", "#7a5534").containsEntry("secondary", "#a3783f")
+                .containsEntry("skin", "#7f9a4a");
+        assertThat(goblin.appearance().equipment()).extracting(Appearance.Worn::overlay)
+                .containsExactly("dagger", "leather-armour");
+        assertThat(goblin.appearance().equipment().getFirst().colours()).containsEntry("body", "#c9ccd1");
+        assertThat(kobold.appearance().colours()).as("smallfolk has no primary: its colours stay")
+                .isEqualTo(Prototypes.get(Kobold.PROTOTYPE).appearance().colours());
+
+        Entity read = (Entity) WorldJson.fromJson(WorldJson.toJson(goblin), Resource.class);
+        assertThat(read.appearance()).isEqualTo(goblin.appearance());
     }
 }

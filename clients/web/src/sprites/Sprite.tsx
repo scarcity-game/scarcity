@@ -51,7 +51,7 @@ const BOX = { x: -16, y: -16, width: 32, height: 32 };
 const NO_ANCHORS: Readonly<Record<string, Anchor>> = {};
 
 /**
- * A frame with the appearance's overlays at the frame's anchors and, when an effect acts upon the entity
+ * A frame with the appearance's overlays and what it wears (each in the item's colours) at the frame's anchors and, when an effect acts upon the entity
  * (`effect`: its type), the effect's icon at the frame's `impact` anchor, in the effect's own colours.
  */
 function Uses({
@@ -72,6 +72,11 @@ function Uses({
       <use href={`#${frame}`} {...BOX} />
       {appearance.overlays.map((name) => (
         <OverlayUse key={name} overlay={sprites.overlays[name]} anchors={anchors} />
+      ))}
+      {appearance.equipment?.map((worn) => (
+        <g key={worn.overlay} className="sprite-worn" style={coloursStyle(worn.colours)}>
+          <OverlayUse overlay={sprites.overlays[worn.overlay]} anchors={anchors} />
+        </g>
       ))}
       {effect !== undefined && <EffectUse type={effect} anchors={anchors} sprites={sprites} />}
     </>

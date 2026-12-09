@@ -49,6 +49,22 @@ describe('EntitySprite', () => {
     expect(hrefs).toEqual(['#humanoid.idle.0', '#overlay.hood']);
   });
 
+  it('draws what it wears at its anchors, each in the item colours, and no worn item at an anchor its frame lacks', () => {
+    const dagger = { overlay: 'dagger', colours: { body: '#c9ccd1', accent: '#8d8a84', detail: '#5a3d24' } };
+    const goblin = { ...appearanceFor('goblin'), equipment: [dagger] };
+    const { container } = inSvg(<EntitySprite entity={entity({ prototype: 'goblin', appearance: goblin })} x={0} y={0} />);
+    const worn = container.querySelector<SVGGElement>('g.sprite-worn')!;
+    expect(worn.style.getPropertyValue('--sprite-body')).toBe('#c9ccd1');
+    const use = worn.querySelector('use')!;
+    expect(use.getAttribute('href')).toBe('#overlay.dagger');
+    const [x, y] = manifest.categories.humanoid!.states.idle!.anchors![0]!['hand.main']!;
+    expect(use.getAttribute('transform')).toMatch(new RegExp(`^translate\\(${x} ${y}\\)`));
+
+    const mouse = { ...appearanceFor('mouse'), equipment: [dagger] };
+    const bare = inSvg(<EntitySprite entity={entity({ prototype: 'mouse', appearance: mouse })} x={0} y={0} />);
+    expect(bare.container.querySelector('g.sprite-worn use')).toBeNull();
+  });
+
   it('shows the state of the action and of the log', () => {
     const step = entity({ ...drawnAs('mouse'), actionInProgress: { type: 'step' } });
     const moving = inSvg(<EntitySprite entity={step} x={0} y={0} />);

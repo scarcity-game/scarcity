@@ -11,5 +11,14 @@
     "stairs-down": {"category":"stairs","colours":{"body":"#6d665b","accent":"#15120f","detail":"#5a5348","outline":"#0e0c0a"},"overlays":["chevron-down"]},
     "stairs-up": {"category":"stairs","colours":{"body":"#8a7f6c","accent":"#e9b95b","detail":"#f6dc9c","outline":"#2a2218"},"overlays":["chevron-up"]},
     "stash": {"category":"stash","colours":{"accent":"#c8963e","body":"#8a7d68","detail":"#5b5349","outline":"#231d17"},"overlays":[]}
+  },
+  "equipment": {
+    "dagger": {"overlay":"dagger","colours":{"body":"#c9ccd1","accent":"#8d8a84","detail":"#5a3d24"}},
+    "short-sword": {"overlay":"short-sword","colours":{"body":"#c9ccd1","accent":"#8d8a84","detail":"#5a3d24"}},
+    "great-club": {"overlay":"great-club","colours":{"body":"#7d5a36","detail":"#6b4a2b"}},
+    "buckler": {"overlay":"buckler","colours":{"body":"#8a6a3e","accent":"#c9ccd1"}},
+    "leather-cap": {"overlay":"leather-cap","colours":{"body":"#7a5534","detail":"#5e3f25"}},
+    "leather-armour": {"overlay":"leather-armour","colours":{"body":"#7a5534"},"recolour":{"primary":"#7a5534","secondary":"#a3783f"}},
+    "cloak": {"overlay":"cloak","colours":{"body":"#4d5a6e"}}
   }
 }

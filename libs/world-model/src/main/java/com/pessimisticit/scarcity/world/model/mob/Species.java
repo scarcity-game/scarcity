@@ -40,9 +40,9 @@ public abstract class Species extends Mob implements FactionMember {
     /** Paint slot to colour, one for each slot of its category; the same for every mob of the class. */
     protected abstract Map<String, String> colours();
 
-    /** Its category, its class's colours and no overlays: a mob of a class always looks the same. */
+    /** Its category, its class's colours and no overlays: every mob of a class looks the same, until it wears something. */
     @Override
-    public Appearance appearance() {
+    protected Appearance prototypeAppearance() {
         return new Appearance(category(), colours(), List.of(), List.of());
     }
 

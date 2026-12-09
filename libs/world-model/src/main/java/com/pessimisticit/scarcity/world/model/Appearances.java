@@ -9,16 +9,46 @@ import java.util.Optional;
 /**
  * The appearances of the prototypes that are data, not a class ({@code /appearances.json}): the pebble, the stairs,
  * the player, the diver. A mob class gives its own ({@link com.pessimisticit.scarcity.world.model.mob.Species}).
+ * The file also holds how each item looks worn ({@link Look}), by item prototype.
  */
 public final class Appearances {
 
-    private static final Map<String, Appearance> STANDARD = load();
+    private static final File FILE = WorldJson.fromResource("/appearances.json", File.class);
+
+    private static final Map<String, Appearance> STANDARD =
+            Collections.unmodifiableMap(new LinkedHashMap<>(FILE.appearances()));
+
+    private static final Map<String, Look> LOOKS = Collections.unmodifiableMap(new LinkedHashMap<>(FILE.equipment()));
 
     private Appearances() {
     }
 
-    /** The file's shape: {@code {"appearances": {prototype: appearance}}}. */
-    record File(@JsonProperty(required = true) Map<String, Appearance> appearances) {
+    /** The file's shape: {@code {"appearances": {prototype: appearance}, "equipment": {item prototype: look}}}. */
+    record File(@JsonProperty(required = true) Map<String, Appearance> appearances,
+            @JsonProperty(required = true) Map<String, Look> equipment) {
+    }
+
+    /**
+     * How an item looks worn (docs/resources.md, "Appearance"): the overlay drawn on the wearer, at an anchor of its
+     * frames, in the item's own {@code colours} (its {@code body}, {@code accent}, {@code detail}); and
+     * {@code recolour}, colours it paints over the wearer's own (body armour: {@code primary}, {@code secondary}),
+     * only on the slots the wearer has.
+     *
+     * @param colours  the overlay's paint slot to {@code #rrggbb}
+     * @param recolour the wearer's paint slot to {@code #rrggbb}; empty for none
+     */
+    public record Look(@JsonProperty(required = true) String overlay, Map<String, String> colours,
+            Map<String, String> recolour) {
+        public Look {
+            Check.text(overlay, "overlay");
+            colours = colours == null ? Map.of() : Collections.unmodifiableMap(new LinkedHashMap<>(colours));
+            recolour = recolour == null ? Map.of() : Collections.unmodifiableMap(new LinkedHashMap<>(recolour));
+        }
+
+        /** What a client draws on the wearer. */
+        public Appearance.Worn worn() {
+            return new Appearance.Worn(overlay, colours);
+        }
     }
 
     /** The appearance of {@code prototype}; empty when it has none in the file. */
@@ -31,8 +61,13 @@ public final class Appearances {
         return STANDARD;
     }
 
-    private static Map<String, Appearance> load() {
-        return Collections.unmodifiableMap(
-                new LinkedHashMap<>(WorldJson.fromResource("/appearances.json", File.class).appearances()));
+    /** How the item {@code prototype} looks worn; empty when it isn't drawn. */
+    public static Optional<Look> worn(String prototype) {
+        return Optional.ofNullable(LOOKS.get(prototype));
+    }
+
+    /** How each item looks worn, by item prototype, in the file's order. */
+    public static Map<String, Look> looks() {
+        return LOOKS;
     }
 }

@@ -1,9 +1,9 @@
 // The module's test: manifest, sheets and prototype coverage. Exits 1 on any problem.
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import Ajv from 'ajv';
 import { XMLParser } from 'fast-xml-parser';
-import { loadAppearances, loadManifest, loadMobs, loadSheets, readJson, repo, root, contrast, slotsIn, symbolBodies, DARK_GROUND, MOB_DUMP, MIN_SAMPLE_CONTRAST } from './lib.mjs';
+import { loadAppearances, loadManifest, loadMobs, loadSheets, readJson, GAME_APPEARANCES, repo, root, contrast, slotsIn, symbolBodies, DARK_GROUND, MOB_DUMP, MIN_SAMPLE_CONTRAST } from './lib.mjs';
 import { elementProblems } from './svg-rules.mjs';
 
 const PROTOTYPE_DIRS = [
@@ -275,6 +275,56 @@ function checkOverlayAnchor(proto, category, name, anchor) {
   }
 }
 
+/** Item prototypes of the game: their `slots`, by prototype. */
+const ITEMS = 'libs/world-model/src/main/resources/prototypes/items';
+
+/** The paint slots of an equipment overlay: its own colours, and the wearer's outline. */
+const EQUIPMENT_SLOTS = new Set(['body', 'accent', 'detail']);
+
+/**
+ * How each item looks worn (`appearances.json` `equipment`, docs/resources.md, "Appearance"): a known item with
+ * slots, a known overlay painting only with body, accent, detail (each a colour of the look) and the wearer's
+ * outline, and `recolour` over the wearer's. The overlay's anchor is on every frame (but the remains) of every
+ * category that can wear it: one whose body slots (`categories.json`) hold all the item's.
+ */
+function checkEquipment() {
+  const looks = readJson(join(repo, GAME_APPEARANCES)).equipment;
+  const bodies = readJson(join(repo, BODY_CATEGORIES)).categories;
+  const bodiesSymbols = symbolBodies(sheets);
+  for (const [item, look] of Object.entries(looks)) {
+    const file = join(repo, ITEMS, `${item}.json`);
+    if (!existsSync(file)) {
+      fail(`equipment ${item}: no item prototype ${ITEMS}/${item}.json`);
+      continue;
+    }
+    const slots = readJson(file).slots ?? [];
+    if (!slots.length) fail(`equipment ${item}: the item has no slots, so is never worn`);
+    for (const [slot, colour] of [...Object.entries(look.colours ?? {}), ...Object.entries(look.recolour ?? {})]) {
+      if (!/^#[0-9a-f]{6}$/.test(colour)) fail(`equipment ${item}: ${slot} is not #rrggbb: ${colour}`);
+    }
+    const own = Object.keys(look.colours ?? {});
+    const notOwn = own.filter((slot) => !EQUIPMENT_SLOTS.has(slot));
+    if (notOwn.length) fail(`equipment ${item}: colours ${notOwn.join(', ')}; an overlay's own are body, accent, detail`);
+    const overlay = manifest.overlays[look.overlay];
+    if (!overlay) {
+      fail(`equipment ${item}: unknown overlay ${look.overlay}`);
+      continue;
+    }
+    const symbol = typeof overlay === 'string' ? overlay : overlay.symbol;
+    for (const slot of slotsIn(bodiesSymbols[symbol] ?? '')) {
+      if (slot === 'outline') continue;
+      if (!EQUIPMENT_SLOTS.has(slot)) fail(`${symbol}: paints with ${slot}; an equipment overlay paints with body, accent, detail, outline`);
+      else if (!own.includes(slot)) fail(`equipment ${item}: overlay ${look.overlay} paints ${slot}, which its colours don't give`);
+    }
+    if (typeof overlay === 'string') continue;
+    for (const [name, { slots: has }] of Object.entries(bodies)) {
+      if (slots.every((slot) => has.includes(slot)) && manifest.categories[name]) {
+        checkOverlayAnchor(`equipment ${item} on ${name}`, manifest.categories[name], look.overlay, overlay.anchor);
+      }
+    }
+  }
+}
+
 /**
  * Every prototype of the game, as {dir, file, json}: the JSON prototypes, and the mob classes of
  * `libs/world-model` from their dump (one prototype JSON per line, written by its `MobsTest`).
@@ -396,6 +446,7 @@ function checkMaterials() {
 checkSchema();
 checkSymbolsMatchManifest(parseAll());
 checkAppearances();
+checkEquipment();
 checkCoverage();
 checkBodyCategories();
 checkMaterials();

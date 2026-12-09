@@ -11,7 +11,20 @@ export interface GameAppearance {
   category: string;
   colours: Record<string, string>;
   overlays: string[];
-  equipment: string[];
+  equipment: GameWorn[];
+}
+
+/** An item drawn on its wearer, as the game writes it. */
+export interface GameWorn {
+  overlay: string;
+  colours: Record<string, string>;
+}
+
+/** How an item looks worn (`appearances.json` `equipment`). */
+interface Look {
+  overlay: string;
+  colours?: Record<string, string>;
+  recolour?: Record<string, string>;
 }
 
 const WORLD_MODEL = '../../libs/world-model/src';
@@ -25,6 +38,7 @@ interface MobLine {
 /** `appearances.json`: the appearances of the prototypes that are data. */
 interface AppearancesFile {
   appearances: Record<string, GameAppearance>;
+  equipment: Record<string, Look>;
 }
 
 const appearancesFile = JSON.parse(
@@ -52,4 +66,23 @@ export function appearanceFor(prototype: string): GameAppearance {
 /** An entity's fields for `prototype`, with the appearance the game writes on it. */
 export function drawnAs(prototype: string) {
   return { prototype, appearance: appearanceFor(prototype) };
+}
+
+/**
+ * The game's appearance of `prototype` wearing `items` (item prototypes, in slot order), dressed as the game dresses
+ * it (`Appearance.dressed`): each look's `recolour` over the slots it has, its overlay in its own colours. For
+ * screenshots of equipped creatures; the game's own tests pin the dressing.
+ */
+export function dressedAs(prototype: string, items: string[]) {
+  const appearance = appearanceFor(prototype);
+  const colours = { ...appearance.colours };
+  const equipment: GameWorn[] = [];
+  for (const item of items) {
+    const look = appearancesFile.equipment[item];
+    if (look === undefined) throw new Error(`no look for ${item}`);
+    for (const [slot, colour] of Object.entries(look.recolour ?? {}))
+      if (slot in colours) colours[slot] = colour;
+    equipment.push({ overlay: look.overlay, colours: look.colours ?? {} });
+  }
+  return { prototype, wearing: items, appearance: { ...appearance, colours, equipment } };
 }

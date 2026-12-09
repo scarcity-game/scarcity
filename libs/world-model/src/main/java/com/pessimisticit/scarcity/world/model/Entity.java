@@ -124,11 +124,17 @@ public abstract class Entity extends Resource {
     }
 
     /**
-     * What it is drawn as (docs/resources.md, "Appearance"): its prototype's, from {@link Appearances}; null (absent
-     * in JSON) when its prototype has none. Derived, so it is written (for a client to draw) and dropped on read.
+     * What it is drawn as (docs/resources.md, "Appearance"): its prototype's ({@link #prototypeAppearance()}); a
+     * creature's is dressed in what it wears. Null (absent in JSON) when it has none. Derived, so it is written (for a
+     * client to draw) and dropped on read.
      */
     @JsonProperty("appearance")
     public Appearance appearance() {
+        return prototypeAppearance();
+    }
+
+    /** Its prototype's appearance, from {@link Appearances}; null when it has none. A mob class gives its own. */
+    protected Appearance prototypeAppearance() {
         return Appearances.of(prototype).orElse(null);
     }
 
