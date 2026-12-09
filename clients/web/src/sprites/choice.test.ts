@@ -15,6 +15,7 @@ import {
   spriteScale,
   stateOf,
 } from './choice.ts';
+import { appearanceFor, drawnAs, gameAppearances } from './appearanceFixture.ts';
 import { manifest } from './manifest.ts';
 
 const entity = (fields: Record<string, unknown> = {}): Resource => ({
@@ -62,23 +63,22 @@ describe('stateOf: from the log', () => {
 });
 
 describe('appearanceOf', () => {
-  it("is the prototype's default appearance, with a colour for every slot of its category", () => {
-    const appearance = appearanceOf(entity({ prototype: 'goblin' }), manifest)!;
-    expect(appearance).toBe(manifest.appearances.goblin);
-    const slots = Object.keys(manifest.categories[appearance.category]!.slots);
-    expect(Object.keys(appearance.colours).sort()).toEqual(slots.sort());
+  it('is the appearance the game wrote on the entity, not its prototype\'s', () => {
+    const goblin = appearanceFor('goblin');
+    expect(appearanceOf(entity({ prototype: 'mouse', appearance: goblin }))).toBe(goblin);
   });
 
-  it('is none for an entity without a prototype, or one the manifest lacks', () => {
-    expect(appearanceOf(entity(), manifest)).toBeUndefined();
-    expect(appearanceOf(entity({ prototype: 'no-such-prototype' }), manifest)).toBeUndefined();
+  it('is none for an entity without one, or with something that is not one', () => {
+    expect(appearanceOf(entity({ prototype: 'goblin' }))).toBeUndefined();
+    expect(appearanceOf(entity({ appearance: 'goblin' }))).toBeUndefined();
+    expect(appearanceOf(entity({ appearance: { category: 'humanoid' } }))).toBeUndefined();
   });
 });
 
 describe('lookOf: fallback', () => {
-  it('gives every appearance of the manifest its sprite', () => {
-    for (const prototype of Object.keys(manifest.appearances)) {
-      expect(lookOf(entity({ prototype }), manifest).kind).toBe('sprite');
+  it('gives every appearance of the game its sprite', () => {
+    for (const [prototype, appearance] of Object.entries(gameAppearances)) {
+      expect(lookOf(entity({ prototype, appearance }), manifest).kind).toBe('sprite');
     }
   });
 
@@ -98,10 +98,9 @@ describe('lookOf: fallback', () => {
   });
 
   it('draws an appearance of an unknown category as a neutral disc', () => {
-    const ghost = { ...manifest.appearances.pebble!, category: 'no-such-category' };
-    const odd = { ...manifest, appearances: { ...manifest.appearances, ghost } };
+    const appearance = { ...appearanceFor('pebble'), category: 'no-such-category' };
     const gap = vi.fn();
-    expect(lookOf(entity({ prototype: 'ghost' }), odd, gap)).toEqual({
+    expect(lookOf(entity({ prototype: 'ghost', appearance }), manifest, gap)).toEqual({
       kind: 'disc',
       color: NEUTRAL_COLOR,
     });
@@ -173,10 +172,10 @@ describe('effectIcon', () => {
   });
 });
 
-describe('remainsOf: a dead creature drawn from its `of` prototype', () => {
+describe('remainsOf: a dead creature drawn from its appearance', () => {
+  const goblin = appearanceFor('goblin');
   const corpse = (prototype: string, fields: Record<string, unknown> = {}) =>
-    entity({ id: 'entity:corpse-7', prototype, of: 'goblin', ...fields });
-  const goblin = manifest.appearances.goblin!;
+    entity({ id: 'entity:corpse-7', prototype, of: 'goblin', appearance: goblin, ...fields });
 
   it('draws a corpse in one of its category\'s dead poses, tinted for its stage', () => {
     const look = remainsOf(corpse('corpse'), manifest)!;
@@ -202,18 +201,15 @@ describe('remainsOf: a dead creature drawn from its `of` prototype', () => {
   });
 
   it('lies a category with no remains poses down in its first idle frame', () => {
-    const sprites = {
-      ...manifest,
-      appearances: { ...manifest.appearances, ghost: { category: 'spectre', colours: {}, overlays: [] } },
-    };
-    const look = remainsOf(corpse('corpse', { of: 'ghost' }), sprites)!;
+    const ghost = { category: 'spectre', colours: {}, overlays: [] };
+    const look = remainsOf(corpse('corpse', { of: 'ghost', appearance: ghost }), manifest)!;
     expect(look.frame).toBe(manifest.categories.spectre!.states.idle!.frames[0]);
     expect(look.turn).toBe(90);
   });
 
-  it('is nothing for a living entity, or a corpse of an unknown prototype', () => {
-    expect(remainsOf(entity({ prototype: 'goblin' }), manifest)).toBeUndefined();
-    expect(remainsOf(corpse('corpse', { of: 'nobody' }), manifest)).toBeUndefined();
+  it('is nothing for a living entity, or a corpse without an appearance', () => {
+    expect(remainsOf(entity(drawnAs('goblin')), manifest)).toBeUndefined();
+    expect(remainsOf(corpse('corpse', { appearance: undefined }), manifest)).toBeUndefined();
     expect(lookOf(corpse('corpse'), manifest).kind).toBe('remains');
   });
 });

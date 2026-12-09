@@ -50,7 +50,10 @@ export interface Effects {
   default: string;
 }
 
-/** What an entity is drawn as: its category's frames, painted in `colours`, with `overlays` on them. */
+/**
+ * What an entity is drawn as (docs/resources.md, "Appearance"): its category's frames, painted in `colours`, with
+ * `overlays` on them. The game writes it on each entity (`entity.appearance`); a corpse has its dead creature's.
+ */
 export interface Appearance {
   category: string;
   colours: Colours;
@@ -64,7 +67,7 @@ export interface WallPattern {
 }
 
 /**
- * How a remains prototype (a corpse at one stage) is drawn: from the dead creature's appearance, in its category's
+ * How a remains prototype (a corpse at one stage) is drawn: from its appearance (the dead creature's), in its category's
  * `state`, every colour mixed toward `tint.colour` by `tint.amount`, then `colours` (the `bone` slot) over them.
  */
 export interface Remains {
@@ -98,8 +101,6 @@ export interface SpriteManifest {
   categories: Record<string, SpriteCategory>;
   overlays: Record<string, Overlay>;
   effects: Effects;
-  /** A prototype to its default appearance. */
-  appearances: Record<string, Appearance>;
   /** A remains prototype (`corpse`, `rotten-corpse`, `bones`) to how it is drawn. */
   remains: Record<string, Remains>;
   /** How the stain prototypes (`blood`, `dried-blood`, `bloodstain`) are drawn. */

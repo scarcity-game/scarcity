@@ -47,12 +47,16 @@ function prototypeOf(entity: Resource): string | null {
 }
 
 /**
- * The appearance an entity is drawn with: its prototype's default appearance from the manifest, or none.
- * (The game will give an entity its own appearance, varied from its prototype's; that would go first here.)
+ * The appearance an entity is drawn with: the one the game writes on it (docs/resources.md, "Appearance"), or none
+ * when it has none or it is not one.
  */
-export function appearanceOf(entity: Resource, manifest: SpriteManifest): Appearance | undefined {
-  const prototype = prototypeOf(entity);
-  return prototype === null ? undefined : manifest.appearances[prototype];
+export function appearanceOf(entity: Resource): Appearance | undefined {
+  const { appearance } = entity;
+  if (typeof appearance !== 'object' || appearance === null) return undefined;
+  const { category, colours, overlays } = appearance as Record<string, unknown>;
+  const isAppearance =
+    typeof category === 'string' && typeof colours === 'object' && colours !== null && Array.isArray(overlays);
+  return isAppearance ? (appearance as Appearance) : undefined;
 }
 
 /**
@@ -71,7 +75,7 @@ export function lookOf(
   if (remains !== undefined) return { kind: 'remains', remains };
   const stain = stainOf(entity, manifest, wallTurn);
   if (stain !== undefined) return { kind: 'stain', stain };
-  const appearance = appearanceOf(entity, manifest);
+  const appearance = appearanceOf(entity);
   if (appearance !== undefined && manifest.categories[appearance.category] !== undefined) {
     return { kind: 'sprite', appearance };
   }
@@ -100,8 +104,8 @@ function discColor(
 
 /**
  * The remains of a dead creature (docs/resources.md, "Corpses"): an entity whose prototype is in the manifest's
- * `remains` and whose `of` names a prototype with an appearance. It is drawn in its stage's state of that
- * appearance's category (`bones` falls back to `dead`, `dead` to the first idle frame, lying on its side), one
+ * `remains` and whose appearance (the dead creature's) is of a known category. It is drawn in its stage's state of that
+ * category (`bones` falls back to `dead`, `dead` to the first idle frame, lying on its side), one
  * pose and one turn picked by its id so it stays put, its colours tinted for the stage. Undefined for anything else.
  */
 export function remainsOf(entity: Resource, manifest: SpriteManifest): RemainsLook | undefined {
@@ -124,7 +128,7 @@ export function remainsOf(entity: Resource, manifest: SpriteManifest): RemainsLo
 function deadOf(entity: Resource, manifest: SpriteManifest) {
   const stage = prototypeOf(entity);
   const remains = stage === null ? undefined : manifest.remains[stage];
-  const appearance = typeof entity.of === 'string' ? manifest.appearances[entity.of] : undefined;
+  const appearance = remains === undefined ? undefined : appearanceOf(entity);
   const category = appearance === undefined ? undefined : manifest.categories[appearance.category];
   if (remains === undefined || appearance === undefined || category === undefined) return undefined;
   return { remains, appearance, states: category.states };

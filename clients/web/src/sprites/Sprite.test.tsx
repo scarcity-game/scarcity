@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Resource } from '../resources/cache.ts';
 import { SpriteClock, SpriteClockContext } from './clock.ts';
 import { reportGap, resetReportedGaps } from './gaps.ts';
+import { appearanceFor, drawnAs } from './appearanceFixture.ts';
 import { manifest } from './manifest.ts';
 import { EntitySprite, SpriteIcon, SpriteSheets } from './Sprite.tsx';
 
@@ -21,20 +22,20 @@ const firstHref = (container: Element) => container.querySelector('use')?.getAtt
 
 describe('EntitySprite', () => {
   it('draws one use of the frame, with its colours, scaled to the radius', () => {
-    const e = entity({ prototype: 'pillar' });
+    const e = entity({ ...drawnAs('pillar') });
     const { container } = inSvg(<EntitySprite entity={e} x={3} y={4} />);
     const g = container.querySelector<SVGGElement>('g.sprite')!;
     expect(g.getAttribute('transform')).toBe(`translate(3 4) scale(${0.5 / 16})`);
     expect(g.getAttribute('data-sprite-state')).toBe('static');
     expect(g.querySelectorAll('use')).toHaveLength(1);
     expect(firstHref(g)).toBe('#pillar.static.0');
-    expect(g.style.getPropertyValue('--sprite-body')).toBe(manifest.appearances.pillar!.colours.body);
+    expect(g.style.getPropertyValue('--sprite-body')).toBe(appearanceFor('pillar').colours.body);
   });
 
   it("sets a variable for each of the category's named slots", () => {
-    const { container } = inSvg(<EntitySprite entity={entity({ prototype: 'goblin' })} x={0} y={0} />);
+    const { container } = inSvg(<EntitySprite entity={entity({ ...drawnAs('goblin') })} x={0} y={0} />);
     const g = container.querySelector<SVGGElement>('g.sprite')!;
-    for (const [slot, colour] of Object.entries(manifest.appearances.goblin!.colours)) {
+    for (const [slot, colour] of Object.entries(appearanceFor('goblin').colours)) {
       expect(g.style.getPropertyValue(`--sprite-${slot}`)).toBe(colour);
     }
     expect(g.style.getPropertyValue('--sprite-skin')).toBe('#7f9a4a');
@@ -42,14 +43,14 @@ describe('EntitySprite', () => {
 
   it('adds the appearance overlays as further uses', () => {
     const { container } = inSvg(
-      <EntitySprite entity={entity({ prototype: 'orbiter' })} x={0} y={0} />,
+      <EntitySprite entity={entity({ ...drawnAs('orbiter') })} x={0} y={0} />,
     );
     const hrefs = [...container.querySelectorAll('use')].map((u) => u.getAttribute('href'));
     expect(hrefs).toEqual(['#humanoid.idle.0', '#overlay.hood']);
   });
 
   it('shows the state of the action and of the log', () => {
-    const step = entity({ prototype: 'mouse', actionInProgress: { type: 'step' } });
+    const step = entity({ ...drawnAs('mouse'), actionInProgress: { type: 'step' } });
     const moving = inSvg(<EntitySprite entity={step} x={0} y={0} />);
     expect(firstHref(moving.container)).toMatch(/^#rodent\.moving\./);
     const hit = inSvg(<EntitySprite entity={step} actedUpon={new Map([['entity:1', 'damage']])} x={0} y={0} />);
@@ -61,7 +62,7 @@ describe('EntitySprite', () => {
   });
 
   it('draws a pebble at the minimum size', () => {
-    const e = entity({ prototype: 'pebble', radius: 0.015 });
+    const e = entity({ ...drawnAs('pebble'), radius: 0.015 });
     const { container } = inSvg(<EntitySprite entity={e} x={0} y={0} />);
     const transform = container.querySelector('g.sprite')?.getAttribute('transform');
     expect(transform).toBe(`translate(0 0) scale(${0.15 / 16})`);
@@ -104,7 +105,7 @@ describe('animated frames', () => {
     let wall = 0;
     const clock = new SpriteClock(() => wall);
     clock.configure({ running: true, rate: 1 });
-    const e = entity({ prototype: 'mouse', actionInProgress: { type: 'step' } });
+    const e = entity({ ...drawnAs('mouse'), actionInProgress: { type: 'step' } });
     const { container } = render(
       <SpriteClockContext.Provider value={clock}>
         <svg>
@@ -125,21 +126,21 @@ describe('animated frames', () => {
 });
 
 describe('remains', () => {
-  const corpse = entity({ prototype: 'corpse', of: 'goblin' });
+  const corpse = entity({ prototype: 'corpse', of: 'goblin', appearance: appearanceFor('goblin') });
 
   it('are marked with sprite-remains in the room and in an icon, so the stylesheet greys them', () => {
     const room = inSvg(<EntitySprite entity={corpse} x={1} y={1} />);
     expect(room.container.querySelector('g.sprite-remains')).not.toBeNull();
     const icon = render(<SpriteIcon entity={corpse} />);
     expect(icon.container.querySelector('g.sprite-remains')).not.toBeNull();
-    const live = render(<SpriteIcon entity={entity({ prototype: 'goblin' })} />);
+    const live = render(<SpriteIcon entity={entity({ ...drawnAs('goblin') })} />);
     expect(live.container.querySelector('.sprite-remains')).toBeNull();
   });
 });
 
 describe('SpriteIcon and SpriteSheets', () => {
   it('shows the idle frame in its colours, or a disc', () => {
-    const icon = render(<SpriteIcon entity={entity({ prototype: 'mouse' })} />);
+    const icon = render(<SpriteIcon entity={entity({ ...drawnAs('mouse') })} />);
     expect(firstHref(icon.container)).toBe('#rodent.idle.0');
     const gap = render(<SpriteIcon entity={entity({ prototype: 'no-such-prototype' })} />);
     expect(gap.container.querySelector('svg')?.getAttribute('data-icon')).toBe('disc');

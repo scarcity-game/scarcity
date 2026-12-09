@@ -3,6 +3,7 @@
 // snapshot that holds the whole room, so the live view and the replay agree.
 import { AREA, ORBITER, PILLAR, RUBBLE, throwEntries, throwSnapshot } from '../src/replay/throwFixture.ts';
 import type { LogChange, LogEntry } from '../src/log/types.ts';
+import { gameAppearances } from '../src/sprites/appearanceFixture.ts';
 
 export { AREA, PILLAR, RUBBLE };
 export const GAME = 'game:00000000-0000-4000-8000-000000000001';
@@ -12,10 +13,18 @@ export const STAIRS = 'entity:00000000-0000-4000-8000-000000000008';
 
 export const USER = { id: '6f1c2a9e-1111-4c2e-9a77-000000000001', username: 'alice', createdAt: '2026-11-09T10:15:30.123456Z' };
 
-const entity = (id: string, fields: Record<string, unknown>) => ({
-  ...{ id, resourceKind: 'entity', version: 1, children: [] },
-  ...fields,
-});
+/** `state` with the appearance the game writes on it: its prototype's, or a corpse's creature's (docs/resources.md, "Appearance"). */
+function drawn<T extends Record<string, unknown>>(state: T): T {
+  const of = typeof state.of === 'string' ? state.of : state.prototype;
+  const appearance = typeof of === 'string' ? gameAppearances[of] : undefined;
+  return appearance === undefined ? state : { ...state, appearance };
+}
+
+const entity = (id: string, fields: Record<string, unknown>) =>
+  drawn({
+    ...{ id, resourceKind: 'entity', version: 1, children: [] },
+    ...fields,
+  });
 
 const body = { overlap: false, damageable: true };
 const humanoidState = { entityKind: 'mob', prototype: 'orbiter', name: 'orbiter', position: { x: 2, y: 2 }, mass: 70, radius: 0.25, speed: 1.4, ...body, hp: 20 };
@@ -160,7 +169,8 @@ function withMessage(entry: LogEntry): LogEntry {
   else if (entry.loggedEffect?.type === 'damage') [type, level] = ['damage', 7];
   else if (action === 'step') [type, level] = ['movement', 3];
   else if (action === 'wait') [type, level] = ['wait', 1];
-  return { ...entry, category: 'game', type, level };
+  const changes = entry.changes.map((change) => (change.state ? { ...change, state: drawn(change.state) } : change));
+  return { ...entry, changes, category: 'game', type, level };
 }
 
 export const log: LogEntry[] = [snapshot, ...throwEntries, walk, walkOn, bite, interrupted].map(withMessage);

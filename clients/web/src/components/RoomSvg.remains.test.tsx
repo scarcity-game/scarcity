@@ -2,6 +2,7 @@ import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import type { Resource } from '../resources/cache.ts';
 import { RoomSvg } from './RoomSvg.tsx';
+import { appearanceFor, drawnAs } from '../sprites/appearanceFixture.ts';
 
 const entity = (id: string, fields: Record<string, unknown>): Resource => ({
   id,
@@ -14,8 +15,8 @@ const entity = (id: string, fields: Record<string, unknown>): Resource => ({
 });
 
 describe('RoomSvg with a corpse', () => {
-  const goblin = entity('entity:goblin', { prototype: 'goblin', name: 'goblin' });
-  const corpse = entity('entity:corpse', { prototype: 'corpse', of: 'goblin', name: 'goblin corpse', overlap: true });
+  const goblin = entity('entity:goblin', { ...drawnAs('goblin'), name: 'goblin' });
+  const corpse = entity('entity:corpse', { prototype: 'corpse', of: 'goblin', appearance: appearanceFor('goblin'), name: 'goblin corpse', overlap: true });
 
   it('draws the corpse under a creature standing on it, whatever the order it came in', () => {
     const { container } = render(<RoomSvg entities={[goblin, corpse]} />);
@@ -42,8 +43,8 @@ describe('RoomSvg with stains', () => {
   };
 
   it('draws stains under corpses and creatures, the oldest stage lowest', () => {
-    const goblin = entity('entity:goblin', { prototype: 'goblin' });
-    const corpse = entity('entity:corpse', { prototype: 'corpse', of: 'goblin', overlap: true });
+    const goblin = entity('entity:goblin', { ...drawnAs('goblin') });
+    const corpse = entity('entity:corpse', { prototype: 'corpse', of: 'goblin', appearance: appearanceFor('goblin'), overlap: true });
     const ids = order([goblin, corpse, blood('entity:fresh', 'blood'), blood('entity:old', 'bloodstain'), blood('entity:dry', 'dried-blood')]);
     expect(ids).toEqual(['entity:old', 'entity:dry', 'entity:fresh', 'entity:corpse', 'entity:goblin']);
   });
