@@ -133,12 +133,12 @@ class MazeGeneratorTest {
     void aMazeIsDrawnFromItsSeedAndLogsItsSettings() {
         CellGraph graph = graph(new Tessellation.Squares(), 5);
         MazeGenerator maze = new MazeGenerator(MazeGenerator.Settings.DEFAULT);
-        Plan a = maze.generate(graph, new Chance(new SplittableRandom(5)), 0.4);
-        Plan b = maze.generate(graph, new Chance(new SplittableRandom(5)), 0.4);
-        Plan c = maze.generate(graph, new Chance(new SplittableRandom(6)), 0.4);
+        Plan planWithSeed5 = maze.generate(graph, new Chance(new SplittableRandom(5)), 0.4);
+        Plan planWithSeed5Again = maze.generate(graph, new Chance(new SplittableRandom(5)), 0.4);
+        Plan planWithSeed6 = maze.generate(graph, new Chance(new SplittableRandom(6)), 0.4);
 
-        assertThat(a).isEqualTo(b);
-        assertThat(c.open()).isNotEqualTo(a.open());
+        assertThat(planWithSeed5).isEqualTo(planWithSeed5Again);
+        assertThat(planWithSeed6.open()).isNotEqualTo(planWithSeed5.open());
         assertThat(maze.type()).isEqualTo("maze");
         assertThat(maze.params(0.4)).isEqualTo(Map.of("algorithm", "recursive-backtracker", "chamber", 4.0,
                 "loops", 0.1, "clearance", 0.4));
