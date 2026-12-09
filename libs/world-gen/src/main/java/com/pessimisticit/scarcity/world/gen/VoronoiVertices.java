@@ -115,17 +115,17 @@ final class VoronoiVertices {
     }
 
     private static Position circumcentre(Position first, Position second, Position third) {
-        double bx = second.x() - first.x();
-        double by = second.y() - first.y();
-        double cx = third.x() - first.x();
-        double cy = third.y() - first.y();
-        double d = 2.0 * (bx * cy - by * cx);
-        double b2 = bx * bx + by * by;
-        double c2 = cx * cx + cy * cy;
-        return new Position(first.x() + (cy * b2 - by * c2) / d, first.y() + (bx * c2 - cx * b2) / d);
+        double secondDx = second.x() - first.x();
+        double secondDy = second.y() - first.y();
+        double thirdDx = third.x() - first.x();
+        double thirdDy = third.y() - first.y();
+        double d = 2.0 * (secondDx * thirdDy - secondDy * thirdDx);
+        double secondSq = secondDx * secondDx + secondDy * secondDy;
+        double thirdSq = thirdDx * thirdDx + thirdDy * thirdDy;
+        return new Position(first.x() + (thirdDy * secondSq - secondDy * thirdSq) / d, first.y() + (secondDx * thirdSq - thirdDx * secondSq) / d);
     }
 
-    /** Where the bisector of a and b meets a side: that side's coordinate is exact. */
+    /** Where the bisector of {@code first} and {@code second} meets a side: that side's coordinate is exact. */
     private static Position onSide(Position first, Position second, int side, double width, double height) {
         double rhs = second.x() * second.x() + second.y() * second.y() - first.x() * first.x() - first.y() * first.y();
         double dx = 2.0 * (second.x() - first.x());
