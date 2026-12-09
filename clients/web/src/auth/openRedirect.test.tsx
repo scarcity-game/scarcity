@@ -53,7 +53,7 @@ describe('return-to cannot leave the origin', () => {
     expect(window.location.origin).toBe(ORIGIN);
     expect(new URL(window.location.href).host).not.toContain('evil');
     // Only the two auth calls, both same-origin relative.
-    expect(api.requests.map((r) => `${r.method} ${r.path}`)).toEqual([
+    expect(api.requests.map((request) => `${request.method} ${request.path}`)).toEqual([
       'POST /api/auth/login',
       'GET /api/auth/me',
     ]);

@@ -55,11 +55,6 @@
       "count": 1
     }
   },
-  "src/auth/openRedirect.test.tsx": {
-    "id-length": {
-      "count": 1
-    }
-  },
   "src/auth/sessionStore.ts": {
     "id-length": {
       "count": 1
