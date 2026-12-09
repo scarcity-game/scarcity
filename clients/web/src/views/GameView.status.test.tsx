@@ -4,7 +4,9 @@ import { ALICE, json, mockApi, storeTestSession } from '../test/mockApi.ts';
 import { renderAt } from '../test/renderAt.tsx';
 import { StubWebSocket } from '../test/stubWebSocket.ts';
 
-const U = (n: number) => `00000000-0000-4000-8000-0000000000${n}`;
+function U(n: number): string {
+  return `00000000-0000-4000-8000-0000000000${n}`;
+}
 const GAME = `game:${U(31)}`;
 const AREA = `area:${U(32)}`;
 const enc = encodeURIComponent;
