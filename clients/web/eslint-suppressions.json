@@ -575,9 +575,6 @@
     }
   },
   "src/prefs/messages.test.ts": {
-    "func-style": {
-      "count": 1
-    },
     "id-length": {
       "count": 7
     }
