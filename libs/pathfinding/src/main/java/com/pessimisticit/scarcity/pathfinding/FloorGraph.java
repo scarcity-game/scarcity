@@ -25,6 +25,9 @@ final class FloorGraph {
     final double[] width;
     final Position[] left;
     final Position[] right;
+    /** A link from one floor cell to another, with its width and the edge's endpoints. */
+    private record Link(int to, double width, Position left, Position right) {}
+
     /** The polygons of the solid cells, by id, then each edge where the tiling ends next to floor (two points). */
     final List<List<Position>> solids;
     private final Buckets buckets;
@@ -46,9 +49,7 @@ final class FloorGraph {
         int n = polygons.size();
         clearance = new double[n];
         first = new int[n + 1];
-        List<int[]> links = new ArrayList<>();
-        List<Double> widths = new ArrayList<>();
-        List<Position[]> ends = new ArrayList<>();
+        List<Link> links = new ArrayList<>();
         for (Cell cell : cells.values()) {
             Integer i = index.get(cell.id());
             if (i == null) {
@@ -56,18 +57,17 @@ final class FloorGraph {
             }
             clearance[i] = cell.clearance();
             first[i] = links.size();
-            openings(cell, index, links, widths, ends);
+            openings(cell, index, links);
         }
         first[n] = links.size();
-        to = links.stream().mapToInt(l -> l[0]).toArray();
-        width = widths.stream().mapToDouble(Double::doubleValue).toArray();
-        left = ends.stream().map(e -> e[0]).toArray(Position[]::new);
-        right = ends.stream().map(e -> e[1]).toArray(Position[]::new);
+        to = links.stream().mapToInt(Link::to).toArray();
+        width = links.stream().mapToDouble(Link::width).toArray();
+        left = links.stream().map(Link::left).toArray(Position[]::new);
+        right = links.stream().map(Link::right).toArray(Position[]::new);
         buckets = new Buckets(polygons);
     }
 
-    private void openings(Cell cell, Map<String, Integer> index, List<int[]> links, List<Double> widths,
-            List<Position[]> ends) {
+    private void openings(Cell cell, Map<String, Integer> index, List<Link> links) {
         List<Position> polygon = cell.polygon();
         for (int k = 0; k < polygon.size(); k++) {
             Cell.Neighbour across = cell.neighbours().get(k);
@@ -77,9 +77,7 @@ final class FloorGraph {
             if (across.cell() == null) {
                 solids.add(List.of(a, b));
             } else if (j != null && across.width() != null) {
-                links.add(new int[] {j});
-                widths.add(across.width());
-                ends.add(new Position[] {b, a});
+                links.add(new Link(j, across.width(), b, a));
             }
         }
     }
