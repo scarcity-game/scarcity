@@ -42,6 +42,6 @@ export class StubWebSocket implements WebSocketLike {
     this.onclose?.({ code });
   }
   types(): unknown[] {
-    return this.sent.map((f) => f.type);
+    return this.sent.map((frame) => frame.type);
   }
 }
