@@ -64,8 +64,8 @@ class ResourceApiTest extends WorldTest {
     }
 
     /** The id of the item at {@code index} in a resource list. */
-    private static String idAt(JsonNode list, int index) {
-        return list.path("items").get(index).path("id").asText();
+    private static String idAt(JsonNode resourceList, int index) {
+        return resourceList.path("items").get(index).path("id").asText();
     }
 
     @Test
