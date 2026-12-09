@@ -314,11 +314,6 @@
       "count": 1
     }
   },
-  "src/inspector/StairsInspector.test.tsx": {
-    "func-style": {
-      "count": 3
-    }
-  },
   "src/inspector/cellFacts.test.ts": {
     "func-style": {
       "count": 2

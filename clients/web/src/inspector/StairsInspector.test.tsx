@@ -5,12 +5,22 @@ import type { Resource } from '../resources/cache.ts';
 import { Inspector } from './Inspector.tsx';
 
 // A plain function over a swappable reply: a vi.fn would flag the rejection of a promise it recorded.
-let reply: () => Promise<unknown> = () => Promise.resolve(undefined);
+function reply(): Promise<unknown> {
+  return Promise.resolve(undefined);
+}
+
 const paths: string[] = [];
-const authRequest = (path: string) => {
+
+function authRequest(path: string): Promise<unknown> {
   paths.push(path);
-  return reply();
+  return replyControl.value();
+}
+
+// Export a mutable reference for tests to control the behavior
+export const replyControl = {
+  value: reply,
 };
+
 vi.mock('../auth/AuthProvider.tsx', () => ({ useAuth: () => ({ authRequest }) }));
 
 const GAME = 'game:00000000-0000-4000-8000-000000000001';
@@ -25,17 +35,20 @@ const area: Resource = {
   children: ['entity:2'],
   name: 'Level 1',
 };
-const stairs = (to: string | null, toArea: string | null = to && THERE): Resource => ({
-  id: 'entity:2',
-  resourceKind: 'entity',
-  version: 1,
-  children: [],
-  entityKind: 'fixed',
-  prototype: 'stairs-down',
-  name: 'stairs down',
-  to,
-  toArea,
-});
+
+function stairs(to: string | null, toArea: string | null = to && THERE): Resource {
+  return {
+    id: 'entity:2',
+    resourceKind: 'entity',
+    version: 1,
+    children: [],
+    entityKind: 'fixed',
+    prototype: 'stairs-down',
+    name: 'stairs down',
+    to,
+    toArea,
+  };
+}
 const there: Resource = {
   id: THERE,
   resourceKind: 'area',
@@ -71,7 +84,7 @@ describe('Inspector with stairs selected, the level beyond', () => {
   });
 
   it('links to the area the stairs name and names it in the leads fact, with one request', async () => {
-    reply = () => Promise.resolve(there);
+    replyControl.value = () => Promise.resolve(there);
     const panel = show(stairs(PAIRED));
     expect(within(panel).getByRole('status')).toHaveTextContent('Finding the level');
     const link = await within(panel).findByRole('link', { name: 'Go to Level 2' });
@@ -91,14 +104,14 @@ describe('Inspector with stairs selected, the level beyond', () => {
   });
 
   it('shows an error, no link, when the lookup fails', async () => {
-    reply = () => Promise.reject(new TypeError('boom'));
+    replyControl.value = () => Promise.reject(new TypeError('boom'));
     const panel = show(stairs(PAIRED));
     expect(await within(panel).findByRole('alert')).toBeInTheDocument();
     expect(within(panel).queryByRole('link')).toBeNull();
   });
 
   it('shows an error when the area the stairs name is not there', async () => {
-    reply = () => Promise.resolve(undefined);
+    replyControl.value = () => Promise.resolve(undefined);
     const panel = show(stairs(PAIRED));
     await waitFor(() => expect(within(panel).getByRole('alert')).toHaveTextContent('not found'));
   });
