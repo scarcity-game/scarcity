@@ -697,10 +697,5 @@
     "id-denylist": {
       "count": 59
     }
-  },
-  "vite.config.ts": {
-    "id-length": {
-      "count": 1
-    }
   }
 }

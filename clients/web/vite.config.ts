@@ -68,7 +68,7 @@ function browserConditionsForTests(): Plugin {
       const conditions = environment.resolve?.conditions ?? [];
       environment.resolve = {
         ...environment.resolve,
-        conditions: [...conditions.filter((c) => c !== 'node'), 'browser'],
+        conditions: [...conditions.filter((condition) => condition !== 'node'), 'browser'],
       };
     },
   };
