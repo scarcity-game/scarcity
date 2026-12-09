@@ -3,13 +3,15 @@ import { describe, expect, it } from 'vitest';
 import type { Resource } from '../resources/cache.ts';
 import { RoomSvg } from './RoomSvg.tsx';
 
-const entity = (id: string, state: Record<string, unknown>): Resource => ({
-  id,
-  resourceKind: 'entity',
-  version: 1,
-  children: [],
-  ...state,
-});
+function entity(id: string, state: Record<string, unknown>): Resource {
+  return {
+    id,
+    resourceKind: 'entity',
+    version: 1,
+    children: [],
+    ...state,
+  };
+}
 
 describe('RoomSvg bounds and labels', () => {
   it('draws a marker fully inside the room when position is on boundary', () => {
@@ -50,8 +52,9 @@ describe('RoomSvg bounds and labels', () => {
       />,
     );
     expect(container.querySelector('text')).toBeNull();
-    const name = (id: string) =>
-      container.querySelector(`[data-entity-id="${id}"]`)?.getAttribute('aria-label');
+    function name(id: string): string | null | undefined {
+      return container.querySelector(`[data-entity-id="${id}"]`)?.getAttribute('aria-label');
+    }
     expect(name('entity:named')).toBe('orbiter');
     expect(name('entity:proto')).toBe('mouse');
     expect(name('entity:bare')).toBe('entity:bare');
