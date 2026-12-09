@@ -35,7 +35,7 @@ final class Buckets {
             }
             for (long c = square(x0); c <= square(x1); c++) {
                 for (long r = square(y0); r <= square(y1); r++) {
-                    squares.computeIfAbsent(key(c, r), key -> new ArrayList<>()).add(polygon);
+                    squares.computeIfAbsent(key(c, r), unused -> new ArrayList<>()).add(polygon);
                 }
             }
         }
