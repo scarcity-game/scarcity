@@ -89,9 +89,9 @@ export const CLOSE_UNAUTHORIZED = 4401;
 // Looked up at call time so fake timers installed later are honoured.
 const globalTimers: Timers = {
   setTimeout: (fn, ms) => globalThis.setTimeout(fn, ms),
-  clearTimeout: (h) => globalThis.clearTimeout(h as number),
+  clearTimeout: (handle) => globalThis.clearTimeout(handle as number),
   setInterval: (fn, ms) => globalThis.setInterval(fn, ms),
-  clearInterval: (h) => globalThis.clearInterval(h as number),
+  clearInterval: (handle) => globalThis.clearInterval(handle as number),
 };
 
 export function defaultSocketUrl(loc: Pick<Location, 'protocol' | 'host'> = window.location) {
