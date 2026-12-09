@@ -182,8 +182,8 @@ function withDefaultType(body: Record<string, unknown>, contentType: string): Re
   return isProblem && body.type === undefined ? { type: 'about:blank', ...body } : body;
 }
 
-function stringField(obj: Record<string, unknown> | undefined, key: string): string | undefined {
-  const value = obj?.[key];
+function stringField(record: Record<string, unknown> | undefined, key: string): string | undefined {
+  const value = record?.[key];
   return typeof value === 'string' && value.trim() !== '' ? value : undefined;
 }
 
