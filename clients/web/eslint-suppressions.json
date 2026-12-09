@@ -821,11 +821,6 @@
       "count": 2
     }
   },
-  "src/views/AreaView.control.test.tsx": {
-    "func-style": {
-      "count": 2
-    }
-  },
   "src/views/AreaView.entities.test.tsx": {
     "func-style": {
       "count": 3
