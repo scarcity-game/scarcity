@@ -43,7 +43,7 @@ describe('Messages panel', () => {
   it('is named Messages and has a tab per category, Game first', () => {
     show(LEVELS);
     expect(screen.getByRole('region', { name: 'Messages' })).toBeInTheDocument();
-    const tabs = screen.getAllByRole('tab').map((t) => t.textContent);
+    const tabs = screen.getAllByRole('tab').map((tab) => tab.textContent);
     expect(tabs).toEqual(['Game', 'Client', 'Server', 'OOC']);
     expect(screen.getByRole('tab', { name: 'Game' })).toHaveAttribute('aria-selected', 'true');
   });
