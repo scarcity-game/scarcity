@@ -18,9 +18,9 @@ final class Geometry {
         double dx = b.x() - a.x();
         double dy = b.y() - a.y();
         double length2 = dx * dx + dy * dy;
-        double t = length2 == 0.0 ? 0.0
+        double fraction = length2 == 0.0 ? 0.0
                 : Math.clamp(((p.x() - a.x()) * dx + (p.y() - a.y()) * dy) / length2, 0.0, 1.0);
-        return Math.hypot(a.x() + t * dx - p.x(), a.y() + t * dy - p.y());
+        return Math.hypot(a.x() + fraction * dx - p.x(), a.y() + fraction * dy - p.y());
     }
 
     /** The point {@code t} metres from {@code a} toward {@code b}. */
