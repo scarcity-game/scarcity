@@ -615,9 +615,6 @@
     "@typescript-eslint/prefer-readonly": {
       "count": 1
     },
-    "func-style": {
-      "count": 2
-    },
     "id-length": {
       "count": 3
     }
