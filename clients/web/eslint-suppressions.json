@@ -650,11 +650,6 @@
       "count": 1
     }
   },
-  "src/views/useFollowing.test.ts": {
-    "func-style": {
-      "count": 3
-    }
-  },
   "src/views/useFollowing.ts": {
     "id-length": {
       "count": 3
