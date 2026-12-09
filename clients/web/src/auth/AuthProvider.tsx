@@ -181,15 +181,19 @@ function useExpiry(session: Session | null, controls: SessionControls): void {
   useEffect(() => {
     if (activeToken === null || activeExpiresAt === null) return;
     const expiry = { expiresAt: activeExpiresAt };
-    const end = () => endSessionIfCurrent(activeToken, 'expired');
-    const check = () => {
+    function end() {
+      endSessionIfCurrent(activeToken!, 'expired');
+    }
+    function check() {
       if (isExpired(expiry)) end();
-    };
-    const cancelTimer = armExpiryTimer(expiry, end, () => setExpiryTick((n) => n + 1));
+    }
+    const cancelTimer = armExpiryTimer(expiry, end, function rearm() {
+      setExpiryTick((n) => n + 1);
+    });
     if (cancelTimer === null) return;
-    const onVisibility = () => {
+    function onVisibility() {
       if (document.visibilityState === 'visible') check();
-    };
+    }
     window.addEventListener('focus', check);
     document.addEventListener('visibilitychange', onVisibility);
     return () => {
