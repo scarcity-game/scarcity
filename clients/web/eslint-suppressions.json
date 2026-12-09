@@ -293,11 +293,6 @@
       "count": 3
     }
   },
-  "src/layout/AreaScreen.test.tsx": {
-    "func-style": {
-      "count": 2
-    }
-  },
   "src/layout/Layout.tsx": {
     "func-style": {
       "count": 1

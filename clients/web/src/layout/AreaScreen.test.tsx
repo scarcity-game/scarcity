@@ -22,8 +22,12 @@ function expectAllRegions() {
   for (const text of ['Header', 'Map', 'Side', 'Log']) expect(screen.getByText(text)).toBeVisible();
 }
 
-const side = () => screen.getByRole('separator', { name: 'Resize inspector' });
-const footer = () => screen.getByRole('separator', { name: 'Resize log' });
+function side() {
+  return screen.getByRole('separator', { name: 'Resize inspector' });
+}
+function footer() {
+  return screen.getByRole('separator', { name: 'Resize log' });
+}
 
 describe('AreaScreen, wide', () => {
   it('has the header, the map, the side and the log, split by two separators', () => {
