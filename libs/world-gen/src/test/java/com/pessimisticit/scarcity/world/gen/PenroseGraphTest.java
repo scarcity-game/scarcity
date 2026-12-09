@@ -77,8 +77,16 @@ class PenroseGraphTest {
                 assertThat(p.get(i).distanceTo(p.get((i + 1) % 4))).isCloseTo(EDGE, Offset.offset(1e-9));
             }
             double a = area(p);
-            String kind = Math.abs(a - EDGE * EDGE * Math.sin(Math.toRadians(72))) < 1e-9 ? "thick"
-                    : Math.abs(a - EDGE * EDGE * Math.sin(Math.toRadians(36))) < 1e-9 ? "thin" : "other";
+            String kind;
+            double thickTarget = EDGE * EDGE * Math.sin(Math.toRadians(72));
+            double thinTarget = EDGE * EDGE * Math.sin(Math.toRadians(36));
+            if (Math.abs(a - thickTarget) < 1e-9) {
+                kind = "thick";
+            } else if (Math.abs(a - thinTarget) < 1e-9) {
+                kind = "thin";
+            } else {
+                kind = "other";
+            }
             kinds.merge(kind, 1, Integer::sum);
         }
         assertThat(kinds).doesNotContainKey("other");
