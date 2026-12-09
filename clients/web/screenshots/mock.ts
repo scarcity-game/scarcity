@@ -161,8 +161,8 @@ function session(): string {
   return JSON.stringify({ token: 'screenshot-token', expiresAt, user: USER });
 }
 
-function onSocketFrame(data: string | Buffer, send: (frame: unknown) => void): void {
-  const frame = JSON.parse(String(data)) as { type: string; area?: string };
+function onSocketFrame(frameData: string | Buffer, send: (frame: unknown) => void): void {
+  const frame = JSON.parse(String(frameData)) as { type: string; area?: string };
   if (frame.type === 'auth') send({ type: 'ready', user: USER.id, username: USER.username });
   if (frame.type === 'subscribe') send({ type: 'subscribed', area: frame.area });
 }
@@ -186,7 +186,7 @@ export async function mockBackend(context: BrowserContext, target: Page): Promis
       return;
     }
     socketControl.sockets.push(socket);
-    socket.onMessage((data) => onSocketFrame(data, (frame) => socket.send(JSON.stringify(frame))));
+    socket.onMessage((frameData) => onSocketFrame(frameData, (frame) => socket.send(JSON.stringify(frame))));
   });
   return unmatched;
 }
