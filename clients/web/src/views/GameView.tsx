@@ -37,7 +37,7 @@ function useLoadedGame(gameId: string, setError: SetError) {
       if (!isAbortError(err)) setError(errorMessage(err));
     };
     getResource(authRequest, gameId, { signal: controller.signal }).then(
-      (entry) => setGame(entry ?? null),
+      (loaded) => setGame(loaded ?? null),
       fail,
     );
     return () => controller.abort();
