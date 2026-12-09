@@ -64,7 +64,6 @@
   <suppress files="libs[\\/]world\-engine[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]engine[\\/]AreaSnapshot\.java$" checks="IllegalIdentifierName"/>
   <suppress files="libs[\\/]world\-engine[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]engine[\\/]Invariants\.java$" checks="IllegalIdentifierName"/>
   <suppress files="libs[\\/]world\-engine[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]engine[\\/]Store\.java$" checks="IllegalIdentifierName"/>
-  <suppress files="libs[\\/]world\-gen[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]gen[\\/]Chambers\.java$" checks="IllegalIdentifierName"/>
   <suppress files="libs[\\/]world\-gen[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]gen[\\/]Params\.java$" checks="IllegalIdentifierName"/>
   <suppress files="libs[\\/]world\-gen[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]gen[\\/]VoronoiCells\.java$" checks="IllegalIdentifierName"/>
   <suppress files="libs[\\/]world\-model[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]model[\\/]rules[\\/]Catalogue\.java$" checks="IllegalIdentifierName"/>
