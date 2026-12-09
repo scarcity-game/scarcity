@@ -65,10 +65,10 @@ class EdgeCaseTest extends AbstractDbTest {
         BlockingQueue<ChangeBatch> q = new LinkedBlockingQueue<>();
         subscriber.addListener(q::add);
         assertThat(subscriber.awaitListening(Duration.ofSeconds(15))).isTrue();
-        if (subscriber instanceof SmartLifecycle l) {
-            l.stop();
-            assertThat(l.isRunning()).isFalse();
-            l.start();
+        if (subscriber instanceof SmartLifecycle lifecycle) {
+            lifecycle.stop();
+            assertThat(lifecycle.isRunning()).isFalse();
+            lifecycle.start();
         }
         assertThat(subscriber.awaitListening(Duration.ofSeconds(15))).isTrue();
         String area = listenedArea();
