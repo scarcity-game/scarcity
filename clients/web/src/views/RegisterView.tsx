@@ -53,7 +53,7 @@ function useRegisterFields(): RegisterFields {
   };
   const edit = (field: keyof Errors, setter: (v: string) => void) => (value: string) => {
     setter(value);
-    setErrors((entry) => ({ ...entry, [field]: undefined }));
+    setErrors((previous) => ({ ...previous, [field]: undefined }));
   };
   return {
     username,
@@ -102,7 +102,7 @@ function loginFailedMessage(err: unknown, next: string): ReactNode {
 function checkFields(fields: RegisterFields): boolean {
   const found = validateFields(fields);
   fields.setErrors(found);
-  const firstInvalid = (['username', 'password', 'confirm'] as const).find((event) => found[event]);
+  const firstInvalid = (['username', 'password', 'confirm'] as const).find((field) => found[field]);
   if (firstInvalid === undefined) return true;
   fields.refs[firstInvalid].current?.focus();
   return false;
