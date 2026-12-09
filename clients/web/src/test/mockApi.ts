@@ -99,8 +99,8 @@ export function readStoredSession(): Session | null {
 /** A promise you resolve by hand, to hold a response in flight. */
 export function deferred<T>() {
   let resolve!: (value: T) => void;
-  const promise = new Promise<T>((r) => {
-    resolve = r;
+  const promise = new Promise<T>((resolver) => {
+    resolve = resolver;
   });
   return { promise, resolve };
 }
