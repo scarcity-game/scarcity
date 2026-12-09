@@ -57,9 +57,9 @@ public class Spans {
         return tracer.nextSpan().name(name).start();
     }
 
-    private boolean answered(Span span, RuntimeException e) {
+    private boolean answered(Span span, RuntimeException exception) {
         for (SpanAnswer answer : answers) {
-            if (answer.tag(span, e)) {
+            if (answer.tag(span, exception)) {
                 return true;
             }
         }
