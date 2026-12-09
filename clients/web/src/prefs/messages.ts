@@ -28,7 +28,9 @@ export interface MessageType {
   defaults: MessageColours;
 }
 
-const pair = (fg: string, bg: string): MessageColours => ({ fg, bg });
+function pair(fg: string, bg: string): MessageColours {
+  return { fg, bg };
+}
 
 /** What a type the catalogue doesn't know looks like, by category. */
 export const CATEGORY_COLOURS: Record<MessageCategory, MessageColours> = {
