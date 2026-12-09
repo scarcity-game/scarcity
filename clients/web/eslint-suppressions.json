@@ -409,9 +409,6 @@
     }
   },
   "src/log/ClientTab.tsx": {
-    "func-style": {
-      "count": 1
-    },
     "id-length": {
       "count": 3
     },
