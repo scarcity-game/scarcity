@@ -92,14 +92,14 @@ public class TurnSocket implements SmartLifecycle {
     }
 
     private void connect() {
-        Connection connection = new Connection();
+        Connection opened = new Connection();
         synchronized (this) {
             if (!running) {
                 return;
             }
-            this.connection = connection;
+            connection = opened;
         }
-        open(connection, null);
+        open(opened, null);
     }
 
     /**
@@ -110,15 +110,15 @@ public class TurnSocket implements SmartLifecycle {
      * no gap, and turns heard on both are offered once ({@link Turns}).
      */
     private void rotate(Connection old) {
-        Connection connection = new Connection();
+        Connection replacement = new Connection();
         synchronized (this) {
-            if (!live(old) || old != this.connection || pending != null) {
+            if (!live(old) || old != connection || pending != null) {
                 return;
             }
-            this.pending = connection;
+            pending = replacement;
         }
         LOG.info("renewing the socket's token: opening a second socket");
-        open(connection, old.bearer);
+        open(replacement, old.bearer);
     }
 
     /** Connects {@code c} with a token other than {@code notThis} (the one a socket being replaced has). */
