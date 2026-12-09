@@ -46,8 +46,8 @@ export const positionIn = (resources: ReadonlyMap<string, Resource>, id: string)
 };
 
 let nextSeq = 1;
-export const resetSeq = (entry = 1) => {
-  nextSeq = entry;
+export const resetSeq = (start = 1) => {
+  nextSeq = start;
 };
 
 export function logEntry(kind: string, time: number, extra: Partial<LogEntry> = {}): LogEntry {
