@@ -105,13 +105,13 @@ class WorldGenTest {
             assertThat(wall.polygon()).hasSize(4);
             assertThat(wall.polygon().get(2).x() - wall.polygon().get(0).x()).isCloseTo(cell, within(1e-9));
             assertThat(wall.polygon().get(2).y() - wall.polygon().get(0).y()).isCloseTo(cell, within(1e-9));
-            assertThat(layout.openCells()).anyMatch(cList -> cList.stream().anyMatch(wall.polygon()::contains));
+            assertThat(layout.openCells()).anyMatch(openCell -> openCell.stream().anyMatch(wall.polygon()::contains));
         }
         // #186: a level is one batch when it is made, a reload for subscribers; keep it bounded.
         assertThat(layout.walls()).hasSizeBetween(10, 400);
     }
 
-    /** Whether {@code p} is in the closed convex, counter-clockwise polygon. */
+    /** Whether {@code position} is in the closed convex, counter-clockwise polygon. */
     static boolean inside(Position position, List<Position> polygon) {
         for (int i = 0; i < polygon.size(); i++) {
             Position a = polygon.get(i);
@@ -133,7 +133,7 @@ class WorldGenTest {
         return new Position(x / polygon.size(), y / polygon.size());
     }
 
-    /** The distance from {@code p} to an axis-aligned rectangle; 0 inside it. */
+    /** The distance from {@code position} to an axis-aligned rectangle; 0 inside it. */
     private static double distance(Position position, List<Position> rectangle) {
         double x0 = rectangle.stream().mapToDouble(Position::x).min().orElseThrow();
         double x1 = rectangle.stream().mapToDouble(Position::x).max().orElseThrow();
