@@ -87,16 +87,15 @@ final class Erosion {
     }
 
     /** The solid polygons touching a vertex of either cell, ascending. */
-    private Set<Integer> near(int cell1, int cell2) {
+    private Set<Integer> near(int firstCell, int secondCell) {
         Set<Integer> near = new LinkedHashSet<>();
-        for (int cell : new int[] {cell1, cell2}) {
+        for (int cell : new int[] {firstCell, secondCell}) {
             for (Position v : graph.polygons.get(cell)) {
                 near.addAll(touching.getOrDefault(v, List.of()));
             }
         }
         return near;
     }
-
 
     /** The stretch {@code [t0, t1]} of the edge from {@code start}, {@code length} long, within the clearance of {@code polygon}; null if none. */
     private static double[] cut(List<Position> polygon, Position start, Position end, double length, double clearance) {
@@ -138,8 +137,8 @@ final class Erosion {
         return out;
     }
 
-    private static double at(List<Position> polygon, Position start, Position end, double param) {
-        return FloorGraph.distance(polygon, Geometry.toward(start, end, param));
+    private static double at(List<Position> polygon, Position start, Position end, double along) {
+        return FloorGraph.distance(polygon, Geometry.toward(start, end, along));
     }
 
     /** The longest stretch of {@code [0, length]} outside every blocked interval; empty (t0 > t1) if there is none. */
@@ -161,10 +160,10 @@ final class Erosion {
     }
 
     /**
-     * The corner nearest {@code p} of a polygon whose cut has its end {@code which} (0: start, 1:
-     * end) at {@code t}, if it is within the clearance (plus rounding) of it.
+     * The corner nearest {@code point} of a polygon whose cut has its end {@code which} (0: start, 1:
+     * end) at {@code along}, if it is within the clearance (plus rounding) of it.
      */
-    private Position corner(boolean moved, Position point, List<double[]> blocked, List<Integer> by, double param,
+    private Position corner(boolean moved, Position point, List<double[]> blocked, List<Integer> by, double along,
             int which, double clearance) {
         if (!moved) {
             return null;
@@ -172,7 +171,7 @@ final class Erosion {
         Position best = null;
         for (int i = 0; i < blocked.size(); i++) {
             double[] cut = blocked.get(i);
-            if (Math.abs(cut[which] - param) > 1e-9) {
+            if (Math.abs(cut[which] - along) > 1e-9) {
                 continue;
             }
             for (Position v : solids.get(by.get(i))) {
