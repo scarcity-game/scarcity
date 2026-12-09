@@ -39,7 +39,9 @@ const spectator = {
   controller: mine,
 };
 
-const page = (items: unknown[]) => json(200, { items, page: 0, size: 200, total: items.length });
+function page(items: unknown[]) {
+  return json(200, { items, page: 0, size: 200, total: items.length });
+}
 
 beforeEach(() => {
   StubWebSocket.reset();
@@ -65,7 +67,9 @@ async function openArea() {
   return frame;
 }
 
-const centre = () => screen.getByRole('button', { name: 'Centre' });
+function centre() {
+  return screen.getByRole('button', { name: 'Centre' });
+}
 
 describe('the controls for my entity: the frame and the bar', () => {
   it('frames my entity with its turn, speed, reach and vision', async () => {
