@@ -442,9 +442,6 @@
     }
   },
   "src/sprites/stain.ts": {
-    "id-length": {
-      "count": 8
-    },
     "no-restricted-syntax": {
       "count": 1
     }
