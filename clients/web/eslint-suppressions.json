@@ -641,11 +641,6 @@
       "count": 1
     }
   },
-  "src/replay/throwFixture.ts": {
-    "func-style": {
-      "count": 6
-    }
-  },
   "src/resources/cache.test.ts": {
     "func-style": {
       "count": 2
