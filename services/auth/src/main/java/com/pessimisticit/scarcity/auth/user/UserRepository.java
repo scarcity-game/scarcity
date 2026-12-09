@@ -30,7 +30,7 @@ public class UserRepository {
                 .param("id", id)
                 .param("username", username)
                 .param("hash", passwordHash)
-                .query(UserRepository::map)
+                .query(UserRepository::mapUser)
                 .single();
     }
 
@@ -54,18 +54,18 @@ public class UserRepository {
                         FROM auth.users WHERE lower(username) = lower(:username)
                         """)
                 .param("username", username)
-                .query(UserRepository::map)
+                .query(UserRepository::mapUser)
                 .optional();
     }
 
     public Optional<User> findById(UUID id) {
         return jdbc.sql("SELECT id, username, password_hash, created_at FROM auth.users WHERE id = :id")
                 .param("id", id)
-                .query(UserRepository::map)
+                .query(UserRepository::mapUser)
                 .optional();
     }
 
-    private static User map(ResultSet rs, int row) throws SQLException {
+    private static User mapUser(ResultSet rs, int row) throws SQLException {
         return new User(
                 rs.getObject("id", UUID.class),
                 rs.getString("username"),
