@@ -6,30 +6,34 @@ const AREA = 'area:00000000-0000-4000-8000-000000000012';
 const BELOW = 'area:00000000-0000-4000-8000-000000000013';
 const DIVER = 'entity:00000000-0000-4000-8000-000000000015';
 
-const entry = (seq: number, fields: Partial<LogEntry>): LogEntry => ({
-  seq,
-  area: AREA,
-  time: seq,
-  kind: 'effect',
-  cause: null,
-  root: seq,
-  resource: null,
-  draws: [],
-  changes: [],
-  ...fields,
-});
-const depart = (seq: number, toArea: string) =>
-  entry(seq, {
+function entry(seq: number, fields: Partial<LogEntry>): LogEntry {
+  return {
+    seq,
+    area: AREA,
+    time: seq,
+    kind: 'effect',
+    cause: null,
+    root: seq,
+    resource: null,
+    draws: [],
+    changes: [],
+    ...fields,
+  };
+}
+function depart(seq: number, toArea: string) {
+  return entry(seq, {
     loggedEffect: { type: 'depart', params: { entity: DIVER } },
     result: { toStairs: 'entity:x', toArea, made: false },
     changes: [{ id: DIVER, type: 'entity', op: 'delete' }],
   });
-const moved = (seq: number) =>
-  entry(seq, {
+}
+function moved(seq: number) {
+  return entry(seq, {
     kind: 'action-end',
     resource: DIVER,
     changes: [{ id: DIVER, type: 'entity', op: 'update' }],
   });
+}
 
 describe('departedTo', () => {
   it('is the toArea of the departure, the newest entry that touches the entity', () => {
