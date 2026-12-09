@@ -30,15 +30,19 @@ const pillar = {
   ...{ entityKind: 'fixed', name: 'pillar', position: { x: 5, y: 4 } },
 };
 
-const orbiter = (version: number, x: number, y: number) => ({
-  id: ORBITER,
-  resourceKind: 'entity',
-  version,
-  children: [],
-  ...{ entityKind: 'mob', name: 'orbiter', position: { x, y } },
-});
+function orbiter(version: number, x: number, y: number) {
+  return {
+    id: ORBITER,
+    resourceKind: 'entity',
+    version,
+    children: [],
+    ...{ entityKind: 'mob', name: 'orbiter', position: { x, y } },
+  };
+}
 
-const page = (items: unknown[]) => json(200, { items, page: 0, size: 200, total: items.length });
+function page(items: unknown[]) {
+  return json(200, { items, page: 0, size: 200, total: items.length });
+}
 
 beforeEach(() => {
   StubWebSocket.reset();
@@ -88,7 +92,9 @@ describe('area view entities appear and disappear', () => {
     await waitFor(() =>
       expect(container.querySelector('[data-entity-id="' + ORBITER + '"]')).not.toBeNull(),
     ); // children loaded
-    const notLog = () => api.requests.filter((r) => !r.path.startsWith('/api/world/log'));
+function notLog() {
+  return api.requests.filter((r) => !r.path.startsWith('/api/world/log'));
+}
     const beforeLength = notLog().length;
     const ws = StubWebSocket.last;
     act(() => ws.open());
