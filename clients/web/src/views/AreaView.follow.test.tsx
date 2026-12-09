@@ -4,7 +4,7 @@ import { ALICE, json, mockApi, storeTestSession } from '../test/mockApi.ts';
 import { currentLocation, renderAt } from '../test/renderAt.tsx';
 import { StubWebSocket } from '../test/stubWebSocket.ts';
 
-const uuidPadded = (entry: number) => `00000000-0000-4000-8000-0000000000${entry}`;
+const uuidPadded = (suffix: number) => `00000000-0000-4000-8000-0000000000${suffix}`;
 const GAME = `game:${uuidPadded(11)}`;
 const AREA_A = `area:${uuidPadded(12)}`;
 const AREA_B = `area:${uuidPadded(13)}`;
@@ -86,7 +86,9 @@ function mockWorld(where: Where, logs: Logs = {}, onAreasListed: () => void = ()
   ] as const) {
     routes[`GET /api/world/resources/${enc(id)}`] = () => json(200, area(id, name));
     routes[`GET /api/world/resources/${enc(id)}/children?size=200&page=0`] = () =>
-      page([...held(id), WALL].map((entry) => entity(entry, entry === DIVER ? 'npc' : 'mob')));
+      page(
+        [...held(id), WALL].map((entityId) => entity(entityId, entityId === DIVER ? 'npc' : 'mob')),
+      );
     routes[`GET /api/world/log?area=${enc(id)}&after=0&limit=1`] = () =>
       logPage(logOf(logs, id).slice(0, 1))();
     routes[`GET /api/world/log?area=${enc(id)}&after=0&limit=500`] = () =>
