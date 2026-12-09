@@ -1,6 +1,6 @@
 // The scenes. To add one, add an entry: a name and a `show` function that
 // brings the page into the state to photograph (the area view is already open).
-import type { Page } from '@playwright/test';
+import type { Page, Locator } from '@playwright/test';
 import { socketControl } from './mock.ts';
 import {
   AREA,
@@ -36,8 +36,9 @@ const GRAVEYARD_PATH =
   '/games/00000000-0000-4000-8000-000000000001/areas/00000000-0000-4000-8000-000000000500';
 const ARENA_BASE =
   '/games/00000000-0000-4000-8000-000000000001/areas/00000000-0000-4000-8000-0000000004';
-const waitForWait = (page: Page) =>
+async function waitForWait(page: Page): Promise<void> {
   page.getByRole('button', { name: 'Wait', exact: true }).waitFor();
+}
 async function waitRefused(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Wait', exact: true }).click();
   await page.getByRole('alert').waitFor();
@@ -56,7 +57,9 @@ async function moveHover(page: Page, east: number, north: number): Promise<void>
   const ppm = Math.min(box.width, box.height) / 20;
   await page.mouse.move(box.x + box.width / 2 + east * ppm, box.y + box.height / 2 - north * ppm);
 }
-const mark = (page: Page, id: string) => page.locator(`[data-entity-id="${id}"]`);
+function mark(page: Page, id: string): Locator {
+  return page.locator(`[data-entity-id="${id}"]`);
+}
 
 async function enterReplay(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Replay', exact: true }).click();
