@@ -7,7 +7,7 @@ const withAction = (entry: LogEntry, type: string): LogEntry => ({
   actionInProgress: { type },
 });
 
-const entry = (
+const makeEntry = (
   seq: number,
   kind: string,
   cause: number | null,
@@ -35,22 +35,22 @@ describe('buildLogIndex', () => {
 
   it('is flat: one row per entry in seq order, whatever caused it', () => {
     const entries = [
-      entry(4, 'action-end', 3, 2),
-      withAction(entry(1, 'action-start', null, 1), 'throw'),
-      entry(2, 'effect', 1, 1),
-      withAction(entry(3, 'action-start', null, 2), 'wait'),
+      makeEntry(4, 'action-end', 3, 2),
+      withAction(makeEntry(1, 'action-start', null, 1), 'throw'),
+      makeEntry(2, 'effect', 1, 1),
+      withAction(makeEntry(3, 'action-start', null, 2), 'wait'),
     ];
 
     const index = buildLogIndex(entries);
 
-    expect(index.rows.map((entry) => entry.seq)).toEqual([1, 2, 3, 4]);
+    expect(index.rows.map((row) => row.seq)).toEqual([1, 2, 3, 4]);
     expect([1, 2, 3, 4].map((seq) => index.rowOfSeq.get(seq))).toEqual([0, 1, 2, 3]);
   });
 
   it('collects names from changes state.name', () => {
     const entries = [
-      withAction(entry(1, 'action-start', null, 1), 'throw'),
-      entry(2, 'effect', 1, 1),
+      withAction(makeEntry(1, 'action-start', null, 1), 'throw'),
+      makeEntry(2, 'effect', 1, 1),
     ];
 
     // Add changes with names to the entries
