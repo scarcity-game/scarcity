@@ -61,10 +61,10 @@ describe('stainOf: a splat for a stain', () => {
 
   it('varies from stain to stain', () => {
     const looks = Array.from({ length: 20 }, (_, i) => stainOf(stain({ id: `entity:blood-${i}` }), manifest)!);
-    expect(new Set(looks.map((l) => l.frame)).size).toBeGreaterThan(1);
-    expect(new Set(looks.map((l) => l.turn)).size).toBeGreaterThan(10);
-    expect(new Set(looks.map((l) => l.colours.blood)).size).toBeGreaterThan(5);
-    expect(new Set(looks.map((l) => Math.sign(l.scaleY))).size).toBe(2);
+    expect(new Set(looks.map((look) => look.frame)).size).toBeGreaterThan(1);
+    expect(new Set(looks.map((look) => look.turn)).size).toBeGreaterThan(10);
+    expect(new Set(looks.map((look) => look.colours.blood)).size).toBeGreaterThan(5);
+    expect(new Set(looks.map((look) => Math.sign(look.scaleY))).size).toBe(2);
   });
 
   it('lies along a wall, flattened across it', () => {
