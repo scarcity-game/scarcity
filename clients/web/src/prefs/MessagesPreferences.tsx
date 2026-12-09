@@ -18,9 +18,9 @@ function MinLevel({ category, label }: { category: MessageCategory; label: strin
     <label className="pref-level">
       Minimum level
       <select value={level} onChange={(event) => setLevel(Number(event.target.value))}>
-        {levels.map((entry) => (
-          <option key={entry} value={entry}>
-            {entry}
+        {levels.map((option) => (
+          <option key={option} value={option}>
+            {option}
           </option>
         ))}
       </select>
@@ -125,9 +125,11 @@ export function MessagesPreferences() {
           <legend>{label}</legend>
           <MinLevel category={id} label={label} />
           <ul className="pref-types">
-            {MESSAGE_TYPES.filter((entry) => entry.category === id).map((entry) => (
-              <TypeRow key={entry.id} type={entry} />
-            ))}
+            {MESSAGE_TYPES.filter((messageType) => messageType.category === id).map(
+              (messageType) => (
+                <TypeRow key={messageType.id} type={messageType} />
+              ),
+            )}
           </ul>
         </fieldset>
       ))}
