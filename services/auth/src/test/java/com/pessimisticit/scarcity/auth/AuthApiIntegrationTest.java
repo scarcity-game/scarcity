@@ -245,7 +245,7 @@ class AuthApiIntegrationTest {
         HttpResponse<String> garbage = get("/api/auth/me", "Bearer not.a.jwt");
         assertProblem(garbage, 401);
         assertThat(garbage.headers().firstValue("WWW-Authenticate")).hasValueSatisfying(
-                statusCode -> assertThat(statusCode).contains("invalid_token"));
+                challenge -> assertThat(challenge).contains("invalid_token"));
 
         assertProblem(get("/api/auth/me", "Basic dXNlcjpwYXNz"), 401);
         assertProblem(get("/api/auth/me", "Bearer"), 401);
