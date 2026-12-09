@@ -686,9 +686,6 @@
     "id-denylist": {
       "count": 1
     },
-    "id-length": {
-      "count": 9
-    },
     "no-nested-ternary": {
       "count": 1
     }
