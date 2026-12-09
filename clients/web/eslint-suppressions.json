@@ -216,9 +216,6 @@
   "src/inspector/cellFacts.ts": {
     "id-length": {
       "count": 4
-    },
-    "no-nested-ternary": {
-      "count": 1
     }
   },
   "src/inspector/facts.test.ts": {
