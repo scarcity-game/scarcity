@@ -4,8 +4,9 @@ import { ApiError } from '../api/client.ts';
 /** The den counts by mob prototype, as the form's inputs hold them (text, so a field can be empty). */
 export type Counts = Record<string, string>;
 
-export const initialCounts = (mobs: Mob[]): Counts =>
-  Object.fromEntries(mobs.map((mob, i) => [mob.prototype, i === 0 ? '1' : '0']));
+export function initialCounts(mobs: Mob[]): Counts {
+  return Object.fromEntries(mobs.map((mob, i) => [mob.prototype, i === 0 ? '1' : '0']));
+}
 
 /** A whole number of 0 to `max`, else null. */
 export function parseCount(text: string, max: number): number | null {

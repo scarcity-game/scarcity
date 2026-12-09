@@ -663,9 +663,6 @@
     }
   },
   "src/views/newGameForm.ts": {
-    "func-style": {
-      "count": 1
-    },
     "id-length": {
       "count": 1
     }
