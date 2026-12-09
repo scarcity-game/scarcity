@@ -19,8 +19,13 @@ interface LogPanelProps {
   onSelectEntity?: (entityId: string) => void;
 }
 
-const tabId = (category: MessageCategory) => `messages-tab-${category}`;
-const panelId = (category: MessageCategory) => `messages-panel-${category}`;
+function tabId(category: MessageCategory): string {
+  return `messages-tab-${category}`;
+}
+
+function panelId(category: MessageCategory): string {
+  return `messages-panel-${category}`;
+}
 
 function Tabs(props: { active: MessageCategory; onChange: (category: MessageCategory) => void }) {
   const { active, onChange } = props;
