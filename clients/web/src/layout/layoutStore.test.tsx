@@ -3,9 +3,9 @@ import { describe, expect, it, vi } from 'vitest';
 import { DEFAULT_SIZES, STORAGE_KEY, loadSizes, useLayoutSizes } from './layoutStore.ts';
 
 function blockStorage() {
-  const blocked = () => {
+  function blocked(): never {
     throw new Error('blocked');
-  };
+  }
   vi.spyOn(Storage.prototype, 'getItem').mockImplementation(blocked);
   vi.spyOn(Storage.prototype, 'setItem').mockImplementation(blocked);
   vi.spyOn(Storage.prototype, 'removeItem').mockImplementation(blocked);
