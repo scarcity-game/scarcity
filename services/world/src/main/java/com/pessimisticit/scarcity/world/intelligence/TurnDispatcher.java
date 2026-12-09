@@ -60,10 +60,10 @@ class TurnDispatcher implements SmartLifecycle {
         this.polling = new AtomicBoolean();
         this.waiting = new AtomicReference<>(Map.of());
         for (String principal : intelligenceProperties.services().keySet()) {
-            Gauge.builder("world.turns.waiting", waiting, w -> turns(w.get(), principal))
+            Gauge.builder("world.turns.waiting", waiting, waitingRef -> turns(waitingRef.get(), principal))
                     .description("turns owed to an intelligence service").tag("principal", principal)
                     .register(meters);
-            Gauge.builder("world.turns.oldest", waiting, w -> oldestSeconds(w.get(), principal))
+            Gauge.builder("world.turns.oldest", waiting, waitingRef -> oldestSeconds(waitingRef.get(), principal))
                     .description("seconds the oldest turn owed to an intelligence service has waited")
                     .baseUnit("seconds").tag("principal", principal).register(meters);
         }
@@ -187,13 +187,13 @@ class TurnDispatcher implements SmartLifecycle {
                 .tag("principal", due.principal()).tag("outcome", outcome).register(meters).increment();
     }
 
-    private static double turns(Map<String, TurnOutbox.Waiting> w, String principal) {
-        TurnOutbox.Waiting of = w.get(principal);
+    private static double turns(Map<String, TurnOutbox.Waiting> waitingMap, String principal) {
+        TurnOutbox.Waiting of = waitingMap.get(principal);
         return of == null ? 0 : of.turns();
     }
 
-    private double oldestSeconds(Map<String, TurnOutbox.Waiting> w, String principal) {
-        TurnOutbox.Waiting of = w.get(principal);
+    private double oldestSeconds(Map<String, TurnOutbox.Waiting> waitingMap, String principal) {
+        TurnOutbox.Waiting of = waitingMap.get(principal);
         return of == null ? 0 : Duration.between(of.oldest(), clock.instant()).toMillis() / 1000.0;
     }
 }
