@@ -42,22 +42,22 @@ function textOf(value: unknown): string {
 
 /** A number without a unit (hp), or "—"; 4 significant figures, the exact number as the tooltip. */
 export function plainNumber(value: unknown): Shown {
-  const n = numberOf(value);
-  return n === null ? NOTHING : { value: formatNumber(n), title: exactNumber(n) };
+  const parsed = numberOf(value);
+  return parsed === null ? NOTHING : { value: formatNumber(parsed), title: exactNumber(parsed) };
 }
 
 /** A physical quantity in the unit that fits it, or "—" when the server didn't send one. */
 export function quantityOf(value: unknown, quantity: Quantity): Shown {
-  const n = numberOf(value);
-  return n === null
+  const parsed = numberOf(value);
+  return parsed === null
     ? NOTHING
-    : { value: formatQuantity(n, quantity), title: exactQuantity(n, quantity) };
+    : { value: formatQuantity(parsed, quantity), title: exactQuantity(parsed, quantity) };
 }
 
 /** The diameter (2 × radius, `docs/resources.md`). */
 export function diameterOf(radius: unknown): Shown {
-  const r = numberOf(radius);
-  return r === null ? NOTHING : quantityOf(2 * r, 'length');
+  const radiusValue = numberOf(radius);
+  return radiusValue === null ? NOTHING : quantityOf(2 * radiusValue, 'length');
 }
 
 /** Whether others can overlap it. `overlap` is always written; absent reads as false. */
@@ -67,9 +67,9 @@ export function collisionOf(overlap: unknown): string {
 
 /** A position, scaled like a length. */
 export function positionOf(position: unknown): Shown {
-  const p = position as { x?: unknown; y?: unknown } | undefined;
-  const x = numberOf(p?.x);
-  const y = numberOf(p?.y);
+  const point = position as { x?: unknown; y?: unknown } | undefined;
+  const x = numberOf(point?.x);
+  const y = numberOf(point?.y);
   return x === null || y === null ? NOTHING : { value: formatPoint(x, y), title: exactPoint(x, y) };
 }
 
@@ -89,7 +89,7 @@ export function controllerOf(entity: Resource): string {
 export function actionOf(entity: Resource): Shown {
   const action = entity.actionInProgress as Record<string, unknown> | undefined;
   if (!action || typeof action !== 'object') return { value: 'idle' };
-  function textWith(json: (value: unknown) => string, time: (n: number) => string): string {
+  function textWith(json: (value: unknown) => string, time: (seconds: number) => string): string {
     const actionParam = action;
     if (!actionParam) return '';
     const params = actionParam.params === undefined ? '' : ` ${json(actionParam.params)}`;
@@ -98,8 +98,8 @@ export function actionOf(entity: Resource): Shown {
     const span = start === null || end === null ? '' : `, game time ${time(start)} to ${time(end)}`;
     return `${textOf(actionParam.type)}${params}${span}`;
   }
-  const value = textWith(compactJson, (n) => formatQuantity(n, 'time'));
-  const exact = textWith(exactJson, (n) => exactQuantity(n, 'time'));
+  const value = textWith(compactJson, (seconds) => formatQuantity(seconds, 'time'));
+  const exact = textWith(exactJson, (seconds) => exactQuantity(seconds, 'time'));
   return exact === value ? { value } : { value, title: exact };
 }
 
@@ -125,12 +125,12 @@ export function polygonFacts(entity: Resource, cells?: CellLookup): Fact[] {
 }
 
 function sizeFact(width: number, height: number): Fact {
-  const w = quantityOf(width, 'length');
-  const h = quantityOf(height, 'length');
+  const shownWidth = quantityOf(width, 'length');
+  const shownHeight = quantityOf(height, 'length');
   return {
     label: 'size',
-    value: `${w.value} × ${h.value} (bounding box)`,
-    title: `${w.title} × ${h.title}`,
+    value: `${shownWidth.value} × ${shownHeight.value} (bounding box)`,
+    title: `${shownWidth.title} × ${shownHeight.title}`,
   };
 }
 
