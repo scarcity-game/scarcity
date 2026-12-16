@@ -23,7 +23,7 @@ export function useFollowing(where: Where): Following {
   const [framing, setFraming] = useState(0);
   const follow = useCallback((id: string) => {
     setFollowedId(id);
-    setFraming((n) => n + 1);
+    setFraming((count) => count + 1);
   }, []);
   const stop = useCallback(() => setFollowedId(null), []);
   useFollowAcross({ ...where, followedId, onLost: stop });
@@ -34,7 +34,7 @@ function touches(entry: LogEntry, entityId: string): boolean {
   return (
     entry.resource === entityId ||
     entry.loggedEffect?.params?.entity === entityId ||
-    entry.changes.some((c) => c.id === entityId)
+    entry.changes.some((change) => change.id === entityId)
   );
 }
 
@@ -100,7 +100,7 @@ export function useFollowAcross(props: FollowAcross): void {
   const gone = followedId !== null && !here && seenKey === key;
   const toArea = gone
     ? departedTo(
-        logEntries.filter((e) => e.area === areaId),
+        logEntries.filter((entry) => entry.area === areaId),
         followedId,
       )
     : undefined;
