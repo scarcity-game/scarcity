@@ -83,9 +83,9 @@ final class Clearance {
     static double toSegment(Position position, Position start, Position end) {
         double ex = end.x() - start.x();
         double ey = end.y() - start.y();
-        double s = Math.clamp(((position.x() - start.x()) * ex + (position.y() - start.y()) * ey) / (ex * ex + ey * ey), 0.0, 1.0);
-        double dx = position.x() - start.x() - s * ex;
-        double dy = position.y() - start.y() - s * ey;
+        double fraction = Math.clamp(((position.x() - start.x()) * ex + (position.y() - start.y()) * ey) / (ex * ex + ey * ey), 0.0, 1.0);
+        double dx = position.x() - start.x() - fraction * ex;
+        double dy = position.y() - start.y() - fraction * ey;
         return Math.sqrt(dx * dx + dy * dy);
     }
 }
