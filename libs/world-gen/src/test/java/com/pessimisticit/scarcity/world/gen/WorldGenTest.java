@@ -70,16 +70,16 @@ class WorldGenTest {
             for (double y = 0.05; y < 17.6; y += 0.1) {
                 Position point = new Position(x, y);
                 List<List<Position>> near = open.near(point, NEAR);
-                if (near.stream().anyMatch(c -> inside(point, c)) || near.stream().noneMatch(c -> distance(point, c) < NEAR)) {
+                if (near.stream().anyMatch(cell -> inside(point, cell)) || near.stream().noneMatch(cell -> distance(point, cell) < NEAR)) {
                     continue;
                 }
-                assertThat(walls.near(point, 0.0)).as("%s is covered", point).anyMatch(w -> inside(point, w));
+                assertThat(walls.near(point, 0.0)).as("%s is covered", point).anyMatch(wall -> inside(point, wall));
             }
         }
         // And no open cell is under a wall.
         for (List<Position> cell : layout.openCells()) {
             Position middle = centre(cell);
-            assertThat(layout.walls()).noneMatch(w -> inside(middle, w.polygon()));
+            assertThat(layout.walls()).noneMatch(wall -> inside(middle, wall.polygon()));
         }
     }
 
@@ -105,7 +105,7 @@ class WorldGenTest {
             assertThat(wall.polygon()).hasSize(4);
             assertThat(wall.polygon().get(2).x() - wall.polygon().get(0).x()).isCloseTo(cell, within(1e-9));
             assertThat(wall.polygon().get(2).y() - wall.polygon().get(0).y()).isCloseTo(cell, within(1e-9));
-            assertThat(layout.openCells()).anyMatch(c -> c.stream().anyMatch(wall.polygon()::contains));
+            assertThat(layout.openCells()).anyMatch(openCell -> openCell.stream().anyMatch(wall.polygon()::contains));
         }
         // #186: a level is one batch when it is made, a reload for subscribers; keep it bounded.
         assertThat(layout.walls()).hasSizeBetween(10, 400);
@@ -133,14 +133,14 @@ class WorldGenTest {
         return new Position(x / polygon.size(), y / polygon.size());
     }
 
-    /** The distance from {@code p} to an axis-aligned rectangle; 0 inside it. */
-    private static double distance(Position p, List<Position> rectangle) {
+    /** The distance from {@code position} to an axis-aligned rectangle; 0 inside it. */
+    private static double distance(Position position, List<Position> rectangle) {
         double x0 = rectangle.stream().mapToDouble(Position::x).min().orElseThrow();
         double x1 = rectangle.stream().mapToDouble(Position::x).max().orElseThrow();
         double y0 = rectangle.stream().mapToDouble(Position::y).min().orElseThrow();
         double y1 = rectangle.stream().mapToDouble(Position::y).max().orElseThrow();
-        double dx = Math.max(Math.max(x0 - p.x(), 0.0), p.x() - x1);
-        double dy = Math.max(Math.max(y0 - p.y(), 0.0), p.y() - y1);
+        double dx = Math.max(Math.max(x0 - position.x(), 0.0), position.x() - x1);
+        double dy = Math.max(Math.max(y0 - position.y(), 0.0), position.y() - y1);
         return Math.hypot(dx, dy);
     }
 }
