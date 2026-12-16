@@ -9,14 +9,14 @@ class BackOffTest {
 
     @Test
     void doublesUpToTheMaxAndResets() {
-        BackOff b = new BackOff(Duration.ofSeconds(1), Duration.ofSeconds(30), () -> 0.999_999_999_9);
+        BackOff backOff = new BackOff(Duration.ofSeconds(1), Duration.ofSeconds(30), () -> 0.999_999_999_9);
         long[] seconds = new long[7];
         for (int i = 0; i < seconds.length; i++) {
-            seconds[i] = Math.round(b.next().toMillis() / 1000.0);
+            seconds[i] = Math.round(backOff.next().toMillis() / 1000.0);
         }
         assertThat(seconds).containsExactly(1, 2, 4, 8, 16, 30, 30);
-        b.reset();
-        assertThat(Math.round(b.next().toMillis() / 1000.0)).isEqualTo(1);
+        backOff.reset();
+        assertThat(Math.round(backOff.next().toMillis() / 1000.0)).isEqualTo(1);
     }
 
     @Test
