@@ -50,7 +50,7 @@ final class VoronoiVertices {
         for (int i = 0; i < clipped.size(); i++) {
             for (VoronoiCells.Corner corner : clipped.get(i)) {
                 List<Integer> key = key(i, corner);
-                Position at = placed.computeIfAbsent(key, keyList -> place(keyList, width, height, sites));
+                Position at = placed.computeIfAbsent(key, vertexKey -> place(vertexKey, width, height, sites));
                 if (at.distanceTo(corner.at()) > AGREE) {
                     throw new IllegalStateException("voronoi: vertex " + key + " computed at " + at
                             + ", clipped at " + corner.at());
@@ -122,7 +122,8 @@ final class VoronoiVertices {
         double d = 2.0 * (secondDx * thirdDy - secondDy * thirdDx);
         double secondSq = secondDx * secondDx + secondDy * secondDy;
         double thirdSq = thirdDx * thirdDx + thirdDy * thirdDy;
-        return new Position(first.x() + (thirdDy * secondSq - secondDy * thirdSq) / d, first.y() + (secondDx * thirdSq - thirdDx * secondSq) / d);
+        return new Position(first.x() + (thirdDy * secondSq - secondDy * thirdSq) / d,
+                first.y() + (secondDx * thirdSq - thirdDx * secondSq) / d);
     }
 
     /** Where the bisector of {@code first} and {@code second} meets a side: that side's coordinate is exact. */
@@ -151,7 +152,9 @@ final class VoronoiVertices {
      */
     private static Map<Position, Position> merge(Collection<Position> positions) {
         List<Position> sorted = positions.stream().distinct()
-                .sorted((first, second) -> first.x() != second.x() ? Double.compare(first.x(), second.x()) : Double.compare(first.y(), second.y()))
+                .sorted((first, second) -> first.x() != second.x()
+                        ? Double.compare(first.x(), second.x())
+                        : Double.compare(first.y(), second.y()))
                 .toList();
         int[] parent = new int[sorted.size()];
         for (int i = 0; i < parent.length; i++) {
