@@ -43,11 +43,11 @@ class BoxClipTest {
 
     @Test
     void twoCellsSharingAnEdgeThatCrossesASideGetTheIdenticalPoint() {
-        // The shared edge runs from p (outside) to q (inside); each cell lists it in the opposite direction.
-        Position pointOne = new Position(-0.3, 0.1);
-        Position pointTwo = new Position(0.7, 0.9);
-        List<Position> left = List.of(pointOne, pointTwo, new Position(-1.0, 1.0));
-        List<Position> right = List.of(pointTwo, pointOne, new Position(2.0, -5.0));
+        // The shared edge runs from outsidePoint to insidePoint; each cell lists it in the opposite direction.
+        Position outsidePoint = new Position(-0.3, 0.1);
+        Position insidePoint = new Position(0.7, 0.9);
+        List<Position> left = List.of(outsidePoint, insidePoint, new Position(-1.0, 1.0));
+        List<Position> right = List.of(insidePoint, outsidePoint, new Position(2.0, -5.0));
         Position fromLeft = onSideBetween(BoxClip.toBox(left, 4, 3), 0.1, 0.9);
         Position fromRight = onSideBetween(BoxClip.toBox(right, 4, 3), 0.1, 0.9);
         assertThat(fromLeft).isEqualTo(fromRight);
