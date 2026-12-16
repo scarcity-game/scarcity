@@ -150,7 +150,7 @@ final class Rounding {
     }
 
     private static double normal(double angle) {
-        double result = angle % (2 * Math.PI);
-        return result < 0 ? result + 2 * Math.PI : result;
+        double remainder = angle % (2 * Math.PI);
+        return remainder < 0 ? remainder + 2 * Math.PI : result;
     }
 }
