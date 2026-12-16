@@ -186,7 +186,7 @@ describe('privacy', () => {
     recordRouteChange('/*', 'route-key-1');
 
     const spans = await finishedSpans(4);
-    const exported = JSON.stringify(spans.map(describeSpan));
+    const exported = JSON.stringify(spans.map((span) => describeSpan(span)));
     for (const secret of [PASSWORD, TOKEN, 'secret-payload', 'Bearer', ALICE.username, ALICE.id, QUERY_SECRET, 'next=', '?', '#']) {
       expect(exported).not.toContain(secret);
     }
@@ -271,7 +271,7 @@ function emit(name: string, url: string) {
       ['resourceFetch', `${ORIGIN}/api/users/*`],
       ['resourceFetch', 'https://cdn.example.com'],
     ]);
-    expect(JSON.stringify(spans.map(describeSpan))).not.toMatch(/alice|6f1c2a9e|token|next/);
+    expect(JSON.stringify(spans.map((span) => describeSpan(span)))).not.toMatch(/alice|6f1c2a9e|token|next/);
   });
 
   it('cuts url.full of fetch spans to /api/<service>/*', async () => {

@@ -465,9 +465,6 @@
   "src/tracing/sdk.test.ts": {
     "id-length": {
       "count": 3
-    },
-    "unicorn/no-array-callback-reference": {
-      "count": 2
     }
   },
   "src/tracing/sdk.ts": {
