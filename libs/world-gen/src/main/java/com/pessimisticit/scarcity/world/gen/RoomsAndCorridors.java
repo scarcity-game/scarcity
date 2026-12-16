@@ -190,6 +190,7 @@ public final class RoomsAndCorridors implements Generator {
         }
         return null;
     }
+
     /** The cells of the box [x0, x1] x [y0, y1], or null when it has no cell all of whose neighbours are in it. */
     static Room room(CellGraph graph, double x0, double y0, double x1, double y1) {
         BitSet in = new BitSet(graph.size());
@@ -219,6 +220,7 @@ public final class RoomsAndCorridors implements Generator {
         }
         return centre;
     }
+
     /** Whether the room's cells are open already or next to an open cell. */
     private static boolean touches(CellGraph graph, Room room, BitSet open) {
         for (int c : room.cells()) {
