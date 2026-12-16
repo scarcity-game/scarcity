@@ -157,7 +157,7 @@ public class TurnSocket implements SmartLifecycle {
         rotation = timer.schedule(() -> rotate(expiring), nanos, TimeUnit.NANOSECONDS);
     }
 
-    /** Heard from {@code heard}'s WebSocket: the silence watchdog starts again. */
+    /** Heard from the socket of {@code heard}: the silence watchdog starts again. */
     private synchronized void resetSilence(Connection heard, WebSocket ws) {
         if (heard.silence != null) {
             heard.silence.cancel(false);
@@ -167,7 +167,7 @@ public class TurnSocket implements SmartLifecycle {
         }
         heard.silence = timer.schedule(() -> {
             if (live(heard)) {
-                LOG.warn("nothing from subscriptions for {}; dropping the heard", controllerProperties.silence());
+                LOG.warn("nothing from subscriptions for {}; dropping the socket", controllerProperties.silence());
                 ws.abort();
                 heard.lost(null);
             }
