@@ -11,7 +11,7 @@ function pointsText(cell: Resource): string | null {
   const polygon = polygonOf(cell);
   if (!polygon) return null;
   return polygon
-    .map(toSvg)
+    .map((point) => toSvg(point))
     .map(({ x, y }) => `${x},${y}`)
     .join(' ');
 }
