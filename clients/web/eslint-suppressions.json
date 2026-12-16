@@ -70,9 +70,6 @@
     }
   },
   "src/components/RoomSvg.tsx": {
-    "id-length": {
-      "count": 16
-    },
     "no-restricted-syntax": {
       "count": 1
     }
