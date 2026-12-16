@@ -59,3 +59,22 @@ tests (so lint, enforcer and surefire resolve) plus `libs/world-model`'s tests
 (which resolve surefire's JUnit provider). The test jobs only restore that
 cache and never save one, so a job that needs less can't leave a partial cache
 behind (#244).
+
+## Base images
+Nothing in CI pulls from Docker Hub: it refuses GitHub's runners at times
+(`failed to fetch oauth token`), which failed every image build and every
+Testcontainers test at once.
+- **Official images** (maven, eclipse-temurin, node, postgres) come from
+  Docker's own mirror on ECR Public, `public.ecr.aws/docker/library/<name>`,
+  and nginx's from `public.ecr.aws/nginx/`. Dockerfiles and the acceptance
+  stack name them in full. Testcontainers keeps `postgres:18.6` in code; CI
+  sets `TESTCONTAINERS_HUB_IMAGE_NAME_PREFIX` to the mirror and turns Ryuk off
+  (`.github/workflows/ci.yaml`).
+- **Images only on Docker Hub** (BuildKit, for `setup-buildx-action`) are
+  copied to `ghcr.io/scarcity-game/mirror/<name>` by
+  `.github/workflows/mirror-images.yaml`, weekly and whenever its list
+  changes. The packages are private: a job that pulls one logs in to GHCR
+  with `packages: read`.
+
+A new base image is an official image from ECR Public, or a line in the
+mirror workflow's `IMAGES`.

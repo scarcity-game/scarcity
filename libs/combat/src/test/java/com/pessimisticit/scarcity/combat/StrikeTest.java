@@ -77,12 +77,12 @@ class StrikeTest {
 
     private static Optional<EffectEntry> effect(AdvanceResult result, String type) {
         return result.log().stream().filter(EffectEntry.class::isInstance).map(EffectEntry.class::cast)
-                .filter(e -> e.loggedEffect().type().equals(type)).findFirst();
+                .filter(entry -> entry.loggedEffect().type().equals(type)).findFirst();
     }
 
     private static ActionStartEntry strikeStart(AdvanceResult result) {
         return result.log().stream().filter(ActionStartEntry.class::isInstance).map(ActionStartEntry.class::cast)
-                .filter(e -> STRIKER.equals(e.resource()) && e.actionInProgress().type().equals(Strike.NAME))
+                .filter(entry -> STRIKER.equals(entry.resource()) && entry.actionInProgress().type().equals(Strike.NAME))
                 .findFirst().orElseThrow();
     }
 

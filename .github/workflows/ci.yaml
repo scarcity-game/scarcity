@@ -13,6 +13,16 @@ permissions:
   contents: read
   actions: read   # plan: find the last successful run on main
 
+# CI never pulls from Docker Hub, which refuses GitHub's runners at times
+# (config/docker/README.md, "Base images"). Testcontainers takes the official
+# images (postgres) from Docker's mirror on ECR Public; Ryuk, its reaper, is
+# only on Docker Hub and is off: a runner is thrown away after its job anyway.
+# BuildKit's image comes from our GHCR mirror (mirror-images.yaml).
+env:
+  TESTCONTAINERS_HUB_IMAGE_NAME_PREFIX: public.ecr.aws/docker/library/
+  TESTCONTAINERS_RYUK_DISABLED: 'true'
+  BUILDKIT_IMAGE: ghcr.io/scarcity-game/mirror/moby/buildkit:buildx-stable-1
+
 jobs:
   # Works out which modules changed and turns modules.yaml into job matrices.
   #   main: changed since the last successful run of this workflow on main, i.e.
@@ -94,9 +104,19 @@ jobs:
       ${{ contains(needs.plan.outputs.deployables, '"toolchain":"java"')
           || contains(needs.plan.outputs.modules, '"name":"web-acceptance-tests"') }}
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read   # the BuildKit image (GHCR mirror)
     steps:
       - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
       - uses: docker/setup-buildx-action@v3
+        with:
+          driver-opts: image=${{ env.BUILDKIT_IMAGE }}
       - uses: docker/build-push-action@v6
         with:
           context: .
@@ -155,6 +175,9 @@ jobs:
     needs: [plan, deps, maven-cache]
     if: ${{ !cancelled() && needs.plan.outputs.modules != '[]' }}
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read   # the acceptance tests' BuildKit image (GHCR mirror)
     strategy:
       fail-fast: false
       matrix:
@@ -183,7 +206,15 @@ jobs:
       # and the Actions runtime token let compose use the GitHub Actions cache
       # (clients/web-acceptance-tests/stack/compose.cache-gha.yaml).
       - if: matrix.module.name == 'web-acceptance-tests'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - if: matrix.module.name == 'web-acceptance-tests'
         uses: docker/setup-buildx-action@v3
+        with:
+          driver-opts: image=${{ env.BUILDKIT_IMAGE }}
       - if: matrix.module.name == 'web-acceptance-tests'
         uses: crazy-max/ghaction-github-runtime@v3
       - name: test
@@ -218,13 +249,15 @@ jobs:
     name: image ${{ matrix.module.name }}
     steps:
       - uses: actions/checkout@v4
-      - uses: docker/setup-buildx-action@v3
-      - if: github.event_name == 'push'
-        uses: docker/login-action@v3
+      # Before buildx: it pulls the BuildKit image from the GHCR mirror.
+      - uses: docker/login-action@v3
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/setup-buildx-action@v3
+        with:
+          driver-opts: image=${{ env.BUILDKIT_IMAGE }}
       - uses: docker/build-push-action@v6
         with:
           context: ${{ matrix.module.context }}

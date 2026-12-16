@@ -3,7 +3,7 @@
 #   docker build -f services/auth/Dockerfile -t scarcity-auth .
 
 # >>> maven-deps: the shared dependency stage (config/docker/README.md). Source: config/docker/maven-deps.Dockerfile
-FROM maven:3.9-eclipse-temurin-25 AS deps
+FROM public.ecr.aws/docker/library/maven:3.9-eclipse-temurin-25 AS deps
 WORKDIR /src
 COPY pom.xml ./
 COPY libs/observability/pom.xml libs/observability/
@@ -37,7 +37,7 @@ COPY libs/observability/src libs/observability/src
 COPY services/auth/src services/auth/src
 RUN mvn -B -ntp -q -pl services/auth -am package -DskipTests
 
-FROM eclipse-temurin:25-jre
+FROM public.ecr.aws/docker/library/eclipse-temurin:25-jre
 RUN groupadd --system --gid 10001 scarcity \
  && useradd --system --uid 10001 --gid 10001 --no-create-home --shell /usr/sbin/nologin scarcity
 WORKDIR /app

@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 # >>> maven-deps: the shared dependency stage (config/docker/README.md). Source: config/docker/maven-deps.Dockerfile
-FROM maven:3.9-eclipse-temurin-25 AS deps
+FROM public.ecr.aws/docker/library/maven:3.9-eclipse-temurin-25 AS deps
 WORKDIR /src
 COPY pom.xml ./
 COPY libs/observability/pom.xml libs/observability/
