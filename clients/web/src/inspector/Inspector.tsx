@@ -8,7 +8,7 @@ export function parentOf(
   id: string,
   resources: ReadonlyMap<string, Resource>,
 ): Resource | undefined {
-  for (const r of resources.values()) if (r.children.includes(id)) return r;
+  for (const resource of resources.values()) if (resource.children.includes(id)) return resource;
   return undefined;
 }
 
