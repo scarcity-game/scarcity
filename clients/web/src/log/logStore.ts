@@ -30,7 +30,7 @@ export class LogStore {
   private gen = 0;
   private timer: ReturnType<typeof setTimeout> | null = null;
   private controller: AbortController | null = null;
-  private listeners = new Set<() => void>();
+  private readonly listeners = new Set<() => void>();
   private readonly pollMs: number;
   private readonly pageSize: number;
   private readonly max: number;
