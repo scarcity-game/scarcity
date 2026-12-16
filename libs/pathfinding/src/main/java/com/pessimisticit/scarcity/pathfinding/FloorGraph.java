@@ -115,16 +115,16 @@ final class FloorGraph {
     }
 
     /** 0 inside the convex counter-clockwise {@code polygon} or on its edge, else the distance to it. */
-    static double distance(List<Position> polygon, Position point) {
+    static double distance(List<Position> polygon, Position position) {
         boolean inside = true;
         double best = Double.POSITIVE_INFINITY;
         for (int k = 0; k < polygon.size(); k++) {
             Position start = polygon.get(k);
             Position end = polygon.get((k + 1) % polygon.size());
-            if (Geometry.cross(start, end, point) < 0.0) {
+            if (Geometry.cross(start, end, position) < 0.0) {
                 inside = false;
             }
-            best = Math.min(best, Geometry.segmentDistance(start, end, point));
+            best = Math.min(best, Geometry.segmentDistance(start, end, position));
         }
         return inside ? 0.0 : best;
     }
