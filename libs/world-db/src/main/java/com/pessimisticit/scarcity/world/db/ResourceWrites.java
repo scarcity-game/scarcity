@@ -123,15 +123,15 @@ snapshot.items().values().forEach(items -> items.forEach(i -> before.put(i.id(),
      * An entity whose items changed: its items and, for a changed one, its state, with one bump. A new
      * one was inserted with the area at version 1, and this makes it the version the engine chose.
      */
-    private Change holder(Write w, Held holding, Map<String, Resource> before) {
+    private Change holder(Write w, Held held, Map<String, Resource> before) {
         Resource state = w.op() == Write.Op.CHANGED ? w.resource() : null;
-        ChildrenWrite cw = resourceStore.applyChildren(w.id(), holding.creates(), holding.deletes(), state);
+        ChildrenWrite cw = resourceStore.applyChildren(w.id(), held.creates(), held.deletes(), state);
         expect(w.id(), w.version(), cw.parentVersion());
-        List<String> added = holding.creates().stream().map(Resource::id).toList();
+        List<String> added = held.creates().stream().map(Resource::id).toList();
         if (w.op() == Write.Op.CREATED) {
             return Change.created(w.id(), ResourceKind.ENTITY, w.version());
         }
-        return Change.update(old(w, before), w.resource().withVersion(cw.parentVersion()), added, holding.deletes());
+        return Change.update(old(w, before), w.resource().withVersion(cw.parentVersion()), added, held.deletes());
     }
 
     /**
