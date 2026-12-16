@@ -34,8 +34,8 @@ function useFetchedPages(gameId: string, filter: Filter, wanted: number) {
     const activeOnly = filter === 'active';
     listGameAreas(authRequest, gameId, { activeOnly, page: wanted - 1, signal: controller.signal })
       .then((page) => {
-        setLoaded((b) => ({
-          areas: wanted === 1 ? page.items : [...b.areas, ...page.items],
+        setLoaded((previous) => ({
+          areas: wanted === 1 ? page.items : [...previous.areas, ...page.items],
           total: page.total,
           loading: false,
           error: null,
@@ -43,7 +43,7 @@ function useFetchedPages(gameId: string, filter: Filter, wanted: number) {
       })
       .catch((err: unknown) => {
         if (!isAbortError(err))
-          setLoaded((b) => ({ ...b, loading: false, error: errorMessage(err) }));
+          setLoaded((previous) => ({ ...previous, loading: false, error: errorMessage(err) }));
       });
     return () => controller.abort();
   }, [authRequest, gameId, filter, wanted]);
@@ -61,8 +61,8 @@ function useAreaPages(gameId: string, filter: Filter): AreaPages {
     setLoaded({ areas: [], total: 0, loading: true, error: null });
   }
   const loadMore = useCallback(() => {
-    setLoaded((b) => ({ ...b, loading: true }));
-    setWanted((n) => n + 1);
+    setLoaded((previous) => ({ ...previous, loading: true }));
+    setWanted((pages) => pages + 1);
   }, [setLoaded]);
   return { ...loaded, loadMore };
 }
@@ -70,9 +70,9 @@ function useAreaPages(gameId: string, filter: Filter): AreaPages {
 function activeText(area: ListedResource): string | null {
   const active = area.activeEntity as Record<string, unknown>;
   if (!active || typeof active !== 'object') return null;
-  const c = active.controller as Record<string, unknown> | undefined;
-  const who = c
-    ? `${String(c.kind)} ${String(c.principal ?? c.sub ?? '')}`.trim()
+  const controller = active.controller as Record<string, unknown> | undefined;
+  const who = controller
+    ? `${String(controller.kind)} ${String(controller.principal ?? controller.sub ?? '')}`.trim()
     : 'no controller';
   return `${String(active.entity)} (${who})`;
 }
@@ -80,8 +80,8 @@ function activeText(area: ListedResource): string | null {
 // A listed area has counts in place of `children` (docs/resources.md,
 // "Generic resource API").
 function entityCount(area: ListedResource): string {
-  const n = area.childCounts?.entity ?? 0;
-  return `${n} ${n === 1 ? 'entity' : 'entities'}`;
+  const count = area.childCounts?.entity ?? 0;
+  return `${count} ${count === 1 ? 'entity' : 'entities'}`;
 }
 
 function AreaFacts({ area }: { area: ListedResource }) {
@@ -90,7 +90,7 @@ function AreaFacts({ area }: { area: ListedResource }) {
     typeof area.depth === 'number' ? `depth ${area.depth}` : null,
     typeof area.time === 'number' ? `time ${formatQuantity(area.time, 'time')}` : null,
     entityCount(area),
-  ].filter((f) => f !== null);
+  ].filter((fact) => fact !== null);
   return (
     <>
       <span
@@ -116,7 +116,7 @@ function AreaRows({ gameId, areas }: { gameId: string; areas: ListedResource[] }
   );
 }
 
-function FilterChoice({ filter, onChange }: { filter: Filter; onChange: (f: Filter) => void }) {
+function FilterChoice({ filter, onChange }: { filter: Filter; onChange: (chosen: Filter) => void }) {
   return (
     <fieldset className="area-filter">
       <legend>Show</legend>
@@ -203,8 +203,8 @@ export function AreaListPanel({
   const shown = search.get('show');
   const filter: Filter = shown === 'all' || shown === 'active' ? shown : defaultFilter;
   const pages = useAreaPages(gameId, filter);
-  function choose(f: Filter) {
-    setSearch({ show: f }, { replace: true });
+  function choose(chosen: Filter) {
+    setSearch({ show: chosen }, { replace: true });
   }
   return (
     <>
