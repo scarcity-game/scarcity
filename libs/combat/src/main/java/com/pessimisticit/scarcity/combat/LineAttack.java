@@ -1,10 +1,17 @@
-package com.pessimisticit.scarcity.world.model.rules;
+package com.pessimisticit.scarcity.combat;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.pessimisticit.scarcity.world.model.Check;
 import com.pessimisticit.scarcity.world.model.Draws;
 import com.pessimisticit.scarcity.world.model.Position;
+import com.pessimisticit.scarcity.world.model.rules.AreaView;
+import com.pessimisticit.scarcity.world.model.rules.Break;
+import com.pessimisticit.scarcity.world.model.rules.Effect;
+import com.pessimisticit.scarcity.world.model.rules.EffectContext;
+import com.pessimisticit.scarcity.world.model.rules.LogTag;
+import com.pessimisticit.scarcity.world.model.rules.MessageType;
+import com.pessimisticit.scarcity.world.model.rules.RayCast;
 
 /**
  * {@code line-attack}: aims from {@code from} at the point {@code at}, adds

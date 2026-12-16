@@ -5,9 +5,9 @@ import static com.pessimisticit.scarcity.world.engine.Room.PILLAR;
 import static com.pessimisticit.scarcity.world.engine.Room.RAT;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.pessimisticit.scarcity.combat.Combat;
 import com.pessimisticit.scarcity.world.model.ActionInProgress;
 import com.pessimisticit.scarcity.world.model.Timing;
-import com.pessimisticit.scarcity.world.model.rules.Catalogue;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
@@ -28,7 +28,7 @@ class LogEntryTest {
         Intent intent = new Intent(ORBITER, Room.waitFor(2.0), Room.ORBITAL, null,
                 Room.object("{\"draw\":{\"u\":0.42},\"note\":\"not checked\"}"));
         AdvanceResult advanceResult = Engine.advance(example().snapshot(), intent, new ScriptedRandom(), 20,
-                Catalogue.standard());
+                Combat.standard());
 
         assertThat(advanceResult.log().getFirst().bodyJson()).isEqualTo(Room.object("""
                 {"category":"game","type":"intent","level":4,
@@ -41,7 +41,7 @@ class LogEntryTest {
     @Test
     void everyEntryOfAThrowHasItsRulesTag() {
         AdvanceResult advanceResult = Engine.advance(example().snapshot(), Room.intent(Room.throwAt(5.0, 4.0, 0.1)),
-                new ScriptedRandom().normal(0.0, 0.0, 0.4).uniform(0.1), 20, Catalogue.standard());
+                new ScriptedRandom().normal(0.0, 0.0, 0.4).uniform(0.1), 20, Combat.standard());
 
         assertThat(advanceResult.log()).extracting(logEntry -> logEntry.kind().wire() + " " + logEntry.logTag().type().wire() + " " + logEntry.logTag().level())
                 .containsExactly(
@@ -62,7 +62,7 @@ class LogEntryTest {
     @Test
     void effectAndActionBodiesHaveTheirDrawsResultsAndChanges() {
         AdvanceResult advanceResult = Engine.advance(example().snapshot(), Room.intent(Room.throwAt(5.0, 4.0, 0.1)),
-                new ScriptedRandom().normal(0.0, 0.0, 0.4).uniform(0.1), 20, Catalogue.standard());
+                new ScriptedRandom().normal(0.0, 0.0, 0.4).uniform(0.1), 20, Combat.standard());
 
         LogEntry damage = advanceResult.log().get(3);
         assertThat(Room.object(damage.bodyJson().toString())).isEqualTo(Room.object("""

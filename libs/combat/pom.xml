@@ -13,7 +13,7 @@
 
   <artifactId>combat</artifactId>
   <name>combat</name>
-  <description>The fighting rules (strike, its hit and damage draws), added to the catalogue. Pure Java: world-model only.</description>
+  <description>The fighting rules (strike, throw, damage and their draws), added to the catalogue. Pure Java: world-model only.</description>
 
   <dependencies>
     <dependency>
@@ -22,11 +22,12 @@
       <version>${project.version}</version>
     </dependency>
 
-    <!-- The engine, to run strikes end to end in tests (pure, like this lib). -->
+    <!-- world-model's rule test helpers: FakeContext, TestArea, ScriptedRandom. -->
     <dependency>
       <groupId>com.pessimistic-it.scarcity</groupId>
-      <artifactId>world-engine</artifactId>
+      <artifactId>world-model</artifactId>
       <version>${project.version}</version>
+      <type>test-jar</type>
       <scope>test</scope>
     </dependency>
     <dependency>

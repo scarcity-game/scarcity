@@ -3,6 +3,7 @@ package com.pessimisticit.scarcity.world.db;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.pessimisticit.scarcity.combat.Combat;
 import com.pessimisticit.scarcity.resourcemodel.ChangeBatch;
 import com.pessimisticit.scarcity.resourcemodel.ChangeBatch.Change;
 import com.pessimisticit.scarcity.world.engine.AdvanceResult;
@@ -14,7 +15,6 @@ import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.Resource;
 import com.pessimisticit.scarcity.world.model.ResourceKind;
 import com.pessimisticit.scarcity.world.model.WorldJson;
-import com.pessimisticit.scarcity.world.model.rules.Catalogue;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -195,7 +195,7 @@ class CommitTest extends DbTest {
             AreaHead head = areaLock.begin(room.area, T0);
             AreaSnapshot snapshot = areaRepository.load(room.area);
             AdvanceResult advanceResult = Engine.advance(snapshot, room.throwAtPillar(), Room.hitAndBreak(), head.nextSeq(),
-                    Catalogue.standard());
+                    Combat.standard());
             areaRepository.commit(head, snapshot, advanceResult, TRACEPARENT);
             throw new IllegalStateException("the caller fails after the commit");
         })).hasMessage("the caller fails after the commit");
@@ -218,7 +218,7 @@ class CommitTest extends DbTest {
             AreaHead head = areaLock.begin(room.area, T0);
             AreaSnapshot snapshot = areaRepository.load(room.area);
             AdvanceResult advanceResult = Engine.advance(snapshot, room.waitFor(1.0), new ScriptedRandom(), head.nextSeq(),
-                    Catalogue.standard());
+                    Combat.standard());
             resourceStore.update(resourceStore.get(room.rat).orElseThrow());
             areaRepository.commit(head, snapshot, advanceResult, TRACEPARENT);
         })).isInstanceOf(IllegalStateException.class)
@@ -232,7 +232,7 @@ class CommitTest extends DbTest {
             AreaHead head = areaLock.begin(room.area, T0);
             AreaSnapshot snapshot = areaRepository.load(room.area);
             AdvanceResult advanceResult = Engine.advance(snapshot, room.waitFor(1.0), new ScriptedRandom(), head.lastSeq() + 1,
-                    Catalogue.standard());
+                    Combat.standard());
             areaRepository.commit(head, snapshot, advanceResult, TRACEPARENT);
         })).isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("the advance's log starts at 1, the head's next seq is 2");

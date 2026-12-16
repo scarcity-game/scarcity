@@ -79,22 +79,4 @@ class BleedTest {
         Bleed.INSTANCE.run(hit(4.0, 1.0), ctx);
         assertThat(ctx.result).isEqualTo(new Bleed.Skipped("no blood"));
     }
-
-    @Test
-    void damageToACreatureWithBloodTriggersBleedWithTheFractionLostBeforeDie() {
-        // goblin hp 8; damage mean 8, sd 0.5, z 0 -> 8: all of it
-        FakeContext ctx = ctx(goblin(5.0), new ScriptedRandom().normal(0.0));
-        Position from = new Position(4.0, 4.0);
-        Damage.INSTANCE.run(new Damage.Params(GOBLIN, from, 8.0, 0.5, 0.0, 100.0), ctx);
-        assertThat(ctx.triggered).extracting(EffectCall::type).containsExactly("bleed", "die");
-        assertThat(ctx.triggered.get(0).params()).isEqualTo(new Bleed.Params(GOBLIN, from, 1.0));
-    }
-
-    @Test
-    void damageToACreatureWithNoBloodDoesNotTriggerBleed() {
-        Entity ooze = ((Creature) goblin(5.0)).withBloodColor(null);
-        FakeContext ctx = ctx(ooze, new ScriptedRandom().normal(0.0));
-        Damage.INSTANCE.run(new Damage.Params(GOBLIN, new Position(4.0, 4.0), 2.0, 0.5, 0.0, 100.0), ctx);
-        assertThat(ctx.triggered).isEmpty();
-    }
 }

@@ -82,7 +82,7 @@ The game rules are split one way (the engine never touches the database):
 | `libs/world-model` | typed resource objects, the `Action`/`Effect` interfaces and catalogue, draws. Pure Java, Jackson only | none |
 | `libs/world-engine` | the advance: events, effects, log entries in memory. Pure | world-model |
 | `libs/pathfinding` | paths of straight legs round an area's obstacles (walls, entities), for controllers: A* over floor cells within a budget, pulled tight through their openings, each leg checked with the rules' `Contacts` | world-model |
-| `libs/combat` | the fighting rules (`strike` and its hit and damage draws), added to the standard catalogue (`Combat.standard()`) | world-model |
+| `libs/combat` | the fighting rules: every rule that decides whether something is hit and how much it is hurt (`strike`, `throw`, their attacks, `damage`, and their draws), added to the standard catalogue (`Combat.standard()`) | world-model |
 | `libs/world-db` | loading and committing an area, the area log tables, the lock, publishing; the world schema's migrations | world-engine, resource-model |
 | `libs/world-seed` | the test area definition and seeding, and the games made from a profile (arena, dive, orbiter) | world-model, resource-model |
 | `services/world` | HTTP (resources, log, intents), security, wiring; runs `Combat.standard()` | all of the above |

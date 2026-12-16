@@ -104,9 +104,9 @@ made. It also keeps the module Jackson-only.
   depends on the action, so the catalogue decodes them (`BoundAction` is the
   typed form; review on #127).
 - **Rule classes get their collaborators through constructors.** A rule
-  that sets off another takes it as an `Action`/`Effect` (`new Break(settle)`, `new Damage(bleed, die)` (a wound may bleed, `Bleed`; death at 0 hp leaves a corpse), `new Die(settle)`, `new Settle(createItem, stack)`, `new Take(createItem, stack)`, `new Drop(settle)`, `new PickUp(take)`, `new LineAttack(damage,
-  breakEffect)`, `new Throw(lineAttack)`, `new Decay(destroy)`, `new
+  that sets off another takes it as an `Action`/`Effect` (`new Break(settle)`, `new Die(settle)`, `new Settle(createItem, stack)`, `new Take(createItem, stack)`, `new Drop(settle)`, `new PickUp(take)`, `new Decay(destroy)`, `new
   Traverse(depart)`, `new Arrive(appear)`), so a test can wire a fake.
+  The combat rules (`damage`, `throw`, `line-attack`) live in `libs/combat`.
   `Catalogue.standard()` is the one place that wires them; rules without
   collaborators (`Step`, `Wait`, `Create`, `Destroy`, `Depart`,
   `Appear`, `CreateItem`, `Stack`, `Equip`, `Unequip`) keep an `INSTANCE`. Effects reach items
@@ -114,10 +114,9 @@ made. It also keeps the module Jackson-only.
   `EffectContext.createItem`/`updateItem`/`destroyItem` (which destroys a stash
   left empty). There is no lookup by name; the catalogue's map
   is the only one, and nothing switches on or compares a type name. A
-  controller outside the module builds a `throw` or `traverse` spec with
-  `Throw.specFor(…)` / `Traverse.specFor(…)` (and `NAME`), which need no
-  collaborators (#128).
-- **`RayCast`** is the line cast `line-attack` and `step` share: the nearest
+  controller outside the module builds a `traverse` spec with
+  `Traverse.specFor(…)` (and `NAME`), which needs no collaborators (#128).
+- **`RayCast`** (public, for combat's `line-attack`) is the line cast `line-attack` and `step` share: the nearest
   meeting with an obstacle, an entity with a shape that doesn't `overlap`
   (lower id on a tie), walls among them; there is no other boundary, and a
   line that meets nothing fails the advance (the area isn't enclosed). A
@@ -125,8 +124,7 @@ made. It also keeps the module Jackson-only.
   a start on its edge (within 1e-9) is blocked going in.
 - `step` checks a non-zero length and a `speed` at the
   start, and casts at its end against the area then (`apply`); its result is
-  `{to, reached, stoppedAt}`. `throw` aims at `at`, which must differ from the
-  thrower's position; `line-attack` draws the scatter.
+  `{to, reached, stoppedAt}`.
 
 ## WorldJson
 `toTree`, `toJson`, `fromJson(JsonNode | String, Class)`. One private mapper; the rules:
@@ -161,8 +159,8 @@ the seed moves to `libs/world-seed` in #111.
 
 `rules/`: `CatalogueTest` (the catalogue's names equal the tables in
 `docs/action-types.md`, read from the repo; every start rule), `StepTest`,
-`LineAttackTest` (the number checks of world's `PebbleThrowTest`, with
-`at`), `EffectsTest`, `DrawsAndBehavioursTest`. Effects run against
+`EffectsTest`, `DrawsAndBehavioursTest`. Effects run against
 `FakeContext`, which applies changes to a map and records the rest; draws
-come from `ScriptedRandom`. The event loop is tested in `libs/world-engine`
-(#109).
+come from `ScriptedRandom`. The three, with `TestArea`, are public and in the
+module's test jar, for `libs/combat`'s tests. The event loop is tested in
+`libs/world-engine` (#109).

@@ -6,6 +6,7 @@ import static com.pessimisticit.scarcity.world.engine.Room.RAT;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.pessimisticit.scarcity.combat.Combat;
 import com.pessimisticit.scarcity.world.engine.IntentRejected.Reason;
 import com.pessimisticit.scarcity.world.model.ActionInProgress;
 import com.pessimisticit.scarcity.world.model.ActionSpec;
@@ -13,7 +14,6 @@ import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.Controller;
 import com.pessimisticit.scarcity.world.model.Timing;
 import com.pessimisticit.scarcity.world.model.Turn;
-import com.pessimisticit.scarcity.world.model.rules.Catalogue;
 import java.util.List;
 import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.junit.jupiter.api.Test;
@@ -27,7 +27,7 @@ class RejectionTest {
     }
 
     private static void rejected(AreaSnapshot snap, Intent intent, Reason reason, String message) {
-        ThrowingCallable advance = () -> Engine.advance(snap, intent, new ScriptedRandom(), 1, Catalogue.standard());
+        ThrowingCallable advance = () -> Engine.advance(snap, intent, new ScriptedRandom(), 1, Combat.standard());
         assertThatThrownBy(advance)
                 .isInstanceOfSatisfying(IntentRejected.class, intentRejected -> assertThat(intentRejected.reason()).isEqualTo(reason))
                 .hasMessage(message);

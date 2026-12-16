@@ -1,20 +1,16 @@
 package com.pessimisticit.scarcity.world.model.rules;
 
-import static com.pessimisticit.scarcity.world.model.rules.TestArea.ORBITER;
-import static com.pessimisticit.scarcity.world.model.rules.TestArea.PILLAR;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.within;
 
 import com.pessimisticit.scarcity.world.model.ActionSpec;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.ItemTemplate;
 import com.pessimisticit.scarcity.world.model.Position;
-import com.pessimisticit.scarcity.world.model.WorldJson;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
-/** damage, break, create, destroy, and the effects that decay and throw set off. */
+/** break, create, destroy, and the effect that decay sets off. */
 class EffectsTest {
 
     private static final String PEBBLE = "entity:00000000-0000-4000-8000-000000000010";
@@ -31,58 +27,9 @@ class EffectsTest {
     private static final Decay DECAY = new Decay(Destroy.INSTANCE);
     private static final Settle SETTLE = new Settle(CreateItem.INSTANCE, Stack.INSTANCE);
     private static final Break BREAK = new Break(SETTLE);
-    private static final Position FROM = new Position(8.0, 4.0);
-    private static final LineAttack LINE_ATTACK = new LineAttack(Damage.INSTANCE, BREAK);
-    private static final Throw THROW = new Throw(LINE_ATTACK);
 
     private static Break.Params breakPebble(double probability) {
         return new Break.Params(new Position(5.5, 4.0), 31.5, probability, new ItemTemplate("pebble"), new ItemTemplate("rubble"));
-    }
-
-    @Test
-    void damageDrawsTruncatedAndLowersHp() {
-        // gaussian 1.0 -> 2.0 + 0.5 * 1.0 = 2.5
-        FakeContext ctx = ctx(TestArea.seed(), new ScriptedRandom().normal(1.0));
-        Damage.INSTANCE.run(new Damage.Params(PILLAR, FROM, 2.0, 0.5, 0.5, 4.0), ctx);
-        assertThat(ctx.entities.get(PILLAR).hp()).isEqualTo(97.5);
-        assertThat(ctx.result).isEqualTo(new Damage.Result(100.0, 97.5));
-        assertThat(WorldJson.toTree(ctx.draws.get(0).draw())).isEqualTo(TestArea.tree("""
-                {"dist":"gaussian","mean":2.0,"sd":0.5,"truncate":{"min":0.5,"max":4.0},"value":2.5}"""));
-    }
-
-    @Test
-    void damageNeverTakesHpBelowZero() {
-        FakeContext ctx = ctx(Map.of(PILLAR, TestArea.pillar().withHp(1.0)), new ScriptedRandom().normal(3.0));
-        Damage.INSTANCE.run(new Damage.Params(PILLAR, FROM, 2.0, 0.5, 0.5, 4.0), ctx);
-        assertThat(ctx.result).isEqualTo(new Damage.Result(1.0, 0.0));
-    }
-
-    @Test
-    void damageThatLeavesHpAt0KillsTheTarget() {
-        FakeContext ctx = ctx(Map.of(PILLAR, TestArea.pillar().withHp(1.0)), new ScriptedRandom().normal(3.0));
-        Damage.INSTANCE.run(new Damage.Params(PILLAR, FROM, 2.0, 0.5, 0.5, 4.0), ctx);
-        assertThat(ctx.entities.get(PILLAR).hp()).isEqualTo(0.0);
-        assertThat(ctx.triggered).extracting(EffectCall::type).containsExactly("die");
-        assertThat(ctx.triggered.get(0).params()).isEqualTo(new Die.Params(PILLAR));
-    }
-
-    @Test
-    void damageThatLeavesSomeHpDestroysNothing() {
-        // gaussian -1.0 -> 2.0 - 0.5 = 1.5, from 1.6
-        FakeContext ctx = ctx(Map.of(PILLAR, TestArea.pillar().withHp(1.6)), new ScriptedRandom().normal(-1.0));
-        Damage.INSTANCE.run(new Damage.Params(PILLAR, FROM, 2.0, 0.5, 0.5, 4.0), ctx);
-        assertThat(ctx.entities.get(PILLAR).hp()).isCloseTo(0.1, within(1e-12));
-        assertThat(ctx.triggered).isEmpty();
-    }
-
-    @Test
-    void damageSkipsATargetWithoutHpOrAGoneOneWithoutADraw() {
-        FakeContext ctx = ctx(TestArea.seed(), new ScriptedRandom());
-        Damage.INSTANCE.run(new Damage.Params(ORBITER, FROM, 2.0, 0.5, 0.5, 4.0), ctx);
-        assertThat(ctx.result).isEqualTo(new Damage.Skipped("no hp"));
-        Damage.INSTANCE.run(new Damage.Params("entity:gone", FROM, 2.0, 0.5, 0.5, 4.0), ctx);
-        assertThat(ctx.result).isEqualTo(new Damage.Skipped("no hp"));
-        assertThat(ctx.draws).isEmpty();
     }
 
     @Test
@@ -138,15 +85,5 @@ class EffectsTest {
         Actor self = TestArea.actor(PEBBLE, pebble(), Map.of());
         assertThat(DECAY.onEnd(new Decay.Params(20.0), self))
                 .containsExactly(Destroy.INSTANCE.call(new Destroy.Params(PEBBLE)));
-    }
-
-    @Test
-    void aThrowStartsALineAttackFromItsPositionAtThePoint() {
-        Throw.Params params = new Throw.Params(new Position(5.0, 4.0), 0.2, 2.0, TestArea.projectile());
-        Actor self = TestArea.actor(ORBITER, TestArea.orbiter(), Map.of(PILLAR, TestArea.pillar()));
-        assertThat(THROW.duration(params, self.entity())).isEqualTo(2.0);
-        assertThat(THROW.onStart(params, self)).containsExactly(LINE_ATTACK.call(
-                new LineAttack.Params(ORBITER, new Position(8.0, 4.0), new Position(5.0, 4.0), 0.2, TestArea.projectile())));
-        assertThat(THROW.apply(params, self).entity()).isEqualTo(self.entity());
     }
 }

@@ -1,4 +1,4 @@
-package com.pessimisticit.scarcity.world.model.rules;
+package com.pessimisticit.scarcity.combat;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.pessimisticit.scarcity.world.model.Check;
