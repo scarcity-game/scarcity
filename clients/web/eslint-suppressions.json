@@ -295,11 +295,6 @@
       "count": 1
     }
   },
-  "src/log/logIndex.test.ts": {
-    "id-length": {
-      "count": 2
-    }
-  },
   "src/log/logIndex.ts": {
     "func-style": {
       "count": 3
