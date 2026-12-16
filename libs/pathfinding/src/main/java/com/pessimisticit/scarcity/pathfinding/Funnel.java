@@ -138,9 +138,8 @@ final class Funnel {
             }
             if (restart >= 0) {
                 i = restart;
-            } else {
-                i++;
             }
+            i++;
         }
         List<Bend> bends = state.bends;
         Bend goal = portals.getLast().leftBend();
