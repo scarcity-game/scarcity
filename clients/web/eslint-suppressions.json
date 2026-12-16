@@ -303,9 +303,6 @@
   "src/log/logIndex.ts": {
     "func-style": {
       "count": 3
-    },
-    "unicorn/no-array-callback-reference": {
-      "count": 1
     }
   },
   "src/log/logStore.live.test.ts": {

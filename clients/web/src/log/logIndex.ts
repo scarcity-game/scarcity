@@ -56,7 +56,7 @@ export function filterIndex(full: LogIndex, filter: MessageFilter): FilteredInde
     levelOf(entry) >= filter.minLevel ||
     filter.revealed.has(entry.seq) ||
     entry.seq === filter.currentSeq;
-  const rows = inCategory.filter(shown);
+  const rows = inCategory.filter((entry) => shown(entry));
   const rowOfSeq = new Map(rows.map((entry, row) => [entry.seq, row]));
   return { index: { rows, rowOfSeq, names: full.names }, total: inCategory.length };
 }
