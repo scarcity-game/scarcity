@@ -20,14 +20,14 @@ final class DatabaseUnavailable {
      * {@link SQLTransientConnectionException}.
      */
     static boolean causedBy(Throwable error) {
-        Throwable throwable = error;
-        while (throwable != null) {
-            if (throwable instanceof DataAccessResourceFailureException
-                    || throwable instanceof CannotCreateTransactionException
-                    || throwable instanceof SQLTransientConnectionException) {
+        Throwable cause = error;
+        while (cause != null) {
+            if (cause instanceof DataAccessResourceFailureException
+                    || cause instanceof CannotCreateTransactionException
+                    || cause instanceof SQLTransientConnectionException) {
                 return true;
             }
-            throwable = throwable.getCause() == throwable ? null : throwable.getCause();
+            cause = cause.getCause() == cause ? null : cause.getCause();
         }
         return false;
     }
