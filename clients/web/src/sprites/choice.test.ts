@@ -164,6 +164,7 @@ describe('overlayPlacement', () => {
     expect(overlayPlacement({ symbol: 'overlay.hood', anchor: 'head', at: [0, 0] }, {})).toBeNull();
   });
 });
+
 describe('effectIcon', () => {
   it('picks the kind of the effect type, else the default kind', () => {
     const magicManifest = { ...manifest, effects: { ...manifest.effects, types: { fireball: 'magic' } } };
