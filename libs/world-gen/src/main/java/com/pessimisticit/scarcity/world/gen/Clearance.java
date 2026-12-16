@@ -14,6 +14,23 @@ final class Clearance {
     private Clearance() {
     }
 
+    /** The least of the distances offered to it, from infinity down; unlike a bare double it can be updated from inside a lambda. */
+    private static final class RunningMinimum {
+        private double least;
+
+        RunningMinimum() {
+            least = Double.POSITIVE_INFINITY;
+        }
+
+        double least() {
+            return least;
+        }
+
+        void offer(double distance) {
+            least = Math.min(least, distance);
+        }
+    }
+
     /** Per cell, the distance from its centroid to the nearest wall cell; infinite for rock and when there is no wall. */
     static double[] of(CellGraph graph, BitSet open) {
         return of(graph, open, walls(graph, open));
@@ -63,10 +80,10 @@ final class Clearance {
     static double nearest(Position position, PolygonGrid walls) {
         double reach = 1.0;
         while (true) {
-            double[] best = {Double.POSITIVE_INFINITY};
-            walls.near(position.x(), position.y(), position.x(), position.y(), reach, index -> best[0] = Math.min(best[0], toWall(position, walls.polygon(index))));
-            if (best[0] <= reach || reach > walls.span()) {
-                return best[0];
+            RunningMinimum minimum = new RunningMinimum();
+            walls.near(position.x(), position.y(), position.x(), position.y(), reach, index -> minimum.offer(toWall(position, walls.polygon(index))));
+            if (minimum.least() <= reach || reach > walls.span()) {
+                return minimum.least();
             }
             reach *= 2;
         }
