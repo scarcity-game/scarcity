@@ -118,8 +118,8 @@ public class ResourceController {
             return false;
         }
         for (String part : header.split(",")) {
-            String partValue = part.trim();
-            if (partValue.equals("*") || partValue.equals(etag) || partValue.equals("W/" + etag)) {
+            String etagPart = part.trim();
+            if (etagPart.equals("*") || etagPart.equals(etag) || etagPart.equals("W/" + etag)) {
                 return true;
             }
         }
@@ -139,12 +139,12 @@ public class ResourceController {
     }
 
     private static int intParam(Map<String, String> params, String name, int dflt) {
-        String value = params.get(name);
-        if (value == null || value.isEmpty()) {
+        String text = params.get(name);
+        if (text == null || text.isEmpty()) {
             return dflt;
         }
         try {
-            return Integer.parseInt(value);
+            return Integer.parseInt(text);
         } catch (NumberFormatException e) {
             throw new IllegalArgumentException(name + " must be an integer");
         }
