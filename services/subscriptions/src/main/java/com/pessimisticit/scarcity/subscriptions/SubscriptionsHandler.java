@@ -86,12 +86,11 @@ public class SubscriptionsHandler extends TextWebSocketHandler {
             return;
         }
         try {
-            FrameType ft = type == null ? null : FrameType.of(type);
-            switch (ft) {
+            switch (FrameType.of(type)) {
                 case PING -> client.send(text("{\"type\":\"pong\"}"));
                 case SUBSCRIBE -> subscribe(client, frame);
                 case UNSUBSCRIBE -> unsubscribe(client, frame);
-                default -> error(client, "unknown type");
+                case UNKNOWN -> error(client, "unknown type");
             }
         } catch (RuntimeException e) {
             LOG.warn("frame handling failed for {}", client.id(), e);

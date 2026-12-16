@@ -1,31 +1,26 @@
 package com.pessimisticit.scarcity.subscriptions;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
+/** The {@code type} of a subscription frame received once authenticated. */
+enum FrameType {
+    PING("ping"),
+    SUBSCRIBE("subscribe"),
+    UNSUBSCRIBE("unsubscribe"),
+    /** A missing type, or one this service doesn't know. */
+    UNKNOWN("");
 
-/** A subscription frame's {@code type}. */
-public enum FrameType {
-    @JsonProperty("ping") PING("ping"),
-    @JsonProperty("subscribe") SUBSCRIBE("subscribe"),
-    @JsonProperty("unsubscribe") UNSUBSCRIBE("unsubscribe");
+    private final String wireName;
 
-    private final String name;
-
-    FrameType(String name) {
-        this.name = name;
+    FrameType(String wireName) {
+        this.wireName = wireName;
     }
 
-    /** The type whose name is {@code name}; throws IllegalArgumentException if none. */
-    public static FrameType of(String name) {
-        for (FrameType type : values()) {
-            if (type.name.equals(name)) {
-                return type;
+    /** The frame type named {@code wireName} on the wire; {@link #UNKNOWN} if null or unrecognised. */
+    static FrameType of(String wireName) {
+        for (FrameType frameType : values()) {
+            if (frameType.wireName.equals(wireName)) {
+                return frameType;
             }
         }
-        throw new IllegalArgumentException("unknown frame type: " + name);
-    }
-
-    /** The frame type name. */
-    public String nameValue() {
-        return name;
+        return UNKNOWN;
     }
 }
