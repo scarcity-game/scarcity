@@ -254,8 +254,8 @@ final class EffectRun implements EffectContext {
     }
 
     @Override
-    public void result(Record r) {
-        this.result = r == null ? null : WorldJson.toObject(r);
+    public void result(Record record) {
+        this.result = record == null ? null : WorldJson.toObject(record);
     }
 
     @Override
