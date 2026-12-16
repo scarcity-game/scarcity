@@ -35,9 +35,9 @@ class ChangeNotificationTest extends AbstractDbTest {
     private ChangeBatch awaitForArea(String area) throws InterruptedException {
         long deadline = System.currentTimeMillis() + 10_000;
         while (System.currentTimeMillis() < deadline) {
-            ChangeBatch b = received.poll(200, TimeUnit.MILLISECONDS);
-            if (b != null && area.equals(b.area())) {
-                return b;
+            ChangeBatch batch = received.poll(200, TimeUnit.MILLISECONDS);
+            if (batch != null && area.equals(batch.area())) {
+                return batch;
             }
         }
         throw new AssertionError("no batch for " + area);
@@ -68,9 +68,9 @@ class ChangeNotificationTest extends AbstractDbTest {
         long deadline = System.currentTimeMillis() + 10_000;
         boolean got = false;
         while (!got && System.currentTimeMillis() < deadline) {
-            ChangeBatch b = received.poll(200, TimeUnit.MILLISECONDS);
-            assertThat(b == null || !rolled.equals(b.area())).isTrue();
-            got = b != null && committed.equals(b.area());
+            ChangeBatch batch = received.poll(200, TimeUnit.MILLISECONDS);
+            assertThat(batch == null || !rolled.equals(batch.area())).isTrue();
+            got = batch != null && committed.equals(batch.area());
         }
         assertThat(got).isTrue();
     }
@@ -110,12 +110,12 @@ class ChangeNotificationTest extends AbstractDbTest {
         List<String> children = List.of("entity:a","entity:b");
         tx.executeWithoutResult(entry ->
                 publisher.publish(batch(area, List.of(change("entity:big", ResourceKind.ENTITY, 42, patch, children)), null)));
-        ChangeBatch b = awaitForArea(area);
-        assertThat(b.changes()).hasSize(1);
-        assertThat(b.changes().get(0).version()).isEqualTo(42);
-        assertThat(b.changes().get(0).id()).isEqualTo("entity:big");
-        assertThat(b.changes().get(0).json().size()).isEqualTo(3);
-        assertThat(b.changes().get(0).kind()).isEqualTo(ChangeBatch.Change.Kind.STUB);
+        ChangeBatch batch = awaitForArea(area);
+        assertThat(batch.changes()).hasSize(1);
+        assertThat(batch.changes().get(0).version()).isEqualTo(42);
+        assertThat(batch.changes().get(0).id()).isEqualTo("entity:big");
+        assertThat(batch.changes().get(0).json().size()).isEqualTo(3);
+        assertThat(batch.changes().get(0).kind()).isEqualTo(ChangeBatch.Change.Kind.STUB);
     }
 
     @Test
@@ -156,9 +156,9 @@ class ChangeNotificationTest extends AbstractDbTest {
         while (got == null && System.currentTimeMillis() < deadline) {
             tx.executeWithoutResult(entry ->
                     publisher.publish(batch(area, List.of(change("entity:r", 9, null)), null)));
-            ChangeBatch b = received.poll(500, TimeUnit.MILLISECONDS);
-            if (b != null && area.equals(b.area())) {
-                got = b;
+            ChangeBatch batch = received.poll(500, TimeUnit.MILLISECONDS);
+            if (batch != null && area.equals(batch.area())) {
+                got = batch;
             }
         }
         assertThat(got).as("batch after reconnect").isNotNull();
@@ -182,20 +182,20 @@ class ChangeNotificationTest extends AbstractDbTest {
     void aBatchThatFitsHasNoPartNumbers() throws Exception {
         String area = listenedArea();
         tx.executeWithoutResult(entry -> publisher.publish(batch(area, List.of(change("entity:1", 2, null)), 5L, null)));
-        ChangeBatch b = awaitForArea(area);
-        assertThat(b.part()).isNull();
-        assertThat(b.parts()).isNull();
-        assertThat(b.fromLogSeq()).isEqualTo(4L);
+        ChangeBatch batch = awaitForArea(area);
+        assertThat(batch.part()).isNull();
+        assertThat(batch.parts()).isNull();
+        assertThat(batch.fromLogSeq()).isEqualTo(4L);
     }
 
     @Test
     void aReloadIsPublishedThoughItHasNoChanges() throws Exception {
         String area = listenedArea();
         tx.executeWithoutResult(entry -> publisher.publish(ChangeBatch.reload(area, 12L, null)));
-        ChangeBatch b = awaitForArea(area);
-        assertThat(b.reloading()).isTrue();
-        assertThat(b.changes()).isEmpty();
-        assertThat(b.logSeq()).isEqualTo(12L);
+        ChangeBatch batch = awaitForArea(area);
+        assertThat(batch.reloading()).isTrue();
+        assertThat(batch.changes()).isEmpty();
+        assertThat(batch.logSeq()).isEqualTo(12L);
     }
 
     @Test
@@ -205,10 +205,10 @@ class ChangeNotificationTest extends AbstractDbTest {
         List<String> children = List.of("entity:a","entity:b");
         tx.executeWithoutResult(entry ->
                 publisher.publish(batch(area, List.of(change("entity:big", ResourceKind.ENTITY, 42, patch, children)), 7L, null)));
-        ChangeBatch b = awaitForArea(area);
-        assertThat(b.changes()).hasSize(1);
-        assertThat(b.logSeq()).isEqualTo(7L);
-        assertThat(b.changes().get(0).json().size()).isEqualTo(3);
+        ChangeBatch batch = awaitForArea(area);
+        assertThat(batch.changes()).hasSize(1);
+        assertThat(batch.logSeq()).isEqualTo(7L);
+        assertThat(batch.changes().get(0).json().size()).isEqualTo(3);
     }
 
     /** {@code count} updates of entities {@code entity:0..}, each with a 40-byte pad, so a batch of them is split. */
@@ -243,9 +243,9 @@ class ChangeNotificationTest extends AbstractDbTest {
         List<ChangeBatch> parts = new ArrayList<>();
         int total = 0;
         while (total < changes.size()) {
-            ChangeBatch b = awaitForArea(area);
-            parts.add(b);
-            total += b.changes().size();
+            ChangeBatch batch = awaitForArea(area);
+            parts.add(batch);
+            total += batch.changes().size();
         }
         assertThat(parts.size()).isGreaterThan(1);
         List<ChangeBatch.Change> all = parts.stream().flatMap(batch -> batch.changes().stream()).toList();
