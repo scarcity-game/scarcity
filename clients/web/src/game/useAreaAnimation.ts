@@ -72,7 +72,7 @@ function useFrameLoop(animator: AreaAnimator, nowRef: { current: () => number })
     if (!busy) return;
     const id = setInterval(() => {
       animator.tick(nowRef.current());
-      setFrameNo((n) => n + 1);
+      setFrameNo((frame) => frame + 1);
     }, FRAME_MS);
     return () => clearInterval(id);
   }, [animator, busy, nowRef]);
@@ -91,7 +91,7 @@ function freshEntries(
     armedRef.current = false;
     return [];
   }
-  const fresh = entries.filter((e) => e.seq > seenRef.current);
+  const fresh = entries.filter((entry) => entry.seq > seenRef.current);
   seenRef.current = newest;
   return armedRef.current ? fresh : [];
 }
