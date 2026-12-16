@@ -219,9 +219,6 @@
     }
   },
   "src/inspector/facts.ts": {
-    "id-length": {
-      "count": 8
-    },
     "no-restricted-syntax": {
       "count": 1
     }
