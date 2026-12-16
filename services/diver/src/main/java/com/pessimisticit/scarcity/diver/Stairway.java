@@ -23,10 +23,6 @@ public class Stairway {
     private Stairs lastStairs;
     private List<Position> lastRoute;
 
-    public Stairway() {
-        this.lastStairs = null;
-    }
-
     /** The nearest stairs down in the turn's area, if it has any. */
     public synchronized Optional<Stairs> down(Situation turn) {
         if (turn != situation) {
