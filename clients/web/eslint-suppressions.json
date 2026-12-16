@@ -319,11 +319,6 @@
       "count": 7
     }
   },
-  "src/prefs/catalogue.ts": {
-    "id-length": {
-      "count": 1
-    }
-  },
   "src/prefs/messages.test.ts": {
     "id-length": {
       "count": 7
