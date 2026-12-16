@@ -45,15 +45,12 @@ export function spriteScale(radius: unknown, grid = 32): number {
 function prototypeOf(entity: Resource): string | null {
   return typeof entity.prototype === 'string' && entity.prototype !== '' ? entity.prototype : null;
 }
-/**
- * The action in progress of an entity, or undefined if none.
- */
-function actionInProgressOf(entity: Resource): { type?: string } | undefined {
+
+/** The type of the action the entity has in progress, or null if it has none. */
+function actionTypeOf(entity: Resource): string | null {
   const action = entity.actionInProgress;
-  if (action === undefined || action === null || typeof action !== 'object') return undefined;
-  if (!('type' in action)) return undefined;
-  const type = action.type;
-  return typeof type === 'string' ? { type } : undefined;
+  if (typeof action !== 'object' || action === null || !('type' in action)) return null;
+  return typeof action.type === 'string' ? action.type : null;
 }
 
 /**
@@ -165,8 +162,7 @@ export function stateOf(
 
 function wantedState(entity: Resource, actedUpon: ReadonlyMap<string, string> | undefined): SpriteState {
   if (actedUpon?.has(entity.id)) return 'acted-upon';
-  const action = actionInProgressOf(entity);
-  const type = action?.type ?? null;
+  const type = actionTypeOf(entity);
   if (type === null || IDLE_ACTIONS.has(type)) return 'idle';
   return MOVING_ACTIONS.has(type) ? 'moving' : 'acting';
 }
