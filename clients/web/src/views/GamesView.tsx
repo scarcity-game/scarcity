@@ -7,8 +7,8 @@ import { gamePath } from '../resources/routeIds.ts';
 import { listResources } from '../resources/worldApi.ts';
 import { gameStatus, ownerText, statusText } from './gameFacts.ts';
 
-export const resourceName = (r: ResourceBody): string =>
-  typeof r.name === 'string' ? r.name : r.id;
+export const resourceName = (resource: ResourceBody): string =>
+  typeof resource.name === 'string' ? resource.name : resource.id;
 
 const NewGameLink = () => (
   <p>
