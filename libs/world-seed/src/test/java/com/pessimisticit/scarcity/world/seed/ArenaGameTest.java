@@ -81,12 +81,12 @@ class ArenaGameTest {
             List<Position> spots = Stream.concat(Stream.of(ArenaGame.MIDDLE),
                     ArenaGame.dens(eight, new Chance(rng), rng).stream().map(Entity::position)).toList();
             for (int i = 0; i < spots.size(); i++) {
-                Position p = spots.get(i);
-                Position m = ArenaGame.MIDDLE;
-                assertThat(Math.hypot(p.x() - m.x(), p.y() - m.y())).isLessThanOrEqualTo(ArenaGame.DEN_REACH);
+                Position spot = spots.get(i);
+                Position middle = ArenaGame.MIDDLE;
+                assertThat(Math.hypot(spot.x() - middle.x(), spot.y() - middle.y())).isLessThanOrEqualTo(ArenaGame.DEN_REACH);
                 for (int j = 0; j < i; j++) {
-                    Position q = spots.get(j);
-                    assertThat(Math.hypot(p.x() - q.x(), p.y() - q.y())).isGreaterThanOrEqualTo(ArenaGame.DEN_SPACING);
+                    Position otherSpot = spots.get(j);
+                    assertThat(Math.hypot(spot.x() - otherSpot.x(), spot.y() - otherSpot.y())).isGreaterThanOrEqualTo(ArenaGame.DEN_SPACING);
                 }
             }
         }
@@ -111,8 +111,8 @@ class ArenaGameTest {
         assertThat(arena.cells()).allMatch(cell -> cell.id().startsWith("cell:"));
         assertThat(floor.size()).isGreaterThan(5 * wallCells.size());
         assertThat(arena.walls()).hasSize(wallCells.size()).allMatch(wall -> "bedrock wall".equals(wall.name()));
-        Position m = ArenaGame.MIDDLE;
-        assertThat(wallCells).allMatch(cell -> Math.hypot(cell.position().x() - m.x(), cell.position().y() - m.y())
+        Position middle = ArenaGame.MIDDLE;
+        assertThat(wallCells).allMatch(cell -> Math.hypot(cell.position().x() - middle.x(), cell.position().y() - middle.y())
                 > ArenaGame.INRADIUS - 2 * ArenaGame.CELL_SIDE);
     }
 
@@ -123,9 +123,9 @@ class ArenaGameTest {
                     + "{\"prototype\":\"wild-dog\",\"count\":4}]}"), OWNER, new SplittableRandom(seed), "abc123");
             List<Cell> wallCells = arena.cells().stream().filter(cell -> cell.kind() == Cell.Kind.WALL).toList();
             for (Entity e : Stream.concat(Stream.of(arena.spectator()), arena.dens().stream()).toList()) {
-                Position p = e.position();
+                Position position = e.position();
                 assertThat(wallCells).as("seed %d", seed).allMatch(cell -> cell.polygon().stream()
-                        .allMatch(vertex -> Math.hypot(vertex.x() - p.x(), vertex.y() - p.y()) >= ArenaGame.DEN_MARGIN));
+                        .allMatch(vertex -> Math.hypot(vertex.x() - position.x(), vertex.y() - position.y()) >= ArenaGame.DEN_MARGIN));
             }
         }
     }
@@ -161,14 +161,14 @@ class ArenaGameTest {
 
     @Test
     void everyResourceHasANewId() {
-        ArenaGame.Arena a = make(1);
-        ArenaGame.Arena b = make(2);
-        assertThat(a.game().id()).startsWith("game:").isNotEqualTo(b.game().id()).isNotEqualTo(WorldIds.GAME);
-        assertThat(a.area().id()).startsWith("area:").isNotEqualTo(b.area().id());
-        List<String> ids = Stream.of(List.of(a.spectator()), a.dens(), a.walls()).flatMap(List::stream)
+        ArenaGame.Arena firstArena = make(1);
+        ArenaGame.Arena secondArena = make(2);
+        assertThat(firstArena.game().id()).startsWith("game:").isNotEqualTo(secondArena.game().id()).isNotEqualTo(WorldIds.GAME);
+        assertThat(firstArena.area().id()).startsWith("area:").isNotEqualTo(secondArena.area().id());
+        List<String> ids = Stream.of(List.of(firstArena.spectator()), firstArena.dens(), firstArena.walls()).flatMap(List::stream)
                 .map(Entity::id).toList();
-        assertThat(ids).hasSize(1 + 3 + a.walls().size()).doesNotHaveDuplicates().allMatch(id -> id.startsWith("entity:"));
-        assertThat(a.game().seed().build()).isEqualTo("abc123");
+        assertThat(ids).hasSize(1 + 3 + firstArena.walls().size()).doesNotHaveDuplicates().allMatch(id -> id.startsWith("entity:"));
+        assertThat(firstArena.game().seed().build()).isEqualTo("abc123");
     }
 
     @Test
