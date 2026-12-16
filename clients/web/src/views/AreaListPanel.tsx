@@ -68,9 +68,9 @@ function useAreaPages(gameId: string, filter: Filter): AreaPages {
 }
 
 function activeText(area: ListedResource): string | null {
-  const active = area.activeEntity as { entity?: unknown; controller?: Record<string, unknown> };
+  const active = area.activeEntity as Record<string, unknown>;
   if (!active || typeof active !== 'object') return null;
-  const c = active.controller;
+  const c = active.controller as Record<string, unknown> | undefined;
   const who = c
     ? `${String(c.kind)} ${String(c.principal ?? c.sub ?? '')}`.trim()
     : 'no controller';
