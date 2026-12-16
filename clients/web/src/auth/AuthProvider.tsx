@@ -188,7 +188,7 @@ function useExpiry(session: Session | null, controls: SessionControls): void {
       if (isExpired(expiry)) end();
     }
     const cancelTimer = armExpiryTimer(expiry, end, function rearm() {
-      setExpiryTick((n) => n + 1);
+      setExpiryTick((tick) => tick + 1);
     });
     if (cancelTimer === null) return;
     function onVisibility() {
