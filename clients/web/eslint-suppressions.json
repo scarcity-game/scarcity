@@ -515,11 +515,6 @@
       "count": 1
     }
   },
-  "src/views/AreaView.test.tsx": {
-    "id-length": {
-      "count": 6
-    }
-  },
   "src/views/AreaView.tsx": {
     "func-style": {
       "count": 1
