@@ -112,9 +112,9 @@ final class Probe {
         if (length == 0.0) {
             return null;
         }
-        double r = last ? radius : radius + Pathfinder.MARGIN / 2;
+        double probeRadius = last ? radius : radius + Pathfinder.MARGIN / 2;
         Entity there = mover.withPosition(a);
-        entities.put(moverId, r > 0.0 ? there.withRadius(r) : there);
+        entities.put(moverId, probeRadius > 0.0 ? there.withRadius(probeRadius) : there);
         Motion along = new Motion((b.x() - a.x()) / length, (b.y() - a.y()) / length);
         try {
             Contacts.Contact contact = Contacts.first(view, Map.of(), moverId, along);
