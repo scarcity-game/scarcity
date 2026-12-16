@@ -34,7 +34,7 @@ export interface ListedResource extends ResourceBody {
 export class ResourceStore {
   private items: ReadonlyMap<string, Resource> = new Map();
   private staleIds: ReadonlySet<string> = new Set();
-  private listeners = new Set<() => void>();
+  private readonly listeners = new Set<() => void>();
   private batchDepth = 0;
   private dirty = false;
 
