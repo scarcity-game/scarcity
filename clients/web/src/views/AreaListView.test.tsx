@@ -11,17 +11,17 @@ function listKey(page: number, active: boolean) {
   return `GET /api/world/resources?type=area&game=${enc(GAME)}${active ? '&has=activeEntity' : ''}&size=50&page=${page}`;
 }
 
-function uuid(n: number) {
-  return `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
+function uuid(areaNumber: number) {
+  return `00000000-0000-4000-8000-${String(areaNumber).padStart(12, '0')}`;
 }
-function area(n: number, extra: Record<string, unknown> = {}) {
+function area(areaNumber: number, extra: Record<string, unknown> = {}) {
   return {
-    id: `area:${uuid(n)}`,
+    id: `area:${uuid(areaNumber)}`,
     resourceKind: 'area',
     version: 1,
     childCounts: { cell: 40, entity: 2 },
-    name: `Cellar ${n}`,
-    depth: n,
+    name: `Cellar ${areaNumber}`,
+    depth: areaNumber,
     time: 12.5,
     ...extra,
   };
@@ -76,7 +76,7 @@ describe('area list filter and paging', () => {
     fireEvent.click(screen.getByRole('radio', { name: 'All' }));
     expect(await screen.findByRole('link', { name: 'Cellar 2' })).toBeInTheDocument();
     expect(currentLocation()).toBe(`${PATH}?show=all`);
-    expect(requests.some((r) => r.path === listKey(0, false).slice(4))).toBe(true);
+    expect(requests.some((request) => request.path === listKey(0, false).slice(4))).toBe(true);
     expect(screen.getByText(/Showing 2 of 2/)).toBeInTheDocument();
   });
 

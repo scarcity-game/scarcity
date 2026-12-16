@@ -474,11 +474,6 @@
       "count": 8
     }
   },
-  "src/views/AreaListView.test.tsx": {
-    "id-length": {
-      "count": 3
-    }
-  },
   "src/views/AreaView.animation.test.tsx": {
     "id-length": {
       "count": 2
