@@ -107,9 +107,9 @@ public final class AreaRepository {
     private static Set<Long> actionSeqs(List<Entity> entities) {
         Set<Long> seqs = new TreeSet<>();
         for (Entity e : entities) {
-            ActionInProgress action = e.actionInProgress();
-            if (action != null && action.seq() != null) {
-                seqs.add(action.seq());
+            ActionInProgress actionInProgress = e.actionInProgress();
+            if (actionInProgress != null && actionInProgress.seq() != null) {
+                seqs.add(actionInProgress.seq());
             }
         }
         return seqs;
