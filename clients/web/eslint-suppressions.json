@@ -498,11 +498,6 @@
       "count": 7
     }
   },
-  "src/views/GameView.status.test.tsx": {
-    "id-length": {
-      "count": 4
-    }
-  },
   "src/views/GameView.test.tsx": {
     "func-style": {
       "count": 1
