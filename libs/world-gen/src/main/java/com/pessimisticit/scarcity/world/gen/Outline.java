@@ -203,14 +203,14 @@ public interface Outline {
         }
     }
 
-    /** Whether {@code p} is inside {@code polygon} (even-odd rule; a simple polygon, either way round). */
-    static boolean contains(List<Position> polygon, Position point) {
+    /** Whether {@code position} is inside {@code polygon} (even-odd rule; a simple polygon, either way round). */
+    static boolean contains(List<Position> polygon, Position position) {
         boolean inside = false;
         for (int i = 0, j = polygon.size() - 1; i < polygon.size(); j = i++) {
             Position current = polygon.get(i);
             Position previous = polygon.get(j);
-            if ((current.y() > point.y()) != (previous.y() > point.y())
-                    && point.x() < (previous.x() - current.x()) * (point.y() - current.y()) / (previous.y() - current.y()) + current.x()) {
+            if ((current.y() > position.y()) != (previous.y() > position.y())
+                    && position.x() < (previous.x() - current.x()) * (position.y() - current.y()) / (previous.y() - current.y()) + current.x()) {
                 inside = !inside;
             }
         }
