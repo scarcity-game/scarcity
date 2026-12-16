@@ -457,9 +457,6 @@
     }
   },
   "src/views/AreaView.replay.test.tsx": {
-    "id-length": {
-      "count": 2
-    },
     "no-nested-ternary": {
       "count": 1
     }
