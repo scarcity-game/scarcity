@@ -61,7 +61,6 @@ public class SemconvServerRequestObservationConvention extends DefaultServerRequ
         addIfPresent(keyValues, "network.protocol.version", HttpSemconv.protocolVersion(request.getProtocol()));
         addIfPresent(keyValues, "user_agent.original", userAgent(request));
         return KeyValues.of(keyValues);
-
     }
 
     private static void addIfPresent(List<KeyValue> keyValues, String key, String value) {
@@ -70,6 +69,7 @@ public class SemconvServerRequestObservationConvention extends DefaultServerRequ
         }
     }
 
+    /** The {@code User-Agent}, cut to {@link #MAX_USER_AGENT_LENGTH}; null when absent or empty. */
     static String userAgent(HttpServletRequest request) {
         String userAgent = request.getHeader("User-Agent");
         if (userAgent == null || userAgent.isEmpty()) {
