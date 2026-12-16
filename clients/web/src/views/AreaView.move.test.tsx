@@ -88,7 +88,7 @@ function moveButton() {
   return screen.getByRole('button', { name: 'Move' });
 }
 function intentPosts(api: ReturnType<typeof mockWorld>) {
-  return api.requests.filter((r) => r.path === '/api/world/intents');
+  return api.requests.filter((request) => request.path === '/api/world/intents');
 }
 function reachCircle(svg: Element) {
   return svg.querySelector('.move-reach');
