@@ -3,6 +3,7 @@ package com.pessimisticit.scarcity.resourcemodel;
 import static com.pessimisticit.scarcity.resourcemodel.Changes.batch;
 import static com.pessimisticit.scarcity.resourcemodel.Changes.change;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.pessimisticit.scarcity.world.model.Ids;
@@ -55,9 +56,10 @@ class EdgeCaseTest extends AbstractDbTest {
         }
     }
 
+    @Test
     void emptyBatchPublishesNothingAndDoesNotThrow() {
-        tx.executeWithoutResult(_ -> publisher.publish(batch("area:" + unique(), List.of(), null)));
-        assertThat(true).isTrue();
+        assertThatCode(() -> tx.executeWithoutResult(_ -> publisher.publish(batch("area:" + unique(), List.of(), null))))
+                .doesNotThrowAnyException();
     }
 
     @Test
