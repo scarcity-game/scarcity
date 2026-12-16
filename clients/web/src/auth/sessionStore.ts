@@ -25,7 +25,7 @@ export function loadStoredSession(): Session | null {
     const value: unknown = JSON.parse(raw);
     if (isSession(value)) return value;
   } catch {
-    // fall through: corrupt fields
+    // fall through: corrupt entry
   }
   clearStoredSession();
   return null;
