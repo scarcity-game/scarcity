@@ -103,10 +103,10 @@ function findEffectRoots(entries: readonly LogEntry[]): number[] {
     if (entry.kind === 'effect') rootsWithEffects.add(entry.root);
   }
   const roots: number[] = [];
-  entries.forEach((entry, i) => {
+  for (const [i, entry] of entries.entries()) {
     const startsTree = entry.kind === 'intent' || entry.kind === 'action-start';
     if (startsTree && entry.cause === null && rootsWithEffects.has(entry.root)) roots.push(i);
-  });
+  }
   return roots;
 }
 
