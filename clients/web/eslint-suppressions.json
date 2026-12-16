@@ -451,11 +451,6 @@
       "count": 6
     }
   },
-  "src/views/AreaView.move.test.tsx": {
-    "id-length": {
-      "count": 1
-    }
-  },
   "src/views/AreaView.replay.test.tsx": {
     "no-nested-ternary": {
       "count": 1
