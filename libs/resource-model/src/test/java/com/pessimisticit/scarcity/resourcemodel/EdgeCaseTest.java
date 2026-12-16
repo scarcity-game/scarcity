@@ -85,6 +85,7 @@ class EdgeCaseTest extends AbstractDbTest {
         }
         assertThat(batch).isNotNull();
     }
+
     @Test
     void hostileFilterKeysAndValues() {
         String gameId = create(resource(ResourceKind.GAME, "x"), null);
