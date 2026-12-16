@@ -26,7 +26,7 @@ function startLive() {
 }
 
 function kinds() {
-  return getClientMessages().map((m) => `${m.type}/${m.level}`);
+  return getClientMessages().map((message) => `${message.type}/${message.level}`);
 }
 
 beforeEach(() => {

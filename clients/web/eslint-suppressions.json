@@ -573,11 +573,6 @@
       "count": 1
     }
   },
-  "src/ws/subscriptionsClient.messages.test.ts": {
-    "id-length": {
-      "count": 1
-    }
-  },
   "src/ws/subscriptionsClient.test.ts": {
     "id-denylist": {
       "count": 1
