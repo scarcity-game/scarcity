@@ -378,7 +378,7 @@ export const battlefield = {
 // The battlefield's log: the goblin's last blow on the wild dog, the blood it splattered, the dog's death, and an
 // older stain drying (docs/action-types.md, "Blood", "Ageing").
 const DOG = fieldId(93);
-function fieldEntry(seq: number, [type, target]: [string, string], result: unknown, time?: number) {
+function fieldEntry(seq: number, [type, target]: [string, string], result: unknown, time?: number): LogEntry {
   return {
     ...{ seq, area: BATTLEFIELD, time: time ?? 895, kind: 'effect', cause: null, root: seq, resource: null, draws: [], changes: [] },
     loggedEffect: { type, params: { target } },
