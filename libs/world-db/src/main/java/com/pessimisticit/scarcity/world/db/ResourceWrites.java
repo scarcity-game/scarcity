@@ -134,11 +134,8 @@ snapshot.items().values().forEach(items -> items.forEach(i -> before.put(i.id(),
         return Change.update(old(w, before), w.resource().withVersion(cw.parentVersion()), added, held.deletes());
     }
 
-    /**
-     * The change for one entity or item that isn't a holder of changed items; a changed one is written
-     * here (created and destroyed ones were, with their parent).
-     */
-    private ResourceKind kind(Write w) {
+    /** The kind of resource a write is: an item, a cell, or an entity. */
+    private static ResourceKind kind(Write w) {
         if (w.item()) {
             return ResourceKind.ITEM;
         } else if (w.cell()) {
@@ -148,6 +145,10 @@ snapshot.items().values().forEach(items -> items.forEach(i -> before.put(i.id(),
         }
     }
 
+    /**
+     * The change for one entity or item that isn't a holder of changed items; a changed one is written
+     * here (created and destroyed ones were, with their parent).
+     */
     private Change change(Write w, Map<String, Resource> before) {
         ResourceKind kind = kind(w);
         return switch (w.op()) {
