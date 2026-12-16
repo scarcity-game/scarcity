@@ -97,8 +97,8 @@ public class TurnSocket implements SmartLifecycle {
             if (!running) {
                 return;
             }
-opened = new Connection();
-connection = opened;
+            opened = new Connection();
+            connection = opened;
         }
         open(opened, null);
     }
@@ -116,8 +116,8 @@ connection = opened;
             if (!live(old) || old != connection || pending != null) {
                 return;
             }
-replacement = new Connection();
-pending = replacement;
+            replacement = new Connection();
+            pending = replacement;
         }
         LOG.info("renewing the socket's token: opening a second socket");
         open(replacement, old.bearer);
