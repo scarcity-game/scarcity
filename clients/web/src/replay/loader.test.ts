@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { LogEntry } from '../log/types.ts';
 import { loadReplay, ReplayPrunedError, type FetchKindPage } from './loader.ts';
 
-function e(seq: number, kind = 'effect'): LogEntry {
+function logEntry(seq: number, kind = 'effect'): LogEntry {
   return {
     seq,
     area: 'area:a',
@@ -17,7 +17,7 @@ function e(seq: number, kind = 'effect'): LogEntry {
 }
 
 function range(from: number, to: number): LogEntry[] {
-  return Array.from({ length: to - from + 1 }, (_, i) => e(from + i));
+  return Array.from({ length: to - from + 1 }, (_, i) => logEntry(from + i));
 }
 
 /** A log served like the world API; `log.entries` can be replaced between calls. */
@@ -44,7 +44,7 @@ interface Fake {
   fetchPage: FetchKindPage;
 }
 
-function bigLog(): LogEntry[] { return [e(1, 'snapshot'), ...range(2, 4), e(5, 'snapshot'), ...range(6, 1200)]; }
+function bigLog(): LogEntry[] { return [logEntry(1, 'snapshot'), ...range(2, 4), logEntry(5, 'snapshot'), ...range(6, 1200)]; }
 
 function createFetchPage(): FetchKindPage {
   return async (_after: number, _limit: number, _kind: string | undefined, _signal?: AbortSignal) => {
@@ -81,10 +81,10 @@ describe('loadReplay', () => {
 
   it('fixes the range once loaded', async () => {
     let grown = false;
-    const log = fakeLog([e(1, 'snapshot'), ...range(2, 600)], (l, after, kind) => {
+    const log = fakeLog([logEntry(1, 'snapshot'), ...range(2, 600)], (fake, after, kind) => {
       if (kind === undefined && after === 1 && !grown) {
         grown = true;
-        l.entries = [...l.entries, ...range(601, 700)];
+        fake.entries = [...fake.entries, ...range(601, 700)];
       }
     });
     const result = await loadReplay(log.fetchPage, { pageSize: 500 });
@@ -115,10 +115,10 @@ describe('loadReplay', () => {
 
   it('restarts once when the log is pruned underneath', async () => {
     let pruned = false;
-    const log = fakeLog([e(1, 'snapshot'), ...range(2, 900)], (l, _a, kind) => {
+    const log = fakeLog([logEntry(1, 'snapshot'), ...range(2, 900)], (fake, _a, kind) => {
       if (kind === undefined && !pruned) {
         pruned = true;
-        l.entries = [e(800, 'snapshot'), ...range(801, 900)];
+        fake.entries = [logEntry(800, 'snapshot'), ...range(801, 900)];
       }
     });
     const result = await loadReplay(log.fetchPage, { pageSize: 500 });
@@ -128,8 +128,8 @@ describe('loadReplay', () => {
   });
 
   it('gives an error when the log is pruned again on the restart', async () => {
-    const log = fakeLog([e(1, 'snapshot'), ...range(2, 900)], (l, _a, kind) => {
-      if (kind === undefined) l.entries = [e(l.entries[0]!.seq + 10, 'snapshot'), ...range(l.entries[0]!.seq + 11, 900)];
+    const log = fakeLog([logEntry(1, 'snapshot'), ...range(2, 900)], (fake, _a, kind) => {
+      if (kind === undefined) fake.entries = [logEntry(fake.entries[0]!.seq + 10, 'snapshot'), ...range(fake.entries[0]!.seq + 11, 900)];
     });
     await expect(loadReplay(log.fetchPage, { pageSize: 500 })).rejects.toBeInstanceOf(ReplayPrunedError);
   });
@@ -140,7 +140,7 @@ describe('loadReplay', () => {
   });
 
   it('loads a snapshot with nothing after it', async () => {
-    const result = await loadReplay(fakeLog([e(3, 'snapshot')]).fetchPage);
+    const result = await loadReplay(fakeLog([logEntry(3, 'snapshot')]).fetchPage);
     expect(result).toMatchObject({ kind: 'ok', entries: [], last: 3 });
   });
 });
