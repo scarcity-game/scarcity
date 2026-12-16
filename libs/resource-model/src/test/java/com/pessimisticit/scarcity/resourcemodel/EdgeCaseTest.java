@@ -75,7 +75,7 @@ class EdgeCaseTest extends AbstractDbTest {
         assertThat(subscriber.awaitListening(Duration.ofSeconds(15))).isTrue();
         String area = listenedArea();
         tx.executeWithoutResult(_ -> publisher.publish(batch(area, List.of(change("entity:1", 1, null)), null)));
-        ChangeBatch b = null;
+        ChangeBatch batch = null;
         long deadline = System.currentTimeMillis() + 10_000;
         while (batch == null && System.currentTimeMillis() < deadline) {
             ChangeBatch x = queue.poll(200, TimeUnit.MILLISECONDS);
