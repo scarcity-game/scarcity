@@ -121,9 +121,9 @@ class PlaysTheDiveTest {
             throws IOException {
         Map<String, String> all = new HashMap<>(db);
         all.putAll(env);
-        ServiceProcess process = new ServiceProcess(name, all);
-        SERVICES.add(process);
-        return process;
+        ServiceProcess serviceProcess = new ServiceProcess(name, all);
+        SERVICES.add(serviceProcess);
+        return serviceProcess;
     }
 
     @AfterAll
@@ -216,13 +216,13 @@ class PlaysTheDiveTest {
     /** Whether the diver is among the area's entities, on any page: a generated level has a wall per cell. */
     private static boolean holdsTheDiver(String areaId, String token) throws Exception {
         for (int page = 0; ; page++) {
-            JsonNode pageResponse = read("/api/world/resources/" + areaId + "/children?type=entity&page=" + page, token);
-            for (JsonNode e : pageResponse.path("items")) {
+            JsonNode entityPage = read("/api/world/resources/" + areaId + "/children?type=entity&page=" + page, token);
+            for (JsonNode e : entityPage.path("items")) {
                 if (Fixtures.DIVER.equals(e.path("id").asText()) && "diver".equals(e.path("prototype").asText())) {
                     return true;
                 }
             }
-            if ((long) (page + 1) * pageResponse.path("size").asLong() >= pageResponse.path("total").asLong()) {
+            if ((long) (page + 1) * entityPage.path("size").asLong() >= entityPage.path("total").asLong()) {
                 return false;
             }
         }
