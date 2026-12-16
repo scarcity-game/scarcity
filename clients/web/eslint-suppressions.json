@@ -407,11 +407,6 @@
       "count": 2
     }
   },
-  "src/views/NewGameView.tsx": {
-    "id-length": {
-      "count": 3
-    }
-  },
   "src/views/RegisterView.tsx": {
     "func-style": {
       "count": 1
