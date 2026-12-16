@@ -46,6 +46,13 @@ function prototypeOf(entity: Resource): string | null {
   return typeof entity.prototype === 'string' && entity.prototype !== '' ? entity.prototype : null;
 }
 
+/** The type of the action the entity has in progress, or null if it has none. */
+function actionTypeOf(entity: Resource): string | null {
+  const action = entity.actionInProgress;
+  if (typeof action !== 'object' || action === null || !('type' in action)) return null;
+  return typeof action.type === 'string' ? action.type : null;
+}
+
 /**
  * The appearance an entity is drawn with: the one the game writes on it (docs/resources.md, "Appearance"), or none
  * when it has none or it is not one.
@@ -155,8 +162,7 @@ export function stateOf(
 
 function wantedState(entity: Resource, actedUpon: ReadonlyMap<string, string> | undefined): SpriteState {
   if (actedUpon?.has(entity.id)) return 'acted-upon';
-  const action = entity.actionInProgress as { type?: unknown } | undefined;
-  const type = typeof action?.type === 'string' ? action.type : null;
+  const type = actionTypeOf(entity);
   if (type === null || IDLE_ACTIONS.has(type)) return 'idle';
   return MOVING_ACTIONS.has(type) ? 'moving' : 'acting';
 }
