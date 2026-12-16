@@ -148,28 +148,28 @@ public class TurnSocket implements SmartLifecycle {
         return running && (candidate == connection || candidate == pending);
     }
 
-    /** Opens a replacement when {@code socket}'s token is due for renewal. */
-    private void scheduleRotation(Connection socket) {
+    /** Opens a replacement when {@code expiring}'s token is due for renewal. */
+    private void scheduleRotation(Connection expiring) {
         if (rotation != null) {
             rotation.cancel(false);
         }
         long nanos = Math.max(0, Duration.between(clock.instant(), serviceToken.renewAt()).toNanos());
-        rotation = timer.schedule(() -> rotate(socket), nanos, TimeUnit.NANOSECONDS);
+        rotation = timer.schedule(() -> rotate(expiring), nanos, TimeUnit.NANOSECONDS);
     }
 
-    /** Heard from {@code socket}: the silence watchdog starts again. */
-    private synchronized void resetSilence(Connection socket, WebSocket ws) {
-        if (socket.silence != null) {
-            socket.silence.cancel(false);
+    /** Heard from {@code heard}'s WebSocket: the silence watchdog starts again. */
+    private synchronized void resetSilence(Connection heard, WebSocket ws) {
+        if (heard.silence != null) {
+            heard.silence.cancel(false);
         }
-        if (!live(socket)) {
+        if (!live(heard)) {
             return;
         }
-        socket.silence = timer.schedule(() -> {
-            if (live(socket)) {
-                LOG.warn("nothing from subscriptions for {}; dropping the socket", controllerProperties.silence());
+        heard.silence = timer.schedule(() -> {
+            if (live(heard)) {
+                LOG.warn("nothing from subscriptions for {}; dropping the heard", controllerProperties.silence());
                 ws.abort();
-                socket.lost(null);
+                heard.lost(null);
             }
         }, controllerProperties.silence().toNanos(), TimeUnit.NANOSECONDS);
     }
