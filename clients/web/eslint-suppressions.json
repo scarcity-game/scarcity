@@ -81,9 +81,6 @@
     },
     "no-restricted-syntax": {
       "count": 1
-    },
-    "unicorn/no-array-callback-reference": {
-      "count": 1
     }
   },
   "src/components/shapes.ts": {

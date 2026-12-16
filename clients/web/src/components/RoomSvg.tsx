@@ -376,7 +376,7 @@ function PolygonRing({ points, flags }: { points: string; flags: RingFlags }) {
 
 function PolygonMark({ entity, polygon, fill, flags, events }: PolygonMarkProps) {
   const points = polygon
-    .map(toSvg)
+    .map((point) => toSvg(point))
     .map(({ x, y }) => `${x},${y}`)
     .join(' ');
   return (
