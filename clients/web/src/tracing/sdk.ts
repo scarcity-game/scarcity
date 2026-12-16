@@ -228,7 +228,8 @@ export function initTracing(
  */
 function markFetchError(span: Span, _request: unknown, result: unknown): void {
   if (result instanceof Response) return;
-  const name = (result as { name?: unknown } | null)?.name;
+  const name =
+    typeof result === 'object' && result !== null && 'name' in result ? result.name : undefined;
   if (name === 'AbortError') return;
   span.setStatus({ code: SpanStatusCode.ERROR });
   span.setAttribute(
