@@ -52,29 +52,29 @@ public class PostgresChangePublisher implements ChangePublisher {
         }
     }
 
-    private void sendBatch(ChangeBatch batch) {
-        String channel = Channels.area(batch.area());
-        if (batch.reloading()) {
-            send(channel, json(batch));
+    private void sendBatch(ChangeBatch b) {
+        String channel = Channels.area(b.area());
+        if (b.reloading()) {
+            send(channel, json(b));
             return;
         }
-        List<List<ChangeBatch.Change>> parts = split(batch);
+        List<List<ChangeBatch.Change>> parts = split(b);
         if (parts.size() == 1) {
-            send(channel, json(batch.withChanges(parts.getFirst())));
+            send(channel, json(b.withChanges(parts.getFirst())));
             return;
         }
         for (int i = 0; i < parts.size(); i++) {
-            send(channel, json(batch.part(parts.get(i), i + 1, parts.size())));
+            send(channel, json(b.part(parts.get(i), i + 1, parts.size())));
         }
     }
 
-    private static List<List<ChangeBatch.Change>> split(ChangeBatch batch) {
+    private static List<List<ChangeBatch.Change>> split(ChangeBatch b) {
         int limit = MAX_PAYLOAD_BYTES - PART_KEYS_BYTES;
-        int base = bytes(batch.part(List.of(), 1, 1));
+        int base = bytes(b.part(List.of(), 1, 1));
         List<List<ChangeBatch.Change>> parts = new ArrayList<>();
         List<ChangeBatch.Change> current = new ArrayList<>();
         int used = base;
-        for (ChangeBatch.Change c : batch.changes()) {
+        for (ChangeBatch.Change c : b.changes()) {
             ChangeBatch.Change fitted = fit(c, limit - base);
             int cs = bytes(fitted) + 1; // + comma
             if (!current.isEmpty() && used + cs > limit) {
@@ -89,21 +89,21 @@ public class PostgresChangePublisher implements ChangePublisher {
         return parts;
     }
 
-    private static ChangeBatch.Change fit(ChangeBatch.Change change, int room) {
-        if (bytes(change) <= room) {
-            return change;
+    private static ChangeBatch.Change fit(ChangeBatch.Change c, int room) {
+        if (bytes(c) <= room) {
+            return c;
         }
-        LOG.warn("change {} v{} too large for one notification; sent as a stub", change.id(), change.version());
-        return change.stub();
+        LOG.warn("change {} v{} too large for one notification; sent as a stub", c.id(), c.version());
+        return c.stub();
     }
 
-    private static int bytes(Object object) {
-        return json(object).getBytes(StandardCharsets.UTF_8).length;
+    private static int bytes(Object o) {
+        return json(o).getBytes(StandardCharsets.UTF_8).length;
     }
 
-    private static String json(Object object) {
+    private static String json(Object o) {
         try {
-            return Json.MAPPER.writeValueAsString(object);
+            return Json.MAPPER.writeValueAsString(o);
         } catch (JacksonException e) {
             throw new IllegalArgumentException("batch not serialisable", e);
         }
