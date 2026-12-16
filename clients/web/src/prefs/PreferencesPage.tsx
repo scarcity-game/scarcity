@@ -1,5 +1,6 @@
 import { useId, type KeyboardEvent } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router';
+import { field } from '../resources/fields.ts';
 import {
   PREFERENCE_SECTIONS,
   type ChoiceItem,
@@ -92,7 +93,7 @@ function tabFrom(search: string | null): TabId {
 }
 
 function backTarget(state: unknown): string {
-  const from = (state as { from?: unknown } | null)?.from;
+  const from = field<unknown>(state, 'from');
   // Only a same-origin path: the state is set by our own link, but a history entry may be old.
   return typeof from === 'string' && /^\/(?!\/)/.test(from) ? from : '/';
 }
