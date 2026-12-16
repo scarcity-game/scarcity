@@ -251,20 +251,20 @@ public class AreaRegistry {
 
     /** Sends each socket one checksum per subscribed area from the in-memory maps. */
     void sendChecksums() {
-        for (Area a : areas.values()) {
+        for (Area area : areas.values()) {
             List<Client> targets;
             TextMessage message;
-            synchronized (a) {
-                if (a.retired || a.clients.isEmpty() || !a.loaded) {
+            synchronized (area) {
+                if (area.retired || area.clients.isEmpty() || !area.loaded) {
                     continue;
                 }
-                targets = new ArrayList<>(a.clients);
-                message = a.checksum(json);
+                targets = new ArrayList<>(area.clients);
+                message = area.checksum(json);
             }
             for (Client t : targets) {
                 t.send(message);
             }
-            sendTurns(a, targets);
+            sendTurns(area, targets);
         }
     }
 
