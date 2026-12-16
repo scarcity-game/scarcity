@@ -136,8 +136,8 @@ class PolygonGraph implements CellGraph {
         for (int k = 0; k < polygon.size(); k++) {
             Position current = polygon.get(k);
             Position next = polygon.get((k + 1) % polygon.size());
-            boolean aFirst = current.x() < next.x() || (current.x() == next.x() && current.y() < next.y());
-            edges.add(aFirst ? List.of(current, next) : List.of(next, current));
+            boolean currentFirst = current.x() < next.x() || (current.x() == next.x() && current.y() < next.y());
+            edges.add(currentFirst ? List.of(current, next) : List.of(next, current));
         }
         return edges;
     }
