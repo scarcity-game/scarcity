@@ -413,11 +413,6 @@
       "count": 1
     }
   },
-  "src/tracing/sdk.test.ts": {
-    "id-length": {
-      "count": 3
-    }
-  },
   "src/views/AreaListPanel.tsx": {
     "id-length": {
       "count": 8
