@@ -208,11 +208,6 @@
       "count": 2
     }
   },
-  "src/log/MessagesTab.tsx": {
-    "id-length": {
-      "count": 2
-    }
-  },
   "src/log/format.ts": {
     "no-restricted-syntax": {
       "count": 4
