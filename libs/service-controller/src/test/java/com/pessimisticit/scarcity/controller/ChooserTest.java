@@ -51,8 +51,8 @@ class ChooserTest {
         Chooser chooser = Fixtures.chooser(Fixtures.WEIGHTS, 7);
         SplittableRandom same = new SplittableRandom(7);
         Map<String, Integer> counts = new HashMap<>();
-        int count = 10_000;
-        for (int i = 0; i < count; i++) {
+        int draws = 10_000;
+        for (int i = 0; i < draws; i++) {
             Pick pick = chooser.pick(ALL).orElseThrow();
             assertThat(pick.names()).containsExactly("step", "wait", "throw");
             assertThat(pick.choice().name()).as("one categorical draw by weight per pick")
@@ -60,9 +60,9 @@ class ChooserTest {
             counts.merge(pick.choice().name(), 1, Integer::sum);
         }
         // sd of a share near 0.5 over 10,000 draws is 0.005; 0.02 is four of them.
-        assertThat(counts.get("step") / (double) count).isCloseTo(0.5, offset(0.02));
-        assertThat(counts.get("wait") / (double) count).isCloseTo(0.25, offset(0.02));
-        assertThat(counts.get("throw") / (double) count).isCloseTo(0.25, offset(0.02));
+        assertThat(counts.get("step") / (double) draws).isCloseTo(0.5, offset(0.02));
+        assertThat(counts.get("wait") / (double) draws).isCloseTo(0.25, offset(0.02));
+        assertThat(counts.get("throw") / (double) draws).isCloseTo(0.25, offset(0.02));
     }
 
     @Test
@@ -70,7 +70,8 @@ class ChooserTest {
         Chooser first = Fixtures.chooser(Fixtures.WEIGHTS, 99);
         Chooser second = Fixtures.chooser(Fixtures.WEIGHTS, 99);
         for (int i = 0; i < 100; i++) {
-            assertThat(first.pick(ALL).orElseThrow().choice().name()).isEqualTo(second.pick(ALL).orElseThrow().choice().name());
+            assertThat(first.pick(ALL).orElseThrow().choice().name())
+                    .isEqualTo(second.pick(ALL).orElseThrow().choice().name());
         }
     }
 
