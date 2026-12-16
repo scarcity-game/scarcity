@@ -17,10 +17,10 @@ function MinLevel({ category, label }: { category: MessageCategory; label: strin
   return (
     <label className="pref-level">
       Minimum level
-      <select value={level} onChange={(e) => setLevel(Number(e.target.value))}>
-        {levels.map((l) => (
-          <option key={l} value={l}>
-            {l}
+      <select value={level} onChange={(event) => setLevel(Number(event.target.value))}>
+        {levels.map((option) => (
+          <option key={option} value={option}>
+            {option}
           </option>
         ))}
       </select>
@@ -47,7 +47,7 @@ function ColourInput({
         type="color"
         aria-label={label}
         value={value}
-        onChange={(e) => onChange(e.target.value)}
+        onChange={(event) => onChange(event.target.value)}
       />
     </label>
   );
@@ -125,9 +125,11 @@ export function MessagesPreferences() {
           <legend>{label}</legend>
           <MinLevel category={id} label={label} />
           <ul className="pref-types">
-            {MESSAGE_TYPES.filter((t) => t.category === id).map((t) => (
-              <TypeRow key={t.id} type={t} />
-            ))}
+            {MESSAGE_TYPES.filter((messageType) => messageType.category === id).map(
+              (messageType) => (
+                <TypeRow key={messageType.id} type={messageType} />
+              ),
+            )}
           </ul>
         </fieldset>
       ))}
