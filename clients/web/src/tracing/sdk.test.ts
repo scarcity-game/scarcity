@@ -89,7 +89,7 @@ describe('fetch instrumentation', () => {
     await fetch('/api');
     await fetch('/api?probe=1');
 
-    expect(api.requests.map((r) => r.headers.get('traceparent'))).toEqual([
+    expect(api.requests.map((request) => request.headers.get('traceparent'))).toEqual([
       expect.stringMatching(TRACEPARENT),
       expect.stringMatching(TRACEPARENT),
     ]);
@@ -307,13 +307,13 @@ describe('OTLP export', () => {
     await me('jwt-alice');
 async function flushedOnePost() {
       await tracing.provider.forceFlush();
-      expect(api.requests.filter((r) => r.method === 'POST')).toHaveLength(1);
+      expect(api.requests.filter((request) => request.method === 'POST')).toHaveLength(1);
     }
     await vi.waitFor(flushedOnePost, { timeout: 3000 });
     await new Promise((resolve) => setTimeout(resolve, 400));
     await tracing.provider.forceFlush();
 
-    const posts = api.requests.filter((r) => r.method === 'POST');
+    const posts = api.requests.filter((request) => request.method === 'POST');
     expect(posts).toHaveLength(1); // no span for the export, so nothing more to send
     expect(posts[0]!.path).toBe(`${ORIGIN}/otlp/v1/traces`);
     expect(posts[0]!.headers.get('content-type')).toBe('application/json');
