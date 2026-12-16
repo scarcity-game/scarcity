@@ -174,7 +174,6 @@ class LevelShapeTest {
         return way == VORONOI ? List.of(0, 2, Levels.RELAXATION_WEIGHTS.size() - 1) : List.of(-1);
     }
 
-
     /** An openness draw's centre and truncation. */
     private record Range(double mean, double min, double max) {
     }
