@@ -76,8 +76,8 @@ static void intelligence(DynamicPropertyRegistry registry) {
         String areaId = made.path("area").asText();
         String spectator = made.path("entity").asText();
 
-        HttpResponse<String> r = postIntent(waitIntent(spectator, 60.0), TestSupport.userToken(SUB));
-        assertThat(r.statusCode()).as(r.body()).isEqualTo(200);
+        HttpResponse<String> response = postIntent(waitIntent(spectator, 60.0), TestSupport.userToken(SUB));
+        assertThat(response.statusCode()).as(response.body()).isEqualTo(200);
 
         // The advance ran to the spectator's next turn, with no mob's turn left for the dispatcher.
         Area area = (Area) resource(areaId);
