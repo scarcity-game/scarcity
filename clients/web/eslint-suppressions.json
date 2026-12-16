@@ -290,9 +290,6 @@
   "src/log/format.ts": {
     "no-restricted-syntax": {
       "count": 4
-    },
-    "unicorn/no-array-callback-reference": {
-      "count": 1
     }
   },
   "src/log/logIndex.test.ts": {
