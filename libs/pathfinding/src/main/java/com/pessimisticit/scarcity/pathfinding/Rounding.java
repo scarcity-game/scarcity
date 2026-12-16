@@ -151,6 +151,6 @@ final class Rounding {
 
     private static double normal(double angle) {
         double remainder = angle % (2 * Math.PI);
-        return remainder < 0 ? remainder + 2 * Math.PI : result;
+        return remainder < 0 ? remainder + 2 * Math.PI : remainder;
     }
 }
