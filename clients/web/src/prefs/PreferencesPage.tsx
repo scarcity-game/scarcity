@@ -1,5 +1,6 @@
 import { useId, type KeyboardEvent } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router';
+import { field } from '../resources/fields.ts';
 import {
   PREFERENCE_SECTIONS,
   type ChoiceItem,
@@ -7,7 +8,6 @@ import {
   type SwitchItem,
 } from './catalogue.ts';
 import { MessagesPreferences } from './MessagesPreferences.tsx';
-import { field } from '../resources/fields.ts';
 import { usePreference } from './store.ts';
 
 function SwitchControl({ item }: { item: SwitchItem }) {
