@@ -1,0 +1,39 @@
+name: Mirror images
+
+# Copies the images CI needs that exist only on Docker Hub into GHCR, so CI
+# never pulls from Docker Hub, which refuses GitHub's runners at times
+# (config/docker/README.md, "Base images"). Everything else CI pulls comes from
+# Docker's own mirror of the official images on ECR Public.
+#
+# Runs when the list changes, weekly (to follow moving tags such as
+# buildx-stable-1) and by hand.
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/mirror-images.yaml]
+  pull_request:
+    paths: [.github/workflows/mirror-images.yaml]
+  schedule:
+    - cron: '17 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    env:
+      MIRROR: ghcr.io/${{ github.repository_owner }}/mirror
+      # Source images: <docker hub name>:<tag>, copied to $MIRROR/<same name>:<tag>.
+      IMAGES: |
+        moby/buildkit:buildx-stable-1
+    steps:
+      - uses: imjasonh/setup-crane@v0.4
+      - name: copy
+        run: |
+          for image in $IMAGES; do
+            echo "docker.io/$image -> $MIRROR/$image"
+            crane copy "docker.io/$image" "$MIRROR/$image"
+          done
