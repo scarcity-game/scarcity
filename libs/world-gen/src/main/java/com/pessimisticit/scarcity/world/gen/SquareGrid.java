@@ -75,19 +75,19 @@ public final class SquareGrid implements CellGraph {
 
     @Override
     public List<Integer> neighbours(int cell) {
-        int c = cell % cols;
-        int r = cell / cols;
+        int col = cell % cols;
+        int row = cell / cols;
         List<Integer> out = new ArrayList<>(4);
-        if (c + 1 < cols) {
+        if (col + 1 < cols) {
             out.add(cell + 1);
         }
-        if (r + 1 < rows) {
+        if (row + 1 < rows) {
             out.add(cell + cols);
         }
-        if (c > 0) {
+        if (col > 0) {
             out.add(cell - 1);
         }
-        if (r > 0) {
+        if (row > 0) {
             out.add(cell - cols);
         }
         return out;
