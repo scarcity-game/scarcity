@@ -138,12 +138,12 @@ class CommitTest extends DbTest {
     @Test
     void everyLoggedVersionIsTheOneTheStoreWrote() {
         AdvanceResult advanceResult = advance(room.area, room.throwAtPillar(), Room.hitAndBreak(), T0);
-        for (JsonNode changeEntry : log()) {
-            for (JsonNode change : toList(changeEntry.get("changes"))) {
+        for (JsonNode logEntry : log()) {
+            for (JsonNode change : toList(logEntry.get("changes"))) {
                 JsonNode version = change.get("version");
                 if (version != null && !version.isNull() && !"snapshot".equals(change.get("op").asText())) {
                     Write write = advanceResult.write(change.get("id").asText()).orElseThrow();
-                    assertThat(version.asLong()).as(changeEntry.get("seq") + " " + change.get("id")).isEqualTo(write.version());
+                    assertThat(version.asLong()).as(logEntry.get("seq") + " " + change.get("id")).isEqualTo(write.version());
                     assertThat(resourceStore.get(write.id()).orElseThrow().version()).isEqualTo(write.version());
                 }
             }
@@ -154,6 +154,7 @@ class CommitTest extends DbTest {
     void theEntriesAreStoredInTheContractShapeWithGaplessSeq() {
         AdvanceResult advanceResult = advance(room.area, room.throwAtPillar(), Room.hitAndBreak(), T0);
         List<JsonNode> logEntries = log();
+
         assertThat(logEntries).hasSize(advanceResult.log().size() + 1);
         for (int i = 0; i < logEntries.size(); i++) {
             assertThat(logEntries.get(i).get("seq").asLong()).isEqualTo(i + 1);
@@ -198,10 +199,12 @@ class CommitTest extends DbTest {
             areaRepository.commit(head, snapshot, advanceResult, TRACEPARENT);
             throw new IllegalStateException("the caller fails after the commit");
         })).hasMessage("the caller fails after the commit");
+
         assertThat(areaVersion()).isEqualTo(before);
         assertThat(resourceStore.children(room.area, ResourceKind.ENTITY, 0, 10).total()).isEqualTo(3);
         assertThat(log()).isEmpty();
         assertThat(JDBC.queryForList("SELECT 1 FROM area_log_head WHERE area_id = ?", room.area)).isEmpty();
+
         AdvanceResult committed = advance(room.area, room.waitFor(1.0), new ScriptedRandom(), T0);
         List<ChangeBatch> batches = batches(room.area, 1);
         assertThat(batches).hasSize(1);
