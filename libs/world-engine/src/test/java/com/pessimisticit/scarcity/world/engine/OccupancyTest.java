@@ -40,6 +40,7 @@ class OccupancyTest {
     void anAreaWithOnlyMobsHasNoActiveEntityAndRefusesTheirIntents() {
         Area area = new Area("Test room", 10.0, 0, new Turn(RAT, MICROBE, 10.0), List.of());
         Store store = new Store(area.withId(Room.AREA).withVersion(5)).put(RAT, mouse(null));
+
         AdvanceResult result = store.refresh(1).orElseThrow();
         assertThat(result.area().activeEntity()).isNull();
         assertThat(result.area().pending()).isEmpty();
@@ -58,6 +59,7 @@ class OccupancyTest {
         Store store = new Store(Room.area(10.0)).put(ORBITER, traveller)
                 .put(STAIRS, Stairs.down("stairs").withPosition(new Position(8.5, 4.0)))
                 .put(RAT, mouse(40.0));
+
         AdvanceResult result = store.advance(Room.intent(
                 new ActionSpec("traverse", Room.object("{\"stairs\":\"" + STAIRS + "\"}"))), new ScriptedRandom());
 
