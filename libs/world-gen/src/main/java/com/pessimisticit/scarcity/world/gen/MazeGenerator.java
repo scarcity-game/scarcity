@@ -162,9 +162,9 @@ public final class MazeGenerator implements Generator {
             Deque<Integer> queue = new ArrayDeque<>(List.of(k));
             seen.set(k);
             while (!queue.isEmpty()) {
-                int c = queue.poll();
-                group.add(c);
-                for (int n : chambers.neighbours(c)) {
+                int chamber = queue.poll();
+                group.add(chamber);
+                for (int n : chambers.neighbours(chamber)) {
                     if (!seen.get(n)) {
                         seen.set(n);
                         queue.add(n);
