@@ -328,8 +328,8 @@ class SubscriptionsIntegrationTest {
             assertThat(firstChange.path("set").path("x").asDouble()).isEqualTo(6.5);
         }
         // The next periodic checksum reflects the new version.
-        JsonNode checksum = checksumOf(s1, Map.of(a1, 1L, entityId(62), 2L));
-        assertThat(checksum.path("area").asText()).isEqualTo(a1);
+        JsonNode checksumFrame = checksumOf(s1, Map.of(a1, 1L, entityId(62), 2L));
+        assertThat(checksumFrame.path("area").asText()).isEqualTo(a1);
         Thread.sleep(300);
         assertThat(other.seen.stream().filter(f -> "changes".equals(f.path("type").asText()))).isEmpty();
         // An older version never lowers the map.
@@ -594,7 +594,7 @@ class SubscriptionsIntegrationTest {
     @Test
     void oversizedFrameClosesTheSocket() throws Exception {
         WsClient client = authed();
-        client.send("{\"type\":\"ping\",\"pad\":\"\" + \"x\".repeat(70_000) + \"\"}");
+        client.send("{\"type\":\"ping\",\"pad\":\"" + "x".repeat(70_000) + "\"}");
         assertThat(client.awaitClose(5000)).isEqualTo(1009);
     }
 
