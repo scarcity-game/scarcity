@@ -37,9 +37,9 @@ class CatalogueTest {
                 in = line.equals("### " + heading);
                 continue;
             }
-        Matcher matcher = ROW.matcher(line);
-        if (in && matcher.find()) {
-            names.add(matcher.group(1));
+            Matcher matcher = ROW.matcher(line);
+            if (in && matcher.find()) {
+                names.add(matcher.group(1));
             }
         }
         return names;
