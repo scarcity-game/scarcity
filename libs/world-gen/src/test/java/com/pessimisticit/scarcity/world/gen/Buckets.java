@@ -41,7 +41,7 @@ final class Buckets {
         }
     }
 
-    /** Every polygon whose bounding box comes within {@code reach} of {@code p}, and maybe a few more, each once. */
+    /** Every polygon whose bounding box comes within {@code reach} of {@code position}, and maybe a few more, each once. */
     List<List<Position>> near(Position position, double reach) {
         Set<List<Position>> seen = Collections.newSetFromMap(new IdentityHashMap<>());
         List<List<Position>> near = new ArrayList<>();
