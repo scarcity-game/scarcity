@@ -97,9 +97,9 @@ abstract class DbTest {
         return tx.execute(s -> {
             AreaHead head = areaLock.begin(areaId, now);
             AreaSnapshot snapshot = areaRepository.load(areaId);
-            AdvanceResult r = Engine.advance(snapshot, intent, rng, head.nextSeq(), Catalogue.standard());
-            areaRepository.commit(head, snapshot, r, TRACEPARENT);
-            return r;
+            AdvanceResult result = Engine.advance(snapshot, intent, rng, head.nextSeq(), Catalogue.standard());
+            areaRepository.commit(head, snapshot, result, TRACEPARENT);
+            return result;
         });
     }
 
