@@ -79,10 +79,10 @@ class ServiceTokenIntegrationTest {
     @Test
     void aValidKeyGetsAServiceTokenThatVerifiesAgainstTheJwks() throws Exception {
         Instant before = Instant.now().minusSeconds(1);
-        HttpResponse<String> r = exchange(ORBITAL_KEY);
-        assertThat(r.statusCode()).as(r.body()).isEqualTo(200);
-        assertThat(r.headers().firstValue("Cache-Control")).hasValue("no-store");
-        JsonNode body = json.readTree(r.body());
+        HttpResponse<String> response = exchange(ORBITAL_KEY);
+        assertThat(response.statusCode()).as(response.body()).isEqualTo(200);
+        assertThat(response.headers().firstValue("Cache-Control")).hasValue("no-store");
+        JsonNode body = json.readTree(response.body());
         assertThat(fieldNames(body)).containsExactlyInAnyOrder("token", "expiresIn");
         assertThat(body.get("expiresIn").asLong()).isEqualTo(900);
 
