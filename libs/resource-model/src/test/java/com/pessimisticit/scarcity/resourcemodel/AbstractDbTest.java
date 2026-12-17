@@ -46,10 +46,10 @@ abstract class AbstractDbTest {
     }
 
     @DynamicPropertySource
-    static void props(DynamicPropertyRegistry r) {
-        r.add("spring.datasource.url", POSTGRES::getJdbcUrl);
-        r.add("spring.datasource.username", POSTGRES::getUsername);
-        r.add("spring.datasource.password", POSTGRES::getPassword);
+    static void props(DynamicPropertyRegistry registry) {
+        registry.add("spring.datasource.url", POSTGRES::getJdbcUrl);
+        registry.add("spring.datasource.username", POSTGRES::getUsername);
+        registry.add("spring.datasource.password", POSTGRES::getPassword);
     }
 
     @Autowired
@@ -68,46 +68,46 @@ abstract class AbstractDbTest {
      * a game's name, an area's time (its name otherwise), an entity's hp (its name otherwise), an
      * item's mass (1 g otherwise), a cell's clearance (0.5 m otherwise).
      */
-    static Resource resource(ResourceKind kind, Object v) {
+    static Resource resource(ResourceKind kind, Object value) {
         Resource resource = switch (kind) {
-            case GAME -> new Game(String.valueOf(v));
-            case AREA -> new Area(String.valueOf(v), v instanceof Number number ? number.doubleValue() : 0.0);
+            case GAME -> new Game(String.valueOf(value));
+            case AREA -> new Area(String.valueOf(value), value instanceof Number number ? number.doubleValue() : 0.0);
             case ENTITY -> {
-                Entity mob = physical(new Mob("test", String.valueOf(v)));
-                yield v instanceof Number number ? mob.withDamageable(true).withHp(number.doubleValue()) : mob;
+                Entity mob = physical(new Mob("test", String.valueOf(value)));
+                yield value instanceof Number number ? mob.withDamageable(true).withHp(number.doubleValue()) : mob;
             }
-            case ITEM -> new ItemTemplate("rubble").of(v instanceof Number number ? number.doubleValue() : 1.0);
+            case ITEM -> new ItemTemplate("rubble").of(value instanceof Number number ? number.doubleValue() : 1.0);
             case CELL -> Cell.of(null, Cell.Kind.FLOOR,
                     List.of(new Position(0, 0), new Position(1, 0), new Position(1, 1), new Position(0, 1)),
                     Collections.nCopies(4, new Cell.Neighbour(null, null)),
-                    v instanceof Number number ? number.doubleValue() : 0.5);
+                    value instanceof Number number ? number.doubleValue() : 0.5);
         };
         return resource.withId(Ids.newId(kind));
     }
 
-    /** An entity named {@code tag} with {@code hp} n, to list by filter. */
-    static Resource tagged(String tag, int n) {
-        return physical(new Mob("test", tag)).withDamageable(true).withHp((double) n)
+    /** An entity named {@code tag} with {@code hp}, to list by filter. */
+    static Resource tagged(String tag, int hp) {
+        return physical(new Mob("test", tag)).withDamageable(true).withHp((double) hp)
                 .withId(Ids.newId(ResourceKind.ENTITY));
     }
 
     /** At (1, 1), with the mass and radius a stored entity needs. */
-    static Entity physical(Entity e) {
-        return e.withPosition(new Position(1.0, 1.0)).withMass(20.0).withRadius(0.04);
+    static Entity physical(Entity entity) {
+        return entity.withPosition(new Position(1.0, 1.0)).withMass(20.0).withRadius(0.04);
     }
 
     /** What {@link #resource} put in: the name, the time of an area or the hp of an entity that has one. */
-    static Object value(Resource r) {
-        return switch (r) {
+    static Object value(Resource resource) {
+        return switch (resource) {
             case Game game -> game.name();
             case Area area -> area.time();
             case Entity entity -> entity.hp() != null ? entity.hp() : entity.name();
-            default -> throw new IllegalArgumentException(r.getClass().getName());
+            default -> throw new IllegalArgumentException(resource.getClass().getName());
         };
     }
 
     String create(Resource resource, String parent) {
-        tx.executeWithoutResult(s -> store.create(resource, parent));
+        tx.executeWithoutResult(status -> store.create(resource, parent));
         return resource.id();
     }
 
