@@ -139,11 +139,6 @@
       "count": 1
     }
   },
-  "src/inspector/useSelection.ts": {
-    "id-length": {
-      "count": 3
-    }
-  },
   "src/layout/Layout.tsx": {
     "func-style": {
       "count": 1
