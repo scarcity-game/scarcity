@@ -19,7 +19,7 @@ or `Duel.TIME_LIMIT` (600 game seconds, a draw). Nobody moves: this is the
 combat math alone, not reach, speed or pathing. The first striker is a coin
 flip. The fighter's loadout is equipped, its items' weapons varied as the game
 makes them, and its main-hand weapon wielded (`Creature.withWielding`, as the
-engine keeps it); armour changes nothing until #1482.
+engine keeps it); its armour is worn (`Creature.withWornProtection`, as the engine keeps it) and mitigates the blows it takes (`damage`).
 
 ## The report
 `Simulation(roster, fights, seed).report()`: every matchup of the roster
@@ -41,7 +41,7 @@ current rules produce; regenerate it (README.md).
 ## Changing the roster
 `roster.json`: `creatures` (an `Archetype` each: a `base` mob prototype
 for class, body and slots, then name, level, strength, dexterity,
-intelligence, hp, radius, mass), the `fighter`, its `fighterLevels`,
+intelligence, hp, radius, mass, and optionally `naturalArmour`, else the base's), the `fighter`, its `fighterLevels`,
 `loadouts` (item prototypes), `targetLoadout` and `targets` (by level, as
 `Roster.levelKey` writes it, then creature key). Regenerate the report in
 the same PR.

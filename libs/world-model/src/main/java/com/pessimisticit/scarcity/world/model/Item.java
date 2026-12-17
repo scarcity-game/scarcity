@@ -15,11 +15,12 @@ import java.util.random.RandomGenerator;
  * {@code slots} (from its prototype, only on a {@code unique} item) are those it fills when a creature
  * equips it, and {@code equipped} says one does (docs/resources.md, "Equipment"). {@code weapon}, from its
  * prototype and varied when it is made ({@link #varied}), is what a blow with it is struck with, or what it does
- * thrown (docs/resources.md, "Weapons"); absent on an item that is no weapon.
+ * thrown (docs/resources.md, "Weapons"); absent on an item that is no weapon. {@code armour}, likewise, is what it
+ * protects with when worn (docs/resources.md, "Armour"); absent on an item that is none.
  */
 @StoredResource
 @JsonPropertyOrder({"resourceKind", "id", "version", "children", "prototype", "name", "measure", "count", "mass",
-    "slots", "weapon", "equipped"})
+    "slots", "weapon", "armour", "equipped"})
 public final class Item extends Resource {
 
     /** How an item is reckoned: by number (pebbles), by weight (rubble), or as one of a kind (a sword). */
@@ -36,6 +37,7 @@ public final class Item extends Resource {
     private Double mass;
     private List<Slot> slots;
     private Weapon weapon;
+    private Armour armour;
     private Boolean equipped;
 
     /** For Jackson. */
@@ -79,13 +81,22 @@ public final class Item extends Resource {
         return weapon;
     }
 
-    /** The same item with its weapon varied about this one's ({@link Weapon#vary}, unlogged); itself with none. */
+    /** What it protects with when worn; null when it is no armour. */
+    public Armour armour() {
+        return armour;
+    }
+
+    /**
+     * The same item with its weapon ({@link Weapon#vary}) and then its armour ({@link Armour#vary}) varied about
+     * this one's, unlogged; itself when it has neither.
+     */
     public Item varied(RandomGenerator rng) {
-        if (weapon == null) {
+        if (weapon == null && armour == null) {
             return this;
         }
         Item copy = copy();
-        copy.weapon = weapon.vary(rng);
+        copy.weapon = weapon == null ? null : weapon.vary(rng);
+        copy.armour = armour == null ? null : armour.vary(rng);
         return copy;
     }
 

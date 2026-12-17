@@ -4,6 +4,7 @@ import com.pessimisticit.scarcity.world.model.Attributes;
 import com.pessimisticit.scarcity.world.model.BloodColor;
 import com.pessimisticit.scarcity.world.model.Body;
 import com.pessimisticit.scarcity.world.model.DamageTypes;
+import com.pessimisticit.scarcity.world.model.Protection;
 import java.util.Map;
 
 /** The adder: a {@link Serpent} of the {@link Reptile}. */
@@ -28,7 +29,8 @@ public final class Adder extends Serpent implements Reptile {
         return made(new Adder(), new Profile(600.0, 1.0, 8.0, 0.1, 3.0,
                 new Attributes(1.3, 1.5, 7.0, 1.0),
                 FIGHTER, new Body(true), BloodColor.RED,
-                natural(1.1, DamageTypes.PIERCING, 0.15, 0.9)));
+                natural(1.1, DamageTypes.PIERCING, 0.15, 0.9)),
+                new Protection(0.5, 0.3, 0.2));
     }
 
     @Override

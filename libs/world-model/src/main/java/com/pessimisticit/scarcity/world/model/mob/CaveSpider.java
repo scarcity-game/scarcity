@@ -4,6 +4,7 @@ import com.pessimisticit.scarcity.world.model.Attributes;
 import com.pessimisticit.scarcity.world.model.BloodColor;
 import com.pessimisticit.scarcity.world.model.Body;
 import com.pessimisticit.scarcity.world.model.DamageTypes;
+import com.pessimisticit.scarcity.world.model.Protection;
 import java.util.Map;
 
 /** The cave spider: a {@link Arachnid} of the {@link Swarm}. */
@@ -28,7 +29,8 @@ public final class CaveSpider extends Arachnid implements Swarm {
         return made(new CaveSpider(), new Profile(3_000.0, 1.3, 8.0, 0.2, 4.0,
                 new Attributes(1.5, 1.8, 9.0, 1.0),
                 FIGHTER, new Body(false), BloodColor.YELLOW,
-                natural(1.3, DamageTypes.PIERCING, 0.2, 1.0)));
+                natural(1.3, DamageTypes.PIERCING, 0.2, 1.0)),
+                new Protection(1.0, 0.6, 0.4));
     }
 
     @Override

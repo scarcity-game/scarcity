@@ -598,7 +598,7 @@ A blow is struck with a **weapon**, a flat object
 |---|---|
 | `skill` | the weapon type that trains with use (#1486): `swords`, `daggers`, `clubs`, `unarmed`, … |
 | `damage` | hp before the wielder's strength: the blow's mean is `damage × (1 + ln(1 + strength / 4))` |
-| `damageTypes` | `{slashing, piercing, bludgeoning}`, each ≥ 0, summing to 1: how the damage splits. Nothing mitigates by type yet (#1482) |
+| `damageTypes` | `{slashing, piercing, bludgeoning}`, each ≥ 0, summing to 1: how the damage splits; armour mitigates each part by its type ("Armour") |
 | `accuracy` | a factor of the hit odds, about 1 (`action-types.md`, `melee-attack`) |
 | `reach` | metres, how far the blow reaches edge to edge (`strike`) |
 | `strikeTime` | seconds the blow takes; a wielded item's mass slows it (`strike`) |
@@ -629,6 +629,30 @@ A blow is struck with a **weapon**, a flat object
   "accuracy": 1.0, "reach": 0.6, "strikeTime": 1.0}, "mass": 1100.0}
 ```
 
+### Armour
+Armour is a **protection** per damage type, a flat object
+`{slashing, piercing, bludgeoning}`, each ≥ 0 (0 is none, 10 halves a blow's damage of that type, 100 removes about
+74%; `action-types.md`, `damage`).
+
+- An **item** may have **`armour`**, `{protection, coverage}` (optional, from its prototype): `protection` is the
+  piece's protection and `coverage` (0 to 1) the share of the body it covers. A body piece is about 0.6, a cap or
+  boots 0.1, a shield 0.15, a cloak 0.3. Leather and padding are better against bludgeoning, mail (when there is
+  some) against slashing. Like a weapon, its `protection` is drawn around the prototype's when the item is made
+  (`Draws.vary`, sd 5%, unlogged, one draw for each type above 0; `coverage` doesn't vary).
+- A **creature** has an optional **`naturalArmour`**, a protection: hide, scales, chitin, fur, bone. Most small
+  animals have 0 to 1, a skeleton resists piercing. It is given by the species and varied when the mob is
+  made (`spawn`, a dive level's mouse) like its `naturalWeapon`.
+- A creature's **`wornArmour`** is **derived** like `wielding`: the engine keeps it in step with the creature's items
+  as the sum, type by type, of `protection × coverage` over its equipped items with `armour`; absent when it wears
+  none.
+- Its **armour** against a type is `naturalArmour + wornArmour` of that type (`Creature.protection()`); an entity
+  that is no creature has none.
+
+```json
+"naturalArmour": {"slashing": 2.0, "piercing": 1.5, "bludgeoning": 1.5},
+"wornArmour": {"slashing": 1.8, "piercing": 1.2, "bludgeoning": 2.4}
+```
+
 ### Appearance
 Every entity whose prototype is drawn as a sprite has an **`appearance`**:
 what a client draws it as. Like `slots` it is **derived**, written on the
@@ -652,7 +676,7 @@ A corpse (any stage) has the appearance of the creature it was (`of`).
   colours and the wearer's `outline`.
 - **What it wears.** A creature stores **`wearing`**, the prototypes of its
   equipped items in slot order (absent when none); the engine keeps it in
-  step whenever an item it holds is made, changed or taken (so is `wielding`, "Weapons"). Its appearance
+  step whenever an item it holds is made, changed or taken (so are `wielding`, "Weapons", and `wornArmour`, "Armour"). Its appearance
   is its prototype's dressed in them: each item's look, in `appearances.json`
   `equipment` (`{overlay, colours, recolour}`), adds its overlay, and
   `recolour` paints over the wearer's slots it has (leather armour turns a

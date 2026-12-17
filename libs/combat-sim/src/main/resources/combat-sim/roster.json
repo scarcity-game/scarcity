@@ -7,7 +7,8 @@
     "wolf": {"base": "wild-dog", "name": "wolf", "level": 3.0, "strength": 3.0, "dexterity": 8.0,
       "intelligence": 2.0, "hp": 10.0, "radius": 0.3, "mass": 40000.0},
     "orc-warrior": {"base": "goblin", "name": "orc warrior", "level": 5.0, "strength": 4.0, "dexterity": 5.0,
-      "intelligence": 2.0, "hp": 16.0, "radius": 0.3, "mass": 80000.0},
+      "intelligence": 2.0, "hp": 16.0, "radius": 0.3, "mass": 80000.0,
+      "naturalArmour": {"slashing": 1.0, "piercing": 0.8, "bludgeoning": 0.6}},
     "ogre": {"base": "young-ogre", "name": "ogre", "level": 8.0, "strength": 7.0, "dexterity": 3.0,
       "intelligence": 2.0, "hp": 30.0, "radius": 0.5, "mass": 250000.0}
   },

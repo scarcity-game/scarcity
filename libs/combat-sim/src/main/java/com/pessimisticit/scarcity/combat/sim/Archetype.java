@@ -8,6 +8,7 @@ import com.pessimisticit.scarcity.world.model.Controller;
 import com.pessimisticit.scarcity.world.model.Creature;
 import com.pessimisticit.scarcity.world.model.Draws;
 import com.pessimisticit.scarcity.world.model.Entity;
+import com.pessimisticit.scarcity.world.model.Protection;
 import com.pessimisticit.scarcity.world.model.Prototypes;
 import java.util.List;
 import java.util.random.RandomGenerator;
@@ -17,6 +18,7 @@ import java.util.random.RandomGenerator;
  * that make it this archetype.
  *
  * @param base the prototype to build on, a mob species such as {@code goblin}
+ * @param naturalArmour its hide, scales or chitin; absent (null) keeps the base's
  */
 public record Archetype(
         @JsonProperty(required = true) String base,
@@ -27,7 +29,8 @@ public record Archetype(
         @JsonProperty(required = true) double intelligence,
         @JsonProperty(required = true) double hp,
         @JsonProperty(required = true) double radius,
-        @JsonProperty(required = true) double mass) {
+        @JsonProperty(required = true) double mass,
+        Protection naturalArmour) {
 
     public Archetype {
         Check.text(base, "base");
@@ -40,11 +43,12 @@ public record Archetype(
 
     /** This archetype at another level. */
     public Archetype atLevel(double newLevel) {
-        return new Archetype(base, name, newLevel, strength, dexterity, intelligence, hp, radius, mass);
+        return new Archetype(base, name, newLevel, strength, dexterity, intelligence, hp, radius, mass,
+                naturalArmour);
     }
 
     /**
-     * One of this archetype, as the game makes a creature: its attributes, hp and natural weapon drawn around
+     * One of this archetype, as the game makes a creature: its attributes, hp and natural weapon and natural armour drawn around
      * these ({@link Draws#vary}, unlogged), with no blood (a bleed would only add stains) and only {@code strike} to do.
      */
     Entity entity(String id, Controller controller, RandomGenerator rng) {
@@ -54,7 +58,8 @@ public record Archetype(
                 .withAttributes(attributes).withHp(drawnHp).withActions(List.of(Strike.NAME))
                 .withController(controller);
         if (entity instanceof Creature creature) {
-            entity = creature.withBloodColor(null).withNaturalWeaponVaried(rng);
+            Creature armoured = naturalArmour == null ? creature : creature.withNaturalProtection(naturalArmour);
+            entity = armoured.withBloodColor(null).withNaturalWeaponVaried(rng).withNaturalProtectionVaried(rng);
         }
         return entity.<Entity>withId(id).withVersion(1);
     }

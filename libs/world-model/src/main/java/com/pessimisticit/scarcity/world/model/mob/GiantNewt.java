@@ -4,6 +4,7 @@ import com.pessimisticit.scarcity.world.model.Attributes;
 import com.pessimisticit.scarcity.world.model.BloodColor;
 import com.pessimisticit.scarcity.world.model.Body;
 import com.pessimisticit.scarcity.world.model.DamageTypes;
+import com.pessimisticit.scarcity.world.model.Protection;
 import java.util.Map;
 
 /** The giant newt: a {@link Lizard} of the {@link Reptile}. */
@@ -28,7 +29,8 @@ public final class GiantNewt extends Lizard implements Reptile {
         return made(new GiantNewt(), new Profile(2_000.0, 0.9, 8.0, 0.15, 4.0,
                 new Attributes(1.2, 1.5, 5.0, 1.0),
                 FIGHTER, new Body(true), BloodColor.RED,
-                natural(1.1, DamageTypes.PIERCING, 0.2, 1.0)));
+                natural(1.1, DamageTypes.PIERCING, 0.2, 1.0)),
+                new Protection(0.5, 0.3, 0.2));
     }
 
     @Override

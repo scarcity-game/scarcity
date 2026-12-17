@@ -52,7 +52,7 @@ record Duel(Matchup matchup) {
         Entity left = matchup.left().entity(leftId, CONTROLLER, rng);
         Entity right = matchup.right().entity(rightId, CONTROLLER, rng);
         Gear gear = Gear.make(matchup.items(), rng);
-        left = gear.wielded(left);
+        left = gear.equipped(left);
         double reach = Math.min(Strike.reach(left), Strike.reach(right));
         double apart = left.radius() + right.radius() + reach / 2;
         left = left.withPosition(new Position(0.0, 0.0));

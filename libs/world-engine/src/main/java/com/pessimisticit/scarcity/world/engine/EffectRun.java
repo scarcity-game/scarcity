@@ -8,6 +8,7 @@ import com.pessimisticit.scarcity.world.model.Creature;
 import com.pessimisticit.scarcity.world.model.Draw;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Item;
+import com.pessimisticit.scarcity.world.model.Protection;
 import com.pessimisticit.scarcity.world.model.Slot;
 import com.pessimisticit.scarcity.world.model.Stash;
 import com.pessimisticit.scarcity.world.model.Wielding;
@@ -190,8 +191,8 @@ final class EffectRun implements EffectContext {
         }
     }
 
-    /** A holder's derived state after its items changed: a stash's size, a creature's {@code wearing} and
-     * {@code wielding}. */
+    /** A holder's derived state after its items changed: a stash's size, a creature's {@code wearing},
+     * {@code wielding} and {@code wornArmour}. */
     private void refreshHolder(String holder) {
         refreshStash(holder);
         refreshEquipment(holder);
@@ -199,7 +200,8 @@ final class EffectRun implements EffectContext {
 
     /**
      * A creature's {@code wearing}, the prototypes of its equipped items in slot order, and {@code wielding}, the
-     * weapon of its equipped main-hand item (docs/resources.md).
+     * weapon of its equipped main-hand item, and {@code wornArmour}, the sum of its equipped items'
+     * armour ({@code protection × coverage}) (docs/resources.md).
      */
     private void refreshEquipment(String holder) {
         if (!(areaRun.peek(holder) instanceof Creature creature)) {
@@ -216,8 +218,14 @@ final class EffectRun implements EffectContext {
                 .findFirst()
                 .map(item -> new Wielding(item.weapon(), item.mass()))
                 .orElse(null);
-        if (!wearing.equals(creature.wearing()) || !Objects.equals(wielding, creature.wielding())) {
-            Entity next = creature.withWearing(wearing).withWielding(wielding);
+        Protection worn = equipped.stream()
+                .filter(item -> item.armour() != null)
+                .map(item -> item.armour().worn())
+                .reduce(Protection::plus)
+                .orElse(null);
+        if (!wearing.equals(creature.wearing()) || !Objects.equals(wielding, creature.wielding())
+                || !Objects.equals(worn, creature.wornProtection())) {
+            Entity next = creature.withWearing(wearing).withWielding(wielding).withWornProtection(worn);
             areaRun.put(holder, next);
             record(holder, next);
         }
