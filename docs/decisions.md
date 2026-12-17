@@ -18,6 +18,23 @@ idle), interest management and fog of war, deltas in patches, Redis Streams
 for fan-out, area leases across `world` instances, and services that control NPCs at different levels of intelligence through
 the same intents API.
 
+## 2026-12-17: combat constants tuned against the simulator (#238)
+- **What.** `SKILL_K` 5 → 9, `ARMOUR_K` 5.82 → 4, `SIZE_POWER` 0.5 → 0.3; the great club's damage 4.0 → 5.5
+  (it was worse than the longsword and a shield at every level, and ogres and trolls carry it too); the sim's human
+  fighter has 14 hp at level 1 and gains 4.5 a level (was 12 and 1.2), near a species' 3 to 4.5 hp per level.
+  `HIT_SD` and `STRENGTH_K` are left (the sim showed them to be no lever).
+- **Why.** The fighter was too weak everywhere (9 of 48 cells on target); its hp, not a combat constant, was the
+  biggest gap. A fresh fighter has no skills where a tier 1 creature has 2 to 3, so a gentler `SKILL_K` closes that
+  gap, rather than a starting skill spend (which needs a new rule and would favour no one at higher levels).
+- **Levelling is not made easier.** The experience curve is unchanged: the sim fights are duels with full hp, no
+  items, terrain, kiting or range, which a real game has, so levelling stays hard from the sim's view.
+- **Targets re-based.** Against the old targets the new constants still get 9 of 48: they asked a level 3 fighter to
+  beat the level 5 ogre 45% of the time, though creatures two levels apart are 85 to 90% against each other, and a
+  level 5 fighter to beat the level 7.5 captain half the time. `roster.json` now has tier 3 near 0 until level 5 and
+  at 60 to 75% at level 10 (the drake and troll hardest), tier 2 lower at levels 1 and 3, tier 1 matching the sim.
+  All 48 cells are on target (500 fights; the edges are noisy, `libs/combat-sim/README.md`).
+- Item and creature fights draw nothing new, but outcomes of every game with a fight change (replays diverge).
+
 ## 2026-12-16: a wide selection of combat content (#238)
 - **Quality is a word before an item prototype, derived, not a key or a file.** `fine-longsword` is `longsword` with the
   fine factors (`resources.md`, "Quality"). A `quality` key on the item would be a resource contract change and a
@@ -43,7 +60,7 @@ Decided with the human after a survey of MMOs, tabletop games and roguelikes (#2
   weighted by level so the highest take the lion's share (escorting a low-level ally doesn't pay). Levels give
   skill points for skills discovered by doing; weapon skills are by weapon type (#1486): a skill is
   discovered by doing and then only rises by spending skill points (`train`); each acts through one factor
-  `1 + ln(1 + level / 5)`, with no new draws in combat.
+  `1 + ln(1 + level / 9)`, with no new draws in combat.
 - **Combat math lives in `libs/combat`**, not `libs/world-model`: the world model holds resources and their
   state, not how they change (#1479 takes the rest of the rules out). `damage`, `throw` and `line-attack`
   moved there with `strike`, so armour can reach thrown hits without a second `damage`. `world-engine`'s and

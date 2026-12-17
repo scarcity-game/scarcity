@@ -23,8 +23,8 @@ reach, speed or pathing. The first striker is a coin flip. Every draw is unlogge
   drawn (they play no part in a fight); it has no blood (a bleed would only add stains) and only `strike` to do.
 - **The fighter** (`Fighter`, `FighterBuild`): no species is a person, so it is built on a humanoid prototype for its
   category and body, with its own values and the rules' default fist. At a level it has `maxHp` plus the `hpPerLevel`
-  (a tenth of `maxHp`, `Progression.HP_PER_LEVEL_FRACTION`) of each character level after the first, as `level-up`
-  gives it; its attributes and hp are drawn like a creature's. Its skills are the ones its loadout's points went
+  (a player's, near a species' hp per level, not the mob default of a tenth of `maxHp`) of each character level
+  after the first, as `level-up` gives it; its attributes and hp are drawn like a creature's. Its skills are the ones its loadout's points went
   to at that level, exact (points it spent, not drawn). Its loadout's items are made as a kit's are (mass, then weapon
   and armour varied), all equipped, the main-hand weapon wielded (`Creature.withWielding`, as the engine keeps it)
   and its armour worn (`Creature.withWornProtection`), so both mitigate and encumber as in the game.

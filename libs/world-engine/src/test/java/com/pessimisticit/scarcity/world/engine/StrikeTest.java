@@ -126,11 +126,12 @@ class StrikeTest {
                 .isInstanceOf(IntentRejected.class).hasMessageContaining("no entity");
     }
 
-    /** Both have dexterity 1; the target's radius 0.2 makes it √1.25 harder to hit; it wears nothing and can move. */
+    /** Both have dexterity 1; the target's radius 0.2 makes it 1.25^SIZE_POWER harder to hit; it wears nothing and can move. */
     private static final MeleeAttack.Accuracy ACCURACY = new MeleeAttack.Accuracy(1.0, 1 + Math.log1p(0.2), 1.0,
             1 + Math.log1p(0.2));
-    private static final MeleeAttack.Evasion EVASION = new MeleeAttack.Evasion(Math.sqrt(1.25), 1 + Math.log1p(0.2),
-            1.0, 1.0, 1.0, 1.0, 1.0, Math.sqrt(1.25) * (1 + Math.log1p(0.2)));
+    private static final double SIZE = Math.pow(1.25, MeleeAttack.SIZE_POWER);
+    private static final MeleeAttack.Evasion EVASION = new MeleeAttack.Evasion(SIZE, 1 + Math.log1p(0.2),
+            1.0, 1.0, 1.0, 1.0, 1.0, SIZE * (1 + Math.log1p(0.2)));
     private static final MeleeAttack.Force FORCE = new MeleeAttack.Force(2.0, 1 + Math.log(2.0), 1.0, MEAN);
     /** ln(accuracy / evasion): about -0.112, so a hit needs the draw a little above its mean. */
     private static final double HIT_MEAN = Math.log(ACCURACY.value() / EVASION.value());

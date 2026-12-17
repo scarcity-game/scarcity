@@ -49,7 +49,7 @@ public final class MeleeAttack implements Effect<MeleeAttack.Params> {
     public static final double REFERENCE_RADIUS = 0.25;
 
     /** How strongly size matters: evasion's size term is {@code (REFERENCE_RADIUS / radius)^SIZE_POWER}. */
-    public static final double SIZE_POWER = 0.5;
+    public static final double SIZE_POWER = 0.3;
 
     /** Worn kilograms per point of strength at which encumbrance divides evasion by 1.69 ({@link Soft}). */
     public static final double ENCUMBRANCE_K = 10.0;
@@ -64,7 +64,7 @@ public final class MeleeAttack implements Effect<MeleeAttack.Params> {
     public static final double STRENGTH_K = 4.0;
 
     /** The skill level at which a skill adds ln 2 (×1.69) to what it multiplies ({@link Soft}). */
-    public static final double SKILL_K = 5.0;
+    public static final double SKILL_K = 9.0;
 
     /** The skill a target discovers when struck at. */
     public static final String DODGING = "dodging";

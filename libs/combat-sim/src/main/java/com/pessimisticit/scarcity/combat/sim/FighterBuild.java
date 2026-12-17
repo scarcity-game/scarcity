@@ -6,7 +6,6 @@ import com.pessimisticit.scarcity.world.model.Controller;
 import com.pessimisticit.scarcity.world.model.Creature;
 import com.pessimisticit.scarcity.world.model.Draws;
 import com.pessimisticit.scarcity.world.model.Entity;
-import com.pessimisticit.scarcity.world.model.Progression;
 import com.pessimisticit.scarcity.world.model.Prototypes;
 import java.util.List;
 import java.util.Map;
@@ -44,7 +43,7 @@ record FighterBuild(Fighter fighter, double level, String loadout, List<String> 
         Attributes attributes = new Attributes(level, fighter.strength(), fighter.dexterity(), fighter.intelligence())
                 .vary(rng);
         double baseHp = Draws.vary(rng, fighter.maxHp(), Draws.VARIATION).value();
-        double perLevel = Draws.vary(rng, fighter.maxHp() * Progression.HP_PER_LEVEL_FRACTION, Draws.VARIATION).value();
+        double perLevel = Draws.vary(rng, fighter.hpPerLevel(), Draws.VARIATION).value();
         double hp = baseHp + (attributes.characterLevel() - 1) * perLevel;
         Creature creature = (Creature) Prototypes.get(fighter.base()).withName(fighter.name())
                 .withRadius(fighter.radius()).withMass(fighter.mass()).withAttributes(attributes)

@@ -613,8 +613,8 @@ ones, and each point adds 1 to the level and costs 1 s of game time.
 | `armour` | being struck at while wearing body armour (an equipped item with `armour` in the `body` slot) | eases encumbrance: the worn kilograms are divided by it |
 | `shields` | being struck at while holding a shield (an equipped item with a `shield`) | the shield's evasion bonus |
 
-Every skill acts through one factor, `1 + ln(1 + level / 5)` (`MeleeAttack.skillFactor`, `SKILL_K` 5): 1 at 0 (and
-for a skill not discovered), 1.69 at 5, 2.1 at 10, with no cap. The factors are deterministic: skills add no draw to
+Every skill acts through one factor, `1 + ln(1 + level / 9)` (`MeleeAttack.skillFactor`, `SKILL_K` 9): 1 at 0 (and
+for a skill not discovered), 1.44 at 5, 1.74 at 10, with no cap. The factors are deterministic: skills add no draw to
 a fight (`action-types.md`, `melee-attack`, `line-attack`, `strike`). A mob's species gives it a few skills at once
 (unarmed, dodging, and the skill of the gear in its kit); a den varies each above 0 about its species' level
 (`Draws.vary`, sd 5%, unlogged, one draw each in the order given, after the natural armour's and before `hpPerLevel`).
@@ -673,7 +673,7 @@ Armour is a **protection** per damage type, a flat object
   scale and brigandine against piercing, plate against everything and heavy (about 22 kg). Like a weapon, its `protection` is drawn around the prototype's when the item is made
   (`Draws.vary`, sd 5%, unlogged, one draw for each type above 0; `coverage` doesn't vary).
 - An **item** may have a **`shield`**, `{evasion}` (optional, from its prototype, not varied; the buckler has 0.3):
-  while it is equipped its holder's evasion is multiplied by `1 + evasion × (1 + ln(1 + shields / 5))`, `shields`
+  while it is equipped its holder's evasion is multiplied by `1 + evasion × (1 + ln(1 + shields / 9))`, `shields`
   being the holder's skill ("Skills"): 1.3 for the buckler with no skill, 1.5 at 5, 1.63 at 10 (`action-types.md`,
   `melee-attack`). A shield usually has `armour` too.
 - A **creature** has an optional **`naturalProtection`**, a protection: hide, scales, chitin, fur, bone. Most small

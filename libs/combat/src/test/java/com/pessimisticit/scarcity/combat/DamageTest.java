@@ -101,18 +101,19 @@ class DamageTest {
     }
 
     @Test
-    void tenArmourHalvesTheBlowAndOnlyTheTypedPartOfIt() {
-        // z 0 -> 8.0, split 0.5 slashing / 0.5 bludgeoning; 10 slashing armour: divisor 2, bludgeoning has none
+    void armourDividesOnlyTheTypedPartOfTheBlow() {
+        // z 0 -> 8.0, split 0.5 slashing / 0.5 bludgeoning; 10 slashing armour: divisor 1 + ln(1 + 10 / ARMOUR_K)
+        double divisor = 1.0 + Math.log1p(10.0 / Damage.ARMOUR_K);
         Entity armoured = ((Creature) goblin().withHp(20.0)).withNaturalProtection(new Protection(10.0, 0.0, 0.0));
         FakeContext ctx = ctx(Map.of(GOBLIN, armoured), new ScriptedRandom().normal(0.0));
         DamageTypes half = new DamageTypes(0.5, 0.0, 0.5);
         Damage.INSTANCE.run(new Damage.Params(GOBLIN, FROM, 8.0, 0.5, 0.0, 100.0, half), ctx);
         Damage.Result result = (Damage.Result) ctx.result;
-        assertThat(result.types().get("slashing").divisor()).isCloseTo(2.0, within(1e-3));
-        assertThat(result.types().get("slashing").taken()).isCloseTo(2.0, within(1e-3));
+        assertThat(result.types().get("slashing").divisor()).isCloseTo(divisor, within(1e-9));
+        assertThat(result.types().get("slashing").taken()).isCloseTo(4.0 / divisor, within(1e-9));
         assertThat(result.types().get("bludgeoning").taken()).isEqualTo(4.0);
-        assertThat(result.taken()).isCloseTo(6.0, within(1e-3));
-        assertThat(ctx.entities.get(GOBLIN).hp()).isCloseTo(14.0, within(1e-3));
+        assertThat(result.taken()).isCloseTo(4.0 + 4.0 / divisor, within(1e-9));
+        assertThat(ctx.entities.get(GOBLIN).hp()).isCloseTo(20.0 - 4.0 - 4.0 / divisor, within(1e-9));
         assertThat(ctx.draws).hasSize(1);
     }
 
