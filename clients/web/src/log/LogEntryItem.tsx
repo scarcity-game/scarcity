@@ -28,21 +28,21 @@ export interface EntryView {
   onSelectEntity?: (entityId: string) => void;
 }
 
-function isActivation(e: KeyboardEvent<HTMLElement>): boolean {
-  return e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ');
+function isActivation(event: KeyboardEvent<HTMLElement>): boolean {
+  return event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ');
 }
 
 function selectHandlers(seq: number, onSelect: EntryView['onSelect']) {
   if (!onSelect) return {};
   return {
-    onClick: (e: MouseEvent<HTMLElement>) => {
-      e.stopPropagation();
+    onClick: (event: MouseEvent<HTMLElement>) => {
+      event.stopPropagation();
       onSelect(seq);
     },
-    onKeyDown: (e: KeyboardEvent<HTMLElement>) => {
-      if (!isActivation(e)) return;
-      e.preventDefault();
-      e.stopPropagation();
+    onKeyDown: (event: KeyboardEvent<HTMLElement>) => {
+      if (!isActivation(event)) return;
+      event.preventDefault();
+      event.stopPropagation();
       onSelect(seq);
     },
   };
@@ -51,8 +51,8 @@ function selectHandlers(seq: number, onSelect: EntryView['onSelect']) {
 // These events bubble from the row's buttons; the row handles them once.
 function highlightHandlers(entityId: string | null, onHighlight: EntryView['onHighlight']) {
   function handler(id: string | null) {
-    return (e: { stopPropagation(): void }) => {
-      e.stopPropagation();
+    return (event: { stopPropagation(): void }) => {
+      event.stopPropagation();
       onHighlight?.(id);
     };
   }
@@ -85,11 +85,11 @@ function LogName({ entityId, view }: { entityId: string; view: EntryView }) {
     <button
       type="button"
       className="log-name"
-      onClick={(e) => {
-        e.stopPropagation();
+      onClick={(event) => {
+        event.stopPropagation();
         onSelectEntity(entityId);
       }}
-      onKeyDown={(e) => e.stopPropagation()}
+      onKeyDown={(event) => event.stopPropagation()}
     >
       {nameOf(entityId)}
     </button>
@@ -137,11 +137,11 @@ function LogCause({ entry, view }: { entry: LogEntry; view: EntryView }) {
         type="button"
         className="log-cause"
         aria-label={`Go to its cause: ${label}`}
-        onClick={(e) => {
-          e.stopPropagation();
+        onClick={(event) => {
+          event.stopPropagation();
           onSelect(cause.seq);
         }}
-        onKeyDown={(e) => e.stopPropagation()}
+        onKeyDown={(event) => event.stopPropagation()}
       >
         ← {label}
       </button>
