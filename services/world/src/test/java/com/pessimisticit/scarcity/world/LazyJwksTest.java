@@ -38,12 +38,12 @@ class LazyJwksTest {
                 HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + mgmt + "/actuator/health")).build(),
                 HttpResponse.BodyHandlers.ofString());
         assertThat(health.statusCode()).isEqualTo(200);
-        HttpResponse<String> r = http.send(
+        HttpResponse<String> response = http.send(
                 HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + "/api/world/resources?type=game"))
                         .header("Authorization", "Bearer " + TestSupport.validToken()).build(),
                 HttpResponse.BodyHandlers.ofString());
         // Spring Security reports a JWKS fetch failure as a server error (not a 401: the token
         // may be fine). Known limitation, see AGENTS.md; never a 2xx.
-        assertThat(r.statusCode()).isEqualTo(500);
+        assertThat(response.statusCode()).isEqualTo(500);
     }
 }
