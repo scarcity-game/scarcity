@@ -142,11 +142,11 @@ class EffectsTest {
 
     @Test
     void aThrowStartsALineAttackFromItsPositionAtThePoint() {
-        Throw.Params p = new Throw.Params(new Position(5.0, 4.0), 0.2, 2.0, TestArea.projectile());
+        Throw.Params params = new Throw.Params(new Position(5.0, 4.0), 0.2, 2.0, TestArea.projectile());
         Actor self = TestArea.actor(ORBITER, TestArea.orbiter(), Map.of(PILLAR, TestArea.pillar()));
-        assertThat(THROW.duration(p, self.entity())).isEqualTo(2.0);
-        assertThat(THROW.onStart(p, self)).containsExactly(LINE_ATTACK.call(
+        assertThat(THROW.duration(params, self.entity())).isEqualTo(2.0);
+        assertThat(THROW.onStart(params, self)).containsExactly(LINE_ATTACK.call(
                 new LineAttack.Params(ORBITER, new Position(8.0, 4.0), new Position(5.0, 4.0), 0.2, TestArea.projectile())));
-        assertThat(THROW.apply(p, self).entity()).isEqualTo(self.entity());
+        assertThat(THROW.apply(params, self).entity()).isEqualTo(self.entity());
     }
 }
