@@ -148,7 +148,7 @@ final class Erosion {
     /** The longest stretch of {@code [0, length]} outside every blocked interval; empty (end < start) if there is none. */
     private static Interval longestFree(List<Interval> blocked, double length) {
         List<Interval> sorted = new ArrayList<>(blocked);
-        sorted.sort((x, y) -> Double.compare(x.start(), y.start()));
+        sorted.sort((earlier, later) -> Double.compare(earlier.start(), later.start()));
         Interval best = new Interval(0.0, -1.0);
         double from = 0.0;
         for (Interval cut : sorted) {
