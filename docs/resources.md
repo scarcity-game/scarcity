@@ -77,9 +77,9 @@ entity with none (a wall, a pebble) has none of the keys. A creature's
 
 | key | meaning |
 |---|---|
-| `level` | how able it is overall: an attack hits when a draw around the attacker's level exceeds the target's |
-| `strength` | how hard it hits: the mean of its unarmed damage |
-| `dexterity` | how deft it is (no rule reads it yet) |
+| `level` | how experienced it is: its character level (#1485). No rule reads it yet |
+| `strength` | how hard it hits: the mean of its unarmed damage; and how much it carries before encumbrance lowers its evasion |
+| `dexterity` | how deft it is: raises its accuracy and its evasion, each by `1 + ln(1 + dexterity / 5)` (`action-types.md`, `melee-attack`) |
 | `intelligence` | how clever it is (no rule reads it yet) |
 | `reach` | metres, how far its `strike` reaches edge to edge (`action-types.md`). Optional: absent means its `radius`. Set by a prototype |
 | `strikeTime` | seconds, how long its `strike` takes. Optional: absent means 1.0. Set by a prototype |
