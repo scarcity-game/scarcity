@@ -129,6 +129,5 @@
   <suppress files="services[\\/]world[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]intelligence[\\/]TurnDispatcher\.java$" checks="ParameterName"/>
   <suppress files="services[\\/]world[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]LazyJwksTest\.java$" checks="LocalVariableName"/>
   <suppress files="services[\\/]world[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]WorldTest\.java$" checks="ParameterName"/>
-  <suppress files="services[\\/]world[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]intelligence[\\/]ArenaTurnsTest\.java$" checks="LocalVariableName"/>
   <suppress files="services[\\/]world[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]intelligence[\\/]TurnDispatchTest\.java$" checks="ParameterName"/>
 </suppressions>
