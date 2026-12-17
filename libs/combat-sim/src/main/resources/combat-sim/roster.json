@@ -1,0 +1,28 @@
+{
+  "creatures": {
+    "giant-rat": {"base": "mouse", "name": "giant rat", "level": 0.5, "strength": 0.8, "dexterity": 6.0,
+      "intelligence": 1.0, "hp": 3.0, "radius": 0.1, "mass": 500.0},
+    "goblin": {"base": "goblin", "name": "goblin", "level": 2.0, "strength": 2.2, "dexterity": 5.0,
+      "intelligence": 3.0, "hp": 8.0, "radius": 0.25, "mass": 40000.0},
+    "wolf": {"base": "wild-dog", "name": "wolf", "level": 3.0, "strength": 3.0, "dexterity": 8.0,
+      "intelligence": 2.0, "hp": 10.0, "radius": 0.3, "mass": 40000.0},
+    "orc-warrior": {"base": "goblin", "name": "orc warrior", "level": 5.0, "strength": 4.0, "dexterity": 5.0,
+      "intelligence": 2.0, "hp": 16.0, "radius": 0.3, "mass": 80000.0},
+    "ogre": {"base": "young-ogre", "name": "ogre", "level": 8.0, "strength": 7.0, "dexterity": 3.0,
+      "intelligence": 2.0, "hp": 30.0, "radius": 0.5, "mass": 250000.0}
+  },
+  "fighter": {"base": "goblin", "name": "human fighter", "level": 1.0, "strength": 3.0, "dexterity": 5.0,
+    "intelligence": 3.0, "hp": 12.0, "radius": 0.25, "mass": 70000.0},
+  "fighterLevels": [1.0, 5.0, 10.0],
+  "loadouts": {
+    "standard": ["short-sword", "buckler", "leather-armour"],
+    "heavy": ["great-club", "leather-armour", "leather-cap"],
+    "unarmed": []
+  },
+  "targetLoadout": "standard",
+  "targets": {
+    "1": {"giant-rat": 0.95, "goblin": 0.60, "wolf": 0.35, "orc-warrior": 0.10, "ogre": 0.02},
+    "5": {"giant-rat": 0.999, "goblin": 0.97, "wolf": 0.90, "orc-warrior": 0.75, "ogre": 0.40},
+    "10": {"giant-rat": 1.0, "goblin": 0.999, "wolf": 0.999, "orc-warrior": 0.99, "ogre": 0.95}
+  }
+}

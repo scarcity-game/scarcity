@@ -60,6 +60,7 @@
     <module>libs/world-gen</module>
     <module>libs/pathfinding</module>
     <module>libs/combat</module>
+    <module>libs/combat-sim</module>
     <module>libs/world-db</module>
     <module>libs/world-seed</module>
     <module>libs/service-controller</module>
