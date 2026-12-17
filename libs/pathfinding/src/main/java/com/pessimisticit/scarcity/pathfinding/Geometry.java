@@ -23,7 +23,7 @@ final class Geometry {
         return Math.hypot(from.x() + fraction * dx - point.x(), from.y() + fraction * dy - point.y());
     }
 
-    /** The point {@code distance} metres from {@code from} toward {@code to}. */
+    /** The point {@code time} metres from {@code from} toward {@code to}. */
     static Position toward(Position from, Position to, double distance) {
         double length = from.distanceTo(to);
         if (length == 0.0) {
