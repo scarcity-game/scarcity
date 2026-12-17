@@ -90,7 +90,7 @@ public class SubscriptionsHandler extends TextWebSocketHandler {
                 case PING -> client.send(text("{\"type\":\"pong\"}"));
                 case SUBSCRIBE -> subscribe(client, frame);
                 case UNSUBSCRIBE -> unsubscribe(client, frame);
-                case UNKNOWN -> error(client, "unknown type");
+                default -> error(client, "unknown type");
             }
         } catch (RuntimeException e) {
             LOG.warn("frame handling failed for {}", client.id(), e);
