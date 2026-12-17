@@ -34,13 +34,13 @@ class AdvanceTest {
     @Test
     void theAdvanceStopsWhenTheControlledEntityIsIdleAgain() {
         Store store = room(null);
-        AdvanceResult r = store.advance(Room.intent(Room.waitFor(2.0)), new ScriptedRandom());
+        AdvanceResult result = store.advance(Room.intent(Room.waitFor(2.0)), new ScriptedRandom());
 
-        assertThat(r.area().time()).isEqualTo(12.0);
-        assertThat(kinds(r)).containsExactly(Kind.INTENT, Kind.ACTION_START, Kind.ACTION_END);
-        IntentEntry intent = Entries.as(r.log().get(0), IntentEntry.class);
-        ActionStartEntry start = Entries.as(r.log().get(1), ActionStartEntry.class);
-        LogEntry end = r.log().get(2);
+        assertThat(result.area().time()).isEqualTo(12.0);
+        assertThat(kinds(result)).containsExactly(Kind.INTENT, Kind.ACTION_START, Kind.ACTION_END);
+        IntentEntry intent = Entries.as(result.log().get(0), IntentEntry.class);
+        ActionStartEntry start = Entries.as(result.log().get(1), ActionStartEntry.class);
+        LogEntry end = result.log().get(2);
         assertThat(intent.controller()).isEqualTo(Room.ORBITAL);
         assertThat(intent.actionSpec()).isEqualTo(Room.waitFor(2.0));
         assertThat(start.cause()).isEqualTo(intent.seq());
@@ -48,28 +48,28 @@ class AdvanceTest {
                 10.0, 12.0, Timing.NONE, start.seq()));
         assertThat(end.cause()).isEqualTo(start.seq());
         assertThat(end.root()).isEqualTo(intent.seq());
-        assertThat(r.writes()).containsExactly(new Write(ORBITER, Write.Op.CHANGED, 2L, Room.orbiter().withId(ORBITER).withVersion(2)));
-        assertThat(r.areaVersion()).isEqualTo(6);
+        assertThat(result.writes()).containsExactly(new Write(ORBITER, Write.Op.CHANGED, 2L, Room.orbiter().withId(ORBITER).withVersion(2)));
+        assertThat(result.areaVersion()).isEqualTo(6);
         assertThat(store.state(ORBITER).idle()).isTrue();
     }
 
     @Test
     void aStepEndsWithItsResultAndTheNewPosition() {
         Store store = room(null);
-        AdvanceResult r = store.advance(Room.intent(Room.stepTo(9.0, 4.0)), new ScriptedRandom());
+        AdvanceResult result = store.advance(Room.intent(Room.stepTo(9.0, 4.0)), new ScriptedRandom());
 
-        assertThat(r.area().time()).isEqualTo(12.0);
+        assertThat(result.area().time()).isEqualTo(12.0);
         assertThat(store.state(ORBITER).position().x()).isEqualTo(9.0);
-        assertThat(Entries.as(r.log().getLast(), ActionEndEntry.class).result()).isEqualTo(Room.object("""
+        assertThat(Entries.as(result.log().getLast(), ActionEndEntry.class).result()).isEqualTo(Room.object("""
                 {"to":{"x":9.0,"y":4.0},"reached":true,"stoppedAt":{"x":9.0,"y":4.0}}"""));
     }
 
     @Test
     void chainedActionsStartAtTheEndBeforeAndAreWrittenOnce() {
         Store store = room(Room.rat(Room.repeatWait(0.3)));
-        AdvanceResult r = store.advance(Room.intent(Room.waitFor(1.0)), new ScriptedRandom());
+        AdvanceResult result = store.advance(Room.intent(Room.waitFor(1.0)), new ScriptedRandom());
 
-        List<ActionStartEntry> ratStarts = Entries.of(r.log(), ActionStartEntry.class, RAT);
+        List<ActionStartEntry> ratStarts = Entries.of(result.log(), ActionStartEntry.class, RAT);
         assertThat(ratStarts).hasSize(4);
         for (int i = 1; i < ratStarts.size(); i++) {
             ActionInProgress before = ratStarts.get(i - 1).actionInProgress();
@@ -77,8 +77,8 @@ class AdvanceTest {
             assertThat(ratStarts.get(i).cause()).as("a behaviour's start has no cause").isNull();
             assertThat(ratStarts.get(i).draws()).as("a behaviour's start logs no draw").isEmpty();
         }
-        assertThat(r.writes().stream().filter(write -> write.id().equals(RAT))).hasSize(1);
-        assertThat(r.log().stream().flatMap(entry -> entry.changes().stream()).filter(change -> change.id().equals(RAT)))
+        assertThat(result.writes().stream().filter(write -> write.id().equals(RAT))).hasSize(1);
+        assertThat(result.log().stream().flatMap(entry -> entry.changes().stream()).filter(change -> change.id().equals(RAT)))
                 .hasSize(7)
                 .allMatch(change -> change.version() == 2L);
     }
@@ -89,9 +89,9 @@ class AdvanceTest {
                 {"kind":"random","choices":[{"weight":1.0,"actionSpec":%s},{"weight":3.0,"actionSpec":%s}]}"""
                 .formatted(Room.waitJson(0.5), Room.waitJson(1.0))));
         ScriptedRandom rng = new ScriptedRandom().uniform(0.1, 0.9, 0.2, 0.3);
-        AdvanceResult r = store.advance(Room.intent(Room.waitFor(2.0)), rng);
+        AdvanceResult result = store.advance(Room.intent(Room.waitFor(2.0)), rng);
 
-        List<ActionStartEntry> ratStarts = Entries.of(r.log(), ActionStartEntry.class, RAT);
+        List<ActionStartEntry> ratStarts = Entries.of(result.log(), ActionStartEntry.class, RAT);
         assertThat(ratStarts).extracting(start -> start.actionInProgress().start()).containsExactly(10.0, 10.5, 11.5, 12.0);
         assertThat(ratStarts).as("a random pick isn't logged").allMatch(start -> start.draws().isEmpty());
         assertThat(store.state(RAT).actionInProgress().params()).as("the last pick, u 0.3: weight 3")
@@ -122,12 +122,12 @@ class AdvanceTest {
     @Test
     void everyEventAtTheStopTimeIsProcessed() {
         Store store = room(Room.rat(Room.repeatWait(1.0)));
-        AdvanceResult r = store.advance(Room.intent(Room.waitFor(2.0)), new ScriptedRandom());
+        AdvanceResult result = store.advance(Room.intent(Room.waitFor(2.0)), new ScriptedRandom());
 
-        assertThat(entriesAt(r, 12.0)).containsExactly(
+        assertThat(entriesAt(result, 12.0)).containsExactly(
                 "action-end " + ORBITER, "action-end " + RAT, "action-start " + RAT);
         assertThat(store.state(RAT).actionInProgress().end()).isEqualTo(13.0);
-        assertThat(r.area().time()).isEqualTo(12.0);
+        assertThat(result.area().time()).isEqualTo(12.0);
     }
 
     @Test
@@ -136,9 +136,9 @@ class AdvanceTest {
         // next start follows at once, before the orbiter's end (docs/actions.md, "Events").
         String low = "entity:00000000-0000-4000-8000-000000000001";
         Store store = room(null).put(low, Room.rat(Room.repeatWait(1.0)));
-        AdvanceResult r = store.advance(Room.intent(Room.waitFor(2.0)), new ScriptedRandom());
+        AdvanceResult result = store.advance(Room.intent(Room.waitFor(2.0)), new ScriptedRandom());
 
-        assertThat(entriesAt(r, 12.0)).containsExactly(
+        assertThat(entriesAt(result, 12.0)).containsExactly(
                 "action-end " + low, "action-start " + low, "action-end " + ORBITER);
     }
 
@@ -147,9 +147,9 @@ class AdvanceTest {
         Entity waiting = Room.rat(Room.repeatWait(1.0)).withAction(new ActionInProgress("wait",
                 Room.object("{\"duration\":1.0}"), 9.5, 10.5, Timing.NONE, null));
         Store store = room(waiting);
-        AdvanceResult r = store.advance(Room.intent(Room.waitFor(1.0)), new ScriptedRandom());
+        AdvanceResult result = store.advance(Room.intent(Room.waitFor(1.0)), new ScriptedRandom());
 
-        LogEntry end = r.log().stream().filter(entry -> entry.kind() == Kind.ACTION_END && RAT.equals(entry.resource()))
+        LogEntry end = result.log().stream().filter(entry -> entry.kind() == Kind.ACTION_END && RAT.equals(entry.resource()))
                 .findFirst().orElseThrow();
         assertThat(end.cause()).isNull();
         assertThat(end.root()).isEqualTo(end.seq());
@@ -160,13 +160,13 @@ class AdvanceTest {
         Entity waiting = Room.rat(null).withAction(new ActionInProgress("wait",
                 Room.object("{\"duration\":1.0}"), 9.5, 10.5, Timing.NONE, 40L));
         Store store = room(waiting).logFrom(100, Map.of());
-        AdvanceResult r = store.advance(Room.intent(Room.waitFor(1.0)), new ScriptedRandom());
+        AdvanceResult result = store.advance(Room.intent(Room.waitFor(1.0)), new ScriptedRandom());
 
-        LogEntry end = r.log().stream().filter(entry -> entry.kind() == Kind.ACTION_END && RAT.equals(entry.resource()))
+        LogEntry end = result.log().stream().filter(entry -> entry.kind() == Kind.ACTION_END && RAT.equals(entry.resource()))
                 .findFirst().orElseThrow();
         assertThat(end.cause()).isEqualTo(40L);
         assertThat(end.root()).isEqualTo(40L);
-        assertThat(r.log().getFirst().seq()).isEqualTo(100);
+        assertThat(result.log().getFirst().seq()).isEqualTo(100);
     }
 
     @Test
@@ -174,12 +174,12 @@ class AdvanceTest {
         Store store = room(Room.rat("""
                 {"kind":"random","choices":[{"weight":1.0,"actionSpec":%s},
                  {"weight":1.0,"actionSpec":{"type":"throw","params":{}}}]}""".formatted(Room.waitJson(1.0))));
-        AdvanceResult r = store.advance(Room.intent(Room.waitFor(1.0)), new ScriptedRandom());
+        AdvanceResult result = store.advance(Room.intent(Room.waitFor(1.0)), new ScriptedRandom());
 
-        assertThat(r.blocked()).containsOnlyKeys(RAT);
-        assertThat(r.blocked().get(RAT)).isEqualTo("throw: not in the entity's actions [wait, step]");
-        assertThat(r.log()).noneMatch(entry -> RAT.equals(entry.resource()));
-        assertThat(r.write(RAT)).isEmpty();
+        assertThat(result.blocked()).containsOnlyKeys(RAT);
+        assertThat(result.blocked().get(RAT)).isEqualTo("throw: not in the entity's actions [wait, step]");
+        assertThat(result.log()).noneMatch(entry -> RAT.equals(entry.resource()));
+        assertThat(result.write(RAT)).isEmpty();
     }
 
     @Test
@@ -189,10 +189,10 @@ class AdvanceTest {
                  "controller":{"kind":"user","sub":"00000000-0000-4000-8000-0000000000aa"}}""");
         Store store = room(Room.rat(Room.repeatWait(1.0)))
                 .put("entity:00000000-0000-4000-8000-00000000000a", second);
-        AdvanceResult r = store.advance(Room.intent(Room.waitFor(2.0)), new ScriptedRandom());
+        AdvanceResult result = store.advance(Room.intent(Room.waitFor(2.0)), new ScriptedRandom());
 
-        assertThat(r.area().time()).isEqualTo(10.0);
-        assertThat(kinds(r)).containsExactly(Kind.INTENT, Kind.ACTION_START, Kind.ACTION_START);
+        assertThat(result.area().time()).isEqualTo(10.0);
+        assertThat(kinds(result)).containsExactly(Kind.INTENT, Kind.ACTION_START, Kind.ACTION_START);
         assertThat(store.state(ORBITER).actionInProgress().end()).isEqualTo(12.0);
     }
 }
