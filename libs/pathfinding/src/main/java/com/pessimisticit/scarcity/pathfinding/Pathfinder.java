@@ -96,7 +96,7 @@ public final class Pathfinder {
     /** Every entity of {@code entities} that stops a mover, but the mover: a shape that doesn't overlap. */
     static Stream<Entity> obstacles(Map<String, Entity> entities, String moverId) {
         return entities.entrySet().stream()
-                .filter(e -> e.getValue().shape() != null && !e.getValue().overlap() && !e.getKey().equals(moverId))
+                .filter(entry -> entry.getValue().shape() != null && !entry.getValue().overlap() && !entry.getKey().equals(moverId))
                 .map(Map.Entry::getValue);
     }
 
@@ -186,9 +186,9 @@ public final class Pathfinder {
         return out;
     }
 
-    /** Whether the tangent from round {@code a} to round {@code b} is clear. */
-    private boolean cuttable(Funnel.Bend a, Funnel.Bend b, boolean last) {
-        Rounding.Tangent tangent = Rounding.tangent(Rounding.Circle.of(a), Rounding.Circle.of(b));
+    /** Whether the tangent from round {@code start} to round {@code end} is clear. */
+    private boolean cuttable(Funnel.Bend start, Funnel.Bend end, boolean last) {
+        Rounding.Tangent tangent = Rounding.tangent(Rounding.Circle.of(start), Rounding.Circle.of(end));
         return probe.clear(tangent.p1(), tangent.p2(), last);
     }
 
