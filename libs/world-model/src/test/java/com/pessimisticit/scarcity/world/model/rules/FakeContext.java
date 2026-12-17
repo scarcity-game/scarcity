@@ -105,7 +105,7 @@ final class FakeContext implements EffectContext {
         peek(parentId);
         String id = "item:created-" + (items.size() + 1);
         items.put(id, item);
-        held.computeIfAbsent(parentId, k -> new ArrayList<>()).add(id);
+        held.computeIfAbsent(parentId, parent -> new ArrayList<>()).add(id);
         return id;
     }
 
@@ -160,8 +160,8 @@ final class FakeContext implements EffectContext {
     }
 
     @Override
-    public void result(Record r) {
-        result = r;
+    public void result(Record output) {
+        result = output;
     }
 
     @Override
