@@ -34,10 +34,10 @@ class CellEditTest {
 
     private Store store() {
         Entity digger = Room.orbiter().withActions(List.of("step", "wait", "dig", "fill"));
-        Store s = new Store(Room.area(10.0)).putCells(strip).put(ORBITER, digger);
+        Store store = new Store(Room.area(10.0)).putCells(strip).put(ORBITER, digger);
         strip.stream().filter(cell -> cell.kind() == Cell.Kind.WALL).forEach(cell ->
-                s.put(Ids.newId(ResourceKind.ENTITY, rng), Materials.get("granite").wall(cell)));
-        return s;
+                store.put(Ids.newId(ResourceKind.ENTITY, rng), Materials.get("granite").wall(cell)));
+        return store;
     }
 
     private String at(int col) {
@@ -51,14 +51,14 @@ class CellEditTest {
 
     @Test
     void digWritesTheChangedCellsAtTheNextVersionAndLogsThemWithTheirStates() {
-        AdvanceResult r = run("dig", at(1));
+        AdvanceResult result = run("dig", at(1));
         assertThat(store.cell(at(1)).kind()).isEqualTo(Cell.Kind.FLOOR);
         assertThat(store.cell(at(2)).kind()).isEqualTo(Cell.Kind.WALL);
-        assertThat(r.writes().stream().filter(Write::cell).map(Write::id)).contains(at(1), at(2));
-        assertThat(r.writes().stream().filter(Write::cell).map(write -> write.version())).containsOnly(2L);
-        assertThat(r.created()).hasSize(1);
-        assertThat(r.destroyed()).hasSize(1);
-        List<LogChange> cellChanges = r.log().stream().flatMap(logEntry -> logEntry.changes().stream())
+        assertThat(result.writes().stream().filter(Write::cell).map(Write::id)).contains(at(1), at(2));
+        assertThat(result.writes().stream().filter(Write::cell).map(write -> write.version())).containsOnly(2L);
+        assertThat(result.created()).hasSize(1);
+        assertThat(result.destroyed()).hasSize(1);
+        List<LogChange> cellChanges = result.log().stream().flatMap(logEntry -> logEntry.changes().stream())
                 .filter(change -> change.type().equals("cell")).toList();
         assertThat(cellChanges).extracting(LogChange::id).contains(at(1), at(2));
         assertThat(cellChanges).allSatisfy(change -> {
@@ -70,9 +70,9 @@ class CellEditTest {
     @Test
     void fillAfterDigRestoresTheKindsAndCountsVersionsUp() {
         run("dig", at(1));
-        AdvanceResult r = run("fill", at(1));
+        AdvanceResult result = run("fill", at(1));
         assertThat(store.cell(at(1)).kind()).isEqualTo(Cell.Kind.WALL);
         assertThat(store.cell(at(2)).kind()).isEqualTo(Cell.Kind.ROCK);
-        assertThat(r.writes().stream().filter(Write::cell).map(write -> write.version())).containsOnly(3L);
+        assertThat(result.writes().stream().filter(Write::cell).map(write -> write.version())).containsOnly(3L);
     }
 }
