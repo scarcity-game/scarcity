@@ -14,6 +14,7 @@ import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.Controller;
 import com.pessimisticit.scarcity.world.model.Draw;
 import com.pessimisticit.scarcity.world.model.Entity;
+import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.Npc;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Turn;
@@ -22,12 +23,14 @@ import com.pessimisticit.scarcity.world.model.rules.Catalogue;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.SortedMap;
+import java.util.TreeMap;
 import java.util.random.RandomGenerator;
 
 /**
- * One fight to the death, in one advance of the real engine and catalogue: two entities start in reach of each
- * other, and each strikes the other on its every turn until one dies or {@link #TIME_LIMIT} of game time passes.
- * Nobody moves: this measures the combat math alone.
+ * One fight to the death, in one advance of the real engine and catalogue: two entities, each with the gear it was
+ * made with, start in reach of each other, and each strikes the other on its every turn until one dies or
+ * {@link #TIME_LIMIT} of game time passes. Nobody moves: this measures the combat math alone.
  */
 record Duel(Matchup matchup) {
 
@@ -39,6 +42,9 @@ record Duel(Matchup matchup) {
 
     private static final Controller CONTROLLER = new Controller.Service("combat-sim");
     private static final String AREA = "area:00000000-0000-4000-8000-000000000001";
+    /** Item ids start here for the left, and here for the right. */
+    private static final int FIRST_LEFT_ITEM = 100;
+    private static final int FIRST_RIGHT_ITEM = 200;
     private static final String ONLOOKER = "entity:00000000-0000-4000-8000-000000000004";
     private static final Catalogue CATALOGUE = Combat.standard();
     private static final Decider STRIKING = new Striking();
@@ -49,20 +55,27 @@ record Duel(Matchup matchup) {
         boolean leftFirst = rng.nextBoolean();
         String leftId = leftFirst ? FIRST : SECOND;
         String rightId = foe(leftId);
-        Entity left = matchup.left().entity(leftId, CONTROLLER, rng);
-        Entity right = matchup.right().entity(rightId, CONTROLLER, rng);
-        Gear gear = Gear.make(matchup.items(), rng);
-        left = gear.equipped(left);
-        double reach = Math.min(Strike.reach(left), Strike.reach(right));
-        double apart = left.radius() + right.radius() + reach / 2;
-        left = left.withPosition(new Position(0.0, 0.0));
-        right = right.withPosition(new Position(apart, 0.0));
+        Combatant.Made left = matchup.left().make(leftId, FIRST_LEFT_ITEM, CONTROLLER, rng);
+        Combatant.Made right = matchup.right().make(rightId, FIRST_RIGHT_ITEM, CONTROLLER, rng);
+        double reach = Math.min(Strike.reach(left.entity()), Strike.reach(right.entity()));
+        double apart = left.entity().radius() + right.entity().radius() + reach / 2;
+        Entity leftEntity = left.entity().withPosition(new Position(0.0, 0.0));
+        Entity rightEntity = right.entity().withPosition(new Position(apart, 0.0));
         Area area = new Area("arena", 0.0, 0, new Turn(FIRST, CONTROLLER, 0.0), List.of()).withId(AREA);
-        AreaSnapshot snapshot = new AreaSnapshot(area.withVersion(1), List.of(left, right, onlooker()),
-                gear.heldBy(leftId), Map.of());
+        SortedMap<String, List<Item>> held = new TreeMap<>();
+        held(held, leftId, left.gear());
+        held(held, rightId, right.gear());
+        AreaSnapshot snapshot = new AreaSnapshot(area.withVersion(1), List.of(leftEntity, rightEntity, onlooker()),
+                held, Map.of());
         AdvanceResult result = Engine.advance(snapshot, Intent.of(FIRST, Strike.specFor(SECOND), CONTROLLER),
                 rng, 1, CATALOGUE, STRIKING);
         return outcome(result, leftId);
+    }
+
+    private static void held(SortedMap<String, List<Item>> held, String holder, Gear gear) {
+        if (!gear.items().isEmpty()) {
+            held.put(holder, gear.items());
+        }
     }
 
     private static String foe(String entity) {

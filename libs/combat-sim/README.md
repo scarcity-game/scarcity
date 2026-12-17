@@ -6,9 +6,9 @@ Seeded fights between archetypes, through the real combat rules
 combat constants are tuned against: a PR that changes a rule, a constant or
 the roster shows the before and after in its diff.
 
-The roster (`src/main/resources/combat-sim/roster.json`): the creatures, the
-fighter at each level with each loadout, and the win rates the fighter
-should have. See [AGENTS.md](AGENTS.md) for how it works.
+The roster (`src/main/resources/combat-sim/roster.json`): the creatures (species
+of the game, fought as it spawns them, with their kits), the fighter at each
+level with each loadout, and the win rates the fighter should have. See [AGENTS.md](AGENTS.md) for how it works.
 
 ## Regenerating the report
 The test `FightReportTest` fails when `fights.md` is stale. To rewrite it:

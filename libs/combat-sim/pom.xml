@@ -13,7 +13,7 @@
 
   <artifactId>combat-sim</artifactId>
   <name>combat-sim</name>
-  <description>Seeded fights between archetypes through the real combat rules and engine, in memory: the report the combat constants are tuned against. Pure Java.</description>
+  <description>Seeded fights between the game's creatures and a fighter with loadouts, through the real combat rules and engine, in memory: the report the combat constants are tuned against. Pure Java.</description>
 
   <dependencies>
     <dependency>
