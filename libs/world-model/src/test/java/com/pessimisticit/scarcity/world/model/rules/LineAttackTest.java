@@ -134,8 +134,8 @@ class LineAttackTest {
     @Test
     void aLineInAnAreaWithNoWallsFailsTheAdvance() {
         FakeContext ctx = new FakeContext(TestArea.ROOM, TestArea.seed(), new ScriptedRandom().normal(1.5));
-        LineAttack.Params p = new LineAttack.Params(ORBITER, FROM, PILLAR_CENTRE, 0.2, TestArea.projectile());
-        assertThatThrownBy(() -> LINE_ATTACK.run(p, ctx)).isInstanceOf(IllegalStateException.class)
+        LineAttack.Params params = new LineAttack.Params(ORBITER, FROM, PILLAR_CENTRE, 0.2, TestArea.projectile());
+        assertThatThrownBy(() -> LINE_ATTACK.run(params, ctx)).isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("isn't enclosed by walls");
     }
 
@@ -143,9 +143,9 @@ class LineAttackTest {
     void aThrowFromAgainstTheWallIntoItHitsItAndLandsAtTheThrower() {
         FakeContext ctx = new FakeContext(TestArea.ROOM, TestArea.walls(), new ScriptedRandom().normal(0.0, 0.0));
         Position from = new Position(0.0, 4.0);
-        LineAttack.Params p = new LineAttack.Params(ORBITER, from, new Position(-1.0, 4.0), 0.0,
+        LineAttack.Params params = new LineAttack.Params(ORBITER, from, new Position(-1.0, 4.0), 0.0,
                 TestArea.projectile());
-        LINE_ATTACK.run(p, ctx);
+        LINE_ATTACK.run(params, ctx);
         assertThat(result(ctx)).isEqualTo(new LineAttack.Result(Math.PI, WEST, from));
         assertThat(ctx.triggered).extracting(EffectCall::type).containsExactly("damage", "break");
         assertThat(((Damage.Params) ctx.triggered.get(0).params()).target()).isEqualTo(WEST);
@@ -157,8 +157,8 @@ class LineAttackTest {
         Position touching = new Position(8.0, 4.0 + 0.5);
         FakeContext ctx = new FakeContext(TestArea.ROOM, Map.of("entity:post", post(8.0, 4.5)),
                 new ScriptedRandom().normal(0.0, 0.0));
-        LineAttack.Params p = new LineAttack.Params(ORBITER, FROM, touching, 0.0, TestArea.projectile());
-        LINE_ATTACK.run(p, ctx);
+        LineAttack.Params params = new LineAttack.Params(ORBITER, FROM, touching, 0.0, TestArea.projectile());
+        LINE_ATTACK.run(params, ctx);
         assertThat(result(ctx).hit()).isEqualTo("entity:post");
         assertThat(result(ctx).point()).isEqualTo(FROM);
         assertThat(ctx.triggered).extracting(EffectCall::type).containsExactly("damage", "break");
