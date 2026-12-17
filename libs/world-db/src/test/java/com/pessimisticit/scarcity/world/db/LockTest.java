@@ -32,10 +32,10 @@ class LockTest extends DbTest {
             firstHolds.countDown();
             await(release);
             AreaSnapshot snapshot = areaRepository.load(room.area);
-            AdvanceResult r = Engine.advance(snapshot, room.waitFor(1.0), new ScriptedRandom(), head.nextSeq(),
+            AdvanceResult advanceResult = Engine.advance(snapshot, room.waitFor(1.0), new ScriptedRandom(), head.nextSeq(),
                     Catalogue.standard());
-            areaRepository.commit(head, snapshot, r, TRACEPARENT);
-            return r;
+            areaRepository.commit(head, snapshot, advanceResult, TRACEPARENT);
+            return advanceResult;
         }));
         assertThat(firstHolds.await(10, TimeUnit.SECONDS)).isTrue();
         CompletableFuture<AdvanceResult> second = CompletableFuture.supplyAsync(
@@ -44,17 +44,17 @@ class LockTest extends DbTest {
         Thread.sleep(300);
         assertThat(second).isNotDone();
         release.countDown();
-        AdvanceResult a = first.get(10, TimeUnit.SECONDS);
-        AdvanceResult b = second.get(10, TimeUnit.SECONDS);
+        AdvanceResult firstResult = first.get(10, TimeUnit.SECONDS);
+        AdvanceResult secondResult = second.get(10, TimeUnit.SECONDS);
 
-        assertThat(b.log().getFirst().seq()).isEqualTo(a.lastSeq() + 1);
-        assertThat(b.areaVersion()).isEqualTo(a.areaVersion() + 1);
-        assertThat(b.log().getFirst().time()).isEqualTo(a.area().time());
+        assertThat(secondResult.log().getFirst().seq()).isEqualTo(firstResult.lastSeq() + 1);
+        assertThat(secondResult.areaVersion()).isEqualTo(firstResult.areaVersion() + 1);
+        assertThat(secondResult.log().getFirst().time()).isEqualTo(firstResult.area().time());
         List<Long> seqs = new ArrayList<>();
         for (JsonNode e : areaLogReader.read(room.area, 0, AreaLogReader.MAX_LIMIT, null).get("entries")) {
             seqs.add(e.get("seq").asLong());
         }
-        assertThat(seqs).hasSize((int) b.lastSeq());
+        assertThat(seqs).hasSize((int) secondResult.lastSeq());
         for (int i = 0; i < seqs.size(); i++) {
             assertThat(seqs.get(i)).isEqualTo(i + 1L);
         }
