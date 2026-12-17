@@ -46,7 +46,7 @@ final class Erosion {
             int i = solids.size();
             solids.add(polygon);
             for (Position v : polygon) {
-                touching.computeIfAbsent(v, k -> new ArrayList<>()).add(i);
+                touching.computeIfAbsent(v, vertex -> new ArrayList<>()).add(i);
             }
         }
     }
