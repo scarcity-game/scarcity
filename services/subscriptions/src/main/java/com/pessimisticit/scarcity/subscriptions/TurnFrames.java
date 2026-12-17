@@ -37,14 +37,14 @@ final class TurnFrames {
         return List.of(new TextMessage(frame.toString()));
     }
 
-    static boolean controls(JsonNode controller, Client c) {
-        String user = c.user;
+    static boolean controls(JsonNode controller, Client client) {
+        String user = client.user;
         if (user == null) {
             return false;
         }
         return switch (ControllerKind.fromString(controller.path("kind").asText())) {
-            case USER -> !c.service && user.equals(controller.path("sub").asText(null));
-            case SERVICE -> c.service && user.equals(controller.path("principal").asText(null));
+            case USER -> !client.service && user.equals(controller.path("sub").asText(null));
+            case SERVICE -> client.service && user.equals(controller.path("principal").asText(null));
             default -> false;
         };
     }
