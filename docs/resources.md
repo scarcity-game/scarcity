@@ -64,6 +64,9 @@ clients never make values up. Units are SI: lengths in **metres**, mass in
 | `polygon` | the entity is this convex polygon: 3 or more vertices `{x, y}` in **area coordinates** (metres, not relative to `position`), counter-clockwise, no two equal. Its `position` is the polygon's centroid, written by the server, for selection and the inspector only. Only fixed entities have one for now. A wall has none of its own: its shape is its cell's `polygon` ("Walls", below) |
 | `overlap` | boolean: others can stand on or in it (stairs, a stash), so it is no obstacle to a step or a thrown line. Always written; absent reads as false |
 | `damageable` | boolean: damage affects its `hp`. Always written; absent reads as false |
+| `maxHp` | on a damageable entity, optional: the most `hp` it has when whole. A creature made from a species has its spawn hp; one without it counts its current `hp` as the base at its first `level-up`. Raised by `hpPerLevel` at each new character level together with `hp` |
+| `hpPerLevel` | optional, > 0: the hp each new character level adds to `maxHp` and `hp`. A species gives 10% of its hp (`Progression.HP_PER_LEVEL_FRACTION`), varied (`Draws.vary`, unlogged) when a den makes the mob; absent: 10% of its max hp |
+| `skillPoints` | optional whole number >= 0: unspent skill points, +2 at each new character level (`Progression.SKILL_POINTS_PER_LEVEL`; spent in #1486). Absent until the first level gained |
 | `hp` | present exactly when `damageable` is true. An entity whose `hp` reaches 0 dies: it is destroyed, leaving a corpse if it has a `body` (`action-types.md`, `damage` and `die`), so one still in play has `hp` > 0 |
 | `speed` | m/s, on things that move. **1 m/s is the usual speed** of an entity that walks (a person); faster or slower is a choice of its prototype. A `step` goes at most speed × 5 s (`action-types.md`) |
 | `stepReach` | metres, how far one `step` may go: `speed` × 5 s, on every entity with a `speed`. **Derived**: the server writes it so a client can draw the reach without copying the rule, and drops it on read, so it is never a source and never disagrees with `speed` |
@@ -77,7 +80,7 @@ entity with none (a wall, a pebble) has none of the keys. A creature's
 
 | key | meaning |
 |---|---|
-| `level` | how experienced it is: its character level (#1485). No rule reads it yet |
+| `level` | a float: the **character level is `floor(level)`** (at least 1) and the fraction is the progress to the next. Every rule that reads a level reads the floor; no combat rule does. An entity starts at 1.0; a mob made from a species gets its species' level, varied (a 2.6 is level 2, 60% of the way to 3). It rises through `experience` after a kill: `level += share / toNext(floor(level))` with `toNext(L) = 10 × L^2.5`, carried over several levels (`action-types.md`, `experience`) |
 | `strength` | how hard it hits: its weapon's damage is multiplied by `1 + ln(1 + strength / 4)`, a thrown item's too; how much a held weapon's mass slows its blow; and how much it carries before encumbrance lowers its evasion |
 | `dexterity` | how deft it is: raises its accuracy and its evasion, each by `1 + ln(1 + dexterity / 5)` (`action-types.md`, `melee-attack`) |
 | `intelligence` | how clever it is (no rule reads it yet) |

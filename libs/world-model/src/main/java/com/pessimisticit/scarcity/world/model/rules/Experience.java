@@ -1,0 +1,103 @@
+package com.pessimisticit.scarcity.world.model.rules;
+
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.pessimisticit.scarcity.world.model.Attributes;
+import com.pessimisticit.scarcity.world.model.Check;
+import com.pessimisticit.scarcity.world.model.Entity;
+import com.pessimisticit.scarcity.world.model.Factions;
+import com.pessimisticit.scarcity.world.model.Progression;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * {@code experience}: what the death of {@code dead} (a creature of character level {@code level}, on side
+ * {@code side}) gives the living. {@code die} triggers it, after the dead is gone, with what it needs of it. The
+ * amount is {@link Progression#worth worth}({@code level}); it is split among every entity in the area with
+ * attributes (a player or a mob, anywhere in the area, not only those that fought) that is hostile to the dead one
+ * ({@link Factions#hostile}, under {@link Factions#standard()}: the advance reads no game's own relations), in
+ * proportion to {@link Progression#weight weight}, the character level to the {@link Progression#SPLIT_POWER}. Each
+ * share raises {@code level} by {@link Progression#advance}, carried over every whole level it crosses, and triggers
+ * a {@code level-up} for each. The result lists each recipient's weight, share and level before and after. No draws.
+ */
+public final class Experience implements Effect<Experience.Params> {
+
+    public static final Experience INSTANCE = new Experience(LevelUp.INSTANCE);
+
+    private final Effect<LevelUp.Params> levelUp;
+
+    public Experience(Effect<LevelUp.Params> levelUp) {
+        this.levelUp = levelUp;
+    }
+
+    /** {@code side} is the dead one's {@link Factions#side}, null for none; {@code level} its character level, >= 1. */
+    public record Params(@JsonProperty(required = true) String dead, String side,
+            @JsonProperty(required = true) int level) {
+        public Params {
+            Check.text(dead, "dead");
+            if (level < 1) {
+                throw new IllegalArgumentException("level: must be >= 1, got " + level);
+            }
+        }
+    }
+
+    /** One entity's part: its weight, its share of {@code worth}, and its level before and after. */
+    public record Recipient(String entity, double weight, double share, double levelBefore, double levelAfter) {
+    }
+
+    /** {@code totalWeight} is the sum of the recipients' weights; {@code recipients} is empty when no one gains. */
+    public record Result(String dead, double worth, double totalWeight, List<Recipient> recipients) {
+    }
+
+    @Override
+    public String name() {
+        return "experience";
+    }
+
+    @Override
+    public Class<Params> params() {
+        return Params.class;
+    }
+
+    @Override
+    public LogTag logTag(Params params, AreaView areaView, String source) {
+        return MessageType.EXPERIENCE.involving(areaView, recipients(params, areaView).keySet().toArray(String[]::new));
+    }
+
+    /** The living entities that gain, by id. */
+    private static Map<String, Entity> recipients(Params params, AreaView areaView) {
+        Map<String, Entity> gaining = new LinkedHashMap<>();
+        areaView.entities().forEach((id, entity) -> {
+            if (!id.equals(params.dead()) && living(entity)
+                    && Factions.hostile(Factions.standard(), entity, params.dead(), params.side())) {
+                gaining.put(id, entity);
+            }
+        });
+        return gaining;
+    }
+
+    private static boolean living(Entity entity) {
+        return entity.attributes() != null && (entity.hp() == null || entity.hp() > 0);
+    }
+
+    @Override
+    public void run(Params params, EffectContext ctx) {
+        Map<String, Entity> receiving = recipients(params, ctx);
+        double worth = Progression.worth(params.level());
+        double total = receiving.values().stream().mapToDouble(entity -> Progression.weight(entity.attributes().level())).sum();
+        List<Recipient> parts = new ArrayList<>();
+        receiving.forEach((id, entity) -> {
+            Attributes attributes = entity.attributes();
+            double weight = Progression.weight(attributes.level());
+            double share = worth * weight / total;
+            double after = Progression.advance(attributes.level(), share);
+            parts.add(new Recipient(id, weight, share, attributes.level(), after));
+            ctx.update(id, current -> current.withAttributes(current.attributes().withLevel(after)));
+            for (int reached = attributes.characterLevel() + 1; reached <= Progression.characterLevel(after); reached++) {
+                ctx.trigger(levelUp.call(new LevelUp.Params(id, reached)));
+            }
+        });
+        ctx.result(new Result(params.dead(), worth, total, parts));
+    }
+}

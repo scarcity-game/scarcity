@@ -15,7 +15,7 @@ import java.util.Optional;
 /**
  * {@code spawn-make}: the end of a den's cycle. Makes nothing if the den already has {@code cap}
  * mobs alive (entities whose {@code spawner} is the den); otherwise draws one prototype by weight,
- * varies its {@code radius}, {@code mass}, {@code speed}, attributes and natural weapon ({@link Draws#vary}), draws
+ * varies its {@code radius}, {@code mass}, {@code speed}, attributes, natural weapon and hp per level ({@link Draws#vary}), draws
  * its gear ({@link Kit#draw}; none of these draws is logged), finds a free spot on the ring around the den
  * ({@link Placement}) and triggers {@code create} of it with its gear, controlled as the params say and with
  * {@code spawner} the den.
@@ -81,7 +81,7 @@ public final class SpawnMake implements Effect<SpawnMake.Params> {
         return choices.get(Draws.categorical(ctx.random(), weights).value()).prototype();
     }
 
-    /** The mob with its mass, speed, attributes, natural weapon and natural armour varied, its controller and its spawner. */
+    /** The mob with its mass, speed, attributes, natural weapon, natural armour and hp per level varied, its controller and its spawner. */
     private static Entity made(EffectContext ctx, Entity base, Params params) {
         Entity mob = base;
         if (mob.mass() != null) {
@@ -96,6 +96,9 @@ public final class SpawnMake implements Effect<SpawnMake.Params> {
         }
         if (mob instanceof Creature creature) {
             mob = creature.withNaturalWeaponVaried(ctx.random()).withNaturalProtectionVaried(ctx.random());
+        }
+        if (mob.hpPerLevel() != null) {
+            mob = mob.withHpPerLevel(varied(ctx, mob.hpPerLevel()));
         }
         return mob.withBehaviour(null).withController(params.spawn().controller()).withSpawner(params.den());
     }

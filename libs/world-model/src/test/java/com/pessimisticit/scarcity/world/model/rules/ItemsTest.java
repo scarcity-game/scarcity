@@ -175,12 +175,13 @@ class ItemsTest {
         FakeContext ctx = ctx(new ScriptedRandom().normal(0.0));
         ctx.createItem(GOBLIN, item("dagger").withEquipped(true));
         ctx.createItem(GOBLIN, item("leather-cap"));
-        new Die(SETTLE).run(new Die.Params(GOBLIN), ctx);
+        new Die(SETTLE, Experience.INSTANCE).run(new Die.Params(GOBLIN), ctx);
         assertThat(ctx.destroyed).containsExactly(GOBLIN);
         assertThat(ctx.items()).isEmpty();
         assertThat(ctx.triggered.stream().map(effect -> (Object) effect.params()).toList()).containsExactly(
                 new Settle.Params(new Position(5.6, 4.0), item("dagger")),
-                new Settle.Params(new Position(5.6, 4.0), item("leather-cap")));
+                new Settle.Params(new Position(5.6, 4.0), item("leather-cap")),
+                new Experience.Params(GOBLIN, "goblin", 2));
     }
 
     @Test

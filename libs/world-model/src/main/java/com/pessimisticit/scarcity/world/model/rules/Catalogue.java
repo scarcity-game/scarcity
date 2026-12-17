@@ -40,7 +40,9 @@ public final class Catalogue {
         CreateItem createItem = CreateItem.INSTANCE;
         Stack stack = Stack.INSTANCE;
         Settle settle = new Settle(createItem, stack);
-        Die die = new Die(settle);
+        LevelUp levelUp = LevelUp.INSTANCE;
+        Experience experience = new Experience(levelUp);
+        Die die = new Die(settle, experience);
         Bleed bleed = Bleed.INSTANCE;
         NextStage nextStage = NextStage.INSTANCE;
         Depart depart = Depart.INSTANCE;
@@ -58,7 +60,7 @@ public final class Catalogue {
                         new Arrive(appear), new Age(nextStage), DigAction.INSTANCE, FillAction.INSTANCE,
                         new PickUp(take), new DropAction(drop), new EquipAction(equip), new UnequipAction(unequip)),
                 List.of(spawnWait, spawnMake, create, destroy, die, nextStage, bleed, breakEffect, settle, createItem, stack, depart, appear, Fill.INSTANCE, Dig.INSTANCE,
-                        take, drop, equip, unequip));
+                        take, drop, equip, unequip, experience, levelUp));
     }
 
     /** A catalogue of these types; two with one name are an error. */

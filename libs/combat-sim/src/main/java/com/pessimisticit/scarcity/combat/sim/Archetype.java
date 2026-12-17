@@ -55,7 +55,7 @@ public record Archetype(
         Attributes attributes = new Attributes(level, strength, dexterity, intelligence).vary(rng);
         double drawnHp = Draws.vary(rng, hp, Draws.VARIATION).value();
         Entity entity = Prototypes.get(base).withName(name).withRadius(radius).withMass(mass)
-                .withAttributes(attributes).withHp(drawnHp).withActions(List.of(Strike.NAME))
+                .withAttributes(attributes).withHp(drawnHp).withMaxHp(drawnHp).withActions(List.of(Strike.NAME))
                 .withController(controller);
         if (entity instanceof Creature creature) {
             Creature armoured = naturalProtection == null ? creature : creature.withNaturalProtection(naturalProtection);

@@ -8,6 +8,7 @@ import com.pessimisticit.scarcity.world.model.Creature;
 import com.pessimisticit.scarcity.world.model.DamageTypes;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Mob;
+import com.pessimisticit.scarcity.world.model.Progression;
 import com.pessimisticit.scarcity.world.model.Protection;
 import com.pessimisticit.scarcity.world.model.Weapon;
 import java.util.Collections;
@@ -59,6 +60,8 @@ public abstract class Species extends Mob implements FactionMember {
                 .withRadius(profile.radius())
                 .withDamageable(true)
                 .withHp(profile.hp())
+                .withMaxHp(profile.hp())
+                .withHpPerLevel(profile.hp() * Progression.HP_PER_LEVEL_FRACTION)
                 .withAttributes(profile.attributes())
                 .withFaction(blank.factionName())
                 .withActions(profile.actions());
