@@ -35,8 +35,8 @@ class EffectsTest {
     private static final LineAttack LINE_ATTACK = new LineAttack(Damage.INSTANCE, BREAK);
     private static final Throw THROW = new Throw(LINE_ATTACK);
 
-    private static Break.Params breakPebble(double p) {
-        return new Break.Params(new Position(5.5, 4.0), 31.5, p, new ItemTemplate("pebble"), new ItemTemplate("rubble"));
+    private static Break.Params breakPebble(double probability) {
+        return new Break.Params(new Position(5.5, 4.0), 31.5, probability, new ItemTemplate("pebble"), new ItemTemplate("rubble"));
     }
 
     @Test
