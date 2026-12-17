@@ -35,9 +35,9 @@ class SweepTest {
     @Test
     void aPathPastTheCornerMeetsTheVertex() {
         // Straight down along x = 2.2: no edge face is in the way, but the corner (2, 1) is 0.2 to the side.
-        double t = block(2.2, 3.0, 0.0, -1.0, 0.3);
+        double time = block(2.2, 3.0, 0.0, -1.0, 0.3);
         double expected = 2.0 - Math.sqrt(0.3 * 0.3 - 0.2 * 0.2);
-        assertThat(t).isCloseTo(expected, within(1e-12));
+        assertThat(time).isCloseTo(expected, within(1e-12));
     }
 
     @Test
@@ -66,9 +66,9 @@ class SweepTest {
 
     @Test
     void touchingACornerCountsByTheDirectionFromIt() {
-        double d = 0.3 / Math.sqrt(2.0);
-        assertThat(block(2.0 + d, 1.0 + d, -1.0, -1.0, 0.3)).isZero();
-        assertThat(block(2.0 + d, 1.0 + d, 1.0, 0.0, 0.3)).isEqualTo(INF);
+        double cornerOffset = 0.3 / Math.sqrt(2.0);
+        assertThat(block(2.0 + cornerOffset, 1.0 + cornerOffset, -1.0, -1.0, 0.3)).isZero();
+        assertThat(block(2.0 + cornerOffset, 1.0 + cornerOffset, 1.0, 0.0, 0.3)).isEqualTo(INF);
     }
 
     @Test
