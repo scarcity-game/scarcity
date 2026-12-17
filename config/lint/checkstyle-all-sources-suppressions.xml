@@ -71,7 +71,6 @@
   <suppress files="libs[\\/]pathfinding[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]pathfinding[\\/]Erosion\.java$" checks="ParameterName"/>
   <suppress files="libs[\\/]pathfinding[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]pathfinding[\\/]Geometry\.java$" checks="ParameterName"/>
   <suppress files="libs[\\/]pathfinding[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]pathfinding[\\/]Probe\.java$" checks="ParameterName"/>
-  <suppress files="libs[\\/]pathfinding[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]pathfinding[\\/]Rounding\.java$" checks="ParameterName"/>
   <suppress files="libs[\\/]pathfinding[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]pathfinding[\\/]VisibilityGraph\.java$" checks="ParameterName"/>
   <suppress files="libs[\\/]resource\-model[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]resourcemodel[\\/]ChangeBatch\.java$" checks="ParameterName"/>
   <suppress files="libs[\\/]resource\-model[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]resourcemodel[\\/]PostgresChangePublisher\.java$" checks="LocalVariableName"/>

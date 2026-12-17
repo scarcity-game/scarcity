@@ -16,13 +16,13 @@ final class Rounding {
     /** A corner to go round on {@code side} (+1: on the left; -1: on the right) at {@code radius}; radius 0 and side 0 for a point. */
     record Circle(Position centre, int side, double radius) {
 
-        static Circle point(Position p) {
-            return new Circle(p, 0, 0.0);
+        static Circle point(Position position) {
+            return new Circle(position, 0, 0.0);
         }
 
-        static Circle of(Funnel.Bend b) {
-            return b.corner() != null && b.clearance() > 0.0
-                    ? new Circle(b.corner(), b.side(), b.clearance()) : point(b.at());
+        static Circle of(Funnel.Bend bend) {
+            return bend.corner() != null && bend.clearance() > 0.0
+                    ? new Circle(bend.corner(), bend.side(), bend.clearance()) : point(bend.at());
         }
 
         Circle withRadius(double newRadius) {
@@ -99,17 +99,17 @@ final class Rounding {
         }
     }
 
-    /** The tangent from {@code a} to {@code b} that has each centre on its side: its two touching points. */
-    static Tangent tangent(Circle a, Circle b) {
-        Position c1 = a.centre();
-        Position c2 = b.centre();
+    /** The tangent from {@code firstCircle} to {@code secondCircle} that has each centre on its side: its two touching points. */
+    static Tangent tangent(Circle firstCircle, Circle secondCircle) {
+        Position c1 = firstCircle.centre();
+        Position c2 = secondCircle.centre();
         double dx = c2.x() - c1.x();
         double dy = c2.y() - c1.y();
         double distance = Math.hypot(dx, dy);
         if (distance == 0.0) {
             return new Tangent(c1, c2);
         }
-        double k = b.side() * b.radius() - a.side() * a.radius();
+        double k = secondCircle.side() * secondCircle.radius() - firstCircle.side() * firstCircle.radius();
         double lambda = Math.sqrt(Math.max(0.0, distance * distance - k * k));
         double ux = (lambda * dx + k * dy) / (distance * distance);
         double uy = (lambda * dy - k * dx) / (distance * distance);
@@ -117,8 +117,8 @@ final class Rounding {
         ux /= norm;
         uy /= norm;
         // Left of u is (-uy, ux); a touching point is the centre less side * radius of it.
-        double s1 = a.side() * a.radius();
-        double s2 = b.side() * b.radius();
+        double s1 = firstCircle.side() * firstCircle.radius();
+        double s2 = secondCircle.side() * secondCircle.radius();
         return new Tangent(new Position(c1.x() + s1 * uy, c1.y() - s1 * ux),
             new Position(c2.x() + s2 * uy, c2.y() - s2 * ux));
     }
