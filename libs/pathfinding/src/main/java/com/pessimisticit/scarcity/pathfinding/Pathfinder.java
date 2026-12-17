@@ -96,7 +96,7 @@ public final class Pathfinder {
     /** Every entity of {@code entities} that stops a mover, but the mover: a shape that doesn't overlap. */
     static Stream<Entity> obstacles(Map<String, Entity> entities, String moverId) {
         return entities.entrySet().stream()
-                .filter(e -> e.getValue().shape() != null && !e.getValue().overlap() && !e.getKey().equals(moverId))
+                .filter(entry -> entry.getValue().shape() != null && !entry.getValue().overlap() && !entry.getKey().equals(moverId))
                 .map(Map.Entry::getValue);
     }
 
