@@ -134,12 +134,12 @@ class LevelShapeTest {
 
     @Test
     void theSameSeedMakesTheSameLevel() {
-        Levels.Level a = Levels.make(2, new SplittableRandom(11));
-        Levels.Level b = Levels.make(2, new SplittableRandom(11));
+        Levels.Level levelA = Levels.make(2, new SplittableRandom(11));
+        Levels.Level levelB = Levels.make(2, new SplittableRandom(11));
 
-        assertThat(a).usingRecursiveComparison().isEqualTo(b);
-        assertThat(a.width()).isEqualTo(b.width());
-        assertThat(Levels.make(2, new SplittableRandom(12)).width()).isNotEqualTo(a.width());
+        assertThat(levelA).usingRecursiveComparison().isEqualTo(levelB);
+        assertThat(levelA.width()).isEqualTo(levelB.width());
+        assertThat(Levels.make(2, new SplittableRandom(12)).width()).isNotEqualTo(levelA.width());
     }
 
     @Test
