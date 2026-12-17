@@ -209,11 +209,6 @@
       "count": 1
     }
   },
-  "src/resources/sync.test.ts": {
-    "id-denylist": {
-      "count": 1
-    }
-  },
   "src/styles/rings.test.ts": {
     "id-length": {
       "count": 4
