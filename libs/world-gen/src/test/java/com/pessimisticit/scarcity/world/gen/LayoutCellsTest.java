@@ -68,7 +68,7 @@ class LayoutCellsTest {
 
     /** Every tiling with each seed. */
     static Stream<Arguments> tilingsAndSeeds() {
-        return TILINGS.stream().flatMap(t -> seeds().mapToObj(seed -> Arguments.of(t, seed)));
+        return TILINGS.stream().flatMap(tiling -> seeds().mapToObj(seed -> Arguments.of(tiling, seed)));
     }
 
     /** Every edge with no neighbour lies along one side of the tessellation's bounds. */
@@ -101,15 +101,15 @@ class LayoutCellsTest {
         return List.of(new Position(box[0], box[1]), new Position(box[2], box[3]));
     }
 
-    private static boolean onOneSide(Position a, Position b, List<Position> bounds) {
+    private static boolean onOneSide(Position from, Position to, List<Position> bounds) {
         Position lo = bounds.get(0);
         Position hi = bounds.get(1);
-        return near(a.x(), lo.x()) && near(b.x(), lo.x()) || near(a.x(), hi.x()) && near(b.x(), hi.x())
-                || near(a.y(), lo.y()) && near(b.y(), lo.y()) || near(a.y(), hi.y()) && near(b.y(), hi.y());
+        return near(from.x(), lo.x()) && near(to.x(), lo.x()) || near(from.x(), hi.x()) && near(to.x(), hi.x())
+                || near(from.y(), lo.y()) && near(to.y(), lo.y()) || near(from.y(), hi.y()) && near(to.y(), hi.y());
     }
 
-    private static boolean near(double a, double b) {
-        return Math.abs(a - b) <= EPS;
+    private static boolean near(double actual, double bound) {
+        return Math.abs(actual - bound) <= EPS;
     }
 
     @ParameterizedTest
@@ -123,7 +123,7 @@ class LayoutCellsTest {
     void aLayoutHoldsItsOpenCellsAsFloorWithConsistentValues(Tiling tiling) {
         for (long seed = 0; seed < 20; seed++) {
             Layout layout = tiling.make().apply(seed);
-            List<Cell> floor = layout.cells().stream().filter(c -> c.kind() == Cell.Kind.FLOOR).toList();
+            List<Cell> floor = layout.cells().stream().filter(cell -> cell.kind() == Cell.Kind.FLOOR).toList();
             assertThat(floor).extracting(Cell::polygon).containsExactlyInAnyOrderElementsOf(layout.openCells());
             assertThat(layout.cells()).extracting(Cell::id).doesNotHaveDuplicates();
             assertThat(layout.cellMesh().cells()).isEqualTo(layout.cells());
@@ -168,7 +168,7 @@ class LayoutCellsTest {
             assertThat(named.add(wall.cell())).isTrue();
         }
         Set<List<Position>> cellPolygons = new HashSet<>();
-        layout.cells().stream().filter(c -> named.contains(c.id())).forEach(c -> cellPolygons.add(c.polygon()));
+        layout.cells().stream().filter(cell -> named.contains(cell.id())).forEach(cell -> cellPolygons.add(cell.polygon()));
         assertThat(cellPolygons).isEqualTo(new HashSet<>(polygons.stream().map(Entity::polygon).toList()));
         double total = fromCells.stream().mapToDouble(Entity::mass).sum();
         assertThat(total).isCloseTo(polygons.stream().mapToDouble(Entity::mass).sum(),
