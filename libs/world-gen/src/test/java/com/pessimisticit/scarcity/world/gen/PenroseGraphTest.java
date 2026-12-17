@@ -111,7 +111,7 @@ class PenroseGraphTest {
                 continue;
             }
             boolean all = centres.stream().filter(centre -> centre.x() + dx > 2 && centre.x() + dx < W - 2 && centre.y() + dy > 2
-                    && centre.y() + dy < H - 2).allMatch(centre -> centres.stream().anyMatch(other -> other.distanceTo(
+                    && centre.y() + dy < H - 2).allMatch(centre -> centres.stream().anyMatch(candidate -> candidate.distanceTo(
                             new Position(centre.x() + dx, centre.y() + dy)) < 1e-6));
             periodic += all ? 1 : 0;
         }
