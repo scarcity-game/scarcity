@@ -41,7 +41,7 @@ current rules produce; regenerate it (README.md).
 ## Changing the roster
 `roster.json`: `creatures` (an `Archetype` each: a `base` mob prototype
 for class, body and slots, then name, level, strength, dexterity,
-intelligence, hp, radius, mass, and optionally `naturalArmour`, else the base's), the `fighter`, its `fighterLevels`,
+intelligence, hp, radius, mass, and optionally `naturalProtection`, else the base's), the `fighter`, its `fighterLevels`,
 `loadouts` (item prototypes), `targetLoadout` and `targets` (by level, as
 `Roster.levelKey` writes it, then creature key). Regenerate the report in
 the same PR.

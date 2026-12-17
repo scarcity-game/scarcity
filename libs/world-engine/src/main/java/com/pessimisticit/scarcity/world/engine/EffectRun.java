@@ -192,7 +192,7 @@ final class EffectRun implements EffectContext {
     }
 
     /** A holder's derived state after its items changed: a stash's size, a creature's {@code wearing},
-     * {@code wielding} and {@code wornArmour}. */
+     * {@code wielding} and {@code wornProtection}. */
     private void refreshHolder(String holder) {
         refreshStash(holder);
         refreshEquipment(holder);
@@ -200,7 +200,7 @@ final class EffectRun implements EffectContext {
 
     /**
      * A creature's {@code wearing}, the prototypes of its equipped items in slot order, and {@code wielding}, the
-     * weapon of its equipped main-hand item, and {@code wornArmour}, the sum of its equipped items'
+     * weapon of its equipped main-hand item, and {@code wornProtection}, the sum of its equipped items'
      * armour ({@code protection × coverage}) (docs/resources.md).
      */
     private void refreshEquipment(String holder) {

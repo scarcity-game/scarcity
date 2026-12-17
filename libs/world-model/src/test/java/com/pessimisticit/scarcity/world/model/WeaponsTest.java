@@ -78,8 +78,8 @@ class WeaponsTest {
         Creature read = (Creature) WorldJson.fromJson(WorldJson.toJson(capped), Entity.class);
         assertThat(read.naturalProtection()).isEqualTo(ogre.naturalProtection());
         assertThat(read.wornProtection()).isEqualTo(cap.worn());
-        assertThat(WorldJson.toTree(capped).has("naturalArmour")).isTrue();
-        assertThat(WorldJson.toTree(capped).has("wornArmour")).isTrue();
+        assertThat(WorldJson.toTree(capped).has("naturalProtection")).isTrue();
+        assertThat(WorldJson.toTree(capped).has("wornProtection")).isTrue();
     }
 
     @Test

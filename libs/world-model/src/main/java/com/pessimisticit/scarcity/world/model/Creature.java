@@ -17,8 +17,8 @@ import java.util.random.RandomGenerator;
  * the engine keeps it in step with its items, absent when it wears nothing. {@code naturalWeapon} is what it strikes
  * with bare-handed (fists, a bite, claws), from its prototype and varied when it is made; {@code wielding} is its
  * equipped main-hand item's weapon, which the engine keeps in step with its items, absent when it wields none
- * (docs/resources.md, "Weapons"). {@code naturalArmour} is its hide, scales or chitin per damage type, from its
- * prototype and varied when it is made; {@code wornArmour} is what its equipped items add
+ * (docs/resources.md, "Weapons"). {@code naturalProtection} is its hide, scales or chitin per damage type, from its
+ * prototype and varied when it is made; {@code wornProtection} is what its equipped items add
  * ({@code protection × coverage}, summed), which the engine keeps in step like {@code wielding}; with both absent it
  * has none (docs/resources.md, "Armour").
  */
@@ -36,10 +36,8 @@ public abstract class Creature extends Entity {
 
     private Wielding wielding;
 
-    @JsonProperty("naturalArmour")
     private Protection naturalProtection;
 
-    @JsonProperty("wornArmour")
     private Protection wornProtection;
 
     /** For Jackson. */

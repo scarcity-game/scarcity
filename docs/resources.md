@@ -639,18 +639,18 @@ Armour is a **protection** per damage type, a flat object
   boots 0.1, a shield 0.15, a cloak 0.3. Leather and padding are better against bludgeoning, mail (when there is
   some) against slashing. Like a weapon, its `protection` is drawn around the prototype's when the item is made
   (`Draws.vary`, sd 5%, unlogged, one draw for each type above 0; `coverage` doesn't vary).
-- A **creature** has an optional **`naturalArmour`**, a protection: hide, scales, chitin, fur, bone. Most small
+- A **creature** has an optional **`naturalProtection`**, a protection: hide, scales, chitin, fur, bone. Most small
   animals have 0 to 1, a skeleton resists piercing. It is given by the species and varied when the mob is
   made (`spawn`, a dive level's mouse) like its `naturalWeapon`.
-- A creature's **`wornArmour`** is **derived** like `wielding`: the engine keeps it in step with the creature's items
+- A creature's **`wornProtection`** is **derived** like `wielding`: the engine keeps it in step with the creature's items
   as the sum, type by type, of `protection × coverage` over its equipped items with `armour`; absent when it wears
   none.
-- Its **armour** against a type is `naturalArmour + wornArmour` of that type (`Creature.protection()`); an entity
+- Its **armour** against a type is `naturalProtection + wornProtection` of that type (`Creature.protection()`); an entity
   that is no creature has none.
 
 ```json
-"naturalArmour": {"slashing": 2.0, "piercing": 1.5, "bludgeoning": 1.5},
-"wornArmour": {"slashing": 1.8, "piercing": 1.2, "bludgeoning": 2.4}
+"naturalProtection": {"slashing": 2.0, "piercing": 1.5, "bludgeoning": 1.5},
+"wornProtection": {"slashing": 1.8, "piercing": 1.2, "bludgeoning": 2.4}
 ```
 
 ### Appearance
@@ -676,7 +676,7 @@ A corpse (any stage) has the appearance of the creature it was (`of`).
   colours and the wearer's `outline`.
 - **What it wears.** A creature stores **`wearing`**, the prototypes of its
   equipped items in slot order (absent when none); the engine keeps it in
-  step whenever an item it holds is made, changed or taken (so are `wielding`, "Weapons", and `wornArmour`, "Armour"). Its appearance
+  step whenever an item it holds is made, changed or taken (so are `wielding`, "Weapons", and `wornProtection`, "Armour"). Its appearance
   is its prototype's dressed in them: each item's look, in `appearances.json`
   `equipment` (`{overlay, colours, recolour}`), adds its overlay, and
   `recolour` paints over the wearer's slots it has (leather armour turns a

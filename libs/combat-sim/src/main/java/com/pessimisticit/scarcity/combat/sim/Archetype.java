@@ -18,7 +18,7 @@ import java.util.random.RandomGenerator;
  * that make it this archetype.
  *
  * @param base the prototype to build on, a mob species such as {@code goblin}
- * @param naturalArmour its hide, scales or chitin; absent (null) keeps the base's
+ * @param naturalProtection its hide, scales or chitin; absent (null) keeps the base's
  */
 public record Archetype(
         @JsonProperty(required = true) String base,
@@ -30,7 +30,7 @@ public record Archetype(
         @JsonProperty(required = true) double hp,
         @JsonProperty(required = true) double radius,
         @JsonProperty(required = true) double mass,
-        Protection naturalArmour) {
+        Protection naturalProtection) {
 
     public Archetype {
         Check.text(base, "base");
@@ -44,7 +44,7 @@ public record Archetype(
     /** This archetype at another level. */
     public Archetype atLevel(double newLevel) {
         return new Archetype(base, name, newLevel, strength, dexterity, intelligence, hp, radius, mass,
-                naturalArmour);
+                naturalProtection);
     }
 
     /**
@@ -58,7 +58,7 @@ public record Archetype(
                 .withAttributes(attributes).withHp(drawnHp).withActions(List.of(Strike.NAME))
                 .withController(controller);
         if (entity instanceof Creature creature) {
-            Creature armoured = naturalArmour == null ? creature : creature.withNaturalProtection(naturalArmour);
+            Creature armoured = naturalProtection == null ? creature : creature.withNaturalProtection(naturalProtection);
             entity = armoured.withBloodColor(null).withNaturalWeaponVaried(rng).withNaturalProtectionVaried(rng);
         }
         return entity.<Entity>withId(id).withVersion(1);

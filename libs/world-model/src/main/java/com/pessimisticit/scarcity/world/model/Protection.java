@@ -5,8 +5,8 @@ import java.util.random.RandomGenerator;
 
 /**
  * Armour against each {@link DamageType} (docs/resources.md, "Armour"): {@code slashing}, {@code piercing} and
- * {@code bludgeoning}, each at least 0. A piece's {@link Armour#protection}, a creature's {@code naturalArmour}
- * (hide, scales, chitin) and its {@code wornArmour} are all this.
+ * {@code bludgeoning}, each at least 0. A piece's {@link Armour#protection}, a creature's {@code naturalProtection}
+ * (hide, scales, chitin) and its {@code wornProtection} are all this.
  */
 public record Protection(
         @JsonProperty(required = true) double slashing,
