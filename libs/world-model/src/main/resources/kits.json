@@ -38,6 +38,162 @@
     ],
     "toadstool": [
       {"item": {"prototype": "amulet"}, "p": 0.1}
+    ],
+    "warg": [
+      {"item": {"prototype": "hide-barding"}, "p": 0.3}
+    ],
+    "dire-boar": [
+      {"item": {"prototype": "hide-barding"}, "p": 0.3}
+    ],
+    "goblin-warrior": [
+      {"item": {"prototype": "short-sword"}, "p": 0.5},
+      {"item": {"prototype": "spear"}, "p": 0.5},
+      {"item": {"prototype": "round-shield"}, "p": 0.4},
+      {"item": {"prototype": "leather-cap"}, "p": 0.5},
+      {"item": {"prototype": "leather-armour"}, "p": 0.4}
+    ],
+    "goblin-chief": [
+      {"item": {"prototype": "fine-battle-axe"}, "p": 0.5},
+      {"item": {"prototype": "fine-longsword"}, "p": 0.5},
+      {"item": {"prototype": "round-shield"}, "p": 0.6},
+      {"item": {"prototype": "open-helm"}, "p": 0.6},
+      {"item": {"prototype": "ring-mail"}, "p": 0.5},
+      {"item": {"prototype": "leather-boots"}, "p": 0.5}
+    ],
+    "orc": [
+      {"item": {"prototype": "hatchet"}, "p": 0.4},
+      {"item": {"prototype": "club"}, "p": 0.5},
+      {"item": {"prototype": "round-shield"}, "p": 0.3},
+      {"item": {"prototype": "leather-cap"}, "p": 0.4},
+      {"item": {"prototype": "padded-armour"}, "p": 0.4},
+      {"item": {"prototype": "leather-boots"}, "p": 0.4}
+    ],
+    "orc-warrior": [
+      {"item": {"prototype": "battle-axe"}, "p": 0.5},
+      {"item": {"prototype": "broadsword"}, "p": 0.5},
+      {"item": {"prototype": "round-shield"}, "p": 0.5},
+      {"item": {"prototype": "open-helm"}, "p": 0.5},
+      {"item": {"prototype": "ring-mail"}, "p": 0.5},
+      {"item": {"prototype": "leather-gloves"}, "p": 0.3},
+      {"item": {"prototype": "iron-boots"}, "p": 0.3}
+    ],
+    "orc-chieftain": [
+      {"item": {"prototype": "fine-great-axe"}, "p": 0.4},
+      {"item": {"prototype": "fine-broadsword"}, "p": 0.5},
+      {"item": {"prototype": "kite-shield"}, "p": 0.5},
+      {"item": {"prototype": "great-helm"}, "p": 0.5},
+      {"item": {"prototype": "chain-mail"}, "p": 0.6},
+      {"item": {"prototype": "gauntlets"}, "p": 0.4},
+      {"item": {"prototype": "greaves"}, "p": 0.4},
+      {"item": {"prototype": "iron-boots"}, "p": 0.4}
+    ],
+    "kobold-warrior": [
+      {"item": {"prototype": "spear"}, "p": 0.5},
+      {"item": {"prototype": "dagger"}, "p": 0.4},
+      {"item": {"prototype": "buckler"}, "p": 0.4},
+      {"item": {"prototype": "leather-cap"}, "p": 0.4},
+      {"item": {"prototype": "leather-leggings"}, "p": 0.2}
+    ],
+    "cutthroat": [
+      {"item": {"prototype": "dirk"}, "p": 0.5},
+      {"item": {"prototype": "dagger"}, "p": 0.4},
+      {"item": {"prototype": "knife"}, "p": 0.4},
+      {"item": {"prototype": "leather-armour"}, "p": 0.4},
+      {"item": {"prototype": "leather-boots"}, "p": 0.4},
+      {"item": {"prototype": "cloak"}, "p": 0.3}
+    ],
+    "bandit": [
+      {"item": {"prototype": "sabre"}, "p": 0.5},
+      {"item": {"prototype": "short-sword"}, "p": 0.5},
+      {"item": {"prototype": "round-shield"}, "p": 0.5},
+      {"item": {"prototype": "studded-armour"}, "p": 0.5},
+      {"item": {"prototype": "open-helm"}, "p": 0.3},
+      {"item": {"prototype": "leather-gloves"}, "p": 0.3},
+      {"item": {"prototype": "leather-boots"}, "p": 0.5}
+    ],
+    "bandit-captain": [
+      {"item": {"prototype": "fine-longsword"}, "p": 0.6},
+      {"item": {"prototype": "fine-rapier"}, "p": 0.3},
+      {"item": {"prototype": "kite-shield"}, "p": 0.5},
+      {"item": {"prototype": "chain-mail"}, "p": 0.6},
+      {"item": {"prototype": "open-helm"}, "p": 0.5},
+      {"item": {"prototype": "leather-gloves"}, "p": 0.4},
+      {"item": {"prototype": "mail-chausses"}, "p": 0.4},
+      {"item": {"prototype": "iron-boots"}, "p": 0.4},
+      {"item": {"prototype": "cloak"}, "p": 0.4}
+    ],
+    "skeleton-warrior": [
+      {"item": {"prototype": "crude-longsword"}, "p": 0.5},
+      {"item": {"prototype": "sabre"}, "p": 0.3},
+      {"item": {"prototype": "round-shield"}, "p": 0.5},
+      {"item": {"prototype": "open-helm"}, "p": 0.4},
+      {"item": {"prototype": "ring-mail"}, "p": 0.3}
+    ],
+    "skeleton-knight": [
+      {"item": {"prototype": "fine-longsword"}, "p": 0.6},
+      {"item": {"prototype": "kite-shield"}, "p": 0.6},
+      {"item": {"prototype": "plate-armour"}, "p": 0.35},
+      {"item": {"prototype": "great-helm"}, "p": 0.5},
+      {"item": {"prototype": "gauntlets"}, "p": 0.4},
+      {"item": {"prototype": "greaves"}, "p": 0.3}
+    ],
+    "zombie": [
+      {"item": {"prototype": "club"}, "p": 0.25},
+      {"item": {"prototype": "leather-armour"}, "p": 0.15},
+      {"item": {"prototype": "cloak"}, "p": 0.2}
+    ],
+    "wight": [
+      {"item": {"prototype": "fine-longsword"}, "p": 0.7},
+      {"item": {"prototype": "kite-shield"}, "p": 0.5},
+      {"item": {"prototype": "chain-mail"}, "p": 0.8},
+      {"item": {"prototype": "great-helm"}, "p": 0.6},
+      {"item": {"prototype": "gauntlets"}, "p": 0.5},
+      {"item": {"prototype": "mail-chausses"}, "p": 0.5}
+    ],
+    "wraith": [
+      {"item": {"prototype": "fine-dirk"}, "p": 0.3},
+      {"item": {"prototype": "amulet"}, "p": 0.25},
+      {"item": {"prototype": "copper-ring"}, "p": 0.2}
+    ],
+    "ogre": [
+      {"item": {"prototype": "great-club"}, "p": 0.5},
+      {"item": {"prototype": "club"}, "p": 0.4},
+      {"item": {"prototype": "leather-armour"}, "p": 0.3},
+      {"item": {"prototype": "leather-boots"}, "p": 0.3}
+    ],
+    "ogre-warlord": [
+      {"item": {"prototype": "fine-maul"}, "p": 0.4},
+      {"item": {"prototype": "fine-great-club"}, "p": 0.5},
+      {"item": {"prototype": "studded-armour"}, "p": 0.5},
+      {"item": {"prototype": "open-helm"}, "p": 0.5},
+      {"item": {"prototype": "iron-boots"}, "p": 0.4}
+    ],
+    "troll": [
+      {"item": {"prototype": "great-club"}, "p": 0.3},
+      {"item": {"prototype": "club"}, "p": 0.3}
+    ],
+    "hill-giant": [
+      {"item": {"prototype": "maul"}, "p": 0.4},
+      {"item": {"prototype": "great-club"}, "p": 0.6},
+      {"item": {"prototype": "studded-armour"}, "p": 0.4},
+      {"item": {"prototype": "iron-boots"}, "p": 0.3}
+    ],
+    "frost-giant": [
+      {"item": {"prototype": "masterwork-great-axe"}, "p": 0.5},
+      {"item": {"prototype": "fine-maul"}, "p": 0.4},
+      {"item": {"prototype": "scale-armour"}, "p": 0.6},
+      {"item": {"prototype": "great-helm"}, "p": 0.5},
+      {"item": {"prototype": "mail-chausses"}, "p": 0.4},
+      {"item": {"prototype": "gauntlets"}, "p": 0.3}
+    ],
+    "lesser-demon": [
+      {"item": {"prototype": "flail"}, "p": 0.4},
+      {"item": {"prototype": "copper-bracelet"}, "p": 0.2}
+    ],
+    "greater-demon": [
+      {"item": {"prototype": "masterwork-greatsword"}, "p": 0.6},
+      {"item": {"prototype": "amulet"}, "p": 0.3},
+      {"item": {"prototype": "copper-ring"}, "p": 0.3}
     ]
   }
 }

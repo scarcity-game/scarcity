@@ -1,0 +1,1 @@
+{"resourceKind":"item","prototype":"javelin","name":"javelin","measure":"unique","mass":700.0,"slots":["hand.main"],"weapon":{"skill":"spears","damage":1.8,"damageTypes":{"slashing":0.0,"piercing":1.0,"bludgeoning":0.0},"accuracy":1.0,"reach":1.0,"strikeTime":0.9}}

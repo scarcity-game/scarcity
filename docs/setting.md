@@ -27,26 +27,26 @@ says which kind).
 
 | category | kind | prototypes |
 |---|---|---|
-| `humanoid` | animated | `player`, `diver` (lantern), `orbiter` (mage's hood), `goblin` (green skin, no overlay) |
-| `rodent` | animated | `mouse`; later `rat` and kin |
-| `canine` | animated | `wild-dog`; later `wolf` and kin |
-| `arachnid` | animated | `cave-spider`; later spiders and scorpions (`docs/categories.md` in `content/sprites` lists the categories to come) |
-| `ooze` | animated | `green-slime`; later jellies and slimes (`docs/categories.md` in `content/sprites` lists the categories to come) |
-| `spectre` | animated | `ghost`; later ghosts and wraiths (`docs/categories.md` in `content/sprites` lists the categories to come) |
-| `fungus` | animated | `toadstool`; later mushrooms and moulds (`docs/categories.md` in `content/sprites` lists the categories to come) |
-| `bird` | animated | `crow`; later crows, owls and vultures |
-| `serpent` | animated | `adder`; later snakes and adders |
-| `dragon` | animated | `wyrmling`; later dragons and wyverns |
-| `insect` | animated | `giant-wasp`; later wasps, moths and flies |
-| `bat` | animated | `cave-bat`; later bats and giant bats |
-| `eye` | animated | `floating-eye`; later floating eyes |
-| `skeleton` | animated | `skeleton`; later skeletons and liches (crown overlay) |
-| `feline` | animated | `wildcat`; later cat, lynx |
-| `smallfolk` | animated | `kobold`; later kobolds and gnomes (the goblin stays on `humanoid`) |
-| `lizard` | animated | `giant-newt`; later lizards, newts and drakes |
-| `ungulate` | animated | `wild-boar`; later boar, yak, deer, horse |
-| `giant` | animated | `young-ogre`; later ogres and trolls |
-| `demon` | animated | `imp`; later imps and demons |
+| `humanoid` | animated | `player`, `diver` (lantern), `orbiter` (mage's hood), `goblin` (green skin, no overlay); also `goblin-warrior`, `goblin-chief`, `orc`, `orc-warrior`, `orc-chieftain`, `cutthroat`, `bandit`, `bandit-captain`, `zombie`, `ghoul`, `wight` |
+| `rodent` | animated | `mouse`; later `rat` and kin; also `giant-rat` |
+| `canine` | animated | `wild-dog`; later `wolf` and kin; also `jackal`, `wolf`, `dire-wolf`, `warg`, `brown-bear`, `cave-bear` (the bears are placeholders) |
+| `arachnid` | animated | `cave-spider`; later spiders and scorpions (`docs/categories.md` in `content/sprites` lists the categories to come); also `giant-spider`, `giant-scorpion` |
+| `ooze` | animated | `green-slime`; later jellies and slimes (`docs/categories.md` in `content/sprites` lists the categories to come); also `grey-ooze`, `ochre-jelly`, `black-pudding` |
+| `spectre` | animated | `ghost`; later ghosts and wraiths (`docs/categories.md` in `content/sprites` lists the categories to come); also `wraith` |
+| `fungus` | animated | `toadstool`; later mushrooms and moulds (`docs/categories.md` in `content/sprites` lists the categories to come); also `razorcap` |
+| `bird` | animated | `crow`; later crows, owls and vultures; also `eagle` |
+| `serpent` | animated | `adder`; later snakes and adders; also `python` |
+| `dragon` | animated | `wyrmling`; later dragons and wyverns; also `cave-drake`, `fire-drake`, `ancient-dragon` |
+| `insect` | animated | `giant-wasp`; later wasps, moths and flies; also `fire-ant`, `giant-centipede`, `giant-beetle` |
+| `bat` | animated | `cave-bat`; later bats and giant bats; also `giant-bat` |
+| `eye` | animated | `floating-eye`; later floating eyes; also `gazer` |
+| `skeleton` | animated | `skeleton`; later skeletons and liches (crown overlay); also `skeleton-warrior`, `skeleton-knight` |
+| `feline` | animated | `wildcat`; later cat, lynx; also `lynx`, `panther`, `lion` |
+| `smallfolk` | animated | `kobold`; later kobolds and gnomes (the goblin stays on `humanoid`); also `kobold-warrior` |
+| `lizard` | animated | `giant-newt`; later lizards, newts and drakes; also `giant-lizard`, `crocodile`, `basilisk` |
+| `ungulate` | animated | `wild-boar`; later boar, yak, deer, horse; also `dire-boar`, `wild-bull` |
+| `giant` | animated | `young-ogre`; later ogres and trolls; also `ogre`, `ogre-warlord`, `troll`, `hill-giant`, `frost-giant` |
+| `demon` | animated | `imp`; later imps and demons; also `lesser-demon`, `greater-demon` |
 | `stone` | animated | `pebble` (a thrown sling stone) |
 | `pillar` | static | `pillar` |
 | `rubble` | static | `rubble` |

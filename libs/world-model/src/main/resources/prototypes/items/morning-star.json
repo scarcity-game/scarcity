@@ -1,0 +1,1 @@
+{"resourceKind":"item","prototype":"morning-star","name":"morning star","measure":"unique","mass":2000.0,"slots":["hand.main"],"weapon":{"skill":"maces","damage":3.1,"damageTypes":{"slashing":0.0,"piercing":0.35,"bludgeoning":0.65},"accuracy":0.95,"reach":0.7,"strikeTime":1.3}}

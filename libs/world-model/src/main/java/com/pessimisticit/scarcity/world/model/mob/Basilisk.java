@@ -1,0 +1,42 @@
+package com.pessimisticit.scarcity.world.model.mob;
+
+import com.pessimisticit.scarcity.world.model.Attributes;
+import com.pessimisticit.scarcity.world.model.BloodColor;
+import com.pessimisticit.scarcity.world.model.Body;
+import com.pessimisticit.scarcity.world.model.DamageTypes;
+import com.pessimisticit.scarcity.world.model.Protection;
+import java.util.Map;
+
+/** The basilisk: a {@link Lizard} of the {@link Reptile}. */
+public final class Basilisk extends Lizard implements Reptile {
+
+    /** Its prototype's name. */
+    public static final String PROTOTYPE = "basilisk";
+
+    private static final Map<String, String> COLOURS = colours(
+            "body", "#6a5a3a",
+            "accent", "#d8a040",
+            "detail", "#443a24",
+            "outline", "#140e06");
+
+    /** For Jackson, and the blank {@link #defaults()} fills. */
+    private Basilisk() {
+        super(PROTOTYPE, "basilisk");
+    }
+
+    /** The prototype: every basilisk of the game is made from it. */
+    static Species defaults() {
+        return skilled(made(new Basilisk(), new Profile(200_000.0, 1.1, 10.0, 0.45, 32.0,
+                new Attributes(9.0, 7.0, 5.0, 2.0),
+                FIGHTER, new Body(true), BloodColor.GREEN,
+                natural(5.5, new DamageTypes(0.2, 0.8, 0.0), 0.4, 1.3)),
+                new Protection(7.0, 6.0, 4.0)),
+                Map.entry("unarmed", 6.0),
+                Map.entry("dodging", 3.0));
+    }
+
+    @Override
+    protected Map<String, String> colours() {
+        return COLOURS;
+    }
+}

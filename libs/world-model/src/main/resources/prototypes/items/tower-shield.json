@@ -1,0 +1,1 @@
+{"resourceKind":"item","prototype":"tower-shield","name":"tower shield","measure":"unique","mass":9000.0,"slots":["hand.off"],"armour":{"protection":{"slashing":9.0,"piercing":9.0,"bludgeoning":9.0},"coverage":0.45},"shield":{"evasion":0.7}}

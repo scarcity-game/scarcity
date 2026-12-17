@@ -1,0 +1,1 @@
+{"resourceKind":"item","prototype":"studded-armour","name":"studded armour","measure":"unique","mass":8000.0,"slots":["body"],"armour":{"protection":{"slashing":4.5,"piercing":3.0,"bludgeoning":4.5},"coverage":0.6}}

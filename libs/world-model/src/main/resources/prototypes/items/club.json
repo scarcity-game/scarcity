@@ -1,0 +1,1 @@
+{"resourceKind":"item","prototype":"club","name":"club","measure":"unique","mass":1200.0,"slots":["hand.main"],"weapon":{"skill":"clubs","damage":1.8,"damageTypes":{"slashing":0.0,"piercing":0.0,"bludgeoning":1.0},"accuracy":1.0,"reach":0.6,"strikeTime":1.0}}

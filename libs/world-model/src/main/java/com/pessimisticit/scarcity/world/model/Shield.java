@@ -14,4 +14,9 @@ public record Shield(@JsonProperty(required = true) double evasion) {
     public Shield {
         Check.positive(evasion, "evasion");
     }
+
+    /** This with its evasion times {@code factor} (an item's {@link Quality}). */
+    public Shield scaled(double factor) {
+        return new Shield(evasion * factor);
+    }
 }

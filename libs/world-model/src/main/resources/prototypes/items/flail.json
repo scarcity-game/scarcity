@@ -1,0 +1,1 @@
+{"resourceKind":"item","prototype":"flail","name":"flail","measure":"unique","mass":1800.0,"slots":["hand.main"],"weapon":{"skill":"flails","damage":3.0,"damageTypes":{"slashing":0.0,"piercing":0.2,"bludgeoning":0.8},"accuracy":0.9,"reach":0.7,"strikeTime":1.3}}

@@ -1,0 +1,1 @@
+{"resourceKind":"item","prototype":"hatchet","name":"hatchet","measure":"unique","mass":900.0,"slots":["hand.main"],"weapon":{"skill":"axes","damage":1.6,"damageTypes":{"slashing":0.85,"piercing":0.05,"bludgeoning":0.1},"accuracy":1.0,"reach":0.4,"strikeTime":0.8}}

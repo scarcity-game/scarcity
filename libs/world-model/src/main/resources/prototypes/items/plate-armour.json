@@ -1,0 +1,1 @@
+{"resourceKind":"item","prototype":"plate-armour","name":"plate armour","measure":"unique","mass":22000.0,"slots":["body"],"armour":{"protection":{"slashing":12.0,"piercing":11.0,"bludgeoning":9.0},"coverage":0.75}}

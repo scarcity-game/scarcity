@@ -9,6 +9,7 @@
     "winged": {"hostileTo": ["player"]},
     "giant": {"hostileTo": ["player"]},
     "undead": {"hostileTo": ["player"]},
-    "aberration": {"hostileTo": ["player"]}
+    "aberration": {"hostileTo": ["player"]},
+    "outlaw": {"hostileTo": ["player"]}
   }
 }

@@ -14,6 +14,8 @@ export const SLOT_LABELS: Readonly<Record<string, string>> = {
   cloak: 'Cloak',
   bracelet: 'Bracelet',
   ring: 'Ring',
+  hands: 'Hands',
+  legs: 'Legs',
   boots: 'Boots',
   barding: 'Barding',
 };

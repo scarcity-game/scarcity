@@ -1,0 +1,1 @@
+{"resourceKind":"item","prototype":"round-shield","name":"round shield","measure":"unique","mass":3500.0,"slots":["hand.off"],"armour":{"protection":{"slashing":4.0,"piercing":4.0,"bludgeoning":5.0},"coverage":0.2},"shield":{"evasion":0.4}}

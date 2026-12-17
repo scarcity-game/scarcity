@@ -1,0 +1,1 @@
+{"resourceKind":"item","prototype":"dirk","name":"dirk","measure":"unique","mass":550.0,"slots":["hand.main"],"weapon":{"skill":"daggers","damage":1.5,"damageTypes":{"slashing":0.1,"piercing":0.9,"bludgeoning":0.0},"accuracy":1.05,"reach":0.35,"strikeTime":0.65}}

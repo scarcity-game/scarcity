@@ -107,6 +107,28 @@ public final class Item extends Resource {
         return copy;
     }
 
+    /**
+     * This item made with {@code quality} (docs/resources.md, "Quality"): its prototype and name behind the
+     * quality's, its mass, weapon damage and accuracy, armour protection and shield evasion times its factors.
+     * Meant for a plain prototype, which has no quality yet.
+     *
+     * @throws IllegalArgumentException if it is no weapon or armour
+     */
+    public Item withQuality(Quality quality) {
+        if (weapon == null && armour == null) {
+            throw new IllegalArgumentException("quality: " + prototype + " is no weapon or armour");
+        }
+        Item copy = copy();
+        copy.prototype = quality.prototypeOf(prototype);
+        copy.name = quality.label() + " " + name;
+        copy.mass = mass * quality.mass();
+        copy.weapon = weapon == null ? null : weapon.scaled(quality.damage(), quality.accuracy());
+        copy.armour = armour == null ? null : armour.scaled(quality.protection());
+        copy.shield = shield == null ? null : shield.scaled(quality.accuracy());
+        copy.validate();
+        return copy;
+    }
+
     /** Whether the creature that holds it wears or wields it. */
     public boolean equipped() {
         return equipped != null;
