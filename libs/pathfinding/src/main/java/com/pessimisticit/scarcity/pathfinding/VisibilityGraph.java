@@ -36,24 +36,24 @@ final class VisibilityGraph {
             return Optional.of(List.of());
         }
         List<Position> nodes = nodes(from, to);
-        int n = nodes.size();
-        double[] cost = new double[n];
+        int nodeCount = nodes.size();
+        double[] cost = new double[nodeCount];
         Arrays.fill(cost, Double.POSITIVE_INFINITY);
-        int[] previous = new int[n];
-        boolean[] closed = new boolean[n];
+        int[] previous = new int[nodeCount];
+        boolean[] closed = new boolean[nodeCount];
         cost[0] = 0.0;
         PriorityQueue<Entry> open = new PriorityQueue<>((a, b) -> Double.compare(a.fCost(), b.fCost()));
         open.add(new Entry(from.distanceTo(to), 0));
         while (!open.isEmpty()) {
-            int u = open.poll().node();
-            if (closed[u]) {
+            int nodeIndex = open.poll().node();
+            if (closed[nodeIndex]) {
                 continue;
             }
-            if (u == 1) {
+            if (nodeIndex == 1) {
                 return Optional.of(route(nodes, previous));
             }
-            closed[u] = true;
-            relax(u, nodes, new Search(cost, previous, closed, open), last);
+            closed[nodeIndex] = true;
+            relax(nodeIndex, nodes, new Search(cost, previous, closed, open), last);
         }
         return Optional.empty();
     }
@@ -70,11 +70,11 @@ final class VisibilityGraph {
     private void relax(int u, List<Position> nodes, Search s, boolean last) {
         Position to = nodes.get(1);
         for (int v = 1; v < nodes.size(); v++) {
-            double c = s.cost()[u] + nodes.get(u).distanceTo(nodes.get(v));
-            if (!s.closed()[v] && c < s.cost()[v] && probe.clear(nodes.get(u), nodes.get(v), last && v == 1)) {
-                s.cost()[v] = c;
+            double newCost = s.cost()[u] + nodes.get(u).distanceTo(nodes.get(v));
+            if (!s.closed()[v] && newCost < s.cost()[v] && probe.clear(nodes.get(u), nodes.get(v), last && v == 1)) {
+                s.cost()[v] = newCost;
                 s.previous()[v] = u;
-                s.open().add(new Entry(c + nodes.get(v).distanceTo(to), v));
+                s.open().add(new Entry(newCost + nodes.get(v).distanceTo(to), v));
             }
         }
     }
@@ -111,9 +111,9 @@ final class VisibilityGraph {
             if (obstacle == own) {
                 continue;
             }
-            Position c = obstacle.position();
-            double dx = c.x() - p.x();
-            double dy = c.y() - p.y();
+            Position centre = obstacle.position();
+            double dx = centre.x() - p.x();
+            double dy = centre.y() - p.y();
             if (dx == 0.0 && dy == 0.0 || obstacle.shape().contact(p, dx, dy, reach) <= 0.0) {
                 return false;
             }
