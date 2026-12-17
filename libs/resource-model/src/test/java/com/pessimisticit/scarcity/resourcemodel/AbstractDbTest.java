@@ -69,7 +69,7 @@ abstract class AbstractDbTest {
      * item's mass (1 g otherwise), a cell's clearance (0.5 m otherwise).
      */
     static Resource resource(ResourceKind kind, Object v) {
-        Resource r = switch (kind) {
+        Resource resource = switch (kind) {
             case GAME -> new Game(String.valueOf(v));
             case AREA -> new Area(String.valueOf(v), v instanceof Number number ? number.doubleValue() : 0.0);
             case ENTITY -> {
@@ -82,7 +82,7 @@ abstract class AbstractDbTest {
                     Collections.nCopies(4, new Cell.Neighbour(null, null)),
                     v instanceof Number number ? number.doubleValue() : 0.5);
         };
-        return r.withId(Ids.newId(kind));
+        return resource.withId(Ids.newId(kind));
     }
 
     /** An entity named {@code tag} with {@code hp} n, to list by filter. */
