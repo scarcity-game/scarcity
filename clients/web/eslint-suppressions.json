@@ -192,11 +192,6 @@
       "count": 4
     }
   },
-  "src/log/logStore.test.ts": {
-    "id-length": {
-      "count": 2
-    }
-  },
   "src/prefs/PreferencesPage.tsx": {
     "func-style": {
       "count": 2
