@@ -27,10 +27,10 @@ class ApiExceptionHandlerTest {
                 new DataAccessResourceFailureException("down"),
                 new CannotCreateTransactionException("no tx", hikari),
                 new RuntimeException("wrapped", hikari)}) {
-            ResponseEntity<ProblemDetail> r = handler.unexpected(e);
-            assertThat(r.getStatusCode().value()).as(e.toString()).isEqualTo(503);
-            assertThat(r.getHeaders().getFirst("Retry-After")).isEqualTo("3");
-            assertThat(r.getBody().getStatus()).isEqualTo(503);
+            ResponseEntity<ProblemDetail> response = handler.unexpected(e);
+            assertThat(response.getStatusCode().value()).as(e.toString()).isEqualTo(503);
+            assertThat(response.getHeaders().getFirst("Retry-After")).isEqualTo("3");
+            assertThat(response.getBody().getStatus()).isEqualTo(503);
         }
     }
 
@@ -40,9 +40,9 @@ class ApiExceptionHandlerTest {
                 new DataIntegrityViolationException("not null violated"),
                 new QueryTimeoutException("slow query"),
                 new IllegalStateException("bug")}) {
-            ResponseEntity<ProblemDetail> r = handler.unexpected(e);
-            assertThat(r.getStatusCode().value()).as(e.toString()).isEqualTo(500);
-            assertThat(r.getHeaders().containsHeader("Retry-After")).isFalse();
+            ResponseEntity<ProblemDetail> response = handler.unexpected(e);
+            assertThat(response.getStatusCode().value()).as(e.toString()).isEqualTo(500);
+            assertThat(response.getHeaders().containsHeader("Retry-After")).isFalse();
         }
     }
 }
