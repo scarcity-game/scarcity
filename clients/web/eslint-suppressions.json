@@ -60,11 +60,6 @@
       "count": 10
     }
   },
-  "src/format/units.ts": {
-    "id-length": {
-      "count": 3
-    }
-  },
   "src/forms/Field.tsx": {
     "id-length": {
       "count": 1
