@@ -28,9 +28,9 @@ public final class Channels {
 
     /** The channel {@code areaId}'s batches are sent on. */
     public static String area(String areaId) {
-        var m = UUID_ID.matcher(areaId);
-        if (m.matches()) {
-            return PREFIX + m.group(1) + m.group(2) + m.group(3) + m.group(4) + m.group(5);
+        var matcher = UUID_ID.matcher(areaId);
+        if (matcher.matches()) {
+            return PREFIX + matcher.group(1) + matcher.group(2) + matcher.group(3) + matcher.group(4) + matcher.group(5);
         }
         return PREFIX + HexFormat.of().formatHex(sha256(areaId), 0, 16);
     }
