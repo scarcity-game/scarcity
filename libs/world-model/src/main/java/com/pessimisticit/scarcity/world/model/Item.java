@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.random.RandomGenerator;
 
 /**
  * A thing that can't act and can be picked up (docs/resources.md, "Items and stashes"): it lies in a
@@ -12,11 +13,13 @@ import java.util.List;
  * {@code mass} is the total, in grams, always above 0. Two {@code count} or two {@code mass} items
  * with the same prototype are alike and {@link #combine}; a {@code unique} item is like no other.
  * {@code slots} (from its prototype, only on a {@code unique} item) are those it fills when a creature
- * equips it, and {@code equipped} says one does (docs/resources.md, "Equipment").
+ * equips it, and {@code equipped} says one does (docs/resources.md, "Equipment"). {@code weapon}, from its
+ * prototype and varied when it is made ({@link #varied}), is what a blow with it is struck with, or what it does
+ * thrown (docs/resources.md, "Weapons"); absent on an item that is no weapon.
  */
 @StoredResource
 @JsonPropertyOrder({"resourceKind", "id", "version", "children", "prototype", "name", "measure", "count", "mass",
-    "slots", "equipped"})
+    "slots", "weapon", "equipped"})
 public final class Item extends Resource {
 
     /** How an item is reckoned: by number (pebbles), by weight (rubble), or as one of a kind (a sword). */
@@ -32,6 +35,7 @@ public final class Item extends Resource {
     private Double count;
     private Double mass;
     private List<Slot> slots;
+    private Weapon weapon;
     private Boolean equipped;
 
     /** For Jackson. */
@@ -68,6 +72,21 @@ public final class Item extends Resource {
     /** The slots it fills when equipped, in {@link Slot} order; empty when it can't be. */
     public List<Slot> slots() {
         return slots == null ? List.of() : slots;
+    }
+
+    /** What a blow with it is struck with; null when it is no weapon. */
+    public Weapon weapon() {
+        return weapon;
+    }
+
+    /** The same item with its weapon varied about this one's ({@link Weapon#vary}, unlogged); itself with none. */
+    public Item varied(RandomGenerator rng) {
+        if (weapon == null) {
+            return this;
+        }
+        Item copy = copy();
+        copy.weapon = weapon.vary(rng);
+        return copy;
     }
 
     /** Whether the creature that holds it wears or wields it. */

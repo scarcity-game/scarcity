@@ -31,14 +31,14 @@ public record ArenaRack(Entity stash, List<Item> items) {
     }
 
     /**
-     * The rack at {@link #SPOT}: each item's mass drawn from {@code rng} about its prototype's ({@code Draws.vary})
-     * and then its id, in {@link #ITEMS} order, and last the stash's id.
+     * The rack at {@link #SPOT}: each item's mass drawn from {@code rng} about its prototype's ({@code Draws.vary}),
+     * then its weapon's values ({@link Item#varied}) and its id, in {@link #ITEMS} order, and last the stash's id.
      */
     static ArenaRack make(RandomGenerator rng) {
         List<Item> items = new ArrayList<>();
         for (String prototype : ITEMS) {
             double mass = Draws.vary(rng, ItemPrototypes.get(prototype).mass(), Draws.VARIATION).value();
-            items.add(new ItemTemplate(prototype).of(mass).withId(Ids.newId(ResourceKind.ITEM, rng)));
+            items.add(new ItemTemplate(prototype).of(mass).varied(rng).withId(Ids.newId(ResourceKind.ITEM, rng)));
         }
         double total = items.stream().mapToDouble(Item::mass).sum();
         Entity stash = Stash.at(SPOT).withMass(total).withRadius(Stash.radiusFor(total));

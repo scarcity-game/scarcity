@@ -12,12 +12,15 @@ import com.pessimisticit.scarcity.world.model.Attributes;
 import com.pessimisticit.scarcity.world.model.Controller;
 import com.pessimisticit.scarcity.world.model.Corpse;
 import com.pessimisticit.scarcity.world.model.Creature;
+import com.pessimisticit.scarcity.world.model.DamageTypes;
 import com.pessimisticit.scarcity.world.model.Draw;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Npc;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Prototypes;
 import com.pessimisticit.scarcity.world.model.Turn;
+import com.pessimisticit.scarcity.world.model.Weapon;
+import com.pessimisticit.scarcity.world.model.Wielding;
 import com.pessimisticit.scarcity.world.model.WorldJson;
 import com.pessimisticit.scarcity.world.model.rules.Bleed;
 import com.pessimisticit.scarcity.world.model.rules.Catalogue;
@@ -37,11 +40,23 @@ class StrikeTest {
     private static final Controller BRAWLER = new Controller.Service("brawler");
     private static final Catalogue CATALOGUE = Combat.standard();
 
-    /** A striker of radius 0.3 at the origin: strength 4, dexterity 1. */
+    /** Bare hands: damage 2, accuracy 1, reach 0.3 m, a second. */
+    private static final Weapon FISTS = new Weapon("unarmed", 2.0, DamageTypes.BLUDGEONING, 1.0, 0.3, 1.0);
+    /** Strength 4 multiplies damage by 1 + ln 2. */
+    private static final double MEAN = 2.0 * (1 + Math.log(2.0));
+    private static final double SD = MeleeAttack.DAMAGE_SD * MEAN;
+
+    /** A striker of radius 0.3 at the origin: strength 4, dexterity 1, fists. */
     private static Entity striker() {
-        return Prototypes.get("mouse").withName("goblin").withRadius(0.3).withPosition(new Position(0.0, 0.0))
-                .withAttributes(new Attributes(2.0, 4.0, 1.0, 1.0)).withActions(List.of("strike", "wait"))
-                .withController(BRAWLER).withId(STRIKER).withVersion(1);
+        return ((Creature) Prototypes.get("mouse").withName("goblin").withRadius(0.3)
+                .withPosition(new Position(0.0, 0.0)).withAttributes(new Attributes(2.0, 4.0, 1.0, 1.0))
+                .withActions(List.of("strike", "wait")).withController(BRAWLER).withId(STRIKER).withVersion(1))
+                .withNaturalWeapon(FISTS);
+    }
+
+    /** {@link #striker} wielding {@code weapon} of {@code grams}. */
+    private static Entity wielding(Weapon weapon, double grams) {
+        return ((Creature) striker()).withWielding(new Wielding(weapon, grams));
     }
 
     /** A target of radius 0.2 with its centre at {@code x} on the x axis: dexterity 1, {@code hp}, no blood. */
@@ -83,14 +98,15 @@ class StrikeTest {
 
     @Test
     void reachIsMeasuredEdgeToEdge() {
-        // Centres 0.8 apart, edges 0.8 - 0.3 - 0.2 = 0.3 apart: just within the striker's reach, its radius.
+        // Centres 0.8 apart, edges 0.8 - 0.3 - 0.2 = 0.3 apart: just within the striker's reach, its weapon's.
         AdvanceResult within = strike(striker(), target(0.8, 10.0), new ScriptedRandom().normal(-3.0));
         assertThat(effect(within, "melee-attack")).isPresent();
         // Edges 0.31 apart: beyond reach, though the centres are close enough for centre-to-centre reach 0.8.
         assertThatThrownBy(() -> strike(striker(), target(0.81, 10.0), new ScriptedRandom()))
                 .isInstanceOf(IntentRejected.class).hasMessageContaining("beyond reach 0.3");
-        // A prototype's reach overrides the radius.
-        AdvanceResult longer = strike(striker().withReach(1.0), target(1.5, 10.0), new ScriptedRandom().normal(-3.0));
+        // A weapon with more reach strikes from further.
+        Weapon pike = new Weapon("polearms", 2.0, DamageTypes.PIERCING, 1.0, 1.0, 1.0);
+        AdvanceResult longer = strike(wielding(pike, 2000.0), target(1.5, 10.0), new ScriptedRandom().normal(-3.0));
         assertThat(effect(longer, "melee-attack")).isPresent();
     }
 
@@ -114,8 +130,8 @@ class StrikeTest {
     private static final double HIT_MEAN = Math.log(ACCURACY.value() / EVASION.value());
 
     @Test
-    void aHitDrawsDamageAroundStrengthAndLogsBothDraws() {
-        // hit: -0.112 + 0.7 * 0.5 = 0.238 > 0; damage: 4.0 + 0.4 * 1.0 = 4.4
+    void aHitDrawsDamageAroundTheWeaponTimesStrengthAndLogsBothDraws() {
+        // hit: -0.112 + 0.7 * 0.5 = 0.238 > 0; damage: MEAN + SD * 1.0
         AdvanceResult result = strike(striker(), target(0.5, 10.0), new ScriptedRandom().normal(0.5, 1.0));
         EffectEntry attack = effect(result, "melee-attack").orElseThrow();
         assertThat(attack.draws()).containsExactly(new LoggedDraw("hit",
@@ -124,14 +140,16 @@ class StrikeTest {
         EffectEntry damage = effect(result, "damage").orElseThrow();
         assertThat(damage.cause()).isEqualTo(attack.seq());
         assertThat(damage.draws()).containsExactly(new LoggedDraw("damage",
-                new Draw.Gaussian(4.0, 0.4, new Draw.Truncate(0.0, Double.MAX_VALUE), 4.4)));
-        assertThat(damage.result().get("hpAfter").asDouble()).isEqualTo(5.6, within(1e-12));
-        assertThat(strikeStart(result).actionInProgress().end()).isEqualTo(Strike.DEFAULT_TIME);
+                new Draw.Gaussian(MEAN, SD, new Draw.Truncate(0.0, Double.MAX_VALUE), MEAN + SD)));
+        assertThat(damage.loggedEffect().params().get("damageTypes"))
+                .isEqualTo(WorldJson.toTree(DamageTypes.BLUDGEONING));
+        assertThat(damage.result().get("hpAfter").asDouble()).isEqualTo(10.0 - MEAN - SD, within(1e-12));
+        assertThat(strikeStart(result).actionInProgress().end()).isEqualTo(1.0);
     }
 
     @Test
     void aStrikeIsLevel5BetweenMobsAnd7AtAUsersEntityAndAKillIsADeath() {
-        // hit: 0.238 > 0; damage 4.4 of 10 hp, then 4.4 of 3 hp: dead, and the corpse's wait
+        // hit: 0.238 > 0; damage MEAN + SD of 10 hp, then of 3 hp: dead, and the corpse's wait
         AdvanceResult mobs = strike(striker(), target(0.5, 10.0), new ScriptedRandom().normal(0.5, 1.0));
         assertThat(strikeStart(mobs).logTag()).isEqualTo(new LogTag(MessageType.ATTACK, 5));
         assertThat(effect(mobs, "melee-attack").orElseThrow().logTag()).isEqualTo(new LogTag(MessageType.ATTACK, 5));
@@ -165,17 +183,16 @@ class StrikeTest {
 
     @Test
     void damageIsNeverBelowZero() {
-        // The damage draw's z of -50 would be 4.0 - 20 = -16: rejected, and the next, 0.0, is the damage.
+        // The damage draw's z of -50 would be MEAN - 50 SD < 0: rejected, and the next, 0.0, is the damage.
         AdvanceResult result = strike(striker(), target(0.5, 10.0), new ScriptedRandom().normal(1.0, -50.0, 0.0));
         EffectEntry damage = effect(result, "damage").orElseThrow();
         assertThat(damage.draws().get(0).draw()).isEqualTo(
-                new Draw.Gaussian(4.0, 0.4, new Draw.Truncate(0.0, Double.MAX_VALUE), 4.0));
-        assertThat(MeleeAttack.damageRoll(new Attributes(1.0, 0.5, 1.0, 1.0)).min()).isEqualTo(0.0);
+                new Draw.Gaussian(MEAN, SD, new Draw.Truncate(0.0, Double.MAX_VALUE), MEAN));
     }
 
     @Test
     void aHitOnACreatureWithBloodBleedsFromTheStriker() {
-        // hit, damage 4.4 of 10 hp: 0.44 of it; threshold 0.25 + 0.1 * 3.0 = 0.55, not beaten
+        // hit, damage MEAN + SD of 10 hp: 0.37 of it; threshold 0.25 + 0.1 * 3.0 = 0.55, not beaten
         AdvanceResult result = strike(striker(), bleeding(0.5, 10.0), new ScriptedRandom().normal(0.5, 1.0, 3.0));
         EffectEntry bleed = effect(result, "bleed").orElseThrow();
         assertThat(bleed.cause()).isEqualTo(effect(result, "damage").orElseThrow().seq());
@@ -185,7 +202,7 @@ class StrikeTest {
 
     @Test
     void aStrikeThatTakesTheLastHpKillsAndLeavesACorpse() {
-        // hit, damage 4.0 of 3 hp, then the corpse's wait: 200 s, the mean
+        // hit, damage MEAN of 3 hp, then the corpse's wait: 200 s, the mean
         AdvanceResult result = strike(striker(), target(0.5, 3.0), new ScriptedRandom().normal(1.0, 0.0, 0.0));
         EffectEntry die = effect(result, "die").orElseThrow();
         assertThat(result.destroyed()).containsExactly(TARGET);
@@ -199,8 +216,38 @@ class StrikeTest {
     }
 
     @Test
-    void theStrikeTakesThePrototypesStrikeTime() {
-        AdvanceResult result = strike(striker().withStrikeTime(0.6), target(0.5, 10.0), new ScriptedRandom().normal(-3.0));
+    void theStrikeTakesTheWeaponsStrikeTime() {
+        AdvanceResult result = strike(((Creature) striker()).withNaturalWeapon(
+                new Weapon("unarmed", 2.0, DamageTypes.BLUDGEONING, 1.0, 0.3, 0.6)), target(0.5, 10.0),
+                new ScriptedRandom().normal(-3.0));
         assertThat(strikeStart(result).actionInProgress().end()).isEqualTo(0.6);
+    }
+
+    @Test
+    void aWieldedWeaponStrikesInsteadOfTheNaturalOneAndItsMassSlowsTheBlow() {
+        Weapon sword = new Weapon("swords", 3.0, new DamageTypes(0.7, 0.3, 0.0), 1.2, 0.6, 1.0);
+        // 3 kg in strength 4 hands: the blow takes 1 + soft(0.75, MASS_K) times as long
+        AdvanceResult result = strike(wielding(sword, 3000.0), target(0.9, 10.0),
+                new ScriptedRandom().normal(0.5, 0.0));
+        double slowing = 1 + Math.log1p(0.75 / Strike.MASS_K);
+        assertThat(strikeStart(result).actionInProgress().end()).isEqualTo(slowing, within(1e-12));
+        EffectEntry attack = effect(result, "melee-attack").orElseThrow();
+        assertThat(attack.result().get("accuracy").get("weapon").asDouble()).isEqualTo(1.2);
+        EffectEntry damage = effect(result, "damage").orElseThrow();
+        assertThat(damage.draws().get(0).draw()).isEqualTo(new Draw.Gaussian(3.0 * (1 + Math.log(2.0)),
+                MeleeAttack.DAMAGE_SD * 3.0 * (1 + Math.log(2.0)), new Draw.Truncate(0.0, Double.MAX_VALUE),
+                3.0 * (1 + Math.log(2.0))));
+        assertThat(damage.loggedEffect().params().get("damageTypes"))
+                .isEqualTo(WorldJson.toTree(sword.damageTypes()));
+    }
+
+    @Test
+    void anEntityWithNoWeaponStrikesWithAFist() {
+        Entity bare = ((Creature) striker()).withNaturalWeapon(null);
+        AdvanceResult result = strike(bare, target(0.5, 10.0), new ScriptedRandom().normal(0.5, 0.0));
+        double mean = 1.0 * (1 + Math.log(2.0));
+        assertThat(effect(result, "damage").orElseThrow().draws().get(0).draw()).isEqualTo(new Draw.Gaussian(mean,
+                MeleeAttack.DAMAGE_SD * mean, new Draw.Truncate(0.0, Double.MAX_VALUE), mean));
+        assertThat(strikeStart(result).actionInProgress().end()).isEqualTo(1.0);
     }
 }

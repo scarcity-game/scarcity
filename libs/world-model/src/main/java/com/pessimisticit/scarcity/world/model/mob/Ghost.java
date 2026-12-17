@@ -1,6 +1,7 @@
 package com.pessimisticit.scarcity.world.model.mob;
 
 import com.pessimisticit.scarcity.world.model.Attributes;
+import com.pessimisticit.scarcity.world.model.DamageTypes;
 import java.util.Map;
 
 /** The ghost: a {@link Spectre} of the {@link Undead}. */
@@ -24,7 +25,8 @@ public final class Ghost extends Spectre implements Undead {
     static Species defaults() {
         return made(new Ghost(), new Profile(100.0, 0.9, 12.0, 0.25, 5.0,
                 new Attributes(2.0, 1.5, 6.0, 3.0),
-                FIGHTER, null, null));
+                FIGHTER, null, null,
+                natural(1.1, DamageTypes.SLASHING, 0.3, 1.0)));
     }
 
     @Override

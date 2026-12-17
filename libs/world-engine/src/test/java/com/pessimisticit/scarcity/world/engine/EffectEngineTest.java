@@ -13,6 +13,7 @@ import com.pessimisticit.scarcity.combat.DamageRoll;
 import com.pessimisticit.scarcity.world.engine.LogEntry.Kind;
 import com.pessimisticit.scarcity.world.model.ActionInProgress;
 import com.pessimisticit.scarcity.world.model.ActionSpec;
+import com.pessimisticit.scarcity.world.model.DamageTypes;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Timing;
@@ -76,7 +77,7 @@ class EffectEngineTest {
         @Override
         public List<EffectCall<?>> onStart(Target params, Actor self) {
             return List.of(
-                    Damage.INSTANCE.call(Damage.Params.of(params.target(), new Position(0.0, 0.0), new DamageRoll(1.0, 0.1, 0.0, 2.0))),
+                    Damage.INSTANCE.call(Damage.Params.of(params.target(), new Position(0.0, 0.0), new DamageRoll(1.0, 0.1, 0.0, 2.0), DamageTypes.BLUDGEONING)),
                     Destroy.INSTANCE.call(new Destroy.Params(params.target())));
         }
     }
@@ -91,7 +92,7 @@ class EffectEngineTest {
 
         @Override
         public List<EffectCall<?>> onStart(Target params, Actor self) {
-            return List.of(Damage.INSTANCE.call(Damage.Params.of(params.target(), new Position(0.0, 0.0), new DamageRoll(1.0, 0.1, 0.0, 2.0))));
+            return List.of(Damage.INSTANCE.call(Damage.Params.of(params.target(), new Position(0.0, 0.0), new DamageRoll(1.0, 0.1, 0.0, 2.0), DamageTypes.BLUDGEONING)));
         }
     }
 

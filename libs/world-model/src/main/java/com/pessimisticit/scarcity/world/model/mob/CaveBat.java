@@ -3,6 +3,7 @@ package com.pessimisticit.scarcity.world.model.mob;
 import com.pessimisticit.scarcity.world.model.Attributes;
 import com.pessimisticit.scarcity.world.model.BloodColor;
 import com.pessimisticit.scarcity.world.model.Body;
+import com.pessimisticit.scarcity.world.model.DamageTypes;
 import java.util.Map;
 
 /** The cave bat: a {@link Bat} of the {@link Winged}. */
@@ -26,7 +27,8 @@ public final class CaveBat extends Bat implements Winged {
     static Species defaults() {
         return made(new CaveBat(), new Profile(60.0, 2.5, 10.0, 0.07, 2.0,
                 new Attributes(1.0, 0.8, 10.0, 1.0),
-                FIGHTER, new Body(true), BloodColor.RED));
+                FIGHTER, new Body(true), BloodColor.RED,
+                natural(0.65, DamageTypes.PIERCING, 0.1, 0.8)));
     }
 
     @Override

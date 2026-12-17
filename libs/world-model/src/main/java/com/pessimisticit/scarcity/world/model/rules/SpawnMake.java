@@ -15,8 +15,8 @@ import java.util.Optional;
 /**
  * {@code spawn-make}: the end of a den's cycle. Makes nothing if the den already has {@code cap}
  * mobs alive (entities whose {@code spawner} is the den); otherwise draws one prototype by weight,
- * varies its {@code radius}, {@code mass}, {@code speed} and attributes ({@link Draws#vary}), draws its gear
- * ({@link Kit#draw}; none of these draws is logged), finds a free spot on the ring around the den
+ * varies its {@code radius}, {@code mass}, {@code speed}, attributes and natural weapon ({@link Draws#vary}), draws
+ * its gear ({@link Kit#draw}; none of these draws is logged), finds a free spot on the ring around the den
  * ({@link Placement}) and triggers {@code create} of it with its gear, controlled as the params say and with
  * {@code spawner} the den.
  */
@@ -93,6 +93,9 @@ public final class SpawnMake implements Effect<SpawnMake.Params> {
         Attributes attributes = mob.attributes();
         if (attributes != null) {
             mob = mob.withAttributes(attributes.vary(ctx.random()));
+        }
+        if (mob instanceof Creature creature) {
+            mob = creature.withNaturalWeaponVaried(ctx.random());
         }
         return mob.withBehaviour(null).withController(params.spawn().controller()).withSpawner(params.den());
     }

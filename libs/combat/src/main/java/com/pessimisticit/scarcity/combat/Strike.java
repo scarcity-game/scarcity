@@ -17,16 +17,18 @@ import com.pessimisticit.scarcity.world.model.rules.MessageType;
 import java.util.List;
 
 /**
- * {@code strike}: an unarmed blow at {@code target}, which must be within the striker's reach, edge
- * to edge (centre distance minus both radii). At its start it sets off {@code melee-attack}, which
- * draws the hit and the damage; the duration is the striker's {@code strikeTime}.
+ * {@code strike}: a blow at {@code target}, which must be within the reach of the striker's weapon (the one it
+ * wields, else its natural weapon, else a fist: {@link Arms}), edge to edge (centre distance minus both radii).
+ * At its start it sets off {@code melee-attack}, which draws the hit and the damage. The duration is the
+ * weapon's {@code strikeTime}, and for a wielded item times {@code 1 + soft(item kg / strength, MASS_K)}: a
+ * heavy weapon in weak hands is slow.
  */
 public final class Strike implements Action<Strike.Params> {
 
     public static final String NAME = "strike";
 
-    /** A strike's duration when the striker's prototype sets no {@code strikeTime}, in seconds. */
-    public static final double DEFAULT_TIME = 1.0;
+    /** Kilograms of wielded item per point of strength at which the strike takes {@code 1 + ln 2} (×1.69) as long. */
+    public static final double MASS_K = 2.0;
 
     private final Effect<MeleeAttack.Params> meleeAttack;
 
@@ -45,9 +47,9 @@ public final class Strike implements Action<Strike.Params> {
         }
     }
 
-    /** How far {@code striker} reaches, edge to edge: its {@code reach}, else its radius. */
+    /** How far {@code striker} reaches, edge to edge: its blow weapon's {@code reach}. */
     public static double reach(Entity striker) {
-        return striker.reach() != null ? striker.reach() : striker.radius();
+        return new Arms(striker).weapon().reach();
     }
 
     /** The gap between two circles' edges: centre distance minus both radii; negative when they overlap. */
@@ -77,7 +79,9 @@ public final class Strike implements Action<Strike.Params> {
 
     @Override
     public double duration(Params params, Entity self) {
-        return self.strikeTime() != null ? self.strikeTime() : DEFAULT_TIME;
+        Arms arms = new Arms(self);
+        double slowing = arms.wielded() ? 1 + Soft.of(arms.kilograms() / self.attributes().strength(), MASS_K) : 1.0;
+        return arms.weapon().strikeTime() * slowing;
     }
 
     @Override

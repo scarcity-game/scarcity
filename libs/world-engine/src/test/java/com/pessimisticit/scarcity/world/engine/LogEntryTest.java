@@ -6,6 +6,8 @@ import static com.pessimisticit.scarcity.world.engine.Room.RAT;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.pessimisticit.scarcity.combat.Combat;
+import com.pessimisticit.scarcity.combat.LineAttack;
+import com.pessimisticit.scarcity.combat.MeleeAttack;
 import com.pessimisticit.scarcity.world.model.ActionInProgress;
 import com.pessimisticit.scarcity.world.model.Timing;
 import java.util.Map;
@@ -59,6 +61,11 @@ class LogEntryTest {
                         "action-start wait 1");
     }
 
+    /** A 30 g pebble from a thrower with no attributes, the damage draw's z 0.4. */
+    private static final double MEAN = LineAttack.THROWN_DAMAGE * Math.sqrt(0.03);
+    private static final double SD = MeleeAttack.DAMAGE_SD * MEAN;
+    private static final double DAMAGE = MEAN + 0.4 * SD;
+
     @Test
     void effectAndActionBodiesHaveTheirDrawsResultsAndChanges() {
         AdvanceResult advanceResult = Engine.advance(example().snapshot(), Room.intent(Room.throwAt(5.0, 4.0, 0.1)),
@@ -67,15 +74,17 @@ class LogEntryTest {
         LogEntry damage = advanceResult.log().get(3);
         assertThat(Room.object(damage.bodyJson().toString())).isEqualTo(Room.object("""
                 {"category":"game","type":"damage","level":5,
-                 "loggedEffect":{"type":"damage","params":{"target":"%s","from":{"x":8.0,"y":4.0},"mean":2.0,"sd":0.5,"min":0.5,"max":4.0}},
-                 "result":{"hpBefore":100.0,"hpAfter":97.8},
-                 "draws":[{"for":"damage","dist":"gaussian","mean":2.0,"sd":0.5,"truncate":{"min":0.5,"max":4.0},
-                           "value":2.2}],
+                 "loggedEffect":{"type":"damage","params":{"target":"%s","from":{"x":8.0,"y":4.0},"mean":%s,"sd":%s,"min":0.0,"max":%s,
+                 "damageTypes":{"slashing":0.0,"piercing":0.0,"bludgeoning":1.0}}},
+                 "result":{"hpBefore":100.0,"hpAfter":%s},
+                 "draws":[{"for":"damage","dist":"gaussian","mean":%s,"sd":%s,"truncate":{"min":0.0,"max":%s},
+                           "value":%s}],
                  "changes":[{"id":"%s","type":"entity","op":"changed","version":2,
                              "state":{"resourceKind":"entity","entityKind":"fixed","prototype":"pillar","id":"%s","version":2,"name":"pillar",
                                       "position":{"x":5.0,"y":4.0},"radius":0.5,
                                       "appearance":{"category":"pillar","colours":{"body":"#857d72","accent":"#a69d8f","detail":"#5e574e","outline":"#231d17"},"overlays":[],"equipment":[]},
-                                      "hp":97.8,"overlap":false,"damageable":true}}]}""".formatted(PILLAR, PILLAR, PILLAR)));
+                                      "hp":%s,"overlap":false,"damageable":true}}]}""".formatted(PILLAR, MEAN, SD, Double.MAX_VALUE, 100.0 - DAMAGE,
+                MEAN, SD, Double.MAX_VALUE, DAMAGE, PILLAR, PILLAR, 100.0 - DAMAGE)));
         LogEntry throwStart = advanceResult.log().get(1);
         assertThat(throwStart.bodyJson().get("actionInProgress").get("seq").asLong()).isEqualTo(21);
         assertThat(throwStart.bodyJson().has("result")).isFalse();

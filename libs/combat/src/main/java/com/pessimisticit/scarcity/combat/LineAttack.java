@@ -2,8 +2,12 @@ package com.pessimisticit.scarcity.combat;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.pessimisticit.scarcity.world.model.Attributes;
 import com.pessimisticit.scarcity.world.model.Check;
+import com.pessimisticit.scarcity.world.model.DamageTypes;
 import com.pessimisticit.scarcity.world.model.Draws;
+import com.pessimisticit.scarcity.world.model.Item;
+import com.pessimisticit.scarcity.world.model.ItemPrototypes;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
 import com.pessimisticit.scarcity.world.model.rules.Break;
@@ -21,9 +25,16 @@ import com.pessimisticit.scarcity.world.model.rules.RayCast;
  * nothing nearer). The projectile gets there at once: it {@code damage}s
  * what the line met (from {@code from}), then lands where the line stopped and may
  * {@code break}. All of it is the source's doing, so the damage's source is
- * the thrower, not the projectile (there is no projectile entity).
+ * the thrower, not the projectile (there is no projectile entity). The damage is a gaussian with mean
+ * {@link #THROWN_DAMAGE} × √(item kg) × the thrower's strength factor ({@link MeleeAttack#strengthFactor}) and sd
+ * {@link MeleeAttack#DAMAGE_SD} of it, typed by the item's weapon, bludgeoning if it has none.
  */
 public final class LineAttack implements Effect<LineAttack.Params> {
+
+    /** The damage of a thrown 1 kg item at strength factor 1; a 30 g pebble thrown at strength 3 does about 1.4. */
+    public static final double THROWN_DAMAGE = 5.0;
+
+    private static final double GRAMS_PER_KILOGRAM = 1000.0;
 
     private final Effect<Damage.Params> damage;
     private final Effect<Break.Params> breakEffect;
@@ -86,9 +97,23 @@ public final class LineAttack implements Effect<LineAttack.Params> {
         Projectile projectile = params.projectile();
         double mass = Draws.vary(ctx.random(), projectile.state().at(from).mass(), Draws.VARIATION).value();
         if (hit.entity() != null) {
-            ctx.trigger(damage.call(Damage.Params.of(hit.entity(), from, projectile.damageRoll())));
+            DamageRoll roll = DamageRoll.around(THROWN_DAMAGE * Math.sqrt(mass / GRAMS_PER_KILOGRAM)
+                    * strengthFactor(params.source(), ctx));
+            ctx.trigger(damage.call(Damage.Params.of(hit.entity(), from, roll, damageTypes(projectile))));
         }
         ctx.trigger(breakEffect.call(
                 new Break.Params(point, mass, projectile.p(), projectile.item(), projectile.debris())));
+    }
+
+    /** The thrower's strength factor; 1 for one that is gone or has no attributes. */
+    private static double strengthFactor(String source, AreaView areaView) {
+        Attributes thrower = areaView.exists(source) ? areaView.peek(source).attributes() : null;
+        return thrower == null ? 1.0 : MeleeAttack.strengthFactor(thrower.strength());
+    }
+
+    /** The types of the thrown item's weapon, else bludgeoning. */
+    private static DamageTypes damageTypes(Projectile projectile) {
+        Item item = ItemPrototypes.get(projectile.item().prototype());
+        return item.weapon() == null ? DamageTypes.BLUDGEONING : item.weapon().damageTypes();
     }
 }

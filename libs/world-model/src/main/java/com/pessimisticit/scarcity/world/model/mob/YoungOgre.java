@@ -3,6 +3,7 @@ package com.pessimisticit.scarcity.world.model.mob;
 import com.pessimisticit.scarcity.world.model.Attributes;
 import com.pessimisticit.scarcity.world.model.BloodColor;
 import com.pessimisticit.scarcity.world.model.Body;
+import com.pessimisticit.scarcity.world.model.DamageTypes;
 import java.util.Map;
 
 /** The young ogre: a {@link Giant} of the {@link Giantkin}. */
@@ -26,7 +27,8 @@ public final class YoungOgre extends Giant implements Giantkin {
     static Species defaults() {
         return made(new YoungOgre(), new Profile(150_000.0, 0.7, 10.0, 0.45, 10.0,
                 new Attributes(2.5, 5.0, 3.0, 1.0),
-                FIGHTER, new Body(true), BloodColor.RED));
+                FIGHTER, new Body(true), BloodColor.RED,
+                natural(2.8, DamageTypes.BLUDGEONING, 0.6, 1.4)));
     }
 
     @Override

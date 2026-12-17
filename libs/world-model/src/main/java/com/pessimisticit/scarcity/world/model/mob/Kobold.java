@@ -3,6 +3,7 @@ package com.pessimisticit.scarcity.world.model.mob;
 import com.pessimisticit.scarcity.world.model.Attributes;
 import com.pessimisticit.scarcity.world.model.BloodColor;
 import com.pessimisticit.scarcity.world.model.Body;
+import com.pessimisticit.scarcity.world.model.DamageTypes;
 import java.util.Map;
 
 /** The kobold: a {@link Smallfolk} of the {@link Goblinkin}. */
@@ -26,7 +27,8 @@ public final class Kobold extends Smallfolk implements Goblinkin {
     static Species defaults() {
         return made(new Kobold(), new Profile(25_000.0, 0.8, 10.0, 0.2, 5.0,
                 new Attributes(1.2, 1.6, 5.0, 2.0),
-                FIGHTER, new Body(true), BloodColor.RED));
+                FIGHTER, new Body(true), BloodColor.RED,
+                natural(1.2, DamageTypes.BLUDGEONING, 0.25, 1.0)));
     }
 
     @Override

@@ -13,6 +13,7 @@ import com.pessimisticit.scarcity.world.gen.WorldGen;
 import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.Controller;
+import com.pessimisticit.scarcity.world.model.Creature;
 import com.pessimisticit.scarcity.world.model.Draws;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Material;
@@ -220,7 +221,7 @@ public final class Levels {
      * made and its wall material ({@link MaterialDraws#wall}), its size ({@link LevelShape}) and openness, a
      * Voronoi level's relaxation rounds, then the layout, the mouse's spawn, the mouse's radius, mass and
      * speed and the stairs' masses, then the mouse's attributes
-     * ({@link com.pessimisticit.scarcity.world.model.Attributes#vary}), each varied around its
+     * ({@link com.pessimisticit.scarcity.world.model.Attributes#vary}) and natural weapon, each varied around its
      * prototype's ({@link Draws#vary}).
      */
     public static Level make(int depth, RandomGenerator rng) {
@@ -244,6 +245,7 @@ public final class Levels {
         Entity up = varied(Stairs.up("stairs up").withPosition(layout.up()), rng);
         Entity down = varied(Stairs.down("stairs down").withPosition(layout.down()), rng);
         mouse = mouse.withAttributes(mouse.attributes().vary(rng));
+        mouse = mouse instanceof Creature creature ? creature.withNaturalWeaponVaried(rng) : mouse;
         return new Level(depth, shape.width(), shape.height(), shape.cellSide(), material,
                 layout.walls(material, Materials.get(Materials.BEDROCK)),
                 layout.cells(), layout.up(), up, down, mouse,

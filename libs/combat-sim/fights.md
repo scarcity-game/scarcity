@@ -8,33 +8,33 @@ Each fight: two archetypes of `roster.json` start in reach and strike each other
 
 | | giant rat | goblin | wolf | orc warrior | ogre |
 |---|---|---|---|---|---|
-| level 1 | 98.4% / 95.0% ✗ | 83.0% / 60.0% ✗ | 29.6% / 35.0% ✓ | 5.8% / 10.0% ✗ | 0.40% / 2.0% ✗ |
-| level 5 | 97.4% / 99.90% ✗ | 82.6% / 97.0% ✗ | 34.4% / 90.0% ✗ | 8.6% / 75.0% ✗ | 0.0% / 40.0% ✗ |
-| level 10 | 98.6% / 100.0% ✗ | 79.8% / 99.90% ✗ | 33.2% / 99.90% ✗ | 8.0% / 99.0% ✗ | 0.0% / 95.0% ✗ |
+| level 1 | 99.80% / 95.0% ✗ | 77.0% / 60.0% ✗ | 19.8% / 35.0% ✗ | 21.8% / 10.0% ✗ | 3.0% / 2.0% ✓ |
+| level 5 | 99.60% / 99.90% ✗ | 79.0% / 97.0% ✗ | 19.0% / 90.0% ✗ | 23.0% / 75.0% ✗ | 1.6% / 40.0% ✗ |
+| level 10 | 99.40% / 100.0% ✗ | 75.6% / 99.90% ✗ | 17.0% / 99.90% ✗ | 21.4% / 99.0% ✗ | 1.0% / 95.0% ✗ |
 
 ## human fighter, every loadout: P(fighter wins)
 
 | | loadout | giant rat | goblin | wolf | orc warrior | ogre |
 |---|---|---|---|---|---|---|
-| level 1 | standard | 98.4% | 83.0% | 29.6% | 5.8% | 0.40% |
-| level 1 | heavy | 97.8% | 85.4% | 35.2% | 8.0% | 0.20% |
-| level 1 | unarmed | 99.0% | 92.6% | 47.4% | 18.8% | 1.6% |
-| level 5 | standard | 97.4% | 82.6% | 34.4% | 8.6% | 0.0% |
-| level 5 | heavy | 98.6% | 84.6% | 30.8% | 11.2% | 0.60% |
-| level 5 | unarmed | 99.60% | 89.0% | 42.6% | 19.2% | 1.6% |
-| level 10 | standard | 98.6% | 79.8% | 33.2% | 8.0% | 0.0% |
-| level 10 | heavy | 98.6% | 80.2% | 32.8% | 8.4% | 0.20% |
-| level 10 | unarmed | 99.60% | 91.0% | 46.2% | 21.6% | 0.60% |
+| level 1 | standard | 99.80% | 77.0% | 19.8% | 21.8% | 3.0% |
+| level 1 | heavy | 92.2% | 61.2% | 24.0% | 21.0% | 2.6% |
+| level 1 | unarmed | 99.80% | 85.2% | 19.2% | 28.2% | 9.0% |
+| level 5 | standard | 99.60% | 79.0% | 19.0% | 23.0% | 1.6% |
+| level 5 | heavy | 93.0% | 61.0% | 25.2% | 22.4% | 2.6% |
+| level 5 | unarmed | 99.80% | 82.0% | 20.2% | 29.8% | 5.6% |
+| level 10 | standard | 99.40% | 75.6% | 17.0% | 21.4% | 1.0% |
+| level 10 | heavy | 92.0% | 60.6% | 24.8% | 24.0% | 3.8% |
+| level 10 | unarmed | 99.80% | 82.4% | 18.8% | 25.4% | 7.4% |
 
 ## Creature vs creature: P(row wins)
 
 | | giant rat | goblin | wolf | orc warrior | ogre |
 |---|---|---|---|---|---|
-| giant rat | 50.8% | 4.8% | 0.20% | 0.0% | 0.0% |
-| goblin | 93.6% | 50.2% | 6.2% | 1.0% | 0.0% |
-| wolf | 100.0% | 91.4% | 51.6% | 19.4% | 3.8% |
-| orc warrior | 100.0% | 97.4% | 83.0% | 55.8% | 10.4% |
-| ogre | 100.0% | 99.80% | 97.0% | 91.2% | 52.0% |
+| giant rat | 53.0% | 1.8% | 0.0% | 0.0% | 0.20% |
+| goblin | 98.2% | 51.8% | 4.2% | 6.6% | 1.6% |
+| wolf | 100.0% | 94.4% | 50.4% | 62.0% | 15.6% |
+| orc warrior | 100.0% | 93.6% | 42.2% | 52.6% | 7.6% |
+| ogre | 100.0% | 98.6% | 80.8% | 90.6% | 48.6% |
 
 ## Details
 
@@ -42,73 +42,73 @@ P(hit) and damage per hit are the left's, then the right's. Time to kill: the ga
 
 | matchup | left wins | right wins | draws | P(hit) | damage per hit | time to kill |
 |---|---|---|---|---|---|---|
-| human fighter level 1 (standard) vs giant rat | 98.4% | 1.6% | 0.0% | 23.1% / 66.3% | 2.98 / 0.80 | 1.00 / 5.00 / 14.00 |
-| human fighter level 1 (standard) vs goblin | 83.0% | 17.0% | 0.0% | 49.3% / 62.7% | 3.01 / 2.21 | 4.00 / 6.00 / 8.00 |
-| human fighter level 1 (standard) vs wolf | 29.6% | 70.4% | 0.0% | 46.2% / 70.2% | 2.98 / 2.97 | 4.00 / 6.00 / 8.00 |
-| human fighter level 1 (standard) vs orc warrior | 5.8% | 94.2% | 0.0% | 55.6% / 63.1% | 3.01 / 4.01 | 3.00 / 5.00 / 8.00 |
-| human fighter level 1 (standard) vs ogre | 0.40% | 99.60% | 0.0% | 77.9% / 55.4% | 3.01 / 6.99 | 2.00 / 3.00 / 6.00 |
-| human fighter level 1 (heavy) vs giant rat | 97.8% | 2.2% | 0.0% | 22.5% / 64.1% | 2.99 / 0.80 | 1.00 / 5.00 / 14.00 |
-| human fighter level 1 (heavy) vs goblin | 85.4% | 14.6% | 0.0% | 49.5% / 61.1% | 2.99 / 2.20 | 3.00 / 6.00 / 9.00 |
-| human fighter level 1 (heavy) vs wolf | 35.2% | 64.8% | 0.0% | 48.0% / 67.9% | 2.99 / 3.00 | 4.00 / 6.00 / 8.00 |
-| human fighter level 1 (heavy) vs orc warrior | 8.0% | 92.0% | 0.0% | 54.8% / 58.8% | 2.99 / 4.00 | 3.00 / 6.00 / 8.00 |
-| human fighter level 1 (heavy) vs ogre | 0.20% | 99.80% | 0.0% | 74.6% / 53.2% | 3.01 / 6.95 | 2.00 / 3.00 / 7.00 |
-| human fighter level 1 (unarmed) vs giant rat | 99.0% | 1.0% | 0.0% | 22.8% / 53.9% | 2.99 / 0.80 | 1.00 / 5.00 / 13.00 |
-| human fighter level 1 (unarmed) vs goblin | 92.6% | 7.4% | 0.0% | 50.0% / 48.8% | 3.00 / 2.20 | 3.00 / 6.00 / 10.00 |
-| human fighter level 1 (unarmed) vs wolf | 47.4% | 52.6% | 0.0% | 47.6% / 57.6% | 3.00 / 3.00 | 4.00 / 6.00 / 9.00 |
-| human fighter level 1 (unarmed) vs orc warrior | 18.8% | 81.2% | 0.0% | 55.7% / 49.1% | 2.98 / 4.02 | 4.00 / 6.00 / 10.00 |
-| human fighter level 1 (unarmed) vs ogre | 1.6% | 98.4% | 0.0% | 74.1% / 43.2% | 2.98 / 7.01 | 2.00 / 4.00 / 8.00 |
-| human fighter level 5 (standard) vs giant rat | 97.4% | 2.6% | 0.0% | 22.4% / 67.0% | 2.99 / 0.80 | 1.00 / 5.00 / 13.00 |
-| human fighter level 5 (standard) vs goblin | 82.6% | 17.4% | 0.0% | 49.4% / 62.7% | 2.99 / 2.19 | 3.00 / 6.00 / 9.00 |
-| human fighter level 5 (standard) vs wolf | 34.4% | 65.6% | 0.0% | 48.3% / 70.2% | 2.99 / 2.98 | 4.00 / 6.00 / 8.00 |
-| human fighter level 5 (standard) vs orc warrior | 8.6% | 91.4% | 0.0% | 56.4% / 61.8% | 3.01 / 3.98 | 3.00 / 5.00 / 8.00 |
-| human fighter level 5 (standard) vs ogre | 0.0% | 100.0% | 0.0% | 77.1% / 56.1% | 3.01 / 6.99 | 2.00 / 3.00 / 6.00 |
-| human fighter level 5 (heavy) vs giant rat | 98.6% | 1.4% | 0.0% | 23.5% / 62.7% | 2.96 / 0.80 | 1.00 / 5.00 / 13.00 |
-| human fighter level 5 (heavy) vs goblin | 84.6% | 15.4% | 0.0% | 50.1% / 59.6% | 3.00 / 2.21 | 3.00 / 6.00 / 9.00 |
-| human fighter level 5 (heavy) vs wolf | 30.8% | 69.2% | 0.0% | 45.1% / 67.6% | 2.97 / 2.99 | 4.00 / 6.00 / 8.00 |
-| human fighter level 5 (heavy) vs orc warrior | 11.2% | 88.8% | 0.0% | 56.7% / 60.4% | 3.01 / 3.99 | 3.00 / 5.00 / 8.00 |
-| human fighter level 5 (heavy) vs ogre | 0.60% | 99.40% | 0.0% | 75.0% / 51.4% | 3.01 / 6.94 | 2.00 / 3.00 / 6.00 |
-| human fighter level 5 (unarmed) vs giant rat | 99.60% | 0.40% | 0.0% | 23.6% / 53.2% | 2.96 / 0.80 | 2.00 / 5.00 / 13.00 |
-| human fighter level 5 (unarmed) vs goblin | 89.0% | 11.0% | 0.0% | 48.4% / 50.5% | 3.01 / 2.21 | 4.00 / 6.00 / 9.00 |
-| human fighter level 5 (unarmed) vs wolf | 42.6% | 57.4% | 0.0% | 45.7% / 59.5% | 3.00 / 3.02 | 4.00 / 6.00 / 9.00 |
-| human fighter level 5 (unarmed) vs orc warrior | 19.2% | 80.8% | 0.0% | 55.2% / 49.2% | 3.01 / 4.00 | 4.00 / 6.00 / 10.00 |
-| human fighter level 5 (unarmed) vs ogre | 1.6% | 98.4% | 0.0% | 77.5% / 43.1% | 3.00 / 6.99 | 2.00 / 4.00 / 8.00 |
-| human fighter level 10 (standard) vs giant rat | 98.6% | 1.4% | 0.0% | 22.7% / 64.6% | 3.00 / 0.79 | 1.00 / 5.00 / 14.00 |
-| human fighter level 10 (standard) vs goblin | 79.8% | 20.2% | 0.0% | 48.7% / 61.8% | 2.99 / 2.21 | 3.00 / 6.00 / 9.00 |
-| human fighter level 10 (standard) vs wolf | 33.2% | 66.8% | 0.0% | 47.3% / 69.7% | 2.99 / 3.00 | 4.00 / 6.00 / 8.00 |
-| human fighter level 10 (standard) vs orc warrior | 8.0% | 92.0% | 0.0% | 57.4% / 63.8% | 2.99 / 4.02 | 3.00 / 5.00 / 8.00 |
-| human fighter level 10 (standard) vs ogre | 0.0% | 100.0% | 0.0% | 75.8% / 53.8% | 2.99 / 6.98 | 2.00 / 3.00 / 6.00 |
-| human fighter level 10 (heavy) vs giant rat | 98.6% | 1.4% | 0.0% | 23.1% / 64.7% | 3.00 / 0.80 | 1.00 / 5.00 / 14.00 |
-| human fighter level 10 (heavy) vs goblin | 80.2% | 19.8% | 0.0% | 48.3% / 61.4% | 2.99 / 2.20 | 3.00 / 6.00 / 9.00 |
-| human fighter level 10 (heavy) vs wolf | 32.8% | 67.2% | 0.0% | 47.2% / 67.6% | 3.01 / 3.01 | 4.00 / 6.00 / 8.00 |
-| human fighter level 10 (heavy) vs orc warrior | 8.4% | 91.6% | 0.0% | 54.0% / 59.6% | 3.01 / 4.00 | 4.00 / 5.00 / 8.00 |
-| human fighter level 10 (heavy) vs ogre | 0.20% | 99.80% | 0.0% | 74.7% / 52.6% | 3.00 / 6.97 | 2.00 / 3.00 / 7.00 |
-| human fighter level 10 (unarmed) vs giant rat | 99.60% | 0.40% | 0.0% | 23.1% / 55.2% | 2.96 / 0.80 | 1.00 / 6.00 / 14.00 |
-| human fighter level 10 (unarmed) vs goblin | 91.0% | 9.0% | 0.0% | 47.9% / 49.2% | 3.00 / 2.21 | 4.00 / 6.00 / 9.00 |
-| human fighter level 10 (unarmed) vs wolf | 46.2% | 53.8% | 0.0% | 46.7% / 57.5% | 2.99 / 3.01 | 4.00 / 6.00 / 9.00 |
-| human fighter level 10 (unarmed) vs orc warrior | 21.6% | 78.4% | 0.0% | 57.5% / 49.0% | 3.01 / 4.01 | 4.00 / 7.00 / 10.00 |
-| human fighter level 10 (unarmed) vs ogre | 0.60% | 99.40% | 0.0% | 75.1% / 42.7% | 2.99 / 7.00 | 2.00 / 4.00 / 8.00 |
-| giant rat vs giant rat | 50.8% | 49.2% | 0.0% | 26.2% / 25.8% | 0.80 / 0.80 | 7.00 / 12.00 / 18.00 |
-| giant rat vs goblin | 4.8% | 95.2% | 0.0% | 52.7% / 24.4% | 0.80 / 2.20 | 3.00 / 7.00 / 14.00 |
-| giant rat vs wolf | 0.20% | 99.80% | 0.0% | 49.1% / 31.2% | 0.79 / 2.99 | 1.00 / 4.00 / 10.00 |
-| giant rat vs orc warrior | 0.0% | 100.0% | 0.0% | 57.7% / 22.6% | 0.80 / 3.99 | 1.00 / 3.00 / 10.00 |
-| giant rat vs ogre | 0.0% | 100.0% | 0.0% | 77.6% / 17.4% | 0.80 / 7.09 | 1.00 / 4.00 / 12.00 |
-| goblin vs giant rat | 93.6% | 6.4% | 0.0% | 22.9% / 53.5% | 2.21 / 0.80 | 3.00 / 7.00 / 16.00 |
-| goblin vs goblin | 50.2% | 49.8% | 0.0% | 50.2% / 50.3% | 2.19 / 2.20 | 4.00 / 6.00 / 9.00 |
-| goblin vs wolf | 6.2% | 93.8% | 0.0% | 45.3% / 57.8% | 2.20 / 2.98 | 3.00 / 5.00 / 8.00 |
-| goblin vs orc warrior | 1.0% | 99.0% | 0.0% | 55.7% / 50.0% | 2.20 / 3.99 | 2.00 / 5.00 / 8.00 |
-| goblin vs ogre | 0.0% | 100.0% | 0.0% | 74.6% / 41.6% | 2.20 / 6.97 | 2.00 / 4.00 / 8.00 |
-| wolf vs giant rat | 100.0% | 0.0% | 0.0% | 29.1% / 51.6% | 2.99 / 0.80 | 1.00 / 4.00 / 11.00 |
-| wolf vs goblin | 91.4% | 8.6% | 0.0% | 57.6% / 46.5% | 3.00 / 2.20 | 3.00 / 5.00 / 8.00 |
-| wolf vs wolf | 51.6% | 48.4% | 0.0% | 54.5% / 54.2% | 2.99 / 2.99 | 4.00 / 6.00 / 8.00 |
-| wolf vs orc warrior | 19.4% | 80.6% | 0.0% | 62.4% / 47.8% | 3.01 / 4.00 | 4.00 / 6.00 / 9.00 |
-| wolf vs ogre | 3.8% | 96.2% | 0.0% | 81.9% / 38.8% | 2.99 / 7.00 | 2.00 / 4.00 / 9.00 |
-| orc warrior vs giant rat | 100.0% | 0.0% | 0.0% | 23.8% / 59.8% | 3.99 / 0.80 | 1.00 / 3.00 / 9.00 |
-| orc warrior vs goblin | 97.4% | 2.6% | 0.0% | 48.3% / 57.3% | 3.98 / 2.20 | 3.00 / 5.00 / 8.00 |
-| orc warrior vs wolf | 83.0% | 17.0% | 0.0% | 47.8% / 62.3% | 3.99 / 3.00 | 3.00 / 6.00 / 9.00 |
-| orc warrior vs orc warrior | 55.8% | 44.2% | 0.0% | 57.3% / 54.0% | 3.96 / 3.98 | 5.00 / 7.00 / 9.00 |
-| orc warrior vs ogre | 10.4% | 89.6% | 0.0% | 74.6% / 46.1% | 4.00 / 7.00 | 3.00 / 6.00 / 9.00 |
-| ogre vs giant rat | 100.0% | 0.0% | 0.0% | 17.6% / 77.4% | 6.94 / 0.80 | 1.00 / 4.00 / 13.00 |
-| ogre vs goblin | 99.80% | 0.20% | 0.0% | 41.4% / 76.5% | 6.96 / 2.20 | 2.00 / 4.00 / 8.00 |
-| ogre vs wolf | 97.0% | 3.0% | 0.0% | 40.8% / 82.8% | 6.99 / 3.01 | 2.00 / 4.00 / 8.00 |
-| ogre vs orc warrior | 91.2% | 8.8% | 0.0% | 47.5% / 76.8% | 7.01 / 3.98 | 3.00 / 5.00 / 9.00 |
-| ogre vs ogre | 52.0% | 48.0% | 0.0% | 70.7% / 68.8% | 6.93 / 6.98 | 5.00 / 6.00 / 8.00 |
+| human fighter level 1 (standard) vs giant rat | 99.80% | 0.20% | 0.0% | 23.2% / 65.4% | 3.09 / 0.53 | 1.20 / 5.78 / 14.90 |
+| human fighter level 1 (standard) vs goblin | 77.0% | 23.0% | 0.0% | 49.8% / 62.6% | 3.11 / 2.16 | 3.72 / 6.20 / 9.27 |
+| human fighter level 1 (standard) vs wolf | 19.8% | 80.2% | 0.0% | 46.8% / 68.7% | 3.13 / 3.11 | 3.70 / 5.22 / 7.27 |
+| human fighter level 1 (standard) vs orc warrior | 21.8% | 78.2% | 0.0% | 54.9% / 62.7% | 3.13 / 2.53 | 5.59 / 7.82 / 10.35 |
+| human fighter level 1 (standard) vs ogre | 3.0% | 97.0% | 0.0% | 76.6% / 53.7% | 3.14 / 5.62 | 3.85 / 6.77 / 11.26 |
+| human fighter level 1 (heavy) vs giant rat | 92.2% | 7.8% | 0.0% | 17.7% / 63.2% | 6.23 / 0.53 | 2.52 / 10.30 / 27.89 |
+| human fighter level 1 (heavy) vs goblin | 61.2% | 38.8% | 0.0% | 44.4% / 59.6% | 6.21 / 2.15 | 4.94 / 7.75 / 12.09 |
+| human fighter level 1 (heavy) vs wolf | 24.0% | 76.0% | 0.0% | 40.4% / 68.3% | 6.23 / 3.10 | 3.76 / 5.24 / 7.67 |
+| human fighter level 1 (heavy) vs orc warrior | 21.0% | 79.0% | 0.0% | 47.6% / 60.1% | 6.23 / 2.53 | 5.74 / 8.03 / 12.03 |
+| human fighter level 1 (heavy) vs ogre | 2.6% | 97.4% | 0.0% | 69.8% / 53.0% | 6.25 / 5.59 | 4.06 / 6.67 / 11.72 |
+| human fighter level 1 (unarmed) vs giant rat | 99.80% | 0.20% | 0.0% | 23.4% / 53.2% | 2.35 / 0.53 | 2.92 / 7.17 / 15.67 |
+| human fighter level 1 (unarmed) vs goblin | 85.2% | 14.8% | 0.0% | 51.3% / 49.0% | 2.33 / 2.17 | 4.46 / 7.10 / 10.67 |
+| human fighter level 1 (unarmed) vs wolf | 19.2% | 80.8% | 0.0% | 47.3% / 57.9% | 2.35 / 3.12 | 4.30 / 6.13 / 8.95 |
+| human fighter level 1 (unarmed) vs orc warrior | 28.2% | 71.8% | 0.0% | 54.7% / 50.3% | 2.34 / 2.53 | 6.59 / 9.36 / 13.22 |
+| human fighter level 1 (unarmed) vs ogre | 9.0% | 91.0% | 0.0% | 76.4% / 40.7% | 2.34 / 5.62 | 4.16 / 8.24 / 15.50 |
+| human fighter level 5 (standard) vs giant rat | 99.60% | 0.40% | 0.0% | 22.0% / 66.0% | 3.10 / 0.53 | 1.22 / 5.31 / 15.60 |
+| human fighter level 5 (standard) vs goblin | 79.0% | 21.0% | 0.0% | 50.4% / 62.0% | 3.12 / 2.16 | 3.64 / 6.13 / 9.26 |
+| human fighter level 5 (standard) vs wolf | 19.0% | 81.0% | 0.0% | 47.1% / 71.4% | 3.13 / 3.10 | 3.64 / 4.84 / 7.17 |
+| human fighter level 5 (standard) vs orc warrior | 23.0% | 77.0% | 0.0% | 56.0% / 62.6% | 3.12 / 2.54 | 5.63 / 7.58 / 10.49 |
+| human fighter level 5 (standard) vs ogre | 1.6% | 98.4% | 0.0% | 74.5% / 53.5% | 3.10 / 5.60 | 4.07 / 6.88 / 11.27 |
+| human fighter level 5 (heavy) vs giant rat | 93.0% | 7.0% | 0.0% | 19.0% / 63.2% | 6.24 / 0.53 | 2.48 / 9.50 / 28.03 |
+| human fighter level 5 (heavy) vs goblin | 61.0% | 39.0% | 0.0% | 44.6% / 60.0% | 6.28 / 2.16 | 4.94 / 7.71 / 12.05 |
+| human fighter level 5 (heavy) vs wolf | 25.2% | 74.8% | 0.0% | 39.6% / 67.6% | 6.18 / 3.12 | 3.82 / 5.25 / 7.72 |
+| human fighter level 5 (heavy) vs orc warrior | 22.4% | 77.6% | 0.0% | 48.6% / 60.4% | 6.23 / 2.53 | 5.88 / 7.97 / 11.96 |
+| human fighter level 5 (heavy) vs ogre | 2.6% | 97.4% | 0.0% | 69.3% / 52.0% | 6.23 / 5.58 | 4.06 / 6.84 / 11.97 |
+| human fighter level 5 (unarmed) vs giant rat | 99.80% | 0.20% | 0.0% | 22.5% / 52.1% | 2.32 / 0.53 | 3.15 / 7.62 / 16.32 |
+| human fighter level 5 (unarmed) vs goblin | 82.0% | 18.0% | 0.0% | 50.1% / 50.3% | 2.34 / 2.16 | 4.96 / 7.14 / 10.63 |
+| human fighter level 5 (unarmed) vs wolf | 20.2% | 79.8% | 0.0% | 48.1% / 58.3% | 2.34 / 3.12 | 4.01 / 6.01 / 8.55 |
+| human fighter level 5 (unarmed) vs orc warrior | 29.8% | 70.2% | 0.0% | 54.5% / 48.9% | 2.34 / 2.53 | 6.49 / 9.52 / 13.66 |
+| human fighter level 5 (unarmed) vs ogre | 5.6% | 94.4% | 0.0% | 74.6% / 41.7% | 2.34 / 5.61 | 4.23 / 8.27 / 14.83 |
+| human fighter level 10 (standard) vs giant rat | 99.40% | 0.60% | 0.0% | 23.3% / 65.4% | 3.09 / 0.53 | 1.18 / 5.83 / 13.90 |
+| human fighter level 10 (standard) vs goblin | 75.6% | 24.4% | 0.0% | 48.9% / 62.7% | 3.11 / 2.15 | 3.82 / 6.22 / 9.28 |
+| human fighter level 10 (standard) vs wolf | 17.0% | 83.0% | 0.0% | 47.6% / 70.5% | 3.10 / 3.11 | 3.63 / 5.27 / 7.23 |
+| human fighter level 10 (standard) vs orc warrior | 21.4% | 78.6% | 0.0% | 55.5% / 61.9% | 3.12 / 2.53 | 5.69 / 7.93 / 10.49 |
+| human fighter level 10 (standard) vs ogre | 1.0% | 99.0% | 0.0% | 75.4% / 54.3% | 3.13 / 5.61 | 3.99 / 6.73 / 10.95 |
+| human fighter level 10 (heavy) vs giant rat | 92.0% | 8.0% | 0.0% | 18.1% / 62.9% | 6.30 / 0.53 | 2.46 / 10.08 / 26.76 |
+| human fighter level 10 (heavy) vs goblin | 60.6% | 39.4% | 0.0% | 44.8% / 59.8% | 6.24 / 2.17 | 4.96 / 7.79 / 11.97 |
+| human fighter level 10 (heavy) vs wolf | 24.8% | 75.2% | 0.0% | 40.4% / 68.4% | 6.26 / 3.11 | 3.70 / 5.26 / 7.84 |
+| human fighter level 10 (heavy) vs orc warrior | 24.0% | 76.0% | 0.0% | 49.2% / 59.4% | 6.24 / 2.53 | 5.74 / 7.94 / 11.86 |
+| human fighter level 10 (heavy) vs ogre | 3.8% | 96.2% | 0.0% | 70.0% / 50.4% | 6.21 / 5.61 | 4.06 / 6.91 / 12.68 |
+| human fighter level 10 (unarmed) vs giant rat | 99.80% | 0.20% | 0.0% | 22.8% / 53.6% | 2.34 / 0.53 | 2.96 / 7.62 / 16.20 |
+| human fighter level 10 (unarmed) vs goblin | 82.4% | 17.6% | 0.0% | 49.4% / 48.5% | 2.32 / 2.15 | 4.84 / 7.26 / 10.66 |
+| human fighter level 10 (unarmed) vs wolf | 18.8% | 81.2% | 0.0% | 46.0% / 58.8% | 2.34 / 3.10 | 4.13 / 6.13 / 8.62 |
+| human fighter level 10 (unarmed) vs orc warrior | 25.4% | 74.6% | 0.0% | 55.5% / 51.8% | 2.36 / 2.53 | 6.26 / 9.08 / 12.56 |
+| human fighter level 10 (unarmed) vs ogre | 7.4% | 92.6% | 0.0% | 75.8% / 41.3% | 2.34 / 5.59 | 4.26 / 8.59 / 14.64 |
+| giant rat vs giant rat | 53.0% | 47.0% | 0.0% | 26.3% / 25.2% | 0.53 / 0.53 | 10.63 / 17.10 / 23.33 |
+| giant rat vs goblin | 1.8% | 98.2% | 0.0% | 52.7% / 23.8% | 0.53 / 2.15 | 3.02 / 6.96 / 15.63 |
+| giant rat vs wolf | 0.0% | 100.0% | 0.0% | 48.9% / 29.7% | 0.53 / 3.10 | 0.90 / 3.54 / 8.41 |
+| giant rat vs orc warrior | 0.0% | 100.0% | 0.0% | 57.8% / 23.1% | 0.53 / 2.52 | 2.75 / 7.07 / 15.72 |
+| giant rat vs ogre | 0.20% | 99.80% | 0.0% | 79.0% / 17.9% | 0.53 / 5.60 | 1.42 / 5.55 / 17.42 |
+| goblin vs giant rat | 98.2% | 1.8% | 0.0% | 23.0% / 54.4% | 2.15 / 0.53 | 2.98 / 7.25 / 15.65 |
+| goblin vs goblin | 51.8% | 48.2% | 0.0% | 50.6% / 50.4% | 2.15 / 2.16 | 4.62 / 6.30 / 9.18 |
+| goblin vs wolf | 4.2% | 95.8% | 0.0% | 42.9% / 56.8% | 2.15 / 3.13 | 2.74 / 4.39 / 7.18 |
+| goblin vs orc warrior | 6.6% | 93.4% | 0.0% | 53.8% / 48.3% | 2.16 / 2.54 | 4.09 / 7.14 / 11.15 |
+| goblin vs ogre | 1.6% | 98.4% | 0.0% | 75.1% / 42.1% | 2.16 / 5.65 | 2.83 / 5.66 / 11.65 |
+| wolf vs giant rat | 100.0% | 0.0% | 0.0% | 29.5% / 50.1% | 3.12 / 0.53 | 0.92 / 3.04 / 8.74 |
+| wolf vs goblin | 94.4% | 5.6% | 0.0% | 56.8% / 47.0% | 3.10 / 2.15 | 2.73 / 4.50 / 6.87 |
+| wolf vs wolf | 50.4% | 49.6% | 0.0% | 54.9% / 54.7% | 3.10 / 3.09 | 3.34 / 4.68 / 7.21 |
+| wolf vs orc warrior | 62.0% | 38.0% | 0.0% | 63.1% / 46.4% | 3.12 / 2.55 | 5.01 / 6.93 / 9.60 |
+| wolf vs ogre | 15.6% | 84.4% | 0.0% | 81.9% / 40.6% | 3.10 / 5.64 | 2.88 / 6.49 / 10.46 |
+| orc warrior vs giant rat | 100.0% | 0.0% | 0.0% | 22.7% / 58.4% | 2.54 / 0.54 | 2.95 / 7.07 / 16.19 |
+| orc warrior vs goblin | 93.6% | 6.4% | 0.0% | 50.0% / 55.0% | 2.53 / 2.14 | 4.08 / 7.01 / 10.83 |
+| orc warrior vs wolf | 42.2% | 57.8% | 0.0% | 46.8% / 62.6% | 2.54 / 3.12 | 4.95 / 6.81 / 9.46 |
+| orc warrior vs orc warrior | 52.6% | 47.4% | 0.0% | 54.8% / 53.2% | 2.54 / 2.53 | 7.83 / 10.34 / 13.74 |
+| orc warrior vs ogre | 7.6% | 92.4% | 0.0% | 75.1% / 46.5% | 2.55 / 5.63 | 5.41 / 9.08 / 14.56 |
+| ogre vs giant rat | 100.0% | 0.0% | 0.0% | 17.2% / 77.1% | 5.62 / 0.53 | 1.41 / 5.87 / 18.39 |
+| ogre vs goblin | 98.6% | 1.4% | 0.0% | 41.8% / 76.3% | 5.60 / 2.16 | 2.86 / 5.78 / 11.31 |
+| ogre vs wolf | 80.8% | 19.2% | 0.0% | 38.0% / 81.6% | 5.59 / 3.12 | 2.94 / 6.77 / 11.09 |
+| ogre vs orc warrior | 90.6% | 9.4% | 0.0% | 47.3% / 77.2% | 5.61 / 2.54 | 5.35 / 8.84 / 13.91 |
+| ogre vs ogre | 48.6% | 51.4% | 0.0% | 69.3% / 68.5% | 5.62 / 5.63 | 7.92 / 10.00 / 13.02 |

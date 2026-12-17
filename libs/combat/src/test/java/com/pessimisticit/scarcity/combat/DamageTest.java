@@ -7,6 +7,7 @@ import static org.assertj.core.api.Assertions.within;
 
 import com.pessimisticit.scarcity.world.model.Controller;
 import com.pessimisticit.scarcity.world.model.Creature;
+import com.pessimisticit.scarcity.world.model.DamageTypes;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Prototypes;
@@ -58,7 +59,7 @@ class DamageTest {
     void damageDrawsTruncatedAndLowersHp() {
         // gaussian 1.0 -> 2.0 + 0.5 * 1.0 = 2.5
         FakeContext ctx = ctx(TestArea.seed(), new ScriptedRandom().normal(1.0));
-        Damage.INSTANCE.run(new Damage.Params(PILLAR, FROM, 2.0, 0.5, 0.5, 4.0), ctx);
+        Damage.INSTANCE.run(new Damage.Params(PILLAR, FROM, 2.0, 0.5, 0.5, 4.0, DamageTypes.BLUDGEONING), ctx);
         assertThat(ctx.entities.get(PILLAR).hp()).isEqualTo(97.5);
         assertThat(ctx.result).isEqualTo(new Damage.Result(100.0, 97.5));
         assertThat(WorldJson.toTree(ctx.draws.get(0).draw())).isEqualTo(TestArea.tree("""
@@ -68,14 +69,14 @@ class DamageTest {
     @Test
     void damageNeverTakesHpBelowZero() {
         FakeContext ctx = ctx(Map.of(PILLAR, TestArea.pillar().withHp(1.0)), new ScriptedRandom().normal(3.0));
-        Damage.INSTANCE.run(new Damage.Params(PILLAR, FROM, 2.0, 0.5, 0.5, 4.0), ctx);
+        Damage.INSTANCE.run(new Damage.Params(PILLAR, FROM, 2.0, 0.5, 0.5, 4.0, DamageTypes.BLUDGEONING), ctx);
         assertThat(ctx.result).isEqualTo(new Damage.Result(1.0, 0.0));
     }
 
     @Test
     void damageThatLeavesHpAt0KillsTheTarget() {
         FakeContext ctx = ctx(Map.of(PILLAR, TestArea.pillar().withHp(1.0)), new ScriptedRandom().normal(3.0));
-        Damage.INSTANCE.run(new Damage.Params(PILLAR, FROM, 2.0, 0.5, 0.5, 4.0), ctx);
+        Damage.INSTANCE.run(new Damage.Params(PILLAR, FROM, 2.0, 0.5, 0.5, 4.0, DamageTypes.BLUDGEONING), ctx);
         assertThat(ctx.entities.get(PILLAR).hp()).isEqualTo(0.0);
         assertThat(ctx.triggered).extracting(EffectCall::type).containsExactly("die");
         assertThat(ctx.triggered.get(0).params()).isEqualTo(new Die.Params(PILLAR));
@@ -85,7 +86,7 @@ class DamageTest {
     void damageThatLeavesSomeHpDestroysNothing() {
         // gaussian -1.0 -> 2.0 - 0.5 = 1.5, from 1.6
         FakeContext ctx = ctx(Map.of(PILLAR, TestArea.pillar().withHp(1.6)), new ScriptedRandom().normal(-1.0));
-        Damage.INSTANCE.run(new Damage.Params(PILLAR, FROM, 2.0, 0.5, 0.5, 4.0), ctx);
+        Damage.INSTANCE.run(new Damage.Params(PILLAR, FROM, 2.0, 0.5, 0.5, 4.0, DamageTypes.BLUDGEONING), ctx);
         assertThat(ctx.entities.get(PILLAR).hp()).isCloseTo(0.1, within(1e-12));
         assertThat(ctx.triggered).isEmpty();
     }
@@ -93,9 +94,9 @@ class DamageTest {
     @Test
     void damageSkipsATargetWithoutHpOrAGoneOneWithoutADraw() {
         FakeContext ctx = ctx(TestArea.seed(), new ScriptedRandom());
-        Damage.INSTANCE.run(new Damage.Params(ORBITER, FROM, 2.0, 0.5, 0.5, 4.0), ctx);
+        Damage.INSTANCE.run(new Damage.Params(ORBITER, FROM, 2.0, 0.5, 0.5, 4.0, DamageTypes.BLUDGEONING), ctx);
         assertThat(ctx.result).isEqualTo(new Damage.Skipped("no hp"));
-        Damage.INSTANCE.run(new Damage.Params("entity:gone", FROM, 2.0, 0.5, 0.5, 4.0), ctx);
+        Damage.INSTANCE.run(new Damage.Params("entity:gone", FROM, 2.0, 0.5, 0.5, 4.0, DamageTypes.BLUDGEONING), ctx);
         assertThat(ctx.result).isEqualTo(new Damage.Skipped("no hp"));
         assertThat(ctx.draws).isEmpty();
     }
@@ -105,7 +106,7 @@ class DamageTest {
         // goblin hp 8; damage mean 8, sd 0.5, z 0 -> 8: all of it
         FakeContext ctx = ctx(Map.of(GOBLIN, goblin()), new ScriptedRandom().normal(0.0));
         Position from = new Position(4.0, 4.0);
-        Damage.INSTANCE.run(new Damage.Params(GOBLIN, from, 8.0, 0.5, 0.0, 100.0), ctx);
+        Damage.INSTANCE.run(new Damage.Params(GOBLIN, from, 8.0, 0.5, 0.0, 100.0, DamageTypes.BLUDGEONING), ctx);
         assertThat(ctx.triggered).extracting(EffectCall::type).containsExactly("bleed", "die");
         assertThat(ctx.triggered.get(0).params()).isEqualTo(new Bleed.Params(GOBLIN, from, 1.0));
     }
@@ -114,13 +115,13 @@ class DamageTest {
     void damageToACreatureWithNoBloodDoesNotTriggerBleed() {
         Entity ooze = ((Creature) goblin()).withBloodColor(null);
         FakeContext ctx = ctx(Map.of(GOBLIN, ooze), new ScriptedRandom().normal(0.0));
-        Damage.INSTANCE.run(new Damage.Params(GOBLIN, new Position(4.0, 4.0), 2.0, 0.5, 0.0, 100.0), ctx);
+        Damage.INSTANCE.run(new Damage.Params(GOBLIN, new Position(4.0, 4.0), 2.0, 0.5, 0.0, 100.0, DamageTypes.BLUDGEONING), ctx);
         assertThat(ctx.triggered).isEmpty();
     }
 
     @Test
     void damageIsLevel5BetweenMobsAnd7WhenAUsersEntityIsHitOrHits() {
-        Damage.Params hitPillar = new Damage.Params(PILLAR, FROM, 2.0, 0.5, 0.5, 4.0);
+        Damage.Params hitPillar = new Damage.Params(PILLAR, FROM, 2.0, 0.5, 0.5, 4.0, DamageTypes.BLUDGEONING);
         assertThat(Damage.INSTANCE.logTag(hitPillar, controlled(ORBITER, new Controller.Service("orbital")), ORBITER))
                 .isEqualTo(new LogTag(MessageType.DAMAGE, 5));
         assertThat(Damage.INSTANCE.logTag(hitPillar, controlled(PILLAR, new Controller.User("user-1")), ORBITER))

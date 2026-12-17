@@ -8,7 +8,9 @@ import com.pessimisticit.scarcity.world.model.Creature;
 import com.pessimisticit.scarcity.world.model.Draw;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Item;
+import com.pessimisticit.scarcity.world.model.Slot;
 import com.pessimisticit.scarcity.world.model.Stash;
+import com.pessimisticit.scarcity.world.model.Wielding;
 import com.pessimisticit.scarcity.world.model.WorldJson;
 import com.pessimisticit.scarcity.world.model.rules.Departure;
 import com.pessimisticit.scarcity.world.model.rules.EffectCall;
@@ -18,6 +20,7 @@ import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.SortedMap;
@@ -187,25 +190,34 @@ final class EffectRun implements EffectContext {
         }
     }
 
-    /** A holder's derived state after its items changed: a stash's size, a creature's {@code wearing}. */
+    /** A holder's derived state after its items changed: a stash's size, a creature's {@code wearing} and
+     * {@code wielding}. */
     private void refreshHolder(String holder) {
         refreshStash(holder);
-        refreshWearing(holder);
+        refreshEquipment(holder);
     }
 
-    /** A creature's {@code wearing}: the prototypes of its equipped items, in slot order (docs/resources.md). */
-    private void refreshWearing(String holder) {
+    /**
+     * A creature's {@code wearing}, the prototypes of its equipped items in slot order, and {@code wielding}, the
+     * weapon of its equipped main-hand item (docs/resources.md).
+     */
+    private void refreshEquipment(String holder) {
         if (!(areaRun.peek(holder) instanceof Creature creature)) {
             return;
         }
-        List<String> wearing = areaRun.itemsIn(holder).stream()
+        List<Item> equipped = areaRun.itemsIn(holder).stream()
                 .map(item -> areaRun.items().get(item))
                 .filter(Item::equipped)
                 .sorted(Comparator.comparing(item -> item.slots().getFirst()))
-                .map(Item::prototype)
                 .toList();
-        if (!wearing.equals(creature.wearing())) {
-            Entity next = creature.withWearing(wearing);
+        List<String> wearing = equipped.stream().map(Item::prototype).toList();
+        Wielding wielding = equipped.stream()
+                .filter(item -> item.weapon() != null && item.slots().contains(Slot.HAND_MAIN))
+                .findFirst()
+                .map(item -> new Wielding(item.weapon(), item.mass()))
+                .orElse(null);
+        if (!wearing.equals(creature.wearing()) || !Objects.equals(wielding, creature.wielding())) {
+            Entity next = creature.withWearing(wearing).withWielding(wielding);
             areaRun.put(holder, next);
             record(holder, next);
         }

@@ -1,6 +1,7 @@
 package com.pessimisticit.scarcity.world.model.mob;
 
 import com.pessimisticit.scarcity.world.model.Attributes;
+import com.pessimisticit.scarcity.world.model.DamageTypes;
 import java.util.Map;
 
 /** The green slime: a {@link Ooze} of the {@link Aberration}. */
@@ -24,7 +25,8 @@ public final class GreenSlime extends Ooze implements Aberration {
     static Species defaults() {
         return made(new GreenSlime(), new Profile(20_000.0, 0.4, 6.0, 0.3, 7.0,
                 new Attributes(1.5, 2.0, 1.0, 1.0),
-                FIGHTER, null, null));
+                FIGHTER, null, null,
+                natural(1.5, DamageTypes.BLUDGEONING, 0.3, 1.2)));
     }
 
     @Override

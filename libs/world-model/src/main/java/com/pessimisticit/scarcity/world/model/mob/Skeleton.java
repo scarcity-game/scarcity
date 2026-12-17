@@ -1,6 +1,7 @@
 package com.pessimisticit.scarcity.world.model.mob;
 
 import com.pessimisticit.scarcity.world.model.Attributes;
+import com.pessimisticit.scarcity.world.model.DamageTypes;
 import java.util.Map;
 
 /** The skeleton: a {@link Skeletal} of the {@link Undead}. */
@@ -24,7 +25,8 @@ public final class Skeleton extends Skeletal implements Undead {
     static Species defaults() {
         return made(new Skeleton(), new Profile(9_000.0, 0.7, 10.0, 0.25, 6.0,
                 new Attributes(1.5, 2.0, 4.0, 1.0),
-                FIGHTER, null, null));
+                FIGHTER, null, null,
+                natural(1.5, DamageTypes.BLUDGEONING, 0.25, 1.0)));
     }
 
     @Override

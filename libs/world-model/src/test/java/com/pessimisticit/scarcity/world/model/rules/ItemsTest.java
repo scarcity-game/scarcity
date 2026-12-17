@@ -10,6 +10,7 @@ import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.EntityTemplate;
 import com.pessimisticit.scarcity.world.model.InvalidAction;
 import com.pessimisticit.scarcity.world.model.Item;
+import com.pessimisticit.scarcity.world.model.ItemPrototypes;
 import com.pessimisticit.scarcity.world.model.ItemTemplate;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Prototypes;
@@ -197,13 +198,15 @@ class ItemsTest {
     @Test
     void aMobIsMadeWithItsKitWornWhereItFits() {
         Creature goblin = (Creature) Prototypes.get("goblin");
-        // dagger: drawn (u 0.1 < 0.5), mass z 0; leather cap: not (0.9); leather armour: drawn (0.05 < 0.15), z 1.
-        ScriptedRandom rng = new ScriptedRandom().uniform(0.1, 0.9, 0.05).normal(0.0, 1.0);
+        // dagger: drawn (u 0.1 < 0.5), mass z 0, then its weapon's four z of 0; leather cap: not (0.9); leather
+        // armour: drawn (0.05 < 0.15), z 1.
+        ScriptedRandom rng = new ScriptedRandom().uniform(0.1, 0.9, 0.05).normal(0.0, 0.0, 0.0, 0.0, 0.0, 1.0);
         List<Item> gear = Kit.draw(rng, goblin);
         assertThat(gear).extracting(Item::prototype).containsExactly("dagger", "leather-armour");
         assertThat(gear).allMatch(Item::equipped);
         assertThat(gear.get(0).mass()).isEqualTo(450.0);
         assertThat(gear.get(1).mass()).isCloseTo(6825.0, within(1e-9));
+        assertThat(gear.get(0).weapon()).as("z 0: the prototype's").isEqualTo(ItemPrototypes.get("dagger").weapon());
 
         FakeContext ctx = ctx();
         Create.INSTANCE.run(new Create.Params(FakeContext.AREA, goblin.withPosition(new Position(3.0, 3.0)), null, gear),

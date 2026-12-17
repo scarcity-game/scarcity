@@ -52,8 +52,6 @@ public abstract class Entity extends Resource {
     private Double dexterity;
     private Double intelligence;
     private String faction;
-    private Double reach;
-    private Double strikeTime;
     private String spawner;
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private List<String> foes;
@@ -217,16 +215,6 @@ public abstract class Entity extends Resource {
         return faction;
     }
 
-    /** How far it strikes, edge to edge, in metres (libs/combat's {@code Strike}); null means its radius. */
-    public Double reach() {
-        return reach;
-    }
-
-    /** How long its strike takes, in seconds (libs/combat); null means the default, 1 s. */
-    public Double strikeTime() {
-        return strikeTime;
-    }
-
     /** The id of the den that made it ({@code spawn}); null on an entity no den made. */
     public String spawner() {
         return spawner;
@@ -282,8 +270,6 @@ public abstract class Entity extends Resource {
         hp = Check.optionalNonNegative(hp, "hp");
         Attributes.checkAllOrNone(level, strength, dexterity, intelligence);
         validateLabels();
-        reach = Check.optionalPositive(reach, "reach");
-        strikeTime = Check.optionalPositive(strikeTime, "strikeTime");
         overlap = overlap != null && overlap;
         damageable = damageable != null && damageable;
         if (hp != null && !damageable) {
@@ -393,16 +379,6 @@ public abstract class Entity extends Resource {
     /** The same entity on the side {@code newFaction}; null drops it. */
     public final Entity withFaction(String newFaction) {
         return validated(c -> c.faction = newFaction);
-    }
-
-    /** The same entity with this reach (m, edge to edge); null drops it, back to its radius. */
-    public final Entity withReach(Double newReach) {
-        return validated(c -> c.reach = newReach);
-    }
-
-    /** The same entity with this strike time (s); null drops it, back to the default. */
-    public final Entity withStrikeTime(Double newStrikeTime) {
-        return validated(c -> c.strikeTime = newStrikeTime);
     }
 
     /** The same entity made by the den {@code newSpawner}, an entity id; null drops it. */

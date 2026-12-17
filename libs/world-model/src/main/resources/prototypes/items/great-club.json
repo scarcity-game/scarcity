@@ -1,1 +1,1 @@
-{"resourceKind":"item","prototype":"great-club","name":"great club","measure":"unique","mass":4500.0,"slots":["hand.main","hand.off"]}
+{"resourceKind":"item","prototype":"great-club","name":"great club","measure":"unique","mass":4500.0,"slots":["hand.main","hand.off"],"weapon":{"skill":"clubs","damage":4.0,"damageTypes":{"slashing":0.0,"piercing":0.0,"bludgeoning":1.0},"accuracy":0.9,"reach":1.0,"strikeTime":1.6}}
