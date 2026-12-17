@@ -56,10 +56,10 @@ snapshot.items().values().forEach(items -> items.forEach(i -> before.put(i.id(),
         snapshot.cells().values().forEach(c -> before.put(c.id(), c));
         Map<String, Held> held = held(result);
         Set<String> gone = result.writes().stream()
-                .filter(w -> !w.item() && w.op() == Write.Op.DESTROYED).map(Write::id).collect(Collectors.toSet());
-        held.forEach((holder, h) -> {
+                .filter(write -> !write.item() && write.op() == Write.Op.DESTROYED).map(Write::id).collect(Collectors.toSet());
+        held.forEach((holder, heldItems) -> {
             if (gone.contains(holder)) {
-                resourceStore.applyChildren(holder, List.of(), h.deletes(), null);
+                resourceStore.applyChildren(holder, List.of(), heldItems.deletes(), null);
             }
         });
         List<Change> changes = new ArrayList<>();
@@ -77,9 +77,9 @@ snapshot.items().values().forEach(items -> items.forEach(i -> before.put(i.id(),
         Map<String, Held> held = new LinkedHashMap<>();
         for (Write w : result.writes()) {
             if (w.item() && w.op() == Write.Op.CREATED) {
-                held.computeIfAbsent(w.parent(), p -> new Held()).creates().add(w.resource());
+                held.computeIfAbsent(w.parent(), parent -> new Held()).creates().add(w.resource());
             } else if (w.item() && w.op() == Write.Op.DESTROYED) {
-                held.computeIfAbsent(w.parent(), p -> new Held()).deletes().add(w.id());
+                held.computeIfAbsent(w.parent(), parent -> new Held()).deletes().add(w.id());
             }
         }
         return held;
@@ -114,8 +114,8 @@ snapshot.items().values().forEach(items -> items.forEach(i -> before.put(i.id(),
      */
     private static List<Resource> creates(AdvanceResult result, Set<String> holders) {
         return result.writes().stream()
-                .filter(w -> w.op() == Write.Op.CREATED && !w.item())
-                .map(w -> holders.contains(w.id()) ? w.resource().<Resource>withVersion(w.version() - 1) : w.resource())
+                .filter(write -> write.op() == Write.Op.CREATED && !write.item())
+                .map(write -> holders.contains(write.id()) ? write.resource().<Resource>withVersion(write.version() - 1) : write.resource())
                 .toList();
     }
 
