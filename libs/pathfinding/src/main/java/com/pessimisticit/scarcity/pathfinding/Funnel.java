@@ -130,7 +130,8 @@ final class Funnel {
 
     private static List<Bend> funnel(List<Portal> portals) {
         State state = new State(portals);
-        for (int i = 1; i < portals.size(); i++) {
+        int i = 1;
+        while (i < portals.size()) {
             int restart = state.right(i);
             if (restart < 0) {
                 restart = state.left(i);
@@ -138,6 +139,7 @@ final class Funnel {
             if (restart >= 0) {
                 i = restart;
             }
+            i++;
         }
         List<Bend> bends = state.bends;
         Bend goal = portals.getLast().leftBend();
