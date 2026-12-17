@@ -26,11 +26,13 @@ public final class WildDog extends Canine implements Beast {
 
     /** The prototype: every wild dog of the game is made from it. */
     static Species defaults() {
-        return made(new WildDog(), new Profile(18_000.0, 1.6, 10.0, 0.22, 6.0,
+        return skilled(made(new WildDog(), new Profile(18_000.0, 1.6, 10.0, 0.22, 6.0,
                 new Attributes(1.8, 3.0, 8.0, 1.0),
                 FIGHTER, new Body(true), BloodColor.RED,
                 natural(2.0, DamageTypes.PIERCING, 0.25, 0.9)),
-                new Protection(0.5, 0.3, 0.3));
+                new Protection(0.5, 0.3, 0.3)),
+                Map.entry("unarmed", 3.0),
+                Map.entry("dodging", 3.0));
     }
 
     @Override

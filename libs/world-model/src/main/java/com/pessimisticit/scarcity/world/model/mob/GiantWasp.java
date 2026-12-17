@@ -26,11 +26,13 @@ public final class GiantWasp extends Insect implements Swarm {
 
     /** The prototype: every giant wasp of the game is made from it. */
     static Species defaults() {
-        return made(new GiantWasp(), new Profile(150.0, 2.0, 8.0, 0.08, 2.0,
+        return skilled(made(new GiantWasp(), new Profile(150.0, 2.0, 8.0, 0.08, 2.0,
                 new Attributes(1.2, 1.0, 10.0, 1.0),
                 FIGHTER, new Body(false), BloodColor.YELLOW,
                 natural(0.8, DamageTypes.PIERCING, 0.12, 0.7)),
-                new Protection(0.8, 0.5, 0.3));
+                new Protection(0.8, 0.5, 0.3)),
+                Map.entry("unarmed", 2.0),
+                Map.entry("dodging", 4.0));
     }
 
     @Override

@@ -136,7 +136,7 @@ class ArenaGameTest {
         Entity spectator = arena.spectator();
         assertThat(spectator).isInstanceOf(Player.class);
         assertThat(spectator.controller()).isEqualTo(new Controller.User(SUB));
-        assertThat(spectator.actions()).containsExactly("step", "wait", "pick-up", "drop", "equip", "unequip");
+        assertThat(spectator.actions()).containsExactly("step", "wait", "pick-up", "drop", "equip", "unequip", "train");
         assertThat(spectator.stepReach()).isEqualTo(5.0);
         assertThat(spectator.vision()).isEqualTo(10.0);
         assertThat(spectator.damageable()).isFalse();

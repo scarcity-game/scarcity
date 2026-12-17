@@ -27,8 +27,8 @@ class DenTest {
     @Test
     void aDenMakesOneMobAfterItsWait() {
         Store store = room();
-        // the interval, then radius, mass, speed, four attributes and four of the natural weapon and hp per level, then the next cycle's interval; the pick and the spot are uniform
-        ScriptedRandom random = new ScriptedRandom().uniform(0.0, 0.0).normal(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        // the interval, then radius, mass, speed, four attributes and four of the natural weapon, one for its dodging and hp per level, then the next cycle's interval; the pick and the spot are uniform
+        ScriptedRandom random = new ScriptedRandom().uniform(0.0, 0.0).normal(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         AdvanceResult result = store.advance(Room.intent(Room.waitFor(7.0)), random);
 
         List<EffectEntry> effects = Entries.of(result.log(), EffectEntry.class);

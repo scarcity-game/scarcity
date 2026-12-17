@@ -17,7 +17,7 @@ in reach of each other in an empty arena, and runs one advance with a
 `Decider` that has each strike the other on its every turn, until one dies
 or `Duel.TIME_LIMIT` (600 game seconds, a draw). Nobody moves: this is the
 combat math alone, not reach, speed or pathing. The first striker is a coin
-flip. The fighter's loadout is equipped, its items' weapons varied as the game
+flip. Skills (each above 0) are drawn around the roster's like attributes (`Draws.vary`, unlogged). The fighter's loadout is equipped, its items' weapons varied as the game
 makes them, and its main-hand weapon wielded (`Creature.withWielding`, as the
 engine keeps it); its armour is worn (`Creature.withWornProtection`, as the engine keeps it) and mitigates the blows it takes (`damage`).
 
@@ -41,7 +41,7 @@ current rules produce; regenerate it (README.md).
 ## Changing the roster
 `roster.json`: `creatures` (an `Archetype` each: a `base` mob prototype
 for class, body and slots, then name, level, strength, dexterity,
-intelligence, hp, radius, mass, and optionally `naturalProtection`, else the base's), the `fighter`, its `fighterLevels`,
+intelligence, hp, radius, mass, and optionally `naturalProtection` and `skills`, else the base's: a mob species gives a few, so a creature dodges and strikes as the game's does), the `fighter`, its `fighterLevels`, `fighterSkills` (the fighter's skills at each level, by `Roster.levelKey`: an illustrative spend of its skill points, `swords` and `clubs` both given since the loadouts share one map; level 1 has none),
 `loadouts` (item prototypes), `targetLoadout` and `targets` (by level, as
 `Roster.levelKey` writes it, then creature key). Regenerate the report in
 the same PR.

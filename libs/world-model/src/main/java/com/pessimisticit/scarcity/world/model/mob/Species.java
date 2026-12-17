@@ -74,6 +74,16 @@ public abstract class Species extends Mob implements FactionMember {
         return (Species) ((Creature) made(blank, profile)).withNaturalProtection(protection);
     }
 
+    /** {@code species} with these skills discovered, each at its level, in this order (they are varied when a den makes the mob). */
+    @SafeVarargs
+    protected static Species skilled(Species species, Map.Entry<String, Double>... skills) {
+        Map<String, Double> byName = new LinkedHashMap<>();
+        for (Map.Entry<String, Double> skill : skills) {
+            byName.put(skill.getKey(), skill.getValue());
+        }
+        return (Species) species.withSkills(byName);
+    }
+
     /** An unarmed weapon of {@code types}: accuracy 1, the rest as given. */
     protected static Weapon natural(double damage, DamageTypes types, double reach, double strikeTime) {
         return new Weapon("unarmed", damage, types, 1.0, reach, strikeTime);

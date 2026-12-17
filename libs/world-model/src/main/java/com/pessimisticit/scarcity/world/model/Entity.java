@@ -5,6 +5,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonSetter;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
 
@@ -50,6 +51,7 @@ public abstract class Entity extends Resource {
     private Double maxHp;
     private Double hpPerLevel;
     private Integer skillPoints;
+    @JsonInclude(JsonInclude.Include.NON_EMPTY) private Map<String, Double> skills;
     private Double level;
     private Double strength;
     private Double dexterity;
@@ -108,10 +110,7 @@ public abstract class Entity extends Resource {
         return speed;
     }
 
-    /**
-     * How far one {@code step} may take it, in metres: {@code speed} x {@link #MAX_STEP_DURATION}; null with no
-     * speed. Derived, so it is written (for the client to draw) and dropped on read, never a second source.
-     */
+    /** How far one {@code step} may take it, in metres: {@code speed} x {@link #MAX_STEP_DURATION}; null with no speed. Derived: written for a client, dropped on read. */
     @JsonProperty("stepReach")
     public Double stepReach() {
         return speed == null ? null : speed * MAX_STEP_DURATION;
@@ -124,11 +123,7 @@ public abstract class Entity extends Resource {
         // Derived again from the speed.
     }
 
-    /**
-     * What it is drawn as (docs/resources.md, "Appearance"): its prototype's ({@link #prototypeAppearance()}); a
-     * creature's is dressed in what it wears. Null (absent in JSON) when it has none. Derived, so it is written (for a
-     * client to draw) and dropped on read.
-     */
+    /** What it is drawn as (docs/resources.md, "Appearance"): its prototype's, a creature's dressed in what it wears; null when none. Derived: written for a client, dropped on read. */
     @JsonProperty("appearance")
     public Appearance appearance() {
         return prototypeAppearance();
@@ -171,17 +166,9 @@ public abstract class Entity extends Resource {
         return cell == null || cellPolygon != null;
     }
 
-    /**
-     * The same wall with its shape read from {@code wallCell}, the {@code wall} cell it names; its position
-     * becomes the cell's centroid. Nothing of the cell is written with the entity.
-     */
+    /** The same wall with its shape read from {@code wallCell}, the cell it names (its position becomes the cell's centroid); nothing of the cell is written with it. */
     public final Entity resolve(Cell wallCell) {
-        if (cell == null || !cell.equals(wallCell.id())) {
-            throw new IllegalArgumentException("cell: " + id() + " names " + cell + ", not " + wallCell.id());
-        }
-        if (wallCell.kind() != Cell.Kind.WALL) {
-            throw new IllegalArgumentException("cell: " + wallCell.id() + " is " + wallCell.kind() + ", not a wall");
-        }
+        EntityShapes.checkWall(id(), cell, wallCell);
         Entity copy = copy();
         copy.cellPolygon = wallCell.polygon();
         copy.position = wallCell.position();
@@ -194,11 +181,10 @@ public abstract class Entity extends Resource {
     }
 
     /**
-     * Its shape: a circle of its {@code radius} at its {@code position}, its polygon, or its
-     * cell's polygon; null on an entity with none (a placeholder, a prototype).
+     * Its shape: a circle of its {@code radius} at its {@code position}, its polygon, or its cell's polygon; null
+     * on an entity with none (a placeholder, a prototype).
      *
-     * @throws IllegalStateException if it has a radius but no position yet, or names a cell it
-     *     hasn't been {@link #resolve resolved} against: a wall nobody can see is a bug (#345)
+     * @throws IllegalStateException with a radius but no position yet, or a cell not {@link #resolve resolved} (#345)
      */
     public Shape shape() {
         return EntityShapes.of(id(), position, radius, polygon, cell, cellPolygon);
@@ -221,6 +207,16 @@ public abstract class Entity extends Resource {
     /** Its unspent skill points, a whole number >= 0; null on one that has never gained a level. */
     public Integer skillPoints() {
         return skillPoints;
+    }
+
+    /** The skills it has discovered, name to level (>= 0), in the order found; never null (docs/resources.md, "Skills"). */
+    public Map<String, Double> skills() {
+        return skills;
+    }
+
+    /** Its level in skill {@code name}: 0 when it has not discovered it, and when it has at 0. */
+    public double skill(String name) {
+        return skills.getOrDefault(name, 0.0);
     }
 
     /** Its level, strength, dexterity and intelligence; null on an entity with none (a wall, a pebble). */
@@ -307,6 +303,7 @@ public abstract class Entity extends Resource {
         if (skillPoints != null && skillPoints < 0) {
             throw new IllegalArgumentException("skillPoints: must be >= 0, got " + skillPoints);
         }
+        skills = Skills.checked(skills);
         if (maxHp != null && !Boolean.TRUE.equals(damageable)) {
             throw new IllegalArgumentException("maxHp: only a damageable entity has maxHp");
         }
@@ -318,7 +315,6 @@ public abstract class Entity extends Resource {
         foes = foes == null ? List.of() : List.copyOf(foes);
         foes.forEach(f -> Ids.require(ResourceKind.ENTITY.prefix(), f));
     }
-
 
     private void validateShape() {
         polygon = EntityShapes.checkKeys(cell, radius, polygon);
@@ -406,6 +402,11 @@ public abstract class Entity extends Resource {
 
     public final Entity withSkillPoints(Integer newSkillPoints) {
         return validated(c -> c.skillPoints = newSkillPoints);
+    }
+
+    /** The same entity with these skills (name to level, in order); an empty map or null: none discovered. */
+    public final Entity withSkills(Map<String, Double> newSkills) {
+        return validated(c -> c.skills = newSkills);
     }
 
     /** The same entity with these attributes; null drops them. */

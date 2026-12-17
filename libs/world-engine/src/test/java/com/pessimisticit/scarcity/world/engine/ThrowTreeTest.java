@@ -57,18 +57,19 @@ class ThrowTreeTest {
                 "20 intent orbiter <- null",
                 "21 action-start orbiter <- 20",
                 "22 effect line-attack <- 21",
-                "23 effect damage <- 22",
-                "24 effect break <- 22",
-                "25 effect settle <- 24",
-                "26 effect create-item <- 25",
-                "27 action-end rat <- 15",
-                "28 action-start rat <- null",
-                "29 action-end orbiter <- 21",
-                "30 action-end rat <- 28",
-                "31 action-start rat <- null");
-        assertThat(result.log().subList(0, 7)).allMatch(logEntry -> logEntry.root() == 20);
-        assertThat(result.log().subList(0, 7)).as("the projectile lands at once").allMatch(logEntry -> logEntry.time() == 10.0);
-        assertThat(result.log().get(7).root()).isEqualTo(15);
+                "23 effect discover-skill <- 22",
+                "24 effect damage <- 22",
+                "25 effect break <- 22",
+                "26 effect settle <- 25",
+                "27 effect create-item <- 26",
+                "28 action-end rat <- 15",
+                "29 action-start rat <- null",
+                "30 action-end orbiter <- 21",
+                "31 action-end rat <- 29",
+                "32 action-start rat <- null");
+        assertThat(result.log().subList(0, 8)).allMatch(logEntry -> logEntry.root() == 20);
+        assertThat(result.log().subList(0, 8)).as("the projectile lands at once").allMatch(logEntry -> logEntry.time() == 10.0);
+        assertThat(result.log().get(8).root()).isEqualTo(15);
         assertThat(rng.exhausted()).isTrue();
 
         assertThat(result.log()).as("only the damage draw is logged").flatExtracting(LogEntry::draws).containsExactly(
@@ -83,13 +84,13 @@ class ThrowTreeTest {
         AdvanceResult result = store.advance(Room.intent(Room.throwAt(5.0, 4.0, 0.1)),
                 new ScriptedRandom().normal(0.0, 0.0, 0.4).uniform(0.1));
 
-        EffectEntry settle = Entries.as(result.log().get(5), EffectEntry.class);
+        EffectEntry settle = Entries.as(result.log().get(6), EffectEntry.class);
         String stash = settle.changes().getFirst().id();
         assertThat(result.log().stream().flatMap(logEntry -> logEntry.changes().stream()).filter(change -> change.op() == LogChange.Op.CREATED))
                 .as("only the stash and its rubble").extracting(LogChange::type).containsExactly("entity", "item");
         assertThat(settle.result().get("stash").asString()).isEqualTo(stash);
         assertThat(settle.result().get("newStash").asBoolean()).isTrue();
-        LogChange made = result.log().get(6).changes().getFirst();
+        LogChange made = result.log().get(7).changes().getFirst();
         assertThat(made.type()).isEqualTo("item");
         assertThat(made.parent()).isEqualTo(stash);
         assertThat(store.state(stash).position().x()).as("the pillar's near side").isCloseTo(5.5, within(1e-9));

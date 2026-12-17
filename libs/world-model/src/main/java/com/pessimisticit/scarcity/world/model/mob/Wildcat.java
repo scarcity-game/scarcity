@@ -26,11 +26,13 @@ public final class Wildcat extends Feline implements Beast {
 
     /** The prototype: every wildcat of the game is made from it. */
     static Species defaults() {
-        return made(new Wildcat(), new Profile(5_000.0, 1.8, 10.0, 0.2, 5.0,
+        return skilled(made(new Wildcat(), new Profile(5_000.0, 1.8, 10.0, 0.2, 5.0,
                 new Attributes(1.6, 2.5, 9.0, 2.0),
                 FIGHTER, new Body(true), BloodColor.RED,
                 natural(1.8, new DamageTypes(0.8, 0.2, 0.0), 0.2, 0.8)),
-                new Protection(0.5, 0.3, 0.3));
+                new Protection(0.5, 0.3, 0.3)),
+                Map.entry("unarmed", 3.0),
+                Map.entry("dodging", 4.0));
     }
 
     @Override

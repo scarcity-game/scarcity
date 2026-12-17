@@ -15,6 +15,8 @@ import com.pessimisticit.scarcity.world.model.Creature;
 import com.pessimisticit.scarcity.world.model.DamageTypes;
 import com.pessimisticit.scarcity.world.model.Draw;
 import com.pessimisticit.scarcity.world.model.Entity;
+import com.pessimisticit.scarcity.world.model.Item;
+import com.pessimisticit.scarcity.world.model.ItemPrototypes;
 import com.pessimisticit.scarcity.world.model.Npc;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Prototypes;
@@ -27,7 +29,10 @@ import com.pessimisticit.scarcity.world.model.rules.Catalogue;
 import com.pessimisticit.scarcity.world.model.rules.LogTag;
 import com.pessimisticit.scarcity.world.model.rules.MessageType;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.SortedMap;
+import java.util.TreeMap;
 import org.junit.jupiter.api.Test;
 
 /** A strike end to end through the engine: reach, the hit and damage draws in the log, and a kill. */
@@ -49,7 +54,7 @@ class StrikeTest {
     /** A striker of radius 0.3 at the origin: strength 4, dexterity 1, fists. */
     private static Entity striker() {
         return ((Creature) Prototypes.get("mouse").withName("goblin").withRadius(0.3)
-                .withPosition(new Position(0.0, 0.0)).withAttributes(new Attributes(2.0, 4.0, 1.0, 1.0))
+                .withPosition(new Position(0.0, 0.0)).withAttributes(new Attributes(2.0, 4.0, 1.0, 1.0)).withSkills(Map.of())
                 .withActions(List.of("strike", "wait")).withController(BRAWLER).withId(STRIKER).withVersion(1))
                 .withNaturalWeapon(FISTS);
     }
@@ -67,7 +72,7 @@ class StrikeTest {
     /** {@link #target} with the mouse's red blood. */
     private static Entity bleeding(double x, double hp) {
         return Prototypes.get("mouse").withName("dog").withRadius(0.2).withPosition(new Position(x, 0.0))
-                .withAttributes(new Attributes(1.5, 1.0, 1.0, 1.0)).withHp(hp).withId(TARGET).withVersion(1);
+                .withAttributes(new Attributes(1.5, 1.0, 1.0, 1.0)).withSkills(Map.of()).withHp(hp).withId(TARGET).withVersion(1);
     }
 
     /** An idle npc far off: an area with no npc or player in it stands still (docs/actions.md, "Turns"). */
@@ -122,10 +127,11 @@ class StrikeTest {
     }
 
     /** Both have dexterity 1; the target's radius 0.2 makes it √1.25 harder to hit; it wears nothing and can move. */
-    private static final MeleeAttack.Accuracy ACCURACY = new MeleeAttack.Accuracy(1.0, 1 + Math.log1p(0.2),
+    private static final MeleeAttack.Accuracy ACCURACY = new MeleeAttack.Accuracy(1.0, 1 + Math.log1p(0.2), 1.0,
             1 + Math.log1p(0.2));
     private static final MeleeAttack.Evasion EVASION = new MeleeAttack.Evasion(Math.sqrt(1.25), 1 + Math.log1p(0.2),
-            1.0, 1.0, Math.sqrt(1.25) * (1 + Math.log1p(0.2)));
+            1.0, 1.0, 1.0, 1.0, 1.0, Math.sqrt(1.25) * (1 + Math.log1p(0.2)));
+    private static final MeleeAttack.Force FORCE = new MeleeAttack.Force(2.0, 1 + Math.log(2.0), 1.0, MEAN);
     /** ln(accuracy / evasion): about -0.112, so a hit needs the draw a little above its mean. */
     private static final double HIT_MEAN = Math.log(ACCURACY.value() / EVASION.value());
 
@@ -136,7 +142,7 @@ class StrikeTest {
         EffectEntry attack = effect(result, "melee-attack").orElseThrow();
         assertThat(attack.draws()).containsExactly(new LoggedDraw("hit",
                 new Draw.Gaussian(HIT_MEAN, MeleeAttack.HIT_SD, null, HIT_MEAN + MeleeAttack.HIT_SD * 0.5)));
-        assertThat(attack.result()).isEqualTo(WorldJson.toTree(new MeleeAttack.Result(ACCURACY, EVASION, true)));
+        assertThat(attack.result()).isEqualTo(WorldJson.toTree(new MeleeAttack.Result(ACCURACY, EVASION, FORCE, true)));
         EffectEntry damage = effect(result, "damage").orElseThrow();
         assertThat(damage.cause()).isEqualTo(attack.seq());
         assertThat(damage.draws()).containsExactly(new LoggedDraw("damage",
@@ -168,7 +174,7 @@ class StrikeTest {
         // hit: -0.112 - 0.7 * 0.5 = -0.462, not above 0
         AdvanceResult result = strike(striker(), target(0.5, 10.0), new ScriptedRandom().normal(-0.5));
         assertThat(effect(result, "melee-attack").orElseThrow().result())
-                .isEqualTo(WorldJson.toTree(new MeleeAttack.Result(ACCURACY, EVASION, false)));
+                .isEqualTo(WorldJson.toTree(new MeleeAttack.Result(ACCURACY, EVASION, FORCE, false)));
         assertThat(effect(result, "damage")).isEmpty();
         assertThat(((Entity) result.write(TARGET).orElseThrow().resource()).foes()).as("a miss makes a foe too")
                 .containsExactly(STRIKER);
@@ -249,5 +255,118 @@ class StrikeTest {
         assertThat(effect(result, "damage").orElseThrow().draws().get(0).draw()).isEqualTo(new Draw.Gaussian(mean,
                 MeleeAttack.DAMAGE_SD * mean, new Draw.Truncate(0.0, Double.MAX_VALUE), mean));
         assertThat(strikeStart(result).actionInProgress().end()).isEqualTo(1.0);
+    }
+
+    private static List<String> discovered(AdvanceResult result) {
+        return result.log().stream().filter(EffectEntry.class::isInstance).map(EffectEntry.class::cast)
+                .filter(entry -> entry.loggedEffect().type().equals("discover-skill"))
+                .map(entry -> entry.loggedEffect().params().get("entity").asString().substring(entry.loggedEffect().params().get("entity").asString().length() - 7) + ":"
+                        + entry.loggedEffect().params().get("skill").asString())
+                .toList();
+    }
+
+    private static Entity written(AdvanceResult result, String id) {
+        return (Entity) result.write(id).orElseThrow().resource();
+    }
+
+    @Test
+    void aStrikeDiscoversTheWeaponsSkillForTheStrikerAndDodgingForTheTargetHitOrMiss() {
+        AdvanceResult result = strike(striker(), target(0.5, 10.0), new ScriptedRandom().normal(-3.0));
+        assertThat(effect(result, "melee-attack").orElseThrow().result().get("hit").asBoolean()).isFalse();
+        assertThat(discovered(result)).containsExactly("0000002:unarmed", "0000003:dodging");
+        assertThat(written(result, STRIKER).skills()).containsExactly(Map.entry("unarmed", 0.0));
+        assertThat(written(result, TARGET).skills()).containsExactly(Map.entry("dodging", 0.0));
+        assertThat(effect(result, "discover-skill").orElseThrow().logTag())
+                .isEqualTo(new LogTag(MessageType.SKILL, 4));
+    }
+
+    @Test
+    void aSkillAlreadyDiscoveredIsNotDiscoveredAgainOrReset() {
+        Entity known = striker().withSkills(Map.of("unarmed", 2.0));
+        AdvanceResult result = strike(known, target(0.5, 10.0).withSkills(Map.of("dodging", 1.0)),
+                new ScriptedRandom().normal(-3.0));
+        assertThat(discovered(result)).isEmpty();
+        assertThat(result.write(STRIKER).map(write -> ((Entity) write.resource()).skill("unarmed")).orElse(2.0))
+                .isEqualTo(2.0);
+    }
+
+    @Test
+    void aTargetWearingBodyArmourAndHoldingAShieldDiscoversThoseToo() {
+        SortedMap<String, List<Item>> held = new TreeMap<>();
+        held.put(TARGET, List.of(item("leather-armour", 1), item("buckler", 2)));
+        AdvanceResult result = Engine.advance(new AreaSnapshot(area(), List.of(striker(), target(0.5, 10.0), onlooker()),
+                held, Map.of()), Intent.of(STRIKER, Strike.specFor(TARGET), BRAWLER),
+                new ScriptedRandom().normal(-3.0), 1, CATALOGUE);
+        assertThat(discovered(result)).containsExactly("0000002:unarmed", "0000003:dodging",
+                "0000003:armour", "0000003:shields");
+    }
+
+    @Test
+    void aBodyPieceWithoutAShieldDiscoversNeitherShieldsNorTheShieldOnlyArmour() {
+        SortedMap<String, List<Item>> held = new TreeMap<>();
+        held.put(TARGET, List.of(item("buckler", 1)));
+        AdvanceResult result = Engine.advance(new AreaSnapshot(area(), List.of(striker(), target(0.5, 10.0), onlooker()),
+                held, Map.of()), Intent.of(STRIKER, Strike.specFor(TARGET), BRAWLER),
+                new ScriptedRandom().normal(-3.0), 1, CATALOGUE);
+        assertThat(discovered(result)).containsExactly("0000002:unarmed", "0000003:dodging",
+                "0000003:shields");
+    }
+
+    private static Item item(String prototype, int number) {
+        return ItemPrototypes.get(prototype).withEquipped(true)
+                .<Item>withId("item:00000000-0000-4000-8000-%012d".formatted(100 + number)).withVersion(1);
+    }
+
+    private static double factor(double skill) {
+        return 1 + Math.log1p(skill / MeleeAttack.SKILL_K);
+    }
+
+    @Test
+    void theWeaponsSkillRaisesAccuracyAndDamageAndShortensTheBlow() {
+        Weapon sword = new Weapon("swords", 3.0, new DamageTypes(0.7, 0.3, 0.0), 1.2, 0.6, 1.0);
+        Entity skilled = wielding(sword, 1000.0).withSkills(Map.of("swords", 10.0, "unarmed", 99.0));
+        AdvanceResult result = strike(skilled, target(0.9, 100.0), new ScriptedRandom().normal(0.5, 0.0));
+        double skill = factor(10.0);
+        double slowing = 1 + Math.log1p(0.25 / Strike.MASS_K);
+        assertThat(strikeStart(result).actionInProgress().end()).isEqualTo(slowing / skill, within(1e-12));
+        var accuracy = effect(result, "melee-attack").orElseThrow().result().get("accuracy");
+        assertThat(accuracy.get("skill").asDouble()).isEqualTo(skill, within(1e-12));
+        assertThat(accuracy.get("value").asDouble())
+                .isEqualTo(1.2 * (1 + Math.log1p(0.2)) * skill, within(1e-12));
+        double mean = 3.0 * (1 + Math.log(2.0)) * skill;
+        assertThat(effect(result, "melee-attack").orElseThrow().result().get("force").get("mean").asDouble())
+                .isEqualTo(mean, within(1e-12));
+        assertThat(effect(result, "damage").orElseThrow().draws().get(0).draw())
+                .isEqualTo(new Draw.Gaussian(mean, MeleeAttack.DAMAGE_SD * mean,
+                        new Draw.Truncate(0.0, Double.MAX_VALUE), mean));
+    }
+
+    @Test
+    void dodgingMultipliesEvasion() {
+        AdvanceResult result = strike(striker(), target(0.5, 10.0).withSkills(Map.of("dodging", 5.0)),
+                new ScriptedRandom().normal(-3.0));
+        var evasion = effect(result, "melee-attack").orElseThrow().result().get("evasion");
+        assertThat(evasion.get("dodging").asDouble()).isEqualTo(factor(5.0), within(1e-12));
+        assertThat(evasion.get("value").asDouble()).isEqualTo(EVASION.value() * factor(5.0), within(1e-12));
+    }
+
+    @Test
+    void aShieldAddsItsEvasionGrowingWithTheShieldsSkillAndArmourSkillEasesWhatIsWorn() {
+        Item buckler = item("buckler", 1);
+        Item armour = item("leather-armour", 2);
+        double kilograms = (buckler.mass() + armour.mass()) / 1000.0;
+        SortedMap<String, List<Item>> held = new TreeMap<>();
+        held.put(TARGET, List.of(buckler, armour));
+        Entity trained = target(0.5, 10.0).withSkills(Map.of("shields", 10.0, "armour", 10.0));
+        AdvanceResult result = Engine.advance(new AreaSnapshot(area(), List.of(striker(), trained, onlooker()), held,
+                Map.of()), Intent.of(STRIKER, Strike.specFor(TARGET), BRAWLER),
+                new ScriptedRandom().normal(-3.0), 1, CATALOGUE);
+        var evasion = effect(result, "melee-attack").orElseThrow().result().get("evasion");
+        assertThat(evasion.get("shield").asDouble())
+                .isEqualTo(1 + buckler.shield().evasion() * factor(10.0), within(1e-12));
+        assertThat(evasion.get("armour").asDouble()).isEqualTo(factor(10.0), within(1e-12));
+        // strength 1: the worn kilograms divided by the armour factor
+        assertThat(evasion.get("encumbrance").asDouble())
+                .isEqualTo(1 + Math.log1p(kilograms / 1.0 / factor(10.0) / MeleeAttack.ENCUMBRANCE_K), within(1e-12));
     }
 }

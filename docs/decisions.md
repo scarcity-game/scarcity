@@ -30,7 +30,9 @@ Decided with the human after a survey of MMOs, tabletop games and roguelikes (#2
 - **Levels and skills.** `level` is a float: the character level is its floor, the fraction progress to the
   next (#1485). Experience from a kill is split among the living entities in the area hostile to the dead one,
   weighted by level so the highest take the lion's share (escorting a low-level ally doesn't pay). Levels give
-  skill points for skills discovered by doing; weapon skills are by weapon type (#1486).
+  skill points for skills discovered by doing; weapon skills are by weapon type (#1486): a skill is
+  discovered by doing and then only rises by spending skill points (`train`); each acts through one factor
+  `1 + ln(1 + level / 5)`, with no new draws in combat.
 - **Combat math lives in `libs/combat`**, not `libs/world-model`: the world model holds resources and their
   state, not how they change (#1479 takes the rest of the rules out). `damage`, `throw` and `line-attack`
   moved there with `strike`, so armour can reach thrown hits without a second `damage`. `world-engine`'s and

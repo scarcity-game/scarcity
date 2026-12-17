@@ -25,10 +25,12 @@ public final class CaveBat extends Bat implements Winged {
 
     /** The prototype: every cave bat of the game is made from it. */
     static Species defaults() {
-        return made(new CaveBat(), new Profile(60.0, 2.5, 10.0, 0.07, 2.0,
+        return skilled(made(new CaveBat(), new Profile(60.0, 2.5, 10.0, 0.07, 2.0,
                 new Attributes(1.0, 0.8, 10.0, 1.0),
                 FIGHTER, new Body(true), BloodColor.RED,
-                natural(0.65, DamageTypes.PIERCING, 0.1, 0.8)));
+                natural(0.65, DamageTypes.PIERCING, 0.1, 0.8))),
+                Map.entry("unarmed", 1.0),
+                Map.entry("dodging", 4.0));
     }
 
     @Override

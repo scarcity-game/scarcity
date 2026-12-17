@@ -26,11 +26,13 @@ public final class CaveSpider extends Arachnid implements Swarm {
 
     /** The prototype: every cave spider of the game is made from it. */
     static Species defaults() {
-        return made(new CaveSpider(), new Profile(3_000.0, 1.3, 8.0, 0.2, 4.0,
+        return skilled(made(new CaveSpider(), new Profile(3_000.0, 1.3, 8.0, 0.2, 4.0,
                 new Attributes(1.5, 1.8, 9.0, 1.0),
                 FIGHTER, new Body(false), BloodColor.YELLOW,
                 natural(1.3, DamageTypes.PIERCING, 0.2, 1.0)),
-                new Protection(1.0, 0.6, 0.4));
+                new Protection(1.0, 0.6, 0.4)),
+                Map.entry("unarmed", 2.0),
+                Map.entry("dodging", 2.0));
     }
 
     @Override

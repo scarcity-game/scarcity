@@ -66,7 +66,8 @@ clients never make values up. Units are SI: lengths in **metres**, mass in
 | `damageable` | boolean: damage affects its `hp`. Always written; absent reads as false |
 | `maxHp` | on a damageable entity, optional: the most `hp` it has when whole. A creature made from a species has its spawn hp; one without it counts its current `hp` as the base at its first `level-up`. Raised by `hpPerLevel` at each new character level together with `hp` |
 | `hpPerLevel` | optional, > 0: the hp each new character level adds to `maxHp` and `hp`. A species gives 10% of its hp (`Progression.HP_PER_LEVEL_FRACTION`), varied (`Draws.vary`, unlogged) when a den makes the mob; absent: 10% of its max hp |
-| `skillPoints` | optional whole number >= 0: unspent skill points, +2 at each new character level (`Progression.SKILL_POINTS_PER_LEVEL`; spent in #1486). Absent until the first level gained |
+| `skillPoints` | optional whole number >= 0: unspent skill points, +2 at each new character level (`Progression.SKILL_POINTS_PER_LEVEL`), spent on skills by `train` ("Skills"). Absent until the first level gained |
+| `skills` | optional map, skill name to level (a float >= 0), present only once a skill is discovered ("Skills"); absent (an empty map in Java) when none is. In the order they were found |
 | `hp` | present exactly when `damageable` is true. An entity whose `hp` reaches 0 dies: it is destroyed, leaving a corpse if it has a `body` (`action-types.md`, `damage` and `die`), so one still in play has `hp` > 0 |
 | `speed` | m/s, on things that move. **1 m/s is the usual speed** of an entity that walks (a person); faster or slower is a choice of its prototype. A `step` goes at most speed × 5 s (`action-types.md`) |
 | `stepReach` | metres, how far one `step` may go: `speed` × 5 s, on every entity with a `speed`. **Derived**: the server writes it so a client can draw the reach without copying the rule, and drops it on read, so it is never a source and never disagrees with `speed` |
@@ -454,7 +455,7 @@ circle two cells and 1.5 m inside the outline's inradius (`den[i].x`, `den[i].y`
 until it is in that circle and 4 m from every other den and from the
 middle. The user who made it is in the
 middle as a **spectator**: a `player` (prototype `spectator`, category `humanoid`) that doesn't
-fight (`actions: ["step", "wait", "pick-up", "drop", "equip", "unequip"]`, not `damageable`, `overlap`), up from time 0, so
+fight (`actions: ["step", "wait", "pick-up", "drop", "equip", "unequip", "train"]`, not `damageable`, `overlap`), up from time 0, so
 time moves when they act (`actions.md`, "Turns"). 1.5 m east of them lies a **rack**: a stash of one of
 each sample item to try on (short sword, buckler, leather cap, leather armour, cloak, leather boots, copper
 ring, copper bracelet, amulet), each item's mass drawn about its prototype's (`Draws.vary`) after every
@@ -593,6 +594,32 @@ equipped.
 Carried mass doesn't slow anyone (#710). Mobs come with some of the sample
 items (`prototypes/items/`; `action-types.md`, "Kits").
 
+### Skills
+A creature's **`skills`** is a map from skill name to level, a float >= 0. A skill is in it only once **discovered**:
+the first time its creature does the thing the skill is for, the skill appears at 0 and the log says so
+(`discover-skill`, `action-types.md`). There is no map key for what it has not done, so a client lists exactly the
+skills a creature has met. Skills rise only by spending `skillPoints` (+2 a character level, "Attributes and
+factions"): the `train` action takes `{skill, points}`, the skill must be discovered and `points` at most the unspent
+ones, and each point adds 1 to the level and costs 1 s of game time.
+
+| skill | discovered by | what its factor multiplies |
+|---|---|---|
+| a weapon's `skill` (`swords`, `daggers`, `clubs`, `unarmed`, …) | striking with that weapon (a natural weapon or fists: `unarmed`) | accuracy and damage mean of the blow; divides the strike time |
+| `throwing` | throwing something | accuracy (divides the scatter) and damage of a throw |
+| `dodging` | being struck at, hit or miss | evasion |
+| `armour` | being struck at while wearing body armour (an equipped item with `armour` in the `body` slot) | eases encumbrance: the worn kilograms are divided by it |
+| `shields` | being struck at while holding a shield (an equipped item with a `shield`) | the shield's evasion bonus |
+
+Every skill acts through one factor, `1 + ln(1 + level / 5)` (`MeleeAttack.skillFactor`, `SKILL_K` 5): 1 at 0 (and
+for a skill not discovered), 1.69 at 5, 2.1 at 10, with no cap. The factors are deterministic: skills add no draw to
+a fight (`action-types.md`, `melee-attack`, `line-attack`, `strike`). A mob's species gives it a few skills at once
+(unarmed, dodging, and the skill of the gear in its kit); a den varies each above 0 about its species' level
+(`Draws.vary`, sd 5%, unlogged, one draw each in the order given, after the natural armour's and before `hpPerLevel`).
+
+```json
+"skillPoints": 1, "skills": {"swords": 3.0, "dodging": 1.0}
+```
+
 ### Weapons
 A blow is struck with a **weapon**, a flat object
 `{skill, damage, damageTypes, accuracy, reach, strikeTime}`, every number above 0:
@@ -642,6 +669,10 @@ Armour is a **protection** per damage type, a flat object
   boots 0.1, a shield 0.15, a cloak 0.3. Leather and padding are better against bludgeoning, mail (when there is
   some) against slashing. Like a weapon, its `protection` is drawn around the prototype's when the item is made
   (`Draws.vary`, sd 5%, unlogged, one draw for each type above 0; `coverage` doesn't vary).
+- An **item** may have a **`shield`**, `{evasion}` (optional, from its prototype, not varied; the buckler has 0.3):
+  while it is equipped its holder's evasion is multiplied by `1 + evasion × (1 + ln(1 + shields / 5))`, `shields`
+  being the holder's skill ("Skills"): 1.3 for the buckler with no skill, 1.5 at 5, 1.63 at 10 (`action-types.md`,
+  `melee-attack`). A shield usually has `armour` too.
 - A **creature** has an optional **`naturalProtection`**, a protection: hide, scales, chitin, fur, bone. Most small
   animals have 0 to 1, a skeleton resists piercing. It is given by the species and varied when the mob is
   made (`spawn`, a dive level's mouse) like its `naturalWeapon`.
