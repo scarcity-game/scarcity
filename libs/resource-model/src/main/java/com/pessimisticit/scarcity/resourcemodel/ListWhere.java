@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
 
-/** The WHERE clause and bound arguments of {@link ResourceStore#list}, for the table alias {@code r}. */
+/** The WHERE clause and bound arguments of {@link ResourceStore#find}, for the table alias {@code r}. */
 record ListWhere(String sql, List<Object> args) {
 
     /** Filter keys are bound as parameters anyway; this keeps them sane and keeps logs readable. */
