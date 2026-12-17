@@ -46,9 +46,9 @@ final class FloorGraph {
                 solids.add(cell.polygon());
             }
         }
-        int n = polygons.size();
-        clearance = new double[n];
-        first = new int[n + 1];
+        int count = polygons.size();
+        clearance = new double[count];
+        first = new int[count + 1];
         List<Link> links = new ArrayList<>();
         for (Cell cell : cells.values()) {
             Integer i = index.get(cell.id());
@@ -59,7 +59,7 @@ final class FloorGraph {
             first[i] = links.size();
             openings(cell, index, links);
         }
-        first[n] = links.size();
+        first[count] = links.size();
         to = links.stream().mapToInt(Link::to).toArray();
         width = links.stream().mapToDouble(Link::width).toArray();
         left = links.stream().map(Link::left).toArray(Position[]::new);
@@ -71,13 +71,13 @@ final class FloorGraph {
         List<Position> polygon = cell.polygon();
         for (int k = 0; k < polygon.size(); k++) {
             Cell.Neighbour across = cell.neighbours().get(k);
-            Position a = polygon.get(k);
-            Position b = polygon.get((k + 1) % polygon.size());
+            Position start = polygon.get(k);
+            Position end = polygon.get((k + 1) % polygon.size());
             Integer j = across.cell() == null ? null : index.get(across.cell());
             if (across.cell() == null) {
-                solids.add(List.of(a, b));
+                solids.add(List.of(start, end));
             } else if (j != null && across.width() != null) {
-                links.add(new Link(j, across.width(), b, a));
+                links.add(new Link(j, across.width(), end, start));
             }
         }
     }
@@ -95,9 +95,9 @@ final class FloorGraph {
         int nearest = -1;
         double best = Double.POSITIVE_INFINITY;
         for (int i = 0; i < size(); i++) {
-            double d = distance(polygons.get(i), p);
-            if (d < best) {
-                best = d;
+            double dist = distance(polygons.get(i), p);
+            if (dist < best) {
+                best = dist;
                 nearest = i;
             }
         }
@@ -119,12 +119,12 @@ final class FloorGraph {
         boolean inside = true;
         double best = Double.POSITIVE_INFINITY;
         for (int k = 0; k < polygon.size(); k++) {
-            Position a = polygon.get(k);
-            Position b = polygon.get((k + 1) % polygon.size());
-            if (Geometry.cross(a, b, p) < 0.0) {
+            Position start = polygon.get(k);
+            Position end = polygon.get((k + 1) % polygon.size());
+            if (Geometry.cross(start, end, p) < 0.0) {
                 inside = false;
             }
-            best = Math.min(best, Geometry.segmentDistance(a, b, p));
+            best = Math.min(best, Geometry.segmentDistance(start, end, p));
         }
         return inside ? 0.0 : best;
     }
