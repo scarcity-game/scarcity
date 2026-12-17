@@ -64,7 +64,7 @@ final class Chambers {
         this.cores = cores(owner, rock);
         this.doors = doors(owner, rock);
         this.neighbours = new ArrayList<>();
-        seeds.forEach(s -> neighbours.add(new ArrayList<>()));
+        seeds.forEach(seed -> neighbours.add(new ArrayList<>()));
         for (Pair pair : doors.keySet()) {
             neighbours.get(pair.a()).add(pair.b());
             neighbours.get(pair.b()).add(pair.a());
@@ -104,7 +104,7 @@ final class Chambers {
 
     /** The mean cell's side: the square root of the mean cell area, the {@code side} a {@link Tessellation} was asked for. */
     static double meanSide(CellGraph graph) {
-        double area = IntStream.range(0, graph.size()).mapToDouble(c -> area(graph.polygon(c))).sum();
+        double area = IntStream.range(0, graph.size()).mapToDouble(cell -> area(graph.polygon(cell))).sum();
         return Math.sqrt(area / graph.size());
     }
 
@@ -204,7 +204,7 @@ final class Chambers {
         Arrays.fill(core, -1);
         for (int k = 0; k < cores.size(); k++) {
             int chamber = k;
-            cores.get(k).stream().forEach(c -> core[c] = chamber);
+            cores.get(k).stream().forEach(member -> core[member] = chamber);
         }
         SortedMap<Pair, BitSet> between = new TreeMap<>();
         for (int c = rock.nextSetBit(0); c >= 0; c = rock.nextSetBit(c + 1)) {
@@ -213,11 +213,11 @@ final class Chambers {
                 int theirs = owner[n];
                 if (theirs >= 0 && theirs != mine && onlyTouches(c, mine, theirs, core)) {
                     between.computeIfAbsent(mine < theirs ? new Pair(mine, theirs) : new Pair(theirs, mine),
-                            p -> new BitSet(graph.size())).set(c);
+                            pair -> new BitSet(graph.size())).set(c);
                 }
             }
         }
-        between.entrySet().removeIf(e -> !joins(e.getKey(), e.getValue()));
+        between.entrySet().removeIf(entry -> !joins(entry.getKey(), entry.getValue()));
         return between;
     }
 
@@ -226,13 +226,13 @@ final class Chambers {
         Map<Position, List<Integer>> at = new HashMap<>();
         for (int c = 0; c < graph.size(); c++) {
             for (Position v : graph.polygon(c)) {
-                at.computeIfAbsent(v, k -> new ArrayList<>()).add(c);
+                at.computeIfAbsent(v, key -> new ArrayList<>()).add(c);
             }
         }
         List<List<Integer>> touching = new ArrayList<>();
         for (int c = 0; c < graph.size(); c++) {
             int cell = c;
-            touching.add(graph.polygon(c).stream().flatMap(v -> at.get(v).stream()).filter(n -> n != cell).distinct()
+            touching.add(graph.polygon(c).stream().flatMap(vertex -> at.get(vertex).stream()).filter(other -> other != cell).distinct()
                     .sorted().toList());
         }
         return touching;
@@ -240,7 +240,7 @@ final class Chambers {
 
     /** Whether the cell touches no core but those of chambers {@code first} and {@code second}. */
     private boolean onlyTouches(int cell, int first, int second, int[] core) {
-        return touching.get(cell).stream().allMatch(n -> core[n] < 0 || core[n] == first || core[n] == second);
+        return touching.get(cell).stream().allMatch(other -> core[other] < 0 || core[other] == first || core[other] == second);
     }
 
     /** Whether opening the doors joins the pair's cores. */
