@@ -26,7 +26,7 @@ public final class OgreWarlord extends Giant implements Giantkin {
 
     /** The prototype: every ogre warlord of the game is made from it. */
     static Species defaults() {
-        return skilled(made(new OgreWarlord(), new Profile(300_000.0, 0.85, 12.0, 0.45, 34.0,
+        return skilled(made(new OgreWarlord(), new Profile(300_000.0, 0.85, 12.0, 0.65, 34.0,
                 new Attributes(8.5, 9.0, 4.0, 2.0),
                 FIGHTER, new Body(true), BloodColor.RED,
                 natural(4.6, DamageTypes.BLUDGEONING, 0.6, 1.4)),

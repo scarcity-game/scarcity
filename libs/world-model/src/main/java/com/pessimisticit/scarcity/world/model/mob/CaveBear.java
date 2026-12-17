@@ -26,7 +26,7 @@ public final class CaveBear extends Canine implements Beast {
 
     /** The prototype: every cave bear of the game is made from it. */
     static Species defaults() {
-        return skilled(made(new CaveBear(), new Profile(500_000.0, 1.4, 10.0, 0.45, 35.0,
+        return skilled(made(new CaveBear(), new Profile(500_000.0, 1.4, 10.0, 0.65, 35.0,
                 new Attributes(9.5, 11.0, 5.0, 2.0),
                 FIGHTER, new Body(true), BloodColor.RED,
                 natural(6.0, new DamageTypes(0.8, 0.1, 0.1), 0.4, 1.2)),

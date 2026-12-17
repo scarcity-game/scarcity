@@ -26,7 +26,7 @@ public final class BrownBear extends Canine implements Beast {
 
     /** The prototype: every brown bear of the game is made from it. */
     static Species defaults() {
-        return skilled(made(new BrownBear(), new Profile(300_000.0, 1.5, 10.0, 0.45, 24.0,
+        return skilled(made(new BrownBear(), new Profile(300_000.0, 1.5, 10.0, 0.5, 24.0,
                 new Attributes(6.5, 8.0, 5.0, 2.0),
                 FIGHTER, new Body(true), BloodColor.RED,
                 natural(4.2, new DamageTypes(0.8, 0.1, 0.1), 0.35, 1.1)),

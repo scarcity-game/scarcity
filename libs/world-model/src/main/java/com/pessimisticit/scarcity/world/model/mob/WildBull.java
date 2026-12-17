@@ -26,7 +26,7 @@ public final class WildBull extends Ungulate implements Beast {
 
     /** The prototype: every wild bull of the game is made from it. */
     static Species defaults() {
-        return skilled(made(new WildBull(), new Profile(450_000.0, 1.4, 8.0, 0.45, 22.0,
+        return skilled(made(new WildBull(), new Profile(450_000.0, 1.4, 8.0, 0.55, 22.0,
                 new Attributes(6.0, 8.0, 4.0, 1.0),
                 FIGHTER, new Body(true), BloodColor.RED,
                 natural(4.0, new DamageTypes(0.0, 0.5, 0.5), 0.4, 1.2)),

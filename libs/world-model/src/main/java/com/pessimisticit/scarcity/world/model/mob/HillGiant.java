@@ -26,7 +26,7 @@ public final class HillGiant extends Giant implements Giantkin {
 
     /** The prototype: every hill giant of the game is made from it. */
     static Species defaults() {
-        return skilled(made(new HillGiant(), new Profile(450_000.0, 0.9, 14.0, 0.45, 44.0,
+        return skilled(made(new HillGiant(), new Profile(450_000.0, 0.9, 14.0, 0.85, 44.0,
                 new Attributes(11.0, 12.0, 4.0, 2.0),
                 FIGHTER, new Body(true), BloodColor.RED,
                 natural(5.8, DamageTypes.BLUDGEONING, 0.7, 1.5)),

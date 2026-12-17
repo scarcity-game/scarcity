@@ -24,7 +24,7 @@ public final class OchreJelly extends Ooze implements Aberration {
 
     /** The prototype: every ochre jelly of the game is made from it. */
     static Species defaults() {
-        return skilled(made(new OchreJelly(), new Profile(120_000.0, 0.4, 6.0, 0.45, 28.0,
+        return skilled(made(new OchreJelly(), new Profile(120_000.0, 0.4, 6.0, 0.5, 28.0,
                 new Attributes(7.0, 7.0, 1.0, 1.0),
                 FIGHTER, null, null,
                 natural(4.2, DamageTypes.BLUDGEONING, 0.35, 1.2)),

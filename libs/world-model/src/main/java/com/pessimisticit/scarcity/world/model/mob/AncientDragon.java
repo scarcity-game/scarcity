@@ -26,7 +26,7 @@ public final class AncientDragon extends Dragon implements Reptile {
 
     /** The prototype: every ancient dragon of the game is made from it. */
     static Species defaults() {
-        return skilled(made(new AncientDragon(), new Profile(1_500_000.0, 1.4, 14.0, 0.45, 60.0,
+        return skilled(made(new AncientDragon(), new Profile(1_500_000.0, 1.4, 14.0, 1.2, 60.0,
                 new Attributes(15.0, 13.0, 8.0, 10.0),
                 FIGHTER, new Body(true), BloodColor.RED,
                 natural(10.0, new DamageTypes(0.5, 0.4, 0.1), 0.7, 1.4)),

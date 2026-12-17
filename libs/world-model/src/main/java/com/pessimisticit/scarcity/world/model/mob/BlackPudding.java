@@ -24,7 +24,7 @@ public final class BlackPudding extends Ooze implements Aberration {
 
     /** The prototype: every black pudding of the game is made from it. */
     static Species defaults() {
-        return skilled(made(new BlackPudding(), new Profile(300_000.0, 0.4, 6.0, 0.45, 42.0,
+        return skilled(made(new BlackPudding(), new Profile(300_000.0, 0.4, 6.0, 0.6, 42.0,
                 new Attributes(10.5, 9.0, 1.0, 1.0),
                 FIGHTER, null, null,
                 natural(5.5, DamageTypes.BLUDGEONING, 0.45, 1.2)),
