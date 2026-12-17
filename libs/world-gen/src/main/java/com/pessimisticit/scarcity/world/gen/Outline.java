@@ -95,14 +95,14 @@ public interface Outline {
             return sides == 4 ? null : stretched(sides, width, height);
         }
 
-        /** The upright {@code nSides}-gon stretched to the box, counter-clockwise from the right end of its base. */
-        static List<Position> stretched(int nSides, double width, double height) {
-            List<Position> unit = upright(nSides);
+        /** The upright {@code sideCount}-gon stretched to the box, counter-clockwise from the right end of its base. */
+        static List<Position> stretched(int sideCount, double width, double height) {
+            List<Position> unit = upright(sideCount);
             double minX = unit.stream().mapToDouble(Position::x).min().orElseThrow();
             double maxX = unit.stream().mapToDouble(Position::x).max().orElseThrow();
             double minY = unit.stream().mapToDouble(Position::y).min().orElseThrow();
             double maxY = unit.stream().mapToDouble(Position::y).max().orElseThrow();
-            List<Position> polygon = new ArrayList<>(nSides);
+            List<Position> polygon = new ArrayList<>(sideCount);
             for (Position p : unit) {
                 polygon.add(new Position(width * (p.x() - minX) / (maxX - minX),
                         height * (p.y() - minY) / (maxY - minY)));
@@ -110,24 +110,24 @@ public interface Outline {
             return polygon;
         }
 
-        /** A regular {@code nSides}-gon on the unit circle with a flat side at the bottom, counter-clockwise. */
-        private static List<Position> upright(int nSides) {
-            List<Position> unit = new ArrayList<>(nSides);
-            for (int i = 0; i < nSides; i++) {
-                double angle = -Math.PI / 2 + Math.PI / nSides + 2 * Math.PI * i / nSides;
+        /** A regular {@code sideCount}-gon on the unit circle with a flat side at the bottom, counter-clockwise. */
+        private static List<Position> upright(int sideCount) {
+            List<Position> unit = new ArrayList<>(sideCount);
+            for (int i = 0; i < sideCount; i++) {
+                double angle = -Math.PI / 2 + Math.PI / sideCount + 2 * Math.PI * i / sideCount;
                 unit.add(new Position(Math.cos(angle), Math.sin(angle)));
             }
             return unit;
         }
 
-        /** The share of its box the stretched {@code nSides}-gon covers (stretching keeps it). */
-        private static double share(int nSides) {
-            List<Position> unit = upright(nSides);
+        /** The share of its box the stretched {@code sideCount}-gon covers (stretching keeps it). */
+        private static double share(int sideCount) {
+            List<Position> unit = upright(sideCount);
             double width = unit.stream().mapToDouble(Position::x).max().orElseThrow()
                     - unit.stream().mapToDouble(Position::x).min().orElseThrow();
             double height = unit.stream().mapToDouble(Position::y).max().orElseThrow()
                     - unit.stream().mapToDouble(Position::y).min().orElseThrow();
-            return 0.5 * nSides * Math.sin(2 * Math.PI / nSides) / (width * height);
+            return 0.5 * sideCount * Math.sin(2 * Math.PI / sideCount) / (width * height);
         }
     }
 
