@@ -94,7 +94,6 @@
   <suppress files="services[\\/]auth[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]auth[\\/]user[\\/]CredentialsPolicy\.java$" checks="ParameterName"/>
   <suppress files="services[\\/]auth[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]auth[\\/]observability[\\/]EcsLoggingIntegrationTest\.java$" checks="ParameterName"/>
   <suppress files="services[\\/]diver[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]diver[\\/]Stairway\.java$" checks="PatternVariableName"/>
-  <suppress files="services[\\/]subscriptions[\\/]src[\\/]main[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]subscriptions[\\/]Client\.java$" checks="LocalVariableName"/>
   <suppress files="services[\\/]subscriptions[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]subscriptions[\\/]SubscriptionsIntegrationTest\.java$" checks="ParameterName"/>
   <suppress files="services[\\/]world[\\/]src[\\/]test[\\/]java[\\/]com[\\/]pessimisticit[\\/]scarcity[\\/]world[\\/]intelligence[\\/]TurnDispatchTest\.java$" checks="ParameterName"/>
 </suppressions>
