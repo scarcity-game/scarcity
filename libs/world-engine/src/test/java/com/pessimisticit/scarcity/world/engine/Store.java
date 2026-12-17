@@ -89,13 +89,13 @@ final class Store {
 
     AdvanceResult advance(Intent intent, RandomGenerator rng, Decider decider) {
         AreaSnapshot before = snapshot();
-        AdvanceResult r = Engine.advance(before, intent, rng, nextSeq, catalogue, decider);
-        Invariants.check(before, r, nextSeq);
+        AdvanceResult result = Engine.advance(before, intent, rng, nextSeq, catalogue, decider);
+        Invariants.check(before, result, nextSeq);
         if (decider == Decider.NONE) {
-            Invariants.intents(r, 1);
+            Invariants.intents(result, 1);
         }
-        apply(r);
-        return r;
+        apply(result);
+        return result;
     }
 
     /** Warms the area up to {@code until} and applies the result, if anything happened. */
@@ -105,15 +105,15 @@ final class Store {
 
     Optional<AdvanceResult> warmUp(double until, RandomGenerator rng, Decider decider) {
         AreaSnapshot before = snapshot();
-        Optional<AdvanceResult> r = Engine.warmUp(before, until, rng, nextSeq, catalogue, decider);
-        r.ifPresent(result -> {
+        Optional<AdvanceResult> warmedUp = Engine.warmUp(before, until, rng, nextSeq, catalogue, decider);
+        warmedUp.ifPresent(result -> {
             Invariants.checkWarmUp(before, result, nextSeq);
             if (decider == Decider.NONE) {
                 Invariants.intents(result, 0);
             }
             apply(result);
         });
-        return r;
+        return warmedUp;
     }
 
     private void apply(AdvanceResult r) {
