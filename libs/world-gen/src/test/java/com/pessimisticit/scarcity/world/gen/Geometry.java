@@ -13,9 +13,9 @@ final class Geometry {
     static double area(List<Position> polygon) {
         double twice = 0.0;
         for (int i = 0; i < polygon.size(); i++) {
-            Position a = polygon.get(i);
-            Position b = polygon.get((i + 1) % polygon.size());
-            twice += a.x() * b.y() - b.x() * a.y();
+            Position vertexA = polygon.get(i);
+            Position vertexB = polygon.get((i + 1) % polygon.size());
+            twice += vertexA.x() * vertexB.y() - vertexB.x() * vertexA.y();
         }
         return twice / 2;
     }
@@ -27,12 +27,12 @@ final class Geometry {
         }
         double nearest = Double.POSITIVE_INFINITY;
         for (int i = 0; i < vertices.size(); i++) {
-            Position a = vertices.get(i);
-            Position b = vertices.get((i + 1) % vertices.size());
-            double ex = b.x() - a.x();
-            double ey = b.y() - a.y();
-            double s = Math.clamp(((point.x() - a.x()) * ex + (point.y() - a.y()) * ey) / (ex * ex + ey * ey), 0.0, 1.0);
-            nearest = Math.min(nearest, Math.hypot(point.x() - a.x() - s * ex, point.y() - a.y() - s * ey));
+            Position vertexA = vertices.get(i);
+            Position vertexB = vertices.get((i + 1) % vertices.size());
+            double ex = vertexB.x() - vertexA.x();
+            double ey = vertexB.y() - vertexA.y();
+            double fraction = Math.clamp(((point.x() - vertexA.x()) * ex + (point.y() - vertexA.y()) * ey) / (ex * ex + ey * ey), 0.0, 1.0);
+            nearest = Math.min(nearest, Math.hypot(point.x() - vertexA.x() - fraction * ex, point.y() - vertexA.y() - fraction * ey));
         }
         return nearest;
     }
