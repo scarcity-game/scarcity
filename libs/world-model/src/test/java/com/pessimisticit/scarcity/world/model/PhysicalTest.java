@@ -21,12 +21,12 @@ class PhysicalTest {
     @ParameterizedTest
     @ValueSource(strings = {"mouse", "pebble", "pillar", "stairs-down", "stairs-up"})
     void everyPrototypeIsAPhysicalObject(String prototype) {
-        Entity e = Prototypes.get(prototype);
+        Entity entity = Prototypes.get(prototype);
 
-        assertThat(e.mass()).as("mass").isPositive();
-        assertThat(e.radius()).as("radius").isPositive();
-        assertThat(e.hp() != null).as("hp exactly when damageable").isEqualTo(e.damageable());
-        assertThat(stored(e, ID).requireStored()).isNotNull();
+        assertThat(entity.mass()).as("mass").isPositive();
+        assertThat(entity.radius()).as("radius").isPositive();
+        assertThat(entity.hp() != null).as("hp exactly when damageable").isEqualTo(entity.damageable());
+        assertThat(stored(entity, ID).requireStored()).isNotNull();
     }
 
     @Test
