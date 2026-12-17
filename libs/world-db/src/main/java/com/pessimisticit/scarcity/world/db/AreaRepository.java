@@ -95,21 +95,21 @@ public final class AreaRepository {
     private List<Resource> children(String areaId, ResourceKind kind) {
         List<Resource> found = new ArrayList<>();
         int page = 0;
-        Page<Resource> p;
+        Page<Resource> pageOfResources;
         do {
-            p = resourceStore.children(areaId, kind, page, ResourceStore.MAX_SIZE);
-            found.addAll(p.items());
+            pageOfResources = resourceStore.children(areaId, kind, page, ResourceStore.MAX_SIZE);
+            found.addAll(pageOfResources.items());
             page++;
-        } while ((long) page * ResourceStore.MAX_SIZE < p.total());
+        } while ((long) page * ResourceStore.MAX_SIZE < pageOfResources.total());
         return found;
     }
 
     private static Set<Long> actionSeqs(List<Entity> entities) {
         Set<Long> seqs = new TreeSet<>();
         for (Entity e : entities) {
-            ActionInProgress a = e.actionInProgress();
-            if (a != null && a.seq() != null) {
-                seqs.add(a.seq());
+            ActionInProgress actionInProgress = e.actionInProgress();
+            if (actionInProgress != null && actionInProgress.seq() != null) {
+                seqs.add(actionInProgress.seq());
             }
         }
         return seqs;
