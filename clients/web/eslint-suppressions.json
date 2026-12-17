@@ -229,11 +229,6 @@
       "count": 8
     }
   },
-  "src/views/AreaView.animation.test.tsx": {
-    "id-length": {
-      "count": 2
-    }
-  },
   "src/views/AreaView.follow.test.tsx": {
     "func-style": {
       "count": 11
