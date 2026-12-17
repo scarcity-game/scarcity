@@ -117,17 +117,17 @@ final class VoronoiCells {
         double limit = (nx * (site.x() + other.x()) + ny * (site.y() + other.y())) / 2.0;
         List<Corner> out = new ArrayList<>(polygon.size() + 1);
         for (int k = 0; k < polygon.size(); k++) {
-            Corner cornerA = polygon.get(k);
-            Corner cornerB = polygon.get((k + 1) % polygon.size());
-            double sa = nx * cornerA.at().x() + ny * cornerA.at().y() - limit;
-            double sb = nx * cornerB.at().x() + ny * cornerB.at().y() - limit;
-            if (sa <= 0.0) {
-                out.add(cornerA);
+            Corner current = polygon.get(k);
+            Corner next = polygon.get((k + 1) % polygon.size());
+            double currentOffset = nx * current.at().x() + ny * current.at().y() - limit;
+            double nextOffset = nx * next.at().x() + ny * next.at().y() - limit;
+            if (currentOffset <= 0.0) {
+                out.add(current);
             }
-            if ((sa < 0.0 && sb > 0.0) || (sa > 0.0 && sb < 0.0)) {
-                double tParam = sa / (sa - sb);
-                Position at = new Position(cornerA.at().x() + tParam * (cornerB.at().x() - cornerA.at().x()), cornerA.at().y() + tParam * (cornerB.at().y() - cornerA.at().y()));
-                out.add(new Corner(at, cornerA.lineTo(cornerB), j));
+            if ((currentOffset < 0.0 && nextOffset > 0.0) || (currentOffset > 0.0 && nextOffset < 0.0)) {
+                double fraction = currentOffset / (currentOffset - nextOffset);
+                Position at = new Position(current.at().x() + fraction * (next.at().x() - current.at().x()), current.at().y() + fraction * (next.at().y() - current.at().y()));
+                out.add(new Corner(at, current.lineTo(next), j));
             }
         }
         return out;
