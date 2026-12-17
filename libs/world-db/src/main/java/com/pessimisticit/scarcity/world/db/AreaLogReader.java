@@ -69,23 +69,23 @@ public final class AreaLogReader {
 
     /** The columns, then the stored body's keys in their order (docs/log.md, "An entry"). */
     private static ObjectNode entry(String areaId, ResultSet rs) throws SQLException {
-        ObjectNode n = JsonNodeFactory.instance.objectNode();
+        ObjectNode node = JsonNodeFactory.instance.objectNode();
         long seq = rs.getLong("seq");
-        n.put("seq", seq);
-        n.put("area", areaId);
-        n.put("time", rs.getDouble("game_time"));
-        n.put("wallTime", rs.getTimestamp("wall_time").toInstant().toString());
-        n.put("kind", rs.getString("kind"));
-        n.set("cause", seqOrNull(rs, "cause"));
-        n.put("root", rs.getLong("root"));
-        n.put("resource", rs.getString("resource"));
+        node.put("seq", seq);
+        node.put("area", areaId);
+        node.put("time", rs.getDouble("game_time"));
+        node.put("wallTime", rs.getTimestamp("wall_time").toInstant().toString());
+        node.put("kind", rs.getString("kind"));
+        node.set("cause", seqOrNull(rs, "cause"));
+        node.put("root", rs.getLong("root"));
+        node.put("resource", rs.getString("resource"));
         // An entry stored before entries had a tag reads as an event (docs/log.md, "Messages").
         LogTag old = MessageType.EVENT.tag();
-        n.put("category", old.type().category().wire());
-        n.put("type", old.type().wire());
-        n.put("level", old.level());
-        n.setAll(body(seq, rs.getString("body")));
-        return n;
+        node.put("category", old.type().category().wire());
+        node.put("type", old.type().wire());
+        node.put("level", old.level());
+        node.setAll(body(seq, rs.getString("body")));
+        return node;
     }
 
     private static ObjectNode body(long seq, String text) {
