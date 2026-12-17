@@ -108,7 +108,7 @@ a faction or `player`, which names every `player` entity whatever its
 `faction`. A faction the map doesn't list, or whose list is empty, is
 **neutral**: its creatures attack only their `foes`. Every creature counts
 its `foes` as targets, whatever its faction. The relations are what a
-controller plays by; no rule refuses a `strike` at a creature it isn't
+controller plays by, and what the `experience` rule shares a kill's experience under (`action-types.md`); no rule refuses a `strike` at a creature it isn't
 hostile to.
 
 The standard relations are `libs/world-model`'s `factions.json`:

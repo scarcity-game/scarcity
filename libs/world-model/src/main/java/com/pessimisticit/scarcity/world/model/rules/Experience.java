@@ -16,7 +16,7 @@ import java.util.Map;
  * {@code side}) gives the living. {@code die} triggers it, after the dead is gone, with what it needs of it. The
  * amount is {@link Progression#worth worth}({@code level}); it is split among every entity in the area with
  * attributes (a player or a mob, anywhere in the area, not only those that fought) that is hostile to the dead one
- * ({@link Factions#hostile}, under {@link Factions#standard()}: the advance reads no game's own relations), in
+ * ({@link Factions#hostile}, under the area's game's relations, {@link AreaView#factions()}), in
  * proportion to {@link Progression#weight weight}, the character level to the {@link Progression#SPLIT_POWER}. Each
  * share raises {@code level} by {@link Progression#advance}, carried over every whole level it crosses, and triggers
  * a {@code level-up} for each. The result lists each recipient's weight, share and level before and after. No draws.
@@ -70,7 +70,7 @@ public final class Experience implements Effect<Experience.Params> {
         Map<String, Entity> gaining = new LinkedHashMap<>();
         areaView.entities().forEach((id, entity) -> {
             if (!id.equals(params.dead()) && living(entity)
-                    && Factions.hostile(Factions.standard(), entity, params.dead(), params.side())) {
+                    && Factions.hostile(areaView.factions(), entity, params.dead(), params.side())) {
                 gaining.put(id, entity);
             }
         });

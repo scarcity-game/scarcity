@@ -6,9 +6,11 @@ import static org.assertj.core.api.Assertions.within;
 import com.pessimisticit.scarcity.world.model.Attributes;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.EntityTemplate;
+import com.pessimisticit.scarcity.world.model.Faction;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Progression;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
@@ -63,6 +65,31 @@ class ExperienceTest {
         Experience.Result result = run(ctx, 1);
         assertThat(result.recipients()).extracting(Experience.Recipient::entity).containsExactly(HIGH);
         assertThat(ctx.peek(MOUSE)).isEqualTo(mouse);
+    }
+
+    @Test
+    void theGamesOwnRelationsDecideWhoGains() {
+        // In this game goblins are hostile to vermin and no longer to players; mice are hostile to nothing.
+        Map<String, Faction> relations = Map.of("goblin", new Faction(List.of("vermin")), "vermin", new Faction(List.of()));
+        Entity mouse = new EntityTemplate("mouse").at(new Position(2.0, 2.0));
+
+        FakeContext verminDies = context(Map.of(HIGH, goblin(1.0), MOUSE, mouse));
+        verminDies.factions = relations;
+        Experience.INSTANCE.run(new Experience.Params(DEAD, "vermin", 1), verminDies);
+        assertThat(((Experience.Result) verminDies.result).recipients()).extracting(Experience.Recipient::entity)
+                .containsExactly(HIGH);
+
+        FakeContext playerDies = context(Map.of(HIGH, goblin(1.0)));
+        playerDies.factions = relations;
+        Experience.INSTANCE.run(new Experience.Params(DEAD, "player", 1), playerDies);
+        assertThat(((Experience.Result) playerDies.result).recipients()).as("standard foe, not this game's").isEmpty();
+        assertThat(playerDies.peek(HIGH).attributes().level()).isEqualTo(1.0);
+        assertThat(playerDies.triggered).isEmpty();
+
+        FakeContext allyDies = context(Map.of(HIGH, goblin(1.0)));
+        allyDies.factions = relations;
+        Experience.INSTANCE.run(new Experience.Params(DEAD, "goblin", 1), allyDies);
+        assertThat(((Experience.Result) allyDies.result).recipients()).as("an ally by the game").isEmpty();
     }
 
     @Test

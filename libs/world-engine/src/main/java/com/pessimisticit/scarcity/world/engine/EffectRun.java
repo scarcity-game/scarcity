@@ -7,21 +7,18 @@ import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.Creature;
 import com.pessimisticit.scarcity.world.model.Draw;
 import com.pessimisticit.scarcity.world.model.Entity;
+import com.pessimisticit.scarcity.world.model.Faction;
 import com.pessimisticit.scarcity.world.model.Item;
-import com.pessimisticit.scarcity.world.model.Protection;
-import com.pessimisticit.scarcity.world.model.Slot;
 import com.pessimisticit.scarcity.world.model.Stash;
-import com.pessimisticit.scarcity.world.model.Wielding;
 import com.pessimisticit.scarcity.world.model.WorldJson;
 import com.pessimisticit.scarcity.world.model.rules.Departure;
 import com.pessimisticit.scarcity.world.model.rules.EffectCall;
 import com.pessimisticit.scarcity.world.model.rules.EffectContext;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Objects;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.SortedMap;
@@ -207,25 +204,9 @@ final class EffectRun implements EffectContext {
         if (!(areaRun.peek(holder) instanceof Creature creature)) {
             return;
         }
-        List<Item> equipped = areaRun.itemsIn(holder).stream()
-                .map(item -> areaRun.items().get(item))
-                .filter(Item::equipped)
-                .sorted(Comparator.comparing(item -> item.slots().getFirst()))
-                .toList();
-        List<String> wearing = equipped.stream().map(Item::prototype).toList();
-        Wielding wielding = equipped.stream()
-                .filter(item -> item.weapon() != null && item.slots().contains(Slot.HAND_MAIN))
-                .findFirst()
-                .map(item -> new Wielding(item.weapon(), item.mass()))
-                .orElse(null);
-        Protection worn = equipped.stream()
-                .filter(item -> item.armour() != null)
-                .map(item -> item.armour().worn())
-                .reduce(Protection::plus)
-                .orElse(null);
-        if (!wearing.equals(creature.wearing()) || !Objects.equals(wielding, creature.wielding())
-                || !Objects.equals(worn, creature.wornProtection())) {
-            Entity next = creature.withWearing(wearing).withWielding(wielding).withWornProtection(worn);
+        Entity next = new Equipment(creature, areaRun.itemsIn(holder).stream()
+                .map(item -> areaRun.items().get(item)).toList()).refreshed();
+        if (next != creature) {
             areaRun.put(holder, next);
             record(holder, next);
         }
@@ -243,6 +224,11 @@ final class EffectRun implements EffectContext {
             cancelled.add(new Cancelled(id, last.actionInProgress()));
         }
         changes.add(LogChange.destroyed(id));
+    }
+
+    @Override
+    public Map<String, Faction> factions() {
+        return areaRun.factions();
     }
 
     @Override

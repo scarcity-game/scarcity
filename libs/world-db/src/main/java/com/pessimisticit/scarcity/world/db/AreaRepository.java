@@ -69,7 +69,8 @@ public final class AreaRepository {
                 .map(stored -> stored.<Area>withChildren(null))
                 .orElseThrow(() -> new ResourceNotFoundException(areaId));
         List<Entity> entities = entities(areaId);
-        return new AreaSnapshot(area, entities, items(areaId), logTable.roots(areaId, actionSeqs(entities)), cells(areaId));
+        return new AreaSnapshot(area, entities, items(areaId), logTable.roots(areaId, actionSeqs(entities)), cells(areaId),
+                new GameRelations(resourceStore).of(areaId));
     }
 
     private SortedMap<String, Cell> cells(String areaId) {

@@ -3,6 +3,7 @@ package com.pessimisticit.scarcity.world.engine;
 import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.Entity;
+import com.pessimisticit.scarcity.world.model.Faction;
 import com.pessimisticit.scarcity.world.model.Ids;
 import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.ResourceKind;
@@ -39,6 +40,7 @@ final class AreaRun implements AreaView {
     private final Holdings holdings;
     private final Map<String, String> storedHolders;
     private final SortedMap<String, Cell> cells;
+    private final Map<String, Faction> factions;
     private final SortedMap<String, Cell> cellView;
     private final Map<String, Long> cellVersions;
     private final SortedSet<String> touchedCells;
@@ -60,10 +62,16 @@ final class AreaRun implements AreaView {
         this.holdings = new Holdings(areaSnapshot.items());
         this.storedHolders = Holdings.holders(areaSnapshot.items());
         this.cells = new TreeMap<>(areaSnapshot.cells());
+        this.factions = areaSnapshot.factions();
         this.cellView = Collections.unmodifiableSortedMap(cells);
         this.cellVersions = new HashMap<>();
         areaSnapshot.cells().values().forEach(cell -> cellVersions.put(cell.id(), cell.version()));
         this.touchedCells = new TreeSet<>();
+    }
+
+    @Override
+    public Map<String, Faction> factions() {
+        return factions;
     }
 
     @Override
