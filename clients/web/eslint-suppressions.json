@@ -219,11 +219,6 @@
       "count": 1
     }
   },
-  "src/sprites/choice.test.ts": {
-    "func-style": {
-      "count": 3
-    }
-  },
   "src/styles/rings.test.ts": {
     "id-length": {
       "count": 4
