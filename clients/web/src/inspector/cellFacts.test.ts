@@ -31,10 +31,12 @@ const floor = cell('cell:f', {
 });
 const wallCell = cell('cell:w', { kind: 'wall', neighbours: [{ cell: 'cell:f' }] });
 const floor2 = cell('cell:g', { kind: 'floor', clearance: 1, neighbours: [] });
-const lookup = new Map([floor, wallCell, floor2].map((c) => [c.id, c]));
+const lookup = new Map(
+  [floor, wallCell, floor2].map((floorPlanCell) => [floorPlanCell.id, floorPlanCell]),
+);
 
 function values(facts: { label: string; value: string }[]) {
-  return Object.fromEntries(facts.map((f) => [f.label, f.value]));
+  return Object.fromEntries(facts.map((fact) => [fact.label, fact.value]));
 }
 
 describe('a cell picked on the map', () => {
@@ -80,6 +82,6 @@ describe('a wall with a cell', () => {
   });
 
   it('shows no cell facts while its cell is not loaded', () => {
-    expect(entityFacts(wall).map((f) => f.label)).not.toContain('cell kind');
+    expect(entityFacts(wall).map((fact) => fact.label)).not.toContain('cell kind');
   });
 });
