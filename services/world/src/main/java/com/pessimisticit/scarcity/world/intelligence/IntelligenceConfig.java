@@ -3,7 +3,6 @@ package com.pessimisticit.scarcity.world.intelligence;
 import com.pessimisticit.scarcity.observability.Spans;
 import com.pessimisticit.scarcity.world.db.AreaRepository;
 import com.pessimisticit.scarcity.world.db.TurnOutbox;
-import com.pessimisticit.scarcity.world.games.GameFactions;
 import com.pessimisticit.scarcity.world.play.Intents;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.tracing.Tracer;
@@ -45,18 +44,18 @@ public class IntelligenceConfig {
 
     @Bean
     IntelligenceDecider intelligenceDecider(IntelligenceProperties intelligenceProperties,
-            IntelligenceClient intelligenceClient, GameFactions gameFactions, Clock clock, Spans spans) {
-        return new IntelligenceDecider(intelligenceProperties, intelligenceClient, gameFactions, clock, spans);
+            IntelligenceClient intelligenceClient, Clock clock, Spans spans) {
+        return new IntelligenceDecider(intelligenceProperties, intelligenceClient, clock, spans);
     }
 
     @Bean
     TurnDispatch turnDispatch(AreaRepository areaRepository, IntelligenceProperties intelligenceProperties,
-            IntelligenceClient intelligenceClient, Intents intents, GameFactions gameFactions,
+            IntelligenceClient intelligenceClient, Intents intents,
             PlatformTransactionManager transactionManager, Spans spans) {
         TransactionTemplate readOnly = new TransactionTemplate(transactionManager);
         readOnly.setReadOnly(true);
         readOnly.setIsolationLevel(TransactionDefinition.ISOLATION_REPEATABLE_READ);
-        return new TurnDispatch(areaRepository, intelligenceProperties, intelligenceClient, intents, gameFactions,
+        return new TurnDispatch(areaRepository, intelligenceProperties, intelligenceClient, intents,
                 readOnly, spans);
     }
 

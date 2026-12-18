@@ -6,7 +6,7 @@ import com.pessimisticit.scarcity.world.engine.AreaSnapshot;
 import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.Entity;
-import com.pessimisticit.scarcity.world.model.Factions;
+import com.pessimisticit.scarcity.world.model.Faction;
 import com.pessimisticit.scarcity.world.model.Ids;
 import com.pessimisticit.scarcity.world.model.Materials;
 import com.pessimisticit.scarcity.world.model.Position;
@@ -26,6 +26,7 @@ import org.junit.jupiter.api.Test;
 class TurnContextsTest {
 
     private static final URI BASE_URL = URI.create("http://microbe:8080");
+    private static final Map<String, Faction> ARENA = Map.of("goblin", new Faction(List.of("beast")));
     private static final String AREA = "area:00000000-0000-4000-8000-000000000002";
     private static final String MOUSE = "entity:00000000-0000-4000-8000-0000000000a1";
     private static final String NEAR = "entity:00000000-0000-4000-8000-0000000000a2";
@@ -41,7 +42,7 @@ class TurnContextsTest {
 
     @Test
     void aShortRangeHoldsTheCellItIsInAndWhatIsBesideIt() {
-        TurnRequest request = TurnContexts.of(snapshot, MOUSE, 3.0, service(0.2), Factions.standard()).orElseThrow();
+        TurnRequest request = TurnContexts.of(snapshot, MOUSE, 3.0, service(0.2)).orElseThrow();
         assertThat(request.cells()).extracting(Cell::id).containsExactly(floor.id());
         // The wall cell is 0.5 m off: neither it nor its wall is in range.
         assertThat(request.entities()).extracting(Entity::id).containsExactly(NEAR);
@@ -49,12 +50,12 @@ class TurnContextsTest {
         assertThat(request.since()).isEqualTo(3.0);
         assertThat(request.range()).isEqualTo(0.2);
         assertThat(request.area()).isEqualTo(AREA);
-        assertThat(request.factions()).isEqualTo(Factions.standard());
+        assertThat(request.factions()).isEqualTo(ARENA);
     }
 
     @Test
     void aWallIsInRangeWithItsCellWhereverItsCentreIs() {
-        TurnRequest request = TurnContexts.of(snapshot, MOUSE, 3.0, service(1.0), Factions.standard()).orElseThrow();
+        TurnRequest request = TurnContexts.of(snapshot, MOUSE, 3.0, service(1.0)).orElseThrow();
         assertThat(request.cells()).extracting(Cell::id).containsExactlyInAnyOrder(floor.id(), wallCell.id());
         assertThat(request.entities()).extracting(Entity::id).containsExactlyInAnyOrder(NEAR, WALL);
     }
@@ -69,12 +70,12 @@ class TurnContextsTest {
         Map<String, Cell> byId = new TreeMap<>(snapshot.cells());
         AreaView view = AreaView.of(AREA, snapshot.area(), entities, byId);
 
-        TurnRequest request = TurnContexts.of(view, MOUSE, 3.0, service(0.2), Factions.standard()).orElseThrow();
+        TurnRequest request = TurnContexts.of(view, MOUSE, 3.0, service(0.2)).orElseThrow();
         assertThat(request.entities()).extracting(Entity::id).containsExactlyInAnyOrder(NEAR, made);
         Entity seen = request.entities().stream().filter(entity -> entity.id().equals(made)).findFirst().orElseThrow();
         assertThat(seen.version()).isEqualTo(TurnContexts.FIRST_VERSION);
 
-        TurnRequest own = TurnContexts.of(view, made, 3.0, service(0.2), Factions.standard()).orElseThrow();
+        TurnRequest own = TurnContexts.of(view, made, 3.0, service(0.2)).orElseThrow();
         assertThat(own.self().id()).isEqualTo(made);
         assertThat(own.version()).isEqualTo(TurnContexts.FIRST_VERSION);
         assertThat(own.entities()).extracting(Entity::id).containsExactlyInAnyOrder(MOUSE, NEAR);
@@ -84,14 +85,13 @@ class TurnContextsTest {
     void anOverlappingEntityIsSentOnlyToAServiceThatAsksForIt() {
         // The blood beside the mouse is in range of both; the tests above don't see it.
         IntelligenceProperties.Service overlapping = new IntelligenceProperties.Service(BASE_URL, 0.2, true);
-        TurnRequest request = TurnContexts.of(snapshot, MOUSE, 3.0, overlapping, Factions.standard()).orElseThrow();
+        TurnRequest request = TurnContexts.of(snapshot, MOUSE, 3.0, overlapping).orElseThrow();
         assertThat(request.entities()).extracting(Entity::id).containsExactlyInAnyOrder(NEAR, BLOOD);
     }
 
     @Test
     void anEntityThatIsGoneHasNoTurn() {
-        assertThat(TurnContexts.of(snapshot, "entity:00000000-0000-4000-8000-0000000000ff", 3.0, service(1.0),
-                Factions.standard())).isEmpty();
+        assertThat(TurnContexts.of(snapshot, "entity:00000000-0000-4000-8000-0000000000ff", 3.0, service(1.0))).isEmpty();
     }
 
     /** A service that isn't sent overlapping entities, the default. */
@@ -109,7 +109,7 @@ class TurnContextsTest {
         Map<String, Cell> byId = new TreeMap<>();
         cells.forEach(cell -> byId.put(cell.id(), cell));
         Area area = (Area) new Area("test", 3.0).withId(AREA);
-        return new AreaSnapshot(area, entities, new TreeMap<>(), Map.of(), new TreeMap<>(byId));
+        return new AreaSnapshot(area, entities, new TreeMap<>(), Map.of(), new TreeMap<>(byId), ARENA);
     }
 
     private static Entity stored(Entity entity, String id) {

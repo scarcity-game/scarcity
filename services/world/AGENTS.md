@@ -19,8 +19,8 @@ the rest is package-private, so the public members are the seams. One `@Configur
 - `world` (root): `WorldApplication` (clock, random source), `WorldConfig` (the catalogue and the database side:
   world-db's beans, shared by every package), `SecurityConfig`, `WorldBuildProperties`, `WorldRandomProperties`,
   `WorldSeedProperties`, `LockedRandom`, `RejectionAnswer`.
-- `world.games`: `Games`, `GameController`, the profiles (`GameProfile` and its subclasses), `GameAbandon`,
-  `GameFactions`; `GamesConfig` (`GameFactions`, the `Seeder` and the startup seeding).
+- `world.games`: `Games`, `GameController`, the profiles (`GameProfile` and its subclasses), `GameAbandon`;
+  `GamesConfig` (the `Seeder` and the startup seeding).
 - `world.play`: `Intents`, `IntentController`, `IntentRequest`, `GamePlay`, `AreaAdvance`, `AreaLocks`, `Crossing`,
   `Engines`, `Callers`.
 - `world.levels`: `LevelMaker`, `LevelLog`, `LevelProperties`, `LogController`.

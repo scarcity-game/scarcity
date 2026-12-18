@@ -2,7 +2,6 @@ package com.pessimisticit.scarcity.world.intelligence;
 
 import com.pessimisticit.scarcity.observability.Spans;
 import com.pessimisticit.scarcity.world.engine.Decider;
-import com.pessimisticit.scarcity.world.games.GameFactions;
 import com.pessimisticit.scarcity.world.model.Controller;
 import com.pessimisticit.scarcity.world.model.Turn;
 import com.pessimisticit.scarcity.world.model.TurnAnswer;
@@ -33,17 +32,15 @@ public class IntelligenceDecider {
 
     private final IntelligenceProperties intelligenceProperties;
     private final IntelligenceClient intelligenceClient;
-    private final GameFactions gameFactions;
     private final Spans spans;
     private final Clock clock;
     /** Per principal: when it last failed inside an advance. */
     private final Map<String, Instant> failedAt;
 
     IntelligenceDecider(IntelligenceProperties intelligenceProperties, IntelligenceClient intelligenceClient,
-            GameFactions gameFactions, Clock clock, Spans spans) {
+            Clock clock, Spans spans) {
         this.spans = spans;
         this.intelligenceProperties = intelligenceProperties;
-        this.gameFactions = gameFactions;
         this.intelligenceClient = intelligenceClient;
         this.clock = clock;
         this.failedAt = new ConcurrentHashMap<>();
@@ -84,7 +81,7 @@ public class IntelligenceDecider {
         try {
             IntelligenceProperties.Service service = intelligenceProperties.services().get(principal);
             Optional<TurnRequest> request = spans.in("world.intelligence.context", () -> TurnContexts.of(areaView,
-                    turn.entity(), turn.since(), service, gameFactions.of(areaView.areaId())));
+                    turn.entity(), turn.since(), service));
             if (request.isEmpty()) {
                 return Optional.empty();
             }
