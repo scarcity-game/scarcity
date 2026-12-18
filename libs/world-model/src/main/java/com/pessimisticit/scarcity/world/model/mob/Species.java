@@ -5,8 +5,10 @@ import com.pessimisticit.scarcity.world.model.Attributes;
 import com.pessimisticit.scarcity.world.model.BloodColor;
 import com.pessimisticit.scarcity.world.model.Body;
 import com.pessimisticit.scarcity.world.model.Creature;
+import com.pessimisticit.scarcity.world.model.DamageTypes;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Mob;
+import com.pessimisticit.scarcity.world.model.Weapon;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -32,9 +34,11 @@ public abstract class Species extends Mob implements FactionMember {
      *
      * @param body       null when it leaves no corpse
      * @param bloodColor null when it doesn't bleed
+     * @param naturalWeapon what it strikes with ({@link #natural})
      */
     protected record Profile(double mass, double speed, double vision, double radius, double hp,
-            Attributes attributes, List<String> actions, Body body, BloodColor bloodColor) {
+            Attributes attributes, List<String> actions, Body body, BloodColor bloodColor,
+            Weapon naturalWeapon) {
     }
 
     /** Paint slot to colour, one for each slot of its category; the same for every mob of the class. */
@@ -57,7 +61,13 @@ public abstract class Species extends Mob implements FactionMember {
                 .withAttributes(profile.attributes())
                 .withFaction(blank.factionName())
                 .withActions(profile.actions());
-        return (Species) ((Creature) entity).withBody(profile.body()).withBloodColor(profile.bloodColor());
+        return (Species) ((Creature) entity).withBody(profile.body()).withBloodColor(profile.bloodColor())
+                .withNaturalWeapon(profile.naturalWeapon());
+    }
+
+    /** An unarmed weapon of {@code types}: accuracy 1, the rest as given. */
+    protected static Weapon natural(double damage, DamageTypes types, double reach, double strikeTime) {
+        return new Weapon("unarmed", damage, types, 1.0, reach, strikeTime);
     }
 
     /** {@code pairs} of slot and colour, as a map in their order. */

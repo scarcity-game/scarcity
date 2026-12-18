@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonSetter;
 import java.util.List;
 import java.util.Optional;
+import java.util.random.RandomGenerator;
 
 /**
  * A mob, an npc or a player: an entity that may have a {@link Body} (docs/resources.md, "Bodies"),
@@ -13,7 +14,10 @@ import java.util.Optional;
  * {@code category} is its body {@link Category} (docs/resources.md, "Equipment"), from its prototype, which
  * gives it its equipment {@link #slots()}; absent on one stored before categories, which wears nothing.
  * {@code wearing} names the item prototypes it has equipped, in slot order, which dress its {@link #appearance()};
- * the engine keeps it in step with its items, absent when it wears nothing.
+ * the engine keeps it in step with its items, absent when it wears nothing. {@code naturalWeapon} is what it strikes
+ * with bare-handed (fists, a bite, claws), from its prototype and varied when it is made; {@code wielding} is its
+ * equipped main-hand item's weapon, which the engine keeps in step with its items, absent when it wields none
+ * (docs/resources.md, "Weapons").
  */
 public abstract class Creature extends Entity {
 
@@ -24,6 +28,10 @@ public abstract class Creature extends Entity {
     private String category;
 
     private List<String> wearing;
+
+    private Weapon naturalWeapon;
+
+    private Wielding wielding;
 
     /** For Jackson. */
     protected Creature() {
@@ -80,6 +88,35 @@ public abstract class Creature extends Entity {
     public final Creature withWearing(List<String> prototypes) {
         Creature copy = copy();
         copy.wearing = prototypes.isEmpty() ? null : List.copyOf(prototypes);
+        return copy;
+    }
+
+    /** What it strikes with bare-handed; null when its prototype gives none (a default fist then). */
+    public Weapon naturalWeapon() {
+        return naturalWeapon;
+    }
+
+    /** The same creature with this natural weapon; null drops it. */
+    public final Creature withNaturalWeapon(Weapon newNaturalWeapon) {
+        Creature copy = copy();
+        copy.naturalWeapon = newNaturalWeapon;
+        return copy;
+    }
+
+    /** The same creature with its natural weapon varied about its own ({@link Weapon#vary}, unlogged). */
+    public final Creature withNaturalWeaponVaried(RandomGenerator rng) {
+        return naturalWeapon == null ? this : withNaturalWeapon(naturalWeapon.vary(rng));
+    }
+
+    /** The weapon in its main hand, with its mass; null when it wields none. */
+    public Wielding wielding() {
+        return wielding;
+    }
+
+    /** The same creature wielding this; null: no weapon. */
+    public final Creature withWielding(Wielding newWielding) {
+        Creature copy = copy();
+        copy.wielding = newWielding;
         return copy;
     }
 

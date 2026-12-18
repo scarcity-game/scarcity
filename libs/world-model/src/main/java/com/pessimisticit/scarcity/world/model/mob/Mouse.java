@@ -3,6 +3,7 @@ package com.pessimisticit.scarcity.world.model.mob;
 import com.pessimisticit.scarcity.world.model.Attributes;
 import com.pessimisticit.scarcity.world.model.BloodColor;
 import com.pessimisticit.scarcity.world.model.Body;
+import com.pessimisticit.scarcity.world.model.DamageTypes;
 import java.util.List;
 import java.util.Map;
 
@@ -27,7 +28,8 @@ public final class Mouse extends Rodent implements Vermin {
     static Species defaults() {
         return made(new Mouse(), new Profile(20.0, 0.5, 10.0, 0.04, 3.0,
                 new Attributes(1.0, 0.5, 4.0, 1.0),
-                List.of(), new Body(true), BloodColor.RED));
+                List.of(), new Body(true), BloodColor.RED,
+                natural(0.45, DamageTypes.PIERCING, 0.05, 0.9)));
     }
 
     @Override

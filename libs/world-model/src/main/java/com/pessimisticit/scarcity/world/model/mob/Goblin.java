@@ -3,6 +3,7 @@ package com.pessimisticit.scarcity.world.model.mob;
 import com.pessimisticit.scarcity.world.model.Attributes;
 import com.pessimisticit.scarcity.world.model.BloodColor;
 import com.pessimisticit.scarcity.world.model.Body;
+import com.pessimisticit.scarcity.world.model.DamageTypes;
 import java.util.Map;
 
 /** The goblin: a {@link Humanoid} of the {@link Goblinkin}. */
@@ -29,7 +30,8 @@ public final class Goblin extends Humanoid implements Goblinkin {
     static Species defaults() {
         return made(new Goblin(), new Profile(40_000.0, 0.8, 10.0, 0.25, 8.0,
                 new Attributes(2.0, 2.2, 5.0, 3.0),
-                FIGHTER, new Body(true), BloodColor.RED));
+                FIGHTER, new Body(true), BloodColor.RED,
+                natural(1.5, DamageTypes.BLUDGEONING, 0.25, 1.0)));
     }
 
     @Override

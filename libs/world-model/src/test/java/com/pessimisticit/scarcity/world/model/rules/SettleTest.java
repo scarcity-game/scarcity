@@ -136,7 +136,10 @@ class SettleTest {
         assertThatThrownBy(() -> one.combine(other)).hasMessageContaining("doesn't combine");
         assertThat(WorldJson.toJson(one))
                 .isEqualTo("{\"resourceKind\":\"item\",\"prototype\":\"short-sword\",\"name\":\"short sword\","
-                        + "\"measure\":\"unique\",\"mass\":900.0,\"slots\":[\"hand.main\"]}");
+                        + "\"measure\":\"unique\",\"mass\":900.0,\"slots\":[\"hand.main\"],"
+                        + "\"weapon\":{\"skill\":\"swords\",\"damage\":2.0,\"damageTypes\":{\"slashing\":0.7,"
+                        + "\"piercing\":0.3,\"bludgeoning\":0.0},\"accuracy\":1.0,\"reach\":0.6,"
+                        + "\"strikeTime\":1.0}}");
         assertThatThrownBy(() -> WorldJson.fromJson(
                 "{\"resourceKind\":\"item\",\"prototype\":\"short-sword\",\"name\":\"short sword\","
                         + "\"measure\":\"unique\",\"count\":1.0,\"mass\":900.0}", Item.class))

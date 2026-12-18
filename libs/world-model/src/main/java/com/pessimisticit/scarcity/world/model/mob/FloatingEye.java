@@ -1,6 +1,7 @@
 package com.pessimisticit.scarcity.world.model.mob;
 
 import com.pessimisticit.scarcity.world.model.Attributes;
+import com.pessimisticit.scarcity.world.model.DamageTypes;
 import java.util.Map;
 
 /** The floating eye: a {@link Eye} of the {@link Aberration}. */
@@ -24,7 +25,8 @@ public final class FloatingEye extends Eye implements Aberration {
     static Species defaults() {
         return made(new FloatingEye(), new Profile(3_000.0, 0.3, 12.0, 0.2, 5.0,
                 new Attributes(1.5, 0.5, 2.0, 2.0),
-                FIGHTER, null, null));
+                FIGHTER, null, null,
+                natural(0.4, DamageTypes.BLUDGEONING, 0.2, 1.2)));
     }
 
     @Override

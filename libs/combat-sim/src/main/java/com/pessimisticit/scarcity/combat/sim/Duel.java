@@ -14,19 +14,14 @@ import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.Controller;
 import com.pessimisticit.scarcity.world.model.Draw;
 import com.pessimisticit.scarcity.world.model.Entity;
-import com.pessimisticit.scarcity.world.model.Item;
-import com.pessimisticit.scarcity.world.model.ItemPrototypes;
 import com.pessimisticit.scarcity.world.model.Npc;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Turn;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
 import com.pessimisticit.scarcity.world.model.rules.Catalogue;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.SortedMap;
-import java.util.TreeMap;
 import java.util.random.RandomGenerator;
 
 /**
@@ -56,13 +51,15 @@ record Duel(Matchup matchup) {
         String rightId = foe(leftId);
         Entity left = matchup.left().entity(leftId, CONTROLLER, rng);
         Entity right = matchup.right().entity(rightId, CONTROLLER, rng);
+        Gear gear = Gear.make(matchup.items(), rng);
+        left = gear.wielded(left);
         double reach = Math.min(Strike.reach(left), Strike.reach(right));
         double apart = left.radius() + right.radius() + reach / 2;
         left = left.withPosition(new Position(0.0, 0.0));
         right = right.withPosition(new Position(apart, 0.0));
         Area area = new Area("arena", 0.0, 0, new Turn(FIRST, CONTROLLER, 0.0), List.of()).withId(AREA);
         AreaSnapshot snapshot = new AreaSnapshot(area.withVersion(1), List.of(left, right, onlooker()),
-                kit(leftId, matchup.items()), Map.of());
+                gear.heldBy(leftId), Map.of());
         AdvanceResult result = Engine.advance(snapshot, Intent.of(FIRST, Strike.specFor(SECOND), CONTROLLER),
                 rng, 1, CATALOGUE, STRIKING);
         return outcome(result, leftId);
@@ -76,21 +73,6 @@ record Duel(Matchup matchup) {
     private static Entity onlooker() {
         return new Npc("onlooker", "onlooker").withPosition(new Position(50.0, 50.0)).withMass(70_000.0)
                 .withRadius(0.3).<Entity>withId(ONLOOKER).withVersion(1);
-    }
-
-    /** The left fighter's items, every one equipped. */
-    private static SortedMap<String, List<Item>> kit(String leftId, List<String> prototypes) {
-        SortedMap<String, List<Item>> held = new TreeMap<>();
-        if (prototypes.isEmpty()) {
-            return held;
-        }
-        List<Item> items = new ArrayList<>();
-        for (int i = 0; i < prototypes.size(); i++) {
-            String id = "item:00000000-0000-4000-8000-%012d".formatted(100 + i);
-            items.add(ItemPrototypes.get(prototypes.get(i)).withEquipped(true).<Item>withId(id).withVersion(1));
-        }
-        held.put(leftId, items);
-        return held;
     }
 
     private static Outcome outcome(AdvanceResult result, String leftId) {

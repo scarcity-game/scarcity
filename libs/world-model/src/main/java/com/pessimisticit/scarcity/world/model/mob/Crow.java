@@ -3,6 +3,7 @@ package com.pessimisticit.scarcity.world.model.mob;
 import com.pessimisticit.scarcity.world.model.Attributes;
 import com.pessimisticit.scarcity.world.model.BloodColor;
 import com.pessimisticit.scarcity.world.model.Body;
+import com.pessimisticit.scarcity.world.model.DamageTypes;
 import java.util.Map;
 
 /** The crow: a {@link Bird} of the {@link Winged}. */
@@ -26,7 +27,8 @@ public final class Crow extends Bird implements Winged {
     static Species defaults() {
         return made(new Crow(), new Profile(500.0, 2.2, 12.0, 0.1, 2.0,
                 new Attributes(1.0, 0.8, 9.0, 2.0),
-                FIGHTER, new Body(true), BloodColor.RED));
+                FIGHTER, new Body(true), BloodColor.RED,
+                natural(0.65, DamageTypes.PIERCING, 0.15, 0.8)));
     }
 
     @Override

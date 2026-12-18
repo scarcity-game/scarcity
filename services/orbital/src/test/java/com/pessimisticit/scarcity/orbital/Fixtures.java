@@ -28,7 +28,7 @@ final class Fixtures {
     static final Map<String, Double> WEIGHTS = Map.of("step", 2.0, "wait", 1.0, "throw", 1.0);
     static final StepSettings ORBIT = new StepSettings(new Position(5.0, 4.0), 3.0, 0.5);
     static final String PROJECTILE = "{\"state\":{\"prototype\":\"pebble\"},\"speed\":6.0,"
-            + "\"damageRoll\":{\"mean\":2.0,\"sd\":0.5,\"min\":0.5,\"max\":4.0},\"p\":0.5,"
+            + "\"p\":0.5,"
             + "\"item\":{\"prototype\":\"pebble\"},\"debris\":{\"prototype\":\"rubble\"}}";
 
     private Fixtures() {

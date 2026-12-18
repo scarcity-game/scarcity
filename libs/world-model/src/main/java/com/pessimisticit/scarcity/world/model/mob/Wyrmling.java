@@ -3,6 +3,7 @@ package com.pessimisticit.scarcity.world.model.mob;
 import com.pessimisticit.scarcity.world.model.Attributes;
 import com.pessimisticit.scarcity.world.model.BloodColor;
 import com.pessimisticit.scarcity.world.model.Body;
+import com.pessimisticit.scarcity.world.model.DamageTypes;
 import java.util.Map;
 
 /** The wyrmling: a {@link Dragon} of the {@link Reptile}. */
@@ -26,7 +27,8 @@ public final class Wyrmling extends Dragon implements Reptile {
     static Species defaults() {
         return made(new Wyrmling(), new Profile(15_000.0, 1.2, 10.0, 0.3, 9.0,
                 new Attributes(2.5, 4.0, 6.0, 3.0),
-                FIGHTER, new Body(true), BloodColor.RED));
+                FIGHTER, new Body(true), BloodColor.RED,
+                natural(2.4, new DamageTypes(0.4, 0.6, 0.0), 0.35, 1.0)));
     }
 
     @Override

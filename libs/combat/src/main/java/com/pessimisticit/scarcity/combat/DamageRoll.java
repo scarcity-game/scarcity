@@ -11,6 +11,11 @@ public record DamageRoll(
         @JsonProperty(required = true) double min,
         @JsonProperty(required = true) double max) {
 
+    /** The roll about {@code mean}: sd {@link MeleeAttack#DAMAGE_SD} of it, truncated to [0, largest double). */
+    public static DamageRoll around(double mean) {
+        return new DamageRoll(mean, MeleeAttack.DAMAGE_SD * mean, 0.0, Double.MAX_VALUE);
+    }
+
     public DamageRoll {
         Check.finite(mean, "mean");
         Check.positive(sd, "sd");

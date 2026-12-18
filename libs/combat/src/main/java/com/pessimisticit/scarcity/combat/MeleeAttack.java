@@ -8,6 +8,7 @@ import com.pessimisticit.scarcity.world.model.Draws;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.Slot;
+import com.pessimisticit.scarcity.world.model.Weapon;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
 import com.pessimisticit.scarcity.world.model.rules.Effect;
 import com.pessimisticit.scarcity.world.model.rules.EffectContext;
@@ -18,9 +19,10 @@ import com.pessimisticit.scarcity.world.model.rules.MessageType;
  * {@code melee-attack}: {@code source}'s blow at {@code target}: the source's {@link Accuracy} against the target's
  * {@link Evasion} (#1483). The hit is a gaussian with mean {@code ln(accuracy / evasion)} and sd {@link #HIT_SD}; it
  * hits when the value is above 0. So equal accuracy and evasion hit half the time, twice the evasion's accuracy 84%,
- * half of it 16%, and no odds ever reach 0 or 1. A hit triggers {@code damage}: a gaussian with mean the source's
- * {@code strength} and sd {@link #DAMAGE_SD} of it, truncated to [0, largest double), so never negative and with no
- * real upper bound, from the source's position. Hit or miss, the source joins the target's {@code foes}
+ * half of it 16%, and no odds ever reach 0 or 1. The blow is struck with the source's weapon ({@link Arms}). A hit
+ * triggers {@code damage}: a gaussian with mean the weapon's {@code damage} × {@code 1 + soft(strength,
+ * STRENGTH_K)} and sd {@link #DAMAGE_SD} of it, truncated to [0, largest double), so never negative and with no real
+ * upper bound, from the source's position and with the weapon's damage types. Hit or miss, the source joins the target's {@code foes}
  * (docs/resources.md, "Factions"), before the draws.
  */
 public final class MeleeAttack implements Effect<MeleeAttack.Params> {
@@ -45,8 +47,11 @@ public final class MeleeAttack implements Effect<MeleeAttack.Params> {
     /** The evasion factor of a target that can't move (no {@code speed}). */
     public static final double IMMOBILE = 0.25;
 
-    /** The damage draw's sd, as a fraction of the striker's strength. */
+    /** The damage draw's sd, as a fraction of its mean. */
     public static final double DAMAGE_SD = 0.1;
+
+    /** The strength at which it adds ln 2 (×1.69) to a weapon's damage ({@link Soft}). */
+    public static final double STRENGTH_K = 4.0;
 
     private static final double GRAMS_PER_KILOGRAM = 1000.0;
 
@@ -68,7 +73,7 @@ public final class MeleeAttack implements Effect<MeleeAttack.Params> {
     /**
      * How well a blow is aimed: {@code weapon × dexterity}.
      *
-     * @param weapon the weapon's accuracy; 1 for every blow until weapons have one (#1481)
+     * @param weapon the blow weapon's accuracy
      * @param dexterity {@code 1 + soft(dexterity, DEXTERITY_K)}; 1 for a source with no attributes
      */
     public record Accuracy(double weapon, double dexterity, double value) {
@@ -94,9 +99,9 @@ public final class MeleeAttack implements Effect<MeleeAttack.Params> {
     public record Skipped(String skipped) {
     }
 
-    /** The damage a hit by {@code striker} draws. */
-    public static DamageRoll damageRoll(Attributes striker) {
-        return new DamageRoll(striker.strength(), DAMAGE_SD * striker.strength(), 0.0, Double.MAX_VALUE);
+    /** How much {@code strength} multiplies a blow's or a throw's damage: {@code 1 + soft(strength, STRENGTH_K)}. */
+    public static double strengthFactor(double strength) {
+        return 1 + Soft.of(strength, STRENGTH_K);
     }
 
     @Override
@@ -127,22 +132,23 @@ public final class MeleeAttack implements Effect<MeleeAttack.Params> {
             return;
         }
         ctx.update(params.target(), entity -> entity.withFoe(params.source()));
-        Accuracy accuracy = accuracy(striker);
+        Weapon weapon = new Arms(ctx.peek(params.source())).weapon();
+        Accuracy accuracy = accuracy(striker, weapon);
         Evasion evasion = evasion(params.target(), ctx);
         double mean = Math.log(accuracy.value() / evasion.value());
         Draw.Gaussian roll = ctx.draw("hit", Draws.gaussian(ctx.random(), mean, HIT_SD));
         boolean hit = roll.value() > 0;
         ctx.result(new Result(accuracy, evasion, hit));
         if (hit) {
-            ctx.trigger(damage.call(Damage.Params.of(params.target(), ctx.peek(params.source()).position(),
-                    damageRoll(striker))));
+            DamageRoll damageRoll = DamageRoll.around(weapon.damage() * strengthFactor(striker.strength()));
+            ctx.trigger(damage.call(Damage.Params.of(params.target(), ctx.peek(params.source()).position(), damageRoll,
+                    weapon.damageTypes())));
         }
     }
 
-    private Accuracy accuracy(Attributes striker) {
-        double weapon = 1.0;
+    private Accuracy accuracy(Attributes striker, Weapon weapon) {
         double dexterity = 1 + Soft.of(striker.dexterity(), DEXTERITY_K);
-        return new Accuracy(weapon, dexterity, weapon * dexterity);
+        return new Accuracy(weapon.accuracy(), dexterity, weapon.accuracy() * dexterity);
     }
 
     private Evasion evasion(String targetId, AreaView areaView) {

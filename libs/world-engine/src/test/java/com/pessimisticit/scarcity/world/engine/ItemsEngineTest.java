@@ -12,6 +12,7 @@ import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.ItemTemplate;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Stash;
+import com.pessimisticit.scarcity.world.model.Wielding;
 import com.pessimisticit.scarcity.world.model.rules.Catalogue;
 import java.util.List;
 import java.util.Map;
@@ -69,11 +70,14 @@ class ItemsEngineTest {
         assertThat(store.items().get(carried.getKey()).equipped()).isTrue();
         Creature wearer = (Creature) store.state(ORBITER);
         assertThat(wearer.wearing()).containsExactly("dagger");
+        assertThat(wearer.wielding()).as("the dagger is its main-hand weapon")
+                .isEqualTo(new Wielding(carried.getValue().weapon(), carried.getValue().mass()));
         assertThat(wearer.appearance().equipment()).extracting(Appearance.Worn::overlay).containsExactly("dagger");
 
         act(store, "drop", "item", carried.getKey());
         assertThat(store.itemsIn(ORBITER)).isEmpty();
         assertThat(((Creature) store.state(ORBITER)).wearing()).as("dropped, no longer worn").isEmpty();
+        assertThat(((Creature) store.state(ORBITER)).wielding()).as("and no longer wielded").isNull();
         assertThat(store.state(ORBITER).appearance().equipment()).isEmpty();
         String stash = store.entities().entrySet().stream().filter(entry -> entry.getValue() instanceof Stash)
                 .map(Map.Entry::getKey).findFirst().orElseThrow();

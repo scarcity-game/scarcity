@@ -6,9 +6,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.within;
 
+import com.pessimisticit.scarcity.world.model.Attributes;
+import com.pessimisticit.scarcity.world.model.DamageTypes;
 import com.pessimisticit.scarcity.world.model.Entity;
+import com.pessimisticit.scarcity.world.model.ItemPrototypes;
 import com.pessimisticit.scarcity.world.model.ItemTemplate;
 import com.pessimisticit.scarcity.world.model.Position;
+import com.pessimisticit.scarcity.world.model.WorldJson;
 import com.pessimisticit.scarcity.world.model.rules.Break;
 import com.pessimisticit.scarcity.world.model.rules.CreateItem;
 import com.pessimisticit.scarcity.world.model.rules.EffectCall;
@@ -114,6 +118,30 @@ class LineAttackTest {
         assertThat(result(ctx).hit()).isEqualTo(PILLAR);
     }
 
+    @Test
+    void aThrownItemsDamageGrowsWithTheThrowersStrengthAndTheSquareRootOfItsMass() {
+        Map<String, Entity> entities = new HashMap<>(TestArea.seed());
+        entities.put(ORBITER, TestArea.orbiter().withAttributes(new Attributes(1.0, 3.0, 1.0, 1.0)));
+        FakeContext ctx = attack(entities, PILLAR_CENTRE, 0.0);
+        Damage.Params thrown = (Damage.Params) ctx.triggered.get(0).params();
+        double expected = LineAttack.THROWN_DAMAGE * Math.sqrt(0.03) * (1 + Math.log1p(3.0 / MeleeAttack.STRENGTH_K));
+        assertThat(thrown.mean()).isCloseTo(expected, within(1e-12));
+        assertThat(thrown.mean()).as("a pebble from strength 3 does about 1 to 2").isBetween(1.0, 2.0);
+        assertThat(thrown.sd()).isCloseTo(MeleeAttack.DAMAGE_SD * expected, within(1e-12));
+    }
+
+    @Test
+    void aThrownItemWithAWeaponDoesItsDamageTypes() {
+        Projectile dagger = WorldJson.fromJson(TestArea.tree("""
+                {"state":{"prototype":"pebble"},"speed":6.0,"p":0.5,
+                 "item":{"prototype":"dagger"},"debris":{"prototype":"rubble"}}"""), Projectile.class);
+        FakeContext ctx = new FakeContext(TestArea.ROOM, TestArea.enclosed(TestArea.seed()),
+                new ScriptedRandom().normal(0.0, 0.0, 0.0));
+        LINE_ATTACK.run(new LineAttack.Params(ORBITER, FROM, PILLAR_CENTRE, 0.2, dagger), ctx);
+        assertThat(((Damage.Params) ctx.triggered.get(0).params()).damageTypes())
+                .isEqualTo(ItemPrototypes.get("dagger").weapon().damageTypes());
+    }
+
     private static Break.Params landing(FakeContext ctx) {
         return (Break.Params) ctx.triggered.get(ctx.triggered.size() - 1).params();
     }
@@ -122,7 +150,9 @@ class LineAttackTest {
     void theProjectileHitsAtOnceThenLandsWhereTheLineStopped() {
         FakeContext ctx = attack(TestArea.seed(), PILLAR_CENTRE, 0.0);
         assertThat(ctx.triggered).extracting(EffectCall::type).containsExactly("damage", "break");
-        assertThat(ctx.triggered.get(0).params()).isEqualTo(Damage.Params.of(PILLAR, FROM, new DamageRoll(2.0, 0.5, 0.5, 4.0)));
+        // a 30 g pebble from a thrower with no attributes: THROWN_DAMAGE x sqrt(0.03 kg) x 1
+        assertThat(ctx.triggered.get(0).params()).isEqualTo(Damage.Params.of(PILLAR, FROM,
+                DamageRoll.around(LineAttack.THROWN_DAMAGE * Math.sqrt(0.03)), DamageTypes.BLUDGEONING));
         Break.Params landed = landing(ctx);
         assertThat(landed.at()).isEqualTo(result(ctx).point());
         assertThat(landed.p()).isEqualTo(Projectiles.pebble().p());

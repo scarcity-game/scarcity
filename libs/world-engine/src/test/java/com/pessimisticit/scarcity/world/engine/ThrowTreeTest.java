@@ -6,6 +6,8 @@ import static com.pessimisticit.scarcity.world.engine.Room.RAT;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 
+import com.pessimisticit.scarcity.combat.LineAttack;
+import com.pessimisticit.scarcity.combat.MeleeAttack;
 import com.pessimisticit.scarcity.world.model.ActionInProgress;
 import com.pessimisticit.scarcity.world.model.Draw;
 import com.pessimisticit.scarcity.world.model.Stash;
@@ -40,6 +42,11 @@ class ThrowTreeTest {
         return Map.of(ORBITER, "orbiter", RAT, "rat", PILLAR, "pillar").getOrDefault(id, "new");
     }
 
+    /** A 30 g pebble from a thrower with no attributes, the damage draw's z 0.4. */
+    private static final double MEAN = LineAttack.THROWN_DAMAGE * Math.sqrt(0.03);
+    private static final double SD = MeleeAttack.DAMAGE_SD * MEAN;
+    private static final double DAMAGE = MEAN + 0.4 * SD;
+
     @Test
     void aThrowThatHitsAndBreaksIsOneTreeAndTheRatStillActs() {
         Store store = example();
@@ -65,9 +72,9 @@ class ThrowTreeTest {
         assertThat(rng.exhausted()).isTrue();
 
         assertThat(result.log()).as("only the damage draw is logged").flatExtracting(LogEntry::draws).containsExactly(
-                new LoggedDraw("damage", new Draw.Gaussian(2.0, 0.5, new Draw.Truncate(0.5, 4.0), 2.2)));
+                new LoggedDraw("damage", new Draw.Gaussian(MEAN, SD, new Draw.Truncate(0.0, Double.MAX_VALUE), DAMAGE)));
         assertThat(result.area().time()).isEqualTo(12.0);
-        assertThat(store.state(PILLAR).hp()).isCloseTo(97.8, within(1e-12));
+        assertThat(store.state(PILLAR).hp()).isCloseTo(100.0 - DAMAGE, within(1e-12));
     }
 
     @Test

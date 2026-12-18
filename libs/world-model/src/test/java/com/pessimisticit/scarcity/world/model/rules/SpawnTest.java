@@ -6,9 +6,11 @@ import static org.assertj.core.api.Assertions.within;
 
 import com.pessimisticit.scarcity.world.model.ActionSpec;
 import com.pessimisticit.scarcity.world.model.Controller;
+import com.pessimisticit.scarcity.world.model.Creature;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.EntityTemplate;
 import com.pessimisticit.scarcity.world.model.Position;
+import com.pessimisticit.scarcity.world.model.Weapon;
 import com.pessimisticit.scarcity.world.model.WorldJson;
 import java.util.HashMap;
 import java.util.List;
@@ -107,10 +109,10 @@ class SpawnTest {
     void thePickIsByWeightAndTheMobsValuesAreVariedInOrderWithNothingLogged() {
         Spawn.Params spawn = params(List.of(new Spawn.Choice(3.0, "pebble"), new Spawn.Choice(1.0, "mouse")));
         ScriptedRandom random = new ScriptedRandom().uniform(0.9, 0.0)
-                .normal(1.0, 2.0, -1.0, 1.0, -1.0, 0.5, 0.0);
+                .normal(1.0, 2.0, -1.0, 1.0, -1.0, 0.5, 0.0, 1.0, -1.0, 0.5, 0.0);
         FakeContext ctx = make(room(), random, spawn);
         assertThat(ctx.draws).isEmpty();
-        assertThat(random.left()).as("pick, radius, spot, mass, speed and the four attributes").isZero();
+        assertThat(random.left()).as("pick, radius, spot, mass, speed, the four attributes and the four of the natural weapon").isZero();
         Entity base = new EntityTemplate("mouse").at(new Position(0, 0));
         Entity mob = created(ctx);
         assertThat(mob.prototype()).isEqualTo("mouse");
@@ -119,6 +121,9 @@ class SpawnTest {
         assertThat(mob.speed()).isCloseTo(varied(base.speed(), -1.0), within(1e-12));
         assertThat(mob.attributes().level()).isCloseTo(varied(base.attributes().level(), 1.0), within(1e-12));
         assertThat(mob.attributes().intelligence()).isEqualTo(base.attributes().intelligence());
+        Weapon bite = ((Creature) base).naturalWeapon();
+        assertThat(((Creature) mob).naturalWeapon()).isEqualTo(new Weapon(bite.skill(), varied(bite.damage(), 1.0),
+                bite.damageTypes(), varied(bite.accuracy(), -1.0), varied(bite.reach(), 0.5), bite.strikeTime()));
         assertThat(mob.spawner()).isEqualTo(DEN);
         assertThat(mob.controller()).isEqualTo(BRAWLER);
         assertThat(mob.faction()).isEqualTo("vermin");
@@ -132,7 +137,7 @@ class SpawnTest {
 
     @Test
     void theMobIsPlacedOnTheRingAtTheDrawnAngle() {
-        FakeContext ctx = make(room(), new ScriptedRandom().uniform(0.0, 0.25).normal(0, 0, 0, 0, 0, 0, 0), mice());
+        FakeContext ctx = make(room(), new ScriptedRandom().uniform(0.0, 0.25).normal(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0), mice());
         assertThat(ctx.draws).isEmpty();
         Entity mob = created(ctx);
         double distance = 0.5 + mob.radius() + Placement.MARGIN;
@@ -156,7 +161,7 @@ class SpawnTest {
         String other = "entity:00000000-0000-4000-8000-0000000000d9";
         Entity first = new EntityTemplate("mouse").at(new Position(3.0, 4.0)).withSpawner(other);
         Entity second = new EntityTemplate("mouse").at(new Position(4.0, 6.0));
-        FakeContext ctx = make(room(first, second), new ScriptedRandom().uniform(0.0, 0.25).normal(0, 0, 0, 0, 0, 0, 0), mice());
+        FakeContext ctx = make(room(first, second), new ScriptedRandom().uniform(0.0, 0.25).normal(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0), mice());
         assertThat(ctx.result).isInstanceOf(SpawnMake.Made.class);
     }
 
@@ -167,7 +172,7 @@ class SpawnTest {
         Map<String, Entity> entities = room(first, second);
         assertThat(make(entities, new ScriptedRandom(), mice()).result).isEqualTo(new SpawnMake.Skipped("at cap"));
         entities.remove("entity:00000000-0000-4000-8000-0000000000e1");
-        FakeContext ctx = make(entities, new ScriptedRandom().uniform(0.0, 0.25).normal(0, 0, 0, 0, 0, 0, 0), mice());
+        FakeContext ctx = make(entities, new ScriptedRandom().uniform(0.0, 0.25).normal(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0), mice());
         assertThat(ctx.result).isInstanceOf(SpawnMake.Made.class);
         assertThat(created(ctx).spawner()).isEqualTo(DEN);
     }
@@ -177,7 +182,7 @@ class SpawnTest {
         Map<String, Entity> entities = new HashMap<>(TestArea.walls());
         entities.put(DEN, den(0.3, 4.0));
         // angle pi is into the west wall (x -0.5 to 0), angle 0 is free
-        ScriptedRandom random = new ScriptedRandom().uniform(0.0, 0.5, 0.0).normal(0, 0, 0, 0, 0, 0, 0);
+        ScriptedRandom random = new ScriptedRandom().uniform(0.0, 0.5, 0.0).normal(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         FakeContext ctx = make(entities, random, mice());
         assertThat(random.left()).as("two spots drawn").isZero();
         assertThat(created(ctx).position().x()).isGreaterThan(0.3);
@@ -205,7 +210,7 @@ class SpawnTest {
     @Test
     void aSpotBehindAThinWallIsNotReachable() {
         Entity thin = TestArea.wall(2.5, 3.0, 2.52, 5.0);
-        ScriptedRandom random = new ScriptedRandom().uniform(0.0, 0.0, 0.5).normal(0, 0, 0, 0, 0, 0, 0);
+        ScriptedRandom random = new ScriptedRandom().uniform(0.0, 0.0, 0.5).normal(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         FakeContext ctx = make(room(thin), random, mice());
         // angle 0 puts the mob at x = 2.59, beyond the thin wall: refused; angle pi is free
         assertThat(random.left()).as("two spots drawn").isZero();

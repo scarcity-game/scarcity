@@ -44,8 +44,8 @@ public record Archetype(
     }
 
     /**
-     * One of this archetype, as the game makes a creature: its attributes and hp drawn around these
-     * ({@link Draws#vary}, unlogged), with no blood (a bleed would only add stains) and only {@code strike} to do.
+     * One of this archetype, as the game makes a creature: its attributes, hp and natural weapon drawn around
+     * these ({@link Draws#vary}, unlogged), with no blood (a bleed would only add stains) and only {@code strike} to do.
      */
     Entity entity(String id, Controller controller, RandomGenerator rng) {
         Attributes attributes = new Attributes(level, strength, dexterity, intelligence).vary(rng);
@@ -54,7 +54,7 @@ public record Archetype(
                 .withAttributes(attributes).withHp(drawnHp).withActions(List.of(Strike.NAME))
                 .withController(controller);
         if (entity instanceof Creature creature) {
-            entity = creature.withBloodColor(null);
+            entity = creature.withBloodColor(null).withNaturalWeaponVaried(rng);
         }
         return entity.<Entity>withId(id).withVersion(1);
     }

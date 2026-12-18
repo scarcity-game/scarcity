@@ -3,6 +3,7 @@ package com.pessimisticit.scarcity.combat;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.pessimisticit.scarcity.world.model.Check;
 import com.pessimisticit.scarcity.world.model.Creature;
+import com.pessimisticit.scarcity.world.model.DamageTypes;
 import com.pessimisticit.scarcity.world.model.Draw;
 import com.pessimisticit.scarcity.world.model.Draws;
 import com.pessimisticit.scarcity.world.model.Entity;
@@ -21,7 +22,8 @@ import com.pessimisticit.scarcity.world.model.rules.MessageType;
  * is dead: the effect triggers {@code die} of it, in the same advance, which leaves its corpse.
  * {@code from} is where the blow came from (the striker, the line attack's start): a creature with a
  * {@code bloodColor} that lost hp first triggers {@code bleed}, with the fraction of its hp it lost.
- * A target that is gone or has no {@code hp} is skipped, with no draw.
+ * {@code damageTypes} is how the blow splits by type; nothing mitigates by it yet (#1482). A target that is gone or
+ * has no {@code hp} is skipped, with no draw.
  */
 public final class Damage implements Effect<Damage.Params> {
 
@@ -41,15 +43,17 @@ public final class Damage implements Effect<Damage.Params> {
             @JsonProperty(required = true) double mean,
             @JsonProperty(required = true) double sd,
             @JsonProperty(required = true) double min,
-            @JsonProperty(required = true) double max) {
+            @JsonProperty(required = true) double max,
+            @JsonProperty(required = true) DamageTypes damageTypes) {
         public Params {
             Check.text(target, "target");
             Check.required(from, "from");
             new DamageRoll(mean, sd, min, max);
+            Check.required(damageTypes, "damageTypes");
         }
 
-        public static Params of(String target, Position from, DamageRoll roll) {
-            return new Params(target, from, roll.mean(), roll.sd(), roll.min(), roll.max());
+        public static Params of(String target, Position from, DamageRoll roll, DamageTypes damageTypes) {
+            return new Params(target, from, roll.mean(), roll.sd(), roll.min(), roll.max(), damageTypes);
         }
     }
 

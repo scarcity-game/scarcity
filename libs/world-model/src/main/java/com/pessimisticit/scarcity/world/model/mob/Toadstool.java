@@ -1,6 +1,7 @@
 package com.pessimisticit.scarcity.world.model.mob;
 
 import com.pessimisticit.scarcity.world.model.Attributes;
+import com.pessimisticit.scarcity.world.model.DamageTypes;
 import java.util.Map;
 
 /** The toadstool: a {@link Fungus} of the {@link Aberration}. */
@@ -24,7 +25,8 @@ public final class Toadstool extends Fungus implements Aberration {
     static Species defaults() {
         return made(new Toadstool(), new Profile(4_000.0, 0.15, 6.0, 0.2, 5.0,
                 new Attributes(1.2, 1.5, 1.0, 1.0),
-                FIGHTER, null, null));
+                FIGHTER, null, null,
+                natural(1.1, DamageTypes.BLUDGEONING, 0.2, 1.3)));
     }
 
     @Override

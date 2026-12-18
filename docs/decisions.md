@@ -36,6 +36,14 @@ Decided with the human after a survey of MMOs, tabletop games and roguelikes (#2
   moved there with `strike`, so armour can reach thrown hits without a second `damage`. `world-engine`'s and
   `world-db`'s tests run the combat catalogue (a test-scope dependency); combat's own tests no longer depend on
   the engine, which would be a cycle.
+- **Weapons (#1481).** A blow is struck with a `Weapon` (`skill`, `damage`, `damageTypes`, `accuracy`,
+  `reach`, `strikeTime`): the main-hand item's (`wielding`, derived like `wearing`), else the creature's
+  `naturalWeapon` (every species has one), else a default fist. Strength multiplies its damage through `soft`
+  (`STRENGTH_K` 4), a held weapon's mass slows the blow through `soft` (`MASS_K` 2); the creature's own `reach` and
+  `strikeTime` keys are gone. `wielding` also carries the item's mass, which `strike`'s duration needs and the action
+  has no way to look up. Weapon values are drawn around the prototype's when an item or a mob is made (unlogged: replays
+  diverge from before). A thrown item's damage is the server's (`THROWN_DAMAGE` × √kg × the strength factor), not a
+  param of the intent; `damage` carries the hit's types, which armour will read (#1482).
 
 ## 2026-12-09: equipment is drawn from what a creature wears (#512)
 A creature stores `wearing`, the prototypes of its equipped items, which the engine keeps in step with its

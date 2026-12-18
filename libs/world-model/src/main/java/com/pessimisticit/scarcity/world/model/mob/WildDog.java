@@ -3,6 +3,7 @@ package com.pessimisticit.scarcity.world.model.mob;
 import com.pessimisticit.scarcity.world.model.Attributes;
 import com.pessimisticit.scarcity.world.model.BloodColor;
 import com.pessimisticit.scarcity.world.model.Body;
+import com.pessimisticit.scarcity.world.model.DamageTypes;
 import java.util.Map;
 
 /** The wild dog: a {@link Canine} of the {@link Beast}. */
@@ -26,7 +27,8 @@ public final class WildDog extends Canine implements Beast {
     static Species defaults() {
         return made(new WildDog(), new Profile(18_000.0, 1.6, 10.0, 0.22, 6.0,
                 new Attributes(1.8, 3.0, 8.0, 1.0),
-                FIGHTER, new Body(true), BloodColor.RED));
+                FIGHTER, new Body(true), BloodColor.RED,
+                natural(2.0, DamageTypes.PIERCING, 0.25, 0.9)));
     }
 
     @Override

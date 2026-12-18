@@ -78,11 +78,9 @@ entity with none (a wall, a pebble) has none of the keys. A creature's
 | key | meaning |
 |---|---|
 | `level` | how experienced it is: its character level (#1485). No rule reads it yet |
-| `strength` | how hard it hits: the mean of its unarmed damage; and how much it carries before encumbrance lowers its evasion |
+| `strength` | how hard it hits: its weapon's damage is multiplied by `1 + ln(1 + strength / 4)`, a thrown item's too; how much a held weapon's mass slows its blow; and how much it carries before encumbrance lowers its evasion |
 | `dexterity` | how deft it is: raises its accuracy and its evasion, each by `1 + ln(1 + dexterity / 5)` (`action-types.md`, `melee-attack`) |
 | `intelligence` | how clever it is (no rule reads it yet) |
-| `reach` | metres, how far its `strike` reaches edge to edge (`action-types.md`). Optional: absent means its `radius`. Set by a prototype |
-| `strikeTime` | seconds, how long its `strike` takes. Optional: absent means 1.0. Set by a prototype |
 | `faction` | text, the side it is on (`vermin`, `goblin`, `beast`); whom it attacks is the game's faction relations ("Factions", below). Optional |
 | `foes` | list of entity ids, those that have attacked it (`melee-attack`, hit or miss), oldest first, each once. Absent when none has. Its controller may strike back ("Factions") |
 
@@ -589,9 +587,47 @@ equipped.
  "slots": ["hand.main", "hand.off"], "equipped": true}
 ```
 
-The sample items (`prototypes/items/`) have no stats of their own yet; a
-weapon doesn't change a strike (#711), and carried mass doesn't slow
-anyone (#710). Mobs come with some of them (`action-types.md`, "Kits").
+Carried mass doesn't slow anyone (#710). Mobs come with some of the sample
+items (`prototypes/items/`; `action-types.md`, "Kits").
+
+### Weapons
+A blow is struck with a **weapon**, a flat object
+`{skill, damage, damageTypes, accuracy, reach, strikeTime}`, every number above 0:
+
+| key | meaning |
+|---|---|
+| `skill` | the weapon type that trains with use (#1486): `swords`, `daggers`, `clubs`, `unarmed`, … |
+| `damage` | hp before the wielder's strength: the blow's mean is `damage × (1 + ln(1 + strength / 4))` |
+| `damageTypes` | `{slashing, piercing, bludgeoning}`, each ≥ 0, summing to 1: how the damage splits. Nothing mitigates by type yet (#1482) |
+| `accuracy` | a factor of the hit odds, about 1 (`action-types.md`, `melee-attack`) |
+| `reach` | metres, how far the blow reaches edge to edge (`strike`) |
+| `strikeTime` | seconds the blow takes; a wielded item's mass slows it (`strike`) |
+
+- An **item** may have a `weapon` (optional, from its prototype: the short
+  sword, the dagger and the great club do, the buckler doesn't). When a
+  creature is made with one (`action-types.md`, "Kits"; the arena's rack) its
+  `damage`, `accuracy`, `reach` and `strikeTime` are drawn around the
+  prototype's (`Draws.vary`, sd 5%, unlogged), so no two swords are alike.
+  A thrown item's `damageTypes` are its weapon's (`throw`).
+- A **creature** has an optional **`naturalWeapon`**, its `skill` `unarmed`: fists
+  (bludgeoning), a bite (piercing), claws (slashing), a slam. Every mob
+  species has one; its prototype gives it and each mob's is varied when it is
+  made (`spawn`, a dive level's mouse), as its attributes are. A creature
+  with none strikes with a default fist (`strike`).
+- A creature's **`wielding`** is `{weapon, mass}`: the `weapon` of the item
+  it has equipped in its main hand and that item's `mass` (grams); absent
+  when it wields none. It is **derived** like `wearing`: the engine keeps it in step
+  with the creature's items. The blow is struck with `wielding.weapon`, else
+  `naturalWeapon`, else the default fist.
+
+```json
+"naturalWeapon": {"skill": "unarmed", "damage": 1.5,
+  "damageTypes": {"slashing": 0.0, "piercing": 0.0, "bludgeoning": 1.0},
+  "accuracy": 1.0, "reach": 0.25, "strikeTime": 1.0},
+"wielding": {"weapon": {"skill": "swords", "damage": 2.0,
+  "damageTypes": {"slashing": 0.7, "piercing": 0.3, "bludgeoning": 0.0},
+  "accuracy": 1.0, "reach": 0.6, "strikeTime": 1.0}, "mass": 1100.0}
+```
 
 ### Appearance
 Every entity whose prototype is drawn as a sprite has an **`appearance`**:
@@ -616,7 +652,7 @@ A corpse (any stage) has the appearance of the creature it was (`of`).
   colours and the wearer's `outline`.
 - **What it wears.** A creature stores **`wearing`**, the prototypes of its
   equipped items in slot order (absent when none); the engine keeps it in
-  step whenever an item it holds is made, changed or taken. Its appearance
+  step whenever an item it holds is made, changed or taken (so is `wielding`, "Weapons"). Its appearance
   is its prototype's dressed in them: each item's look, in `appearances.json`
   `equipment` (`{overlay, colours, recolour}`), adds its overlay, and
   `recolour` paints over the wearer's slots it has (leather armour turns a

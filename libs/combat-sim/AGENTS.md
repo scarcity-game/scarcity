@@ -11,14 +11,15 @@ It is its own module because `libs/combat` can't depend on the engine
 (`libs/combat/AGENTS.md`).
 
 ## How a fight runs
-`Duel` builds both archetypes as the game makes a creature (attributes and
+`Duel` builds both archetypes as the game makes a creature (attributes, natural weapon and
 hp drawn around the roster's values with `Draws.vary`, unlogged), puts them
 in reach of each other in an empty arena, and runs one advance with a
 `Decider` that has each strike the other on its every turn, until one dies
 or `Duel.TIME_LIMIT` (600 game seconds, a draw). Nobody moves: this is the
 combat math alone, not reach, speed or pathing. The first striker is a coin
-flip. The fighter's loadout is equipped; it changes nothing until weapons and
-armour land (#1481, #1482).
+flip. The fighter's loadout is equipped, its items' weapons varied as the game
+makes them, and its main-hand weapon wielded (`Creature.withWielding`, as the
+engine keeps it); armour changes nothing until #1482.
 
 ## The report
 `Simulation(roster, fights, seed).report()`: every matchup of the roster
