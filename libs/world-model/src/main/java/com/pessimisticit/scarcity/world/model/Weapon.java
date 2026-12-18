@@ -32,6 +32,11 @@ public record Weapon(
         Check.positive(strikeTime, "strikeTime");
     }
 
+    /** This weapon with its damage and accuracy times these factors (an item's {@link Quality}). */
+    public Weapon scaled(double damageFactor, double accuracyFactor) {
+        return new Weapon(skill, damage * damageFactor, damageTypes, accuracy * accuracyFactor, reach, strikeTime);
+    }
+
     /**
      * This weapon varied as a generated resource's values are ({@link Draws#vary}, sd {@link Draws#VARIATION} of
      * each, unlogged), drawn in the order damage, accuracy, reach, strike time.

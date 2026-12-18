@@ -1,0 +1,1 @@
+{"resourceKind":"item","prototype":"pike","name":"pike","measure":"unique","mass":3500.0,"slots":["hand.main","hand.off"],"weapon":{"skill":"polearms","damage":3.0,"damageTypes":{"slashing":0.0,"piercing":1.0,"bludgeoning":0.0},"accuracy":0.85,"reach":2.4,"strikeTime":2.0}}

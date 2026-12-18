@@ -14,7 +14,7 @@ class EquipmentTest {
         String json = WorldJson.toJson(goblin);
         assertThat(json).contains("\"category\":\"humanoid\"")
                 .contains("\"slots\":[\"hand.main\",\"hand.off\",\"head\",\"neck\",\"body\",\"cloak\",\"bracelet\","
-                        + "\"ring\",\"boots\"]");
+                        + "\"ring\",\"hands\",\"legs\",\"boots\"]");
         String forged = json.replace("\"slots\":[\"hand.main\"", "\"slots\":[\"barding\",\"hand.main\"");
         assertThat(((Creature) WorldJson.fromJson(forged, Entity.class)).slots()).doesNotContain(Slot.BARDING);
         assertThat(WorldJson.toJson(new EntityTemplate("mouse").at(new Position(1.0, 2.0)))).doesNotContain("slots");

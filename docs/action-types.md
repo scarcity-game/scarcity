@@ -145,7 +145,7 @@ now the controller's choice of `step` targets.
 A mob a den makes may come with gear: `libs/world-model`'s `kits.json` lists,
 per prototype, pieces `{"item": {"prototype": name}, "p"}`, each of which it
 gets with chance `p` (`spawn-make`). A prototype it doesn't list gets nothing.
-Every piece fits its creature's category (a test checks it).
+Every piece fits its creature's category (a test checks it), and a species has the skill of every weapon its kit can give it. A piece may name a quality (`fine longsword` is `fine-longsword`: `resources.md`, "Quality"): a tougher tier of a family has better gear, not only more of it.
 
 | prototype | pieces (chance) |
 |---|---|
@@ -159,6 +159,29 @@ Every piece fits its creature's category (a test checks it).
 | `wild-boar` | hide barding (0.15) |
 | `wyrmling` | amulet (0.15) |
 | `floating-eye`, `toadstool` | amulet (0.1) |
+| `warg` | hide barding (0.3) |
+| `dire-boar` | hide barding (0.3) |
+| `goblin-warrior` | short sword (0.5), spear (0.5), round shield (0.4), leather cap (0.5), leather armour (0.4) |
+| `goblin-chief` | fine battle axe (0.5), fine longsword (0.5), round shield (0.6), open helm (0.6), ring mail (0.5), leather boots (0.5) |
+| `orc` | hatchet (0.4), club (0.5), round shield (0.3), leather cap (0.4), padded armour (0.4), leather boots (0.4) |
+| `orc-warrior` | battle axe (0.5), broadsword (0.5), round shield (0.5), open helm (0.5), ring mail (0.5), leather gloves (0.3), iron boots (0.3) |
+| `orc-chieftain` | fine great axe (0.4), fine broadsword (0.5), kite shield (0.5), great helm (0.5), chain mail (0.6), gauntlets (0.4), greaves (0.4), iron boots (0.4) |
+| `kobold-warrior` | spear (0.5), dagger (0.4), buckler (0.4), leather cap (0.4), leather leggings (0.2) |
+| `cutthroat` | dirk (0.5), dagger (0.4), knife (0.4), leather armour (0.4), leather boots (0.4), cloak (0.3) |
+| `bandit` | sabre (0.5), short sword (0.5), round shield (0.5), studded armour (0.5), open helm (0.3), leather gloves (0.3), leather boots (0.5) |
+| `bandit-captain` | fine longsword (0.6), fine rapier (0.3), kite shield (0.5), chain mail (0.6), open helm (0.5), leather gloves (0.4), mail chausses (0.4), iron boots (0.4), cloak (0.4) |
+| `skeleton-warrior` | crude longsword (0.5), sabre (0.3), round shield (0.5), open helm (0.4), ring mail (0.3) |
+| `skeleton-knight` | fine longsword (0.6), kite shield (0.6), plate armour (0.35), great helm (0.5), gauntlets (0.4), greaves (0.3) |
+| `zombie` | club (0.25), leather armour (0.15), cloak (0.2) |
+| `wight` | fine longsword (0.7), kite shield (0.5), chain mail (0.8), great helm (0.6), gauntlets (0.5), mail chausses (0.5) |
+| `wraith` | fine dirk (0.3), amulet (0.25), copper ring (0.2) |
+| `ogre` | great club (0.5), club (0.4), leather armour (0.3), leather boots (0.3) |
+| `ogre-warlord` | fine maul (0.4), fine great club (0.5), studded armour (0.5), open helm (0.5), iron boots (0.4) |
+| `troll` | great club (0.3), club (0.3) |
+| `hill-giant` | maul (0.4), great club (0.6), studded armour (0.4), iron boots (0.3) |
+| `frost-giant` | masterwork great axe (0.5), fine maul (0.4), scale armour (0.6), great helm (0.5), mail chausses (0.4), gauntlets (0.3) |
+| `lesser-demon` | flail (0.4), copper bracelet (0.2) |
+| `greater-demon` | masterwork greatsword (0.6), amulet (0.3), copper ring (0.3) |
 
 ### Ageing
 Corpses and stains change as game time passes (#541). Each stage is a

@@ -22,6 +22,11 @@ public record Armour(
         return protection.times(coverage);
     }
 
+    /** This with its protection times {@code factor} (an item's {@link Quality}); the coverage is the piece's design. */
+    public Armour scaled(double factor) {
+        return new Armour(protection.times(factor), coverage);
+    }
+
     /** This with its protection varied ({@link Protection#vary}); the coverage is the piece's design. */
     public Armour vary(RandomGenerator rng) {
         return new Armour(protection.vary(rng), coverage);

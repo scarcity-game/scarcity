@@ -1,0 +1,1 @@
+{"resourceKind":"item","prototype":"battle-axe","name":"battle axe","measure":"unique","mass":2000.0,"slots":["hand.main"],"weapon":{"skill":"axes","damage":3.2,"damageTypes":{"slashing":0.85,"piercing":0.0,"bludgeoning":0.15},"accuracy":0.95,"reach":0.7,"strikeTime":1.3}}

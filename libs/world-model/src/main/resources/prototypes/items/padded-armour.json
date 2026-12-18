@@ -1,0 +1,1 @@
+{"resourceKind":"item","prototype":"padded-armour","name":"padded armour","measure":"unique","mass":5000.0,"slots":["body"],"armour":{"protection":{"slashing":3.0,"piercing":1.5,"bludgeoning":5.0},"coverage":0.6}}

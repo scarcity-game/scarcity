@@ -18,6 +18,17 @@ idle), interest management and fog of war, deltas in patches, Redis Streams
 for fan-out, area leases across `world` instances, and services that control NPCs at different levels of intelligence through
 the same intents API.
 
+## 2026-12-16: a wide selection of combat content (#238)
+- **Quality is a word before an item prototype, derived, not a key or a file.** `fine-longsword` is `longsword` with the
+  fine factors (`resources.md`, "Quality"). A `quality` key on the item would be a resource contract change and a
+  draw to order; a file per variant would triple 40 files. A kit names the quality it gives, so no draw changes, and a
+  tougher tier of a creature family carries better gear. Creature tiers are prototypes of their own.
+- **Two slots, `hands` and `legs`,** for gauntlets and greaves, on the four body categories that wear armour.
+- **Every new mob is an arena mob** (`ArenaGame.MOBS`); the dive game has no dens yet, so none is wired by depth.
+  Radii stay at or under the young ogre's 0.45 m so the arena's cell size, and so its layout and draws, don't change:
+  radius is the collision circle, not the body size, so the giants and the dragon have a large mass in a 0.45 m circle.
+- The `outlaw` faction (bandits) is hostile to the player only, like `goblin`.
+
 ## 2026-12-16: combat model v2; the combat math lives in libs/combat (#238, #1478)
 Decided with the human after a survey of MMOs, tabletop games and roguelikes (#238, "Combat model v2"):
 - **Avoid and absorb are separate.** Evasion makes a strike miss (accuracy against evasion, #1483);

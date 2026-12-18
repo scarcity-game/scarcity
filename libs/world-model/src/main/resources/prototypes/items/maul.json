@@ -1,0 +1,1 @@
+{"resourceKind":"item","prototype":"maul","name":"maul","measure":"unique","mass":6000.0,"slots":["hand.main","hand.off"],"weapon":{"skill":"hammers","damage":5.2,"damageTypes":{"slashing":0.0,"piercing":0.0,"bludgeoning":1.0},"accuracy":0.8,"reach":1.0,"strikeTime":2.1}}

@@ -126,6 +126,7 @@ The standard relations are `libs/world-model`'s `factions.json`:
 | `giant` | `player` |
 | `undead` (skeletons, ghosts) | `player` |
 | `aberration` (oozes, eyes, fungi) | `player` |
+| `outlaw` (cutthroats, bandits) | `player` |
 
 A game may set its own in `factions` ("Games", below); without one it plays
 by the standard relations. An arena (#455) makes its fighting factions
@@ -564,12 +565,14 @@ categories has neither key and wears nothing.
 | `cloak` | a cloak or cape |
 | `bracelet` | a bracelet |
 | `ring` | a ring |
+| `hands` | gloves, gauntlets |
+| `legs` | leggings, chausses, greaves |
 | `boots` | boots |
 | `barding` | a four-legged animal's armour |
 
 | category | slots |
 |---|---|
-| `humanoid`, `smallfolk`, `giant`, `skeleton` | `hand.main`, `hand.off`, `head`, `neck`, `body`, `cloak`, `bracelet`, `ring`, `boots` |
+| `humanoid`, `smallfolk`, `giant`, `skeleton` | `hand.main`, `hand.off`, `head`, `neck`, `body`, `cloak`, `bracelet`, `ring`, `hands`, `legs`, `boots` |
 | `demon` (wings and a tail: no armour, horns left bare), `spectre` (weapons and jewellery, no armour) | `hand.main`, `hand.off`, `neck`, `bracelet`, `ring` |
 | `canine`, `ungulate` | `neck`, `barding` |
 | `feline`, `dragon`, `fungus`, `eye` | `neck` |
@@ -626,7 +629,7 @@ A blow is struck with a **weapon**, a flat object
 
 | key | meaning |
 |---|---|
-| `skill` | the weapon type that trains with use (#1486): `swords`, `daggers`, `clubs`, `unarmed`, … |
+| `skill` | the weapon type that trains with use (#1486): `daggers`, `swords`, `clubs`, `maces`, `hammers`, `axes`, `spears`, `polearms`, `staves`, `flails`, `unarmed` (`ItemPrototypes` and the species' `skills` use exactly these) |
 | `damage` | hp before the wielder's strength: the blow's mean is `damage × (1 + ln(1 + strength / 4))` |
 | `damageTypes` | `{slashing, piercing, bludgeoning}`, each ≥ 0, summing to 1: how the damage splits; armour mitigates each part by its type ("Armour") |
 | `accuracy` | a factor of the hit odds, about 1 (`action-types.md`, `melee-attack`) |
@@ -666,8 +669,8 @@ Armour is a **protection** per damage type, a flat object
 
 - An **item** may have **`armour`**, `{protection, coverage}` (optional, from its prototype): `protection` is the
   piece's protection and `coverage` (0 to 1) the share of the body it covers. A body piece is about 0.6, a cap or
-  boots 0.1, a shield 0.15, a cloak 0.3. Leather and padding are better against bludgeoning, mail (when there is
-  some) against slashing. Like a weapon, its `protection` is drawn around the prototype's when the item is made
+  boots 0.1, a shield 0.15, a cloak 0.3. Leather and padding are better against bludgeoning, mail against slashing,
+  scale and brigandine against piercing, plate against everything and heavy (about 22 kg). Like a weapon, its `protection` is drawn around the prototype's when the item is made
   (`Draws.vary`, sd 5%, unlogged, one draw for each type above 0; `coverage` doesn't vary).
 - An **item** may have a **`shield`**, `{evasion}` (optional, from its prototype, not varied; the buckler has 0.3):
   while it is equipped its holder's evasion is multiplied by `1 + evasion × (1 + ln(1 + shields / 5))`, `shields`
@@ -686,6 +689,23 @@ Armour is a **protection** per damage type, a flat object
 "naturalProtection": {"slashing": 2.0, "piercing": 1.5, "bludgeoning": 1.5},
 "wornProtection": {"slashing": 1.8, "piercing": 1.2, "bludgeoning": 2.4}
 ```
+
+### Quality
+A weapon or armour may be made well or badly: an item prototype behind a **quality** word, `crude-`, `fine-` or
+`masterwork-` (`fine-longsword`), is the plain prototype (the **common** quality, no word) with these factors,
+derived when the prototype is read, so no file exists for it and no draw is spent on it (a kit names the quality it
+gives: `action-types.md`, "Kits"). Its `name` has the word too (`fine longsword`).
+
+| quality | weapon `damage` | weapon `accuracy`, shield `evasion` | armour `protection` | `mass` |
+|---|---|---|---|---|
+| `crude` | ×0.85 | ×0.9 | ×0.8 | ×1.15 |
+| common | 1 | 1 | 1 | 1 |
+| `fine` | ×1.1 | ×1.05 | ×1.15 | ×0.95 |
+| `masterwork` | ×1.25 | ×1.1 | ×1.3 | ×0.9 |
+
+Reach, strike time, damage types, coverage and slots are the design and stay. The unlogged variation of a made item
+(`Draws.vary`) applies on top. Only a weapon or armour has a quality, and a quality item is drawn as its plain
+prototype. Creatures have tiers instead, as prototypes of their own (`goblin`, `goblin-warrior`, `goblin-chief`).
 
 ### Appearance
 Every entity whose prototype is drawn as a sprite has an **`appearance`**:

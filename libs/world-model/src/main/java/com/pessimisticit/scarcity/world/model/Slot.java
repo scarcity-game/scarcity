@@ -16,6 +16,8 @@ public enum Slot {
     @JsonProperty("cloak") CLOAK("cloak"),
     @JsonProperty("bracelet") BRACELET("bracelet"),
     @JsonProperty("ring") RING("ring"),
+    @JsonProperty("hands") HANDS("hands"),
+    @JsonProperty("legs") LEGS("legs"),
     @JsonProperty("boots") BOOTS("boots"),
     @JsonProperty("barding") BARDING("barding");
 

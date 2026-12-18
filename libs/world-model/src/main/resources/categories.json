@@ -1,9 +1,9 @@
 {
   "categories": {
-    "humanoid": {"slots": ["hand.main", "hand.off", "head", "neck", "body", "cloak", "bracelet", "ring", "boots"]},
-    "smallfolk": {"slots": ["hand.main", "hand.off", "head", "neck", "body", "cloak", "bracelet", "ring", "boots"]},
-    "giant": {"slots": ["hand.main", "hand.off", "head", "neck", "body", "cloak", "bracelet", "ring", "boots"]},
-    "skeleton": {"slots": ["hand.main", "hand.off", "head", "neck", "body", "cloak", "bracelet", "ring", "boots"]},
+    "humanoid": {"slots": ["hand.main", "hand.off", "head", "neck", "body", "cloak", "bracelet", "ring", "hands", "legs", "boots"]},
+    "smallfolk": {"slots": ["hand.main", "hand.off", "head", "neck", "body", "cloak", "bracelet", "ring", "hands", "legs", "boots"]},
+    "giant": {"slots": ["hand.main", "hand.off", "head", "neck", "body", "cloak", "bracelet", "ring", "hands", "legs", "boots"]},
+    "skeleton": {"slots": ["hand.main", "hand.off", "head", "neck", "body", "cloak", "bracelet", "ring", "hands", "legs", "boots"]},
     "demon": {"slots": ["hand.main", "hand.off", "neck", "bracelet", "ring"]},
     "spectre": {"slots": ["hand.main", "hand.off", "neck", "bracelet", "ring"]},
     "canine": {"slots": ["neck", "barding"]},

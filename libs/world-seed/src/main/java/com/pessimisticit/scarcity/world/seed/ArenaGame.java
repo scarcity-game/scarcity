@@ -48,7 +48,15 @@ public final class ArenaGame {
     /** The mob prototypes an arena may use: those that fight ({@code strike}). */
     public static final List<String> MOBS = List.of("goblin", "wild-dog", "cave-spider", "giant-wasp", "adder",
             "giant-newt", "wyrmling", "crow", "cave-bat", "wildcat", "wild-boar", "kobold", "young-ogre", "skeleton",
-            "ghost", "imp", "green-slime", "floating-eye", "toadstool");
+            "ghost", "imp", "green-slime", "floating-eye", "toadstool",
+            "giant-rat", "fire-ant", "giant-centipede", "giant-beetle", "giant-spider", "giant-scorpion",
+            "python", "giant-lizard", "crocodile", "basilisk", "cave-drake", "fire-drake", "ancient-dragon",
+            "jackal", "wolf", "dire-wolf", "warg", "lynx", "panther", "lion", "dire-boar", "wild-bull",
+            "brown-bear", "cave-bear", "eagle", "giant-bat", "grey-ooze", "ochre-jelly", "black-pudding",
+            "razorcap", "gazer", "goblin-warrior", "goblin-chief", "orc", "orc-warrior", "orc-chieftain",
+            "kobold-warrior", "cutthroat", "bandit", "bandit-captain", "skeleton-warrior", "skeleton-knight",
+            "zombie", "ghoul", "wight", "wraith", "ogre", "ogre-warlord", "troll", "hill-giant", "frost-giant",
+            "lesser-demon", "greater-demon");
 
     /** The room's outline: a regular polygon of this many sides and this circumradius (metres), standing on a side. */
     public static final int SIDES = 12;

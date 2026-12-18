@@ -1,0 +1,1 @@
+{"resourceKind":"item","prototype":"quarterstaff","name":"quarterstaff","measure":"unique","mass":1500.0,"slots":["hand.main","hand.off"],"weapon":{"skill":"staves","damage":2.0,"damageTypes":{"slashing":0.0,"piercing":0.0,"bludgeoning":1.0},"accuracy":1.1,"reach":1.4,"strikeTime":0.9}}
