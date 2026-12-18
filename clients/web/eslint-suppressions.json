@@ -219,11 +219,6 @@
       "count": 7
     }
   },
-  "src/views/AreaListPanel.tsx": {
-    "id-length": {
-      "count": 8
-    }
-  },
   "src/views/AreaView.follow.test.tsx": {
     "func-style": {
       "count": 11
