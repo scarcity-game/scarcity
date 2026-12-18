@@ -1,6 +1,5 @@
 package com.pessimisticit.scarcity.world.model;
 
-import com.pessimisticit.scarcity.world.model.item.Items;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -43,7 +42,7 @@ public final class ItemPrototypes {
 
     private static Map<String, Item> load() {
         Map<String, Item> byName = new LinkedHashMap<>();
-        for (Item item : Items.blanks()) {
+        for (Item item : Content.get().items()) {
             item.validate();
             if (byName.putIfAbsent(item.prototype(), item) != null) {
                 throw new IllegalStateException("two item classes are " + item.prototype());

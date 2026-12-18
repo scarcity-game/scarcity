@@ -13,7 +13,7 @@ import java.util.random.RandomGenerator;
  * A piece worn to protect (docs/resources.md, "Armour"): its {@code armour}, from its class with the protection
  * varied when it is made ({@link #varied}). A category by where it is worn ({@link Headgear}, {@link BodyArmour},
  * {@link Handwear}, {@link Legwear}, {@link Footwear}) gives its slot; a piece of a slot with one kind of piece
- * ({@link Cloak}, {@link HideBarding}) names its own. The item class holds the numbers.
+ * ({@code Cloak}, {@code HideBarding}) names its own. The item class holds the numbers.
  */
 public abstract class Armour extends Equippable {
 

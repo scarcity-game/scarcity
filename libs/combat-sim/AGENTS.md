@@ -15,7 +15,7 @@ It is its own module because `libs/combat` can't depend on the engine
 each other in an empty arena, and runs one advance with a `Decider` that has each strike the other on its every turn,
 until one dies or `Duel.TIME_LIMIT` (600 game seconds, a draw). Nobody moves: this is the combat math alone, not
 reach, speed or pathing. The first striker is a coin flip. Every draw is unlogged.
-- **A creature is a species** (`Foe`): a `mob` prototype of `libs/world-model` named in the roster, nothing of
+- **A creature is a species** (`Foe`): a `mob` prototype of `libs/codex` named in the roster, nothing of
   its values written there. It is made as `spawn-make` makes a mob: radius, mass, attributes, natural weapon,
   natural armour and skills (each above 0) drawn around the species' (`Draws.vary`); its hp the species' as it is;
   then its kit drawn (`Kit.draw`: each piece by its chance, qualities included, equipped where it fits). So the same
@@ -50,10 +50,10 @@ current rules produce; regenerate it (README.md).
 
 ## Changing the roster
 `roster.json`:
-- `creatures`: species names (`mob` prototypes of `libs/world-model`), by level. A species' tier is its level:
+- `creatures`: species names (`mob` prototypes of `libs/codex`), by level. A species' tier is its level:
   below about 2.5 the first, about 3 to 5.5 the second, 7 and up the third. The mix should span damage types and
   armour kinds (`fights.md`, "Creatures"). A creature is only its species; to fight a changed creature, change
-  the species (its game values and kit are `libs/world-model`'s).
+  the species (its game values and kit are `libs/codex`'s).
 - `fighter` (`Fighter`): the human fighter's level 1 values; `fighterLevels` the levels it is run at.
 - `loadouts` (`Loadout`): item prototypes (a quality prefix names a quality: `fine-longsword`) and `skills`, the skills
   it has trained at each fighter level, by `Roster.levelKey`. A level names an illustrative spend of the 2 points

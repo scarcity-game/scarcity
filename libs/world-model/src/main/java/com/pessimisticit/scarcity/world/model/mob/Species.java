@@ -18,9 +18,10 @@ import java.util.Map;
 
 /**
  * A mob that is a class, not a JSON prototype (docs/resources.md, "Appearance"): {@code Mob} → category
- * ({@link Humanoid}) → faction ({@link Goblinkin}, an interface) → the mob ({@link Goblin}). The category class
+ * (an abstract class: {@code Humanoid}) → faction (an interface: {@code Goblinkin}) → the mob ({@code Goblin}), all in
+ * {@code libs/codex}. The category class
  * says how it is drawn and what it can wear, the faction whose side it is on, and the mob class its game values
- * ({@link Profile}) and its colours. Colours never vary: every goblin has the same. {@link Mobs} lists them all.
+ * ({@link Profile}) and its colours. Colours never vary: every goblin has the same. {@link Mobs} lists them all, from the game's {@link com.pessimisticit.scarcity.world.model.Content}.
  */
 public abstract class Species extends Mob implements FactionMember {
 
@@ -38,7 +39,7 @@ public abstract class Species extends Mob implements FactionMember {
      * @param bloodColor null when it doesn't bleed
      * @param naturalWeapon what it strikes with ({@link #naturalWeapon})
      */
-    protected record Profile(double mass, double speed, double vision, double radius, double hp,
+    public record Profile(double mass, double speed, double vision, double radius, double hp,
             Attributes attributes, List<String> actions, Body body, BloodColor bloodColor,
             WeaponStats naturalWeapon) {
     }

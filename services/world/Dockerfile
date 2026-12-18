@@ -9,6 +9,7 @@ COPY pom.xml ./
 COPY libs/observability/pom.xml libs/observability/
 COPY libs/resource-model/pom.xml libs/resource-model/
 COPY libs/world-model/pom.xml libs/world-model/
+COPY libs/codex/pom.xml libs/codex/
 COPY libs/world-engine/pom.xml libs/world-engine/
 COPY libs/world-gen/pom.xml libs/world-gen/
 COPY libs/pathfinding/pom.xml libs/pathfinding/

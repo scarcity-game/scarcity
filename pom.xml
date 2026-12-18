@@ -56,6 +56,7 @@
     <module>libs/observability</module>
     <module>libs/resource-model</module>
     <module>libs/world-model</module>
+    <module>libs/codex</module>
     <module>libs/world-engine</module>
     <module>libs/world-gen</module>
     <module>libs/pathfinding</module>

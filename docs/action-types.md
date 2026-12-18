@@ -142,7 +142,7 @@ unless it has `overlap`), `damageable` and `hp`.
 now the controller's choice of `step` targets.
 
 ### Kits
-A mob a den makes may come with gear: `libs/world-model`'s `kits.json` lists,
+A mob a den makes may come with gear: `libs/codex`'s `kits.json` lists,
 per prototype, pieces `{"item": {"prototype": name, "quality": q}, "p"}` (`quality` optional), each of which it
 gets with chance `p` (`spawn-make`). A prototype it doesn't list gets nothing.
 Every piece fits its creature's category (a test checks it), and a species has the skill of every weapon its kit can give it. A piece may name a quality (`{"prototype": "longsword", "quality": "fine"}`: `resources.md`, "Quality"): a tougher tier of a family has better gear, not only more of it.

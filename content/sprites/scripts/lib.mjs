@@ -13,11 +13,11 @@ export function loadManifest() {
 }
 
 /** The appearances of the prototypes that are data (docs/resources.md, "Appearance"). */
-export const GAME_APPEARANCES = 'libs/world-model/src/main/resources/appearances.json';
-/** Every mob class's prototype as JSON, one per line, written by `MobsTest` of `libs/world-model`. */
-export const MOB_DUMP = 'libs/world-model/src/test/resources/golden/mobs.jsonl';
+export const GAME_APPEARANCES = 'libs/codex/src/main/resources/appearances.json';
+/** Every mob class's prototype as JSON, one per line, written by `MobsTest` of `libs/codex`. */
+export const MOB_DUMP = 'libs/codex/src/test/resources/golden/mobs.jsonl';
 
-export const ITEM_DUMP = 'libs/world-model/src/test/resources/golden/items.jsonl';
+export const ITEM_DUMP = 'libs/codex/src/test/resources/golden/items.jsonl';
 
 /** Every mob class's prototype, as parsed JSON, from the dump. */
 export function loadMobs() {

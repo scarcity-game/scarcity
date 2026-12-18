@@ -56,14 +56,14 @@ is data in `sprites.json`, not code.
 - `overlays`: name to a symbol id (drawn where it is), or `{symbol, anchor, at}`: drawn moved (and turned) from
   its rest point `at` to the frame's `anchor`, so it follows the pose. Every frame of a category that an
   appearance with it uses needs that anchor, and the overlay paints only with that category's slots. An
-  **equipment** overlay (a worn item, `libs/world-model`'s `appearances.json` `equipment`) paints with its own
+  **equipment** overlay (a worn item, `libs/codex`'s `appearances.json` `equipment`) paints with its own
   `body`, `accent`, `detail` (the item's colours, which its look gives) and the wearer's `outline`; its anchor is
   needed on every frame of each category whose body slots can wear the item.
 - `effects`: `{kinds: {<kind>: {symbol, colours}}, types: {<effect type>: <kind>}, default}`. The client draws
   the icon of an effect's kind, in the kind's own colours, at the `impact` anchor of whatever the effect acts
   upon (even a static sprite: then above the middle). Effect types not in `types` are `default` (`physical`).
 - Appearances are not here: the game writes each entity's `appearance` (docs/resources.md, "Appearance": a mob
-  class's colours, `libs/world-model`'s `appearances.json` for the rest) and the client draws from it. `npm test`
+  class's colours, `libs/codex`'s `appearances.json` for the rest) and the client draws from it. `npm test`
   checks each against the categories (a colour for every slot of its category and no others, known overlays);
   `preview` and `sheet` read them from the same place (`lib.mjs`, `loadAppearances`).
 - `fallbackColor` is what the client draws as a plain disc for a prototype with no appearance.
@@ -154,7 +154,7 @@ fails CI here until it has an appearance**: add one (an existing category with n
 overlays if it can be, else a new category and sheet).
 
 ## Adding a sprite
-1. New appearance of an existing category: give it in the game, the mob class's `colours()` (then `MobsTest` with `-Dgolden.update=true`) or `libs/world-model`'s `appearances.json` (a colour per slot + overlays; a new overlay is a symbol in `overlays.svg` plus an entry in `overlays`).
+1. New appearance of an existing category: give it in the game, the mob class's `colours()` (then `MobsTest` of `libs/codex` with `-Dgolden.update=true`) or `libs/codex`'s `appearances.json` (a colour per slot + overlays; a new overlay is a symbol in `overlays.svg` plus an entry in `overlays`).
 2. New category: follow its brief in `docs/categories.md` (or add one), then the loop below. The draw
    script writes its entry in `categories` (pass `sample` to `sheet()`); add its row to the setting
    table in `docs/setting.md`. Nothing changes in `clients/web`: the client globs `categories/*.svg`.

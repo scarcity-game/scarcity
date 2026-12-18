@@ -13,14 +13,21 @@ import java.util.Optional;
  */
 public final class Appearances {
 
-    private static final File FILE = WorldJson.fromResource("/appearances.json", File.class);
-
-    private static final Map<String, Appearance> STANDARD =
-            Collections.unmodifiableMap(new LinkedHashMap<>(FILE.appearances()));
-
-    private static final Map<String, Look> LOOKS = Collections.unmodifiableMap(new LinkedHashMap<>(FILE.equipment()));
-
     private Appearances() {
+    }
+
+    /** The content's file, read on first use. */
+    private static final class Standard {
+        private static final File FILE = Content.get().read("/appearances.json", File.class);
+
+        private static final Map<String, Appearance> APPEARANCES =
+                Collections.unmodifiableMap(new LinkedHashMap<>(FILE.appearances()));
+
+        private static final Map<String, Look> LOOKS =
+                Collections.unmodifiableMap(new LinkedHashMap<>(FILE.equipment()));
+
+        private Standard() {
+        }
     }
 
     /** The file's shape: {@code {"appearances": {prototype: appearance}, "equipment": {item prototype: look}}}. */
@@ -53,21 +60,21 @@ public final class Appearances {
 
     /** The appearance of {@code prototype}; empty when it has none in the file. */
     public static Optional<Appearance> of(String prototype) {
-        return Optional.ofNullable(STANDARD.get(prototype));
+        return Optional.ofNullable(Standard.APPEARANCES.get(prototype));
     }
 
     /** Every appearance of the file, in its order. */
     public static Map<String, Appearance> standard() {
-        return STANDARD;
+        return Standard.APPEARANCES;
     }
 
     /** How the item {@code prototype} looks worn, whatever its quality; empty when it isn't drawn. */
     public static Optional<Look> worn(String prototype) {
-        return Optional.ofNullable(LOOKS.get(prototype));
+        return Optional.ofNullable(Standard.LOOKS.get(prototype));
     }
 
     /** How each item looks worn, by item prototype, in the file's order. */
     public static Map<String, Look> looks() {
-        return LOOKS;
+        return Standard.LOOKS;
     }
 }

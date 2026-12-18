@@ -112,7 +112,7 @@ its `foes` as targets, whatever its faction. The relations are what a
 controller plays by, and what the `experience` rule shares a kill's experience under (`action-types.md`); no rule refuses a `strike` at a creature it isn't
 hostile to.
 
-The standard relations are `libs/world-model`'s `factions.json`:
+The standard relations are `libs/codex`'s `factions.json`:
 
 | faction | `hostileTo` |
 |---|---|
@@ -470,7 +470,7 @@ game's `seed` is drawn as a dive game's is. The area's log begins with a
 
 ### Items and stashes
 An **item** is a resource of its own, `resourceKind: "item"`, id
-`item:<uuid>`. It has a `prototype` (an item class of `libs/world-model`,
+`item:<uuid>`. It has a `prototype` (an item class of `libs/codex`,
 `ItemPrototypes`, a namespace apart from the entities'), a `name`, and
 how much of it there is:
 
@@ -760,13 +760,13 @@ A corpse (any stage) has the appearance of the creature it was (`of`).
   humanoid's `primary` and `secondary` to leather; a kobold, with no such
   slots, shows only the armour's overlay). An item with no look is not drawn.
 - **Colours never vary**: every goblin looks the same, until it wears something.
-- A **mob class** gives its own. The mobs are classes in `libs/world-model`
+- A **mob class** gives its own. The mobs are classes in `libs/codex`
   (`…model.mob`): `Mob` → **category** (`Humanoid`, `Canine`: the sprite and
   body category) → **faction** (`Goblinkin`, an interface, since a faction
   spans categories: the goblin is `Humanoid`, the kobold `Smallfolk`) → the
   **mob** (`Goblin`: its game values and its colours). Each category has one
   mob so far, so the mob class holds every colour.
-- Every other prototype's is in `libs/world-model`'s `appearances.json`.
+- Every other prototype's is in `libs/codex`'s `appearances.json`.
 - `content/sprites` checks both against its categories. The client draws
   only from `appearance`; it no longer keeps colours of its own.
 

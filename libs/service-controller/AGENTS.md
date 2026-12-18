@@ -5,7 +5,7 @@ What every service that plays entities shares (#170): a **controller**
 its entity is the active entity, reads it, draws one of its choices, and
 posts an intent, through the same API and WebSocket a player uses. Package
 `com.pessimisticit.scarcity.controller`, Spring auto-configuration
-(`ControllerAutoConfiguration`). Depends on `libs/world-model`. Lint applies
+(`ControllerAutoConfiguration`). Depends on `libs/world-model` and `libs/codex` (the content the entities it reads are made of). Lint applies
 with no baseline entries. Extracted from `services/orbital`; `microbe` and
 `diver` use it too.
 

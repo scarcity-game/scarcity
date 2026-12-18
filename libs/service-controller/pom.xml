@@ -21,6 +21,12 @@
       <artifactId>world-model</artifactId>
       <version>${project.version}</version>
     </dependency>
+
+    <dependency>
+      <groupId>com.pessimistic-it.scarcity</groupId>
+      <artifactId>codex</artifactId>
+      <version>${project.version}</version>
+    </dependency>
     <!-- RestClient, and the 8080 every HTTP service listens on. -->
     <dependency>
       <groupId>org.springframework.boot</groupId>
