@@ -143,6 +143,18 @@ modules:
       mvn -B -ntp -q -f ../../pom.xml -pl libs/combat verify
     deploy: false
 
+  # Seeded fights between archetypes through the real rules and engine; fights.md is the committed report the
+  # combat constants are tuned against (#1480). Pure, in memory.
+  - name: combat-sim
+    kind: library
+    path: libs/combat-sim
+    paths: [pom.xml, .mvn, config/lint, libs/world-model, libs/combat, libs/world-engine, libs/combat-sim]
+    toolchain: java
+    test: |
+      mvn -B -ntp -q -f ../../pom.xml -pl libs/combat-sim -am install -Dtest=NoSuchTest -Dsurefire.failIfNoSpecifiedTests=false -Dcheckstyle.skip -Dpmd.skip
+      mvn -B -ntp -q -f ../../pom.xml -pl libs/combat-sim verify
+    deploy: false
+
   # Loads an area and commits an advance (resources, batch, area log, lock). Testcontainers;
   # its tables are its own migrations (src/main/resources/db/world), which world and tasks run against.
   - name: world-db
