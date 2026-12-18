@@ -135,7 +135,7 @@ class TurnDispatchTest extends WorldTest {
         assertThat(area().time()).isEqualTo(3.0);
         assertThat(area().version()).isEqualTo(version + 1);
         // The in-advance turns saw the orbiter as the advance had it: idle, at its own version.
-        assertThat(ASKED).extracting(a -> a.path("since").asDouble()).startsWith(0.0, 1.0, 2.0);
+        assertThat(ASKED).extracting(request -> request.path("since").asDouble()).startsWith(0.0, 1.0, 2.0);
     }
 
     @Test
@@ -187,7 +187,7 @@ class TurnDispatchTest extends WorldTest {
         insertHero();
         // Refreshing the queue writes it: the hero is up (its id is below the orbiter's), a user's
         // turn, so the commit clears the orbiter's row.
-        tx.executeWithoutResult(s -> areaAdvance.refreshQueue(WorldIds.AREA));
+        tx.executeWithoutResult(status -> areaAdvance.refreshQueue(WorldIds.AREA));
         assertThat(jdbc.queryForObject("SELECT count(*) FROM turn_outbox", Integer.class)).isZero();
     }
 
@@ -198,7 +198,7 @@ class TurnDispatchTest extends WorldTest {
         long version = area().version();
 
         // What the startup runner does for each area the seed created.
-        Boolean wrote = tx.execute(s -> areaAdvance.refreshQueue(WorldIds.AREA));
+        Boolean wrote = tx.execute(status -> areaAdvance.refreshQueue(WorldIds.AREA));
         assertThat(wrote).isFalse();
 
         assertThat(area().version()).as("the seeded queue is right, so nothing is written").isEqualTo(version);
@@ -207,7 +207,7 @@ class TurnDispatchTest extends WorldTest {
     }
 
     private void offerTheOrbitersTurn() {
-        tx.executeWithoutResult(s -> areaRepository.offerTurn(WorldIds.AREA, area()));
+        tx.executeWithoutResult(status -> areaRepository.offerTurn(WorldIds.AREA, area()));
     }
 
     private int intents() {
