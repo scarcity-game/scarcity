@@ -18,7 +18,7 @@ no baseline entries.
 |---|---|
 | `AreaLock(jdbc, settings).begin(areaId, now)` | inserts the area's `area_log_head` row if missing and locks it `FOR UPDATE` until the transaction ends; this serialises intents on one area. Returns `AreaHead` |
 | `AreaHead(areaId, lastSeq, lastSnapshotAt, now, snapshotDue)` | `nextSeq()` is the seq to give the engine: after the snapshot entry when one is due (`snapshotSeq()` = `lastSeq + 1`) |
-| `AreaRepository(store, publisher, jdbc, settings)` | `load(areaId)` and `commit(head, snapshot, result, traceparent)` |
+| `AreaRepository(store, publisher, jdbc, settings)` | `load(areaId)` (the snapshot carries its game's faction relations, `GameRelations`) and `commit(head, snapshot, result, traceparent)` |
 | `AreaLogReader(jdbc).read(areaId, after, limit, kind)` | `{"entries", "first", "last"}` (docs/log.md, "Reading the log"); `limit` 1..`MAX_LIMIT` (500) or `IllegalArgumentException`; the service checks and clamps the request's parameters |
 | `LogSettings(snapshotInterval, retention)` | `defaults()`: 60 minutes, 24 hours |
 

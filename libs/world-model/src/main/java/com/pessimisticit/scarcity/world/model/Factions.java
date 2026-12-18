@@ -39,12 +39,16 @@ public final class Factions {
      * its foes, or {@code other}'s side is in the {@code hostileTo} of {@code self}'s faction.
      */
     public static boolean hostile(Map<String, Faction> factions, Entity self, Entity other) {
-        if (self.foes().contains(other.id())) {
+        return hostile(factions, self, other.id(), side(other));
+    }
+
+    /** {@link #hostile(Map, Entity, Entity)} for another that is no longer there: its id and its {@link #side}. */
+    public static boolean hostile(Map<String, Faction> factions, Entity self, String otherId, String otherSide) {
+        if (self.foes().contains(otherId)) {
             return true;
         }
-        String side = side(other);
         Faction own = self.faction() == null ? null : factions.get(self.faction());
-        return side != null && own != null && own.hostileTo().contains(side);
+        return otherSide != null && own != null && own.hostileTo().contains(otherSide);
     }
 
     /** {@code factions} checked and in order, unmodifiable. */

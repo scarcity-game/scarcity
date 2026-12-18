@@ -4,10 +4,13 @@ import com.pessimisticit.scarcity.world.model.ActionInProgress;
 import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.Entity;
+import com.pessimisticit.scarcity.world.model.Faction;
+import com.pessimisticit.scarcity.world.model.Factions;
 import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -25,9 +28,11 @@ import java.util.TreeMap;
  *     missing (its entry was pruned) is its own root.
  * @param cells the area's cells by id (docs/resources.md, "Cells"); every wall that names a cell
  *     is resolved against it here, so the engine sees each wall's shape
+ * @param factions the faction relations of the area's game ({@code Game.relations()}), which the rules read
+ *     ({@code experience}); {@code Factions.standard()} when it is built without them
  */
 public record AreaSnapshot(Area area, List<Entity> entities, SortedMap<String, List<Item>> items,
-        Map<Long, Long> roots, SortedMap<String, Cell> cells) {
+        Map<Long, Long> roots, SortedMap<String, Cell> cells, Map<String, Faction> factions) {
 
     public AreaSnapshot {
         Objects.requireNonNull(area, "area");
@@ -38,6 +43,7 @@ public record AreaSnapshot(Area area, List<Entity> entities, SortedMap<String, L
         items.forEach((holder, itemList) -> held.put(holder, List.copyOf(itemList)));
         items = Collections.unmodifiableSortedMap(held);
         roots = Map.copyOf(roots);
+        factions = Collections.unmodifiableMap(new LinkedHashMap<>(factions));
         Set<String> ids = new HashSet<>();
         for (Entity entity : entities) {
             if (!ids.add(entity.id())) {
@@ -55,6 +61,12 @@ public record AreaSnapshot(Area area, List<Entity> entities, SortedMap<String, L
                 }
             }
         }
+    }
+
+    /** With the standard faction relations. */
+    public AreaSnapshot(Area area, List<Entity> entities, SortedMap<String, List<Item>> items,
+            Map<Long, Long> roots, SortedMap<String, Cell> cells) {
+        this(area, entities, items, roots, cells, Factions.standard());
     }
 
     /** Without cells. */

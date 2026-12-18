@@ -1,0 +1,150 @@
+package com.pessimisticit.scarcity.world.model.rules;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
+
+import com.pessimisticit.scarcity.world.model.Attributes;
+import com.pessimisticit.scarcity.world.model.Entity;
+import com.pessimisticit.scarcity.world.model.EntityTemplate;
+import com.pessimisticit.scarcity.world.model.Faction;
+import com.pessimisticit.scarcity.world.model.Position;
+import com.pessimisticit.scarcity.world.model.Progression;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.Test;
+
+/** {@code experience} and {@code level-up} (docs/action-types.md). */
+class ExperienceTest {
+
+    private static final String DEAD = "entity:00000000-0000-4000-8000-0000000000d0";
+    private static final String HIGH = "entity:00000000-0000-4000-8000-0000000000a1";
+    private static final String LOW = "entity:00000000-0000-4000-8000-0000000000a2";
+    private static final String ALLY = "entity:00000000-0000-4000-8000-0000000000a3";
+    private static final String MOUSE = "entity:00000000-0000-4000-8000-0000000000a4";
+
+    private static Entity goblin(double level) {
+        Entity goblin = new EntityTemplate("goblin").at(new Position(1.0, 1.0));
+        Attributes own = goblin.attributes();
+        return goblin.withAttributes(new Attributes(level, own.strength(), own.dexterity(), own.intelligence()));
+    }
+
+    /** Goblins hostile to mice (the standard relations) at levels given, and a mouse (vermin, hostile to no one); the dead is a player. */
+    private static FakeContext context(Map<String, Entity> goblins) {
+        Map<String, Entity> all = new HashMap<>(TestArea.seed());
+        all.putAll(goblins);
+        return new FakeContext(TestArea.ROOM, all, new ScriptedRandom());
+    }
+
+    private static Experience.Result run(FakeContext ctx, int deadLevel) {
+        Experience.INSTANCE.run(new Experience.Params(DEAD, "player", deadLevel), ctx);
+        return (Experience.Result) ctx.result;
+    }
+
+    @Test
+    void theWorthIsSplitByTheCubeOfTheCharacterLevelAmongAllTheHostileNotOnlyTheFighters() {
+        FakeContext ctx = context(Map.of(HIGH, goblin(3.7), LOW, goblin(1.0)));
+        Experience.Result result = run(ctx, 4);
+        assertThat(result.worth()).isEqualTo(16.0);
+        assertThat(result.totalWeight()).isEqualTo(28.0);
+        Experience.Recipient high = result.recipients().stream().filter(part -> part.entity().equals(HIGH)).findFirst().orElseThrow();
+        Experience.Recipient low = result.recipients().stream().filter(part -> part.entity().equals(LOW)).findFirst().orElseThrow();
+        assertThat(high.weight()).isEqualTo(27.0);
+        assertThat(high.share()).isCloseTo(16.0 * 27.0 / 28.0, within(1e-12));
+        assertThat(low.share()).isCloseTo(16.0 / 28.0, within(1e-12));
+        assertThat(high.levelBefore()).isEqualTo(3.7);
+        assertThat(high.levelAfter()).isCloseTo(Progression.advance(3.7, high.share()), within(1e-12));
+        assertThat(ctx.peek(HIGH).attributes().level()).isEqualTo(high.levelAfter());
+        assertThat(ctx.peek(LOW).attributes().level()).isEqualTo(low.levelAfter());
+    }
+
+    @Test
+    void onlyThoseHostileToTheDeadGain() {
+        Entity mouse = new EntityTemplate("mouse").at(new Position(2.0, 2.0));
+        FakeContext ctx = context(Map.of(HIGH, goblin(1.0), MOUSE, mouse));
+        Experience.Result result = run(ctx, 1);
+        assertThat(result.recipients()).extracting(Experience.Recipient::entity).containsExactly(HIGH);
+        assertThat(ctx.peek(MOUSE)).isEqualTo(mouse);
+    }
+
+    @Test
+    void theGamesOwnRelationsDecideWhoGains() {
+        // In this game goblins are hostile to vermin and no longer to players; mice are hostile to nothing.
+        Map<String, Faction> relations = Map.of("goblin", new Faction(List.of("vermin")), "vermin", new Faction(List.of()));
+        Entity mouse = new EntityTemplate("mouse").at(new Position(2.0, 2.0));
+
+        FakeContext verminDies = context(Map.of(HIGH, goblin(1.0), MOUSE, mouse));
+        verminDies.factions = relations;
+        Experience.INSTANCE.run(new Experience.Params(DEAD, "vermin", 1), verminDies);
+        assertThat(((Experience.Result) verminDies.result).recipients()).extracting(Experience.Recipient::entity)
+                .containsExactly(HIGH);
+
+        FakeContext playerDies = context(Map.of(HIGH, goblin(1.0)));
+        playerDies.factions = relations;
+        Experience.INSTANCE.run(new Experience.Params(DEAD, "player", 1), playerDies);
+        assertThat(((Experience.Result) playerDies.result).recipients()).as("standard foe, not this game's").isEmpty();
+        assertThat(playerDies.peek(HIGH).attributes().level()).isEqualTo(1.0);
+        assertThat(playerDies.triggered).isEmpty();
+
+        FakeContext allyDies = context(Map.of(HIGH, goblin(1.0)));
+        allyDies.factions = relations;
+        Experience.INSTANCE.run(new Experience.Params(DEAD, "goblin", 1), allyDies);
+        assertThat(((Experience.Result) allyDies.result).recipients()).as("an ally by the game").isEmpty();
+    }
+
+    @Test
+    void aFoeOfTheDeadGainsWhateverItsFaction() {
+        Entity mouse = new EntityTemplate("mouse").at(new Position(2.0, 2.0)).withFoe(DEAD);
+        FakeContext ctx = context(Map.of(MOUSE, mouse));
+        assertThat(run(ctx, 1).recipients()).extracting(Experience.Recipient::entity).containsExactly(MOUSE);
+    }
+
+    @Test
+    void aLevelIsTriggeredForEachWholeLevelCrossed() {
+        FakeContext ctx = context(Map.of(HIGH, goblin(1.5)));
+        // A level 8 kill, worth 64, to the only goblin: 1.5 -> past 2 and 3 (5 + 56.6 of the 64 spent), carrying on at level 3.
+        Experience.Result result = run(ctx, 8);
+        double after = result.recipients().getFirst().levelAfter();
+        assertThat(Progression.characterLevel(after)).isGreaterThanOrEqualTo(3);
+        assertThat(ctx.triggered.stream().map(call -> (Object) call.params()).toList()).containsExactly(
+                new LevelUp.Params(HIGH, 2), new LevelUp.Params(HIGH, 3));
+    }
+
+    @Test
+    void noRecipientsIsAnEmptyResult() {
+        FakeContext ctx = context(Map.of());
+        Experience.Result result = run(ctx, 3);
+        assertThat(result.recipients()).isEmpty();
+        assertThat(ctx.triggered).isEmpty();
+    }
+
+    @Test
+    void aLevelUpGivesSkillPointsAndRaisesMaxHpAndHpTogether() {
+        Entity hurt = goblin(2.0).withHp(3.0).withMaxHp(10.0).withHpPerLevel(1.5).withSkillPoints(1);
+        FakeContext ctx = context(Map.of(HIGH, hurt));
+        LevelUp.INSTANCE.run(new LevelUp.Params(HIGH, 3), ctx);
+        Entity after = ctx.peek(HIGH);
+        assertThat(after.skillPoints()).isEqualTo(3);
+        assertThat(after.maxHp()).isEqualTo(11.5);
+        assertThat(after.hp()).isEqualTo(4.5);
+        assertThat(ctx.result).isEqualTo(new LevelUp.Result(HIGH, 3, 3, 11.5, 4.5, 1.5));
+    }
+
+    @Test
+    void withoutMaxHpOrHpPerLevelTheCurrentHpIsTheBaseAndATenthIsGained() {
+        Entity bare = goblin(2.0).withHp(20.0).withMaxHp(null).withHpPerLevel(null);
+        FakeContext ctx = context(Map.of(HIGH, bare));
+        LevelUp.INSTANCE.run(new LevelUp.Params(HIGH, 3), ctx);
+        assertThat(ctx.peek(HIGH).maxHp()).isEqualTo(22.0);
+        assertThat(ctx.peek(HIGH).hp()).isEqualTo(22.0);
+        assertThat(ctx.peek(HIGH).skillPoints()).isEqualTo(Progression.SKILL_POINTS_PER_LEVEL);
+    }
+
+    @Test
+    void aGoneEntityIsSkipped() {
+        FakeContext ctx = context(Map.of());
+        LevelUp.INSTANCE.run(new LevelUp.Params(ALLY, 2), ctx);
+        assertThat(ctx.result).isEqualTo(new LevelUp.Skipped("gone"));
+        assertThat(ctx.triggered).isEmpty();
+    }
+}

@@ -47,6 +47,9 @@ public abstract class Entity extends Resource {
     private List<Position> cellPolygon;
     private String material;
     private Double hp;
+    private Double maxHp;
+    private Double hpPerLevel;
+    private Integer skillPoints;
     private Double level;
     private Double strength;
     private Double dexterity;
@@ -205,6 +208,21 @@ public abstract class Entity extends Resource {
         return hp;
     }
 
+    /** Its most hp, which {@code hp} is when it is whole and a level up raises; null where it was never set (then {@code hp} is the base). */
+    public Double maxHp() {
+        return maxHp;
+    }
+
+    /** The hp each level up adds to {@code maxHp} and {@code hp}; null: {@link Progression#HP_PER_LEVEL_FRACTION} of its max hp. */
+    public Double hpPerLevel() {
+        return hpPerLevel;
+    }
+
+    /** Its unspent skill points, a whole number >= 0; null on one that has never gained a level. */
+    public Integer skillPoints() {
+        return skillPoints;
+    }
+
     /** Its level, strength, dexterity and intelligence; null on an entity with none (a wall, a pebble). */
     public Attributes attributes() {
         return level == null ? null : new Attributes(level, strength, dexterity, intelligence);
@@ -268,6 +286,7 @@ public abstract class Entity extends Resource {
         material = material == null ? null : Check.text(material, "material");
         validateShape();
         hp = Check.optionalNonNegative(hp, "hp");
+        validateProgress();
         Attributes.checkAllOrNone(level, strength, dexterity, intelligence);
         validateLabels();
         overlap = overlap != null && overlap;
@@ -279,6 +298,17 @@ public abstract class Entity extends Resource {
         actions.forEach(a -> Check.text(a, "actions"));
         if (behaviour != null && controller != null) {
             throw new IllegalArgumentException("controller: an entity with a behaviour has no controller");
+        }
+    }
+
+    private void validateProgress() {
+        maxHp = Check.optionalPositive(maxHp, "maxHp");
+        hpPerLevel = Check.optionalPositive(hpPerLevel, "hpPerLevel");
+        if (skillPoints != null && skillPoints < 0) {
+            throw new IllegalArgumentException("skillPoints: must be >= 0, got " + skillPoints);
+        }
+        if (maxHp != null && !Boolean.TRUE.equals(damageable)) {
+            throw new IllegalArgumentException("maxHp: only a damageable entity has maxHp");
         }
     }
 
@@ -366,6 +396,18 @@ public abstract class Entity extends Resource {
         return validated(c -> c.hp = newHp);
     }
 
+    public final Entity withMaxHp(Double newMaxHp) {
+        return validated(c -> c.maxHp = newMaxHp);
+    }
+
+    public final Entity withHpPerLevel(Double newHpPerLevel) {
+        return validated(c -> c.hpPerLevel = newHpPerLevel);
+    }
+
+    public final Entity withSkillPoints(Integer newSkillPoints) {
+        return validated(c -> c.skillPoints = newSkillPoints);
+    }
+
     /** The same entity with these attributes; null drops them. */
     public final Entity withAttributes(Attributes newAttributes) {
         return validated(c -> {
@@ -410,6 +452,7 @@ public abstract class Entity extends Resource {
         Entity copy = copy();
         copy.damageable = newDamageable;
         copy.hp = newDamageable ? copy.hp : null;
+        copy.maxHp = newDamageable ? copy.maxHp : null;
         return copy;
     }
 

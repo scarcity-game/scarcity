@@ -23,6 +23,10 @@ public enum MessageType {
     DAMAGE(MessageCategory.GAME, 5, 7),
     /** Something with hp destroyed. */
     DEATH(MessageCategory.GAME, 6, 9),
+    /** Experience shared out after a kill: experience. */
+    EXPERIENCE(MessageCategory.GAME, 3, 6),
+    /** A creature reaching a new character level: level-up. */
+    LEVEL_UP(MessageCategory.GAME, 5, 9),
     /** Picking up, dropping, equipping and unequipping an item: pick-up, take, drop, equip, unequip. */
     ITEM(MessageCategory.GAME, 2, 5);
 

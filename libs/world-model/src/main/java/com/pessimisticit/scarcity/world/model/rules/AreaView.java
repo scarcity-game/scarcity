@@ -4,6 +4,8 @@ import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.Controller;
 import com.pessimisticit.scarcity.world.model.Entity;
+import com.pessimisticit.scarcity.world.model.Faction;
+import com.pessimisticit.scarcity.world.model.Factions;
 import com.pessimisticit.scarcity.world.model.Item;
 import java.util.Collections;
 import java.util.List;
@@ -48,6 +50,14 @@ public interface AreaView {
     /** The area's cells, by id (docs/resources.md, "Cells"); none unless the view holds them. */
     default SortedMap<String, Cell> cells() {
         return Collections.emptySortedMap();
+    }
+
+    /**
+     * The faction relations of the area's game (docs/resources.md, "Factions"), which a rule that needs to know who is
+     * hostile to whom reads; {@link Factions#standard()} unless the view says otherwise.
+     */
+    default Map<String, Faction> factions() {
+        return Factions.standard();
     }
 
     default boolean exists(String id) {

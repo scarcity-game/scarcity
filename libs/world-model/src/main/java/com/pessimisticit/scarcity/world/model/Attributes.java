@@ -3,7 +3,7 @@ package com.pessimisticit.scarcity.world.model;
 import java.util.random.RandomGenerator;
 
 /**
- * A creature's attributes (docs/resources.md, "Attributes"): {@code level}, {@code strength},
+ * A creature's attributes (docs/resources.md, "Attributes"): {@code level} (a float whose floor is the character level), {@code strength},
  * {@code dexterity} and {@code intelligence}, each a float > 0. An entity has all four or none;
  * they are flat keys of the entity, and this record is how code reads and sets them together.
  */
@@ -14,6 +14,16 @@ public record Attributes(double level, double strength, double dexterity, double
         Check.positive(strength, "strength");
         Check.positive(dexterity, "dexterity");
         Check.positive(intelligence, "intelligence");
+    }
+
+    /** The character level: the floor of {@code level}, at least 1 ({@link Progression#characterLevel}); what every rule reads. */
+    public int characterLevel() {
+        return Progression.characterLevel(level);
+    }
+
+    /** These attributes at another {@code level}. */
+    public Attributes withLevel(double newLevel) {
+        return new Attributes(newLevel, strength, dexterity, intelligence);
     }
 
     /** Checks an entity's flat keys: all four or none, and each above 0 when there are. */
