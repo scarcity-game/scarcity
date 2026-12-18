@@ -31,7 +31,9 @@ const floor = cell('cell:f', {
 });
 const wallCell = cell('cell:w', { kind: 'wall', neighbours: [{ cell: 'cell:f' }] });
 const floor2 = cell('cell:g', { kind: 'floor', clearance: 1, neighbours: [] });
-const lookup = new Map([floor, wallCell, floor2].map((floorPlanCell) => [floorPlanCell.id, floorPlanCell]));
+const lookup = new Map(
+  [floor, wallCell, floor2].map((floorPlanCell) => [floorPlanCell.id, floorPlanCell]),
+);
 
 function values(facts: { label: string; value: string }[]) {
   return Object.fromEntries(facts.map((fact) => [fact.label, fact.value]));
