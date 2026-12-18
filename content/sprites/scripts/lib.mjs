@@ -94,17 +94,23 @@ export function anchorsOf(category, state, i) {
 /** An overlay entry's symbol id (an entry is the id, or {symbol, anchor, at}). */
 export const overlaySymbol = (overlay) => (typeof overlay === 'string' ? overlay : overlay.symbol);
 
+/** The anchors an overlay hangs on: none for an unanchored one, else the one it names or each of several. */
+export const overlayAnchors = (overlay) =>
+  (typeof overlay === 'string' ? [] : [overlay.anchor].flat());
+
 /**
- * The SVG transform that puts an overlay on a frame: none for an unanchored one; for an anchored one, moved
- * from its `at` to the frame's anchor and turned by the difference of their angles; null when the frame
- * lacks the anchor (the overlay is not drawn). The client does the same (clients/web/src/sprites).
+ * The SVG transforms that put an overlay on a frame: one empty one for an unanchored overlay; for an anchored
+ * one, one per anchor the frame has, moving it from its `at` to that anchor and turning it by the difference of
+ * their angles (none when the frame lacks them all: the overlay is not drawn). The client does the same
+ * (clients/web/src/sprites).
  */
-export function overlayTransform(overlay, anchors) {
-  if (typeof overlay === 'string') return '';
-  const a = anchors[overlay.anchor];
-  if (!a) return null;
-  const deg = (a[2] ?? 0) - (overlay.at[2] ?? 0);
-  return `translate(${a[0]} ${a[1]})${deg ? ` rotate(${deg})` : ''} translate(${-overlay.at[0]} ${-overlay.at[1]})`;
+export function overlayTransforms(overlay, anchors) {
+  if (typeof overlay === 'string') return [''];
+  return overlayAnchors(overlay).filter((name) => anchors[name]).map((name) => {
+    const a = anchors[name];
+    const deg = (a[2] ?? 0) - (overlay.at[2] ?? 0);
+    return `translate(${a[0]} ${a[1]})${deg ? ` rotate(${deg})` : ''} translate(${-overlay.at[0]} ${-overlay.at[1]})`;
+  });
 }
 
 /** The effect kind ({symbol, colours}) the client draws for an effect type. */
@@ -124,8 +130,19 @@ export function composeFrame(manifest, bodies, categoryName, state, i, appearanc
   let out = paint(bodies[category.states[state].frames[i]], appearance.colours);
   for (const name of appearance.overlays) {
     const overlay = manifest.overlays[name];
-    const t = overlayTransform(overlay, anchors);
-    if (t !== null) out += `<g${t ? ` transform="${t}"` : ''}>${paint(bodies[overlaySymbol(overlay)], appearance.colours)}</g>`;
+    for (const t of overlayTransforms(overlay, anchors)) {
+      out += `<g${t ? ` transform="${t}"` : ''}>${paint(bodies[overlaySymbol(overlay)], appearance.colours)}</g>`;
+    }
+  }
+  for (const worn of appearance.equipment ?? []) {
+    const overlay = manifest.overlays[worn.overlay];
+    const colours = { ...appearance.colours, ...worn.colours };
+    const quality = manifest.qualities[worn.quality];
+    overlayTransforms(overlay, anchors).forEach((t, n) => {
+      out += `<g${t ? ` transform="${t}"` : ''}>${paint(bodies[overlaySymbol(overlay)], colours)}`;
+      if (quality && overlay.mark && n === 0) out += `<g transform="translate(${overlay.mark[0]} ${overlay.mark[1]})">${paint(bodies[quality.symbol], { ...appearance.colours, ...quality.colours })}</g>`;
+      out += '</g>';
+    });
   }
   if (state === 'acted-upon') {
     const kind = manifest.effects.kinds[effect];

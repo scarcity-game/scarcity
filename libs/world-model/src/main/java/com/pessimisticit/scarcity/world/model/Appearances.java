@@ -9,7 +9,7 @@ import java.util.Optional;
 /**
  * The appearances of the prototypes that are data, not a class ({@code /appearances.json}): the pebble, the stairs,
  * the player, the diver. A mob class gives its own ({@link com.pessimisticit.scarcity.world.model.mob.Species}).
- * The file also holds how each item looks worn ({@link Look}), by item prototype.
+ * The file also holds how each item looks worn ({@link Look}), by item prototype (whatever its quality).
  */
 public final class Appearances {
 
@@ -52,9 +52,15 @@ public final class Appearances {
             recolour = recolour == null ? Map.of() : Collections.unmodifiableMap(new LinkedHashMap<>(recolour));
         }
 
+    }
+
+    /**
+     * An item worn: its {@link Look} and the {@link Quality} it was made with (null for the common quality).
+     */
+    public record Dress(Look look, Quality quality) {
         /** What a client draws on the wearer. */
         public Appearance.Worn worn() {
-            return new Appearance.Worn(overlay, colours);
+            return new Appearance.Worn(look.overlay(), look.colours(), quality == null ? null : quality.label());
         }
     }
 
@@ -68,9 +74,13 @@ public final class Appearances {
         return Standard.APPEARANCES;
     }
 
-    /** How the item {@code prototype} looks worn, whatever its quality; empty when it isn't drawn. */
-    public static Optional<Look> worn(String prototype) {
-        return Optional.ofNullable(Standard.LOOKS.get(prototype));
+    /**
+     * How the item of a creature's {@code wearing} entry (its prototype, with its quality's word in front when it
+     * has one: {@link Quality#worn}) looks worn; empty when it isn't drawn.
+     */
+    public static Optional<Dress> worn(String entry) {
+        return Optional.ofNullable(Standard.LOOKS.get(Quality.prototypeOfWorn(entry)))
+                .map(look -> new Dress(look, Quality.ofWorn(entry)));
     }
 
     /** How each item looks worn, by item prototype, in the file's order. */

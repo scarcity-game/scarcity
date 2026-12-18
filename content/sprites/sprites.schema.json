@@ -4,7 +4,7 @@
   "title": "Scarcity sprite manifest",
   "type": "object",
   "additionalProperties": false,
-  "required": ["grid", "categories", "overlays", "effects", "remains", "stains", "patterns", "materials"],
+  "required": ["grid", "categories", "overlays", "qualities", "effects", "remains", "stains", "patterns", "materials"],
   "properties": {
     "$schema": { "type": "string" },
     "grid": { "const": 32 },
@@ -18,6 +18,18 @@
       "type": "object",
       "propertyNames": { "pattern": "^[a-z][a-z-]*$" },
       "additionalProperties": { "$ref": "#/definitions/overlay" }
+    },
+    "qualities": {
+      "type": "object",
+      "minProperties": 1,
+      "description": "The mark drawn on a worn item of that quality (`Quality.java`: one for each), at its overlay's `mark`, in its own colours.",
+      "propertyNames": { "pattern": "^[a-z]+$" },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["symbol", "colours"],
+        "properties": { "symbol": { "$ref": "#/definitions/symbolId" }, "colours": { "$ref": "#/definitions/colours" } }
+      }
     },
     "effects": {
       "type": "object",
@@ -114,7 +126,7 @@
       "items": { "type": "number" }
     },
     "overlay": {
-      "description": "An overlay's symbol, drawn where it is; or one that hangs on an anchor: drawn moved (and turned) from `at` to the frame's anchor.",
+      "description": "An overlay's symbol, drawn where it is; or one that hangs on an anchor: drawn moved (and turned) from `at` to the frame's anchor, at each when it names several (a pair of gloves).",
       "oneOf": [
         { "$ref": "#/definitions/symbolId" },
         {
@@ -123,8 +135,20 @@
           "required": ["symbol", "anchor", "at"],
           "properties": {
             "symbol": { "$ref": "#/definitions/symbolId" },
-            "anchor": { "$ref": "#/definitions/anchorName" },
-            "at": { "$ref": "#/definitions/anchor", "description": "The anchor where the overlay is drawn in its symbol." }
+            "anchor": {
+              "oneOf": [
+                { "$ref": "#/definitions/anchorName" },
+                { "type": "array", "minItems": 2, "uniqueItems": true, "items": { "$ref": "#/definitions/anchorName" } }
+              ]
+            },
+            "at": { "$ref": "#/definitions/anchor", "description": "The anchor where the overlay is drawn in its symbol." },
+            "mark": {
+              "type": "array",
+              "description": "Where in its symbol the quality mark of a crude, fine or masterwork item goes: [x, y]. It moves and turns with the overlay.",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": { "type": "number" }
+            }
           }
         }
       ]

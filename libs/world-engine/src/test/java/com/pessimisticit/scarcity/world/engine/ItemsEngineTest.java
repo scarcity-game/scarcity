@@ -2,6 +2,7 @@ package com.pessimisticit.scarcity.world.engine;
 
 import static com.pessimisticit.scarcity.world.engine.Room.ORBITER;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 
 import com.pessimisticit.scarcity.combat.Damage;
 import com.pessimisticit.scarcity.world.model.ActionSpec;
@@ -13,6 +14,7 @@ import com.pessimisticit.scarcity.world.model.ItemPrototypes;
 import com.pessimisticit.scarcity.world.model.ItemTemplate;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Protection;
+import com.pessimisticit.scarcity.world.model.Quality;
 import com.pessimisticit.scarcity.world.model.Stash;
 import com.pessimisticit.scarcity.world.model.Wielding;
 import com.pessimisticit.scarcity.world.model.item.Equippable;
@@ -73,6 +75,19 @@ class ItemsEngineTest {
 
         act(store, "unequip", "item", carried);
         assertThat(((Creature) store.state(ORBITER)).wornProtection()).isNull();
+    }
+
+    @Test
+    void aQualityItemIsWornWithItsQualityWordAndDrawnWithItsQuality() {
+        String sword = "item:00000000-0000-4000-8000-0000000000c6";
+        Store store = store().putItem(STASH, sword, new ItemTemplate("longsword", Quality.FINE).of(1300.0));
+        act(store, "pick-up", "item", sword);
+        act(store, "equip", "item", store.itemsIn(ORBITER).keySet().iterator().next());
+
+        Creature wearer = (Creature) store.state(ORBITER);
+        assertThat(wearer.wearing()).containsExactly("fine-longsword");
+        assertThat(wearer.appearance().equipment()).extracting(Appearance.Worn::overlay, Appearance.Worn::quality)
+                .containsExactly(tuple("short-sword", "fine"));
     }
 
     @Test

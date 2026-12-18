@@ -3,7 +3,7 @@
 // small head (detail, skin) thrust forward and low between them, tusks (accent), huge bar arms hanging to the
 // knees, short thick legs and a knobbed club (accent). Anchors: `head` (helms), `hand.main` and `hand.off`
 // (with the forearm's angle), `hip.main`, `back` and `impact` (above the head).
-import { sheet, S, f, bar, held, limbs, deadEye, lying } from './kit.mjs';
+import { sheet, S, f, bar, held, limbs, shin, deadEye, lying } from './kit.mjs';
 import { biped } from './bones.mjs';
 
 const pt = (x, y) => `${f(x)},${f(y)}`;
@@ -43,9 +43,13 @@ function giant({ t = 0, b = 0, lean = 0, duck = 0, legs = [[-4, -6], [3, 5]], of
     mainArm.svg,
     `<circle cx="${f(main[0])}" cy="${f(main[1])}" r="2.8" fill="${S.detail}"/>`,
   ].join('');
+  // Leg anchors as in humanoid.mjs: `leg.*` at the ankle, turned along the shin, and `foot.*`, upright. `main` is the front leg.
+  const [legOff, legMain] = legPath.map(([, knee, foot]) => [foot[0], foot[1] - 0.2, shin(knee, foot)]);
   return {
     svg,
     anchors: {
+      'leg.main': legMain, 'leg.off': legOff,
+      'foot.main': [legMain[0] + 0.8, legMain[1]], 'foot.off': [legOff[0] + 0.8, legOff[1]],
       head: [hx, hy - 4],
       'hand.main': [...main, mainArm.deg],
       'hand.off': [...off, offArm.deg],

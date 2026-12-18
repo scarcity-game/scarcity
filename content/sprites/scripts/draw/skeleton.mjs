@@ -3,7 +3,7 @@
 // wide ribs and gaps between them, a pelvis bar, chunky bone limbs and a rusty blade in the main hand.
 // The gaps through the ribcage and the skull on a bare neck are what set it apart from `humanoid` (a
 // solid body) and `spectre` (hooded, legless). Anchors as in humanoid.mjs: `head` is the skull's crown.
-import { sheet, S, f, bar, held, lying } from './kit.mjs';
+import { sheet, S, f, bar, held, shin, lying } from './kit.mjs';
 
 const BONE = 3;
 const joint = ([x, y], r = 1.9) => `<circle cx="${f(x)}" cy="${f(y)}" r="${r}" fill="${S.body}"/>`;
@@ -17,6 +17,7 @@ function bones({ t = 0, b = 0, squat = 0, legs = [[-4, -4], [4, 4]], off = [-9, 
   const top = -5 + b + squat;
   const [hx, hy] = [1 + t + tilt, -9 + b + squat];
   const shoulder = -2.5 + b + squat;
+  const ankles = legs.map(([hip, foot]) => [foot, 13, shin([(hip + foot) / 2, 9.5], [foot, 13])]);
   const leg = ([hip, foot]) => {
     const knee = [(hip + foot) / 2, 9.5];
     const thigh = bar([hip + t * 0.3, 6 + b], knee, S.body, BONE);
@@ -40,9 +41,13 @@ function bones({ t = 0, b = 0, squat = 0, legs = [[-4, -4], [4, 4]], off = [-9, 
     `<circle cx="${f(hx - 1.6)}" cy="${f(hy - 0.8)}" r="1.4" fill="${dead ? S.outline : S.accent}" stroke="none"/>`,
     sword.svg, mainArm.svg, joint(main, 2),
   ].join('');
+  // Leg anchors as in humanoid.mjs: `leg.*` at the ankle, turned along the shin, and `foot.*`, upright. `main` is the front leg.
+  const [legOff, legMain] = ankles;
   return {
     svg,
     anchors: {
+      'leg.main': legMain, 'leg.off': legOff,
+      'foot.main': [legMain[0], 12.4], 'foot.off': [legOff[0], 12.4],
       head: [hx, hy - 3.5],
       'hand.main': [...main, blade],
       'hand.off': [...off, offArm.deg],

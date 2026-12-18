@@ -2,7 +2,7 @@
 // Render it with `rsvg-convert -z 1 docs/contact-sheet.svg -o docs/contact-sheet.png`.
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { loadManifest, loadSheets, symbolBodies, composeFrame, root, shownAppearances, remainsLook, stainLook } from './lib.mjs';
+import { loadAppearances, loadManifest, loadSheets, symbolBodies, composeFrame, root, shownAppearances, remainsLook, stainLook } from './lib.mjs';
 
 const CELL = 72;
 const LABEL = 120;
@@ -54,7 +54,7 @@ function stainRow(bloodColor, y, ground) {
   return out;
 }
 
-const protos = shownAppearances(manifest);
+const protos = shownAppearances(manifest, loadAppearances());
 const bloods = Object.keys(manifest.stains.bloodColors);
 const rows = protos.length + bloods.length;
 const width = LABEL + SMALL + 20 + 19 * CELL;

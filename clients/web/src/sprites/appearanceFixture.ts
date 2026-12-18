@@ -18,6 +18,7 @@ export interface GameAppearance {
 export interface GameWorn {
   overlay: string;
   colours: Record<string, string>;
+  quality?: string;
 }
 
 /** How an item looks worn (`appearances.json` `equipment`). */
@@ -28,6 +29,9 @@ interface Look {
 }
 
 const CODEX = '../../libs/codex/src';
+
+/** The words of the item qualities (`Quality.java`). */
+const QUALITIES = ['crude', 'fine', 'masterwork'];
 
 /** A line of the dump: a mob class's prototype, of which a test needs only these. */
 interface MobLine {
@@ -68,21 +72,34 @@ export function drawnAs(prototype: string) {
   return { prototype, appearance: appearanceFor(prototype) };
 }
 
+/** The look of a `wearing` entry's item, and the quality its word names (`Quality.ofWorn`), if any. */
+function lookOf(entry: string): { look: Look; quality: string | undefined } {
+  const quality = QUALITIES.find((word) => entry.startsWith(`${word}-`));
+  const item = quality === undefined ? entry : entry.slice(quality.length + 1);
+  const look = appearancesFile.equipment[item];
+  if (look === undefined) throw new Error(`no look for ${item}`);
+  return { look, quality };
+}
+
 /**
- * The game's appearance of `prototype` wearing `items` (item prototypes, in slot order), dressed as the game dresses
- * it (`Appearance.dressed`): each look's `recolour` over the slots it has, its overlay in its own colours. For
- * screenshots of equipped creatures; the game's own tests pin the dressing.
+ * The game's appearance of `prototype` wearing `items` (a creature's `wearing`: item prototypes in slot order, each
+ * with its quality's word in front when it has one, `fine-longsword`), dressed as the game dresses it
+ * (`Appearance.dressed`): each look's `recolour` over the slots it has, its overlay in its own colours, and its
+ * quality. For screenshots of equipped creatures; the game's own tests pin the dressing.
  */
 export function dressedAs(prototype: string, items: string[]) {
   const appearance = appearanceFor(prototype);
   const colours = { ...appearance.colours };
   const equipment: GameWorn[] = [];
-  for (const item of items) {
-    const look = appearancesFile.equipment[item];
-    if (look === undefined) throw new Error(`no look for ${item}`);
+  for (const entry of items) {
+    const { look, quality } = lookOf(entry);
     for (const [slot, colour] of Object.entries(look.recolour ?? {}))
       if (slot in colours) colours[slot] = colour;
-    equipment.push({ overlay: look.overlay, colours: look.colours ?? {} });
+    equipment.push({
+      overlay: look.overlay,
+      colours: look.colours ?? {},
+      ...(quality === undefined ? {} : { quality }),
+    });
   }
   return { prototype, wearing: items, appearance: { ...appearance, colours, equipment } };
 }

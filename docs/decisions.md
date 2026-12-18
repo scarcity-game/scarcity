@@ -18,6 +18,20 @@ idle), interest management and fog of war, deltas in patches, Redis Streams
 for fan-out, area leases across `world` instances, and services that control NPCs at different levels of intelligence through
 the same intents API.
 
+## 2026-12-18: gear for hands, legs and feet, and a mark for item quality (#1506)
+- **What.** Gloves, gauntlets, leggings, chausses, greaves and boots are drawn: new overlays that hang on new anchors
+  (`leg.*` turned along the shin, `foot.*` upright) of the four categories that wear them (humanoid, smallfolk, giant,
+  skeleton). An overlay's `anchor` may name several, and is drawn at each (gloves on `hand.main` and `hand.off`). A worn
+  item that isn't of the common quality carries its `quality` in the appearance's `equipment`, and the client draws that
+  quality's mark (`qualities` in `sprites.json`: a rusty blot, a silver stud, a golden one) at the overlay's `mark` point.
+- **Why the wire changed a little.** The item keeps its plain `prototype` and a separate `quality` (#1500), but a creature
+  stores only what it `wearing`, so the appearance couldn't know it. `wearing` entries now carry the quality's word in front
+  (`fine-longsword`, the form the docs already used for it): one key stays one list, the engine writes it where it already
+  wrote the prototype, and `Quality.ofWorn`/`prototypeOfWorn` split it. A mark, not a recolour: most gear paints one or two
+  slots, a paint shift would be unreadable at 32 px, and a mark reads the same on every item and wearer.
+- **Large creatures** need no art change: the client already scales each sprite by its entity's `radius`
+  (`spriteScale`), so the lifted radii (#1517) are drawn at their real size.
+
 ## 2026-12-18: content moves out of world-model into libs/codex (#1522)
 - **What.** `libs/codex` (package `com.pessimisticit.scarcity.codex`) holds the content: every mob class with its
   category classes and faction interfaces, every item class, and `kits.json`, `factions.json`, `appearances.json`.

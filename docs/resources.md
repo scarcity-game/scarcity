@@ -731,7 +731,7 @@ applied to its class's values, so no draw is spent on them (a kit names the qual
 
 Reach, strike time, damage types, coverage and slots are the design and stay. The unlogged variation of a made item
 (`Draws.vary`) applies on top. Only a weapon, armour or shield has a quality, and a quality item is drawn as its
-plain prototype. Creatures have tiers instead, as prototypes of their own (`goblin`, `goblin-warrior`, `goblin-chief`).
+plain prototype, except that its wearer's appearance marks the quality ("Appearance"). Creatures have tiers instead, as prototypes of their own (`goblin`, `goblin-warrior`, `goblin-chief`).
 
 ### Appearance
 Every entity whose prototype is drawn as a sprite has an **`appearance`**:
@@ -745,6 +745,8 @@ A corpse (any stage) has the appearance of the creature it was (`of`).
               "secondary": "#b0532e", "limbs": "#4c3c28", "outline": "#1e1a10"},
   "overlays": [], "equipment": []}
 ```
+An `equipment` entry of a piece made well or badly carries its `quality`:
+`{"overlay": "short-sword", "colours": {…}, "quality": "fine"}`; the key is absent for the common quality.
 
 - `category`: a sprite category of `content/sprites` (for a creature, its
   body category). `colours`: one `#rrggbb` per paint slot of the category.
@@ -752,10 +754,15 @@ A corpse (any stage) has the appearance of the creature it was (`of`).
   stairs' chevrons). `equipment`: what it wears that is drawn, in slot
   order, each `{"overlay": "dagger", "colours": {"body": …, "accent": …,
   "detail": …}}`: an overlay hung on an anchor of its frames (a weapon in
-  `hand.main`, a cap on `head`, a cloak on `back`), in the item's own
-  colours and the wearer's `outline`.
-- **What it wears.** A creature stores **`wearing`**, the prototypes of its
-  equipped items in slot order (absent when none); the engine keeps it in
+  `hand.main`, a cap on `head`, a cloak on `back`; gloves on both hands, leggings
+  on both legs, boots on both feet), in the item's own colours and the wearer's `outline`.
+  An item that isn't of the common quality (docs/resources.md, "Quality") adds its
+  `quality` word, and the client draws that quality's mark on the overlay (once, on
+  the first anchor it hangs on): a rusty blot for `crude`, a silver stud for `fine`,
+  a golden one for `masterwork`.
+- **What it wears.** A creature stores **`wearing`**, its equipped items in
+  slot order, each its prototype with its quality's word in front when it has
+  one (`longsword`, `fine-longsword`; absent when none); the engine keeps it in
   step whenever an item it holds is made, changed or taken (so are `wielding`, "Weapons", and `wornProtection`, "Armour"). Its appearance
   is its prototype's dressed in them: each item's look, in `appearances.json`
   `equipment` (`{overlay, colours, recolour}`), adds its overlay, and

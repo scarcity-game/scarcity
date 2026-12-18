@@ -64,6 +64,19 @@ class QualityTest {
     }
 
     @Test
+    void aWearingEntryHasTheQualityWordInFrontOfThePrototype() {
+        assertThat(Quality.worn("longsword", Quality.FINE)).isEqualTo("fine-longsword");
+        assertThat(Quality.worn("longsword", null)).isEqualTo("longsword");
+        assertThat(Quality.ofWorn("masterwork-great-axe")).isEqualTo(Quality.MASTERWORK);
+        assertThat(Quality.prototypeOfWorn("masterwork-great-axe")).isEqualTo("great-axe");
+        assertThat(Quality.ofWorn("great-axe")).isNull();
+        assertThat(Quality.prototypeOfWorn("great-axe")).isEqualTo("great-axe");
+        for (String prototype : ItemPrototypes.all().keySet()) {
+            assertThat(Quality.ofWorn(prototype)).as("%s doesn't begin with a quality's word", prototype).isNull();
+        }
+    }
+
+    @Test
     void onlyAPieceWithValuesTakesAQualityAndOnlyOnce() {
         assertThatThrownBy(() -> new ItemTemplate("pebble", Quality.FINE)).hasMessageContaining("pebble");
         assertThatThrownBy(() -> new ItemTemplate("amulet", Quality.FINE)).hasMessageContaining("amulet");

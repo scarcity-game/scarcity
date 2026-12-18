@@ -1,4 +1,4 @@
-import { useSyncExternalStore, type CSSProperties } from 'react';
+import { Fragment, useSyncExternalStore, type CSSProperties } from 'react';
 import type { Resource } from '../resources/cache.ts';
 import { useSpriteClock } from './clock.ts';
 import {
@@ -7,7 +7,7 @@ import {
   effectIcon,
   frameIndex,
   lookOf,
-  overlayPlacement,
+  overlayPlacements,
   phaseOf,
   spriteScale,
   stateOf,
@@ -23,8 +23,10 @@ import {
   type Appearance,
   type Colours,
   type Overlay,
+  type QualityMark,
   type SpriteManifest,
   type StateFrames,
+  type Worn,
 } from './manifest.ts';
 
 /** The sprite sheets, once, hidden: every `<use href="#symbol">` in the page points into them. */
@@ -74,19 +76,62 @@ function Uses({
         <OverlayUse key={name} overlay={sprites.overlays[name]} anchors={anchors} />
       ))}
       {appearance.equipment?.map((worn) => (
-        <g key={worn.overlay} className="sprite-worn" style={coloursStyle(worn.colours)}>
-          <OverlayUse overlay={sprites.overlays[worn.overlay]} anchors={anchors} />
-        </g>
+        <WornUse key={worn.overlay} worn={worn} anchors={anchors} sprites={sprites} />
       ))}
       {effect !== undefined && <EffectUse type={effect} anchors={anchors} sprites={sprites} />}
     </>
   );
 }
 
-function OverlayUse({ overlay, anchors }: { overlay: Overlay | undefined; anchors: Readonly<Record<string, Anchor>> }) {
-  const placed = overlay === undefined ? null : overlayPlacement(overlay, anchors);
-  if (placed === null) return null;
-  return <use href={`#${placed.symbol}`} transform={placed.transform} {...BOX} />;
+/** A worn item: its overlay in the item's own colours, marked when it is of a quality. */
+function WornUse({
+  worn,
+  anchors,
+  sprites,
+}: {
+  worn: Worn;
+  anchors: Readonly<Record<string, Anchor>>;
+  sprites: SpriteManifest;
+}) {
+  return (
+    <g className="sprite-worn" style={coloursStyle(worn.colours)}>
+      <OverlayUse
+        overlay={sprites.overlays[worn.overlay]}
+        anchors={anchors}
+        quality={worn.quality === undefined ? undefined : sprites.qualities[worn.quality]}
+      />
+    </g>
+  );
+}
+
+/**
+ * An overlay at each anchor it hangs on; with a `quality`, its mark (in the quality's own colours) once, on the
+ * first of them (the main hand's glove, the front foot's boot), at the overlay's `mark`.
+ */
+function OverlayUse({
+  overlay,
+  anchors,
+  quality,
+}: {
+  overlay: Overlay | undefined;
+  anchors: Readonly<Record<string, Anchor>>;
+  quality?: QualityMark;
+}) {
+  const placements = overlay === undefined ? [] : overlayPlacements(overlay, anchors);
+  return (
+    <>
+      {placements.map((placed) => (
+        <Fragment key={placed.transform ?? placed.symbol}>
+          <use href={`#${placed.symbol}`} transform={placed.transform} {...BOX} />
+          {placed === placements[0] && quality !== undefined && placed.markTransform !== undefined && (
+            <g className="sprite-quality" transform={placed.markTransform} style={coloursStyle(quality.colours)}>
+              <use href={`#${quality.symbol}`} {...BOX} />
+            </g>
+          )}
+        </Fragment>
+      ))}
+    </>
+  );
 }
 
 /** An effect's icon, in its own colours, on the frame's `impact` anchor. */

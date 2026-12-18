@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import Ajv from 'ajv';
 import { XMLParser } from 'fast-xml-parser';
-import { loadAppearances, loadItems, loadManifest, loadMobs, loadSheets, readJson, GAME_APPEARANCES, repo, root, contrast, slotsIn, symbolBodies, DARK_GROUND, ITEM_DUMP, MOB_DUMP, MIN_SAMPLE_CONTRAST } from './lib.mjs';
+import { loadAppearances, loadItems, loadManifest, loadMobs, loadSheets, overlayAnchors, readJson, GAME_APPEARANCES, repo, root, contrast, slotsIn, symbolBodies, DARK_GROUND, ITEM_DUMP, MOB_DUMP, MIN_SAMPLE_CONTRAST } from './lib.mjs';
 import { elementProblems } from './svg-rules.mjs';
 
 const PROTOTYPE_DIRS = [
@@ -29,6 +29,8 @@ const REMAINS_RULES = { dead: [2, 3], bones: [2, 3] };
 const REMAINS_SLOTS = new Set(['bone', 'outline']);
 /** A decal (a stain's splats) has one state, `splat`, of 3-4 frames the client picks one of (frameMs 0). */
 const SPLAT_FRAMES = [3, 4];
+/** The game's item qualities: `qualities` has a mark for each, and each equipment overlay a `mark` point for it. */
+const QUALITY_WORDS = 'libs/world-model/src/main/java/com/pessimisticit/scarcity/world/model/Quality.java';
 /** The game's blood colours: the stains' `bloodColors` covers every one. */
 const BLOOD_COLORS = 'libs/world-model/src/main/java/com/pessimisticit/scarcity/world/model/BloodColor.java';
 /** Size caps per symbol: a sprite frame or overlay, and a pattern's one tile. A backstop against pasted-in art, not a style rule. */
@@ -93,6 +95,7 @@ function checkSlots() {
     }
   }
   for (const [kind, { symbol, colours }] of Object.entries(manifest.effects.kinds)) uses(symbol, new Set(Object.keys(colours)), `effect kind ${kind}'s colours`);
+  for (const [quality, { symbol, colours }] of Object.entries(manifest.qualities)) uses(symbol, new Set(['outline', ...Object.keys(colours)]), `quality ${quality}'s colours (and the wearer's outline)`);
   for (const name of Object.keys(manifest.patterns)) uses(`pattern.${name}`, PATTERN_SLOTS, 'a pattern (body, accent, detail, outline)');
 }
 
@@ -221,6 +224,11 @@ function checkSymbolsMatchManifest(found) {
     if (id !== `overlay.${name}`) fail(`overlay ${name}: id should be overlay.${name}`);
     if (found[id] !== 'overlays.svg') fail(`overlay symbol ${id} is not in overlays.svg`);
   }
+  for (const [quality, { symbol }] of Object.entries(manifest.qualities)) {
+    named.add(symbol);
+    if (symbol !== `quality.${quality}`) fail(`quality ${quality}: symbol should be quality.${quality}`);
+    if (found[symbol] !== 'overlays.svg') fail(`quality symbol ${symbol} is not in overlays.svg`);
+  }
   for (const [kind, { symbol }] of Object.entries(manifest.effects.kinds)) {
     named.add(symbol);
     if (symbol !== `effect.${kind}`) fail(`effect ${kind}: symbol should be effect.${kind}`);
@@ -257,7 +265,7 @@ function checkAppearances() {
     for (const o of appearance.overlays) {
       const overlay = manifest.overlays[o];
       if (!overlay) fail(`appearance ${proto}: unknown overlay ${o}`);
-      else if (typeof overlay !== 'string') checkOverlayAnchor(proto, category, o, overlay.anchor);
+      else checkOverlayAnchors(`appearance ${proto}`, category, o, overlay);
     }
   }
 }
@@ -266,12 +274,14 @@ function checkAppearances() {
  * An anchored overlay is drawn only on frames that have its anchor: its appearance's category needs it on every
  * frame but the remains (a corpse is drawn without overlays).
  */
-function checkOverlayAnchor(proto, category, name, anchor) {
-  for (const [state, { frames, anchors }] of Object.entries(category.states)) {
-    if (REMAINS_RULES[state]) continue;
-    frames.forEach((id, i) => {
-      if (!anchors?.[i]?.[anchor]) fail(`appearance ${proto}: overlay ${name} hangs on ${anchor}, which frame ${id} lacks`);
-    });
+function checkOverlayAnchors(what, category, name, overlay) {
+  for (const anchor of overlayAnchors(overlay)) {
+    for (const [state, { frames, anchors }] of Object.entries(category.states)) {
+      if (REMAINS_RULES[state]) continue;
+      frames.forEach((id, i) => {
+        if (!anchors?.[i]?.[anchor]) fail(`${what}: overlay ${name} hangs on ${anchor}, which frame ${id} lacks`);
+      });
+    }
   }
 }
 
@@ -316,9 +326,10 @@ function checkEquipment() {
       else if (!own.includes(slot)) fail(`equipment ${item}: overlay ${look.overlay} paints ${slot}, which its colours don't give`);
     }
     if (typeof overlay === 'string') continue;
+    if (!overlay.mark) fail(`equipment ${item}: overlay ${look.overlay} has no mark, where its quality mark goes`);
     for (const [name, { slots: has }] of Object.entries(bodies)) {
       if (slots.every((slot) => has.includes(slot)) && manifest.categories[name]) {
-        checkOverlayAnchor(`equipment ${item} on ${name}`, manifest.categories[name], look.overlay, overlay.anchor);
+        checkOverlayAnchors(`equipment ${item} on ${name}`, manifest.categories[name], look.overlay, overlay);
       }
     }
   }
@@ -420,6 +431,18 @@ function checkStains() {
   }
 }
 
+/** `qualities` marks exactly the qualities of the game (`Quality.java`), and every overlay's `mark` is inside the box. */
+function checkQualities() {
+  const words = [...readFileSync(join(repo, QUALITY_WORDS), 'utf8').matchAll(/@JsonProperty\("([a-z]+)"\)/g)].map((m) => m[1]);
+  if (!words.length) fail(`${QUALITY_WORDS}: no qualities found`);
+  for (const word of words) if (!manifest.qualities[word]) fail(`qualities: ${word} has no mark`);
+  for (const word of Object.keys(manifest.qualities)) if (!words.includes(word)) fail(`qualities: ${word} is not a quality of the game`);
+  for (const [name, overlay] of Object.entries(manifest.overlays)) {
+    const [x, y] = overlay.mark ?? [0, 0];
+    if (Math.abs(x) > 16 || Math.abs(y) > 16) fail(`overlay ${name}: mark (${x}, ${y}) is outside the box`);
+  }
+}
+
 /**
  * Every pattern a material names exists, and every material has a fallback in `materials` that is
  * one of its own patterns: a game with no `materialPatterns` draws it so.
@@ -452,6 +475,7 @@ checkMaterials();
 checkSlots();
 checkRemains();
 checkStains();
+checkQualities();
 
 if (problems.length) {
   console.error(problems.map((p) => `FAIL ${p}`).join('\n'));

@@ -174,20 +174,38 @@ export function frameIndex(state: StateFrames, clockMs: number, phaseMs = 0): nu
   return Math.floor((clockMs + phaseMs) / state.frameMs) % count;
 }
 
-/** Where an overlay goes on a frame with these anchors: its symbol and SVG transform, or null when it hangs on an anchor the frame lacks. */
-export function overlayPlacement(
+/** Where one copy of an overlay goes on a frame: its symbol and SVG transform, and the transform of its quality mark. */
+export interface OverlayPlacement {
+  symbol: string;
+  transform: string | undefined;
+  /** Where a quality mark goes, in the same space as the overlay's own transform; absent when the overlay has no `mark`. */
+  markTransform?: string;
+}
+
+/**
+ * Where an overlay goes on a frame with these anchors: one placement for an unanchored overlay, else one for each
+ * anchor it hangs on that the frame has (a pair of gloves is two), in the order it names them; none when the frame
+ * has none of them.
+ */
+export function overlayPlacements(
   overlay: Overlay,
   anchors: Readonly<Record<string, Anchor>>,
-): { symbol: string; transform: string | undefined } | null {
-  if (typeof overlay === 'string') return { symbol: overlay, transform: undefined };
-  const anchor = anchors[overlay.anchor];
-  if (anchor === undefined) return null;
-  const deg = (anchor[2] ?? 0) - (overlay.at[2] ?? 0);
-  const turn = deg === 0 ? '' : ` rotate(${deg})`;
-  return {
-    symbol: overlay.symbol,
-    transform: `translate(${anchor[0]} ${anchor[1]})${turn} translate(${-overlay.at[0]} ${-overlay.at[1]})`,
-  };
+): OverlayPlacement[] {
+  if (typeof overlay === 'string') return [{ symbol: overlay, transform: undefined }];
+  return [overlay.anchor].flat().flatMap((name) => {
+    const anchor = anchors[name];
+    if (anchor === undefined) return [];
+    const deg = (anchor[2] ?? 0) - (overlay.at[2] ?? 0);
+    const turn = deg === 0 ? '' : ` rotate(${deg})`;
+    const transform = `translate(${anchor[0]} ${anchor[1]})${turn} translate(${-overlay.at[0]} ${-overlay.at[1]})`;
+    return [
+      {
+        symbol: overlay.symbol,
+        transform,
+        ...(overlay.mark === undefined ? {} : { markTransform: `${transform} translate(${overlay.mark[0]} ${overlay.mark[1]})` }),
+      },
+    ];
+  });
 }
 
 /** Where an effect's icon goes when no frame anchor says: above the middle. */

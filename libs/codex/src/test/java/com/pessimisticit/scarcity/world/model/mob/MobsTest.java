@@ -1,6 +1,7 @@
 package com.pessimisticit.scarcity.world.model.mob;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 
 import com.pessimisticit.scarcity.codex.mob.Goblin;
 import com.pessimisticit.scarcity.codex.mob.Kobold;
@@ -78,6 +79,17 @@ class MobsTest {
             return;
         }
         assertThat(text).as(DUMP.toString()).isEqualTo(Files.readString(DUMP, StandardCharsets.UTF_8));
+    }
+
+    @Test
+    void aQualityItemIsDrawnWithItsQualityAndStillOffersItsActions() {
+        Creature goblin = ((Creature) Prototypes.get(Goblin.PROTOTYPE))
+                .withWearing(List.of("fine-longsword", "leather-armour", "masterwork-leather-gloves"));
+
+        assertThat(goblin.appearance().equipment()).extracting(Appearance.Worn::overlay, Appearance.Worn::quality)
+                .containsExactly(tuple("short-sword", "fine"), tuple("leather-armour", null), tuple("gloves", "masterwork"));
+        assertThat(goblin.availableActions()).isEqualTo(((Creature) Prototypes.get(Goblin.PROTOTYPE)).withWearing(
+                List.of("longsword", "leather-armour", "leather-gloves")).availableActions());
     }
 
     @Test

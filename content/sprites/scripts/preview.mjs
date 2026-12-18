@@ -39,17 +39,18 @@ function use(id) {
   return u;
 }
 
-// An anchored overlay moves from its "at" to the anchor (as lib.mjs overlayTransform and the client); the preview
-// uses the first frame of a state, the client each frame.
-function overlayUse(overlay, anchors) {
-  if (typeof overlay === 'string') return use(overlay);
-  const a = anchors[overlay.anchor];
-  if (!a) return null;
-  const g = document.createElementNS(NS, 'g');
-  const deg = (a[2] || 0) - (overlay.at[2] || 0);
-  g.setAttribute('transform', 'translate(' + a[0] + ' ' + a[1] + ') rotate(' + deg + ') translate(' + -overlay.at[0] + ' ' + -overlay.at[1] + ')');
-  g.append(use(overlay.symbol));
-  return g;
+// An anchored overlay moves from its "at" to each anchor it names (as lib.mjs overlayTransforms and the client); the
+// preview uses the first frame of a state, the client each frame.
+function overlayUses(overlay, anchors) {
+  if (typeof overlay === 'string') return [use(overlay)];
+  return [overlay.anchor].flat().filter((name) => anchors[name]).map((name) => {
+    const a = anchors[name];
+    const g = document.createElementNS(NS, 'g');
+    const deg = (a[2] || 0) - (overlay.at[2] || 0);
+    g.setAttribute('transform', 'translate(' + a[0] + ' ' + a[1] + ') rotate(' + deg + ') translate(' + -overlay.at[0] + ' ' + -overlay.at[1] + ')');
+    g.append(use(overlay.symbol));
+    return g;
+  });
 }
 
 function sprite(appearance, frames, size, anchors, stateName) {
@@ -61,8 +62,7 @@ function sprite(appearance, frames, size, anchors, stateName) {
   const frame = use(frames[0]);
   svg.append(frame);
   for (const name of appearance.overlays) {
-    const o = overlayUse(manifest.overlays[name], anchors[0] || {});
-    if (o) svg.append(o);
+    svg.append(...overlayUses(manifest.overlays[name], anchors[0] || {}));
   }
   if (stateName === 'acted-upon') {
     const kind = manifest.effects.kinds[manifest.effects.default];

@@ -9,7 +9,7 @@ import {
   frameIndex,
   lookOf,
   mix,
-  overlayPlacement,
+  overlayPlacements,
   phaseOf,
   remainsOf,
   spriteScale,
@@ -152,19 +152,37 @@ describe('frames', () => {
   });
 });
 
-describe('overlayPlacement', () => {
+describe('overlayPlacements', () => {
   it('draws an unanchored overlay where it is', () => {
-    expect(overlayPlacement('overlay.hood', {})).toEqual({ symbol: 'overlay.hood', transform: undefined });
+    expect(overlayPlacements('overlay.hood', {})).toEqual([{ symbol: 'overlay.hood', transform: undefined }]);
   });
 
   it('moves an anchored overlay from its rest point to the frame anchor, turned by the angle difference', () => {
     const hood = { symbol: 'overlay.hood', anchor: 'head', at: [1, -9.5] as [number, number] };
-    expect(overlayPlacement(hood, { head: [1, -9.5] })?.transform).toBe('translate(1 -9.5) translate(-1 9.5)');
-    expect(overlayPlacement(hood, { head: [3, -8, 20] })?.transform).toBe('translate(3 -8) rotate(20) translate(-1 9.5)');
+    expect(overlayPlacements(hood, { head: [1, -9.5] })[0]?.transform).toBe('translate(1 -9.5) translate(-1 9.5)');
+    expect(overlayPlacements(hood, { head: [3, -8, 20] })[0]?.transform).toBe('translate(3 -8) rotate(20) translate(-1 9.5)');
   });
 
   it('leaves out an overlay whose anchor the frame lacks', () => {
-    expect(overlayPlacement({ symbol: 'overlay.hood', anchor: 'head', at: [0, 0] }, {})).toBeNull();
+    expect(overlayPlacements({ symbol: 'overlay.hood', anchor: 'head', at: [0, 0] }, {})).toEqual([]);
+  });
+
+  it('draws a pair of gloves on both hands, and one on the hand the frame has when it lacks the other', () => {
+    const gloves = { symbol: 'overlay.gloves', anchor: ['hand.main', 'hand.off'], at: [0, 0, 0] as [number, number, number] };
+    const frame = { 'hand.main': [9, 4, 56] as [number, number, number], 'hand.off': [-7, 4, 117] as [number, number, number] };
+    expect(overlayPlacements(gloves, frame).map((placement) => placement.transform)).toEqual([
+      'translate(9 4) rotate(56) translate(0 0)',
+      'translate(-7 4) rotate(117) translate(0 0)',
+    ]);
+    expect(overlayPlacements(gloves, { 'hand.off': frame['hand.off'] })).toHaveLength(1);
+  });
+
+  it('puts the quality mark at the overlay\'s mark point, turned with it', () => {
+    const sword = { symbol: 'overlay.short-sword', anchor: 'hand.main', at: [0, 0, 0] as [number, number, number], mark: [7, 0] as [number, number] };
+    expect(overlayPlacements(sword, { 'hand.main': [9, 4, 56] })[0]?.markTransform).toBe(
+      'translate(9 4) rotate(56) translate(0 0) translate(7 0)',
+    );
+    expect(overlayPlacements({ ...sword, mark: undefined }, { 'hand.main': [9, 4] })[0]).not.toHaveProperty('markTransform');
   });
 });
 

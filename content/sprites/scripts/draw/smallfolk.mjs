@@ -3,7 +3,7 @@
 // and a big nose sitting right on a small round tunic (body), stubby bandy legs, and a crude knobbed
 // club (accent) in the main hand. Anchors: `head` (hats, hoods), `hand.main` and `hand.off` (with the
 // forearm's angle), `hip.main`, `back` and `impact` (the effect icon, above and ahead of the head).
-import { sheet, S, f, frame, limbs, leaf, deadEye, lying } from './kit.mjs';
+import { sheet, S, f, frame, limbs, leaf, shin, deadEye, lying } from './kit.mjs';
 import { biped } from './bones.mjs';
 
 const pt = (x, y) => `${f(x)},${f(y)}`;
@@ -46,9 +46,13 @@ function smallfolk({ t = 0, b = 0, squat = 0, legs = [[-3, -5.5], [3, 5.5]], off
     `<circle cx="${f(knob[0])}" cy="${f(knob[1])}" r="2.9" fill="${S.accent}"/>`,
     `<circle cx="${f(main[0])}" cy="${f(main[1])}" r="2" fill="${S.detail}"/>`,
   ].join('');
+  // Leg anchors as in humanoid.mjs: `leg.*` at the ankle, turned along the leg, and `foot.*`, upright. `main` is the front leg.
+  const [legOff, legMain] = legPath.map(([hip, , foot]) => [foot[0], foot[1] - 0.4, shin(hip, foot)]);
   return {
     svg,
     anchors: {
+      'leg.main': legMain, 'leg.off': legOff,
+      'foot.main': [legMain[0] + 0.6, legMain[1]], 'foot.off': [legOff[0] + 0.6, legOff[1]],
       head: [hx, hy - 6.5],
       'hand.main': [...main, dArm(mainFrom, main)],
       'hand.off': [...off, dArm(offFrom, off)],

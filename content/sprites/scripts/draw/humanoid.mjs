@@ -5,7 +5,7 @@
 // dress it. Anchors name where gear goes: `head` (headgear), `hand.main` and
 // `hand.off` (held things, with the forearm's angle), `hip.main` (a hung lantern
 // or sheath), `back` (a pack or quiver) and `impact` (the effect icon).
-import { sheet, paints, f, bar, deadEye, lying } from './kit.mjs';
+import { sheet, paints, f, bar, shin, deadEye, lying } from './kit.mjs';
 import { biped } from './bones.mjs';
 
 const SLOTS = {
@@ -66,9 +66,14 @@ function person({ t = 0, b = 0, squat = 0, legs = [[-3.5, -3.5], [3.5, 3.5]], of
     dead ? deadEye(hx + 2.2, hy - 0.4) : `<circle cx="${f(hx + 2.6)}" cy="${f(hy - 0.6)}" r="1" fill="${P.eyes}" stroke="none"/>`,
     mainArm.svg, hand(main),
   ].join('');
+  // Each leg's anchors: `leg.*` at the ankle, turned along the shin (leggings, greaves), and `foot.*` at the
+  // ankle, upright (boots). `main` is the front leg.
+  const [legOff, legMain] = legs.map(([hip, foot]) => [foot, 12, shin([hip, 5 + b], [foot, 12])]);
   return {
     svg,
     anchors: {
+      'leg.main': legMain, 'leg.off': legOff,
+      'foot.main': [legMain[0], 12], 'foot.off': [legOff[0], 12],
       head: [hx, hy - 1.5],
       'hand.main': [...main, mainArm.deg],
       'hand.off': [...off, offArm.deg],
