@@ -31,7 +31,7 @@ public final class GoblinWarrior extends Humanoid implements Goblinkin {
         return skilled(made(new GoblinWarrior(), new Profile(50_000.0, 0.85, 10.0, 0.27, 14.0,
                 new Attributes(3.5, 3.5, 5.0, 3.0),
                 FIGHTER, new Body(true), BloodColor.RED,
-                natural(1.8, DamageTypes.BLUDGEONING, 0.25, 1.0))),
+                naturalWeapon(1.8, DamageTypes.BLUDGEONING, 0.25, 1.0))),
                 Map.entry("unarmed", 3.0),
                 Map.entry("swords", 3.0),
                 Map.entry("spears", 2.0),

@@ -29,7 +29,7 @@ public final class FireAnt extends Insect implements Swarm {
         return skilled(made(new FireAnt(), new Profile(80.0, 1.4, 8.0, 0.06, 2.0,
                 new Attributes(0.8, 0.6, 7.0, 1.0),
                 FIGHTER, new Body(false), BloodColor.YELLOW,
-                natural(0.7, new DamageTypes(0.2, 0.8, 0.0), 0.08, 0.7)),
+                naturalWeapon(0.7, new DamageTypes(0.2, 0.8, 0.0), 0.08, 0.7)),
                 new Protection(0.6, 0.4, 0.2)),
                 Map.entry("unarmed", 1.5),
                 Map.entry("dodging", 2.0));

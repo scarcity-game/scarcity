@@ -27,7 +27,7 @@ public final class GreenSlime extends Ooze implements Aberration {
         return skilled(made(new GreenSlime(), new Profile(20_000.0, 0.4, 6.0, 0.3, 7.0,
                 new Attributes(1.5, 2.0, 1.0, 1.0),
                 FIGHTER, null, null,
-                natural(1.5, DamageTypes.BLUDGEONING, 0.3, 1.2)),
+                naturalWeapon(1.5, DamageTypes.BLUDGEONING, 0.3, 1.2)),
                 new Protection(1.0, 1.0, 0.0)),
                 Map.entry("unarmed", 1.0));
     }

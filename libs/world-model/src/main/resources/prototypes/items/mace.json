@@ -1,1 +1,0 @@
-{"resourceKind":"item","prototype":"mace","name":"mace","measure":"unique","mass":1600.0,"slots":["hand.main"],"weapon":{"skill":"maces","damage":2.6,"damageTypes":{"slashing":0.0,"piercing":0.1,"bludgeoning":0.9},"accuracy":1.0,"reach":0.6,"strikeTime":1.2}}

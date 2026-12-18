@@ -10,14 +10,15 @@ import tools.jackson.databind.ValueDeserializer;
 import tools.jackson.databind.annotation.JsonDeserialize;
 
 /**
- * On every concrete resource class: Jackson reads the class itself, not
- * {@link Resource}'s deserializer that picks the class;
- * the discriminator keys are written but not set.
+ * On every concrete resource class, or on the abstract class right above
+ * a family of them (the item categories): Jackson reads the class itself,
+ * not {@link Resource}'s deserializer that picks the class; the
+ * discriminator keys are written but not set.
  */
 @Target(ElementType.TYPE)
 @Retention(RetentionPolicy.RUNTIME)
 @JacksonAnnotationsInside
 @JsonDeserialize(using = ValueDeserializer.None.class)
 @JsonIgnoreProperties(value = {"resourceKind", "entityKind"}, allowGetters = true)
-@interface StoredResource {
+public @interface StoredResource {
 }

@@ -1,1 +1,0 @@
-{"resourceKind":"item","prototype":"rapier","name":"rapier","measure":"unique","mass":1000.0,"slots":["hand.main"],"weapon":{"skill":"swords","damage":2.0,"damageTypes":{"slashing":0.1,"piercing":0.9,"bludgeoning":0.0},"accuracy":1.15,"reach":1.0,"strikeTime":0.9}}

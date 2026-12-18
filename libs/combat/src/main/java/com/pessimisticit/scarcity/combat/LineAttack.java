@@ -138,6 +138,6 @@ public final class LineAttack implements Effect<LineAttack.Params> {
     /** The types of the thrown item's weapon, else bludgeoning. */
     private static DamageTypes damageTypes(Projectile projectile) {
         Item item = ItemPrototypes.get(projectile.item().prototype());
-        return item.weapon() == null ? DamageTypes.BLUDGEONING : item.weapon().damageTypes();
+        return item.thrown() == null ? DamageTypes.BLUDGEONING : item.thrown().damageTypes();
     }
 }

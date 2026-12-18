@@ -27,7 +27,7 @@ public final class SkeletonWarrior extends Skeletal implements Undead {
         return skilled(made(new SkeletonWarrior(), new Profile(11_000.0, 0.75, 10.0, 0.27, 14.0,
                 new Attributes(3.5, 4.0, 5.0, 1.0),
                 FIGHTER, null, null,
-                natural(2.0, DamageTypes.BLUDGEONING, 0.25, 1.0)),
+                naturalWeapon(2.0, DamageTypes.BLUDGEONING, 0.25, 1.0)),
                 new Protection(1.5, 8.0, 0.0)),
                 Map.entry("unarmed", 3.0),
                 Map.entry("swords", 4.0),

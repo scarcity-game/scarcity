@@ -27,7 +27,7 @@ public final class Wraith extends Spectre implements Undead {
         return skilled(made(new Wraith(), new Profile(100.0, 1.1, 14.0, 0.27, 24.0,
                 new Attributes(7.0, 3.0, 8.0, 8.0),
                 FIGHTER, null, null,
-                natural(4.2, DamageTypes.SLASHING, 0.35, 1.0)),
+                naturalWeapon(4.2, DamageTypes.SLASHING, 0.35, 1.0)),
                 new Protection(5.0, 6.0, 4.0)),
                 Map.entry("unarmed", 6.0),
                 Map.entry("daggers", 3.0),

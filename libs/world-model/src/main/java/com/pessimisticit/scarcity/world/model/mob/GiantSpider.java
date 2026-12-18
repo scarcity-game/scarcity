@@ -29,7 +29,7 @@ public final class GiantSpider extends Arachnid implements Swarm {
         return skilled(made(new GiantSpider(), new Profile(20_000.0, 1.4, 10.0, 0.35, 13.0,
                 new Attributes(4.0, 3.0, 8.0, 2.0),
                 FIGHTER, new Body(false), BloodColor.GREEN,
-                natural(2.8, DamageTypes.PIERCING, 0.3, 1.0)),
+                naturalWeapon(2.8, DamageTypes.PIERCING, 0.3, 1.0)),
                 new Protection(1.5, 1.0, 0.8)),
                 Map.entry("unarmed", 4.0),
                 Map.entry("dodging", 3.0));

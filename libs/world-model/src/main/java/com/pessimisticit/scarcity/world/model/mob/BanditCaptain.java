@@ -31,7 +31,7 @@ public final class BanditCaptain extends Humanoid implements Outlaws {
         return skilled(made(new BanditCaptain(), new Profile(85_000.0, 0.95, 12.0, 0.28, 26.0,
                 new Attributes(7.5, 6.0, 6.0, 5.0),
                 FIGHTER, new Body(true), BloodColor.RED,
-                natural(2.4, DamageTypes.BLUDGEONING, 0.25, 1.0))),
+                naturalWeapon(2.4, DamageTypes.BLUDGEONING, 0.25, 1.0))),
                 Map.entry("unarmed", 4.0),
                 Map.entry("swords", 8.0),
                 Map.entry("shields", 5.0),

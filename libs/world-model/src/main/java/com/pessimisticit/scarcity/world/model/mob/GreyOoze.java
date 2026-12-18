@@ -27,7 +27,7 @@ public final class GreyOoze extends Ooze implements Aberration {
         return skilled(made(new GreyOoze(), new Profile(40_000.0, 0.35, 6.0, 0.35, 15.0,
                 new Attributes(3.5, 4.0, 1.0, 1.0),
                 FIGHTER, null, null,
-                natural(2.5, DamageTypes.BLUDGEONING, 0.3, 1.3)),
+                naturalWeapon(2.5, DamageTypes.BLUDGEONING, 0.3, 1.3)),
                 new Protection(3.0, 4.0, 0.5)),
                 Map.entry("unarmed", 2.0));
     }

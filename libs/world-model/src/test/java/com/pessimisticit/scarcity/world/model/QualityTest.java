@@ -4,17 +4,23 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.within;
 
+import com.pessimisticit.scarcity.world.model.item.Armour;
+import com.pessimisticit.scarcity.world.model.item.Equippable;
+import com.pessimisticit.scarcity.world.model.item.Shield;
+import com.pessimisticit.scarcity.world.model.item.Weapon;
+import java.util.SplittableRandom;
 import org.junit.jupiter.api.Test;
 
-/** An item prototype behind a quality's name is the plain prototype made with the quality's factors. */
+/** An item made with a quality is its plain prototype with the quality's factors, the quality a field of its own. */
 class QualityTest {
 
     @Test
     void aFineWeaponIsTheCommonOneWithTheFineFactorsAndItsOwnName() {
-        Item common = ItemPrototypes.get("longsword");
-        Item fine = ItemPrototypes.get("fine-longsword");
+        Weapon common = (Weapon) ItemPrototypes.get("longsword");
+        Weapon fine = (Weapon) common.withQuality(Quality.FINE);
 
-        assertThat(fine.prototype()).isEqualTo("fine-longsword");
+        assertThat(fine.prototype()).isEqualTo("longsword");
+        assertThat(fine.quality()).isEqualTo(Quality.FINE);
         assertThat(fine.name()).isEqualTo("fine longsword");
         assertThat(fine.slots()).isEqualTo(common.slots());
         assertThat(fine.weapon().skill()).isEqualTo(common.weapon().skill());
@@ -28,8 +34,8 @@ class QualityTest {
 
     @Test
     void crudeArmourProtectsLessAndWeighsMoreWithTheSameCoverage() {
-        Item common = ItemPrototypes.get("chain-mail");
-        Item crude = ItemPrototypes.get("crude-chain-mail");
+        Armour common = (Armour) ItemPrototypes.get("chain-mail");
+        Armour crude = (Armour) common.withQuality(Quality.CRUDE);
 
         assertThat(crude.armour().protection().slashing())
                 .isCloseTo(common.armour().protection().slashing() * Quality.CRUDE.protection(), within(1e-9));
@@ -41,9 +47,10 @@ class QualityTest {
 
     @Test
     void aShieldsEvasionFollowsItsHandling() {
-        assertThat(ItemPrototypes.get("masterwork-kite-shield").shield().evasion())
-                .isCloseTo(ItemPrototypes.get("kite-shield").shield().evasion() * Quality.MASTERWORK.accuracy(),
-                        within(1e-9));
+        Shield common = (Shield) ItemPrototypes.get("kite-shield");
+        Shield masterwork = (Shield) common.withQuality(Quality.MASTERWORK);
+
+        assertThat(masterwork.evasion()).isCloseTo(common.evasion() * Quality.MASTERWORK.accuracy(), within(1e-9));
     }
 
     @Test
@@ -57,14 +64,24 @@ class QualityTest {
     }
 
     @Test
-    void aQualityOfSomethingThatIsNoWeaponOrArmourOrNoItemIsUnknown() {
-        assertThatThrownBy(() -> ItemPrototypes.get("fine-pebble")).hasMessageContaining("pebble");
-        assertThatThrownBy(() -> ItemPrototypes.get("fine-nonesuch")).hasMessageContaining("nonesuch");
-        assertThatThrownBy(() -> ItemPrototypes.get("fine-fine-dagger")).isInstanceOf(IllegalArgumentException.class);
+    void onlyAPieceWithValuesTakesAQualityAndOnlyOnce() {
+        assertThatThrownBy(() -> new ItemTemplate("pebble", Quality.FINE)).hasMessageContaining("pebble");
+        assertThatThrownBy(() -> new ItemTemplate("amulet", Quality.FINE)).hasMessageContaining("amulet");
+        Equippable fine = ((Equippable) ItemPrototypes.get("dagger")).withQuality(Quality.FINE);
+        assertThatThrownBy(() -> fine.withQuality(Quality.FINE)).hasMessageContaining("already");
     }
 
     @Test
-    void aQualityItemLooksWornLikeItsPlainPrototype() {
-        assertThat(Appearances.worn("masterwork-greatsword")).isEqualTo(Appearances.worn("greatsword")).isPresent();
+    void aMadeQualityItemKeepsItsQualityOnTheWireAndReadsBackAsItsClass() {
+        Item made = new ItemTemplate("greatsword", Quality.MASTERWORK).make(new SplittableRandom(3))
+                .withId("item:00000000-0000-4000-8000-000000000001");
+
+        String json = WorldJson.toJson(made);
+        Resource read = WorldJson.fromJson(json, Resource.class);
+
+        assertThat(WorldJson.toTree(made).get("quality").asString()).isEqualTo("masterwork");
+        assertThat(WorldJson.toTree(made).get("prototype").asString()).isEqualTo("greatsword");
+        assertThat(read).isInstanceOf(ItemPrototypes.get("greatsword").getClass()).isEqualTo(made);
+        assertThat(Appearances.worn(made.prototype())).isPresent();
     }
 }

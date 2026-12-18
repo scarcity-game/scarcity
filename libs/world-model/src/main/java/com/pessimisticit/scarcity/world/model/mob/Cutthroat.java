@@ -31,7 +31,7 @@ public final class Cutthroat extends Humanoid implements Outlaws {
         return skilled(made(new Cutthroat(), new Profile(70_000.0, 1.0, 10.0, 0.27, 10.0,
                 new Attributes(2.5, 3.0, 6.0, 3.0),
                 FIGHTER, new Body(true), BloodColor.RED,
-                natural(1.6, DamageTypes.BLUDGEONING, 0.25, 1.0))),
+                naturalWeapon(1.6, DamageTypes.BLUDGEONING, 0.25, 1.0))),
                 Map.entry("unarmed", 2.0),
                 Map.entry("daggers", 4.0),
                 Map.entry("dodging", 3.0));

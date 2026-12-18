@@ -29,7 +29,7 @@ public final class DireWolf extends Canine implements Beast {
         return skilled(made(new DireWolf(), new Profile(90_000.0, 2.0, 12.0, 0.4, 20.0,
                 new Attributes(6.0, 5.5, 8.0, 2.0),
                 FIGHTER, new Body(true), BloodColor.RED,
-                natural(3.4, new DamageTypes(0.1, 0.9, 0.0), 0.35, 0.9)),
+                naturalWeapon(3.4, new DamageTypes(0.1, 0.9, 0.0), 0.35, 0.9)),
                 new Protection(2.0, 1.5, 1.2)),
                 Map.entry("unarmed", 5.0),
                 Map.entry("dodging", 3.0));

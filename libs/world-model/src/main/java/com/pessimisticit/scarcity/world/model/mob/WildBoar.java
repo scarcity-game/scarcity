@@ -29,7 +29,7 @@ public final class WildBoar extends Ungulate implements Beast {
         return skilled(made(new WildBoar(), new Profile(90_000.0, 1.4, 8.0, 0.4, 10.0,
                 new Attributes(2.2, 4.0, 4.0, 1.0),
                 FIGHTER, new Body(true), BloodColor.RED,
-                natural(2.4, new DamageTypes(0.3, 0.7, 0.0), 0.3, 1.0)),
+                naturalWeapon(2.4, new DamageTypes(0.3, 0.7, 0.0), 0.3, 1.0)),
                 new Protection(2.0, 1.5, 1.5)),
                 Map.entry("unarmed", 3.0),
                 Map.entry("dodging", 1.0));

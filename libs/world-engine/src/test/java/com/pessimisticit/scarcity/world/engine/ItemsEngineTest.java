@@ -15,6 +15,8 @@ import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Protection;
 import com.pessimisticit.scarcity.world.model.Stash;
 import com.pessimisticit.scarcity.world.model.Wielding;
+import com.pessimisticit.scarcity.world.model.item.Equippable;
+import com.pessimisticit.scarcity.world.model.item.Weapon;
 import com.pessimisticit.scarcity.world.model.rules.Catalogue;
 import java.util.List;
 import java.util.Map;
@@ -66,7 +68,7 @@ class ItemsEngineTest {
         assertThat(((Creature) store.state(ORBITER)).wornProtection()).as("carried, not worn").isNull();
 
         act(store, "equip", "item", carried);
-        Protection leather = ItemPrototypes.get("leather-armour").armour().worn();
+        Protection leather = ((Equippable) ItemPrototypes.get("leather-armour")).protection();
         assertThat(((Creature) store.state(ORBITER)).wornProtection()).isEqualTo(leather);
 
         act(store, "unequip", "item", carried);
@@ -89,7 +91,7 @@ class ItemsEngineTest {
         Creature wearer = (Creature) store.state(ORBITER);
         assertThat(wearer.wearing()).containsExactly("dagger");
         assertThat(wearer.wielding()).as("the dagger is its main-hand weapon")
-                .isEqualTo(new Wielding(carried.getValue().weapon(), carried.getValue().mass()));
+                .isEqualTo(new Wielding(((Weapon) carried.getValue()).weapon(), carried.getValue().mass()));
         assertThat(wearer.appearance().equipment()).extracting(Appearance.Worn::overlay).containsExactly("dagger");
 
         act(store, "drop", "item", carried.getKey());

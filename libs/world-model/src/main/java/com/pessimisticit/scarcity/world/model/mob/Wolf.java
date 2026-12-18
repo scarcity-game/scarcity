@@ -29,7 +29,7 @@ public final class Wolf extends Canine implements Beast {
         return skilled(made(new Wolf(), new Profile(40_000.0, 1.9, 12.0, 0.3, 10.0,
                 new Attributes(3.0, 3.0, 8.0, 2.0),
                 FIGHTER, new Body(true), BloodColor.RED,
-                natural(2.6, DamageTypes.PIERCING, 0.3, 0.9)),
+                naturalWeapon(2.6, DamageTypes.PIERCING, 0.3, 0.9)),
                 new Protection(0.8, 0.5, 0.5)),
                 Map.entry("unarmed", 3.0),
                 Map.entry("dodging", 3.0));

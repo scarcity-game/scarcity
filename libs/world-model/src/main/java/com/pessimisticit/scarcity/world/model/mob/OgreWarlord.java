@@ -29,7 +29,7 @@ public final class OgreWarlord extends Giant implements Giantkin {
         return skilled(made(new OgreWarlord(), new Profile(300_000.0, 0.85, 12.0, 0.65, 34.0,
                 new Attributes(8.5, 9.0, 4.0, 2.0),
                 FIGHTER, new Body(true), BloodColor.RED,
-                natural(4.6, DamageTypes.BLUDGEONING, 0.6, 1.4)),
+                naturalWeapon(4.6, DamageTypes.BLUDGEONING, 0.6, 1.4)),
                 new Protection(3.0, 2.5, 2.5)),
                 Map.entry("unarmed", 6.0),
                 Map.entry("hammers", 7.0),

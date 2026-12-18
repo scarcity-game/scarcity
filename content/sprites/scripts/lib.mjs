@@ -17,9 +17,20 @@ export const GAME_APPEARANCES = 'libs/world-model/src/main/resources/appearances
 /** Every mob class's prototype as JSON, one per line, written by `MobsTest` of `libs/world-model`. */
 export const MOB_DUMP = 'libs/world-model/src/test/resources/golden/mobs.jsonl';
 
+export const ITEM_DUMP = 'libs/world-model/src/test/resources/golden/items.jsonl';
+
 /** Every mob class's prototype, as parsed JSON, from the dump. */
 export function loadMobs() {
-  return readFileSync(join(repo, MOB_DUMP), 'utf8').split('\n').filter((line) => line.trim()).map((line) => JSON.parse(line));
+  return readDump(MOB_DUMP);
+}
+
+/** Every item class's prototype, as parsed JSON, from the dump (its `ItemPrototypesTest` writes it). */
+export function loadItems() {
+  return readDump(ITEM_DUMP);
+}
+
+function readDump(path) {
+  return readFileSync(join(repo, path), 'utf8').split('\n').filter((line) => line.trim()).map((line) => JSON.parse(line));
 }
 
 /**

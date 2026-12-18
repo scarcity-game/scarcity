@@ -29,7 +29,7 @@ public final class Lion extends Feline implements Beast {
         return skilled(made(new Lion(), new Profile(180_000.0, 2.0, 12.0, 0.45, 26.0,
                 new Attributes(8.0, 8.0, 8.0, 2.0),
                 FIGHTER, new Body(true), BloodColor.RED,
-                natural(4.8, new DamageTypes(0.6, 0.4, 0.0), 0.4, 1.0)),
+                naturalWeapon(4.8, new DamageTypes(0.6, 0.4, 0.0), 0.4, 1.0)),
                 new Protection(2.5, 2.0, 2.0)),
                 Map.entry("unarmed", 7.0),
                 Map.entry("dodging", 4.0));

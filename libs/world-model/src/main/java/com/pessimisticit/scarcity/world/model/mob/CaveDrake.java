@@ -29,7 +29,7 @@ public final class CaveDrake extends Dragon implements Reptile {
         return skilled(made(new CaveDrake(), new Profile(300_000.0, 1.3, 10.0, 0.6, 28.0,
                 new Attributes(7.5, 6.5, 6.0, 4.0),
                 FIGHTER, new Body(true), BloodColor.RED,
-                natural(5.0, new DamageTypes(0.4, 0.6, 0.0), 0.45, 1.2)),
+                naturalWeapon(5.0, new DamageTypes(0.4, 0.6, 0.0), 0.45, 1.2)),
                 new Protection(6.0, 5.0, 3.0)),
                 Map.entry("unarmed", 6.0),
                 Map.entry("dodging", 3.0));

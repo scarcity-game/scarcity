@@ -1,1 +1,0 @@
-{"resourceKind":"item","prototype":"great-flail","name":"great flail","measure":"unique","mass":3500.0,"slots":["hand.main","hand.off"],"weapon":{"skill":"flails","damage":4.8,"damageTypes":{"slashing":0.0,"piercing":0.2,"bludgeoning":0.8},"accuracy":0.85,"reach":1.1,"strikeTime":1.9}}

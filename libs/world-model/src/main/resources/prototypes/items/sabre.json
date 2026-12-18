@@ -1,1 +1,0 @@
-{"resourceKind":"item","prototype":"sabre","name":"sabre","measure":"unique","mass":1100.0,"slots":["hand.main"],"weapon":{"skill":"swords","damage":2.3,"damageTypes":{"slashing":0.85,"piercing":0.15,"bludgeoning":0.0},"accuracy":1.0,"reach":0.75,"strikeTime":1.0}}

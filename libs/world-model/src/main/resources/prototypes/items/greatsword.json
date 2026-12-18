@@ -1,1 +1,0 @@
-{"resourceKind":"item","prototype":"greatsword","name":"greatsword","measure":"unique","mass":3200.0,"slots":["hand.main","hand.off"],"weapon":{"skill":"swords","damage":4.8,"damageTypes":{"slashing":0.65,"piercing":0.35,"bludgeoning":0.0},"accuracy":0.9,"reach":1.3,"strikeTime":1.9}}

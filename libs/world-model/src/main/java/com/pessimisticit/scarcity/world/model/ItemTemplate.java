@@ -1,17 +1,52 @@
 package com.pessimisticit.scarcity.world.model;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.pessimisticit.scarcity.world.model.item.Equippable;
+import java.util.random.RandomGenerator;
 
-/** An item prototype by name ({@link ItemPrototypes}), as rules' params name one. */
-public record ItemTemplate(@JsonProperty(required = true) String prototype) {
+/**
+ * An item prototype by name ({@link ItemPrototypes}), as rules' params and kits name one, and the {@link Quality}
+ * to make it with; null for the common quality.
+ */
+public record ItemTemplate(@JsonProperty(required = true) String prototype, Quality quality) {
 
+    /**
+     * @throws IllegalArgumentException if no item class has {@code prototype}, or a quality is given for one that
+     *     takes none
+     */
     public ItemTemplate {
         Check.text(prototype, "prototype");
-        ItemPrototypes.get(prototype);
+        prototypeItem(prototype, quality);
+    }
+
+    /** The common quality of {@code prototype}. */
+    public ItemTemplate(String prototype) {
+        this(prototype, null);
     }
 
     /** One of it, or that much of it ({@link Item#of}), of {@code grams}. */
     public Item of(double grams) {
-        return ItemPrototypes.get(prototype).of(grams);
+        return prototypeItem(prototype, quality).of(grams);
+    }
+
+    /**
+     * One of it as the game makes it, all unlogged: its mass drawn about its prototype's ({@link Draws#vary}), then
+     * its values ({@link Item#varied}).
+     */
+    public Item make(RandomGenerator rng) {
+        Item prototypeItem = prototypeItem(prototype, quality);
+        return prototypeItem.of(Draws.vary(rng, prototypeItem.mass(), Draws.VARIATION).value()).varied(rng);
+    }
+
+    /** {@code prototype}'s prototype, made with {@code quality} when there is one. */
+    private static Item prototypeItem(String prototype, Quality quality) {
+        Item plain = ItemPrototypes.get(prototype);
+        if (quality == null) {
+            return plain;
+        }
+        if (!(plain instanceof Equippable equippable)) {
+            throw new IllegalArgumentException("quality: a " + prototype + " is made with none");
+        }
+        return equippable.withQuality(quality);
     }
 }

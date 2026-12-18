@@ -1,9 +1,9 @@
 // The module's test: manifest, sheets and prototype coverage. Exits 1 on any problem.
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import Ajv from 'ajv';
 import { XMLParser } from 'fast-xml-parser';
-import { loadAppearances, loadManifest, loadMobs, loadSheets, readJson, GAME_APPEARANCES, repo, root, contrast, slotsIn, symbolBodies, DARK_GROUND, MOB_DUMP, MIN_SAMPLE_CONTRAST } from './lib.mjs';
+import { loadAppearances, loadItems, loadManifest, loadMobs, loadSheets, readJson, GAME_APPEARANCES, repo, root, contrast, slotsIn, symbolBodies, DARK_GROUND, ITEM_DUMP, MOB_DUMP, MIN_SAMPLE_CONTRAST } from './lib.mjs';
 import { elementProblems } from './svg-rules.mjs';
 
 const PROTOTYPE_DIRS = [
@@ -275,8 +275,8 @@ function checkOverlayAnchor(proto, category, name, anchor) {
   }
 }
 
-/** Item prototypes of the game: their `slots`, by prototype. */
-const ITEMS = 'libs/world-model/src/main/resources/prototypes/items';
+/** Item prototypes of the game, by prototype: the item classes of `libs/world-model`, from their dump. */
+const ITEMS = Object.fromEntries(loadItems().map((item) => [item.prototype, item]));
 
 /** The paint slots of an equipment overlay: its own colours, and the wearer's outline. */
 const EQUIPMENT_SLOTS = new Set(['body', 'accent', 'detail']);
@@ -292,12 +292,11 @@ function checkEquipment() {
   const bodies = readJson(join(repo, BODY_CATEGORIES)).categories;
   const bodiesSymbols = symbolBodies(sheets);
   for (const [item, look] of Object.entries(looks)) {
-    const file = join(repo, ITEMS, `${item}.json`);
-    if (!existsSync(file)) {
-      fail(`equipment ${item}: no item prototype ${ITEMS}/${item}.json`);
+    if (!ITEMS[item]) {
+      fail(`equipment ${item}: no item class has it (${ITEM_DUMP})`);
       continue;
     }
-    const slots = readJson(file).slots ?? [];
+    const slots = ITEMS[item].slots ?? [];
     if (!slots.length) fail(`equipment ${item}: the item has no slots, so is never worn`);
     for (const [slot, colour] of [...Object.entries(look.colours ?? {}), ...Object.entries(look.recolour ?? {})]) {
       if (!/^#[0-9a-f]{6}$/.test(colour)) fail(`equipment ${item}: ${slot} is not #rrggbb: ${colour}`);

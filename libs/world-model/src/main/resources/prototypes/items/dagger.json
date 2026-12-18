@@ -1,1 +1,0 @@
-{"resourceKind":"item","prototype":"dagger","name":"dagger","measure":"unique","mass":450.0,"slots":["hand.main"],"weapon":{"skill":"daggers","damage":1.2,"damageTypes":{"slashing":0.2,"piercing":0.8,"bludgeoning":0.0},"accuracy":1.1,"reach":0.3,"strikeTime":0.6}}

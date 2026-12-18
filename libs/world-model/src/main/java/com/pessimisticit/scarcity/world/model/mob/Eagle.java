@@ -28,7 +28,7 @@ public final class Eagle extends Bird implements Winged {
         return skilled(made(new Eagle(), new Profile(6_000.0, 2.5, 16.0, 0.15, 8.0,
                 new Attributes(3.0, 2.0, 10.0, 2.0),
                 FIGHTER, new Body(true), BloodColor.RED,
-                natural(2.4, new DamageTypes(0.5, 0.5, 0.0), 0.15, 0.8))),
+                naturalWeapon(2.4, new DamageTypes(0.5, 0.5, 0.0), 0.15, 0.8))),
                 Map.entry("unarmed", 4.0),
                 Map.entry("dodging", 5.0));
     }

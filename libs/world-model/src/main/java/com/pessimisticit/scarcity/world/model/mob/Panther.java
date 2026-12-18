@@ -29,7 +29,7 @@ public final class Panther extends Feline implements Beast {
         return skilled(made(new Panther(), new Profile(60_000.0, 2.2, 12.0, 0.3, 18.0,
                 new Attributes(5.5, 4.5, 10.0, 2.0),
                 FIGHTER, new Body(true), BloodColor.RED,
-                natural(3.4, new DamageTypes(0.7, 0.3, 0.0), 0.3, 0.8)),
+                naturalWeapon(3.4, new DamageTypes(0.7, 0.3, 0.0), 0.3, 0.8)),
                 new Protection(1.0, 0.7, 0.7)),
                 Map.entry("unarmed", 5.0),
                 Map.entry("dodging", 6.0));

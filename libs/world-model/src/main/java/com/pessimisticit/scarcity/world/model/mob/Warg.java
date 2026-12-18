@@ -29,7 +29,7 @@ public final class Warg extends Canine implements Goblinkin {
         return skilled(made(new Warg(), new Profile(60_000.0, 2.0, 12.0, 0.35, 15.0,
                 new Attributes(4.5, 4.0, 7.0, 3.0),
                 FIGHTER, new Body(true), BloodColor.RED,
-                natural(3.0, new DamageTypes(0.1, 0.9, 0.0), 0.3, 0.9)),
+                naturalWeapon(3.0, new DamageTypes(0.1, 0.9, 0.0), 0.3, 0.9)),
                 new Protection(1.2, 0.8, 0.8)),
                 Map.entry("unarmed", 4.0),
                 Map.entry("dodging", 3.0));

@@ -32,7 +32,7 @@ public final class Zombie extends Humanoid implements Undead {
         return skilled(made(new Zombie(), new Profile(70_000.0, 0.4, 8.0, 0.27, 18.0,
                 new Attributes(2.0, 4.0, 2.0, 0.5),
                 FIGHTER, new Body(true), BloodColor.BLACK,
-                natural(2.2, new DamageTypes(0.3, 0.0, 0.7), 0.25, 1.5)),
+                naturalWeapon(2.2, new DamageTypes(0.3, 0.0, 0.7), 0.25, 1.5)),
                 new Protection(1.5, 2.5, 2.0)),
                 Map.entry("unarmed", 3.0),
                 Map.entry("clubs", 1.0));

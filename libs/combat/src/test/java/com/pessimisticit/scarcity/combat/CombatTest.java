@@ -62,7 +62,7 @@ class CombatTest {
     void theCombatCatalogueIsTheStandardOnePlusTheCombatTables() throws IOException {
         Catalogue standard = Catalogue.standard();
         Catalogue combat = Combat.standard();
-        assertThat(docTable("Combat action types")).containsExactly(Strike.NAME, Throw.NAME);
+        assertThat(docTable("Combat action types")).containsExactly(Bash.NAME, Strike.NAME, Throw.NAME);
         assertThat(docTable("Combat effect types")).containsExactly("damage", "line-attack", MeleeAttack.NAME);
 
         SortedSet<String> actions = new TreeSet<>(standard.actionNames());

@@ -168,7 +168,8 @@ Keys in a resource's `state`:
 ```
 
 - **One action at a time** per resource. An action's type must be listed in the
-  resource's `actions`.
+  resource's `actions`, or offered by an item it wears (a shield offers
+  `bash`: `resources.md`, "Items and stashes"; `Creature.availableActions`).
 - **Duration** is decided by the action type from its params and the
   resource's state when the action starts, and is fixed from then on
   (`start`, `end`), except that an action ends early when it is interrupted (below).

@@ -29,7 +29,7 @@ public final class Ogre extends Giant implements Giantkin {
         return skilled(made(new Ogre(), new Profile(250_000.0, 0.8, 10.0, 0.55, 22.0,
                 new Attributes(5.0, 6.5, 3.0, 1.0),
                 FIGHTER, new Body(true), BloodColor.RED,
-                natural(3.6, DamageTypes.BLUDGEONING, 0.6, 1.4)),
+                naturalWeapon(3.6, DamageTypes.BLUDGEONING, 0.6, 1.4)),
                 new Protection(2.5, 2.0, 2.0)),
                 Map.entry("unarmed", 5.0),
                 Map.entry("clubs", 5.0),

@@ -29,7 +29,7 @@ public final class DireBoar extends Ungulate implements Beast {
         return skilled(made(new DireBoar(), new Profile(200_000.0, 1.5, 8.0, 0.45, 18.0,
                 new Attributes(5.0, 7.0, 4.0, 1.0),
                 FIGHTER, new Body(true), BloodColor.RED,
-                natural(3.8, new DamageTypes(0.3, 0.7, 0.0), 0.35, 1.1)),
+                naturalWeapon(3.8, new DamageTypes(0.3, 0.7, 0.0), 0.35, 1.1)),
                 new Protection(4.0, 3.0, 3.0)),
                 Map.entry("unarmed", 5.0),
                 Map.entry("dodging", 1.0));

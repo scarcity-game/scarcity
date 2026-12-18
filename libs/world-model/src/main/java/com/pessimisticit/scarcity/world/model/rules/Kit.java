@@ -5,7 +5,6 @@ import com.pessimisticit.scarcity.world.model.Check;
 import com.pessimisticit.scarcity.world.model.Creature;
 import com.pessimisticit.scarcity.world.model.Draws;
 import com.pessimisticit.scarcity.world.model.Item;
-import com.pessimisticit.scarcity.world.model.ItemPrototypes;
 import com.pessimisticit.scarcity.world.model.ItemTemplate;
 import com.pessimisticit.scarcity.world.model.Slot;
 import com.pessimisticit.scarcity.world.model.WorldJson;
@@ -48,9 +47,9 @@ public record Kit(@JsonProperty(required = true) ItemTemplate item, @JsonPropert
 
     /**
      * The items {@code creature} is made with: for each piece of its prototype's kit in order, a bernoulli of
-     * {@code p}, and for one it gets, its mass ({@link Draws#vary} of the prototype's), then a weapon's damage, accuracy, reach and strike time and
-     * an armour's protection ({@link Item#varied}). None of these draws is
-     * logged. A piece is equipped when the creature has all its slots and no earlier piece took one, else carried.
+     * {@code p}, and for one it gets, the piece made ({@link ItemTemplate#make}: its mass, then a weapon's damage,
+     * accuracy, reach and strike time, or an armour's protection). None of these draws is logged. A piece is equipped
+     * when the creature has all its slots and no earlier piece took one, else carried.
      */
     public static List<Item> draw(RandomGenerator rng, Creature creature) {
         List<Item> items = new ArrayList<>();
@@ -59,8 +58,7 @@ public record Kit(@JsonProperty(required = true) ItemTemplate item, @JsonPropert
             if (!Draws.bernoulli(rng, kit.p()).value()) {
                 continue;
             }
-            double mass = ItemPrototypes.get(kit.item().prototype()).mass();
-            Item item = kit.item().of(Draws.vary(rng, mass, Draws.VARIATION).value()).varied(rng);
+            Item item = kit.item().make(rng);
             boolean free = item.slots().stream().noneMatch(taken::contains);
             if (!item.slots().isEmpty() && free && creature.fits(item.slots())) {
                 taken.addAll(item.slots());

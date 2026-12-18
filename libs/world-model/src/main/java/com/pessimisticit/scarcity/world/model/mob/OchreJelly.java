@@ -27,7 +27,7 @@ public final class OchreJelly extends Ooze implements Aberration {
         return skilled(made(new OchreJelly(), new Profile(120_000.0, 0.4, 6.0, 0.5, 28.0,
                 new Attributes(7.0, 7.0, 1.0, 1.0),
                 FIGHTER, null, null,
-                natural(4.2, DamageTypes.BLUDGEONING, 0.35, 1.2)),
+                naturalWeapon(4.2, DamageTypes.BLUDGEONING, 0.35, 1.2)),
                 new Protection(5.0, 6.0, 1.0)),
                 Map.entry("unarmed", 4.0));
     }

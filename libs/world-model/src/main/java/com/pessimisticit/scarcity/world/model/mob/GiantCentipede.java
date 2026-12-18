@@ -29,7 +29,7 @@ public final class GiantCentipede extends Insect implements Swarm {
         return skilled(made(new GiantCentipede(), new Profile(1_500.0, 1.5, 8.0, 0.15, 6.0,
                 new Attributes(2.5, 1.6, 7.0, 1.0),
                 FIGHTER, new Body(false), BloodColor.YELLOW,
-                natural(1.6, new DamageTypes(0.2, 0.8, 0.0), 0.15, 0.8)),
+                naturalWeapon(1.6, new DamageTypes(0.2, 0.8, 0.0), 0.15, 0.8)),
                 new Protection(1.5, 1.0, 0.6)),
                 Map.entry("unarmed", 2.5),
                 Map.entry("dodging", 3.0));

@@ -61,9 +61,9 @@ public final class Appearances {
         return STANDARD;
     }
 
-    /** How the item {@code prototype} looks worn, a quality's as its plain prototype's; empty when it isn't drawn. */
+    /** How the item {@code prototype} looks worn, whatever its quality; empty when it isn't drawn. */
     public static Optional<Look> worn(String prototype) {
-        return Optional.ofNullable(LOOKS.get(Quality.baseOf(prototype)));
+        return Optional.ofNullable(LOOKS.get(prototype));
     }
 
     /** How each item looks worn, by item prototype, in the file's order. */

@@ -28,7 +28,7 @@ public final class GiantRat extends Rodent implements Swarm {
         return skilled(made(new GiantRat(), new Profile(500.0, 1.2, 8.0, 0.1, 3.0,
                 new Attributes(0.5, 0.8, 6.0, 1.0),
                 FIGHTER, new Body(true), BloodColor.RED,
-                natural(0.6, DamageTypes.PIERCING, 0.08, 0.8))),
+                naturalWeapon(0.6, DamageTypes.PIERCING, 0.08, 0.8))),
                 Map.entry("unarmed", 1.0),
                 Map.entry("dodging", 2.0));
     }

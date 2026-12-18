@@ -28,7 +28,7 @@ public final class GiantBat extends Bat implements Winged {
         return skilled(made(new GiantBat(), new Profile(15_000.0, 2.5, 12.0, 0.25, 11.0,
                 new Attributes(3.5, 2.5, 9.0, 1.0),
                 FIGHTER, new Body(true), BloodColor.RED,
-                natural(2.4, DamageTypes.PIERCING, 0.15, 0.8))),
+                naturalWeapon(2.4, DamageTypes.PIERCING, 0.15, 0.8))),
                 Map.entry("unarmed", 3.0),
                 Map.entry("dodging", 5.0));
     }

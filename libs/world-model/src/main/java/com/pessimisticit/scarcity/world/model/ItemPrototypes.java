@@ -1,37 +1,54 @@
 package com.pessimisticit.scarcity.world.model;
 
+import com.pessimisticit.scarcity.world.model.item.Items;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.Optional;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Item prototypes, in {@code prototypes/items/<name>.json}: a namespace apart from the entities'
- * ({@link Prototypes}), so a flying {@code pebble} entity and a {@code pebble} item can share a name. A weapon's or
- * armour's name behind a {@link Quality} ({@code fine-longsword}) is that prototype made with the quality, not a file.
+ * Every item class's prototype, by prototype name (docs/resources.md, "Items and stashes"): a namespace apart from
+ * the entities' ({@link Prototypes}), so a flying {@code pebble} entity and a {@code pebble} item can share a name.
+ * Each prototype is its class's blank, checked.
  */
 public final class ItemPrototypes {
 
-    private static final Map<String, Item> LOADED = new ConcurrentHashMap<>();
+    private static final Map<String, Item> PROTOTYPES = load();
 
     private ItemPrototypes() {
     }
 
+    /**
+     * The prototype {@code prototype}.
+     *
+     * @throws IllegalArgumentException if no item class has it
+     */
     public static Item get(String prototype) {
         Check.text(prototype, "prototype");
-        return LOADED.computeIfAbsent(prototype, ItemPrototypes::load);
-    }
-
-    /** A plain prototype's file, or the plain prototype of a quality's name made with it ({@link Quality}). */
-    private static Item load(String prototype) {
-        Optional<Quality> quality = Quality.of(prototype);
-        if (quality.isPresent()) {
-            return read(Quality.baseOf(prototype)).withQuality(quality.get());
+        Item item = PROTOTYPES.get(prototype);
+        if (item == null) {
+            throw new IllegalArgumentException("prototype: no item prototype '" + prototype + "'");
         }
-        return read(prototype);
+        return item;
     }
 
-    private static Item read(String prototype) {
-        return PrototypeFiles.read(ItemPrototypes.class, "/prototypes/items/" + prototype + ".json",
-                "item prototype", prototype, Item.class, Item::prototype);
+    /** Every item class's prototype, by name. */
+    public static Map<String, Item> all() {
+        return PROTOTYPES;
+    }
+
+    /** The class that reads a stored item of {@code prototype}. */
+    static Class<? extends Item> classOf(String prototype) {
+        return get(prototype).getClass();
+    }
+
+    private static Map<String, Item> load() {
+        Map<String, Item> byName = new LinkedHashMap<>();
+        for (Item item : Items.blanks()) {
+            item.validate();
+            if (byName.putIfAbsent(item.prototype(), item) != null) {
+                throw new IllegalStateException("two item classes are " + item.prototype());
+            }
+        }
+        return Collections.unmodifiableMap(byName);
     }
 }

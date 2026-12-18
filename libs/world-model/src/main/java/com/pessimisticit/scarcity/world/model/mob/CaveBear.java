@@ -29,7 +29,7 @@ public final class CaveBear extends Canine implements Beast {
         return skilled(made(new CaveBear(), new Profile(500_000.0, 1.4, 10.0, 0.65, 35.0,
                 new Attributes(9.5, 11.0, 5.0, 2.0),
                 FIGHTER, new Body(true), BloodColor.RED,
-                natural(6.0, new DamageTypes(0.8, 0.1, 0.1), 0.4, 1.2)),
+                naturalWeapon(6.0, new DamageTypes(0.8, 0.1, 0.1), 0.4, 1.2)),
                 new Protection(4.5, 3.5, 3.5)),
                 Map.entry("unarmed", 8.0),
                 Map.entry("dodging", 2.0));

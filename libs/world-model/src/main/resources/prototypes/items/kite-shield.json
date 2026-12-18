@@ -1,1 +1,0 @@
-{"resourceKind":"item","prototype":"kite-shield","name":"kite shield","measure":"unique","mass":5000.0,"slots":["hand.off"],"armour":{"protection":{"slashing":6.0,"piercing":6.0,"bludgeoning":6.0},"coverage":0.3},"shield":{"evasion":0.5}}

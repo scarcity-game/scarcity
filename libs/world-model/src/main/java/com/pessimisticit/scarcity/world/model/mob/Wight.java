@@ -32,7 +32,7 @@ public final class Wight extends Humanoid implements Undead {
         return skilled(made(new Wight(), new Profile(70_000.0, 0.9, 12.0, 0.27, 32.0,
                 new Attributes(9.0, 6.0, 6.0, 7.0),
                 FIGHTER, new Body(true), BloodColor.BLACK,
-                natural(3.5, new DamageTypes(0.5, 0.1, 0.4), 0.25, 1.0)),
+                naturalWeapon(3.5, new DamageTypes(0.5, 0.1, 0.4), 0.25, 1.0)),
                 new Protection(3.0, 5.0, 2.0)),
                 Map.entry("unarmed", 6.0),
                 Map.entry("swords", 8.0),

@@ -26,7 +26,7 @@ public final class Ghost extends Spectre implements Undead {
         return skilled(made(new Ghost(), new Profile(100.0, 0.9, 12.0, 0.25, 5.0,
                 new Attributes(2.0, 1.5, 6.0, 3.0),
                 FIGHTER, null, null,
-                natural(1.1, DamageTypes.SLASHING, 0.3, 1.0))),
+                naturalWeapon(1.1, DamageTypes.SLASHING, 0.3, 1.0))),
                 Map.entry("unarmed", 2.0),
                 Map.entry("daggers", 1.0),
                 Map.entry("dodging", 3.0));

@@ -3,7 +3,7 @@ package com.pessimisticit.scarcity.combat;
 import com.pessimisticit.scarcity.world.model.Creature;
 import com.pessimisticit.scarcity.world.model.DamageTypes;
 import com.pessimisticit.scarcity.world.model.Entity;
-import com.pessimisticit.scarcity.world.model.Weapon;
+import com.pessimisticit.scarcity.world.model.WeaponStats;
 import com.pessimisticit.scarcity.world.model.Wielding;
 
 /**
@@ -13,12 +13,12 @@ import com.pessimisticit.scarcity.world.model.Wielding;
 final class Arms {
 
     /** The weapon of an entity with neither a wielded weapon nor a natural one: a bare fist. */
-    static final Weapon FIST = new Weapon("unarmed", 1.0, DamageTypes.BLUDGEONING, 1.0, 0.3, 1.0);
+    static final WeaponStats FIST = new WeaponStats("unarmed", 1.0, DamageTypes.BLUDGEONING, 1.0, 0.3, 1.0);
 
     private static final double GRAMS_PER_KILOGRAM = 1000.0;
 
     private final Wielding wielding;
-    private final Weapon natural;
+    private final WeaponStats natural;
 
     Arms(Entity entity) {
         Creature creature = entity instanceof Creature found ? found : null;
@@ -27,7 +27,7 @@ final class Arms {
     }
 
     /** The weapon the blow is struck with. */
-    Weapon weapon() {
+    WeaponStats weapon() {
         if (wielding != null) {
             return wielding.weapon();
         }

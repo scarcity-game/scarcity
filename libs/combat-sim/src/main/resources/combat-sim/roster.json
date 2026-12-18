@@ -6,7 +6,7 @@
   "fighterLevels": [1.0, 3.0, 5.0, 10.0],
   "loadouts": {
     "starter": {
-      "items": ["short-sword", "buckler", "leather-armour"],
+      "items": [{"prototype": "short-sword"}, {"prototype": "buckler"}, {"prototype": "leather-armour"}],
       "skills": {
         "3": {"swords": 2.0, "shields": 1.0, "dodging": 1.0},
         "5": {"swords": 3.0, "shields": 2.0, "dodging": 2.0, "armour": 1.0},
@@ -14,7 +14,8 @@
       }
     },
     "sword-and-board": {
-      "items": ["fine-longsword", "round-shield", "chain-mail"],
+      "items": [{"prototype": "longsword", "quality": "fine"}, {"prototype": "round-shield"},
+        {"prototype": "chain-mail"}],
       "skills": {
         "3": {"swords": 2.0, "shields": 1.0, "armour": 1.0},
         "5": {"swords": 3.0, "shields": 2.0, "dodging": 1.0, "armour": 2.0},
@@ -22,7 +23,7 @@
       }
     },
     "two-hander": {
-      "items": ["great-club", "scale-armour"],
+      "items": [{"prototype": "great-club"}, {"prototype": "scale-armour"}],
       "skills": {
         "3": {"clubs": 2.0, "dodging": 1.0, "armour": 1.0},
         "5": {"clubs": 4.0, "dodging": 2.0, "armour": 2.0},
@@ -30,7 +31,7 @@
       }
     },
     "spear-and-padded": {
-      "items": ["spear", "padded-armour"],
+      "items": [{"prototype": "spear"}, {"prototype": "padded-armour"}],
       "skills": {
         "3": {"spears": 3.0, "dodging": 1.0},
         "5": {"spears": 5.0, "dodging": 2.0, "armour": 1.0},

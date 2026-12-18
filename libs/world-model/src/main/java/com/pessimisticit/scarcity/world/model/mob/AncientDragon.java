@@ -29,7 +29,7 @@ public final class AncientDragon extends Dragon implements Reptile {
         return skilled(made(new AncientDragon(), new Profile(1_500_000.0, 1.4, 14.0, 1.2, 60.0,
                 new Attributes(15.0, 13.0, 8.0, 10.0),
                 FIGHTER, new Body(true), BloodColor.RED,
-                natural(10.0, new DamageTypes(0.5, 0.4, 0.1), 0.7, 1.4)),
+                naturalWeapon(10.0, new DamageTypes(0.5, 0.4, 0.1), 0.7, 1.4)),
                 new Protection(12.0, 11.0, 9.0)),
                 Map.entry("unarmed", 11.0),
                 Map.entry("dodging", 5.0));

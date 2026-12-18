@@ -1,1 +1,0 @@
-{"resourceKind":"item","prototype":"spear","name":"spear","measure":"unique","mass":1800.0,"slots":["hand.main"],"weapon":{"skill":"spears","damage":2.4,"damageTypes":{"slashing":0.1,"piercing":0.9,"bludgeoning":0.0},"accuracy":1.0,"reach":1.5,"strikeTime":1.2}}
