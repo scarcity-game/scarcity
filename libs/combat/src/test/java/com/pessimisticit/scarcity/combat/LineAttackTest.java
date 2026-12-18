@@ -31,7 +31,7 @@ class LineAttackTest {
 
     private static FakeContext attack(Map<String, Entity> entities, Position at, double scatter) {
         FakeContext ctx = new FakeContext(TestArea.ROOM, TestArea.enclosed(entities), new ScriptedRandom().normal(scatter, 0.0, 0.0));
-        LINE_ATTACK.run(new LineAttack.Params(ORBITER, FROM, at, 0.2, XX), ctx);
+        LINE_ATTACK.run(new LineAttack.Params(ORBITER, FROM, at, 0.2, Projectiles.pebble()), ctx);
         return ctx;
     }
 
@@ -59,10 +59,10 @@ class LineAttackTest {
 
     @Test
     void theProjectileLandsWithAVariedMass() {
-        double base = XX.state().at(FROM).mass();
+        double base = Projectiles.pebble().state().at(FROM).mass();
         FakeContext ctx = new FakeContext(TestArea.ROOM, TestArea.enclosed(TestArea.seed()),
                 new ScriptedRandom().normal(0.0, -2.0));
-        LINE_ATTACK.run(new LineAttack.Params(ORBITER, FROM, PILLAR_CENTRE, 0.2, XX), ctx);
+        LINE_ATTACK.run(new LineAttack.Params(ORBITER, FROM, PILLAR_CENTRE, 0.2, Projectiles.pebble()), ctx);
         assertThat(ctx.draws).as("the mass isn't logged").isEmpty();
         assertThat(landing(ctx).mass()).isCloseTo(base - 2.0 * 0.05 * base, within(1e-12));
     }
@@ -125,7 +125,7 @@ class LineAttackTest {
         assertThat(ctx.triggered.get(0).params()).isEqualTo(Damage.Params.of(PILLAR, FROM, new DamageRoll(2.0, 0.5, 0.5, 4.0)));
         Break.Params landed = landing(ctx);
         assertThat(landed.at()).isEqualTo(result(ctx).point());
-        assertThat(landed.p()).isEqualTo(XX.p());
+        assertThat(landed.p()).isEqualTo(Projectiles.pebble().p());
         assertThat(landed.item()).isEqualTo(new ItemTemplate("pebble"));
         assertThat(landed.debris()).isEqualTo(new ItemTemplate("rubble"));
         assertThat(ctx.created).isEmpty();
