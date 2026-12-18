@@ -54,7 +54,7 @@ export function useWait(
     },
     [request, id, version],
   );
-  const clearError = useCallback(() => setOutcome((previous) => ({ ...previous, error: null })), []);
+  const clearError = useCallback(() => setOutcome((prior) => ({ ...prior, error: null })), []);
 
   const ready = myTurn && !outcome.busy && version >= outcome.settled;
   useAutoWait(auto && ready, post, duration);
