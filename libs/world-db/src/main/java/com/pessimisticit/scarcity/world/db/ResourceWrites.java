@@ -51,9 +51,9 @@ final class ResourceWrites {
 
     List<Change> write(AreaSnapshot snapshot, AdvanceResult result) {
         Map<String, Resource> before = new HashMap<>();
-        snapshot.entities().forEach(e -> before.put(e.id(), e));
-snapshot.items().values().forEach(items -> items.forEach(i -> before.put(i.id(), i)));
-        snapshot.cells().values().forEach(c -> before.put(c.id(), c));
+        snapshot.entities().forEach(entity -> before.put(entity.id(), entity));
+        snapshot.items().values().forEach(items -> items.forEach(item -> before.put(item.id(), item)));
+        snapshot.cells().values().forEach(cell -> before.put(cell.id(), cell));
         Map<String, Held> held = held(result);
         Set<String> gone = result.writes().stream()
                 .filter(write -> !write.item() && write.op() == Write.Op.DESTROYED).map(Write::id).collect(Collectors.toSet());
@@ -123,22 +123,22 @@ snapshot.items().values().forEach(items -> items.forEach(i -> before.put(i.id(),
      * An entity whose items changed: its items and, for a changed one, its state, with one bump. A new
      * one was inserted with the area at version 1, and this makes it the version the engine chose.
      */
-    private Change holder(Write w, Held held, Map<String, Resource> before) {
-        Resource state = w.op() == Write.Op.CHANGED ? w.resource() : null;
-        ChildrenWrite cw = resourceStore.applyChildren(w.id(), held.creates(), held.deletes(), state);
-        expect(w.id(), w.version(), cw.parentVersion());
+    private Change holder(Write write, Held held, Map<String, Resource> before) {
+        Resource state = write.op() == Write.Op.CHANGED ? write.resource() : null;
+        ChildrenWrite cw = resourceStore.applyChildren(write.id(), held.creates(), held.deletes(), state);
+        expect(write.id(), write.version(), cw.parentVersion());
         List<String> added = held.creates().stream().map(Resource::id).toList();
-        if (w.op() == Write.Op.CREATED) {
-            return Change.created(w.id(), ResourceKind.ENTITY, w.version());
+        if (write.op() == Write.Op.CREATED) {
+            return Change.created(write.id(), ResourceKind.ENTITY, write.version());
         }
-        return Change.update(old(w, before), w.resource().withVersion(cw.parentVersion()), added, held.deletes());
+        return Change.update(old(write, before), write.resource().withVersion(cw.parentVersion()), added, held.deletes());
     }
 
     /** The kind of resource a write is: an item, a cell, or an entity. */
-    private static ResourceKind kind(Write w) {
-        if (w.item()) {
+    private static ResourceKind kind(Write write) {
+        if (write.item()) {
             return ResourceKind.ITEM;
-        } else if (w.cell()) {
+        } else if (write.cell()) {
             return ResourceKind.CELL;
         } else {
             return ResourceKind.ENTITY;
@@ -149,23 +149,23 @@ snapshot.items().values().forEach(items -> items.forEach(i -> before.put(i.id(),
      * The change for one entity or item that isn't a holder of changed items; a changed one is written
      * here (created and destroyed ones were, with their parent).
      */
-    private Change change(Write w, Map<String, Resource> before) {
-        ResourceKind kind = kind(w);
-        return switch (w.op()) {
-            case DESTROYED -> Change.deleted(w.id(), kind);
-            case CREATED -> Change.created(w.id(), kind, w.version());
+    private Change change(Write write, Map<String, Resource> before) {
+        ResourceKind kind = kind(write);
+        return switch (write.op()) {
+            case DESTROYED -> Change.deleted(write.id(), kind);
+            case CREATED -> Change.created(write.id(), kind, write.version());
             case CHANGED -> {
-                WriteResult written = resourceStore.update(w.resource());
-                expect(w.id(), w.version(), written.version());
-                yield Change.update(old(w, before), w.resource().withVersion(written.version()), null, null);
+                WriteResult written = resourceStore.update(write.resource());
+                expect(write.id(), write.version(), written.version());
+                yield Change.update(old(write, before), write.resource().withVersion(written.version()), null, null);
             }
         };
     }
 
-    private static Resource old(Write w, Map<String, Resource> before) {
-        Resource old = before.get(w.id());
+    private static Resource old(Write write, Map<String, Resource> before) {
+        Resource old = before.get(write.id());
         if (old == null) {
-            throw new IllegalStateException(w.id() + " changed but was not in the snapshot");
+            throw new IllegalStateException(write.id() + " changed but was not in the snapshot");
         }
         return old;
     }
