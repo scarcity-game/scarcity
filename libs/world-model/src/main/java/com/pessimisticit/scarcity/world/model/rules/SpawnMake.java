@@ -81,7 +81,7 @@ public final class SpawnMake implements Effect<SpawnMake.Params> {
         return choices.get(Draws.categorical(ctx.random(), weights).value()).prototype();
     }
 
-    /** The mob with its mass, speed and attributes varied, its controller and its spawner. */
+    /** The mob with its mass, speed, attributes, natural weapon and natural armour varied, its controller and its spawner. */
     private static Entity made(EffectContext ctx, Entity base, Params params) {
         Entity mob = base;
         if (mob.mass() != null) {
@@ -95,7 +95,7 @@ public final class SpawnMake implements Effect<SpawnMake.Params> {
             mob = mob.withAttributes(attributes.vary(ctx.random()));
         }
         if (mob instanceof Creature creature) {
-            mob = creature.withNaturalWeaponVaried(ctx.random());
+            mob = creature.withNaturalWeaponVaried(ctx.random()).withNaturalProtectionVaried(ctx.random());
         }
         return mob.withBehaviour(null).withController(params.spawn().controller()).withSpawner(params.den());
     }

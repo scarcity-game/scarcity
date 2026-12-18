@@ -48,8 +48,8 @@ public record Kit(@JsonProperty(required = true) ItemTemplate item, @JsonPropert
 
     /**
      * The items {@code creature} is made with: for each piece of its prototype's kit in order, a bernoulli of
-     * {@code p}, and for one it gets, its mass ({@link Draws#vary} of the prototype's), then a weapon's damage, accuracy, reach and strike time
-     * ({@link Item#varied}). None of these draws is
+     * {@code p}, and for one it gets, its mass ({@link Draws#vary} of the prototype's), then a weapon's damage, accuracy, reach and strike time and
+     * an armour's protection ({@link Item#varied}). None of these draws is
      * logged. A piece is equipped when the creature has all its slots and no earlier piece took one, else carried.
      */
     public static List<Item> draw(RandomGenerator rng, Creature creature) {

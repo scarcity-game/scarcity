@@ -4,6 +4,7 @@ import com.pessimisticit.scarcity.world.model.Attributes;
 import com.pessimisticit.scarcity.world.model.BloodColor;
 import com.pessimisticit.scarcity.world.model.Body;
 import com.pessimisticit.scarcity.world.model.DamageTypes;
+import com.pessimisticit.scarcity.world.model.Protection;
 import java.util.Map;
 
 /** The wildcat: a {@link Feline} of the {@link Beast}. */
@@ -28,7 +29,8 @@ public final class Wildcat extends Feline implements Beast {
         return made(new Wildcat(), new Profile(5_000.0, 1.8, 10.0, 0.2, 5.0,
                 new Attributes(1.6, 2.5, 9.0, 2.0),
                 FIGHTER, new Body(true), BloodColor.RED,
-                natural(1.8, new DamageTypes(0.8, 0.2, 0.0), 0.2, 0.8)));
+                natural(1.8, new DamageTypes(0.8, 0.2, 0.0), 0.2, 0.8)),
+                new Protection(0.5, 0.3, 0.3));
     }
 
     @Override

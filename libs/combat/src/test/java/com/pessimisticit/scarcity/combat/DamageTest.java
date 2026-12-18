@@ -10,6 +10,7 @@ import com.pessimisticit.scarcity.world.model.Creature;
 import com.pessimisticit.scarcity.world.model.DamageTypes;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Position;
+import com.pessimisticit.scarcity.world.model.Protection;
 import com.pessimisticit.scarcity.world.model.Prototypes;
 import com.pessimisticit.scarcity.world.model.WorldJson;
 import com.pessimisticit.scarcity.world.model.rules.Actor;
@@ -61,7 +62,12 @@ class DamageTest {
         FakeContext ctx = ctx(TestArea.seed(), new ScriptedRandom().normal(1.0));
         Damage.INSTANCE.run(new Damage.Params(PILLAR, FROM, 2.0, 0.5, 0.5, 4.0, DamageTypes.BLUDGEONING), ctx);
         assertThat(ctx.entities.get(PILLAR).hp()).isEqualTo(97.5);
-        assertThat(ctx.result).isEqualTo(new Damage.Result(100.0, 97.5));
+        Damage.Result result = (Damage.Result) ctx.result;
+        assertThat(result.hpBefore()).isEqualTo(100.0);
+        assertThat(result.hpAfter()).isEqualTo(97.5);
+        assertThat(result.taken()).isEqualTo(2.5);
+        assertThat(result.types().get("bludgeoning")).isEqualTo(new Damage.Part(2.5, 0.0, 1.0, 2.5));
+        assertThat(result.types().get("slashing")).isEqualTo(new Damage.Part(0.0, 0.0, 1.0, 0.0));
         assertThat(WorldJson.toTree(ctx.draws.get(0).draw())).isEqualTo(TestArea.tree("""
                 {"dist":"gaussian","mean":2.0,"sd":0.5,"truncate":{"min":0.5,"max":4.0},"value":2.5}"""));
     }
@@ -70,7 +76,9 @@ class DamageTest {
     void damageNeverTakesHpBelowZero() {
         FakeContext ctx = ctx(Map.of(PILLAR, TestArea.pillar().withHp(1.0)), new ScriptedRandom().normal(3.0));
         Damage.INSTANCE.run(new Damage.Params(PILLAR, FROM, 2.0, 0.5, 0.5, 4.0, DamageTypes.BLUDGEONING), ctx);
-        assertThat(ctx.result).isEqualTo(new Damage.Result(1.0, 0.0));
+        Damage.Result result = (Damage.Result) ctx.result;
+        assertThat(result.hpAfter()).isEqualTo(0.0);
+        assertThat(result.taken()).isEqualTo(2.0 + 0.5 * 3.0);
     }
 
     @Test
@@ -89,6 +97,34 @@ class DamageTest {
         Damage.INSTANCE.run(new Damage.Params(PILLAR, FROM, 2.0, 0.5, 0.5, 4.0, DamageTypes.BLUDGEONING), ctx);
         assertThat(ctx.entities.get(PILLAR).hp()).isCloseTo(0.1, within(1e-12));
         assertThat(ctx.triggered).isEmpty();
+    }
+
+    @Test
+    void tenArmourHalvesTheBlowAndOnlyTheTypedPartOfIt() {
+        // z 0 -> 8.0, split 0.5 slashing / 0.5 bludgeoning; 10 slashing armour: divisor 2, bludgeoning has none
+        Entity armoured = ((Creature) goblin().withHp(20.0)).withNaturalProtection(new Protection(10.0, 0.0, 0.0));
+        FakeContext ctx = ctx(Map.of(GOBLIN, armoured), new ScriptedRandom().normal(0.0));
+        DamageTypes half = new DamageTypes(0.5, 0.0, 0.5);
+        Damage.INSTANCE.run(new Damage.Params(GOBLIN, FROM, 8.0, 0.5, 0.0, 100.0, half), ctx);
+        Damage.Result result = (Damage.Result) ctx.result;
+        assertThat(result.types().get("slashing").divisor()).isCloseTo(2.0, within(1e-3));
+        assertThat(result.types().get("slashing").taken()).isCloseTo(2.0, within(1e-3));
+        assertThat(result.types().get("bludgeoning").taken()).isEqualTo(4.0);
+        assertThat(result.taken()).isCloseTo(6.0, within(1e-3));
+        assertThat(ctx.entities.get(GOBLIN).hp()).isCloseTo(14.0, within(1e-3));
+        assertThat(ctx.draws).hasSize(1);
+    }
+
+    @Test
+    void naturalAndWornArmourAddAndNeverStopTheDamage() {
+        Entity armoured = ((Creature) goblin().withHp(20.0)).withNaturalProtection(new Protection(0.0, 400.0, 0.0))
+                .withWornProtection(new Protection(0.0, 600.0, 0.0));
+        FakeContext ctx = ctx(Map.of(GOBLIN, armoured), new ScriptedRandom().normal(0.0));
+        Damage.INSTANCE.run(new Damage.Params(GOBLIN, FROM, 8.0, 0.5, 0.0, 100.0, DamageTypes.PIERCING), ctx);
+        Damage.Part piercing = ((Damage.Result) ctx.result).types().get("piercing");
+        assertThat(piercing.armour()).isEqualTo(1000.0);
+        assertThat(piercing.taken()).isBetween(0.0, 8.0 / 4.0);
+        assertThat(ctx.entities.get(GOBLIN).hp()).isLessThan(20.0);
     }
 
     @Test

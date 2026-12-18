@@ -43,7 +43,12 @@ Decided with the human after a survey of MMOs, tabletop games and roguelikes (#2
   `strikeTime` keys are gone. `wielding` also carries the item's mass, which `strike`'s duration needs and the action
   has no way to look up. Weapon values are drawn around the prototype's when an item or a mob is made (unlogged: replays
   diverge from before). A thrown item's damage is the server's (`THROWN_DAMAGE` × √kg × the strength factor), not a
-  param of the intent; `damage` carries the hit's types, which armour will read (#1482).
+  param of the intent; `damage` carries the hit's types, which armour reads (#1482).
+- **Armour is derived, mitigation deterministic (#1482).** A creature's armour of a type is `naturalProtection` plus
+  `wornProtection`, the engine-derived sum of its equipped items' `protection × coverage` (kept in step like `wielding`,
+  so `damage` reads the one creature, not its items). Each typed part of a hit is divided by `1 + soft(armour,
+  5.82)`; no draw is added, but item and mob generation draw more (a piece's protection, a species' natural armour,
+  unlogged), so replays diverge from before.
 
 ## 2026-12-09: equipment is drawn from what a creature wears (#512)
 A creature stores `wearing`, the prototypes of its equipped items, which the engine keeps in step with its

@@ -4,6 +4,7 @@ import com.pessimisticit.scarcity.world.model.Attributes;
 import com.pessimisticit.scarcity.world.model.BloodColor;
 import com.pessimisticit.scarcity.world.model.Body;
 import com.pessimisticit.scarcity.world.model.DamageTypes;
+import com.pessimisticit.scarcity.world.model.Protection;
 import java.util.Map;
 
 /** The wild boar: a {@link Ungulate} of the {@link Beast}. */
@@ -28,7 +29,8 @@ public final class WildBoar extends Ungulate implements Beast {
         return made(new WildBoar(), new Profile(90_000.0, 1.4, 8.0, 0.4, 10.0,
                 new Attributes(2.2, 4.0, 4.0, 1.0),
                 FIGHTER, new Body(true), BloodColor.RED,
-                natural(2.4, new DamageTypes(0.3, 0.7, 0.0), 0.3, 1.0)));
+                natural(2.4, new DamageTypes(0.3, 0.7, 0.0), 0.3, 1.0)),
+                new Protection(2.0, 1.5, 1.5));
     }
 
     @Override

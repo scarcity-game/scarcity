@@ -245,7 +245,9 @@ public final class Levels {
         Entity up = varied(Stairs.up("stairs up").withPosition(layout.up()), rng);
         Entity down = varied(Stairs.down("stairs down").withPosition(layout.down()), rng);
         mouse = mouse.withAttributes(mouse.attributes().vary(rng));
-        mouse = mouse instanceof Creature creature ? creature.withNaturalWeaponVaried(rng) : mouse;
+        if (mouse instanceof Creature creature) {
+            mouse = creature.withNaturalWeaponVaried(rng).withNaturalProtectionVaried(rng);
+        }
         return new Level(depth, shape.width(), shape.height(), shape.cellSide(), material,
                 layout.walls(material, Materials.get(Materials.BEDROCK)),
                 layout.cells(), layout.up(), up, down, mouse,

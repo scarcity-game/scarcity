@@ -9,8 +9,10 @@ import com.pessimisticit.scarcity.world.model.Appearance;
 import com.pessimisticit.scarcity.world.model.Creature;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Item;
+import com.pessimisticit.scarcity.world.model.ItemPrototypes;
 import com.pessimisticit.scarcity.world.model.ItemTemplate;
 import com.pessimisticit.scarcity.world.model.Position;
+import com.pessimisticit.scarcity.world.model.Protection;
 import com.pessimisticit.scarcity.world.model.Stash;
 import com.pessimisticit.scarcity.world.model.Wielding;
 import com.pessimisticit.scarcity.world.model.rules.Catalogue;
@@ -53,6 +55,22 @@ class ItemsEngineTest {
     private static Map.Entry<String, Item> only(Map<String, Item> items) {
         assertThat(items).hasSize(1);
         return items.entrySet().iterator().next();
+    }
+
+    @Test
+    void whatACreatureWearsIsItsWornArmourUntilItTakesItOff() {
+        String armour = "item:00000000-0000-4000-8000-0000000000c5";
+        Store store = store().putItem(STASH, armour, new ItemTemplate("leather-armour").of(6500.0));
+        act(store, "pick-up", "item", armour);
+        String carried = store.itemsIn(ORBITER).keySet().iterator().next();
+        assertThat(((Creature) store.state(ORBITER)).wornProtection()).as("carried, not worn").isNull();
+
+        act(store, "equip", "item", carried);
+        Protection leather = ItemPrototypes.get("leather-armour").armour().worn();
+        assertThat(((Creature) store.state(ORBITER)).wornProtection()).isEqualTo(leather);
+
+        act(store, "unequip", "item", carried);
+        assertThat(((Creature) store.state(ORBITER)).wornProtection()).isNull();
     }
 
     @Test

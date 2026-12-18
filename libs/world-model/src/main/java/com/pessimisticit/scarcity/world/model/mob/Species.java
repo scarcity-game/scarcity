@@ -8,6 +8,7 @@ import com.pessimisticit.scarcity.world.model.Creature;
 import com.pessimisticit.scarcity.world.model.DamageTypes;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Mob;
+import com.pessimisticit.scarcity.world.model.Protection;
 import com.pessimisticit.scarcity.world.model.Weapon;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -63,6 +64,11 @@ public abstract class Species extends Mob implements FactionMember {
                 .withActions(profile.actions());
         return (Species) ((Creature) entity).withBody(profile.body()).withBloodColor(profile.bloodColor())
                 .withNaturalWeapon(profile.naturalWeapon());
+    }
+
+    /** {@code blank} made as {@link #made(Species, Profile)} does, with the natural armour {@code protection}. */
+    protected static Species made(Species blank, Profile profile, Protection protection) {
+        return (Species) ((Creature) made(blank, profile)).withNaturalProtection(protection);
     }
 
     /** An unarmed weapon of {@code types}: accuracy 1, the rest as given. */

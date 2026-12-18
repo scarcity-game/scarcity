@@ -76,7 +76,10 @@ class LogEntryTest {
                 {"category":"game","type":"damage","level":5,
                  "loggedEffect":{"type":"damage","params":{"target":"%s","from":{"x":8.0,"y":4.0},"mean":%s,"sd":%s,"min":0.0,"max":%s,
                  "damageTypes":{"slashing":0.0,"piercing":0.0,"bludgeoning":1.0}}},
-                 "result":{"hpBefore":100.0,"hpAfter":%s},
+                 "result":{"hpBefore":100.0,"hpAfter":%s,"taken":%s,"types":{
+                   "slashing":{"damage":0.0,"armour":0.0,"divisor":1.0,"taken":0.0},
+                   "piercing":{"damage":0.0,"armour":0.0,"divisor":1.0,"taken":0.0},
+                   "bludgeoning":{"damage":%s,"armour":0.0,"divisor":1.0,"taken":%s}}},
                  "draws":[{"for":"damage","dist":"gaussian","mean":%s,"sd":%s,"truncate":{"min":0.0,"max":%s},
                            "value":%s}],
                  "changes":[{"id":"%s","type":"entity","op":"changed","version":2,
@@ -84,7 +87,7 @@ class LogEntryTest {
                                       "position":{"x":5.0,"y":4.0},"radius":0.5,
                                       "appearance":{"category":"pillar","colours":{"body":"#857d72","accent":"#a69d8f","detail":"#5e574e","outline":"#231d17"},"overlays":[],"equipment":[]},
                                       "hp":%s,"overlap":false,"damageable":true}}]}""".formatted(PILLAR, MEAN, SD, Double.MAX_VALUE, 100.0 - DAMAGE,
-                MEAN, SD, Double.MAX_VALUE, DAMAGE, PILLAR, PILLAR, 100.0 - DAMAGE)));
+                DAMAGE, DAMAGE, DAMAGE, MEAN, SD, Double.MAX_VALUE, DAMAGE, PILLAR, PILLAR, 100.0 - DAMAGE)));
         LogEntry throwStart = advanceResult.log().get(1);
         assertThat(throwStart.bodyJson().get("actionInProgress").get("seq").asLong()).isEqualTo(21);
         assertThat(throwStart.bodyJson().has("result")).isFalse();

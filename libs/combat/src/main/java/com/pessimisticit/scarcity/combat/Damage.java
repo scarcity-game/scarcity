@@ -3,11 +3,13 @@ package com.pessimisticit.scarcity.combat;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.pessimisticit.scarcity.world.model.Check;
 import com.pessimisticit.scarcity.world.model.Creature;
+import com.pessimisticit.scarcity.world.model.DamageType;
 import com.pessimisticit.scarcity.world.model.DamageTypes;
 import com.pessimisticit.scarcity.world.model.Draw;
 import com.pessimisticit.scarcity.world.model.Draws;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Position;
+import com.pessimisticit.scarcity.world.model.Protection;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
 import com.pessimisticit.scarcity.world.model.rules.Bleed;
 import com.pessimisticit.scarcity.world.model.rules.Die;
@@ -15,17 +17,25 @@ import com.pessimisticit.scarcity.world.model.rules.Effect;
 import com.pessimisticit.scarcity.world.model.rules.EffectContext;
 import com.pessimisticit.scarcity.world.model.rules.LogTag;
 import com.pessimisticit.scarcity.world.model.rules.MessageType;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 /**
  * {@code damage}: lowers the target's {@code hp} by a gaussian draw
- * truncated to [{@code min}, {@code max}), not below 0. A target left at 0
+ * truncated to [{@code min}, {@code max}), mitigated by its armour, not below 0. The draw is split by
+ * {@code damageTypes}, and each typed part is divided by {@code 1 + soft(armour of that type, ARMOUR_K)}, the
+ * target's {@link Creature#protection()} (natural armour plus what it wears; none for a target that is no creature):
+ * no new draw, no cap, and damage never reaches 0 unless the draw was 0. A target left at 0
  * is dead: the effect triggers {@code die} of it, in the same advance, which leaves its corpse.
  * {@code from} is where the blow came from (the striker, the line attack's start): a creature with a
  * {@code bloodColor} that lost hp first triggers {@code bleed}, with the fraction of its hp it lost.
- * {@code damageTypes} is how the blow splits by type; nothing mitigates by it yet (#1482). A target that is gone or
- * has no {@code hp} is skipped, with no draw.
+ * {@code damageTypes} is how the blow splits by type. A target that is gone or has no {@code hp} is skipped, with
+ * no draw.
  */
 public final class Damage implements Effect<Damage.Params> {
+
+    /** The {@code k} of armour's {@link Soft} curve: 10 armour halves a blow's damage, 100 removes about 74%. */
+    public static final double ARMOUR_K = 5.82;
 
     public static final Damage INSTANCE = new Damage(Bleed.INSTANCE, Die.INSTANCE);
 
@@ -57,8 +67,19 @@ public final class Damage implements Effect<Damage.Params> {
         }
     }
 
-    /** The result when the target's hp changed. */
-    public record Result(double hpBefore, double hpAfter) {
+    /**
+     * What one damage type of the blow came to: the {@code damage} drawn of it, the target's {@code armour} against
+     * it, the {@code divisor} ({@code 1 + soft(armour, ARMOUR_K)}) and the damage {@code taken}
+     * ({@code damage / divisor}).
+     */
+    public record Part(double damage, double armour, double divisor, double taken) {
+    }
+
+    /**
+     * The result when the target's hp changed: {@code taken} is the hp lost in all, the sum of the {@code types}'
+     * parts (by {@link DamageType#key()}), and it is lost unless that leaves less than 0.
+     */
+    public record Result(double hpBefore, double hpAfter, double taken, Map<String, Part> types) {
     }
 
     /** The result when there was nothing to damage. */
@@ -80,6 +101,18 @@ public final class Damage implements Effect<Damage.Params> {
         return MessageType.DAMAGE.involving(areaView, params.target(), source);
     }
 
+    /** The drawn {@code damage} split by {@code damageTypes} and divided by {@code armour} of each type. */
+    private static Map<String, Part> mitigated(double damage, DamageTypes damageTypes, Protection armour) {
+        Map<String, Part> types = new LinkedHashMap<>();
+        for (DamageType type : DamageType.values()) {
+            double part = damage * damageTypes.of(type);
+            double typeArmour = armour.of(type);
+            double divisor = 1.0 + Soft.of(typeArmour, ARMOUR_K);
+            types.put(type.key(), new Part(part, typeArmour, divisor, part / divisor));
+        }
+        return types;
+    }
+
     @Override
     public void run(Params params, EffectContext ctx) {
         Entity target = ctx.exists(params.target()) ? ctx.peek(params.target()) : null;
@@ -90,9 +123,12 @@ public final class Damage implements Effect<Damage.Params> {
         Draw.Gaussian draw = ctx.draw("damage", Draws.truncatedGaussian(
                 ctx.random(), params.mean(), params.sd(), params.min(), params.max()));
         double before = target.hp();
-        double after = Math.max(0.0, before - draw.value());
+        Protection armour = target instanceof Creature creature ? creature.protection() : Protection.NONE;
+        Map<String, Part> types = mitigated(draw.value(), params.damageTypes(), armour);
+        double taken = types.values().stream().mapToDouble(Part::taken).sum();
+        double after = Math.max(0.0, before - taken);
         ctx.update(params.target(), entity -> entity.withHp(after));
-        ctx.result(new Result(before, after));
+        ctx.result(new Result(before, after, taken, types));
         if (after < before && target instanceof Creature creature && creature.bloodColor().isPresent()) {
             ctx.trigger(bleed.call(new Bleed.Params(params.target(), params.from(), (before - after) / before)));
         }

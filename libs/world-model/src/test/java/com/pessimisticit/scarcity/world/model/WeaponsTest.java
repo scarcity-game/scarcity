@@ -2,6 +2,7 @@ package com.pessimisticit.scarcity.world.model;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.within;
 
 import com.pessimisticit.scarcity.world.model.mob.Mobs;
 import com.pessimisticit.scarcity.world.model.rules.Kit;
@@ -49,8 +50,36 @@ class WeaponsTest {
         assertThat(varied.weapon().skill()).isEqualTo("swords");
         assertThat(varied.weapon().damageTypes()).isEqualTo(sword.weapon().damageTypes());
         assertThat(varied.weapon().damage()).isBetween(sword.weapon().damage() * 0.7, sword.weapon().damage() * 1.3);
-        Item buckler = ItemPrototypes.get("buckler");
-        assertThat(buckler.varied(new SplittableRandom(7))).isSameAs(buckler);
+        Item collar = ItemPrototypes.get("spiked-collar");
+        assertThat(collar.varied(new SplittableRandom(7))).isSameAs(collar);
+    }
+
+    @Test
+    void anItemsArmourIsVariedAroundThePrototypesAndACoverageStays() {
+        Item armour = ItemPrototypes.get("leather-armour");
+        Item varied = armour.varied(new SplittableRandom(7));
+        assertThat(varied.armour().coverage()).isEqualTo(armour.armour().coverage());
+        assertThat(varied.armour().protection()).isNotEqualTo(armour.armour().protection());
+        assertThat(varied.armour().protection().bludgeoning())
+                .isBetween(armour.armour().protection().bludgeoning() * 0.7,
+                        armour.armour().protection().bludgeoning() * 1.3);
+    }
+
+    @Test
+    void armourAgainstATypeIsNaturalPlusWhatIsWornTimesCoverage() {
+        Creature ogre = (Creature) Prototypes.get("young-ogre");
+        Armour cap = ItemPrototypes.get("leather-cap").armour();
+        assertThat(ogre.protection()).isEqualTo(ogre.naturalProtection());
+        Creature capped = ogre.withWornProtection(cap.worn());
+        assertThat(capped.protection().slashing())
+                .isCloseTo(ogre.naturalProtection().slashing() + cap.protection().slashing() * cap.coverage(),
+                        within(1e-12));
+        assertThat(((Creature) Prototypes.get("goblin")).protection()).isEqualTo(Protection.NONE);
+        Creature read = (Creature) WorldJson.fromJson(WorldJson.toJson(capped), Entity.class);
+        assertThat(read.naturalProtection()).isEqualTo(ogre.naturalProtection());
+        assertThat(read.wornProtection()).isEqualTo(cap.worn());
+        assertThat(WorldJson.toTree(capped).has("naturalProtection")).isTrue();
+        assertThat(WorldJson.toTree(capped).has("wornProtection")).isTrue();
     }
 
     @Test

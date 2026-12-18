@@ -17,7 +17,10 @@ import java.util.random.RandomGenerator;
  * the engine keeps it in step with its items, absent when it wears nothing. {@code naturalWeapon} is what it strikes
  * with bare-handed (fists, a bite, claws), from its prototype and varied when it is made; {@code wielding} is its
  * equipped main-hand item's weapon, which the engine keeps in step with its items, absent when it wields none
- * (docs/resources.md, "Weapons").
+ * (docs/resources.md, "Weapons"). {@code naturalProtection} is its hide, scales or chitin per damage type, from its
+ * prototype and varied when it is made; {@code wornProtection} is what its equipped items add
+ * ({@code protection × coverage}, summed), which the engine keeps in step like {@code wielding}; with both absent it
+ * has none (docs/resources.md, "Armour").
  */
 public abstract class Creature extends Entity {
 
@@ -32,6 +35,10 @@ public abstract class Creature extends Entity {
     private Weapon naturalWeapon;
 
     private Wielding wielding;
+
+    private Protection naturalProtection;
+
+    private Protection wornProtection;
 
     /** For Jackson. */
     protected Creature() {
@@ -106,6 +113,41 @@ public abstract class Creature extends Entity {
     /** The same creature with its natural weapon varied about its own ({@link Weapon#vary}, unlogged). */
     public final Creature withNaturalWeaponVaried(RandomGenerator rng) {
         return naturalWeapon == null ? this : withNaturalWeapon(naturalWeapon.vary(rng));
+    }
+
+    /** Its hide, scales or chitin; null when it has none. */
+    public Protection naturalProtection() {
+        return naturalProtection;
+    }
+
+    /** The same creature with this natural armour; null drops it. */
+    public final Creature withNaturalProtection(Protection newNaturalProtection) {
+        Creature copy = copy();
+        copy.naturalProtection = newNaturalProtection;
+        return copy;
+    }
+
+    /** The same creature with its natural armour varied about its own ({@link Protection#vary}, unlogged). */
+    public final Creature withNaturalProtectionVaried(RandomGenerator rng) {
+        return naturalProtection == null ? this : withNaturalProtection(naturalProtection.vary(rng));
+    }
+
+    /** What its equipped items add to its armour; null when they add none. */
+    public Protection wornProtection() {
+        return wornProtection;
+    }
+
+    /** The same creature with this worn armour; null: none. */
+    public final Creature withWornProtection(Protection newWornProtection) {
+        Creature copy = copy();
+        copy.wornProtection = newWornProtection;
+        return copy;
+    }
+
+    /** Its armour against each damage type: its natural armour plus what it wears; {@link Protection#NONE} if none. */
+    public Protection protection() {
+        Protection natural = naturalProtection == null ? Protection.NONE : naturalProtection;
+        return wornProtection == null ? natural : natural.plus(wornProtection);
     }
 
     /** The weapon in its main hand, with its mass; null when it wields none. */

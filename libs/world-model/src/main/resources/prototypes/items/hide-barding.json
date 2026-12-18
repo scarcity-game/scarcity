@@ -1,1 +1,1 @@
-{"resourceKind":"item","prototype":"hide-barding","name":"hide barding","measure":"unique","mass":9000.0,"slots":["barding"]}
+{"resourceKind":"item","prototype":"hide-barding","name":"hide barding","measure":"unique","mass":9000.0,"slots":["barding"],"armour":{"protection":{"slashing":3.0,"piercing":2.0,"bludgeoning":3.5},"coverage":0.6}}
