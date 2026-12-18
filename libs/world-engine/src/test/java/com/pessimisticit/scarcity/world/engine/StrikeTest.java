@@ -37,14 +37,14 @@ class StrikeTest {
     private static final Controller BRAWLER = new Controller.Service("brawler");
     private static final Catalogue CATALOGUE = Combat.standard();
 
-    /** A striker of radius 0.3 at the origin: level 2, strength 4. */
+    /** A striker of radius 0.3 at the origin: strength 4, dexterity 1. */
     private static Entity striker() {
         return Prototypes.get("mouse").withName("goblin").withRadius(0.3).withPosition(new Position(0.0, 0.0))
                 .withAttributes(new Attributes(2.0, 4.0, 1.0, 1.0)).withActions(List.of("strike", "wait"))
                 .withController(BRAWLER).withId(STRIKER).withVersion(1);
     }
 
-    /** A target of radius 0.2 with its centre at {@code x} on the x axis: level 1.5, {@code hp}, no blood. */
+    /** A target of radius 0.2 with its centre at {@code x} on the x axis: dexterity 1, {@code hp}, no blood. */
     private static Entity target(double x, double hp) {
         return ((Creature) bleeding(x, hp)).withBloodColor(null);
     }
@@ -105,13 +105,22 @@ class StrikeTest {
                 .isInstanceOf(IntentRejected.class).hasMessageContaining("no entity");
     }
 
+    /** Both have dexterity 1; the target's radius 0.2 makes it √1.25 harder to hit; it wears nothing and can move. */
+    private static final MeleeAttack.Accuracy ACCURACY = new MeleeAttack.Accuracy(1.0, 1 + Math.log1p(0.2),
+            1 + Math.log1p(0.2));
+    private static final MeleeAttack.Evasion EVASION = new MeleeAttack.Evasion(Math.sqrt(1.25), 1 + Math.log1p(0.2),
+            1.0, 1.0, Math.sqrt(1.25) * (1 + Math.log1p(0.2)));
+    /** ln(accuracy / evasion): about -0.112, so a hit needs the draw a little above its mean. */
+    private static final double HIT_MEAN = Math.log(ACCURACY.value() / EVASION.value());
+
     @Test
     void aHitDrawsDamageAroundStrengthAndLogsBothDraws() {
-        // hit: 2.0 + 1.0 * 0.5 = 2.5 > 1.5; damage: 4.0 + 0.4 * 1.0 = 4.4
+        // hit: -0.112 + 0.7 * 0.5 = 0.238 > 0; damage: 4.0 + 0.4 * 1.0 = 4.4
         AdvanceResult result = strike(striker(), target(0.5, 10.0), new ScriptedRandom().normal(0.5, 1.0));
         EffectEntry attack = effect(result, "melee-attack").orElseThrow();
-        assertThat(attack.draws()).containsExactly(new LoggedDraw("hit", new Draw.Gaussian(2.0, 1.0, null, 2.5)));
-        assertThat(attack.result()).isEqualTo(WorldJson.toTree(new MeleeAttack.Result(1.5, true)));
+        assertThat(attack.draws()).containsExactly(new LoggedDraw("hit",
+                new Draw.Gaussian(HIT_MEAN, MeleeAttack.HIT_SD, null, HIT_MEAN + MeleeAttack.HIT_SD * 0.5)));
+        assertThat(attack.result()).isEqualTo(WorldJson.toTree(new MeleeAttack.Result(ACCURACY, EVASION, true)));
         EffectEntry damage = effect(result, "damage").orElseThrow();
         assertThat(damage.cause()).isEqualTo(attack.seq());
         assertThat(damage.draws()).containsExactly(new LoggedDraw("damage",
@@ -122,7 +131,7 @@ class StrikeTest {
 
     @Test
     void aStrikeIsLevel5BetweenMobsAnd7AtAUsersEntityAndAKillIsADeath() {
-        // hit: 2.5 > 1.5; damage 4.4 of 10 hp, then 4.4 of 3 hp: dead, and the corpse's wait
+        // hit: 0.238 > 0; damage 4.4 of 10 hp, then 4.4 of 3 hp: dead, and the corpse's wait
         AdvanceResult mobs = strike(striker(), target(0.5, 10.0), new ScriptedRandom().normal(0.5, 1.0));
         assertThat(strikeStart(mobs).logTag()).isEqualTo(new LogTag(MessageType.ATTACK, 5));
         assertThat(effect(mobs, "melee-attack").orElseThrow().logTag()).isEqualTo(new LogTag(MessageType.ATTACK, 5));
@@ -138,10 +147,10 @@ class StrikeTest {
 
     @Test
     void aMissDrawsNoDamage() {
-        // hit: 2.0 - 0.5 = 1.5, not higher than the target's 1.5
+        // hit: -0.112 - 0.7 * 0.5 = -0.462, not above 0
         AdvanceResult result = strike(striker(), target(0.5, 10.0), new ScriptedRandom().normal(-0.5));
         assertThat(effect(result, "melee-attack").orElseThrow().result())
-                .isEqualTo(WorldJson.toTree(new MeleeAttack.Result(1.5, false)));
+                .isEqualTo(WorldJson.toTree(new MeleeAttack.Result(ACCURACY, EVASION, false)));
         assertThat(effect(result, "damage")).isEmpty();
         assertThat(((Entity) result.write(TARGET).orElseThrow().resource()).foes()).as("a miss makes a foe too")
                 .containsExactly(STRIKER);
