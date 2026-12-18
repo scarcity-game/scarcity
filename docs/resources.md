@@ -444,8 +444,11 @@ no games (`world.seed.enabled: false`, #581): users make them all.
 **The arena** (#449, #455; `libs/world-seed` `ArenaGame`) is one room of
 hexagonal `cell`s, a regular 12-gon of circumradius 20 m (about 39 m across)
 standing on a side in the square box from (0, 0) it fills, its middle at
-the box's, area time 0. The cells are as wide as the biggest arena mob needs
-(`cellSize` of its radius: 3.2 m for the ancient dragon's 1.2 m, so about 0.7 of the room is floor); every one is floor but
+the box's, area time 0. The cells are as wide as the biggest creature in the
+arena's **creature set** needs (#1519: the prototypes of its dens, taken before the room is made). Spawned radii are varied
+(`Draws.vary`, sd 5%), so the set plans for the largest prototype radius times 1.15 (three sd), and the cell side is
+`cellSize` of that, never under 0.8 m, the side for small creatures (3.68 m with an ancient dragon's 1.2 m,
+0.8 m with goblins only); every one is floor but
 the ring on the outline's edge, whose walls are bedrock (`world-gen`'s `open`
 generator; the hexagons' origin is drawn, `hexagons.origin.*`, as in a dive
 level). `options.dens` lists at least one of the

@@ -2,7 +2,6 @@ package com.pessimisticit.scarcity.world.seed;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.pessimisticit.scarcity.world.gen.Chance;
-import com.pessimisticit.scarcity.world.gen.WorldGen;
 import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.Behaviour;
 import com.pessimisticit.scarcity.world.model.Cell;
@@ -69,25 +68,12 @@ public final class ArenaGame {
     /** The room's middle: the box's. */
     public static final Position MIDDLE = new Position(INRADIUS, INRADIUS);
 
-    /** The biggest arena mob's radius (the spectator is smaller): every cell is wide enough for it. */
-    public static final double PASSER_RADIUS = MOBS.stream().mapToDouble(mob -> Prototypes.get(mob).radius()).max()
-            .orElseThrow();
-
-    /** The cell side, the least a passer of {@link #PASSER_RADIUS} fits ({@link WorldGen#cellSize}). */
-    public static final double CELL_SIDE = WorldGen.cellSize(PASSER_RADIUS);
-
     /** At most this many dens of one prototype. */
     public static final int MAX_DENS_PER_MOB = 4;
 
     /** A den's centre keeps this far from the walls, and this far from another den's and the spectator's. */
     public static final double DEN_MARGIN = 1.5;
     public static final double DEN_SPACING = 4.0;
-
-    /**
-     * How far a den's centre may be from the middle: the outline's inradius less two cells (the ring of
-     * wall cells inside it, and any part of one) and {@link #DEN_MARGIN}.
-     */
-    public static final double DEN_REACH = INRADIUS - 2 * CELL_SIDE - DEN_MARGIN;
 
     /** Spots tried per den before the arena is given up (it never is in {@code ArenaGameTest}'s sweep). */
     public static final int DEN_ATTEMPTS = 100;
@@ -150,6 +136,19 @@ public final class ArenaGame {
         }
     }
 
+    /** The arena's creature set: the prototypes of the {@code options}' dens (the spectator is smaller than the least cell allows). */
+    public static CreatureSet creatures(Options options) {
+        return CreatureSet.of(options.dens().stream().map(DenCount::prototype).toList());
+    }
+
+    /**
+     * How far a den's centre may be from the middle: the outline's inradius less two cells of side
+     * {@code cellSide} (the ring of wall cells inside it, and any part of one) and {@link #DEN_MARGIN}.
+     */
+    static double denReach(double cellSide) {
+        return INRADIUS - 2 * cellSide - DEN_MARGIN;
+    }
+
     /**
      * An arena with {@code options}, made and watched by {@code owner}. {@code rng} draws the room's
      * cells (the hexagons' origin, and the cells' ids), the game's seed ({@code build} the server's git sha),
@@ -159,10 +158,11 @@ public final class ArenaGame {
      */
     public static Arena make(Options options, Owner owner, RandomGenerator rng, String build) {
         Controller watcher = new Controller.User(owner.sub());
-        ArenaRoom room = ArenaRoom.make(rng);
+        CreatureSet creatures = creatures(options);
+        ArenaRoom room = ArenaRoom.make(creatures, rng);
         Chance chance = new Chance(rng);
         Position middle = MIDDLE;
-        List<Entity> dens = dens(options, chance, rng);
+        List<Entity> dens = dens(options, denReach(creatures.cellSide()), chance, rng);
         String spectatorId = Ids.newId(ResourceKind.ENTITY, rng);
         Entity spectator = TestArea.load(SPECTATOR).withPosition(middle).withController(watcher).withId(spectatorId);
         Game game = new Game("Arena", GameSeed.draw(rng, build)).withFactions(factions(options)).withOwner(owner);
@@ -171,19 +171,19 @@ public final class ArenaGame {
                 .toList();
         return new Arena(game.withId(Ids.newId(ResourceKind.GAME, rng)),
                 area.withId(Ids.newId(ResourceKind.AREA, rng)), spectator, dens, walls, room.cells(),
-                ArenaRack.make(rng), generation(options));
+                ArenaRack.make(rng), generation(options, creatures));
     }
 
     /**
-     * The dens of {@code options}, each at a spot drawn from {@code chance} ({@link #spot}) apart from the
-     * middle's and the others', with an id from {@code rng}.
+     * The dens of {@code options}, each at a spot within {@code reach} of the middle drawn from {@code chance}
+     * ({@link #spot}) apart from the middle's and the others', with an id from {@code rng}.
      */
-    static List<Entity> dens(Options options, Chance chance, RandomGenerator rng) {
+    static List<Entity> dens(Options options, double reach, Chance chance, RandomGenerator rng) {
         List<Entity> dens = new ArrayList<>();
         List<Position> taken = new ArrayList<>(List.of(MIDDLE));
         for (DenCount count : options.dens()) {
             for (int i = 0; i < count.count(); i++) {
-                Position spot = spot(chance, dens.size(), taken);
+                Position spot = spot(chance, dens.size(), reach, taken);
                 taken.add(spot);
                 dens.add(den(count.prototype(), spot).withId(Ids.newId(ResourceKind.ENTITY, rng)));
             }
@@ -209,15 +209,15 @@ public final class ArenaGame {
     }
 
     /**
-     * A spot within {@link #DEN_REACH} of the middle and at least {@link #DEN_SPACING} from every taken
+     * A spot within {@code reach} of the middle and at least {@link #DEN_SPACING} from every taken
      * one, tried uniformly in the square round that circle.
      */
-    private static Position spot(Chance chance, int index, List<Position> taken) {
+    private static Position spot(Chance chance, int index, double reach, List<Position> taken) {
         for (int attempt = 0; attempt < DEN_ATTEMPTS; attempt++) {
-            double x = chance.uniform(MIDDLE.x() - DEN_REACH, MIDDLE.x() + DEN_REACH);
-            double y = chance.uniform(MIDDLE.y() - DEN_REACH, MIDDLE.y() + DEN_REACH);
+            double x = chance.uniform(MIDDLE.x() - reach, MIDDLE.x() + reach);
+            double y = chance.uniform(MIDDLE.y() - reach, MIDDLE.y() + reach);
             Position spot = new Position(x, y);
-            boolean inside = Math.hypot(MIDDLE.x() - x, MIDDLE.y() - y) <= DEN_REACH;
+            boolean inside = Math.hypot(MIDDLE.x() - x, MIDDLE.y() - y) <= reach;
             if (inside && taken.stream().allMatch(placed -> Math.hypot(placed.x() - x, placed.y() - y) >= DEN_SPACING)) {
                 return spot;
             }
@@ -225,18 +225,18 @@ public final class ArenaGame {
         throw new IllegalStateException("den " + index + ": no spot in " + DEN_ATTEMPTS + " tries");
     }
 
-    private static Map<String, Object> generation(Options options) {
+    private static Map<String, Object> generation(Options options, CreatureSet creatures) {
         Map<String, Object> room = new LinkedHashMap<>();
         room.put("shape", "regular");
         room.put("sides", SIDES);
         room.put("radius", RADIUS);
         room.put("middle", MIDDLE);
-        room.put("cellSide", CELL_SIDE);
+        room.put("cellSide", creatures.cellSide());
         Map<String, Object> generation = new LinkedHashMap<>();
         generation.put("profile", PROFILE);
         generation.put("options", Map.of("dens", options.dens()));
         generation.put("room", room);
-        ArenaRoom.describe(generation);
+        ArenaRoom.describe(generation, creatures);
         return generation;
     }
 }
