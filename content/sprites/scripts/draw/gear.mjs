@@ -1,4 +1,4 @@
-// Draws the combat gear overlays and the quality marks into overlays.svg, and their `overlays` and `qualities`
+// Draws the combat gear overlays (the hands, legs and boots, the weapon families) and the quality marks into overlays.svg, and their `overlays` and `qualities`
 // entries in sprites.json: `node scripts/draw/gear.mjs`. The older overlays (dagger, short-sword, great-club,
 // buckler, leather-cap, leather-armour, cloak, lantern, hood, chevrons) are not drawn here; this only adds their
 // `mark`. Each symbol is replaced when it exists, so a redraw changes only these.
@@ -9,7 +9,9 @@
 // turns with the overlay.
 //   hands  on hand.main and hand.off, at the hand, the forearm pointing right (rest 0 degrees);
 //   legs   on leg.main and leg.off, at the ankle, the shin pointing down (rest 90 degrees), the leg above it;
-//   boots  on foot.main and foot.off, at the ankle, upright, the toe to the right.
+//   boots  on foot.main and foot.off, at the ankle, upright, the toe to the right;
+//   weapons on hand.main, the grip at the hand and the weapon pointing right along the forearm (rest 0 degrees):
+//          `body` is the head (metal), `detail` the haft (wood), `accent` a binding, ferrule or chain.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { root } from '../lib.mjs';
@@ -68,6 +70,67 @@ const GEAR = {
   },
 };
 
+const WEAPON = { anchor: 'hand.main', at: [0, 0, 0] };
+/** A haft from `x1` to `x2`, 2.8 thick. */
+const haft = (x1, x2, fill) => rect(x1, -1.4, x2 - x1, 2.8, fill);
+const BODY = slot('body', '#9a9ea6');
+const ACCENT = slot('accent', '#6a4a2e');
+const WOOD = slot('detail', '#7a5a34');
+/** A star of `points` spikes about (cx, cy), alternating radius `outer` and `inner`: a spiked ball. */
+const star = (cx, cy, points, outer, inner) => Array.from({ length: points * 2 }, (_, i) => {
+  const a = (Math.PI * i) / points;
+  const r = i % 2 ? inner : outer;
+  return `${Math.round((cx + Math.cos(a) * r) * 10) / 10},${Math.round((cy + Math.sin(a) * r) * 10) / 10}`;
+}).join(' ');
+
+/** The weapon families: each its own silhouette, so a creature's weapon reads at 32 px. */
+const WEAPONS = {
+  // An axe: a haft and one crescent blade on top.
+  axe: { ...WEAPON, mark: [9.6, -3.2],
+    svg: () => haft(-2.5, 9.5, WOOD) + poly('6.2,-1.4 7.6,-6 12.6,-7 12,-2.4 9.8,-1.4', BODY) + rect(4.4, -1.8, 1.2, 3.6, ACCENT) },
+  // A great axe: a long haft and a broad blade each side.
+  'great-axe': { ...WEAPON, mark: [11.4, 0],
+    svg: () => haft(-3.5, 12.5, WOOD) + poly('8,-1.4 9.4,-6.4 14.4,-7.2 13.8,-1.4', BODY) + poly('8,1.4 9.4,6.4 14.4,7.2 13.8,1.4', BODY)
+      + rect(5.8, -1.8, 1.2, 3.6, ACCENT) },
+  // A spear (and a javelin): a shaft and a leaf-shaped head.
+  spear: { ...WEAPON, mark: [12.8, 0],
+    svg: () => haft(-4, 11.5, WOOD) + poly('9.8,-2.8 15.2,0 9.8,2.8', BODY) + rect(8.6, -1.9, 1.2, 3.8, ACCENT) },
+  // A glaive: a pole with a long single-edged blade curving off the end.
+  glaive: { ...WEAPON, mark: [12.2, -1.6],
+    svg: () => haft(-3.5, 11, WOOD) + poly('8.6,-1.4 9.8,-5 13.4,-5.4 15.2,-2.6 15.2,0.4 8.6,1.4', BODY) + rect(7.2, -1.8, 1.2, 3.6, ACCENT) },
+  // A halberd: a pole with an axe blade, a spike on top and a hook behind.
+  halberd: { ...WEAPON, mark: [11.4, -2.6],
+    svg: () => haft(-3.5, 13, WOOD) + poly('8,-1.4 9,-6.4 13.4,-5.6 12.4,-1.4', BODY) + poly('12,-1.8 15.2,0 12,1.8', BODY)
+      + poly('8.6,1.4 10,4.4 11.6,1.4', BODY) },
+  // A pike: a very long pole with a small head.
+  pike: { ...WEAPON, mark: [13.8, 0],
+    svg: () => haft(-5.5, 13, WOOD) + poly('11.4,-2.2 15.2,0 11.4,2.2', BODY) + rect(10.4, -1.9, 1.1, 3.8, ACCENT) },
+  // A quarterstaff: a plain pole shod with iron at each end.
+  staff: { ...WEAPON, mark: [5, 0],
+    svg: () => haft(-6, 13, WOOD) + rect(-7, -2, 2, 4, ACCENT) + rect(12, -2, 2.4, 4, ACCENT) },
+  // A mace: a haft and a flanged head.
+  mace: { ...WEAPON, mark: [10.6, 0],
+    svg: () => haft(-2.5, 8.5, WOOD) + poly('8,-3.6 10.6,-4.4 13,-3.6 13.8,0 13,3.6 10.6,4.4 8,3.6 7.2,0', BODY)
+      + rect(9.8, -1.6, 1.6, 3.2, ACCENT) },
+  // A morning star: a haft and a ball bristling with spikes.
+  'morning-star': { ...WEAPON, mark: [9.8, 0],
+    svg: () => haft(-2.5, 7, WOOD) + poly(star(9.8, 0, 6, 4.4, 2.8), BODY) + circle(9.8, 0, 1.2, ACCENT) },
+  // A warhammer: a haft and a block head.
+  hammer: { ...WEAPON, mark: [9.6, 0],
+    svg: () => haft(-2.5, 8.5, WOOD) + rect(7.2, -4.2, 5.4, 8.4, BODY) + rect(7.2, -1.3, 5.4, 2.6, ACCENT) },
+  // A maul: a long haft and a huge block head.
+  maul: { ...WEAPON, mark: [12.6, 0],
+    svg: () => haft(-3.5, 11.5, WOOD) + rect(9.6, -5.4, 5.6, 10.8, BODY) + rect(9.6, -1.5, 5.6, 3, ACCENT) },
+  // A flail: a short haft, a chain of links and a spiked ball swinging beyond.
+  flail: { ...WEAPON, mark: [11.4, 1.8],
+    svg: () => haft(-2.5, 5, WOOD) + circle(6.6, 0.6, 1.3, ACCENT) + circle(8.6, 1.3, 1.3, ACCENT)
+      + poly(star(11.4, 1.8, 6, 3.4, 2.2), BODY) },
+  // A great flail: a long haft, a longer chain and two spiked balls.
+  'great-flail': { ...WEAPON, mark: [11.6, -3],
+    svg: () => haft(-3.5, 6, WOOD) + circle(7.4, 0.6, 1.3, ACCENT) + circle(9.2, 1.6, 1.3, ACCENT)
+      + poly(star(11.2, 3.4, 6, 2.9, 1.9), BODY) + poly(star(11.6, -3, 6, 3.3, 2.1), BODY) },
+};
+
 /**
  * The quality marks: a small stud on a piece that was made well or badly, at its overlay's `mark`. Crude is a
  * rusty blot, fine a pale silver diamond, masterwork a larger golden one with a bright heart. They are too small
@@ -119,6 +182,10 @@ for (const [name, { anchor, at, mark, svg }] of Object.entries(GEAR)) {
   sheetText = withSymbol(sheetText, `overlay.${name}`, symbol(`overlay.${name}`, svg()));
   manifest.overlays[name] = { symbol: `overlay.${name}`, anchor: anchor.length === 1 ? anchor[0] : anchor, at, mark };
 }
+for (const [name, { anchor, at, mark, svg }] of Object.entries(WEAPONS)) {
+  sheetText = withSymbol(sheetText, `overlay.${name}`, symbol(`overlay.${name}`, svg()));
+  manifest.overlays[name] = { symbol: `overlay.${name}`, anchor, at, mark };
+}
 for (const [name, mark] of Object.entries(MARKS)) manifest.overlays[name] = { ...manifest.overlays[name], mark };
 manifest.qualities = {};
 for (const [quality, { colours, svg }] of Object.entries(QUALITIES)) {
@@ -127,4 +194,4 @@ for (const [quality, { colours, svg }] of Object.entries(QUALITIES)) {
 }
 writeFileSync(sheetPath, sheetText);
 writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
-console.log(`wrote ${Object.keys(GEAR).length} overlays and ${Object.keys(QUALITIES).length} quality marks`);
+console.log(`wrote ${Object.keys(GEAR).length + Object.keys(WEAPONS).length} overlays and ${Object.keys(QUALITIES).length} quality marks`);

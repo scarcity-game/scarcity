@@ -7953,6 +7953,175 @@
         -0.2,
         -0.8
       ]
+    },
+    "axe": {
+      "symbol": "overlay.axe",
+      "anchor": "hand.main",
+      "at": [
+        0,
+        0,
+        0
+      ],
+      "mark": [
+        9.6,
+        -3.2
+      ]
+    },
+    "great-axe": {
+      "symbol": "overlay.great-axe",
+      "anchor": "hand.main",
+      "at": [
+        0,
+        0,
+        0
+      ],
+      "mark": [
+        11.4,
+        0
+      ]
+    },
+    "spear": {
+      "symbol": "overlay.spear",
+      "anchor": "hand.main",
+      "at": [
+        0,
+        0,
+        0
+      ],
+      "mark": [
+        12.8,
+        0
+      ]
+    },
+    "glaive": {
+      "symbol": "overlay.glaive",
+      "anchor": "hand.main",
+      "at": [
+        0,
+        0,
+        0
+      ],
+      "mark": [
+        12.2,
+        -1.6
+      ]
+    },
+    "halberd": {
+      "symbol": "overlay.halberd",
+      "anchor": "hand.main",
+      "at": [
+        0,
+        0,
+        0
+      ],
+      "mark": [
+        11.4,
+        -2.6
+      ]
+    },
+    "pike": {
+      "symbol": "overlay.pike",
+      "anchor": "hand.main",
+      "at": [
+        0,
+        0,
+        0
+      ],
+      "mark": [
+        13.8,
+        0
+      ]
+    },
+    "staff": {
+      "symbol": "overlay.staff",
+      "anchor": "hand.main",
+      "at": [
+        0,
+        0,
+        0
+      ],
+      "mark": [
+        5,
+        0
+      ]
+    },
+    "mace": {
+      "symbol": "overlay.mace",
+      "anchor": "hand.main",
+      "at": [
+        0,
+        0,
+        0
+      ],
+      "mark": [
+        10.6,
+        0
+      ]
+    },
+    "morning-star": {
+      "symbol": "overlay.morning-star",
+      "anchor": "hand.main",
+      "at": [
+        0,
+        0,
+        0
+      ],
+      "mark": [
+        9.8,
+        0
+      ]
+    },
+    "hammer": {
+      "symbol": "overlay.hammer",
+      "anchor": "hand.main",
+      "at": [
+        0,
+        0,
+        0
+      ],
+      "mark": [
+        9.6,
+        0
+      ]
+    },
+    "maul": {
+      "symbol": "overlay.maul",
+      "anchor": "hand.main",
+      "at": [
+        0,
+        0,
+        0
+      ],
+      "mark": [
+        12.6,
+        0
+      ]
+    },
+    "flail": {
+      "symbol": "overlay.flail",
+      "anchor": "hand.main",
+      "at": [
+        0,
+        0,
+        0
+      ],
+      "mark": [
+        11.4,
+        1.8
+      ]
+    },
+    "great-flail": {
+      "symbol": "overlay.great-flail",
+      "anchor": "hand.main",
+      "at": [
+        0,
+        0,
+        0
+      ],
+      "mark": [
+        11.6,
+        -3
+      ]
     }
   },
   "effects": {
