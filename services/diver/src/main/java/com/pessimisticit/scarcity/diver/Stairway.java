@@ -20,12 +20,9 @@ import org.springframework.stereotype.Component;
 public class Stairway {
 
     private Situation situation;
-    private Optional<Stairs> lastStairs;
-    private Optional<List<Position>> lastRoute;
-
-    public Stairway() {
-        this.lastStairs = Optional.empty();
-    }
+    private Stairs lastStairs;
+    private List<Position> lastRoute;
+    private boolean routePlanned;
 
     /** The nearest stairs down in the turn's area, if it has any. */
     public synchronized Optional<Stairs> down(Situation turn) {
@@ -34,11 +31,13 @@ public class Stairway {
             lastStairs = turn.areaView().entities().values().stream()
                     .filter(entity -> entity instanceof Stairs downStairs && downStairs.leadsDown())
                     .map(Stairs.class::cast)
-                    .min(Comparator.comparingDouble(downStairs -> downStairs.position().distanceTo(self.position())));
+                    .min(Comparator.comparingDouble(downStairs -> downStairs.position().distanceTo(self.position())))
+                    .orElse(null);
             lastRoute = null;
+            routePlanned = false;
             situation = turn;
         }
-        return lastStairs;
+        return Optional.ofNullable(lastStairs);
     }
 
     /**
@@ -49,10 +48,11 @@ public class Stairway {
      */
     public synchronized Optional<List<Position>> route(Situation turn) {
         Optional<Stairs> stairs = down(turn);
-        if (lastRoute == null) {
-            lastRoute = stairs.flatMap(downStairs -> plan(turn, downStairs.position()));
+        if (!routePlanned) {
+            lastRoute = stairs.flatMap(downStairs -> plan(turn, downStairs.position())).orElse(null);
+            routePlanned = true;
         }
-        return lastRoute;
+        return Optional.ofNullable(lastRoute);
     }
 
     private static Optional<List<Position>> plan(Situation turn, Position to) {

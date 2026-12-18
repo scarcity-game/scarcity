@@ -220,6 +220,7 @@ class ChoicesTest {
     void theWayIsPlannedOncePerTurn() {
         Entity self = level(4.0, 4.0, true);
         Stairway stairway = new Stairway();
-        assertThat(stairway.route(situation(self))).isSameAs(stairway.route(situation(self)));
+        Choice.Situation turn = situation(self);
+        assertThat(stairway.route(turn).orElseThrow()).isSameAs(stairway.route(turn).orElseThrow());
     }
 }
