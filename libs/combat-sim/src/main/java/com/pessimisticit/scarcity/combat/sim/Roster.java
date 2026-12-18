@@ -1,75 +1,76 @@
 package com.pessimisticit.scarcity.combat.sim;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.pessimisticit.scarcity.world.model.Check;
-import com.pessimisticit.scarcity.world.model.ItemPrototypes;
+import com.pessimisticit.scarcity.world.model.Progression;
 import com.pessimisticit.scarcity.world.model.WorldJson;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
- * Who fights whom ({@code /combat-sim/roster.json}): the creatures, the fighter at each of its levels with each
- * loadout, and the win rates the fighter should have with the target loadout.
+ * Who fights whom ({@code /combat-sim/roster.json}): the creatures (species of the game, as it spawns them), the
+ * fighter at each of its levels with each loadout, and the win rates the fighter should have.
  *
- * @param fighterSkills the skills the fighter has discovered at each fighter level ({@link #levelKey}): an
- *     illustrative spend of its skill points, the weapon skills given for every loadout alike
- * @param loadouts item prototypes the fighter wears, by loadout name
- * @param targets P(fighter wins) with {@code targetLoadout}, by fighter level ({@link #levelKey}) then creature
+ * @param creatures species names ({@code mob} prototypes), in the order the report lists them: by level, so the
+ *     matrices read by tier
+ * @param fighterLevels the levels the fighter is run at
+ * @param loadouts what the fighter carries and trains, by loadout name
+ * @param targets what to aim for, by fighter level ({@link #levelKey}): the loadout it is judged with then, and
+ *     P(fighter wins) against every creature
  */
 public record Roster(
-        @JsonProperty(required = true) Map<String, Archetype> creatures,
-        @JsonProperty(required = true) Archetype fighter,
+        @JsonProperty(required = true) List<String> creatures,
+        @JsonProperty(required = true) Fighter fighter,
         @JsonProperty(required = true) List<Double> fighterLevels,
-        @JsonProperty(required = true) Map<String, Map<String, Double>> fighterSkills,
-        @JsonProperty(required = true) Map<String, List<String>> loadouts,
-        @JsonProperty(required = true) String targetLoadout,
-        @JsonProperty(required = true) Map<String, Map<String, Double>> targets) {
+        @JsonProperty(required = true) Map<String, Loadout> loadouts,
+        @JsonProperty(required = true) Map<String, Target> targets) {
 
     public Roster {
-        creatures = Collections.unmodifiableMap(new LinkedHashMap<>(creatures));
-        fighterLevels = List.copyOf(fighterLevels);
-        fighterSkills = checkedSkills(fighterSkills, fighterLevels);
-        Map<String, List<String>> kits = new LinkedHashMap<>();
-        loadouts.forEach((loadout, items) -> {
-            items.forEach(ItemPrototypes::get);
-            kits.put(loadout, List.copyOf(items));
-        });
-        loadouts = Collections.unmodifiableMap(kits);
-        if (!loadouts.containsKey(targetLoadout)) {
-            throw new IllegalArgumentException("targetLoadout: no loadout " + targetLoadout);
+        creatures = List.copyOf(creatures);
+        creatures.forEach(Foe::new);
+        if (Set.copyOf(creatures).size() != creatures.size()) {
+            throw new IllegalArgumentException("creatures: a species twice");
         }
-        targets = checkedTargets(targets, creatures);
+        List<Double> levels = List.copyOf(fighterLevels);
+        fighterLevels = levels;
+        loadouts = Collections.unmodifiableMap(new LinkedHashMap<>(loadouts));
+        loadouts.forEach((name, loadout) -> checkedSkills(name, loadout, levels));
+        targets = checkedTargets(targets, levels, loadouts, creatures);
     }
 
-    private static Map<String, Map<String, Double>> checkedSkills(Map<String, Map<String, Double>> skills,
-            List<Double> levels) {
-        Map<String, Map<String, Double>> byLevel = new LinkedHashMap<>();
-        for (double level : levels) {
-            Map<String, Double> row = skills.get(levelKey(level));
-            if (row == null) {
-                throw new IllegalArgumentException("fighterSkills: no skills for level " + levelKey(level));
+    private static void checkedSkills(String name, Loadout loadout, List<Double> levels) {
+        loadout.skills().forEach((key, row) -> {
+            double level = levels.stream().filter(each -> levelKey(each).equals(key)).findFirst().orElseThrow(
+                    () -> new IllegalArgumentException("loadouts." + name + ": skills for level " + key
+                            + ", which is no fighter level"));
+            double spent = row.values().stream().mapToDouble(Double::doubleValue).sum();
+            int points = Progression.SKILL_POINTS_PER_LEVEL * (Progression.characterLevel(level) - 1);
+            if (spent > points) {
+                throw new IllegalArgumentException("loadouts." + name + ".skills." + key + ": spends " + spent
+                        + " points of the " + points + " a level " + key + " fighter has");
             }
-            row.forEach((skill, value) -> Check.nonNegative(value, "fighterSkills." + skill));
-            byLevel.put(levelKey(level), Collections.unmodifiableMap(new LinkedHashMap<>(row)));
-        }
-        return Collections.unmodifiableMap(byLevel);
+        });
     }
 
-    private static Map<String, Map<String, Double>> checkedTargets(Map<String, Map<String, Double>> targets,
-            Map<String, Archetype> creatures) {
-        Map<String, Map<String, Double>> byLevel = new LinkedHashMap<>();
-        targets.forEach((level, row) -> {
-            row.forEach((creature, probability) -> {
-                Check.probability(probability, "targets." + level + "." + creature);
-                if (!creatures.containsKey(creature)) {
-                    throw new IllegalArgumentException("targets." + level + ": no creature " + creature);
-                }
-            });
-            byLevel.put(level, Collections.unmodifiableMap(new LinkedHashMap<>(row)));
-        });
+    private static Map<String, Target> checkedTargets(Map<String, Target> targets, List<Double> levels,
+            Map<String, Loadout> loadouts, List<String> creatures) {
+        Map<String, Target> byLevel = new LinkedHashMap<>();
+        for (double level : levels) {
+            Target target = targets.get(levelKey(level));
+            if (target == null) {
+                throw new IllegalArgumentException("targets: none for level " + levelKey(level));
+            }
+            if (!loadouts.containsKey(target.loadout())) {
+                throw new IllegalArgumentException("targets." + levelKey(level) + ": no loadout " + target.loadout());
+            }
+            if (!target.wins().keySet().equals(Set.copyOf(creatures))) {
+                throw new IllegalArgumentException("targets." + levelKey(level) + ": wins for exactly the creatures");
+            }
+            byLevel.put(levelKey(level), target);
+        }
         return Collections.unmodifiableMap(byLevel);
     }
 
@@ -83,21 +84,35 @@ public record Roster(
         return level == Math.rint(level) ? Long.toString((long) level) : Double.toString(level);
     }
 
+    /** The creatures as combatants, in the roster's order. */
+    List<Foe> foes() {
+        return creatures.stream().map(Foe::new).toList();
+    }
+
     /**
-     * Every fight to run: the fighter at each level with each loadout against each creature (with its target, if
-     * any), then each creature against each.
+     * Every fight to run: the fighter at each level with each loadout against each creature (with its target when the
+     * loadout is the one judged at that level), then each creature against each.
      */
     List<Matchup> matchups() {
         List<Matchup> matchups = new ArrayList<>();
+        List<Foe> foes = foes();
         for (double level : fighterLevels) {
-            Archetype atLevel = fighter.atLevel(level).withSkills(fighterSkills.get(levelKey(level)));
-            Map<String, Double> row = targets.getOrDefault(levelKey(level), Map.of());
-            loadouts.forEach((loadout, items) -> creatures.forEach((key, creature) -> matchups.add(new Matchup(
-                    Matchup.Kind.FIGHTER, "level " + levelKey(level), loadout, key, atLevel, items, creature,
-                    loadout.equals(targetLoadout) ? row.get(key) : null))));
+            String key = levelKey(level);
+            Target target = targets.get(key);
+            loadouts.forEach((name, loadout) -> {
+                FighterBuild build = new FighterBuild(fighter, level, name, loadout.items(), loadout.skillsAt(key));
+                for (Foe foe : foes) {
+                    matchups.add(new Matchup(Matchup.Kind.FIGHTER, "level " + key, name, foe.species(), build, foe,
+                            name.equals(target.loadout()) ? target.wins().get(foe.species()) : null));
+                }
+            });
         }
-        creatures.forEach((rowKey, left) -> creatures.forEach((key, right) -> matchups.add(new Matchup(
-                Matchup.Kind.CREATURE, rowKey, null, key, left, List.of(), right, null))));
+        for (Foe left : foes) {
+            for (Foe right : foes) {
+                matchups.add(new Matchup(Matchup.Kind.CREATURE, left.species(), null, right.species(), left, right,
+                        null));
+            }
+        }
         return matchups;
     }
 }

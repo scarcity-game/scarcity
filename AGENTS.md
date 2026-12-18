@@ -83,7 +83,7 @@ The game rules are split one way (the engine never touches the database):
 | `libs/world-engine` | the advance: events, effects, log entries in memory. Pure | world-model |
 | `libs/pathfinding` | paths of straight legs round an area's obstacles (walls, entities), for controllers: A* over floor cells within a budget, pulled tight through their openings, each leg checked with the rules' `Contacts` | world-model |
 | `libs/combat` | the fighting rules: every rule that decides whether something is hit and how much it is hurt (`strike`, `throw`, their attacks, `damage`, and their draws), added to the standard catalogue (`Combat.standard()`) | world-model |
-| `libs/combat-sim` | seeded fights between archetypes through the real rules and engine, in memory; its committed `fights.md` is the report the combat constants are tuned against | combat, world-engine |
+| `libs/combat-sim` | seeded fights between the game's creatures and a fighter with loadouts, through the real rules and engine, in memory; its committed `fights.md` is the report the combat constants are tuned against | combat, world-engine |
 | `libs/world-db` | loading and committing an area, the area log tables, the lock, publishing; the world schema's migrations | world-engine, resource-model |
 | `libs/world-seed` | the test area definition and seeding, and the games made from a profile (arena, dive, orbiter) | world-model, resource-model |
 | `services/world` | HTTP (resources, log, intents), security, wiring; runs `Combat.standard()` | all of the above |

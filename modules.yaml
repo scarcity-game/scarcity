@@ -143,7 +143,7 @@ modules:
       mvn -B -ntp -q -f ../../pom.xml -pl libs/combat verify
     deploy: false
 
-  # Seeded fights between archetypes through the real rules and engine; fights.md is the committed report the
+  # Seeded fights between the game's creatures and a fighter through the real rules and engine; fights.md is the committed report the
   # combat constants are tuned against (#1480). Pure, in memory.
   - name: combat-sim
     kind: library

@@ -1,34 +1,63 @@
 {
-  "creatures": {
-    "giant-rat": {"base": "mouse", "name": "giant rat", "level": 0.5, "strength": 0.8, "dexterity": 6.0,
-      "intelligence": 1.0, "hp": 3.0, "radius": 0.1, "mass": 500.0},
-    "goblin": {"base": "goblin", "name": "goblin", "level": 2.0, "strength": 2.2, "dexterity": 5.0,
-      "intelligence": 3.0, "hp": 8.0, "radius": 0.25, "mass": 40000.0},
-    "wolf": {"base": "wild-dog", "name": "wolf", "level": 3.0, "strength": 3.0, "dexterity": 8.0,
-      "intelligence": 2.0, "hp": 10.0, "radius": 0.3, "mass": 40000.0},
-    "orc-warrior": {"base": "goblin", "name": "orc warrior", "level": 5.0, "strength": 4.0, "dexterity": 5.0,
-      "intelligence": 2.0, "hp": 16.0, "radius": 0.3, "mass": 80000.0,
-      "naturalProtection": {"slashing": 1.0, "piercing": 0.8, "bludgeoning": 0.6}},
-    "ogre": {"base": "young-ogre", "name": "ogre", "level": 8.0, "strength": 7.0, "dexterity": 3.0,
-      "intelligence": 2.0, "hp": 30.0, "radius": 0.5, "mass": 250000.0}
-  },
-  "fighter": {"base": "goblin", "name": "human fighter", "level": 1.0, "strength": 3.0, "dexterity": 5.0,
-    "intelligence": 3.0, "hp": 12.0, "radius": 0.25, "mass": 70000.0},
-  "fighterLevels": [1.0, 5.0, 10.0],
-  "fighterSkills": {
-    "1": {},
-    "5": {"swords": 4.0, "clubs": 4.0, "dodging": 2.0, "shields": 1.0, "armour": 1.0},
-    "10": {"swords": 9.0, "clubs": 9.0, "dodging": 4.0, "shields": 3.0, "armour": 2.0}
-  },
+  "creatures": ["giant-rat", "jackal", "goblin", "zombie", "wolf", "goblin-warrior", "skeleton-warrior", "ogre",
+    "orc-warrior", "bandit-captain", "cave-drake", "troll"],
+  "fighter": {"base": "goblin", "name": "human fighter", "strength": 3.0, "dexterity": 5.0, "intelligence": 3.0,
+    "maxHp": 12.0, "radius": 0.25, "mass": 70000.0},
+  "fighterLevels": [1.0, 3.0, 5.0, 10.0],
   "loadouts": {
-    "standard": ["short-sword", "buckler", "leather-armour"],
-    "heavy": ["great-club", "leather-armour", "leather-cap"],
-    "unarmed": []
+    "starter": {
+      "items": ["short-sword", "buckler", "leather-armour"],
+      "skills": {
+        "3": {"swords": 2.0, "shields": 1.0, "dodging": 1.0},
+        "5": {"swords": 3.0, "shields": 2.0, "dodging": 2.0, "armour": 1.0},
+        "10": {"swords": 7.0, "shields": 4.0, "dodging": 4.0, "armour": 3.0}
+      }
+    },
+    "sword-and-board": {
+      "items": ["fine-longsword", "round-shield", "chain-mail"],
+      "skills": {
+        "3": {"swords": 2.0, "shields": 1.0, "armour": 1.0},
+        "5": {"swords": 3.0, "shields": 2.0, "dodging": 1.0, "armour": 2.0},
+        "10": {"swords": 7.0, "shields": 4.0, "dodging": 3.0, "armour": 4.0}
+      }
+    },
+    "two-hander": {
+      "items": ["great-club", "scale-armour"],
+      "skills": {
+        "3": {"clubs": 2.0, "dodging": 1.0, "armour": 1.0},
+        "5": {"clubs": 4.0, "dodging": 2.0, "armour": 2.0},
+        "10": {"clubs": 9.0, "dodging": 5.0, "armour": 4.0}
+      }
+    },
+    "spear-and-padded": {
+      "items": ["spear", "padded-armour"],
+      "skills": {
+        "3": {"spears": 3.0, "dodging": 1.0},
+        "5": {"spears": 5.0, "dodging": 2.0, "armour": 1.0},
+        "10": {"spears": 10.0, "dodging": 5.0, "armour": 3.0}
+      }
+    },
+    "unarmed": {
+      "items": [],
+      "skills": {
+        "3": {"unarmed": 3.0, "dodging": 1.0},
+        "5": {"unarmed": 6.0, "dodging": 2.0},
+        "10": {"unarmed": 13.0, "dodging": 5.0}
+      }
+    }
   },
-  "targetLoadout": "standard",
   "targets": {
-    "1": {"giant-rat": 0.95, "goblin": 0.60, "wolf": 0.35, "orc-warrior": 0.10, "ogre": 0.02},
-    "5": {"giant-rat": 0.999, "goblin": 0.97, "wolf": 0.90, "orc-warrior": 0.75, "ogre": 0.40},
-    "10": {"giant-rat": 1.0, "goblin": 0.999, "wolf": 0.999, "orc-warrior": 0.99, "ogre": 0.95}
+    "1": {"loadout": "starter", "wins": {"giant-rat": 0.90, "jackal": 0.80, "goblin": 0.70, "zombie": 0.60,
+      "wolf": 0.30, "goblin-warrior": 0.25, "skeleton-warrior": 0.20, "ogre": 0.08, "orc-warrior": 0.08,
+      "bandit-captain": 0.02, "cave-drake": 0.01, "troll": 0.01}},
+    "3": {"loadout": "sword-and-board", "wins": {"giant-rat": 0.99, "jackal": 0.97, "goblin": 0.95, "zombie": 0.90,
+      "wolf": 0.75, "goblin-warrior": 0.70, "skeleton-warrior": 0.65, "ogre": 0.45, "orc-warrior": 0.45,
+      "bandit-captain": 0.15, "cave-drake": 0.10, "troll": 0.08}},
+    "5": {"loadout": "sword-and-board", "wins": {"giant-rat": 0.999, "jackal": 0.999, "goblin": 0.99, "zombie": 0.98,
+      "wolf": 0.92, "goblin-warrior": 0.90, "skeleton-warrior": 0.90, "ogre": 0.75, "orc-warrior": 0.75,
+      "bandit-captain": 0.50, "cave-drake": 0.45, "troll": 0.40}},
+    "10": {"loadout": "sword-and-board", "wins": {"giant-rat": 1.0, "jackal": 1.0, "goblin": 0.999, "zombie": 0.999,
+      "wolf": 0.995, "goblin-warrior": 0.99, "skeleton-warrior": 0.99, "ogre": 0.97, "orc-warrior": 0.97,
+      "bandit-captain": 0.90, "cave-drake": 0.90, "troll": 0.85}}
   }
 }
