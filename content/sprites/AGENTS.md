@@ -21,6 +21,7 @@ is data in `sprites.json`, not code.
 | `sprites.json` | the manifest; `sprites.schema.json` is its JSON Schema |
 | `docs/categories.md` | the creature categories to draw: research, and one brief per category (silhouette, neighbours, slots, motion, sample colours) |
 | `scripts/draw/<category>.mjs` | the script that writes `categories/<category>.svg` and its `sprites.json` entry; `scripts/draw/kit.mjs` holds the shared pieces: the generic slots `S`, `paints` (a category's own named slots), `limbs` (outlined limbs), `tube` (a tapering body), `leaf` (a pointed oval: wing, ear, flame), `turn` (rotate points), `bar` (a straight arm or shin, with its angle for a hand anchor), `held` (a club, spear or staff in a hand, with a knob), `deadEye` and `lying` (for dead poses) and `sheet` (the writer; `{ fit: true }` moves every frame by one offset so they all fit the box). `scripts/draw/bones.mjs` draws the `bones` poses from a body plan (`biped`, `quadruped`, `serpent`, `bird`, `winged`) `humanoid.mjs` is the model for gear anchors (hands with the forearm's angle) and for named slots. Every creature category has one |
+| `scripts/draw/gear.mjs` | `node scripts/draw/gear.mjs` writes the combat gear overlays (gloves, gauntlets, leggings, chausses, greaves, boots, iron boots) and the quality marks into `overlays.svg`, and their entries (and the `mark` of the older equipment overlays) into `sprites.json`; each symbol it owns is replaced, so a redraw changes only those. The other overlays are typed by hand |
 | `scripts/sheet.mjs` | `npm run sheet -- <category> --png` writes `docs/sheet-<category>.png` (git-ignored): every frame at 128 px on the grid with the radius circle, every frame at 16, 32 and 64 px on dark and light ground, and every category side by side, filled and as a silhouette |
 | `scripts/check.mjs` | `npm test`: the rules below |
 | `scripts/preview.mjs` | `npm run preview` writes `preview.html` (git-ignored): every appearance and state, animated, at 16, 32, 64 px on dark and light ground |
@@ -37,7 +38,9 @@ is data in `sprites.json`, not code.
   `primary` (the tunic), `secondary` (belt and gear trim), `limbs` and `outline`, so one sheet can be dressed.
   `anchors` has one entry per frame: named points of that frame, `[x, y]` or `[x, y, deg]` (deg clockwise
   from pointing right): `impact` (where an effect's icon goes; every acted-upon frame needs one), and as gear
-  needs them `head`, `hand.main`, `hand.off`, `hip.main`, `back`. Draw scripts write them (`sheet()`).
+  needs them `head`, `hand.main`, `hand.off`, `hip.main`, `back`, and for legged wearers `leg.main`/`leg.off`
+  (at the ankle, turned along the shin: straight down is 90; leggings and greaves) and `foot.main`/`foot.off`
+  (at the ankle, upright: boots; `main` is the front leg). Draw scripts write them (`sheet()`).
   Static categories have one state `static` with one frame and `frameMs` 0.
   Animated ones have `idle` (2-4 frames), `moving` (4), `acting` (2-4) and
   `acted-upon` (2-4); `stone` has only `idle` and `moving`. They may also have the **remains** states,
@@ -53,12 +56,20 @@ is data in `sprites.json`, not code.
   stain's `bloodColor` mixed toward the stage's `tint`, its `outline` that mixed toward the stage's `outline`,
   the whole splat at the stage's `opacity`. Fresh blood is bright and nearly opaque, dried blood darker and
   browner, a bloodstain faded.
-- `overlays`: name to a symbol id (drawn where it is), or `{symbol, anchor, at}`: drawn moved (and turned) from
-  its rest point `at` to the frame's `anchor`, so it follows the pose. Every frame of a category that an
+- `overlays`: name to a symbol id (drawn where it is), or `{symbol, anchor, at, mark?}`: drawn moved (and turned) from
+  its rest point `at` to the frame's `anchor`, so it follows the pose; `anchor` may be a list, and the symbol is drawn
+  at each (gloves on both hands). `mark` is the point of the symbol where a quality mark goes (below); every equipment
+  overlay has one. Every frame of a category that an
   appearance with it uses needs that anchor, and the overlay paints only with that category's slots. An
   **equipment** overlay (a worn item, `libs/codex`'s `appearances.json` `equipment`) paints with its own
   `body`, `accent`, `detail` (the item's colours, which its look gives) and the wearer's `outline`; its anchor is
   needed on every frame of each category whose body slots can wear the item.
+- `qualities`: `{<quality>: {symbol, colours}}`, one for each `Quality` of the game (`crude`, `fine`, `masterwork`;
+  the check reads `Quality.java`): the mark the client draws on a worn item that isn't of the common quality
+  (docs/resources.md, "Appearance"), at its overlay's `mark`, moved and turned with it, once (on the first anchor).
+  The symbols are `quality.<quality>` in `overlays.svg`; they are too small for a 1.5 stroke, so each is
+  its shape over a larger one in the wearer's `outline`, with no stroke, painted in the quality's own `colours`.
+  Crude is a rusty blot, fine a silver diamond, masterwork a larger golden one.
 - `effects`: `{kinds: {<kind>: {symbol, colours}}, types: {<effect type>: <kind>}, default}`. The client draws
   the icon of an effect's kind, in the kind's own colours, at the `impact` anchor of whatever the effect acts
   upon (even a static sprite: then above the middle). Effect types not in `types` are `default` (`physical`).

@@ -39,8 +39,18 @@ export interface SpriteCategory {
 /** A colour for each paint slot, by slot name. */
 export type Colours = Record<string, string>;
 
-/** An overlay drawn where it is, or one that hangs on an anchor: moved (and turned) from `at` to the frame's anchor. */
-export type Overlay = string | { symbol: string; anchor: string; at: Anchor };
+/**
+ * An overlay drawn where it is, or one that hangs on an anchor: moved (and turned) from `at` to the frame's anchor,
+ * to each when it names several (a pair of gloves). `mark` is where, in its symbol, the quality mark of a crude,
+ * fine or masterwork item goes.
+ */
+export type Overlay = string | { symbol: string; anchor: string | string[]; at: Anchor; mark?: [number, number] };
+
+/** The mark drawn on a worn item of a quality, in its own colours. */
+export interface QualityMark {
+  symbol: string;
+  colours: Colours;
+}
 
 /** The icons drawn on an entity an effect acts upon, by the effect's kind. */
 export interface Effects {
@@ -62,10 +72,14 @@ export interface Appearance {
   equipment?: Worn[];
 }
 
-/** An item drawn on its wearer: an overlay in the item's own colours (the wearer's outline for any it lacks). */
+/**
+ * An item drawn on its wearer: an overlay in the item's own colours (the wearer's outline for any it lacks), and,
+ * for an item that is not of the common quality, its `quality` (`crude`, `fine`, `masterwork`), which is marked.
+ */
 export interface Worn {
   overlay: string;
   colours: Colours;
+  quality?: string;
 }
 
 /** A wall pattern: one tileable symbol `pattern.<name>`, repeated every `metres` in world space. */
@@ -108,6 +122,8 @@ export interface SpriteManifest {
   materials: Record<string, string>;
   categories: Record<string, SpriteCategory>;
   overlays: Record<string, Overlay>;
+  /** A quality (`crude`, `fine`, `masterwork`) to the mark drawn on a worn item of it. */
+  qualities: Record<string, QualityMark>;
   effects: Effects;
   /** A remains prototype (`corpse`, `rotten-corpse`, `bones`) to how it is drawn. */
   remains: Record<string, Remains>;

@@ -5,7 +5,8 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 /**
  * How well a weapon, a piece of armour or a shield was made (docs/resources.md, "Quality"): an item's
  * {@code quality}, whose factors it was made with ({@code Equippable#withQuality}), and its name's first word
- * ({@code fine longsword}). An item with none is the common quality: every factor 1.
+ * ({@code fine longsword}). An item with none is the common quality: every factor 1. A creature's {@code wearing}
+ * names a quality item with its word in front ({@code fine-longsword}), so its appearance can show it.
  */
 public enum Quality {
     @JsonProperty("crude") CRUDE("crude", 0.85, 0.9, 0.8, 1.15),
@@ -51,5 +52,29 @@ public enum Quality {
 
     public double mass() {
         return mass;
+    }
+
+    /**
+     * A creature's {@code wearing} entry for an item of {@code prototype} made with {@code quality}: the quality's
+     * word in front ({@code fine-longsword}); the plain prototype for the common quality (null).
+     */
+    public static String worn(String prototype, Quality quality) {
+        return quality == null ? prototype : quality.label + "-" + prototype;
+    }
+
+    /** The quality a {@code wearing} entry names; null for the common quality (an entry that is a plain prototype). */
+    public static Quality ofWorn(String entry) {
+        for (Quality quality : values()) {
+            if (entry.startsWith(quality.label + "-")) {
+                return quality;
+            }
+        }
+        return null;
+    }
+
+    /** The item prototype a {@code wearing} entry names: the entry without its quality's word. */
+    public static String prototypeOfWorn(String entry) {
+        Quality quality = ofWorn(entry);
+        return quality == null ? entry : entry.substring(quality.label.length() + 1);
     }
 }

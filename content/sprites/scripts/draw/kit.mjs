@@ -99,6 +99,9 @@ export function bar([ax, ay], [bx, by], fill, width = 3.4) {
   return { svg: `<polygon points="${pts.map(([x, y]) => `${f(x)},${f(y)}`).join(' ')}" fill="${fill}"/>`, deg };
 }
 
+/** The angle in degrees (clockwise from right; straight down is 90) of the leg from `a` (the hip or knee) to `b` (the ankle), for a `leg.*` anchor. */
+export const shin = ([ax, ay], [bx, by]) => (Math.atan2(by - ay, bx - ax) * 180) / Math.PI;
+
 /**
  * Something held in a hand at `hand`, pointing `deg` degrees (clockwise from right): a shaft `length` long
  * (a club, spear, staff or sword blade), with a round `knob` of that radius at the far end (0 for none).

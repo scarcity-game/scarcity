@@ -71,6 +71,20 @@ describe('EntitySprite', () => {
     expect(bare.container.querySelector('g.sprite-worn use')).toBeNull();
   });
 
+  it('draws a pair of gloves on each hand, and marks a fine piece once, in the mark\'s own colours', () => {
+    const gloves = { overlay: 'gloves', colours: { body: '#7a5534', detail: '#5e3f25' }, quality: 'fine' };
+    const sword = { overlay: 'short-sword', colours: { body: '#c9ccd1', accent: '#8d8a84', detail: '#5a3d24' } };
+    const goblin = { ...appearanceFor('goblin'), equipment: [sword, gloves] };
+    const { container } = inSvg(<EntitySprite entity={entity({ prototype: 'goblin', appearance: goblin })} x={0} y={0} />);
+
+    const hrefs = [...container.querySelectorAll('g.sprite-worn > use')].map((use) => use.getAttribute('href'));
+    expect(hrefs).toEqual(['#overlay.short-sword', '#overlay.gloves', '#overlay.gloves']);
+    const marks = [...container.querySelectorAll<SVGGElement>('g.sprite-quality')];
+    expect(marks).toHaveLength(1);
+    expect(marks[0]!.querySelector('use')!.getAttribute('href')).toBe('#quality.fine');
+    expect(marks[0]!.style.getPropertyValue('--sprite-body')).toBe(manifest.qualities.fine!.colours.body);
+  });
+
   it('shows the state of the action and of the log', () => {
     const step = entity({ ...drawnAs('mouse'), actionInProgress: { type: 'step' } });
     const moving = inSvg(<EntitySprite entity={step} x={0} y={0} />);

@@ -25,12 +25,17 @@ public record Appearance(@JsonProperty(required = true) String category,
      * An item drawn on its wearer: an overlay, in the item's colours (its paint slot to {@code #rrggbb}).
      *
      * @param colours the overlay's paint slots; the wearer's {@code outline} for any it doesn't give
+     * @param quality the word of the item's {@link Quality} ({@code fine}), which a client marks it with; null for
+     *                the common quality
      */
-    public record Worn(@JsonProperty(required = true) String overlay, Map<String, String> colours) {
+    public record Worn(@JsonProperty(required = true) String overlay, Map<String, String> colours, String quality) {
         public Worn {
             Check.text(overlay, "overlay");
             colours = colours == null ? Map.of() : Collections.unmodifiableMap(new LinkedHashMap<>(colours));
             colours.forEach((slot, colour) -> checkColour(slot, colour));
+            if (quality != null) {
+                Check.text(quality, "quality");
+            }
         }
     }
 
@@ -46,15 +51,15 @@ public record Appearance(@JsonProperty(required = true) String category,
     }
 
     /**
-     * This appearance dressed in {@code looks}, in order: each look's {@code recolour} painted over the slots this has
+     * This appearance dressed in {@code dress}, in order: each look's {@code recolour} painted over the slots this has
      * (a later look over an earlier), and what it draws added to {@code equipment}.
      */
-    public Appearance dressed(List<Appearances.Look> looks) {
+    public Appearance dressed(List<Appearances.Dress> dress) {
         Map<String, String> painted = new LinkedHashMap<>(colours);
         List<Worn> worn = new ArrayList<>(equipment);
-        for (Appearances.Look look : looks) {
-            look.recolour().forEach(painted::replace);
-            worn.add(look.worn());
+        for (Appearances.Dress piece : dress) {
+            piece.look().recolour().forEach(painted::replace);
+            worn.add(piece.worn());
         }
         return new Appearance(category, painted, overlays, worn);
     }

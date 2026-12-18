@@ -99,23 +99,26 @@ public abstract class Creature extends Entity {
             return actions();
         }
         Set<String> available = new LinkedHashSet<>(actions());
-        for (String prototype : wearing()) {
-            if (ItemPrototypes.get(prototype) instanceof Equippable equippable) {
+        for (String entry : wearing()) {
+            if (ItemPrototypes.get(Quality.prototypeOfWorn(entry)) instanceof Equippable equippable) {
                 available.addAll(equippable.actions());
             }
         }
         return List.copyOf(available);
     }
 
-    /** The prototypes of the items it has equipped, in slot order; empty when none. */
+    /**
+     * The items it has equipped, in slot order; empty when none. Each entry is the item's prototype, with its
+     * quality's word in front when it has one ({@code fine-longsword}: {@link Quality#worn}).
+     */
     public List<String> wearing() {
         return wearing == null ? List.of() : wearing;
     }
 
-    /** The same creature wearing items of {@code prototypes}, in slot order; empty: nothing. */
-    public final Creature withWearing(List<String> prototypes) {
+    /** The same creature wearing these items ({@link #wearing}), in slot order; empty: nothing. */
+    public final Creature withWearing(List<String> entries) {
         Creature copy = copy();
-        copy.wearing = prototypes.isEmpty() ? null : List.copyOf(prototypes);
+        copy.wearing = entries.isEmpty() ? null : List.copyOf(entries);
         return copy;
     }
 

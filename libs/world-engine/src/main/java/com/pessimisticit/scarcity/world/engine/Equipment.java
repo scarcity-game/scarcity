@@ -3,6 +3,7 @@ package com.pessimisticit.scarcity.world.engine;
 import com.pessimisticit.scarcity.world.model.Creature;
 import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.Protection;
+import com.pessimisticit.scarcity.world.model.Quality;
 import com.pessimisticit.scarcity.world.model.Slot;
 import com.pessimisticit.scarcity.world.model.Wielding;
 import com.pessimisticit.scarcity.world.model.item.Equippable;
@@ -23,7 +24,7 @@ final class Equipment {
     }
 
     /**
-     * The creature with its {@code wearing} (the prototypes of its equipped items in slot order), {@code wielding}
+     * The creature with its {@code wearing} (its equipped items in slot order: the prototype, with the quality's word in front when it has one), {@code wielding}
      * (the weapon of its equipped main-hand item) and {@code wornProtection} (the sum of its equipped items'
      * {@link Equippable#protection}) from the items it holds; the same object when none changed.
      */
@@ -33,7 +34,7 @@ final class Equipment {
                 .map(Equippable.class::cast)
                 .sorted(Comparator.comparing(item -> item.slots().getFirst()))
                 .toList();
-        List<String> wearing = equipped.stream().map(Item::prototype).toList();
+        List<String> wearing = equipped.stream().map(item -> Quality.worn(item.prototype(), item.quality())).toList();
         Wielding wielding = equipped.stream()
                 .filter(item -> item instanceof Weapon && item.slots().contains(Slot.HAND_MAIN))
                 .findFirst()

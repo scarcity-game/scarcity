@@ -414,10 +414,10 @@ const BEASTS: Array<[string, string, number, number, number]> = [
 ];
 /** What some beasts wear in the bestiary, so it shows equipment on each body that wields it (#512). */
 const GEAR: Record<string, string[]> = {
-  goblin: ['dagger', 'leather-cap', 'leather-armour'],
-  kobold: ['dagger', 'cloak'],
-  'young-ogre': ['great-club'],
-  skeleton: ['short-sword', 'buckler'],
+  goblin: ['fine-longsword', 'round-shield', 'open-helm', 'leather-armour', 'leather-gloves', 'leather-leggings', 'leather-boots'],
+  kobold: ['crude-dagger', 'cloak', 'leather-gloves', 'leather-boots'],
+  'young-ogre': ['crude-great-club', 'leather-armour', 'iron-boots'],
+  skeleton: ['masterwork-longsword', 'kite-shield', 'great-helm', 'gauntlets', 'greaves', 'iron-boots'],
   ghost: ['dagger'],
 };
 export const bestiaryEntities = [
