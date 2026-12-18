@@ -2,12 +2,12 @@ package com.pessimisticit.scarcity.world.model.rules;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.pessimisticit.scarcity.world.model.Check;
+import com.pessimisticit.scarcity.world.model.Content;
 import com.pessimisticit.scarcity.world.model.Creature;
 import com.pessimisticit.scarcity.world.model.Draws;
 import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.ItemTemplate;
 import com.pessimisticit.scarcity.world.model.Slot;
-import com.pessimisticit.scarcity.world.model.WorldJson;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumSet;
@@ -24,7 +24,6 @@ import java.util.random.RandomGenerator;
  */
 public record Kit(@JsonProperty(required = true) ItemTemplate item, @JsonProperty(required = true) double p) {
 
-    private static final Map<String, List<Kit>> STANDARD = load();
 
     public Kit {
         Check.required(item, "item");
@@ -37,12 +36,12 @@ public record Kit(@JsonProperty(required = true) ItemTemplate item, @JsonPropert
 
     /** The kit of {@code prototype}, in the file's order; empty when it has none. */
     public static List<Kit> of(String prototype) {
-        return STANDARD.getOrDefault(prototype, List.of());
+        return Standard.KITS.getOrDefault(prototype, List.of());
     }
 
     /** Every prototype's kit, in the file's order. */
     public static Map<String, List<Kit>> standard() {
-        return STANDARD;
+        return Standard.KITS;
     }
 
     /**
@@ -69,10 +68,18 @@ public record Kit(@JsonProperty(required = true) ItemTemplate item, @JsonPropert
         return items;
     }
 
-    private static Map<String, List<Kit>> load() {
-        Map<String, List<Kit>> copy = new LinkedHashMap<>();
-        WorldJson.fromResource("/kits.json", File.class).kits()
-                .forEach((prototype, kits) -> copy.put(prototype, List.copyOf(kits)));
-        return Collections.unmodifiableMap(copy);
+    /** The content's kits, read on first use. */
+    private static final class Standard {
+        private static final Map<String, List<Kit>> KITS = load();
+
+        private Standard() {
+        }
+
+        private static Map<String, List<Kit>> load() {
+            Map<String, List<Kit>> copy = new LinkedHashMap<>();
+            Content.get().read("/kits.json", File.class).kits()
+                    .forEach((prototype, kits) -> copy.put(prototype, List.copyOf(kits)));
+            return Collections.unmodifiableMap(copy);
+        }
     }
 }

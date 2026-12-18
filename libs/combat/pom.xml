@@ -22,6 +22,13 @@
       <version>${project.version}</version>
     </dependency>
 
+    <dependency>
+      <groupId>com.pessimistic-it.scarcity</groupId>
+      <artifactId>codex</artifactId>
+      <version>${project.version}</version>
+      <scope>test</scope>
+    </dependency>
+
     <!-- world-model's rule test helpers: FakeContext, TestArea, ScriptedRandom. -->
     <dependency>
       <groupId>com.pessimistic-it.scarcity</groupId>

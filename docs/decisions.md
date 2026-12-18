@@ -18,6 +18,18 @@ idle), interest management and fog of war, deltas in patches, Redis Streams
 for fan-out, area leases across `world` instances, and services that control NPCs at different levels of intelligence through
 the same intents API.
 
+## 2026-12-18: content moves out of world-model into libs/codex (#1522)
+- **What.** `libs/codex` (package `com.pessimisticit.scarcity.codex`) holds the content: every mob class with its
+  category classes and faction interfaces, every item class, and `kits.json`, `factions.json`, `appearances.json`.
+  `libs/world-model` keeps the resource types, `Species`, `FactionMember`, the abstract item categories, the rules and
+  the lookups. It finds content through `Content`, a `ServiceLoader` interface (`species()`, `items()`, data files)
+  that codex implements (`Codex`); no content, or two, on the classpath fails loudly on first use.
+- **Why.** Content grows (53 species, 60 item classes) and the model was cluttered; the model should read as the
+  rules' vocabulary. A `ServiceLoader` lets the model stay free of a dependency on codex, as the catalogue finds rules by name.
+- **Consequences.** Whoever builds entities or reads stored resources needs codex on the classpath (runtime for
+  services, test scope for libraries). Most model tests use content, so they moved to codex's tests, in the
+  model's own packages (to keep package-private access); the golden dumps went with them. A pure move: no value or draw changed.
+
 ## 2026-12-17: combat constants tuned against the simulator (#238)
 - **What.** `SKILL_K` 5 → 9, `ARMOUR_K` 5.82 → 4, `SIZE_POWER` 0.5 → 0.3; the great club's damage 4.0 → 5.5
   (it was worse than the longsword and a shield at every level, and ogres and trolls carry it too); the sim's human

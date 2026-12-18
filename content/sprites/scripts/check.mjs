@@ -275,7 +275,7 @@ function checkOverlayAnchor(proto, category, name, anchor) {
   }
 }
 
-/** Item prototypes of the game, by prototype: the item classes of `libs/world-model`, from their dump. */
+/** Item prototypes of the game, by prototype: the item classes of `libs/codex`, from their dump. */
 const ITEMS = Object.fromEntries(loadItems().map((item) => [item.prototype, item]));
 
 /** The paint slots of an equipment overlay: its own colours, and the wearer's outline. */
@@ -326,7 +326,7 @@ function checkEquipment() {
 
 /**
  * Every prototype of the game, as {dir, file, json}: the JSON prototypes, and the mob classes of
- * `libs/world-model` from their dump (one prototype JSON per line, written by its `MobsTest`).
+ * `libs/codex` from their dump (one prototype JSON per line, written by its `MobsTest`).
  */
 const prototypeFiles = [
   ...PROTOTYPE_DIRS.flatMap((dir) => readdirSync(join(repo, dir))

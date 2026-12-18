@@ -1,0 +1,30 @@
+package com.pessimisticit.scarcity.codex.item;
+
+import com.pessimisticit.scarcity.world.model.Item;
+import java.util.List;
+import java.util.function.Supplier;
+import java.util.stream.Stream;
+
+/** Every item class: a blank of each, made afresh. A new item is one line here. */
+public final class ItemList {
+
+    private ItemList() {
+    }
+
+    /** A blank of every item class, not checked yet. */
+    public static List<Item> all() {
+        return Stream.<Supplier<Item>>of(
+                Amulet::new, BattleAxe::new, Brigandine::new, Broadsword::new, Buckler::new, ChainMail::new,
+                Cloak::new, Club::new, Coif::new, CopperBracelet::new, CopperRing::new, Dagger::new, Dirk::new,
+                Flail::new, Gauntlets::new, Glaive::new, GreatAxe::new, GreatClub::new, GreatFlail::new,
+                GreatHelm::new, Greatsword::new, Greaves::new, Halberd::new, Hatchet::new, HideBarding::new,
+                IronBoots::new, Javelin::new, KiteShield::new, Knife::new, LeatherArmour::new, LeatherBoots::new,
+                LeatherCap::new, LeatherGloves::new, LeatherLeggings::new, Longsword::new, Mace::new,
+                MailChausses::new, Maul::new, MorningStar::new, OpenHelm::new, PaddedArmour::new, Pebble::new,
+                Pike::new, PlateArmour::new, Quarterstaff::new, Rapier::new, RingMail::new, RoundShield::new,
+                Rubble::new, Sabre::new, ScaleArmour::new, ShortSword::new, Spear::new, SpikedCollar::new,
+                StuddedArmour::new, TowerShield::new, Warhammer::new)
+                .map(Supplier::get)
+                .toList();
+    }
+}

@@ -15,8 +15,6 @@ public final class Factions {
     /** The side of every player entity, whatever its faction. */
     public static final String PLAYER = "player";
 
-    private static final Map<String, Faction> STANDARD = load();
-
     private Factions() {
     }
 
@@ -26,7 +24,7 @@ public final class Factions {
 
     /** The standard relations, in the file's order. */
     public static Map<String, Faction> standard() {
-        return STANDARD;
+        return Standard.RELATIONS;
     }
 
     /** The side {@code entity} is on: {@link #PLAYER} for a player, else its faction; null for none. */
@@ -59,7 +57,12 @@ public final class Factions {
         return Collections.unmodifiableMap(copy);
     }
 
-    private static Map<String, Faction> load() {
-        return checked(WorldJson.fromResource("/factions.json", File.class).factions());
+    /** The content's relations, read on first use. */
+    private static final class Standard {
+        private static final Map<String, Faction> RELATIONS =
+                checked(Content.get().read("/factions.json", File.class).factions());
+
+        private Standard() {
+        }
     }
 }

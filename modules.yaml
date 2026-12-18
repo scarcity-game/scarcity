@@ -49,8 +49,8 @@ modules:
     path: clients/web
     # The client bundles the sprites (#208): a new sprite rebuilds, tests and redeploys it.
     # Its checksum test reads the server's vectors (#186), so a change there tests it again.
-    # Its sprite tests draw entities with the game's appearances (#511), read from libs/world-model.
-    paths: [content/sprites, libs/resource-model/src/test/resources/golden/version-checksums.json, libs/world-model/src/main/resources/appearances.json, libs/world-model/src/test/resources/golden/mobs.jsonl]
+    # Its sprite tests draw entities with the game's appearances (#511), read from libs/codex.
+    paths: [content/sprites, libs/resource-model/src/test/resources/golden/version-checksums.json, libs/codex/src/main/resources/appearances.json, libs/codex/src/test/resources/golden/mobs.jsonl]
     toolchain: node
     test: npm ci && npm run lint && npm test && npm run build
     deploy: true
@@ -97,12 +97,23 @@ modules:
     test: mvn -B -ntp -q -f ../../pom.xml -pl libs/world-model -am verify
     deploy: false
 
+  # The game's content: species, items, kits, factions, appearances. Pure; world-model finds it by ServiceLoader.
+  - name: codex
+    kind: library
+    path: libs/codex
+    paths: [pom.xml, .mvn, config/lint, libs/world-model, libs/codex]
+    toolchain: java
+    test: |
+      mvn -B -ntp -q -f ../../pom.xml -pl libs/codex -am install -Dtest=NoSuchTest -Dsurefire.failIfNoSpecifiedTests=false -Dcheckstyle.skip -Dpmd.skip
+      mvn -B -ntp -q -f ../../pom.xml -pl libs/codex verify
+    deploy: false
+
   # The advance: events, effects and log entries in memory. Pure (world-model only), no Docker in tests;
   # tests run the real rules, combat's among them (strikes and throws through the engine).
   - name: world-engine
     kind: library
     path: libs/world-engine
-    paths: [pom.xml, .mvn, config/lint, libs/world-model, libs/combat]
+    paths: [pom.xml, .mvn, config/lint, libs/world-model, libs/codex, libs/combat]
     toolchain: java
     test: |
       mvn -B -ntp -q -f ../../pom.xml -pl libs/world-engine -am install -Dtest=NoSuchTest -Dsurefire.failIfNoSpecifiedTests=false -Dcheckstyle.skip -Dpmd.skip
@@ -113,7 +124,7 @@ modules:
   - name: world-gen
     kind: library
     path: libs/world-gen
-    paths: [pom.xml, .mvn, config/lint, libs/world-model]
+    paths: [pom.xml, .mvn, config/lint, libs/world-model, libs/codex]
     toolchain: java
     test: |
       mvn -B -ntp -q -f ../../pom.xml -pl libs/world-gen -am install -Dtest=NoSuchTest -Dsurefire.failIfNoSpecifiedTests=false -Dcheckstyle.skip -Dpmd.skip
@@ -124,7 +135,7 @@ modules:
   - name: pathfinding
     kind: library
     path: libs/pathfinding
-    paths: [pom.xml, .mvn, config/lint, libs/world-model, libs/world-gen]
+    paths: [pom.xml, .mvn, config/lint, libs/world-model, libs/codex, libs/world-gen]
     toolchain: java
     test: |
       mvn -B -ntp -q -f ../../pom.xml -pl libs/pathfinding -am install -Dtest=NoSuchTest -Dsurefire.failIfNoSpecifiedTests=false -Dcheckstyle.skip -Dpmd.skip
@@ -136,7 +147,7 @@ modules:
   - name: combat
     kind: library
     path: libs/combat
-    paths: [pom.xml, .mvn, config/lint, libs/world-model, libs/combat]
+    paths: [pom.xml, .mvn, config/lint, libs/world-model, libs/codex, libs/combat]
     toolchain: java
     test: |
       mvn -B -ntp -q -f ../../pom.xml -pl libs/combat -am install -Dtest=NoSuchTest -Dsurefire.failIfNoSpecifiedTests=false -Dcheckstyle.skip -Dpmd.skip
@@ -148,7 +159,7 @@ modules:
   - name: combat-sim
     kind: library
     path: libs/combat-sim
-    paths: [pom.xml, .mvn, config/lint, libs/world-model, libs/combat, libs/world-engine, libs/combat-sim]
+    paths: [pom.xml, .mvn, config/lint, libs/world-model, libs/codex, libs/combat, libs/world-engine, libs/combat-sim]
     toolchain: java
     test: |
       mvn -B -ntp -q -f ../../pom.xml -pl libs/combat-sim -am install -Dtest=NoSuchTest -Dsurefire.failIfNoSpecifiedTests=false -Dcheckstyle.skip -Dpmd.skip
@@ -160,7 +171,7 @@ modules:
   - name: world-db
     kind: library
     path: libs/world-db
-    paths: [pom.xml, .mvn, config/lint, libs/resource-model, libs/world-model, libs/combat, libs/world-engine]
+    paths: [pom.xml, .mvn, config/lint, libs/resource-model, libs/world-model, libs/codex, libs/combat, libs/world-engine]
     toolchain: java
     test: |
       mvn -B -ntp -q -f ../../pom.xml -pl libs/world-db -am install -Dtest=NoSuchTest -Dsurefire.failIfNoSpecifiedTests=false -Dcheckstyle.skip -Dpmd.skip
@@ -170,7 +181,7 @@ modules:
   - name: world-seed
     kind: library
     path: libs/world-seed
-    paths: [pom.xml, .mvn, config/lint, libs/resource-model, libs/world-model, libs/world-gen, libs/world-db/src/main/resources/db/world]
+    paths: [pom.xml, .mvn, config/lint, libs/resource-model, libs/world-model, libs/codex, libs/world-gen, libs/world-db/src/main/resources/db/world]
     toolchain: java
     test: |
       mvn -B -ntp -q -f ../../pom.xml -pl libs/world-seed -am install -Dtest=NoSuchTest -Dsurefire.failIfNoSpecifiedTests=false -Dcheckstyle.skip -Dpmd.skip
@@ -182,7 +193,7 @@ modules:
   - name: service-controller
     kind: library
     path: libs/service-controller
-    paths: [pom.xml, .mvn, config/lint, libs/world-model]
+    paths: [pom.xml, .mvn, config/lint, libs/world-model, libs/codex]
     toolchain: java
     test: |
       mvn -B -ntp -q -f ../../pom.xml -pl libs/service-controller -am install -Dtest=NoSuchTest -Dsurefire.failIfNoSpecifiedTests=false -Dcheckstyle.skip -Dpmd.skip
@@ -192,7 +203,7 @@ modules:
   - name: world
     kind: service
     path: services/world
-    paths: [pom.xml, .mvn, config/lint, libs/resource-model, libs/world-model, libs/combat, libs/world-engine, libs/world-db, libs/world-seed, libs/world-gen, libs/observability]
+    paths: [pom.xml, .mvn, config/lint, libs/resource-model, libs/world-model, libs/codex, libs/combat, libs/world-engine, libs/world-db, libs/world-seed, libs/world-gen, libs/observability]
     toolchain: java
     test: |
       mvn -B -ntp -q -f ../../pom.xml -pl services/world -am install -Dtest=NoSuchTest -Dsurefire.failIfNoSpecifiedTests=false -Dcheckstyle.skip -Dpmd.skip
@@ -219,7 +230,7 @@ modules:
   - name: orbital
     kind: service
     path: services/orbital
-    paths: [pom.xml, .mvn, config/lint, libs/observability, libs/service-controller, libs/world-model, libs/combat]
+    paths: [pom.xml, .mvn, config/lint, libs/observability, libs/service-controller, libs/world-model, libs/codex, libs/combat]
     toolchain: java
     test: |
       mvn -B -ntp -q -f ../../pom.xml -pl services/orbital -am install -Dtest=NoSuchTest -Dsurefire.failIfNoSpecifiedTests=false -Dcheckstyle.skip -Dpmd.skip
@@ -233,7 +244,7 @@ modules:
   - name: microbe
     kind: service
     path: services/microbe
-    paths: [pom.xml, .mvn, config/lint, libs/observability, libs/service-controller, libs/world-model]
+    paths: [pom.xml, .mvn, config/lint, libs/observability, libs/service-controller, libs/world-model, libs/codex]
     toolchain: java
     test: |
       mvn -B -ntp -q -f ../../pom.xml -pl services/microbe -am install -Dtest=NoSuchTest -Dsurefire.failIfNoSpecifiedTests=false -Dcheckstyle.skip -Dpmd.skip
@@ -248,7 +259,7 @@ modules:
   - name: brawler
     kind: service
     path: services/brawler
-    paths: [pom.xml, .mvn, config/lint, libs/observability, libs/service-controller, libs/world-model, libs/combat, libs/pathfinding, libs/world-engine, libs/world-gen]
+    paths: [pom.xml, .mvn, config/lint, libs/observability, libs/service-controller, libs/world-model, libs/codex, libs/combat, libs/pathfinding, libs/world-engine, libs/world-gen]
     toolchain: java
     test: |
       mvn -B -ntp -q -f ../../pom.xml -pl services/brawler -am install -Dtest=NoSuchTest -Dsurefire.failIfNoSpecifiedTests=false -Dcheckstyle.skip -Dpmd.skip
@@ -263,7 +274,7 @@ modules:
   - name: diver
     kind: service
     path: services/diver
-    paths: [pom.xml, .mvn, config/lint, libs/observability, libs/service-controller, libs/pathfinding, libs/resource-model, libs/world-model, libs/combat, libs/world-engine, libs/world-db, libs/world-seed, libs/world-gen, services/auth, services/world, services/subscriptions, services/microbe]
+    paths: [pom.xml, .mvn, config/lint, libs/observability, libs/service-controller, libs/pathfinding, libs/resource-model, libs/world-model, libs/codex, libs/combat, libs/world-engine, libs/world-db, libs/world-seed, libs/world-gen, services/auth, services/world, services/subscriptions, services/microbe]
     toolchain: java
     test: |
       mvn -B -ntp -q -f ../../pom.xml -pl services/diver -am install -Dtest=NoSuchTest -Dsurefire.failIfNoSpecifiedTests=false -Dcheckstyle.skip -Dpmd.skip
@@ -278,7 +289,7 @@ modules:
   - name: tasks
     kind: service
     path: services/tasks
-    paths: [pom.xml, .mvn, config/lint, libs/observability, libs/resource-model, libs/world-model, libs/world-engine, libs/world-db]
+    paths: [pom.xml, .mvn, config/lint, libs/observability, libs/resource-model, libs/world-model, libs/codex, libs/world-engine, libs/world-db]
     toolchain: java
     test: |
       mvn -B -ntp -q -f ../../pom.xml -pl services/tasks -am install -Dtest=NoSuchTest -Dsurefire.failIfNoSpecifiedTests=false -Dcheckstyle.skip -Dpmd.skip
@@ -295,7 +306,7 @@ modules:
   - name: sprites
     kind: content
     path: content/sprites
-    paths: [libs/world-model/src/main/resources/prototypes, libs/world-model/src/main/resources/materials.json, libs/world-model/src/main/resources/categories.json, libs/world-model/src/main/resources/appearances.json, libs/world-model/src/test/resources/golden/mobs.jsonl, libs/world-seed/src/main/resources/seed]
+    paths: [libs/world-model/src/main/resources/prototypes, libs/world-model/src/main/resources/materials.json, libs/world-model/src/main/resources/categories.json, libs/codex/src/main/resources/appearances.json, libs/codex/src/test/resources/golden/mobs.jsonl, libs/world-seed/src/main/resources/seed]
     toolchain: node
     test: npm ci && npm test
     deploy: false

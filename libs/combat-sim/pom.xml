@@ -18,6 +18,12 @@
   <dependencies>
     <dependency>
       <groupId>com.pessimistic-it.scarcity</groupId>
+      <artifactId>codex</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+
+    <dependency>
+      <groupId>com.pessimistic-it.scarcity</groupId>
       <artifactId>combat</artifactId>
       <version>${project.version}</version>
     </dependency>
