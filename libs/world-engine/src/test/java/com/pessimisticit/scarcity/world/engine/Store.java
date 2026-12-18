@@ -75,7 +75,7 @@ final class Store {
 
     AreaSnapshot snapshot() {
         SortedMap<String, List<Item>> held = new TreeMap<>();
-        items.forEach((id, item) -> held.computeIfAbsent(holderOf.get(id), h -> new ArrayList<>()).add(item));
+        items.forEach((id, item) -> held.computeIfAbsent(holderOf.get(id), holder -> new ArrayList<>()).add(item));
         return new AreaSnapshot(area, List.copyOf(entities.values()), held, roots, cells);
     }
 
@@ -116,32 +116,32 @@ final class Store {
         return warmedUp;
     }
 
-    private void apply(AdvanceResult r) {
-        area = r.area();
-        for (Write w : r.writes()) {
-            if (w.cell()) {
-                cells.put(w.id(), (Cell) w.resource());
-            } else if (w.item()) {
-                applyItem(w);
-            } else if (w.op() == Write.Op.DESTROYED) {
-                entities.remove(w.id());
+    private void apply(AdvanceResult result) {
+        area = result.area();
+        for (Write write : result.writes()) {
+            if (write.cell()) {
+                cells.put(write.id(), (Cell) write.resource());
+            } else if (write.item()) {
+                applyItem(write);
+            } else if (write.op() == Write.Op.DESTROYED) {
+                entities.remove(write.id());
             } else {
-                entities.put(w.id(), w.entity());
+                entities.put(write.id(), write.entity());
             }
         }
-        r.log().forEach(e -> roots.put(e.seq(), e.root()));
-        log.addAll(r.log());
-        nextSeq = r.lastSeq() + 1;
+        result.log().forEach(entry -> roots.put(entry.seq(), entry.root()));
+        log.addAll(result.log());
+        nextSeq = result.lastSeq() + 1;
         Invariants.afterApply(area, entities.values());
     }
 
-    private void applyItem(Write w) {
-        if (w.op() == Write.Op.DESTROYED) {
-            items.remove(w.id());
-            holderOf.remove(w.id());
+    private void applyItem(Write write) {
+        if (write.op() == Write.Op.DESTROYED) {
+            items.remove(write.id());
+            holderOf.remove(write.id());
         } else {
-            items.put(w.id(), (Item) w.resource());
-            holderOf.put(w.id(), w.parent());
+            items.put(write.id(), (Item) write.resource());
+            holderOf.put(write.id(), write.parent());
         }
     }
 
