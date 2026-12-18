@@ -13,13 +13,13 @@ import java.util.Map;
  * own radius) keeps that far from it. In an enclosed area every line meets
  * a wall.
  */
-final class RayCast {
+public final class RayCast {
 
     private RayCast() {
     }
 
     /** Where the line stops: {@code t} along it, and the entity met there. */
-    record Hit(double t, String entity) {
+    public record Hit(double t, String entity) {
     }
 
     /**
@@ -29,7 +29,7 @@ final class RayCast {
      *
      * @throws IllegalStateException if it meets nothing: the area isn't enclosed
      */
-    static Hit first(AreaView view, Position from, double dx, double dy, double clearance, String ignore) {
+    public static Hit first(AreaView view, Position from, double dx, double dy, double clearance, String ignore) {
         Hit nearest = new Hit(Double.POSITIVE_INFINITY, null);
         for (Map.Entry<String, Entity> e : view.entities().entrySet()) {
             Entity entity = e.getValue();
@@ -49,7 +49,7 @@ final class RayCast {
         return nearest;
     }
 
-    static Position along(Position from, double dx, double dy, double t) {
+    public static Position along(Position from, double dx, double dy, double t) {
         return new Position(from.x() + t * dx, from.y() + t * dy);
     }
 }

@@ -15,7 +15,7 @@ import com.pessimisticit.scarcity.world.model.Entity;
  */
 public final class Die implements Effect<Die.Params> {
 
-    /** Wired to the standard {@code settle}, for rules that take it without the catalogue ({@link Damage#INSTANCE}). */
+    /** Wired to the standard {@code settle}, for rules that take it without the catalogue (combat's {@code damage}). */
     public static final Die INSTANCE = new Die(new Settle(CreateItem.INSTANCE, Stack.INSTANCE));
 
     private final Drop drop;

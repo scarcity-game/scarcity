@@ -1,5 +1,6 @@
 package com.pessimisticit.scarcity.world.db;
 
+import com.pessimisticit.scarcity.combat.Combat;
 import com.pessimisticit.scarcity.resourcemodel.ChangeBatch;
 import com.pessimisticit.scarcity.resourcemodel.JdbcResourceStore;
 import com.pessimisticit.scarcity.resourcemodel.PostgresChangePublisher;
@@ -9,7 +10,6 @@ import com.pessimisticit.scarcity.world.engine.AdvanceResult;
 import com.pessimisticit.scarcity.world.engine.AreaSnapshot;
 import com.pessimisticit.scarcity.world.engine.Engine;
 import com.pessimisticit.scarcity.world.engine.Intent;
-import com.pessimisticit.scarcity.world.model.rules.Catalogue;
 import com.zaxxer.hikari.HikariDataSource;
 import java.nio.file.Path;
 import java.sql.DriverManager;
@@ -97,7 +97,7 @@ abstract class DbTest {
         return tx.execute(s -> {
             AreaHead head = areaLock.begin(areaId, now);
             AreaSnapshot snapshot = areaRepository.load(areaId);
-            AdvanceResult result = Engine.advance(snapshot, intent, rng, head.nextSeq(), Catalogue.standard());
+            AdvanceResult result = Engine.advance(snapshot, intent, rng, head.nextSeq(), Combat.standard());
             areaRepository.commit(head, snapshot, result, TRACEPARENT);
             return result;
         });

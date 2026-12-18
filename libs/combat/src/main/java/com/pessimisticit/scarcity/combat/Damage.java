@@ -1,4 +1,4 @@
-package com.pessimisticit.scarcity.world.model.rules;
+package com.pessimisticit.scarcity.combat;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.pessimisticit.scarcity.world.model.Check;
@@ -7,6 +7,13 @@ import com.pessimisticit.scarcity.world.model.Draw;
 import com.pessimisticit.scarcity.world.model.Draws;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Position;
+import com.pessimisticit.scarcity.world.model.rules.AreaView;
+import com.pessimisticit.scarcity.world.model.rules.Bleed;
+import com.pessimisticit.scarcity.world.model.rules.Die;
+import com.pessimisticit.scarcity.world.model.rules.Effect;
+import com.pessimisticit.scarcity.world.model.rules.EffectContext;
+import com.pessimisticit.scarcity.world.model.rules.LogTag;
+import com.pessimisticit.scarcity.world.model.rules.MessageType;
 
 /**
  * {@code damage}: lowers the target's {@code hp} by a gaussian draw

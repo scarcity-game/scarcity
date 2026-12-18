@@ -7,8 +7,6 @@ import com.pessimisticit.scarcity.world.model.Draw;
 import com.pessimisticit.scarcity.world.model.Draws;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
-import com.pessimisticit.scarcity.world.model.rules.Damage;
-import com.pessimisticit.scarcity.world.model.rules.DamageRoll;
 import com.pessimisticit.scarcity.world.model.rules.Effect;
 import com.pessimisticit.scarcity.world.model.rules.EffectContext;
 import com.pessimisticit.scarcity.world.model.rules.LogTag;

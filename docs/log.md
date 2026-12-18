@@ -99,9 +99,10 @@ is written, so its `changed` entries from that advance carry `version: null`.
   finds the log entry for what it sees. An action that started before the log
   existed has none; its `action-end` has `cause: null`.
 - A draw in `draws` is the same record as in `action-types.md`, plus `"for"`
-  saying what was drawn. Only a strike's draws are logged: `"hit"` on the
-  `melee-attack` entry and `"damage"` on the `damage` entry (root `AGENTS.md`,
-  "Randomness"). Every other draw (generation, spawning, scatter, breakage,
+  saying what was drawn. Only a hit's draws are logged: `"hit"` on the
+  `melee-attack` entry and `"damage"` on the `damage` entry, for a strike or a
+  thrown projectile (root `AGENTS.md`, "Randomness"). Every other draw
+  (generation, spawning, scatter, breakage,
   blood, ageing, a behaviour's pick) is taken from the seeded source unlogged.
   A controller reports no draws: its `reported` names the `choices` it drew
   from and why others were infeasible.

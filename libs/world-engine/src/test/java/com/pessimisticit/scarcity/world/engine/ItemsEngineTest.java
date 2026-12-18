@@ -3,6 +3,7 @@ package com.pessimisticit.scarcity.world.engine;
 import static com.pessimisticit.scarcity.world.engine.Room.ORBITER;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.pessimisticit.scarcity.combat.Damage;
 import com.pessimisticit.scarcity.world.model.ActionSpec;
 import com.pessimisticit.scarcity.world.model.Appearance;
 import com.pessimisticit.scarcity.world.model.Creature;
@@ -23,8 +24,9 @@ class ItemsEngineTest {
     private static final String RAT = "entity:00000000-0000-4000-8000-0000000000c2";
     private static final String DAGGER = "item:00000000-0000-4000-8000-0000000000c3";
     private static final String CAP = "item:00000000-0000-4000-8000-0000000000c4";
+    /** The standard rules with this test's fixed-damage {@code strike} and combat's {@code damage}, which it triggers. */
     private static final Catalogue RULES = Catalogue.standard()
-            .with(List.of(EffectEngineTest.Strike.INSTANCE), List.of());
+            .with(List.of(EffectEngineTest.Strike.INSTANCE), List.of(Damage.INSTANCE));
 
     /** A humanoid at (8, 4) played by orbital, a stash beside it with a dagger, and a rat at 1 hp holding a cap. */
     private static Store store() {

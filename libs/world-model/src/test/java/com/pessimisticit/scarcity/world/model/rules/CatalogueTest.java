@@ -53,10 +53,6 @@ class CatalogueTest {
         return new ActionSpec(type, TestArea.object(params));
     }
 
-    private static String throwAt(String at) {
-        return "{\"at\":" + at + ",\"spread\":0.2,\"recovery\":2.0,\"projectile\":" + TestArea.projectileJson() + "}";
-    }
-
     /** An effect of {@code name} that does nothing, as a rules lib would add. */
     private static Effect<Destroy.Params> named(String name) {
         return new Effect<>() {
@@ -89,7 +85,7 @@ class CatalogueTest {
     @Test
     void theStandardCatalogueIsTheDocTables() throws IOException {
         assertThat(docTable("Action types")).containsExactly("age", "arrive", "decay", "dig", "drop", "equip", "fill",
-                "pick-up", "spawn", "step", "throw", "traverse", "unequip", "wait");
+                "pick-up", "spawn", "step", "traverse", "unequip", "wait");
         assertThat(CATALOGUE.actionNames()).isEqualTo(docTable("Action types"));
         assertThat(CATALOGUE.effectNames()).isEqualTo(docTable("Effect types"));
     }
@@ -105,20 +101,6 @@ class CatalogueTest {
     void twoTypesWithOneNameAreAnError() {
         assertThatThrownBy(() -> Catalogue.of(List.of(Wait.INSTANCE, Wait.INSTANCE), List.of()))
                 .hasMessage("two types named 'wait'");
-    }
-
-    @Test
-    void aStartedThrowIsBoundAndBuildsItsActionInProgress() {
-        BoundAction<?> bound = CATALOGUE.start(spec("throw", throwAt("{\"x\":5.0,\"y\":4.0}")), orbiter());
-        assertThat(bound.action()).isInstanceOf(Throw.class);
-        ActionInProgress actionInProgress = bound.inProgress(orbiter().entity(), 10.0, 7L);
-        assertThat(actionInProgress.type()).isEqualTo("throw");
-        assertThat(actionInProgress.start()).isEqualTo(10.0);
-        assertThat(actionInProgress.end()).isEqualTo(12.0);
-        assertThat(actionInProgress.timing()).isEqualTo(Timing.START);
-        assertThat(actionInProgress.seq()).isEqualTo(7L);
-        assertThat(actionInProgress.params()).isEqualTo(TestArea.object(throwAt("{\"x\":5.0,\"y\":4.0}")));
-        assertThat(bound.onStart(orbiter())).extracting(EffectCall::type).containsExactly("line-attack");
     }
 
     @Test
@@ -160,29 +142,6 @@ class CatalogueTest {
         assertThatThrownBy(() -> CATALOGUE.start(spec("wait", "{\"duration\":\"1.0\"}"), orbiter()))
                 .isInstanceOf(InvalidAction.class)
                 .hasMessageStartingWith("wait params at 'duration': ");
-    }
-
-    @Test
-    void anUnknownParamIsInvalid() {
-        assertThatThrownBy(() -> CATALOGUE.start(spec("throw", throwAt("{\"x\":5.0,\"y\":4.0}")
-                .replace("\"spread\"", "\"target\":\"" + PILLAR + "\",\"spread\"")), orbiter()))
-                .isInstanceOf(InvalidAction.class)
-                .hasMessage("throw params at 'target': target: unknown key");
-    }
-
-    @Test
-    void aBadProjectileTemplateIsInvalidBeforeTheThrowStarts() {
-        String params = throwAt("{\"x\":5.0,\"y\":4.0}").replace("{\"prototype\":\"pebble\"}", "{}");
-        assertThatThrownBy(() -> CATALOGUE.start(spec("throw", params), orbiter()))
-                .isInstanceOf(InvalidAction.class)
-                .hasMessage("throw params at 'projectile.state.prototype': prototype: required");
-    }
-
-    @Test
-    void aValidateFailureNamesTheActionAndTheField() {
-        assertThatThrownBy(() -> CATALOGUE.start(spec("throw", throwAt("{\"x\":8.0,\"y\":4.0}")), orbiter()))
-                .isInstanceOf(InvalidAction.class)
-                .hasMessageStartingWith("throw: at: must differ from the entity's position");
     }
 
     @Test

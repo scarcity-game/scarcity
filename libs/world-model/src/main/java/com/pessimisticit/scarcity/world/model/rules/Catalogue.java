@@ -42,13 +42,11 @@ public final class Catalogue {
         Settle settle = new Settle(createItem, stack);
         Die die = new Die(settle);
         Bleed bleed = Bleed.INSTANCE;
-        Damage damage = new Damage(bleed, die);
         NextStage nextStage = NextStage.INSTANCE;
         Depart depart = Depart.INSTANCE;
         Appear appear = Appear.INSTANCE;
         Decay decay = new Decay(destroy);
         Break breakEffect = new Break(settle);
-        LineAttack lineAttack = new LineAttack(damage, breakEffect);
         SpawnWait spawnWait = SpawnWait.INSTANCE;
         SpawnMake spawnMake = new SpawnMake(create);
         Take take = new Take(createItem, stack);
@@ -56,10 +54,10 @@ public final class Catalogue {
         Equip equip = Equip.INSTANCE;
         Unequip unequip = Unequip.INSTANCE;
         return of(
-                List.of(new Spawn(spawnWait, spawnMake), Step.INSTANCE, Wait.INSTANCE, new Throw(lineAttack), decay, new Traverse(depart),
+                List.of(new Spawn(spawnWait, spawnMake), Step.INSTANCE, Wait.INSTANCE, decay, new Traverse(depart),
                         new Arrive(appear), new Age(nextStage), DigAction.INSTANCE, FillAction.INSTANCE,
                         new PickUp(take), new DropAction(drop), new EquipAction(equip), new UnequipAction(unequip)),
-                List.of(spawnWait, spawnMake, lineAttack, create, destroy, die, nextStage, damage, bleed, breakEffect, settle, createItem, stack, depart, appear, Fill.INSTANCE, Dig.INSTANCE,
+                List.of(spawnWait, spawnMake, create, destroy, die, nextStage, bleed, breakEffect, settle, createItem, stack, depart, appear, Fill.INSTANCE, Dig.INSTANCE,
                         take, drop, equip, unequip));
     }
 

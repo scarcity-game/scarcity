@@ -35,6 +35,7 @@ FROM deps AS build
 
 COPY libs/observability/src libs/observability/src
 COPY libs/world-model/src libs/world-model/src
+COPY libs/combat/src libs/combat/src
 COPY libs/service-controller/src libs/service-controller/src
 COPY services/orbital/src services/orbital/src
 RUN mvn -B -ntp -q -pl services/orbital -am package -DskipTests

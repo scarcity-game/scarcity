@@ -18,6 +18,25 @@ idle), interest management and fog of war, deltas in patches, Redis Streams
 for fan-out, area leases across `world` instances, and services that control NPCs at different levels of intelligence through
 the same intents API.
 
+## 2026-12-16: combat model v2; the combat math lives in libs/combat (#238, #1478)
+Decided with the human after a survey of MMOs, tabletop games and roguelikes (#238, "Combat model v2"):
+- **Avoid and absorb are separate.** Evasion makes a strike miss (accuracy against evasion, #1483);
+  mitigation shrinks a hit that lands (armour per damage type, #1482).
+- **Diminishing returns everywhere, no hard caps.** Every stat, skill and item value enters through one log
+  curve, `soft(x, k) = ln(1 + x/k)`, so each point is worth less than the last and nothing reaches 0% or 100%.
+  Damage and hp are floats, so armour can bring a hit near zero without reaching it.
+- **Three physical damage types**: slashing, piercing, bludgeoning; magic types come later in the same maps.
+- **Armour applies to every hit**, thrown ones too.
+- **Levels and skills.** `level` is a float: the character level is its floor, the fraction progress to the
+  next (#1485). Experience from a kill is split among the living entities in the area hostile to the dead one,
+  weighted by level so the highest take the lion's share (escorting a low-level ally doesn't pay). Levels give
+  skill points for skills discovered by doing; weapon skills are by weapon type (#1486).
+- **Combat math lives in `libs/combat`**, not `libs/world-model`: the world model holds resources and their
+  state, not how they change (#1479 takes the rest of the rules out). `damage`, `throw` and `line-attack`
+  moved there with `strike`, so armour can reach thrown hits without a second `damage`. `world-engine`'s and
+  `world-db`'s tests run the combat catalogue (a test-scope dependency); combat's own tests no longer depend on
+  the engine, which would be a cycle.
+
 ## 2026-12-09: equipment is drawn from what a creature wears (#512)
 A creature stores `wearing`, the prototypes of its equipped items, which the engine keeps in step with its
 items, and its derived `appearance` is dressed in them (`docs/resources.md`, "Appearance"). Each item's look

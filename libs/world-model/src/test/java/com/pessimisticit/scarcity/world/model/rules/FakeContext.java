@@ -17,30 +17,30 @@ import java.util.function.UnaryOperator;
 import java.util.random.RandomGenerator;
 
 /** An EffectContext that applies changes to a map and records everything else. */
-final class FakeContext implements EffectContext {
+public final class FakeContext implements EffectContext {
 
-    static final String AREA = "area:00000000-0000-4000-8000-000000000002";
+    public static final String AREA = "area:00000000-0000-4000-8000-000000000002";
 
-    record Started(String id, ActionSpec actionSpec) {
+    public record Started(String id, ActionSpec actionSpec) {
     }
 
-    record Drawn(String forWhat, Draw draw) {
+    public record Drawn(String forWhat, Draw draw) {
     }
 
-    final SortedMap<String, Entity> entities;
-    final List<EffectCall<?>> triggered;
-    final List<Started> started;
-    final List<Drawn> draws;
-    final List<String> destroyed;
-    final List<String> created;
-    final List<Departure> departures = new ArrayList<>();
-    final SortedMap<String, Item> items = new TreeMap<>();
-    final Map<String, List<String>> held = new HashMap<>();
-    Record result;
+    public final SortedMap<String, Entity> entities;
+    public final List<EffectCall<?>> triggered;
+    public final List<Started> started;
+    public final List<Drawn> draws;
+    public final List<String> destroyed;
+    public final List<String> created;
+    public final List<Departure> departures = new ArrayList<>();
+    public final SortedMap<String, Item> items = new TreeMap<>();
+    public final Map<String, List<String>> held = new HashMap<>();
+    public Record result;
     private final Area area;
     private final RandomGenerator random;
 
-    FakeContext(Area area, Map<String, Entity> entities, RandomGenerator random) {
+    public FakeContext(Area area, Map<String, Entity> entities, RandomGenerator random) {
         this.entities = new TreeMap<>();
         this.triggered = new ArrayList<>();
         this.started = new ArrayList<>();
@@ -134,7 +134,7 @@ final class FakeContext implements EffectContext {
         destroyed.add(id);
     }
 
-    final SortedMap<String, Cell> cells = new TreeMap<>();
+    public final SortedMap<String, Cell> cells = new TreeMap<>();
 
     @Override
     public SortedMap<String, Cell> cells() {

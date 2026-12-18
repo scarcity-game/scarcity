@@ -1,11 +1,11 @@
 package com.pessimisticit.scarcity.orbital;
 
+import com.pessimisticit.scarcity.combat.Projectile;
+import com.pessimisticit.scarcity.combat.Throw;
 import com.pessimisticit.scarcity.controller.Choice;
 import com.pessimisticit.scarcity.orbital.OrbitalProperties.ThrowSettings;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.WorldJson;
-import com.pessimisticit.scarcity.world.model.rules.Projectile;
-import com.pessimisticit.scarcity.world.model.rules.Throw;
 import java.util.Comparator;
 import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -55,6 +55,6 @@ public final class ThrowChoice implements Choice {
             return Plan.none("no " + targetPrototype + " in " + situation.turnFrame().area());
         }
         Entity at = nearest.get();
-        return Plan.of(Throw.specFor(new Throw.Params(at.position(), spread, recovery, projectile)));
+        return Plan.of(new Throw.Params(at.position(), spread, recovery, projectile).spec());
     }
 }

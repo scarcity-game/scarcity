@@ -2,10 +2,10 @@ package com.pessimisticit.scarcity.world.db;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.pessimisticit.scarcity.combat.Combat;
 import com.pessimisticit.scarcity.world.engine.AdvanceResult;
 import com.pessimisticit.scarcity.world.engine.AreaSnapshot;
 import com.pessimisticit.scarcity.world.engine.Engine;
-import com.pessimisticit.scarcity.world.model.rules.Catalogue;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -33,7 +33,7 @@ class LockTest extends DbTest {
             await(release);
             AreaSnapshot snapshot = areaRepository.load(room.area);
             AdvanceResult advanceResult = Engine.advance(snapshot, room.waitFor(1.0), new ScriptedRandom(), head.nextSeq(),
-                    Catalogue.standard());
+                    Combat.standard());
             areaRepository.commit(head, snapshot, advanceResult, TRACEPARENT);
             return advanceResult;
         }));

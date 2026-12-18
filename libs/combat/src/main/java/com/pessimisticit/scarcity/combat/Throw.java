@@ -1,4 +1,4 @@
-package com.pessimisticit.scarcity.world.model.rules;
+package com.pessimisticit.scarcity.combat;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.pessimisticit.scarcity.world.model.ActionSpec;
@@ -8,6 +8,13 @@ import com.pessimisticit.scarcity.world.model.InvalidAction;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Timing;
 import com.pessimisticit.scarcity.world.model.WorldJson;
+import com.pessimisticit.scarcity.world.model.rules.Action;
+import com.pessimisticit.scarcity.world.model.rules.Actor;
+import com.pessimisticit.scarcity.world.model.rules.AreaView;
+import com.pessimisticit.scarcity.world.model.rules.Effect;
+import com.pessimisticit.scarcity.world.model.rules.EffectCall;
+import com.pessimisticit.scarcity.world.model.rules.LogTag;
+import com.pessimisticit.scarcity.world.model.rules.MessageType;
 import java.util.List;
 
 /**
@@ -25,11 +32,6 @@ public final class Throw implements Action<Throw.Params> {
         this.lineAttack = lineAttack;
     }
 
-    /** The spec of a throw, which needs no collaborators. */
-    public static ActionSpec specFor(Params params) {
-        return new ActionSpec(NAME, WorldJson.toObject(params));
-    }
-
     public record Params(
             @JsonProperty(required = true) Position at,
             @JsonProperty(required = true) double spread,
@@ -40,6 +42,11 @@ public final class Throw implements Action<Throw.Params> {
             Check.nonNegative(spread, "spread");
             Check.positive(recovery, "recovery");
             Check.required(projectile, "projectile");
+        }
+
+        /** The spec of a throw of these params, which needs no collaborators: what a controller sends. */
+        public ActionSpec spec() {
+            return new ActionSpec(NAME, WorldJson.toObject(this));
         }
     }
 

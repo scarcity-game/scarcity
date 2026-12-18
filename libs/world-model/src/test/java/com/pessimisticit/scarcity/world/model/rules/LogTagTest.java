@@ -15,8 +15,6 @@ import org.junit.jupiter.api.Test;
 /** How rules tag their log entries (docs/log.md, "Messages"). */
 class LogTagTest {
 
-    private static final Damage.Params HIT_PILLAR = new Damage.Params(PILLAR, new Position(8.0, 4.0), 2.0, 0.5, 0.5, 4.0);
-
     private static AreaView played(String id) {
         Map<String, Entity> entities = new TreeMap<>(TestArea.seed());
         entities.put(id, entities.get(id).withController(new Controller.User("user-1")));
@@ -43,13 +41,6 @@ class LogTagTest {
         assertThat(servicePlayed().playedByUser(ORBITER)).isFalse();
         assertThat(TestArea.view(TestArea.seed()).playedByUser(PILLAR)).isFalse();
         assertThat(played(ORBITER).playedByUser("entity:gone")).isFalse();
-    }
-
-    @Test
-    void damageIsLevel5BetweenMobsAnd7WhenAUsersEntityIsHitOrHits() {
-        assertThat(Damage.INSTANCE.logTag(HIT_PILLAR, servicePlayed(), ORBITER)).isEqualTo(new LogTag(MessageType.DAMAGE, 5));
-        assertThat(Damage.INSTANCE.logTag(HIT_PILLAR, played(PILLAR), ORBITER)).isEqualTo(new LogTag(MessageType.DAMAGE, 7));
-        assertThat(Damage.INSTANCE.logTag(HIT_PILLAR, played(ORBITER), ORBITER)).isEqualTo(new LogTag(MessageType.DAMAGE, 7));
     }
 
     @Test

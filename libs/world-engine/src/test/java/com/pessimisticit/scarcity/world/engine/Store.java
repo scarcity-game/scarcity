@@ -1,5 +1,6 @@
 package com.pessimisticit.scarcity.world.engine;
 
+import com.pessimisticit.scarcity.combat.Combat;
 import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.Entity;
@@ -41,7 +42,7 @@ final class Store {
     }
 
     Store(Area area) {
-        this(area, Catalogue.standard());
+        this(area, Combat.standard());
     }
 
     Store put(String id, Entity state) {

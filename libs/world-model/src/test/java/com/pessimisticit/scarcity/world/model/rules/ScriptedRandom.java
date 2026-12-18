@@ -5,24 +5,24 @@ import java.util.Deque;
 import java.util.random.RandomGenerator;
 
 /** A generator that returns scripted uniforms and gaussians, and fails when one runs out. */
-final class ScriptedRandom implements RandomGenerator {
+public final class ScriptedRandom implements RandomGenerator {
 
     private final Deque<Double> uniforms;
     private final Deque<Double> normals;
 
-    ScriptedRandom() {
+    public ScriptedRandom() {
         this.uniforms = new ArrayDeque<>();
         this.normals = new ArrayDeque<>();
     }
 
-    ScriptedRandom uniform(double... us) {
+    public ScriptedRandom uniform(double... us) {
         for (double u : us) {
             uniforms.add(u);
         }
         return this;
     }
 
-    ScriptedRandom normal(double... zs) {
+    public ScriptedRandom normal(double... zs) {
         for (double z : zs) {
             normals.add(z);
         }
@@ -30,7 +30,7 @@ final class ScriptedRandom implements RandomGenerator {
     }
 
     /** How many scripted values were not drawn: 0 when the code under test took every one. */
-    int left() {
+    public int left() {
         return uniforms.size() + normals.size();
     }
 

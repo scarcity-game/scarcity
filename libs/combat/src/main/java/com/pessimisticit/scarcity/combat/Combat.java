@@ -1,19 +1,33 @@
 package com.pessimisticit.scarcity.combat;
 
+import com.pessimisticit.scarcity.world.model.rules.Break;
 import com.pessimisticit.scarcity.world.model.rules.Catalogue;
-import com.pessimisticit.scarcity.world.model.rules.Damage;
+import com.pessimisticit.scarcity.world.model.rules.CreateItem;
+import com.pessimisticit.scarcity.world.model.rules.Settle;
+import com.pessimisticit.scarcity.world.model.rules.Stack;
 import java.util.List;
 
-/** The fighting rules (docs/action-types.md, {@code strike}), wired to each other and added to a catalogue. */
+/**
+ * The fighting rules (docs/action-types.md, "Combat"), wired to each other and added to a catalogue: every rule
+ * that decides whether something is hit and how much it is hurt ({@code strike}, {@code throw}, their attacks and
+ * {@code damage}). The world model holds the state they change; the math lives here.
+ */
 public final class Combat {
 
     private Combat() {
     }
 
-    /** {@code base} with {@code strike} and {@code melee-attack}; a hit's damage kills at 0 hp (#450). */
+    /**
+     * {@code base} with {@code strike}, {@code throw}, {@code melee-attack}, {@code line-attack} and {@code damage};
+     * a hit's damage kills at 0 hp (#450). {@code base} has no {@code damage} of its own.
+     */
     public static Catalogue addTo(Catalogue base) {
-        MeleeAttack meleeAttack = new MeleeAttack(Damage.INSTANCE);
-        return base.with(List.of(new Strike(meleeAttack)), List.of(meleeAttack));
+        Damage damage = Damage.INSTANCE;
+        MeleeAttack meleeAttack = new MeleeAttack(damage);
+        LineAttack lineAttack = new LineAttack(damage, new Break(new Settle(CreateItem.INSTANCE, Stack.INSTANCE)));
+        return base.with(
+                List.of(new Strike(meleeAttack), new Throw(lineAttack)),
+                List.of(meleeAttack, lineAttack, damage));
     }
 
     /** {@link Catalogue#standard()} with the fighting rules: what services/world runs. */
