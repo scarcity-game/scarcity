@@ -29,7 +29,7 @@ public final class Crocodile extends Lizard implements Reptile {
         return skilled(made(new Crocodile(), new Profile(250_000.0, 0.9, 8.0, 0.55, 26.0,
                 new Attributes(7.0, 7.0, 3.0, 1.0),
                 FIGHTER, new Body(true), BloodColor.RED,
-                natural(5.0, new DamageTypes(0.0, 0.8, 0.2), 0.4, 1.5)),
+                naturalWeapon(5.0, new DamageTypes(0.0, 0.8, 0.2), 0.4, 1.5)),
                 new Protection(5.0, 4.0, 3.0)),
                 Map.entry("unarmed", 5.0),
                 Map.entry("dodging", 1.0));

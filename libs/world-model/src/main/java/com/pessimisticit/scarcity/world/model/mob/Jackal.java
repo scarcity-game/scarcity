@@ -29,7 +29,7 @@ public final class Jackal extends Canine implements Beast {
         return skilled(made(new Jackal(), new Profile(10_000.0, 1.7, 10.0, 0.2, 5.0,
                 new Attributes(1.0, 1.5, 6.0, 1.0),
                 FIGHTER, new Body(true), BloodColor.RED,
-                natural(1.5, DamageTypes.PIERCING, 0.2, 0.9)),
+                naturalWeapon(1.5, DamageTypes.PIERCING, 0.2, 0.9)),
                 new Protection(0.3, 0.2, 0.2)),
                 Map.entry("unarmed", 2.0),
                 Map.entry("dodging", 2.0));

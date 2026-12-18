@@ -29,7 +29,7 @@ public final class GiantNewt extends Lizard implements Reptile {
         return skilled(made(new GiantNewt(), new Profile(2_000.0, 0.9, 8.0, 0.15, 4.0,
                 new Attributes(1.2, 1.5, 5.0, 1.0),
                 FIGHTER, new Body(true), BloodColor.RED,
-                natural(1.1, DamageTypes.PIERCING, 0.2, 1.0)),
+                naturalWeapon(1.1, DamageTypes.PIERCING, 0.2, 1.0)),
                 new Protection(0.5, 0.3, 0.2)),
                 Map.entry("unarmed", 1.0),
                 Map.entry("dodging", 1.0));

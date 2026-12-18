@@ -29,7 +29,7 @@ public final class FrostGiant extends Giant implements Giantkin {
         return skilled(made(new FrostGiant(), new Profile(600_000.0, 0.95, 14.0, 1.0, 55.0,
                 new Attributes(13.5, 14.0, 5.0, 4.0),
                 FIGHTER, new Body(true), BloodColor.BLUE,
-                natural(6.5, DamageTypes.BLUDGEONING, 0.7, 1.5)),
+                naturalWeapon(6.5, DamageTypes.BLUDGEONING, 0.7, 1.5)),
                 new Protection(4.0, 3.0, 5.0)),
                 Map.entry("unarmed", 9.0),
                 Map.entry("axes", 11.0),

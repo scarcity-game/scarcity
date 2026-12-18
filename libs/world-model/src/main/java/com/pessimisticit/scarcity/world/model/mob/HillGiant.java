@@ -29,7 +29,7 @@ public final class HillGiant extends Giant implements Giantkin {
         return skilled(made(new HillGiant(), new Profile(450_000.0, 0.9, 14.0, 0.85, 44.0,
                 new Attributes(11.0, 12.0, 4.0, 2.0),
                 FIGHTER, new Body(true), BloodColor.RED,
-                natural(5.8, DamageTypes.BLUDGEONING, 0.7, 1.5)),
+                naturalWeapon(5.8, DamageTypes.BLUDGEONING, 0.7, 1.5)),
                 new Protection(3.0, 2.5, 3.0)),
                 Map.entry("unarmed", 8.0),
                 Map.entry("clubs", 9.0),

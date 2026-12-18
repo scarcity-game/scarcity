@@ -29,7 +29,7 @@ public final class GiantBeetle extends Insect implements Swarm {
         return skilled(made(new GiantBeetle(), new Profile(6_000.0, 0.7, 8.0, 0.25, 12.0,
                 new Attributes(3.0, 3.5, 3.0, 1.0),
                 FIGHTER, new Body(false), BloodColor.YELLOW,
-                natural(2.2, new DamageTypes(0.6, 0.1, 0.3), 0.2, 1.2)),
+                naturalWeapon(2.2, new DamageTypes(0.6, 0.1, 0.3), 0.2, 1.2)),
                 new Protection(4.0, 3.0, 2.5)),
                 Map.entry("unarmed", 2.0),
                 Map.entry("dodging", 1.0));

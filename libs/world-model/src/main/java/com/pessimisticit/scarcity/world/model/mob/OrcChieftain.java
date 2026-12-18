@@ -32,7 +32,7 @@ public final class OrcChieftain extends Humanoid implements Goblinkin {
         return skilled(made(new OrcChieftain(), new Profile(110_000.0, 0.9, 12.0, 0.3, 28.0,
                 new Attributes(8.0, 7.0, 6.0, 3.0),
                 FIGHTER, new Body(true), BloodColor.RED,
-                natural(3.4, DamageTypes.BLUDGEONING, 0.3, 1.0)),
+                naturalWeapon(3.4, DamageTypes.BLUDGEONING, 0.3, 1.0)),
                 new Protection(1.0, 0.7, 0.8)),
                 Map.entry("unarmed", 5.0),
                 Map.entry("axes", 8.0),

@@ -6,7 +6,7 @@ import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.util.function.Function;
 
-/** Reads a prototype's JSON file from the classpath, for {@link Prototypes} and {@link ItemPrototypes}. */
+/** Reads a prototype's JSON file from the classpath, for {@link Prototypes}. */
 final class PrototypeFiles {
 
     private PrototypeFiles() {

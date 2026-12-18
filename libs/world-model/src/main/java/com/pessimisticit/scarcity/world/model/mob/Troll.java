@@ -29,7 +29,7 @@ public final class Troll extends Giant implements Giantkin {
         return skilled(made(new Troll(), new Profile(350_000.0, 1.0, 12.0, 0.5, 36.0,
                 new Attributes(8.0, 9.0, 5.0, 2.0),
                 FIGHTER, new Body(true), BloodColor.GREEN,
-                natural(5.0, new DamageTypes(0.6, 0.1, 0.3), 0.5, 1.1)),
+                naturalWeapon(5.0, new DamageTypes(0.6, 0.1, 0.3), 0.5, 1.1)),
                 new Protection(3.5, 3.0, 3.0)),
                 Map.entry("unarmed", 8.0),
                 Map.entry("clubs", 4.0),

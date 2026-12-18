@@ -2,8 +2,9 @@ package com.pessimisticit.scarcity.combat.sim;
 
 import com.pessimisticit.scarcity.world.model.Creature;
 import com.pessimisticit.scarcity.world.model.DamageTypes;
+import com.pessimisticit.scarcity.world.model.ItemTemplate;
 import com.pessimisticit.scarcity.world.model.Protection;
-import com.pessimisticit.scarcity.world.model.Weapon;
+import com.pessimisticit.scarcity.world.model.WeaponStats;
 import com.pessimisticit.scarcity.world.model.rules.Kit;
 import java.util.ArrayList;
 import java.util.List;
@@ -93,7 +94,7 @@ record Report(Roster roster, Map<Matchup, Tally> tallies, int fights, long seed)
                 .append("|---|---|---|---|---|---|---|\n");
         roster.foes().forEach(foe -> {
             Creature creature = foe.prototype();
-            Weapon weapon = creature.naturalWeapon();
+            WeaponStats weapon = creature.naturalWeapon();
             Protection armour = creature.naturalProtection();
             out.append("| ").append(foe.name()).append(" | ").append(Roster.levelKey(foe.level()))
                     .append(" | ").append(number(creature.hp()))
@@ -116,9 +117,14 @@ record Report(Roster roster, Map<Matchup, Tally> tallies, int fights, long seed)
                 protection.bludgeoning());
     }
 
+    /** A kit piece as the roster names it: {@code fine-longsword}, or the plain prototype. */
+    private static String label(ItemTemplate item) {
+        return item.quality() == null ? item.prototype() : item.quality().label() + "-" + item.prototype();
+    }
+
     private static String kit(String species) {
         List<Kit> kit = Kit.of(species);
-        return kit.isEmpty() ? "–" : kit.stream().map(piece -> piece.item().prototype() + " "
+        return kit.isEmpty() ? "–" : kit.stream().map(piece -> label(piece.item()) + " "
                 + Math.round(100 * piece.p()) + "%").collect(Collectors.joining(", "));
     }
 

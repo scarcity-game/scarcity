@@ -17,6 +17,7 @@ import com.pessimisticit.scarcity.world.model.Prototypes;
 import com.pessimisticit.scarcity.world.model.Slot;
 import com.pessimisticit.scarcity.world.model.Stash;
 import com.pessimisticit.scarcity.world.model.WorldJson;
+import com.pessimisticit.scarcity.world.model.item.Weapon;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -208,7 +209,8 @@ class ItemsTest {
         assertThat(gear).allMatch(Item::equipped);
         assertThat(gear.get(0).mass()).isEqualTo(450.0);
         assertThat(gear.get(1).mass()).isCloseTo(6825.0, within(1e-9));
-        assertThat(gear.get(0).weapon()).as("z 0: the prototype's").isEqualTo(ItemPrototypes.get("dagger").weapon());
+        assertThat(((Weapon) gear.get(0)).weapon()).as("z 0: the prototype's")
+                .isEqualTo(((Weapon) ItemPrototypes.get("dagger")).weapon());
 
         FakeContext ctx = ctx();
         Create.INSTANCE.run(new Create.Params(FakeContext.AREA, goblin.withPosition(new Position(3.0, 3.0)), null, gear),

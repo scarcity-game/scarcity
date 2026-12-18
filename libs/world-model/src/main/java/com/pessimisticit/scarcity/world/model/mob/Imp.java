@@ -29,7 +29,7 @@ public final class Imp extends Demon implements Demonic {
         return skilled(made(new Imp(), new Profile(12_000.0, 1.3, 10.0, 0.2, 6.0,
                 new Attributes(2.0, 2.0, 8.0, 4.0),
                 FIGHTER, new Body(true), BloodColor.BLACK,
-                natural(1.5, DamageTypes.SLASHING, 0.25, 0.9)),
+                naturalWeapon(1.5, DamageTypes.SLASHING, 0.25, 0.9)),
                 new Protection(0.5, 0.5, 0.5)),
                 Map.entry("unarmed", 3.0),
                 Map.entry("dodging", 3.0));

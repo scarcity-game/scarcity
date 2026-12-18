@@ -11,7 +11,7 @@ import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.EntityTemplate;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Prototypes;
-import com.pessimisticit.scarcity.world.model.Weapon;
+import com.pessimisticit.scarcity.world.model.WeaponStats;
 import com.pessimisticit.scarcity.world.model.WorldJson;
 import java.util.HashMap;
 import java.util.List;
@@ -122,8 +122,8 @@ class SpawnTest {
         assertThat(mob.speed()).isCloseTo(varied(base.speed(), -1.0), within(1e-12));
         assertThat(mob.attributes().level()).isCloseTo(varied(base.attributes().level(), 1.0), within(1e-12));
         assertThat(mob.attributes().intelligence()).isEqualTo(base.attributes().intelligence());
-        Weapon bite = ((Creature) base).naturalWeapon();
-        assertThat(((Creature) mob).naturalWeapon()).isEqualTo(new Weapon(bite.skill(), varied(bite.damage(), 1.0),
+        WeaponStats bite = ((Creature) base).naturalWeapon();
+        assertThat(((Creature) mob).naturalWeapon()).isEqualTo(new WeaponStats(bite.skill(), varied(bite.damage(), 1.0),
                 bite.damageTypes(), varied(bite.accuracy(), -1.0), varied(bite.reach(), 0.5), bite.strikeTime()));
         assertThat(mob.skills()).containsOnlyKeys("dodging");
         assertThat(mob.skill("dodging")).isCloseTo(varied(Prototypes.get("mouse").skill("dodging"), -2.0), within(1e-12));

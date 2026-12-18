@@ -27,7 +27,7 @@ public final class Gazer extends Eye implements Aberration {
         return skilled(made(new Gazer(), new Profile(15_000.0, 0.5, 14.0, 0.4, 28.0,
                 new Attributes(8.0, 3.0, 6.0, 9.0),
                 FIGHTER, null, null,
-                natural(4.0, new DamageTypes(0.0, 0.5, 0.5), 0.3, 1.1)),
+                naturalWeapon(4.0, new DamageTypes(0.0, 0.5, 0.5), 0.3, 1.1)),
                 new Protection(2.0, 2.0, 2.0)),
                 Map.entry("unarmed", 5.0),
                 Map.entry("dodging", 3.0));

@@ -5,6 +5,8 @@ import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.Protection;
 import com.pessimisticit.scarcity.world.model.Slot;
 import com.pessimisticit.scarcity.world.model.Wielding;
+import com.pessimisticit.scarcity.world.model.item.Equippable;
+import com.pessimisticit.scarcity.world.model.item.Weapon;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
@@ -22,23 +24,24 @@ final class Equipment {
 
     /**
      * The creature with its {@code wearing} (the prototypes of its equipped items in slot order), {@code wielding}
-     * (the weapon of its equipped main-hand item) and {@code wornProtection} (the sum of its equipped items' armour,
-     * {@code protection × coverage}) from the items it holds; the same object when none changed.
+     * (the weapon of its equipped main-hand item) and {@code wornProtection} (the sum of its equipped items'
+     * {@link Equippable#protection}) from the items it holds; the same object when none changed.
      */
     Creature refreshed() {
-        List<Item> equipped = held.stream()
+        List<Equippable> equipped = held.stream()
                 .filter(Item::equipped)
+                .map(Equippable.class::cast)
                 .sorted(Comparator.comparing(item -> item.slots().getFirst()))
                 .toList();
         List<String> wearing = equipped.stream().map(Item::prototype).toList();
         Wielding wielding = equipped.stream()
-                .filter(item -> item.weapon() != null && item.slots().contains(Slot.HAND_MAIN))
+                .filter(item -> item instanceof Weapon && item.slots().contains(Slot.HAND_MAIN))
                 .findFirst()
-                .map(item -> new Wielding(item.weapon(), item.mass()))
+                .map(item -> new Wielding(((Weapon) item).weapon(), item.mass()))
                 .orElse(null);
         Protection worn = equipped.stream()
-                .filter(item -> item.armour() != null)
-                .map(item -> item.armour().worn())
+                .map(Equippable::protection)
+                .filter(Objects::nonNull)
                 .reduce(Protection::plus)
                 .orElse(null);
         if (wearing.equals(creature.wearing()) && Objects.equals(wielding, creature.wielding())

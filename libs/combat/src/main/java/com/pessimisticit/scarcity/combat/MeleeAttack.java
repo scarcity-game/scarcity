@@ -8,7 +8,9 @@ import com.pessimisticit.scarcity.world.model.Draws;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.Slot;
-import com.pessimisticit.scarcity.world.model.Weapon;
+import com.pessimisticit.scarcity.world.model.WeaponStats;
+import com.pessimisticit.scarcity.world.model.item.BodyArmour;
+import com.pessimisticit.scarcity.world.model.item.Equippable;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
 import com.pessimisticit.scarcity.world.model.rules.DiscoverSkill;
 import com.pessimisticit.scarcity.world.model.rules.Effect;
@@ -22,7 +24,8 @@ import java.util.List;
  * {@code melee-attack}: {@code source}'s blow at {@code target}: the source's {@link Accuracy} against the target's
  * {@link Evasion} (#1483). The hit is a gaussian with mean {@code ln(accuracy / evasion)} and sd {@link #HIT_SD}; it
  * hits when the value is above 0. So equal accuracy and evasion hit half the time, twice the evasion's accuracy 84%,
- * half of it 16%, and no odds ever reach 0 or 1. The blow is struck with the source's weapon ({@link Arms}). A hit
+ * half of it 16%, and no odds ever reach 0 or 1. The blow is struck with the source's weapon ({@link Arms}), or
+ * with the {@code shield} it names ({@link Bash#blowOf}); skipped when that shield is gone. A hit
  * triggers {@code damage}: a gaussian with mean the weapon's {@code damage} × {@code 1 + soft(strength,
  * STRENGTH_K)} × the weapon skill's factor and sd {@link #DAMAGE_SD} of it, truncated to [0, largest double), so never
  * negative and with no real upper bound, from the source's position and with the weapon's damage types. Hit or miss,
@@ -85,12 +88,22 @@ public final class MeleeAttack implements Effect<MeleeAttack.Params> {
         this.discoverSkill = discoverSkill;
     }
 
+    /**
+     * @param shield the id of the shield the blow is struck with ({@link Bash}); null for the source's weapon
+     *     ({@link Arms})
+     */
     public record Params(
             @JsonProperty(required = true) String source,
-            @JsonProperty(required = true) String target) {
+            @JsonProperty(required = true) String target,
+            String shield) {
         public Params {
             Check.text(source, "source");
             Check.text(target, "target");
+        }
+
+        /** A blow with the source's weapon. */
+        public Params(String source, String target) {
+            this(source, target, null);
         }
     }
 
@@ -177,9 +190,14 @@ public final class MeleeAttack implements Effect<MeleeAttack.Params> {
             ctx.result(new Skipped(striker == null ? "no attributes" : "no hp"));
             return;
         }
+        if (params.shield() != null && !ctx.items().containsKey(params.shield())) {
+            ctx.result(new Skipped("no shield"));
+            return;
+        }
         ctx.update(params.target(), entity -> entity.withFoe(params.source()));
         Entity source = ctx.peek(params.source());
-        Weapon weapon = new Arms(source).weapon();
+        WeaponStats weapon = params.shield() == null ? new Arms(source).weapon()
+                : Bash.blowOf(ctx.peekItem(params.shield()).mass());
         double skill = skillFactor(source.skill(weapon.skill()));
         Accuracy accuracy = accuracy(striker, weapon, skill);
         Worn worn = worn(params.target(), ctx);
@@ -222,7 +240,7 @@ public final class MeleeAttack implements Effect<MeleeAttack.Params> {
         }
     }
 
-    private Accuracy accuracy(Attributes striker, Weapon weapon, double skill) {
+    private Accuracy accuracy(Attributes striker, WeaponStats weapon, double skill) {
         double dexterity = 1 + Soft.of(striker.dexterity(), DEXTERITY_K);
         return new Accuracy(weapon.accuracy(), dexterity, skill, weapon.accuracy() * dexterity * skill);
     }
@@ -245,8 +263,8 @@ public final class MeleeAttack implements Effect<MeleeAttack.Params> {
      * What a holder has equipped that matters to evasion.
      *
      * @param kilograms the mass of every item but its main-hand weapon
-     * @param shield the sum of the equipped items' shield evasion; 0 with none
-     * @param bodyArmour whether an item with armour is equipped in the body slot
+     * @param shield the sum of the equipped items' {@link Equippable#evasion}; 0 with none
+     * @param bodyArmour whether {@link BodyArmour} is equipped
      */
     private record Worn(double kilograms, double shield, boolean bodyArmour) {
     }
@@ -257,10 +275,11 @@ public final class MeleeAttack implements Effect<MeleeAttack.Params> {
         boolean bodyArmour = false;
         for (String itemId : areaView.itemsIn(holder)) {
             Item item = areaView.peekItem(itemId);
-            if (item.equipped() && !item.slots().contains(Slot.HAND_MAIN)) {
-                grams += item.mass();
-                shield += item.shield() == null ? 0.0 : item.shield().evasion();
-                bodyArmour |= item.armour() != null && item.slots().contains(Slot.BODY);
+            if (item instanceof Equippable equippable && equippable.equipped()
+                    && !equippable.slots().contains(Slot.HAND_MAIN)) {
+                grams += equippable.mass();
+                shield += equippable.evasion();
+                bodyArmour |= equippable instanceof BodyArmour;
             }
         }
         return new Worn(grams / GRAMS_PER_KILOGRAM, shield, bodyArmour);

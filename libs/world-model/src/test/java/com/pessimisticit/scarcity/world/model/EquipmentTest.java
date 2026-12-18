@@ -31,9 +31,8 @@ class EquipmentTest {
                 + "\"weapon\":{\"skill\":\"clubs\"").endsWith("\"equipped\":true}");
         assertThat(club.withEquipped(true).withEquipped(false)).isEqualTo(club);
         Item pebble = new ItemTemplate("pebble").of(30.0);
-        assertThatThrownBy(() -> pebble.withEquipped(true)).hasMessageContaining("equipped: an item with no slots");
+        assertThatThrownBy(() -> pebble.withEquipped(true)).hasMessageContaining("equipped: a pebble can't be");
         String counted = WorldJson.toJson(pebble).replace("}", ",\"slots\":[\"ring\"]}");
-        assertThatThrownBy(() -> WorldJson.fromJson(counted, Item.class))
-                .hasMessageContaining("slots: only a unique item has them");
+        assertThatThrownBy(() -> WorldJson.fromJson(counted, Item.class)).hasMessageContaining("slots");
     }
 }

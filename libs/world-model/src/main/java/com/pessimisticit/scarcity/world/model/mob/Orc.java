@@ -32,7 +32,7 @@ public final class Orc extends Humanoid implements Goblinkin {
         return skilled(made(new Orc(), new Profile(85_000.0, 0.85, 10.0, 0.3, 14.0,
                 new Attributes(4.0, 4.0, 4.0, 2.0),
                 FIGHTER, new Body(true), BloodColor.RED,
-                natural(2.2, DamageTypes.BLUDGEONING, 0.25, 1.0)),
+                naturalWeapon(2.2, DamageTypes.BLUDGEONING, 0.25, 1.0)),
                 new Protection(0.5, 0.3, 0.5)),
                 Map.entry("unarmed", 3.0),
                 Map.entry("axes", 3.0),

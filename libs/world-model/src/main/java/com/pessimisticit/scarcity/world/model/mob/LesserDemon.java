@@ -29,7 +29,7 @@ public final class LesserDemon extends Demon implements Demonic {
         return skilled(made(new LesserDemon(), new Profile(120_000.0, 1.3, 12.0, 0.35, 26.0,
                 new Attributes(7.0, 6.5, 7.0, 6.0),
                 FIGHTER, new Body(true), BloodColor.BLACK,
-                natural(4.2, DamageTypes.SLASHING, 0.4, 1.0)),
+                naturalWeapon(4.2, DamageTypes.SLASHING, 0.4, 1.0)),
                 new Protection(3.0, 3.0, 3.0)),
                 Map.entry("unarmed", 7.0),
                 Map.entry("flails", 4.0),

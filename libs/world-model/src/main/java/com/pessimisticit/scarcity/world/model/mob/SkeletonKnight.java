@@ -27,7 +27,7 @@ public final class SkeletonKnight extends Skeletal implements Undead {
         return skilled(made(new SkeletonKnight(), new Profile(12_000.0, 0.75, 12.0, 0.27, 26.0,
                 new Attributes(7.0, 6.0, 5.0, 2.0),
                 FIGHTER, null, null,
-                natural(2.6, DamageTypes.BLUDGEONING, 0.3, 1.0)),
+                naturalWeapon(2.6, DamageTypes.BLUDGEONING, 0.3, 1.0)),
                 new Protection(2.0, 9.0, 0.0)),
                 Map.entry("unarmed", 4.0),
                 Map.entry("swords", 7.0),

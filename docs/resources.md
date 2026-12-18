@@ -470,8 +470,8 @@ game's `seed` is drawn as a dive game's is. The area's log begins with a
 
 ### Items and stashes
 An **item** is a resource of its own, `resourceKind: "item"`, id
-`item:<uuid>`. It has a `prototype` (a file in `libs/world-model`'s
-`prototypes/items/`, a namespace apart from the entities'), a `name`, and
+`item:<uuid>`. It has a `prototype` (an item class of `libs/world-model`,
+`ItemPrototypes`, a namespace apart from the entities'), a `name`, and
 how much of it there is:
 
 ```json
@@ -494,6 +494,23 @@ how much of it there is:
     `count`; `mass` is its own. It never combines: a short sword and
     another short sword are two items.
 - `mass` is grams and always present, above 0.
+- **Items are classes**, as mobs are: `Item` → a category that fills
+  defaults as it narrows → the item, whose prototype holds the numbers.
+  The JSON stays flat; `prototype` picks the class.
+  - `Item`: anything; it can be thrown. `pebble` and `rubble` are plain items.
+  - `Equippable`: it has `slots` ("Equipment"). Its hooks answer questions
+    and never change the wearer: the actions it lets the wearer take
+    (`action-types.md`, "Start rules"), and what it adds to its protection
+    and evasion. So nothing is undone when it comes off.
+  - `Weapon` (a `weapon`, "Weapons"): `Blade` (swords, daggers, axes),
+    `Hafted` (clubs, maces, hammers, flails, staves), `Polearm` (spears,
+    polearms).
+  - `Armour` (`armour`, "Armour"): by where it is worn, `Headgear`,
+    `BodyArmour`, `Handwear`, `Legwear`, `Footwear`; the `cloak` and the
+    `hide-barding` name their own slot.
+  - `Shield` (`armour` and a `shield`): in the off hand. Every shield offers
+    `bash` (`action-types.md`).
+  - `Jewellery`: an amulet, a collar, a ring, a bracelet; worn for itself.
 - **Like items combine.** Two items are alike when they have the same
   `prototype` and neither is `unique`. Combining adds their `mass`, and
   their `count` for a `count` item; the item that was there keeps its id,
@@ -578,9 +595,9 @@ categories has neither key and wears nothing.
 | `feline`, `dragon`, `fungus`, `eye` | `neck` |
 | `ooze`, `rodent`, `insect`, `arachnid`, `serpent`, `lizard`, `bird`, `bat` | none (they may still carry) |
 
-An item that can be worn has **`slots`** too, from its prototype: the slots
-it fills when equipped, all at once (a great club fills both hands). Only a
-`unique` item has them. **`equipped`** is `true` while the creature that
+An item that can be worn (an `Equippable`) has **`slots`** too, from its
+class: the slots it fills when equipped, all at once (a great club fills
+both hands). Only a `unique` item has them. **`equipped`** is `true` while the creature that
 carries it wears or wields it, and absent otherwise. A creature equips an
 item only into slots its category has, and wears at most one item in each
 slot: equipping takes off what was there (`action-types.md`, `equip`).
@@ -595,7 +612,7 @@ equipped.
 ```
 
 Carried mass doesn't slow anyone (#710). Mobs come with some of the sample
-items (`prototypes/items/`; `action-types.md`, "Kits").
+items (`action-types.md`, "Kits").
 
 ### Skills
 A creature's **`skills`** is a map from skill name to level, a float >= 0. A skill is in it only once **discovered**:
@@ -610,8 +627,8 @@ ones, and each point adds 1 to the level and costs 1 s of game time.
 | a weapon's `skill` (`swords`, `daggers`, `clubs`, `unarmed`, …) | striking with that weapon (a natural weapon or fists: `unarmed`) | accuracy and damage mean of the blow; divides the strike time |
 | `throwing` | throwing something | accuracy (divides the scatter) and damage of a throw |
 | `dodging` | being struck at, hit or miss | evasion |
-| `armour` | being struck at while wearing body armour (an equipped item with `armour` in the `body` slot) | eases encumbrance: the worn kilograms are divided by it |
-| `shields` | being struck at while holding a shield (an equipped item with a `shield`) | the shield's evasion bonus |
+| `armour` | being struck at while wearing body armour (an equipped `BodyArmour`) | eases encumbrance: the worn kilograms are divided by it |
+| `shields` | being struck at while holding a shield (an equipped `Shield`), or bashing with one | the shield's evasion bonus; accuracy and damage of a bash, and divides its time |
 
 Every skill acts through one factor, `1 + ln(1 + level / 9)` (`MeleeAttack.skillFactor`, `SKILL_K` 9): 1 at 0 (and
 for a skill not discovered), 1.44 at 5, 1.74 at 10, with no cap. The factors are deterministic: skills add no draw to
@@ -629,19 +646,20 @@ A blow is struck with a **weapon**, a flat object
 
 | key | meaning |
 |---|---|
-| `skill` | the weapon type that trains with use (#1486): `daggers`, `swords`, `clubs`, `maces`, `hammers`, `axes`, `spears`, `polearms`, `staves`, `flails`, `unarmed` (`ItemPrototypes` and the species' `skills` use exactly these) |
+| `skill` | the weapon type that trains with use (#1486): `daggers`, `swords`, `clubs`, `maces`, `hammers`, `axes`, `spears`, `polearms`, `staves`, `flails`, `unarmed`, and `shields` for a bash (the item classes and the species' `skills` use exactly these) |
 | `damage` | hp before the wielder's strength: the blow's mean is `damage × (1 + ln(1 + strength / 4))` |
 | `damageTypes` | `{slashing, piercing, bludgeoning}`, each ≥ 0, summing to 1: how the damage splits; armour mitigates each part by its type ("Armour") |
 | `accuracy` | a factor of the hit odds, about 1 (`action-types.md`, `melee-attack`) |
 | `reach` | metres, how far the blow reaches edge to edge (`strike`) |
 | `strikeTime` | seconds the blow takes; a wielded item's mass slows it (`strike`) |
 
-- An **item** may have a `weapon` (optional, from its prototype: the short
-  sword, the dagger and the great club do, the buckler doesn't). When a
+- A **`Weapon`** item has a `weapon`, from its class (the short sword, the
+  dagger and the great club do, the buckler doesn't). When a
   creature is made with one (`action-types.md`, "Kits"; the arena's rack) its
   `damage`, `accuracy`, `reach` and `strikeTime` are drawn around the
   prototype's (`Draws.vary`, sd 5%, unlogged), so no two swords are alike.
-  A thrown item's `damageTypes` are its weapon's (`throw`).
+  A thrown item's `damageTypes` are its weapon's, bludgeoning for an item
+  that is no weapon (`throw`).
 - A **creature** has an optional **`naturalWeapon`**, its `skill` `unarmed`: fists
   (bludgeoning), a bite (piercing), claws (slashing), a slam. Every mob
   species has one; its prototype gives it and each mob's is varied when it is
@@ -667,21 +685,21 @@ Armour is a **protection** per damage type, a flat object
 `{slashing, piercing, bludgeoning}`, each ≥ 0 (0 is none, 10 halves a blow's damage of that type, 100 removes about
 74%; `action-types.md`, `damage`).
 
-- An **item** may have **`armour`**, `{protection, coverage}` (optional, from its prototype): `protection` is the
+- An **`Armour`** or **`Shield`** item has **`armour`**, `{protection, coverage}`, from its class: `protection` is the
   piece's protection and `coverage` (0 to 1) the share of the body it covers. A body piece is about 0.6, a cap or
   boots 0.1, a shield 0.15, a cloak 0.3. Leather and padding are better against bludgeoning, mail against slashing,
   scale and brigandine against piercing, plate against everything and heavy (about 22 kg). Like a weapon, its `protection` is drawn around the prototype's when the item is made
   (`Draws.vary`, sd 5%, unlogged, one draw for each type above 0; `coverage` doesn't vary).
-- An **item** may have a **`shield`**, `{evasion}` (optional, from its prototype, not varied; the buckler has 0.3):
+- A **`Shield`** item has a **`shield`**, `{evasion}`, from its class, not varied (the buckler has 0.3):
   while it is equipped its holder's evasion is multiplied by `1 + evasion × (1 + ln(1 + shields / 9))`, `shields`
   being the holder's skill ("Skills"): 1.3 for the buckler with no skill, 1.5 at 5, 1.63 at 10 (`action-types.md`,
-  `melee-attack`). A shield usually has `armour` too.
+  `melee-attack`).
 - A **creature** has an optional **`naturalProtection`**, a protection: hide, scales, chitin, fur, bone. Most small
   animals have 0 to 1, a skeleton resists piercing. It is given by the species and varied when the mob is
   made (`spawn`, a dive level's mouse) like its `naturalWeapon`.
 - A creature's **`wornProtection`** is **derived** like `wielding`: the engine keeps it in step with the creature's items
-  as the sum, type by type, of `protection × coverage` over its equipped items with `armour`; absent when it wears
-  none.
+  as the sum, type by type, of `protection × coverage` over its equipped `Armour` and `Shield` items; absent when it
+  wears none.
 - Its **armour** against a type is `naturalProtection + wornProtection` of that type (`Creature.protection()`); an entity
   that is no creature has none.
 
@@ -691,10 +709,15 @@ Armour is a **protection** per damage type, a flat object
 ```
 
 ### Quality
-A weapon or armour may be made well or badly: an item prototype behind a **quality** word, `crude-`, `fine-` or
-`masterwork-` (`fine-longsword`), is the plain prototype (the **common** quality, no word) with these factors,
-derived when the prototype is read, so no file exists for it and no draw is spent on it (a kit names the quality it
-gives: `action-types.md`, "Kits"). Its `name` has the word too (`fine longsword`).
+A weapon, armour or shield may be made well or badly: its **`quality`**, `crude`, `fine` or `masterwork`, is a key of
+the item, absent for the **common** quality. The item keeps its plain `prototype`, and is made with these factors
+applied to its class's values, so no draw is spent on them (a kit names the quality it gives: `action-types.md`,
+"Kits"). Its `name` has the word in front (`fine longsword`).
+
+```json
+{"resourceKind": "item", "id": "item:…", "version": 1, "children": [],
+ "prototype": "longsword", "name": "fine longsword", "quality": "fine", "measure": "unique", "mass": 1330.0, …}
+```
 
 | quality | weapon `damage` | weapon `accuracy`, shield `evasion` | armour `protection` | `mass` |
 |---|---|---|---|---|
@@ -704,8 +727,8 @@ gives: `action-types.md`, "Kits"). Its `name` has the word too (`fine longsword`
 | `masterwork` | ×1.25 | ×1.1 | ×1.3 | ×0.9 |
 
 Reach, strike time, damage types, coverage and slots are the design and stay. The unlogged variation of a made item
-(`Draws.vary`) applies on top. Only a weapon or armour has a quality, and a quality item is drawn as its plain
-prototype. Creatures have tiers instead, as prototypes of their own (`goblin`, `goblin-warrior`, `goblin-chief`).
+(`Draws.vary`) applies on top. Only a weapon, armour or shield has a quality, and a quality item is drawn as its
+plain prototype. Creatures have tiers instead, as prototypes of their own (`goblin`, `goblin-warrior`, `goblin-chief`).
 
 ### Appearance
 Every entity whose prototype is drawn as a sprite has an **`appearance`**:

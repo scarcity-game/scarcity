@@ -27,7 +27,7 @@ public final class BlackPudding extends Ooze implements Aberration {
         return skilled(made(new BlackPudding(), new Profile(300_000.0, 0.4, 6.0, 0.6, 42.0,
                 new Attributes(10.5, 9.0, 1.0, 1.0),
                 FIGHTER, null, null,
-                natural(5.5, DamageTypes.BLUDGEONING, 0.45, 1.2)),
+                naturalWeapon(5.5, DamageTypes.BLUDGEONING, 0.45, 1.2)),
                 new Protection(8.0, 9.0, 2.0)),
                 Map.entry("unarmed", 6.0));
     }

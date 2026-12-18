@@ -29,7 +29,7 @@ public final class Basilisk extends Lizard implements Reptile {
         return skilled(made(new Basilisk(), new Profile(200_000.0, 1.1, 10.0, 0.5, 32.0,
                 new Attributes(9.0, 7.0, 5.0, 2.0),
                 FIGHTER, new Body(true), BloodColor.GREEN,
-                natural(5.5, new DamageTypes(0.2, 0.8, 0.0), 0.4, 1.3)),
+                naturalWeapon(5.5, new DamageTypes(0.2, 0.8, 0.0), 0.4, 1.3)),
                 new Protection(7.0, 6.0, 4.0)),
                 Map.entry("unarmed", 6.0),
                 Map.entry("dodging", 3.0));

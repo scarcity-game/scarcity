@@ -6,6 +6,7 @@ import com.pessimisticit.scarcity.world.model.Controller;
 import com.pessimisticit.scarcity.world.model.Creature;
 import com.pessimisticit.scarcity.world.model.Draws;
 import com.pessimisticit.scarcity.world.model.Entity;
+import com.pessimisticit.scarcity.world.model.ItemTemplate;
 import com.pessimisticit.scarcity.world.model.Prototypes;
 import java.util.List;
 import java.util.Map;
@@ -16,10 +17,10 @@ import java.util.random.RandomGenerator;
  *
  * @param level its level (whole: the character level)
  * @param loadout the loadout's name
- * @param items the item prototypes it carries, all equipped
+ * @param items the items it carries, all equipped
  * @param skills its skills, by name, each at its level
  */
-record FighterBuild(Fighter fighter, double level, String loadout, List<String> items, Map<String, Double> skills)
+record FighterBuild(Fighter fighter, double level, String loadout, List<ItemTemplate> items, Map<String, Double> skills)
         implements Combatant {
 
     FighterBuild {

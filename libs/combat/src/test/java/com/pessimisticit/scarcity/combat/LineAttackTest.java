@@ -140,7 +140,7 @@ class LineAttackTest {
                 new ScriptedRandom().normal(0.0, 0.0, 0.0));
         LINE_ATTACK.run(new LineAttack.Params(ORBITER, FROM, PILLAR_CENTRE, 0.2, dagger), ctx);
         assertThat(damage(ctx).damageTypes())
-                .isEqualTo(ItemPrototypes.get("dagger").weapon().damageTypes());
+                .isEqualTo(ItemPrototypes.get("dagger").thrown().damageTypes());
     }
 
     private static Damage.Params damage(FakeContext ctx) {

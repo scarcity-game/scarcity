@@ -33,7 +33,7 @@ final class ResourceDeserializer extends StdDeserializer<Resource> {
             case AREA -> Area.class;
             case ENTITY -> Prototypes.classOf(
                     key(node, "entityKind", EntityKind.class, context, parser), text(node, "prototype"));
-            case ITEM -> Item.class;
+            case ITEM -> itemClass(node, parser);
             case CELL -> Cell.class;
         };
         Resource resource = context.readTreeAsValue(node, type);
@@ -43,6 +43,15 @@ final class ResourceDeserializer extends StdDeserializer<Resource> {
             throw DatabindException.from(parser, e.getMessage(), e);
         }
         return resource;
+    }
+
+    /** The item class of the node's {@code prototype}. */
+    private static Class<? extends Item> itemClass(JsonNode node, JsonParser parser) {
+        try {
+            return ItemPrototypes.classOf(text(node, "prototype"));
+        } catch (IllegalArgumentException e) {
+            throw reference(DatabindException.from(parser, e.getMessage(), e), "prototype");
+        }
     }
 
     private static String text(JsonNode node, String key) {

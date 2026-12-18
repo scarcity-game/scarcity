@@ -32,7 +32,7 @@ public final class GoblinChief extends Humanoid implements Goblinkin {
         return skilled(made(new GoblinChief(), new Profile(60_000.0, 0.85, 12.0, 0.28, 24.0,
                 new Attributes(6.0, 5.0, 6.0, 4.0),
                 FIGHTER, new Body(true), BloodColor.RED,
-                natural(2.2, DamageTypes.BLUDGEONING, 0.25, 1.0)),
+                naturalWeapon(2.2, DamageTypes.BLUDGEONING, 0.25, 1.0)),
                 new Protection(0.5, 0.3, 0.5)),
                 Map.entry("unarmed", 4.0),
                 Map.entry("axes", 5.0),

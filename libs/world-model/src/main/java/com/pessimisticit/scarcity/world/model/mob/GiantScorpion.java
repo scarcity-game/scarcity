@@ -29,7 +29,7 @@ public final class GiantScorpion extends Arachnid implements Swarm {
         return skilled(made(new GiantScorpion(), new Profile(30_000.0, 1.0, 8.0, 0.4, 18.0,
                 new Attributes(5.5, 4.0, 5.0, 1.0),
                 FIGHTER, new Body(false), BloodColor.YELLOW,
-                natural(3.4, new DamageTypes(0.3, 0.7, 0.0), 0.4, 1.1)),
+                naturalWeapon(3.4, new DamageTypes(0.3, 0.7, 0.0), 0.4, 1.1)),
                 new Protection(5.0, 4.0, 2.5)),
                 Map.entry("unarmed", 4.0),
                 Map.entry("dodging", 1.0));

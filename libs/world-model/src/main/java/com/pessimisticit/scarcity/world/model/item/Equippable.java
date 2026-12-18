@@ -1,0 +1,118 @@
+package com.pessimisticit.scarcity.world.model.item;
+
+import com.pessimisticit.scarcity.world.model.Check;
+import com.pessimisticit.scarcity.world.model.Item;
+import com.pessimisticit.scarcity.world.model.Protection;
+import com.pessimisticit.scarcity.world.model.Quality;
+import com.pessimisticit.scarcity.world.model.Slot;
+import com.pessimisticit.scarcity.world.model.StoredResource;
+import java.util.EnumSet;
+import java.util.List;
+
+/**
+ * An item a creature can wear or wield (docs/resources.md, "Equipment"): {@code slots}, from its class, are those
+ * it fills, and {@code equipped} says one does. Its hooks answer questions about the wearer and never change it:
+ * what it lets the wearer do ({@link #actions}), and what it adds to its protection ({@link #protection}) and
+ * evasion ({@link #evasion}). So nothing is undone when it comes off. A piece may be made with a {@link Quality}
+ * ({@link #withQuality}).
+ */
+@StoredResource
+public abstract class Equippable extends Item {
+
+    private List<Slot> slots;
+    private Boolean equipped;
+    private Quality quality;
+
+    /** A unique item class's blank, of {@code grams}, filling {@code slots}. */
+    protected Equippable(String prototype, String name, double grams, List<Slot> slots) {
+        super(prototype, name, Measure.UNIQUE, grams);
+        this.slots = slots;
+    }
+
+    @Override
+    public final List<Slot> slots() {
+        return slots;
+    }
+
+    @Override
+    public final boolean equipped() {
+        return equipped != null;
+    }
+
+    /** How well it was made; null for the common quality, which has no name. */
+    public final Quality quality() {
+        return quality;
+    }
+
+    /** The actions it lets its wearer take while equipped, beside the wearer's own; none by default. */
+    public List<String> actions() {
+        return List.of();
+    }
+
+    /** What it adds to its wearer's armour while equipped; null when nothing. */
+    public Protection protection() {
+        return null;
+    }
+
+    /** What it adds to its wearer's evasion bonus while equipped (action-types.md, {@code melee-attack}); 0 by default. */
+    public double evasion() {
+        return 0.0;
+    }
+
+    @Override
+    public final Equippable withEquipped(boolean newEquipped) {
+        Equippable copy = copy();
+        copy.equipped = newEquipped ? Boolean.TRUE : null;
+        copy.validate();
+        return copy;
+    }
+
+    @Override
+    public final Item of(double grams) {
+        Equippable copy = (Equippable) super.of(grams);
+        copy.equipped = null;
+        return copy;
+    }
+
+    /**
+     * This item made with {@code quality} (docs/resources.md, "Quality"): its name behind the quality's, its mass and
+     * the values its class says ({@link #scale}) times the quality's factors. For a piece of the common quality.
+     *
+     * @throws IllegalArgumentException if it has a quality already, or its class takes none
+     */
+    public final Equippable withQuality(Quality newQuality) {
+        Check.required(newQuality, "quality");
+        if (quality != null) {
+            throw new IllegalArgumentException("quality: " + prototype() + " is " + quality.label() + " already");
+        }
+        Equippable copy = copy();
+        copy.quality = newQuality;
+        copy.remake(newQuality.label() + " " + name(), newQuality.mass());
+        copy.scale(newQuality);
+        copy.validate();
+        return copy;
+    }
+
+    /**
+     * Sets, on a fresh copy, its values times {@code factors}' ({@link #withQuality}).
+     *
+     * @throws IllegalArgumentException if its class takes no quality
+     */
+    protected abstract void scale(Quality factors);
+
+    @Override
+    protected void validate() {
+        super.validate();
+        equipped = Boolean.FALSE.equals(equipped) ? null : equipped;
+        Check.required(slots, "slots");
+        if (slots.isEmpty()) {
+            throw new IllegalArgumentException("slots: an equippable item fills at least one");
+        }
+        slots.forEach(slot -> Check.required(slot, "slots"));
+        EnumSet<Slot> set = EnumSet.copyOf(slots);
+        if (set.size() != slots.size()) {
+            throw new IllegalArgumentException("slots: a slot listed twice in " + slots);
+        }
+        slots = List.copyOf(set);
+    }
+}

@@ -2,8 +2,11 @@ package com.pessimisticit.scarcity.world.model;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonSetter;
+import com.pessimisticit.scarcity.world.model.item.Equippable;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.random.RandomGenerator;
 
 /**
@@ -32,7 +35,7 @@ public abstract class Creature extends Entity {
 
     private List<String> wearing;
 
-    private Weapon naturalWeapon;
+    private WeaponStats naturalWeapon;
 
     private Wielding wielding;
 
@@ -86,6 +89,24 @@ public abstract class Creature extends Entity {
         // Derived again from the category.
     }
 
+    /**
+     * The actions it can take (docs/actions.md, "Start rules"): its own {@code actions}, then those each item it
+     * wears offers ({@link Equippable#actions}, by its {@link #wearing}), each once. Asked, never stored: nothing to
+     * undo when an item comes off.
+     */
+    public final List<String> availableActions() {
+        if (wearing().isEmpty()) {
+            return actions();
+        }
+        Set<String> available = new LinkedHashSet<>(actions());
+        for (String prototype : wearing()) {
+            if (ItemPrototypes.get(prototype) instanceof Equippable equippable) {
+                available.addAll(equippable.actions());
+            }
+        }
+        return List.copyOf(available);
+    }
+
     /** The prototypes of the items it has equipped, in slot order; empty when none. */
     public List<String> wearing() {
         return wearing == null ? List.of() : wearing;
@@ -99,18 +120,18 @@ public abstract class Creature extends Entity {
     }
 
     /** What it strikes with bare-handed; null when its prototype gives none (a default fist then). */
-    public Weapon naturalWeapon() {
+    public WeaponStats naturalWeapon() {
         return naturalWeapon;
     }
 
     /** The same creature with this natural weapon; null drops it. */
-    public final Creature withNaturalWeapon(Weapon newNaturalWeapon) {
+    public final Creature withNaturalWeapon(WeaponStats newNaturalWeapon) {
         Creature copy = copy();
         copy.naturalWeapon = newNaturalWeapon;
         return copy;
     }
 
-    /** The same creature with its natural weapon varied about its own ({@link Weapon#vary}, unlogged). */
+    /** The same creature with its natural weapon varied about its own ({@link WeaponStats#vary}, unlogged). */
     public final Creature withNaturalWeaponVaried(RandomGenerator rng) {
         return naturalWeapon == null ? this : withNaturalWeapon(naturalWeapon.vary(rng));
     }

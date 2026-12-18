@@ -26,7 +26,7 @@ public final class FloatingEye extends Eye implements Aberration {
         return skilled(made(new FloatingEye(), new Profile(3_000.0, 0.3, 12.0, 0.2, 5.0,
                 new Attributes(1.5, 0.5, 2.0, 2.0),
                 FIGHTER, null, null,
-                natural(0.4, DamageTypes.BLUDGEONING, 0.2, 1.2))),
+                naturalWeapon(0.4, DamageTypes.BLUDGEONING, 0.2, 1.2))),
                 Map.entry("unarmed", 1.0));
     }
 

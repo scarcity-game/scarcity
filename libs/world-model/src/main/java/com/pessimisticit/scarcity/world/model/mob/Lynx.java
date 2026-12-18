@@ -29,7 +29,7 @@ public final class Lynx extends Feline implements Beast {
         return skilled(made(new Lynx(), new Profile(18_000.0, 2.0, 12.0, 0.25, 9.0,
                 new Attributes(3.0, 2.8, 9.0, 2.0),
                 FIGHTER, new Body(true), BloodColor.RED,
-                natural(2.4, new DamageTypes(0.7, 0.3, 0.0), 0.25, 0.8)),
+                naturalWeapon(2.4, new DamageTypes(0.7, 0.3, 0.0), 0.25, 0.8)),
                 new Protection(0.6, 0.4, 0.4)),
                 Map.entry("unarmed", 4.0),
                 Map.entry("dodging", 5.0));

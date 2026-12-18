@@ -29,7 +29,7 @@ public final class BrownBear extends Canine implements Beast {
         return skilled(made(new BrownBear(), new Profile(300_000.0, 1.5, 10.0, 0.5, 24.0,
                 new Attributes(6.5, 8.0, 5.0, 2.0),
                 FIGHTER, new Body(true), BloodColor.RED,
-                natural(4.2, new DamageTypes(0.8, 0.1, 0.1), 0.35, 1.1)),
+                naturalWeapon(4.2, new DamageTypes(0.8, 0.1, 0.1), 0.35, 1.1)),
                 new Protection(3.0, 2.5, 2.5)),
                 Map.entry("unarmed", 6.0),
                 Map.entry("dodging", 2.0));

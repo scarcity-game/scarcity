@@ -29,7 +29,7 @@ public final class WildBull extends Ungulate implements Beast {
         return skilled(made(new WildBull(), new Profile(450_000.0, 1.4, 8.0, 0.55, 22.0,
                 new Attributes(6.0, 8.0, 4.0, 1.0),
                 FIGHTER, new Body(true), BloodColor.RED,
-                natural(4.0, new DamageTypes(0.0, 0.5, 0.5), 0.4, 1.2)),
+                naturalWeapon(4.0, new DamageTypes(0.0, 0.5, 0.5), 0.4, 1.2)),
                 new Protection(3.0, 2.5, 3.5)),
                 Map.entry("unarmed", 5.0),
                 Map.entry("dodging", 1.0));

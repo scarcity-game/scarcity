@@ -2,6 +2,7 @@ package com.pessimisticit.scarcity.world.model.rules;
 
 import com.pessimisticit.scarcity.world.model.ActionInProgress;
 import com.pessimisticit.scarcity.world.model.ActionSpec;
+import com.pessimisticit.scarcity.world.model.Creature;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.InvalidAction;
 import com.pessimisticit.scarcity.world.model.WorldJson;
@@ -135,16 +136,18 @@ public final class Catalogue {
     }
 
     /**
-     * The first two start rules: the type is known and in the entity's
-     * {@code actions}. A behaviour checks every choice with this before it
-     * draws (docs/action-types.md, "Behaviours").
+     * The first two start rules: the type is known and one the entity can
+     * take: its {@code actions}, and for a creature those its worn items
+     * offer ({@link Creature#availableActions}). A behaviour checks every
+     * choice with this before it draws (docs/action-types.md, "Behaviours").
      *
      * @throws InvalidAction if either fails
      */
     public Action<?> listed(ActionSpec spec, Entity self) {
         Action<?> action = known(spec.type());
-        if (!self.actions().contains(spec.type())) {
-            throw new InvalidAction(spec.type() + ": not in the entity's actions " + self.actions());
+        List<String> available = self instanceof Creature creature ? creature.availableActions() : self.actions();
+        if (!available.contains(spec.type())) {
+            throw new InvalidAction(spec.type() + ": not in the entity's actions " + available);
         }
         return action;
     }

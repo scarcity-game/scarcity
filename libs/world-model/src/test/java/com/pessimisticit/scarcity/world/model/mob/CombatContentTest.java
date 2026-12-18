@@ -5,6 +5,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.pessimisticit.scarcity.world.model.Creature;
 import com.pessimisticit.scarcity.world.model.ItemPrototypes;
 import com.pessimisticit.scarcity.world.model.Prototypes;
+import com.pessimisticit.scarcity.world.model.Quality;
+import com.pessimisticit.scarcity.world.model.item.Weapon;
 import com.pessimisticit.scarcity.world.model.rules.Kit;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -21,10 +23,9 @@ class CombatContentTest {
         for (var entry : Kit.standard().entrySet()) {
             Creature mob = creature(entry.getKey());
             for (Kit kit : entry.getValue()) {
-                var weapon = ItemPrototypes.get(kit.item().prototype()).weapon();
-                if (weapon != null) {
+                if (ItemPrototypes.get(kit.item().prototype()) instanceof Weapon weapon) {
                     assertThat(mob.skills()).as(entry.getKey() + " with " + kit.item().prototype())
-                            .containsKey(weapon.skill());
+                            .containsKey(weapon.weapon().skill());
                 }
             }
         }
@@ -69,7 +70,7 @@ class CombatContentTest {
     void theBossesOfEachFamilyAreGearedInQualityGear() {
         for (String name : List.of("goblin-chief", "orc-chieftain", "bandit-captain", "skeleton-knight", "wight",
                 "ogre-warlord", "frost-giant", "greater-demon")) {
-            assertThat(Kit.of(name)).as(name).anyMatch(kit -> kit.item().prototype().matches("(fine|masterwork)-.*"));
+            assertThat(Kit.of(name)).as(name).anyMatch(kit -> kit.item().quality() == Quality.FINE || kit.item().quality() == Quality.MASTERWORK);
         }
     }
 }

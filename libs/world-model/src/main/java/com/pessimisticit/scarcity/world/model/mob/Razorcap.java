@@ -27,7 +27,7 @@ public final class Razorcap extends Fungus implements Aberration {
         return skilled(made(new Razorcap(), new Profile(8_000.0, 0.15, 6.0, 0.25, 9.0,
                 new Attributes(2.5, 2.0, 1.0, 1.0),
                 FIGHTER, null, null,
-                natural(2.2, DamageTypes.SLASHING, 0.25, 1.1)),
+                naturalWeapon(2.2, DamageTypes.SLASHING, 0.25, 1.1)),
                 new Protection(1.0, 1.0, 0.5)),
                 Map.entry("unarmed", 2.0));
     }

@@ -29,7 +29,7 @@ public final class FireDrake extends Dragon implements Reptile {
         return skilled(made(new FireDrake(), new Profile(600_000.0, 1.5, 12.0, 0.8, 40.0,
                 new Attributes(11.0, 9.0, 7.0, 5.0),
                 FIGHTER, new Body(true), BloodColor.RED,
-                natural(7.0, new DamageTypes(0.5, 0.5, 0.0), 0.55, 1.2)),
+                naturalWeapon(7.0, new DamageTypes(0.5, 0.5, 0.0), 0.55, 1.2)),
                 new Protection(8.0, 7.0, 5.0)),
                 Map.entry("unarmed", 8.0),
                 Map.entry("dodging", 4.0));

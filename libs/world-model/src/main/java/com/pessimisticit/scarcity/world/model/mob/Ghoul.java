@@ -32,7 +32,7 @@ public final class Ghoul extends Humanoid implements Undead {
         return skilled(made(new Ghoul(), new Profile(55_000.0, 1.2, 12.0, 0.27, 15.0,
                 new Attributes(4.0, 3.5, 7.0, 2.0),
                 FIGHTER, new Body(true), BloodColor.BLACK,
-                natural(3.0, new DamageTypes(0.7, 0.3, 0.0), 0.25, 0.8)),
+                naturalWeapon(3.0, new DamageTypes(0.7, 0.3, 0.0), 0.25, 0.8)),
                 new Protection(1.0, 1.0, 1.0)),
                 Map.entry("unarmed", 5.0),
                 Map.entry("dodging", 3.0));

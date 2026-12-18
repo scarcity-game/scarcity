@@ -29,7 +29,7 @@ public final class Kobold extends Smallfolk implements Goblinkin {
         return skilled(made(new Kobold(), new Profile(25_000.0, 0.8, 10.0, 0.2, 5.0,
                 new Attributes(1.2, 1.6, 5.0, 2.0),
                 FIGHTER, new Body(true), BloodColor.RED,
-                natural(1.2, DamageTypes.BLUDGEONING, 0.25, 1.0)),
+                naturalWeapon(1.2, DamageTypes.BLUDGEONING, 0.25, 1.0)),
                 new Protection(1.0, 0.7, 0.5)),
                 Map.entry("unarmed", 2.0),
                 Map.entry("daggers", 1.0),
