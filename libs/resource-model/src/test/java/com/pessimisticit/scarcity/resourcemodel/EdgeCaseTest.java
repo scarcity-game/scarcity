@@ -96,7 +96,7 @@ class EdgeCaseTest extends AbstractDbTest {
         for (String value : new String[] {"' OR '1'='1", "x'; DROP TABLE resources;--", "\\", "%", "_", "x\u0000"}) {
             try {
                 assertThat(store.find(ResourceKind.GAME, Map.of("name", value), 0, 10).items()
-                        .stream().anyMatch(resource -> resource.id().equals(g))).isFalse();
+                        .stream().anyMatch(resource -> resource.id().equals(gameId))).isFalse();
             } catch (DataAccessException e) {
                 // NUL char rejected by Postgres is acceptable; table must still exist
             }
