@@ -15,7 +15,7 @@ import java.util.Map;
 import java.util.random.RandomGenerator;
 
 /**
- * The arena's room: hexagonal cells of side {@link ArenaGame#CELL_SIDE} in a regular {@link ArenaGame#SIDES}-gon
+ * The arena's room: hexagonal cells of the side its {@link CreatureSet} needs ({@link CreatureSet#cellSide}) in a regular {@link ArenaGame#SIDES}-gon
  * ({@link Outline.Polygon} of those sides, filling a {@link ArenaGame#BOX} square from the origin), every cell
  * floor but the ring on its edge ({@link OpenGenerator}), whose walls are bedrock. Its {@code walls} have no ids.
  */
@@ -30,10 +30,10 @@ record ArenaRoom(List<Entity> walls, List<Cell> cells) {
         cells = List.copyOf(cells);
     }
 
-    /** The room, its choices drawn from {@code rng}. */
-    static ArenaRoom make(RandomGenerator rng) {
-        Layout layout = WorldGen.make(new WorldGen.Frame(ArenaGame.BOX, ArenaGame.BOX, ArenaGame.CELL_SIDE,
-                new Outline.Polygon(ArenaGame.SIDES, ArenaGame.SIDES)), ArenaGame.PASSER_RADIUS, TESSELLATION,
+    /** The room for {@code creatures}, its choices drawn from {@code rng}. */
+    static ArenaRoom make(CreatureSet creatures, RandomGenerator rng) {
+        Layout layout = WorldGen.make(new WorldGen.Frame(ArenaGame.BOX, ArenaGame.BOX, creatures.cellSide(),
+                new Outline.Polygon(ArenaGame.SIDES, ArenaGame.SIDES)), creatures.radius(), TESSELLATION,
                 GENERATOR, rng);
         // Every wall is on the edge, so bedrock: the granite is for any that were not.
         List<Entity> walls = layout.walls(Materials.get(Rooms.MATERIAL), Materials.get(Materials.BEDROCK));
@@ -41,10 +41,10 @@ record ArenaRoom(List<Entity> walls, List<Cell> cells) {
     }
 
     /** How the room is made, for the area's first log entry: its {@code tessellation} and {@code generator}, each {@code {type, params}}. */
-    static void describe(Map<String, Object> generation) {
+    static void describe(Map<String, Object> generation, CreatureSet creatures) {
         generation.put("tessellation", typed(TESSELLATION.type(),
-                TESSELLATION.params(ArenaGame.BOX, ArenaGame.BOX, ArenaGame.CELL_SIDE)));
-        generation.put("generator", typed(GENERATOR.type(), GENERATOR.params(ArenaGame.PASSER_RADIUS + WorldGen.MARGIN)));
+                TESSELLATION.params(ArenaGame.BOX, ArenaGame.BOX, creatures.cellSide())));
+        generation.put("generator", typed(GENERATOR.type(), GENERATOR.params(creatures.radius() + WorldGen.MARGIN)));
     }
 
     /** {@code {type, params}}, in that order. */

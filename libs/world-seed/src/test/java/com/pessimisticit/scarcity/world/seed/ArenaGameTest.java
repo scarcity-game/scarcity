@@ -9,6 +9,7 @@ import com.pessimisticit.scarcity.world.model.Behaviour;
 import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.Controller;
 import com.pessimisticit.scarcity.world.model.Creature;
+import com.pessimisticit.scarcity.world.model.Draws;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Faction;
 import com.pessimisticit.scarcity.world.model.Item;
@@ -77,14 +78,15 @@ class ArenaGameTest {
     void theDensStandApartInTheRoom() {
         ArenaGame.Options eight = options("{\"dens\":[{\"prototype\":\"goblin\",\"count\":4},"
                 + "{\"prototype\":\"wild-dog\",\"count\":4}]}");
+        double reach = ArenaGame.denReach(ArenaGame.creatures(eight).cellSide());
         for (long seed = 0; seed < 200; seed++) {
             SplittableRandom rng = new SplittableRandom(seed);
             List<Position> spots = Stream.concat(Stream.of(ArenaGame.MIDDLE),
-                    ArenaGame.dens(eight, new Chance(rng), rng).stream().map(Entity::position)).toList();
+                    ArenaGame.dens(eight, reach, new Chance(rng), rng).stream().map(Entity::position)).toList();
             for (int i = 0; i < spots.size(); i++) {
                 Position spot = spots.get(i);
                 Position middle = ArenaGame.MIDDLE;
-                assertThat(Math.hypot(spot.x() - middle.x(), spot.y() - middle.y())).isLessThanOrEqualTo(ArenaGame.DEN_REACH);
+                assertThat(Math.hypot(spot.x() - middle.x(), spot.y() - middle.y())).isLessThanOrEqualTo(reach);
                 for (int j = 0; j < i; j++) {
                     Position otherSpot = spots.get(j);
                     assertThat(Math.hypot(spot.x() - otherSpot.x(), spot.y() - otherSpot.y())).isGreaterThanOrEqualTo(ArenaGame.DEN_SPACING);
@@ -98,18 +100,29 @@ class ArenaGameTest {
         ArenaGame.Arena arena = make(3);
         assertThat(arena.generation()).containsEntry("profile", "arena")
                 .containsEntry("room", Map.of("shape", "regular", "sides", ArenaGame.SIDES,
-                        "radius", ArenaGame.RADIUS, "middle", ArenaGame.MIDDLE, "cellSide", ArenaGame.CELL_SIDE))
+                        "radius", ArenaGame.RADIUS, "middle", ArenaGame.MIDDLE, "cellSide", CreatureSet.DEFAULT_CELL_SIDE))
                 .containsKeys("tessellation", "generator");
         assertThat(((Map<?, ?>) arena.generation().get("tessellation")).get("type")).isEqualTo("hexagons");
         assertThat(((Map<?, ?>) arena.generation().get("generator")).get("type")).isEqualTo("open");
     }
 
     @Test
-    void everyCellIsWideEnoughForTheBiggestMobAndEveryMobFitsOne() {
-        double biggest = ArenaGame.MOBS.stream().mapToDouble(mob -> Prototypes.get(mob).radius()).max().orElseThrow();
-        assertThat(ArenaGame.PASSER_RADIUS).isEqualTo(biggest);
-        assertThat(2 * biggest).isLessThanOrEqualTo(ArenaGame.CELL_SIDE * WorldGen.FILL + 1e-12);
-        assertThat(ArenaGame.DEN_REACH).isPositive();
+    void theBiggestDenPrototypeSetsTheCellsAndEveryMobFitsOne() {
+        ArenaGame.Options options = options("{\"dens\":[{\"prototype\":\"goblin\",\"count\":1},"
+                + "{\"prototype\":\"ancient-dragon\",\"count\":1}]}");
+        double cellSide = ArenaGame.creatures(options).cellSide();
+        double dragon = Prototypes.get("ancient-dragon").radius();
+        assertThat(cellSide).isEqualTo(WorldGen.cellSize(dragon * (1 + 3 * Draws.VARIATION)));
+        assertThat(2 * dragon * (1 + 3 * Draws.VARIATION)).isLessThanOrEqualTo(cellSide * WorldGen.FILL + 1e-12);
+        ArenaGame.Arena arena = ArenaGame.make(options, OWNER, new SplittableRandom(1), "abc123");
+        assertThat(((Map<?, ?>) arena.generation().get("room")).get("cellSide")).isEqualTo(cellSide);
+        assertThat(ArenaGame.denReach(cellSide)).isPositive();
+    }
+
+    @Test
+    void anArenaOfSmallCreaturesKeepsTheDefaultCellSide() {
+        assertThat(ArenaGame.creatures(options("{\"dens\":[{\"prototype\":\"goblin\",\"count\":1}]}")).cellSide())
+                .isEqualTo(CreatureSet.DEFAULT_CELL_SIDE);
     }
 
     @Test
@@ -122,7 +135,8 @@ class ArenaGameTest {
         assertThat(arena.walls()).hasSize(wallCells.size()).allMatch(wall -> "bedrock wall".equals(wall.name()));
         Position middle = ArenaGame.MIDDLE;
         assertThat(wallCells).allMatch(cell -> Math.hypot(cell.position().x() - middle.x(), cell.position().y() - middle.y())
-                > ArenaGame.INRADIUS - 2 * ArenaGame.CELL_SIDE);
+                > ArenaGame.INRADIUS - 2 * ArenaGame.creatures(options("{\"dens\":[{\"prototype\":\"goblin\",\"count\":2},"
+                + "{\"prototype\":\"wild-dog\",\"count\":1}]}")).cellSide());
     }
 
     @Test
