@@ -1,1 +1,0 @@
-{"resourceKind":"item","prototype":"knife","name":"knife","measure":"unique","mass":200.0,"slots":["hand.main"],"weapon":{"skill":"daggers","damage":0.8,"damageTypes":{"slashing":0.5,"piercing":0.5,"bludgeoning":0.0},"accuracy":1.15,"reach":0.2,"strikeTime":0.5}}

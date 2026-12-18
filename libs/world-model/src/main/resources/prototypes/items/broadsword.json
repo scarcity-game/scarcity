@@ -1,1 +1,0 @@
-{"resourceKind":"item","prototype":"broadsword","name":"broadsword","measure":"unique","mass":1800.0,"slots":["hand.main"],"weapon":{"skill":"swords","damage":3.2,"damageTypes":{"slashing":0.75,"piercing":0.25,"bludgeoning":0.0},"accuracy":0.95,"reach":0.85,"strikeTime":1.3}}

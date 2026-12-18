@@ -15,7 +15,7 @@ import java.util.random.RandomGenerator;
  * @param reach metres, edge to edge, beyond the wielder's own radius
  * @param strikeTime seconds a blow takes
  */
-public record Weapon(
+public record WeaponStats(
         @JsonProperty(required = true) String skill,
         @JsonProperty(required = true) double damage,
         @JsonProperty(required = true) DamageTypes damageTypes,
@@ -23,7 +23,7 @@ public record Weapon(
         @JsonProperty(required = true) double reach,
         @JsonProperty(required = true) double strikeTime) {
 
-    public Weapon {
+    public WeaponStats {
         Check.text(skill, "skill");
         Check.positive(damage, "damage");
         Check.required(damageTypes, "damageTypes");
@@ -33,16 +33,16 @@ public record Weapon(
     }
 
     /** This weapon with its damage and accuracy times these factors (an item's {@link Quality}). */
-    public Weapon scaled(double damageFactor, double accuracyFactor) {
-        return new Weapon(skill, damage * damageFactor, damageTypes, accuracy * accuracyFactor, reach, strikeTime);
+    public WeaponStats scaled(double damageFactor, double accuracyFactor) {
+        return new WeaponStats(skill, damage * damageFactor, damageTypes, accuracy * accuracyFactor, reach, strikeTime);
     }
 
     /**
      * This weapon varied as a generated resource's values are ({@link Draws#vary}, sd {@link Draws#VARIATION} of
      * each, unlogged), drawn in the order damage, accuracy, reach, strike time.
      */
-    public Weapon vary(RandomGenerator rng) {
-        return new Weapon(skill, varied(rng, damage), damageTypes, varied(rng, accuracy), varied(rng, reach),
+    public WeaponStats vary(RandomGenerator rng) {
+        return new WeaponStats(skill, varied(rng, damage), damageTypes, varied(rng, accuracy), varied(rng, reach),
                 varied(rng, strikeTime));
     }
 

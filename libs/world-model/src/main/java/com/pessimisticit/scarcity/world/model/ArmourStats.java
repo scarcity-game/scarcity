@@ -8,11 +8,11 @@ import java.util.random.RandomGenerator;
  * the {@code coverage}, 0 to 1, of the body it covers (a body piece about 0.6, a cap or boots about 0.1). Worn, it
  * adds {@code protection × coverage} to its wearer's armour.
  */
-public record Armour(
+public record ArmourStats(
         @JsonProperty(required = true) Protection protection,
         @JsonProperty(required = true) double coverage) {
 
-    public Armour {
+    public ArmourStats {
         Check.required(protection, "protection");
         Check.probability(coverage, "coverage");
     }
@@ -23,12 +23,12 @@ public record Armour(
     }
 
     /** This with its protection times {@code factor} (an item's {@link Quality}); the coverage is the piece's design. */
-    public Armour scaled(double factor) {
-        return new Armour(protection.times(factor), coverage);
+    public ArmourStats scaled(double factor) {
+        return new ArmourStats(protection.times(factor), coverage);
     }
 
     /** This with its protection varied ({@link Protection#vary}); the coverage is the piece's design. */
-    public Armour vary(RandomGenerator rng) {
-        return new Armour(protection.vary(rng), coverage);
+    public ArmourStats vary(RandomGenerator rng) {
+        return new ArmourStats(protection.vary(rng), coverage);
     }
 }

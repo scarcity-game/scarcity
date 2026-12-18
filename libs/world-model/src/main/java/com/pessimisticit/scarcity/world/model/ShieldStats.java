@@ -9,14 +9,14 @@ import com.fasterxml.jackson.annotation.JsonProperty;
  *
  * @param evasion the bonus at no skill, above 0 (0.3: 30% harder to hit)
  */
-public record Shield(@JsonProperty(required = true) double evasion) {
+public record ShieldStats(@JsonProperty(required = true) double evasion) {
 
-    public Shield {
+    public ShieldStats {
         Check.positive(evasion, "evasion");
     }
 
     /** This with its evasion times {@code factor} (an item's {@link Quality}). */
-    public Shield scaled(double factor) {
-        return new Shield(evasion * factor);
+    public ShieldStats scaled(double factor) {
+        return new ShieldStats(evasion * factor);
     }
 }
