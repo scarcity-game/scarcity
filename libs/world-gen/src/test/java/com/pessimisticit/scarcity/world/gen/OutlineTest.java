@@ -13,6 +13,7 @@ import java.util.SplittableRandom;
 import java.util.stream.Collectors;
 import java.util.stream.LongStream;
 import java.util.stream.Stream;
+import org.junit.jupiter.api.Named;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -35,12 +36,12 @@ class OutlineTest {
     /** 20 seeds per pair (#441; 50 before): each draws a new star, and the stars' own shapes are checked over 100 seeds above. */
     static Stream<Arguments> pairs() {
         return TESSELLATIONS.stream().flatMap(tessellation -> GENERATORS.stream().flatMap(generator -> LongStream.range(0, 20)
-                .mapToObj(seed -> Arguments.of(tessellation.type(), generator.type(), tessellation, generator, seed))));
+                .mapToObj(seed -> Arguments.of(Named.of(tessellation.type(), tessellation), Named.of(generator.type(), generator), seed))));
     }
 
     static Stream<Arguments> polygonPairs() {
         return Stream.of(3, 5, 6, 8).flatMap(sides -> TESSELLATIONS.stream().flatMap(tessellation -> GENERATORS.stream()
-                .flatMap(generator -> LongStream.range(0, 8).mapToObj(seed -> Arguments.of(sides, tessellation.type(), generator.type(), tessellation, generator, seed)))));
+                .flatMap(generator -> LongStream.range(0, 8).mapToObj(seed -> Arguments.of(sides, Named.of(tessellation.type(), tessellation), Named.of(generator.type(), generator), seed)))));
     }
 
     static LongStream seeds() {
@@ -157,17 +158,16 @@ class OutlineTest {
         }
     }
 
-    @ParameterizedTest(name = "{0} with {1}, seed {4}")
+    @ParameterizedTest(name = "{0} with {1}, seed {2}")
     @MethodSource("pairs")
-    void aStarShapedLevelIsCrossableAndEndsInItsOuterCells(String tessellationType, String generatorType,
-            Tessellation tessellation, Generator generator, long seed) {
+    void aStarShapedLevelIsCrossableAndEndsInItsOuterCells(Tessellation tessellation, Generator generator, long seed) {
         crossableAndEndsInItsOuterCells(Outline.Star.DEFAULT, tessellation, generator, seed);
     }
 
-    @ParameterizedTest(name = "{0}-gon, {1} with {2}, seed {5}")
+    @ParameterizedTest(name = "{0}-gon, {1} with {2}, seed {3}")
     @MethodSource("polygonPairs")
-    void aPolygonLevelIsCrossableAndEndsInItsOuterCells(int numberOfSides, String tessellationType, String generatorType,
-            Tessellation tessellation, Generator generator, long seed) {
+    void aPolygonLevelIsCrossableAndEndsInItsOuterCells(int numberOfSides, Tessellation tessellation,
+            Generator generator, long seed) {
         crossableAndEndsInItsOuterCells(new Outline.Polygon(numberOfSides, numberOfSides), tessellation, generator, seed);
     }
 
