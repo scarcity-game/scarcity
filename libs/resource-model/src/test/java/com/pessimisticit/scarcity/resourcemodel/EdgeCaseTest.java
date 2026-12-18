@@ -113,16 +113,16 @@ class EdgeCaseTest extends AbstractDbTest {
 
     @Test
     void childDeleteBumpsParentOnceAndChildUpdateDoesNot() {
-        String g = create(resource(ResourceKind.GAME, 1), null);
-        long v0 = store.get(g).get().version();
-        String a = create(resource(ResourceKind.AREA, 1), g);
-        assertThat(store.get(g).get().version()).isEqualTo(v0 + 1);
-        assertThat(store.get(g).get().children()).containsExactly(a);
-        tx.executeWithoutResult(_ -> store.update(resource(Ids.kindOf(a), 2).withId(a)));
-        assertThat(store.get(g).get().version()).isEqualTo(v0 + 1);
-        assertThat(store.get(a).get().version()).isEqualTo(2);
-        tx.executeWithoutResult(_ -> store.delete(a));
-        assertThat(store.get(g).get().version()).isEqualTo(v0 + 2);
-        assertThat(store.get(g).get().children()).isEmpty();
+        String gameId = create(resource(ResourceKind.GAME, 1), null);
+        long v0 = store.get(gameId).get().version();
+        String areaId = create(resource(ResourceKind.AREA, 1), gameId);
+        assertThat(store.get(gameId).get().version()).isEqualTo(v0 + 1);
+        assertThat(store.get(gameId).get().children()).containsExactly(areaId);
+        tx.executeWithoutResult(_ -> store.update(resource(Ids.kindOf(areaId), 2).withId(areaId)));
+        assertThat(store.get(gameId).get().version()).isEqualTo(v0 + 1);
+        assertThat(store.get(areaId).get().version()).isEqualTo(2);
+        tx.executeWithoutResult(_ -> store.delete(areaId));
+        assertThat(store.get(gameId).get().version()).isEqualTo(v0 + 2);
+        assertThat(store.get(gameId).get().children()).isEmpty();
     }
 }
