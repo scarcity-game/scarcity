@@ -19,6 +19,7 @@ import com.pessimisticit.scarcity.world.model.rules.Bleed;
 import com.pessimisticit.scarcity.world.model.rules.Break;
 import com.pessimisticit.scarcity.world.model.rules.CreateItem;
 import com.pessimisticit.scarcity.world.model.rules.Die;
+import com.pessimisticit.scarcity.world.model.rules.DiscoverSkill;
 import com.pessimisticit.scarcity.world.model.rules.EffectCall;
 import com.pessimisticit.scarcity.world.model.rules.FakeContext;
 import com.pessimisticit.scarcity.world.model.rules.LogTag;
@@ -36,7 +37,7 @@ class DamageTest {
 
     private static final Position FROM = new Position(8.0, 4.0);
     private static final LineAttack LINE_ATTACK = new LineAttack(
-            Damage.INSTANCE, new Break(new Settle(CreateItem.INSTANCE, Stack.INSTANCE)));
+            Damage.INSTANCE, new Break(new Settle(CreateItem.INSTANCE, Stack.INSTANCE)), DiscoverSkill.INSTANCE);
     private static final Throw THROW = new Throw(LINE_ATTACK);
 
     private static final String GOBLIN = "entity:00000000-0000-4000-8000-000000000020";

@@ -42,6 +42,8 @@ public final class Catalogue {
         Settle settle = new Settle(createItem, stack);
         LevelUp levelUp = LevelUp.INSTANCE;
         Experience experience = new Experience(levelUp);
+        DiscoverSkill discoverSkill = DiscoverSkill.INSTANCE;
+        RaiseSkill raiseSkill = RaiseSkill.INSTANCE;
         Die die = new Die(settle, experience);
         Bleed bleed = Bleed.INSTANCE;
         NextStage nextStage = NextStage.INSTANCE;
@@ -58,9 +60,10 @@ public final class Catalogue {
         return of(
                 List.of(new Spawn(spawnWait, spawnMake), Step.INSTANCE, Wait.INSTANCE, decay, new Traverse(depart),
                         new Arrive(appear), new Age(nextStage), DigAction.INSTANCE, FillAction.INSTANCE,
-                        new PickUp(take), new DropAction(drop), new EquipAction(equip), new UnequipAction(unequip)),
+                        new PickUp(take), new DropAction(drop), new EquipAction(equip), new UnequipAction(unequip),
+                        new Train(raiseSkill)),
                 List.of(spawnWait, spawnMake, create, destroy, die, nextStage, bleed, breakEffect, settle, createItem, stack, depart, appear, Fill.INSTANCE, Dig.INSTANCE,
-                        take, drop, equip, unequip, experience, levelUp));
+                        take, drop, equip, unequip, experience, levelUp, discoverSkill, raiseSkill));
     }
 
     /** A catalogue of these types; two with one name are an error. */

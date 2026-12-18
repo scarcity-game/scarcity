@@ -23,10 +23,11 @@ public final class FloatingEye extends Eye implements Aberration {
 
     /** The prototype: every floating eye of the game is made from it. */
     static Species defaults() {
-        return made(new FloatingEye(), new Profile(3_000.0, 0.3, 12.0, 0.2, 5.0,
+        return skilled(made(new FloatingEye(), new Profile(3_000.0, 0.3, 12.0, 0.2, 5.0,
                 new Attributes(1.5, 0.5, 2.0, 2.0),
                 FIGHTER, null, null,
-                natural(0.4, DamageTypes.BLUDGEONING, 0.2, 1.2)));
+                natural(0.4, DamageTypes.BLUDGEONING, 0.2, 1.2))),
+                Map.entry("unarmed", 1.0));
     }
 
     @Override

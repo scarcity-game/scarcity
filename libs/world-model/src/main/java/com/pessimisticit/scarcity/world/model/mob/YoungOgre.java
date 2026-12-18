@@ -26,11 +26,13 @@ public final class YoungOgre extends Giant implements Giantkin {
 
     /** The prototype: every young ogre of the game is made from it. */
     static Species defaults() {
-        return made(new YoungOgre(), new Profile(150_000.0, 0.7, 10.0, 0.45, 10.0,
+        return skilled(made(new YoungOgre(), new Profile(150_000.0, 0.7, 10.0, 0.45, 10.0,
                 new Attributes(2.5, 5.0, 3.0, 1.0),
                 FIGHTER, new Body(true), BloodColor.RED,
                 natural(2.8, DamageTypes.BLUDGEONING, 0.6, 1.4)),
-                new Protection(2.0, 1.5, 1.5));
+                new Protection(2.0, 1.5, 1.5)),
+                Map.entry("unarmed", 4.0),
+                Map.entry("clubs", 2.0));
     }
 
     @Override

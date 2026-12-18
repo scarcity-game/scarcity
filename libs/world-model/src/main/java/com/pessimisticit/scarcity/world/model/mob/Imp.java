@@ -26,11 +26,13 @@ public final class Imp extends Demon implements Demonic {
 
     /** The prototype: every imp of the game is made from it. */
     static Species defaults() {
-        return made(new Imp(), new Profile(12_000.0, 1.3, 10.0, 0.2, 6.0,
+        return skilled(made(new Imp(), new Profile(12_000.0, 1.3, 10.0, 0.2, 6.0,
                 new Attributes(2.0, 2.0, 8.0, 4.0),
                 FIGHTER, new Body(true), BloodColor.BLACK,
                 natural(1.5, DamageTypes.SLASHING, 0.25, 0.9)),
-                new Protection(0.5, 0.5, 0.5));
+                new Protection(0.5, 0.5, 0.5)),
+                Map.entry("unarmed", 3.0),
+                Map.entry("dodging", 3.0));
     }
 
     @Override

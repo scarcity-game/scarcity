@@ -3,6 +3,7 @@ package com.pessimisticit.scarcity.combat;
 import com.pessimisticit.scarcity.world.model.rules.Break;
 import com.pessimisticit.scarcity.world.model.rules.Catalogue;
 import com.pessimisticit.scarcity.world.model.rules.CreateItem;
+import com.pessimisticit.scarcity.world.model.rules.DiscoverSkill;
 import com.pessimisticit.scarcity.world.model.rules.Settle;
 import com.pessimisticit.scarcity.world.model.rules.Stack;
 import java.util.List;
@@ -23,8 +24,10 @@ public final class Combat {
      */
     public static Catalogue addTo(Catalogue base) {
         Damage damage = Damage.INSTANCE;
-        MeleeAttack meleeAttack = new MeleeAttack(damage);
-        LineAttack lineAttack = new LineAttack(damage, new Break(new Settle(CreateItem.INSTANCE, Stack.INSTANCE)));
+        DiscoverSkill discoverSkill = DiscoverSkill.INSTANCE;
+        MeleeAttack meleeAttack = new MeleeAttack(damage, discoverSkill);
+        LineAttack lineAttack = new LineAttack(damage, new Break(new Settle(CreateItem.INSTANCE, Stack.INSTANCE)),
+                discoverSkill);
         return base.with(
                 List.of(new Strike(meleeAttack), new Throw(lineAttack)),
                 List.of(meleeAttack, lineAttack, damage));

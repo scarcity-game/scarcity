@@ -50,6 +50,7 @@ class LogEntryTest {
                         "intent intent 4",
                         "action-start attack 5", // the throw
                         "effect attack 5", // line-attack
+                        "effect skill 4", // discover-skill: throwing, by the orbiter
                         "effect damage 5", // to the pillar, by the orbiter: no user plays either
                         "effect event 2", // break
                         "effect event 2", // settle
@@ -71,7 +72,7 @@ class LogEntryTest {
         AdvanceResult advanceResult = Engine.advance(example().snapshot(), Room.intent(Room.throwAt(5.0, 4.0, 0.1)),
                 new ScriptedRandom().normal(0.0, 0.0, 0.4).uniform(0.1), 20, Combat.standard());
 
-        LogEntry damage = advanceResult.log().get(3);
+        LogEntry damage = advanceResult.log().get(4);
         assertThat(Room.object(damage.bodyJson().toString())).isEqualTo(Room.object("""
                 {"category":"game","type":"damage","level":5,
                  "loggedEffect":{"type":"damage","params":{"target":"%s","from":{"x":8.0,"y":4.0},"mean":%s,"sd":%s,"min":0.0,"max":%s,

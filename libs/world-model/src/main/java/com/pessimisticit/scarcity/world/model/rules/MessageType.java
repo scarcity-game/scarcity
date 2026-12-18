@@ -27,6 +27,8 @@ public enum MessageType {
     EXPERIENCE(MessageCategory.GAME, 3, 6),
     /** A creature reaching a new character level: level-up. */
     LEVEL_UP(MessageCategory.GAME, 5, 9),
+    /** A creature finding a skill, and spending skill points on one: discover-skill, train, raise-skill. */
+    SKILL(MessageCategory.GAME, 4, 8),
     /** Picking up, dropping, equipping and unequipping an item: pick-up, take, drop, equip, unequip. */
     ITEM(MessageCategory.GAME, 2, 5);
 

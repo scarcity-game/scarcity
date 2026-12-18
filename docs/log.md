@@ -159,6 +159,7 @@ whether an entity is **played by a user** (its `controller` is
 | `die`, and `destroy` of something with hp | `death` | 6, or 9 when a user plays it |
 | `experience` | `experience` | 3, or 6 when an entity a user plays gains from it |
 | `level-up` | `level_up` | 5, or 9 when a user plays the entity |
+| `train` (action), `discover-skill`, `raise-skill` (effects) | `skill` | 4, or 8 when a user plays the entity |
 | `pick-up`, `drop`, `equip`, `unequip` (actions), `take`, `drop`, `equip`, `unequip` (effects) | `item` | 2, or 5 when a user plays the entity that acts or carries the item |
 | `wait`, `spawn-wait` | `wait` | 1 |
 | `age`, `next-stage` (a corpse or a stain changing) | `event` | 1 |

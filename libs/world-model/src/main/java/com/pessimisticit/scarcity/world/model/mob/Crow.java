@@ -25,10 +25,12 @@ public final class Crow extends Bird implements Winged {
 
     /** The prototype: every crow of the game is made from it. */
     static Species defaults() {
-        return made(new Crow(), new Profile(500.0, 2.2, 12.0, 0.1, 2.0,
+        return skilled(made(new Crow(), new Profile(500.0, 2.2, 12.0, 0.1, 2.0,
                 new Attributes(1.0, 0.8, 9.0, 2.0),
                 FIGHTER, new Body(true), BloodColor.RED,
-                natural(0.65, DamageTypes.PIERCING, 0.15, 0.8)));
+                natural(0.65, DamageTypes.PIERCING, 0.15, 0.8))),
+                Map.entry("unarmed", 1.0),
+                Map.entry("dodging", 3.0));
     }
 
     @Override

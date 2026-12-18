@@ -21,7 +21,8 @@ import java.util.List;
  * wields, else its natural weapon, else a fist: {@link Arms}), edge to edge (centre distance minus both radii).
  * At its start it sets off {@code melee-attack}, which draws the hit and the damage. The duration is the
  * weapon's {@code strikeTime}, and for a wielded item times {@code 1 + soft(item kg / strength, MASS_K)}: a
- * heavy weapon in weak hands is slow.
+ * heavy weapon in weak hands is slow. The whole is divided by the blow weapon's skill factor
+ * ({@link MeleeAttack#skillFactor}): the practised strike quicker.
  */
 public final class Strike implements Action<Strike.Params> {
 
@@ -81,7 +82,7 @@ public final class Strike implements Action<Strike.Params> {
     public double duration(Params params, Entity self) {
         Arms arms = new Arms(self);
         double slowing = arms.wielded() ? 1 + Soft.of(arms.kilograms() / self.attributes().strength(), MASS_K) : 1.0;
-        return arms.weapon().strikeTime() * slowing;
+        return arms.weapon().strikeTime() * slowing / MeleeAttack.skillFactor(self.skill(arms.weapon().skill()));
     }
 
     @Override

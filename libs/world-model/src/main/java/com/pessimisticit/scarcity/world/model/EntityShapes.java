@@ -28,6 +28,16 @@ final class EntityShapes {
         return ConvexPolygon.check(polygon);
     }
 
+    /** Checks that the entity {@code id} naming {@code cell} may be resolved against {@code wallCell}: it is that cell, and a wall. */
+    static void checkWall(String id, String cell, Cell wallCell) {
+        if (cell == null || !cell.equals(wallCell.id())) {
+            throw new IllegalArgumentException("cell: " + id + " names " + cell + ", not " + wallCell.id());
+        }
+        if (wallCell.kind() != Cell.Kind.WALL) {
+            throw new IllegalArgumentException("cell: " + wallCell.id() + " is " + wallCell.kind() + ", not a wall");
+        }
+    }
+
     /** See {@link Entity#shape()}. {@code id} names the entity in the error for a wall not resolved. */
     static Shape of(String id, Position position, Double radius, List<Position> polygon, String cell,
             List<Position> cellPolygon) {

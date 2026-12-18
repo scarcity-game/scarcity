@@ -16,11 +16,12 @@ import java.util.random.RandomGenerator;
  * equips it, and {@code equipped} says one does (docs/resources.md, "Equipment"). {@code weapon}, from its
  * prototype and varied when it is made ({@link #varied}), is what a blow with it is struck with, or what it does
  * thrown (docs/resources.md, "Weapons"); absent on an item that is no weapon. {@code armour}, likewise, is what it
- * protects with when worn (docs/resources.md, "Armour"); absent on an item that is none.
+ * protects with when worn (docs/resources.md, "Armour"); absent on an item that is none. {@code shield}, from its
+ * prototype, is the evasion it adds while equipped; absent on an item that is none.
  */
 @StoredResource
 @JsonPropertyOrder({"resourceKind", "id", "version", "children", "prototype", "name", "measure", "count", "mass",
-    "slots", "weapon", "armour", "equipped"})
+    "slots", "weapon", "armour", "shield", "equipped"})
 public final class Item extends Resource {
 
     /** How an item is reckoned: by number (pebbles), by weight (rubble), or as one of a kind (a sword). */
@@ -38,6 +39,7 @@ public final class Item extends Resource {
     private List<Slot> slots;
     private Weapon weapon;
     private Armour armour;
+    private Shield shield;
     private Boolean equipped;
 
     /** For Jackson. */
@@ -84,6 +86,11 @@ public final class Item extends Resource {
     /** What it protects with when worn; null when it is no armour. */
     public Armour armour() {
         return armour;
+    }
+
+    /** What it adds to its holder's evasion while equipped; null when it is no shield. */
+    public Shield shield() {
+        return shield;
     }
 
     /**

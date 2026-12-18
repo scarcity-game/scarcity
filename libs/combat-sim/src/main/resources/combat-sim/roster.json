@@ -15,6 +15,11 @@
   "fighter": {"base": "goblin", "name": "human fighter", "level": 1.0, "strength": 3.0, "dexterity": 5.0,
     "intelligence": 3.0, "hp": 12.0, "radius": 0.25, "mass": 70000.0},
   "fighterLevels": [1.0, 5.0, 10.0],
+  "fighterSkills": {
+    "1": {},
+    "5": {"swords": 4.0, "clubs": 4.0, "dodging": 2.0, "shields": 1.0, "armour": 1.0},
+    "10": {"swords": 9.0, "clubs": 9.0, "dodging": 4.0, "shields": 3.0, "armour": 2.0}
+  },
   "loadouts": {
     "standard": ["short-sword", "buckler", "leather-armour"],
     "heavy": ["great-club", "leather-armour", "leather-cap"],

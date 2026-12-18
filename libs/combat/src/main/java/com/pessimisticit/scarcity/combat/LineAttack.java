@@ -11,6 +11,7 @@ import com.pessimisticit.scarcity.world.model.ItemPrototypes;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
 import com.pessimisticit.scarcity.world.model.rules.Break;
+import com.pessimisticit.scarcity.world.model.rules.DiscoverSkill;
 import com.pessimisticit.scarcity.world.model.rules.Effect;
 import com.pessimisticit.scarcity.world.model.rules.EffectContext;
 import com.pessimisticit.scarcity.world.model.rules.LogTag;
@@ -26,10 +27,16 @@ import com.pessimisticit.scarcity.world.model.rules.RayCast;
  * what the line met (from {@code from}), then lands where the line stopped and may
  * {@code break}. All of it is the source's doing, so the damage's source is
  * the thrower, not the projectile (there is no projectile entity). The damage is a gaussian with mean
- * {@link #THROWN_DAMAGE} × √(item kg) × the thrower's strength factor ({@link MeleeAttack#strengthFactor}) and sd
- * {@link MeleeAttack#DAMAGE_SD} of it, typed by the item's weapon, bludgeoning if it has none.
+ * {@link #THROWN_DAMAGE} × √(item kg) × the thrower's strength factor ({@link MeleeAttack#strengthFactor}) × its
+ * {@code throwing} skill's factor ({@link MeleeAttack#skillFactor}) and sd {@link MeleeAttack#DAMAGE_SD} of it, typed by
+ * the item's weapon, bludgeoning if it has none. The same factor divides the scatter's sd {@code spread}, so a
+ * practised thrower aims truer; no draw is added. A thrower that is still there discovers {@code throwing} (a
+ * {@code discover-skill} triggered before the damage) if it has not (docs/resources.md, "Skills").
  */
 public final class LineAttack implements Effect<LineAttack.Params> {
+
+    /** The skill a throw discovers and uses. */
+    public static final String THROWING = "throwing";
 
     /** The damage of a thrown 1 kg item at strength factor 1; a 30 g pebble thrown at strength 3 does about 1.4. */
     public static final double THROWN_DAMAGE = 5.0;
@@ -38,10 +45,13 @@ public final class LineAttack implements Effect<LineAttack.Params> {
 
     private final Effect<Damage.Params> damage;
     private final Effect<Break.Params> breakEffect;
+    private final Effect<DiscoverSkill.Params> discoverSkill;
 
-    public LineAttack(Effect<Damage.Params> damage, Effect<Break.Params> breakEffect) {
+    public LineAttack(Effect<Damage.Params> damage, Effect<Break.Params> breakEffect,
+            Effect<DiscoverSkill.Params> discoverSkill) {
         this.damage = damage;
         this.breakEffect = breakEffect;
+        this.discoverSkill = discoverSkill;
     }
 
     public record Params(
@@ -62,8 +72,12 @@ public final class LineAttack implements Effect<LineAttack.Params> {
         }
     }
 
-    /** {@code hit} is the entity met. */
-    public record Result(double direction, @JsonInclude(JsonInclude.Include.ALWAYS) String hit, Position point) {
+    /**
+     * {@code hit} is the entity met; {@code throwing} is the thrower's skill factor ({@link MeleeAttack#skillFactor}), 1
+     * without the skill, and {@code scatter} the sd the scatter was drawn with: {@code spread / throwing}.
+     */
+    public record Result(double direction, double scatter, double throwing,
+            @JsonInclude(JsonInclude.Include.ALWAYS) String hit, Position point) {
     }
 
     @Override
@@ -85,7 +99,9 @@ public final class LineAttack implements Effect<LineAttack.Params> {
     public void run(Params params, EffectContext ctx) {
         Position from = params.from();
         double aim = Math.atan2(params.at().y() - from.y(), params.at().x() - from.x());
-        double direction = aim + Draws.gaussian(ctx.random(), 0.0, params.spread()).value();
+        double throwing = throwingFactor(params.source(), ctx);
+        double scatter = params.spread() / throwing;
+        double direction = aim + Draws.gaussian(ctx.random(), 0.0, scatter).value();
         double dx = Math.cos(direction);
         double dy = Math.sin(direction);
         RayCast.Hit hit = RayCast.first(ctx, from, dx, dy, 0.0, params.source());
@@ -93,16 +109,24 @@ public final class LineAttack implements Effect<LineAttack.Params> {
             throw new IllegalArgumentException("line-attack: no line from " + from + " at " + direction);
         }
         Position point = RayCast.along(from, dx, dy, hit.t());
-        ctx.result(new Result(direction, hit.entity(), point));
+        ctx.result(new Result(direction, scatter, throwing, hit.entity(), point));
+        if (ctx.exists(params.source()) && !ctx.peek(params.source()).skills().containsKey(THROWING)) {
+            ctx.trigger(discoverSkill.call(new DiscoverSkill.Params(params.source(), THROWING)));
+        }
         Projectile projectile = params.projectile();
         double mass = Draws.vary(ctx.random(), projectile.state().at(from).mass(), Draws.VARIATION).value();
         if (hit.entity() != null) {
             DamageRoll roll = DamageRoll.around(THROWN_DAMAGE * Math.sqrt(mass / GRAMS_PER_KILOGRAM)
-                    * strengthFactor(params.source(), ctx));
+                    * strengthFactor(params.source(), ctx) * throwing);
             ctx.trigger(damage.call(Damage.Params.of(hit.entity(), from, roll, damageTypes(projectile))));
         }
         ctx.trigger(breakEffect.call(
                 new Break.Params(point, mass, projectile.p(), projectile.item(), projectile.debris())));
+    }
+
+    /** The thrower's {@code throwing} skill factor; 1 for one that is gone or has not discovered it. */
+    private static double throwingFactor(String source, AreaView areaView) {
+        return areaView.exists(source) ? MeleeAttack.skillFactor(areaView.peek(source).skill(THROWING)) : 1.0;
     }
 
     /** The thrower's strength factor; 1 for one that is gone or has no attributes. */
