@@ -116,7 +116,13 @@ function AreaRows({ gameId, areas }: { gameId: string; areas: ListedResource[] }
   );
 }
 
-function FilterChoice({ filter, onChange }: { filter: Filter; onChange: (chosen: Filter) => void }) {
+function FilterChoice({
+  filter,
+  onChange,
+}: {
+  filter: Filter;
+  onChange: (chosen: Filter) => void;
+}) {
   return (
     <fieldset className="area-filter">
       <legend>Show</legend>
