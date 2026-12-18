@@ -8,16 +8,19 @@ import com.pessimisticit.scarcity.world.model.Protection;
 import com.pessimisticit.scarcity.world.model.mob.Species;
 import java.util.Map;
 
-/** The hill giant: a {@link Giant} of the {@link Giantkin}. */
-public final class HillGiant extends Giant implements Giantkin {
+/** The hill giant: a {@link Titan} of the {@link Giantkin}. */
+public final class HillGiant extends Titan implements Giantkin {
 
     /** Its prototype's name. */
     public static final String PROTOTYPE = "hill-giant";
 
     private static final Map<String, String> COLOURS = colours(
-            "body", "#b89a6a",
-            "accent", "#e8d0a0",
-            "detail", "#7a6444",
+            "skin", "#c0946a",
+            "hair", "#6a4528",
+            "eyes", "#2a1c10",
+            "primary", "#6a5a3c",
+            "secondary", "#8a7a52",
+            "limbs", "#5a4a32",
             "outline", "#201a0e");
 
     /** For Jackson, and the blank {@link #defaults()} fills. */

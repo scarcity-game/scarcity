@@ -592,11 +592,11 @@ categories has neither key and wears nothing.
 
 | category | slots |
 |---|---|
-| `humanoid`, `smallfolk`, `giant`, `skeleton` | `hand.main`, `hand.off`, `head`, `neck`, `body`, `cloak`, `bracelet`, `ring`, `hands`, `legs`, `boots` |
+| `humanoid`, `smallfolk`, `giant`, `titan`, `shambler`, `skeleton` | `hand.main`, `hand.off`, `head`, `neck`, `body`, `cloak`, `bracelet`, `ring`, `hands`, `legs`, `boots` |
 | `demon` (wings and a tail: no armour, horns left bare), `spectre` (weapons and jewellery, no armour) | `hand.main`, `hand.off`, `neck`, `bracelet`, `ring` |
 | `canine`, `ungulate` | `neck`, `barding` |
-| `feline`, `dragon`, `fungus`, `eye` | `neck` |
-| `ooze`, `rodent`, `insect`, `arachnid`, `serpent`, `lizard`, `bird`, `bat` | none (they may still carry) |
+| `feline`, `bear`, `dragon`, `drake`, `fungus`, `eye` | `neck` |
+| `ooze`, `rodent`, `insect`, `ant`, `beetle`, `centipede`, `arachnid`, `serpent`, `lizard`, `bird`, `bat` | none (they may still carry) |
 
 An item that can be worn (an `Equippable`) has **`slots`** too, from its
 class: the slots it fills when equipped, all at once (a great club fills

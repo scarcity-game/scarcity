@@ -8,8 +8,8 @@ import com.pessimisticit.scarcity.world.model.Protection;
 import com.pessimisticit.scarcity.world.model.mob.Species;
 import java.util.Map;
 
-/** The zombie: a {@link Humanoid} of the {@link Undead}. */
-public final class Zombie extends Humanoid implements Undead {
+/** The zombie: a {@link Shambler} of the {@link Undead}. */
+public final class Zombie extends Shambler implements Undead {
 
     /** Its prototype's name. */
     public static final String PROTOTYPE = "zombie";

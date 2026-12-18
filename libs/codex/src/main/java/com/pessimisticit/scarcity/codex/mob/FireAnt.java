@@ -8,8 +8,8 @@ import com.pessimisticit.scarcity.world.model.Protection;
 import com.pessimisticit.scarcity.world.model.mob.Species;
 import java.util.Map;
 
-/** The fire ant: an {@link Insect} of the {@link Swarm}. */
-public final class FireAnt extends Insect implements Swarm {
+/** The fire ant: an {@link Ant} of the {@link Swarm}. */
+public final class FireAnt extends Ant implements Swarm {
 
     /** Its prototype's name. */
     public static final String PROTOTYPE = "fire-ant";

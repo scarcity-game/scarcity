@@ -5543,6 +5543,2199 @@
           "frameMs": 0
         }
       }
+    },
+    "bear": {
+      "kind": "animated",
+      "file": "categories/bear.svg",
+      "fallbackColor": "#7a5638",
+      "slots": {
+        "body": {
+          "paints": "the main mass",
+          "large": true
+        },
+        "accent": {
+          "paints": "the bright or magic bit"
+        },
+        "detail": {
+          "paints": "skin, shade or a second colour"
+        },
+        "outline": {
+          "paints": "the dark edge"
+        }
+      },
+      "sample": {
+        "body": "#7a5638",
+        "accent": "#e8d8a8",
+        "detail": "#b08a5c",
+        "outline": "#1c120a"
+      },
+      "states": {
+        "idle": {
+          "frames": [
+            "bear.idle.0",
+            "bear.idle.1"
+          ],
+          "frameMs": 600,
+          "anchors": [
+            {
+              "head": [
+                6.2,
+                -4
+              ],
+              "back": [
+                -3.8,
+                -4.5
+              ],
+              "impact": [
+                7.2,
+                -7
+              ]
+            },
+            {
+              "head": [
+                6.2,
+                -3
+              ],
+              "back": [
+                -3.8,
+                -6.1
+              ],
+              "impact": [
+                7.2,
+                -6
+              ]
+            }
+          ]
+        },
+        "moving": {
+          "frames": [
+            "bear.moving.0",
+            "bear.moving.1",
+            "bear.moving.2",
+            "bear.moving.3"
+          ],
+          "frameMs": 120,
+          "anchors": [
+            {
+              "head": [
+                6.2,
+                -4.5
+              ],
+              "back": [
+                -3.8,
+                -4.5
+              ],
+              "impact": [
+                7.2,
+                -7.5
+              ]
+            },
+            {
+              "head": [
+                6.2,
+                -5.2
+              ],
+              "back": [
+                -3.8,
+                -5.2
+              ],
+              "impact": [
+                7.2,
+                -8.2
+              ]
+            },
+            {
+              "head": [
+                6.2,
+                -4.5
+              ],
+              "back": [
+                -3.8,
+                -4.5
+              ],
+              "impact": [
+                7.2,
+                -7.5
+              ]
+            },
+            {
+              "head": [
+                6.2,
+                -5.2
+              ],
+              "back": [
+                -3.8,
+                -5.2
+              ],
+              "impact": [
+                7.2,
+                -8.2
+              ]
+            }
+          ]
+        },
+        "acting": {
+          "frames": [
+            "bear.acting.0",
+            "bear.acting.1"
+          ],
+          "frameMs": 150,
+          "anchors": [
+            {
+              "head": [
+                5.7,
+                -8.5
+              ],
+              "back": [
+                -4.8,
+                -5.5
+              ],
+              "impact": [
+                6.7,
+                -11.5
+              ]
+            },
+            {
+              "head": [
+                6.7,
+                -2
+              ],
+              "back": [
+                -3.3,
+                -3.5
+              ],
+              "impact": [
+                7.7,
+                -5
+              ]
+            }
+          ]
+        },
+        "acted-upon": {
+          "frames": [
+            "bear.acted-upon.0",
+            "bear.acted-upon.1"
+          ],
+          "frameMs": 150,
+          "anchors": [
+            {
+              "head": [
+                5.2,
+                -8
+              ],
+              "back": [
+                -4.8,
+                -5.7
+              ],
+              "impact": [
+                6.2,
+                -11
+              ]
+            },
+            {
+              "head": [
+                6.2,
+                0
+              ],
+              "back": [
+                -3.8,
+                -2
+              ],
+              "impact": [
+                7.2,
+                -3
+              ]
+            }
+          ]
+        },
+        "dead": {
+          "frames": [
+            "bear.dead.0",
+            "bear.dead.1",
+            "bear.dead.2"
+          ],
+          "frameMs": 0
+        },
+        "bones": {
+          "frames": [
+            "bear.bones.0",
+            "bear.bones.1",
+            "bear.bones.2"
+          ],
+          "frameMs": 0
+        }
+      }
+    },
+    "drake": {
+      "kind": "animated",
+      "file": "categories/drake.svg",
+      "fallbackColor": "#7e6a3e",
+      "slots": {
+        "body": {
+          "paints": "the main mass",
+          "large": true
+        },
+        "accent": {
+          "paints": "the bright or magic bit"
+        },
+        "detail": {
+          "paints": "skin, shade or a second colour"
+        },
+        "outline": {
+          "paints": "the dark edge"
+        }
+      },
+      "sample": {
+        "body": "#7e6a3e",
+        "accent": "#d6a032",
+        "detail": "#524528",
+        "outline": "#1c160a"
+      },
+      "states": {
+        "idle": {
+          "frames": [
+            "drake.idle.0",
+            "drake.idle.1"
+          ],
+          "frameMs": 600,
+          "anchors": [
+            {
+              "impact": [
+                6.5,
+                -9.7
+              ],
+              "head": [
+                6.5,
+                -7.2
+              ],
+              "back": [
+                -2,
+                -4.5
+              ],
+              "mouth": [
+                15,
+                -2.7
+              ]
+            },
+            {
+              "impact": [
+                6.4,
+                -9.7
+              ],
+              "head": [
+                6.4,
+                -7.2
+              ],
+              "back": [
+                -2,
+                -4
+              ],
+              "mouth": [
+                14.9,
+                -2.7
+              ]
+            }
+          ]
+        },
+        "moving": {
+          "frames": [
+            "drake.moving.0",
+            "drake.moving.1",
+            "drake.moving.2",
+            "drake.moving.3"
+          ],
+          "frameMs": 120,
+          "anchors": [
+            {
+              "impact": [
+                6.5,
+                -9.7
+              ],
+              "head": [
+                6.5,
+                -7.2
+              ],
+              "back": [
+                -2,
+                -4.5
+              ],
+              "mouth": [
+                15,
+                -2.7
+              ]
+            },
+            {
+              "impact": [
+                6.5,
+                -9.7
+              ],
+              "head": [
+                6.5,
+                -7.2
+              ],
+              "back": [
+                -2,
+                -4.5
+              ],
+              "mouth": [
+                15,
+                -2.7
+              ]
+            },
+            {
+              "impact": [
+                6.5,
+                -9.7
+              ],
+              "head": [
+                6.5,
+                -7.2
+              ],
+              "back": [
+                -2,
+                -4.5
+              ],
+              "mouth": [
+                15,
+                -2.7
+              ]
+            },
+            {
+              "impact": [
+                6.5,
+                -9.7
+              ],
+              "head": [
+                6.5,
+                -7.2
+              ],
+              "back": [
+                -2,
+                -4.5
+              ],
+              "mouth": [
+                15,
+                -2.7
+              ]
+            }
+          ]
+        },
+        "acting": {
+          "frames": [
+            "drake.acting.0",
+            "drake.acting.1"
+          ],
+          "frameMs": 150,
+          "anchors": [
+            {
+              "impact": [
+                5.2,
+                -12.8
+              ],
+              "head": [
+                5.2,
+                -10.4
+              ],
+              "back": [
+                -2.4,
+                -4.5
+              ],
+              "mouth": [
+                13.7,
+                -5.9
+              ]
+            },
+            {
+              "impact": [
+                6.7,
+                -7.9
+              ],
+              "head": [
+                6.7,
+                -5.4
+              ],
+              "back": [
+                -1.8,
+                -3.7
+              ],
+              "mouth": [
+                15.2,
+                0.8
+              ]
+            }
+          ]
+        },
+        "acted-upon": {
+          "frames": [
+            "drake.acted-upon.0",
+            "drake.acted-upon.1"
+          ],
+          "frameMs": 150,
+          "anchors": [
+            {
+              "impact": [
+                5.2,
+                -13.8
+              ],
+              "head": [
+                5.2,
+                -11.3
+              ],
+              "back": [
+                -2.3,
+                -4.9
+              ],
+              "mouth": [
+                13.7,
+                -6.8
+              ]
+            },
+            {
+              "impact": [
+                6,
+                -4.2
+              ],
+              "head": [
+                6,
+                -1.7
+              ],
+              "back": [
+                -2.5,
+                -2
+              ],
+              "mouth": [
+                14.5,
+                3.3
+              ]
+            }
+          ]
+        },
+        "dead": {
+          "frames": [
+            "drake.dead.0",
+            "drake.dead.1",
+            "drake.dead.2"
+          ],
+          "frameMs": 0
+        },
+        "bones": {
+          "frames": [
+            "drake.bones.0",
+            "drake.bones.1",
+            "drake.bones.2"
+          ],
+          "frameMs": 0
+        }
+      }
+    },
+    "ant": {
+      "kind": "animated",
+      "file": "categories/ant.svg",
+      "fallbackColor": "#a8442a",
+      "slots": {
+        "body": {
+          "paints": "the main mass",
+          "large": true
+        },
+        "accent": {
+          "paints": "the bright or magic bit"
+        },
+        "detail": {
+          "paints": "skin, shade or a second colour"
+        },
+        "outline": {
+          "paints": "the dark edge"
+        }
+      },
+      "sample": {
+        "body": "#a8442a",
+        "accent": "#e0764a",
+        "detail": "#4e1e12",
+        "outline": "#1d0b06"
+      },
+      "states": {
+        "idle": {
+          "frames": [
+            "ant.idle.0",
+            "ant.idle.1"
+          ],
+          "frameMs": 600,
+          "anchors": [
+            {
+              "head": [
+                5.8,
+                -3.5
+              ],
+              "back": [
+                -1.7,
+                -3
+              ],
+              "impact": [
+                6.8,
+                -7.5
+              ]
+            },
+            {
+              "head": [
+                6.1,
+                -4
+              ],
+              "back": [
+                -1.7,
+                -2.7
+              ],
+              "impact": [
+                7.1,
+                -8
+              ]
+            }
+          ]
+        },
+        "moving": {
+          "frames": [
+            "ant.moving.0",
+            "ant.moving.1",
+            "ant.moving.2",
+            "ant.moving.3"
+          ],
+          "frameMs": 120,
+          "anchors": [
+            {
+              "head": [
+                5.8,
+                -3.5
+              ],
+              "back": [
+                -1.7,
+                -3
+              ],
+              "impact": [
+                6.8,
+                -7.5
+              ]
+            },
+            {
+              "head": [
+                6.2,
+                -3.5
+              ],
+              "back": [
+                -1.3,
+                -3
+              ],
+              "impact": [
+                7.2,
+                -7.5
+              ]
+            },
+            {
+              "head": [
+                5.8,
+                -3.5
+              ],
+              "back": [
+                -1.7,
+                -3
+              ],
+              "impact": [
+                6.8,
+                -7.5
+              ]
+            },
+            {
+              "head": [
+                6.2,
+                -3.5
+              ],
+              "back": [
+                -1.3,
+                -3
+              ],
+              "impact": [
+                7.2,
+                -7.5
+              ]
+            }
+          ]
+        },
+        "acting": {
+          "frames": [
+            "ant.acting.0",
+            "ant.acting.1"
+          ],
+          "frameMs": 150,
+          "anchors": [
+            {
+              "head": [
+                6,
+                -7
+              ],
+              "back": [
+                -2.5,
+                -4
+              ],
+              "impact": [
+                7,
+                -11
+              ]
+            },
+            {
+              "head": [
+                6,
+                -2.1
+              ],
+              "back": [
+                -1.1,
+                -2.6
+              ],
+              "impact": [
+                7,
+                -6.1
+              ]
+            }
+          ]
+        },
+        "acted-upon": {
+          "frames": [
+            "ant.acted-upon.0",
+            "ant.acted-upon.1"
+          ],
+          "frameMs": 150,
+          "anchors": [
+            {
+              "head": [
+                6,
+                -7.7
+              ],
+              "back": [
+                -2.7,
+                -4.2
+              ],
+              "impact": [
+                7,
+                -11.7
+              ]
+            },
+            {
+              "head": [
+                4.7,
+                0.6
+              ],
+              "back": [
+                -2.2,
+                -0.4
+              ],
+              "impact": [
+                5.7,
+                -3.4
+              ]
+            }
+          ]
+        },
+        "dead": {
+          "frames": [
+            "ant.dead.0",
+            "ant.dead.1"
+          ],
+          "frameMs": 0
+        }
+      }
+    },
+    "beetle": {
+      "kind": "animated",
+      "file": "categories/beetle.svg",
+      "fallbackColor": "#5d6a3a",
+      "slots": {
+        "body": {
+          "paints": "the main mass",
+          "large": true
+        },
+        "accent": {
+          "paints": "the bright or magic bit"
+        },
+        "detail": {
+          "paints": "skin, shade or a second colour"
+        },
+        "outline": {
+          "paints": "the dark edge"
+        }
+      },
+      "sample": {
+        "body": "#5d6a3a",
+        "accent": "#c8b250",
+        "detail": "#2c3320",
+        "outline": "#12150b"
+      },
+      "states": {
+        "idle": {
+          "frames": [
+            "beetle.idle.0",
+            "beetle.idle.1"
+          ],
+          "frameMs": 600,
+          "anchors": [
+            {
+              "head": [
+                7.5,
+                0
+              ],
+              "back": [
+                -2.5,
+                -6.5
+              ],
+              "impact": [
+                7.5,
+                -4
+              ]
+            },
+            {
+              "head": [
+                7.5,
+                1.3
+              ],
+              "back": [
+                -2.5,
+                -6
+              ],
+              "impact": [
+                7.5,
+                -2.7
+              ]
+            }
+          ]
+        },
+        "moving": {
+          "frames": [
+            "beetle.moving.0",
+            "beetle.moving.1",
+            "beetle.moving.2",
+            "beetle.moving.3"
+          ],
+          "frameMs": 120,
+          "anchors": [
+            {
+              "head": [
+                7.5,
+                -0.5
+              ],
+              "back": [
+                -2.5,
+                -6.5
+              ],
+              "impact": [
+                7.5,
+                -4.5
+              ]
+            },
+            {
+              "head": [
+                7.9,
+                0.3
+              ],
+              "back": [
+                -2.1,
+                -6.5
+              ],
+              "impact": [
+                7.9,
+                -3.7
+              ]
+            },
+            {
+              "head": [
+                7.5,
+                -0.5
+              ],
+              "back": [
+                -2.5,
+                -6.5
+              ],
+              "impact": [
+                7.5,
+                -4.5
+              ]
+            },
+            {
+              "head": [
+                7.9,
+                0.3
+              ],
+              "back": [
+                -2.1,
+                -6.5
+              ],
+              "impact": [
+                7.9,
+                -3.7
+              ]
+            }
+          ]
+        },
+        "acting": {
+          "frames": [
+            "beetle.acting.0",
+            "beetle.acting.1"
+          ],
+          "frameMs": 150,
+          "anchors": [
+            {
+              "head": [
+                7.5,
+                -2.6
+              ],
+              "back": [
+                -3.1,
+                -9.1
+              ],
+              "impact": [
+                7.5,
+                -6.6
+              ]
+            },
+            {
+              "head": [
+                8.3,
+                2.5
+              ],
+              "back": [
+                -1.7,
+                -6.5
+              ],
+              "impact": [
+                8.3,
+                -1.5
+              ]
+            }
+          ]
+        },
+        "acted-upon": {
+          "frames": [
+            "beetle.acted-upon.0",
+            "beetle.acted-upon.1"
+          ],
+          "frameMs": 150,
+          "anchors": [
+            {
+              "head": [
+                7.7,
+                -1.2
+              ],
+              "back": [
+                -3.5,
+                -11.7
+              ],
+              "impact": [
+                7.7,
+                -5.2
+              ]
+            },
+            {
+              "head": [
+                7,
+                4
+              ],
+              "back": [
+                -3,
+                -5
+              ],
+              "impact": [
+                7,
+                0
+              ]
+            }
+          ]
+        },
+        "dead": {
+          "frames": [
+            "beetle.dead.0",
+            "beetle.dead.1"
+          ],
+          "frameMs": 0
+        }
+      }
+    },
+    "centipede": {
+      "kind": "animated",
+      "file": "categories/centipede.svg",
+      "fallbackColor": "#9a4a2a",
+      "slots": {
+        "body": {
+          "paints": "the main mass",
+          "large": true
+        },
+        "accent": {
+          "paints": "the bright or magic bit"
+        },
+        "detail": {
+          "paints": "skin, shade or a second colour"
+        },
+        "outline": {
+          "paints": "the dark edge"
+        }
+      },
+      "sample": {
+        "body": "#9a4a2a",
+        "accent": "#d8a040",
+        "detail": "#4a2412",
+        "outline": "#1c0d07"
+      },
+      "states": {
+        "idle": {
+          "frames": [
+            "centipede.idle.0",
+            "centipede.idle.1"
+          ],
+          "frameMs": 600,
+          "anchors": [
+            {
+              "head": [
+                6.2,
+                -1.1
+              ],
+              "impact": [
+                7.2,
+                -5.1
+              ]
+            },
+            {
+              "head": [
+                6.2,
+                -1.2
+              ],
+              "impact": [
+                7.2,
+                -5.2
+              ]
+            }
+          ]
+        },
+        "moving": {
+          "frames": [
+            "centipede.moving.0",
+            "centipede.moving.1",
+            "centipede.moving.2",
+            "centipede.moving.3"
+          ],
+          "frameMs": 120,
+          "anchors": [
+            {
+              "head": [
+                6.2,
+                -1.1
+              ],
+              "impact": [
+                7.2,
+                -5.1
+              ]
+            },
+            {
+              "head": [
+                6.6,
+                1.2
+              ],
+              "impact": [
+                7.6,
+                -2.8
+              ]
+            },
+            {
+              "head": [
+                6.2,
+                1.2
+              ],
+              "impact": [
+                7.2,
+                -2.8
+              ]
+            },
+            {
+              "head": [
+                6.6,
+                -1.1
+              ],
+              "impact": [
+                7.6,
+                -5.1
+              ]
+            }
+          ]
+        },
+        "acting": {
+          "frames": [
+            "centipede.acting.0",
+            "centipede.acting.1"
+          ],
+          "frameMs": 150,
+          "anchors": [
+            {
+              "head": [
+                5.6,
+                -4.3
+              ],
+              "impact": [
+                6.6,
+                -8.3
+              ]
+            },
+            {
+              "head": [
+                7,
+                0.3
+              ],
+              "impact": [
+                8,
+                -3.7
+              ]
+            }
+          ]
+        },
+        "acted-upon": {
+          "frames": [
+            "centipede.acted-upon.0",
+            "centipede.acted-upon.1"
+          ],
+          "frameMs": 150,
+          "anchors": [
+            {
+              "head": [
+                5.4,
+                -4.5
+              ],
+              "impact": [
+                6.4,
+                -8.5
+              ]
+            },
+            {
+              "head": [
+                5.8,
+                0.5
+              ],
+              "impact": [
+                6.8,
+                -3.5
+              ]
+            }
+          ]
+        },
+        "dead": {
+          "frames": [
+            "centipede.dead.0",
+            "centipede.dead.1"
+          ],
+          "frameMs": 0
+        }
+      }
+    },
+    "titan": {
+      "kind": "animated",
+      "file": "categories/titan.svg",
+      "fallbackColor": "#6f6a55",
+      "slots": {
+        "skin": {
+          "paints": "the face and hands"
+        },
+        "hair": {
+          "paints": "the hair on the top and back of the head"
+        },
+        "eyes": {
+          "paints": "the eye"
+        },
+        "primary": {
+          "paints": "the tunic",
+          "large": true
+        },
+        "secondary": {
+          "paints": "the belt, and the trim of worn gear (a hood, a lantern)"
+        },
+        "limbs": {
+          "paints": "the sleeves and legs",
+          "large": true
+        },
+        "outline": {
+          "paints": "the dark edge"
+        }
+      },
+      "sample": {
+        "skin": "#c9a384",
+        "hair": "#8a5a32",
+        "eyes": "#231b14",
+        "primary": "#6f6a55",
+        "secondary": "#a8895a",
+        "limbs": "#5c5a48",
+        "outline": "#231b14"
+      },
+      "states": {
+        "idle": {
+          "frames": [
+            "titan.idle.0",
+            "titan.idle.1"
+          ],
+          "frameMs": 600,
+          "anchors": [
+            {
+              "leg.main": [
+                3.1,
+                12.4,
+                90
+              ],
+              "leg.off": [
+                -3.9,
+                12.4,
+                90
+              ],
+              "foot.main": [
+                3.1,
+                12.4
+              ],
+              "foot.off": [
+                -3.9,
+                12.4
+              ],
+              "head": [
+                1.1,
+                -9.6
+              ],
+              "hand.main": [
+                9.6,
+                5.4,
+                69.4
+              ],
+              "hand.off": [
+                -8.9,
+                5.4,
+                110.6
+              ],
+              "hip.main": [
+                9.6,
+                3.4
+              ],
+              "back": [
+                -5.4,
+                -1.6
+              ],
+              "impact": [
+                4.1,
+                -12.1
+              ]
+            },
+            {
+              "leg.main": [
+                3.1,
+                12.4,
+                90
+              ],
+              "leg.off": [
+                -3.9,
+                12.4,
+                90
+              ],
+              "foot.main": [
+                3.1,
+                12.4
+              ],
+              "foot.off": [
+                -3.9,
+                12.4
+              ],
+              "head": [
+                1.1,
+                -8.8
+              ],
+              "hand.main": [
+                8.6,
+                6,
+                75.6
+              ],
+              "hand.off": [
+                -7.4,
+                6,
+                100.9
+              ],
+              "hip.main": [
+                9.6,
+                4.2
+              ],
+              "back": [
+                -5.4,
+                -0.8
+              ],
+              "impact": [
+                4.1,
+                -11.3
+              ]
+            }
+          ]
+        },
+        "moving": {
+          "frames": [
+            "titan.moving.0",
+            "titan.moving.1",
+            "titan.moving.2",
+            "titan.moving.3"
+          ],
+          "frameMs": 120,
+          "anchors": [
+            {
+              "leg.main": [
+                6.6,
+                12.4,
+                66.8
+              ],
+              "leg.off": [
+                -7.4,
+                12.4,
+                109.7
+              ],
+              "foot.main": [
+                6.6,
+                12.4
+              ],
+              "foot.off": [
+                -7.4,
+                12.4
+              ],
+              "head": [
+                1.1,
+                -9.6
+              ],
+              "hand.main": [
+                3.6,
+                5.9,
+                109.4
+              ],
+              "hand.off": [
+                -8.4,
+                3.4,
+                112.6
+              ],
+              "hip.main": [
+                9.6,
+                3.4
+              ],
+              "back": [
+                -5.4,
+                -1.6
+              ],
+              "impact": [
+                4.1,
+                -12.1
+              ]
+            },
+            {
+              "leg.main": [
+                2.1,
+                12.4,
+                90
+              ],
+              "leg.off": [
+                -2.4,
+                12.4,
+                90
+              ],
+              "foot.main": [
+                2.1,
+                12.4
+              ],
+              "foot.off": [
+                -2.4,
+                12.4
+              ],
+              "head": [
+                1.1,
+                -10.6
+              ],
+              "hand.main": [
+                9.1,
+                4.4,
+                72.6
+              ],
+              "hand.off": [
+                -8.9,
+                4.4,
+                110.6
+              ],
+              "hip.main": [
+                9.6,
+                2.4
+              ],
+              "back": [
+                -5.4,
+                -2.6
+              ],
+              "impact": [
+                4.1,
+                -13.1
+              ]
+            },
+            {
+              "leg.main": [
+                -1.9,
+                12.4,
+                113.2
+              ],
+              "leg.off": [
+                1.6,
+                12.4,
+                66.8
+              ],
+              "foot.main": [
+                -1.9,
+                12.4
+              ],
+              "foot.off": [
+                1.6,
+                12.4
+              ],
+              "head": [
+                1.1,
+                -9.6
+              ],
+              "hand.main": [
+                9.6,
+                3.4,
+                63.4
+              ],
+              "hand.off": [
+                -4.4,
+                6.4,
+                80.5
+              ],
+              "hip.main": [
+                9.6,
+                3.4
+              ],
+              "back": [
+                -5.4,
+                -1.6
+              ],
+              "impact": [
+                4.1,
+                -12.1
+              ]
+            },
+            {
+              "leg.main": [
+                2.1,
+                12.4,
+                90
+              ],
+              "leg.off": [
+                -2.4,
+                12.4,
+                90
+              ],
+              "foot.main": [
+                2.1,
+                12.4
+              ],
+              "foot.off": [
+                -2.4,
+                12.4
+              ],
+              "head": [
+                1.1,
+                -10.6
+              ],
+              "hand.main": [
+                9.1,
+                4.4,
+                72.6
+              ],
+              "hand.off": [
+                -8.9,
+                4.4,
+                110.6
+              ],
+              "hip.main": [
+                9.6,
+                2.4
+              ],
+              "back": [
+                -5.4,
+                -2.6
+              ],
+              "impact": [
+                4.1,
+                -13.1
+              ]
+            }
+          ]
+        },
+        "acting": {
+          "frames": [
+            "titan.acting.0",
+            "titan.acting.1"
+          ],
+          "frameMs": 150,
+          "anchors": [
+            {
+              "leg.main": [
+                3.6,
+                12.4,
+                81.9
+              ],
+              "leg.off": [
+                -7.4,
+                12.4,
+                105.9
+              ],
+              "foot.main": [
+                3.6,
+                12.4
+              ],
+              "foot.off": [
+                -7.4,
+                12.4
+              ],
+              "head": [
+                -0.4,
+                -9.6
+              ],
+              "hand.main": [
+                -4.9,
+                -12.6,
+                -135
+              ],
+              "hand.off": [
+                -8.9,
+                3.4,
+                104
+              ],
+              "hip.main": [
+                8.1,
+                3.4
+              ],
+              "back": [
+                -6.9,
+                -1.6
+              ],
+              "impact": [
+                2.6,
+                -12.1
+              ]
+            },
+            {
+              "leg.main": [
+                8.6,
+                12.4,
+                60.3
+              ],
+              "leg.off": [
+                -7.4,
+                12.4,
+                113.2
+              ],
+              "foot.main": [
+                8.6,
+                12.4
+              ],
+              "foot.off": [
+                -7.4,
+                12.4
+              ],
+              "head": [
+                2.6,
+                -9.6
+              ],
+              "hand.main": [
+                12.6,
+                -2.6,
+                0
+              ],
+              "hand.off": [
+                -4.9,
+                5.4,
+                93.6
+              ],
+              "hip.main": [
+                11.1,
+                3.4
+              ],
+              "back": [
+                -3.9,
+                -1.6
+              ],
+              "impact": [
+                5.6,
+                -12.1
+              ]
+            }
+          ]
+        },
+        "acted-upon": {
+          "frames": [
+            "titan.acted-upon.0",
+            "titan.acted-upon.1"
+          ],
+          "frameMs": 150,
+          "anchors": [
+            {
+              "leg.main": [
+                2.6,
+                12.4,
+                81.9
+              ],
+              "leg.off": [
+                -7.9,
+                12.4,
+                105.9
+              ],
+              "foot.main": [
+                2.6,
+                12.4
+              ],
+              "foot.off": [
+                -7.9,
+                12.4
+              ],
+              "head": [
+                -0.9,
+                -9.6
+              ],
+              "hand.main": [
+                5.6,
+                -7.6,
+                -78.7
+              ],
+              "hand.off": [
+                -11.4,
+                -3.6,
+                -164.1
+              ],
+              "hip.main": [
+                7.6,
+                3.4
+              ],
+              "back": [
+                -7.4,
+                -1.6
+              ],
+              "impact": [
+                2.1,
+                -12.1
+              ]
+            },
+            {
+              "leg.main": [
+                2.6,
+                12.4,
+                71.6
+              ],
+              "leg.off": [
+                -8.4,
+                12.4,
+                108.4
+              ],
+              "foot.main": [
+                2.6,
+                12.4
+              ],
+              "foot.off": [
+                -8.4,
+                12.4
+              ],
+              "head": [
+                -1.9,
+                -7.6
+              ],
+              "hand.main": [
+                2.6,
+                4.4,
+                101.3
+              ],
+              "hand.off": [
+                -12.4,
+                6.4,
+                116.6
+              ],
+              "hip.main": [
+                6.6,
+                4.4
+              ],
+              "back": [
+                -8.4,
+                0.4
+              ],
+              "impact": [
+                1.1,
+                -10.1
+              ]
+            }
+          ]
+        },
+        "dead": {
+          "frames": [
+            "titan.dead.0",
+            "titan.dead.1",
+            "titan.dead.2"
+          ],
+          "frameMs": 0
+        },
+        "bones": {
+          "frames": [
+            "titan.bones.0",
+            "titan.bones.1",
+            "titan.bones.2"
+          ],
+          "frameMs": 0
+        }
+      }
+    },
+    "shambler": {
+      "kind": "animated",
+      "file": "categories/shambler.svg",
+      "fallbackColor": "#6a6048",
+      "slots": {
+        "skin": {
+          "paints": "the face and hands"
+        },
+        "hair": {
+          "paints": "the hair on the top and back of the head"
+        },
+        "eyes": {
+          "paints": "the eye"
+        },
+        "primary": {
+          "paints": "the tunic",
+          "large": true
+        },
+        "secondary": {
+          "paints": "the belt, and the trim of worn gear (a hood, a lantern)"
+        },
+        "limbs": {
+          "paints": "the sleeves and legs",
+          "large": true
+        },
+        "outline": {
+          "paints": "the dark edge"
+        }
+      },
+      "sample": {
+        "skin": "#8fa07a",
+        "hair": "#3a3026",
+        "eyes": "#c8d07a",
+        "primary": "#6a6048",
+        "secondary": "#8a7a56",
+        "limbs": "#6f7c5e",
+        "outline": "#1d1f14"
+      },
+      "states": {
+        "idle": {
+          "frames": [
+            "shambler.idle.0",
+            "shambler.idle.1"
+          ],
+          "frameMs": 600,
+          "anchors": [
+            {
+              "leg.main": [
+                3.2,
+                12,
+                85.9
+              ],
+              "leg.off": [
+                -3.8,
+                12,
+                85.9
+              ],
+              "foot.main": [
+                3.2,
+                12
+              ],
+              "foot.off": [
+                -3.8,
+                12
+              ],
+              "head": [
+                -0.1,
+                -8
+              ],
+              "hand.main": [
+                11.7,
+                -0.5,
+                7.6
+              ],
+              "hand.off": [
+                9.2,
+                3,
+                20.6
+              ],
+              "hip.main": [
+                6.7,
+                3
+              ],
+              "back": [
+                -8.3,
+                -0.5
+              ],
+              "impact": [
+                2.9,
+                -10.5
+              ]
+            },
+            {
+              "leg.main": [
+                3.2,
+                12,
+                85.4
+              ],
+              "leg.off": [
+                -3.8,
+                12,
+                85.4
+              ],
+              "foot.main": [
+                3.2,
+                12
+              ],
+              "foot.off": [
+                -3.8,
+                12
+              ],
+              "head": [
+                0.7,
+                -6.6
+              ],
+              "hand.main": [
+                11.7,
+                1.5,
+                16.3
+              ],
+              "hand.off": [
+                9.2,
+                4.5,
+                23.4
+              ],
+              "hip.main": [
+                6.7,
+                3.8
+              ],
+              "back": [
+                -8.3,
+                0.3
+              ],
+              "impact": [
+                3.7,
+                -9.1
+              ]
+            }
+          ]
+        },
+        "moving": {
+          "frames": [
+            "shambler.moving.0",
+            "shambler.moving.1",
+            "shambler.moving.2",
+            "shambler.moving.3"
+          ],
+          "frameMs": 120,
+          "anchors": [
+            {
+              "leg.main": [
+                4.2,
+                12,
+                74.1
+              ],
+              "leg.off": [
+                -6.8,
+                12,
+                105.9
+              ],
+              "foot.main": [
+                4.2,
+                12
+              ],
+              "foot.off": [
+                -6.8,
+                12
+              ],
+              "head": [
+                -0.1,
+                -8
+              ],
+              "hand.main": [
+                11.2,
+                -2.5,
+                -8.1
+              ],
+              "hand.off": [
+                8.2,
+                1,
+                12.8
+              ],
+              "hip.main": [
+                6.7,
+                3
+              ],
+              "back": [
+                -8.3,
+                -0.5
+              ],
+              "impact": [
+                2.9,
+                -10.5
+              ]
+            },
+            {
+              "leg.main": [
+                2.2,
+                12,
+                86.2
+              ],
+              "leg.off": [
+                -2.8,
+                12,
+                90
+              ],
+              "foot.main": [
+                2.2,
+                12
+              ],
+              "foot.off": [
+                -2.8,
+                12
+              ],
+              "head": [
+                -0.1,
+                -8.6
+              ],
+              "hand.main": [
+                11.7,
+                0.5,
+                19.1
+              ],
+              "hand.off": [
+                9.2,
+                3.5,
+                25
+              ],
+              "hip.main": [
+                6.7,
+                2.4
+              ],
+              "back": [
+                -8.3,
+                -1.1
+              ],
+              "impact": [
+                2.9,
+                -11.1
+              ]
+            },
+            {
+              "leg.main": [
+                -1.8,
+                12,
+                113.2
+              ],
+              "leg.off": [
+                0.2,
+                12,
+                74.1
+              ],
+              "foot.main": [
+                -1.8,
+                12
+              ],
+              "foot.off": [
+                0.2,
+                12
+              ],
+              "head": [
+                -0.1,
+                -8
+              ],
+              "hand.main": [
+                12.2,
+                2,
+                23.6
+              ],
+              "hand.off": [
+                9.2,
+                5,
+                28.4
+              ],
+              "hip.main": [
+                6.7,
+                3
+              ],
+              "back": [
+                -8.3,
+                -0.5
+              ],
+              "impact": [
+                2.9,
+                -10.5
+              ]
+            },
+            {
+              "leg.main": [
+                2.2,
+                12,
+                86.2
+              ],
+              "leg.off": [
+                -2.8,
+                12,
+                90
+              ],
+              "foot.main": [
+                2.2,
+                12
+              ],
+              "foot.off": [
+                -2.8,
+                12
+              ],
+              "head": [
+                -0.1,
+                -8.6
+              ],
+              "hand.main": [
+                11.2,
+                -1,
+                8.9
+              ],
+              "hand.off": [
+                8.7,
+                2.5,
+                21.8
+              ],
+              "hip.main": [
+                6.7,
+                2.4
+              ],
+              "back": [
+                -8.3,
+                -1.1
+              ],
+              "impact": [
+                2.9,
+                -11.1
+              ]
+            }
+          ]
+        },
+        "acting": {
+          "frames": [
+            "shambler.acting.0",
+            "shambler.acting.1"
+          ],
+          "frameMs": 150,
+          "anchors": [
+            {
+              "leg.main": [
+                3.2,
+                12,
+                81.9
+              ],
+              "leg.off": [
+                -6.8,
+                12,
+                105.9
+              ],
+              "foot.main": [
+                3.2,
+                12
+              ],
+              "foot.off": [
+                -6.8,
+                12
+              ],
+              "head": [
+                -1.6,
+                -8
+              ],
+              "hand.main": [
+                8.2,
+                -12,
+                -62.4
+              ],
+              "hand.off": [
+                4.2,
+                -10,
+                -45
+              ],
+              "hip.main": [
+                5.2,
+                3
+              ],
+              "back": [
+                -9.8,
+                -0.5
+              ],
+              "impact": [
+                1.4,
+                -10.5
+              ]
+            },
+            {
+              "leg.main": [
+                7.2,
+                12,
+                60.3
+              ],
+              "leg.off": [
+                -6.8,
+                12,
+                105.9
+              ],
+              "foot.main": [
+                7.2,
+                12
+              ],
+              "foot.off": [
+                -6.8,
+                12
+              ],
+              "head": [
+                3.9,
+                -6.8
+              ],
+              "hand.main": [
+                13.2,
+                4,
+                40.2
+              ],
+              "hand.off": [
+                11.2,
+                6,
+                33.1
+              ],
+              "hip.main": [
+                9.2,
+                3
+              ],
+              "back": [
+                -5.8,
+                -0.5
+              ],
+              "impact": [
+                6.9,
+                -9.3
+              ]
+            }
+          ]
+        },
+        "acted-upon": {
+          "frames": [
+            "shambler.acted-upon.0",
+            "shambler.acted-upon.1"
+          ],
+          "frameMs": 150,
+          "anchors": [
+            {
+              "leg.main": [
+                2.2,
+                12,
+                81.9
+              ],
+              "leg.off": [
+                -7.8,
+                12,
+                105.9
+              ],
+              "foot.main": [
+                2.2,
+                12
+              ],
+              "foot.off": [
+                -7.8,
+                12
+              ],
+              "head": [
+                -4.1,
+                -9.2
+              ],
+              "hand.main": [
+                4.2,
+                -8,
+                -69
+              ],
+              "hand.off": [
+                1.2,
+                -5,
+                -28.3
+              ],
+              "hip.main": [
+                4.2,
+                3
+              ],
+              "back": [
+                -10.8,
+                -0.5
+              ],
+              "impact": [
+                -1.1,
+                -11.7
+              ]
+            },
+            {
+              "leg.main": [
+                2.2,
+                12,
+                71.6
+              ],
+              "leg.off": [
+                -7.8,
+                12,
+                108.4
+              ],
+              "foot.main": [
+                2.2,
+                12
+              ],
+              "foot.off": [
+                -7.8,
+                12
+              ],
+              "head": [
+                1.4,
+                -4.4
+              ],
+              "hand.main": [
+                9.2,
+                7,
+                49.8
+              ],
+              "hand.off": [
+                6.2,
+                7,
+                34.4
+              ],
+              "hip.main": [
+                6.2,
+                4
+              ],
+              "back": [
+                -8.8,
+                1.5
+              ],
+              "impact": [
+                4.4,
+                -6.9
+              ]
+            }
+          ]
+        },
+        "dead": {
+          "frames": [
+            "shambler.dead.0",
+            "shambler.dead.1",
+            "shambler.dead.2"
+          ],
+          "frameMs": 0
+        },
+        "bones": {
+          "frames": [
+            "shambler.bones.0",
+            "shambler.bones.1",
+            "shambler.bones.2"
+          ],
+          "frameMs": 0
+        }
+      }
     }
   },
   "overlays": {

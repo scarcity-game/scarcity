@@ -8,8 +8,8 @@ import com.pessimisticit.scarcity.world.model.Protection;
 import com.pessimisticit.scarcity.world.model.mob.Species;
 import java.util.Map;
 
-/** The brown bear: a {@link Canine} of the {@link Beast}. */
-public final class BrownBear extends Canine implements Beast {
+/** The brown bear: a {@link Bear} of the {@link Beast}. */
+public final class BrownBear extends Bear implements Beast {
 
     /** Its prototype's name. */
     public static final String PROTOTYPE = "brown-bear";

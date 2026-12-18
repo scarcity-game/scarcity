@@ -367,6 +367,8 @@ export const scenes: Scene[] = [
   { name: 'arena', path: `${ARENA_BASE}00`, title: 'Arena', show: async () => {} },
   { name: 'bestiary', path: BESTIARY_PATH, title: 'Bestiary', show: async () => {} },
   { name: 'bestiary-zoomed', path: BESTIARY_PATH, title: 'Bestiary', show: async (page) => { const kobold = 'entity:00000000-0000-4000-8000-000000000722'; await zoomAt(page, kobold); await zoomAt(page, kobold); } },
+  { name: 'creatures-animals', path: BESTIARY_PATH, title: 'Bestiary', show: async (page) => { const ant = 'entity:00000000-0000-4000-8000-000000000732'; await zoomAt(page, ant); } },
+  { name: 'creatures-people', path: BESTIARY_PATH, title: 'Bestiary', show: async (page) => { const zombie = 'entity:00000000-0000-4000-8000-000000000736'; await zoomAt(page, zombie); } },
   { name: 'gear-goblin', path: BESTIARY_PATH, title: 'Bestiary', show: async (page) => { const goblin = 'entity:00000000-0000-4000-8000-000000000710'; for (let i = 0; i < 3; i += 1) await zoomAt(page, goblin); } },
   { name: 'gear-row', path: BESTIARY_PATH, title: 'Bestiary', show: async (page) => { const ogre = 'entity:00000000-0000-4000-8000-000000000723'; await zoomAt(page, ogre); await zoomAt(page, ogre); } },
   { name: 'remains', path: GRAVEYARD_PATH, title: 'Graveyard', show: async () => {} },

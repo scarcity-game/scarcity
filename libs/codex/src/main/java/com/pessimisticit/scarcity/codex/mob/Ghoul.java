@@ -8,8 +8,8 @@ import com.pessimisticit.scarcity.world.model.Protection;
 import com.pessimisticit.scarcity.world.model.mob.Species;
 import java.util.Map;
 
-/** The ghoul: a {@link Humanoid} of the {@link Undead}. */
-public final class Ghoul extends Humanoid implements Undead {
+/** The ghoul: a {@link Shambler} of the {@link Undead}. */
+public final class Ghoul extends Shambler implements Undead {
 
     /** Its prototype's name. */
     public static final String PROTOTYPE = "ghoul";

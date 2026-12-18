@@ -27,17 +27,22 @@ says which kind).
 
 | category | kind | prototypes |
 |---|---|---|
-| `humanoid` | animated | `player`, `diver` (lantern), `orbiter` (mage's hood), `goblin` (green skin, no overlay); also `goblin-warrior`, `goblin-chief`, `orc`, `orc-warrior`, `orc-chieftain`, `cutthroat`, `bandit`, `bandit-captain`, `zombie`, `ghoul`, `wight` |
+| `humanoid` | animated | `player`, `diver` (lantern), `orbiter` (mage's hood), `goblin` (green skin, no overlay); also `goblin-warrior`, `goblin-chief`, `orc`, `orc-warrior`, `orc-chieftain`, `cutthroat`, `bandit`, `bandit-captain`, `wight` |
 | `rodent` | animated | `mouse`; later `rat` and kin; also `giant-rat` |
-| `canine` | animated | `wild-dog`; later `wolf` and kin; also `jackal`, `wolf`, `dire-wolf`, `warg`, `brown-bear`, `cave-bear` (the bears are placeholders) |
+| `canine` | animated | `wild-dog`; later `wolf` and kin; also `jackal`, `wolf`, `dire-wolf`, `warg` |
+| `bear` | animated | `brown-bear`, `cave-bear`: a hump over the shoulders, a round short-nosed head |
 | `arachnid` | animated | `cave-spider`; later spiders and scorpions (`docs/categories.md` in `content/sprites` lists the categories to come); also `giant-spider`, `giant-scorpion` |
 | `ooze` | animated | `green-slime`; later jellies and slimes (`docs/categories.md` in `content/sprites` lists the categories to come); also `grey-ooze`, `ochre-jelly`, `black-pudding` |
 | `spectre` | animated | `ghost`; later ghosts and wraiths (`docs/categories.md` in `content/sprites` lists the categories to come); also `wraith` |
 | `fungus` | animated | `toadstool`; later mushrooms and moulds (`docs/categories.md` in `content/sprites` lists the categories to come); also `razorcap` |
 | `bird` | animated | `crow`; later crows, owls and vultures; also `eagle` |
 | `serpent` | animated | `adder`; later snakes and adders; also `python` |
-| `dragon` | animated | `wyrmling`; later dragons and wyverns; also `cave-drake`, `fire-drake`, `ancient-dragon` |
-| `insect` | animated | `giant-wasp`; later wasps, moths and flies; also `fire-ant`, `giant-centipede`, `giant-beetle` |
+| `dragon` | animated | `wyrmling`; later dragons and wyverns; also `ancient-dragon` |
+| `drake` | animated | `cave-drake`, `fire-drake`: a wingless dragon on stout legs, spines down its back |
+| `insect` | animated | `giant-wasp`; later wasps, moths and flies |
+| `ant` | animated | `fire-ant`: a head, a thin waist and a big abdomen on long legs |
+| `beetle` | animated | `giant-beetle`: a tall domed shell, a horn and jaws |
+| `centipede` | animated | `giant-centipede`: a long wave of segments with a pair of legs under each |
 | `bat` | animated | `cave-bat`; later bats and giant bats; also `giant-bat` |
 | `eye` | animated | `floating-eye`; later floating eyes; also `gazer` |
 | `skeleton` | animated | `skeleton`; later skeletons and liches (crown overlay); also `skeleton-warrior`, `skeleton-knight` |
@@ -45,7 +50,9 @@ says which kind).
 | `smallfolk` | animated | `kobold`; later kobolds and gnomes (the goblin stays on `humanoid`); also `kobold-warrior` |
 | `lizard` | animated | `giant-newt`; later lizards, newts and drakes; also `giant-lizard`, `crocodile`, `basilisk` |
 | `ungulate` | animated | `wild-boar`; later boar, yak, deer, horse; also `dire-boar`, `wild-bull` |
-| `giant` | animated | `young-ogre`; later ogres and trolls; also `ogre`, `ogre-warlord`, `troll`, `hill-giant`, `frost-giant` |
+| `giant` | animated | `young-ogre`; later ogres and trolls; also `ogre`, `ogre-warlord`, `troll` |
+| `titan` | animated | `hill-giant`, `frost-giant`: a giant person, upright, with a tiny head and a beard over huge shoulders |
+| `shambler` | animated | `zombie`, `ghoul`: a stooped corpse with its arms stretched out ahead and a ragged tunic |
 | `demon` | animated | `imp`; later imps and demons; also `lesser-demon`, `greater-demon` |
 | `stone` | animated | `pebble` (a thrown sling stone) |
 | `pillar` | static | `pillar` |

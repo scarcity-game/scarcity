@@ -234,3 +234,61 @@ a glance: a recoil, then a flinch or cower.
 - **Motion:** idle breathes (cap rises a little); moving shuffles; acting
   puffs a cloud of spores (accent).
 - **Sample palette:** body `#8a4a3a`, accent `#e6d6b0`, detail `#cbbfa6`, outline `#1d120e`.
+
+## Added with the combat content (#1506)
+The game's bears, drakes, ants, beetles, centipedes, people-shaped giants and walking corpses were first drawn as
+the nearest category above; these seven are the ones that were wrong in kind. Each is drawn by its own script.
+
+### `bear` (drawn: `scripts/draw/bear.mjs`)
+- **Silhouette:** a huge round body with a hump over the shoulders, four thick short legs, a broad round head
+  carried low with a short pale muzzle and two round ears, a stub of a tail.
+- **Apart from:** `canine` (long body, pointed ear and muzzle, raised tail) and `ungulate` (long legs, hooves).
+- **Slots:** body = coat; detail = far legs, muzzle; accent = eye, fangs; outline.
+- **Anchors:** `head`, `back`, `impact`. **Motion:** acting rears up on the hind legs, then bites.
+- **Sample palette:** body `#7a5638`, accent `#e8d8a8`, detail `#b08a5c`, outline `#1c120a`.
+
+### `drake` (drawn: `scripts/draw/drake.mjs`)
+- **Silhouette:** a wingless dragon: a barrel body held up on stout bent legs, a thick tail, tall spines down the
+  back, a short neck and a horned head with a heavy jaw.
+- **Apart from:** `dragon` (wings, a long neck) and `lizard` (small, low, splayed legs).
+- **Slots:** body = scales; detail = far legs, belly, jaw; accent = spines, horns, eye; outline.
+- **Anchors:** `head`, `back`, `mouth`, `impact`. **Motion:** acting rears the head, then drops the jaw.
+- **Sample palette:** body `#7e6a3e`, accent `#d6a032`, detail `#524528`, outline `#1c160a`.
+
+### `ant` (drawn: `scripts/draw/ant.mjs`)
+- **Silhouette:** a round head with elbowed antennae and jaws, a small thorax on a thin waist, a big shiny
+  abdomen, six long bent legs.
+- **Apart from:** `insect` (wings, hovering), `beetle` (a domed shell) and `arachnid` (a round body, eight legs).
+- **Slots:** body = head, thorax, abdomen; accent = the abdomen's gloss, eye; detail = legs, antennae, jaws; outline.
+- **Anchors:** `head`, `back`, `impact`. **Motion:** acting rears and curls the abdomen forward (a sting).
+- **Sample palette:** body `#a8442a`, accent `#e0764a`, detail `#4e1e12`, outline `#1d0b06`.
+
+### `beetle` (drawn: `scripts/draw/beetle.mjs`)
+- **Silhouette:** a tall domed shell split by a seam, a small head under the front with a horn and two jaws,
+  six jointed legs.
+- **Apart from:** `insect` (striped, wings up, hovering) and `ant` (three parts).
+- **Slots:** body = shell; accent = seam, eye; detail = head, legs, horn, jaws; outline.
+- **Anchors:** `head`, `back`, `impact`. **Motion:** acting rears the horn, then butts down with the jaws open.
+- **Sample palette:** body `#5d6a3a`, accent `#c8b250`, detail `#2c3320`, outline `#12150b`.
+
+### `centipede` (drawn: `scripts/draw/centipede.mjs`)
+- **Silhouette:** a long body of seven segments in a low wave, a pair of short legs under every segment, a bigger
+  head with curved fangs and two feelers.
+- **Apart from:** `serpent` (no legs, a raised head) and `arachnid`.
+- **Slots:** body = segments; accent = a plate on each, fangs; detail = legs, feelers; outline.
+- **Anchors:** `head`, `impact`. **Motion:** the wave runs down the body; acting rears the head and opens the fangs.
+- **Sample palette:** body `#9a4a2a`, accent `#d8a040`, detail `#4a2412`, outline `#1c0d07`.
+
+### `titan` (drawn: `scripts/draw/titan.mjs`)
+- **Silhouette:** a giant person standing upright: a tiny head with a heavy brow and a big beard over huge square
+  shoulders, thick arms to the knees, stout legs. Dressed like `humanoid` (same slots and anchors).
+- **Apart from:** `humanoid` (a round head on a slim body) and `giant` (a hunched, long-armed brute).
+- **Slots:** the humanoid's: skin, hair (and beard), eyes, primary, secondary, limbs, outline.
+- **Anchors:** as `humanoid`. **Sample palette:** skin `#c9a384`, hair `#8a5a32`, primary `#6f6a55`.
+
+### `shambler` (drawn: `scripts/draw/shambler.mjs`)
+- **Silhouette:** a stooped corpse: the head hanging forward and low, both arms stretched out ahead, a torn tunic
+  with a ragged hem, a lolling mouth.
+- **Apart from:** `humanoid` (upright, arms at the sides) and `skeleton` (bones).
+- **Slots:** the humanoid's. **Anchors:** as `humanoid`; the hands point forward, so a held club goes straight ahead.
+- **Motion:** a shuffle; acting rears the arms back, then lunges. **Sample palette:** skin `#8fa07a`, primary `#6a6048`.

@@ -8,8 +8,8 @@ import com.pessimisticit.scarcity.world.model.Protection;
 import com.pessimisticit.scarcity.world.model.mob.Species;
 import java.util.Map;
 
-/** The fire drake: a {@link Dragon} of the {@link Reptile}. */
-public final class FireDrake extends Dragon implements Reptile {
+/** The fire drake: a {@link Drake} of the {@link Reptile}. */
+public final class FireDrake extends Drake implements Reptile {
 
     /** Its prototype's name. */
     public static final String PROTOTYPE = "fire-drake";
