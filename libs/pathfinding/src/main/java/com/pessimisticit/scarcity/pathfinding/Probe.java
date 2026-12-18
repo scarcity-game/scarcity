@@ -99,10 +99,10 @@ final class Probe {
      */
     boolean standable(Position point) {
         double reach = radius + Pathfinder.MARGIN / 2;
-        return Pathfinder.obstacles(entities, moverId).allMatch(o -> {
-            double dx = o.position().x() - point.x();
-            double dy = o.position().y() - point.y();
-            return !(dx == 0.0 && dy == 0.0) && o.shape().contact(point, dx, dy, reach) > 0.0;
+        return Pathfinder.obstacles(entities, moverId).allMatch(obstacle -> {
+            double dx = obstacle.position().x() - point.x();
+            double dy = obstacle.position().y() - point.y();
+            return !(dx == 0.0 && dy == 0.0) && obstacle.shape().contact(point, dx, dy, reach) > 0.0;
         });
     }
 
