@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.pessimisticit.scarcity.world.gen.Chance;
+import com.pessimisticit.scarcity.world.gen.WorldGen;
 import com.pessimisticit.scarcity.world.model.Behaviour;
 import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.Controller;
@@ -104,12 +105,20 @@ class ArenaGameTest {
     }
 
     @Test
+    void everyCellIsWideEnoughForTheBiggestMobAndEveryMobFitsOne() {
+        double biggest = ArenaGame.MOBS.stream().mapToDouble(mob -> Prototypes.get(mob).radius()).max().orElseThrow();
+        assertThat(ArenaGame.PASSER_RADIUS).isEqualTo(biggest);
+        assertThat(2 * biggest).isLessThanOrEqualTo(ArenaGame.CELL_SIDE * WorldGen.FILL + 1e-12);
+        assertThat(ArenaGame.DEN_REACH).isPositive();
+    }
+
+    @Test
     void theRoomIsFloorInsideARingOfBedrockWalls() {
         ArenaGame.Arena arena = make(4);
         List<Cell> floor = arena.cells().stream().filter(cell -> cell.kind() == Cell.Kind.FLOOR).toList();
         List<Cell> wallCells = arena.cells().stream().filter(cell -> cell.kind() == Cell.Kind.WALL).toList();
         assertThat(arena.cells()).allMatch(cell -> cell.id().startsWith("cell:"));
-        assertThat(floor.size()).isGreaterThan(5 * wallCells.size());
+        assertThat(floor.size()).isGreaterThan(2 * wallCells.size());
         assertThat(arena.walls()).hasSize(wallCells.size()).allMatch(wall -> "bedrock wall".equals(wall.name()));
         Position middle = ArenaGame.MIDDLE;
         assertThat(wallCells).allMatch(cell -> Math.hypot(cell.position().x() - middle.x(), cell.position().y() - middle.y())

@@ -445,7 +445,7 @@ no games (`world.seed.enabled: false`, #581): users make them all.
 hexagonal `cell`s, a regular 12-gon of circumradius 20 m (about 39 m across)
 standing on a side in the square box from (0, 0) it fills, its middle at
 the box's, area time 0. The cells are as wide as the biggest arena mob needs
-(`cellSize` of its radius: 1.2 m for the young ogre); every one is floor but
+(`cellSize` of its radius: 3.2 m for the ancient dragon's 1.2 m, so about 0.7 of the room is floor); every one is floor but
 the ring on the outline's edge, whose walls are bedrock (`world-gen`'s `open`
 generator; the hexagons' origin is drawn, `hexagons.origin.*`, as in a dive
 level). `options.dens` lists at least one of the

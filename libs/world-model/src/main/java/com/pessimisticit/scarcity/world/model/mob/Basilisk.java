@@ -26,7 +26,7 @@ public final class Basilisk extends Lizard implements Reptile {
 
     /** The prototype: every basilisk of the game is made from it. */
     static Species defaults() {
-        return skilled(made(new Basilisk(), new Profile(200_000.0, 1.1, 10.0, 0.45, 32.0,
+        return skilled(made(new Basilisk(), new Profile(200_000.0, 1.1, 10.0, 0.5, 32.0,
                 new Attributes(9.0, 7.0, 5.0, 2.0),
                 FIGHTER, new Body(true), BloodColor.GREEN,
                 natural(5.5, new DamageTypes(0.2, 0.8, 0.0), 0.4, 1.3)),

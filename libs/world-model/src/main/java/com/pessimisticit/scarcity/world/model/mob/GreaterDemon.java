@@ -26,7 +26,7 @@ public final class GreaterDemon extends Demon implements Demonic {
 
     /** The prototype: every greater demon of the game is made from it. */
     static Species defaults() {
-        return skilled(made(new GreaterDemon(), new Profile(300_000.0, 1.4, 14.0, 0.45, 48.0,
+        return skilled(made(new GreaterDemon(), new Profile(300_000.0, 1.4, 14.0, 0.7, 48.0,
                 new Attributes(12.5, 11.0, 9.0, 10.0),
                 FIGHTER, new Body(true), BloodColor.BLACK,
                 natural(7.0, new DamageTypes(0.6, 0.2, 0.2), 0.5, 1.0)),

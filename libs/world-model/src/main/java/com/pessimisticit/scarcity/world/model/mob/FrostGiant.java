@@ -26,7 +26,7 @@ public final class FrostGiant extends Giant implements Giantkin {
 
     /** The prototype: every frost giant of the game is made from it. */
     static Species defaults() {
-        return skilled(made(new FrostGiant(), new Profile(600_000.0, 0.95, 14.0, 0.45, 55.0,
+        return skilled(made(new FrostGiant(), new Profile(600_000.0, 0.95, 14.0, 1.0, 55.0,
                 new Attributes(13.5, 14.0, 5.0, 4.0),
                 FIGHTER, new Body(true), BloodColor.BLUE,
                 natural(6.5, DamageTypes.BLUDGEONING, 0.7, 1.5)),

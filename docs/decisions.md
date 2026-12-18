@@ -42,8 +42,11 @@ the same intents API.
   tougher tier of a creature family carries better gear. Creature tiers are prototypes of their own.
 - **Two slots, `hands` and `legs`,** for gauntlets and greaves, on the four body categories that wear armour.
 - **Every new mob is an arena mob** (`ArenaGame.MOBS`); the dive game has no dens yet, so none is wired by depth.
-  Radii stay at or under the young ogre's 0.45 m so the arena's cell size, and so its layout and draws, don't change:
-  radius is the collision circle, not the body size, so the giants and the dragon have a large mass in a 0.45 m circle.
+  Radius is the collision circle, not the body size, and the big creatures have believable ones (2026-12-17):
+  hill giant 0.85 m, frost giant 1.0, ancient dragon 1.2, fire drake 0.8, cave drake 0.6, cave bear 0.65, troll 0.5,
+  ogre 0.55 (the young ogre stays 0.45). The arena's cells are as wide as its biggest mob needs, so its cell side
+  is 3.2 m (was 1.2) and every arena game's layout and draws differ from before. Without a grid a big creature
+  can't use the openings a player slips through; that is tracked separately, not solved here.
 - The `outlaw` faction (bandits) is hostile to the player only, like `goblin`.
 
 ## 2026-12-16: combat model v2; the combat math lives in libs/combat (#238, #1478)

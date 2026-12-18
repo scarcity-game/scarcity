@@ -26,7 +26,7 @@ public final class Crocodile extends Lizard implements Reptile {
 
     /** The prototype: every crocodile of the game is made from it. */
     static Species defaults() {
-        return skilled(made(new Crocodile(), new Profile(250_000.0, 0.9, 8.0, 0.45, 26.0,
+        return skilled(made(new Crocodile(), new Profile(250_000.0, 0.9, 8.0, 0.55, 26.0,
                 new Attributes(7.0, 7.0, 3.0, 1.0),
                 FIGHTER, new Body(true), BloodColor.RED,
                 natural(5.0, new DamageTypes(0.0, 0.8, 0.2), 0.4, 1.5)),

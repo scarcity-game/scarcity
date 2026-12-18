@@ -26,7 +26,7 @@ public final class Ogre extends Giant implements Giantkin {
 
     /** The prototype: every ogre of the game is made from it. */
     static Species defaults() {
-        return skilled(made(new Ogre(), new Profile(250_000.0, 0.8, 10.0, 0.45, 22.0,
+        return skilled(made(new Ogre(), new Profile(250_000.0, 0.8, 10.0, 0.55, 22.0,
                 new Attributes(5.0, 6.5, 3.0, 1.0),
                 FIGHTER, new Body(true), BloodColor.RED,
                 natural(3.6, DamageTypes.BLUDGEONING, 0.6, 1.4)),
