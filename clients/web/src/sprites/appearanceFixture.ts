@@ -27,7 +27,7 @@ interface Look {
   recolour?: Record<string, string>;
 }
 
-const WORLD_MODEL = '../../libs/world-model/src';
+const CODEX = '../../libs/codex/src';
 
 /** A line of the dump: a mob class's prototype, of which a test needs only these. */
 interface MobLine {
@@ -42,10 +42,10 @@ interface AppearancesFile {
 }
 
 const appearancesFile = JSON.parse(
-  readFileSync(`${WORLD_MODEL}/main/resources/appearances.json`, 'utf8'),
+  readFileSync(`${CODEX}/main/resources/appearances.json`, 'utf8'),
 ) as AppearancesFile;
 
-const mobs = readFileSync(`${WORLD_MODEL}/test/resources/golden/mobs.jsonl`, 'utf8')
+const mobs = readFileSync(`${CODEX}/test/resources/golden/mobs.jsonl`, 'utf8')
   .split('\n')
   .filter((line) => line.trim() !== '')
   .map((line) => JSON.parse(line) as MobLine);
