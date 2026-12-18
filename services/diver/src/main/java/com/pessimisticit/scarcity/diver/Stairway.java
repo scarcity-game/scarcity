@@ -22,6 +22,7 @@ public class Stairway {
     private Situation situation;
     private Stairs lastStairs;
     private List<Position> lastRoute;
+    private boolean routePlanned;
 
     /** The nearest stairs down in the turn's area, if it has any. */
     public synchronized Optional<Stairs> down(Situation turn) {
@@ -33,6 +34,7 @@ public class Stairway {
                     .min(Comparator.comparingDouble(downStairs -> downStairs.position().distanceTo(self.position())))
                     .orElse(null);
             lastRoute = null;
+            routePlanned = false;
             situation = turn;
         }
         return Optional.ofNullable(lastStairs);
@@ -46,8 +48,9 @@ public class Stairway {
      */
     public synchronized Optional<List<Position>> route(Situation turn) {
         Optional<Stairs> stairs = down(turn);
-        if (lastRoute == null) {
+        if (!routePlanned) {
             lastRoute = stairs.flatMap(downStairs -> plan(turn, downStairs.position())).orElse(null);
+            routePlanned = true;
         }
         return Optional.ofNullable(lastRoute);
     }
