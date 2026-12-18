@@ -37,9 +37,9 @@ final class TurnContexts {
      * @return empty when the entity isn't in the area any more: the turn is stale
      */
     static Optional<TurnRequest> of(AreaSnapshot snapshot, String entity, double since,
-            IntelligenceProperties.Service service, Map<String, Faction> factions) {
+            IntelligenceProperties.Service service) {
         return of(snapshot.area().id(), snapshot.entities(), snapshot.cells().values(), entity,
-                new Reach(since, service, factions));
+                new Reach(since, service, snapshot.factions()));
     }
 
     /**
@@ -50,11 +50,12 @@ final class TurnContexts {
      * and the others see it. The version is never checked here: the answer starts inside the advance.
      */
     static Optional<TurnRequest> of(AreaView areaView, String entity, double since,
-            IntelligenceProperties.Service service, Map<String, Faction> factions) {
+            IntelligenceProperties.Service service) {
         List<Entity> all = areaView.entities().entrySet().stream()
                 .map(entry -> asSent(entry.getKey(), entry.getValue()))
                 .toList();
-        return of(areaView.areaId(), all, areaView.cells().values(), entity, new Reach(since, service, factions));
+        return of(areaView.areaId(), all, areaView.cells().values(), entity,
+                new Reach(since, service, areaView.factions()));
     }
 
     private static Entity asSent(String id, Entity entity) {

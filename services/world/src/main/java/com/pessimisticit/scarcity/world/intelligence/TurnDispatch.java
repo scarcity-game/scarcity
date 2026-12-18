@@ -6,7 +6,6 @@ import com.pessimisticit.scarcity.world.db.AreaRepository;
 import com.pessimisticit.scarcity.world.db.TurnOutbox;
 import com.pessimisticit.scarcity.world.engine.AreaSnapshot;
 import com.pessimisticit.scarcity.world.engine.IntentRejected;
-import com.pessimisticit.scarcity.world.games.GameFactions;
 import com.pessimisticit.scarcity.world.model.Controller;
 import com.pessimisticit.scarcity.world.model.Turn;
 import com.pessimisticit.scarcity.world.model.TurnAnswer;
@@ -42,15 +41,13 @@ class TurnDispatch {
     private final IntelligenceProperties intelligenceProperties;
     private final IntelligenceClient intelligenceClient;
     private final Intents intents;
-    private final GameFactions gameFactions;
     private final Spans spans;
     private final TransactionTemplate readOnly;
 
     TurnDispatch(AreaRepository areaRepository, IntelligenceProperties intelligenceProperties,
-            IntelligenceClient intelligenceClient, Intents intents, GameFactions gameFactions,
+            IntelligenceClient intelligenceClient, Intents intents,
             TransactionTemplate readOnly, Spans spans) {
         this.spans = spans;
-        this.gameFactions = gameFactions;
         this.areaRepository = areaRepository;
         this.intelligenceProperties = intelligenceProperties;
         this.intelligenceClient = intelligenceClient;
@@ -92,6 +89,6 @@ class TurnDispatch {
             return Optional.empty();
         }
         IntelligenceProperties.Service service = intelligenceProperties.services().get(due.principal());
-        return TurnContexts.of(snapshot, due.entity(), due.since(), service, gameFactions.of(due.areaId()));
+        return TurnContexts.of(snapshot, due.entity(), due.since(), service);
     }
 }

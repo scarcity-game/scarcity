@@ -15,16 +15,11 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.transaction.support.TransactionTemplate;
 
-/** The games' side of world: who is hostile to whom, and seeding the games at startup (libs/world-seed). */
+/** The games' side of world: seeding the games at startup (libs/world-seed). */
 @Configuration(proxyBeanMethods = false)
 public class GamesConfig {
 
     private static final Logger LOG = LoggerFactory.getLogger(GamesConfig.class);
-
-    @Bean
-    GameFactions gameFactions(ResourceStore resourceStore) {
-        return new GameFactions(resourceStore);
-    }
 
     @Bean
     Seeder seeder(ResourceStore store, TransactionTemplate tx, RandomGenerator rng, LevelLog levelLog,
