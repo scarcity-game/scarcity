@@ -38,15 +38,15 @@ public class PostgresChangePublisher implements ChangePublisher {
 
     @Override
     public void publish(ChangeBatch batch) {
-        ChangeBatch b = batch;
-        if (b.traceparent() == null && traceparentSource != null) {
-            b = b.withTraceparent(traceparentSource.current());
+        ChangeBatch stamped = batch;
+        if (stamped.traceparent() == null && traceparentSource != null) {
+            stamped = stamped.withTraceparent(traceparentSource.current());
         }
-        if (!b.reloading() && b.changes().isEmpty()) {
+        if (!stamped.reloading() && stamped.changes().isEmpty()) {
             return;
         }
-        sendBatch(b);
-        TurnNotice notice = TurnNotice.of(b);
+        sendBatch(stamped);
+        TurnNotice notice = TurnNotice.of(stamped);
         if (notice != null) {
             send(Channels.TURNS, json(notice));
         }
@@ -74,8 +74,8 @@ public class PostgresChangePublisher implements ChangePublisher {
         List<List<ChangeBatch.Change>> parts = new ArrayList<>();
         List<ChangeBatch.Change> current = new ArrayList<>();
         int used = base;
-        for (ChangeBatch.Change c : batch.changes()) {
-            ChangeBatch.Change fitted = fit(c, limit - base);
+        for (ChangeBatch.Change change : batch.changes()) {
+            ChangeBatch.Change fitted = fit(change, limit - base);
             int cs = bytes(fitted) + 1; // + comma
             if (!current.isEmpty() && used + cs > limit) {
                 parts.add(current);
