@@ -29,6 +29,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.support.TransactionTemplate;
+import java.util.Map;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.utility.DockerImageName;
 /** One real Postgres (same version as prod) and one Spring context shared by all DB tests. */
@@ -39,7 +40,10 @@ import org.testcontainers.utility.DockerImageName;
 @AutoConfigureMockMvc
 abstract class AbstractDbTest {
 
-    static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer(DockerImageName.parse("postgres:18.6"));
+    /** Data in memory and no durability: a throwaway database shouldn't wait on the runner's disk. */
+    static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer(DockerImageName.parse("postgres:18.6"))
+            .withTmpFs(Map.of("/var/lib/postgresql", "rw"))
+            .withCommand("postgres", "-c", "fsync=off", "-c", "synchronous_commit=off", "-c", "full_page_writes=off");
 
     static {
         POSTGRES.start();

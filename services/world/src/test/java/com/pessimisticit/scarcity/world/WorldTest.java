@@ -65,6 +65,12 @@ public abstract class WorldTest {
 
     /** Every batch the service published, in order; cleared before each test. */
     protected static final ConcurrentLinkedQueue<ChangeBatch> BATCHES = new ConcurrentLinkedQueue<>();
+    /** The tables a test starts from, as seeded; the rest (the turn outbox, games' activity) tests reset themselves. */
+    private static final List<String> SEEDED_TABLES = List.of("resources", "area_log", "area_log_head");
+    /** Where the seeded tables are copied, once per test JVM (one Postgres for every context). */
+    private static final String SNAPSHOT_SCHEMA = "seeded_snapshot";
+    /** Whether this JVM has seeded and copied the tables yet. */
+    private static boolean seeded;
     /** The subscribers already listening: each cached Spring context has its own. */
     private static final Set<ChangeSubscriber> LISTENING = Collections.newSetFromMap(new IdentityHashMap<>());
 
@@ -103,11 +109,34 @@ public abstract class WorldTest {
         if (!subscriber.awaitListening(Duration.ofSeconds(10))) {
             throw new IllegalStateException("the subscriber isn't listening");
         }
-        jdbc.execute("TRUNCATE resources, area_log, area_log_head");
-        // A fixed seed per test, not the service's shared source: the dive game's depth 0 is generated.
+        if (!seeded) {
+            seedAndSnapshot();
+            seeded = true;
+        }
+        tx.executeWithoutResult(_ -> {
+            jdbc.execute("TRUNCATE " + String.join(", ", SEEDED_TABLES));
+            for (String table : SEEDED_TABLES) {
+                jdbc.execute("INSERT INTO " + table + " SELECT * FROM " + SNAPSHOT_SCHEMA + "." + table);
+            }
+        });
+        BATCHES.clear();
+    }
+
+    /**
+     * Seeds the test and dive games once per test JVM and copies the seeded tables aside: generating
+     * and inserting the dive game's depth 0 takes seconds, restoring its rows milliseconds. The tables
+     * have no sequences, so the copied rows are the whole seeded state.
+     */
+    private void seedAndSnapshot() {
+        jdbc.execute("TRUNCATE " + String.join(", ", SEEDED_TABLES));
+        // A fixed seed, not the service's shared source: the dive game's depth 0 is generated.
         new Seeder(store, tx, new SplittableRandom(42), levelLog::start, worldBuildProperties.sha()).seed();
         removeTheMice();
-        BATCHES.clear();
+        jdbc.execute("DROP SCHEMA IF EXISTS " + SNAPSHOT_SCHEMA + " CASCADE");
+        jdbc.execute("CREATE SCHEMA " + SNAPSHOT_SCHEMA);
+        for (String table : SEEDED_TABLES) {
+            jdbc.execute("CREATE TABLE " + SNAPSHOT_SCHEMA + "." + table + " AS SELECT * FROM " + table);
+        }
     }
 
     /**

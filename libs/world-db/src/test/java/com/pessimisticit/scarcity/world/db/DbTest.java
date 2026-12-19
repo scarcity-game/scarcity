@@ -39,7 +39,10 @@ abstract class DbTest {
     static final String TRACEPARENT = "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01";
     static final Instant T0 = Instant.parse("2026-11-14T12:00:00Z");
 
-    static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer(DockerImageName.parse("postgres:18.6"));
+    /** Data in memory and no durability: a throwaway database shouldn't wait on the runner's disk. */
+    static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer(DockerImageName.parse("postgres:18.6"))
+            .withTmpFs(Map.of("/var/lib/postgresql", "rw"))
+            .withCommand("postgres", "-c", "fsync=off", "-c", "synchronous_commit=off", "-c", "full_page_writes=off");
     static final HikariDataSource DATA_SOURCE;
     static final JdbcTemplate JDBC;
     static final Map<String, List<ChangeBatch>> BATCHES = new ConcurrentHashMap<>();
