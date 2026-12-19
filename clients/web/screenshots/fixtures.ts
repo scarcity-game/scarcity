@@ -417,13 +417,14 @@ const BEASTS: Array<[string, string, number, number, number]> = [
 ];
 /** What some beasts wear in the bestiary, so it shows equipment on each body that wields it (#512). */
 const GEAR: Record<string, string[]> = {
-  goblin: ['fine-longsword', 'round-shield', 'open-helm', 'leather-armour', 'leather-gloves', 'leather-leggings', 'leather-boots'],
-  kobold: ['crude-dagger', 'cloak', 'leather-gloves', 'leather-boots'],
-  'young-ogre': ['crude-great-club', 'leather-armour', 'iron-boots'],
-  skeleton: ['masterwork-longsword', 'kite-shield', 'great-helm', 'gauntlets', 'greaves', 'iron-boots'],
+  goblin: ['fine-spear', 'round-shield', 'open-helm', 'leather-armour', 'leather-gloves', 'leather-leggings', 'leather-boots'],
+  kobold: ['crude-hatchet', 'cloak', 'leather-gloves', 'leather-boots'],
+  'young-ogre': ['crude-maul', 'leather-armour', 'iron-boots'],
+  skeleton: ['masterwork-flail', 'kite-shield', 'great-helm', 'gauntlets', 'greaves', 'iron-boots'],
   ghost: ['dagger'],
   'hill-giant': ['fine-great-axe', 'studded-armour', 'gauntlets', 'iron-boots'],
-  zombie: ['club', 'leather-armour', 'leather-boots'],
+  zombie: ['morning-star', 'leather-armour', 'leather-boots'],
+  ghoul: ['quarterstaff'],
 };
 export const bestiaryEntities = [
   ...bestiaryWalls.map((w) => entity(w.id, w.state)),
