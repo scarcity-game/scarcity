@@ -7,7 +7,9 @@ name: Mirror images
 # public.ecr.aws/docker/library/postgres:18.6 -> $MIRROR/docker/library/postgres:18.6.
 #
 # Runs when the list changes, weekly (to follow moving tags such as
-# buildx-stable-1 and maven:3.9-eclipse-temurin-25) and by hand.
+# buildx-stable-1 and maven:3.9-eclipse-temurin-25) and by hand. A new image's
+# first copy can fail with DENIED on a manifest while GHCR creates its package;
+# the next run copies it (one package per run in #1533).
 on:
   push:
     branches: [main]
