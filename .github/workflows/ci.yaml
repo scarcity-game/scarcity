@@ -13,13 +13,16 @@ permissions:
   contents: read
   actions: read   # plan: find the last successful run on main
 
-# CI never pulls from Docker Hub, which refuses GitHub's runners at times
-# (config/docker/README.md, "Base images"). Testcontainers takes the official
-# images (postgres) from Docker's mirror on ECR Public; Ryuk, its reaper, is
-# only on Docker Hub and is off: a runner is thrown away after its job anyway.
-# BuildKit's image comes from our GHCR mirror (mirror-images.yaml).
+# CI pulls every base image from our GHCR mirror (mirror-images.yaml), never
+# from Docker Hub, which refuses GitHub's runners at times, or ECR Public, which
+# rate-limits them (config/docker/README.md, "Base images"). Dockerfiles and
+# the acceptance stack take BASE_REGISTRY (public.ecr.aws when unset, locally);
+# Testcontainers takes the prefix. Ryuk, Testcontainers' reaper, is off: a
+# runner is thrown away after its job anyway. Every job that pulls logs in to
+# GHCR with `packages: read`: the mirror's packages are private.
 env:
-  TESTCONTAINERS_HUB_IMAGE_NAME_PREFIX: public.ecr.aws/docker/library/
+  BASE_REGISTRY: ghcr.io/scarcity-game/mirror
+  TESTCONTAINERS_HUB_IMAGE_NAME_PREFIX: ghcr.io/scarcity-game/mirror/docker/library/
   TESTCONTAINERS_RYUK_DISABLED: 'true'
   BUILDKIT_IMAGE: ghcr.io/scarcity-game/mirror/moby/buildkit:buildx-stable-1
 
@@ -121,6 +124,8 @@ jobs:
         with:
           context: .
           file: config/docker/maven-deps.Dockerfile
+          build-args: |
+            BASE_REGISTRY=${{ env.BASE_REGISTRY }}
           outputs: type=cacheonly
           cache-from: type=gha,scope=maven-deps
           cache-to: type=gha,mode=max,scope=maven-deps
@@ -177,7 +182,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      packages: read   # the acceptance tests' BuildKit image (GHCR mirror)
+      packages: read   # Testcontainers' postgres, the acceptance stack's images (GHCR mirror)
     strategy:
       fail-fast: false
       matrix:
@@ -202,15 +207,15 @@ jobs:
           node-version: '24'
           cache: npm
           cache-dependency-path: ${{ matrix.module.path }}/package-lock.json
-      # The acceptance tests build their stack's images (#144): a buildx builder
-      # and the Actions runtime token let compose use the GitHub Actions cache
-      # (clients/web-acceptance-tests/stack/compose.cache-gha.yaml).
-      - if: matrix.module.name == 'web-acceptance-tests'
-        uses: docker/login-action@v3
+      # Testcontainers and the acceptance stack pull from the GHCR mirror.
+      - uses: docker/login-action@v3
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
+      # The acceptance tests build their stack's images (#144): a buildx builder
+      # and the Actions runtime token let compose use the GitHub Actions cache
+      # (clients/web-acceptance-tests/stack/compose.cache-gha.yaml).
       - if: matrix.module.name == 'web-acceptance-tests'
         uses: docker/setup-buildx-action@v3
         with:
@@ -265,6 +270,7 @@ jobs:
           push: ${{ github.event_name == 'push' }}
           build-args: |
             GIT_SHA=${{ github.sha }}
+            BASE_REGISTRY=${{ env.BASE_REGISTRY }}
           tags: |
             ${{ matrix.module.image }}:sha-${{ github.sha }}
             ${{ matrix.module.image }}:latest

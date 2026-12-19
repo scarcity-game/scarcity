@@ -1,12 +1,15 @@
 name: Mirror images
 
-# Copies the images CI needs that exist only on Docker Hub into GHCR, so CI
-# never pulls from Docker Hub, which refuses GitHub's runners at times
-# (config/docker/README.md, "Base images"). Everything else CI pulls comes from
-# Docker's own mirror of the official images on ECR Public.
+# Copies every base image CI pulls into GHCR, so CI pulls none from Docker Hub,
+# which refuses GitHub's runners at times, or from ECR Public, which rate-limits
+# them (429s, 2-minute pull timeouts) (config/docker/README.md, "Base images").
+# An image keeps its path without the registry host:
+# public.ecr.aws/docker/library/postgres:18.6 -> $MIRROR/docker/library/postgres:18.6.
 #
 # Runs when the list changes, weekly (to follow moving tags such as
-# buildx-stable-1) and by hand.
+# buildx-stable-1 and maven:3.9-eclipse-temurin-25) and by hand. A new image's
+# first copy can fail with DENIED on a manifest while GHCR creates its package;
+# the next run copies it (one package per run in #1533).
 on:
   push:
     branches: [main]
@@ -26,14 +29,19 @@ jobs:
     runs-on: ubuntu-latest
     env:
       MIRROR: ghcr.io/${{ github.repository_owner }}/mirror
-      # Source images: <docker hub name>:<tag>, copied to $MIRROR/<same name>:<tag>.
+      # Source images, registry host first.
       IMAGES: |
-        moby/buildkit:buildx-stable-1
+        docker.io/moby/buildkit:buildx-stable-1
+        public.ecr.aws/docker/library/postgres:18.6
+        public.ecr.aws/docker/library/maven:3.9-eclipse-temurin-25
+        public.ecr.aws/docker/library/eclipse-temurin:25-jre
+        public.ecr.aws/docker/library/node:24-alpine
+        public.ecr.aws/nginx/nginx-unprivileged:1.30.6-alpine
     steps:
       - uses: imjasonh/setup-crane@v0.4
       - name: copy
         run: |
           for image in $IMAGES; do
-            echo "docker.io/$image -> $MIRROR/$image"
-            crane copy "docker.io/$image" "$MIRROR/$image"
+            echo "$image -> $MIRROR/${image#*/}"
+            crane copy "$image" "$MIRROR/${image#*/}"
           done

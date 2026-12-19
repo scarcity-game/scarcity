@@ -3,7 +3,9 @@
 #   docker build -f services/brawler/Dockerfile -t scarcity-brawler .
 
 # >>> maven-deps: the shared dependency stage (config/docker/README.md). Source: config/docker/maven-deps.Dockerfile
-FROM public.ecr.aws/docker/library/maven:3.9-eclipse-temurin-25 AS deps
+# Where base images come from: ECR Public, or CI's GHCR mirror of it (config/docker/README.md, "Base images").
+ARG BASE_REGISTRY=public.ecr.aws
+FROM ${BASE_REGISTRY}/docker/library/maven:3.9-eclipse-temurin-25 AS deps
 WORKDIR /src
 COPY pom.xml ./
 COPY libs/observability/pom.xml libs/observability/
@@ -47,7 +49,7 @@ COPY libs/service-controller/src libs/service-controller/src
 COPY services/brawler/src services/brawler/src
 RUN mvn -B -ntp -q -pl services/brawler -am package -DskipTests
 
-FROM public.ecr.aws/docker/library/eclipse-temurin:25-jre
+FROM ${BASE_REGISTRY}/docker/library/eclipse-temurin:25-jre
 RUN groupadd --system --gid 10001 scarcity \
  && useradd --system --uid 10001 --gid 10001 --no-create-home --shell /usr/sbin/nologin scarcity
 WORKDIR /app
