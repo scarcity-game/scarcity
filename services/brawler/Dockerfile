@@ -37,6 +37,7 @@ FROM deps AS build
 
 COPY libs/observability/src libs/observability/src
 COPY libs/world-model/src libs/world-model/src
+COPY libs/codex/src libs/codex/src
 COPY libs/combat/src libs/combat/src
 # -DskipTests still compiles tests: combat's run the engine, pathfinding's use world-gen's levels.
 COPY libs/world-engine/src libs/world-engine/src

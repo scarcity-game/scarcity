@@ -27,7 +27,13 @@ image at the same time (which it answered with 429, #209).
   Dockerfile starts with an empty pair of marker lines, which `--write` fills.
 - `config/docker/maven-deps.py` with no arguments is the check that CI's
   `plan` job runs. It fails if a Dockerfile's block differs from the source,
-  or if the source doesn't COPY exactly the root pom's `<modules>`.
+  if the source doesn't COPY exactly the root pom's `<modules>`, or if a
+  Dockerfile doesn't COPY the `src` of every in-repo module its service
+  depends on (transitively, test scope aside). Maven builds a module whose
+  `src` is missing as an empty jar, so the image would build and then fail at
+  run time: that is how `libs/codex` went missing from six images.
+- **A service that gains a module dependency** adds its
+  `COPY <module>/src <module>/src` line to its own Dockerfile.
 
 ## Why not `dependency:go-offline`
 It misses some of what `package` resolves (test-scope dependencies such as
