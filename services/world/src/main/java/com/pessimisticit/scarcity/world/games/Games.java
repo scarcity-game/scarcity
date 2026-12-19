@@ -5,12 +5,13 @@ import com.pessimisticit.scarcity.resourcemodel.ResourceStore;
 import com.pessimisticit.scarcity.world.WorldBuildProperties;
 import com.pessimisticit.scarcity.world.levels.LevelLog;
 import com.pessimisticit.scarcity.world.levels.LevelMaker;
-import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Owner;
+import com.pessimisticit.scarcity.world.model.Resource;
 import com.pessimisticit.scarcity.world.play.AreaAdvance;
 import com.pessimisticit.scarcity.world.seed.ArenaGame;
 import com.pessimisticit.scarcity.world.seed.DiveGame;
 import com.pessimisticit.scarcity.world.seed.OrbiterGame;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.random.RandomGenerator;
@@ -56,16 +57,13 @@ public class Games {
         tx.executeWithoutResult(_ -> {
             resourceStore.create(arena.game(), null);
             resourceStore.create(arena.area(), gameId);
-            for (Entity entity : arena.walls()) {
-                resourceStore.create(entity, areaId);
-            }
-            for (Entity entity : arena.dens()) {
-                resourceStore.create(entity, areaId);
-            }
-            resourceStore.create(arena.spectator(), areaId);
-            resourceStore.create(arena.rack().stash(), areaId);
-            arena.rack().items().forEach(item -> resourceStore.create(item, arena.rack().stash().id()));
-            arena.cells().forEach(cell -> resourceStore.create(cell, areaId));
+            List<Resource> children = new ArrayList<>(arena.walls());
+            children.addAll(arena.dens());
+            children.add(arena.spectator());
+            children.add(arena.rack().stash());
+            children.addAll(arena.cells());
+            resourceStore.applyChildren(areaId, children, List.of(), null);
+            resourceStore.applyChildren(arena.rack().stash().id(), List.<Resource>copyOf(arena.rack().items()), List.of(), null);
             levelLog.start(areaId, arena.generation());
             areaAdvance.refreshQueue(areaId);
         });
@@ -84,13 +82,10 @@ public class Games {
         tx.executeWithoutResult(_ -> {
             resourceStore.create(dive.game(), null);
             resourceStore.create(dive.area(), gameId);
-            for (Entity entity : List.of(dive.stairsUp(), dive.stairsDown(), dive.diver(), dive.mouse())) {
-                resourceStore.create(entity, areaId);
-            }
-            for (Entity wall : dive.walls()) {
-                resourceStore.create(wall, areaId);
-            }
-            dive.level().cells().forEach(cell -> resourceStore.create(cell, areaId));
+            List<Resource> children = new ArrayList<>(List.of(dive.stairsUp(), dive.stairsDown(), dive.diver(), dive.mouse()));
+            children.addAll(dive.walls());
+            children.addAll(dive.level().cells());
+            resourceStore.applyChildren(areaId, children, List.of(), null);
             levelMaker.begin(areaId, dive.level());
             areaAdvance.refreshQueue(areaId);
             areaAdvance.announce(areaId);
@@ -110,8 +105,9 @@ public class Games {
         tx.executeWithoutResult(_ -> {
             resourceStore.create(orbiter.game(), null);
             resourceStore.create(orbiter.area(), gameId);
-            Stream.of(Stream.of(orbiter.pillar(), orbiter.orbiter()), orbiter.mice().stream(), orbiter.walls().stream())
-                    .flatMap(entities -> entities).forEach(entity -> resourceStore.create(entity, areaId));
+            List<Resource> children = Stream.of(Stream.of(orbiter.pillar(), orbiter.orbiter()), orbiter.mice().stream(),
+                    orbiter.walls().stream()).<Resource>flatMap(entities -> entities).toList();
+            resourceStore.applyChildren(areaId, children, List.of(), null);
             levelLog.start(areaId, Map.of("profile", OrbiterGame.PROFILE));
             areaAdvance.refreshQueue(areaId);
             areaAdvance.announce(areaId);

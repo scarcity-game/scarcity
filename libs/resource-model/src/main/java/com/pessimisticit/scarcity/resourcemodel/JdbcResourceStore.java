@@ -280,19 +280,22 @@ public class JdbcResourceStore implements ResourceStore {
         for (String id : deletes) {
             jdbc.update("DELETE FROM resources WHERE id = ?", id);
         }
-        List<WriteResult> created = new ArrayList<>();
+        List<WriteResult> created = new ArrayList<>(creates.size());
+        List<Object[]> rows = new ArrayList<>(creates.size());
         for (Resource c : creates) {
             String areaId = switch (c.resourceKind()) {
                 case AREA -> c.id();
                 case GAME -> null;
                 case ENTITY, ITEM, CELL -> parentArea;
             };
-            jdbc.update("""
-                    INSERT INTO resources (id, type, parent_id, area_id, version, state)
-                    VALUES (?, ?, ?, ?, ?, ?::jsonb)
-                    """, c.id(), c.resourceKind().prefix(), parentId, areaId, firstVersion(c), StoredState.of(c));
+            rows.add(new Object[] {c.id(), c.resourceKind().prefix(), parentId, areaId, firstVersion(c), StoredState.of(c)});
             created.add(new WriteResult(c.id(), c.resourceKind(), firstVersion(c), areaId, parentId, null));
         }
+        // One JDBC batch, in order: created_at is clock_timestamp(), so the children list in the order given.
+        jdbc.batchUpdate("""
+                INSERT INTO resources (id, type, parent_id, area_id, version, state)
+                VALUES (?, ?, ?, ?, ?, ?::jsonb)
+                """, rows);
         long parentVersion = jdbc.queryForObject("""
                 UPDATE resources SET version = version + 1, updated_at = clock_timestamp(),
                        state = coalesce(?::jsonb, state)
