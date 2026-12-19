@@ -16,6 +16,7 @@ import org.junit.jupiter.api.parallel.ResourceLock;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
+import java.util.Map;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.utility.DockerImageName;
 
@@ -30,7 +31,10 @@ import org.testcontainers.utility.DockerImageName;
 @ResourceLock("database")
 abstract class DbTest {
 
-    static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer(DockerImageName.parse("postgres:18.6"));
+    /** Data in memory and no durability: a throwaway database shouldn't wait on the runner's disk. */
+    static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer(DockerImageName.parse("postgres:18.6"))
+            .withTmpFs(Map.of("/var/lib/postgresql", "rw"))
+            .withCommand("postgres", "-c", "fsync=off", "-c", "synchronous_commit=off", "-c", "full_page_writes=off");
     static final HikariDataSource DATA_SOURCE;
     static final JdbcTemplate JDBC;
 
