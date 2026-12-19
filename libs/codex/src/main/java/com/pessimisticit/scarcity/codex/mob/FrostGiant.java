@@ -8,16 +8,19 @@ import com.pessimisticit.scarcity.world.model.Protection;
 import com.pessimisticit.scarcity.world.model.mob.Species;
 import java.util.Map;
 
-/** The frost giant: a {@link Giant} of the {@link Giantkin}. */
-public final class FrostGiant extends Giant implements Giantkin {
+/** The frost giant: a {@link Titan} of the {@link Giantkin}. */
+public final class FrostGiant extends Titan implements Giantkin {
 
     /** Its prototype's name. */
     public static final String PROTOTYPE = "frost-giant";
 
     private static final Map<String, String> COLOURS = colours(
-            "body", "#a8c0d8",
-            "accent", "#f0f8ff",
-            "detail", "#6a8298",
+            "skin", "#a8c4d8",
+            "hair", "#e8eef2",
+            "eyes", "#3a6a9a",
+            "primary", "#4a5a70",
+            "secondary", "#9ab0c4",
+            "limbs", "#3e4a5e",
             "outline", "#141c24");
 
     /** For Jackson, and the blank {@link #defaults()} fills. */

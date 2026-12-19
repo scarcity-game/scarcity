@@ -8,8 +8,8 @@ import com.pessimisticit.scarcity.world.model.Protection;
 import com.pessimisticit.scarcity.world.model.mob.Species;
 import java.util.Map;
 
-/** The giant beetle: an {@link Insect} of the {@link Swarm}. */
-public final class GiantBeetle extends Insect implements Swarm {
+/** The giant beetle: an {@link Beetle} of the {@link Swarm}. */
+public final class GiantBeetle extends Beetle implements Swarm {
 
     /** Its prototype's name. */
     public static final String PROTOTYPE = "giant-beetle";

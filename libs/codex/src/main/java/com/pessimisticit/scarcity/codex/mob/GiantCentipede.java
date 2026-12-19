@@ -8,8 +8,8 @@ import com.pessimisticit.scarcity.world.model.Protection;
 import com.pessimisticit.scarcity.world.model.mob.Species;
 import java.util.Map;
 
-/** The giant centipede: an {@link Insect} of the {@link Swarm}. */
-public final class GiantCentipede extends Insect implements Swarm {
+/** The giant centipede: an {@link Centipede} of the {@link Swarm}. */
+public final class GiantCentipede extends Centipede implements Swarm {
 
     /** Its prototype's name. */
     public static final String PROTOTYPE = "giant-centipede";

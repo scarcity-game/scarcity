@@ -397,10 +397,10 @@ export const battlefieldLog: LogEntry[] = [
 // standing still, so one picture shows how every category and appearance reads. Values from the prototypes.
 export const BESTIARY = 'area:00000000-0000-4000-8000-000000000700';
 const bestiaryWalls = wallsOf(50, 50, [
-  ['north wall', [-0.3, 7, 8.3, 7.3]],
+  ['north wall', [-0.3, 10, 8.3, 10.3]],
   ['south wall', [-0.3, -0.3, 8.3, 0]],
-  ['west wall', [-0.3, 0, 0, 7]],
-  ['east wall', [8, 0, 8.3, 7]],
+  ['west wall', [-0.3, 0, 0, 10]],
+  ['east wall', [8, 0, 8.3, 10]],
 ]);
 // prototype, name, radius, mass (grams), hp
 const BEASTS: Array<[string, string, number, number, number]> = [
@@ -411,6 +411,9 @@ const BEASTS: Array<[string, string, number, number, number]> = [
   ['wild-boar', 'wild boar', 0.4, 90000, 10], ['kobold', 'kobold', 0.2, 25000, 5], ['young-ogre', 'young ogre', 0.45, 150000, 10],
   ['skeleton', 'skeleton', 0.25, 9000, 6], ['ghost', 'ghost', 0.25, 100, 5], ['imp', 'imp', 0.2, 12000, 6],
   ['green-slime', 'green slime', 0.3, 20000, 7], ['floating-eye', 'floating eye', 0.2, 3000, 5], ['toadstool', 'toadstool', 0.2, 4000, 5],
+  ['brown-bear', 'brown bear', 0.5, 300000, 24], ['cave-drake', 'cave drake', 0.6, 300000, 28], ['fire-ant', 'fire ant', 0.06, 80, 2],
+  ['giant-beetle', 'giant beetle', 0.25, 6000, 12], ['giant-centipede', 'giant centipede', 0.15, 1500, 6],
+  ['hill-giant', 'hill giant', 0.85, 450000, 44], ['zombie', 'zombie', 0.27, 70000, 18], ['ghoul', 'ghoul', 0.27, 55000, 15],
 ];
 /** What some beasts wear in the bestiary, so it shows equipment on each body that wields it (#512). */
 const GEAR: Record<string, string[]> = {
@@ -419,12 +422,14 @@ const GEAR: Record<string, string[]> = {
   'young-ogre': ['crude-great-club', 'leather-armour', 'iron-boots'],
   skeleton: ['masterwork-longsword', 'kite-shield', 'great-helm', 'gauntlets', 'greaves', 'iron-boots'],
   ghost: ['dagger'],
+  'hill-giant': ['fine-great-axe', 'studded-armour', 'gauntlets', 'iron-boots'],
+  zombie: ['club', 'leather-armour', 'leather-boots'],
 };
 export const bestiaryEntities = [
   ...bestiaryWalls.map((w) => entity(w.id, w.state)),
   ...BEASTS.map(([prototype, name, radius, mass, hp], i) => entity(`entity:00000000-0000-4000-8000-0000000007${String(10 + i)}`, {
     entityKind: 'mob', prototype, name, radius, mass, hp, overlap: false, damageable: true,
-    position: { x: 1.2 + (i % 5) * 1.4, y: 5.7 - Math.floor(i / 5) * 1.4 },
+    position: { x: 1.2 + (i % 5) * 1.4, y: 8.5 - Math.floor(i / 5) * 1.4 },
     ...(GEAR[prototype] ? dressedAs(prototype, GEAR[prototype]) : {}),
   })),
 ];
