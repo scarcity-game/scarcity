@@ -9,10 +9,13 @@ import com.pessimisticit.scarcity.world.engine.AreaSnapshot;
 import com.pessimisticit.scarcity.world.levels.LevelMaker;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Ids;
+import com.pessimisticit.scarcity.world.model.Resource;
 import com.pessimisticit.scarcity.world.model.ResourceKind;
 import com.pessimisticit.scarcity.world.model.rules.Arrive;
 import com.pessimisticit.scarcity.world.model.rules.Departure;
 import com.pessimisticit.scarcity.world.seed.Levels;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import java.util.random.RandomGenerator;
 import org.springframework.stereotype.Component;
@@ -91,13 +94,15 @@ class Crossing {
         Levels.Level level = levelMaker.make(result.area().depth() + 1);
         String toArea = departure.toArea();
         resourceStore.create(level.area().withId(toArea), game);
-        resourceStore.create(level.stairsUp(departure.fromStairs(), fromArea).withId(departure.toStairs()), toArea);
-        resourceStore.create(level.stairsDown().withId(Ids.newId(ResourceKind.ENTITY, rng)), toArea);
-        resourceStore.create(level.mouse().withId(Ids.newId(ResourceKind.ENTITY, rng)), toArea);
+        List<Resource> children = new ArrayList<>();
+        children.add(level.stairsUp(departure.fromStairs(), fromArea).withId(departure.toStairs()));
+        children.add(level.stairsDown().withId(Ids.newId(ResourceKind.ENTITY, rng)));
+        children.add(level.mouse().withId(Ids.newId(ResourceKind.ENTITY, rng)));
         for (Entity wall : level.walls()) {
-            resourceStore.create(wall.withId(Ids.newId(ResourceKind.ENTITY, rng)), toArea);
+            children.add(wall.withId(Ids.newId(ResourceKind.ENTITY, rng)));
         }
-        level.cells().forEach(cell -> resourceStore.create(cell, toArea));
+        children.addAll(level.cells());
+        resourceStore.applyChildren(toArea, children, List.of(), null);
         return level;
     }
 

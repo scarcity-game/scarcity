@@ -77,7 +77,8 @@ public interface ResourceStore {
     Map<String, Long> versions(String id);
 
     /**
-     * Inserts and bumps the parent's version once. The version is 1, or, if {@code resource} is stored (has an id and
+     * Inserts and bumps the parent's version once: for many children of one parent use {@link #applyChildren}, which
+     * bumps it once for all of them. The version is 1, or, if {@code resource} is stored (has an id and
      * a version), that version: an entity that moved from another area keeps its sequence. {@code children()} is ignored.
      */
     WriteResult create(Resource resource, String parentId);

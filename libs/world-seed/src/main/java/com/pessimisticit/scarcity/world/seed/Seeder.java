@@ -130,14 +130,17 @@ public final class Seeder {
         Levels.Level level = DiveGame.level(rng, ranges);
         create(WorldIds.DIVE_GAME, null, game);
         create(WorldIds.DIVE_AREA, WorldIds.DIVE_GAME, DiveGame.area());
-        create(WorldIds.DIVE_STAIRS_UP, WorldIds.DIVE_AREA, level.stairsUp(null, null));
-        create(WorldIds.DIVE_STAIRS_DOWN, WorldIds.DIVE_AREA, level.stairsDown());
-        create(WorldIds.DIVER, WorldIds.DIVE_AREA, DiveGame.diver(level));
-        create(WorldIds.DIVE_MOUSE, WorldIds.DIVE_AREA, level.mouse());
+        List<Resource> children = new ArrayList<>();
+        children.add(level.stairsUp(null, null).withId(WorldIds.DIVE_STAIRS_UP));
+        children.add(level.stairsDown().withId(WorldIds.DIVE_STAIRS_DOWN));
+        children.add(DiveGame.diver(level).withId(WorldIds.DIVER));
+        children.add(level.mouse().withId(WorldIds.DIVE_MOUSE));
         for (int i = 0; i < level.walls().size(); i++) {
-            create(WorldIds.diveWall(i), WorldIds.DIVE_AREA, level.walls().get(i));
+            children.add(level.walls().get(i).withId(WorldIds.diveWall(i)));
         }
-        level.cells().forEach(cell -> resourceStore.create(cell, WorldIds.DIVE_AREA));
+        children.addAll(level.cells());
+        // One version bump of the area for all of them: a bump per child makes depth 0 slow to insert.
+        resourceStore.applyChildren(WorldIds.DIVE_AREA, children, List.of(), null);
         generated.made(WorldIds.DIVE_AREA, level);
         LOG.info("seeded dive game {} with {} walls", WorldIds.DIVE_GAME, level.walls().size());
     }
