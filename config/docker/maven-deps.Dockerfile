@@ -1,6 +1,8 @@
 # syntax=docker/dockerfile:1
 # >>> maven-deps: the shared dependency stage (config/docker/README.md). Source: config/docker/maven-deps.Dockerfile
-FROM public.ecr.aws/docker/library/maven:3.9-eclipse-temurin-25 AS deps
+# Where base images come from: ECR Public, or CI's GHCR mirror of it (config/docker/README.md, "Base images").
+ARG BASE_REGISTRY=public.ecr.aws
+FROM ${BASE_REGISTRY}/docker/library/maven:3.9-eclipse-temurin-25 AS deps
 WORKDIR /src
 COPY pom.xml ./
 COPY libs/observability/pom.xml libs/observability/

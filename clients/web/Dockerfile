@@ -1,7 +1,9 @@
 # Build context: the REPO ROOT (see modules.yaml). The client bundles the sprites of
 # content/sprites (src/sprites/manifest.ts imports them from ../../../../content/sprites).
 
-FROM public.ecr.aws/docker/library/node:24-alpine AS build
+# Where base images come from: ECR Public, or CI's GHCR mirror of it (config/docker/README.md, "Base images").
+ARG BASE_REGISTRY=public.ecr.aws
+FROM ${BASE_REGISTRY}/docker/library/node:24-alpine AS build
 WORKDIR /app/clients/web
 COPY clients/web/package.json clients/web/package-lock.json ./
 RUN npm ci
@@ -14,7 +16,7 @@ ARG GIT_SHA=unknown
 ARG SCARCITY_TRACING=on
 RUN GIT_SHA="$GIT_SHA" SCARCITY_TRACING="$SCARCITY_TRACING" npm run build
 
-FROM public.ecr.aws/nginx/nginx-unprivileged:1.30.6-alpine
+FROM ${BASE_REGISTRY}/nginx/nginx-unprivileged:1.30.6-alpine
 # Runs with a read-only root filesystem; /tmp is the only writable path (an
 # emptyDir in k8s). See nginx-main.conf.
 USER root

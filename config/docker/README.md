@@ -67,20 +67,25 @@ cache and never save one, so a job that needs less can't leave a partial cache
 behind (#244).
 
 ## Base images
-Nothing in CI pulls from Docker Hub: it refuses GitHub's runners at times
-(`failed to fetch oauth token`), which failed every image build and every
-Testcontainers test at once.
-- **Official images** (maven, eclipse-temurin, node, postgres) come from
-  Docker's own mirror on ECR Public, `public.ecr.aws/docker/library/<name>`,
-  and nginx's from `public.ecr.aws/nginx/`. Dockerfiles and the acceptance
-  stack name them in full. Testcontainers keeps `postgres:18.6` in code; CI
-  sets `TESTCONTAINERS_HUB_IMAGE_NAME_PREFIX` to the mirror and turns Ryuk off
+CI pulls base images only from our GHCR mirror. Docker Hub refuses GitHub's
+runners at times (`failed to fetch oauth token`), which failed every image
+build and every Testcontainers test at once; ECR Public rate-limits them
+(`429 Too Many Requests`, Testcontainers' 2-minute pull timeout), which failed
+image builds and test jobs and so skipped deploys.
+- **Where they come from:** official images (maven, eclipse-temurin, node,
+  postgres) from Docker's own mirror on ECR Public,
+  `public.ecr.aws/docker/library/<name>`, nginx's from `public.ecr.aws/nginx/`,
+  and BuildKit (for `setup-buildx-action`) from Docker Hub.
+- **The mirror:** `.github/workflows/mirror-images.yaml` copies each to
+  `ghcr.io/scarcity-game/mirror/<its path without the registry host>`, weekly
+  and whenever its list changes. The packages are private: a job that pulls
+  one logs in to GHCR with `packages: read`.
+- **Who reads it:** Dockerfiles and the acceptance stack take
+  `BASE_REGISTRY` (`FROM ${BASE_REGISTRY}/docker/library/...`), defaulting to
+  `public.ecr.aws`, so a local build needs no login; CI sets it to the mirror.
+  Testcontainers keeps `postgres:18.6` in code; CI sets
+  `TESTCONTAINERS_HUB_IMAGE_NAME_PREFIX` to the mirror and turns Ryuk off
   (`.github/workflows/ci.yaml`).
-- **Images only on Docker Hub** (BuildKit, for `setup-buildx-action`) are
-  copied to `ghcr.io/scarcity-game/mirror/<name>` by
-  `.github/workflows/mirror-images.yaml`, weekly and whenever its list
-  changes. The packages are private: a job that pulls one logs in to GHCR
-  with `packages: read`.
 
-A new base image is an official image from ECR Public, or a line in the
-mirror workflow's `IMAGES`.
+A new base image is a line in the mirror workflow's `IMAGES`, named in
+Dockerfiles through `${BASE_REGISTRY}`.
