@@ -25,6 +25,10 @@ import java.util.random.RandomGenerator;
  */
 public final class Characters {
 
+    /** What every character can do, whatever its race, class or background, before what its items offer. */
+    public static final List<String> ACTIONS =
+            List.of("step", "wait", "strike", "pick-up", "drop", "equip", "unequip", "train");
+
     private final Map<String, Race> races;
     private final Map<String, CharacterClass> characterClasses;
     private final Map<String, Background> backgrounds;
@@ -92,9 +96,11 @@ public final class Characters {
      * A character of {@code choice} named {@code name}, its items with ids, all draws unlogged ({@link Draws#vary}, sd
      * {@link Draws#VARIATION}), from {@code rng} in this order: its mass, speed and radius; its attributes (level
      * drawn as a mob's is, then set to 1.0: every character starts at level 1); its natural weapon; its class's hp
-     * per level; its class's skills above 0; then its background's kit ({@link Kit#draw}), each item's id after it.
-     * Its hp and max hp are its race's, its vision its race's, it is damageable and doesn't overlap; what it wears,
-     * wields and is protected by follow from the kit ({@link Equipment}).
+     * per level; its background's skills above 0; then its background's kit ({@link Kit#draw}), each item's id after
+     * it. Its hp and max hp are its race's, its vision and attribute gains its race's, its aptitudes its class's times
+     * its race's modifiers ({@link Skills#combinedAptitudes}), its actions {@link #ACTIONS}; it is damageable and
+     * doesn't overlap, and has no skill points until it levels; what it wears, wields and is protected by follow from
+     * the kit ({@link Equipment}).
      *
      * @throws IllegalArgumentException if {@code choice} names a race, class or background there isn't
      */
@@ -115,12 +121,13 @@ public final class Characters {
                 .withHp(profile.hp())
                 .withMaxHp(profile.hp());
         creature = creature.withBody(profile.body()).withBloodColor(profile.bloodColor())
-                .withNaturalWeapon(profile.naturalWeapon().vary(rng));
+                .withNaturalWeapon(profile.naturalWeapon().vary(rng))
+                .withAttributeGains(profile.attributeGains())
+                .withAptitudes(Skills.combinedAptitudes(characterClass.aptitudes(), race.aptitudeModifiers()));
         Creature made = (Creature) creature
                 .withHpPerLevel(varied(rng, characterClass.hpPerLevel()))
-                .withSkills(Skills.varied(characterClass.skills(), rng))
-                .withSkillPoints(characterClass.skillPoints())
-                .withActions(characterClass.actions());
+                .withSkills(Skills.varied(background.skills(), rng))
+                .withActions(ACTIONS);
         List<Item> items = Kit.draw(rng, made, background.kit()).stream()
                 .map(item -> item.<Item>withId(Ids.newId(ResourceKind.ITEM, rng)))
                 .toList();

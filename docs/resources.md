@@ -68,6 +68,8 @@ clients never make values up. Units are SI: lengths in **metres**, mass in
 | `hpPerLevel` | optional, > 0: the hp each new character level adds to `maxHp` and `hp`. A species gives 10% of its hp (`Progression.HP_PER_LEVEL_FRACTION`), varied (`Draws.vary`, unlogged) when a den makes the mob; absent: 10% of its max hp |
 | `skillPoints` | optional whole number >= 0: unspent skill points, +2 at each new character level (`Progression.SKILL_POINTS_PER_LEVEL`), spent on skills by `train` ("Skills"). Absent until the first level gained |
 | `skills` | optional map, skill name to level (a float >= 0), present only once a skill is discovered ("Skills"); absent (an empty map in Java) when none is. In the order they were found |
+| `aptitudes` | optional map, skill name to the levels one spent skill point buys in it (a float > 0); a skill not in it rises at 1.0 ("Skills"). A character's are its class's times its race's modifiers ("Characters"); absent on a mob |
+| `attributeGains` | optional `{strength, dexterity, intelligence}`, each a float >= 0: what each new character level adds to those attributes (`level-up`). A character's are its race's; absent on a mob, which gains no attributes. Only on an entity with attributes |
 | `hp` | present exactly when `damageable` is true. An entity whose `hp` reaches 0 dies: it is destroyed, leaving a corpse if it has a `body` (`action-types.md`, `damage` and `die`), so one still in play has `hp` > 0 |
 | `speed` | m/s, on things that move. **1 m/s is the usual speed** of an entity that walks (a person); faster or slower is a choice of its prototype. A `step` goes at most speed × 5 s (`action-types.md`) |
 | `stepReach` | metres, how far one `step` may go: `speed` × 5 s, on every entity with a `speed`. **Derived**: the server writes it so a client can draw the reach without copying the rule, and drops it on read, so it is never a source and never disagrees with `speed` |
@@ -102,20 +104,31 @@ and reads as before.
 A user's **character** (#1487) is a `player` made from three choices, each one
 class in `libs/codex`, listed by the game's content (`Content.races()`,
 `characterClasses()`, `backgrounds()`) and looked up by name through
-`Characters`, an injected catalogue. One of each so far:
+`Characters`, an injected catalogue. Each shapes it over a different span:
+the race is its body for life, the class how it grows and so the role it
+leans to, the background only how it starts. None locks anything out: a
+skill a class isn't apt at still rises, more slowly. One of each so far:
 
-| choice | key on the player | the one there is |
-|---|---|---|
-| **race**: its body and what it is born with | its `prototype` (its appearance is the prototype's, `appearances.json`) | `human`: category `humanoid`, mass 70 kg, speed 1.0, vision 10 m, radius 0.28 m, hp 12, attributes level 1.0, strength 4.0, dexterity 4.0, intelligence 4.0, bones, red blood, fists (`unarmed`, damage 1.5 bludgeoning, reach 0.25 m, strike time 1 s) |
-| **class**: how it grows and what it knows | `characterClass` | `fighter`: `hpPerLevel` 2.0, skills `swords` 1.0, `armour` 0, `shields` 0, `skillPoints` 3, actions `step`, `wait`, `strike`, `pick-up`, `drop`, `equip`, `unequip`, `train` |
-| **background**: what it brings | `background` | `adventurer`: a short sword, a buckler, leather armour, a leather cap and leather boots, each `p` 1 |
+| choice | key on the player | sets | the one there is |
+|---|---|---|---|
+| **race** | its `prototype` (its appearance is the prototype's, `appearances.json`) | body, size, mass, speed, vision, hp, attributes and `attributeGains`, natural weapon, and modifiers on the class's aptitudes | `human`: category `humanoid`, mass 70 kg, speed 1.0, vision 10 m, radius 0.28 m, hp 12, attributes level 1.0, strength 4.0, dexterity 4.0, intelligence 4.0, gaining 0.1 of each a level, bones, red blood, fists (`unarmed`, damage 1.5 bludgeoning, reach 0.25 m, strike time 1 s); no aptitude modifiers (the baseline) |
+| **class** | `characterClass` | `aptitudes` and `hpPerLevel` | `fighter`: `hpPerLevel` 2.0; aptitudes `armour` 1.4, `shields` 1.4, `swords` 1.3, `axes` 1.3, `maces` 1.3, `hammers` 1.2, `clubs` 1.2, `flails` 1.2, `spears` 1.2, `polearms` 1.2, `dodging` 0.9, `throwing` 0.9, every other skill 1.0 |
+| **background** | `background` | starting `skills` and items, nothing after | `adventurer`: skills `swords` 1.0, `armour` 0, `shields` 0; a short sword, a buckler, leather armour, a leather cap and leather boots, each `p` 1 |
+
+A character's **aptitudes** are its class's times its race's modifiers, skill
+by skill (a skill either leaves out counts 1.0): a fighter of a race with
+`shields` 0.8 has `shields` 1.12. Every character has the same actions
+(`Characters.ACTIONS`: `step`, `wait`, `strike`, `pick-up`, `drop`, `equip`,
+`unequip`, `train`), and its items add theirs.
 
 A character is made as a den makes a mob, every draw unlogged
 (`Draws.vary`, sd 5%), in this order: its mass, speed and radius; its
 attributes (`Attributes.vary`, then `level` set to 1.0: every character starts
-at level 1); its natural weapon; its class's `hpPerLevel`; its class's skills
-above 0; then its background's kit (`Kit.draw`, each item's id after it). Its
-`hp` and `maxHp` are its race's; it is `damageable` and doesn't `overlap`. Its
+at level 1); its natural weapon; its class's `hpPerLevel`; its background's
+skills above 0; then its background's kit (`Kit.draw`, each item's id after
+it). Its aptitudes and attribute gains are not varied. Its `hp` and `maxHp`
+are its race's; it is `damageable`, doesn't `overlap`, and has no
+`skillPoints` until its first level. Its
 kit is equipped as a mob's is (a piece is worn when its slots are free) and is
 its children; `wearing`, `wielding` and `wornProtection` follow from it
 ("Equipment"). Its `name` is the user's username. The race, class and
@@ -651,7 +664,9 @@ the first time its creature does the thing the skill is for, the skill appears a
 (`discover-skill`, `action-types.md`). There is no map key for what it has not done, so a client lists exactly the
 skills a creature has met. Skills rise only by spending `skillPoints` (+2 a character level, "Attributes and
 factions"): the `train` action takes `{skill, points}`, the skill must be discovered and `points` at most the unspent
-ones, and each point adds 1 to the level and costs 1 s of game time.
+ones, and each point adds the creature's **aptitude** for the skill to its level (`aptitudes`, 1.0 for a skill not
+listed and for a creature with none) and costs 1 s of game time. Aptitudes bias a character toward a role without
+capping anything: 20 points at 1.5 reach level 30 (factor 2.47), at 1.0 level 20 (2.17), at 0.5 level 10 (1.75).
 
 | skill | discovered by | what its factor multiplies |
 |---|---|---|

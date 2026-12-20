@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.within;
 
+import com.pessimisticit.scarcity.world.model.Creature;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.EntityTemplate;
 import com.pessimisticit.scarcity.world.model.InvalidAction;
@@ -89,9 +90,34 @@ class SkillsTest {
     void raisingSpendsPointsOnTheSkillAndNothingElseRaisesIt() {
         FakeContext ctx = ctx(ordered("swords", 1.5, "dodging", 0.0));
         RaiseSkill.INSTANCE.run(new RaiseSkill.Params(GOBLIN, "swords", 2), ctx);
-        assertThat(ctx.result).isEqualTo(new RaiseSkill.Result(GOBLIN, "swords", 2, 3.5, 0));
+        assertThat(ctx.result).isEqualTo(new RaiseSkill.Result(GOBLIN, "swords", 2, 1.0, 3.5, 0));
         assertThat(ctx.peek(GOBLIN).skills()).containsExactly(Map.entry("swords", 3.5), Map.entry("dodging", 0.0));
         assertThat(ctx.peek(GOBLIN).skillPoints()).isZero();
+    }
+
+    @Test
+    void eachPointBuysTheAptitudeInLevelsOfThatSkillOnly() {
+        FakeContext ctx = ctx(ordered("swords", 1.0, "dodging", 0.0));
+        ctx.update(GOBLIN, goblin -> ((Creature) goblin).withAptitudes(Map.of("swords", 1.5, "dodging", 0.5)));
+        RaiseSkill.INSTANCE.run(new RaiseSkill.Params(GOBLIN, "swords", 1), ctx);
+        assertThat(ctx.result).isEqualTo(new RaiseSkill.Result(GOBLIN, "swords", 1, 1.5, 2.5, 1));
+        RaiseSkill.INSTANCE.run(new RaiseSkill.Params(GOBLIN, "dodging", 1), ctx);
+        assertThat(ctx.result).isEqualTo(new RaiseSkill.Result(GOBLIN, "dodging", 1, 0.5, 0.5, 0));
+    }
+
+    @Test
+    void aCharactersAptitudesAreItsClassesTimesItsRacesModifiers() {
+        Map<String, Double> combined = Skills.combinedAptitudes(ordered("swords", 1.3, "dodging", 0.9),
+                ordered("dodging", 1.2, "unarmed", 1.5));
+        assertThat(combined).containsExactly(Map.entry("swords", 1.3), Map.entry("dodging", 0.9 * 1.2),
+                Map.entry("unarmed", 1.5));
+    }
+
+    @Test
+    void anAptitudeAtOrBelowZeroIsRefused() {
+        Creature goblin = (Creature) new EntityTemplate("goblin").at(new Position(1.0, 1.0));
+        assertThatThrownBy(() -> goblin.withAptitudes(Map.of("swords", 0.0)))
+                .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("aptitudes.swords");
     }
 
     @Test

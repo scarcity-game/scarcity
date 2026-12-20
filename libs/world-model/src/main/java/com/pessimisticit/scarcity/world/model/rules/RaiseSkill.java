@@ -2,14 +2,16 @@ package com.pessimisticit.scarcity.world.model.rules;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.pessimisticit.scarcity.world.model.Check;
+import com.pessimisticit.scarcity.world.model.Creature;
 import com.pessimisticit.scarcity.world.model.Entity;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
  * {@code raise-skill}: {@code entity} spends {@code points} of its unspent {@code skillPoints} on the skill
- * {@code skill}, which it has discovered: the skill's level rises by {@code points} and the skill points fall by as
- * many (docs/resources.md, "Skills"). The only way a skill rises. {@code train} triggers it. Deterministic. Skipped,
+ * {@code skill}, which it has discovered: the skill's level rises by {@code points} times its aptitude for the skill
+ * ({@link Creature#aptitude}; 1.0 unless it is a creature with one) and the skill points fall by {@code points}
+ * (docs/resources.md, "Skills"). The only way a skill rises. {@code train} triggers it. Deterministic. Skipped,
  * changing nothing, when the entity is gone, has not discovered the skill, or has fewer than {@code points} unspent.
  */
 public final class RaiseSkill implements Effect<RaiseSkill.Params> {
@@ -29,8 +31,8 @@ public final class RaiseSkill implements Effect<RaiseSkill.Params> {
         }
     }
 
-    /** What it has now: the skill's level and the skill points left. */
-    public record Result(String entity, String skill, int points, double level, int skillPoints) {
+    /** What it has now: the aptitude the points were spent at, the skill's level and the skill points left. */
+    public record Result(String entity, String skill, int points, double aptitude, double level, int skillPoints) {
     }
 
     /** The result when nothing was spent: {@code gone}, {@code not discovered} or {@code not enough skill points}. */
@@ -69,12 +71,13 @@ public final class RaiseSkill implements Effect<RaiseSkill.Params> {
             ctx.result(new Skipped("not enough skill points"));
             return;
         }
+        double aptitude = entity instanceof Creature creature ? creature.aptitude(params.skill()) : 1.0;
         ctx.update(id, current -> {
             Map<String, Double> skills = new LinkedHashMap<>(current.skills());
-            skills.merge(params.skill(), (double) params.points(), Double::sum);
+            skills.merge(params.skill(), params.points() * aptitude, Double::sum);
             return current.withSkills(skills).withSkillPoints(unspent - params.points());
         });
-        ctx.result(new Result(id, params.skill(), params.points(), ctx.peek(id).skill(params.skill()),
+        ctx.result(new Result(id, params.skill(), params.points(), aptitude, ctx.peek(id).skill(params.skill()),
                 unspent - params.points()));
     }
 }

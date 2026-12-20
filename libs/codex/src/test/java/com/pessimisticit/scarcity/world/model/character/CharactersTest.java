@@ -3,6 +3,7 @@ package com.pessimisticit.scarcity.world.model.character;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.pessimisticit.scarcity.world.model.AttributeGains;
 import com.pessimisticit.scarcity.world.model.Content;
 import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.Player;
@@ -21,7 +22,7 @@ class CharactersTest {
     }
 
     @Test
-    void aNewCharacterIsALevelOneHumanFighterWithItsClassSkills() {
+    void aNewCharacterIsALevelOneHumanFighterWithItsBackgroundsSkillsAndItsClassesAptitudes() {
         Player player = CHARACTERS.make(HUMAN_FIGHTER, "alice", new SplittableRandom(1)).player();
         assertThat(player.prototype()).isEqualTo("human");
         assertThat(player.name()).isEqualTo("alice");
@@ -31,9 +32,13 @@ class CharactersTest {
         assertThat(player.attributes().level()).isEqualTo(1.0);
         assertThat(player.damageable()).isTrue();
         assertThat(player.hp()).isEqualTo(player.maxHp()).isPositive();
-        assertThat(player.skills()).containsOnlyKeys("swords", "armour", "shields");
-        assertThat(player.skillPoints()).isEqualTo(3);
-        assertThat(player.actions()).contains("strike", "equip", "train");
+        assertThat(player.skills()).as("the adventurer's").containsOnlyKeys("swords", "armour", "shields");
+        assertThat(player.skillPoints()).as("none until it levels").isNull();
+        assertThat(player.aptitude("shields")).as("the fighter's, a human's modifier being 1").isEqualTo(1.4);
+        assertThat(player.aptitude("dodging")).isEqualTo(0.9);
+        assertThat(player.aptitude("staves")).as("not listed: 1.0").isEqualTo(1.0);
+        assertThat(player.attributeGains()).as("the human's").isEqualTo(new AttributeGains(0.1, 0.1, 0.1));
+        assertThat(player.actions()).isEqualTo(Characters.ACTIONS);
         assertThat(player.naturalWeapon()).isNotNull();
         assertThat(player.appearance()).as("its race's, from appearances.json").isNotNull();
     }

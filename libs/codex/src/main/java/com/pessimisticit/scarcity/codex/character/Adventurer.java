@@ -3,13 +3,21 @@ package com.pessimisticit.scarcity.codex.character;
 import com.pessimisticit.scarcity.world.model.ItemTemplate;
 import com.pessimisticit.scarcity.world.model.character.Background;
 import com.pessimisticit.scarcity.world.model.rules.Kit;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
-/** The adventurer: sets out with a short sword, a buckler, leather armour, a leather cap and leather boots. */
+/**
+ * The adventurer: sets out knowing the sword a little (1.0) and having met armour and shields (0), with a short sword,
+ * a buckler, leather armour, a leather cap and leather boots.
+ */
 public final class Adventurer implements Background {
 
     /** Its name. */
     public static final String NAME = "adventurer";
+
+    private static final Map<String, Double> SKILLS = adventurerSkills();
 
     private static final List<Kit> KIT = List.of(
             new Kit(new ItemTemplate("short-sword"), 1.0),
@@ -24,7 +32,20 @@ public final class Adventurer implements Background {
     }
 
     @Override
+    public Map<String, Double> skills() {
+        return SKILLS;
+    }
+
+    @Override
     public List<Kit> kit() {
         return KIT;
+    }
+
+    private static Map<String, Double> adventurerSkills() {
+        Map<String, Double> skills = new LinkedHashMap<>();
+        skills.put("swords", 1.0);
+        skills.put("armour", 0.0);
+        skills.put("shields", 0.0);
+        return Collections.unmodifiableMap(skills);
     }
 }

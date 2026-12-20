@@ -19,13 +19,25 @@ for fan-out, area leases across `world` instances, and services that control NPC
 the same intents API.
 
 ## 2026-12-19: characters are made from a race, a class and a background (#1487)
-- **What.** A user's character is a `player` made from three choices: a race (its body, attributes, hp and fists; the
-  race's name is the `prototype`), a class (`hpPerLevel`, starting skills and skill points, actions) and a background
-  (its kit). One of each so far: human, fighter, adventurer. `Characters` (world-model) is the catalogue, an injected
+- **What.** A user's character is a `player` made from three choices, each shaping it over a different span. The
+  **race** is its body for life: size, mass, speed, hp, attributes and what each level adds to them
+  (`attributeGains`), its unarmed weapon, and modifiers on its class's aptitudes; its name is the `prototype`. The
+  **class** is how it grows: `aptitudes`, the levels one skill point buys in each skill, and `hpPerLevel`. The
+  **background** is only how it starts: its skills and its kit. Every character has the same actions. One of each so
+  far: human, fighter, adventurer. `Characters` (world-model) is the catalogue, an injected
   instance built from `Content`, and makes a character as a den makes a mob: unlogged `Draws.vary`, level set to 1.0,
   the kit drawn and equipped with `Equipment` (moved from world-engine into world-model, so the making can dress the
   character the way the engine does). The player stores `characterClass` and `background` for the character sheet
   (#1488). The arena puts the user's character in the middle instead of the attribute-less spectator, which is gone.
+- **Why aptitudes, and why from the class.** The human chose class-driven roles. WoW's class gates abilities, so found
+  gear outside the role is wasted, which hurts in a roguelike whose loot is random; DCSS's background touches only the
+  start, so it stops mattering after a few floors, and its species' aptitudes carry the run. Here the class carries the
+  run through aptitudes, which bias without locking (a fighter can still become a caster, at about twice the points),
+  and stay soft under the skills' log factor: 20 points at 1.5 reach factor 2.47, at 0.5 1.75. A character's aptitude
+  is its class's times its race's modifier, so a race can lean too (a clawed race at `unarmed`) without a second
+  system. `raise-skill` reads the entity's `aptitudes` (1.0 when absent), and `level-up` its `attributeGains`, so the
+  rules stay the same for mobs and characters; a mob simply has none yet. Abilities unlocked at skill thresholds
+  (any class can reach them, an apt one sooner) are a later idea, not decided.
 - **Why classes, not JSON.** #1487 asked for JSON content, written before content moved into `libs/codex` as classes
   (#1522). Races, classes and backgrounds follow species and items there, found through `Content`, so all content is
   found one way; a class can also say things JSON can't, when a class or background gains rules.

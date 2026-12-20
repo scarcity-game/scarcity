@@ -21,6 +21,29 @@ public final class Skills {
         return Collections.unmodifiableMap(checked);
     }
 
+    /** {@code found} (null: none) as an unmodifiable map in its order, each aptitude a number > 0 under a non-blank name. */
+    static Map<String, Double> checkedAptitudes(Map<String, Double> found) {
+        Map<String, Double> checked = new LinkedHashMap<>();
+        if (found != null) {
+            found.forEach((name, value) -> checked.put(Check.text(name, "aptitudes"),
+                    Check.positive(Check.required(value, "aptitudes." + name), "aptitudes." + name)));
+        }
+        return Collections.unmodifiableMap(checked);
+    }
+
+    /**
+     * The aptitudes of a character of a class with {@code classAptitudes} and a race with {@code raceModifiers}: for
+     * each skill either names, the class's (1.0 if absent) times the race's (1.0 if absent); class skills first, in
+     * order, then the race's others.
+     */
+    public static Map<String, Double> combinedAptitudes(Map<String, Double> classAptitudes,
+            Map<String, Double> raceModifiers) {
+        Map<String, Double> combined = new LinkedHashMap<>(classAptitudes);
+        raceModifiers.forEach((name, modifier) ->
+                combined.merge(name, modifier, (fromClass, fromRace) -> fromClass * fromRace));
+        return combined;
+    }
+
     /**
      * {@code skills} with each level above 0 varied about itself ({@link Draws#vary}, sd {@link Draws#VARIATION},
      * unlogged), one draw each in order; a skill at 0 stays 0 and draws nothing.

@@ -226,7 +226,8 @@ const KIT = ['short-sword', 'buckler', 'leather-cap', 'leather-armour', 'leather
 const playerState = {
   ...{ entityKind: 'player', name: 'alice', characterClass: 'fighter', background: 'adventurer', position: { x: 2, y: 2 } },
   ...{ mass: 71200, radius: 0.28, speed: 1, stepReach: 5, vision: 10, overlap: false, damageable: true, hp: 12, maxHp: 12 },
-  ...{ level: 1, strength: 4.1, dexterity: 3.9, intelligence: 4.0, skills: { swords: 1.0, armour: 0, shields: 0 }, skillPoints: 3 },
+  ...{ level: 1, strength: 4.1, dexterity: 3.9, intelligence: 4.0, attributeGains: { strength: 0.1, dexterity: 0.1, intelligence: 0.1 } },
+  ...{ skills: { swords: 1.0, armour: 0, shields: 0 }, aptitudes: { armour: 1.4, shields: 1.4, swords: 1.3, dodging: 0.9 } },
   ...{ actions: ['step', 'wait', 'strike', 'pick-up', 'drop', 'equip', 'unequip', 'train'], category: 'humanoid', slots: PLAYER_SLOTS },
   ...{ controller: { kind: 'user', sub: USER.id } },
   ...dressedAs('human', KIT),
