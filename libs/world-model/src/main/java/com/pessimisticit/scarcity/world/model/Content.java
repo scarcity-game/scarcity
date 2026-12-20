@@ -1,5 +1,9 @@
 package com.pessimisticit.scarcity.world.model;
 
+import com.pessimisticit.scarcity.world.model.character.Background;
+import com.pessimisticit.scarcity.world.model.character.CharacterClass;
+import com.pessimisticit.scarcity.world.model.character.Characters;
+import com.pessimisticit.scarcity.world.model.character.Race;
 import com.pessimisticit.scarcity.world.model.mob.Species;
 import java.io.IOException;
 import java.io.InputStream;
@@ -10,7 +14,8 @@ import java.util.List;
 import java.util.ServiceLoader;
 
 /**
- * The game's content: every species, every item class and the data files (kits, factions, appearances). The model
+ * The game's content: every species, every item class, the races, classes and backgrounds of characters, and the data
+ * files (kits, factions, appearances). The model
  * never names a piece of it; {@code libs/codex} provides the one implementation, found with
  * {@link ServiceLoader} like the catalogue finds rules by name ({@link #get()}).
  */
@@ -21,6 +26,15 @@ public interface Content {
 
     /** A blank of every item class, made afresh and not checked yet; each prototype once. */
     List<Item> items();
+
+    /** Every race a character may be ({@link Characters}), the default first; each name once. */
+    List<Race> races();
+
+    /** Every class a character may be ({@link Characters}), the default first; each name once. */
+    List<CharacterClass> characterClasses();
+
+    /** Every background a character may have ({@link Characters}), the default first; each name once. */
+    List<Background> backgrounds();
 
     /**
      * The data file {@code path} of this content (from the classpath root: {@code /kits.json}) read as a

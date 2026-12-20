@@ -5,6 +5,7 @@ import com.pessimisticit.scarcity.world.WorldBuildProperties;
 import com.pessimisticit.scarcity.world.WorldSeedProperties;
 import com.pessimisticit.scarcity.world.levels.LevelLog;
 import com.pessimisticit.scarcity.world.levels.LevelProperties;
+import com.pessimisticit.scarcity.world.model.character.Characters;
 import com.pessimisticit.scarcity.world.play.AreaAdvance;
 import com.pessimisticit.scarcity.world.seed.Seeder;
 import java.util.random.RandomGenerator;
@@ -20,6 +21,12 @@ import org.springframework.transaction.support.TransactionTemplate;
 public class GamesConfig {
 
     private static final Logger LOG = LoggerFactory.getLogger(GamesConfig.class);
+
+    /** The races, classes and backgrounds of new characters: the game's content's. */
+    @Bean
+    Characters characters() {
+        return Characters.standard();
+    }
 
     @Bean
     Seeder seeder(ResourceStore store, TransactionTemplate tx, RandomGenerator rng, LevelLog levelLog,

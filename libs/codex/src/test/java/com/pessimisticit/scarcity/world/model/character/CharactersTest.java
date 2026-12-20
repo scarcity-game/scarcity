@@ -1,0 +1,86 @@
+package com.pessimisticit.scarcity.world.model.character;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import com.pessimisticit.scarcity.world.model.Content;
+import com.pessimisticit.scarcity.world.model.Item;
+import com.pessimisticit.scarcity.world.model.Player;
+import java.util.List;
+import java.util.SplittableRandom;
+import org.junit.jupiter.api.Test;
+
+class CharactersTest {
+
+    private static final Characters CHARACTERS = Characters.standard();
+    private static final CharacterChoice HUMAN_FIGHTER = new CharacterChoice("human", "fighter", "adventurer");
+
+    @Test
+    void theDefaultIsAHumanFighterAdventurer() {
+        assertThat(CHARACTERS.defaultChoice()).isEqualTo(HUMAN_FIGHTER);
+    }
+
+    @Test
+    void aNewCharacterIsALevelOneHumanFighterWithItsClassSkills() {
+        Player player = CHARACTERS.make(HUMAN_FIGHTER, "alice", new SplittableRandom(1)).player();
+        assertThat(player.prototype()).isEqualTo("human");
+        assertThat(player.name()).isEqualTo("alice");
+        assertThat(player.characterClass()).isEqualTo("fighter");
+        assertThat(player.background()).isEqualTo("adventurer");
+        assertThat(player.category()).isEqualTo("humanoid");
+        assertThat(player.attributes().level()).isEqualTo(1.0);
+        assertThat(player.damageable()).isTrue();
+        assertThat(player.hp()).isEqualTo(player.maxHp()).isPositive();
+        assertThat(player.skills()).containsOnlyKeys("swords", "armour", "shields");
+        assertThat(player.skillPoints()).isEqualTo(3);
+        assertThat(player.actions()).contains("strike", "equip", "train");
+        assertThat(player.naturalWeapon()).isNotNull();
+        assertThat(player.appearance()).as("its race's, from appearances.json").isNotNull();
+    }
+
+    @Test
+    void anAdventurerWearsAndWieldsItsKit() {
+        Characters.Character character = CHARACTERS.make(HUMAN_FIGHTER, "alice", new SplittableRandom(1));
+        assertThat(character.items()).extracting(Item::prototype)
+                .containsExactly("short-sword", "buckler", "leather-armour", "leather-cap", "leather-boots");
+        assertThat(character.items()).allMatch(Item::equipped).allMatch(item -> item.id().startsWith("item:"));
+        Player player = character.player();
+        assertThat(player.wielding()).as("the short sword, in its main hand").isNotNull();
+        assertThat(player.wielding().weapon().skill()).isEqualTo("swords");
+        assertThat(player.wearing()).hasSize(5);
+        assertThat(player.wornProtection()).isNotNull();
+        assertThat(player.availableActions()).as("the buckler offers its bash").contains("bash");
+    }
+
+    @Test
+    void theSameSeedMakesTheSameCharacterAndAnotherVariesIt() {
+        Characters.Character first = CHARACTERS.make(HUMAN_FIGHTER, "alice", new SplittableRandom(7));
+        Characters.Character again = CHARACTERS.make(HUMAN_FIGHTER, "alice", new SplittableRandom(7));
+        Characters.Character other = CHARACTERS.make(HUMAN_FIGHTER, "alice", new SplittableRandom(8));
+        assertThat(again.player().mass()).isEqualTo(first.player().mass());
+        assertThat(again.player().attributes()).isEqualTo(first.player().attributes());
+        assertThat(again.items()).isEqualTo(first.items());
+        assertThat(other.player().mass()).isNotEqualTo(first.player().mass());
+        assertThat(other.player().attributes().strength()).isNotEqualTo(first.player().attributes().strength());
+    }
+
+    @Test
+    void anUnknownRaceClassOrBackgroundIsRefusedNamingTheKnownOnes() {
+        assertThatThrownBy(() -> CHARACTERS.check(new CharacterChoice("elf", "fighter", "adventurer")))
+                .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("race").hasMessageContaining("human");
+        assertThatThrownBy(() -> CHARACTERS.make(new CharacterChoice("human", "wizard", "adventurer"), "alice",
+                new SplittableRandom(1)))
+                .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("characterClass")
+                .hasMessageContaining("fighter");
+        assertThatThrownBy(() -> CHARACTERS.check(new CharacterChoice("human", "fighter", "noble")))
+                .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("background");
+    }
+
+    @Test
+    void aCatalogueNamingOneTwiceIsRefused() {
+        Content content = Content.get();
+        Race human = content.races().getFirst();
+        assertThatThrownBy(() -> new Characters(List.of(human, human), content.characterClasses(), content.backgrounds()))
+                .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("listed twice");
+    }
+}

@@ -18,6 +18,8 @@ import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Prototypes;
 import com.pessimisticit.scarcity.world.model.ResourceKind;
 import com.pessimisticit.scarcity.world.model.Turn;
+import com.pessimisticit.scarcity.world.model.character.CharacterChoice;
+import com.pessimisticit.scarcity.world.model.character.Characters;
 import com.pessimisticit.scarcity.world.model.rules.Spawn;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -33,10 +35,10 @@ import java.util.random.RandomGenerator;
  * regular polygon of {@link #SIDES} sides all floor but the ring of cells on its edge, which are its
  * bedrock walls ({@link ArenaRoom}), a den per
  * {@link DenCount} placed apart at drawn spots, each spawning its prototype's mobs for
- * {@code brawler}, and the user who made it as a spectator, a {@code player} who steps, waits and picks up,
- * drops and equips items, in the middle, with a rack of gear to try beside them ({@link ArenaRack}). The game's own
- * faction relations make each chosen faction hostile to the others and not
- * to {@code player}, so the mobs fight each other and leave the spectator alone. Every resource
+ * {@code brawler}, and the user who made it as a character of their choice ({@link Characters}), a {@code player}
+ * in the middle with its starting gear, with a rack of more gear to try beside them ({@link ArenaRack}). The game's
+ * own faction relations make each chosen faction hostile to the others and not
+ * to {@code player}, so the mobs fight each other and leave the player alone unless it strikes them. Every resource
  * has a new id, drawn from the same source.
  */
 public final class ArenaGame {
@@ -71,7 +73,7 @@ public final class ArenaGame {
     /** At most this many dens of one prototype. */
     public static final int MAX_DENS_PER_MOB = 4;
 
-    /** A den's centre keeps this far from the walls, and this far from another den's and the spectator's. */
+    /** A den's centre keeps this far from the walls, and this far from another den's and the player's. */
     public static final double DEN_MARGIN = 1.5;
     public static final double DEN_SPACING = 4.0;
 
@@ -84,9 +86,6 @@ public final class ArenaGame {
 
     /** Who plays the mobs. */
     public static final Controller BRAWLER = new Controller.Service("brawler");
-
-    /** The spectator's prototype ({@code seed/spectator.json}). */
-    public static final String SPECTATOR = "spectator";
 
     private ArenaGame() {
     }
@@ -105,8 +104,17 @@ public final class ArenaGame {
         }
     }
 
-    /** The profile's options: the dens, at least one, each prototype once. */
-    public record Options(@JsonProperty(required = true) List<DenCount> dens) {
+    /**
+     * The profile's options: the dens, at least one, each prototype once, and the user's {@code character}; null:
+     * the default one ({@link Characters#defaultChoice}).
+     */
+    public record Options(@JsonProperty(required = true) List<DenCount> dens, CharacterChoice character) {
+
+        /** These dens, and the default character. */
+        public Options(List<DenCount> dens) {
+            this(dens, null);
+        }
+
         public Options {
             Check.required(dens, "dens");
             if (dens.isEmpty()) {
@@ -127,8 +135,8 @@ public final class ArenaGame {
      * A made arena: its resources, each with its id, the room's {@code cells}, and how it was made for the
      * area's first log entry: {@code generation} ({@code {profile, options, room, tessellation, generator}}).
      */
-    public record Arena(Game game, Area area, Entity spectator, List<Entity> dens, List<Entity> walls,
-            List<Cell> cells, ArenaRack rack, Map<String, Object> generation) {
+    public record Arena(Game game, Area area, Characters.Character character, List<Entity> dens,
+            List<Entity> walls, List<Cell> cells, ArenaRack rack, Map<String, Object> generation) {
         public Arena {
             dens = List.copyOf(dens);
             walls = List.copyOf(walls);
@@ -136,7 +144,7 @@ public final class ArenaGame {
         }
     }
 
-    /** The arena's creature set: the prototypes of the {@code options}' dens (the spectator is smaller than the least cell allows). */
+    /** The arena's creature set: the prototypes of the {@code options}' dens (a human player is smaller than the least cell allows). */
     public static CreatureSet creatures(Options options) {
         return CreatureSet.of(options.dens().stream().map(DenCount::prototype).toList());
     }
@@ -150,28 +158,30 @@ public final class ArenaGame {
     }
 
     /**
-     * An arena with {@code options}, made and watched by {@code owner}. {@code rng} draws the room's
-     * cells (the hexagons' origin, and the cells' ids), the game's seed ({@code build} the server's git sha),
-     * the dens' spots (every spot tried), the other ids, and last the rack's ({@link ArenaRack#make}).
+     * An arena with {@code options}, made by {@code owner}, who plays a character of {@code characters} named for
+     * their username. {@code rng} draws the room's cells (the hexagons' origin, and the cells' ids), the dens' spots
+     * (every spot tried), the player's id and then the character ({@link Characters#make}), the game's seed
+     * ({@code build} the server's git sha), the other ids, and last the rack's ({@link ArenaRack#make}).
      *
      * @throws IllegalStateException if a den finds no spot in {@link #DEN_ATTEMPTS}
+     * @throws IllegalArgumentException if the options' character names a race, class or background there isn't
      */
-    public static Arena make(Options options, Owner owner, RandomGenerator rng, String build) {
-        Controller watcher = new Controller.User(owner.sub());
+    public static Arena make(Options options, Owner owner, Characters characters, RandomGenerator rng, String build) {
+        Controller user = new Controller.User(owner.sub());
+        CharacterChoice choice = options.character() == null ? characters.defaultChoice() : options.character();
         CreatureSet creatures = creatures(options);
         ArenaRoom room = ArenaRoom.make(creatures, rng);
         Chance chance = new Chance(rng);
-        Position middle = MIDDLE;
         List<Entity> dens = dens(options, denReach(creatures.cellSide()), chance, rng);
-        String spectatorId = Ids.newId(ResourceKind.ENTITY, rng);
-        Entity spectator = TestArea.load(SPECTATOR).withPosition(middle).withController(watcher).withId(spectatorId);
+        String playerId = Ids.newId(ResourceKind.ENTITY, rng);
+        Characters.Character character = characters.make(choice, owner.username(), rng).placed(playerId, MIDDLE, user);
         Game game = new Game("Arena", GameSeed.draw(rng, build)).withFactions(factions(options)).withOwner(owner);
-        Area area = new Area("Arena", 0.0, 0, new Turn(spectatorId, watcher, 0.0), List.of());
+        Area area = new Area("Arena", 0.0, 0, new Turn(playerId, user, 0.0), List.of());
         List<Entity> walls = room.walls().stream().map(wall -> wall.<Entity>withId(Ids.newId(ResourceKind.ENTITY, rng)))
                 .toList();
         return new Arena(game.withId(Ids.newId(ResourceKind.GAME, rng)),
-                area.withId(Ids.newId(ResourceKind.AREA, rng)), spectator, dens, walls, room.cells(),
-                ArenaRack.make(rng), generation(options, creatures));
+                area.withId(Ids.newId(ResourceKind.AREA, rng)), character, dens, walls, room.cells(),
+                ArenaRack.make(rng), generation(options, choice, creatures));
     }
 
     /**
@@ -225,7 +235,7 @@ public final class ArenaGame {
         throw new IllegalStateException("den " + index + ": no spot in " + DEN_ATTEMPTS + " tries");
     }
 
-    private static Map<String, Object> generation(Options options, CreatureSet creatures) {
+    private static Map<String, Object> generation(Options options, CharacterChoice choice, CreatureSet creatures) {
         Map<String, Object> room = new LinkedHashMap<>();
         room.put("shape", "regular");
         room.put("sides", SIDES);
@@ -234,7 +244,10 @@ public final class ArenaGame {
         room.put("cellSide", creatures.cellSide());
         Map<String, Object> generation = new LinkedHashMap<>();
         generation.put("profile", PROFILE);
-        generation.put("options", Map.of("dens", options.dens()));
+        Map<String, Object> made = new LinkedHashMap<>();
+        made.put("dens", options.dens());
+        made.put("character", choice);
+        generation.put("options", made);
         generation.put("room", room);
         ArenaRoom.describe(generation, creatures);
         return generation;

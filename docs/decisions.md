@@ -18,6 +18,21 @@ idle), interest management and fog of war, deltas in patches, Redis Streams
 for fan-out, area leases across `world` instances, and services that control NPCs at different levels of intelligence through
 the same intents API.
 
+## 2026-12-19: characters are made from a race, a class and a background (#1487)
+- **What.** A user's character is a `player` made from three choices: a race (its body, attributes, hp and fists; the
+  race's name is the `prototype`), a class (`hpPerLevel`, starting skills and skill points, actions) and a background
+  (its kit). One of each so far: human, fighter, adventurer. `Characters` (world-model) is the catalogue, an injected
+  instance built from `Content`, and makes a character as a den makes a mob: unlogged `Draws.vary`, level set to 1.0,
+  the kit drawn and equipped with `Equipment` (moved from world-engine into world-model, so the making can dress the
+  character the way the engine does). The player stores `characterClass` and `background` for the character sheet
+  (#1488). The arena puts the user's character in the middle instead of the attribute-less spectator, which is gone.
+- **Why classes, not JSON.** #1487 asked for JSON content, written before content moved into `libs/codex` as classes
+  (#1522). Races, classes and backgrounds follow species and items there, found through `Content`, so all content is
+  found one way; a class can also say things JSON can't, when a class or background gains rules.
+- **Why the arena keeps its relations.** The arena's factions stay hostile to each other and not to `player`, so mobs
+  leave the user's fighter alone; a mob it strikes may strike back. The user chose this over making the arena a fight
+  to the death, which the descent game (#1508) will be.
+
 ## 2026-12-18: gear for hands, legs and feet, and a mark for item quality (#1506)
 - **What.** Gloves, gauntlets, leggings, chausses, greaves and boots are drawn: new overlays that hang on new anchors
   (`leg.*` turned along the shin, `foot.*` upright) of the four categories that wear them (humanoid, smallfolk, giant,

@@ -219,12 +219,20 @@ export const dive = {
 export const diveCells = diveWalls.map((w) => w.cell);
 export { diveEntities };
 
-// An arena (#482, #518): the spectator, as `seed/spectator.json` makes it, is a `player` the signed-in user controls, and a mouse. In one area it is the
-// spectator's turn, in the other the mouse's.
-const SPECTATOR_SLOTS = ['hand.main', 'hand.off', 'head', 'neck', 'body', 'cloak', 'bracelet', 'ring', 'boots'];
-const spectatorState = { entityKind: 'player', prototype: 'spectator', name: 'spectator', position: { x: 2, y: 2 }, mass: 70000, radius: 0.3, speed: 1, stepReach: 5, vision: 10, overlap: true, damageable: false, actions: ['step', 'wait', 'pick-up', 'drop', 'equip', 'unequip'], category: 'humanoid', slots: SPECTATOR_SLOTS, controller: { kind: 'user', sub: USER.id } };
+// An arena (#482, #518, #1487): the user's character, a human fighter adventurer as character generation makes it, is a `player` the signed-in user
+// controls, wearing its kit, and a mouse. In one area it is the player's turn, in the other the mouse's.
+const PLAYER_SLOTS = ['hand.main', 'hand.off', 'head', 'neck', 'body', 'cloak', 'bracelet', 'ring', 'boots'];
+const KIT = ['short-sword', 'buckler', 'leather-cap', 'leather-armour', 'leather-boots'];
+const playerState = {
+  ...{ entityKind: 'player', name: 'alice', characterClass: 'fighter', background: 'adventurer', position: { x: 2, y: 2 } },
+  ...{ mass: 71200, radius: 0.28, speed: 1, stepReach: 5, vision: 10, overlap: false, damageable: true, hp: 12, maxHp: 12 },
+  ...{ level: 1, strength: 4.1, dexterity: 3.9, intelligence: 4.0, skills: { swords: 1.0, armour: 0, shields: 0 }, skillPoints: 3 },
+  ...{ actions: ['step', 'wait', 'strike', 'pick-up', 'drop', 'equip', 'unequip', 'train'], category: 'humanoid', slots: PLAYER_SLOTS },
+  ...{ controller: { kind: 'user', sub: USER.id } },
+  ...dressedAs('human', KIT),
+};
 const arenaMouse = { ...mouseState, position: { x: 6, y: 5 }, controller: { kind: 'service', principal: 'microbe' } };
-// Items (#520): the spectator carries a short sword (wielded) and a leather cap; a stash 0.8 m east holds a buckler and an amulet.
+// Items (#520, #1487): the player wears its kit (the short sword wielded); a stash 0.8 m east holds a cloak and an amulet from the rack.
 type FixtureItem = { id: string } & Record<string, unknown>;
 function item(id: string, name: string, state: Record<string, unknown>): FixtureItem {
   return { id, resourceKind: 'item', version: 1, children: [], prototype: name.replace(' ', '-'), name, measure: 'unique', ...state };
@@ -238,13 +246,19 @@ function arenaItems(serial: number): ArenaItems {
     return `item:00000000-0000-4000-8000-00000000${serial}0${index}`;
   }
   return {
-    carried: [item(itemId(1), 'short sword', { mass: 1200, slots: ['hand.main'], equipped: true }), item(itemId(2), 'leather cap', { mass: 300, slots: ['head'] })],
-    stashed: [item(itemId(3), 'buckler', { mass: 1500, slots: ['hand.off'] }), item(itemId(4), 'amulet', { mass: 50, slots: ['neck'] })],
+    carried: [
+      item(itemId(1), 'short sword', { mass: 1200, slots: ['hand.main'], equipped: true }),
+      item(itemId(2), 'buckler', { mass: 1500, slots: ['hand.off'], equipped: true }),
+      item(itemId(5), 'leather cap', { mass: 300, slots: ['head'], equipped: true }),
+      item(itemId(6), 'leather armour', { mass: 6000, slots: ['body'], equipped: true }),
+      item(itemId(7), 'leather boots', { mass: 900, slots: ['boots'], equipped: true }),
+    ],
+    stashed: [item(itemId(3), 'cloak', { mass: 1100, slots: ['cloak'] }), item(itemId(4), 'amulet', { mass: 50, slots: ['neck'] })],
   };
 }
 function arenaEntities(ids: [string, string], stashId: string, held: ArenaItems) {
   return [
-    entity(ids[0], { ...spectatorState, version: 5, children: held.carried.map((carried) => carried.id) }),
+    entity(ids[0], { ...playerState, version: 5, children: held.carried.map((carried) => carried.id) }),
     entity(ids[1], arenaMouse),
     entity(stashId, { entityKind: 'npc', prototype: 'stash', name: 'stash', position: { x: 2.8, y: 2 }, radius: 0.2, children: held.stashed.map((stashed) => stashed.id) }),
   ];

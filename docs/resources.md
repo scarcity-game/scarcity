@@ -98,6 +98,31 @@ mouse's prototype: level 1.0, strength 0.5, dexterity 4.0, intelligence 1.0,
 faction `vermin`. A mouse stored before these keys existed has none of them
 and reads as before.
 
+### Characters
+A user's **character** (#1487) is a `player` made from three choices, each one
+class in `libs/codex`, listed by the game's content (`Content.races()`,
+`characterClasses()`, `backgrounds()`) and looked up by name through
+`Characters`, an injected catalogue. One of each so far:
+
+| choice | key on the player | the one there is |
+|---|---|---|
+| **race**: its body and what it is born with | its `prototype` (its appearance is the prototype's, `appearances.json`) | `human`: category `humanoid`, mass 70 kg, speed 1.0, vision 10 m, radius 0.28 m, hp 12, attributes level 1.0, strength 4.0, dexterity 4.0, intelligence 4.0, bones, red blood, fists (`unarmed`, damage 1.5 bludgeoning, reach 0.25 m, strike time 1 s) |
+| **class**: how it grows and what it knows | `characterClass` | `fighter`: `hpPerLevel` 2.0, skills `swords` 1.0, `armour` 0, `shields` 0, `skillPoints` 3, actions `step`, `wait`, `strike`, `pick-up`, `drop`, `equip`, `unequip`, `train` |
+| **background**: what it brings | `background` | `adventurer`: a short sword, a buckler, leather armour, a leather cap and leather boots, each `p` 1 |
+
+A character is made as a den makes a mob, every draw unlogged
+(`Draws.vary`, sd 5%), in this order: its mass, speed and radius; its
+attributes (`Attributes.vary`, then `level` set to 1.0: every character starts
+at level 1); its natural weapon; its class's `hpPerLevel`; its class's skills
+above 0; then its background's kit (`Kit.draw`, each item's id after it). Its
+`hp` and `maxHp` are its race's; it is `damageable` and doesn't `overlap`. Its
+kit is equipped as a mob's is (a piece is worn when its slots are free) and is
+its children; `wearing`, `wielding` and `wornProtection` follow from it
+("Equipment"). Its `name` is the user's username. The race, class and
+background values are first cuts until the combat simulation tunes them
+(#1518). A `player` made otherwise (the seeded test area's) has no
+`characterClass` or `background`.
+
 A mob made by a den (`action-types.md`, `spawn`) has a **`spawner`** key: the
 id of the den (`entity:…`), optional, absent on every other entity. The den
 counts the entities in its area with its id as `spawner` to hold its `cap`.
@@ -130,7 +155,7 @@ The standard relations are `libs/codex`'s `factions.json`:
 
 A game may set its own in `factions` ("Games", below); without one it plays
 by the standard relations. An arena (#455) makes its fighting factions
-hostile to each other and not to `player`, so its spectator is left alone.
+hostile to each other and not to `player`, so its player is left alone until it strikes.
 world sends the relations of the area's game with each intelligence turn
 (`actions.md`, "Intelligence services").
 
@@ -403,7 +428,7 @@ token a **401**) makes a game from a **profile**, with new ids throughout
 The caller is the game's `owner` ("Game status"). It answers **201** with
 `Location: /api/world/resources/<game id>` and
 `{"game": "game:…", "area": "area:…", "entity": "entity:…"}`, `entity` being the
-caller's own in the area (the arena's spectator), or the one the game is about
+caller's own in the area (the arena's player), or the one the game is about
 (the dive's diver, the orbiter game's orbiter). An unknown profile, options that don't fit it, an
 unknown key or a body that isn't JSON is a **400** `{"error"}`, and nothing is
 written. `GET /api/world/games/profiles` lists the profiles and what their
@@ -414,7 +439,9 @@ options may be, so a client doesn't hard-code them:
   "mobs": [{"prototype": "goblin", "name": "goblin", "faction": "goblin"},
            {"prototype": "wild-dog", "name": "wild dog", "faction": "beast"},
            {"prototype": "cave-spider", "name": "cave spider", "faction": "swarm"}, "…"],
-  "maxDensPerMob": 4}},
+  "maxDensPerMob": 4,
+  "character": {"races": ["human"], "characterClasses": ["fighter"], "backgrounds": ["adventurer"],
+                "defaultChoice": {"race": "human", "characterClass": "fighter", "background": "adventurer"}}}},
   {"name": "dive", "options": {}},
   {"name": "orbiter", "options": {}}]}
 ```
@@ -458,15 +485,16 @@ its prototype (cap 3, wait a gaussian of mean 15 s, sd 5 s, truncated to
 circle two cells and 1.5 m inside the outline's inradius (`den[i].x`, `den[i].y`, every spot tried),
 until it is in that circle and 4 m from every other den and from the
 middle. The user who made it is in the
-middle as a **spectator**: a `player` (prototype `spectator`, category `humanoid`) that doesn't
-fight (`actions: ["step", "wait", "pick-up", "drop", "equip", "unequip", "train"]`, not `damageable`, `overlap`), up from time 0, so
-time moves when they act (`actions.md`, "Turns"). 1.5 m east of them lies a **rack**: a stash of one of
+middle as their **character** ("Characters"), of the race, class and background `options.character` names
+(`{"race", "characterClass", "background"}`; absent: the profile's `defaultChoice`; one that names none there is is a
+**400**), wearing its kit, up from time 0, so time moves when they act (`actions.md`, "Turns"). Its id is drawn
+after the dens' spots and its draws follow; the log's `generation.options.character` is the choice made. 1.5 m
+east of them lies a **rack**: a stash of one of
 each sample item to try on (short sword, buckler, leather cap, leather armour, cloak, leather boots, copper
 ring, copper bracelet, amulet), each item's mass drawn about its prototype's (`Draws.vary`) after every
-other draw of the arena, then its id, then the stash's ("Equipment", below). Since it `overlap`s, its
-steps go through the mobs and never block them. The game's `factions`
+other draw of the arena, then its id, then the stash's ("Equipment", below). The game's `factions`
 make each chosen faction hostile to the other chosen ones and none to
-`player`, so the mobs fight each other and leave the spectator alone. The
+`player`, so the mobs fight each other and leave the player alone; one it strikes may strike back ("Factions"). The
 game's `seed` is drawn as a dive game's is. The area's log begins with a
 `snapshot` whose `generation` is `{"profile", "options", "room": {"shape":
 "regular", "sides", "radius", "middle"}}` and whose `draws` are the dens' spots (`log.md`).

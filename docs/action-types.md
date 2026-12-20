@@ -107,7 +107,7 @@ truncated, `{"dist":"uniform","min":0.0,"max":6.283185307179586,"value":1.9}` (i
 
 ### Action types
 The catalogue is kept to what the test area needs. A controller can choose
-`step`, `wait`, `throw` and `traverse` (and `strike`, below), and `pick-up`, `drop`, `equip`, `unequip` and `train` (the arena's spectator has them). `decay`, `age` and `arrive` are started by effects or by the engine (a placeholder's behaviour). Nothing in the test area decays since stashes (2026-11-24); `decay` stays in the catalogue.
+`step`, `wait`, `throw` and `traverse` (and `strike`, below), and `pick-up`, `drop`, `equip`, `unequip` and `train` (a fighter has them, `resources.md`, "Characters"). `decay`, `age` and `arrive` are started by effects or by the engine (a placeholder's behaviour). Nothing in the test area decays since stashes (2026-11-24); `decay` stays in the catalogue.
 
 | type | timing | duration | what it does |
 |---|---|---|---|

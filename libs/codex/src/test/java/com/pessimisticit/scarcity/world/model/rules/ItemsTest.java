@@ -59,7 +59,7 @@ class ItemsTest {
         return new Actor(id, ctx.peek(id), ctx);
     }
 
-    /** {@code creature} able to carry and wear things, as the spectator is. */
+    /** {@code creature} able to carry and wear things, as a player is. */
     private static Entity handy(Entity creature) {
         return creature.withActions(List.of("step", "wait", "traverse", "pick-up", "drop", "equip", "unequip"));
     }

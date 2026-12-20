@@ -1,24 +1,21 @@
-package com.pessimisticit.scarcity.world.engine;
+package com.pessimisticit.scarcity.world.model;
 
-import com.pessimisticit.scarcity.world.model.Creature;
-import com.pessimisticit.scarcity.world.model.Item;
-import com.pessimisticit.scarcity.world.model.Protection;
-import com.pessimisticit.scarcity.world.model.Quality;
-import com.pessimisticit.scarcity.world.model.Slot;
-import com.pessimisticit.scarcity.world.model.Wielding;
 import com.pessimisticit.scarcity.world.model.item.Equippable;
 import com.pessimisticit.scarcity.world.model.item.Weapon;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 
-/** What a creature's items derive for it (docs/resources.md): {@code wearing}, {@code wielding}, {@code wornProtection}. */
-final class Equipment {
+/**
+ * What a creature's items derive for it (docs/resources.md): {@code wearing}, {@code wielding}, {@code wornProtection}.
+ * The engine refreshes it after every change to what a creature holds; a character is made with it.
+ */
+public final class Equipment {
 
     private final Creature creature;
     private final List<Item> held;
 
-    Equipment(Creature creature, List<Item> held) {
+    public Equipment(Creature creature, List<Item> held) {
         this.creature = creature;
         this.held = held;
     }
@@ -28,7 +25,7 @@ final class Equipment {
      * (the weapon of its equipped main-hand item) and {@code wornProtection} (the sum of its equipped items'
      * {@link Equippable#protection}) from the items it holds; the same object when none changed.
      */
-    Creature refreshed() {
+    public Creature refreshed() {
         List<Equippable> equipped = held.stream()
                 .filter(Item::equipped)
                 .map(Equippable.class::cast)

@@ -21,6 +21,8 @@ import com.pessimisticit.scarcity.world.model.Prototypes;
 import com.pessimisticit.scarcity.world.model.Stash;
 import com.pessimisticit.scarcity.world.model.WorldJson;
 import com.pessimisticit.scarcity.world.model.WorldJsonException;
+import com.pessimisticit.scarcity.world.model.character.CharacterChoice;
+import com.pessimisticit.scarcity.world.model.character.Characters;
 import com.pessimisticit.scarcity.world.model.rules.Spawn;
 import java.util.ArrayList;
 import java.util.List;
@@ -40,7 +42,8 @@ class ArenaGameTest {
 
     private static ArenaGame.Arena make(long seed) {
         return ArenaGame.make(options("{\"dens\":[{\"prototype\":\"goblin\",\"count\":2},"
-                + "{\"prototype\":\"wild-dog\",\"count\":1}]}"), OWNER, new SplittableRandom(seed), "abc123");
+                + "{\"prototype\":\"wild-dog\",\"count\":1}]}"), OWNER, Characters.standard(), new SplittableRandom(seed),
+                "abc123");
     }
 
     @Test
@@ -60,7 +63,7 @@ class ArenaGameTest {
     }
 
     @Test
-    void theSpectatorCanTryOnTheRackBesideThem() {
+    void thePlayerCanTryOnTheRackBesideThem() {
         ArenaGame.Arena arena = make(1);
         Entity stash = arena.rack().stash();
         assertThat(stash).isInstanceOf(Stash.class);
@@ -69,8 +72,8 @@ class ArenaGameTest {
         double total = arena.rack().items().stream().mapToDouble(Item::mass).sum();
         assertThat(stash.mass()).isEqualTo(total);
         assertThat(stash.radius()).isEqualTo(Stash.radiusFor(total));
-        Creature spectator = (Creature) arena.spectator();
-        assertThat(arena.rack().items()).allMatch(item -> spectator.fits(item.slots()));
+        Creature player = arena.character().player();
+        assertThat(arena.rack().items()).allMatch(item -> player.fits(item.slots()));
         assertThat(make(1).rack()).as("the same seed makes the same rack").isEqualTo(arena.rack());
     }
 
@@ -114,7 +117,7 @@ class ArenaGameTest {
         double dragon = Prototypes.get("ancient-dragon").radius();
         assertThat(cellSide).isEqualTo(WorldGen.cellSize(dragon * (1 + 3 * Draws.VARIATION)));
         assertThat(2 * dragon * (1 + 3 * Draws.VARIATION)).isLessThanOrEqualTo(cellSide * WorldGen.FILL + 1e-12);
-        ArenaGame.Arena arena = ArenaGame.make(options, OWNER, new SplittableRandom(1), "abc123");
+        ArenaGame.Arena arena = ArenaGame.make(options, OWNER, Characters.standard(), new SplittableRandom(1), "abc123");
         assertThat(((Map<?, ?>) arena.generation().get("room")).get("cellSide")).isEqualTo(cellSide);
         assertThat(ArenaGame.denReach(cellSide)).isPositive();
     }
@@ -140,12 +143,13 @@ class ArenaGameTest {
     }
 
     @Test
-    void everyDenAndTheSpectatorStandOnFloorClearOfTheWalls() {
+    void everyDenAndThePlayerStandOnFloorClearOfTheWalls() {
         for (long seed = 0; seed < 5; seed++) {
             ArenaGame.Arena arena = ArenaGame.make(options("{\"dens\":[{\"prototype\":\"goblin\",\"count\":4},"
-                    + "{\"prototype\":\"wild-dog\",\"count\":4}]}"), OWNER, new SplittableRandom(seed), "abc123");
+                    + "{\"prototype\":\"wild-dog\",\"count\":4}]}"), OWNER, Characters.standard(),
+                    new SplittableRandom(seed), "abc123");
             List<Cell> wallCells = arena.cells().stream().filter(cell -> cell.kind() == Cell.Kind.WALL).toList();
-            for (Entity e : Stream.concat(Stream.of(arena.spectator()), arena.dens().stream()).toList()) {
+            for (Entity e : Stream.concat(Stream.<Entity>of(arena.character().player()), arena.dens().stream()).toList()) {
                 Position position = e.position();
                 assertThat(wallCells).as("seed %d", seed).allMatch(cell -> cell.polygon().stream()
                         .allMatch(vertex -> Math.hypot(vertex.x() - position.x(), vertex.y() - position.y()) >= ArenaGame.DEN_MARGIN));
@@ -154,18 +158,22 @@ class ArenaGameTest {
     }
 
     @Test
-    void theSpectatorIsAPlayerWhoStepsWaitsAndHandlesItemsAndIsUp() {
+    void theUserPlaysTheDefaultCharacterInTheMiddleAndIsUp() {
         ArenaGame.Arena arena = make(1);
-        Entity spectator = arena.spectator();
-        assertThat(spectator).isInstanceOf(Player.class);
-        assertThat(spectator.controller()).isEqualTo(new Controller.User(SUB));
-        assertThat(spectator.actions()).containsExactly("step", "wait", "pick-up", "drop", "equip", "unequip", "train");
-        assertThat(spectator.stepReach()).isEqualTo(5.0);
-        assertThat(spectator.vision()).isEqualTo(10.0);
-        assertThat(spectator.damageable()).isFalse();
-        assertThat(spectator.overlap()).isTrue();
-        assertThat(arena.area().activeEntity().entity()).isEqualTo(spectator.id());
+        Player player = arena.character().player();
+        assertThat(player.prototype()).isEqualTo("human");
+        assertThat(player.characterClass()).isEqualTo("fighter");
+        assertThat(player.background()).isEqualTo("adventurer");
+        assertThat(player.name()).isEqualTo(OWNER.username());
+        assertThat(player.controller()).isEqualTo(new Controller.User(SUB));
+        assertThat(player.position()).isEqualTo(ArenaGame.MIDDLE);
+        assertThat(player.damageable()).isTrue();
+        assertThat(player.overlap()).isFalse();
+        assertThat(arena.character().items()).isNotEmpty().allMatch(item -> item.id().startsWith("item:"));
+        assertThat(arena.area().activeEntity().entity()).isEqualTo(player.id());
         assertThat(arena.area().pending()).isEmpty();
+        assertThat(arena.generation()).extracting("options").extracting("character")
+                .isEqualTo(new CharacterChoice("human", "fighter", "adventurer"));
     }
 
     @Test
@@ -188,7 +196,8 @@ class ArenaGameTest {
         ArenaGame.Arena secondArena = make(2);
         assertThat(firstArena.game().id()).startsWith("game:").isNotEqualTo(secondArena.game().id()).isNotEqualTo(WorldIds.GAME);
         assertThat(firstArena.area().id()).startsWith("area:").isNotEqualTo(secondArena.area().id());
-        List<String> ids = Stream.of(List.of(firstArena.spectator()), firstArena.dens(), firstArena.walls()).flatMap(List::stream)
+        List<String> ids = Stream.of(List.<Entity>of(firstArena.character().player()), firstArena.dens(), firstArena.walls())
+                .flatMap(List::stream)
                 .map(Entity::id).toList();
         assertThat(ids).hasSize(1 + 3 + firstArena.walls().size()).doesNotHaveDuplicates().allMatch(id -> id.startsWith("entity:"));
         assertThat(firstArena.game().seed().build()).isEqualTo("abc123");

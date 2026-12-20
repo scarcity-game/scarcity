@@ -26,8 +26,8 @@ import org.springframework.test.context.DynamicPropertySource;
 import tools.jackson.databind.JsonNode;
 
 /**
- * An arena's mobs, made by their dens while the spectator waits, take their turns inside the
- * spectator's advance (docs/actions.md, "Intelligence services"): a mob the advance made is asked
+ * An arena's mobs, made by their dens while the player waits, take their turns inside the
+ * player's advance (docs/actions.md, "Intelligence services"): a mob the advance made is asked
  * about with its id and first version, so the wait is one advance, not one per spawn.
  * {@code brawler} is a stub that always waits a second.
  */
@@ -74,15 +74,15 @@ static void intelligence(DynamicPropertyRegistry registry) {
     void theMobsTheDensMakeTakeTheirTurnsInTheSpectatorsAdvance() throws Exception {
         JsonNode made = json(postGame(ARENA, TestSupport.userToken(SUB)));
         String areaId = made.path("area").asText();
-        String spectator = made.path("entity").asText();
+        String player = made.path("entity").asText();
 
-        HttpResponse<String> response = postIntent(waitIntent(spectator, 60.0), TestSupport.userToken(SUB));
+        HttpResponse<String> response = postIntent(waitIntent(player, 60.0), TestSupport.userToken(SUB));
         assertThat(response.statusCode()).as(response.body()).isEqualTo(200);
 
-        // The advance ran to the spectator's next turn, with no mob's turn left for the dispatcher.
+        // The advance ran to the player's next turn, with no mob's turn left for the dispatcher.
         Area area = (Area) resource(areaId);
         assertThat(area.time()).isEqualTo(60.0);
-        assertThat(area.activeEntity().entity()).isEqualTo(spectator);
+        assertThat(area.activeEntity().entity()).isEqualTo(player);
         assertThat(jdbc.queryForObject("SELECT count(*) FROM turn_outbox", Long.class)).isZero();
 
         List<Entity> mobs = children(areaId).stream().filter(entity -> entity.spawner() != null).toList();
@@ -93,7 +93,7 @@ static void intelligence(DynamicPropertyRegistry registry) {
                 .map(node -> node.path("self").path("id").asText())
                 .collect(Collectors.toSet());
         assertThat(askedAtFirst).containsAll(mobs.stream().map(Entity::id).toList());
-        // Every intent, the spectator's and the mobs', is in one advance.
+        // Every intent, the player's and the mobs', is in one advance.
         assertThat(jdbc.queryForObject("SELECT count(DISTINCT body->>'advance') FROM area_log "
                 + "WHERE area_id = ? AND kind = 'intent'", Long.class, areaId)).isEqualTo(1L);
     }
