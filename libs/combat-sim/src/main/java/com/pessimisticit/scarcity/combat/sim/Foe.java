@@ -6,6 +6,7 @@ import com.pessimisticit.scarcity.world.model.Controller;
 import com.pessimisticit.scarcity.world.model.Creature;
 import com.pessimisticit.scarcity.world.model.Draws;
 import com.pessimisticit.scarcity.world.model.Entity;
+import com.pessimisticit.scarcity.world.model.Growth;
 import com.pessimisticit.scarcity.world.model.Prototypes;
 import com.pessimisticit.scarcity.world.model.Skills;
 import com.pessimisticit.scarcity.world.model.mob.Mobs;
@@ -45,7 +46,8 @@ record Foe(String species) implements Combatant {
 
     /**
      * As {@code spawn-make} makes a mob: radius, mass, attributes, natural weapon, natural armour and skills (each
-     * above 0) drawn around the species' ({@link Draws#vary}, unlogged), its hp the species' as it is; then its kit
+     * above 0) drawn around the species' ({@link Draws#vary}, unlogged), its hp the species' times its toughness
+     * factor ({@link Growth#toughenedAtMaking}); then its kit
      * ({@link Kit#draw}), equipped where it fits. It has no blood (a bleed would only add stains) and only
      * {@code strike} to do. Its speed and hp per level are not drawn: they play no part in a fight.
      */
@@ -56,7 +58,8 @@ record Foe(String species) implements Combatant {
         entity = entity.withAttributes(base.attributes().vary(rng));
         Creature drawn = ((Creature) entity).withNaturalWeaponVaried(rng).withNaturalProtectionVaried(rng)
                 .withBloodColor(null);
-        entity = drawn.withSkills(Skills.varied(drawn.skills(), rng)).withActions(List.of(Strike.NAME))
+        entity = new Growth(drawn.withSkills(Skills.varied(drawn.skills(), rng))).toughenedAtMaking()
+                .withActions(List.of(Strike.NAME))
                 .withBehaviour(null).withController(controller).<Entity>withId(id).withVersion(1);
         Creature creature = (Creature) entity;
         Gear gear = Gear.of(Kit.draw(rng, creature), firstItem);

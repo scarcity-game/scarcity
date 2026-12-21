@@ -1,49 +1,56 @@
 {
   "creatures": ["giant-rat", "jackal", "goblin", "zombie", "wolf", "goblin-warrior", "skeleton-warrior", "ogre",
     "orc-warrior", "bandit-captain", "cave-drake", "troll"],
-  "fighter": {"base": "goblin", "name": "human fighter", "strength": 3.0, "dexterity": 5.0, "intelligence": 3.0,
-    "maxHp": 14.0, "hpPerLevel": 4.5, "radius": 0.25, "mass": 70000.0},
+  "character": {"race": "human", "characterClass": "fighter", "background": "adventurer"},
   "fighterLevels": [1.0, 3.0, 5.0, 10.0],
   "loadouts": {
     "starter": {
-      "items": [{"prototype": "short-sword"}, {"prototype": "buckler"}, {"prototype": "leather-armour"}],
-      "skills": {
-        "3": {"swords": 2.0, "shields": 1.0, "dodging": 1.0},
-        "5": {"swords": 3.0, "shields": 2.0, "dodging": 2.0, "armour": 1.0},
-        "10": {"swords": 7.0, "shields": 4.0, "dodging": 4.0, "armour": 3.0}
+      "points": {
+        "3": {"swords": 2, "shields": 1, "dodging": 1},
+        "5": {"swords": 3, "shields": 2, "dodging": 2, "armour": 1},
+        "10": {"swords": 7, "shields": 4, "dodging": 4, "armour": 3}
       }
     },
     "sword-and-board": {
       "items": [{"prototype": "longsword", "quality": "fine"}, {"prototype": "round-shield"},
         {"prototype": "chain-mail"}],
-      "skills": {
-        "3": {"swords": 2.0, "shields": 1.0, "armour": 1.0},
-        "5": {"swords": 3.0, "shields": 2.0, "dodging": 1.0, "armour": 2.0},
-        "10": {"swords": 7.0, "shields": 4.0, "dodging": 3.0, "armour": 4.0}
+      "points": {
+        "3": {"swords": 2, "shields": 1, "armour": 1},
+        "5": {"swords": 3, "shields": 2, "dodging": 1, "armour": 2},
+        "10": {"swords": 7, "shields": 4, "dodging": 3, "armour": 4}
+      }
+    },
+    "tough": {
+      "items": [{"prototype": "longsword", "quality": "fine"}, {"prototype": "round-shield"},
+        {"prototype": "chain-mail"}],
+      "points": {
+        "3": {"swords": 2, "toughness": 1, "armour": 1},
+        "5": {"swords": 3, "shields": 2, "toughness": 2, "armour": 1},
+        "10": {"swords": 6, "shields": 4, "toughness": 5, "armour": 3}
       }
     },
     "two-hander": {
       "items": [{"prototype": "great-club"}, {"prototype": "scale-armour"}],
-      "skills": {
-        "3": {"clubs": 2.0, "dodging": 1.0, "armour": 1.0},
-        "5": {"clubs": 4.0, "dodging": 2.0, "armour": 2.0},
-        "10": {"clubs": 9.0, "dodging": 5.0, "armour": 4.0}
+      "points": {
+        "3": {"clubs": 2, "dodging": 1, "armour": 1},
+        "5": {"clubs": 4, "dodging": 2, "armour": 2},
+        "10": {"clubs": 9, "dodging": 5, "armour": 4}
       }
     },
     "spear-and-padded": {
       "items": [{"prototype": "spear"}, {"prototype": "padded-armour"}],
-      "skills": {
-        "3": {"spears": 3.0, "dodging": 1.0},
-        "5": {"spears": 5.0, "dodging": 2.0, "armour": 1.0},
-        "10": {"spears": 10.0, "dodging": 5.0, "armour": 3.0}
+      "points": {
+        "3": {"spears": 3, "dodging": 1},
+        "5": {"spears": 5, "dodging": 2, "armour": 1},
+        "10": {"spears": 10, "dodging": 5, "armour": 3}
       }
     },
     "unarmed": {
       "items": [],
-      "skills": {
-        "3": {"unarmed": 3.0, "dodging": 1.0},
-        "5": {"unarmed": 6.0, "dodging": 2.0},
-        "10": {"unarmed": 13.0, "dodging": 5.0}
+      "points": {
+        "3": {"unarmed": 3, "dodging": 1},
+        "5": {"unarmed": 6, "dodging": 2},
+        "10": {"unarmed": 13, "dodging": 5}
       }
     }
   },

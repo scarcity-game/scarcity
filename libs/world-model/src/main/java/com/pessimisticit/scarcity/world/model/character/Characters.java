@@ -5,6 +5,7 @@ import com.pessimisticit.scarcity.world.model.Controller;
 import com.pessimisticit.scarcity.world.model.Creature;
 import com.pessimisticit.scarcity.world.model.Draws;
 import com.pessimisticit.scarcity.world.model.Equipment;
+import com.pessimisticit.scarcity.world.model.Growth;
 import com.pessimisticit.scarcity.world.model.Ids;
 import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.Player;
@@ -95,9 +96,10 @@ public final class Characters {
     /**
      * A character of {@code choice} named {@code name}, its items with ids, all draws unlogged ({@link Draws#vary}, sd
      * {@link Draws#VARIATION}), from {@code rng} in this order: its mass, speed and radius; its attributes (level
-     * drawn as a mob's is, then set to 1.0: every character starts at level 1); its natural weapon; its class's hp
+     * drawn as a mob's is, then set to 1.0: every character starts at level 1); its natural weapon; its race's hp
      * per level; its background's skills above 0; then its background's kit ({@link Kit#draw}), each item's id after
-     * it. Its hp and max hp are its race's, its vision and attribute gains its race's, its aptitudes its class's times
+     * it. Its hp and max hp are its race's times its toughness factor ({@link Growth#toughenedAtMaking}), its
+     * vision and attribute gains its race's, its aptitudes its class's times
      * its race's modifiers ({@link Skills#combinedAptitudes}), its actions {@link #ACTIONS}; it is damageable and
      * doesn't overlap, and has no skill points until it levels; what it wears, wields and is protected by follow from
      * the kit ({@link Equipment}).
@@ -124,10 +126,10 @@ public final class Characters {
                 .withNaturalWeapon(profile.naturalWeapon().vary(rng))
                 .withAttributeGains(profile.attributeGains())
                 .withAptitudes(Skills.combinedAptitudes(characterClass.aptitudes(), race.aptitudeModifiers()));
-        Creature made = (Creature) creature
-                .withHpPerLevel(varied(rng, characterClass.hpPerLevel()))
+        Creature made = (Creature) new Growth(creature
+                .withHpPerLevel(varied(rng, profile.hpPerLevel()))
                 .withSkills(Skills.varied(background.skills(), rng))
-                .withActions(ACTIONS);
+                .withActions(ACTIONS)).toughenedAtMaking();
         List<Item> items = Kit.draw(rng, made, background.kit()).stream()
                 .map(item -> item.<Item>withId(Ids.newId(ResourceKind.ITEM, rng)))
                 .toList();

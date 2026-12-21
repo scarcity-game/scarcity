@@ -9,10 +9,13 @@ import com.pessimisticit.scarcity.world.model.Draw;
 import com.pessimisticit.scarcity.world.model.Draws;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Position;
+import com.pessimisticit.scarcity.world.model.Progression;
 import com.pessimisticit.scarcity.world.model.Protection;
+import com.pessimisticit.scarcity.world.model.Soft;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
 import com.pessimisticit.scarcity.world.model.rules.Bleed;
 import com.pessimisticit.scarcity.world.model.rules.Die;
+import com.pessimisticit.scarcity.world.model.rules.DiscoverSkill;
 import com.pessimisticit.scarcity.world.model.rules.Effect;
 import com.pessimisticit.scarcity.world.model.rules.EffectContext;
 import com.pessimisticit.scarcity.world.model.rules.LogTag;
@@ -28,7 +31,8 @@ import java.util.Map;
  * no new draw, no cap, and damage never reaches 0 unless the draw was 0. A target left at 0
  * is dead: the effect triggers {@code die} of it, in the same advance, which leaves its corpse.
  * {@code from} is where the blow came from (the striker, the line attack's start): a creature with a
- * {@code bloodColor} that lost hp first triggers {@code bleed}, with the fraction of its hp it lost.
+ * {@code bloodColor} that lost hp first triggers {@code bleed}, with the fraction of its hp it lost. A creature that
+ * lost hp and lives discovers {@link Progression#TOUGHNESS} ({@code discover-skill}) if it has not.
  * {@code damageTypes} is how the blow splits by type. A target that is gone or has no {@code hp} is skipped, with
  * no draw.
  */
@@ -37,14 +41,16 @@ public final class Damage implements Effect<Damage.Params> {
     /** The {@code k} of armour's {@link Soft} curve: 10 armour halves a blow's damage, 100 removes about 74%. */
     public static final double ARMOUR_K = 4.0;
 
-    public static final Damage INSTANCE = new Damage(Bleed.INSTANCE, Die.INSTANCE);
+    public static final Damage INSTANCE = new Damage(Bleed.INSTANCE, Die.INSTANCE, DiscoverSkill.INSTANCE);
 
     private final Effect<Bleed.Params> bleed;
     private final Effect<Die.Params> die;
+    private final Effect<DiscoverSkill.Params> discoverSkill;
 
-    public Damage(Effect<Bleed.Params> bleed, Effect<Die.Params> die) {
+    public Damage(Effect<Bleed.Params> bleed, Effect<Die.Params> die, Effect<DiscoverSkill.Params> discoverSkill) {
         this.bleed = bleed;
         this.die = die;
+        this.discoverSkill = discoverSkill;
     }
 
     public record Params(
@@ -129,11 +135,24 @@ public final class Damage implements Effect<Damage.Params> {
         double after = Math.max(0.0, before - taken);
         ctx.update(params.target(), entity -> entity.withHp(after));
         ctx.result(new Result(before, after, taken, types));
-        if (after < before && target instanceof Creature creature && creature.bloodColor().isPresent()) {
-            ctx.trigger(bleed.call(new Bleed.Params(params.target(), params.from(), (before - after) / before)));
+        if (after < before && target instanceof Creature creature) {
+            hurt(params, ctx, creature, (before - after) / before, after > 0.0);
         }
         if (after <= 0.0) {
             ctx.trigger(die.call(new Die.Params(params.target())));
+        }
+    }
+
+    /**
+     * What losing {@code fraction} of its hp triggers for {@code creature}: {@code bleed} if it has blood, then, if it
+     * {@code lives} and has not found it, {@code discover-skill} of toughness.
+     */
+    private void hurt(Params params, EffectContext ctx, Creature creature, double fraction, boolean lives) {
+        if (creature.bloodColor().isPresent()) {
+            ctx.trigger(bleed.call(new Bleed.Params(params.target(), params.from(), fraction)));
+        }
+        if (lives && !creature.skills().containsKey(Progression.TOUGHNESS)) {
+            ctx.trigger(discoverSkill.call(new DiscoverSkill.Params(params.target(), Progression.TOUGHNESS)));
         }
     }
 }

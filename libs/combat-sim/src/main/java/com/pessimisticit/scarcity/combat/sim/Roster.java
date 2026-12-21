@@ -3,6 +3,8 @@ package com.pessimisticit.scarcity.combat.sim;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.pessimisticit.scarcity.world.model.Progression;
 import com.pessimisticit.scarcity.world.model.WorldJson;
+import com.pessimisticit.scarcity.world.model.character.CharacterChoice;
+import com.pessimisticit.scarcity.world.model.character.Characters;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -12,10 +14,12 @@ import java.util.Set;
 
 /**
  * Who fights whom ({@code /combat-sim/roster.json}): the creatures (species of the game, as it spawns them), the
- * fighter at each of its levels with each loadout, and the win rates the fighter should have.
+ * character (the game's, of a race, class and background) at each of its levels with each loadout, and the win rates
+ * it should have.
  *
  * @param creatures species names ({@code mob} prototypes), in the order the report lists them: by level, so the
  *     matrices read by tier
+ * @param character what the fighting character is made of, as a user chooses it
  * @param fighterLevels the levels the fighter is run at
  * @param loadouts what the fighter carries and trains, by loadout name
  * @param targets what to aim for, by fighter level ({@link #levelKey}): the loadout it is judged with then, and
@@ -23,7 +27,7 @@ import java.util.Set;
  */
 public record Roster(
         @JsonProperty(required = true) List<String> creatures,
-        @JsonProperty(required = true) Fighter fighter,
+        @JsonProperty(required = true) CharacterChoice character,
         @JsonProperty(required = true) List<Double> fighterLevels,
         @JsonProperty(required = true) Map<String, Loadout> loadouts,
         @JsonProperty(required = true) Map<String, Target> targets) {
@@ -37,22 +41,28 @@ public record Roster(
         List<Double> levels = List.copyOf(fighterLevels);
         fighterLevels = levels;
         loadouts = Collections.unmodifiableMap(new LinkedHashMap<>(loadouts));
-        loadouts.forEach((name, loadout) -> checkedSkills(name, loadout, levels));
+        Characters.standard().check(character);
+        loadouts.forEach((name, loadout) -> checkedPoints(name, loadout, levels));
         targets = checkedTargets(targets, levels, loadouts, creatures);
     }
 
-    private static void checkedSkills(String name, Loadout loadout, List<Double> levels) {
-        loadout.skills().forEach((key, row) -> {
+    private static void checkedPoints(String name, Loadout loadout, List<Double> levels) {
+        loadout.points().forEach((key, row) -> {
             double level = levels.stream().filter(each -> levelKey(each).equals(key)).findFirst().orElseThrow(
-                    () -> new IllegalArgumentException("loadouts." + name + ": skills for level " + key
+                    () -> new IllegalArgumentException("loadouts." + name + ": points for level " + key
                             + ", which is no fighter level"));
-            double spent = row.values().stream().mapToDouble(Double::doubleValue).sum();
+            int spent = row.values().stream().mapToInt(Integer::intValue).sum();
             int points = Progression.SKILL_POINTS_PER_LEVEL * (Progression.characterLevel(level) - 1);
             if (spent > points) {
-                throw new IllegalArgumentException("loadouts." + name + ".skills." + key + ": spends " + spent
-                        + " points of the " + points + " a level " + key + " fighter has");
+                throw new IllegalArgumentException("loadouts." + name + ".points." + key + ": spends " + spent
+                        + " points of the " + points + " a level " + key + " character has");
             }
         });
+    }
+
+    /** What the report calls the character: its race and class, such as {@code human fighter}. */
+    String characterName() {
+        return character.race() + " " + character.characterClass();
     }
 
     private static Map<String, Target> checkedTargets(Map<String, Target> targets, List<Double> levels,
@@ -100,7 +110,7 @@ public record Roster(
             String key = levelKey(level);
             Target target = targets.get(key);
             loadouts.forEach((name, loadout) -> {
-                FighterBuild build = new FighterBuild(fighter, level, name, loadout.items(), loadout.skillsAt(key));
+                FighterBuild build = new FighterBuild(character, level, name, loadout.items(), loadout.pointsAt(key));
                 for (Foe foe : foes) {
                     matchups.add(new Matchup(Matchup.Kind.FIGHTER, "level " + key, name, foe.species(), build, foe,
                             name.equals(target.loadout()) ? target.wins().get(foe.species()) : null));

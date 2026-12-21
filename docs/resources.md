@@ -64,8 +64,8 @@ clients never make values up. Units are SI: lengths in **metres**, mass in
 | `polygon` | the entity is this convex polygon: 3 or more vertices `{x, y}` in **area coordinates** (metres, not relative to `position`), counter-clockwise, no two equal. Its `position` is the polygon's centroid, written by the server, for selection and the inspector only. Only fixed entities have one for now. A wall has none of its own: its shape is its cell's `polygon` ("Walls", below) |
 | `overlap` | boolean: others can stand on or in it (stairs, a stash), so it is no obstacle to a step or a thrown line. Always written; absent reads as false |
 | `damageable` | boolean: damage affects its `hp`. Always written; absent reads as false |
-| `maxHp` | on a damageable entity, optional: the most `hp` it has when whole. A creature made from a species has its spawn hp; one without it counts its current `hp` as the base at its first `level-up`. Raised by `hpPerLevel` at each new character level together with `hp` |
-| `hpPerLevel` | optional, > 0: the hp each new character level adds to `maxHp` and `hp`. A species gives 10% of its hp (`Progression.HP_PER_LEVEL_FRACTION`), varied (`Draws.vary`, unlogged) when a den makes the mob; absent: 10% of its max hp |
+| `maxHp` | on a damageable entity, optional: the most `hp` it has when whole. A creature made from a species or a race has that hp times its toughness factor ("Skills"); one without it counts its current `hp` as the base at its first `level-up`. Raised by `hpPerLevel` at each new character level together with `hp`, and rescaled with `hp` when `toughness` rises |
+| `hpPerLevel` | optional, > 0: the hp each new character level adds to `maxHp` and `hp`, times the toughness factor. A species gives 10% of its hp (`Progression.HP_PER_LEVEL_FRACTION`), a character its race's; varied (`Draws.vary`, unlogged) when made; absent: 10% of its max hp |
 | `skillPoints` | optional whole number >= 0: unspent skill points, +2 at each new character level (`Progression.SKILL_POINTS_PER_LEVEL`), spent on skills by `train` ("Skills"). Absent until the first level gained |
 | `skills` | optional map, skill name to level (a float >= 0), present only once a skill is discovered ("Skills"); absent (an empty map in Java) when none is. In the order they were found |
 | `aptitudes` | optional map, skill name to the levels one spent skill point buys in it (a float > 0); a skill not in it rises at 1.0 ("Skills"). A character's are its class's times its race's modifiers ("Characters"); absent on a mob |
@@ -111,8 +111,8 @@ skill a class isn't apt at still rises, more slowly. One of each so far:
 
 | choice | key on the player | sets | the one there is |
 |---|---|---|---|
-| **race** | its `prototype` (its appearance is the prototype's, `appearances.json`) | body, size, mass, speed, vision, hp, attributes and `attributeGains`, natural weapon, and modifiers on the class's aptitudes | `human`: category `humanoid`, mass 70 kg, speed 1.0, vision 10 m, radius 0.28 m, hp 12, attributes level 1.0, strength 4.0, dexterity 4.0, intelligence 4.0, gaining 0.1 of each a level, bones, red blood, fists (`unarmed`, damage 1.5 bludgeoning, reach 0.25 m, strike time 1 s); no aptitude modifiers (the baseline) |
-| **class** | `characterClass` | `aptitudes` and `hpPerLevel` | `fighter`: `hpPerLevel` 2.0; aptitudes `armour` 1.4, `shields` 1.4, `swords` 1.3, `axes` 1.3, `maces` 1.3, `hammers` 1.2, `clubs` 1.2, `flails` 1.2, `spears` 1.2, `polearms` 1.2, `dodging` 0.9, `throwing` 0.9, every other skill 1.0 |
+| **race** | its `prototype` (its appearance is the prototype's, `appearances.json`) | body, size, mass, speed, vision, hp and `hpPerLevel`, attributes and `attributeGains`, natural weapon, and modifiers on the class's aptitudes | `human`: category `humanoid`, mass 70 kg, speed 1.0, vision 10 m, radius 0.25 m, hp 10.5, `hpPerLevel` 2.5, attributes level 1.0, strength 3.0, dexterity 5.0, intelligence 3.0, gaining 0.15 of each a level, bones, red blood, fists (`unarmed`, damage 1.0 bludgeoning, accuracy 1.0, reach 0.3 m, strike time 1 s); no aptitude modifiers (the baseline) |
+| **class** | `characterClass` | `aptitudes` | `fighter`: `toughness` 1.2, `armour` 1.1, `shields` 1.1, `throwing` 0.9, `unarmed` 0.9, every other skill 1.0 |
 | **background** | `background` | starting `skills` and items, nothing after | `adventurer`: skills `swords` 1.0, `armour` 0, `shields` 0; a short sword, a buckler, leather armour, a leather cap and leather boots, each `p` 1 |
 
 A character's **aptitudes** are its class's times its race's modifiers, skill
@@ -124,16 +124,17 @@ by skill (a skill either leaves out counts 1.0): a fighter of a race with
 A character is made as a den makes a mob, every draw unlogged
 (`Draws.vary`, sd 5%), in this order: its mass, speed and radius; its
 attributes (`Attributes.vary`, then `level` set to 1.0: every character starts
-at level 1); its natural weapon; its class's `hpPerLevel`; its background's
+at level 1); its natural weapon; its race's `hpPerLevel`; its background's
 skills above 0; then its background's kit (`Kit.draw`, each item's id after
 it). Its aptitudes and attribute gains are not varied. Its `hp` and `maxHp`
-are its race's; it is `damageable`, doesn't `overlap`, and has no
+are its race's times its toughness factor; it is `damageable`, doesn't `overlap`, and has no
 `skillPoints` until its first level. Its
 kit is equipped as a mob's is (a piece is worn when its slots are free) and is
 its children; `wearing`, `wielding` and `wornProtection` follow from it
 ("Equipment"). Its `name` is the user's username. The race, class and
-background values are first cuts until the combat simulation tunes them
-(#1518). A `player` made otherwise (the seeded test area's) has no
+background values are tuned in `libs/combat-sim`, which fights this character
+against the game's creatures under the game's rules (#1518). A `player` made
+otherwise (the seeded test area's) has no
 `characterClass` or `background`.
 
 A mob made by a den (`action-types.md`, `spawn`) has a **`spawner`** key: the
@@ -675,12 +676,19 @@ capping anything: 20 points at 1.5 reach level 30 (factor 2.47), at 1.0 level 20
 | `dodging` | being struck at, hit or miss | evasion |
 | `armour` | being struck at while wearing body armour (an equipped `BodyArmour`) | eases encumbrance: the worn kilograms are divided by it |
 | `shields` | being struck at while holding a shield (an equipped `Shield`), or bashing with one | the shield's evasion bonus; accuracy and damage of a bash, and divides its time |
+| `toughness` | losing hp and living | max hp ("Toughness", below) |
 
 Every skill acts through one factor, `1 + ln(1 + level / 9)` (`MeleeAttack.skillFactor`, `SKILL_K` 9): 1 at 0 (and
 for a skill not discovered), 1.44 at 5, 1.74 at 10, with no cap. The factors are deterministic: skills add no draw to
 a fight (`action-types.md`, `melee-attack`, `line-attack`, `strike`). A mob's species gives it a few skills at once
 (unarmed, dodging, and the skill of the gear in its kit); a den varies each above 0 about its species' level
 (`Draws.vary`, sd 5%, unlogged, one draw each in the order given, after the natural armour's and before `hpPerLevel`).
+
+**Toughness** multiplies max hp by `1 + ln(1 + toughness / 9)` (`Progression.toughnessFactor`, `TOUGHNESS_K` 9):
+1.44 at 5, 1.69 at 9, no cap. A creature's `maxHp` is always its untoughened hp (its race's or species', plus each
+level's `hpPerLevel`) times that factor: a creature made with toughness (a species' or a background's) starts at it,
+each `level-up` adds `hpPerLevel` times it, and raising toughness rescales `maxHp` and raises `hp` by as much, so a
+creature that toughens heals what it gained (`action-types.md`, `raise-skill`).
 
 ```json
 "skillPoints": 1, "skills": {"swords": 3.0, "dodging": 1.0}
