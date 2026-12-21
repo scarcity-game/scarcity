@@ -7,7 +7,7 @@ combat constants are tuned against: a PR that changes a rule, a constant or
 the roster shows the before and after in its diff.
 
 The roster (`src/main/resources/combat-sim/roster.json`): the creatures (species
-of the game, fought as it spawns them, with their kits), the fighter at each
+of the game, fought as it spawns them, with their kits), the game's character (a human fighter adventurer) at each
 level with each loadout, and the win rates the fighter should have. See [AGENTS.md](AGENTS.md) for how it works.
 
 ## Regenerating the report

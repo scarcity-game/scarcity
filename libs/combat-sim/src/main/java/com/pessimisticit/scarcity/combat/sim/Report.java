@@ -40,7 +40,7 @@ record Report(Roster roster, Map<Matchup, Tally> tallies, int fights, long seed)
     }
 
     private void targets(StringBuilder out, List<Map.Entry<Matchup, Tally>> fighter) {
-        out.append("\n## ").append(roster.fighter().name())
+        out.append("\n## ").append(roster.characterName())
                 .append(" vs creatures: P(fighter wins), measured / target\n\n")
                 .append("Each level with the loadout its target is judged with.\n\n");
         header(out, "");
@@ -60,7 +60,7 @@ record Report(Roster roster, Map<Matchup, Tally> tallies, int fights, long seed)
     }
 
     private void loadouts(StringBuilder out, List<Map.Entry<Matchup, Tally>> fighter) {
-        out.append("\n## ").append(roster.fighter().name()).append(", every loadout: P(fighter wins)\n\n");
+        out.append("\n## ").append(roster.characterName()).append(", every loadout: P(fighter wins)\n\n");
         header(out, " loadout |");
         String row = null;
         for (Map.Entry<Matchup, Tally> entry : fighter) {

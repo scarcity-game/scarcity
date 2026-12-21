@@ -34,10 +34,10 @@ class CharactersTest {
         assertThat(player.hp()).isEqualTo(player.maxHp()).isPositive();
         assertThat(player.skills()).as("the adventurer's").containsOnlyKeys("swords", "armour", "shields");
         assertThat(player.skillPoints()).as("none until it levels").isNull();
-        assertThat(player.aptitude("shields")).as("the fighter's, a human's modifier being 1").isEqualTo(1.4);
-        assertThat(player.aptitude("dodging")).isEqualTo(0.9);
+        assertThat(player.aptitude("shields")).as("the fighter's, a human's modifier being 1").isEqualTo(1.1);
+        assertThat(player.aptitude("throwing")).isEqualTo(0.9);
         assertThat(player.aptitude("staves")).as("not listed: 1.0").isEqualTo(1.0);
-        assertThat(player.attributeGains()).as("the human's").isEqualTo(new AttributeGains(0.1, 0.1, 0.1));
+        assertThat(player.attributeGains()).as("the human's").isEqualTo(new AttributeGains(0.15, 0.15, 0.15));
         assertThat(player.actions()).isEqualTo(Characters.ACTIONS);
         assertThat(player.naturalWeapon()).isNotNull();
         assertThat(player.appearance()).as("its race's, from appearances.json").isNotNull();

@@ -18,11 +18,32 @@ idle), interest management and fog of war, deltas in patches, Redis Streams
 for fan-out, area leases across `world` instances, and services that control NPCs at different levels of intelligence through
 the same intents API.
 
+## 2026-12-21: the simulator fights the game's character; toughness raises max hp (#1518)
+- **What.** `libs/combat-sim` no longer fights its own fighter build: it makes the game's character
+  (`Characters.make`, human fighter adventurer) and grows it with the game's own rules (`Growth`: `levelledUp`,
+  `raised`), so the sim and the game can't drift. The human, fighter and adventurer are tuned there until
+  `fights.md` is back near its targets: human hp 10.5, `hpPerLevel` 2.5, strength 3, dexterity 5, intelligence 3,
+  +0.15 of each a level, the rules' fist; fighter aptitudes `toughness` 1.2, `armour` and `shields` 1.1, `throwing`
+  and `unarmed` 0.9, the rest 1.0; adventurer as before (`swords` 1.0). Of the 48 judged cells, 9 sit just off target,
+  all in the tails (1.0% for 0.5%, 96.2% for 98%), where the old build sat on target only through a quirk: it varied
+  its level and took the floor, so a level 3 fighter had level 2's hp half the time.
+- **Toughness.** A skill like the rest (discovered by losing hp and living, trained with points, a mob can have it
+  from its species) whose factor `1 + ln(1 + toughness / 9)` multiplies max hp, retroactively: max hp is always the
+  untoughened hp (race's or species', plus each level's `hpPerLevel`) times the factor, and raising it raises hp by as
+  much (as DCSS's fighting raises max hp). The human chose this over scaling only later levels' hp. `Soft` moved
+  from `libs/combat` into world-model, the levelling rules being there.
+- **`hpPerLevel` is the race's.** The human chose race over class: hp growth is the body's, and the class's say over
+  hp is its `toughness` aptitude (the fighter's 1.2), so the class sets aptitudes and nothing else.
+- **Aptitude 1.0 is the sim's tuned fighter.** The human chose this over keeping the fighter at 1.3 to 1.4 and
+  weakening the human: aptitudes read as "how much faster than the tuned baseline", and a class's role shows in where
+  it is above or below 1.0.
+
 ## 2026-12-19: characters are made from a race, a class and a background (#1487)
 - **What.** A user's character is a `player` made from three choices, each shaping it over a different span. The
   **race** is its body for life: size, mass, speed, hp, attributes and what each level adds to them
   (`attributeGains`), its unarmed weapon, and modifiers on its class's aptitudes; its name is the `prototype`. The
-  **class** is how it grows: `aptitudes`, the levels one skill point buys in each skill, and `hpPerLevel`. The
+  **class** is how it grows: `aptitudes`, the levels one skill point buys in each skill (`hpPerLevel` moved to the race
+  in #1518). The
   **background** is only how it starts: its skills and its kit. Every character has the same actions. One of each so
   far: human, fighter, adventurer. `Characters` (world-model) is the catalogue, an injected
   instance built from `Content`, and makes a character as a den makes a mob: unlogged `Draws.vary`, level set to 1.0,

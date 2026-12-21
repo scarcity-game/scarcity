@@ -30,11 +30,11 @@ public interface Race {
 
     /**
      * A race's values, in SI units (docs/resources.md): its body {@code category}, mass, speed, vision, radius, the
-     * hp of a level-1 character, its attributes (level 1.0) and what each level adds to them, body, blood and
-     * bare-handed weapon.
+     * hp of a level-1 character and the hp each new level adds (both before toughness multiplies them), its
+     * attributes (level 1.0) and what each level adds to them, body, blood and bare-handed weapon.
      */
     record Profile(String category, double mass, double speed, double vision, double radius, double hp,
-            Attributes attributes, AttributeGains attributeGains, Body body, BloodColor bloodColor,
+            double hpPerLevel, Attributes attributes, AttributeGains attributeGains, Body body, BloodColor bloodColor,
             WeaponStats naturalWeapon) {
         public Profile {
             Check.text(category, "category");
@@ -43,6 +43,7 @@ public interface Race {
             Check.positive(vision, "vision");
             Check.positive(radius, "radius");
             Check.positive(hp, "hp");
+            Check.positive(hpPerLevel, "hpPerLevel");
             Check.required(attributes, "attributes");
             Check.required(attributeGains, "attributeGains");
             Check.required(naturalWeapon, "naturalWeapon");
