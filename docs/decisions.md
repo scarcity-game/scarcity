@@ -18,6 +18,54 @@ idle), interest management and fog of war, deltas in patches, Redis Streams
 for fan-out, area leases across `world` instances, and services that control NPCs at different levels of intelligence through
 the same intents API.
 
+## 2026-12-21: the simulator fights the game's character; toughness raises max hp (#1518)
+- **What.** `libs/combat-sim` no longer fights its own fighter build: it makes the game's character
+  (`Characters.make`, human fighter adventurer) and grows it with the game's own rules (`Growth`: `levelledUp`,
+  `raised`), so the sim and the game can't drift. The human, fighter and adventurer are tuned there until
+  `fights.md` is back near its targets: human hp 10.5, `hpPerLevel` 2.5, strength 3, dexterity 5, intelligence 3,
+  +0.15 of each a level, the rules' fist; fighter aptitudes `toughness` 1.2, `armour` and `shields` 1.1, `throwing`
+  and `unarmed` 0.9, the rest 1.0; adventurer as before (`swords` 1.0). Of the 48 judged cells, 9 sit just off target,
+  all in the tails (1.0% for 0.5%, 96.2% for 98%), where the old build sat on target only through a quirk: it varied
+  its level and took the floor, so a level 3 fighter had level 2's hp half the time.
+- **Toughness.** A skill like the rest (discovered by losing hp and living, trained with points, a mob can have it
+  from its species) whose factor `1 + ln(1 + toughness / 9)` multiplies max hp, retroactively: max hp is always the
+  untoughened hp (race's or species', plus each level's `hpPerLevel`) times the factor, and raising it raises hp by as
+  much (as DCSS's fighting raises max hp). The human chose this over scaling only later levels' hp. `Soft` moved
+  from `libs/combat` into world-model, the levelling rules being there.
+- **`hpPerLevel` is the race's.** The human chose race over class: hp growth is the body's, and the class's say over
+  hp is its `toughness` aptitude (the fighter's 1.2), so the class sets aptitudes and nothing else.
+- **Aptitude 1.0 is the sim's tuned fighter.** The human chose this over keeping the fighter at 1.3 to 1.4 and
+  weakening the human: aptitudes read as "how much faster than the tuned baseline", and a class's role shows in where
+  it is above or below 1.0.
+
+## 2026-12-19: characters are made from a race, a class and a background (#1487)
+- **What.** A user's character is a `player` made from three choices, each shaping it over a different span. The
+  **race** is its body for life: size, mass, speed, hp, attributes and what each level adds to them
+  (`attributeGains`), its unarmed weapon, and modifiers on its class's aptitudes; its name is the `prototype`. The
+  **class** is how it grows: `aptitudes`, the levels one skill point buys in each skill (`hpPerLevel` moved to the race
+  in #1518). The
+  **background** is only how it starts: its skills and its kit. Every character has the same actions. One of each so
+  far: human, fighter, adventurer. `Characters` (world-model) is the catalogue, an injected
+  instance built from `Content`, and makes a character as a den makes a mob: unlogged `Draws.vary`, level set to 1.0,
+  the kit drawn and equipped with `Equipment` (moved from world-engine into world-model, so the making can dress the
+  character the way the engine does). The player stores `characterClass` and `background` for the character sheet
+  (#1488). The arena puts the user's character in the middle instead of the attribute-less spectator, which is gone.
+- **Why aptitudes, and why from the class.** The human chose class-driven roles. WoW's class gates abilities, so found
+  gear outside the role is wasted, which hurts in a roguelike whose loot is random; DCSS's background touches only the
+  start, so it stops mattering after a few floors, and its species' aptitudes carry the run. Here the class carries the
+  run through aptitudes, which bias without locking (a fighter can still become a caster, at about twice the points),
+  and stay soft under the skills' log factor: 20 points at 1.5 reach factor 2.47, at 0.5 1.75. A character's aptitude
+  is its class's times its race's modifier, so a race can lean too (a clawed race at `unarmed`) without a second
+  system. `raise-skill` reads the entity's `aptitudes` (1.0 when absent), and `level-up` its `attributeGains`, so the
+  rules stay the same for mobs and characters; a mob simply has none yet. Abilities unlocked at skill thresholds
+  (any class can reach them, an apt one sooner) are a later idea, not decided.
+- **Why classes, not JSON.** #1487 asked for JSON content, written before content moved into `libs/codex` as classes
+  (#1522). Races, classes and backgrounds follow species and items there, found through `Content`, so all content is
+  found one way; a class can also say things JSON can't, when a class or background gains rules.
+- **Why the arena keeps its relations.** The arena's factions stay hostile to each other and not to `player`, so mobs
+  leave the user's fighter alone; a mob it strikes may strike back. The user chose this over making the arena a fight
+  to the death, which the descent game (#1508) will be.
+
 ## 2026-12-18: gear for hands, legs and feet, and a mark for item quality (#1506)
 - **What.** Gloves, gauntlets, leggings, chausses, greaves and boots are drawn: new overlays that hang on new anchors
   (`leg.*` turned along the shin, `foot.*` upright) of the four categories that wear them (humanoid, smallfolk, giant,

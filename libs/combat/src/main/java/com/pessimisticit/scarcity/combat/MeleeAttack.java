@@ -8,6 +8,7 @@ import com.pessimisticit.scarcity.world.model.Draws;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.Slot;
+import com.pessimisticit.scarcity.world.model.Soft;
 import com.pessimisticit.scarcity.world.model.WeaponStats;
 import com.pessimisticit.scarcity.world.model.item.BodyArmour;
 import com.pessimisticit.scarcity.world.model.item.Equippable;

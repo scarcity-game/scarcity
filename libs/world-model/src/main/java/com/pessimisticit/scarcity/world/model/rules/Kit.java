@@ -51,9 +51,14 @@ public record Kit(@JsonProperty(required = true) ItemTemplate item, @JsonPropert
      * when the creature has all its slots and no earlier piece took one, else carried.
      */
     public static List<Item> draw(RandomGenerator rng, Creature creature) {
+        return draw(rng, creature, of(creature.prototype()));
+    }
+
+    /** The items {@code creature} is made with from {@code kits}, drawn as {@link #draw(RandomGenerator, Creature)} draws its prototype's. */
+    public static List<Item> draw(RandomGenerator rng, Creature creature, List<Kit> kits) {
         List<Item> items = new ArrayList<>();
         Set<Slot> taken = EnumSet.noneOf(Slot.class);
-        for (Kit kit : of(creature.prototype())) {
+        for (Kit kit : kits) {
             if (!Draws.bernoulli(rng, kit.p()).value()) {
                 continue;
             }

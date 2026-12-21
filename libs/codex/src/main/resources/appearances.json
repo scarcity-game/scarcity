@@ -2,7 +2,7 @@
   "appearances": {
     "player": {"category":"humanoid","colours":{"skin":"#e0b894","hair":"#4a3626","eyes":"#231b14","primary":"#7d8573","secondary":"#a8895a","limbs":"#646a5c","outline":"#231b14"},"overlays":[]},
     "diver": {"category":"humanoid","colours":{"skin":"#e0b894","hair":"#3b2a1c","eyes":"#2a1a0c","primary":"#b8742a","secondary":"#f2b84a","limbs":"#935d22","outline":"#2a1a0c"},"overlays":["lantern"]},
-    "spectator": {"category":"humanoid","colours":{"skin":"#e0b894","hair":"#9a958c","eyes":"#24272b","primary":"#8a8f96","secondary":"#c9ccd1","limbs":"#6e7278","outline":"#24272b"},"overlays":["hood"]},
+    "human": {"category":"humanoid","colours":{"skin":"#e0b894","hair":"#5a3a22","eyes":"#2f4a5c","primary":"#4f6b3a","secondary":"#c9b27c","limbs":"#3e5530","outline":"#1e2418"},"overlays":[]},
     "orbiter": {"category":"humanoid","colours":{"skin":"#e0b894","hair":"#2a2238","eyes":"#3fc8b6","primary":"#5d5380","secondary":"#3fc8b6","limbs":"#4a4266","outline":"#1c1630"},"overlays":["hood"]},
     "den": {"category":"stairs","colours":{"body":"#4a3f33","accent":"#0e0c0a","detail":"#3a3128","outline":"#0e0c0a"},"overlays":[]},
     "pebble": {"category":"stone","colours":{"body":"#8d8a84","accent":"#b4b0a8","detail":"#5f5c57","outline":"#26231f"},"overlays":[]},

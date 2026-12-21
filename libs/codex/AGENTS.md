@@ -9,6 +9,9 @@ JDBC). Read the root `AGENTS.md` and `libs/world-model/AGENTS.md` first.
   A new mob is one class and one line in `SpeciesList`.
 - `codex.item`: item classes (`Dagger` …) extending the model's abstract
   categories (`Weapon`, `Armour` …). A new item is one class and one line in `ItemList`.
+- `codex.character`: the characters' races (`Human`), classes (`Fighter`) and backgrounds (`Adventurer`),
+  implementing `world.model.character`'s interfaces. A new one is one class and one line in `Codex`; a race's
+  appearance is its line in `appearances.json`.
 - `Codex` implements `world.model.Content`, registered in
   `META-INF/services/com.pessimisticit.scarcity.world.model.Content`. Resources: `kits.json`,
   `factions.json`, `appearances.json`.

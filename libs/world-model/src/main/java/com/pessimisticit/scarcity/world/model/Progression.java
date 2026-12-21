@@ -20,11 +20,26 @@ public final class Progression {
     /** The fraction of its base max hp that a creature gains per level when its prototype gives no {@code hpPerLevel}. */
     public static final double HP_PER_LEVEL_FRACTION = 0.1;
 
+    /** The skill that raises max hp: discovered by being hurt, trained with skill points like the rest. */
+    public static final String TOUGHNESS = "toughness";
+
+    /** The {@code k} of toughness's {@link Soft} curve: toughness 9 multiplies max hp by {@code 1 + ln 2}, about 1.69. */
+    public static final double TOUGHNESS_K = 9.0;
+
     private static final double WORTH_POWER = 2.0;
     private static final double TO_NEXT_BASE = 10.0;
     private static final double TO_NEXT_POWER = 2.5;
 
     private Progression() {
+    }
+
+    /**
+     * What toughness {@code level} multiplies max hp by: {@code 1 + soft(level, TOUGHNESS_K)}; 1 at 0. A creature's max
+     * hp is always its untoughened hp (its race's or species', plus what its levels added) times this, so every rule
+     * that changes its toughness or adds hp keeps that true ({@link Growth}).
+     */
+    public static double toughnessFactor(double level) {
+        return 1 + Soft.of(level, TOUGHNESS_K);
     }
 
     /** The character level of a {@code level}: its floor, and at least 1 (a species level varied below 1.0 is still level 1). */

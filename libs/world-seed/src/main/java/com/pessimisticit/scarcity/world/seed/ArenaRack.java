@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.random.RandomGenerator;
 
 /**
- * The arena's rack (docs/resources.md, "New games"): a stash of sample gear beside the spectator, to pick up and
+ * The arena's rack (docs/resources.md, "New games"): a stash of sample gear beside the player, to pick up and
  * try on. Its {@code stash} has the mass and radius of its {@code items}; each has its id.
  */
 public record ArenaRack(Entity stash, List<Item> items) {
@@ -21,7 +21,7 @@ public record ArenaRack(Entity stash, List<Item> items) {
     public static final List<String> ITEMS = List.of("short-sword", "buckler", "leather-cap", "leather-armour",
             "cloak", "leather-boots", "copper-ring", "copper-bracelet", "amulet");
 
-    /** Where it lies: this far east of the middle, where the spectator stands. */
+    /** Where it lies: this far east of the middle, where the player stands. */
     public static final Position SPOT = new Position(ArenaGame.MIDDLE.x() + 1.5, ArenaGame.MIDDLE.y());
 
     public ArenaRack {

@@ -3,7 +3,9 @@ package com.pessimisticit.scarcity.world.model.rules;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 
+import com.pessimisticit.scarcity.world.model.AttributeGains;
 import com.pessimisticit.scarcity.world.model.Attributes;
+import com.pessimisticit.scarcity.world.model.Creature;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.EntityTemplate;
 import com.pessimisticit.scarcity.world.model.Faction;
@@ -127,7 +129,29 @@ class ExperienceTest {
         assertThat(after.skillPoints()).isEqualTo(3);
         assertThat(after.maxHp()).isEqualTo(11.5);
         assertThat(after.hp()).isEqualTo(4.5);
-        assertThat(ctx.result).isEqualTo(new LevelUp.Result(HIGH, 3, 3, 11.5, 4.5, 1.5));
+        assertThat(ctx.result).isEqualTo(new LevelUp.Result(HIGH, 3, 3, 11.5, 4.5, 1.5, null, null));
+    }
+
+    @Test
+    void aLevelsHpIsTimesTheToughnessFactor() {
+        Entity tough = goblin(2.0).withHp(10.0).withMaxHp(10.0).withHpPerLevel(2.0)
+                .withSkills(Map.of(Progression.TOUGHNESS, 9.0));
+        FakeContext ctx = context(Map.of(HIGH, tough));
+        LevelUp.INSTANCE.run(new LevelUp.Params(HIGH, 3), ctx);
+        assertThat(ctx.peek(HIGH).maxHp()).isCloseTo(10.0 + 2.0 * (1 + Math.log(2.0)), within(1e-9));
+    }
+
+    @Test
+    void aLevelUpAddsTheAttributeGainsAndKeepsTheLevel() {
+        Entity growing = ((Creature) goblin(2.0)).withAttributeGains(new AttributeGains(0.5, 0.25, 0.0));
+        Attributes before = growing.attributes();
+        FakeContext ctx = context(Map.of(HIGH, growing));
+        LevelUp.INSTANCE.run(new LevelUp.Params(HIGH, 3), ctx);
+        Attributes after = ctx.peek(HIGH).attributes();
+        assertThat(after).isEqualTo(new Attributes(2.0, before.strength() + 0.5, before.dexterity() + 0.25,
+                before.intelligence()));
+        assertThat(((LevelUp.Result) ctx.result).attributesGained()).isEqualTo(new AttributeGains(0.5, 0.25, 0.0));
+        assertThat(((LevelUp.Result) ctx.result).attributes()).isEqualTo(after);
     }
 
     @Test

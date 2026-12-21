@@ -64,10 +64,12 @@ clients never make values up. Units are SI: lengths in **metres**, mass in
 | `polygon` | the entity is this convex polygon: 3 or more vertices `{x, y}` in **area coordinates** (metres, not relative to `position`), counter-clockwise, no two equal. Its `position` is the polygon's centroid, written by the server, for selection and the inspector only. Only fixed entities have one for now. A wall has none of its own: its shape is its cell's `polygon` ("Walls", below) |
 | `overlap` | boolean: others can stand on or in it (stairs, a stash), so it is no obstacle to a step or a thrown line. Always written; absent reads as false |
 | `damageable` | boolean: damage affects its `hp`. Always written; absent reads as false |
-| `maxHp` | on a damageable entity, optional: the most `hp` it has when whole. A creature made from a species has its spawn hp; one without it counts its current `hp` as the base at its first `level-up`. Raised by `hpPerLevel` at each new character level together with `hp` |
-| `hpPerLevel` | optional, > 0: the hp each new character level adds to `maxHp` and `hp`. A species gives 10% of its hp (`Progression.HP_PER_LEVEL_FRACTION`), varied (`Draws.vary`, unlogged) when a den makes the mob; absent: 10% of its max hp |
+| `maxHp` | on a damageable entity, optional: the most `hp` it has when whole. A creature made from a species or a race has that hp times its toughness factor ("Skills"); one without it counts its current `hp` as the base at its first `level-up`. Raised by `hpPerLevel` at each new character level together with `hp`, and rescaled with `hp` when `toughness` rises |
+| `hpPerLevel` | optional, > 0: the hp each new character level adds to `maxHp` and `hp`, times the toughness factor. A species gives 10% of its hp (`Progression.HP_PER_LEVEL_FRACTION`), a character its race's; varied (`Draws.vary`, unlogged) when made; absent: 10% of its max hp |
 | `skillPoints` | optional whole number >= 0: unspent skill points, +2 at each new character level (`Progression.SKILL_POINTS_PER_LEVEL`), spent on skills by `train` ("Skills"). Absent until the first level gained |
 | `skills` | optional map, skill name to level (a float >= 0), present only once a skill is discovered ("Skills"); absent (an empty map in Java) when none is. In the order they were found |
+| `aptitudes` | optional map, skill name to the levels one spent skill point buys in it (a float > 0); a skill not in it rises at 1.0 ("Skills"). A character's are its class's times its race's modifiers ("Characters"); absent on a mob |
+| `attributeGains` | optional `{strength, dexterity, intelligence}`, each a float >= 0: what each new character level adds to those attributes (`level-up`). A character's are its race's; absent on a mob, which gains no attributes. Only on an entity with attributes |
 | `hp` | present exactly when `damageable` is true. An entity whose `hp` reaches 0 dies: it is destroyed, leaving a corpse if it has a `body` (`action-types.md`, `damage` and `die`), so one still in play has `hp` > 0 |
 | `speed` | m/s, on things that move. **1 m/s is the usual speed** of an entity that walks (a person); faster or slower is a choice of its prototype. A `step` goes at most speed × 5 s (`action-types.md`) |
 | `stepReach` | metres, how far one `step` may go: `speed` × 5 s, on every entity with a `speed`. **Derived**: the server writes it so a client can draw the reach without copying the rule, and drops it on read, so it is never a source and never disagrees with `speed` |
@@ -97,6 +99,43 @@ level's mouse: `mouse.level` and so on, after the stairs' masses). The
 mouse's prototype: level 1.0, strength 0.5, dexterity 4.0, intelligence 1.0,
 faction `vermin`. A mouse stored before these keys existed has none of them
 and reads as before.
+
+### Characters
+A user's **character** (#1487) is a `player` made from three choices, each one
+class in `libs/codex`, listed by the game's content (`Content.races()`,
+`characterClasses()`, `backgrounds()`) and looked up by name through
+`Characters`, an injected catalogue. Each shapes it over a different span:
+the race is its body for life, the class how it grows and so the role it
+leans to, the background only how it starts. None locks anything out: a
+skill a class isn't apt at still rises, more slowly. One of each so far:
+
+| choice | key on the player | sets | the one there is |
+|---|---|---|---|
+| **race** | its `prototype` (its appearance is the prototype's, `appearances.json`) | body, size, mass, speed, vision, hp and `hpPerLevel`, attributes and `attributeGains`, natural weapon, and modifiers on the class's aptitudes | `human`: category `humanoid`, mass 70 kg, speed 1.0, vision 10 m, radius 0.25 m, hp 10.5, `hpPerLevel` 2.5, attributes level 1.0, strength 3.0, dexterity 5.0, intelligence 3.0, gaining 0.15 of each a level, bones, red blood, fists (`unarmed`, damage 1.0 bludgeoning, accuracy 1.0, reach 0.3 m, strike time 1 s); no aptitude modifiers (the baseline) |
+| **class** | `characterClass` | `aptitudes` | `fighter`: `toughness` 1.2, `armour` 1.1, `shields` 1.1, `throwing` 0.9, `unarmed` 0.9, every other skill 1.0 |
+| **background** | `background` | starting `skills` and items, nothing after | `adventurer`: skills `swords` 1.0, `armour` 0, `shields` 0; a short sword, a buckler, leather armour, a leather cap and leather boots, each `p` 1 |
+
+A character's **aptitudes** are its class's times its race's modifiers, skill
+by skill (a skill either leaves out counts 1.0): a fighter of a race with
+`shields` 0.8 has `shields` 1.12. Every character has the same actions
+(`Characters.ACTIONS`: `step`, `wait`, `strike`, `pick-up`, `drop`, `equip`,
+`unequip`, `train`), and its items add theirs.
+
+A character is made as a den makes a mob, every draw unlogged
+(`Draws.vary`, sd 5%), in this order: its mass, speed and radius; its
+attributes (`Attributes.vary`, then `level` set to 1.0: every character starts
+at level 1); its natural weapon; its race's `hpPerLevel`; its background's
+skills above 0; then its background's kit (`Kit.draw`, each item's id after
+it). Its aptitudes and attribute gains are not varied. Its `hp` and `maxHp`
+are its race's times its toughness factor; it is `damageable`, doesn't `overlap`, and has no
+`skillPoints` until its first level. Its
+kit is equipped as a mob's is (a piece is worn when its slots are free) and is
+its children; `wearing`, `wielding` and `wornProtection` follow from it
+("Equipment"). Its `name` is the user's username. The race, class and
+background values are tuned in `libs/combat-sim`, which fights this character
+against the game's creatures under the game's rules (#1518). A `player` made
+otherwise (the seeded test area's) has no
+`characterClass` or `background`.
 
 A mob made by a den (`action-types.md`, `spawn`) has a **`spawner`** key: the
 id of the den (`entity:…`), optional, absent on every other entity. The den
@@ -130,7 +169,7 @@ The standard relations are `libs/codex`'s `factions.json`:
 
 A game may set its own in `factions` ("Games", below); without one it plays
 by the standard relations. An arena (#455) makes its fighting factions
-hostile to each other and not to `player`, so its spectator is left alone.
+hostile to each other and not to `player`, so its player is left alone until it strikes.
 world sends the relations of the area's game with each intelligence turn
 (`actions.md`, "Intelligence services").
 
@@ -403,7 +442,7 @@ token a **401**) makes a game from a **profile**, with new ids throughout
 The caller is the game's `owner` ("Game status"). It answers **201** with
 `Location: /api/world/resources/<game id>` and
 `{"game": "game:…", "area": "area:…", "entity": "entity:…"}`, `entity` being the
-caller's own in the area (the arena's spectator), or the one the game is about
+caller's own in the area (the arena's player), or the one the game is about
 (the dive's diver, the orbiter game's orbiter). An unknown profile, options that don't fit it, an
 unknown key or a body that isn't JSON is a **400** `{"error"}`, and nothing is
 written. `GET /api/world/games/profiles` lists the profiles and what their
@@ -414,7 +453,9 @@ options may be, so a client doesn't hard-code them:
   "mobs": [{"prototype": "goblin", "name": "goblin", "faction": "goblin"},
            {"prototype": "wild-dog", "name": "wild dog", "faction": "beast"},
            {"prototype": "cave-spider", "name": "cave spider", "faction": "swarm"}, "…"],
-  "maxDensPerMob": 4}},
+  "maxDensPerMob": 4,
+  "character": {"races": ["human"], "characterClasses": ["fighter"], "backgrounds": ["adventurer"],
+                "defaultChoice": {"race": "human", "characterClass": "fighter", "background": "adventurer"}}}},
   {"name": "dive", "options": {}},
   {"name": "orbiter", "options": {}}]}
 ```
@@ -458,15 +499,16 @@ its prototype (cap 3, wait a gaussian of mean 15 s, sd 5 s, truncated to
 circle two cells and 1.5 m inside the outline's inradius (`den[i].x`, `den[i].y`, every spot tried),
 until it is in that circle and 4 m from every other den and from the
 middle. The user who made it is in the
-middle as a **spectator**: a `player` (prototype `spectator`, category `humanoid`) that doesn't
-fight (`actions: ["step", "wait", "pick-up", "drop", "equip", "unequip", "train"]`, not `damageable`, `overlap`), up from time 0, so
-time moves when they act (`actions.md`, "Turns"). 1.5 m east of them lies a **rack**: a stash of one of
+middle as their **character** ("Characters"), of the race, class and background `options.character` names
+(`{"race", "characterClass", "background"}`; absent: the profile's `defaultChoice`; one that names none there is is a
+**400**), wearing its kit, up from time 0, so time moves when they act (`actions.md`, "Turns"). Its id is drawn
+after the dens' spots and its draws follow; the log's `generation.options.character` is the choice made. 1.5 m
+east of them lies a **rack**: a stash of one of
 each sample item to try on (short sword, buckler, leather cap, leather armour, cloak, leather boots, copper
 ring, copper bracelet, amulet), each item's mass drawn about its prototype's (`Draws.vary`) after every
-other draw of the arena, then its id, then the stash's ("Equipment", below). Since it `overlap`s, its
-steps go through the mobs and never block them. The game's `factions`
+other draw of the arena, then its id, then the stash's ("Equipment", below). The game's `factions`
 make each chosen faction hostile to the other chosen ones and none to
-`player`, so the mobs fight each other and leave the spectator alone. The
+`player`, so the mobs fight each other and leave the player alone; one it strikes may strike back ("Factions"). The
 game's `seed` is drawn as a dive game's is. The area's log begins with a
 `snapshot` whose `generation` is `{"profile", "options", "room": {"shape":
 "regular", "sides", "radius", "middle"}}` and whose `draws` are the dens' spots (`log.md`).
@@ -623,7 +665,9 @@ the first time its creature does the thing the skill is for, the skill appears a
 (`discover-skill`, `action-types.md`). There is no map key for what it has not done, so a client lists exactly the
 skills a creature has met. Skills rise only by spending `skillPoints` (+2 a character level, "Attributes and
 factions"): the `train` action takes `{skill, points}`, the skill must be discovered and `points` at most the unspent
-ones, and each point adds 1 to the level and costs 1 s of game time.
+ones, and each point adds the creature's **aptitude** for the skill to its level (`aptitudes`, 1.0 for a skill not
+listed and for a creature with none) and costs 1 s of game time. Aptitudes bias a character toward a role without
+capping anything: 20 points at 1.5 reach level 30 (factor 2.47), at 1.0 level 20 (2.17), at 0.5 level 10 (1.75).
 
 | skill | discovered by | what its factor multiplies |
 |---|---|---|
@@ -632,12 +676,19 @@ ones, and each point adds 1 to the level and costs 1 s of game time.
 | `dodging` | being struck at, hit or miss | evasion |
 | `armour` | being struck at while wearing body armour (an equipped `BodyArmour`) | eases encumbrance: the worn kilograms are divided by it |
 | `shields` | being struck at while holding a shield (an equipped `Shield`), or bashing with one | the shield's evasion bonus; accuracy and damage of a bash, and divides its time |
+| `toughness` | losing hp and living | max hp ("Toughness", below) |
 
 Every skill acts through one factor, `1 + ln(1 + level / 9)` (`MeleeAttack.skillFactor`, `SKILL_K` 9): 1 at 0 (and
 for a skill not discovered), 1.44 at 5, 1.74 at 10, with no cap. The factors are deterministic: skills add no draw to
 a fight (`action-types.md`, `melee-attack`, `line-attack`, `strike`). A mob's species gives it a few skills at once
 (unarmed, dodging, and the skill of the gear in its kit); a den varies each above 0 about its species' level
 (`Draws.vary`, sd 5%, unlogged, one draw each in the order given, after the natural armour's and before `hpPerLevel`).
+
+**Toughness** multiplies max hp by `1 + ln(1 + toughness / 9)` (`Progression.toughnessFactor`, `TOUGHNESS_K` 9):
+1.44 at 5, 1.69 at 9, no cap. A creature's `maxHp` is always its untoughened hp (its race's or species', plus each
+level's `hpPerLevel`) times that factor: a creature made with toughness (a species' or a background's) starts at it,
+each `level-up` adds `hpPerLevel` times it, and raising toughness rescales `maxHp` and raises `hp` by as much, so a
+creature that toughens heals what it gained (`action-types.md`, `raise-skill`).
 
 ```json
 "skillPoints": 1, "skills": {"swords": 3.0, "dodging": 1.0}

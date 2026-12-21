@@ -22,7 +22,7 @@ class GameStatusApiTest extends WorldTest {
 
     private static final String OTHER_USER = "00000000-0000-4000-8000-0000000000bb";
 
-    private record Arena(String game, String area, String spectator) {
+    private record Arena(String game, String area, String player) {
     }
 
     private Arena arena() throws Exception {
@@ -57,7 +57,7 @@ class GameStatusApiTest extends WorldTest {
         Arena arena = arena();
         assertThat(lastIntentAt(arena.area())).isNull();
         Instant before = Instant.now().minusSeconds(1);
-        HttpResponse<String> response = postIntent(waitIntent(arena.spectator(), 1.0), TestSupport.userToken(SUB));
+        HttpResponse<String> response = postIntent(waitIntent(arena.player(), 1.0), TestSupport.userToken(SUB));
         assertThat(response.statusCode()).as(response.body()).isEqualTo(200);
         assertThat(lastIntentAt(arena.area())).isAfter(before);
     }
@@ -68,7 +68,7 @@ class GameStatusApiTest extends WorldTest {
         tx.executeWithoutResult(_ -> store.update(game(arena.game()).closed(ClosedBecause.ABANDONED, Instant.now())));
         long version = resource(arena.area()).version();
 
-        HttpResponse<String> response = postIntent(waitIntent(arena.spectator(), 1.0), TestSupport.userToken(SUB));
+        HttpResponse<String> response = postIntent(waitIntent(arena.player(), 1.0), TestSupport.userToken(SUB));
         assertThat(response.statusCode()).as(response.body()).isEqualTo(409);
         assertThat(json(response).path("error").asText()).contains("closed");
         assertThat(resource(arena.area()).version()).isEqualTo(version);
@@ -87,7 +87,7 @@ class GameStatusApiTest extends WorldTest {
                 .swept(now.minus(Duration.ofDays(8)), now, Duration.ofDays(7), Duration.ofDays(30))));
         assertThat(game(arena.game()).status()).isEqualTo(GameStatus.IDLE);
 
-        HttpResponse<String> response = postIntent(waitIntent(arena.spectator(), 1.0), TestSupport.userToken(SUB));
+        HttpResponse<String> response = postIntent(waitIntent(arena.player(), 1.0), TestSupport.userToken(SUB));
         assertThat(response.statusCode()).as(response.body()).isEqualTo(200);
         assertThat(lastIntentAt(arena.area())).isAfter(now.minusSeconds(1));
     }
@@ -114,7 +114,7 @@ class GameStatusApiTest extends WorldTest {
     void theOwnerAbandonsTheirGameAndItIsClosed() throws Exception {
         Arena arena = arena();
         jdbc.update("INSERT INTO turn_outbox (area_id, entity, since, principal) VALUES (?, ?, 0, 'microbe')",
-                arena.area(), arena.spectator());
+                arena.area(), arena.player());
 
         HttpResponse<String> response = abandon(arena.game(), TestSupport.userToken(SUB));
         assertThat(response.statusCode()).as(response.body()).isEqualTo(200);
@@ -125,7 +125,7 @@ class GameStatusApiTest extends WorldTest {
         assertThat(game(arena.game()).status()).isEqualTo(GameStatus.CLOSED);
         assertThat(jdbc.queryForList("SELECT area_id FROM turn_outbox", String.class)).doesNotContain(arena.area());
 
-        HttpResponse<String> intent = postIntent(waitIntent(arena.spectator(), 1.0), TestSupport.userToken(SUB));
+        HttpResponse<String> intent = postIntent(waitIntent(arena.player(), 1.0), TestSupport.userToken(SUB));
         assertThat(intent.statusCode()).as(intent.body()).isEqualTo(409);
         HttpResponse<String> again = abandon(arena.game(), TestSupport.userToken(SUB));
         assertThat(again.statusCode()).as(again.body()).isEqualTo(409);

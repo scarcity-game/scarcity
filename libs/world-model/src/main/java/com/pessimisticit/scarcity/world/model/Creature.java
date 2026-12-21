@@ -1,10 +1,12 @@
 package com.pessimisticit.scarcity.world.model;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonSetter;
 import com.pessimisticit.scarcity.world.model.item.Equippable;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.random.RandomGenerator;
@@ -42,6 +44,11 @@ public abstract class Creature extends Entity {
     private Protection naturalProtection;
 
     private Protection wornProtection;
+
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private Map<String, Double> aptitudes;
+
+    private AttributeGains attributeGains;
 
     /** For Jackson. */
     protected Creature() {
@@ -202,6 +209,40 @@ public abstract class Creature extends Entity {
         return own != null && own.containsAll(wanted);
     }
 
+    /**
+     * How fast its skills rise, name to multiplier (> 0) of the levels a spent skill point buys; a skill not in it
+     * rises at 1.0 (docs/resources.md, "Skills"). Never null.
+     */
+    public Map<String, Double> aptitudes() {
+        return aptitudes;
+    }
+
+    /** Its aptitude for skill {@code name}: the levels one skill point buys in it, 1.0 when it has none listed. */
+    public double aptitude(String name) {
+        return aptitudes.getOrDefault(name, 1.0);
+    }
+
+    /** The same creature with these aptitudes (name to multiplier, in order); an empty map or null: 1.0 for every skill. */
+    public final Creature withAptitudes(Map<String, Double> newAptitudes) {
+        Creature copy = copy();
+        copy.aptitudes = newAptitudes;
+        copy.validate();
+        return copy;
+    }
+
+    /** What each level up adds to its attributes; null: nothing. */
+    public AttributeGains attributeGains() {
+        return attributeGains;
+    }
+
+    /** The same creature gaining these attributes each level up; null: none. */
+    public final Creature withAttributeGains(AttributeGains newAttributeGains) {
+        Creature copy = copy();
+        copy.attributeGains = newAttributeGains;
+        copy.validate();
+        return copy;
+    }
+
     /** The same creature with this blood; null: it doesn't bleed. */
     public final Creature withBloodColor(BloodColor newBloodColor) {
         Creature copy = copy();
@@ -219,6 +260,10 @@ public abstract class Creature extends Entity {
     @Override
     protected void validate() {
         super.validate();
+        aptitudes = Skills.checkedAptitudes(aptitudes);
+        if (attributeGains != null && attributes() == null) {
+            throw new IllegalArgumentException("attributeGains: only a creature with attributes has them");
+        }
         if (category != null && Category.of(Check.text(category, "category")).isEmpty()) {
             throw new IllegalArgumentException("category: unknown '" + category + "', not one of "
                     + Category.standard().keySet());

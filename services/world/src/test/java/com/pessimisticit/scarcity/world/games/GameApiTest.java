@@ -9,6 +9,7 @@ import com.pessimisticit.scarcity.world.model.Controller;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Game;
 import com.pessimisticit.scarcity.world.model.Item;
+import com.pessimisticit.scarcity.world.model.Player;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Stash;
 import com.pessimisticit.scarcity.world.seed.ArenaGame;
@@ -36,6 +37,11 @@ class GameApiTest extends WorldTest {
                 .map(mob -> mob.path("prototype").asText() + "/" + mob.path("faction").asText()))
                 .startsWith("goblin/goblin", "wild-dog/beast", "cave-spider/swarm")
                 .hasSize(ArenaGame.MOBS.size());
+        JsonNode character = arena.path("options").path("character");
+        assertThat(character.path("races").path(0).asText()).isEqualTo("human");
+        assertThat(character.path("characterClasses").path(0).asText()).isEqualTo("fighter");
+        assertThat(character.path("backgrounds").path(0).asText()).isEqualTo("adventurer");
+        assertThat(character.path("defaultChoice").path("race").asText()).isEqualTo("human");
     }
 
     /**
@@ -112,13 +118,13 @@ class GameApiTest extends WorldTest {
     }
 
     @Test
-    void anArenaIsMadeWithItsDensAndTheSpectatorUp() throws Exception {
+    void anArenaIsMadeWithItsDensAndTheUsersCharacterUp() throws Exception {
         HttpResponse<String> response = postGame(ARENA, TestSupport.userToken(SUB));
         assertThat(response.statusCode()).as(response.body()).isEqualTo(201);
         JsonNode made = json(response);
         String gameId = made.path("game").asText();
         String areaId = made.path("area").asText();
-        String spectatorId = made.path("entity").asText();
+        String playerId = made.path("entity").asText();
         assertThat(response.headers().firstValue("Location")).hasValue("/api/world/resources/" + gameId);
 
         HttpResponse<String> game = get(port, "/api/world/resources/" + gameId, TestSupport.validToken());
@@ -129,21 +135,27 @@ class GameApiTest extends WorldTest {
         List<Entity> children = children(areaId);
         assertThat(children).filteredOn(entity -> "den".equals(entity.prototype())).hasSize(3);
         assertThat(resource(areaId).children()).anyMatch(id -> id.startsWith("cell:"));
-        Entity spectator = entity(spectatorId);
-        assertThat(spectator.controller()).isEqualTo(new Controller.User(SUB));
+        Player player = (Player) entity(playerId);
+        assertThat(player.controller()).isEqualTo(new Controller.User(SUB));
+        assertThat(player.prototype()).isEqualTo("human");
+        assertThat(player.characterClass()).isEqualTo("fighter");
+        assertThat(player.wearing()).as("the adventurer's kit, worn").hasSize(5);
+        assertThat(resource(playerId).children()).hasSize(5)
+                .allMatch(id -> ((Item) resource(id)).equipped());
         assertThat(((Area) resource(areaId)).activeEntity().entity())
-                .isEqualTo(spectatorId);
+                .isEqualTo(playerId);
 
         JsonNode log = json(get(port, "/api/world/log?area=" + areaId, TestSupport.validToken()));
         JsonNode first = log.path("entries").path(0);
         assertThat(first.path("kind").asText()).isEqualTo("snapshot");
         assertThat(first.path("generation").path("profile").asText()).isEqualTo("arena");
+        assertThat(first.path("generation").path("options").path("character").path("race").asText()).isEqualTo("human");
         assertThat(first.path("generation").path("tessellation").path("type").asText()).isEqualTo("hexagons");
         assertThat(first.path("draws").isEmpty()).as("no generation draw is logged").isTrue();
     }
 
     @Test
-    void whenTheSpectatorWaitsTheDensSpawn() throws Exception {
+    void whenThePlayerWaitsTheDensSpawn() throws Exception {
         JsonNode made = json(postGame(ARENA, TestSupport.userToken(SUB)));
         String areaId = made.path("area").asText();
         HttpResponse<String> response = postIntent(waitIntent(made.path("entity").asText(), 60.0), TestSupport.userToken(SUB));
@@ -157,27 +169,28 @@ class GameApiTest extends WorldTest {
     }
 
     @Test
-    void theSpectatorPicksUpGearFromTheRackAndWearsIt() throws Exception {
+    void thePlayerPicksUpGearFromTheRackAndWearsIt() throws Exception {
         JsonNode made = json(postGame(ARENA, TestSupport.userToken(SUB)));
         String areaId = made.path("area").asText();
-        String spectator = made.path("entity").asText();
+        String player = made.path("entity").asText();
+        List<String> kit = resource(player).children();
         Entity rack = children(areaId).stream().filter(Stash.class::isInstance).findFirst().orElseThrow();
-        String sword = resource(rack.id()).children().stream()
-                .filter(id -> "short-sword".equals(((Item) resource(id)).prototype())).findFirst().orElseThrow();
+        String ring = resource(rack.id()).children().stream()
+                .filter(id -> "copper-ring".equals(((Item) resource(id)).prototype())).findFirst().orElseThrow();
 
-        assertThat(act(spectator, "pick-up", "{\"item\":\"" + sword + "\"}").statusCode())
+        assertThat(act(player, "pick-up", "{\"item\":\"" + ring + "\"}").statusCode())
                 .as("the rack is 1.5 m away, out of reach").isEqualTo(422);
         Position near = new Position(ArenaRack.SPOT.x() - 0.5, ArenaRack.SPOT.y());
-        assertThat(act(spectator, "step", "{\"to\":{\"x\":" + near.x() + ",\"y\":" + near.y() + "}}").statusCode())
+        assertThat(act(player, "step", "{\"to\":{\"x\":" + near.x() + ",\"y\":" + near.y() + "}}").statusCode())
                 .isEqualTo(200);
-        assertThat(act(spectator, "pick-up", "{\"item\":\"" + sword + "\"}").statusCode()).isEqualTo(200);
+        assertThat(act(player, "pick-up", "{\"item\":\"" + ring + "\"}").statusCode()).isEqualTo(200);
 
-        List<String> carried = resource(spectator).children();
-        assertThat(carried).hasSize(1).doesNotContain(sword);
-        assertThat(resource(rack.id()).children()).hasSize(ArenaRack.ITEMS.size() - 1).doesNotContain(sword);
-        assertThat(act(spectator, "equip", "{\"item\":\"" + carried.getFirst() + "\"}").statusCode()).isEqualTo(200);
-        Item worn = (Item) resource(carried.getFirst());
-        assertThat(worn.prototype()).isEqualTo("short-sword");
+        List<String> picked = resource(player).children().stream().filter(id -> !kit.contains(id)).toList();
+        assertThat(picked).hasSize(1).doesNotContain(ring);
+        assertThat(resource(rack.id()).children()).hasSize(ArenaRack.ITEMS.size() - 1).doesNotContain(ring);
+        assertThat(act(player, "equip", "{\"item\":\"" + picked.getFirst() + "\"}").statusCode()).isEqualTo(200);
+        Item worn = (Item) resource(picked.getFirst());
+        assertThat(worn.prototype()).isEqualTo("copper-ring");
         assertThat(worn.equipped()).isTrue();
     }
 
@@ -194,6 +207,8 @@ class GameApiTest extends WorldTest {
                 "{\"profile\":\"arena\",\"options\":{\"dens\":[{\"prototype\":\"pillar\",\"count\":1}]}}",
                 "{\"profile\":\"arena\",\"options\":{\"dens\":[{\"prototype\":\"goblin\",\"count\":5}]}}",
                 "{\"profile\":\"arena\",\"options\":{}}",
+                "{\"profile\":\"arena\",\"options\":{\"dens\":[{\"prototype\":\"goblin\",\"count\":1}],"
+                        + "\"character\":{\"race\":\"elf\",\"characterClass\":\"fighter\",\"background\":\"adventurer\"}}}",
                 "{\"profile\":\"dungeon\",\"options\":{}}",
                 "{\"profile\":\"arena\"}",
                 "{\"profile\":\"arena\",\"options\":{\"dens\":[]},\"extra\":1}",

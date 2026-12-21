@@ -4,10 +4,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.within;
 
+import com.pessimisticit.scarcity.world.model.Creature;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.EntityTemplate;
+import com.pessimisticit.scarcity.world.model.Growth;
 import com.pessimisticit.scarcity.world.model.InvalidAction;
 import com.pessimisticit.scarcity.world.model.Position;
+import com.pessimisticit.scarcity.world.model.Progression;
 import com.pessimisticit.scarcity.world.model.Skills;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -89,9 +92,53 @@ class SkillsTest {
     void raisingSpendsPointsOnTheSkillAndNothingElseRaisesIt() {
         FakeContext ctx = ctx(ordered("swords", 1.5, "dodging", 0.0));
         RaiseSkill.INSTANCE.run(new RaiseSkill.Params(GOBLIN, "swords", 2), ctx);
-        assertThat(ctx.result).isEqualTo(new RaiseSkill.Result(GOBLIN, "swords", 2, 3.5, 0));
+        assertThat(ctx.result).isEqualTo(new RaiseSkill.Result(GOBLIN, "swords", 2, 1.0, 3.5, 0));
         assertThat(ctx.peek(GOBLIN).skills()).containsExactly(Map.entry("swords", 3.5), Map.entry("dodging", 0.0));
         assertThat(ctx.peek(GOBLIN).skillPoints()).isZero();
+    }
+
+    @Test
+    void eachPointBuysTheAptitudeInLevelsOfThatSkillOnly() {
+        FakeContext ctx = ctx(ordered("swords", 1.0, "dodging", 0.0));
+        ctx.update(GOBLIN, goblin -> ((Creature) goblin).withAptitudes(Map.of("swords", 1.5, "dodging", 0.5)));
+        RaiseSkill.INSTANCE.run(new RaiseSkill.Params(GOBLIN, "swords", 1), ctx);
+        assertThat(ctx.result).isEqualTo(new RaiseSkill.Result(GOBLIN, "swords", 1, 1.5, 2.5, 1));
+        RaiseSkill.INSTANCE.run(new RaiseSkill.Params(GOBLIN, "dodging", 1), ctx);
+        assertThat(ctx.result).isEqualTo(new RaiseSkill.Result(GOBLIN, "dodging", 1, 0.5, 0.5, 0));
+    }
+
+    @Test
+    void raisingToughnessScalesMaxHpByItsFactorAndHealsWhatItAdds() {
+        FakeContext ctx = ctx(ordered("toughness", 0.0));
+        ctx.update(GOBLIN, goblin -> goblin.withHp(4.0).withMaxHp(10.0));
+        RaiseSkill.INSTANCE.run(new RaiseSkill.Params(GOBLIN, "toughness", 2), ctx);
+        double maxHp = 10.0 * (1 + Math.log1p(2.0 / Progression.TOUGHNESS_K));
+        assertThat(ctx.peek(GOBLIN).maxHp()).isCloseTo(maxHp, within(1e-9));
+        assertThat(ctx.peek(GOBLIN).hp()).as("hurt by 6 before, still").isCloseTo(maxHp - 6.0, within(1e-9));
+        assertThat(ctx.peek(GOBLIN).skill("toughness")).isEqualTo(2.0);
+    }
+
+    @Test
+    void aSpeciesToughnessMultipliesTheHpAMobIsMadeWith() {
+        Entity made = new Growth(new EntityTemplate("goblin").at(new Position(1.0, 1.0))
+                .withHp(8.0).withMaxHp(8.0).withSkills(Map.of("toughness", 9.0))).toughenedAtMaking();
+        assertThat(made.maxHp()).isCloseTo(8.0 * (1 + Math.log(2.0)), within(1e-9));
+        assertThat(made.hp()).isEqualTo(made.maxHp());
+    }
+
+    @Test
+    void aCharactersAptitudesAreItsClassesTimesItsRacesModifiers() {
+        Map<String, Double> combined = Skills.combinedAptitudes(ordered("swords", 1.3, "dodging", 0.9),
+                ordered("dodging", 1.2, "unarmed", 1.5));
+        assertThat(combined).containsExactly(Map.entry("swords", 1.3), Map.entry("dodging", 0.9 * 1.2),
+                Map.entry("unarmed", 1.5));
+    }
+
+    @Test
+    void anAptitudeAtOrBelowZeroIsRefused() {
+        Creature goblin = (Creature) new EntityTemplate("goblin").at(new Position(1.0, 1.0));
+        assertThatThrownBy(() -> goblin.withAptitudes(Map.of("swords", 0.0)))
+                .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("aptitudes.swords");
     }
 
     @Test

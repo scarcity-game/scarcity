@@ -7,6 +7,7 @@ import com.pessimisticit.scarcity.world.levels.LevelLog;
 import com.pessimisticit.scarcity.world.levels.LevelMaker;
 import com.pessimisticit.scarcity.world.model.Owner;
 import com.pessimisticit.scarcity.world.model.Resource;
+import com.pessimisticit.scarcity.world.model.character.Characters;
 import com.pessimisticit.scarcity.world.play.AreaAdvance;
 import com.pessimisticit.scarcity.world.seed.ArenaGame;
 import com.pessimisticit.scarcity.world.seed.DiveGame;
@@ -37,9 +38,12 @@ public class Games {
     private final WorldBuildProperties worldBuildProperties;
     private final LevelMaker levelMaker;
     private final TransactionTemplate tx;
+    private final Characters characters;
 
     Games(ResourceStore resourceStore, LevelLog levelLog, AreaAdvance areaAdvance, RandomGenerator rng,
-            WorldBuildProperties worldBuildProperties, LevelMaker levelMaker, TransactionTemplate tx) {
+            WorldBuildProperties worldBuildProperties, LevelMaker levelMaker, TransactionTemplate tx,
+            Characters characters) {
+        this.characters = characters;
         this.levelMaker = levelMaker;
         this.resourceStore = resourceStore;
         this.levelLog = levelLog;
@@ -49,9 +53,13 @@ public class Games {
         this.tx = tx;
     }
 
-    /** An arena made and watched by {@code owner}. */
+    /**
+     * An arena made by {@code owner}, who plays a character of their choice in it with its starting gear.
+     *
+     * @throws IllegalArgumentException if the options' character names a race, class or background there isn't
+     */
     Made arena(ArenaGame.Options options, Owner owner) {
-        ArenaGame.Arena arena = ArenaGame.make(options, owner, rng, worldBuildProperties.sha());
+        ArenaGame.Arena arena = ArenaGame.make(options, owner, characters, rng, worldBuildProperties.sha());
         String gameId = arena.game().id();
         String areaId = arena.area().id();
         tx.executeWithoutResult(_ -> {
@@ -59,15 +67,17 @@ public class Games {
             resourceStore.create(arena.area(), gameId);
             List<Resource> children = new ArrayList<>(arena.walls());
             children.addAll(arena.dens());
-            children.add(arena.spectator());
+            children.add(arena.character().player());
             children.add(arena.rack().stash());
             children.addAll(arena.cells());
             resourceStore.applyChildren(areaId, children, List.of(), null);
+            resourceStore.applyChildren(arena.character().player().id(), List.<Resource>copyOf(arena.character().items()),
+                    List.of(), null);
             resourceStore.applyChildren(arena.rack().stash().id(), List.<Resource>copyOf(arena.rack().items()), List.of(), null);
             levelLog.start(areaId, arena.generation());
             areaAdvance.refreshQueue(areaId);
         });
-        return new Made(gameId, areaId, arena.spectator().id());
+        return new Made(gameId, areaId, arena.character().player().id());
     }
 
     /**

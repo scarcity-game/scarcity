@@ -9,28 +9,29 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * What the fighter carries and how it spent its skill points to use it.
+ * What the character carries and how it spent its skill points to use it.
  *
- * @param items the items it carries, each a prototype and a quality, all equipped
- * @param skills the skills it has trained at each fighter level ({@link Roster#levelKey}): an illustrative spend of
- *     the 2 points each level after the first gives, each point adding 1 to a skill; a level it names none for has none
+ * @param items the items it carries, each a prototype and a quality, all equipped; absent for its background's kit
+ * @param points the skill points it has spent by each character level ({@link Roster#levelKey}), skill to points: an
+ *     illustrative spend of the points each level after the first gives, each raising the skill by the character's
+ *     aptitude for it; a level it names none for has spent none
  */
 public record Loadout(
-        @JsonProperty(required = true) List<ItemTemplate> items,
-        @JsonProperty(required = true) Map<String, Map<String, Double>> skills) {
+        List<ItemTemplate> items,
+        @JsonProperty(required = true) Map<String, Map<String, Integer>> points) {
 
     public Loadout {
-        items = List.copyOf(items);
-        Map<String, Map<String, Double>> byLevel = new LinkedHashMap<>();
-        skills.forEach((level, row) -> {
-            row.forEach((skill, value) -> Check.nonNegative(value, "skills." + level + "." + skill));
+        items = items == null ? null : List.copyOf(items);
+        Map<String, Map<String, Integer>> byLevel = new LinkedHashMap<>();
+        points.forEach((level, row) -> {
+            row.forEach((skill, value) -> Check.positive(value, "points." + level + "." + skill));
             byLevel.put(level, Collections.unmodifiableMap(new LinkedHashMap<>(row)));
         });
-        skills = Collections.unmodifiableMap(byLevel);
+        points = Collections.unmodifiableMap(byLevel);
     }
 
-    /** The skills it has at the level {@code levelKey}; none when it names none. */
-    Map<String, Double> skillsAt(String levelKey) {
-        return skills.getOrDefault(levelKey, Map.of());
+    /** The points it has spent by the level {@code levelKey}; none when it names none. */
+    Map<String, Integer> pointsAt(String levelKey) {
+        return points.getOrDefault(levelKey, Map.of());
     }
 }

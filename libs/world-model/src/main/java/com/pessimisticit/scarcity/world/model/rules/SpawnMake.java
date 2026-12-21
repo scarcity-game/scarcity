@@ -7,6 +7,7 @@ import com.pessimisticit.scarcity.world.model.Creature;
 import com.pessimisticit.scarcity.world.model.Draws;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.EntityTemplate;
+import com.pessimisticit.scarcity.world.model.Growth;
 import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Skills;
@@ -82,7 +83,10 @@ public final class SpawnMake implements Effect<SpawnMake.Params> {
         return choices.get(Draws.categorical(ctx.random(), weights).value()).prototype();
     }
 
-    /** The mob with its mass, speed, attributes, natural weapon, natural armour, skills and hp per level varied, its controller and its spawner. */
+    /**
+     * The mob with its mass, speed, attributes, natural weapon, natural armour, skills and hp per level varied, its hp
+     * times its toughness factor ({@link Growth#toughenedAtMaking}), its controller and its spawner.
+     */
     private static Entity made(EffectContext ctx, Entity base, Params params) {
         Entity mob = base;
         if (mob.mass() != null) {
@@ -102,6 +106,7 @@ public final class SpawnMake implements Effect<SpawnMake.Params> {
         if (mob.hpPerLevel() != null) {
             mob = mob.withHpPerLevel(varied(ctx, mob.hpPerLevel()));
         }
+        mob = new Growth(mob).toughenedAtMaking();
         return mob.withBehaviour(null).withController(params.spawn().controller()).withSpawner(params.den());
     }
 
