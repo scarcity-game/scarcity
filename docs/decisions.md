@@ -18,6 +18,16 @@ idle), interest management and fog of war, deltas in patches, Redis Streams
 for fan-out, area leases across `world` instances, and services that control NPCs at different levels of intelligence through
 the same intents API.
 
+## 2026-12-22: each species names its intelligence (#1514)
+A mob class names the intelligence service that plays it (`Species.intelligence()`), which becomes its
+prototype's `controller`; `spawn-make` keeps it, and a den's `spawn` params lose `controller` (stored dens are
+migrated, V25). Hunting beasts name `predator`, passive ones `grazer`, the mouse `microbe`, and the rest
+`brawler`, including the unthinking ones (slimes, oozes, insects, fungi, zombies) that will move to `microbe`
+in #1510 once it can fight: moving them now would leave them only wandering. Until `predator` (#1511) and
+`grazer` (#1512) exist, world's registry maps both to brawler's URL, so nothing plays differently yet.
+Chosen with the human over naming only the existing services (each later issue would reassign its species)
+and over moving the unthinking ones to microbe at once.
+
 ## 2026-12-21: the simulator fights the game's character; toughness raises max hp (#1518)
 - **What.** `libs/combat-sim` no longer fights its own fighter build: it makes the game's character
   (`Characters.make`, human fighter adventurer) and grows it with the game's own rules (`Growth`: `levelledUp`,

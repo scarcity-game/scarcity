@@ -29,7 +29,8 @@ import tools.jackson.databind.JsonNode;
  * An arena's mobs, made by their dens while the player waits, take their turns inside the
  * player's advance (docs/actions.md, "Intelligence services"): a mob the advance made is asked
  * about with its id and first version, so the wait is one advance, not one per spawn.
- * {@code brawler} is a stub that always waits a second.
+ * {@code brawler}, and {@code predator} and {@code grazer} as k8s routes them to it until they exist, are a
+ * stub that always waits a second.
  */
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 class ArenaTurnsTest extends WorldTest {
@@ -56,8 +57,10 @@ class ArenaTurnsTest extends WorldTest {
     @DynamicPropertySource
 static void intelligence(DynamicPropertyRegistry registry) {
         String base = "http://127.0.0.1:" + STUB.getAddress().getPort();
-        registry.add("world.intelligence.services.brawler.base-url", () -> base);
-        registry.add("world.intelligence.services.brawler.range", () -> "8.0");
+        for (String principal : List.of("brawler", "predator", "grazer")) {
+            registry.add("world.intelligence.services." + principal + ".base-url", () -> base);
+            registry.add("world.intelligence.services." + principal + ".range", () -> "8.0");
+        }
         registry.add("world.intelligence.auth-url", () -> base);
         registry.add("world.intelligence.api-key", () -> "test-key");
         registry.add("world.intelligence.timeout", () -> "2s");

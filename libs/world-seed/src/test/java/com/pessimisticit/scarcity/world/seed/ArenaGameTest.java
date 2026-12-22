@@ -47,7 +47,7 @@ class ArenaGameTest {
     }
 
     @Test
-    void theDensSpawnTheirPrototypeForBrawler() {
+    void theDensSpawnTheirPrototype() {
         ArenaGame.Arena arena = make(1);
         assertThat(arena.dens()).hasSize(3);
         List<String> spawned = new ArrayList<>();
@@ -55,7 +55,6 @@ class ArenaGameTest {
             assertThat(den.prototype()).isEqualTo("den");
             Spawn.Params spawn = WorldJson.fromJson(WorldJson.toJson(
                     ((Behaviour.Repeat) den.behaviour()).actionSpec().params()), Spawn.Params.class);
-            assertThat(spawn.controller()).isEqualTo(ArenaGame.BRAWLER);
             assertThat(spawn.cap()).isEqualTo(ArenaGame.DEN_CAP);
             spawned.add(spawn.choices().get(0).prototype());
         }

@@ -4,7 +4,6 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.pessimisticit.scarcity.world.model.ActionSpec;
 import com.pessimisticit.scarcity.world.model.Check;
-import com.pessimisticit.scarcity.world.model.Controller;
 import com.pessimisticit.scarcity.world.model.Draw;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.EntityTemplate;
@@ -67,7 +66,6 @@ public final class Spawn implements Action<Spawn.Params> {
     public record Params(
             @JsonProperty(required = true) List<Choice> choices,
             @JsonProperty(required = true) int cap,
-            @JsonProperty(required = true) Controller controller,
             @JsonProperty(required = true) Interval interval,
             Double waited) {
         public Params {
@@ -79,14 +77,13 @@ public final class Spawn implements Action<Spawn.Params> {
             if (cap < 1) {
                 throw new IllegalArgumentException("cap: must be at least 1, got " + cap);
             }
-            Check.required(controller, "controller");
             Check.required(interval, "interval");
             waited = Check.optionalPositive(waited, "waited");
         }
 
         /** The same params as the waiting action of a cycle. */
         public Params waiting(double wait) {
-            return new Params(choices, cap, controller, interval, wait);
+            return new Params(choices, cap, interval, wait);
         }
     }
 

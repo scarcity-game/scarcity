@@ -39,6 +39,11 @@ public final class Goblin extends Humanoid implements Goblinkin {
     }
 
     @Override
+    protected String intelligence() {
+        return BRAWLER;
+    }
+
+    @Override
     protected Map<String, String> colours() {
         return COLOURS;
     }

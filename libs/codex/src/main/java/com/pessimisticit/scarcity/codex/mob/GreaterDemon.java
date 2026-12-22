@@ -38,6 +38,11 @@ public final class GreaterDemon extends Demon implements Demonic {
     }
 
     @Override
+    protected String intelligence() {
+        return BRAWLER;
+    }
+
+    @Override
     protected Map<String, String> colours() {
         return COLOURS;
     }

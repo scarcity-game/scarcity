@@ -35,6 +35,11 @@ public final class Mouse extends Rodent implements Vermin {
     }
 
     @Override
+    protected String intelligence() {
+        return MICROBE;
+    }
+
+    @Override
     protected Map<String, String> colours() {
         return COLOURS;
     }

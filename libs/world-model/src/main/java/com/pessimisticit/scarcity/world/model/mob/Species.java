@@ -4,6 +4,7 @@ import com.pessimisticit.scarcity.world.model.Appearance;
 import com.pessimisticit.scarcity.world.model.Attributes;
 import com.pessimisticit.scarcity.world.model.BloodColor;
 import com.pessimisticit.scarcity.world.model.Body;
+import com.pessimisticit.scarcity.world.model.Controller;
 import com.pessimisticit.scarcity.world.model.Creature;
 import com.pessimisticit.scarcity.world.model.DamageTypes;
 import com.pessimisticit.scarcity.world.model.Entity;
@@ -22,11 +23,25 @@ import java.util.Map;
  * {@code libs/codex}. The category class
  * says how it is drawn and what it can wear, the faction whose side it is on, and the mob class its game values
  * ({@link Profile}) and its colours. Colours never vary: every goblin has the same. {@link Mobs} lists them all, from the game's {@link com.pessimisticit.scarcity.world.model.Content}.
+ * The mob class also names the intelligence service that plays it ({@link #intelligence}): its prototype's
+ * {@code controller}, which every mob made from it keeps.
  */
 public abstract class Species extends Mob implements FactionMember {
 
     /** The actions of a mob that fights. */
     protected static final List<String> FIGHTER = List.of("step", "wait", "strike");
+
+    /** Fights whatever it is hostile to: the brawler service. */
+    protected static final String BRAWLER = "brawler";
+
+    /** Hunts, and flees at low health: the predator service (#1511; world routes it to brawler until then). */
+    protected static final String PREDATOR = "predator";
+
+    /** Wanders until confronted: the grazer service (#1512; world routes it to brawler until then). */
+    protected static final String GRAZER = "grazer";
+
+    /** Unthinking: the microbe service. */
+    protected static final String MICROBE = "microbe";
 
     protected Species(String prototype, String name, String category) {
         super(prototype, name, category);
@@ -43,6 +58,9 @@ public abstract class Species extends Mob implements FactionMember {
             Attributes attributes, List<String> actions, Body body, BloodColor bloodColor,
             WeaponStats naturalWeapon) {
     }
+
+    /** The principal of the intelligence service that plays every mob of the class. */
+    protected abstract String intelligence();
 
     /** Paint slot to colour, one for each slot of its category; the same for every mob of the class. */
     protected abstract Map<String, String> colours();
@@ -65,7 +83,8 @@ public abstract class Species extends Mob implements FactionMember {
                 .withHpPerLevel(profile.hp() * Progression.HP_PER_LEVEL_FRACTION)
                 .withAttributes(profile.attributes())
                 .withFaction(blank.factionName())
-                .withActions(profile.actions());
+                .withActions(profile.actions())
+                .withController(new Controller.Service(blank.intelligence()));
         return (Species) ((Creature) entity).withBody(profile.body()).withBloodColor(profile.bloodColor())
                 .withNaturalWeapon(profile.naturalWeapon());
     }

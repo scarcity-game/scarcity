@@ -299,14 +299,17 @@ A **controller** says who decides what a resource does next:
 
 ### Intelligence services
 An **intelligence service** is a service controller that plays mobs
-(`microbe` plays the mice, `brawler` the fighters). It holds no socket, keeps no state, and never
+(`docs/resources.md`, "Appearance": each species names its own, which becomes its
+prototype's `controller`, #1514). It holds no socket, keeps no state, and never
 calls world. Instead, world POSTs it each turn of an entity it controls,
 with the context it needs, and the response carries the chosen intent
 (#372, `decisions.md` 2026-11-26).
 - **The registry.** world's configuration maps each intelligence principal
   to `{base-url, range, overlapping}`, e.g. `microbe → http://microbe:8080, 8.0`. A
   service principal that isn't in it is an npc service and gets `turn`
-  frames instead. Range is per service for now; a perception stat per
+  frames instead. Until `predator` (#1511) and `grazer` (#1512) exist, k8s
+  registers both with brawler's base URL: brawler plays them as fighters.
+  Range is per service for now; a perception stat per
   prototype may replace it. `overlapping` (default `false`) says whether the
   service is sent the entities others may stand on or over (below).
 - **The turn request.** `POST <base-url>/turn` with world's service token

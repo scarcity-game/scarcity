@@ -37,6 +37,11 @@ public final class Wyrmling extends Dragon implements Reptile {
     }
 
     @Override
+    protected String intelligence() {
+        return PREDATOR;
+    }
+
+    @Override
     protected Map<String, String> colours() {
         return COLOURS;
     }

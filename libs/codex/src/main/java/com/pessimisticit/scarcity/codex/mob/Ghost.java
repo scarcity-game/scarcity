@@ -34,6 +34,11 @@ public final class Ghost extends Spectre implements Undead {
     }
 
     @Override
+    protected String intelligence() {
+        return BRAWLER;
+    }
+
+    @Override
     protected Map<String, String> colours() {
         return COLOURS;
     }

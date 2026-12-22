@@ -43,6 +43,11 @@ public final class HillGiant extends Titan implements Giantkin {
     }
 
     @Override
+    protected String intelligence() {
+        return BRAWLER;
+    }
+
+    @Override
     protected Map<String, String> colours() {
         return COLOURS;
     }

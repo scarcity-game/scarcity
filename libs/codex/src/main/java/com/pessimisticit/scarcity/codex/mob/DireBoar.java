@@ -37,6 +37,11 @@ public final class DireBoar extends Ungulate implements Beast {
     }
 
     @Override
+    protected String intelligence() {
+        return GRAZER;
+    }
+
+    @Override
     protected Map<String, String> colours() {
         return COLOURS;
     }

@@ -34,6 +34,11 @@ public final class GreyOoze extends Ooze implements Aberration {
     }
 
     @Override
+    protected String intelligence() {
+        return BRAWLER;
+    }
+
+    @Override
     protected Map<String, String> colours() {
         return COLOURS;
     }

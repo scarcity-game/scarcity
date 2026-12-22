@@ -84,9 +84,6 @@ public final class ArenaGame {
     public static final int DEN_CAP = 3;
     public static final Spawn.Interval DEN_INTERVAL = new Spawn.Interval(15.0, 5.0, 5.0, 40.0);
 
-    /** Who plays the mobs. */
-    public static final Controller BRAWLER = new Controller.Service("brawler");
-
     private ArenaGame() {
     }
 
@@ -213,8 +210,7 @@ public final class ArenaGame {
     }
 
     private static Entity den(String prototype, Position spot) {
-        Spawn.Params spawn = new Spawn.Params(List.of(new Spawn.Choice(1.0, prototype)), DEN_CAP, BRAWLER,
-                DEN_INTERVAL, null);
+        Spawn.Params spawn = new Spawn.Params(List.of(new Spawn.Choice(1.0, prototype)), DEN_CAP, DEN_INTERVAL, null);
         return new EntityTemplate("den").at(spot).withBehaviour(new Behaviour.Repeat(Spawn.specFor(spawn)));
     }
 

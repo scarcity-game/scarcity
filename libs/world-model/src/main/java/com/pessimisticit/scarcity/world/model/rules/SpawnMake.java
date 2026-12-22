@@ -85,7 +85,8 @@ public final class SpawnMake implements Effect<SpawnMake.Params> {
 
     /**
      * The mob with its mass, speed, attributes, natural weapon, natural armour, skills and hp per level varied, its hp
-     * times its toughness factor ({@link Growth#toughenedAtMaking}), its controller and its spawner.
+     * times its toughness factor ({@link Growth#toughenedAtMaking}), and its spawner. It keeps its prototype's
+     * controller: the intelligence its species names.
      */
     private static Entity made(EffectContext ctx, Entity base, Params params) {
         Entity mob = base;
@@ -107,7 +108,7 @@ public final class SpawnMake implements Effect<SpawnMake.Params> {
             mob = mob.withHpPerLevel(varied(ctx, mob.hpPerLevel()));
         }
         mob = new Growth(mob).toughenedAtMaking();
-        return mob.withBehaviour(null).withController(params.spawn().controller()).withSpawner(params.den());
+        return mob.withBehaviour(null).withSpawner(params.den());
     }
 
     private static double varied(EffectContext ctx, double value) {

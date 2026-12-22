@@ -825,8 +825,10 @@ An `equipment` entry of a piece made well or badly carries its `quality`:
   (`…model.mob`): `Mob` → **category** (`Humanoid`, `Canine`: the sprite and
   body category) → **faction** (`Goblinkin`, an interface, since a faction
   spans categories: the goblin is `Humanoid`, the kobold `Smallfolk`) → the
-  **mob** (`Goblin`: its game values and its colours). Each category has one
-  mob so far, so the mob class holds every colour.
+  **mob** (`Goblin`: its game values, its colours, and the intelligence
+  service that plays it, which is its prototype's `controller` and so every
+  mob made from it: `brawler`, `predator`, `grazer` or `microbe`, #1514).
+  Each category has one mob so far, so the mob class holds every colour.
 - Every other prototype's is in `libs/codex`'s `appearances.json`.
 - `content/sprites` checks both against its categories. The client draws
   only from `appearance`; it no longer keeps colours of its own.
