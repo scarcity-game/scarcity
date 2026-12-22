@@ -35,6 +35,11 @@ public final class GiantBat extends Bat implements Winged {
     }
 
     @Override
+    protected String intelligence() {
+        return GRAZER;
+    }
+
+    @Override
     protected Map<String, String> colours() {
         return COLOURS;
     }

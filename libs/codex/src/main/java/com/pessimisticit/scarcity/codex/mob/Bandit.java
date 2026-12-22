@@ -41,6 +41,11 @@ public final class Bandit extends Humanoid implements Outlaws {
     }
 
     @Override
+    protected String intelligence() {
+        return BRAWLER;
+    }
+
+    @Override
     protected Map<String, String> colours() {
         return COLOURS;
     }

@@ -37,6 +37,11 @@ public final class Warg extends Canine implements Goblinkin {
     }
 
     @Override
+    protected String intelligence() {
+        return PREDATOR;
+    }
+
+    @Override
     protected Map<String, String> colours() {
         return COLOURS;
     }

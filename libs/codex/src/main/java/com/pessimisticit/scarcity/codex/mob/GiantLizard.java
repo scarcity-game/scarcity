@@ -37,6 +37,11 @@ public final class GiantLizard extends Lizard implements Reptile {
     }
 
     @Override
+    protected String intelligence() {
+        return GRAZER;
+    }
+
+    @Override
     protected Map<String, String> colours() {
         return COLOURS;
     }

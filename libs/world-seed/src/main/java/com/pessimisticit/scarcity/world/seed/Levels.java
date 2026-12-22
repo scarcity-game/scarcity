@@ -174,7 +174,7 @@ public final class Levels {
      */
     private static final List<Outline> OUTLINES = List.of(Outline.Polygon.DEFAULT, Outline.Star.DEFAULT);
 
-    /** The mouse's controller: the microbe service. */
+    /** The mouse's controller, which its species names: the microbe service. */
     public static final Controller MICROBE = new Controller.Service("microbe");
 
     private Levels() {
@@ -292,6 +292,6 @@ public final class Levels {
     /** A mouse at {@code position}, controlled by {@code microbe}, of the given radius, mass and speed. */
     public static Entity mouse(Position position, double radius, double mass, double speed) {
         return Prototypes.get("mouse").withPosition(position).withRadius(radius).withMass(mass).withSpeed(speed)
-                .withActions(List.of("step", "wait")).withController(MICROBE);
+                .withActions(List.of("step", "wait"));
     }
 }

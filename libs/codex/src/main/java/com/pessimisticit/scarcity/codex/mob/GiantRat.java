@@ -35,6 +35,11 @@ public final class GiantRat extends Rodent implements Swarm {
     }
 
     @Override
+    protected String intelligence() {
+        return GRAZER;
+    }
+
+    @Override
     protected Map<String, String> colours() {
         return COLOURS;
     }

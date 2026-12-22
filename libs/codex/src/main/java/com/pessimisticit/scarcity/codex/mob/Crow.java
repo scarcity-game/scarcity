@@ -35,6 +35,11 @@ public final class Crow extends Bird implements Winged {
     }
 
     @Override
+    protected String intelligence() {
+        return GRAZER;
+    }
+
+    @Override
     protected Map<String, String> colours() {
         return COLOURS;
     }

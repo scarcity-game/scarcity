@@ -32,6 +32,11 @@ public final class FloatingEye extends Eye implements Aberration {
     }
 
     @Override
+    protected String intelligence() {
+        return GRAZER;
+    }
+
+    @Override
     protected Map<String, String> colours() {
         return COLOURS;
     }

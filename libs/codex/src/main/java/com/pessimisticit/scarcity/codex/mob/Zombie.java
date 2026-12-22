@@ -40,6 +40,11 @@ public final class Zombie extends Shambler implements Undead {
     }
 
     @Override
+    protected String intelligence() {
+        return BRAWLER;
+    }
+
+    @Override
     protected Map<String, String> colours() {
         return COLOURS;
     }

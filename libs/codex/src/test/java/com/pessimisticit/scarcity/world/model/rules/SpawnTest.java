@@ -22,12 +22,12 @@ import org.junit.jupiter.api.Test;
 class SpawnTest {
 
     private static final String DEN = "entity:00000000-0000-4000-8000-0000000000d1";
-    private static final Controller BRAWLER = new Controller.Service("brawler");
+    private static final Controller MICROBE = new Controller.Service("microbe");
     private static final Spawn.Params PARAMS = params(List.of(new Spawn.Choice(1.0, "mouse"), new Spawn.Choice(3.0, "pebble")));
     private static final SpawnMake MAKE = new SpawnMake(Create.INSTANCE);
 
     private static Spawn.Params params(List<Spawn.Choice> choices) {
-        return new Spawn.Params(choices, 2, BRAWLER, new Spawn.Interval(4.0, 1.0, 1.0, 8.0), null);
+        return new Spawn.Params(choices, 2, new Spawn.Interval(4.0, 1.0, 1.0, 8.0), null);
     }
 
     private static Entity den(double x, double y) {
@@ -98,8 +98,8 @@ class SpawnTest {
     void theParamsAreChecked() {
         Spawn.Interval interval = new Spawn.Interval(4.0, 1.0, 1.0, 8.0);
         List<Spawn.Choice> choices = List.of(new Spawn.Choice(1.0, "mouse"));
-        assertThatThrownBy(() -> new Spawn.Params(choices, 0, BRAWLER, interval, null)).hasMessageContaining("cap");
-        assertThatThrownBy(() -> new Spawn.Params(List.of(), 1, BRAWLER, interval, null)).hasMessageContaining("choices");
+        assertThatThrownBy(() -> new Spawn.Params(choices, 0, interval, null)).hasMessageContaining("cap");
+        assertThatThrownBy(() -> new Spawn.Params(List.of(), 1, interval, null)).hasMessageContaining("choices");
         assertThatThrownBy(() -> new Spawn.Choice(0.0, "mouse")).hasMessageContaining("weight");
         assertThatThrownBy(() -> new Spawn.Choice(1.0, "no-such-prototype")).isInstanceOf(RuntimeException.class);
         assertThatThrownBy(() -> new Spawn.Interval(4.0, 1.0, 0.0, 8.0)).hasMessageContaining("min");
@@ -130,7 +130,7 @@ class SpawnTest {
         assertThat(mob.hpPerLevel()).isCloseTo(varied(base.hpPerLevel(), 2.0), within(1e-12));
         assertThat(mob.maxHp()).isEqualTo(base.maxHp());
         assertThat(mob.spawner()).isEqualTo(DEN);
-        assertThat(mob.controller()).isEqualTo(BRAWLER);
+        assertThat(mob.controller()).as("the intelligence its species names").isEqualTo(MICROBE);
         assertThat(mob.faction()).isEqualTo("vermin");
         assertThat(mob.actions()).isEqualTo(new EntityTemplate("mouse").at(new Position(0, 0)).actions());
     }

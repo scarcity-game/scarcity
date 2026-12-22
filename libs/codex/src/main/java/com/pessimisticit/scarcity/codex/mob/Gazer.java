@@ -35,6 +35,11 @@ public final class Gazer extends Eye implements Aberration {
     }
 
     @Override
+    protected String intelligence() {
+        return BRAWLER;
+    }
+
+    @Override
     protected Map<String, String> colours() {
         return COLOURS;
     }

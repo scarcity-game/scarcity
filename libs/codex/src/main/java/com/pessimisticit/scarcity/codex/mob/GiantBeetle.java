@@ -37,6 +37,11 @@ public final class GiantBeetle extends Beetle implements Swarm {
     }
 
     @Override
+    protected String intelligence() {
+        return GRAZER;
+    }
+
+    @Override
     protected Map<String, String> colours() {
         return COLOURS;
     }

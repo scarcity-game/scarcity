@@ -37,6 +37,11 @@ public final class Jackal extends Canine implements Beast {
     }
 
     @Override
+    protected String intelligence() {
+        return PREDATOR;
+    }
+
+    @Override
     protected Map<String, String> colours() {
         return COLOURS;
     }

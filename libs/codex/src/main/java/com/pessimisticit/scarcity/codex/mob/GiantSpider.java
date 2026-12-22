@@ -37,6 +37,11 @@ public final class GiantSpider extends Arachnid implements Swarm {
     }
 
     @Override
+    protected String intelligence() {
+        return PREDATOR;
+    }
+
+    @Override
     protected Map<String, String> colours() {
         return COLOURS;
     }

@@ -36,6 +36,11 @@ public final class SkeletonWarrior extends Skeletal implements Undead {
     }
 
     @Override
+    protected String intelligence() {
+        return BRAWLER;
+    }
+
+    @Override
     protected Map<String, String> colours() {
         return COLOURS;
     }

@@ -35,6 +35,11 @@ public final class Eagle extends Bird implements Winged {
     }
 
     @Override
+    protected String intelligence() {
+        return PREDATOR;
+    }
+
+    @Override
     protected Map<String, String> colours() {
         return COLOURS;
     }

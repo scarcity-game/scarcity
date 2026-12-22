@@ -38,6 +38,11 @@ public final class Ogre extends Giant implements Giantkin {
     }
 
     @Override
+    protected String intelligence() {
+        return BRAWLER;
+    }
+
+    @Override
     protected Map<String, String> colours() {
         return COLOURS;
     }

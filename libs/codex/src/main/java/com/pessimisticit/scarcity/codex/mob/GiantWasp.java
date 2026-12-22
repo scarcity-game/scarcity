@@ -37,6 +37,11 @@ public final class GiantWasp extends Insect implements Swarm {
     }
 
     @Override
+    protected String intelligence() {
+        return BRAWLER;
+    }
+
+    @Override
     protected Map<String, String> colours() {
         return COLOURS;
     }

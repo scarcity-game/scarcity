@@ -18,7 +18,7 @@ class DenTest {
     private static final String DEN = "entity:00000000-0000-4000-8000-0000000000d1";
 
     private static Store room() {
-        Spawn.Params spawn = new Spawn.Params(List.of(new Spawn.Choice(1.0, "mouse")), 1, new Controller.Service("brawler"),
+        Spawn.Params spawn = new Spawn.Params(List.of(new Spawn.Choice(1.0, "mouse")), 1,
                 new Spawn.Interval(3.0, 0.5, 1.0, 5.0), null);
         Entity den = new EntityTemplate("den").at(new Position(2.0, 4.0)).withBehaviour(new Behaviour.Repeat(Spawn.specFor(spawn)));
         return Room.walled(10.0).put(ORBITER, Room.orbiter()).put(DEN, den);
@@ -39,7 +39,7 @@ class DenTest {
 
         List<Entity> mobs = store.entities().values().stream().filter(entity -> DEN.equals(entity.spawner())).toList();
         assertThat(mobs).hasSize(1);
-        assertThat(mobs.get(0).controller()).isEqualTo(new Controller.Service("brawler"));
+        assertThat(mobs.get(0).controller()).isEqualTo(new Controller.Service("microbe"));
         assertThat(mobs.get(0).position().distanceTo(new Position(2.0, 4.0))).isGreaterThan(0.5);
         assertThat(random.exhausted()).isTrue();
         // the game stops there: the new mob is a controlled entity and waits for its controller's turn

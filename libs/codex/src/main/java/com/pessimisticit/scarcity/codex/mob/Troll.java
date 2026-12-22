@@ -38,6 +38,11 @@ public final class Troll extends Giant implements Giantkin {
     }
 
     @Override
+    protected String intelligence() {
+        return BRAWLER;
+    }
+
+    @Override
     protected Map<String, String> colours() {
         return COLOURS;
     }
