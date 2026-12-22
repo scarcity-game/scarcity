@@ -3,11 +3,12 @@ package com.pessimisticit.scarcity.codex.mob;
 import com.pessimisticit.scarcity.world.model.BloodColor;
 import com.pessimisticit.scarcity.world.model.Body;
 import com.pessimisticit.scarcity.world.model.DamageTypes;
+import com.pessimisticit.scarcity.world.model.Progression;
 import com.pessimisticit.scarcity.world.model.Protection;
 import com.pessimisticit.scarcity.world.model.mob.SpeciesProfile;
 import java.util.Map;
 
-/** The troll: a {@link Giant} of the {@link Giantkin}. */
+/** The troll: a {@link Giant} of the {@link Giantkin}. It heals fast, and half of that even while it is being hit. */
 public final class Troll extends Giant implements Giantkin {
 
     /** Its prototype's name. */
@@ -42,6 +43,8 @@ public final class Troll extends Giant implements Giantkin {
                 .naturalReach(0.5)
                 .naturalStrikeTime(1.1)
                 .naturalProtection(new Protection(3.5, 3.0, 3.0))
+                .regeneration(5 * Progression.REGENERATION)
+                .regenerationWhenStruck(0.5)
                 .skill("unarmed", 8.0)
                 .skill("clubs", 4.0)
                 .skill("dodging", 2.0)

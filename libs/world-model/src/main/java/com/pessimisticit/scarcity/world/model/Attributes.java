@@ -39,6 +39,14 @@ public record Attributes(double level, double strength, double dexterity, double
     }
 
     /**
+     * What they multiply a creature's regeneration by:
+     * {@code 1 + soft(strength, REGENERATION_K) + soft(dexterity, REGENERATION_K)} ({@link Progression#REGENERATION_K}).
+     */
+    public double regenerationFactor() {
+        return 1 + Soft.of(strength, Progression.REGENERATION_K) + Soft.of(dexterity, Progression.REGENERATION_K);
+    }
+
+    /**
      * These attributes varied as a generated resource's are ({@link Draws#vary}, sd
      * {@link Draws#VARIATION} of each), drawn in the order level, strength, dexterity, intelligence.
      */

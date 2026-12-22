@@ -4,6 +4,7 @@ import com.pessimisticit.scarcity.world.model.Attributes;
 import com.pessimisticit.scarcity.world.model.BloodColor;
 import com.pessimisticit.scarcity.world.model.Body;
 import com.pessimisticit.scarcity.world.model.DamageTypes;
+import com.pessimisticit.scarcity.world.model.Progression;
 import com.pessimisticit.scarcity.world.model.Protection;
 import com.pessimisticit.scarcity.world.model.WeaponStats;
 import java.util.Collections;
@@ -19,11 +20,14 @@ import java.util.Map;
  * @param bloodColor null when it doesn't bleed
  * @param naturalWeapon what it strikes with, unarmed
  * @param naturalProtection its hide, scales or chitin; null for none
+ * @param regeneration the share of its max hp it regains each game second; null for the usual
+ * @param regenerationWhenStruck the share of that a blow can't hold back; null for the usual
  * @param skills the skills it has discovered, each at its level, in the order they are varied when a mob is made
  */
 public record SpeciesProfile(double mass, double speed, double vision, double radius, double hp,
         Attributes attributes, List<String> actions, Body body, BloodColor bloodColor,
-        WeaponStats naturalWeapon, Protection naturalProtection, Map<String, Double> skills) {
+        WeaponStats naturalWeapon, Protection naturalProtection, Double regeneration,
+        Double regenerationWhenStruck, Map<String, Double> skills) {
 
     /** Every value unset, except the actions of a mob that fights: {@code step}, {@code wait} and {@code strike}. */
     public static Builder builder() {
@@ -50,6 +54,8 @@ public record SpeciesProfile(double mass, double speed, double vision, double ra
         private double naturalReach;
         private double naturalStrikeTime;
         private Protection naturalProtection;
+        private Double regeneration;
+        private Double regenerationWhenStruck;
         private final Map<String, Double> skills;
 
         private Builder() {
@@ -151,6 +157,18 @@ public record SpeciesProfile(double mass, double speed, double vision, double ra
             return this;
         }
 
+        /** The share of its max hp it regains each game second; unset, {@link Progression#REGENERATION}. */
+        public Builder regeneration(double share) {
+            this.regeneration = share;
+            return this;
+        }
+
+        /** The share of its regeneration a blow can't hold back; unset, {@link Progression#REGENERATION_WHEN_STRUCK}. */
+        public Builder regenerationWhenStruck(double share) {
+            this.regenerationWhenStruck = share;
+            return this;
+        }
+
         /** One more skill it has discovered, at {@code skillLevel}. */
         public Builder skill(String name, double skillLevel) {
             this.skills.put(name, skillLevel);
@@ -162,7 +180,8 @@ public record SpeciesProfile(double mass, double speed, double vision, double ra
             return new SpeciesProfile(mass, speed, vision, radius, hp,
                     new Attributes(level, strength, dexterity, intelligence), actions, body, bloodColor,
                     new WeaponStats("unarmed", naturalDamage, naturalDamageTypes, 1.0, naturalReach, naturalStrikeTime),
-                    naturalProtection, Collections.unmodifiableMap(new LinkedHashMap<>(skills)));
+                    naturalProtection, regeneration, regenerationWhenStruck,
+                    Collections.unmodifiableMap(new LinkedHashMap<>(skills)));
         }
     }
 }

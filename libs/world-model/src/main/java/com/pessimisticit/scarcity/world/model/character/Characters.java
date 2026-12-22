@@ -125,6 +125,7 @@ public final class Characters {
         creature = creature.withBody(profile.body()).withBloodColor(profile.bloodColor())
                 .withNaturalWeapon(profile.naturalWeapon().vary(rng))
                 .withAttributeGains(profile.attributeGains())
+                .withRegeneration(profile.regeneration())
                 .withAptitudes(Skills.combinedAptitudes(characterClass.aptitudes(), race.aptitudeModifiers()));
         Creature made = (Creature) new Growth(creature
                 .withHpPerLevel(varied(rng, profile.hpPerLevel()))

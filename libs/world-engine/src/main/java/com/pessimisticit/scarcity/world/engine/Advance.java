@@ -446,9 +446,9 @@ final class Advance {
         }
     }
 
-    /** Writes the entity as the action left it, idle from {@code time}; returns it. */
+    /** Writes the entity as the action left it, idle from {@code time} and as of then ({@link Entity#asOf}); returns it. */
     private Entity settle(String id, Applied applied, double time) {
-        Entity after = applied.entity().withAction(null);
+        Entity after = applied.entity().withAction(null).asOf(time);
         areaRun.put(id, after);
         idleSince.put(id, time);
         return after;

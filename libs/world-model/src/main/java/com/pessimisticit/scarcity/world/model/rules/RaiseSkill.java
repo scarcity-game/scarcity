@@ -72,7 +72,7 @@ public final class RaiseSkill implements Effect<RaiseSkill.Params> {
             ctx.result(new Skipped("not enough skill points"));
             return;
         }
-        ctx.update(id, current -> new Growth(current).raised(params.skill(), params.points()));
+        ctx.update(id, current -> new Growth(current.asOf(ctx.time())).raised(params.skill(), params.points()));
         ctx.result(new Result(id, params.skill(), params.points(), new Growth(entity).aptitude(params.skill()),
                 ctx.peek(id).skill(params.skill()), unspent - params.points()));
     }

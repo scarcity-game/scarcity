@@ -67,9 +67,9 @@ public final class LevelUp implements Effect<LevelUp.Params> {
             ctx.result(new Skipped("gone"));
             return;
         }
-        Growth growth = new Growth(ctx.peek(id));
+        Growth growth = new Growth(ctx.peek(id).asOf(ctx.time()));
         Double gained = growth.entity().hp() == null ? null : growth.hpGained();
-        ctx.update(id, current -> new Growth(current).levelledUp());
+        ctx.update(id, current -> new Growth(current.asOf(ctx.time())).levelledUp());
         Entity after = ctx.peek(id);
         AttributeGains attributesGained = growth.attributeGains();
         ctx.result(new Result(id, params.level(), after.skillPoints(), after.maxHp(), after.hp(), gained,

@@ -9,6 +9,7 @@ import com.pessimisticit.scarcity.world.model.Controller;
 import com.pessimisticit.scarcity.world.model.Creature;
 import com.pessimisticit.scarcity.world.model.DamageTypes;
 import com.pessimisticit.scarcity.world.model.Entity;
+import com.pessimisticit.scarcity.world.model.Healing;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Progression;
 import com.pessimisticit.scarcity.world.model.Protection;
@@ -56,6 +57,20 @@ class DamageTest {
         Map<String, Entity> entities = new TreeMap<>(TestArea.seed());
         entities.put(id, entities.get(id).withController(controller));
         return TestArea.view(entities);
+    }
+
+    @Test
+    void aBlowFindsTheHpRegainedSinceTheLastAndHoldsBackTheRest() {
+        Creature struck = ((Creature) goblin().withHp(20.0).withMaxHp(20.0)).withBloodColor(null).struck(10.0, -50.0);
+        FakeContext ctx = ctx(Map.of(GOBLIN, struck), new ScriptedRandom().normal(0.0));
+        double regained = struck.asOf(ctx.time()).hp();
+        assertThat(regained).isGreaterThan(10.0).isLessThan(20.0);
+        Damage.INSTANCE.run(new Damage.Params(GOBLIN, FROM, 2.0, 0.5, 0.5, 4.0, DamageTypes.BLUDGEONING), ctx);
+        Damage.Result result = (Damage.Result) ctx.result;
+        assertThat(result.hpBefore()).isEqualTo(regained);
+        Creature after = (Creature) ctx.entities.get(GOBLIN);
+        assertThat(after.hp()).isEqualTo(regained - result.taken());
+        assertThat(after.healing()).isEqualTo(Healing.struck(ctx.time(), Progression.REGENERATION_WHEN_STRUCK));
     }
 
     @Test

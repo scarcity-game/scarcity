@@ -18,6 +18,20 @@ idle), interest management and fog of war, deltas in patches, Redis Streams
 for fan-out, area leases across `world` instances, and services that control NPCs at different levels of intelligence through
 the same intents API.
 
+## 2026-12-23: creatures regain hp all the time, and a blow holds it back (#1503)
+- **What.** Every creature regains a share of its max hp each game second, from its race or species, raised by its
+  strength and dexterity on the `Soft` curve; level counts through max hp. A blow holds it back, fading with e^(−t / 20 s),
+  down to a minimum share the species keeps; damage that lasts (poison, later) doesn't. No lasting wounds. docs/resources.md, "Regeneration".
+- **Why no combat state** (the human's choice). "In combat" needs an edge (who counts, how far, for how long) that
+  players then play around. The fade does what a quiet period would with no edge. #1503 had proposed the period.
+- **The minimum** (asked for in review: a troll's fivefold healing must tell in a fight) is a species value, a tenth
+  for most and half for the troll, so that a skill can raise it later.
+- **Worked out, not ticked.** `healing` keeps the time the hp is as of; the closed form is exact however it is split.
+  The hp rides on entries that write the creature anyway, so there is no `regenerate` entry, as #1503 had proposed: it
+  would have been one per hurt creature per turn.
+- **Later.** A regeneration skill and gear that adds to the rate; a `rest` action; wandering monsters (#1539), the
+  cost of waiting. Until then waiting is free.
+
 ## 2026-12-22: what lives on a floor is rarity times depth (#1507)
 - **What.** A generated area is made with mobs from its branch's spawn table (docs/resources.md, "What lives on a
   floor"). A branch is a class (`DungeonBranch`; `MainDungeon` in `libs/codex`), not a data file, as the human asked in

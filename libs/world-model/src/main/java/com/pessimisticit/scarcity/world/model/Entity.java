@@ -194,6 +194,12 @@ public abstract class Entity extends Resource {
         return hp;
     }
 
+    /** The entity as of game time {@code time}: a hurt creature with the hp it has regained ({@link Creature#asOf}). */
+    @SuppressWarnings("unused")
+    public Entity asOf(double time) {
+        return this;
+    }
+
     /** Its most hp, which {@code hp} is when it is whole and a level up raises; null where it was never set (then {@code hp} is the base). */
     public Double maxHp() {
         return maxHp;
@@ -300,9 +306,7 @@ public abstract class Entity extends Resource {
     private void validateProgress() {
         maxHp = Check.optionalPositive(maxHp, "maxHp");
         hpPerLevel = Check.optionalPositive(hpPerLevel, "hpPerLevel");
-        if (skillPoints != null && skillPoints < 0) {
-            throw new IllegalArgumentException("skillPoints: must be >= 0, got " + skillPoints);
-        }
+        Skills.checkPoints(skillPoints);
         skills = Skills.checked(skills);
         if (maxHp != null && !Boolean.TRUE.equals(damageable)) {
             throw new IllegalArgumentException("maxHp: only a damageable entity has maxHp");
@@ -436,16 +440,12 @@ public abstract class Entity extends Resource {
 
     /** The same entity with {@code foe}, an entity id, among its {@link #foes()}; itself if it is already. */
     public final Entity withFoe(String foe) {
-        if (foes.contains(foe)) {
-            return this;
-        }
-        return validated(c -> c.foes = Stream.concat(foes.stream(), Stream.of(foe)).toList());
+        return foes.contains(foe) ? this
+                : validated(c -> c.foes = Stream.concat(foes.stream(), Stream.of(foe)).toList());
     }
 
     public final Entity withOverlap(boolean newOverlap) {
-        Entity copy = copy();
-        copy.overlap = newOverlap;
-        return copy;
+        return validated(c -> c.overlap = newOverlap);
     }
 
     /** Not damageable drops the {@code hp}; damageable needs one before it is stored. */

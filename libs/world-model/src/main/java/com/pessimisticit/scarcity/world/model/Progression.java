@@ -26,6 +26,21 @@ public final class Progression {
     /** The {@code k} of toughness's {@link Soft} curve: toughness 9 multiplies max hp by {@code 1 + ln 2}, about 1.69. */
     public static final double TOUGHNESS_K = 9.0;
 
+    /**
+     * The share of its max hp a creature regains each game second when its race or species gives no
+     * {@code regeneration}, before its attributes raise it ({@link Attributes#regenerationFactor}): whole in 500 s.
+     */
+    public static final double REGENERATION = 0.002;
+
+    /**
+     * The usual share of a creature's regeneration that a blow can't hold back, when its species names none
+     * ({@link Creature#regenerationWhenStruck}).
+     */
+    public static final double REGENERATION_WHEN_STRUCK = 0.1;
+
+    /** The {@code k} of strength's and dexterity's {@link Soft} curves in {@link Attributes#regenerationFactor}. */
+    public static final double REGENERATION_K = 10.0;
+
     private static final double WORTH_POWER = 2.0;
     private static final double TO_NEXT_BASE = 10.0;
     private static final double TO_NEXT_POWER = 2.5;

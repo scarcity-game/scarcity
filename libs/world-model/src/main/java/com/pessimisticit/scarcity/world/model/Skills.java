@@ -21,6 +21,13 @@ public final class Skills {
         return Collections.unmodifiableMap(checked);
     }
 
+    /** Checks unspent skill points: a whole number >= 0, or null for none yet. */
+    static void checkPoints(Integer points) {
+        if (points != null && points < 0) {
+            throw new IllegalArgumentException("skillPoints: must be >= 0, got " + points);
+        }
+    }
+
     /** {@code found} (null: none) as an unmodifiable map in its order, each aptitude a number > 0 under a non-blank name. */
     static Map<String, Double> checkedAptitudes(Map<String, Double> found) {
         Map<String, Double> checked = new LinkedHashMap<>();

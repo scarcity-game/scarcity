@@ -7,6 +7,7 @@ import com.pessimisticit.scarcity.world.model.item.Equippable;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.random.RandomGenerator;
@@ -25,7 +26,9 @@ import java.util.random.RandomGenerator;
  * (docs/resources.md, "Weapons"). {@code naturalProtection} is its hide, scales or chitin per damage type, from its
  * prototype and varied when it is made; {@code wornProtection} is what its equipped items add
  * ({@code protection × coverage}, summed), which the engine keeps in step like {@code wielding}; with both absent it
- * has none (docs/resources.md, "Armour").
+ * has none (docs/resources.md, "Armour"). {@code regeneration} is the share of its max hp it regains each game second,
+ * from its race or species; {@code healing} is where it is in regaining it, absent on one that is whole
+ * (docs/resources.md, "Regeneration").
  */
 public abstract class Creature extends Entity {
 
@@ -49,6 +52,12 @@ public abstract class Creature extends Entity {
     private Map<String, Double> aptitudes;
 
     private AttributeGains attributeGains;
+
+    private Double regeneration;
+
+    private Double regenerationWhenStruck;
+
+    private Healing healing;
 
     /** For Jackson. */
     protected Creature() {
@@ -230,6 +239,86 @@ public abstract class Creature extends Entity {
         return copy;
     }
 
+    /** The share of its max hp it regains each game second, before its attributes raise it; null: {@link Progression#REGENERATION}. */
+    public Double regeneration() {
+        return regeneration;
+    }
+
+    /** The same creature regaining this share of its max hp each game second; null: the usual. */
+    public final Creature withRegeneration(Double newRegeneration) {
+        Creature copy = copy();
+        copy.regeneration = newRegeneration;
+        copy.validate();
+        return copy;
+    }
+
+    /** The share of its regeneration a blow can't hold back; null: {@link Progression#REGENERATION_WHEN_STRUCK}. */
+    public Double regenerationWhenStruck() {
+        return regenerationWhenStruck;
+    }
+
+    /** The same creature keeping this share of its regeneration when it is struck; null: the usual. */
+    public final Creature withRegenerationWhenStruck(Double newShare) {
+        Creature copy = copy();
+        copy.regenerationWhenStruck = newShare;
+        copy.validate();
+        return copy;
+    }
+
+    /** Where it is in regaining its hp; null when it is whole, or was hurt before this was kept. */
+    public Healing healing() {
+        return healing;
+    }
+
+    /** The hp it regains each game second when nothing suppresses it; 0 for one with no max hp. */
+    public double hpPerSecond() {
+        if (maxHp() == null) {
+            return 0.0;
+        }
+        double share = regeneration == null ? Progression.REGENERATION : regeneration;
+        double factor = attributes() == null ? 1.0 : attributes().regenerationFactor();
+        return share * maxHp() * factor;
+    }
+
+    /**
+     * The same creature with the hp it has regained by {@code time}, never above its max hp. One that is dead, whole
+     * or has no max hp regains none; one hurt with no {@link #healing} starts regaining from {@code time}.
+     */
+    @Override
+    public final Entity asOf(double time) {
+        if (hp() == null || maxHp() == null || hp() <= 0.0) {
+            return this;
+        }
+        if (hp() >= maxHp()) {
+            return withHealing(null);
+        }
+        if (healing == null) {
+            return withHealing(new Healing(time, 0.0));
+        }
+        double regained = Math.min(maxHp(), hp() + hpPerSecond() * healing.seconds(time));
+        Creature healed = (Creature) withHp(regained);
+        return healed.withHealing(regained >= maxHp() ? null : healing.asOf(time));
+    }
+
+    /**
+     * The same creature as a blow at {@code time} leaves it, with {@code newHp}: its regeneration held back to the share
+     * it keeps ({@link #regenerationWhenStruck}). Damage
+     * that lasts (a poison's) is not a blow: it lowers hp and leaves the healing as it is.
+     */
+    public final Creature struck(double newHp, double time) {
+        double kept = regenerationWhenStruck == null ? Progression.REGENERATION_WHEN_STRUCK : regenerationWhenStruck;
+        return ((Creature) withHp(newHp)).withHealing(Healing.struck(time, kept));
+    }
+
+    private Creature withHealing(Healing newHealing) {
+        if (Objects.equals(healing, newHealing)) {
+            return this;
+        }
+        Creature copy = copy();
+        copy.healing = newHealing;
+        return copy;
+    }
+
     /** What each level up adds to its attributes; null: nothing. */
     public AttributeGains attributeGains() {
         return attributeGains;
@@ -261,6 +350,10 @@ public abstract class Creature extends Entity {
     protected void validate() {
         super.validate();
         aptitudes = Skills.checkedAptitudes(aptitudes);
+        regeneration = Check.optionalPositive(regeneration, "regeneration");
+        if (regenerationWhenStruck != null) {
+            Check.probability(regenerationWhenStruck, "regenerationWhenStruck");
+        }
         if (attributeGains != null && attributes() == null) {
             throw new IllegalArgumentException("attributeGains: only a creature with attributes has them");
         }

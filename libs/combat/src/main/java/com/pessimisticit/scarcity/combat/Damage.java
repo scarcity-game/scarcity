@@ -33,6 +33,8 @@ import java.util.Map;
  * {@code from} is where the blow came from (the striker, the line attack's start): a creature with a
  * {@code bloodColor} that lost hp first triggers {@code bleed}, with the fraction of its hp it lost. A creature that
  * lost hp and lives discovers {@link Progression#TOUGHNESS} ({@code discover-skill}) if it has not.
+ * Its hp is first brought up to date with what it regained ({@link Entity#asOf}), and losing any suppresses its
+ * regeneration ({@link Creature#struck}).
  * {@code damageTypes} is how the blow splits by type. A target that is gone or has no {@code hp} is skipped, with
  * no draw.
  */
@@ -121,7 +123,7 @@ public final class Damage implements Effect<Damage.Params> {
 
     @Override
     public void run(Params params, EffectContext ctx) {
-        Entity target = ctx.exists(params.target()) ? ctx.peek(params.target()) : null;
+        Entity target = ctx.exists(params.target()) ? ctx.peek(params.target()).asOf(ctx.time()) : null;
         if (target == null || !target.damageable()) {
             ctx.result(new Skipped("no hp"));
             return;
@@ -133,7 +135,7 @@ public final class Damage implements Effect<Damage.Params> {
         Map<String, Part> types = mitigated(draw.value(), params.damageTypes(), armour);
         double taken = types.values().stream().mapToDouble(Part::taken).sum();
         double after = Math.max(0.0, before - taken);
-        ctx.update(params.target(), entity -> entity.withHp(after));
+        ctx.update(params.target(), _ -> left(target, after, ctx.time()));
         ctx.result(new Result(before, after, taken, types));
         if (after < before && target instanceof Creature creature) {
             hurt(params, ctx, creature, (before - after) / before, after > 0.0);
@@ -141,6 +143,12 @@ public final class Damage implements Effect<Damage.Params> {
         if (after <= 0.0) {
             ctx.trigger(die.call(new Die.Params(params.target())));
         }
+    }
+
+    /** {@code target} left with {@code after} hp at {@code time}: a creature that lost any has its regeneration held back. */
+    private Entity left(Entity target, double after, double time) {
+        return after < target.hp() && target instanceof Creature creature ? creature.struck(after, time)
+                : target.withHp(after);
     }
 
     /**
