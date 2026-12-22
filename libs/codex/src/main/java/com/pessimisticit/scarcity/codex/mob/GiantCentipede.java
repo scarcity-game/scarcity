@@ -1,11 +1,10 @@
 package com.pessimisticit.scarcity.codex.mob;
 
-import com.pessimisticit.scarcity.world.model.Attributes;
 import com.pessimisticit.scarcity.world.model.BloodColor;
 import com.pessimisticit.scarcity.world.model.Body;
 import com.pessimisticit.scarcity.world.model.DamageTypes;
 import com.pessimisticit.scarcity.world.model.Protection;
-import com.pessimisticit.scarcity.world.model.mob.Species;
+import com.pessimisticit.scarcity.world.model.mob.SpeciesProfile;
 import java.util.Map;
 
 /** The giant centipede: an {@link Centipede} of the {@link Swarm}. */
@@ -20,20 +19,32 @@ public final class GiantCentipede extends Centipede implements Swarm {
             "detail", "#5a3a22",
             "outline", "#1a0f08");
 
-    /** For Jackson, and the blank {@link #defaults()} fills. */
-    private GiantCentipede() {
+    /** For Jackson and {@link SpeciesList}. */
+    GiantCentipede() {
         super(PROTOTYPE, "giant centipede");
     }
 
-    /** The prototype: every giant centipede of the game is made from it. */
-    public static Species defaults() {
-        return skilled(made(new GiantCentipede(), new Profile(1_500.0, 1.5, 8.0, 0.15, 6.0,
-                new Attributes(2.5, 1.6, 7.0, 1.0),
-                FIGHTER, new Body(false), BloodColor.YELLOW,
-                naturalWeapon(1.6, new DamageTypes(0.2, 0.8, 0.0), 0.15, 0.8)),
-                new Protection(1.5, 1.0, 0.6)),
-                Map.entry("unarmed", 2.5),
-                Map.entry("dodging", 3.0));
+    @Override
+    protected SpeciesProfile profile() {
+        return SpeciesProfile.builder()
+                .mass(1_500.0)
+                .speed(1.5)
+                .vision(8.0)
+                .radius(0.15)
+                .hp(6.0)
+                .level(2.5)
+                .strength(1.6)
+                .dexterity(7.0)
+                .intelligence(1.0)
+                .body(new Body(false))
+                .bloodColor(BloodColor.YELLOW)
+                .naturalDamage(1.6, new DamageTypes(0.2, 0.8, 0.0))
+                .naturalReach(0.15)
+                .naturalStrikeTime(0.8)
+                .naturalProtection(new Protection(1.5, 1.0, 0.6))
+                .skill("unarmed", 2.5)
+                .skill("dodging", 3.0)
+                .build();
     }
 
     @Override

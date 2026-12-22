@@ -1,11 +1,10 @@
 package com.pessimisticit.scarcity.codex.mob;
 
-import com.pessimisticit.scarcity.world.model.Attributes;
 import com.pessimisticit.scarcity.world.model.BloodColor;
 import com.pessimisticit.scarcity.world.model.Body;
 import com.pessimisticit.scarcity.world.model.DamageTypes;
 import com.pessimisticit.scarcity.world.model.Protection;
-import com.pessimisticit.scarcity.world.model.mob.Species;
+import com.pessimisticit.scarcity.world.model.mob.SpeciesProfile;
 import java.util.Map;
 
 /** The greater demon: a {@link Demon} of the {@link Demonic}. */
@@ -20,21 +19,33 @@ public final class GreaterDemon extends Demon implements Demonic {
             "detail", "#2e0e3a",
             "outline", "#0e0408");
 
-    /** For Jackson, and the blank {@link #defaults()} fills. */
-    private GreaterDemon() {
+    /** For Jackson and {@link SpeciesList}. */
+    GreaterDemon() {
         super(PROTOTYPE, "greater demon");
     }
 
-    /** The prototype: every greater demon of the game is made from it. */
-    public static Species defaults() {
-        return skilled(made(new GreaterDemon(), new Profile(300_000.0, 1.4, 14.0, 0.7, 48.0,
-                new Attributes(12.5, 11.0, 9.0, 10.0),
-                FIGHTER, new Body(true), BloodColor.BLACK,
-                naturalWeapon(7.0, new DamageTypes(0.6, 0.2, 0.2), 0.5, 1.0)),
-                new Protection(7.0, 7.0, 5.0)),
-                Map.entry("unarmed", 10.0),
-                Map.entry("swords", 10.0),
-                Map.entry("dodging", 5.0));
+    @Override
+    protected SpeciesProfile profile() {
+        return SpeciesProfile.builder()
+                .mass(300_000.0)
+                .speed(1.4)
+                .vision(14.0)
+                .radius(0.7)
+                .hp(48.0)
+                .level(12.5)
+                .strength(11.0)
+                .dexterity(9.0)
+                .intelligence(10.0)
+                .body(new Body(true))
+                .bloodColor(BloodColor.BLACK)
+                .naturalDamage(7.0, new DamageTypes(0.6, 0.2, 0.2))
+                .naturalReach(0.5)
+                .naturalStrikeTime(1.0)
+                .naturalProtection(new Protection(7.0, 7.0, 5.0))
+                .skill("unarmed", 10.0)
+                .skill("swords", 10.0)
+                .skill("dodging", 5.0)
+                .build();
     }
 
     @Override

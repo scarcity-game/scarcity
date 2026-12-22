@@ -1,9 +1,8 @@
 package com.pessimisticit.scarcity.codex.mob;
 
-import com.pessimisticit.scarcity.world.model.Attributes;
 import com.pessimisticit.scarcity.world.model.DamageTypes;
 import com.pessimisticit.scarcity.world.model.Protection;
-import com.pessimisticit.scarcity.world.model.mob.Species;
+import com.pessimisticit.scarcity.world.model.mob.SpeciesProfile;
 import java.util.Map;
 
 /** The wraith: a {@link Spectre} of the {@link Undead}. */
@@ -18,21 +17,31 @@ public final class Wraith extends Spectre implements Undead {
             "detail", "#34344a",
             "outline", "#0a0a14");
 
-    /** For Jackson, and the blank {@link #defaults()} fills. */
-    private Wraith() {
+    /** For Jackson and {@link SpeciesList}. */
+    Wraith() {
         super(PROTOTYPE, "wraith");
     }
 
-    /** The prototype: every wraith of the game is made from it. */
-    public static Species defaults() {
-        return skilled(made(new Wraith(), new Profile(100.0, 1.1, 14.0, 0.27, 24.0,
-                new Attributes(7.0, 3.0, 8.0, 8.0),
-                FIGHTER, null, null,
-                naturalWeapon(4.2, DamageTypes.SLASHING, 0.35, 1.0)),
-                new Protection(5.0, 6.0, 4.0)),
-                Map.entry("unarmed", 6.0),
-                Map.entry("daggers", 3.0),
-                Map.entry("dodging", 6.0));
+    @Override
+    protected SpeciesProfile profile() {
+        return SpeciesProfile.builder()
+                .mass(100.0)
+                .speed(1.1)
+                .vision(14.0)
+                .radius(0.27)
+                .hp(24.0)
+                .level(7.0)
+                .strength(3.0)
+                .dexterity(8.0)
+                .intelligence(8.0)
+                .naturalDamage(4.2, DamageTypes.SLASHING)
+                .naturalReach(0.35)
+                .naturalStrikeTime(1.0)
+                .naturalProtection(new Protection(5.0, 6.0, 4.0))
+                .skill("unarmed", 6.0)
+                .skill("daggers", 3.0)
+                .skill("dodging", 6.0)
+                .build();
     }
 
     @Override

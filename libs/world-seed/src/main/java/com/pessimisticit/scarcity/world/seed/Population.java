@@ -53,7 +53,7 @@ record Population(SpawnTable spawnTable, int depth, List<String> species) {
      */
     static Population draw(SpawnTable spawnTable, int depth, LevelShape.Box box, LevelShape.Ranges ranges,
             RandomGenerator rng) {
-        double mean = box.width() * box.height() / spawnTable.squareMetresPerMob();
+        double mean = box.width() * box.height() / spawnTable.dungeonBranch().squareMetresPerMob();
         double drawn = Draws.truncatedGaussian(rng, mean, COUNT_SD * mean, 0.0, 2 * mean).value();
         int count = (int) Math.max(1, Math.round(drawn));
         double widestCell = Math.min(box.width(), box.height()) / CELLS_ACROSS / (ROOM * ranges.sideMin());

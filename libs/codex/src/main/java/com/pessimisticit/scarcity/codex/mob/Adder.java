@@ -1,11 +1,10 @@
 package com.pessimisticit.scarcity.codex.mob;
 
-import com.pessimisticit.scarcity.world.model.Attributes;
 import com.pessimisticit.scarcity.world.model.BloodColor;
 import com.pessimisticit.scarcity.world.model.Body;
 import com.pessimisticit.scarcity.world.model.DamageTypes;
 import com.pessimisticit.scarcity.world.model.Protection;
-import com.pessimisticit.scarcity.world.model.mob.Species;
+import com.pessimisticit.scarcity.world.model.mob.SpeciesProfile;
 import java.util.Map;
 
 /** The adder: a {@link Serpent} of the {@link Reptile}. */
@@ -20,20 +19,32 @@ public final class Adder extends Serpent implements Reptile {
             "detail", "#c9b878",
             "outline", "#1a1810");
 
-    /** For Jackson, and the blank {@link #defaults()} fills. */
-    private Adder() {
+    /** For Jackson and {@link SpeciesList}. */
+    Adder() {
         super(PROTOTYPE, "adder");
     }
 
-    /** The prototype: every adder of the game is made from it. */
-    public static Species defaults() {
-        return skilled(made(new Adder(), new Profile(600.0, 1.0, 8.0, 0.1, 3.0,
-                new Attributes(1.3, 1.5, 7.0, 1.0),
-                FIGHTER, new Body(true), BloodColor.RED,
-                naturalWeapon(1.1, DamageTypes.PIERCING, 0.15, 0.9)),
-                new Protection(0.5, 0.3, 0.2)),
-                Map.entry("unarmed", 3.0),
-                Map.entry("dodging", 2.0));
+    @Override
+    protected SpeciesProfile profile() {
+        return SpeciesProfile.builder()
+                .mass(600.0)
+                .speed(1.0)
+                .vision(8.0)
+                .radius(0.1)
+                .hp(3.0)
+                .level(1.3)
+                .strength(1.5)
+                .dexterity(7.0)
+                .intelligence(1.0)
+                .body(new Body(true))
+                .bloodColor(BloodColor.RED)
+                .naturalDamage(1.1, DamageTypes.PIERCING)
+                .naturalReach(0.15)
+                .naturalStrikeTime(0.9)
+                .naturalProtection(new Protection(0.5, 0.3, 0.2))
+                .skill("unarmed", 3.0)
+                .skill("dodging", 2.0)
+                .build();
     }
 
     @Override

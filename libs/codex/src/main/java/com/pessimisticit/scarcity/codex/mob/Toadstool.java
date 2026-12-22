@@ -1,9 +1,8 @@
 package com.pessimisticit.scarcity.codex.mob;
 
-import com.pessimisticit.scarcity.world.model.Attributes;
 import com.pessimisticit.scarcity.world.model.DamageTypes;
 import com.pessimisticit.scarcity.world.model.Protection;
-import com.pessimisticit.scarcity.world.model.mob.Species;
+import com.pessimisticit.scarcity.world.model.mob.SpeciesProfile;
 import java.util.Map;
 
 /** The toadstool: a {@link Fungus} of the {@link Aberration}. */
@@ -18,19 +17,29 @@ public final class Toadstool extends Fungus implements Aberration {
             "detail", "#cbbfa6",
             "outline", "#1d120e");
 
-    /** For Jackson, and the blank {@link #defaults()} fills. */
-    private Toadstool() {
+    /** For Jackson and {@link SpeciesList}. */
+    Toadstool() {
         super(PROTOTYPE, "toadstool");
     }
 
-    /** The prototype: every toadstool of the game is made from it. */
-    public static Species defaults() {
-        return skilled(made(new Toadstool(), new Profile(4_000.0, 0.15, 6.0, 0.2, 5.0,
-                new Attributes(1.2, 1.5, 1.0, 1.0),
-                FIGHTER, null, null,
-                naturalWeapon(1.1, DamageTypes.BLUDGEONING, 0.2, 1.3)),
-                new Protection(0.3, 0.3, 0.6)),
-                Map.entry("unarmed", 1.0));
+    @Override
+    protected SpeciesProfile profile() {
+        return SpeciesProfile.builder()
+                .mass(4_000.0)
+                .speed(0.15)
+                .vision(6.0)
+                .radius(0.2)
+                .hp(5.0)
+                .level(1.2)
+                .strength(1.5)
+                .dexterity(1.0)
+                .intelligence(1.0)
+                .naturalDamage(1.1, DamageTypes.BLUDGEONING)
+                .naturalReach(0.2)
+                .naturalStrikeTime(1.3)
+                .naturalProtection(new Protection(0.3, 0.3, 0.6))
+                .skill("unarmed", 1.0)
+                .build();
     }
 
     @Override

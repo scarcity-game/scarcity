@@ -1,10 +1,9 @@
 package com.pessimisticit.scarcity.codex.mob;
 
-import com.pessimisticit.scarcity.world.model.Attributes;
 import com.pessimisticit.scarcity.world.model.BloodColor;
 import com.pessimisticit.scarcity.world.model.Body;
 import com.pessimisticit.scarcity.world.model.DamageTypes;
-import com.pessimisticit.scarcity.world.model.mob.Species;
+import com.pessimisticit.scarcity.world.model.mob.SpeciesProfile;
 import java.util.Map;
 
 /** The cutthroat: a {@link Humanoid} of the {@link Outlaws}. */
@@ -22,20 +21,32 @@ public final class Cutthroat extends Humanoid implements Outlaws {
             "limbs", "#3a3428",
             "outline", "#1a140e");
 
-    /** For Jackson, and the blank {@link #defaults()} fills. */
-    private Cutthroat() {
+    /** For Jackson and {@link SpeciesList}. */
+    Cutthroat() {
         super(PROTOTYPE, "cutthroat");
     }
 
-    /** The prototype: every cutthroat of the game is made from it. */
-    public static Species defaults() {
-        return skilled(made(new Cutthroat(), new Profile(70_000.0, 1.0, 10.0, 0.27, 10.0,
-                new Attributes(2.5, 3.0, 6.0, 3.0),
-                FIGHTER, new Body(true), BloodColor.RED,
-                naturalWeapon(1.6, DamageTypes.BLUDGEONING, 0.25, 1.0))),
-                Map.entry("unarmed", 2.0),
-                Map.entry("daggers", 4.0),
-                Map.entry("dodging", 3.0));
+    @Override
+    protected SpeciesProfile profile() {
+        return SpeciesProfile.builder()
+                .mass(70_000.0)
+                .speed(1.0)
+                .vision(10.0)
+                .radius(0.27)
+                .hp(10.0)
+                .level(2.5)
+                .strength(3.0)
+                .dexterity(6.0)
+                .intelligence(3.0)
+                .body(new Body(true))
+                .bloodColor(BloodColor.RED)
+                .naturalDamage(1.6, DamageTypes.BLUDGEONING)
+                .naturalReach(0.25)
+                .naturalStrikeTime(1.0)
+                .skill("unarmed", 2.0)
+                .skill("daggers", 4.0)
+                .skill("dodging", 3.0)
+                .build();
     }
 
     @Override

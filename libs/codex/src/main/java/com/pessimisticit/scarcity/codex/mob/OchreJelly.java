@@ -1,9 +1,8 @@
 package com.pessimisticit.scarcity.codex.mob;
 
-import com.pessimisticit.scarcity.world.model.Attributes;
 import com.pessimisticit.scarcity.world.model.DamageTypes;
 import com.pessimisticit.scarcity.world.model.Protection;
-import com.pessimisticit.scarcity.world.model.mob.Species;
+import com.pessimisticit.scarcity.world.model.mob.SpeciesProfile;
 import java.util.Map;
 
 /** The ochre jelly: an {@link Ooze} of the {@link Aberration}. */
@@ -18,19 +17,29 @@ public final class OchreJelly extends Ooze implements Aberration {
             "detail", "#7a5a1e",
             "outline", "#201606");
 
-    /** For Jackson, and the blank {@link #defaults()} fills. */
-    private OchreJelly() {
+    /** For Jackson and {@link SpeciesList}. */
+    OchreJelly() {
         super(PROTOTYPE, "ochre jelly");
     }
 
-    /** The prototype: every ochre jelly of the game is made from it. */
-    public static Species defaults() {
-        return skilled(made(new OchreJelly(), new Profile(120_000.0, 0.4, 6.0, 0.5, 28.0,
-                new Attributes(7.0, 7.0, 1.0, 1.0),
-                FIGHTER, null, null,
-                naturalWeapon(4.2, DamageTypes.BLUDGEONING, 0.35, 1.2)),
-                new Protection(5.0, 6.0, 1.0)),
-                Map.entry("unarmed", 4.0));
+    @Override
+    protected SpeciesProfile profile() {
+        return SpeciesProfile.builder()
+                .mass(120_000.0)
+                .speed(0.4)
+                .vision(6.0)
+                .radius(0.5)
+                .hp(28.0)
+                .level(7.0)
+                .strength(7.0)
+                .dexterity(1.0)
+                .intelligence(1.0)
+                .naturalDamage(4.2, DamageTypes.BLUDGEONING)
+                .naturalReach(0.35)
+                .naturalStrikeTime(1.2)
+                .naturalProtection(new Protection(5.0, 6.0, 1.0))
+                .skill("unarmed", 4.0)
+                .build();
     }
 
     @Override

@@ -140,28 +140,33 @@ A mob made by a den (`action-types.md`, `spawn`) has a **`spawner`** key: the
 id of the den (`entity:…`), optional, absent on every other entity. The den
 counts the entities in its area with its id as `spawner` to hold its `cap`.
 
-### What lives on a level
-A generated level (a dive's) is made with its mobs in it (#1507), drawn from
-the **spawn table** of its branch: `libs/codex`'s `spawns.json`, which has one
-branch so far, `dungeon`. A themed branch is another entry there, with its own
-species and commonness. A species' chance on a floor (`depth` + 1) is its weight
-over the sum of every species' in the branch:
+### What lives on a floor
+A **floor** says how far down the dungeon an area is: its `depth` + 1, so the
+first is floor 1. The **area** is the place itself, the resource with its
+walls and its mobs. **Level** is how strong a creature is (`level`); it is not
+a place.
 
-    weight = commonness × exp(−(ln(floor / home) / sd)² / 2)
+A generated area (a dive's) is made with its mobs in it (#1507), drawn from
+the **spawn table** of its branch. A branch is a class in `libs/codex` that
+implements `DungeonBranch`; there is one so far, `MainDungeon`. A themed branch
+is another class, with its own mobs and rarities. A species' chance on a floor
+is its weight over the sum of every species' in the branch:
 
-- **Commonness** is how much the species belongs in the branch, not how
-  dangerous it is: `common` 10, `uncommon` 2.5, `rare` 0.5.
-- **Home** is the floor it is likeliest on: `1 + floorsPerLevel × (level − 1)`,
-  at least 1, unless the table's `homeFloors` names another. With 3 floors per
-  level a goblin (level 2) is at home on floor 4, an ogre (5) on 13.
-- **sd** is `shallower` (0.35) above its home and `deeper` (0.4) below it. The
-  curve is in the ratio of the floors, so species spread wider the deeper they
-  live, and it never reaches 0: there is no cutoff, only a mob from
-  further down turning up now and then.
+    weight = rarity × exp(−(ln(floor / home) / sd)² / 2)
 
-How many: a gaussian about the level's box over `squareMetresPerMob` (190, so
-about 12 on an average level), sd 20%, rounded, at least one. A species too big
-for a level's box is left out of its draw, and the level's cells are sized for
+- **Rarity** is how much the species belongs in the branch, not how dangerous
+  it is: common 10, uncommon 2.5, rare 0.5.
+- **Home** is the floor it is likeliest on: `1 + 3 × (its level − 1)`, at least
+  1 (`homeFloor`, which a branch may override). So a goblin (level 2) is at
+  home on floor 4, an ogre (5) on 13.
+- **sd** is 0.35 above its home (`spreadAboveHome`) and 0.4 below it
+  (`spreadBelowHome`). The curve is in the ratio of the floors, so species
+  spread wider the deeper they live, and it never reaches 0: there is no
+  cutoff, only a mob from further down turning up now and then.
+
+How many: a gaussian about the area's box over `squareMetresPerMob` (190, so
+about 12 on an average floor), sd 20%, rounded, at least one. A species too big
+for an area's box is left out of its draw, and the area's cells are sized for
 the biggest that was drawn. Each mob is made as a den makes one
 (`action-types.md`, `spawn-make`) and starts on a free spot, 5 m or more from
 the stairs up where there is one. Each piece of its kit that names no quality
@@ -491,7 +496,7 @@ options may be, so a client doesn't hard-code them:
 **A dive** (#504; `libs/world-seed` `DiveGame.make`) is a dive game of the
 caller's own, made as the seeded one is but with new ids: depth 0 generated as
 a crossing makes a level (its log begins with its `snapshot`), the diver on its
-stairs up, played by the `diver` service, and the level's mobs ("What lives on a level"), all idle since time 0, so the
+stairs up, played by the `diver` service, and the area's mobs ("What lives on a floor"), all idle since time 0, so the
 queue takes them in id order (`actions.md`, "Turns"): with new ids any may be first.
 Its `options` must be `{}`. world publishes a reload for the area, so the turn
 feed hands the diver its first turn. The diver stops at its last depth

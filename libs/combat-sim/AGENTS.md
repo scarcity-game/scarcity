@@ -53,7 +53,7 @@ current rules produce; regenerate it (README.md).
 
 `Floors(spawnTable, roster, floors, fights, seed).markdown()` is `floors.md`: each floor's species by chance, the
 character's level if it killed everything above alone, and its share of single fights won, at full hp, against mobs
-drawn from the floor. Tune `spawns.json` against it. It leaves out regaining hp, groups and the floor's kit qualities.
+drawn from the floor. Tune `MainDungeon` (libs/codex) against it. It leaves out regaining hp, groups and the floor's kit qualities.
 
 ## Changing the roster
 `roster.json`:

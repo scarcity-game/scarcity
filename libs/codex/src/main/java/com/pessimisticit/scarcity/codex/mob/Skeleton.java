@@ -1,9 +1,8 @@
 package com.pessimisticit.scarcity.codex.mob;
 
-import com.pessimisticit.scarcity.world.model.Attributes;
 import com.pessimisticit.scarcity.world.model.DamageTypes;
 import com.pessimisticit.scarcity.world.model.Protection;
-import com.pessimisticit.scarcity.world.model.mob.Species;
+import com.pessimisticit.scarcity.world.model.mob.SpeciesProfile;
 import java.util.Map;
 
 /** The skeleton: a {@link Skeletal} of the {@link Undead}. */
@@ -18,21 +17,31 @@ public final class Skeleton extends Skeletal implements Undead {
             "detail", "#8a8270",
             "outline", "#1d1a14");
 
-    /** For Jackson, and the blank {@link #defaults()} fills. */
-    private Skeleton() {
+    /** For Jackson and {@link SpeciesList}. */
+    Skeleton() {
         super(PROTOTYPE, "skeleton");
     }
 
-    /** The prototype: every skeleton of the game is made from it. */
-    public static Species defaults() {
-        return skilled(made(new Skeleton(), new Profile(9_000.0, 0.7, 10.0, 0.25, 6.0,
-                new Attributes(1.5, 2.0, 4.0, 1.0),
-                FIGHTER, null, null,
-                naturalWeapon(1.5, DamageTypes.BLUDGEONING, 0.25, 1.0)),
-                new Protection(1.0, 6.0, 0.0)),
-                Map.entry("unarmed", 2.0),
-                Map.entry("swords", 2.0),
-                Map.entry("shields", 1.0));
+    @Override
+    protected SpeciesProfile profile() {
+        return SpeciesProfile.builder()
+                .mass(9_000.0)
+                .speed(0.7)
+                .vision(10.0)
+                .radius(0.25)
+                .hp(6.0)
+                .level(1.5)
+                .strength(2.0)
+                .dexterity(4.0)
+                .intelligence(1.0)
+                .naturalDamage(1.5, DamageTypes.BLUDGEONING)
+                .naturalReach(0.25)
+                .naturalStrikeTime(1.0)
+                .naturalProtection(new Protection(1.0, 6.0, 0.0))
+                .skill("unarmed", 2.0)
+                .skill("swords", 2.0)
+                .skill("shields", 1.0)
+                .build();
     }
 
     @Override

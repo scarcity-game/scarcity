@@ -1,11 +1,10 @@
 package com.pessimisticit.scarcity.codex.mob;
 
-import com.pessimisticit.scarcity.world.model.Attributes;
 import com.pessimisticit.scarcity.world.model.BloodColor;
 import com.pessimisticit.scarcity.world.model.Body;
 import com.pessimisticit.scarcity.world.model.DamageTypes;
 import com.pessimisticit.scarcity.world.model.Protection;
-import com.pessimisticit.scarcity.world.model.mob.Species;
+import com.pessimisticit.scarcity.world.model.mob.SpeciesProfile;
 import java.util.Map;
 
 /** The panther: a {@link Feline} of the {@link Beast}. */
@@ -20,20 +19,32 @@ public final class Panther extends Feline implements Beast {
             "detail", "#22222c",
             "outline", "#08080c");
 
-    /** For Jackson, and the blank {@link #defaults()} fills. */
-    private Panther() {
+    /** For Jackson and {@link SpeciesList}. */
+    Panther() {
         super(PROTOTYPE, "panther");
     }
 
-    /** The prototype: every panther of the game is made from it. */
-    public static Species defaults() {
-        return skilled(made(new Panther(), new Profile(60_000.0, 2.2, 12.0, 0.3, 18.0,
-                new Attributes(5.5, 4.5, 10.0, 2.0),
-                FIGHTER, new Body(true), BloodColor.RED,
-                naturalWeapon(3.4, new DamageTypes(0.7, 0.3, 0.0), 0.3, 0.8)),
-                new Protection(1.0, 0.7, 0.7)),
-                Map.entry("unarmed", 5.0),
-                Map.entry("dodging", 6.0));
+    @Override
+    protected SpeciesProfile profile() {
+        return SpeciesProfile.builder()
+                .mass(60_000.0)
+                .speed(2.2)
+                .vision(12.0)
+                .radius(0.3)
+                .hp(18.0)
+                .level(5.5)
+                .strength(4.5)
+                .dexterity(10.0)
+                .intelligence(2.0)
+                .body(new Body(true))
+                .bloodColor(BloodColor.RED)
+                .naturalDamage(3.4, new DamageTypes(0.7, 0.3, 0.0))
+                .naturalReach(0.3)
+                .naturalStrikeTime(0.8)
+                .naturalProtection(new Protection(1.0, 0.7, 0.7))
+                .skill("unarmed", 5.0)
+                .skill("dodging", 6.0)
+                .build();
     }
 
     @Override

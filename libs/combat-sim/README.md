@@ -11,7 +11,7 @@ of the game, fought as it spawns them, with their kits), the game's character (a
 level with each loadout, and the win rates the fighter should have. See [AGENTS.md](AGENTS.md) for how it works.
 
 [`floors.md`](floors.md) is a second report (#1507): what lives on each floor
-of the main dungeon, by the spawn table (`libs/codex`, `spawns.json`), and how
+of the main dungeon, by the spawn table (`libs/codex`, `MainDungeon`), and how
 the character fares against it at the level it would have there.
 
 ## Regenerating the report

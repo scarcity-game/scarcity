@@ -1,11 +1,10 @@
 package com.pessimisticit.scarcity.codex.mob;
 
-import com.pessimisticit.scarcity.world.model.Attributes;
 import com.pessimisticit.scarcity.world.model.BloodColor;
 import com.pessimisticit.scarcity.world.model.Body;
 import com.pessimisticit.scarcity.world.model.DamageTypes;
 import com.pessimisticit.scarcity.world.model.Protection;
-import com.pessimisticit.scarcity.world.model.mob.Species;
+import com.pessimisticit.scarcity.world.model.mob.SpeciesProfile;
 import java.util.Map;
 
 /** The cave bear: a {@link Bear} of the {@link Beast}. */
@@ -20,20 +19,32 @@ public final class CaveBear extends Bear implements Beast {
             "detail", "#524e46",
             "outline", "#181612");
 
-    /** For Jackson, and the blank {@link #defaults()} fills. */
-    private CaveBear() {
+    /** For Jackson and {@link SpeciesList}. */
+    CaveBear() {
         super(PROTOTYPE, "cave bear");
     }
 
-    /** The prototype: every cave bear of the game is made from it. */
-    public static Species defaults() {
-        return skilled(made(new CaveBear(), new Profile(500_000.0, 1.4, 10.0, 0.65, 35.0,
-                new Attributes(9.5, 11.0, 5.0, 2.0),
-                FIGHTER, new Body(true), BloodColor.RED,
-                naturalWeapon(6.0, new DamageTypes(0.8, 0.1, 0.1), 0.4, 1.2)),
-                new Protection(4.5, 3.5, 3.5)),
-                Map.entry("unarmed", 8.0),
-                Map.entry("dodging", 2.0));
+    @Override
+    protected SpeciesProfile profile() {
+        return SpeciesProfile.builder()
+                .mass(500_000.0)
+                .speed(1.4)
+                .vision(10.0)
+                .radius(0.65)
+                .hp(35.0)
+                .level(9.5)
+                .strength(11.0)
+                .dexterity(5.0)
+                .intelligence(2.0)
+                .body(new Body(true))
+                .bloodColor(BloodColor.RED)
+                .naturalDamage(6.0, new DamageTypes(0.8, 0.1, 0.1))
+                .naturalReach(0.4)
+                .naturalStrikeTime(1.2)
+                .naturalProtection(new Protection(4.5, 3.5, 3.5))
+                .skill("unarmed", 8.0)
+                .skill("dodging", 2.0)
+                .build();
     }
 
     @Override

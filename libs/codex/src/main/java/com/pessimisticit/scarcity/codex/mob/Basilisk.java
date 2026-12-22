@@ -1,11 +1,10 @@
 package com.pessimisticit.scarcity.codex.mob;
 
-import com.pessimisticit.scarcity.world.model.Attributes;
 import com.pessimisticit.scarcity.world.model.BloodColor;
 import com.pessimisticit.scarcity.world.model.Body;
 import com.pessimisticit.scarcity.world.model.DamageTypes;
 import com.pessimisticit.scarcity.world.model.Protection;
-import com.pessimisticit.scarcity.world.model.mob.Species;
+import com.pessimisticit.scarcity.world.model.mob.SpeciesProfile;
 import java.util.Map;
 
 /** The basilisk: a {@link Lizard} of the {@link Reptile}. */
@@ -20,20 +19,32 @@ public final class Basilisk extends Lizard implements Reptile {
             "detail", "#443a24",
             "outline", "#140e06");
 
-    /** For Jackson, and the blank {@link #defaults()} fills. */
-    private Basilisk() {
+    /** For Jackson and {@link SpeciesList}. */
+    Basilisk() {
         super(PROTOTYPE, "basilisk");
     }
 
-    /** The prototype: every basilisk of the game is made from it. */
-    public static Species defaults() {
-        return skilled(made(new Basilisk(), new Profile(200_000.0, 1.1, 10.0, 0.5, 32.0,
-                new Attributes(9.0, 7.0, 5.0, 2.0),
-                FIGHTER, new Body(true), BloodColor.GREEN,
-                naturalWeapon(5.5, new DamageTypes(0.2, 0.8, 0.0), 0.4, 1.3)),
-                new Protection(7.0, 6.0, 4.0)),
-                Map.entry("unarmed", 6.0),
-                Map.entry("dodging", 3.0));
+    @Override
+    protected SpeciesProfile profile() {
+        return SpeciesProfile.builder()
+                .mass(200_000.0)
+                .speed(1.1)
+                .vision(10.0)
+                .radius(0.5)
+                .hp(32.0)
+                .level(9.0)
+                .strength(7.0)
+                .dexterity(5.0)
+                .intelligence(2.0)
+                .body(new Body(true))
+                .bloodColor(BloodColor.GREEN)
+                .naturalDamage(5.5, new DamageTypes(0.2, 0.8, 0.0))
+                .naturalReach(0.4)
+                .naturalStrikeTime(1.3)
+                .naturalProtection(new Protection(7.0, 6.0, 4.0))
+                .skill("unarmed", 6.0)
+                .skill("dodging", 3.0)
+                .build();
     }
 
     @Override

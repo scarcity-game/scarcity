@@ -1,11 +1,10 @@
 package com.pessimisticit.scarcity.codex.mob;
 
-import com.pessimisticit.scarcity.world.model.Attributes;
 import com.pessimisticit.scarcity.world.model.BloodColor;
 import com.pessimisticit.scarcity.world.model.Body;
 import com.pessimisticit.scarcity.world.model.DamageTypes;
 import com.pessimisticit.scarcity.world.model.Protection;
-import com.pessimisticit.scarcity.world.model.mob.Species;
+import com.pessimisticit.scarcity.world.model.mob.SpeciesProfile;
 import java.util.Map;
 
 /** The troll: a {@link Giant} of the {@link Giantkin}. */
@@ -20,21 +19,33 @@ public final class Troll extends Giant implements Giantkin {
             "detail", "#3a5a3e",
             "outline", "#0e1a10");
 
-    /** For Jackson, and the blank {@link #defaults()} fills. */
-    private Troll() {
+    /** For Jackson and {@link SpeciesList}. */
+    Troll() {
         super(PROTOTYPE, "troll");
     }
 
-    /** The prototype: every troll of the game is made from it. */
-    public static Species defaults() {
-        return skilled(made(new Troll(), new Profile(350_000.0, 1.0, 12.0, 0.5, 36.0,
-                new Attributes(8.0, 9.0, 5.0, 2.0),
-                FIGHTER, new Body(true), BloodColor.GREEN,
-                naturalWeapon(5.0, new DamageTypes(0.6, 0.1, 0.3), 0.5, 1.1)),
-                new Protection(3.5, 3.0, 3.0)),
-                Map.entry("unarmed", 8.0),
-                Map.entry("clubs", 4.0),
-                Map.entry("dodging", 2.0));
+    @Override
+    protected SpeciesProfile profile() {
+        return SpeciesProfile.builder()
+                .mass(350_000.0)
+                .speed(1.0)
+                .vision(12.0)
+                .radius(0.5)
+                .hp(36.0)
+                .level(8.0)
+                .strength(9.0)
+                .dexterity(5.0)
+                .intelligence(2.0)
+                .body(new Body(true))
+                .bloodColor(BloodColor.GREEN)
+                .naturalDamage(5.0, new DamageTypes(0.6, 0.1, 0.3))
+                .naturalReach(0.5)
+                .naturalStrikeTime(1.1)
+                .naturalProtection(new Protection(3.5, 3.0, 3.0))
+                .skill("unarmed", 8.0)
+                .skill("clubs", 4.0)
+                .skill("dodging", 2.0)
+                .build();
     }
 
     @Override

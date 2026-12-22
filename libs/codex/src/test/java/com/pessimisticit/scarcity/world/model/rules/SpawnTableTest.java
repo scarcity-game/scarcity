@@ -7,6 +7,7 @@ import static org.assertj.core.api.Assertions.within;
 import com.pessimisticit.scarcity.world.model.Prototypes;
 import com.pessimisticit.scarcity.world.model.Quality;
 import com.pessimisticit.scarcity.world.model.mob.Mobs;
+import com.pessimisticit.scarcity.world.model.mob.Species;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -19,38 +20,53 @@ class SpawnTableTest {
 
     private static final SpawnTable DUNGEON = SpawnTable.of(SpawnTable.DUNGEON);
 
-    /** Rats common and jackals rare, both at home on floor 4: two species that differ in commonness alone. */
-    private static SpawnTable table(Map<String, Double> homeFloors) {
-        return new SpawnTable(100.0, 2.0, 0.3, 0.6,
-                List.of(new SpawnTable.Commonness("common", 9.0, List.of("giant-rat")),
-                        new SpawnTable.Commonness("rare", 1.0, List.of("jackal"))),
-                homeFloors, 1.0, List.of());
+    /** A branch of {@code mobs} with every home on {@code home}. */
+    private record OneHome(double home, Map<Rarity, List<String>> mobs) implements DungeonBranch {
+
+        @Override
+        public String name() {
+            return "one-home";
+        }
+
+        @Override
+        public double squareMetresPerMob() {
+            return 100.0;
+        }
+
+        @Override
+        public double homeFloor(Species species) {
+            return home;
+        }
     }
 
+    /** Rats common and jackals rare, both at home on floor 4: two species that differ in rarity alone. */
+    private static final SpawnTable ON_FOUR = new SpawnTable(new OneHome(4.0,
+            Map.of(Rarity.COMMON, List.of("giant-rat"), Rarity.RARE, List.of("jackal"))));
+
     @Test
-    void onAFloorThatSuitsThemAlikeTheChanceIsTheCommonness() {
-        Map<String, Double> chances = table(Map.of("giant-rat", 4.0, "jackal", 4.0)).chances(3);
-        assertThat(chances.get("giant-rat")).isCloseTo(0.9, within(1e-12));
-        assertThat(chances.get("jackal")).isCloseTo(0.1, within(1e-12));
+    void onAFloorThatSuitsThemAlikeTheChanceIsTheRarity() {
+        Map<String, Double> chances = ON_FOUR.chances(3);
+        assertThat(chances.get("giant-rat")).isCloseTo(10.0 / 10.5, within(1e-12));
+        assertThat(chances.get("jackal")).isCloseTo(0.5 / 10.5, within(1e-12));
     }
 
     @Test
     void aSpeciesIsLikeliestAtHomeAndLingersDeeperThanItStraysUp() {
-        SpawnTable table = table(Map.of("giant-rat", 4.0));
-        double home = table.weights(3, 1.0).get("giant-rat");
-        double twiceAsDeep = table.weights(7, 1.0).get("giant-rat");
-        double halfAsDeep = table.weights(1, 1.0).get("giant-rat");
-        assertThat(home).isEqualTo(9.0);
+        double home = ON_FOUR.weights(3, 1.0).get("giant-rat");
+        double twiceAsDeep = ON_FOUR.weights(7, 1.0).get("giant-rat");
+        double halfAsDeep = ON_FOUR.weights(1, 1.0).get("giant-rat");
+        assertThat(home).isEqualTo(10.0);
         assertThat(twiceAsDeep).isLessThan(home).isGreaterThan(halfAsDeep);
         assertThat(halfAsDeep).as("rare up there, never impossible").isPositive();
     }
 
     @Test
-    void theHomeFloorFollowsTheLevelUnlessTheTableNamesOne() {
-        SpawnTable table = table(Map.of("jackal", 6.0));
-        assertThat(table.homeFloor("giant-rat")).as("level 0.5, held to the first floor").isEqualTo(1.0);
-        assertThat(table.homeFloor("jackal")).isEqualTo(6.0);
-        assertThat(DUNGEON.homeFloor("troll")).isGreaterThan(DUNGEON.homeFloor("ogre"));
+    void theHomeFloorFollowsTheMobsLevel() {
+        DungeonBranch main = DUNGEON.dungeonBranch();
+        assertThat(main.homeFloor(Mobs.prototype("giant-rat").orElseThrow())).as("level 0.5, held to the first floor")
+                .isEqualTo(1.0);
+        assertThat(main.homeFloor(Mobs.prototype("goblin").orElseThrow())).isEqualTo(4.0);
+        assertThat(main.homeFloor(Mobs.prototype("ogre").orElseThrow())).isEqualTo(13.0);
     }
 
     @Test
@@ -115,12 +131,10 @@ class SpawnTableTest {
         assertThatThrownBy(() -> listing("jackal", "jackal")).hasMessageContaining("jackal is listed twice");
         assertThatThrownBy(() -> listing("jackalope")).hasMessageContaining("there is no jackalope");
         assertThatThrownBy(SpawnTableTest::listing).hasMessageContaining("at least one");
-        assertThatThrownBy(() -> table(Map.of("wolf", 2.0))).hasMessageContaining("wolf is not in the branch");
         assertThatThrownBy(() -> SpawnTable.of("crypt")).hasMessageContaining("unknown 'crypt'");
     }
 
     private static SpawnTable listing(String... species) {
-        return new SpawnTable(100.0, 2.0, 0.3, 0.6,
-                List.of(new SpawnTable.Commonness("common", 1.0, List.of(species))), Map.of(), 1.0, List.of());
+        return new SpawnTable(new OneHome(1.0, Map.of(Rarity.COMMON, List.of(species))));
     }
 }
