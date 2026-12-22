@@ -9,6 +9,7 @@ import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Resource;
 import com.pessimisticit.scarcity.world.model.WorldJson;
 import com.pessimisticit.scarcity.world.play.Intents;
+import com.pessimisticit.scarcity.world.seed.LevelShape;
 import com.pessimisticit.scarcity.world.seed.Seeder;
 import com.pessimisticit.scarcity.world.seed.WorldIds;
 import io.micrometer.core.instrument.MeterRegistry;
@@ -31,6 +32,7 @@ import org.springframework.boot.micrometer.tracing.test.autoconfigure.AutoConfig
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalManagementPort;
 import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -48,6 +50,7 @@ import tools.jackson.databind.node.ObjectNode;
         "scarcity.resource-changes.listen=true",
         "management.server.port=0",
         "world.build.sha=abc1234"})
+@Import(MiceOnly.class)
 @AutoConfigureMetrics
 @AutoConfigureTracing // Boot tests switch metrics export off by default
 public abstract class WorldTest {
@@ -130,7 +133,8 @@ public abstract class WorldTest {
     private void seedAndSnapshot() {
         jdbc.execute("TRUNCATE " + String.join(", ", SEEDED_TABLES));
         // A fixed seed, not the service's shared source: the dive game's depth 0 is generated.
-        new Seeder(store, tx, new SplittableRandom(42), levelLog::start, worldBuildProperties.sha()).seed();
+        new Seeder(store, tx, new SplittableRandom(42), levelLog::start, worldBuildProperties.sha(),
+                LevelShape.Ranges.FULL, MiceOnly.TABLE).seed();
         removeTheMice();
         jdbc.execute("DROP SCHEMA IF EXISTS " + SNAPSHOT_SCHEMA + " CASCADE");
         jdbc.execute("CREATE SCHEMA " + SNAPSHOT_SCHEMA);

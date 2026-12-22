@@ -94,8 +94,7 @@ A prototype gives its creatures their faction, and attributes from which
 each creature's are drawn when it is made: each a gaussian with mean the
 prototype's value and sd 5% of it, truncated to `[Double.MIN_VALUE,
 2 × mean)` (`Draws.vary`), drawn in the order level, strength, dexterity,
-intelligence and recorded with the rest of the creature's draws (a dive
-level's mouse: `mouse.level` and so on, after the stairs' masses). The
+intelligence, unlogged like the rest of the creature's draws. The
 mouse's prototype: level 1.0, strength 0.5, dexterity 4.0, intelligence 1.0,
 faction `vermin`. A mouse stored before these keys existed has none of them
 and reads as before.
@@ -140,6 +139,35 @@ otherwise (the seeded test area's) has no
 A mob made by a den (`action-types.md`, `spawn`) has a **`spawner`** key: the
 id of the den (`entity:…`), optional, absent on every other entity. The den
 counts the entities in its area with its id as `spawner` to hold its `cap`.
+
+### What lives on a level
+A generated level (a dive's) is made with its mobs in it (#1507), drawn from
+the **spawn table** of its branch: `libs/codex`'s `spawns.json`, which has one
+branch so far, `dungeon`. A themed branch is another entry there, with its own
+species and commonness. A species' chance on a floor (`depth` + 1) is its weight
+over the sum of every species' in the branch:
+
+    weight = commonness × exp(−(ln(floor / home) / sd)² / 2)
+
+- **Commonness** is how much the species belongs in the branch, not how
+  dangerous it is: `common` 10, `uncommon` 2.5, `rare` 0.5.
+- **Home** is the floor it is likeliest on: `1 + floorsPerLevel × (level − 1)`,
+  at least 1, unless the table's `homeFloors` names another. With 3 floors per
+  level a goblin (level 2) is at home on floor 4, an ogre (5) on 13.
+- **sd** is `shallower` (0.35) above its home and `deeper` (0.4) below it. The
+  curve is in the ratio of the floors, so species spread wider the deeper they
+  live, and it never reaches 0: there is no cutoff, only a mob from
+  further down turning up now and then.
+
+How many: a gaussian about the level's box over `squareMetresPerMob` (190, so
+about 12 on an average level), sd 20%, rounded, at least one. A species too big
+for a level's box is left out of its draw, and the level's cells are sized for
+the biggest that was drawn. Each mob is made as a den makes one
+(`action-types.md`, `spawn-make`) and starts on a free spot, 5 m or more from
+the stairs up where there is one. Each piece of its kit that names no quality
+may get one: `crude` near the top, `fine` around floor 12, `masterwork` around
+25, else plain. No draw is logged. `libs/combat-sim`'s `floors.md` lists every
+floor's chances and how a fighter fares there.
 
 ### Factions
 A game's **faction relations** say whom each faction's creatures attack on
@@ -395,7 +423,7 @@ A game's `status` (#503, part of #500) says whether it can be played:
   wall time of each area's last intent, and a game's is the latest of its
   areas' (or when it was made). An intent from an intelligence service
   (`actions.md`, "Intelligence services") doesn't count: it plays the
-  game's creatures, not its characters, so a level with only mice in it
+  game's creatures, not its characters, so a level with only mobs in it
   doesn't keep its game open. The time isn't part of the resource's JSON.
 - **The sweep.** Every 5 minutes `tasks` (a k8s CronJob, #578) makes
   `open` games quiet for 7 days `idle`, `idle` ones that someone acted in
@@ -463,8 +491,8 @@ options may be, so a client doesn't hard-code them:
 **A dive** (#504; `libs/world-seed` `DiveGame.make`) is a dive game of the
 caller's own, made as the seeded one is but with new ids: depth 0 generated as
 a crossing makes a level (its log begins with its `snapshot`), the diver on its
-stairs up, played by the `diver` service, and the mouse, both idle since time 0, so the
-queue takes them in id order (`actions.md`, "Turns"): with new ids either may be first.
+stairs up, played by the `diver` service, and the level's mobs ("What lives on a level"), all idle since time 0, so the
+queue takes them in id order (`actions.md`, "Turns"): with new ids any may be first.
 Its `options` must be `{}`. world publishes a reload for the area, so the turn
 feed hands the diver its first turn. The diver stops at its last depth
 (`diver.max-depth`, 100): it posts nothing more, and the level stands still
@@ -717,7 +745,7 @@ A blow is struck with a **weapon**, a flat object
 - A **creature** has an optional **`naturalWeapon`**, its `skill` `unarmed`: fists
   (bludgeoning), a bite (piercing), claws (slashing), a slam. Every mob
   species has one; its prototype gives it and each mob's is varied when it is
-  made (`spawn`, a dive level's mouse), as its attributes are. A creature
+  made (`spawn`, or with its level), as its attributes are. A creature
   with none strikes with a default fist (`strike`).
 - A creature's **`wielding`** is `{weapon, mass}`: the `weapon` of the item
   it has equipped in its main hand and that item's `mass` (grams); absent
@@ -750,7 +778,7 @@ Armour is a **protection** per damage type, a flat object
   `melee-attack`).
 - A **creature** has an optional **`naturalProtection`**, a protection: hide, scales, chitin, fur, bone. Most small
   animals have 0 to 1, a skeleton resists piercing. It is given by the species and varied when the mob is
-  made (`spawn`, a dive level's mouse) like its `naturalWeapon`.
+  made (`spawn`, or with its level) like its `naturalWeapon`.
 - A creature's **`wornProtection`** is **derived** like `wielding`: the engine keeps it in step with the creature's items
   as the sum, type by type, of `protection × coverage` over its equipped `Armour` and `Shield` items; absent when it
   wears none.

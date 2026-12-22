@@ -8,6 +8,7 @@ import com.pessimisticit.scarcity.world.gen.Chance;
 import com.pessimisticit.scarcity.world.gen.MaterialDraws;
 import com.pessimisticit.scarcity.world.gen.WorldGen;
 import com.pessimisticit.scarcity.world.model.Draws;
+import com.pessimisticit.scarcity.world.model.rules.SpawnTable;
 import java.util.ArrayList;
 import java.util.DoubleSummaryStatistics;
 import java.util.List;
@@ -31,12 +32,13 @@ class LevelShapeTest {
     @Test
     void theShapeIsDrawnAfterTheStrategyAndMaterialInOrderWithItsDistributions() {
         for (int seed = 0; seed < 30; seed++) {
-            Levels.Level level = Levels.make(0, new SplittableRandom(seed));
+            Levels.Level level = Levels.make(0, new SplittableRandom(seed), LevelShape.Ranges.FULL, Mice.TABLE);
             SplittableRandom rng = afterStrategyAndMaterial(seed);
             double width = Draws.truncatedGaussian(rng, LevelShape.WIDTH_MEAN, LevelShape.WIDTH_SD,
                     LevelShape.MIN_WIDTH, LevelShape.MAX_WIDTH).value();
             double height = Draws.truncatedGaussian(rng, LevelShape.HEIGHT_MEAN, LevelShape.HEIGHT_SD,
                     LevelShape.MIN_HEIGHT, LevelShape.MAX_HEIGHT).value();
+            Population.draw(Mice.TABLE, 0, new LevelShape.Box(width, height), LevelShape.Ranges.FULL, rng);
             double side = Draws.truncatedGaussian(rng, LevelShape.SIDE_MEAN * LEAST, LevelShape.SIDE_SD * LEAST,
                     LevelShape.SIDE_MIN * LEAST, LevelShape.SIDE_MAX * LEAST).value();
             assertThat(level.width()).isEqualTo(width);
@@ -88,8 +90,9 @@ class LevelShapeTest {
         DoubleSummaryStatistics heights = new DoubleSummaryStatistics();
         DoubleSummaryStatistics sides = new DoubleSummaryStatistics();
         for (int seed = 0; seed < SWEEP; seed++) {
-            LevelShape shape = LevelShape.draw(new Chance(new SplittableRandom(seed)), Levels.PASSER_RADIUS,
-                    LevelShape.Ranges.FULL);
+            Chance chance = new Chance(new SplittableRandom(seed));
+            LevelShape shape = LevelShape.Ranges.FULL.box(chance)
+                    .shape(chance, Levels.PASSER_RADIUS, LevelShape.Ranges.FULL);
             widths.accept(shape.width());
             heights.accept(shape.height());
             sides.accept(shape.cellSide());
@@ -114,10 +117,27 @@ class LevelShapeTest {
     }
 
     @Test
+    void aLevelOfAnyDepthIsMadeWithCellsItsBiggestMobFitsThrough() {
+        LevelShape.Ranges small = new LevelShape.Ranges(20.0, 30.0, 15.0, 22.0, 1.0, 1.3);
+        SpawnTable dungeon = SpawnTable.of(SpawnTable.DUNGEON);
+        double widest = 0.0;
+        for (int seed = 0; seed < LEVELS; seed++) {
+            for (LevelShape.Ranges ranges : List.of(small, LevelShape.Ranges.FULL)) {
+                Levels.Level level = Levels.make(10 + seed % 30, new SplittableRandom(seed), ranges, dungeon);
+                assertThat(level.mobs()).as("seed " + seed).isNotEmpty();
+                double biggest = level.mobs().stream().mapToDouble(mob -> mob.creature().radius()).max().orElseThrow();
+                assertThat(level.cellSide()).as("seed " + seed).isGreaterThanOrEqualTo(WorldGen.cellSize(biggest));
+                widest = Math.max(widest, biggest);
+            }
+        }
+        assertThat(widest).as("the giants come too").isGreaterThan(0.8);
+    }
+
+    @Test
     void narrowRangesGiveSmallLevelsDrawnAsGaussiansOverThem() {
         LevelShape.Ranges small = new LevelShape.Ranges(20.0, 21.0, 15.0, 16.0, 1.0, 1.1);
         for (int seed = 0; seed < 10; seed++) {
-            Levels.Level level = Levels.make(0, new SplittableRandom(seed), small);
+            Levels.Level level = Levels.make(0, new SplittableRandom(seed), small, Mice.TABLE);
             assertThat(level.width()).isBetween(20.0, 21.0);
             assertThat(level.height()).isBetween(15.0, 16.0);
             assertThat(level.cellSide()).isBetween(LEAST, 1.1 * LEAST);
@@ -204,22 +224,24 @@ class LevelShapeTest {
      * The level of strategy {@code way} whose width and height are {@code widthAt} and {@code heightAt} of the
      * way across their ranges, with the side in times the least, the openness value, the outline and side
      * count points, a Voronoi level's relaxation {@code rounds} (ignored for the others) and later draws from
-     * {@code seed}.
+     * {@code seed}. The mouse's count and species are drawn between the height and the side, at 0.
      */
     private static Levels.Level level(int way, double widthAt, double heightAt, double sideTimes, double openness,
             double[] outlineAt, int rounds, long seed) {
         double mean = opennessOf(way).mean();
         List<Double> uniforms = way == VORONOI
-                ? List.of(strategyPoint(way), 0.0, outlineAt[0], categoricalPoint(Levels.RELAXATION_WEIGHTS, rounds),
+                ? List.of(strategyPoint(way), 0.0, 0.0, outlineAt[0], categoricalPoint(Levels.RELAXATION_WEIGHTS, rounds),
                         outlineAt[1])
-                : List.of(strategyPoint(way), 0.0, outlineAt[0], outlineAt[1]);
+                : List.of(strategyPoint(way), 0.0, 0.0, outlineAt[0], outlineAt[1]);
         List<Double> gaussians = List.of(
                 z(LevelShape.MIN_WIDTH, LevelShape.MAX_WIDTH, widthAt, LevelShape.WIDTH_MEAN, LevelShape.WIDTH_SD),
                 z(LevelShape.MIN_HEIGHT, LevelShape.MAX_HEIGHT, heightAt, LevelShape.HEIGHT_MEAN,
                         LevelShape.HEIGHT_SD),
+                0.0,
                 (sideTimes - LevelShape.SIDE_MEAN) / LevelShape.SIDE_SD,
                 (openness - mean) / (LevelShape.OPENNESS_SD * mean));
-        return Levels.make(0, new Scripted(new SplittableRandom(seed), uniforms, gaussians));
+        return Levels.make(0, new Scripted(new SplittableRandom(seed), uniforms, gaussians), LevelShape.Ranges.FULL,
+                Mice.TABLE);
     }
 
     /** A source that gives the first draws it is told to, then continues from {@code rest}. */

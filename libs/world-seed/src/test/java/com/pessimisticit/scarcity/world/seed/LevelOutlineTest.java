@@ -29,7 +29,7 @@ class LevelOutlineTest {
     }
 
     private static Levels.Level level(long seed) {
-        return Levels.make(0, new SplittableRandom(seed), SMALL);
+        return Levels.make(0, new SplittableRandom(seed), SMALL, Mice.TABLE);
     }
 
     @ParameterizedTest

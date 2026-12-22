@@ -51,6 +51,10 @@ Targets don't fail the build: they are what combat tickets tune toward.
 `FightReportTest` fails only when the committed `fights.md` isn't what the
 current rules produce; regenerate it (README.md).
 
+`Floors(spawnTable, roster, floors, fights, seed).markdown()` is `floors.md`: each floor's species by chance, the
+character's level if it killed everything above alone, and its share of single fights won, at full hp, against mobs
+drawn from the floor. Tune `spawns.json` against it. It leaves out regaining hp, groups and the floor's kit qualities.
+
 ## Changing the roster
 `roster.json`:
 - `creatures`: species names (`mob` prototypes of `libs/codex`), by level. A species' tier is its level:
@@ -69,4 +73,4 @@ current rules produce; regenerate it (README.md).
   Targets are the design (a level 1 fighter beats level 1 creatures 60 to 80%, struggles against tier 2 and rarely
   beats tier 3; each tier is comfortable 3 to 5 levels on), not the current rates.
 
-Regenerate the report in the same PR.
+Regenerate the reports in the same PR.

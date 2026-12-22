@@ -14,7 +14,8 @@ JDBC). Read the root `AGENTS.md` and `libs/world-model/AGENTS.md` first.
   appearance is its line in `appearances.json`.
 - `Codex` implements `world.model.Content`, registered in
   `META-INF/services/com.pessimisticit.scarcity.world.model.Content`. Resources: `kits.json`,
-  `factions.json`, `appearances.json`.
+  `factions.json`, `appearances.json`, and `spawns.json`, what lives on each floor of each branch: a new mob goes
+  in the `dungeon`'s list of its commonness (`SpawnTableTest`), then regenerate `libs/combat-sim`'s `floors.md`.
 - Tests: the model's content-dependent tests live here, in the model's own
   packages (`com.pessimisticit.scarcity.world.model…`) so they keep package-private access; the
   rule helpers (`FakeContext`, `TestArea`, `Fixtures`) come from world-model's test-jar.

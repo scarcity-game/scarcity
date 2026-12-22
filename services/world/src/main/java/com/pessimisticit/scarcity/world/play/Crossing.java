@@ -13,6 +13,7 @@ import com.pessimisticit.scarcity.world.model.Resource;
 import com.pessimisticit.scarcity.world.model.ResourceKind;
 import com.pessimisticit.scarcity.world.model.rules.Arrive;
 import com.pessimisticit.scarcity.world.model.rules.Departure;
+import com.pessimisticit.scarcity.world.seed.Inhabitant;
 import com.pessimisticit.scarcity.world.seed.Levels;
 import java.util.ArrayList;
 import java.util.List;
@@ -86,7 +87,7 @@ class Crossing {
 
     /**
      * Makes the level below {@code fromArea}, generated (#172, #311, {@link Levels}): its stairs up,
-     * stairs down, mouse and walls.
+     * stairs down, mobs with their gear, and walls.
      */
     private Levels.Level make(String fromArea, AdvanceResult result, Departure departure) {
         String game = resourceStore.parentOf(fromArea)
@@ -97,12 +98,14 @@ class Crossing {
         List<Resource> children = new ArrayList<>();
         children.add(level.stairsUp(departure.fromStairs(), fromArea).withId(departure.toStairs()));
         children.add(level.stairsDown().withId(Ids.newId(ResourceKind.ENTITY, rng)));
-        children.add(level.mouse().withId(Ids.newId(ResourceKind.ENTITY, rng)));
+        List<Inhabitant> mobs = level.mobs().stream().map(mob -> mob.withId(Ids.newId(ResourceKind.ENTITY, rng))).toList();
+        mobs.forEach(mob -> children.add(mob.creature()));
         for (Entity wall : level.walls()) {
             children.add(wall.withId(Ids.newId(ResourceKind.ENTITY, rng)));
         }
         children.addAll(level.cells());
         resourceStore.applyChildren(toArea, children, List.of(), null);
+        mobs.forEach(mob -> mob.storeItems(resourceStore));
         return level;
     }
 

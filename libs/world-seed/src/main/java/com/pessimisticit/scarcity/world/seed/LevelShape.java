@@ -98,16 +98,30 @@ public record LevelShape(double width, double height, double cellSide) {
                 throw new IllegalArgumentException("level ranges: need " + SIDE_MIN + " <= sideMin < sideMax");
             }
         }
+
+        /** A level's width and height, each drawn. */
+        Box box(Chance chance) {
+            double width = centred(chance, WIDTH_MEAN, WIDTH_SD, minWidth, maxWidth);
+            double height = centred(chance, HEIGHT_MEAN, HEIGHT_SD, minHeight, maxHeight);
+            return new Box(width, height);
+        }
     }
 
-    /** The width, height and cell side of a level for a passer of {@code passerRadius}, each drawn. */
-    static LevelShape draw(Chance chance, double passerRadius, Ranges ranges) {
-        double width = centred(chance, WIDTH_MEAN, WIDTH_SD, ranges.minWidth(), ranges.maxWidth());
-        double height = centred(chance, HEIGHT_MEAN, HEIGHT_SD, ranges.minHeight(), ranges.maxHeight());
-        double least = WorldGen.cellSize(passerRadius);
-        double side = chance.truncatedGaussian(SIDE_MEAN * least, SIDE_SD * least,
-                ranges.sideMin() * least, ranges.sideMax() * least);
-        return new LevelShape(width, height, side);
+    /** A level's box, drawn before its cell side: what lives in it, and so how wide its cells must be, depends on its size. */
+    record Box(double width, double height) {
+
+        /**
+         * The box with its cell side, drawn for a passer of {@code passerRadius}: for one bigger than the diver, never so
+         * wide that the box is fewer than {@link Population#CELLS_ACROSS} cells across, unless the diver's could be.
+         */
+        LevelShape shape(Chance chance, double passerRadius, Ranges ranges) {
+            double least = WorldGen.cellSize(passerRadius);
+            double across = Math.min(width, height) / Population.CELLS_ACROSS;
+            double max = Math.min(ranges.sideMax() * least,
+                    Math.max(across, ranges.sideMax() * WorldGen.cellSize(Levels.PASSER_RADIUS)));
+            double side = chance.truncatedGaussian(SIDE_MEAN * least, SIDE_SD * least, ranges.sideMin() * least, max);
+            return new LevelShape(width, height, side);
+        }
     }
 
     /** A gaussian of {@code mean}, held inside [min, max] so a narrow range is still quick to draw, truncated to it. */

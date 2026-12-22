@@ -19,6 +19,11 @@ public abstract class Jewellery extends Equippable {
         return this;
     }
 
+    @Override
+    public final boolean takesQuality() {
+        return false;
+    }
+
     /** Never: jewellery is made with no quality. */
     @Override
     protected final void scale(Quality factors) {

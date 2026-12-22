@@ -29,7 +29,7 @@ public final class Mouse extends Rodent implements Vermin {
     public static Species defaults() {
         return skilled(made(new Mouse(), new Profile(20.0, 0.5, 10.0, 0.04, 3.0,
                 new Attributes(1.0, 0.5, 4.0, 1.0),
-                List.of(), new Body(true), BloodColor.RED,
+                List.of("step", "wait"), new Body(true), BloodColor.RED,
                 naturalWeapon(0.45, DamageTypes.PIERCING, 0.05, 0.9))),
                 Map.entry("dodging", 2.0));
     }

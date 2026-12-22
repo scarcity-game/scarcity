@@ -18,6 +18,21 @@ idle), interest management and fog of war, deltas in patches, Redis Streams
 for fan-out, area leases across `world` instances, and services that control NPCs at different levels of intelligence through
 the same intents API.
 
+## 2026-12-22: what lives on a floor is commonness times depth (#1507)
+- **What.** A generated level is made with mobs from its branch's spawn table (`libs/codex`, `spawns.json`;
+  docs/resources.md, "What lives on a level"). A species' weight is its commonness in the branch times a log-normal
+  curve about its home floor, which follows from its level. The dive's one mouse is gone.
+- **Why two factors.** Commonness is a matter of theme and is written by hand; depth is a matter of danger and follows
+  from the level the species has already. A themed branch is then a new list, and a retuned species moves by itself.
+  A curve in the ratio of floors has no cutoff, so a floor has its regulars and, rarely, something from further down.
+- **Rejected.** Minimum and maximum floors per species, as DCSS lists them (73 hand-set ranges per branch, and hard
+  edges); rarity from the level alone (a troll would be as common in a crypt as a wight).
+- **Tuned** in `libs/combat-sim` (`floors.md`): a fighter that cleared every floor above wins 70 to 96% of single fights
+  at full hp on floors 1 to 12 and 55 to 67% from 16 down. 1.8 floors per level gave 37 to 55% by floor 11. It says
+  nothing of a whole floor: hp doesn't come back yet (#1503), so 12 mobs a floor is to be judged again with it.
+- **Draws.** The mobs' species are drawn before the level's cell side, which is sized for them (#1519), and the mobs made
+  after the stairs, so a seed makes another level than before. Stored levels are untouched.
+
 ## 2026-12-22: each species names its intelligence (#1514)
 A mob class names the intelligence service that plays it (`Species.intelligence()`), which becomes its
 prototype's `controller`; `spawn-make` keeps it, and a den's `spawn` params lose `controller` (stored dens are

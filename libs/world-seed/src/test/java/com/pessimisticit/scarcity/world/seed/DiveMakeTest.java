@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.pessimisticit.scarcity.world.model.Controller;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Owner;
+import com.pessimisticit.scarcity.world.model.rules.SpawnTable;
 import java.util.List;
 import java.util.SplittableRandom;
 import java.util.stream.Stream;
@@ -18,7 +19,7 @@ class DiveMakeTest {
 
     private static DiveGame.Dive make(long seed) {
         SplittableRandom rng = new SplittableRandom(seed);
-        return DiveGame.make(OWNER, Levels.make(0, rng, SMALL), rng, "abc123");
+        return DiveGame.make(OWNER, Levels.make(0, rng, SMALL, SpawnTable.of(SpawnTable.DUNGEON)), rng, "abc123");
     }
 
     @Test
@@ -29,7 +30,8 @@ class DiveMakeTest {
         assertThat(dive.area().depth()).isZero();
         assertThat(dive.area().activeEntity().entity()).isEqualTo(dive.diver().id());
         assertThat(dive.diver().controller()).isEqualTo(new Controller.Service("diver"));
-        assertThat(dive.area().pending()).extracting(turn -> turn.entity()).containsExactly(dive.mouse().id());
+        assertThat(dive.area().pending()).extracting(turn -> turn.entity()).isSorted()
+                .containsExactlyInAnyOrderElementsOf(dive.mobs().stream().map(mob -> mob.creature().id()).toList()).isNotEmpty();
         assertThat(dive.diver().position()).isEqualTo(dive.level().up());
     }
 
@@ -39,9 +41,10 @@ class DiveMakeTest {
         DiveGame.Dive dive2 = make(2);
         assertThat(dive1.game().id()).startsWith("game:").isNotEqualTo(dive2.game().id()).isNotEqualTo(WorldIds.DIVE_GAME);
         assertThat(dive1.area().id()).startsWith("area:").isNotEqualTo(dive2.area().id()).isNotEqualTo(WorldIds.DIVE_AREA);
-        List<String> ids = Stream.concat(Stream.of(dive1.stairsUp(), dive1.stairsDown(), dive1.diver(), dive1.mouse()),
-                dive1.walls().stream()).map(Entity::id).toList();
+        List<String> ids = Stream.of(Stream.of(dive1.stairsUp(), dive1.stairsDown(), dive1.diver()),
+                dive1.mobs().stream().map(Inhabitant::creature), dive1.walls().stream())
+                .flatMap(entities -> entities).map(Entity::id).toList();
         assertThat(ids).doesNotHaveDuplicates().allMatch(id -> id.startsWith("entity:"))
-                .doesNotContain(WorldIds.DIVER, WorldIds.DIVE_MOUSE);
+                .doesNotContain(WorldIds.DIVER, WorldIds.diveMob(0));
     }
 }

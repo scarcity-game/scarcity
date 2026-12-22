@@ -1,16 +1,13 @@
 package com.pessimisticit.scarcity.world.model.rules;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.pessimisticit.scarcity.world.model.Attributes;
 import com.pessimisticit.scarcity.world.model.Check;
 import com.pessimisticit.scarcity.world.model.Creature;
 import com.pessimisticit.scarcity.world.model.Draws;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.EntityTemplate;
-import com.pessimisticit.scarcity.world.model.Growth;
 import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.Position;
-import com.pessimisticit.scarcity.world.model.Skills;
 import java.util.List;
 import java.util.Optional;
 
@@ -73,7 +70,7 @@ public final class SpawnMake implements Effect<SpawnMake.Params> {
             return;
         }
         ctx.result(new Made(prototype, spot.get()));
-        Entity made = made(ctx, mob, params);
+        Entity made = Spawned.varied(ctx.random(), mob).withBehaviour(null).withSpawner(params.den());
         List<Item> gear = made instanceof Creature creature ? Kit.draw(ctx.random(), creature) : List.of();
         ctx.trigger(create.call(new Create.Params(ctx.areaId(), made.withPosition(spot.get()), null, gear)));
     }
@@ -81,34 +78,6 @@ public final class SpawnMake implements Effect<SpawnMake.Params> {
     private static String pick(List<Spawn.Choice> choices, EffectContext ctx) {
         List<Double> weights = choices.stream().map(Spawn.Choice::weight).toList();
         return choices.get(Draws.categorical(ctx.random(), weights).value()).prototype();
-    }
-
-    /**
-     * The mob with its mass, speed, attributes, natural weapon, natural armour, skills and hp per level varied, its hp
-     * times its toughness factor ({@link Growth#toughenedAtMaking}), and its spawner. It keeps its prototype's
-     * controller: the intelligence its species names.
-     */
-    private static Entity made(EffectContext ctx, Entity base, Params params) {
-        Entity mob = base;
-        if (mob.mass() != null) {
-            mob = mob.withMass(varied(ctx, mob.mass()));
-        }
-        if (mob.speed() != null) {
-            mob = mob.withSpeed(varied(ctx, mob.speed()));
-        }
-        Attributes attributes = mob.attributes();
-        if (attributes != null) {
-            mob = mob.withAttributes(attributes.vary(ctx.random()));
-        }
-        if (mob instanceof Creature creature) {
-            mob = creature.withNaturalWeaponVaried(ctx.random()).withNaturalProtectionVaried(ctx.random());
-        }
-        mob = mob.withSkills(Skills.varied(mob.skills(), ctx.random()));
-        if (mob.hpPerLevel() != null) {
-            mob = mob.withHpPerLevel(varied(ctx, mob.hpPerLevel()));
-        }
-        mob = new Growth(mob).toughenedAtMaking();
-        return mob.withBehaviour(null).withSpawner(params.den());
     }
 
     private static double varied(EffectContext ctx, double value) {

@@ -1,0 +1,33 @@
+{
+  "branches": {
+    "dungeon": {
+      "squareMetresPerMob": 190.0,
+      "floorsPerLevel": 3.0,
+      "shallower": 0.35,
+      "deeper": 0.4,
+      "commonness": [
+        {"name": "common", "weight": 10, "species": [
+            "giant-rat", "cave-bat", "jackal", "giant-newt", "kobold", "adder", "cave-spider", "skeleton",
+        "goblin", "zombie", "kobold-warrior", "giant-centipede", "giant-beetle", "giant-lizard", "wolf",
+        "giant-bat", "goblin-warrior", "giant-spider", "orc", "warg", "ogre", "python", "giant-scorpion",
+        "orc-warrior", "goblin-chief", "crocodile", "cave-drake", "orc-chieftain", "troll", "ogre-warlord",
+        "cave-bear", "hill-giant"]},
+        {"name": "uncommon", "weight": 2.5, "species": [
+            "fire-ant", "mouse", "giant-wasp", "toadstool", "floating-eye", "green-slime", "wild-dog",
+        "cutthroat", "razorcap", "wyrmling", "young-ogre", "grey-ooze", "skeleton-warrior", "bandit", "ghoul",
+        "dire-boar", "dire-wolf", "lesser-demon", "ochre-jelly", "skeleton-knight", "wraith",
+        "bandit-captain", "gazer", "basilisk", "wight", "black-pudding", "fire-drake", "frost-giant"]},
+        {"name": "rare", "weight": 0.5, "species": [
+            "crow", "wildcat", "ghost", "imp", "wild-boar", "eagle", "lynx", "panther", "wild-bull", "brown-bear",
+        "lion", "greater-demon", "ancient-dragon"]}
+      ],
+      "homeFloors": {},
+      "plainWeight": 10,
+      "qualities": [
+        {"quality": "crude", "weight": 5, "homeFloor": 1},
+        {"quality": "fine", "weight": 3, "homeFloor": 12},
+        {"quality": "masterwork", "weight": 1, "homeFloor": 25}
+      ]
+    }
+  }
+}
