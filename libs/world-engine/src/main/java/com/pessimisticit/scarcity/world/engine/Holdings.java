@@ -90,9 +90,6 @@ final class Holdings {
      */
     String create(RandomGenerator rng, String holder, Item state) {
         String id = state.id() != null ? state.id() : Ids.newId(ResourceKind.ITEM, rng);
-        while (state.id() == null && taken(id)) {
-            id = Ids.newId(ResourceKind.ITEM, rng);
-        }
         if (taken(id)) {
             throw new IllegalArgumentException("item: " + id + " is already in the area");
         }

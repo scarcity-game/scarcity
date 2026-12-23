@@ -47,7 +47,7 @@ off steps through `Work` (`RunEffect`, `StartAction`), which call back into
    of the advance and is in `blocked`. A pick that fails the start rules
    after its draw starts nothing, and its draw isn't logged.
 5. Created ids are version 4 UUIDs from two `rng.nextLong()`s, as
-   `EffectRunner.newId` did, redrawn if taken.
+   `EffectRunner.newId` did; never redrawn, as a v4 UUID doesn't collide.
 
 **Versions are the engine's** (the choice #109 left open). A log change
 carries the version the advance writes: snapshot + 1 for a changed entity,
