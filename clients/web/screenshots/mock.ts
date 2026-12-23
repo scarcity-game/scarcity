@@ -1,10 +1,17 @@
 // A mocked backend for the browser: REST by route interception, the
 // subscriptions WebSocket by routeWebSocket, a session in sessionStorage.
 import type { BrowserContext, Page, Route, WebSocketRoute } from '@playwright/test';
-import { area, arenaOther, bobsGame, BATTLEFIELD, battlefield, battlefieldCells, battlefieldEntities, battlefieldLog, arenaOtherEntities, arenaYours, arenaYoursEntities, arenaYoursItems, arenaOtherItems, DIVE, dive, diveCells, diveEntities, entities, bestiary, bestiaryCells, bestiaryEntities, graveyard, graveyardEntities, roomCells, game, log as gameLog, SOLO_GAME, soloGame, USER } from './fixtures.ts';
+import { DEAD_GAME, deadGame, descent, descentEntities, area, arenaOther, bobsGame, BATTLEFIELD, battlefield, battlefieldCells, battlefieldEntities, battlefieldLog, arenaOtherEntities, arenaYours, arenaYoursEntities, arenaYoursItems, arenaOtherItems, DIVE, dive, diveCells, diveEntities, entities, bestiary, bestiaryCells, bestiaryEntities, graveyard, graveyardEntities, roomCells, game, log as gameLog, SOLO_GAME, soloGame, USER } from './fixtures.ts';
 
+const character = {
+  races: ['human'],
+  characterClasses: ['fighter'],
+  backgrounds: ['adventurer'],
+  defaultChoice: { race: 'human', characterClass: 'fighter', background: 'adventurer' },
+};
 const profiles = {
   profiles: [
+    { name: 'descent', options: { character } },
     {
       name: 'arena',
       options: {
@@ -73,6 +80,7 @@ function areaList(params: URLSearchParams): Reply {
   const child = params.get('child');
   if (child !== null) return listedPage([area, ...moreAreas, dive, arenaYours, arenaOther, graveyard, battlefield, bestiary].filter((candidate) => candidate.children.includes(child)).slice(0, 1));
   if (params.get('game') === SOLO_GAME) return listedPage([area]);
+  if (params.get('game') === DEAD_GAME) return listedPage([descent]);
   const all = [{ ...area, activeEntity: { ...diver, entity: area.children[0] } }, ...moreAreas];
   return listedPage(params.getAll('has').includes('activeEntity') ? all.filter((candidate) => 'activeEntity' in candidate) : all);
 }
@@ -80,6 +88,7 @@ function areaList(params: URLSearchParams): Reply {
 function soloReply(id: string): Reply | null {
   if (id === game.id) return ok(game);
   if (id === SOLO_GAME) return ok(soloGame);
+  if (id === DEAD_GAME) return ok(deadGame);
   return id === `${SOLO_GAME}/children` ? listedPage([area]) : null;
 }
 
@@ -105,6 +114,7 @@ function arenaReply(id: string): Reply | null {
     [arenaYours, arenaYoursEntities], [arenaOther, arenaOtherEntities], [graveyard, graveyardEntities],
     [battlefield, [...battlefieldEntities, ...battlefieldCells]],
     [bestiary, [...bestiaryEntities, ...bestiaryCells]],
+    [descent, descentEntities],
   ] as const;
   for (const [arenaArea, entities] of areas) {
     if (id === arenaArea.id) return ok(arenaArea);

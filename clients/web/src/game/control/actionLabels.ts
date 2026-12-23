@@ -4,6 +4,8 @@ const LABELS: Readonly<Record<string, string>> = {
   step: 'Move',
   wait: 'Wait',
   strike: 'Strike',
+  traverse: 'Take the stairs',
+  train: 'Train',
   throw: 'Throw',
   dig: 'Dig',
   fill: 'Fill',

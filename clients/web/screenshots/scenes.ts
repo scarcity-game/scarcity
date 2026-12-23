@@ -5,6 +5,8 @@ import { socketControl } from './mock.ts';
 import {
   AREA,
   BEDROCK_WALL,
+  DESCENT,
+  DESCENT_PLAYER,
   DIVE_STAIRS,
   FLOOR_CELL,
   HUMANOID,
@@ -270,9 +272,24 @@ async function pressMouseCentre(page: Page): Promise<void> {
 
 // The form with no den chosen and the form's own error showing.
 async function noDens(page: Page): Promise<void> {
+  await page.getByRole('radio', { name: 'Arena' }).click();
   await page.getByLabel(/Dens of goblin/).fill('0');
   await page.getByRole('button', { name: 'Create game' }).click();
   await page.getByRole('alert').getByText('Choose at least one den.').waitFor();
+}
+
+const DESCENT_BASE = '/games/00000000-0000-4000-8000-00000000000';
+const DESCENT_AREA = `/areas/${DESCENT.slice('area:'.length)}`;
+
+// The player's character is killed: it leaves the area, and the game is over.
+async function playerDies(page: Page): Promise<void> {
+  await page.getByRole('region', { name: 'Your entity' }).waitFor();
+  const changes = [
+    { id: DESCENT, resourceKind: 'area', version: 4, childrenRemoved: [DESCENT_PLAYER] },
+    { id: DESCENT_PLAYER, resourceKind: 'entity', deleted: true },
+  ];
+  for (const socket of socketControl.sockets) socket.send(JSON.stringify({ type: 'changes', area: DESCENT, changes }));
+  await page.getByRole('region', { name: 'Result' }).waitFor();
 }
 
 // Keyboard focus (#565): a key press first, so the browser matches :focus-visible.
@@ -305,7 +322,28 @@ export const scenes: Scene[] = [
     title: 'New game',
     bare: true,
     show: async (page) => {
+      await page.getByLabel('Race').waitFor();
+    },
+  },
+  {
+    name: 'new-game-arena',
+    path: '/games/new',
+    title: 'New game',
+    bare: true,
+    show: async (page) => {
+      await page.getByRole('radio', { name: 'Arena' }).click();
       await page.getByLabel(/Dens of goblin/).waitFor();
+    },
+  },
+  { name: 'descent', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: async () => {} },
+  { name: 'descent-died', path: `${DESCENT_BASE}8${DESCENT_AREA}`, title: 'Level 3', show: playerDies },
+  {
+    name: 'game-died',
+    path: `${DESCENT_BASE}8`,
+    title: 'Descent',
+    bare: true,
+    show: async (page) => {
+      await page.getByRole('region', { name: 'Result' }).waitFor();
     },
   },
   { name: 'new-game-error', path: '/games/new', title: 'New game', bare: true, show: noDens },

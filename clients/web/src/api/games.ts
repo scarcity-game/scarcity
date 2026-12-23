@@ -13,7 +13,7 @@ export interface ArenaOptions {
   maxDensPerMob: number;
 }
 
-/** A profile as the server lists it; the form knows `arena`, `dive` and `orbiter` and leaves out any other. */
+/** A profile as the server lists it; the form knows `descent`, `arena`, `dive` and `orbiter` and leaves out any other. */
 export interface Profile {
   name: string;
   options: unknown;
@@ -22,6 +22,26 @@ export interface Profile {
 export interface ArenaProfile extends Profile {
   name: 'arena';
   options: ArenaOptions;
+}
+
+/** The races, classes and backgrounds a character may be made of, by name. */
+export interface CharacterOptions {
+  races: string[];
+  characterClasses: string[];
+  backgrounds: string[];
+  defaultChoice: CharacterChoice;
+}
+
+export interface CharacterChoice {
+  race: string;
+  characterClass: string;
+  background: string;
+}
+
+/** A descent (#1508), the default game: the user's character goes down floor by floor until it dies. */
+export interface DescentProfile extends Profile {
+  name: 'descent';
+  options: { character: CharacterOptions };
 }
 
 /** A dive (#504): the diver npc goes down level after level; it has no options. */
@@ -39,9 +59,14 @@ export interface OrbiterProfile extends Profile {
 /** A profile with no options: the server plays it, and its owner watches. */
 export type WatchProfile = DiveProfile | OrbiterProfile;
 
-export type KnownProfile = ArenaProfile | WatchProfile;
+export type KnownProfile = DescentProfile | ArenaProfile | WatchProfile;
 
-const KNOWN: ReadonlySet<string> = new Set<KnownProfile['name']>(['arena', 'dive', 'orbiter']);
+const KNOWN: ReadonlySet<string> = new Set<KnownProfile['name']>([
+  'descent',
+  'arena',
+  'dive',
+  'orbiter',
+]);
 
 export function isKnownProfile(profile: Profile): profile is KnownProfile {
   return KNOWN.has(profile.name);

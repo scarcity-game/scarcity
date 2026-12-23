@@ -1,8 +1,7 @@
-import { useEffect, useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router';
 import { errorMessage, isAbortError } from '../api/client.ts';
 import {
-  createGame,
   isKnownProfile,
   listProfiles,
   type ArenaProfile,
@@ -12,10 +11,17 @@ import {
 } from '../api/games.ts';
 import { useAuth } from '../auth/AuthProvider.tsx';
 import { FormError } from '../forms/Field.tsx';
-import { gamePath } from '../resources/routeIds.ts';
-import { densOf, initialCounts, serverMessage, type Counts } from './newGameForm.ts';
+import { DescentForm } from './DescentForm.tsx';
+import { densOf, initialCounts, type Counts } from './newGameForm.ts';
+import { CreateButton, useSubmit } from './newGameSubmit.tsx';
 
 type Profiles = { profiles: KnownProfile[] | null; error: string | null };
+
+/** The descent is the default game, so it comes first; the rest as the server lists them. */
+function descentFirst(profiles: KnownProfile[]): KnownProfile[] {
+  const descent = profiles.filter((profile) => profile.name === 'descent');
+  return [...descent, ...profiles.filter((profile) => profile.name !== 'descent')];
+}
 
 function useProfiles(): Profiles {
   const { authRequest } = useAuth();
@@ -25,7 +31,7 @@ function useProfiles(): Profiles {
     const controller = new AbortController();
     listProfiles(authRequest, controller.signal).then(
       (all) => {
-        const known = all.filter(isKnownProfile);
+        const known = descentFirst(all.filter(isKnownProfile));
         if (known.length > 0) setProfiles(known);
         else setError('This server cannot make any game this page knows.');
       },
@@ -39,6 +45,7 @@ function useProfiles(): Profiles {
 }
 
 const KIND_LABELS: Record<KnownProfile['name'], string> = {
+  descent: 'Descent',
   arena: 'Arena',
   dive: 'Dive',
   orbiter: 'Orbiter',
@@ -69,11 +76,15 @@ function KindChoice(props: {
 }
 
 function ProfileForm({ profile }: { profile: KnownProfile }) {
-  return profile.name === 'arena' ? (
-    <ArenaForm profile={profile} />
-  ) : (
-    <WatchForm profile={profile} />
-  );
+  switch (profile.name) {
+    case 'descent':
+      return <DescentForm profile={profile} />;
+    case 'arena':
+      return <ArenaForm profile={profile} />;
+    case 'dive':
+    case 'orbiter':
+      return <WatchForm profile={profile} />;
+  }
 }
 
 function Forms({ profiles, first }: { profiles: KnownProfile[]; first: KnownProfile }) {
@@ -101,38 +112,6 @@ export function NewGameView() {
         <Link to="/games">Back to games</Link>
       </p>
     </>
-  );
-}
-
-/** Posts the game and opens it; `options` gives what to send, or what is wrong with the form. */
-function useSubmit(profile: KnownProfile, options: () => { options: object } | { error: string }) {
-  const { authRequest } = useAuth();
-  const navigate = useNavigate();
-  const [message, setMessage] = useState<string | null>(null);
-  const [pending, setPending] = useState(false);
-
-  async function submit(event: FormEvent) {
-    event.preventDefault();
-    const result = options();
-    if ('error' in result) return setMessage(result.error);
-    setMessage(null);
-    setPending(true);
-    try {
-      const made = await createGame(authRequest, profile.name, result.options);
-      void navigate(gamePath(made.game));
-    } catch (err) {
-      setMessage(serverMessage(err) ?? errorMessage(err));
-      setPending(false);
-    }
-  }
-  return { message, pending, submit };
-}
-
-function CreateButton({ pending }: { pending: boolean }) {
-  return (
-    <button type="submit" disabled={pending}>
-      {pending ? 'Creating…' : 'Create game'}
-    </button>
   );
 }
 

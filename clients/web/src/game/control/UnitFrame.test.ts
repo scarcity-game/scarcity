@@ -29,6 +29,12 @@ describe('unitStats', () => {
     expect(unitStats(entity({ damageable: false }))).toEqual([]);
   });
 
+  it('shows HP out of its most', () => {
+    expect(unitStats(entity({ damageable: true, hp: 8.25, maxHp: 10.5 }))).toEqual([
+      { label: 'HP', value: '8.25 / 10.5' },
+    ]);
+  });
+
   it('leaves out a key that is not a number', () => {
     expect(unitStats(entity({ speed: 'fast' }))).toEqual([]);
   });

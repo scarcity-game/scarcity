@@ -186,3 +186,31 @@ describe('a new dive or orbiter game', () => {
     expect(screen.queryByRole('radio')).toBeNull();
   });
 });
+
+describe('a new descent', () => {
+  const character = {
+    ...{ races: ['human', 'dwarf'], characterClasses: ['fighter'], backgrounds: ['adventurer'] },
+    defaultChoice: { race: 'human', characterClass: 'fighter', background: 'adventurer' },
+  };
+  const profiles = [...PROFILES.profiles, { name: 'descent', options: { character } }];
+
+  it('is the default, and posts the character chosen', async () => {
+    const api = mockApi({
+      ...base,
+      'GET /api/world/games/profiles': () => json(200, { profiles }),
+      'POST /api/world/games': () => json(201, MADE),
+    });
+    renderAt('/games/new');
+    expect(await screen.findByRole('radio', { name: 'Descent' })).toBeChecked();
+    expect(screen.getByLabelText('Race')).toHaveValue('human');
+    fireEvent.change(screen.getByLabelText('Race'), { target: { value: 'dwarf' } });
+    submit();
+    await waitFor(() => expect(currentLocation()).toBe(`/games/${GAME_UUID}`));
+    expect(posted(api)?.body).toEqual({
+      profile: 'descent',
+      options: {
+        character: { race: 'dwarf', characterClass: 'fighter', background: 'adventurer' },
+      },
+    });
+  });
+});
