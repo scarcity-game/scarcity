@@ -8,7 +8,7 @@ import com.pessimisticit.scarcity.world.db.AreaLogReader;
 import com.pessimisticit.scarcity.world.db.AreaLogSeqs;
 import com.pessimisticit.scarcity.world.db.AreaRepository;
 import com.pessimisticit.scarcity.world.db.GameActivity;
-import com.pessimisticit.scarcity.world.db.GameCast;
+import com.pessimisticit.scarcity.world.db.GameProgress;
 import com.pessimisticit.scarcity.world.db.LogSettings;
 import com.pessimisticit.scarcity.world.db.TurnOutbox;
 import com.pessimisticit.scarcity.world.model.rules.Catalogue;
@@ -40,8 +40,8 @@ public class WorldConfig {
     }
 
     @Bean
-    GameCast gameCast(JdbcTemplate jdbc) {
-        return new GameCast(jdbc);
+    GameProgress gameProgress(JdbcTemplate jdbc) {
+        return new GameProgress(jdbc);
     }
 
     @Bean

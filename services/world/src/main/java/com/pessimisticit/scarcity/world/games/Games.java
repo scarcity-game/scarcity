@@ -11,7 +11,7 @@ import com.pessimisticit.scarcity.world.play.AreaAdvance;
 import com.pessimisticit.scarcity.world.seed.ArenaGame;
 import com.pessimisticit.scarcity.world.seed.DescentGame;
 import com.pessimisticit.scarcity.world.seed.DiveGame;
-import com.pessimisticit.scarcity.world.seed.Expedition;
+import com.pessimisticit.scarcity.world.seed.DungeonStart;
 import com.pessimisticit.scarcity.world.seed.Inhabitant;
 import com.pessimisticit.scarcity.world.seed.OrbiterGame;
 import java.util.ArrayList;
@@ -102,22 +102,22 @@ public class Games {
     }
 
     /** Stores a dive or a descent as it starts, its area's log begun, and offers its first turn. */
-    private Made begin(Expedition expedition) {
-        String gameId = expedition.game().id();
-        String areaId = expedition.area().id();
-        Inhabitant traveller = expedition.traveller();
+    private Made begin(DungeonStart dungeonStart) {
+        String gameId = dungeonStart.game().id();
+        String areaId = dungeonStart.area().id();
+        Inhabitant traveller = dungeonStart.traveller();
         tx.executeWithoutResult(_ -> {
-            resourceStore.create(expedition.game(), null);
-            resourceStore.create(expedition.area(), gameId);
+            resourceStore.create(dungeonStart.game(), null);
+            resourceStore.create(dungeonStart.area(), gameId);
             List<Resource> children = new ArrayList<>(
-                    List.of(expedition.stairsUp(), expedition.stairsDown(), traveller.creature()));
-            expedition.mobs().forEach(mob -> children.add(mob.creature()));
-            children.addAll(expedition.walls());
-            children.addAll(expedition.level().cells());
+                    List.of(dungeonStart.stairsUp(), dungeonStart.stairsDown(), traveller.creature()));
+            dungeonStart.mobs().forEach(mob -> children.add(mob.creature()));
+            children.addAll(dungeonStart.walls());
+            children.addAll(dungeonStart.level().cells());
             resourceStore.applyChildren(areaId, children, List.of(), null);
             traveller.storeItems(resourceStore);
-            expedition.mobs().forEach(mob -> mob.storeItems(resourceStore));
-            levelMaker.begin(areaId, expedition.level());
+            dungeonStart.mobs().forEach(mob -> mob.storeItems(resourceStore));
+            levelMaker.begin(areaId, dungeonStart.level());
             areaAdvance.refreshQueue(areaId);
             areaAdvance.announce(areaId);
         });

@@ -2,7 +2,7 @@ package com.pessimisticit.scarcity.world.play;
 
 import com.pessimisticit.scarcity.resourcemodel.ResourceStore;
 import com.pessimisticit.scarcity.world.db.GameActivity;
-import com.pessimisticit.scarcity.world.db.GameCast;
+import com.pessimisticit.scarcity.world.db.GameProgress;
 import com.pessimisticit.scarcity.world.db.TurnOutbox;
 import com.pessimisticit.scarcity.world.engine.AdvanceResult;
 import com.pessimisticit.scarcity.world.model.Game;
@@ -27,14 +27,14 @@ class GameEnd {
 
     private final ResourceStore resourceStore;
     private final GameActivity gameActivity;
-    private final GameCast gameCast;
+    private final GameProgress gameProgress;
     private final TurnOutbox turnOutbox;
     private final Clock clock;
 
-    GameEnd(ResourceStore resourceStore, GameActivity gameActivity, GameCast gameCast, TurnOutbox turnOutbox, Clock clock) {
+    GameEnd(ResourceStore resourceStore, GameActivity gameActivity, GameProgress gameProgress, TurnOutbox turnOutbox, Clock clock) {
         this.resourceStore = resourceStore;
         this.gameActivity = gameActivity;
-        this.gameCast = gameCast;
+        this.gameProgress = gameProgress;
         this.turnOutbox = turnOutbox;
         this.clock = clock;
     }
@@ -47,7 +47,7 @@ class GameEnd {
             return;
         }
         Optional<String> gameId = resourceStore.parentOf(areaId);
-        if (gameId.isPresent() && !gameCast.hasPlayer(gameId.get())) {
+        if (gameId.isPresent() && !gameProgress.hasPlayer(gameId.get())) {
             close(gameId.get(), last.get());
         }
     }
@@ -59,7 +59,7 @@ class GameEnd {
     private void close(String gameId, Death death) {
         gameActivity.lock(gameId);
         Game game = resourceStore.get(gameId).filter(Game.class::isInstance).map(Game.class::cast).orElseThrow();
-        GameResult howItWent = GameResult.of((Player) death.dead(), death.killer(), gameCast.deepest(gameId), death.time());
+        GameResult howItWent = GameResult.of((Player) death.dead(), death.killer(), gameProgress.deepest(gameId), death.time());
         resourceStore.update(game.died(howItWent, clock.instant()));
         int cleared = turnOutbox.clearGame(gameId);
         LOG.info("{}: its last character died at depth {}; {} turns cleared", gameId, howItWent.depth(), cleared);

@@ -4,14 +4,14 @@ import java.util.List;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
- * Who is left in a game and how deep it goes (docs/resources.md, "Game status"; #1508), over all its areas. Joins the
- * caller's transaction and starts none.
+ * How far a game has got, over all its areas: whether a player's character is still in it, and how deep it goes
+ * (docs/resources.md, "Game status"; #1508). Joins the caller's transaction and starts none.
  */
-public final class GameCast {
+public final class GameProgress {
 
     private final JdbcTemplate jdbc;
 
-    public GameCast(JdbcTemplate jdbc) {
+    public GameProgress(JdbcTemplate jdbc) {
         this.jdbc = jdbc;
     }
 

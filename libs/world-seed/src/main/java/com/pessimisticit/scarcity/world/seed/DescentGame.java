@@ -37,12 +37,12 @@ public final class DescentGame {
      *
      * @throws IllegalArgumentException if the options' character names a race, class or background there isn't
      */
-    public Expedition make(Options options, Owner owner, Levels.Level level, RandomGenerator rng, String build) {
+    public DungeonStart make(Options options, Owner owner, Levels.Level level, RandomGenerator rng, String build) {
         Game game = new Game("Descent", GameSeed.draw(rng, build)).withOwner(owner).withId(Ids.newId(ResourceKind.GAME, rng));
         CharacterChoice choice = options.character() == null ? characters.defaultChoice() : options.character();
         String playerId = Ids.newId(ResourceKind.ENTITY, rng);
         Characters.Character character = characters.make(choice, owner.username(), rng)
                 .placed(playerId, level.up(), new Controller.User(owner.sub()));
-        return Expedition.begin(game, new Inhabitant(character.player(), character.items()), level, rng);
+        return DungeonStart.begin(game, new Inhabitant(character.player(), character.items()), level, rng);
     }
 }
