@@ -1,6 +1,5 @@
 package com.pessimisticit.scarcity.world.games;
 
-
 import com.pessimisticit.scarcity.resourcemodel.ResourceStore;
 import com.pessimisticit.scarcity.world.WorldBuildProperties;
 import com.pessimisticit.scarcity.world.levels.LevelLog;
@@ -10,7 +9,10 @@ import com.pessimisticit.scarcity.world.model.Resource;
 import com.pessimisticit.scarcity.world.model.character.Characters;
 import com.pessimisticit.scarcity.world.play.AreaAdvance;
 import com.pessimisticit.scarcity.world.seed.ArenaGame;
+import com.pessimisticit.scarcity.world.seed.DescentGame;
 import com.pessimisticit.scarcity.world.seed.DiveGame;
+import com.pessimisticit.scarcity.world.seed.DungeonStart;
+import com.pessimisticit.scarcity.world.seed.Inhabitant;
 import com.pessimisticit.scarcity.world.seed.OrbiterGame;
 import java.util.ArrayList;
 import java.util.List;
@@ -86,23 +88,40 @@ public class Games {
      * {@code entity} is the diver: the owner plays nothing in it.
      */
     Made dive(Owner owner) {
-        DiveGame.Dive dive = DiveGame.make(owner, levelMaker.make(0), rng, worldBuildProperties.sha());
-        String gameId = dive.game().id();
-        String areaId = dive.area().id();
+        return begin(DiveGame.make(owner, levelMaker.make(0), rng, worldBuildProperties.sha()));
+    }
+
+    /**
+     * A descent made by {@code owner} (#1508), who plays a character of their choice in it: depth 0 made as a crossing
+     * makes a level, the character up on its stairs up with its starting gear.
+     *
+     * @throws IllegalArgumentException if the options' character names a race, class or background there isn't
+     */
+    Made descent(DescentGame.Options options, Owner owner) {
+        return begin(new DescentGame(characters).make(options, owner, levelMaker.make(0), rng, worldBuildProperties.sha()));
+    }
+
+    /** Stores a dive or a descent as it starts, its area's log begun, and offers its first turn. */
+    private Made begin(DungeonStart dungeonStart) {
+        String gameId = dungeonStart.game().id();
+        String areaId = dungeonStart.area().id();
+        Inhabitant traveller = dungeonStart.traveller();
         tx.executeWithoutResult(_ -> {
-            resourceStore.create(dive.game(), null);
-            resourceStore.create(dive.area(), gameId);
-            List<Resource> children = new ArrayList<>(List.of(dive.stairsUp(), dive.stairsDown(), dive.diver()));
-            dive.mobs().forEach(mob -> children.add(mob.creature()));
-            children.addAll(dive.walls());
-            children.addAll(dive.level().cells());
+            resourceStore.create(dungeonStart.game(), null);
+            resourceStore.create(dungeonStart.area(), gameId);
+            List<Resource> children = new ArrayList<>(
+                    List.of(dungeonStart.stairsUp(), dungeonStart.stairsDown(), traveller.creature()));
+            dungeonStart.mobs().forEach(mob -> children.add(mob.creature()));
+            children.addAll(dungeonStart.walls());
+            children.addAll(dungeonStart.level().cells());
             resourceStore.applyChildren(areaId, children, List.of(), null);
-            dive.mobs().forEach(mob -> mob.storeItems(resourceStore));
-            levelMaker.begin(areaId, dive.level());
+            traveller.storeItems(resourceStore);
+            dungeonStart.mobs().forEach(mob -> mob.storeItems(resourceStore));
+            levelMaker.begin(areaId, dungeonStart.level());
             areaAdvance.refreshQueue(areaId);
             areaAdvance.announce(areaId);
         });
-        return new Made(gameId, areaId, dive.diver().id());
+        return new Made(gameId, areaId, traveller.creature().id());
     }
 
     /**

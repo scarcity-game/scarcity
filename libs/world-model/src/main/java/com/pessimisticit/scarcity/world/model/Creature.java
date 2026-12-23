@@ -28,7 +28,7 @@ import java.util.random.RandomGenerator;
  * ({@code protection × coverage}, summed), which the engine keeps in step like {@code wielding}; with both absent it
  * has none (docs/resources.md, "Armour"). {@code regeneration} is the share of its max hp it regains each game second,
  * from its race or species; {@code healing} is where it is in regaining it, absent on one that is whole
- * (docs/resources.md, "Regeneration").
+ * (docs/resources.md, "Regeneration"). {@code kills} is how many it has killed, absent for none.
  */
 public abstract class Creature extends Entity {
 
@@ -58,6 +58,8 @@ public abstract class Creature extends Entity {
     private Double regenerationWhenStruck;
 
     private Healing healing;
+
+    private Integer kills;
 
     /** For Jackson. */
     protected Creature() {
@@ -316,6 +318,18 @@ public abstract class Creature extends Entity {
         }
         Creature copy = copy();
         copy.healing = newHealing;
+        return copy;
+    }
+
+    /** How many its own actions have killed. */
+    public int kills() {
+        return kills == null ? 0 : kills;
+    }
+
+    /** The same creature with one more kill. */
+    public final Creature withKill() {
+        Creature copy = copy();
+        copy.kills = kills() + 1;
         return copy;
     }
 

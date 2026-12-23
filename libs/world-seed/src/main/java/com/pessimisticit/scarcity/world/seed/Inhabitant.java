@@ -1,9 +1,13 @@
 package com.pessimisticit.scarcity.world.seed;
 
 import com.pessimisticit.scarcity.resourcemodel.ResourceStore;
+import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.Creature;
+import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.Resource;
+import com.pessimisticit.scarcity.world.model.Turn;
+import java.util.Comparator;
 import java.util.List;
 
 /**
@@ -26,5 +30,14 @@ public record Inhabitant(Creature creature, List<Item> items) {
         if (!items.isEmpty()) {
             store.applyChildren(creature.id(), List.<Resource>copyOf(items), List.of(), null);
         }
+    }
+
+    /** Depth 0's area as a game begins, with it up and the {@code mobs} pending: all idle since 0, so in the order of their ids. */
+    Area beginsWith(List<Inhabitant> mobs) {
+        Area level = Levels.area(0);
+        return new Area(level.name(), level.time(), level.depth(),
+                new Turn(creature.id(), creature.controller(), 0.0),
+                mobs.stream().map(Inhabitant::creature).sorted(Comparator.comparing(Entity::id))
+                        .map(mob -> new Turn(mob.id(), mob.controller(), 0.0)).toList());
     }
 }

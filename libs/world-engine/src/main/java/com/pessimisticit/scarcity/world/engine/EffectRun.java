@@ -12,6 +12,7 @@ import com.pessimisticit.scarcity.world.model.Faction;
 import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.Stash;
 import com.pessimisticit.scarcity.world.model.WorldJson;
+import com.pessimisticit.scarcity.world.model.rules.Death;
 import com.pessimisticit.scarcity.world.model.rules.Departure;
 import com.pessimisticit.scarcity.world.model.rules.EffectCall;
 import com.pessimisticit.scarcity.world.model.rules.EffectContext;
@@ -26,6 +27,7 @@ import java.util.SortedMap;
 import java.util.function.UnaryOperator;
 import java.util.random.RandomGenerator;
 import tools.jackson.databind.node.ObjectNode;
+
 /**
  * What one effect does, collected for its log entry: the changes (each
  * with the state right after this effect), draws, result, the actions it
@@ -45,6 +47,7 @@ final class EffectRun implements EffectContext {
     private final List<Cancelled> cancelled;
     private final List<Work> followUps;
     private final List<Departure> departures;
+    private final List<Death> deaths;
     private final Set<String> actedUpon;
     private final Set<String> created;
     private ObjectNode result;
@@ -56,6 +59,7 @@ final class EffectRun implements EffectContext {
         this.cancelled = new ArrayList<>();
         this.followUps = new ArrayList<>();
         this.departures = new ArrayList<>();
+        this.deaths = new ArrayList<>();
         this.actedUpon = new LinkedHashSet<>();
         this.created = new HashSet<>();
         this.areaRun = areaRun;
@@ -81,6 +85,11 @@ final class EffectRun implements EffectContext {
     @Override
     public double time() {
         return self.time();
+    }
+
+    @Override
+    public String source() {
+        return self.source();
     }
 
     @Override
@@ -219,6 +228,11 @@ final class EffectRun implements EffectContext {
     }
 
     @Override
+    public void died(Death death) {
+        deaths.add(death);
+    }
+
+    @Override
     public void destroy(String id) {
         Entity last = areaRun.destroy(id);
         if (last.actionInProgress() != null) {
@@ -294,6 +308,10 @@ final class EffectRun implements EffectContext {
 
     List<Departure> departures() {
         return departures;
+    }
+
+    List<Death> deaths() {
+        return deaths;
     }
 
     List<Work> followUps() {

@@ -1,6 +1,7 @@
 package com.pessimisticit.scarcity.world.engine;
 
 import com.pessimisticit.scarcity.world.model.Area;
+import com.pessimisticit.scarcity.world.model.rules.Death;
 import com.pessimisticit.scarcity.world.model.rules.Departure;
 import java.util.List;
 import java.util.Map;
@@ -18,6 +19,7 @@ import java.util.Optional;
  * @param log the entries, seq from {@code nextSeq} with no gaps, versions resolved
  * @param departures the entities that left the area by stairs, in order; the caller carries each to
  *     the area it arrives in, in the same transaction (docs/actions.md, "Crossing areas")
+ * @param deaths the entities that died, in order
  * @param blocked entities whose behaviour couldn't start in this advance,
  *     with the reason (for the caller's warning); they start nothing
  */
@@ -27,12 +29,14 @@ public record AdvanceResult(
         List<Write> writes,
         List<LogEntry> log,
         List<Departure> departures,
+        List<Death> deaths,
         Map<String, String> blocked) {
 
     public AdvanceResult {
         writes = List.copyOf(writes);
         log = List.copyOf(log);
         departures = List.copyOf(departures);
+        deaths = List.copyOf(deaths);
         blocked = Map.copyOf(blocked);
     }
 

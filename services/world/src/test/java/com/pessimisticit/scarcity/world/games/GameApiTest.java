@@ -57,8 +57,8 @@ class GameApiTest extends WorldTest {
     void theProfilesListTheDiveAndTheOrbiterWithNoOptions() throws Exception {
         JsonNode profiles = json(get(port, "/api/world/games/profiles", TestSupport.validToken())).path("profiles");
         assertThat(StreamSupport.stream(profiles.spliterator(), false).map(profile -> profile.path("name").asText()))
-                .containsExactly("arena", "dive", "orbiter");
-        for (int i : new int[] {1, 2}) {
+                .containsExactly("arena", "descent", "dive", "orbiter");
+        for (int i : new int[] {2, 3}) {
             assertThat(profiles.path(i).path("options").isObject()).isTrue();
             assertThat(profiles.path(i).path("options").isEmpty()).isTrue();
         }
@@ -225,5 +225,27 @@ class GameApiTest extends WorldTest {
         assertThat(postGame(ARENA, null).statusCode()).isEqualTo(401);
         assertThat(get(port, "/api/world/games/profiles", null).statusCode()).isEqualTo(401);
         assertThat(postGame(ARENA, ORBITAL).statusCode()).isEqualTo(403);
+    }
+
+    @Test
+    void aDescentIsMadeWithTheUsersCharacterOnTheStairs() throws Exception {
+        JsonNode profile = json(get(port, "/api/world/games/profiles", TestSupport.validToken())).path("profiles").path(1);
+        assertThat(profile.path("options").path("character").path("defaultChoice").path("race").asText()).isEqualTo("human");
+
+        HttpResponse<String> response = postGame("{\"profile\":\"descent\",\"options\":{\"character\":{\"race\":\"human\","
+                + "\"characterClass\":\"fighter\",\"background\":\"adventurer\"}}}", TestSupport.userToken(SUB));
+        assertThat(response.statusCode()).as(response.body()).isEqualTo(201);
+        JsonNode made = json(response);
+        Player player = (Player) entity(made.path("entity").asText());
+        assertThat(player.controller()).isEqualTo(new Controller.User(SUB));
+        assertThat(resource(player.id()).children()).as("the adventurer's kit").hasSize(5);
+        assertThat(((Area) resource(made.path("area").asText())).depth()).isZero();
+        assertThat(((Game) resource(made.path("game").asText())).result()).isNull();
+        assertThat(children(made.path("area").asText())).as("stairs down to take")
+                .anyMatch(entity -> "stairs-down".equals(entity.prototype()));
+
+        assertThat(postGame("{\"profile\":\"descent\",\"options\":{\"character\":{\"race\":\"elf\","
+                + "\"characterClass\":\"fighter\",\"background\":\"adventurer\"}}}", TestSupport.userToken(SUB)).statusCode())
+                .isEqualTo(400);
     }
 }

@@ -126,7 +126,7 @@ final class Advance {
         areaRun.moveTo(now);
         areaRun.setQueue(queue());
         return new AdvanceResult(areaRun.area().withVersion(areaVersion + 1), areaVersion + 1, areaRun.writes(),
-                ledger.finish(areaRun::writtenVersion), areaRun.departures(), blocked);
+                ledger.finish(areaRun::writtenVersion), areaRun.departures(), areaRun.deaths(), blocked);
     }
 
     private void runEvents(Double firstStop, double until) {
@@ -193,7 +193,7 @@ final class Advance {
         ledger.add(new QueueEntry(new LogEntry.Head(seq, now, null, seq)));
         areaRun.setQueue(queue);
         return Optional.of(new AdvanceResult(areaRun.area().withVersion(areaVersion + 1), areaVersion + 1, areaRun.writes(),
-                ledger.finish(areaRun::writtenVersion), List.of(), blocked));
+                ledger.finish(areaRun::writtenVersion), List.of(), List.of(), blocked));
     }
 
     /**
@@ -408,6 +408,7 @@ final class Advance {
         actedUpon.stream().filter(EffectEntry.ActedUpon::interrupted)
                 .forEach(acted -> interrupt(acted.resource(), self, true));
         ctx.departures().forEach(areaRun::depart);
+        ctx.deaths().forEach(areaRun::died);
         pushAll(ctx.followUps());
     }
 

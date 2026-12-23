@@ -9,6 +9,7 @@ import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.ResourceKind;
 import com.pessimisticit.scarcity.world.model.Turn;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
+import com.pessimisticit.scarcity.world.model.rules.Death;
 import com.pessimisticit.scarcity.world.model.rules.Departure;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -37,6 +38,7 @@ final class AreaRun implements AreaView {
     private final Set<String> created;
     private final Set<String> destroyed;
     private final List<Departure> departures;
+    private final List<Death> deaths;
     private final Holdings holdings;
     private final Map<String, String> storedHolders;
     private final SortedMap<String, Cell> cells;
@@ -53,6 +55,7 @@ final class AreaRun implements AreaView {
         this.created = new LinkedHashSet<>();
         this.destroyed = new HashSet<>();
         this.departures = new ArrayList<>();
+        this.deaths = new ArrayList<>();
         this.areaId = areaSnapshot.area().id();
         this.area = areaSnapshot.area();
         for (Entity e : areaSnapshot.entities()) {
@@ -187,6 +190,14 @@ final class AreaRun implements AreaView {
 
     List<Departure> departures() {
         return List.copyOf(departures);
+    }
+
+    void died(Death death) {
+        deaths.add(death);
+    }
+
+    List<Death> deaths() {
+        return List.copyOf(deaths);
     }
 
     /** Removes an entity, which must hold no items, and returns its last state. */

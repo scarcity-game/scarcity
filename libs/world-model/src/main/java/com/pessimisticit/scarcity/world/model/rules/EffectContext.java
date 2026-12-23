@@ -19,6 +19,9 @@ public interface EffectContext extends AreaView {
     /** The game time of the event that set this effect off. */
     double time();
 
+    /** The id of the entity whose own action set this effect off, however far down the chain; it may be gone. */
+    String source();
+
     /** The area's random generator. */
     RandomGenerator random();
 
@@ -36,6 +39,9 @@ public interface EffectContext extends AreaView {
      * another one in the same transaction. The effect destroys the entity itself.
      */
     void depart(Departure departure);
+
+    /** Reports a {@code death}, for the caller. The effect destroys the entity itself. */
+    void died(Death death);
 
     /** Destroys an entity; an action it has in progress is cancelled and never ends. */
     void destroy(String id);

@@ -5,8 +5,16 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.pessimisticit.scarcity.world.TestSupport;
 import com.pessimisticit.scarcity.world.WorldTest;
 import com.pessimisticit.scarcity.world.model.ClosedBecause;
+import com.pessimisticit.scarcity.world.model.Controller;
+import com.pessimisticit.scarcity.world.model.Creature;
+import com.pessimisticit.scarcity.world.model.DamageTypes;
+import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Game;
+import com.pessimisticit.scarcity.world.model.GameResult;
 import com.pessimisticit.scarcity.world.model.GameStatus;
+import com.pessimisticit.scarcity.world.model.Position;
+import com.pessimisticit.scarcity.world.model.Prototypes;
+import com.pessimisticit.scarcity.world.model.WeaponStats;
 import com.pessimisticit.scarcity.world.seed.WorldIds;
 import java.net.URI;
 import java.net.http.HttpRequest;
@@ -147,5 +155,33 @@ class GameStatusApiTest extends WorldTest {
                 .isEqualTo(403);
         assertThat(abandon("game:00000000-0000-4000-8000-0000000000ff", TestSupport.userToken(SUB)).statusCode())
                 .isEqualTo(404);
+    }
+
+    @Test
+    void theLastCharactersDeathClosesTheGameWithHowItWent() throws Exception {
+        Arena arena = arena();
+        // A goblin beside the player that can't miss, played by the test's user, up first by id.
+        String goblin = "entity:00000000-0000-4000-8000-0000000000e1";
+        Entity player = entity(arena.player());
+        Position beside = new Position(player.position().x() + 0.8, player.position().y());
+        tx.executeWithoutResult(_ -> store.create(((Creature) Prototypes.get("goblin").withPosition(beside)
+                .withController(new Controller.User(SUB)))
+                .withNaturalWeapon(new WeaponStats("unarmed", 1e6, DamageTypes.SLASHING, 1e9, 1.0, 1.0)).withId(goblin),
+                arena.area()));
+        HttpResponse<String> blow = postIntent("{\"entity\":\"" + goblin + "\",\"actionSpec\":{\"type\":\"strike\","
+                + "\"params\":{\"target\":\"" + arena.player() + "\"}}}", TestSupport.userToken(SUB));
+        assertThat(blow.statusCode()).as(blow.body()).isEqualTo(200);
+
+        Game over = game(arena.game());
+        assertThat(over.status()).isEqualTo(GameStatus.CLOSED);
+        assertThat(over.closedBecause()).isEqualTo(ClosedBecause.DIED);
+        assertThat(over.result().character()).isEqualTo("tester");
+        assertThat(over.result().race()).isEqualTo("human");
+        assertThat(over.result().depth()).isZero();
+        assertThat(over.result().killedBy()).isEqualTo(new GameResult.Killer("goblin", "goblin"));
+        assertThat(store.exists(arena.player())).as("nothing is revived").isFalse();
+        HttpResponse<String> after = postIntent(waitIntent(goblin, 1.0), TestSupport.userToken(SUB));
+        assertThat(after.statusCode()).as(after.body()).isEqualTo(409);
+        assertThat(json(after).path("error").asText()).contains("closed");
     }
 }

@@ -21,7 +21,7 @@ the rest is package-private, so the public members are the seams. One `@Configur
   `WorldSeedProperties`, `LockedRandom`, `RejectionAnswer`.
 - `world.games`: `Games`, `GameController`, the profiles (`GameProfile` and its subclasses), `GameAbandon`;
   `GamesConfig` (the `Seeder` and the startup seeding).
-- `world.play`: `Intents`, `IntentController`, `IntentRequest`, `GamePlay`, `AreaAdvance`, `AreaLocks`, `Crossing`,
+- `world.play`: `Intents`, `IntentController`, `IntentRequest`, `GamePlay`, `GameEnd` (a death that ends its game, #1508), `AreaAdvance`, `AreaLocks`, `Crossing`,
   `Engines`, `Callers`.
 - `world.levels`: `LevelMaker`, `LevelLog`, `LevelProperties`, `LogController`.
 - `world.intelligence`: the client, decider, properties, turn contexts, dispatch and dispatcher, `WorldServiceToken`;

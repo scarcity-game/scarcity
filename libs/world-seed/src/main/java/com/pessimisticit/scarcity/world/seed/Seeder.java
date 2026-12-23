@@ -1,6 +1,7 @@
 package com.pessimisticit.scarcity.world.seed;
 
 import com.pessimisticit.scarcity.resourcemodel.ResourceStore;
+import com.pessimisticit.scarcity.world.model.Creature;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Game;
 import com.pessimisticit.scarcity.world.model.GameSeed;
@@ -18,7 +19,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * Seeds the test game and the dive game in one transaction, each area with its queue already written
- * ({@link TestArea#area}, {@link DiveGame#area}); the caller offers the first turns ({@link #seedAreas}). Idempotent: if a
+ * ({@link TestArea#area}, {@link Inhabitant#beginsWith}); the caller offers the first turns ({@link #seedAreas}). Idempotent: if a
  * game exists nothing of it is written (no version bumps on restart). Run it
  * after Flyway. There is no upgrade path: the world started clean with this
  * shape (#111).
@@ -136,7 +137,7 @@ public final class Seeder {
         List<Inhabitant> mobs = IntStream.range(0, level.mobs().size())
                 .mapToObj(index -> level.mobs().get(index).withId(WorldIds.diveMob(index))).toList();
         create(WorldIds.DIVE_GAME, null, game);
-        create(WorldIds.DIVE_AREA, WorldIds.DIVE_GAME, DiveGame.area(diver, mobs));
+        create(WorldIds.DIVE_AREA, WorldIds.DIVE_GAME, new Inhabitant((Creature) diver, List.of()).beginsWith(mobs));
         List<Resource> children = new ArrayList<>();
         children.add(level.stairsUp(null, null).withId(WorldIds.DIVE_STAIRS_UP));
         children.add(level.stairsDown().withId(WorldIds.DIVE_STAIRS_DOWN));
