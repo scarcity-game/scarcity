@@ -103,7 +103,7 @@ final class AreaRun implements AreaView {
         holdings.put(id, state);
     }
 
-    /** Adds an item to the entity {@code parent}, with a fresh id drawn from {@code rng}. */
+    /** Adds an item to the entity {@code parent}: with its own id if it has one, else a fresh one drawn from {@code rng}. */
     String createItem(RandomGenerator rng, String parent, Item state) {
         peek(parent);
         return holdings.create(rng, parent, state);

@@ -29,7 +29,6 @@ class ItemsTest {
     private static final String GOBLIN = "entity:00000000-0000-4000-8000-0000000000a1";
     private static final String DOG = "entity:00000000-0000-4000-8000-0000000000a2";
     private static final String STASH = "entity:00000000-0000-4000-8000-0000000000a3";
-    private static final String STAIRS = "entity:00000000-0000-4000-8000-0000000000a4";
     private static final Catalogue CATALOGUE = Catalogue.standard();
     private static final Settle SETTLE = new Settle(CreateItem.INSTANCE, Stack.INSTANCE);
 
@@ -183,18 +182,6 @@ class ItemsTest {
                 new Settle.Params(new Position(5.6, 4.0), item("dagger")),
                 new Settle.Params(new Position(5.6, 4.0), item("leather-cap")),
                 new Experience.Params(GOBLIN, "goblin", 2));
-    }
-
-    @Test
-    void aCreatureCarryingItemsCantTakeTheStairsYet() {
-        FakeContext ctx = ctx();
-        ctx.entities.put(STAIRS, Prototypes.get("stairs-down").withPosition(new Position(5.6, 4.5)));
-        Actor goblin = actor(ctx, GOBLIN);
-        ActionSpec down = Traverse.specFor(new Traverse.Params(STAIRS));
-        CATALOGUE.start(down, goblin);
-        ctx.createItem(GOBLIN, item("dagger"));
-        assertThatThrownBy(() -> CATALOGUE.start(down, actor(ctx, GOBLIN))).isInstanceOf(InvalidAction.class)
-                .hasMessageContaining("carries items");
     }
 
     @Test

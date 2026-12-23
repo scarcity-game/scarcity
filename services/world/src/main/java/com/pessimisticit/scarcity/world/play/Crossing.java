@@ -74,7 +74,8 @@ class Crossing {
         Entity stairs = snapshot.entities().stream().filter(entity -> entity.id().equals(departure.toStairs())).findFirst()
                 .orElseThrow(() -> new IllegalStateException(toArea + " has no stairs " + departure.toStairs()));
         double duration = Arrive.warmUp(snapshot.area().time(), gameTime);
-        Entity placeholder = Arrive.placeholder(departure.entity(), stairs.position(), duration);
+        Entity placeholder = Arrive.placeholder(departure.entity(), departure.items(), stairs.position(),
+                duration);
         resourceStore.create(placeholder.withId(Ids.newId(ResourceKind.ENTITY, rng)), toArea);
         if (level != null) {
             // The made level's log begins with how it was made, the placeholder already in it.

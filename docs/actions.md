@@ -64,7 +64,7 @@ decision and its reasons are in `decisions-settled.md` (2026-11-16, crossing are
   records how it was made (`log.md`, `snapshot`); its draws are not logged.
 - **One transaction** takes the entity out of the old area, puts a
   **placeholder** at the stairs in the new area (it holds the entity's id and
-  attributes and takes no part in play), and, on a first visit, creates the
+  attributes and the items it carries, and takes no part in play), and, on a first visit, creates the
   new area. A made area has no other lock holder, so a first visit locks only
   the old area; a return to an existing area locks both, in area id order (today
   the old area is locked first, by the advance, so two crossings in opposite

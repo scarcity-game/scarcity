@@ -84,17 +84,33 @@ final class Holdings {
         touched.add(id);
     }
 
-    /** Adds an item to {@code holder} with a fresh id drawn from {@code rng}, and returns the id. */
+    /**
+     * Adds an item to {@code holder} and returns its id: its own if it has one (it arrives with its holder), else a
+     * fresh one drawn from {@code rng}.
+     */
     String create(RandomGenerator rng, String holder, Item state) {
-        String id = Ids.newId(ResourceKind.ITEM, rng);
-        while (items.containsKey(id) || destroyed.contains(id) || versions.containsKey(id)) {
+        String id = state.id() != null ? state.id() : Ids.newId(ResourceKind.ITEM, rng);
+        while (state.id() == null && taken(id)) {
             id = Ids.newId(ResourceKind.ITEM, rng);
+        }
+        if (taken(id)) {
+            throw new IllegalArgumentException("item: " + id + " is already in the area");
         }
         items.put(id, state);
         created.add(id);
         hold(holder, id);
         holdersChanged.add(holder);
         return id;
+    }
+
+    private boolean taken(String id) {
+        return items.containsKey(id) || destroyed.contains(id) || versions.containsKey(id);
+    }
+
+    /** The version a made item is written at: 1, or, for one that arrives, the next after the one it left with. */
+    private long createdVersion(String id) {
+        Item state = items.get(id);
+        return state.stored() ? state.version() + 1 : 1L;
     }
 
     /** Removes an item and returns its holder. */
@@ -123,7 +139,7 @@ final class Holdings {
         if (destroyed.contains(id)) {
             return null;
         }
-        return created.contains(id) ? 1L : versions.get(id) + 1;
+        return created.contains(id) ? createdVersion(id) : versions.get(id) + 1;
     }
 
     /** Changed by id, created in order, destroyed by id; one made and gone in the advance isn't written. */
@@ -135,8 +151,8 @@ final class Holdings {
                         items.get(id).withId(id).withVersion(versions.get(id) + 1), holderOf.get(id))));
         created.stream()
                 .filter(id -> !destroyed.contains(id))
-                .forEach(id -> out.add(new Write(id, Write.Op.CREATED, 1L,
-                        items.get(id).withId(id).withVersion(1L), holderOf.get(id))));
+                .forEach(id -> out.add(new Write(id, Write.Op.CREATED, createdVersion(id),
+                        items.get(id).withId(id).withVersion(createdVersion(id)), holderOf.get(id))));
         destroyed.stream()
                 .filter(id -> !created.contains(id))
                 .sorted()

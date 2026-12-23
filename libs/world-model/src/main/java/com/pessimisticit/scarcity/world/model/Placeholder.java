@@ -1,6 +1,8 @@
 package com.pessimisticit.scarcity.world.model;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import java.util.List;
 
 /**
  * Holds an entity's place in an area it has not arrived in yet
@@ -8,7 +10,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
  * stairs, which takes no part in play (it has no controller, no radius and
  * nothing acts on it). It is a fixed entity at the arrival stairs whose
  * {@code arrive} action ends when the area has caught up to the game, and
- * the entity appears then, with the same id.
+ * the entity appears then, with the same id, and the {@code items} it carries with it.
  */
 @StoredResource
 public final class Placeholder extends Fixed {
@@ -18,22 +20,33 @@ public final class Placeholder extends Fixed {
 
     @JsonProperty(required = true)
     private Entity entity;
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private List<Item> items;
 
     /** For Jackson. */
     private Placeholder() {
     }
 
-    /** @param entity the traveller as it left: idle, with its id and controller */
-    public Placeholder(String name, Entity entity) {
+    /**
+     * @param entity the traveller as it left: idle, with its id and controller
+     * @param items what it carries, with their ids
+     */
+    public Placeholder(String name, Entity entity, List<Item> items) {
         super(PROTOTYPE, name);
         Check.required(entity, "entity");
         this.entity = entity;
+        this.items = items;
         validate();
     }
 
     /** The entity that is on its way. */
     public Entity entity() {
         return entity;
+    }
+
+    /** What it carries; never null. */
+    public List<Item> items() {
+        return items;
     }
 
     @Override
@@ -46,6 +59,8 @@ public final class Placeholder extends Fixed {
         if (entity != null) {
             Ids.require("entity", entity.id());
         }
+        items = items == null ? List.of() : List.copyOf(items);
+        items.forEach(item -> Ids.require("item", item.id()));
     }
 
     /** It only holds a place: it has no mass and no radius. */
