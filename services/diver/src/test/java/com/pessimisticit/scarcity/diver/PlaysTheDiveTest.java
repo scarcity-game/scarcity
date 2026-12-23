@@ -48,7 +48,7 @@ class PlaysTheDiveTest {
     private static final String DIVE_AREA = "area:00000000-0000-4000-8000-000000000012";
     /** How deep the diver must get: three generated levels walked through (small levels, #395: see WORLD_LEVELS_*). */
     private static final int DEPTH = 3;
-    /** The most waits the diver may make on its way down: blocked by a mouse now and then, never stuck. */
+    /** The most waits the diver may make on its way down: blocked by a mob now and then, never stuck. */
     private static final int MAX_WAITS = 30;
     /** Small, quick levels (#395, world's {@code world.levels}): about 20 x 15 m, cells of the least side. */
     private static final Map<String, String> SMALL_LEVELS = Map.of(
@@ -86,16 +86,20 @@ class PlaysTheDiveTest {
 
         // All four boot at once: each is told the others' addresses, known at launch. microbe and
         // subscriptions fetch auth's keys on the first token they verify, world calls microbe on the
-        // first mouse's turn (retrying with backoff), subscriptions calls world when a client asks.
+        // first mob's turn (retrying with backoff), subscriptions calls world when a client asks.
         auth = start("auth", db, Map.of("AUTH_SERVICE_KEYS_DIR", keys.toString(),
                 "AUTH_PASSWORD_BCRYPT_STRENGTH", "10"));
         String jwks = auth.url + "/api/auth/.well-known/jwks.json";
         // An intelligence service: it needs only auth's keys; world is told its address.
         ServiceProcess microbe = start("microbe", Map.of(), Map.of("AUTH_JWKS_URI", jwks, "MICROBE_SEED", "1"));
         Map<String, String> worldEnv = new HashMap<>(SMALL_LEVELS);
+        // microbe plays every mob here, whatever intelligence its species names: they wander, and none is hostile
+        // to the diver anyway.
+        for (String principal : List.of("MICROBE", "BRAWLER", "PREDATOR", "GRAZER")) {
+            worldEnv.put("WORLD_INTELLIGENCE_SERVICES_" + principal + "_BASEURL", microbe.url);
+            worldEnv.put("WORLD_INTELLIGENCE_SERVICES_" + principal + "_RANGE", "8.0");
+        }
         worldEnv.putAll(Map.of("AUTH_JWKS_URI", jwks, "WORLD_RANDOM_SEED", "311",
-                "WORLD_INTELLIGENCE_SERVICES_MICROBE_BASEURL", microbe.url,
-                "WORLD_INTELLIGENCE_SERVICES_MICROBE_RANGE", "8.0",
                 "AUTH_URL", auth.url, "WORLD_API_KEY", WORLD_KEY));
         world = start("world", db, worldEnv);
         // A failed turn is played again on the next checksum: 1 s here, not 30 s.
@@ -161,8 +165,8 @@ class PlaysTheDiveTest {
                     .stream().filter(intent -> Fixtures.DIVER.equals(intent.path("resource").asText())).toList();
             List<String> types = intents.stream().map(intent -> intent.path("actionSpec").path("type").asText()).toList();
             assertThat(types).as("steps to the stairs, then down them").last().isEqualTo("traverse");
-            // It waits when its way is blocked by something that may move (a mouse in a passage, WaitChoice),
-            // which depends on where the seeded levels put the mouse, so a wait is allowed; a few, not many.
+            // It waits when its way is blocked by something that may move (a mob in a passage, WaitChoice),
+            // which depends on where the seeded levels put the mobs, so a wait is allowed; a few, not many.
             List<String> before = types.subList(0, types.size() - 1);
             assertThat(before).as("intents before the last traverse").isNotEmpty()
                     .isSubsetOf("step", "wait").contains("step");

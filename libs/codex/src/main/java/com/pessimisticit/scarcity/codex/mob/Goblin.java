@@ -1,10 +1,9 @@
 package com.pessimisticit.scarcity.codex.mob;
 
-import com.pessimisticit.scarcity.world.model.Attributes;
 import com.pessimisticit.scarcity.world.model.BloodColor;
 import com.pessimisticit.scarcity.world.model.Body;
 import com.pessimisticit.scarcity.world.model.DamageTypes;
-import com.pessimisticit.scarcity.world.model.mob.Species;
+import com.pessimisticit.scarcity.world.model.mob.SpeciesProfile;
 import java.util.Map;
 
 /** The goblin: a {@link Humanoid} of the {@link Goblinkin}. */
@@ -22,20 +21,32 @@ public final class Goblin extends Humanoid implements Goblinkin {
             "limbs", "#4c3c28",
             "outline", "#1e1a10");
 
-    /** For Jackson, and the blank {@link #defaults()} fills. */
-    private Goblin() {
+    /** For Jackson and {@link SpeciesList}. */
+    Goblin() {
         super(PROTOTYPE, "goblin");
     }
 
-    /** The prototype: every goblin of the game is made from it. */
-    public static Species defaults() {
-        return skilled(made(new Goblin(), new Profile(40_000.0, 0.8, 10.0, 0.25, 8.0,
-                new Attributes(2.0, 2.2, 5.0, 3.0),
-                FIGHTER, new Body(true), BloodColor.RED,
-                naturalWeapon(1.5, DamageTypes.BLUDGEONING, 0.25, 1.0))),
-                Map.entry("unarmed", 2.0),
-                Map.entry("daggers", 1.0),
-                Map.entry("dodging", 1.0));
+    @Override
+    protected SpeciesProfile profile() {
+        return SpeciesProfile.builder()
+                .mass(40_000.0)
+                .speed(0.8)
+                .vision(10.0)
+                .radius(0.25)
+                .hp(8.0)
+                .level(2.0)
+                .strength(2.2)
+                .dexterity(5.0)
+                .intelligence(3.0)
+                .body(new Body(true))
+                .bloodColor(BloodColor.RED)
+                .naturalDamage(1.5, DamageTypes.BLUDGEONING)
+                .naturalReach(0.25)
+                .naturalStrikeTime(1.0)
+                .skill("unarmed", 2.0)
+                .skill("daggers", 1.0)
+                .skill("dodging", 1.0)
+                .build();
     }
 
     @Override

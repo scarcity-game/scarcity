@@ -1,10 +1,9 @@
 package com.pessimisticit.scarcity.codex.mob;
 
-import com.pessimisticit.scarcity.world.model.Attributes;
 import com.pessimisticit.scarcity.world.model.BloodColor;
 import com.pessimisticit.scarcity.world.model.Body;
 import com.pessimisticit.scarcity.world.model.DamageTypes;
-import com.pessimisticit.scarcity.world.model.mob.Species;
+import com.pessimisticit.scarcity.world.model.mob.SpeciesProfile;
 import java.util.Map;
 
 /** The giant bat: a {@link Bat} of the {@link Winged}. */
@@ -19,19 +18,31 @@ public final class GiantBat extends Bat implements Winged {
             "detail", "#352c40",
             "outline", "#0e0a12");
 
-    /** For Jackson, and the blank {@link #defaults()} fills. */
-    private GiantBat() {
+    /** For Jackson and {@link SpeciesList}. */
+    GiantBat() {
         super(PROTOTYPE, "giant bat");
     }
 
-    /** The prototype: every giant bat of the game is made from it. */
-    public static Species defaults() {
-        return skilled(made(new GiantBat(), new Profile(15_000.0, 2.5, 12.0, 0.25, 11.0,
-                new Attributes(3.5, 2.5, 9.0, 1.0),
-                FIGHTER, new Body(true), BloodColor.RED,
-                naturalWeapon(2.4, DamageTypes.PIERCING, 0.15, 0.8))),
-                Map.entry("unarmed", 3.0),
-                Map.entry("dodging", 5.0));
+    @Override
+    protected SpeciesProfile profile() {
+        return SpeciesProfile.builder()
+                .mass(15_000.0)
+                .speed(2.5)
+                .vision(12.0)
+                .radius(0.25)
+                .hp(11.0)
+                .level(3.5)
+                .strength(2.5)
+                .dexterity(9.0)
+                .intelligence(1.0)
+                .body(new Body(true))
+                .bloodColor(BloodColor.RED)
+                .naturalDamage(2.4, DamageTypes.PIERCING)
+                .naturalReach(0.15)
+                .naturalStrikeTime(0.8)
+                .skill("unarmed", 3.0)
+                .skill("dodging", 5.0)
+                .build();
     }
 
     @Override

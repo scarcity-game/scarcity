@@ -28,6 +28,7 @@ public final class Mobs {
         Content content = Content.get();
         Map<String, Species> byName = new LinkedHashMap<>();
         content.species().stream()
+                .map(Species::prototypeEntity)
                 .forEach(species -> {
                     if (byName.putIfAbsent(species.prototype(), species) != null) {
                         throw new IllegalStateException("two mob classes are " + species.prototype());

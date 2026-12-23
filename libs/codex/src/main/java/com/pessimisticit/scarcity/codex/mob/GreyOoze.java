@@ -1,9 +1,8 @@
 package com.pessimisticit.scarcity.codex.mob;
 
-import com.pessimisticit.scarcity.world.model.Attributes;
 import com.pessimisticit.scarcity.world.model.DamageTypes;
 import com.pessimisticit.scarcity.world.model.Protection;
-import com.pessimisticit.scarcity.world.model.mob.Species;
+import com.pessimisticit.scarcity.world.model.mob.SpeciesProfile;
 import java.util.Map;
 
 /** The grey ooze: an {@link Ooze} of the {@link Aberration}. */
@@ -18,19 +17,29 @@ public final class GreyOoze extends Ooze implements Aberration {
             "detail", "#585c60",
             "outline", "#16181a");
 
-    /** For Jackson, and the blank {@link #defaults()} fills. */
-    private GreyOoze() {
+    /** For Jackson and {@link SpeciesList}. */
+    GreyOoze() {
         super(PROTOTYPE, "grey ooze");
     }
 
-    /** The prototype: every grey ooze of the game is made from it. */
-    public static Species defaults() {
-        return skilled(made(new GreyOoze(), new Profile(40_000.0, 0.35, 6.0, 0.35, 15.0,
-                new Attributes(3.5, 4.0, 1.0, 1.0),
-                FIGHTER, null, null,
-                naturalWeapon(2.5, DamageTypes.BLUDGEONING, 0.3, 1.3)),
-                new Protection(3.0, 4.0, 0.5)),
-                Map.entry("unarmed", 2.0));
+    @Override
+    protected SpeciesProfile profile() {
+        return SpeciesProfile.builder()
+                .mass(40_000.0)
+                .speed(0.35)
+                .vision(6.0)
+                .radius(0.35)
+                .hp(15.0)
+                .level(3.5)
+                .strength(4.0)
+                .dexterity(1.0)
+                .intelligence(1.0)
+                .naturalDamage(2.5, DamageTypes.BLUDGEONING)
+                .naturalReach(0.3)
+                .naturalStrikeTime(1.3)
+                .naturalProtection(new Protection(3.0, 4.0, 0.5))
+                .skill("unarmed", 2.0)
+                .build();
     }
 
     @Override

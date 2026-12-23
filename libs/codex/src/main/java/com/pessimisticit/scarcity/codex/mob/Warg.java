@@ -1,11 +1,10 @@
 package com.pessimisticit.scarcity.codex.mob;
 
-import com.pessimisticit.scarcity.world.model.Attributes;
 import com.pessimisticit.scarcity.world.model.BloodColor;
 import com.pessimisticit.scarcity.world.model.Body;
 import com.pessimisticit.scarcity.world.model.DamageTypes;
 import com.pessimisticit.scarcity.world.model.Protection;
-import com.pessimisticit.scarcity.world.model.mob.Species;
+import com.pessimisticit.scarcity.world.model.mob.SpeciesProfile;
 import java.util.Map;
 
 /** The warg: a {@link Canine} of the {@link Goblinkin}. */
@@ -20,20 +19,32 @@ public final class Warg extends Canine implements Goblinkin {
             "detail", "#3e2a20",
             "outline", "#140c08");
 
-    /** For Jackson, and the blank {@link #defaults()} fills. */
-    private Warg() {
+    /** For Jackson and {@link SpeciesList}. */
+    Warg() {
         super(PROTOTYPE, "warg");
     }
 
-    /** The prototype: every warg of the game is made from it. */
-    public static Species defaults() {
-        return skilled(made(new Warg(), new Profile(60_000.0, 2.0, 12.0, 0.35, 15.0,
-                new Attributes(4.5, 4.0, 7.0, 3.0),
-                FIGHTER, new Body(true), BloodColor.RED,
-                naturalWeapon(3.0, new DamageTypes(0.1, 0.9, 0.0), 0.3, 0.9)),
-                new Protection(1.2, 0.8, 0.8)),
-                Map.entry("unarmed", 4.0),
-                Map.entry("dodging", 3.0));
+    @Override
+    protected SpeciesProfile profile() {
+        return SpeciesProfile.builder()
+                .mass(60_000.0)
+                .speed(2.0)
+                .vision(12.0)
+                .radius(0.35)
+                .hp(15.0)
+                .level(4.5)
+                .strength(4.0)
+                .dexterity(7.0)
+                .intelligence(3.0)
+                .body(new Body(true))
+                .bloodColor(BloodColor.RED)
+                .naturalDamage(3.0, new DamageTypes(0.1, 0.9, 0.0))
+                .naturalReach(0.3)
+                .naturalStrikeTime(0.9)
+                .naturalProtection(new Protection(1.2, 0.8, 0.8))
+                .skill("unarmed", 4.0)
+                .skill("dodging", 3.0)
+                .build();
     }
 
     @Override

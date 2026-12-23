@@ -6,9 +6,11 @@ import com.pessimisticit.scarcity.world.model.Game;
 import com.pessimisticit.scarcity.world.model.GameSeed;
 import com.pessimisticit.scarcity.world.model.MaterialPatterns;
 import com.pessimisticit.scarcity.world.model.Resource;
+import com.pessimisticit.scarcity.world.model.rules.SpawnTable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.random.RandomGenerator;
+import java.util.stream.IntStream;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DuplicateKeyException;
@@ -40,6 +42,7 @@ public final class Seeder {
     private final Generated generated;
     private final String build;
     private final LevelShape.Ranges ranges;
+    private final SpawnTable spawnTable;
 
     /** A seeder whose build doesn't know its git sha ({@link GameSeed#UNKNOWN_BUILD}). */
     public Seeder(ResourceStore resourceStore, TransactionTemplate tx, RandomGenerator rng, Generated generated) {
@@ -52,12 +55,13 @@ public final class Seeder {
      */
     public Seeder(ResourceStore resourceStore, TransactionTemplate tx, RandomGenerator rng, Generated generated,
             String build) {
-        this(resourceStore, tx, rng, generated, build, LevelShape.Ranges.FULL);
+        this(resourceStore, tx, rng, generated, build, LevelShape.Ranges.FULL, SpawnTable.of(SpawnTable.DUNGEON));
     }
 
-    /** As above, with depth 0's size and cell side drawn from {@code ranges} (#395). */
+    /** As above, with depth 0's size and cell side drawn from {@code ranges} (#395) and its mobs from {@code spawnTable} (#1507). */
     public Seeder(ResourceStore resourceStore, TransactionTemplate tx, RandomGenerator rng, Generated generated,
-            String build, LevelShape.Ranges ranges) {
+            String build, LevelShape.Ranges ranges, SpawnTable spawnTable) {
+        this.spawnTable = spawnTable;
         this.ranges = ranges;
         this.resourceStore = resourceStore;
         this.tx = tx;
@@ -116,7 +120,7 @@ public final class Seeder {
 
     /**
      * The dive game's generated depth 0: game, area, stairs up (where the diver starts) and down,
-     * the mouse, the diver and the walls. Stairs up at depth 0 lead nowhere, so {@code traverse}
+     * the diver, the mobs and the walls. Stairs up at depth 0 lead nowhere, so {@code traverse}
      * refuses them. The game's seed is drawn first; its material patterns come from it, and their
      * draws go to the debug log only (a game has no log of its own; the seed replays them).
      */
@@ -127,20 +131,24 @@ public final class Seeder {
             MaterialPatterns.draw(seed.value()).draws()
                     .forEach((name, draw) -> LOG.debug("game {} seed {}: {} {}", WorldIds.DIVE_GAME, seed, name, draw));
         }
-        Levels.Level level = DiveGame.level(rng, ranges);
+        Levels.Level level = Levels.make(0, rng, ranges, spawnTable);
+        Entity diver = DiveGame.diver(level).withId(WorldIds.DIVER);
+        List<Inhabitant> mobs = IntStream.range(0, level.mobs().size())
+                .mapToObj(index -> level.mobs().get(index).withId(WorldIds.diveMob(index))).toList();
         create(WorldIds.DIVE_GAME, null, game);
-        create(WorldIds.DIVE_AREA, WorldIds.DIVE_GAME, DiveGame.area());
+        create(WorldIds.DIVE_AREA, WorldIds.DIVE_GAME, DiveGame.area(diver, mobs));
         List<Resource> children = new ArrayList<>();
         children.add(level.stairsUp(null, null).withId(WorldIds.DIVE_STAIRS_UP));
         children.add(level.stairsDown().withId(WorldIds.DIVE_STAIRS_DOWN));
-        children.add(DiveGame.diver(level).withId(WorldIds.DIVER));
-        children.add(level.mouse().withId(WorldIds.DIVE_MOUSE));
+        children.add(diver);
+        mobs.forEach(mob -> children.add(mob.creature()));
         for (int i = 0; i < level.walls().size(); i++) {
             children.add(level.walls().get(i).withId(WorldIds.diveWall(i)));
         }
         children.addAll(level.cells());
         // One version bump of the area for all of them: a bump per child makes depth 0 slow to insert.
         resourceStore.applyChildren(WorldIds.DIVE_AREA, children, List.of(), null);
+        mobs.forEach(mob -> mob.storeItems(resourceStore));
         generated.made(WorldIds.DIVE_AREA, level);
         LOG.info("seeded dive game {} with {} walls", WorldIds.DIVE_GAME, level.walls().size());
     }

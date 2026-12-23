@@ -1,9 +1,8 @@
 package com.pessimisticit.scarcity.codex.mob;
 
-import com.pessimisticit.scarcity.world.model.Attributes;
 import com.pessimisticit.scarcity.world.model.DamageTypes;
 import com.pessimisticit.scarcity.world.model.Protection;
-import com.pessimisticit.scarcity.world.model.mob.Species;
+import com.pessimisticit.scarcity.world.model.mob.SpeciesProfile;
 import java.util.Map;
 
 /** The razorcap: a {@link Fungus} of the {@link Aberration}. */
@@ -18,19 +17,29 @@ public final class Razorcap extends Fungus implements Aberration {
             "detail", "#5e2a36",
             "outline", "#1a0a0e");
 
-    /** For Jackson, and the blank {@link #defaults()} fills. */
-    private Razorcap() {
+    /** For Jackson and {@link SpeciesList}. */
+    Razorcap() {
         super(PROTOTYPE, "razorcap");
     }
 
-    /** The prototype: every razorcap of the game is made from it. */
-    public static Species defaults() {
-        return skilled(made(new Razorcap(), new Profile(8_000.0, 0.15, 6.0, 0.25, 9.0,
-                new Attributes(2.5, 2.0, 1.0, 1.0),
-                FIGHTER, null, null,
-                naturalWeapon(2.2, DamageTypes.SLASHING, 0.25, 1.1)),
-                new Protection(1.0, 1.0, 0.5)),
-                Map.entry("unarmed", 2.0));
+    @Override
+    protected SpeciesProfile profile() {
+        return SpeciesProfile.builder()
+                .mass(8_000.0)
+                .speed(0.15)
+                .vision(6.0)
+                .radius(0.25)
+                .hp(9.0)
+                .level(2.5)
+                .strength(2.0)
+                .dexterity(1.0)
+                .intelligence(1.0)
+                .naturalDamage(2.2, DamageTypes.SLASHING)
+                .naturalReach(0.25)
+                .naturalStrikeTime(1.1)
+                .naturalProtection(new Protection(1.0, 1.0, 0.5))
+                .skill("unarmed", 2.0)
+                .build();
     }
 
     @Override

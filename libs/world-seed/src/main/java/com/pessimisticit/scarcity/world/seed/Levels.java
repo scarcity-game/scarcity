@@ -13,7 +13,6 @@ import com.pessimisticit.scarcity.world.gen.WorldGen;
 import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.Controller;
-import com.pessimisticit.scarcity.world.model.Creature;
 import com.pessimisticit.scarcity.world.model.Draws;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Material;
@@ -21,6 +20,7 @@ import com.pessimisticit.scarcity.world.model.Materials;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Prototypes;
 import com.pessimisticit.scarcity.world.model.Stairs;
+import com.pessimisticit.scarcity.world.model.rules.SpawnTable;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -29,20 +29,20 @@ import java.util.random.RandomGenerator;
 
 /**
  * Makes a dive level (#172, #311, #312) with {@code libs/world-gen}, sized for
- * the diver: squares with rooms and corridors, or a Voronoi tessellation or an
+ * the diver and the biggest of its mobs: squares with rooms and corridors, or a Voronoi tessellation or an
  * aperiodic Penrose rhomb tiling, hexagons or the rhombille tiling with caves, or squares or the rhombille
  * tiling with a maze (#422), drawn per level
  * (a categorical over {@link #STRATEGIES} by {@link #STRATEGY_WEIGHTS}, Voronoi twice as likely as
  * each of the others, so each is possible at every depth; choosing by depth is #418's; a Voronoi level
  * draws its relaxation rounds, #424). The stairs back up are at the layout's up point (where a
- * traveller arrives), the stairs down at its down point and a mouse at a drawn
- * spawn point. Every level, the dive game's depth 0 included, is made this
+ * traveller arrives), the stairs down at its down point and its mobs ({@link Population}, #1507) at drawn
+ * spawn points. Every level, the dive game's depth 0 included, is made this
  * way; a level is a function of its depth and the draws from the random source
  * it is given.
  */
 public final class Levels {
 
-    /** The largest entity that must pass every corridor: the diver ({@code seed/diver.json}). */
+    /** The least radius that must pass every corridor: the diver's ({@code seed/diver.json}). A level with bigger mobs is made for them. */
     public static final double PASSER_RADIUS = 0.3;
 
     /**
@@ -184,17 +184,18 @@ public final class Levels {
      * A generated level: its {@code width} and {@code height} (the box [0, width) x [0, height), in metres) and
      * {@code cellSide} (#395), the {@code material} its walls are made of, its walls (without ids), its
      * {@code cells} (with their ids; the walls keep their own polygons until the client draws cells, #354), the
-     * stairs up (at {@code up}, where a traveller arrives, leading nowhere yet) and down, its mouse,
+     * stairs up (at {@code up}, where a traveller arrives, leading nowhere yet) and down, its mobs (without ids),
      * and how it was made: the {@code tessellation} and {@code generator}, each {@code {type,
      * params}} (docs/log.md, {@code snapshot}).
      */
     public record Level(int depth, double width, double height, double cellSide, Material material, List<Entity> walls, List<Cell> cells, Position up, Entity upStairs,
-            Entity downStairs, Entity mouse,
+            Entity downStairs, List<Inhabitant> mobs,
             Map<String, Object> tessellation, Map<String, Object> generator, Map<String, Object> outline) {
 
         public Level {
             walls = List.copyOf(walls);
             cells = List.copyOf(cells);
+            mobs = List.copyOf(mobs);
         }
 
         /** The area, at time 0, with no one to act. */
@@ -218,51 +219,42 @@ public final class Levels {
 
     /**
      * The level at {@code depth}, every choice drawn from {@code rng}, none logged: the way it is
-     * made and its wall material ({@link MaterialDraws#wall}), its size ({@link LevelShape}) and openness, a
-     * Voronoi level's relaxation rounds, then the layout, the mouse's spawn, the mouse's radius, mass and
-     * speed and the stairs' masses, then the mouse's attributes
-     * ({@link com.pessimisticit.scarcity.world.model.Attributes#vary}) and natural weapon, each varied around its
-     * prototype's ({@link Draws#vary}).
+     * made and its wall material ({@link MaterialDraws#wall}), its width and height, the species of its mobs
+     * ({@link Population#draw}), its cell side for the biggest of them ({@link LevelShape}), its outline and openness, a
+     * Voronoi level's relaxation rounds, then the layout, the stairs' masses, and each mob made and placed
+     * ({@link Population#settle}). The main dungeon's mobs, at full size.
      */
     public static Level make(int depth, RandomGenerator rng) {
-        return make(depth, rng, LevelShape.Ranges.FULL);
+        return make(depth, rng, LevelShape.Ranges.FULL, SpawnTable.of(SpawnTable.DUNGEON));
     }
 
-    /** {@link #make(int, RandomGenerator)} with the size and cell side drawn from {@code ranges}. */
-    public static Level make(int depth, RandomGenerator rng, LevelShape.Ranges ranges) {
+    /**
+     * {@link #make(int, RandomGenerator)} with the size and cell side drawn from {@code ranges} and the mobs from
+     * {@code spawnTable}.
+     */
+    public static Level make(int depth, RandomGenerator rng, LevelShape.Ranges ranges, SpawnTable spawnTable) {
         Chance chance = new Chance(rng);
         Strategy way = WAYS.get(chance.categorical(STRATEGY_WEIGHTS));
         Material material = MaterialDraws.wall(chance);
-        LevelShape shape = LevelShape.draw(chance, PASSER_RADIUS, ranges);
+        LevelShape.Box box = ranges.box(chance);
+        Population population = Population.draw(spawnTable, depth, box, ranges, rng);
+        double passerRadius = population.passerRadius(PASSER_RADIUS);
+        LevelShape shape = box.shape(chance, passerRadius, ranges);
         Outline outline = OUTLINES.get(chance.index(OUTLINES.size()));
         Generator generator = way.openness().generator().of(way.openness().draw(chance), shape,
                 outline.leastShare());
         Tessellation tessellation = way.tessellation().of(chance);
         Layout layout = WorldGen.make(new WorldGen.Frame(shape.width(), shape.height(), shape.cellSide(), outline),
-                PASSER_RADIUS, tessellation, generator, rng);
-        Position mouseAt = layout.spawns().get(chance.index(layout.spawns().size()));
-        Entity mouse = variedMouse(mouseAt, rng);
+                passerRadius, tessellation, generator, rng);
         Entity up = varied(Stairs.up("stairs up").withPosition(layout.up()), rng);
         Entity down = varied(Stairs.down("stairs down").withPosition(layout.down()), rng);
-        mouse = mouse.withAttributes(mouse.attributes().vary(rng));
-        if (mouse instanceof Creature creature) {
-            mouse = creature.withNaturalWeaponVaried(rng).withNaturalProtectionVaried(rng);
-        }
+        List<Inhabitant> mobs = population.settle(layout, PASSER_RADIUS, rng);
         return new Level(depth, shape.width(), shape.height(), shape.cellSide(), material,
                 layout.walls(material, Materials.get(Materials.BEDROCK)),
-                layout.cells(), layout.up(), up, down, mouse,
+                layout.cells(), layout.up(), up, down, mobs,
                 typed(tessellation.type(), tessellation.params(shape.width(), shape.height(), shape.cellSide())),
-                typed(generator.type(), generator.params(PASSER_RADIUS + WorldGen.MARGIN)),
+                typed(generator.type(), generator.params(passerRadius + WorldGen.MARGIN)),
                 typed(outline.type(), outline.params()));
-    }
-
-    /** The mouse at {@code at}, its radius, mass and speed varied around the prototype's. */
-    private static Entity variedMouse(Position at, RandomGenerator rng) {
-        Entity base = Prototypes.get("mouse");
-        double radius = Draws.vary(rng, base.radius(), Draws.VARIATION).value();
-        double mass = Draws.vary(rng, base.mass(), Draws.VARIATION).value();
-        double speed = Draws.vary(rng, base.speed(), Draws.VARIATION).value();
-        return mouse(at, radius, mass, speed);
     }
 
     /** {@code entity} with its mass varied around its prototype's. */
@@ -283,15 +275,8 @@ public final class Levels {
         return new Area("Level " + (depth + 1), 0.0, depth, null, List.of());
     }
 
-    /** A mouse at {@code position}, controlled by {@code microbe}, with the prototype's radius, mass and speed. */
+    /** A mouse at {@code position}, as its prototype is. */
     public static Entity mouse(Position position) {
-        Entity base = Prototypes.get("mouse");
-        return mouse(position, base.radius(), base.mass(), base.speed());
-    }
-
-    /** A mouse at {@code position}, controlled by {@code microbe}, of the given radius, mass and speed. */
-    public static Entity mouse(Position position, double radius, double mass, double speed) {
-        return Prototypes.get("mouse").withPosition(position).withRadius(radius).withMass(mass).withSpeed(speed)
-                .withActions(List.of("step", "wait"));
+        return Prototypes.get("mouse").withPosition(position);
     }
 }

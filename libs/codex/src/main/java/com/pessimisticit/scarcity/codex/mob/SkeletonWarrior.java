@@ -1,9 +1,8 @@
 package com.pessimisticit.scarcity.codex.mob;
 
-import com.pessimisticit.scarcity.world.model.Attributes;
 import com.pessimisticit.scarcity.world.model.DamageTypes;
 import com.pessimisticit.scarcity.world.model.Protection;
-import com.pessimisticit.scarcity.world.model.mob.Species;
+import com.pessimisticit.scarcity.world.model.mob.SpeciesProfile;
 import java.util.Map;
 
 /** The skeleton warrior: a {@link Skeletal} of the {@link Undead}. */
@@ -18,21 +17,31 @@ public final class SkeletonWarrior extends Skeletal implements Undead {
             "detail", "#847c68",
             "outline", "#1a1812");
 
-    /** For Jackson, and the blank {@link #defaults()} fills. */
-    private SkeletonWarrior() {
+    /** For Jackson and {@link SpeciesList}. */
+    SkeletonWarrior() {
         super(PROTOTYPE, "skeleton warrior");
     }
 
-    /** The prototype: every skeleton warrior of the game is made from it. */
-    public static Species defaults() {
-        return skilled(made(new SkeletonWarrior(), new Profile(11_000.0, 0.75, 10.0, 0.27, 14.0,
-                new Attributes(3.5, 4.0, 5.0, 1.0),
-                FIGHTER, null, null,
-                naturalWeapon(2.0, DamageTypes.BLUDGEONING, 0.25, 1.0)),
-                new Protection(1.5, 8.0, 0.0)),
-                Map.entry("unarmed", 3.0),
-                Map.entry("swords", 4.0),
-                Map.entry("shields", 3.0));
+    @Override
+    protected SpeciesProfile profile() {
+        return SpeciesProfile.builder()
+                .mass(11_000.0)
+                .speed(0.75)
+                .vision(10.0)
+                .radius(0.27)
+                .hp(14.0)
+                .level(3.5)
+                .strength(4.0)
+                .dexterity(5.0)
+                .intelligence(1.0)
+                .naturalDamage(2.0, DamageTypes.BLUDGEONING)
+                .naturalReach(0.25)
+                .naturalStrikeTime(1.0)
+                .naturalProtection(new Protection(1.5, 8.0, 0.0))
+                .skill("unarmed", 3.0)
+                .skill("swords", 4.0)
+                .skill("shields", 3.0)
+                .build();
     }
 
     @Override

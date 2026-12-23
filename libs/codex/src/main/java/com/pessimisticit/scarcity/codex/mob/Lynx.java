@@ -1,11 +1,10 @@
 package com.pessimisticit.scarcity.codex.mob;
 
-import com.pessimisticit.scarcity.world.model.Attributes;
 import com.pessimisticit.scarcity.world.model.BloodColor;
 import com.pessimisticit.scarcity.world.model.Body;
 import com.pessimisticit.scarcity.world.model.DamageTypes;
 import com.pessimisticit.scarcity.world.model.Protection;
-import com.pessimisticit.scarcity.world.model.mob.Species;
+import com.pessimisticit.scarcity.world.model.mob.SpeciesProfile;
 import java.util.Map;
 
 /** The lynx: a {@link Feline} of the {@link Beast}. */
@@ -20,20 +19,32 @@ public final class Lynx extends Feline implements Beast {
             "detail", "#645a44",
             "outline", "#1a160e");
 
-    /** For Jackson, and the blank {@link #defaults()} fills. */
-    private Lynx() {
+    /** For Jackson and {@link SpeciesList}. */
+    Lynx() {
         super(PROTOTYPE, "lynx");
     }
 
-    /** The prototype: every lynx of the game is made from it. */
-    public static Species defaults() {
-        return skilled(made(new Lynx(), new Profile(18_000.0, 2.0, 12.0, 0.25, 9.0,
-                new Attributes(3.0, 2.8, 9.0, 2.0),
-                FIGHTER, new Body(true), BloodColor.RED,
-                naturalWeapon(2.4, new DamageTypes(0.7, 0.3, 0.0), 0.25, 0.8)),
-                new Protection(0.6, 0.4, 0.4)),
-                Map.entry("unarmed", 4.0),
-                Map.entry("dodging", 5.0));
+    @Override
+    protected SpeciesProfile profile() {
+        return SpeciesProfile.builder()
+                .mass(18_000.0)
+                .speed(2.0)
+                .vision(12.0)
+                .radius(0.25)
+                .hp(9.0)
+                .level(3.0)
+                .strength(2.8)
+                .dexterity(9.0)
+                .intelligence(2.0)
+                .body(new Body(true))
+                .bloodColor(BloodColor.RED)
+                .naturalDamage(2.4, new DamageTypes(0.7, 0.3, 0.0))
+                .naturalReach(0.25)
+                .naturalStrikeTime(0.8)
+                .naturalProtection(new Protection(0.6, 0.4, 0.4))
+                .skill("unarmed", 4.0)
+                .skill("dodging", 5.0)
+                .build();
     }
 
     @Override

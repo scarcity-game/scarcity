@@ -1,11 +1,10 @@
 package com.pessimisticit.scarcity.codex.mob;
 
-import com.pessimisticit.scarcity.world.model.Attributes;
 import com.pessimisticit.scarcity.world.model.BloodColor;
 import com.pessimisticit.scarcity.world.model.Body;
 import com.pessimisticit.scarcity.world.model.DamageTypes;
 import com.pessimisticit.scarcity.world.model.Protection;
-import com.pessimisticit.scarcity.world.model.mob.Species;
+import com.pessimisticit.scarcity.world.model.mob.SpeciesProfile;
 import java.util.Map;
 
 /** The giant newt: a {@link Lizard} of the {@link Reptile}. */
@@ -20,20 +19,32 @@ public final class GiantNewt extends Lizard implements Reptile {
             "detail", "#4a5a30",
             "outline", "#1b1c10");
 
-    /** For Jackson, and the blank {@link #defaults()} fills. */
-    private GiantNewt() {
+    /** For Jackson and {@link SpeciesList}. */
+    GiantNewt() {
         super(PROTOTYPE, "giant newt");
     }
 
-    /** The prototype: every giant newt of the game is made from it. */
-    public static Species defaults() {
-        return skilled(made(new GiantNewt(), new Profile(2_000.0, 0.9, 8.0, 0.15, 4.0,
-                new Attributes(1.2, 1.5, 5.0, 1.0),
-                FIGHTER, new Body(true), BloodColor.RED,
-                naturalWeapon(1.1, DamageTypes.PIERCING, 0.2, 1.0)),
-                new Protection(0.5, 0.3, 0.2)),
-                Map.entry("unarmed", 1.0),
-                Map.entry("dodging", 1.0));
+    @Override
+    protected SpeciesProfile profile() {
+        return SpeciesProfile.builder()
+                .mass(2_000.0)
+                .speed(0.9)
+                .vision(8.0)
+                .radius(0.15)
+                .hp(4.0)
+                .level(1.2)
+                .strength(1.5)
+                .dexterity(5.0)
+                .intelligence(1.0)
+                .body(new Body(true))
+                .bloodColor(BloodColor.RED)
+                .naturalDamage(1.1, DamageTypes.PIERCING)
+                .naturalReach(0.2)
+                .naturalStrikeTime(1.0)
+                .naturalProtection(new Protection(0.5, 0.3, 0.2))
+                .skill("unarmed", 1.0)
+                .skill("dodging", 1.0)
+                .build();
     }
 
     @Override

@@ -1,8 +1,7 @@
 package com.pessimisticit.scarcity.codex.mob;
 
-import com.pessimisticit.scarcity.world.model.Attributes;
 import com.pessimisticit.scarcity.world.model.DamageTypes;
-import com.pessimisticit.scarcity.world.model.mob.Species;
+import com.pessimisticit.scarcity.world.model.mob.SpeciesProfile;
 import java.util.Map;
 
 /** The ghost: a {@link Spectre} of the {@link Undead}. */
@@ -17,20 +16,30 @@ public final class Ghost extends Spectre implements Undead {
             "detail", "#2c323c",
             "outline", "#101216");
 
-    /** For Jackson, and the blank {@link #defaults()} fills. */
-    private Ghost() {
+    /** For Jackson and {@link SpeciesList}. */
+    Ghost() {
         super(PROTOTYPE, "ghost");
     }
 
-    /** The prototype: every ghost of the game is made from it. */
-    public static Species defaults() {
-        return skilled(made(new Ghost(), new Profile(100.0, 0.9, 12.0, 0.25, 5.0,
-                new Attributes(2.0, 1.5, 6.0, 3.0),
-                FIGHTER, null, null,
-                naturalWeapon(1.1, DamageTypes.SLASHING, 0.3, 1.0))),
-                Map.entry("unarmed", 2.0),
-                Map.entry("daggers", 1.0),
-                Map.entry("dodging", 3.0));
+    @Override
+    protected SpeciesProfile profile() {
+        return SpeciesProfile.builder()
+                .mass(100.0)
+                .speed(0.9)
+                .vision(12.0)
+                .radius(0.25)
+                .hp(5.0)
+                .level(2.0)
+                .strength(1.5)
+                .dexterity(6.0)
+                .intelligence(3.0)
+                .naturalDamage(1.1, DamageTypes.SLASHING)
+                .naturalReach(0.3)
+                .naturalStrikeTime(1.0)
+                .skill("unarmed", 2.0)
+                .skill("daggers", 1.0)
+                .skill("dodging", 3.0)
+                .build();
     }
 
     @Override

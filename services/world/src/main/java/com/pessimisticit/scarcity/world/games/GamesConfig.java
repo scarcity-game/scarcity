@@ -6,6 +6,7 @@ import com.pessimisticit.scarcity.world.WorldSeedProperties;
 import com.pessimisticit.scarcity.world.levels.LevelLog;
 import com.pessimisticit.scarcity.world.levels.LevelProperties;
 import com.pessimisticit.scarcity.world.model.character.Characters;
+import com.pessimisticit.scarcity.world.model.rules.SpawnTable;
 import com.pessimisticit.scarcity.world.play.AreaAdvance;
 import com.pessimisticit.scarcity.world.seed.Seeder;
 import java.util.random.RandomGenerator;
@@ -28,10 +29,17 @@ public class GamesConfig {
         return Characters.standard();
     }
 
+    /** What lives on the levels of a dive: the main dungeon's mobs. */
+    @Bean
+    SpawnTable spawnTable() {
+        return SpawnTable.of(SpawnTable.DUNGEON);
+    }
+
     @Bean
     Seeder seeder(ResourceStore store, TransactionTemplate tx, RandomGenerator rng, LevelLog levelLog,
-            WorldBuildProperties worldBuildProperties, LevelProperties levelProperties) {
-        return new Seeder(store, tx, rng, levelLog::start, worldBuildProperties.sha(), levelProperties.ranges());
+            WorldBuildProperties worldBuildProperties, LevelProperties levelProperties, SpawnTable spawnTable) {
+        return new Seeder(store, tx, rng, levelLog::start, worldBuildProperties.sha(), levelProperties.ranges(),
+                spawnTable);
     }
 
     /**

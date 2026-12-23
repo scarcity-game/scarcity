@@ -1,11 +1,10 @@
 package com.pessimisticit.scarcity.codex.mob;
 
-import com.pessimisticit.scarcity.world.model.Attributes;
 import com.pessimisticit.scarcity.world.model.BloodColor;
 import com.pessimisticit.scarcity.world.model.Body;
 import com.pessimisticit.scarcity.world.model.DamageTypes;
 import com.pessimisticit.scarcity.world.model.Protection;
-import com.pessimisticit.scarcity.world.model.mob.Species;
+import com.pessimisticit.scarcity.world.model.mob.SpeciesProfile;
 import java.util.Map;
 
 /** The wolf: a {@link Canine} of the {@link Beast}. */
@@ -20,20 +19,32 @@ public final class Wolf extends Canine implements Beast {
             "detail", "#4a4a52",
             "outline", "#141418");
 
-    /** For Jackson, and the blank {@link #defaults()} fills. */
-    private Wolf() {
+    /** For Jackson and {@link SpeciesList}. */
+    Wolf() {
         super(PROTOTYPE, "wolf");
     }
 
-    /** The prototype: every wolf of the game is made from it. */
-    public static Species defaults() {
-        return skilled(made(new Wolf(), new Profile(40_000.0, 1.9, 12.0, 0.3, 10.0,
-                new Attributes(3.0, 3.0, 8.0, 2.0),
-                FIGHTER, new Body(true), BloodColor.RED,
-                naturalWeapon(2.6, DamageTypes.PIERCING, 0.3, 0.9)),
-                new Protection(0.8, 0.5, 0.5)),
-                Map.entry("unarmed", 3.0),
-                Map.entry("dodging", 3.0));
+    @Override
+    protected SpeciesProfile profile() {
+        return SpeciesProfile.builder()
+                .mass(40_000.0)
+                .speed(1.9)
+                .vision(12.0)
+                .radius(0.3)
+                .hp(10.0)
+                .level(3.0)
+                .strength(3.0)
+                .dexterity(8.0)
+                .intelligence(2.0)
+                .body(new Body(true))
+                .bloodColor(BloodColor.RED)
+                .naturalDamage(2.6, DamageTypes.PIERCING)
+                .naturalReach(0.3)
+                .naturalStrikeTime(0.9)
+                .naturalProtection(new Protection(0.8, 0.5, 0.5))
+                .skill("unarmed", 3.0)
+                .skill("dodging", 3.0)
+                .build();
     }
 
     @Override

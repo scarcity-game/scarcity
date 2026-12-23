@@ -1,11 +1,10 @@
 package com.pessimisticit.scarcity.codex.mob;
 
-import com.pessimisticit.scarcity.world.model.Attributes;
 import com.pessimisticit.scarcity.world.model.BloodColor;
 import com.pessimisticit.scarcity.world.model.Body;
 import com.pessimisticit.scarcity.world.model.DamageTypes;
 import com.pessimisticit.scarcity.world.model.Protection;
-import com.pessimisticit.scarcity.world.model.mob.Species;
+import com.pessimisticit.scarcity.world.model.mob.SpeciesProfile;
 import java.util.Map;
 
 /** The giant beetle: an {@link Beetle} of the {@link Swarm}. */
@@ -20,20 +19,32 @@ public final class GiantBeetle extends Beetle implements Swarm {
             "detail", "#25382e",
             "outline", "#0a120e");
 
-    /** For Jackson, and the blank {@link #defaults()} fills. */
-    private GiantBeetle() {
+    /** For Jackson and {@link SpeciesList}. */
+    GiantBeetle() {
         super(PROTOTYPE, "giant beetle");
     }
 
-    /** The prototype: every giant beetle of the game is made from it. */
-    public static Species defaults() {
-        return skilled(made(new GiantBeetle(), new Profile(6_000.0, 0.7, 8.0, 0.25, 12.0,
-                new Attributes(3.0, 3.5, 3.0, 1.0),
-                FIGHTER, new Body(false), BloodColor.YELLOW,
-                naturalWeapon(2.2, new DamageTypes(0.6, 0.1, 0.3), 0.2, 1.2)),
-                new Protection(4.0, 3.0, 2.5)),
-                Map.entry("unarmed", 2.0),
-                Map.entry("dodging", 1.0));
+    @Override
+    protected SpeciesProfile profile() {
+        return SpeciesProfile.builder()
+                .mass(6_000.0)
+                .speed(0.7)
+                .vision(8.0)
+                .radius(0.25)
+                .hp(12.0)
+                .level(3.0)
+                .strength(3.5)
+                .dexterity(3.0)
+                .intelligence(1.0)
+                .body(new Body(false))
+                .bloodColor(BloodColor.YELLOW)
+                .naturalDamage(2.2, new DamageTypes(0.6, 0.1, 0.3))
+                .naturalReach(0.2)
+                .naturalStrikeTime(1.2)
+                .naturalProtection(new Protection(4.0, 3.0, 2.5))
+                .skill("unarmed", 2.0)
+                .skill("dodging", 1.0)
+                .build();
     }
 
     @Override

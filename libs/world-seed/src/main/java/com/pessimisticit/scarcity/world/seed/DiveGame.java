@@ -13,12 +13,13 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
+import java.util.Comparator;
 import java.util.List;
 import java.util.random.RandomGenerator;
 
 /**
  * The dive game's fresh states (#172, #311): a generated depth 0
- * {@link Levels level} with stairs up and down, a mouse and the diver
+ * {@link Levels level} with stairs up and down, its mobs and the diver
  * ({@code seed/diver.json}) on the stairs up, which the {@code diver} service
  * controls and which is up from time 0. Levels below are made the same way.
  *
@@ -35,13 +36,14 @@ public final class DiveGame {
 
     /**
      * A new dive game: its game, owned by {@code owner}, with a seed drawn from {@code rng} ({@code build} the
-     * server's git sha); depth 0 made from {@code level}, the diver up on its stairs up and the mouse pending; every
+     * server's git sha); depth 0 made from {@code level}, the diver up on its stairs up and the mobs pending; every
      * id new, drawn from {@code rng}.
      */
-    public record Dive(Game game, Area area, Entity stairsUp, Entity stairsDown, Entity diver, Entity mouse,
+    public record Dive(Game game, Area area, Entity stairsUp, Entity stairsDown, Entity diver, List<Inhabitant> mobs,
             List<Entity> walls, Levels.Level level) {
 
         public Dive {
+            mobs = List.copyOf(mobs);
             walls = List.copyOf(walls);
         }
     }
@@ -50,15 +52,13 @@ public final class DiveGame {
     public static Dive make(Owner owner, Levels.Level level, RandomGenerator rng, String build) {
         Game game = game(GameSeed.draw(rng, build)).withOwner(owner).withId(Ids.newId(ResourceKind.GAME, rng));
         Entity diver = diver(level).withId(Ids.newId(ResourceKind.ENTITY, rng));
-        Entity mouse = level.mouse().withId(Ids.newId(ResourceKind.ENTITY, rng));
-        Area depthZero = Levels.area(0);
-        Area area = new Area(depthZero.name(), depthZero.time(), depthZero.depth(),
-                new Turn(diver.id(), diver.controller(), 0.0), List.of(new Turn(mouse.id(), Levels.MICROBE, 0.0)))
-                .withId(Ids.newId(ResourceKind.AREA, rng));
+        List<Inhabitant> mobs = level.mobs().stream().map(mob -> mob.withId(Ids.newId(ResourceKind.ENTITY, rng)))
+                .toList();
+        Area area = area(diver, mobs).withId(Ids.newId(ResourceKind.AREA, rng));
         List<Entity> walls = level.walls().stream().map(wall -> wall.<Entity>withId(Ids.newId(ResourceKind.ENTITY, rng)))
                 .toList();
         return new Dive(game, area, level.stairsUp(null, null).withId(Ids.newId(ResourceKind.ENTITY, rng)),
-                level.stairsDown().withId(Ids.newId(ResourceKind.ENTITY, rng)), diver, mouse, walls, level);
+                level.stairsDown().withId(Ids.newId(ResourceKind.ENTITY, rng)), diver, mobs, walls, level);
     }
 
     /** The game made from {@code seed}: its material patterns are drawn from it. */
@@ -66,22 +66,13 @@ public final class DiveGame {
         return new Game("Dive game", seed);
     }
 
-    /** Depth 0, drawn from {@code rng}. */
-    public static Levels.Level level(RandomGenerator rng) {
-        return level(rng, LevelShape.Ranges.FULL);
-    }
-
-    /** Depth 0, drawn from {@code rng}, its size and cell side from {@code ranges}. */
-    public static Levels.Level level(RandomGenerator rng, LevelShape.Ranges ranges) {
-        return Levels.make(0, rng, ranges);
-    }
-
-    /** Depth 0's area, with the diver up and the mouse pending. */
-    public static Area area() {
+    /** Depth 0's area, with {@code diver} up and the {@code mobs} pending: all idle since 0, so in the order of their ids. */
+    static Area area(Entity diver, List<Inhabitant> mobs) {
         Area level = Levels.area(0);
         return new Area(level.name(), level.time(), level.depth(),
-                new Turn(WorldIds.DIVER, diver().controller(), 0.0),
-                List.of(new Turn(WorldIds.DIVE_MOUSE, Levels.MICROBE, 0.0)));
+                new Turn(diver.id(), diver.controller(), 0.0),
+                mobs.stream().map(Inhabitant::creature).sorted(Comparator.comparing(Entity::id))
+                        .map(mob -> new Turn(mob.id(), mob.controller(), 0.0)).toList());
     }
 
     /** The diver as {@code seed/diver.json} has it, with no position. */

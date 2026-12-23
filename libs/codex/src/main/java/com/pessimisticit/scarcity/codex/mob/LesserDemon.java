@@ -1,11 +1,10 @@
 package com.pessimisticit.scarcity.codex.mob;
 
-import com.pessimisticit.scarcity.world.model.Attributes;
 import com.pessimisticit.scarcity.world.model.BloodColor;
 import com.pessimisticit.scarcity.world.model.Body;
 import com.pessimisticit.scarcity.world.model.DamageTypes;
 import com.pessimisticit.scarcity.world.model.Protection;
-import com.pessimisticit.scarcity.world.model.mob.Species;
+import com.pessimisticit.scarcity.world.model.mob.SpeciesProfile;
 import java.util.Map;
 
 /** The lesser demon: a {@link Demon} of the {@link Demonic}. */
@@ -20,21 +19,33 @@ public final class LesserDemon extends Demon implements Demonic {
             "detail", "#5a1a4a",
             "outline", "#1c060a");
 
-    /** For Jackson, and the blank {@link #defaults()} fills. */
-    private LesserDemon() {
+    /** For Jackson and {@link SpeciesList}. */
+    LesserDemon() {
         super(PROTOTYPE, "lesser demon");
     }
 
-    /** The prototype: every lesser demon of the game is made from it. */
-    public static Species defaults() {
-        return skilled(made(new LesserDemon(), new Profile(120_000.0, 1.3, 12.0, 0.35, 26.0,
-                new Attributes(7.0, 6.5, 7.0, 6.0),
-                FIGHTER, new Body(true), BloodColor.BLACK,
-                naturalWeapon(4.2, DamageTypes.SLASHING, 0.4, 1.0)),
-                new Protection(3.0, 3.0, 3.0)),
-                Map.entry("unarmed", 7.0),
-                Map.entry("flails", 4.0),
-                Map.entry("dodging", 4.0));
+    @Override
+    protected SpeciesProfile profile() {
+        return SpeciesProfile.builder()
+                .mass(120_000.0)
+                .speed(1.3)
+                .vision(12.0)
+                .radius(0.35)
+                .hp(26.0)
+                .level(7.0)
+                .strength(6.5)
+                .dexterity(7.0)
+                .intelligence(6.0)
+                .body(new Body(true))
+                .bloodColor(BloodColor.BLACK)
+                .naturalDamage(4.2, DamageTypes.SLASHING)
+                .naturalReach(0.4)
+                .naturalStrikeTime(1.0)
+                .naturalProtection(new Protection(3.0, 3.0, 3.0))
+                .skill("unarmed", 7.0)
+                .skill("flails", 4.0)
+                .skill("dodging", 4.0)
+                .build();
     }
 
     @Override

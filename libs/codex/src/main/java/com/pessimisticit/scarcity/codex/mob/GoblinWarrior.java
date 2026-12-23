@@ -1,10 +1,9 @@
 package com.pessimisticit.scarcity.codex.mob;
 
-import com.pessimisticit.scarcity.world.model.Attributes;
 import com.pessimisticit.scarcity.world.model.BloodColor;
 import com.pessimisticit.scarcity.world.model.Body;
 import com.pessimisticit.scarcity.world.model.DamageTypes;
-import com.pessimisticit.scarcity.world.model.mob.Species;
+import com.pessimisticit.scarcity.world.model.mob.SpeciesProfile;
 import java.util.Map;
 
 /** The goblin warrior: a {@link Humanoid} of the {@link Goblinkin}. */
@@ -22,22 +21,34 @@ public final class GoblinWarrior extends Humanoid implements Goblinkin {
             "limbs", "#46382a",
             "outline", "#1c180e");
 
-    /** For Jackson, and the blank {@link #defaults()} fills. */
-    private GoblinWarrior() {
+    /** For Jackson and {@link SpeciesList}. */
+    GoblinWarrior() {
         super(PROTOTYPE, "goblin warrior");
     }
 
-    /** The prototype: every goblin warrior of the game is made from it. */
-    public static Species defaults() {
-        return skilled(made(new GoblinWarrior(), new Profile(50_000.0, 0.85, 10.0, 0.27, 14.0,
-                new Attributes(3.5, 3.5, 5.0, 3.0),
-                FIGHTER, new Body(true), BloodColor.RED,
-                naturalWeapon(1.8, DamageTypes.BLUDGEONING, 0.25, 1.0))),
-                Map.entry("unarmed", 3.0),
-                Map.entry("swords", 3.0),
-                Map.entry("spears", 2.0),
-                Map.entry("shields", 2.0),
-                Map.entry("dodging", 2.0));
+    @Override
+    protected SpeciesProfile profile() {
+        return SpeciesProfile.builder()
+                .mass(50_000.0)
+                .speed(0.85)
+                .vision(10.0)
+                .radius(0.27)
+                .hp(14.0)
+                .level(3.5)
+                .strength(3.5)
+                .dexterity(5.0)
+                .intelligence(3.0)
+                .body(new Body(true))
+                .bloodColor(BloodColor.RED)
+                .naturalDamage(1.8, DamageTypes.BLUDGEONING)
+                .naturalReach(0.25)
+                .naturalStrikeTime(1.0)
+                .skill("unarmed", 3.0)
+                .skill("swords", 3.0)
+                .skill("spears", 2.0)
+                .skill("shields", 2.0)
+                .skill("dodging", 2.0)
+                .build();
     }
 
     @Override

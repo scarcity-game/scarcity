@@ -93,6 +93,11 @@ public abstract class Equippable extends Item {
         return copy;
     }
 
+    /** Whether it can be made with a quality ({@link #withQuality}): its class has values for one to change. */
+    public boolean takesQuality() {
+        return true;
+    }
+
     /**
      * Sets, on a fresh copy, its values times {@code factors}' ({@link #withQuality}).
      *

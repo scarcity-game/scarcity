@@ -291,8 +291,8 @@ A **controller** says who decides what a resource does next:
   `AGENTS.md`, "Auth"). The test area's orbiter is played by `orbital` and
   the dive game's diver by `diver`. These are **npc services**: they
   simulate players, so they hear their turns in every area from the turn
-  feed (`websocket.md`) and post intents. The levels' mice are played by
-  `microbe`, an **intelligence service** ("Intelligence services", below). A service reports, in the
+  feed (`websocket.md`) and post intents. The levels' mobs are played by
+  the **intelligence service** their species names ("Intelligence services", below). A service reports, in the
   intent's `reported`, the `choices` it drew from and `considered`, why the others were
   infeasible (`libs/service-controller/AGENTS.md`, "A turn"); it reports no draws. A
   `user` controller is a player with a user JWT whose `sub` matches.

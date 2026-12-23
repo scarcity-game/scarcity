@@ -1,10 +1,9 @@
 package com.pessimisticit.scarcity.codex.mob;
 
-import com.pessimisticit.scarcity.world.model.Attributes;
 import com.pessimisticit.scarcity.world.model.BloodColor;
 import com.pessimisticit.scarcity.world.model.Body;
 import com.pessimisticit.scarcity.world.model.DamageTypes;
-import com.pessimisticit.scarcity.world.model.mob.Species;
+import com.pessimisticit.scarcity.world.model.mob.SpeciesProfile;
 import java.util.Map;
 
 /** The crow: a {@link Bird} of the {@link Winged}. */
@@ -19,19 +18,31 @@ public final class Crow extends Bird implements Winged {
             "detail", "#2c2c34",
             "outline", "#0e0e12");
 
-    /** For Jackson, and the blank {@link #defaults()} fills. */
-    private Crow() {
+    /** For Jackson and {@link SpeciesList}. */
+    Crow() {
         super(PROTOTYPE, "crow");
     }
 
-    /** The prototype: every crow of the game is made from it. */
-    public static Species defaults() {
-        return skilled(made(new Crow(), new Profile(500.0, 2.2, 12.0, 0.1, 2.0,
-                new Attributes(1.0, 0.8, 9.0, 2.0),
-                FIGHTER, new Body(true), BloodColor.RED,
-                naturalWeapon(0.65, DamageTypes.PIERCING, 0.15, 0.8))),
-                Map.entry("unarmed", 1.0),
-                Map.entry("dodging", 3.0));
+    @Override
+    protected SpeciesProfile profile() {
+        return SpeciesProfile.builder()
+                .mass(500.0)
+                .speed(2.2)
+                .vision(12.0)
+                .radius(0.1)
+                .hp(2.0)
+                .level(1.0)
+                .strength(0.8)
+                .dexterity(9.0)
+                .intelligence(2.0)
+                .body(new Body(true))
+                .bloodColor(BloodColor.RED)
+                .naturalDamage(0.65, DamageTypes.PIERCING)
+                .naturalReach(0.15)
+                .naturalStrikeTime(0.8)
+                .skill("unarmed", 1.0)
+                .skill("dodging", 3.0)
+                .build();
     }
 
     @Override

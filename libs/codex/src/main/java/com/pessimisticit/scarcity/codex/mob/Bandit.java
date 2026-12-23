@@ -1,10 +1,9 @@
 package com.pessimisticit.scarcity.codex.mob;
 
-import com.pessimisticit.scarcity.world.model.Attributes;
 import com.pessimisticit.scarcity.world.model.BloodColor;
 import com.pessimisticit.scarcity.world.model.Body;
 import com.pessimisticit.scarcity.world.model.DamageTypes;
-import com.pessimisticit.scarcity.world.model.mob.Species;
+import com.pessimisticit.scarcity.world.model.mob.SpeciesProfile;
 import java.util.Map;
 
 /** The bandit: a {@link Humanoid} of the {@link Outlaws}. */
@@ -22,22 +21,34 @@ public final class Bandit extends Humanoid implements Outlaws {
             "limbs", "#3e3428",
             "outline", "#16120c");
 
-    /** For Jackson, and the blank {@link #defaults()} fills. */
-    private Bandit() {
+    /** For Jackson and {@link SpeciesList}. */
+    Bandit() {
         super(PROTOTYPE, "bandit");
     }
 
-    /** The prototype: every bandit of the game is made from it. */
-    public static Species defaults() {
-        return skilled(made(new Bandit(), new Profile(75_000.0, 0.95, 10.0, 0.28, 15.0,
-                new Attributes(4.0, 4.5, 5.0, 3.0),
-                FIGHTER, new Body(true), BloodColor.RED,
-                naturalWeapon(1.8, DamageTypes.BLUDGEONING, 0.25, 1.0))),
-                Map.entry("unarmed", 3.0),
-                Map.entry("swords", 4.0),
-                Map.entry("shields", 3.0),
-                Map.entry("armour", 1.0),
-                Map.entry("dodging", 2.0));
+    @Override
+    protected SpeciesProfile profile() {
+        return SpeciesProfile.builder()
+                .mass(75_000.0)
+                .speed(0.95)
+                .vision(10.0)
+                .radius(0.28)
+                .hp(15.0)
+                .level(4.0)
+                .strength(4.5)
+                .dexterity(5.0)
+                .intelligence(3.0)
+                .body(new Body(true))
+                .bloodColor(BloodColor.RED)
+                .naturalDamage(1.8, DamageTypes.BLUDGEONING)
+                .naturalReach(0.25)
+                .naturalStrikeTime(1.0)
+                .skill("unarmed", 3.0)
+                .skill("swords", 4.0)
+                .skill("shields", 3.0)
+                .skill("armour", 1.0)
+                .skill("dodging", 2.0)
+                .build();
     }
 
     @Override

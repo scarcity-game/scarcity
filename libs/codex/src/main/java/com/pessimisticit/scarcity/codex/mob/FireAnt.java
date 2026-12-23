@@ -1,11 +1,10 @@
 package com.pessimisticit.scarcity.codex.mob;
 
-import com.pessimisticit.scarcity.world.model.Attributes;
 import com.pessimisticit.scarcity.world.model.BloodColor;
 import com.pessimisticit.scarcity.world.model.Body;
 import com.pessimisticit.scarcity.world.model.DamageTypes;
 import com.pessimisticit.scarcity.world.model.Protection;
-import com.pessimisticit.scarcity.world.model.mob.Species;
+import com.pessimisticit.scarcity.world.model.mob.SpeciesProfile;
 import java.util.Map;
 
 /** The fire ant: an {@link Ant} of the {@link Swarm}. */
@@ -20,20 +19,32 @@ public final class FireAnt extends Ant implements Swarm {
             "detail", "#6a2418",
             "outline", "#1c0a06");
 
-    /** For Jackson, and the blank {@link #defaults()} fills. */
-    private FireAnt() {
+    /** For Jackson and {@link SpeciesList}. */
+    FireAnt() {
         super(PROTOTYPE, "fire ant");
     }
 
-    /** The prototype: every fire ant of the game is made from it. */
-    public static Species defaults() {
-        return skilled(made(new FireAnt(), new Profile(80.0, 1.4, 8.0, 0.06, 2.0,
-                new Attributes(0.8, 0.6, 7.0, 1.0),
-                FIGHTER, new Body(false), BloodColor.YELLOW,
-                naturalWeapon(0.7, new DamageTypes(0.2, 0.8, 0.0), 0.08, 0.7)),
-                new Protection(0.6, 0.4, 0.2)),
-                Map.entry("unarmed", 1.5),
-                Map.entry("dodging", 2.0));
+    @Override
+    protected SpeciesProfile profile() {
+        return SpeciesProfile.builder()
+                .mass(80.0)
+                .speed(1.4)
+                .vision(8.0)
+                .radius(0.06)
+                .hp(2.0)
+                .level(0.8)
+                .strength(0.6)
+                .dexterity(7.0)
+                .intelligence(1.0)
+                .body(new Body(false))
+                .bloodColor(BloodColor.YELLOW)
+                .naturalDamage(0.7, new DamageTypes(0.2, 0.8, 0.0))
+                .naturalReach(0.08)
+                .naturalStrikeTime(0.7)
+                .naturalProtection(new Protection(0.6, 0.4, 0.2))
+                .skill("unarmed", 1.5)
+                .skill("dodging", 2.0)
+                .build();
     }
 
     @Override

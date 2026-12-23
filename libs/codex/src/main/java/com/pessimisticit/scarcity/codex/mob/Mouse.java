@@ -1,11 +1,9 @@
 package com.pessimisticit.scarcity.codex.mob;
 
-import com.pessimisticit.scarcity.world.model.Attributes;
 import com.pessimisticit.scarcity.world.model.BloodColor;
 import com.pessimisticit.scarcity.world.model.Body;
 import com.pessimisticit.scarcity.world.model.DamageTypes;
-import com.pessimisticit.scarcity.world.model.mob.Species;
-import java.util.List;
+import com.pessimisticit.scarcity.world.model.mob.SpeciesProfile;
 import java.util.Map;
 
 /** The mouse: a {@link Rodent} of the {@link Vermin}. */
@@ -20,18 +18,31 @@ public final class Mouse extends Rodent implements Vermin {
             "detail", "#cbbfae",
             "outline", "#2a221b");
 
-    /** For Jackson, and the blank {@link #defaults()} fills. */
-    private Mouse() {
+    /** For Jackson and {@link SpeciesList}. */
+    Mouse() {
         super(PROTOTYPE, "mouse");
     }
 
-    /** The prototype: every mouse of the game is made from it. */
-    public static Species defaults() {
-        return skilled(made(new Mouse(), new Profile(20.0, 0.5, 10.0, 0.04, 3.0,
-                new Attributes(1.0, 0.5, 4.0, 1.0),
-                List.of(), new Body(true), BloodColor.RED,
-                naturalWeapon(0.45, DamageTypes.PIERCING, 0.05, 0.9))),
-                Map.entry("dodging", 2.0));
+    @Override
+    protected SpeciesProfile profile() {
+        return SpeciesProfile.builder()
+                .mass(20.0)
+                .speed(0.5)
+                .vision(10.0)
+                .radius(0.04)
+                .hp(3.0)
+                .level(1.0)
+                .strength(0.5)
+                .dexterity(4.0)
+                .intelligence(1.0)
+                .actions("step", "wait")
+                .body(new Body(true))
+                .bloodColor(BloodColor.RED)
+                .naturalDamage(0.45, DamageTypes.PIERCING)
+                .naturalReach(0.05)
+                .naturalStrikeTime(0.9)
+                .skill("dodging", 2.0)
+                .build();
     }
 
     @Override

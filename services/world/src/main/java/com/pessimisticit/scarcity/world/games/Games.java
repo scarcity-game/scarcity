@@ -92,10 +92,12 @@ public class Games {
         tx.executeWithoutResult(_ -> {
             resourceStore.create(dive.game(), null);
             resourceStore.create(dive.area(), gameId);
-            List<Resource> children = new ArrayList<>(List.of(dive.stairsUp(), dive.stairsDown(), dive.diver(), dive.mouse()));
+            List<Resource> children = new ArrayList<>(List.of(dive.stairsUp(), dive.stairsDown(), dive.diver()));
+            dive.mobs().forEach(mob -> children.add(mob.creature()));
             children.addAll(dive.walls());
             children.addAll(dive.level().cells());
             resourceStore.applyChildren(areaId, children, List.of(), null);
+            dive.mobs().forEach(mob -> mob.storeItems(resourceStore));
             levelMaker.begin(areaId, dive.level());
             areaAdvance.refreshQueue(areaId);
             areaAdvance.announce(areaId);
