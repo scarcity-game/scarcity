@@ -20,6 +20,8 @@ import org.junit.jupiter.api.Test;
 class CellEditTest {
 
     private final Random rng = new Random(11);
+    /** One for every advance, as in world: a new one each time would make the same ids again. */
+    private final ScriptedRandom advanceRng = new ScriptedRandom();
     private final List<Cell> strip = strip();
     private final Store store = store();
 
@@ -46,7 +48,7 @@ class CellEditTest {
 
     private AdvanceResult run(String type, String cell) {
         return store.advance(Room.intent(new ActionSpec(type, Room.object("{\"cell\":\"" + cell + "\"}"))),
-                new ScriptedRandom());
+                advanceRng);
     }
 
     @Test

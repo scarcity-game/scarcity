@@ -169,9 +169,6 @@ final class AreaRun implements AreaView {
                     + ", not in " + parent);
         }
         String id = state.id() != null ? state.id() : Ids.newId(ResourceKind.ENTITY, rng);
-        while (state.id() == null && taken(id)) {
-            id = Ids.newId(ResourceKind.ENTITY, rng);
-        }
         if (taken(id)) {
             throw new IllegalArgumentException("entity: " + id + " is already in " + areaId);
         }
