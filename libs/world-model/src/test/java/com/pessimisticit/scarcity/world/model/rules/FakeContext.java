@@ -36,6 +36,9 @@ public final class FakeContext implements EffectContext {
     public final List<String> destroyed;
     public final List<String> created;
     public final List<Departure> departures = new ArrayList<>();
+    public final List<Death> deaths = new ArrayList<>();
+    /** Whose action set the effect off; null: nobody's that is here. */
+    public String source;
     public final SortedMap<String, Item> items = new TreeMap<>();
     public final Map<String, List<String>> held = new HashMap<>();
     public Record result;
@@ -124,6 +127,16 @@ public final class FakeContext implements EffectContext {
         peekItem(id);
         items.remove(id);
         held.values().forEach(heldItems -> heldItems.remove(id));
+    }
+
+    @Override
+    public String source() {
+        return source;
+    }
+
+    @Override
+    public void died(Death death) {
+        deaths.add(death);
     }
 
     @Override

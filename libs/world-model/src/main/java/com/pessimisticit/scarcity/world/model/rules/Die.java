@@ -12,7 +12,8 @@ import com.pessimisticit.scarcity.world.model.Factions;
  * taken from it and {@code settle}d, unequipped, after this effect; then it is destroyed, an action it has in
  * progress cancelled, and if it had a body it leaves a {@link Corpse} at its position, whose first
  * wait is drawn and whose {@code age} is started ({@link Age#start}). A target with attributes also triggers
- * {@code experience} for its death, after its corpse. A target that is gone is skipped.
+ * {@code experience} for its death, after its corpse. The creature whose action killed it, if it is another and still
+ * there, counts one more of its {@code kills}, and the death is reported ({@link Death}). A target that is gone is skipped.
  */
 public final class Die implements Effect<Die.Params> {
 
@@ -70,6 +71,7 @@ public final class Die implements Effect<Die.Params> {
         Entity dead = ctx.peek(id);
         drop.dropAll(ctx, id, ctx.itemsIn(id));
         ctx.destroy(id);
+        creditKill(dead, ctx);
         if (dead.attributes() != null) {
             ctx.trigger(experience.call(new Experience.Params(id, Factions.side(dead), dead.attributes().characterLevel())));
         }
@@ -80,5 +82,18 @@ public final class Die implements Effect<Die.Params> {
         String corpse = ctx.create(ctx.areaId(), Corpse.of(creature));
         Double wait = Ageing.of(Corpse.FRESH).map(ageing -> Age.start(ctx, corpse, ageing)).orElse(null);
         ctx.result(new Result(corpse, wait));
+    }
+
+    /** Counts {@code dead} among the kills of the creature whose action it was, and reports the death. */
+    private static void creditKill(Entity dead, EffectContext ctx) {
+        String source = ctx.source();
+        if (source == null || !ctx.exists(source)) {
+            ctx.died(new Death(dead, null, ctx.time()));
+            return;
+        }
+        if (ctx.peek(source) instanceof Creature) {
+            ctx.update(source, killer -> ((Creature) killer).withKill());
+        }
+        ctx.died(new Death(dead, ctx.peek(source), ctx.time()));
     }
 }

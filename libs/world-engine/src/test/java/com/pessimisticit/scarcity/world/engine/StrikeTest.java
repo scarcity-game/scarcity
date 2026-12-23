@@ -385,4 +385,16 @@ class StrikeTest {
         assertThat(evasion.get("encumbrance").asDouble())
                 .isEqualTo(1 + Math.log1p(kilograms / 1.0 / factor(10.0) / MeleeAttack.ENCUMBRANCE_K), within(1e-12));
     }
+
+    @Test
+    void aKillIsReportedWithItsKillerWhichCountsIt() {
+        // hit z 3, damage z 0: the mean, more than the target's 1 hp; the corpse's wait z 0.
+        AdvanceResult result = strike(striker(), target(0.5, 1.0), new ScriptedRandom().normal(3.0, 0.0, 0.0));
+        assertThat(result.deaths()).singleElement().satisfies(death -> {
+            assertThat(death.dead().id()).isEqualTo(TARGET);
+            assertThat(death.killer().id()).isEqualTo(STRIKER);
+            assertThat(death.time()).isZero();
+        });
+        assertThat(((Creature) result.write(STRIKER).orElseThrow().resource()).kills()).isEqualTo(1);
+    }
 }

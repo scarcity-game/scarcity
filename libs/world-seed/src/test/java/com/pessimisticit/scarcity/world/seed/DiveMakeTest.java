@@ -17,31 +17,31 @@ class DiveMakeTest {
     private static final LevelShape.Ranges SMALL = new LevelShape.Ranges(20.0, 30.0, 15.0, 22.0, 1.0, 1.3);
     private static final Owner OWNER = new Owner("0b5c8a5e-3f0e-4c4e-9a0a-8f1f6f1f2f3f", "alice");
 
-    private static DiveGame.Dive make(long seed) {
+    private static Expedition make(long seed) {
         SplittableRandom rng = new SplittableRandom(seed);
         return DiveGame.make(OWNER, Levels.make(0, rng, SMALL, SpawnTable.of(SpawnTable.DUNGEON)), rng, "abc123");
     }
 
     @Test
     void theUserOwnsItAndTheDiverIsUpForTheDiverService() {
-        DiveGame.Dive dive = make(1);
+        Expedition dive = make(1);
         assertThat(dive.game().owner()).isEqualTo(OWNER);
         assertThat(dive.game().seed().build()).isEqualTo("abc123");
         assertThat(dive.area().depth()).isZero();
-        assertThat(dive.area().activeEntity().entity()).isEqualTo(dive.diver().id());
-        assertThat(dive.diver().controller()).isEqualTo(new Controller.Service("diver"));
+        assertThat(dive.area().activeEntity().entity()).isEqualTo(dive.traveller().creature().id());
+        assertThat(dive.traveller().creature().controller()).isEqualTo(new Controller.Service("diver"));
         assertThat(dive.area().pending()).extracting(turn -> turn.entity()).isSorted()
                 .containsExactlyInAnyOrderElementsOf(dive.mobs().stream().map(mob -> mob.creature().id()).toList()).isNotEmpty();
-        assertThat(dive.diver().position()).isEqualTo(dive.level().up());
+        assertThat(dive.traveller().creature().position()).isEqualTo(dive.level().up());
     }
 
     @Test
     void everyIdIsNewAndNoneIsTheSeededDiveGames() {
-        DiveGame.Dive dive1 = make(1);
-        DiveGame.Dive dive2 = make(2);
+        Expedition dive1 = make(1);
+        Expedition dive2 = make(2);
         assertThat(dive1.game().id()).startsWith("game:").isNotEqualTo(dive2.game().id()).isNotEqualTo(WorldIds.DIVE_GAME);
         assertThat(dive1.area().id()).startsWith("area:").isNotEqualTo(dive2.area().id()).isNotEqualTo(WorldIds.DIVE_AREA);
-        List<String> ids = Stream.of(Stream.of(dive1.stairsUp(), dive1.stairsDown(), dive1.diver()),
+        List<String> ids = Stream.of(Stream.of(dive1.stairsUp(), dive1.stairsDown(), dive1.traveller().creature()),
                 dive1.mobs().stream().map(Inhabitant::creature), dive1.walls().stream())
                 .flatMap(entities -> entities).map(Entity::id).toList();
         assertThat(ids).doesNotHaveDuplicates().allMatch(id -> id.startsWith("entity:"))

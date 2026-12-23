@@ -21,12 +21,14 @@ public class Intents {
 
     private final AreaAdvance areaAdvance;
     private final Crossing crossing;
+    private final GameEnd gameEnd;
     private final TransactionTemplate tx;
     private final Spans spans;
 
-    Intents(AreaAdvance areaAdvance, Crossing crossing, TransactionTemplate tx, Spans spans) {
+    Intents(AreaAdvance areaAdvance, Crossing crossing, GameEnd gameEnd, TransactionTemplate tx, Spans spans) {
         this.areaAdvance = areaAdvance;
         this.crossing = crossing;
+        this.gameEnd = gameEnd;
         this.tx = tx;
         this.spans = spans;
     }
@@ -46,6 +48,7 @@ public class Intents {
             spanCommit();
             AreaAdvance.Run run = areaAdvance.run(caller, request);
             spans.in("world.crossing", () -> crossing.carry(run.areaId(), run.result()));
+            gameEnd.after(run.areaId(), run.result());
             return run.advanced();
         }));
     }

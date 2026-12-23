@@ -41,6 +41,7 @@ public final class Game extends Resource {
     private GameStatus status;
     private Instant statusAt;
     private ClosedBecause closedBecause;
+    private GameResult result;
     private Owner owner;
     @JsonIgnore
     private boolean remade;
@@ -129,6 +130,11 @@ public final class Game extends Resource {
         return closedBecause;
     }
 
+    /** How it went, on a game its character's death ended; null on any other. */
+    public GameResult result() {
+        return result;
+    }
+
     /** The user who made it; null when a seeder or a service did. */
     public Owner owner() {
         return owner;
@@ -162,6 +168,18 @@ public final class Game extends Resource {
             throw new IllegalStateException(id() + " is already " + status.name().toLowerCase(Locale.ROOT));
         }
         return withStatus(GameStatus.CLOSED, Check.required(because, "closedBecause"), at);
+    }
+
+    /**
+     * The game closed at {@code at} because its characters have died, the last with {@code howItWent}.
+     *
+     * @throws IllegalStateException if it is already closed or archived
+     */
+    public Game died(GameResult howItWent, Instant at) {
+        Game copy = closed(ClosedBecause.DIED, at).copy();
+        copy.result = Check.required(howItWent, "result");
+        copy.validate();
+        return copy;
     }
 
     /**
@@ -210,15 +228,23 @@ public final class Game extends Resource {
         materialPatterns = materialPatterns == null ? Map.of() : ordered(materialPatterns);
         factions = factions == null ? Map.of() : Factions.checked(factions);
         status = status == null ? GameStatus.OPEN : status;
+        checkEnding();
+        if (!MaterialPatterns.valid(materialPatterns)) {
+            materialPatterns = seed != null ? MaterialPatterns.draw(seed.value()).patterns()
+                    : Materials.fallbackPatterns();
+            remade = true;
+        }
+    }
+
+    /** Why it was closed is said when it is, and how it went only when a death closed it. */
+    private void checkEnding() {
         if (status.playable() != (closedBecause == null)) {
             throw new IllegalArgumentException("closedBecause: " + (closedBecause == null
                     ? "required on a " + status.name().toLowerCase(Locale.ROOT) + " game"
                     : "only on a closed or archived game"));
         }
-        if (!MaterialPatterns.valid(materialPatterns)) {
-            materialPatterns = seed != null ? MaterialPatterns.draw(seed.value()).patterns()
-                    : Materials.fallbackPatterns();
-            remade = true;
+        if (result != null && closedBecause != ClosedBecause.DIED) {
+            throw new IllegalArgumentException("result: only on a game that a death ended");
         }
     }
 

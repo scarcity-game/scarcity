@@ -18,6 +18,16 @@ idle), interest management and fog of war, deltas in patches, Redis Streams
 for fan-out, area leases across `world` instances, and services that control NPCs at different levels of intelligence through
 the same intents API.
 
+## 2026-12-23: the descent, and a death that ends the game (#1508)
+- **What.** The `descent` profile: the user's character goes down generated levels, with its gear (#709), until it
+  dies. The advance that kills a game's last character closes the game (`died`) with a `result`: how deep, how long,
+  what level, how many kills, killed by what.
+- **Any game with a character in it**, not a flag on the profile: permadeath is a rule of the game, so an arena's
+  character ends its arena too.
+- **The kills are counted, not read from the log.** The area logs are pruned after some hours and a descent may take
+  days, so `die` counts them on the killer, a mob's as a player's. Whose kill it is is whose action set it off.
+- **The engine reports deaths** as it reports departures; world decides what one means for the game.
+
 ## 2026-12-23: creatures regain hp all the time, and a blow holds it back (#1503)
 - **What.** Every creature regains a share of its max hp each game second, from its race or species, raised by its
   strength and dexterity on the `Soft` curve; level counts through max hp. A blow holds it back, fading with e^(−t / 20 s),

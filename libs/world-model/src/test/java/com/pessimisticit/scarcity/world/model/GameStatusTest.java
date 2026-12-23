@@ -136,4 +136,16 @@ class GameStatusTest {
         assertThat(WorldJson.fromJson(WorldJson.toTree(owned.withVersion(1)), Game.class).owner()).isEqualTo(alice);
         assertThatThrownBy(() -> new Owner(alice.sub(), " ")).hasMessageContaining("owner.username");
     }
+
+    @Test
+    void aDeathClosesTheGameWithHowItWentAndArchivingKeepsIt() {
+        GameResult result = GameResult.of(new Player("human", "alice"), null, 3, 1234.5);
+        Game over = game().died(result, NOW);
+        assertThat(over.status()).isEqualTo(GameStatus.CLOSED);
+        assertThat(over.closedBecause()).isEqualTo(ClosedBecause.DIED);
+        assertThat(over.playable()).isFalse();
+        assertThat(WorldJson.fromJson(WorldJson.toJson(over.withVersion(1)), Game.class).result()).isEqualTo(result);
+        assertThat(over.archived(NOW).result()).isEqualTo(result);
+        assertThatThrownBy(() -> over.died(result, NOW)).isInstanceOf(IllegalStateException.class);
+    }
 }

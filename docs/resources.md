@@ -69,6 +69,7 @@ clients never make values up. Units are SI: lengths in **metres**, mass in
 | `regeneration` | optional, > 0, on a creature: the share of its `maxHp` it regains each game second ("Regeneration"), from its race or species; absent: 0.002 (`Progression.REGENERATION`). Not varied |
 | `regenerationWhenStruck` | optional, 0 to 1, on a creature: the share of its regeneration a blow can't hold back, from its species; absent: 0.1 (`Progression.REGENERATION_WHEN_STRUCK`). Not varied |
 | `healing` | on a hurt creature, `{at, suppression}`: its `hp` is as of game time `at`, when the share `suppression` (0 to 1) of its regeneration was held back by the last blow. Absent when it is whole |
+| `kills` | optional whole number, on a creature: how many its own actions have killed (`die`); absent: none |
 | `skillPoints` | optional whole number >= 0: unspent skill points, +2 at each new character level (`Progression.SKILL_POINTS_PER_LEVEL`), spent on skills by `train` ("Skills"). Absent until the first level gained |
 | `skills` | optional map, skill name to level (a float >= 0), present only once a skill is discovered ("Skills"); absent (an empty map in Java) when none is. In the order they were found |
 | `aptitudes` | optional map, skill name to the levels one spent skill point buys in it (a float > 0); a skill not in it rises at 1.0 ("Skills"). A character's are its class's times its race's modifiers ("Characters"); absent on a mob |
@@ -434,6 +435,7 @@ with a weight above 0, the same weights in the same order as without bedrock (it
 | `status` | `open`, `idle`, `closed` or `archived` ("Game status", below); a new game is `open` |
 | `statusAt` | the wall time (ISO 8601, UTC) the status was set; absent: `open` since the game was made |
 | `closedBecause` | a `closed` or `archived` game only: `abandoned`, `won`, `died` or `idle` |
+| `result` | on a game its character's death closed (`closedBecause: died`): how it went, `{"character", "race", "characterClass", "background", "depth", "level", "kills", "killedBy": {"prototype", "name"}, "time"}`. `depth` is the deepest area it reached (0 the first), `level` its level (a float), `kills` its own, `time` the game time it died at; `killedBy` is absent when nothing did or that was gone. It stays when the game is archived |
 | `owner` | the user who made the game (`POST /games`, below; #572): `{"sub", "username"}`, from their token then (a list names the owner without asking auth); absent on a game a seeder or a service made |
 
 ```json
@@ -479,6 +481,11 @@ A game's `status` (#503, part of #500) says whether it can be played:
   deleted from world's turn outbox, and the turn feed doesn't list them
   (`websocket.md`), so no controller is given a turn in it again. An intent
   that read the game playable commits before the game closes.
+- **Its last character dies** (#1508): the advance that killed it closes the
+  game in the same transaction, `closedBecause: died`, with its `result`, and
+  deletes its turns. Any game with a `player` in it, so an arena too; one
+  whose only traveller is an `npc` (a dive) isn't closed by a death. Nothing
+  is revived.
 - A game's status changes are not published over `LISTEN/NOTIFY` (a game is
   in no area); a client reads the game again.
 - **Its owner abandons it** (#572): `POST /api/world/games/<game id>/abandon`
@@ -519,9 +526,18 @@ options may be, so a client doesn't hard-code them:
   "maxDensPerMob": 4,
   "character": {"races": ["human"], "characterClasses": ["fighter"], "backgrounds": ["adventurer"],
                 "defaultChoice": {"race": "human", "characterClass": "fighter", "background": "adventurer"}}}},
+  {"name": "descent", "options": {"character": {"…": "as the arena's"}}},
   {"name": "dive", "options": {}},
   {"name": "orbiter", "options": {}}]}
 ```
+
+**A descent** (#1508; `libs/world-seed` `DescentGame.make`) is the default game:
+one player, permadeath. Depth 0 is generated as a dive's is, and the caller's
+**character** ("Characters"), of the race, class and background
+`options.character` names (absent: the default; an unknown one is a **400**), is
+up on its stairs up, wearing its kit. It takes the stairs down with what it
+carries, to areas made as it reaches them, until it dies, which closes the game
+with its `result` ("Game status").
 
 **A dive** (#504; `libs/world-seed` `DiveGame.make`) is a dive game of the
 caller's own, made as the seeded one is but with new ids: depth 0 generated as
