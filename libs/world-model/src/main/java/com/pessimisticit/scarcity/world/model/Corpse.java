@@ -58,10 +58,16 @@ public final class Corpse extends Fixed implements Ageable {
         return bones;
     }
 
-    /** The appearance of the creature this was, which a client draws its remains from; null when it has none. */
+    /**
+     * The appearance of the creature this was, which a client draws its remains from; null when it has none. A
+     * character's is its race's, which has an appearance and no prototype.
+     */
     @Override
     public Appearance appearance() {
-        return of == null ? null : Prototypes.get(of).appearance();
+        if (of == null) {
+            return null;
+        }
+        return Appearances.of(of).orElseGet(() -> Prototypes.get(of).appearance());
     }
 
     @Override
