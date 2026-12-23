@@ -3,10 +3,15 @@ package com.pessimisticit.scarcity.world.model.character;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.pessimisticit.scarcity.world.model.Appearances;
 import com.pessimisticit.scarcity.world.model.AttributeGains;
 import com.pessimisticit.scarcity.world.model.Content;
+import com.pessimisticit.scarcity.world.model.Corpse;
+import com.pessimisticit.scarcity.world.model.Creature;
 import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.Player;
+import com.pessimisticit.scarcity.world.model.Position;
+import com.pessimisticit.scarcity.world.model.WorldJson;
 import java.util.List;
 import java.util.SplittableRandom;
 import org.junit.jupiter.api.Test;
@@ -87,5 +92,15 @@ class CharactersTest {
         Race human = content.races().getFirst();
         assertThatThrownBy(() -> new Characters(List.of(human, human), content.characterClasses(), content.backgrounds()))
                 .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("listed twice");
+    }
+
+    @Test
+    void aDeadCharacterLeavesACorpseThatIsDrawnAsItsRace() {
+        Characters characters = Characters.standard();
+        Player player = characters.make(characters.defaultChoice(), "alice", new SplittableRandom(1)).player();
+        Corpse corpse = Corpse.of((Creature) player.<Player>withPosition(new Position(1.0, 1.0)));
+        assertThat(corpse.name()).isEqualTo("alice corpse");
+        assertThat(corpse.appearance()).isEqualTo(Appearances.of("human").orElseThrow());
+        assertThat(WorldJson.toJson(corpse)).contains("\"of\":\"human\"");
     }
 }
