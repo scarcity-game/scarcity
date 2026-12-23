@@ -239,7 +239,7 @@ items), and wears one by marking it `equipped`; slots belong to its category (`d
   nothing is logged as a draw. Mobs' kits draw a bernoulli and a mass per piece in `spawn-make` (unlogged), after
   the attributes: **a den's draws change order and number** from this change on, so a game made before it
   doesn't replay the same. The arena's rack draws its masses and ids after everything else it draws.
-- **Deferred:** crossing areas with items (#709; `traverse` is refused while carrying), encumbrance (#710),
+- **Deferred:** crossing areas with items (done in #709: they keep their ids, as the traveller does), encumbrance (#710),
   weapons and armour in combat (#711), and drawing gear on sprites (#512).
 
 ## 2026-12-06: only a strike's hit and damage draws are logged (#515)

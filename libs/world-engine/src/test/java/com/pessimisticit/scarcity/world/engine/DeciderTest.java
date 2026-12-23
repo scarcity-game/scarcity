@@ -109,7 +109,7 @@ class DeciderTest {
 
     @Test
     void aWarmUpWhoseMobsAreAllDecidedIsOneAdvance() {
-        Entity placeholder = Arrive.placeholder(Room.orbiter().withId(ORBITER), new Position(5.0, 4.0), 3.0);
+        Entity placeholder = Arrive.placeholder(Room.orbiter().withId(ORBITER), List.of(), new Position(5.0, 4.0), 3.0);
         Store store = new Store(Room.area(0.0)).put(PLACEHOLDER, placeholder).put(RAT, mouse());
         Scripted decider = new Scripted(turn -> waitFor(2.0));
 

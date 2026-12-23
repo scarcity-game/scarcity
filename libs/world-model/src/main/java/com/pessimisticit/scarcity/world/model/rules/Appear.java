@@ -7,7 +7,7 @@ import com.pessimisticit.scarcity.world.model.Position;
 
 /**
  * {@code appear}: replaces {@code placeholder} by the entity it holds, at the
- * placeholder's position and with the entity's own id.
+ * placeholder's position and with the entity's own id, carrying the items it left with, their ids kept too.
  */
 public final class Appear implements Effect<Appear.Params> {
 
@@ -46,6 +46,7 @@ public final class Appear implements Effect<Appear.Params> {
         Placeholder placeholder = (Placeholder) ctx.peek(params.placeholder());
         ctx.destroy(params.placeholder());
         String id = ctx.create(ctx.areaId(), placeholder.entity().withPosition(placeholder.position()));
+        placeholder.items().forEach(item -> ctx.createItem(id, item));
         ctx.result(new Result(id, placeholder.position()));
     }
 }

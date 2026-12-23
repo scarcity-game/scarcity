@@ -2,6 +2,8 @@ package com.pessimisticit.scarcity.world.model.rules;
 
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Ids;
+import com.pessimisticit.scarcity.world.model.Item;
+import java.util.List;
 import java.util.Objects;
 
 /**
@@ -10,6 +12,7 @@ import java.util.Objects;
  * it to the other area in the same transaction.
  *
  * @param entity the traveller as it left, idle
+ * @param items what it carries, with their ids, equipped as they were
  * @param fromStairs the stairs it took, in the area it left
  * @param toStairs the paired stairs it arrives at; for a level that doesn't
  *     exist yet, the id those stairs are made with
@@ -17,10 +20,12 @@ import java.util.Objects;
  *     for a level that doesn't exist yet, the id it is made with
  * @param made whether the level below is made for this crossing
  */
-public record Departure(Entity entity, String fromStairs, String toStairs, String toArea, boolean made) {
+public record Departure(Entity entity, List<Item> items, String fromStairs, String toStairs, String toArea,
+        boolean made) {
 
     public Departure {
         Objects.requireNonNull(entity, "entity");
+        items = List.copyOf(items);
         Ids.require("entity", fromStairs);
         Ids.require("entity", toStairs);
         Ids.require("area", toArea);

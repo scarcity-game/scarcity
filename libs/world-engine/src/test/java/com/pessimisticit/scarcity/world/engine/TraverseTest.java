@@ -7,6 +7,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.pessimisticit.scarcity.world.model.ActionSpec;
 import com.pessimisticit.scarcity.world.model.Entity;
+import com.pessimisticit.scarcity.world.model.Item;
+import com.pessimisticit.scarcity.world.model.ItemPrototypes;
 import com.pessimisticit.scarcity.world.model.Placeholder;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Stairs;
@@ -21,6 +23,9 @@ class TraverseTest {
     private static final String STAIRS = "entity:00000000-0000-4000-8000-0000000000a1";
     private static final String PAIR = "entity:00000000-0000-4000-8000-0000000000a2";
     private static final String PAIR_AREA = "area:00000000-0000-4000-8000-0000000000a2";
+
+    private static final String DAGGER = "item:00000000-0000-4000-8000-0000000000c1";
+    private static final String CAP = "item:00000000-0000-4000-8000-0000000000c2";
 
     private static ActionSpec traverse(String stairs) {
         return new ActionSpec("traverse", Room.object("{\"stairs\":\"" + stairs + "\"}"));
@@ -82,9 +87,27 @@ class TraverseTest {
         assertThat(d.toStairs()).isEqualTo(PAIR);
     }
 
+    @Test
+    void whatTheTravellerCarriesArrivesWithItsIdWornAsItWas() {
+        Store store = store(Stairs.down("stairs"), new Position(8.5, 4.0));
+        store.putItem(ORBITER, DAGGER, ItemPrototypes.get("dagger").withEquipped(true))
+                .putItem(ORBITER, CAP, ItemPrototypes.get("leather-cap"));
+        Departure left = store.advance(Room.intent(traverse(STAIRS)), new ScriptedRandom()).departures().getFirst();
+        assertThat(store.items()).as("nothing stays behind").isEmpty();
+        assertThat(left.items()).extracting(Item::id).containsExactly(DAGGER, CAP);
+
+        Entity placeholder = Arrive.placeholder(left.entity(), left.items(), new Position(5.0, 4.0), 3.0);
+        Store below = new Store(Room.area(0.0)).put("entity:00000000-0000-4000-8000-0000000000b1", placeholder);
+        below.warmUp(3.0, new ScriptedRandom());
+        assertThat(below.itemsIn(ORBITER)).containsOnlyKeys(DAGGER, CAP);
+        assertThat(below.items().get(DAGGER).equipped()).isTrue();
+        assertThat(below.items().get(CAP).equipped()).isFalse();
+        assertThat(below.items().get(DAGGER).version()).as("its version continues").isEqualTo(2);
+    }
+
     private static Store arriving(double areaTime, double duration) {
         Entity traveller = Room.orbiter().withId(ORBITER);
-        Entity placeholder = Arrive.placeholder(traveller, new Position(5.0, 4.0), duration);
+        Entity placeholder = Arrive.placeholder(traveller, List.of(), new Position(5.0, 4.0), duration);
         return new Store(Room.area(areaTime)).put("entity:00000000-0000-4000-8000-0000000000b1", placeholder);
     }
 

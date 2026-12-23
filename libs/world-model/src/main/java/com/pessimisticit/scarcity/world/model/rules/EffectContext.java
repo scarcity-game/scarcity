@@ -40,7 +40,10 @@ public interface EffectContext extends AreaView {
     /** Destroys an entity; an action it has in progress is cancelled and never ends. */
     void destroy(String id);
 
-    /** Makes {@code item} (no id yet) a child of {@code parentId}, an entity here; returns its new id. */
+    /**
+     * Makes {@code item} a child of {@code parentId}, an entity here; returns its id: its own if it has one (it
+     * arrives with its holder), else a new one.
+     */
     String createItem(String parentId, Item item);
 
     /** Replaces the item's state; it will be written. */

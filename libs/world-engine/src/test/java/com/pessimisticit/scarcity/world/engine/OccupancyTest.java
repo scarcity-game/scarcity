@@ -71,7 +71,7 @@ class OccupancyTest {
 
     @Test
     void anArrivalGivesTheMobsTurnsUntilItEnds() {
-        Entity placeholder = Arrive.placeholder(Room.orbiter().withId(ORBITER), new Position(5.0, 4.0), 3.0);
+        Entity placeholder = Arrive.placeholder(Room.orbiter().withId(ORBITER), List.of(), new Position(5.0, 4.0), 3.0);
         Store store = new Store(Room.area(0.0)).put(PLACEHOLDER, placeholder).put(RAT, mouse(null));
 
         AdvanceResult warm = store.warmUp(3.0, new ScriptedRandom()).orElseThrow();

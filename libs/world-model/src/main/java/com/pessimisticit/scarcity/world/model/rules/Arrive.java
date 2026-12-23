@@ -5,6 +5,7 @@ import com.pessimisticit.scarcity.world.model.ActionSpec;
 import com.pessimisticit.scarcity.world.model.Behaviour;
 import com.pessimisticit.scarcity.world.model.Check;
 import com.pessimisticit.scarcity.world.model.Entity;
+import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.Placeholder;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Timing;
@@ -43,10 +44,10 @@ public final class Arrive implements Action<Arrive.Params> {
         return Math.min(WARM_UP, gameTime - areaTime);
     }
 
-    /** The placeholder of {@code traveller} at {@code at}, arriving after {@code duration}; it starts when the area next advances. */
-    public static Entity placeholder(Entity traveller, Position at, double duration) {
+    /** The placeholder of {@code traveller}, carrying {@code items}, at {@code at}, arriving after {@code duration}; it starts when the area next advances. */
+    public static Entity placeholder(Entity traveller, List<Item> items, Position at, double duration) {
         ActionSpec spec = new ActionSpec(NAME, WorldJson.toObject(new Params(duration)));
-        return new Placeholder("arriving " + traveller.name(), traveller)
+        return new Placeholder("arriving " + traveller.name(), traveller, items)
                 .withPosition(at)
                 .withActions(List.of(NAME))
                 .withBehaviour(new Behaviour.Repeat(spec));

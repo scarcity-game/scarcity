@@ -8,6 +8,8 @@ import com.pessimisticit.scarcity.world.TestSupport;
 import com.pessimisticit.scarcity.world.WorldTest;
 import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.Entity;
+import com.pessimisticit.scarcity.world.model.Item;
+import com.pessimisticit.scarcity.world.model.ItemPrototypes;
 import com.pessimisticit.scarcity.world.model.Placeholder;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.ResourceKind;
@@ -100,6 +102,18 @@ class CrossingTest extends WorldTest {
                 .hasSizeGreaterThan(4);
         assertThat(store.children(below, ResourceKind.CELL, 0, 50).total())
                 .as("the level's cells (#353)").isGreaterThan(4);
+    }
+
+    @Test
+    void whatTheTravellerCarriesCrossesWithIt() throws Exception {
+        setUp();
+        String dagger = "item:00000000-0000-4000-8000-0000000000d1";
+        tx.executeWithoutResult(_ -> store.create(ItemPrototypes.get("dagger").withEquipped(true).withId(dagger), HERO));
+        crossFirst();
+
+        assertThat(store.areaOf(HERO).orElseThrow()).isNotEqualTo(WorldIds.AREA);
+        assertThat(resource(HERO).children()).containsExactly(dagger);
+        assertThat(((Item) resource(dagger)).equipped()).isTrue();
     }
 
     @Test
