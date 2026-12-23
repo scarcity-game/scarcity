@@ -66,6 +66,9 @@ clients never make values up. Units are SI: lengths in **metres**, mass in
 | `damageable` | boolean: damage affects its `hp`. Always written; absent reads as false |
 | `maxHp` | on a damageable entity, optional: the most `hp` it has when whole. A creature made from a species or a race has that hp times its toughness factor ("Skills"); one without it counts its current `hp` as the base at its first `level-up`. Raised by `hpPerLevel` at each new character level together with `hp`, and rescaled with `hp` when `toughness` rises |
 | `hpPerLevel` | optional, > 0: the hp each new character level adds to `maxHp` and `hp`, times the toughness factor. A species gives 10% of its hp (`Progression.HP_PER_LEVEL_FRACTION`), a character its race's; varied (`Draws.vary`, unlogged) when made; absent: 10% of its max hp |
+| `regeneration` | optional, > 0, on a creature: the share of its `maxHp` it regains each game second ("Regeneration"), from its race or species; absent: 0.002 (`Progression.REGENERATION`). Not varied |
+| `regenerationWhenStruck` | optional, 0 to 1, on a creature: the share of its regeneration a blow can't hold back, from its species; absent: 0.1 (`Progression.REGENERATION_WHEN_STRUCK`). Not varied |
+| `healing` | on a hurt creature, `{at, suppression}`: its `hp` is as of game time `at`, when the share `suppression` (0 to 1) of its regeneration was held back by the last blow. Absent when it is whole |
 | `skillPoints` | optional whole number >= 0: unspent skill points, +2 at each new character level (`Progression.SKILL_POINTS_PER_LEVEL`), spent on skills by `train` ("Skills"). Absent until the first level gained |
 | `skills` | optional map, skill name to level (a float >= 0), present only once a skill is discovered ("Skills"); absent (an empty map in Java) when none is. In the order they were found |
 | `aptitudes` | optional map, skill name to the levels one spent skill point buys in it (a float > 0); a skill not in it rises at 1.0 ("Skills"). A character's are its class's times its race's modifiers ("Characters"); absent on a mob |
@@ -99,6 +102,33 @@ mouse's prototype: level 1.0, strength 0.5, dexterity 4.0, intelligence 1.0,
 faction `vermin`. A mouse stored before these keys existed has none of them
 and reads as before.
 
+### Regeneration
+Every creature with a `maxHp` regains hp all the time (#1503), in a fight or
+out of one: there is no combat state. Each game second it regains
+
+    maxHp × regeneration × (1 + ln(1 + strength / 10) + ln(1 + dexterity / 10))
+
+`regeneration` being its race's or species' share; its level counts through
+`maxHp`. A level 1 human (strength 3, dexterity 5) is whole from nothing in
+about 5 minutes of game time, a troll, with five times the usual share, in one.
+
+A **blow** (the `damage` effect) holds it back to a minimum, the creature's
+`regenerationWhenStruck`, and the rest returns as `1 − e^(−t / 20 s)`: 63% of
+it after 20 s, 95% after a minute. The minimum is a species' own, a tenth for
+most: next to nothing between the blows of a fight, and all of it once a
+creature gets away. A troll keeps half, about 0.4 hp a second however often it
+is hit, so weak blows alone never bring one down. Damage that **lasts**, such as a poison's
+(none yet), lowers `hp` but is no blow: it holds nothing back
+(`Creature.struck` is the blow's alone).
+
+It is worked out, not ticked: `healing` says what the stored `hp` is as of, and
+what was regained since is exact however the time is split (`Creature.asOf`).
+A creature is brought up to date whenever an action of its own ends or is
+interrupted (that entry's change has the new `hp`; there is no entry of its
+own), and by a rule before it changes `hp` or what it comes back by (`damage`,
+`level-up`, `raise-skill`). So during a long action the stored `hp` is the one
+it had at the action's start. It makes no draw.
+
 ### Characters
 A user's **character** (#1487) is a `player` made from three choices, each one
 class in `libs/codex`, listed by the game's content (`Content.races()`,
@@ -110,7 +140,7 @@ skill a class isn't apt at still rises, more slowly. One of each so far:
 
 | choice | key on the player | sets | the one there is |
 |---|---|---|---|
-| **race** | its `prototype` (its appearance is the prototype's, `appearances.json`) | body, size, mass, speed, vision, hp and `hpPerLevel`, attributes and `attributeGains`, natural weapon, and modifiers on the class's aptitudes | `human`: category `humanoid`, mass 70 kg, speed 1.0, vision 10 m, radius 0.25 m, hp 10.5, `hpPerLevel` 2.5, attributes level 1.0, strength 3.0, dexterity 5.0, intelligence 3.0, gaining 0.15 of each a level, bones, red blood, fists (`unarmed`, damage 1.0 bludgeoning, accuracy 1.0, reach 0.3 m, strike time 1 s); no aptitude modifiers (the baseline) |
+| **race** | its `prototype` (its appearance is the prototype's, `appearances.json`) | body, size, mass, speed, vision, hp, `hpPerLevel` and `regeneration`, attributes and `attributeGains`, natural weapon, and modifiers on the class's aptitudes | `human`: category `humanoid`, mass 70 kg, speed 1.0, vision 10 m, radius 0.25 m, hp 10.5, `hpPerLevel` 2.5, attributes level 1.0, strength 3.0, dexterity 5.0, intelligence 3.0, gaining 0.15 of each a level, bones, red blood, fists (`unarmed`, damage 1.0 bludgeoning, accuracy 1.0, reach 0.3 m, strike time 1 s); no aptitude modifiers (the baseline) |
 | **class** | `characterClass` | `aptitudes` | `fighter`: `toughness` 1.2, `armour` 1.1, `shields` 1.1, `throwing` 0.9, `unarmed` 0.9, every other skill 1.0 |
 | **background** | `background` | starting `skills` and items, nothing after | `adventurer`: skills `swords` 1.0, `armour` 0, `shields` 0; a short sword, a buckler, leather armour, a leather cap and leather boots, each `p` 1 |
 

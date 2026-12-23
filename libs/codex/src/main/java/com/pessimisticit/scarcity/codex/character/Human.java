@@ -6,6 +6,7 @@ import com.pessimisticit.scarcity.world.model.Attributes;
 import com.pessimisticit.scarcity.world.model.BloodColor;
 import com.pessimisticit.scarcity.world.model.Body;
 import com.pessimisticit.scarcity.world.model.DamageTypes;
+import com.pessimisticit.scarcity.world.model.Progression;
 import com.pessimisticit.scarcity.world.model.WeaponStats;
 import com.pessimisticit.scarcity.world.model.character.Race;
 import java.util.Map;
@@ -21,7 +22,8 @@ public final class Human implements Race {
     public static final String NAME = "human";
 
     private static final Profile PROFILE = new Profile(Humanoid.CATEGORY, 70_000.0, 1.0, 10.0, 0.25, 10.5, 2.5,
-            new Attributes(1.0, 3.0, 5.0, 3.0), new AttributeGains(0.15, 0.15, 0.15), new Body(true), BloodColor.RED,
+            Progression.REGENERATION, new Attributes(1.0, 3.0, 5.0, 3.0), new AttributeGains(0.15, 0.15, 0.15),
+            new Body(true), BloodColor.RED,
             new WeaponStats("unarmed", 1.0, DamageTypes.BLUDGEONING, 1.0, 0.3, 1.0));
 
     @Override

@@ -103,6 +103,20 @@ class StrikeTest {
     }
 
     @Test
+    void aHurtCreatureRegainsHpOverItsOwnActionWithNoEntryForIt() {
+        Creature hurt = ((Creature) striker().withMaxHp(20.0).withHp(20.0)).struck(5.0, 0.0);
+        AdvanceResult result = Engine.advance(AreaSnapshot.of(area(), List.of(hurt, onlooker())),
+                Intent.of(STRIKER, Room.waitFor(60.0), BRAWLER), new ScriptedRandom(), 1, CATALOGUE);
+        Creature after = (Creature) result.writes().stream().filter(write -> write.id().equals(STRIKER)).findFirst()
+                .orElseThrow().resource();
+        assertThat(result.area().time()).isEqualTo(60.0);
+        assertThat(after.hp()).isEqualTo(5.0 + hurt.hpPerSecond() * hurt.healing().seconds(60.0));
+        assertThat(after.healing().at()).isEqualTo(60.0);
+        assertThat(result.log()).extracting(LogEntry::kind).containsExactly(LogEntry.Kind.INTENT,
+                LogEntry.Kind.ACTION_START, LogEntry.Kind.ACTION_END);
+    }
+
+    @Test
     void reachIsMeasuredEdgeToEdge() {
         // Centres 0.8 apart, edges 0.8 - 0.3 - 0.2 = 0.3 apart: just within the striker's reach, its weapon's.
         AdvanceResult within = strike(striker(), target(0.8, 10.0), new ScriptedRandom().normal(-3.0));

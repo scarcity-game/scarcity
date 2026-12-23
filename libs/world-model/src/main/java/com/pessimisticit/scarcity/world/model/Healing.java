@@ -1,0 +1,38 @@
+package com.pessimisticit.scarcity.world.model;
+
+import com.fasterxml.jackson.annotation.JsonProperty;
+
+/**
+ * Where a hurt creature is in regaining its hp (docs/resources.md, "Regeneration"): its {@code hp} is as of game time
+ * {@code at}, when a share {@code suppression} (0 to 1) of its regeneration was held back by the last blow. The
+ * suppression fades as {@code e^(-t / FADE)}, so what it regains over any time is exact, however the time is split.
+ */
+public record Healing(@JsonProperty(required = true) double at, @JsonProperty(required = true) double suppression) {
+
+    /** The game seconds in which the suppression of a blow falls to {@code 1 / e}, about 37%. */
+    public static final double FADE = 20.0;
+
+    public Healing {
+        Check.finite(at, "at");
+        Check.probability(suppression, "suppression");
+    }
+
+    /** From a blow at {@code time}: suppressed but for the share {@code kept}. */
+    public static Healing struck(double time, double kept) {
+        return new Healing(time, 1.0 - kept);
+    }
+
+    /**
+     * How many seconds of unsuppressed regeneration it had from {@code at} to {@code time}: with {@code t} between
+     * them, {@code t - suppression * FADE * (1 - e^(-t / FADE))}; 0 when {@code time} is not later.
+     */
+    public double seconds(double time) {
+        double elapsed = Math.max(0.0, time - at);
+        return elapsed + suppression * FADE * Math.expm1(-elapsed / FADE);
+    }
+
+    /** The same healing as of {@code time}, its suppression faded; itself when {@code time} is not later. */
+    public Healing asOf(double time) {
+        return time <= at ? this : new Healing(time, suppression * Math.exp(-(time - at) / FADE));
+    }
+}
