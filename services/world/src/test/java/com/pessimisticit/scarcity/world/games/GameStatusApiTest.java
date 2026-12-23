@@ -168,7 +168,6 @@ class GameStatusApiTest extends WorldTest {
                 .withController(new Controller.User(SUB)))
                 .withNaturalWeapon(new WeaponStats("unarmed", 1e6, DamageTypes.SLASHING, 1e9, 1.0, 1.0)).withId(goblin),
                 arena.area()));
-        assertThat(postIntent(waitIntent(arena.player(), 1.0), TestSupport.userToken(SUB)).statusCode()).isEqualTo(200);
         HttpResponse<String> blow = postIntent("{\"entity\":\"" + goblin + "\",\"actionSpec\":{\"type\":\"strike\","
                 + "\"params\":{\"target\":\"" + arena.player() + "\"}}}", TestSupport.userToken(SUB));
         assertThat(blow.statusCode()).as(blow.body()).isEqualTo(200);
@@ -183,5 +182,6 @@ class GameStatusApiTest extends WorldTest {
         assertThat(store.exists(arena.player())).as("nothing is revived").isFalse();
         HttpResponse<String> after = postIntent(waitIntent(goblin, 1.0), TestSupport.userToken(SUB));
         assertThat(after.statusCode()).as(after.body()).isEqualTo(409);
+        assertThat(json(after).path("error").asText()).contains("closed");
     }
 }
