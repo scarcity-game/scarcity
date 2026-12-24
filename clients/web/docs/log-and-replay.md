@@ -1,44 +1,48 @@
-# clients/web: area log panel and replay details
+# clients/web: log panel and replay
 
-Read when changing `src/log/`, `src/replay/`, `LogPanel` or the Replay button. Contract: `docs/log.md` at the repo root. Moved verbatim from `AGENTS.md`.
+Read when changing `src/log/` or `src/replay/`. Contract: `docs/log.md` at the
+repo root.
 
-## Area log panel (2026-11-13)
-The area view shows the area's log (`docs/log.md`) in a panel below the room.
-- `src/log/logStore.ts` `LogStore`: loads `GET /api/world/log?area=&after=&limit=500` (via `logApi.fetchLogPage` and
-  `authRequest`), first asks for one entry (`limit=1`) to learn `first` and `last` and starts at `max(first - 1, last - max)`, so the first load is at most `max` entries; then pages until `last`. After that it follows `logSeq` (see below) or, without a live socket, polls every `pollMs` (default 1000; `AreaView` passes 5000), one request at a time, `setTimeout`. Holds at most
-  the newest 2,000 entries (`MAX_ENTRIES`). If the server's `first` is greater than `lastSeq + 1` it drops what it
-  holds and restarts from `first - 1`. A fetch error is kept in `getError()` and polling goes on. `start()` / `stop()` /
-  `clear()`; `useLogEntries` and `useLogError` are the React hooks. The store knows nothing about the view, so the
-  replay can reuse it (pass a different `FetchPage`).
-- Following the log live (2026-11-13; `docs/log.md`): `ServerMessage.logSeq` reaches `onDigest(area, versions, logSeq?)` and `onChanges(area, changes, logSeq?)`; `AreaView` calls `logStore.notifyLogSeq(n)` for each and `logStore.setLive(status === 'live')` from `onStatus`. `notifyLogSeq(n)`: `n <= last seq held` does nothing; otherwise one read; during a read, a second read follows only if `n` is higher than any `n` that read was already asked for (repeats of the same `n` are not doubled). `setLive(true)` reads once and keeps the `pollMs` timer until the first `logSeq` arrives (an older `subscriptions` never sends one, so the panel does not freeze); after that no timer runs. `setLive(false)` resumes polling. Tests: `logStore.live.test.ts` (fake timers), `views/AreaView.log.test.tsx` (real timers, 3 s silence). Because the socket going live now reads the log, tests that count requests must filter `/api/world/log` out.
-- **The log is flat (2026-11-20).** One row per entry in `seq` order, each one thing at one game time; there are no trees
-  and nothing is folded. An entry whose `cause` happened at an earlier game time (the rubble's decay ending, set off by
-  the throw) carries a link to it, `← from 1042.00 start decay` (`.log-cause`): with `onSelect` a button that selects the
-  cause, else plain text. A cause at the same time is the row just above, so it gets no link; a cause not loaded gets none.
-- `src/log/format.ts`: `drawText` (every key of a draw, bounds as `[min, max)`, floats with a decimal point, the
-  categorical `value` as an index), `describe` (an `intent` reads `orbital chose throw (reported: p = 0.25, u = 0.61)`: `p` is `weights[value] / sum` of `reported.draw` when it is categorical, `u` as sent; without a draw it is just `orbital chose throw`), `reportedDraw`, `controllerName`, `entityOf` (resource, else effect target, else the first entity in
-  `changes`, else effect source), `shortId`, `formatLogTime` (`toFixed(2)`, same as the game time readout).
-- An `intent` entry's `reported.draw` is shown in full as an extra draw line starting `reported:` (`log-draw-reported`), so a reported choice is never mistaken for a draw of the game. `clock-anchored` is gone from the contract (#112); the client no longer describes it.
-- `src/log/narrative.ts`, `narrativeText.ts`, `sight.ts`, `NarrativeTab.tsx`: the Narrative tab, told once per entries array (not per replay step) from the walls as first loaded.
-- `src/log/LogPanel.tsx`: renders the rows. Follows the newest entry unless scrolled up (8 px slop). Hover or focus of
-  an entry calls `onHighlight(entityId)`.
-  `AreaView` passes it to `RoomSvg` as `highlightId`, which draws a dashed ring (`.highlight-ring`).
-- Names come from the resource cache, else from `changes[].state.name` seen in the log, else `type:…last4`.
-- Not done: the log for `kind` filters and a "jump to newest" control. `LogPanel` also takes `currentSeq` (marked with `aria-current` and `.log-current`, scrolled into view) and `onSelect(seq)` (click, or Enter/Space on the entry itself); the replay uses both.
-- Tests: `format.test.ts`, `logStore.test.ts` and `logStore.live.test.ts` (fake timers), `logIndex.test.ts`, `LogPanel.test.tsx` (a full throw
-  as flat rows, cause links), and the log test at the end of `views/AreaView.test.tsx`. Vitest's `testTimeout` is 20 s (cold start of the first test in a file).
+## Area log panel
+- `LogStore` keeps only the newest entries (`MAX_ENTRIES`), and its first load
+  starts that far from the end. It knows nothing about the view.
+- **Following:** with a live socket it reads when a frame's `logSeq` is past what
+  it holds, and polls only until the first `logSeq` arrives. Without a live
+  socket it polls. One read at a time; a `logSeq` seen during a read causes one
+  more read only if it is higher than what was already asked for.
+- **Pruned log:** when the server's `first` is past the next entry we need, what
+  we hold is no longer contiguous. Drop it and start from `first`.
+- **The log is flat:** one row per entry in `seq` order, each one thing at one
+  game time. A cause is a link on the row, never a nesting.
+- An entry's missing `category`, `type` or `level` reads as the defaults in
+  `logIndex.ts`. An entry revealed by a cause link, and the replay's current
+  entry, are shown whatever the minimum level.
+- A dead creature's name selects the corpse it left.
+- **Narrative tab:** the Game entries told in the second person. It tells only
+  what the user's entity does, suffers or sees; a spectator is told of everyone.
+  It greets a creature the first time it comes into view, and nobody already in
+  view when the log starts in the middle.
+- **Client messages** live in memory only and have no `seq`: no cause link, not
+  selectable, never replayed. A failure is reported once, not on every retry.
 
-## Area replay (2026-11-13; contract `docs/log.md`, "Playback, not re-simulation")
-The area view has a **Replay** button. Replay mode replaces the live room (same `RoomSvg`, resource panel and log panel) with the area as the log says it was; live sync and the live `LogStore` keep running underneath and **Back to live** is instant (the replay is dropped, nothing is refetched). The client applies entries; it never computes rules.
-- `src/replay/replay.ts`: pure `applyEntry(map, entry)` (ops `snapshot` clears the map and makes the area list every other snapshot resource as a child; `changed` replaces state and keeps the old version when `version` is null, ignores unknown ids; `created` adds under `parent`; `destroyed` removes the resource, its descendants and its place in the parent's child list) and `Replay(snapshot, entries)`: `seekIndex/seekSeq/seekTime` (forward is incremental, backward rebuilds from the snapshot; `seekTime(t)` applies every entry with `time <= t`, so same-time entries are all applied in `seq` order), `rebuildAt(i)` (pure, for tests), `resources` (a new Map instance only when the state changed), `effectRoots` / `prevEffectRoot` / `nextEffectRoot` (entries that start a tree, an `intent` or an `action-start` with `cause: null` (a behaviour's pick), whose tree has an `effect` entry, i.e. a throw: the player jumps to the throw's `intent`).
-- `src/replay/loader.ts` `loadReplay(fetchPage, {signal, pageSize, onProgress})`: walks `kind=snapshot` pages (5 at a time) to the latest snapshot, then pages every entry after it up to the `last` the first page reported (the range is fixed; later entries are ignored). `no-snapshot` is a result, not an error. A page whose `first` is above the snapshot's `seq` means the log was pruned underneath: it restarts once, then throws `ReplayPrunedError`. Abort throws an `AbortError`. `logApi.fetchLogPage` got an optional `kind` argument.
-- `src/replay/player.ts` `ReplayPlayer` (external store, `useReplayState` / `useOptionalReplayState`): a playback clock (`gameTime`) that advances from wall time at 1x, 4x or 16x on a 50 ms interval and stops at the end of the range; `seekTime` (scrubber), `seekSeq` (log click), `stepEntry(±1)`, `jumpRoot('prev'|'next')`; stepping and jumping pause. Between an `action-start` and its end the entity stays where its state says (replay does not interpolate; live play animates, see `AGENTS.md` "Animation"). `now` and `intervalMs` are injectable for tests.
-- `src/replay/useReplaySession.ts` (idle, loading with progress, error, active), `ReplayControls.tsx` (banner `role=status` with game time and entry seq, previous/next action, previous/next entry, play/pause, speed group, `Game time` range scrubber, Back to live; all native buttons, so keyboard reachable; they wrap at narrow widths).
-- Fixture and tests: `src/replay/throwFixture.ts` (a full throw: pebble created seq 14 and destroyed 19, pillar `hp` 97.5 at 17, rubble 20 to 23), `replay.test.ts`, `loader.test.ts`, `player.test.ts`, `log/LogPanel.replay.test.tsx`, `views/AreaView.replay.test.tsx`.
-- Known limits: a snapshot gives no child lists, so the area's children are taken to be all the other resources in it (true while areas hold only entities); the replay panel lists the whole range (at most what one area's log holds, no 2,000 cap); `Next entry` is disabled only at the end of the range.
+## Replay
+- The client applies entries to the latest snapshot. **It never computes rules**
+  and does not interpolate between entries.
+- The range is fixed when loading starts; later entries are ignored.
+- **Pruned while loading:** if the snapshot is gone from the log, restart once,
+  then fail. No snapshot is a result, not an error.
+- A snapshot has no child lists, so every other resource in it is taken as a
+  child of the area.
+- `seekTime(t)` applies every entry with `time <= t`, so entries at one time
+  apply together. Going back rebuilds from the snapshot.
+- Live sync and the live log keep running underneath, so "Back to live" is
+  instant and refetches nothing.
+- `now` and the tick interval are injected, so tests drive playback.
 
-## Log panel windowing (2026-11-13, issue #76)
-- `LogPanel` builds `buildLogIndex(entries)` (`log/logIndex.ts`: rows in seq order, seq -> row, logged names) once per `entries` array and renders only a window of 60 rows (15 overscan) between two spacer divs sized by the measured average row height. Live mode shows the newest window and sticks to the bottom; replay mode keeps the row of `currentSeq` in the window and nudges the panel's own `scrollTop` (never `scrollIntoView`, which scrolled the page).
-- `Replay.seekSeq/seekTime/prevEffectRoot/nextEffectRoot` use binary search. A backward seek still rebuilds from the snapshot (O(n)); playback only moves forward.
-- Measured in jsdom, 12,000 entries: old panel first render 2706 ms, 782 ms per replay step, 12,000 entry elements; new 206 ms, 16.5 ms, 180 elements. The Back to live "2 s" was the slowness (each step and the remount of the live list took long); a test covers Back to live at 16x.
+## Windowing
+Both modes render only a window of rows between two spacers; an index is built
+once per entries array. **Never `scrollIntoView`:** it scrolls the page. Nudge
+the panel's own `scrollTop`.
 
+## Not done
+`kind` filters, and a "jump to newest" control.

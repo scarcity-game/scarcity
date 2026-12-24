@@ -1,33 +1,23 @@
 # orbital
 
-Plays the orbiters, the way a player would: the test area's, and the one in
-every orbiter game a user makes (#576), until game time 8 hours, when it stops. It gets a token from
-auth with its API key and keeps a WebSocket open to subscriptions. When the
-game says the orbiter is the active entity, it waits a moment and reads the orbiter from
-world. Then it draws one of the orbiter's actions by weight (step round the
-orbit, wait, or throw a pebble at the nearest pillar) and posts it as an intent. It
-never acts unless it has been told it is its turn.
+Plays the orbiters through the API and WebSocket a player uses, until game time
+8 hours. See [AGENTS.md](AGENTS.md).
 
-Its draws are logged on world's `intent` entries (`reported`), so the log shows
-exactly why the orbiter did what it did.
+From the repo root:
 
-See [AGENTS.md](AGENTS.md) for a turn, the socket, the error handling, the
-configuration and the tests.
-
-```
-mvn -B -f ../../pom.xml -pl services/orbital -am verify
-docker build -f services/orbital/Dockerfile -t scarcity-orbital .   # from the repo root
+```bash
+mvn -ntp -q -pl services/orbital -am verify
+docker build -f services/orbital/Dockerfile -t scarcity-orbital .
 ```
 
-Run it locally against auth (with an `orbital` key in its
-`AUTH_SERVICE_KEYS_DIR`), world and subscriptions:
+Run it with auth on 8080 (with an `orbital` key in its `AUTH_SERVICE_KEYS_DIR`),
+world on 8082 and subscriptions on 8084:
 
-```
-AUTH_URL=http://localhost:8081 \
+```bash
+mvn -ntp -q -pl services/orbital -am package -DskipTests
+SERVER_PORT=8086 MANAGEMENT_SERVER_PORT=8087 \
 WORLD_URL=http://localhost:8082 \
-SUBSCRIPTIONS_URL=ws://localhost:8085/api/subscriptions/ws \
+SUBSCRIPTIONS_URL=ws://localhost:8084/api/subscriptions/ws \
 ORBITAL_API_KEY=<the key> \
-SERVER_PORT=8083 \
-MANAGEMENT_SERVER_PORT=8084 \
-  mvn -B -f ../../pom.xml -pl services/orbital -am spring-boot:run -DskipTests
+  java -jar services/orbital/target/scarcity-orbital.jar
 ```

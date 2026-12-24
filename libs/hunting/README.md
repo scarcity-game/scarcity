@@ -1,11 +1,7 @@
 # hunting
 
-What the intelligence services that hunt share: whom one goes for, the way
-there, and where to look with nobody in sight. `services/brawler` and
-`services/predator` use it.
+What the intelligence services that hunt share: whom to go for, the way there, and
+where to look with nobody in sight. Rules: [AGENTS.md](AGENTS.md).
 
-See [AGENTS.md](AGENTS.md).
-
-```
-mvn -B -f ../../pom.xml -pl libs/hunting -am verify
-```
+    cd libs/hunting
+    mvn -B -f ../../pom.xml -pl libs/hunting -am verify

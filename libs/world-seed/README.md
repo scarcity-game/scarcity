@@ -1,10 +1,9 @@
 # world-seed
 
-The test area: its fixed ids (`WorldIds`), its fresh states (`TestArea`,
-`src/main/resources/seed/`) and `Seeder`, which seeds it in one transaction
-if it doesn't exist. The orbiter is controlled by `orbital`, the three mice by `microbe`, and
-the area keeps game `time`. There is no upgrade path (`AGENTS.md`).
+Makes the seeded test and dive games, and new arena, descent and orbiter games.
+Rules: [AGENTS.md](AGENTS.md).
 
+    cd libs/world-seed
     mvn -B -f ../../pom.xml -pl libs/world-seed -am verify
 
 The tests need Docker (Testcontainers).

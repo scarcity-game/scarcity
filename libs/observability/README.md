@@ -1,9 +1,9 @@
 # observability
 
-Tracing (Micrometer Tracing with the OpenTelemetry bridge, OTLP), Prometheus
-metrics, OTel semantic-convention span attributes and trace-correlated ECS
-logs for every Java service, as Spring Boot auto-configuration. Add the
-dependency, import `classpath:scarcity-observability.yml` and set
-`scarcity.observability.service-name`; see [AGENTS.md](AGENTS.md).
+Tracing, metrics and trace-correlated logs for every Java service, as Spring Boot
+auto-configuration. How to use it: [AGENTS.md](AGENTS.md).
 
+    cd libs/observability
     mvn -B -f ../../pom.xml -pl libs/observability -am verify
+
+No Docker needed.

@@ -12,7 +12,6 @@ README.md
 docs/decisions.md
 docs/live-area.md
 docs/log-and-replay.md
-docs/nginx.md
 docs/tracing.md
 eslint.config.js
 screenshots/fixtures.ts

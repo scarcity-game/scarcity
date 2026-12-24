@@ -1,26 +1,19 @@
 # microbe
 
-Plays the unthinking creatures: mice, oozes, fungi, zombies and insects. It is
-an intelligence service: world POSTs it each creature's turn (`POST /turn`,
-with world's service token), and it answers with a strike at something hostile
-in reach, a short step (toward its prey for those that drift, else in a random
-direction), or a wait. It keeps no state, so several replicas run behind one
-Service.
+Plays the unthinking creatures: world POSTs it each one's turn and it answers with
+a strike, a short step or a wait. See [AGENTS.md](AGENTS.md).
 
-See [AGENTS.md](AGENTS.md) for the choices, the configuration and the
-tests, and [`libs/service-controller`](../../libs/service-controller/AGENTS.md)
-for a turn and the socket.
+From the repo root:
 
-```
-mvn -B -f ../../pom.xml -pl services/microbe -am verify
-docker build -f services/microbe/Dockerfile -t scarcity-microbe .   # from the repo root
+```bash
+mvn -ntp -q -pl services/microbe -am verify
+docker build -f services/microbe/Dockerfile -t scarcity-microbe .
 ```
 
-Run it locally with auth's keys (world's token is checked against them):
+Run it with auth on 8080 (world's token is checked against its keys):
 
-```
-AUTH_JWKS_URI=http://localhost:8081/api/auth/.well-known/jwks.json \
-SERVER_PORT=8086 \
-MANAGEMENT_SERVER_PORT=8087 \
-  mvn -B -f ../../pom.xml -pl services/microbe -am spring-boot:run -DskipTests
+```bash
+mvn -ntp -q -pl services/microbe -am package -DskipTests
+SERVER_PORT=8090 MANAGEMENT_SERVER_PORT=8091 \
+  java -jar services/microbe/target/scarcity-microbe.jar
 ```
