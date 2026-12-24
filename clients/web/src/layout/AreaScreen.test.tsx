@@ -1,21 +1,12 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { AreaScreen } from './AreaScreen.tsx';
 import { STORAGE_KEY } from './layoutStore.ts';
-import { NARROW_QUERY } from './useNarrow.ts';
 
 function renderScreen() {
   return render(
     <AreaScreen header={<h1>Header</h1>} map={<p>Map</p>} side={<p>Side</p>} log={<p>Log</p>} />,
   );
-}
-
-function stubMatchMedia(narrow: boolean) {
-  vi.stubGlobal('matchMedia', (query: string) => ({
-    matches: narrow && query === NARROW_QUERY,
-    addEventListener: () => undefined,
-    removeEventListener: () => undefined,
-  }));
 }
 
 function expectAllRegions() {
@@ -29,10 +20,9 @@ function footer() {
   return screen.getByRole('separator', { name: 'Resize log' });
 }
 
-describe('AreaScreen, wide', () => {
+describe('AreaScreen', () => {
   it('has the header, the map, the side and the log, split by two separators', () => {
-    const { container } = renderScreen();
-    expect(container.querySelector('.area-screen')).toHaveAttribute('data-layout', 'split');
+    renderScreen();
     expectAllRegions();
     expect(side()).toHaveAttribute('aria-valuenow', '320');
     expect(footer()).toHaveAttribute('aria-valuenow', '220');
@@ -75,22 +65,5 @@ describe('AreaScreen, wide', () => {
     expect(side()).toHaveAttribute('aria-valuenow', '320');
     expect(footer()).toHaveAttribute('aria-valuenow', '220');
     expect(window.localStorage.getItem(STORAGE_KEY)).toBeNull();
-  });
-});
-
-describe('AreaScreen, narrow', () => {
-  it('stacks the regions, with no splitters and no reset', () => {
-    stubMatchMedia(true);
-    const { container } = renderScreen();
-    expect(container.querySelector('.area-screen')).toHaveAttribute('data-layout', 'stacked');
-    expect(screen.queryByRole('separator')).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Reset layout' })).toBeNull();
-    expectAllRegions();
-  });
-
-  it('is wide when the query does not match', () => {
-    stubMatchMedia(false);
-    renderScreen();
-    expect(side()).toBeInTheDocument();
   });
 });

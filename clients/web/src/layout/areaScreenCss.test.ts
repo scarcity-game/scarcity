@@ -15,7 +15,6 @@ function rule(selector: string): string {
 describe('area screen stylesheet', () => {
   it('sizes the header row to its content and never lets the header scroll', () => {
     expect(rule('.area-screen')).toContain('grid-template-rows: max-content');
-    expect(rule(".area-screen[data-layout='stacked']")).toContain('grid-template-rows: max-content');
     expect(rule('.area-bar')).not.toMatch(/overflow:\s*(auto|hidden|scroll)/);
     expect(rule('.area-bar')).not.toContain('max-height');
   });

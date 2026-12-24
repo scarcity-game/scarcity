@@ -46,8 +46,9 @@ take game time.
   human may turn on auto-merge after reviewing; agents never do. A push to
   `main` deploys. Merged branches are deleted.
 - **A PR that changes what the UI shows has screenshots** in its description:
-  each view or state it changes, at a wide and a narrow width, with a
-  "before" too when it changes something that exists. Take them in a real
+  each view or state it changes, at a normal and the smallest supported
+  window size (`npm run screenshots` takes both), with a "before" too when
+  it changes something that exists. Take them in a real
   browser (`clients/web/AGENTS.md`, "Screenshots"), push the images to the
   `pr-assets` branch under `<pr number>/`, never to the PR's branch, and
   link them by their `raw` URL. Add new screenshots when a review changes
@@ -129,7 +130,8 @@ anywhere else.
 - **Configuration is checked with Bean Validation**: `@ConfigurationProperties`
   records are `@Validated` with `jakarta.validation` constraints
   (`spring-boot-starter-validation`), not hand-written checks in constructors.
-- **Web client:** React + TypeScript + Vite, served by nginx on 8080.
+- **Web client:** React + TypeScript + Vite, served by nginx on 8080. For
+  desktop browsers only; a mobile client would be its own `clients/` module.
 - **Persistence:** one Postgres (`postgres-service:5432`). Each service owns a
   schema named after it, managed with Flyway, and never reads another
   service's tables. Tests use Testcontainers, never H2.

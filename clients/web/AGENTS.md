@@ -5,9 +5,15 @@ Library · **Served by:** nginx (unprivileged) on port 8080 · **k8s:**
 `k8s-resources/client-web/` · **Image:** `ghcr.io/scarcity-game/scarcity-client-web`
 
 ## Purpose
-The browser client. It renders game state and sends player intents. It never
-decides game outcomes; the server does. It will be information dense: logs and
-the exact distributions behind random outcomes.
+The browser client, **for desktop only**. It renders game state and sends player
+intents. It never decides game outcomes; the server does. It will be information
+dense: logs and the exact distributions behind random outcomes.
+
+Design for a mouse, a keyboard and a window of at least **960x720**. Don't add
+layouts for phones or narrow windows, nor touch gestures: `#root` has a
+`min-width` of 960 px (`src/styles/base.css`), and a narrower window scrolls
+sideways. A mobile client, when one is needed, is its own module under
+`clients/` (`docs/decisions.md` at the repo root, 2026-12-24).
 
 ## Deployment contract
 - The production build is static files served by nginx on **8080**, as non-root
@@ -149,8 +155,8 @@ Detail on the sync rules, components and known limits: [`docs/live-area.md`](doc
 - **Cells** (#354, `docs/resources.md` "Cells"): an area's `cell` children load with the rest into the cache, but are never marks: `AreaView` keeps the entities for `RoomSvg` and passes the cells as a map (`cells`; a replay whose log holds none falls back to the live ones). The "Show floor cells" preference (off by default) draws every `floor` cell as a faint outline (`FloorCells.tsx`) under the walls; a click picks the cell (`data-cell-id`). The inspector shows a picked cell's kind, neighbours (the kind across each edge, "edge" where the tiling ends, the width of a floor-floor edge), `clearance` and `width`s (`inspector/cellFacts.ts`); a picked or hovered wall shows its cell's as `cell kind`, `cell neighbours`, `cell clearance`, `cell width`. An area's cells are left out of its child list.
 - **What the entity panel shows** (`facts.ts` `factsOf`, `{main, more}`): a player's first questions on top (hp, level, speed, the action in words with the time left, faction, attributes); `more` (kind, mass, size, collision, position) is folded under "More" and left off the hover card. Never the prototype, version, controller or an entity id. `src/format/actionWords.ts` has the words for each action type: a new action adds its line there. Follow is offered to spectators only.
 - **Selection and the entity panel** (`src/inspector/`, #79): `useSelection` holds the selected id and the hovered mark per area page (Esc clears). `EntityPanel` is one component for the hover card (`HoverCard`, placed inside the map on the side with more room, `pointer-events: none`) and the docked `Inspector` (the selection, or the area with nothing selected; a button "Show area: <name>" (or "Show container: <name>") selects the parent, never worded as travel, and the children list goes down; stairs (`StairsInspector`, #283) show their direction and the name of the level they lead to in the `leads` fact, and a link "Go to <level>" (a react-router `Link` styled as a button, so it opens in a new tab too) to `games/:gameId/areas/:areaId`; the level is found client-side (`useStairsDestination`: `findEntityArea` over the game's areas, the one whose children hold the stairs' `to`) until the stairs carry `toArea` (#235), and a null `to` shows "No level there yet", a pending lookup a status and a failed one an alert; it is the side region of the area screen). `facts.ts` shows the server's values through `src/format/units.ts` (diameter = 2 × radius, or for a polygon entity its material, vertex count and bounding size); a missing value is "—", never estimated. A name in the log selects its entity.
-- **The area screen** (`src/layout/`, #80 stage 1): `AreaScreen` is a CSS grid that fills the window under the app header and never scrolls as a page (`#root` is `100dvh`; `.app-main` holds `.area-screen` with no padding); each region scrolls inside itself. Regions: slim header (name, back link, connection, game time, replay controls, "Reset layout"), map (centre), inspector (side), log (footer). `Splitter` is our own small WAI-ARIA separator (drag, or arrow keys, 16 px a step); `layoutStore.ts` keeps `{side, log}` px in `localStorage` key `scarcity.areaLayout.v1` (reads and writes in try/catch, defaults for anything missing or invalid, min 120 px). Below 720 px (`useNarrow`, `matchMedia`) the regions **stack** (no tabs, no splitters, fixed 3:2:2 rows). **No docking library, no splitter library**: two splitters are about 70 lines, so a dependency was not clearly smaller; stage 2 (moving, tabbing, collapsing panels) will need a docking library (dockview or flexlayout-react) and should record its reason here.
-- **Map pan and zoom** (`src/components/viewport.ts` pure, `useMapView.ts`): the SVG `viewBox` is the view. Drag pans (a pointer that moves under 4 px is a click; once it moves more, the pointer is captured and the click that ends the drag is swallowed in the capture phase, so it neither selects nor clears); arrow keys pan 10% of the view when the map (or a mark) has focus; wheel and trackpad pinch (ctrl+wheel) zoom about the cursor, `+`/`-` and the buttons zoom about the centre, `0` or the Fit button restores the whole room. Zoom 0.5x to 40x; the view's centre stays inside the room. Touch pinch is not handled (follow-up).
+- **The area screen** (`src/layout/`, #80 stage 1): `AreaScreen` is a CSS grid that fills the window under the app header and never scrolls as a page (`#root` is `100dvh`; `.app-main` holds `.area-screen` with no padding); each region scrolls inside itself. Regions: slim header (name, back link, connection, game time, replay controls, "Reset layout"), map (centre), inspector (side), log (footer). `Splitter` is our own small WAI-ARIA separator (drag, or arrow keys, 16 px a step); `layoutStore.ts` keeps `{side, log}` px in `localStorage` key `scarcity.areaLayout.v1` (reads and writes in try/catch, defaults for anything missing or invalid, min 120 px). **No docking library, no splitter library**: two splitters are about 70 lines, so a dependency was not clearly smaller; stage 2 (moving, tabbing, collapsing panels) will need a docking library (dockview or flexlayout-react) and should record its reason here.
+- **Map pan and zoom** (`src/components/viewport.ts` pure, `useMapView.ts`): the SVG `viewBox` is the view. Drag pans (a pointer that moves under 4 px is a click; once it moves more, the pointer is captured and the click that ends the drag is swallowed in the capture phase, so it neither selects nor clears); arrow keys pan 10% of the view when the map (or a mark) has focus; wheel and trackpad pinch (ctrl+wheel) zoom about the cursor, `+`/`-` and the buttons zoom about the centre, `0` or the Fit button restores the whole room. Zoom 0.5x to 40x; the view's centre stays inside the room.
 - **Tracing**: `/api/world` fetches are traced, WebSocket frames are not.
 - **Game time**: `GameTimeReadout` shows `area.state.time` and jumps with each update (`docs/actions.md` "Game time"). No clock, no timer.
 - **Animation**: see "Animation" below.
@@ -248,7 +254,7 @@ a **mocked** backend, so no world, auth or Postgres is needed.
 ```bash
 npm ci
 npm run screenshots:install   # once: downloads Chromium for Playwright
-npm run screenshots           # every scene, wide and narrow
+npm run screenshots           # every scene, wide and small
 npm run screenshots -- --only hover,replay --full-page
 ```
 
@@ -261,7 +267,7 @@ npm run screenshots -- --only hover,replay --full-page
   worktree with `node_modules` linked; the fixtures and scenes still come from
   here).
 - Each scene is written as `<scene>-wide.png` (1440x900) and
-  `<scene>-narrow.png` (390x844).
+  `<scene>-small.png` (960x720, the smallest supported window).
 - `screenshots/mock.ts` answers `/api/*` by route interception, the
   subscriptions socket by `routeWebSocket` (`auth` gets `ready`, `subscribe`
   gets `subscribed`) and puts a session in `sessionStorage`. A request it

@@ -18,6 +18,17 @@ idle), interest management and fog of war, deltas in patches, Redis Streams
 for fan-out, area leases across `world` instances, and services that control NPCs at different levels of intelligence through
 the same intents API.
 
+## 2026-12-24: the web client is for desktop only
+- **What.** `clients/web` is made for desktop browsers: a mouse, a keyboard and a window of at least 960x720. It has no
+  layout for phones or narrow windows (the stacked one under 720 px is gone) and no touch gestures. A narrower window
+  scrolls sideways.
+- **Why.** The human's choice. The web client began as one of several interchangeable front ends (native, Electron), the
+  place to start. A map, an inspector and a log side by side is a desktop design, and fitting it to a phone too cost
+  each new panel a second layout and its screenshots.
+- **Mobile, when the need arises,** is a separate module under `clients/`, with its own design. Nothing is prepared for
+  it now. The server's contracts (REST, the WebSocket, intents) still assume nothing about the client, so it can use them.
+- **Why 960 px.** Half of a 1920 px screen, so the game fits beside another window.
+
 ## 2026-12-23: mobs follow by the stairs, and a giant fits where it follows (#1505)
 - **What.** Mobs that think can `traverse`, and go after a player or npc they are hostile to that left by stairs near
   them (`actions.md`, "Pursuit"). One too big for the area it gets to goes past walls as wide as that area's `passage`

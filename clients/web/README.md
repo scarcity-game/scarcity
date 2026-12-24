@@ -3,7 +3,8 @@
 The browser client for [Scarcity](../../README.md), an online turn-based
 roguelike. It renders game state and sends player intents; the server decides
 all outcomes. Built with React 18, TypeScript and Vite, and served in
-production as static files by nginx.
+production as static files by nginx. It is made for desktop browsers, in a
+window of at least 960x720; there is no mobile layout.
 
 Right now it has an app shell (a `<header>` with the session controls and a
 `<main>` that each screen renders into), a hello-world home page, and login and
@@ -249,7 +250,7 @@ npm run dev
 ```
 
 ## Area log
-Beside the room (below it on a narrow screen) the area view lists the area's log: what happened, in order, one line
+Below the room the area view lists the area's log: what happened, in order, one line
 per thing that happened at one game time.
 The panel opens on the **Narrative** tab, which tells the log to the player as it goes: "you see a jackal", "the goblin
 misses!", "you gain a level". It has only what your character does, suffers or sees.

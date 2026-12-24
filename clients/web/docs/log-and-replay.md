@@ -3,7 +3,7 @@
 Read when changing `src/log/`, `src/replay/`, `LogPanel` or the Replay button. Contract: `docs/log.md` at the repo root. Moved verbatim from `AGENTS.md`.
 
 ## Area log panel (2026-11-13)
-The area view shows the area's log (`docs/log.md`) in a panel beside the room (below it at narrow widths).
+The area view shows the area's log (`docs/log.md`) in a panel below the room.
 - `src/log/logStore.ts` `LogStore`: loads `GET /api/world/log?area=&after=&limit=500` (via `logApi.fetchLogPage` and
   `authRequest`), first asks for one entry (`limit=1`) to learn `first` and `last` and starts at `max(first - 1, last - max)`, so the first load is at most `max` entries; then pages until `last`. After that it follows `logSeq` (see below) or, without a live socket, polls every `pollMs` (default 1000; `AreaView` passes 5000), one request at a time, `setTimeout`. Holds at most
   the newest 2,000 entries (`MAX_ENTRIES`). If the server's `first` is greater than `lastSeq + 1` it drops what it
