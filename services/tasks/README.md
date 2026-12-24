@@ -1,32 +1,30 @@
 # tasks
 
-The scheduled jobs over the world schema (#578). A k8s CronJob
-(`k8s-resources/tasks`, every 5 minutes) starts the app; it runs every task
-once and exits, 0 when all of them worked and 1 otherwise. It serves nothing.
+The scheduled jobs over the world schema. A k8s CronJob (`k8s-resources/tasks`, every 5
+minutes) starts the app; it runs every task once and exits, 0 when all of them worked and 1
+otherwise. It serves nothing. Rules: [AGENTS.md](AGENTS.md).
 
-Tasks:
-- **Game sweep** (#503): idles and closes the games nobody acts in
-  (`docs/resources.md`, "Game status"). `tasks.games.idle-after` (7d) and
-  `close-after` (30d).
-- **Archiver** (#505): archives the games closed for longer than their grace
-  and deletes their areas, keeping the game row. `tasks.archive.grace` (7d,
-  a game a user played), `unplayed-grace` (1d, one only services played:
-  a dive, an orbiter) and `budget` (4m of deleting per run; the next run
-  carries on).
+- **Game sweep:** idles the games nobody has acted in for 7 days and closes them after 30
+  (`tasks.games`).
+- **Archiver:** archives games closed for longer than their grace and deletes their areas,
+  keeping the game row (`tasks.archive`): 7 days for a game a user played, 1 day for one only
+  services played, with 4 minutes of deleting per run.
+
+The defaults are in `src/main/resources/application.yml`.
 
 ## Run it locally
-Against a local Postgres that world has migrated:
+On JDK 25, from the repo root, against a local Postgres that world has migrated:
 
 ```sh
-export JAVA_HOME=$(/usr/libexec/java_home -v 25)
 mvn -q -pl services/tasks -am install -DskipTests
 java -jar services/tasks/target/scarcity-tasks.jar
 echo "exit $?"
 ```
 
 ## Tests
+They need Docker (Testcontainers).
+
 ```sh
 mvn -B -ntp -q -pl services/tasks -am install -DskipTests
 mvn -B -ntp -q -pl services/tasks verify
 ```
-`GameSweepTest` and `GameArchiverTest` need Docker (Testcontainers); `TaskRunTest` doesn't.

@@ -1,23 +1,19 @@
 # predator
 
-Plays the hunting beasts: wolves, big cats, spiders, serpents, drakes. It is
-an intelligence service: world POSTs it each beast's turn (`POST /turn`, with
-world's service token).
+Plays the hunting beasts: world POSTs it each one's turn and it hunts, closes in
+with its pack, or flees to heal when badly hurt. See [AGENTS.md](AGENTS.md).
 
-- **Hunts**: strikes the nearest creature it is hostile to when that is in
-  reach, else goes to it round walls, else looks where it last saw one, else
-  roams.
-- **Closes in with its pack** (canines, lions): near its quarry it holds back
-  until the others are as near, for a few seconds at most.
-- **Flees** when badly hurt: out of its foes' sight, where it rests until it
-  has healed, then hunts again. Cornered, it fights.
+From the repo root:
 
-It keeps no state: what a beast has in mind goes back to world with the
-answer and comes with its next turn. So any replica answers any turn.
-
-See [AGENTS.md](AGENTS.md) for the rules, the configuration and the tests.
-
+```bash
+mvn -ntp -q -pl services/predator -am verify
+docker build -f services/predator/Dockerfile -t scarcity-predator .
 ```
-mvn -B -f ../../pom.xml -pl services/predator -am verify
-docker build -f services/predator/Dockerfile -t scarcity-predator .   # from the repo root
+
+Run it with auth on 8080 (world's token is checked against its keys):
+
+```bash
+mvn -ntp -q -pl services/predator -am package -DskipTests
+SERVER_PORT=8094 MANAGEMENT_SERVER_PORT=8095 \
+  java -jar services/predator/target/scarcity-predator.jar
 ```
