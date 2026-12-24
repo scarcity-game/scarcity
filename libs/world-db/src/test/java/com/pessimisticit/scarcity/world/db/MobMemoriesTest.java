@@ -59,33 +59,25 @@ class MobMemoriesTest extends DbTest {
     }
 
     @Test
-    void aMobKnowsItsHomeAndElsewhereOnlyWhatItHasSeen() {
+    void aMobKnowsTheCellsItHasSeenAndNoOthers() {
         makeTheGoblin();
         Cell seen = cell(true);
         Cell unseen = cell(true);
         Cell gone = cell(false);
-        assertThat(mobMemories.load(area).knows(goblin, unseen.id())).as("made here").isTrue();
-
-        // It came from another level of the same game.
-        String home = Ids.newId(ResourceKind.AREA, IDS);
-        tx.executeWithoutResult(_ -> {
-            resourceStore.create(new Area("home", 0.0).withId(home), resourceStore.parentOf(area).orElseThrow());
-            mobMemories.left(goblin, home);
-        });
-        assertThat(mobMemories.load(area).knows(goblin, seen.id())).isFalse();
-        assertThat(mobMemories.load(home).knows(goblin, "cell:any")).as("back home").isTrue();
-
+        assertThat(mobMemories.load(area).knows(goblin, seen.id())).as("not even where it was made").isFalse();
         tx.executeWithoutResult(_ -> {
             AreaMemories memories = mobMemories.load(area);
             memories.learn(turn(goblin, Memory.NONE, seen, gone), null);
+            assertThat(memories.knows(goblin, seen.id())).as("within the advance too").isTrue();
             mobMemories.save(memories);
         });
         assertThat(mobMemories.load(area).knows(goblin, seen.id())).isTrue();
         assertThat(mobMemories.load(area).knows(goblin, unseen.id())).isFalse();
+        assertThat(mobMemories.load(area).knows(goblin, gone.id())).as("never stored").isFalse();
 
-        // Leaving this level too doesn't make it home.
-        tx.executeWithoutResult(_ -> mobMemories.left(goblin, area));
-        assertThat(mobMemories.load(area).knows(goblin, unseen.id())).isFalse();
+        // A cell that goes is forgotten, and seeing it again is no error.
+        tx.executeWithoutResult(_ -> resourceStore.applyChildren(area, List.of(), List.of(seen.id()), null));
+        assertThat(mobMemories.load(area).knows(goblin, seen.id())).isFalse();
     }
 
     private void remember(String mob, Memory memory) {
