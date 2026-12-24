@@ -26,6 +26,9 @@ public record Sight(Entity viewer, double distance, List<Shape.Polygon> walls) {
      */
     public static final double FELT = 0.1;
 
+    /** How near a place, from its own edge, the viewer has to come to have looked there for somebody. */
+    public static final double ARRIVED = 1.0;
+
     /** How far out from its centre, as a share of its radius, the sides of an entity are looked at: just inside them. */
     private static final double SIDE = 0.99;
 
@@ -40,17 +43,22 @@ public record Sight(Entity viewer, double distance, List<Shape.Polygon> walls) {
 
     /**
      * What the viewer remembers after a look round at game time {@code time}, having remembered {@code before}: each of
-     * {@code foes}, those it perceives, is where it is now. Another stays where it was last seen, unless the viewer
-     * sees that place, so it isn't there any more: that one is forgotten. Past {@link Memory#MAX_SEEN}, the oldest are.
+     * {@code foes}, those it perceives, is where it is now. Another stays where it was last seen until the viewer
+     * has been to that place ({@link #ARRIVED}) and not found it: then it is forgotten. Seeing the place empty from afar
+     * is not enough, or one that steps round a corner would be forgotten at once. Past {@link Memory#MAX_SEEN}, the oldest are.
      */
     public Memory remembered(Memory before, List<Entity> foes, double time) {
         Set<String> now = foes.stream().map(Entity::id).collect(Collectors.toSet());
         Stream<LastSeen> seen = foes.stream().map(foe -> new LastSeen(foe.id(), foe.position(), time));
         Stream<LastSeen> old = before.lastSeen().stream()
-                .filter(last -> !now.contains(last.entity()) && !sees(last.position()));
+                .filter(last -> !now.contains(last.entity()) && !searched(last.position()));
         return new Memory(Stream.concat(seen, old)
                 .sorted(Comparator.comparingDouble(LastSeen::time).reversed().thenComparing(LastSeen::entity))
                 .limit(Memory.MAX_SEEN).toList());
+    }
+
+    private boolean searched(Position place) {
+        return viewer.position().distanceTo(place) - radius(viewer) <= ARRIVED && clear(place);
     }
 
     /** Whether it sees the point {@code place}. */
