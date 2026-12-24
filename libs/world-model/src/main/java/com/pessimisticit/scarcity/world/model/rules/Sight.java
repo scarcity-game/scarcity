@@ -1,9 +1,15 @@
 package com.pessimisticit.scarcity.world.model.rules;
 
 import com.pessimisticit.scarcity.world.model.Entity;
+import com.pessimisticit.scarcity.world.model.LastSeen;
+import com.pessimisticit.scarcity.world.model.Memory;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Shape;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * What {@code viewer} perceives (docs/actions.md, "Line of sight"): what it sees within {@code distance} metres past
@@ -30,6 +36,26 @@ public record Sight(Entity viewer, double distance, List<Shape.Polygon> walls) {
         return feels(entity) || sees(entity);
     }
 
+    /**
+     * What the viewer remembers after a look round at game time {@code time}, having remembered {@code before}: each of
+     * {@code foes}, those it perceives, is where it is now. Another stays where it was last seen, unless the viewer
+     * sees that place, so it isn't there any more: that one is forgotten. Past {@link Memory#MAX_SEEN}, the oldest are.
+     */
+    public Memory remembered(Memory before, List<Entity> foes, double time) {
+        Set<String> now = foes.stream().map(Entity::id).collect(Collectors.toSet());
+        Stream<LastSeen> seen = foes.stream().map(foe -> new LastSeen(foe.id(), foe.position(), time));
+        Stream<LastSeen> old = before.lastSeen().stream()
+                .filter(last -> !now.contains(last.entity()) && !sees(last.position()));
+        return new Memory(Stream.concat(seen, old)
+                .sorted(Comparator.comparingDouble(LastSeen::time).reversed().thenComparing(LastSeen::entity))
+                .limit(Memory.MAX_SEEN).toList());
+    }
+
+    /** Whether it sees the point {@code place}. */
+    public boolean sees(Position place) {
+        return viewer.position().distanceTo(place) <= distance && clear(place);
+    }
+
     private boolean feels(Entity entity) {
         return viewer.position().distanceTo(entity.position()) - radius(viewer) - radius(entity) <= FELT;
     }
@@ -42,7 +68,7 @@ public record Sight(Entity viewer, double distance, List<Shape.Polygon> walls) {
         if (away > distance) {
             return false;
         }
-        if (clear(centre)) {
+        if (sees(centre)) {
             return true;
         }
         double side = SIDE * radius(entity) / away;

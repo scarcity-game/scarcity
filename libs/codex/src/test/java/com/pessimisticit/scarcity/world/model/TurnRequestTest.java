@@ -7,6 +7,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.node.ObjectNode;
 
 class TurnRequestTest {
 
@@ -49,6 +50,17 @@ class TurnRequestTest {
         String without = WorldJson.toJson(request(mouse).factions(null).build());
         assertThat(without).doesNotContain("factions");
         assertThat(WorldJson.fromJson(without, TurnRequest.class).factions()).isEmpty();
+    }
+
+    @Test
+    void whatTheMobRemembersComesWithTheTurnAndAbsentIsNothing() {
+        Entity mouse = Prototypes.get("mouse").withPosition(new Position(0.5, 0.5)).withId(MOUSE);
+        Memory memory = new Memory(List.of(new LastSeen(WALL, new Position(1.0, 2.0), 3.5)));
+        String json = WorldJson.toJson(request(mouse).memory(memory).build());
+        assertThat(WorldJson.fromJson(json, TurnRequest.class).memory()).isEqualTo(memory);
+        ObjectNode old = (ObjectNode) WorldJson.readTree(json);
+        old.remove("memory");
+        assertThat(WorldJson.fromJson(old.toString(), TurnRequest.class).memory()).isEqualTo(Memory.NONE);
     }
 
     @Test

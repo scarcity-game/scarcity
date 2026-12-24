@@ -11,6 +11,8 @@ import com.pessimisticit.scarcity.world.model.Controller;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Faction;
 import com.pessimisticit.scarcity.world.model.Factions;
+import com.pessimisticit.scarcity.world.model.LastSeen;
+import com.pessimisticit.scarcity.world.model.Memory;
 import com.pessimisticit.scarcity.world.model.Player;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Prototypes;
@@ -43,6 +45,7 @@ class ChoicesTest {
     private final Paths paths = new Paths(ObservationRegistry.NOOP);
     private final Quarry quarry = new Quarry(paths);
     private final BrawlerProperties properties = new BrawlerProperties(new BrawlerProperties.StepSettings(1.0),
+            new BrawlerProperties.SearchSettings(60.0),
             new BrawlerProperties.WaitSettings(1.0));
     // Seeded so a blocked roam (all TRIES) cannot flake the tests (#600).
     private final Roaming roaming =
@@ -153,6 +156,35 @@ class ChoicesTest {
         Choice.Plan plan = only(situation(self, ARENA));
         double limit = Math.min(1.0, Step.reach(self));
         assertThat(stepTo(plan).distanceTo(self.position())).isBetween(limit / 2 - 1e-9, limit + 1e-9);
+    }
+
+    /** A goblin at the origin, its turn since 100, that last saw a dog at {@code place} at {@code time}. */
+    private static Choice.Situation remembering(Position place, double time, Entity... others) {
+        Choice.Situation now = situation(goblin(SELF, 0.0, 0.0), ARENA, others);
+        return new Choice.Situation(new TurnFrame(AREA, SELF, 1, 100.0), now.entity(), now.areaView(), ARENA,
+                new Memory(List.of(new LastSeen(DOG, place, time))));
+    }
+
+    @Test
+    void withNobodyInSightItGoesToWhereItLastSawAFoe() {
+        Position to = stepTo(only(remembering(new Position(0.0, 5.0), 40.0)));
+        assertThat(to.x()).isCloseTo(0.0, offset(1e-9));
+        assertThat(to.y()).isCloseTo(1.0, offset(1e-9));
+    }
+
+    @Test
+    void aFoeInSightComesBeforeOneRemembered() {
+        Position to = stepTo(only(remembering(new Position(0.0, 5.0), 99.0, dog(FAR_DOG, 4.0, 0.0))));
+        assertThat(to.x()).isCloseTo(1.0, offset(1e-9));
+    }
+
+    @Test
+    void aFoeSeenTooLongAgoIsNotLookedFor() {
+        // It roams as if it remembered nobody: the same seed, the same draws.
+        Position old = stepTo(only(remembering(new Position(0.0, 5.0), 39.0)));
+        Roaming fresh = new Roaming(properties, RandomGeneratorFactory.of("L64X128MixRandom").create(600L), paths);
+        Choice.Plan roam = fresh.plan(situation(goblin(SELF, 0.0, 0.0), ARENA));
+        assertThat(old).isEqualTo(stepTo(roam));
     }
 
     @Test

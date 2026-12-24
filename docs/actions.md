@@ -327,7 +327,8 @@ with the context it needs, and the response carries the chosen intent
     "self": { …the entity, as GET /api/world/resources/{id} returns it… },
     "entities": [ …the walls in range, and the other entities it perceives… ],
     "cells": [ …the cells in range… ],
-    "factions": { "goblin": {"hostileTo": ["player"]}, "…": "…" }
+    "factions": { "goblin": {"hostileTo": ["player"]}, "…": "…" },
+    "memory": { "lastSeen": [ {"entity": "entity:…", "position": {"x": 3.5, "y": 5.5}, "time": 11.0} ] }
   }
   ```
 
@@ -354,9 +355,18 @@ with the context it needs, and the response carries the chosen intent
   - It feels one within 0.1 m of it, edge to edge, whatever is between:
     a step into what touches it is refused, so its service has to know.
 
-  The cells and walls in range are sent whether it sees them or not. An
-  entity it no longer perceives is just absent, as a service keeps no state;
-  world will remember it for the mob (#1552).
+  The cells and walls in range are sent whether it sees them or not.
+- **Memory** (#1552). The service keeps no state, so world keeps it for the
+  mob and sends it as `memory`. `lastSeen` has the creatures it is hostile to,
+  each where and when it last perceived it, latest first, at most 16.
+  - world writes it, from line of sight, on each of the mob's turns: those it
+    perceives now are in it too, with `time` the turn's `since`.
+  - One out of sight stays where it was last seen. It is forgotten once the mob
+    sees that place without it. A mob isn't told that one died or left: it
+    finds out by looking.
+  - It is saved in the transaction that commits the action, in `mob_memory`,
+    apart from the resources: no read, subscription or log shows it to a player.
+    It goes with its mob, and a mob that crosses to another area starts afresh.
 - **The turn response.** `200` with `{"actionSpec": …, "reported": …}`,
   the intent's body without `entity` and `ifVersion`. world applies it as
   an intent of the principal for the turn's entity, with `ifVersion` set to

@@ -20,6 +20,7 @@ import java.util.Map;
  * @param cells the cells whose polygon comes within {@code range} of {@code self}'s position
  * @param factions the faction relations of the area's game ({@link Game#relations()}); absent reads as
  *     none, every faction neutral
+ * @param memory what the entity remembers, this turn's look round included; absent reads as nothing
  */
 public record TurnRequest(
         @JsonProperty(required = true) String area,
@@ -30,7 +31,8 @@ public record TurnRequest(
         @JsonProperty(required = true) Entity self,
         @JsonProperty(required = true) List<Entity> entities,
         @JsonProperty(required = true) List<Cell> cells,
-        @JsonInclude(JsonInclude.Include.NON_EMPTY) Map<String, Faction> factions) {
+        @JsonInclude(JsonInclude.Include.NON_EMPTY) Map<String, Faction> factions,
+        Memory memory) {
 
     public TurnRequest {
         Check.text(area, "area");
@@ -44,9 +46,10 @@ public record TurnRequest(
         entities = List.copyOf(Check.required(entities, "entities"));
         cells = List.copyOf(Check.required(cells, "cells"));
         factions = factions == null ? Map.of() : Factions.checked(factions);
+        memory = memory == null ? Memory.NONE : memory;
     }
 
-    /** Every value unset, except that nothing is in range and every faction is neutral. */
+    /** Every value unset, except that nothing is in range or remembered and every faction is neutral. */
     public static Builder builder() {
         return new Builder();
     }
@@ -63,11 +66,13 @@ public record TurnRequest(
         private List<Entity> entities;
         private List<Cell> cells;
         private Map<String, Faction> factions;
+        private Memory memory;
 
         private Builder() {
             this.entities = List.of();
             this.cells = List.of();
             this.factions = Map.of();
+            this.memory = Memory.NONE;
         }
 
         /** The id of the area the entity is in. */
@@ -124,13 +129,19 @@ public record TurnRequest(
             return this;
         }
 
+        /** What the entity remembers, this turn's look round included; unset, nothing. */
+        public Builder memory(Memory remembered) {
+            this.memory = remembered;
+            return this;
+        }
+
         /**
          * The request.
          *
          * @throws IllegalArgumentException if a value is missing or wrong, naming it
          */
         public TurnRequest build() {
-            return new TurnRequest(area, entity, version, since, range, self, entities, cells, factions);
+            return new TurnRequest(area, entity, version, since, range, self, entities, cells, factions, memory);
         }
     }
 }
