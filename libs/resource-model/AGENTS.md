@@ -86,7 +86,7 @@ never do version arithmetic and don't hand-write the REST controller.
 - `ChangePublisher.publish(batch)` (`PostgresChangePublisher`): each batch on **its area's channel**,
   `Channels.area(id)` = `area_<32 hex>` (the UUID's hex for `area:<uuid>`, else the first 32 hex of
   the id's SHA-256), and, when the batch changes who is up, a `TurnNotice` on **`resource_turns`**
-  (`TurnNotice.of`: a reload or a stub of the area gives `{area, read:true}`; an area update that
+  (`ChangeBatch.turnNotice()`: a reload or a stub of the area gives `{area, read:true}`; an area update that
   sets an `activeEntity` gives `{area, controller}`). Payload cap 7900 UTF-8 bytes: batches are
   split greedily; a single change that doesn't fit is sent as a stub (subscribers GET it); a deleted change is always small.
 - `ChangeSubscriber` (`PostgresChangeSubscriber`): `addListener(Consumer<ChangeBatch>)` (batches of
