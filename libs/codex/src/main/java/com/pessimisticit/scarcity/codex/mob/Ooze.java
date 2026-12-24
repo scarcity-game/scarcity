@@ -14,4 +14,10 @@ public abstract class Ooze extends Species {
     protected Ooze(String prototype, String name) {
         super(prototype, name, CATEGORY);
     }
+
+    /** It senses the living and drifts toward them. */
+    @Override
+    public boolean drifts() {
+        return true;
+    }
 }

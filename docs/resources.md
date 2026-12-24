@@ -906,7 +906,8 @@ An `equipment` entry of a piece made well or badly carries its `quality`:
   spans categories: the goblin is `Humanoid`, the kobold `Smallfolk`) → the
   **mob** (`Goblin`: its game values, its colours, and the intelligence
   service that plays it, which is its prototype's `controller` and so every
-  mob made from it: `brawler`, `predator`, `grazer` or `microbe`, #1514).
+  mob made from it: `brawler`, `predator`, `grazer` or `microbe`, #1514). A mob microbe plays may
+  also drift toward its prey (`Species.drifts()`: oozes, fungi, the zombie).
   Each category has one mob so far, so the mob class holds every colour.
 - Every other prototype's is in `libs/codex`'s `appearances.json`.
 - `content/sprites` checks both against its categories. The client draws

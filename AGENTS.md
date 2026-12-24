@@ -89,7 +89,7 @@ The game rules are split one way (the engine never touches the database):
 | `services/world` | HTTP (resources, log, intents), security, wiring; runs `Combat.standard()` | all of the above |
 | `libs/service-controller` | what a service that plays entities shares: service token, world client, subscriptions socket, turns, weighted choices (Spring auto-configuration) | world-model |
 | `services/orbital` | plays the orbiters (the test area's and every orbiter game's) until 8 game hours: told its turns by the turn feed, acts through the intents API | service-controller, observability |
-| `services/microbe` | plays the mice in every area, an intelligence service: world POSTs it each turn with the mouse's surroundings, it answers a random step or a wait | service-controller, observability |
+| `services/microbe` | plays the unthinking creatures (mice, oozes, fungi, zombies, insects) in every area, an intelligence service: world POSTs it each turn with the creature's surroundings, it strikes what is hostile and in reach, drifts toward it or wanders, or waits | service-controller, combat, observability |
 | `services/brawler` | plays the fighters, an intelligence service: strikes the nearest creature it is hostile to under the game's faction relations (or one of its foes), steps toward it round walls, or waits | service-controller, combat, pathfinding, observability |
 | `services/diver` | plays the dive game's diver: told its turns by the turn feed, walks to the stairs down (round walls) and takes them, level after level | service-controller, pathfinding, observability |
 | `services/tasks` | the scheduled jobs over the world schema, one run per k8s CronJob run: the game sweep (idles and closes quiet games) | world-db, resource-model, observability |

@@ -93,8 +93,8 @@ class PlaysTheDiveTest {
         // An intelligence service: it needs only auth's keys; world is told its address.
         ServiceProcess microbe = start("microbe", Map.of(), Map.of("AUTH_JWKS_URI", jwks, "MICROBE_SEED", "1"));
         Map<String, String> worldEnv = new HashMap<>(SMALL_LEVELS);
-        // microbe plays every mob here, whatever intelligence its species names: they wander, and none is hostile
-        // to the diver anyway.
+        // microbe plays every mob here, whatever intelligence its species names: none is hostile to the
+        // diver, so they only wander.
         for (String principal : List.of("MICROBE", "BRAWLER", "PREDATOR", "GRAZER")) {
             worldEnv.put("WORLD_INTELLIGENCE_SERVICES_" + principal + "_BASEURL", microbe.url);
             worldEnv.put("WORLD_INTELLIGENCE_SERVICES_" + principal + "_RANGE", "8.0");

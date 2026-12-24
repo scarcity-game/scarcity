@@ -5,7 +5,7 @@ metadata:
   labels:
     app: microbe
 spec:
-  # world POSTs each mouse's turn to the Service, which picks a replica; microbe holds no state, so
+  # world POSTs each unthinking creature's turn to the Service, which picks a replica; microbe holds no state, so
   # any number serve, and a rollout keeps every one it has until its replacement is ready.
   replicas: 2
   strategy:

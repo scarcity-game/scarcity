@@ -44,7 +44,7 @@ public final class Toadstool extends Fungus implements Aberration {
 
     @Override
     protected String intelligence() {
-        return BRAWLER;
+        return MICROBE;
     }
 
     @Override

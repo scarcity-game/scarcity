@@ -110,7 +110,7 @@ class ChoicesTest {
         Entity dog = dog(DOG, 1.2, 0.0);
         Position to = stepTo(only(situation(self, ARENA, dog)));
         Entity there = self.withPosition(to);
-        assertThat(Quarry.inReach(there, dog)).isTrue();
+        assertThat(Strike.inReach(there, dog)).isTrue();
         assertThat(Strike.gap(there, dog)).isPositive();
     }
 

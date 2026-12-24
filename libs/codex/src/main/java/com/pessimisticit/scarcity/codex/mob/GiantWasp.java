@@ -49,7 +49,7 @@ public final class GiantWasp extends Insect implements Swarm {
 
     @Override
     protected String intelligence() {
-        return BRAWLER;
+        return MICROBE;
     }
 
     @Override

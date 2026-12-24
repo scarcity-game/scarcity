@@ -40,6 +40,9 @@ FROM deps AS build
 COPY libs/observability/src libs/observability/src
 COPY libs/world-model/src libs/world-model/src
 COPY libs/codex/src libs/codex/src
+COPY libs/combat/src libs/combat/src
+# -DskipTests still compiles tests: combat's run the engine.
+COPY libs/world-engine/src libs/world-engine/src
 COPY libs/service-controller/src libs/service-controller/src
 COPY services/microbe/src services/microbe/src
 RUN mvn -B -ntp -q -pl services/microbe -am package -DskipTests

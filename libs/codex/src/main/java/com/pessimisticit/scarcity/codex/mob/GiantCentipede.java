@@ -49,7 +49,7 @@ public final class GiantCentipede extends Centipede implements Swarm {
 
     @Override
     protected String intelligence() {
-        return BRAWLER;
+        return MICROBE;
     }
 
     @Override
