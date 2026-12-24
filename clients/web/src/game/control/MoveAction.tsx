@@ -15,8 +15,10 @@ export function previewText(preview: StepPreview): string {
 /** What move mode tells under its button: how to use it, or the step under the pointer. */
 function hintOf(move: MoveMode, myTurn: boolean): string {
   if (!myTurn) return 'Waiting for your turn';
-  const preview = move.overlay?.preview;
-  return preview ? previewText(preview) : 'Click the map or use the arrow keys; Esc to stop';
+  const { preview, aim } = move.overlay ?? {};
+  if (aim && !preview) return `${resourceName(aim)} is within reach`;
+  if (!preview) return 'Click the map or a creature, or use the arrow keys; Esc to stop';
+  return aim ? `Up to ${resourceName(aim)}: ${previewText(preview)}` : previewText(preview);
 }
 
 /** The action bar's `step`: Move toggles move mode, which the map and the arrow keys then use. */

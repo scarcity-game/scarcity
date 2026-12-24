@@ -61,6 +61,10 @@ async function openArea() {
   return { container, mark, inspector };
 }
 
+function titleOf(panel: HTMLElement) {
+  return panel.querySelector('.entity-panel-title')?.textContent;
+}
+
 function fact(scope: HTMLElement, label: string) {
   return scope.querySelector(`[data-fact="${label}"] dd`)?.textContent;
 }
@@ -78,9 +82,9 @@ describe('area view selection', () => {
     const { mark } = await openArea();
     fireEvent.pointerEnter(mark);
     const card = screen.getByRole('tooltip');
-    expect(fact(card, 'mass')).toBe('20 g');
-    expect(fact(card, 'diameter')).toBe('8 cm');
-    expect(fact(card, 'controller')).toBe('behaviour: random');
+    expect(titleOf(card)).toBe('mouse');
+    expect(fact(card, 'hp')).toBe('3');
+    expect(fact(card, 'mass')).toBeUndefined(); // the card can't be unfolded
     fireEvent.pointerLeave(mark);
     expect(screen.queryByRole('tooltip')).toBeNull();
   });
@@ -89,8 +93,9 @@ describe('area view selection', () => {
     const { mark } = await openArea();
     const panel = screen.getByRole('complementary', { name: 'Inspector' });
     fireEvent.click(mark);
-    expect(fact(panel, 'name')).toBe('mouse');
-    expect(fact(panel, 'version')).toBe('7');
+    expect(titleOf(panel)).toBe('mouse');
+    expect(fact(panel, 'mass')).toBe('20 g');
+    expect(within(panel).getByRole('button', { name: 'Follow' })).toBeInTheDocument();
     fireEvent.click(within(panel).getByRole('button', { name: 'Show area: Test room' }));
     fireEvent.click(within(panel).getByRole('button', { name: 'pillar' }));
     expect(fact(panel, 'hp')).toBe('100');
@@ -101,8 +106,8 @@ describe('area view selection', () => {
     const { mark } = await openArea();
     const panel = screen.getByRole('complementary', { name: 'Inspector' });
     fireEvent.click(mark);
-    expect(fact(panel, 'name')).toBe('mouse');
+    expect(titleOf(panel)).toBe('mouse');
     fireEvent.click(screen.getByRole('img', { name: 'Room' }));
-    expect(fact(panel, 'name')).toBe('Test room');
+    expect(titleOf(panel)).toBe('Test room');
   });
 });

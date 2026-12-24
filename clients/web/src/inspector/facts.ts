@@ -1,5 +1,4 @@
 import {
-  compactJson,
   exactJson,
   exactNumber,
   exactPoint,
@@ -9,6 +8,7 @@ import {
   formatQuantity,
   type Quantity,
 } from '../format/units.ts';
+import { actionObject, actionWords } from '../format/actionWords.ts';
 import { boundsOfEntity, cellOf, polygonOf, sizeOf } from '../components/shapes.ts';
 import { cellFacts, cellKeyFacts, type CellLookup } from './cellFacts.ts';
 import type { Resource } from '../resources/cache.ts';
@@ -73,42 +73,36 @@ export function positionOf(position: unknown): Shown {
   return x === null || y === null ? NOTHING : { value: formatPoint(x, y), title: exactPoint(x, y) };
 }
 
-/** Who picks its actions: a controller (`{kind, principal | sub}`), a behaviour, or no one. */
-export function controllerOf(entity: Resource): string {
-  const controller = entity.controller as Record<string, unknown> | undefined;
-  if (controller && typeof controller === 'object') {
-    const who = controller.principal ?? controller.sub;
-    return `${textOf(controller.kind)} ${textOf(who)}`;
-  }
-  const behaviour = entity.behaviour as Record<string, unknown> | undefined;
-  if (behaviour && typeof behaviour === 'object') return `behaviour: ${textOf(behaviour.kind)}`;
-  return MISSING;
+/** What the action in progress is done to, in words: " goblin", or nothing. */
+function objectText(params: unknown, lookup?: CellLookup): string {
+  const object = actionObject(params);
+  if (object === null) return '';
+  if ('skill' in object) return ` ${object.skill}`;
+  const target = lookup?.get(object.id);
+  return target ? ` ${nameOf(target)}` : ' something';
 }
 
-/** The action in progress, its params and its game times (numbers cut, exact in the tooltip), or "idle". */
-export function actionOf(entity: Resource): Shown {
+/** Where the panel looks things up: the area's resources, and the game time now. */
+export interface Surroundings {
+  resources?: CellLookup;
+  /** The area's game time, for how long an action still takes. */
+  now?: number;
+  /** For stairs: the name of the level they lead to. */
+  leadsTo?: string;
+}
+
+/** The action in progress and how long it still takes ("moving, 1 s left"; its params and times in the tooltip), or "idle". */
+export function actionOf(entity: Resource, { resources, now }: Surroundings = {}): Shown {
   const action = entity.actionInProgress as Record<string, unknown> | undefined;
   if (!action || typeof action !== 'object') return { value: 'idle' };
-  function textWith(json: (value: unknown) => string, time: (seconds: number) => string): string {
-    const actionParam = action;
-    if (!actionParam) return '';
-    const params = actionParam.params === undefined ? '' : ` ${json(actionParam.params)}`;
-    const start = numberOf(actionParam.start);
-    const end = numberOf(actionParam.end);
-    const span = start === null || end === null ? '' : `, game time ${time(start)} to ${time(end)}`;
-    return `${textOf(actionParam.type)}${params}${span}`;
-  }
-  const value = textWith(compactJson, (seconds) => formatQuantity(seconds, 'time'));
-  const exact = textWith(exactJson, (seconds) => exactQuantity(seconds, 'time'));
-  return exact === value ? { value } : { value, title: exact };
-}
-
-function identityFacts(entity: Resource): Fact[] {
-  return [
-    { label: 'name', value: textOf(entity.name) },
-    { label: 'prototype', value: textOf(entity.prototype) },
-    { label: 'kind', value: textOf(entity.entityKind) },
-  ];
+  const end = numberOf(action.end);
+  const left = end === null || now === undefined ? 0 : end - now;
+  const time = left > 0 ? `, ${formatQuantity(left, 'time')} left` : '';
+  const doing = actionWords(textOf(action.type)).doing;
+  return {
+    value: `${doing}${objectText(action.params, resources)}${time}`,
+    title: exactJson(action),
+  };
 }
 
 /** What a polygon entity shows instead of a diameter: its material, vertex count and bounding size. */
@@ -145,37 +139,50 @@ function wallCellFacts(entity: Resource, cells?: CellLookup): Fact[] {
   return cell ? cellKeyFacts(cell, cells, 'cell') : [];
 }
 
-function physicalFacts(entity: Resource, cells?: CellLookup): Fact[] {
-  const facts: Fact[] = [
+/** What is rarely looked for: folded away in the panel, and not on the hover card. */
+function moreFacts(entity: Resource, cells?: CellLookup): Fact[] {
+  return [
+    { label: 'kind', value: textOf(entity.entityKind) },
     { label: 'mass', ...quantityOf(entity.mass, 'mass') },
     ...shapeFacts(entity, cells),
     ...wallCellFacts(entity, cells),
     { label: 'collision', value: collisionOf(entity.overlap) },
+    { label: 'position', ...positionOf(entity.position) },
   ];
-  if (entity.damageable === true) facts.push({ label: 'hp', ...plainNumber(entity.hp) });
-  facts.push({ label: 'speed', ...quantityOf(entity.speed, 'speed') });
-  facts.push({ label: 'position', ...positionOf(entity.position) });
-  return facts;
 }
 
-const ATTRIBUTES = ['level', 'strength', 'dexterity', 'intelligence'] as const;
+/** "8.25 / 10.5", or the hp alone when the entity doesn't say its most; no row when it isn't damageable. */
+function hpFacts(entity: Resource): Fact[] {
+  if (entity.damageable !== true) return [];
+  const hp = plainNumber(entity.hp);
+  if (numberOf(entity.maxHp) === null) return [{ label: 'hp', ...hp }];
+  const most = plainNumber(entity.maxHp);
+  return [
+    { label: 'hp', value: `${hp.value} / ${most.value}`, title: `${hp.title} / ${most.title}` },
+  ];
+}
 
-/** A creature's attributes (plain numbers, like hp) and faction; a key the entity lacks has no row. */
-export function creatureFacts(entity: Resource): Fact[] {
-  const attributes = ATTRIBUTES.filter((key) => entity[key] !== undefined).map((key) => ({
-    label: key,
-    ...plainNumber(entity[key]),
-  }));
-  const faction =
-    entity.faction === undefined ? [] : [{ label: 'faction', value: textOf(entity.faction) }];
-  return [...attributes, ...faction];
+/** The rows of the given number keys; a key the entity lacks has no row. */
+function numberFacts(entity: Resource, keys: readonly string[]): Fact[] {
+  return keys
+    .filter((key) => entity[key] !== undefined)
+    .map((key) => ({ label: key, ...plainNumber(entity[key]) }));
+}
+
+function factionFacts(entity: Resource): Fact[] {
+  return entity.faction === undefined ? [] : [{ label: 'faction', value: textOf(entity.faction) }];
+}
+
+/** What acts, or does something now: everything but the likes of walls, stairs and corpses. */
+function actionFacts(entity: Resource, around: Surroundings): Fact[] {
+  const still = entity.entityKind === 'fixed' && entity.actionInProgress === undefined;
+  return still ? [] : [{ label: 'action', ...actionOf(entity, around) }];
 }
 
 /**
- * Where stairs lead: their direction (from the prototype, `stairs-down` or
- * `stairs-up`) and the paired stairs' id, "not made yet" while the level
- * beyond doesn't exist. `leadsTo` is the name of the level they lead to, once the client has
- * read that area (the stairs carry only its id, `toArea`).
+ * Where stairs lead: their direction (from the prototype, `stairs-down` or `stairs-up`), and
+ * `leadsTo`, the name of the level there, once the client has read that area (the stairs carry
+ * only its id, `toArea`).
  */
 export function stairsFacts(entity: Resource, leadsTo?: string): Fact[] {
   const direction = /^stairs-(up|down)$/.exec(String(entity.prototype ?? ''))?.[1];
@@ -185,20 +192,36 @@ export function stairsFacts(entity: Resource, leadsTo?: string): Fact[] {
       label: 'leads',
       value: leadsTo ? `${direction} to ${leadsTo}` : `${direction} (to another level)`,
     },
-    { label: 'paired stairs', value: textOf(entity.to).replace(MISSING, 'not made yet') },
   ];
 }
 
-/** The rows of the entity panel, in order (#79). */
-export function entityFacts(entity: Resource, cells?: CellLookup, leadsTo?: string): Fact[] {
-  return [
-    ...identityFacts(entity),
-    ...stairsFacts(entity, leadsTo),
-    ...physicalFacts(entity, cells),
-    ...creatureFacts(entity),
-    { label: 'action', ...actionOf(entity) },
-    { label: 'controller', value: controllerOf(entity) },
-  ];
+/** The rows of a panel: those always shown, and those folded away. */
+export interface Facts {
+  main: Fact[];
+  more: Fact[];
+}
+
+/** The rows for an entity, what a player looks for first on top. */
+export function entityFacts(entity: Resource, around: Surroundings = {}): Facts {
+  return {
+    main: [
+      ...stairsFacts(entity, around.leadsTo),
+      ...hpFacts(entity),
+      ...numberFacts(entity, ['level']),
+      ...(entity.speed === undefined
+        ? []
+        : [{ label: 'speed', ...quantityOf(entity.speed, 'speed') }]),
+      ...actionFacts(entity, around),
+      ...factionFacts(entity),
+      ...numberFacts(entity, ['strength', 'dexterity', 'intelligence']),
+    ],
+    more: moreFacts(entity, around.resources),
+  };
+}
+
+/** The rows for an item: its mass, and how many of it when it is counted. */
+export function itemFacts(item: Resource): Fact[] {
+  return [{ label: 'mass', ...quantityOf(item.mass, 'mass') }, ...numberFacts(item, ['count'])];
 }
 
 /** The rows of the panel for an area: what it is (it has no size; its walls are its edge). */
@@ -212,10 +235,17 @@ export function areaFacts(area: Resource): Fact[] {
 }
 
 /** The panel's rows for any resource. */
-export function factsOf(resource: Resource, cells?: CellLookup, leadsTo?: string): Fact[] {
-  if (resource.resourceKind === 'area') return areaFacts(resource);
-  if (resource.resourceKind === 'cell') return cellFacts(resource, cells);
-  return entityFacts(resource, cells, leadsTo);
+export function factsOf(resource: Resource, around: Surroundings = {}): Facts {
+  switch (resource.resourceKind) {
+    case 'area':
+      return { main: areaFacts(resource), more: [] };
+    case 'cell':
+      return { main: cellFacts(resource, around.resources), more: [] };
+    case 'item':
+      return { main: itemFacts(resource), more: [] };
+    default:
+      return entityFacts(resource, around);
+  }
 }
 
 /** What a resource is called in lists and headings: its name, else its kind, else its id. */

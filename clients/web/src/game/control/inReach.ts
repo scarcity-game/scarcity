@@ -2,13 +2,13 @@
 // (`docs/action-types.md`, `strike` and `traverse`) read from what the view holds, so the bar offers what will be taken.
 import { polygonOf, positionOf, type Point } from '../../components/shapes.ts';
 import type { Resource } from '../../resources/cache.ts';
-import { field } from '../../resources/fields.ts';
+import { field, numberField } from '../../resources/fields.ts';
 
 /** The reach of a bare fist, for an entity with no weapon of its own (`docs/resources.md`, "Weapons"). */
 const FIST_REACH = 0.3;
 
 /** How close stairs must be, centre to centre. */
-export const STAIRS_REACH = 1;
+const STAIRS_REACH = 1;
 
 export interface InReach {
   entity: Resource;
@@ -16,16 +16,11 @@ export interface InReach {
   distance: number;
 }
 
-function numberIn(value: unknown, key: string): number | undefined {
-  const found = field<unknown>(value, key);
-  return typeof found === 'number' ? found : undefined;
-}
-
 /** How far the entity strikes, edge to edge: its wielded weapon's reach, else its natural one's. */
 export function strikeReach(entity: Resource): number {
   return (
-    numberIn(field(entity.wielding, 'weapon'), 'reach') ??
-    numberIn(entity.naturalWeapon, 'reach') ??
+    numberField(field(entity.wielding, 'weapon'), 'reach') ??
+    numberField(entity.naturalWeapon, 'reach') ??
     FIST_REACH
   );
 }
@@ -36,6 +31,12 @@ function distanceBetween(one: Resource, other: Resource): number {
   return from && to ? Math.hypot(from.x - to.x, from.y - to.y) : Infinity;
 }
 
+/** Edge to edge, which is what a strike's reach is measured by; below 0 when they overlap. */
+export function gapBetween(one: Resource, other: Resource): number {
+  const radii = (numberField(one, 'radius') ?? 0) + (numberField(other, 'radius') ?? 0);
+  return distanceBetween(one, other) - radii;
+}
+
 /** Those of `measured` within `reach`, nearest first. */
 function nearest(measured: InReach[], reach: number): InReach[] {
   return measured
@@ -43,7 +44,7 @@ function nearest(measured: InReach[], reach: number): InReach[] {
     .sort((one, other) => one.distance - other.distance);
 }
 
-function canBeStruck(entity: Resource): boolean {
+export function canBeStruck(entity: Resource): boolean {
   return entity.resourceKind === 'entity' && entity.damageable === true && isRound(entity);
 }
 
@@ -87,7 +88,7 @@ function blocks(
   const polygon = polygonOf(entity, view);
   if (polygon) return crossesPolygon(from, to, polygon);
   const centre = positionOf(entity);
-  const radius = numberIn(entity, 'radius');
+  const radius = numberField(entity, 'radius');
   return centre !== null && radius !== undefined && crossesCircle(from, to, centre, radius);
 }
 
@@ -103,13 +104,9 @@ function wallBetween(one: Resource, other: Resource, view: ReadonlyMap<string, R
 
 /** What `striker` can strike from where it stands, nearest first. */
 export function targetsInReach(striker: Resource, view: ReadonlyMap<string, Resource>): InReach[] {
-  const own = numberIn(striker, 'radius') ?? 0;
   const targets = [...view.values()]
     .filter((entity) => entity.id !== striker.id && canBeStruck(entity))
-    .map((entity) => ({
-      entity,
-      distance: distanceBetween(striker, entity) - own - (numberIn(entity, 'radius') ?? 0),
-    }));
+    .map((entity) => ({ entity, distance: gapBetween(striker, entity) }));
   return nearest(targets, strikeReach(striker)).filter(
     ({ entity }) => !wallBetween(striker, entity, view),
   );

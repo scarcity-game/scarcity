@@ -168,10 +168,9 @@ async function expectOrbiterMoves(api: Api, ws: StubWebSocket, orbiterMark: () =
   );
   expect(orbiterMark()).toHaveAttribute('cx', '5');
   expect(orbiterMark()).toHaveAttribute('cy', '-7');
-  // Selected, the orbiter's panel shows the new version and position.
+  // Selected, the orbiter's panel shows the new position.
   fireEvent.click(orbiterMark()!.closest('[data-entity-id]')!);
   const panel = within(screen.getByRole('complementary', { name: 'Inspector' }));
-  expect(panel.getByText('2')).toHaveClass('resource-version');
   expect(panel.getByText('(5, 7) m')).toBeInTheDocument();
   expect(api.requests).toHaveLength(before); // patch applied without a GET
 }
@@ -303,6 +302,7 @@ describe('games and game views', () => {
     const { container, unmount } = renderAt(AREA_PATH);
     const logPanel = await screen.findByRole('region', { name: 'Messages' });
     await waitFor(() => expect(logPanel.querySelector('[data-seq="1"]')).not.toBeNull());
+    fireEvent.click(logPanel.querySelector('[data-seq="1"]')!);
     expect(
       within(logPanel).getByText('behaviour: categorical weights=[2, 1] u=0.7 -> value=1'),
     ).toBeInTheDocument();

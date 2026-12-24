@@ -1,3 +1,4 @@
+import { field } from '../resources/fields.ts';
 import type { LogEntry } from './types.ts';
 
 /**
@@ -11,19 +12,32 @@ export interface LogIndex {
   rowOfSeq: Map<number, number>;
   /** entity id -> the latest `name` seen in the entries' changes */
   names: Map<string, string>;
+  /** dead creature's id -> the corpse it left */
+  corpses: Map<string, string>;
+}
+
+/** The dead creature and its corpse, of a `die` that left one. */
+function corpseOf(entry: LogEntry): [string, string] | null {
+  if (entry.loggedEffect?.type !== 'die') return null;
+  const dead = field<unknown>(entry.loggedEffect.params, 'target');
+  const corpse = field<unknown>(entry.result, 'corpse');
+  return typeof dead === 'string' && typeof corpse === 'string' ? [dead, corpse] : null;
 }
 
 export function buildLogIndex(entries: readonly LogEntry[]): LogIndex {
   const rows = [...entries].sort((entryA, entryB) => entryA.seq - entryB.seq);
   const rowOfSeq = new Map(rows.map((entry, row) => [entry.seq, row]));
   const names = new Map<string, string>();
+  const corpses = new Map<string, string>();
   for (const entry of rows) {
+    const corpse = corpseOf(entry);
+    if (corpse) corpses.set(...corpse);
     for (const change of entry.changes ?? []) {
       const name = change.state?.name;
       if (typeof name === 'string') names.set(change.id, name);
     }
   }
-  return { rows, rowOfSeq, names };
+  return { rows, rowOfSeq, names, corpses };
 }
 
 /** What an entry without `category`, `type` or `level` reads as (docs/log.md, "Messages"). */
@@ -58,5 +72,8 @@ export function filterIndex(full: LogIndex, filter: MessageFilter): FilteredInde
     entry.seq === filter.currentSeq;
   const rows = inCategory.filter((entry) => shown(entry));
   const rowOfSeq = new Map(rows.map((entry, row) => [entry.seq, row]));
-  return { index: { rows, rowOfSeq, names: full.names }, total: inCategory.length };
+  return {
+    index: { rows, rowOfSeq, names: full.names, corpses: full.corpses },
+    total: inCategory.length,
+  };
 }

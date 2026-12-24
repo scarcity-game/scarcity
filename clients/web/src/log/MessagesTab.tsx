@@ -17,6 +17,14 @@ export interface TabProps {
   onSelect?: (seq: number) => void;
   /** Called when an entity's name in an entry is clicked */
   onSelectEntity?: (entityId: string) => void;
+  /** The entries whose details are open. */
+  expanded: ReadonlySet<number>;
+  onToggle: (seq: number) => void;
+}
+
+/** What stands for `id` on the map now: itself, or the corpse it left once it is dead. */
+function presentId(id: string, resources: ReadonlyMap<string, Resource>, index: LogIndex): string {
+  return resources.has(id) ? id : (index.corpses.get(id) ?? id);
 }
 
 function entityName(id: string, resources: ReadonlyMap<string, Resource>, index: LogIndex): string {
@@ -69,7 +77,7 @@ interface ViewInput {
 }
 
 export function entryView({ props, full, onSelect }: ViewInput): EntryView {
-  const { resources, onHighlight, currentSeq = null, onSelectEntity } = props;
+  const { resources, onHighlight, currentSeq = null, onSelectEntity, expanded, onToggle } = props;
   function nameOf(id: string): string {
     return entityName(id, resources, full);
   }
@@ -77,7 +85,16 @@ export function entryView({ props, full, onSelect }: ViewInput): EntryView {
     const row = full.rowOfSeq.get(seq);
     return row === undefined ? undefined : full.rows[row];
   }
-  return { currentSeq, nameOf, entryOf, onHighlight, onSelect, onSelectEntity };
+  return {
+    currentSeq,
+    nameOf,
+    entryOf,
+    onHighlight: (id) => onHighlight?.(id && presentId(id, resources, full)),
+    onSelect,
+    onSelectEntity: onSelectEntity && ((id) => onSelectEntity(presentId(id, resources, full))),
+    expanded,
+    onToggle,
+  };
 }
 
 export function MinLevelControl(props: { category: MessageCategory; label: string; hidden: number }) {

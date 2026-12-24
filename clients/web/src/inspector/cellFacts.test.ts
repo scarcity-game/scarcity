@@ -41,7 +41,7 @@ function values(facts: { label: string; value: string }[]) {
 
 describe('a cell picked on the map', () => {
   it('shows its kind, neighbours, clearance and widths', () => {
-    const shown = values(factsOf(floor, lookup));
+    const shown = values(factsOf(floor, { resources: lookup }).main);
     expect(shown.kind).toBe('floor');
     expect(shown.neighbours).toBe('4: wall, floor 2.4 m, edge, not loaded');
     expect(shown.clearance).toBe('40 cm');
@@ -49,7 +49,7 @@ describe('a cell picked on the map', () => {
   });
 
   it('shows "—" for a clearance and widths it does not have', () => {
-    const shown = values(factsOf(wallCell, lookup));
+    const shown = values(factsOf(wallCell, { resources: lookup }).main);
     expect(shown.clearance).toBe('—');
     expect(shown.width).toBe('—');
   });
@@ -73,7 +73,7 @@ describe('a wall with a cell', () => {
   };
 
   it("takes its shape from its cell and shows the cell's facts", () => {
-    const shown = values(entityFacts(wall, lookup));
+    const shown = values(entityFacts(wall, { resources: lookup }).more);
     expect(shown.vertices).toBe('4');
     expect(shown.size).toBe('2 m × 1 m (bounding box)');
     expect(shown['cell kind']).toBe('wall');
@@ -82,6 +82,6 @@ describe('a wall with a cell', () => {
   });
 
   it('shows no cell facts while its cell is not loaded', () => {
-    expect(entityFacts(wall).map((fact) => fact.label)).not.toContain('cell kind');
+    expect(entityFacts(wall).more.map((fact) => fact.label)).not.toContain('cell kind');
   });
 });

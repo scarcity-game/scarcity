@@ -5,3 +5,9 @@ export function field<T>(value: unknown, key: string): T | undefined {
   }
   return undefined;
 }
+
+/** `value[key]` when it is a number, else undefined. */
+export function numberField(value: unknown, key: string): number | undefined {
+  const found = field<unknown>(value, key);
+  return typeof found === 'number' ? found : undefined;
+}

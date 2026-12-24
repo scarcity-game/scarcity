@@ -49,9 +49,23 @@ function Tabs(props: { active: MessageCategory; onChange: (category: MessageCate
   );
 }
 
+/** The entries whose details are open; kept here, as a row scrolled away is not rendered. */
+function useExpanded() {
+  const [expanded, setExpanded] = useState<ReadonlySet<number>>(new Set());
+  function onToggle(seq: number) {
+    setExpanded((before) => {
+      const after = new Set(before);
+      if (!after.delete(seq)) after.add(seq);
+      return after;
+    });
+  }
+  return { expanded, onToggle };
+}
+
 /** The Messages panel (#263): a tab per category, each with its own minimum level. */
 export function LogPanel(props: LogPanelProps) {
-  const { entries, ...rest } = props;
+  const { entries, ...given } = props;
+  const rest = { ...given, ...useExpanded() };
   const [active, setActive] = useState<MessageCategory>('game');
   const full = useMemo(() => buildLogIndex(entries), [entries]);
   const label = MESSAGE_CATEGORIES.find((category) => category.id === active)?.label ?? '';
