@@ -186,10 +186,9 @@ async function showEverything(page: Page): Promise<void> {
   await showMessages(page);
 }
 
-// The panel is below the fold when the screen is narrow.
+// The Messages panel, with the pointer off the marks.
 async function showMessages(page: Page): Promise<void> {
-  await page.getByRole('region', { name: /^(Messages|Log)$/ }).scrollIntoViewIfNeeded();
-  await page.mouse.move(4, 700); // off the marks
+  await page.mouse.move(4, 700);
 }
 
 // The Client tab: no client messages yet, an empty state.
@@ -227,7 +226,6 @@ async function hoverLog(page: Page): Promise<void> {
 async function interrupted(page: Page): Promise<void> {
   await walkingOn(page);
   for (let i = 0; i < 2; i += 1) await page.getByRole('button', { name: 'Next entry' }).click();
-  await page.locator('.log-current').scrollIntoViewIfNeeded(); // the log is below the fold when narrow
   await page.mouse.move(4, 700); // off the marks, so no hover card
 }
 

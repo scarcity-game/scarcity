@@ -9,7 +9,8 @@ import { mockBackend } from './mock.ts';
 import { AREA_PATH, scenes, type Scene } from './scenes.ts';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const SIZES = { wide: { width: 1440, height: 900 }, narrow: { width: 390, height: 844 } };
+// `small` is the smallest supported window (`#root`'s min-width in src/styles/base.css).
+const SIZES = { wide: { width: 1440, height: 900 }, small: { width: 960, height: 720 } };
 
 function option(name: string): string | undefined {
   const at = process.argv.indexOf(`--${name}`);
