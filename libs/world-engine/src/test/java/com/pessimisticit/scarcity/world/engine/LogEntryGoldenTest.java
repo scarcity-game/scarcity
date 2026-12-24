@@ -58,7 +58,7 @@ class LogEntryGoldenTest {
                         Room.object("{\"waited\":1.5}"), Room.orbiter()).withVersions(versions::get),
                 new QueueEntry(new LogEntry.Head(8, 11.5, null, 8)),
                 new CatchUpEntry(new LogEntry.Head(9, 1011.5, null, 9), 11.5, 1011.5),
-                new ActionProgressEntry(MessageType.MOVEMENT.tag().progress(), new LogEntry.Head(10, 1012.5, 3L, 2), ORBITER,
+                new ActionProgressEntry(MessageType.MOVEMENT.tag().routine(), new LogEntry.Head(10, 1012.5, 3L, 2), ORBITER,
                         new ActionInProgress("step", Room.object("{\"to\":{\"x\":6.0,\"y\":4.0}}"), 1011.5, 1015.5,
                                 Timing.CHANNEL, 3L),
                         Room.object("{\"from\":{\"x\":8.0,\"y\":4.0},\"at\":{\"x\":7.5,\"y\":4.0},"

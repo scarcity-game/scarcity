@@ -51,7 +51,7 @@ can replay an area from it without knowing any game rules.
   "cause": 5010,
   "root": 5010,
   "resource": "entity:…0004",                // who or what it is about; null for the area as a whole
-  "category": "game", "type": "movement", "level": 3,   // how it reads among the messages (below)
+  "category": "game", "type": "movement", "level": 1,   // how it reads among the messages (below)
   "advance": 5007,                           // the seq of its advance's first entry
   "actionInProgress": { "type": "step", "params": {…}, "start": 1042.0, "end": 1043.0, "timing": "end", "seq": 5010 },
   "draws": [],                               // a strike's hit and damage draws; empty on every other entry
@@ -146,9 +146,9 @@ The types and their levels are one enum, `MessageType` in `libs/world-model`
 each action and effect type declares its own tag (`logTag`), which may look at
 the area as it is before the entry:
 whether an entity is **played by a user** (its `controller` is
-`{"kind":"user"}`). An action's `action-start`, `action-end`,
-`action-interrupted` and `action-cancelled` carry the action's tag; its
-`action-progress` has the action's type at level 1.
+`{"kind":"user"}`). An action's `action-start`, `action-interrupted` and
+`action-cancelled` carry the action's tag; its `action-progress` and
+`action-end` have the action's type at level 1.
 
 | entry | type | level |
 |---|---|---|

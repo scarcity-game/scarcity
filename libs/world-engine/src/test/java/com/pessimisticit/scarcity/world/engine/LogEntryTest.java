@@ -57,7 +57,7 @@ class LogEntryTest {
                         "effect event 2", // create-item (the rubble)
                         "action-end wait 1", // the rat
                         "action-start wait 1",
-                        "action-end attack 5", // the throw's recovery
+                        "action-end attack 1", // the throw's recovery
                         "action-end wait 1",
                         "action-start wait 1");
     }

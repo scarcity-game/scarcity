@@ -11,8 +11,8 @@ public record LogTag(MessageType type, int level) {
 
     public static final int MIN_LEVEL = 0;
     public static final int MAX_LEVEL = 11;
-    /** The level of an {@code action-progress} entry, whatever the action. */
-    public static final int PROGRESS_LEVEL = 1;
+    /** The level of an {@code action-progress} and an {@code action-end} entry, whatever the action. */
+    public static final int ROUTINE_LEVEL = 1;
 
     public LogTag {
         Objects.requireNonNull(type, "type");
@@ -21,8 +21,11 @@ public record LogTag(MessageType type, int level) {
         }
     }
 
-    /** The tag of an {@code action-progress} entry of an action with this tag. */
-    public LogTag progress() {
-        return new LogTag(type, PROGRESS_LEVEL);
+    /**
+     * The tag of an {@code action-progress} or {@code action-end} entry of an action with this tag: its start and its
+     * effects are what tell the reader something.
+     */
+    public LogTag routine() {
+        return new LogTag(type, ROUTINE_LEVEL);
     }
 }
