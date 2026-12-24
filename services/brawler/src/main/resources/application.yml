@@ -36,10 +36,12 @@ controller:
   jwk-set-uri: ${AUTH_JWKS_URI:http://localhost:8080/api/auth/.well-known/jwks.json}
   # Seed of the draws. Blank: a random seed, logged at startup. Replicas should not share one.
   seed: ${BRAWLER_SEED:}
-  # The choices never overlap: strike the quarry in reach, step toward it out of reach (or roam with none in range),
-  # wait with nowhere to go. So each turn has one feasible choice; a weight of 0 switches one off.
+  # The choices never overlap: strike the quarry in reach, step toward it out of reach; with none in range, traverse the
+  # stairs one left by, step toward them, or roam; wait with nowhere to go. So each turn has one feasible choice; a
+  # weight of 0 switches one off.
   weights:
     strike: 1.0
+    traverse: 1.0
     step: 1.0
     wait: 1.0
 

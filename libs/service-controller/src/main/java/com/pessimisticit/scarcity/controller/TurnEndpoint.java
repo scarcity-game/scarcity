@@ -145,7 +145,8 @@ class TurnEndpoint {
             entities.put(entity.id(), entity);
         }
         entities.put(request.self().id(), request.self());
-        AreaView view = AreaView.of(request.area(), new Area(request.area(), request.since()), entities, cells);
+        Area area = new Area(request.area(), request.since()).withPassage(request.passage());
+        AreaView view = AreaView.of(request.area(), area, entities, cells);
         TurnFrame frame = new TurnFrame(request.area(), request.entity(), request.version(), request.since());
         return new Choice.Situation(frame, request.self(), view, request.factions(), request.memory());
     }
