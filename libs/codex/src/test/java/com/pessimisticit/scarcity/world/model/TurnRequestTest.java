@@ -14,13 +14,18 @@ class TurnRequestTest {
     private static final String MOUSE = "entity:00000000-0000-4000-8000-000000000004";
     private static final String WALL = "entity:00000000-0000-4000-8000-000000000005";
 
+    /** The mouse's turn, with {@code self} as its entity. */
+    private static TurnRequest.Builder request(Entity self) {
+        return TurnRequest.builder().area(AREA).entity(MOUSE).version(3).since(12.0).range(8.0).self(self);
+    }
+
     @Test
     void aRequestReadsBackWithItsEntitiesAndCellsTyped() {
         Cell cell = wallCell();
         Entity mouse = Prototypes.get("mouse").withActions(List.of("step", "wait"))
                 .withPosition(new Position(0.5, 0.5)).withId(MOUSE);
         Entity wall = Materials.get("granite").wall(cell).withId(WALL);
-        TurnRequest request = new TurnRequest(AREA, MOUSE, 3, 12.0, 8.0, mouse, List.of(wall), List.of(cell), Map.of());
+        TurnRequest request = request(mouse).entities(List.of(wall)).cells(List.of(cell)).build();
 
         TurnRequest read = WorldJson.fromJson(WorldJson.toJson(request), TurnRequest.class);
 
@@ -28,6 +33,9 @@ class TurnRequestTest {
         assertThat(read.self().actions()).containsExactly("step", "wait");
         assertThat(read.entities()).singleElement().satisfies(entity -> assertThat(entity.cell()).isEqualTo(cell.id()));
         assertThat(read.cells()).singleElement().satisfies(readCell -> assertThat(readCell.kind()).isEqualTo(Cell.Kind.WALL));
+        assertThat(read.area()).isEqualTo(AREA);
+        assertThat(read.entity()).isEqualTo(MOUSE);
+        assertThat(read.since()).isEqualTo(12.0);
         assertThat(read.version()).isEqualTo(3);
         assertThat(read.range()).isEqualTo(8.0);
     }
@@ -35,11 +43,10 @@ class TurnRequestTest {
     @Test
     void theGamesFactionsComeWithTheTurnAndAbsentIsNone() {
         Entity mouse = Prototypes.get("mouse").withPosition(new Position(0.5, 0.5)).withId(MOUSE);
-        TurnRequest request = new TurnRequest(AREA, MOUSE, 3, 12.0, 8.0, mouse, List.of(), List.of(),
-                Factions.standard());
+        TurnRequest request = request(mouse).factions(Factions.standard()).build();
         assertThat(WorldJson.fromJson(WorldJson.toJson(request), TurnRequest.class).factions())
                 .isEqualTo(Factions.standard());
-        String without = WorldJson.toJson(new TurnRequest(AREA, MOUSE, 3, 12.0, 8.0, mouse, List.of(), List.of(), null));
+        String without = WorldJson.toJson(request(mouse).factions(null).build());
         assertThat(without).doesNotContain("factions");
         assertThat(WorldJson.fromJson(without, TurnRequest.class).factions()).isEmpty();
     }
@@ -47,7 +54,7 @@ class TurnRequestTest {
     @Test
     void selfMustBeTheTurnsEntity() {
         Entity other = Prototypes.get("mouse").withId(WALL);
-        assertThatThrownBy(() -> new TurnRequest(AREA, MOUSE, 3, 12.0, 8.0, other, List.of(), List.of(), Map.of()))
+        assertThatThrownBy(() -> request(other).build())
                 .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("self");
     }
 
