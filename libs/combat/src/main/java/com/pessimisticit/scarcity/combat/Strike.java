@@ -15,11 +15,13 @@ import com.pessimisticit.scarcity.world.model.rules.Effect;
 import com.pessimisticit.scarcity.world.model.rules.EffectCall;
 import com.pessimisticit.scarcity.world.model.rules.LogTag;
 import com.pessimisticit.scarcity.world.model.rules.MessageType;
+import com.pessimisticit.scarcity.world.model.rules.RayCast;
 import java.util.List;
 
 /**
  * {@code strike}: a blow at {@code target}, which must be within the reach of the striker's weapon (the one it
- * wields, else its natural weapon, else a fist: {@link Arms}), edge to edge (centre distance minus both radii).
+ * wields, else its natural weapon, else a fist: {@link Arms}), edge to edge (centre distance minus both radii),
+ * with no wall or pillar on the line between their centres ({@link RayCast#wallBetween}).
  * At its start it sets off {@code melee-attack}, which draws the hit and the damage. The duration is the
  * weapon's {@code strikeTime}, and for a wielded item times {@code 1 + soft(item kg / strength, MASS_K)}: a
  * heavy weapon in weak hands is slow. The whole is divided by the blow weapon's skill factor
@@ -59,9 +61,29 @@ public final class Strike implements Action<Strike.Params> {
         return first.position().distanceTo(second.position()) - first.radius() - second.radius();
     }
 
-    /** Whether {@code target} is within {@code striker}'s reach, edge to edge, as the start rules measure it. */
-    public static boolean inReach(Entity striker, Entity target) {
-        return gap(striker, target) <= reach(striker);
+    /**
+     * Whether {@code striker} can strike {@code target} from where it stands, as the start rules measure it: within
+     * its reach, edge to edge, and no wall between them.
+     */
+    public static boolean inReach(AreaView areaView, Entity striker, Entity target) {
+        return gap(striker, target) <= reach(striker)
+                && RayCast.wallBetween(areaView, striker, target, 0.0).isEmpty();
+    }
+
+    /**
+     * Checks that a blow of {@code reach} metres by {@code striker} gets to {@code target}.
+     *
+     * @throws InvalidAction if it is further, edge to edge, or a wall is between them
+     */
+    static void checkReach(AreaView areaView, Entity striker, Entity target, double reach) {
+        double gap = gap(striker, target);
+        if (gap > reach) {
+            throw new InvalidAction("target: " + target.id() + " is " + gap + " m away edge to edge, beyond reach "
+                    + reach + " m");
+        }
+        RayCast.wallBetween(areaView, striker, target, 0.0).ifPresent(wall -> {
+            throw new InvalidAction("target: " + target.id() + " is behind " + wall);
+        });
     }
 
     @Override
@@ -112,11 +134,7 @@ public final class Strike implements Action<Strike.Params> {
         if (target.radius() == null) {
             throw new InvalidAction("target: " + params.target() + " has no radius; only a circle can be struck");
         }
-        double gap = gap(striker, target);
-        if (gap > reach(striker)) {
-            throw new InvalidAction("target: " + params.target() + " is " + gap + " m away edge to edge, beyond reach "
-                    + reach(striker) + " m");
-        }
+        checkReach(self.areaView(), striker, target, reach(striker));
     }
 
     @Override

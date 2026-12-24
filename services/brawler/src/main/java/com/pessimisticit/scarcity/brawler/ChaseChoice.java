@@ -35,7 +35,7 @@ public final class ChaseChoice implements Choice {
         if (target.isEmpty()) {
             return Plan.none("nobody to fight in range");
         }
-        if (Strike.inReach(situation.entity(), target.get())) {
+        if (Strike.inReach(situation.areaView(), situation.entity(), target.get())) {
             return Plan.none(target.get().id() + " is in reach");
         }
         Optional<List<Position>> route = quarry.route(situation);
