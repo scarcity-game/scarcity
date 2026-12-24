@@ -47,9 +47,9 @@ describe('LogPanel in replay mode', () => {
     );
     const intent = container.querySelector('.log-entry[data-seq="13"]')!;
     expect(intent).toHaveAttribute('data-kind', 'intent');
+    expect(intent.querySelector(':scope > .log-what')).toHaveTextContent('orbital chose throw');
+    expect(intent.querySelector(':scope > .log-draws')).toBeNull();
     fireEvent.click(intent);
-    expect(intent.querySelector('.log-what')).toHaveTextContent('orbital chose throw');
-    expect(intent.querySelector('.log-draws')).toBeNull();
     expect(onSelect).toHaveBeenLastCalledWith(13);
   });
 });

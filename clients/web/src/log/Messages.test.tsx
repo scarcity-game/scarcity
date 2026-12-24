@@ -40,11 +40,11 @@ const minLevel = (label: string) =>
   screen.getByRole('combobox', { name: `Minimum level, ${label}` });
 
 describe('Messages panel', () => {
-  it('is named Messages and has a tab per category, Game first', () => {
+  it('is named Messages and has a tab per category and the narrative, Game first', () => {
     show(LEVELS);
     expect(screen.getByRole('region', { name: 'Messages' })).toBeInTheDocument();
     const tabs = screen.getAllByRole('tab').map((tab) => tab.textContent);
-    expect(tabs).toEqual(['Game', 'Client', 'Server', 'OOC']);
+    expect(tabs).toEqual(['Game', 'Narrative', 'Client', 'Server', 'OOC']);
     expect(screen.getByRole('tab', { name: 'Game' })).toHaveAttribute('aria-selected', 'true');
   });
 
@@ -111,12 +111,11 @@ describe('minimum level', () => {
 });
 
 describe('rows', () => {
-  it('are coloured by their type and say their level in their details', () => {
+  it('are coloured by their type and say their level in text', () => {
     show(LEVELS);
     const death = document.querySelector('[data-seq="5"]') as HTMLElement;
     const { fg, bg } = messageColours('game', 'death');
     expect(death).toHaveStyle({ color: fg, backgroundColor: bg });
-    fireEvent.click(death);
     expect(within(death).getByText('L9')).toBeInTheDocument();
   });
 
@@ -126,7 +125,6 @@ describe('rows', () => {
     const plain = document.querySelector('[data-seq="2"]') as HTMLElement;
     const { fg, bg } = messageColours('game', 'event');
     expect(plain).toHaveStyle({ color: fg, backgroundColor: bg });
-    fireEvent.click(plain);
     expect(within(plain).getByText('L2')).toBeInTheDocument();
   });
 
@@ -144,10 +142,6 @@ describe('rows', () => {
 });
 
 describe('a cause link to a hidden entry', () => {
-  function goToCause() {
-    fireEvent.click(screen.getByRole('button', { name: 'Details' }));
-    fireEvent.click(screen.getByRole('button', { name: /Go to its cause/ }));
-  }
   const chain: LogEntry[] = [
     entry(1, { level: 1, time: 10, kind: 'action-start', actionInProgress: { type: 'wait' } }),
     entry(2, { level: 7, time: 30, cause: 1, root: 1, type: 'damage' }),
@@ -158,7 +152,7 @@ describe('a cause link to a hidden entry', () => {
     show(chain, { onSelect });
     expect(seqs()).toEqual(['2']);
     expect(screen.getByText('1 hidden')).toBeInTheDocument();
-    goToCause();
+    fireEvent.click(screen.getByRole('button', { name: /Go to its cause/ }));
     expect(onSelect).toHaveBeenCalledWith(1);
     expect(seqs()).toEqual(['1', '2']);
     expect(screen.getByText('None hidden')).toBeInTheDocument();
@@ -166,7 +160,7 @@ describe('a cause link to a hidden entry', () => {
 
   it('is hidden again when the minimum level changes', () => {
     show(chain, { onSelect: vi.fn() });
-    goToCause();
+    fireEvent.click(screen.getByRole('button', { name: /Go to its cause/ }));
     fireEvent.change(minLevel('Game'), { target: { value: '6' } });
     expect(seqs()).toEqual(['2']);
   });

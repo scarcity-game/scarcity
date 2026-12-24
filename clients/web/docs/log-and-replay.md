@@ -19,7 +19,7 @@ The area view shows the area's log (`docs/log.md`) in a panel beside the room (b
   categorical `value` as an index), `describe` (an `intent` reads `orbital chose throw (reported: p = 0.25, u = 0.61)`: `p` is `weights[value] / sum` of `reported.draw` when it is categorical, `u` as sent; without a draw it is just `orbital chose throw`), `reportedDraw`, `controllerName`, `entityOf` (resource, else effect target, else the first entity in
   `changes`, else effect source), `shortId`, `formatLogTime` (`toFixed(2)`, same as the game time readout).
 - An `intent` entry's `reported.draw` is shown in full as an extra draw line starting `reported:` (`log-draw-reported`), so a reported choice is never mistaken for a draw of the game. `clock-anchored` is gone from the contract (#112); the client no longer describes it.
-- `src/log/summary.ts` `summarise`: the sentence a row shows, as parts (text, or an entity shown by its name). `describe` and `drawText` are the row's details, opened by a click (`LogPanel` keeps which are open).
+- `src/log/narrative.ts`, `narrativeText.ts`, `sight.ts`, `NarrativeTab.tsx`: the Narrative tab, told once per entries array (not per replay step) from the walls as first loaded.
 - `src/log/LogPanel.tsx`: renders the rows. Follows the newest entry unless scrolled up (8 px slop). Hover or focus of
   an entry calls `onHighlight(entityId)`.
   `AreaView` passes it to `RoomSvg` as `highlightId`, which draws a dashed ring (`.highlight-ring`).

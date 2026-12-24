@@ -1,9 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { MAX_LEVEL, MIN_LEVEL, useMinLevel, type MessageCategory } from '../prefs/messages.ts';
 import type { Resource } from '../resources/cache.ts';
 import { shortId } from './format.ts';
 import { LogEntryItem, type EntryView } from './LogEntryItem.tsx';
-import { filterIndex, type FilteredIndex, type LogIndex } from './logIndex.ts';
+import { filterIndex, type FilteredIndex, type LogIndex, type RowIndex } from './logIndex.ts';
 import { visibleWindow, type RowWindow } from './logWindow.ts';
 import { useAverageHeight, useLogScroll, type LogScroll } from './useLogScroll.ts';
 
@@ -17,9 +17,6 @@ export interface TabProps {
   onSelect?: (seq: number) => void;
   /** Called when an entity's name in an entry is clicked */
   onSelectEntity?: (entityId: string) => void;
-  /** The entries whose details are open. */
-  expanded: ReadonlySet<number>;
-  onToggle: (seq: number) => void;
 }
 
 /** What stands for `id` on the map now: itself, or the corpse it left once it is dead. */
@@ -33,30 +30,27 @@ function entityName(id: string, resources: ReadonlyMap<string, Resource>, index:
   return index.names.get(id) ?? shortId(id);
 }
 
-function LogRows(props: {
-  index: LogIndex;
+/** The rows of the window (`children`), between spacers as high as the rows not rendered. */
+export function WindowedRows(props: {
+  index: RowIndex;
   scroll: LogScroll;
   window: RowWindow;
-  view: EntryView;
+  children: ReactNode;
 }) {
-  const { index, scroll, window, view } = props;
+  const { index, scroll, window, children } = props;
   const { start, end } = window;
   const avgPx = scroll.avgRef.current;
   return (
     <>
       <div aria-hidden="true" style={{ height: start * avgPx }} />
-      <ul className="log-rows">
-        {index.rows.slice(start, end).map((entry) => (
-          <LogEntryItem key={entry.seq} entry={entry} view={view} />
-        ))}
-      </ul>
+      <ul className="log-rows">{children}</ul>
       <div aria-hidden="true" style={{ height: (index.rows.length - end) * avgPx }} />
     </>
   );
 }
 
 // The window of rows to render; it always holds the current entry's row.
-function useLogWindow(index: LogIndex, scroll: LogScroll, currentSeq: number | null): RowWindow {
+export function useLogWindow(index: RowIndex, scroll: LogScroll, currentSeq: number | null): RowWindow {
   const window = visibleWindow({
     rowCount: index.rows.length,
     scrollTop: scroll.scrollTop,
@@ -77,7 +71,7 @@ interface ViewInput {
 }
 
 export function entryView({ props, full, onSelect }: ViewInput): EntryView {
-  const { resources, onHighlight, currentSeq = null, onSelectEntity, expanded, onToggle } = props;
+  const { resources, onHighlight, currentSeq = null, onSelectEntity } = props;
   function nameOf(id: string): string {
     return entityName(id, resources, full);
   }
@@ -92,8 +86,6 @@ export function entryView({ props, full, onSelect }: ViewInput): EntryView {
     onHighlight: (id) => onHighlight?.(id && presentId(id, resources, full)),
     onSelect,
     onSelectEntity: onSelectEntity && ((id) => onSelectEntity(presentId(id, resources, full))),
-    expanded,
-    onToggle,
   };
 }
 
@@ -177,7 +169,11 @@ export function MessagesTab(
         {index.rows.length === 0 ? (
           <p className="log-empty">{emptyText(label, total)}</p>
         ) : (
-          <LogRows index={index} scroll={scroll} window={window} view={view} />
+          <WindowedRows index={index} scroll={scroll} window={window}>
+            {index.rows.slice(window.start, window.end).map((entry) => (
+              <LogEntryItem key={entry.seq} entry={entry} view={view} />
+            ))}
+          </WindowedRows>
         )}
       </div>
     </>

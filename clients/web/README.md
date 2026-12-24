@@ -251,12 +251,15 @@ npm run dev
 ## Area log
 Beside the room (below it on a narrow screen) the area view lists the area's log: what happened, in order, one line
 per thing that happened at one game time.
-Every line shows the game time and what happened, in a sentence; a name in it selects who it names (the corpse, once
-it is dead). Click a line for its details: the entry as it was logged, and every random draw in full, with its
-distribution, parameters, bounds and value. Something set off earlier (the rubble's decay
-ending twenty seconds after the throw) links back to what set it off in its details; click the link to go there. The panel follows the newest entry until you scroll up.
+Every line shows the game time, the kind of entry, the resource's name and what happened. Every random draw is
+shown in full, with its distribution, parameters, bounds and value. Something set off earlier (the rubble's decay
+ending twenty seconds after the throw) links back to what set it off; click the link to go there. The panel follows the newest entry until you scroll up.
 Hover or focus an entry to ring its entity in the room. The log is read from `GET /api/world/log` when the
 socket reports a newer `logSeq` (polled every 5 s while the socket is not live); the newest 2,000 entries are kept.
+A dead creature's name selects its corpse.
+
+The **Narrative** tab tells the same log to the player as it goes: "you see a jackal", "the goblin misses!", "you gain
+a level". It has only what your character does, suffers or sees; the Game tab has everything, with the numbers.
 
 ## Game time and animation
 The area view shows the area's game time, `area.state.time`, as it is (`game time 1042.00`), and it jumps with each

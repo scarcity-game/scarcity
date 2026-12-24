@@ -315,13 +315,17 @@ const FIGHT_TAGS: Record<string, [type: string, level: number]> = {
 function gaussian(what: string, mean: number, sd: number, value: number) {
   return { for: what, dist: 'gaussian', mean, sd, value };
 }
+/** Where everything stood when the log began, the rat alive. */
+const descentStart = [...descentEntities.filter((each) => each.id !== RAT_CORPSE),
+  mobAt(DEAD_RAT, 'giant rat', { x: 2.6, y: 2.4 }, { radius: 0.15, hp: 2.1, maxHp: 3, ...dressedAs('giant-rat', []) })];
 /** The end of a fight on that floor: the player kills a rat, and trades blows with the goblin. */
 export const descentLog: LogEntry[] = [
+  { time: 3718, kind: 'snapshot', changes: descentStart.map(({ id, ...state }) => ({ id, type: 'entity', op: 'snapshot', state })), type: 'snapshot', level: 0 },
   { time: 3719, kind: 'action-start', resource: DESCENT_PLAYER, actionInProgress: { type: 'strike', params: { target: DEAD_RAT } }, type: 'attack', level: 7 },
   { time: 3719, loggedEffect: { type: 'melee-attack', params: { source: DESCENT_PLAYER, target: DEAD_RAT } }, result: { hit: true }, draws: [gaussian('hit', 0.21, 0.7, 0.58)] },
   { time: 3719, loggedEffect: { type: 'damage', params: { target: DEAD_RAT } }, result: { hpBefore: 2.1, hpAfter: 0, taken: 2.1 }, draws: [gaussian('damage', 4.2, 0.42, 4.37)],
-    changes: [{ id: DEAD_RAT, type: 'entity', op: 'changed', state: { name: 'giant rat' } }] },
-  { time: 3719, loggedEffect: { type: 'die', params: { target: DEAD_RAT } }, result: { corpse: RAT_CORPSE, lasts: 210 }, changes: [] },
+    changes: [] },
+  { time: 3719, loggedEffect: { type: 'die', params: { target: DEAD_RAT } }, result: { corpse: RAT_CORPSE, lasts: 210 }, changes: [{ id: DEAD_RAT, type: 'entity', op: 'destroyed' }] },
   { time: 3719, loggedEffect: { type: 'experience', params: { dead: DEAD_RAT } }, result: { dead: DEAD_RAT, recipients: [{ entity: DESCENT_PLAYER, levelBefore: 2.27, levelAfter: 2.31 }] } },
   { time: 3720.1, kind: 'action-end', resource: DESCENT_PLAYER, actionInProgress: { type: 'strike', params: { target: DEAD_RAT } }, type: 'attack', level: 1 },
   { time: 3722.3, kind: 'action-start', resource: DESCENT_PLAYER, actionInProgress: { type: 'strike', params: { target: DESCENT_GOBLIN } }, type: 'attack', level: 7 },

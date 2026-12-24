@@ -306,17 +306,22 @@ async function selectGoblin(page: Page): Promise<void> {
   await page.mouse.move(4, 700);
 }
 
-// The Messages panel with the blow on the goblin opened: its draws in full.
-async function openLogEntry(page: Page): Promise<void> {
+// The Narrative tab: the same fight, told to the player.
+async function narrative(page: Page): Promise<void> {
+  await page.getByRole('tab', { name: 'Narrative' }).click();
   await showMessages(page);
-  await page.locator('.log-entry[data-seq="8"]').click({ position: { x: 4, y: 8 } });
-  await page.mouse.move(4, 700);
 }
 
-// The dead rat's name clicked in the log: its corpse is selected.
+// The narrative's beginning: who is in view.
+async function narrativeStart(page: Page): Promise<void> {
+  await narrative(page);
+  await page.locator('.log-scroll').evaluate((log) => { log.scrollTop = 0; });
+}
+
+// The dead rat's name clicked in the narrative: its corpse is selected.
 async function selectDeadRat(page: Page): Promise<void> {
-  await showMessages(page);
-  await page.locator('.log-entry[data-seq="4"] .log-name').click();
+  await narrative(page);
+  await page.locator('.log-entry', { hasText: 'the giant rat dies!' }).locator('.log-name').click();
   await page.mouse.move(4, 700);
 }
 
@@ -374,7 +379,9 @@ export const scenes: Scene[] = [
   { name: 'descent-skills', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: skillsPanel },
   { name: 'descent-mob', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: selectGoblin },
   { name: 'descent-mob-hover', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: (page) => mark(page, DESCENT_GOBLIN).hover() },
-  { name: 'descent-log', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: openLogEntry },
+  { name: 'descent-log', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: showMessages },
+  { name: 'descent-narrative', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: narrative },
+  { name: 'descent-narrative-start', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: narrativeStart },
   { name: 'descent-corpse', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: selectDeadRat },
   { name: 'descent-move-up', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: moveUpToGiant },
   { name: 'descent-died', path: `${DESCENT_BASE}8${DESCENT_AREA}`, title: 'Level 3', show: playerDies },

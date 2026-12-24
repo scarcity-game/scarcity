@@ -8,7 +8,7 @@ import {
   formatQuantity,
   type Quantity,
 } from '../format/units.ts';
-import { actionObject, actionWords } from '../format/actionWords.ts';
+import { actionObject, doing } from '../format/actionWords.ts';
 import { boundsOfEntity, cellOf, polygonOf, sizeOf } from '../components/shapes.ts';
 import { cellFacts, cellKeyFacts, type CellLookup } from './cellFacts.ts';
 import type { Resource } from '../resources/cache.ts';
@@ -98,9 +98,8 @@ export function actionOf(entity: Resource, { resources, now }: Surroundings = {}
   const end = numberOf(action.end);
   const left = end === null || now === undefined ? 0 : end - now;
   const time = left > 0 ? `, ${formatQuantity(left, 'time')} left` : '';
-  const doing = actionWords(textOf(action.type)).doing;
   return {
-    value: `${doing}${objectText(action.params, resources)}${time}`,
+    value: `${doing(textOf(action.type))}${objectText(action.params, resources)}${time}`,
     title: exactJson(action),
   };
 }

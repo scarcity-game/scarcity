@@ -1,6 +1,13 @@
 import { field } from '../resources/fields.ts';
 import type { LogEntry } from './types.ts';
 
+/** What a tab's scrolling and windowing need of its rows. */
+export interface RowIndex {
+  rows: readonly unknown[];
+  /** seq -> its (first) row */
+  rowOfSeq: ReadonlyMap<number, number>;
+}
+
 /**
  * The log as the panel shows it: flat, one row per entry in log order (seq),
  * each one thing that happened at one game time. What caused an entry is a

@@ -484,6 +484,7 @@ interface LogSectionProps {
 function LogSection(props: LogSectionProps) {
   const { logStore, logEntries, replay, view, onHighlight, onSelectEntity } = props;
   const logError = useLogError(logStore);
+  const { user } = useAuth();
   const { player, state } = replay;
   return (
     <div className="area-log">
@@ -496,6 +497,7 @@ function LogSection(props: LogSectionProps) {
         currentSeq={state !== null && state.index >= 0 ? state.seq : null}
         onSelect={player !== null ? (seq) => player.seekSeq(seq) : undefined}
         onSelectEntity={onSelectEntity}
+        userId={user?.id}
       />
     </div>
   );

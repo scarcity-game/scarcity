@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react';
 import { MESSAGE_CATEGORIES, type MessageCategory } from '../prefs/messages.ts';
 import type { Resource } from '../resources/cache.ts';
-import { buildLogIndex } from './logIndex.ts';
+import { buildLogIndex, type LogIndex } from './logIndex.ts';
 import { ClientTab } from './ClientTab.tsx';
-import { MessagesTab } from './MessagesTab.tsx';
+import { MessagesTab, type TabProps } from './MessagesTab.tsx';
+import { NarrativeTab } from './NarrativeTab.tsx';
 import type { LogEntry } from './types.ts';
 
 interface LogPanelProps {
@@ -17,21 +18,30 @@ interface LogPanelProps {
   onSelect?: (seq: number) => void;
   /** Called when an entity's name in an entry is clicked */
   onSelectEntity?: (entityId: string) => void;
+  /** The signed-in user (`sub`): their entity is "you" in the narrative. */
+  userId?: string;
 }
 
-function tabId(category: MessageCategory): string {
+/** The tabs: the message categories, and the narrative, which is the Game category's log told as a story. */
+type TabId = MessageCategory | 'narrative';
+
+const TABS: { id: TabId; label: string }[] = MESSAGE_CATEGORIES.flatMap((category) =>
+  category.id === 'game' ? [category, { id: 'narrative', label: 'Narrative' }] : [category],
+);
+
+function tabId(category: TabId): string {
   return `messages-tab-${category}`;
 }
 
-function panelId(category: MessageCategory): string {
+function panelId(category: TabId): string {
   return `messages-panel-${category}`;
 }
 
-function Tabs(props: { active: MessageCategory; onChange: (category: MessageCategory) => void }) {
+function Tabs(props: { active: TabId; onChange: (tab: TabId) => void }) {
   const { active, onChange } = props;
   return (
     <div role="tablist" aria-label="Message categories" className="messages-tabs">
-      {MESSAGE_CATEGORIES.map(({ id, label }) => (
+      {TABS.map(({ id, label }) => (
         <button
           key={id}
           type="button"
@@ -49,26 +59,23 @@ function Tabs(props: { active: MessageCategory; onChange: (category: MessageCate
   );
 }
 
-/** The entries whose details are open; kept here, as a row scrolled away is not rendered. */
-function useExpanded() {
-  const [expanded, setExpanded] = useState<ReadonlySet<number>>(new Set());
-  function onToggle(seq: number) {
-    setExpanded((before) => {
-      const after = new Set(before);
-      if (!after.delete(seq)) after.add(seq);
-      return after;
-    });
-  }
-  return { expanded, onToggle };
+/** What the chosen tab shows. */
+function TabBody({
+  active,
+  userId,
+  ...props
+}: TabProps & { active: TabId; userId?: string; full: LogIndex }) {
+  if (active === 'client') return <ClientTab {...props} />;
+  if (active === 'narrative') return <NarrativeTab {...props} userId={userId} />;
+  const label = TABS.find((tab) => tab.id === active)?.label ?? '';
+  return <MessagesTab key={active} {...props} category={active} label={label} />;
 }
 
-/** The Messages panel (#263): a tab per category, each with its own minimum level. */
+/** The Messages panel (#263): a tab per category, each with its own minimum level, and the narrative. */
 export function LogPanel(props: LogPanelProps) {
-  const { entries, ...given } = props;
-  const rest = { ...given, ...useExpanded() };
-  const [active, setActive] = useState<MessageCategory>('game');
+  const { entries, ...rest } = props;
+  const [active, setActive] = useState<TabId>('game');
   const full = useMemo(() => buildLogIndex(entries), [entries]);
-  const label = MESSAGE_CATEGORIES.find((category) => category.id === active)?.label ?? '';
   return (
     <section className="log-panel" aria-label="Messages">
       <Tabs active={active} onChange={setActive} />
@@ -78,11 +85,7 @@ export function LogPanel(props: LogPanelProps) {
         aria-labelledby={tabId(active)}
         className="messages-tabpanel"
       >
-        {active === 'client' ? (
-          <ClientTab {...rest} full={full} />
-        ) : (
-          <MessagesTab key={active} {...rest} category={active} label={label} full={full} />
-        )}
+        <TabBody {...rest} active={active} full={full} />
       </div>
     </section>
   );

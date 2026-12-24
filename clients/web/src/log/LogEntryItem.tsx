@@ -1,5 +1,6 @@
-import { createElement, type CSSProperties, type KeyboardEvent, type MouseEvent } from 'react';
+import type { CSSProperties, KeyboardEvent, MouseEvent } from 'react';
 import {
+  contactPartner,
   describe,
   drawText,
   exactDetail,
@@ -10,7 +11,6 @@ import {
 } from './format.ts';
 import { messageColours, type MessageCategory } from '../prefs/messages.ts';
 import { DEFAULT_TYPE, categoryOf, levelOf } from './logIndex.ts';
-import { summarise, type Part } from './summary.ts';
 import type { LogEntry } from './types.ts';
 
 /** What every entry of the log needs to render and react. */
@@ -26,33 +26,30 @@ export interface EntryView {
   onSelect?: (seq: number) => void;
   /** Called when the entity's name in an entry is clicked: it selects the entity (#79). */
   onSelectEntity?: (entityId: string) => void;
-  /** The entries whose details are open. */
-  expanded: ReadonlySet<number>;
-  onToggle: (seq: number) => void;
 }
 
 function isActivation(event: KeyboardEvent<HTMLElement>): boolean {
   return event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ');
 }
 
-/** A click on the row, or Enter or Space on it, opens or closes its details, and selects it (in a replay). */
-function activateHandlers(seq: number, { onSelect, onToggle }: EntryView) {
-  function activate() {
-    onToggle(seq);
-    onSelect?.(seq);
-  }
+export function selectHandlers(seq: number, onSelect: EntryView['onSelect']) {
+  if (!onSelect) return {};
   return {
-    onClick: activate,
+    onClick: (event: MouseEvent<HTMLElement>) => {
+      event.stopPropagation();
+      onSelect(seq);
+    },
     onKeyDown: (event: KeyboardEvent<HTMLElement>) => {
       if (!isActivation(event)) return;
       event.preventDefault();
-      activate();
+      event.stopPropagation();
+      onSelect(seq);
     },
   };
 }
 
 // These events bubble from the row's buttons; the row handles them once.
-function highlightHandlers(entityId: string | null, onHighlight: EntryView['onHighlight']) {
+export function highlightHandlers(entityId: string | null, onHighlight: EntryView['onHighlight']) {
   function handler(id: string | null) {
     return (event: { stopPropagation(): void }) => {
       event.stopPropagation();
@@ -99,34 +96,26 @@ function LogName({ entityId, view }: { entityId: string; view: EntryView }) {
   );
 }
 
-/** What happened, in a sentence; the names in it select who they name. */
-function LogText({ entry, view }: { entry: LogEntry; view: EntryView }) {
-  function shown(part: Part) {
-    if (typeof part === 'string') return part;
-    return createElement(LogName, { entityId: part.entity, view });
-  }
-  const parts = summarise(entry, view.entryOf).map((part) => shown(part));
-  return createElement('span', { className: 'log-text' }, ...parts);
-}
-
-/** The entry as it was logged: its level and kind, its result, whom it acted upon, its draws in full and its cause. */
-function LogDetails({ entry, view }: { entry: LogEntry; view: EntryView }) {
-  function keepOpen(event: MouseEvent) {
-    event.stopPropagation(); // so its text can be selected
-  }
+function LogEntryHead({ entry, view }: { entry: LogEntry; view: EntryView }) {
+  const entityId = entityOf(entry);
   return (
-    <div className="log-details" onClick={keepOpen}>
+    <>
       <span className="log-level" title={`Level ${levelOf(entry)} of 11`}>
         L{levelOf(entry)}
       </span>{' '}
+      <span className="log-time" title={exactLogTime(entry.time)}>
+        {formatLogTime(entry.time)}
+      </span>{' '}
       <span className="log-kind">{entry.kind}</span>{' '}
+      {entityId !== null && (
+        <>
+          <LogName entityId={entityId} view={view} />{' '}
+        </>
+      )}
       <span className="log-what" title={exactDetail(entry)}>
         {describe(entry)}
       </span>
-      <LogCause entry={entry} view={view} />
-      <LogActedUpon entry={entry} view={view} />
-      <LogDraws entry={entry} />
-    </div>
+    </>
   );
 }
 
@@ -160,6 +149,31 @@ function LogCause({ entry, view }: { entry: LogEntry; view: EntryView }) {
   );
 }
 
+/** What interrupted the action of an `action-interrupted` entry: an effect, or a contact with an entity or the boundary. */
+function interruptedBy(entry: LogEntry, view: EntryView): string | null {
+  const cause = entry.cause === null ? undefined : view.entryOf?.(entry.cause);
+  if (cause === undefined) return null;
+  if (cause.kind === 'effect') return `by the ${effectType(cause)} effect`;
+  return cause.kind === 'contact' ? contactText(cause, entry.resource, view) : null;
+}
+
+function effectType(effect: LogEntry): string {
+  return effect.loggedEffect?.type ?? '';
+}
+
+function contactText(contact: LogEntry, mover: string | null, view: EntryView): string {
+  const partner = contactPartner(contact, mover);
+  return partner === null
+    ? "by contact with the area's boundary"
+    : `by contact with ${view.nameOf(partner)}`;
+}
+
+function LogInterruption({ entry, view }: { entry: LogEntry; view: EntryView }) {
+  if (entry.kind !== 'action-interrupted') return null;
+  const by = interruptedBy(entry, view);
+  return by === null ? null : <span className="log-interrupted-by"> {by}</span>;
+}
+
 /** The resources an effect acted upon that had an action in progress, and whether it was interrupted. */
 function LogActedUpon({ entry, view }: { entry: LogEntry; view: EntryView }) {
   const acted = entry.actedUpon ?? [];
@@ -177,7 +191,7 @@ function LogActedUpon({ entry, view }: { entry: LogEntry; view: EntryView }) {
 }
 
 /** The row's colours: its type's, from the preferences (the level is also written out, never colour alone). */
-function rowStyle(entry: LogEntry): CSSProperties {
+export function rowStyle(entry: LogEntry): CSSProperties {
   const { fg, bg } = messageColours(
     categoryOf(entry) as MessageCategory,
     entry.type ?? DEFAULT_TYPE,
@@ -185,10 +199,8 @@ function rowStyle(entry: LogEntry): CSSProperties {
   return { color: fg, backgroundColor: bg };
 }
 
-/** One entry: when, and what happened in a sentence; its details once opened. */
 export function LogEntryItem({ entry, view }: { entry: LogEntry; view: EntryView }) {
-  const { currentSeq, onHighlight, expanded } = view;
-  const open = expanded.has(entry.seq);
+  const { currentSeq, onSelect, onHighlight } = view;
   return (
     <li
       className={entry.seq === currentSeq ? 'log-entry log-current' : 'log-entry'}
@@ -198,17 +210,14 @@ export function LogEntryItem({ entry, view }: { entry: LogEntry; view: EntryView
       style={rowStyle(entry)}
       tabIndex={0}
       aria-current={entry.seq === currentSeq ? 'true' : undefined}
-      {...activateHandlers(entry.seq, view)}
+      {...selectHandlers(entry.seq, onSelect)}
       {...highlightHandlers(entityOf(entry), onHighlight)}
     >
-      <button type="button" className="log-toggle" aria-expanded={open} aria-label="Details">
-        {open ? '▾' : '▸'}
-      </button>{' '}
-      <span className="log-time" title={exactLogTime(entry.time)}>
-        {formatLogTime(entry.time)}
-      </span>{' '}
-      <LogText entry={entry} view={view} />
-      {open && <LogDetails entry={entry} view={view} />}
+      <LogEntryHead entry={entry} view={view} />
+      <LogInterruption entry={entry} view={view} />
+      <LogCause entry={entry} view={view} />
+      <LogActedUpon entry={entry} view={view} />
+      <LogDraws entry={entry} />
     </li>
   );
 }

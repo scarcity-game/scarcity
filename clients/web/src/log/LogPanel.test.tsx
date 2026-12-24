@@ -31,16 +31,6 @@ function entry(
   };
 }
 
-/** Opens an entry's details: the row itself is a click target. */
-function open(container: HTMLElement, seq: number): HTMLElement {
-  const row = container.querySelector<HTMLElement>(`[data-seq="${seq}"]`)!;
-  fireEvent.click(row);
-  return row;
-}
-function textOf(container: HTMLElement, seq: number) {
-  return container.querySelector(`[data-seq="${seq}"] .log-text`);
-}
-
 const damage: LogDraw = {
   for: 'damage',
   dist: 'gaussian',
@@ -116,13 +106,14 @@ const interruptions: LogEntry[] = [
 describe('LogPanel interruptions', () => {
   it('shows the cause of an interruption and who was acted upon', () => {
     const { container } = render(<LogPanel entries={interruptions} resources={resources} />);
-    expect(textOf(container, 201)).toHaveTextContent('orbiter is stopped while moving, by a blow');
-    expect(textOf(container, 203)).toHaveTextContent('moving, bumping into pillar');
-    expect(textOf(container, 205)).toHaveTextContent("moving, at the area's edge");
-    expect(open(container, 201)).toHaveTextContent('interrupted step at (3, 2) m');
-    const acted = open(container, 200);
-    expect(acted).toHaveTextContent('acted upon: orbiter, action interrupted');
-    expect(acted).toHaveTextContent('acted upon: pillar, in recovery, not interrupted');
+    function text(seq: number) {
+      return container.querySelector(`[data-seq="${seq}"]`)!.textContent;
+    }
+    expect(text(201)).toContain('interrupted step at (3, 2) m by the damage effect');
+    expect(text(203)).toContain('by contact with pillar');
+    expect(text(205)).toContain("by contact with the area's boundary");
+    expect(text(200)).toContain('acted upon: orbiter, action interrupted');
+    expect(text(200)).toContain('acted upon: pillar, in recovery, not interrupted');
   });
 });
 
@@ -136,34 +127,18 @@ describe('LogPanel', () => {
     expect(container.querySelector('.log-entry .log-entry')).toBeNull();
     const start = container.querySelector('[data-seq="100"]') as HTMLElement;
     expect(within(start).getAllByText('orbiter')[0]).toBeInTheDocument();
-    expect(start.querySelector('.log-text')).toHaveTextContent('orbiter throws something');
-  });
-
-  it("opens an entry's details on a click or Enter, and closes them again", () => {
-    const { container } = render(<LogPanel entries={throwTree} resources={resources} />);
-    const row = container.querySelector<HTMLElement>('[data-seq="100"]')!;
-    const toggle = within(row).getByRole('button', { name: 'Details' });
-    expect(toggle).toHaveAttribute('aria-expanded', 'false');
-    expect(row.querySelector('.log-details')).toBeNull();
-    fireEvent.click(toggle);
-    expect(toggle).toHaveAttribute('aria-expanded', 'true');
-    expect(row.querySelector('.log-what')).toHaveTextContent('start throw');
-    fireEvent.click(row.querySelector('.log-details')!); // its text can be selected
-    expect(row.querySelector('.log-details')).not.toBeNull();
-    fireEvent.keyDown(row, { key: 'Enter' });
-    expect(row.querySelector('.log-details')).toBeNull();
+    expect(start.querySelector('.log-what')).toHaveTextContent('start throw');
   });
 
   it('shows names from the cache and the changes, and the damage draw in full', () => {
     const { container } = render(<LogPanel entries={throwTree} resources={resources} />);
-    // Names from the cache, and from the entry's changes (pebble).
+    // Names from the cache, from the entry's changes (pebble) and the action in words.
     expect(container.querySelector('[data-seq="103"] .log-name')).toHaveTextContent('pebble');
-    expect(textOf(container, 105)).toHaveTextContent('pillar takes 2.5 damage, 97.5 hp left');
-    expect(textOf(container, 101)).toHaveTextContent('orbiter hits pillar');
-    for (const { seq } of throwTree) open(container, seq);
+    expect(container.querySelector('[data-seq="105"] .log-name')).toHaveTextContent('pillar');
     expect(container.querySelector('[data-seq="105"] .log-what')).toHaveTextContent(
       'damage -> {"hpBefore":100,"hpAfter":97.5}',
     );
+    expect(container.querySelector('[data-seq="101"] .log-what')).toHaveTextContent('line-attack');
     // The damage draw in full; the throw's other effects log none.
     expect(
       screen.getByText('damage: gaussian mean=2.5 sd=1 truncate=[0.5, 4) -> value=2.5'),
@@ -179,12 +154,10 @@ describe('LogPanel', () => {
     ];
     const onSelect = vi.fn();
     const { container } = render(<LogPanel entries={entries} resources={resources} onSelect={onSelect} />);
-    for (const seq of [1, 2, 3]) open(container, seq);
-    onSelect.mockClear();
     const link = container.querySelector('[data-seq="2"] .log-cause') as HTMLElement;
     expect(link).toHaveTextContent(/^← from 17:22 start decay$/);
     fireEvent.click(link);
-    expect(onSelect.mock.calls).toEqual([[1]]);
+    expect(onSelect).toHaveBeenCalledWith(1);
     // Its cause is at the same time, just above: no link.
     expect(container.querySelector('[data-seq="3"] .log-cause')).toBeNull();
     // And none without a cause.
@@ -197,7 +170,6 @@ describe('LogPanel', () => {
       entry(2, 'action-end', 1, { time: 1062, resource: PEBBLE, actionInProgress: { type: 'decay', seq: 1 } }),
     ];
     const { container } = render(<LogPanel entries={entries} resources={resources} />);
-    open(container, 2);
     expect(container.querySelector('[data-seq="2"] .log-cause')?.tagName).toBe('SPAN');
   });
 
@@ -227,7 +199,7 @@ describe('LogPanel', () => {
       />,
     );
     const damageEntry = container.querySelector('[data-seq="105"]') as HTMLElement;
-    fireEvent.click(within(damageEntry).getByRole('button', { name: 'pillar' }));
+    fireEvent.click(within(damageEntry).getAllByRole('button')[0]!);
     expect(onSelectEntity).toHaveBeenCalledWith(PILLAR);
     expect(onSelect).not.toHaveBeenCalled();
   });
@@ -255,7 +227,7 @@ describe('LogPanel', () => {
     expect(onSelectEntity).toHaveBeenLastCalledWith(GOBLIN);
   });
 
-  it('shows a short id when nothing names the resource, and the snapshot entry in words', () => {
+  it('shows a short id when nothing names the resource, and the snapshot entry', () => {
     const entries = [
       entry(1, 'snapshot', null, { changes: [{ id: 'area:a', type: 'area', op: 'snapshot' }] }),
       entry(2, 'action-start', null, {
@@ -264,7 +236,9 @@ describe('LogPanel', () => {
       }),
     ];
     const { container } = render(<LogPanel entries={entries} resources={new Map()} />);
-    expect(textOf(container, 1)).toHaveTextContent('the whole area is recorded');
+    expect(container.querySelector('[data-seq="1"] .log-what')).toHaveTextContent(
+      'snapshot (1 resources)',
+    );
     expect(container.querySelector('[data-seq="2"] .log-name')).toHaveTextContent('entity:…00f1');
   });
 
@@ -285,7 +259,7 @@ describe('LogPanel', () => {
       const { container } = render(
         <LogPanel entries={[intent({ reported })]} resources={resources} />,
       );
-      const line = open(container, 1);
+      const line = container.querySelector('[data-seq="1"]')!;
       expect(line.querySelector('.log-name')).toHaveTextContent('orbiter');
       expect(line.querySelector('.log-what')).toHaveTextContent('orbital chose throw');
       expect(line.querySelector('.log-draws')).toBeNull();
@@ -293,7 +267,7 @@ describe('LogPanel', () => {
 
     it('shows an intent without a reported draw plainly, with no draw list', () => {
       const { container } = render(<LogPanel entries={[intent({})]} resources={resources} />);
-      const line = open(container, 1);
+      const line = container.querySelector('[data-seq="1"]')!;
       expect(line.querySelector('.log-what')).toHaveTextContent('orbital chose throw');
       expect(line.querySelector('.log-what')).not.toHaveTextContent('reported');
       expect(line.querySelector('.log-draws')).toBeNull();
@@ -328,8 +302,7 @@ describe('LogPanel numbers', () => {
   it('cuts numbers to 4 figures and keeps the exact ones in tooltips', () => {
     const draw = { for: 'hit', dist: 'gaussian', mean: 4.2, sd: 1.123456789, value: 3.714159265 };
     const entry = { ...throwTree[0]!, time: 2149, draws: [draw] };
-    const { container } = render(<LogPanel entries={[entry]} resources={resources} />);
-    open(container, entry.seq);
+    render(<LogPanel entries={[entry]} resources={resources} />);
     const line = screen.getByText('hit: gaussian mean=4.2 sd=1.123 -> value=3.714');
     expect(line).toHaveAttribute('title', JSON.stringify(draw));
     expect(screen.getByText('35:49')).toHaveAttribute('title', '2149 s');

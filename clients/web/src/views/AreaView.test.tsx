@@ -302,7 +302,6 @@ describe('games and game views', () => {
     const { container, unmount } = renderAt(AREA_PATH);
     const logPanel = await screen.findByRole('region', { name: 'Messages' });
     await waitFor(() => expect(logPanel.querySelector('[data-seq="1"]')).not.toBeNull());
-    fireEvent.click(logPanel.querySelector('[data-seq="1"]')!);
     expect(
       within(logPanel).getByText('behaviour: categorical weights=[2, 1] u=0.7 -> value=1'),
     ).toBeInTheDocument();

@@ -53,7 +53,7 @@ function isRound(entity: Resource): boolean {
 }
 
 /** Whether the segment from `from` to `to` passes through the convex, counter-clockwise `polygon`. */
-function crossesPolygon(from: Point, to: Point, polygon: Point[]): boolean {
+export function crossesPolygon(from: Point, to: Point, polygon: Point[]): boolean {
   let enter = 0;
   let leave = 1;
   for (const [index, corner] of polygon.entries()) {

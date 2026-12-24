@@ -207,8 +207,8 @@ describe('area view animates an advance', () => {
     // The panel and the readout show the truth throughout.
     expect(screen.getByRole('timer')).toHaveTextContent('game time 17:23');
     // The log panel shows the intent line.
-    expect(container.querySelector('[data-seq="2"] .log-text')).toHaveTextContent(
-      'orbiter decides to move',
+    expect(container.querySelector('[data-seq="2"] .log-what')).toHaveTextContent(
+      'orbital chose step',
     );
   });
 
