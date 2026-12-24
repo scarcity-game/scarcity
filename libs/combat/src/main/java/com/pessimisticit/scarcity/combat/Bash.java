@@ -23,7 +23,8 @@ import java.util.Optional;
 
 /**
  * {@code bash}: a blow with the shield the basher holds at {@code target}, offered by every {@link Shield}
- * ({@link Shield#BASH}). The target must be within {@link #REACH}, edge to edge. At its start it sets off
+ * ({@link Shield#BASH}). The target must be within {@link #REACH}, edge to edge, and not behind a wall, as for a
+ * {@link Strike}. At its start it sets off
  * {@code melee-attack} struck with the shield ({@link #blowOf}), which draws the hit and the damage as a strike's,
  * with the {@code shields} skill for the weapon's. It takes {@link #BASH_TIME} divided by that skill's factor
  * ({@link MeleeAttack#skillFactor}).
@@ -126,11 +127,7 @@ public final class Bash implements Action<Bash.Params> {
         if (target.radius() == null) {
             throw new InvalidAction("target: " + params.target() + " has no radius; only a circle can be bashed");
         }
-        double gap = Strike.gap(basher, target);
-        if (gap > REACH) {
-            throw new InvalidAction("target: " + params.target() + " is " + gap + " m away edge to edge, beyond reach "
-                    + REACH + " m");
-        }
+        Strike.checkReach(self.areaView(), basher, target, REACH);
     }
 
     @Override

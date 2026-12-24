@@ -1,6 +1,6 @@
 // What the entity can strike, and the stairs it can take, from where it stands. The server decides; these are its rules
 // (`docs/action-types.md`, `strike` and `traverse`) read from what the view holds, so the bar offers what will be taken.
-import { positionOf } from '../../components/shapes.ts';
+import { polygonOf, positionOf, type Point } from '../../components/shapes.ts';
 import type { Resource } from '../../resources/cache.ts';
 import { field } from '../../resources/fields.ts';
 
@@ -51,6 +51,56 @@ function isRound(entity: Resource): boolean {
   return typeof entity.radius === 'number';
 }
 
+/** Whether the segment from `from` to `to` passes through the convex, counter-clockwise `polygon`. */
+function crossesPolygon(from: Point, to: Point, polygon: Point[]): boolean {
+  let enter = 0;
+  let leave = 1;
+  for (const [index, corner] of polygon.entries()) {
+    const next = polygon[(index + 1) % polygon.length] ?? corner;
+    const normal = { x: next.y - corner.y, y: corner.x - next.x };
+    const outside = (from.x - corner.x) * normal.x + (from.y - corner.y) * normal.y;
+    const along = (to.x - from.x) * normal.x + (to.y - from.y) * normal.y;
+    if (along === 0 && outside >= 0) return false;
+    if (along < 0) enter = Math.max(enter, -outside / along);
+    if (along > 0) leave = Math.min(leave, -outside / along);
+  }
+  return enter < leave;
+}
+
+/** Whether the segment from `from` to `to` comes within `radius` of `centre`. */
+function crossesCircle(from: Point, to: Point, centre: Point, radius: number): boolean {
+  const way = { x: to.x - from.x, y: to.y - from.y };
+  const length2 = way.x * way.x + way.y * way.y;
+  const nearest = ((centre.x - from.x) * way.x + (centre.y - from.y) * way.y) / (length2 || 1);
+  const share = Math.min(1, Math.max(0, nearest));
+  return Math.hypot(from.x + share * way.x - centre.x, from.y + share * way.y - centre.y) < radius;
+}
+
+/** Whether `entity`, a wall or another fixed obstacle, is on the line from `from` to `to`. */
+function blocks(
+  entity: Resource,
+  from: Point,
+  to: Point,
+  view: ReadonlyMap<string, Resource>,
+): boolean {
+  if (entity.entityKind !== 'fixed' || entity.overlap === true) return false;
+  const polygon = polygonOf(entity, view);
+  if (polygon) return crossesPolygon(from, to, polygon);
+  const centre = positionOf(entity);
+  const radius = numberIn(entity, 'radius');
+  return centre !== null && radius !== undefined && crossesCircle(from, to, centre, radius);
+}
+
+/** Whether a wall is on the line between the centres of `one` and `other`. */
+function wallBetween(one: Resource, other: Resource, view: ReadonlyMap<string, Resource>): boolean {
+  const from = positionOf(one);
+  const to = positionOf(other);
+  if (!from || !to) return false;
+  return [...view.values()].some(
+    (entity) => entity.id !== one.id && entity.id !== other.id && blocks(entity, from, to, view),
+  );
+}
+
 /** What `striker` can strike from where it stands, nearest first. */
 export function targetsInReach(striker: Resource, view: ReadonlyMap<string, Resource>): InReach[] {
   const own = numberIn(striker, 'radius') ?? 0;
@@ -60,7 +110,9 @@ export function targetsInReach(striker: Resource, view: ReadonlyMap<string, Reso
       entity,
       distance: distanceBetween(striker, entity) - own - (numberIn(entity, 'radius') ?? 0),
     }));
-  return nearest(targets, strikeReach(striker));
+  return nearest(targets, strikeReach(striker)).filter(
+    ({ entity }) => !wallBetween(striker, entity, view),
+  );
 }
 
 /** Stairs up that lead nowhere (the first floor's) can't be taken; stairs down always can. */

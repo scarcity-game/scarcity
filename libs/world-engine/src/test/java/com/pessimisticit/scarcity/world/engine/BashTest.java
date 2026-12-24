@@ -15,6 +15,7 @@ import com.pessimisticit.scarcity.world.model.DamageTypes;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.ItemPrototypes;
+import com.pessimisticit.scarcity.world.model.Materials;
 import com.pessimisticit.scarcity.world.model.Npc;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Prototypes;
@@ -98,6 +99,19 @@ class BashTest {
         // Edges 0.25 apart: beyond it, though a fist reaches 0.3.
         assertThatThrownBy(() -> bash(withBuckler(), target(0.75), List.of(buckler()), new ScriptedRandom()))
                 .isInstanceOf(IntentRejected.class).hasMessageContaining("beyond reach 0.2");
+    }
+
+    @Test
+    void aWallBetweenThemStopsABash() {
+        Entity wall = Materials.get("granite").wall(List.of(new Position(0.32, -1.0), new Position(0.38, -1.0),
+                new Position(0.38, 1.0), new Position(0.32, 1.0)))
+                .withId("entity:00000000-0000-4000-8000-000000000005").withVersion(1);
+        Area area = new Area("arena", 0.0, 0, new Turn(BASHER, BRAWLER, 0.0), List.of()).withId(AREA).withVersion(1);
+        AreaSnapshot walled = new AreaSnapshot(area, List.of(withBuckler(), target(0.6), onlooker(), wall),
+                new TreeMap<>(Map.of(BASHER, List.of(buckler()))), Map.of());
+        assertThatThrownBy(() -> Engine.advance(walled, Intent.of(BASHER, Bash.specFor(TARGET), BRAWLER),
+                new ScriptedRandom(), 1, CATALOGUE))
+                .isInstanceOf(IntentRejected.class).hasMessageContaining("is behind " + wall.id());
     }
 
     @Test
