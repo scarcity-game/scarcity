@@ -266,6 +266,12 @@ async function rememberedHover(page: Page): Promise<void> {
   await page.getByRole('tooltip').waitFor();
 }
 
+// Floor seen before and out of sight now, hovered (the first remembered cell, in the corridor by the stairs).
+async function rememberedFloorHover(page: Page): Promise<void> {
+  await page.locator('.floor-cell[data-remembered]').first().hover();
+  await page.getByRole('tooltip').waitFor();
+}
+
 // A floor cell picked on the map: the inspector shows its kind, neighbours, clearance and widths.
 async function floorCellSelected(page: Page): Promise<void> {
   await setPreference(page, 'Show floor cells');
@@ -482,6 +488,7 @@ export const scenes: Scene[] = [
   { name: 'floor-cell-selected', show: floorCellSelected },
   { name: 'fog', path: FOG_PATH, title: 'Level 4', show: async () => {} },
   { name: 'fog-floor-cells', path: FOG_PATH, title: 'Level 4', show: floorCells },
+  { name: 'fog-floor-hover', path: FOG_PATH, title: 'Level 4', show: rememberedFloorHover },
   { name: 'fog-remembered-hover', path: FOG_PATH, title: 'Level 4', show: rememberedHover },
   { name: 'arena', path: `${ARENA_BASE}00`, title: 'Arena', show: async () => {} },
   { name: 'bestiary', path: BESTIARY_PATH, title: 'Bestiary', show: async () => {} },

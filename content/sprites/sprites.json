@@ -8298,6 +8298,13 @@
       "description": "Timber shoring with nails: mine galleries and repairs."
     }
   },
+  "floors": {
+    "umber": "#7d5f43",
+    "clay": "#a0583c",
+    "sand": "#b89c5c",
+    "moss": "#66803f",
+    "slate": "#56728f"
+  },
   "materials": {
     "granite": "ashlar",
     "limestone": "ashlar",

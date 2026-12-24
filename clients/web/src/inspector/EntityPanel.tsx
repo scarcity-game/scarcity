@@ -33,6 +33,13 @@ function shownFromMemory(resource: Resource, resources: CellLookup | undefined):
   );
 }
 
+/** A cell's facts are for inspecting it: hovered, it only says that it is floor. */
+function shownFacts(resource: Resource, brief: boolean, around: Surroundings) {
+  return brief && resource.resourceKind === 'cell'
+    ? { main: [], more: [] }
+    : factsOf(resource, around);
+}
+
 /**
  * The entity panel (#79): one component, used as the hover card and in the dock.
  * Every value is the server's; a missing one shows "—". The entity's icon (#208)
@@ -40,7 +47,7 @@ function shownFromMemory(resource: Resource, resources: CellLookup | undefined):
  */
 export function EntityPanel(props: EntityPanelProps) {
   const { resource, stale = false, brief = false, ...around } = props;
-  const { main, more } = factsOf(resource, around);
+  const { main, more } = shownFacts(resource, brief, around);
   return (
     <div className="entity-panel" data-resource-id={resource.id}>
       <div className="entity-panel-head">

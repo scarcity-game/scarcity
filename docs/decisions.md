@@ -35,6 +35,9 @@ the same intents API.
 - **Seen empty is forgotten,** unlike a mob's memory (below): a mob must go on looking for its quarry, a player
   is shown the place as it is.
 - **Cost.** 1 to 5 ms an advance on descent levels of 900 to 1,300 cells, whose load takes 60 to 105 ms.
+- **Floors have a colour,** the human's choice: unseen, remembered and seen floor could not be told apart. It is drawn
+  last in a level's making, so a seed's layout, walls and mobs are as before; what is drawn after the level (ids, the
+  character) shifts.
 - **Games already running** begin their view at the next advance; levels left before that are shown whole.
 
 ## 2026-12-24: the web client is for desktop only

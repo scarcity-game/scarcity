@@ -4,7 +4,7 @@
   "title": "Scarcity sprite manifest",
   "type": "object",
   "additionalProperties": false,
-  "required": ["grid", "categories", "overlays", "qualities", "effects", "remains", "stains", "patterns", "materials"],
+  "required": ["grid", "categories", "overlays", "qualities", "effects", "remains", "stains", "patterns", "floors", "materials"],
   "properties": {
     "$schema": { "type": "string" },
     "grid": { "const": 32 },
@@ -106,6 +106,12 @@
       "type": "object",
       "propertyNames": { "pattern": "^[a-z][a-z-]*$" },
       "additionalProperties": { "$ref": "#/definitions/pattern" }
+    },
+    "floors": {
+      "type": "object",
+      "description": "Every `floorColor` of the game (docs/resources.md, \"Floors\") to its colour.",
+      "propertyNames": { "pattern": "^[a-z][a-z-]*$" },
+      "additionalProperties": { "$ref": "#/definitions/colour" }
     },
     "materials": {
       "type": "object",

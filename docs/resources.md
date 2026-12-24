@@ -443,6 +443,12 @@ with a weight above 0, the same weights in the same order as without bedrock (it
   read, or set to each material's first pattern without one; never an
   error.
 
+### Floors
+A generated area has a **`floorColor`**, drawn once when it is made (uniform, unlogged; the level's last draw): `umber`,
+`clay`, `sand`, `moss` or `slate`. It says only how the floor looks. The shade is the client's (`content/sprites`,
+`floors`); an area without one (built by hand, or made before #1575) is drawn as `umber`. Floor that is `remembered`
+("What a player sees") is drawn grey, whatever its colour, so no `floorColor` is a grey.
+
 ### Games
 | key | meaning |
 |---|---|

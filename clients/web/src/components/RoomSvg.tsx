@@ -6,7 +6,7 @@ import { drawnRadius, phaseOf } from '../sprites/choice.ts';
 import { EntitySprite } from '../sprites/Sprite.tsx';
 import { manifest } from '../sprites/manifest.ts';
 import { wallTurnAt } from '../sprites/stain.ts';
-import { FloorCells } from './FloorCells.tsx';
+import { FloorCells, floorCellsOf } from './FloorCells.tsx';
 import { HealthBars } from './HealthBars.tsx';
 import { PREFS } from '../prefs/catalogue.ts';
 import { usePreference } from '../prefs/store.ts';
@@ -157,8 +157,10 @@ function EntityMark({ entity, pos, flags, events, actedUpon, wallTurn }: EntityM
 
 interface RoomSvgProps extends RoomEvents {
   entities: Resource[];
-  /** The area's cells by id: a wall is drawn with its cell's polygon; the floor cells can be outlined. */
+  /** The area's cells by id: a wall is drawn with its cell's polygon, the floor with the floor cells. */
   cells?: Cells;
+  /** The area's `floorColor`. */
+  floorColor?: unknown;
   /** The game's pattern per wall material (`Game.materialPatterns`); absent: the manifest's defaults. */
   materialPatterns?: MaterialPatterns;
   /** The entity a log entry under the pointer is about; drawn with a ring. */
@@ -233,7 +235,7 @@ export function RoomSvg(props: RoomSvgProps) {
   );
 }
 
-/** What the map draws, bottom to top: floor cells (the "Show floor cells" preference), walls, moves, move mode, marks, health bars. */
+/** What the map draws, bottom to top: the floor (its cells outlined by the "Show floor cells" preference), walls, moves, move mode, marks, health bars. */
 function RoomLayers(allProps: RoomSvgProps & { scope: string; cellsShown: boolean }) {
   const { cellsShown, move } = allProps;
   // In move mode nothing on the map is selectable or hoverable: a click anywhere is a step target.
@@ -241,9 +243,14 @@ function RoomLayers(allProps: RoomSvgProps & { scope: string; cellsShown: boolea
   return (
     <>
       <PatternDefs {...props} />
-      {cellsShown && (
-        <FloorCells cells={props.cells} selectedId={props.selectedId} onSelect={props.onSelect} />
-      )}
+      <FloorCells
+        cells={props.cells}
+        floorColor={props.floorColor}
+        outlined={cellsShown}
+        selectedId={props.selectedId}
+        onSelect={props.onSelect}
+        onHover={props.onHover}
+      />
       <PolygonMarks {...props} />
       <MoveArrows entities={props.entities} />
       {move && <MoveOverlay overlay={move} />}
@@ -274,7 +281,7 @@ function mapPointer(view: ReturnType<typeof useMapView>, { move, onSelect }: Roo
 
 /** The view that fits the loaded shapes (a room with none shows a unit square). */
 function roomBox({ entities, cells }: RoomSvgProps) {
-  const bounds = boundsOfShapes(entities, cells) ?? { minX: 0, minY: 0, maxX: 1, maxY: 1 };
+  const bounds = boundsOfShapes([...entities, ...floorCellsOf(cells)], cells) ?? { minX: 0, minY: 0, maxX: 1, maxY: 1 };
   return svgBoxOf(bounds, PAD);
 }
 

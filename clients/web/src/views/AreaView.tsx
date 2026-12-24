@@ -468,8 +468,7 @@ function AreaRoom(props: AreaRoomProps) {
       {scene.area ? (
         <RoomSvg
           entities={scene.entities}
-          cells={scene.cells}
-          materialPatterns={materialPatterns}
+          {...{ cells: scene.cells, floorColor: scene.area.floorColor, materialPatterns }}
           highlightId={highlightId}
           selectedId={selection.selectedId}
           followedId={following.followedId}

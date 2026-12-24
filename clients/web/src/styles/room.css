@@ -41,8 +41,25 @@
   pointer-events: none;
 }
 
+/* The floor that has been seen, in the area's colour (--floor). The stroke hides the seams between cells. */
+.floor-cell-fill {
+  fill: color-mix(in srgb, var(--floor) 45%, Canvas);
+  stroke: color-mix(in srgb, var(--floor) 45%, Canvas);
+  stroke-width: 1;
+}
+
+/* Remembered floor is grey instead of half transparent, which would show the strokes. */
+.room-svg .floor-cell[data-remembered] {
+  opacity: 1;
+}
+
+.floor-cell[data-remembered] .floor-cell-fill {
+  fill: color-mix(in srgb, #808080 22%, Canvas);
+  stroke: color-mix(in srgb, #808080 22%, Canvas);
+}
+
 /* The floor cells' outline (the "Show floor cells" preference): faint until pointed at. */
-.floor-cell {
+.floor-cell.outlined {
   cursor: pointer;
 }
 
