@@ -136,7 +136,7 @@ public final class Sight {
     public boolean between(Cell cell, Entity entity) {
         Position from = viewer.position();
         Position to = entity.position();
-        return new Shape.Polygon(cell.polygon()).contact(from, to.x() - from.x(), to.y() - from.y(), 0.0) <= 1.0;
+        return cell.shape().contact(from, to.x() - from.x(), to.y() - from.y(), 0.0) <= 1.0;
     }
 
     /** {@code edge}, a point on a cell's outline, moved just inside it: on the line, it touches the cell's neighbours. */
