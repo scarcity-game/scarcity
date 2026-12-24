@@ -19,11 +19,13 @@ mind: `brawler` plays fighters; `predator` (#1511) and `grazer` (#1512) follow.
 Each choice is a `@Component` implementing `Choice`, weighted in
 `controller.weights`:
 - `strike` (`StrikeChoice`): the nearest creature it is hostile to (`Hostiles.nearest`, service-controller), when that
-  is in reach. The other two are then infeasible, so it always strikes. A mouse has no `strike`, so it never fights.
+  is in reach with no wall between them. The other two are then infeasible, so it always strikes. A mouse has no
+  `strike`, so it never fights.
 - `step` (`StepChoice`): at most `microbe.step.distance`, or its `stepReach` if that is less (a toadstool's is 0.75 m).
   - **Drift**, for a species with `Species.drifts()` (oozes, fungi, the zombie) that senses prey (the nearest creature
     it is hostile to, within its `vision`, among those world tells it of: the ones in sight): a heading drawn around the straight line to it (gaussian, sd
-    `microbe.step.drift-sd`), up to 5 tries for a clear one. It plans no way round walls; brawler does.
+    `microbe.step.drift-sd`), up to 5 tries for a clear one. It plans no way round walls; brawler does. With its
+    prey in reach but behind a wall it wanders.
   - **Wander**, for every other species (insects, mice), and when drifting finds no clear step: a heading drawn
     uniformly from `[0, 2π)` that is clear this turn (`ClearStep.anyHeading`: up to 10 tries). With none clear, step
     isn't feasible and it waits (#316).
