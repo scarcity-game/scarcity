@@ -17,7 +17,7 @@ import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 /**
- * The example in docs/actions.md ("Order at the same game time") and the
+ * A throw worked through (docs/actions.md, "Events") and the
  * throw tree in docs/log.md, scripted draw by draw.
  */
 class ThrowTreeTest {

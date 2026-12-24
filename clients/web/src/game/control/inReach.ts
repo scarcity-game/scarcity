@@ -4,7 +4,7 @@ import { polygonOf, positionOf, type Point } from '../../components/shapes.ts';
 import type { Resource } from '../../resources/cache.ts';
 import { field, numberField } from '../../resources/fields.ts';
 
-/** The reach of a bare fist, for an entity with no weapon of its own (`docs/resources.md`, "Weapons"). */
+/** The reach of a bare fist, for an entity with no weapon of its own (`docs/items.md`, "Weapons"). */
 const FIST_REACH = 0.3;
 
 /** How close stairs must be, centre to centre. */

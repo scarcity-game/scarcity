@@ -10,7 +10,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * Where the dive ends (#504): on a level at {@code diver.max-depth} or deeper the diver posts no more intents. It
- * stays up, so its level stands still; the game's owner abandons it (docs/resources.md, "Game status"), or the
+ * stays up, so its level stands still; the game's owner abandons it (docs/games.md, "Game status"), or the
  * sweep closes it once it has been idle long enough.
  */
 @Component

@@ -2,7 +2,7 @@ package com.pessimisticit.scarcity.world.model;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
-/** Why a game was closed: its {@code closedBecause} (docs/resources.md, "Game status"; #503). */
+/** Why a game was closed: its {@code closedBecause} (docs/games.md, "Game status"; #503). */
 public enum ClosedBecause {
     /** Its owner gave it up (#572), or the service playing it ended it. */
     @JsonProperty("abandoned") ABANDONED,

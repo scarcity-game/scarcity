@@ -13,9 +13,9 @@ import java.util.List;
  * {@code pending}. {@code activeEntity} is null (absent in JSON) when nobody
  * is; {@code pending} is never null, and absent in JSON reads as empty. Its
  * children are its entities. {@code passage} is the radius of the widest body its ways were made to let through; a
- * wider one passes walls as if it were that wide (docs/resources.md, "Too big for an area"). Absent: no body does.
+ * wider one passes walls as if it were that wide (docs/areas.md, "Too big for an area"). Absent: no body does.
  * It has no size: its walls are its edges
- * (docs/resources.md, "Walls"). The {@code width} and {@code height} that
+ * (docs/areas.md, "Walls"). The {@code width} and {@code height} that
  * areas stored before #298 have are ignored on read, and gone once it is
  * written again.
  */

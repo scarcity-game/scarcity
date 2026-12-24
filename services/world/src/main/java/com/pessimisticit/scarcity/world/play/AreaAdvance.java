@@ -24,7 +24,7 @@ import org.springframework.stereotype.Component;
 /**
  * One intent's advance, inside the caller's transaction: lock the area, check that its game can be played
  * (409), load it, check that the caller controls the entity (403), advance, commit, and note that someone
- * acted unless an intelligence service did (docs/resources.md, "Game status"). The engine checks
+ * acted unless an intelligence service did (docs/games.md, "Game status"). The engine checks
  * {@code ifVersion} (409) and the start rules (409, 422). Each step is a span (#592):
  * {@code world.advance.lock}, {@code world.area.load}, {@code world.engine}, {@code world.area.commit}
  * and {@code world.game.acted}.

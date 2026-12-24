@@ -77,7 +77,7 @@ public class World {
     }
 
     /**
-     * The cells of the area {@code id} now (docs/resources.md, "Cells"): {@code ?type=cell}, every page
+     * The cells of the area {@code id} now (docs/areas.md, "Cells"): {@code ?type=cell}, every page
      * of it, as {@link #entities} reads them.
      */
     public List<Cell> cells(String id) {

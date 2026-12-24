@@ -54,7 +54,7 @@ function actionTypeOf(entity: Resource): string | null {
 }
 
 /**
- * The appearance an entity is drawn with: the one the game writes on it (docs/resources.md, "Appearance"), or none
+ * The appearance an entity is drawn with: the one the game writes on it (docs/creatures.md, "Appearance"), or none
  * when it has none or it is not one.
  */
 export function appearanceOf(entity: Resource): Appearance | undefined {
@@ -110,7 +110,7 @@ function discColor(
 }
 
 /**
- * The remains of a dead creature (docs/resources.md, "Corpses"): an entity whose prototype is in the manifest's
+ * The remains of a dead creature (docs/creatures.md, "Corpses"): an entity whose prototype is in the manifest's
  * `remains` and whose appearance (the dead creature's) is of a known category. It is drawn in its stage's state of that
  * category (`bones` falls back to `dead`, `dead` to the first idle frame, lying on its side), one
  * pose and one turn picked by its id so it stays put, its colours tinted for the stage. Undefined for anything else.

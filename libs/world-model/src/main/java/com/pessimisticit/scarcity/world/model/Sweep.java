@@ -4,7 +4,7 @@ import java.util.List;
 
 /**
  * When a moving point first comes within a distance ({@code reach}) of a shape: the geometry that
- * contacts and line casts share (docs/resources.md, "Shapes"). The point is at {@code p} at time 0
+ * contacts and line casts share (docs/areas.md, "Shapes"). The point is at {@code p} at time 0
  * and moves by ({@code vx}, {@code vy}) per unit of time, relative to the shape. A point already
  * within {@code reach} (or within {@link #TOUCH} of it) meets the shape at 0 if it is closing on it,
  * and never if it is not, so a mover that starts touching or overlapping can move out. Infinity when

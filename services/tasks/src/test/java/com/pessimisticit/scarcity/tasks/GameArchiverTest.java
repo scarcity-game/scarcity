@@ -18,7 +18,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.support.TransactionTemplate;
 
-/** The archiver (docs/resources.md, "Game status"; #505) against Postgres ({@link TasksDbTest}). */
+/** The archiver (docs/games.md, "Game status"; #505) against Postgres ({@link TasksDbTest}). */
 class GameArchiverTest extends TasksDbTest {
 
     private static final String SERVICE = "{\"controller\": {\"kind\": \"service\", \"principal\": \"diver\"}}";

@@ -31,7 +31,7 @@ import com.pessimisticit.scarcity.world.model.rules.RayCast;
  * {@code throwing} skill's factor ({@link MeleeAttack#skillFactor}) and sd {@link MeleeAttack#DAMAGE_SD} of it, typed by
  * the item's weapon, bludgeoning if it has none. The same factor divides the scatter's sd {@code spread}, so a
  * practised thrower aims truer; no draw is added. A thrower that is still there discovers {@code throwing} (a
- * {@code discover-skill} triggered before the damage) if it has not (docs/resources.md, "Skills").
+ * {@code discover-skill} triggered before the damage) if it has not (docs/creatures.md, "Skills").
  */
 public final class LineAttack implements Effect<LineAttack.Params> {
 

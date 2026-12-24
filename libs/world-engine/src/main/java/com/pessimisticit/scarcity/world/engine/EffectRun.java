@@ -182,7 +182,7 @@ final class EffectRun implements EffectContext {
     }
 
     /**
-     * A stash's mass is its items' total, and its radius follows it (docs/resources.md); a change is
+     * A stash's mass is its items' total, and its radius follows it (docs/items.md); a change is
      * logged like any other.
      */
     private void refreshStash(String holder) {
@@ -208,7 +208,7 @@ final class EffectRun implements EffectContext {
     /**
      * A creature's {@code wearing}, the prototypes of its equipped items in slot order, and {@code wielding}, the
      * weapon of its equipped main-hand item, and {@code wornProtection}, the sum of its equipped items'
-     * armour ({@code protection × coverage}) (docs/resources.md).
+     * armour ({@code protection × coverage}) (docs/items.md).
      */
     private void refreshEquipment(String holder) {
         if (!(areaRun.peek(holder) instanceof Creature creature)) {

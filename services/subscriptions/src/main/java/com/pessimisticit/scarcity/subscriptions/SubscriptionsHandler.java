@@ -23,7 +23,7 @@ import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.node.ObjectNode;
 
 /**
- * The WebSocket protocol (root AGENTS.md, "WebSocket protocol"). Frames of one session arrive
+ * The WebSocket protocol (docs/websocket.md). Frames of one session arrive
  * sequentially on one container thread, so per-client state needs no locking beyond volatiles.
  */
 @Component

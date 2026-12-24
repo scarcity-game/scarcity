@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
- * {@code equip}: the creature that carries {@code item} wears or wields it (docs/resources.md, "Equipment"). Every
+ * {@code equip}: the creature that carries {@code item} wears or wields it (docs/items.md, "Equipment"). Every
  * other item it has equipped in one of the item's slots is unequipped first, in the order it holds them (a
  * two-handed weapon takes off a sword and a shield).
  */

@@ -26,7 +26,7 @@ import java.util.stream.Collectors;
  * same way. An update is the difference from the snapshot the advance ran
  * on, which is the stored state at the version before.
  *
- * <p>An entity whose items changed (a stash, docs/resources.md "Items and
+ * <p>An entity whose items changed (a stash, docs/items.md "Items and
  * stashes") gets one {@code applyChildren} for all of it, after the area's, so
  * a new stash exists before its first item; a stash that goes is emptied
  * first, as a resource with children can't be deleted.

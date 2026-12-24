@@ -9,7 +9,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * Where the orbiter's play ends (#576): a turn that comes at {@code orbital.max-time} game seconds or later gets no
- * intent. The orbiter stays up, so its area stands still; the game's owner abandons it (docs/resources.md, "Game
+ * intent. The orbiter stays up, so its area stands still; the game's owner abandons it (docs/games.md, "Game
  * status"), or the sweep closes it once it has been idle long enough.
  */
 @Component

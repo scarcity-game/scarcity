@@ -5,7 +5,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
  * How far a game has got, over all its areas: whether a player's character is still in it, and how deep it goes
- * (docs/resources.md, "Game status"; #1508). Joins the caller's transaction and starts none.
+ * (docs/games.md, "Game status"; #1508). Joins the caller's transaction and starts none.
  */
 public final class GameProgress {
 

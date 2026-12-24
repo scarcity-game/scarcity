@@ -2,7 +2,7 @@ package com.pessimisticit.scarcity.world.model;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
-/** A resource's {@code resourceKind} (docs/resources.md, "Resource types"). */
+/** A resource's {@code resourceKind} (docs/resources.md, "Glossary"). */
 public enum ResourceKind {
     @JsonProperty("game") GAME("game"),
     @JsonProperty("area") AREA("area"),

@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.random.RandomGenerator;
 
 /**
- * The arena's rack (docs/resources.md, "New games"): a stash of sample gear beside the player, to pick up and
+ * The arena's rack (docs/games.md, "New games"): a stash of sample gear beside the player, to pick up and
  * try on. Its {@code stash} has the mass and radius of its {@code items}; each has its id.
  */
 public record ArenaRack(Entity stash, List<Item> items) {

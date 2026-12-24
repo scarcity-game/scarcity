@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import org.junit.jupiter.api.Test;
 
-/** Categories, slots and equipped items on the wire (docs/resources.md, "Equipment"). */
+/** Categories, slots and equipped items on the wire (docs/items.md, "Equipment"). */
 class EquipmentTest {
 
     @Test

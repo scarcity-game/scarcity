@@ -23,7 +23,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * Makes new games from a profile (#455, docs/resources.md, "New games"), in one transaction: every
+ * Makes new games from a profile (#455, docs/games.md, "New games"), in one transaction: every
  * resource, the area's log begun with how it was made, and its queue offered, as at a seed.
  */
 @Component

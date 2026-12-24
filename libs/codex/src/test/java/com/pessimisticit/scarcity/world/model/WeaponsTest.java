@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.SplittableRandom;
 import org.junit.jupiter.api.Test;
 
-/** Weapons: their stats, damage types, and where they come from (docs/resources.md, "Weapons"). */
+/** Weapons: their stats, damage types, and where they come from (docs/items.md, "Weapons"). */
 class WeaponsTest {
 
     @Test

@@ -18,7 +18,7 @@ import java.util.random.RandomGenerator;
 import java.util.stream.Collectors;
 
 /**
- * What lives on each floor of a {@link DungeonBranch} (docs/resources.md, "What lives on a floor"; #1507). A species'
+ * What lives on each floor of a {@link DungeonBranch} (docs/areas.md, "What lives on a floor"; #1507). A species'
  * chance on a floor is its weight there over the sum of all: its {@link Rarity}'s in the branch times how well the floor
  * suits it, {@code exp(-(ln(floor / home) / sd)^2 / 2)}: 1 on its home floor, falling with the ratio of the two on either
  * side and never 0. A floor is an area's {@code depth} + 1.

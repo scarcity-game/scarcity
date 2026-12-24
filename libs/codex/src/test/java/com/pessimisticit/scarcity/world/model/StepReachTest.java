@@ -9,7 +9,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import tools.jackson.databind.node.ObjectNode;
 
-/** An entity's step reach and vision, for the client to draw (#517, docs/resources.md). */
+/** An entity's step reach and vision, for the client to draw (#517, docs/creatures.md). */
 class StepReachTest {
 
     @Test

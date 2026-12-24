@@ -61,7 +61,7 @@ export interface Effects {
 }
 
 /**
- * What an entity is drawn as (docs/resources.md, "Appearance"): its category's frames, painted in `colours`, with
+ * What an entity is drawn as (docs/creatures.md, "Appearance"): its category's frames, painted in `colours`, with
  * `overlays` on them. The game writes it on each entity (`entity.appearance`); a corpse has its dead creature's.
  */
 export interface Appearance {
@@ -105,7 +105,7 @@ export interface Tint {
 }
 
 /**
- * How a stain is drawn (docs/resources.md, "Stains"): a `splat` frame of the decal `category`, its `blood` slot the
+ * How a stain is drawn (docs/creatures.md, "Stains"): a `splat` frame of the decal `category`, its `blood` slot the
  * colour of its `bloodColor` tinted for its stage, its `outline` slot that darkened by the stage's `outline`, at
  * the stage's `opacity`.
  */

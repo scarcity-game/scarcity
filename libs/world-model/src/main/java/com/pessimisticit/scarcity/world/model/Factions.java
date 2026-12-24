@@ -6,7 +6,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * The faction relations (docs/resources.md, "Factions"): faction name to its {@link Faction}. The
+ * The faction relations (docs/creatures.md, "Factions"): faction name to its {@link Faction}. The
  * standard map is {@code /factions.json}; a game may set its own ({@link Game#factions()}). A
  * faction a map doesn't list is neutral.
  */

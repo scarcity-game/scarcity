@@ -8,7 +8,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.validation.annotation.Validated;
 
 /**
- * {@code tasks.games}: when the sweep idles and closes games nobody acts in (docs/resources.md, "Game status";
+ * {@code tasks.games}: when the sweep idles and closes games nobody acts in (docs/games.md, "Game status";
  * #503). How often it runs is the CronJob's schedule (k8s-resources/tasks).
  *
  * @param idleAfter a game nobody acted in for this long is {@code idle}

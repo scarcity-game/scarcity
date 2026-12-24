@@ -13,7 +13,7 @@ import java.util.TreeSet;
 import java.util.function.Supplier;
 
 /**
- * An area's cells as one tiling (docs/resources.md, "Cells"): made from generated pieces or read
+ * An area's cells as one tiling (docs/areas.md, "Cells"): made from generated pieces or read
  * from stored cells, changed by opening, closing or splitting a cell, each change returning the
  * cells it changed, created and deleted, with {@code clearance} and {@code width} kept current
  * nearby. Not thread-safe. Cell versions are the caller's: a changed cell keeps its version, a

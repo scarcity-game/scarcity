@@ -3,7 +3,7 @@ package com.pessimisticit.scarcity.world.model;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 /**
- * Where a creature wears or wields an item (docs/resources.md, "Equipment"). A creature's {@link Category} names
+ * Where a creature wears or wields an item (docs/items.md, "Equipment"). A creature's {@link Category} names
  * the slots it has; an item's {@code slots} are the ones it fills when equipped (a two-handed weapon fills both
  * hands). The order here is the order every list of slots is written in.
  */

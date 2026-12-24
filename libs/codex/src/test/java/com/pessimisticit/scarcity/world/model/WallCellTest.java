@@ -9,7 +9,7 @@ import com.pessimisticit.scarcity.world.model.rules.AreaView;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
-/** A wall names its cell and takes its shape from it (docs/resources.md, "Walls"). */
+/** A wall names its cell and takes its shape from it (docs/areas.md, "Walls"). */
 class WallCellTest {
 
     private static final String AREA = "area:00000000-0000-4000-8000-000000000001";

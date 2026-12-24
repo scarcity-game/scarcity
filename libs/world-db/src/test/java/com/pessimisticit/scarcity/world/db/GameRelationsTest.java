@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
-/** The faction relations an area is loaded and advanced under: its game's (docs/resources.md, "Factions"). */
+/** The faction relations an area is loaded and advanced under: its game's (docs/creatures.md, "Factions"). */
 class GameRelationsTest extends DbTest {
 
     private String areaIn(Game game) {

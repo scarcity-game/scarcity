@@ -12,7 +12,7 @@ import java.util.function.DoubleUnaryOperator;
 
 /**
  * Distances to the blocked part of a mesh: every non-floor cell, and every edge where the tiling
- * ends (docs/resources.md, "Cells"). A best-first search from the query's own cells, through floor
+ * ends (docs/areas.md, "Cells"). A best-first search from the query's own cells, through floor
  * cells only, finds blockers nearest first. The way from a point to its nearest blocker crosses
  * only floor cells, each no farther than that blocker, so the search can stop there.
  */

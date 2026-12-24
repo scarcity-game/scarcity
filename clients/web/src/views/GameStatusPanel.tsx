@@ -5,7 +5,7 @@ import { useAuth } from '../auth/AuthProvider.tsx';
 import type { Resource } from '../resources/cache.ts';
 import { isPlayable, ownedBy, ownerText, statusText } from './gameFacts.ts';
 
-// A game's status (`docs/resources.md`, "Game status"), its owner, and the owner's control to abandon it (#572).
+// A game's status (`docs/games.md`, "Game status"), its owner, and the owner's control to abandon it (#572).
 
 interface Abandon {
   confirming: boolean;

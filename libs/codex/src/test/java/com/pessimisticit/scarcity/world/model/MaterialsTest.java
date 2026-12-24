@@ -12,7 +12,7 @@ import java.util.Set;
 import java.util.SplittableRandom;
 import org.junit.jupiter.api.Test;
 
-/** The materials catalogue, derived masses and a game's material patterns (docs/resources.md, "Materials"). */
+/** The materials catalogue, derived masses and a game's material patterns (docs/areas.md, "Materials"). */
 class MaterialsTest {
 
     private static final List<Position> UNIT_SQUARE =

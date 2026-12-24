@@ -5,7 +5,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.random.RandomGenerator;
 
-/** The rules of an entity's {@code skills} map (docs/resources.md, "Skills"): what it may hold and how a mob's are varied. */
+/** The rules of an entity's {@code skills} map (docs/creatures.md, "Skills"): what it may hold and how a mob's are varied. */
 public final class Skills {
 
     private Skills() {

@@ -11,7 +11,7 @@ import java.util.List;
 
 /**
  * {@code train}: spends {@code params.points} of the entity's unspent {@code skillPoints} on {@code params.skill},
- * one it has discovered (docs/resources.md, "Skills"). It is {@link #instant}: no game time passes and the turn is
+ * one it has discovered (docs/creatures.md, "Skills"). It is {@link #instant}: no game time passes and the turn is
  * not spent; the points are, for good. At its end triggers {@code raise-skill}.
  */
 public final class Train implements Action<Train.Params> {

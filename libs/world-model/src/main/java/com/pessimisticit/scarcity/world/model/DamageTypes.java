@@ -3,7 +3,7 @@ package com.pessimisticit.scarcity.world.model;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 /**
- * How a blow's damage splits by type (docs/resources.md, "Weapons"): the shares {@code slashing}, {@code piercing}
+ * How a blow's damage splits by type (docs/items.md, "Weapons"): the shares {@code slashing}, {@code piercing}
  * and {@code bludgeoning}, each at least 0 and summing to 1. Armour mitigates by type ({@link Protection}).
  */
 public record DamageTypes(

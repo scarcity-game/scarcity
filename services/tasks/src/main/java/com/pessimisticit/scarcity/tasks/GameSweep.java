@@ -16,7 +16,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * Idles and closes the games nobody acts in (docs/resources.md, "Game status"; #503; out of world in #578): each
+ * Idles and closes the games nobody acts in (docs/games.md, "Game status"; #503; out of world in #578): each
  * playable game whose status {@link Game#swept} changes is written in a transaction of its own, under its row's
  * lock, its activity read again once the advances holding the game committed. A game it closes has its turns
  * deleted from the turn outbox. The lock and the second read make it agree with world's advances and abandons,

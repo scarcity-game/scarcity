@@ -1,4 +1,4 @@
-// The version rule from /AGENTS.md ("Versions detect missed updates"), as pure
+// The version rule of docs/resources.md ("Versions"), as pure
 // functions. `cached` is the version we hold for the id, undefined if none.
 
 /**

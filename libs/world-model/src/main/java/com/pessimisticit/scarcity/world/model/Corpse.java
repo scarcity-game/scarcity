@@ -3,7 +3,7 @@ package com.pessimisticit.scarcity.world.model;
 import java.util.List;
 
 /**
- * What a creature leaves when it dies (docs/resources.md, "Corpses"): a fixed entity others stand
+ * What a creature leaves when it dies (docs/creatures.md, "Corpses"): a fixed entity others stand
  * on, at its position, with its {@code radius} and {@code mass}, and {@code of}, the dead creature's
  * prototype, whose appearance it has: a client draws it from that. It ages ({@link Ageable}) through three prototypes:
  * {@link #FRESH} ({@code corpse}), {@link #ROTTEN} and {@link #BONES}. {@code bones} says whether the

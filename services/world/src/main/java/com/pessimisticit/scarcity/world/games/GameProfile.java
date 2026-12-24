@@ -4,7 +4,7 @@ import com.pessimisticit.scarcity.world.model.Owner;
 import tools.jackson.databind.JsonNode;
 
 /**
- * A kind of game a user may make with {@code POST /api/world/games} (docs/resources.md, "New games"): its name, the
+ * A kind of game a user may make with {@code POST /api/world/games} (docs/games.md, "New games"): its name, the
  * options the form shows, and the making. One class per profile; {@link GameController} finds it by name.
  */
 interface GameProfile {

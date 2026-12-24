@@ -11,9 +11,9 @@ const PROTOTYPE_DIRS = [
   'libs/world-seed/src/main/resources/seed',
 ];
 const NO_SPRITE = new Set(['placeholder']);
-/** The materials catalogue (docs/resources.md, "Materials"): each names the patterns a game may draw it with. */
+/** The materials catalogue (docs/areas.md, "Materials"): each names the patterns a game may draw it with. */
 const MATERIALS = 'libs/world-model/src/main/resources/materials.json';
-/** The game's body categories and their equipment slots (docs/resources.md, "Equipment"). */
+/** The game's body categories and their equipment slots (docs/items.md, "Equipment"). */
 const BODY_CATEGORIES = 'libs/world-model/src/main/resources/categories.json';
 /** The entity kinds that are creatures, and so have a body category. */
 const CREATURE_KINDS = new Set(['mob', 'npc', 'player']);
@@ -46,7 +46,7 @@ const fail = (message) => problems.push(message);
 
 const manifest = loadManifest();
 const sheets = loadSheets(manifest);
-/** What the game draws each prototype as (docs/resources.md, "Appearance"): the client draws these. */
+/** What the game draws each prototype as (docs/creatures.md, "Appearance"): the client draws these. */
 const appearances = loadAppearances();
 
 /** The slots a pattern tile may paint with: patterns are not recoloured, the generic four name their parts. */
@@ -292,7 +292,7 @@ const ITEMS = Object.fromEntries(loadItems().map((item) => [item.prototype, item
 const EQUIPMENT_SLOTS = new Set(['body', 'accent', 'detail']);
 
 /**
- * How each item looks worn (`appearances.json` `equipment`, docs/resources.md, "Appearance"): a known item with
+ * How each item looks worn (`appearances.json` `equipment`, docs/creatures.md, "Appearance"): a known item with
  * slots, a known overlay painting only with body, accent, detail (each a colour of the look) and the wearer's
  * outline, and `recolour` over the wearer's. The overlay's anchor is on every frame (but the remains) of every
  * category that can wear it: one whose body slots (`categories.json`) hold all the item's.
@@ -351,7 +351,7 @@ function prototypesOnDisk() {
   for (const { dir, file, json } of prototypeFiles) {
     const proto = json.prototype;
     // A fixed entity with no radius is a polygon (a wall), drawn with its material's pattern, not a
-    // sprite (docs/resources.md, "Walls"; #297); its material comes from the level, not the prototype.
+    // sprite (docs/areas.md, "Walls"; #297); its material comes from the level, not the prototype.
     // A placeholder has no radius either, and is excepted by NO_SPRITE; the remains (corpse, rotten-corpse,
     // bones) take the dead creature's radius and are drawn from its appearance (`remains`).
     if (json.radius === undefined && json.entityKind === 'fixed' && proto !== 'placeholder') continue;
@@ -373,7 +373,7 @@ function checkCoverage() {
 }
 
 /**
- * Body categories (docs/resources.md, "Equipment"): each of the game's categories is a sprite category, a
+ * Body categories (docs/items.md, "Equipment"): each of the game's categories is a sprite category, a
  * prototype's `category` is the one it is drawn as, and a creature drawn as one of them names it.
  */
 function checkBodyCategories() {

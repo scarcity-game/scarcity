@@ -18,7 +18,7 @@ import java.util.TreeSet;
 import java.util.random.RandomGenerator;
 
 /**
- * The area's items during one advance (docs/resources.md, "Items and stashes"): each one's state,
+ * The area's items during one advance (docs/items.md, "Items and stashes"): each one's state,
  * which entity holds it, and what happened to it. An entity whose items changed is written too, with
  * one version bump for all of it ({@link #holdersChanged}).
  */

@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.random.RandomGenerator;
 
 /**
- * A thing that can't act and can be picked up (docs/resources.md, "Items and stashes"): it lies in a
+ * A thing that can't act and can be picked up (docs/items.md, "Items and stashes"): it lies in a
  * {@link Stash}, or a creature carries it. Items are classes, as mobs are ({@link ItemPrototypes}): {@code Item} → a
  * category that fills defaults as it narrows ({@code Equippable} → {@code Weapon} → {@code Blade}) → the item
  * ({@code Longsword}), whose prototype holds the numbers. Its {@link Measure} comes from its class: a {@code count}
@@ -89,7 +89,7 @@ public abstract class Item extends Resource {
         return this;
     }
 
-    /** What it strikes with when thrown (docs/resources.md, "Weapons"); null for a thing that is no weapon. */
+    /** What it strikes with when thrown (docs/items.md, "Weapons"); null for a thing that is no weapon. */
     public WeaponStats thrown() {
         return null;
     }
