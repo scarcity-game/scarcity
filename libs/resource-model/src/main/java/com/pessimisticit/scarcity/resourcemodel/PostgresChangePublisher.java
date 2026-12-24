@@ -46,10 +46,7 @@ public class PostgresChangePublisher implements ChangePublisher {
             return;
         }
         sendBatch(stamped);
-        TurnNotice notice = TurnNotice.of(stamped);
-        if (notice != null) {
-            send(Channels.TURNS, json(notice));
-        }
+        stamped.turnNotice().ifPresent(notice -> send(Channels.TURNS, json(notice)));
     }
 
     private void sendBatch(ChangeBatch batch) {

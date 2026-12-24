@@ -1,5 +1,9 @@
 package com.pessimisticit.scarcity.world.model;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonValue;
+import com.pessimisticit.scarcity.world.model.mesh.Plane;
+import java.util.HashSet;
 import java.util.List;
 
 /**
@@ -61,11 +65,76 @@ public sealed interface Shape {
         }
     }
 
-    /** A convex polygon, counter-clockwise, in area coordinates (checked like {@code Entity.polygon}). */
+    /**
+     * A convex polygon in area coordinates, checked once, here: 3 or more vertices, no two equal,
+     * convex, counter-clockwise. In JSON it is the plain list of its vertices.
+     */
     record Polygon(List<Position> vertices) implements Shape {
 
+        /**
+         * How far, in metres, a vertex may lie right of an edge's line and still count as on it: a
+         * vertex put on an edge when a neighbouring cell is split is computed, and may miss the line by
+         * a rounding error (docs/resources.md, "Cells").
+         */
+        private static final double TOLERANCE = 1e-9;
+
+        /** Throws {@link IllegalArgumentException} naming {@code polygon} if the vertices are not a convex counter-clockwise polygon. */
+        @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
         public Polygon {
-            vertices = ConvexPolygon.check(vertices);
+            Check.required(vertices, "polygon");
+            if (vertices.size() < 3) {
+                throw new IllegalArgumentException("polygon: needs 3 or more vertices, got " + vertices.size());
+            }
+            vertices.forEach(vertex -> Check.required(vertex, "polygon"));
+            vertices = List.copyOf(vertices);
+            if (new HashSet<>(vertices).size() != vertices.size()) {
+                throw new IllegalArgumentException("polygon: no two vertices may be equal");
+            }
+            if (!(twiceArea(vertices) > 0.0)) {
+                throw new IllegalArgumentException("polygon: must be counter-clockwise and enclose an area");
+            }
+            for (int i = 0; i < vertices.size(); i++) {
+                requireAllLeft(vertices, i);
+            }
+        }
+
+        @Override
+        @JsonValue
+        public List<Position> vertices() {
+            return vertices;
+        }
+
+        /** The enclosed area, in square metres. */
+        public double area() {
+            return twiceArea(vertices) / 2.0;
+        }
+
+        /** The centre of mass of the enclosed area. */
+        public Position centroid() {
+            return Plane.centroid(vertices);
+        }
+
+        private static double twiceArea(List<Position> vertices) {
+            double sum = 0.0;
+            for (int i = 0; i < vertices.size(); i++) {
+                Position first = vertices.get(i);
+                Position second = vertices.get((i + 1) % vertices.size());
+                sum += first.x() * second.y() - second.x() * first.y();
+            }
+            return sum;
+        }
+
+        /** Every vertex is on the left of, or on, the edge from vertex {@code i} to the next: that is convex and counter-clockwise. */
+        private static void requireAllLeft(List<Position> vertices, int i) {
+            Position from = vertices.get(i);
+            Position to = vertices.get((i + 1) % vertices.size());
+            for (Position other : vertices) {
+                if (Plane.cross(from, to, other) < -TOLERANCE * from.distanceTo(to)) {
+                    throw new IllegalArgumentException(
+                            "polygon: must be convex and counter-clockwise; vertex " + other
+                                    + " is right of the edge " + from + " to " + to);
+                }
+            }
         }
 
         @Override

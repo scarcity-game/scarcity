@@ -41,11 +41,11 @@ public abstract class Entity extends Resource {
     private Double speed;
     private Double vision;
     private Double radius;
-    private List<Position> polygon;
+    private Shape.Polygon polygon;
     private String cell;
     /** A wall's shape, from its cell ({@link #resolve}); never written, so the cell stays the one source. */
     @JsonIgnore
-    private List<Position> cellPolygon;
+    private Shape.Polygon cellPolygon;
     private String material;
     private Double hp;
     private Double maxHp;
@@ -153,7 +153,7 @@ public abstract class Entity extends Resource {
 
     /** The convex outline in area coordinates, counter-clockwise, its centroid the {@code position}; null with a radius. */
     public List<Position> polygon() {
-        return polygon;
+        return polygon == null ? null : polygon.vertices();
     }
 
     /** The id of the wall cell this entity is (docs/resources.md, "Walls"); null on any other entity. */
@@ -170,7 +170,7 @@ public abstract class Entity extends Resource {
     public final Entity resolve(Cell wallCell) {
         EntityShapes.checkWall(id(), cell, wallCell);
         Entity copy = copy();
-        copy.cellPolygon = wallCell.polygon();
+        copy.cellPolygon = wallCell.shape();
         copy.position = wallCell.position();
         return copy;
     }
@@ -321,9 +321,9 @@ public abstract class Entity extends Resource {
     }
 
     private void validateShape() {
-        polygon = EntityShapes.checkKeys(cell, radius, polygon);
+        EntityShapes.checkKeys(cell, radius, polygon);
         if (polygon != null) {
-            position = ConvexPolygon.centroid(polygon);
+            position = polygon.centroid();
         }
     }
 
@@ -346,7 +346,7 @@ public abstract class Entity extends Resource {
     public final Entity withPosition(Position newPosition) {
         Entity copy = copy();
         if (polygon != null) {
-            copy.position = ConvexPolygon.centroid(polygon);
+            copy.position = polygon.centroid();
         } else if (cellPolygon == null) {
             copy.position = newPosition;
         }
@@ -364,7 +364,7 @@ public abstract class Entity extends Resource {
 
     /** The same entity with this outline (a convex polygon), and its centroid as the position; null drops it. */
     public final Entity withPolygon(List<Position> newPolygon) {
-        return validated(c -> c.polygon = newPolygon == null ? null : List.copyOf(newPolygon));
+        return validated(c -> c.polygon = newPolygon == null ? null : new Shape.Polygon(newPolygon));
     }
 
     public final Entity withName(String newName) {

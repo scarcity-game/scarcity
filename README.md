@@ -28,14 +28,14 @@ This is a monorepo. Each top-level group holds **modules**. A module is a librar
 ```
 services/      independently deployed microservices (Java 25 / Spring Boot 4 by default)
   auth/        users, bcrypt passwords, JWT minting + JWKS
-libs/          shared libraries (e.g. map generation, the resource model)
-content/       content modules (e.g. music, tilesets, item tables)
+libs/          shared libraries (e.g. the game rules, level generation, the resource model)
+content/       art and other content (the sprites)
 clients/       game clients
   web/         React + Vite browser client, for desktop
 k8s-resources/ Kubernetes manifests for everything deployed (namespace `scarcity`)
 modules.yaml   module registry: CI builds, tests, and deploys what is listed here
 AGENTS.md      how humans and agents work in this repo; start here
-docs/          cross-module contracts (resources, websocket) and the decision log
+docs/          cross-module contracts and the reasons behind them
 ```
 
 ## Architecture in one paragraph
@@ -44,10 +44,10 @@ Services are microservices that share the `scarcity` Kubernetes namespace.
 They talk to each other over plain HTTP. When a user starts an action, each
 call carries that user's JWT. `auth` mints the JWTs (RS256) and publishes a
 JWKS so other services can verify them without calling back. Every game object
-is a **resource**: it has a resource id, a type and a version, and it may
-contain other resources (game → area → entity → item). Clients subscribe to an
-area over WebSockets. Each change carries the resource's new version; a gap in
-versions tells the client it missed something and should do a REST refresh.
+is a **resource**: it has an id, a kind and a version, and it may contain other
+resources (game → area → entity → item). Clients load an area over REST, then
+subscribe to it over a WebSocket that carries each change. Versions and a
+checksum tell a client when it missed something and should read it again.
 Persistence is Postgres, backed up nightly. See
 [AGENTS.md](AGENTS.md) for the rules, [docs/resources.md](docs/resources.md)
 and [docs/websocket.md](docs/websocket.md) for the contracts, and
@@ -96,7 +96,7 @@ npm run dev
 ## Deployment
 
 Every push to `main` runs [.github/workflows/ci.yaml](.github/workflows/ci.yaml).
-It builds and tests every module in `modules.yaml`, pushes images to
+It builds and tests the modules in `modules.yaml` that changed, pushes images to
 `ghcr.io/scarcity-game/scarcity-<module>`, and applies `k8s-resources/` with
 kustomize. Pull requests run the build and tests only. See
 [k8s-resources/README.md](k8s-resources/README.md) for how a module registers a

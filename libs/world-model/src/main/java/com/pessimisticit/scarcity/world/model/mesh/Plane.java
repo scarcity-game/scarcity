@@ -10,7 +10,7 @@ public final class Plane {
     }
 
     /** Twice the signed area of a, b, c: positive when c is left of a to b. */
-    static double cross(Position a, Position b, Position c) {
+    public static double cross(Position a, Position b, Position c) {
         return (b.x() - a.x()) * (c.y() - a.y()) - (b.y() - a.y()) * (c.x() - a.x());
     }
 

@@ -51,7 +51,7 @@ public final class Cell extends Resource {
     }
 
     private Kind kind;
-    private List<Position> polygon;
+    private Shape.Polygon polygon;
     private Position position;
     private List<Neighbour> neighbours;
     private Double clearance;
@@ -68,7 +68,7 @@ public final class Cell extends Resource {
     public static Cell of(String id, Kind kind, List<Position> polygon, List<Neighbour> neighbours, Double clearance) {
         Cell cell = new Cell();
         cell.kind = kind;
-        cell.polygon = polygon == null ? null : List.copyOf(polygon);
+        cell.polygon = polygon == null ? null : new Shape.Polygon(polygon);
         cell.neighbours = neighbours == null ? null : new ArrayList<>(neighbours);
         cell.clearance = clearance;
         cell.validate();
@@ -86,6 +86,11 @@ public final class Cell extends Resource {
 
     /** The outline in area coordinates, counter-clockwise and convex; a vertex may lie on the line between its neighbours. */
     public List<Position> polygon() {
+        return polygon.vertices();
+    }
+
+    /** The {@link #polygon} as a shape. */
+    public Shape.Polygon shape() {
         return polygon;
     }
 
@@ -106,19 +111,19 @@ public final class Cell extends Resource {
 
     /** The enclosed area, in square metres. */
     public double area() {
-        return ConvexPolygon.area(polygon);
+        return polygon.area();
     }
 
     /** Metres from {@code p} to the cell's polygon: 0 inside it or on its edge. */
     public double distanceTo(Position p) {
-        return Plane.toPolygon(p, polygon);
+        return Plane.toPolygon(p, polygon.vertices());
     }
 
     /** The same cell with its version kept and these values, for the mesh. */
     public Cell with(Kind newKind, List<Position> newPolygon, List<Neighbour> newNeighbours, Double newClearance) {
         Cell copy = copy();
         copy.kind = newKind;
-        copy.polygon = List.copyOf(newPolygon);
+        copy.polygon = new Shape.Polygon(newPolygon);
         copy.neighbours = new ArrayList<>(newNeighbours);
         copy.clearance = newClearance;
         copy.validate();
@@ -129,11 +134,12 @@ public final class Cell extends Resource {
     protected void validate() {
         super.validate();
         Check.required(kind, "kind");
-        polygon = ConvexPolygon.check(polygon);
-        position = ConvexPolygon.centroid(polygon);
+        Check.required(polygon, "polygon");
+        position = polygon.centroid();
         Check.required(neighbours, "neighbours");
-        if (neighbours.size() != polygon.size()) {
-            throw new IllegalArgumentException("neighbours: one per edge, " + polygon.size() + ", got " + neighbours.size());
+        int edges = polygon.vertices().size();
+        if (neighbours.size() != edges) {
+            throw new IllegalArgumentException("neighbours: one per edge, " + edges + ", got " + neighbours.size());
         }
         neighbours.forEach(n -> Check.required(n, "neighbours"));
         neighbours = List.copyOf(neighbours);
