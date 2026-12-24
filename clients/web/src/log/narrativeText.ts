@@ -46,6 +46,11 @@ function ifSeen(cast: Cast, ids: unknown[], sentence: Part[]): Part[] | null {
   return ids.some((id) => cast.isYou(id) || cast.isSeen(id)) ? sentence : null;
 }
 
+/** Whether `id`'s own progress is told: the user's entity's, or anyone's to a spectator. */
+function isFollowed(cast: Cast, id: unknown): boolean {
+  return cast.isYou(id) || cast.watching;
+}
+
 function blow(entry: LogEntry, cast: Cast): Part[] | null {
   const source = param(entry, 'source');
   const target = param(entry, 'target');
@@ -106,7 +111,7 @@ function experience(entry: LogEntry, cast: Cast): Part[] | null {
   if (!Array.isArray(recipients)) return null;
   const told = recipients
     .map((each: unknown) => field<unknown>(each, 'entity'))
-    .filter((id) => cast.isYou(id) || cast.watching)
+    .filter((id) => isFollowed(cast, id))
     .map((id) => say`${cast.the(id)} ${verb(cast, id, 'gain', 'gains')} experience`);
   return told.length === 0 ? null : told.flatMap((each, i) => (i === 0 ? each : [', ', ...each]));
 }
@@ -117,16 +122,18 @@ function skillName(entry: LogEntry): string {
 
 function discover(entry: LogEntry, cast: Cast): Part[] | null {
   const id = param(entry, 'entity');
+  if (!isFollowed(cast, id)) return null;
   const discovers = verb(cast, id, 'discover', 'discovers');
-  return ifSeen(cast, [id], say`${cast.the(id)} ${discovers} a skill: ${skillName(entry)}`);
+  return say`${cast.the(id)} ${discovers} a skill: ${skillName(entry)}`;
 }
 
 function raise(entry: LogEntry, cast: Cast): Part[] | null {
   const id = param(entry, 'entity');
+  if (!isFollowed(cast, id)) return null;
   const level = numberField(entry.result, 'level');
   const to = level === undefined ? '' : ` to ${formatNumber(level)}`;
   const raises = verb(cast, id, 'raise', 'raises');
-  return ifSeen(cast, [id], say`${cast.the(id)} ${raises} ${skillName(entry)}${to}`);
+  return say`${cast.the(id)} ${raises} ${skillName(entry)}${to}`;
 }
 
 /** What someone does with an item. Who: the effect's `by`, else whoever's action caused it. */

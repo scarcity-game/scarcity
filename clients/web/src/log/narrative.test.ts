@@ -109,6 +109,22 @@ describe('growing, and things', () => {
   });
 });
 
+describe("a mob's skills", () => {
+  const skills = [
+    effect(2, 'discover-skill', { entity: GOBLIN, skill: 'swords' }),
+    effect(3, 'raise-skill', { entity: GOBLIN, skill: 'swords' }, { level: 2.04 }),
+  ];
+  it('are not told to a player who sees it', () => expect(after(...skills)).toEqual([]));
+
+  it('are told to a spectator', () => {
+    const area = snapshot({ [ME]: me, [GOBLIN]: creature('goblin', 1) });
+    expect(told([area, ...skills], new Map(), 'someone-else')).toEqual([
+      'the goblin discovers a skill: swords',
+      'the goblin raises swords to 2.04',
+    ]);
+  });
+});
+
 describe('being stopped', () => {
   function stopped(cause: LogEntry): string[] {
     return after(cause, entry(3, 'action-interrupted', { resource: ME, cause: 2 }));
