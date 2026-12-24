@@ -14,4 +14,10 @@ public abstract class Fungus extends Species {
     protected Fungus(String prototype, String name) {
         super(prototype, name, CATEGORY);
     }
+
+    /** It senses the living and drifts toward them. */
+    @Override
+    public boolean drifts() {
+        return true;
+    }
 }

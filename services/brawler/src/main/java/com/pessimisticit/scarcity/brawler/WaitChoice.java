@@ -1,5 +1,6 @@
 package com.pessimisticit.scarcity.brawler;
 
+import com.pessimisticit.scarcity.combat.Strike;
 import com.pessimisticit.scarcity.controller.Choice;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.rules.Wait;
@@ -32,7 +33,7 @@ public final class WaitChoice implements Choice {
     @Override
     public Plan plan(Situation situation) {
         Optional<Entity> target = quarry.target(situation);
-        if (target.isPresent() && Quarry.inReach(situation.entity(), target.get())) {
+        if (target.isPresent() && Strike.inReach(situation.entity(), target.get())) {
             return Plan.none(target.get().id() + " is in reach");
         }
         if (target.isEmpty() && roaming.plan(situation).feasible()) {

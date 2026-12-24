@@ -49,7 +49,7 @@ public final class FireAnt extends Ant implements Swarm {
 
     @Override
     protected String intelligence() {
-        return BRAWLER;
+        return MICROBE;
     }
 
     @Override

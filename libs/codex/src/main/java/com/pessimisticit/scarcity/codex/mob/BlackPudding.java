@@ -44,7 +44,7 @@ public final class BlackPudding extends Ooze implements Aberration {
 
     @Override
     protected String intelligence() {
-        return BRAWLER;
+        return MICROBE;
     }
 
     @Override

@@ -59,6 +59,11 @@ public final class Strike implements Action<Strike.Params> {
         return first.position().distanceTo(second.position()) - first.radius() - second.radius();
     }
 
+    /** Whether {@code target} is within {@code striker}'s reach, edge to edge, as the start rules measure it. */
+    public static boolean inReach(Entity striker, Entity target) {
+        return gap(striker, target) <= reach(striker);
+    }
+
     @Override
     public String name() {
         return NAME;

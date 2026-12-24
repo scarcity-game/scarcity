@@ -240,11 +240,12 @@ modules:
     context: .
     image: ghcr.io/scarcity-game/scarcity-orbital
 
-  # Plays the mice in every area: an intelligence service, world POSTs it each mouse's turn.
+  # Plays the unthinking creatures (mice, oozes, zombies, insects) in every area: an intelligence service, world POSTs
+  # it each turn.
   - name: microbe
     kind: service
     path: services/microbe
-    paths: [pom.xml, .mvn, config/lint, libs/observability, libs/service-controller, libs/world-model, libs/codex]
+    paths: [pom.xml, .mvn, config/lint, libs/observability, libs/service-controller, libs/world-model, libs/codex, libs/combat, libs/world-engine]
     toolchain: java
     test: |
       mvn -B -ntp -q -f ../../pom.xml -pl services/microbe -am install -Dtest=NoSuchTest -Dsurefire.failIfNoSpecifiedTests=false -Dcheckstyle.skip -Dpmd.skip

@@ -68,7 +68,7 @@ spec:
             # JWTs are verified locally against auth's JWKS (fetched lazily).
             - name: AUTH_JWKS_URI
               value: http://auth:8080/api/auth/.well-known/jwks.json
-            # Intelligence services (#373): world POSTs microbe the mice's turns, with its own
+            # Intelligence services (#373): world POSTs microbe the unthinking creatures' turns, with its own
             # service token (sub=world, #374) from auth for the key in service-api-keys.
             # Users make the games (#581): no seeded test area or dive game.
             - name: WORLD_SEED_ENABLED

@@ -44,6 +44,14 @@ public abstract class Species extends Mob implements FactionMember {
     /** The principal of the intelligence service that plays every mob of the class. */
     protected abstract String intelligence();
 
+    /**
+     * Whether, played by the microbe service, it drifts toward what it is hostile to when it senses it (an ooze, a
+     * zombie); false: it wanders whoever is near (an insect).
+     */
+    public boolean drifts() {
+        return false;
+    }
+
     /** Paint slot to colour, one for each slot of its category; the same for every mob of the class. */
     protected abstract Map<String, String> colours();
 

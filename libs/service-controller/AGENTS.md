@@ -62,7 +62,9 @@ holds the socket's settings. The JWT verification
   it ends (world-model's `Contacts.first`, everything else standing still), and
   `anyHeading(situation, rng, distance)` draws up to `ClearStep.TRIES` (10)
   headings uniformly from [0, 2π), recorded as `heading.1`, `heading.2`, …, and
-  takes the first clear one, or is `none` (#316). `World` (socket mode) reads an entity, an
+  takes the first clear one, or is `none` (#316). Whom it fights is
+  `new Hostiles(situation).nearest()`: the nearest damageable creature sent with the turn that it is hostile to
+  under the game's relations (brawler, microbe). `World` (socket mode) reads an entity, an
   area (`area(id)`) or the entities in an area (`entities(id)`, the first 200
   children), and posts intents. The service's own
   settings (how its choices plan) are its own `@ConfigurationProperties`.

@@ -30,13 +30,13 @@ class MicrobePropertiesTest {
     }
 
     @Test
-    void theDefaultsAreAnEndpointOfTheMice() {
+    void theDefaultsAreAnEndpoint() {
         runner.run(ctx -> {
             assertThat(ctx).hasNotFailed();
             CommonProperties props = ctx.getBean(CommonProperties.class);
             assertThat(props.principal()).isEqualTo("microbe");
             assertThat(props.mode()).isEqualTo(CommonProperties.Mode.ENDPOINT);
-            assertThat(props.weights()).containsOnlyKeys("step", "wait");
+            assertThat(props.weights()).containsOnlyKeys("strike", "step", "wait");
             assertThat(ctx.getBean(EndpointProperties.class).jwkSetUri().toString()).endsWith("/jwks.json");
             MicrobeProperties microbe = ctx.getBean(MicrobeProperties.class);
             assertThat(microbe.stepSettings().distance()).isEqualTo(1.0);
@@ -47,6 +47,7 @@ class MicrobePropertiesTest {
     void badValuesFailStartupNamingTheirKey() {
         String[][] bad = {
             {"microbe.step.distance=0", "stepSettings.distance"},
+            {"microbe.step.drift-sd=-1", "stepSettings.driftSd"},
             {"microbe.wait.duration=-1", "waitSettings.duration"},
             {"controller.weights.step=-1", "weights[step]"},
             {"controller.fallback-wait=0", "fallbackWait"},

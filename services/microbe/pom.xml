@@ -13,13 +13,20 @@
 
   <artifactId>scarcity-microbe</artifactId>
   <name>scarcity-microbe</name>
-  <description>Plays the mice: an intelligence service that world POSTs each mouse's turn to; it steps the mouse in a random direction or waits.</description>
+  <description>Plays the unthinking creatures: an intelligence service that world POSTs each turn to; it strikes what is hostile and in reach, drifts toward it, wanders or waits.</description>
 
   <dependencies>
     <!-- The draws, the choices and the /turn endpoint (libs/service-controller, controller.mode: endpoint). -->
     <dependency>
       <groupId>com.pessimistic-it.scarcity</groupId>
       <artifactId>service-controller</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+
+    <!-- strike, its reach and gap. -->
+    <dependency>
+      <groupId>com.pessimistic-it.scarcity</groupId>
+      <artifactId>combat</artifactId>
       <version>${project.version}</version>
     </dependency>
 
