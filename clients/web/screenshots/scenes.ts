@@ -6,6 +6,8 @@ import {
   AREA,
   BEDROCK_WALL,
   DESCENT,
+  DESCENT_GIANT,
+  DESCENT_GOBLIN,
   DESCENT_PLAYER,
   DIVE_STAIRS,
   FLOOR_CELL,
@@ -298,6 +300,38 @@ async function playerDies(page: Page): Promise<void> {
   await page.getByRole('region', { name: 'Result' }).waitFor();
 }
 
+// The goblin selected: what it is doing, and its numbers.
+async function selectGoblin(page: Page): Promise<void> {
+  await mark(page, DESCENT_GOBLIN).click();
+  await page.mouse.move(4, 700);
+}
+
+// The Narrative tab: the same fight, told to the player.
+async function narrative(page: Page): Promise<void> {
+  await page.getByRole('tab', { name: 'Narrative' }).click();
+  await showMessages(page);
+}
+
+// The narrative's beginning: who is in view.
+async function narrativeStart(page: Page): Promise<void> {
+  await narrative(page);
+  await page.locator('.log-scroll').evaluate((log) => { log.scrollTop = 0; });
+}
+
+// The dead rat's name clicked in the narrative: its corpse is selected.
+async function selectDeadRat(page: Page): Promise<void> {
+  await narrative(page);
+  await page.locator('.log-entry', { hasText: 'the giant rat dies!' }).locator('.log-name').click();
+  await page.mouse.move(4, 700);
+}
+
+// Move mode with the pointer on the giant: the step stops within melee reach of it.
+async function moveUpToGiant(page: Page): Promise<void> {
+  const box = (await mark(page, DESCENT_GIANT).boundingBox())!;
+  await page.getByRole('button', { name: 'Move', exact: true }).click();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+}
+
 // Keyboard focus (#565): a key press first, so the browser matches :focus-visible.
 async function focusMark(page: Page, id: string, select: boolean): Promise<void> {
   const target = mark(page, id);
@@ -343,6 +377,13 @@ export const scenes: Scene[] = [
   },
   { name: 'descent', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: async () => {} },
   { name: 'descent-skills', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: skillsPanel },
+  { name: 'descent-mob', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: selectGoblin },
+  { name: 'descent-mob-hover', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: (page) => mark(page, DESCENT_GOBLIN).hover() },
+  { name: 'descent-log', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: showMessages },
+  { name: 'descent-narrative', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: narrative },
+  { name: 'descent-narrative-start', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: narrativeStart },
+  { name: 'descent-corpse', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: selectDeadRat },
+  { name: 'descent-move-up', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: moveUpToGiant },
   { name: 'descent-died', path: `${DESCENT_BASE}8${DESCENT_AREA}`, title: 'Level 3', show: playerDies },
   {
     name: 'game-died',

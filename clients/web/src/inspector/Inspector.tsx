@@ -22,20 +22,20 @@ function ChildList({
   onSelect: (id: string) => void;
 }) {
   // An area's cells are its floor plan, not something in it: they are picked on the map.
-  const ids = parent.children.filter((id) => resources.get(id)?.resourceKind !== 'cell');
-  if (ids.length === 0) return null;
+  // One the client hasn't loaded has no name to show yet.
+  const children = parent.children
+    .map((id) => resources.get(id))
+    .filter((child): child is Resource => child !== undefined && child.resourceKind !== 'cell');
+  if (children.length === 0) return null;
   return (
     <ul className="inspector-children" aria-label={`In ${nameOf(parent)}`}>
-      {ids.map((id) => {
-        const child = resources.get(id);
-        return (
-          <li key={id} data-resource-id={id}>
-            <button type="button" onClick={() => onSelect(id)}>
-              {child ? nameOf(child) : id}
-            </button>
-          </li>
-        );
-      })}
+      {children.map((child) => (
+        <li key={child.id} data-resource-id={child.id}>
+          <button type="button" onClick={() => onSelect(child.id)}>
+            {nameOf(child)}
+          </button>
+        </li>
+      ))}
     </ul>
   );
 }
@@ -93,7 +93,10 @@ function isStairs(resource: Resource): boolean {
 interface InspectorProps {
   /** The game the area is in: where the stairs' link finds the level beyond. */
   gameId?: string;
+  /** For a spectator: a player's map follows their own entity. */
   following?: FollowControl;
+  /** The area's game time. */
+  now?: number;
   /** The selected resource; null or not loaded shows `area`. */
   selected: Resource | undefined;
   area: Resource | undefined;
@@ -102,13 +105,27 @@ interface InspectorProps {
   isStale: (id: string) => boolean;
 }
 
+/** The panel of the shown resource; stairs get the way to the level beyond too. */
+function ShownPanel({
+  shown,
+  gameId,
+  resources,
+  isStale,
+  now,
+}: InspectorProps & { shown: Resource }) {
+  const around = { stale: isStale(shown.id), resources, now };
+  if (gameId !== undefined && isStairs(shown))
+    return <StairsInspector stairs={shown} gameId={gameId} {...around} />;
+  return <EntityPanel resource={shown} {...around} />;
+}
+
 /**
  * The docked panel (#79, docked by #80): the selected resource in the entity
  * panel, with a way up to its parent and down to its children. With nothing
  * selected it shows the area and its entities.
  */
 export function Inspector(props: InspectorProps) {
-  const { selected, area, resources, onSelect, isStale, following, gameId } = props;
+  const { selected, area, resources, onSelect, following } = props;
   const shown = selected ?? area;
   return (
     <aside className="area-panel inspector" aria-label="Inspector">
@@ -116,16 +133,7 @@ export function Inspector(props: InspectorProps) {
       {selected && <UpLink parent={parentOf(selected.id, resources)} onSelect={onSelect} />}
       {shown ? (
         <>
-          {gameId !== undefined && isStairs(shown) ? (
-            <StairsInspector
-              stairs={shown}
-              gameId={gameId}
-              stale={isStale(shown.id)}
-              resources={resources}
-            />
-          ) : (
-            <EntityPanel resource={shown} stale={isStale(shown.id)} resources={resources} />
-          )}
+          <ShownPanel {...props} shown={shown} />
           {following && shown.resourceKind === 'entity' && (
             <FollowButton entity={shown} following={following} />
           )}

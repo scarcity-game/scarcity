@@ -288,7 +288,7 @@ final class Advance {
         long seq = ledger.allocate();
         long root = action.seq() == null ? seq : ledger.rootOf(action.seq());
         ObjectNode result = progress.result() == null ? null : WorldJson.toObject(progress.result());
-        ledger.add(new ActionProgressEntry(bound.logTag(id, areaRun).progress(),
+        ledger.add(new ActionProgressEntry(bound.logTag(id, areaRun).routine(),
                 new LogEntry.Head(seq, now, action.seq(), root), id, after,
                 result, moved));
         if (progress.stopped()) {
@@ -316,7 +316,7 @@ final class Advance {
         Applied applied = changes ? bound.apply(actor(id, state)) : Applied.of(state);
         Entity after = settle(id, applied, action.end());
         LogEntry.Head head = new LogEntry.Head(seq, action.end(), action.seq(), root);
-        ledger.add(new ActionEndEntry(bound.logTag(id, areaRun), head, id, action, json(applied), after));
+        ledger.add(new ActionEndEntry(bound.logTag(id, areaRun).routine(), head, id, action, json(applied), after));
         schedule(bound.onEnd(actor(id, after)), new Work.Origin(action.end(), seq, root, id));
         drain();
         if (areaRun.exists(id) && areaRun.peek(id).idle() && areaRun.peek(id).behaviour() != null) {

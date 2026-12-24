@@ -204,6 +204,29 @@ describe('LogPanel', () => {
     expect(onSelect).not.toHaveBeenCalled();
   });
 
+  it('selects and highlights the corpse of a dead creature, and the creature while it is there', () => {
+    const GOBLIN = 'entity:goblin';
+    const CORPSE = 'entity:corpse';
+    const dies = entry(1, 'effect', null, {
+      loggedEffect: { type: 'die', params: { target: GOBLIN } },
+      result: { corpse: CORPSE, lasts: 100 },
+      changes: [{ id: GOBLIN, type: 'entity', op: 'changed', state: { name: 'goblin' } }],
+    });
+    const onSelectEntity = vi.fn();
+    const onHighlight = vi.fn();
+    const props = { entries: [dies], onSelectEntity, onHighlight };
+    const dead = new Map([[CORPSE, resource(CORPSE, 'goblin corpse')]]);
+    const { container, rerender } = render(<LogPanel {...props} resources={dead} />);
+    fireEvent.click(screen.getByRole('button', { name: 'goblin' }));
+    expect(onSelectEntity).toHaveBeenLastCalledWith(CORPSE);
+    fireEvent.mouseOver(container.querySelector('[data-seq="1"]')!);
+    expect(onHighlight).toHaveBeenLastCalledWith(CORPSE);
+    // In a replay, before the death.
+    rerender(<LogPanel {...props} resources={new Map([[GOBLIN, resource(GOBLIN, 'goblin')]])} />);
+    fireEvent.click(screen.getByRole('button', { name: 'goblin' }));
+    expect(onSelectEntity).toHaveBeenLastCalledWith(GOBLIN);
+  });
+
   it('shows a short id when nothing names the resource, and the snapshot entry', () => {
     const entries = [
       entry(1, 'snapshot', null, { changes: [{ id: 'area:a', type: 'area', op: 'snapshot' }] }),

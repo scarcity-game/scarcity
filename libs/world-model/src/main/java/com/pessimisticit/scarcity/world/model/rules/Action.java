@@ -104,8 +104,8 @@ public interface Action<P extends Record> {
 
     /**
      * How the action's log entries read among the player's messages (docs/log.md, "Messages"):
-     * its start, end, interruption and cancellation; its progress has the same type at
-     * {@link LogTag#PROGRESS_LEVEL}. {@code self} may no longer be in {@code areaView} (a
+     * its start, interruption and cancellation; its progress and its end have the same type at
+     * {@link LogTag#ROUTINE_LEVEL}. {@code self} may no longer be in {@code areaView} (a
      * cancellation). {@link MessageType#EVENT} by default.
      */
     default LogTag logTag(P params, String self, AreaView areaView) {

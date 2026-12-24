@@ -7,6 +7,7 @@ import { EntitySprite } from '../sprites/Sprite.tsx';
 import { manifest } from '../sprites/manifest.ts';
 import { wallTurnAt } from '../sprites/stain.ts';
 import { FloorCells } from './FloorCells.tsx';
+import { HealthBars } from './HealthBars.tsx';
 import { PREFS } from '../prefs/catalogue.ts';
 import { usePreference } from '../prefs/store.ts';
 import { MoveOverlay } from './MoveOverlay.tsx';
@@ -179,6 +180,8 @@ interface RoomSvgProps extends RoomEvents {
    * map steps instead of clearing the selection, and the arrow keys don't pan.
    */
   move?: Move | null;
+  /** The user's own entity: it gets no health bar on the map. */
+  ownId?: string;
 }
 
 function flagsOf(id: string, { highlightId, selectedId }: RoomSvgProps): RingFlags {
@@ -230,7 +233,7 @@ export function RoomSvg(props: RoomSvgProps) {
   );
 }
 
-/** What the map draws, bottom to top: floor cells (the "Show floor cells" preference), walls, moves, move mode, marks. */
+/** What the map draws, bottom to top: floor cells (the "Show floor cells" preference), walls, moves, move mode, marks, health bars. */
 function RoomLayers(allProps: RoomSvgProps & { scope: string; cellsShown: boolean }) {
   const { cellsShown, move } = allProps;
   // In move mode nothing on the map is selectable or hoverable: a click anywhere is a step target.
@@ -245,6 +248,7 @@ function RoomLayers(allProps: RoomSvgProps & { scope: string; cellsShown: boolea
       <MoveArrows entities={props.entities} />
       {move && <MoveOverlay overlay={move} />}
       <RoomMarks {...props} />
+      <HealthBars entities={props.entities} ownId={props.ownId} />
     </>
   );
 }

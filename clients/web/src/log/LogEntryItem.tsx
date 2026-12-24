@@ -32,7 +32,7 @@ function isActivation(event: KeyboardEvent<HTMLElement>): boolean {
   return event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ');
 }
 
-function selectHandlers(seq: number, onSelect: EntryView['onSelect']) {
+export function selectHandlers(seq: number, onSelect: EntryView['onSelect']) {
   if (!onSelect) return {};
   return {
     onClick: (event: MouseEvent<HTMLElement>) => {
@@ -49,7 +49,7 @@ function selectHandlers(seq: number, onSelect: EntryView['onSelect']) {
 }
 
 // These events bubble from the row's buttons; the row handles them once.
-function highlightHandlers(entityId: string | null, onHighlight: EntryView['onHighlight']) {
+export function highlightHandlers(entityId: string | null, onHighlight: EntryView['onHighlight']) {
   function handler(id: string | null) {
     return (event: { stopPropagation(): void }) => {
       event.stopPropagation();
@@ -191,7 +191,7 @@ function LogActedUpon({ entry, view }: { entry: LogEntry; view: EntryView }) {
 }
 
 /** The row's colours: its type's, from the preferences (the level is also written out, never colour alone). */
-function rowStyle(entry: LogEntry): CSSProperties {
+export function rowStyle(entry: LogEntry): CSSProperties {
   const { fg, bg } = messageColours(
     categoryOf(entry) as MessageCategory,
     entry.type ?? DEFAULT_TYPE,

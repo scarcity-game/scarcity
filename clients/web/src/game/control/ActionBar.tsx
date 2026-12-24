@@ -1,6 +1,5 @@
 import type { Resource } from '../../resources/cache.ts';
 import { WaitAction } from '../WaitControl.tsx';
-import { actionLabel } from './actionLabels.ts';
 import type { ItemsPanelKind } from './ItemsPanel.tsx';
 import { MoveAction } from './MoveAction.tsx';
 import { skillPointsOf } from './skillRules.ts';
@@ -31,15 +30,6 @@ export function actionsOf(entity: Resource): string[] {
   return Array.isArray(actions) ? actions.filter((a): a is string => typeof a === 'string') : [];
 }
 
-/** An action the client has no input for yet: shown, so the player sees what the entity can do. */
-function UnsupportedAction({ type }: { type: string }) {
-  return (
-    <button type="button" disabled title="Not available from the web client yet">
-      {actionLabel(type)}
-    </button>
-  );
-}
-
 function PanelToggle(
   props: { kind: PanelKind; label: string } & Pick<Props, 'openPanel' | 'onTogglePanel'>,
 ) {
@@ -58,8 +48,9 @@ function skillsLabel(entity: Resource): string {
 }
 
 /**
- * One control per action type the entity has, then its panels. An action is usable
- * only on the entity's turn; the server decides whether it is valid.
+ * The control of an action type: none for one that can't be done from here (nothing to strike, no
+ * stairs) or that the client has no input for yet (`throw`). It is usable only on the entity's
+ * turn; the server decides whether it is valid.
  */
 function Action({ type, ...props }: { type: string } & Props) {
   const { entity, myTurn, move, view, selectedId, onSelect } = props;
@@ -73,7 +64,7 @@ function Action({ type, ...props }: { type: string } & Props) {
     case 'traverse':
       return <StairsAction entity={entity} myTurn={myTurn} view={view} />;
     default:
-      return <UnsupportedAction type={type} />;
+      return null;
   }
 }
 

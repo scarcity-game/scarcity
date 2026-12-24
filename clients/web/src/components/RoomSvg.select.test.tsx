@@ -78,7 +78,7 @@ describe('RoomSvg selection in move mode', () => {
       from: { x: 1, y: 1 },
       reach: 3,
       radius: 0.5,
-      preview: null,
+      preview: null, aim: null,
       onHover: vi.fn(),
       onStep,
     };
