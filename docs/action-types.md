@@ -81,6 +81,8 @@ end. An action's change to its own resource stays on the action itself.
 | `level-up` | Adds 2 to `skillPoints`, the entity's `hpPerLevel` times its toughness factor to `maxHp` (without one, 10% of its max hp), and its `attributeGains` to its attributes. `hp` keeps its share (`creatures.md`, "Max hp"). |
 | `discover-skill` | Adds a skill at 0.0, the first time an entity does what the skill is for (`creatures.md`, "Skills"). The rule that does the thing triggers it. It never resets a skill. |
 | `raise-skill` | Spends skill points on a discovered skill, which rises by the points times the entity's aptitude. The only way a skill rises. Raising `toughness` rescales `maxHp`. |
+| `noise` | Something sounds: `kind` (`step`, `fight`, `yell`), `loudness` a metre away, `from`, `to` when it sounds along a leg walked, `by` who made it. Triggers `hear` for each creature a user plays that hears it, but its maker (`actions.md`, "Hearing"). Changes nothing, so it interrupts nobody. |
+| `hear` | What one listener learns of a noise: `kind`, `loudness` where it is, `direction`, and whether it sees what made it (`seen`). The first one from out of sight triggers `discover-skill` of `listening`. |
 | `spawn-wait` | Draws the wait of a den's cycle and starts the `spawn` that waits it. |
 | `spawn-make` | The end of a den's cycle. Makes nothing when `cap` live entities already have the den as their `spawner`, or when none of 8 random spots beside the den can be reached without meeting an obstacle. Otherwise draws a prototype by weight, varies its physical values (`Spawned.varied`), draws its gear ("Kits") and triggers `create`. |
 

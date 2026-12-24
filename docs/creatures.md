@@ -163,6 +163,7 @@ when there are none.
 | `armour` | being struck at in body armour | encumbrance |
 | `shields` | being struck at while holding a shield, or bashing | the shield's evasion; accuracy, damage and time of a bash |
 | `toughness` | losing hp and living | `maxHp` ("Max hp") |
+| `listening` | hearing something from out of sight, for a creature a user plays | how faint a noise it hears (`actions.md`, "Hearing") |
 
 Every skill acts through one factor, `1 + ln(1 + level / 9)`: 1 at 0 or
 undiscovered, with no cap. Skills add no draw to a fight.
