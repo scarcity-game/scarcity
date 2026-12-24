@@ -1,24 +1,22 @@
 # world
 
-The game service: a thin HTTP layer over the world libs (`libs/world-model`,
-`world-engine`, `world-db`, `world-seed`). It owns the test area (a 10x8 room
-with a pillar and the orbiter, seeded at startup) and serves:
+The game service: serves games, areas and entities, takes players' intents and
+runs the advances. See [AGENTS.md](AGENTS.md).
 
-- `GET /api/world/resources…`: games, areas and entities through the generic
-  resource API, with ETags.
-- `GET /api/world/log?area=<id>&after=<seq>&limit=<n>&kind=<kind>`: the area
-  log (`docs/log.md`).
-- `POST /api/world/intents`: a controller's next action for an entity it
-  controls (`docs/actions.md`, "Intents"). Each intent runs one advance in one
-  transaction and publishes one change batch, which `subscriptions` forwards
-  to browsers.
+From the repo root (the tests need Docker):
 
-Game time passes only when an intent arrives; there is no tick loop. All
-requests need a JWT from `auth`.
-
-See [AGENTS.md](AGENTS.md) for the contract, configuration and how to run it.
-
+```bash
+mvn -ntp -q -pl services/world -am verify
+docker build -f services/world/Dockerfile -t scarcity-world .
 ```
-mvn -B -f ../../pom.xml -pl services/world -am verify
-docker build -f services/world/Dockerfile -t scarcity-world .   # from the repo root
+
+Run it with auth on 8080 and Postgres as in [auth's README](../auth/README.md):
+
+```bash
+mvn -ntp -q -pl services/world -am package -DskipTests
+SERVER_PORT=8082 MANAGEMENT_SERVER_PORT=8083 \
+  java -jar services/world/target/scarcity-world.jar
 ```
+
+To have mobs played, register the intelligence services with world
+(AGENTS.md, "Intelligence services").
