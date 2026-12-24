@@ -13,7 +13,7 @@ that, so your checks are the gate.
    this worktree. The worktree starts from `origin/main`; run
    `git fetch origin` and rebase onto `origin/main` if it is behind.
 2. **Read** `/AGENTS.md`, the module's `AGENTS.md`, the ticket, and only the
-   `docs/` files the task needs. Check open issues for the module
+   sections of `docs/` the task needs. Check open issues for the module
    (`~/.local/bin/scarcity-gh issue list --repo scarcity-game/scarcity --label "area: <module>"`).
 3. **Implement** with tests next to the code. Java: lint runs in `verify`
    (`config/lint/`); keep methods small, split anything over a limit, never
@@ -24,7 +24,8 @@ that, so your checks are the gate.
    commit (Java: check `mvn -v` shows JDK 25, else set `JAVA_HOME` as in `README.md`; 600 s timeout),
    and exercise the real thing when the change has behaviour you can reach
    (start the service and `curl` it, or build the client). Update the
-   module's `AGENTS.md` and `README.md` if the contract or setup changed.
+   docs your change makes wrong, as `/AGENTS.md` ("Docs") says: rules and
+   traps only, no inventories or history.
 5. **Commit** with named paths (never `-a` / `-A`), an imperative message with
    the module scope (`auth: add users table`), ending with the attribution
    lines the session gives you. **Push** the branch (never `main`) and **open
