@@ -1,5 +1,7 @@
 package com.pessimisticit.scarcity.world.model;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 /**
  * Stairs (docs/decisions-settled.md, 2026-11-18): two prototypes of one class, {@link #DOWN}
  * ({@code stairs-down}) and {@link #UP} ({@code stairs-up}), so which way they
@@ -22,6 +24,23 @@ public final class Stairs extends Fixed {
 
     private String toArea;
 
+    private Taken taken;
+
+    /**
+     * Who took the stairs last: the trail a mob follows (docs/actions.md, "Pursuit").
+     *
+     * @param entity the player or npc that left by them
+     * @param side its side ({@link Factions#side}); null for none
+     * @param at the area's time when it left
+     */
+    public record Taken(@JsonProperty(required = true) String entity, String side,
+            @JsonProperty(required = true) double at) {
+        public Taken {
+            Ids.require("entity", entity);
+            Check.nonNegative(at, "taken.at");
+        }
+    }
+
     /** For Jackson. */
     private Stairs() {
     }
@@ -43,6 +62,19 @@ public final class Stairs extends Fixed {
     /** The area that holds the paired stairs {@link #to}; null when they lead nowhere yet. */
     public String toArea() {
         return toArea;
+    }
+
+    /** The player or npc that left by these stairs last, until it is back in this area; null when there is none. */
+    public Taken taken() {
+        return taken;
+    }
+
+    /** The same stairs, taken last by {@code trail}'s entity; null for no trail. */
+    public Stairs withTaken(Taken trail) {
+        Stairs copy = copy();
+        copy.taken = trail;
+        copy.validate();
+        return copy;
     }
 
     /** Whether these are stairs down (else up). */

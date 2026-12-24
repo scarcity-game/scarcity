@@ -6,6 +6,8 @@ import com.pessimisticit.scarcity.controller.Hostiles;
 import com.pessimisticit.scarcity.pathfinding.Pathfinder;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Position;
+import com.pessimisticit.scarcity.world.model.rules.AreaView;
+import com.pessimisticit.scarcity.world.model.rules.Contacts;
 import com.pessimisticit.scarcity.world.model.rules.RayCast;
 import java.util.List;
 import java.util.Optional;
@@ -80,12 +82,13 @@ public class Quarry {
         if (self.speed() == null || self.radius() == null) {
             return Optional.empty();
         }
+        AreaView areaView = turn.areaView();
+        double wallRadius = Contacts.wallRadius(areaView.area(), self);
         Position straight = standAt(self, target);
         Position stand = DoubleStream.of(TURNS).mapToObj(angle -> turned(straight, target.position(), angle))
-                .filter(point -> RayCast.wallBetween(turn.areaView(), target, self.withPosition(point), self.radius())
-                        .isEmpty())
+                .filter(point -> RayCast.wallBetween(areaView, target, self.withPosition(point), wallRadius).isEmpty())
                 .findFirst().orElse(straight);
-        return paths.path(Paths.Purpose.QUARRY, turn.areaView(), self.id(), stand);
+        return paths.path(Paths.Purpose.QUARRY, areaView, self.id(), stand);
     }
 
     /** {@code point} turned by {@code angle} about {@code centre}. */

@@ -137,7 +137,8 @@ public final class Seeder {
         List<Inhabitant> mobs = IntStream.range(0, level.mobs().size())
                 .mapToObj(index -> level.mobs().get(index).withId(WorldIds.diveMob(index))).toList();
         create(WorldIds.DIVE_GAME, null, game);
-        create(WorldIds.DIVE_AREA, WorldIds.DIVE_GAME, new Inhabitant((Creature) diver, List.of()).beginsWith(mobs));
+        create(WorldIds.DIVE_AREA, WorldIds.DIVE_GAME,
+                new Inhabitant((Creature) diver, List.of()).beginsWith(level.area(), mobs));
         List<Resource> children = new ArrayList<>();
         children.add(level.stairsUp(null, null).withId(WorldIds.DIVE_STAIRS_UP));
         children.add(level.stairsDown().withId(WorldIds.DIVE_STAIRS_DOWN));
