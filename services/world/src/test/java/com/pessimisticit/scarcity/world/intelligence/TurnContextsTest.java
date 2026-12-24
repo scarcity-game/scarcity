@@ -154,35 +154,44 @@ class TurnContextsTest {
     }
 
     private static AreaMemories remembering(String mob, Memory memory) {
-        return new AreaMemories(Map.of(mob, memory), Map.of());
+        return new AreaMemories(Map.of(mob, memory), _ -> Set.of());
     }
 
     @Test
-    void aNativeIsSentEveryCellInRangeAndAVisitorOnlyThoseItSeesOrHasSeen() {
+    void aMobIsSentTheCellsItSeesOrHasSeen() {
         // The mouse beyond the wall cell, against its far side: the floor cell at x 0..1 is behind the wall.
         String mouse = "entity:00000000-0000-4000-8000-0000000000b3";
         AreaSnapshot beyond = with(stored(mouse(new Position(2.5, 0.5)), mouse));
-        assertThat(TurnContexts.of(beyond, mouse, 3.0, service(8.0), AreaMemories.none()).orElseThrow().cells())
-                .as("at home").hasSize(2);
-
-        AreaMemories visiting = new AreaMemories(Map.of(), Map.of(mouse, Set.of()));
-        TurnRequest first = TurnContexts.of(beyond, mouse, 3.0, service(8.0), visiting).orElseThrow();
+        AreaMemories memories = AreaMemories.none();
+        TurnRequest first = TurnContexts.of(beyond, mouse, 3.0, service(8.0), memories).orElseThrow();
         assertThat(first.cells()).extracting(Cell::id).containsExactly(wallCell.id());
         assertThat(first.entities()).extracting(Entity::id).as("the wall goes with its cell").contains(WALL);
 
         // From the other side it sees the floor cell, and still knows it once it is back.
         AreaSnapshot inside = with(stored(mouse(new Position(0.5, 0.2)), mouse));
-        visiting.learn(TurnContexts.of(inside, mouse, 4.0, service(8.0), visiting).orElseThrow());
-        assertThat(TurnContexts.of(beyond, mouse, 5.0, service(8.0), visiting).orElseThrow().cells())
+        memories.learn(TurnContexts.of(inside, mouse, 4.0, service(8.0), memories).orElseThrow());
+        assertThat(TurnContexts.of(beyond, mouse, 5.0, service(8.0), memories).orElseThrow().cells())
                 .extracting(Cell::id).containsExactlyInAnyOrder(floor.id(), wallCell.id());
     }
 
     @Test
-    void aVisitorIsNotSentAWallItHasNotSeen() {
+    void theWallBetweenAMobAndOneItPerceivesIsSentThoughItDoesNotSeeIt() {
+        // It sees 0.6 m, less far than the wall, but feels a big one that all but touches it through the wall.
+        String mouse = "entity:00000000-0000-4000-8000-0000000000b3";
+        String big = "entity:00000000-0000-4000-8000-0000000000b4";
+        Entity blind = stored(mouse(new Position(0.3, 0.5)).withVision(0.6), mouse);
+        Entity feltThrough = stored(mouse(new Position(3.0, 0.5)).withRadius(2.6), big);
+        TurnRequest request = TurnContexts.of(with(blind, feltThrough), mouse, 3.0, service(8.0), AreaMemories.none())
+                .orElseThrow();
+        assertThat(request.entities()).extracting(Entity::id).contains(big, WALL);
+    }
+
+    @Test
+    void aMobIsNotSentAWallItHasNotSeen() {
         String mouse = "entity:00000000-0000-4000-8000-0000000000b3";
         Entity blind = stored(mouse(new Position(2.5, 0.5)).withVision(0.1), mouse);
         TurnRequest request = TurnContexts.of(with(blind), mouse, 3.0, service(8.0),
-                new AreaMemories(Map.of(), Map.of(mouse, Set.of()))).orElseThrow();
+                AreaMemories.none()).orElseThrow();
         assertThat(request.cells()).isEmpty();
         assertThat(request.entities()).extracting(Entity::id).doesNotContain(WALL);
     }

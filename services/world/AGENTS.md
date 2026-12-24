@@ -132,8 +132,8 @@ then does one turn:
 - keeps what each mob remembers (docs/actions.md, "Memory"): world-db's `MobMemories` loads an area's (`mob_memory`,
   V26) and saves the changed ones after `AreaRepository.commit`, in its transaction; `AreaMemories` holds them for one advance,
   whose decider reads and changes them, and `IntelligenceDecider.observe` does it for the turn whose intent runs it.
-  `Crossing` records the home of a service's mob that leaves by stairs (`MobMemories.left`, V27), and a mob away from it is
-  sent only the cells it perceives or has seen (`AreaMemories.knows`)
+  A mob is sent only the cells it perceives or has seen (`AreaMemories.knows`; `mob_seen_cell`, V27, read for a mob when it first has a
+  turn in the advance)
 - calls the service with world's own token (`WorldServiceToken`, principal
   `world`, #374; `IntelligenceClient`);
 - applies the answer through `Intents.post` as the principal, with `ifVersion`.

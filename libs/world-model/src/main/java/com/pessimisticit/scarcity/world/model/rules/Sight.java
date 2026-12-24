@@ -6,6 +6,7 @@ import com.pessimisticit.scarcity.world.model.LastSeen;
 import com.pessimisticit.scarcity.world.model.Memory;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Shape;
+import com.pessimisticit.scarcity.world.model.Sweep;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
@@ -18,7 +19,7 @@ import java.util.stream.Stream;
  * the {@code walls}, and what it feels, close enough to touch. Only walls hide things: creatures and other obstacles
  * don't. Pure, no draws.
  */
-public record Sight(Entity viewer, double distance, List<Shape.Polygon> walls) {
+public final class Sight {
 
     /**
      * The gap, edge to edge, within which an entity is felt whatever is between. A step into something that touches the
@@ -29,8 +30,48 @@ public record Sight(Entity viewer, double distance, List<Shape.Polygon> walls) {
     /** How far out from its centre, as a share of its radius, the sides of an entity are looked at: just inside them. */
     private static final double SIDE = 0.99;
 
-    public Sight {
-        walls = List.copyOf(walls);
+    private final Entity viewer;
+    private final double distance;
+    /** Nearest first: what hides a place is most often near the viewer. */
+    private final List<Blocker> blockers;
+
+    public Sight(Entity viewer, double distance, List<Shape.Polygon> walls) {
+        this.viewer = viewer;
+        this.distance = distance;
+        Position from = viewer.position();
+        this.blockers = walls.stream().map(Blocker::new)
+                .sorted(Comparator.comparingDouble(blocker -> blocker.centre().distanceTo(from) - blocker.radius()))
+                .toList();
+    }
+
+    /** A wall, and a circle round it, which most lines miss. */
+    private record Blocker(Shape.Polygon wall, Position centre, double radius) {
+
+        Blocker(Shape.Polygon wall) {
+            this(wall, middle(wall.boundingBox()));
+        }
+
+        private Blocker(Shape.Polygon wall, Position centre) {
+            this(wall, centre, wall.vertices().stream().mapToDouble(centre::distanceTo).max().orElseThrow());
+        }
+
+        private static Position middle(Shape.BoundingBox box) {
+            return new Position((box.minX() + box.maxX()) / 2, (box.minY() + box.maxY()) / 2);
+        }
+
+        /** Whether it is met on the way from {@code from} by ({@code dx}, {@code dy}), before the end. */
+        boolean stops(Position from, double dx, double dy) {
+            double toX = centre.x() - from.x();
+            double toY = centre.y() - from.y();
+            double length = dx * dx + dy * dy;
+            double along = length == 0.0 ? 0.0 : Math.clamp((toX * dx + toY * dy) / length, 0.0, 1.0);
+            return Math.hypot(toX - along * dx, toY - along * dy) <= radius + Sweep.TOUCH
+                    && wall.contact(from, dx, dy, 0.0) < 1.0;
+        }
+    }
+
+    public Entity viewer() {
+        return viewer;
     }
 
     /** Whether it perceives {@code entity}, which has a position. */
@@ -61,9 +102,12 @@ public record Sight(Entity viewer, double distance, List<Shape.Polygon> walls) {
     /**
      * Whether it perceives {@code cell}: a line from its centre reaches the cell's middle, a corner or the middle of an
      * edge without crossing another wall, or the cell is close enough to feel. The faces of a wall are seen, not what
-     * is behind them.
+     * is behind them. Rock, which touches no floor, is always behind a wall.
      */
     public boolean perceives(Cell cell) {
+        if (cell.kind() == Cell.Kind.ROCK) {
+            return false;
+        }
         double away = cell.distanceTo(viewer.position());
         if (away - radius(viewer) <= FELT) {
             return true;
@@ -71,15 +115,20 @@ public record Sight(Entity viewer, double distance, List<Shape.Polygon> walls) {
         if (away > distance) {
             return false;
         }
-        Sight past = new Sight(viewer, distance, walls.stream()
-                .filter(wall -> !wall.vertices().equals(cell.polygon())).toList());
         List<Position> corners = cell.polygon();
         Position middle = cell.position();
-        return past.sees(middle) || IntStream.range(0, corners.size()).anyMatch(corner -> {
-            Position from = inside(corners.get(corner), middle);
-            Position to = inside(corners.get((corner + 1) % corners.size()), middle);
-            return past.sees(from) || past.sees(new Position((from.x() + to.x()) / 2, (from.y() + to.y()) / 2));
+        return clear(middle, corners) || IntStream.range(0, corners.size()).anyMatch(corner -> {
+            Position one = inside(corners.get(corner), middle);
+            Position next = inside(corners.get((corner + 1) % corners.size()), middle);
+            return clear(one, corners) || clear(new Position((one.x() + next.x()) / 2, (one.y() + next.y()) / 2), corners);
         });
+    }
+
+    /** Whether {@code cell} stands on the line from the viewer's centre to {@code entity}'s. */
+    public boolean between(Cell cell, Entity entity) {
+        Position from = viewer.position();
+        Position to = entity.position();
+        return new Shape.Polygon(cell.polygon()).contact(from, to.x() - from.x(), to.y() - from.y(), 0.0) <= 1.0;
     }
 
     /** {@code edge}, a point on a cell's outline, moved just inside it: on the line, it touches the cell's neighbours. */
@@ -109,12 +158,21 @@ public record Sight(Entity viewer, double distance, List<Shape.Polygon> walls) {
                 || clear(new Position(centre.x() - acrossX, centre.y() - acrossY)));
     }
 
-    /** Whether no wall is met before {@code to}. */
     private boolean clear(Position to) {
+        return clear(to, List.of());
+    }
+
+    /** Whether no wall but {@code own}, the one looked at, is met before {@code to}. */
+    private boolean clear(Position to, List<Position> own) {
         Position from = viewer.position();
         double dx = to.x() - from.x();
         double dy = to.y() - from.y();
-        return walls.stream().noneMatch(wall -> wall.contact(from, dx, dy, 0.0) < 1.0);
+        for (Blocker blocker : blockers) {
+            if (blocker.stops(from, dx, dy) && !blocker.wall().vertices().equals(own)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private static double radius(Entity entity) {

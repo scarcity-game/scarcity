@@ -35,7 +35,7 @@ class GameSweepTest extends TasksDbTest {
 
     @BeforeEach
     void empty() {
-        jdbc.execute("TRUNCATE resources, mob_memory, mob_home, mob_seen_cell, area_log, area_log_head, turn_outbox");
+        jdbc.execute("TRUNCATE resources, mob_memory, mob_seen_cell, area_log, area_log_head, turn_outbox");
     }
 
     /** A game with one area, nobody having acted in it, and a turn of the area's in the outbox. */
