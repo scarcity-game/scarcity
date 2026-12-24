@@ -18,6 +18,30 @@ idle), interest management and fog of war, deltas in patches, Redis Streams
 for fan-out, area leases across `world` instances, and services that control NPCs at different levels of intelligence through
 the same intents API.
 
+## 2026-12-23: mobs follow by the stairs, and a giant fits where it follows (#1505)
+- **What.** Mobs that think can `traverse`, and go after a player or npc they are hostile to that left by stairs near
+  them (`actions.md`, "Pursuit"). One too big for the area it gets to goes past walls as wide as that area's `passage`
+  (`resources.md`, "Too big for an area").
+- **Why the clamp** (the human's idea and choice): nothing gets stuck, and there is no state to interrupt. Squeezing
+  slower would put a body inside walls just the same, so it bought nothing against that; the wall check on blows (below)
+  is what makes the overlap harmless. Given up: a giant can't be escaped through a gap it doesn't fit.
+- **Why the area runs on.** It used to stop at the departure, so no mob ever had a turn in which to follow. It runs on
+  only while somebody is after the traveller, so an ordinary departure costs nothing.
+- **Why a trail on the stairs.** Intelligence services keep no state, and a mob isn't told that its quarry left
+  (#1551): it has to see it on something. It is sent stairs only in sight, as anything else.
+- **Walls only.** Against creatures the whole body counts, so a giant still fills a corridor.
+- **Cost.** The area left can be up to 10 s ahead of the game, and returning at once jumps to its time. Rejected:
+  running both areas in step, which needs two areas locked for as long as the chase lasts.
+
+## 2026-12-23: a wall between two creatures stops a blow (#1505)
+- **What.** `strike` and `bash` need the line between the two centres clear of walls and other fixed obstacles
+  (`RayCast.wallBetween`), besides the reach edge to edge. Creatures on the line don't count, so a long weapon still
+  strikes past a friend.
+- **Why.** Reach is measured from the body's edge and took no notice of walls, so a creature could be struck through a
+  thin one. It matters more once a big creature may stand in a passage narrower than itself (#1505, next).
+- **The centres,** as a thrown item's line starts at the thrower's centre. So two creatures whose edges are in reach
+  round a corner, but whose centres have the corner between them, can't strike each other.
+
 ## 2026-12-23: hp keeps its share of a raised max hp
 - **What.** Raising `maxHp` (a level, toughness) raises `hp` in proportion; lowering it only caps `hp`. One rule for
   every cause, those to come (potions, damage to max hp) included: `Growth.withMaxHp`.
@@ -36,8 +60,9 @@ the same intents API.
 - **A searched place is forgotten (#1552).** A stateless service would otherwise go back for ever to where it last saw its
   quarry. Searched, not seen empty from afar: that forgot a quarry the moment it stepped round a corner. A mob remembers only those it is hostile to; one that has to remember others changes that.
 - **Hidden.** Both are kept apart from the resources clients read, so a player can't see what a mob intends.
-- **Open.** Whether a mob knows its home level's layout from the start; until that is settled the cells in range are
-  sent whole.
+- **A mob knows its home (#1552).** The human chose that a mob knows the layout of the level it was made in from the
+  start, as something that lives there would; one from elsewhere learns the cells it sees. It is the level it was made
+  in, not the one it lives in now, so a mob that settles elsewhere stays a visitor there.
 
 ## 2026-12-23: the descent, and a death that ends the game (#1508)
 - **What.** The `descent` profile: the user's character goes down generated levels, with its gear (#709), until it

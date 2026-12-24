@@ -21,6 +21,7 @@ import java.util.Map;
  * @param factions the faction relations of the area's game ({@link Game#relations()}); absent reads as
  *     none, every faction neutral
  * @param memory what the entity remembers, this turn's look round included; absent reads as nothing
+ * @param passage the area's {@link Area#passage}, which a body wider than it plans its way by; null when it has none
  */
 public record TurnRequest(
         @JsonProperty(required = true) String area,
@@ -32,7 +33,8 @@ public record TurnRequest(
         @JsonProperty(required = true) List<Entity> entities,
         @JsonProperty(required = true) List<Cell> cells,
         @JsonInclude(JsonInclude.Include.NON_EMPTY) Map<String, Faction> factions,
-        Memory memory) {
+        Memory memory,
+        @JsonInclude(JsonInclude.Include.NON_NULL) Double passage) {
 
     public TurnRequest {
         Check.text(area, "area");
@@ -67,6 +69,7 @@ public record TurnRequest(
         private List<Cell> cells;
         private Map<String, Faction> factions;
         private Memory memory;
+        private Double passage;
 
         private Builder() {
             this.entities = List.of();
@@ -135,13 +138,19 @@ public record TurnRequest(
             return this;
         }
 
+        /** The area's passage, in metres; unset, none. */
+        public Builder passage(Double radius) {
+            this.passage = radius;
+            return this;
+        }
+
         /**
          * The request.
          *
          * @throws IllegalArgumentException if a value is missing or wrong, naming it
          */
         public TurnRequest build() {
-            return new TurnRequest(area, entity, version, since, range, self, entities, cells, factions, memory);
+            return new TurnRequest(area, entity, version, since, range, self, entities, cells, factions, memory, passage);
         }
     }
 }

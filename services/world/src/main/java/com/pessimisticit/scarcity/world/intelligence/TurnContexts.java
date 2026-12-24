@@ -1,5 +1,6 @@
 package com.pessimisticit.scarcity.world.intelligence;
 
+import com.pessimisticit.scarcity.world.db.AreaMemories;
 import com.pessimisticit.scarcity.world.engine.AreaSnapshot;
 import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.Creature;
@@ -9,6 +10,7 @@ import com.pessimisticit.scarcity.world.model.Factions;
 import com.pessimisticit.scarcity.world.model.Memory;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Shape;
+import com.pessimisticit.scarcity.world.model.Stairs;
 import com.pessimisticit.scarcity.world.model.TurnRequest;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
 import com.pessimisticit.scarcity.world.model.rules.Sight;
@@ -18,16 +20,16 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import java.util.TreeSet;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
  * What an intelligence service is told of a turn (docs/actions.md, "Intelligence services"): the
- * entity, the cells whose polygon comes within range of it, the walls of those cells, the other
+ * entity, the cells whose polygon comes within range of it (away from home, only those it sees or has seen), the walls of those cells, the other
  * entities in range that it perceives ({@link Sight}), and the faction relations of the area's game. Entities others may
- * stand on or over ({@code overlap}: blood, corpses, stairs, stashes, dens) are sent only to a service
+ * stand on or over ({@code overlap}: blood, corpses, stashes, dens) are sent only to a service
  * registered with {@code overlapping} (#592): an area's marks pile up into hundreds, and no service
- * that plays fighters looks at them.
+ * that plays fighters looks at them. Stairs it perceives are sent to all: a mob may follow someone by them.
  */
 final class TurnContexts {
 
@@ -40,13 +42,14 @@ final class TurnContexts {
     /**
      * The request for {@code entity}'s turn since {@code since} in {@code snapshot}, an area as committed.
      *
-     * @param memory what the entity remembered before this turn; the request has it with this turn's look round
+     * @param areaMemories what the area's mobs remembered before this turn; the request has the entity's with this
+     *     turn's look round
      * @return empty when the entity isn't in the area any more: the turn is stale
      */
     static Optional<TurnRequest> of(AreaSnapshot snapshot, String entity, double since,
-            IntelligenceProperties.Service service, Memory memory) {
+            IntelligenceProperties.Service service, AreaMemories areaMemories) {
         return of(snapshot.area().id(), snapshot.entities(), snapshot.cells().values(), entity,
-                new Reach(since, service, snapshot.factions(), memory));
+                new Reach(since, service, snapshot.factions(), areaMemories, snapshot.area().passage()));
     }
 
     /**
@@ -57,12 +60,12 @@ final class TurnContexts {
      * and the others see it. The version is never checked here: the answer starts inside the advance.
      */
     static Optional<TurnRequest> of(AreaView areaView, String entity, double since,
-            IntelligenceProperties.Service service, Memory memory) {
+            IntelligenceProperties.Service service, AreaMemories areaMemories) {
         List<Entity> all = areaView.entities().entrySet().stream()
                 .map(entry -> asSent(entry.getKey(), entry.getValue()))
                 .toList();
         return of(areaView.areaId(), all, areaView.cells().values(), entity,
-                new Reach(since, service, areaView.factions(), memory));
+                new Reach(since, service, areaView.factions(), areaMemories, areaView.area().passage()));
     }
 
     private static Entity asSent(String id, Entity entity) {
@@ -82,15 +85,11 @@ final class TurnContexts {
         }
         Entity self = found.get();
         Position at = self.position();
-        List<Cell> cells = new ArrayList<>();
-        Set<String> cellIds = new TreeSet<>();
-        for (Cell cell : allCells) {
-            if (cell.distanceTo(at) <= range) {
-                cells.add(cell);
-                cellIds.add(cell.id());
-            }
-        }
-        Sight sight = new Sight(self, self.vision() == null ? range : Math.min(range, self.vision()), opaque(cells, all));
+        List<Cell> inRange = allCells.stream().filter(cell -> cell.distanceTo(at) <= range).toList();
+        Sight sight = new Sight(self, self.vision() == null ? range : Math.min(range, self.vision()), opaque(inRange, all));
+        List<Cell> cells = inRange.stream()
+                .filter(cell -> reach.areaMemories().knows(entity, cell.id()) || sight.perceives(cell)).toList();
+        Set<String> cellIds = cells.stream().map(Cell::id).collect(Collectors.toSet());
         List<Entity> entities = new ArrayList<>();
         for (Entity candidate : all) {
             if (!candidate.id().equals(entity) && reach.sends(candidate) && isSent(candidate, sight, reach, cellIds)) {
@@ -99,23 +98,27 @@ final class TurnContexts {
         }
         return Optional.of(TurnRequest.builder().area(areaId).entity(entity).version(self.version())
                 .since(reach.since()).range(range).self(self).entities(entities).cells(cells)
-                .factions(reach.factions()).memory(reach.remembered(self, entities, sight)).build());
+                .factions(reach.factions()).memory(reach.remembered(self, entities, sight))
+                .passage(reach.passage()).build());
     }
 
-    /** The turn's own parts: since when, the service (how far it sees, and what), the game's factions, the mob's memory. */
+    /**
+     * The turn's own parts: since when, the service (how far it sees, and what), the game's factions, the mobs'
+     * memories, and the area's passage.
+     */
     private record Reach(double since, IntelligenceProperties.Service service, Map<String, Faction> factions,
-            Memory memory) {
+            AreaMemories areaMemories, Double passage) {
 
-        /** Whether the service is sent {@code entity} at all, in range or not: an overlapping one only if it asks. */
+        /** Whether the service is sent {@code entity} at all, perceived or not: an overlapping one but stairs only if it asks. */
         boolean sends(Entity entity) {
-            return service.overlapping() || !entity.overlap();
+            return service.overlapping() || !entity.overlap() || entity instanceof Stairs;
         }
 
         /** What {@code self} remembers once it has looked round: the creatures it is hostile to among {@code entities}. */
         Memory remembered(Entity self, List<Entity> entities, Sight sight) {
             List<Entity> seen = entities.stream().filter(entity -> entity instanceof Creature && entity.damageable()
                     && Factions.hostile(factions, self, entity)).toList();
-            return sight.remembered(memory, seen, since);
+            return sight.remembered(areaMemories.of(self.id()), seen, since);
         }
     }
 

@@ -12,9 +12,9 @@ import java.util.Optional;
  */
 record Prey(Situation situation) {
 
-    /** The one it strikes this turn: the nearest it is hostile to, when that is in reach. */
+    /** The one it strikes this turn: the nearest it is hostile to, when that is in reach and not behind a wall. */
     Optional<Entity> inReach() {
-        return nearest().filter(prey -> Strike.inReach(situation.entity(), prey));
+        return nearest().filter(prey -> Strike.inReach(situation.areaView(), situation.entity(), prey));
     }
 
     /** The one it senses this turn: the nearest it is hostile to, when that is within its vision. */

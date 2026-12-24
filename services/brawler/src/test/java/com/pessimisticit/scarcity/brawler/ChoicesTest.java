@@ -12,12 +12,15 @@ import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Faction;
 import com.pessimisticit.scarcity.world.model.Factions;
 import com.pessimisticit.scarcity.world.model.LastSeen;
+import com.pessimisticit.scarcity.world.model.Materials;
 import com.pessimisticit.scarcity.world.model.Memory;
 import com.pessimisticit.scarcity.world.model.Player;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Prototypes;
+import com.pessimisticit.scarcity.world.model.Stairs;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
 import com.pessimisticit.scarcity.world.model.rules.Step;
+import com.pessimisticit.scarcity.world.model.rules.Traverse;
 import io.micrometer.observation.ObservationRegistry;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -50,8 +53,9 @@ class ChoicesTest {
     // Seeded so a blocked roam (all TRIES) cannot flake the tests (#600).
     private final Roaming roaming =
             new Roaming(properties, RandomGeneratorFactory.of("L64X128MixRandom").create(600L), paths);
-    private final List<Choice> choices = List.of(new StrikeChoice(quarry),
-            new StepChoice(quarry, roaming, properties), new WaitChoice(quarry, roaming, properties));
+    private final Trail trail = new Trail(quarry, paths, properties);
+    private final List<Choice> choices = List.of(new StrikeChoice(quarry), new TraverseChoice(trail),
+            new StepChoice(quarry, trail, roaming, properties), new WaitChoice(quarry, trail, roaming, properties));
 
     /** A goblin of the prototype at {@code (x, y)}: radius 0.25, reach its radius. */
     static Entity goblin(String id, double x, double y) {
@@ -113,8 +117,27 @@ class ChoicesTest {
         Entity dog = dog(DOG, 1.2, 0.0);
         Position to = stepTo(only(situation(self, ARENA, dog)));
         Entity there = self.withPosition(to);
-        assertThat(Strike.inReach(there, dog)).isTrue();
+        assertThat(Strike.inReach(situation(there, ARENA, dog).areaView(), there, dog)).isTrue();
         assertThat(Strike.gap(there, dog)).isPositive();
+    }
+
+    @Test
+    void aQuarryInReachBehindAWallIsReachedRoundItAndThenStruck() {
+        // A wall 0.05 m thick between them, from y = -1 to y = 1; the gap across it is 0.13, within reach.
+        Entity wall = Materials.get("granite").wall(List.of(new Position(0.27, -1.0), new Position(0.32, -1.0),
+                new Position(0.32, 1.0), new Position(0.27, 1.0))).withId(FAR_DOG).withVersion(1);
+        Entity dog = dog(DOG, 0.6, 0.0);
+        Entity self = goblin(SELF, 0.0, 0.0);
+        Choice.Plan plan = only(situation(self, ARENA, dog, wall));
+        assertThat(plan.actionSpec().type()).isEqualTo("step");
+        int steps = 0;
+        while (plan.actionSpec().type().equals("step") && steps < 20) {
+            self = self.withPosition(stepTo(plan));
+            plan = only(situation(self, ARENA, dog, wall));
+            steps++;
+        }
+        assertThat(plan.actionSpec()).isEqualTo(Strike.specFor(DOG));
+        assertThat(self.position().x()).as("past the wall's far end or side").isGreaterThan(0.0);
     }
 
     @Test
@@ -148,6 +171,59 @@ class ChoicesTest {
         assertThat(only(situation(self, none, goblin(KIN, 0.6, 0.0))).actionSpec().type()).isEqualTo("step");
         assertThat(only(situation(self.withFoe(KIN), none, goblin(KIN, 0.6, 0.0))).actionSpec())
                 .isEqualTo(Strike.specFor(KIN));
+    }
+
+    /** Stairs at (3, 0) that {@code side} took at 0; the turns here are at 0. */
+    private static Entity stairsTakenBy(String side) {
+        return Stairs.down("stairs").withTo(FAR_DOG, "area:00000000-0000-4000-8000-000000000009")
+                .withTaken(new Stairs.Taken(HERO, side, 0.0)).withPosition(new Position(3.0, 0.0))
+                .withId(KIN).withVersion(1);
+    }
+
+    private static Entity follower(double x) {
+        return goblin(SELF, x, 0.0).withActions(List.of("strike", "step", "wait", "traverse"));
+    }
+
+    @Test
+    void itGoesToTheStairsItsQuarryLeftByAndTakesThem() {
+        Entity stairs = stairsTakenBy("player");
+        Position to = stepTo(only(situation(follower(0.0), Factions.standard(), stairs)));
+        assertThat(to.x()).as("toward the stairs").isGreaterThan(0.0);
+        assertThat(to.y()).isCloseTo(0.0, offset(1e-9));
+        assertThat(only(situation(follower(2.5), Factions.standard(), stairs)).actionSpec())
+                .isEqualTo(Traverse.specFor(new Traverse.Params(KIN)));
+    }
+
+    @Test
+    void itFollowsNobodyItIsNotHostileToAndFightsWhoIsHereFirst() {
+        assertThat(only(situation(follower(2.5), Factions.standard(), stairsTakenBy("goblin"))).actionSpec().type())
+                .isEqualTo("step");
+        assertThat(only(situation(follower(2.5), ARENA, stairsTakenBy("beast"), dog(DOG, 3.1, 0.0))).actionSpec())
+                .isEqualTo(Strike.specFor(DOG));
+    }
+
+    @Test
+    void oneTooBigForTheAreaChasesThroughAGapAsWideAsItsPassage() {
+        // Walls on x = 2 with a gap of 0.8 m between them: a giant of radius 0.85 fits none, one held to 0.3 does.
+        Entity giant = Prototypes.get("hill-giant").withPosition(new Position(0.0, 0.0)).withId(SELF).withVersion(1);
+        Map<String, Entity> entities = new LinkedHashMap<>();
+        entities.put(SELF, giant);
+        entities.put(HERO, hero(5.0, 0.0));
+        entities.put(KIN, granite(KIN, -9.0, -0.4));
+        entities.put(DOG, granite(DOG, 0.4, 9.0));
+        Area area = new Area(AREA, 0.0);
+        assertThat(quarry.route(new Choice.Situation(new TurnFrame(AREA, SELF, 1, 0.0), giant,
+                AreaView.of(AREA, area.withPassage(0.3), entities), Factions.standard())).orElseThrow())
+                .as("straight through").hasSize(1);
+        assertThat(quarry.route(new Choice.Situation(new TurnFrame(AREA, SELF, 1, 0.0), giant,
+                AreaView.of(AREA, area, entities), Factions.standard())).orElseThrow())
+                .as("round the end of the walls").hasSizeGreaterThan(1);
+    }
+
+    /** A wall from x = 2 to 2.2. */
+    private static Entity granite(String id, double minY, double maxY) {
+        return Materials.get("granite").wall(List.of(new Position(2.0, minY), new Position(2.2, minY),
+                new Position(2.2, maxY), new Position(2.0, maxY))).withId(id).withVersion(1);
     }
 
     @Test

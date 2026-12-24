@@ -93,6 +93,6 @@ class TurnDispatch {
         }
         IntelligenceProperties.Service service = intelligenceProperties.services().get(due.principal());
         return TurnContexts.of(snapshot, due.entity(), due.since(), service,
-                mobMemories.load(due.areaId()).of(due.entity()));
+                mobMemories.load(due.areaId()));
     }
 }

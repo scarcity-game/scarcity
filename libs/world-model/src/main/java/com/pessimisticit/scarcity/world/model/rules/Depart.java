@@ -3,6 +3,7 @@ package com.pessimisticit.scarcity.world.model.rules;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.pessimisticit.scarcity.world.model.Check;
 import com.pessimisticit.scarcity.world.model.Entity;
+import com.pessimisticit.scarcity.world.model.Factions;
 import com.pessimisticit.scarcity.world.model.Ids;
 import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.ResourceKind;
@@ -13,7 +14,8 @@ import java.util.List;
  * {@code depart}: removes {@code entity} and the items it carries from the area and reports them as a
  * {@link Departure} by {@code stairs}. Stairs that lead nowhere yet are linked
  * here to the ids their level and paired stairs will be made with, so the
- * link is in this advance's log; the caller makes them. The result always
+ * link is in this advance's log; the caller makes them. A player or npc leaves its trail on the stairs
+ * ({@link Stairs#taken}), which mobs may follow ({@link Pursuit}). The result always
  * names the area the entity goes to, and whether it is made for this crossing.
  */
 public final class Depart implements Effect<Depart.Params> {
@@ -67,10 +69,14 @@ public final class Depart implements Effect<Depart.Params> {
             String linkedArea = toArea;
             ctx.update(params.stairs(), entity -> ((Stairs) entity).withTo(linkedStairs, linkedArea));
         }
+        if (traveller.occupies()) {
+            Stairs.Taken trail = new Stairs.Taken(params.entity(), Factions.side(traveller), ctx.time());
+            ctx.update(params.stairs(), entity -> ((Stairs) entity).withTaken(trail));
+        }
         List<Item> items = ctx.itemsIn(params.entity()).stream().map(ctx::peekItem).toList();
         ctx.itemsIn(params.entity()).forEach(ctx::destroyItem);
         ctx.destroy(params.entity());
-        ctx.depart(new Departure(traveller, items, params.stairs(), toStairs, toArea, made));
+        ctx.depart(new Departure(traveller, items, params.stairs(), toStairs, toArea, made, ctx.time()));
         ctx.result(new Result(toStairs, toArea, made));
     }
 }

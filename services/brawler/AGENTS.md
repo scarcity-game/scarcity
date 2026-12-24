@@ -32,15 +32,20 @@ Each choice is a `@Component` implementing `Choice`. The choices never overlap:
 exactly one is feasible each turn, and the weights in `controller.weights` only
 switch one off (0).
 - `strike` (`StrikeChoice`): the quarry, when it is within reach edge to edge
-  (`Strike.gap <= Strike.reach`).
+  and no wall is between them (`Strike.inReach`).
 - `step` (`StepChoice`, one choice because weights are by action name; it holds a `ChaseChoice` and a
   `RoamChoice`, never feasible together).
 - Chase (`ChaseChoice`): when the quarry is out of reach and there is a way.
   - The way is `Pathfinder.path` to the **stand point**, where the gap is half
-    the fighter's reach, on the line from the quarry to the fighter.
+    the fighter's reach, on the line from the quarry to the fighter. With a
+    wall in the way of the fighter's body between that point and the quarry, it
+    is the first of seven others round the quarry (45° apart, nearest first) with none.
   - It steps toward the first waypoint, at most `Step.reach` and at most
     `brawler.step.max-distance`.
   - The way is planned again every turn.
+- Follow (`Trail`, #1505): with no quarry in sight, and stairs in sight that someone it is hostile to left by less than
+  10 s ago (`Pursuit.trail`, `docs/actions.md`, "Pursuit"), it steps toward the stairs as it does toward a quarry. It
+  comes before searching; a mob that doesn't see the stairs searches first, and sees them from there.
 - Search (`Roaming`, #1552): with nobody to fight in sight, it goes along the way to where it last saw a foe, the latest
   in the turn's `memory`, if that was at most `brawler.search.max-age` (60) game seconds ago. world forgets the place
   once the brawler has been there without finding it, so it looks there once and then roams.
@@ -51,6 +56,7 @@ switch one off (0).
   - The first point with a `Pathfinder.path` to it wins; the step goes toward the path's first waypoint.
   - Stateless, so a random walk: the point is drawn again each turn. (A heading kept between turns would
     spread them faster; it needs state, see follow-ups.)
+- `traverse` (`TraverseChoice`): those stairs, once they are within `Traverse.REACH`.
 - `wait` (`WaitChoice`): with no quarry and nowhere to roam to (no speed, or no way to any of the 5 points),
   or a quarry out of reach with no way to it.
 
@@ -75,6 +81,9 @@ Metrics `brawler.intents{outcome}`, observation `brawler.turn`, and `brawler.pat
 - `ChoicesTest`:
   - exactly one choice is feasible each turn
   - a quarry in reach is struck; one out of reach is chased; the last step stops in reach
+  - a quarry in reach behind a wall is walked round to, then struck
+  - it goes to the stairs its quarry left by and takes them, but not after one it isn't hostile to, nor with a quarry here
+  - a giant goes through a gap as wide as the area's passage, and round it with none
   - it goes for the nearest
   - kin and sides its faction isn't hostile to are left alone (under the arena's relations and under the standard ones)
   - a neutral strikes back at a foe

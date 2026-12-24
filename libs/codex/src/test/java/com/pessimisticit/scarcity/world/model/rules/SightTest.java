@@ -2,10 +2,12 @@ package com.pessimisticit.scarcity.world.model.rules;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Prototypes;
 import com.pessimisticit.scarcity.world.model.Shape;
+import java.util.Collections;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
@@ -64,6 +66,30 @@ class SightTest {
         Entity viewer = goblin(1.75, 1.0);
         assertThat(perceives(viewer, goblin(1.75, 6.0), WALL)).isTrue();
         assertThat(perceives(viewer, goblin(2.75, 6.0), WALL)).isFalse();
+    }
+
+    private static Cell cell(Cell.Kind kind, Shape.Polygon outline) {
+        List<Cell.Neighbour> none = Collections.nCopies(4, new Cell.Neighbour(null, null));
+        return Cell.of(null, kind, outline.vertices(), none, kind.open() ? 0.5 : null);
+    }
+
+    private static boolean perceives(Cell cell, Shape.Polygon... walls) {
+        return new Sight(goblin(0.0, 3.0), 8.0, List.of(walls)).perceives(cell);
+    }
+
+    @Test
+    void aWallCellIsSeenButTheFloorBehindItIsNot() {
+        assertThat(perceives(cell(Cell.Kind.WALL, WALL), WALL)).as("its face").isTrue();
+        assertThat(perceives(cell(Cell.Kind.FLOOR, box(1.0, 2.5, 2.0, 3.5)), WALL)).as("before it").isTrue();
+        Cell behind = cell(Cell.Kind.FLOOR, box(2.5, 2.5, 3.5, 3.5));
+        assertThat(perceives(behind, WALL)).isFalse();
+        assertThat(perceives(behind)).isTrue();
+    }
+
+    @Test
+    void aCellPartlyBehindACornerIsSeenAndOneTooFarIsNot() {
+        assertThat(perceives(cell(Cell.Kind.FLOOR, box(2.5, -3.0, 3.5, 0.0)), WALL)).isTrue();
+        assertThat(perceives(cell(Cell.Kind.FLOOR, box(-9.5, 2.5, -8.5, 3.5)))).isFalse();
     }
 
     @Test

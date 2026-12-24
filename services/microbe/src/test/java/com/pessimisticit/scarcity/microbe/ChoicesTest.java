@@ -98,6 +98,21 @@ class ChoicesTest {
     }
 
     @ParameterizedTest
+    @ValueSource(strings = {"green-slime", "zombie", "toadstool", "fire-ant"})
+    void preyInReachBehindAWallIsNotStruckAndItWanders(String prototype) {
+        Entity self = creature(prototype, SELF, 0.0, 0.0);
+        double edge = self.radius() + 0.01;
+        double near = self.radius() + 0.3 + Strike.reach(self) / 4;
+        Situation situation = situation(self, Map.of(HERO, hero(near, 0.0),
+                WALL, wall(WALL, edge, -2.0, edge + 0.01, 2.0)));
+        assertThat(new StrikeChoice().plan(situation).feasible()).isFalse();
+        for (long seed = 0; seed < 20; seed++) {
+            assertThat(to(step(seed).plan(situation)).distanceTo(self.position())).as("seed " + seed)
+                    .isGreaterThan(0.1);
+        }
+    }
+
+    @ParameterizedTest
     @ValueSource(strings = {"green-slime", "zombie", "toadstool"})
     void oneThatDriftsReachesItsPreyAndStopsInReach(String prototype) {
         for (long seed = 0; seed < 20; seed++) {

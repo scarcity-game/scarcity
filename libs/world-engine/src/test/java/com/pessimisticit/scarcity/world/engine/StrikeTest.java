@@ -17,6 +17,7 @@ import com.pessimisticit.scarcity.world.model.Draw;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.ItemPrototypes;
+import com.pessimisticit.scarcity.world.model.Materials;
 import com.pessimisticit.scarcity.world.model.Npc;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Prototypes;
@@ -43,6 +44,7 @@ class StrikeTest {
     private static final String STRIKER = "entity:00000000-0000-4000-8000-000000000002";
     private static final String TARGET = "entity:00000000-0000-4000-8000-000000000003";
     private static final String ONLOOKER = "entity:00000000-0000-4000-8000-000000000004";
+    private static final String BETWEEN = "entity:00000000-0000-4000-8000-000000000005";
     private static final Controller BRAWLER = new Controller.Service("brawler");
     private static final Catalogue CATALOGUE = Combat.standard();
 
@@ -128,6 +130,36 @@ class StrikeTest {
         WeaponStats pike = new WeaponStats("polearms", 2.0, DamageTypes.PIERCING, 1.0, 1.0, 1.0);
         AdvanceResult longer = strike(wielding(pike, 2000.0), target(1.5, 10.0), new ScriptedRandom().normal(-3.0));
         assertThat(effect(longer, "melee-attack")).isPresent();
+    }
+
+    /** The polygon's wall, with the target 0.8 along the x axis from the striker: just within reach. */
+    private static AdvanceResult strikeAcross(Entity between, ScriptedRandom rng) {
+        return Engine.advance(AreaSnapshot.of(area(), List.of(striker(), target(0.8, 10.0), onlooker(), between)),
+                Intent.of(STRIKER, Strike.specFor(TARGET), BRAWLER), rng, 1, CATALOGUE);
+    }
+
+    private static Entity wall(double minY, double maxY) {
+        return Materials.get("granite").wall(List.of(new Position(0.4, minY), new Position(0.5, minY),
+                new Position(0.5, maxY), new Position(0.4, maxY))).withId(BETWEEN).withVersion(1);
+    }
+
+    @Test
+    void aWallOrAPillarOnTheLineBetweenTheCentresStopsAStrike() {
+        assertThatThrownBy(() -> strikeAcross(wall(-1.0, 1.0), new ScriptedRandom()))
+                .isInstanceOf(IntentRejected.class).hasMessageContaining("is behind " + BETWEEN);
+        Entity pillar = Prototypes.get("pillar").withRadius(0.05).withPosition(new Position(0.45, 0.0))
+                .withId(BETWEEN).withVersion(1);
+        assertThatThrownBy(() -> strikeAcross(pillar, new ScriptedRandom()))
+                .isInstanceOf(IntentRejected.class).hasMessageContaining("is behind " + BETWEEN);
+    }
+
+    @Test
+    void aWallBesideTheLineOrACreatureOnItDoesNotStopAStrike() {
+        // The wall's end is within both bodies' width, but not on the line between their centres.
+        assertThat(effect(strikeAcross(wall(0.01, 1.0), new ScriptedRandom().normal(-3.0)), "melee-attack")).isPresent();
+        Entity creature = Prototypes.get("mouse").withRadius(0.05).withPosition(new Position(0.45, 0.0))
+                .withId(BETWEEN).withVersion(1);
+        assertThat(effect(strikeAcross(creature, new ScriptedRandom().normal(-3.0)), "melee-attack")).isPresent();
     }
 
     @Test
