@@ -11,16 +11,12 @@ import java.util.List;
 
 /**
  * {@code train}: spends {@code params.points} of the entity's unspent {@code skillPoints} on {@code params.skill},
- * one it has discovered (docs/resources.md, "Skills"). It takes {@link #SECONDS_PER_POINT} for each point: a point
- * is a moment of practice, not free, so training in the middle of a fight costs the turns it takes, yet two points
- * (a level's worth) are over in 2 s. At its end triggers {@code raise-skill}.
+ * one it has discovered (docs/resources.md, "Skills"). It is {@link #instant}: no game time passes and the turn is
+ * not spent; the points are, for good. At its end triggers {@code raise-skill}.
  */
 public final class Train implements Action<Train.Params> {
 
     public static final String NAME = "train";
-
-    /** Seconds each point spent takes. */
-    public static final double SECONDS_PER_POINT = 1.0;
 
     private final Effect<RaiseSkill.Params> raiseSkill;
 
@@ -64,7 +60,12 @@ public final class Train implements Action<Train.Params> {
 
     @Override
     public double duration(Params params, Entity self) {
-        return params.points() * SECONDS_PER_POINT;
+        return 0.0;
+    }
+
+    @Override
+    public boolean instant() {
+        return true;
     }
 
     @Override

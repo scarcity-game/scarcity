@@ -37,6 +37,10 @@ public record BoundAction<P extends Record>(Action<P> action, P params) {
         return action.duration(params, self);
     }
 
+    public boolean instant() {
+        return action.instant();
+    }
+
     public Applied apply(Actor self) {
         return action.apply(params, self);
     }

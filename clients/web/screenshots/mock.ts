@@ -151,6 +151,9 @@ export function reply(url: URL, method = 'GET'): Reply | null {
   if (pathname === '/api/auth/me') return ok(USER);
   if (pathname === '/api/world/games/profiles') return ok(profiles);
   if (pathname === '/api/world/log') return logReply(searchParams);
+  if (pathname === '/api/world/odds/strike') {
+    return ok({ hit: { mean: 0.2314, sd: 0.7, chance: 0.6295 }, damage: { mean: 4.213, sd: 0.4213 }, duration: 1.084 });
+  }
   if (pathname.startsWith('/api/world/resources')) return resourceReply(pathname, searchParams);
   return null;
 }

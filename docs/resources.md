@@ -745,7 +745,7 @@ the first time its creature does the thing the skill is for, the skill appears a
 skills a creature has met. Skills rise only by spending `skillPoints` (+2 a character level, "Attributes and
 factions"): the `train` action takes `{skill, points}`, the skill must be discovered and `points` at most the unspent
 ones, and each point adds the creature's **aptitude** for the skill to its level (`aptitudes`, 1.0 for a skill not
-listed and for a creature with none) and costs 1 s of game time. Aptitudes bias a character toward a role without
+listed and for a creature with none). It takes no game time, and a point spent can't be taken back. Aptitudes bias a character toward a role without
 capping anything: 20 points at 1.5 reach level 30 (factor 2.47), at 1.0 level 20 (2.17), at 0.5 level 10 (1.75).
 
 | skill | discovered by | what its factor multiplies |
@@ -779,7 +779,7 @@ A blow is struck with a **weapon**, a flat object
 
 | key | meaning |
 |---|---|
-| `skill` | the weapon type that trains with use (#1486): `daggers`, `swords`, `clubs`, `maces`, `hammers`, `axes`, `spears`, `polearms`, `staves`, `flails`, `unarmed`, and `shields` for a bash (the item classes and the species' `skills` use exactly these) |
+| `skill` | the weapon type, the skill its blows use (#1486): `daggers`, `swords`, `clubs`, `maces`, `hammers`, `axes`, `spears`, `polearms`, `staves`, `flails`, `unarmed`, and `shields` for a bash (the item classes and the species' `skills` use exactly these) |
 | `damage` | hp before the wielder's strength: the blow's mean is `damage × (1 + ln(1 + strength / 4))` |
 | `damageTypes` | `{slashing, piercing, bludgeoning}`, each ≥ 0, summing to 1: how the damage splits; armour mitigates each part by its type ("Armour") |
 | `accuracy` | a factor of the hit odds, about 1 (`action-types.md`, `melee-attack`) |

@@ -99,3 +99,7 @@
   align-items: center;
   gap: 0.25rem 0.75rem;
 }
+
+.strike-odds {
+  font-variant-numeric: tabular-nums;
+}

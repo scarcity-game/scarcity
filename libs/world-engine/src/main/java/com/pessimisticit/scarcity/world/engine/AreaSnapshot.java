@@ -83,6 +83,11 @@ public record AreaSnapshot(Area area, List<Entity> entities, SortedMap<String, L
         return new AreaSnapshot(area, entities, Map.of());
     }
 
+    /** The area as the rules read it, its items included: for working something out without an advance. */
+    public AreaView view() {
+        return new AreaRun(this);
+    }
+
     /** An action that ends before the area's time would make time run backwards. */
     private static void checkPending(Entity entity, double time) {
         ActionInProgress actionInProgress = entity.actionInProgress();

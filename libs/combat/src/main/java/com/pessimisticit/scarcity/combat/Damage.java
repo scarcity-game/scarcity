@@ -109,6 +109,15 @@ public final class Damage implements Effect<Damage.Params> {
         return MessageType.DAMAGE.involving(areaView, params.target(), source);
     }
 
+    /** The hp that {@code damage} split by {@code damageTypes} takes through {@code armour}; proportional to it. */
+    static double taken(double damage, DamageTypes damageTypes, Protection armour) {
+        return total(mitigated(damage, damageTypes, armour));
+    }
+
+    private static double total(Map<String, Part> types) {
+        return types.values().stream().mapToDouble(Part::taken).sum();
+    }
+
     /** The drawn {@code damage} split by {@code damageTypes} and divided by {@code armour} of each type. */
     private static Map<String, Part> mitigated(double damage, DamageTypes damageTypes, Protection armour) {
         Map<String, Part> types = new LinkedHashMap<>();
@@ -133,7 +142,7 @@ public final class Damage implements Effect<Damage.Params> {
         double before = target.hp();
         Protection armour = target instanceof Creature creature ? creature.protection() : Protection.NONE;
         Map<String, Part> types = mitigated(draw.value(), params.damageTypes(), armour);
-        double taken = types.values().stream().mapToDouble(Part::taken).sum();
+        double taken = total(types);
         double after = Math.max(0.0, before - taken);
         ctx.update(params.target(), _ -> left(target, after, ctx.time()));
         ctx.result(new Result(before, after, taken, types));

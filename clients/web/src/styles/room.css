@@ -289,3 +289,24 @@
   flex: none;
   margin: 0.5rem;
 }
+
+.skill-name {
+  min-width: 5rem;
+}
+
+/* Under 720 px the panel is short: the title and the points share its first line. */
+@media (max-width: 719px) {
+  .skills-panel h3 {
+    float: left;
+    margin-right: 0.5rem;
+  }
+
+  .skills-panel .items-list {
+    clear: left;
+    padding-left: 0;
+  }
+}
+
+.skill-points {
+  margin: 0 0 0.25rem;
+}

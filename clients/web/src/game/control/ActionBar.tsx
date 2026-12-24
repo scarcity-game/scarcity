@@ -3,23 +3,27 @@ import { WaitAction } from '../WaitControl.tsx';
 import { actionLabel } from './actionLabels.ts';
 import type { ItemsPanelKind } from './ItemsPanel.tsx';
 import { MoveAction } from './MoveAction.tsx';
+import { skillPointsOf } from './skillRules.ts';
 import { StairsAction } from './StairsAction.tsx';
 import { StrikeAction } from './StrikeAction.tsx';
 import type { MoveMode } from './useMoveMode.ts';
 
+/** The panels the bar opens above itself, one at a time. */
+export type PanelKind = ItemsPanelKind | 'skills';
+
 interface Props {
   entity: Resource;
   myTurn: boolean;
-  openPanel: ItemsPanelKind | null;
-  onTogglePanel: (kind: ItemsPanelKind) => void;
+  openPanel: PanelKind | null;
+  onTogglePanel: (kind: PanelKind) => void;
   move: MoveMode;
   view: ReadonlyMap<string, Resource>;
   selectedId: string | null;
   onSelect: (entityId: string) => void;
 }
 
-/** Operated from the Inventory and Equipment panels, so they get no button of their own. */
-const PANEL_ACTIONS: readonly string[] = ['pick-up', 'drop', 'equip', 'unequip'];
+/** Operated from the Inventory, Equipment and Skills panels, so they get no button of their own. */
+const PANEL_ACTIONS: readonly string[] = ['pick-up', 'drop', 'equip', 'unequip', 'train'];
 
 /** The action types the entity has, in its own order (`docs/resources.md`, `actions`). */
 export function actionsOf(entity: Resource): string[] {
@@ -37,7 +41,7 @@ function UnsupportedAction({ type }: { type: string }) {
 }
 
 function PanelToggle(
-  props: { kind: ItemsPanelKind; label: string } & Pick<Props, 'openPanel' | 'onTogglePanel'>,
+  props: { kind: PanelKind; label: string } & Pick<Props, 'openPanel' | 'onTogglePanel'>,
 ) {
   const { kind, label, openPanel, onTogglePanel } = props;
   return (
@@ -47,8 +51,14 @@ function PanelToggle(
   );
 }
 
+/** "Skills", with the points there are to spend: "Skills (2)". */
+function skillsLabel(entity: Resource): string {
+  const unspent = skillPointsOf(entity);
+  return unspent > 0 ? `Skills (${unspent})` : 'Skills';
+}
+
 /**
- * One control per action type the entity has, then Inventory and Equipment. An action is usable
+ * One control per action type the entity has, then its panels. An action is usable
  * only on the entity's turn; the server decides whether it is valid.
  */
 function Action({ type, ...props }: { type: string } & Props) {
@@ -69,9 +79,10 @@ function Action({ type, ...props }: { type: string } & Props) {
 
 export function ActionBar(props: Props) {
   const { entity, openPanel, onTogglePanel } = props;
+  const actions = actionsOf(entity);
   return (
     <div className="action-bar" role="toolbar" aria-label="Actions">
-      {actionsOf(entity)
+      {actions
         .filter((type) => !PANEL_ACTIONS.includes(type))
         .map((type) => (
           <Action key={type} type={type} {...props} />
@@ -79,6 +90,9 @@ export function ActionBar(props: Props) {
       <span className="action-bar-gap" />
       <PanelToggle kind="inventory" label="Inventory" {...{ openPanel, onTogglePanel }} />
       <PanelToggle kind="equipment" label="Equipment" {...{ openPanel, onTogglePanel }} />
+      {actions.includes('train') && (
+        <PanelToggle kind="skills" label={skillsLabel(entity)} {...{ openPanel, onTogglePanel }} />
+      )}
     </div>
   );
 }

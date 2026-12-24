@@ -21,7 +21,7 @@ the rest is package-private, so the public members are the seams. One `@Configur
   `WorldSeedProperties`, `LockedRandom`, `RejectionAnswer`.
 - `world.games`: `Games`, `GameController`, the profiles (`GameProfile` and its subclasses), `GameAbandon`;
   `GamesConfig` (the `Seeder` and the startup seeding).
-- `world.play`: `Intents`, `IntentController`, `IntentRequest`, `GamePlay`, `GameEnd` (a death that ends its game, #1508), `AreaAdvance`, `AreaLocks`, `Crossing`,
+- `world.play`: `Intents`, `IntentController`, `IntentRequest`, `OddsController`, `GamePlay`, `GameEnd` (a death that ends its game, #1508), `AreaAdvance`, `AreaLocks`, `Crossing`,
   `Engines`, `Callers`.
 - `world.levels`: `LevelMaker`, `LevelLog`, `LevelProperties`, `LogController`.
 - `world.intelligence`: the client, decider, properties, turn contexts, dispatch and dispatcher, `WorldServiceToken`;
@@ -40,6 +40,8 @@ tokens) stay in the root test package, public (members `protected`), for the sub
   400 `{"error"}` otherwise) and reads with world-db's `AreaLogReader`
   (`docs/log.md`, "Reading the log").
 - `POST /api/world/intents` (`IntentController`): below.
+- `GET /api/world/odds/strike` (`OddsController`; contract: `docs/actions.md`, "Odds"): loads the
+  committed area without its lock, in a read-only transaction, and answers with combat's `StrikeOdds`.
 - `POST /api/world/games` and `GET /api/world/games/profiles` (`GameController`, #455; contract:
   `docs/resources.md`, "New games"): the body is read strictly with `WorldJson` (400 `{"error"}`), a
   service principal is a 403. `Games` makes the arena (world-seed's `ArenaGame`) from the one random

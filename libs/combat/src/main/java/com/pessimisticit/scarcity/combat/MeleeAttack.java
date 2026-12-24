@@ -150,6 +150,26 @@ public final class MeleeAttack implements Effect<MeleeAttack.Params> {
     public record Result(Accuracy accuracy, Evasion evasion, Force force, boolean hit) {
     }
 
+    /** A blow before its draws: both sides of the odds, the force of a hit, and what the target wears. */
+    record Blow(Accuracy accuracy, Evasion evasion, Force force, Worn worn) {
+
+        /** The blow {@code source}, which has attributes, would strike {@code target} with {@code weapon}. */
+        static Blow of(AreaView areaView, String source, String target, WeaponStats weapon) {
+            Entity striker = areaView.peek(source);
+            double skill = skillFactor(striker.skill(weapon.skill()));
+            double strength = strengthFactor(striker.attributes().strength());
+            Worn worn = MeleeAttack.worn(target, areaView);
+            return new Blow(MeleeAttack.accuracy(striker.attributes(), weapon, skill),
+                    MeleeAttack.evasion(areaView.peek(target), worn),
+                    new Force(weapon.damage(), strength, skill, weapon.damage() * strength * skill), worn);
+        }
+
+        /** The mean of the {@code hit} draw. */
+        double hitMean() {
+            return Math.log(accuracy.value() / evasion.value());
+        }
+    }
+
     /** The result when there was nothing to strike, or nobody to strike with. */
     public record Skipped(String skipped) {
     }
@@ -199,21 +219,15 @@ public final class MeleeAttack implements Effect<MeleeAttack.Params> {
         Entity source = ctx.peek(params.source());
         WeaponStats weapon = params.shield() == null ? new Arms(source).weapon()
                 : Bash.blowOf(ctx.peekItem(params.shield()).mass());
-        double skill = skillFactor(source.skill(weapon.skill()));
-        Accuracy accuracy = accuracy(striker, weapon, skill);
-        Worn worn = worn(params.target(), ctx);
-        Evasion evasion = evasion(target, worn);
-        double mean = Math.log(accuracy.value() / evasion.value());
-        Draw.Gaussian roll = ctx.draw("hit", Draws.gaussian(ctx.random(), mean, HIT_SD));
+        Blow blow = Blow.of(ctx, params.source(), params.target(), weapon);
+        Draw.Gaussian roll = ctx.draw("hit", Draws.gaussian(ctx.random(), blow.hitMean(), HIT_SD));
         boolean hit = roll.value() > 0;
-        double strength = strengthFactor(striker.strength());
-        Force force = new Force(weapon.damage(), strength, skill, weapon.damage() * strength * skill);
-        ctx.result(new Result(accuracy, evasion, force, hit));
+        ctx.result(new Result(blow.accuracy(), blow.evasion(), blow.force(), hit));
         discover(params.source(), List.of(weapon.skill()), ctx);
-        discover(params.target(), discoveredBy(target, worn), ctx);
+        discover(params.target(), discoveredBy(target, blow.worn()), ctx);
         if (hit) {
             ctx.trigger(damage.call(Damage.Params.of(params.target(), source.position(),
-                    DamageRoll.around(force.mean()), weapon.damageTypes())));
+                    DamageRoll.around(blow.force().mean()), weapon.damageTypes())));
         }
     }
 
@@ -241,12 +255,12 @@ public final class MeleeAttack implements Effect<MeleeAttack.Params> {
         }
     }
 
-    private Accuracy accuracy(Attributes striker, WeaponStats weapon, double skill) {
+    private static Accuracy accuracy(Attributes striker, WeaponStats weapon, double skill) {
         double dexterity = 1 + Soft.of(striker.dexterity(), DEXTERITY_K);
         return new Accuracy(weapon.accuracy(), dexterity, skill, weapon.accuracy() * dexterity * skill);
     }
 
-    private Evasion evasion(Entity target, Worn worn) {
+    private static Evasion evasion(Entity target, Worn worn) {
         Attributes attributes = target.attributes();
         double size = target.radius() == null ? 1.0 : Math.pow(REFERENCE_RADIUS / target.radius(), SIZE_POWER);
         double dexterity = attributes == null ? 1.0 : 1 + Soft.of(attributes.dexterity(), DEXTERITY_K);
@@ -267,10 +281,10 @@ public final class MeleeAttack implements Effect<MeleeAttack.Params> {
      * @param shield the sum of the equipped items' {@link Equippable#evasion}; 0 with none
      * @param bodyArmour whether {@link BodyArmour} is equipped
      */
-    private record Worn(double kilograms, double shield, boolean bodyArmour) {
+    record Worn(double kilograms, double shield, boolean bodyArmour) {
     }
 
-    private Worn worn(String holder, AreaView areaView) {
+    private static Worn worn(String holder, AreaView areaView) {
         double grams = 0;
         double shield = 0;
         boolean bodyArmour = false;

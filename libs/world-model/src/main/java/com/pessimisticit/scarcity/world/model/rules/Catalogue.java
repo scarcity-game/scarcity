@@ -115,7 +115,7 @@ public final class Catalogue {
      * the action ready to start: the type is known and in the entity's
      * {@code actions}, the params decode, the type's own
      * {@link Action#validate} passes and the duration is positive and
-     * finite. Whether the entity is idle is the engine's check.
+     * finite (0 for an {@link Action#instant} one). Whether the entity is idle is the engine's check.
      *
      * @throws InvalidAction naming the key that is wrong
      */
@@ -129,7 +129,7 @@ public final class Catalogue {
             throw new InvalidAction(type + ": " + e.getMessage(), e);
         }
         double duration = bound.duration(self.entity());
-        if (!Double.isFinite(duration) || duration <= 0.0) {
+        if (!bound.instant() && (!Double.isFinite(duration) || duration <= 0.0)) {
             throw new InvalidAction(type + ": duration: must be positive and finite, got " + duration);
         }
         return bound;

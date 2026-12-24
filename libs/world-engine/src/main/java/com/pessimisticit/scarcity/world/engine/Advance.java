@@ -360,7 +360,9 @@ final class Advance {
         Entity state = areaRun.peek(id);
         ActionInProgress action = bound.inProgress(state, origin.time(), seq);
         Entity started = state.withAction(action);
-        idleSince.remove(id);
+        if (!bound.instant()) {
+            idleSince.remove(id);
+        }
         Applied applied = bound.timing() == Timing.START ? bound.apply(actor(id, started)) : Applied.of(started);
         areaRun.put(id, applied.entity());
         ledger.add(new ActionStartEntry(bound.logTag(id, areaRun),
@@ -447,11 +449,14 @@ final class Advance {
         }
     }
 
-    /** Writes the entity as the action left it, idle from {@code time} and as of then ({@link Entity#asOf}); returns it. */
+    /**
+     * Writes the entity as the action left it, idle from {@code time} and as of then ({@link Entity#asOf}); returns it.
+     * After an instant action it is idle since before it, so it keeps its place in the queue.
+     */
     private Entity settle(String id, Applied applied, double time) {
         Entity after = applied.entity().withAction(null).asOf(time);
         areaRun.put(id, after);
-        idleSince.put(id, time);
+        idleSince.putIfAbsent(id, time);
         return after;
     }
 

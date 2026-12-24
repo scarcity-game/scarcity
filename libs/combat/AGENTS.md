@@ -19,6 +19,7 @@ tests use world-model's test jar (`FakeContext`, `TestArea`,
 | `Combat.addTo(catalogue)` | `catalogue` with `strike`, `bash`, `throw`, `melee-attack`, `line-attack` and `damage` (`Catalogue.with`); a name already there is an error |
 | `Combat.standard()` | `Catalogue.standard()` with them: what `services/world` runs |
 | `Strike` (`strike`, an `Action`) | params `{target}`. `start` timing; the duration is the blow weapon's `strikeTime`, times `1 + soft(item kg / strength, MASS_K)` (2) for a wielded item, divided by the blow weapon's skill factor. It starts only when the target is in the area, has a radius, isn't the striker, and is within `reach(striker)` (the blow weapon's `reach`), measured by `gap(a, b)`: the centre distance minus both radii. It triggers `melee-attack`. `specFor(target)` is the `ActionSpec` a controller sends |
+| `StrikeOdds` | `of(areaView, striker, target)`: what a strike would draw, for `GET /api/world/odds/strike`: the hit draw and its chance, the hp a hit takes after armour, the duration. It reads `MeleeAttack.Blow`, `Damage.taken` and `Strike.seconds`, which the rules themselves use: change a formula there, never here |
 | `Bash` (`bash`, an `Action`) | params `{target}`, offered by every equipped world-model `Shield`. `start` timing; the duration is `BASH_TIME` (1.2 s) divided by the `shields` skill factor. It starts only when the basher holds a shield (`shieldOf`), and the target is in the area, has a radius, isn't the basher, and is within `REACH` (0.2 m) by `Strike.gap`. It triggers `melee-attack` with the shield's id; `blowOf(grams)` is what a blow with a shield of that mass is struck with (`shields` skill, bludgeoning `BASE_DAMAGE × (1 + soft(kg, MASS_K))`, `ACCURACY`). `specFor(target)` is the `ActionSpec` a controller sends |
 | `Throw` (`throw`, an `Action`) | params `{at, spread, recovery, projectile}`. `start` timing; the duration is the recovery. `at` must differ from the thrower's position. It triggers `line-attack`. `params.spec()` is the `ActionSpec` a controller sends |
 | `LineAttack` (`line-attack`, an `Effect`) | aims from `from` at `at` with a gaussian scatter, casts with world-model's `RayCast` to the first obstacle, `damage`s what it met (mean `THROWN_DAMAGE` (5) × √(item kg) × the thrower's strength factor × its `throwing` skill factor (which also divides the scatter's sd; the `Result` has `scatter` and `throwing`; it triggers `discover-skill` of `throwing` if absent), typed by the item's weapon, else bludgeoning) and lands as the projectile's item or debris (`break`) |
@@ -38,7 +39,8 @@ key there and document it in `docs/resources.md`. Add the rule's row to
 
 ## Tests
 `CombatTest` (the catalogue against the "Combat" tables, and the throw's
-start rules), `DamageTest`, `LineAttackTest`: effects run against
+start rules), `DamageTest`, `LineAttackTest`, `StrikeOddsTest` (the odds
+against the draws a blow makes): effects run against
 world-model's `FakeContext` with a `ScriptedRandom`. `StrikeTest`, in
 `libs/world-engine`, runs one strike per test through `Engine.advance`: reach
 edge to edge, a hit and a miss with their logged draws, damage never below 0,

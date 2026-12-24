@@ -1,0 +1,68 @@
+package com.pessimisticit.scarcity.world.play;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.pessimisticit.scarcity.world.TestSupport;
+import com.pessimisticit.scarcity.world.WorldTest;
+import com.pessimisticit.scarcity.world.model.Attributes;
+import com.pessimisticit.scarcity.world.model.Entity;
+import com.pessimisticit.scarcity.world.model.Position;
+import com.pessimisticit.scarcity.world.model.Prototypes;
+import com.pessimisticit.scarcity.world.seed.WorldIds;
+import java.net.http.HttpResponse;
+import org.junit.jupiter.api.Test;
+import tools.jackson.databind.JsonNode;
+
+/** {@code GET /api/world/odds/strike} (docs/actions.md, "Odds"). */
+class OddsApiTest extends WorldTest {
+
+    private static final String GOBLIN = "entity:00000000-0000-4000-8000-0000000000fe";
+    private static final String OTHER = "entity:00000000-0000-4000-8000-0000000000fd";
+
+    private HttpResponse<String> odds(String query, String token) throws Exception {
+        return get(port, "/api/world/odds/strike" + query, token);
+    }
+
+    private static String between(String striker, String target) {
+        return "?striker=" + striker + "&target=" + target;
+    }
+
+    private void insertGoblin(String id) {
+        Entity goblin = Prototypes.get("goblin").withPosition(new Position(2.0, 2.0))
+                .withAttributes(new Attributes(1.0, 4.0, 5.0, 1.0)).withId(id);
+        tx.executeWithoutResult(transaction -> store.create(goblin, WorldIds.AREA));
+    }
+
+    @Test
+    void theOddsOfAStrikeAreReadWithoutChangingAnything() throws Exception {
+        insertGoblin(GOBLIN);
+        insertGoblin(OTHER);
+        long version = resource(OTHER).version();
+        HttpResponse<String> response = odds(between(GOBLIN, OTHER), TestSupport.validToken());
+        assertThat(response.statusCode()).as(response.body()).isEqualTo(200);
+        JsonNode body = json(response);
+        assertThat(body.path("hit").path("chance").asDouble()).isStrictlyBetween(0.0, 1.0);
+        assertThat(body.path("hit").path("sd").asDouble()).isEqualTo(0.7);
+        assertThat(body.path("damage").path("mean").asDouble()).isPositive();
+        assertThat(body.path("damage").path("sd").asDouble()).isPositive();
+        assertThat(body.path("duration").asDouble()).isPositive();
+        assertThat(resource(OTHER).version()).isEqualTo(version);
+        assertThat(BATCHES).isEmpty();
+    }
+
+    @Test
+    void eachRefusalHasItsStatus() throws Exception {
+        insertGoblin(GOBLIN);
+        String token = TestSupport.validToken();
+        String nobody = "entity:00000000-0000-4000-8000-0000000000ff";
+        assertThat(odds(between(GOBLIN, WorldIds.PILLAR), null).statusCode()).isEqualTo(401);
+        HttpResponse<String> missing = odds("?striker=" + GOBLIN, token);
+        assertThat(missing.statusCode()).isEqualTo(400);
+        assertThat(json(missing).path("error").asText()).isEqualTo("target is required");
+        assertThat(odds(between(nobody, GOBLIN), token).statusCode()).isEqualTo(404);
+        assertThat(odds(between(WorldIds.AREA, GOBLIN), token).statusCode()).isEqualTo(404);
+        assertThat(odds(between(GOBLIN, nobody), token).statusCode()).isEqualTo(422);
+        assertThat(odds(between(GOBLIN, WorldIds.PILLAR), token).statusCode()).isEqualTo(422); // no hp
+        assertThat(odds(between(WorldIds.PILLAR, GOBLIN), token).statusCode()).isEqualTo(422);
+    }
+}

@@ -27,8 +27,19 @@ public interface Action<P extends Record> {
     /** When the action changes the state; copied to {@code action.effect}. */
     Timing timing();
 
-    /** The duration, fixed when the action starts. The catalogue rejects one that isn't positive and finite. */
+    /**
+     * The duration, fixed when the action starts. The catalogue rejects one that isn't positive and finite, but for an
+     * {@link #instant} action's 0.
+     */
     double duration(P params, Entity self);
+
+    /**
+     * Whether the action takes no game time (docs/actions.md, "Actions"): its duration is 0, and its entity keeps its
+     * place in the turn queue. It must use something up, or a controller could take it for ever.
+     */
+    default boolean instant() {
+        return false;
+    }
 
     /**
      * The start rules beyond decoding (a step's {@code to} inside the area,
