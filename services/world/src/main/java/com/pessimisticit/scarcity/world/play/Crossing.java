@@ -9,6 +9,7 @@ import com.pessimisticit.scarcity.world.db.MobMemories;
 import com.pessimisticit.scarcity.world.engine.AdvanceResult;
 import com.pessimisticit.scarcity.world.engine.AreaSnapshot;
 import com.pessimisticit.scarcity.world.levels.LevelMaker;
+import com.pessimisticit.scarcity.world.model.Controller;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Ids;
 import com.pessimisticit.scarcity.world.model.Resource;
@@ -73,6 +74,9 @@ class Crossing {
         Levels.Level level = departure.made()
                 ? spans.in("world.crossing.make", () -> make(fromArea, result, departure)) : null;
         String toArea = departure.toArea();
+        if (departure.entity().controller() instanceof Controller.Service) {
+            mobMemories.left(departure.entity().id(), fromArea);
+        }
         areaLocks.begin(toArea);
         AreaSnapshot snapshot = spans.in("world.area.load", () -> areaRepository.load(toArea));
         Entity stairs = snapshot.entities().stream().filter(entity -> entity.id().equals(departure.toStairs())).findFirst()

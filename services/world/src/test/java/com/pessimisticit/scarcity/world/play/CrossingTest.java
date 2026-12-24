@@ -105,6 +105,23 @@ class CrossingTest extends WorldTest {
     }
 
     @Test
+    void theLevelAServicesMobLeavesIsItsHomeAndAPlayersCharacterHasNone() throws Exception {
+        setUp();
+        crossFirst();
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM mob_home", Integer.class)).isZero();
+
+        // The orbiter, a service's, takes the same stairs.
+        Entity orbiter = entity(WorldIds.ORBITER).withActions(List.of("step", "wait", "traverse"))
+                .withPosition(entity(STAIRS).position());
+        tx.executeWithoutResult(_ -> store.update(orbiter));
+        var response = postIntent("{\"entity\":\"" + WorldIds.ORBITER + "\",\"actionSpec\":{\"type\":\"traverse\","
+                + "\"params\":{\"stairs\":\"" + STAIRS + "\"}}}", ORBITAL);
+        assertThat(response.statusCode()).as(response.body()).isEqualTo(200);
+        assertThat(jdbc.queryForObject("SELECT home FROM mob_home WHERE entity = ?", String.class, WorldIds.ORBITER))
+                .isEqualTo(WorldIds.AREA);
+    }
+
+    @Test
     void whatTheTravellerCarriesCrossesWithIt() throws Exception {
         setUp();
         String dagger = "item:00000000-0000-4000-8000-0000000000d1";
