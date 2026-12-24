@@ -14,7 +14,6 @@ import com.pessimisticit.scarcity.world.model.Stairs;
 import com.pessimisticit.scarcity.world.model.TurnRequest;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
 import com.pessimisticit.scarcity.world.model.rules.Sight;
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -25,7 +24,7 @@ import java.util.stream.Stream;
 
 /**
  * What an intelligence service is told of a turn (docs/actions.md, "Intelligence services"): the
- * entity, the cells whose polygon comes within range of it (away from home, only those it sees or has seen), the walls of those cells, the other
+ * entity, the cells within range of it that it sees or has seen (and any wall between it and one it perceives), the walls of those cells, the other
  * entities in range that it perceives ({@link Sight}), and the faction relations of the area's game. Entities others may
  * stand on or over ({@code overlap}: blood, corpses, stashes, dens) are sent only to a service
  * registered with {@code overlapping} (#592): an area's marks pile up into hundreds, and no service
@@ -87,15 +86,18 @@ final class TurnContexts {
         Position at = self.position();
         List<Cell> inRange = allCells.stream().filter(cell -> cell.distanceTo(at) <= range).toList();
         Sight sight = new Sight(self, self.vision() == null ? range : Math.min(range, self.vision()), opaque(inRange, all));
+        List<Entity> perceived = all.stream()
+                .filter(candidate -> !candidate.id().equals(entity) && reach.sends(candidate)
+                        && isPerceived(candidate, sight, range))
+                .toList();
         List<Cell> cells = inRange.stream()
-                .filter(cell -> reach.areaMemories().knows(entity, cell.id()) || sight.perceives(cell)).toList();
+                .filter(cell -> reach.areaMemories().knows(entity, cell.id()) || sight.perceives(cell)
+                        || cell.kind() == Cell.Kind.WALL
+                                && perceived.stream().anyMatch(other -> sight.between(cell, other)))
+                .toList();
         Set<String> cellIds = cells.stream().map(Cell::id).collect(Collectors.toSet());
-        List<Entity> entities = new ArrayList<>();
-        for (Entity candidate : all) {
-            if (!candidate.id().equals(entity) && reach.sends(candidate) && isSent(candidate, sight, reach, cellIds)) {
-                entities.add(candidate);
-            }
-        }
+        List<Entity> entities = Stream.concat(perceived.stream(),
+                all.stream().filter(wall -> wall.cell() != null && cellIds.contains(wall.cell()))).toList();
         return Optional.of(TurnRequest.builder().area(areaId).entity(entity).version(self.version())
                 .since(reach.since()).range(range).self(self).entities(entities).cells(cells)
                 .factions(reach.factions()).memory(reach.remembered(self, entities, sight))
@@ -132,16 +134,14 @@ final class TurnContexts {
     }
 
     /**
-     * A wall goes with its cell, or, with none, with its position: it hides what is behind it, never itself. Anything
-     * else is sent when the entity whose turn it is perceives it.
+     * Whether the entity whose turn it is perceives {@code other}, which has no cell: a wall that has one goes with it. A
+     * wall with none is sent whenever its position is in range: it hides what is behind it, never itself.
      */
-    private static boolean isSent(Entity entity, Sight sight, Reach reach, Set<String> cellIds) {
-        if (entity.cell() != null) {
-            return cellIds.contains(entity.cell());
+    private static boolean isPerceived(Entity other, Sight sight, double range) {
+        if (other.cell() != null || other.position() == null) {
+            return false;
         }
-        if (entity.polygon() != null) {
-            return entity.position().distanceTo(sight.viewer().position()) <= reach.service().range();
-        }
-        return entity.position() != null && sight.perceives(entity);
+        return other.polygon() == null ? sight.perceives(other)
+                : other.position().distanceTo(sight.viewer().position()) <= range;
     }
 }

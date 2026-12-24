@@ -35,7 +35,7 @@ class GameArchiverTest extends TasksDbTest {
 
     @BeforeEach
     void empty() {
-        jdbc.execute("TRUNCATE resources, mob_memory, mob_home, mob_seen_cell, area_log, area_log_head, turn_outbox");
+        jdbc.execute("TRUNCATE resources, mob_memory, mob_seen_cell, area_log, area_log_head, turn_outbox");
     }
 
     /** A game of two areas, each with a cell, an entity controlled as {@code controller} says, its item, a log and a turn. */

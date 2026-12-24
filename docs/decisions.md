@@ -63,9 +63,9 @@ the same intents API.
 - **A searched place is forgotten (#1552).** A stateless service would otherwise go back for ever to where it last saw its
   quarry. Searched, not seen empty from afar: that forgot a quarry the moment it stepped round a corner. A mob remembers only those it is hostile to; one that has to remember others changes that.
 - **Hidden.** Both are kept apart from the resources clients read, so a player can't see what a mob intends.
-- **A mob knows its home (#1552).** The human chose that a mob knows the layout of the level it was made in from the
-  start, as something that lives there would; one from elsewhere learns the cells it sees. It is the level it was made
-  in, not the one it lives in now, so a mob that settles elsewhere stays a visitor there.
+- **No home level (#1558).** Every mob knows only the cells it has seen, wherever it was made. For a few hours a mob
+  knew the level it was made in; the human dropped that: a new level already runs ahead for its mobs to explore, and
+  one rule for all is simpler.
 
 ## 2026-12-23: the descent, and a death that ends the game (#1508)
 - **What.** The `descent` profile: the user's character goes down generated levels, with its gear (#709), until it
