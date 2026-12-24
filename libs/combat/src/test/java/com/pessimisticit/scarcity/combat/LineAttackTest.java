@@ -18,6 +18,7 @@ import com.pessimisticit.scarcity.world.model.rules.CreateItem;
 import com.pessimisticit.scarcity.world.model.rules.DiscoverSkill;
 import com.pessimisticit.scarcity.world.model.rules.EffectCall;
 import com.pessimisticit.scarcity.world.model.rules.FakeContext;
+import com.pessimisticit.scarcity.world.model.rules.Noise;
 import com.pessimisticit.scarcity.world.model.rules.ScriptedRandom;
 import com.pessimisticit.scarcity.world.model.rules.Settle;
 import com.pessimisticit.scarcity.world.model.rules.Stack;
@@ -30,7 +31,8 @@ import org.junit.jupiter.api.Test;
 class LineAttackTest {
 
     private static final LineAttack LINE_ATTACK = new LineAttack(
-            Damage.INSTANCE, new Break(new Settle(CreateItem.INSTANCE, Stack.INSTANCE)), DiscoverSkill.INSTANCE);
+            Damage.INSTANCE, new Break(new Settle(CreateItem.INSTANCE, Stack.INSTANCE)), DiscoverSkill.INSTANCE,
+            Noise.INSTANCE);
     private static final Position FROM = new Position(8.0, 4.0);
     private static final Position PILLAR_CENTRE = new Position(5.0, 4.0);
 
@@ -149,13 +151,14 @@ class LineAttackTest {
     }
 
     private static Break.Params landing(FakeContext ctx) {
-        return (Break.Params) ctx.triggered.get(ctx.triggered.size() - 1).params();
+        return (Break.Params) ctx.triggered.stream().filter(call -> call.type().equals("break")).findFirst()
+                .orElseThrow().params();
     }
 
     @Test
     void theProjectileHitsAtOnceThenLandsWhereTheLineStopped() {
         FakeContext ctx = attack(TestArea.seed(), PILLAR_CENTRE, 0.0);
-        assertThat(ctx.triggered).extracting(EffectCall::type).containsExactly("discover-skill", "damage", "break");
+        assertThat(ctx.triggered).extracting(EffectCall::type).containsExactly("discover-skill", "damage", "break", "noise");
         // a 30 g pebble from a thrower with no attributes: THROWN_DAMAGE x sqrt(0.03 kg) x 1
         assertThat(damage(ctx)).isEqualTo(Damage.Params.of(PILLAR, FROM,
                 DamageRoll.around(LineAttack.THROWN_DAMAGE * Math.sqrt(0.03)), DamageTypes.BLUDGEONING));
@@ -191,9 +194,18 @@ class LineAttackTest {
                 Projectiles.pebble());
         LINE_ATTACK.run(params, ctx);
         assertThat(result(ctx)).isEqualTo(new LineAttack.Result(Math.PI, 0.0, 1.0, WEST, from));
-        assertThat(ctx.triggered).extracting(EffectCall::type).containsExactly("damage", "break");
+        assertThat(ctx.triggered).extracting(EffectCall::type).containsExactly("damage", "break", "noise");
         assertThat(((Damage.Params) ctx.triggered.get(0).params()).target()).isEqualTo(WEST);
         assertThat(landing(ctx).at()).isEqualTo(from);
+    }
+
+    @Test
+    void aThrowIsHeardWhereItLandsAndAPebbleIsQuieterThanABlow() {
+        FakeContext ctx = attack(TestArea.seed(), PILLAR_CENTRE, 0.0);
+        Noise.Params noise = (Noise.Params) ctx.triggered.getLast().params();
+        assertThat(noise.from()).isEqualTo(result(ctx).point());
+        assertThat(noise.by()).isEqualTo(ORBITER);
+        assertThat(noise.loudness()).isCloseTo(Din.BLUDGEONING * Math.sqrt(0.03), within(1e-9));
     }
 
     @Test
@@ -205,7 +217,7 @@ class LineAttackTest {
         LINE_ATTACK.run(params, ctx);
         assertThat(result(ctx).hit()).isEqualTo("entity:post");
         assertThat(result(ctx).point()).isEqualTo(FROM);
-        assertThat(ctx.triggered).extracting(EffectCall::type).containsExactly("damage", "break");
+        assertThat(ctx.triggered).extracting(EffectCall::type).containsExactly("damage", "break", "noise");
         assertThat(((Damage.Params) ctx.triggered.get(0).params()).target()).isEqualTo("entity:post");
         assertThat(landing(ctx).at()).isEqualTo(FROM);
     }
@@ -217,7 +229,7 @@ class LineAttackTest {
         Map<String, Entity> entities = new HashMap<>(TestArea.seed());
         entities.put(ORBITER, TestArea.orbiter().withSkills(Map.of("throwing", 3.0)));
         FakeContext again = attack(entities, PILLAR_CENTRE, 0.0);
-        assertThat(again.triggered).extracting(EffectCall::type).containsExactly("damage", "break");
+        assertThat(again.triggered).extracting(EffectCall::type).containsExactly("damage", "break", "noise");
     }
 
     @Test

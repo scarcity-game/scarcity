@@ -7,6 +7,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.within;
 
 import com.pessimisticit.scarcity.world.model.ActionSpec;
+import com.pessimisticit.scarcity.world.model.Attributes;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.InvalidAction;
 import com.pessimisticit.scarcity.world.model.Position;
@@ -40,6 +41,34 @@ class StepTest {
                 {"resourceKind":"entity","entityKind":"mob","prototype":"orbiter","name":"orbiter","position":{"x":8.0,"y":4.0},"speed":0.5,"radius":%s,
                  "actions":["step"]}""".formatted(radius));
     }
+
+    /** The noise of a player's or npc's step to (8, 6). */
+    private static Noise.Params noise(Entity walker) {
+        Actor self = TestArea.actor(ORBITER, walker, Map.of());
+        return (Noise.Params) CATALOGUE.start(step(8.0, 6.0), self).onStart(self).getFirst().params();
+    }
+
+    private static Entity walker(double mass, double dexterity) {
+        return TestArea.orbiter().withMass(mass).withAttributes(new Attributes(1.0, 3.0, dexterity, 3.0));
+    }
+
+    @Test
+    void anNpcsStepSoundsAlongItsWayLouderWithMassAndQuieterWithDexterity() {
+        Noise.Params noise = noise(walker(70_000.0, 5.0));
+        assertThat(noise.kind()).isEqualTo(Noise.Kind.STEP);
+        assertThat(noise.from()).isEqualTo(new Position(8.0, 4.0));
+        assertThat(noise.to()).isEqualTo(new Position(8.0, 6.0));
+        assertThat(noise.by()).isEqualTo(ORBITER);
+        assertThat(noise(walker(140_000.0, 5.0)).loudness()).isGreaterThan(noise.loudness());
+        assertThat(noise(walker(70_000.0, 10.0)).loudness()).isLessThan(noise.loudness());
+    }
+
+    @Test
+    void aMobsStepMakesNoNoise() {
+        Actor self = TestArea.actor(ORBITER, withRadius(0.3), Map.of());
+        assertThat(CATALOGUE.start(step(8.0, 6.0), self).onStart(self)).isEmpty();
+    }
+
     @Test
     void aFreeStepReachesItsPointAndTakesDistanceOverSpeed() {
         Actor self = TestArea.actor(ORBITER, TestArea.orbiter(), Map.of(PILLAR, TestArea.pillar()));

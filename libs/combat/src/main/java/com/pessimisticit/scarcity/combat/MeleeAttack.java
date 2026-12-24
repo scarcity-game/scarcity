@@ -18,6 +18,7 @@ import com.pessimisticit.scarcity.world.model.rules.Effect;
 import com.pessimisticit.scarcity.world.model.rules.EffectContext;
 import com.pessimisticit.scarcity.world.model.rules.LogTag;
 import com.pessimisticit.scarcity.world.model.rules.MessageType;
+import com.pessimisticit.scarcity.world.model.rules.Noise;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -83,10 +84,13 @@ public final class MeleeAttack implements Effect<MeleeAttack.Params> {
 
     private final Effect<Damage.Params> damage;
     private final Effect<DiscoverSkill.Params> discoverSkill;
+    private final Effect<Noise.Params> noise;
 
-    public MeleeAttack(Effect<Damage.Params> damage, Effect<DiscoverSkill.Params> discoverSkill) {
+    public MeleeAttack(Effect<Damage.Params> damage, Effect<DiscoverSkill.Params> discoverSkill,
+            Effect<Noise.Params> noise) {
         this.damage = damage;
         this.discoverSkill = discoverSkill;
+        this.noise = noise;
     }
 
     /**
@@ -229,6 +233,8 @@ public final class MeleeAttack implements Effect<MeleeAttack.Params> {
             ctx.trigger(damage.call(Damage.Params.of(params.target(), source.position(),
                     DamageRoll.around(blow.force().mean()), weapon.damageTypes())));
         }
+        ctx.trigger(noise.call(new Noise.Params(Noise.Kind.FIGHT, new Din(weapon.damageTypes()).of(hit), source.position(),
+                null, params.source())));
     }
 
     /** What being struck at teaches the target: dodging, and armour and shields when it wears body armour or holds one. */

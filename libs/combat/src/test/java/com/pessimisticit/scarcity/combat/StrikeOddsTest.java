@@ -15,6 +15,7 @@ import com.pessimisticit.scarcity.world.model.Prototypes;
 import com.pessimisticit.scarcity.world.model.WeaponStats;
 import com.pessimisticit.scarcity.world.model.rules.DiscoverSkill;
 import com.pessimisticit.scarcity.world.model.rules.FakeContext;
+import com.pessimisticit.scarcity.world.model.rules.Noise;
 import com.pessimisticit.scarcity.world.model.rules.ScriptedRandom;
 import com.pessimisticit.scarcity.world.model.rules.TestArea;
 import java.util.Map;
@@ -57,7 +58,7 @@ class StrikeOddsTest {
 
         // The hit draw comes out at its mean plus 3 sd, the damage draw at its mean.
         FakeContext ctx = fight(striker, target, new ScriptedRandom().normal(3.0, 0.0));
-        MeleeAttack attack = new MeleeAttack(Damage.INSTANCE, DiscoverSkill.INSTANCE);
+        MeleeAttack attack = new MeleeAttack(Damage.INSTANCE, DiscoverSkill.INSTANCE, Noise.INSTANCE);
         attack.run(new MeleeAttack.Params(STRIKER, TARGET), ctx);
         Draw.Gaussian hit = (Draw.Gaussian) ctx.draws.get(0).draw();
         assertThat(odds.hit().mean()).isEqualTo(hit.mean());

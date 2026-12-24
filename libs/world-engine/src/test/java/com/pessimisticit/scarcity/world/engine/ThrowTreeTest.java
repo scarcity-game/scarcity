@@ -62,14 +62,15 @@ class ThrowTreeTest {
                 "25 effect break <- 22",
                 "26 effect settle <- 25",
                 "27 effect create-item <- 26",
-                "28 action-end rat <- 15",
-                "29 action-start rat <- null",
-                "30 action-end orbiter <- 21",
-                "31 action-end rat <- 29",
-                "32 action-start rat <- null");
-        assertThat(result.log().subList(0, 8)).allMatch(logEntry -> logEntry.root() == 20);
-        assertThat(result.log().subList(0, 8)).as("the projectile lands at once").allMatch(logEntry -> logEntry.time() == 10.0);
-        assertThat(result.log().get(8).root()).isEqualTo(15);
+                "28 effect noise <- 22",
+                "29 action-end rat <- 15",
+                "30 action-start rat <- null",
+                "31 action-end orbiter <- 21",
+                "32 action-end rat <- 30",
+                "33 action-start rat <- null");
+        assertThat(result.log().subList(0, 9)).allMatch(logEntry -> logEntry.root() == 20);
+        assertThat(result.log().subList(0, 9)).as("the projectile lands at once").allMatch(logEntry -> logEntry.time() == 10.0);
+        assertThat(result.log().get(9).root()).isEqualTo(15);
         assertThat(rng.exhausted()).isTrue();
 
         assertThat(result.log()).as("only the damage draw is logged").flatExtracting(LogEntry::draws).containsExactly(

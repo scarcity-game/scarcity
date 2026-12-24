@@ -104,9 +104,10 @@ Traps:
      ├─ effect line-attack
      │  ├─ effect discover-skill (a first throw)
      │  ├─ effect damage
-     │  └─ effect break
-     │     └─ effect settle
-     │        └─ effect create-item (or stack)
+     │  ├─ effect break
+     │  │  └─ effect settle
+     │  │     └─ effect create-item (or stack)
+     │  └─ effect noise
      └─ action-end throw (later)
   ```
 
