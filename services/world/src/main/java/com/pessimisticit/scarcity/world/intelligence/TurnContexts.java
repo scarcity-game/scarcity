@@ -2,11 +2,16 @@ package com.pessimisticit.scarcity.world.intelligence;
 
 import com.pessimisticit.scarcity.world.engine.AreaSnapshot;
 import com.pessimisticit.scarcity.world.model.Cell;
+import com.pessimisticit.scarcity.world.model.Creature;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Faction;
+import com.pessimisticit.scarcity.world.model.Factions;
+import com.pessimisticit.scarcity.world.model.Memory;
 import com.pessimisticit.scarcity.world.model.Position;
+import com.pessimisticit.scarcity.world.model.Shape;
 import com.pessimisticit.scarcity.world.model.TurnRequest;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
+import com.pessimisticit.scarcity.world.model.rules.Sight;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -14,11 +19,12 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.stream.Stream;
 
 /**
  * What an intelligence service is told of a turn (docs/actions.md, "Intelligence services"): the
- * entity, the cells whose polygon comes within range of it, the entities whose position is within
- * range, the walls of those cells, and the faction relations of the area's game. Entities others may
+ * entity, the cells whose polygon comes within range of it, the walls of those cells, the other
+ * entities in range that it perceives ({@link Sight}), and the faction relations of the area's game. Entities others may
  * stand on or over ({@code overlap}: blood, corpses, stairs, stashes, dens) are sent only to a service
  * registered with {@code overlapping} (#592): an area's marks pile up into hundreds, and no service
  * that plays fighters looks at them.
@@ -34,12 +40,13 @@ final class TurnContexts {
     /**
      * The request for {@code entity}'s turn since {@code since} in {@code snapshot}, an area as committed.
      *
+     * @param memory what the entity remembered before this turn; the request has it with this turn's look round
      * @return empty when the entity isn't in the area any more: the turn is stale
      */
     static Optional<TurnRequest> of(AreaSnapshot snapshot, String entity, double since,
-            IntelligenceProperties.Service service) {
+            IntelligenceProperties.Service service, Memory memory) {
         return of(snapshot.area().id(), snapshot.entities(), snapshot.cells().values(), entity,
-                new Reach(since, service, snapshot.factions()));
+                new Reach(since, service, snapshot.factions(), memory));
     }
 
     /**
@@ -50,12 +57,12 @@ final class TurnContexts {
      * and the others see it. The version is never checked here: the answer starts inside the advance.
      */
     static Optional<TurnRequest> of(AreaView areaView, String entity, double since,
-            IntelligenceProperties.Service service) {
+            IntelligenceProperties.Service service, Memory memory) {
         List<Entity> all = areaView.entities().entrySet().stream()
                 .map(entry -> asSent(entry.getKey(), entry.getValue()))
                 .toList();
         return of(areaView.areaId(), all, areaView.cells().values(), entity,
-                new Reach(since, service, areaView.factions()));
+                new Reach(since, service, areaView.factions(), memory));
     }
 
     private static Entity asSent(String id, Entity entity) {
@@ -83,29 +90,55 @@ final class TurnContexts {
                 cellIds.add(cell.id());
             }
         }
+        Sight sight = new Sight(self, self.vision() == null ? range : Math.min(range, self.vision()), opaque(cells, all));
         List<Entity> entities = new ArrayList<>();
         for (Entity candidate : all) {
-            if (!candidate.id().equals(entity) && reach.sends(candidate) && inRange(candidate, at, range, cellIds)) {
+            if (!candidate.id().equals(entity) && reach.sends(candidate) && isSent(candidate, sight, reach, cellIds)) {
                 entities.add(candidate);
             }
         }
-        return Optional.of(new TurnRequest(areaId, entity, self.version(), reach.since(), range, self, entities, cells,
-                reach.factions()));
+        return Optional.of(TurnRequest.builder().area(areaId).entity(entity).version(self.version())
+                .since(reach.since()).range(range).self(self).entities(entities).cells(cells)
+                .factions(reach.factions()).memory(reach.remembered(self, entities, sight)).build());
     }
 
-    /** The turn's own parts: since when, the service (how far it sees, and what), and the game's factions. */
-    private record Reach(double since, IntelligenceProperties.Service service, Map<String, Faction> factions) {
+    /** The turn's own parts: since when, the service (how far it sees, and what), the game's factions, the mob's memory. */
+    private record Reach(double since, IntelligenceProperties.Service service, Map<String, Faction> factions,
+            Memory memory) {
 
         /** Whether the service is sent {@code entity} at all, in range or not: an overlapping one only if it asks. */
         boolean sends(Entity entity) {
             return service.overlapping() || !entity.overlap();
         }
+
+        /** What {@code self} remembers once it has looked round: the creatures it is hostile to among {@code entities}. */
+        Memory remembered(Entity self, List<Entity> entities, Sight sight) {
+            List<Entity> seen = entities.stream().filter(entity -> entity instanceof Creature && entity.damageable()
+                    && Factions.hostile(factions, self, entity)).toList();
+            return sight.remembered(memory, seen, since);
+        }
     }
 
-    private static boolean inRange(Entity entity, Position at, double range, Set<String> cellIds) {
+    /** What can't be seen through: the wall cells in range, and the walls with no cell. */
+    private static List<Shape.Polygon> opaque(List<Cell> cells, Collection<Entity> all) {
+        Stream<List<Position>> ofCells = cells.stream().filter(cell -> cell.kind() == Cell.Kind.WALL).map(Cell::polygon);
+        Stream<List<Position>> bare = all.stream()
+                .filter(entity -> entity.cell() == null && entity.polygon() != null && !entity.overlap())
+                .map(Entity::polygon);
+        return Stream.concat(ofCells, bare).map(Shape.Polygon::new).toList();
+    }
+
+    /**
+     * A wall goes with its cell, or, with none, with its position: it hides what is behind it, never itself. Anything
+     * else is sent when the entity whose turn it is perceives it.
+     */
+    private static boolean isSent(Entity entity, Sight sight, Reach reach, Set<String> cellIds) {
         if (entity.cell() != null) {
             return cellIds.contains(entity.cell());
         }
-        return entity.position() != null && entity.position().distanceTo(at) <= range;
+        if (entity.polygon() != null) {
+            return entity.position().distanceTo(sight.viewer().position()) <= reach.service().range();
+        }
+        return entity.position() != null && sight.perceives(entity);
     }
 }

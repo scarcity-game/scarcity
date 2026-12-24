@@ -127,8 +127,11 @@ after-commit hook wakes `TurnDispatcher`, which also polls every `poll`. It
 claims due rows with `FOR UPDATE SKIP LOCKED` and a lease, and `TurnDispatch`
 then does one turn:
 - reads the committed area (no lock);
-- builds the context (`TurnContexts`: cells within `range`, entities within it,
+- builds the context (`TurnContexts`: cells and their walls within `range`, the entities the mob perceives, world-model's `Sight`,
   and the walls of those cells);
+- keeps what each mob remembers (docs/actions.md, "Memory"): world-db's `MobMemories` loads an area's (`mob_memory`,
+  V26) and saves the changed ones after `AreaRepository.commit`, in its transaction; `AreaMemories` holds them for one advance,
+  whose decider reads and changes them, and `IntelligenceDecider.observe` does it for the turn whose intent runs it
 - calls the service with world's own token (`WorldServiceToken`, principal
   `world`, #374; `IntelligenceClient`);
 - applies the answer through `Intents.post` as the principal, with `ifVersion`.

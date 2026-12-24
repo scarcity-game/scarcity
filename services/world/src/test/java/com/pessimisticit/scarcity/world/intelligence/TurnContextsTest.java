@@ -8,7 +8,9 @@ import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Faction;
 import com.pessimisticit.scarcity.world.model.Ids;
+import com.pessimisticit.scarcity.world.model.LastSeen;
 import com.pessimisticit.scarcity.world.model.Materials;
+import com.pessimisticit.scarcity.world.model.Memory;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Prototypes;
 import com.pessimisticit.scarcity.world.model.ResourceKind;
@@ -16,6 +18,7 @@ import com.pessimisticit.scarcity.world.model.TurnRequest;
 import com.pessimisticit.scarcity.world.model.mesh.CellMesh;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
 import java.net.URI;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -42,7 +45,7 @@ class TurnContextsTest {
 
     @Test
     void aShortRangeHoldsTheCellItIsInAndWhatIsBesideIt() {
-        TurnRequest request = TurnContexts.of(snapshot, MOUSE, 3.0, service(0.2)).orElseThrow();
+        TurnRequest request = TurnContexts.of(snapshot, MOUSE, 3.0, service(0.2), Memory.NONE).orElseThrow();
         assertThat(request.cells()).extracting(Cell::id).containsExactly(floor.id());
         // The wall cell is 0.5 m off: neither it nor its wall is in range.
         assertThat(request.entities()).extracting(Entity::id).containsExactly(NEAR);
@@ -55,7 +58,7 @@ class TurnContextsTest {
 
     @Test
     void aWallIsInRangeWithItsCellWhereverItsCentreIs() {
-        TurnRequest request = TurnContexts.of(snapshot, MOUSE, 3.0, service(1.0)).orElseThrow();
+        TurnRequest request = TurnContexts.of(snapshot, MOUSE, 3.0, service(1.0), Memory.NONE).orElseThrow();
         assertThat(request.cells()).extracting(Cell::id).containsExactlyInAnyOrder(floor.id(), wallCell.id());
         assertThat(request.entities()).extracting(Entity::id).containsExactlyInAnyOrder(NEAR, WALL);
     }
@@ -70,12 +73,12 @@ class TurnContextsTest {
         Map<String, Cell> byId = new TreeMap<>(snapshot.cells());
         AreaView view = AreaView.of(AREA, snapshot.area(), entities, byId);
 
-        TurnRequest request = TurnContexts.of(view, MOUSE, 3.0, service(0.2)).orElseThrow();
+        TurnRequest request = TurnContexts.of(view, MOUSE, 3.0, service(0.2), Memory.NONE).orElseThrow();
         assertThat(request.entities()).extracting(Entity::id).containsExactlyInAnyOrder(NEAR, made);
         Entity seen = request.entities().stream().filter(entity -> entity.id().equals(made)).findFirst().orElseThrow();
         assertThat(seen.version()).isEqualTo(TurnContexts.FIRST_VERSION);
 
-        TurnRequest own = TurnContexts.of(view, made, 3.0, service(0.2)).orElseThrow();
+        TurnRequest own = TurnContexts.of(view, made, 3.0, service(0.2), Memory.NONE).orElseThrow();
         assertThat(own.self().id()).isEqualTo(made);
         assertThat(own.version()).isEqualTo(TurnContexts.FIRST_VERSION);
         assertThat(own.entities()).extracting(Entity::id).containsExactlyInAnyOrder(MOUSE, NEAR);
@@ -85,13 +88,78 @@ class TurnContextsTest {
     void anOverlappingEntityIsSentOnlyToAServiceThatAsksForIt() {
         // The blood beside the mouse is in range of both; the tests above don't see it.
         IntelligenceProperties.Service overlapping = new IntelligenceProperties.Service(BASE_URL, 0.2, true);
-        TurnRequest request = TurnContexts.of(snapshot, MOUSE, 3.0, overlapping).orElseThrow();
+        TurnRequest request = TurnContexts.of(snapshot, MOUSE, 3.0, overlapping, Memory.NONE).orElseThrow();
         assertThat(request.entities()).extracting(Entity::id).containsExactlyInAnyOrder(NEAR, BLOOD);
     }
 
     @Test
+    void whatIsBehindAWallIsNotSentButTheWallAndCellsAre() {
+        // Beyond the wall cell at x 1..2, in range and within the mouse's vision.
+        String hidden = "entity:00000000-0000-4000-8000-0000000000a7";
+        List<Entity> entities = new ArrayList<>(snapshot.entities());
+        entities.add(stored(mouse(new Position(2.5, 0.5)), hidden));
+        AreaSnapshot walled = new AreaSnapshot(snapshot.area(), entities, new TreeMap<>(), Map.of(),
+                new TreeMap<>(snapshot.cells()), ARENA);
+        TurnRequest request = TurnContexts.of(walled, MOUSE, 3.0, service(8.0), Memory.NONE).orElseThrow();
+        assertThat(request.entities()).extracting(Entity::id).containsExactlyInAnyOrder(NEAR, WALL);
+        assertThat(request.cells()).hasSize(2);
+    }
+
+    @Test
+    void aWallWithNoCellHidesWhatIsBehindItButNotItself() {
+        String bare = "entity:00000000-0000-4000-8000-0000000000a7";
+        String hidden = "entity:00000000-0000-4000-8000-0000000000a8";
+        List<Entity> entities = new ArrayList<>(snapshot.entities());
+        entities.add(stored(Materials.get("granite").wall(List.of(new Position(-3.0, -2.0), new Position(-2.0, -2.0),
+                new Position(-2.0, 3.0), new Position(-3.0, 3.0))), bare));
+        entities.add(stored(mouse(new Position(-4.0, 0.5)), hidden));
+        AreaSnapshot walled = new AreaSnapshot(snapshot.area(), entities, new TreeMap<>(), Map.of(),
+                new TreeMap<>(snapshot.cells()), ARENA);
+        TurnRequest request = TurnContexts.of(walled, MOUSE, 3.0, service(8.0), Memory.NONE).orElseThrow();
+        assertThat(request.entities()).extracting(Entity::id).containsExactlyInAnyOrder(NEAR, WALL, bare);
+    }
+
+    @Test
+    void aServicesRangeStillLimitsAFarSightedMob() {
+        // FAR is 10 m off, level with the wall, so look the other way: 5 m up, no wall between.
+        String above = "entity:00000000-0000-4000-8000-0000000000a7";
+        List<Entity> entities = new ArrayList<>(snapshot.entities());
+        entities.add(stored(mouse(new Position(0.5, 5.5)), above));
+        AreaSnapshot open = new AreaSnapshot(snapshot.area(), entities, new TreeMap<>(), Map.of(),
+                new TreeMap<>(snapshot.cells()), ARENA);
+        assertThat(TurnContexts.of(open, MOUSE, 3.0, service(8.0), Memory.NONE).orElseThrow().entities())
+                .extracting(Entity::id).contains(above);
+        assertThat(TurnContexts.of(open, MOUSE, 3.0, service(4.0), Memory.NONE).orElseThrow().entities())
+                .extracting(Entity::id).doesNotContain(above);
+    }
+
+    @Test
+    void whomItIsHostileToIsRememberedOnceOutOfSight() {
+        String goblin = "entity:00000000-0000-4000-8000-0000000000b1";
+        String dog = "entity:00000000-0000-4000-8000-0000000000b2";
+        Entity self = stored(Prototypes.get("goblin").withPosition(new Position(0.5, 5.5)), goblin);
+        Position inSight = new Position(3.5, 5.5);
+        Memory seen = TurnContexts.of(with(self, stored(Prototypes.get("wild-dog").withPosition(inSight), dog)), goblin,
+                3.0, service(8.0), Memory.NONE).orElseThrow().memory();
+        assertThat(seen.lastSeen()).as("the dog, not the mice").containsExactly(new LastSeen(dog, inSight, 3.0));
+
+        // It has gone out of range, and the goblin round a corner: the place is remembered as it was.
+        Entity below = stored(Prototypes.get("goblin").withPosition(new Position(0.5, 14.5)), goblin);
+        assertThat(TurnContexts.of(with(below), goblin, 9.0, service(8.0), seen).orElseThrow().memory()).isEqualTo(seen);
+        // It sees the place, and the dog isn't there.
+        assertThat(TurnContexts.of(with(self), goblin, 9.0, service(8.0), seen).orElseThrow().memory())
+                .isEqualTo(Memory.NONE);
+    }
+
+    private AreaSnapshot with(Entity... more) {
+        List<Entity> entities = new ArrayList<>(snapshot.entities());
+        entities.addAll(List.of(more));
+        return new AreaSnapshot(snapshot.area(), entities, new TreeMap<>(), Map.of(), new TreeMap<>(snapshot.cells()), ARENA);
+    }
+
+    @Test
     void anEntityThatIsGoneHasNoTurn() {
-        assertThat(TurnContexts.of(snapshot, "entity:00000000-0000-4000-8000-0000000000ff", 3.0, service(1.0))).isEmpty();
+        assertThat(TurnContexts.of(snapshot, "entity:00000000-0000-4000-8000-0000000000ff", 3.0, service(1.0), Memory.NONE)).isEmpty();
     }
 
     /** A service that isn't sent overlapping entities, the default. */

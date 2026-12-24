@@ -3,7 +3,9 @@ package com.pessimisticit.scarcity.world.play;
 import com.pessimisticit.scarcity.observability.Spans;
 import com.pessimisticit.scarcity.resourcemodel.ResourceStore;
 import com.pessimisticit.scarcity.world.db.AreaHead;
+import com.pessimisticit.scarcity.world.db.AreaMemories;
 import com.pessimisticit.scarcity.world.db.AreaRepository;
+import com.pessimisticit.scarcity.world.db.MobMemories;
 import com.pessimisticit.scarcity.world.engine.AdvanceResult;
 import com.pessimisticit.scarcity.world.engine.AreaSnapshot;
 import com.pessimisticit.scarcity.world.engine.IntentRejected;
@@ -34,16 +36,18 @@ public class AreaAdvance {
     private final ResourceStore resourceStore;
     private final AreaLocks areaLocks;
     private final AreaRepository areaRepository;
+    private final MobMemories mobMemories;
     private final Engines engines;
     private final GamePlay gamePlay;
     private final DistributionSummary events;
     private final Spans spans;
 
-    AreaAdvance(ResourceStore resourceStore, AreaLocks areaLocks, AreaRepository areaRepository, Engines engines,
-            GamePlay gamePlay, MeterRegistry meters, Spans spans) {
+    AreaAdvance(ResourceStore resourceStore, AreaLocks areaLocks, AreaRepository areaRepository,
+            MobMemories mobMemories, Engines engines, GamePlay gamePlay, MeterRegistry meters, Spans spans) {
         this.resourceStore = resourceStore;
         this.areaLocks = areaLocks;
         this.areaRepository = areaRepository;
+        this.mobMemories = mobMemories;
         this.engines = engines;
         this.gamePlay = gamePlay;
         this.spans = spans;
@@ -74,10 +78,14 @@ public class AreaAdvance {
             throw new IntentRejected(IntentRejected.Reason.NOT_CONTROLLED,
                     "the caller doesn't control " + entity.id());
         }
+        AreaMemories areaMemories = mobMemories.load(areaId);
         AdvanceResult result = spans.in("world.engine",
-                () -> engines.advance(snapshot, request.by(caller), head.nextSeq()));
+                () -> engines.advance(snapshot, request.by(caller), head.nextSeq(), areaMemories));
         // null: the publisher takes the current span's traceparent, world.area.commit's.
-        spans.in("world.area.commit", () -> areaRepository.commit(head, snapshot, result, null));
+        spans.in("world.area.commit", () -> {
+            areaRepository.commit(head, snapshot, result, null);
+            mobMemories.save(areaMemories);
+        });
         spans.in("world.game.acted", () -> gamePlay.acted(areaId, caller, head.now()));
         events.record(result.log().stream().filter(AreaAdvance::isEvent).count());
         result.blocked().forEach((id, why) -> LOG.warn("{}: blocked in the advance: {}", id, why));

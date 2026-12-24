@@ -4,6 +4,7 @@ import com.pessimisticit.scarcity.world.model.ActionSpec;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Faction;
 import com.pessimisticit.scarcity.world.model.Factions;
+import com.pessimisticit.scarcity.world.model.Memory;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
 import java.util.Map;
 import java.util.Objects;
@@ -28,13 +29,20 @@ public interface Choice {
 
     /**
      * The turn as the entity sees it: the turn, the entity as world holds it now, every entity in
-     * its area (read once per turn, the entity itself included as it is now), and the faction
-     * relations it plays by (docs/resources.md, "Factions"). There is nothing else: in endpoint mode
+     * its area it is told of (read once per turn, the entity itself included as it is now), the faction
+     * relations it plays by (docs/resources.md, "Factions"), and what it remembers (docs/actions.md,
+     * "Memory"). There is nothing else: in endpoint mode
      * a service never calls world, so a choice works from this alone.
      */
-    record Situation(TurnFrame turnFrame, Entity entity, AreaView areaView, Map<String, Faction> factions) {
+    record Situation(TurnFrame turnFrame, Entity entity, AreaView areaView, Map<String, Faction> factions,
+            Memory memory) {
         public Situation {
             factions = Map.copyOf(factions);
+        }
+
+        /** With nothing remembered. */
+        public Situation(TurnFrame turnFrame, Entity entity, AreaView areaView, Map<String, Faction> factions) {
+            this(turnFrame, entity, areaView, factions, Memory.NONE);
         }
 
         /** A turn told over the socket, which carries no game: the standard relations. */

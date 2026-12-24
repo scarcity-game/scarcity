@@ -35,6 +35,19 @@ the same intents API.
 - **Open.** The two halves aren't inverses: at 6 of 10, a max lowered to 5 and restored leaves 10 of 10. Nothing
   lowers a max yet; an effect that does so for a time has to settle what its end does to `hp`.
 
+## 2026-12-23: what intelligences perceive and remember (#1551, #1552, #1553, #1554)
+- **What.** Intelligence services stay stateless. world tells a mob's service only what the mob perceives, stores its
+  memory, sends it with each turn, and saves the new one in the transaction that applies the action. In order: line
+  of sight (#1551), last-seen memory (#1552), the mind field with predator as its first user (#1553, #1511), fog of
+  war for players (#1554).
+- **Two parts.** Perception is typed and written by world: whom it last saw, where and when, and the cells it has seen.
+  The mind is small, size-capped, opaque to world and written by the intelligence: its mode, since when, its goal.
+- **An empty place is forgotten (#1552).** A stateless service would otherwise go back for ever to where it last saw its
+  quarry. A mob remembers only those it is hostile to; one that has to remember others changes that.
+- **Hidden.** Both are kept apart from the resources clients read, so a player can't see what a mob intends.
+- **Open.** Whether a mob knows its home level's layout from the start; until that is settled the cells in range are
+  sent whole.
+
 ## 2026-12-23: the descent, and a death that ends the game (#1508)
 - **What.** The `descent` profile: the user's character goes down generated levels, with its gear (#709), until it
   dies. The advance that kills a game's last character closes the game (`died`) with a `result`: how deep, how long,
@@ -522,7 +535,7 @@ client, controller and advance had to account for.
 - **How.** `stepReach` is derived: a getter written with the entity, and a
   `@JsonSetter` that drops it on read (as an area's old `width`), so the
   stored copy is never a source. `vision` is a stored key, copied from the
-  prototype; no rule reads it until line of sight (#238), and it isn't
+  prototype; read since by the turn request's line of sight (#1551), and it isn't
   varied yet because nothing depends on it.
 
 ## 2026-11-27: an arena is watched by its maker, a spectating player (#455, #449, #517)

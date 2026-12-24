@@ -94,8 +94,8 @@ class BrawlerAppTest {
     private static String turn() {
         Entity goblin = ChoicesTest.goblin(ChoicesTest.SELF, 4.0, 4.0);
         Entity dog = ChoicesTest.dog(ChoicesTest.DOG, 4.6, 4.0);
-        return WorldJson.toJson(new TurnRequest(ChoicesTest.AREA, ChoicesTest.SELF, 1, 3.0, 8.0, goblin, List.of(dog),
-                List.of(), ChoicesTest.ARENA));
+        return WorldJson.toJson(TurnRequest.builder().area(ChoicesTest.AREA).entity(ChoicesTest.SELF).version(1)
+                .since(3.0).range(8.0).self(goblin).entities(List.of(dog)).factions(ChoicesTest.ARENA).build());
     }
 
     private HttpResponse<String> post(String token, String body) throws IOException, InterruptedException {

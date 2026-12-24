@@ -77,7 +77,7 @@ clients never make values up. Units are SI: lengths in **metres**, mass in
 | `hp` | present exactly when `damageable` is true. An entity whose `hp` reaches 0 dies: it is destroyed, leaving a corpse if it has a `body` (`action-types.md`, `damage` and `die`), so one still in play has `hp` > 0 |
 | `speed` | m/s, on things that move. **1 m/s is the usual speed** of an entity that walks (a person); faster or slower is a choice of its prototype. A `step` goes at most speed × 5 s (`action-types.md`) |
 | `stepReach` | metres, how far one `step` may go: `speed` × 5 s, on every entity with a `speed`. **Derived**: the server writes it so a client can draw the reach without copying the rule, and drops it on read, so it is never a source and never disagrees with `speed` |
-| `vision` | metres, how far it sees. From its prototype (10 m for every creature for now). A client frames the entity it controls to this radius; no rule reads it yet (line of sight, #238) |
+| `vision` | metres, how far it sees. From its prototype (10 m for every creature for now). A client frames the entity it controls to this radius, and an intelligence service is told only of what is within it (`actions.md`, "Line of sight") |
 
 ### Attributes and factions
 A creature (a mob, and later a player or an npc) has four **attributes**,
