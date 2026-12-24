@@ -2,6 +2,7 @@ package com.pessimisticit.scarcity.world.engine;
 
 import com.pessimisticit.scarcity.world.model.ActionSpec;
 import com.pessimisticit.scarcity.world.model.Controller;
+import com.pessimisticit.scarcity.world.model.Heard;
 import com.pessimisticit.scarcity.world.model.Turn;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
 import java.util.Objects;
@@ -38,6 +39,13 @@ public interface Decider {
      * advance stops with the turn up, and the caller decides it later.
      */
     Optional<Decision> decide(AreaView areaView, Turn turn);
+
+    /**
+     * The mob {@code id} heard a noise (docs/actions.md, "Hearing"), told as it sounds: before any later turn of the
+     * advance. The advance itself keeps nothing of it.
+     */
+    default void heard(String id, Heard heard) {
+    }
 
     /** A decided turn: the action and the draws behind it ({@code reported}, null for none), as an intent's. */
     record Decision(ActionSpec actionSpec, JsonNode reported) {

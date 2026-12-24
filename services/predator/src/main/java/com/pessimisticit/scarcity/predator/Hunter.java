@@ -3,6 +3,7 @@ package com.pessimisticit.scarcity.predator;
 import com.pessimisticit.scarcity.combat.Strike;
 import com.pessimisticit.scarcity.controller.Choice.Plan;
 import com.pessimisticit.scarcity.controller.Choice.Situation;
+import com.pessimisticit.scarcity.hunting.Alarm;
 import com.pessimisticit.scarcity.hunting.Leg;
 import com.pessimisticit.scarcity.hunting.Paths;
 import com.pessimisticit.scarcity.hunting.Quarry;
@@ -15,12 +16,14 @@ import com.pessimisticit.scarcity.world.model.Mind.Mode;
 import com.pessimisticit.scarcity.world.model.mob.Species;
 import com.pessimisticit.scarcity.world.model.rules.Step;
 import com.pessimisticit.scarcity.world.model.rules.Wait;
+import com.pessimisticit.scarcity.world.model.rules.Yell;
 import java.util.Optional;
 import java.util.random.RandomGenerator;
 
 /**
- * What a beast does with its turn, and the {@link Mind} it has afterwards. Hunting, it strikes the nearest foe in
- * reach, goes to it round walls, follows one by the stairs, looks where it last saw one, or roams; one that hunts in a pack holds back near its
+ * What a beast does with its turn, and the {@link Mind} it has afterwards. Hunting, it yells as it first notices a foe
+ * ({@link Alarm}), strikes the nearest foe in
+ * reach, goes to it round walls, follows one by the stairs, looks where it last saw one, goes toward a noise, or roams; one that hunts in a pack holds back near its
  * quarry for the others. Once its hp falls below its nerve it flees: out of its foes' sight, where it rests until it has
  * healed. Cornered, it fights.
  */
@@ -31,6 +34,7 @@ final class Hunter {
 
     private final PredatorProperties settings;
     private final Quarry quarry;
+    private final Alarm alarm;
     private final Trail trail;
     private final Roaming roaming;
     private final Flight flight;
@@ -42,8 +46,10 @@ final class Hunter {
         double maxDistance = settings.stepSettings().maxDistance();
         this.settings = settings;
         this.quarry = new Quarry(paths);
+        this.alarm = new Alarm(quarry, settings.alarmSettings().quiet());
         this.trail = new Trail(quarry, paths, maxDistance);
-        this.roaming = new Roaming(maxDistance, settings.searchSettings().maxAge(), rng, paths);
+        this.roaming = new Roaming(maxDistance, settings.searchSettings().maxAge(),
+                settings.searchSettings().maxHeardAge(), rng, paths);
         this.flight = new Flight(maxDistance, paths);
         this.rng = rng;
         this.planned = new ThreadLocal<>();
@@ -61,7 +67,7 @@ final class Hunter {
         Planned last = planned.get();
         if (last == null || last.turn() != turn) {
             Act act = act(turn);
-            last = new Planned(turn, act.plan().withMind(act.mind()));
+            last = new Planned(turn, act.plan().withMind(alarm.after(turn, act.mind())));
             planned.set(last);
         }
         return last.plan();
@@ -71,7 +77,7 @@ final class Hunter {
         double now = turn.turnFrame().since();
         Mind mind = turn.memory().mind();
         if (mind == null || mind.nerve() == null) {
-            mind = new Mind(Mode.HUNT, now, nerve(turn.entity()), null);
+            mind = new Mind(Mode.HUNT, now, nerve(turn.entity()), null, mind == null ? null : mind.alarmed());
         }
         double share = share(turn.entity().asOf(now));
         boolean fleeing = mind.mode() == Mode.FLEE ? share < settings.fleeSettings().until() : share < mind.nerve();
@@ -104,6 +110,9 @@ final class Hunter {
         if (target.isEmpty()) {
             return new Act(seek(turn), before.in(Mode.HUNT, now));
         }
+        if (alarm.yells(turn)) {
+            return new Act(Plan.of(Yell.specFor()), before.in(Mode.HUNT, now));
+        }
         Optional<Plan> strike = strike(turn);
         if (strike.isPresent()) {
             return new Act(strike.get(), before.in(Mode.POUNCE, now));
@@ -112,7 +121,7 @@ final class Hunter {
         return new Act(mind.mode() == Mode.GATHER ? rest() : chase(turn), mind);
     }
 
-    /** With no foe in sight: after one that left by the stairs, else to where it last saw one, else anywhere. */
+    /** With no foe in sight: after one that left by the stairs, else to where it last saw one, toward a noise, or anywhere. */
     private Plan seek(Situation turn) {
         Plan follow = trail.plan(turn);
         Plan plan = follow.feasible() ? follow : roaming.plan(turn);

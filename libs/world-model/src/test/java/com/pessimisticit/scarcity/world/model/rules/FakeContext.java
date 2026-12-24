@@ -7,6 +7,7 @@ import com.pessimisticit.scarcity.world.model.Draw;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Faction;
 import com.pessimisticit.scarcity.world.model.Factions;
+import com.pessimisticit.scarcity.world.model.Heard;
 import com.pessimisticit.scarcity.world.model.Item;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -37,6 +38,8 @@ public final class FakeContext implements EffectContext {
     public final List<String> created;
     public final List<Departure> departures = new ArrayList<>();
     public final List<Death> deaths = new ArrayList<>();
+    /** The last noise each mob was told of. */
+    public final Map<String, Heard> heard = new HashMap<>();
     /** Whose action set the effect off; null: nobody's that is here. */
     public String source;
     public final SortedMap<String, Item> items = new TreeMap<>();
@@ -174,6 +177,11 @@ public final class FakeContext implements EffectContext {
     @Override
     public void startAction(String id, ActionSpec actionSpec) {
         started.add(new Started(id, actionSpec));
+    }
+
+    @Override
+    public void heard(String id, Heard noise) {
+        heard.put(id, noise);
     }
 
     @Override

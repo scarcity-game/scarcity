@@ -87,6 +87,7 @@ public final class Sight {
      * {@code foes}, those it perceives, is where it is now. Another stays where it was last seen until the viewer
      * has been to that place ({@link #ARRIVED}) and not found it: then it is forgotten. Seeing the place empty from afar
      * is not enough, or one that steps round a corner would be forgotten at once. Past {@link Memory#MAX_SEEN}, the oldest are.
+     * It keeps what it heard, but for the old ({@link Memory#heardBy}).
      */
     public Memory remembered(Memory before, List<Entity> foes, double time) {
         Set<String> now = foes.stream().map(Entity::id).collect(Collectors.toSet());
@@ -95,7 +96,7 @@ public final class Sight {
                 .filter(last -> !now.contains(last.entity()) && !searched(last.position()));
         return new Memory(Stream.concat(seen, old)
                 .sorted(Comparator.comparingDouble(LastSeen::time).reversed().thenComparing(LastSeen::entity))
-                .limit(Memory.MAX_SEEN).toList(), before.mind());
+                .limit(Memory.MAX_SEEN).toList(), before.heardBy(time), before.mind());
     }
 
     private boolean searched(Position place) {

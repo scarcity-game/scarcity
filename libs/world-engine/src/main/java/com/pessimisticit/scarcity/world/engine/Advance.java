@@ -394,7 +394,7 @@ final class Advance {
         Work.Origin origin = runEffect.origin();
         long seq = ledger.allocate();
         Work.Origin self = new Work.Origin(origin.time(), seq, origin.root(), origin.source());
-        EffectRun ctx = new EffectRun(areaRun, rng, self);
+        EffectRun ctx = new EffectRun(areaRun, rng, self, decider);
         LogTag logTag = runEffect.call().logTag(areaRun, origin.source());
         runEffect.call().run(ctx);
         List<EffectEntry.ActedUpon> actedUpon = actedUpon(ctx, origin.source());

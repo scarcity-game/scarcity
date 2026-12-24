@@ -41,7 +41,8 @@ final class Den {
     static final String MATE = "entity:00000000-0000-4000-8000-0000000000e2";
     static final String HERO = "entity:00000000-0000-4000-8000-0000000000e3";
     static final PredatorProperties SETTINGS = new PredatorProperties(new PredatorProperties.StepSettings(2.0),
-            new PredatorProperties.SearchSettings(120.0), new PredatorProperties.PackSettings(4.0, 6.0),
+            new PredatorProperties.SearchSettings(120.0, 20.0), new PredatorProperties.AlarmSettings(60.0),
+            new PredatorProperties.PackSettings(4.0, 6.0),
             new PredatorProperties.FleeSettings(0.8), new PredatorProperties.WaitSettings(1.0));
 
     private static final Map<String, Cell> CELLS = cells();

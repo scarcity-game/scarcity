@@ -6,6 +6,7 @@ import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Game;
+import com.pessimisticit.scarcity.world.model.Heard;
 import com.pessimisticit.scarcity.world.model.Ids;
 import com.pessimisticit.scarcity.world.model.LastSeen;
 import com.pessimisticit.scarcity.world.model.Memory;
@@ -15,6 +16,7 @@ import com.pessimisticit.scarcity.world.model.Prototypes;
 import com.pessimisticit.scarcity.world.model.ResourceKind;
 import com.pessimisticit.scarcity.world.model.TurnRequest;
 import com.pessimisticit.scarcity.world.model.WorldJson;
+import com.pessimisticit.scarcity.world.model.rules.Noise;
 import java.util.Collections;
 import java.util.List;
 import java.util.Random;
@@ -114,6 +116,27 @@ class MobMemoriesTest extends DbTest {
             mobMemories.save(memories);
         });
         assertThat(mobMemories.load(area).of(goblin)).isEqualTo(SEEN.withMind(hunt));
+    }
+
+    @Test
+    void whatAMobHeardIsSavedWithNoTurnOfItsOwnAndStaysWhenAnAnswerIsRefused() {
+        makeTheGoblin();
+        Heard noise = new Heard(Noise.Kind.YELL, 2.5, null, 7.5);
+        tx.executeWithoutResult(_ -> {
+            AreaMemories memories = mobMemories.load(area);
+            memories.hear(goblin, noise);
+            memories.hear("entity:00000000-0000-4000-8000-0000000000f8", noise);
+            mobMemories.save(memories);
+        });
+        assertThat(mobMemories.load(area).of(goblin)).isEqualTo(Memory.NONE.hearing(noise));
+        assertThat(JDBC.queryForObject("SELECT count(*) FROM mob_memory WHERE entity = ?", Integer.class,
+                "entity:00000000-0000-4000-8000-0000000000f8")).as("made and destroyed in the advance").isZero();
+
+        AreaMemories memories = mobMemories.load(area);
+        memories.learn(turn(goblin, memories.of(goblin)), new Mind(Mind.Mode.HUNT, 1.0, null, null));
+        memories.hear(goblin, noise);
+        memories.takeBack(goblin);
+        assertThat(memories.of(goblin)).isEqualTo(Memory.NONE.hearing(noise).hearing(noise));
     }
 
     @Test

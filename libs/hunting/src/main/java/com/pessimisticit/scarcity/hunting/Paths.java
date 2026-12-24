@@ -11,7 +11,7 @@ import java.util.Optional;
 
 /**
  * {@link Pathfinder#path}, each search in a {@code <principal>.path} observation (a span and a timer) tagged with
- * what it is for, {@code quarry}, {@code trail}, {@code search}, {@code flee} or {@code roam}, so a trace shows what
+ * what it is for, {@code quarry}, {@code trail}, {@code search}, {@code noise}, {@code flee} or {@code roam}, so a trace shows what
  * pathfinding costs a turn (#592).
  */
 public class Paths {
@@ -24,6 +24,8 @@ public class Paths {
         TRAIL,
         /** The way to where it last saw a foe ({@link Roaming}). */
         SEARCH,
+        /** The way toward a noise it heard ({@link Roaming}). */
+        NOISE,
         /** The way to where its foes can't see it. */
         FLEE,
         /** The way to a drawn point ({@link Roaming}). */
