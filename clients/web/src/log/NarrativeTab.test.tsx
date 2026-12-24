@@ -51,7 +51,6 @@ function show(currentSeq: number | null = null) {
       userId="user-1"
     />,
   );
-  fireEvent.click(screen.getByRole('tab', { name: 'Narrative' }));
 }
 function lines() {
   return [...document.querySelectorAll('.log-entry')];
@@ -88,7 +87,6 @@ describe('the Narrative tab', () => {
 
   it('says so when there is nothing to tell', () => {
     render(<LogPanel entries={[]} resources={new Map()} />);
-    fireEvent.click(screen.getByRole('tab', { name: 'Narrative' }));
     expect(screen.getByText('Nothing has happened yet.')).toBeInTheDocument();
   });
 });
