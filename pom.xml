@@ -65,12 +65,14 @@
     <module>libs/world-db</module>
     <module>libs/world-seed</module>
     <module>libs/service-controller</module>
+    <module>libs/hunting</module>
     <module>services/auth</module>
     <module>services/world</module>
     <module>services/subscriptions</module>
     <module>services/orbital</module>
     <module>services/microbe</module>
     <module>services/brawler</module>
+    <module>services/predator</module>
     <module>services/diver</module>
     <module>services/tasks</module>
   </modules>

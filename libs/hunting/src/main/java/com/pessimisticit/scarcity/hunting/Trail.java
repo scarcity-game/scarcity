@@ -1,4 +1,4 @@
-package com.pessimisticit.scarcity.brawler;
+package com.pessimisticit.scarcity.hunting;
 
 import com.pessimisticit.scarcity.controller.Choice.Plan;
 import com.pessimisticit.scarcity.controller.Choice.Situation;
@@ -10,15 +10,12 @@ import com.pessimisticit.scarcity.world.model.rules.Step;
 import com.pessimisticit.scarcity.world.model.rules.Traverse;
 import java.util.List;
 import java.util.Optional;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
 
 /**
  * After whoever left by the stairs (docs/actions.md, "Pursuit"), planned once per turn and shared by the choices: with
  * nobody to fight in range and a fresh trail ({@link Pursuit#trail}), {@code traverse} the stairs once they are within
  * {@link Traverse#REACH}, else {@code step} toward them.
  */
-@Component
 public class Trail {
 
     private final Quarry quarry;
@@ -27,11 +24,11 @@ public class Trail {
     private Situation situation;
     private Plan lastPlan;
 
-    @Autowired
-    public Trail(Quarry quarry, Paths paths, BrawlerProperties brawlerProperties) {
+    /** Steps of at most {@code maxDistance} metres. */
+    public Trail(Quarry quarry, Paths paths, double maxDistance) {
         this.quarry = quarry;
         this.paths = paths;
-        this.maxDistance = brawlerProperties.stepSettings().maxDistance();
+        this.maxDistance = maxDistance;
     }
 
     /** This turn's {@code traverse} or {@code step} after someone, or why there is none. */
@@ -44,7 +41,7 @@ public class Trail {
     }
 
     /** {@link #plan} when it is the action {@code name}; else not feasible. */
-    Plan plan(Situation turn, String name) {
+    public Plan plan(Situation turn, String name) {
         Plan plan = plan(turn);
         return !plan.feasible() || plan.actionSpec().type().equals(name) ? plan
                 : Plan.none("the way after it is a " + plan.actionSpec().type());
@@ -70,6 +67,6 @@ public class Trail {
             return Plan.none("no way to " + trail.get().id());
         }
         return Plan.of(Step.INSTANCE.spec(new Step.Params(
-                ChaseChoice.toward(self.position(), route.get().getFirst(), limit))));
+                new Leg(self.position(), route.get().getFirst()).atMost(limit))));
     }
 }

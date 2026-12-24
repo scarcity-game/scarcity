@@ -53,11 +53,11 @@ class LogTagTest {
     }
 
     @Test
-    void movementIsLevel3AndItsProgressLevel1() {
+    void movementIsLevel3AndItsRoutineLevel1() {
         Step step = Step.INSTANCE;
         Step.Params params = new Step.Params(new Position(1.0, 1.0));
         assertThat(step.logTag(params, ORBITER, servicePlayed())).isEqualTo(new LogTag(MessageType.MOVEMENT, 3));
-        assertThat(step.logTag(params, ORBITER, servicePlayed()).progress()).isEqualTo(new LogTag(MessageType.MOVEMENT, 1));
+        assertThat(step.logTag(params, ORBITER, servicePlayed()).routine()).isEqualTo(new LogTag(MessageType.MOVEMENT, 1));
     }
 
     @Test

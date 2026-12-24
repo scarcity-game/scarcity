@@ -1,0 +1,222 @@
+import { describe, expect, it } from 'vitest';
+import type { Resource } from '../resources/cache.ts';
+import { narrate } from './narrative.ts';
+import { wallsOf } from './sight.ts';
+import type { LogChange, LogEntry } from './types.ts';
+
+const ME = 'entity:me';
+const GOBLIN = 'entity:goblin';
+const USER = 'user-1';
+
+type Keys = Record<string, unknown>;
+
+function creature(name: string, x: number, keys: Keys = {}): Keys {
+  return {
+    ...{ entityKind: 'mob', name, position: { x, y: 0 }, radius: 0.25 },
+    ...{ damageable: true, hp: 5, vision: 10, ...keys },
+  };
+}
+const me = creature('alice', 0, {
+  entityKind: 'player',
+  controller: { kind: 'user', sub: USER },
+});
+
+function change(id: string, op: string, state?: Keys): LogChange {
+  return { id, type: id.split(':')[0]!, op, ...(state ? { state } : {}) };
+}
+function entry(seq: number, kind: string, extra: Partial<LogEntry> = {}): LogEntry {
+  return {
+    ...{ seq, area: 'area:a', time: seq, kind, cause: null, root: seq, resource: null },
+    ...{ draws: [], changes: [], ...extra },
+  };
+}
+function snapshot(entities: Record<string, Keys>): LogEntry {
+  const changes = Object.entries(entities).map(([id, state]) => change(id, 'snapshot', state));
+  return entry(1, 'snapshot', { changes });
+}
+function effect(seq: number, type: string, params: Keys, result?: unknown): LogEntry {
+  return entry(seq, 'effect', { loggedEffect: { type, params }, result });
+}
+/** The narrative of `entries` for the user, a line each. */
+function told(
+  entries: LogEntry[],
+  resources = new Map<string, Resource>(),
+  userId: string | undefined = USER,
+): string[] {
+  return narrate(entries, { resources, walls: wallsOf(resources), userId }).map(({ parts }) =>
+    parts.map((part) => (typeof part === 'string' ? part : part.name)).join(''),
+  );
+}
+/** What `entries` tell once I and the goblin beside me have met. */
+function after(...entries: LogEntry[]): string[] {
+  return told([snapshot({ [ME]: me, [GOBLIN]: creature('goblin', 1) }), ...entries]).slice(1);
+}
+
+describe('a fight', () => {
+  const mine = { source: ME, target: GOBLIN };
+  const its = { source: GOBLIN, target: ME };
+  const wound = { hpBefore: 6, hpAfter: 2.79999, taken: 3.20001 };
+  it.each([
+    [effect(2, 'melee-attack', mine, { hit: true }), 'you hit the goblin!'],
+    [effect(2, 'melee-attack', mine, { hit: false }), 'you miss the goblin!'],
+    [effect(2, 'melee-attack', its, { hit: true }), 'the goblin hits you!'],
+    [effect(2, 'melee-attack', its, { hit: false }), 'the goblin misses!'],
+    [
+      effect(2, 'melee-attack', { ...mine, shield: 'item:s' }, { hit: true }),
+      'you hit the goblin with a shield!',
+    ],
+    [
+      effect(2, 'line-attack', { source: GOBLIN }, { hit: ME }),
+      'the goblin throws something and hits you!',
+    ],
+    [
+      effect(2, 'line-attack', { source: GOBLIN }, { hit: null }),
+      'the goblin throws something and misses!',
+    ],
+    [effect(2, 'damage', { target: ME }, wound), 'you take 3.2 damage, 2.8 hp left'],
+    [effect(2, 'damage', { target: GOBLIN }, wound), 'the goblin takes 3.2 damage, 2.8 hp left'],
+    [effect(2, 'bleed', { target: ME }, { blood: 'entity:b' }), 'you bleed'],
+  ])('is told in the second person: %#', (logged, line) => expect(after(logged)).toEqual([line]));
+
+  it('ends in a death, told of what is no longer there', () => {
+    const goblinDies = effect(2, 'die', { target: GOBLIN }, { corpse: 'entity:c' });
+    expect(after({ ...goblinDies, changes: [change(GOBLIN, 'destroyed')] })).toEqual([
+      'the goblin dies!',
+    ]);
+    const iDie = effect(2, 'die', { target: ME }, { corpse: 'entity:c' });
+    expect(after({ ...iDie, changes: [change(ME, 'destroyed')] })).toEqual(['you die!']);
+  });
+});
+
+describe('growing, and things', () => {
+  const start = entry(2, 'action-start', { resource: ME });
+  const sword = { 'item:s': { name: 'short sword' } };
+  it.each([
+    [effect(3, 'level-up', { entity: ME, level: 2 }), 'you gain a level'],
+    [effect(3, 'level-up', { entity: GOBLIN, level: 2 }), 'the goblin gains a level'],
+    [effect(3, 'experience', {}, { recipients: [{ entity: ME }] }), 'you gain experience'],
+    [effect(3, 'discover-skill', { entity: ME, skill: 'swords' }), 'you discover a skill: swords'],
+    [
+      effect(3, 'raise-skill', { entity: ME, skill: 'swords' }, { level: 2.04 }),
+      'you raise swords to 2.04',
+    ],
+    [effect(3, 'take', { by: ME, item: 'item:s' }), 'you pick up the short sword'],
+    [{ ...effect(3, 'equip', { item: 'item:s' }), cause: 2 }, 'you put on the short sword'],
+    [effect(3, 'depart', { entity: GOBLIN }), 'the goblin leaves by the stairs'],
+  ])('are told: %#', (logged, line) => {
+    const all = snapshot({ [ME]: me, [GOBLIN]: creature('goblin', 1), ...sword });
+    expect(told([all, start, logged]).slice(1)).toEqual([line]);
+  });
+});
+
+describe('being stopped', () => {
+  function stopped(cause: LogEntry): string[] {
+    return after(cause, entry(3, 'action-interrupted', { resource: ME, cause: 2 }));
+  }
+  it('names what I ran into, or the blow', () => {
+    const contact = entry(2, 'contact', { resource: ME, result: { resources: [ME, GOBLIN] } });
+    expect(stopped(contact)).toEqual(['you bump into the goblin']);
+    expect(stopped(effect(2, 'damage', { target: ME }))).toEqual(['the blow interrupts you']);
+  });
+});
+
+describe('what tells nothing', () => {
+  it('is the bookkeeping, and what the rules skipped', () => {
+    const quiet = [
+      entry(2, 'intent', { resource: ME, actionSpec: { type: 'strike' } }),
+      entry(3, 'action-start', { resource: ME, actionInProgress: { type: 'strike' } }),
+      entry(4, 'action-end', { resource: ME, actionInProgress: { type: 'strike' } }),
+      effect(5, 'next-stage', { target: GOBLIN }, { from: 'blood', into: 'dried-blood' }),
+      effect(6, 'die', { target: GOBLIN }, { skipped: 'gone' }),
+      effect(7, 'destroy', { target: GOBLIN }),
+    ];
+    expect(after(...quiet)).toEqual([]);
+  });
+});
+
+/** A wall from (4, -1) to (5, 1), between me and what is past it. */
+function walled(): Map<string, Resource> {
+  const corners = [
+    { x: 4, y: -1 },
+    { x: 5, y: -1 },
+    { x: 5, y: 1 },
+    { x: 4, y: 1 },
+  ];
+  const cell = { id: 'cell:w', resourceKind: 'cell', version: 1, children: [], polygon: corners };
+  const wall = { id: 'entity:w', resourceKind: 'entity', version: 1, children: [], cell: cell.id };
+  return new Map<string, Resource>([
+    [cell.id, cell],
+    [wall.id, wall],
+  ]);
+}
+function moves(seq: number, id: string, state: Keys): LogEntry {
+  return entry(seq, 'action-progress', { resource: id, changes: [change(id, 'changed', state)] });
+}
+
+describe('seeing', () => {
+  it('greets each creature in view once, with its article, and no pebble', () => {
+    const area = snapshot({
+      [ME]: me,
+      [GOBLIN]: creature('jackal', 3),
+      'entity:o': creature('ogre', 5),
+      'entity:b': creature('bob', 2, { entityKind: 'player' }),
+      'entity:p': creature('pebble', 1, { damageable: false }),
+    });
+    const lines = ['you see a jackal', 'you see an ogre', 'you see bob'];
+    expect(told([area, moves(2, GOBLIN, creature('jackal', 2))])).toEqual(lines);
+  });
+
+  it('waits until it comes round the wall, or within vision, whoever moves', () => {
+    const hidden = snapshot({
+      [ME]: me,
+      [GOBLIN]: creature('jackal', 8),
+      'entity:far': creature('ogre', 0, { position: { x: 0, y: 11 } }),
+    });
+    const round = moves(2, GOBLIN, creature('jackal', 3));
+    const closer = moves(3, ME, { ...me, position: { x: 0, y: 2 } });
+    expect(told([hidden], walled())).toEqual([]);
+    expect(told([hidden, round, closer], walled())).toEqual([
+      'you see a jackal',
+      'you see an ogre',
+    ]);
+  });
+
+  it('leaves out what happens out of sight, and who does what from there', () => {
+    const fight = { source: GOBLIN, target: 'entity:rat' };
+    const area = snapshot({
+      [ME]: me,
+      [GOBLIN]: creature('goblin', 8),
+      'entity:rat': creature('rat', 7.4),
+    });
+    const blows = [
+      effect(2, 'melee-attack', fight, { hit: true }),
+      effect(3, 'line-attack', { source: GOBLIN }, { hit: ME }),
+    ];
+    expect(told([area, ...blows], walled())).toEqual(['something throws something and hits you!']);
+  });
+
+  it('greets nobody again when the log starts in the middle, then only newcomers', () => {
+    const goblin = moves(500, GOBLIN, creature('goblin', 3));
+    const mine = moves(501, ME, me);
+    const newcomer = moves(502, 'entity:o', creature('ogre', 4));
+    expect(told([goblin, mine, newcomer])).toEqual(['you see an ogre']);
+  });
+
+  it('announces who arrives by the stairs instead', () => {
+    const arrives = effect(2, 'appear', {}, { entity: 'entity:o' });
+    const changes = [change('entity:o', 'created', creature('ogre', 4))];
+    expect(after({ ...arrives, changes })).toEqual(['an ogre arrives by the stairs']);
+  });
+});
+
+describe('a spectator', () => {
+  it('is told of everyone by name, wherever they are, and sees no one in person', () => {
+    const area = snapshot({ [ME]: me, [GOBLIN]: creature('goblin', 50) });
+    const blow = effect(2, 'melee-attack', { source: ME, target: GOBLIN }, { hit: false });
+    const gains = effect(3, 'experience', {}, { recipients: [{ entity: ME }] });
+    expect(told([area, blow, gains], new Map(), 'someone-else')).toEqual([
+      'alice misses the goblin!',
+      'alice gains experience',
+    ]);
+  });
+});

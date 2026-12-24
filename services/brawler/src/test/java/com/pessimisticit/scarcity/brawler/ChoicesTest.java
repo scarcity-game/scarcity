@@ -6,6 +6,10 @@ import static org.assertj.core.data.Offset.offset;
 import com.pessimisticit.scarcity.combat.Strike;
 import com.pessimisticit.scarcity.controller.Choice;
 import com.pessimisticit.scarcity.controller.TurnFrame;
+import com.pessimisticit.scarcity.hunting.Paths;
+import com.pessimisticit.scarcity.hunting.Quarry;
+import com.pessimisticit.scarcity.hunting.Roaming;
+import com.pessimisticit.scarcity.hunting.Trail;
 import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.Controller;
 import com.pessimisticit.scarcity.world.model.Entity;
@@ -45,15 +49,15 @@ class ChoicesTest {
     static final Map<String, Faction> ARENA = Map.of("goblin", new Faction(List.of("beast")),
             "beast", new Faction(List.of("goblin")));
 
-    private final Paths paths = new Paths(ObservationRegistry.NOOP);
+    private final Paths paths = new Paths(ObservationRegistry.NOOP, "brawler");
     private final Quarry quarry = new Quarry(paths);
     private final BrawlerProperties properties = new BrawlerProperties(new BrawlerProperties.StepSettings(1.0),
             new BrawlerProperties.SearchSettings(60.0),
             new BrawlerProperties.WaitSettings(1.0));
     // Seeded so a blocked roam (all TRIES) cannot flake the tests (#600).
     private final Roaming roaming =
-            new Roaming(properties, RandomGeneratorFactory.of("L64X128MixRandom").create(600L), paths);
-    private final Trail trail = new Trail(quarry, paths, properties);
+            new Roaming(1.0, 60.0, RandomGeneratorFactory.of("L64X128MixRandom").create(600L), paths);
+    private final Trail trail = new Trail(quarry, paths, 1.0);
     private final List<Choice> choices = List.of(new StrikeChoice(quarry), new TraverseChoice(trail),
             new StepChoice(quarry, trail, roaming, properties), new WaitChoice(quarry, trail, roaming, properties));
 
@@ -258,7 +262,7 @@ class ChoicesTest {
     void aFoeSeenTooLongAgoIsNotLookedFor() {
         // It roams as if it remembered nobody: the same seed, the same draws.
         Position old = stepTo(only(remembering(new Position(0.0, 5.0), 39.0)));
-        Roaming fresh = new Roaming(properties, RandomGeneratorFactory.of("L64X128MixRandom").create(600L), paths);
+        Roaming fresh = new Roaming(1.0, 60.0, RandomGeneratorFactory.of("L64X128MixRandom").create(600L), paths);
         Choice.Plan roam = fresh.plan(situation(goblin(SELF, 0.0, 0.0), ARENA));
         assertThat(old).isEqualTo(stepTo(roam));
     }

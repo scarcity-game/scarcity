@@ -50,14 +50,17 @@ export function HoverCard({
   entity,
   anchor,
   resources,
+  now,
 }: {
   entity: Resource;
   anchor: Anchor;
   resources?: CellLookup;
+  /** The area's game time. */
+  now?: number;
 }) {
   return (
     <div className="hover-card" role="tooltip" style={cardStyle(anchor)}>
-      <EntityPanel resource={entity} resources={resources} />
+      <EntityPanel resource={entity} resources={resources} now={now} brief />
     </div>
   );
 }

@@ -29,10 +29,10 @@
       <artifactId>combat</artifactId>
       <version>${project.version}</version>
     </dependency>
-    <!-- The way to the quarry, round walls (libs/pathfinding, #237). -->
+    <!-- Whom it goes for, the way there, searching and roaming. -->
     <dependency>
       <groupId>com.pessimistic-it.scarcity</groupId>
-      <artifactId>pathfinding</artifactId>
+      <artifactId>hunting</artifactId>
       <version>${project.version}</version>
     </dependency>
 

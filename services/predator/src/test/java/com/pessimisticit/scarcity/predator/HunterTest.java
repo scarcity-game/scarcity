@@ -1,0 +1,214 @@
+package com.pessimisticit.scarcity.predator;
+
+import static com.pessimisticit.scarcity.predator.Den.HERO;
+import static com.pessimisticit.scarcity.predator.Den.MATE;
+import static com.pessimisticit.scarcity.predator.Den.SELF;
+import static com.pessimisticit.scarcity.predator.Den.beast;
+import static com.pessimisticit.scarcity.predator.Den.hero;
+import static com.pessimisticit.scarcity.predator.Den.hunter;
+import static com.pessimisticit.scarcity.predator.Den.mind;
+import static com.pessimisticit.scarcity.predator.Den.to;
+import static com.pessimisticit.scarcity.predator.Den.turn;
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.pessimisticit.scarcity.combat.Strike;
+import com.pessimisticit.scarcity.controller.Choice.Plan;
+import com.pessimisticit.scarcity.controller.Choice.Situation;
+import com.pessimisticit.scarcity.world.model.Entity;
+import com.pessimisticit.scarcity.world.model.Memory;
+import com.pessimisticit.scarcity.world.model.Mind;
+import com.pessimisticit.scarcity.world.model.Mind.Mode;
+import com.pessimisticit.scarcity.world.model.Position;
+import com.pessimisticit.scarcity.world.model.Stairs;
+import com.pessimisticit.scarcity.world.model.rules.Traverse;
+import java.util.List;
+import java.util.stream.LongStream;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+
+/** What a beast does in a walled room, turn after turn. */
+class HunterTest {
+
+    private static final Position LEFT = new Position(1.5, 1.5);
+    private static final Position NEAR = new Position(3.2, 1.5);
+    private static final Position RIGHT = new Position(8.5, 1.5);
+
+    private static Memory inMind(Mode mode, double since, Position goal) {
+        return new Memory(List.of(), new Mind(mode, since, 0.3, goal));
+    }
+
+    private static String type(Plan plan) {
+        return plan.actionSpec().type();
+    }
+
+    @Test
+    void oneInReachIsStruckAndOneFartherIsChased() {
+        Entity lynx = beast("lynx", SELF, LEFT, 1.0);
+        Plan strike = hunter(1).plan(turn(lynx, 1.0, Memory.NONE, hero(new Position(2.2, 1.5))));
+        assertThat(strike.actionSpec()).isEqualTo(Strike.specFor(HERO));
+        Plan chase = hunter(1).plan(turn(lynx, 1.0, Memory.NONE, hero(NEAR)));
+        assertThat(to(chase).x()).isGreaterThan(LEFT.x());
+        assertThat(mind(chase).mode()).isIn(Mode.HUNT, Mode.POUNCE);
+    }
+
+    @Test
+    void oneInReachBehindAWallIsGoneRoundToNotStruckAt() {
+        // At the end of the wall across the room (its corner is at 4, 7): the line between them cuts the corner.
+        Entity bear = beast("cave-bear", SELF, new Position(3.35, 6.4), 1.0);
+        Entity hero = hero(new Position(4.35, 7.3));
+        assertThat(Strike.gap(bear, hero)).isLessThanOrEqualTo(Strike.reach(bear));
+        Situation turn = turn(bear, 1.0, Memory.NONE, hero);
+        assertThat(turn.areaView().entities()).as("it sees the hero's side").containsKey(HERO);
+        assertThat(type(hunter(1).plan(turn))).isNotEqualTo("strike");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"lynx", "wolf", "cave-spider", "crocodile"})
+    void itHuntsDownOneThatWentRoundTheWall(String prototype) {
+        Entity beast = beast(prototype, SELF, LEFT, 1.0);
+        // It saw the hero at the top of the wall, who has gone on to the other half.
+        Situation first = turn(beast, 0.0, Memory.NONE, hero(new Position(3.5, 8.5)));
+        assertThat(first.memory().lastSeen()).hasSize(1);
+        Hunter hunter = hunter(1);
+        Memory memory = Den.after(first, hunter.plan(first));
+        Entity hidden = hero(RIGHT);
+        for (int i = 1; i <= 400; i++) {
+            Situation turn = turn(beast, i, memory, hidden);
+            Plan plan = hunter.plan(turn);
+            if (type(plan).equals(Strike.NAME)) {
+                return;
+            }
+            memory = Den.after(turn, plan);
+            beast = type(plan).equals("step") ? beast.withPosition(to(plan)) : beast;
+        }
+        throw new AssertionError(prototype + " never reached the hero");
+    }
+
+    @Test
+    void badlyHurtItGetsOutOfSightRestsAndHuntsAgainOnceHealed() {
+        for (long seed = 0; seed < 10; seed++) {
+            Hunter hunter = hunter(seed);
+            Entity hero = hero(LEFT);
+            Entity lynx = beast("lynx", SELF, new Position(2.8, 3.0), 0.1);
+            Memory memory = Memory.NONE;
+            int turns = 0;
+            Plan plan;
+            do {
+                Situation turn = turn(lynx, turns, memory, hero);
+                plan = hunter.plan(turn);
+                assertThat(mind(plan).mode()).isEqualTo(Mode.FLEE);
+                memory = Den.after(turn, plan);
+                lynx = type(plan).equals("step") ? lynx.withPosition(to(plan)) : lynx;
+                turns++;
+            } while (type(plan).equals("step") && turns < 40);
+            assertThat(type(plan)).as("it rests, seed " + seed).isEqualTo("wait");
+            Entity hidden = lynx;
+            assertThat(turn(hero, turns, Memory.NONE, hidden).areaView().entities())
+                    .as("the hero can't see it").doesNotContainKey(SELF);
+
+            Entity half = beast("lynx", SELF, hidden.position(), 0.6);
+            assertThat(mind(hunter.plan(turn(half, turns, memory, hero))).mode()).as("not yet").isEqualTo(Mode.FLEE);
+            Entity healed = beast("lynx", SELF, hidden.position(), 0.85);
+            assertThat(mind(hunter.plan(turn(healed, turns, memory, hero))).mode()).isEqualTo(Mode.HUNT);
+        }
+    }
+
+    @Test
+    void itKeepsRunningToTheSamePlaceWhileItStillHidesIt() {
+        Position goal = new Position(5.5, 2.5);
+        Plan plan = hunter(1).plan(turn(beast("lynx", SELF, new Position(3.0, 6.0), 0.1), 5.0,
+                inMind(Mode.FLEE, 2.0, goal), hero(LEFT)));
+        assertThat(mind(plan).goal()).isEqualTo(goal);
+        assertThat(mind(plan).since()).isEqualTo(2.0);
+        // The hero has come round the wall: the place is in its sight now.
+        Plan other = hunter(1).plan(turn(beast("lynx", SELF, new Position(3.0, 8.0), 0.1), 6.0,
+                inMind(Mode.FLEE, 2.0, goal), hero(RIGHT)));
+        assertThat(mind(other).goal()).isNotEqualTo(goal);
+    }
+
+    @Test
+    void itFollowsOneThatLeftByTheStairsUnlessItIsBadlyHurt() {
+        Entity stairs = Stairs.down("stairs").withTo(MATE, "area:00000000-0000-4000-8000-000000000009")
+                .withTaken(new Stairs.Taken(HERO, "player", 0.0)).withPosition(new Position(3.0, 1.5))
+                .withId("entity:00000000-0000-4000-8000-0000000000e4").withVersion(1);
+        Plan toward = hunter(1).plan(turn(beast("lynx", SELF, new Position(0.5, 1.5), 1.0), 1.0, Memory.NONE, stairs));
+        assertThat(to(toward).distanceTo(stairs.position())).isLessThan(2.5);
+        Entity there = beast("lynx", SELF, new Position(2.8, 1.5), 1.0);
+        Plan down = hunter(1).plan(turn(there, 1.0, Memory.NONE, stairs));
+        assertThat(down.actionSpec()).isEqualTo(Traverse.specFor(new Traverse.Params(stairs.id())));
+        assertThat(mind(down).mode()).isEqualTo(Mode.HUNT);
+        assertThat(type(hunter(1).plan(turn(there, 11.0, Memory.NONE, stairs)))).as("too late").isNotEqualTo("traverse");
+        Entity hurt = beast("lynx", SELF, there.position(), 0.1);
+        assertThat(type(hunter(1).plan(turn(hurt, 1.0, Memory.NONE, stairs)))).isEqualTo("wait");
+    }
+
+    @Test
+    void corneredItFights() {
+        // In the corner, with the hero upon it: nowhere to hide first, and no step leads away.
+        Entity lynx = beast("lynx", SELF, new Position(0.3, 0.3), 0.1);
+        Plan plan = hunter(1).plan(turn(lynx, 1.0, Memory.NONE, hero(new Position(0.75, 0.75))));
+        assertThat(plan.actionSpec()).isEqualTo(Strike.specFor(HERO));
+        assertThat(mind(plan).mode()).isEqualTo(Mode.FLEE);
+    }
+
+    @Test
+    void aPackHoldsBackForTheOthersButNotForLong() {
+        Entity wolf = beast("wolf", SELF, new Position(1.5, 4.5), 1.0);
+        Entity hero = hero(LEFT);
+        Entity far = beast("wolf", MATE, new Position(3.0, 8.5), 1.0);
+        Hunter hunter = hunter(1);
+        Situation first = turn(wolf, 10.0, Memory.NONE, hero, far);
+        Plan held = hunter.plan(first);
+        assertThat(type(held)).isEqualTo("wait");
+        assertThat(mind(held)).extracting(Mind::mode, Mind::since).containsExactly(Mode.GATHER, 10.0);
+
+        Memory memory = Den.after(first, held);
+        Entity near = beast("wolf", MATE, new Position(2.5, 4.5), 1.0);
+        assertThat(type(hunter.plan(turn(wolf, 12.0, memory, hero, near)))).as("the pack is there").isEqualTo("step");
+        assertThat(type(hunter.plan(turn(wolf, 15.9, memory, hero, far)))).isEqualTo("wait");
+        Situation late = turn(wolf, 16.0, memory, hero, far);
+        Plan pounce = hunter.plan(late);
+        assertThat(type(pounce)).as("out of patience").isEqualTo("step");
+        assertThat(mind(hunter.plan(turn(wolf, 17.0, Den.after(late, pounce), hero, far))).mode())
+                .as("and it doesn't stop again").isEqualTo(Mode.POUNCE);
+    }
+
+    @Test
+    void aLoneWolfAHurtOneAndALynxDoNotHoldBack() {
+        Position at = new Position(1.5, 4.5);
+        Position far = new Position(3.0, 8.5);
+        assertThat(type(hunter(1).plan(turn(beast("wolf", SELF, at, 1.0), 1.0, Memory.NONE, hero(LEFT)))))
+                .isEqualTo("step");
+        assertThat(type(hunter(1).plan(turn(beast("wolf", SELF, at, 0.9), 1.0, Memory.NONE, hero(LEFT),
+                beast("wolf", MATE, far, 1.0))))).isEqualTo("step");
+        assertThat(type(hunter(1).plan(turn(beast("lynx", SELF, at, 1.0), 1.0, Memory.NONE, hero(LEFT),
+                beast("lynx", MATE, far, 1.0))))).isEqualTo("step");
+    }
+
+    @Test
+    void eachBeastsNerveIsDrawnOnceAndKept() {
+        List<Double> nerves = LongStream.range(0, 200).mapToObj(seed -> mind(hunter(seed)
+                .plan(turn(beast("wolf", SELF, LEFT, 1.0), 1.0, Memory.NONE))).nerve()).toList();
+        assertThat(nerves).doesNotHaveDuplicates().allMatch(nerve -> nerve > 0.0 && nerve < 0.6);
+        assertThat(nerves.stream().mapToDouble(Double::doubleValue).average().orElseThrow()).isBetween(0.28, 0.32);
+        assertThat(mind(hunter(9).plan(turn(beast("wolf", SELF, LEFT, 1.0), 2.0, inMind(Mode.HUNT, 1.0, null)))).nerve())
+                .isEqualTo(0.3);
+    }
+
+    @Test
+    void aMindWithNoNerveYetIsGivenOne() {
+        Memory without = new Memory(List.of(), new Mind(Mode.FLEE, 1.0, null, null));
+        Mind mind = mind(hunter(1).plan(turn(beast("wolf", SELF, LEFT, 1.0), 4.0, without)));
+        assertThat(mind.mode()).isEqualTo(Mode.HUNT);
+        assertThat(mind.nerve()).isPositive();
+    }
+
+    @Test
+    void exactlyOneChoiceIsFeasible() {
+        Hunter hunter = hunter(1);
+        Situation turn = turn(beast("wolf", SELF, LEFT, 1.0), 1.0, Memory.NONE, hero(NEAR));
+        assertThat(List.of("strike", "traverse", "step", "wait")).filteredOn(name -> new HuntChoice(name, hunter).plan(turn).feasible())
+                .hasSize(1);
+    }
+}

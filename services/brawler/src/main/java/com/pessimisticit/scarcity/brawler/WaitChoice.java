@@ -2,6 +2,9 @@ package com.pessimisticit.scarcity.brawler;
 
 import com.pessimisticit.scarcity.combat.Strike;
 import com.pessimisticit.scarcity.controller.Choice;
+import com.pessimisticit.scarcity.hunting.Quarry;
+import com.pessimisticit.scarcity.hunting.Roaming;
+import com.pessimisticit.scarcity.hunting.Trail;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.rules.Wait;
 import java.util.Optional;

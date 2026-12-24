@@ -57,7 +57,7 @@ function game(over: boolean) {
   const open = { id: GAME, resourceKind: 'game', version: 2, children: [AREA], name: 'Descent' };
   return over ? { ...open, status: 'closed', closedBecause: 'died', result: RESULT } : open;
 }
-const fate = { over: false };
+const fate = { over: false, world };
 function odds(target: string) {
   return `GET /api/world/odds/strike?striker=${enc(PLAYER)}&target=${enc(target)}`;
 }
@@ -78,7 +78,7 @@ function mockWorld() {
     'GET /api/auth/me': () => json(200, ALICE),
     [`GET /api/world/resources/${enc(GAME)}`]: () => json(200, game(fate.over)),
     [`GET /api/world/resources/${enc(AREA)}`]: () => json(200, area),
-    [`GET /api/world/resources/${enc(AREA)}/children?size=200&page=0`]: () => page(world),
+    [`GET /api/world/resources/${enc(AREA)}/children?size=200&page=0`]: () => page(fate.world),
     'POST /api/world/intents': () => json(200, { area: AREA, time: 11, logSeq: 9, version: 6 }),
     [odds(GOBLIN)]: () => json(200, chanceOf(0.63)),
     [odds(RAT)]: () => json(200, chanceOf(0.41)),
@@ -117,6 +117,7 @@ function playerGoes() {
 
 beforeEach(() => {
   fate.over = false;
+  fate.world = world;
   StubWebSocket.reset();
   vi.stubGlobal('WebSocket', StubWebSocket);
   vi.spyOn(console, 'debug').mockImplementation(() => {});
@@ -142,6 +143,27 @@ describe('striking', () => {
     expect(strikeControl().getByRole('combobox', { name: 'Target' })).toHaveValue(RAT);
     fireEvent.click(strikeControl().getByRole('button', { name: 'Strike' }));
     expect(await posted(api)).toMatchObject({ actionSpec: { params: { target: RAT } } });
+  });
+});
+
+describe('what cannot be done', () => {
+  it('has no control: nothing to strike, no stairs, no way to throw yet', async () => {
+    const thrower = { ...player, actions: ['step', 'wait', 'strike', 'traverse', 'throw'] };
+    fate.world = [thrower, entity(GOBLIN, 'goblin', 9)];
+    await openArea();
+    expect(screen.getByRole('button', { name: 'Move' })).toBeInTheDocument();
+    for (const name of [/Strike/, /stairs/, /Throw/])
+      expect(screen.queryByRole('button', { name })).toBeNull();
+  });
+});
+
+describe('the inspector', () => {
+  it('offers a player no Follow: the map follows their character', async () => {
+    await openArea();
+    fireEvent.click(document.querySelector(`[data-entity-id="${GOBLIN}"]`)!);
+    const panel = within(screen.getByRole('complementary', { name: 'Inspector' }));
+    expect(panel.getByRole('heading', { name: 'goblin' })).toBeInTheDocument();
+    expect(panel.queryByRole('button', { name: 'Follow' })).toBeNull();
   });
 });
 

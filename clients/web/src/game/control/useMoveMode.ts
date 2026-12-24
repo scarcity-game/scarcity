@@ -5,6 +5,7 @@ import { positionOf, type Point } from '../../components/shapes.ts';
 import type { Resource } from '../../resources/cache.ts';
 import { useClearAfter } from '../useWait.ts';
 import type { OwnEntity } from '../turn.ts';
+import { aimedAt, approachPoint } from './approach.ts';
 import { arrowTarget, isArrowKey, stepPreview, type StepPreview } from './stepPreview.ts';
 
 /** What the map draws and tells in move mode, on the entity's turn (world units). */
@@ -13,7 +14,10 @@ export interface MoveOverlay {
   /** The entity's `stepReach`: the circle; absent when the entity doesn't publish one. */
   reach: number | undefined;
   radius: number;
+  /** The step under the pointer; null when there is none, or when `aim` is in reach already. */
   preview: StepPreview | null;
+  /** The creature under the pointer: the step goes to within melee reach of it. */
+  aim: Resource | null;
   /** The point under the pointer, null when it leaves the map. */
   onHover: (target: Point | null) => void;
   /** A click on the map: step toward it. */
@@ -108,33 +112,53 @@ function armedOf(active: boolean, own: OwnEntity | null): Armed | null {
   return from ? { entity: own.entity, from } : null;
 }
 
+interface Aimed {
+  preview: StepPreview | null;
+  aim: Resource | null;
+}
+
+type View = ReadonlyMap<string, Resource>;
+
 function previewOf({ entity, from }: Armed, target: Point): StepPreview | null {
   return stepPreview(from, target, numberOf(entity.stepReach), numberOf(entity.speed));
 }
 
+/** The step toward `point`, or up to the creature there. */
+function aimOf(armed: Armed, point: Point, view: View): Aimed {
+  const aim = aimedAt(armed.entity, point, view) ?? null;
+  const to = aim ? approachPoint(armed.entity, aim) : point;
+  return { aim, preview: to && previewOf(armed, to) };
+}
+
+const NO_AIM: Aimed = { preview: null, aim: null };
+
 /**
  * Move mode for the user's entity: the action bar's Move toggles it; on the entity's turn the map
  * shows its reach and a preview of the step under the pointer, a click steps there (pulled back
- * to the reach) and an arrow key steps 1 m.
+ * to the reach; at a creature, only to within melee reach of it) and an arrow key steps 1 m.
  */
-export function useMoveMode(own: OwnEntity | null): MoveMode {
+export function useMoveMode(own: OwnEntity | null, view: View): MoveMode {
   const [active, setActive] = useState(false);
   const [target, setTarget] = useState<Point | null>(null);
   const step = useStepPost(own?.entity);
   const armed = armedOf(active, own);
-  const stepTo = (to: Point | null) => {
-    const preview = armed && to && step.ready ? previewOf(armed, to) : null;
-    if (preview) step.post(preview.to);
+  const post = (preview: StepPreview | null) => {
+    if (preview && step.ready) step.post(preview.to);
   };
-  const onArrow = armed ? (key: string) => stepTo(arrowTarget(key, armed.from)) : null;
+  const onArrow = armed
+    ? (key: string) => {
+        const to = arrowTarget(key, armed.from);
+        post(to && previewOf(armed, to));
+      }
+    : null;
   useMoveKeys(active, onArrow, () => setActive(false));
   const overlay: MoveOverlay | null = armed && {
     from: armed.from,
     reach: numberOf(armed.entity.stepReach),
     radius: numberOf(armed.entity.radius) ?? 0,
-    preview: target && previewOf(armed, target),
+    ...(target ? aimOf(armed, target, view) : NO_AIM),
     onHover: setTarget,
-    onStep: stepTo,
+    onStep: (to) => post(aimOf(armed, to, view).preview),
   };
   const toggle = () => setActive((a) => !a);
   return { active, toggle, overlay, busy: step.busy, error: step.error };

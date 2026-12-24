@@ -12,6 +12,14 @@ function controlledBy(entity: Resource | undefined, sub: string): entity is Reso
   return entity?.resourceKind === 'entity' && controller?.kind === 'user' && controller.sub === sub;
 }
 
+/** The ids of the entities among `resources` that the user `sub` controls; none for no user. */
+export function userEntityIds(resources: Iterable<Resource>, sub: string | undefined): Set<string> {
+  const ids = new Set<string>();
+  if (sub === undefined) return ids;
+  for (const resource of resources) if (controlledBy(resource, sub)) ids.add(resource.id);
+  return ids;
+}
+
 function activeEntityId(area: Resource): string | undefined {
   const active = area.activeEntity as { entity?: unknown } | undefined;
   return typeof active?.entity === 'string' ? active.entity : undefined;

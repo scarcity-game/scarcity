@@ -1,6 +1,7 @@
 package com.pessimisticit.scarcity.brawler;
 
 import com.pessimisticit.scarcity.controller.Choice;
+import com.pessimisticit.scarcity.hunting.Trail;
 import com.pessimisticit.scarcity.world.model.rules.Traverse;
 import org.springframework.stereotype.Component;
 

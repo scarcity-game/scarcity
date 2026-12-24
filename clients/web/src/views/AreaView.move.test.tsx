@@ -47,14 +47,26 @@ function page(items: unknown[]) {
   return json(200, { items, page: 0, size: 200, total: items.length });
 }
 
-function mockWorld(area: unknown, intents?: Parameters<typeof mockApi>[0]) {
+const GOBLIN = {
+  ...{ id: 'entity:00000000-0000-4000-8000-000000000009', resourceKind: 'entity', version: 1 },
+  ...{ children: [], entityKind: 'mob', prototype: 'goblin', name: 'goblin' },
+  ...{ position: { x: 24, y: 20 }, radius: 0.25, damageable: true, hp: 5, maxHp: 7 },
+};
+
+function mockWorld(
+  area: unknown,
+  intents?: Parameters<typeof mockApi>[0],
+  others: { id: string }[] = [],
+) {
   return mockApi({
     'GET /api/auth/me': () => json(200, ALICE),
     [`GET /api/world/resources?type=game`]: () => page([]),
     [`GET /api/world/resources/${enc(GAME)}`]: () =>
       json(200, { id: GAME, resourceKind: 'game', version: 2, children: [AREA], name: 'G' }),
-    [`GET /api/world/resources/${enc(AREA)}`]: () => json(200, area),
-    [`GET /api/world/resources/${enc(AREA)}/children?size=200&page=0`]: () => page([spectator]),
+    [`GET /api/world/resources/${enc(AREA)}`]: () =>
+      json(200, { ...Object(area), children: [SPECTATOR, ...others.map((other) => other.id)] }),
+    [`GET /api/world/resources/${enc(AREA)}/children?size=200&page=0`]: () =>
+      page([spectator, ...others]),
     ...intents,
   });
 }
@@ -139,6 +151,32 @@ describe('move mode', () => {
       ifVersion: 5,
     });
     expect(moveButton()).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('steps up to a creature under the click, stopping within melee reach', async () => {
+    const api = mockWorld(areaRes(myTurn), { [INTENTS]: accepted }, [GOBLIN]);
+    const svg = await openArea();
+    fireEvent.click(moveButton());
+    fireEvent.pointerMove(svg, { pointerId: 1, clientX: 141, clientY: 100 });
+    // Fists reach 0.3 m; it stops at nine tenths of that: 24 - 0.25 - 0.3 - 0.27.
+    expect(screen.getByText('Up to goblin: 3.2 m, 3.2 s')).toBeInTheDocument();
+    expect(svg.querySelector('.move-aim')).toHaveAttribute('cx', '24');
+    fireEvent.click(svg, { clientX: 141, clientY: 100 });
+    await waitFor(() => expect(intentPosts(api)).toHaveLength(1));
+    const { to } = (intentPosts(api)[0]!.body as { actionSpec: { params: { to: { x: number } } } })
+      .actionSpec.params;
+    expect(to.x).toBeCloseTo(23.18);
+  });
+
+  it('stays put when the creature is within reach already', async () => {
+    const near = { ...GOBLIN, position: { x: 20.8, y: 20 } };
+    const api = mockWorld(areaRes(myTurn), { [INTENTS]: accepted }, [near]);
+    const svg = await openArea();
+    fireEvent.click(moveButton());
+    fireEvent.pointerMove(svg, { pointerId: 1, clientX: 108, clientY: 100 });
+    expect(screen.getByText('goblin is within reach')).toBeInTheDocument();
+    fireEvent.click(svg, { clientX: 108, clientY: 100 });
+    expect(intentPosts(api)).toHaveLength(0);
   });
 
   it('steps 1 m with an arrow key, and the arrows no longer pan the map', async () => {

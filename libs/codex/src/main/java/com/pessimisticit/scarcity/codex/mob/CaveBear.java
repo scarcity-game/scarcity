@@ -56,4 +56,10 @@ public final class CaveBear extends Bear implements Beast {
     protected Map<String, String> colours() {
         return COLOURS;
     }
+
+    /** It is hard to scare. */
+    @Override
+    public double fleesBelow() {
+        return 0.2;
+    }
 }

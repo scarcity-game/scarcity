@@ -1,7 +1,7 @@
 // A mocked backend for the browser: REST by route interception, the
 // subscriptions WebSocket by routeWebSocket, a session in sessionStorage.
 import type { BrowserContext, Page, Route, WebSocketRoute } from '@playwright/test';
-import { DEAD_GAME, deadGame, descent, descentEntities, area, arenaOther, bobsGame, BATTLEFIELD, battlefield, battlefieldCells, battlefieldEntities, battlefieldLog, arenaOtherEntities, arenaYours, arenaYoursEntities, arenaYoursItems, arenaOtherItems, DIVE, dive, diveCells, diveEntities, entities, bestiary, bestiaryCells, bestiaryEntities, graveyard, graveyardEntities, roomCells, game, log as gameLog, SOLO_GAME, soloGame, USER } from './fixtures.ts';
+import { DEAD_GAME, deadGame, DESCENT, descent, descentLog, descentEntities, area, arenaOther, bobsGame, BATTLEFIELD, battlefield, battlefieldCells, battlefieldEntities, battlefieldLog, arenaOtherEntities, arenaYours, arenaYoursEntities, arenaYoursItems, arenaOtherItems, DIVE, dive, diveCells, diveEntities, entities, bestiary, bestiaryCells, bestiaryEntities, graveyard, graveyardEntities, roomCells, game, log as gameLog, SOLO_GAME, soloGame, USER } from './fixtures.ts';
 
 const character = {
   races: ['human'],
@@ -40,11 +40,13 @@ function ok(body: unknown): Reply {
   return { status: 200, body };
 }
 
+/** The areas with a log of their own. */
+const LOGS: Record<string, typeof gameLog> = { [BATTLEFIELD]: battlefieldLog, [DESCENT]: descentLog };
 function logReply(params: URLSearchParams): Reply {
   const after = Number(params.get('after') ?? 0);
   const limit = Number(params.get('limit') ?? 500);
   const kind = params.get('kind');
-  const log = params.get('area') === BATTLEFIELD ? battlefieldLog : gameLog;
+  const log = LOGS[params.get('area') ?? ''] ?? gameLog;
   const pool = log.filter((entry) => entry.seq > after && (kind === null || entry.kind === kind));
   return ok({ entries: pool.slice(0, limit), first: log[0]!.seq, last: log[log.length - 1]!.seq });
 }

@@ -1,6 +1,5 @@
 import { useLayoutEffect, useState, type RefObject, type UIEvent } from 'react';
-import type { LogIndex } from './logIndex.ts';
-import type { LogEntry } from './types.ts';
+import type { RowIndex } from './logIndex.ts';
 import { isOutsideWindow } from './logWindow.ts';
 
 const STICK_SLOP_PX = 8;
@@ -51,8 +50,8 @@ function revealRow(el: HTMLElement, row: number, refs: ScrollRefs, rowCount: num
 }
 
 interface Followed {
-  index: LogIndex;
-  entries: readonly LogEntry[];
+  index: RowIndex;
+  entries: readonly unknown[];
   currentSeq: number | null;
 }
 
@@ -92,8 +91,8 @@ function useNudge(refs: ScrollRefs): void {
  * current entry in a replay, and the scroll position the window is computed from.
  */
 export function useLogScroll(
-  index: LogIndex,
-  entries: readonly LogEntry[],
+  index: RowIndex,
+  entries: readonly unknown[],
   currentSeq: number | null,
 ): LogScroll {
   const [scrollTop, setScrollTop] = useState(0);

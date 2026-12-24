@@ -17,12 +17,14 @@ COPY libs/combat-sim/pom.xml libs/combat-sim/
 COPY libs/world-db/pom.xml libs/world-db/
 COPY libs/world-seed/pom.xml libs/world-seed/
 COPY libs/service-controller/pom.xml libs/service-controller/
+COPY libs/hunting/pom.xml libs/hunting/
 COPY services/auth/pom.xml services/auth/
 COPY services/world/pom.xml services/world/
 COPY services/subscriptions/pom.xml services/subscriptions/
 COPY services/orbital/pom.xml services/orbital/
 COPY services/microbe/pom.xml services/microbe/
 COPY services/brawler/pom.xml services/brawler/
+COPY services/predator/pom.xml services/predator/
 COPY services/diver/pom.xml services/diver/
 COPY services/tasks/pom.xml services/tasks/
 # The real lifecycle up to package, over the poms alone, resolves exactly what the image builds

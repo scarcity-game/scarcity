@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import type { Resource } from '../resources/cache.ts';
-import { MISSING, areaFacts, entityFacts, stairsFacts, nameOf, plainNumber } from './facts.ts';
+import {
+  MISSING,
+  actionOf,
+  areaFacts,
+  entityFacts,
+  stairsFacts,
+  nameOf,
+  plainNumber,
+  type Fact,
+} from './facts.ts';
 
 function resource(state: Record<string, unknown>): Resource {
   return {
@@ -33,35 +42,46 @@ const diver = resource({
   },
 });
 
+function rowsOf(entity: Resource): Fact[] {
+  const { main, more } = entityFacts(entity);
+  return [...main, ...more];
+}
+
 function valuesOf(entity: Resource): Record<string, string> {
-  return Object.fromEntries(entityFacts(entity).map((f) => [f.label, f.value]));
+  return Object.fromEntries(rowsOf(entity).map((f) => [f.label, f.value]));
 }
 
 describe('entityFacts', () => {
-  it('shows identity, SI physical attributes, the action and the controller, in order', () => {
-    expect(entityFacts(diver).map((f) => [f.label, f.value])).toEqual([
-      ['name', 'diver'],
-      ['prototype', 'diver'],
+  it('puts hp, level, speed and the action first, and folds the rest away', () => {
+    const goblin = resource({
+      ...{ ...diver, hp: 8.25, maxHp: 10.5, level: 2.4, faction: 'goblins', strength: 3 },
+    });
+    const { main, more } = entityFacts(goblin, { now: 1042 });
+    expect(main.map((f) => [f.label, f.value])).toEqual([
+      ['hp', '8.25 / 10.5'],
+      ['level', '2.4'],
+      ['speed', '500 mm/s'],
+      ['action', 'moving, 1 s left'],
+      ['faction', 'goblins'],
+      ['strength', '3'],
+    ]);
+    expect(more.map((f) => [f.label, f.value])).toEqual([
       ['kind', 'npc'],
       ['mass', '70 kg'],
       ['diameter', '60 cm'],
       ['collision', 'solid: others cannot overlap it'],
-      ['hp', '10'],
-      ['speed', '500 mm/s'],
       ['position', '(3.25, 7) m'],
-      ['action', 'step {"to":{"x":7.6,"y":5.5}}, game time 17:22 to 17:23'],
-      ['controller', 'service diver'],
     ]);
   });
 
   it('keeps the exact values in each tooltip', () => {
-    const titles = Object.fromEntries(entityFacts(diver).map((f) => [f.label, f.title]));
+    const titles = Object.fromEntries(rowsOf(diver).map((f) => [f.label, f.title]));
     expect(titles.mass).toBe('70000 g');
     expect(titles.diameter).toBe('0.6 m');
     expect(titles.speed).toBe('0.5 m/s');
     expect(titles.position).toBe('(3.25, 6.999999999999999) m');
-    expect(titles.action).toBe('step {"to":{"x":7.6,"y":5.5}}, game time 1042 s to 1043 s');
-    expect(titles.name).toBeUndefined();
+    expect(titles.action).toBe(JSON.stringify(diver.actionInProgress));
+    expect(titles.kind).toBeUndefined();
   });
 
   it('cuts long numbers to 4 significant figures', () => {
@@ -73,18 +93,9 @@ describe('entityFacts', () => {
 
   it('shows "—" for missing values and never makes one up', () => {
     const v = valuesOf(resource({ damageable: true }));
-    for (const label of [
-      'name',
-      'prototype',
-      'kind',
-      'mass',
-      'diameter',
-      'hp',
-      'speed',
-      'position',
-    ])
+    for (const label of ['kind', 'mass', 'diameter', 'hp', 'position'])
       expect(v[label]).toBe(MISSING);
-    expect(v.controller).toBe(MISSING);
+    expect(v).not.toHaveProperty('speed');
     expect(v.action).toBe('idle');
   });
 
@@ -101,8 +112,8 @@ describe('entityFacts', () => {
       intelligence: 0.9999999,
       faction: 'vermin',
     });
-    const facts = entityFacts(mouse);
-    expect(facts.map((f) => [f.label, f.value]).filter(([l]) => l !== 'name')).toEqual(
+    const facts = rowsOf(mouse);
+    expect(facts.map((f) => [f.label, f.value])).toEqual(
       expect.arrayContaining([
         ['level', '1.012'],
         ['strength', '0.5'],
@@ -116,7 +127,7 @@ describe('entityFacts', () => {
   });
 
   it('shows neither attributes nor faction when the entity has none', () => {
-    const labels = entityFacts(diver).map((f) => f.label);
+    const labels = rowsOf(diver).map((f) => f.label);
     for (const key of ['level', 'strength', 'dexterity', 'intelligence', 'faction'])
       expect(labels).not.toContain(key);
   });
@@ -126,13 +137,38 @@ describe('entityFacts', () => {
     expect(valuesOf(resource({ overlap: true })).collision).toBe('others can overlap it');
   });
 
-  it('names a behaviour when there is no controller, and a user by sub', () => {
-    expect(valuesOf(resource({ behaviour: { kind: 'random' } })).controller).toBe(
-      'behaviour: random',
+  it('never shows the prototype, the version or the controller', () => {
+    for (const label of ['prototype', 'version', 'controller'])
+      expect(valuesOf(diver)).not.toHaveProperty(label);
+  });
+
+  it('gives a wall or a corpse no action', () => {
+    expect(valuesOf(resource({ entityKind: 'fixed' }))).not.toHaveProperty('action');
+  });
+});
+
+describe('actionOf', () => {
+  function acting(type: string, params: unknown) {
+    return resource({ actionInProgress: { type, params, start: 10, end: 11.5 } });
+  }
+  const rat = { ...resource({ name: 'giant rat' }), id: 'entity:rat' };
+  const resources = new Map([[rat.id, rat]]);
+
+  it('says what is done, to whom, and for how long still', () => {
+    const strike = acting('strike', { target: rat.id });
+    expect(actionOf(strike, { resources, now: 11 }).value).toBe(
+      'striking at giant rat, 500 ms left',
     );
-    expect(valuesOf(resource({ controller: { kind: 'user', sub: 'u-1' } })).controller).toBe(
-      'user u-1',
-    );
+    expect(actionOf(acting('train', { skill: 'swords' })).value).toBe('training swords');
+  });
+
+  it('leaves the time out when it is not known or already over', () => {
+    expect(actionOf(acting('wait', {})).value).toBe('waiting');
+    expect(actionOf(acting('wait', {}), { now: 12 }).value).toBe('waiting');
+  });
+
+  it('names an action it has no words for', () => {
+    expect(actionOf(acting('tail-swipe', {})).value).toBe('busy with tail swipe');
   });
 });
 
@@ -164,16 +200,10 @@ describe('plainNumber and nameOf', () => {
     expect(nameOf(resource({}))).toBe('entity:1');
   });
 
-  it('shows the direction of stairs and their pairing, and nothing for other entities', () => {
+  it('shows the direction of stairs, and nothing for other entities', () => {
     expect(stairsFacts(diver)).toEqual([]);
     const down = resource({ prototype: 'stairs-down', to: null });
-    expect(stairsFacts(down)).toEqual([
-      { label: 'leads', value: 'down (to another level)' },
-      { label: 'paired stairs', value: 'not made yet' },
-    ]);
-    expect(stairsFacts(resource({ prototype: 'stairs-up', to: 'entity:9' }))[1]?.value).toBe(
-      'entity:9',
-    );
+    expect(stairsFacts(down)).toEqual([{ label: 'leads', value: 'down (to another level)' }]);
   });
 
   it('names the level the stairs lead to when it is known', () => {
@@ -197,7 +227,7 @@ describe('a polygon entity', () => {
   });
 
   it('shows material, vertex count and bounding size instead of a diameter', () => {
-    const facts = entityFacts(wall);
+    const facts = rowsOf(wall);
     expect(facts.map((f) => f.label)).not.toContain('diameter');
     expect(facts).toContainEqual({ label: 'material', value: 'stone' });
     expect(facts).toContainEqual({ label: 'vertices', value: '4' });

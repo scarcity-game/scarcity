@@ -19,6 +19,7 @@ resources:
   - orbital
   - microbe
   - brawler
+  - predator
   - diver
   - tasks
 images:
@@ -39,6 +40,9 @@ images:
     newTag: latest
   - name: brawler-image
     newName: ghcr.io/scarcity-game/scarcity-brawler
+    newTag: latest
+  - name: predator-image
+    newName: ghcr.io/scarcity-game/scarcity-predator
     newTag: latest
   - name: diver-image
     newName: ghcr.io/scarcity-game/scarcity-diver

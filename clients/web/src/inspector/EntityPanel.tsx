@@ -1,7 +1,6 @@
 import type { Resource } from '../resources/cache.ts';
 import { SpriteIcon } from '../sprites/Sprite.tsx';
-import type { CellLookup } from './cellFacts.ts';
-import { factsOf, nameOf, type Fact } from './facts.ts';
+import { factsOf, nameOf, type Fact, type Surroundings } from './facts.ts';
 
 function FactList({ facts }: { facts: readonly Fact[] }) {
   return (
@@ -16,39 +15,12 @@ function FactList({ facts }: { facts: readonly Fact[] }) {
   );
 }
 
-/** Id, version and children: there, but folded away. */
-function ResourceDetails({ resource }: { resource: Resource }) {
-  return (
-    <details className="entity-details">
-      <summary>id, version, children</summary>
-      <dl className="entity-facts">
-        <div className="entity-fact" data-fact="id">
-          <dt>id</dt>
-          <dd>
-            <code>{resource.id}</code>
-          </dd>
-        </div>
-        <div className="entity-fact" data-fact="version">
-          <dt>version</dt>
-          <dd className="resource-version">{resource.version}</dd>
-        </div>
-        <div className="entity-fact" data-fact="children">
-          <dt>children</dt>
-          <dd>{resource.children.length === 0 ? 'none' : resource.children.join(', ')}</dd>
-        </div>
-      </dl>
-    </details>
-  );
-}
-
-interface EntityPanelProps {
+interface EntityPanelProps extends Surroundings {
   resource: Resource;
   /** Marks the values as possibly out of date (a fetch for them failed). */
   stale?: boolean;
-  /** The area's resources, to look a wall's cell and a cell's neighbours up in. */
-  resources?: CellLookup;
-  /** For stairs: the name of the level they lead to. */
-  leadsTo?: string;
+  /** Only the rows a player looks for: the hover card, which can't be unfolded. */
+  brief?: boolean;
 }
 
 /**
@@ -56,7 +28,9 @@ interface EntityPanelProps {
  * Every value is the server's; a missing one shows "—". The entity's icon (#208)
  * stands beside its name.
  */
-export function EntityPanel({ resource, stale = false, resources, leadsTo }: EntityPanelProps) {
+export function EntityPanel(props: EntityPanelProps) {
+  const { resource, stale = false, brief = false, ...around } = props;
+  const { main, more } = factsOf(resource, around);
   return (
     <div className="entity-panel" data-resource-id={resource.id}>
       <div className="entity-panel-head">
@@ -66,8 +40,13 @@ export function EntityPanel({ resource, stale = false, resources, leadsTo }: Ent
           {stale && <em> (stale)</em>}
         </h3>
       </div>
-      <FactList facts={factsOf(resource, resources, leadsTo)} />
-      <ResourceDetails resource={resource} />
+      <FactList facts={main} />
+      {!brief && more.length > 0 && (
+        <details className="entity-details">
+          <summary>More</summary>
+          <FactList facts={more} />
+        </details>
+      )}
     </div>
   );
 }

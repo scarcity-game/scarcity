@@ -327,8 +327,8 @@ with the context it needs, and the response carries the chosen intent
 - **The registry.** world's configuration maps each intelligence principal
   to `{base-url, range, overlapping}`, e.g. `microbe → http://microbe:8080, 8.0`. A
   service principal that isn't in it is an npc service and gets `turn`
-  frames instead. Until `predator` (#1511) and `grazer` (#1512) exist, k8s
-  registers both with brawler's base URL: brawler plays them as fighters.
+  frames instead. Until `grazer` (#1512) exists, k8s
+  registers it with brawler's base URL: brawler plays its species as fighters.
   Range is per service for now; a perception stat per
   prototype may replace it. `overlapping` (default `false`) says whether the
   service is sent the entities others may stand on or over (below).

@@ -1,16 +1,13 @@
-import { formatQuantity } from '../../format/units.ts';
 import type { Resource } from '../../resources/cache.ts';
 import { ActionError } from './ActionError.tsx';
-import { STAIRS_REACH, stairsInReach } from './inReach.ts';
+import { stairsInReach } from './inReach.ts';
 import { useActionPost } from './useActionPost.ts';
 
-/** "Take the stairs down", or just "Take the stairs" with none to take. */
-function labelOf(stairs: Resource | undefined): string {
-  if (stairs === undefined) return 'Take the stairs';
+function labelOf(stairs: Resource): string {
   return stairs.prototype === 'stairs-up' ? 'Take the stairs up' : 'Take the stairs down';
 }
 
-/** The action bar's `traverse`: takes the stairs the entity stands by. */
+/** The action bar's `traverse`: takes the stairs the entity stands by; no button away from any. */
 export function StairsAction(props: {
   entity: Resource;
   myTurn: boolean;
@@ -19,14 +16,13 @@ export function StairsAction(props: {
   const { entity, myTurn, view } = props;
   const action = useActionPost(entity, myTurn);
   const stairs = stairsInReach(entity, view);
-  const reach = formatQuantity(STAIRS_REACH, 'length');
+  if (stairs === undefined) return <ActionError entity={entity} error={action.error} />;
   return (
     <div role="group" aria-label="Stairs">
       <button
         type="button"
-        disabled={!action.ready || stairs === undefined}
-        title={stairs ? undefined : `No stairs to take within ${reach}`}
-        onClick={() => stairs && action.post({ type: 'traverse', params: { stairs: stairs.id } })}
+        disabled={!action.ready}
+        onClick={() => action.post({ type: 'traverse', params: { stairs: stairs.id } })}
       >
         {labelOf(stairs)}
       </button>
