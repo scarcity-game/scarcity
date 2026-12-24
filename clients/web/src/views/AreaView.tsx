@@ -4,6 +4,9 @@ import { HoverCard } from '../inspector/HoverCard.tsx';
 import { Inspector } from '../inspector/Inspector.tsx';
 import { useSelection, type Selection } from '../inspector/useSelection.ts';
 import { Link, useParams } from 'react-router';
+import { GameResultPanel } from './GameResultPanel.tsx';
+import type { GameResult } from './gameFacts.ts';
+import { useGameOver } from './useGameOver.ts';
 import { useFollowing, type Following } from './useFollowing.ts';
 import { errorMessage, isAbortError } from '../api/client.ts';
 import { useAuth } from '../auth/AuthProvider.tsx';
@@ -392,24 +395,28 @@ interface AreaRoomProps {
   mapRef: RefObject<HTMLDivElement>;
 }
 
-/** The user's own entity here (live only: none in a replay), and its move mode. */
-function useAreaControl({ scene, following, replaying }: AreaRoomProps) {
+/** The user's own entity here (live only: none in a replay), its move mode, and how the game went once it died. */
+function useAreaControl({ gameId, scene, following, replaying }: AreaRoomProps) {
   const found = useOwnEntity(scene.area, scene.view, following);
   const own = replaying ? null : found;
   const move = useMoveMode(own);
-  return { own, move };
+  const result = useGameOver(gameId, found);
+  return { own, move, result: replaying ? null : result };
 }
 
 interface AreaControlsProps {
   own: OwnEntity | null;
+  result: GameResult | null;
   move: MoveMode;
   scene: AreaRoomProps['scene'];
   following: Following;
+  selection: Selection;
 }
 
-/** Under the map: the controls for the user's own entity, when they have one here. */
-function AreaControls({ own, move, scene, following }: AreaControlsProps) {
-  if (own === null) return null;
+/** Under the map: the controls for the user's own entity, when they have one here, or how the game went once it died. */
+function AreaControls(props: AreaControlsProps) {
+  const { own, result, move, scene, following, selection } = props;
+  if (own === null) return result && <GameResultPanel result={result} />;
   const id = own.entity.id;
   return (
     <ControlHud
@@ -418,6 +425,8 @@ function AreaControls({ own, move, scene, following }: AreaControlsProps) {
       centred={following.followedId === id}
       onCentre={() => following.follow(id)}
       move={move}
+      selectedId={selection.selectedId}
+      onSelect={selection.select}
     />
   );
 }
@@ -434,7 +443,7 @@ function AreaRoom(props: AreaRoomProps) {
   const { scene, highlightId, replaying, loadError, selection, following, mapRef } = props;
   const { entities, actedUpon } = scene;
   const materialPatterns = useMaterialPatterns(props.gameId);
-  const { own, move } = useAreaControl(props);
+  const { own, move, result } = useAreaControl(props);
   return (
     <div className="area-room" data-replay={replaying ? 'true' : undefined} ref={mapRef}>
       {scene.area ? (
@@ -456,7 +465,7 @@ function AreaRoom(props: AreaRoomProps) {
         !loadError && <p>Loading area…</p>
       )}
       <AreaHoverCard scene={scene} selection={selection} />
-      <AreaControls own={own} move={move} scene={scene} following={following} />
+      <AreaControls {...{ own, result, move, scene, following, selection }} />
     </div>
   );
 }

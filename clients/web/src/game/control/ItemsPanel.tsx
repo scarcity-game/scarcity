@@ -12,7 +12,7 @@ import {
   slotsOf,
   textList,
 } from './itemRules.ts';
-import { useItemActions } from './useItemActions.ts';
+import { useActionPost } from './useActionPost.ts';
 
 export type ItemsPanelKind = 'inventory' | 'equipment';
 
@@ -140,10 +140,10 @@ function Equipment(props: Omit<Props, 'kind' | 'myTurn'> & { doing: Doing }) {
 
 /** What the entity carries and what lies within reach, or what it wears; the buttons post the item actions. */
 export function ItemsPanel({ kind, entity, view, myTurn }: Props) {
-  const actions = useItemActions(entity, myTurn);
+  const actions = useActionPost(entity, myTurn);
   const owned = textList(entity, 'actions');
   const doing: Doing = {
-    run: actions.post,
+    run: (type, item) => actions.post({ type, params: { item } }),
     can: (type) => actions.ready && owned.includes(type),
   };
   const title = kind === 'inventory' ? 'Inventory' : 'Equipment';

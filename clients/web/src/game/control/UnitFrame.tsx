@@ -20,12 +20,17 @@ function numberOf(value: unknown): number | undefined {
   return typeof value === 'number' && Number.isFinite(value) ? value : undefined;
 }
 
-/** HP (when damageable), speed, step reach and vision; each only when the entity has it. */
+/** "8.2 / 10.5", or just the hp of an entity that doesn't say its most. */
+function hpText(hp: number, maxHp: number | undefined): string {
+  return maxHp === undefined ? formatNumber(hp) : `${formatNumber(hp)} / ${formatNumber(maxHp)}`;
+}
+
+/** HP out of its most (when damageable), speed, step reach and vision; each only when the entity has it. */
 export function unitStats(entity: Resource): Stat[] {
   const stats: Stat[] = [];
   const hp = numberOf(entity.hp);
   if (entity.damageable === true && hp !== undefined)
-    stats.push({ label: 'HP', value: formatNumber(hp) });
+    stats.push({ label: 'HP', value: hpText(hp, numberOf(entity.maxHp)) });
   const lengths: [string, unknown, 'speed' | 'length'][] = [
     ['Speed', entity.speed, 'speed'],
     ['Reach', entity.stepReach, 'length'],

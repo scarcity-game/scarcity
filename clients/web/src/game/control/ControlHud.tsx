@@ -13,10 +13,14 @@ interface Props {
   centred: boolean;
   onCentre: () => void;
   move: MoveMode;
+  /** The selection on the map, which `strike` aims at. */
+  selectedId: string | null;
+  onSelect: (entityId: string) => void;
 }
 
 /** The controls for the entity the signed-in user plays: its frame, its actions, its items. */
-export function ControlHud({ own, view, centred, onCentre, move }: Props) {
+export function ControlHud(props: Props) {
+  const { own, view, centred, onCentre, move, selectedId, onSelect } = props;
   const [openPanel, setOpenPanel] = useState<ItemsPanelKind | null>(null);
   function toggle(kind: ItemsPanelKind) {
     setOpenPanel((open) => (open === kind ? null : kind));
@@ -34,6 +38,9 @@ export function ControlHud({ own, view, centred, onCentre, move }: Props) {
           openPanel={openPanel}
           onTogglePanel={toggle}
           move={move}
+          view={view}
+          selectedId={selectedId}
+          onSelect={onSelect}
         />
       </div>
     </div>

@@ -1,6 +1,7 @@
 // What the games list and a game's page say about a game (`docs/resources.md`, "Game status"): its status, why it
 // closed, and who made it.
 import type { ResourceBody } from '../resources/cache.ts';
+import { field } from '../resources/fields.ts';
 
 const STATUS_LABELS: Record<string, string> = {
   open: 'Open',
@@ -38,6 +39,34 @@ export function statusText(game: ResourceBody): string {
   const because = typeof game.closedBecause === 'string' ? game.closedBecause : null;
   if (because === null) return label;
   return `${label}: ${CLOSED_BECAUSE[because] ?? because}`;
+}
+
+/** How a game its character's death ended went (`docs/resources.md`, "Games", `result`). */
+export interface GameResult {
+  character: string;
+  race: string;
+  characterClass?: string;
+  background?: string;
+  /** The deepest area reached: 0 is the first floor. */
+  depth: number;
+  level: number;
+  kills: number;
+  killedBy?: { prototype: string; name: string };
+  time: number;
+}
+
+function isResult(value: unknown): value is GameResult {
+  const numbers = ['depth', 'level', 'kills', 'time'];
+  return (
+    typeof field(value, 'character') === 'string' &&
+    typeof field(value, 'race') === 'string' &&
+    numbers.every((key) => typeof field(value, key) === 'number')
+  );
+}
+
+/** How the game went; null while it is played, or when it ended another way. */
+export function gameResult(game: ResourceBody): GameResult | null {
+  return isResult(game.result) ? game.result : null;
 }
 
 function isOwner(value: unknown): value is Owner {

@@ -3,6 +3,8 @@ import { WaitAction } from '../WaitControl.tsx';
 import { actionLabel } from './actionLabels.ts';
 import type { ItemsPanelKind } from './ItemsPanel.tsx';
 import { MoveAction } from './MoveAction.tsx';
+import { StairsAction } from './StairsAction.tsx';
+import { StrikeAction } from './StrikeAction.tsx';
 import type { MoveMode } from './useMoveMode.ts';
 
 interface Props {
@@ -11,6 +13,9 @@ interface Props {
   openPanel: ItemsPanelKind | null;
   onTogglePanel: (kind: ItemsPanelKind) => void;
   move: MoveMode;
+  view: ReadonlyMap<string, Resource>;
+  selectedId: string | null;
+  onSelect: (entityId: string) => void;
 }
 
 /** Operated from the Inventory and Equipment panels, so they get no button of their own. */
@@ -46,10 +51,20 @@ function PanelToggle(
  * One control per action type the entity has, then Inventory and Equipment. An action is usable
  * only on the entity's turn; the server decides whether it is valid.
  */
-function Action({ type, entity, myTurn, move }: { type: string } & Props) {
-  if (type === 'step') return <MoveAction entity={entity} myTurn={myTurn} move={move} />;
-  if (type === 'wait') return <WaitAction entity={entity} myTurn={myTurn} />;
-  return <UnsupportedAction type={type} />;
+function Action({ type, ...props }: { type: string } & Props) {
+  const { entity, myTurn, move, view, selectedId, onSelect } = props;
+  switch (type) {
+    case 'step':
+      return <MoveAction entity={entity} myTurn={myTurn} move={move} />;
+    case 'wait':
+      return <WaitAction entity={entity} myTurn={myTurn} />;
+    case 'strike':
+      return <StrikeAction {...{ entity, myTurn, view, selectedId, onSelect }} />;
+    case 'traverse':
+      return <StairsAction entity={entity} myTurn={myTurn} view={view} />;
+    default:
+      return <UnsupportedAction type={type} />;
+  }
 }
 
 export function ActionBar(props: Props) {

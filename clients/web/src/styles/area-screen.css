@@ -92,6 +92,7 @@
   cursor: row-resize;
 }
 
+.strike-control,
 .wait-control {
   display: flex;
   flex-wrap: wrap;

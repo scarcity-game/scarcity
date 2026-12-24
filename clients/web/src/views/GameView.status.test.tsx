@@ -60,6 +60,23 @@ describe('the game page shows the game status', () => {
   });
 });
 
+describe('a game its character died in', () => {
+  it('shows how it went, and looks for no player however many areas it has', async () => {
+    const result = { character: 'alice', race: 'human', depth: 0, level: 1.25, kills: 0, time: 62 };
+    const children = [AREA, `area:${uuid(33)}`];
+    const api = serve(
+      game({ status: 'closed', closedBecause: 'died', result, children, owner: MINE }),
+    );
+    renderAt(GAME_PATH);
+    const panel = await screen.findByRole('region', { name: 'Result' });
+    expect(panel).toHaveTextContent('alice died');
+    expect(panel).toHaveTextContent('Killed byunknown');
+    expect(await screen.findByRole('link', { name: 'Arena' })).toBeInTheDocument();
+    expect(api.requests.filter((request) => request.path.includes('entityKind'))).toEqual([]);
+    expect(screen.queryByText(/Looking for the area/)).toBeNull();
+  });
+});
+
 describe('the owner abandons their game', () => {
   it('asks first, and Cancel posts nothing', async () => {
     const api = serve(game({ status: 'open', owner: MINE }));

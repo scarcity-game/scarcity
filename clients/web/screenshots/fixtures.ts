@@ -282,6 +282,34 @@ function turn(e: { id: string; controller?: unknown }) {
 export const arenaYours = arenaArea(ARENA_YOURS, 'Arena', arenaYoursEntities, turn(arenaYoursEntities[0]!));
 export const arenaOther = arenaArea(ARENA_OTHER, 'Arena (mouse to act)', arenaOtherEntities, turn(arenaOtherEntities[1]!));
 
+// A descent's floor (#1509): the player's turn beside the stairs down, a goblin and a giant rat within its sword's reach.
+export const DESCENT = 'area:00000000-0000-4000-8000-000000000800';
+export const DESCENT_PLAYER = 'entity:00000000-0000-4000-8000-000000000801';
+function mobAt(id: string, name: string, position: { x: number; y: number }, keys: Record<string, unknown>) {
+  return entity(id, { entityKind: 'mob', prototype: name.replace(' ', '-'), name, position, mass: 9000, overlap: false, damageable: true, ...keys });
+}
+export const descentEntities = [
+  entity(DESCENT_PLAYER, {
+    ...playerState, position: { x: 4, y: 3 }, hp: 7.3, maxHp: 10.5, version: 5,
+    actions: ['step', 'wait', 'strike', 'pick-up', 'drop', 'equip', 'unequip', 'train', 'traverse'],
+    wielding: { weapon: { skill: 'swords', reach: 0.9 }, mass: 1200 },
+  }),
+  mobAt('entity:00000000-0000-4000-8000-000000000802', 'goblin', { x: 5.1, y: 3.4 }, { radius: 0.2, hp: 6, maxHp: 7, ...dressedAs('goblin', []) }),
+  mobAt('entity:00000000-0000-4000-8000-000000000803', 'giant rat', { x: 4.3, y: 1.9 }, { radius: 0.15, hp: 3, maxHp: 3, ...dressedAs('giant-rat', []) }),
+  entity('entity:00000000-0000-4000-8000-000000000804', { entityKind: 'fixed', prototype: 'stairs-down', name: 'stairs down', position: { x: 3.4, y: 3.5 }, radius: 0.4, mass: 1, overlap: true, damageable: false }),
+];
+export const descent = { ...arenaArea(DESCENT, 'Level 3', descentEntities, turn(descentEntities[0]!)), depth: 2, time: 3725 };
+/** A game whose character died on that floor. */
+export const DEAD_GAME = 'game:00000000-0000-4000-8000-000000000008';
+export const deadGame = {
+  ...{ id: DEAD_GAME, resourceKind: 'game', version: 9, children: [DESCENT], name: 'Descent', status: 'closed', closedBecause: 'died' },
+  owner: { sub: USER.id, username: USER.username },
+  result: {
+    ...{ character: 'alice', race: 'human', characterClass: 'fighter', background: 'adventurer', depth: 2, level: 2.61, kills: 14 },
+    ...{ killedBy: { prototype: 'goblin', name: 'goblin' }, time: 3725 },
+  },
+};
+
 // A graveyard (#544): the remains of each creature with a body at each stage (docs/resources.md, "Corpses"),
 // a row per creature (fresh, rotten, bones, then more fresh ones for other poses and turns), and a goblin
 // standing on a corpse, listed first: the corpse is drawn under it.

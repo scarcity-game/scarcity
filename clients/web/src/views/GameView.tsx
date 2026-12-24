@@ -7,7 +7,9 @@ import { getResource } from '../resources/worldApi.ts';
 import { findFollowedArea } from '../resources/followedArea.ts';
 import { areaPath, segmentToId } from '../resources/routeIds.ts';
 import { AreaListPanel } from './AreaListPanel.tsx';
+import { GameResultPanel } from './GameResultPanel.tsx';
 import { GameStatusPanel } from './GameStatusPanel.tsx';
+import { gameResult, isPlayable } from './gameFacts.ts';
 import { resourceName } from './GamesView.tsx';
 import { NotFoundView } from './NotFoundView.tsx';
 
@@ -82,19 +84,25 @@ function useFollowedArea(gameId: string, areaCount: number | null, setError: Set
 function useGameAreas(gameId: string): GameAreas {
   const [error, setError] = useState<string | null>(null);
   const [game, setGame] = useLoadedGame(gameId, setError);
-  const followed = useFollowedArea(gameId, game ? game.children.length : null, setError);
+  const playable = game !== null && isPlayable(game);
+  const followed = useFollowedArea(gameId, playable ? game.children.length : null, setError);
   return { game, setGame, error, followed };
 }
 
-// With several areas the list shows while the followed one is looked for; with one there is
+// With several areas the list shows while the followed one is looked for (nobody is, in a game that is over); with one there is
 // nothing to look for, and going straight to it would make "Back to game" bounce back.
-function AreaList({ gameId, count }: { gameId: string; count: number }) {
+function AreaList({ gameId, looking }: { gameId: string; looking: boolean }) {
   return (
     <>
-      {count > 1 && <p>Looking for the area where the player or npc is…</p>}
-      <AreaListPanel gameId={gameId} defaultFilter={count > 1 ? 'active' : 'all'} />
+      {looking && <p>Looking for the area where the player or npc is…</p>}
+      <AreaListPanel gameId={gameId} defaultFilter={looking ? 'active' : 'all'} />
     </>
   );
+}
+
+/** Whether the page is about to go to the player's area: there are several, and someone still plays. */
+function looksForPlayer(game: Resource | null): boolean {
+  return game !== null && isPlayable(game) && game.children.length > 1;
 }
 
 // The game's own `children` are its areas (a GET by id lists them).
@@ -113,7 +121,7 @@ function AreaStatus({
       {error && <p className="form-error">{error}</p>}
       {!error && count === null && <p>Loading areas…</p>}
       {count === 0 && <p>This game has no areas.</p>}
-      {count !== null && count > 0 && <AreaList gameId={gameId} count={count} />}
+      {count !== null && count > 0 && <AreaList gameId={gameId} looking={looksForPlayer(game)} />}
     </>
   );
 }
@@ -121,6 +129,7 @@ function AreaStatus({
 function GameLoaded({ gameId }: { gameId: string }) {
   const { game, setGame, error, followed } = useGameAreas(gameId);
 
+  const result = game && gameResult(game);
   if (followed) return <Navigate to={areaPath(gameId, followed.id)} replace />;
 
   return (
@@ -130,6 +139,7 @@ function GameLoaded({ gameId }: { gameId: string }) {
         <Link to="/games">All games</Link>
       </p>
       {game && <GameStatusPanel game={game} onAbandoned={setGame} />}
+      {result && <GameResultPanel result={result} />}
       <AreaStatus gameId={gameId} game={game} error={error} />
     </>
   );

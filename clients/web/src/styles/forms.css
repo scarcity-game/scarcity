@@ -49,6 +49,42 @@
   padding: 0.25rem 1rem;
 }
 
+.field select {
+  font: inherit;
+  padding: 0.25rem 0.5rem;
+}
+
+.game-result {
+  max-width: 32rem;
+  margin-bottom: 1rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid currentColor;
+  border-radius: 0.25rem;
+}
+
+.game-result h2 {
+  margin: 0 0 0.5rem;
+}
+
+.game-result dl {
+  display: grid;
+  gap: 0.25rem 1rem;
+  margin: 0;
+}
+
+.game-result dl > div {
+  display: grid;
+  grid-template-columns: 8rem 1fr;
+}
+
+.game-result dt {
+  opacity: 0.7;
+}
+
+.game-result dd {
+  margin: 0;
+}
+
 .new-game-form input[type="number"] {
   font: inherit;
   width: 6rem;
