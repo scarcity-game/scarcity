@@ -28,7 +28,7 @@ public final class StrikeChoice implements Choice {
         if (target.isEmpty()) {
             return Plan.none("nobody to fight in range");
         }
-        if (!Strike.inReach(situation.entity(), target.get())) {
+        if (!Strike.inReach(situation.areaView(), situation.entity(), target.get())) {
             return Plan.none(target.get().id() + " is out of reach");
         }
         return Plan.of(Strike.specFor(target.get().id()));

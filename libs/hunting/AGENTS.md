@@ -9,7 +9,7 @@ turns. Plain classes, no Spring beans: each service makes its own
 
 | type | what |
 |---|---|
-| `Quarry(paths)` | `target(turn)`: the nearest creature it is told of that it is hostile to (`Hostiles`). `route(turn)`: the way to where it stands to strike it (`Stand`, half its reach from it), empty with no way. Worked out once per turn |
+| `Quarry(paths)` | `target(turn)`: the nearest creature it is told of that it is hostile to (`Hostiles`). `route(turn)`: the way to where it stands to strike it (`Stand`, half its reach from it, the first of 8 points round it with no wall between), empty with no way. Worked out once per turn |
 | `Roaming(maxDistance, maxAge, rng, paths)` | `plan(turn)`, with nobody in sight: a step toward where it last saw a foe (`memory.lastSeen`, at most `maxAge` game seconds ago), else toward a drawn point (up to 5 tries of a uniform heading and half to the whole of the step), else not feasible. Drawn once per turn |
 | `Leg(from, to)` | `atMost(limit)`: the point at most that far along |
 | `Paths(observations, principal)` | `Pathfinder.path` in a `<principal>.path` observation tagged with its `purpose`: `quarry`, `search`, `roam` (#592) |

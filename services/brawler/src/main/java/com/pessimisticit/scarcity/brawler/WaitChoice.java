@@ -35,7 +35,7 @@ public final class WaitChoice implements Choice {
     @Override
     public Plan plan(Situation situation) {
         Optional<Entity> target = quarry.target(situation);
-        if (target.isPresent() && Strike.inReach(situation.entity(), target.get())) {
+        if (target.isPresent() && Strike.inReach(situation.areaView(), situation.entity(), target.get())) {
             return Plan.none(target.get().id() + " is in reach");
         }
         if (target.isEmpty() && roaming.plan(situation).feasible()) {

@@ -55,13 +55,16 @@ public final class StepChoice implements Choice {
         return drift(situation, distance).orElseGet(() -> ClearStep.anyHeading(situation, rng, distance));
     }
 
-    /** A clear step toward its prey, ending no nearer than half its reach; empty when it doesn't drift or finds none. */
+    /**
+     * A clear step toward its prey, ending no nearer than half its reach; empty when it doesn't drift, finds none, or
+     * is as near as its reach already, with a wall between them.
+     */
     private Optional<Plan> drift(Situation situation, double distance) {
         Entity self = situation.entity();
         if (!(self instanceof Species species && species.drifts())) {
             return Optional.empty();
         }
-        return new Prey(situation).sensed().flatMap(prey -> {
+        return new Prey(situation).sensed().filter(prey -> Strike.gap(self, prey) > Strike.reach(self)).flatMap(prey -> {
             Position from = self.position();
             Position to = prey.position();
             double straight = Math.atan2(to.y() - from.y(), to.x() - from.x());
