@@ -3,6 +3,7 @@ package com.pessimisticit.scarcity.world.intelligence;
 import com.pessimisticit.scarcity.observability.Spans;
 import com.pessimisticit.scarcity.resourcemodel.ResourceNotFoundException;
 import com.pessimisticit.scarcity.world.db.AreaRepository;
+import com.pessimisticit.scarcity.world.db.MobMemories;
 import com.pessimisticit.scarcity.world.db.TurnOutbox;
 import com.pessimisticit.scarcity.world.engine.AreaSnapshot;
 import com.pessimisticit.scarcity.world.engine.IntentRejected;
@@ -38,17 +39,19 @@ class TurnDispatch {
     }
 
     private final AreaRepository areaRepository;
+    private final MobMemories mobMemories;
     private final IntelligenceProperties intelligenceProperties;
     private final IntelligenceClient intelligenceClient;
     private final Intents intents;
     private final Spans spans;
     private final TransactionTemplate readOnly;
 
-    TurnDispatch(AreaRepository areaRepository, IntelligenceProperties intelligenceProperties,
+    TurnDispatch(AreaRepository areaRepository, MobMemories mobMemories, IntelligenceProperties intelligenceProperties,
             IntelligenceClient intelligenceClient, Intents intents,
             TransactionTemplate readOnly, Spans spans) {
         this.spans = spans;
         this.areaRepository = areaRepository;
+        this.mobMemories = mobMemories;
         this.intelligenceProperties = intelligenceProperties;
         this.intelligenceClient = intelligenceClient;
         this.intents = intents;
@@ -89,6 +92,7 @@ class TurnDispatch {
             return Optional.empty();
         }
         IntelligenceProperties.Service service = intelligenceProperties.services().get(due.principal());
-        return TurnContexts.of(snapshot, due.entity(), due.since(), service);
+        return TurnContexts.of(snapshot, due.entity(), due.since(), service,
+                mobMemories.load(due.areaId()).of(due.entity()));
     }
 }

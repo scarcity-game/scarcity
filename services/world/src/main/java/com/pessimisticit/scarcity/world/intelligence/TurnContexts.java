@@ -2,8 +2,11 @@ package com.pessimisticit.scarcity.world.intelligence;
 
 import com.pessimisticit.scarcity.world.engine.AreaSnapshot;
 import com.pessimisticit.scarcity.world.model.Cell;
+import com.pessimisticit.scarcity.world.model.Creature;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Faction;
+import com.pessimisticit.scarcity.world.model.Factions;
+import com.pessimisticit.scarcity.world.model.Memory;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Shape;
 import com.pessimisticit.scarcity.world.model.TurnRequest;
@@ -37,12 +40,13 @@ final class TurnContexts {
     /**
      * The request for {@code entity}'s turn since {@code since} in {@code snapshot}, an area as committed.
      *
+     * @param memory what the entity remembered before this turn; the request has it with this turn's look round
      * @return empty when the entity isn't in the area any more: the turn is stale
      */
     static Optional<TurnRequest> of(AreaSnapshot snapshot, String entity, double since,
-            IntelligenceProperties.Service service) {
+            IntelligenceProperties.Service service, Memory memory) {
         return of(snapshot.area().id(), snapshot.entities(), snapshot.cells().values(), entity,
-                new Reach(since, service, snapshot.factions()));
+                new Reach(since, service, snapshot.factions(), memory));
     }
 
     /**
@@ -53,12 +57,12 @@ final class TurnContexts {
      * and the others see it. The version is never checked here: the answer starts inside the advance.
      */
     static Optional<TurnRequest> of(AreaView areaView, String entity, double since,
-            IntelligenceProperties.Service service) {
+            IntelligenceProperties.Service service, Memory memory) {
         List<Entity> all = areaView.entities().entrySet().stream()
                 .map(entry -> asSent(entry.getKey(), entry.getValue()))
                 .toList();
         return of(areaView.areaId(), all, areaView.cells().values(), entity,
-                new Reach(since, service, areaView.factions()));
+                new Reach(since, service, areaView.factions(), memory));
     }
 
     private static Entity asSent(String id, Entity entity) {
@@ -95,15 +99,23 @@ final class TurnContexts {
         }
         return Optional.of(TurnRequest.builder().area(areaId).entity(entity).version(self.version())
                 .since(reach.since()).range(range).self(self).entities(entities).cells(cells)
-                .factions(reach.factions()).build());
+                .factions(reach.factions()).memory(reach.remembered(self, entities, sight)).build());
     }
 
-    /** The turn's own parts: since when, the service (how far it sees, and what), and the game's factions. */
-    private record Reach(double since, IntelligenceProperties.Service service, Map<String, Faction> factions) {
+    /** The turn's own parts: since when, the service (how far it sees, and what), the game's factions, the mob's memory. */
+    private record Reach(double since, IntelligenceProperties.Service service, Map<String, Faction> factions,
+            Memory memory) {
 
         /** Whether the service is sent {@code entity} at all, in range or not: an overlapping one only if it asks. */
         boolean sends(Entity entity) {
             return service.overlapping() || !entity.overlap();
+        }
+
+        /** What {@code self} remembers once it has looked round: the creatures it is hostile to among {@code entities}. */
+        Memory remembered(Entity self, List<Entity> entities, Sight sight) {
+            List<Entity> seen = entities.stream().filter(entity -> entity instanceof Creature && entity.damageable()
+                    && Factions.hostile(factions, self, entity)).toList();
+            return sight.remembered(memory, seen, since);
         }
     }
 

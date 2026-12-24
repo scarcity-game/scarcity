@@ -5,6 +5,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.pessimisticit.scarcity.world.TestSupport;
 import com.pessimisticit.scarcity.world.WorldTest;
 import com.pessimisticit.scarcity.world.db.AreaRepository;
+import com.pessimisticit.scarcity.world.model.Entity;
+import com.pessimisticit.scarcity.world.model.LastSeen;
+import com.pessimisticit.scarcity.world.model.Memory;
+import com.pessimisticit.scarcity.world.model.Position;
+import com.pessimisticit.scarcity.world.model.WorldJson;
 import com.pessimisticit.scarcity.world.play.AreaAdvance;
 import com.pessimisticit.scarcity.world.seed.WorldIds;
 import com.sun.net.httpserver.HttpExchange;
@@ -121,6 +126,25 @@ class TurnDispatchTest extends WorldTest {
         // An intelligence service plays creatures, not characters: nobody acted in the game (#503).
         assertThat(jdbc.queryForList("SELECT last_intent_at FROM area_log_head WHERE area_id = ?", Object.class,
                 WorldIds.AREA)).containsOnlyNulls();
+    }
+
+    @Test
+    void whatTheMobRemembersIsSentAndSavedWithTheAdvance() throws Exception {
+        // One foe last seen where the orbiter is, so it sees that place is empty; another far out of sight.
+        Position here = ((Entity) resource(WorldIds.ORBITER)).position();
+        LastSeen gone = new LastSeen("entity:00000000-0000-4000-8000-0000000000f1", here, 0.0);
+        LastSeen far = new LastSeen("entity:00000000-0000-4000-8000-0000000000f2", new Position(500.0, 500.0), 0.0);
+        jdbc.update("INSERT INTO mob_memory (entity, memory) VALUES (?, ?::jsonb)", WorldIds.ORBITER,
+                WorldJson.toJson(new Memory(List.of(gone, far))));
+        answers(List.of(new Answer(200, WAIT)));
+        offerTheOrbitersTurn();
+
+        await(() -> intents() == 1);
+        Memory sent = WorldJson.fromJson(ASKED.peek().path("memory").toString(), Memory.class);
+        assertThat(sent.lastSeen()).containsExactly(far);
+        String saved = jdbc.queryForObject("SELECT memory::text FROM mob_memory WHERE entity = ?", String.class,
+                WorldIds.ORBITER);
+        assertThat(WorldJson.fromJson(saved, Memory.class).lastSeen()).containsExactly(far);
     }
 
     @Test

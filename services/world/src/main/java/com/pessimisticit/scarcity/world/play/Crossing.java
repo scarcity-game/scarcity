@@ -3,7 +3,9 @@ package com.pessimisticit.scarcity.world.play;
 import com.pessimisticit.scarcity.observability.Spans;
 import com.pessimisticit.scarcity.resourcemodel.ResourceStore;
 import com.pessimisticit.scarcity.world.db.AreaHead;
+import com.pessimisticit.scarcity.world.db.AreaMemories;
 import com.pessimisticit.scarcity.world.db.AreaRepository;
+import com.pessimisticit.scarcity.world.db.MobMemories;
 import com.pessimisticit.scarcity.world.engine.AdvanceResult;
 import com.pessimisticit.scarcity.world.engine.AreaSnapshot;
 import com.pessimisticit.scarcity.world.levels.LevelMaker;
@@ -35,17 +37,19 @@ class Crossing {
     private final ResourceStore resourceStore;
     private final AreaLocks areaLocks;
     private final AreaRepository areaRepository;
+    private final MobMemories mobMemories;
     private final Engines engines;
     private final RandomGenerator rng;
     private final LevelMaker levelMaker;
     private final Spans spans;
 
-    Crossing(ResourceStore resourceStore, AreaLocks areaLocks, AreaRepository areaRepository, Engines engines,
-            RandomGenerator rng, LevelMaker levelMaker, Spans spans) {
+    Crossing(ResourceStore resourceStore, AreaLocks areaLocks, AreaRepository areaRepository,
+            MobMemories mobMemories, Engines engines, RandomGenerator rng, LevelMaker levelMaker, Spans spans) {
         this.spans = spans;
         this.resourceStore = resourceStore;
         this.areaLocks = areaLocks;
         this.areaRepository = areaRepository;
+        this.mobMemories = mobMemories;
         this.engines = engines;
         this.rng = rng;
         this.levelMaker = levelMaker;
@@ -118,10 +122,14 @@ class Crossing {
      */
     private long warmUp(String areaId, AreaHead head, double gameTime) {
         AreaSnapshot snapshot = spans.in("world.area.load", () -> areaRepository.load(areaId));
+        AreaMemories areaMemories = mobMemories.load(areaId);
         Optional<AdvanceResult> result = spans.in("world.engine.warm-up",
-                () -> engines.warmUp(snapshot, gameTime, head.nextSeq()));
+                () -> engines.warmUp(snapshot, gameTime, head.nextSeq(), areaMemories));
         result.ifPresent(advanceResult -> spans.in("world.area.commit",
-                () -> areaRepository.commit(head, snapshot, advanceResult, null, false)));
+                () -> {
+                    areaRepository.commit(head, snapshot, advanceResult, null, false);
+                    mobMemories.save(areaMemories);
+                }));
         return result.map(AdvanceResult::lastSeq).orElse(head.lastSeq());
     }
 }

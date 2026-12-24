@@ -1,7 +1,10 @@
 package com.pessimisticit.scarcity.world.intelligence;
 
 import com.pessimisticit.scarcity.observability.Spans;
+import com.pessimisticit.scarcity.world.db.AreaMemories;
+import com.pessimisticit.scarcity.world.engine.AreaSnapshot;
 import com.pessimisticit.scarcity.world.engine.Decider;
+import com.pessimisticit.scarcity.world.engine.Intent;
 import com.pessimisticit.scarcity.world.model.Controller;
 import com.pessimisticit.scarcity.world.model.Turn;
 import com.pessimisticit.scarcity.world.model.TurnAnswer;
@@ -46,8 +49,25 @@ public class IntelligenceDecider {
         this.failedAt = new ConcurrentHashMap<>();
     }
 
-    /** A decider for one advance starting now; {@link Decider#NONE} when no service is registered. */
-    public Decider forAdvance() {
+    /**
+     * What the mob of an intelligence service's {@code intent} remembers once it has looked round, into
+     * {@code areaMemories}: its turn was asked for before this advance, from the same committed area.
+     */
+    public void observe(AreaSnapshot snapshot, Intent intent, AreaMemories areaMemories) {
+        Turn up = snapshot.area().activeEntity();
+        if (up != null && up.entity().equals(intent.entity())
+                && intent.controller() instanceof Controller.Service caller
+                && intelligenceProperties.registered(caller.principal())) {
+            TurnContexts.of(snapshot, up.entity(), up.since(), intelligenceProperties.services().get(caller.principal()),
+                    areaMemories.of(up.entity())).ifPresent(request -> areaMemories.put(up.entity(), request.memory()));
+        }
+    }
+
+    /**
+     * A decider for one advance starting now, which reads the mobs' memories from {@code areaMemories} and changes them
+     * there; {@link Decider#NONE} when no service is registered.
+     */
+    public Decider forAdvance(AreaMemories areaMemories) {
         if (intelligenceProperties.services().isEmpty()) {
             return Decider.NONE;
         }
@@ -60,19 +80,21 @@ public class IntelligenceDecider {
 
             @Override
             public Optional<Decision> decide(AreaView areaView, Turn turn) {
-                return IntelligenceDecider.this.decide(areaView, turn, deadline);
+                return IntelligenceDecider.this.decide(areaView, turn, deadline, areaMemories);
             }
         };
     }
 
     /** One turn, in a {@code world.intelligence.turn} span (#592). */
-    private Optional<Decider.Decision> decide(AreaView areaView, Turn turn, Instant deadline) {
+    private Optional<Decider.Decision> decide(AreaView areaView, Turn turn, Instant deadline,
+            AreaMemories areaMemories) {
         String principal = ((Controller.Service) turn.controller()).principal();
         return spans.in("world.intelligence.turn", Map.of("scarcity.principal", principal, "scarcity.entity",
-                turn.entity()), () -> decide(areaView, turn, deadline, principal));
+                turn.entity()), () -> decide(areaView, turn, principal, deadline, areaMemories));
     }
 
-    private Optional<Decider.Decision> decide(AreaView areaView, Turn turn, Instant deadline, String principal) {
+    private Optional<Decider.Decision> decide(AreaView areaView, Turn turn, String principal, Instant deadline,
+            AreaMemories areaMemories) {
         Instant now = clock.instant();
         Instant failed = failedAt.get(principal);
         if (now.isAfter(deadline) || failed != null && now.isBefore(failed.plus(intelligenceProperties.timeout()))) {
@@ -81,12 +103,13 @@ public class IntelligenceDecider {
         try {
             IntelligenceProperties.Service service = intelligenceProperties.services().get(principal);
             Optional<TurnRequest> request = spans.in("world.intelligence.context", () -> TurnContexts.of(areaView,
-                    turn.entity(), turn.since(), service));
+                    turn.entity(), turn.since(), service, areaMemories.of(turn.entity())));
             if (request.isEmpty()) {
                 return Optional.empty();
             }
             TurnAnswer answer = intelligenceClient.turn(principal, request.get());
             failedAt.remove(principal);
+            areaMemories.put(turn.entity(), request.get().memory());
             return Optional.of(new Decider.Decision(answer.actionSpec(), answer.reported()));
         } catch (RuntimeException e) {
             // The advance stops with the turn up; its commit writes the outbox row, retried from there.

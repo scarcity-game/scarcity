@@ -57,7 +57,7 @@ abstract class DbTest {
 
     @BeforeEach
     void empty() {
-        JDBC.execute("TRUNCATE resources, area_log, area_log_head");
+        JDBC.execute("TRUNCATE resources, mob_memory, area_log, area_log_head");
     }
 
     /** The areas the seeder said it generated, in order. */
