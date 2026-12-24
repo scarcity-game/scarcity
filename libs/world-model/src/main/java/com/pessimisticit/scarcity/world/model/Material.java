@@ -54,8 +54,8 @@ public record Material(
      * πr² for its radius).
      */
     public Entity make(Entity entity) {
-        double footprint = entity.polygon() != null
-                ? ConvexPolygon.area(entity.polygon())
+        double footprint = entity.radius() == null && entity.shape() instanceof Shape.Polygon polygon
+                ? polygon.area()
                 : Math.PI * Check.required(entity.radius(), "radius") * entity.radius();
         return entity.withMaterial(name).withMass(mass(footprint));
     }
