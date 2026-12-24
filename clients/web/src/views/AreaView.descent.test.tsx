@@ -181,17 +181,16 @@ describe('training', () => {
     return { button, row: button.closest('li')! };
   }
 
-  it('shows what the points would do, by aptitude, and spends them', async () => {
+  it('shows what a point would do, by aptitude, and spends one', async () => {
     const api = await openArea();
     fireEvent.click(screen.getByRole('button', { name: 'Skills (2)' }));
-    expect(skill('swords').row).toHaveTextContent('1 (×1.105)→2 (×1.201)');
-    fireEvent.change(screen.getByLabelText('Points to spend'), { target: { value: '2' } });
-    expect(skill('swords').row).toHaveTextContent('1 (×1.105)→3 (×1.288)');
-    expect(skill('toughness').row).toHaveTextContent('0 (×1)→2.4 (×1.236)');
+    expect(skill('swords').row).toHaveTextContent('1 (×1.105)+→2 (×1.201)');
+    expect(skill('toughness').row).toHaveTextContent('0 (×1)+→1.2 (×1.125)');
+    expect(screen.getByText('Points to spend: 2, no refunds.')).toBeInTheDocument();
     fireEvent.click(skill('toughness').button);
     expect(await posted(api)).toEqual({
       entity: PLAYER,
-      actionSpec: { type: 'train', params: { skill: 'toughness', points: 2 } },
+      actionSpec: { type: 'train', params: { skill: 'toughness', points: 1 } },
       ifVersion: 5,
     });
   });
@@ -206,6 +205,7 @@ describe('training', () => {
       }),
     );
     expect(await screen.findByText(/^No skill points to spend/)).toBeInTheDocument();
+    expect(screen.queryByText(/no refunds/)).toBeNull();
     expect(screen.getByRole('button', { name: 'Skills' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Train swords' })).toBeNull();
   });

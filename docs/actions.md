@@ -173,6 +173,10 @@ Keys in a resource's `state`:
 - **Duration** is decided by the action type from its params and the
   resource's state when the action starts, and is fixed from then on
   (`start`, `end`), except that an action ends early when it is interrupted (below).
+  It is positive, except for an **instant** action type (`train` is the only
+  one): that takes no game time, and its resource keeps its `since`, so its place in
+  the queue, and is up again at once. An instant action has to use something
+  up (skill points), or a controller could take it for ever.
 - **Effect timing** belongs to the action type and is copied to `timing`:
   - `start`: the state changes when the action starts. The action is
     committed; the rest of its duration is recovery.
@@ -236,7 +240,7 @@ Keys in a resource's `state`:
      everything they trigger, run depth first at once (`action-types.md`, "Effects").
   3. An action that ends and its successor (the behaviour's next pick) are
      one event. A start caused by an effect at time *t* has a positive
-     duration, so its end is a new event after *t*.
+     duration (unless it is instant), so its end is a new event after *t*.
   4. When the advance reaches the stop point, it still runs the remaining
      events at that same time, in this order, and then stops.
 
@@ -386,7 +390,7 @@ controls.
 
 - The intent runs one advance ("Game time"). The action starts at the area's
   `time`, under the same rules as any other start (type listed in `actions`,
-  params valid, duration positive and finite).
+  params valid, duration positive and finite, or 0 for an instant type).
 - `reported` is free-form JSON that the controller attaches to explain its
   choice (a service's random pick, say). It is logged verbatim on the
   `intent` entry and marked as reported: the server doesn't check it and it
