@@ -25,7 +25,7 @@ public record DungeonStart(Game game, Area area, Entity stairsUp, Entity stairsD
     static DungeonStart begin(Game game, Inhabitant traveller, Levels.Level level, RandomGenerator rng) {
         List<Inhabitant> mobs = level.mobs().stream().map(mob -> mob.withId(Ids.newId(ResourceKind.ENTITY, rng)))
                 .toList();
-        Area area = traveller.beginsWith(mobs).withId(Ids.newId(ResourceKind.AREA, rng));
+        Area area = traveller.beginsWith(level.area(), mobs).withId(Ids.newId(ResourceKind.AREA, rng));
         List<Entity> walls = level.walls().stream().map(wall -> wall.<Entity>withId(Ids.newId(ResourceKind.ENTITY, rng)))
                 .toList();
         return new DungeonStart(game, area, level.stairsUp(null, null).withId(Ids.newId(ResourceKind.ENTITY, rng)),

@@ -20,7 +20,7 @@ class TurnRequestTest {
         Entity mouse = Prototypes.get("mouse").withActions(List.of("step", "wait"))
                 .withPosition(new Position(0.5, 0.5)).withId(MOUSE);
         Entity wall = Materials.get("granite").wall(cell).withId(WALL);
-        TurnRequest request = new TurnRequest(AREA, MOUSE, 3, 12.0, 8.0, mouse, List.of(wall), List.of(cell), Map.of());
+        TurnRequest request = new TurnRequest(AREA, MOUSE, 3, 12.0, 8.0, mouse, List.of(wall), List.of(cell), Map.of(), 0.3);
 
         TurnRequest read = WorldJson.fromJson(WorldJson.toJson(request), TurnRequest.class);
 
@@ -36,10 +36,10 @@ class TurnRequestTest {
     void theGamesFactionsComeWithTheTurnAndAbsentIsNone() {
         Entity mouse = Prototypes.get("mouse").withPosition(new Position(0.5, 0.5)).withId(MOUSE);
         TurnRequest request = new TurnRequest(AREA, MOUSE, 3, 12.0, 8.0, mouse, List.of(), List.of(),
-                Factions.standard());
+                Factions.standard(), null);
         assertThat(WorldJson.fromJson(WorldJson.toJson(request), TurnRequest.class).factions())
                 .isEqualTo(Factions.standard());
-        String without = WorldJson.toJson(new TurnRequest(AREA, MOUSE, 3, 12.0, 8.0, mouse, List.of(), List.of(), null));
+        String without = WorldJson.toJson(new TurnRequest(AREA, MOUSE, 3, 12.0, 8.0, mouse, List.of(), List.of(), null, null));
         assertThat(without).doesNotContain("factions");
         assertThat(WorldJson.fromJson(without, TurnRequest.class).factions()).isEmpty();
     }
@@ -47,7 +47,7 @@ class TurnRequestTest {
     @Test
     void selfMustBeTheTurnsEntity() {
         Entity other = Prototypes.get("mouse").withId(WALL);
-        assertThatThrownBy(() -> new TurnRequest(AREA, MOUSE, 3, 12.0, 8.0, other, List.of(), List.of(), Map.of()))
+        assertThatThrownBy(() -> new TurnRequest(AREA, MOUSE, 3, 12.0, 8.0, other, List.of(), List.of(), Map.of(), null))
                 .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("self");
     }
 

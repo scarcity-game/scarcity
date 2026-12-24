@@ -7,6 +7,7 @@ import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.Resource;
 import com.pessimisticit.scarcity.world.model.Turn;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
@@ -32,12 +33,11 @@ public record Inhabitant(Creature creature, List<Item> items) {
         }
     }
 
-    /** Depth 0's area as a game begins, with it up and the {@code mobs} pending: all idle since 0, so in the order of their ids. */
-    Area beginsWith(List<Inhabitant> mobs) {
-        Area level = Levels.area(0);
-        return new Area(level.name(), level.time(), level.depth(),
-                new Turn(creature.id(), creature.controller(), 0.0),
-                mobs.stream().map(Inhabitant::creature).sorted(Comparator.comparing(Entity::id))
-                        .map(mob -> new Turn(mob.id(), mob.controller(), 0.0)).toList());
+    /** {@code area}, depth 0's, as a game begins, with it up and the {@code mobs} pending: all idle since 0, so in the order of their ids. */
+    Area beginsWith(Area area, List<Inhabitant> mobs) {
+        List<Turn> queue = new ArrayList<>(List.of(new Turn(creature.id(), creature.controller(), 0.0)));
+        mobs.stream().map(Inhabitant::creature).sorted(Comparator.comparing(Entity::id))
+                .forEach(mob -> queue.add(new Turn(mob.id(), mob.controller(), 0.0)));
+        return area.withQueue(queue);
     }
 }

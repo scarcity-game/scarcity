@@ -20,6 +20,7 @@ import java.util.Map;
  * @param cells the cells whose polygon comes within {@code range} of {@code self}'s position
  * @param factions the faction relations of the area's game ({@link Game#relations()}); absent reads as
  *     none, every faction neutral
+ * @param passage the area's {@link Area#passage}, which a body wider than it plans its way by; null when it has none
  */
 public record TurnRequest(
         @JsonProperty(required = true) String area,
@@ -30,7 +31,8 @@ public record TurnRequest(
         @JsonProperty(required = true) Entity self,
         @JsonProperty(required = true) List<Entity> entities,
         @JsonProperty(required = true) List<Cell> cells,
-        @JsonInclude(JsonInclude.Include.NON_EMPTY) Map<String, Faction> factions) {
+        @JsonInclude(JsonInclude.Include.NON_EMPTY) Map<String, Faction> factions,
+        @JsonInclude(JsonInclude.Include.NON_NULL) Double passage) {
 
     public TurnRequest {
         Check.text(area, "area");

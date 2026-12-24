@@ -18,6 +18,21 @@ idle), interest management and fog of war, deltas in patches, Redis Streams
 for fan-out, area leases across `world` instances, and services that control NPCs at different levels of intelligence through
 the same intents API.
 
+## 2026-12-23: mobs follow by the stairs, and a giant fits where it follows (#1505)
+- **What.** Mobs that think can `traverse`, and go after a player or npc they are hostile to that left by stairs near
+  them (`actions.md`, "Pursuit"). One too big for the area it gets to goes past walls as wide as that area's `passage`
+  (`resources.md`, "Too big for an area").
+- **Why the clamp** (the human's idea and choice): nothing gets stuck, and there is no state to interrupt. Squeezing
+  slower would put a body inside walls just the same, so it bought nothing against that; the wall check on blows (below)
+  is what makes the overlap harmless. Given up: a giant can't be escaped through a gap it doesn't fit.
+- **Why the area runs on.** It used to stop at the departure, so no mob ever had a turn in which to follow. It runs on
+  only while somebody is after the traveller, so an ordinary departure costs nothing.
+- **Why a trail on the stairs.** Intelligence services keep no state: a mob whose quarry is gone knows it only from
+  what the turn sends.
+- **Walls only.** Against creatures the whole body counts, so a giant still fills a corridor.
+- **Cost.** The area left can be up to 10 s ahead of the game, and returning at once jumps to its time. Rejected:
+  running both areas in step, which needs two areas locked for as long as the chase lasts.
+
 ## 2026-12-23: a wall between two creatures stops a blow (#1505)
 - **What.** `strike` and `bash` need the line between the two centres clear of walls and other fixed obstacles
   (`RayCast.wallBetween`), besides the reach edge to edge. Creatures on the line don't count, so a long weapon still

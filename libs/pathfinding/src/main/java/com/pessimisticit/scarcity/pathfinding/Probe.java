@@ -2,6 +2,7 @@ package com.pessimisticit.scarcity.pathfinding;
 
 import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.Entity;
+import com.pessimisticit.scarcity.world.model.Fixed;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
 import com.pessimisticit.scarcity.world.model.rules.Contacts;
@@ -50,9 +51,23 @@ final class Probe {
         };
     }
 
-    /** A probe against every entity of {@code view}. */
+    /**
+     * A probe against every entity of {@code view}. A mover wider than the area's {@code passage} keeps only that far
+     * from walls but its whole radius from creatures ({@link Contacts#radius}); the search knows one radius, so the
+     * mover is made that narrow and the creatures wider by the difference, which is the same.
+     */
     static Probe of(AreaView view, String moverId) {
-        return new Probe(view.areaId(), view.area(), view.entities(), moverId);
+        Entity mover = view.peek(moverId);
+        double narrowed = Contacts.wallRadius(view.area(), mover);
+        double excess = mover.radius() == null ? 0.0 : mover.radius() - narrowed;
+        if (excess <= 0.0) {
+            return new Probe(view.areaId(), view.area(), view.entities(), moverId);
+        }
+        Map<String, Entity> entities = new TreeMap<>(view.entities());
+        entities.replaceAll((id, entity) -> entity instanceof Fixed || entity.radius() == null ? entity
+                : entity.withRadius(entity.radius() + excess));
+        entities.put(moverId, mover.withRadius(narrowed));
+        return new Probe(view.areaId(), view.area().withPassage(null), entities, moverId);
     }
 
     /** A probe against the mover and {@code obstacles} only, in the same area. */

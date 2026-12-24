@@ -90,6 +90,19 @@ class TurnContextsTest {
     }
 
     @Test
+    void stairsAndTheAreasPassageAreAlwaysSent() {
+        Map<String, Entity> entities = new TreeMap<>();
+        snapshot.entities().forEach(entity -> entities.put(entity.id(), entity));
+        String stairs = "entity:00000000-0000-4000-8000-0000000000a6";
+        entities.put(stairs, stored(Prototypes.get("stairs-down").withPosition(new Position(0.55, 0.6)), stairs));
+        AreaView view = AreaView.of(AREA, snapshot.area().withPassage(0.4), entities, new TreeMap<>(snapshot.cells()));
+
+        TurnRequest request = TurnContexts.of(view, MOUSE, 3.0, service(0.2)).orElseThrow();
+        assertThat(request.entities()).extracting(Entity::id).containsExactlyInAnyOrder(NEAR, stairs);
+        assertThat(request.passage()).isEqualTo(0.4);
+    }
+
+    @Test
     void anEntityThatIsGoneHasNoTurn() {
         assertThat(TurnContexts.of(snapshot, "entity:00000000-0000-4000-8000-0000000000ff", 3.0, service(1.0))).isEmpty();
     }

@@ -288,6 +288,23 @@ area (`actions.md`, "Crossing areas"). Two keys say where:
 Both ends of a pair are linked when the level is made, each naming the other
 and its area. A pair is never relinked.
 
+A third key is the trail of whoever left by them last, which mobs may follow
+(`actions.md`, "Pursuit"):
+
+| key | meaning |
+|---|---|
+| `taken` | `{"entity", "side", "at"}`: the player or npc that left by these stairs last, its side ("Factions"; absent for none) and the area's time then. Gone once it is back in this area; absent when there is none. A mob leaves no trail |
+
+### Too big for an area
+A generated area's ways are made for the biggest creature it is made with, and at
+least for the diver (0.3 m). The area's `passage` is that radius in metres. A
+creature with a larger `radius` (a giant that followed someone by the stairs)
+goes past walls and other `fixed` entities as if its radius were `passage`, so it
+can go wherever the area's own creatures can (`Contacts.wallRadius`). Everything
+else takes its whole `radius`: contacts with creatures, reach, thrown items, and
+how it is drawn, so its body may overlap a wall. An area with no `passage` (the
+test room, one made before #1505) narrows nobody.
+
 ### Walls
 A **wall** is a `fixed` entity with `overlap: false`, made from the `wall`
 prototype and a material ("Materials", below), that names its **cell**

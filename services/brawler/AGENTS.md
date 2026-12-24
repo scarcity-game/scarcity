@@ -43,6 +43,8 @@ switch one off (0).
   - It steps toward the first waypoint, at most `Step.reach` and at most
     `brawler.step.max-distance`.
   - The way is planned again every turn.
+- Follow (`Trail`, #1505): with no quarry in range, and stairs near that someone it is hostile to left by less than
+  10 s ago (`Pursuit.trail`, `docs/actions.md`, "Pursuit"), it steps toward the stairs as it does toward a quarry.
 - Roam (`RoamChoice`, #477): with **no quarry in range** (the range is only 8 m and dens can be
   farther apart, so mobs would never meet), it steps toward a drawn point (`Roaming`, planned once per turn).
   - Up to 5 tries (`heading.n`, `distance.n` in the intent's `reported`); each is a heading `uniform(0, 2π)`
@@ -50,6 +52,7 @@ switch one off (0).
   - The first point with a `Pathfinder.path` to it wins; the step goes toward the path's first waypoint.
   - Stateless, so a random walk: the point is drawn again each turn. (A heading kept between turns would
     spread them faster; it needs state, see follow-ups.)
+- `traverse` (`TraverseChoice`): those stairs, once they are within `Traverse.REACH`.
 - `wait` (`WaitChoice`): with no quarry and nowhere to roam to (no speed, or no way to any of the 5 points),
   or a quarry out of reach with no way to it.
 
@@ -75,6 +78,8 @@ Metrics `brawler.intents{outcome}`, observation `brawler.turn`, and `brawler.pat
   - exactly one choice is feasible each turn
   - a quarry in reach is struck; one out of reach is chased; the last step stops in reach
   - a quarry in reach behind a wall is walked round to, then struck
+  - it goes to the stairs its quarry left by and takes them, but not after one it isn't hostile to, nor with a quarry here
+  - a giant goes through a gap as wide as the area's passage, and round it with none
   - it goes for the nearest
   - kin and sides its faction isn't hostile to are left alone (under the arena's relations and under the standard ones)
   - a neutral strikes back at a foe

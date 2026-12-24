@@ -16,16 +16,19 @@ import com.pessimisticit.scarcity.world.model.rules.Departure;
 import com.pessimisticit.scarcity.world.seed.Inhabitant;
 import com.pessimisticit.scarcity.world.seed.Levels;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.random.RandomGenerator;
 import org.springframework.stereotype.Component;
 
 /**
  * Carries an entity that left an area by stairs to the area it arrives in
  * (docs/actions.md, "Crossing areas"), in the advance's transaction: makes
- * the level on a first crossing, puts the entity's placeholder there, and
- * runs the new area up to game time. The arrival area is then published as
+ * the level on a first crossing, puts the entity's placeholder there, and, for
+ * a player or npc, runs the new area up to the time it left. A mob that followed one arrives
+ * when that area gets to the time the mob left, as far behind as it was. The arrival area is then published as
  * a reload, not as deltas (docs/resources.md, "Reload"): its resources are
  * new, or written outside an advance (the placeholder).
  */
@@ -52,20 +55,25 @@ class Crossing {
     }
 
     /**
-     * Carries every departure of {@code result}, an advance of {@code fromArea}.
-     *
-     * @return the area of the last departure, null if there were none
+     * Carries every departure of {@code result}, an advance of {@code fromArea}, and those of the warm-ups they set
+     * off; each area arrived in is published once, at the end.
      */
-    String carry(String fromArea, AdvanceResult result) {
-        String arrival = null;
-        for (Departure departure : result.departures()) {
-            arrival = carry(fromArea, result, departure);
-        }
-        return arrival;
+    void carry(String fromArea, AdvanceResult result) {
+        Set<String> arrivals = new LinkedHashSet<>();
+        carryAll(fromArea, result, arrivals);
+        arrivals.forEach(area -> areaRepository.publishReload(area, areaLocks.begin(area).lastSeq(), null));
     }
 
-    private String carry(String fromArea, AdvanceResult result, Departure departure) {
-        double gameTime = result.area().time();
+    private void carryAll(String fromArea, AdvanceResult result, Set<String> arrivals) {
+        for (Departure departure : result.departures()) {
+            arrivals.add(departure.toArea());
+            enter(fromArea, result, departure)
+                    .ifPresent(warmUp -> carryAll(departure.toArea(), warmUp, arrivals));
+        }
+    }
+
+    /** Puts the departed in the area it goes to; the warm-up's advance, empty when there was none or nothing happened. */
+    private Optional<AdvanceResult> enter(String fromArea, AdvanceResult result, Departure departure) {
         Levels.Level level = departure.made()
                 ? spans.in("world.crossing.make", () -> make(fromArea, result, departure)) : null;
         String toArea = departure.toArea();
@@ -73,7 +81,10 @@ class Crossing {
         AreaSnapshot snapshot = spans.in("world.area.load", () -> areaRepository.load(toArea));
         Entity stairs = snapshot.entities().stream().filter(entity -> entity.id().equals(departure.toStairs())).findFirst()
                 .orElseThrow(() -> new IllegalStateException(toArea + " has no stairs " + departure.toStairs()));
-        double duration = Arrive.warmUp(snapshot.area().time(), gameTime);
+        boolean leads = departure.entity().occupies();
+        // An area whose mobs went after someone may be ahead of the time the traveller left the other at.
+        double arrives = Math.max(departure.time(), snapshot.area().time() + Arrive.SOONEST);
+        double duration = leads ? Arrive.warmUp(snapshot.area().time(), arrives) : arrives - snapshot.area().time();
         Entity placeholder = Arrive.placeholder(departure.entity(), departure.items(), stairs.position(),
                 duration);
         resourceStore.create(placeholder.withId(Ids.newId(ResourceKind.ENTITY, rng)), toArea);
@@ -81,9 +92,7 @@ class Crossing {
             // The made level's log begins with how it was made, the placeholder already in it.
             levelMaker.begin(toArea, level);
         }
-        long logSeq = warmUp(toArea, areaLocks.begin(toArea), gameTime);
-        areaRepository.publishReload(toArea, logSeq, null);
-        return toArea;
+        return leads ? warmUp(toArea, areaLocks.begin(toArea), arrives) : Optional.empty();
     }
 
     /**
@@ -111,17 +120,15 @@ class Crossing {
     }
 
     /**
-     * Runs the area from its placeholder's start to game time; the placeholder's arrival is its end.
+     * Runs the area from its placeholder's start to {@code gameTime}; the placeholder's arrival is its end.
      * Its batch isn't published: the crossing publishes a reload.
-     *
-     * @return the area's log head afterwards
      */
-    private long warmUp(String areaId, AreaHead head, double gameTime) {
+    private Optional<AdvanceResult> warmUp(String areaId, AreaHead head, double gameTime) {
         AreaSnapshot snapshot = spans.in("world.area.load", () -> areaRepository.load(areaId));
         Optional<AdvanceResult> result = spans.in("world.engine.warm-up",
                 () -> engines.warmUp(snapshot, gameTime, head.nextSeq()));
         result.ifPresent(advanceResult -> spans.in("world.area.commit",
                 () -> areaRepository.commit(head, snapshot, advanceResult, null, false)));
-        return result.map(AdvanceResult::lastSeq).orElse(head.lastSeq());
+        return result;
     }
 }
