@@ -148,8 +148,12 @@ class TurnContextsTest {
         // It has gone out of range, and the goblin round a corner: the place is remembered as it was.
         Entity below = stored(Prototypes.get("goblin").withPosition(new Position(0.5, 14.5)), goblin);
         assertThat(TurnContexts.of(with(below), goblin, 9.0, service(8.0), remembering(goblin, seen)).orElseThrow().memory()).isEqualTo(seen);
-        // It sees the place, and the dog isn't there.
+        // It sees the place from where it was, and the dog isn't there: it still means to look.
         assertThat(TurnContexts.of(with(self), goblin, 9.0, service(8.0), remembering(goblin, seen)).orElseThrow().memory())
+                .isEqualTo(seen);
+        // It has been there.
+        Entity there = stored(Prototypes.get("goblin").withPosition(new Position(3.0, 5.5)), goblin);
+        assertThat(TurnContexts.of(with(there), goblin, 9.0, service(8.0), remembering(goblin, seen)).orElseThrow().memory())
                 .isEqualTo(Memory.NONE);
     }
 

@@ -367,7 +367,8 @@ with the context it needs, and the response carries the chosen intent
   - world writes it, from line of sight, on each of the mob's turns: those it
     perceives now are in it too, with `time` the turn's `since`.
   - One out of sight stays where it was last seen. It is forgotten once the mob
-    sees that place without it. A mob isn't told that one died or left: it
+    has been there, within 1 m of its edge (`Sight.ARRIVED`), without finding it. Seeing the
+    place empty from afar isn't enough. A mob isn't told that one died or left: it
     finds out by looking.
   - It is saved in the transaction that commits the action, in `mob_memory`,
     apart from the resources: no read, subscription or log shows it to a player.

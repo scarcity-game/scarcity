@@ -37,10 +37,15 @@ class MemoryTest {
     }
 
     @Test
-    void oneOutOfSightStaysWhereItWasUntilThatPlaceIsSeenEmpty() {
+    void oneOutOfSightStaysWhereItWasUntilThatPlaceHasBeenSearched() {
         Memory memory = seen(1.0, goblin(1, THERE));
-        assertThat(sight(WALL).remembered(memory, List.of(), 5.0)).isEqualTo(memory);
-        assertThat(sight().remembered(memory, List.of(), 5.0)).isEqualTo(Memory.NONE);
+        assertThat(sight().remembered(memory, List.of(), 5.0)).as("seen empty, from 4 m away").isEqualTo(memory);
+        Entity beside = goblin(99, new Position(THERE.x() - 1.2, 0.0));
+        assertThat(new Sight(beside, 8.0, List.of()).remembered(memory, List.of(), 5.0)).as("it went there")
+                .isEqualTo(Memory.NONE);
+        assertThat(new Sight(beside, 8.0, List.of(new Shape.Polygon(List.of(new Position(3.2, -5.0),
+                new Position(3.4, -5.0), new Position(3.4, 5.0), new Position(3.2, 5.0))))).remembered(memory, List.of(), 5.0))
+                .as("a wall is between").isEqualTo(memory);
     }
 
     @Test
