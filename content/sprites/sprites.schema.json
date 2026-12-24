@@ -109,9 +109,9 @@
     },
     "floors": {
       "type": "object",
-      "description": "Every `floorColor` of the game (docs/resources.md, \"Floors\") to its colour.",
+      "description": "Every `floor` of the game (docs/areas.md, \"Floors\") to the pattern it is drawn with.",
       "propertyNames": { "pattern": "^[a-z][a-z-]*$" },
-      "additionalProperties": { "$ref": "#/definitions/colour" }
+      "additionalProperties": { "type": "string" }
     },
     "materials": {
       "type": "object",

@@ -84,7 +84,7 @@ view. Contracts: `docs/resources.md`, `docs/websocket.md`, `docs/actions.md`.
 - A wall is drawn with its own polygon, or that of the cell it names. A wall whose
   cell isn't loaded isn't drawn, never a disc. Cells are never marks.
 - **Fog of war:** a cell or entity with `remembered: true` is out of sight, shown as
-  last seen (`isRemembered`). Draw it dimmed, remembered floor grey, and never act
+  last seen (`isRemembered`). Draw it dimmed, and never act
   on it: no target, pick-up, move arrow or Follow. Remembered walls still block a
   strike.
 - **The server decides.** Controls offer only what the entity's `actions` hold

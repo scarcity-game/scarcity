@@ -547,6 +547,6 @@ export const fogEntities = [
 ];
 export const fogCells = fogView.cells;
 export const fog = {
-  ...arenaArea(FOG, 'Level 4', fogEntities, turn({ id: FOG_PLAYER, controller: playerState.controller })), floorColor: 'clay',
+  ...arenaArea(FOG, 'Level 4', fogEntities, turn({ id: FOG_PLAYER, controller: playerState.controller })), floor: 'clay',
   children: [...fogEntities.map((each) => each.id), ...fogCells.map((each) => each.id)],
 };

@@ -159,8 +159,8 @@ interface RoomSvgProps extends RoomEvents {
   entities: Resource[];
   /** The area's cells by id: a wall is drawn with its cell's polygon, the floor with the floor cells. */
   cells?: Cells;
-  /** The area's `floorColor`. */
-  floorColor?: unknown;
+  /** The area's `floor`: what it is made of. */
+  floor?: unknown;
   /** The game's pattern per wall material (`Game.materialPatterns`); absent: the manifest's defaults. */
   materialPatterns?: MaterialPatterns;
   /** The entity a log entry under the pointer is about; drawn with a ring. */
@@ -245,7 +245,8 @@ function RoomLayers(allProps: RoomSvgProps & { scope: string; cellsShown: boolea
       <PatternDefs {...props} />
       <FloorCells
         cells={props.cells}
-        floorColor={props.floorColor}
+        floor={props.floor}
+        scope={props.scope}
         outlined={cellsShown}
         selectedId={props.selectedId}
         onSelect={props.onSelect}

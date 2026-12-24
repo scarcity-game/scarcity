@@ -58,7 +58,7 @@ controllers of different intelligence, all through the same intents API.
   crosses the character's sight within one is shown where it was seen.
 - **A place seen empty is forgotten at once,** unlike a mob's memory: a mob must
   go on looking for its quarry, a player is shown the place as it is.
-- **Floors have a colour, none of them grey:** otherwise unseen, remembered and
+- **Floors have a texture, none of them grey:** otherwise unseen, remembered and
   seen floor look alike.
 
 ## Combat and characters

@@ -118,7 +118,7 @@ export interface Stains {
 export interface SpriteManifest {
   grid: number;
   patterns: Record<string, WallPattern>;
-  /** An area's `floorColor` to its colour (docs/areas.md, "Floors"). */
+  /** An area's `floor` to its pattern (docs/areas.md, "Floors"). */
   floors: Record<string, string>;
   /** A wall `material` to the pattern it is drawn with when its game maps it to none. */
   materials: Record<string, string>;

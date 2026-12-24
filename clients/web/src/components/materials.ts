@@ -51,8 +51,8 @@ export function fillOf(look: MaterialLook, scope: string): string {
   return look.pattern ? `url(#${patternId(scope, look.pattern)})` : look.color;
 }
 
-/** The colour of an area's floor (`Area.floorColor`); `umber` when it has none or one the manifest doesn't know. */
-export function floorColorOf(floorColor: unknown, sprites: SpriteManifest = manifest): string {
-  const color = own(sprites.floors, typeof floorColor === 'string' ? floorColor : 'umber');
-  return typeof color === 'string' ? color : sprites.floors.umber!;
+/** The pattern of an area's `floor`; that of `dirt` when it has none or one the manifest doesn't know. */
+export function floorPatternOf(floor: unknown, sprites: SpriteManifest = manifest): string {
+  const pattern = typeof floor === 'string' ? own(sprites.floors, floor) : undefined;
+  return patternNamed(sprites, pattern) ?? sprites.floors.dirt!;
 }

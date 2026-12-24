@@ -15,7 +15,7 @@ import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.Controller;
 import com.pessimisticit.scarcity.world.model.Draws;
 import com.pessimisticit.scarcity.world.model.Entity;
-import com.pessimisticit.scarcity.world.model.FloorColor;
+import com.pessimisticit.scarcity.world.model.Floor;
 import com.pessimisticit.scarcity.world.model.Material;
 import com.pessimisticit.scarcity.world.model.Materials;
 import com.pessimisticit.scarcity.world.model.Position;
@@ -188,13 +188,13 @@ public final class Levels {
      * {@code cells} (with their ids; the walls keep their own polygons until the client draws cells, #354), the
      * stairs up (at {@code up}, where a traveller arrives, leading nowhere yet) and down, its mobs (without ids),
      * and how it was made: the {@code tessellation} and {@code generator}, each {@code {type,
-     * params}} (docs/log.md, {@code snapshot}), and the {@code floorColor}.
+     * params}} (docs/log.md, {@code snapshot}), and the {@code floor}.
      */
     public record Level(int depth, double width, double height, double cellSide, double passage, Material material,
             List<Entity> walls, List<Cell> cells, Position up, Entity upStairs,
             Entity downStairs, List<Inhabitant> mobs,
             Map<String, Object> tessellation, Map<String, Object> generator, Map<String, Object> outline,
-            FloorColor floorColor) {
+            Floor floor) {
 
         public Level {
             walls = List.copyOf(walls);
@@ -204,7 +204,7 @@ public final class Levels {
 
         /** The area, at time 0, with no one to act. */
         public Area area() {
-            return Levels.area(depth).withPassage(passage).withFloorColor(floorColor);
+            return Levels.area(depth).withPassage(passage).withFloor(floor);
         }
 
         /**
@@ -226,7 +226,7 @@ public final class Levels {
      * made and its wall material ({@link MaterialDraws#wall}), its width and height, the species of its mobs
      * ({@link Population#draw}), its cell side for the biggest of them ({@link LevelShape}), its outline and openness, a
      * Voronoi level's relaxation rounds, then the layout, the stairs' masses, and each mob made and placed
-     * ({@link Population#settle}), and last its floor's colour. The main dungeon's mobs, at full size.
+     * ({@link Population#settle}), and last its floor. The main dungeon's mobs, at full size.
      */
     public static Level make(int depth, RandomGenerator rng) {
         return make(depth, rng, LevelShape.Ranges.FULL, SpawnTable.of(SpawnTable.DUNGEON));
@@ -259,7 +259,7 @@ public final class Levels {
                 typed(tessellation.type(), tessellation.params(shape.width(), shape.height(), shape.cellSide())),
                 typed(generator.type(), generator.params(passerRadius + WorldGen.MARGIN)),
                 typed(outline.type(), outline.params()),
-                FloorColor.values()[chance.index(FloorColor.values().length)]);
+                Floor.values()[chance.index(Floor.values().length)]);
     }
 
     /** {@code entity} with its mass varied around its prototype's. */

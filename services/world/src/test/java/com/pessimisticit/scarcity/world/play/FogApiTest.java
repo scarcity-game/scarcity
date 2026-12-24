@@ -88,7 +88,7 @@ class FogApiTest extends WorldTest {
         Map<String, JsonNode> held = load(areaId);
         assertThat(held).containsKey(player);
         assertThat(held).as("the character's gear too").containsKeys(resource(player).children().toArray(String[]::new));
-        assertThat(held.get(areaId).path("floorColor").asString()).as("the view keeps the area's look").isNotEmpty();
+        assertThat(held.get(areaId).path("floor").asString()).as("the view keeps the area's look").isNotEmpty();
         assertThat(versionsOf(held)).isEqualTo(versions(areaId));
         assertThat(held.keySet()).isSubsetOf(store.versions(areaId).keySet()).hasSizeLessThan(store.versions(areaId).size() / 2);
         List<String> hidden = children(areaId).stream().map(Entity::id).filter(id -> !held.containsKey(id)).toList();

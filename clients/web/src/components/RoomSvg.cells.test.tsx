@@ -66,14 +66,15 @@ describe('RoomSvg floor', () => {
   });
   const floor = new Map([...cells, [remembered.id, remembered]]);
 
-  it("is filled with the area's colour, and marked where it is only remembered", () => {
-    const { container } = render(<RoomSvg entities={[wall]} cells={floor} floorColor="moss" />);
-    const group = container.querySelector<SVGGElement>('.floor-cells')!;
-    expect(group.style.getPropertyValue('--floor')).toBe('#66803f');
-    expect(container.querySelector('[data-cell-id="cell:f"]')).not.toHaveAttribute(
-      'data-remembered',
-    );
-    expect(container.querySelector('[data-cell-id="cell:m"]')).toHaveAttribute('data-remembered');
+  it("has the area's texture, and another where it is only remembered", () => {
+    const { container } = render(<RoomSvg entities={[wall]} cells={floor} floor="moss" />);
+    function tileOf(id: string) {
+      const cell = container.querySelector(`[data-cell-id="${id}"] .floor-cell-fill`)!;
+      return container.querySelector(cell.getAttribute('fill')!.slice('url('.length, -1))!;
+    }
+    expect(tileOf('cell:f').querySelector('use')).toHaveAttribute('href', '#pattern.floor-moss');
+    expect(tileOf('cell:m').querySelector('use')).toHaveAttribute('href', '#pattern.floor-moss');
+    expect(tileOf('cell:m')).not.toBe(tileOf('cell:f'));
   });
 
   it('tells which cell is hovered, and that it is left', () => {
