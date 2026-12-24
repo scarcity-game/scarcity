@@ -77,8 +77,9 @@ controllers of different intelligence, all through the same intents API.
   the rock goes, and so where the area doesn't. The cost is several times the
   walls.
 - **Cells are stored,** so digging, doors and collapses are changes to a few
-  cells that paths, clients and the log already follow. A wall takes its shape
-  from its cell, so the planner and the rules can't disagree.
+  cells that paths, clients and the log already follow. A wall that names its
+  cell takes its shape from it, so the planner and the rules can't disagree;
+  the levels made today still store each wall's own polygon.
 - **Paths are searched over cells.** Rejected: a visibility graph over wall
   corners (ran out of memory on a 205-wall level, stale on every change) and
   a grid laid over the area (loses narrow passages).
