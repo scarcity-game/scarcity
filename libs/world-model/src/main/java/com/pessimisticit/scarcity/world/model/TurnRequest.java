@@ -15,7 +15,7 @@ import java.util.Map;
  * @param since the game time the entity became idle
  * @param range how far the context reaches from {@code self}'s position, in metres
  * @param self the entity as world holds it
- * @param entities the other entities in range: those whose position is within {@code range}, and
+ * @param entities the other entities in range that {@code self} perceives ({@code rules.Sight}), and
  *     the walls of the cells in range, unresolved
  * @param cells the cells whose polygon comes within {@code range} of {@code self}'s position
  * @param factions the faction relations of the area's game ({@link Game#relations()}); absent reads as

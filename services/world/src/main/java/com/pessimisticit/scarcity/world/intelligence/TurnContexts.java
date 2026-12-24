@@ -5,8 +5,10 @@ import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Faction;
 import com.pessimisticit.scarcity.world.model.Position;
+import com.pessimisticit.scarcity.world.model.Shape;
 import com.pessimisticit.scarcity.world.model.TurnRequest;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
+import com.pessimisticit.scarcity.world.model.rules.Sight;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -14,11 +16,12 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.stream.Stream;
 
 /**
  * What an intelligence service is told of a turn (docs/actions.md, "Intelligence services"): the
- * entity, the cells whose polygon comes within range of it, the entities whose position is within
- * range, the walls of those cells, and the faction relations of the area's game. Entities others may
+ * entity, the cells whose polygon comes within range of it, the walls of those cells, the other
+ * entities in range that it perceives ({@link Sight}), and the faction relations of the area's game. Entities others may
  * stand on or over ({@code overlap}: blood, corpses, stairs, stashes, dens) are sent only to a service
  * registered with {@code overlapping} (#592): an area's marks pile up into hundreds, and no service
  * that plays fighters looks at them.
@@ -83,9 +86,10 @@ final class TurnContexts {
                 cellIds.add(cell.id());
             }
         }
+        Sight sight = new Sight(self, self.vision() == null ? range : Math.min(range, self.vision()), opaque(cells, all));
         List<Entity> entities = new ArrayList<>();
         for (Entity candidate : all) {
-            if (!candidate.id().equals(entity) && reach.sends(candidate) && inRange(candidate, at, range, cellIds)) {
+            if (!candidate.id().equals(entity) && reach.sends(candidate) && isSent(candidate, sight, reach, cellIds)) {
                 entities.add(candidate);
             }
         }
@@ -102,10 +106,26 @@ final class TurnContexts {
         }
     }
 
-    private static boolean inRange(Entity entity, Position at, double range, Set<String> cellIds) {
+    /** What can't be seen through: the wall cells in range, and the walls with no cell. */
+    private static List<Shape.Polygon> opaque(List<Cell> cells, Collection<Entity> all) {
+        Stream<List<Position>> ofCells = cells.stream().filter(cell -> cell.kind() == Cell.Kind.WALL).map(Cell::polygon);
+        Stream<List<Position>> bare = all.stream()
+                .filter(entity -> entity.cell() == null && entity.polygon() != null && !entity.overlap())
+                .map(Entity::polygon);
+        return Stream.concat(ofCells, bare).map(Shape.Polygon::new).toList();
+    }
+
+    /**
+     * A wall goes with its cell, or, with none, with its position: it hides what is behind it, never itself. Anything
+     * else is sent when the entity whose turn it is perceives it.
+     */
+    private static boolean isSent(Entity entity, Sight sight, Reach reach, Set<String> cellIds) {
         if (entity.cell() != null) {
             return cellIds.contains(entity.cell());
         }
-        return entity.position() != null && entity.position().distanceTo(at) <= range;
+        if (entity.polygon() != null) {
+            return entity.position().distanceTo(sight.viewer().position()) <= reach.service().range();
+        }
+        return entity.position() != null && sight.perceives(entity);
     }
 }

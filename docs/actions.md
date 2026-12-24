@@ -325,7 +325,7 @@ with the context it needs, and the response carries the chosen intent
     "area": "area:…", "entity": "entity:…", "version": 812, "since": 12.0,
     "range": 8.0,
     "self": { …the entity, as GET /api/world/resources/{id} returns it… },
-    "entities": [ …the other entities in range… ],
+    "entities": [ …the walls in range, and the other entities it perceives… ],
     "cells": [ …the cells in range… ],
     "factions": { "goblin": {"hostileTo": ["player"]}, "…": "…" }
   }
@@ -337,14 +337,26 @@ with the context it needs, and the response carries the chosen intent
 
   `version` and `since` are the turn's, as in the `turn` frame. Resources
   are in their full JSON, as the resource API returns them. A cell is in
-  range when its polygon comes within `range` of `self`'s position. An
-  entity is in range when its position is within `range` of `self`'s, or
-  when it is a wall whose cell is in range. Walls come unresolved, naming
+  range when its polygon comes within `range` of `self`'s position. A wall
+  is sent when its cell (or, with none, its position) is in range, any other entity when `self` perceives
+  it ("Line of sight", below). Walls come unresolved, naming
   their cell, as in the resource API. Items aren't sent: no intelligence
   plays an entity that holds any. Entities with `overlap: true` (blood,
   stains, corpses, bones, stairs, stashes, dens) are sent only to a service
   registered with `overlapping: true`: an area's marks pile up into hundreds
   within range, and parsing them was most of a turn's cost (#592).
+- **Line of sight** (#1551). `self` perceives an entity it sees or feels
+  (`Sight`, `libs/world-model`):
+  - It sees one whose position is within `range` and within its own `vision`,
+    when a straight line from its centre reaches the entity's centre, or either
+    side of it, without meeting a wall. Only walls hide things; creatures
+    and pillars don't.
+  - It feels one within 0.1 m of it, edge to edge, whatever is between:
+    a step into what touches it is refused, so its service has to know.
+
+  The cells and walls in range are sent whether it sees them or not. An
+  entity it no longer perceives is just absent, as a service keeps no state;
+  world will remember it for the mob (#1552).
 - **The turn response.** `200` with `{"actionSpec": …, "reported": …}`,
   the intent's body without `entity` and `ifVersion`. world applies it as
   an intent of the principal for the turn's entity, with `ifVersion` set to
