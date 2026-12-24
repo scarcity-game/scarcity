@@ -9,6 +9,7 @@ import com.pessimisticit.scarcity.world.model.Creature;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.EntityTemplate;
 import com.pessimisticit.scarcity.world.model.Faction;
+import com.pessimisticit.scarcity.world.model.Growth;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Progression;
 import java.util.HashMap;
@@ -121,15 +122,36 @@ class ExperienceTest {
     }
 
     @Test
-    void aLevelUpGivesSkillPointsAndRaisesMaxHpAndHpTogether() {
+    void aLevelUpGivesSkillPointsAndRaisesMaxHpKeepingTheShareOfHp() {
         Entity hurt = goblin(2.0).withHp(3.0).withMaxHp(10.0).withHpPerLevel(1.5).withSkillPoints(1);
         FakeContext ctx = context(Map.of(HIGH, hurt));
         LevelUp.INSTANCE.run(new LevelUp.Params(HIGH, 3), ctx);
         Entity after = ctx.peek(HIGH);
         assertThat(after.skillPoints()).isEqualTo(3);
         assertThat(after.maxHp()).isEqualTo(11.5);
-        assertThat(after.hp()).isEqualTo(4.5);
-        assertThat(ctx.result).isEqualTo(new LevelUp.Result(HIGH, 3, 3, 11.5, 4.5, 1.5, null, null));
+        assertThat(after.hp()).as("still 30%").isEqualTo(3.45);
+        assertThat(ctx.result).isEqualTo(new LevelUp.Result(HIGH, 3, 3, 11.5, 3.45, 1.5, null, null));
+    }
+
+    private static Entity sixOfTen() {
+        return goblin(2.0).withHp(6.0).withMaxHp(10.0);
+    }
+
+    @Test
+    void aRaisedMaxHpKeepsTheShareOfHp() {
+        Entity raised = new Growth(new Growth(sixOfTen()).withMaxHp(12.0)).withMaxHp(15.0);
+        assertThat(raised.maxHp()).isEqualTo(15.0);
+        assertThat(raised.hp()).isCloseTo(9.0, within(1e-9));
+        Entity whole = new Growth(sixOfTen().withHp(10.0)).withMaxHp(10.7);
+        assertThat(whole.hp()).as("whole stays whole").isEqualTo(whole.maxHp());
+    }
+
+    @Test
+    void aLoweredMaxHpOnlyCapsHp() {
+        assertThat(new Growth(sixOfTen()).withMaxHp(8.0).hp()).isEqualTo(6.0);
+        Entity capped = new Growth(sixOfTen()).withMaxHp(5.0);
+        assertThat(capped.hp()).isEqualTo(5.0);
+        assertThat(capped.maxHp()).isEqualTo(5.0);
     }
 
     @Test

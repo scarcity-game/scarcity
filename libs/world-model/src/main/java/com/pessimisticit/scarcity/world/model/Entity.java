@@ -205,7 +205,7 @@ public abstract class Entity extends Resource {
         return maxHp;
     }
 
-    /** The hp each level up adds to {@code maxHp} and {@code hp}; null: {@link Progression#HP_PER_LEVEL_FRACTION} of its max hp. */
+    /** The hp each level up adds to {@code maxHp}; null: {@link Progression#HP_PER_LEVEL_FRACTION} of its max hp. */
     public Double hpPerLevel() {
         return hpPerLevel;
     }

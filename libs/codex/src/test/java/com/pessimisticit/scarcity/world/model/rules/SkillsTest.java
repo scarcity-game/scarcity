@@ -108,13 +108,13 @@ class SkillsTest {
     }
 
     @Test
-    void raisingToughnessScalesMaxHpByItsFactorAndHealsWhatItAdds() {
+    void raisingToughnessScalesMaxHpByItsFactorAndKeepsTheShareOfHp() {
         FakeContext ctx = ctx(ordered("toughness", 0.0));
         ctx.update(GOBLIN, goblin -> goblin.withHp(4.0).withMaxHp(10.0));
         RaiseSkill.INSTANCE.run(new RaiseSkill.Params(GOBLIN, "toughness", 2), ctx);
         double maxHp = 10.0 * (1 + Math.log1p(2.0 / Progression.TOUGHNESS_K));
         assertThat(ctx.peek(GOBLIN).maxHp()).isCloseTo(maxHp, within(1e-9));
-        assertThat(ctx.peek(GOBLIN).hp()).as("hurt by 6 before, still").isCloseTo(maxHp - 6.0, within(1e-9));
+        assertThat(ctx.peek(GOBLIN).hp()).as("still 40%").isCloseTo(0.4 * maxHp, within(1e-9));
         assertThat(ctx.peek(GOBLIN).skill("toughness")).isEqualTo(2.0);
     }
 

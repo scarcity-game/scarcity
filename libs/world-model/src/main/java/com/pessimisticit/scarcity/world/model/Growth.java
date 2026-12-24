@@ -18,7 +18,8 @@ public record Growth(Entity entity) {
     /**
      * The entity one character level on ({@code level-up}; its {@code level} is experience's to set): +
      * {@link Progression#SKILL_POINTS_PER_LEVEL} skill points; a creature's {@code attributeGains} added to its
-     * attributes; and, if it has hp, {@link #hpGained} added to both {@code maxHp} (absent: its hp) and {@code hp}.
+     * attributes; and, if it has hp, {@link #maxHpGained} added to its {@code maxHp} (absent: its hp), {@code hp}
+     * keeping its share of it ({@link #withMaxHp}).
      */
     public Entity levelledUp() {
         int points = (entity.skillPoints() == null ? 0 : entity.skillPoints()) + Progression.SKILL_POINTS_PER_LEVEL;
@@ -31,8 +32,19 @@ public record Growth(Entity entity) {
             return with;
         }
         double base = entity.maxHp() == null ? entity.hp() : entity.maxHp();
-        double more = hpGained();
-        return with.withMaxHp(base + more).withHp(entity.hp() + more);
+        return new Growth(with).withMaxHp(base + maxHpGained());
+    }
+
+    /**
+     * The entity, which has hp, with its max hp changed (docs/resources.md, "Max hp"): raised, hp rises with it to stay
+     * the same share of it; lowered, hp only falls to the new max if it was above it. Every rule that changes max hp in
+     * play uses this; {@link Entity#withMaxHp} sets the key alone. No max hp counts as hp being it.
+     */
+    public Entity withMaxHp(double maxHp) {
+        double hp = entity.hp();
+        double before = entity.maxHp() == null ? hp : entity.maxHp();
+        double scaled = maxHp > before ? hp * maxHp / before : hp;
+        return entity.withMaxHp(maxHp).withHp(Math.min(scaled, maxHp));
     }
 
     /** What a level adds to its attributes: a creature's {@code attributeGains}; null for anything else. */
@@ -41,10 +53,10 @@ public record Growth(Entity entity) {
     }
 
     /**
-     * The hp a level adds: its {@code hpPerLevel} times its toughness factor, or by default
+     * The max hp a level adds: its {@code hpPerLevel} times its toughness factor, or by default
      * {@link Progression#HP_PER_LEVEL_FRACTION} of its max hp (absent: its hp), which has the factor already.
      */
-    public double hpGained() {
+    public double maxHpGained() {
         if (entity.hpPerLevel() != null) {
             return entity.hpPerLevel() * Progression.toughnessFactor(entity.skill(Progression.TOUGHNESS));
         }
@@ -75,8 +87,7 @@ public record Growth(Entity entity) {
     /**
      * The entity with its toughness now {@code level} and its max hp scaled to match ({@link
      * Progression#toughnessFactor}): from {@code factor(old) × untoughened} to {@code factor(level) × untoughened}, and
-     * hp up or down by the same amount, so a creature that toughens heals what it gained. One with no hp only has its
-     * skill set.
+     * hp keeping its share of it ({@link #withMaxHp}). One with no hp only has its skill set.
      */
     public Entity toughened(double level) {
         Map<String, Double> skills = new LinkedHashMap<>(entity.skills());
@@ -87,8 +98,7 @@ public record Growth(Entity entity) {
             return with;
         }
         double maxHp = entity.maxHp() == null ? entity.hp() : entity.maxHp();
-        double scaled = maxHp * Progression.toughnessFactor(level) / Progression.toughnessFactor(before);
-        return with.withMaxHp(scaled).withHp(entity.hp() + scaled - maxHp);
+        return new Growth(with).withMaxHp(maxHp * Progression.toughnessFactor(level) / Progression.toughnessFactor(before));
     }
 
     /**

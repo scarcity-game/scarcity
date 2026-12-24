@@ -64,8 +64,8 @@ clients never make values up. Units are SI: lengths in **metres**, mass in
 | `polygon` | the entity is this convex polygon: 3 or more vertices `{x, y}` in **area coordinates** (metres, not relative to `position`), counter-clockwise, no two equal. Its `position` is the polygon's centroid, written by the server, for selection and the inspector only. Only fixed entities have one for now. A wall has none of its own: its shape is its cell's `polygon` ("Walls", below) |
 | `overlap` | boolean: others can stand on or in it (stairs, a stash), so it is no obstacle to a step or a thrown line. Always written; absent reads as false |
 | `damageable` | boolean: damage affects its `hp`. Always written; absent reads as false |
-| `maxHp` | on a damageable entity, optional: the most `hp` it has when whole. A creature made from a species or a race has that hp times its toughness factor ("Skills"); one without it counts its current `hp` as the base at its first `level-up`. Raised by `hpPerLevel` at each new character level together with `hp`, and rescaled with `hp` when `toughness` rises |
-| `hpPerLevel` | optional, > 0: the hp each new character level adds to `maxHp` and `hp`, times the toughness factor. A species gives 10% of its hp (`Progression.HP_PER_LEVEL_FRACTION`), a character its race's; varied (`Draws.vary`, unlogged) when made; absent: 10% of its max hp |
+| `maxHp` | on a damageable entity, optional: the most `hp` it has when whole. A creature made from a species or a race has that hp times its toughness factor ("Skills"); one without it counts its current `hp` as the base at its first `level-up`. Raised by `hpPerLevel` at each new character level and rescaled when `toughness` rises; what that does to `hp` is "Max hp", below |
+| `hpPerLevel` | optional, > 0: the hp each new character level adds to `maxHp`, times the toughness factor. A species gives 10% of its hp (`Progression.HP_PER_LEVEL_FRACTION`), a character its race's; varied (`Draws.vary`, unlogged) when made; absent: 10% of its max hp |
 | `regeneration` | optional, > 0, on a creature: the share of its `maxHp` it regains each game second ("Regeneration"), from its race or species; absent: 0.002 (`Progression.REGENERATION`). Not varied |
 | `regenerationWhenStruck` | optional, 0 to 1, on a creature: the share of its regeneration a blow can't hold back, from its species; absent: 0.1 (`Progression.REGENERATION_WHEN_STRUCK`). Not varied |
 | `healing` | on a hurt creature, `{at, suppression}`: its `hp` is as of game time `at`, when the share `suppression` (0 to 1) of its regeneration was held back by the last blow. Absent when it is whole |
@@ -766,8 +766,12 @@ a fight (`action-types.md`, `melee-attack`, `line-attack`, `strike`). A mob's sp
 **Toughness** multiplies max hp by `1 + ln(1 + toughness / 9)` (`Progression.toughnessFactor`, `TOUGHNESS_K` 9):
 1.44 at 5, 1.69 at 9, no cap. A creature's `maxHp` is always its untoughened hp (its race's or species', plus each
 level's `hpPerLevel`) times that factor: a creature made with toughness (a species' or a background's) starts at it,
-each `level-up` adds `hpPerLevel` times it, and raising toughness rescales `maxHp` and raises `hp` by as much, so a
-creature that toughens heals what it gained (`action-types.md`, `raise-skill`).
+each `level-up` adds `hpPerLevel` times it, and raising toughness rescales `maxHp` (`action-types.md`, `raise-skill`).
+
+**Max hp.** Whatever changes a `maxHp` in play treats `hp` the same way (`Growth.withMaxHp`):
+- **Raised**, `hp` rises with it and stays the same share of it: at 6 of 10, a new max of 15 makes it 9.
+- **Lowered**, `hp` stays as it is, unless it is above the new max, which it then falls to: at 6 of 10, a new max of
+  8 leaves 6, and one of 5 leaves 5.
 
 ```json
 "skillPoints": 1, "skills": {"swords": 3.0, "dodging": 1.0}
