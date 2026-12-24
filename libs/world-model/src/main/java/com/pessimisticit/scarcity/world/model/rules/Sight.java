@@ -1,5 +1,6 @@
 package com.pessimisticit.scarcity.world.model.rules;
 
+import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.LastSeen;
 import com.pessimisticit.scarcity.world.model.Memory;
@@ -9,6 +10,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 /**
@@ -54,6 +56,35 @@ public record Sight(Entity viewer, double distance, List<Shape.Polygon> walls) {
     /** Whether it sees the point {@code place}. */
     public boolean sees(Position place) {
         return viewer.position().distanceTo(place) <= distance && clear(place);
+    }
+
+    /**
+     * Whether it perceives {@code cell}: a line from its centre reaches the cell's middle, a corner or the middle of an
+     * edge without crossing another wall, or the cell is close enough to feel. The faces of a wall are seen, not what
+     * is behind them.
+     */
+    public boolean perceives(Cell cell) {
+        double away = cell.distanceTo(viewer.position());
+        if (away - radius(viewer) <= FELT) {
+            return true;
+        }
+        if (away > distance) {
+            return false;
+        }
+        Sight past = new Sight(viewer, distance, walls.stream()
+                .filter(wall -> !wall.vertices().equals(cell.polygon())).toList());
+        List<Position> corners = cell.polygon();
+        Position middle = cell.position();
+        return past.sees(middle) || IntStream.range(0, corners.size()).anyMatch(corner -> {
+            Position from = inside(corners.get(corner), middle);
+            Position to = inside(corners.get((corner + 1) % corners.size()), middle);
+            return past.sees(from) || past.sees(new Position((from.x() + to.x()) / 2, (from.y() + to.y()) / 2));
+        });
+    }
+
+    /** {@code edge}, a point on a cell's outline, moved just inside it: on the line, it touches the cell's neighbours. */
+    private static Position inside(Position edge, Position middle) {
+        return new Position(middle.x() + SIDE * (edge.x() - middle.x()), middle.y() + SIDE * (edge.y() - middle.y()));
     }
 
     private boolean feels(Entity entity) {
