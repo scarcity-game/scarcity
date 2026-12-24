@@ -23,7 +23,7 @@ Each choice is a `@Component` implementing `Choice`, weighted in
   `strike`, so it never fights.
 - `step` (`StepChoice`): at most `microbe.step.distance`, or its `stepReach` if that is less (a toadstool's is 0.75 m).
   - **Drift**, for a species with `Species.drifts()` (oozes, fungi, the zombie) that senses prey (the nearest creature
-    it is hostile to, within its `vision`, walls or not): a heading drawn around the straight line to it (gaussian, sd
+    it is hostile to, within its `vision`, among those world tells it of: the ones in sight): a heading drawn around the straight line to it (gaussian, sd
     `microbe.step.drift-sd`), up to 5 tries for a clear one. It plans no way round walls; brawler does. With its
     prey in reach but behind a wall it wanders.
   - **Wander**, for every other species (insects, mice), and when drifting finds no clear step: a heading drawn

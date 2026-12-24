@@ -1,5 +1,6 @@
 package com.pessimisticit.scarcity.world.play;
 
+import com.pessimisticit.scarcity.world.db.AreaMemories;
 import com.pessimisticit.scarcity.world.engine.AdvanceResult;
 import com.pessimisticit.scarcity.world.engine.AreaSnapshot;
 import com.pessimisticit.scarcity.world.engine.Engine;
@@ -27,14 +28,18 @@ class Engines {
         this.intelligenceDecider = intelligenceDecider;
     }
 
-    /** {@link Engine#advance}, through every intelligence service's turn to the next player's or npc's. */
-    AdvanceResult advance(AreaSnapshot snapshot, Intent intent, long nextSeq) {
-        return Engine.advance(snapshot, intent, rng, nextSeq, catalogue, intelligenceDecider.forAdvance());
+    /**
+     * {@link Engine#advance}, through every intelligence service's turn to the next player's or npc's; what their mobs
+     * remember is read from {@code areaMemories} and changed there.
+     */
+    AdvanceResult advance(AreaSnapshot snapshot, Intent intent, long nextSeq, AreaMemories areaMemories) {
+        intelligenceDecider.observe(snapshot, intent, areaMemories);
+        return Engine.advance(snapshot, intent, rng, nextSeq, catalogue, intelligenceDecider.forAdvance(areaMemories));
     }
 
     /** {@link Engine#warmUp}, its mobs' turns decided inside it: the whole warm-up in one advance. */
-    Optional<AdvanceResult> warmUp(AreaSnapshot snapshot, double until, long nextSeq) {
-        return Engine.warmUp(snapshot, until, rng, nextSeq, catalogue, intelligenceDecider.forAdvance());
+    Optional<AdvanceResult> warmUp(AreaSnapshot snapshot, double until, long nextSeq, AreaMemories areaMemories) {
+        return Engine.warmUp(snapshot, until, rng, nextSeq, catalogue, intelligenceDecider.forAdvance(areaMemories));
     }
 
     /** {@link Engine#refresh}. */

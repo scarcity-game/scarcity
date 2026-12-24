@@ -1,0 +1,61 @@
+package com.pessimisticit.scarcity.world.model;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.pessimisticit.scarcity.world.model.rules.Sight;
+import java.util.List;
+import java.util.stream.IntStream;
+import org.junit.jupiter.api.Test;
+
+/** What a mob remembers of whom it saw (docs/actions.md, "Memory"). */
+class MemoryTest {
+
+    private static final Position THERE = new Position(4.0, 0.0);
+    private static final Position ELSEWHERE = new Position(0.0, 4.0);
+    /** Between the origin and {@link #THERE}. */
+    private static final Shape.Polygon WALL = new Shape.Polygon(List.of(new Position(2.0, -5.0), new Position(2.5, -5.0),
+            new Position(2.5, 5.0), new Position(2.0, 5.0)));
+
+    private static Entity goblin(int number, Position at) {
+        return Prototypes.get("goblin").withPosition(at)
+                .withId("entity:00000000-0000-4000-8000-0000000001" + String.format("%02d", number));
+    }
+
+    /** A mob at the origin that sees 8 m past {@code walls}. */
+    private static Sight sight(Shape.Polygon... walls) {
+        return new Sight(goblin(99, new Position(0.0, 0.0)), 8.0, List.of(walls));
+    }
+
+    private static Memory seen(double time, Entity... entities) {
+        return sight().remembered(Memory.NONE, List.of(entities), time);
+    }
+
+    @Test
+    void oneSeenAgainIsWhereItIsNow() {
+        Memory memory = sight().remembered(seen(1.0, goblin(1, THERE)), List.of(goblin(1, ELSEWHERE)), 2.0);
+        assertThat(memory.lastSeen()).containsExactly(new LastSeen(goblin(1, THERE).id(), ELSEWHERE, 2.0));
+    }
+
+    @Test
+    void oneOutOfSightStaysWhereItWasUntilThatPlaceIsSeenEmpty() {
+        Memory memory = seen(1.0, goblin(1, THERE));
+        assertThat(sight(WALL).remembered(memory, List.of(), 5.0)).isEqualTo(memory);
+        assertThat(sight().remembered(memory, List.of(), 5.0)).isEqualTo(Memory.NONE);
+    }
+
+    @Test
+    void theLatestSeenComeFirstAndTheOldestAreForgottenPastTheMost() {
+        Memory memory = Memory.NONE;
+        for (int i = 0; i < Memory.MAX_SEEN + 4; i++) {
+            memory = sight(WALL).remembered(memory, List.of(goblin(i, THERE)), i);
+        }
+        assertThat(memory.lastSeen()).extracting(LastSeen::time).containsExactlyElementsOf(
+                IntStream.range(0, Memory.MAX_SEEN).mapToObj(rank -> (double) (Memory.MAX_SEEN + 3 - rank)).toList());
+    }
+
+    @Test
+    void itReadsBackFromItsJson() {
+        Memory memory = seen(1.5, goblin(1, THERE));
+        assertThat(WorldJson.fromJson(WorldJson.toJson(memory), Memory.class)).isEqualTo(memory);
+    }
+}

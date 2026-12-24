@@ -1,0 +1,92 @@
+package com.pessimisticit.scarcity.world.model.rules;
+
+import com.pessimisticit.scarcity.world.model.Entity;
+import com.pessimisticit.scarcity.world.model.LastSeen;
+import com.pessimisticit.scarcity.world.model.Memory;
+import com.pessimisticit.scarcity.world.model.Position;
+import com.pessimisticit.scarcity.world.model.Shape;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+/**
+ * What {@code viewer} perceives (docs/actions.md, "Line of sight"): what it sees within {@code distance} metres past
+ * the {@code walls}, and what it feels, close enough to touch. Only walls hide things: creatures and other obstacles
+ * don't. Pure, no draws.
+ */
+public record Sight(Entity viewer, double distance, List<Shape.Polygon> walls) {
+
+    /**
+     * The gap, edge to edge, within which an entity is felt whatever is between. A step into something that touches the
+     * mover is refused, so its controller has to know of it.
+     */
+    public static final double FELT = 0.1;
+
+    /** How far out from its centre, as a share of its radius, the sides of an entity are looked at: just inside them. */
+    private static final double SIDE = 0.99;
+
+    public Sight {
+        walls = List.copyOf(walls);
+    }
+
+    /** Whether it perceives {@code entity}, which has a position. */
+    public boolean perceives(Entity entity) {
+        return feels(entity) || sees(entity);
+    }
+
+    /**
+     * What the viewer remembers after a look round at game time {@code time}, having remembered {@code before}: each of
+     * {@code foes}, those it perceives, is where it is now. Another stays where it was last seen, unless the viewer
+     * sees that place, so it isn't there any more: that one is forgotten. Past {@link Memory#MAX_SEEN}, the oldest are.
+     */
+    public Memory remembered(Memory before, List<Entity> foes, double time) {
+        Set<String> now = foes.stream().map(Entity::id).collect(Collectors.toSet());
+        Stream<LastSeen> seen = foes.stream().map(foe -> new LastSeen(foe.id(), foe.position(), time));
+        Stream<LastSeen> old = before.lastSeen().stream()
+                .filter(last -> !now.contains(last.entity()) && !sees(last.position()));
+        return new Memory(Stream.concat(seen, old)
+                .sorted(Comparator.comparingDouble(LastSeen::time).reversed().thenComparing(LastSeen::entity))
+                .limit(Memory.MAX_SEEN).toList());
+    }
+
+    /** Whether it sees the point {@code place}. */
+    public boolean sees(Position place) {
+        return viewer.position().distanceTo(place) <= distance && clear(place);
+    }
+
+    private boolean feels(Entity entity) {
+        return viewer.position().distanceTo(entity.position()) - radius(viewer) - radius(entity) <= FELT;
+    }
+
+    /** Whether a line from its centre reaches {@code entity}'s centre, or either of its sides as seen from there. */
+    private boolean sees(Entity entity) {
+        Position from = viewer.position();
+        Position centre = entity.position();
+        double away = from.distanceTo(centre);
+        if (away > distance) {
+            return false;
+        }
+        if (sees(centre)) {
+            return true;
+        }
+        double side = SIDE * radius(entity) / away;
+        double acrossX = -(centre.y() - from.y()) * side;
+        double acrossY = (centre.x() - from.x()) * side;
+        return side > 0.0 && (clear(new Position(centre.x() + acrossX, centre.y() + acrossY))
+                || clear(new Position(centre.x() - acrossX, centre.y() - acrossY)));
+    }
+
+    /** Whether no wall is met before {@code to}. */
+    private boolean clear(Position to) {
+        Position from = viewer.position();
+        double dx = to.x() - from.x();
+        double dy = to.y() - from.y();
+        return walls.stream().noneMatch(wall -> wall.contact(from, dx, dy, 0.0) < 1.0);
+    }
+
+    private static double radius(Entity entity) {
+        return entity.radius() == null ? 0.0 : entity.radius();
+    }
+}

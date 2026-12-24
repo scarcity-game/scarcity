@@ -2,6 +2,7 @@ package com.pessimisticit.scarcity.world.intelligence;
 
 import com.pessimisticit.scarcity.observability.Spans;
 import com.pessimisticit.scarcity.world.db.AreaRepository;
+import com.pessimisticit.scarcity.world.db.MobMemories;
 import com.pessimisticit.scarcity.world.db.TurnOutbox;
 import com.pessimisticit.scarcity.world.play.Intents;
 import io.micrometer.core.instrument.MeterRegistry;
@@ -30,6 +31,12 @@ public class IntelligenceConfig {
         return new TurnOutbox(jdbc, intelligenceProperties::registered, () -> turnDispatcher.getObject().wake());
     }
 
+    /** What the mobs remember, saved with each advance. */
+    @Bean
+    MobMemories mobMemories(JdbcTemplate jdbc) {
+        return new MobMemories(jdbc);
+    }
+
     @Bean
     WorldServiceToken worldServiceToken(RestClient.Builder builder, IntelligenceProperties intelligenceProperties,
             Clock clock) {
@@ -49,13 +56,14 @@ public class IntelligenceConfig {
     }
 
     @Bean
-    TurnDispatch turnDispatch(AreaRepository areaRepository, IntelligenceProperties intelligenceProperties,
+    TurnDispatch turnDispatch(AreaRepository areaRepository, MobMemories mobMemories,
+            IntelligenceProperties intelligenceProperties,
             IntelligenceClient intelligenceClient, Intents intents,
             PlatformTransactionManager transactionManager, Spans spans) {
         TransactionTemplate readOnly = new TransactionTemplate(transactionManager);
         readOnly.setReadOnly(true);
         readOnly.setIsolationLevel(TransactionDefinition.ISOLATION_REPEATABLE_READ);
-        return new TurnDispatch(areaRepository, intelligenceProperties, intelligenceClient, intents,
+        return new TurnDispatch(areaRepository, mobMemories, intelligenceProperties, intelligenceClient, intents,
                 readOnly, spans);
     }
 

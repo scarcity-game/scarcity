@@ -43,8 +43,12 @@ switch one off (0).
   - It steps toward the first waypoint, at most `Step.reach` and at most
     `brawler.step.max-distance`.
   - The way is planned again every turn.
-- Follow (`Trail`, #1505): with no quarry in range, and stairs near that someone it is hostile to left by less than
-  10 s ago (`Pursuit.trail`, `docs/actions.md`, "Pursuit"), it steps toward the stairs as it does toward a quarry.
+- Follow (`Trail`, #1505): with no quarry in sight, and stairs in sight that someone it is hostile to left by less than
+  10 s ago (`Pursuit.trail`, `docs/actions.md`, "Pursuit"), it steps toward the stairs as it does toward a quarry. It
+  comes before searching; a mob that doesn't see the stairs searches first, and sees them from there.
+- Search (`Roaming`, #1552): with nobody to fight in sight, it goes along the way to where it last saw a foe, the latest
+  in the turn's `memory`, if that was at most `brawler.search.max-age` (60) game seconds ago. world forgets the place
+  once the brawler sees it empty, so it looks there once and then roams.
 - Roam (`RoamChoice`, #477): with **no quarry in range** (the range is only 8 m and dens can be
   farther apart, so mobs would never meet), it steps toward a drawn point (`Roaming`, planned once per turn).
   - Up to 5 tries (`heading.n`, `distance.n` in the intent's `reported`); each is a heading `uniform(0, 2π)`
@@ -60,7 +64,7 @@ The quarry and its way are found once per turn and shared by the choices,
 like diver's `Stairway`.
 
 Metrics `brawler.intents{outcome}`, observation `brawler.turn`, and `brawler.path`
-(tag `purpose`: `quarry`, `roam`) around each pathfinding search (`Paths`, #592).
+(tag `purpose`: `quarry`, `search`, `roam`) around each pathfinding search (`Paths`, #592).
 
 ## Configuration (`application.yml`: `controller` and `brawler`, `@Validated`)
 | env var / key | default | meaning |

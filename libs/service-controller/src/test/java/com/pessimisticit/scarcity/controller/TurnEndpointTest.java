@@ -21,7 +21,6 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Instant;
 import java.util.List;
-import java.util.Map;
 import java.util.Random;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Test;
@@ -120,8 +119,7 @@ class TurnEndpointTest {
     @Test
     void theTurnsFactionsReachTheChoices() {
         assertThat(TurnEndpoint.situation(request(List.of(), List.of())).factions()).isEmpty();
-        TurnRequest withFactions = new TurnRequest(AREA, MOUSE, 3, 12.0, 8.0, mouse(), List.of(), List.of(),
-                Factions.standard(), 0.3);
+        TurnRequest withFactions = turn(mouse()).factions(Factions.standard()).passage(0.3).build();
         assertThat(TurnEndpoint.situation(withFactions).factions()).isEqualTo(Factions.standard());
         assertThat(TurnEndpoint.situation(withFactions).areaView().area().passage()).isEqualTo(0.3);
     }
@@ -156,7 +154,7 @@ class TurnEndpointTest {
     void anEntityThatCannotWaitAndHasNoFeasibleChoiceGets422() throws Exception {
         Entity mute = mouse().withActions(List.of("step"));
         HttpResponse<String> response = post(JWKS.worldToken(), WorldJson.toJson(
-                new TurnRequest(AREA, MOUSE, 3, 12.0, 8.0, mute, List.of(), List.of(), Map.of(), null)));
+                turn(mute).build()));
 
         assertThat(response.statusCode()).isEqualTo(422);
     }
@@ -185,8 +183,12 @@ class TurnEndpointTest {
                 .withPosition(new Position(0.5, 0.5)).withId(MOUSE);
     }
 
+    private static TurnRequest.Builder turn(Entity self) {
+        return TurnRequest.builder().area(AREA).entity(MOUSE).version(3).since(12.0).range(8.0).self(self);
+    }
+
     private static TurnRequest request(List<Entity> entities, List<Cell> cells) {
-        return new TurnRequest(AREA, MOUSE, 3, 12.0, 8.0, mouse(), entities, cells, Map.of(), null);
+        return turn(mouse()).entities(entities).cells(cells).build();
     }
 
     private static String body(List<Entity> entities, List<Cell> cells) {

@@ -148,7 +148,7 @@ class TurnEndpoint {
         Area area = new Area(request.area(), request.since()).withPassage(request.passage());
         AreaView view = AreaView.of(request.area(), area, entities, cells);
         TurnFrame frame = new TurnFrame(request.area(), request.entity(), request.version(), request.since());
-        return new Choice.Situation(frame, request.self(), view, request.factions());
+        return new Choice.Situation(frame, request.self(), view, request.factions(), request.memory());
     }
 
     private static ResponseEntity<String> error(HttpStatus status, String message) {
