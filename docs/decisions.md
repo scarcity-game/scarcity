@@ -41,7 +41,9 @@ the same intents API.
   of sight (#1551), last-seen memory (#1552), the mind field with predator as its first user (#1553, #1511), fog of
   war for players (#1554).
 - **Two parts.** Perception is typed and written by world: whom it last saw, where and when, and the cells it has seen.
-  The mind is small, size-capped, opaque to world and written by the intelligence: its mode, since when, its goal.
+  The mind is written by the intelligence, and world keeps it without reading it: its mode, since when, its goal. It
+  is typed: the human chose that over the opaque, size-capped object first planned, and fields are added as
+  intelligences need them.
   It comes only with a turn's answer, never through the intents API: a player's client has no mind to keep.
 - **An empty place is forgotten (#1552).** A stateless service would otherwise go back for ever to where it last saw its
   quarry. A mob remembers only those it is hostile to; one that has to remember others changes that.
