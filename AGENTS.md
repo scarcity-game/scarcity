@@ -54,6 +54,18 @@ take game time.
   the UI. A PR without them isn't ready for review.
 - Never commit with `git commit -a` or `git add -A`; name the paths. Never
   push to `main`. Never commit secrets: the repo is **public**.
+- **Agents act on GitHub as `scarcity-agent[bot]`**, never as the human: PRs,
+  issues, comments, labels, merges, reads, pushes and commit authorship.
+  - Run `gh` as `~/.local/bin/scarcity-gh`, from the agent's shell tool, and
+    `git push` from there too. A subprocess started another way (a Python
+    cell, say) may fall back to the human's login, as may an agent's built-in
+    GitHub reader.
+  - Commit as `scarcity-agent[bot]
+    <365447450+scarcity-agent[bot]@users.noreply.github.com>`.
+  - A PR's author can't be changed later, and a human can't approve a PR
+    opened under their own login.
+  - Pass this rule on to every subagent you start. If the bot can't be used,
+    say so instead of using the human's login.
 - **Follow-ups go in GitHub issues** in scarcity-game/scarcity, with
   `area: <module>` and `priority: low|normal` labels, mentioned in the PR.
   Check the open issues for your module before starting.

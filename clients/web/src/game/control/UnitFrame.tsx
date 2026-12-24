@@ -1,5 +1,6 @@
 import { formatNumber, formatQuantity } from '../../format/units.ts';
 import type { Resource } from '../../resources/cache.ts';
+import { healthBand, healthOf, healthShare } from '../health.ts';
 import { SpriteIcon } from '../../sprites/Sprite.tsx';
 import { resourceName } from '../../views/GamesView.tsx';
 
@@ -20,17 +21,33 @@ function numberOf(value: unknown): number | undefined {
   return typeof value === 'number' && Number.isFinite(value) ? value : undefined;
 }
 
-/** "8.2 / 10.5", or just the hp of an entity that doesn't say its most. */
-function hpText(hp: number, maxHp: number | undefined): string {
-  return maxHp === undefined ? formatNumber(hp) : `${formatNumber(hp)} / ${formatNumber(maxHp)}`;
+/** The entity's health as a bar with its numbers in it; just the numbers when it doesn't say its most. */
+export function HealthMeter({ entity }: { entity: Resource }) {
+  const health = healthOf(entity);
+  if (health === null) return null;
+  const share = healthShare(health);
+  if (share === null) return <span className="health-text">HP {formatNumber(health.hp)}</span>;
+  const text = `${formatNumber(health.hp)} / ${formatNumber(health.maxHp ?? health.hp)}`;
+  return (
+    <div
+      className="health-meter"
+      role="meter"
+      aria-label="HP"
+      aria-valuemin={0}
+      aria-valuemax={health.maxHp}
+      aria-valuenow={health.hp}
+      aria-valuetext={text}
+      data-band={healthBand(share)}
+    >
+      <div className="health-meter-fill" style={{ width: `${share * 100}%` }} />
+      <span className="health-meter-text">HP {text}</span>
+    </div>
+  );
 }
 
-/** HP out of its most (when damageable), speed, step reach and vision; each only when the entity has it. */
+/** Speed, step reach and vision; each only when the entity has it. */
 export function unitStats(entity: Resource): Stat[] {
   const stats: Stat[] = [];
-  const hp = numberOf(entity.hp);
-  if (entity.damageable === true && hp !== undefined)
-    stats.push({ label: 'HP', value: hpText(hp, numberOf(entity.maxHp)) });
   const lengths: [string, unknown, 'speed' | 'length'][] = [
     ['Speed', entity.speed, 'speed'],
     ['Reach', entity.stepReach, 'length'],
@@ -53,6 +70,7 @@ export function UnitFrame({ entity, myTurn, centred, onCentre }: Props) {
           <strong>{resourceName(entity)}</strong>
           <span role="status">{myTurn ? 'Your turn' : 'Not your turn'}</span>
         </div>
+        <HealthMeter entity={entity} />
         <dl className="unit-stats">
           {unitStats(entity).map((s) => (
             <div key={s.label}>

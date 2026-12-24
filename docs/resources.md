@@ -161,7 +161,8 @@ are its race's times its toughness factor; it is `damageable`, doesn't `overlap`
 `skillPoints` until its first level. Its
 kit is equipped as a mob's is (a piece is worn when its slots are free) and is
 its children; `wearing`, `wielding` and `wornProtection` follow from it
-("Equipment"). Its `name` is the user's username. The race, class and
+("Equipment"). Its `name` is the one the user chose
+(`options.character.name`, "New games"), else their username. The race, class and
 background values are tuned in `libs/combat-sim`, which fights this character
 against the game's creatures under the game's rules (#1518). A `player` made
 otherwise (the seeded test area's) has no
@@ -542,7 +543,8 @@ options may be, so a client doesn't hard-code them:
            {"prototype": "cave-spider", "name": "cave spider", "faction": "swarm"}, "…"],
   "maxDensPerMob": 4,
   "character": {"races": ["human"], "characterClasses": ["fighter"], "backgrounds": ["adventurer"],
-                "defaultChoice": {"race": "human", "characterClass": "fighter", "background": "adventurer"}}}},
+                "defaultChoice": {"race": "human", "characterClass": "fighter", "background": "adventurer"},
+                "maxNameLength": 32}}},
   {"name": "descent", "options": {"character": {"…": "as the arena's"}}},
   {"name": "dive", "options": {}},
   {"name": "orbiter", "options": {}}]}
@@ -552,9 +554,12 @@ options may be, so a client doesn't hard-code them:
 one player, permadeath. Depth 0 is generated as a dive's is, and the caller's
 **character** ("Characters"), of the race, class and background
 `options.character` names (absent: the default; an unknown one is a **400**), is
-up on its stairs up, wearing its kit. It takes the stairs down with what it
+named by its optional `name` (absent: the caller's username) and is up on its stairs up, wearing its kit. It takes the stairs down with what it
 carries, to areas made as it reaches them, until it dies, which closes the game
-with its `result` ("Game status").
+with its `result` ("Game status"). A `name` has at most `maxNameLength`
+characters: letters of any script, digits, `'`, `.`, `_`, `-` and single spaces
+between words, with at least one letter or digit; any other is a **400**. An
+arena's `options.character` takes one too. Names aren't unique.
 
 **A dive** (#504; `libs/world-seed` `DiveGame.make`) is a dive game of the
 caller's own, made as the seeded one is but with new ids: depth 0 generated as

@@ -40,11 +40,11 @@ const minLevel = (label: string) =>
   screen.getByRole('combobox', { name: `Minimum level, ${label}` });
 
 describe('Messages panel', () => {
-  it('is named Messages and has a tab per category, Game first', () => {
+  it('is named Messages and has a tab per category and the narrative, Game first', () => {
     show(LEVELS);
     expect(screen.getByRole('region', { name: 'Messages' })).toBeInTheDocument();
     const tabs = screen.getAllByRole('tab').map((tab) => tab.textContent);
-    expect(tabs).toEqual(['Game', 'Client', 'Server', 'OOC']);
+    expect(tabs).toEqual(['Game', 'Narrative', 'Client', 'Server', 'OOC']);
     expect(screen.getByRole('tab', { name: 'Game' })).toHaveAttribute('aria-selected', 'true');
   });
 

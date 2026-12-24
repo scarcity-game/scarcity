@@ -1,0 +1,184 @@
+// The words of the Narrative tab: what a log entry tells the player, in the second person ("you hit the goblin!").
+import { formatNumber } from '../format/units.ts';
+import { field, numberField } from '../resources/fields.ts';
+import { contactPartner } from './format.ts';
+import type { LogEntry } from './types.ts';
+
+/** A piece of a sentence: text, or a name that selects who or what it names. */
+export type Part = string | { entity: string; name: string };
+
+/** Who is who, at the moment of the entry being told. */
+export interface Cast {
+  /** The user's own entity. */
+  isYou: (id: unknown) => boolean;
+  /** The user has no entity in this log: they watch, and are told of everyone. */
+  watching: boolean;
+  /** Whether the user's entity sees it (a spectator sees everything). */
+  isSeen: (id: unknown) => boolean;
+  /** "you", "the goblin", "bob"; "something" for what is unknown or out of sight. */
+  the: (id: unknown) => Part[];
+  /** "a goblin", "an ogre", "bob". */
+  a: (id: unknown) => Part[];
+  /** The entry that caused this one, if it is loaded. */
+  causeOf: (entry: LogEntry) => LogEntry | undefined;
+}
+
+type Tell = (entry: LogEntry, cast: Cast) => Part[] | null;
+
+/** `say`${who} ${'dies'}!`` as parts. */
+export function say(texts: TemplateStringsArray, ...values: (string | Part[])[]): Part[] {
+  return texts
+    .flatMap((text, i) => [text, ...[values[i] ?? []].flat()])
+    .filter((part) => part !== '');
+}
+
+function param(entry: LogEntry, key: string): unknown {
+  return field(entry.loggedEffect?.params, key);
+}
+
+/** The verb as `id` does it: "you hit", "the goblin hits". */
+function verb(cast: Cast, id: unknown, you: string, others: string): string {
+  return cast.isYou(id) ? you : others;
+}
+
+/** Tells `sentence` when one of `ids` is the user's entity or in its sight. */
+function ifSeen(cast: Cast, ids: unknown[], sentence: Part[]): Part[] | null {
+  return ids.some((id) => cast.isYou(id) || cast.isSeen(id)) ? sentence : null;
+}
+
+function blow(entry: LogEntry, cast: Cast): Part[] | null {
+  const source = param(entry, 'source');
+  const target = param(entry, 'target');
+  const shield = param(entry, 'shield') === undefined ? '' : ' with a shield';
+  const hits = field(entry.result, 'hit') === true;
+  const does = hits ? verb(cast, source, 'hit', 'hits') : verb(cast, source, 'miss', 'misses');
+  // "the goblin misses!": whom, when it isn't you, matters.
+  const whom = !hits && cast.isYou(target) ? [] : say` ${cast.the(target)}`;
+  return ifSeen(cast, [source, target], say`${cast.the(source)} ${does}${whom}${shield}!`);
+}
+
+function shot(entry: LogEntry, cast: Cast): Part[] | null {
+  const source = param(entry, 'source');
+  const hit = field(entry.result, 'hit');
+  const end =
+    typeof hit === 'string'
+      ? say`${verb(cast, source, 'hit', 'hits')} ${cast.the(hit)}`
+      : [verb(cast, source, 'miss', 'misses')];
+  const throws = verb(cast, source, 'throw', 'throws');
+  return ifSeen(cast, [source, hit], say`${cast.the(source)} ${throws} something and ${end}!`);
+}
+
+function damage(entry: LogEntry, cast: Cast): Part[] | null {
+  const target = param(entry, 'target');
+  const before = numberField(entry.result, 'hpBefore');
+  const after = numberField(entry.result, 'hpAfter');
+  if (before === undefined || after === undefined) return null;
+  const taken = formatNumber(numberField(entry.result, 'taken') ?? before - after);
+  const takes = verb(cast, target, 'take', 'takes');
+  return ifSeen(
+    cast,
+    [target],
+    say`${cast.the(target)} ${takes} ${taken} damage, ${formatNumber(after)} hp left`,
+  );
+}
+
+/** A sentence about one resource the effect's params name: "you" and its verb, or the others'. */
+function about(key: string, you: string, others: string): Tell {
+  return (entry, cast) => {
+    const id = param(entry, key);
+    return ifSeen(cast, [id], say`${cast.the(id)} ${verb(cast, id, you, others)}`);
+  };
+}
+
+function bleed(entry: LogEntry, cast: Cast): Part[] | null {
+  const bled = typeof field(entry.result, 'blood') === 'string';
+  return bled ? about('target', 'bleed', 'bleeds')(entry, cast) : null;
+}
+
+/** Only of something with hp: a spent pebble is destroyed too. */
+function destroy(entry: LogEntry, cast: Cast): Part[] | null {
+  return entry.type === 'death' ? about('target', 'die!', 'is destroyed!')(entry, cast) : null;
+}
+
+/** "you gain experience"; a spectator is told of all who share it. */
+function experience(entry: LogEntry, cast: Cast): Part[] | null {
+  const recipients = field<unknown>(entry.result, 'recipients');
+  if (!Array.isArray(recipients)) return null;
+  const told = recipients
+    .map((each: unknown) => field<unknown>(each, 'entity'))
+    .filter((id) => cast.isYou(id) || cast.watching)
+    .map((id) => say`${cast.the(id)} ${verb(cast, id, 'gain', 'gains')} experience`);
+  return told.length === 0 ? null : told.flatMap((each, i) => (i === 0 ? each : [', ', ...each]));
+}
+
+function skillName(entry: LogEntry): string {
+  return String(param(entry, 'skill') ?? 'something');
+}
+
+function discover(entry: LogEntry, cast: Cast): Part[] | null {
+  const id = param(entry, 'entity');
+  const discovers = verb(cast, id, 'discover', 'discovers');
+  return ifSeen(cast, [id], say`${cast.the(id)} ${discovers} a skill: ${skillName(entry)}`);
+}
+
+function raise(entry: LogEntry, cast: Cast): Part[] | null {
+  const id = param(entry, 'entity');
+  const level = numberField(entry.result, 'level');
+  const to = level === undefined ? '' : ` to ${formatNumber(level)}`;
+  const raises = verb(cast, id, 'raise', 'raises');
+  return ifSeen(cast, [id], say`${cast.the(id)} ${raises} ${skillName(entry)}${to}`);
+}
+
+/** What someone does with an item. Who: the effect's `by`, else whoever's action caused it. */
+function handling(you: string, others: string): Tell {
+  return (entry, cast) => {
+    const id = param(entry, 'by') ?? cast.causeOf(entry)?.resource;
+    const does = verb(cast, id, you, others);
+    return ifSeen(cast, [id], say`${cast.the(id)} ${does} ${cast.the(param(entry, 'item'))}`);
+  };
+}
+
+function appear(entry: LogEntry, cast: Cast): Part[] | null {
+  const id = field(entry.result, 'entity');
+  const arrives = verb(cast, id, 'arrive', 'arrives');
+  return ifSeen(cast, [id], say`${cast.a(id)} ${arrives} by the stairs`);
+}
+
+const EFFECTS: Readonly<Record<string, Tell>> = {
+  'melee-attack': blow,
+  'line-attack': shot,
+  damage,
+  bleed,
+  die: about('target', 'die!', 'dies!'),
+  destroy,
+  experience,
+  'level-up': about('entity', 'gain a level', 'gains a level'),
+  'discover-skill': discover,
+  'raise-skill': raise,
+  take: handling('pick up', 'picks up'),
+  drop: handling('drop', 'drops'),
+  equip: handling('put on', 'puts on'),
+  unequip: handling('take off', 'takes off'),
+  depart: about('entity', 'leave by the stairs', 'leaves by the stairs'),
+  appear,
+};
+
+/** What stopped the user's own entity: what it ran into, or a blow. */
+function interrupted(entry: LogEntry, cast: Cast): Part[] | null {
+  if (!cast.isYou(entry.resource)) return null;
+  const cause = cast.causeOf(entry);
+  if (cause?.kind === 'effect') return ['the blow interrupts you'];
+  if (cause?.kind !== 'contact') return null;
+  const partner = contactPartner(cause, entry.resource);
+  return partner === null ? null : say`you bump into ${cast.the(partner)}`;
+}
+
+/**
+ * What `entry` tells the player, or null when it tells nothing: the bookkeeping (intents, starts and ends, ageing,
+ * snapshots), what the rules skipped, and what happens out of their sight. The Game tab has all of it.
+ */
+export function tell(entry: LogEntry, cast: Cast): Part[] | null {
+  if (entry.kind === 'action-interrupted') return interrupted(entry, cast);
+  if (entry.kind !== 'effect' || field(entry.result, 'skipped') !== undefined) return null;
+  return EFFECTS[entry.loggedEffect?.type ?? '']?.(entry, cast) ?? null;
+}

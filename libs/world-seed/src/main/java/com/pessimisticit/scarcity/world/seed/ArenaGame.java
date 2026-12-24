@@ -155,8 +155,8 @@ public final class ArenaGame {
     }
 
     /**
-     * An arena with {@code options}, made by {@code owner}, who plays a character of {@code characters} named for
-     * their username. {@code rng} draws the room's cells (the hexagons' origin, and the cells' ids), the dens' spots
+     * An arena with {@code options}, made by {@code owner}, who plays a character of {@code characters}, named as
+     * they chose, else for their username. {@code rng} draws the room's cells (the hexagons' origin, and the cells' ids), the dens' spots
      * (every spot tried), the player's id and then the character ({@link Characters#make}), the game's seed
      * ({@code build} the server's git sha), the other ids, and last the rack's ({@link ArenaRack#make}).
      *
@@ -171,7 +171,8 @@ public final class ArenaGame {
         Chance chance = new Chance(rng);
         List<Entity> dens = dens(options, denReach(creatures.cellSide()), chance, rng);
         String playerId = Ids.newId(ResourceKind.ENTITY, rng);
-        Characters.Character character = characters.make(choice, owner.username(), rng).placed(playerId, MIDDLE, user);
+        Characters.Character character = characters.make(choice, choice.nameOr(owner.username()), rng)
+                .placed(playerId, MIDDLE, user);
         Game game = new Game("Arena", GameSeed.draw(rng, build)).withFactions(factions(options)).withOwner(owner);
         Area area = new Area("Arena", 0.0, 0, new Turn(playerId, user, 0.0), List.of())
                 .withPassage(creatures.radius());

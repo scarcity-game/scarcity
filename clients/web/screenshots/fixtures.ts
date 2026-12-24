@@ -284,6 +284,11 @@ export const arenaOther = arenaArea(ARENA_OTHER, 'Arena (mouse to act)', arenaOt
 
 // A descent's floor (#1509): the player's turn beside the stairs down, a goblin and a giant rat within its sword's reach.
 export const DESCENT = 'area:00000000-0000-4000-8000-000000000800';
+export const DESCENT_GOBLIN = 'entity:00000000-0000-4000-8000-000000000802';
+export const DESCENT_GIANT = 'entity:00000000-0000-4000-8000-000000000805';
+/** A rat killed on that floor, and the corpse it left. */
+const DEAD_RAT = 'entity:00000000-0000-4000-8000-000000000807';
+export const RAT_CORPSE = 'entity:00000000-0000-4000-8000-000000000806';
 export const DESCENT_PLAYER = 'entity:00000000-0000-4000-8000-000000000801';
 function mobAt(id: string, name: string, position: { x: number; y: number }, keys: Record<string, unknown>) {
   return entity(id, { entityKind: 'mob', prototype: name.replace(' ', '-'), name, position, mass: 9000, overlap: false, damageable: true, ...keys });
@@ -296,11 +301,42 @@ export const descentEntities = [
     actions: ['step', 'wait', 'strike', 'pick-up', 'drop', 'equip', 'unequip', 'train', 'traverse'],
     wielding: { weapon: { skill: 'swords', reach: 0.9 }, mass: 1200 },
   }),
-  mobAt('entity:00000000-0000-4000-8000-000000000802', 'goblin', { x: 5.1, y: 3.4 }, { radius: 0.2, hp: 6, maxHp: 7, ...dressedAs('goblin', []) }),
+  mobAt(DESCENT_GOBLIN, 'goblin', { x: 5.1, y: 3.4 }, { radius: 0.2, hp: 2.8, maxHp: 7, level: 2.1, strength: 2.6, dexterity: 5.2, intelligence: 1.4, speed: 1.3, faction: 'goblins',
+    actionInProgress: { type: 'strike', params: { target: DESCENT_PLAYER }, start: 3724.4, end: 3725.6, timing: 'start' }, ...dressedAs('goblin', []) }),
+  mobAt(DESCENT_GIANT, 'hill giant', { x: 8.6, y: 5.6 }, { radius: 0.85, hp: 21, maxHp: 44, level: 6.4, speed: 1.1, faction: 'giants', ...dressedAs('hill-giant', []) }),
+  entity(RAT_CORPSE, { ...dressedAs('giant-rat', []), entityKind: 'fixed', prototype: 'corpse', name: 'giant rat corpse', of: 'giant-rat', bones: true, position: { x: 2.6, y: 2.4 }, radius: 0.15, mass: 900, overlap: true, damageable: false }),
   mobAt('entity:00000000-0000-4000-8000-000000000803', 'giant rat', { x: 4.3, y: 1.9 }, { radius: 0.15, hp: 3, maxHp: 3, ...dressedAs('giant-rat', []) }),
   entity('entity:00000000-0000-4000-8000-000000000804', { entityKind: 'fixed', prototype: 'stairs-down', name: 'stairs down', position: { x: 3.4, y: 3.5 }, radius: 0.4, mass: 1, overlap: true, damageable: false }),
 ];
 export const descent = { ...arenaArea(DESCENT, 'Level 3', descentEntities, turn(descentEntities[0]!)), depth: 2, time: 3725 };
+const FIGHT_TAGS: Record<string, [type: string, level: number]> = {
+  'melee-attack': ['attack', 7], damage: ['damage', 7], die: ['death', 6], experience: ['experience', 6],
+};
+function gaussian(what: string, mean: number, sd: number, value: number) {
+  return { for: what, dist: 'gaussian', mean, sd, value };
+}
+/** Where everything stood when the log began, the rat alive. */
+const descentStart = [...descentEntities.filter((each) => each.id !== RAT_CORPSE),
+  mobAt(DEAD_RAT, 'giant rat', { x: 2.6, y: 2.4 }, { radius: 0.15, hp: 2.1, maxHp: 3, ...dressedAs('giant-rat', []) })];
+/** The end of a fight on that floor: the player kills a rat, and trades blows with the goblin. */
+export const descentLog: LogEntry[] = [
+  { time: 3718, kind: 'snapshot', changes: descentStart.map(({ id, ...state }) => ({ id, type: 'entity', op: 'snapshot', state })), type: 'snapshot', level: 0 },
+  { time: 3719, kind: 'action-start', resource: DESCENT_PLAYER, actionInProgress: { type: 'strike', params: { target: DEAD_RAT } }, type: 'attack', level: 7 },
+  { time: 3719, loggedEffect: { type: 'melee-attack', params: { source: DESCENT_PLAYER, target: DEAD_RAT } }, result: { hit: true }, draws: [gaussian('hit', 0.21, 0.7, 0.58)] },
+  { time: 3719, loggedEffect: { type: 'damage', params: { target: DEAD_RAT } }, result: { hpBefore: 2.1, hpAfter: 0, taken: 2.1 }, draws: [gaussian('damage', 4.2, 0.42, 4.37)],
+    changes: [] },
+  { time: 3719, loggedEffect: { type: 'die', params: { target: DEAD_RAT } }, result: { corpse: RAT_CORPSE, lasts: 210 }, changes: [{ id: DEAD_RAT, type: 'entity', op: 'destroyed' }] },
+  { time: 3719, loggedEffect: { type: 'experience', params: { dead: DEAD_RAT } }, result: { dead: DEAD_RAT, recipients: [{ entity: DESCENT_PLAYER, levelBefore: 2.27, levelAfter: 2.31 }] } },
+  { time: 3720.1, kind: 'action-end', resource: DESCENT_PLAYER, actionInProgress: { type: 'strike', params: { target: DEAD_RAT } }, type: 'attack', level: 1 },
+  { time: 3722.3, kind: 'action-start', resource: DESCENT_PLAYER, actionInProgress: { type: 'strike', params: { target: DESCENT_GOBLIN } }, type: 'attack', level: 7 },
+  { time: 3722.3, loggedEffect: { type: 'melee-attack', params: { source: DESCENT_PLAYER, target: DESCENT_GOBLIN } }, result: { hit: true }, draws: [gaussian('hit', 0.13, 0.7, 0.35)] },
+  { time: 3722.3, loggedEffect: { type: 'damage', params: { target: DESCENT_GOBLIN } }, result: { hpBefore: 7, hpAfter: 2.8, taken: 4.2 }, draws: [gaussian('damage', 4.1, 0.41, 4.2)] },
+  { time: 3724.4, kind: 'action-start', resource: DESCENT_GOBLIN, actionInProgress: { type: 'strike', params: { target: DESCENT_PLAYER } }, type: 'attack', level: 7 },
+  { time: 3724.4, loggedEffect: { type: 'melee-attack', params: { source: DESCENT_GOBLIN, target: DESCENT_PLAYER } }, result: { hit: false }, draws: [gaussian('hit', -0.31, 0.7, -0.42)] },
+].map((part, i): LogEntry => {
+  const [type, level] = FIGHT_TAGS[part.loggedEffect?.type ?? ''] ?? [part.type, part.level];
+  return { seq: i + 1, area: DESCENT, kind: 'effect', cause: null, root: 1, resource: null, draws: [], changes: [], category: 'game', ...part, type, level };
+});
 /** A game whose character died on that floor. */
 export const DEAD_GAME = 'game:00000000-0000-4000-8000-000000000008';
 export const deadGame = {

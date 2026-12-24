@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { CharacterChoice, CharacterOptions, DescentProfile } from '../api/games.ts';
+import { useAuth } from '../auth/AuthProvider.tsx';
 import { FormError } from '../forms/Field.tsx';
 import { CreateButton, useSubmit } from './newGameSubmit.tsx';
 
@@ -19,6 +20,25 @@ function PartSelect(props: {
           </option>
         ))}
       </select>
+    </label>
+  );
+}
+
+/** The character's name: optional, the username when left empty. */
+function NameField(props: { value: string; maxLength: number; onChange: (name: string) => void }) {
+  const { user } = useAuth();
+  return (
+    <label className="field">
+      Name (optional)
+      <input
+        type="text"
+        value={props.value}
+        maxLength={props.maxLength}
+        placeholder={user?.username}
+        autoComplete="off"
+        spellCheck={false}
+        onChange={(event) => props.onChange(event.target.value)}
+      />
     </label>
   );
 }
@@ -57,15 +77,18 @@ function CharacterFields(props: {
 export function DescentForm({ profile }: { profile: DescentProfile }) {
   const { character } = profile.options;
   const [choice, setChoice] = useState(character.defaultChoice);
-  const { message, pending, submit } = useSubmit(profile, () => ({
-    options: { character: choice },
-  }));
+  const [name, setName] = useState('');
+  const { message, pending, submit } = useSubmit(profile, () => {
+    const chosen = name.trim();
+    return { options: { character: chosen === '' ? choice : { ...choice, name: chosen } } };
+  });
   return (
     <form className="auth-form new-game-form" onSubmit={submit} noValidate>
       <p>
         Your character goes down floor by floor, each more dangerous than the last. Death is for
         good: it ends the game.
       </p>
+      <NameField value={name} maxLength={character.maxNameLength} onChange={setName} />
       <CharacterFields options={character} choice={choice} onChange={setChoice} />
       <FormError message={message} />
       <CreateButton pending={pending} />

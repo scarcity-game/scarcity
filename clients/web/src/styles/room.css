@@ -142,6 +142,63 @@
   stroke-dasharray: none;
 }
 
+.move-aim {
+  fill: none;
+  stroke: Highlight;
+  stroke-width: 2;
+}
+
+/* How whole a creature is: over it on the map, and in the controls for the user's own. */
+.health-track {
+  fill: #1f2125;
+  stroke: #1f2125;
+  stroke-width: 2;
+}
+
+[data-band='high'] {
+  --health: #3fa34d;
+}
+
+[data-band='middle'] {
+  --health: #d98a1f;
+}
+
+[data-band='low'] {
+  --health: #d23b3b;
+}
+
+.health-fill {
+  fill: var(--health);
+}
+
+.health-meter {
+  position: relative;
+  min-width: 11rem;
+  height: 1.25rem;
+  margin: 0.15rem 0;
+  overflow: hidden;
+  border-radius: 4px;
+  background: #1f2125;
+}
+
+.health-meter-fill {
+  height: 100%;
+  background: var(--health);
+}
+
+.health-meter-text {
+  position: absolute;
+  inset: 0;
+  color: #fff;
+  font-size: 0.85em;
+  font-weight: bold;
+  line-height: 1.25rem;
+  text-align: center;
+  text-shadow:
+    0 0 3px #000,
+    0 0 3px #000;
+}
+
 /* The controls for the user's own entity, docked under the map (never over it). */
 .control-hud {
   flex: none;

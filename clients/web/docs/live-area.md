@@ -91,7 +91,7 @@ Read when changing the games/area views, the resource cache, the WebSocket clien
 - Not yet: moving, tabbing and collapsing panels (stage 2), pop-out windows (stage 3), touch pinch zoom.
 
 ## Following an entity (#265)
-Following is off by default and per spectator: `useFollowing` (`src/views/useFollowing.ts`) holds the followed id in the area page state (browser only, lost on reload; not game state).
+Following is for spectators (a player's map follows their own entity). It is off by default and per spectator: `useFollowing` (`src/views/useFollowing.ts`) holds the followed id in the area page state (browser only, lost on reload; not game state).
 - **Control:** the Inspector shows a Follow / Stop following toggle (`aria-pressed`) for a selected entity.
 - **Centring:** `RoomSvg` takes `followedId` and `onStopFollow`; `useMapView` centres the view on the entity drawn (animated) position as it moves. Followed from the fitted view, the zoom is `FOLLOW_ZOOM` (4x); the user zoom (wheel, `+`/`-`, buttons) is kept and keeps following. A manual pan (drag or arrow keys) or Fit stops following. An entity that is not in this room does not move the view.
 - **Change of area:** when the followed entity disappears from the area it was seen in, `useFollowAcross` looks for the game area whose children hold its id (`findEntityArea`, every 2 s, up to 15 tries since it may be between areas) and navigates there (replace); following carries on. If it is not found, following stops and the spectator stays.

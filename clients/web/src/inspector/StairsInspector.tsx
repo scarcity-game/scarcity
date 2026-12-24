@@ -44,15 +44,18 @@ interface StairsInspectorProps {
   gameId: string;
   stale: boolean;
   resources: CellLookup;
+  /** The area's game time. */
+  now?: number;
 }
 
 /** The entity panel of stairs, naming the level they lead to, and the link to it. */
-export function StairsInspector({ stairs, gameId, stale, resources }: StairsInspectorProps) {
+export function StairsInspector(props: StairsInspectorProps) {
+  const { stairs, gameId, stale, resources, now } = props;
   const destination = useStairsDestination(stairs);
   const leadsTo = destination.status === 'found' ? nameOf(destination.area) : undefined;
   return (
     <>
-      <EntityPanel resource={stairs} stale={stale} resources={resources} leadsTo={leadsTo} />
+      <EntityPanel resource={stairs} {...{ stale, resources, leadsTo, now }} />
       <GoToLevel gameId={gameId} destination={destination} />
     </>
   );

@@ -13,7 +13,7 @@ import { useAuth } from '../auth/AuthProvider.tsx';
 import { ControlHud } from '../game/control/ControlHud.tsx';
 import { useOwnEntity } from '../game/control/useOwnEntity.ts';
 import { useMoveMode, type MoveMode } from '../game/control/useMoveMode.ts';
-import type { OwnEntity } from '../game/turn.ts';
+import { ownEntity, type OwnEntity } from '../game/turn.ts';
 import { GameTimeReadout } from '../components/GameTimeReadout.tsx';
 import { SpriteClockContext, useOwnedSpriteClock } from '../sprites/clock.ts';
 import { SpriteSheets } from '../sprites/Sprite.tsx';
@@ -24,6 +24,7 @@ import { LogPanel } from '../log/LogPanel.tsx';
 import { fetchLogPage } from '../log/logApi.ts';
 import { LogStore, useLogEntries, useLogError } from '../log/logStore.ts';
 import { ResourceStore, useResources, type Resource } from '../resources/cache.ts';
+import { numberField } from '../resources/fields.ts';
 import { areaListPath, gamePath, segmentToId } from '../resources/routeIds.ts';
 import { AreaSync, type AreaApi } from '../resources/sync.ts';
 import {
@@ -323,6 +324,7 @@ function areaScene(
   return {
     view,
     area,
+    now: replay.state?.gameTime ?? numberField(area, 'time'),
     actedUpon: frame.actedUpon,
     entities: shownEntities(areaId, area, frame.resources),
     cells: cellsOf(area, view, resources),
@@ -417,7 +419,7 @@ interface AreaRoomProps {
 function useAreaControl({ gameId, scene, following, replaying }: AreaRoomProps) {
   const found = useOwnEntity(scene.area, scene.view, following);
   const own = replaying ? null : found;
-  const move = useMoveMode(own);
+  const move = useMoveMode(own, scene.view);
   const result = useGameOver(gameId, found);
   return { own, move, result: replaying ? null : result };
 }
@@ -454,19 +456,18 @@ function AreaHoverCard({ scene, selection }: Pick<AreaRoomProps, 'scene' | 'sele
   const { hover } = selection;
   const entity = hover ? scene.view.get(hover.id) : undefined;
   if (!hover || !entity) return null;
-  return <HoverCard entity={entity} anchor={hover.anchor} resources={scene.view} />;
+  return <HoverCard entity={entity} anchor={hover.anchor} resources={scene.view} now={scene.now} />;
 }
 
 function AreaRoom(props: AreaRoomProps) {
   const { scene, highlightId, replaying, loadError, selection, following, mapRef } = props;
-  const { entities, actedUpon } = scene;
   const materialPatterns = useMaterialPatterns(props.gameId);
   const { own, move, result } = useAreaControl(props);
   return (
     <div className="area-room" data-replay={replaying ? 'true' : undefined} ref={mapRef}>
       {scene.area ? (
         <RoomSvg
-          entities={entities}
+          entities={scene.entities}
           cells={scene.cells}
           materialPatterns={materialPatterns}
           highlightId={highlightId}
@@ -474,10 +475,11 @@ function AreaRoom(props: AreaRoomProps) {
           followedId={following.followedId}
           followFraming={following.framing}
           onStopFollow={following.stop}
-          actedUpon={actedUpon}
+          actedUpon={scene.actedUpon}
           onSelect={selection.select}
           onHover={selection.onHover}
           move={move.overlay}
+          ownId={own?.entity.id}
         />
       ) : (
         !loadError && <p>Loading area…</p>
@@ -500,6 +502,7 @@ interface LogSectionProps {
 function LogSection(props: LogSectionProps) {
   const { logStore, logEntries, replay, view, onHighlight, onSelectEntity } = props;
   const logError = useLogError(logStore);
+  const { user } = useAuth();
   const { player, state } = replay;
   return (
     <div className="area-log">
@@ -512,6 +515,7 @@ function LogSection(props: LogSectionProps) {
         currentSeq={state !== null && state.index >= 0 ? state.seq : null}
         onSelect={player !== null ? (seq) => player.seekSeq(seq) : undefined}
         onSelectEntity={onSelectEntity}
+        userId={user?.id}
       />
     </div>
   );
@@ -542,6 +546,8 @@ function AreaInspector({
   isStale: (id: string) => boolean;
 }) {
   const { selectedId, select } = selection;
+  const { user } = useAuth();
+  const playing = user !== null && ownEntity(scene.area, scene.view, user.id) !== null;
   return (
     <Inspector
       gameId={gameId}
@@ -550,7 +556,8 @@ function AreaInspector({
       resources={scene.view}
       onSelect={select}
       isStale={isStale}
-      following={following}
+      following={playing ? undefined : following}
+      now={scene.now}
     />
   );
 }

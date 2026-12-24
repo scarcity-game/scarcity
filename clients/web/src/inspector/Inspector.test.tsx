@@ -43,7 +43,7 @@ describe('Inspector with stairs selected', () => {
     const panel = screen.getByRole('complementary', { name: 'Inspector' });
     expect(within(panel).queryByRole('button', { name: /^Up to/ })).toBeNull();
     expect(within(panel).getByText('up (to another level)')).toBeInTheDocument();
-    expect(within(panel).getByText('not made yet')).toBeInTheDocument();
+    expect(within(panel).queryByText(/entity:/)).toBeNull();
     fireEvent.click(within(panel).getByRole('button', { name: 'Show area: Level 3' }));
     expect(onSelect).toHaveBeenCalledWith(null);
   });
