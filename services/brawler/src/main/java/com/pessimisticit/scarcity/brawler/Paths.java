@@ -12,7 +12,8 @@ import org.springframework.stereotype.Component;
 
 /**
  * {@link Pathfinder#path}, each search in a {@code brawler.path} observation (a span and a timer) tagged with
- * what it is for, {@code quarry}, {@code search} or {@code roam}, so a trace shows what pathfinding costs a turn (#592).
+ * what it is for, {@code quarry}, {@code trail}, {@code search} or {@code roam}, so a trace shows what pathfinding
+ * costs a turn (#592).
  */
 @Component
 public class Paths {
@@ -21,6 +22,8 @@ public class Paths {
     public enum Purpose {
         /** The way to where the brawler strikes its target from ({@link Quarry}). */
         QUARRY,
+        /** The way to the stairs its quarry left by ({@link Trail}). */
+        TRAIL,
         /** The way to where it last saw a foe ({@link Roaming}). */
         SEARCH,
         /** The way to a drawn point ({@link Roaming}). */

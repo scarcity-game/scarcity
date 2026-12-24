@@ -84,6 +84,9 @@ Memory is the arrays per floor cell, and the search is bounded by `budget`.
 Building `FloorGraph` each plan is linear in the cells; a controller that
 plans often on huge levels may want to keep it between turns.
 
+**Too big for the area** (#1505): a mover wider than the area's `passage` is searched for at that radius, with every
+creature in its way made wider by the difference (`Probe.of`): walls narrow it, creatures don't, as in `Contacts`.
+
 ## Tests
 `PathfinderTest` (rooms of rectangular walls, cells from `Grid`) and
 `CellPathTest` (levels from `libs/world-gen`, a test dependency: 20 seeds of

@@ -6,6 +6,8 @@ import com.pessimisticit.scarcity.world.model.Creature;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Mob;
 import com.pessimisticit.scarcity.world.model.Progression;
+import com.pessimisticit.scarcity.world.model.rules.Traverse;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -63,7 +65,8 @@ public abstract class Species extends Mob implements FactionMember {
 
     /**
      * The prototype of the class: a blank of it given the values of its {@link #profile}, its faction and its
-     * intelligence. A damageable mob others can't stand on.
+     * intelligence. A damageable mob others can't stand on. One that thinks (any but the microbe service's) can take
+     * stairs too, after someone (docs/actions.md, "Pursuit").
      */
     final Species prototypeEntity() {
         SpeciesProfile profile = profile();
@@ -77,13 +80,22 @@ public abstract class Species extends Mob implements FactionMember {
                 .withHpPerLevel(profile.hp() * Progression.HP_PER_LEVEL_FRACTION)
                 .withAttributes(profile.attributes())
                 .withFaction(factionName())
-                .withActions(profile.actions())
+                .withActions(actionsOf(profile))
                 .withSkills(profile.skills())
                 .withController(new Controller.Service(intelligence()));
         return (Species) ((Creature) entity).withBody(profile.body()).withBloodColor(profile.bloodColor())
                 .withNaturalWeapon(profile.naturalWeapon()).withNaturalProtection(profile.naturalProtection())
                 .withRegeneration(profile.regeneration())
                 .withRegenerationWhenStruck(profile.regenerationWhenStruck());
+    }
+
+    private List<String> actionsOf(SpeciesProfile profile) {
+        if (MICROBE.equals(intelligence())) {
+            return profile.actions();
+        }
+        List<String> actions = new ArrayList<>(profile.actions());
+        actions.add(Traverse.NAME);
+        return actions;
     }
 
     /** {@code pairs} of slot and colour, as a map in their order. */

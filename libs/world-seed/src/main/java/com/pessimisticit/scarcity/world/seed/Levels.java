@@ -182,13 +182,15 @@ public final class Levels {
 
     /**
      * A generated level: its {@code width} and {@code height} (the box [0, width) x [0, height), in metres) and
-     * {@code cellSide} (#395), the {@code material} its walls are made of, its walls (without ids), its
+     * {@code cellSide} (#395), the {@code passage} its ways were made for ({@link Area#passage}), the
+     * {@code material} its walls are made of, its walls (without ids), its
      * {@code cells} (with their ids; the walls keep their own polygons until the client draws cells, #354), the
      * stairs up (at {@code up}, where a traveller arrives, leading nowhere yet) and down, its mobs (without ids),
      * and how it was made: the {@code tessellation} and {@code generator}, each {@code {type,
      * params}} (docs/log.md, {@code snapshot}).
      */
-    public record Level(int depth, double width, double height, double cellSide, Material material, List<Entity> walls, List<Cell> cells, Position up, Entity upStairs,
+    public record Level(int depth, double width, double height, double cellSide, double passage, Material material,
+            List<Entity> walls, List<Cell> cells, Position up, Entity upStairs,
             Entity downStairs, List<Inhabitant> mobs,
             Map<String, Object> tessellation, Map<String, Object> generator, Map<String, Object> outline) {
 
@@ -200,7 +202,7 @@ public final class Levels {
 
         /** The area, at time 0, with no one to act. */
         public Area area() {
-            return Levels.area(depth);
+            return Levels.area(depth).withPassage(passage);
         }
 
         /**
@@ -249,7 +251,7 @@ public final class Levels {
         Entity up = varied(Stairs.up("stairs up").withPosition(layout.up()), rng);
         Entity down = varied(Stairs.down("stairs down").withPosition(layout.down()), rng);
         List<Inhabitant> mobs = population.settle(layout, PASSER_RADIUS, rng);
-        return new Level(depth, shape.width(), shape.height(), shape.cellSide(), material,
+        return new Level(depth, shape.width(), shape.height(), shape.cellSide(), passerRadius, material,
                 layout.walls(material, Materials.get(Materials.BEDROCK)),
                 layout.cells(), layout.up(), up, down, mobs,
                 typed(tessellation.type(), tessellation.params(shape.width(), shape.height(), shape.cellSide())),

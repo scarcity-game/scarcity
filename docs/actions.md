@@ -79,7 +79,23 @@ decision and its reasons are in `decisions-settled.md` (2026-11-16, crossing are
   replaced by the entity (same id, re-parented, its version continuing: the last
   version it had in the old area plus one) and the area is the player's.
 - **Leaving.** When the last player or npc leaves, the advance stops at the
-  departure: area time stops there, and nobody in it is up.
+  departure: area time stops there, and nobody in it is up, unless a mob goes
+  after it.
+- **Pursuit** (#1505, `Pursuit`). A player or npc that leaves is noted on the
+  stairs it took (`taken`, `resources.md`, "Stairs"). While a mob that can
+  `traverse`, is hostile to it (`resources.md`, "Factions") and is within 8 m of
+  those stairs is left, the area goes on after the departure, for at most 10 s
+  or until the crossing in progress then ends, and gives its mobs turns. Whether
+  a mob follows is its controller's decision, and it follows by `traverse` like
+  anyone. A mob isn't told that its quarry left: it finds out by seeing the stairs
+  ("Line of sight"), perhaps from where it last saw its quarry ("Memory"). It leaves later than the one it is after, so it gets a placeholder that
+  arrives that much later: the traveller has as long a head start below as it had
+  above. A mob never starts a warm-up.
+  - An area that went on is ahead of the game by up to those seconds. Someone who
+    comes back before the game has caught up arrives at the area's time, so game
+    time jumps by the difference.
+- **Arriving where somebody stands**: the traveller appears beside them, on the
+  first clear spot round the stairs, or on the stairs if there is none.
 - **Catch-up.** An area returned to starts at `game time - min(game time since
   the player left, 100)` and runs to game time the same way. The arrival is
   what lets it run: the actions paused when it was left end, and the services
@@ -328,9 +344,14 @@ with the context it needs, and the response carries the chosen intent
     "entities": [ …the walls in range, and the other entities it perceives… ],
     "cells": [ …the cells in range… ],
     "factions": { "goblin": {"hostileTo": ["player"]}, "…": "…" },
-    "memory": { "lastSeen": [ {"entity": "entity:…", "position": {"x": 3.5, "y": 5.5}, "time": 11.0} ] }
+    "memory": { "lastSeen": [ {"entity": "entity:…", "position": {"x": 3.5, "y": 5.5}, "time": 11.0} ] },
+    "passage": 0.32
   }
   ```
+
+  `passage` is the area's (`resources.md`, "Too big for an area"), so a service
+  plans the way of a big creature as the rules will take it; absent when the
+  area has none.
 
   `factions` is the faction relations of the area's game, its own or the
   standard ones (`resources.md`, "Factions"); a service reads it to know
@@ -343,9 +364,10 @@ with the context it needs, and the response carries the chosen intent
   it ("Line of sight", below). Walls come unresolved, naming
   their cell, as in the resource API. Items aren't sent: no intelligence
   plays an entity that holds any. Entities with `overlap: true` (blood,
-  stains, corpses, bones, stairs, stashes, dens) are sent only to a service
+  stains, corpses, bones, stashes, dens) are sent only to a service
   registered with `overlapping: true`: an area's marks pile up into hundreds
-  within range, and parsing them was most of a turn's cost (#592).
+  within range, and parsing them was most of a turn's cost (#592). Stairs that
+  `self` perceives are sent to every service, for "Pursuit".
 - **Line of sight** (#1551). `self` perceives an entity it sees or feels
   (`Sight`, `libs/world-model`):
   - It sees one whose position is within `range` and within its own `vision`,

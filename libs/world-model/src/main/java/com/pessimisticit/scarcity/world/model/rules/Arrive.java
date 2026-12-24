@@ -24,6 +24,9 @@ public final class Arrive implements Action<Arrive.Params> {
     /** The longest warm-up or catch-up, in time units. */
     public static final double WARM_UP = 100.0;
 
+    /** The least time an arrival takes, in time units: into an area already at the time the traveller left. */
+    public static final double SOONEST = 0.001;
+
     private final Effect<Appear.Params> appear;
 
     public Arrive(Effect<Appear.Params> appear) {

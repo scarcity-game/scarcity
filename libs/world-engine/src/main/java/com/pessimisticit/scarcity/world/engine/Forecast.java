@@ -80,13 +80,12 @@ final class Forecast {
 
     /**
      * The {@code contact} entry's result: the resources, where each is, and the distance between
-     * them (the sum of the radii, or the mover's radius for a polygon).
+     * them (the sum of the radii, or the mover's radius for a polygon; {@link Contacts#radius}).
      */
     ObjectNode result(Event event) {
         Entity mover = areaRun.peek(event.entity());
         Entity other = areaRun.peek(event.other());
-        double radius = mover.radius() == null ? 0.0 : mover.radius();
-        double reach = other.shape().contactDistance(radius);
+        double reach = other.shape().contactDistance(Contacts.radius(areaRun.area(), mover, other));
         List<String> resources = List.of(event.entity(), event.other());
         List<Position> at = List.of(mover.position(), other.position());
         return WorldJson.toObject(new ContactBody(resources, at, reach));
