@@ -1,6 +1,7 @@
 import { screen, waitFor, act } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ALICE, json, mockApi, storeTestSession } from '../test/mockApi.ts';
+import { openGameTab } from '../test/gameTab.ts';
 import { renderAt } from '../test/renderAt.tsx';
 import { StubWebSocket } from '../test/stubWebSocket.ts';
 import { PREFS } from '../prefs/catalogue.ts';
@@ -149,6 +150,7 @@ async function openLiveView() {
     return container.querySelector(`[data-entity-id="${ORBITER}"] circle`);
   }
   await waitFor(() => expect(mark(container)).toHaveAttribute('cx', '8'));
+  openGameTab();
   const ws = StubWebSocket.last;
   act(() => ws.open());
   act(() => ws.receive({ type: 'ready', user: ALICE.id, username: 'alice' }));
@@ -221,6 +223,8 @@ describe('area view animates an advance', () => {
     function mark(container: HTMLElement) {
       return container.querySelector(`[data-entity-id="${ORBITER}"] circle`);
     }
+    await screen.findByRole('region', { name: 'Messages' });
+    openGameTab();
     await waitFor(() => expect(container.querySelector('[data-seq="4"]')).not.toBeNull());
     expect(mark(container)).toHaveAttribute('cx', '8');
     expect(container.querySelector('[data-acting]')).toBeNull();

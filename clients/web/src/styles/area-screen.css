@@ -17,18 +17,6 @@
     'foot foot foot';
 }
 
-.area-screen[data-layout='stacked'] {
-  grid-template-columns: minmax(0, 1fr);
-  /* Stacked, the screen scrolls as a page: the inspector shows in full, the map and log keep a height. */
-  grid-template-rows: max-content minmax(26rem, 60dvh) max-content minmax(14rem, 40dvh);
-  grid-template-areas: 'bar' 'map' 'side' 'foot';
-  overflow-y: auto;
-}
-
-.area-screen[data-layout='stacked'] .area-side {
-  overflow: visible;
-}
-
 .area-bar {
   grid-area: bar;
   display: flex;

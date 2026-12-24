@@ -1,5 +1,6 @@
-import { fireEvent, render } from '@testing-library/react';
+import { fireEvent } from '@testing-library/react';
 import { describe, expect, it, vi, beforeEach } from 'vitest';
+import { renderGameLog } from '../test/gameTab.ts';
 import { LogPanel } from './LogPanel.tsx';
 import type { LogEntry } from './types.ts';
 import { showEveryMessage } from '../test/showEveryMessage.ts';
@@ -56,7 +57,7 @@ const LARGE_ENTRY_LIST = makeEntries(12000); // one row each
 describe('LogPanel windowing', () => {
   // Test 1: Live mode - should show a reasonable number of entries, with newest shown
   it('shows live mode with reasonable entry count and newest entry visible', () => {
-    const { container } = render(<LogPanel entries={LARGE_ENTRY_LIST} resources={new Map()} />);
+    const { container } = renderGameLog(<LogPanel entries={LARGE_ENTRY_LIST} resources={new Map()} />);
     const entries = container.querySelectorAll('.log-entry');
     expect(entries.length).toBeGreaterThan(0);
     expect(entries.length).toBeLessThanOrEqual(400);
@@ -72,7 +73,7 @@ describe('LogPanel windowing', () => {
 
   // Test 2: Replay mode with currentSeq 6000
   it('shows replay mode with currentSeq 6000 and correct marked element', () => {
-    const { container } = render(
+    const { container } = renderGameLog(
       <LogPanel entries={LARGE_ENTRY_LIST} resources={new Map()} currentSeq={6000} />
     );
 
@@ -86,7 +87,7 @@ describe('LogPanel windowing', () => {
 
   // Test 3: Performance test - rerendering with currentSeq changes should be fast
   it('rerenders quickly when changing currentSeq in replay mode', () => {
-    const { rerender } = render(
+    const { rerender } = renderGameLog(
       <LogPanel entries={LARGE_ENTRY_LIST} resources={new Map()} currentSeq={6000} />
     );
 
@@ -110,7 +111,7 @@ describe('LogPanel windowing', () => {
 
   // Test 4: Scrolling brings more entries in
   it('loads more entries when scrolling', () => {
-    const { container } = render(
+    const { container } = renderGameLog(
       <LogPanel entries={LARGE_ENTRY_LIST} resources={new Map()} />
     );
 
@@ -144,12 +145,12 @@ describe('LogPanel windowing', () => {
     const originalScrollY = window.scrollY;
     window.scrollTo = vi.fn();
 
-    render(
+    renderGameLog(
       <LogPanel entries={LARGE_ENTRY_LIST} resources={new Map()} currentSeq={100} />
     );
 
     // Rerender with different currentSeq values
-    const { rerender } = render(
+    const { rerender } = renderGameLog(
       <LogPanel entries={LARGE_ENTRY_LIST} resources={new Map()} currentSeq={5000} />
     );
     rerender(<LogPanel entries={LARGE_ENTRY_LIST} resources={new Map()} currentSeq={9000} />);

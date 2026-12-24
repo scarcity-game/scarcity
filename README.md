@@ -31,7 +31,7 @@ services/      independently deployed microservices (Java 25 / Spring Boot 4 by 
 libs/          shared libraries (e.g. map generation, the resource model)
 content/       content modules (e.g. music, tilesets, item tables)
 clients/       game clients
-  web/         React + Vite browser client
+  web/         React + Vite browser client, for desktop
 k8s-resources/ Kubernetes manifests for everything deployed (namespace `scarcity`)
 modules.yaml   module registry: CI builds, tests, and deploys what is listed here
 AGENTS.md      how humans and agents work in this repo; start here

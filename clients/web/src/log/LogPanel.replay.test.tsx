@@ -1,6 +1,7 @@
-import { fireEvent, render } from '@testing-library/react';
+import { fireEvent } from '@testing-library/react';
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { throwEntries } from '../replay/throwFixture.ts';
+import { renderGameLog } from '../test/gameTab.ts';
 import { LogPanel } from './LogPanel.tsx';
 import { showEveryMessage } from '../test/showEveryMessage.ts';
 
@@ -10,7 +11,7 @@ describe('LogPanel in replay mode', () => {
   it('marks the current entry, expands its tree and scrolls to it (without using scrollIntoView)', () => {
     const scrollIntoView = vi.fn();
     Element.prototype.scrollIntoView = scrollIntoView;
-    const { container, rerender } = render(
+    const { container, rerender } = renderGameLog(
       <LogPanel entries={throwEntries} resources={new Map()} currentSeq={12} />,
     );
     // Seq 12 is in a routine tree that is collapsed by default; the current entry opens it.
@@ -26,7 +27,7 @@ describe('LogPanel in replay mode', () => {
 
   it('calls onSelect on click and on Enter or Space, only for the entry itself', () => {
     const onSelect = vi.fn();
-    const { container } = render(
+    const { container } = renderGameLog(
       <LogPanel entries={throwEntries} resources={new Map()} currentSeq={null} onSelect={onSelect} />,
     );
     // A nested entry: the click goes to the innermost entry only.
@@ -42,7 +43,7 @@ describe('LogPanel in replay mode', () => {
 
   it('shows the intent that starts the throw tree, and selects it', () => {
     const onSelect = vi.fn();
-    const { container } = render(
+    const { container } = renderGameLog(
       <LogPanel entries={throwEntries} resources={new Map()} currentSeq={null} onSelect={onSelect} />,
     );
     const intent = container.querySelector('.log-entry[data-seq="13"]')!;

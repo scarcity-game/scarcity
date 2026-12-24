@@ -1,7 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { useLayoutSizes, type LayoutSizes } from './layoutStore.ts';
 import { Splitter } from './Splitter.tsx';
-import { useNarrow } from './useNarrow.ts';
 
 export interface AreaScreenProps {
   /** The slim top bar: connection, game time, replay controls. */
@@ -42,33 +41,23 @@ function sizeStyle(sizes: LayoutSizes): CSSProperties {
 
 /**
  * The area as an application screen: it fills its parent and never scrolls as a page; each region
- * scrolls inside itself. Wide: the map in the centre, the inspector on the side and the log below,
- * with splitters whose sizes are remembered per browser. Narrow: the regions stack, no splitters.
+ * scrolls inside itself. The map is in the centre, the inspector on the side and the log below, with
+ * splitters whose sizes are remembered per browser.
  */
 export function AreaScreen({ header, map, side, log }: AreaScreenProps) {
-  const narrow = useNarrow();
   const { sizes, update, reset } = useLayoutSizes();
-  function splitter(which: keyof LayoutSizes) {
-    return narrow ? null : <Splitters sizes={sizes} update={update} which={which} />;
-  }
   return (
-    <div
-      className="area-screen"
-      data-layout={narrow ? 'stacked' : 'split'}
-      style={sizeStyle(sizes)}
-    >
+    <div className="area-screen" style={sizeStyle(sizes)}>
       <header className="area-bar">
         {header}
-        {!narrow && (
-          <button type="button" className="reset-layout" onClick={reset}>
-            Reset layout
-          </button>
-        )}
+        <button type="button" className="reset-layout" onClick={reset}>
+          Reset layout
+        </button>
       </header>
       <div className="area-region area-map">{map}</div>
-      {splitter('side')}
+      <Splitters sizes={sizes} update={update} which="side" />
       <div className="area-region area-side">{side}</div>
-      {splitter('log')}
+      <Splitters sizes={sizes} update={update} which="log" />
       <div className="area-region area-footer">{log}</div>
     </div>
   );
