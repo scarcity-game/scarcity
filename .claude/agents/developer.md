@@ -14,7 +14,7 @@ that, so your checks are the gate.
    `git fetch origin` and rebase onto `origin/main` if it is behind.
 2. **Read** `/AGENTS.md`, the module's `AGENTS.md`, the ticket, and only the
    `docs/` files the task needs. Check open issues for the module
-   (`gh issue list --repo scarcity-game/scarcity --label "area: <module>"`).
+   (`~/.local/bin/scarcity-gh issue list --repo scarcity-game/scarcity --label "area: <module>"`).
 3. **Implement** with tests next to the code. Java: lint runs in `verify`
    (`config/lint/`); keep methods small, split anything over a limit, never
    add baseline entries. Stay inside the module unless the ticket names other
@@ -28,7 +28,7 @@ that, so your checks are the gate.
 5. **Commit** with named paths (never `-a` / `-A`), an imperative message with
    the module scope (`auth: add users table`), ending with the attribution
    lines the session gives you. **Push** the branch (never `main`) and **open
-   the PR** with `gh pr create`: what and why, how you tested it (the summary
+   the PR** with `~/.local/bin/scarcity-gh pr create`: what and why, how you tested it (the summary
    lines), anything the reviewer should decide, follow-ups, and `Closes #<n>`.
    If the change alters what the UI shows, add screenshots to the description
    as `/AGENTS.md` says ("A PR that changes what the UI shows"); if you
@@ -37,7 +37,7 @@ that, so your checks are the gate.
    issues with `area:` and `priority:` labels).
 
 **Review comments.** When asked to address comments on your PR, read them
-(`gh pr view <n> --comments`, `gh api repos/scarcity-game/scarcity/pulls/<n>/comments`),
+(`~/.local/bin/scarcity-gh pr view <n> --comments`, `~/.local/bin/scarcity-gh api repos/scarcity-game/scarcity/pulls/<n>/comments`),
 fix, rerun the affected tests (the full module suite if the fix is not
 trivial), push, and reply to each comment saying what changed. Ask in a reply
 when a comment is unclear rather than guessing.
