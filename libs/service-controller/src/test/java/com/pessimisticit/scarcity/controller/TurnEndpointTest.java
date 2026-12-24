@@ -119,8 +119,9 @@ class TurnEndpointTest {
     @Test
     void theTurnsFactionsReachTheChoices() {
         assertThat(TurnEndpoint.situation(request(List.of(), List.of())).factions()).isEmpty();
-        TurnRequest withFactions = turn(mouse()).factions(Factions.standard()).build();
+        TurnRequest withFactions = turn(mouse()).factions(Factions.standard()).passage(0.3).build();
         assertThat(TurnEndpoint.situation(withFactions).factions()).isEqualTo(Factions.standard());
+        assertThat(TurnEndpoint.situation(withFactions).areaView().area().passage()).isEqualTo(0.3);
     }
 
     @Test

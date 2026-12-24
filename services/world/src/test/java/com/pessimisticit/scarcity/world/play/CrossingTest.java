@@ -12,6 +12,7 @@ import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.ItemPrototypes;
 import com.pessimisticit.scarcity.world.model.Placeholder;
 import com.pessimisticit.scarcity.world.model.Position;
+import com.pessimisticit.scarcity.world.model.Prototypes;
 import com.pessimisticit.scarcity.world.model.ResourceKind;
 import com.pessimisticit.scarcity.world.model.Stairs;
 import com.pessimisticit.scarcity.world.seed.Levels;
@@ -102,6 +103,60 @@ class CrossingTest extends WorldTest {
                 .hasSizeGreaterThan(4);
         assertThat(store.children(below, ResourceKind.CELL, 0, 50).total())
                 .as("the level's cells (#353)").isGreaterThan(4);
+    }
+
+    private void acts(String body, String token) throws Exception {
+        var response = postIntent(body, token);
+        assertThat(response.statusCode()).as(response.body()).isEqualTo(200);
+    }
+
+    @Test
+    void aMobThatFollowsArrivesAsFarBehindAsItWas() throws Exception {
+        setUp();
+        String goblin = "entity:00000000-0000-4000-8000-0000000000d2";
+        String brawler = TestSupport.serviceToken("brawler");
+        tx.executeWithoutResult(_ -> store.create(Prototypes.get("goblin").withPosition(new Position(3.0, 2.0))
+                .withId(goblin), WorldIds.AREA));
+        traverse(HERO, STAIRS);
+        acts(waitIntent(WorldIds.ORBITER, 5.0), ORBITAL);
+        acts(waitIntent(goblin, 1.0), brawler);
+        String below = store.areaOf(((Stairs) entity(STAIRS)).to()).orElseThrow();
+        acts("{\"entity\":\"" + goblin + "\",\"actionSpec\":{\"type\":\"traverse\",\"params\":{\"stairs\":\"" + STAIRS
+                + "\"}}}", brawler);
+        assertThat(area().time()).as("the area above ran on to the orbiter's turn").isEqualTo(5.0);
+
+        mouseWaits(mouseIn(below));
+        assertThat(store.areaOf(HERO)).as("the hero left at 1").contains(below);
+        assertThat(((Area) resource(below)).time()).isEqualTo(1.0);
+        assertThat(store.exists(goblin)).as("the goblin left at 2").isFalse();
+
+        acts(waitIntent(HERO, 3.0), token());
+        mouseWaits(mouseIn(below));
+        assertThat(store.areaOf(goblin)).as("so it arrives at 2").contains(below);
+        assertThat(((Area) resource(below)).time()).isEqualTo(2.0);
+        assertThat(entity(goblin).position()).as("beside the hero, who stands on the stairs")
+                .isNotEqualTo(entity(HERO).position());
+        assertThat(((Area) resource(below)).passage()).as("the level knows how wide its ways are").isNotNull();
+        assertThat(jdbc.queryForObject("SELECT home FROM mob_home WHERE entity = ?", String.class, goblin))
+                .as("a follower is a visitor below (#1552)").isEqualTo(WorldIds.AREA);
+    }
+
+    @Test
+    void comingBackToAnAreaThatIsAheadArrivesAtItsTime() throws Exception {
+        setUp();
+        traverse(HERO, STAIRS);
+        acts(waitIntent(WorldIds.ORBITER, 5.0), ORBITAL);
+        assertThat(area().time()).as("the hero left at 1 and the area went on").isEqualTo(5.0);
+        String pair = ((Stairs) entity(STAIRS)).to();
+        String below = store.areaOf(pair).orElseThrow();
+        mouseWaits(mouseIn(below));
+        traverse(HERO, pair);
+        mouseWaits(mouseIn(below));
+        acts(waitIntent(WorldIds.ORBITER, 1.0), ORBITAL);
+
+        assertThat(store.areaOf(HERO)).contains(WorldIds.AREA);
+        assertThat(area().time()).as("not back at 2, when it left the level below").isGreaterThan(5.0).isLessThan(5.1);
+        assertThat(((Stairs) entity(STAIRS)).taken()).as("it is back: no trail").isNull();
     }
 
     @Test
