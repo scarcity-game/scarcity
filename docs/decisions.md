@@ -33,8 +33,8 @@ the same intents API.
   war for players (#1554).
 - **Two parts.** Perception is typed and written by world: whom it last saw, where and when, and the cells it has seen.
   The mind is small, size-capped, opaque to world and written by the intelligence: its mode, since when, its goal.
-- **An empty place is forgotten (#1552).** A stateless service would otherwise go back for ever to where it last saw its
-  quarry. A mob remembers only those it is hostile to; one that has to remember others changes that.
+- **A searched place is forgotten (#1552).** A stateless service would otherwise go back for ever to where it last saw its
+  quarry. Searched, not seen empty from afar: that forgot a quarry the moment it stepped round a corner. A mob remembers only those it is hostile to; one that has to remember others changes that.
 - **Hidden.** Both are kept apart from the resources clients read, so a player can't see what a mob intends.
 - **Open.** Whether a mob knows its home level's layout from the start; until that is settled the cells in range are
   sent whole.
