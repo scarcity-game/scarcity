@@ -4,8 +4,6 @@ import com.pessimisticit.scarcity.controller.Choice.Plan;
 import com.pessimisticit.scarcity.controller.Choice.Situation;
 import com.pessimisticit.scarcity.controller.TurnFrame;
 import com.pessimisticit.scarcity.hunting.Paths;
-import com.pessimisticit.scarcity.hunting.Quarry;
-import com.pessimisticit.scarcity.hunting.Roaming;
 import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.Entity;
@@ -52,9 +50,7 @@ final class Den {
     }
 
     static Hunter hunter(long seed) {
-        SplittableRandom rng = new SplittableRandom(seed);
-        Paths paths = new Paths(ObservationRegistry.NOOP, "predator");
-        return new Hunter(SETTINGS, new Quarry(paths), new Roaming(2.0, 120.0, rng, paths), new Flight(2.0, paths), rng);
+        return new Hunter(SETTINGS, new Paths(ObservationRegistry.NOOP, "predator"), new SplittableRandom(seed));
     }
 
     /** A beast as the service reads it, with {@code share} of its hp. */

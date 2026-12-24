@@ -11,8 +11,8 @@ token check and the planning; read its AGENTS.md). It keeps no state between
 turns, so any replica answers any turn.
 
 Java 25, Spring Boot 4.1, package `com.pessimisticit.scarcity.brawler`.
-- Depends on `libs/service-controller`, `libs/hunting` (`Quarry`, `Roaming`, `Paths`; `BrawlerConfig` makes
-  them), `libs/combat` (`Strike`'s `reach`, `gap`, `specFor`), `libs/observability` and
+- Depends on `libs/service-controller`, `libs/hunting` (`Quarry`, `Trail`, `Roaming`, `Paths`; `BrawlerConfig`
+  makes them), `libs/combat` (`Strike`'s `reach`, `gap`, `specFor`), `libs/observability` and
   `spring-security-oauth2-jose`.
 - Lint applies with no baseline entries.
 
@@ -43,6 +43,9 @@ switch one off (0).
   - It steps toward the first waypoint, at most `Step.reach` and at most
     `brawler.step.max-distance`.
   - The way is planned again every turn.
+- Follow (`Trail`, #1505): with no quarry in sight, and stairs in sight that someone it is hostile to left by less than
+  10 s ago (`Pursuit.trail`, `docs/actions.md`, "Pursuit"), it steps toward the stairs as it does toward a quarry. It
+  comes before searching; a mob that doesn't see the stairs searches first, and sees them from there.
 - Search (`Roaming`, #1552): with nobody to fight in sight, it goes along the way to where it last saw a foe, the latest
   in the turn's `memory`, if that was at most `brawler.search.max-age` (60) game seconds ago. world forgets the place
   once the brawler has been there without finding it, so it looks there once and then roams.
@@ -53,6 +56,7 @@ switch one off (0).
   - The first point with a `Pathfinder.path` to it wins; the step goes toward the path's first waypoint.
   - Stateless, so a random walk: the point is drawn again each turn. (A heading kept between turns would
     spread them faster; it needs state, see follow-ups.)
+- `traverse` (`TraverseChoice`): those stairs, once they are within `Traverse.REACH`.
 - `wait` (`WaitChoice`): with no quarry and nowhere to roam to (no speed, or no way to any of the 5 points),
   or a quarry out of reach with no way to it.
 
@@ -60,7 +64,7 @@ The quarry and its way are found once per turn and shared by the choices,
 like diver's `Stairway`.
 
 Metrics `brawler.intents{outcome}`, observation `brawler.turn`, and `brawler.path`
-(tag `purpose`: `quarry`, `search`, `roam`) around each pathfinding search (`Paths`, #592).
+(tag `purpose`: `quarry`, `trail`, `search`, `roam`) around each pathfinding search (`Paths`, #592).
 
 ## Configuration (`application.yml`: `controller` and `brawler`, `@Validated`)
 | env var / key | default | meaning |
@@ -68,7 +72,7 @@ Metrics `brawler.intents{outcome}`, observation `brawler.turn`, and `brawler.pat
 | `controller.mode` | `endpoint` | fixed in `application.yml` |
 | `AUTH_JWKS_URI` | `http://localhost:8080/api/auth/.well-known/jwks.json` | auth's keys, to verify world's token; k8s `http://auth:8080/api/auth/.well-known/jwks.json` |
 | `BRAWLER_SEED` | random (logged at startup) | the draws' seed; the roam's draws |
-| `controller.weights` | strike, step, wait 1.0 | 0 switches one off |
+| `controller.weights` | strike, traverse, step, wait 1.0 | 0 switches one off |
 | `brawler.step.max-distance` | 2.0 | the longest step it plans |
 | `brawler.wait.duration` | 1.0 | |
 
@@ -78,6 +82,8 @@ Metrics `brawler.intents{outcome}`, observation `brawler.turn`, and `brawler.pat
   - exactly one choice is feasible each turn
   - a quarry in reach is struck; one out of reach is chased; the last step stops in reach
   - a quarry in reach behind a wall is walked round to, then struck
+  - it goes to the stairs its quarry left by and takes them, but not after one it isn't hostile to, nor with a quarry here
+  - a giant goes through a gap as wide as the area's passage, and round it with none
   - it goes for the nearest
   - kin and sides its faction isn't hostile to are left alone (under the arena's relations and under the standard ones)
   - a neutral strikes back at a foe

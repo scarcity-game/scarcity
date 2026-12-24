@@ -11,6 +11,7 @@ import com.pessimisticit.scarcity.world.model.Turn;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
 import com.pessimisticit.scarcity.world.model.rules.Death;
 import com.pessimisticit.scarcity.world.model.rules.Departure;
+import com.pessimisticit.scarcity.world.model.rules.Pursuit;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -213,10 +214,10 @@ final class AreaRun implements AreaView {
 
     /**
      * The game needs a decision (docs/actions.md, "Game time"): a controlled entity is idle, none
-     * is left, or no player or npc is here any more, so the area stops.
+     * is left, or no player or npc is here any more nor followed, so the area stops.
      */
-    boolean needsDecision() {
-        return !occupied() || entities.values().stream().noneMatch(entity -> entity.controller() != null) || anyIdle();
+    boolean needsDecision(double now) {
+        return !occupied(now) || entities.values().stream().noneMatch(entity -> entity.controller() != null) || anyIdle();
     }
 
     /** A controlled entity is idle: someone has to decide. */
@@ -224,9 +225,12 @@ final class AreaRun implements AreaView {
         return entities.values().stream().anyMatch(entity -> entity.controller() != null && entity.idle());
     }
 
-    /** A player or npc is here, or arriving: only then does the area run and give turns (docs/actions.md, "Turns"). */
-    boolean occupied() {
-        return entities.values().stream().anyMatch(Entity::occupies);
+    /**
+     * A player or npc is here, or arriving, or left just now with a mob after it ({@link Pursuit}): only then does the
+     * area run and give turns (docs/actions.md, "Turns").
+     */
+    boolean occupied(double now) {
+        return entities.values().stream().anyMatch(Entity::occupies) || new Pursuit(this, factions, now).goingOn();
     }
 
     /** The version a log change of {@code id} carries: what the advance writes, or null if it writes none. */

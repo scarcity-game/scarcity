@@ -19,6 +19,8 @@ import com.pessimisticit.scarcity.world.model.Memory;
 import com.pessimisticit.scarcity.world.model.Mind;
 import com.pessimisticit.scarcity.world.model.Mind.Mode;
 import com.pessimisticit.scarcity.world.model.Position;
+import com.pessimisticit.scarcity.world.model.Stairs;
+import com.pessimisticit.scarcity.world.model.rules.Traverse;
 import java.util.List;
 import java.util.stream.LongStream;
 import org.junit.jupiter.api.Test;
@@ -126,6 +128,22 @@ class HunterTest {
     }
 
     @Test
+    void itFollowsOneThatLeftByTheStairsUnlessItIsBadlyHurt() {
+        Entity stairs = Stairs.down("stairs").withTo(MATE, "area:00000000-0000-4000-8000-000000000009")
+                .withTaken(new Stairs.Taken(HERO, "player", 0.0)).withPosition(new Position(3.0, 1.5))
+                .withId("entity:00000000-0000-4000-8000-0000000000e4").withVersion(1);
+        Plan toward = hunter(1).plan(turn(beast("lynx", SELF, new Position(0.5, 1.5), 1.0), 1.0, Memory.NONE, stairs));
+        assertThat(to(toward).distanceTo(stairs.position())).isLessThan(2.5);
+        Entity there = beast("lynx", SELF, new Position(2.8, 1.5), 1.0);
+        Plan down = hunter(1).plan(turn(there, 1.0, Memory.NONE, stairs));
+        assertThat(down.actionSpec()).isEqualTo(Traverse.specFor(new Traverse.Params(stairs.id())));
+        assertThat(mind(down).mode()).isEqualTo(Mode.HUNT);
+        assertThat(type(hunter(1).plan(turn(there, 11.0, Memory.NONE, stairs)))).as("too late").isNotEqualTo("traverse");
+        Entity hurt = beast("lynx", SELF, there.position(), 0.1);
+        assertThat(type(hunter(1).plan(turn(hurt, 1.0, Memory.NONE, stairs)))).isEqualTo("wait");
+    }
+
+    @Test
     void corneredItFights() {
         // In the corner, with the hero upon it: nowhere to hide first, and no step leads away.
         Entity lynx = beast("lynx", SELF, new Position(0.3, 0.3), 0.1);
@@ -190,7 +208,7 @@ class HunterTest {
     void exactlyOneChoiceIsFeasible() {
         Hunter hunter = hunter(1);
         Situation turn = turn(beast("wolf", SELF, LEFT, 1.0), 1.0, Memory.NONE, hero(NEAR));
-        assertThat(List.of("strike", "step", "wait")).filteredOn(name -> new HuntChoice(name, hunter).plan(turn).feasible())
+        assertThat(List.of("strike", "traverse", "step", "wait")).filteredOn(name -> new HuntChoice(name, hunter).plan(turn).feasible())
                 .hasSize(1);
     }
 }

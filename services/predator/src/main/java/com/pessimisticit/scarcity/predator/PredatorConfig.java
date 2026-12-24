@@ -4,9 +4,8 @@ import com.pessimisticit.scarcity.combat.Strike;
 import com.pessimisticit.scarcity.controller.Choice;
 import com.pessimisticit.scarcity.controller.CommonProperties;
 import com.pessimisticit.scarcity.hunting.Paths;
-import com.pessimisticit.scarcity.hunting.Quarry;
-import com.pessimisticit.scarcity.hunting.Roaming;
 import com.pessimisticit.scarcity.world.model.rules.Step;
+import com.pessimisticit.scarcity.world.model.rules.Traverse;
 import com.pessimisticit.scarcity.world.model.rules.Wait;
 import io.micrometer.observation.ObservationRegistry;
 import java.util.random.RandomGenerator;
@@ -20,16 +19,17 @@ class PredatorConfig {
     @Bean
     Hunter hunter(PredatorProperties settings, CommonProperties commonProperties, RandomGenerator rng,
             ObservationRegistry observations) {
-        Paths paths = new Paths(observations, commonProperties.principal());
-        double maxDistance = settings.stepSettings().maxDistance();
-        return new Hunter(settings, new Quarry(paths),
-                new Roaming(maxDistance, settings.searchSettings().maxAge(), rng, paths),
-                new Flight(maxDistance, paths), rng);
+        return new Hunter(settings, new Paths(observations, commonProperties.principal()), rng);
     }
 
     @Bean
     Choice strikeChoice(Hunter hunter) {
         return new HuntChoice(Strike.NAME, hunter);
+    }
+
+    @Bean
+    Choice traverseChoice(Hunter hunter) {
+        return new HuntChoice(Traverse.NAME, hunter);
     }
 
     @Bean

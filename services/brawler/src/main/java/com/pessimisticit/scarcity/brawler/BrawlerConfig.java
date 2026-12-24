@@ -4,6 +4,7 @@ import com.pessimisticit.scarcity.controller.CommonProperties;
 import com.pessimisticit.scarcity.hunting.Paths;
 import com.pessimisticit.scarcity.hunting.Quarry;
 import com.pessimisticit.scarcity.hunting.Roaming;
+import com.pessimisticit.scarcity.hunting.Trail;
 import io.micrometer.observation.ObservationRegistry;
 import java.util.random.RandomGenerator;
 import org.springframework.context.annotation.Bean;
@@ -21,6 +22,11 @@ class BrawlerConfig {
     @Bean
     Quarry quarry(Paths paths) {
         return new Quarry(paths);
+    }
+
+    @Bean
+    Trail trail(Quarry quarry, Paths paths, BrawlerProperties brawlerProperties) {
+        return new Trail(quarry, paths, brawlerProperties.stepSettings().maxDistance());
     }
 
     @Bean

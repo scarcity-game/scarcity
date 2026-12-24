@@ -12,7 +12,9 @@ import java.util.List;
  * {@code activeEntity}, the only one that may act; the rest are
  * {@code pending}. {@code activeEntity} is null (absent in JSON) when nobody
  * is; {@code pending} is never null, and absent in JSON reads as empty. Its
- * children are its entities. It has no size: its walls are its edges
+ * children are its entities. {@code passage} is the radius of the widest body its ways were made to let through; a
+ * wider one passes walls as if it were that wide (docs/resources.md, "Too big for an area"). Absent: no body does.
+ * It has no size: its walls are its edges
  * (docs/resources.md, "Walls"). The {@code width} and {@code height} that
  * areas stored before #298 have are ignored on read, and gone once it is
  * written again.
@@ -25,6 +27,7 @@ public final class Area extends Resource {
     private Integer depth;
     private Turn activeEntity;
     private List<Turn> pending;
+    private Double passage;
 
     /** For Jackson. */
     private Area() {
@@ -84,6 +87,11 @@ public final class Area extends Resource {
         return pending;
     }
 
+    /** The radius, in metres, of the widest body the area's ways were made for; null when it isn't known. */
+    public Double passage() {
+        return passage;
+    }
+
     @Override
     protected void validate() {
         super.validate();
@@ -97,6 +105,16 @@ public final class Area extends Resource {
         if (activeEntity == null && !pending.isEmpty()) {
             throw new IllegalArgumentException("pending: nobody is active, so nobody is pending");
         }
+        if (passage != null) {
+            Check.positive(passage, "passage");
+        }
+    }
+
+    public Area withPassage(Double radius) {
+        Area copy = copy();
+        copy.passage = radius;
+        copy.validate();
+        return copy;
     }
 
     public Area withTime(double newTime) {

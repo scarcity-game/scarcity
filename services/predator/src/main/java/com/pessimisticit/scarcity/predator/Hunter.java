@@ -4,8 +4,10 @@ import com.pessimisticit.scarcity.combat.Strike;
 import com.pessimisticit.scarcity.controller.Choice.Plan;
 import com.pessimisticit.scarcity.controller.Choice.Situation;
 import com.pessimisticit.scarcity.hunting.Leg;
+import com.pessimisticit.scarcity.hunting.Paths;
 import com.pessimisticit.scarcity.hunting.Quarry;
 import com.pessimisticit.scarcity.hunting.Roaming;
+import com.pessimisticit.scarcity.hunting.Trail;
 import com.pessimisticit.scarcity.world.model.Draws;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Mind;
@@ -18,7 +20,7 @@ import java.util.random.RandomGenerator;
 
 /**
  * What a beast does with its turn, and the {@link Mind} it has afterwards. Hunting, it strikes the nearest foe in
- * reach, goes to it round walls, looks where it last saw one, or roams; one that hunts in a pack holds back near its
+ * reach, goes to it round walls, follows one by the stairs, looks where it last saw one, or roams; one that hunts in a pack holds back near its
  * quarry for the others. Once its hp falls below its nerve it flees: out of its foes' sight, where it rests until it has
  * healed. Cornered, it fights.
  */
@@ -29,17 +31,20 @@ final class Hunter {
 
     private final PredatorProperties settings;
     private final Quarry quarry;
+    private final Trail trail;
     private final Roaming roaming;
     private final Flight flight;
     private final RandomGenerator rng;
-    /** The turn this thread is planning, and its plan: the three choices ask one after the other. */
+    /** The turn this thread is planning, and its plan: the choices ask one after the other. */
     private final ThreadLocal<Planned> planned;
 
-    Hunter(PredatorProperties settings, Quarry quarry, Roaming roaming, Flight flight, RandomGenerator rng) {
+    Hunter(PredatorProperties settings, Paths paths, RandomGenerator rng) {
+        double maxDistance = settings.stepSettings().maxDistance();
         this.settings = settings;
-        this.quarry = quarry;
-        this.roaming = roaming;
-        this.flight = flight;
+        this.quarry = new Quarry(paths);
+        this.trail = new Trail(quarry, paths, maxDistance);
+        this.roaming = new Roaming(maxDistance, settings.searchSettings().maxAge(), rng, paths);
+        this.flight = new Flight(maxDistance, paths);
         this.rng = rng;
         this.planned = new ThreadLocal<>();
     }
@@ -97,8 +102,7 @@ final class Hunter {
         double now = turn.turnFrame().since();
         Optional<Entity> target = quarry.target(turn);
         if (target.isEmpty()) {
-            Plan roam = roaming.plan(turn);
-            return new Act(roam.feasible() ? roam : rest(), before.in(Mode.HUNT, now));
+            return new Act(seek(turn), before.in(Mode.HUNT, now));
         }
         Optional<Plan> strike = strike(turn);
         if (strike.isPresent()) {
@@ -106,6 +110,13 @@ final class Hunter {
         }
         Mind mind = before.in(share < 1.0 ? Mode.POUNCE : approach(turn, before, target.get()), now);
         return new Act(mind.mode() == Mode.GATHER ? rest() : chase(turn), mind);
+    }
+
+    /** With no foe in sight: after one that left by the stairs, else to where it last saw one, else anywhere. */
+    private Plan seek(Situation turn) {
+        Plan follow = trail.plan(turn);
+        Plan plan = follow.feasible() ? follow : roaming.plan(turn);
+        return plan.feasible() ? plan : rest();
     }
 
     /** Whether it goes on, holds back for its pack, or goes in, unhurt and with {@code target} out of reach. */

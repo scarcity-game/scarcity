@@ -39,6 +39,7 @@ controller:
   # One action is planned each turn (Hunter), so one of these is feasible; a weight of 0 switches an action off.
   weights:
     strike: 1.0
+    traverse: 1.0
     step: 1.0
     wait: 1.0
 

@@ -80,7 +80,7 @@ final class Advance {
         BoundAction<?> bound = Admission.check(intent, areaRun, catalogue,
                 before.isEmpty() ? null : before.getFirst().entity());
         begin(intent, bound);
-        Double stopAt = areaRun.needsDecision() ? now : null;
+        Double stopAt = areaRun.needsDecision(now) ? now : null;
         return finish(stopAt, Double.POSITIVE_INFINITY);
     }
 
@@ -177,7 +177,7 @@ final class Advance {
      * ends at {@code until} anyway.
      */
     private boolean decisionNeeded(double until) {
-        return until == Double.POSITIVE_INFINITY ? areaRun.needsDecision() : areaRun.anyIdle();
+        return until == Double.POSITIVE_INFINITY ? areaRun.needsDecision(now) : areaRun.anyIdle();
     }
 
     /**
@@ -202,7 +202,7 @@ final class Advance {
      * start (created idle) is queued from now. An area with no player, npc or arrival gives no turns.
      */
     private List<Turn> queue() {
-        if (!areaRun.occupied()) {
+        if (!areaRun.occupied(now)) {
             return List.of();
         }
         return areaRun.entities().entrySet().stream()

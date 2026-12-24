@@ -7,7 +7,7 @@ predator is an **intelligence service**, built like `services/brawler`
 (docs/actions.md, "Intelligence services"): no WebSocket, no calls out, no
 state, no secret. Java 25, Spring Boot 4.1, package
 `com.pessimisticit.scarcity.predator`. Depends on `libs/hunting` (`Quarry`,
-`Roaming`, `Paths`, `Leg`), `libs/service-controller`, `libs/combat`,
+`Trail`, `Roaming`, `Paths`, `Leg`), `libs/service-controller`, `libs/combat`,
 `libs/observability` and `spring-security-oauth2-jose`. No lint baseline
 entries.
 
@@ -21,7 +21,7 @@ that action under its name, so exactly one choice is feasible.
 
 - **hunt**: the nearest creature it is hostile to of those world tells it of.
   In reach with no wall between (`Strike.inReach`): `strike`. Else `step` along the way to it, at most `step.max-distance`. With nobody in
-  sight: to where it last saw a foe (at most `search.max-age` ago), else it roams (libs/hunting).
+  sight: after one that left by stairs it sees (`Trail`: `step`, then `traverse`), else to where it last saw a foe (at most `search.max-age` ago), else it roams (libs/hunting).
 - **gather**, for a species that `packs()`, unhurt, within `pack.distance` of its
   quarry while another of its species it can see is farther from it: `wait`, for at most `pack.patience`.
 - **pounce**: done waiting, or hurt, or it has struck: as hunt, without gathering again until its quarry is out
@@ -34,14 +34,14 @@ that action under its name, so exactly one choice is feasible.
   - Else it is cornered: `strike` if it can, or `wait`.
 
 Metrics `predator.intents{outcome}`, observations `predator.turn` and
-`predator.path` (`purpose`: `quarry`, `search`, `flee`, `roam`).
+`predator.path` (`purpose`: `quarry`, `trail`, `search`, `flee`, `roam`).
 
 ## Configuration (`application.yml`: `controller` and `predator`, `@Validated`)
 | env var / key | default | meaning |
 |---|---|---|
 | `AUTH_JWKS_URI` | `http://localhost:8080/api/auth/.well-known/jwks.json` | auth's keys, to verify world's token |
 | `PREDATOR_SEED` | random (logged at startup) | the draws' seed: nerve, roaming |
-| `controller.weights` | strike, step, wait 1.0 | 0 switches an action off |
+| `controller.weights` | strike, traverse, step, wait 1.0 | 0 switches an action off |
 | `predator.step.max-distance` | 2.0 | metres |
 | `predator.search.max-age` | 120.0 | game seconds |
 | `predator.pack.distance`, `.patience` | 4.0, 6.0 | metres, game seconds |
@@ -52,7 +52,7 @@ Metrics `predator.intents{outcome}`, observations `predator.turn` and
 `mvn -B -f ../../pom.xml -pl services/predator -am verify` (no Docker).
 - `HunterTest`, in `Den` (a walled room with a wall across it, each turn told as world tells it): a quarry in reach,
   chased, and hunted down round the wall; a hurt beast hides, rests and hunts again; its hiding place is kept while it is good;
-  cornered; packs; nerve; no blow through a wall.
+  cornered; following by the stairs; packs; nerve; no blow through a wall.
 - `PredatorAppTest`: the wired service, `POST /turn` with a token from a test JWKS.
 
 ## Deployment

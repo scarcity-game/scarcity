@@ -95,6 +95,22 @@ class TurnContextsTest {
     }
 
     @Test
+    void stairsInSightAndTheAreasPassageAreSentToEveryService() {
+        String inSight = "entity:00000000-0000-4000-8000-0000000000c6";
+        String behindTheWall = "entity:00000000-0000-4000-8000-0000000000c7";
+        AreaSnapshot stairs = with(
+                stored(Prototypes.get("stairs-down").withPosition(new Position(0.5, 3.5)), inSight),
+                stored(Prototypes.get("stairs-up").withPosition(new Position(3.5, 0.5)), behindTheWall));
+        Map<String, Entity> entities = new TreeMap<>();
+        stairs.entities().forEach(entity -> entities.put(entity.id(), entity));
+        AreaView view = AreaView.of(AREA, stairs.area().withPassage(0.4), entities, new TreeMap<>(stairs.cells()));
+
+        TurnRequest request = TurnContexts.of(view, MOUSE, 3.0, service(8.0), AreaMemories.none()).orElseThrow();
+        assertThat(request.entities()).extracting(Entity::id).contains(inSight).doesNotContain(behindTheWall);
+        assertThat(request.passage()).isEqualTo(0.4);
+    }
+
+    @Test
     void whatIsBehindAWallIsNotSentButTheWallAndCellsAre() {
         // Beyond the wall cell at x 1..2, in range and within the mouse's vision.
         String hidden = "entity:00000000-0000-4000-8000-0000000000a7";

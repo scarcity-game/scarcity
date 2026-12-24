@@ -173,7 +173,8 @@ public final class ArenaGame {
         String playerId = Ids.newId(ResourceKind.ENTITY, rng);
         Characters.Character character = characters.make(choice, owner.username(), rng).placed(playerId, MIDDLE, user);
         Game game = new Game("Arena", GameSeed.draw(rng, build)).withFactions(factions(options)).withOwner(owner);
-        Area area = new Area("Arena", 0.0, 0, new Turn(playerId, user, 0.0), List.of());
+        Area area = new Area("Arena", 0.0, 0, new Turn(playerId, user, 0.0), List.of())
+                .withPassage(creatures.radius());
         List<Entity> walls = room.walls().stream().map(wall -> wall.<Entity>withId(Ids.newId(ResourceKind.ENTITY, rng)))
                 .toList();
         return new Arena(game.withId(Ids.newId(ResourceKind.GAME, rng)),
