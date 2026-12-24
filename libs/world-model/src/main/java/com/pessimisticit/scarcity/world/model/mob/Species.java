@@ -25,7 +25,7 @@ public abstract class Species extends Mob implements FactionMember {
     /** Fights whatever it is hostile to: the brawler service. */
     protected static final String BRAWLER = "brawler";
 
-    /** Hunts, and flees at low health: the predator service (#1511; world routes it to brawler until then). */
+    /** Hunts, and flees at low health: the predator service. */
     protected static final String PREDATOR = "predator";
 
     /** Wanders until confronted: the grazer service (#1512; world routes it to brawler until then). */
@@ -50,6 +50,19 @@ public abstract class Species extends Mob implements FactionMember {
      */
     public boolean drifts() {
         return false;
+    }
+
+    /** Whether, played by the predator service, it closes in on its quarry together with others of its species. */
+    public boolean packs() {
+        return false;
+    }
+
+    /**
+     * The share of its max hp below which, played by the predator service, it flees; each mob's own varies around it.
+     * 0: it never does.
+     */
+    public double fleesBelow() {
+        return 0.3;
     }
 
     /** Paint slot to colour, one for each slot of its category; the same for every mob of the class. */

@@ -13,7 +13,7 @@ answers any turn. Java 25, Spring Boot 4.1, package
 `libs/combat` (`strike` and its reach),
 `libs/observability` and `spring-security-oauth2-jose` (to verify world's
 token). Lint applies with no baseline entries. One service per kind of
-mind: `brawler` plays fighters; `predator` (#1511) and `grazer` (#1512) follow.
+mind: `brawler` plays fighters, `predator` hunting beasts; `grazer` (#1512) follows.
 
 ## What it plays
 Each choice is a `@Component` implementing `Choice`, weighted in

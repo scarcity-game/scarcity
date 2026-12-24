@@ -56,4 +56,10 @@ public final class AncientDragon extends Dragon implements Reptile {
     protected Map<String, String> colours() {
         return COLOURS;
     }
+
+    /** It hardly ever flees. */
+    @Override
+    public double fleesBelow() {
+        return 0.1;
+    }
 }

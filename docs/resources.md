@@ -911,7 +911,8 @@ An `equipment` entry of a piece made well or badly carries its `quality`:
   **mob** (`Goblin`: its game values, its colours, and the intelligence
   service that plays it, which is its prototype's `controller` and so every
   mob made from it: `brawler`, `predator`, `grazer` or `microbe`, #1514). A mob microbe plays may
-  also drift toward its prey (`Species.drifts()`: oozes, fungi, the zombie).
+  also drift toward its prey (`Species.drifts()`: oozes, fungi, the zombie). One predator plays may hunt in a pack
+  (`Species.packs()`: canines, lions) and flees below a share of its max hp (`Species.fleesBelow()`).
   Each category has one mob so far, so the mob class holds every colour.
 - Every other prototype's is in `libs/codex`'s `appearances.json`.
 - `content/sprites` checks both against its categories. The client draws

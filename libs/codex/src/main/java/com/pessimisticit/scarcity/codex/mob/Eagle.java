@@ -54,4 +54,10 @@ public final class Eagle extends Bird implements Winged {
     protected Map<String, String> colours() {
         return COLOURS;
     }
+
+    /** It is quick to give up. */
+    @Override
+    public double fleesBelow() {
+        return 0.5;
+    }
 }

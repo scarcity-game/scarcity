@@ -56,4 +56,10 @@ public final class Lion extends Feline implements Beast {
     protected Map<String, String> colours() {
         return COLOURS;
     }
+
+    /** It hunts with others of its species. */
+    @Override
+    public boolean packs() {
+        return true;
+    }
 }
