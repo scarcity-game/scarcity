@@ -1,0 +1,47 @@
+package com.pessimisticit.scarcity.world.model;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import com.pessimisticit.scarcity.world.model.Mind.Mode;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+
+/** What an intelligence keeps in mind for a mob (docs/actions.md, "Memory"). */
+class MindTest {
+
+    private static final Mind FLEEING = new Mind(Mode.FLEE, 3.5, 0.3, new Position(1.0, 2.0));
+
+    @Test
+    void itTravelsInTheAnswerAndTheMemory() {
+        String answer = WorldJson.toJson(new TurnAnswer(new ActionSpec("wait", WorldJson.toObject(new Area("a", 0.0))),
+                null, FLEEING));
+        assertThat(answer).contains("\"mode\":\"flee\"");
+        assertThat(WorldJson.fromJson(answer, TurnAnswer.class).mind()).isEqualTo(FLEEING);
+        Memory memory = new Memory(List.of(), FLEEING);
+        assertThat(WorldJson.fromJson(WorldJson.toJson(memory), Memory.class)).isEqualTo(memory);
+        assertThat(WorldJson.toJson(Memory.NONE)).doesNotContain("mind");
+    }
+
+    @Test
+    void whatAnIntelligenceDoesNotNeedIsLeftOut() {
+        String json = WorldJson.toJson(new Mind(Mode.HUNT, 1.0, null, null));
+        assertThat(json).isEqualTo("{\"mode\":\"hunt\",\"since\":1.0}");
+        assertThat(WorldJson.fromJson(json, Mind.class).goal()).isNull();
+    }
+
+    @Test
+    void anUnknownModeOrFieldIsRefused() {
+        assertThatThrownBy(() -> WorldJson.fromJson("{\"mode\":\"sulk\",\"since\":1.0}", Mind.class))
+                .hasMessageContaining("mode");
+        assertThatThrownBy(() -> WorldJson.fromJson("{\"mode\":\"hunt\",\"since\":1.0,\"colour\":\"red\"}", Mind.class))
+                .hasMessageContaining("colour");
+    }
+
+    @Test
+    void aModeKeepsItsTimeWhileItLastsAndDropsItsGoalWhenAsked() {
+        assertThat(FLEEING.in(Mode.FLEE, 9.0)).isEqualTo(new Mind(Mode.FLEE, 3.5, 0.3, null));
+        assertThat(FLEEING.in(Mode.HUNT, 9.0)).isEqualTo(new Mind(Mode.HUNT, 9.0, 0.3, null));
+        assertThat(FLEEING.toward(null).goal()).isNull();
+    }
+}

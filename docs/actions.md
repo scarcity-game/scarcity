@@ -344,7 +344,8 @@ with the context it needs, and the response carries the chosen intent
     "entities": [ …the walls in range, and the other entities it perceives… ],
     "cells": [ …the cells in range… ],
     "factions": { "goblin": {"hostileTo": ["player"]}, "…": "…" },
-    "memory": { "lastSeen": [ {"entity": "entity:…", "position": {"x": 3.5, "y": 5.5}, "time": 11.0} ] },
+    "memory": { "lastSeen": [ {"entity": "entity:…", "position": {"x": 3.5, "y": 5.5}, "time": 11.0} ],
+                "mind": {"mode": "flee", "since": 9.0, "nerve": 0.31, "goal": {"x": 5.5, "y": 2.5}} },
     "passage": 0.32
   }
   ```
@@ -399,10 +400,20 @@ with the context it needs, and the response carries the chosen intent
     start, not even the one it was made in: a new level's warm-up ("Crossing
     areas") is its time to look round. A cell that is dug, filled or split has to be seen again if that gives
     it a new id.
-- **The turn response.** `200` with `{"actionSpec": …, "reported": …}`,
+  - **Mind** (#1553). `mind` is what the mob is about, which its intelligence
+    decides and world only keeps: `mode` (`hunt`, `gather`, `pounce` or `flee`) and `since`,
+    the game time it began; and, for an intelligence that uses them, `nerve`, the share of its
+    max hp below which this mob flees, and `goal`, the place it is making for. No
+    rule reads it. It is typed (`Mind`, `libs/world-model`): a new intelligence adds
+    the modes and optional fields it needs. One that is stored must still read,
+    so taking a mode or a field out needs a migration of `mob_memory`.
+- **The turn response.** `200` with `{"actionSpec": …, "reported": …, "mind": …}`,
   the intent's body without `entity` and `ifVersion`. world applies it as
   an intent of the principal for the turn's entity, with `ifVersion` set to
-  the turn's `version`.
+  the turn's `version`. `mind` is optional: it replaces what the service had in
+  mind for the mob, saved in the transaction that commits the action, and comes back with
+  the mob's next turn. Without it, the old one stays. If the
+  action is refused, so is the mind.
 - **In the advance, then the outbox.** A turn is first asked for inside
   the advance that makes it, with the context taken from the area as the
   advance has it ("Game time"). An entity the advance made (a den's new

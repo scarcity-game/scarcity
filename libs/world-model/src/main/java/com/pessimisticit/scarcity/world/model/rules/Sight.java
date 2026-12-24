@@ -95,7 +95,7 @@ public final class Sight {
                 .filter(last -> !now.contains(last.entity()) && !searched(last.position()));
         return new Memory(Stream.concat(seen, old)
                 .sorted(Comparator.comparingDouble(LastSeen::time).reversed().thenComparing(LastSeen::entity))
-                .limit(Memory.MAX_SEEN).toList());
+                .limit(Memory.MAX_SEEN).toList(), before.mind());
     }
 
     private boolean searched(Position place) {

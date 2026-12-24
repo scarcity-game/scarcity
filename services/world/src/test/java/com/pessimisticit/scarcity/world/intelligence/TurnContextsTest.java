@@ -189,7 +189,7 @@ class TurnContextsTest {
 
         // From the other side it sees the floor cell, and still knows it once it is back.
         AreaSnapshot inside = with(stored(mouse(new Position(0.5, 0.2)), mouse));
-        memories.learn(TurnContexts.of(inside, mouse, 4.0, service(8.0), memories).orElseThrow());
+        memories.learn(TurnContexts.of(inside, mouse, 4.0, service(8.0), memories).orElseThrow(), null);
         assertThat(TurnContexts.of(beyond, mouse, 5.0, service(8.0), memories).orElseThrow().cells())
                 .extracting(Cell::id).containsExactlyInAnyOrder(floor.id(), wallCell.id());
     }

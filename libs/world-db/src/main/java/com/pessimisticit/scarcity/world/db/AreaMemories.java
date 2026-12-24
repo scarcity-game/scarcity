@@ -2,11 +2,13 @@ package com.pessimisticit.scarcity.world.db;
 
 import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.Memory;
+import com.pessimisticit.scarcity.world.model.Mind;
 import com.pessimisticit.scarcity.world.model.TurnRequest;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
@@ -23,6 +25,8 @@ public final class AreaMemories {
     private final Map<String, Set<String>> seen;
     private final Map<String, Memory> changed;
     private final Map<String, Set<String>> newlySeen;
+    /** What each mob had in mind before the last answer for it. */
+    private final Map<String, Optional<Mind>> mindBefore;
 
     /** @param stored where the cells a mob has seen are read from, in the transaction the memories were loaded in */
     public AreaMemories(Map<String, Memory> byMob, SeenCells stored) {
@@ -31,6 +35,7 @@ public final class AreaMemories {
         this.seen = new HashMap<>();
         this.changed = new TreeMap<>();
         this.newlySeen = new TreeMap<>();
+        this.mindBefore = new HashMap<>();
     }
 
     /** Nothing remembered, and nothing seen. */
@@ -48,19 +53,35 @@ public final class AreaMemories {
         return seen(mob).contains(cellId);
     }
 
-    /** The mob whose turn {@code request} is has it from now on: its memory, and the cells it was sent, as seen. */
-    public void learn(TurnRequest request) {
+    /**
+     * The mob whose turn {@code request} is has it from now on: its memory, and the cells it was sent, as seen;
+     * and has {@code mind} in mind, or, if that is null, what it had.
+     */
+    public void learn(TurnRequest request, Mind mind) {
         String mob = request.entity();
-        if (!request.memory().equals(of(mob))) {
-            byMob.put(mob, request.memory());
-            changed.put(mob, request.memory());
-        }
+        put(mob, mind == null ? request.memory() : request.memory().withMind(mind));
+        mindBefore.put(mob, Optional.ofNullable(request.memory().mind()));
         request.cells().stream().map(Cell::id).filter(seen(mob)::add)
                 .forEach(cellId -> newlySeen.computeIfAbsent(mob, _ -> new TreeSet<>()).add(cellId));
     }
 
     private Set<String> seen(String mob) {
         return seen.computeIfAbsent(mob, id -> new HashSet<>(stored.by(id)));
+    }
+
+    /** {@code mob}'s last answer was refused: what it saw stays, but it has in mind what it had before. */
+    public void takeBack(String mob) {
+        Optional<Mind> before = mindBefore.get(mob);
+        if (before != null) {
+            put(mob, of(mob).withMind(before.orElse(null)));
+        }
+    }
+
+    private void put(String mob, Memory memory) {
+        if (!memory.equals(of(mob))) {
+            byMob.put(mob, memory);
+            changed.put(mob, memory);
+        }
     }
 
     Map<String, Memory> changed() {

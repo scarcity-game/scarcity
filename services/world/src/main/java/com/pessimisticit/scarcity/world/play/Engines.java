@@ -6,6 +6,7 @@ import com.pessimisticit.scarcity.world.engine.AreaSnapshot;
 import com.pessimisticit.scarcity.world.engine.Engine;
 import com.pessimisticit.scarcity.world.engine.Intent;
 import com.pessimisticit.scarcity.world.intelligence.IntelligenceDecider;
+import com.pessimisticit.scarcity.world.model.Mind;
 import com.pessimisticit.scarcity.world.model.rules.Catalogue;
 import java.util.Optional;
 import java.util.random.RandomGenerator;
@@ -30,16 +31,23 @@ class Engines {
 
     /**
      * {@link Engine#advance}, through every intelligence service's turn to the next player's or npc's; what their mobs
-     * remember is read from {@code areaMemories} and changed there.
+     * remember is read from {@code areaMemories} and changed there. {@code mind} is what an intelligence service
+     * answered with the intent; null for none.
      */
-    AdvanceResult advance(AreaSnapshot snapshot, Intent intent, long nextSeq, AreaMemories areaMemories) {
-        intelligenceDecider.observe(snapshot, intent, areaMemories);
-        return Engine.advance(snapshot, intent, rng, nextSeq, catalogue, intelligenceDecider.forAdvance(areaMemories));
+    AdvanceResult advance(AreaSnapshot snapshot, Intent intent, long nextSeq, Mind mind, AreaMemories areaMemories) {
+        intelligenceDecider.observe(snapshot, intent, mind, areaMemories);
+        AdvanceResult result = Engine.advance(snapshot, intent, rng, nextSeq, catalogue,
+                intelligenceDecider.forAdvance(areaMemories));
+        result.blocked().keySet().forEach(areaMemories::takeBack);
+        return result;
     }
 
     /** {@link Engine#warmUp}, its mobs' turns decided inside it: the whole warm-up in one advance. */
     Optional<AdvanceResult> warmUp(AreaSnapshot snapshot, double until, long nextSeq, AreaMemories areaMemories) {
-        return Engine.warmUp(snapshot, until, rng, nextSeq, catalogue, intelligenceDecider.forAdvance(areaMemories));
+        Optional<AdvanceResult> result = Engine.warmUp(snapshot, until, rng, nextSeq, catalogue,
+                intelligenceDecider.forAdvance(areaMemories));
+        result.ifPresent(warmed -> warmed.blocked().keySet().forEach(areaMemories::takeBack));
+        return result;
     }
 
     /** {@link Engine#refresh}. */
