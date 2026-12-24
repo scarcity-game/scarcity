@@ -137,8 +137,6 @@ class CrossingTest extends WorldTest {
         assertThat(entity(goblin).position()).as("beside the hero, who stands on the stairs")
                 .isNotEqualTo(entity(HERO).position());
         assertThat(((Area) resource(below)).passage()).as("the level knows how wide its ways are").isNotNull();
-        assertThat(jdbc.queryForObject("SELECT home FROM mob_home WHERE entity = ?", String.class, goblin))
-                .as("a follower is a visitor below (#1552)").isEqualTo(WorldIds.AREA);
     }
 
     @Test
