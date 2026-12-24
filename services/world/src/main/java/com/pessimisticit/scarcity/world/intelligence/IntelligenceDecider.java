@@ -59,7 +59,7 @@ public class IntelligenceDecider {
                 && intent.controller() instanceof Controller.Service caller
                 && intelligenceProperties.registered(caller.principal())) {
             TurnContexts.of(snapshot, up.entity(), up.since(), intelligenceProperties.services().get(caller.principal()),
-                    areaMemories.of(up.entity())).ifPresent(request -> areaMemories.put(up.entity(), request.memory()));
+                    areaMemories).ifPresent(areaMemories::learn);
         }
     }
 
@@ -103,13 +103,13 @@ public class IntelligenceDecider {
         try {
             IntelligenceProperties.Service service = intelligenceProperties.services().get(principal);
             Optional<TurnRequest> request = spans.in("world.intelligence.context", () -> TurnContexts.of(areaView,
-                    turn.entity(), turn.since(), service, areaMemories.of(turn.entity())));
+                    turn.entity(), turn.since(), service, areaMemories));
             if (request.isEmpty()) {
                 return Optional.empty();
             }
             TurnAnswer answer = intelligenceClient.turn(principal, request.get());
             failedAt.remove(principal);
-            areaMemories.put(turn.entity(), request.get().memory());
+            areaMemories.learn(request.get());
             return Optional.of(new Decider.Decision(answer.actionSpec(), answer.reported()));
         } catch (RuntimeException e) {
             // The advance stops with the turn up; its commit writes the outbox row, retried from there.

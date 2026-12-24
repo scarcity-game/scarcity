@@ -3,6 +3,7 @@ package com.pessimisticit.scarcity.world.db;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.pessimisticit.scarcity.world.model.Area;
+import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Game;
 import com.pessimisticit.scarcity.world.model.Ids;
@@ -11,7 +12,9 @@ import com.pessimisticit.scarcity.world.model.Memory;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Prototypes;
 import com.pessimisticit.scarcity.world.model.ResourceKind;
+import com.pessimisticit.scarcity.world.model.TurnRequest;
 import com.pessimisticit.scarcity.world.model.WorldJson;
+import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 import org.junit.jupiter.api.Test;
@@ -37,10 +40,57 @@ class MobMemoriesTest extends DbTest {
         });
     }
 
+    private static TurnRequest turn(String mob, Memory memory, Cell... cells) {
+        return TurnRequest.builder().area("area").entity(mob).self(Prototypes.get("goblin").withId(mob))
+                .cells(List.of(cells)).memory(memory).build();
+    }
+
+    /** A cell of {@link #area}, stored; or only made, never stored. */
+    private Cell cell(boolean stored) {
+        List<Position> square = List.of(new Position(0.0, 0.0), new Position(1.0, 0.0), new Position(1.0, 1.0),
+                new Position(0.0, 1.0));
+        Cell cell = Cell.of(Ids.newId(ResourceKind.CELL, IDS), Cell.Kind.FLOOR, square,
+                Collections.nCopies(4, new Cell.Neighbour(null, null)), 0.5);
+        if (stored) {
+            tx.executeWithoutResult(_ -> resourceStore.create(cell, area));
+        }
+        return cell;
+    }
+
+    @Test
+    void aMobKnowsItsHomeAndElsewhereOnlyWhatItHasSeen() {
+        makeTheGoblin();
+        Cell seen = cell(true);
+        Cell unseen = cell(true);
+        Cell gone = cell(false);
+        assertThat(mobMemories.load(area).knows(goblin, unseen.id())).as("made here").isTrue();
+
+        // It came from another level of the same game.
+        String home = Ids.newId(ResourceKind.AREA, IDS);
+        tx.executeWithoutResult(_ -> {
+            resourceStore.create(new Area("home", 0.0).withId(home), resourceStore.parentOf(area).orElseThrow());
+            mobMemories.left(goblin, home);
+        });
+        assertThat(mobMemories.load(area).knows(goblin, seen.id())).isFalse();
+        assertThat(mobMemories.load(home).knows(goblin, "cell:any")).as("back home").isTrue();
+
+        tx.executeWithoutResult(_ -> {
+            AreaMemories memories = mobMemories.load(area);
+            memories.learn(turn(goblin, Memory.NONE, seen, gone));
+            mobMemories.save(memories);
+        });
+        assertThat(mobMemories.load(area).knows(goblin, seen.id())).isTrue();
+        assertThat(mobMemories.load(area).knows(goblin, unseen.id())).isFalse();
+
+        // Leaving this level too doesn't make it home.
+        tx.executeWithoutResult(_ -> mobMemories.left(goblin, area));
+        assertThat(mobMemories.load(area).knows(goblin, unseen.id())).isFalse();
+    }
+
     private void remember(String mob, Memory memory) {
         tx.executeWithoutResult(_ -> {
             AreaMemories memories = mobMemories.load(area);
-            memories.put(mob, memory);
+            memories.learn(turn(mob, memory));
             mobMemories.save(memories);
         });
     }
@@ -61,7 +111,7 @@ class MobMemoriesTest extends DbTest {
         makeTheGoblin();
         tx.executeWithoutResult(status -> {
             AreaMemories memories = mobMemories.load(area);
-            memories.put(goblin, SEEN);
+            memories.learn(turn(goblin, SEEN));
             mobMemories.save(memories);
             status.setRollbackOnly();
         });

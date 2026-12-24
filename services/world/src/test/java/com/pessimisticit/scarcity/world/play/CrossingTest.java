@@ -137,6 +137,8 @@ class CrossingTest extends WorldTest {
         assertThat(entity(goblin).position()).as("beside the hero, who stands on the stairs")
                 .isNotEqualTo(entity(HERO).position());
         assertThat(((Area) resource(below)).passage()).as("the level knows how wide its ways are").isNotNull();
+        assertThat(jdbc.queryForObject("SELECT home FROM mob_home WHERE entity = ?", String.class, goblin))
+                .as("a follower is a visitor below (#1552)").isEqualTo(WorldIds.AREA);
     }
 
     @Test
@@ -155,6 +157,23 @@ class CrossingTest extends WorldTest {
         assertThat(store.areaOf(HERO)).contains(WorldIds.AREA);
         assertThat(area().time()).as("not back at 2, when it left the level below").isGreaterThan(5.0).isLessThan(5.1);
         assertThat(((Stairs) entity(STAIRS)).taken()).as("it is back: no trail").isNull();
+    }
+
+    @Test
+    void theLevelAServicesMobLeavesIsItsHomeAndAPlayersCharacterHasNone() throws Exception {
+        setUp();
+        crossFirst();
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM mob_home", Integer.class)).isZero();
+
+        // The orbiter, a service's, takes the same stairs.
+        Entity orbiter = entity(WorldIds.ORBITER).withActions(List.of("step", "wait", "traverse"))
+                .withPosition(entity(STAIRS).position());
+        tx.executeWithoutResult(_ -> store.update(orbiter));
+        var response = postIntent("{\"entity\":\"" + WorldIds.ORBITER + "\",\"actionSpec\":{\"type\":\"traverse\","
+                + "\"params\":{\"stairs\":\"" + STAIRS + "\"}}}", ORBITAL);
+        assertThat(response.statusCode()).as(response.body()).isEqualTo(200);
+        assertThat(jdbc.queryForObject("SELECT home FROM mob_home WHERE entity = ?", String.class, WorldIds.ORBITER))
+                .isEqualTo(WorldIds.AREA);
     }
 
     @Test

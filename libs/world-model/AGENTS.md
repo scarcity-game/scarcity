@@ -130,7 +130,7 @@ made. It also keeps the module Jackson-only.
 - **`RayCast.wallBetween`** (public, for combat's `strike` and `bash`, and brawler): the wall or other fixed obstacle,
   if any, on the line between two entities' centres.
 - **`Sight(viewer, distance, walls)`** is line of sight (docs/actions.md): `perceives(entity)`, seen past the walls or
-  close enough to feel, and `remembered(before, foes, time)`, the mob's `Memory` (`LastSeen` per foe) after a look
+  close enough to feel (an entity or a `Cell`), and `remembered(before, foes, time)`, the mob's `Memory` (`LastSeen` per foe) after a look
   round. world filters each intelligence turn with it. Pure, no draws.
 - **`RayCast`** (public, for combat's `line-attack`) is the line cast `line-attack` and `step` share: the nearest
   meeting with an obstacle, an entity with a shape that doesn't `overlap`
