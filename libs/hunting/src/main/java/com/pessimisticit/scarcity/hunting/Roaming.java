@@ -1,4 +1,4 @@
-package com.pessimisticit.scarcity.brawler;
+package com.pessimisticit.scarcity.hunting;
 
 import com.pessimisticit.scarcity.controller.Choice.Plan;
 import com.pessimisticit.scarcity.controller.Choice.Situation;
@@ -10,20 +10,16 @@ import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.rules.Step;
 import java.util.Optional;
 import java.util.random.RandomGenerator;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
 
 /**
- * Where a brawler with nobody to fight in sight goes (#477), planned once per turn (the draws are
- * made once) and shared by {@link RoamChoice} and {@link WaitChoice}, which waits only when there is
- * nowhere to go. First to where it last saw a foe (#1552): the one seen latest, if that was at most
- * {@code brawler.search.max-age} ago and there is a way. world forgets the place once the brawler sees it empty,
+ * Where a hunter with nobody to fight in sight goes (#477), planned once per turn (the draws are
+ * made once), so that a choice to wait may ask whether there is somewhere to go. First to where it last saw a foe (#1552): the one seen latest, if that was at most
+ * {@code maxAge} ago and there is a way. world forgets the place once the hunter sees it empty,
  * so it looks there once. Else it roams: up to {@link #TRIES} points are drawn, each by a heading uniform in
  * {@code [0, 2π)} and a distance uniform in {@code [limit/2, limit]} (where {@code limit} is the
- * step's reach, at most {@code brawler.step.max-distance}); the draws are not reported. The first point
+ * step's reach, at most {@code maxDistance}); the draws are not reported. The first point
  * with a way to it ({@link Pathfinder#path}) is stepped toward.
  */
-@Component
 public class Roaming {
 
     /** How many points are drawn before it gives up and waits. */
@@ -38,12 +34,11 @@ public class Roaming {
     private Situation situation;
     private Plan lastPlan;
 
-    @Autowired
-    public Roaming(BrawlerProperties brawlerProperties, RandomGenerator rng, Paths paths) {
-        this(brawlerProperties.stepSettings().maxDistance(), brawlerProperties.searchSettings().maxAge(), rng, paths);
-    }
-
-    Roaming(double maxDistance, double maxAge, RandomGenerator rng, Paths paths) {
+    /**
+     * @param maxDistance the longest step, in metres
+     * @param maxAge how long ago, in game seconds, a foe may have been seen to be looked for
+     */
+    public Roaming(double maxDistance, double maxAge, RandomGenerator rng, Paths paths) {
         this.maxDistance = maxDistance;
         this.maxAge = maxAge;
         this.rng = rng;
@@ -92,7 +87,7 @@ public class Roaming {
     private Optional<Plan> step(Situation turn, Paths.Purpose purpose, Position point, double limit) {
         Entity self = turn.entity();
         return paths.path(purpose, turn.areaView(), self.id(), point).filter(route -> !route.isEmpty())
-                .map(route -> ChaseChoice.toward(self.position(), route.getFirst(), limit))
+                .map(route -> new Leg(self.position(), route.getFirst()).atMost(limit))
                 .map(to -> Plan.of(Step.INSTANCE.spec(new Step.Params(to))));
     }
 }

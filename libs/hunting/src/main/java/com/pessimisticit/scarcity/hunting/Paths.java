@@ -1,4 +1,4 @@
-package com.pessimisticit.scarcity.brawler;
+package com.pessimisticit.scarcity.hunting;
 
 import com.pessimisticit.scarcity.pathfinding.Pathfinder;
 import com.pessimisticit.scarcity.world.model.Position;
@@ -8,18 +8,16 @@ import io.micrometer.observation.ObservationRegistry;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
-import org.springframework.stereotype.Component;
 
 /**
- * {@link Pathfinder#path}, each search in a {@code brawler.path} observation (a span and a timer) tagged with
+ * {@link Pathfinder#path}, each search in a {@code <principal>.path} observation (a span and a timer) tagged with
  * what it is for, {@code quarry}, {@code search} or {@code roam}, so a trace shows what pathfinding costs a turn (#592).
  */
-@Component
 public class Paths {
 
     /** What a search is for: the {@code purpose} tag. */
     public enum Purpose {
-        /** The way to where the brawler strikes its target from ({@link Quarry}). */
+        /** The way to where the hunter strikes its target from ({@link Quarry}). */
         QUARRY,
         /** The way to where it last saw a foe ({@link Roaming}). */
         SEARCH,
@@ -32,14 +30,17 @@ public class Paths {
     }
 
     private final ObservationRegistry observations;
+    private final String name;
 
-    public Paths(ObservationRegistry observations) {
+    /** @param principal the service whose searches they are: the observation's prefix */
+    public Paths(ObservationRegistry observations, String principal) {
         this.observations = observations;
+        this.name = principal + ".path";
     }
 
     /** {@link Pathfinder#path}{@code (view, moverId, to)}. */
     public Optional<List<Position>> path(Purpose purpose, AreaView view, String moverId, Position to) {
-        return Observation.createNotStarted("brawler.path", observations)
+        return Observation.createNotStarted(name, observations)
                 .lowCardinalityKeyValue("purpose", purpose.tag())
                 .observe(() -> Pathfinder.path(view, moverId, to));
     }
