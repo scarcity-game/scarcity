@@ -289,3 +289,11 @@
   flex: none;
   margin: 0.5rem;
 }
+
+.skill-name {
+  min-width: 6rem;
+}
+
+.skill-aptitude {
+  opacity: 0.75;
+}

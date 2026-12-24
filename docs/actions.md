@@ -405,3 +405,22 @@ controls.
 | 422 | unknown action type, type not in the entity's `actions`, invalid params, or a duration that isn't positive and finite |
 
 Errors have the `{"error": "…"}` body of the resource API.
+
+### Odds
+`GET /api/world/odds/strike?striker=<entity>&target=<entity>` (a user's or a
+service's JWT) says what a `strike` would draw, worked out by the rules that
+would draw it (`StrikeOdds`, `libs/combat`), so a client shows the odds
+without a copy of the formulas. It draws nothing and changes nothing, and
+answers whether or not the target is within reach.
+
+```json
+{
+  "hit": {"mean": 0.23, "sd": 0.7, "chance": 0.629},  // the `hit` draw, and the probability that it is above 0
+  "damage": {"mean": 4.21, "sd": 0.421},              // the hp a hit takes: a gaussian truncated at 0, after armour
+  "duration": 1.08                                    // seconds the strike takes
+}
+```
+
+400 when a parameter is missing, 401 as above, 404 for an unknown striker, 422
+when the striker has no attributes, or the target has no hp or isn't in the
+striker's area.

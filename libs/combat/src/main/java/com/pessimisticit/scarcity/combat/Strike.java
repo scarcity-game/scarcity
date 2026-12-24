@@ -81,6 +81,11 @@ public final class Strike implements Action<Strike.Params> {
 
     @Override
     public double duration(Params params, Entity self) {
+        return seconds(self);
+    }
+
+    /** The seconds a strike by {@code self} takes, whatever its target. */
+    static double seconds(Entity self) {
         Arms arms = new Arms(self);
         double slowing = arms.wielded() ? 1 + Soft.of(arms.kilograms() / self.attributes().strength(), MASS_K) : 1.0;
         return arms.weapon().strikeTime() * slowing / MeleeAttack.skillFactor(self.skill(arms.weapon().skill()));

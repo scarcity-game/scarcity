@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import type { Resource } from '../../resources/cache.ts';
 import type { OwnEntity } from '../turn.ts';
-import { ActionBar } from './ActionBar.tsx';
-import { ItemsPanel, type ItemsPanelKind } from './ItemsPanel.tsx';
+import { ActionBar, type PanelKind } from './ActionBar.tsx';
+import { ItemsPanel } from './ItemsPanel.tsx';
+import { SkillsPanel } from './SkillsPanel.tsx';
 import { UnitFrame } from './UnitFrame.tsx';
 import type { MoveMode } from './useMoveMode.ts';
 
@@ -18,18 +19,22 @@ interface Props {
   onSelect: (entityId: string) => void;
 }
 
-/** The controls for the entity the signed-in user plays: its frame, its actions, its items. */
+function OpenPanel({ kind, own, view }: { kind: PanelKind } & Pick<Props, 'own' | 'view'>) {
+  const { entity, myTurn } = own;
+  if (kind === 'skills') return <SkillsPanel entity={entity} myTurn={myTurn} />;
+  return <ItemsPanel kind={kind} entity={entity} view={view} myTurn={myTurn} />;
+}
+
+/** The controls for the entity the signed-in user plays: its frame, its actions, its items and skills. */
 export function ControlHud(props: Props) {
   const { own, view, centred, onCentre, move, selectedId, onSelect } = props;
-  const [openPanel, setOpenPanel] = useState<ItemsPanelKind | null>(null);
-  function toggle(kind: ItemsPanelKind) {
+  const [openPanel, setOpenPanel] = useState<PanelKind | null>(null);
+  function toggle(kind: PanelKind) {
     setOpenPanel((open) => (open === kind ? null : kind));
   }
   return (
     <div className="control-hud">
-      {openPanel && (
-        <ItemsPanel kind={openPanel} entity={own.entity} view={view} myTurn={own.myTurn} />
-      )}
+      {openPanel && <OpenPanel kind={openPanel} own={own} view={view} />}
       <div className="control-hud-row">
         <UnitFrame entity={own.entity} myTurn={own.myTurn} centred={centred} onCentre={onCentre} />
         <ActionBar

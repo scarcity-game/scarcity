@@ -281,6 +281,12 @@ async function noDens(page: Page): Promise<void> {
 const DESCENT_BASE = '/games/00000000-0000-4000-8000-00000000000';
 const DESCENT_AREA = `/areas/${DESCENT.slice('area:'.length)}`;
 
+// The Skills panel, with both unspent points on offer.
+async function skillsPanel(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Skills (2)' }).click();
+  await page.getByLabel('Points to spend').selectOption('2');
+}
+
 // The player's character is killed: it leaves the area, and the game is over.
 async function playerDies(page: Page): Promise<void> {
   await page.getByRole('region', { name: 'Your entity' }).waitFor();
@@ -336,6 +342,7 @@ export const scenes: Scene[] = [
     },
   },
   { name: 'descent', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: async () => {} },
+  { name: 'descent-skills', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: skillsPanel },
   { name: 'descent-died', path: `${DESCENT_BASE}8${DESCENT_AREA}`, title: 'Level 3', show: playerDies },
   {
     name: 'game-died',

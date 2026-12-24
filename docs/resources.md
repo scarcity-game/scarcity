@@ -779,7 +779,7 @@ A blow is struck with a **weapon**, a flat object
 
 | key | meaning |
 |---|---|
-| `skill` | the weapon type that trains with use (#1486): `daggers`, `swords`, `clubs`, `maces`, `hammers`, `axes`, `spears`, `polearms`, `staves`, `flails`, `unarmed`, and `shields` for a bash (the item classes and the species' `skills` use exactly these) |
+| `skill` | the weapon type, the skill its blows use (#1486): `daggers`, `swords`, `clubs`, `maces`, `hammers`, `axes`, `spears`, `polearms`, `staves`, `flails`, `unarmed`, and `shields` for a bash (the item classes and the species' `skills` use exactly these) |
 | `damage` | hp before the wielder's strength: the blow's mean is `damage × (1 + ln(1 + strength / 4))` |
 | `damageTypes` | `{slashing, piercing, bludgeoning}`, each ≥ 0, summing to 1: how the damage splits; armour mitigates each part by its type ("Armour") |
 | `accuracy` | a factor of the hit odds, about 1 (`action-types.md`, `melee-attack`) |

@@ -26,7 +26,10 @@ function entity(id: string, name: string, x: number, keys: Record<string, unknow
 const player = entity(PLAYER, 'alice', 0, {
   ...{ entityKind: 'player', controller: mine, hp: 8, maxHp: 10.5 },
   ...{
-    actions: ['step', 'wait', 'strike', 'traverse'],
+    actions: ['step', 'wait', 'strike', 'traverse', 'train'],
+    skills: { swords: 1, toughness: 0 },
+    skillPoints: 2,
+    aptitudes: { toughness: 1.2 },
     wielding: { weapon: { reach: 1 }, mass: 9 },
   },
 });
@@ -55,6 +58,16 @@ function game(over: boolean) {
   return over ? { ...open, status: 'closed', closedBecause: 'died', result: RESULT } : open;
 }
 const fate = { over: false };
+function odds(target: string) {
+  return `GET /api/world/odds/strike?striker=${enc(PLAYER)}&target=${enc(target)}`;
+}
+function chanceOf(chance: number) {
+  return {
+    hit: { mean: 0.2, sd: 0.7, chance },
+    damage: { mean: 4.213, sd: 0.4213 },
+    duration: 1.1,
+  };
+}
 
 function mockWorld() {
   const area = {
@@ -67,6 +80,8 @@ function mockWorld() {
     [`GET /api/world/resources/${enc(AREA)}`]: () => json(200, area),
     [`GET /api/world/resources/${enc(AREA)}/children?size=200&page=0`]: () => page(world),
     'POST /api/world/intents': () => json(200, { area: AREA, time: 11, logSeq: 9, version: 6 }),
+    [odds(GOBLIN)]: () => json(200, chanceOf(0.63)),
+    [odds(RAT)]: () => json(200, chanceOf(0.41)),
   });
 }
 
@@ -127,6 +142,72 @@ describe('striking', () => {
     expect(strikeControl().getByRole('combobox', { name: 'Target' })).toHaveValue(RAT);
     fireEvent.click(strikeControl().getByRole('button', { name: 'Strike' }));
     expect(await posted(api)).toMatchObject({ actionSpec: { params: { target: RAT } } });
+  });
+});
+
+describe('the odds', () => {
+  it('are those of the target, and follow it', async () => {
+    await openArea();
+    expect(
+      await strikeControl().findByText('63% to hit, 4.213 ± 0.4213 damage, 1.1 s'),
+    ).toBeInTheDocument();
+    fireEvent.change(strikeControl().getByRole('combobox', { name: 'Target' }), {
+      target: { value: RAT },
+    });
+    expect(await strikeControl().findByText(/^41% to hit/)).toBeInTheDocument();
+    expect(strikeControl().queryByText(/63%/)).toBeNull();
+  });
+
+  it('are read again when the target changes', async () => {
+    const api = await openArea();
+    await strikeControl().findByText(/^63% to hit/);
+    function reads() {
+      return api.requests.filter((request) => `GET ${request.path}` === odds(GOBLIN)).length;
+    }
+    const before = reads();
+    act(() =>
+      StubWebSocket.last.receive({
+        ...{ type: 'changes', area: AREA },
+        changes: [{ id: GOBLIN, resourceKind: 'entity', version: 6, set: { hp: 2 } }],
+      }),
+    );
+    await waitFor(() => expect(reads()).toBe(before + 1));
+  });
+});
+
+describe('training', () => {
+  function skill(name: string) {
+    const button = screen.getByRole('button', { name: `Train ${name}` });
+    return { button, row: button.closest('li')! };
+  }
+
+  it('shows what the points would do, by aptitude, and spends them', async () => {
+    const api = await openArea();
+    fireEvent.click(screen.getByRole('button', { name: 'Skills (2)' }));
+    expect(skill('swords').row).toHaveTextContent('1 (×1.105)→2 (×1.201)');
+    fireEvent.change(screen.getByLabelText('Points to spend'), { target: { value: '2' } });
+    expect(skill('swords').row).toHaveTextContent('1 (×1.105)→3 (×1.288)');
+    expect(skill('toughness').row).toHaveTextContent('0 (×1)→2.4 (×1.236)');
+    fireEvent.click(skill('toughness').button);
+    expect(await posted(api)).toEqual({
+      entity: PLAYER,
+      actionSpec: { type: 'train', params: { skill: 'toughness', points: 2 } },
+      ifVersion: 5,
+    });
+  });
+
+  it('offers nothing to train once the points are spent', async () => {
+    await openArea();
+    fireEvent.click(screen.getByRole('button', { name: 'Skills (2)' }));
+    act(() =>
+      StubWebSocket.last.receive({
+        ...{ type: 'changes', area: AREA },
+        changes: [{ id: PLAYER, resourceKind: 'entity', version: 6, set: { skillPoints: 0 } }],
+      }),
+    );
+    expect(await screen.findByText(/^No skill points to spend/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Skills' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Train swords' })).toBeNull();
   });
 });
 
