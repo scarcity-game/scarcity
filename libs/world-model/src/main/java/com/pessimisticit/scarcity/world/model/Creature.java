@@ -13,22 +13,22 @@ import java.util.Set;
 import java.util.random.RandomGenerator;
 
 /**
- * A mob, an npc or a player: an entity that may have a {@link Body} (docs/resources.md, "Bodies"),
+ * A mob, an npc or a player: an entity that may have a {@link Body} (docs/creatures.md, "Bodies"),
  * from its prototype, and so leaves a corpse when it dies. {@code body} is null, and absent in
  * JSON, on one that has none (a pebble in flight, the orbiter). {@code bloodColor} is the colour of
  * the blood it bleeds when hit ({@code bleed}), absent on one that doesn't bleed (an ooze, a spectre).
- * {@code category} is its body {@link Category} (docs/resources.md, "Equipment"), from its prototype, which
+ * {@code category} is its body {@link Category} (docs/items.md, "Equipment"), from its prototype, which
  * gives it its equipment {@link #slots()}; absent on one stored before categories, which wears nothing.
  * {@code wearing} names the item prototypes it has equipped, in slot order, which dress its {@link #appearance()};
  * the engine keeps it in step with its items, absent when it wears nothing. {@code naturalWeapon} is what it strikes
  * with bare-handed (fists, a bite, claws), from its prototype and varied when it is made; {@code wielding} is its
  * equipped main-hand item's weapon, which the engine keeps in step with its items, absent when it wields none
- * (docs/resources.md, "Weapons"). {@code naturalProtection} is its hide, scales or chitin per damage type, from its
+ * (docs/items.md, "Weapons"). {@code naturalProtection} is its hide, scales or chitin per damage type, from its
  * prototype and varied when it is made; {@code wornProtection} is what its equipped items add
  * ({@code protection × coverage}, summed), which the engine keeps in step like {@code wielding}; with both absent it
- * has none (docs/resources.md, "Armour"). {@code regeneration} is the share of its max hp it regains each game second,
+ * has none (docs/items.md, "Armour"). {@code regeneration} is the share of its max hp it regains each game second,
  * from its race or species; {@code healing} is where it is in regaining it, absent on one that is whole
- * (docs/resources.md, "Regeneration"). {@code kills} is how many it has killed, absent for none.
+ * (docs/creatures.md, "Regeneration"). {@code kills} is how many it has killed, absent for none.
  */
 public abstract class Creature extends Entity {
 
@@ -69,7 +69,7 @@ public abstract class Creature extends Entity {
         super(prototype, name);
     }
 
-    /** One of {@code category}, which a mob class says (docs/resources.md, "Appearance"). */
+    /** One of {@code category}, which a mob class says (docs/creatures.md, "Appearance"). */
     protected Creature(String prototype, String name, String category) {
         super(prototype, name);
         this.category = category;
@@ -222,7 +222,7 @@ public abstract class Creature extends Entity {
 
     /**
      * How fast its skills rise, name to multiplier (> 0) of the levels a spent skill point buys; a skill not in it
-     * rises at 1.0 (docs/resources.md, "Skills"). Never null.
+     * rises at 1.0 (docs/creatures.md, "Skills"). Never null.
      */
     public Map<String, Double> aptitudes() {
         return aptitudes;

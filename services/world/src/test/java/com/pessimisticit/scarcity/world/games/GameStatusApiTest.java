@@ -25,7 +25,7 @@ import java.time.Instant;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
 
-/** A game's status (docs/resources.md, "Game status"; #503): who may act in it. The sweep is services/tasks'. */
+/** A game's status (docs/games.md, "Game status"; #503): who may act in it. The sweep is services/tasks'. */
 class GameStatusApiTest extends WorldTest {
 
     private static final String OTHER_USER = "00000000-0000-4000-8000-0000000000bb";

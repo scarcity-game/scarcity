@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * How a faction treats the others (docs/resources.md, "Factions"): {@code hostileTo} lists the sides
+ * How a faction treats the others (docs/creatures.md, "Factions"): {@code hostileTo} lists the sides
  * its creatures attack on sight, each a faction or {@link Factions#PLAYER}. Empty is neutral: it
  * attacks only its {@code foes}, those that attacked it.
  */

@@ -5,7 +5,7 @@ import com.pessimisticit.scarcity.world.model.Materials;
 import java.util.List;
 
 /**
- * The material choice of level generation (docs/resources.md, "Materials"): what a level's walls
+ * The material choice of level generation (docs/areas.md, "Materials"): what a level's walls
  * are made of, a categorical draw over the {@link Materials} catalogue in its order, leaving out the
  * materials with weight 0 (bedrock), which changes neither the weights nor their order. A game's material
  * patterns are drawn from its seed instead ({@code MaterialPatterns}, libs/world-model).

@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.random.RandomGenerator;
 
 /**
- * Armour against each {@link DamageType} (docs/resources.md, "Armour"): {@code slashing}, {@code piercing} and
+ * Armour against each {@link DamageType} (docs/items.md, "Armour"): {@code slashing}, {@code piercing} and
  * {@code bludgeoning}, each at least 0. A piece's {@link ArmourStats#protection}, a creature's {@code naturalProtection}
  * (hide, scales, chitin) and its {@code wornProtection} are all this.
  */

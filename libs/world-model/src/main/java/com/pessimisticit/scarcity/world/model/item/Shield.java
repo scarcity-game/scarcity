@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.random.RandomGenerator;
 
 /**
- * A shield, held in the off hand (docs/resources.md, "Armour"): its {@code armour} protects as a piece's does, its
+ * A shield, held in the off hand (docs/items.md, "Armour"): its {@code armour} protects as a piece's does, its
  * {@code shield} adds to its holder's evasion, and it lets its holder {@code bash} (libs/combat). A special shield
  * overrides {@link #actions} to offer more. The item class holds the numbers.
  */

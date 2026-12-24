@@ -1,4 +1,4 @@
-// What the Skills panel reads off an entity (`docs/resources.md`, "Skills"). The server decides what a training does;
+// What the Skills panel reads off an entity (`docs/creatures.md`, "Skills"). The server decides what a training does;
 // these are its published rules, so the panel can show it beforehand.
 import type { Resource } from '../../resources/cache.ts';
 import { field } from '../../resources/fields.ts';

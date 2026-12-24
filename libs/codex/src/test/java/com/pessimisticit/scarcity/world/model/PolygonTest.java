@@ -11,7 +11,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
-/** An entity with a polygon instead of a radius: walls (#294, docs/resources.md "Shapes", "Walls"). */
+/** An entity with a polygon instead of a radius: walls (#294, docs/areas.md "Shapes", "Walls"). */
 class PolygonTest {
 
     private static final String ID = "entity:00000000-0000-4000-8000-000000000009";

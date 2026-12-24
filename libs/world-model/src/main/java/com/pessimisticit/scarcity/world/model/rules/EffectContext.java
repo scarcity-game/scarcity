@@ -56,14 +56,14 @@ public interface EffectContext extends AreaView {
     void updateItem(String id, Item state);
 
     /**
-     * Removes the item; a stash left with no items is destroyed with it (docs/resources.md, "Items and
+     * Removes the item; a stash left with no items is destroyed with it (docs/items.md, "Items and
      * stashes").
      */
     void destroyItem(String id);
 
     /**
      * Replaces a cell's state (its kind, neighbours and clearance); it will be written and logged. The
-     * cell must exist; walls are the effect's to make or remove (docs/resources.md, "Cells").
+     * cell must exist; walls are the effect's to make or remove (docs/areas.md, "Cells").
      */
     void updateCell(Cell state);
 

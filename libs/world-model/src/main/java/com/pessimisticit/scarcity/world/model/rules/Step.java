@@ -80,7 +80,7 @@ public final class Step implements Action<Step.Params> {
             throw new InvalidAction("speed: the entity has none, so it can't step");
         }
         if (self.entity().polygon() != null) {
-            throw new InvalidAction("polygon: only a circle can step, for now (docs/resources.md, \"Shapes\")");
+            throw new InvalidAction("polygon: only a circle can step, for now (docs/areas.md, \"Shapes\")");
         }
         if (self.entity().position().equals(params.to())) {
             throw new InvalidAction("to: a zero-length step (it is the entity's position)");

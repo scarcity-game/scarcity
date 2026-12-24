@@ -6,7 +6,11 @@ needs** of the contracts:
 
 |if the task touches|read|
 |---|---|
-|any resource: its keys, versions or change notifications|[`docs/resources.md`](docs/resources.md)|
+|the shape, versions or change notifications of any resource|[`docs/resources.md`](docs/resources.md)|
+|creatures: attributes, hp, skills, factions, corpses, appearance|[`docs/creatures.md`](docs/creatures.md)|
+|areas: walls, cells, stairs, materials, what lives on a floor|[`docs/areas.md`](docs/areas.md)|
+|games: status, making new ones|[`docs/games.md`](docs/games.md)|
+|items, equipment, weapons, armour|[`docs/items.md`](docs/items.md)|
 |game time, turns, intents, intelligence services|[`docs/actions.md`](docs/actions.md)|
 |an action's or effect's rules|[`docs/action-types.md`](docs/action-types.md)|
 |the area log, or writing game state|[`docs/log.md`](docs/log.md)|
@@ -86,9 +90,9 @@ Agents load these files on every change, so each line has to earn its place.
   `docs/decisions.md`; the rule itself goes in the contract.
 
 ## Modules
-A module is one directory with its own `AGENTS.md` and `README.md`, listed in
-[`modules.yaml`](modules.yaml) (CI builds only what is listed there):
-`services/<name>`, `libs/<name>`, `content/<name>`, `clients/<name>`.
+A module is one directory with its own `AGENTS.md` and `README.md`, listed with
+its purpose in [`modules.yaml`](modules.yaml) (CI builds only what is listed
+there): `services/<name>`, `libs/<name>`, `content/<name>`, `clients/<name>`.
 
 The game rules are split one way, and the build enforces it:
 - `libs/world-model`: typed resources, the rule interfaces and the catalogue.
@@ -158,7 +162,7 @@ integer `version`, +1 per change in the writing transaction. Never "zone",
 
 ## Randomness
 All randomness goes through one seeded source: never change the order or number
-of draws without saying so in the PR. Only a strike's `hit` and `damage` draws
-are logged; generation, spawn and choice draws are not. When the game makes an
-entity or item from a prototype, its physical values are drawn around the
-prototype's (`Draws.vary`), not copied.
+of draws without saying so in the PR. Only the `hit` draw of a strike and the
+`damage` draw of a strike or throw are logged; generation, spawn and choice
+draws are not. When the game makes an entity or item from a prototype, its
+physical values are drawn around the prototype's (`Draws.vary`), not copied.

@@ -3,7 +3,7 @@ package com.pessimisticit.scarcity.world.model.character;
 import java.util.Map;
 
 /**
- * A character's class (docs/resources.md, "Characters"): how it grows, and so the role it leans to. It locks nothing:
+ * A character's class (docs/creatures.md, "Characters"): how it grows, and so the role it leans to. It locks nothing:
  * a skill it isn't apt at still rises, more slowly. One class each in {@code libs/codex}, listed by the game's
  * {@link com.pessimisticit.scarcity.world.model.Content}.
  */

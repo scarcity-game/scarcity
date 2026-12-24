@@ -6,7 +6,7 @@ export interface Point {
   y: number;
 }
 
-/** A rectangle in world units, y up (`docs/resources.md` "Shapes"). */
+/** A rectangle in world units, y up (`docs/areas.md` "Shapes"). */
 export interface WorldBounds {
   minX: number;
   minY: number;
@@ -24,7 +24,7 @@ export function positionOf(entity: Resource): Point | null {
   return isPoint(entity.position) ? { x: entity.position.x, y: entity.position.y } : null;
 }
 
-/** The area's cells by id (`docs/resources.md` "Cells"). */
+/** The area's cells by id (`docs/areas.md` "Cells"). */
 export type Cells = ReadonlyMap<string, Resource>;
 
 function pointsOf(polygon: unknown): Point[] | null {

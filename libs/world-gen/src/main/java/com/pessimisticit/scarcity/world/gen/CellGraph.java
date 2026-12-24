@@ -36,7 +36,7 @@ public interface CellGraph {
     /**
      * The walls round the cells in {@code open}: one {@code wall} entity per solid cell
      * that touches an open cell (shares an edge or a vertex with it), its polygon the cell's own
-     * (docs/resources.md, "Walls"). They leave no gap between the open cells and the outside.
+     * (docs/areas.md, "Walls"). They leave no gap between the open cells and the outside.
      * Rock deeper in has no wall: nothing reaches it, and a wall's size and shape mustn't tell a
      * player how far the rock goes. They have no material and no mass yet: the level gives them
      * its material ({@code Layout.walls(material)}).

@@ -3,7 +3,7 @@ package com.pessimisticit.scarcity.world.model;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 /**
- * The weapon a creature has in its main hand (docs/resources.md, "Weapons"): the equipped item's {@link WeaponStats} and
+ * The weapon a creature has in its main hand (docs/items.md, "Weapons"): the equipped item's {@link WeaponStats} and
  * its {@code mass} in grams, which slows the blow. Derived from the creature's items, which the engine keeps it in
  * step with.
  */

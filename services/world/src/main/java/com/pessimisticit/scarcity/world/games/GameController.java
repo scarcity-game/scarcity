@@ -25,7 +25,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 import tools.jackson.databind.JsonNode;
 /**
- * {@code POST /api/world/games}, {@code GET /api/world/games/profiles} (contract: docs/resources.md,
+ * {@code POST /api/world/games}, {@code GET /api/world/games/profiles} (contract: docs/games.md,
  * "New games", #455) and {@code POST /api/world/games/{id}/abandon} ("Game status", #572).
  */
 @RestController

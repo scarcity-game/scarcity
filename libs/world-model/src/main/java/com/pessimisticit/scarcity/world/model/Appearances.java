@@ -36,7 +36,7 @@ public final class Appearances {
     }
 
     /**
-     * How an item looks worn (docs/resources.md, "Appearance"): the overlay drawn on the wearer, at an anchor of its
+     * How an item looks worn (docs/creatures.md, "Appearance"): the overlay drawn on the wearer, at an anchor of its
      * frames, in the item's own {@code colours} (its {@code body}, {@code accent}, {@code detail}); and
      * {@code recolour}, colours it paints over the wearer's own (body armour: {@code primary}, {@code secondary}),
      * only on the slots the wearer has.

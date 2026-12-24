@@ -1,4 +1,4 @@
-// Pure rules for drawing a stain (docs/resources.md, "Stains"): which splat, which way, how big and in what colour.
+// Pure rules for drawing a stain (docs/creatures.md, "Stains"): which splat, which way, how big and in what colour.
 import type { Resource } from '../resources/cache.ts';
 import { mix, phaseOf } from './pick.ts';
 import type { Colours, SpriteManifest } from './manifest.ts';

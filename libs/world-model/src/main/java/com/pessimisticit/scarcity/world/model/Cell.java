@@ -8,7 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * One convex piece of an area's floor plan (docs/resources.md, "Cells"): {@code floor},
+ * One convex piece of an area's floor plan (docs/areas.md, "Cells"): {@code floor},
  * {@code wall} or {@code rock}, its {@code polygon}, one {@code neighbours} entry per edge, and for
  * a floor cell its {@code clearance}. A {@code wall} entity names its wall cell and takes its shape
  * from it. Cells change together, so they are made and changed by

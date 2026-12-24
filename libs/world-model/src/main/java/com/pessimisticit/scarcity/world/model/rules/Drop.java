@@ -6,7 +6,7 @@ import java.util.List;
 
 /**
  * {@code drop}: {@code item} leaves the creature that carries it, no longer equipped, and {@code settle}s at its
- * position (docs/resources.md, "Items and stashes"), where it joins a stash with a new id or stacks.
+ * position (docs/items.md, "Items and stashes"), where it joins a stash with a new id or stacks.
  */
 public final class Drop extends HeldItemEffect {
 

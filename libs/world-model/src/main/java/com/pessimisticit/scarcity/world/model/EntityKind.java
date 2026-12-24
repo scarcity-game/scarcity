@@ -2,7 +2,7 @@ package com.pessimisticit.scarcity.world.model;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
-/** An entity's {@code entityKind} (docs/resources.md, "Resource types"). */
+/** An entity's {@code entityKind} (docs/resources.md, "Glossary"). */
 public enum EntityKind {
     /** Doesn't move: a pillar, stairs. */
     @JsonProperty("fixed") FIXED,

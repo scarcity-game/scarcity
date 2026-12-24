@@ -7,7 +7,7 @@ import java.util.HashSet;
 import java.util.List;
 
 /**
- * An entity's shape (docs/resources.md, "Shapes"): a circle or a convex polygon,
+ * An entity's shape (docs/areas.md, "Shapes"): a circle or a convex polygon,
  * derived from the flat keys {@code radius} and {@code polygon} by
  * {@link Entity#shape()}. Rules ask the shape and never test which one it is.
  */
@@ -74,7 +74,7 @@ public sealed interface Shape {
         /**
          * How far, in metres, a vertex may lie right of an edge's line and still count as on it: a
          * vertex put on an edge when a neighbouring cell is split is computed, and may miss the line by
-         * a rounding error (docs/resources.md, "Cells").
+         * a rounding error (docs/areas.md, "Cells").
          */
         private static final double TOLERANCE = 1e-9;
 

@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.within;
 
 import org.junit.jupiter.api.Test;
 
-/** What a creature regains over time (docs/resources.md, "Regeneration"). */
+/** What a creature regains over time (docs/creatures.md, "Regeneration"). */
 class RegenerationTest {
 
     private static Creature hurt(String prototype, double hp, double time) {

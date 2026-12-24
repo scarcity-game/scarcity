@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
-/** Physical attributes in SI units (#206, docs/resources.md): every entity but a placeholder. */
+/** Physical attributes in SI units (#206, docs/creatures.md): every entity but a placeholder. */
 class PhysicalTest {
 
     private static final String ID = "entity:00000000-0000-4000-8000-000000000003";

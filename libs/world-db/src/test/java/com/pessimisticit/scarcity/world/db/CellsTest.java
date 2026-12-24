@@ -16,7 +16,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
 
-/** An area's cells are stored, loaded with it, and a wall that names one is loaded with its shape (docs/resources.md, "Cells"). */
+/** An area's cells are stored, loaded with it, and a wall that names one is loaded with its shape (docs/areas.md, "Cells"). */
 class CellsTest extends DbTest {
 
     private final Room room;

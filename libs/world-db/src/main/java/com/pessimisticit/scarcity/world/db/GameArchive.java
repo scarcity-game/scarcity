@@ -6,7 +6,7 @@ import java.util.List;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
- * The rows behind archiving closed games (docs/resources.md, "Game status"; #505): which games are due, and the
+ * The rows behind archiving closed games (docs/games.md, "Game status"; #505): which games are due, and the
  * deletion of an archived game's areas, one area at a time. Joins the caller's transaction and starts none.
  *
  * <p>An area's rows are all those carrying its {@code area_id}: its cells, entities and their items (an entity

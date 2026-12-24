@@ -76,7 +76,7 @@
       "type": "object",
       "additionalProperties": false,
       "required": ["category", "bloodColors", "stages"],
-      "description": "How a stain is drawn (docs/resources.md, \"Stains\"): a `splat` frame of `category`, picked, turned along its `direction`, stretched and mirrored by its id; `blood` its `bloodColor`'s colour, then its stage's tint; `outline` (the edge) that mixed toward the stage's `outline`; at the stage's `opacity`.",
+      "description": "How a stain is drawn (docs/creatures.md, \"Stains\"): a `splat` frame of `category`, picked, turned along its `direction`, stretched and mirrored by its id; `blood` its `bloodColor`'s colour, then its stage's tint; `outline` (the edge) that mixed toward the stage's `outline`; at the stage's `opacity`.",
       "properties": {
         "category": { "type": "string", "pattern": "^[a-z][a-z-]*$", "description": "A `decal` category." },
         "bloodColors": {

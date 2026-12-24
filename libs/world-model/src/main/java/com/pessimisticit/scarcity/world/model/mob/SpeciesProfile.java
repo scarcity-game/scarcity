@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The game values of a mob class ({@link Species#profile}), in SI units (docs/resources.md), named one by one with
+ * The game values of a mob class ({@link Species#profile}), in SI units (docs/creatures.md), named one by one with
  * {@link #builder}.
  *
  * @param body null when it leaves no corpse

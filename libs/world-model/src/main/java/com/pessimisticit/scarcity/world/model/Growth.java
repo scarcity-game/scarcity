@@ -4,7 +4,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * How {@code entity} grows (docs/resources.md, "Attributes and factions", "Skills"): a character level, skill points
+ * How {@code entity} grows (docs/creatures.md, "Attributes and factions", "Skills"): a character level, skill points
  * spent, and toughness, each the pure step its rule applies ({@code level-up}, {@code raise-skill}, a den's or a
  * character's making), so a caller outside the engine (the combat simulation) grows a creature exactly as the game
  * does. Deterministic: no draws.
@@ -36,7 +36,7 @@ public record Growth(Entity entity) {
     }
 
     /**
-     * The entity, which has hp, with its max hp changed (docs/resources.md, "Max hp"): raised, hp rises with it to stay
+     * The entity, which has hp, with its max hp changed (docs/creatures.md, "Max hp"): raised, hp rises with it to stay
      * the same share of it; lowered, hp only falls to the new max if it was above it. Every rule that changes max hp in
      * play uses this; {@link Entity#withMaxHp} sets the key alone. No max hp counts as hp being it.
      */

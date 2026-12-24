@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
-/** {@code discover-skill}, {@code train} and {@code raise-skill} (docs/resources.md, "Skills"). */
+/** {@code discover-skill}, {@code train} and {@code raise-skill} (docs/creatures.md, "Skills"). */
 class SkillsTest {
 
     private static final String GOBLIN = "entity:00000000-0000-4000-8000-0000000000a1";

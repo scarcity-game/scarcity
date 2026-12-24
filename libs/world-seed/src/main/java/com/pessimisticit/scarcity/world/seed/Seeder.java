@@ -110,7 +110,7 @@ public final class Seeder {
 
     /**
      * Warns when a stored game was made by another build: remaking it from its seed may give a
-     * different game (docs/resources.md, "Games"). Writes nothing.
+     * different game (docs/games.md, "Games"). Writes nothing.
      */
     private void checkBuild(String gameId) {
         resourceStore.get(gameId).filter(Game.class::isInstance).map(Game.class::cast)

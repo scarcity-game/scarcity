@@ -1,4 +1,4 @@
-// What the games list and a game's page say about a game (`docs/resources.md`, "Game status"): its status, why it
+// What the games list and a game's page say about a game (`docs/games.md`, "Game status"): its status, why it
 // closed, and who made it.
 import type { ResourceBody } from '../resources/cache.ts';
 import { field } from '../resources/fields.ts';
@@ -41,7 +41,7 @@ export function statusText(game: ResourceBody): string {
   return `${label}: ${CLOSED_BECAUSE[because] ?? because}`;
 }
 
-/** How a game its character's death ended went (`docs/resources.md`, "Games", `result`). */
+/** How a game its character's death ended went (`docs/games.md`, "Games", `result`). */
 export interface GameResult {
   character: string;
   race: string;

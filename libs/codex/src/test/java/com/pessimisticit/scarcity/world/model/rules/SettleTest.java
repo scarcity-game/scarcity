@@ -14,7 +14,7 @@ import java.util.HashMap;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
-/** {@code settle}, {@code create-item} and {@code stack}: items come to rest in stashes (docs/resources.md). */
+/** {@code settle}, {@code create-item} and {@code stack}: items come to rest in stashes (docs/items.md). */
 class SettleTest {
 
     private static final Settle SETTLE = new Settle(CreateItem.INSTANCE, Stack.INSTANCE);

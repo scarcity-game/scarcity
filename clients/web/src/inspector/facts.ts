@@ -54,7 +54,7 @@ export function quantityOf(value: unknown, quantity: Quantity): Shown {
     : { value: formatQuantity(parsed, quantity), title: exactQuantity(parsed, quantity) };
 }
 
-/** The diameter (2 × radius, `docs/resources.md`). */
+/** The diameter (2 × radius, `docs/areas.md`, "Shapes"). */
 export function diameterOf(radius: unknown): Shown {
   const radiusValue = numberOf(radius);
   return radiusValue === null ? NOTHING : quantityOf(2 * radiusValue, 'length');
@@ -227,7 +227,7 @@ export function itemFacts(item: Resource): Fact[] {
 export function areaFacts(area: Resource): Fact[] {
   return [
     { label: 'name', value: textOf(area.name) },
-    // `depth` is always written; absent reads as 0 (`docs/resources.md`).
+    // `depth` is always written; absent reads as 0 (`docs/areas.md`).
     { label: 'depth', ...(area.depth === undefined ? { value: '0' } : plainNumber(area.depth)) },
     { label: 'game time', ...quantityOf(area.time, 'time') },
   ];

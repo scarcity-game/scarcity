@@ -20,7 +20,7 @@ import tools.jackson.databind.JsonNode;
 public class WorldClient {
 
     private static final int PAGE_SIZE = 200;
-    /** The game statuses whose areas give turns (docs/resources.md, "Game status"). */
+    /** The game statuses whose areas give turns (docs/games.md, "Game status"). */
     private static final List<String> PLAYABLE = List.of("open", "idle");
     private final RestClient rest;
 
@@ -81,7 +81,7 @@ public class WorldClient {
      * The areas where someone is up in every game that can be played, for the turn feed: each open or idle game
      * ({@code ?type=game&status=}), then its areas that have an {@code activeEntity}
      * ({@code ?type=area&game=&has=activeEntity}), all pages, as world returns them. A closed game's areas are left
-     * out: nobody is given a turn there (docs/resources.md, "Game status").
+     * out: nobody is given a turn there (docs/games.md, "Game status").
      */
     public List<JsonNode> playableAreas(String token) {
         List<JsonNode> out = new ArrayList<>();

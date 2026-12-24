@@ -1,7 +1,7 @@
 package com.pessimisticit.scarcity.world.model.rules;
 
 /**
- * {@code unequip}: the creature that carries {@code item} takes it off; it stays carried (docs/resources.md,
+ * {@code unequip}: the creature that carries {@code item} takes it off; it stays carried (docs/items.md,
  * "Equipment").
  */
 public final class Unequip extends HeldItemEffect {

@@ -7,7 +7,7 @@ import java.util.Map;
 
 /**
  * {@code discover-skill}: {@code entity} did something for the first time that a skill is for (struck with a sword,
- * was struck at, threw something), so skill {@code skill} appears in its {@code skills} at 0 (docs/resources.md,
+ * was struck at, threw something), so skill {@code skill} appears in its {@code skills} at 0 (docs/creatures.md,
  * "Skills"). The rules that do the thing trigger it only when the skill is not there yet; it skips one that is, so
  * a skill is never reset. Deterministic. An entity that is gone is skipped.
  */

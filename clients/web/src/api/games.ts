@@ -1,4 +1,4 @@
-// New games (`docs/resources.md`, "New games"): the profiles a game can be made from, and making one.
+// New games (`docs/games.md`, "New games"): the profiles a game can be made from, and making one.
 import type { Resource } from '../resources/cache.ts';
 import type { Request } from '../resources/worldApi.ts';
 
@@ -96,7 +96,7 @@ export function createGame(request: Request, profile: string, options: object): 
   return request<NewGame>('/api/world/games', { method: 'POST', body: { profile, options } });
 }
 
-/** The owner gives the game up (`docs/resources.md`, "Game status"): the answer is the game, now closed. */
+/** The owner gives the game up (`docs/games.md`, "Game status"): the answer is the game, now closed. */
 export function abandonGame(request: Request, gameId: string): Promise<Resource> {
   return request<Resource>(`/api/world/games/${encodeURIComponent(gameId)}/abandon`, {
     method: 'POST',

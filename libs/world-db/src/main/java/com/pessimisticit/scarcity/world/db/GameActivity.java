@@ -7,7 +7,7 @@ import java.util.Optional;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
- * When someone last acted in a game, and the game row's locks (docs/resources.md, "Game status"; #503).
+ * When someone last acted in a game, and the game row's locks (docs/games.md, "Game status"; #503).
  * Activity is kept per area, on its {@code area_log_head} row, which every advance already holds, so
  * the advances of one game's areas never wait for each other; a game's is the latest of its areas', or
  * when it was made. Joins the caller's transaction and starts none.

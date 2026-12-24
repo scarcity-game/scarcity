@@ -12,7 +12,7 @@ import java.util.Optional;
 import org.springframework.stereotype.Component;
 
 /**
- * What an advance asks of its area's game (docs/resources.md, "Game status"; #503), in the advance's
+ * What an advance asks of its area's game (docs/games.md, "Game status"; #503), in the advance's
  * transaction: whether it can be played, and that someone acted in it.
  */
 @Component

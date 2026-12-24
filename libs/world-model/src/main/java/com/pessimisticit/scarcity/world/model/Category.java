@@ -9,7 +9,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * A creature's body category (docs/resources.md, "Equipment"): the same name as its sprite category
+ * A creature's body category (docs/items.md, "Equipment"): the same name as its sprite category
  * ({@code humanoid}, {@code canine}), and the equipment {@link Slot}s every creature of it has. The standard
  * categories are {@code /categories.json}; a creature names its own in {@code category}, from its prototype.
  *

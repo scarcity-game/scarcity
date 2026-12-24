@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * What a creature's items derive for it (docs/resources.md): {@code wearing}, {@code wielding}, {@code wornProtection}.
+ * What a creature's items derive for it (docs/items.md): {@code wearing}, {@code wielding}, {@code wornProtection}.
  * The engine refreshes it after every change to what a creature holds; a character is made with it.
  */
 public final class Equipment {

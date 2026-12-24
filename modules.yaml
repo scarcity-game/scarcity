@@ -31,6 +31,7 @@
 #   deployed modules keep the image currently running in the cluster.
 
 modules:
+  # Users and passwords; mints the JWTs every service verifies, and service principals' tokens.
   - name: auth
     kind: service
     path: services/auth
@@ -44,6 +45,7 @@ modules:
     context: .
     image: ghcr.io/scarcity-game/scarcity-auth
 
+  # The browser client, for desktop browsers.
   - name: client-web
     kind: client
     path: clients/web
@@ -78,6 +80,7 @@ modules:
     test: mvn -B -ntp -q -f ../../pom.xml -pl libs/observability -am verify
     deploy: false
 
+  # Stores versioned resources, serves the generic resource API and publishes changes over NOTIFY.
   - name: resource-model
     kind: library
     path: libs/resource-model
@@ -178,6 +181,7 @@ modules:
       mvn -B -ntp -q -f ../../pom.xml -pl libs/world-db verify
     deploy: false
 
+  # Seeds the test area and makes new games from a profile (arena, dive, descent, orbiter).
   - name: world-seed
     kind: library
     path: libs/world-seed
@@ -211,6 +215,7 @@ modules:
       mvn -B -ntp -q -f ../../pom.xml -pl libs/hunting verify
     deploy: false
 
+  # The game server: resources, log and intents over HTTP, and the turns of intelligence services.
   - name: world
     kind: service
     path: services/world
@@ -224,6 +229,7 @@ modules:
     context: .
     image: ghcr.io/scarcity-game/scarcity-world
 
+  # The WebSocket: sends clients an area's changes and controllers their turns.
   - name: subscriptions
     kind: service
     path: services/subscriptions

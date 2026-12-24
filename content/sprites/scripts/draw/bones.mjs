@@ -1,4 +1,4 @@
-// The `bones` poses of a category: a skeleton lying where a creature with bones rotted away (docs/resources.md,
+// The `bones` poses of a category: a skeleton lying where a creature with bones rotted away (docs/creatures.md,
 // "Corpses"). Seen from above and turned by the client, so any angle reads. Every category with bones draws
 // its poses from one body plan here (`biped`, `quadruped`, `serpent`, `bird`, with wings or a tail as options),
 // so all skeletons share one look: bone-coloured sticks with knobbed ends under an outline, and a skull.

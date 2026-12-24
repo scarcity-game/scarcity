@@ -6,7 +6,7 @@ import com.pessimisticit.scarcity.world.model.Check;
 import java.util.regex.Pattern;
 
 /**
- * What a user picks for a new character (docs/resources.md, "Characters"): its race, class and background, by name, and
+ * What a user picks for a new character (docs/creatures.md, "Characters"): its race, class and background, by name, and
  * optionally its own {@code name}; null: the user's username.
  */
 public record CharacterChoice(@JsonProperty(required = true) String race,

@@ -7,7 +7,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * The materials catalogue, {@code /materials.json} (docs/resources.md, "Materials"): every
+ * The materials catalogue, {@code /materials.json} (docs/areas.md, "Materials"): every
  * {@link Material}, in the file's order, which is the order generation draws over them.
  */
 public final class Materials {

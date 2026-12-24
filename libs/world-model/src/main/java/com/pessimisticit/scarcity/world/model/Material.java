@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.List;
 
 /**
- * What a wall or a pillar is made of (docs/resources.md, "Materials"): its {@code name} (an
+ * What a wall or a pillar is made of (docs/areas.md, "Materials"): its {@code name} (an
  * entity's {@code material}), its {@code density} in grams per cubic metre, the {@code weight}
  * level generation gives it when it draws a level's walls, and the wall {@code patterns}
  * ({@code content/sprites}, {@code patterns}) a game may draw it with, the first the fallback. The
@@ -18,7 +18,7 @@ public record Material(
         @JsonProperty(required = true) double weight,
         @JsonProperty(required = true) List<String> patterns) {
 
-    /** The prototype of every wall entity (docs/resources.md, "Walls"). */
+    /** The prototype of every wall entity (docs/areas.md, "Walls"). */
     public static final String WALL = "wall";
 
 
@@ -67,7 +67,7 @@ public record Material(
 
     /**
      * The wall of {@code wallCell} in this material: the {@code wall} prototype naming the cell, its
-     * shape the cell's polygon, its mass from the cell's area (docs/resources.md, "Walls").
+     * shape the cell's polygon, its mass from the cell's area (docs/areas.md, "Walls").
      */
     public Entity wall(Cell wallCell) {
         Entity wall = Prototypes.get(WALL).withName(name + " wall").withCell(wallCell);

@@ -2,7 +2,7 @@ import type { KeyboardEvent, MouseEvent } from 'react';
 import type { Resource } from '../resources/cache.ts';
 import { polygonOf, toSvg, type Cells } from './shapes.ts';
 
-/** The cells drawn as the floor plan: the `floor` ones (`docs/resources.md` "Cells"). */
+/** The cells drawn as the floor plan: the `floor` ones (`docs/areas.md` "Cells"). */
 function floorCellsOf(cells: Cells | undefined): Resource[] {
   return [...(cells?.values() ?? [])].filter((cell) => cell.kind === 'floor');
 }

@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * An area's floor cells as arrays (docs/resources.md, "Cells"): cell {@code i} is the {@code i}th
+ * An area's floor cells as arrays (docs/areas.md, "Cells"): cell {@code i} is the {@code i}th
  * floor cell by id, with its polygon, centroid and {@code clearance}, and its openings, one per
  * edge shared with another floor cell: that cell, the edge's {@code width}, and its ends as seen
  * crossing out of {@code i} (the edges are counter-clockwise, so the edge's end is on the left).
