@@ -377,11 +377,11 @@ with the context it needs, and the response carries the chosen intent
   - It feels one within 0.1 m of it, edge to edge, whatever is between:
     a step into what touches it is refused, so its service has to know.
 
-  The cells and walls in range are sent to a mob at home whether it sees them or
-  not: it knows the level it was made in. A mob away from home is sent only
-  those it perceives or has seen ("Memory", below). It sees a cell when such a
-  line reaches the cell's middle, a corner or the middle of an edge; of a
-  wall, that is its face.
+  The same goes for the level itself: `cells` has the cells in range it perceives
+  or has seen ("Memory", below). It sees a cell when such a line reaches the
+  cell's middle, a corner or the middle of an edge; of a wall, that is its
+  face. A wall that stands between it and an entity it perceives is always sent,
+  so its service knows what it can't strike through.
 - **Memory** (#1552). The service keeps no state, so world keeps it for the
   mob and sends it as `memory`. `lastSeen` has the creatures it is hostile to,
   each where and when it last perceived it, latest first, at most 16.
@@ -394,11 +394,11 @@ with the context it needs, and the response carries the chosen intent
   - It is saved in the transaction that commits the action, in `mob_memory`,
     apart from the resources: no read, subscription or log shows it to a player.
     It goes with its mob, and a mob that crosses to another area starts afresh.
-  - **Cells.** A mob's home is the level it was made in, recorded the first time
-    it takes the stairs (`mob_home`). Away from it, world keeps the cells it has
-    been sent (`mob_seen_cell`) and sends them again whenever they are in range. A cell that is
-    dug, filled or split has to be seen again if that gives it a new id, and a
-    level it leaves is forgotten, unless it is its home.
+  - **Cells.** world keeps the cells a mob has been sent (`mob_seen_cell`) and
+    sends them again whenever they are in range. No mob knows a level from the
+    start, not even the one it was made in: a new level's warm-up ("Crossing
+    areas") is its time to look round. A cell that is dug, filled or split has to be seen again if that gives
+    it a new id.
 - **The turn response.** `200` with `{"actionSpec": …, "reported": …}`,
   the intent's body without `entity` and `ifVersion`. world applies it as
   an intent of the principal for the turn's entity, with `ifVersion` set to
