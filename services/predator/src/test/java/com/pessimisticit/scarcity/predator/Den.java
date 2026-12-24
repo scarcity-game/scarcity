@@ -13,6 +13,7 @@ import com.pessimisticit.scarcity.world.model.Factions;
 import com.pessimisticit.scarcity.world.model.Ids;
 import com.pessimisticit.scarcity.world.model.Materials;
 import com.pessimisticit.scarcity.world.model.Memory;
+import com.pessimisticit.scarcity.world.model.Mind;
 import com.pessimisticit.scarcity.world.model.Player;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Prototypes;
@@ -97,8 +98,8 @@ final class Den {
         return turn.memory().withMind(plan.mind());
     }
 
-    static Mood mood(Plan plan) {
-        return plan.mind().read(Mood.class).orElseThrow();
+    static Mind mind(Plan plan) {
+        return plan.mind();
     }
 
     static Position to(Plan plan) {

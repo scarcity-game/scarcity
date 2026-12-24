@@ -12,15 +12,15 @@ state, no secret. Java 25, Spring Boot 4.1, package
 entries.
 
 ## What it plays
-`Hunter` plans one action a turn and the `Mood` after it; `HuntChoice` offers
+`Hunter` plans one action a turn and what the beast has in mind after it; `HuntChoice` offers
 that action under its name, so exactly one choice is feasible.
 
-**The mood** is the beast's `mind` (docs/actions.md, "Memory"): `mode`,
-`since`, `nerve`, `goal`. One it can't read (none yet, or an older format) starts as `hunt`.
-`nerve` is drawn then, once per beast: `Species.fleesBelow()` varied by 20%.
+**The mind** (`Mind`, libs/world-model; docs/actions.md, "Memory") is all it keeps between turns: `mode`,
+`since`, `nerve`, `goal`. A beast with none yet starts as `hunt`, and its
+`nerve` is drawn then, once: `Species.fleesBelow()` varied by 20%.
 
 - **hunt**: the nearest creature it is hostile to of those world tells it of.
-  In reach: `strike`. Else `step` along the way to it, at most `step.max-distance`. With nobody in
+  In reach with no wall between (`Strike.inReach`): `strike`. Else `step` along the way to it, at most `step.max-distance`. With nobody in
   sight: to where it last saw a foe (at most `search.max-age` ago), else it roams (libs/hunting).
 - **gather**, for a species that `packs()`, unhurt, within `pack.distance` of its
   quarry while another of its species it can see is farther from it: `wait`, for at most `pack.patience`.
@@ -52,7 +52,7 @@ Metrics `predator.intents{outcome}`, observations `predator.turn` and
 `mvn -B -f ../../pom.xml -pl services/predator -am verify` (no Docker).
 - `HunterTest`, in `Den` (a walled room with a wall across it, each turn told as world tells it): a quarry in reach,
   chased, and hunted down round the wall; a hurt beast hides, rests and hunts again; its hiding place is kept while it is good;
-  cornered; packs; nerve; an unreadable mind.
+  cornered; packs; nerve; no blow through a wall.
 - `PredatorAppTest`: the wired service, `POST /turn` with a token from a test JWKS.
 
 ## Deployment

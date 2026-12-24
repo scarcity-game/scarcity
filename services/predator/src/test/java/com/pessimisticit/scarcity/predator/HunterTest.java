@@ -6,7 +6,7 @@ import static com.pessimisticit.scarcity.predator.Den.SELF;
 import static com.pessimisticit.scarcity.predator.Den.beast;
 import static com.pessimisticit.scarcity.predator.Den.hero;
 import static com.pessimisticit.scarcity.predator.Den.hunter;
-import static com.pessimisticit.scarcity.predator.Den.mood;
+import static com.pessimisticit.scarcity.predator.Den.mind;
 import static com.pessimisticit.scarcity.predator.Den.to;
 import static com.pessimisticit.scarcity.predator.Den.turn;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -14,10 +14,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.pessimisticit.scarcity.combat.Strike;
 import com.pessimisticit.scarcity.controller.Choice.Plan;
 import com.pessimisticit.scarcity.controller.Choice.Situation;
-import com.pessimisticit.scarcity.predator.Mood.Mode;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Memory;
 import com.pessimisticit.scarcity.world.model.Mind;
+import com.pessimisticit.scarcity.world.model.Mind.Mode;
 import com.pessimisticit.scarcity.world.model.Position;
 import java.util.List;
 import java.util.stream.LongStream;
@@ -33,7 +33,7 @@ class HunterTest {
     private static final Position RIGHT = new Position(8.5, 1.5);
 
     private static Memory inMind(Mode mode, double since, Position goal) {
-        return new Memory(List.of(), Mind.of(new Mood(mode, since, 0.3, goal)));
+        return new Memory(List.of(), new Mind(mode, since, 0.3, goal));
     }
 
     private static String type(Plan plan) {
@@ -47,7 +47,18 @@ class HunterTest {
         assertThat(strike.actionSpec()).isEqualTo(Strike.specFor(HERO));
         Plan chase = hunter(1).plan(turn(lynx, 1.0, Memory.NONE, hero(NEAR)));
         assertThat(to(chase).x()).isGreaterThan(LEFT.x());
-        assertThat(mood(chase).mode()).isIn(Mode.HUNT, Mode.POUNCE);
+        assertThat(mind(chase).mode()).isIn(Mode.HUNT, Mode.POUNCE);
+    }
+
+    @Test
+    void oneInReachBehindAWallIsGoneRoundToNotStruckAt() {
+        // At the end of the wall across the room (its corner is at 4, 7): the line between them cuts the corner.
+        Entity bear = beast("cave-bear", SELF, new Position(3.35, 6.4), 1.0);
+        Entity hero = hero(new Position(4.35, 7.3));
+        assertThat(Strike.gap(bear, hero)).isLessThanOrEqualTo(Strike.reach(bear));
+        Situation turn = turn(bear, 1.0, Memory.NONE, hero);
+        assertThat(turn.areaView().entities()).as("it sees the hero's side").containsKey(HERO);
+        assertThat(type(hunter(1).plan(turn))).isNotEqualTo("strike");
     }
 
     @ParameterizedTest
@@ -84,7 +95,7 @@ class HunterTest {
             do {
                 Situation turn = turn(lynx, turns, memory, hero);
                 plan = hunter.plan(turn);
-                assertThat(mood(plan).mode()).isEqualTo(Mode.FLEE);
+                assertThat(mind(plan).mode()).isEqualTo(Mode.FLEE);
                 memory = Den.after(turn, plan);
                 lynx = type(plan).equals("step") ? lynx.withPosition(to(plan)) : lynx;
                 turns++;
@@ -95,9 +106,9 @@ class HunterTest {
                     .as("the hero can't see it").doesNotContainKey(SELF);
 
             Entity half = beast("lynx", SELF, hidden.position(), 0.6);
-            assertThat(mood(hunter.plan(turn(half, turns, memory, hero))).mode()).as("not yet").isEqualTo(Mode.FLEE);
+            assertThat(mind(hunter.plan(turn(half, turns, memory, hero))).mode()).as("not yet").isEqualTo(Mode.FLEE);
             Entity healed = beast("lynx", SELF, hidden.position(), 0.85);
-            assertThat(mood(hunter.plan(turn(healed, turns, memory, hero))).mode()).isEqualTo(Mode.HUNT);
+            assertThat(mind(hunter.plan(turn(healed, turns, memory, hero))).mode()).isEqualTo(Mode.HUNT);
         }
     }
 
@@ -106,12 +117,12 @@ class HunterTest {
         Position goal = new Position(5.5, 2.5);
         Plan plan = hunter(1).plan(turn(beast("lynx", SELF, new Position(3.0, 6.0), 0.1), 5.0,
                 inMind(Mode.FLEE, 2.0, goal), hero(LEFT)));
-        assertThat(mood(plan).goal()).isEqualTo(goal);
-        assertThat(mood(plan).since()).isEqualTo(2.0);
+        assertThat(mind(plan).goal()).isEqualTo(goal);
+        assertThat(mind(plan).since()).isEqualTo(2.0);
         // The hero has come round the wall: the place is in its sight now.
         Plan other = hunter(1).plan(turn(beast("lynx", SELF, new Position(3.0, 8.0), 0.1), 6.0,
                 inMind(Mode.FLEE, 2.0, goal), hero(RIGHT)));
-        assertThat(mood(other).goal()).isNotEqualTo(goal);
+        assertThat(mind(other).goal()).isNotEqualTo(goal);
     }
 
     @Test
@@ -120,7 +131,7 @@ class HunterTest {
         Entity lynx = beast("lynx", SELF, new Position(0.3, 0.3), 0.1);
         Plan plan = hunter(1).plan(turn(lynx, 1.0, Memory.NONE, hero(new Position(0.75, 0.75))));
         assertThat(plan.actionSpec()).isEqualTo(Strike.specFor(HERO));
-        assertThat(mood(plan).mode()).isEqualTo(Mode.FLEE);
+        assertThat(mind(plan).mode()).isEqualTo(Mode.FLEE);
     }
 
     @Test
@@ -132,7 +143,7 @@ class HunterTest {
         Situation first = turn(wolf, 10.0, Memory.NONE, hero, far);
         Plan held = hunter.plan(first);
         assertThat(type(held)).isEqualTo("wait");
-        assertThat(mood(held)).extracting(Mood::mode, Mood::since).containsExactly(Mode.GATHER, 10.0);
+        assertThat(mind(held)).extracting(Mind::mode, Mind::since).containsExactly(Mode.GATHER, 10.0);
 
         Memory memory = Den.after(first, held);
         Entity near = beast("wolf", MATE, new Position(2.5, 4.5), 1.0);
@@ -141,7 +152,7 @@ class HunterTest {
         Situation late = turn(wolf, 16.0, memory, hero, far);
         Plan pounce = hunter.plan(late);
         assertThat(type(pounce)).as("out of patience").isEqualTo("step");
-        assertThat(mood(hunter.plan(turn(wolf, 17.0, Den.after(late, pounce), hero, far))).mode())
+        assertThat(mind(hunter.plan(turn(wolf, 17.0, Den.after(late, pounce), hero, far))).mode())
                 .as("and it doesn't stop again").isEqualTo(Mode.POUNCE);
     }
 
@@ -159,20 +170,20 @@ class HunterTest {
 
     @Test
     void eachBeastsNerveIsDrawnOnceAndKept() {
-        List<Double> nerves = LongStream.range(0, 200).mapToObj(seed -> mood(hunter(seed)
+        List<Double> nerves = LongStream.range(0, 200).mapToObj(seed -> mind(hunter(seed)
                 .plan(turn(beast("wolf", SELF, LEFT, 1.0), 1.0, Memory.NONE))).nerve()).toList();
         assertThat(nerves).doesNotHaveDuplicates().allMatch(nerve -> nerve > 0.0 && nerve < 0.6);
         assertThat(nerves.stream().mapToDouble(Double::doubleValue).average().orElseThrow()).isBetween(0.28, 0.32);
-        assertThat(mood(hunter(9).plan(turn(beast("wolf", SELF, LEFT, 1.0), 2.0, inMind(Mode.HUNT, 1.0, null)))).nerve())
+        assertThat(mind(hunter(9).plan(turn(beast("wolf", SELF, LEFT, 1.0), 2.0, inMind(Mode.HUNT, 1.0, null)))).nerve())
                 .isEqualTo(0.3);
     }
 
     @Test
-    void aMindItCanNotReadIsForgotten() {
-        record Older(String mode) {
-        }
-        Memory older = new Memory(List.of(), Mind.of(new Older("sulk")));
-        assertThat(mood(hunter(1).plan(turn(beast("wolf", SELF, LEFT, 1.0), 4.0, older))).mode()).isEqualTo(Mode.HUNT);
+    void aMindWithNoNerveYetIsGivenOne() {
+        Memory without = new Memory(List.of(), new Mind(Mode.FLEE, 1.0, null, null));
+        Mind mind = mind(hunter(1).plan(turn(beast("wolf", SELF, LEFT, 1.0), 4.0, without)));
+        assertThat(mind.mode()).isEqualTo(Mode.HUNT);
+        assertThat(mind.nerve()).isPositive();
     }
 
     @Test

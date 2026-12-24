@@ -6,10 +6,10 @@ import com.pessimisticit.scarcity.controller.Choice.Situation;
 import com.pessimisticit.scarcity.hunting.Leg;
 import com.pessimisticit.scarcity.hunting.Quarry;
 import com.pessimisticit.scarcity.hunting.Roaming;
-import com.pessimisticit.scarcity.predator.Mood.Mode;
 import com.pessimisticit.scarcity.world.model.Draws;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Mind;
+import com.pessimisticit.scarcity.world.model.Mind.Mode;
 import com.pessimisticit.scarcity.world.model.mob.Species;
 import com.pessimisticit.scarcity.world.model.rules.Step;
 import com.pessimisticit.scarcity.world.model.rules.Wait;
@@ -17,7 +17,7 @@ import java.util.Optional;
 import java.util.random.RandomGenerator;
 
 /**
- * What a beast does with its turn, and the {@link Mood} it is in afterwards. Hunting, it strikes the nearest foe in
+ * What a beast does with its turn, and the {@link Mind} it has afterwards. Hunting, it strikes the nearest foe in
  * reach, goes to it round walls, looks where it last saw one, or roams; one that hunts in a pack holds back near its
  * quarry for the others. Once its hp falls below its nerve it flees: out of its foes' sight, where it rests until it has
  * healed. Cornered, it fights.
@@ -47,8 +47,8 @@ final class Hunter {
     private record Planned(Situation turn, Plan plan) {
     }
 
-    /** An action and the mood it is taken in. */
-    private record Act(Plan plan, Mood mood) {
+    /** An action and what the beast has in mind with it. */
+    private record Act(Plan plan, Mind mind) {
     }
 
     /** The one plan for {@code turn}, made once. */
@@ -56,7 +56,7 @@ final class Hunter {
         Planned last = planned.get();
         if (last == null || last.turn() != turn) {
             Act act = act(turn);
-            last = new Planned(turn, act.plan().withMind(Mind.of(act.mood())));
+            last = new Planned(turn, act.plan().withMind(act.mind()));
             planned.set(last);
         }
         return last.plan();
@@ -64,11 +64,13 @@ final class Hunter {
 
     private Act act(Situation turn) {
         double now = turn.turnFrame().since();
-        Mood mood = Optional.ofNullable(turn.memory().mind()).flatMap(mind -> mind.read(Mood.class))
-                .orElseGet(() -> new Mood(Mode.HUNT, now, nerve(turn.entity()), null));
+        Mind mind = turn.memory().mind();
+        if (mind == null || mind.nerve() == null) {
+            mind = new Mind(Mode.HUNT, now, nerve(turn.entity()), null);
+        }
         double share = share(turn.entity().asOf(now));
-        boolean fleeing = mood.mode() == Mode.FLEE ? share < settings.fleeSettings().until() : share < mood.nerve();
-        return fleeing ? flee(turn, mood) : hunt(turn, mood, share);
+        boolean fleeing = mind.mode() == Mode.FLEE ? share < settings.fleeSettings().until() : share < mind.nerve();
+        return fleeing ? flee(turn, mind) : hunt(turn, mind, share);
     }
 
     /** The share of its max hp below which this one flees, varied around its species'. */
@@ -81,17 +83,17 @@ final class Hunter {
         return self.hp() == null || self.maxHp() == null ? 1.0 : self.hp() / self.maxHp();
     }
 
-    private Act flee(Situation turn, Mood before) {
-        Mood mood = before.in(Mode.FLEE, turn.turnFrame().since()).toward(before.goal());
+    private Act flee(Situation turn, Mind before) {
+        Mind mind = before.in(Mode.FLEE, turn.turnFrame().since()).toward(before.goal());
         if (flight.hidden(turn)) {
-            return new Act(rest(), mood.toward(null));
+            return new Act(rest(), mind.toward(null));
         }
-        return flight.run(turn, mood.goal())
-                .map(run -> new Act(Plan.of(Step.INSTANCE.spec(new Step.Params(run.to()))), mood.toward(run.goal())))
-                .orElseGet(() -> new Act(strike(turn).orElseGet(this::rest), mood.toward(null)));
+        return flight.run(turn, mind.goal())
+                .map(run -> new Act(Plan.of(Step.INSTANCE.spec(new Step.Params(run.to()))), mind.toward(run.goal())))
+                .orElseGet(() -> new Act(strike(turn).orElseGet(this::rest), mind.toward(null)));
     }
 
-    private Act hunt(Situation turn, Mood before, double share) {
+    private Act hunt(Situation turn, Mind before, double share) {
         double now = turn.turnFrame().since();
         Optional<Entity> target = quarry.target(turn);
         if (target.isEmpty()) {
@@ -102,12 +104,12 @@ final class Hunter {
         if (strike.isPresent()) {
             return new Act(strike.get(), before.in(Mode.POUNCE, now));
         }
-        Mood mood = before.in(share < 1.0 ? Mode.POUNCE : approach(turn, before, target.get()), now);
-        return new Act(mood.mode() == Mode.GATHER ? rest() : chase(turn), mood);
+        Mind mind = before.in(share < 1.0 ? Mode.POUNCE : approach(turn, before, target.get()), now);
+        return new Act(mind.mode() == Mode.GATHER ? rest() : chase(turn), mind);
     }
 
     /** Whether it goes on, holds back for its pack, or goes in, unhurt and with {@code target} out of reach. */
-    private Mode approach(Situation turn, Mood before, Entity target) {
+    private Mode approach(Situation turn, Mind before, Entity target) {
         double distance = settings.packSettings().distance();
         boolean patient = before.mode() != Mode.GATHER
                 || turn.turnFrame().since() - before.since() < settings.packSettings().patience();
@@ -121,7 +123,7 @@ final class Hunter {
     }
 
     private Optional<Plan> strike(Situation turn) {
-        return quarry.target(turn).filter(target -> Strike.inReach(turn.entity(), target))
+        return quarry.target(turn).filter(target -> Strike.inReach(turn.areaView(), turn.entity(), target))
                 .map(target -> Plan.of(Strike.specFor(target.id())));
     }
 
