@@ -48,7 +48,7 @@ switch one off (0).
   comes before searching; a mob that doesn't see the stairs searches first, and sees them from there.
 - Search (`Roaming`, #1552): with nobody to fight in sight, it goes along the way to where it last saw a foe, the latest
   in the turn's `memory`, if that was at most `brawler.search.max-age` (60) game seconds ago. world forgets the place
-  once the brawler sees it empty, so it looks there once and then roams.
+  once the brawler has been there without finding it, so it looks there once and then roams.
 - Roam (`RoamChoice`, #477): with **no quarry in range** (the range is only 8 m and dens can be
   farther apart, so mobs would never meet), it steps toward a drawn point (`Roaming`, planned once per turn).
   - Up to 5 tries (`heading.n`, `distance.n` in the intent's `reported`); each is a heading `uniform(0, 2π)`

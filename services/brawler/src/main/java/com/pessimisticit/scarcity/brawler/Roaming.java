@@ -17,7 +17,7 @@ import org.springframework.stereotype.Component;
  * Where a brawler with nobody to fight in sight goes (#477), planned once per turn (the draws are
  * made once) and shared by {@link RoamChoice} and {@link WaitChoice}, which waits only when there is
  * nowhere to go. First to where it last saw a foe (#1552): the one seen latest, if that was at most
- * {@code brawler.search.max-age} ago and there is a way. world forgets the place once the brawler sees it empty,
+ * {@code brawler.search.max-age} ago and there is a way. world forgets the place once the brawler has been there,
  * so it looks there once. Else it roams: up to {@link #TRIES} points are drawn, each by a heading uniform in
  * {@code [0, 2π)} and a distance uniform in {@code [limit/2, limit]} (where {@code limit} is the
  * step's reach, at most {@code brawler.step.max-distance}); the draws are not reported. The first point
