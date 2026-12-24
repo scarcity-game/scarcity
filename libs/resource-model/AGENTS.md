@@ -118,3 +118,7 @@ reconnect via `pg_terminate_backend`), controller, tracing, edge cases.
 - No reconnect hook on the subscriber for consumers to resync after a gap.
 - Transaction use isn't enforced (`Propagation.MANDATORY` would).
 - Not tested on a classpath without micrometer-tracing in CI (checked manually only).
+
+## Serving something other than the table (#1554)
+`new JdbcResourceStore(jdbc, table)` reads `table`, a view with the columns of `resources`; world serves its resource API
+from `shown_resource` this way. `GET {prefix}/by-id?id=…` returns up to 50 resources (`ResourceStore.getAll`).

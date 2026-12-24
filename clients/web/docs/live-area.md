@@ -22,7 +22,9 @@ Read when changing the games/area views, the resource cache, the WebSocket clien
     `childrenAdded`, `childrenRemoved`) applies only to the cached `version - 1` (`applyUpdate`);
     holding less (or nothing) GETs the resource, holding as much or more ignores it. A stub is
     fetched. `created` is fetched if we don't hold it; the area's update already listed it in
-    `childrenAdded`. `deleted` removes the resource and what is cached under it. `handleChanges`
+    `childrenAdded`. What one frame makes it fetch is read together: one resource by GET, more
+    by `…/resources/by-id` (at most 50 ids a request); an id the answer leaves out (or a 404) is
+    dropped from the store without an error. `deleted` removes the resource and what is cached under it. `handleChanges`
     applies the whole batch inside `ResourceStore.batch`, which notifies subscribers once, so the
     view never shows a parent listing a child that is gone.
   - **The logSeq chain**: a batch whose `fromLogSeq` is past the last `logSeq` we followed means
@@ -30,8 +32,14 @@ Read when changing the games/area views, the resource cache, the WebSocket clien
     `fromLogSeq`; the chain moves on after the last part.
   - **Checksum**: on subscribe and every ~30 s. Compared only after the initial load (an early one
     waits for it) and when no GET or resync is in flight (else the next one checks). A mismatch,
-    or a `logSeq` past ours, resyncs: `GET …/{area}/versions`, then GET what differs or is
+    or a `logSeq` past ours, resyncs: `GET …/{area}/versions`, then read what differs or is
     missing and drop what isn't listed; its `logSeq` becomes the chain's head.
+  - **Fog of war**: an area with a user's character in it is served as that character's view. A
+    cell or entity seen but not in sight has `"remembered": true` (`isRemembered`); it is drawn
+    dimmed (`data-remembered`, `room.css`), labelled in the entity panel (so are its items), shows
+    no move arrow or action, is no strike target or pick-up source and offers no Follow. Remembered
+    walls still block a strike. The log then has gaps: a page that isn't full means the rest up to
+    `last` is hidden, and `LogStore` counts it as read.
   - **Reload** (a crossing into the area, or a batch too big to send): drop the area and what is
     under it, load it again (`load()`: the area, then every page of its children).
 - **`src/ws/subscriptionsClient.ts`**: framework-free; injectable WebSocket
@@ -65,7 +73,8 @@ Read when changing the games/area views, the resource cache, the WebSocket clien
   `src/game/useAreaAnimation.ts` (the hook: a 33 ms redraw while busy, which log entries are new).
 - **Hold.** A `changes` message with a `logSeq` makes `AreaView` call `hold(store.getSnapshot())` *before* the batch
   is applied: the room keeps drawing the state before the advance until the log entries of that advance arrive (the
-  log read is started by the same message), then plays them on top of it. If they do not arrive within 3 s the room
+  log read is started by the same message), then plays them on top of it. A read that reaches that `logSeq` with
+  nothing to play (the entries are hidden) ends the hold at once; if no read does within 3 s the room
   shows the truth. The inspector, the hover card and the readout always show the truth.
 - **Not animated**: the history the log store reads when the view opens, and anything before the first `changes`
   message with a `logSeq`. An advance split across two log pages plays as two fragments.

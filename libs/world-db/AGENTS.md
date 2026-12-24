@@ -109,3 +109,9 @@ its own `Room` with fresh ids. The advances are real engine runs
   - `load` reads the roots, and a pruned one is missing.
 - `ReaderTest`: pages, `first`/`last`, the kind filter, an unknown area,
   the limit.
+
+## What a player is shown (#1554)
+Contract: `docs/resources.md`, "What a player sees". `ShownAreas` follows each commit with world-engine's `Fog` once a
+user's character is in the area or on its way; `SeenAreas` keeps the view in `seen_resource` (V29) and gives the batch its
+changes. The area's own row there says that it is shown as a view: `shown_resource`, the SQL view the resource API
+reads, and `AreaLogReader` go by it. `AreaRepository.end` removes a game's views.

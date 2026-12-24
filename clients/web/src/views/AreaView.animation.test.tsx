@@ -226,6 +226,25 @@ describe('area view animates an advance', () => {
     expect(container.querySelector('[data-acting]')).toBeNull();
   });
 
+  it('does not wait for log entries the character did not see', async () => {
+    mockWorld({
+      [LOG_PATH(0)]: () => logPage([history]),
+      [LOG_PATH(1)]: [() => logPage([]), () => json(200, { entries: [], first: 1, last: 4 })],
+    });
+    const { container } = renderAt(AREA_PATH);
+    function mark(container: HTMLElement) {
+      return container.querySelector(`[data-entity-id="${ORBITER}"] circle`);
+    }
+    await waitFor(() => expect(mark(container)).toHaveAttribute('cx', '8'));
+    const ws = StubWebSocket.last;
+    act(() => ws.open());
+    act(() => ws.receive({ type: 'ready', user: ALICE.id, username: 'alice' }));
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    receiveAdvance(ws);
+    // Well before the 3 s the hold would otherwise last.
+    await waitFor(() => expect(mark(container)).toHaveAttribute('cx', '4'), { timeout: 1500 });
+  });
+
   it('draws no ring on the map while a log entry plays', async () => {
     const { container, ws, mark } = await openLiveView();
     receiveAdvance(ws);

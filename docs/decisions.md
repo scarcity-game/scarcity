@@ -14,9 +14,28 @@ again moves back here with the date of the revision.
 
 ## Future ideas the design stays open for
 Several players in one area (an advance stops when any controlled resource is
-idle), interest management and fog of war, deltas in patches, Redis Streams
+idle), interest management, deltas in patches, Redis Streams
 for fan-out, area leases across `world` instances, and services that control NPCs at different levels of intelligence through
 the same intents API.
+
+## 2026-12-24: fog of war for players (#1554)
+- **What.** An area with a user's living character in it is served as that character's view: what it perceives, by the
+  mobs' line of sight, and what it remembers. docs/resources.md, "What a player sees".
+- **The human's choices.** Remembered cells show creatures as well as items, dimmed. Spectators see exactly what the
+  player sees, until areas have several players. A dead character's player sees the whole level. Noise is separate work.
+- **One stored view per area, whoever asks.** Reads, batches and checksums then agree with no rule per caller, and
+  `subscriptions`, whose version map is shared by an area's sockets, didn't change. Several players need a view each,
+  and a socket that says whose it wants.
+- **Versions of its own.** Going out of sight changes what is shown and not the thing, and a client ignores a change with
+  no new version. True versions would also tell that something unseen is acting.
+- **Followed through the log,** not compared at the end of an advance: what crosses the character's sight within one is
+  shown and logged where it was seen.
+- **The log is filtered with it,** or it would tell all that the fog hides. A blow from the dark still names its
+  striker's id: the player knows they were hit.
+- **Seen empty is forgotten,** unlike a mob's memory (below): a mob must go on looking for its quarry, a player
+  is shown the place as it is.
+- **Cost.** 1 to 5 ms an advance on descent levels of 900 to 1,300 cells, whose load takes 60 to 105 ms.
+- **Games already running** begin their view at the next advance; levels left before that are shown whole.
 
 ## 2026-12-23: mobs follow by the stairs, and a giant fits where it follows (#1505)
 - **What.** Mobs that think can `traverse`, and go after a player or npc they are hostile to that left by stairs near

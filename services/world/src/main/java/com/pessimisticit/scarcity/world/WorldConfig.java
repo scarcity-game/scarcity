@@ -2,7 +2,10 @@ package com.pessimisticit.scarcity.world;
 
 import com.pessimisticit.scarcity.combat.Combat;
 import com.pessimisticit.scarcity.resourcemodel.ChangePublisher;
+import com.pessimisticit.scarcity.resourcemodel.JdbcResourceStore;
+import com.pessimisticit.scarcity.resourcemodel.LogSeqSource;
 import com.pessimisticit.scarcity.resourcemodel.ResourceStore;
+import com.pessimisticit.scarcity.resourcemodel.api.ResourceController;
 import com.pessimisticit.scarcity.world.db.AreaLock;
 import com.pessimisticit.scarcity.world.db.AreaLogReader;
 import com.pessimisticit.scarcity.world.db.AreaLogSeqs;
@@ -10,9 +13,11 @@ import com.pessimisticit.scarcity.world.db.AreaRepository;
 import com.pessimisticit.scarcity.world.db.GameActivity;
 import com.pessimisticit.scarcity.world.db.GameProgress;
 import com.pessimisticit.scarcity.world.db.LogSettings;
+import com.pessimisticit.scarcity.world.db.SeenAreas;
 import com.pessimisticit.scarcity.world.db.TurnOutbox;
 import com.pessimisticit.scarcity.world.model.rules.Catalogue;
 import java.time.Duration;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -53,6 +58,17 @@ public class WorldConfig {
     AreaRepository areaRepository(ResourceStore store, ChangePublisher publisher, JdbcTemplate jdbc,
             LogSettings settings, TurnOutbox turnOutbox) {
         return new AreaRepository(store, publisher, jdbc, settings, turnOutbox);
+    }
+
+    /** The resource API (libs/resource-model): an area with a user's character in it is served as that character's view. */
+    @Bean
+    ResourceController resourceController(JdbcTemplate jdbc, ObjectProvider<LogSeqSource> logSeqSource) {
+        return new ResourceController(new JdbcResourceStore(jdbc, "shown_resource"), logSeqSource);
+    }
+
+    @Bean
+    SeenAreas seenAreas(JdbcTemplate jdbc) {
+        return new SeenAreas(jdbc);
     }
 
     /** The log heads for {@code GET …/resources/{id}/versions} (libs/resource-model). */

@@ -2,7 +2,7 @@
 // equipped, and which stash items are within reach. The server decides what is valid; the client
 // only decides which buttons to offer.
 import { type Point, positionOf } from '../../components/shapes.ts';
-import type { Resource } from '../../resources/cache.ts';
+import { isRemembered, type Resource } from '../../resources/cache.ts';
 
 /** The slot names in their canonical order, with the labels shown. */
 export const SLOT_LABELS: Readonly<Record<string, string>> = {
@@ -53,9 +53,9 @@ export function carriedItems(entity: Resource, view: ReadonlyMap<string, Resourc
     .filter((resource): resource is Resource => resource?.resourceKind === 'item');
 }
 
-/** Whether `stash` is a stash whose centre is within reach of the point `here`. */
+/** Whether `stash` is a stash in sight whose centre is within reach of the point `here`. */
 function inReach(stash: Resource, here: Point): boolean {
-  const there = stash.prototype === 'stash' ? positionOf(stash) : null;
+  const there = stash.prototype === 'stash' && !isRemembered(stash) ? positionOf(stash) : null;
   return there !== null && Math.hypot(there.x - here.x, there.y - here.y) <= PICK_UP_REACH;
 }
 

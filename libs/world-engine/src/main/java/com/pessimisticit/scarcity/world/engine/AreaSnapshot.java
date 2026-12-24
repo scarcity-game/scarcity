@@ -7,6 +7,8 @@ import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Faction;
 import com.pessimisticit.scarcity.world.model.Factions;
 import com.pessimisticit.scarcity.world.model.Item;
+import com.pessimisticit.scarcity.world.model.Placeholder;
+import com.pessimisticit.scarcity.world.model.Player;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
 import java.util.Collections;
 import java.util.HashSet;
@@ -81,6 +83,12 @@ public record AreaSnapshot(Area area, List<Entity> entities, SortedMap<String, L
 
     public static AreaSnapshot of(Area area, List<Entity> entities) {
         return new AreaSnapshot(area, entities, Map.of());
+    }
+
+    /** Whether a user's character is in it, or on its way here. */
+    public boolean holdsCharacter() {
+        return entities.stream().map(entity -> entity instanceof Placeholder place ? place.entity() : entity)
+                .anyMatch(entity -> entity instanceof Player player && player.usersCharacter());
     }
 
     /** The area as the rules read it, its items included: for working something out without an advance. */

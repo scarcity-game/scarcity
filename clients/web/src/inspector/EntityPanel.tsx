@@ -1,4 +1,4 @@
-import type { Resource } from '../resources/cache.ts';
+import { isRemembered, type Resource } from '../resources/cache.ts';
 import { SpriteIcon } from '../sprites/Sprite.tsx';
 import type { CellLookup } from './cellFacts.ts';
 import { factsOf, nameOf, type Fact } from './facts.ts';
@@ -51,6 +51,15 @@ interface EntityPanelProps {
   leadsTo?: string;
 }
 
+/** An item carries no `remembered` of its own: it is remembered when its holder is. */
+function shownFromMemory(resource: Resource, resources: CellLookup | undefined): boolean {
+  if (isRemembered(resource)) return true;
+  if (resource.resourceKind !== 'item') return false;
+  return [...(resources?.values() ?? [])].some(
+    (holder) => isRemembered(holder) && holder.children.includes(resource.id),
+  );
+}
+
 /**
  * The entity panel (#79): one component, used as the hover card and in the dock.
  * Every value is the server's; a missing one shows "—". The entity's icon (#208)
@@ -66,6 +75,9 @@ export function EntityPanel({ resource, stale = false, resources, leadsTo }: Ent
           {stale && <em> (stale)</em>}
         </h3>
       </div>
+      {shownFromMemory(resource, resources) && (
+        <p className="entity-remembered">Last seen here; out of sight now</p>
+      )}
       <FactList facts={factsOf(resource, resources, leadsTo)} />
       <ResourceDetails resource={resource} />
     </div>

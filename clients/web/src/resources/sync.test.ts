@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { ResourceStore, type Resource } from './cache.ts';
-import { applyUpdate, AreaSync, BULK_THRESHOLD, type Change } from './sync.ts';
+import { applyUpdate, AreaSync, BULK_THRESHOLD, BY_ID_LIMIT, type Change } from './sync.ts';
 import { checksumHex, versionChecksum } from './versionChecksum.ts';
 
 function makeResource(id: string, version: number, state: Record<string, unknown> = {}, children: string[] = []): Resource {
@@ -42,12 +42,15 @@ function setup(server: Record<string, Resource | 'same'>, logSeq?: number) {
     for (const resource of Object.values(server)) if (resource !== 'same') out[resource.id] = resource.version;
     return { id, versions: out, checksum: checksumHex(versionChecksum(Object.entries(out))), logSeq };
   });
+  const byId = vi.fn(async (ids: readonly string[]) =>
+    ids.map((id) => server[id]).filter((found): found is Resource => !!found && found !== 'same'),
+  );
   const onError = vi.fn();
-  const sync = new AreaSync(AREA, store, { get, children, versions }, onError);
+  const sync = new AreaSync(AREA, store, { get, byId, children, versions }, onError);
   function settle() {
     return new Promise((resolve) => setTimeout(resolve, 0));
   }
-  return { store, sync, gets, get, children, versions, onError, settle };
+  return { store, sync, gets, get, byId, children, versions, onError, settle };
 }
 
 function checksumOf(rs: Resource[]): string {
@@ -120,11 +123,11 @@ describe('AreaSync: changes', () => {
     expect(gets).toEqual([[E1, 4]]);
   });
 
-  it('GETs a stub, and an update of a resource it does not hold', async () => {
-    const { sync, gets, settle } = await loaded({ [E2]: makeResource(E2, 2) });
+  it('reads a stub, and an update of a resource it does not hold, together', async () => {
+    const { sync, byId, settle } = await loaded({ [E2]: makeResource(E2, 2) });
     sync.handleChanges({ changes: [update(E1, 5), update(E2, 2, { set: {} })] });
     await settle();
-    expect(gets.map(([id]) => id).sort()).toEqual([E1, E2].sort());
+    expect(byId.mock.calls).toEqual([[[E1, E2]]]);
   });
 
   it('adds a created child to the area and GETs it', async () => {
@@ -208,13 +211,13 @@ describe('AreaSync: checksum and resync', () => {
     expect(sync.logSeq).toBe(5);
   });
 
-  it('a mismatch resyncs: GETs what differs or is missing, drops what world does not list', async () => {
+  it('a mismatch resyncs: reads what differs or is missing, drops what world does not list', async () => {
     const server: Record<string, Resource> = {
       [AREA]: makeResource(AREA, 5, {}, [E1, E2]),
       [E1]: makeResource(E1, 4),
       [E2]: makeResource(E2, 1),
     };
-    const { store, sync, gets, settle } = setup(server, 40);
+    const { store, sync, gets, byId, settle } = setup(server, 40);
     await sync.load();
     gets.length = 0;
     // Batches this client never saw: E2 went, E3 came, E1 moved on.
@@ -227,7 +230,7 @@ describe('AreaSync: checksum and resync', () => {
     for (let i = 0; i < 4; i++) await settle();
 
     expect(store.get(E2)).toBeUndefined();
-    expect([...new Set(gets.map(([id]) => id))].sort()).toEqual([AREA, E1, E3].sort());
+    expect(byId.mock.calls.flatMap(([ids]) => ids).sort()).toEqual([AREA, E1, E3].sort());
     expect(store.get(E1)?.version).toBe(6);
     expect(store.get(AREA)?.children).toEqual([E1, E3]);
     expect(sync.logSeq).toBe(40);
@@ -236,7 +239,7 @@ describe('AreaSync: checksum and resync', () => {
   it('skips the comparison while a GET is in flight', async () => {
     const { sync, versions, settle } = setup({ [AREA]: makeResource(AREA, 3, {}, []) });
     await sync.load();
-    void sync.refresh(AREA);
+    void sync.refresh([AREA]);
     sync.handleChecksum('ffffffff');
     await settle();
     expect(versions).not.toHaveBeenCalled();
@@ -272,12 +275,12 @@ describe('AreaSync: bulk resync', () => {
     expect(sync.logSeq).toBe(7);
   });
 
-  it('GETs each id when few differ', async () => {
-    const { sync, children, gets, ids } = await cellsMoved(BULK_THRESHOLD);
+  it('reads by id, in one request, when few differ', async () => {
+    const { sync, children, byId, ids } = await cellsMoved(BULK_THRESHOLD);
     await sync.resync();
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(children).not.toHaveBeenCalled();
-    expect(gets.map(([id]) => id).sort()).toEqual([...ids].sort());
+    expect(byId.mock.calls.map(([asked]) => [...asked].sort())).toEqual([[...ids].sort()]);
   });
 
   it('the bulk load lists the items of entities too, so no GET is left for them', async () => {
@@ -329,16 +332,60 @@ describe('AreaSync: bulk resync', () => {
   });
 });
 
-describe('AreaSync: an area fetch that finds many unknown children', () => {
-  it('uses the paged listing once, and does not GET the area again', async () => {
-    const ids = Array.from({ length: MANY }, (_, i) => cellId(i));
+describe('AreaSync: reading several by id', () => {
+  const ids = Array.from({ length: BY_ID_LIMIT + 3 }, (_, i) => cellId(i));
+
+  async function sighted(present: string[]) {
+    const server: Record<string, Resource> = { [AREA]: makeResource(AREA, 1) };
+    const harness = setup(server);
+    await harness.sync.load();
+    harness.gets.length = 0;
+    for (const id of present) server[id] = makeResource(id, 1);
+    const changes = ids.map((id) => ({ id, resourceKind: 'cell', version: 1, created: true }));
+    harness.sync.handleChanges({ changes });
+    await harness.settle();
+    return harness;
+  }
+
+  it('reads what one frame brings into sight in chunks, with no GET each', async () => {
+    const { store, byId, gets } = await sighted(ids);
+    expect(byId.mock.calls.map(([chunk]) => chunk.length)).toEqual([BY_ID_LIMIT, 3]);
+    expect(gets).toEqual([]);
+    expect(store.ids().length).toBe(ids.length + 1);
+  });
+
+  it('drops an id the answer leaves out, without an error', async () => {
+    const { store, onError } = await sighted(ids.slice(1));
+    expect(store.get(ids[0]!)).toBeUndefined();
+    expect(store.ids().length).toBe(ids.length);
+    expect(onError).not.toHaveBeenCalled();
+  });
+
+  it('drops a held resource the answer no longer has', async () => {
+    const server: Record<string, Resource> = {
+      [AREA]: makeResource(AREA, 1, {}, [E1, E2]),
+      [E1]: makeResource(E1, 1),
+      [E2]: makeResource(E2, 1),
+    };
+    const { store, sync, onError, settle } = setup(server);
+    await sync.load();
+    server[E2] = makeResource(E2, 5);
+    delete server[E1];
+    sync.handleChanges({ changes: [update(E1, 3), update(E2, 5)] });
+    await settle();
+    expect(store.get(E1)).toBeUndefined();
+    expect(store.get(E2)?.version).toBe(5);
+    expect(onError).not.toHaveBeenCalled();
+  });
+
+  it('reads the unknown children of a fetched area by id', async () => {
     const server: Record<string, Resource> = { [AREA]: makeResource(AREA, 1, {}, ids) };
     for (const id of ids) server[id] = makeResource(id, 1);
-    const { store, sync, children, gets } = setup(server);
-    await sync.refresh(AREA);
-    expect(children).toHaveBeenCalledTimes(1);
-    expect(gets).toEqual([[AREA, undefined]]);
-    expect(store.ids().length).toBe(MANY + 1);
+    const { store, sync, byId, settle } = setup(server);
+    await sync.refresh([AREA]);
+    await settle();
+    expect(byId).toHaveBeenCalledTimes(2);
+    expect(store.ids().length).toBe(ids.length + 1);
   });
 });
 

@@ -3,6 +3,7 @@ package com.pessimisticit.scarcity.world.play;
 import com.pessimisticit.scarcity.combat.StrikeOdds;
 import com.pessimisticit.scarcity.resourcemodel.ResourceStore;
 import com.pessimisticit.scarcity.world.db.AreaRepository;
+import com.pessimisticit.scarcity.world.db.SeenAreas;
 import com.pessimisticit.scarcity.world.model.InvalidAction;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
 import java.util.Map;
@@ -27,12 +28,14 @@ public class OddsController {
 
     private final ResourceStore resourceStore;
     private final AreaRepository areaRepository;
+    private final SeenAreas seenAreas;
     private final TransactionTemplate readOnly;
 
-    OddsController(ResourceStore resourceStore, AreaRepository areaRepository,
+    OddsController(ResourceStore resourceStore, AreaRepository areaRepository, SeenAreas seenAreas,
             PlatformTransactionManager transactionManager) {
         this.resourceStore = resourceStore;
         this.areaRepository = areaRepository;
+        this.seenAreas = seenAreas;
         this.readOnly = new TransactionTemplate(transactionManager);
         this.readOnly.setReadOnly(true);
         this.readOnly.setIsolationLevel(TransactionDefinition.ISOLATION_REPEATABLE_READ);
@@ -55,6 +58,9 @@ public class OddsController {
             AreaView areaView = areaRepository.load(areaId).view();
             if (!areaView.exists(striker)) {
                 throw new UnknownStriker(striker);
+            }
+            if (seenAreas.hides(areaId, target)) {
+                throw new InvalidAction("target: " + target + " is out of sight");
             }
             return StrikeOdds.of(areaView, striker, target);
         });

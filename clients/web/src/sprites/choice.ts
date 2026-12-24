@@ -1,5 +1,5 @@
 // Pure rules: which sprite an entity gets, which state it shows, which frame and how big.
-import type { Resource } from '../resources/cache.ts';
+import { isRemembered, type Resource } from '../resources/cache.ts';
 import type { Anchor, Appearance, Colours, Overlay, SpriteManifest, SpriteState, StateFrames } from './manifest.ts';
 import { mix, phaseOf } from './pick.ts';
 import { stainOf, type StainLook } from './stain.ts';
@@ -46,9 +46,9 @@ function prototypeOf(entity: Resource): string | null {
   return typeof entity.prototype === 'string' && entity.prototype !== '' ? entity.prototype : null;
 }
 
-/** The type of the action the entity has in progress, or null if it has none. */
+/** The type of the action the entity has in progress, or null if it has none; a remembered one shows none. */
 function actionTypeOf(entity: Resource): string | null {
-  const action = entity.actionInProgress;
+  const action = isRemembered(entity) ? null : entity.actionInProgress;
   if (typeof action !== 'object' || action === null || !('type' in action)) return null;
   return typeof action.type === 'string' ? action.type : null;
 }

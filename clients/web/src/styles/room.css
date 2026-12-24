@@ -59,6 +59,17 @@
   opacity: 0.7;
 }
 
+/* Remembered (fog of war): fainter than what is in sight. On the mark's group, so it multiplies
+   with the opacities inside (stains, floor cells). */
+.room-svg [data-remembered] {
+  opacity: 0.5;
+}
+
+/* An outline that is faint already reads as remembered by its dashes too. */
+.room-svg [data-remembered] .floor-cell-shape {
+  stroke-dasharray: 2 3;
+}
+
 .hover-card {
   position: absolute;
   z-index: 1;
@@ -76,7 +87,7 @@
   translate: 0
     calc(
       min(0px, 100cqh - var(--card-top, 0px) - 100%) +
-        max(0px, 100% - 100cqh + var(--card-bottom, 100cqh))
+        max(0px, 100% - 100cqh + var(--card-bottom, 0px))
     );
 }
 

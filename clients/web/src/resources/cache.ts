@@ -12,6 +12,11 @@ export interface Resource {
   [key: string]: unknown;
 }
 
+/** Seen but out of sight now (fog of war): the server sends it as the user's character last saw it. */
+export function isRemembered(resource: Resource): boolean {
+  return resource.remembered === true;
+}
+
 /** A resource whose `children` may be missing: a change that did not touch them. */
 export interface ResourceBody {
   id: string;

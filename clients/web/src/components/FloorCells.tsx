@@ -1,5 +1,6 @@
 import type { KeyboardEvent, MouseEvent } from 'react';
 import type { Resource } from '../resources/cache.ts';
+import { markState } from './markState.ts';
 import { polygonOf, toSvg, type Cells } from './shapes.ts';
 
 /** The cells drawn as the floor plan: the `floor` ones (`docs/resources.md` "Cells"). */
@@ -35,11 +36,10 @@ function FloorCell({ cell, points, selected, onSelect }: FloorCellProps) {
     <g
       data-cell-id={cell.id}
       className="floor-cell"
-      data-selected={selected ? 'true' : undefined}
       role="button"
       tabIndex={0}
       aria-label="floor cell"
-      aria-pressed={selected}
+      {...markState(cell, selected)}
       onClick={(event: MouseEvent) => {
         if (!onSelect) return;
         event.stopPropagation();

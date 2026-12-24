@@ -35,6 +35,9 @@ tokens) stay in the root test package, public (members `protected`), for the sub
 - HTTP 8080. Resource API under `/api/world/resources` (`scarcity.resource-api.prefix`),
   served by the library's controller (list `?type=`, `/{id}/children`, `/{id}`; paging,
   ETag/304, errors: see the library's AGENTS.md).
+- An area with a user's character in it is served as that character's view (docs/resources.md, "What a player sees",
+  #1554): `WorldConfig` gives the resource API a store over `shown_resource`. Every other class reads the truth: check
+  `SeenAreas.hides` before answering a player about something it names (`OddsController`).
 - `GET /api/world/log` (`LogController`): checks the parameters (`area`
   required, `after` >= 0, `limit` >= 1 and clamped to 500, empty `kind` = all;
   400 `{"error"}` otherwise) and reads with world-db's `AreaLogReader`

@@ -1,7 +1,7 @@
 import { useId, type KeyboardEvent, type MouseEvent, type PointerEvent } from 'react';
 import type { MoveOverlay as Move } from '../game/control/useMoveMode.ts';
 import { nameOf } from '../inspector/facts.ts';
-import type { Resource } from '../resources/cache.ts';
+import { isRemembered, type Resource } from '../resources/cache.ts';
 import { drawnRadius, phaseOf } from '../sprites/choice.ts';
 import { EntitySprite } from '../sprites/Sprite.tsx';
 import { manifest } from '../sprites/manifest.ts';
@@ -10,6 +10,7 @@ import { FloorCells } from './FloorCells.tsx';
 import { PREFS } from '../prefs/catalogue.ts';
 import { usePreference } from '../prefs/store.ts';
 import { MoveOverlay } from './MoveOverlay.tsx';
+import { markState } from './markState.ts';
 import { fillOf, lookOf, patternId, type MaterialPatterns } from './materials.ts';
 import {
   boundsOfShapes,
@@ -141,11 +142,10 @@ function EntityMark({ entity, pos, flags, events, actedUpon, wallTurn }: EntityM
       data-entity-id={entity.id}
       data-kind={String(entity.entityKind)}
       className={flags.highlighted ? 'entity-mark highlighted' : 'entity-mark'}
-      data-selected={flags.selected ? 'true' : undefined}
       role="button"
       tabIndex={0}
       aria-label={nameOf(entity)}
-      aria-pressed={flags.selected}
+      {...markState(entity, flags.selected)}
       {...markHandlers(entity.id, events)}
     >
       <EntitySprite entity={entity} actedUpon={actedUpon} x={x} y={y} wallTurn={wallTurn} />
@@ -385,11 +385,10 @@ function PolygonMark({ entity, polygon, fill, flags, events }: PolygonMarkProps)
       data-kind={String(entity.entityKind)}
       data-shape="polygon"
       className={flags.highlighted ? 'entity-mark highlighted' : 'entity-mark'}
-      data-selected={flags.selected ? 'true' : undefined}
       role="button"
       tabIndex={0}
       aria-label={nameOf(entity)}
-      aria-pressed={flags.selected}
+      {...markState(entity, flags.selected)}
       {...markHandlers(entity.id, events)}
     >
       <polygon
@@ -460,7 +459,8 @@ function MoveArrows({ entities }: { entities: Resource[] }) {
   const markerId = useId();
   const arrows = entities.flatMap((entity) => {
     const from = pointOf(entity);
-    const to = moveTarget(entity);
+    // A remembered entity's action is as old as the rest of it.
+    const to = isRemembered(entity) ? null : moveTarget(entity);
     if (!from || !to || (from.x === to.x && from.y === to.y)) return [];
     return [{ id: entity.id, a: toSvg(from), b: toSvg(to) }];
   });
