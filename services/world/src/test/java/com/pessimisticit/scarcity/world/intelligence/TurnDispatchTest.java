@@ -50,6 +50,8 @@ class TurnDispatchTest extends WorldTest {
     private static final String WAIT = "{\"actionSpec\":{\"type\":\"wait\",\"params\":{\"duration\":1.0}},"
             + "\"reported\":{\"choices\":[\"wait\"]}}";
 
+    private static final Duration TIMEOUT = Duration.ofSeconds(2);
+
     /** The stub's answer to one turn: a status and a body. */
     @FunctionalInterface
     interface Turns {
@@ -84,7 +86,7 @@ class TurnDispatchTest extends WorldTest {
         registry.add("world.intelligence.backoff", () -> "10ms");
         registry.add("world.intelligence.backoff-max", () -> "40ms");
         registry.add("world.intelligence.poll", () -> "50ms");
-        registry.add("world.intelligence.timeout", () -> "2s");
+        registry.add("world.intelligence.timeout", () -> TIMEOUT.toMillis() + "ms");
         registry.add("world.intelligence.lease", () -> "5s");
     }
 
@@ -135,7 +137,7 @@ class TurnDispatchTest extends WorldTest {
         LastSeen gone = new LastSeen("entity:00000000-0000-4000-8000-0000000000f1", here, 0.0);
         LastSeen far = new LastSeen("entity:00000000-0000-4000-8000-0000000000f2", new Position(500.0, 500.0), 0.0);
         jdbc.update("INSERT INTO mob_memory (entity, memory) VALUES (?, ?::jsonb)", WorldIds.ORBITER,
-                WorldJson.toJson(new Memory(List.of(gone, far))));
+                WorldJson.toJson(new Memory(List.of(gone, far), null)));
         answers(List.of(new Answer(200, WAIT)));
         offerTheOrbitersTurn();
 
@@ -148,9 +150,26 @@ class TurnDispatchTest extends WorldTest {
     }
 
     @Test
+    void whatAServiceKeepsInMindComesBackWithTheMobsNextTurn() throws Exception {
+        String thinking = WAIT.substring(0, WAIT.lastIndexOf('}')) + ",\"mind\":{\"mode\":\"hunt\"}}";
+        // The first is the dispatched turn's; the advance asks the second and the third itself.
+        answers(List.of(new Answer(200, thinking), new Answer(200, WAIT), new Answer(200, thinking.replace("hunt", "rest"))));
+        offerTheOrbitersTurn();
+
+        await(() -> intents() == 3);
+        assertThat(ASKED).extracting(request -> request.path("memory").path("mind").path("mode").asText(""))
+                .startsWith("", "hunt", "hunt", "rest");
+        assertThat(jdbc.queryForObject("SELECT memory->'mind'->>'mode' FROM mob_memory WHERE entity = ?", String.class,
+                WorldIds.ORBITER)).isEqualTo("rest");
+        assertThat(WorldJson.toJson(resource(WorldIds.ORBITER))).as("a client can't read it").doesNotContain("mind");
+    }
+
+    @Test
     void theAdvanceGoesOnThroughEveryTurnTheServiceDecides() throws Exception {
         // The first answer is the dispatched turn's; the advance it starts asks for the orbiter's next
         // turns itself, in memory, until the service fails (503): one advance, so one area version.
+        // The test before may have left the service failing; no advance asks it again until the timeout is over.
+        Thread.sleep(TIMEOUT.toMillis());
         long version = area().version();
         answers(List.of(new Answer(200, WAIT), new Answer(200, WAIT), new Answer(200, WAIT)));
         offerTheOrbitersTurn();

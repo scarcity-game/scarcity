@@ -50,7 +50,7 @@ public record Sight(Entity viewer, double distance, List<Shape.Polygon> walls) {
                 .filter(last -> !now.contains(last.entity()) && !sees(last.position()));
         return new Memory(Stream.concat(seen, old)
                 .sorted(Comparator.comparingDouble(LastSeen::time).reversed().thenComparing(LastSeen::entity))
-                .limit(Memory.MAX_SEEN).toList());
+                .limit(Memory.MAX_SEEN).toList(), before.mind());
     }
 
     /** Whether it sees the point {@code place}. */

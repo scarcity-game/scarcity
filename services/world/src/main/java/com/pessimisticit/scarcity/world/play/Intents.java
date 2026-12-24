@@ -3,6 +3,7 @@ package com.pessimisticit.scarcity.world.play;
 import com.pessimisticit.scarcity.observability.Spans;
 import com.pessimisticit.scarcity.world.engine.IntentRejected;
 import com.pessimisticit.scarcity.world.model.Controller;
+import com.pessimisticit.scarcity.world.model.Mind;
 import io.micrometer.tracing.Span;
 import java.util.Map;
 import org.springframework.stereotype.Component;
@@ -44,9 +45,17 @@ public class Intents {
      * @throws IntentRejected if the intent can't start; nothing was written
      */
     public Advanced post(Controller caller, IntentRequest request) {
+        return decided(caller, request, null);
+    }
+
+    /**
+     * {@link #post} of what an intelligence service answered for a turn, and {@code mind}, what it keeps in mind for the
+     * mob, saved with it; null leaves that as it was. Not on the intents API: only a turn's answer carries one.
+     */
+    public Advanced decided(Controller caller, IntentRequest request, Mind mind) {
         return spans.in("world.advance", Map.of("scarcity.entity", request.entity()), () -> tx.execute(_ -> {
             spanCommit();
-            AreaAdvance.Run run = areaAdvance.run(caller, request);
+            AreaAdvance.Run run = areaAdvance.run(caller, request, mind);
             spans.in("world.crossing", () -> crossing.carry(run.areaId(), run.result()));
             gameEnd.after(run.areaId(), run.result());
             return run.advanced();

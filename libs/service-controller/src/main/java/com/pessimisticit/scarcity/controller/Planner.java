@@ -82,7 +82,7 @@ public final class Planner {
         }
         Choice.Plan plan = plans.get(pick.get().choice());
         return new Decision(Kind.CHOSEN, pick.get().choice(),
-                new TurnAnswer(plan.actionSpec(), reported(pick.get(), plans)));
+                new TurnAnswer(plan.actionSpec(), reported(pick.get(), plans), plan.mind()));
     }
 
     private Choice.Plan plan(Choice choice, Choice.Situation situation) {
@@ -107,7 +107,7 @@ public final class Planner {
         if (considered != null) {
             reported.set("considered", considered);
         }
-        return new Decision(Kind.FALLBACK, null, new TurnAnswer(spec, reported));
+        return new Decision(Kind.FALLBACK, null, new TurnAnswer(spec, reported, null));
     }
 
     /** {@code reported} of a fallback wait: why. */

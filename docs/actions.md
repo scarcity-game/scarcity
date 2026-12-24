@@ -328,7 +328,8 @@ with the context it needs, and the response carries the chosen intent
     "entities": [ …the walls in range, and the other entities it perceives… ],
     "cells": [ …the cells in range… ],
     "factions": { "goblin": {"hostileTo": ["player"]}, "…": "…" },
-    "memory": { "lastSeen": [ {"entity": "entity:…", "position": {"x": 3.5, "y": 5.5}, "time": 11.0} ] }
+    "memory": { "lastSeen": [ {"entity": "entity:…", "position": {"x": 3.5, "y": 5.5}, "time": 11.0} ],
+                "mind": { …what the service last answered as mind… } }
   }
   ```
 
@@ -376,10 +377,16 @@ with the context it needs, and the response carries the chosen intent
     been sent (`mob_seen_cell`) and sends them again whenever they are in range. A cell that is
     dug, filled or split has to be seen again if that gives it a new id, and a
     level it leaves is forgotten, unless it is its home.
-- **The turn response.** `200` with `{"actionSpec": …, "reported": …}`,
+  - **Mind** (#1553). `mind` is the intelligence's own: any JSON object of at
+    most 1024 bytes, such as its mode, since when, and a goal. World never reads
+    it, except for its size.
+- **The turn response.** `200` with `{"actionSpec": …, "reported": …, "mind": …}`,
   the intent's body without `entity` and `ifVersion`. world applies it as
   an intent of the principal for the turn's entity, with `ifVersion` set to
-  the turn's `version`.
+  the turn's `version`. `mind` is optional: it replaces what the service had in
+  mind for the mob, saved in the transaction that commits the action, and comes back with
+  the mob's next turn. Without it, the old one stays; `{}` clears it. If the
+  action is refused, so is the mind.
 - **In the advance, then the outbox.** A turn is first asked for inside
   the advance that makes it, with the context taken from the area as the
   advance has it ("Game time"). An entity the advance made (a den's new

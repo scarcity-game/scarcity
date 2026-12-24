@@ -13,6 +13,7 @@ import com.pessimisticit.scarcity.world.engine.LogEntry;
 import com.pessimisticit.scarcity.world.engine.Write;
 import com.pessimisticit.scarcity.world.model.Controller;
 import com.pessimisticit.scarcity.world.model.Entity;
+import com.pessimisticit.scarcity.world.model.Mind;
 import io.micrometer.core.instrument.DistributionSummary;
 import io.micrometer.core.instrument.MeterRegistry;
 import java.util.Optional;
@@ -65,9 +66,10 @@ public class AreaAdvance {
     }
 
     /**
+     * @param mind what an intelligence service answered to keep in mind, with the intent; null for none
      * @throws IntentRejected if the intent can't start; the caller rolls back
      */
-    Run run(Controller caller, IntentRequest request) {
+    Run run(Controller caller, IntentRequest request, Mind mind) {
         String areaId = resourceStore.areaOf(request.entity()).orElseThrow(() -> unknown(request.entity()));
         AreaHead head = areaLocks.begin(areaId);
         gamePlay.requirePlayable(areaId);
@@ -80,7 +82,7 @@ public class AreaAdvance {
         }
         AreaMemories areaMemories = mobMemories.load(areaId);
         AdvanceResult result = spans.in("world.engine",
-                () -> engines.advance(snapshot, request.by(caller), head.nextSeq(), areaMemories));
+                () -> engines.advance(snapshot, request.by(caller), head.nextSeq(), mind, areaMemories));
         // null: the publisher takes the current span's traceparent, world.area.commit's.
         spans.in("world.area.commit", () -> {
             areaRepository.commit(head, snapshot, result, null);

@@ -10,11 +10,14 @@ import tools.jackson.databind.node.ObjectNode;
  * from the turn.
  *
  * @param reported the draws behind the choice, logged verbatim; null for none
+ * @param mind what the service keeps in mind for the entity from now on, saved with the action and sent with its next
+ *     turn; null leaves it as it was
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record TurnAnswer(
         @JsonProperty(required = true) ActionSpec actionSpec,
-        ObjectNode reported) {
+        ObjectNode reported,
+        Mind mind) {
 
     public TurnAnswer {
         Check.required(actionSpec, "actionSpec");

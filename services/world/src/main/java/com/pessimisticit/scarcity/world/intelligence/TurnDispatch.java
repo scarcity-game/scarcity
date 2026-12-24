@@ -72,7 +72,7 @@ class TurnDispatch {
         IntentRequest intent = new IntentRequest(due.entity(), answer.actionSpec(), request.get().version(),
                 answer.reported());
         try {
-            intents.post(new Controller.Service(due.principal()), intent);
+            intents.decided(new Controller.Service(due.principal()), intent, answer.mind());
             return Outcome.APPLIED;
         } catch (IntentRejected e) {
             return e.reason() == IntentRejected.Reason.INVALID ? Outcome.INVALID : Outcome.STALE;

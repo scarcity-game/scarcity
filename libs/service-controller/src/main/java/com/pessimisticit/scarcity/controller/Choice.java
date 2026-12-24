@@ -5,6 +5,7 @@ import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Faction;
 import com.pessimisticit.scarcity.world.model.Factions;
 import com.pessimisticit.scarcity.world.model.Memory;
+import com.pessimisticit.scarcity.world.model.Mind;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
 import java.util.Map;
 import java.util.Objects;
@@ -53,9 +54,11 @@ public interface Choice {
 
     /**
      * What a choice decided: the action ({@code null}: not feasible now, and {@code reason} says
-     * why). The draws it made to plan it are not reported.
+     * why). The draws it made to plan it are not reported. {@code mind} is what to keep in mind for the entity if it
+     * is the one taken, sent back with its next turn (docs/actions.md, "Memory"); null leaves what there is. Only an
+     * intelligence service (endpoint mode) has one.
      */
-    record Plan(ActionSpec actionSpec, String reason) {
+    record Plan(ActionSpec actionSpec, String reason, Mind mind) {
         public Plan {
             if (actionSpec == null) {
                 Objects.requireNonNull(reason, "reason");
@@ -64,12 +67,17 @@ public interface Choice {
 
         /** A feasible plan. */
         public static Plan of(ActionSpec actionSpec) {
-            return new Plan(Objects.requireNonNull(actionSpec, "actionSpec"), null);
+            return new Plan(Objects.requireNonNull(actionSpec, "actionSpec"), null, null);
+        }
+
+        /** The same plan, keeping {@code newMind} in mind. */
+        public Plan withMind(Mind newMind) {
+            return new Plan(actionSpec, reason, newMind);
         }
 
         /** Not feasible now. */
         public static Plan none(String reason) {
-            return new Plan(null, reason);
+            return new Plan(null, reason, null);
         }
 
         /** Whether world should accept it now. */

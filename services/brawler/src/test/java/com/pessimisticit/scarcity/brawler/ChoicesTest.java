@@ -162,7 +162,7 @@ class ChoicesTest {
     private static Choice.Situation remembering(Position place, double time, Entity... others) {
         Choice.Situation now = situation(goblin(SELF, 0.0, 0.0), ARENA, others);
         return new Choice.Situation(new TurnFrame(AREA, SELF, 1, 100.0), now.entity(), now.areaView(), ARENA,
-                new Memory(List.of(new LastSeen(DOG, place, time))));
+                new Memory(List.of(new LastSeen(DOG, place, time)), null));
     }
 
     @Test

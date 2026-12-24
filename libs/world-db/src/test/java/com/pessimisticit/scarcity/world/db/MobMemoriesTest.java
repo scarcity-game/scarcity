@@ -9,6 +9,7 @@ import com.pessimisticit.scarcity.world.model.Game;
 import com.pessimisticit.scarcity.world.model.Ids;
 import com.pessimisticit.scarcity.world.model.LastSeen;
 import com.pessimisticit.scarcity.world.model.Memory;
+import com.pessimisticit.scarcity.world.model.Mind;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Prototypes;
 import com.pessimisticit.scarcity.world.model.ResourceKind;
@@ -24,7 +25,7 @@ class MobMemoriesTest extends DbTest {
 
     private static final Random IDS = new Random();
     private static final Memory SEEN = new Memory(List.of(
-            new LastSeen("entity:00000000-0000-4000-8000-0000000000f1", new Position(1.5, 2.5), 7.25)));
+            new LastSeen("entity:00000000-0000-4000-8000-0000000000f1", new Position(1.5, 2.5), 7.25)), null);
 
     private final MobMemories mobMemories = new MobMemories(JDBC);
     private final String area = Ids.newId(ResourceKind.AREA, IDS);
@@ -76,7 +77,7 @@ class MobMemoriesTest extends DbTest {
 
         tx.executeWithoutResult(_ -> {
             AreaMemories memories = mobMemories.load(area);
-            memories.learn(turn(goblin, Memory.NONE, seen, gone));
+            memories.learn(turn(goblin, Memory.NONE, seen, gone), null);
             mobMemories.save(memories);
         });
         assertThat(mobMemories.load(area).knows(goblin, seen.id())).isTrue();
@@ -90,7 +91,7 @@ class MobMemoriesTest extends DbTest {
     private void remember(String mob, Memory memory) {
         tx.executeWithoutResult(_ -> {
             AreaMemories memories = mobMemories.load(area);
-            memories.learn(turn(mob, memory));
+            memories.learn(turn(mob, memory), null);
             mobMemories.save(memories);
         });
     }
@@ -106,12 +107,32 @@ class MobMemoriesTest extends DbTest {
         assertThat(mobMemories.load(area).of(goblin)).isEqualTo(Memory.NONE);
     }
 
+    private record Mode(String mode) {
+    }
+
+    @Test
+    void aMindIsKeptUntilAnotherIsAnsweredAndTakenBackWhenItsAnswerIsRefused() {
+        makeTheGoblin();
+        Mind hunt = Mind.of(new Mode("hunt"));
+        Mind flee = Mind.of(new Mode("flee"));
+        tx.executeWithoutResult(_ -> {
+            AreaMemories memories = mobMemories.load(area);
+            memories.learn(turn(goblin, SEEN), hunt);
+            memories.learn(turn(goblin, memories.of(goblin)), null);
+            assertThat(memories.of(goblin).mind()).as("an answer without one leaves it").isEqualTo(hunt);
+            memories.learn(turn(goblin, memories.of(goblin)), flee);
+            memories.takeBack(goblin);
+            mobMemories.save(memories);
+        });
+        assertThat(mobMemories.load(area).of(goblin)).isEqualTo(SEEN.withMind(hunt));
+    }
+
     @Test
     void aRolledBackAdvanceSavesNothing() {
         makeTheGoblin();
         tx.executeWithoutResult(status -> {
             AreaMemories memories = mobMemories.load(area);
-            memories.learn(turn(goblin, SEEN));
+            memories.learn(turn(goblin, SEEN), null);
             mobMemories.save(memories);
             status.setRollbackOnly();
         });

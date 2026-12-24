@@ -6,6 +6,7 @@ import com.pessimisticit.scarcity.world.engine.AreaSnapshot;
 import com.pessimisticit.scarcity.world.engine.Decider;
 import com.pessimisticit.scarcity.world.engine.Intent;
 import com.pessimisticit.scarcity.world.model.Controller;
+import com.pessimisticit.scarcity.world.model.Mind;
 import com.pessimisticit.scarcity.world.model.Turn;
 import com.pessimisticit.scarcity.world.model.TurnAnswer;
 import com.pessimisticit.scarcity.world.model.TurnRequest;
@@ -51,15 +52,16 @@ public class IntelligenceDecider {
 
     /**
      * What the mob of an intelligence service's {@code intent} remembers once it has looked round, into
-     * {@code areaMemories}: its turn was asked for before this advance, from the same committed area.
+     * {@code areaMemories}, with the {@code mind} its service answered (null: as it was): its turn was asked for before
+     * this advance, from the same committed area.
      */
-    public void observe(AreaSnapshot snapshot, Intent intent, AreaMemories areaMemories) {
+    public void observe(AreaSnapshot snapshot, Intent intent, Mind mind, AreaMemories areaMemories) {
         Turn up = snapshot.area().activeEntity();
         if (up != null && up.entity().equals(intent.entity())
                 && intent.controller() instanceof Controller.Service caller
                 && intelligenceProperties.registered(caller.principal())) {
             TurnContexts.of(snapshot, up.entity(), up.since(), intelligenceProperties.services().get(caller.principal()),
-                    areaMemories).ifPresent(areaMemories::learn);
+                    areaMemories).ifPresent(request -> areaMemories.learn(request, mind));
         }
     }
 
@@ -109,7 +111,7 @@ public class IntelligenceDecider {
             }
             TurnAnswer answer = intelligenceClient.turn(principal, request.get());
             failedAt.remove(principal);
-            areaMemories.learn(request.get());
+            areaMemories.learn(request.get(), answer.mind());
             return Optional.of(new Decider.Decision(answer.actionSpec(), answer.reported()));
         } catch (RuntimeException e) {
             // The advance stops with the turn up; its commit writes the outbox row, retried from there.

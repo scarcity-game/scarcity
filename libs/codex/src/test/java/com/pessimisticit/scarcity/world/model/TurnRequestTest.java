@@ -55,7 +55,7 @@ class TurnRequestTest {
     @Test
     void whatTheMobRemembersComesWithTheTurnAndAbsentIsNothing() {
         Entity mouse = Prototypes.get("mouse").withPosition(new Position(0.5, 0.5)).withId(MOUSE);
-        Memory memory = new Memory(List.of(new LastSeen(WALL, new Position(1.0, 2.0), 3.5)));
+        Memory memory = new Memory(List.of(new LastSeen(WALL, new Position(1.0, 2.0), 3.5)), null);
         String json = WorldJson.toJson(request(mouse).memory(memory).build());
         assertThat(WorldJson.fromJson(json, TurnRequest.class).memory()).isEqualTo(memory);
         ObjectNode old = (ObjectNode) WorldJson.readTree(json);
@@ -73,7 +73,7 @@ class TurnRequestTest {
     @Test
     void anAnswerWithoutReportedLeavesTheKeyOut() {
         ActionSpec wait = new ActionSpec("wait", WorldJson.toObject(Map.of("duration", 1.0)));
-        String json = WorldJson.toJson(new TurnAnswer(wait, null));
+        String json = WorldJson.toJson(new TurnAnswer(wait, null, null));
         assertThat(json).doesNotContain("reported");
         assertThat(WorldJson.fromJson(json, TurnAnswer.class).actionSpec().type()).isEqualTo("wait");
     }
