@@ -74,6 +74,7 @@ async function enterReplay(page: Page): Promise<void> {
 
 // The replay on the orbital's intent that starts the throw (Messages at every level, the line in view).
 async function replayIntent(page: Page): Promise<void> {
+  await openGameTab(page);
   await page.getByRole('button', { name: 'Replay', exact: true }).click();
   await page.getByRole('region', { name: 'Replay controls' }).waitFor();
   await page.getByRole('button', { name: 'Next action' }).click();
@@ -180,8 +181,20 @@ async function abandoned(page: Page): Promise<void> {
   await page.getByText('Closed: abandoned by its owner').waitFor();
 }
 
+// The log in full: the Messages panel opens on Narrative.
+async function openGameTab(page: Page): Promise<void> {
+  await page.getByRole('tab', { name: 'Game', exact: true }).click();
+}
+
+// The Game tab at the default minimum level.
+async function gameLog(page: Page): Promise<void> {
+  await openGameTab(page);
+  await showMessages(page);
+}
+
 // The Messages panel's Game tab with its minimum level at 0: every entry shown (the default, 5, hides most).
 async function showEverything(page: Page): Promise<void> {
+  await openGameTab(page);
   await page.getByRole('combobox', { name: 'Minimum level, Game' }).selectOption('0');
   await showMessages(page);
 }
@@ -225,6 +238,7 @@ async function hoverLog(page: Page): Promise<void> {
 
 // The replay on the entry where the walking orbiter was stopped: its sprite stands where it was stopped, the log gives the cause.
 async function interrupted(page: Page): Promise<void> {
+  await openGameTab(page);
   await walkingOn(page);
   for (let i = 0; i < 2; i += 1) await page.getByRole('button', { name: 'Next entry' }).click();
   await page.locator('.log-current').scrollIntoViewIfNeeded(); // the log is below the fold when narrow
@@ -308,7 +322,6 @@ async function selectGoblin(page: Page): Promise<void> {
 
 // The Narrative tab: the same fight, told to the player.
 async function narrative(page: Page): Promise<void> {
-  await page.getByRole('tab', { name: 'Narrative' }).click();
   await showMessages(page);
 }
 
@@ -379,7 +392,7 @@ export const scenes: Scene[] = [
   { name: 'descent-skills', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: skillsPanel },
   { name: 'descent-mob', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: selectGoblin },
   { name: 'descent-mob-hover', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: (page) => mark(page, DESCENT_GOBLIN).hover() },
-  { name: 'descent-log', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: showMessages },
+  { name: 'descent-log', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: gameLog },
   { name: 'descent-narrative', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: narrative },
   { name: 'descent-narrative-start', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: narrativeStart },
   { name: 'descent-corpse', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: selectDeadRat },
@@ -424,7 +437,7 @@ export const scenes: Scene[] = [
   { name: 'area-list-all', show: areaListAll },
   { name: 'hover', show: (page) => mark(page, HUMANOID).hover() },
   { name: 'log-hover', show: hoverLog },
-  { name: 'messages', show: showMessages },
+  { name: 'messages', show: gameLog },
   { name: 'messages-all', show: showEverything },
   { name: 'replay-intent', show: replayIntent },
   { name: 'messages-client', show: clientTab },

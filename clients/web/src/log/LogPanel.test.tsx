@@ -1,6 +1,7 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import type { Resource } from '../resources/cache.ts';
+import { renderGameLog } from '../test/gameTab.ts';
 import { LogPanel } from './LogPanel.tsx';
 import type { LogDraw, LogEntry } from './types.ts';
 import { showEveryMessage } from '../test/showEveryMessage.ts';
@@ -105,7 +106,7 @@ const interruptions: LogEntry[] = [
 
 describe('LogPanel interruptions', () => {
   it('shows the cause of an interruption and who was acted upon', () => {
-    const { container } = render(<LogPanel entries={interruptions} resources={resources} />);
+    const { container } = renderGameLog(<LogPanel entries={interruptions} resources={resources} />);
     function text(seq: number) {
       return container.querySelector(`[data-seq="${seq}"]`)!.textContent;
     }
@@ -119,7 +120,7 @@ describe('LogPanel interruptions', () => {
 
 describe('LogPanel', () => {
   it('renders every entry as its own row, in log order, with no nesting', () => {
-    const { container } = render(<LogPanel entries={[...throwTree].reverse()} resources={resources} />);
+    const { container } = renderGameLog(<LogPanel entries={[...throwTree].reverse()} resources={resources} />);
     const rows = container.querySelectorAll('.log-rows > .log-entry');
     expect([...rows].map((row) => row.getAttribute('data-seq'))).toEqual(
       ['100', '101', '102', '103', '104', '105', '106'],
@@ -131,7 +132,7 @@ describe('LogPanel', () => {
   });
 
   it('shows names from the cache and the changes, and the damage draw in full', () => {
-    const { container } = render(<LogPanel entries={throwTree} resources={resources} />);
+    const { container } = renderGameLog(<LogPanel entries={throwTree} resources={resources} />);
     // Names from the cache, from the entry's changes (pebble) and the action in words.
     expect(container.querySelector('[data-seq="103"] .log-name')).toHaveTextContent('pebble');
     expect(container.querySelector('[data-seq="105"] .log-name')).toHaveTextContent('pillar');
@@ -153,7 +154,7 @@ describe('LogPanel', () => {
       entry(3, 'effect', 2, { time: 1062, loggedEffect: { type: 'destroy' } }),
     ];
     const onSelect = vi.fn();
-    const { container } = render(<LogPanel entries={entries} resources={resources} onSelect={onSelect} />);
+    const { container } = renderGameLog(<LogPanel entries={entries} resources={resources} onSelect={onSelect} />);
     const link = container.querySelector('[data-seq="2"] .log-cause') as HTMLElement;
     expect(link).toHaveTextContent(/^← from 17:22 start decay$/);
     fireEvent.click(link);
@@ -169,13 +170,13 @@ describe('LogPanel', () => {
       entry(1, 'action-start', null, { time: 1042, resource: PEBBLE, actionInProgress: { type: 'decay', seq: 1 } }),
       entry(2, 'action-end', 1, { time: 1062, resource: PEBBLE, actionInProgress: { type: 'decay', seq: 1 } }),
     ];
-    const { container } = render(<LogPanel entries={entries} resources={resources} />);
+    const { container } = renderGameLog(<LogPanel entries={entries} resources={resources} />);
     expect(container.querySelector('[data-seq="2"] .log-cause')?.tagName).toBe('SPAN');
   });
 
   it('reports the entity of a hovered or focused entry', () => {
     const onHighlight = vi.fn();
-    const { container } = render(
+    const { container } = renderGameLog(
       <LogPanel entries={throwTree} resources={resources} onHighlight={onHighlight} />,
     );
     const damageEntry = container.querySelector('[data-seq="105"]') as HTMLElement;
@@ -190,7 +191,7 @@ describe('LogPanel', () => {
   it("selects an entry's entity when its name is clicked, without selecting the entry", () => {
     const onSelectEntity = vi.fn();
     const onSelect = vi.fn();
-    const { container } = render(
+    const { container } = renderGameLog(
       <LogPanel
         entries={throwTree}
         resources={resources}
@@ -216,7 +217,7 @@ describe('LogPanel', () => {
     const onHighlight = vi.fn();
     const props = { entries: [dies], onSelectEntity, onHighlight };
     const dead = new Map([[CORPSE, resource(CORPSE, 'goblin corpse')]]);
-    const { container, rerender } = render(<LogPanel {...props} resources={dead} />);
+    const { container, rerender } = renderGameLog(<LogPanel {...props} resources={dead} />);
     fireEvent.click(screen.getByRole('button', { name: 'goblin' }));
     expect(onSelectEntity).toHaveBeenLastCalledWith(CORPSE);
     fireEvent.mouseOver(container.querySelector('[data-seq="1"]')!);
@@ -235,7 +236,7 @@ describe('LogPanel', () => {
         actionInProgress: { type: 'wait', seq: 2 },
       }),
     ];
-    const { container } = render(<LogPanel entries={entries} resources={new Map()} />);
+    const { container } = renderGameLog(<LogPanel entries={entries} resources={new Map()} />);
     expect(container.querySelector('[data-seq="1"] .log-what')).toHaveTextContent(
       'snapshot (1 resources)',
     );
@@ -256,7 +257,7 @@ describe('LogPanel', () => {
       const reported = {
         draw: { dist: 'categorical', weights: [2.0, 1.0, 1.0], u: 0.61, value: 2 },
       };
-      const { container } = render(
+      const { container } = renderGameLog(
         <LogPanel entries={[intent({ reported })]} resources={resources} />,
       );
       const line = container.querySelector('[data-seq="1"]')!;
@@ -266,7 +267,7 @@ describe('LogPanel', () => {
     });
 
     it('shows an intent without a reported draw plainly, with no draw list', () => {
-      const { container } = render(<LogPanel entries={[intent({})]} resources={resources} />);
+      const { container } = renderGameLog(<LogPanel entries={[intent({})]} resources={resources} />);
       const line = container.querySelector('[data-seq="1"]')!;
       expect(line.querySelector('.log-what')).toHaveTextContent('orbital chose throw');
       expect(line.querySelector('.log-what')).not.toHaveTextContent('reported');
@@ -287,13 +288,13 @@ describe('LogPanel', () => {
           actionInProgress: { type: 'wait', seq: 2 },
         }),
       ];
-      const { container } = render(<LogPanel entries={entries} resources={resources} />);
+      const { container } = renderGameLog(<LogPanel entries={entries} resources={resources} />);
       expect(container.querySelectorAll('.log-entry')).toHaveLength(3);
     });
   });
 
   it('says so when the log is empty', () => {
-    render(<LogPanel entries={[]} resources={new Map()} />);
+    renderGameLog(<LogPanel entries={[]} resources={new Map()} />);
     expect(screen.getByText('No log entries yet.')).toBeInTheDocument();
   });
 });
@@ -302,7 +303,7 @@ describe('LogPanel numbers', () => {
   it('cuts numbers to 4 figures and keeps the exact ones in tooltips', () => {
     const draw = { for: 'hit', dist: 'gaussian', mean: 4.2, sd: 1.123456789, value: 3.714159265 };
     const entry = { ...throwTree[0]!, time: 2149, draws: [draw] };
-    render(<LogPanel entries={[entry]} resources={resources} />);
+    renderGameLog(<LogPanel entries={[entry]} resources={resources} />);
     const line = screen.getByText('hit: gaussian mean=4.2 sd=1.123 -> value=3.714');
     expect(line).toHaveAttribute('title', JSON.stringify(draw));
     expect(screen.getByText('35:49')).toHaveAttribute('title', '2149 s');

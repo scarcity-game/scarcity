@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AREA, PEBBLE, PILLAR, throwEntries, throwSnapshot } from '../replay/throwFixture.ts';
 import { ALICE, json, mockApi, storeTestSession } from '../test/mockApi.ts';
+import { openGameTab } from '../test/gameTab.ts';
 import { renderAt } from '../test/renderAt.tsx';
 import { StubWebSocket } from '../test/stubWebSocket.ts';
 import { showEveryMessage } from '../test/showEveryMessage.ts';
@@ -94,6 +95,7 @@ async function openArea() {
   await waitFor(() =>
     expect(view.container.querySelector(`[data-entity-id="${ORBITER}"]`)).not.toBeNull(),
   );
+  openGameTab();
   return view;
 }
 
