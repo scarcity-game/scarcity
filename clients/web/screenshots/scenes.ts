@@ -366,6 +366,15 @@ export const scenes: Scene[] = [
     },
   },
   {
+    name: 'new-game-named',
+    path: '/games/new',
+    title: 'New game',
+    bare: true,
+    show: async (page) => {
+      await page.getByLabel('Name (optional)').fill('Zoë the Bold');
+    },
+  },
+  {
     name: 'new-game-arena',
     path: '/games/new',
     title: 'New game',

@@ -42,6 +42,15 @@ class DescentMakeTest {
     }
 
     @Test
+    void aNameOfTheirOwnReplacesTheUsernameAndNothingElse() {
+        DungeonStart named = make(new CharacterChoice("human", "fighter", "adventurer", "Bob the Bold"));
+        assertThat(named.traveller().creature().name()).isEqualTo("Bob the Bold");
+        assertThat(named.game().owner().username()).isEqualTo("alice");
+        assertThat(named.traveller().creature().withName("alice")).as("no draw depends on it")
+                .isEqualTo(make(null).traveller().creature());
+    }
+
+    @Test
     void anUnknownRaceMakesNoGame() {
         assertThatThrownBy(() -> make(new CharacterChoice("elf", "fighter", "adventurer")))
                 .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("elf");

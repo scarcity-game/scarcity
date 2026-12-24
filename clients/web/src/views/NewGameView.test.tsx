@@ -191,6 +191,7 @@ describe('a new descent', () => {
   const character = {
     ...{ races: ['human', 'dwarf'], characterClasses: ['fighter'], backgrounds: ['adventurer'] },
     defaultChoice: { race: 'human', characterClass: 'fighter', background: 'adventurer' },
+    maxNameLength: 32,
   };
   const profiles = [...PROFILES.profiles, { name: 'descent', options: { character } }];
 
@@ -212,5 +213,41 @@ describe('a new descent', () => {
         character: { race: 'dwarf', characterClass: 'fighter', background: 'adventurer' },
       },
     });
+  });
+
+  async function createNamed(name: string, answer: () => Response) {
+    const api = mockApi({
+      ...base,
+      'GET /api/world/games/profiles': () => json(200, { profiles }),
+      'POST /api/world/games': answer,
+    });
+    renderAt('/games/new');
+    const field = await screen.findByLabelText('Name (optional)');
+    await waitFor(() => expect(field).toHaveAttribute('placeholder', 'alice'));
+    expect(field).toHaveAttribute('maxlength', '32');
+    fireEvent.change(field, { target: { value: name } });
+    submit();
+    return api;
+  }
+
+  it('posts the name given, without the spaces round it', async () => {
+    const api = await createNamed('  Zoë the Bold ', () => json(201, MADE));
+    await waitFor(() => expect(currentLocation()).toBe(`/games/${GAME_UUID}`));
+    expect(posted(api)?.body).toMatchObject({ options: { character: { name: 'Zoë the Bold' } } });
+  });
+
+  it('posts no name for one of only spaces: the username is used', async () => {
+    const api = await createNamed('   ', () => json(201, MADE));
+    await waitFor(() => expect(currentLocation()).toBe(`/games/${GAME_UUID}`));
+    expect(posted(api)?.body).toEqual({
+      profile: 'descent',
+      options: { character: character.defaultChoice },
+    });
+  });
+
+  it("shows the server's reason for refusing a name", async () => {
+    const error = 'name: may only have letters';
+    await createNamed('<b>', () => json(400, { error }));
+    expect(await screen.findByText(error)).toBeInTheDocument();
   });
 });
