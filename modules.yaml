@@ -281,6 +281,21 @@ modules:
     context: .
     image: ghcr.io/scarcity-game/scarcity-brawler
 
+  # Plays the hunting beasts (#1511): an intelligence service, world POSTs it each turn of an entity whose controller is
+  # predator; it hunts, closes in with its pack, and flees when badly hurt until it has healed.
+  - name: predator
+    kind: service
+    path: services/predator
+    paths: [pom.xml, .mvn, config/lint, libs/observability, libs/service-controller, libs/world-model, libs/codex, libs/combat, libs/pathfinding, libs/hunting, libs/world-engine, libs/world-gen]
+    toolchain: java
+    test: |
+      mvn -B -ntp -q -f ../../pom.xml -pl services/predator -am install -Dtest=NoSuchTest -Dsurefire.failIfNoSpecifiedTests=false -Dcheckstyle.skip -Dpmd.skip
+      mvn -B -ntp -q -f ../../pom.xml -pl services/predator verify
+    deploy: true
+    dockerfile: services/predator/Dockerfile
+    context: .
+    image: ghcr.io/scarcity-game/scarcity-predator
+
   # Plays the diver, the npc that always goes down (#171), told its turns by subscriptions' turn
   # feed. Its integration test runs world's, subscriptions' and microbe's jars on the dive game.
   - name: diver

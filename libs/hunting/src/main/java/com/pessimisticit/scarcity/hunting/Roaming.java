@@ -13,8 +13,9 @@ import java.util.random.RandomGenerator;
 
 /**
  * Where a hunter with nobody to fight in sight goes (#477), planned once per turn (the draws are
- * made once), so that a choice to wait may ask whether there is somewhere to go. First to where it last saw a foe (#1552): the one seen latest, if that was at most
- * {@code maxAge} ago and there is a way. world forgets the place once the hunter has been there,
+ * made once), so that a choice to wait may ask whether there is somewhere to go. First to where it last saw a foe
+ * (#1552): the one seen latest, if that was at most {@code maxAge} ago and there is a way. world forgets the place once
+ * the hunter has been there,
  * so it looks there once. Else it roams: up to {@link #TRIES} points are drawn, each by a heading uniform in
  * {@code [0, 2π)} and a distance uniform in {@code [limit/2, limit]} (where {@code limit} is the
  * step's reach, at most {@code maxDistance}); the draws are not reported. The first point

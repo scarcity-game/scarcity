@@ -56,4 +56,10 @@ public final class Basilisk extends Lizard implements Reptile {
     protected Map<String, String> colours() {
         return COLOURS;
     }
+
+    /** It is hard to scare. */
+    @Override
+    public double fleesBelow() {
+        return 0.2;
+    }
 }

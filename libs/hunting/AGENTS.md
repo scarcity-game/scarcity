@@ -13,4 +13,4 @@ turns. Plain classes, no Spring beans: each service makes its own
 | `Roaming(maxDistance, maxAge, rng, paths)` | `plan(turn)`, with nobody in sight: a step toward where it last saw a foe (`memory.lastSeen`, at most `maxAge` game seconds ago), else toward a drawn point (up to 5 tries of a uniform heading and half to the whole of the step), else not feasible. Drawn once per turn |
 | `Trail(quarry, paths, maxDistance)` | `plan(turn)`, with nobody to fight in sight: `traverse` the stairs one it is hostile to left by (`Pursuit.trail`; docs/actions.md, "Pursuit"), or a step toward them; else not feasible. Worked out once per turn |
 | `Leg(from, to)` | `atMost(limit)`: the point at most that far along |
-| `Paths(observations, principal)` | `Pathfinder.path` in a `<principal>.path` observation tagged with its `purpose`: `quarry`, `trail`, `search`, `roam` (#592) |
+| `Paths(observations, principal)` | `Pathfinder.path` in a `<principal>.path` observation tagged with its `purpose`: `quarry`, `trail`, `search`, `flee`, `roam` (#592) |

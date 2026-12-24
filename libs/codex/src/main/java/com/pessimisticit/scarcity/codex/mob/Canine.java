@@ -14,4 +14,10 @@ public abstract class Canine extends Species {
     protected Canine(String prototype, String name) {
         super(prototype, name, CATEGORY);
     }
+
+    /** It hunts with others of its species. */
+    @Override
+    public boolean packs() {
+        return true;
+    }
 }
