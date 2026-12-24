@@ -74,7 +74,7 @@ function TabBody({
 /** The Messages panel (#263): a tab per category, each with its own minimum level, and the narrative. */
 export function LogPanel(props: LogPanelProps) {
   const { entries, ...rest } = props;
-  const [active, setActive] = useState<TabId>('game');
+  const [active, setActive] = useState<TabId>('narrative');
   const full = useMemo(() => buildLogIndex(entries), [entries]);
   return (
     <section className="log-panel" aria-label="Messages">

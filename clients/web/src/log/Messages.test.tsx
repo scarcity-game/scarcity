@@ -2,6 +2,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { messageColours, minLevelPreference } from '../prefs/messages.ts';
 import { readPreference } from '../prefs/store.ts';
+import { renderGameLog } from '../test/gameTab.ts';
 import { LogPanel } from './LogPanel.tsx';
 import type { LogEntry } from './types.ts';
 
@@ -30,7 +31,7 @@ const LEVELS: LogEntry[] = [
 ];
 
 function show(entries: LogEntry[], extra: Partial<Parameters<typeof LogPanel>[0]> = {}) {
-  return render(<LogPanel entries={entries} resources={new Map()} {...extra} />);
+  return renderGameLog(<LogPanel entries={entries} resources={new Map()} {...extra} />);
 }
 
 const seqs = () =>
@@ -40,12 +41,13 @@ const minLevel = (label: string) =>
   screen.getByRole('combobox', { name: `Minimum level, ${label}` });
 
 describe('Messages panel', () => {
-  it('is named Messages and has a tab per category and the narrative, Game first', () => {
-    show(LEVELS);
+  it('is named Messages, has a tab per category and the narrative, and opens on Narrative', () => {
+    render(<LogPanel entries={LEVELS} resources={new Map()} />);
     expect(screen.getByRole('region', { name: 'Messages' })).toBeInTheDocument();
     const tabs = screen.getAllByRole('tab').map((tab) => tab.textContent);
     expect(tabs).toEqual(['Game', 'Narrative', 'Client', 'Server', 'OOC']);
-    expect(screen.getByRole('tab', { name: 'Game' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('tab', { name: 'Narrative' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('tabpanel', { name: 'Narrative' })).toBeInTheDocument();
   });
 
   it('shows a tab only its category, reading a missing category as game', () => {

@@ -1,6 +1,7 @@
 import { screen, waitFor, within, act, fireEvent } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ALICE, json, mockApi, storeTestSession } from '../test/mockApi.ts';
+import { openGameTab } from '../test/gameTab.ts';
 import { currentLocation, renderAt } from '../test/renderAt.tsx';
 import { StubWebSocket } from '../test/stubWebSocket.ts';
 import { checksumHex, versionChecksum } from '../resources/versionChecksum.ts';
@@ -301,6 +302,7 @@ describe('games and game views', () => {
     });
     const { container, unmount } = renderAt(AREA_PATH);
     const logPanel = await screen.findByRole('region', { name: 'Messages' });
+    openGameTab();
     await waitFor(() => expect(logPanel.querySelector('[data-seq="1"]')).not.toBeNull());
     expect(
       within(logPanel).getByText('behaviour: categorical weights=[2, 1] u=0.7 -> value=1'),
