@@ -151,16 +151,16 @@ class TurnDispatchTest extends WorldTest {
 
     @Test
     void whatAServiceKeepsInMindComesBackWithTheMobsNextTurn() throws Exception {
-        String thinking = WAIT.substring(0, WAIT.lastIndexOf('}')) + ",\"mind\":{\"mode\":\"hunt\"}}";
+        String thinking = WAIT.substring(0, WAIT.lastIndexOf('}')) + ",\"mind\":{\"mode\":\"hunt\",\"since\":0.0}}";
         // The first is the dispatched turn's; the advance asks the second and the third itself.
-        answers(List.of(new Answer(200, thinking), new Answer(200, WAIT), new Answer(200, thinking.replace("hunt", "rest"))));
+        answers(List.of(new Answer(200, thinking), new Answer(200, WAIT), new Answer(200, thinking.replace("hunt", "flee"))));
         offerTheOrbitersTurn();
 
         await(() -> intents() == 3);
         assertThat(ASKED).extracting(request -> request.path("memory").path("mind").path("mode").asText(""))
-                .startsWith("", "hunt", "hunt", "rest");
+                .startsWith("", "hunt", "hunt", "flee");
         assertThat(jdbc.queryForObject("SELECT memory->'mind'->>'mode' FROM mob_memory WHERE entity = ?", String.class,
-                WorldIds.ORBITER)).isEqualTo("rest");
+                WorldIds.ORBITER)).isEqualTo("flee");
         assertThat(WorldJson.toJson(resource(WorldIds.ORBITER))).as("a client can't read it").doesNotContain("mind");
     }
 

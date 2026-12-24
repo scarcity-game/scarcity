@@ -107,14 +107,11 @@ class MobMemoriesTest extends DbTest {
         assertThat(mobMemories.load(area).of(goblin)).isEqualTo(Memory.NONE);
     }
 
-    private record Mode(String mode) {
-    }
-
     @Test
     void aMindIsKeptUntilAnotherIsAnsweredAndTakenBackWhenItsAnswerIsRefused() {
         makeTheGoblin();
-        Mind hunt = Mind.of(new Mode("hunt"));
-        Mind flee = Mind.of(new Mode("flee"));
+        Mind hunt = new Mind(Mind.Mode.HUNT, 1.0, 0.3, null);
+        Mind flee = new Mind(Mind.Mode.FLEE, 2.0, 0.3, new Position(1.0, 1.0));
         tx.executeWithoutResult(_ -> {
             AreaMemories memories = mobMemories.load(area);
             memories.learn(turn(goblin, SEEN), hunt);

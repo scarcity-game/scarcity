@@ -1,47 +1,52 @@
 package com.pessimisticit.scarcity.world.model;
 
-import com.fasterxml.jackson.annotation.JsonCreator;
-import com.fasterxml.jackson.annotation.JsonValue;
-import java.nio.charset.StandardCharsets;
-import java.util.Optional;
-import tools.jackson.databind.node.ObjectNode;
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 /**
- * What an intelligence keeps in mind for a mob from one turn to the next (docs/actions.md, "Memory"): any JSON object
- * of at most {@link #MAX_BYTES}. Only the intelligence that wrote it knows what it means; world stores it and sends it
- * back.
+ * What a mob is about, which its intelligence keeps in mind for it from one turn to the next (docs/actions.md,
+ * "Memory"). The intelligence writes it; world stores it and sends it back, and no rule reads it. A new intelligence
+ * adds the modes and fields it needs, optional ones, so that the minds already stored still read.
+ *
+ * @param mode what it is doing
+ * @param since the game time it has been doing that
+ * @param nerve the share of its max hp below which this one flees, drawn once for it; null for one that never drew it
+ * @param goal the place it is making for; null for none
  */
-public record Mind(@JsonValue ObjectNode value) {
+@JsonInclude(JsonInclude.Include.NON_NULL)
+public record Mind(
+        @JsonProperty(required = true) Mode mode,
+        @JsonProperty(required = true) double since,
+        Double nerve,
+        Position goal) {
 
-    /** The most bytes of JSON it may be: a mode, since when and a goal, not a map. */
-    public static final int MAX_BYTES = 1024;
+    /** What a mob may be doing. */
+    public enum Mode {
+        /** After a quarry, or looking for one. */
+        @JsonProperty("hunt") HUNT,
+        /** Near its quarry, holding back for the rest of its pack. */
+        @JsonProperty("gather") GATHER,
+        /** Done holding back: it goes in, whoever is with it, until its quarry is out of sight. */
+        @JsonProperty("pounce") POUNCE,
+        /** Badly hurt: out of its foes' sight until it has healed. */
+        @JsonProperty("flee") FLEE
+    }
 
-    @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
     public Mind {
-        value = Check.required(value, "mind").deepCopy();
-        int bytes = value.toString().getBytes(StandardCharsets.UTF_8).length;
-        if (bytes > MAX_BYTES) {
-            throw new IllegalArgumentException("mind: must be at most " + MAX_BYTES + " bytes of JSON, got " + bytes);
+        Check.required(mode, "mode");
+        Check.nonNegative(since, "since");
+        if (nerve != null) {
+            Check.nonNegative(nerve, "nerve");
         }
     }
 
-    /** {@code record} as a mind. */
-    public static Mind of(Record record) {
-        return new Mind(WorldJson.toObject(record));
+    /** The mind now: {@code newMode} from {@code time} on, or since when it was if it is the same; and no goal. */
+    public Mind in(Mode newMode, double time) {
+        return new Mind(newMode, newMode == mode ? since : time, nerve, null);
     }
 
-    /** A copy: an {@code ObjectNode} is mutable, and the record must stay immutable. */
-    @Override
-    public ObjectNode value() {
-        return value.deepCopy();
-    }
-
-    /** It read as a {@code type}; empty if it isn't one, as after its intelligence changed what it keeps. */
-    public <T extends Record> Optional<T> read(Class<T> type) {
-        try {
-            return Optional.of(WorldJson.fromJson(value, type));
-        } catch (WorldJsonException e) {
-            return Optional.empty();
-        }
+    /** The same, making for {@code newGoal}; null: for nowhere. */
+    public Mind toward(Position newGoal) {
+        return new Mind(mode, since, nerve, newGoal);
     }
 }
