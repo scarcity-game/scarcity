@@ -65,8 +65,8 @@ holds the socket's settings. The JWT verification
   takes the first clear one, or is `none` (#316). Whom it fights is
   `new Hostiles(situation).nearest()`: the nearest damageable creature sent with the turn that it is hostile to
   under the game's relations (brawler, microbe). What it keeps in
-  mind between turns goes with the plan (`Plan.withMind(Mind.of(record))`) and comes back in `situation.memory().mind()`
-  (`Mind.read(type)`, empty when it no longer reads as one). `World` (socket mode) reads an entity, an
+  mind between turns goes with the plan (`Plan.withMind(mind)`, world-model's `Mind`) and comes back in
+  `situation.memory().mind()`. `World` (socket mode) reads an entity, an
   area (`area(id)`) or the entities in an area (`entities(id)`, the first 200
   children), and posts intents. The service's own
   settings (how its choices plan) are its own `@ConfigurationProperties`.
