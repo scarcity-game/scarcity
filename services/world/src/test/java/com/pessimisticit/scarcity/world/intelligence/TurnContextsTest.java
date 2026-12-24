@@ -16,6 +16,7 @@ import com.pessimisticit.scarcity.world.model.TurnRequest;
 import com.pessimisticit.scarcity.world.model.mesh.CellMesh;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
 import java.net.URI;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -87,6 +88,47 @@ class TurnContextsTest {
         IntelligenceProperties.Service overlapping = new IntelligenceProperties.Service(BASE_URL, 0.2, true);
         TurnRequest request = TurnContexts.of(snapshot, MOUSE, 3.0, overlapping).orElseThrow();
         assertThat(request.entities()).extracting(Entity::id).containsExactlyInAnyOrder(NEAR, BLOOD);
+    }
+
+    @Test
+    void whatIsBehindAWallIsNotSentButTheWallAndCellsAre() {
+        // Beyond the wall cell at x 1..2, in range and within the mouse's vision.
+        String hidden = "entity:00000000-0000-4000-8000-0000000000a7";
+        List<Entity> entities = new ArrayList<>(snapshot.entities());
+        entities.add(stored(mouse(new Position(2.5, 0.5)), hidden));
+        AreaSnapshot walled = new AreaSnapshot(snapshot.area(), entities, new TreeMap<>(), Map.of(),
+                new TreeMap<>(snapshot.cells()), ARENA);
+        TurnRequest request = TurnContexts.of(walled, MOUSE, 3.0, service(8.0)).orElseThrow();
+        assertThat(request.entities()).extracting(Entity::id).containsExactlyInAnyOrder(NEAR, WALL);
+        assertThat(request.cells()).hasSize(2);
+    }
+
+    @Test
+    void aWallWithNoCellHidesWhatIsBehindItButNotItself() {
+        String bare = "entity:00000000-0000-4000-8000-0000000000a7";
+        String hidden = "entity:00000000-0000-4000-8000-0000000000a8";
+        List<Entity> entities = new ArrayList<>(snapshot.entities());
+        entities.add(stored(Materials.get("granite").wall(List.of(new Position(-3.0, -2.0), new Position(-2.0, -2.0),
+                new Position(-2.0, 3.0), new Position(-3.0, 3.0))), bare));
+        entities.add(stored(mouse(new Position(-4.0, 0.5)), hidden));
+        AreaSnapshot walled = new AreaSnapshot(snapshot.area(), entities, new TreeMap<>(), Map.of(),
+                new TreeMap<>(snapshot.cells()), ARENA);
+        TurnRequest request = TurnContexts.of(walled, MOUSE, 3.0, service(8.0)).orElseThrow();
+        assertThat(request.entities()).extracting(Entity::id).containsExactlyInAnyOrder(NEAR, WALL, bare);
+    }
+
+    @Test
+    void aServicesRangeStillLimitsAFarSightedMob() {
+        // FAR is 10 m off, level with the wall, so look the other way: 5 m up, no wall between.
+        String above = "entity:00000000-0000-4000-8000-0000000000a7";
+        List<Entity> entities = new ArrayList<>(snapshot.entities());
+        entities.add(stored(mouse(new Position(0.5, 5.5)), above));
+        AreaSnapshot open = new AreaSnapshot(snapshot.area(), entities, new TreeMap<>(), Map.of(),
+                new TreeMap<>(snapshot.cells()), ARENA);
+        assertThat(TurnContexts.of(open, MOUSE, 3.0, service(8.0)).orElseThrow().entities())
+                .extracting(Entity::id).contains(above);
+        assertThat(TurnContexts.of(open, MOUSE, 3.0, service(4.0)).orElseThrow().entities())
+                .extracting(Entity::id).doesNotContain(above);
     }
 
     @Test
