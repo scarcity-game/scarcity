@@ -23,7 +23,7 @@ public record Pursuit(AreaView areaView, Map<String, Faction> factions, double n
     /** Seconds after someone took the stairs that a mob may still set off after it. */
     public static final double WINDOW = 10.0;
 
-    /** Metres from the stairs within which a mob knows they were taken. */
+    /** Metres from the stairs within which a mob keeps the area running; its service follows once it sees them. */
     public static final double RANGE = 8.0;
 
     /**

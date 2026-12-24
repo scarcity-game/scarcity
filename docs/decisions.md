@@ -27,8 +27,8 @@ the same intents API.
   is what makes the overlap harmless. Given up: a giant can't be escaped through a gap it doesn't fit.
 - **Why the area runs on.** It used to stop at the departure, so no mob ever had a turn in which to follow. It runs on
   only while somebody is after the traveller, so an ordinary departure costs nothing.
-- **Why a trail on the stairs.** Intelligence services keep no state: a mob whose quarry is gone knows it only from
-  what the turn sends.
+- **Why a trail on the stairs.** Intelligence services keep no state, and a mob isn't told that its quarry left
+  (#1551): it has to see it on something. It is sent stairs only in sight, as anything else.
 - **Walls only.** Against creatures the whole body counts, so a giant still fills a corridor.
 - **Cost.** The area left can be up to 10 s ahead of the game, and returning at once jumps to its time. Rejected:
   running both areas in step, which needs two areas locked for as long as the chase lasts.
