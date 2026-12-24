@@ -15,7 +15,7 @@ import java.util.stream.Stream;
 
 /**
  * The path of straight legs for a circle from where it is to a point, round every obstacle of the
- * area: an entity with a shape that doesn't {@code overlap}, walls among them (docs/resources.md,
+ * area: an entity with a shape that doesn't {@code overlap}, walls among them (docs/areas.md,
  * "Shapes", "Cells").
  *
  * <ol>

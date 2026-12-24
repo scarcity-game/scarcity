@@ -1,7 +1,7 @@
 package com.pessimisticit.scarcity.world.model;
 
 /**
- * A character a user plays. One made by character generation (docs/resources.md, "Characters") has its race as its
+ * A character a user plays. One made by character generation (docs/creatures.md, "Characters") has its race as its
  * {@code prototype} and names its {@code characterClass} and {@code background}; both are absent on one made
  * otherwise.
  */

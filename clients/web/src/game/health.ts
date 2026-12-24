@@ -10,7 +10,7 @@ function finite(value: unknown): number | undefined {
   return typeof value === 'number' && Number.isFinite(value) ? value : undefined;
 }
 
-/** The hp of a damageable entity (`docs/resources.md`); null for one that has none. */
+/** The hp of a damageable entity (`docs/creatures.md`); null for one that has none. */
 export function healthOf(entity: Resource): Health | null {
   const hp = finite(entity.hp);
   if (entity.damageable !== true || hp === undefined) return null;

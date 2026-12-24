@@ -12,7 +12,7 @@ export function loadManifest() {
   return readJson(join(root, 'sprites.json'));
 }
 
-/** The appearances of the prototypes that are data (docs/resources.md, "Appearance"). */
+/** The appearances of the prototypes that are data (docs/creatures.md, "Appearance"). */
 export const GAME_APPEARANCES = 'libs/codex/src/main/resources/appearances.json';
 /** Every mob class's prototype as JSON, one per line, written by `MobsTest` of `libs/codex`. */
 export const MOB_DUMP = 'libs/codex/src/test/resources/golden/mobs.jsonl';
@@ -34,7 +34,7 @@ function readDump(path) {
 }
 
 /**
- * The game's appearance of each prototype, by prototype (docs/resources.md, "Appearance"): what it writes on each
+ * The game's appearance of each prototype, by prototype (docs/creatures.md, "Appearance"): what it writes on each
  * entity, and so what the client draws. A mob class's from the dump, every other prototype's from `appearances.json`.
  */
 export function loadAppearances() {

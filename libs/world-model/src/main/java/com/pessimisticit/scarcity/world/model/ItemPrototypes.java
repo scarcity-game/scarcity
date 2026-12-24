@@ -5,7 +5,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Every item class's prototype, by prototype name (docs/resources.md, "Items and stashes"): a namespace apart from
+ * Every item class's prototype, by prototype name (docs/items.md, "Items and stashes"): a namespace apart from
  * the entities' ({@link Prototypes}), so a flying {@code pebble} entity and a {@code pebble} item can share a name.
  * Each prototype is its class's blank, checked.
  */

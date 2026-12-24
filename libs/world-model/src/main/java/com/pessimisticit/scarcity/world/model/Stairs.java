@@ -3,7 +3,7 @@ package com.pessimisticit.scarcity.world.model;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 /**
- * Stairs (docs/decisions-settled.md, 2026-11-18): two prototypes of one class, {@link #DOWN}
+ * Stairs (docs/areas.md, "Stairs"): two prototypes of one class, {@link #DOWN}
  * ({@code stairs-down}) and {@link #UP} ({@code stairs-up}), so which way they
  * lead is the prototype. {@code to} is the id of the paired stairs entity on
  * the other level. Null (absent in JSON) means that level doesn't exist yet;

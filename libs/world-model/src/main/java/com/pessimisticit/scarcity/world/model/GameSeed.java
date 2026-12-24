@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.random.RandomGenerator;
 
 /**
- * What a game was made from (docs/resources.md, "Games"): the {@code value} its own draws are made
+ * What a game was made from (docs/games.md, "Games"): the {@code value} its own draws are made
  * from, and the {@code build} (the git sha of the server) that made it. The same value and build
  * make the same game; a seed from another build may make a different one (the catalogue or the
  * draws may have changed), which {@link #sameBuild} tells. {@code value} is below 2^53, so a

@@ -40,7 +40,7 @@ import java.util.Map;
  */
 public final class Damage implements Effect<Damage.Params> {
 
-    /** The {@code k} of armour's {@link Soft} curve: 10 armour halves a blow's damage, 100 removes about 74%. */
+    /** The {@code k} of armour's {@link Soft} curve: 10 armour removes about 56% of a blow's damage, 100 about 77%. */
     public static final double ARMOUR_K = 4.0;
 
     public static final Damage INSTANCE = new Damage(Bleed.INSTANCE, Die.INSTANCE, DiscoverSkill.INSTANCE);

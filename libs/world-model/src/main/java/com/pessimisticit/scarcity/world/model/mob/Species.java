@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * A mob that is a class, not a JSON prototype (docs/resources.md, "Appearance"): {@code Mob} → category
+ * A mob that is a class, not a JSON prototype (docs/creatures.md, "Appearance"): {@code Mob} → category
  * (an abstract class: {@code Humanoid}) → faction (an interface: {@code Goblinkin}) → the mob ({@code Goblin}), all in
  * {@code libs/codex}. The category class
  * says how it is drawn and what it can wear, the faction whose side it is on, and the mob class its game values

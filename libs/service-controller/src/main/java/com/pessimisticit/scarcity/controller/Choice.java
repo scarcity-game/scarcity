@@ -31,7 +31,7 @@ public interface Choice {
     /**
      * The turn as the entity sees it: the turn, the entity as world holds it now, every entity in
      * its area it is told of (read once per turn, the entity itself included as it is now), the faction
-     * relations it plays by (docs/resources.md, "Factions"), and what it remembers (docs/actions.md,
+     * relations it plays by (docs/creatures.md, "Factions"), and what it remembers (docs/actions.md,
      * "Memory"). There is nothing else: in endpoint mode
      * a service never calls world, so a choice works from this alone.
      */

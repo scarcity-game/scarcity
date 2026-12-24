@@ -14,7 +14,7 @@ import java.util.stream.Stream;
  * is picked by {@code entityKind} and {@code prototype} ({@link Prototypes}); a prototype is data (a JSON file of
  * its defaults), with a class only when it has keys of its own ({@link Stairs}, {@link Creature}).
  *
- * <p>Every entity but a placeholder is a physical object, in SI units (docs/resources.md): {@code mass} in grams
+ * <p>Every entity but a placeholder is a physical object, in SI units (docs/creatures.md): {@code mass} in grams
  * and {@code radius} in metres, which a stored one has ({@link #requireStored()}); {@code speed} in m/s for one
  * that moves. {@code overlap}: others can stand on or in it. {@code damageable}: damage affects its {@code hp},
  * which it has exactly when it is damageable. Both flags are always written, and absent in JSON reads as false. A
@@ -123,7 +123,7 @@ public abstract class Entity extends Resource {
         // Derived again from the speed.
     }
 
-    /** What it is drawn as (docs/resources.md, "Appearance"): its prototype's, a creature's dressed in what it wears; null when none. Derived: written for a client, dropped on read. */
+    /** What it is drawn as (docs/creatures.md, "Appearance"): its prototype's, a creature's dressed in what it wears; null when none. Derived: written for a client, dropped on read. */
     @JsonProperty("appearance")
     public Appearance appearance() {
         return prototypeAppearance();
@@ -156,7 +156,7 @@ public abstract class Entity extends Resource {
         return polygon == null ? null : polygon.vertices();
     }
 
-    /** The id of the wall cell this entity is (docs/resources.md, "Walls"); null on any other entity. */
+    /** The id of the wall cell this entity is (docs/areas.md, "Walls"); null on any other entity. */
     public String cell() {
         return cell;
     }
@@ -215,7 +215,7 @@ public abstract class Entity extends Resource {
         return skillPoints;
     }
 
-    /** The skills it has discovered, name to level (>= 0), in the order found; never null (docs/resources.md, "Skills"). */
+    /** The skills it has discovered, name to level (>= 0), in the order found; never null (docs/creatures.md, "Skills"). */
     public Map<String, Double> skills() {
         return skills;
     }

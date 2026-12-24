@@ -24,7 +24,7 @@ interface Props {
 /** Operated from the Inventory, Equipment and Skills panels, so they get no button of their own. */
 const PANEL_ACTIONS: readonly string[] = ['pick-up', 'drop', 'equip', 'unequip', 'train'];
 
-/** The action types the entity has, in its own order (`docs/resources.md`, `actions`). */
+/** The action types the entity has, in its own order (`docs/actions.md`, "Actions"). */
 export function actionsOf(entity: Resource): string[] {
   const actions = entity.actions;
   return Array.isArray(actions) ? actions.filter((a): a is string => typeof a === 'string') : [];

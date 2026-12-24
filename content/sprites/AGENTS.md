@@ -84,7 +84,7 @@ is data in `sprites.json`, not code.
 - `patterns`: name to `{file: "patterns/<name>.svg", tile: 64, metres, fallbackColor, description}`. A wall
   (a polygon entity, docs/resources.md "Walls") is filled with its material's pattern, repeated every `metres`
   in the area (1.6 m: two 0.8 m cells); `fallbackColor` is its flat fill.
-- `floors`: an area's `floorColor` (docs/resources.md, "Floors") to its colour, one entry per name in
+- `floors`: an area's `floorColor` (docs/areas.md, "Floors") to its colour, one entry per name in
   `FloorColor.java`. The client mixes it into the page's background. None is grey: that is remembered floor.
 - `materials`: an entity `material` to the pattern it is drawn with when its game has no
   `materialPatterns` of its own (docs/resources.md, "Materials"): one entry per material of

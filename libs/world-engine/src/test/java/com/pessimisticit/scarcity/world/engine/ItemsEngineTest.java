@@ -24,7 +24,7 @@ import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
-/** Items moving between stashes and the creatures that carry them, through whole advances (docs/resources.md). */
+/** Items moving between stashes and the creatures that carry them, through whole advances (docs/items.md). */
 class ItemsEngineTest {
 
     private static final String STASH = "entity:00000000-0000-4000-8000-0000000000c1";

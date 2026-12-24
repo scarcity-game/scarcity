@@ -32,7 +32,7 @@ public final class Contacts {
 
     /**
      * How far {@code mover}'s centre keeps from walls and other fixed entities in {@code area}: its radius, but at
-     * most the area's {@link Area#passage} (docs/resources.md, "Too big for an area"); 0 with no radius.
+     * most the area's {@link Area#passage} (docs/areas.md, "Too big for an area"); 0 with no radius.
      */
     public static double wallRadius(Area area, Entity mover) {
         double radius = mover.radius() == null ? 0.0 : mover.radius();

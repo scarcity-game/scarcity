@@ -6,7 +6,7 @@ import com.pessimisticit.scarcity.world.model.Item;
 
 /**
  * {@code equip}: wears or wields {@code params.item}, which the entity carries, isn't wearing yet, and has slots
- * the entity's category has every one of (docs/resources.md, "Equipment"). It takes {@link #DURATION}; at its end
+ * the entity's category has every one of (docs/items.md, "Equipment"). It takes {@link #DURATION}; at its end
  * the {@code equip} effect marks it equipped, and unequips whatever was in its slots.
  */
 public final class EquipAction extends ItemAction {

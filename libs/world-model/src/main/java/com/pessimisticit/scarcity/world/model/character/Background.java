@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * A character's background (docs/resources.md, "Characters"): what it starts with, its skills and gear, and nothing
+ * A character's background (docs/creatures.md, "Characters"): what it starts with, its skills and gear, and nothing
  * after; how it grows is its race's and class's. One class each in {@code libs/codex}, listed by the game's
  * {@link com.pessimisticit.scarcity.world.model.Content}.
  */

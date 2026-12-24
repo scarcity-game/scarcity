@@ -1,4 +1,4 @@
-// What the panels read off an entity and its items (`docs/resources.md`, items): slot names,
+// What the panels read off an entity and its items (`docs/items.md`, items): slot names,
 // equipped, and which stash items are within reach. The server decides what is valid; the client
 // only decides which buttons to offer.
 import { type Point, positionOf } from '../../components/shapes.ts';

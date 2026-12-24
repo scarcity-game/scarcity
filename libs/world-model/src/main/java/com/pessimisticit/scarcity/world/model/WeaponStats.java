@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.random.RandomGenerator;
 
 /**
- * What a blow is struck with (docs/resources.md, "Weapons"): an item's {@code weapon}, or a creature's
+ * What a blow is struck with (docs/items.md, "Weapons"): an item's {@code weapon}, or a creature's
  * {@code naturalWeapon}. All numbers are above 0, in SI units.
  *
  * @param skill the weapon type that trains with use ({@code swords}, {@code daggers}, {@code clubs},

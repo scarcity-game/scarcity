@@ -16,7 +16,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 /**
- * Closes a game when its last character dies (docs/resources.md, "Game status"; #1508), in the transaction of the
+ * Closes a game when its last character dies (docs/games.md, "Game status"; #1508), in the transaction of the
  * advance that killed it: {@code closedBecause: died}, with how it went, its turns deleted and its
  * levels shown whole. Permadeath: nothing reopens it.
  */

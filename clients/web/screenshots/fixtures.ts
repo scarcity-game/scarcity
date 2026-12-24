@@ -14,7 +14,7 @@ export const STAIRS = 'entity:00000000-0000-4000-8000-000000000008';
 
 export const USER = { id: '6f1c2a9e-1111-4c2e-9a77-000000000001', username: 'alice', createdAt: '2026-11-09T10:15:30.123456Z' };
 
-/** `state` with the appearance the game writes on it: its prototype's, or a corpse's creature's (docs/resources.md, "Appearance"). */
+/** `state` with the appearance the game writes on it: its prototype's, or a corpse's creature's (docs/creatures.md, "Appearance"). */
 function drawn<T extends Record<string, unknown>>(state: T): T {
   const of = typeof state.of === 'string' ? state.of : state.prototype;
   const appearance = typeof of === 'string' ? gameAppearances[of] : undefined;
@@ -110,7 +110,7 @@ export const entities = [
 ];
 
 export const game = { id: GAME, resourceKind: 'game', version: 2, children: [AREA], name: 'Test area', seed: 332, status: 'open',
-  // A game maps each wall material to the pattern every area of it draws it with (docs/resources.md "Materials").
+  // A game maps each wall material to the pattern every area of it draws it with (docs/areas.md "Materials").
   materialPatterns: { granite: 'setts', oak: 'timber', steel: 'carved', brick: 'brick' } };
 export const area = {
   ...{ id: AREA, resourceKind: 'area', version: 3, children: [...entities.map((e) => e.id), ...roomCells.map((c) => c.id)] },
@@ -349,7 +349,7 @@ export const deadGame = {
   },
 };
 
-// A graveyard (#544): the remains of each creature with a body at each stage (docs/resources.md, "Corpses"),
+// A graveyard (#544): the remains of each creature with a body at each stage (docs/creatures.md, "Corpses"),
 // a row per creature (fresh, rotten, bones, then more fresh ones for other poses and turns), and a goblin
 // standing on a corpse, listed first: the corpse is drawn under it.
 export const GRAVEYARD = 'area:00000000-0000-4000-8000-000000000500';
@@ -378,7 +378,7 @@ export const graveyard = {
   ...{ name: 'Graveyard', time: 900, depth: 1 },
 };
 
-// A battlefield (#544): blood of a fight (docs/resources.md, "Stains") in a walled room. A fresh fight by the east
+// A battlefield (#544): blood of a fight (docs/creatures.md, "Stains") in a walled room. A fresh fight by the east
 // wall: a goblin struck a wild dog many times, the blood flew away from the blows, some onto the wall; an old fight
 // in the west, only stains and dried blood round a rotten corpse; blue and green blood; the goblin stands on blood.
 export const BATTLEFIELD = 'area:00000000-0000-4000-8000-000000000600';

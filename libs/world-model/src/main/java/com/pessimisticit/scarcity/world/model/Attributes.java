@@ -3,7 +3,7 @@ package com.pessimisticit.scarcity.world.model;
 import java.util.random.RandomGenerator;
 
 /**
- * A creature's attributes (docs/resources.md, "Attributes"): {@code level} (a float whose floor is the character level), {@code strength},
+ * A creature's attributes (docs/creatures.md, "Attributes"): {@code level} (a float whose floor is the character level), {@code strength},
  * {@code dexterity} and {@code intelligence}, each a float > 0. An entity has all four or none;
  * they are flat keys of the entity, and this record is how code reads and sets them together.
  */

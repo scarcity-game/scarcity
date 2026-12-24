@@ -1,4 +1,4 @@
-// splatter: the decals of a stain (docs/resources.md, "Stains"), a few splats of blood the client picks one of,
+// splatter: the decals of a stain (docs/creatures.md, "Stains"), a few splats of blood the client picks one of,
 // turns along the way the blood flew, stretches, mirrors and tints (AGENTS.md, "Stains"). Each splat points
 // along +x (the way the blood flew), with its main pool about the origin, of radius about 10: the client scales
 // that to the stain's radius. Painted with two slots: `blood`, and `outline`, the darker drying edge and the thick

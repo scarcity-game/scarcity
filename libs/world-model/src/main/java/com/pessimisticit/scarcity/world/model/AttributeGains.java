@@ -1,7 +1,7 @@
 package com.pessimisticit.scarcity.world.model;
 
 /**
- * What each new character level adds to a creature's attributes (docs/resources.md, "Attributes and factions"):
+ * What each new character level adds to a creature's attributes (docs/creatures.md, "Attributes and factions"):
  * {@code strength}, {@code dexterity} and {@code intelligence}, each a float >= 0. A character's race gives them; a
  * creature without them gains no attributes when it levels.
  */

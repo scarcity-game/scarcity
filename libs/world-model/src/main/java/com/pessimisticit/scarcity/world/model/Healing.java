@@ -3,7 +3,7 @@ package com.pessimisticit.scarcity.world.model;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 /**
- * Where a hurt creature is in regaining its hp (docs/resources.md, "Regeneration"): its {@code hp} is as of game time
+ * Where a hurt creature is in regaining its hp (docs/creatures.md, "Regeneration"): its {@code hp} is as of game time
  * {@code at}, when a share {@code suppression} (0 to 1) of its regeneration was held back by the last blow. The
  * suppression fades as {@code e^(-t / FADE)}, so what it regains over any time is exact, however the time is split.
  */

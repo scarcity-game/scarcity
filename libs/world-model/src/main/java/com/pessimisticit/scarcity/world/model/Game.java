@@ -11,7 +11,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * A {@code game} (docs/resources.md, "Games"): its {@code name}, the {@code seed} a generated game
+ * A {@code game} (docs/games.md, "Games"): its {@code name}, the {@code seed} a generated game
  * was made from (null on a hand-built one), and its {@code materialPatterns}, the wall pattern
  * every area of the game draws each material with ("Materials"): a {@link Materials} name to one
  * of that material's {@code patterns}. A seeded game's map is {@link MaterialPatterns#draw} of its
@@ -96,7 +96,7 @@ public final class Game extends Resource {
     }
 
     /**
-     * The game's own faction relations (docs/resources.md, "Factions"), in the order written; never null,
+     * The game's own faction relations (docs/creatures.md, "Factions"), in the order written; never null,
      * empty (absent in JSON) when it has none and plays by {@link Factions#standard()}.
      */
     public Map<String, Faction> factions() {
@@ -196,7 +196,7 @@ public final class Game extends Resource {
 
     /**
      * What the sweep makes of the game at {@code now}, nobody having acted in it since {@code lastActive}
-     * (docs/resources.md, "Game status"): idle after {@code idleAfter}, open again once someone acts, closed
+     * (docs/games.md, "Game status"): idle after {@code idleAfter}, open again once someone acts, closed
      * ({@code idle}) after {@code closeAfter}. Itself when nothing changes.
      */
     public Game swept(Instant lastActive, Instant now, Duration idleAfter, Duration closeAfter) {

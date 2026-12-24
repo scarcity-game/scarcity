@@ -18,7 +18,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
 import org.junit.jupiter.api.Test;
 
-/** When someone last acted in a game, and its row's locks (docs/resources.md, "Game status"; #503). */
+/** When someone last acted in a game, and its row's locks (docs/games.md, "Game status"; #503). */
 class GameActivityTest extends DbTest {
 
     private final GameActivity gameActivity = new GameActivity(JDBC);

@@ -23,12 +23,12 @@ import java.util.TreeMap;
 /**
  * An area, its entities, their items and its cells as the caller loaded them, with their versions.
  *
- * @param items each holder's items (a stash's, docs/resources.md "Items and stashes"), by the
+ * @param items each holder's items (a stash's, docs/items.md "Items and stashes"), by the
  *     holder's id, in the order they were added; every holder is among the entities
  * @param roots the log {@code root} of each {@code action.seq} in the
  *     entities, so an action's end joins its start's tree. A seq that is
  *     missing (its entry was pruned) is its own root.
- * @param cells the area's cells by id (docs/resources.md, "Cells"); every wall that names a cell
+ * @param cells the area's cells by id (docs/areas.md, "Cells"); every wall that names a cell
  *     is resolved against it here, so the engine sees each wall's shape
  * @param factions the faction relations of the area's game ({@code Game.relations()}), which the rules read
  *     ({@code experience}); {@code Factions.standard()} when it is built without them

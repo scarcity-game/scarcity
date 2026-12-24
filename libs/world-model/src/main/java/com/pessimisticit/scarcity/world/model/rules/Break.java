@@ -7,7 +7,7 @@ import com.pessimisticit.scarcity.world.model.ItemTemplate;
 import com.pessimisticit.scarcity.world.model.Position;
 
 /**
- * {@code break}: a projectile that landed at {@code at} becomes an item (docs/resources.md, "Items and
+ * {@code break}: a projectile that landed at {@code at} becomes an item (docs/items.md, "Items and
  * stashes"). A bernoulli draw with {@code p}: true, the {@code debris} item of its {@code mass}; false, one
  * {@code item} of it. Either way the item {@code settle}s at {@code at}.
  */

@@ -1,0 +1,163 @@
+# Areas: walls, cells, stairs and who lives there
+
+Part of the game-state contract; the core is [`resources.md`](resources.md).
+
+An `area` has a `name`, a `depth` (0 is the first level, larger is further
+down; always written, absent reads as 0), its game `time` in seconds, the turn
+queue `activeEntity` and `pending` (`actions.md`, "Turns"), and maybe a
+`passage` ("Too big for an area").
+
+It has no `width` or `height`. A client fits its view to the bounding box of
+the shapes it has loaded, and never stores it.
+
+## Shapes
+An entity's shape is a circle (its `radius`), its `polygon`, or its cell's
+polygon. **Rules ask `Entity.shape()` and never test which shape it is.** Only
+an entity with a `radius` moves, for now.
+
+## Stairs
+Stairs are the prototypes `stairs-down` and `stairs-up` (crossing:
+`actions.md`, "Crossing areas").
+
+| key | meaning |
+|---|---|
+| `to` | the id of the paired stairs on the other level. Absent while that level isn't made, and on the stairs up at depth 0, which lead nowhere |
+| `toArea` | the id of the area that holds them. Absent exactly when `to` is |
+| `taken` | `{"entity", "side", "at"}`: the player or npc that left by them last, its side (absent for none) and the area's time then. Mobs may follow it (`actions.md`, "Pursuit"). Gone once that entity is back in this area. A mob leaves no trail |
+
+Both ends of a pair are linked when the lower level is made, and never
+relinked.
+
+## Too big for an area
+A generated area's ways are made for the biggest creature it is made with, and
+at least for the diver. That radius, in metres, is the area's **`passage`**. A
+creature with a larger `radius` goes past walls and other `fixed` entities as
+if its radius were `passage` (`Contacts.wallRadius`), so it can go wherever the
+area's own creatures can.
+
+Everything else takes its whole `radius`: contacts with creatures, reach,
+thrown items and drawing. So its body may overlap a wall. An area without a
+`passage` narrows nobody.
+
+## Walls
+A **wall** is a `fixed` entity with `overlap: false`, made from the `wall`
+prototype and a material.
+
+```json
+{
+  "resourceKind": "entity", "id": "entity:…", "version": 1, "children": [],
+  "entityKind": "fixed", "prototype": "wall", "name": "granite wall",
+  "material": "granite", "mass": 8100000.0,
+  "polygon": [{"x": 0.0, "y": 0.0}, {"x": 2.0, "y": 0.0}, {"x": 2.0, "y": 0.5}, {"x": 0.0, "y": 0.5}],
+  "position": {"x": 1.0, "y": 0.25},
+  "overlap": false, "damageable": false
+}
+```
+
+- **A wall has a `polygon` or names a `cell`**, never both; read either.
+  - Every area made today stores polygons. In a generated one each wall is
+    exactly one `wall` cell, with that cell's polygon, but nothing links the
+    two. In a hand-built room (the test area, an orbiter game) there are no
+    cells, and the walls overlap at the corners.
+  - A wall that names a `cell` (what `dig` and `fill` make) takes its shape
+    from it, in the rules and on screen. It must be a `wall` cell of the same
+    area; loading the wall without it is an error. `dig` finds the wall to
+    remove by its `cell`, so it can't yet open a wall stored with a polygon.
+- **Enclosed.** An area is open floor wherever no wall covers it, and its walls
+  leave no gap to the outside. Generation and seeds guarantee this; the engine
+  doesn't check it.
+- **No wall rules.** A wall is an obstacle because it doesn't `overlap`, like a
+  pillar. There is no other boundary.
+
+## Cells
+A generated area keeps the **cells** it was made from: convex polygons that
+tile its floor plan with no gap and no overlap, as children of the area.
+Controllers plan paths over them (`libs/pathfinding`). Collision doesn't use
+them: it is a circle against the obstacles' shapes, and nothing tests whether a
+mover is inside the floor.
+
+```json
+{
+  "resourceKind": "cell", "id": "cell:…", "version": 1, "children": [],
+  "kind": "floor",
+  "polygon": [{"x": 0.8, "y": 0.8}, {"x": 1.6, "y": 0.8}, {"x": 1.6, "y": 1.6}, {"x": 0.8, "y": 1.6}],
+  "position": {"x": 1.2, "y": 1.2},
+  "neighbours": [{"cell": "cell:…"}, {"cell": "cell:…", "width": 2.4}, {"cell": "cell:…", "width": 1.6}, {"cell": "cell:…"}],
+  "clearance": 0.4
+}
+```
+
+| key | meaning |
+|---|---|
+| `kind` | `floor`: open. `wall`: solid, sharing an edge or a vertex with a floor cell; exactly one `wall` entity stands on it. `rock`: solid and touching no floor; it has no entity |
+| `polygon` | as an entity's, but a vertex may lie on the straight line between its neighbours |
+| `position` | the polygon's centroid, written by the server |
+| `neighbours` | one entry per edge, in order: entry `i` is the edge from vertex `i` to the next. `cell` is the cell across it, absent where the tiling ends. `width` is present only between two floor cells |
+| `width` | metres: the diameter of the biggest disc that can cross the edge somewhere |
+| `clearance` | floor cells only: metres from the centroid to the nearest non-floor cell or the tiling's end |
+
+- **No T-junctions.** Every edge is shared whole with exactly one other cell,
+  or with none where the tiling ends. Both cells hold the shared vertices as
+  exactly equal positions. Where a long edge meets two cells, it is two edges
+  with a vertex between them.
+- **Passable.** A mover of radius `r` may go from floor cell A to its neighbour
+  B when `r <= clearance` of A and of B, and `2r <= width` of their edge.
+  Planning uses this; the rules still check every `step`.
+- **Changes** are ordinary resource changes. A cell that changes kind changes
+  the cells nearby whose `clearance` or `width` that alters, and its wall
+  entity is created or deleted with it. A **split** deletes the cell, creates
+  its pieces with new ids, and changes each neighbour that gains a vertex. Make
+  them only through `CellMesh`, which keeps the tiling.
+- **Every cell is readable,** `rock` too, which shows the floor plan behind the
+  walls. Fog of war (#1554) will have to filter cells like entities.
+
+## Materials
+Walls and pillars are made of a **`material`** from
+`libs/world-model/src/main/resources/materials.json`: a `name`, a `density` in
+**grams per cubic metre**, a `weight` for the draw and the `patterns` it may be
+drawn with, the first the fallback.
+
+- **One per area.** A generated level draws its walls' material once, by
+  `weight`.
+- **Mass is derived:** footprint × density × 3 m, floor to ceiling.
+- **Bedrock** marks the area's outline: it tells players the area ends there
+  and can't be dug. Its `weight` is 0, so no level draws it as its material and
+  `materialPatterns` has no key for it. Clients always draw it with the
+  `bedrock` pattern.
+- **`materialPatterns`** on a `game` maps each other material to the pattern
+  every area of that game draws it with. It is drawn from the game's `seed`, in
+  catalogue order, so reordering `materials.json` changes what a seed gives.
+  Absent on a game that has none: a client then uses `content/sprites`'
+  `materials`. Key order carries no meaning.
+- A stored map that no longer fits the catalogue is made again on read, from
+  the seed or, without one, from each material's first pattern. It is never an
+  error.
+
+## Floors
+A generated area has a **`floorColor`**, drawn once, last in the level's making:
+a name of `FloorColor`. It says only how the floor looks; the shade is the
+client's (`content/sprites`, `floors`), and an area without one is drawn as
+`umber`. Remembered floor (`resources.md`, "What a player sees") is drawn grey,
+so no `floorColor` is a grey.
+
+## What lives on a floor
+An area's **floor** is its `depth` + 1. A generated area is made with its mobs
+in it, drawn from the **spawn table** of its branch: a class in `libs/codex`
+that implements `DungeonBranch`. A themed branch is another such class, with
+its own mobs and rarities. A species' chance is its weight over the sum of all:
+
+    weight = rarity × exp(−(ln(floor / home) / sd)² / 2)
+
+- **Rarity** is how much the species belongs in the branch, not how dangerous
+  it is.
+- **Home** is the floor it is likeliest on, `1 + 3 × (its level − 1)`, at least
+  1; a branch may override it.
+- The curve is in the ratio of the floors, so species spread wider the deeper
+  they live. It never reaches 0: there is no cutoff.
+- The species are drawn **before** the layout, because the cells are sized for
+  the biggest of them. A species too big for the area's box is left out.
+- Each mob is made as a den makes one (`action-types.md`, `spawn-make`), away
+  from the stairs up where there is room. A piece of its kit that names no
+  quality may get one, better ones likelier deeper.
+- No draw is logged. `libs/combat-sim/floors.md` lists every floor's chances
+  and how a fighter fares there.

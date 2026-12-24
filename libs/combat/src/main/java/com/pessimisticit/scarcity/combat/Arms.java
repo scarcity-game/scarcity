@@ -7,7 +7,7 @@ import com.pessimisticit.scarcity.world.model.WeaponStats;
 import com.pessimisticit.scarcity.world.model.Wielding;
 
 /**
- * What an entity strikes with (docs/resources.md, "Weapons"): the weapon it wields, else its natural weapon, else
+ * What an entity strikes with (docs/items.md, "Weapons"): the weapon it wields, else its natural weapon, else
  * {@link #FIST}. The one place that choice is made.
  */
 final class Arms {

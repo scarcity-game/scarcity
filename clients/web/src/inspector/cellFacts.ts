@@ -60,7 +60,7 @@ function prefixed(prefix: string, name: string): string {
   return prefix === '' ? name : `${prefix} ${name}`;
 }
 
-/** A cell's kind, neighbours, clearance and edge widths (`docs/resources.md` "Cells"); `prefix` names them for a wall's cell. */
+/** A cell's kind, neighbours, clearance and edge widths (`docs/areas.md` "Cells"); `prefix` names them for a wall's cell. */
 export function cellKeyFacts(cell: Resource, lookup?: CellLookup, prefix = ''): Fact[] {
   const kind = typeof cell.kind === 'string' ? cell.kind : MISSING;
   return [

@@ -19,7 +19,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * The game sweep (docs/resources.md, "Game status"; #503, #578) against Postgres ({@link TasksDbTest}).
+ * The game sweep (docs/games.md, "Game status"; #503, #578) against Postgres ({@link TasksDbTest}).
  */
 class GameSweepTest extends TasksDbTest {
 

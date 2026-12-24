@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 /**
- * How a game that its character's death ended went (docs/resources.md, "Game status"; #1508).
+ * How a game that its character's death ended went (docs/games.md, "Game status"; #1508).
  *
  * @param character the character's name
  * @param race its race's name

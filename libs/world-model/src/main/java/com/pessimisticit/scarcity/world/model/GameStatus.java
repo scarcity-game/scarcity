@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import java.time.Duration;
 
 /**
- * A game's {@code status} (docs/resources.md, "Game status"; #503). Each status says whether the game
+ * A game's {@code status} (docs/games.md, "Game status"; #503). Each status says whether the game
  * can be played and what the sweep makes of it after {@code quiet}, the wall time since anyone last
  * acted in it.
  */

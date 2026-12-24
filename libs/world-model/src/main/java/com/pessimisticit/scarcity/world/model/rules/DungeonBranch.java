@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * A branch of the dungeon: which mobs live in it, how common each is, and how many there are (docs/resources.md, "What
+ * A branch of the dungeon: which mobs live in it, how common each is, and how many there are (docs/areas.md, "What
  * lives on a floor"; #1507). {@code libs/codex} has the game's, one class each; {@link SpawnTable} draws from one. A
  * floor is counted from 1 at the top: an area's {@code depth} + 1.
  */

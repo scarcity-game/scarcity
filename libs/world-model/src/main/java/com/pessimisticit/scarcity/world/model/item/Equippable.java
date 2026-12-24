@@ -10,7 +10,7 @@ import java.util.EnumSet;
 import java.util.List;
 
 /**
- * An item a creature can wear or wield (docs/resources.md, "Equipment"): {@code slots}, from its class, are those
+ * An item a creature can wear or wield (docs/items.md, "Equipment"): {@code slots}, from its class, are those
  * it fills, and {@code equipped} says one does. Its hooks answer questions about the wearer and never change it:
  * what it lets the wearer do ({@link #actions}), and what it adds to its protection ({@link #protection}) and
  * evasion ({@link #evasion}). So nothing is undone when it comes off. A piece may be made with a {@link Quality}
@@ -75,7 +75,7 @@ public abstract class Equippable extends Item {
     }
 
     /**
-     * This item made with {@code quality} (docs/resources.md, "Quality"): its name behind the quality's, its mass and
+     * This item made with {@code quality} (docs/items.md, "Quality"): its name behind the quality's, its mass and
      * the values its class says ({@link #scale}) times the quality's factors. For a piece of the common quality.
      *
      * @throws IllegalArgumentException if it has a quality already, or its class takes none

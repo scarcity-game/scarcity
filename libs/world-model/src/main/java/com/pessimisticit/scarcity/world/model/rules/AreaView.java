@@ -47,13 +47,13 @@ public interface AreaView {
         return state;
     }
 
-    /** The area's cells, by id (docs/resources.md, "Cells"); none unless the view holds them. */
+    /** The area's cells, by id (docs/areas.md, "Cells"); none unless the view holds them. */
     default SortedMap<String, Cell> cells() {
         return Collections.emptySortedMap();
     }
 
     /**
-     * The faction relations of the area's game (docs/resources.md, "Factions"), which a rule that needs to know who is
+     * The faction relations of the area's game (docs/creatures.md, "Factions"), which a rule that needs to know who is
      * hostile to whom reads; {@link Factions#standard()} unless the view says otherwise.
      */
     default Map<String, Faction> factions() {

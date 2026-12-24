@@ -60,7 +60,7 @@ public record Layout(
 
     /**
      * One wall of {@code material} per {@code wall} cell, each naming its cell and with no polygon
-     * of its own, in cell id order (docs/resources.md, "Walls"). The same rock as {@link #walls(Material)}.
+     * of its own, in cell id order (docs/areas.md, "Walls"). The same rock as {@link #walls(Material)}.
      */
     public List<Entity> cellWalls(Material material) {
         return cellWalls(material, material);

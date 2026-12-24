@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
-/** Faction relations and foes (docs/resources.md, "Factions"). */
+/** Faction relations and foes (docs/creatures.md, "Factions"). */
 class FactionsTest {
 
     private static final String GOBLIN = "entity:00000000-0000-4000-8000-000000000011";

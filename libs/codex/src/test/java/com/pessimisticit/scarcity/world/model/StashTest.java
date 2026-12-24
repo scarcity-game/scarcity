@@ -6,7 +6,7 @@ import static org.assertj.core.api.Assertions.within;
 
 import org.junit.jupiter.api.Test;
 
-/** A stash's radius comes from the mass of its items (docs/resources.md, "Items and stashes"). */
+/** A stash's radius comes from the mass of its items (docs/items.md, "Items and stashes"). */
 class StashTest {
 
     @Test

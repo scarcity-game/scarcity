@@ -23,12 +23,12 @@ scarcity:
     service-name: tasks
 
 tasks:
-  # The game sweep (docs/resources.md, "Game status"; #503): a game nobody acted in (a player's
+  # The game sweep (docs/games.md, "Game status"; #503): a game nobody acted in (a player's
   # intents count, an intelligence service's don't) for idle-after is idle, for close-after closed.
   games:
     idle-after: 7d
     close-after: 30d
-  # The archiver (docs/resources.md, "Game status"; #505), after the sweep: a closed game is archived and its
+  # The archiver (docs/games.md, "Game status"; #505), after the sweep: a closed game is archived and its
   # areas deleted grace after it closed, or unplayed-grace when only services played it (no user controls an
   # entity in it). Deleting stops after budget, under the CronJob's activeDeadlineSeconds (600); the next run
   # carries on.

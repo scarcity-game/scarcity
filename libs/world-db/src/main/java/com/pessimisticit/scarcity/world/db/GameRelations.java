@@ -6,7 +6,7 @@ import com.pessimisticit.scarcity.world.model.Factions;
 import com.pessimisticit.scarcity.world.model.Game;
 import java.util.Map;
 
-/** The faction relations an area is advanced under (docs/resources.md, "Factions"): its game's. */
+/** The faction relations an area is advanced under (docs/creatures.md, "Factions"): its game's. */
 final class GameRelations {
 
     private final ResourceStore resourceStore;

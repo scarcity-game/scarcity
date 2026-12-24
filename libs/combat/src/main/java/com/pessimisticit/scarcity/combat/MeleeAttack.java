@@ -30,9 +30,9 @@ import java.util.List;
  * triggers {@code damage}: a gaussian with mean the weapon's {@code damage} × {@code 1 + soft(strength,
  * STRENGTH_K)} × the weapon skill's factor and sd {@link #DAMAGE_SD} of it, truncated to [0, largest double), so never
  * negative and with no real upper bound, from the source's position and with the weapon's damage types. Hit or miss,
- * the source joins the target's {@code foes} (docs/resources.md, "Factions"), before the draws.
+ * the source joins the target's {@code foes} (docs/creatures.md, "Factions"), before the draws.
  *
- * <p>Skills (docs/resources.md, "Skills"): each is a factor {@code 1 + soft(skill, SKILL_K)}, 1 for one not
+ * <p>Skills (docs/creatures.md, "Skills"): each is a factor {@code 1 + soft(skill, SKILL_K)}, 1 for one not
  * discovered ({@link #skillFactor}), and no draw changes. The weapon's skill multiplies accuracy and damage;
  * {@code dodging} multiplies evasion, a shield's evasion bonus grows with {@code shields}, and {@code armour} eases
  * encumbrance. Hit or miss, the blow discovers its weapon's skill for the source, and {@code dodging} for a target

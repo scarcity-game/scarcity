@@ -3,7 +3,7 @@ package com.pessimisticit.scarcity.world.model;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 /**
- * How well a weapon, a piece of armour or a shield was made (docs/resources.md, "Quality"): an item's
+ * How well a weapon, a piece of armour or a shield was made (docs/items.md, "Quality"): an item's
  * {@code quality}, whose factors it was made with ({@code Equippable#withQuality}), and its name's first word
  * ({@code fine longsword}). An item with none is the common quality: every factor 1. A creature's {@code wearing}
  * names a quality item with its word in front ({@code fine-longsword}), so its appearance can show it.

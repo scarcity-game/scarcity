@@ -5,7 +5,7 @@ import java.util.Optional;
 import java.util.OptionalDouble;
 
 /**
- * A mark on the floor or on a wall (docs/resources.md, "Stains"): a fixed entity others stand on,
+ * A mark on the floor or on a wall (docs/creatures.md, "Stains"): a fixed entity others stand on,
  * with no mass of its own, a {@code radius} for its size and {@code on}, the wall entity it is on
  * (null on the floor), {@code bloodColor}, the colour of the blood it is, and {@code direction}, the way
  * the blood flew, in radians from the x axis (absent on a stain from before it was kept). Blood ages ({@link Ageable}) through three prototypes: {@link #BLOOD},

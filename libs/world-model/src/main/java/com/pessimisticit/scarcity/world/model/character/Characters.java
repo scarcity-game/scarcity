@@ -20,7 +20,7 @@ import java.util.function.Function;
 import java.util.random.RandomGenerator;
 
 /**
- * Character generation (docs/resources.md, "Characters"): the races, classes and backgrounds a character may be made
+ * Character generation (docs/creatures.md, "Characters"): the races, classes and backgrounds a character may be made
  * with, by name, and the making. An instance, so a caller says it depends on them and a test can give its own;
  * {@link #standard()} is the game's {@link Content}'s.
  */

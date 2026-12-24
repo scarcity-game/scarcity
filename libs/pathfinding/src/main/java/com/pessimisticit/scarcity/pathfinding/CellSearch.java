@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * A* over floor cells (docs/resources.md, "Cells", "Passable"), from the mover's cell to the
+ * A* over floor cells (docs/areas.md, "Cells", "Passable"), from the mover's cell to the
  * target's, expanding at most {@link Pathfinder.Settings#budget} cells. A mover of radius
  * {@code r} crosses from cell A to B when {@code r + TIGHT <= clearance} of both and {@code 2(r + TIGHT) <= width}
  * of their edge (the least {@link Erosion} can cut it to; a cell whose centroid is closer to walls

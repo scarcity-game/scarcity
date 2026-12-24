@@ -7,7 +7,7 @@ import java.util.Optional;
 
 /**
  * {@code take}: moves {@code item} from the stash it lies in to {@code by}, which carries it from then on
- * (docs/resources.md, "Items and stashes"). The item leaves the stash (a stash left empty goes with it), then
+ * (docs/items.md, "Items and stashes"). The item leaves the stash (a stash left empty goes with it), then
  * {@code stack}s onto a like item {@code by} carries ({@link Item#likes}), or is made in {@code by} by
  * {@code create-item}, with a new id. An item that is gone (someone took it first), or a taker that is, is skipped.
  */

@@ -1,4 +1,4 @@
-// Test support: the appearances the game writes on entities (docs/resources.md, "Appearance"), so a test entity
+// Test support: the appearances the game writes on entities (docs/creatures.md, "Appearance"), so a test entity
 // is drawn as the game's would be. A mob class's from libs/world-model's dump, every other prototype's from its
 // appearances.json. Read at test time, not imported: the client's Docker build has no libs/ to type-check against.
 import { readFileSync } from 'node:fs';

@@ -8,7 +8,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.validation.annotation.Validated;
 
 /**
- * {@code tasks.archive}: when the archiver archives closed games and deletes their areas (docs/resources.md, "Game
+ * {@code tasks.archive}: when the archiver archives closed games and deletes their areas (docs/games.md, "Game
  * status"; #505).
  *
  * @param grace a closed game that people played (a user controls an entity in it) is archived this long after

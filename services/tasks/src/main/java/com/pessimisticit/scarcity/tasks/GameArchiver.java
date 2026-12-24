@@ -17,7 +17,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * Archives the games closed for longer than their grace and deletes their areas (docs/resources.md, "Game status";
+ * Archives the games closed for longer than their grace and deletes their areas (docs/games.md, "Game status";
  * #505), after the sweep. A game is archived first, in a transaction of its own under its row's lock, so it says
  * what is happening to it; then its areas are deleted one per transaction, oldest first, until the run's budget is
  * spent. An archived game that still has areas is carried on with by the next run, so a run cut short loses nothing.

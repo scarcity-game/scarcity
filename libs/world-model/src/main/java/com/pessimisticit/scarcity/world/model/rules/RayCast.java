@@ -46,7 +46,7 @@ public final class RayCast {
         }
         if (nearest.entity() == null) {
             throw new IllegalStateException("a line from " + from + " along (" + dx + ", " + dy
-                    + ") meets nothing: area " + view.areaId() + " isn't enclosed by walls (docs/resources.md, \"Walls\")");
+                    + ") meets nothing: area " + view.areaId() + " isn't enclosed by walls (docs/areas.md, \"Walls\")");
         }
         return nearest;
     }

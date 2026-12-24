@@ -1,7 +1,7 @@
 package com.pessimisticit.scarcity.world.model;
 
 /**
- * How characters gain levels (docs/resources.md, "Attributes"): the constants and the pure arithmetic of the
+ * How characters gain levels (docs/creatures.md, "Attributes"): the constants and the pure arithmetic of the
  * experience rules. A creature's {@code level} is a float whose floor is its character level
  * ({@link Attributes#characterLevel()}, at least 1) and whose fraction is its progress to the next. There is no
  * randomness here.

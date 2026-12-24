@@ -1,8 +1,8 @@
 import { reportConnection, reportSocketError } from '../log/clientMessages.ts';
 
-// Client for the subscriptions WebSocket (protocol: /AGENTS.md, "WebSocket
-// protocol"). Framework free; the WebSocket constructor and timers can be
-// injected for tests.
+// Client for the subscriptions WebSocket (protocol: docs/websocket.md).
+// Framework free; the WebSocket constructor and timers can be injected for
+// tests.
 
 export type ConnectionStatus = 'connecting' | 'live' | 'reconnecting' | 'closed';
 

@@ -7,7 +7,7 @@ import java.util.Map;
 import java.util.SplittableRandom;
 
 /**
- * A game's material to pattern map (docs/resources.md, "Materials"), drawn from its
+ * A game's material to pattern map (docs/areas.md, "Materials"), drawn from its
  * {@link GameSeed}'s value alone, so the same seed and catalogue give the same map. For each
  * material in {@link Materials#all()} order, one of its {@code patterns}: a uniform over [0, n),
  * floored ({@code game.pattern.<material>}); a material with one pattern takes it without a draw.

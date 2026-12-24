@@ -13,7 +13,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * Its owner gives a game up (docs/resources.md, "Game status"; #572): under the game row's lock, as any status
+ * Its owner gives a game up (docs/games.md, "Game status"; #572): under the game row's lock, as any status
  * change, the game is {@code closed} ({@code closedBecause: abandoned}) and its turns are deleted from the turn
  * outbox, in one transaction.
  */
