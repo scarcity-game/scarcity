@@ -93,8 +93,9 @@ final class TurnContexts {
                 entities.add(candidate);
             }
         }
-        return Optional.of(new TurnRequest(areaId, entity, self.version(), reach.since(), range, self, entities, cells,
-                reach.factions()));
+        return Optional.of(TurnRequest.builder().area(areaId).entity(entity).version(self.version())
+                .since(reach.since()).range(range).self(self).entities(entities).cells(cells)
+                .factions(reach.factions()).build());
     }
 
     /** The turn's own parts: since when, the service (how far it sees, and what), and the game's factions. */
