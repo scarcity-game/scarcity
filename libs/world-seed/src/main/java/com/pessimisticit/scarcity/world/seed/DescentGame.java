@@ -31,8 +31,8 @@ public final class DescentGame {
     }
 
     /**
-     * A new descent made by {@code owner}, who plays a character named for their username, up on
-     * {@code level}'s stairs up. {@code rng} draws the game's seed ({@code build} the server's git sha) and id, the
+     * A new descent made by {@code owner}, who plays a character of their choice (its name, unless chosen, their
+     * username), up on {@code level}'s stairs up. {@code rng} draws the game's seed ({@code build} the server's git sha) and id, the
      * character's id, the character ({@link Characters#make}), then the other ids.
      *
      * @throws IllegalArgumentException if the options' character names a race, class or background there isn't
@@ -41,7 +41,7 @@ public final class DescentGame {
         Game game = new Game("Descent", GameSeed.draw(rng, build)).withOwner(owner).withId(Ids.newId(ResourceKind.GAME, rng));
         CharacterChoice choice = options.character() == null ? characters.defaultChoice() : options.character();
         String playerId = Ids.newId(ResourceKind.ENTITY, rng);
-        Characters.Character character = characters.make(choice, owner.username(), rng)
+        Characters.Character character = characters.make(choice, choice.nameOr(owner.username()), rng)
                 .placed(playerId, level.up(), new Controller.User(owner.sub()));
         return DungeonStart.begin(game, new Inhabitant(character.player(), character.items()), level, rng);
     }

@@ -30,12 +30,16 @@ export interface CharacterOptions {
   characterClasses: string[];
   backgrounds: string[];
   defaultChoice: CharacterChoice;
+  /** The most characters a name of the user's own may have. */
+  maxNameLength: number;
 }
 
 export interface CharacterChoice {
   race: string;
   characterClass: string;
   background: string;
+  /** The character's name; absent: the username. */
+  name?: string;
 }
 
 /** A descent (#1508), the default game: the user's character goes down floor by floor until it dies. */

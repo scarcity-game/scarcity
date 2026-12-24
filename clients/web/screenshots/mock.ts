@@ -8,6 +8,7 @@ const character = {
   characterClasses: ['fighter'],
   backgrounds: ['adventurer'],
   defaultChoice: { race: 'human', characterClass: 'fighter', background: 'adventurer' },
+  maxNameLength: 32,
 };
 const profiles = {
   profiles: [

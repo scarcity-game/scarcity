@@ -42,6 +42,8 @@ class GameApiTest extends WorldTest {
         assertThat(character.path("characterClasses").path(0).asText()).isEqualTo("fighter");
         assertThat(character.path("backgrounds").path(0).asText()).isEqualTo("adventurer");
         assertThat(character.path("defaultChoice").path("race").asText()).isEqualTo("human");
+        assertThat(character.path("defaultChoice").has("name")).as("the username is the default").isFalse();
+        assertThat(character.path("maxNameLength").asInt()).isEqualTo(32);
     }
 
     /**
@@ -247,5 +249,26 @@ class GameApiTest extends WorldTest {
         assertThat(postGame("{\"profile\":\"descent\",\"options\":{\"character\":{\"race\":\"elf\","
                 + "\"characterClass\":\"fighter\",\"background\":\"adventurer\"}}}", TestSupport.userToken(SUB)).statusCode())
                 .isEqualTo(400);
+    }
+
+    private static String descentNamed(String nameJson) {
+        return "{\"profile\":\"descent\",\"options\":{\"character\":{\"race\":\"human\",\"characterClass\":\"fighter\","
+                + "\"background\":\"adventurer\",\"name\":" + nameJson + "}}}";
+    }
+
+    @Test
+    void aCharacterHasTheNameItsUserChose() throws Exception {
+        HttpResponse<String> response = postGame(descentNamed("\"Zo\u00eb the Bold\""), TestSupport.userToken(SUB));
+        assertThat(response.statusCode()).as(response.body()).isEqualTo(201);
+        assertThat(((Player) entity(json(response).path("entity").asText())).name()).isEqualTo("Zo\u00eb the Bold");
+    }
+
+    @Test
+    void aBadCharacterNameIsA400ThatSaysWhy() throws Exception {
+        for (String name : List.of("\"\"", "\" Bob\"", "\"<b>\"", "\"" + "x".repeat(33) + "\"")) {
+            HttpResponse<String> response = postGame(descentNamed(name), TestSupport.userToken(SUB));
+            assertThat(response.statusCode()).as(name + " -> " + response.body()).isEqualTo(400);
+            assertThat(json(response).path("error").asText()).as(name).contains("name: m");
+        }
     }
 }

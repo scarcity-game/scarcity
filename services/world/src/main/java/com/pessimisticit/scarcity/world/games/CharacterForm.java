@@ -10,9 +10,12 @@ import org.springframework.stereotype.Component;
 @Component
 class CharacterForm {
 
-    /** The races, classes and backgrounds a character may be made with, by name, and the one a user gets who picks none. */
+    /**
+     * The races, classes and backgrounds a character may be made with, by name, the one a user gets who picks none,
+     * and how long a name of their own may be.
+     */
     record Options(List<String> races, List<String> characterClasses, List<String> backgrounds,
-            CharacterChoice defaultChoice) {
+            CharacterChoice defaultChoice, int maxNameLength) {
     }
 
     private final Characters characters;
@@ -23,7 +26,7 @@ class CharacterForm {
 
     Options options() {
         return new Options(characters.races(), characters.characterClasses(), characters.backgrounds(),
-                characters.defaultChoice());
+                characters.defaultChoice(), CharacterChoice.MAX_NAME_LENGTH);
     }
 
     /**
