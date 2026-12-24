@@ -32,12 +32,14 @@ Each choice is a `@Component` implementing `Choice`. The choices never overlap:
 exactly one is feasible each turn, and the weights in `controller.weights` only
 switch one off (0).
 - `strike` (`StrikeChoice`): the quarry, when it is within reach edge to edge
-  (`Strike.gap <= Strike.reach`).
+  and no wall is between them (`Strike.inReach`).
 - `step` (`StepChoice`, one choice because weights are by action name; it holds a `ChaseChoice` and a
   `RoamChoice`, never feasible together).
 - Chase (`ChaseChoice`): when the quarry is out of reach and there is a way.
   - The way is `Pathfinder.path` to the **stand point**, where the gap is half
-    the fighter's reach, on the line from the quarry to the fighter.
+    the fighter's reach, on the line from the quarry to the fighter. With a
+    wall in the way of the fighter's body between that point and the quarry, it
+    is the first of seven others round the quarry (45° apart, nearest first) with none.
   - It steps toward the first waypoint, at most `Step.reach` and at most
     `brawler.step.max-distance`.
   - The way is planned again every turn.
@@ -75,6 +77,7 @@ Metrics `brawler.intents{outcome}`, observation `brawler.turn`, and `brawler.pat
 - `ChoicesTest`:
   - exactly one choice is feasible each turn
   - a quarry in reach is struck; one out of reach is chased; the last step stops in reach
+  - a quarry in reach behind a wall is walked round to, then struck
   - it goes for the nearest
   - kin and sides its faction isn't hostile to are left alone (under the arena's relations and under the standard ones)
   - a neutral strikes back at a foe

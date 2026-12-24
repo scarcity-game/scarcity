@@ -25,11 +25,11 @@ class LegTest {
     void theStandPointIsInReachWithRoomAndOnTheHuntersSide() {
         Entity wolf = Prototypes.get("wolf").withPosition(HERE);
         Entity goblin = Prototypes.get("goblin").withPosition(new Position(6.0, 1.0));
-        Entity there = wolf.withPosition(new Stand(wolf, goblin).point());
-        assertThat(Strike.inReach(there, goblin)).isTrue();
+        Entity there = wolf.withPosition(new Stand(wolf, goblin).point(0.0));
+        assertThat(Strike.gap(there, goblin) <= Strike.reach(there)).isTrue();
         assertThat(Strike.gap(there, goblin)).isPositive();
         assertThat(there.position().x()).isBetween(1.0, 6.0);
         Entity onTop = goblin.withPosition(HERE);
-        assertThat(new Stand(wolf, onTop).point()).as("in the same place").isNotEqualTo(HERE);
+        assertThat(new Stand(wolf, onTop).point(0.0)).as("in the same place").isNotEqualTo(HERE);
     }
 }

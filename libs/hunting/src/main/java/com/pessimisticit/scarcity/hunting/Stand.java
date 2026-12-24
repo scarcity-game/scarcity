@@ -3,23 +3,34 @@ package com.pessimisticit.scarcity.hunting;
 import com.pessimisticit.scarcity.combat.Strike;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Position;
+import com.pessimisticit.scarcity.world.model.rules.AreaView;
+import com.pessimisticit.scarcity.world.model.rules.RayCast;
+import java.util.stream.DoubleStream;
 
-/** Where {@code self} stands to strike {@code target}. */
+/**
+ * Where {@code self} stands to strike {@code target}: where the gap between them is half {@code self}'s reach, so in
+ * reach, with room for the target to move a little.
+ */
 record Stand(Entity self, Entity target) {
 
-    /**
-     * The point on the line from the target to {@code self} where the gap between them is half {@code self}'s reach: in
-     * reach, with room for the target to move a little.
-     */
-    Position point() {
+    /** Where round its target it may stand: turns from the straight way there, nearest first. */
+    private static final double[] TURNS = {0.0, Math.PI / 4, -Math.PI / 4, Math.PI / 2, -Math.PI / 2,
+        3 * Math.PI / 4, -3 * Math.PI / 4, Math.PI};
+
+    /** The first point, from the straight way there round, with no wall in the way of its body to the target. */
+    Position clearOf(AreaView areaView) {
+        return DoubleStream.of(TURNS).mapToObj(this::point)
+                .filter(point -> RayCast.wallBetween(areaView, target, self.withPosition(point), self.radius())
+                        .isEmpty())
+                .findFirst().orElseGet(() -> point(0.0));
+    }
+
+    /** The point {@code turn} radians round the target from the line to {@code self}. */
+    Position point(double turn) {
         Position from = target.position();
         Position to = self.position();
-        double distance = from.distanceTo(to);
         double stand = self.radius() + target.radius() + Strike.reach(self) / 2;
-        if (distance == 0.0) {
-            return new Position(from.x() + stand, from.y());
-        }
-        return new Position(from.x() + (to.x() - from.x()) * stand / distance,
-                from.y() + (to.y() - from.y()) * stand / distance);
+        double angle = turn + (from.equals(to) ? 0.0 : Math.atan2(to.y() - from.y(), to.x() - from.x()));
+        return new Position(from.x() + stand * Math.cos(angle), from.y() + stand * Math.sin(angle));
     }
 }

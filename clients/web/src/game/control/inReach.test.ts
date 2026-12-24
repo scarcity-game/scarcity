@@ -41,6 +41,42 @@ describe('targetsInReach', () => {
   });
 });
 
+describe('targetsInReach across a wall', () => {
+  const striker = entity('entity:me', 0, sword);
+  const target = entity('entity:goblin', 1);
+  /** A wall 0.1 m thick at x = 0.45, from `minY` to 1, its shape its cell's. */
+  function walled(minY: number): Resource[] {
+    const polygon = [
+      { x: 0.4, y: minY },
+      { x: 0.5, y: minY },
+      { x: 0.5, y: 1 },
+      { x: 0.4, y: 1 },
+    ];
+    const keys = { entityKind: 'fixed', radius: undefined, damageable: false };
+    return [
+      entity('entity:wall', 0.45, { ...keys, cell: 'cell:wall' }),
+      entity('cell:wall', 0.45, { resourceKind: 'cell', polygon }),
+    ];
+  }
+  function struck(...between: Resource[]) {
+    return targetsInReach(striker, viewOf(striker, target, ...between)).map(
+      (each) => each.entity.id,
+    );
+  }
+
+  it('leaves out a target behind a wall or a pillar', () => {
+    expect(struck(...walled(-1))).toEqual([]);
+    const pillar = { entityKind: 'fixed', radius: 0.05, damageable: false };
+    expect(struck(entity('entity:pillar', 0.5, pillar))).toEqual([]);
+  });
+
+  it('keeps one with a wall beside the line, or something to step over on it', () => {
+    expect(struck(...walled(0.01))).toEqual(['entity:goblin']);
+    const corpse = { entityKind: 'fixed', overlap: true, damageable: false };
+    expect(struck(entity('entity:corpse', 0.5, corpse))).toEqual(['entity:goblin']);
+  });
+});
+
 describe('stairsInReach', () => {
   const traveller = entity('entity:me', 0);
   it('finds stairs down within a metre, made or not', () => {
