@@ -25,29 +25,4 @@ public record TurnNotice(String area, JsonNode controller, Boolean read, String 
     public boolean mustRead() {
         return read != null;
     }
-
-    /**
-     * The notice for {@code batch} (a whole batch, before any split), or null when the batch doesn't change
-     * who is up in its area.
-     */
-    public static TurnNotice of(ChangeBatch batch) {
-        if (batch.reloading()) {
-            return new TurnNotice(batch.area(), null, true, batch.traceparent());
-        }
-        for (ChangeBatch.Change ch : batch.changes()) {
-            if (ch == null || !batch.area().equals(ch.id())) {
-                continue;
-            }
-            if (ch.kind() == ChangeBatch.Change.Kind.STUB) {
-                return new TurnNotice(batch.area(), null, true, batch.traceparent());
-            }
-            if (ch.kind() == ChangeBatch.Change.Kind.UPDATE) {
-                JsonNode up = ch.set().get("activeEntity");
-                if (up != null && up.isObject() && up.hasNonNull("controller")) {
-                    return new TurnNotice(batch.area(), up.get("controller"), null, batch.traceparent());
-                }
-            }
-        }
-        return null;
-    }
 }

@@ -12,6 +12,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ArrayNode;
@@ -75,6 +76,31 @@ public record ChangeBatch(
     /** This batch's {@code changes} as part {@code partNumber} of {@code total} (1-based). */
     public ChangeBatch part(List<Change> partChanges, int partNumber, int total) {
         return new ChangeBatch(area, reload, partChanges, fromLogSeq, logSeq, partNumber, total, traceparent);
+    }
+
+    /**
+     * The turn notice to send with this batch (a whole batch, before any split), or empty when it doesn't
+     * change who is up in its area.
+     */
+    public Optional<TurnNotice> turnNotice() {
+        if (reloading()) {
+            return Optional.of(new TurnNotice(area, null, true, traceparent));
+        }
+        for (Change change : changes) {
+            if (!area.equals(change.id())) {
+                continue;
+            }
+            if (change.kind() == Change.Kind.STUB) {
+                return Optional.of(new TurnNotice(area, null, true, traceparent));
+            }
+            if (change.kind() == Change.Kind.UPDATE) {
+                JsonNode activeEntity = change.set().get("activeEntity");
+                if (activeEntity != null && activeEntity.isObject() && activeEntity.hasNonNull("controller")) {
+                    return Optional.of(new TurnNotice(area, activeEntity.get("controller"), null, traceparent));
+                }
+            }
+        }
+        return Optional.empty();
     }
 
     /**
