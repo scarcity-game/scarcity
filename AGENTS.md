@@ -34,18 +34,32 @@ time.
   several players in a shared world.
 
 ## How work is done
+- **The human** selects the work, answers questions, and approves or rejects
+  PRs. **Agents** do the rest: change and push, open the PR, ask what the human
+  has to decide, mark the PR ready and turn on auto-merge.
 - **Complicated work** (design decisions, several modules, contracts, auth or
   secrets) is done by the **root agent** that talks to the human, in the main
   checkout, on one branch per ticket, so the human can review in their IDE.
 - **Smaller work** goes to one **developer** subagent
   (`.claude/agents/developer.md`) in its own worktree
-  (`isolation: "worktree"`), from code to an open PR and its review comments.
+  (`isolation: "worktree"`), from code to auto-merge.
   The root agent doesn't rerun its tests or review its diff.
 - Every agent role pins `model: sonnet`; don't pass another model unless the
   human asks.
-- **Every change is a PR** the human reviews; nothing is merged on a red CI
-  (the required check is the job `ci`). Agents never merge or turn on
-  auto-merge. A push to `main` deploys.
+- **Every change is a PR**, and a merge to `main` deploys it:
+  1. Open it as a **draft**. Questions the human must decide go to them
+     directly, not only into the description.
+  2. Mark it **ready for review** when it is finished: no open question, tests
+     run, CI green (the job `ci`).
+  3. Turn on **auto-merge** (squash) only when the human has **approved** it, CI
+     is green on its last commit, no review comment is unanswered and its base
+     is `main`. GitHub keeps an approval when new commits are pushed, so after
+     a change the human hasn't seen, beyond resolving conflicts, ask for
+     another review first.
+  - Never approve a PR, bypass a review or merge on a red CI. A rejected PR is
+    fixed or closed.
+  - A PR stacked on another waits until that one is merged and its own base is
+    `main`; otherwise it merges into the other's branch.
 - **A PR that changes what the UI shows has screenshots** in its description:
   each view or state it changes, at a normal and the smallest supported window
   size, with a "before" when it changes something that exists. How:
