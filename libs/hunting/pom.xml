@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>com.pessimistic-it.scarcity</groupId>
+    <artifactId>scarcity-parent</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+    <relativePath>../../pom.xml</relativePath>
+  </parent>
+
+  <artifactId>hunting</artifactId>
+  <name>hunting</name>
+  <description>What the intelligence services that hunt share: whom one goes for, the way there, and where to look with nobody in sight.</description>
+
+  <dependencies>
+    <!-- The turn as a Situation, plans, Hostiles. -->
+    <dependency>
+      <groupId>com.pessimistic-it.scarcity</groupId>
+      <artifactId>service-controller</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+    <!-- strike's reach. -->
+    <dependency>
+      <groupId>com.pessimistic-it.scarcity</groupId>
+      <artifactId>combat</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+    <!-- The way round walls. -->
+    <dependency>
+      <groupId>com.pessimistic-it.scarcity</groupId>
+      <artifactId>pathfinding</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+</project>

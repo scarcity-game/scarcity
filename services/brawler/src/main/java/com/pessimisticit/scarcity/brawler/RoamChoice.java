@@ -1,6 +1,8 @@
 package com.pessimisticit.scarcity.brawler;
 
 import com.pessimisticit.scarcity.controller.Choice;
+import com.pessimisticit.scarcity.hunting.Quarry;
+import com.pessimisticit.scarcity.hunting.Roaming;
 import com.pessimisticit.scarcity.world.model.rules.Step;
 
 /**

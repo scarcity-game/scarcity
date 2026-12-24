@@ -200,6 +200,17 @@ modules:
       mvn -B -ntp -q -f ../../pom.xml -pl libs/service-controller verify
     deploy: false
 
+  # What the intelligence services that hunt share: whom one goes for, the way there, searching and roaming.
+  - name: hunting
+    kind: library
+    path: libs/hunting
+    paths: [pom.xml, .mvn, config/lint, libs/world-model, libs/codex, libs/combat, libs/pathfinding, libs/service-controller, libs/world-engine, libs/world-gen]
+    toolchain: java
+    test: |
+      mvn -B -ntp -q -f ../../pom.xml -pl libs/hunting -am install -Dtest=NoSuchTest -Dsurefire.failIfNoSpecifiedTests=false -Dcheckstyle.skip -Dpmd.skip
+      mvn -B -ntp -q -f ../../pom.xml -pl libs/hunting verify
+    deploy: false
+
   - name: world
     kind: service
     path: services/world
@@ -260,7 +271,7 @@ modules:
   - name: brawler
     kind: service
     path: services/brawler
-    paths: [pom.xml, .mvn, config/lint, libs/observability, libs/service-controller, libs/world-model, libs/codex, libs/combat, libs/pathfinding, libs/world-engine, libs/world-gen]
+    paths: [pom.xml, .mvn, config/lint, libs/observability, libs/service-controller, libs/world-model, libs/codex, libs/combat, libs/pathfinding, libs/hunting, libs/world-engine, libs/world-gen]
     toolchain: java
     test: |
       mvn -B -ntp -q -f ../../pom.xml -pl services/brawler -am install -Dtest=NoSuchTest -Dsurefire.failIfNoSpecifiedTests=false -Dcheckstyle.skip -Dpmd.skip

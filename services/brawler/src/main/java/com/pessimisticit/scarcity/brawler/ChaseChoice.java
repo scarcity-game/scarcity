@@ -2,6 +2,8 @@ package com.pessimisticit.scarcity.brawler;
 
 import com.pessimisticit.scarcity.combat.Strike;
 import com.pessimisticit.scarcity.controller.Choice;
+import com.pessimisticit.scarcity.hunting.Leg;
+import com.pessimisticit.scarcity.hunting.Quarry;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.rules.Step;
@@ -44,14 +46,6 @@ public final class ChaseChoice implements Choice {
         }
         Position from = situation.entity().position();
         double limit = Math.min(maxDistance, Step.reach(situation.entity()));
-        return Plan.of(Step.INSTANCE.spec(new Step.Params(toward(from, route.get().getFirst(), limit))));
-    }
-
-    /** The point at most {@code limit} from {@code from} toward {@code to}. */
-    static Position toward(Position from, Position to, double limit) {
-        double distance = from.distanceTo(to);
-        double length = Math.min(limit, distance);
-        return new Position(from.x() + (to.x() - from.x()) * length / distance,
-                from.y() + (to.y() - from.y()) * length / distance);
+        return Plan.of(Step.INSTANCE.spec(new Step.Params(new Leg(from, route.get().getFirst()).atMost(limit))));
     }
 }

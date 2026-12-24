@@ -11,8 +11,8 @@ token check and the planning; read its AGENTS.md). It keeps no state between
 turns, so any replica answers any turn.
 
 Java 25, Spring Boot 4.1, package `com.pessimisticit.scarcity.brawler`.
-- Depends on `libs/service-controller`, `libs/combat` (`Strike`'s `reach`,
-  `gap`, `specFor`), `libs/pathfinding`, `libs/observability` and
+- Depends on `libs/service-controller`, `libs/hunting` (`Quarry`, `Roaming`, `Paths`; `BrawlerConfig` makes
+  them), `libs/combat` (`Strike`'s `reach`, `gap`, `specFor`), `libs/observability` and
   `spring-security-oauth2-jose`.
 - Lint applies with no baseline entries.
 
