@@ -2,6 +2,7 @@ package com.pessimisticit.scarcity.brawler;
 
 import com.pessimisticit.scarcity.combat.Strike;
 import com.pessimisticit.scarcity.controller.Choice;
+import com.pessimisticit.scarcity.hunting.Quarry;
 import com.pessimisticit.scarcity.world.model.Entity;
 import java.util.Optional;
 import org.springframework.stereotype.Component;

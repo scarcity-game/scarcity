@@ -20,6 +20,7 @@ COPY libs/combat-sim/pom.xml libs/combat-sim/
 COPY libs/world-db/pom.xml libs/world-db/
 COPY libs/world-seed/pom.xml libs/world-seed/
 COPY libs/service-controller/pom.xml libs/service-controller/
+COPY libs/hunting/pom.xml libs/hunting/
 COPY services/auth/pom.xml services/auth/
 COPY services/world/pom.xml services/world/
 COPY services/subscriptions/pom.xml services/subscriptions/

@@ -11,8 +11,8 @@ token check and the planning; read its AGENTS.md). It keeps no state between
 turns, so any replica answers any turn.
 
 Java 25, Spring Boot 4.1, package `com.pessimisticit.scarcity.brawler`.
-- Depends on `libs/service-controller`, `libs/combat` (`Strike`'s `reach`,
-  `gap`, `specFor`), `libs/pathfinding`, `libs/observability` and
+- Depends on `libs/service-controller`, `libs/hunting` (`Quarry`, `Trail`, `Roaming`, `Paths`; `BrawlerConfig`
+  makes them), `libs/combat` (`Strike`'s `reach`, `gap`, `specFor`), `libs/observability` and
   `spring-security-oauth2-jose`.
 - Lint applies with no baseline entries.
 
@@ -64,7 +64,7 @@ The quarry and its way are found once per turn and shared by the choices,
 like diver's `Stairway`.
 
 Metrics `brawler.intents{outcome}`, observation `brawler.turn`, and `brawler.path`
-(tag `purpose`: `quarry`, `search`, `roam`) around each pathfinding search (`Paths`, #592).
+(tag `purpose`: `quarry`, `trail`, `search`, `roam`) around each pathfinding search (`Paths`, #592).
 
 ## Configuration (`application.yml`: `controller` and `brawler`, `@Validated`)
 | env var / key | default | meaning |
@@ -72,7 +72,7 @@ Metrics `brawler.intents{outcome}`, observation `brawler.turn`, and `brawler.pat
 | `controller.mode` | `endpoint` | fixed in `application.yml` |
 | `AUTH_JWKS_URI` | `http://localhost:8080/api/auth/.well-known/jwks.json` | auth's keys, to verify world's token; k8s `http://auth:8080/api/auth/.well-known/jwks.json` |
 | `BRAWLER_SEED` | random (logged at startup) | the draws' seed; the roam's draws |
-| `controller.weights` | strike, step, wait 1.0 | 0 switches one off |
+| `controller.weights` | strike, traverse, step, wait 1.0 | 0 switches one off |
 | `brawler.step.max-distance` | 2.0 | the longest step it plans |
 | `brawler.wait.duration` | 1.0 | |
 
