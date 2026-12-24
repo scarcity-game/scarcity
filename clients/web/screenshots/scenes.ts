@@ -11,7 +11,7 @@ import {
   DESCENT_PLAYER,
   DIVE_STAIRS,
   FLOOR_CELL,
-  FOG_DOG,
+  FOG_JACKAL,
   HUMANOID,
   MOUSE,
   ROTTEN_GOBLIN,
@@ -247,10 +247,10 @@ async function floorCells(page: Page): Promise<void> {
   await page.mouse.move(4, 700); // off the marks
 }
 
-// The wild dog last seen in the corridor, hovered: its card says it is remembered.
+// The jackal last seen in the corridor, hovered: its card says it is remembered.
 async function rememberedHover(page: Page): Promise<void> {
   await setPreference(page, 'Show floor cells');
-  await mark(page, FOG_DOG).hover();
+  await mark(page, FOG_JACKAL).hover();
   await page.getByRole('tooltip').waitFor();
 }
 
@@ -469,7 +469,8 @@ export const scenes: Scene[] = [
   { name: 'bedrock-wall-selected', show: (page) => mark(page, BEDROCK_WALL).click() },
   { name: 'floor-cells', show: floorCells },
   { name: 'floor-cell-selected', show: floorCellSelected },
-  { name: 'fog', path: FOG_PATH, title: 'Level 4', show: floorCells },
+  { name: 'fog', path: FOG_PATH, title: 'Level 4', show: async () => {} },
+  { name: 'fog-floor-cells', path: FOG_PATH, title: 'Level 4', show: floorCells },
   { name: 'fog-remembered-hover', path: FOG_PATH, title: 'Level 4', show: rememberedHover },
   { name: 'arena', path: `${ARENA_BASE}00`, title: 'Arena', show: async () => {} },
   { name: 'bestiary', path: BESTIARY_PATH, title: 'Bestiary', show: async () => {} },

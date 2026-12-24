@@ -1,7 +1,7 @@
 // A mocked backend for the browser: REST by route interception, the
 // subscriptions WebSocket by routeWebSocket, a session in sessionStorage.
 import type { BrowserContext, Page, Route, WebSocketRoute } from '@playwright/test';
-import { DEAD_GAME, deadGame, DESCENT, descent, descentLog, descentEntities, area, arenaOther, bobsGame, BATTLEFIELD, battlefield, battlefieldCells, battlefieldEntities, battlefieldLog, arenaOtherEntities, arenaYours, arenaYoursEntities, arenaYoursItems, arenaOtherItems, DIVE, dive, diveCells, FOG, fog, fogCells, fogEntities, fogItems, fogStashItems, diveEntities, entities, bestiary, bestiaryCells, bestiaryEntities, graveyard, graveyardEntities, roomCells, game, log as gameLog, SOLO_GAME, soloGame, USER } from './fixtures.ts';
+import { DEAD_GAME, deadGame, DESCENT, descent, descentLog, descentEntities, area, arenaOther, bobsGame, BATTLEFIELD, battlefield, battlefieldCells, battlefieldEntities, battlefieldLog, arenaOtherEntities, arenaYours, arenaYoursEntities, arenaYoursItems, arenaOtherItems, DIVE, dive, diveCells, FOG, fog, fogCells, fogEntities, fogItems, diveEntities, entities, bestiary, bestiaryCells, bestiaryEntities, graveyard, graveyardEntities, roomCells, game, log as gameLog, SOLO_GAME, soloGame, USER } from './fixtures.ts';
 
 const character = {
   races: ['human'],
@@ -107,7 +107,7 @@ function diveReply(id: string): Reply | null {
 
 /** The items of an arena's creatures and stashes: a page of the entity's children. */
 function itemsReply(id: string): Reply | null {
-  const held = [...arenaYoursItems.carried, ...arenaYoursItems.stashed, ...arenaOtherItems.carried, ...arenaOtherItems.stashed, ...fogItems.carried, ...fogStashItems];
+  const held = [...arenaYoursItems.carried, ...arenaYoursItems.stashed, ...arenaOtherItems.carried, ...arenaOtherItems.stashed, ...fogItems.carried];
   const holders = [...arenaYoursEntities, ...arenaOtherEntities, ...fogEntities];
   const holder = holders.find((candidate) => id === `${candidate.id}/children`);
   return holder ? page(holder.children.map((child) => held.find((each) => each.id === child)!)) : null;

@@ -107,8 +107,9 @@ public final class Fog {
     /** Shows every cell and entity in sight; their ids. */
     private Set<String> showAll() {
         List<Entity> perceived = truth.entities().stream().filter(this::perceives).toList();
+        List<Entity> bodies = perceived.stream().filter(entity -> entity.polygon() == null).toList();
         Set<String> seen = new HashSet<>();
-        look.inRange().stream().filter(cell -> look.perceives(cell, perceived)).forEach(cell -> {
+        look.inRange().stream().filter(cell -> look.perceives(cell, bodies)).forEach(cell -> {
             view.show(cell.id(), cell, areaBefore.id());
             seen.add(cell.id());
         });
@@ -122,7 +123,12 @@ public final class Fog {
     }
 
     private boolean perceives(Entity entity) {
-        return entity.id().equals(look.sight().viewer().id()) || !(entity instanceof Placeholder) && look.perceives(entity);
+        return entity.id().equals(look.sight().viewer().id()) || !(entity instanceof Placeholder) && inView(entity);
+    }
+
+    /** A generated level's walls name no cell: they are seen by their faces, as their cells are, not whenever in range. */
+    private boolean inView(Entity entity) {
+        return entity.cell() == null && entity.polygon() != null ? look.sight().seesFaces(entity) : look.perceives(entity);
     }
 
     private void show(Entity entity) {
@@ -164,7 +170,7 @@ public final class Fog {
             return look.sight().perceives(cell);
         }
         Entity entity = (Entity) last;
-        return entity.cell() == null ? look.perceives(entity) : !there && view.inSight(entity.cell());
+        return entity.cell() == null ? inView(entity) : !there && view.inSight(entity.cell());
     }
 
     /** The area without the turns of those out of sight; whose turn it is stays unsaid when it is one of them. */

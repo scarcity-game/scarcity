@@ -2,6 +2,7 @@
 // log is the replay fixture of the unit tests (src/replay/throwFixture.ts) with a
 // snapshot that holds the whole room, so the live view and the replay agree.
 import { AREA, ORBITER, PILLAR, RUBBLE, throwEntries, throwSnapshot } from '../src/replay/throwFixture.ts';
+import { readFileSync } from 'node:fs';
 import type { LogChange, LogEntry } from '../src/log/types.ts';
 import { dressedAs, gameAppearances } from '../src/sprites/appearanceFixture.ts';
 
@@ -521,77 +522,30 @@ export const bestiary = {
   ...{ name: 'Bestiary', time: 900, depth: 1 },
 };
 
-// Fog of war: the user's character in the dive level's walls, as the server serves it: what is in sight now, what
-// was seen before (`remembered`), and nothing else. Sight here is a straight line of at most 10 m from a floor
-// cell's centre, from where the character stands and from where it passed before.
+// Fog of war: a generated descent level as the server serves it to a player who has walked through part of it: what is
+// in sight now, and what was seen before (`remembered`). fogView.json is the output of world-engine's `Fog` for a level
+// of world-seed's, not drawn by hand, so the scene shows the server's own line of sight.
 export const FOG = 'area:00000000-0000-4000-8000-000000000900';
 export const FOG_PLAYER = 'entity:00000000-0000-4000-8000-000000000901';
-/** The wild dog last seen in the eastern corridor. */
-export const FOG_DOG = 'entity:00000000-0000-4000-8000-000000000905';
-type At = { x: number; y: number };
-const FOG_HERE: At = { x: 12, y: 7.6 };
-const FOG_PASSED: At[] = [{ x: 17.8, y: 7.6 }, { x: 17.8, y: 3 }, { x: 7.2, y: 6.8 }, { x: 3.6, y: 7.6 }];
-const TILE = 0.8;
-const wallBoxes = diveWalls.map((piece) => {
-  const [from, , to] = piece.cell.polygon;
-  return { ...piece, box: [from!.x, from!.y, to!.x, to!.y] as Box };
-});
-function inBox({ x, y }: At, [x0, y0, x1, y1]: Box, margin = 0): boolean {
-  return x > x0 - margin && x < x1 + margin && y > y0 - margin && y < y1 + margin;
+interface FogView {
+  position: { x: number; y: number };
+  cells: (Record<string, unknown> & { id: string })[];
+  entities: (Record<string, unknown> & { id: string; name: string; children: string[] })[];
 }
-function sees(from: At, to: At): boolean {
-  const distance = Math.hypot(to.x - from.x, to.y - from.y);
-  const steps = Math.ceil(distance / 0.05);
-  return distance <= 10 && Array.from({ length: steps }, (_, i) => i / steps).every((share) => {
-    const point = { x: from.x + (to.x - from.x) * share, y: from.y + (to.y - from.y) * share };
-    return !wallBoxes.some((wall) => inBox(point, wall.box));
-  });
-}
-const tiles = Array.from({ length: 30 * 22 }, (_, i): Box => {
-  const [col, row] = [i % 30, Math.floor(i / 30)];
-  return [col * TILE, row * TILE, (col + 1) * TILE, (row + 1) * TILE];
-}).filter((box) => !wallBoxes.some((wall) => inBox(centre(box), wall.box)));
-const inSight = tiles.filter((box) => sees(FOG_HERE, centre(box)));
-const recalled = tiles.filter((box) => !inSight.includes(box) && FOG_PASSED.some((from) => sees(from, centre(box))));
-function floorTile(box: Box, extra: Record<string, unknown>) {
-  const serial = Math.round(box[1] / TILE) * 30 + Math.round(box[0] / TILE);
-  return cell(`cell:00000000-0000-4000-8000-000000009${String(serial).padStart(3, '0')}`, 'floor', box, extra);
-}
-const remembered = { remembered: true };
-const fogWalls = wallBoxes.flatMap((wall) => {
-  function borders(boxes: Box[]) {
-    return boxes.some((box) => inBox(centre(box), wall.box, TILE * 0.6));
-  }
-  if (borders(inSight)) return [{ wall, extra: {} }];
-  return borders(recalled) ? [{ wall, extra: remembered }] : [];
-});
+const fogView = JSON.parse(readFileSync(new URL('./fogView.json', import.meta.url), 'utf8')) as FogView;
+/** The jackal last seen in the western corridor. */
+export const FOG_JACKAL = fogView.entities.find((each) => each.name === 'jackal' && each.remembered === true)!.id;
 export const fogItems = arenaItems(43);
-export const fogStashItems = arenaItems(44).stashed;
-const FOG_STASHES = ['entity:00000000-0000-4000-8000-000000000904', 'entity:00000000-0000-4000-8000-000000000906'];
-function fogStash(id: string, position: At, held: FixtureItem, extra: Record<string, unknown>) {
-  return entity(id, { entityKind: 'npc', prototype: 'stash', name: 'stash', position, radius: 0.2, overlap: true, children: [held.id], ...extra });
-}
 export const fogEntities = [
-  ...fogWalls.map(({ wall, extra }) => entity(wall.id, { ...wall.state, ...extra })),
-  entity(FOG_PLAYER, {
-    ...playerState, position: FOG_HERE, version: 5, children: fogItems.carried.map((held) => held.id),
-    wielding: { weapon: { skill: 'swords', reach: 0.9 }, mass: 1200 },
-  }),
-  mobAt('entity:00000000-0000-4000-8000-000000000902', 'goblin', { x: 10.8, y: 7.9 }, { radius: 0.25, hp: 6, maxHp: 7, ...dressedAs('goblin', []) }),
-  mobAt('entity:00000000-0000-4000-8000-000000000903', 'giant rat', { x: 12.4, y: 5.2 }, { radius: 0.2, hp: 3, maxHp: 3, ...dressedAs('giant-rat', []) }),
-  entity('entity:00000000-0000-4000-8000-000000000907', { ...stairsState, position: { x: 13.6, y: 9.4 }, to: null }),
-  fogStash(FOG_STASHES[0]!, { x: 13.8, y: 6.2 }, fogStashItems[0]!, {}),
-  fogStash(FOG_STASHES[1]!, { x: 3.4, y: 7.4 }, fogStashItems[1]!, remembered),
-  mobAt(FOG_DOG, 'wild dog', { x: 18, y: 3.4 }, {
-    radius: 0.3, hp: 6, maxHp: 6, ...dressedAs('wild-dog', []), ...remembered,
-    actionInProgress: { type: 'step', params: { to: { x: 18, y: 5 } } },
-  }),
+  ...fogView.entities.map((each) => ({ ...entity(each.id, each), id: each.id, children: each.children })),
+  {
+    ...entity(FOG_PLAYER, {
+      ...playerState, position: fogView.position, version: 5, wielding: { weapon: { skill: 'swords', reach: 0.9 }, mass: 1200 },
+    }),
+    id: FOG_PLAYER, children: fogItems.carried.map((held) => held.id),
+  },
 ];
-export const fogCells = [
-  ...inSight.map((box) => floorTile(box, {})),
-  ...recalled.map((box) => floorTile(box, remembered)),
-  ...fogWalls.map(({ wall, extra }) => ({ ...wall.cell, ...extra })),
-];
+export const fogCells = fogView.cells;
 export const fog = {
   ...arenaArea(FOG, 'Level 4', fogEntities, turn({ id: FOG_PLAYER, controller: playerState.controller })),
   children: [...fogEntities.map((each) => each.id), ...fogCells.map((each) => each.id)],

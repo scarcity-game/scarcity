@@ -4,15 +4,18 @@ import static com.pessimisticit.scarcity.world.engine.Room.RAT;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.pessimisticit.scarcity.world.model.ActionSpec;
+import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.Controller;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Turn;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.TreeMap;
 import java.util.function.Function;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
@@ -169,5 +172,24 @@ class FogTest {
 
         assertThat(left.things()).doesNotContainKey(HERO).containsKey(Room.EAST_WALL);
         assertThat(left.things().get(Room.EAST_WALL).resource().remembered()).isTrue();
+    }
+
+    private static Cell wallCell(String id, double x, double y) {
+        List<Position> outline = List.of(new Position(x, y), new Position(x + 0.5, y), new Position(x + 0.5, y + 0.5),
+                new Position(x, y + 0.5));
+        return Cell.of(id, Cell.Kind.WALL, outline, Collections.nCopies(4, new Cell.Neighbour(null, null)), null).withVersion(1);
+    }
+
+    @Test
+    void aWallInRangeButBehindAnotherIsNotShownNorIsItsCell() {
+        String near = "cell:00000000-0000-4000-8000-0000000000f1";
+        String hidden = "cell:00000000-0000-4000-8000-0000000000f2";
+        String hiddenWall = "entity:00000000-0000-4000-8000-0000000000f3";
+        AreaSnapshot room = store.put(hiddenWall, Room.wall(7.0, 2.75, 7.5, 3.25)).snapshot();
+        AreaSnapshot withCells = new AreaSnapshot(room.area(), room.entities(), room.items(), room.roots(),
+                new TreeMap<>(Map.of(near, wallCell(near, 4.0, 2.75), hidden, wallCell(hidden, 7.0, 2.75))));
+
+        assertThat(Fog.fresh(withCells).seen().things()).containsKeys(near, DIVIDER)
+                .doesNotContainKeys(hidden, hiddenWall);
     }
 }
