@@ -18,6 +18,14 @@ idle), interest management and fog of war, deltas in patches, Redis Streams
 for fan-out, area leases across `world` instances, and services that control NPCs at different levels of intelligence through
 the same intents API.
 
+## 2026-12-23: hp keeps its share of a raised max hp
+- **What.** Raising `maxHp` (a level, toughness) raises `hp` in proportion; lowering it only caps `hp`. One rule for
+  every cause, those to come (potions, damage to max hp) included: `Growth.withMaxHp`.
+- **Why.** `hp` used to rise by as much as `maxHp`, so a nearly dead creature healed the whole gain, and a skill point
+  kept for `toughness` was an emergency heal. In proportion, it gains least when it is hurt most.
+- **Open.** The two halves aren't inverses: at 6 of 10, a max lowered to 5 and restored leaves 10 of 10. Nothing
+  lowers a max yet; an effect that does so for a time has to settle what its end does to `hp`.
+
 ## 2026-12-23: the descent, and a death that ends the game (#1508)
 - **What.** The `descent` profile: the user's character goes down generated levels, with its gear (#709), until it
   dies. The advance that kills a game's last character closes the game (`died`) with a `result`: how deep, how long,
@@ -79,8 +87,8 @@ and over moving the unthinking ones to microbe at once.
   its level and took the floor, so a level 3 fighter had level 2's hp half the time.
 - **Toughness.** A skill like the rest (discovered by losing hp and living, trained with points, a mob can have it
   from its species) whose factor `1 + ln(1 + toughness / 9)` multiplies max hp, retroactively: max hp is always the
-  untoughened hp (race's or species', plus each level's `hpPerLevel`) times the factor, and raising it raises hp by as
-  much (as DCSS's fighting raises max hp). The human chose this over scaling only later levels' hp. `Soft` moved
+  untoughened hp (race's or species', plus each level's `hpPerLevel`) times the factor (hp keeps its share of it since
+  2026-12-23). The human chose this over scaling only later levels' hp. `Soft` moved
   from `libs/combat` into world-model, the levelling rules being there.
 - **`hpPerLevel` is the race's.** The human chose race over class: hp growth is the body's, and the class's say over
   hp is its `toughness` aptitude (the fighter's 1.2), so the class sets aptitudes and nothing else.

@@ -11,8 +11,8 @@ import com.pessimisticit.scarcity.world.model.Progression;
  * {@code raise-skill}: {@code entity} spends {@code points} of its unspent {@code skillPoints} on the skill
  * {@code skill}, which it has discovered: the skill's level rises by {@code points} times its aptitude for the skill
  * ({@link Creature#aptitude}; 1.0 unless it is a creature with one) and the skill points fall by {@code points}
- * (docs/resources.md, "Skills"). Raising {@link Progression#TOUGHNESS} scales max hp to match, and hp by as much
- * ({@link Growth#toughened}). The only way a skill rises. {@code train} triggers it. Deterministic. Skipped,
+ * (docs/resources.md, "Skills"). Raising {@link Progression#TOUGHNESS} scales max hp to match, hp keeping its share
+ * of it ({@link Growth#toughened}). The only way a skill rises. {@code train} triggers it. Deterministic. Skipped,
  * changing nothing, when the entity is gone, has not discovered the skill, or has fewer than {@code points} unspent.
  */
 public final class RaiseSkill implements Effect<RaiseSkill.Params> {
