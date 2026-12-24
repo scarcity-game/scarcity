@@ -6,8 +6,10 @@ import com.pessimisticit.scarcity.controller.Hostiles;
 import com.pessimisticit.scarcity.pathfinding.Pathfinder;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Position;
+import com.pessimisticit.scarcity.world.model.rules.RayCast;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.DoubleStream;
 import org.springframework.stereotype.Component;
 
 /**
@@ -17,6 +19,10 @@ import org.springframework.stereotype.Component;
  */
 @Component
 public class Quarry {
+
+    /** Where round its target it may stand: turns from the straight way there, nearest first. */
+    private static final double[] TURNS = {0.0, Math.PI / 4, -Math.PI / 4, Math.PI / 2, -Math.PI / 2,
+        3 * Math.PI / 4, -3 * Math.PI / 4, Math.PI};
 
     private Situation situation;
     private Entity lastTarget;
@@ -41,7 +47,9 @@ public class Quarry {
     /**
      * The waypoints to where the brawler stands to strike the target ({@link #standAt}), round every
      * wall and other obstacle as they are this turn ({@link Pathfinder}); empty with no target, no
-     * speed or no way there.
+     * speed or no way there. With a wall in the way of its body between that point and the target, it goes
+     * to the first point round the target, {@link #TURNS} away, that has none. One search does: its body
+     * can pass from any such point to any other by way of the target, so there is a way to all or none.
      */
     public synchronized Optional<List<Position>> route(Situation turn) {
         Optional<Entity> target = target(turn);
@@ -72,6 +80,19 @@ public class Quarry {
         if (self.speed() == null || self.radius() == null) {
             return Optional.empty();
         }
-        return paths.path(Paths.Purpose.QUARRY, turn.areaView(), self.id(), standAt(self, target));
+        Position straight = standAt(self, target);
+        Position stand = DoubleStream.of(TURNS).mapToObj(angle -> turned(straight, target.position(), angle))
+                .filter(point -> RayCast.wallBetween(turn.areaView(), target, self.withPosition(point), self.radius())
+                        .isEmpty())
+                .findFirst().orElse(straight);
+        return paths.path(Paths.Purpose.QUARRY, turn.areaView(), self.id(), stand);
+    }
+
+    /** {@code point} turned by {@code angle} about {@code centre}. */
+    private static Position turned(Position point, Position centre, double angle) {
+        double dx = point.x() - centre.x();
+        double dy = point.y() - centre.y();
+        return new Position(centre.x() + dx * Math.cos(angle) - dy * Math.sin(angle),
+                centre.y() + dx * Math.sin(angle) + dy * Math.cos(angle));
     }
 }

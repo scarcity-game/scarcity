@@ -11,6 +11,7 @@ import com.pessimisticit.scarcity.world.model.Controller;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Faction;
 import com.pessimisticit.scarcity.world.model.Factions;
+import com.pessimisticit.scarcity.world.model.Materials;
 import com.pessimisticit.scarcity.world.model.Player;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Prototypes;
@@ -110,8 +111,27 @@ class ChoicesTest {
         Entity dog = dog(DOG, 1.2, 0.0);
         Position to = stepTo(only(situation(self, ARENA, dog)));
         Entity there = self.withPosition(to);
-        assertThat(Strike.inReach(there, dog)).isTrue();
+        assertThat(Strike.inReach(situation(there, ARENA, dog).areaView(), there, dog)).isTrue();
         assertThat(Strike.gap(there, dog)).isPositive();
+    }
+
+    @Test
+    void aQuarryInReachBehindAWallIsReachedRoundItAndThenStruck() {
+        // A wall 0.05 m thick between them, from y = -1 to y = 1; the gap across it is 0.13, within reach.
+        Entity wall = Materials.get("granite").wall(List.of(new Position(0.27, -1.0), new Position(0.32, -1.0),
+                new Position(0.32, 1.0), new Position(0.27, 1.0))).withId(FAR_DOG).withVersion(1);
+        Entity dog = dog(DOG, 0.6, 0.0);
+        Entity self = goblin(SELF, 0.0, 0.0);
+        Choice.Plan plan = only(situation(self, ARENA, dog, wall));
+        assertThat(plan.actionSpec().type()).isEqualTo("step");
+        int steps = 0;
+        while (plan.actionSpec().type().equals("step") && steps < 20) {
+            self = self.withPosition(stepTo(plan));
+            plan = only(situation(self, ARENA, dog, wall));
+            steps++;
+        }
+        assertThat(plan.actionSpec()).isEqualTo(Strike.specFor(DOG));
+        assertThat(self.position().x()).as("past the wall's far end or side").isGreaterThan(0.0);
     }
 
     @Test

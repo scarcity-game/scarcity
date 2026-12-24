@@ -18,6 +18,15 @@ idle), interest management and fog of war, deltas in patches, Redis Streams
 for fan-out, area leases across `world` instances, and services that control NPCs at different levels of intelligence through
 the same intents API.
 
+## 2026-12-23: a wall between two creatures stops a blow (#1505)
+- **What.** `strike` and `bash` need the line between the two centres clear of walls and other fixed obstacles
+  (`RayCast.wallBetween`), besides the reach edge to edge. Creatures on the line don't count, so a long weapon still
+  strikes past a friend.
+- **Why.** Reach is measured from the body's edge and took no notice of walls, so a creature could be struck through a
+  thin one. It matters more once a big creature may stand in a passage narrower than itself (#1505, next).
+- **The centres,** as a thrown item's line starts at the thrower's centre. So two creatures whose edges are in reach
+  round a corner, but whose centres have the corner between them, can't strike each other.
+
 ## 2026-12-23: hp keeps its share of a raised max hp
 - **What.** Raising `maxHp` (a level, toughness) raises `hp` in proportion; lowering it only caps `hp`. One rule for
   every cause, those to come (potions, damage to max hp) included: `Growth.withMaxHp`.

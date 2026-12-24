@@ -1,9 +1,11 @@
 package com.pessimisticit.scarcity.world.model.rules;
 
 import com.pessimisticit.scarcity.world.model.Entity;
+import com.pessimisticit.scarcity.world.model.Fixed;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Shape;
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * The line cast that {@code line-attack} and {@code step} share: from a
@@ -47,6 +49,22 @@ public final class RayCast {
                     + ") meets nothing: area " + view.areaId() + " isn't enclosed by walls (docs/resources.md, \"Walls\")");
         }
         return nearest;
+    }
+
+    /**
+     * The first wall by id, or other fixed obstacle (a pillar), that a disc of radius {@code clearance} meets going
+     * straight from {@code first}'s centre to {@code second}'s; empty when the way is open. Creatures don't count, nor
+     * do the two themselves.
+     */
+    public static Optional<String> wallBetween(AreaView view, Entity first, Entity second, double clearance) {
+        Position from = first.position();
+        double dx = second.position().x() - from.x();
+        double dy = second.position().y() - from.y();
+        return view.entities().entrySet().stream()
+                .filter(entry -> entry.getValue() instanceof Fixed fixed && !fixed.overlap() && fixed.shape() != null)
+                .filter(entry -> !entry.getKey().equals(first.id()) && !entry.getKey().equals(second.id()))
+                .filter(entry -> entry.getValue().shape().contact(from, dx, dy, clearance) < 1.0)
+                .map(Map.Entry::getKey).findFirst();
     }
 
     public static Position along(Position from, double dx, double dy, double t) {
