@@ -1,4 +1,10 @@
-import { exactNumber, exactQuantity, formatLevel, formatNumber, formatQuantity } from '../format/units.ts';
+import {
+  exactNumber,
+  exactQuantity,
+  formatLevel,
+  formatNumber,
+  formatQuantity,
+} from '../format/units.ts';
 import type { GameResult } from './gameFacts.ts';
 
 /** "alice, human fighter, adventurer". */
