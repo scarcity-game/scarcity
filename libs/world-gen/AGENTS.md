@@ -22,7 +22,8 @@ Contract: `docs/areas.md` ("Shapes", "Walls", "Cells").
 - Generators see only `CellGraph`, so any generator runs on any tessellation.
 - Don't infer that a creature fits from cell size or `minEdge`: that holds for
   squares alone. `Navigation` tests a disc of the needed radius, and `Passages`
-  widens the way where it doesn't fit.
+  widens the way where it doesn't fit. A generator that digs step by step opens
+  what `Footing` says a step needs, and then has nothing to widen.
 - `Layout.walls` gives walls their own polygons, and is what `libs/world-seed`
   stores. `Layout.cellWalls` gives walls that name their cells.
 

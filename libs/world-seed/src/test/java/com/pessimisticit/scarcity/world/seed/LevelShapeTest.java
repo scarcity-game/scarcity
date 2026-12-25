@@ -61,11 +61,13 @@ class LevelShapeTest {
     private static void assertOpenness(Levels.Level level, SplittableRandom rng) {
         String type = (String) level.generator().get("type");
         Map<?, ?> params = (Map<?, ?>) level.generator().get("params");
-        Map<String, String> what = Map.of("cave", "fill", "maze", "loops", "rooms-and-corridors", "roomSides");
+        Map<String, String> what = Map.of("cave", "fill", "maze", "loops", "rooms-and-corridors", "roomSides",
+                "drunkards-walk", "share");
         Map<String, Range> ranges = Map.of(
                 "cave", new Range(LevelShape.FILL_MEAN, LevelShape.FILL_MIN, LevelShape.FILL_MAX),
                 "maze", new Range(LevelShape.LOOPS_MEAN, LevelShape.LOOPS_MIN, LevelShape.LOOPS_MAX),
-                "rooms-and-corridors", new Range(LevelShape.ROOMS_MEAN, LevelShape.ROOMS_MIN, LevelShape.ROOMS_MAX));
+                "rooms-and-corridors", new Range(LevelShape.ROOMS_MEAN, LevelShape.ROOMS_MIN, LevelShape.ROOMS_MAX),
+                "drunkards-walk", new Range(LevelShape.WALK_MEAN, LevelShape.WALK_MIN, LevelShape.WALK_MAX));
         Range range = ranges.get(type);
         double openness = Draws.truncatedGaussian(rng, range.mean(), LevelShape.OPENNESS_SD * range.mean(),
                 range.min(), range.max()).value();
@@ -184,25 +186,31 @@ class LevelShapeTest {
             }
         }
         assertThat(made).as("16 corners, each as a triangle, an octagon and a star, Voronoi at the fewest, middle and most rounds")
-                .isEqualTo((Levels.STRATEGIES.size() + 2) * 48);
+                .isEqualTo((Levels.STRATEGIES.size() + 2 * 2) * 48);
     }
 
-    private static final int VORONOI = Levels.STRATEGIES.indexOf("voronoi");
+    /** Whether strategy {@code way} is on a Voronoi tessellation, which draws its relaxation rounds. */
+    private static boolean voronoi(int way) {
+        return Levels.STRATEGIES.get(way).startsWith("voronoi");
+    }
 
     /** The relaxation rounds to try for strategy {@code way}: Voronoi's fewest, a middle and most, else none ({@code -1}). */
     private static List<Integer> roundsOf(int way) {
-        return way == VORONOI ? List.of(0, 2, Levels.RELAXATION_WEIGHTS.size() - 1) : List.of(-1);
+        return voronoi(way) ? List.of(0, 2, Levels.RELAXATION_WEIGHTS.size() - 1) : List.of(-1);
     }
 
     /** An openness draw's centre and truncation. */
     private record Range(double mean, double min, double max) {
     }
 
-    /** Strategy {@code way}'s openness: room sides for squares, loops for a maze, else the caves' fill. */
+    /** Strategy {@code way}'s openness: room sides for squares, loops for a maze, a drunkard's walk's share, else the caves' fill. */
     private static Range opennessOf(int way) {
         String name = Levels.STRATEGIES.get(way);
         if (name.equals("squares")) {
             return new Range(LevelShape.ROOMS_MEAN, LevelShape.ROOMS_MIN, LevelShape.ROOMS_MAX);
+        }
+        if (name.endsWith("-drunkards-walk")) {
+            return new Range(LevelShape.WALK_MEAN, LevelShape.WALK_MIN, LevelShape.WALK_MAX);
         }
         return name.endsWith("-maze") ? new Range(LevelShape.LOOPS_MEAN, LevelShape.LOOPS_MIN, LevelShape.LOOPS_MAX)
                 : new Range(LevelShape.FILL_MEAN, LevelShape.FILL_MIN, LevelShape.FILL_MAX);
@@ -229,7 +237,7 @@ class LevelShapeTest {
     private static Levels.Level level(int way, double widthAt, double heightAt, double sideTimes, double openness,
             double[] outlineAt, int rounds, long seed) {
         double mean = opennessOf(way).mean();
-        List<Double> uniforms = way == VORONOI
+        List<Double> uniforms = voronoi(way)
                 ? List.of(strategyPoint(way), 0.0, 0.0, outlineAt[0], categoricalPoint(Levels.RELAXATION_WEIGHTS, rounds),
                         outlineAt[1])
                 : List.of(strategyPoint(way), 0.0, 0.0, outlineAt[0], outlineAt[1]);

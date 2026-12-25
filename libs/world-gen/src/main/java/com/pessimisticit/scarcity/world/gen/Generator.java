@@ -4,7 +4,7 @@ import java.util.Map;
 
 /**
  * Chooses which cells of a {@link CellGraph} are open floor and where the stairs and spawns go
- * (#386): {@link RoomsAndCorridors} or {@link CaveGenerator}, on any {@link Tessellation}.
+ * (#386), on any {@link Tessellation}.
  */
 public interface Generator {
 

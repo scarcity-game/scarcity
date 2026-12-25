@@ -5,7 +5,7 @@ import java.util.List;
 
 /**
  * Where the stairs and spawns of a level of open cells go, for the generators whose open space is
- * not rooms ({@link CaveGenerator}, {@link MazeGenerator}). The stairs go on cells of the region a
+ * not rooms ({@link CaveGenerator}, {@link MazeGenerator}, {@link DrunkardsWalkGenerator}). The stairs go on cells of the region a
  * disc can reach whose centroid is more than {@link CaveGenerator#STAIRS_CLEAR} from every wall:
  * the up stairs on one drawn from those, the down stairs on the one farthest from it through open
  * cells. Spawns are the other open cells more than {@link CaveGenerator#SPAWN_CLEAR} from every
@@ -16,6 +16,7 @@ final class Placement {
 
     private final CellGraph graph;
     private final BitSet open;
+    private final BitSet region;
     private final double[] clearance;
     private final List<Integer> clear;
 
@@ -23,6 +24,7 @@ final class Placement {
     Placement(CellGraph graph, BitSet open, BitSet region) {
         this.graph = graph;
         this.open = open;
+        this.region = region;
         this.clearance = Clearance.of(graph, open);
         this.clear = region.stream().filter(cell -> clearance[cell] > CaveGenerator.STAIRS_CLEAR).boxed().toList();
     }
@@ -37,19 +39,28 @@ final class Placement {
         int up = clear.get(chance.index(clear.size()));
         int[] steps = WorldGen.steps(graph, open, up);
         int down = clear.stream().reduce(up, (best, cell) -> steps[cell] > steps[best] ? cell : best);
+        return new Plan(open, up, down, spawns(open, up, down));
+    }
+
+    /** The plan with its stairs on the cells {@code up} and {@code down}, and spawns only where the disc can reach. */
+    Plan between(int up, int down) {
+        return new Plan(open, up, down, spawns(region, up, down));
+    }
+
+    private List<Integer> spawns(BitSet among, int up, int down) {
         // The stairs' own cells are 0 from themselves, so not far from them.
-        List<Integer> spawns = open.stream().filter(cell -> clearance[cell] > CaveGenerator.SPAWN_CLEAR
+        List<Integer> spawns = among.stream().filter(cell -> clearance[cell] > CaveGenerator.SPAWN_CLEAR
                 && far(cell, up) && far(cell, down)).boxed().toList();
-        return new Plan(open, up, down, spawns.isEmpty() ? nearSpawns(up, down) : spawns);
+        return spawns.isEmpty() ? nearSpawns(among, up, down) : spawns;
     }
 
     /**
      * The spawns of a small level whose every clear cell is near the stairs: the clear cells but the stairs' own,
-     * or failing those any open cell but theirs. They draw nothing, so a level with spawns far from the stairs
+     * or failing those any cell of {@code among} but theirs. They draw nothing, so a level with spawns far from the stairs
      * is made as before.
      */
-    private List<Integer> nearSpawns(int up, int down) {
-        List<Integer> others = open.stream().filter(cell -> cell != up && cell != down).boxed().toList();
+    private List<Integer> nearSpawns(BitSet among, int up, int down) {
+        List<Integer> others = among.stream().filter(cell -> cell != up && cell != down).boxed().toList();
         List<Integer> clearOthers = others.stream().filter(cell -> clearance[cell] > CaveGenerator.SPAWN_CLEAR).toList();
         return clearOthers.isEmpty() ? others : clearOthers;
     }
