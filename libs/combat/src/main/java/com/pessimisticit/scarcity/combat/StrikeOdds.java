@@ -53,9 +53,10 @@ public record StrikeOdds(Hit hit, Wound damage, double duration) {
             throw new InvalidAction("striker: " + striker + " has no attributes to strike with");
         }
         Entity struck = target(target, areaView);
-        WeaponStats weapon = new Arms(source).weapon();
+        Arms arms = new Arms(source);
+        WeaponStats weapon = arms.weapon();
         MeleeAttack.Blow blow = MeleeAttack.Blow.of(areaView, striker, target, weapon);
-        return new StrikeOdds(Hit.around(blow.hitMean()), Wound.of(blow, weapon, struck), Strike.seconds(source));
+        return new StrikeOdds(Hit.around(blow.hitMean()), Wound.of(blow, weapon, struck), arms.seconds());
     }
 
     /**

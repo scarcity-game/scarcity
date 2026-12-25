@@ -61,7 +61,7 @@ class PlayerTest {
 
             @Override
             public Plan plan(Situation situation) {
-                return ClearStep.anyHeading(situation, rng, 1.0);
+                return situation.anyClearStep(rng, 1.0);
             }
         };
         Choice wait = new Choice() {
@@ -79,7 +79,8 @@ class PlayerTest {
         TestClock clock = new TestClock();
         World world = new World(RestClient.builder(), props, new ServiceToken(RestClient.builder(), props, clock));
         Chooser chooser = new Chooser(List.of(scurry, wait), Map.of("step", 3.0, "wait", 1.0), rng);
-        return new Player(world, chooser, props, clock, new SimpleMeterRegistry(), turnGate);
+        return new Player(world, chooser, props,
+                new OutcomeCounters(props.principal(), new SimpleMeterRegistry(), clock), turnGate);
     }
 
     /** Puts {@code entity} in the stub's area as {@code id} (its JSON without the keys the stub adds). */

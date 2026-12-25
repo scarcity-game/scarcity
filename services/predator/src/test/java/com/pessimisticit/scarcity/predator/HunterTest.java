@@ -12,10 +12,11 @@ import static com.pessimisticit.scarcity.predator.Den.turn;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 
+import com.pessimisticit.scarcity.combat.Arms;
+import com.pessimisticit.scarcity.combat.Reach;
 import com.pessimisticit.scarcity.combat.Strike;
 import com.pessimisticit.scarcity.controller.Choice.Plan;
 import com.pessimisticit.scarcity.controller.Choice.Situation;
-import com.pessimisticit.scarcity.controller.ClearStep;
 import com.pessimisticit.scarcity.world.model.Compass;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Heard;
@@ -68,7 +69,7 @@ class HunterTest {
         // At the end of the wall across the room (its corner is at 4, 7): the line between them cuts the corner.
         Entity bear = beast("cave-bear", SELF, new Position(3.35, 6.4), 1.0);
         Entity hero = hero(new Position(4.35, 7.3));
-        assertThat(Strike.gap(bear, hero)).isLessThanOrEqualTo(Strike.reach(bear));
+        assertThat(new Reach(bear, hero).gap()).isLessThanOrEqualTo(new Arms(bear).reach());
         Situation turn = turn(bear, 1.0, ALARMED, hero);
         assertThat(turn.areaView().entities()).as("it sees the hero's side").containsKey(HERO);
         assertThat(type(hunter(1).plan(turn))).isNotEqualTo("strike");
@@ -271,7 +272,7 @@ class HunterTest {
         Situation turn = turn(atTheWall, 2.0, memory);
         Position along = to(hunter(1).plan(turn));
         assertThat(atTheWall.position().compassTo(along)).isEqualTo(Compass.NORTH);
-        assertThat(ClearStep.clear(turn.areaView(), atTheWall, along)).isTrue();
+        assertThat(turn.clearStep(along)).isTrue();
     }
 
     @Test

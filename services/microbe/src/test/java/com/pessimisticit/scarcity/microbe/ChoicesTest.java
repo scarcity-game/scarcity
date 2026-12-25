@@ -3,10 +3,10 @@ package com.pessimisticit.scarcity.microbe;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.data.Offset.offset;
 
+import com.pessimisticit.scarcity.combat.Arms;
 import com.pessimisticit.scarcity.combat.Strike;
 import com.pessimisticit.scarcity.controller.Choice.Plan;
 import com.pessimisticit.scarcity.controller.Choice.Situation;
-import com.pessimisticit.scarcity.controller.ClearStep;
 import com.pessimisticit.scarcity.controller.TurnFrame;
 import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.Entity;
@@ -91,7 +91,7 @@ class ChoicesTest {
     @ValueSource(strings = {"green-slime", "zombie", "toadstool", "giant-centipede", "fire-ant", "giant-wasp"})
     void preyInReachIsStruckAndNothingElseIsFeasible(String prototype) {
         Entity self = creature(prototype, SELF, 0.0, 0.0);
-        double near = self.radius() + 0.3 + Strike.reach(self) / 2;
+        double near = self.radius() + 0.3 + new Arms(self).reach() / 2;
         Situation situation = situation(self, Map.of(HERO, hero(near, 0.0)));
         assertThat(new StrikeChoice().plan(situation).actionSpec()).isEqualTo(Strike.specFor(HERO));
         assertThat(step(1).plan(situation).feasible()).isFalse();
@@ -103,7 +103,7 @@ class ChoicesTest {
     void preyInReachBehindAWallIsNotStruckAndItWanders(String prototype) {
         Entity self = creature(prototype, SELF, 0.0, 0.0);
         double edge = self.radius() + 0.01;
-        double near = self.radius() + 0.3 + Strike.reach(self) / 4;
+        double near = self.radius() + 0.3 + new Arms(self).reach() / 4;
         Situation situation = situation(self, Map.of(HERO, hero(near, 0.0),
                 WALL, wall(WALL, edge, -2.0, edge + 0.01, 2.0)));
         assertThat(new StrikeChoice().plan(situation).feasible()).isFalse();
@@ -118,7 +118,7 @@ class ChoicesTest {
     void oneThatDriftsReachesItsPreyAndStopsInReach(String prototype) {
         for (long seed = 0; seed < 20; seed++) {
             Entity self = creature(prototype, SELF, 0.0, 0.0);
-            double reached = self.radius() + 0.3 + Strike.reach(self);
+            double reached = self.radius() + 0.3 + new Arms(self).reach();
             assertThat(distanceAfterSteps(prototype, seed)).as("seed " + seed).isLessThanOrEqualTo(reached);
         }
     }
@@ -153,7 +153,7 @@ class ChoicesTest {
         for (long seed = 0; seed < 50; seed++) {
             Plan plan = step(seed).plan(situation);
             assertThat(plan.feasible()).as("seed " + seed).isTrue();
-            assertThat(ClearStep.clear(situation.areaView(), situation.entity(), to(plan))).isTrue();
+            assertThat(situation.clearStep(to(plan))).isTrue();
         }
     }
 
@@ -192,7 +192,7 @@ class ChoicesTest {
             Plan plan = choice.plan(situation);
             if (plan.feasible()) {
                 feasible++;
-                assertThat(ClearStep.clear(situation.areaView(), mouse, to(plan))).isTrue();
+                assertThat(situation.clearStep(to(plan))).isTrue();
             }
         }
         assertThat(feasible / (double) iterations).as("turns with a clear step").isGreaterThan(0.99);

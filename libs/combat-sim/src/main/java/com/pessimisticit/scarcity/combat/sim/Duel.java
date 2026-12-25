@@ -1,5 +1,6 @@
 package com.pessimisticit.scarcity.combat.sim;
 
+import com.pessimisticit.scarcity.combat.Arms;
 import com.pessimisticit.scarcity.combat.Combat;
 import com.pessimisticit.scarcity.combat.Damage;
 import com.pessimisticit.scarcity.combat.MeleeAttack;
@@ -57,7 +58,7 @@ record Duel(Matchup matchup) {
         String rightId = foe(leftId);
         Combatant.Made left = matchup.left().make(leftId, FIRST_LEFT_ITEM, CONTROLLER, rng);
         Combatant.Made right = matchup.right().make(rightId, FIRST_RIGHT_ITEM, CONTROLLER, rng);
-        double reach = Math.min(Strike.reach(left.entity()), Strike.reach(right.entity()));
+        double reach = Math.min(new Arms(left.entity()).reach(), new Arms(right.entity()).reach());
         double apart = left.entity().radius() + right.entity().radius() + reach / 2;
         Entity leftEntity = left.entity().withPosition(new Position(0.0, 0.0));
         Entity rightEntity = right.entity().withPosition(new Position(apart, 0.0));

@@ -21,5 +21,5 @@ instance between a service's choices, or they draw and search again.
 - **Every answer to a turn with a foe in sight carries `Alarm.after`'s mind**, or the
   hunter yells again.
 - **A path to a point inside a wall ends in the wall**, so a step toward a point that
-  is only a direction has to be clear (`ClearStep.clear`).
+  is only a direction has to be clear (`Situation.clearStep`).
 - **A reason never says what a mob heard:** it goes into the area log.

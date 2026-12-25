@@ -1,6 +1,6 @@
 package com.pessimisticit.scarcity.hunting;
 
-import com.pessimisticit.scarcity.combat.Strike;
+import com.pessimisticit.scarcity.combat.Arms;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
@@ -29,7 +29,7 @@ record Stand(Entity self, Entity target) {
     Position point(double turn) {
         Position from = target.position();
         Position to = self.position();
-        double stand = self.radius() + target.radius() + Strike.reach(self) / 2;
+        double stand = self.radius() + target.radius() + new Arms(self).reach() / 2;
         double angle = turn + (from.equals(to) ? 0.0 : Math.atan2(to.y() - from.y(), to.x() - from.x()));
         return new Position(from.x() + stand * Math.cos(angle), from.y() + stand * Math.sin(angle));
     }

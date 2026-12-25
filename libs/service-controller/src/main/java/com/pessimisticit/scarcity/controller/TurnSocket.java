@@ -231,15 +231,15 @@ public class TurnSocket implements SmartLifecycle {
             if (!live(this)) {
                 return;
             }
-            switch (frame.path("type").asText()) {
-                case "ready" -> socket.sendText(subscribeFrame(), true);
-                case "subscribed" -> {
+            switch (Frames.Type.of(frame)) {
+                case READY -> socket.sendText(subscribeFrame(), true);
+                case SUBSCRIBED -> {
                     if (Frames.subscribedTo(frame, controllerProperties.area())) {
                         subscribed();
                     }
                 }
-                case "turn" -> Frames.turn(frame, controllerProperties.area()).ifPresent(turns::offer);
-                case "error" -> failed(socket, frame.path("message").asText());
+                case TURN -> Frames.turn(frame, controllerProperties.area()).ifPresent(turns::offer);
+                case ERROR -> failed(socket, frame.path("message").asText());
                 default -> {
                     // checksum, changes, reload, pong: the controller reads state from world when its turn comes.
                 }

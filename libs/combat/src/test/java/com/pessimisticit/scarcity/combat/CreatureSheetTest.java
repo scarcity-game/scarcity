@@ -186,7 +186,7 @@ class CreatureSheetTest {
         assertThat(strike.blow().damageTypes()).isEqualTo(drawn.damageTypes());
         assertThat(fact(strike, "loudness"))
                 .as("a hit").isEqualTo(loudness(ctx.triggered));
-        assertThat(fact(strike, "reach")).isEqualTo(Strike.reach(ctx.peek(SELF)));
+        assertThat(fact(strike, "reach")).isEqualTo(new Arms(ctx.peek(SELF)).reach());
         assertThat(fact(strike, "duration")).isEqualTo(new Strike(null).duration(new Strike.Params(OTHER), ctx.peek(SELF)));
     }
 

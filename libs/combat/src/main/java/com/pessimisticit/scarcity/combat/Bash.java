@@ -133,7 +133,7 @@ public final class Bash implements Action<Bash.Params> {
         if (target.radius() == null) {
             throw new InvalidAction("target: " + params.target() + " has no radius; only a circle can be bashed");
         }
-        Strike.checkReach(self.areaView(), basher, target, REACH);
+        new Reach(basher, target).check(self.areaView(), REACH);
     }
 
     @Override
