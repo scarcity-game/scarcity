@@ -1,7 +1,7 @@
 # AGENTS.md: services/world
 
 The game service: HTTP, security and wiring over the world libs. It serves the
-resource, log, intents, odds, sheet, way and games APIs and calls the intelligence services.
+resource, log, intents, odds, sheet, way, games and scores APIs and calls the intelligence services.
 The game's rules live in the libs, so read the `AGENTS.md` of the one you need:
 [`world-model`](../../libs/world-model/AGENTS.md),
 [`world-engine`](../../libs/world-engine/AGENTS.md),
@@ -10,7 +10,7 @@ The game's rules live in the libs, so read the `AGENTS.md` of the one you need:
 [`resource-model`](../../libs/resource-model/AGENTS.md).
 
 Contracts: [`docs/resources.md`](../../docs/resources.md) (resource API),
-[`docs/games.md`](../../docs/games.md) (new games, abandon, status),
+[`docs/games.md`](../../docs/games.md) (new games, abandon, status, high scores),
 [`docs/actions.md`](../../docs/actions.md) (intents, odds, sheet, ways, intelligence services),
 [`docs/log.md`](../../docs/log.md) (log API).
 
@@ -55,6 +55,9 @@ Contracts: [`docs/resources.md`](../../docs/resources.md) (resource API),
   held; `ifVersion` turns a lost race into a stale turn.
 - When a dispatched answer is refused as invalid (422), or the service or world
   fails, the turn is retried with backoff, forever. Every other rejection drops it.
+- A stuck turn (`docs/actions.md`) is logged as an error once, when it becomes stuck;
+  after that only every 10th attempt logs a warning, as for a service that is down.
+  Its reason and params stay in the log and traces: never in an answer to a client.
 
 ## Two replicas
 Safe because an area's advances run under its log head's row lock, outbox rows are

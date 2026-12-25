@@ -4,7 +4,8 @@ import type { ListedResource, Resource } from './cache.ts';
 /** `authRequest` from useAuth(). */
 export type Request = <T>(path: string, options?: Omit<RequestOptions, 'token'>) => Promise<T>;
 
-interface Page<T> {
+/** One page of a list (`docs/resources.md`, "Pages"): `page` is from 0, `total` counts all of them. */
+export interface Page<T> {
   items: T[];
   page: number;
   size: number;

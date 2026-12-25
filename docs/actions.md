@@ -292,7 +292,19 @@ the context it needs, and the response carries the chosen action.
   timeout. A failed call, an answer that isn't an intent, or one refused with
   `422` is retried with backoff and jitter, without a cap
   (`world.intelligence.*`). `world` never skips the turn or picks for the
-  service. While a service is down, the areas waiting for it pause.
+  service. While a service is down, the areas waiting for it pause. A bug that
+  has every answer refused freezes its area too, on purpose: if the game went
+  on without the mob, the player would profit from our bug.
+- **A stuck turn** is one whose answers were refused `stuck-after` times in a
+  row for the same reason, whatever the numbers in it. A service that fails
+  doesn't make a turn stuck. `world` reports it once, with the action and the
+  reason: an error in the log, the span of that dispatch marked as an error,
+  and the counter `world.turns.stuck`.
+- **The player is told** that they found a bug. A client that waits for others'
+  turns asks `GET /api/world/games/<game id>/stuck-turn`: `{"stuck": true,
+  "entity": "entity:…"}` while a stuck turn holds up the area that a user's
+  character is in or on its way to, else `{"stuck": false}`. `entity` is absent
+  when the character doesn't see it. The answer never says what was refused.
 
 ### Line of sight
 `self` perceives an entity it sees or feels (`Sight`, `libs/world-model`):

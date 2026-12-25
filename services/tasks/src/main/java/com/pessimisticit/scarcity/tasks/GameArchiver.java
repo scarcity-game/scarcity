@@ -86,7 +86,7 @@ class GameArchiver implements Task {
         if (game.get().statusAt().plus(grace).isAfter(now)) {
             return false;
         }
-        gameRecords.update(game.get().archived(now));
+        gameRecords.update(game.get().archived());
         LOG.info("{}: archived, closed {} ({}), {}", gameId, game.get().statusAt(), game.get().closedBecause(),
                 played ? "played" : "unplayed");
         return true;

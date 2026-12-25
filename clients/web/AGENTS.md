@@ -24,6 +24,10 @@ be its own module under `clients/`.
   `/otlp` belong to the Gateway; here they are 404.
 - nginx does not inherit `add_header` into a location that sets its own: **a
   location that sets a header must include `security-headers.conf` again**.
+- An open tab learns of a deploy by reading `/index.html` and comparing the entry
+  file it names with its own (`src/build/newBuild.ts`). So that file must name the
+  live build and never be cached. The client only says so: **it never reloads by
+  itself**, which could interrupt a turn.
 - The image builds from the **repo root**, because the bundle includes
   `content/sprites`; `.dockerignore` is the root one. The context has no
   `.git`, so CI passes `GIT_SHA` as a build arg.
@@ -76,7 +80,7 @@ Versions are pinned exactly; jsdom stays on 29.x and TypeScript on 5.x
 | `SCARCITY_TRACING`         | build, dev, Docker arg | `on`, `off` or `console` (spans to the browser console). Default `on` for a build, `off` for dev and tests. `off` leaves the OTel chunk out. Any other value fails the build. |
 | `SCARCITY_OTLP_URL`        | build, dev             | Where spans are POSTed. Default `/otlp/v1/traces`.                                                                                                                            |
 | `SCARCITY_OTLP_TARGET`     | dev                    | Proxies `/otlp/x` to `/x` on a local collector. Unset: no proxy.                                                                                                              |
-| `GIT_SHA`                  | build, Docker arg      | `service.version` on spans, and part of every built file's name. Default: the local short sha, else `unknown`.                                                                |
+| `GIT_SHA`                  | build, Docker arg      | The version the header shows, `service.version` on spans, and part of every built file's name. Default: the local short sha, else `unknown`.                                  |
 
 ## Games and the live area
 

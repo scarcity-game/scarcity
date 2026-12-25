@@ -1,18 +1,25 @@
 import { startTransition } from 'react';
 import { Link, Outlet, useNavigate } from 'react-router';
 import { useAuth } from '../auth/AuthProvider.tsx';
+import { NewBuildNotice, RunningVersion } from '../build/NewBuildNotice.tsx';
 import { PreferencesLink } from '../prefs/PreferencesPage.tsx';
 
-// App shell: a header with the brand, the preferences and the session controls, and a <main>
-// that each route renders into.
+// App shell: a header with the brand, the running version, the preferences and the session
+// controls, and a <main> that each route renders into. The notice of a new version is in the
+// header, where it covers nothing and moves nothing.
 export function Layout() {
   return (
     <>
       <header className="app-header">
-        <Link to="/" className="brand">
-          Scarcity
-        </Link>
         <div className="header-controls">
+          <Link to="/" className="brand">
+            Scarcity
+          </Link>
+          <RunningVersion />
+        </div>
+        <NewBuildNotice />
+        <div className="header-controls">
+          <ScoresLink />
           <PreferencesLink />
           <SessionControls />
         </div>
@@ -22,6 +29,12 @@ export function Layout() {
       </main>
     </>
   );
+}
+
+function ScoresLink() {
+  const { status } = useAuth();
+  if (status !== 'authenticated') return null;
+  return <Link to="/scores">High scores</Link>;
 }
 
 function LogoutButton() {

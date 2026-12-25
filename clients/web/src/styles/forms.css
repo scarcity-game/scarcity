@@ -43,6 +43,15 @@
   border: 1px solid currentColor;
 }
 
+/* A bug stopped the game (the area view, under the map; the game's page). */
+.stuck-turn {
+  flex: none;
+  margin: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border: 2px solid #c62828;
+  border-radius: 0.25rem;
+}
+
 .auth-form button {
   align-self: flex-start;
   font: inherit;
@@ -83,6 +92,10 @@
 
 .game-result dd {
   margin: 0;
+}
+
+.game-result p {
+  margin: 0.5rem 0 0;
 }
 
 .new-game-form input[type='number'] {

@@ -27,6 +27,7 @@ import org.springframework.validation.annotation.Validated;
  * @param poll how often due turns (retries, other pods' commits) are looked for
  * @param backoff the first retry's delay; each later one doubles, with jitter
  * @param backoffMax the longest retry delay
+ * @param stuckAfter how many refusals in a row for one reason make a turn stuck: reported as a bug, still retried
  * @param advanceBudget how long one advance may go on deciding turns inside it before it commits, and
  *     the dispatcher takes the next turn from the outbox
  */
@@ -42,6 +43,7 @@ public record IntelligenceProperties(
         @NotNull @DurationMin(millis = 1) Duration poll,
         @NotNull @DurationMin(millis = 1) Duration backoff,
         @NotNull @DurationMin(millis = 1) Duration backoffMax,
+        @Min(2) int stuckAfter,
         @NotNull @DurationMin(millis = 1) Duration advanceBudget) {
 
     /**

@@ -1,6 +1,7 @@
 package com.pessimisticit.scarcity.world.intelligence;
 
 import com.pessimisticit.scarcity.world.db.TurnOutbox;
+import com.pessimisticit.scarcity.world.model.WorldJson;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.MeterRegistry;
@@ -27,7 +28,8 @@ import org.springframework.context.SmartLifecycle;
  * Dispatches the turn outbox to intelligence services (docs/actions.md, "Intelligence services";
  * #373): claims due turns whenever an advance writes one ({@link #wake}) and every {@code poll},
  * runs each on one of {@code workers} threads, and retries a failed one with exponential backoff and
- * jitter, forever. Does nothing when no service is registered.
+ * jitter, forever. A turn refused {@code stuckAfter} times in a row for one reason is a bug: it is reported once
+ * (#1615), and retried all the same. Does nothing when no service is registered.
  */
 class TurnDispatcher implements SmartLifecycle {
 
@@ -66,6 +68,8 @@ class TurnDispatcher implements SmartLifecycle {
             Gauge.builder("world.turns.oldest", waiting, waitingRef -> oldestSeconds(waitingRef.get(), principal))
                     .description("seconds the oldest turn owed to an intelligence service has waited")
                     .baseUnit("seconds").tag("principal", principal).register(meters);
+            // Registered at 0, so that the first stuck turn is an increase.
+            stuck(principal);
         }
     }
 
@@ -137,16 +141,16 @@ class TurnDispatcher implements SmartLifecycle {
 
     private void dispatch(TurnOutbox.Due due) {
         Span span = tracer.nextSpan().name("world.turn.dispatch").tag("scarcity.principal", due.principal())
-                .tag("scarcity.entity", due.entity()).tag("scarcity.attempt", String.valueOf(due.attempts() + 1))
+                .tag("scarcity.area", due.areaId()).tag("scarcity.entity", due.entity()).tag("scarcity.attempt", String.valueOf(due.attempts() + 1))
                 .start();
         try (Tracer.SpanInScope ignored = tracer.withSpan(span)) {
-            TurnDispatch.Outcome outcome = turnDispatch.run(due);
-            span.tag("scarcity.outcome", outcome.tag());
-            count(due, outcome.tag());
-            if (outcome == TurnDispatch.Outcome.INVALID) {
-                failed(due, "the answer was rejected as invalid");
-            } else {
+            TurnDispatch.Result result = turnDispatch.run(due);
+            span.tag("scarcity.outcome", result.outcome().tag());
+            count(due, result.outcome().tag());
+            if (result.refusal() == null) {
                 turnOutbox.finish(due);
+            } else {
+                refused(due, result.refusal(), span);
             }
         } catch (RuntimeException e) {
             span.error(e);
@@ -160,17 +164,58 @@ class TurnDispatcher implements SmartLifecycle {
     }
 
     private void failed(TurnOutbox.Due due, String error) {
+        Duration delay = retryIn(due, error);
+        try {
+            turnOutbox.retry(due, error, delay);
+        } catch (RuntimeException e) {
+            unrecorded(due, e);
+        }
+    }
+
+    /** The service answered, and world refused the answer: retried, and reported when it is the one that makes the turn stuck. */
+    private void refused(TurnOutbox.Due due, TurnDispatch.Refusal refusal, Span span) {
+        String reason = refusal.rejection().getMessage();
+        String action = WorldJson.toJson(refusal.actionSpec());
+        span.tag("scarcity.action", action).tag("scarcity.reason", reason);
+        Duration delay = retryIn(due, reason);
+        try {
+            int times = turnOutbox.refused(due, reason, delay);
+            span.tag("scarcity.refusals", times);
+            if (times == intelligenceProperties.stuckAfter()) {
+                span.error(refusal.rejection());
+                stuck(due.principal()).increment();
+                logStuck(due, action, reason, times);
+            }
+        } catch (RuntimeException e) {
+            unrecorded(due, e);
+        }
+    }
+
+    private static void logStuck(TurnOutbox.Due due, String action, String reason, int times) {
+        LOG.atError()
+                .addKeyValue("scarcity.area", due.areaId())
+                .addKeyValue("scarcity.entity", due.entity())
+                .addKeyValue("scarcity.principal", due.principal())
+                .addKeyValue("scarcity.action", action)
+                .addKeyValue("scarcity.reason", reason)
+                .addKeyValue("scarcity.refusals", times)
+                .log("{}'s turn of {} in {} is stuck, and its area with it: {} refused {} times in a row: {}",
+                        due.principal(), due.entity(), due.areaId(), action, times, reason);
+    }
+
+    /** When to retry a turn that failed for {@code error}, logged for the first failure and every {@link #WARN_EVERY}. */
+    private Duration retryIn(TurnOutbox.Due due, String error) {
         Duration delay = delay(due.attempts());
         if (due.attempts() % WARN_EVERY == 0) {
             LOG.warn("{}'s turn of {} in {} failed (attempt {}), retrying in {}: {}", due.principal(), due.entity(),
                     due.areaId(), due.attempts() + 1, delay, error);
         }
-        try {
-            turnOutbox.retry(due, error, delay);
-        } catch (RuntimeException e) {
-            // The lease runs out and the turn is claimed again.
-            LOG.warn("couldn't record the failed turn of {}: {}", due.entity(), e.toString());
-        }
+        return delay;
+    }
+
+    /** The lease runs out and the turn is claimed again. */
+    private static void unrecorded(TurnOutbox.Due due, RuntimeException exception) {
+        LOG.warn("couldn't record the failed turn of {}: {}", due.entity(), exception.toString());
     }
 
     /** {@code backoff} doubled per earlier attempt, at most {@code backoff-max}, times a jitter in [0.5, 1). */
@@ -185,6 +230,12 @@ class TurnDispatcher implements SmartLifecycle {
     private void count(TurnOutbox.Due due, String outcome) {
         Counter.builder("world.turns.dispatched").description("turns dispatched to intelligence services")
                 .tag("principal", due.principal()).tag("outcome", outcome).register(meters).increment();
+    }
+
+    private Counter stuck(String principal) {
+        return Counter.builder("world.turns.stuck")
+                .description("turns whose answers were refused again and again for one reason: a bug")
+                .tag("principal", principal).register(meters);
     }
 
     private static double turns(Map<String, TurnOutbox.Waiting> waitingMap, String principal) {

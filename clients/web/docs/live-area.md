@@ -43,6 +43,13 @@ The checksum's test reads the server's vectors in `libs/resource-model`.
 - Known limit: a rejected upgrade (HTTP 401) looks like a plain drop and is
   retried forever.
 
+## A stuck turn
+
+While the user waits for others' turns and nothing has changed for 3 s, the client asks
+`world` whether a bug holds the turn up (`docs/actions.md`, "A stuck turn"), and again every
+5 s. Only that answer shows "You found a bug", never the time that has passed: a slow or
+down service looks the same from here. A creature that isn't in sight isn't named.
+
 ## Landing and following
 
 - `GameView` goes to the area of the game's player, else its npc, when the game has

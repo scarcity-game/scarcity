@@ -340,6 +340,10 @@ describe('when my character goes', () => {
     expect(result).toHaveTextContent('Killed bygoblin');
     expect(result).toHaveTextContent('Deepest floor3');
     expect(result).toHaveTextContent('Kills7');
+    expect(within(result).getByRole('link', { name: 'High scores' })).toHaveAttribute(
+      'href',
+      '/scores',
+    );
     expect(screen.queryByRole('region', { name: 'Your entity' })).toBeNull();
   });
 

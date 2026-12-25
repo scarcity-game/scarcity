@@ -924,6 +924,7 @@ export const deadGame = {
     children: [DESCENT],
     name: 'Descent',
     status: 'closed',
+    statusAt: '2026-12-24T18:00:00.123Z',
     closedBecause: 'died',
   },
   owner: { sub: USER.id, username: USER.username },
@@ -940,6 +941,57 @@ export const deadGame = {
     ...{ killedBy: { prototype: 'goblin', name: 'goblin' }, time: 3725 },
   },
 };
+/** The same once archived. */
+export const ARCHIVED_GAME = 'game:00000000-0000-4000-8000-000000000009';
+export const archivedGame = {
+  ...deadGame,
+  id: ARCHIVED_GAME,
+  version: 11,
+  children: [],
+  status: 'archived',
+};
+
+const HEROES = [
+  'alice',
+  'Brak',
+  'Mossbeard the Unlikely',
+  'Ysolde',
+  'Tam',
+  "K'rrg",
+  'Old Nan',
+  'Wick',
+];
+const KILLERS = ['goblin', 'giant', 'jackal', 'kobold', undefined];
+/** Two pages of scores, already in order; every fourth is the user's own. */
+export const scores = Array.from({ length: 73 }, (_, i) => {
+  const killer = KILLERS[i % KILLERS.length];
+  return {
+    game: `game:00000000-0000-4000-8000-${String(1000 + i).padStart(12, '0')}`,
+    owner:
+      i % 4 === 2
+        ? deadGame.owner
+        : {
+            sub: `other-${i % 3}`,
+            username: ['bob', 'carol', 'dungeoneer-with-a-long-name'][i % 3],
+          },
+    result: {
+      ...{
+        character: HEROES[i % HEROES.length],
+        race: 'human',
+        characterClass: 'fighter',
+        background: 'adventurer',
+      },
+      ...{
+        depth: Math.floor((73 - i) / 9),
+        level: 1 + (73 - i) * 0.087654321,
+        kills: 80 - i,
+        time: 420.123 + (73 - i) * 151.7,
+      },
+      ...(killer === undefined ? {} : { killedBy: { prototype: killer, name: killer } }),
+    },
+    diedAt: new Date(Date.UTC(2026, 11, 24, 18) - i * 7_654_321).toISOString(),
+  };
+});
 
 // A graveyard (#544): the remains of each creature with a body at each stage (docs/creatures.md, "Corpses"),
 // a row per creature (fresh, rotten, bones, then more fresh ones for other poses and turns), and a goblin

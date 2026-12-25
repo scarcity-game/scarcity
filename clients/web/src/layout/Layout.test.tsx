@@ -1,5 +1,6 @@
 import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import { ALICE, json, mockApi, storeTestSession } from '../test/mockApi.ts';
 import { renderAt } from '../test/renderAt.tsx';
 
 describe('layout shell', () => {
@@ -23,6 +24,18 @@ describe('layout shell', () => {
       '/register',
     );
     expect(within(nav).queryByRole('button', { name: 'Log out' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'High scores' })).toBeNull();
+  });
+
+  it('links to the high scores from every page when logged in', async () => {
+    storeTestSession();
+    mockApi({ 'GET /api/auth/me': () => json(200, ALICE) });
+    renderAt('/');
+    const header = within(screen.getByRole('banner'));
+    expect(await header.findByRole('link', { name: 'High scores' })).toHaveAttribute(
+      'href',
+      '/scores',
+    );
   });
 
   it('renders a not-found view inside the shell for unknown routes', () => {

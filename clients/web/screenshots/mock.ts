@@ -8,6 +8,9 @@ import {
   DESCENT_PLAYER,
   DEAD_GAME,
   deadGame,
+  ARCHIVED_GAME,
+  archivedGame,
+  scores,
   DESCENT,
   descent,
   descentLog,
@@ -171,6 +174,7 @@ function soloReply(id: string): Reply | null {
   if (id === game.id) return ok(game);
   if (id === SOLO_GAME) return ok(soloGame);
   if (id === DEAD_GAME) return ok(deadGame);
+  if (id === ARCHIVED_GAME) return ok(archivedGame);
   return id === `${SOLO_GAME}/children` ? listedPage([area]) : null;
 }
 
@@ -289,6 +293,11 @@ const SHEETS = new Map<string, unknown>([
   [arenaYoursEntities[0]!.id, wholeSheet],
 ]);
 
+/** What the server says of a stuck turn: a scene sets it. */
+export const stuckTurn: { reply: { stuck: boolean; entity?: string } } = {
+  reply: { stuck: false },
+};
+
 /** What the server's rules work out: a way, the odds of a strike, either way round, and a sheet. */
 function rulesReply(pathname: string, params: URLSearchParams): Reply | null {
   if (pathname === '/api/world/way') return wayReply(params);
@@ -300,13 +309,30 @@ function rulesReply(pathname: string, params: URLSearchParams): Reply | null {
   return sheet === undefined ? { status: 404, body: { error: 'unknown entity' } } : ok(sheet);
 }
 
+function scoresReply(params: URLSearchParams): Reply {
+  const at = Number(params.get('page') ?? 0);
+  return ok({
+    items: scores.slice(at * 50, at * 50 + 50),
+    page: at,
+    size: 50,
+    total: scores.length,
+  });
+}
+
+/** The lists beside the resources: the scores and the log. */
+function listReply(pathname: string, params: URLSearchParams): Reply | null {
+  if (pathname === '/api/world/scores') return scoresReply(params);
+  return pathname === '/api/world/log' ? logReply(params) : null;
+}
+
 /** The reply to a request, or null for a path the mock does not know. */
 export function reply(url: URL, method = 'GET'): Reply | null {
   const { pathname, searchParams } = url;
   if (method === 'POST') return postReply(pathname);
   if (pathname === '/api/auth/me') return ok(USER);
   if (pathname === '/api/world/games/profiles') return ok(profiles);
-  if (pathname === '/api/world/log') return logReply(searchParams);
+  const lists = listReply(pathname, searchParams);
+  if (lists !== null) return lists;
   const rules = rulesReply(pathname, searchParams);
   if (rules !== null) return rules;
   if (pathname.startsWith('/api/world/resources')) return resourceReply(pathname, searchParams);
@@ -315,7 +341,9 @@ export function reply(url: URL, method = 'GET'): Reply | null {
 
 async function fulfil(route: Route, unmatched: string[]): Promise<void> {
   const url = new URL(route.request().url());
-  const found = reply(url, route.request().method());
+  const found = url.pathname.endsWith('/stuck-turn')
+    ? ok(stuckTurn.reply)
+    : reply(url, route.request().method());
   if (found === null) {
     unmatched.push(`${route.request().method()} ${url.pathname}${url.search}`);
     await route.fulfill({
@@ -355,6 +383,7 @@ export async function mockBackend(context: BrowserContext, target: Page): Promis
   const unmatched: string[] = [];
   socketControl.sockets = [];
   socketControl.refuse = false;
+  stuckTurn.reply = { stuck: false };
   await context.addInitScript({
     content: `sessionStorage.setItem('scarcity.session', ${JSON.stringify(session())});`,
   });

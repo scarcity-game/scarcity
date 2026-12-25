@@ -13,7 +13,9 @@ import { useAuth } from '../auth/AuthProvider.tsx';
 import { ControlHud } from '../game/control/ControlHud.tsx';
 import { useOwnEntity } from '../game/control/useOwnEntity.ts';
 import { useNavigation, type Navigation } from '../game/control/useNavigation.ts';
+import { StuckTurnNotice } from '../game/StuckTurnNotice.tsx';
 import { ownEntity, type OwnEntity } from '../game/turn.ts';
+import type { MaterialPatterns } from '../components/materials.ts';
 import { GameTimeReadout } from '../components/GameTimeReadout.tsx';
 import { SpriteClockContext, useOwnedSpriteClock } from '../sprites/clock.ts';
 import { SpriteSheets } from '../sprites/Sprite.tsx';
@@ -40,7 +42,8 @@ import {
   type ConnectionStatus,
   type SubscriptionsHandlers,
 } from '../ws/subscriptionsClient.ts';
-import { useMaterialPatterns } from './useMaterialPatterns.ts';
+import { useAwaited } from './useAwaited.ts';
+import { useGame } from './useGame.ts';
 import { resourceName } from './GamesView.tsx';
 import { NotFoundView } from './NotFoundView.tsx';
 import { ReplayControls } from '../replay/ReplayControls.tsx';
@@ -421,13 +424,16 @@ interface AreaRoomProps {
   mapRef: RefObject<HTMLDivElement>;
 }
 
-/** The user's own entity here (live only: none in a replay), how it moves, and how the game went once it died. */
+/** The user's own entity here (live only: none in a replay), how it moves, what it waits on, and how the game went once it died. */
 function useAreaControl({ gameId, scene, following, replaying }: AreaRoomProps) {
   const found = useOwnEntity(scene.area, scene.view, following);
   const own = replaying ? null : found;
   const navigation = useNavigation(own, scene);
   const result = useGameOver(gameId, found);
-  return { own, navigation, result: replaying ? null : result };
+  const game = useGame(gameId);
+  const materialPatterns = game?.materialPatterns as MaterialPatterns | undefined;
+  const waiting = useAwaited(replaying || result ? undefined : scene.area, found, game);
+  return { own, navigation, result: replaying ? null : result, waiting, materialPatterns };
 }
 
 interface AreaControlsProps {
@@ -467,8 +473,7 @@ function AreaHoverCard({ scene, selection }: Pick<AreaRoomProps, 'scene' | 'sele
 
 function AreaRoom(props: AreaRoomProps) {
   const { scene, highlightId, replaying, loadError, selection, following, mapRef } = props;
-  const materialPatterns = useMaterialPatterns(props.gameId);
-  const { own, navigation, result } = useAreaControl(props);
+  const { own, navigation, result, waiting, materialPatterns } = useAreaControl(props);
   return (
     <div className="area-room" data-replay={replaying ? 'true' : undefined} ref={mapRef}>
       {scene.area ? (
@@ -490,6 +495,7 @@ function AreaRoom(props: AreaRoomProps) {
         !loadError && <p>Loading area…</p>
       )}
       <AreaHoverCard scene={scene} selection={selection} />
+      <StuckTurnNotice gameId={props.gameId} waiting={waiting} view={scene.view} />
       <AreaControls {...{ own, result, navigation, scene, following, selection }} />
     </div>
   );
