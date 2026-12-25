@@ -11,6 +11,8 @@ on Spring, Postgres or `resource-model`.
 ## JSON
 - **An unknown key is an error**, never dropped. Add a key to the model before
   anything writes it. In a rolling deploy the reader ships before the writer.
+  Only a mob's memory and the turn request and answer ignore one (`docs/actions.md`,
+  "Memory").
 - Optional values are absent, never `null`. Numbers are strict: no strings, no
   floats read as ints.
 - **Validation lives in the constructors** (`Check`), so no invalid value exists

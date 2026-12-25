@@ -24,7 +24,9 @@ Scarcity is an online-only, turn-based, permadeath roguelike in the tradition
 of DCSS: procedurally generated levels and items, and actions that take game
 time.
 - **Floats, not integers.** Positions, distances, stats, HP and probabilities
-  are floating point. Don't quantise to a grid unless a module says so.
+  are floating point. Don't quantise to a grid unless a module says so. The
+  back end never rounds a value: only the client does, for display, and it
+  shows the exact value on hover.
 - **Online only.** All game state lives on the server. Clients render and send
   intents; they never decide outcomes.
 - **Information dense.** A strike's hit and damage draws are logged with their

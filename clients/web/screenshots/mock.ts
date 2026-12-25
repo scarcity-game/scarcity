@@ -2,7 +2,7 @@
 // subscriptions WebSocket by routeWebSocket, a session in sessionStorage.
 import type { BrowserContext, Page, Route, WebSocketRoute } from '@playwright/test';
 import { hurtSheet, wholeSheet } from './sheets.ts';
-import { DESCENT_PLAYER, DEAD_GAME, deadGame, DESCENT, descent, descentLog, descentEntities, area, arenaOther, bobsGame, BATTLEFIELD, battlefield, battlefieldCells, battlefieldEntities, battlefieldLog, arenaOtherEntities, arenaYours, arenaYoursEntities, arenaYoursItems, arenaOtherItems, DIVE, dive, diveCells, FOG, fog, fogCells, fogEntities, fogItems, diveEntities, entities, bestiary, bestiaryCells, bestiaryEntities, graveyard, graveyardEntities, roomCells, game, log as gameLog, SOLO_GAME, soloGame, USER } from './fixtures.ts';
+import { DESCENT_PLAYER, DEAD_GAME, deadGame, DESCENT, descent, descentLog, descentEntities, area, arenaOther, bobsGame, BATTLEFIELD, battlefield, battlefieldCells, battlefieldEntities, battlefieldLog, arenaOtherEntities, arenaYours, arenaYoursEntities, arenaYoursItems, arenaOtherItems, DIVE, dive, diveCells, FOG, QUIET, QUIET_WAY, quiet, quietEntities, fogView, fog, fogCells, fogEntities, fogItems, diveEntities, entities, bestiary, bestiaryCells, bestiaryEntities, graveyard, graveyardEntities, roomCells, game, log as gameLog, SOLO_GAME, soloGame, USER } from './fixtures.ts';
 
 const character = {
   races: ['human'],
@@ -48,7 +48,7 @@ function logReply(params: URLSearchParams): Reply {
   const limit = Number(params.get('limit') ?? 500);
   const kind = params.get('kind');
   // The fog scene's character has perceived nothing that was logged.
-  if (params.get('area') === FOG) return ok({ entries: [], first: null, last: null });
+  if (params.get('area') === FOG || params.get('area') === QUIET) return ok({ entries: [], first: null, last: null });
   const log = LOGS[params.get('area') ?? ''] ?? gameLog;
   const pool = log.filter((entry) => entry.seq > after && (kind === null || entry.kind === kind));
   return ok({ entries: pool.slice(0, limit), first: log[0]!.seq, last: log[log.length - 1]!.seq });
@@ -122,6 +122,7 @@ function arenaReply(id: string): Reply | null {
     [bestiary, [...bestiaryEntities, ...bestiaryCells]],
     [descent, descentEntities],
     [fog, [...fogEntities, ...fogCells]],
+    [quiet, [...quietEntities, ...fogCells]],
   ] as const;
   for (const [arenaArea, entities] of areas) {
     if (id === arenaArea.id) return ok(arenaArea);
@@ -151,8 +152,19 @@ function postReply(pathname: string): Reply | null {
   return null;
 }
 
-/** What the server's rules work out: the odds of a strike, and a sheet, the descent's player's just after a blow, the arena's whole. */
+/** The way on the fog level: round the corners into the west, else straight. */
+function wayReply(params: URLSearchParams): Reply {
+  const to = { x: Number(params.get('x')), y: Number(params.get('y')) };
+  const legs = to.x < 8 ? [...QUIET_WAY.slice(0, -1), to] : [to];
+  const points = [fogView.position, ...legs];
+  let length = 0;
+  for (const [i, leg] of legs.entries()) length += Math.hypot(leg.x - points[i]!.x, leg.y - points[i]!.y);
+  return ok({ way: { legs, length } });
+}
+
+/** What the server's rules work out: a way, the odds of a strike, and a sheet, the descent's player's just after a blow, the arena's whole. */
 function rulesReply(pathname: string, params: URLSearchParams): Reply | null {
+  if (pathname === '/api/world/way') return wayReply(params);
   if (pathname === '/api/world/odds/strike') {
     return ok({ hit: { mean: 0.2314, sd: 0.7, chance: 0.6295 }, damage: { mean: 4.213, sd: 0.4213 }, duration: 1.084 });
   }

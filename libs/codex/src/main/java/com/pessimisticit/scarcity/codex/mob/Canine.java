@@ -20,4 +20,10 @@ public abstract class Canine extends Species {
     public boolean packs() {
         return true;
     }
+
+    /** It has a voice to yell with. */
+    @Override
+    public boolean voiced() {
+        return true;
+    }
 }

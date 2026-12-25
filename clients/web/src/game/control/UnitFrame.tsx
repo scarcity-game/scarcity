@@ -80,7 +80,12 @@ function Picture({ entity, onShow }: Pick<Props, 'entity' | 'onShow'>) {
 /** The entity the signed-in user controls: its sprite, name, whose turn it is and its numbers. */
 export function UnitFrame({ entity, myTurn, centred, onCentre, onShow }: Props) {
   return (
-    <section className="unit-frame" aria-label="Your entity" data-turn={myTurn ? 'yours' : 'other'}>
+    <section
+      className="unit-frame"
+      aria-label="Your entity"
+      aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown"
+      data-turn={myTurn ? 'yours' : 'other'}
+    >
       <Picture entity={entity} onShow={onShow} />
       <div className="unit-frame-body">
         <div className="unit-frame-title">

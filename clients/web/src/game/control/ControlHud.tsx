@@ -5,7 +5,7 @@ import { ActionBar, type PanelKind } from './ActionBar.tsx';
 import { ItemsPanel } from './ItemsPanel.tsx';
 import { SkillsPanel } from './SkillsPanel.tsx';
 import { UnitFrame } from './UnitFrame.tsx';
-import type { MoveMode } from './useMoveMode.ts';
+import type { Navigation } from './useNavigation.ts';
 
 interface Props {
   own: OwnEntity;
@@ -13,7 +13,7 @@ interface Props {
   /** The map is centred on the own entity. */
   centred: boolean;
   onCentre: () => void;
-  move: MoveMode;
+  navigation: Navigation;
   /** The selection on the map, which `strike` aims at. */
   selectedId: string | null;
   onSelect: (entityId: string) => void;
@@ -27,7 +27,7 @@ function OpenPanel({ kind, own, view }: { kind: PanelKind } & Pick<Props, 'own' 
 
 /** The controls for the entity the signed-in user plays: its frame, its actions, its items and skills. */
 export function ControlHud(props: Props) {
-  const { own, view, centred, onCentre, move, selectedId, onSelect } = props;
+  const { own, view, centred, onCentre, navigation, selectedId, onSelect } = props;
   const [openPanel, setOpenPanel] = useState<PanelKind | null>(null);
   function toggle(kind: PanelKind) {
     setOpenPanel((open) => (open === kind ? null : kind));
@@ -42,7 +42,7 @@ export function ControlHud(props: Props) {
           myTurn={own.myTurn}
           openPanel={openPanel}
           onTogglePanel={toggle}
-          move={move}
+          navigation={navigation}
           view={view}
           selectedId={selectedId}
           onSelect={onSelect}

@@ -77,7 +77,7 @@ end. An action's change to its own resource stays on the action itself.
 | `appear` | Replaces a placeholder by the entity it holds, with its items, all with the ids they had. If someone stands there, it appears beside them. Its own `taken` on stairs in this area is cleared. |
 | `dig` | Turns a `wall` cell into `floor` through `CellMesh`, and keeps the wall entities in step: `rock` that now touches floor becomes a wall, with an entity in the level's material (`areas.md`, "Cells"). Every cell the mesh changes is logged. |
 | `fill` | The reverse, for a `floor` cell. A wall left touching no floor becomes `rock` and loses its entity. |
-| `experience` | What a death gives the living: `level²` of the dead one's character level, split among every entity in the area that has attributes and is hostile to it, whether or not it fought. Weights are character level cubed (`Progression.SPLIT_POWER`). A share is added to `level` at the cost of the level reached (`creatures.md`, "Attributes and factions"), so a big one crosses several. Triggers one `level-up` per whole level crossed. |
+| `experience` | What a death gives the living: `level²` of the dead one's exact `level`, fraction included, split among every entity in the area that has attributes and is hostile to it, whether or not it fought. Weights are the exact `level` cubed (`Progression.SPLIT_POWER`). A share is added to `level` at the cost of the level reached (`creatures.md`, "Attributes and factions"), so a big one crosses several. Triggers one `level-up` per whole level crossed. |
 | `level-up` | Adds 2 to `skillPoints`, the entity's `hpPerLevel` times its toughness factor to `maxHp` (without one, 10% of its max hp), and its `attributeGains` to its attributes. `hp` keeps its share (`creatures.md`, "Max hp"). |
 | `discover-skill` | Adds a skill at 0.0, the first time an entity does what the skill is for (`creatures.md`, "Skills"). The rule that does the thing triggers it. It never resets a skill. |
 | `raise-skill` | Spends skill points on a discovered skill, which rises by the points times the entity's aptitude. The only way a skill rises. Raising `toughness` rescales `maxHp`. |
@@ -100,6 +100,7 @@ effects or behaviours, never chosen by a controller.
 | `equip` | `end` | 1.0 | `item`: one it carries, not equipped, all of whose `slots` it has (`items.md`, "Equipment"). Triggers `equip`. |
 | `unequip` | `end` | 1.0 | `item`: one it has equipped. Triggers `unequip`. |
 | `train` | `end` | 0 (instant) | `skill`: one it has discovered. `points`: a whole number from 1 to its unspent `skillPoints`. Triggers `raise-skill`. It doesn't cost the turn. A point spent can't be taken back. |
+| `yell` | `start` | 0.1 | none. Triggers a loud `noise` where the entity stands. Every character can, and the mobs whose species has a voice (`Species.voiced`). |
 | `dig` | `end` | 1.0 | `cell`: a `wall` cell. Triggers the `dig` effect. For debugging and tests: no prototype lists it. |
 | `fill` | `end` | 1.0 | `cell`: a `floor` cell. The same, with the `fill` effect. |
 | `decay` | `end` | `params.duration` | Triggers `destroy` of itself. |

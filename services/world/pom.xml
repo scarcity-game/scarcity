@@ -42,6 +42,12 @@
       <artifactId>combat</artifactId>
       <version>${project.version}</version>
     </dependency>
+    <!-- The way to a point a player picks (WayController). -->
+    <dependency>
+      <groupId>com.pessimistic-it.scarcity</groupId>
+      <artifactId>pathfinding</artifactId>
+      <version>${project.version}</version>
+    </dependency>
     <dependency>
       <groupId>com.pessimistic-it.scarcity</groupId>
       <artifactId>world-db</artifactId>

@@ -7,6 +7,7 @@ import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Mob;
 import com.pessimisticit.scarcity.world.model.Progression;
 import com.pessimisticit.scarcity.world.model.rules.Traverse;
+import com.pessimisticit.scarcity.world.model.rules.Yell;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -51,6 +52,11 @@ public abstract class Species extends Mob implements FactionMember {
      * zombie); false: it wanders whoever is near (an insect).
      */
     public boolean drifts() {
+        return false;
+    }
+
+    /** Whether it has a voice, so that it can {@code yell}; its category says so. */
+    public boolean voiced() {
         return false;
     }
 
@@ -103,11 +109,13 @@ public abstract class Species extends Mob implements FactionMember {
     }
 
     private List<String> actionsOf(SpeciesProfile profile) {
-        if (MICROBE.equals(intelligence())) {
-            return profile.actions();
-        }
         List<String> actions = new ArrayList<>(profile.actions());
-        actions.add(Traverse.NAME);
+        if (!MICROBE.equals(intelligence())) {
+            actions.add(Traverse.NAME);
+        }
+        if (voiced()) {
+            actions.add(Yell.NAME);
+        }
         return actions;
     }
 

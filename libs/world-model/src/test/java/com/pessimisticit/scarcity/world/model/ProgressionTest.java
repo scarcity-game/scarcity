@@ -22,8 +22,15 @@ class ProgressionTest {
     }
 
     @Test
-    void theWeightIsTheCharacterLevelCubed() {
-        assertThat(Progression.weight(2.9)).isEqualTo(8.0);
+    void theWorthIsTheExactLevelSquared() {
+        assertThat(Progression.worth(0.5)).isEqualTo(0.25);
+        assertThat(Progression.worth(3.5)).isEqualTo(12.25);
+    }
+
+    @Test
+    void theWeightIsTheExactLevelCubed() {
+        assertThat(Progression.weight(2.5)).isEqualTo(15.625);
+        assertThat(Progression.weight(0.5)).isEqualTo(0.125);
         double tenth = Progression.weight(10.0) / (Progression.weight(10.0) + Progression.weight(1.0));
         assertThat(tenth).isCloseTo(0.999, within(1e-3));
     }

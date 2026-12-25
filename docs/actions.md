@@ -293,6 +293,7 @@ An action or effect that makes a noise says how loud it is, by triggering the
   lands: bludgeoning over slashing over piercing, a blow of mixed types as its
   loudest. A miss makes half the noise of a hit, a thrown thing less the lighter
   it is.
+- **A `yell`** makes the loudest.
 - **Loudness falls with the square of the distance:** a noise reaches a listener
   as `loudness / d²`, with `d` at least 1 m. One made along a leg walked is heard
   from the leg's nearest point. Walls don't muffle it.
@@ -321,6 +322,11 @@ An action or effect that makes a noise says how loud it is, by triggering the
 - `Mind` is typed. A new intelligence adds the modes and optional fields it
   needs. A stored one must still read, so taking a mode or a field out needs a
   migration of `mob_memory`.
+- **A key a pod doesn't know in the memory, the mind, the turn request or the
+  response is ignored**, so an older pod reads what a newer one wrote, and drops the
+  key if it saves the memory. So a mob has to do without any new key: never keep in
+  its memory what must not be lost. The entities, cells and actions inside stay
+  strict, as do new values of a known key, such as a `mode`.
 - Memory is saved in the transaction that commits the action, apart from the
   resources. **No read, subscription or log shows it to a player.** It goes with
   its mob, and a mob that crosses to another area starts afresh.
@@ -409,3 +415,30 @@ themselves, draws and changes nothing, and is as of the area's `time`.
 
 400 when the parameter is missing, 401 as above, 403 when the caller doesn't
 control the entity, 404 for an unknown entity.
+
+### The way to a point
+`GET /api/world/way?entity=<entity>&x=<m>&y=<m>` (a user's or a service's JWT)
+says how the entity gets to a point by `step`s, round walls and whoever stands in
+the way now (`libs/pathfinding`). It draws and changes nothing. **Clients never
+plan a way themselves**, and ask again after each step.
+
+```json
+{"way": {"legs": [{"x": 4.1, "y": 2.35}, {"x": 7.6, "y": 5.5}],  // the end of each straight leg
+         "length": 6.81}}                                        // metres, all legs together
+```
+
+- `{"way": null}` when no way is known: there is none, or the point is in rock,
+  outside the area or on floor the player hasn't seen. Nothing says which. No legs
+  when the entity is there.
+- A leg may be longer than one `step` reaches.
+- **A point too near a wall** for the entity's body is moved off it, so the last
+  leg may end up to about its radius from the point asked for.
+- **To a creature**, ask for its position and stop short of it. The last leg ends
+  inside it.
+- **It is planned over the player's view** (`resources.md`, "What a player sees"),
+  what is remembered included, so it tells of nothing unseen. A way may turn out
+  blocked: the `step` is cut short.
+
+400 when a parameter is missing or `x` or `y` isn't a finite number, 401 as
+above, 404 for an entity that doesn't exist or isn't in the
+view, 422 when it has no `speed`.

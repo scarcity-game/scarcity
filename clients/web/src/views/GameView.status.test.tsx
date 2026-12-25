@@ -71,6 +71,7 @@ describe('a game its character died in', () => {
     const panel = await screen.findByRole('region', { name: 'Result' });
     expect(panel).toHaveTextContent('alice died');
     expect(panel).toHaveTextContent('Killed byunknown');
+    expect(within(panel).getByText('1 (25% to 2)')).toHaveAttribute('title', '1.25');
     expect(await screen.findByRole('link', { name: 'Arena' })).toBeInTheDocument();
     expect(api.requests.filter((request) => request.path.includes('entityKind'))).toEqual([]);
     expect(screen.queryByText(/Looking for the area/)).toBeNull();
