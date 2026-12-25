@@ -133,7 +133,7 @@ public final class ArenaGame {
      * area's first log entry: {@code generation} ({@code {profile, options, room, tessellation, generator}}).
      */
     public record Arena(Game game, Area area, Characters.Character character, List<Entity> dens,
-            List<Entity> walls, List<Cell> cells, ArenaRack rack, Map<String, Object> generation) {
+            List<Entity> walls, List<Cell> cells, FilledStash rack, Map<String, Object> generation) {
         public Arena {
             dens = List.copyOf(dens);
             walls = List.copyOf(walls);

@@ -1,6 +1,7 @@
 package com.pessimisticit.scarcity.world.seed;
 
 import com.pessimisticit.scarcity.world.model.rules.DungeonBranch;
+import com.pessimisticit.scarcity.world.model.rules.Find;
 import com.pessimisticit.scarcity.world.model.rules.Rarity;
 import com.pessimisticit.scarcity.world.model.rules.SpawnTable;
 import java.util.List;
@@ -23,6 +24,16 @@ final class Mice {
         @Override
         public Map<Rarity, List<String>> mobs() {
             return Map.of(Rarity.COMMON, List.of("mouse"));
+        }
+
+        @Override
+        public double squareMetresPerFind() {
+            return 1e6;
+        }
+
+        @Override
+        public Map<Rarity, List<Find>> finds() {
+            return Map.of();
         }
     });
 

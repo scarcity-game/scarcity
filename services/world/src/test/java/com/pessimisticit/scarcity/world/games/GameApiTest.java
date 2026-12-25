@@ -245,6 +245,8 @@ class GameApiTest extends WorldTest {
         assertThat(((Game) resource(made.path("game").asText())).result()).isNull();
         assertThat(children(made.path("area").asText())).as("stairs down to take")
                 .anyMatch(entity -> "stairs-down".equals(entity.prototype()));
+        assertThat(children(made.path("area").asText())).filteredOn(Stash.class::isInstance).as("a find on its floor")
+                .singleElement().satisfies(stash -> assertThat(stash.children()).hasSize(1));
 
         assertThat(postGame("{\"profile\":\"descent\",\"options\":{\"character\":{\"race\":\"elf\","
                 + "\"characterClass\":\"fighter\",\"background\":\"adventurer\"}}}", TestSupport.userToken(SUB)).statusCode())

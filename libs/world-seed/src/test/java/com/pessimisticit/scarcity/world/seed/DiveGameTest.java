@@ -14,6 +14,7 @@ import com.pessimisticit.scarcity.world.model.Materials;
 import com.pessimisticit.scarcity.world.model.Prototypes;
 import com.pessimisticit.scarcity.world.model.EntityKind;
 import com.pessimisticit.scarcity.world.model.Stairs;
+import com.pessimisticit.scarcity.world.model.Stash;
 import java.util.List;
 import java.util.SplittableRandom;
 import java.util.stream.IntStream;
@@ -42,14 +43,19 @@ class DiveGameTest extends DbTest {
         assertThat(mobs).extracting(Entity::id).as("right after the diver")
                 .isEqualTo(children.subList(3, 3 + mobs.size()))
                 .isEqualTo(IntStream.range(0, mobs.size()).mapToObj(WorldIds::diveMob).toList());
-        List<String> walls = children.subList(3 + mobs.size(), children.size()).stream().filter(id -> id.startsWith("entity:")).toList();
+        List<String> walls = children.subList(3 + mobs.size(), children.size()).stream().filter(id -> id.startsWith("entity:"))
+                .filter(id -> !(get(id) instanceof Stash)).toList();
         assertThat(walls).as("generated walls, a few dozen").hasSizeGreaterThan(4)
                 .isEqualTo(IntStream.range(0, walls.size()).mapToObj(WorldIds::diveWall).toList());
         assertThat(walls).allSatisfy(id -> assertThat(((Entity) get(id)).prototype()).isEqualTo("wall"));
         List<String> cells = children.stream().filter(id -> id.startsWith("cell:")).toList();
         assertThat(cells).as("the layout's cells, floor and wall (#353)").hasSizeGreaterThan(walls.size())
                 .allSatisfy(id -> assertThat(get(id)).isInstanceOf(Cell.class));
-        assertThat(children).as("entities and cells, nothing else").hasSize(3 + mobs.size() + walls.size() + cells.size());
+        List<String> finds = children.stream().filter(id -> get(id) instanceof Stash).toList();
+        assertThat(finds).as("the finds on its floor (#1627)").isNotEmpty()
+                .allSatisfy(id -> assertThat(get(id).children()).hasSize(1).allMatch(item -> get(item) instanceof Item));
+        assertThat(children).as("entities and cells, nothing else")
+                .hasSize(3 + mobs.size() + walls.size() + cells.size() + finds.size());
         assertThat(generated).as("its log begins with how it was made").containsExactly(WorldIds.DIVE_AREA);
         assertThat(((Entity) get(WorldIds.DIVER)).position()).as("on the stairs up")
                 .isEqualTo(((Entity) get(WorldIds.DIVE_STAIRS_UP)).position());

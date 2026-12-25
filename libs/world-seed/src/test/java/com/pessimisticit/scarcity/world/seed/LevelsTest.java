@@ -18,6 +18,7 @@ import com.pessimisticit.scarcity.world.model.Prototypes;
 import com.pessimisticit.scarcity.world.model.rules.SpawnTable;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -25,6 +26,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.SplittableRandom;
+import java.util.stream.IntStream;
 import org.assertj.core.api.InstanceOfAssertFactories;
 import org.junit.jupiter.api.Test;
 
@@ -76,7 +78,7 @@ class LevelsTest {
             }
             Levels.Level level = Levels.make(made % 25, new SplittableRandom(seed),
                     made % 4 == 0 ? LevelShape.Ranges.FULL : SMALL, SpawnTable.of(SpawnTable.DUNGEON));
-            Set<Cell> reached = reached(level);
+            Set<Cell> reached = reached(level, level.passage());
             assertThat(reached).as("the stairs down, seed " + seed)
                     .contains(cellAt(level, level.stairsDown().position()));
             assertThat(level.mobs()).as("mobs, seed " + seed).isNotEmpty().allSatisfy(mob ->
@@ -86,11 +88,10 @@ class LevelsTest {
     }
 
     /**
-     * The cells a creature of the level's {@code passage} can go to from the stairs up, by the rule controllers plan
-     * with (docs/areas.md, "Cells").
+     * The cells a creature of {@code radius} can go to from the stairs up, by the rule controllers plan with
+     * (docs/areas.md, "Cells").
      */
-    private static Set<Cell> reached(Levels.Level level) {
-        double radius = level.passage();
+    private static Set<Cell> reached(Levels.Level level, double radius) {
         Map<String, Cell> cells = new HashMap<>();
         level.cells().forEach(cell -> cells.put(cell.id(), cell));
         Cell up = cellAt(level, level.up());
@@ -116,6 +117,48 @@ class LevelsTest {
     }
 
     @Test
+    void everyStrategysFindsLieWhereACharacterCanGoClearOfStairsWallsAndEachOther() {
+        Map<String, Integer> made = new HashMap<>();
+        for (int seed = 0; made.size() < Levels.STRATEGIES.size() || Collections.min(made.values()) < 10; seed++) {
+            String way = Levels.STRATEGIES.get(
+                    Draws.categorical(new SplittableRandom(seed), Levels.STRATEGY_WEIGHTS).value());
+            if (made.merge(way, 1, Integer::sum) > 10) {
+                continue;
+            }
+            Levels.Level level = Levels.make(seed % 25, new SplittableRandom(seed), SMALL,
+                    SpawnTable.of(SpawnTable.DUNGEON));
+            String which = way + ", seed " + seed;
+            Set<Cell> reached = reached(level, Levels.PASSER_RADIUS);
+            assertThat(level.finds()).as(which).isNotEmpty();
+            List<Entity> others = new ArrayList<>(List.of(level.stairsUp(null, null), level.stairsDown()));
+            for (FilledStash find : level.finds()) {
+                Entity stash = find.stash();
+                assertThat(reached).as(which).contains(cellAt(level, stash.position()));
+                assertClear(level, stash.position(), stash.radius(), "a find, " + which);
+                assertThat(others).as(which).allSatisfy(other -> assertThat(stash.position().distanceTo(other.position()))
+                        .isGreaterThan(stash.radius() + other.radius()));
+                assertThat(stash.mass()).isEqualTo(find.items().getFirst().mass());
+                others.add(stash);
+            }
+        }
+    }
+
+    @Test
+    void aLevelHasFindsByItsArea() {
+        LevelShape.Ranges large = new LevelShape.Ranges(40.0, 42.0, 30.0, 32.0, 1.0, 1.3);
+        LevelShape.Ranges small = new LevelShape.Ranges(20.0, 21.0, 15.0, 16.0, 1.0, 1.3);
+        double perFind = SpawnTable.of(SpawnTable.DUNGEON).dungeonBranch().squareMetresPerFind();
+        assertThat(meanFinds(large)).isCloseTo(41.0 * 31.0 / perFind, within(0.5));
+        assertThat(meanFinds(small)).as("at least one").isCloseTo(1.0, within(0.5));
+    }
+
+    /** The finds of a level of {@code ranges}, on average over 40. */
+    private static double meanFinds(LevelShape.Ranges ranges) {
+        return IntStream.range(0, 40).map(seed -> Levels.make(0, new SplittableRandom(seed), ranges,
+                SpawnTable.of(SpawnTable.DUNGEON)).finds().size()).average().orElseThrow();
+    }
+
+    @Test
     void aLevelIsAFunctionOfItsDraws() {
         Levels.Level first = Levels.make(3, new SplittableRandom(7));
         Levels.Level second = Levels.make(3, new SplittableRandom(7));
@@ -124,6 +167,7 @@ class LevelsTest {
         assertThat(first.up()).isEqualTo(second.up());
         assertThat(first.mobs()).usingRecursiveComparison().isEqualTo(second.mobs());
         assertThat(first.material()).isEqualTo(second.material());
+        assertThat(first.finds()).usingRecursiveComparison().isEqualTo(second.finds());
     }
 
     @Test

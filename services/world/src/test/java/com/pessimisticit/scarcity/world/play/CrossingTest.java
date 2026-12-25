@@ -15,6 +15,7 @@ import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Prototypes;
 import com.pessimisticit.scarcity.world.model.ResourceKind;
 import com.pessimisticit.scarcity.world.model.Stairs;
+import com.pessimisticit.scarcity.world.model.Stash;
 import com.pessimisticit.scarcity.world.seed.Levels;
 import com.pessimisticit.scarcity.world.seed.WorldIds;
 import java.util.ArrayList;
@@ -169,6 +170,29 @@ class CrossingTest extends WorldTest {
         assertThat(store.areaOf(HERO).orElseThrow()).isNotEqualTo(WorldIds.AREA);
         assertThat(resource(HERO).children()).containsExactly(dagger);
         assertThat(((Item) resource(dagger)).equipped()).isTrue();
+    }
+
+    @Test
+    void theTravellerPicksUpWhatLiesOnTheMadeLevel() throws Exception {
+        setUp();
+        crossFirst();
+        String below = store.areaOf(HERO).orElseThrow();
+        Stash find = (Stash) children(below).stream().filter(Stash.class::isInstance).findFirst().orElseThrow();
+        Item pebbles = (Item) resource(find.children().getFirst());
+        tx.executeWithoutResult(_ -> store.update(entity(HERO).withPosition(find.position())
+                .withActions(List.of("wait", "pick-up"))));
+
+        acts("{\"entity\":\"" + HERO + "\",\"actionSpec\":{\"type\":\"pick-up\",\"params\":{\"item\":\"" + pebbles.id()
+                + "\"}}}", token());
+        mouseWaits(mouseIn(below));
+
+        assertThat(resource(HERO).children()).singleElement().satisfies(id -> {
+            Item held = (Item) resource(id);
+            assertThat(held.prototype()).isEqualTo("pebble");
+            assertThat(held.count()).isEqualTo(pebbles.count());
+            assertThat(held.mass()).isEqualTo(pebbles.mass());
+        });
+        assertThat(store.exists(find.id())).as("an empty stash goes away").isFalse();
     }
 
     static List<String> strategies() {

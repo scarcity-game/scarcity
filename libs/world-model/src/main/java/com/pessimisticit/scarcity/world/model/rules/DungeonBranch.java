@@ -7,9 +7,10 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * A branch of the dungeon: which mobs live in it, how common each is, and how many there are (docs/areas.md, "What
- * lives on a floor"; #1507). {@code libs/codex} has the game's, one class each; {@link SpawnTable} draws from one. A
- * floor is counted from 1 at the top: an area's {@code depth} + 1.
+ * A branch of the dungeon: which mobs live in it and which items lie in it, how common each is, and how many there
+ * are (docs/areas.md, "What lives on a floor", "What lies on a floor"; #1507, #1627). {@code libs/codex} has the
+ * game's, one class each; {@link SpawnTable} draws from one. A floor is counted from 1 at the top: an area's
+ * {@code depth} + 1.
  */
 public interface DungeonBranch {
 
@@ -40,19 +41,35 @@ public interface DungeonBranch {
         return 0.4;
     }
 
-    /** The weight, on every floor, of a piece of a mob's kit being of no special quality. */
+    /** The floor space per find, on average: a stash of one item, or of a few of a {@code count} item. */
+    double squareMetresPerFind();
+
+    /** The items that lie in it, each under one rarity; none, and its floors are bare. */
+    Map<Rarity, List<Find>> finds();
+
+    /** How rarely an item strays above its home floor, oftener than a mob ({@link #spreadAboveHome}). */
+    default double findSpreadAboveHome() {
+        return 0.6;
+    }
+
+    /** How long an item lingers below its home floor: far longer than a mob, as plain things are left everywhere. */
+    default double findSpreadBelowHome() {
+        return 1.2;
+    }
+
+    /** The weight, on every floor, of a find or a piece of a mob's kit being of no special quality. */
     default double plainWeight() {
         return 10.0;
     }
 
-    /** The special qualities a piece of a mob's kit may have instead. */
+    /** The special qualities a find or a piece of a mob's kit may have instead. */
     default List<QualityWeight> qualities() {
         return List.of(new QualityWeight(Quality.CRUDE, 5.0, 1.0),
                 new QualityWeight(Quality.FINE, 3.0, 12.0),
                 new QualityWeight(Quality.MASTERWORK, 1.0, 25.0));
     }
 
-    /** How likely a piece of a kit is of {@code quality}: {@code weight} on {@code homeFloor}, less away from it. */
+    /** How likely an item is of {@code quality}: {@code weight} on {@code homeFloor}, less away from it. */
     record QualityWeight(Quality quality, double weight, double homeFloor) {
         public QualityWeight {
             Check.required(quality, "quality");

@@ -1,4 +1,4 @@
-# Areas: walls, cells, stairs and who lives there
+# Areas: walls, cells, stairs, who lives there and what lies there
 
 Part of the game-state contract; the core is [`resources.md`](resources.md).
 
@@ -135,7 +135,7 @@ drawn with, the first the fallback.
 
 ## Floors
 A generated area has a **`floor`**, what its floor is made of: a name of `Floor`,
-drawn once, last in the level's making. It says only how the floor looks. The
+drawn once, after the rest of the level but its finds. It says only how the floor looks. The
 texture is the client's (`content/sprites`, `floors`), and an area without one is
 drawn as `dirt`. Remembered floor (`resources.md`, "What a player sees") keeps
 its texture in grey, so no floor's own colours are greys.
@@ -161,3 +161,23 @@ its own mobs and rarities. A species' chance is its weight over the sum of all:
   quality may get one, better ones likelier deeper.
 - No draw is logged. `libs/combat-sim/floors.md` lists every floor's chances
   and how a fighter fares there.
+
+## What lies on a floor
+A generated area is made with **finds** on its floor: items in stashes
+([`items.md`](items.md)), from the same branch as its mobs. A find's chance is
+its weight over the sum of all, by the mobs' formula:
+
+- Each item is listed with its rarity and its **home floor**, about where a
+  character is ready for it. Its curve is wider than a mob's, below home most of
+  all: plain things are left on every floor.
+- The branch says how many square metres there are per find. It counts the
+  area's box, as for the mobs, so the two keep their proportion.
+- An item class is either listed or a by-product (rubble), which is never found.
+- A find gets a quality by the rule for a mob's kit, and is made like any item
+  (`Draws.vary`). A `count` item may be several, up to the number it is listed
+  with.
+- Each find has its own stash, on the middle of a cell that a mover of radius
+  0.3 m can plan a way to from the stairs up (above, "Passable"), and at least a
+  metre from both stairs and from any other find. Layout spawns aren't used: a
+  few are out of reach.
+- They are drawn after everything else in the level, unlogged.

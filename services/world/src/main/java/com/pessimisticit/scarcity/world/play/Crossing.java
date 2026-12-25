@@ -15,6 +15,7 @@ import com.pessimisticit.scarcity.world.model.Resource;
 import com.pessimisticit.scarcity.world.model.ResourceKind;
 import com.pessimisticit.scarcity.world.model.rules.Arrive;
 import com.pessimisticit.scarcity.world.model.rules.Departure;
+import com.pessimisticit.scarcity.world.seed.FilledStash;
 import com.pessimisticit.scarcity.world.seed.Inhabitant;
 import com.pessimisticit.scarcity.world.seed.Levels;
 import java.util.ArrayList;
@@ -101,7 +102,7 @@ class Crossing {
 
     /**
      * Makes the level below {@code fromArea}, generated (#172, #311, {@link Levels}): its stairs up,
-     * stairs down, mobs with their gear, and walls.
+     * stairs down, mobs with their gear, walls, and the finds on its floor.
      */
     private Levels.Level make(String fromArea, AdvanceResult result, Departure departure) {
         String game = resourceStore.parentOf(fromArea)
@@ -118,8 +119,11 @@ class Crossing {
             children.add(wall.withId(Ids.newId(ResourceKind.ENTITY, rng)));
         }
         children.addAll(level.cells());
+        List<FilledStash> finds = level.finds().stream().map(find -> find.withId(Ids.newId(ResourceKind.ENTITY, rng))).toList();
+        finds.forEach(find -> children.add(find.stash()));
         resourceStore.applyChildren(toArea, children, List.of(), null);
         mobs.forEach(mob -> mob.storeItems(resourceStore));
+        finds.forEach(find -> find.storeItems(resourceStore));
         return level;
     }
 
