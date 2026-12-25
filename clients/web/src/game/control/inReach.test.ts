@@ -77,6 +77,27 @@ describe('targetsInReach across a wall', () => {
   });
 });
 
+describe('targetsInReach with what is only remembered', () => {
+  const striker = entity('entity:a', 0, { ...sword, damageable: true });
+
+  it('leaves out a remembered creature', () => {
+    const seen = entity('entity:b', 0.8, { damageable: true });
+    const remembered = entity('entity:c', 0.7, { damageable: true, remembered: true });
+    const targets = targetsInReach(striker, viewOf(striker, seen, remembered));
+    expect(targets.map((target) => target.entity.id)).toEqual(['entity:b']);
+  });
+
+  it('still counts a remembered wall as in the way', () => {
+    const behind = entity('entity:b', 0.9, { damageable: true });
+    const wall = entity('entity:w', 0.45, {
+      entityKind: 'fixed',
+      radius: 0.05,
+      remembered: true,
+    });
+    expect(targetsInReach(striker, viewOf(striker, behind, wall))).toEqual([]);
+  });
+});
+
 describe('stairsInReach', () => {
   const traveller = entity('entity:me', 0);
   it('finds stairs down within a metre, made or not', () => {

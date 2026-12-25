@@ -63,6 +63,25 @@ describe('LogStore', () => {
     store.stop();
   });
 
+  it('takes last as read when entries are hidden, and does not ask for them again', async () => {
+    const fetchPage = vi.fn(async (after: number): Promise<LogPage> => {
+      return { entries: after < 3 ? [entry(3)] : [], first: 1, last: 9 };
+    });
+    const store = new LogStore(fetchPage);
+    const readTo = vi.fn();
+    store.onRead(readTo);
+    store.setLive(true);
+    store.start();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(seqs(store)).toEqual([3]);
+    expect(readTo).toHaveBeenLastCalledWith(9);
+    const reads = fetchPage.mock.calls.length;
+    store.notifyLogSeq(9);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(fetchPage.mock.calls.length).toBe(reads);
+    store.stop();
+  });
+
   it('polls about once a second for new entries', async () => {
     const server = fakeServer(range(1, 2));
     const store = new LogStore(server.fetchPage);

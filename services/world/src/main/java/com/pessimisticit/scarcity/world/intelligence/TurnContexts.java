@@ -8,11 +8,10 @@ import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Faction;
 import com.pessimisticit.scarcity.world.model.Factions;
 import com.pessimisticit.scarcity.world.model.Memory;
-import com.pessimisticit.scarcity.world.model.Position;
-import com.pessimisticit.scarcity.world.model.Shape;
 import com.pessimisticit.scarcity.world.model.Stairs;
 import com.pessimisticit.scarcity.world.model.TurnRequest;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
+import com.pessimisticit.scarcity.world.model.rules.LookRound;
 import com.pessimisticit.scarcity.world.model.rules.Sight;
 import java.util.Collection;
 import java.util.List;
@@ -25,7 +24,7 @@ import java.util.stream.Stream;
 /**
  * What an intelligence service is told of a turn (docs/actions.md, "Intelligence services"): the
  * entity, the cells within range of it that it sees or has seen (and any wall between it and one it perceives), the walls of those cells, the other
- * entities in range that it perceives ({@link Sight}), and the faction relations of the area's game. Entities others may
+ * entities in range that it perceives ({@link LookRound}), and the faction relations of the area's game. Entities others may
  * stand on or over ({@code overlap}: blood, corpses, stashes, dens) are sent only to a service
  * registered with {@code overlapping} (#592): an area's marks pile up into hundreds, and no service
  * that plays fighters looks at them. Stairs it perceives are sent to all: a mob may follow someone by them.
@@ -83,24 +82,19 @@ final class TurnContexts {
             return Optional.empty();
         }
         Entity self = found.get();
-        Position at = self.position();
-        List<Cell> inRange = allCells.stream().filter(cell -> cell.distanceTo(at) <= range).toList();
-        Sight sight = new Sight(self, self.vision() == null ? range : Math.min(range, self.vision()), opaque(inRange, all));
+        LookRound look = new LookRound(self, range, all, allCells);
         List<Entity> perceived = all.stream()
-                .filter(candidate -> !candidate.id().equals(entity) && reach.sends(candidate)
-                        && isPerceived(candidate, sight, range))
+                .filter(candidate -> !candidate.id().equals(entity) && reach.sends(candidate) && look.perceives(candidate))
                 .toList();
-        List<Cell> cells = inRange.stream()
-                .filter(cell -> reach.areaMemories().knows(entity, cell.id()) || sight.perceives(cell)
-                        || cell.kind() == Cell.Kind.WALL
-                                && perceived.stream().anyMatch(other -> sight.between(cell, other)))
+        List<Cell> cells = look.inRange().stream()
+                .filter(cell -> reach.areaMemories().knows(entity, cell.id()) || look.perceives(cell, perceived))
                 .toList();
         Set<String> cellIds = cells.stream().map(Cell::id).collect(Collectors.toSet());
         List<Entity> entities = Stream.concat(perceived.stream(),
                 all.stream().filter(wall -> wall.cell() != null && cellIds.contains(wall.cell()))).toList();
         return Optional.of(TurnRequest.builder().area(areaId).entity(entity).version(self.version())
                 .since(reach.since()).range(range).self(self).entities(entities).cells(cells)
-                .factions(reach.factions()).memory(reach.remembered(self, entities, sight))
+                .factions(reach.factions()).memory(reach.remembered(self, entities, look.sight()))
                 .passage(reach.passage()).build());
     }
 
@@ -122,26 +116,5 @@ final class TurnContexts {
                     && Factions.hostile(factions, self, entity)).toList();
             return sight.remembered(areaMemories.of(self.id()), seen, since);
         }
-    }
-
-    /** What can't be seen through: the wall cells in range, and the walls with no cell. */
-    private static List<Shape.Polygon> opaque(List<Cell> cells, Collection<Entity> all) {
-        Stream<List<Position>> ofCells = cells.stream().filter(cell -> cell.kind() == Cell.Kind.WALL).map(Cell::polygon);
-        Stream<List<Position>> bare = all.stream()
-                .filter(entity -> entity.cell() == null && entity.polygon() != null && !entity.overlap())
-                .map(Entity::polygon);
-        return Stream.concat(ofCells, bare).map(Shape.Polygon::new).toList();
-    }
-
-    /**
-     * Whether the entity whose turn it is perceives {@code other}, which has no cell: a wall that has one goes with it. A
-     * wall with none is sent whenever its position is in range: it hides what is behind it, never itself.
-     */
-    private static boolean isPerceived(Entity other, Sight sight, double range) {
-        if (other.cell() != null || other.position() == null) {
-            return false;
-        }
-        return other.polygon() == null ? sight.perceives(other)
-                : other.position().distanceTo(sight.viewer().position()) <= range;
     }
 }

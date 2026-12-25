@@ -37,6 +37,8 @@ public class ResourceController {
 
     private static final Set<String> PAGING_PARAMS = Set.of("type", "page", "size", "game", "child", "has");
     private static final int MAX_FILTERS = 16;
+    /** The most ids {@code by-id} takes: they are in the URL. */
+    private static final int MAX_IDS = 50;
 
     private final ResourceStore resourceStore;
     private final LogSeqSource logSeqSource;
@@ -99,6 +101,21 @@ public class ResourceController {
                     .boxed().findFirst().orElse(null);
         }
         return new Versions(id, versions, VersionChecksum.hex(VersionChecksum.of(versions)), logSeq);
+    }
+
+    /** Those of the resources {@code id} (repeated, at most {@value #MAX_IDS}) that exist: one request for what a batch created. */
+    @GetMapping("/by-id")
+    public Found byId(@RequestParam MultiValueMap<String, String> query) {
+        List<String> ids = query.getOrDefault("id", List.of());
+        if (ids.isEmpty() || ids.size() > MAX_IDS) {
+            throw new IllegalArgumentException("id: give 1 to " + MAX_IDS + ", got " + ids.size());
+        }
+        ids.forEach(Ids::kindOf);
+        return new Found(resourceStore.getAll(ids));
+    }
+
+    /** The answer of {@code by-id}. */
+    public record Found(List<Resource> items) {
     }
 
     @GetMapping("/{id}")

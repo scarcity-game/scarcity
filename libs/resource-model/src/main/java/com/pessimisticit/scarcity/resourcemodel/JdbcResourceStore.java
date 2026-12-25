@@ -23,28 +23,28 @@ import tools.jackson.databind.JsonNode;
 /** {@link ResourceStore} over the {@code resources} table (see resources.sql). */
 public class JdbcResourceStore implements ResourceStore {
 
-    private static final String SELECT = """
+    private static final String SELECT_FROM = """
             SELECT r.id, r.type, r.version, r.state::text AS state,
                    (SELECT coalesce(array_agg(c.id ORDER BY c.created_at, c.id), '{}')
-                      FROM resources c WHERE c.parent_id = r.id) AS children
-              FROM resources r
+                      FROM %1$s c WHERE c.parent_id = r.id) AS children
+              FROM %1$s r
             """;
 
     /**
-     * As {@link #SELECT} for a paged listing: a game or an area (whose children have a listing of their
+     * As {@link #SELECT_FROM} for a paged listing: a game or an area (whose children have a listing of their
      * own, and number in the thousands) gets how many of each kind, the others their ids (docs/resources.md,
      * "Generic resource API"). Both read the {@code (parent_id, type, created_at, id)} index alone.
      */
-    private static final String LISTED = """
+    private static final String LISTED_FROM = """
             SELECT r.id, r.type, r.version, r.state::text AS state,
                    CASE WHEN r.type NOT IN ('game', 'area') THEN
                    (SELECT coalesce(array_agg(c.id ORDER BY c.created_at, c.id), '{}')
-                      FROM resources c WHERE c.parent_id = r.id) END AS children,
+                      FROM %1$s c WHERE c.parent_id = r.id) END AS children,
                    CASE WHEN r.type IN ('game', 'area') THEN
                    (SELECT coalesce(jsonb_object_agg(k.type, k.n), '{}')::text
-                      FROM (SELECT c.type, count(*) AS n FROM resources c WHERE c.parent_id = r.id
+                      FROM (SELECT c.type, count(*) AS n FROM %1$s c WHERE c.parent_id = r.id
                              GROUP BY c.type) k) END AS child_counts
-              FROM resources r
+              FROM %1$s r
             """;
 
     private static final RowMapper<Resource> MAPPER = (rs, rowIndex) -> {
@@ -70,20 +70,41 @@ public class JdbcResourceStore implements ResourceStore {
     }
 
     private final JdbcTemplate jdbc;
+    private final String table;
+    private final String select;
+    private final String listed;
 
     public JdbcResourceStore(JdbcTemplate jdbc) {
+        this(jdbc, "resources");
+    }
+
+    /**
+     * A store whose reads are of {@code table}, which has the columns of {@code resources} they read: a view of it, for
+     * serving something other than what is written (docs/resources.md, "What a player sees"). Its writes, and
+     * {@link #areaOf} and {@link #parentOf}, which they need, are still the resources'.
+     */
+    public JdbcResourceStore(JdbcTemplate jdbc, String table) {
         this.jdbc = jdbc;
+        this.table = table;
+        this.select = SELECT_FROM.formatted(table);
+        this.listed = LISTED_FROM.formatted(table);
     }
 
     @Override
     public Optional<Resource> get(String id) {
-        return jdbc.query(SELECT + " WHERE r.id = ?", MAPPER, id).stream().findFirst();
+        return jdbc.query(select + " WHERE r.id = ?", MAPPER, id).stream().findFirst();
+    }
+
+    @Override
+    public List<Resource> getAll(List<String> ids) {
+        return jdbc.query(select + " WHERE r.id = ANY (?)", statement ->
+                statement.setArray(1, statement.getConnection().createArrayOf("text", ids.toArray())), MAPPER);
     }
 
     @Override
     public boolean exists(String id) {
         return Boolean.TRUE.equals(
-                jdbc.queryForObject("SELECT EXISTS (SELECT 1 FROM resources WHERE id = ?)", Boolean.class, id));
+                jdbc.queryForObject("SELECT EXISTS (SELECT 1 FROM " + table + " WHERE id = ?)", Boolean.class, id));
     }
 
     @Override
@@ -102,7 +123,7 @@ public class JdbcResourceStore implements ResourceStore {
     public Page<Resource> find(ResourceKind type, String gameId, String childId, Map<String, String> filter,
             List<String> has, int page, int size) {
         checkPaging(page, size);
-        ListWhere where = ListWhere.of(type, gameId, childId, filter, has);
+        ListWhere where = ListWhere.of(type, gameId, childId, filter, has).readingFrom(table);
         return page(where.sql(), where.args(), page, size);
     }
 
@@ -111,12 +132,12 @@ public class JdbcResourceStore implements ResourceStore {
         Map<String, Long> out = new LinkedHashMap<>();
         jdbc.query("""
                 WITH RECURSIVE tree(id, version, depth) AS (
-                    SELECT id, version, 0 FROM resources WHERE id = ?
+                    SELECT id, version, 0 FROM %1$s WHERE id = ?
                     UNION ALL
-                    SELECT r.id, r.version, t.depth + 1 FROM resources r JOIN tree t ON r.parent_id = t.id
+                    SELECT r.id, r.version, t.depth + 1 FROM %1$s r JOIN tree t ON r.parent_id = t.id
                 )
                 SELECT id, version FROM tree ORDER BY depth, id
-                """, rs -> {
+                """.formatted(table), rs -> {
             out.put(rs.getString(1), rs.getLong(2));
         }, id);
         return out;
@@ -138,7 +159,7 @@ public class JdbcResourceStore implements ResourceStore {
     @Override
     public SortedMap<String, List<Resource>> inArea(String areaId, ResourceKind type) {
         SortedMap<String, List<Resource>> out = new TreeMap<>();
-        jdbc.query(SELECT.replace("SELECT r.id,", "SELECT r.parent_id, r.id,")
+        jdbc.query(select.replace("SELECT r.id,", "SELECT r.parent_id, r.id,")
                 + " WHERE r.area_id = ? AND r.type = ? ORDER BY r.created_at, r.id", rs -> {
                     out.computeIfAbsent(rs.getString("parent_id"), parentIdKey -> new ArrayList<>()).add(MAPPER.mapRow(rs, 0));
                 }, areaId, type.prefix());
@@ -146,11 +167,11 @@ public class JdbcResourceStore implements ResourceStore {
     }
 
     private Page<Resource> page(String where, List<Object> args, int page, int size) {
-        Long total = jdbc.queryForObject("SELECT count(*) FROM resources r" + where, Long.class, args.toArray());
+        Long total = jdbc.queryForObject("SELECT count(*) FROM " + table + " r" + where, Long.class, args.toArray());
         List<Object> pageArgs = new ArrayList<>(args);
         pageArgs.add(size);
         pageArgs.add((long) page * size);
-        List<Resource> items = jdbc.query(LISTED + where + " ORDER BY r.created_at, r.id LIMIT ? OFFSET ?", LISTED_MAPPER,
+        List<Resource> items = jdbc.query(listed + where + " ORDER BY r.created_at, r.id LIMIT ? OFFSET ?", LISTED_MAPPER,
                 pageArgs.toArray());
         return new Page<>(items, page, size, total == null ? 0 : total);
     }

@@ -193,7 +193,10 @@ class CrossingTest extends WorldTest {
         String outline = first.path("generation").path("outline").path("type").asText();
         assertThat(outline).isIn("polygon", "star");
         assertThat(first.path("draws").isEmpty()).as("no generation draw is logged").isTrue();
-        assertThat(first.path("changes").toString()).as("the placeholder is in it").contains("placeholder");
+        String stored = jdbc.queryForObject("SELECT body::text FROM area_log WHERE area_id = ? AND seq = 1", String.class, below);
+        assertThat(stored).as("the placeholder is in it").contains("placeholder");
+        assertThat(first.path("changes").toString()).as("but the hero hadn't seen anything yet, itself on its way included")
+                .doesNotContain("placeholder").doesNotContain("cell:");
         assertThat(entries.get(1).path("kind").asText()).as("the warm-up follows, with no second snapshot")
                 .isNotEqualTo("snapshot");
     }
@@ -282,8 +285,10 @@ class CrossingTest extends WorldTest {
             Thread.sleep(20);
         }
 
-        assertThat(ofBelow).as("the mouse's wait").hasSize(1);
-        assertThat(ofBelow.getFirst().reloading()).isFalse();
-        assertThat(ofBelow.getFirst().fromLogSeq()).isEqualTo(reloadSeq);
+        assertThat(ofBelow).as("the mouse's wait, in parts: all that the hero sees as it arrives").isNotEmpty();
+        assertThat(ofBelow).allSatisfy(batch -> {
+            assertThat(batch.reloading()).isFalse();
+            assertThat(batch.fromLogSeq()).isEqualTo(reloadSeq);
+        });
     }
 }

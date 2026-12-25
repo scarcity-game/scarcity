@@ -24,6 +24,8 @@ import tools.jackson.databind.annotation.JsonDeserialize;
  * A paged listing gives a game or an area {@code childCounts} (how many
  * children of each kind) in place of {@code children} (docs/resources.md,
  * "Generic resource API"); it is null otherwise.
+ * {@code remembered} is only on a resource in a player's view that is out of sight, as it was last seen
+ * (docs/resources.md, "What a player sees"); the resource itself never has it.
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonDeserialize(using = ResourceDeserializer.class)
@@ -32,13 +34,14 @@ import tools.jackson.databind.annotation.JsonDeserialize;
         isGetterVisibility = JsonAutoDetect.Visibility.NONE,
         setterVisibility = JsonAutoDetect.Visibility.NONE,
         creatorVisibility = JsonAutoDetect.Visibility.NONE)
-@JsonPropertyOrder({"resourceKind", "entityKind", "prototype", "id", "version", "children", "childCounts"})
+@JsonPropertyOrder({"resourceKind", "entityKind", "prototype", "id", "version", "children", "childCounts", "remembered"})
 public abstract class Resource implements Cloneable {
 
     private String id;
     private Long version;
     private List<String> children;
     private Map<String, Integer> childCounts;
+    private Boolean remembered;
 
     /** For Jackson; the reader validates. */
     protected Resource() {
@@ -73,6 +76,11 @@ public abstract class Resource implements Cloneable {
         return childCounts;
     }
 
+    /** Whether this is how a player last saw it, now out of sight. */
+    public final boolean remembered() {
+        return Boolean.TRUE.equals(remembered);
+    }
+
     public final boolean stored() {
         return id != null && version != null;
     }
@@ -95,6 +103,13 @@ public abstract class Resource implements Cloneable {
     public final <T extends Resource> T withChildren(List<String> newChildren) {
         Resource copy = copy();
         copy.children = newChildren == null ? null : List.copyOf(newChildren);
+        return self(copy);
+    }
+
+    /** A copy that is only remembered, or that is in sight. */
+    public final <T extends Resource> T withRemembered(boolean outOfSight) {
+        Resource copy = copy();
+        copy.remembered = outOfSight ? Boolean.TRUE : null;
         return self(copy);
     }
 

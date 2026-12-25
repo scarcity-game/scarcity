@@ -10,8 +10,7 @@ reason is gone. Older entries, and those cited by date in migrations, are in
 git: `git log -p -- docs/decisions.md docs/decisions-settled.md`.
 
 ## The design stays open for
-Several players in one area, fog of war for players (#1554), Redis Streams
-for fan-out, area leases across `world` instances, chat over the socket, and
+Several players in one area, Redis Streams for fan-out, area leases across `world` instances, chat over the socket, and
 controllers of different intelligence, all through the same intents API.
 
 ## Time, turns and interruption
@@ -46,6 +45,21 @@ controllers of different intelligence, all through the same intents API.
 - **A mob too big for a passage goes through it anyway.** Nothing gets stuck
   and there is no squeezing state; the wall check on blows makes the overlap
   harmless.
+
+## What a player sees
+- **One stored view per area, whoever asks.** Reads, batches, checksums and the
+  log then agree with no rule per caller. Spectators see what the player sees
+  (the human's choice). Several players will need a view each, and a socket
+  that says whose it wants.
+- **The view has versions of its own.** Going out of sight changes what is
+  shown and not the thing, and true versions would tell that something unseen
+  is acting.
+- **It follows the log entry by entry,** not the end of an advance: what
+  crosses the character's sight within one is shown where it was seen.
+- **A place seen empty is forgotten at once,** unlike a mob's memory: a mob must
+  go on looking for its quarry, a player is shown the place as it is.
+- **Floors have a texture, none of them grey:** otherwise unseen, remembered and
+  seen floor look alike.
 
 ## Combat and characters
 - **Diminishing returns, no hard caps.** Every stat, skill and item value

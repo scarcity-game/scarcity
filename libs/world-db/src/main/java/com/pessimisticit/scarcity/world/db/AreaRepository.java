@@ -40,6 +40,7 @@ public final class AreaRepository {
     private final LogTable logTable;
     private final ResourceWrites resourceWrites;
     private final TurnOutbox turnOutbox;
+    private final ShownAreas shownAreas;
 
     /** An area repository with no intelligence services: no turn is ever dispatched. */
     public AreaRepository(ResourceStore resourceStore, ChangePublisher changePublisher, JdbcTemplate jdbc, LogSettings logSettings) {
@@ -54,6 +55,7 @@ public final class AreaRepository {
         this.logTable = new LogTable(jdbc, logSettings.retention());
         this.resourceWrites = new ResourceWrites(resourceStore);
         this.turnOutbox = turnOutbox;
+        this.shownAreas = new ShownAreas(new SeenAreas(jdbc), logTable);
     }
 
     /**
@@ -140,20 +142,34 @@ public final class AreaRepository {
         String areaId = head.areaId();
         checkFollows(head, snapshot, result);
         List<Change> changes = resourceWrites.write(snapshot, result);
-        if (publish) {
-            changePublisher.publish(ChangeBatch.of(areaId, changes, head.lastSeq(), result.lastSeq(), traceparent));
-        }
         List<LogEntry> entries = new ArrayList<>();
         if (head.snapshotDue()) {
             entries.add(new SnapshotEntry(head.snapshotSeq(), snapshot));
         }
         entries.addAll(result.log());
-        logTable.append(areaId, head.now(), entries);
+        ShownAreas.Shown shown = shownAreas.follow(snapshot, result, entries.getFirst())
+                .orElseGet(() -> new ShownAreas.Shown(changes, false, List.of()));
+        if (publish) {
+            changePublisher.publish(shown.reload() ? ChangeBatch.reload(areaId, result.lastSeq(), traceparent)
+                    : ChangeBatch.of(areaId, shown.changes(), head.lastSeq(), result.lastSeq(), traceparent));
+        }
+        logTable.append(areaId, head.now(), entries, shown.log());
         logTable.saveHead(areaId, result.lastSeq(), head.snapshotDue() ? head.now() : head.lastSnapshotAt());
         if (head.snapshotDue()) {
             logTable.prune(areaId, head.now());
         }
         turnOutbox.offer(areaId, result.area());
+    }
+
+    /**
+     * Ends {@code gameId}, whose last character is dead: its turns are deleted, and its areas are shown whole again, which
+     * tells subscribers to load them afresh.
+     *
+     * @return how many turns it deleted
+     */
+    public int end(String gameId) {
+        shownAreas.lift(gameId).forEach(area -> publishReload(area, logTable.lastSeq(area), null));
+        return turnOutbox.clearGame(gameId);
     }
 
     /**
@@ -176,7 +192,8 @@ public final class AreaRepository {
             throw new IllegalStateException(head.areaId() + " already has a log, up to " + head.lastSeq());
         }
         logTable.append(head.areaId(), head.now(),
-                List.of(new SnapshotEntry(head.snapshotSeq(), snapshot, generation)));
+                List.of(new SnapshotEntry(head.snapshotSeq(), snapshot, generation)), List.of());
+        shownAreas.begin(snapshot);
         logTable.saveHead(head.areaId(), head.snapshotSeq(), head.now());
     }
 

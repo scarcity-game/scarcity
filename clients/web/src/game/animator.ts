@@ -47,6 +47,7 @@ interface Playing {
  *
  * - `hold(truth, now)`: a change was announced; keep showing `truth` (the
  *   state before it) until the log entries that explain it arrive, or `holdMs`.
+ * - `letGo()`: the log was read and has none to play (they are hidden): stop holding.
  * - `push(entries, truth, now)`: new log entries. Each `intent` starts an advance.
  * - `tick(now)` moves the advance on; `frame(truth, now)` is what to draw.
  *
@@ -97,6 +98,12 @@ export class AreaAnimator {
       this.emit();
     }
     if (this.playing === null && this.queue.length === 0) this.heldUntil = now + this.holdMs;
+  }
+
+  letGo(): void {
+    if (this.heldUntil === null || this.playing !== null || this.queue.length > 0) return;
+    this.release();
+    this.emit();
   }
 
   push(entries: readonly LogEntry[], truth: Resources, now: number): void {
