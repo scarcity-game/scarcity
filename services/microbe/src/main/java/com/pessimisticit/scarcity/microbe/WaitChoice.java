@@ -2,10 +2,8 @@ package com.pessimisticit.scarcity.microbe;
 
 import com.pessimisticit.scarcity.controller.Choice;
 import com.pessimisticit.scarcity.world.model.rules.Wait;
-import org.springframework.stereotype.Component;
 
 /** {@code wait} for the configured duration, unless there is somebody to strike in reach ({@link Prey#inReach}). */
-@Component
 public final class WaitChoice implements Choice {
 
     private final Wait.Params params;

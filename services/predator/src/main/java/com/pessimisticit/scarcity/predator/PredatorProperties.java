@@ -16,6 +16,7 @@ public record PredatorProperties(
         @NotNull @Valid @Name("step") StepSettings stepSettings,
         @NotNull @Valid @Name("search") SearchSettings searchSettings,
         @NotNull @Valid @Name("alarm") AlarmSettings alarmSettings,
+        @NotNull @Valid @Name("sleep") SleepSettings sleepSettings,
         @NotNull @Valid @Name("pack") PackSettings packSettings,
         @NotNull @Valid @Name("flee") FleeSettings fleeSettings,
         @NotNull @Valid @Name("wait") WaitSettings waitSettings) {
@@ -33,6 +34,10 @@ public record PredatorProperties(
 
     /** It yells at a foe in sight after {@code quiet} game seconds with none. */
     public record AlarmSettings(@PositiveOrZero double quiet) {
+    }
+
+    /** It falls asleep after {@code quiet} game seconds in which nothing stirred it. */
+    public record SleepSettings(@PositiveOrZero double quiet) {
     }
 
     /** A pack gathers within {@code distance} metres of its quarry, for at most {@code patience} game seconds. */

@@ -15,7 +15,8 @@ and their meaning: `src/main/resources/application.yml`.
   so a step cut short costs nothing. The last leg stops short of the stairs' centre,
   within reach.
 - **Waiting avoids a deadlock.** Turns are strictly ordered, so when a creature blocks
-  the only way, the diver must wait to give it its turn to move.
+  the only way, the diver must wait to give it its turn to move. One that sleeps never
+  moves, so the diver plans as if it weren't there: the noise of its steps wakes it.
 - **The last depth:** on a level at `diver.max-depth` or deeper, `DepthLimit`, a
   `TurnGate`, rests every turn. The diver stays up and the level stands still until the
   owner abandons the game or the sweep closes it

@@ -177,6 +177,25 @@ class TurnDispatchTest extends WorldTest {
                 + "'%\"hear\"%'", Integer.class)).as("nor in the log").isZero();
     }
 
+    @Test
+    void aSleepingMobIsNotAskedUntilANoiseWakesItAndThenKnowsWhatWokeIt() throws Exception {
+        String mob = goblin("entity:00000000-0000-4000-8000-0000000000e1", new Position(8.0, 2.0));
+        // The test before may have left the service failing; no advance asks it again until the timeout is over.
+        Thread.sleep(TIMEOUT.toMillis());
+        String sleep = "{\"actionSpec\":{\"type\":\"sleep\",\"params\":{}}}";
+        String step = "{\"actionSpec\":{\"type\":\"step\",\"params\":{\"to\":{\"x\":8.0,\"y\":6.0}}}}";
+        // The orbiter waits, the goblin sleeps, the orbiter waits twice more, then steps away; the goblin is asked again.
+        answers(List.of(new Answer(200, WAIT), new Answer(200, sleep), new Answer(200, WAIT), new Answer(200, WAIT),
+                new Answer(200, step), new Answer(200, WAIT)));
+        offerTheOrbitersTurn();
+
+        await(() -> intents() == 6);
+        List<JsonNode> asked = ASKED.stream().filter(request -> request.path("entity").asText().equals(mob)).toList();
+        assertThat(asked).extracting(request -> request.path("since").asDouble()).startsWith(0.0, 3.0);
+        assertThat(WorldJson.fromJson(asked.get(1).path("memory").toString(), Memory.class).heard())
+                .containsExactly(new Heard(Noise.Kind.STEP, 2.5, Compass.NORTH, 3.0));
+    }
+
     /** Adds a goblin that {@code orbital} plays, idle; returns its id. */
     private String goblin(String id, Position at) {
         Entity goblin = Prototypes.get("goblin").withPosition(at).withController(entity(WorldIds.ORBITER).controller())

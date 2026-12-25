@@ -10,8 +10,6 @@ import com.pessimisticit.scarcity.world.model.mob.Species;
 import com.pessimisticit.scarcity.world.model.rules.Step;
 import java.util.Optional;
 import java.util.random.RandomGenerator;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
 
 /**
  * {@code step} a short way, clear as the area is this turn ({@link ClearStep}). A creature whose species drifts
@@ -19,7 +17,6 @@ import org.springframework.stereotype.Component;
  * straight line to them, with no thought for walls. Any other, or one with no clear step that way, wanders on a heading
  * drawn uniformly. Not feasible with someone to strike in reach, or with no clear step: then it waits (#316).
  */
-@Component
 public final class StepChoice implements Choice {
 
     /** How many headings toward its prey are drawn before it wanders instead. */
@@ -29,7 +26,6 @@ public final class StepChoice implements Choice {
     private final double driftSd;
     private final RandomGenerator rng;
 
-    @Autowired
     public StepChoice(MicrobeProperties microbeProperties, RandomGenerator rng) {
         this(microbeProperties.stepSettings().distance(), microbeProperties.stepSettings().driftSd(), rng);
     }

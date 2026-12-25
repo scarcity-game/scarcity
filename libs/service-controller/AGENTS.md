@@ -26,6 +26,9 @@ Security.
   only) and comes back in `situation.memory()`.
 - Work shared by several choices may be kept for that one `Situation`, as
   `libs/hunting` does.
+- **A mob's choices go through `Slumber`** (`unless`), and its `choice()` is one of
+  them, so that `sleep` is the only one feasible when it falls asleep. Every answer has
+  to carry `Slumber.awake`'s mind, or the mob never sleeps.
 - Movement choices check their step with `ClearStep`; fighting ones find their foe
   with `Hostiles`. In socket mode the faction relations are the standard ones, not the
   game's.

@@ -66,6 +66,13 @@
       <artifactId>spring-boot-micrometer-tracing-test</artifactId>
       <scope>test</scope>
     </dependency>
+    <!-- The advance, in memory: a band of goblins played turn after turn. -->
+    <dependency>
+      <groupId>com.pessimistic-it.scarcity</groupId>
+      <artifactId>world-engine</artifactId>
+      <version>${project.version}</version>
+      <scope>test</scope>
+    </dependency>
     <!-- world-model's rule test helpers: FakeContext, ScriptedRandom. -->
     <dependency>
       <groupId>com.pessimistic-it.scarcity</groupId>

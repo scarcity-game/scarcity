@@ -105,11 +105,20 @@ Stairs lead to another area. An entity takes them by the `traverse` action.
 
 ### Dormant mobs
 A mob whose action in progress is `sleep` is **dormant**: it is not idle, so it is
-in no queue, gets no turn and doesn't hold up an advance.
+in no queue, gets no turn, costs no request and doesn't hold up an advance.
+- **Its intelligence service decides that it sleeps**, never `world` ("Intelligence
+  services"). Players and npcs can't.
 - **It has no end of its own.** Its `end` is a number far past any game time (at
   least `ActionInProgress.FOREVER`), and the engine never runs an area on to it.
-- **It wakes when it is interrupted** ("Interruption"), and is idle from that time.
-- A dormant mob is after nobody, so it doesn't keep an area running ("Pursuit").
+- **It wakes when it hears a noise** ("Hearing") **or is interrupted**
+  ("Interruption"), and is idle from that time, in the middle of an advance too. The
+  noise that woke it is in its memory. Sight doesn't wake it.
+- **Waking and walking make no noise**, so mobs don't wake each other but by a fight
+  or a yell. That keeps clusters able to settle.
+- It heals as before, defends itself as if awake, and is after nobody, so it doesn't
+  keep an area running ("Pursuit").
+- A mob made before `sleep` existed doesn't have it in its `actions`, and never
+  sleeps.
 
 ## Actions
 A resource changes the game state only through **actions**. One with no actions
@@ -188,7 +197,7 @@ finite, or 0 for an instant type.
   same time as a rat's wait.
 
 ### Interruption
-Two things interrupt an action in progress. It ends at the current game time:
+Three things interrupt an action in progress. It ends at the current game time:
 1. **An effect acts upon the resource**, as a target or by changing it, even if
    it changes nothing. Not interrupted: the resource whose own action set the
    effect off, and a resource the effect creates. An effect that starts an
@@ -198,6 +207,7 @@ Two things interrupt an action in progress. It ends at the current game time:
    is no other boundary. The engine works out the first contact of every moving
    channel from the current lines and speeds, again after every event. Both
    movers of a contact are interrupted. An entity that isn't moving is not.
+3. **A noise**, but only a dormant mob that hears it ("Dormant mobs").
 
 An interrupted `channel` stays where it got to. An interrupted `end` action
 never applies its effect. A `start` action is not interrupted in its recovery:
@@ -249,7 +259,7 @@ the context it needs, and the response carries the chosen action.
     "factions": { "goblin": {"hostileTo": ["player"]}, "…": "…" },
     "memory": { "lastSeen": [ {"entity": "entity:…", "position": {"x": 3.5, "y": 5.5}, "time": 11.0} ],
                 "heard": [ {"kind": "fight", "loudness": 2.4, "direction": "north-east", "time": 11.5} ],
-                "mind": {"mode": "flee", "since": 9.0, "nerve": 0.31, "goal": {"x": 5.5, "y": 2.5}, "alarmed": 11.0} },
+                "mind": {"mode": "flee", "since": 9.0, "nerve": 0.31, "goal": {"x": 5.5, "y": 2.5}, "alarmed": 11.0, "awake": 0.0} },
     "passage": 0.32
   }
   ```
@@ -267,6 +277,11 @@ the context it needs, and the response carries the chosen action.
 - **The turn response.** `200` with `{"actionSpec": …, "reported": …, "mind": …}`.
   `world` applies it as an intent of the principal, with `ifVersion` the turn's
   `version`. Inside an advance there is no version to check.
+- **Falling asleep.** A service answers `sleep` for a mob with nothing to do: awake for
+  30 s of game time (each service's `sleep.quiet`) in which it saw no foe and heard
+  nothing, with nobody to follow, no player's or npc's character in sight, and not
+  fleeing (`Slumber`, `libs/service-controller`). `mind.awake` has since when it is
+  awake: its first turn since it was made or last slept.
 - **The outbox.** If the advance commits with an active entity whose service
   couldn't answer, the same transaction writes a row to `world`'s turn outbox. A
   dispatcher builds the context from the committed area, calls the service
@@ -316,7 +331,7 @@ An action or effect that makes a noise says how loud it is, by triggering the
   listener anything puts it in `hear`, not in `noise`, which names both.
 - **A mob hears by the same rules and learns the same**, but into its memory
   (`heard`): it gets no `hear`. That isn't acting upon it, so it interrupts and
-  writes nothing.
+  writes nothing, except that a dormant mob wakes ("Dormant mobs").
 
 ### Memory
 `world` keeps a mob's memory and sends it as `memory`:

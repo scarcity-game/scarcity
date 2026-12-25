@@ -250,8 +250,7 @@ final class Advance {
         if (state.actionInProgress() != null) {
             return state.dormant() ? Double.POSITIVE_INFINITY : state.actionInProgress().end();
         }
-        boolean waiting = state.behaviour() != null && !blocked.containsKey(id);
-        return waiting ? now : Double.POSITIVE_INFINITY;
+        return state.behaviour() != null && !blocked.containsKey(id) ? now : Double.POSITIVE_INFINITY;
     }
 
     /**
@@ -409,6 +408,7 @@ final class Advance {
         }
         actedUpon.stream().filter(EffectEntry.ActedUpon::interrupted)
                 .forEach(acted -> interrupt(acted.resource(), self, true));
+        ctx.woken().forEach(id -> interrupt(id, self, true));
         ctx.departures().forEach(areaRun::depart);
         ctx.deaths().forEach(areaRun::died);
         pushAll(ctx.followUps());

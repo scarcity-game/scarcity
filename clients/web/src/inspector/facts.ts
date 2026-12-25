@@ -92,12 +92,15 @@ export interface Surroundings {
   leadsTo?: string;
 }
 
+/** From this `end` on an action never ends by itself (docs/actions.md, "Dormant mobs"). */
+const FOREVER = 1e12;
+
 /** The action in progress and how long it still takes ("moving, 1 s left"; its params and times in the tooltip), or "idle". */
 export function actionOf(entity: Resource, { resources, now }: Surroundings = {}): Shown {
   const action = entity.actionInProgress as Record<string, unknown> | undefined;
   if (!action || typeof action !== 'object') return { value: 'idle' };
   const end = numberOf(action.end);
-  const left = end === null || now === undefined ? 0 : end - now;
+  const left = end === null || end >= FOREVER || now === undefined ? 0 : end - now;
   const time = left > 0 ? `, ${formatQuantity(left, 'time')} left` : '';
   return {
     value: `${doing(textOf(action.type))}${objectText(action.params, resources)}${time}`,

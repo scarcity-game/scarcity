@@ -13,6 +13,7 @@ import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Turn;
 import com.pessimisticit.scarcity.world.model.WorldJson;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
+import com.pessimisticit.scarcity.world.model.rules.Sleep;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -178,6 +179,24 @@ class FogTest {
                 .as("the hero's own noise, and nobody told of it").contains("noise").doesNotContain("hear");
         assertThat(text(advance.log())).doesNotContain("heard");
         assertThat(states(seen).get(RAT).toString()).doesNotContain("heard");
+    }
+
+    @Test
+    void aSleeperIsShownAsleepInSightAndNothingIsToldOfOneOutOfSight() {
+        store.put(RAT, store.state(RAT).withActions(List.of("wait", "sleep")).withPosition(new Position(6.0, 7.0)));
+        Rat tired = new Rat(_ -> Sleep.specFor());
+        SeenAdvance hidden = act(Room.waitFor(1.0), tired);
+        assertThat(store.state(RAT).dormant()).isTrue();
+        assertThat(text(hidden.log())).doesNotContain(RAT).doesNotContain("sleep");
+
+        act(Room.stepTo(BY_THE_GAP.x(), BY_THE_GAP.y()), tired);
+        assertThat(shown(RAT).dormant()).as("sight doesn't wake it").isTrue();
+
+        // It hears the hero go: awake in sight, and what it does once out of sight is not told.
+        act(Room.stepTo(HOME.x(), HOME.y()), STILL);
+        assertThat(store.state(RAT).dormant()).isFalse();
+        assertThat(shown(RAT).remembered()).isTrue();
+        assertThat(shown(RAT).dormant()).as("it was seen waking").isFalse();
     }
 
     @Test
