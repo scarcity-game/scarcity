@@ -178,9 +178,8 @@ const SHEETS = new Map<string, unknown>([[DESCENT_PLAYER, hurtSheet], [DESCENT_G
 /** What the server says of a stuck turn: a scene sets it. */
 export const stuckTurn: { reply: { stuck: boolean; entity?: string } } = { reply: { stuck: false } };
 
-/** What the server works out: whether a turn is stuck, a way, the odds of a strike, either way round, and a sheet. */
+/** What the server's rules work out: a way, the odds of a strike, either way round, and a sheet. */
 function rulesReply(pathname: string, params: URLSearchParams): Reply | null {
-  if (pathname.endsWith('/stuck-turn')) return ok(stuckTurn.reply);
   if (pathname === '/api/world/way') return wayReply(params);
   if (pathname === '/api/world/odds/throw') return throwOdds(params);
   if (pathname === '/api/world/odds/strike') return ok(params.get('striker') === DESCENT_GOBLIN ? goblinsOdds : oddsOnGoblin);
@@ -204,7 +203,7 @@ export function reply(url: URL, method = 'GET'): Reply | null {
 
 async function fulfil(route: Route, unmatched: string[]): Promise<void> {
   const url = new URL(route.request().url());
-  const found = reply(url, route.request().method());
+  const found = url.pathname.endsWith('/stuck-turn') ? ok(stuckTurn.reply) : reply(url, route.request().method());
   if (found === null) {
     unmatched.push(`${route.request().method()} ${url.pathname}${url.search}`);
     await route.fulfill({ status: 404, contentType: 'application/problem+json', body: '{"status":404}' });
