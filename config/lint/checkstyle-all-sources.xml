@@ -4,29 +4,14 @@
   "https://checkstyle.org/dtds/configuration_1_3.dtd">
 <!--
   Checks that apply to main AND test sources (execution
-  lint-checkstyle-all-sources): naming conventions with Checkstyle's default
-  patterns, hygiene and import order. Naming has no baseline: a name that can't be changed
-  patterns, and hygiene. Naming has no baseline, except the short-name rule (#615), baselined per file: a name that can't be changed
-  (a JSON wire key) is reported to the human, never suppressed. The hygiene
-  and import-order checks are baselined in
-  checkstyle-all-sources-suppressions.xml. The
-  complexity limits are main-only, in checkstyle.xml. See README.md.
-  patterns (lambda parameters are stricter: two or more characters, or _),
-  hygiene and import order. The default-pattern naming checks have no
-  baseline: a name that can't be changed (a JSON wire key) is reported to the
-  human, never suppressed. LambdaParameterName, the hygiene and the
-  import-order checks are baselined in checkstyle-all-sources-suppressions.xml.
-  Entries need the human's OK; epic #615's rules were approved on 2026-12-06.
-  The complexity limits are main-only, in checkstyle.xml. See README.md.
+  lint-checkstyle-all-sources): naming conventions, hygiene and import order.
+  Nothing is suppressed: a name that can't be changed (a JSON wire key) is
+  reported to the human. The complexity limits are main-only, in
+  checkstyle.xml. See README.md.
 -->
 <module name="Checker">
   <property name="severity" value="error"/>
   <property name="fileExtensions" value="java"/>
-
-  <module name="SuppressionFilter">
-    <property name="file" value="${checkstyle.suppressions.file}"/>
-    <property name="optional" value="false"/>
-  </module>
 
   <module name="NewlineAtEndOfFile">
     <property name="lineSeparator" value="lf"/>

@@ -137,8 +137,8 @@ anywhere else.
   `config/docker/maven-deps.Dockerfile` and runs
   `config/docker/maven-deps.py --write` (`config/docker/README.md`).
 - **Java lint is part of `verify`** (`config/lint/README.md`). A method over a
-  limit gets split, not suppressed. Baseline entries may be deleted, never
-  added without the human's OK.
+  limit gets split, not suppressed. There is no baseline; a suppression needs
+  the human's OK.
 - **Configuration is checked with Bean Validation**: `@Validated`
   `@ConfigurationProperties` records, not hand-written checks.
 - **Web client:** React + TypeScript + Vite, desktop browsers only.
