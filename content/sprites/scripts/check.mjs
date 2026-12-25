@@ -33,6 +33,8 @@ const SPLAT_FRAMES = [3, 4];
 const QUALITY_WORDS = 'libs/world-model/src/main/java/com/pessimisticit/scarcity/world/model/Quality.java';
 /** The game's blood colours: the stains' `bloodColors` covers every one. */
 const BLOOD_COLORS = 'libs/world-model/src/main/java/com/pessimisticit/scarcity/world/model/BloodColor.java';
+/** What the game's floors are made of: `floors` covers every one. */
+const FLOORS = 'libs/world-model/src/main/java/com/pessimisticit/scarcity/world/model/Floor.java';
 /** Size caps per symbol: a sprite frame or overlay, and a pattern's one tile. A backstop against pasted-in art, not a style rule. */
 const MAX_FRAME_BYTES = 2 * 1024;
 const MAX_TILE_BYTES = 12 * 1024;
@@ -431,6 +433,14 @@ function checkStains() {
   }
 }
 
+/** `floors` has a pattern for exactly the floors of the game (`Floor.java`). */
+function checkFloors() {
+  const names = [...readFileSync(join(repo, FLOORS), 'utf8').matchAll(/@JsonProperty\("([a-z-]+)"\)/g)].map((m) => m[1]);
+  if (!names.length) fail(`${FLOORS}: no floors found`);
+  for (const name of names) if (!manifest.patterns[manifest.floors[name]]) fail(`floors: ${name} has no pattern`);
+  for (const name of Object.keys(manifest.floors)) if (!names.includes(name)) fail(`floors: ${name} is not a floor of the game`);
+}
+
 /** `qualities` marks exactly the qualities of the game (`Quality.java`), and every overlay's `mark` is inside the box. */
 function checkQualities() {
   const words = [...readFileSync(join(repo, QUALITY_WORDS), 'utf8').matchAll(/@JsonProperty\("([a-z]+)"\)/g)].map((m) => m[1]);
@@ -475,6 +485,7 @@ checkMaterials();
 checkSlots();
 checkRemains();
 checkStains();
+checkFloors();
 checkQualities();
 
 if (problems.length) {

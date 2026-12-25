@@ -58,6 +58,39 @@ A **creature** is a `mob`, `npc` or `player`; "mob" means only the
 `entityKind`. **Level** is a creature's strength, never a place: an area has a
 `depth`, and its **floor** is `depth` + 1.
 
+## What a player sees
+An area with a user's living character in it, or on its way there, is served
+as that character's **view** of it, to everyone: the player and
+spectators alike, whoever's token it is. All reads (the resource API, the log)
+and the area's change batches are of the view, so they agree with each other,
+and nothing outside it can be read. Every other area is served whole, as are the areas
+a user watches services play in. Until areas have several players
+there is one character per area, so one view.
+
+- **In sight** is what the character perceives, by the line of sight mobs have
+  (`actions.md`, "Line of sight"), as far as its `vision` (10 m without one). It is in the view as it is now. The character itself always is.
+- **Remembered** is what it has seen and doesn't see now: cells, walls, creatures, stashes and
+  the items they hold, each as it was last seen, whatever has become of it.
+  The cell or entity then has `"remembered": true` among its keys (an item has not: its holder does). A client
+  draws it dimmed and offers no action on it.
+- **A place seen again** shows what is there now: one that was remembered there
+  and is gone leaves the view. So a creature seen stepping round a corner is
+  not remembered: the place where it was last seen is in sight, and empty.
+- **The area itself** is always in its view. Its `children` are those in the view, and
+  `activeEntity` and `pending` name only those in sight: while it is the turn
+  of one out of sight there is no `activeEntity`.
+- **Versions** are the view's own: +1 for each change of what is shown, going out of
+  sight and coming back included, so they tell nothing of what goes on unseen. The
+  character's are its true ones, as it is always in sight, so they serve as an intent's `ifVersion`.
+- **Changes.** Something first seen is `created`, though it may be old;
+  something found gone is `deleted`; going out of sight sets `remembered`, coming back unsets it.
+- **Death.** When the character dies the game's areas are served whole, and each
+  that wasn't is published as a reload. An abandoned game whose character lives stays as it was seen.
+- **Levels it left** stay as it last saw them.
+
+The views are kept in `seen_resource`, written in the transaction of the advance
+(`libs/world-engine`, `Fog`; `libs/world-db`, `SeenAreas`).
+
 ## Versions
 - A resource's integer `version` rises by one on every change, in the
   transaction that writes it. It never goes down or repeats.
@@ -94,7 +127,7 @@ A **creature** is a `mob`, `npc` or `player`; "mob" means only the
   `If-None-Match` (also `W/`) gets a 304.
 
 ## Generic resource API
-Four read-only operations. `world` serves them under `/api/world/resources`; a
+Five read-only operations. `world` serves them under `/api/world/resources`; a
 JWT is required. Errors are `{"error"}`: 400 for a bad query, 404 for an
 unknown id.
 
@@ -118,6 +151,10 @@ unknown id.
    `{"id":"area:…","versions":{"<id>":<version>,…},"checksum":"<8 hex>","logSeq":<seq>}`.
    `logSeq` is read in the same snapshot. It is 0 for an area whose log is
    empty, and absent for a game.
+5. **Get several:** `GET {prefix}/by-id?id=<id>&id=<id>…`, 1 to 50 ids (else a
+   400): `{"items":[…]}`, each as "Get one" returns it, in no particular order.
+   Ids that don't exist are left out. For the resources one batch creates: a
+   step can bring dozens of cells into sight.
 
 **Pages:** `page` (default 0) and `size` (default 50; above 200 counts as
 200). The body is `{"items":[…],"page":0,"size":50,"total":N}`.

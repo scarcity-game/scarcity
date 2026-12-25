@@ -13,19 +13,19 @@ import tools.jackson.databind.node.ObjectNode;
  * {@code resourceKind} (the {@code type} column). It still holds
  * {@code entityKind} and {@code prototype}, which pick the Java class.
  */
-final class StoredState {
+public final class StoredState {
 
     private StoredState() {
     }
 
-    static String of(Resource resource) {
+    public static String of(Resource resource) {
         ObjectNode node = (ObjectNode) WorldJson.toTree(resource);
         node.remove(List.of("resourceKind", "id", "version", "children", "childCounts"));
         return node.toString();
     }
 
     /** Rebuilds the typed resource from its columns. */
-    static Resource read(String id, ResourceKind kind, long version, List<String> children, String stateJson) {
+    public static Resource read(String id, ResourceKind kind, long version, List<String> children, String stateJson) {
         ObjectNode node = (ObjectNode) WorldJson.fromJson(stateJson, JsonNode.class);
         ObjectNode full = node.objectNode();
         full.put("resourceKind", kind.prefix());

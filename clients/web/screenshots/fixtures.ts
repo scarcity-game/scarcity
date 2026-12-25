@@ -2,6 +2,7 @@
 // log is the replay fixture of the unit tests (src/replay/throwFixture.ts) with a
 // snapshot that holds the whole room, so the live view and the replay agree.
 import { AREA, ORBITER, PILLAR, RUBBLE, throwEntries, throwSnapshot } from '../src/replay/throwFixture.ts';
+import { readFileSync } from 'node:fs';
 import type { LogChange, LogEntry } from '../src/log/types.ts';
 import { dressedAs, gameAppearances } from '../src/sprites/appearanceFixture.ts';
 
@@ -519,4 +520,33 @@ export const bestiaryCells = bestiaryWalls.map((w) => w.cell);
 export const bestiary = {
   ...{ id: BESTIARY, resourceKind: 'area', version: 1, children: [...bestiaryEntities.map((e) => e.id), ...bestiaryCells.map((c) => c.id)] },
   ...{ name: 'Bestiary', time: 900, depth: 1 },
+};
+
+// Fog of war: a generated descent level as the server serves it to a player who has walked through part of it: what is
+// in sight now, and what was seen before (`remembered`). fogView.json is the output of world-engine's `Fog` for a level
+// of world-seed's, not drawn by hand, so the scene shows the server's own line of sight.
+export const FOG = 'area:00000000-0000-4000-8000-000000000900';
+export const FOG_PLAYER = 'entity:00000000-0000-4000-8000-000000000901';
+interface FogView {
+  position: { x: number; y: number };
+  cells: (Record<string, unknown> & { id: string })[];
+  entities: (Record<string, unknown> & { id: string; name: string; children: string[] })[];
+}
+const fogView = JSON.parse(readFileSync(new URL('./fogView.json', import.meta.url), 'utf8')) as FogView;
+/** The jackal last seen in the western corridor. */
+export const FOG_JACKAL = fogView.entities.find((each) => each.name === 'jackal' && each.remembered === true)!.id;
+export const fogItems = arenaItems(43);
+export const fogEntities = [
+  ...fogView.entities.map((each) => ({ ...entity(each.id, each), id: each.id, children: each.children })),
+  {
+    ...entity(FOG_PLAYER, {
+      ...playerState, position: fogView.position, version: 5, wielding: { weapon: { skill: 'swords', reach: 0.9 }, mass: 1200 },
+    }),
+    id: FOG_PLAYER, children: fogItems.carried.map((held) => held.id),
+  },
+];
+export const fogCells = fogView.cells;
+export const fog = {
+  ...arenaArea(FOG, 'Level 4', fogEntities, turn({ id: FOG_PLAYER, controller: playerState.controller })), floor: 'clay',
+  children: [...fogEntities.map((each) => each.id), ...fogCells.map((each) => each.id)],
 };

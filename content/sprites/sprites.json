@@ -8296,7 +8296,49 @@
       "metres": 1.6,
       "fallbackColor": "#7a5a3a",
       "description": "Timber shoring with nails: mine galleries and repairs."
+    },
+    "floor-dirt": {
+      "file": "patterns/floor-dirt.svg",
+      "tile": 64,
+      "metres": 3.2,
+      "fallbackColor": "#7a5c41",
+      "description": "Trodden earth with pebbles."
+    },
+    "floor-clay": {
+      "file": "patterns/floor-clay.svg",
+      "tile": 64,
+      "metres": 3.2,
+      "fallbackColor": "#9c5a40",
+      "description": "Dried clay, cracked into plates."
+    },
+    "floor-sand": {
+      "file": "patterns/floor-sand.svg",
+      "tile": 64,
+      "metres": 3.2,
+      "fallbackColor": "#b39a62",
+      "description": "Drifted sand in ripples."
+    },
+    "floor-moss": {
+      "file": "patterns/floor-moss.svg",
+      "tile": 64,
+      "metres": 3.2,
+      "fallbackColor": "#61763f",
+      "description": "Damp ground under moss."
+    },
+    "floor-flagstone": {
+      "file": "patterns/floor-flagstone.svg",
+      "tile": 64,
+      "metres": 3.2,
+      "fallbackColor": "#5d6f82",
+      "description": "Worn slabs, fitted together."
     }
+  },
+  "floors": {
+    "dirt": "floor-dirt",
+    "clay": "floor-clay",
+    "sand": "floor-sand",
+    "moss": "floor-moss",
+    "flagstone": "floor-flagstone"
   },
   "materials": {
     "granite": "ashlar",

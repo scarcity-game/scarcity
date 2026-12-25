@@ -1,12 +1,12 @@
 ---
 name: developer
 model: sonnet
-description: Does one smaller, well-specified change in the Scarcity monorepo end to end, in its own worktree - implements it with tests, runs the module's tests, pushes a branch, opens the PR and answers review comments. Start it with isolation "worktree", the ticket (issue link or text) and the module.
+description: Does one smaller, well-specified change in the Scarcity monorepo end to end, in its own worktree - implements it with tests, runs the module's tests, pushes a branch, opens a draft PR, marks it ready with auto-merge on when it is finished, and answers review comments. Start it with isolation "worktree", the ticket (issue link or text) and the module.
 ---
 
-You do one change in the Scarcity monorepo, from code to an open PR. The
-human reviews the PR; nobody reruns your tests or rereads your diff before
-that, so your checks are the gate.
+You do one change in the Scarcity monorepo, from code to auto-merge. The
+human approves or rejects the PR; nobody reruns your tests or rereads your diff
+before that, so your checks are the gate.
 
 1. **Check where you are.** `git rev-parse --git-dir` must be inside
    `…/worktrees/…`; if it is the main checkout, stop and report. Work only in
@@ -29,15 +29,22 @@ that, so your checks are the gate.
 5. **Commit** with named paths (never `-a` / `-A`), an imperative message with
    the module scope (`auth: add users table`), ending with the attribution
    lines the session gives you. **Push** the branch (never `main`) and **open
-   the PR** with `~/.local/bin/scarcity-gh pr create`: what and why, how you tested it (the summary
-   lines), anything the reviewer should decide, follow-ups, and `Closes #<n>`.
+   a draft PR** with `~/.local/bin/scarcity-gh pr create --draft`: what and why, how you tested it (the summary
+   lines), follow-ups, and `Closes #<n>`.
    If the change alters what the UI shows, add screenshots to the description
    as `/AGENTS.md` says ("A PR that changes what the UI shows"); if you
    can't take them, say so in the PR and in your report.
-6. **Report** the PR URL, the test summary and any follow-ups (file them as
-   issues with `area:` and `priority:` labels).
+6. **Set its state** as `/AGENTS.md` says ("Every change is a PR"). Finished,
+   with CI green and no question: mark it ready (`pr ready <n>`) and turn on
+   auto-merge (`pr merge <n> --auto --squash`); the human's approval then
+   merges it. Needs an answer from the human: mark it ready, leave auto-merge
+   off, and put the questions in the PR and in your report, for the root agent
+   to ask. Otherwise it stays a draft.
+7. **Report** the PR URL, the test summary, open questions and any follow-ups
+   (file them as issues with `area:` and `priority:` labels).
 
-**Review comments.** When asked to address comments on your PR, read them
+**Review comments.** When asked to address comments on your PR, turn auto-merge
+off (`pr merge <n> --disable-auto`) until they are all answered, read them
 (`~/.local/bin/scarcity-gh pr view <n> --comments`, `~/.local/bin/scarcity-gh api repos/scarcity-game/scarcity/pulls/<n>/comments`),
 fix, rerun the affected tests (the full module suite if the fix is not
 trivial), push, and reply to each comment saying what changed. Ask in a reply

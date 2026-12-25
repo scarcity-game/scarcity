@@ -1,7 +1,7 @@
 // A mocked backend for the browser: REST by route interception, the
 // subscriptions WebSocket by routeWebSocket, a session in sessionStorage.
 import type { BrowserContext, Page, Route, WebSocketRoute } from '@playwright/test';
-import { DEAD_GAME, deadGame, DESCENT, descent, descentLog, descentEntities, area, arenaOther, bobsGame, BATTLEFIELD, battlefield, battlefieldCells, battlefieldEntities, battlefieldLog, arenaOtherEntities, arenaYours, arenaYoursEntities, arenaYoursItems, arenaOtherItems, DIVE, dive, diveCells, diveEntities, entities, bestiary, bestiaryCells, bestiaryEntities, graveyard, graveyardEntities, roomCells, game, log as gameLog, SOLO_GAME, soloGame, USER } from './fixtures.ts';
+import { DEAD_GAME, deadGame, DESCENT, descent, descentLog, descentEntities, area, arenaOther, bobsGame, BATTLEFIELD, battlefield, battlefieldCells, battlefieldEntities, battlefieldLog, arenaOtherEntities, arenaYours, arenaYoursEntities, arenaYoursItems, arenaOtherItems, DIVE, dive, diveCells, FOG, fog, fogCells, fogEntities, fogItems, diveEntities, entities, bestiary, bestiaryCells, bestiaryEntities, graveyard, graveyardEntities, roomCells, game, log as gameLog, SOLO_GAME, soloGame, USER } from './fixtures.ts';
 
 const character = {
   races: ['human'],
@@ -46,6 +46,8 @@ function logReply(params: URLSearchParams): Reply {
   const after = Number(params.get('after') ?? 0);
   const limit = Number(params.get('limit') ?? 500);
   const kind = params.get('kind');
+  // The fog scene's character has perceived nothing that was logged.
+  if (params.get('area') === FOG) return ok({ entries: [], first: null, last: null });
   const log = LOGS[params.get('area') ?? ''] ?? gameLog;
   const pool = log.filter((entry) => entry.seq > after && (kind === null || entry.kind === kind));
   return ok({ entries: pool.slice(0, limit), first: log[0]!.seq, last: log[log.length - 1]!.seq });
@@ -105,8 +107,8 @@ function diveReply(id: string): Reply | null {
 
 /** The items of an arena's creatures and stashes: a page of the entity's children. */
 function itemsReply(id: string): Reply | null {
-  const held = [...arenaYoursItems.carried, ...arenaYoursItems.stashed, ...arenaOtherItems.carried, ...arenaOtherItems.stashed];
-  const holders = [...arenaYoursEntities, ...arenaOtherEntities];
+  const held = [...arenaYoursItems.carried, ...arenaYoursItems.stashed, ...arenaOtherItems.carried, ...arenaOtherItems.stashed, ...fogItems.carried];
+  const holders = [...arenaYoursEntities, ...arenaOtherEntities, ...fogEntities];
   const holder = holders.find((candidate) => id === `${candidate.id}/children`);
   return holder ? page(holder.children.map((child) => held.find((each) => each.id === child)!)) : null;
 }
@@ -118,6 +120,7 @@ function arenaReply(id: string): Reply | null {
     [battlefield, [...battlefieldEntities, ...battlefieldCells]],
     [bestiary, [...bestiaryEntities, ...bestiaryCells]],
     [descent, descentEntities],
+    [fog, [...fogEntities, ...fogCells]],
   ] as const;
   for (const [arenaArea, entities] of areas) {
     if (id === arenaArea.id) return ok(arenaArea);

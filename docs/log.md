@@ -156,6 +156,27 @@ more than 500 is read as 500. `kind` is optional. Entries come in ascending
 `null` for an empty one. An unknown area gives an empty log. The log is not a
 resource: it has no version and no `ETag`.
 
+### What a player reads
+The log of an area shown as its character's view (`resources.md`, "What a
+player sees") is what the character perceived; what happened out of its sight
+isn't in it.
+- **Which entries.** One is there when what it is about, or whom its effect
+  names or acts upon, was in sight before or after it, or when it changed the view. A `contact` needs both in sight.
+- **`changes`** are the view's, at the view's versions: something that comes into sight is `created`, with its
+  `parent`; something that goes out of sight is `changed`, with
+  `remembered: true` in its state; something found gone is `destroyed`. A
+  `snapshot` holds the view. So it replays as any log does.
+- **What it leaves out.** `actedUpon` names only those in sight, and an action of
+  one that went out of sight has no `result`. An effect's `params` are as
+  they were, so a blow from the dark names its striker's id, which can't be read.
+- **Gaps.** `seq`s have gaps, `cause` and `root` may name an entry that isn't there,
+  and `first` and `last` are the whole log's bounds. `limit` counts the entries
+  returned, so a page with fewer than `limit` has read everything up to `last`.
+- Once the character is dead the whole log can be read.
+
+The stored entry keeps both (`area_log.body` and `area_log.seen`). A view that begins
+in an area with a log turns its newest snapshot into one of the view.
+
 ### Following the log live
 Entries are pulled, never pushed. What is pushed is how far the log goes.
 - `world` sets `logSeq` on every change batch: the `seq` of the last entry the

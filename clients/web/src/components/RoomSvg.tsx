@@ -1,16 +1,17 @@
 import { useId, type KeyboardEvent, type MouseEvent, type PointerEvent } from 'react';
 import type { MoveOverlay as Move } from '../game/control/useMoveMode.ts';
 import { nameOf } from '../inspector/facts.ts';
-import type { Resource } from '../resources/cache.ts';
+import { isRemembered, type Resource } from '../resources/cache.ts';
 import { drawnRadius, phaseOf } from '../sprites/choice.ts';
 import { EntitySprite } from '../sprites/Sprite.tsx';
 import { manifest } from '../sprites/manifest.ts';
 import { wallTurnAt } from '../sprites/stain.ts';
-import { FloorCells } from './FloorCells.tsx';
+import { FloorCells, floorCellsOf } from './FloorCells.tsx';
 import { HealthBars } from './HealthBars.tsx';
 import { PREFS } from '../prefs/catalogue.ts';
 import { usePreference } from '../prefs/store.ts';
 import { MoveOverlay } from './MoveOverlay.tsx';
+import { markState } from './markState.ts';
 import { fillOf, lookOf, patternId, type MaterialPatterns } from './materials.ts';
 import {
   boundsOfShapes,
@@ -142,11 +143,10 @@ function EntityMark({ entity, pos, flags, events, actedUpon, wallTurn }: EntityM
       data-entity-id={entity.id}
       data-kind={String(entity.entityKind)}
       className={flags.highlighted ? 'entity-mark highlighted' : 'entity-mark'}
-      data-selected={flags.selected ? 'true' : undefined}
       role="button"
       tabIndex={0}
       aria-label={nameOf(entity)}
-      aria-pressed={flags.selected}
+      {...markState(entity, flags.selected)}
       {...markHandlers(entity.id, events)}
     >
       <EntitySprite entity={entity} actedUpon={actedUpon} x={x} y={y} wallTurn={wallTurn} />
@@ -157,8 +157,10 @@ function EntityMark({ entity, pos, flags, events, actedUpon, wallTurn }: EntityM
 
 interface RoomSvgProps extends RoomEvents {
   entities: Resource[];
-  /** The area's cells by id: a wall is drawn with its cell's polygon; the floor cells can be outlined. */
+  /** The area's cells by id: a wall is drawn with its cell's polygon, the floor with the floor cells. */
   cells?: Cells;
+  /** The area's `floor`: what it is made of. */
+  floor?: unknown;
   /** The game's pattern per wall material (`Game.materialPatterns`); absent: the manifest's defaults. */
   materialPatterns?: MaterialPatterns;
   /** The entity a log entry under the pointer is about; drawn with a ring. */
@@ -233,7 +235,7 @@ export function RoomSvg(props: RoomSvgProps) {
   );
 }
 
-/** What the map draws, bottom to top: floor cells (the "Show floor cells" preference), walls, moves, move mode, marks, health bars. */
+/** What the map draws, bottom to top: the floor (its cells outlined by the "Show floor cells" preference), walls, moves, move mode, marks, health bars. */
 function RoomLayers(allProps: RoomSvgProps & { scope: string; cellsShown: boolean }) {
   const { cellsShown, move } = allProps;
   // In move mode nothing on the map is selectable or hoverable: a click anywhere is a step target.
@@ -241,9 +243,15 @@ function RoomLayers(allProps: RoomSvgProps & { scope: string; cellsShown: boolea
   return (
     <>
       <PatternDefs {...props} />
-      {cellsShown && (
-        <FloorCells cells={props.cells} selectedId={props.selectedId} onSelect={props.onSelect} />
-      )}
+      <FloorCells
+        cells={props.cells}
+        floor={props.floor}
+        scope={props.scope}
+        outlined={cellsShown}
+        selectedId={props.selectedId}
+        onSelect={props.onSelect}
+        onHover={props.onHover}
+      />
       <PolygonMarks {...props} />
       <MoveArrows entities={props.entities} />
       {move && <MoveOverlay overlay={move} />}
@@ -274,7 +282,7 @@ function mapPointer(view: ReturnType<typeof useMapView>, { move, onSelect }: Roo
 
 /** The view that fits the loaded shapes (a room with none shows a unit square). */
 function roomBox({ entities, cells }: RoomSvgProps) {
-  const bounds = boundsOfShapes(entities, cells) ?? { minX: 0, minY: 0, maxX: 1, maxY: 1 };
+  const bounds = boundsOfShapes([...entities, ...floorCellsOf(cells)], cells) ?? { minX: 0, minY: 0, maxX: 1, maxY: 1 };
   return svgBoxOf(bounds, PAD);
 }
 
@@ -389,11 +397,10 @@ function PolygonMark({ entity, polygon, fill, flags, events }: PolygonMarkProps)
       data-kind={String(entity.entityKind)}
       data-shape="polygon"
       className={flags.highlighted ? 'entity-mark highlighted' : 'entity-mark'}
-      data-selected={flags.selected ? 'true' : undefined}
       role="button"
       tabIndex={0}
       aria-label={nameOf(entity)}
-      aria-pressed={flags.selected}
+      {...markState(entity, flags.selected)}
       {...markHandlers(entity.id, events)}
     >
       <polygon
@@ -464,7 +471,8 @@ function MoveArrows({ entities }: { entities: Resource[] }) {
   const markerId = useId();
   const arrows = entities.flatMap((entity) => {
     const from = pointOf(entity);
-    const to = moveTarget(entity);
+    // A remembered entity's action is as old as the rest of it.
+    const to = isRemembered(entity) ? null : moveTarget(entity);
     if (!from || !to || (from.x === to.x && from.y === to.y)) return [];
     return [{ id: entity.id, a: toSvg(from), b: toSvg(to) }];
   });
