@@ -295,11 +295,23 @@ function mobAt(id: string, name: string, position: { x: number; y: number }, key
   return entity(id, { entityKind: 'mob', prototype: name.replace(' ', '-'), name, position, mass: 9000, overlap: false, damageable: true, ...keys });
 }
 export const DESCENT_DAGGER = 'item:00000000-0000-4000-8000-000000000809';
-/** What the player carries: a sword it can't throw, pebbles and a dagger it can. */
+function potion(id: string, of: string, count: number, draught: Record<string, unknown>) {
+  return item(id, `potion of ${of}`, { measure: 'count', count, mass: 201.37 * count, draught });
+}
+/** What works on the player once it drank (`busySheet` has the same). */
+export const DESCENT_EFFECTS = [
+  { name: 'haste', until: 3762.4, changes: { speed: 1.5, 'attack-speed': 1.5 } },
+  { name: 'dodging', until: 3783.4, changes: { evasion: 1.75 } },
+  { name: 'stoneskin', until: 3734.6, changes: { protection: 6 } },
+];
+/** What the player carries: a sword it can't throw, pebbles and a dagger it can, and potions. */
 export const descentItems = [
   item('item:00000000-0000-4000-8000-000000000808', 'short sword', { mass: 1200, slots: ['hand.main'], equipped: true }),
   item('item:00000000-0000-4000-8000-00000000080a', 'pebble', { measure: 'count', count: 7, mass: 214, throwable: true }),
   item(DESCENT_DAGGER, 'dagger', { mass: 450, slots: ['hand.main'], throwable: true }),
+  potion('item:00000000-0000-4000-8000-00000000080b', 'healing', 2, { effect: 'heal', share: 0.75 }),
+  potion('item:00000000-0000-4000-8000-00000000080c', 'berserk rage', 1, { effect: 'affect', name: 'berserk-rage', seconds: 20, changes: { evasion: 0.7, damage: 1.5, speed: 1.4, 'attack-speed': 1.4 } }),
+  potion('item:00000000-0000-4000-8000-00000000080d', 'life', 1, { effect: 'gain-max-hp', share: 0.15 }),
 ];
 export const descentEntities = [
   entity(DESCENT_PLAYER, {

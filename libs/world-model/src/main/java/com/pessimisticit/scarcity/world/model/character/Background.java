@@ -17,6 +17,9 @@ public interface Background {
     /** The skills a character of it has discovered at the start, each at its level (>= 0), in order. */
     Map<String, Double> skills();
 
-    /** The gear a character of it starts with, drawn as a mob's kit is ({@link Kit#draw}). */
+    /**
+     * What a character of it starts with, drawn as a mob's kit is ({@link Kit#draw}). Every background has something,
+     * generally a potion of healing among it: the first floor is hard on the unprepared.
+     */
     List<Kit> kit();
 }

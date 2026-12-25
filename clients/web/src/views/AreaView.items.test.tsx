@@ -17,6 +17,7 @@ const CAP = itemUuid(2);
 const CLUB = itemUuid(3);
 const BUCKLER = itemUuid(4);
 const AMULET = itemUuid(5);
+const POTION = itemUuid(6);
 const enc = encodeURIComponent;
 const AREA_PATH =
   '/games/00000000-0000-4000-8000-000000000001/areas/00000000-0000-4000-8000-000000000002';
@@ -94,6 +95,10 @@ const items = [
   item(CLUB, 'great club', { slots: ['hand.main', 'hand.off'], equipped: true }),
   item(BUCKLER, 'buckler', { slots: ['hand.off'], mass: 1234.567 }),
   item(AMULET, 'amulet', { slots: ['neck'] }),
+  item(POTION, 'potion of healing', {
+    ...{ measure: 'count', count: 2, mass: 400 },
+    draught: { effect: 'heal', share: 0.75 },
+  }),
 ];
 
 function page(list: unknown[]) {
@@ -246,6 +251,39 @@ describe('the inventory panel', () => {
     expect(await within(panel).findByRole('alert')).toHaveTextContent(
       'the item is not within reach',
     );
+  });
+});
+
+describe('a potion', () => {
+  const hasty = { name: 'haste', until: 48, changes: { speed: 1.5, 'attack-speed': 1.50001 } };
+  const over = { name: 'might', until: 10, changes: { damage: 1.5 } };
+
+  it('says what it does and is drunk, by one stored before there was drinking too', async () => {
+    const api = mockWorld(spectator({ children: [SWORD, POTION] }));
+    const panel = await openPanel('Inventory');
+    const does = within(panel).getByText('heals 75% of max hp at once');
+    expect(does).toHaveAttribute('title', 'heals 0.75 of max hp at once');
+    expect(within(panel).queryByRole('button', { name: 'Drink short sword' })).toBeNull();
+    fireEvent.click(button(panel, 'Drink potion of healing'));
+    await waitFor(() => expect(posts(api)).toHaveLength(1));
+    expect(posts(api)[0]!.body).toMatchObject({
+      actionSpec: { type: 'drink', params: { item: POTION } },
+    });
+  });
+
+  it('shows what works on the entity and for how long, and nothing that has ended', async () => {
+    mockWorld(spectator({ timedEffects: [hasty, over] }));
+    renderAt(AREA_PATH);
+    const frame = await screen.findByRole('region', { name: 'Your entity' });
+    const effects = within(within(frame).getByRole('list', { name: 'Working on it' }));
+    expect(effects.getAllByRole('listitem').map((each) => each.textContent)).toEqual([
+      'haste 38 s',
+    ]);
+    expect(effects.getByText('haste 38 s')).toHaveAttribute(
+      'title',
+      'walking speed ×1.5, attack speed ×1.50001; 38 s left',
+    );
+    expect(within(frame).getByText('1.5 m/s')).toBeInTheDocument();
   });
 });
 

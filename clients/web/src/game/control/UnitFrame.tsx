@@ -1,5 +1,7 @@
+import { changesWords, effectName } from '../../format/effectWords.ts';
 import { exactNumber, exactQuantity, formatNumber, formatQuantity } from '../../format/units.ts';
 import type { Resource } from '../../resources/cache.ts';
+import { numberAt, workingOn } from '../../resources/timedEffects.ts';
 import { healthBand, healthOf, healthShare } from '../health.ts';
 import { SpriteIcon } from '../../sprites/Sprite.tsx';
 import { resourceName } from '../../views/GamesView.tsx';
@@ -7,6 +9,8 @@ import { resourceName } from '../../views/GamesView.tsx';
 interface Props {
   entity: Resource;
   myTurn: boolean;
+  /** The area's game time. */
+  now: number | undefined;
   /** The map is centred on this entity. */
   centred: boolean;
   onCentre: () => void;
@@ -56,13 +60,13 @@ export function HealthMeter({ entity }: { entity: Resource }) {
   );
 }
 
-/** Speed, step reach and vision; each only when the entity has it. */
-export function unitStats(entity: Resource): Stat[] {
+/** Speed, step reach and vision as they are at `now`; each only when the entity has it. */
+export function unitStats(entity: Resource, now?: number): Stat[] {
   const stats: Stat[] = [];
   const lengths: [string, unknown, 'speed' | 'length'][] = [
-    ['Speed', entity.speed, 'speed'],
+    ['Speed', numberAt(entity, 'speed', now), 'speed'],
     ['Reach', entity.stepReach, 'length'],
-    ['Vision', entity.vision, 'length'],
+    ['Vision', numberAt(entity, 'vision', now), 'length'],
   ];
   for (const [label, raw, quantity] of lengths) {
     const n = numberOf(raw);
@@ -70,6 +74,24 @@ export function unitStats(entity: Resource): Stat[] {
       stats.push({ label, value: formatQuantity(n, quantity), title: exactQuantity(n, quantity) });
   }
   return stats;
+}
+
+/** What works on the entity for a while, each with the game time it has left. What it does is in the tooltip. */
+function Working({ entity, now }: Pick<Props, 'entity' | 'now'>) {
+  const working = workingOn(entity, now);
+  if (now === undefined || working.length === 0) return null;
+  return (
+    <ul className="unit-effects" aria-label="Working on it">
+      {working.map(({ name, until, changes }) => (
+        <li
+          key={name}
+          title={`${changesWords(changes).title}; ${exactQuantity(until - now, 'time')} left`}
+        >
+          {effectName(name)} {formatQuantity(until - now, 'time')}
+        </li>
+      ))}
+    </ul>
+  );
 }
 
 /** The entity's sprite, which shows it in the inspector. */
@@ -87,8 +109,21 @@ function Picture({ entity, onShow }: Pick<Props, 'entity' | 'onShow'>) {
   );
 }
 
+function Stats({ entity, now }: Pick<Props, 'entity' | 'now'>) {
+  return (
+    <dl className="unit-stats">
+      {unitStats(entity, now).map((s) => (
+        <div key={s.label}>
+          <dt>{s.label}</dt>
+          <dd title={s.title}>{s.value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 /** The entity the signed-in user controls: its sprite, name, whose turn it is and its numbers. */
-export function UnitFrame({ entity, myTurn, centred, onCentre, onShow }: Props) {
+export function UnitFrame({ entity, myTurn, now, centred, onCentre, onShow }: Props) {
   return (
     <section
       className="unit-frame"
@@ -103,14 +138,8 @@ export function UnitFrame({ entity, myTurn, centred, onCentre, onShow }: Props) 
           <span role="status">{myTurn ? 'Your turn' : 'Not your turn'}</span>
         </div>
         <HealthMeter entity={entity} />
-        <dl className="unit-stats">
-          {unitStats(entity).map((s) => (
-            <div key={s.label}>
-              <dt>{s.label}</dt>
-              <dd title={s.title}>{s.value}</dd>
-            </div>
-          ))}
-        </dl>
+        <Stats entity={entity} now={now} />
+        <Working entity={entity} now={now} />
       </div>
       <button type="button" aria-pressed={centred} onClick={onCentre}>
         Centre

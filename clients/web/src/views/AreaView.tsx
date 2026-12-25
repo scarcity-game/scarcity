@@ -452,6 +452,7 @@ function AreaControls(props: AreaControlsProps) {
     <ControlHud
       own={own}
       view={scene.view}
+      now={scene.now}
       centred={following.followedId === id}
       onCentre={() => following.follow(id)}
       navigation={navigation}
@@ -488,6 +489,7 @@ function AreaRoom(props: AreaRoomProps) {
           onHover={selection.onHover}
           navigation={navigation.overlay}
           ownId={own?.entity.id}
+          now={scene.now}
         />
       ) : (
         !loadError && <p>Loading area…</p>

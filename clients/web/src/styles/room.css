@@ -293,6 +293,22 @@
   margin: 0;
 }
 
+.unit-effects {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 0.35rem;
+  margin: 0.15rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85em;
+}
+
+.unit-effects li {
+  padding: 0 0.35rem;
+  border: 1px solid color-mix(in srgb, currentColor 40%, transparent);
+  border-radius: 4px;
+}
+
 .action-bar {
   display: flex;
   flex-wrap: wrap;
@@ -355,6 +371,7 @@
 }
 
 .item-equipped,
+.item-draught,
 .slot-label {
   opacity: 0.75;
 }

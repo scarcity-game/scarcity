@@ -1,4 +1,5 @@
 import { exactNumber, exactQuantity, formatNumber, formatQuantity } from '../../format/units.ts';
+import { draughtWords } from '../../format/effectWords.ts';
 import type { Resource } from '../../resources/cache.ts';
 import { resourceName } from '../../views/GamesView.tsx';
 import type { ItemActionType } from '../../api/intents.ts';
@@ -27,7 +28,7 @@ interface Props {
 interface Doing {
   /** Posts `type` on `item`. */
   run: (type: ItemActionType, item: string) => void;
-  /** It is the entity's turn, nothing is in flight, and the entity has this action. */
+  /** It is the entity's turn, nothing is in flight, and the entity has this action, or a potion offers it. */
   can: (type: ItemActionType) => boolean;
 }
 
@@ -69,24 +70,49 @@ function ActionButton(props: {
   );
 }
 
-function ItemRow(props: { item: Resource; entity: Resource; doing: Doing; ground: boolean }) {
-  const { item, entity, doing, ground } = props;
+/** What can be done with an item: one on the ground is picked up, one carried is used or dropped. */
+function ItemButtons({ item, entity, doing, ground }: RowProps) {
+  if (ground) {
+    return <ActionButton doing={doing} type="pick-up" item={item} label="Pick up" />;
+  }
+  return (
+    <>
+      {draughtWords(item) && <ActionButton doing={doing} type="drink" item={item} label="Drink" />}
+      {canEquip(item, entity) && (
+        <ActionButton doing={doing} type="equip" item={item} label="Equip" />
+      )}
+      {isEquipped(item) && (
+        <ActionButton doing={doing} type="unequip" item={item} label="Unequip" />
+      )}
+      <ActionButton doing={doing} type="drop" item={item} label="Drop" />
+    </>
+  );
+}
+
+interface RowProps {
+  item: Resource;
+  entity: Resource;
+  doing: Doing;
+  ground: boolean;
+}
+
+function ItemRow(props: RowProps) {
+  const { item } = props;
   const slots = textList(item, 'slots')
     .map((slot) => slotLabel(slot))
     .join(', ');
+  const draught = draughtWords(item);
   return (
     <li>
       <Amount item={item} /> {resourceName(item)}
       {isEquipped(item) && <span className="item-equipped"> equipped: {slots}</span>}
+      {draught && (
+        <span className="item-draught" title={draught.title}>
+          {draught.value}
+        </span>
+      )}
       <span className="item-buttons">
-        {ground && <ActionButton doing={doing} type="pick-up" item={item} label="Pick up" />}
-        {!ground && canEquip(item, entity) && (
-          <ActionButton doing={doing} type="equip" item={item} label="Equip" />
-        )}
-        {!ground && isEquipped(item) && (
-          <ActionButton doing={doing} type="unequip" item={item} label="Unequip" />
-        )}
-        {!ground && <ActionButton doing={doing} type="drop" item={item} label="Drop" />}
+        <ItemButtons {...props} />
       </span>
     </li>
   );
@@ -157,7 +183,7 @@ export function ItemsPanel({ kind, entity, view, myTurn }: Props) {
   const owned = textList(entity, 'actions');
   const doing: Doing = {
     run: (type, item) => actions.post({ type, params: { item } }),
-    can: (type) => actions.ready && owned.includes(type),
+    can: (type) => actions.ready && (type === 'drink' || owned.includes(type)),
   };
   const title = kind === 'inventory' ? 'Inventory' : 'Equipment';
   const Body = kind === 'inventory' ? Inventory : Equipment;

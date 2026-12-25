@@ -2,15 +2,18 @@
 // brings the page into the state to photograph (the area view is already open).
 import type { Page, Locator } from '@playwright/test';
 import { socketControl, stuckTurn } from './mock.ts';
+import { busySheet } from './sheets.ts';
 import {
   ARENA_OTHER,
   AREA,
   BEDROCK_WALL,
   DESCENT,
   DESCENT_DAGGER,
+  DESCENT_EFFECTS,
   DESCENT_GIANT,
   DESCENT_GOBLIN,
   DESCENT_PLAYER,
+  descentLog,
   DIVE_STAIRS,
   FLOOR_CELL,
   FOG,
@@ -446,6 +449,34 @@ async function playerDies(page: Page): Promise<void> {
   await page.getByRole('region', { name: 'Result' }).waitFor();
 }
 
+// Potions drunk: what they did in the narrative, and what works on the player, in its frame and its sheet.
+async function potionsDrunk(page: Page): Promise<void> {
+  const params = { entity: DESCENT_PLAYER };
+  const drinks = [
+    { loggedEffect: { type: 'drink', params: {} }, result: { by: DESCENT_PLAYER, drunk: 'potion of healing' } },
+    { loggedEffect: { type: 'heal', params: { ...params, share: 0.75 } }, result: { hpBefore: 1.9142, hpAfter: 9.7892, maxHp: 10.5 } },
+    { loggedEffect: { type: 'drink', params: {} }, result: { by: DESCENT_PLAYER, drunk: 'potion of haste' } },
+    { loggedEffect: { type: 'affect', params: { ...params, name: 'haste', seconds: 40 } }, result: { until: 3762.4, longer: false } },
+  ];
+  const last = descentLog[descentLog.length - 1]!.seq;
+  const entries = [...descentLog, ...drinks.map((part, i) => ({ seq: last + 1 + i, area: DESCENT, time: 3724.6, kind: 'effect', cause: null, root: last + 1, resource: null, draws: [], changes: [], category: 'game', type: 'item', level: 5, ...part }))];
+  await page.route('**/api/world/log?*', (route) => {
+    const after = Number(new URL(route.request().url()).searchParams.get('after') ?? 0);
+    return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ entries: entries.filter((entry) => entry.seq > after), first: 1, last: last + drinks.length }) });
+  });
+  await page.route('**/api/world/sheet?*', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(busySheet) }));
+  const changes = [{ id: DESCENT_PLAYER, resourceKind: 'entity', version: 6, set: { timedEffects: DESCENT_EFFECTS } }];
+  for (const socket of socketControl.sockets) socket.send(JSON.stringify({ type: 'changes', area: DESCENT, fromLogSeq: last, logSeq: last + drinks.length, changes }));
+  await page.getByRole('list', { name: 'Working on it' }).waitFor();
+  await page.getByText('haste works on you').waitFor();
+  await page.mouse.move(4, 700);
+}
+async function busySheetShown(page: Page): Promise<void> {
+  await potionsDrunk(page);
+  await sheetSection(page, 'Defence');
+  await page.locator('details', { has: page.locator('> summary', { hasText: 'Evasion' }) }).first().locator('> summary').click();
+}
+
 // The goblin selected: what it is doing, and its numbers.
 async function selectGoblin(page: Page): Promise<void> {
   await mark(page, DESCENT_GOBLIN).click();
@@ -567,6 +598,10 @@ export const scenes: Scene[] = [
   { name: 'sheet-mob-against', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: (page) => goblinSheet(page, 'Against each other') },
   { name: 'sheet-remembered', path: FOG_PATH, title: 'Level 4', show: rememberedJackal },
   { name: 'own-selected', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: async (page) => { await mark(page, DESCENT_PLAYER).click(); await page.mouse.move(4, 700); } },
+  { name: 'potions', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: (page) => openPanel(page, 'Inventory') },
+  { name: 'potions-drunk', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: potionsDrunk },
+  { name: 'potions-sheet', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: async (page) => { await potionsDrunk(page); await characterSheet(page); } },
+  { name: 'potions-sheet-defence', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: busySheetShown },
   { name: 'descent-mob', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: selectGoblin },
   { name: 'descent-mob-hover', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: (page) => mark(page, DESCENT_GOBLIN).hover() },
   { name: 'descent-throw', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: throwPebble },

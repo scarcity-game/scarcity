@@ -56,7 +56,7 @@ export function postAction(
 }
 
 /** The item actions (`docs/action-types.md`): each takes `{item}`. */
-export type ItemActionType = 'pick-up' | 'drop' | 'equip' | 'unequip';
+export type ItemActionType = 'pick-up' | 'drop' | 'equip' | 'unequip' | 'drink';
 
 /** The server's `{"error": "…"}` of a refused intent, else the client's usual wording. */
 export function intentErrorMessage(err: unknown): string {

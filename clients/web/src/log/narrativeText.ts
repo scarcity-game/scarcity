@@ -1,5 +1,6 @@
 // The words of the Narrative tab: what a log entry tells the player, in the second person ("you hit the goblin!").
-import { exactNumber, formatNumber } from '../format/units.ts';
+import { effectName } from '../format/effectWords.ts';
+import { exactNumber, exactQuantity, formatNumber, formatQuantity } from '../format/units.ts';
 import { field, numberField } from '../resources/fields.ts';
 import { contactPartner } from './format.ts';
 import { heardWhat } from './noiseWords.ts';
@@ -171,6 +172,36 @@ function handling(you: string, others: string): Tell {
   };
 }
 
+/** "you drink a potion of haste" */
+function drink(entry: LogEntry, cast: Cast): Part[] | null {
+  const id = field(entry.result, 'by');
+  const drunk = String(field(entry.result, 'drunk') ?? 'something');
+  return ifSeen(cast, [id], say`${cast.the(id)} ${verb(cast, id, 'drink', 'drinks')} a ${drunk}`);
+}
+
+/** "you gain 0.5 strength, now 3.5": what the results `before` and `after` say of a number called `what`. */
+function gain(what: string, before: string, after: string): Tell {
+  return (entry, cast) => {
+    const id = param(entry, 'entity');
+    const was = numberField(entry.result, before);
+    const is = numberField(entry.result, after);
+    if (was === undefined || is === undefined) return null;
+    const gains = verb(cast, id, 'gain', 'gains');
+    const sentence = say`${cast.the(id)} ${gains} ${figure(is - was)} ${what}, now ${figure(is)}`;
+    return ifSeen(cast, [id], sentence);
+  };
+}
+
+/** "haste works on you for 40 s", or for so much more. */
+function affect(entry: LogEntry, cast: Cast): Part[] | null {
+  const id = param(entry, 'entity');
+  const seconds = numberField(entry.loggedEffect?.params, 'seconds') ?? 0;
+  const time = { shown: formatQuantity(seconds, 'time'), exact: exactQuantity(seconds, 'time') };
+  const more = field(entry.result, 'longer') === true ? ' more' : '';
+  const name = effectName(String(param(entry, 'name') ?? 'something'));
+  return ifSeen(cast, [id], say`${name} works on ${cast.the(id)} for ${[time]}${more}`);
+}
+
 function appear(entry: LogEntry, cast: Cast): Part[] | null {
   const id = field(entry.result, 'entity');
   const arrives = verb(cast, id, 'arrive', 'arrives');
@@ -207,6 +238,12 @@ const EFFECTS: Readonly<Record<string, Tell>> = {
   drop: handling('drop', 'drops'),
   equip: handling('put on', 'puts on'),
   unequip: handling('take off', 'takes off'),
+  drink,
+  heal: gain('hp', 'hpBefore', 'hpAfter'),
+  affect,
+  'gain-max-hp': gain('max hp', 'maxHpBefore', 'maxHpAfter'),
+  'gain-strength': gain('strength', 'strengthBefore', 'strengthAfter'),
+  'gain-experience': about('entity', 'gain experience', 'gains experience'),
   depart: about('entity', 'leave by the stairs', 'leaves by the stairs'),
   appear,
   hear,

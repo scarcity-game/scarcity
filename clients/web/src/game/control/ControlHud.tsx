@@ -10,6 +10,8 @@ import type { Navigation } from './useNavigation.ts';
 interface Props {
   own: OwnEntity;
   view: ReadonlyMap<string, Resource>;
+  /** The area's game time. */
+  now: number | undefined;
   /** The map is centred on the own entity. */
   centred: boolean;
   onCentre: () => void;
@@ -27,7 +29,7 @@ function OpenPanel({ kind, own, view }: { kind: PanelKind } & Pick<Props, 'own' 
 
 /** The controls for the entity the signed-in user plays: its frame, its actions, its items and skills. */
 export function ControlHud(props: Props) {
-  const { own, view, centred, onCentre, navigation, selectedId, onSelect } = props;
+  const { own, view, now, centred, onCentre, navigation, selectedId, onSelect } = props;
   const [openPanel, setOpenPanel] = useState<PanelKind | null>(null);
   function toggle(kind: PanelKind) {
     setOpenPanel((open) => (open === kind ? null : kind));
@@ -36,7 +38,7 @@ export function ControlHud(props: Props) {
     <div className="control-hud">
       {openPanel && <OpenPanel kind={openPanel} own={own} view={view} />}
       <div className="control-hud-row">
-        <UnitFrame {...own} centred={centred} onCentre={onCentre} onShow={onSelect} />
+        <UnitFrame {...own} now={now} centred={centred} onCentre={onCentre} onShow={onSelect} />
         <ActionBar
           entity={own.entity}
           myTurn={own.myTurn}

@@ -57,6 +57,32 @@ function after(...entries: LogEntry[]): string[] {
   return told([snapshot({ [ME]: me, [GOBLIN]: creature('goblin', 1) }), ...entries]).slice(1);
 }
 
+describe('drinking', () => {
+  it('is told with what the potion does', () => {
+    const entity = { entity: ME };
+    const haste = { ...entity, name: 'haste', seconds: 40 };
+    expect(
+      after(
+        effect(2, 'drink', { item: 'item:p' }, { by: ME, drunk: 'potion of healing' }),
+        effect(3, 'heal', { ...entity, share: 0.75 }, { hpBefore: 1, hpAfter: 8.5, maxHp: 10 }),
+        effect(4, 'affect', haste, { until: 44, longer: false }),
+        effect(5, 'affect', haste, { until: 84, longer: true }),
+        effect(6, 'gain-strength', entity, { strengthBefore: 3, strengthAfter: 3.5 }),
+        effect(7, 'gain-max-hp', entity, { maxHpBefore: 10, maxHpAfter: 11.5, hp: 5 }),
+        effect(8, 'gain-experience', entity, { share: 5, levelBefore: 1, levelAfter: 1.5 }),
+      ),
+    ).toEqual([
+      'you drink a potion of healing',
+      'you gain 7.5 hp, now 8.5',
+      'haste works on you for 40 s',
+      'haste works on you for 40 s more',
+      'you gain 0.5 strength, now 3.5',
+      'you gain 1.5 max hp, now 11.5',
+      'you gain experience',
+    ]);
+  });
+});
+
 describe('a fight', () => {
   const mine = { source: ME, target: GOBLIN };
   const its = { source: GOBLIN, target: ME };

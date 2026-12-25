@@ -10,9 +10,11 @@ import {
   type Quantity,
 } from '../format/units.ts';
 import { actionObject, doing } from '../format/actionWords.ts';
+import { changesWords, draughtWords, effectName } from '../format/effectWords.ts';
 import { boundsOfEntity, cellOf, polygonOf, sizeOf } from '../components/shapes.ts';
 import { cellFacts, cellKeyFacts, type CellLookup } from './cellFacts.ts';
 import { isRemembered, type Resource } from '../resources/cache.ts';
+import { numberAt, workingOn } from '../resources/timedEffects.ts';
 
 /** One row of the entity panel: a label and the value as shown, with the exact value as its tooltip. */
 export interface Fact {
@@ -221,6 +223,16 @@ export interface Facts {
   more: Fact[];
 }
 
+/** A row for each thing that works on it for a while; none for one last seen some time ago. */
+function workingFacts(entity: Resource, { now }: Surroundings): Fact[] {
+  if (now === undefined || isRemembered(entity)) return [];
+  return workingOn(entity, now).map(({ name, until, changes }) => ({
+    label: effectName(name),
+    value: `${changesWords(changes).value}, ${formatQuantity(until - now, 'time')} left`,
+    title: `${changesWords(changes).title}, ${exactQuantity(until - now, 'time')} left`,
+  }));
+}
+
 /** The rows for an entity, what a player looks for first on top. */
 export function entityFacts(entity: Resource, around: Surroundings = {}): Facts {
   return {
@@ -230,7 +242,8 @@ export function entityFacts(entity: Resource, around: Surroundings = {}): Facts 
       ...levelFacts(entity),
       ...(entity.speed === undefined
         ? []
-        : [{ label: 'speed', ...quantityOf(entity.speed, 'speed') }]),
+        : [{ label: 'speed', ...quantityOf(numberAt(entity, 'speed', around.now), 'speed') }]),
+      ...workingFacts(entity, around),
       ...actionFacts(entity, around),
       ...factionFacts(entity),
       ...numberFacts(entity, ['strength', 'dexterity', 'intelligence']),
@@ -239,9 +252,14 @@ export function entityFacts(entity: Resource, around: Surroundings = {}): Facts 
   };
 }
 
-/** The rows for an item: its mass, and how many of it when it is counted. */
+/** The rows for an item: what drinking it does, its mass, and how many of it when it is counted. */
 export function itemFacts(item: Resource): Fact[] {
-  return [{ label: 'mass', ...quantityOf(item.mass, 'mass') }, ...numberFacts(item, ['count'])];
+  const draught = draughtWords(item);
+  return [
+    ...(draught ? [{ label: 'drunk', ...draught }] : []),
+    { label: 'mass', ...quantityOf(item.mass, 'mass') },
+    ...numberFacts(item, ['count']),
+  ];
 }
 
 /** The rows of the panel for an area: what it is (it has no size; its walls are its edge). */

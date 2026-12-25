@@ -2,6 +2,7 @@ import { useId, type KeyboardEvent, type MouseEvent, type PointerEvent } from 'r
 import type { NavigationOverlay } from '../game/control/useNavigation.ts';
 import { nameOf } from '../inspector/facts.ts';
 import { isRemembered, type Resource } from '../resources/cache.ts';
+import { numberAt } from '../resources/timedEffects.ts';
 import { drawnRadius, isAsleep, phaseOf } from '../sprites/choice.ts';
 import { EntitySprite } from '../sprites/Sprite.tsx';
 import { manifest } from '../sprites/manifest.ts';
@@ -183,6 +184,8 @@ interface RoomSvgProps extends RoomEvents {
    * selection.
    */
   navigation?: NavigationOverlay | null;
+  /** The game time shown, which how far the followed entity sees depends on. */
+  now?: number;
   /** The user's own entity: it gets no health bar on the map, and the arrow keys are its steps, not the map's. */
   ownId?: string;
 }
@@ -195,11 +198,11 @@ function flagsOf(id: string, { highlightId, selectedId }: RoomSvgProps): RingFla
 }
 
 /** The view's follow: the followed entity's drawn position, when it is in this room. */
-function followOf({ followedId, followFraming, onStopFollow, entities }: RoomSvgProps) {
+function followOf({ followedId, followFraming, onStopFollow, entities, now }: RoomSvgProps) {
   const entity = followedId ? entities.find((candidate) => candidate.id === followedId) : undefined;
   const pos = entity && pointOf(entity);
   if (!pos) return null;
-  const radius = typeof entity.vision === 'number' ? entity.vision : undefined;
+  const radius = numberAt(entity, 'vision', now);
   const framing = `${followedId}:${followFraming ?? 0}`;
   return { point: toSvg(pos), radius, framing, stop: onStopFollow ?? (() => {}) };
 }
