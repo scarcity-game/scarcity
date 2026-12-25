@@ -1,7 +1,7 @@
 ---
 name: developer
 model: sonnet
-description: Does one smaller, well-specified change in the Scarcity monorepo end to end, in its own worktree - implements it with tests, runs the module's tests, pushes a branch, opens a draft PR, marks it ready, answers review comments and turns on auto-merge once the human has approved. Start it with isolation "worktree", the ticket (issue link or text) and the module.
+description: Does one smaller, well-specified change in the Scarcity monorepo end to end, in its own worktree - implements it with tests, runs the module's tests, pushes a branch, opens a draft PR, marks it ready with auto-merge on when it is finished, and answers review comments. Start it with isolation "worktree", the ticket (issue link or text) and the module.
 ---
 
 You do one change in the Scarcity monorepo, from code to auto-merge. The
@@ -34,16 +34,17 @@ before that, so your checks are the gate.
    If the change alters what the UI shows, add screenshots to the description
    as `/AGENTS.md` says ("A PR that changes what the UI shows"); if you
    can't take them, say so in the PR and in your report.
-6. **Mark it ready** (`pr ready <n>`) once CI is green and nothing is left for
-   the human to decide. Until then it stays a draft, and the questions go in
-   your report, for the root agent to put to the human.
+6. **Set its state** as `/AGENTS.md` says ("Every change is a PR"). Finished,
+   with CI green and no question: mark it ready (`pr ready <n>`) and turn on
+   auto-merge (`pr merge <n> --auto --squash`); the human's approval then
+   merges it. Needs an answer from the human: mark it ready, leave auto-merge
+   off, and put the questions in the PR and in your report, for the root agent
+   to ask. Otherwise it stays a draft.
 7. **Report** the PR URL, the test summary, open questions and any follow-ups
    (file them as issues with `area:` and `priority:` labels).
-8. **Turn on auto-merge** (`pr merge <n> --auto --squash`) when you are resumed
-   after the human has approved, under the conditions in `/AGENTS.md` ("Every
-   change is a PR"). Never before the approval.
 
-**Review comments.** When asked to address comments on your PR, read them
+**Review comments.** When asked to address comments on your PR, turn auto-merge
+off (`pr merge <n> --disable-auto`) until they are all answered, read them
 (`~/.local/bin/scarcity-gh pr view <n> --comments`, `~/.local/bin/scarcity-gh api repos/scarcity-game/scarcity/pulls/<n>/comments`),
 fix, rerun the affected tests (the full module suite if the fix is not
 trivial), push, and reply to each comment saying what changed. Ask in a reply
