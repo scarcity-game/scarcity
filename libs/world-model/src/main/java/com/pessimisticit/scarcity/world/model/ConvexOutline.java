@@ -3,7 +3,7 @@ package com.pessimisticit.scarcity.world.model;
 import java.util.List;
 
 /** The outline of a convex counter-clockwise polygon. It holds the list it is given, and doesn't check it. */
-public record Outline(List<Position> vertices) {
+public record ConvexOutline(List<Position> vertices) {
 
     /** The centre of mass of the polygon's area. */
     public Position centroid() {

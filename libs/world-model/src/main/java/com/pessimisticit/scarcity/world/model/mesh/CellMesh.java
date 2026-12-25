@@ -1,7 +1,7 @@
 package com.pessimisticit.scarcity.world.model.mesh;
 
 import com.pessimisticit.scarcity.world.model.Cell;
-import com.pessimisticit.scarcity.world.model.Outline;
+import com.pessimisticit.scarcity.world.model.ConvexOutline;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Segment;
 import com.pessimisticit.scarcity.world.model.mesh.MeshIndex.Link;
@@ -182,13 +182,13 @@ public final class CellMesh {
         Set<String> near = new TreeSet<>();
         for (String id : index.ids()) {
             Double clearance = index.clearance(id);
-            if (clearance != null && new Outline(region).distance(index.centroid(id)) <= clearance + NEAR) {
+            if (clearance != null && new ConvexOutline(region).distance(index.centroid(id)) <= clearance + NEAR) {
                 near.add(id);
             }
         }
         for (Opening opening : index.openings()) {
             Double width = index.width(Link.of(opening.from(), opening.to()));
-            if (width == null || new Outline(region).distance(new Segment(opening.from(), opening.to())) <= width / 2.0 + NEAR) {
+            if (width == null || new ConvexOutline(region).distance(new Segment(opening.from(), opening.to())) <= width / 2.0 + NEAR) {
                 near.add(opening.cell());
                 near.add(opening.across());
             }

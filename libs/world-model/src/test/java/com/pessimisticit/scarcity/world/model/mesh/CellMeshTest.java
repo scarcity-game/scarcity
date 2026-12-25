@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.within;
 
 import com.pessimisticit.scarcity.world.model.Cell;
-import com.pessimisticit.scarcity.world.model.Outline;
+import com.pessimisticit.scarcity.world.model.ConvexOutline;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Resource;
 import com.pessimisticit.scarcity.world.model.ResourceKind;
@@ -51,8 +51,8 @@ class CellMeshTest {
     }
 
     private static Cell at(CellMesh mesh, double x, double y) {
-        return mesh.cells().stream().filter(cell -> new Outline(cell.polygon()).covers(new Position(x, y))
-                && new Outline(cell.polygon()).distance(new Position(x, y)) == 0.0
+        return mesh.cells().stream().filter(cell -> new ConvexOutline(cell.polygon()).covers(new Position(x, y))
+                && new ConvexOutline(cell.polygon()).distance(new Position(x, y)) == 0.0
                 && cell.position().distanceTo(new Position(x, y)) < 0.5).findFirst().orElseThrow();
     }
 

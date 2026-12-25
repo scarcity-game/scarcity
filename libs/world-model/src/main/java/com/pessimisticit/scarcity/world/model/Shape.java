@@ -116,7 +116,7 @@ public sealed interface Shape {
 
         /** The centre of mass of the enclosed area. */
         public Position centroid() {
-            return new Outline(vertices).centroid();
+            return new ConvexOutline(vertices).centroid();
         }
 
         private static double twiceArea(List<Position> vertices) {

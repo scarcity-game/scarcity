@@ -115,7 +115,7 @@ public final class Cell extends Resource {
 
     /** Metres from {@code point} to the cell's polygon: 0 inside it or on its edge. */
     public double distanceTo(Position point) {
-        return new Outline(polygon.vertices()).distance(point);
+        return new ConvexOutline(polygon.vertices()).distance(point);
     }
 
     /** The same cell with its version kept and these values, for the mesh. */

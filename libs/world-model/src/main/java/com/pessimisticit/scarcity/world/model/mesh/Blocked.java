@@ -1,6 +1,6 @@
 package com.pessimisticit.scarcity.world.model.mesh;
 
-import com.pessimisticit.scarcity.world.model.Outline;
+import com.pessimisticit.scarcity.world.model.ConvexOutline;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Segment;
 import java.util.ArrayList;
@@ -26,27 +26,27 @@ final class Blocked {
     private static final double GOLDEN = (Math.sqrt(5.0) - 1.0) / 2.0;
 
     /** Something that blocks: a non-floor cell's polygon, or an edge where the tiling ends. */
-    private record Blocker(Outline outline, Segment segment) {
+    private record Blocker(ConvexOutline convexOutline, Segment segment) {
         double distance(Position point) {
-            return outline != null ? outline.distance(point) : segment.distance(point);
+            return convexOutline != null ? convexOutline.distance(point) : segment.distance(point);
         }
 
         /** From the nearest point of {@code edge}. */
         double distance(Segment edge) {
-            return outline != null ? outline.distance(edge) : edge.distance(segment);
+            return convexOutline != null ? convexOutline.distance(edge) : edge.distance(segment);
         }
     }
 
     /** What the search measures from: a point or a segment. */
     private interface Query {
-        double toOutline(Outline outline);
+        double toOutline(ConvexOutline outline);
 
         double toSegment(Segment segment);
     }
 
     private record FromPoint(Position position) implements Query {
         @Override
-        public double toOutline(Outline outline) {
+        public double toOutline(ConvexOutline outline) {
             return outline.distance(position);
         }
 
@@ -58,7 +58,7 @@ final class Blocked {
 
     private record FromSegment(Segment segment) implements Query {
         @Override
-        public double toOutline(Outline outline) {
+        public double toOutline(ConvexOutline outline) {
             return outline.distance(segment);
         }
 
@@ -182,13 +182,13 @@ final class Blocked {
     private void search(Query query, Collection<String> seeds, Visitor visitor) {
         PriorityQueue<Entry> queue = new PriorityQueue<>((left, right) -> Double.compare(left.distance(), right.distance()));
         Set<String> seen = new HashSet<>(seeds);
-        seeds.forEach(id -> queue.add(new Entry(query.toOutline(new Outline(index.polygon(id))), id, null)));
+        seeds.forEach(id -> queue.add(new Entry(query.toOutline(new ConvexOutline(index.polygon(id))), id, null)));
         while (!queue.isEmpty() && queue.peek().distance() < visitor.bound()) {
             Entry entry = queue.poll();
             if (entry.cell() == null) {
                 visitor.found(new Blocker(null, entry.segment()), entry.distance());
             } else if (!index.open(entry.cell())) {
-                visitor.found(new Blocker(new Outline(index.polygon(entry.cell())), null), entry.distance());
+                visitor.found(new Blocker(new ConvexOutline(index.polygon(entry.cell())), null), entry.distance());
             } else {
                 expand(query, entry.cell(), seen, queue);
             }
@@ -204,7 +204,7 @@ final class Blocked {
                 Segment edge = new Segment(polygon.get(i), polygon.get((i + 1) % size));
                 queue.add(new Entry(query.toSegment(edge), null, edge));
             } else if (seen.add(other)) {
-                queue.add(new Entry(query.toOutline(new Outline(index.polygon(other))), other, null));
+                queue.add(new Entry(query.toOutline(new ConvexOutline(index.polygon(other))), other, null));
             }
         }
     }

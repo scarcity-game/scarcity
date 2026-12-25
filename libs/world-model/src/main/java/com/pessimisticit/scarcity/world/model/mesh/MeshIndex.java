@@ -1,7 +1,7 @@
 package com.pessimisticit.scarcity.world.model.mesh;
 
 import com.pessimisticit.scarcity.world.model.Cell;
-import com.pessimisticit.scarcity.world.model.Outline;
+import com.pessimisticit.scarcity.world.model.ConvexOutline;
 import com.pessimisticit.scarcity.world.model.Position;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -118,7 +118,7 @@ final class MeshIndex {
 
     /** The cell's centroid, computed as {@code Cell} computes its position. */
     Position centroid(String id) {
-        return new Outline(polygons.get(id)).centroid();
+        return new ConvexOutline(polygons.get(id)).centroid();
     }
 
     Long version(String id) {

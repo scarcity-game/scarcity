@@ -31,17 +31,6 @@ public record Segment(Position from, Position to) {
         return Math.hypot(nearest.x() - point.x(), nearest.y() - point.y());
     }
 
-    /**
-     * {@link #distance(Position)}, rounded as when {@code point} is taken relative to {@code from} before the
-     * projection is subtracted: the two can differ in the last bits, which what a seed generates may depend on.
-     */
-    public double offsetDistance(Position point) {
-        double fraction = fraction(point);
-        double dx = point.x() - from.x() - fraction * (to.x() - from.x());
-        double dy = point.y() - from.y() - fraction * (to.y() - from.y());
-        return Math.sqrt(dx * dx + dy * dy);
-    }
-
     /** Whether the two meet, touching included. */
     public boolean meets(Segment other) {
         double fromSide = other.from.cross(other.to, from);
