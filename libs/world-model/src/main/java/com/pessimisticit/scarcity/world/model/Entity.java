@@ -488,11 +488,12 @@ public abstract class Entity extends Resource {
         return actionInProgress == null;
     }
 
-    /**
-     * Whether the area runs while this entity is in it: a player or an npc, or a placeholder
-     * (one arriving). An area with none gets no turns and its time stands still
-     * (docs/actions.md, "Turns").
-     */
+    /** Whether it sleeps until something wakes it: it is not idle, and its action never ends (docs/actions.md, "Dormant mobs"). */
+    public final boolean dormant() {
+        return actionInProgress != null && actionInProgress.dormant();
+    }
+
+    /** Whether its area runs while it is there: a player, an npc or one arriving. With none, time stands still (docs/actions.md, "Turns"). */
     public boolean occupies() {
         return false;
     }
