@@ -12,16 +12,21 @@ public class Alarm {
 
     private final Quarry quarry;
     private final double quiet;
+    private final boolean yelling;
 
-    /** @param quiet how long, in game seconds, it must have had no foe in sight for the next one to be new */
-    public Alarm(Quarry quarry, double quiet) {
+    /**
+     * @param quiet how long, in game seconds, it must have had no foe in sight for the next one to be new
+     * @param yelling whether hunters yell at all; false: they go straight for their foes
+     */
+    public Alarm(Quarry quarry, double quiet, boolean yelling) {
         this.quarry = quarry;
         this.quiet = quiet;
+        this.yelling = yelling;
     }
 
     /** Whether it yells this turn, which comes before all else: it has a voice, and a foe in sight after none for a while. */
     public boolean yells(Situation turn) {
-        if (!turn.entity().actions().contains(Yell.NAME) || quarry.target(turn).isEmpty()) {
+        if (!yelling || !turn.entity().actions().contains(Yell.NAME) || quarry.target(turn).isEmpty()) {
             return false;
         }
         Mind mind = turn.memory().mind();

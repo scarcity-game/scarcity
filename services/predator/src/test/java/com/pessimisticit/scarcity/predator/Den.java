@@ -51,7 +51,11 @@ final class Den {
     }
 
     static Hunter hunter(long seed) {
-        return new Hunter(SETTINGS, new Paths(ObservationRegistry.NOOP, "predator"), new SplittableRandom(seed));
+        return hunter(seed, true);
+    }
+
+    static Hunter hunter(long seed, boolean yelling) {
+        return new Hunter(SETTINGS, new Paths(ObservationRegistry.NOOP, "predator"), new SplittableRandom(seed), yelling);
     }
 
     /** A beast as the service reads it, with {@code share} of its hp. */

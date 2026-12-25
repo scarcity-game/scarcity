@@ -7,6 +7,7 @@ import com.pessimisticit.scarcity.hunting.Paths;
 import com.pessimisticit.scarcity.hunting.Quarry;
 import com.pessimisticit.scarcity.hunting.Roaming;
 import com.pessimisticit.scarcity.hunting.Trail;
+import com.pessimisticit.scarcity.world.model.rules.Yell;
 import io.micrometer.observation.ObservationRegistry;
 import java.util.random.RandomGenerator;
 import org.springframework.context.annotation.Bean;
@@ -38,8 +39,8 @@ class BrawlerConfig {
     }
 
     @Bean
-    Alarm alarm(Quarry quarry, BrawlerProperties brawlerProperties) {
-        return new Alarm(quarry, brawlerProperties.alarmSettings().quiet());
+    Alarm alarm(Quarry quarry, BrawlerProperties brawlerProperties, CommonProperties commonProperties) {
+        return new Alarm(quarry, brawlerProperties.alarmSettings().quiet(), commonProperties.allows(Yell.NAME));
     }
 
     @Bean

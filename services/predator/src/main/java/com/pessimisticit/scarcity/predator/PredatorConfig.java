@@ -20,7 +20,8 @@ class PredatorConfig {
     @Bean
     Hunter hunter(PredatorProperties settings, CommonProperties commonProperties, RandomGenerator rng,
             ObservationRegistry observations) {
-        return new Hunter(settings, new Paths(observations, commonProperties.principal()), rng);
+        return new Hunter(settings, new Paths(observations, commonProperties.principal()), rng,
+                commonProperties.allows(Yell.NAME));
     }
 
     @Bean

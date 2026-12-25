@@ -42,11 +42,12 @@ final class Hunter {
     /** The turn this thread is planning, and its plan: the choices ask one after the other. */
     private final ThreadLocal<Planned> planned;
 
-    Hunter(PredatorProperties settings, Paths paths, RandomGenerator rng) {
+    /** @param yelling whether beasts yell at all */
+    Hunter(PredatorProperties settings, Paths paths, RandomGenerator rng, boolean yelling) {
         double maxDistance = settings.stepSettings().maxDistance();
         this.settings = settings;
         this.quarry = new Quarry(paths);
-        this.alarm = new Alarm(quarry, settings.alarmSettings().quiet());
+        this.alarm = new Alarm(quarry, settings.alarmSettings().quiet(), yelling);
         this.trail = new Trail(quarry, paths, maxDistance);
         this.roaming = new Roaming(maxDistance, settings.searchSettings().maxAge(),
                 settings.searchSettings().maxHeardAge(), rng, paths);

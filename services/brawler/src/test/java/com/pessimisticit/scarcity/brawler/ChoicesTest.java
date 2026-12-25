@@ -68,7 +68,7 @@ class ChoicesTest {
     private final Roaming roaming =
             new Roaming(1.0, 60.0, 20.0, RandomGeneratorFactory.of("L64X128MixRandom").create(600L), paths);
     private final Trail trail = new Trail(quarry, paths, 1.0);
-    private final Alarm alarm = new Alarm(quarry, 60.0);
+    private final Alarm alarm = new Alarm(quarry, 60.0, true);
     private final List<Choice> choices = List.of(new YellChoice(alarm), new CalmChoice(new StrikeChoice(quarry), alarm),
             new CalmChoice(new TraverseChoice(trail), alarm),
             new CalmChoice(new StepChoice(quarry, trail, roaming, properties), alarm),
@@ -85,7 +85,7 @@ class ChoicesTest {
                 .withActions(List.of("strike", "step", "wait")).withController(BRAWLER).withId(id).withVersion(1);
     }
 
-    private static Entity hero(double x, double y) {
+    static Entity hero(double x, double y) {
         return new Player("goblin", "hero").withPosition(new Position(x, y)).withMass(70_000.0).withRadius(0.3)
                 .withDamageable(true).withHp(10.0).withId(HERO).withVersion(1);
     }
@@ -281,7 +281,7 @@ class ChoicesTest {
     }
 
     /** {@code self}'s turn at {@code time}, with {@code memory}, under the standard relations. */
-    private static Choice.Situation turn(Entity self, double time, Memory memory, Entity... others) {
+    static Choice.Situation turn(Entity self, double time, Memory memory, Entity... others) {
         return new Choice.Situation(new TurnFrame(AREA, SELF, 1, time), self,
                 situation(self, Factions.standard(), others).areaView(), Factions.standard(), memory);
     }
@@ -323,7 +323,7 @@ class ChoicesTest {
         assertThat(stepTo(only(turn))).isEqualTo(stepTo(fresh.plan(turn)));
     }
 
-    private static Entity voiced() {
+    static Entity voiced() {
         return goblin(SELF, 0.0, 0.0).withActions(List.of("strike", "step", "wait", "yell"));
     }
 

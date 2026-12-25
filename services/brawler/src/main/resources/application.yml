@@ -38,8 +38,7 @@ controller:
   seed: ${BRAWLER_SEED:}
   # The choices never overlap: yell at a new foe; else strike the quarry in reach, step toward it out of reach; with none
   # in range, traverse the stairs one left by, step toward them, or roam; wait with nowhere to go. So each turn has one
-  # feasible choice; a weight of 0 switches one off, and makes the turns it is for waits. Never set yell to 0: a fighter
-  # would wait in front of a new foe for ever.
+  # feasible choice; a weight of 0 switches one off.
   weights:
     yell: 1.0
     strike: 1.0

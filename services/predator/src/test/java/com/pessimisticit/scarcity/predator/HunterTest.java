@@ -243,6 +243,12 @@ class HunterTest {
     }
 
     @Test
+    void withYellingOffItStrikesAtOnce() {
+        Situation turn = turn(beast("lynx", SELF, LEFT, 1.0), 1.0, Memory.NONE, hero(new Position(2.2, 1.5)));
+        assertThat(feasible(hunter(1, false), turn)).containsExactly("strike");
+    }
+
+    @Test
     void oneThatFleesOrHasNoVoiceNeverYells() {
         Plan flight = hunter(1).plan(turn(beast("lynx", SELF, new Position(2.8, 3.0), 0.1), 5.0, Memory.NONE, hero(LEFT)));
         assertThat(type(flight)).isEqualTo("step");
