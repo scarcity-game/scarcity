@@ -20,8 +20,8 @@ import java.util.Map;
  *
  * <p>Its {@code status} ({@link GameStatus}, "Game status"; #503) says whether it can be played:
  * {@code open} when made, absent in JSON read as {@code open}. {@code statusAt} is the wall time the
- * status was set (absent: since the game was made), and {@code closedBecause} why a closed or
- * archived game was closed. {@code owner} is the user who made the game ({@link Owner}, #572); null on a
+ * status was set (absent: since the game was made; on an archived game, when it was closed), and
+ * {@code closedBecause} why a closed or archived game was closed. {@code owner} is the user who made the game ({@link Owner}, #572); null on a
  * game a seeder or a service made.
  *
  * <p>A stored map that no longer fits the catalogue (a material removed, a pattern no longer
@@ -120,7 +120,7 @@ public final class Game extends Resource {
         return status;
     }
 
-    /** When the status was set; null: since the game was made. */
+    /** When the status was set, on an archived game when it was closed; null: since the game was made. */
     public Instant statusAt() {
         return statusAt;
     }
@@ -183,15 +183,15 @@ public final class Game extends Resource {
     }
 
     /**
-     * The closed game archived at {@code at} (#505): its areas are being deleted, and it keeps why it was closed.
+     * The closed game archived (#505): its areas are being deleted, and it keeps why and when it was closed.
      *
      * @throws IllegalStateException if it isn't closed
      */
-    public Game archived(Instant at) {
+    public Game archived() {
         if (status != GameStatus.CLOSED) {
             throw new IllegalStateException(id() + " is " + status.name().toLowerCase(Locale.ROOT) + ", not closed");
         }
-        return withStatus(GameStatus.ARCHIVED, closedBecause, at);
+        return withStatus(GameStatus.ARCHIVED, closedBecause, statusAt);
     }
 
     /**

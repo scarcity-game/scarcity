@@ -28,6 +28,18 @@ describe('layout shell', () => {
     expect(within(nav).getByRole('link', { name: 'Log in' })).toHaveAttribute('href', '/login');
     expect(within(nav).getByRole('link', { name: 'Register' })).toHaveAttribute('href', '/register');
     expect(within(nav).queryByRole('button', { name: 'Log out' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'High scores' })).toBeNull();
+  });
+
+  it('links to the high scores from every page when logged in', async () => {
+    storeTestSession();
+    mockApi({ 'GET /api/auth/me': () => json(200, ALICE) });
+    renderAt('/');
+    const header = within(screen.getByRole('banner'));
+    expect(await header.findByRole('link', { name: 'High scores' })).toHaveAttribute(
+      'href',
+      '/scores',
+    );
   });
 
   it.each(['/', '/login'])('links to the repository in a new tab at %s when logged out', (path) => {

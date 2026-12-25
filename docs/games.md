@@ -13,7 +13,7 @@ A **user** is a login account (the `auth` service). A **character** is a
 | `materialPatterns` | `areas.md`, "Materials" |
 | `factions` | the game's faction relations (`creatures.md`, "Factions"); absent: the standard ones |
 | `status` | "Game status"; a new game is `open`, and absent reads as `open` |
-| `statusAt` | the wall time (ISO 8601, UTC) the status was set; absent: since the game was made |
+| `statusAt` | the wall time (ISO 8601, UTC) the status was set, on an `archived` game when it was closed; absent: since the game was made |
 | `closedBecause` | exactly on a `closed` or `archived` game: `abandoned`, `died`, `idle`, or `won` (nothing sets `won` yet) |
 | `result` | only with `closedBecause: died`: how it went (below). It stays when the game is archived |
 | `owner` | `{"sub", "username"}` of the user who made it, from their token then; absent on a seeded game |
@@ -44,7 +44,7 @@ The periods are in `services/tasks/src/main/resources/application.yml`
   to one run.
 - **The archiver** runs after the sweep. A closed game is archived after
   `grace` if a user controls an entity in it then, else after the shorter
-  `unplayed-grace`. `statusAt` becomes the archiving time. Its areas go one at
+  `unplayed-grace`. It keeps its `statusAt`, so when it ended is still known. Its areas go one at
   a time, each adding one to the game's `version`, over several runs if need
   be, so an `archived` game can still list areas for a while. Reading a
   deleted area is a 404.
@@ -64,6 +64,19 @@ The periods are in `services/tasks/src/main/resources/application.yml`
   unknown one.
 - Status changes are not published over `LISTEN/NOTIFY`, since a game is in no
   area. A client reads the game again.
+
+## High scores
+`GET /api/world/scores` lists how every user's descents went, the best first.
+Any token will do. Only a descent that its character's death ended counts, also
+once archived.
+
+- **Order:** the deepest `depth`, then the higher `level`, the more `kills`, the
+  shorter `time`, then the game made first. Values are compared exactly.
+- **Paged** as `resources.md`, "Pages". An item is `{"game", "owner", "result",
+  "diedAt"}`: the game's id, `owner` and `result` (above), and the wall time of
+  the death.
+- A descent is known by its game's `name`, which the server gives and nobody can
+  change: `Descent`.
 
 ## New games
 `POST /api/world/games` makes a game from a **profile**, with new ids

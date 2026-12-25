@@ -10,7 +10,7 @@ import { areaPath, segmentToId } from '../resources/routeIds.ts';
 import { AreaListPanel } from './AreaListPanel.tsx';
 import { GameResultPanel } from './GameResultPanel.tsx';
 import { GameStatusPanel } from './GameStatusPanel.tsx';
-import { gameResult, isPlayable } from './gameFacts.ts';
+import { endedAt, gameResult, gameStatus, isPlayable } from './gameFacts.ts';
 import { resourceName } from './GamesView.tsx';
 import { NotFoundView } from './NotFoundView.tsx';
 import { isPlayedBy } from './useAwaited.ts';
@@ -109,6 +109,7 @@ function AreaList({ game }: { game: Resource }) {
   return (
     <>
       {looking && <Looking game={game} />}
+      {!isPlayable(game) && <p>Open an area to look around it and read its log.</p>}
       <AreaListPanel gameId={game.id} defaultFilter={looking ? 'active' : 'all'} />
     </>
   );
@@ -119,14 +120,18 @@ function looksForPlayer(game: Resource): boolean {
   return isPlayable(game) && game.children.length > 1;
 }
 
+function NoAreas({ game }: { game: Resource }) {
+  if (gameStatus(game) !== 'archived') return <p>This game has no areas.</p>;
+  return <p>This game is archived: its areas and their log have been deleted.</p>;
+}
+
 // The game's own `children` are its areas (a GET by id lists them).
 function AreaStatus({ game, error }: { game: Resource | null; error: string | null }) {
-  const count = game ? game.children.length : null;
   return (
     <>
       {error && <p className="form-error">{error}</p>}
-      {!error && count === null && <p>Loading areas…</p>}
-      {count === 0 && <p>This game has no areas.</p>}
+      {!error && game === null && <p>Loading areas…</p>}
+      {game?.children.length === 0 && <NoAreas game={game} />}
       {game && game.children.length > 0 && <AreaList game={game} />}
     </>
   );
@@ -145,7 +150,7 @@ function GameLoaded({ gameId }: { gameId: string }) {
         <Link to="/games">All games</Link>
       </p>
       {game && <GameStatusPanel game={game} onAbandoned={setGame} />}
-      {result && <GameResultPanel result={result} />}
+      {result && <GameResultPanel result={result} diedAt={endedAt(game)} />}
       <AreaStatus game={game} error={error} />
     </>
   );

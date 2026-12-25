@@ -65,8 +65,9 @@ public class ResourceController {
         if (filter.size() + hasFilters.size() > MAX_FILTERS) {
             throw new IllegalArgumentException("at most " + MAX_FILTERS + " filter parameters");
         }
+        Paging paging = Paging.of(params);
         return resourceStore.find(ResourceKind.of(type), params.get("game"), params.get("child"), filter, hasFilters,
-                page(params), size(params));
+                paging.page(), paging.size());
     }
 
     @GetMapping("/{id}/children")
@@ -74,12 +75,11 @@ public class ResourceController {
         Ids.kindOf(id);
         String type = params.get("type");
         ResourceKind kind = type == null || type.isEmpty() ? null : ResourceKind.of(type);
-        int page = page(params);
-        int size = size(params);
+        Paging paging = Paging.of(params);
         if (!resourceStore.exists(id)) {
             throw new NotFound(id);
         }
-        return resourceStore.children(id, kind, page, size);
+        return resourceStore.children(id, kind, paging.page(), paging.size());
     }
 
     /**
@@ -141,30 +141,6 @@ public class ResourceController {
             }
         }
         return false;
-    }
-
-    private static int page(Map<String, String> params) {
-        return intParam(params, "page", 0);
-    }
-
-    private static int size(Map<String, String> params) {
-        int size = intParam(params, "size", 50);
-        if (size < 1) {
-            throw new IllegalArgumentException("size must be >= 1");
-        }
-        return Math.min(size, ResourceStore.MAX_SIZE);
-    }
-
-    private static int intParam(Map<String, String> params, String name, int dflt) {
-        String text = params.get(name);
-        if (text == null || text.isEmpty()) {
-            return dflt;
-        }
-        try {
-            return Integer.parseInt(text);
-        } catch (NumberFormatException e) {
-            throw new IllegalArgumentException(name + " must be an integer");
-        }
     }
 
     static final class NotFound extends RuntimeException {

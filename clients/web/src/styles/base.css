@@ -50,6 +50,17 @@ body {
   gap: 1rem;
 }
 
+.running-version {
+  font-size: 0.8em;
+  opacity: 0.7;
+}
+
+.new-build {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
 .session-user {
   font-weight: bold;
 }

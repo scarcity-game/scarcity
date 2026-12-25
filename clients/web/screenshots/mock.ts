@@ -2,7 +2,7 @@
 // subscriptions WebSocket by routeWebSocket, a session in sessionStorage.
 import type { BrowserContext, Page, Route, WebSocketRoute } from '@playwright/test';
 import { goblinsOdds, goblinSheet, hurtSheet, oddsOnGoblin, wholeSheet } from './sheets.ts';
-import { DESCENT_GOBLIN, DESCENT_PLAYER, DEAD_GAME, deadGame, DESCENT, descent, descentLog, descentEntities, descentItems, DESCENT_GIANT, area, arenaOther, bobsGame, BATTLEFIELD, battlefield, battlefieldCells, battlefieldEntities, battlefieldLog, arenaOtherEntities, arenaYours, arenaYoursEntities, arenaYoursItems, arenaOtherItems, DIVE, dive, diveCells, FOG, QUIET, QUIET_WAY, quiet, quietEntities, fogView, fog, fogCells, fogEntities, fogItems, diveEntities, entities, bestiary, bestiaryCells, bestiaryEntities, graveyard, graveyardEntities, roomCells, game, log as gameLog, SOLO_GAME, soloGame, USER } from './fixtures.ts';
+import { DESCENT_GOBLIN, DESCENT_PLAYER, DEAD_GAME, deadGame, ARCHIVED_GAME, archivedGame, scores, DESCENT, descent, descentLog, descentEntities, descentItems, DESCENT_GIANT, area, arenaOther, bobsGame, BATTLEFIELD, battlefield, battlefieldCells, battlefieldEntities, battlefieldLog, arenaOtherEntities, arenaYours, arenaYoursEntities, arenaYoursItems, arenaOtherItems, DIVE, dive, diveCells, FOG, QUIET, QUIET_WAY, quiet, quietEntities, fogView, fog, fogCells, fogEntities, fogItems, diveEntities, entities, bestiary, bestiaryCells, bestiaryEntities, graveyard, graveyardEntities, roomCells, game, log as gameLog, SOLO_GAME, soloGame, USER } from './fixtures.ts';
 
 const character = {
   races: ['human'],
@@ -95,6 +95,7 @@ function soloReply(id: string): Reply | null {
   if (id === game.id) return ok(game);
   if (id === SOLO_GAME) return ok(soloGame);
   if (id === DEAD_GAME) return ok(deadGame);
+  if (id === ARCHIVED_GAME) return ok(archivedGame);
   return id === `${SOLO_GAME}/children` ? listedPage([area]) : null;
 }
 
@@ -188,13 +189,25 @@ function rulesReply(pathname: string, params: URLSearchParams): Reply | null {
   return sheet === undefined ? { status: 404, body: { error: 'unknown entity' } } : ok(sheet);
 }
 
+function scoresReply(params: URLSearchParams): Reply {
+  const at = Number(params.get('page') ?? 0);
+  return ok({ items: scores.slice(at * 50, at * 50 + 50), page: at, size: 50, total: scores.length });
+}
+
+/** The lists beside the resources: the scores and the log. */
+function listReply(pathname: string, params: URLSearchParams): Reply | null {
+  if (pathname === '/api/world/scores') return scoresReply(params);
+  return pathname === '/api/world/log' ? logReply(params) : null;
+}
+
 /** The reply to a request, or null for a path the mock does not know. */
 export function reply(url: URL, method = 'GET'): Reply | null {
   const { pathname, searchParams } = url;
   if (method === 'POST') return postReply(pathname);
   if (pathname === '/api/auth/me') return ok(USER);
   if (pathname === '/api/world/games/profiles') return ok(profiles);
-  if (pathname === '/api/world/log') return logReply(searchParams);
+  const lists = listReply(pathname, searchParams);
+  if (lists !== null) return lists;
   const rules = rulesReply(pathname, searchParams);
   if (rules !== null) return rules;
   if (pathname.startsWith('/api/world/resources')) return resourceReply(pathname, searchParams);

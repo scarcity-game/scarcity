@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router';
 import { App } from './App.tsx';
+import { watchForNewBuild } from './build/newBuild.ts';
 import { buildTracingConfig } from './tracing/config.ts';
 import { RouteTracker } from './tracing/RouteTracker.tsx';
 import { startTracing } from './tracing/start.ts';
@@ -11,6 +12,9 @@ const container = document.getElementById('root');
 if (!container) {
   throw new Error('Missing #root element in index.html');
 }
+
+// Before anything lazy is loaded, so that a chunk that is gone is noticed.
+watchForNewBuild();
 
 createRoot(container).render(
   <StrictMode>

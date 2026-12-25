@@ -11,6 +11,7 @@ import { HomeView } from './views/HomeView.tsx';
 import { LoginView } from './views/LoginView.tsx';
 import { NotFoundView } from './views/NotFoundView.tsx';
 import { PlayView } from './views/PlayView.tsx';
+import { ScoresView } from './views/ScoresView.tsx';
 import { RegisterView } from './views/RegisterView.tsx';
 
 // The routes table. New screens are added as children of the layout route so
@@ -28,6 +29,7 @@ export const routes: RouteObject[] = [
         element: <RequireAuth />,
         children: [
           { path: 'play', element: <PlayView /> },
+          { path: 'scores', element: <ScoresView /> },
           { path: 'games', element: <GamesView /> },
           { path: 'games/new', element: <NewGameView /> },
           { path: 'games/:gameId', element: <GameView /> },
