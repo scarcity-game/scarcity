@@ -7,7 +7,7 @@ import {
   formatPoint,
   formatQuantity,
 } from '../format/units.ts';
-import { numberField } from '../resources/fields.ts';
+import { field, numberField } from '../resources/fields.ts';
 import { heardWhat } from './noiseWords.ts';
 import type { LogBy, LogDraw, LogEntry } from './types.ts';
 
@@ -176,32 +176,28 @@ function describeAnyEffect(type: string | undefined, result: unknown): string {
 
 // A channel moved on (a step part of the way): where it got to, and whether it was stopped there.
 function describeProgress(entry: LogEntry): string {
-  const result = entry.result as
-    { at?: { x: number; y: number }; blocked?: boolean } | null | undefined;
+  const at = field<{ x: number; y: number }>(entry.result, 'at');
   const type = entry.actionInProgress?.type ?? '';
-  if (!result?.at) return 'progress ' + type;
-  const where = formatPoint(result.at.x, result.at.y);
-  return `${type} at ${where}` + (result.blocked ? ', blocked' : '');
+  if (!at) return 'progress ' + type;
+  const where = formatPoint(at.x, at.y);
+  return `${type} at ${where}` + (field(entry.result, 'blocked') ? ', blocked' : '');
 }
 
 function describeInterrupted(entry: LogEntry): string {
   const type = entry.actionInProgress?.type ?? '';
-  const stopped = pointText(
-    (entry.result as { stoppedAt?: unknown } | null | undefined)?.stoppedAt,
-  );
+  const stopped = pointText(field(entry.result, 'stoppedAt'));
   return 'interrupted ' + type + (stopped === null ? '' : ' at ' + stopped);
 }
 
 function pointText(value: unknown): string | null {
-  const point = value as { x?: unknown; y?: unknown } | null | undefined;
-  return typeof point?.x === 'number' && typeof point.y === 'number'
-    ? formatPoint(point.x, point.y)
-    : null;
+  const x = numberField(value, 'x');
+  const y = numberField(value, 'y');
+  return x !== undefined && y !== undefined ? formatPoint(x, y) : null;
 }
 
 /** What a `contact` entry touches besides `mover`: an entity id, or null for the area's boundary. */
 export function contactPartner(contact: LogEntry, mover: string | null): string | null {
-  const resources = (contact.result as { resources?: unknown } | null | undefined)?.resources;
+  const resources = field<unknown>(contact.result, 'resources');
   if (!Array.isArray(resources)) return null;
   const other = resources.find((id) => id !== mover);
   return typeof other === 'string' && other !== 'boundary' ? other : null;

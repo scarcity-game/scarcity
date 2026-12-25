@@ -123,20 +123,22 @@ function OverlayUse({
       {placements.map((placed) => (
         <Fragment key={placed.transform ?? placed.symbol}>
           <use href={`#${placed.symbol}`} transform={placed.transform} {...BOX} />
-          {placed === placements[0] &&
-            quality !== undefined &&
-            placed.markTransform !== undefined && (
-              <g
-                className="sprite-quality"
-                transform={placed.markTransform}
-                style={coloursStyle(quality.colours)}
-              >
-                <use href={`#${quality.symbol}`} {...BOX} />
-              </g>
-            )}
+          {placed === placements[0] && quality !== undefined && (
+            <QualityUse quality={quality} transform={placed.markTransform} />
+          )}
         </Fragment>
       ))}
     </>
+  );
+}
+
+/** A quality's mark, where the overlay has a place for one. */
+function QualityUse({ quality, transform }: { quality: QualityMark; transform?: string }) {
+  if (transform === undefined) return null;
+  return (
+    <g className="sprite-quality" transform={transform} style={coloursStyle(quality.colours)}>
+      <use href={`#${quality.symbol}`} {...BOX} />
+    </g>
   );
 }
 

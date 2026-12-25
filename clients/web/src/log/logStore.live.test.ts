@@ -2,20 +2,23 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LogStore } from './logStore.ts';
 import type { LogEntry, LogPage } from './types.ts';
 
-const entry = (seq: number): LogEntry => ({
-  seq,
-  area: 'area:a',
-  time: seq,
-  kind: 'effect',
-  cause: null,
-  root: seq,
-  resource: null,
-  draws: [],
-  changes: [],
-});
+function entry(seq: number): LogEntry {
+  return {
+    seq,
+    area: 'area:a',
+    time: seq,
+    kind: 'effect',
+    cause: null,
+    root: seq,
+    resource: null,
+    draws: [],
+    changes: [],
+  };
+}
 
-const range = (from: number, to: number): LogEntry[] =>
-  Array.from({ length: to - from + 1 }, (_, i) => entry(from + i));
+function range(from: number, to: number): LogEntry[] {
+  return Array.from({ length: to - from + 1 }, (_, i) => entry(from + i));
+}
 
 /** A fake server over `log.entries`. */
 function fakeServer(initial: LogEntry[]) {
@@ -37,7 +40,7 @@ function fakeServer(initial: LogEntry[]) {
 function gated(initial: LogEntry[]) {
   const server = fakeServer(initial);
   let gate: Promise<void> | null = null;
-  let release: () => void = () => {};
+  let release: (() => void) | null = null;
   const fetchPage = vi.fn(async (after: number, limit: number) => {
     const gatePromise = gate;
     if (gatePromise) await gatePromise;
@@ -53,12 +56,14 @@ function gated(initial: LogEntry[]) {
     },
     open() {
       gate = null;
-      release();
+      release?.();
     },
   };
 }
 
-const seqs = (store: LogStore) => store.getSnapshot().map((entry) => entry.seq);
+function seqs(store: LogStore) {
+  return store.getSnapshot().map((entry) => entry.seq);
+}
 
 /** A live store that has read entries 1 and 2 through a gate. */
 async function startedLiveStore() {

@@ -1,6 +1,7 @@
 import type { LogChange, LogEntry } from '../log/types.ts';
 import type { Resource } from '../resources/cache.ts';
 import { applyEntry } from '../replay/replay.ts';
+import { field } from '../resources/fields.ts';
 
 /**
  * Presentation only. An advance plays for a fixed wall time, the viewer's preference (`PREFS.animationDuration`,
@@ -111,12 +112,13 @@ export function motionTarget(entry: LogEntry, change: LogChange): Point | null {
 
 /** Where an interrupted step stopped: the mover stays there, it never goes on to `params.to`. */
 function interruptedAt(entry: LogEntry): Point | null {
-  return pointOf((entry.result as { stoppedAt?: unknown } | null | undefined)?.stoppedAt);
+  return pointOf(field(entry.result, 'stoppedAt'));
 }
 
 function actionTarget(entry: LogEntry): Point | null {
   const action = entry.actionInProgress;
-  switch (action?.type) {
+  if (action === undefined) return null;
+  switch (action.type) {
     case 'step':
       return stepTarget(entry, action.params?.to);
     case 'fly':
@@ -127,8 +129,8 @@ function actionTarget(entry: LogEntry): Point | null {
 }
 
 function stepTarget(entry: LogEntry, to: unknown): Point | null {
-  const result = entry.result as { reached?: unknown; stoppedAt?: unknown } | null | undefined;
-  const stopped = result?.reached === false ? pointOf(result.stoppedAt) : null;
+  const stopped =
+    field(entry.result, 'reached') === false ? pointOf(field(entry.result, 'stoppedAt')) : null;
   return stopped ?? pointOf(to);
 }
 

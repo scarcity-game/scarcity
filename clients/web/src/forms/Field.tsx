@@ -31,7 +31,7 @@ export function Field(props: FieldProps) {
         name={id}
         type={type}
         value={value}
-        onChange={(e: ChangeEvent<HTMLInputElement>) => onChange(e.target.value)}
+        onChange={(event: ChangeEvent<HTMLInputElement>) => onChange(event.target.value)}
         autoComplete={autoComplete}
         autoCapitalize={type === 'text' ? 'none' : undefined}
         spellCheck={false}

@@ -304,116 +304,117 @@ async function rememberedHover(page: Page): Promise<void> {
   await page.getByRole('tooltip').waitFor();
 }
 
+const HEAR = { listener: FOG_PLAYER, seen: false };
+const NOISE_ENTRIES = [
+  {
+    time: 100.2,
+    type: 'noise',
+    level: 7,
+    loggedEffect: {
+      type: 'hear',
+      params: { ...HEAR, kind: 'yell', loudness: 3.4182739, direction: 'west' },
+    },
+  },
+  {
+    time: 100.2,
+    type: 'skill',
+    level: 8,
+    loggedEffect: { type: 'discover-skill', params: { entity: FOG_PLAYER, skill: 'listening' } },
+  },
+  {
+    time: 101.7,
+    type: 'noise',
+    level: 7,
+    loggedEffect: {
+      type: 'hear',
+      params: { ...HEAR, kind: 'fight', loudness: 1.2094417, direction: 'north-west' },
+    },
+  },
+  {
+    time: 102.9,
+    type: 'noise',
+    level: 7,
+    loggedEffect: {
+      type: 'hear',
+      params: { ...HEAR, kind: 'fight', loudness: 2.4188834, direction: 'north-west' },
+    },
+  },
+  {
+    time: 104.1,
+    type: 'noise',
+    level: 2,
+    loggedEffect: {
+      type: 'noise',
+      params: { by: FOG_PLAYER, kind: 'yell', loudness: 495, from: { x: 12.826, y: 11.941 } },
+    },
+  },
+].map((part, i) => ({
+  seq: i + 1,
+  area: FOG,
+  kind: 'effect',
+  cause: null,
+  root: 1,
+  resource: null,
+  draws: [],
+  changes: [],
+  category: 'game',
+  ...part,
+}));
+const SLEEPING = {
+  type: 'sleep',
+  params: {},
+  start: 88,
+  end: 1e12 + 88,
+  timing: 'none',
+  seq: 0,
+};
+const NOISE_CHANGES = [
+  { id: FOG_KOBOLD, resourceKind: 'entity', version: 2, set: { actionInProgress: SLEEPING } },
+  { id: FOG_JACKAL, resourceKind: 'entity', version: 3, set: { actionInProgress: SLEEPING } },
+  {
+    id: FOG_PLAYER,
+    resourceKind: 'entity',
+    version: 6,
+    set: {
+      actions: [
+        'step',
+        'wait',
+        'strike',
+        'pick-up',
+        'drop',
+        'equip',
+        'unequip',
+        'train',
+        'traverse',
+        'yell',
+      ],
+      skills: { swords: 1.04, listening: 0 },
+    },
+  },
+];
+
 // Noises out of sight, and who sleeps: the kobold in sight does; the jackal did when it was last seen.
 async function noises(page: Page): Promise<void> {
-  const hear = { listener: FOG_PLAYER, seen: false };
-  const entries = [
-    {
-      time: 100.2,
-      type: 'noise',
-      level: 7,
-      loggedEffect: {
-        type: 'hear',
-        params: { ...hear, kind: 'yell', loudness: 3.4182739, direction: 'west' },
-      },
-    },
-    {
-      time: 100.2,
-      type: 'skill',
-      level: 8,
-      loggedEffect: { type: 'discover-skill', params: { entity: FOG_PLAYER, skill: 'listening' } },
-    },
-    {
-      time: 101.7,
-      type: 'noise',
-      level: 7,
-      loggedEffect: {
-        type: 'hear',
-        params: { ...hear, kind: 'fight', loudness: 1.2094417, direction: 'north-west' },
-      },
-    },
-    {
-      time: 102.9,
-      type: 'noise',
-      level: 7,
-      loggedEffect: {
-        type: 'hear',
-        params: { ...hear, kind: 'fight', loudness: 2.4188834, direction: 'north-west' },
-      },
-    },
-    {
-      time: 104.1,
-      type: 'noise',
-      level: 2,
-      loggedEffect: {
-        type: 'noise',
-        params: { by: FOG_PLAYER, kind: 'yell', loudness: 495, from: { x: 12.826, y: 11.941 } },
-      },
-    },
-  ].map((part, i) => ({
-    seq: i + 1,
-    area: FOG,
-    kind: 'effect',
-    cause: null,
-    root: 1,
-    resource: null,
-    draws: [],
-    changes: [],
-    category: 'game',
-    ...part,
-  }));
   await page.route('**/api/world/log?*', (route) => {
     const after = Number(new URL(route.request().url()).searchParams.get('after') ?? 0);
     return route.fulfill({
       status: 200,
       contentType: 'application/json',
       body: JSON.stringify({
-        entries: entries.filter((entry) => entry.seq > after),
+        entries: NOISE_ENTRIES.filter((entry) => entry.seq > after),
         first: 1,
-        last: entries.length,
+        last: NOISE_ENTRIES.length,
       }),
     });
   });
-  const actionInProgress = {
-    type: 'sleep',
-    params: {},
-    start: 88,
-    end: 1e12 + 88,
-    timing: 'none',
-    seq: 0,
-  };
-  const changes = [
-    { id: FOG_KOBOLD, resourceKind: 'entity', version: 2, set: { actionInProgress } },
-    { id: FOG_JACKAL, resourceKind: 'entity', version: 3, set: { actionInProgress } },
-    {
-      id: FOG_PLAYER,
-      resourceKind: 'entity',
-      version: 6,
-      set: {
-        actions: [
-          'step',
-          'wait',
-          'strike',
-          'pick-up',
-          'drop',
-          'equip',
-          'unequip',
-          'train',
-          'traverse',
-          'yell',
-        ],
-        skills: { swords: 1.04, listening: 0 },
-      },
-    },
-  ];
   for (const socket of socketControl.sockets)
     socket.send(
       JSON.stringify({
         type: 'changes',
         area: FOG,
         fromLogSeq: 0,
-        logSeq: entries.length,
-        changes,
+        logSeq: NOISE_ENTRIES.length,
+        changes: NOISE_CHANGES,
       }),
     );
   await page.getByText(/you hear a yell to the west/).waitFor();

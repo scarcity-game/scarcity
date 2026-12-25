@@ -19,7 +19,9 @@ const GOBLIN = 'entity:00000000-0000-4000-8000-000000000010';
 
 beforeEach(() => resetSeq());
 
-const started = (time: number, id: string) => logEntry('action-start', time, { resource: id });
+function started(time: number, id: string) {
+  return logEntry('action-start', time, { resource: id });
+}
 
 /**
  * An advance of 50 game seconds: the orbiter starts stepping at game time 10 and arrives at 60, a
@@ -34,8 +36,12 @@ function longAdvance() {
   ];
 }
 
-const before = () => world(entity(ORBITER, 0, 0), entity(RAT, 10, 10));
-const after = () => world(entity(ORBITER, 4, 8), entity(RAT, 10, 10));
+function before() {
+  return world(entity(ORBITER, 0, 0), entity(RAT, 10, 10));
+}
+function after() {
+  return world(entity(ORBITER, 4, 8), entity(RAT, 10, 10));
+}
 
 /** A function pushing an advance: an intent at game time `time`, then the orbiter's step to (4, y) over a second. */
 function stepPusher(animator: AreaAnimator, truth: ReturnType<typeof world>) {
@@ -66,10 +72,10 @@ describe('AreaAnimator', () => {
     const truth = after();
     animator.hold(before(), T0);
     animator.push(longAdvance(), truth, T0);
-    const orbiterAt = (ms: number) => {
+    function orbiterAt(ms: number) {
       animator.tick(T0 + ms);
       return positionIn(animator.frame(truth, T0 + ms).resources, ORBITER);
-    };
+    }
     expect(animator.busy).toBe(true);
     expect(orbiterAt(0)).toEqual(at(0, 0));
     expect(orbiterAt(125)).toEqual(at(1, 2));
@@ -95,10 +101,10 @@ describe('AreaAnimator', () => {
       world(entity(ORBITER, 0, 0), entity(GOBLIN, 10, 0)),
       T0,
     );
-    const positions = (ms: number) => {
+    function positions(ms: number) {
       const frame = animator.frame(truth, T0 + ms).resources;
       return [positionIn(frame, ORBITER), positionIn(frame, GOBLIN)];
-    };
+    }
     expect(positions(0)).toEqual([at(0, 0), at(10, 0)]);
     expect(positions(100)).toEqual([at(1, 0), at(10, 0)]);
     expect(positions(200)).toEqual([at(2, 0), at(10, 0)]); // the goblin starts now

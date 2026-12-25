@@ -26,7 +26,7 @@ export class ReplayPlayer {
   private gameTime: number;
   private lastNow: number;
   private timer: ReturnType<typeof setInterval> | null = null;
-  private listeners = new Set<() => void>();
+  private readonly listeners = new Set<() => void>();
   private state: PlayerState;
   private readonly now: () => number;
   private readonly intervalMs: number;

@@ -10,6 +10,7 @@ import {
   throwSnapshot,
 } from '../src/replay/throwFixture.ts';
 import { readFileSync } from 'node:fs';
+import { field } from '../src/resources/fields.ts';
 import type { LogChange, LogEntry } from '../src/log/types.ts';
 import { dressedAs, gameAppearances } from '../src/sprites/appearanceFixture.ts';
 
@@ -96,8 +97,8 @@ export const DIVE_STAIRS = 'entity:00000000-0000-4000-8000-000000000316';
 
 type Box = [number, number, number, number];
 
-function cellId(n: number): string {
-  return `cell:00000000-0000-4000-8000-0000000004${String(n).padStart(2, '0')}`;
+function cellId(ordinal: number): string {
+  return `cell:00000000-0000-4000-8000-0000000004${String(ordinal).padStart(2, '0')}`;
 }
 
 function rectangle([x0, y0, x1, y1]: Box): { x: number; y: number }[] {
@@ -166,16 +167,16 @@ export const BEDROCK_WALL = roomWalls[2]!.id;
 // The test room's floor: four cells of 5 x 4 m (a 2 x 2 grid), edges counter-clockwise from the bottom-left vertex.
 // The cells hold the numbers world's generator would write: `clearance` is the centroid's distance to the nearest
 // wall, an edge's `width` twice the greatest distance from a point on it to a wall.
-const [north, south, west, east] = roomWalls.map((w) => w.cell.id);
-const [floorA, floorB, floorC, floorD] = [20, 21, 22, 23].map(cellId);
+const [north, south, west, east] = roomWalls.map((wall) => wall.cell.id);
+const [floorA, floorB, floorC, floorD] = [20, 21, 22, 23].map((ordinal) => cellId(ordinal));
 const floorBoxes: Box[] = [
   [0, 0, 5, 4],
   [5, 0, 10, 4],
   [0, 4, 5, 8],
   [5, 4, 10, 8],
 ];
-function floorOf(n: number, neighbours: Array<Record<string, unknown>>, clearance: number) {
-  return cell(cellId(20 + n), 'floor', floorBoxes[n]!, { neighbours, clearance });
+function floorOf(index: number, neighbours: Array<Record<string, unknown>>, clearance: number) {
+  return cell(cellId(20 + index), 'floor', floorBoxes[index]!, { neighbours, clearance });
 }
 const floorCells = [
   floorOf(
@@ -208,10 +209,10 @@ roomWalls[2]!.cell.neighbours = [
   { cell: null },
 ];
 export const FLOOR_CELL = floorCells[0]!.id;
-export const roomCells = [...roomWalls.map((w) => w.cell), ...floorCells];
+export const roomCells = [...roomWalls.map((wall) => wall.cell), ...floorCells];
 
 export const entities = [
-  ...roomWalls.map((w) => entity(w.id, w.state)),
+  ...roomWalls.map((wall) => entity(wall.id, wall.state)),
   entity(PILLAR, pillarState),
   entity(HUMANOID, humanoidState),
   entity(MOUSE, mouseState),
@@ -235,7 +236,7 @@ export const area = {
     id: AREA,
     resourceKind: 'area',
     version: 3,
-    children: [...entities.map((e) => e.id), ...roomCells.map((c) => c.id)],
+    children: [...entities.map((member) => member.id), ...roomCells.map((roomCell) => roomCell.id)],
   },
   ...{ name: 'Test room', time: 1042, depth: 1 },
 };
@@ -255,7 +256,7 @@ const snapshot: LogEntry = {
     snapshotChange(HUMANOID, humanoidState),
     snapshotChange(MOUSE, mouseState),
     snapshotChange(STAIRS, { ...stairsState, to: DIVE_STAIRS }),
-    ...roomWalls.map((w) => snapshotChange(w.id, w.state)),
+    ...roomWalls.map((wall) => snapshotChange(wall.id, wall.state)),
   ],
 };
 
@@ -276,7 +277,7 @@ const walk: LogEntry = {
       ...humanoidState,
       actionInProgress: { type: 'step', params: { to: { x: 4, y: 2 } }, seq: 26 },
     }),
-  ].map((c) => ({ ...c, op: 'changed' as const, version: 6 })),
+  ].map((change) => ({ ...change, op: 'changed' as const, version: 6 })),
 };
 
 // A second later the step (a channel) has moved on: speed 1.4, so 1.4 of its 2.0, and the log says where it got to.
@@ -306,7 +307,7 @@ const walkOn: LogEntry = {
       position: { x: 3.4, y: 2 },
       actionInProgress: stepAction,
     }),
-  ].map((c) => ({ ...c, op: 'changed' as const, version: 6 })),
+  ].map((change) => ({ ...change, op: 'changed' as const, version: 6 })),
 };
 
 // Half a second on, something acts upon the orbiter: the mouse's recovery is logged, the step is interrupted where it got to.
@@ -343,7 +344,7 @@ const interrupted: LogEntry = {
   ...{ draws: [], actionInProgress: { ...stepAction, end: 1065 } },
   result: { reached: false, to: { x: 4, y: 2 }, stoppedAt },
   changes: [snapshotChange(HUMANOID, { ...humanoidState, position: stoppedAt, hp: 19 })].map(
-    (c) => ({ ...c, op: 'changed' as const, version: 7 }),
+    (change) => ({ ...change, op: 'changed' as const, version: 7 }),
   ),
 };
 
@@ -364,7 +365,7 @@ function withMessage(entry: LogEntry): LogEntry {
 }
 
 export const log: LogEntry[] = [snapshot, ...throwEntries, walk, walkOn, bite, interrupted].map(
-  withMessage,
+  (entry) => withMessage(entry),
 );
 
 /** A second game holding only `area`: its game page lists the one area. */
@@ -426,7 +427,7 @@ const diveWalls = wallsOf(
   ).map((box): [string, Box] => ['stone wall', box]),
 );
 const diveEntities = [
-  ...diveWalls.map((w) => entity(w.id, w.state)),
+  ...diveWalls.map((wall) => entity(wall.id, wall.state)),
   entity('entity:00000000-0000-4000-8000-000000000315', {
     ...humanoidState,
     name: 'diver',
@@ -446,11 +447,14 @@ export const dive = {
     id: DIVE,
     resourceKind: 'area',
     version: 1,
-    children: [...diveEntities.map((e) => e.id), ...diveWalls.map((w) => w.cell.id)],
+    children: [
+      ...diveEntities.map((member) => member.id),
+      ...diveWalls.map((wall) => wall.cell.id),
+    ],
   },
   ...{ name: 'Dive level 2', time: 310, depth: 2 },
 };
-export const diveCells = diveWalls.map((w) => w.cell);
+export const diveCells = diveWalls.map((wall) => wall.cell);
 export { diveEntities };
 
 // An arena (#482, #518, #1487): the user's character, a human fighter adventurer as character generation makes it, is a `player` the signed-in user
@@ -572,7 +576,7 @@ function arenaArea(id: string, name: string, children: unknown[], activeEntity: 
       id,
       resourceKind: 'area',
       version: 3,
-      children: (children as { id: string }[]).map((e) => e.id),
+      children: (children as { id: string }[]).map((child) => child.id),
       name,
       time: 120,
       depth: 1,
@@ -592,8 +596,8 @@ export const arenaOtherEntities = arenaEntities(
   'entity:00000000-0000-4000-8000-000000000413',
   arenaOtherItems,
 );
-function turn(e: { id: string; controller?: unknown }) {
-  return { entity: e.id, controller: e.controller, since: 100 };
+function turn(actor: { id: string; controller?: unknown }) {
+  return { entity: actor.id, controller: actor.controller, since: 100 };
 }
 export const arenaYours = arenaArea(
   ARENA_YOURS,
@@ -941,14 +945,14 @@ export const deadGame = {
 // a row per creature (fresh, rotten, bones, then more fresh ones for other poses and turns), and a goblin
 // standing on a corpse, listed first: the corpse is drawn under it.
 export const GRAVEYARD = 'area:00000000-0000-4000-8000-000000000500';
-function graveId(n: number): string {
-  return `entity:00000000-0000-4000-8000-0000000005${String(n).padStart(2, '0')}`;
+function graveId(ordinal: number): string {
+  return `entity:00000000-0000-4000-8000-0000000005${String(ordinal).padStart(2, '0')}`;
 }
 /** The rotten goblin corpse, beside the goblin. */
 export const ROTTEN_GOBLIN = graveId(2);
 type Creature = [of: string, name: string, radius: number];
 function remains(
-  n: number,
+  ordinal: number,
   [of, name, radius]: Creature,
   stage: string,
   position: { x: number; y: number },
@@ -958,7 +962,7 @@ function remains(
     'rotten-corpse': `rotten ${name} corpse`,
     bones: `${name} bones`,
   }[stage];
-  return entity(graveId(n), {
+  return entity(graveId(ordinal), {
     entityKind: 'fixed',
     prototype: stage,
     name: named,
@@ -1000,7 +1004,7 @@ export const graveyard = {
     id: GRAVEYARD,
     resourceKind: 'area',
     version: 1,
-    children: graveyardEntities.map((e) => e.id),
+    children: graveyardEntities.map((member) => member.id),
   },
   ...{ name: 'Graveyard', time: 900, depth: 1 },
 };
@@ -1009,8 +1013,8 @@ export const graveyard = {
 // wall: a goblin struck a wild dog many times, the blood flew away from the blows, some onto the wall; an old fight
 // in the west, only stains and dried blood round a rotten corpse; blue and green blood; the goblin stands on blood.
 export const BATTLEFIELD = 'area:00000000-0000-4000-8000-000000000600';
-function fieldId(n: number): string {
-  return `entity:00000000-0000-4000-8000-000000000${String(600 + n)}`;
+function fieldId(ordinal: number): string {
+  return `entity:00000000-0000-4000-8000-000000000${String(600 + ordinal)}`;
 }
 const fieldWalls = wallsOf(40, 40, [
   ['north wall', [-0.3, 4, 6.3, 4.3]],
@@ -1021,12 +1025,12 @@ const fieldWalls = wallsOf(40, 40, [
 const EAST_FACE = 6;
 /** A seeded random source (mulberry32), so the screenshots stay the same. */
 function seeded(seed: number) {
-  let a = seed >>> 0;
+  let state = seed >>> 0;
   return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = Math.imul(a ^ (a >>> 15), a | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    state = (state + 0x6d2b79f5) >>> 0;
+    let mixed = Math.imul(state ^ (state >>> 15), state | 1);
+    mixed ^= mixed + Math.imul(mixed ^ (mixed >>> 7), mixed | 61);
+    return ((mixed ^ (mixed >>> 14)) >>> 0) / 4294967296;
   };
 }
 type Fight = {
@@ -1037,6 +1041,22 @@ type Fight = {
   bloodColor: string;
   reach?: number;
 };
+/** Where one drop of a blow along `line` comes down: on the east wall when it flies that far. */
+function landing(
+  { at, line, spread, far }: { at: Fight['at']; line: number; spread: number; far: number },
+  rng: () => number,
+) {
+  const direction = line + (rng() - 0.5) * 2 * spread;
+  const reach = 0.2 + rng() * far;
+  const position = { x: at.x + Math.cos(direction) * reach, y: at.y + Math.sin(direction) * reach };
+  if (position.x <= EAST_FACE) return { direction, position, on: undefined };
+  const distance = (EAST_FACE - at.x) / Math.cos(direction);
+  return {
+    direction,
+    position: { x: EAST_FACE, y: at.y + Math.sin(direction) * distance },
+    on: fieldWalls[3]!.id,
+  };
+}
 let stainNo = 0;
 /** Blood of `fight`: one stain per stage listed, flown from the blow through the target, onto the east wall when it reaches it. */
 function bloodOf(
@@ -1045,15 +1065,7 @@ function bloodOf(
 ) {
   const line = Math.atan2(at.y - from.y, at.x - from.x);
   return stages.map((stage) => {
-    const direction = line + (rng() - 0.5) * 2 * spread;
-    const reach = 0.2 + rng() * far;
-    let position = { x: at.x + Math.cos(direction) * reach, y: at.y + Math.sin(direction) * reach };
-    let on: string | undefined;
-    if (position.x > EAST_FACE) {
-      const t = (EAST_FACE - at.x) / Math.cos(direction);
-      position = { x: EAST_FACE, y: at.y + Math.sin(direction) * t };
-      on = fieldWalls[3]!.id;
-    }
+    const { direction, position, on } = landing({ at, line, spread, far }, rng);
     stainNo += 1;
     const name = { blood: 'blood', 'dried-blood': 'dried blood', bloodstain: 'bloodstain' }[stage];
     return entity(fieldId(stainNo), {
@@ -1071,12 +1083,12 @@ function bloodOf(
   });
 }
 const rng = seeded(544);
-function fresh(n: number): string[] {
-  return Array.from({ length: n }, (_, i) => (i % 3 === 2 ? 'dried-blood' : 'blood'));
+function fresh(count: number): string[] {
+  return Array.from({ length: count }, (_, i) => (i % 3 === 2 ? 'dried-blood' : 'blood'));
 }
 
-function stained(n: number): string[] {
-  return Array.from({ length: n }, (_, i) => (i % 3 === 0 ? 'dried-blood' : 'bloodstain'));
+function stained(count: number): string[] {
+  return Array.from({ length: count }, (_, i) => (i % 3 === 0 ? 'dried-blood' : 'bloodstain'));
 }
 const fieldStains = [
   ...bloodOf(
@@ -1131,12 +1143,18 @@ const fieldStains = [
     rng,
   ),
 ];
+const stainOnWall = fieldStains.find((stain) => field(stain, 'on') !== undefined)!;
+const wallStain = {
+  id: stainOnWall.id,
+  on: field<string>(stainOnWall, 'on'),
+  position: field<{ x: number; y: number }>(stainOnWall, 'position'),
+};
 /** A fresh red stain on the east wall, to select. */
-export const WALL_BLOOD = fieldStains.find((e) => (e as { on?: string }).on !== undefined)!.id;
+export const WALL_BLOOD = wallStain.id;
 // The goblin of the fresh fight, standing on blood.
 const FIELD_GOBLIN = fieldId(90);
 export const battlefieldEntities = [
-  ...fieldWalls.map((w) => entity(w.id, w.state)),
+  ...fieldWalls.map((wall) => entity(wall.id, wall.state)),
   entity(FIELD_GOBLIN, {
     entityKind: 'mob',
     prototype: 'goblin',
@@ -1174,13 +1192,16 @@ export const battlefieldEntities = [
     damageable: false,
   }),
 ];
-export const battlefieldCells = fieldWalls.map((w) => w.cell);
+export const battlefieldCells = fieldWalls.map((wall) => wall.cell);
 export const battlefield = {
   ...{
     id: BATTLEFIELD,
     resourceKind: 'area',
     version: 1,
-    children: [...battlefieldEntities.map((e) => e.id), ...battlefieldCells.map((c) => c.id)],
+    children: [
+      ...battlefieldEntities.map((member) => member.id),
+      ...battlefieldCells.map((wallCell) => wallCell.id),
+    ],
   },
   ...{ name: 'Battlefield', time: 900, depth: 1 },
 };
@@ -1210,11 +1231,6 @@ function fieldEntry(
     result,
   };
 }
-const wallStain = fieldStains.find((e) => (e as { on?: string }).on !== undefined)! as unknown as {
-  id: string;
-  on: string;
-  position: { x: number; y: number };
-};
 export const battlefieldLog: LogEntry[] = [
   fieldEntry(
     1,
@@ -1232,11 +1248,11 @@ export const battlefieldLog: LogEntry[] = [
     lasts: 101.4,
   }),
   fieldEntry(4, ['die', DOG], { corpse: fieldId(91), lasts: 196.5 }),
-].map((e) => ({
-  ...e,
+].map((entry) => ({
+  ...entry,
   category: 'game',
-  type: e.loggedEffect?.type === 'die' ? 'death' : 'event',
-  level: e.loggedEffect?.type === 'die' ? 6 : 2,
+  type: entry.loggedEffect?.type === 'die' ? 'death' : 'event',
+  level: entry.loggedEffect?.type === 'die' ? 6 : 2,
 }));
 
 // A bestiary: every creature prototype with a sprite category, in a walled room, four rows of five, each
@@ -1299,7 +1315,7 @@ const GEAR: Record<string, string[]> = {
   ghoul: ['quarterstaff'],
 };
 export const bestiaryEntities = [
-  ...bestiaryWalls.map((w) => entity(w.id, w.state)),
+  ...bestiaryWalls.map((wall) => entity(wall.id, wall.state)),
   ...BEASTS.map(([prototype, name, radius, mass, hp], i) =>
     entity(`entity:00000000-0000-4000-8000-0000000007${String(10 + i)}`, {
       entityKind: 'mob',
@@ -1315,13 +1331,16 @@ export const bestiaryEntities = [
     }),
   ),
 ];
-export const bestiaryCells = bestiaryWalls.map((w) => w.cell);
+export const bestiaryCells = bestiaryWalls.map((wall) => wall.cell);
 export const bestiary = {
   ...{
     id: BESTIARY,
     resourceKind: 'area',
     version: 1,
-    children: [...bestiaryEntities.map((e) => e.id), ...bestiaryCells.map((c) => c.id)],
+    children: [
+      ...bestiaryEntities.map((member) => member.id),
+      ...bestiaryCells.map((wallCell) => wallCell.id),
+    ],
   },
   ...{ name: 'Bestiary', time: 900, depth: 1 },
 };

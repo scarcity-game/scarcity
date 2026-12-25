@@ -23,6 +23,7 @@ import {
   type Point,
 } from './shapes.ts';
 import { useMapView } from './useMapView.ts';
+import { field, numberField } from '../resources/fields.ts';
 import { WayOverlay } from './WayOverlay.tsx';
 
 /**
@@ -30,11 +31,12 @@ import { WayOverlay } from './WayOverlay.tsx';
  * action) with a `params.to`. Null when it isn't moving.
  */
 export function moveTarget(state: Resource): Point | null {
-  const action = state.actionInProgress as
-    { type?: unknown; timing?: unknown; params?: { to?: Partial<Point> } } | undefined;
-  if (!action || (action.type !== 'step' && action.timing !== 'channel')) return null;
-  const to = action.params?.to;
-  return to && typeof to.x === 'number' && typeof to.y === 'number' ? { x: to.x, y: to.y } : null;
+  const action = state.actionInProgress;
+  if (field(action, 'type') !== 'step' && field(action, 'timing') !== 'channel') return null;
+  const to = field(field(action, 'params'), 'to');
+  const x = numberField(to, 'x');
+  const y = numberField(to, 'y');
+  return x !== undefined && y !== undefined ? { x, y } : null;
 }
 
 const PAD = 0.5; // world units around the room inside the viewBox

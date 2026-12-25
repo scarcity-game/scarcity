@@ -2,6 +2,7 @@
 // subscriptions WebSocket by routeWebSocket, a session in sessionStorage.
 import type { BrowserContext, Page, Route, WebSocketRoute } from '@playwright/test';
 import { goblinsOdds, goblinSheet, hurtSheet, oddsOnGoblin, wholeSheet } from './sheets.ts';
+import { field } from '../src/resources/fields.ts';
 import {
   DESCENT_GOBLIN,
   DESCENT_PLAYER,
@@ -337,9 +338,10 @@ function session(): string {
 }
 
 function onSocketFrame(frameData: string | Buffer, send: (frame: unknown) => void): void {
-  const frame = JSON.parse(String(frameData)) as { type: string; area?: string };
-  if (frame.type === 'auth') send({ type: 'ready', user: USER.id, username: USER.username });
-  if (frame.type === 'subscribe') send({ type: 'subscribed', area: frame.area });
+  const frame: unknown = JSON.parse(String(frameData));
+  const type = field<string>(frame, 'type');
+  if (type === 'auth') send({ type: 'ready', user: USER.id, username: USER.username });
+  if (type === 'subscribe') send({ type: 'subscribed', area: field<string>(frame, 'area') });
 }
 
 /** The sockets the page opened, and whether a new one is refused: a scene drops the connection with these. */

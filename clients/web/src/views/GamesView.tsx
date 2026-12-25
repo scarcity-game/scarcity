@@ -7,16 +7,19 @@ import { gamePath } from '../resources/routeIds.ts';
 import { listResources } from '../resources/worldApi.ts';
 import { gameStatus, ownerText, statusText } from './gameFacts.ts';
 
-export const resourceName = (resource: ResourceBody): string =>
-  typeof resource.name === 'string' ? resource.name : resource.id;
+export function resourceName(resource: ResourceBody): string {
+  return typeof resource.name === 'string' ? resource.name : resource.id;
+}
 
-const NewGameLink = () => (
-  <p>
-    <Link className="button-link" to="/games/new">
-      New game
-    </Link>
-  </p>
-);
+function NewGameLink() {
+  return (
+    <p>
+      <Link className="button-link" to="/games/new">
+        New game
+      </Link>
+    </p>
+  );
+}
 
 // One game: its name (to its page), its status, who made it, and its id.
 function GameRow({ game, userId }: { game: ListedResource; userId: string | undefined }) {

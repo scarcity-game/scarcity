@@ -15,8 +15,8 @@ export interface WorldBounds {
 }
 
 function isPoint(value: unknown): value is Point {
-  const p = value as Partial<Point> | null | undefined;
-  return !!p && Number.isFinite(p.x) && Number.isFinite(p.y);
+  const point = value as Partial<Point> | null | undefined;
+  return !!point && Number.isFinite(point.x) && Number.isFinite(point.y);
 }
 
 /** The entity's `position` (a polygon entity's is its centroid), or null. */
@@ -49,13 +49,20 @@ export function polygonOf(entity: Resource, cells?: Cells): Point[] | null {
 
 function circleBounds(entity: Resource): WorldBounds | null {
   const pos = positionOf(entity);
-  const r = typeof entity.radius === 'number' && entity.radius > 0 ? entity.radius : 0;
-  return pos && { minX: pos.x - r, minY: pos.y - r, maxX: pos.x + r, maxY: pos.y + r };
+  const radius = typeof entity.radius === 'number' && entity.radius > 0 ? entity.radius : 0;
+  return (
+    pos && {
+      minX: pos.x - radius,
+      minY: pos.y - radius,
+      maxX: pos.x + radius,
+      maxY: pos.y + radius,
+    }
+  );
 }
 
 function pointsBounds(points: Point[]): WorldBounds {
-  const xs = points.map((p) => p.x);
-  const ys = points.map((p) => p.y);
+  const xs = points.map((point) => point.x);
+  const ys = points.map((point) => point.y);
   return {
     minX: Math.min(...xs),
     minY: Math.min(...ys),
@@ -70,19 +77,21 @@ export function boundsOfEntity(entity: Resource, cells?: Cells): WorldBounds | n
   return polygon ? pointsBounds(polygon) : circleBounds(entity);
 }
 
-function union(a: WorldBounds | null, b: WorldBounds | null): WorldBounds | null {
-  if (!a || !b) return a ?? b;
+function union(left: WorldBounds | null, right: WorldBounds | null): WorldBounds | null {
+  if (!left || !right) return left ?? right;
   return {
-    minX: Math.min(a.minX, b.minX),
-    minY: Math.min(a.minY, b.minY),
-    maxX: Math.max(a.maxX, b.maxX),
-    maxY: Math.max(a.maxY, b.maxY),
+    minX: Math.min(left.minX, right.minX),
+    minY: Math.min(left.minY, right.minY),
+    maxX: Math.max(left.maxX, right.maxX),
+    maxY: Math.max(left.maxY, right.maxY),
   };
 }
 
 /** The bounding rectangle of the loaded shapes; the walls are the area's edge. */
 export function boundsOfShapes(entities: readonly Resource[], cells?: Cells): WorldBounds | null {
-  return entities.map((entity) => boundsOfEntity(entity, cells)).reduce(union, null);
+  let bounds: WorldBounds | null = null;
+  for (const entity of entities) bounds = union(bounds, boundsOfEntity(entity, cells));
+  return bounds;
 }
 
 /** The bounds as an SVG box (y flipped), grown by `margin` on every side. */

@@ -65,9 +65,13 @@ export function unitStats(entity: Resource): Stat[] {
     ['Vision', entity.vision, 'length'],
   ];
   for (const [label, raw, quantity] of lengths) {
-    const n = numberOf(raw);
-    if (n !== undefined)
-      stats.push({ label, value: formatQuantity(n, quantity), title: exactQuantity(n, quantity) });
+    const amount = numberOf(raw);
+    if (amount !== undefined)
+      stats.push({
+        label,
+        value: formatQuantity(amount, quantity),
+        title: exactQuantity(amount, quantity),
+      });
   }
   return stats;
 }
@@ -104,10 +108,10 @@ export function UnitFrame({ entity, myTurn, centred, onCentre, onShow }: Props) 
         </div>
         <HealthMeter entity={entity} />
         <dl className="unit-stats">
-          {unitStats(entity).map((s) => (
-            <div key={s.label}>
-              <dt>{s.label}</dt>
-              <dd title={s.title}>{s.value}</dd>
+          {unitStats(entity).map((stat) => (
+            <div key={stat.label}>
+              <dt>{stat.label}</dt>
+              <dd title={stat.title}>{stat.value}</dd>
             </div>
           ))}
         </dl>

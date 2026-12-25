@@ -49,10 +49,9 @@ Versions are pinned exactly; jsdom stays on 29.x and TypeScript on 5.x
 `npm run lint` runs ESLint and `prettier --check`. The rules and limits are in
 `eslint.config.js` and `.prettierrc.json`.
 
-- **No `eslint-disable`, no new entry in `eslint-suppressions.json`, no raised
-  limit and no new line in `.prettierignore` without the human's OK.** Code
-  over a limit is split (functions, components, hooks). The existing entries are
-  a baseline (epic #615): fix one and delete its line.
+- **No `eslint-disable`, no suppressions file, no raised limit and no line in
+  `.prettierignore` for hand-written code without the human's OK.** Code over a
+  limit is split (functions, components, hooks).
 - An identical function body is one function. Two that only look alike are
   extracted or renamed.
 - Read untyped JSON through a typed reader (`src/resources/fields.ts`), not an

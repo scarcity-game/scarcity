@@ -31,14 +31,14 @@ function useLoginFields(): LoginFields {
     username: useRef<HTMLInputElement>(null),
     password: useRef<HTMLInputElement>(null),
   };
-  const onUsername = (value: string) => {
+  function onUsername(value: string) {
     setUsername(value);
     setErrors((previous) => ({ ...previous, username: undefined }));
-  };
-  const onPassword = (value: string) => {
+  }
+  function onPassword(value: string) {
     setPassword(value);
     setErrors((previous) => ({ ...previous, password: undefined }));
-  };
+  }
   return { username, password, errors, setErrors, refs, onUsername, onPassword };
 }
 

@@ -45,36 +45,31 @@ export function stainOf(
   function pick(shift: number, span: number): number {
     return Math.floor(hash / 2 ** shift) % span;
   }
-  const size =
-    ((0.8 + pick(4, 41) / 100) * (typeof entity.radius === 'number' ? entity.radius : 0.1)) /
-    SPLAT_POOL;
+  const size = scaleOf(entity, 0.8 + pick(4, 41) / 100);
   const stretch = 1 + pick(10, 51) / 100;
   const mirror = pick(16, 2) === 0 ? 1 : -1;
   const blood = shifted(bloodOf(entity, manifest), pick(17, 17) - 8, pick(22, 10) / 100);
-  const tinted = mix(blood, stage.tint.colour, stage.tint.amount);
-  const colours = {
-    blood: tinted,
-    outline: mix(tinted, stage.outline.colour, stage.outline.amount),
-  };
   const frame = splats.frames[hash % splats.frames.length]!;
-  if (wallTurn !== undefined) {
-    return {
-      frame,
-      turn: wallTurn,
-      scaleX: size * stretch,
-      scaleY: size * ON_WALL * mirror,
-      colours,
-      opacity: stage.opacity,
-    };
-  }
+  const flattened = wallTurn === undefined ? 1 : ON_WALL;
   return {
     frame,
-    turn: turnOf(entity, pick(2, 360)),
+    turn: wallTurn ?? turnOf(entity, pick(2, 360)),
     scaleX: size * stretch,
-    scaleY: size * mirror,
-    colours,
+    scaleY: size * flattened * mirror,
+    colours: coloursOf(blood, stage),
     opacity: stage.opacity,
   };
+}
+
+/** World units per unit of the splat's grid, for a stain drawn `spread` times its radius. */
+function scaleOf(entity: Resource, spread: number): number {
+  return (spread * (typeof entity.radius === 'number' ? entity.radius : 0.1)) / SPLAT_POOL;
+}
+
+/** `blood` tinted and outlined as its stage of ageing is. */
+function coloursOf(blood: string, stage: SpriteManifest['stains']['stages'][string]): Colours {
+  const tinted = mix(blood, stage.tint.colour, stage.tint.amount);
+  return { blood: tinted, outline: mix(tinted, stage.outline.colour, stage.outline.amount) };
 }
 
 /** `hash` with its bits mixed (murmur3's finaliser), so ids that differ only at the end differ in every pick. */

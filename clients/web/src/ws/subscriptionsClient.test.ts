@@ -158,7 +158,7 @@ describe('SubscriptionsClient', () => {
     ws.receive({ type: 'pong' });
     ws.receive({ type: 'error', message: 'bad area' });
     ws.receive({ type: 'mystery' });
-    ws.onmessage?.({ data: 'not json' });
+    ws.receiveText('not json');
     expect(handlers.onPong).toHaveBeenCalled();
     expect(handlers.onError).toHaveBeenCalledWith('bad area');
     expect(client.lastError).toBe('bad area');
