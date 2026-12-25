@@ -11,6 +11,7 @@ import {
   DESCENT_PLAYER,
   DIVE_STAIRS,
   FLOOR_CELL,
+  FOG_JACKAL,
   HUMANOID,
   MOUSE,
   ROTTEN_GOBLIN,
@@ -32,6 +33,8 @@ export interface Scene {
 export const AREA_PATH = `/games/00000000-0000-4000-8000-000000000001/areas/${AREA.slice('area:'.length)}`;
 const DIVE_PATH =
   '/games/00000000-0000-4000-8000-000000000001/areas/00000000-0000-4000-8000-000000000300';
+const FOG_PATH =
+  '/games/00000000-0000-4000-8000-000000000001/areas/00000000-0000-4000-8000-000000000900';
 const BATTLEFIELD_PATH =
   '/games/00000000-0000-4000-8000-000000000001/areas/00000000-0000-4000-8000-000000000600';
 const BESTIARY_PATH =
@@ -243,17 +246,30 @@ async function interrupted(page: Page): Promise<void> {
   await page.mouse.move(4, 700); // off the marks, so no hover card
 }
 
-// Ticks a preference in the preferences dialog and closes it again.
+// Ticks a preference on the preferences page and goes back.
 async function setPreference(page: Page, label: string): Promise<void> {
-  await page.getByRole('button', { name: 'Preferences' }).click();
+  await page.getByRole('link', { name: 'Preferences' }).click();
   await page.getByRole('checkbox', { name: label }).check();
-  await page.getByRole('button', { name: 'Close' }).click();
+  await page.getByRole('link', { name: 'Back' }).click();
 }
 
 // The "Show floor cells" preference on: the floor plan's outline behind the walls.
 async function floorCells(page: Page): Promise<void> {
   await setPreference(page, 'Show floor cells');
   await page.mouse.move(4, 700); // off the marks
+}
+
+// The jackal last seen in the corridor, hovered: its card says it is remembered.
+async function rememberedHover(page: Page): Promise<void> {
+  await setPreference(page, 'Show floor cells');
+  await mark(page, FOG_JACKAL).hover();
+  await page.getByRole('tooltip').waitFor();
+}
+
+// Floor seen before and out of sight now, hovered (the first remembered cell, in the corridor by the stairs).
+async function rememberedFloorHover(page: Page): Promise<void> {
+  await page.locator('.floor-cell[data-remembered]').first().hover();
+  await page.getByRole('tooltip').waitFor();
 }
 
 // A floor cell picked on the map: the inspector shows its kind, neighbours, clearance and widths.
@@ -470,6 +486,10 @@ export const scenes: Scene[] = [
   { name: 'bedrock-wall-selected', show: (page) => mark(page, BEDROCK_WALL).click() },
   { name: 'floor-cells', show: floorCells },
   { name: 'floor-cell-selected', show: floorCellSelected },
+  { name: 'fog', path: FOG_PATH, title: 'Level 4', show: async () => {} },
+  { name: 'fog-floor-cells', path: FOG_PATH, title: 'Level 4', show: floorCells },
+  { name: 'fog-floor-hover', path: FOG_PATH, title: 'Level 4', show: rememberedFloorHover },
+  { name: 'fog-remembered-hover', path: FOG_PATH, title: 'Level 4', show: rememberedHover },
   { name: 'arena', path: `${ARENA_BASE}00`, title: 'Arena', show: async () => {} },
   { name: 'bestiary', path: BESTIARY_PATH, title: 'Bestiary', show: async () => {} },
   { name: 'bestiary-zoomed', path: BESTIARY_PATH, title: 'Bestiary', show: async (page) => { const kobold = 'entity:00000000-0000-4000-8000-000000000722'; await zoomAt(page, kobold); await zoomAt(page, kobold); } },
@@ -489,7 +509,7 @@ export const scenes: Scene[] = [
     path: `${ARENA_BASE}00`,
     title: 'Arena',
     show: async (page) => {
-      await page.getByRole('button', { name: 'Preferences' }).click();
+      await page.getByRole('link', { name: 'Preferences' }).click();
       await page.getByRole('checkbox', { name: 'Show floor cells' }).check();
     },
   },

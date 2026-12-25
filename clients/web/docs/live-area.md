@@ -22,6 +22,8 @@ step with the server:
   its `logSeq` as the chain's head.
 - **Many at once** go through the paged `children` listing, not one GET each
   (`BULK_THRESHOLD`): a browser refuses hundreds of pending requests.
+- What one frame makes it fetch is read together through `resources/by-id`: a step can
+  bring dozens of cells into sight.
 - **Reload:** drop the area and all under it and load it again.
 - A page of an area lists only its own children, so the load also reads the
   children of each child that holds some (items).
@@ -62,6 +64,8 @@ The checksum's test reads the server's vectors in `libs/resource-model`.
 - **Hold:** a `changes` frame with a `logSeq` keeps the old state on screen
   *before* the batch is applied, until the advance's log entries arrive, then
   plays them on it. If they don't come in time, the room shows the truth.
+- Fog of war leaves gaps in the log. A page that isn't full means the rest up to
+  `last` is hidden: count it as read, and end the hold if it left nothing to play.
 - **Backlog:** advances queue and each plays in turn. With "Skip animations when
   behind" on, older ones snap to their end, never sped up. The one playing is
   never cut short.

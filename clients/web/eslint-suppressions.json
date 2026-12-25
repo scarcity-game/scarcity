@@ -15,11 +15,6 @@
       "count": 1
     }
   },
-  "src/components/FloorCells.tsx": {
-    "func-style": {
-      "count": 1
-    }
-  },
   "src/components/RoomSvg.cells.test.tsx": {
     "func-style": {
       "count": 3

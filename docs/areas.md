@@ -133,6 +133,13 @@ drawn with, the first the fallback.
   the seed or, without one, from each material's first pattern. It is never an
   error.
 
+## Floors
+A generated area has a **`floor`**, what its floor is made of: a name of `Floor`,
+drawn once, last in the level's making. It says only how the floor looks. The
+texture is the client's (`content/sprites`, `floors`), and an area without one is
+drawn as `dirt`. Remembered floor (`resources.md`, "What a player sees") keeps
+its texture in grey, so no floor's own colours are greys.
+
 ## What lives on a floor
 An area's **floor** is its `depth` + 1. A generated area is made with its mobs
 in it, drawn from the **spawn table** of its branch: a class in `libs/codex`

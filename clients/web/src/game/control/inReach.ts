@@ -1,7 +1,7 @@
 // What the entity can strike, and the stairs it can take, from where it stands. The server decides; these are its rules
 // (`docs/action-types.md`, `strike` and `traverse`) read from what the view holds, so the bar offers what will be taken.
 import { polygonOf, positionOf, type Point } from '../../components/shapes.ts';
-import type { Resource } from '../../resources/cache.ts';
+import { isRemembered, type Resource } from '../../resources/cache.ts';
 import { field, numberField } from '../../resources/fields.ts';
 
 /** The reach of a bare fist, for an entity with no weapon of its own (`docs/items.md`, "Weapons"). */
@@ -45,7 +45,8 @@ function nearest(measured: InReach[], reach: number): InReach[] {
 }
 
 export function canBeStruck(entity: Resource): boolean {
-  return entity.resourceKind === 'entity' && entity.damageable === true && isRound(entity);
+  if (entity.resourceKind !== 'entity' || isRemembered(entity)) return false;
+  return entity.damageable === true && isRound(entity);
 }
 
 function isRound(entity: Resource): boolean {

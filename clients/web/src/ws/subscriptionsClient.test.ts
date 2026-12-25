@@ -171,6 +171,7 @@ describe('SubscriptionsClient', () => {
     });
     const sync = new AreaSync(AREA, store, {
       get,
+      byId: async () => [],
       children: async () => [ORBITER_V1],
       versions: async () => ({ id: AREA, versions: {}, checksum: '00000000' }),
     });

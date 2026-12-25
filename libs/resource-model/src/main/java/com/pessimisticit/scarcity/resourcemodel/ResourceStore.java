@@ -17,6 +17,9 @@ public interface ResourceStore {
 
     Optional<Resource> get(String id);
 
+    /** Those of {@code ids} that exist, each as {@link #get} gives it, in no particular order. */
+    List<Resource> getAll(List<String> ids);
+
     boolean exists(String id);
 
     /** The area a resource belongs to (an area: itself); empty if missing or area-less (games). */
