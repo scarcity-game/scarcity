@@ -5,6 +5,7 @@ import com.pessimisticit.scarcity.controller.Hostiles;
 import com.pessimisticit.scarcity.pathfinding.Pathfinder;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Position;
+import com.pessimisticit.scarcity.world.model.rules.Step;
 import java.util.List;
 import java.util.Optional;
 
@@ -47,6 +48,17 @@ public class Quarry {
             lastRoute = target.flatMap(entity -> plan(turn, entity)).filter(route -> !route.isEmpty()).orElse(null);
         }
         return Optional.ofNullable(lastRoute);
+    }
+
+    /**
+     * Where this turn's step along {@link #route} ends, at most {@code maxDistance} metres and its reach away. Empty with
+     * no way, or when world would refuse the step ({@link Leg#step}): then somebody is in the way, and waiting gives
+     * them their turn to move.
+     */
+    public Optional<Position> step(Situation turn, double maxDistance) {
+        double limit = Math.min(maxDistance, Step.reach(turn.entity()));
+        return route(turn).flatMap(route -> route.stream().findFirst())
+                .flatMap(corner -> new Leg(turn.entity().position(), corner).step(turn.areaView(), turn.entity().id(), limit));
     }
 
     private Optional<List<Position>> plan(Situation turn, Entity target) {

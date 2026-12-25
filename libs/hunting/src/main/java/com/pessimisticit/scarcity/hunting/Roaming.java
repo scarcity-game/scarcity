@@ -86,9 +86,7 @@ public class Roaming {
 
     /** A step along the way to {@code point}, at most {@code limit}; empty with no way there. */
     private Optional<Plan> step(Situation turn, Paths.Purpose purpose, Position point, double limit) {
-        Entity self = turn.entity();
-        return paths.path(purpose, turn.areaView(), self.id(), point).filter(route -> !route.isEmpty())
-                .map(route -> new Leg(self.position(), route.getFirst()).atMost(limit))
+        return paths.step(purpose, turn.areaView(), turn.entity().id(), point, limit)
                 .map(to -> Plan.of(Step.INSTANCE.spec(new Step.Params(to))));
     }
 }

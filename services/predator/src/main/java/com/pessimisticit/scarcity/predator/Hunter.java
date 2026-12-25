@@ -3,7 +3,6 @@ package com.pessimisticit.scarcity.predator;
 import com.pessimisticit.scarcity.combat.Strike;
 import com.pessimisticit.scarcity.controller.Choice.Plan;
 import com.pessimisticit.scarcity.controller.Choice.Situation;
-import com.pessimisticit.scarcity.hunting.Leg;
 import com.pessimisticit.scarcity.hunting.Paths;
 import com.pessimisticit.scarcity.hunting.Quarry;
 import com.pessimisticit.scarcity.hunting.Roaming;
@@ -139,9 +138,7 @@ final class Hunter {
     }
 
     private Plan chase(Situation turn) {
-        double limit = Math.min(settings.stepSettings().maxDistance(), Step.reach(turn.entity()));
-        return quarry.route(turn)
-                .map(route -> new Leg(turn.entity().position(), route.getFirst()).atMost(limit))
+        return quarry.step(turn, settings.stepSettings().maxDistance())
                 .map(to -> Plan.of(Step.INSTANCE.spec(new Step.Params(to))))
                 .orElseGet(this::rest);
     }
