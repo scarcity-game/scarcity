@@ -4,7 +4,6 @@ import com.pessimisticit.scarcity.combat.Strike;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
-import com.pessimisticit.scarcity.world.model.rules.Contacts;
 import com.pessimisticit.scarcity.world.model.rules.RayCast;
 import java.util.stream.DoubleStream;
 
@@ -20,9 +19,9 @@ record Stand(Entity self, Entity target) {
 
     /** The first point, from the straight way there round, with no wall in the way of its body to the target. */
     Position clearOf(AreaView areaView) {
-        double wallRadius = Contacts.wallRadius(areaView.area(), self);
+        double wallRadius = areaView.area().wallRadius(self);
         return DoubleStream.of(TURNS).mapToObj(this::point)
-                .filter(point -> RayCast.wallBetween(areaView, target, self.withPosition(point), wallRadius).isEmpty())
+                .filter(point -> new RayCast(areaView).wallBetween(target, self.withPosition(point), wallRadius).isEmpty())
                 .findFirst().orElseGet(() -> point(0.0));
     }
 

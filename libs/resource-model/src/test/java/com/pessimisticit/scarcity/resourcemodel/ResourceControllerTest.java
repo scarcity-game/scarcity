@@ -6,7 +6,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.pessimisticit.scarcity.world.model.Ids;
 import com.pessimisticit.scarcity.world.model.Mob;
 import com.pessimisticit.scarcity.world.model.ResourceKind;
 import java.util.Map;
@@ -44,7 +43,7 @@ class ResourceControllerTest extends AbstractDbTest {
         mvc.perform(get("/resources").param("type", "entity").param("game", g1).param("name", tag).param("hp", "1.0"))
                 .andExpect(jsonPath("$.total").value(1));
         // unknown game: empty page; malformed or wrong-kind id: 400 with the error body
-        mvc.perform(get("/resources").param("type", "entity").param("game", Ids.newId(ResourceKind.GAME)))
+        mvc.perform(get("/resources").param("type", "entity").param("game", ResourceKind.GAME.newId()))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.total").value(0));
         mvc.perform(get("/resources").param("type", "entity").param("game", "nope"))
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.error").exists());
@@ -79,7 +78,7 @@ class ResourceControllerTest extends AbstractDbTest {
 
     @Test
     void notFoundAndMalformedHaveErrorBody() throws Exception {
-        mvc.perform(get("/resources/" + Ids.newId(ResourceKind.ENTITY)))
+        mvc.perform(get("/resources/" + ResourceKind.ENTITY.newId()))
                 .andExpect(status().isNotFound())
                 .andExpect(content().contentTypeCompatibleWith("application/json"))
                 .andExpect(jsonPath("$.error").isString())
@@ -89,7 +88,7 @@ class ResourceControllerTest extends AbstractDbTest {
                 .andExpect(jsonPath("$.error").isString());
         mvc.perform(get("/resources/area:nope/children"))
                 .andExpect(status().isBadRequest());
-        mvc.perform(get("/resources/" + Ids.newId(ResourceKind.AREA) + "/children"))
+        mvc.perform(get("/resources/" + ResourceKind.AREA.newId() + "/children"))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.error").isString());
     }
@@ -157,7 +156,7 @@ class ResourceControllerTest extends AbstractDbTest {
         String withHp1 = create(tagged(tag, 1), area);
         String withHp2 = create(tagged(tag, 2), area);
         // no hp key at all
-        create(physical(new Mob("test", tag)).withId(Ids.newId(ResourceKind.ENTITY)), area);
+        create(physical(new Mob("test", tag)).withId(ResourceKind.ENTITY.newId()), area);
         create(tagged(tag, 3), otherArea);
         mvc.perform(get("/resources").param("type", "entity").param("game", game).param("name", tag))
                 .andExpect(jsonPath("$.total").value(3));
@@ -238,7 +237,7 @@ class ResourceControllerTest extends AbstractDbTest {
         mvc.perform(get("/resources/" + game + "/versions"))
                 .andExpect(jsonPath("$.versions.length()").value(4))
                 .andExpect(jsonPath("$.logSeq").doesNotExist());
-        mvc.perform(get("/resources/" + Ids.newId(ResourceKind.AREA) + "/versions"))
+        mvc.perform(get("/resources/" + ResourceKind.AREA.newId() + "/versions"))
                 .andExpect(status().isNotFound());
         mvc.perform(get("/resources/nope/versions"))
                 .andExpect(status().isBadRequest());

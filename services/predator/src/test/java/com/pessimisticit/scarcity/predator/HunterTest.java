@@ -147,7 +147,7 @@ class HunterTest {
         assertThat(to(toward).distanceTo(stairs.position())).isLessThan(2.5);
         Entity there = beast("lynx", SELF, new Position(2.8, 1.5), 1.0);
         Plan down = hunter(1).plan(turn(there, 1.0, Memory.NONE, stairs));
-        assertThat(down.actionSpec()).isEqualTo(Traverse.specFor(new Traverse.Params(stairs.id())));
+        assertThat(down.actionSpec()).isEqualTo(new Traverse.Params(stairs.id()).spec());
         assertThat(mind(down).mode()).isEqualTo(Mode.HUNT);
         assertThat(type(hunter(1).plan(turn(there, 11.0, Memory.NONE, stairs)))).as("too late").isNotEqualTo("traverse");
         Entity hurt = beast("lynx", SELF, there.position(), 0.1);

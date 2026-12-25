@@ -4,7 +4,6 @@ import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Game;
 import com.pessimisticit.scarcity.world.model.GameSeed;
-import com.pessimisticit.scarcity.world.model.Ids;
 import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.Owner;
 import com.pessimisticit.scarcity.world.model.ResourceKind;
@@ -42,18 +41,18 @@ public final class OrbiterGame {
      */
     public static Orbiter make(Owner owner, RandomGenerator rng, String build) {
         Game game = new Game("Orbiter game", GameSeed.draw(rng, build)).withOwner(owner)
-                .withId(Ids.newId(ResourceKind.GAME, rng));
-        Entity orbiter = TestArea.orbiter().withId(Ids.newId(ResourceKind.ENTITY, rng));
+                .withId(ResourceKind.GAME.newId(rng));
+        Entity orbiter = TestArea.orbiter().withId(ResourceKind.ENTITY.newId(rng));
         List<Entity> mice = IntStream.range(0, TestArea.MICE.size())
-                .mapToObj(index -> TestArea.mouse(index).<Entity>withId(Ids.newId(ResourceKind.ENTITY, rng))).toList();
+                .mapToObj(index -> TestArea.mouse(index).<Entity>withId(ResourceKind.ENTITY.newId(rng))).toList();
         Area room = TestArea.area();
         Area area = new Area(room.name(), room.time(), room.depth(), new Turn(orbiter.id(), orbiter.controller(), 0.0),
                 mice.stream().map(mouse -> new Turn(mouse.id(), Levels.MICROBE, 0.0)).toList())
-                .withId(Ids.newId(ResourceKind.AREA, rng));
-        Entity pillar = TestArea.pillar().withId(Ids.newId(ResourceKind.ENTITY, rng));
-        List<Entity> walls = TestArea.walls().stream().map(wall -> wall.<Entity>withId(Ids.newId(ResourceKind.ENTITY, rng)))
+                .withId(ResourceKind.AREA.newId(rng));
+        Entity pillar = TestArea.pillar().withId(ResourceKind.ENTITY.newId(rng));
+        List<Entity> walls = TestArea.walls().stream().map(wall -> wall.<Entity>withId(ResourceKind.ENTITY.newId(rng)))
                 .toList();
-        Item pebbles = TestArea.pebbles().withId(Ids.newId(ResourceKind.ITEM, rng));
+        Item pebbles = TestArea.pebbles().withId(ResourceKind.ITEM.newId(rng));
         return new Orbiter(game, area, pillar, orbiter, pebbles, mice, walls);
     }
 }

@@ -125,7 +125,7 @@ class DeciderTest {
 
     @Test
     void aWarmUpWhoseMobsAreAllDecidedIsOneAdvance() {
-        Entity placeholder = Arrive.placeholder(Room.orbiter().withId(ORBITER), List.of(), new Position(5.0, 4.0), 3.0);
+        Entity placeholder = new Arrive.Params(3.0).placeholder(Room.orbiter().withId(ORBITER), List.of(), new Position(5.0, 4.0));
         Store store = new Store(Room.area(0.0)).put(PLACEHOLDER, placeholder).put(RAT, mouse());
         Scripted decider = new Scripted(turn -> waitFor(2.0));
 
@@ -158,7 +158,7 @@ class DeciderTest {
 
     @Test
     void aWarmUpTellsWhatItsMobsHearToo() {
-        Entity placeholder = Arrive.placeholder(Room.orbiter().withId(ORBITER), List.of(), new Position(5.0, 4.0), 3.0);
+        Entity placeholder = new Arrive.Params(3.0).placeholder(Room.orbiter().withId(ORBITER), List.of(), new Position(5.0, 4.0));
         Entity yeller = mouse().withActions(List.of("wait", "yell"));
         Store store = new Store(Room.area(0.0)).put(PLACEHOLDER, placeholder).put(RAT, yeller)
                 .put(OTHER_RAT, mouse().withPosition(new Position(4.0, 2.0)));

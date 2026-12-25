@@ -60,11 +60,11 @@ public final class Draws {
         return truncatedGaussian(rng, value, fraction * value, Double.MIN_VALUE, VARY_CEILING * value);
     }
 
-    /** True when {@code uniformValue < p}, {@code uniformValue} uniform in [0, 1). */
-    public static Draw.Bernoulli bernoulli(RandomGenerator rng, double p) {
-        Check.probability(p, "p");
+    /** True when {@code uniformValue < probability}, {@code uniformValue} uniform in [0, 1). */
+    public static Draw.Bernoulli bernoulli(RandomGenerator rng, double probability) {
+        Check.probability(probability, "p");
         double uniformValue = rng.nextDouble();
-        return new Draw.Bernoulli(p, uniformValue, uniformValue < p);
+        return new Draw.Bernoulli(probability, uniformValue, uniformValue < probability);
     }
 
     /** A value uniform in {@code [min, max)}. */
@@ -79,7 +79,7 @@ public final class Draws {
         if (weights.isEmpty()) {
             throw new IllegalArgumentException("weights: at least one is needed");
         }
-        weights.forEach(w -> Check.positive(w, "weights"));
+        weights.forEach(weight -> Check.positive(weight, "weights"));
         double uniformValue = rng.nextDouble();
         return new Draw.Categorical(weights, uniformValue, pick(weights, uniformValue));
     }

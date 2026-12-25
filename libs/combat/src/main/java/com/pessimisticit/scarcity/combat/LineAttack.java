@@ -14,7 +14,6 @@ import com.pessimisticit.scarcity.world.model.rules.EffectContext;
 import com.pessimisticit.scarcity.world.model.rules.LogTag;
 import com.pessimisticit.scarcity.world.model.rules.MessageType;
 import com.pessimisticit.scarcity.world.model.rules.Noise;
-import com.pessimisticit.scarcity.world.model.rules.RayCast;
 import com.pessimisticit.scarcity.world.model.rules.Settle;
 
 /**
@@ -107,7 +106,6 @@ public final class LineAttack implements Effect<LineAttack.Params> {
     private static Position landing(Position from, Entity target) {
         double distance = from.distanceTo(target.position());
         double gap = distance - target.radius();
-        return gap <= 0 ? from : RayCast.along(from, target.position().x() - from.x(),
-                target.position().y() - from.y(), gap / distance);
+        return gap <= 0 ? from : from.moved(target.position().x() - from.x(), target.position().y() - from.y(), gap / distance);
     }
 }

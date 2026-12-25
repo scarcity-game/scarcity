@@ -15,7 +15,6 @@ import com.pessimisticit.scarcity.world.gen.WorldGen;
 import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.Entity;
-import com.pessimisticit.scarcity.world.model.Ids;
 import com.pessimisticit.scarcity.world.model.Materials;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.ResourceKind;
@@ -41,10 +40,10 @@ class CellPathTest {
         SplittableRandom ids = new SplittableRandom(1);
         Map<String, Entity> entities = new HashMap<>();
         for (Entity w : layout.cellWalls(Materials.get("granite"))) {
-            entities.put(Ids.newId(ResourceKind.ENTITY, ids), w);
+            entities.put(ResourceKind.ENTITY.newId(ids), w);
         }
         for (Entity o : others) {
-            entities.put(Ids.newId(ResourceKind.ENTITY, ids), o);
+            entities.put(ResourceKind.ENTITY.newId(ids), o);
         }
         entities.put(DIVER, diverAt(layout.up().x(), layout.up().y()));
         Map<String, Cell> cells = new HashMap<>();

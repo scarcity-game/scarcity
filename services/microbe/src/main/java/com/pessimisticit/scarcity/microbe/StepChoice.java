@@ -47,7 +47,7 @@ public final class StepChoice implements Choice {
             return Plan.none("there is somebody to strike");
         }
         Entity self = situation.entity();
-        double distance = Math.min(maxDistance, Step.reach(self));
+        double distance = Math.min(maxDistance, self.stepLimit());
         return drift(situation, distance).orElseGet(() -> ClearStep.anyHeading(situation, rng, distance));
     }
 

@@ -42,9 +42,9 @@ class FactionsTest {
 
     @Test
     void aPlayerIsOnThePlayersSideWhateverItsFaction() {
-        assertThat(Factions.side(hero())).isEqualTo(Factions.PLAYER);
-        assertThat(Factions.side(goblin())).isEqualTo("goblin");
-        assertThat(Factions.side(Prototypes.get("pillar"))).isNull();
+        assertThat(hero().side()).isEqualTo(Factions.PLAYER);
+        assertThat(goblin().side()).isEqualTo("goblin");
+        assertThat(Prototypes.get("pillar").side()).isNull();
     }
 
     @Test

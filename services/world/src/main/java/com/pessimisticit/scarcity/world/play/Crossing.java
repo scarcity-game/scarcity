@@ -10,7 +10,6 @@ import com.pessimisticit.scarcity.world.engine.AdvanceResult;
 import com.pessimisticit.scarcity.world.engine.AreaSnapshot;
 import com.pessimisticit.scarcity.world.levels.LevelMaker;
 import com.pessimisticit.scarcity.world.model.Entity;
-import com.pessimisticit.scarcity.world.model.Ids;
 import com.pessimisticit.scarcity.world.model.Resource;
 import com.pessimisticit.scarcity.world.model.ResourceKind;
 import com.pessimisticit.scarcity.world.model.rules.Arrive;
@@ -89,9 +88,8 @@ class Crossing {
         // An area whose mobs went after someone may be ahead of the time the traveller left the other at.
         double arrives = Math.max(departure.time(), snapshot.area().time() + Arrive.SOONEST);
         double duration = leads ? Arrive.warmUp(snapshot.area().time(), arrives) : arrives - snapshot.area().time();
-        Entity placeholder = Arrive.placeholder(departure.entity(), departure.items(), stairs.position(),
-                duration);
-        resourceStore.create(placeholder.withId(Ids.newId(ResourceKind.ENTITY, rng)), toArea);
+        Entity placeholder = new Arrive.Params(duration).placeholder(departure.entity(), departure.items(), stairs.position());
+        resourceStore.create(placeholder.withId(ResourceKind.ENTITY.newId(rng)), toArea);
         if (level != null) {
             // The made level's log begins with how it was made, the placeholder already in it.
             levelMaker.begin(toArea, level);
@@ -111,11 +109,11 @@ class Crossing {
         resourceStore.create(level.area().withId(toArea), game);
         List<Resource> children = new ArrayList<>();
         children.add(level.stairsUp(departure.fromStairs(), fromArea).withId(departure.toStairs()));
-        children.add(level.stairsDown().withId(Ids.newId(ResourceKind.ENTITY, rng)));
-        List<Inhabitant> mobs = level.mobs().stream().map(mob -> mob.withId(Ids.newId(ResourceKind.ENTITY, rng))).toList();
+        children.add(level.stairsDown().withId(ResourceKind.ENTITY.newId(rng)));
+        List<Inhabitant> mobs = level.mobs().stream().map(mob -> mob.withId(ResourceKind.ENTITY.newId(rng))).toList();
         mobs.forEach(mob -> children.add(mob.creature()));
         for (Entity wall : level.walls()) {
-            children.add(wall.withId(Ids.newId(ResourceKind.ENTITY, rng)));
+            children.add(wall.withId(ResourceKind.ENTITY.newId(rng)));
         }
         children.addAll(level.cells());
         resourceStore.applyChildren(toArea, children, List.of(), null);

@@ -4,7 +4,6 @@ import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Faction;
-import com.pessimisticit.scarcity.world.model.Ids;
 import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.ResourceKind;
 import com.pessimisticit.scarcity.world.model.Turn;
@@ -172,7 +171,7 @@ final class AreaRun implements AreaView {
             throw new IllegalArgumentException("parent: entities are created in the area " + areaId
                     + ", not in " + parent);
         }
-        String id = state.id() != null ? state.id() : Ids.newId(ResourceKind.ENTITY, rng);
+        String id = state.id() != null ? state.id() : ResourceKind.ENTITY.newId(rng);
         if (taken(id)) {
             throw new IllegalArgumentException("entity: " + id + " is already in " + areaId);
         }

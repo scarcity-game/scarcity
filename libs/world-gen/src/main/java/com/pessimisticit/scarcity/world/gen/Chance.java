@@ -1,7 +1,6 @@
 package com.pessimisticit.scarcity.world.gen;
 
 import com.pessimisticit.scarcity.world.model.Draws;
-import com.pessimisticit.scarcity.world.model.Ids;
 import com.pessimisticit.scarcity.world.model.ResourceKind;
 import java.util.List;
 import java.util.random.RandomGenerator;
@@ -50,6 +49,6 @@ public final class Chance {
      * the same with or without them.
      */
     public String newCellId() {
-        return Ids.newId(ResourceKind.CELL, rng);
+        return ResourceKind.CELL.newId(rng);
     }
 }
