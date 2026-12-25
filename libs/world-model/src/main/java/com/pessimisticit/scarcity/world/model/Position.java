@@ -19,4 +19,14 @@ public record Position(
         double dy = other.y - y;
         return Math.sqrt(dx * dx + dy * dy);
     }
+
+    /** Roughly which way {@code other} is from here: the nearest of eight directions; null when it is this very place. */
+    public Compass compassTo(Position other) {
+        if (x == other.x && y == other.y) {
+            return null;
+        }
+        Compass[] all = Compass.values();
+        double eighths = Math.atan2(other.x - x, other.y - y) / (2 * Math.PI) * all.length;
+        return all[Math.floorMod(Math.round(eighths), all.length)];
+    }
 }

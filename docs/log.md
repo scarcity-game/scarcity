@@ -125,6 +125,8 @@ before the entry. The default is `event`. Rules:
 - Some types have a higher level when an entity **played by a user** (its
   `controller` is `{"kind":"user"}`) takes part, such as a blow it strikes or
   takes.
+- `hear` has the higher level when the listener doesn't see what made the noise:
+  the entry is all it has of it.
 - `action-start`, `action-interrupted` and `action-cancelled` carry the action's
   type and level. `action-progress` and `action-end` have its type at level 1.
 - An entry without these keys reads as `game`, `event`, 2.

@@ -282,6 +282,21 @@ It sees a cell when such a line reaches the cell's middle, a corner or the
 middle of an edge. A wall that stands between it and an entity it perceives is
 always sent, so its service knows what it can't strike through.
 
+### Hearing
+An action or effect that makes a noise says how loud it is, by triggering the
+`noise` effect (`Noise`, `Hearing` in `libs/world-model`). No rule makes one yet
+(#1584, #1585), and mobs don't hear yet (#1586).
+- **Loudness falls with the square of the distance:** a noise reaches a listener
+  as `loudness / d²`, with `d` at least 1 m. One made along a leg walked is heard
+  from the leg's nearest point. Walls don't muffle it.
+- **Hearing is certain, never a draw.** A listener hears what reaches it at 1 or
+  more, once multiplied by its skill factor for `listening` (`creatures.md`,
+  "Skills") and by `1 + ln(1 + intelligence / 10)`.
+- **What it learns** is the kind, how loud it was there, and the nearest of eight
+  directions (`north`, `north-east`, …; north is the way y grows), absent when it
+  was right there. **Never where it was or who made it.** So a rule that tells a
+  listener anything puts it in `hear`, not in `noise`, which names both.
+
 ### Memory
 `world` keeps a mob's memory and sends it as `memory`:
 - **`lastSeen`** has the creatures it is hostile to, each where and when it last
