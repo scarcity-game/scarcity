@@ -3,6 +3,7 @@ package com.pessimisticit.scarcity.world.engine;
 import com.pessimisticit.scarcity.world.model.WorldJson;
 import com.pessimisticit.scarcity.world.model.rules.LogTag;
 import java.util.List;
+import java.util.Set;
 import java.util.function.Function;
 import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
@@ -52,6 +53,13 @@ public final class EffectEntry extends LogEntry {
     @Override
     public List<LogChange> changes() {
         return changes;
+    }
+
+    @Override
+    Set<String> about() {
+        Set<String> about = texts(loggedEffect.params());
+        actedUpon.forEach(acted -> about.add(acted.resource()));
+        return about;
     }
 
     public List<ActedUpon> actedUpon() {

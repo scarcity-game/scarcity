@@ -23,7 +23,7 @@ the client draws from it.
   `gear.mjs` the combat gear and quality marks. A few categories have no
   script (`stone`, `pillar`, `rubble`, `stairs`, `stash`), nor do the overlays
   named at the top of `gear.mjs`: those are typed by hand.
-- `docs/contact-sheet.png` and `docs/patterns.png` are committed, to review the art
+- `docs/contact-sheet.png`, `docs/patterns.png` and `docs/floors.png` are committed, to review the art
   without a browser. Regenerate them when the art or a pattern changes.
 
 ## The manifest
@@ -44,6 +44,10 @@ the client draws from it.
 - **Quality marks** are too small for a stroke: a shape over a larger one in the
   wearer's `outline`.
 - `sample` colours are for review before a category's first prototype exists.
+- `floors` gives each `floor` (`Floor.java`) its pattern, `floor-<name>`, written with
+  its manifest entry by `node scripts/draw/floors.mjs`. Keep its parts close in tone, so
+  that what stands on it reads, and out of grey: the client repaints remembered floor
+  in greys through the slots.
 - `materials` gives each material the pattern used when a game has no map of its
   own. It must be one of that material's `patterns` in `libs/world-model`.
 
@@ -108,8 +112,8 @@ shapes must make a mess.
 ## The check
 `npm test` (`scripts/check.mjs`) holds the manifest, the symbols and the game's
 data together, and says what is wrong. It reads prototypes, materials, body
-categories and appearances from `libs/`, so **a new prototype, material, quality
-or blood colour fails here until it can be drawn**. A fixed entity drawn as a
+categories and appearances from `libs/`, so **a new prototype, material, quality,
+floor or blood colour fails here until it can be drawn**. A fixed entity drawn as a
 polygon needs no appearance.
 
 ## Adding a sprite

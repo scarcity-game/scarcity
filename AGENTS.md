@@ -34,24 +34,41 @@ time.
   several players in a shared world.
 
 ## How work is done
+- **The human** selects the work, answers questions, and approves or rejects
+  PRs. **Agents** do the rest: change and push, open the PR, ask what the human
+  has to decide, and keep the PR's state (below) true.
 - **Complicated work** (design decisions, several modules, contracts, auth or
   secrets) is done by the **root agent** that talks to the human, in the main
   checkout, on one branch per ticket, so the human can review in their IDE.
 - **Smaller work** goes to one **developer** subagent
   (`.claude/agents/developer.md`) in its own worktree
-  (`isolation: "worktree"`), from code to an open PR and its review comments.
+  (`isolation: "worktree"`), from code to auto-merge.
   The root agent doesn't rerun its tests or review its diff.
 - Every agent role pins `model: sonnet`; don't pass another model unless the
   human asks.
-- **Every change is a PR** the human reviews; nothing is merged on a red CI
-  (the required check is the job `ci`). Agents never merge or turn on
-  auto-merge. A push to `main` deploys.
+- **Every change is a PR**, and a merge to `main` deploys it. Its state tells
+  the human what it needs from them:
+  - **Draft:** work in progress; nothing.
+  - **Ready, auto-merge off:** answers. The agent can't finish without them;
+    ask them directly too, not only in the description.
+  - **Ready, auto-merge on** (squash): a review. It is finished: no open
+    question, no unanswered comment, tests run, CI green (the job `ci`), base
+    `main`. The human's approval merges it.
+- Keep the state true: turn auto-merge off while you work on a review comment
+  or have a new question, and back to draft if much is left to do.
+  - GitHub keeps an approval when new commits are pushed. Before pushing a
+    change to an approved PR, beyond resolving conflicts, turn auto-merge off,
+    and leave it off until the human has reviewed the change.
+  - Never approve a PR, bypass a review or merge on a red CI. A rejected PR is
+    fixed or closed.
+  - A PR stacked on another waits until that one is merged and its own base is
+    `main`; otherwise it merges into the other's branch.
 - **A PR that changes what the UI shows has screenshots** in its description:
   each view or state it changes, at a normal and the smallest supported window
   size, with a "before" when it changes something that exists. How:
   `clients/web/AGENTS.md`, "Screenshots". Push the images to the `pr-assets`
   branch under `<pr number>/`, never to the PR's branch, and link them by their
-  `raw` URL. A PR without them isn't ready for review.
+  `raw` URL. Without them, auto-merge stays off.
 - Never commit with `git commit -a` or `git add -A`; name the paths. Never
   push to `main`. Never commit secrets: the repo is **public**.
 - **Agents act on GitHub as `scarcity-agent[bot]`**, never as the human: PRs,

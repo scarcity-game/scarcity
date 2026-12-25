@@ -1,3 +1,4 @@
+import { isApiError } from '../api/client.ts';
 import type { Resource, ResourceStore } from './cache.ts';
 import { decideChange } from './versionRule.ts';
 import { checksumHex, versionChecksum } from './versionChecksum.ts';
@@ -34,11 +35,13 @@ export interface ChangeBatch {
 }
 
 /**
- * More differing or unknown resources than this are loaded by the area's paged `children` listing,
- * not one GET each: a browser refuses a page with hundreds of requests pending at once
- * (`net::ERR_INSUFFICIENT_RESOURCES`), and an area has a cell per floor tile.
+ * A resync that finds more differing resources than this loads the area's paged `children` listing
+ * (200 a page) rather than reading them by id: an area has a cell per floor tile.
  */
 export const BULK_THRESHOLD = 16;
+
+/** The most ids one `by-id` read takes. */
+export const BY_ID_LIMIT = 50;
 
 const DELTA_KEYS = ['set', 'unset', 'childrenAdded', 'childrenRemoved'] as const;
 
@@ -64,9 +67,11 @@ export function applyUpdate(cached: Resource, change: Change, version: number): 
 /** GETs a resource; `cachedVersion` is sent as If-None-Match, a 304 gives undefined. */
 export type FetchResource = (id: string, cachedVersion?: number) => Promise<Resource | undefined>;
 
-/** What the sync reads from world: one resource, an area's children (every page), its versions. */
+/** What the sync reads from world: one resource or several, an area's children (every page), its versions. */
 export interface AreaApi {
   get: FetchResource;
+  /** At most `BY_ID_LIMIT` ids; those that don't exist are left out. */
+  byId(ids: readonly string[]): Promise<Resource[]>;
   children(id: string): Promise<Resource[]>;
   versions(id: string): Promise<Versions>;
 }
@@ -123,9 +128,13 @@ export class AreaSync {
   /** `{"type":"changes", ...}`: one advance's batch, or one part of it. */
   handleChanges(batch: ChangeBatch): void {
     const missed = this.followChain(batch);
+    const wanted: string[] = [];
     this.store.batch(() => {
-      for (const change of batch.changes) this.applyChange(change);
+      for (const change of batch.changes) {
+        if (this.applyChange(change)) wanted.push(change.id);
+      }
     });
+    void this.refresh(wanted);
     if (missed) void this.resync();
   }
 
@@ -196,31 +205,29 @@ export class AreaSync {
     return fromLogSeq !== undefined && this.lastLogSeq !== undefined && fromLogSeq > this.lastLogSeq;
   }
 
-  private applyChange(change: Change): void {
+  // Applies what the frame says of one resource; true if it has to be fetched.
+  private applyChange(change: Change): boolean {
     if (change.deleted === true) {
       this.removeWithDescendants(change.id);
-    } else if (typeof change.version !== 'number') {
-      return;
-    } else if (change.created === true) {
-      if (!this.store.get(change.id)) void this.refresh(change.id);
-    } else {
-      this.applyVersioned(change, change.version);
+      return false;
     }
+    if (typeof change.version !== 'number') return false;
+    if (change.created === true) return !this.store.get(change.id);
+    return this.applyVersioned(change, change.version);
   }
 
   // An update or a stub, by the version rule.
-  private applyVersioned(change: Change, version: number): void {
+  private applyVersioned(change: Change, version: number): boolean {
     const cached = this.store.get(change.id);
     switch (decideChange(cached?.version, version, isUpdate(change))) {
       case 'apply':
         this.store.put(applyUpdate(cached as Resource, change, version));
-        break;
+        return false;
       case 'fetch':
         this.store.markStale(change.id);
-        void this.refresh(change.id);
-        break;
+        return true;
       case 'ignore':
-        break;
+        return false;
     }
   }
 
@@ -233,7 +240,7 @@ export class AreaSync {
   }
 
   /**
-   * Brings what we hold in line with `…/versions`: GET what differs or is missing (by page when
+   * Brings what we hold in line with `…/versions`: read what differs or is missing (by page when
    * there is a lot, see `BULK_THRESHOLD`), drop what isn't listed, and take its `logSeq` as the
    * chain's head. One at a time; a second request while one runs is dropped (the next checksum
    * checks again).
@@ -255,8 +262,8 @@ export class AreaSync {
   }
 
   /**
-   * Drops what `versions` doesn't list, and loads what differs from it or is missing: one GET each
-   * for a few, else the area and its children by page, then a GET for what is still off (deeper
+   * Drops what `versions` doesn't list, and loads what differs from it or is missing: by id for a
+   * few, else the area and its children by page, then by id what is still off (deeper
    * descendants, which `children` doesn't return).
    */
   private async matchVersions(versions: Record<string, number>): Promise<void> {
@@ -270,12 +277,10 @@ export class AreaSync {
       .map(([id]) => id);
     if (differing.length > BULK_THRESHOLD) {
       if (!(await this.reloadChildren()) || this.closed) return;
-      for (const id of differing) {
-        if (this.store.get(id)?.version !== versions[id]) void this.refresh(id);
-      }
+      void this.refresh(differing.filter((id) => this.store.get(id)?.version !== versions[id]));
       return;
     }
-    for (const id of differing) void this.refresh(id);
+    void this.refresh(differing);
   }
 
   /**
@@ -348,52 +353,94 @@ export class AreaSync {
   }
 
   /**
-   * GET a resource into the store. For the area itself, children we don't
-   * know yet are fetched afterwards. Concurrent requests for one id are
-   * coalesced into one more fetch after the running one.
+   * Reads resources into the store: one by GET, more by `by-id`. One that doesn't exist (any more)
+   * is dropped. For the area itself, children we don't know yet are read afterwards. A request for
+   * an id being read is coalesced into one more read after the running one.
    */
-  async refresh(id: string): Promise<void> {
-    const running = this.inFlight.get(id);
-    if (running) {
-      running.again = true;
-      return;
-    }
-    const slot = { again: false };
-    this.inFlight.set(id, slot);
+  async refresh(ids: readonly string[]): Promise<void> {
+    const claimed = this.claim(ids);
     try {
-      do {
-        slot.again = false;
-        if (!(await this.fetchInto(id))) return;
-      } while (slot.again);
+      let wanted = claimed;
+      while (wanted.length > 0 && !this.closed) {
+        await this.fetchInto(wanted);
+        wanted = this.askedAgain(claimed);
+      }
     } catch (err) {
       if (!this.closed) this.onError(err instanceof Error ? err.message : String(err));
     } finally {
-      this.inFlight.delete(id);
+      for (const id of claimed) this.inFlight.delete(id);
     }
   }
 
-  // One GET of a resource into the store. False when the sync was closed meanwhile.
-  private async fetchInto(id: string): Promise<boolean> {
-    const cachedVersion = this.store.get(id)?.version;
-    const fetched = await this.api.get(id, cachedVersion);
-    if (this.closed) return false;
-    if (fetched) {
-      this.store.put(fetched);
-    } else {
-      this.store.clearStale(id); // 304: what we have is current
+  // Takes on the ids no read is running for; the running read of each other one is to read it again.
+  private claim(ids: readonly string[]): string[] {
+    const claimed: string[] = [];
+    for (const id of new Set(ids)) {
+      const running = this.inFlight.get(id);
+      if (running) {
+        running.again = true;
+      } else {
+        this.inFlight.set(id, { again: false });
+        claimed.push(id);
+      }
     }
-    if (id === this.areaId) await this.refreshUnknownChildren(id);
-    return true;
+    return claimed;
   }
 
-  // The children of the area we don't hold: one GET each for a few, else the paged listing.
-  private async refreshUnknownChildren(id: string): Promise<void> {
-    const unknown = (this.store.get(id)?.children ?? []).filter((childId) => !this.store.get(childId));
-    if (unknown.length <= BULK_THRESHOLD) {
-      for (const childId of unknown) void this.refresh(childId);
-      return;
+  // Those of `claimed` asked for again while they were being read.
+  private askedAgain(claimed: readonly string[]): string[] {
+    return claimed.filter((id) => {
+      const slot = this.inFlight.get(id);
+      if (!slot?.again) return false;
+      slot.again = false;
+      return true;
+    });
+  }
+
+  private async fetchInto(ids: readonly string[]): Promise<void> {
+    const [first] = ids;
+    if (ids.length === 1 && first !== undefined) await this.fetchOne(first);
+    else await this.fetchMany(ids);
+    if (!this.closed && ids.includes(this.areaId)) this.refreshUnknownChildren();
+  }
+
+  private async fetchOne(id: string): Promise<void> {
+    try {
+      const fetched = await this.api.get(id, this.store.get(id)?.version);
+      if (this.closed) return;
+      if (fetched) this.store.put(fetched);
+      else this.store.clearStale(id); // 304: what we have is current
+    } catch (err) {
+      this.dropMissing(id, err);
     }
-    const children = await this.api.children(id);
-    if (!this.closed) this.putAll(undefined, children);
+  }
+
+  // A resource the server no longer has is dropped; any other failure, and a missing area, is an error.
+  private dropMissing(id: string, err: unknown): void {
+    if (id === this.areaId || !isApiError(err) || err.status !== 404) throw err;
+    if (!this.closed) this.removeWithDescendants(id);
+  }
+
+  private async fetchMany(ids: readonly string[]): Promise<void> {
+    const chunks: Promise<Resource[]>[] = [];
+    for (let start = 0; start < ids.length; start += BY_ID_LIMIT) {
+      chunks.push(this.api.byId(ids.slice(start, start + BY_ID_LIMIT)));
+    }
+    const found = (await Promise.all(chunks)).flat();
+    if (this.closed) return;
+    const missing = new Set(ids);
+    this.store.batch(() => {
+      for (const resource of found) {
+        this.store.put(resource);
+        missing.delete(resource.id);
+      }
+      for (const id of missing) this.removeWithDescendants(id);
+    });
+  }
+
+  // The children of the area we don't hold.
+  private refreshUnknownChildren(): void {
+    const children = this.store.get(this.areaId)?.children ?? [];
+    void this.refresh(children.filter((id) => !this.store.get(id)));
   }
 }

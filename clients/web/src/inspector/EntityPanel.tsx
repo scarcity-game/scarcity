@@ -1,5 +1,6 @@
-import type { Resource } from '../resources/cache.ts';
+import { isRemembered, type Resource } from '../resources/cache.ts';
 import { SpriteIcon } from '../sprites/Sprite.tsx';
+import type { CellLookup } from './cellFacts.ts';
 import { factsOf, nameOf, type Fact, type Surroundings } from './facts.ts';
 
 function FactList({ facts }: { facts: readonly Fact[] }) {
@@ -23,6 +24,22 @@ interface EntityPanelProps extends Surroundings {
   brief?: boolean;
 }
 
+/** An item carries no `remembered` of its own: it is remembered when its holder is. */
+function shownFromMemory(resource: Resource, resources: CellLookup | undefined): boolean {
+  if (isRemembered(resource)) return true;
+  if (resource.resourceKind !== 'item') return false;
+  return [...(resources?.values() ?? [])].some(
+    (holder) => isRemembered(holder) && holder.children.includes(resource.id),
+  );
+}
+
+/** A cell's facts are for inspecting it: hovered, it only says that it is floor. */
+function shownFacts(resource: Resource, brief: boolean, around: Surroundings) {
+  return brief && resource.resourceKind === 'cell'
+    ? { main: [], more: [] }
+    : factsOf(resource, around);
+}
+
 /**
  * The entity panel (#79): one component, used as the hover card and in the dock.
  * Every value is the server's; a missing one shows "—". The entity's icon (#208)
@@ -30,7 +47,7 @@ interface EntityPanelProps extends Surroundings {
  */
 export function EntityPanel(props: EntityPanelProps) {
   const { resource, stale = false, brief = false, ...around } = props;
-  const { main, more } = factsOf(resource, around);
+  const { main, more } = shownFacts(resource, brief, around);
   return (
     <div className="entity-panel" data-resource-id={resource.id}>
       <div className="entity-panel-head">
@@ -40,6 +57,9 @@ export function EntityPanel(props: EntityPanelProps) {
           {stale && <em> (stale)</em>}
         </h3>
       </div>
+      {shownFromMemory(resource, around.resources) && (
+        <p className="entity-remembered">Last seen here; out of sight now</p>
+      )}
       <FactList facts={main} />
       {!brief && more.length > 0 && (
         <details className="entity-details">

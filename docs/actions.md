@@ -366,3 +366,5 @@ draws and changes nothing, and answers whether or not the target is in reach.
 400 when a parameter is missing, 401 as above, 404 for an unknown striker, 422
 when the striker has no attributes, or the target has no hp or isn't in the
 striker's area.
+
+A target out of the player's sight (`resources.md`, "What a player sees") is a `422`.

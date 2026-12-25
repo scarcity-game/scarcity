@@ -55,4 +55,9 @@ public final class Player extends Creature {
     public boolean occupies() {
         return true;
     }
+
+    /** Whether a user plays it as their character: what the user is shown is what it perceives. */
+    public boolean usersCharacter() {
+        return controller() instanceof Controller.User;
+    }
 }

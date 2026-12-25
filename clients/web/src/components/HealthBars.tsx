@@ -1,5 +1,5 @@
 import { healthBand, healthOf, healthShare } from '../game/health.ts';
-import type { Resource } from '../resources/cache.ts';
+import { isRemembered, type Resource } from '../resources/cache.ts';
 import { drawnRadius } from '../sprites/choice.ts';
 import { positionOf, toSvg } from './shapes.ts';
 
@@ -27,12 +27,13 @@ function HealthBar({ entity }: { entity: Resource }) {
   );
 }
 
-/** A bar over each creature on the map but the user's own, whose bar is in the controls. Over every mark, and see-through. */
+/** A bar over each creature in sight but the user's own, whose bar is in the controls. Over every mark, and see-through. */
 export function HealthBars({ entities, ownId }: { entities: Resource[]; ownId?: string }) {
   return (
     <g className="health-bars" aria-hidden="true" pointerEvents="none">
       {entities
         .filter((entity) => entity.id !== ownId && CREATURES.includes(entity.entityKind))
+        .filter((entity) => !isRemembered(entity))
         .map((entity) => (
           <HealthBar key={entity.id} entity={entity} />
         ))}

@@ -25,6 +25,10 @@ Contracts: [`docs/resources.md`](../../docs/resources.md) (resource API),
   different areas draw at once; their draws interleave. Never make a second source.
 - Whether the caller controls the entity (403) is checked here, not in the engine:
   who is calling is an HTTP matter.
+- **Never tell a player what their character can't see.** The resource and log APIs
+  read the character's view (`docs/resources.md`, "What a player sees"); every
+  other class reads the truth, so check `SeenAreas.hides` before answering about
+  an entity the caller names, as `OddsController` does.
 - A new step of the advance gets a span through `Spans`
   (`libs/observability`), named `world.<noun>[.<step>]`. A rejection is an answer,
   not an error: it tags the span `scarcity.rejected`.

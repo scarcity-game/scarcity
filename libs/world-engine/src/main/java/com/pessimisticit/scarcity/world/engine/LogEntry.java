@@ -3,9 +3,12 @@ package com.pessimisticit.scarcity.world.engine;
 import com.pessimisticit.scarcity.world.model.WorldJson;
 import com.pessimisticit.scarcity.world.model.rules.Applied;
 import com.pessimisticit.scarcity.world.model.rules.LogTag;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 import java.util.function.Function;
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.JsonNodeFactory;
 import tools.jackson.databind.node.ObjectNode;
@@ -87,6 +90,21 @@ public abstract class LogEntry {
     /** The resource the entry is about, or null. */
     public String resource() {
         return null;
+    }
+
+    /** The ids of those the entry is about: whose it is, or whom it names or acts upon. */
+    Set<String> about() {
+        return resource() == null ? Set.of() : Set.of(resource());
+    }
+
+    /** Every text in {@code node}, the ids among them. */
+    static Set<String> texts(JsonNode node) {
+        Set<String> texts = new HashSet<>();
+        if (node.isString()) {
+            texts.add(node.asString());
+        }
+        node.values().forEach(inside -> texts.addAll(texts(inside)));
+        return texts;
     }
 
     /** The draws behind the entry: only an {@code effect}'s strike draws ({@code hit}, {@code damage}) are logged. */

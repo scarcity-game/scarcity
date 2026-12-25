@@ -83,6 +83,17 @@ export function getResource(
   });
 }
 
+/** `GET …/by-id`, at most 50 ids: the resources that exist, as GET one returns each. */
+export async function getResourcesById(
+  request: Request,
+  ids: readonly string[],
+  signal?: AbortSignal,
+): Promise<Resource[]> {
+  const query = ids.map((id) => `id=${encodeURIComponent(id)}`).join('&');
+  const found = await request<{ items: Resource[] }>(`${BASE}/by-id?${query}`, { signal });
+  return found.items;
+}
+
 /** The body of `GET …/{id}/versions` (docs/resources.md): what is under a resource, at which versions. */
 export interface Versions {
   id: string;
