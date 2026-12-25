@@ -179,7 +179,7 @@ public record SpeciesProfile(double mass, double speed, double vision, double ra
         public SpeciesProfile build() {
             return new SpeciesProfile(mass, speed, vision, radius, hp,
                     new Attributes(level, strength, dexterity, intelligence), actions, body, bloodColor,
-                    new WeaponStats("unarmed", naturalDamage, naturalDamageTypes, 1.0, naturalReach, naturalStrikeTime),
+                    new WeaponStats("unarmed", naturalDamage, naturalDamageTypes, 1.0, naturalReach, naturalStrikeTime, 0.0),
                     naturalProtection, regeneration, regenerationWhenStruck,
                     Collections.unmodifiableMap(new LinkedHashMap<>(skills)));
         }

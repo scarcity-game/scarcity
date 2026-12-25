@@ -80,12 +80,14 @@ class CommitTest extends DbTest {
 
         assertThat(batches).hasSize(2);
         String stash = thrown.created().getFirst();
-        String rubble = thrown.writes().stream().filter(Write::item).findFirst().orElseThrow().id();
+        String rubble = thrown.writes().stream().filter(write -> write.item() && !write.id().equals(room.pebbles))
+                .findFirst().orElseThrow().id();
         ChangeBatch first = batches.get(0);
         assertThat(first.traceparent()).isEqualTo(TRACEPARENT);
         assertThat(first.fromLogSeq()).isEqualTo(headBefore);
         assertThat(first.logSeq()).isEqualTo(thrown.lastSeq());
-        assertThat(ids(first)).isEqualTo(concat(room.area, sorted(room.orbiter, room.pillar, room.rat), stash, rubble));
+        assertThat(ids(first)).isEqualTo(concat(room.area, sorted(room.orbiter, room.pillar, room.rat), stash,
+                room.pebbles, rubble));
         Change area = first.changes().getFirst();
         assertThat(area.kind()).isEqualTo(Change.Kind.UPDATE);
         assertThat(area.childrenAdded()).containsExactly(stash);
@@ -93,8 +95,9 @@ class CommitTest extends DbTest {
         assertThat(area.set().has("time")).isTrue();
         assertThat(first.changes().get(4).kind()).isEqualTo(Change.Kind.CREATED);
         assertThat(first.changes().get(4).version()).as("made, then its item: one bump").isEqualTo(2);
-        assertThat(first.changes().get(5).kind()).isEqualTo(Change.Kind.CREATED);
-        assertThat(first.changes().get(5).version()).isEqualTo(1);
+        assertThat(change(first, room.pebbles).kind()).as("one pebble fewer").isEqualTo(Change.Kind.UPDATE);
+        assertThat(change(first, rubble).kind()).isEqualTo(Change.Kind.CREATED);
+        assertThat(change(first, rubble).version()).isEqualTo(1);
         for (Change c : first.changes().subList(1, 4)) {
             assertThat(c.kind()).isEqualTo(Change.Kind.UPDATE);
             assertThat(c.version()).isEqualTo(thrown.write(c.id()).orElseThrow().version());
@@ -108,10 +111,15 @@ class CommitTest extends DbTest {
         assertThat(second.logSeq()).isEqualTo(again.lastSeq())
                 .isEqualTo(areaLogReader.read(room.area, 0, 1, null).get("last").asLong());
         assertThat(ids(second)).as("the rubble stacks: the stash's mass grows")
-                .isEqualTo(concat(room.area, sorted(room.orbiter, room.pillar, room.rat, stash), rubble));
-        assertThat(second.changes().getLast().kind()).isEqualTo(Change.Kind.UPDATE);
-        assertThat(second.changes().getLast().version()).isEqualTo(2);
+                .isEqualTo(concat(room.area, sorted(room.orbiter, room.pillar, room.rat, stash),
+                        sorted(room.pebbles, rubble).toArray(String[]::new)));
+        assertThat(change(second, rubble).kind()).isEqualTo(Change.Kind.UPDATE);
+        assertThat(change(second, rubble).version()).isEqualTo(2);
         assertThat(((Item) resourceStore.get(rubble).orElseThrow()).mass()).isEqualTo(60.0);
+    }
+
+    private static Change change(ChangeBatch batch, String id) {
+        return batch.changes().stream().filter(change -> change.id().equals(id)).findFirst().orElseThrow();
     }
 
     private static List<String> ids(ChangeBatch batch) {
@@ -121,7 +129,7 @@ class CommitTest extends DbTest {
     @Test
     void eachUpdateAppliedToWhatTheStoreHeldGivesWhatItHoldsNow() throws Exception {
         Map<String, ObjectNode> before = new HashMap<>();
-        for (String id : List.of(room.area, room.orbiter, room.pillar, room.rat)) {
+        for (String id : List.of(room.area, room.orbiter, room.pillar, room.rat, room.pebbles)) {
             before.put(id, (ObjectNode) WorldJson.toTree(resourceStore.get(id).orElseThrow()));
         }
         advance(room.area, room.throwAtPillar(), Room.hitAndBreak(), T0);
@@ -171,7 +179,7 @@ class CommitTest extends DbTest {
         JsonNode effect = logEntries.stream().filter(entry -> entry.get("kind").asText().equals("effect")).findFirst().orElseThrow();
         assertThat(effect.get("resource").isNull()).isTrue();
         assertThat(effect.get("loggedEffect").get("type").asText()).isEqualTo("line-attack");
-        assertThat(effect.get("draws")).as("scatter and mass aren't logged").isEmpty();
+        assertThat(effect.get("draws")).singleElement().satisfies(draw -> assertThat(draw.get("for").asText()).isEqualTo("hit"));
     }
 
     @Test

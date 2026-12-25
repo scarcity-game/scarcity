@@ -15,34 +15,24 @@ import com.pessimisticit.scarcity.world.model.Progression;
 import com.pessimisticit.scarcity.world.model.Protection;
 import com.pessimisticit.scarcity.world.model.Prototypes;
 import com.pessimisticit.scarcity.world.model.WorldJson;
-import com.pessimisticit.scarcity.world.model.rules.Actor;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
 import com.pessimisticit.scarcity.world.model.rules.Bleed;
-import com.pessimisticit.scarcity.world.model.rules.Break;
-import com.pessimisticit.scarcity.world.model.rules.CreateItem;
 import com.pessimisticit.scarcity.world.model.rules.Die;
 import com.pessimisticit.scarcity.world.model.rules.DiscoverSkill;
 import com.pessimisticit.scarcity.world.model.rules.EffectCall;
 import com.pessimisticit.scarcity.world.model.rules.FakeContext;
 import com.pessimisticit.scarcity.world.model.rules.LogTag;
 import com.pessimisticit.scarcity.world.model.rules.MessageType;
-import com.pessimisticit.scarcity.world.model.rules.Noise;
 import com.pessimisticit.scarcity.world.model.rules.ScriptedRandom;
-import com.pessimisticit.scarcity.world.model.rules.Settle;
-import com.pessimisticit.scarcity.world.model.rules.Stack;
 import com.pessimisticit.scarcity.world.model.rules.TestArea;
 import java.util.Map;
 import java.util.TreeMap;
 import org.junit.jupiter.api.Test;
 
-/** {@code damage}, and the {@code line-attack} a {@code throw} sets off. */
+/** {@code damage}. */
 class DamageTest {
 
     private static final Position FROM = new Position(8.0, 4.0);
-    private static final LineAttack LINE_ATTACK = new LineAttack(
-            Damage.INSTANCE, new Break(new Settle(CreateItem.INSTANCE, Stack.INSTANCE)), DiscoverSkill.INSTANCE,
-            Noise.INSTANCE);
-    private static final Throw THROW = new Throw(LINE_ATTACK);
 
     private static final String GOBLIN = "entity:00000000-0000-4000-8000-000000000020";
 
@@ -194,15 +184,5 @@ class DamageTest {
                 .isEqualTo(new LogTag(MessageType.DAMAGE, 7));
         assertThat(Damage.INSTANCE.logTag(hitPillar, controlled(ORBITER, new Controller.User("user-1")), ORBITER))
                 .isEqualTo(new LogTag(MessageType.DAMAGE, 7));
-    }
-
-    @Test
-    void aThrowStartsALineAttackFromItsPositionAtThePoint() {
-        Throw.Params throwAtPillar = new Throw.Params(new Position(5.0, 4.0), 0.2, 2.0, Projectiles.pebble());
-        Actor self = TestArea.actor(ORBITER, TestArea.orbiter(), Map.of(PILLAR, TestArea.pillar()));
-        assertThat(THROW.duration(throwAtPillar, self.entity())).isEqualTo(2.0);
-        assertThat(THROW.onStart(throwAtPillar, self)).containsExactly(LINE_ATTACK.call(
-                new LineAttack.Params(ORBITER, new Position(8.0, 4.0), new Position(5.0, 4.0), 0.2, Projectiles.pebble())));
-        assertThat(THROW.apply(throwAtPillar, self).entity()).isEqualTo(self.entity());
     }
 }

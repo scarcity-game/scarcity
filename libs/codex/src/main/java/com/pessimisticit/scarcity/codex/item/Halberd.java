@@ -14,6 +14,6 @@ public final class Halberd extends Polearm {
     public Halberd() {
         super(PROTOTYPE, "halberd", 3200.0, TWO_HANDED,
                 new WeaponStats("polearms", 4.0, new DamageTypes(0.55, 0.35, 0.1), 0.9, 1.7,
-                        1.8));
+                        1.8, 0.2));
     }
 }

@@ -27,8 +27,8 @@ public final class Combat {
         Damage damage = Damage.INSTANCE;
         DiscoverSkill discoverSkill = DiscoverSkill.INSTANCE;
         MeleeAttack meleeAttack = new MeleeAttack(damage, discoverSkill, Noise.INSTANCE);
-        LineAttack lineAttack = new LineAttack(damage, new Break(new Settle(CreateItem.INSTANCE, Stack.INSTANCE)),
-                discoverSkill, Noise.INSTANCE);
+        Settle settle = new Settle(CreateItem.INSTANCE, Stack.INSTANCE);
+        LineAttack lineAttack = new LineAttack(damage, discoverSkill, settle, new Break(settle), Noise.INSTANCE);
         return base.with(
                 List.of(new Strike(meleeAttack), new Bash(meleeAttack), new Throw(lineAttack)),
                 List.of(meleeAttack, lineAttack, damage));

@@ -166,7 +166,7 @@ class GameStatusApiTest extends WorldTest {
         Position beside = new Position(player.position().x() + 0.8, player.position().y());
         tx.executeWithoutResult(_ -> store.create(((Creature) Prototypes.get("goblin").withPosition(beside)
                 .withController(new Controller.User(SUB)))
-                .withNaturalWeapon(new WeaponStats("unarmed", 1e6, DamageTypes.SLASHING, 1e9, 1.0, 1.0)).withId(goblin),
+                .withNaturalWeapon(new WeaponStats("unarmed", 1e6, DamageTypes.SLASHING, 1e9, 1.0, 1.0, 0.0)).withId(goblin),
                 arena.area()));
         HttpResponse<String> blow = postIntent("{\"entity\":\"" + goblin + "\",\"actionSpec\":{\"type\":\"strike\","
                 + "\"params\":{\"target\":\"" + arena.player() + "\"}}}", TestSupport.userToken(SUB));

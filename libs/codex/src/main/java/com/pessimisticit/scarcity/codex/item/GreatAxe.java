@@ -14,6 +14,6 @@ public final class GreatAxe extends Blade {
     public GreatAxe() {
         super(PROTOTYPE, "great axe", 4000.0, TWO_HANDED,
                 new WeaponStats("axes", 5.0, new DamageTypes(0.85, 0.0, 0.15), 0.85, 1.2,
-                        1.9));
+                        1.9, 0.0));
     }
 }

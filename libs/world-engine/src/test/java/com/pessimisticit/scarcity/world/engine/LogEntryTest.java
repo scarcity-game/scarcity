@@ -42,8 +42,8 @@ class LogEntryTest {
 
     @Test
     void everyEntryOfAThrowHasItsRulesTag() {
-        AdvanceResult advanceResult = Engine.advance(example().snapshot(), Room.intent(Room.throwAt(5.0, 4.0, 0.1)),
-                new ScriptedRandom().normal(0.0, 0.0, 0.4).uniform(0.1), 20, Combat.standard());
+        AdvanceResult advanceResult = Engine.advance(Room.armed(example()).snapshot(), Room.intent(Room.throwPebble()),
+                new ScriptedRandom().normal(0.0, 0.4).uniform(0.1), 20, Combat.standard());
 
         assertThat(advanceResult.log()).extracting(logEntry -> logEntry.kind().wire() + " " + logEntry.logTag().type().wire() + " " + logEntry.logTag().level())
                 .containsExactly(
@@ -70,8 +70,8 @@ class LogEntryTest {
 
     @Test
     void effectAndActionBodiesHaveTheirDrawsResultsAndChanges() {
-        AdvanceResult advanceResult = Engine.advance(example().snapshot(), Room.intent(Room.throwAt(5.0, 4.0, 0.1)),
-                new ScriptedRandom().normal(0.0, 0.0, 0.4).uniform(0.1), 20, Combat.standard());
+        AdvanceResult advanceResult = Engine.advance(Room.armed(example()).snapshot(), Room.intent(Room.throwPebble()),
+                new ScriptedRandom().normal(0.0, 0.4).uniform(0.1), 20, Combat.standard());
 
         LogEntry damage = advanceResult.log().get(4);
         assertThat(Room.object(damage.bodyJson().toString())).isEqualTo(Room.object("""
@@ -88,8 +88,8 @@ class LogEntryTest {
                              "state":{"resourceKind":"entity","entityKind":"fixed","prototype":"pillar","id":"%s","version":2,"name":"pillar",
                                       "position":{"x":5.0,"y":4.0},"radius":0.5,
                                       "appearance":{"category":"pillar","colours":{"body":"#857d72","accent":"#a69d8f","detail":"#5e574e","outline":"#231d17"},"overlays":[],"equipment":[]},
-                                      "hp":%s,"overlap":false,"damageable":true}}]}""".formatted(PILLAR, MEAN, SD, Double.MAX_VALUE, 100.0 - DAMAGE,
-                DAMAGE, DAMAGE, DAMAGE, MEAN, SD, Double.MAX_VALUE, DAMAGE, PILLAR, PILLAR, 100.0 - DAMAGE)));
+                                      "hp":%s,"foes":["%s"],"overlap":false,"damageable":true}}]}""".formatted(PILLAR, MEAN, SD, Double.MAX_VALUE, 100.0 - DAMAGE,
+                DAMAGE, DAMAGE, DAMAGE, MEAN, SD, Double.MAX_VALUE, DAMAGE, PILLAR, PILLAR, 100.0 - DAMAGE, ORBITER)));
         LogEntry throwStart = advanceResult.log().get(1);
         assertThat(throwStart.bodyJson().get("actionInProgress").get("seq").asLong()).isEqualTo(21);
         assertThat(throwStart.bodyJson().has("result")).isFalse();

@@ -66,12 +66,12 @@ describe('a fight', () => {
       'you hit the goblin with a shield!',
     ],
     [
-      effect(2, 'line-attack', { source: GOBLIN }, { hit: ME }),
-      'the goblin throws something and hits you!',
+      effect(2, 'line-attack', its, { hit: ME, thrown: 'dagger' }),
+      'the goblin throws a dagger at you and hits!',
     ],
     [
-      effect(2, 'line-attack', { source: GOBLIN }, { hit: null }),
-      'the goblin throws something and misses!',
+      effect(2, 'line-attack', mine, { hit: null, thrown: 'pebble' }),
+      'you throw a pebble at the goblin and miss!',
     ],
     [effect(2, 'damage', { target: ME }, wound), 'you take 3.2 damage, 2.8 hp left'],
     [effect(2, 'damage', { target: GOBLIN }, wound), 'the goblin takes 3.2 damage, 2.8 hp left'],
@@ -208,7 +208,9 @@ describe('seeing', () => {
       effect(2, 'melee-attack', fight, { hit: true }),
       effect(3, 'line-attack', { source: GOBLIN }, { hit: ME }),
     ];
-    expect(told([area, ...blows], walled())).toEqual(['something throws something and hits you!']);
+    expect(told([area, ...blows], walled())).toEqual([
+      'something throws something at you and hits!',
+    ]);
   });
 
   it('greets nobody again when the log starts in the middle, then only newcomers', () => {

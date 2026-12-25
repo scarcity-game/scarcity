@@ -14,6 +14,6 @@ public final class Rapier extends Blade {
     public Rapier() {
         super(PROTOTYPE, "rapier", 1000.0, ONE_HANDED,
                 new WeaponStats("swords", 2.0, new DamageTypes(0.1, 0.9, 0.0), 1.15, 1.0,
-                        0.9));
+                        0.9, 0.8));
     }
 }

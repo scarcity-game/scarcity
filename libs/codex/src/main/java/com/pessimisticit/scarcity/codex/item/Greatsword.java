@@ -14,6 +14,6 @@ public final class Greatsword extends Blade {
     public Greatsword() {
         super(PROTOTYPE, "greatsword", 3200.0, TWO_HANDED,
                 new WeaponStats("swords", 4.8, new DamageTypes(0.65, 0.35, 0.0), 0.9, 1.3,
-                        1.9));
+                        1.9, 0.2));
     }
 }

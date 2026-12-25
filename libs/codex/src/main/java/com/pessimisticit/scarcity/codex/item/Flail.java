@@ -14,6 +14,6 @@ public final class Flail extends Hafted {
     public Flail() {
         super(PROTOTYPE, "flail", 1800.0, ONE_HANDED,
                 new WeaponStats("flails", 3.0, new DamageTypes(0.0, 0.2, 0.8), 0.9, 0.7,
-                        1.3));
+                        1.3, 0.2));
     }
 }

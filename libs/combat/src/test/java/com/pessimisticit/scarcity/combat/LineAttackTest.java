@@ -3,16 +3,18 @@ package com.pessimisticit.scarcity.combat;
 import static com.pessimisticit.scarcity.world.model.rules.TestArea.ORBITER;
 import static com.pessimisticit.scarcity.world.model.rules.TestArea.PILLAR;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.within;
 
 import com.pessimisticit.scarcity.world.model.Attributes;
-import com.pessimisticit.scarcity.world.model.DamageTypes;
+import com.pessimisticit.scarcity.world.model.Draw;
 import com.pessimisticit.scarcity.world.model.Entity;
+import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.ItemPrototypes;
 import com.pessimisticit.scarcity.world.model.ItemTemplate;
 import com.pessimisticit.scarcity.world.model.Position;
-import com.pessimisticit.scarcity.world.model.WorldJson;
+import com.pessimisticit.scarcity.world.model.Prototypes;
+import com.pessimisticit.scarcity.world.model.Quality;
+import com.pessimisticit.scarcity.world.model.item.Equippable;
 import com.pessimisticit.scarcity.world.model.rules.Break;
 import com.pessimisticit.scarcity.world.model.rules.CreateItem;
 import com.pessimisticit.scarcity.world.model.rules.DiscoverSkill;
@@ -23,225 +25,151 @@ import com.pessimisticit.scarcity.world.model.rules.ScriptedRandom;
 import com.pessimisticit.scarcity.world.model.rules.Settle;
 import com.pessimisticit.scarcity.world.model.rules.Stack;
 import com.pessimisticit.scarcity.world.model.rules.TestArea;
-import java.util.HashMap;
 import java.util.Map;
+import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 
-/** {@code line-attack}: the number checks of the old PebbleThrowTest, adapted to {@code at}. */
+/** {@code line-attack}: what is thrown leaves the thrower, hits as a blow does or misses, and lands. */
 class LineAttackTest {
 
-    private static final LineAttack LINE_ATTACK = new LineAttack(
-            Damage.INSTANCE, new Break(new Settle(CreateItem.INSTANCE, Stack.INSTANCE)), DiscoverSkill.INSTANCE,
-            Noise.INSTANCE);
-    private static final Position FROM = new Position(8.0, 4.0);
-    private static final Position PILLAR_CENTRE = new Position(5.0, 4.0);
+    private static final Settle SETTLE = new Settle(CreateItem.INSTANCE, Stack.INSTANCE);
+    private static final LineAttack LINE_ATTACK =
+            new LineAttack(Damage.INSTANCE, DiscoverSkill.INSTANCE, SETTLE, new Break(SETTLE), Noise.INSTANCE);
+    private static final String GOBLIN = "entity:00000000-0000-4000-8000-000000000021";
+    private static final String CARRIED = "item:created-1";
 
-    private static FakeContext attack(Map<String, Entity> entities, Position at, double scatter) {
-        FakeContext ctx = new FakeContext(TestArea.ROOM, TestArea.enclosed(entities), new ScriptedRandom().normal(scatter, 0.0, 0.0));
-        LINE_ATTACK.run(new LineAttack.Params(ORBITER, FROM, at, 0.2, Projectiles.pebble()), ctx);
+    private static Entity goblin() {
+        return Prototypes.get("goblin").withPosition(new Position(5.0, 4.0)).withSkills(Map.of());
+    }
+
+    private static Entity thrower() {
+        return TestArea.orbiter().withRadius(0.3).withAttributes(new Attributes(1.0, 3.0, 5.0, 1.0));
+    }
+
+    /** {@code thrower} has thrown {@code item} at {@code target}, the hit draw's z being {@code hit}. */
+    private static FakeContext thrown(Entity thrower, Item item, Entity target, double hit) {
+        FakeContext ctx = new FakeContext(TestArea.ROOM, Map.of(ORBITER, thrower, GOBLIN, target),
+                new ScriptedRandom().normal(hit));
+        ctx.createItem(ORBITER, item);
+        LINE_ATTACK.run(new LineAttack.Params(ORBITER, GOBLIN, CARRIED), ctx);
         return ctx;
+    }
+
+    private static Item pebbles(double count) {
+        Item pebble = ItemPrototypes.get("pebble");
+        return IntStream.range(1, (int) count).mapToObj(_ -> pebble).reduce(pebble, Item::combine);
     }
 
     private static LineAttack.Result result(FakeContext ctx) {
         return (LineAttack.Result) ctx.result;
     }
 
-    /** The room's west wall, from x -0.5 to 0. */
-    private static final String WEST = "entity:00000000-0000-4000-8000-0000000000c4";
-
-    private static Entity post(double x, double y) {
-        return TestArea.state("""
-                {"resourceKind":"entity","entityKind":"fixed","prototype":"post","name":"post","position":{"x":%s,"y":%s},"radius":0.5}""".formatted(x, y));
+    private static <T extends Record> T params(FakeContext ctx, Class<T> type) {
+        return ctx.triggered.stream().map(EffectCall::params).filter(type::isInstance).map(type::cast)
+                .reduce((one, other) -> {
+                    throw new AssertionError("two " + type);
+                }).orElseThrow();
     }
 
     @Test
-    void aStraightThrowHitsThePillarsNearSide() {
-        FakeContext ctx = attack(TestArea.seed(), PILLAR_CENTRE, 0.0);
-        assertThat(result(ctx).hit()).isEqualTo(PILLAR);
-        assertThat(result(ctx).direction()).isCloseTo(Math.PI, within(1e-9));
-        assertThat(result(ctx).point().x()).isCloseTo(5.5, within(1e-9));
-        assertThat(result(ctx).point().y()).isCloseTo(4.0, within(1e-9));
-        assertThat(ctx.draws).as("the scatter isn't logged").isEmpty();
-    }
-
-    @Test
-    void theProjectileLandsWithAVariedMass() {
-        double base = Projectiles.pebble().state().at(FROM).mass();
-        FakeContext ctx = new FakeContext(TestArea.ROOM, TestArea.enclosed(TestArea.seed()),
-                new ScriptedRandom().normal(0.0, -2.0));
-        LINE_ATTACK.run(new LineAttack.Params(ORBITER, FROM, PILLAR_CENTRE, 0.2, Projectiles.pebble()), ctx);
-        assertThat(ctx.draws).as("the mass isn't logged").isEmpty();
-        assertThat(landing(ctx).mass()).isCloseTo(base - 2.0 * 0.05 * base, within(1e-12));
-    }
-
-    @Test
-    void aScatteredThrowMissesAndMeetsTheWall() {
-        // 1.5 * sd 0.2 = 0.3 rad off: the line passes 0.89 from the pillar's centre (radius 0.5)
-        FakeContext ctx = attack(TestArea.seed(), PILLAR_CENTRE, 1.5);
-        assertThat(result(ctx).hit()).isEqualTo(WEST);
-        assertThat(result(ctx).direction()).isCloseTo(Math.PI + 0.3, within(1e-9));
-        assertThat(result(ctx).point().x()).isCloseTo(0.0, within(1e-9));
-        assertThat(result(ctx).point().y()).isCloseTo(4.0 - 8.0 * Math.tan(0.3), within(1e-9));
-    }
-
-    @Test
-    void aWallInTheWayIsHitOnItsNearFace() {
-        Map<String, Entity> entities = new HashMap<>(TestArea.seed());
-        entities.put(TestArea.WALL, TestArea.wall(6.5, 3.0, 7.0, 5.0));
-        FakeContext ctx = attack(entities, PILLAR_CENTRE, 0.0);
-        assertThat(result(ctx).hit()).isEqualTo(TestArea.WALL);
-        assertThat(result(ctx).point().x()).isCloseTo(7.0, within(1e-9));
-        assertThat(result(ctx).point().y()).isCloseTo(4.0, within(1e-9));
-    }
-
-    @Test
-    void theNearestEntryWinsWhereverTheAimIs() {
-        Map<String, Entity> entities = new HashMap<>(TestArea.seed());
-        entities.put("entity:00000000-0000-4000-8000-000000000009", post(2.0, 4.0));
-        FakeContext ctx = attack(entities, new Position(2.0, 4.0), 0.0);
-        assertThat(result(ctx).hit()).isEqualTo(PILLAR);
-    }
-
-    @Test
-    void aTieGoesToTheLowerId() {
-        // both circles meet the line y = 4 first at x = 5.4
-        Map<String, Entity> entities = new HashMap<>();
-        entities.put("entity:b", post(5.0, 4.3));
-        entities.put("entity:a", post(5.0, 3.7));
-        FakeContext ctx = attack(entities, PILLAR_CENTRE, 0.0);
-        assertThat(result(ctx).hit()).isEqualTo("entity:a");
-        assertThat(result(ctx).point().x()).isCloseTo(5.4, within(1e-9));
-    }
-
-    @Test
-    void theSourceIsNeverHit() {
-        Map<String, Entity> entities = new HashMap<>(TestArea.seed());
-        entities.put(ORBITER, post(8.0, 4.0));
-        FakeContext ctx = attack(entities, PILLAR_CENTRE, 0.0);
-        assertThat(result(ctx).hit()).isEqualTo(PILLAR);
-    }
-
-    @Test
-    void aThrownItemsDamageGrowsWithTheThrowersStrengthAndTheSquareRootOfItsMass() {
-        Map<String, Entity> entities = new HashMap<>(TestArea.seed());
-        entities.put(ORBITER, TestArea.orbiter().withAttributes(new Attributes(1.0, 3.0, 1.0, 1.0)));
-        FakeContext ctx = attack(entities, PILLAR_CENTRE, 0.0);
-        Damage.Params thrown = damage(ctx);
-        double expected = LineAttack.THROWN_DAMAGE * Math.sqrt(0.03) * (1 + Math.log1p(3.0 / MeleeAttack.STRENGTH_K));
-        assertThat(thrown.mean()).isCloseTo(expected, within(1e-12));
-        assertThat(thrown.mean()).as("a pebble from strength 3 does about 1 to 2").isBetween(1.0, 2.0);
-        assertThat(thrown.sd()).isCloseTo(MeleeAttack.DAMAGE_SD * expected, within(1e-12));
-    }
-
-    @Test
-    void aThrownItemWithAWeaponDoesItsDamageTypes() {
-        Projectile dagger = WorldJson.fromJson(TestArea.tree("""
-                {"state":{"prototype":"pebble"},"speed":6.0,"p":0.5,
-                 "item":{"prototype":"dagger"},"debris":{"prototype":"rubble"}}"""), Projectile.class);
-        FakeContext ctx = new FakeContext(TestArea.ROOM, TestArea.enclosed(TestArea.seed()),
-                new ScriptedRandom().normal(0.0, 0.0, 0.0));
-        LINE_ATTACK.run(new LineAttack.Params(ORBITER, FROM, PILLAR_CENTRE, 0.2, dagger), ctx);
-        assertThat(damage(ctx).damageTypes())
-                .isEqualTo(ItemPrototypes.get("dagger").thrown().damageTypes());
-    }
-
-    private static Damage.Params damage(FakeContext ctx) {
-        return (Damage.Params) ctx.triggered.stream().filter(call -> call.type().equals("damage")).findFirst()
-                .orElseThrow().params();
-    }
-
-    private static Break.Params landing(FakeContext ctx) {
-        return (Break.Params) ctx.triggered.stream().filter(call -> call.type().equals("break")).findFirst()
-                .orElseThrow().params();
-    }
-
-    @Test
-    void theProjectileHitsAtOnceThenLandsWhereTheLineStopped() {
-        FakeContext ctx = attack(TestArea.seed(), PILLAR_CENTRE, 0.0);
-        assertThat(ctx.triggered).extracting(EffectCall::type).containsExactly("discover-skill", "damage", "break", "noise");
-        // a 30 g pebble from a thrower with no attributes: THROWN_DAMAGE x sqrt(0.03 kg) x 1
-        assertThat(damage(ctx)).isEqualTo(Damage.Params.of(PILLAR, FROM,
-                DamageRoll.around(LineAttack.THROWN_DAMAGE * Math.sqrt(0.03)), DamageTypes.BLUDGEONING));
-        Break.Params landed = landing(ctx);
-        assertThat(landed.at()).isEqualTo(result(ctx).point());
-        assertThat(landed.p()).isEqualTo(Projectiles.pebble().p());
-        assertThat(landed.item()).isEqualTo(new ItemTemplate("pebble"));
+    void oneOfAStackIsThrownAndTheRestStays() {
+        FakeContext ctx = thrown(thrower(), pebbles(3.0), goblin(), 9.0);
+        assertThat(ctx.peekItem(CARRIED).count()).isEqualTo(2.0);
+        assertThat(ctx.peekItem(CARRIED).mass()).isCloseTo(60.0, within(1e-9));
+        Break.Params landed = params(ctx, Break.Params.class);
+        assertThat(landed.item().count()).isEqualTo(1.0);
+        assertThat(landed.item().mass()).isCloseTo(30.0, within(1e-9));
+        assertThat(landed.item().id()).isNull();
         assertThat(landed.debris()).isEqualTo(new ItemTemplate("rubble"));
-        assertThat(ctx.created).isEmpty();
-        assertThat(ctx.started).isEmpty();
     }
 
     @Test
-    void aMissHitsTheWallAndLandsAtIt() {
-        FakeContext ctx = attack(TestArea.seed(), PILLAR_CENTRE, 1.5);
-        assertThat(damage(ctx).target()).isEqualTo(WEST);
-        assertThat(landing(ctx).at()).isEqualTo(result(ctx).point());
+    void theLastPebbleAndAWieldedDaggerLeaveTheThrower() {
+        assertThat(thrown(thrower(), pebbles(1.0), goblin(), 9.0).items()).isEmpty();
+        Item fine = ((Equippable) ItemPrototypes.get("dagger")).withQuality(Quality.FINE);
+        FakeContext ctx = thrown(thrower(), fine.withEquipped(true), goblin(), 9.0);
+        assertThat(ctx.items()).isEmpty();
+        assertThat(result(ctx).thrown()).isEqualTo("fine dagger");
+        assertThat(params(ctx, Settle.Params.class).item()).as("the same dagger, not one like it").isEqualTo(fine);
     }
 
     @Test
-    void aLineInAnAreaWithNoWallsFailsTheAdvance() {
-        FakeContext ctx = new FakeContext(TestArea.ROOM, TestArea.seed(), new ScriptedRandom().normal(1.5));
-        LineAttack.Params params = new LineAttack.Params(ORBITER, FROM, PILLAR_CENTRE, 0.2, Projectiles.pebble());
-        assertThatThrownBy(() -> LINE_ATTACK.run(params, ctx)).isInstanceOf(IllegalStateException.class)
-                .hasMessageContaining("isn't enclosed by walls");
+    void aHitDoesDamageByMassAttributesAndTheThrowingSkill() {
+        Item dagger = ItemPrototypes.get("dagger");
+        FakeContext ctx = thrown(thrower().withSkills(Map.of("throwing", 9.0)), dagger, goblin(), 9.0);
+        // Four fifths of a dagger's power is dexterity's: 3 x 0.2 + 5 x 0.8.
+        double mean = LineAttack.THROWN_DAMAGE * Math.sqrt(0.45) * (1 + Math.log1p(4.6 / MeleeAttack.STRENGTH_K))
+                * (1 + Math.log(2));
+        Damage.Params damage = params(ctx, Damage.Params.class);
+        assertThat(damage.target()).isEqualTo(GOBLIN);
+        assertThat(damage.mean()).isCloseTo(mean, within(1e-9));
+        assertThat(damage.damageTypes()).isEqualTo(dagger.thrown().damageTypes());
+        assertThat(result(ctx).hit()).isEqualTo(GOBLIN);
+        assertThat(ctx.draws).extracting(FakeContext.Drawn::forWhat).containsExactly("hit");
     }
 
     @Test
-    void aThrowFromAgainstTheWallIntoItHitsItAndLandsAtTheThrower() {
-        FakeContext ctx = new FakeContext(TestArea.ROOM, TestArea.walls(), new ScriptedRandom().normal(0.0, 0.0));
-        Position from = new Position(0.0, 4.0);
-        LineAttack.Params params = new LineAttack.Params(ORBITER, from, new Position(-1.0, 4.0), 0.0,
-                Projectiles.pebble());
-        LINE_ATTACK.run(params, ctx);
-        assertThat(result(ctx)).isEqualTo(new LineAttack.Result(Math.PI, 0.0, 1.0, WEST, from));
-        assertThat(ctx.triggered).extracting(EffectCall::type).containsExactly("damage", "break", "noise");
-        assertThat(((Damage.Params) ctx.triggered.get(0).params()).target()).isEqualTo(WEST);
-        assertThat(landing(ctx).at()).isEqualTo(from);
+    void aMissHurtsNobodyAndLandsAtTheTargetsNearEdgeAsAHitDoes() {
+        FakeContext miss = thrown(thrower(), ItemPrototypes.get("dagger"), goblin(), -9.0);
+        assertThat(result(miss).hit()).isNull();
+        assertThat(miss.triggered).extracting(EffectCall::type)
+                .containsExactly("discover-skill", "discover-skill", "settle", "noise");
+        assertThat(miss.peek(GOBLIN).foes()).as("a miss angers it too").contains(ORBITER);
+        Position point = params(miss, Settle.Params.class).at();
+        assertThat(point.x()).isCloseTo(5.0 + goblin().radius(), within(1e-9));
+        assertThat(point.y()).isCloseTo(4.0, within(1e-9));
+        assertThat(result(thrown(thrower(), ItemPrototypes.get("dagger"), goblin(), 9.0)).point()).isEqualTo(point);
     }
 
     @Test
     void aThrowIsHeardWhereItLandsAndAPebbleIsQuieterThanABlow() {
-        FakeContext ctx = attack(TestArea.seed(), PILLAR_CENTRE, 0.0);
-        Noise.Params noise = (Noise.Params) ctx.triggered.getLast().params();
+        FakeContext ctx = thrown(thrower(), pebbles(1.0), goblin(), -9.0);
+        Noise.Params noise = params(ctx, Noise.Params.class);
         assertThat(noise.from()).isEqualTo(result(ctx).point());
         assertThat(noise.by()).isEqualTo(ORBITER);
         assertThat(noise.loudness()).isCloseTo(Din.BLUDGEONING * Math.sqrt(0.03), within(1e-9));
     }
 
     @Test
-    void aThrowIntoAnEntityItTouchesHitsItAndLandsAtTheThrower() {
-        Position touching = new Position(8.0, 4.0 + 0.5);
-        FakeContext ctx = new FakeContext(TestArea.ROOM, Map.of("entity:post", post(8.0, 4.5)),
-                new ScriptedRandom().normal(0.0, 0.0));
-        LineAttack.Params params = new LineAttack.Params(ORBITER, FROM, touching, 0.0, Projectiles.pebble());
-        LINE_ATTACK.run(params, ctx);
-        assertThat(result(ctx).hit()).isEqualTo("entity:post");
-        assertThat(result(ctx).point()).isEqualTo(FROM);
-        assertThat(ctx.triggered).extracting(EffectCall::type).containsExactly("damage", "break", "noise");
-        assertThat(((Damage.Params) ctx.triggered.get(0).params()).target()).isEqualTo("entity:post");
-        assertThat(landing(ctx).at()).isEqualTo(FROM);
+    void whatTouchesTheThrowerIsHitWhereItStands() {
+        Entity close = goblin().withPosition(new Position(8.0, 4.1));
+        assertThat(result(thrown(thrower(), pebbles(1.0), close, 9.0)).point()).isEqualTo(new Position(8.0, 4.0));
     }
 
     @Test
-    void aThrowDiscoversThrowingOnceAndNeverResetsIt() {
-        FakeContext first = attack(TestArea.seed(), PILLAR_CENTRE, 0.0);
-        assertThat(first.triggered.getFirst().params()).isEqualTo(new DiscoverSkill.Params(ORBITER, "throwing"));
-        Map<String, Entity> entities = new HashMap<>(TestArea.seed());
-        entities.put(ORBITER, TestArea.orbiter().withSkills(Map.of("throwing", 3.0)));
-        FakeContext again = attack(entities, PILLAR_CENTRE, 0.0);
-        assertThat(again.triggered).extracting(EffectCall::type).containsExactly("damage", "break", "noise");
+    void aThingWithNoHpIsHitWithNoDraw() {
+        FakeContext ctx = new FakeContext(TestArea.ROOM,
+                Map.of(ORBITER, TestArea.orbiter(), PILLAR, TestArea.pillar().withDamageable(false)), new ScriptedRandom());
+        ctx.createItem(ORBITER, pebbles(1.0));
+        LINE_ATTACK.run(new LineAttack.Params(ORBITER, PILLAR, CARRIED), ctx);
+        assertThat(result(ctx).hit()).isEqualTo(PILLAR);
+        assertThat(ctx.triggered).extracting(EffectCall::type).containsExactly("break", "noise");
+        assertThat(ctx.draws).isEmpty();
     }
 
     @Test
-    void theThrowingSkillRaisesTheDamageAndShrinksTheScatter() {
-        Map<String, Entity> entities = new HashMap<>(TestArea.seed());
-        entities.put(ORBITER, TestArea.orbiter().withAttributes(new Attributes(1.0, 3.0, 1.0, 1.0))
-                .withSkills(Map.of("throwing", 10.0)));
-        FakeContext ctx = attack(entities, PILLAR_CENTRE, 0.0);
-        double factor = 1 + Math.log1p(10.0 / MeleeAttack.SKILL_K);
-        assertThat(result(ctx).throwing()).isCloseTo(factor, within(1e-12));
-        assertThat(result(ctx).scatter()).isCloseTo(0.2 / factor, within(1e-12));
-        double unskilled = LineAttack.THROWN_DAMAGE * Math.sqrt(0.03) * (1 + Math.log1p(3.0 / MeleeAttack.STRENGTH_K));
-        assertThat(damage(ctx).mean()).isCloseTo(unskilled * factor, within(1e-12));
+    void aThrowerWithoutAttributesThrowsAsIfTheyAddedNothing() {
+        FakeContext ctx = thrown(TestArea.orbiter(), pebbles(1.0), goblin(), 9.0);
+        assertThat(params(ctx, Damage.Params.class).mean())
+                .isCloseTo(LineAttack.THROWN_DAMAGE * Math.sqrt(0.03), within(1e-12));
+    }
+
+    @Test
+    void theOddsAreThoseOfTheDrawsTheThrowMakes() {
+        FakeContext ctx = new FakeContext(TestArea.ROOM, Map.of(ORBITER, thrower(), GOBLIN, goblin()),
+                new ScriptedRandom().normal(3.0, 0.0));
+        ctx.createItem(ORBITER, pebbles(4.0));
+        ThrowOdds odds = ThrowOdds.of(ctx, ORBITER, GOBLIN, CARRIED);
+        assertThat(ctx.triggered).isEmpty();
+
+        LINE_ATTACK.run(new LineAttack.Params(ORBITER, GOBLIN, CARRIED), ctx);
+        Draw.Gaussian hit = (Draw.Gaussian) ctx.draws.getFirst().draw();
+        assertThat(odds.hit().mean()).isEqualTo(hit.mean());
+        assertThat(odds.hit().sd()).isEqualTo(hit.sd());
+        Damage.INSTANCE.run(params(ctx, Damage.Params.class), ctx);
+        assertThat(odds.damage().mean()).isCloseTo(((Damage.Result) ctx.result).taken(), within(1e-9));
+        assertThat(odds.duration()).isEqualTo(Throw.THROW_TIME);
+        assertThat(odds.distance()).isCloseTo(3.0 - 0.3 - goblin().radius(), within(1e-9));
+        assertThat(odds.range()).isEqualTo(new Missile(thrower(), ItemPrototypes.get("pebble")).range());
     }
 }

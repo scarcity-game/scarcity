@@ -6,8 +6,9 @@ game. It is a socket-mode controller: turns, token, socket and outcomes are
 [`libs/service-controller`](../../libs/service-controller/AGENTS.md)'s. Settings and
 their meaning: `src/main/resources/application.yml`.
 
-- Its choices, drawn by weight: `step` round the orbit, `wait`, and `throw` at the
-  nearest entity of the target prototype. The orbit, target and projectile are
+- Its choices, drawn by weight: `step` round the orbit, `wait`, and `throw` what
+  the orbiter carries, a stack of pebbles, at the nearest entity of the target
+  prototype. With none left it only steps and waits. The orbit and target are
   orbital's configuration, not game state.
 - A step starts from the entity's **actual** angle round the centre, so a step cut
   short doesn't make the radius drift.

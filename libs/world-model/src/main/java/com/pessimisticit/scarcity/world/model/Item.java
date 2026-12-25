@@ -3,6 +3,7 @@ package com.pessimisticit.scarcity.world.model;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import java.util.List;
+import java.util.Optional;
 import java.util.random.RandomGenerator;
 
 /**
@@ -12,10 +13,11 @@ import java.util.random.RandomGenerator;
  * ({@code Longsword}), whose prototype holds the numbers. Its {@link Measure} comes from its class: a {@code count}
  * item has a whole {@code count} of at least 1, and a {@code mass} or {@code unique} item has none. {@code mass} is
  * the total, in grams, always above 0. Two {@code count} or two {@code mass} items with the same prototype are alike
- * and {@link #combine}; a {@code unique} item is like no other. Any item can be thrown ({@link #thrown}).
+ * and {@link #combine}; a {@code unique} item is like no other. Only a {@code throwable} one can be thrown
+ * ({@link #thrown}).
  */
 @JsonPropertyOrder({"resourceKind", "id", "version", "children", "prototype", "name", "quality", "measure", "count",
-    "mass", "slots", "weapon", "armour", "shield", "equipped"})
+    "mass", "slots", "weapon", "armour", "shield", "throwable", "equipped"})
 public abstract class Item extends Resource {
 
     /** How an item is reckoned: by number (pebbles), by weight (rubble), or as one of a kind (a sword). */
@@ -30,6 +32,7 @@ public abstract class Item extends Resource {
     private Measure measure;
     private Double count;
     private Double mass;
+    private Boolean throwable;
 
     /** An item class's blank, not validated yet: one of a {@code count} item, else that many grams. */
     protected Item(String prototype, String name, Measure measure, double mass) {
@@ -89,9 +92,37 @@ public abstract class Item extends Resource {
         return this;
     }
 
-    /** What it strikes with when thrown (docs/items.md, "Weapons"); null for a thing that is no weapon. */
+    /** Whether it is made to be thrown (docs/items.md, "Weapons"), as its class says. */
+    public final boolean throwable() {
+        return throwable != null;
+    }
+
+    /** In the constructor of an item class made to be thrown; it says what with ({@link #thrown}). */
+    protected final void makeThrowable() {
+        throwable = Boolean.TRUE;
+    }
+
+    /** What a {@link #throwable} item strikes with when thrown; null for a thing that is no weapon. */
     public WeaponStats thrown() {
         return null;
+    }
+
+    /** What may become of it where it lands when thrown; null for one that never breaks. */
+    public Breakage breakage() {
+        return null;
+    }
+
+    /**
+     * How a thrown item breaks.
+     *
+     * @param chance the probability that it does
+     * @param debris what it is then, of its mass
+     */
+    public record Breakage(double chance, ItemTemplate debris) {
+        public Breakage {
+            Check.probability(chance, "chance");
+            Check.required(debris, "debris");
+        }
     }
 
     /**
@@ -116,6 +147,23 @@ public abstract class Item extends Resource {
         copy.count = count == null ? null : count + other.count;
         copy.validate();
         return copy;
+    }
+
+    /** A single one of it, not stored and not equipped: of a stack, one of its mean mass. */
+    public final Item single() {
+        return (count == null ? withEquipped(false) : of(mass / count)).unstored();
+    }
+
+    /** What is left of a stack without its {@link #single}, this one's id; empty when that was all of it. */
+    public final Optional<Item> withoutSingle() {
+        if (count == null || count == 1.0) {
+            return Optional.empty();
+        }
+        Item copy = copy();
+        copy.mass = mass - mass / count;
+        copy.count = count - 1;
+        copy.validate();
+        return Optional.of(copy);
     }
 
     /** One of a {@code count} or {@code unique} item, or a {@code mass} item, of {@code grams}; not equipped. */
@@ -148,6 +196,10 @@ public abstract class Item extends Resource {
             }
         } else if (count != null) {
             throw new IllegalArgumentException("count: only a count item has one");
+        }
+        throwable = Boolean.FALSE.equals(throwable) ? null : throwable;
+        if (throwable != null) {
+            Check.required(thrown(), "throwable");
         }
     }
 }

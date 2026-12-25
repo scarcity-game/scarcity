@@ -24,7 +24,7 @@ public final class Human implements Race {
     private static final Profile PROFILE = new Profile(Humanoid.CATEGORY, 70_000.0, 1.0, 10.0, 0.25, 10.5, 2.5,
             Progression.REGENERATION, new Attributes(1.0, 3.0, 5.0, 3.0), new AttributeGains(0.15, 0.15, 0.15),
             new Body(true), BloodColor.RED,
-            new WeaponStats("unarmed", 1.0, DamageTypes.BLUDGEONING, 1.0, 0.3, 1.0));
+            new WeaponStats("unarmed", 1.0, DamageTypes.BLUDGEONING, 1.0, 0.3, 1.0, 0.0));
 
     @Override
     public String name() {

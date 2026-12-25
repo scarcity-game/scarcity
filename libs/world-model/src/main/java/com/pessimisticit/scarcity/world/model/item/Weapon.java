@@ -10,7 +10,7 @@ import java.util.random.RandomGenerator;
 
 /**
  * An item made to strike with (docs/items.md, "Weapons"): its {@code weapon}, from its class and varied when it
- * is made ({@link #varied}), is what a blow with it is struck with, and what it does thrown. Held in the main hand,
+ * is made ({@link #varied}), is what a blow with it is struck with, thrown ones too if it is {@link #throwable}. Held in the main hand,
  * or in both. A category ({@link Blade}, {@link Hafted}, {@link Polearm}) narrows it; the item class holds the numbers.
  */
 public abstract class Weapon extends Equippable {

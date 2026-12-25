@@ -9,12 +9,11 @@ much it is hurt, thrown items included. Contract: `docs/action-types.md`
 tests: the engine test-depends on this module, so that would be a cycle. Tests
 that need a whole advance (`StrikeTest`) live in the engine.
 
-- **Only two draws are logged**, with `ctx.draw`: `hit` in `MeleeAttack`, and
-  `damage` in `Damage`, whatever dealt it. Every other draw, such as a throw's
-  scatter and mass, takes `ctx.random()` directly and is not logged (root
-  `AGENTS.md`, "Randomness").
+- **Only two draws are logged**, with `ctx.draw`: `hit` in `Attack`, which a blow and a
+  throw share, and `damage` in `Damage`, whatever dealt it. Any other draw takes
+  `ctx.random()` directly and is not logged (root `AGENTS.md`, "Randomness").
 - Change a formula in the rule that uses it (`MeleeAttack.Blow`, `Damage`,
-  `Strike`), never in `StrikeOdds`, which only reads them.
+  `Strike`, `Missile`), never in `StrikeOdds` or `ThrowOdds`, which only read them.
 - Diminishing returns go through `Soft`. No caps.
 - `Arms` is the one place a blow's weapon is chosen.
 - After a change to a rule or a constant, regenerate `libs/combat-sim`'s reports.

@@ -24,9 +24,8 @@ class ThrowTreeTest {
 
     /** Time 10: the orbiter idle, the rat in a wait that ends at 11 (its start is seq 15), the log at seq 20. */
     private static Store example() {
-        return Room.walled(10.0)
+        return Room.armed(Room.walled(10.0))
                 .put(PILLAR, Room.pillar())
-                .put(ORBITER, Room.orbiter())
                 .put(RAT, Room.rat(Room.repeatWait(1.0)).withAction(new ActionInProgress("wait",
                         Room.object("{\"duration\":1.0}"), 10.0, 11.0, Timing.NONE, 15L)))
                 .logFrom(20, Map.of(15L, 15L));
@@ -46,12 +45,15 @@ class ThrowTreeTest {
     private static final double MEAN = LineAttack.THROWN_DAMAGE * Math.sqrt(0.03);
     private static final double SD = MeleeAttack.DAMAGE_SD * MEAN;
     private static final double DAMAGE = MEAN + 0.4 * SD;
+    /** An accuracy of 1 against a pillar that is big and stands still. */
+    private static final double HIT = Math.log(1.0
+            / (Math.pow(MeleeAttack.REFERENCE_RADIUS / 0.5, MeleeAttack.SIZE_POWER) * MeleeAttack.IMMOBILE));
 
     @Test
     void aThrowThatHitsAndBreaksIsOneTreeAndTheRatStillActs() {
         Store store = example();
-        ScriptedRandom rng = new ScriptedRandom().normal(0.0, 0.0, 0.4).uniform(0.1);
-        AdvanceResult result = store.advance(Room.intent(Room.throwAt(5.0, 4.0, 0.1)), rng);
+        ScriptedRandom rng = new ScriptedRandom().normal(0.0, 0.4).uniform(0.1);
+        AdvanceResult result = store.advance(Room.intent(Room.throwPebble()), rng);
 
         assertThat(tree(result.log())).containsExactly(
                 "20 intent orbiter <- null",
@@ -69,21 +71,22 @@ class ThrowTreeTest {
                 "32 action-end rat <- 30",
                 "33 action-start rat <- null");
         assertThat(result.log().subList(0, 9)).allMatch(logEntry -> logEntry.root() == 20);
-        assertThat(result.log().subList(0, 9)).as("the projectile lands at once").allMatch(logEntry -> logEntry.time() == 10.0);
+        assertThat(result.log().subList(0, 9)).as("the pebble lands at once").allMatch(logEntry -> logEntry.time() == 10.0);
         assertThat(result.log().get(9).root()).isEqualTo(15);
         assertThat(rng.exhausted()).isTrue();
 
-        assertThat(result.log()).as("only the damage draw is logged").flatExtracting(LogEntry::draws).containsExactly(
+        assertThat(result.log()).flatExtracting(LogEntry::draws).containsExactly(
+                new LoggedDraw("hit", new Draw.Gaussian(HIT, MeleeAttack.HIT_SD, null, HIT)),
                 new LoggedDraw("damage", new Draw.Gaussian(MEAN, SD, new Draw.Truncate(0.0, Double.MAX_VALUE), DAMAGE)));
         assertThat(result.area().time()).isEqualTo(12.0);
         assertThat(store.state(PILLAR).hp()).isCloseTo(100.0 - DAMAGE, within(1e-12));
     }
 
     @Test
-    void noProjectileIsMadeAndItsRubbleLiesInANewStashWhereItLanded() {
+    void thePebblesRubbleLiesInANewStashWhereItLanded() {
         Store store = example();
-        AdvanceResult result = store.advance(Room.intent(Room.throwAt(5.0, 4.0, 0.1)),
-                new ScriptedRandom().normal(0.0, 0.0, 0.4).uniform(0.1));
+        AdvanceResult result = store.advance(Room.intent(Room.throwPebble()),
+                new ScriptedRandom().normal(0.0, 0.4).uniform(0.1));
 
         EffectEntry settle = Entries.as(result.log().get(6), EffectEntry.class);
         String stash = settle.changes().getFirst().id();
@@ -97,7 +100,7 @@ class ThrowTreeTest {
         assertThat(store.state(stash).position().x()).as("the pillar's near side").isCloseTo(5.5, within(1e-9));
         assertThat(result.created()).containsExactly(stash);
         assertThat(result.destroyed()).isEmpty();
-        assertThat(result.writes()).extracting(Write::id).containsExactly(PILLAR, ORBITER, RAT, stash, made.id());
+        assertThat(result.writes()).extracting(Write::id).containsExactly(PILLAR, ORBITER, RAT, stash, Room.PEBBLES, made.id());
         assertThat(result.write(stash).orElseThrow().version()).as("made, then its first item: one bump").isEqualTo(2L);
         assertThat(store.state(stash)).isInstanceOf(Stash.class);
         assertThat(store.state(stash).radius()).as("a 30 g pile: the smallest radius").isEqualTo(Stash.radiusFor(30.0));
@@ -107,18 +110,19 @@ class ThrowTreeTest {
             assertThat(item.prototype()).isEqualTo("rubble");
             assertThat(item.mass()).as("the pebble's mass").isEqualTo(30.0);
         });
+        assertThat(store.itemsIn(ORBITER).get(Room.PEBBLES).count()).isEqualTo(499.0);
         assertThat(store.state(RAT).actionInProgress().end()).as("pending for the next advance").isEqualTo(13.0);
     }
 
     @Test
     void rubbleLandingInTheSameStashStacksOntoTheRubbleThere() {
         Store store = example();
-        store.advance(Room.intent(Room.throwAt(5.0, 4.0, 0.1)), new ScriptedRandom().normal(0.0, 0.0, 0.4).uniform(0.1));
+        store.advance(Room.intent(Room.throwPebble()), new ScriptedRandom().normal(0.0, 0.4).uniform(0.1));
         String stash = Entries.effects(store.log(), "settle").getFirst().changes().getFirst().id();
         String rubble = store.itemsIn(stash).firstKey();
 
-        AdvanceResult result = store.advance(Room.intent(Room.throwAt(5.0, 4.0, 0.1)),
-                new ScriptedRandom().normal(0.0, 0.0, 0.4).uniform(0.1));
+        AdvanceResult result = store.advance(Room.intent(Room.throwPebble()),
+                new ScriptedRandom().normal(0.0, 0.4).uniform(0.1));
         EffectEntry settle = Entries.effects(result.log(), "settle").getFirst();
         assertThat(settle.result().get("newStash").asBoolean()).isFalse();
         EffectEntry stack = Entries.as(result.log().get(result.log().indexOf(settle) + 1), EffectEntry.class);
@@ -138,18 +142,13 @@ class ThrowTreeTest {
     }
 
     @Test
-    void aMissHitsTheWallAndAPebbleThatDoesNotBreakLiesThereAsAPebble() {
+    void aPebbleThatMissesAndDoesNotBreakLiesByItsTargetAsAPebble() {
         Store store = example();
-        AdvanceResult result = store.advance(Room.intent(Room.throwAt(5.0, 4.0, 0.1)),
-                new ScriptedRandom().normal(10.0, 0.0).uniform(0.9));
+        AdvanceResult result = store.advance(Room.intent(Room.throwPebble()),
+                new ScriptedRandom().normal(-10.0).uniform(0.9));
 
-        // The pebble hits a wall, which has no hp: the damage is skipped.
-        assertThat(Entries.effects(result.log(), "damage"))
-                .singleElement().satisfies(effectEntry -> {
-                    assertThat(Room.walls()).containsKey(effectEntry.loggedEffect().params().get("target").asString());
-                    assertThat(effectEntry.result().get("skipped").asString()).isEqualTo("no hp");
-                });
-        assertThat(result.write(PILLAR)).isEmpty();
+        assertThat(Entries.effects(result.log(), "damage")).isEmpty();
+        assertThat(store.state(PILLAR).hp()).isEqualTo(100.0);
         String stash = result.created().getFirst();
         assertThat(store.state(stash)).isInstanceOf(Stash.class);
         assertThat(store.itemsIn(stash).values()).singleElement().satisfies(item -> {
