@@ -1,6 +1,14 @@
 import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import { ALICE, json, mockApi, storeTestSession } from '../test/mockApi.ts';
 import { renderAt } from '../test/renderAt.tsx';
+
+function expectRepositoryLink(): void {
+  const link = within(screen.getByRole('banner')).getByRole('link', { name: 'GitHub' });
+  expect(link).toHaveAttribute('href', 'https://github.com/scarcity-game/scarcity');
+  expect(link).toHaveAttribute('target', '_blank');
+  expect(link).toHaveAttribute('rel', 'noopener');
+}
 
 describe('layout shell', () => {
   it('renders a header with the brand and the route inside main', () => {
@@ -20,6 +28,19 @@ describe('layout shell', () => {
     expect(within(nav).getByRole('link', { name: 'Log in' })).toHaveAttribute('href', '/login');
     expect(within(nav).getByRole('link', { name: 'Register' })).toHaveAttribute('href', '/register');
     expect(within(nav).queryByRole('button', { name: 'Log out' })).toBeNull();
+  });
+
+  it.each(['/', '/login'])('links to the repository in a new tab at %s when logged out', (path) => {
+    renderAt(path);
+    expectRepositoryLink();
+  });
+
+  it('links to the repository when logged in', async () => {
+    storeTestSession();
+    mockApi({ 'GET /api/auth/me': () => json(200, ALICE) });
+    renderAt('/');
+    await screen.findByRole('button', { name: 'Log out' });
+    expectRepositoryLink();
   });
 
   it('renders a not-found view inside the shell for unknown routes', () => {

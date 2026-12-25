@@ -13,6 +13,9 @@ export function Layout() {
           Scarcity
         </Link>
         <div className="header-controls">
+          <a href="https://github.com/scarcity-game/scarcity" target="_blank" rel="noopener">
+            GitHub
+          </a>
           <PreferencesLink />
           <SessionControls />
         </div>
