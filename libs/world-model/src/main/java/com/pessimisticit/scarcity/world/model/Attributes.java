@@ -40,10 +40,15 @@ public record Attributes(double level, double strength, double dexterity, double
 
     /**
      * What they multiply a creature's regeneration by:
-     * {@code 1 + soft(strength, REGENERATION_K) + soft(dexterity, REGENERATION_K)} ({@link Progression#REGENERATION_K}).
+     * {@code 1 + soft(strength, REGENERATION_K) + soft(dexterity, REGENERATION_K)} ({@link #regenerationGain}).
      */
     public double regenerationFactor() {
-        return 1 + Soft.of(strength, Progression.REGENERATION_K) + Soft.of(dexterity, Progression.REGENERATION_K);
+        return 1 + regenerationGain(strength) + regenerationGain(dexterity);
+    }
+
+    /** What a strength or a dexterity of {@code attribute} adds to {@link #regenerationFactor}. */
+    public static double regenerationGain(double attribute) {
+        return Soft.of(attribute, Progression.REGENERATION_K);
     }
 
     /**

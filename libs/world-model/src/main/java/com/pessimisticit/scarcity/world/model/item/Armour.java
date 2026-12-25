@@ -24,7 +24,7 @@ public abstract class Armour extends Equippable {
         this.armour = armour;
     }
 
-    /** What it protects with. */
+    @Override
     public final ArmourStats armour() {
         return armour;
     }

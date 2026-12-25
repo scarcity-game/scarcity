@@ -3,6 +3,7 @@ package com.pessimisticit.scarcity.world.model;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 
+import java.util.List;
 import org.junit.jupiter.api.Test;
 
 /** What a creature regains over time (docs/creatures.md, "Regeneration"). */
@@ -77,6 +78,21 @@ class RegenerationTest {
         Entity asked = stored.asOf(500.0);
         assertThat(asked.hp()).as("not 500 seconds of it").isEqualTo(2.0);
         assertThat(asked.asOf(510.0).hp()).isGreaterThan(2.0);
+    }
+
+    @Test
+    void theSecondsUntilWholeAreTheLeastThatMakeItWhole() {
+        for (String prototype : List.of("goblin", "troll", "ancient-dragon")) {
+            double maxHp = Prototypes.get(prototype).maxHp();
+            for (double hp : new double[] {0.01 * maxHp, 0.5 * maxHp, maxHp - 1e-6}) {
+                Creature struck = hurt(prototype, hp, 3725.0);
+                double seconds = struck.secondsUntilWhole().orElseThrow();
+                assertThat(struck.asOf(3725.0 + seconds).hp()).isEqualTo(maxHp);
+                assertThat(struck.asOf(3725.0 + 0.999 * seconds).hp()).isLessThan(maxHp);
+            }
+        }
+        assertThat(((Creature) Prototypes.get("goblin")).secondsUntilWhole()).as("whole").isEmpty();
+        assertThat(hurt("goblin", 0.0, 0.0).secondsUntilWhole()).as("dead").isEmpty();
     }
 
     @Test

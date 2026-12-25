@@ -317,6 +317,24 @@ async function skillsPanel(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Train swords' }).waitFor();
 }
 
+// The character's sheet, from its picture in the unit frame; `open` are the numbers opened, outermost first.
+async function characterSheet(page: Page, open: string[] = []): Promise<void> {
+  await page.getByRole('button', { name: 'Show alice in the inspector' }).click();
+  await page.getByRole('region', { name: 'Health' }).waitFor();
+  let within = page.getByRole('complementary', { name: 'Inspector' });
+  for (const label of open) {
+    within = within.locator('details', { has: page.locator('> summary', { hasText: label }) }).first();
+    await within.locator('> summary').click();
+  }
+  await page.mouse.move(4, 700);
+}
+
+// The sheet scrolled to one of its sections.
+async function sheetSection(page: Page, name: string): Promise<void> {
+  await characterSheet(page);
+  await page.getByRole('region', { name, exact: true }).evaluate((section) => section.scrollIntoView());
+}
+
 // The player's character is killed: it leaves the area, and the game is over.
 async function playerDies(page: Page): Promise<void> {
   await page.getByRole('region', { name: 'Your entity' }).waitFor();
@@ -413,6 +431,13 @@ export const scenes: Scene[] = [
   },
   { name: 'descent', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: async () => {} },
   { name: 'descent-skills', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: skillsPanel },
+  { name: 'sheet-hurt', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: (page) => characterSheet(page) },
+  { name: 'sheet-whole', path: `${ARENA_BASE}00`, title: 'Arena', show: (page) => characterSheet(page) },
+  { name: 'sheet-offence', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: (page) => sheetSection(page, 'Offence') },
+  { name: 'sheet-defence', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: (page) => sheetSection(page, 'Defence') },
+  { name: 'sheet-stats', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: (page) => sheetSection(page, 'What the stats do') },
+  { name: 'sheet-drilldown', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: (page) => characterSheet(page, ['Evasion', 'the weight it wears', 'weight for its strength']) },
+  { name: 'own-selected', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: async (page) => { await mark(page, DESCENT_PLAYER).click(); await page.mouse.move(4, 700); } },
   { name: 'descent-mob', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: selectGoblin },
   { name: 'descent-mob-hover', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: (page) => mark(page, DESCENT_GOBLIN).hover() },
   { name: 'descent-log', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: gameLog },

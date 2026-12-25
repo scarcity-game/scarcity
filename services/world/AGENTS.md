@@ -1,7 +1,7 @@
 # AGENTS.md: services/world
 
 The game service: HTTP, security and wiring over the world libs. It serves the
-resource, log, intents, odds and games APIs and calls the intelligence services.
+resource, log, intents, odds, sheet and games APIs and calls the intelligence services.
 The game's rules live in the libs, so read the `AGENTS.md` of the one you need:
 [`world-model`](../../libs/world-model/AGENTS.md),
 [`world-engine`](../../libs/world-engine/AGENTS.md),
@@ -11,7 +11,7 @@ The game's rules live in the libs, so read the `AGENTS.md` of the one you need:
 
 Contracts: [`docs/resources.md`](../../docs/resources.md) (resource API),
 [`docs/games.md`](../../docs/games.md) (new games, abandon, status),
-[`docs/actions.md`](../../docs/actions.md) (intents, odds, intelligence services),
+[`docs/actions.md`](../../docs/actions.md) (intents, odds, sheet, intelligence services),
 [`docs/log.md`](../../docs/log.md) (log API).
 
 ## Rules

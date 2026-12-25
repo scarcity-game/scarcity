@@ -36,7 +36,7 @@ export function ControlHud(props: Props) {
     <div className="control-hud">
       {openPanel && <OpenPanel kind={openPanel} own={own} view={view} />}
       <div className="control-hud-row">
-        <UnitFrame entity={own.entity} myTurn={own.myTurn} centred={centred} onCentre={onCentre} />
+        <UnitFrame {...own} centred={centred} onCentre={onCentre} onShow={onSelect} />
         <ActionBar
           entity={own.entity}
           myTurn={own.myTurn}

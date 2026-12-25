@@ -1,7 +1,8 @@
 // A mocked backend for the browser: REST by route interception, the
 // subscriptions WebSocket by routeWebSocket, a session in sessionStorage.
 import type { BrowserContext, Page, Route, WebSocketRoute } from '@playwright/test';
-import { DEAD_GAME, deadGame, DESCENT, descent, descentLog, descentEntities, area, arenaOther, bobsGame, BATTLEFIELD, battlefield, battlefieldCells, battlefieldEntities, battlefieldLog, arenaOtherEntities, arenaYours, arenaYoursEntities, arenaYoursItems, arenaOtherItems, DIVE, dive, diveCells, FOG, fog, fogCells, fogEntities, fogItems, diveEntities, entities, bestiary, bestiaryCells, bestiaryEntities, graveyard, graveyardEntities, roomCells, game, log as gameLog, SOLO_GAME, soloGame, USER } from './fixtures.ts';
+import { hurtSheet, wholeSheet } from './sheets.ts';
+import { DESCENT_PLAYER, DEAD_GAME, deadGame, DESCENT, descent, descentLog, descentEntities, area, arenaOther, bobsGame, BATTLEFIELD, battlefield, battlefieldCells, battlefieldEntities, battlefieldLog, arenaOtherEntities, arenaYours, arenaYoursEntities, arenaYoursItems, arenaOtherItems, DIVE, dive, diveCells, FOG, fog, fogCells, fogEntities, fogItems, diveEntities, entities, bestiary, bestiaryCells, bestiaryEntities, graveyard, graveyardEntities, roomCells, game, log as gameLog, SOLO_GAME, soloGame, USER } from './fixtures.ts';
 
 const character = {
   races: ['human'],
@@ -150,6 +151,15 @@ function postReply(pathname: string): Reply | null {
   return null;
 }
 
+/** What the server's rules work out: the odds of a strike, and a sheet, the descent's player's just after a blow, the arena's whole. */
+function rulesReply(pathname: string, params: URLSearchParams): Reply | null {
+  if (pathname === '/api/world/odds/strike') {
+    return ok({ hit: { mean: 0.2314, sd: 0.7, chance: 0.6295 }, damage: { mean: 4.213, sd: 0.4213 }, duration: 1.084 });
+  }
+  if (pathname !== '/api/world/sheet') return null;
+  return ok(params.get('entity') === DESCENT_PLAYER ? hurtSheet : wholeSheet);
+}
+
 /** The reply to a request, or null for a path the mock does not know. */
 export function reply(url: URL, method = 'GET'): Reply | null {
   const { pathname, searchParams } = url;
@@ -157,9 +167,8 @@ export function reply(url: URL, method = 'GET'): Reply | null {
   if (pathname === '/api/auth/me') return ok(USER);
   if (pathname === '/api/world/games/profiles') return ok(profiles);
   if (pathname === '/api/world/log') return logReply(searchParams);
-  if (pathname === '/api/world/odds/strike') {
-    return ok({ hit: { mean: 0.2314, sd: 0.7, chance: 0.6295 }, damage: { mean: 4.213, sd: 0.4213 }, duration: 1.084 });
-  }
+  const rules = rulesReply(pathname, searchParams);
+  if (rules !== null) return rules;
   if (pathname.startsWith('/api/world/resources')) return resourceReply(pathname, searchParams);
   return null;
 }
