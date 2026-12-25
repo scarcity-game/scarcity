@@ -54,7 +54,7 @@ function gated(initial: LogEntry[]) {
     open() {
       gate = null;
       release();
-    }
+    },
   };
 }
 

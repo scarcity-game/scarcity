@@ -13,10 +13,7 @@ const limits = {
   'max-statements': ['error', 15],
   'max-nested-callbacks': ['error', 3],
   'func-style': ['error', 'declaration'],
-  'max-lines-per-function': [
-    'error',
-    { max: 30, skipBlankLines: true, skipComments: true },
-  ],
+  'max-lines-per-function': ['error', { max: 30, skipBlankLines: true, skipComments: true }],
   'id-length': ['error', { min: 2, exceptions: ['x', 'y', 'i', '_'], properties: 'never' }],
 };
 
@@ -52,10 +49,7 @@ export default tseslint.config(
     files: ['**/*.{ts,tsx}'],
     rules: {
       ...limits,
-      'id-denylist': [
-        'error',
-        'data', 'res', 'obj', 'tmp', 'val', 'cb', 'fn', 'msg', 'ev',
-      ],
+      'id-denylist': ['error', 'data', 'res', 'obj', 'tmp', 'val', 'cb', 'fn', 'msg', 'ev'],
     },
   },
   {
@@ -84,10 +78,7 @@ export default tseslint.config(
     files: ['**/*.{ts,tsx}'],
     rules: {
       ...limits,
-      'id-denylist': [
-        'error',
-        'data', 'res', 'obj', 'tmp', 'val', 'cb', 'fn', 'msg', 'ev',
-      ],
+      'id-denylist': ['error', 'data', 'res', 'obj', 'tmp', 'val', 'cb', 'fn', 'msg', 'ev'],
     },
   },
   {

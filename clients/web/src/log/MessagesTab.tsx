@@ -50,7 +50,11 @@ export function WindowedRows(props: {
 }
 
 // The window of rows to render; it always holds the current entry's row.
-export function useLogWindow(index: RowIndex, scroll: LogScroll, currentSeq: number | null): RowWindow {
+export function useLogWindow(
+  index: RowIndex,
+  scroll: LogScroll,
+  currentSeq: number | null,
+): RowWindow {
   const window = visibleWindow({
     rowCount: index.rows.length,
     scrollTop: scroll.scrollTop,
@@ -89,7 +93,11 @@ export function entryView({ props, full, onSelect }: ViewInput): EntryView {
   };
 }
 
-export function MinLevelControl(props: { category: MessageCategory; label: string; hidden: number }) {
+export function MinLevelControl(props: {
+  category: MessageCategory;
+  label: string;
+  hidden: number;
+}) {
   const { category, label, hidden } = props;
   const [level, setLevel] = useMinLevel(category);
   const levels = Array.from({ length: MAX_LEVEL - MIN_LEVEL + 1 }, (_, i) => MIN_LEVEL + i);

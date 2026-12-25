@@ -60,7 +60,8 @@ export function splitAdvances(entries: readonly LogEntry[]): Advance[] {
 }
 
 function startsAdvance(entry: LogEntry, previous: LogEntry): boolean {
-  if (entry.advance !== undefined && previous.advance !== undefined) return entry.advance !== previous.advance;
+  if (entry.advance !== undefined && previous.advance !== undefined)
+    return entry.advance !== previous.advance;
   return entry.kind === 'intent';
 }
 
@@ -76,7 +77,9 @@ export function lerpPoint(from: Point, to: Point, progress: number): Point {
 
 export function pointOf(value: unknown): Point | null {
   const point = value as Partial<Point> | null | undefined;
-  return point && typeof point.x === 'number' && typeof point.y === 'number' ? { x: point.x, y: point.y } : null;
+  return point && typeof point.x === 'number' && typeof point.y === 'number'
+    ? { x: point.x, y: point.y }
+    : null;
 }
 
 /**
@@ -281,7 +284,10 @@ export function resourcesAt(plan: AdvancePlan, progress: number): Map<string, Re
     const resource = shown.get(motion.id);
     if (resource === undefined || progress < motion.start || progress >= motion.end) continue;
     const progressFraction = (progress - motion.start) / (motion.end - motion.start);
-    shown.set(motion.id, { ...resource, position: lerpPoint(motion.from, motion.to, progressFraction) });
+    shown.set(motion.id, {
+      ...resource,
+      position: lerpPoint(motion.from, motion.to, progressFraction),
+    });
   }
   return shown;
 }

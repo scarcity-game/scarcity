@@ -1,7 +1,14 @@
 import { fireEvent, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { fillRegister, submit } from '../test/forms.ts';
-import { ALICE, json, mockApi, problem, readStoredSession, tokenResponse } from '../test/mockApi.ts';
+import {
+  ALICE,
+  json,
+  mockApi,
+  problem,
+  readStoredSession,
+  tokenResponse,
+} from '../test/mockApi.ts';
 import { currentLocation, renderAt } from '../test/renderAt.tsx';
 
 describe('register', () => {
@@ -91,7 +98,12 @@ describe('register', () => {
         problem(400, {
           title: 'Bad Request',
           detail: 'Request validation failed',
-          errors: [{ field: 'password', message: 'must be at most 72 bytes when UTF-8 encoded (bcrypt limit)' }],
+          errors: [
+            {
+              field: 'password',
+              message: 'must be at most 72 bytes when UTF-8 encoded (bcrypt limit)',
+            },
+          ],
         }),
     });
     renderAt('/register');
@@ -102,7 +114,9 @@ describe('register', () => {
     const password = screen.getByLabelText('Password');
     expect(password).toHaveAttribute('aria-invalid', 'true');
     expect(password).toHaveAccessibleDescription(
-      expect.stringContaining('Password must be at most 72 bytes when UTF-8 encoded (bcrypt limit).'),
+      expect.stringContaining(
+        'Password must be at most 72 bytes when UTF-8 encoded (bcrypt limit).',
+      ),
     );
   });
 
@@ -141,7 +155,9 @@ describe('register', () => {
 
     const username = screen.getByLabelText('Username');
     expect(username).toHaveAttribute('aria-invalid', 'true');
-    expect(username).toHaveAccessibleDescription(expect.stringContaining('Username must be 3–32 characters long'));
+    expect(username).toHaveAccessibleDescription(
+      expect.stringContaining('Username must be 3–32 characters long'),
+    );
     expect(screen.getByLabelText('Password')).toHaveAccessibleDescription(
       expect.stringContaining('Password must be at least 8 characters long'),
     );
@@ -168,7 +184,9 @@ describe('register', () => {
 
     const input = screen.getByLabelText('Password');
     expect(input).toHaveAttribute('aria-invalid', 'true');
-    expect(input).toHaveAccessibleDescription(expect.stringContaining('it is 80 bytes when UTF-8 encoded'));
+    expect(input).toHaveAccessibleDescription(
+      expect.stringContaining('it is 80 bytes when UTF-8 encoded'),
+    );
     expect(input).toHaveAccessibleDescription(expect.stringContaining('emoji take 2–4 bytes each'));
     expect(input).toHaveFocus();
     expect(api.requests).toHaveLength(0);
@@ -178,7 +196,10 @@ describe('register', () => {
     renderAt('/register');
     expect(screen.getByLabelText('Username')).toHaveAttribute('autocomplete', 'username');
     expect(screen.getByLabelText('Password')).toHaveAttribute('autocomplete', 'new-password');
-    expect(screen.getByLabelText('Confirm password')).toHaveAttribute('autocomplete', 'new-password');
+    expect(screen.getByLabelText('Confirm password')).toHaveAttribute(
+      'autocomplete',
+      'new-password',
+    );
     expect(within(screen.getByRole('main')).getByRole('link', { name: 'Log in' })).toHaveAttribute(
       'href',
       '/login',

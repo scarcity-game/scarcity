@@ -120,7 +120,10 @@ export class Replay {
   private _resources: ReadonlyMap<string, Resource>;
   private readonly _effectRoots: number[];
 
-  constructor(readonly snapshot: LogEntry, entries: readonly LogEntry[]) {
+  constructor(
+    readonly snapshot: LogEntry,
+    entries: readonly LogEntry[],
+  ) {
     // Create a copy of entries sorted by seq ascending
     this.entries = [...entries].sort((entryA, entryB) => entryA.seq - entryB.seq);
 
@@ -304,7 +307,7 @@ export class Replay {
 
     // Look up all children in the resources map, skipping missing ones
     return areaResource.children
-      .map(childId => this.resources.get(childId))
+      .map((childId) => this.resources.get(childId))
       .filter((resource): resource is Resource => resource !== undefined);
   }
 }

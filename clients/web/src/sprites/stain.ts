@@ -32,25 +32,49 @@ const DEFAULT_BLOOD = 'red';
  * a way its id picks; on a wall (`wallTurn`, the screen angle of the wall's face, from `wallTurnAt`) it lies
  * along the wall, flattened.
  */
-export function stainOf(entity: Resource, manifest: SpriteManifest, wallTurn?: number): StainLook | undefined {
-  const stage = typeof entity.prototype === 'string' ? manifest.stains.stages[entity.prototype] : undefined;
+export function stainOf(
+  entity: Resource,
+  manifest: SpriteManifest,
+  wallTurn?: number,
+): StainLook | undefined {
+  const stage =
+    typeof entity.prototype === 'string' ? manifest.stains.stages[entity.prototype] : undefined;
   const splats = manifest.categories[manifest.stains.category]?.states.splat;
   if (stage === undefined || splats === undefined) return undefined;
   const hash = scrambled(phaseOf(entity.id, 0x7fffffff));
   function pick(shift: number, span: number): number {
     return Math.floor(hash / 2 ** shift) % span;
   }
-  const size = (0.8 + pick(4, 41) / 100) * (typeof entity.radius === 'number' ? entity.radius : 0.1) / SPLAT_POOL;
+  const size =
+    ((0.8 + pick(4, 41) / 100) * (typeof entity.radius === 'number' ? entity.radius : 0.1)) /
+    SPLAT_POOL;
   const stretch = 1 + pick(10, 51) / 100;
   const mirror = pick(16, 2) === 0 ? 1 : -1;
   const blood = shifted(bloodOf(entity, manifest), pick(17, 17) - 8, pick(22, 10) / 100);
   const tinted = mix(blood, stage.tint.colour, stage.tint.amount);
-  const colours = { blood: tinted, outline: mix(tinted, stage.outline.colour, stage.outline.amount) };
+  const colours = {
+    blood: tinted,
+    outline: mix(tinted, stage.outline.colour, stage.outline.amount),
+  };
   const frame = splats.frames[hash % splats.frames.length]!;
   if (wallTurn !== undefined) {
-    return { frame, turn: wallTurn, scaleX: size * stretch, scaleY: size * ON_WALL * mirror, colours, opacity: stage.opacity };
+    return {
+      frame,
+      turn: wallTurn,
+      scaleX: size * stretch,
+      scaleY: size * ON_WALL * mirror,
+      colours,
+      opacity: stage.opacity,
+    };
   }
-  return { frame, turn: turnOf(entity, pick(2, 360)), scaleX: size * stretch, scaleY: size * mirror, colours, opacity: stage.opacity };
+  return {
+    frame,
+    turn: turnOf(entity, pick(2, 360)),
+    scaleX: size * stretch,
+    scaleY: size * mirror,
+    colours,
+    opacity: stage.opacity,
+  };
 }
 
 /** `hash` with its bits mixed (murmur3's finaliser), so ids that differ only at the end differ in every pick. */
@@ -103,6 +127,15 @@ export function wallTurnAt(at: Point, polygon: readonly Point[]): number | undef
 
 function distanceToSegment(point: Point, segmentStart: Point, segmentEnd: Point): number {
   const [dx, dy] = [segmentEnd.x - segmentStart.x, segmentEnd.y - segmentStart.y];
-  const fraction = Math.max(0, Math.min(1, ((point.x - segmentStart.x) * dx + (point.y - segmentStart.y) * dy) / (dx * dx + dy * dy)));
-  return Math.hypot(point.x - (segmentStart.x + fraction * dx), point.y - (segmentStart.y + fraction * dy));
+  const fraction = Math.max(
+    0,
+    Math.min(
+      1,
+      ((point.x - segmentStart.x) * dx + (point.y - segmentStart.y) * dy) / (dx * dx + dy * dy),
+    ),
+  );
+  return Math.hypot(
+    point.x - (segmentStart.x + fraction * dx),
+    point.y - (segmentStart.y + fraction * dy),
+  );
 }

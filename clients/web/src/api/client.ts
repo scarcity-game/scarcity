@@ -163,7 +163,9 @@ function nameField(record: Record<string, unknown> | undefined, key: string): st
 
 export function isAbortError(err: unknown): boolean {
   return (
-    typeof err === 'object' && err !== null && nameField(err as Record<string, unknown>, 'name') === 'AbortError'
+    typeof err === 'object' &&
+    err !== null &&
+    nameField(err as Record<string, unknown>, 'name') === 'AbortError'
   );
 }
 
@@ -182,7 +184,10 @@ async function readProblem(response: Response): Promise<Record<string, unknown> 
 }
 
 // RFC 9457: a problem without `type` is `about:blank`. Spring 7 leaves the default out.
-function withDefaultType(body: Record<string, unknown>, contentType: string): Record<string, unknown> {
+function withDefaultType(
+  body: Record<string, unknown>,
+  contentType: string,
+): Record<string, unknown> {
   const isProblem = /^application\/problem\+json\b/i.test(contentType);
   return isProblem && body.type === undefined ? { type: 'about:blank', ...body } : body;
 }

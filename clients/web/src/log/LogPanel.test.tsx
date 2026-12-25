@@ -120,11 +120,19 @@ describe('LogPanel interruptions', () => {
 
 describe('LogPanel', () => {
   it('renders every entry as its own row, in log order, with no nesting', () => {
-    const { container } = renderGameLog(<LogPanel entries={[...throwTree].reverse()} resources={resources} />);
-    const rows = container.querySelectorAll('.log-rows > .log-entry');
-    expect([...rows].map((row) => row.getAttribute('data-seq'))).toEqual(
-      ['100', '101', '102', '103', '104', '105', '106'],
+    const { container } = renderGameLog(
+      <LogPanel entries={[...throwTree].reverse()} resources={resources} />,
     );
+    const rows = container.querySelectorAll('.log-rows > .log-entry');
+    expect([...rows].map((row) => row.getAttribute('data-seq'))).toEqual([
+      '100',
+      '101',
+      '102',
+      '103',
+      '104',
+      '105',
+      '106',
+    ]);
     expect(container.querySelector('.log-entry .log-entry')).toBeNull();
     const start = container.querySelector('[data-seq="100"]') as HTMLElement;
     expect(within(start).getAllByText('orbiter')[0]).toBeInTheDocument();
@@ -149,12 +157,22 @@ describe('LogPanel', () => {
 
   it('links an entry to a cause from an earlier time, and selects it on a click', () => {
     const entries = [
-      entry(1, 'action-start', null, { time: 1042, resource: PEBBLE, actionInProgress: { type: 'decay', seq: 1 } }),
-      entry(2, 'action-end', 1, { time: 1062, resource: PEBBLE, actionInProgress: { type: 'decay', seq: 1 } }),
+      entry(1, 'action-start', null, {
+        time: 1042,
+        resource: PEBBLE,
+        actionInProgress: { type: 'decay', seq: 1 },
+      }),
+      entry(2, 'action-end', 1, {
+        time: 1062,
+        resource: PEBBLE,
+        actionInProgress: { type: 'decay', seq: 1 },
+      }),
       entry(3, 'effect', 2, { time: 1062, loggedEffect: { type: 'destroy' } }),
     ];
     const onSelect = vi.fn();
-    const { container } = renderGameLog(<LogPanel entries={entries} resources={resources} onSelect={onSelect} />);
+    const { container } = renderGameLog(
+      <LogPanel entries={entries} resources={resources} onSelect={onSelect} />,
+    );
     const link = container.querySelector('[data-seq="2"] .log-cause') as HTMLElement;
     expect(link).toHaveTextContent(/^← from 17:22 start decay$/);
     expect(link.title).toMatch(/^1042 s/);
@@ -168,8 +186,16 @@ describe('LogPanel', () => {
 
   it('shows the cause as text when entries cannot be selected', () => {
     const entries = [
-      entry(1, 'action-start', null, { time: 1042, resource: PEBBLE, actionInProgress: { type: 'decay', seq: 1 } }),
-      entry(2, 'action-end', 1, { time: 1062, resource: PEBBLE, actionInProgress: { type: 'decay', seq: 1 } }),
+      entry(1, 'action-start', null, {
+        time: 1042,
+        resource: PEBBLE,
+        actionInProgress: { type: 'decay', seq: 1 },
+      }),
+      entry(2, 'action-end', 1, {
+        time: 1062,
+        resource: PEBBLE,
+        actionInProgress: { type: 'decay', seq: 1 },
+      }),
     ];
     const { container } = renderGameLog(<LogPanel entries={entries} resources={resources} />);
     expect(container.querySelector('[data-seq="2"] .log-cause')?.tagName).toBe('SPAN');
@@ -268,7 +294,9 @@ describe('LogPanel', () => {
     });
 
     it('shows an intent without a reported draw plainly, with no draw list', () => {
-      const { container } = renderGameLog(<LogPanel entries={[intent({})]} resources={resources} />);
+      const { container } = renderGameLog(
+        <LogPanel entries={[intent({})]} resources={resources} />,
+      );
       const line = container.querySelector('[data-seq="1"]')!;
       expect(line.querySelector('.log-what')).toHaveTextContent('orbital chose throw');
       expect(line.querySelector('.log-what')).not.toHaveTextContent('reported');

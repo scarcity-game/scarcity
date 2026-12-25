@@ -103,7 +103,10 @@ export function defaultSocketUrl(loc: Pick<Location, 'protocol' | 'host'> = wind
  * (docs/websocket.md, "Endpoint"). Sent unencoded: an id is query-safe, and the router hashes the
  * value as sent, so every client must send it alike.
  */
-export function areaSocketUrl(area: string, loc: Pick<Location, 'protocol' | 'host'> = window.location) {
+export function areaSocketUrl(
+  area: string,
+  loc: Pick<Location, 'protocol' | 'host'> = window.location,
+) {
   return `${defaultSocketUrl(loc)}?area=${area}`;
 }
 

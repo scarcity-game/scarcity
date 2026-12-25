@@ -5,6 +5,7 @@ Library · **Served by:** nginx (unprivileged) on port 8080 · **k8s:**
 `k8s-resources/client-web/` · **Image:** `ghcr.io/scarcity-game/scarcity-client-web`
 
 ## Purpose
+
 The browser client. It renders game state and sends player intents. It never
 decides game outcomes; the server does. It is information dense: logs, and the
 exact distributions behind random outcomes.
@@ -14,6 +15,7 @@ layouts for phones or narrow windows, no touch gestures. A mobile client would
 be its own module under `clients/`.
 
 ## Deployment contract
+
 - Static files served by nginx on 8080 as uid/gid 101, with a **read-only root
   filesystem** and no capabilities. **`/tmp` is the only writable path** and must
   be mounted (an `emptyDir` in k8s), or nginx crash-loops. Anything nginx
@@ -27,6 +29,7 @@ be its own module under `clients/`.
   `.git`, so CI passes `GIT_SHA` as a build arg.
 
 ## Talking to services
+
 - Same-origin relative URLs only (`/api/auth/...`). Auth API:
   `services/auth/AGENTS.md`.
 - The JWT lives in memory, with `sessionStorage` as the fallback that survives a
@@ -35,14 +38,17 @@ be its own module under `clients/`.
 - World API and socket: "Games and the live area" below.
 
 ## Build/test
+
 `npm ci && npm run lint && npm test && npm run build` is what CI runs.
 `npm run build` type-checks tests too, so a type error in a test fails CI.
 Versions are pinned exactly; jsdom stays on 29.x and TypeScript on 5.x
 ([`docs/decisions.md`](docs/decisions.md)).
 
 ## Lint
+
 `npm run lint` runs ESLint and `prettier --check`. The rules and limits are in
 `eslint.config.js` and `.prettierrc.json`.
+
 - **No `eslint-disable`, no new entry in `eslint-suppressions.json`, no raised
   limit and no new line in `.prettierignore` without the human's OK.** Code
   over a limit is split (functions, components, hooks). The existing entries are
@@ -55,26 +61,30 @@ Versions are pinned exactly; jsdom stays on 29.x and TypeScript on 5.x
   writes refs during render on purpose in a few places.
 
 ## Layout of the code
+
 - Game screens go under the `RequireAuth` route in `src/routes.tsx`.
 - Each view owns exactly one `<h1>`; the header brand is a link.
 - Tests sit next to the code. `src/test/` has the helpers: render at a path,
   stub `fetch` with a route table (`mockApi.ts`).
 
 ## Configuration
-| env | where | meaning |
-|---|---|---|
-| `SCARCITY_API_TARGET` | dev | Where Vite proxies `/api`. Default `http://localhost:8080`. An empty value breaks the proxy; unset it instead. |
-| `VITE_WORLD_PROXY` | dev | The same for `/api/world`. |
-| `VITE_SUBSCRIPTIONS_PROXY` | dev | The same for `/api/subscriptions` (WebSocket). |
-| `SCARCITY_TRACING` | build, dev, Docker arg | `on`, `off` or `console` (spans to the browser console). Default `on` for a build, `off` for dev and tests. `off` leaves the OTel chunk out. Any other value fails the build. |
-| `SCARCITY_OTLP_URL` | build, dev | Where spans are POSTed. Default `/otlp/v1/traces`. |
-| `SCARCITY_OTLP_TARGET` | dev | Proxies `/otlp/x` to `/x` on a local collector. Unset: no proxy. |
-| `GIT_SHA` | build, Docker arg | `service.version` on spans, and part of every built file's name. Default: the local short sha, else `unknown`. |
+
+| env                        | where                  | meaning                                                                                                                                                                       |
+| -------------------------- | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `SCARCITY_API_TARGET`      | dev                    | Where Vite proxies `/api`. Default `http://localhost:8080`. An empty value breaks the proxy; unset it instead.                                                                |
+| `VITE_WORLD_PROXY`         | dev                    | The same for `/api/world`.                                                                                                                                                    |
+| `VITE_SUBSCRIPTIONS_PROXY` | dev                    | The same for `/api/subscriptions` (WebSocket).                                                                                                                                |
+| `SCARCITY_TRACING`         | build, dev, Docker arg | `on`, `off` or `console` (spans to the browser console). Default `on` for a build, `off` for dev and tests. `off` leaves the OTel chunk out. Any other value fails the build. |
+| `SCARCITY_OTLP_URL`        | build, dev             | Where spans are POSTed. Default `/otlp/v1/traces`.                                                                                                                            |
+| `SCARCITY_OTLP_TARGET`     | dev                    | Proxies `/otlp/x` to `/x` on a local collector. Unset: no proxy.                                                                                                              |
+| `GIT_SHA`                  | build, Docker arg      | `service.version` on spans, and part of every built file's name. Default: the local short sha, else `unknown`.                                                                |
 
 ## Games and the live area
+
 Sync, following and animation rules: [`docs/live-area.md`](docs/live-area.md);
 read it before changing `src/resources/`, `src/ws/`, `src/game/` or the area
 view. Contracts: `docs/resources.md`, `docs/websocket.md`, `docs/actions.md`.
+
 - **Ids:** URL paths hold bare uuids. Only `src/resources/routeIds.ts` converts
   them to and from prefixed ids (`game:<uuid>`). Everywhere else ids are
   prefixed, and `encodeURIComponent`ed in REST URLs.
@@ -114,6 +124,7 @@ view. Contracts: `docs/resources.md`, `docs/websocket.md`, `docs/actions.md`.
   type gets its line in `src/log/narrativeText.ts`, or tells nothing.
 
 ## Numbers and units
+
 **Every number shown goes through `src/format/units.ts`**; no `toFixed`,
 `toPrecision` or unit in a template string elsewhere. Shown values are rounded
 to 4 significant figures, so each display site puts the exact value
@@ -123,7 +134,9 @@ A character level is shown with `formatLevel` ("1 (40% to 2)"); a skill's level
 is a plain number.
 
 ## Sprites
+
 Code: `src/sprites/`. Art and manifest: `content/sprites` and its `AGENTS.md`.
+
 - Sheets and manifest are imported at build time by glob, so a new category or
   pattern needs no client change.
 - The client keeps no colours of its own: it draws the `appearance` the game wrote
@@ -135,12 +148,14 @@ Code: `src/sprites/`. Art and manifest: `content/sprites` and its `AGENTS.md`.
   at test time. Don't import from `libs/` in `src/`: the Docker build has none.
 
 ## Wall patterns
+
 A wall's pattern is looked up by its material: the game's `materialPatterns`,
 else the manifest's `materials`, else a flat neutral fill. `bedrock` marks an
 area's outline and is never in a game's map. Patterns are sized in metres from
 the world's origin, so they line up across walls and scale with zoom.
 
 ## Animation
+
 Presentation only: the server's state is the truth and the animation shows what
 already happened. Only the room animates; the readout, inspector and hover card
 always show the truth. The animator and its helpers never read a clock: `now`
@@ -148,8 +163,10 @@ is a parameter, so tests drive time. The model is in
 [`docs/live-area.md`](docs/live-area.md), "Game time readout and animation".
 
 ## Area log panel and replay
+
 Read [`docs/log-and-replay.md`](docs/log-and-replay.md) before touching
 `src/log/` or `src/replay/`. Contract: `docs/log.md`.
+
 - Replay applies log entries to a snapshot. The client never computes rules.
 - `src/log/sight.ts` is a port of the server's `Sight` (`libs/world-model`):
   keep the two alike.
@@ -163,6 +180,7 @@ Read [`docs/log-and-replay.md`](docs/log-and-replay.md) before touching
   `yes > /dev/null`.
 
 ## Preferences
+
 Per-browser choices live in `src/prefs/`; a new one is an entry in `PREFS` and an
 item in a section (`catalogue.ts`), a new message type an entry in
 `messages.ts`. Only values other than the default are stored, so a changed
@@ -171,18 +189,22 @@ a new version** (`.v2`). Sizes a view itself resizes stay with that view
 (`src/layout/layoutStore.ts`).
 
 ## Screenshots
+
 A PR that changes what the UI shows carries screenshots in its description (root
 `AGENTS.md`). How to take, check and publish them, and how to add a scene:
 [`screenshots/README.md`](screenshots/README.md).
 
 ## Tracing
+
 Read [`docs/tracing.md`](docs/tracing.md) before changing `src/tracing/` or an
 OTel dependency.
+
 - Keep the literal `__SCARCITY_TRACING__ !== 'off'` in `main.tsx`. Through a
   re-exported constant the OTel chunk is still emitted.
 - Only same-origin `/api` requests are traced. No username, user id, body or
   header may reach a span.
 
 ## Session and forms
+
 Read [`docs/decisions.md`](docs/decisions.md) before changing login, session
 restore, `?next=`, logout or form errors.

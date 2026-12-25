@@ -1,5 +1,9 @@
 import { context, ROOT_CONTEXT, SpanStatusCode } from '@opentelemetry/api';
-import { InMemorySpanExporter, StackContextManager, type ReadableSpan } from '@opentelemetry/sdk-trace';
+import {
+  InMemorySpanExporter,
+  StackContextManager,
+  type ReadableSpan,
+} from '@opentelemetry/sdk-trace';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { login, me } from '../api/auth.ts';
 import { ALICE, json, mockApi, problem, tokenResponse } from '../test/mockApi.ts';
@@ -26,7 +30,9 @@ afterEach(async () => {
 
 // Stub fetch first (mockApi), then start tracing: the fetch instrumentation
 // wraps whatever globalThis.fetch is when it is enabled.
-function startTracing(overrides: Parameters<typeof initTracing>[1] = { exporter, simpleProcessor: true }) {
+function startTracing(
+  overrides: Parameters<typeof initTracing>[1] = { exporter, simpleProcessor: true },
+) {
   handle = initTracing(CONFIG, overrides);
   expect(handle).toBeDefined();
   return handle!;
@@ -187,13 +193,22 @@ describe('privacy', () => {
 
     const spans = await finishedSpans(4);
     const exported = JSON.stringify(spans.map((span) => describeSpan(span)));
-    for (const secret of [PASSWORD, TOKEN, 'secret-payload', 'Bearer', ALICE.username, ALICE.id, QUERY_SECRET, 'next=', '?', '#']) {
+    for (const secret of [
+      PASSWORD,
+      TOKEN,
+      'secret-payload',
+      'Bearer',
+      ALICE.username,
+      ALICE.id,
+      QUERY_SECRET,
+      'next=',
+      '?',
+      '#',
+    ]) {
       expect(exported).not.toContain(secret);
     }
     const urls = spans.map((span) => span.attributes['url.full']).filter(Boolean);
-    expect(urls).toEqual(
-      expect.arrayContaining([`${ORIGIN}/api/auth/*`, `${ORIGIN}/api/auth/*`]),
-    );
+    expect(urls).toEqual(expect.arrayContaining([`${ORIGIN}/api/auth/*`, `${ORIGIN}/api/auth/*`]));
     expect(spans.some((span) => span.attributes['http.response.status_code'] === 500)).toBe(true);
   });
 
@@ -251,7 +266,7 @@ describe('document load spans', () => {
   it('replace the page path with the route pattern and cut /api resource paths', async () => {
     const tracing = startTracing();
     const tracer = tracing.provider.getTracer('@opentelemetry/instrumentation-document-load');
-function emit(name: string, url: string) {
+    function emit(name: string, url: string) {
       tracer.startSpan(name, { attributes: { 'url.full': url } }, ROOT_CONTEXT).end();
     }
 
@@ -271,7 +286,9 @@ function emit(name: string, url: string) {
       ['resourceFetch', `${ORIGIN}/api/users/*`],
       ['resourceFetch', 'https://cdn.example.com'],
     ]);
-    expect(JSON.stringify(spans.map((span) => describeSpan(span)))).not.toMatch(/alice|6f1c2a9e|token|next/);
+    expect(JSON.stringify(spans.map((span) => describeSpan(span)))).not.toMatch(
+      /alice|6f1c2a9e|token|next/,
+    );
   });
 
   it('cuts url.full of fetch spans to /api/<service>/*', async () => {
@@ -286,7 +303,11 @@ function emit(name: string, url: string) {
     // Create second manual span
     tracing.provider
       .getTracer('@opentelemetry/instrumentation-fetch')
-      .startSpan('GET', { attributes: { 'url.full': `${ORIGIN}/api/world/resources/area:abc/children?page=0` } }, ROOT_CONTEXT)
+      .startSpan(
+        'GET',
+        { attributes: { 'url.full': `${ORIGIN}/api/world/resources/area:abc/children?page=0` } },
+        ROOT_CONTEXT,
+      )
       .end();
 
     // Wait for both spans to be finished and verify they were scrubbed
@@ -305,7 +326,7 @@ describe('OTLP export', () => {
     const tracing = startTracing({}); // the real BatchSpanProcessor + OTLP exporter
 
     await me('jwt-alice');
-async function flushedOnePost() {
+    async function flushedOnePost() {
       await tracing.provider.forceFlush();
       expect(api.requests.filter((request) => request.method === 'POST')).toHaveLength(1);
     }
@@ -323,7 +344,7 @@ async function flushedOnePost() {
   });
 
   it('sends one request on a 429 with Retry-After, then pauses exports without unhandled rejections', async () => {
-function tooMany() {
+    function tooMany() {
       return new Response('rate limited', { status: 429, headers: { 'Retry-After': '60' } });
     }
     const api = mockApi({ [`POST ${ORIGIN}/otlp/v1/traces`]: tooMany });

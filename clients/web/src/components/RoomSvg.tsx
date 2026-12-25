@@ -274,7 +274,7 @@ function mapPointer(view: ReturnType<typeof useMapView>, { navigation, onSelect 
     return toSvg(view.unitAt({ x: event.clientX, y: event.clientY }));
   }
   return {
-    onClick: (event: MouseEvent) => 
+    onClick: (event: MouseEvent) =>
       navigation ? navigation.onGo(worldAt(event)) : onSelect?.(null),
     onPointerMove: (event: PointerEvent<SVGSVGElement>) => {
       view.svgProps.onPointerMove(event);
@@ -286,7 +286,12 @@ function mapPointer(view: ReturnType<typeof useMapView>, { navigation, onSelect 
 
 /** The view that fits the loaded shapes (a room with none shows a unit square). */
 function roomBox({ entities, cells }: RoomSvgProps) {
-  const bounds = boundsOfShapes([...entities, ...floorCellsOf(cells)], cells) ?? { minX: 0, minY: 0, maxX: 1, maxY: 1 };
+  const bounds = boundsOfShapes([...entities, ...floorCellsOf(cells)], cells) ?? {
+    minX: 0,
+    minY: 0,
+    maxX: 1,
+    maxY: 1,
+  };
   return svgBoxOf(bounds, PAD);
 }
 
@@ -432,13 +437,26 @@ export function underFirst(entities: readonly Resource[]): Resource[] {
   }
   const stains = entities
     .filter((entity) => stageOf(entity) >= 0)
-    .sort((first, second) => stageOf(second) - stageOf(first) || phaseOf(first.id, 0x7fffffff) - phaseOf(second.id, 0x7fffffff));
+    .sort(
+      (first, second) =>
+        stageOf(second) - stageOf(first) ||
+        phaseOf(first.id, 0x7fffffff) - phaseOf(second.id, 0x7fffffff),
+    );
   const rest = entities.filter((entity) => stageOf(entity) < 0);
-  return [...stains, ...rest.filter((entity) => entity.overlap === true), ...rest.filter((entity) => entity.overlap !== true)];
+  return [
+    ...stains,
+    ...rest.filter((entity) => entity.overlap === true),
+    ...rest.filter((entity) => entity.overlap !== true),
+  ];
 }
 
 /** For a stain `on` a wall: the screen angle of the wall's face nearest it, to draw it along. */
-function wallTurnOf(entity: Resource, pos: Point, byId: ReadonlyMap<string, Resource>, cells?: Cells): number | undefined {
+function wallTurnOf(
+  entity: Resource,
+  pos: Point,
+  byId: ReadonlyMap<string, Resource>,
+  cells?: Cells,
+): number | undefined {
   const wall = typeof entity.on === 'string' ? byId.get(entity.on) : undefined;
   const polygon = wall === undefined ? null : polygonOf(wall, cells);
   return polygon ? wallTurnAt(pos, polygon) : undefined;

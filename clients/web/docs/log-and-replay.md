@@ -4,6 +4,7 @@ Read when changing `src/log/` or `src/replay/`. Contract: `docs/log.md` at the
 repo root.
 
 ## Area log panel
+
 - `LogStore` keeps only the newest entries (`MAX_ENTRIES`), and its first load
   starts that far from the end. It knows nothing about the view.
 - **Following:** with a live socket it reads when a frame's `logSeq` is past what
@@ -28,6 +29,7 @@ repo root.
   selectable, never replayed. A failure is reported once, not on every retry.
 
 ## Replay
+
 - The client applies entries to the latest snapshot. **It never computes rules**
   and does not interpolate between entries.
 - The range is fixed when loading starts; later entries are ignored.
@@ -42,9 +44,11 @@ repo root.
 - `now` and the tick interval are injected, so tests drive playback.
 
 ## Windowing
+
 Both modes render only a window of rows between two spacers; an index is built
 once per entries array. **Never `scrollIntoView`:** it scrolls the page. Nudge
 the panel's own `scrollTop`.
 
 ## Not done
+
 `kind` filters, and a "jump to newest" control.

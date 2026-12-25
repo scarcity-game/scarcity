@@ -48,7 +48,10 @@ export function clearStoredSession(): void {
 }
 
 /** Milliseconds until the session expires (<= 0 when expired or unparseable). */
-export function msUntilExpiry(session: Pick<Session, 'expiresAt'>, now: number = Date.now()): number {
+export function msUntilExpiry(
+  session: Pick<Session, 'expiresAt'>,
+  now: number = Date.now(),
+): number {
   const expiresAt = Date.parse(session.expiresAt);
   return Number.isNaN(expiresAt) ? 0 : expiresAt - now;
 }

@@ -2,7 +2,57 @@
 // subscriptions WebSocket by routeWebSocket, a session in sessionStorage.
 import type { BrowserContext, Page, Route, WebSocketRoute } from '@playwright/test';
 import { goblinsOdds, goblinSheet, hurtSheet, oddsOnGoblin, wholeSheet } from './sheets.ts';
-import { DESCENT_GOBLIN, DESCENT_PLAYER, DEAD_GAME, deadGame, DESCENT, descent, descentLog, descentEntities, descentItems, DESCENT_GIANT, area, arenaOther, bobsGame, BATTLEFIELD, battlefield, battlefieldCells, battlefieldEntities, battlefieldLog, arenaOtherEntities, arenaYours, arenaYoursEntities, arenaYoursItems, arenaOtherItems, DIVE, dive, diveCells, FOG, QUIET, QUIET_WAY, quiet, quietEntities, fogView, fog, fogCells, fogEntities, fogItems, diveEntities, entities, bestiary, bestiaryCells, bestiaryEntities, graveyard, graveyardEntities, roomCells, game, log as gameLog, SOLO_GAME, soloGame, USER } from './fixtures.ts';
+import {
+  DESCENT_GOBLIN,
+  DESCENT_PLAYER,
+  DEAD_GAME,
+  deadGame,
+  DESCENT,
+  descent,
+  descentLog,
+  descentEntities,
+  descentItems,
+  DESCENT_GIANT,
+  area,
+  arenaOther,
+  bobsGame,
+  BATTLEFIELD,
+  battlefield,
+  battlefieldCells,
+  battlefieldEntities,
+  battlefieldLog,
+  arenaOtherEntities,
+  arenaYours,
+  arenaYoursEntities,
+  arenaYoursItems,
+  arenaOtherItems,
+  DIVE,
+  dive,
+  diveCells,
+  FOG,
+  QUIET,
+  QUIET_WAY,
+  quiet,
+  quietEntities,
+  fogView,
+  fog,
+  fogCells,
+  fogEntities,
+  fogItems,
+  diveEntities,
+  entities,
+  bestiary,
+  bestiaryCells,
+  bestiaryEntities,
+  graveyard,
+  graveyardEntities,
+  roomCells,
+  game,
+  log as gameLog,
+  SOLO_GAME,
+  soloGame,
+  USER,
+} from './fixtures.ts';
 
 const character = {
   races: ['human'],
@@ -42,19 +92,27 @@ function ok(body: unknown): Reply {
 }
 
 /** The areas with a log of their own. */
-const LOGS: Record<string, typeof gameLog> = { [BATTLEFIELD]: battlefieldLog, [DESCENT]: descentLog };
+const LOGS: Record<string, typeof gameLog> = {
+  [BATTLEFIELD]: battlefieldLog,
+  [DESCENT]: descentLog,
+};
 function logReply(params: URLSearchParams): Reply {
   const after = Number(params.get('after') ?? 0);
   const limit = Number(params.get('limit') ?? 500);
   const kind = params.get('kind');
   // The fog scene's character has perceived nothing that was logged.
-  if (params.get('area') === FOG || params.get('area') === QUIET) return ok({ entries: [], first: null, last: null });
+  if (params.get('area') === FOG || params.get('area') === QUIET)
+    return ok({ entries: [], first: null, last: null });
   const log = LOGS[params.get('area') ?? ''] ?? gameLog;
   const pool = log.filter((entry) => entry.seq > after && (kind === null || entry.kind === kind));
   return ok({ entries: pool.slice(0, limit), first: log[0]!.seq, last: log[log.length - 1]!.seq });
 }
 
-const diver = { entity: 'entity:00000000-0000-4000-8000-000000000015', controller: { kind: 'service', principal: 'diver' }, since: 40 };
+const diver = {
+  entity: 'entity:00000000-0000-4000-8000-000000000015',
+  controller: { kind: 'service', principal: 'diver' },
+  since: 40,
+};
 const moreAreas = [2, 3, 4, 5].map((depth) => ({
   ...area,
   id: `area:00000000-0000-4000-8000-0000000001${depth}0`,
@@ -68,7 +126,10 @@ const moreAreas = [2, 3, 4, 5].map((depth) => ({
 type Held = { children: string[] };
 
 /** A game or an area as a listing gives it: how many children of each kind, not their ids. */
-function listed<T extends Held>({ children, ...rest }: T): Omit<T, 'children'> & { childCounts: Record<string, number> } {
+function listed<T extends Held>({
+  children,
+  ...rest
+}: T): Omit<T, 'children'> & { childCounts: Record<string, number> } {
   const childCounts: Record<string, number> = {};
   for (const id of children) {
     const kind = id.slice(0, id.indexOf(':'));
@@ -78,17 +139,31 @@ function listed<T extends Held>({ children, ...rest }: T): Omit<T, 'children'> &
 }
 
 function listedPage(items: Held[]): Reply {
-  return ok({ items: items.map((resource) => listed(resource)), page: 0, size: 50, total: items.length });
+  return ok({
+    items: items.map((resource) => listed(resource)),
+    page: 0,
+    size: 50,
+    total: items.length,
+  });
 }
 
 /** The game's areas: the first is active too, so "Active" shows two of five. */
 function areaList(params: URLSearchParams): Reply {
   const child = params.get('child');
-  if (child !== null) return listedPage([area, ...moreAreas, dive, arenaYours, arenaOther, graveyard, battlefield, bestiary].filter((candidate) => candidate.children.includes(child)).slice(0, 1));
+  if (child !== null)
+    return listedPage(
+      [area, ...moreAreas, dive, arenaYours, arenaOther, graveyard, battlefield, bestiary]
+        .filter((candidate) => candidate.children.includes(child))
+        .slice(0, 1),
+    );
   if (params.get('game') === SOLO_GAME) return listedPage([area]);
   if (params.get('game') === DEAD_GAME) return listedPage([descent]);
   const all = [{ ...area, activeEntity: { ...diver, entity: area.children[0] } }, ...moreAreas];
-  return listedPage(params.getAll('has').includes('activeEntity') ? all.filter((candidate) => 'activeEntity' in candidate) : all);
+  return listedPage(
+    params.getAll('has').includes('activeEntity')
+      ? all.filter((candidate) => 'activeEntity' in candidate)
+      : all,
+  );
 }
 
 function soloReply(id: string): Reply | null {
@@ -108,16 +183,32 @@ function diveReply(id: string): Reply | null {
 
 /** The items of an arena's creatures and stashes: a page of the entity's children. */
 function itemsReply(id: string): Reply | null {
-  const held = [...arenaYoursItems.carried, ...arenaYoursItems.stashed, ...arenaOtherItems.carried, ...arenaOtherItems.stashed, ...fogItems.carried, ...descentItems];
-  const holders = [...arenaYoursEntities, ...arenaOtherEntities, ...fogEntities, ...descentEntities];
+  const held = [
+    ...arenaYoursItems.carried,
+    ...arenaYoursItems.stashed,
+    ...arenaOtherItems.carried,
+    ...arenaOtherItems.stashed,
+    ...fogItems.carried,
+    ...descentItems,
+  ];
+  const holders = [
+    ...arenaYoursEntities,
+    ...arenaOtherEntities,
+    ...fogEntities,
+    ...descentEntities,
+  ];
   const holder = holders.find((candidate) => id === `${candidate.id}/children`);
-  return holder ? page(holder.children.map((child) => held.find((each) => each.id === child)!)) : null;
+  return holder
+    ? page(holder.children.map((child) => held.find((each) => each.id === child)!))
+    : null;
 }
 
 /** The arena areas (one where it is the user's turn, one where it is not), the graveyard of remains and the battlefield of blood. */
 function arenaReply(id: string): Reply | null {
   const areas = [
-    [arenaYours, arenaYoursEntities], [arenaOther, arenaOtherEntities], [graveyard, graveyardEntities],
+    [arenaYours, arenaYoursEntities],
+    [arenaOther, arenaOtherEntities],
+    [graveyard, graveyardEntities],
     [battlefield, [...battlefieldEntities, ...battlefieldCells]],
     [bestiary, [...bestiaryEntities, ...bestiaryCells]],
     [descent, descentEntities],
@@ -144,10 +235,19 @@ function resourceReply(path: string, params: URLSearchParams): Reply | null {
 /** A refused intent, or the solo game abandoned (#572). */
 function postReply(pathname: string): Reply | null {
   if (pathname === '/api/world/intents') {
-    return { status: 409, body: { error: 'the entity changed since the intent was made (ifVersion)' } };
+    return {
+      status: 409,
+      body: { error: 'the entity changed since the intent was made (ifVersion)' },
+    };
   }
   if (pathname === `/api/world/games/${encodeURIComponent(SOLO_GAME)}/abandon`) {
-    return ok({ ...soloGame, version: 2, status: 'closed', statusAt: '2026-11-29T21:00:00Z', closedBecause: 'abandoned' });
+    return ok({
+      ...soloGame,
+      version: 2,
+      status: 'closed',
+      statusAt: '2026-11-29T21:00:00Z',
+      closedBecause: 'abandoned',
+    });
   }
   return null;
 }
@@ -157,8 +257,16 @@ function throwOdds(params: URLSearchParams): Reply {
   const distance = params.get('target') === DESCENT_GIANT ? 4.18 : 0.72;
   const pebble = params.get('item')?.endsWith('80a');
   const drawn = pebble
-    ? { hit: { mean: 0.4417, sd: 0.7, chance: 0.736 }, damage: { mean: 1.482, sd: 0.1482 }, range: 13.42 }
-    : { hit: { mean: 0.5371, sd: 0.7, chance: 0.7785 }, damage: { mean: 5.873, sd: 0.5873 }, range: 4 };
+    ? {
+        hit: { mean: 0.4417, sd: 0.7, chance: 0.736 },
+        damage: { mean: 1.482, sd: 0.1482 },
+        range: 13.42,
+      }
+    : {
+        hit: { mean: 0.5371, sd: 0.7, chance: 0.7785 },
+        damage: { mean: 5.873, sd: 0.5873 },
+        range: 4,
+      };
   return ok({ ...drawn, duration: 2, distance });
 }
 
@@ -168,18 +276,24 @@ function wayReply(params: URLSearchParams): Reply {
   const legs = to.x < 8 ? [...QUIET_WAY.slice(0, -1), to] : [to];
   const points = [fogView.position, ...legs];
   let length = 0;
-  for (const [i, leg] of legs.entries()) length += Math.hypot(leg.x - points[i]!.x, leg.y - points[i]!.y);
+  for (const [i, leg] of legs.entries())
+    length += Math.hypot(leg.x - points[i]!.x, leg.y - points[i]!.y);
   return ok({ way: { legs, length } });
 }
 
 /** The creatures whose sheet is known: the descent's player just after a blow, its goblin, and the arena's player, whole. */
-const SHEETS = new Map<string, unknown>([[DESCENT_PLAYER, hurtSheet], [DESCENT_GOBLIN, goblinSheet], [arenaYoursEntities[0]!.id, wholeSheet]]);
+const SHEETS = new Map<string, unknown>([
+  [DESCENT_PLAYER, hurtSheet],
+  [DESCENT_GOBLIN, goblinSheet],
+  [arenaYoursEntities[0]!.id, wholeSheet],
+]);
 
 /** What the server's rules work out: a way, the odds of a strike, either way round, and a sheet. */
 function rulesReply(pathname: string, params: URLSearchParams): Reply | null {
   if (pathname === '/api/world/way') return wayReply(params);
   if (pathname === '/api/world/odds/throw') return throwOdds(params);
-  if (pathname === '/api/world/odds/strike') return ok(params.get('striker') === DESCENT_GOBLIN ? goblinsOdds : oddsOnGoblin);
+  if (pathname === '/api/world/odds/strike')
+    return ok(params.get('striker') === DESCENT_GOBLIN ? goblinsOdds : oddsOnGoblin);
   if (pathname !== '/api/world/sheet') return null;
   const sheet = SHEETS.get(params.get('entity') ?? '');
   return sheet === undefined ? { status: 404, body: { error: 'unknown entity' } } : ok(sheet);
@@ -203,10 +317,18 @@ async function fulfil(route: Route, unmatched: string[]): Promise<void> {
   const found = reply(url, route.request().method());
   if (found === null) {
     unmatched.push(`${route.request().method()} ${url.pathname}${url.search}`);
-    await route.fulfill({ status: 404, contentType: 'application/problem+json', body: '{"status":404}' });
+    await route.fulfill({
+      status: 404,
+      contentType: 'application/problem+json',
+      body: '{"status":404}',
+    });
     return;
   }
-  await route.fulfill({ status: found.status, contentType: 'application/json', body: JSON.stringify(found.body) });
+  await route.fulfill({
+    status: found.status,
+    contentType: 'application/json',
+    body: JSON.stringify(found.body),
+  });
 }
 
 function session(): string {
@@ -231,15 +353,22 @@ export async function mockBackend(context: BrowserContext, target: Page): Promis
   const unmatched: string[] = [];
   socketControl.sockets = [];
   socketControl.refuse = false;
-  await context.addInitScript({ content: `sessionStorage.setItem('scarcity.session', ${JSON.stringify(session())});` });
-  await context.route((url) => url.pathname.startsWith('/api/'), (route) => fulfil(route, unmatched));
+  await context.addInitScript({
+    content: `sessionStorage.setItem('scarcity.session', ${JSON.stringify(session())});`,
+  });
+  await context.route(
+    (url) => url.pathname.startsWith('/api/'),
+    (route) => fulfil(route, unmatched),
+  );
   await target.routeWebSocket(/\/api\/subscriptions\/ws/, (socket) => {
     if (socketControl.refuse) {
       void socket.close({ code: 1006 });
       return;
     }
     socketControl.sockets.push(socket);
-    socket.onMessage((frameData) => onSocketFrame(frameData, (frame) => socket.send(JSON.stringify(frame))));
+    socket.onMessage((frameData) =>
+      onSocketFrame(frameData, (frame) => socket.send(JSON.stringify(frame))),
+    );
   });
   return unmatched;
 }

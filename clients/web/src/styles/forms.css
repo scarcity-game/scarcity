@@ -85,7 +85,7 @@
   margin: 0;
 }
 
-.new-game-form input[type="number"] {
+.new-game-form input[type='number'] {
   font: inherit;
   width: 6rem;
 }

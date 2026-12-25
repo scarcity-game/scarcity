@@ -27,8 +27,16 @@ async function startVite(app: string): Promise<ViteDevServer> {
   return server;
 }
 
-async function openArea(browser: Browser, base: string, scene: Scene, size: { width: number; height: number }): Promise<Page> {
-  const context = await browser.newContext({ viewport: size, colorScheme: process.argv.includes('--dark') ? 'dark' : 'light' });
+async function openArea(
+  browser: Browser,
+  base: string,
+  scene: Scene,
+  size: { width: number; height: number },
+): Promise<Page> {
+  const context = await browser.newContext({
+    viewport: size,
+    colorScheme: process.argv.includes('--dark') ? 'dark' : 'light',
+  });
   const page = await context.newPage();
   const unmatched = await mockBackend(context, page);
   page.on('pageerror', (error) => console.error(`  page error: ${error.message}`));
@@ -61,7 +69,8 @@ async function main(): Promise<void> {
   const browser = await chromium.launch();
   try {
     const base = server.resolvedUrls!.local[0]!.replace(/\/$/, '');
-    for (const scene of scenes.filter((candidate) => !only || only.includes(candidate.name))) await shoot(browser, base, scene, out);
+    for (const scene of scenes.filter((candidate) => !only || only.includes(candidate.name)))
+      await shoot(browser, base, scene, out);
   } finally {
     await browser.close();
     await server.close();

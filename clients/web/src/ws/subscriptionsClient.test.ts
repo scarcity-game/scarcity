@@ -102,7 +102,15 @@ describe('SubscriptionsClient', () => {
     const ws = StubWebSocket.last;
     goLive(ws);
     ws.receive({ type: 'checksum', area: AREA, checksum: '0000002a', logSeq: 7 });
-    ws.receive({ type: 'changes', area: AREA, changes: [], fromLogSeq: 7, logSeq: 8, part: 1, parts: 2 });
+    ws.receive({
+      type: 'changes',
+      area: AREA,
+      changes: [],
+      fromLogSeq: 7,
+      logSeq: 8,
+      part: 1,
+      parts: 2,
+    });
     ws.receive({ type: 'changes', area: AREA, changes: [], logSeq: 'x' });
     ws.receive({ type: 'reload', area: AREA, logSeq: 12 });
     expect(handlers.onChecksum).toHaveBeenCalledWith(AREA, '0000002a', 7);

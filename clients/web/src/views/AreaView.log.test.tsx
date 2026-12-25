@@ -22,7 +22,7 @@ const areaRes = {
   version: 3,
   children: [PILLAR, ORBITER],
   name: 'Test room',
-    time: 1042.0,
+  time: 1042.0,
 };
 const pillar = {
   id: PILLAR,
@@ -107,7 +107,8 @@ function mockWorld(extra: Record<string, (() => Response) | Array<() => Response
       page([pillar, orbiter(1, 8, 4)]),
     ...extra,
     // The log store's first request is a one-entry probe for first and last.
-    [`GET /api/world/log?area=${enc(AREA)}&after=0&limit=1`]: extra[LOG_PATH(0)] ?? (() => logPage([])),
+    [`GET /api/world/log?area=${enc(AREA)}&after=0&limit=1`]:
+      extra[LOG_PATH(0)] ?? (() => logPage([])),
   });
 }
 
@@ -127,7 +128,9 @@ describe('area view log follows logSeq', () => {
     await waitFor(() => expect(logPanel.querySelector('[data-seq="1"]')).not.toBeNull());
 
     function logRequests(after: number) {
-      return api.requests.filter((request) => request.path === `/api/world/log?area=${enc(AREA)}&after=${after}&limit=500`).length;
+      return api.requests.filter(
+        (request) => request.path === `/api/world/log?area=${enc(AREA)}&after=${after}&limit=500`,
+      ).length;
     }
 
     const ws = StubWebSocket.last;
@@ -169,11 +172,15 @@ describe('area view log follows logSeq', () => {
     // Receive a checksum with logSeq = 1
     act(() => ws.receive({ type: 'checksum', area: AREA, checksum: '00000000', logSeq: 1 }));
 
-    const count = api.requests.filter((request) => request.path.startsWith('/api/world/log')).length;
+    const count = api.requests.filter((request) =>
+      request.path.startsWith('/api/world/log'),
+    ).length;
 
     // Wait 3000 ms (3 seconds)
     await new Promise((resolve) => setTimeout(resolve, 3000));
 
-    expect(api.requests.filter((request) => request.path.startsWith('/api/world/log')).length).toBe(count);
+    expect(api.requests.filter((request) => request.path.startsWith('/api/world/log')).length).toBe(
+      count,
+    );
   }, 10000);
 });

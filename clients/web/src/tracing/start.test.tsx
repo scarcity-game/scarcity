@@ -20,9 +20,24 @@ afterEach(async () => {
 
 describe('startTracing', () => {
   const failures: Array<[string, () => Promise<TracingSdk>]> = [
-    ['the SDK chunk fails to load', () => Promise.reject(new TypeError('Failed to fetch dynamically imported module'))],
-    ['the loader throws synchronously', () => { throw new Error('boom'); }],
-    ['initTracing throws', async () => ({ initTracing: () => { throw new Error('init failed'); } })],
+    [
+      'the SDK chunk fails to load',
+      () => Promise.reject(new TypeError('Failed to fetch dynamically imported module')),
+    ],
+    [
+      'the loader throws synchronously',
+      () => {
+        throw new Error('boom');
+      },
+    ],
+    [
+      'initTracing throws',
+      async () => ({
+        initTracing: () => {
+          throw new Error('init failed');
+        },
+      }),
+    ],
     ['initTracing returns nothing', async () => ({ initTracing: () => undefined })],
   ];
 
