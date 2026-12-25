@@ -15,6 +15,12 @@ public record ActionInProgress(
         @JsonProperty(required = true) Timing timing,
         Long seq) {
 
+    /**
+     * The duration of an action that never ends by itself: far past any game time, but a finite number, which JSON and
+     * every reader take.
+     */
+    public static final double FOREVER = 1.0e12;
+
     public ActionInProgress {
         Check.text(type, "type");
         params = Check.required(params, "params").deepCopy();
@@ -41,6 +47,11 @@ public record ActionInProgress(
     /** This action ending at {@code time} instead: a channel that was stopped (docs/actions.md, "Actions"). */
     public ActionInProgress endingAt(double time) {
         return new ActionInProgress(type, params, start, time, timing, seq);
+    }
+
+    /** Whether it never ends by itself: its entity is dormant until something interrupts it (docs/actions.md, "Dormant mobs"). */
+    public boolean dormant() {
+        return end >= FOREVER;
     }
 
     public double duration() {

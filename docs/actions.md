@@ -103,6 +103,14 @@ Stairs lead to another area. An entity takes them by the `traverse` action.
 - One slow controller holds up its area. A turn timeout for players and npc
   services is open work (#151).
 
+### Dormant mobs
+A mob whose action in progress is `sleep` is **dormant**: it is not idle, so it is
+in no queue, gets no turn and doesn't hold up an advance.
+- **It has no end of its own.** Its `end` is a number far past any game time (at
+  least `ActionInProgress.FOREVER`), and the engine never runs an area on to it.
+- **It wakes when it is interrupted** ("Interruption"), and is idle from that time.
+- A dormant mob is after nobody, so it doesn't keep an area running ("Pursuit").
+
 ## Actions
 A resource changes the game state only through **actions**. One with no actions
 can still be acted upon.
