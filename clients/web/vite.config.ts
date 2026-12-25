@@ -32,7 +32,7 @@ function tracingMode(command: 'build' | 'serve', mode: string): TracingMode {
   throw new Error(`SCARCITY_TRACING must be on, off or console (got '${value}')`);
 }
 
-// service.version on browser spans: GIT_SHA (the Docker build arg), else the
+// The version the header shows, and service.version on browser spans: GIT_SHA (the Docker build arg), else the
 // local checkout's short sha, else "unknown". The Docker context has no .git,
 // so the image build relies on the build arg.
 function gitSha(): string {
@@ -139,7 +139,7 @@ export default defineConfig(({ command, mode }) => {
     define: {
       __SCARCITY_TRACING__: JSON.stringify(tracing),
       __SCARCITY_OTLP_URL__: JSON.stringify(otlpUrl),
-      __SCARCITY_VERSION__: JSON.stringify(tracing === 'off' ? 'unknown' : gitSha()),
+      __SCARCITY_VERSION__: JSON.stringify(gitSha()),
     },
     // Every built file is named with the git sha and a content hash (src/build/buildNames.ts).
     build: { rollupOptions: { output: buildNames(gitSha()) } },
