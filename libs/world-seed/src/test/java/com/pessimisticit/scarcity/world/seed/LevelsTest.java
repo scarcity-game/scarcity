@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.within;
 import com.pessimisticit.scarcity.world.gen.Chance;
 import com.pessimisticit.scarcity.world.gen.MaterialDraws;
 import com.pessimisticit.scarcity.world.model.Attributes;
+import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.Draws;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.GameSeed;
@@ -15,7 +16,10 @@ import com.pessimisticit.scarcity.world.model.Materials;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Prototypes;
 import com.pessimisticit.scarcity.world.model.rules.SpawnTable;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -62,6 +66,56 @@ class LevelsTest {
     }
 
     @Test
+    void aDrunkardsWalkLevelHoldsItsMobsAndStairsWhereItsBiggestCreatureCanGo() {
+        int made = 0;
+        for (int seed = 0; made < 40; seed++) {
+            String way = Levels.STRATEGIES.get(
+                    Draws.categorical(new SplittableRandom(seed), Levels.STRATEGY_WEIGHTS).value());
+            if (!way.equals("voronoi-drunkards-walk")) {
+                continue;
+            }
+            Levels.Level level = Levels.make(made % 25, new SplittableRandom(seed),
+                    made % 4 == 0 ? LevelShape.Ranges.FULL : SMALL, SpawnTable.of(SpawnTable.DUNGEON));
+            Set<Cell> reached = reached(level);
+            assertThat(reached).as("the stairs down, seed " + seed)
+                    .contains(cellAt(level, level.stairsDown().position()));
+            assertThat(level.mobs()).as("mobs, seed " + seed).isNotEmpty().allSatisfy(mob ->
+                    assertThat(reached).contains(cellAt(level, mob.creature().position())));
+            made++;
+        }
+    }
+
+    /**
+     * The cells a creature of the level's {@code passage} can go to from the stairs up, by the rule controllers plan
+     * with (docs/areas.md, "Cells").
+     */
+    private static Set<Cell> reached(Levels.Level level) {
+        double radius = level.passage();
+        Map<String, Cell> cells = new HashMap<>();
+        level.cells().forEach(cell -> cells.put(cell.id(), cell));
+        Cell up = cellAt(level, level.up());
+        Set<Cell> reached = new HashSet<>(Set.of(up));
+        Deque<Cell> queue = new ArrayDeque<>(Set.of(up));
+        while (!queue.isEmpty()) {
+            for (Cell.Neighbour neighbour : queue.poll().neighbours()) {
+                if (neighbour.width() != null && neighbour.width() >= 2 * radius) {
+                    Cell next = cells.get(neighbour.cell());
+                    if (next.clearance() >= radius && reached.add(next)) {
+                        queue.add(next);
+                    }
+                }
+            }
+        }
+        return reached;
+    }
+
+    /** The cell whose centroid is {@code position}: the generator and the mesh compute it apart, to within rounding. */
+    private static Cell cellAt(Levels.Level level, Position position) {
+        return level.cells().stream().filter(cell -> cell.position().distanceTo(position) < 1e-6).findFirst()
+                .orElseThrow();
+    }
+
+    @Test
     void aLevelIsAFunctionOfItsDraws() {
         Levels.Level first = Levels.make(3, new SplittableRandom(7));
         Levels.Level second = Levels.make(3, new SplittableRandom(7));
@@ -80,16 +134,16 @@ class LevelsTest {
             String way = Levels.STRATEGIES.get(
                     Draws.categorical(new SplittableRandom(seed), Levels.STRATEGY_WEIGHTS).value());
             seen.add(way);
-            boolean maze = way.endsWith("-maze");
-            assertThat(level.tessellation().get("type")).isEqualTo(way.replace("-maze", ""));
-            String generatorType = generatorType(maze, way);
+            assertThat(level.tessellation().get("type"))
+                    .isEqualTo(way.replace("-maze", "").replace("-drunkards-walk", ""));
+            String generatorType = generatorType(way);
             assertThat(level.generator().get("type"))
                     .isEqualTo(generatorType);
             assertThat(level.tessellation().get("params")).asInstanceOf(InstanceOfAssertFactories.MAP).isNotEmpty();
             assertThat(level.generator().get("params")).asInstanceOf(InstanceOfAssertFactories.MAP).isNotEmpty();
         }
         assertThat(seen).containsExactlyInAnyOrder("squares", "voronoi", "penrose", "hexagons", "rhombille",
-                "squares-maze", "rhombille-maze");
+                "squares-maze", "rhombille-maze", "voronoi-drunkards-walk");
     }
 
     @Test
@@ -217,9 +271,12 @@ class LevelsTest {
         return inside ? 0.0 : nearest;
     }
     /** Decides the generator type from the tessellation strategy. */
-    private static String generatorType(boolean maze, String way) {
-        if (maze) {
+    private static String generatorType(String way) {
+        if (way.endsWith("-maze")) {
             return "maze";
+        }
+        if (way.endsWith("-drunkards-walk")) {
+            return "drunkards-walk";
         }
         if (way.equals("squares")) {
             return "rooms-and-corridors";
