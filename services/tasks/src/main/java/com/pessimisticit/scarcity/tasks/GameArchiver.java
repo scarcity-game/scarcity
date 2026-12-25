@@ -1,7 +1,5 @@
 package com.pessimisticit.scarcity.tasks;
 
-import com.pessimisticit.scarcity.resourcemodel.ResourceStore;
-import com.pessimisticit.scarcity.world.db.GameActivity;
 import com.pessimisticit.scarcity.world.db.GameArchive;
 import com.pessimisticit.scarcity.world.model.Game;
 import com.pessimisticit.scarcity.world.model.GameStatus;
@@ -31,17 +29,15 @@ class GameArchiver implements Task {
 
     private static final Logger LOG = LoggerFactory.getLogger(GameArchiver.class);
 
-    private final ResourceStore resourceStore;
-    private final GameActivity gameActivity;
+    private final GameRecords gameRecords;
     private final GameArchive gameArchive;
     private final GameArchiveProperties gameArchiveProperties;
     private final TransactionTemplate tx;
     private final Clock clock;
 
-    GameArchiver(ResourceStore resourceStore, GameActivity gameActivity, GameArchive gameArchive,
+    GameArchiver(GameRecords gameRecords, GameArchive gameArchive,
             GameArchiveProperties gameArchiveProperties, TransactionTemplate tx, Clock clock) {
-        this.resourceStore = resourceStore;
-        this.gameActivity = gameActivity;
+        this.gameRecords = gameRecords;
         this.gameArchive = gameArchive;
         this.gameArchiveProperties = gameArchiveProperties;
         this.tx = tx;
@@ -78,10 +74,10 @@ class GameArchiver implements Task {
 
     /** Under the game's lock: archived if it is still closed and its grace is over. */
     private boolean archive(String gameId, Instant now) {
-        if (gameActivity.lock(gameId).isEmpty()) {
+        if (gameRecords.lock(gameId).isEmpty()) {
             return false;
         }
-        Optional<Game> game = game(gameId);
+        Optional<Game> game = gameRecords.game(gameId);
         if (game.isEmpty() || game.get().status() != GameStatus.CLOSED || game.get().statusAt() == null) {
             return false;
         }
@@ -90,7 +86,7 @@ class GameArchiver implements Task {
         if (game.get().statusAt().plus(grace).isAfter(now)) {
             return false;
         }
-        resourceStore.update(game.get().archived(now));
+        gameRecords.update(game.get().archived(now));
         LOG.info("{}: archived, closed {} ({}), {}", gameId, game.get().statusAt(), game.get().closedBecause(),
                 played ? "played" : "unplayed");
         return true;
@@ -122,9 +118,5 @@ class GameArchiver implements Task {
             }
         }
         return new Outcome(changed, failed);
-    }
-
-    private Optional<Game> game(String gameId) {
-        return resourceStore.get(gameId).filter(Game.class::isInstance).map(Game.class::cast);
     }
 }
