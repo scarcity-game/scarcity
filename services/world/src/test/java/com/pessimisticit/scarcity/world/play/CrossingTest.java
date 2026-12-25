@@ -22,6 +22,8 @@ import java.util.List;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import tools.jackson.databind.JsonNode;
 
 /** Taking stairs makes the level below, then carries the traveller there and back (#168). */
@@ -169,9 +171,15 @@ class CrossingTest extends WorldTest {
         assertThat(((Item) resource(dagger)).equipped()).isTrue();
     }
 
-    @Test
-    void theMadeLevelsLogBeginsWithHowItWasMade() throws Exception {
+    static List<String> strategies() {
+        return Levels.STRATEGIES;
+    }
+
+    @ParameterizedTest
+    @MethodSource("strategies")
+    void theMadeLevelsLogBeginsWithHowItWasMade(String strategy) throws Exception {
         setUp();
+        Levels.Level level = chosenLevels.choose(strategy, 1);
         crossFirst();
 
         String below = store.areaOf(HERO).orElseThrow();
@@ -181,17 +189,11 @@ class CrossingTest extends WorldTest {
         var first = entries.get(0);
         assertThat(first.path("seq").asLong()).isEqualTo(1L);
         assertThat(first.path("kind").asText()).isEqualTo("snapshot");
-        // How it was made (#312, #387, #395, #422): its strategy's tiling and generator, and its outline; the
-        // draws that made it are not logged (#515).
-        String way = first.path("generation").path("tessellation").path("type").asText();
-        String generator = first.path("generation").path("generator").path("type").asText();
-        assertThat(Levels.STRATEGIES).as("the tiling and generator are a strategy")
-                .contains(generator.equals("maze") ? way + "-maze" : way);
-        if (!generator.equals("maze")) {
-            assertThat(generator).isEqualTo(way.equals("squares") ? "rooms-and-corridors" : "cave");
-        }
-        String outline = first.path("generation").path("outline").path("type").asText();
-        assertThat(outline).isIn("polygon", "star");
+        // How it was made (#312, #387, #395, #422); the draws that made it are not logged (#515).
+        JsonNode generation = first.path("generation");
+        assertThat(generation.path("tessellation")).isEqualTo(JSON.valueToTree(level.tessellation()));
+        assertThat(generation.path("generator")).isEqualTo(JSON.valueToTree(level.generator()));
+        assertThat(generation.path("outline")).isEqualTo(JSON.valueToTree(level.outline()));
         assertThat(first.path("draws").isEmpty()).as("no generation draw is logged").isTrue();
         String stored = jdbc.queryForObject("SELECT body::text FROM area_log WHERE area_id = ? AND seq = 1", String.class, below);
         assertThat(stored).as("the placeholder is in it").contains("placeholder");
