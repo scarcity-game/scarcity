@@ -1,4 +1,12 @@
-import { compactJson, exactJson, exactQuantity, formatNumber, formatPoint, formatQuantity } from '../format/units.ts'
+import {
+  compactJson,
+  exactJson,
+  exactQuantity,
+  formatLevel,
+  formatNumber,
+  formatPoint,
+  formatQuantity,
+} from '../format/units.ts'
 import type { LogBy, LogDraw, LogEntry } from './types.ts'
 
 function isRange(value: unknown): value is { min: number; max: number } {
@@ -125,8 +133,25 @@ function describeEffect(entry: LogEntry): string {
   return describeAnyEffect(type, entry.result)
 }
 
+/** Whether `key` of an effect's result, found in `parent`, is a character level. A bare `level` may be a skill's. */
+function isCharacterLevel(key: string, parent: string): boolean {
+  return key === 'levelBefore' || key === 'levelAfter' || (parent === 'attributes' && key === 'level')
+}
+
+/** An effect's result with each character level in it as it is shown (`experience`, `level-up`). */
+function withLevels(value: unknown, parent = ''): unknown {
+  if (Array.isArray(value)) return value.map((element) => withLevels(element, parent))
+  if (typeof value !== 'object' || value === null) return value
+  return Object.fromEntries(
+    Object.entries(value).map(([key, each]: [string, unknown]) => [
+      key,
+      typeof each === 'number' && isCharacterLevel(key, parent) ? formatLevel(each) : withLevels(each, key),
+    ]),
+  )
+}
+
 function describeAnyEffect(type: string | undefined, result: unknown): string {
-  return type + (result !== undefined ? ' -> ' + compactJson(result) : '')
+  return type + (result !== undefined ? ' -> ' + compactJson(withLevels(result)) : '')
 }
 
 // A channel moved on (a step part of the way): where it got to, and whether it was stopped there.

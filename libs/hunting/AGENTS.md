@@ -15,4 +15,4 @@ instance between a service's choices, or they draw and search again.
 | `Roaming` | with nobody in sight: a step toward where it last saw a foe, if that was recent enough, else toward a drawn point, else not feasible |
 | `Trail` | with nobody to fight in sight: `traverse` the stairs one it is hostile to left by, or a step toward them (`docs/actions.md`, "Pursuit"), else not feasible |
 | `Leg` | the point at most so far along a straight way |
-| `Paths` | `Pathfinder.path` in a `<principal>.path` observation tagged with its `purpose`. Search through it, so a trace shows what pathfinding costs a turn |
+| `Paths` | `Pathfinder.path` in a `<principal>.path` observation tagged with its `purpose`. Search through it, so a trace shows what pathfinding costs a turn. Step through `step`, or `Quarry.step`: never plan a step that `world` refuses, or it comes out the same at every retry and the area waits for ever |

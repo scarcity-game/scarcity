@@ -1,12 +1,12 @@
 import type { Resource } from '../../resources/cache.ts';
 import { WaitAction } from '../WaitControl.tsx';
 import type { ItemsPanelKind } from './ItemsPanel.tsx';
-import { MoveAction } from './MoveAction.tsx';
+import { NavigateAction } from './NavigateAction.tsx';
 import { skillPointsOf } from './skillRules.ts';
 import { StairsAction } from './StairsAction.tsx';
 import { StrikeAction } from './StrikeAction.tsx';
 import { ThrowAction } from './ThrowAction.tsx';
-import type { MoveMode } from './useMoveMode.ts';
+import type { Navigation } from './useNavigation.ts';
 
 /** The panels the bar opens above itself, one at a time. */
 export type PanelKind = ItemsPanelKind | 'skills';
@@ -16,7 +16,7 @@ interface Props {
   myTurn: boolean;
   openPanel: PanelKind | null;
   onTogglePanel: (kind: PanelKind) => void;
-  move: MoveMode;
+  navigation: Navigation;
   view: ReadonlyMap<string, Resource>;
   selectedId: string | null;
   onSelect: (entityId: string) => void;
@@ -54,12 +54,12 @@ function skillsLabel(entity: Resource): string {
  * turn; the server decides whether it is valid.
  */
 function Action({ type, ...props }: { type: string } & Props) {
-  const { entity, myTurn, move, view, selectedId, onSelect } = props;
+  const { entity, myTurn, navigation, view, selectedId, onSelect } = props;
   switch (type) {
     case 'step':
-      return <MoveAction entity={entity} myTurn={myTurn} move={move} />;
+      return <NavigateAction {...{ entity, myTurn, navigation }} />;
     case 'wait':
-      return <WaitAction entity={entity} myTurn={myTurn} />;
+      return <WaitAction entity={entity} myTurn={myTurn} held={navigation.walking} />;
     case 'strike':
       return <StrikeAction {...{ entity, myTurn, view, selectedId, onSelect }} />;
     case 'throw':

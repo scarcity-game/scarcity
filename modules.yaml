@@ -219,7 +219,7 @@ modules:
   - name: world
     kind: service
     path: services/world
-    paths: [pom.xml, .mvn, config/lint, libs/resource-model, libs/world-model, libs/codex, libs/combat, libs/world-engine, libs/world-db, libs/world-seed, libs/world-gen, libs/observability]
+    paths: [pom.xml, .mvn, config/lint, libs/resource-model, libs/world-model, libs/codex, libs/combat, libs/pathfinding, libs/world-engine, libs/world-db, libs/world-seed, libs/world-gen, libs/observability]
     toolchain: java
     test: |
       mvn -B -ntp -q -f ../../pom.xml -pl services/world -am install -Dtest=NoSuchTest -Dsurefire.failIfNoSpecifiedTests=false -Dcheckstyle.skip -Dpmd.skip

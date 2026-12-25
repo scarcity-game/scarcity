@@ -45,7 +45,8 @@ function withArticle(entity: Resource, article: string): Part[] {
   return entity.entityKind === 'player' ? [named] : [`${article} `, named];
 }
 
-function indefinite(entity: Resource): string {
+/** "a" or "an", as the name wants. */
+export function indefinite(entity: Resource): string {
   return /^[aeiou]/i.test(String(entity.name ?? entity.prototype)) ? 'an' : 'a';
 }
 

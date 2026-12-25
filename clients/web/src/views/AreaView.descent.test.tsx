@@ -224,7 +224,7 @@ describe('what cannot be done', () => {
     const thrower = { ...player, actions: ['step', 'wait', 'strike', 'traverse', 'throw'] };
     fate.world = [thrower, entity(GOBLIN, 'goblin', 9)];
     await openArea();
-    expect(screen.getByRole('button', { name: 'Move' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Navigate' })).toBeInTheDocument();
     for (const name of [/Strike/, /stairs/, /Throw/])
       expect(screen.queryByRole('button', { name })).toBeNull();
   });

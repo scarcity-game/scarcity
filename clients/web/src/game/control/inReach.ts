@@ -94,13 +94,26 @@ function blocks(
 }
 
 /** Whether a wall is on the line between the centres of `one` and `other`. */
-function wallBetween(one: Resource, other: Resource, view: ReadonlyMap<string, Resource>): boolean {
+export function wallBetween(
+  one: Resource,
+  other: Resource,
+  view: ReadonlyMap<string, Resource>,
+): boolean {
   const from = positionOf(one);
   const to = positionOf(other);
   if (!from || !to) return false;
   return [...view.values()].some(
     (entity) => entity.id !== one.id && entity.id !== other.id && blocks(entity, from, to, view),
   );
+}
+
+/** Whether `striker` can strike `target` from where it stands. */
+export function canStrike(
+  striker: Resource,
+  target: Resource,
+  view: ReadonlyMap<string, Resource>,
+): boolean {
+  return gapBetween(striker, target) <= strikeReach(striker) && !wallBetween(striker, target, view);
 }
 
 /** What `striker` can strike from where it stands, nearest first. */
@@ -123,6 +136,10 @@ function targets(
     .filter((entity) => entity.id !== attacker.id && canBeStruck(entity))
     .map((entity) => ({ entity, distance: gapBetween(attacker, entity) }));
   return nearest(measured, reach).filter(({ entity }) => !wallBetween(attacker, entity, view));
+}
+
+export function isStairs(entity: Resource): boolean {
+  return entity.prototype === 'stairs-down' || entity.prototype === 'stairs-up';
 }
 
 /** Stairs up that lead nowhere (the first floor's) can't be taken; stairs down always can. */

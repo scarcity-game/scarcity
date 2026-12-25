@@ -6,6 +6,7 @@ import com.pessimisticit.scarcity.world.model.rules.Sight;
 import java.util.List;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.node.ObjectNode;
 
 /** What a mob remembers of whom it saw (docs/actions.md, "Memory"). */
 class MemoryTest {
@@ -56,6 +57,16 @@ class MemoryTest {
         }
         assertThat(memory.lastSeen()).extracting(LastSeen::time).containsExactlyElementsOf(
                 IntStream.range(0, Memory.MAX_SEEN).mapToObj(rank -> (double) (Memory.MAX_SEEN + 3 - rank)).toList());
+    }
+
+    @Test
+    void whatANewerPodSavedReadsWithoutTheKeysItAdded() {
+        Memory memory = seen(1.5, goblin(1, THERE)).withMind(new Mind(Mind.Mode.HUNT, 1.0, null, null));
+        ObjectNode newer = WorldJson.toObject(memory);
+        newer.putArray("smelt").addObject().put("of", "blood");
+        ((ObjectNode) newer.path("lastSeen").path(0)).put("sure", 0.5);
+        ((ObjectNode) newer.path("mind")).put("mood", "sulky");
+        assertThat(WorldJson.fromJson(newer.toString(), Memory.class)).isEqualTo(memory);
     }
 
     @Test

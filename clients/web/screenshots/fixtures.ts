@@ -556,6 +556,16 @@ export const fogEntities = [
   },
 ];
 export const fogCells = fogView.cells;
+/** The same level with no mob in sight, so the player can navigate. */
+export const QUIET = 'area:00000000-0000-4000-8000-000000000910';
+export const quietEntities = fogEntities.filter((each) => !('entityKind' in each && each.entityKind === 'mob' && !('remembered' in each)));
+export const quiet = {
+  ...arenaArea(QUIET, 'Level 4', quietEntities, turn({ id: FOG_PLAYER, controller: playerState.controller })), floor: 'clay',
+  children: [...quietEntities.map((each) => each.id), ...fogCells.map((each) => each.id)],
+};
+/** The way from the player into the southern corridor of the west, round two corners. */
+export const QUIET_WAY = [{ x: 10.7, y: 13.62 }, { x: 8.75, y: 13.62 }, { x: 6.78, y: 11.3 }, { x: 6.63, y: 9.29 }];
+export { fogView };
 export const fog = {
   ...arenaArea(FOG, 'Level 4', fogEntities, turn({ id: FOG_PLAYER, controller: playerState.controller })), floor: 'clay',
   children: [...fogEntities.map((each) => each.id), ...fogCells.map((each) => each.id)],

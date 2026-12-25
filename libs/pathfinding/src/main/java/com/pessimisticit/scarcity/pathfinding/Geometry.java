@@ -13,14 +13,27 @@ final class Geometry {
         return (to.x() - from.x()) * (point.y() - from.y()) - (to.y() - from.y()) * (point.x() - from.x());
     }
 
+    /** The point of the segment {@code from to} nearest {@code point}. */
+    static Position nearestOn(Position from, Position to, Position point) {
+        double dx = to.x() - from.x();
+        double dy = to.y() - from.y();
+        double fraction = fraction(from, dx, dy, point);
+        return new Position(from.x() + fraction * dx, from.y() + fraction * dy);
+    }
+
     /** The distance from {@code point} to the segment {@code from to}. */
     static double segmentDistance(Position from, Position to, Position point) {
         double dx = to.x() - from.x();
         double dy = to.y() - from.y();
-        double length2 = dx * dx + dy * dy;
-        double fraction = length2 == 0.0 ? 0.0
-                : Math.clamp(((point.x() - from.x()) * dx + (point.y() - from.y()) * dy) / length2, 0.0, 1.0);
+        double fraction = fraction(from, dx, dy, point);
         return Math.hypot(from.x() + fraction * dx - point.x(), from.y() + fraction * dy - point.y());
+    }
+
+    /** How far along the segment from {@code from} by ({@code dx}, {@code dy}) its point nearest {@code point} is, 0 to 1. */
+    private static double fraction(Position from, double dx, double dy, Position point) {
+        double length2 = dx * dx + dy * dy;
+        return length2 == 0.0 ? 0.0
+                : Math.clamp(((point.x() - from.x()) * dx + (point.y() - from.y()) * dy) / length2, 0.0, 1.0);
     }
 
     /** The point {@code time} metres from {@code from} toward {@code to}. */

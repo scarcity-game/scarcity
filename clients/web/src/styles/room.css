@@ -118,36 +118,26 @@
   opacity: 0.55;
 }
 
-/* In move mode the marks and floor cells are see-through: the pointer and the click go to the map. */
-.room-svg.moving .entity-mark,
-.room-svg.moving .floor-cell {
+/* With Navigate on the marks and floor cells are see-through: the pointer and the click go to the map. */
+.room-svg.navigating .entity-mark,
+.room-svg.navigating .floor-cell {
   pointer-events: none;
 }
 
-/* Move mode (the action bar's Move): the step reach, and the step under the pointer. */
-.room-svg:has(.move-overlay) {
+/* Navigate (the action bar): the way under the pointer, or what is left of the one being walked. */
+.room-svg.navigating {
   cursor: crosshair;
 }
 
-.move-reach {
-  fill: color-mix(in srgb, Highlight 8%, transparent);
-  stroke: Highlight;
-  stroke-width: 1.5;
-}
-
-.move-preview line,
-.move-preview circle {
+.way polyline,
+.way circle {
   fill: none;
   stroke: Highlight;
   stroke-width: 2;
   stroke-dasharray: 5 3;
 }
 
-.move-preview[data-pulled-back='true'] circle {
-  stroke-dasharray: none;
-}
-
-.move-aim {
+.way-aim {
   fill: none;
   stroke: Highlight;
   stroke-width: 2;
@@ -273,19 +263,21 @@
   flex: 1 1 auto;
 }
 
-.move-control {
+.navigate-control {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.25rem 0.5rem;
 }
 
-.move-control button[aria-pressed='true'] {
+.navigate-control button[aria-pressed='true'] {
   background: Highlight;
   color: HighlightText;
 }
 
-.move-hint {
+.navigate-hint {
+  /* Room for its longest texts: a bar that wraps with the text would resize the map under the pointer. */
+  min-width: 21rem;
   opacity: 0.8;
   font-variant-numeric: tabular-nums;
 }

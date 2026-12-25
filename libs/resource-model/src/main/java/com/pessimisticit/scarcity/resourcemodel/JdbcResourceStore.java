@@ -23,10 +23,18 @@ import tools.jackson.databind.JsonNode;
 /** {@link ResourceStore} over the {@code resources} table (see resources.sql). */
 public class JdbcResourceStore implements ResourceStore {
 
+    /**
+     * {@code c} is a child of {@code r}: equality, written as a range on purpose. For {@code =} the planner expects
+     * the average number of children per parent, and most rows are the cells of a few areas, so it expects
+     * thousands for every row and may scan the whole table once per row returned. A range between two unknowns
+     * gets a fixed small share of the table whatever the statistics say, which keeps each row on the index.
+     */
+    private static final String IS_CHILD = "c.parent_id BETWEEN r.id AND r.id";
+
     private static final String SELECT_FROM = """
             SELECT r.id, r.type, r.version, r.state::text AS state,
                    (SELECT coalesce(array_agg(c.id ORDER BY c.created_at, c.id), '{}')
-                      FROM %1$s c WHERE c.parent_id = r.id) AS children
+                      FROM %1$s c WHERE %2$s) AS children
               FROM %1$s r
             """;
 
@@ -39,10 +47,10 @@ public class JdbcResourceStore implements ResourceStore {
             SELECT r.id, r.type, r.version, r.state::text AS state,
                    CASE WHEN r.type NOT IN ('game', 'area') THEN
                    (SELECT coalesce(array_agg(c.id ORDER BY c.created_at, c.id), '{}')
-                      FROM %1$s c WHERE c.parent_id = r.id) END AS children,
+                      FROM %1$s c WHERE %2$s) END AS children,
                    CASE WHEN r.type IN ('game', 'area') THEN
                    (SELECT coalesce(jsonb_object_agg(k.type, k.n), '{}')::text
-                      FROM (SELECT c.type, count(*) AS n FROM %1$s c WHERE c.parent_id = r.id
+                      FROM (SELECT c.type, count(*) AS n FROM %1$s c WHERE %2$s
                              GROUP BY c.type) k) END AS child_counts
               FROM %1$s r
             """;
@@ -86,8 +94,8 @@ public class JdbcResourceStore implements ResourceStore {
     public JdbcResourceStore(JdbcTemplate jdbc, String table) {
         this.jdbc = jdbc;
         this.table = table;
-        this.select = SELECT_FROM.formatted(table);
-        this.listed = LISTED_FROM.formatted(table);
+        this.select = SELECT_FROM.formatted(table, IS_CHILD);
+        this.listed = LISTED_FROM.formatted(table, IS_CHILD);
     }
 
     @Override
