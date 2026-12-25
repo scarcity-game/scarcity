@@ -101,6 +101,7 @@ effects or behaviours, never chosen by a controller.
 | `unequip` | `end` | 1.0 | `item`: one it has equipped. Triggers `unequip`. |
 | `train` | `end` | 0 (instant) | `skill`: one it has discovered. `points`: a whole number from 1 to its unspent `skillPoints`. Triggers `raise-skill`. It doesn't cost the turn. A point spent can't be taken back. |
 | `yell` | `start` | 0.1 | none. Triggers a loud `noise` where the entity stands. Every character can, and the mobs whose species has a voice (`Species.voiced`). |
+| `sleep` | `none` | no end | none. The entity is dormant (`actions.md`, "Dormant mobs"). No prototype lists it yet (#1587). |
 | `dig` | `end` | 1.0 | `cell`: a `wall` cell. Triggers the `dig` effect. For debugging and tests: no prototype lists it. |
 | `fill` | `end` | 1.0 | `cell`: a `floor` cell. The same, with the `fill` effect. |
 | `decay` | `end` | `params.duration` | Triggers `destroy` of itself. |
