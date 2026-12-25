@@ -13,7 +13,7 @@ import org.springframework.stereotype.Component;
 /**
  * {@code wait}, feasible when there is nobody to fight in range or to follow ({@link Trail}) and nowhere to roam to
  * ({@link Roaming}), or the quarry is out of reach with
- * no way to it ({@link Quarry#route}): something is in the way, and waiting gives it its turn to move.
+ * no way to it ({@link Quarry#step}): something is in the way, and waiting gives it its turn to move.
  */
 @Component
 public final class WaitChoice implements Choice {
@@ -21,12 +21,14 @@ public final class WaitChoice implements Choice {
     private final Quarry quarry;
     private final Trail trail;
     private final Roaming roaming;
+    private final double maxDistance;
     private final Wait.Params params;
 
     public WaitChoice(Quarry quarry, Trail trail, Roaming roaming, BrawlerProperties brawlerProperties) {
         this.quarry = quarry;
         this.trail = trail;
         this.roaming = roaming;
+        this.maxDistance = brawlerProperties.stepSettings().maxDistance();
         this.params = new Wait.Params(brawlerProperties.waitSettings().duration());
     }
 
@@ -47,7 +49,7 @@ public final class WaitChoice implements Choice {
         if (target.isEmpty() && roaming.plan(situation).feasible()) {
             return Plan.none("there is somewhere to roam to");
         }
-        if (target.isPresent() && quarry.route(situation).isPresent()) {
+        if (target.isPresent() && quarry.step(situation, maxDistance).isPresent()) {
             return Plan.none("there is a way to " + target.get().id());
         }
         return Plan.of(Wait.INSTANCE.spec(params));
