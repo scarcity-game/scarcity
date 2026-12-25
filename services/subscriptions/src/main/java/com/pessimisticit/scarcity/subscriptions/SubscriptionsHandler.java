@@ -2,16 +2,11 @@ package com.pessimisticit.scarcity.subscriptions;
 
 import com.pessimisticit.scarcity.world.model.Ids;
 import com.pessimisticit.scarcity.world.model.ResourceKind;
-import java.time.Instant;
 import java.util.Collection;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.scheduling.TaskScheduler;
-import org.springframework.security.oauth2.jwt.Jwt;
-import org.springframework.security.oauth2.jwt.JwtDecoder;
-import org.springframework.security.oauth2.jwt.JwtException;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.socket.CloseStatus;
@@ -33,20 +28,18 @@ public class SubscriptionsHandler extends TextWebSocketHandler {
 
     private final Map<String, Client> clients;
     private final SubscriptionsProperties subscriptionsProperties;
-    private final JwtDecoder jwtDecoder;
+    private final SocketAuth socketAuth;
     private final AreaRegistry areaRegistry;
     private final TurnFeed turnFeed;
-    private final TaskScheduler scheduler;
     private final ObjectMapper json;
 
-    SubscriptionsHandler(SubscriptionsProperties subscriptionsProperties, JwtDecoder jwtDecoder, AreaRegistry areaRegistry,
-            TurnFeed turnFeed, TaskScheduler scheduler, ObjectMapper json) {
+    SubscriptionsHandler(SubscriptionsProperties subscriptionsProperties, SocketAuth socketAuth,
+            AreaRegistry areaRegistry, TurnFeed turnFeed, ObjectMapper json) {
         this.clients = new ConcurrentHashMap<>();
         this.subscriptionsProperties = subscriptionsProperties;
-        this.jwtDecoder = jwtDecoder;
+        this.socketAuth = socketAuth;
         this.areaRegistry = areaRegistry;
         this.turnFeed = turnFeed;
-        this.scheduler = scheduler;
         this.json = json;
     }
 
@@ -58,11 +51,7 @@ public class SubscriptionsHandler extends TextWebSocketHandler {
     public void afterConnectionEstablished(WebSocketSession session) {
         Client client = new Client(session, Client.socketArea(session), subscriptionsProperties);
         clients.put(session.getId(), client);
-        client.authTimer = scheduler.schedule(() -> {
-            if (!client.authed) {
-                client.close(Client.CLOSE_UNAUTHORIZED, "auth timeout");
-            }
-        }, Instant.now().plus(subscriptionsProperties.authTimeout()));
+        socketAuth.expect(client);
     }
 
     @Override
@@ -73,18 +62,34 @@ public class SubscriptionsHandler extends TextWebSocketHandler {
         }
         JsonNode frame = parse(message.getPayload());
         String type = frame != null && frame.path("type").isTextual() ? frame.get("type").asText() : null;
-        if (!client.authed) {
-            if (!"auth".equals(type)) {
-                client.close(Client.CLOSE_BAD_FRAME, "auth frame required");
-                return;
-            }
-            authenticate(client, frame);
+        if (!client.isAuthed()) {
+            handshake(client, type, frame);
             return;
         }
         if (frame == null) {
             error(client, "malformed frame");
             return;
         }
+        dispatch(client, type, frame);
+    }
+
+    /** A socket's first frame: the auth frame, answered with {@code ready}. */
+    private void handshake(Client client, String type, JsonNode frame) {
+        if (!"auth".equals(type)) {
+            client.close(Client.CLOSE_BAD_FRAME, "auth frame required");
+            return;
+        }
+        socketAuth.authenticate(client, frame).ifPresent(login -> {
+            ObjectNode ready = json.createObjectNode();
+            ready.put("type", "ready");
+            ready.put("user", login.user());
+            ready.put("username", login.username());
+            client.send(text(ready.toString()));
+        });
+    }
+
+    /** An authenticated socket's frame. */
+    private void dispatch(Client client, String type, JsonNode frame) {
         try {
             switch (FrameType.of(type)) {
                 case PING -> client.send(text("{\"type\":\"pong\"}"));
@@ -98,42 +103,9 @@ public class SubscriptionsHandler extends TextWebSocketHandler {
         }
     }
 
-    private void authenticate(Client client, JsonNode frame) {
-        JsonNode token = frame.get("token");
-        if (token == null || !token.isTextual() || token.asText().isEmpty()) {
-            client.close(Client.CLOSE_UNAUTHORIZED, "invalid token");
-            return;
-        }
-        Jwt jwt;
-        try {
-            jwt = jwtDecoder.decode(token.asText());
-        } catch (JwtException | IllegalArgumentException e) {
-            LOG.debug("rejected token for {}: {}", client.id(), e.toString());
-            client.close(Client.CLOSE_UNAUTHORIZED, "invalid token");
-            return;
-        }
-        Instant exp = jwt.getExpiresAt();
-        // The decoder tolerates 60 s of clock skew; this service doesn't.
-        if (exp == null || !exp.isAfter(Instant.now()) || jwt.getSubject() == null) {
-            client.close(Client.CLOSE_UNAUTHORIZED, "invalid token");
-            return;
-        }
-        client.user = jwt.getSubject();
-        client.username = jwt.getClaimAsString("username");
-        client.service = "service".equals(jwt.getClaimAsString("kind"));
-        client.token = token.asText();
-        client.authed = true;
-        client.expiryTimer = scheduler.schedule(() -> client.close(Client.CLOSE_UNAUTHORIZED, "token expired"), exp);
-        ObjectNode ready = json.createObjectNode();
-        ready.put("type", "ready");
-        ready.put("user", client.user);
-        ready.put("username", client.username);
-        client.send(text(ready.toString()));
-    }
-
     private void subscribe(Client client, JsonNode frame) {
         if (frame.path("turns").asBoolean(false)) {
-            if (client.area != null) {
+            if (client.isAreaSocket()) {
                 error(client, "the turn feed needs a socket with no area");
                 return;
             }
@@ -144,7 +116,7 @@ public class SubscriptionsHandler extends TextWebSocketHandler {
         if (area == null) {
             return;
         }
-        if (client.area != null && !client.area.equals(area)) {
+        if (!client.maySubscribe(area)) {
             error(client, "not this socket's area");
             return;
         }
