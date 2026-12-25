@@ -329,9 +329,11 @@ export const descentLog: LogEntry[] = [
   { time: 3719, loggedEffect: { type: 'die', params: { target: DEAD_RAT } }, result: { corpse: RAT_CORPSE, lasts: 210 }, changes: [{ id: DEAD_RAT, type: 'entity', op: 'destroyed' }] },
   { time: 3719, loggedEffect: { type: 'experience', params: { dead: DEAD_RAT } }, result: { dead: DEAD_RAT, recipients: [{ entity: DESCENT_PLAYER, levelBefore: 2.27, levelAfter: 2.31 }] } },
   { time: 3720.1, kind: 'action-end', resource: DESCENT_PLAYER, actionInProgress: { type: 'strike', params: { target: DEAD_RAT } }, type: 'attack', level: 1 },
+  { time: 3722.3, loggedEffect: { type: 'raise-skill', params: { entity: DESCENT_PLAYER, skill: 'swords', points: 1 } }, result: { entity: DESCENT_PLAYER, skill: 'swords', points: 1, aptitude: 1.04, level: 1.04, skillPoints: 2 }, type: 'skill', level: 8 },
   { time: 3722.3, kind: 'action-start', resource: DESCENT_PLAYER, actionInProgress: { type: 'strike', params: { target: DESCENT_GOBLIN } }, type: 'attack', level: 7 },
   { time: 3722.3, loggedEffect: { type: 'melee-attack', params: { source: DESCENT_PLAYER, target: DESCENT_GOBLIN } }, result: { hit: true }, draws: [gaussian('hit', 0.13, 0.7, 0.35)] },
   { time: 3722.3, loggedEffect: { type: 'damage', params: { target: DESCENT_GOBLIN } }, result: { hpBefore: 7, hpAfter: 2.8, taken: 4.2 }, draws: [gaussian('damage', 4.1, 0.41, 4.2)] },
+  { time: 3722.3, loggedEffect: { type: 'discover-skill', params: { entity: DESCENT_GOBLIN, skill: 'toughness' } }, result: { entity: DESCENT_GOBLIN, skill: 'toughness' }, type: 'skill', level: 4 },
   { time: 3724.4, kind: 'action-start', resource: DESCENT_GOBLIN, actionInProgress: { type: 'strike', params: { target: DESCENT_PLAYER } }, type: 'attack', level: 7 },
   { time: 3724.4, loggedEffect: { type: 'melee-attack', params: { source: DESCENT_GOBLIN, target: DESCENT_PLAYER } }, result: { hit: false }, draws: [gaussian('hit', -0.31, 0.7, -0.42)] },
 ].map((part, i): LogEntry => {
