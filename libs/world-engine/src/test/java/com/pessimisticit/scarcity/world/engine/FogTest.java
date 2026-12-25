@@ -62,7 +62,7 @@ class FogTest {
     private static Entity hero(double x, double y) {
         return Room.state("""
                 {"resourceKind":"entity","entityKind":"player","prototype":"hero","name":"hero","position":{"x":%s,"y":%s},
-                 "speed":1.0,"radius":0.3,"actions":["step","wait"],"controller":{"kind":"user","sub":"%s"}}"""
+                 "speed":1.0,"mass":70000.0,"radius":0.3,"actions":["step","wait"],"controller":{"kind":"user","sub":"%s"}}"""
                 .formatted(x, y, "00000000-0000-4000-8000-0000000000aa"));
     }
 
@@ -124,6 +124,19 @@ class FogTest {
         assertThat(store.log().toString()).as("the rat did act").contains(RAT);
         assertThat(text(advance.log())).doesNotContain(RAT);
         assertThat(seen.area().queue()).extracting(Turn::entity).containsOnly(HERO);
+    }
+
+    @Test
+    void aNoiseFromBehindAWallIsHeardWithoutSayingWhereItWasOrWhoMadeIt() {
+        store.put(RAT, Room.orbiter().withController(BRAWLER).withPosition(new Position(6.5, 3.0)));
+
+        SeenAdvance advance = act(Room.waitFor(3.0), new Rat(walker -> walker.position().x() > 6.0
+                ? Room.stepTo(5.7, 3.0) : Room.waitFor(1.0)));
+
+        assertThat(store.log().toString()).as("it did sound").contains("noise");
+        assertThat(advance.log()).extracting(entry -> entry.body().path("loggedEffect").path("type").asString(""))
+                .contains("hear").doesNotContain("noise");
+        assertThat(text(advance.log())).doesNotContain(RAT);
     }
 
     @Test
