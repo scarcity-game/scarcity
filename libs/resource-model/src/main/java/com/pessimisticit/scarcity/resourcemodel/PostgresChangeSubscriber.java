@@ -11,9 +11,9 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CopyOnWriteArrayList;
-import java.util.function.Consumer;
 import org.postgresql.PGConnection;
 import org.postgresql.PGNotification;
 import org.slf4j.Logger;
@@ -36,8 +36,8 @@ public class PostgresChangeSubscriber implements ChangeSubscriber {
     private static final long KEEPALIVE_NANOS = Duration.ofSeconds(10).toNanos();
 
     private final ListenConnectionFactory listenConnectionFactory;
-    private final List<Consumer<ChangeBatch>> listeners;
-    private final List<Consumer<TurnNotice>> turnListeners;
+    private final List<ChangeListener> listeners;
+    private final List<TurnListener> turnListeners;
     /** Guards {@link #wanted}, {@link #active} and {@link #waiting}. */
     private final Object lock;
     /** Area channel to how many {@link #listen}s want it. */
@@ -63,12 +63,12 @@ public class PostgresChangeSubscriber implements ChangeSubscriber {
 
     @Override
     public void addListener(ChangeListener listener) {
-        listeners.add(listener::onBatch);
+        listeners.add(listener);
     }
 
     @Override
     public void addTurnListener(TurnListener listener) {
-        turnListeners.add(listener::onNotice);
+        turnListeners.add(listener);
     }
 
     @Override
@@ -262,26 +262,29 @@ public class PostgresChangeSubscriber implements ChangeSubscriber {
 
     private void dispatch(String channel, String payload) {
         if (Channels.TURNS.equals(channel)) {
-            deliver(payload, TurnNotice.class, turnListeners);
+            decode(payload, TurnNotice.class).ifPresent(
+                    notice -> turnListeners.forEach(listener -> guarded(() -> listener.onNotice(notice))));
         } else {
-            deliver(payload, ChangeBatch.class, listeners);
+            decode(payload, ChangeBatch.class).ifPresent(
+                    batch -> listeners.forEach(listener -> guarded(() -> listener.onBatch(batch))));
         }
     }
 
-    private static <T> void deliver(String payload, Class<T> type, List<Consumer<T>> to) {
-        T value;
+    private static <T> Optional<T> decode(String payload, Class<T> type) {
         try {
-            value = Json.MAPPER.readValue(payload, type);
+            return Optional.of(Json.MAPPER.readValue(payload, type));
         } catch (Exception e) {
             LOG.warn("undecodable {} payload ignored: {}", type.getSimpleName(), e.toString());
-            return;
+            return Optional.empty();
         }
-        for (Consumer<T> l : to) {
-            try {
-                l.accept(value);
-            } catch (Throwable e) {
-                LOG.warn("change listener threw", e);
-            }
+    }
+
+    /** One listener's failure stops neither the others nor the poll thread. */
+    private static void guarded(Runnable call) {
+        try {
+            call.run();
+        } catch (Throwable e) {
+            LOG.warn("change listener threw", e);
         }
     }
 
