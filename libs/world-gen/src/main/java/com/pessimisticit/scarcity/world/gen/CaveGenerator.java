@@ -11,7 +11,7 @@ import java.util.Map;
  * the border is drawn open with probability {@code fill} (a {@code bernoulli}),
  * then {@code smoothing} rounds make a cell open when more than half of itself and its
  * neighbours are. Border cells stay solid. Open regions of fewer than {@code minRegion} cells
- * are filled in, the others are joined to the biggest by {@link Connectivity}, and every passage
+ * are filled in, the others are joined to the biggest ({@link OpenCells#connect}), and every passage
  * narrower than the passer needs is widened ({@link Passages}).
  *
  * <p>The stairs go on cells whose centroid is more than {@link #STAIRS_CLEAR} from any wall: the
@@ -99,7 +99,7 @@ public final class CaveGenerator implements Generator {
     /** The cells a disc can reach, once the passages are widened; none if there is no room for it anywhere. */
     private static BitSet roomy(CellGraph graph, BitSet open, double need) {
         try {
-            return Passages.widen(graph, open, need);
+            return new OpenCells(graph, open).widen(need);
         } catch (IllegalStateException noRoom) {
             return new BitSet();
         }
@@ -113,7 +113,7 @@ public final class CaveGenerator implements Generator {
         if (open.isEmpty()) {
             return open;
         }
-        Connectivity.connect(graph, open, keepRegions(graph, open));
+        new OpenCells(graph, open).connect(keepRegions(graph, open));
         return open;
     }
 
@@ -147,9 +147,10 @@ public final class CaveGenerator implements Generator {
     private int keepRegions(CellGraph graph, BitSet open) {
         List<BitSet> regions = new ArrayList<>();
         BitSet seen = new BitSet(graph.size());
+        OpenCells openCells = new OpenCells(graph, open);
         for (int c = open.nextSetBit(0); c >= 0; c = open.nextSetBit(c + 1)) {
             if (!seen.get(c)) {
-                BitSet region = Connectivity.reachable(graph, open, c);
+                BitSet region = openCells.reachable(c);
                 seen.or(region);
                 regions.add(region);
             }

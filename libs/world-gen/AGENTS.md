@@ -1,6 +1,6 @@
 # AGENTS.md: libs/world-gen
 
-Generated area layouts. `WorldGen.make` lays a `Tessellation` over a box, trims it
+Generated area layouts. `WorldGen` lays a `Tessellation` over a box, trims it
 to an `Outline`, and has a `Generator` choose the open cells, stairs and spawns.
 Contract: `docs/areas.md` ("Shapes", "Walls", "Cells").
 

@@ -12,9 +12,9 @@ import com.pessimisticit.scarcity.world.model.Creature;
 import com.pessimisticit.scarcity.world.model.Draws;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Faction;
+import com.pessimisticit.scarcity.world.model.Factions;
 import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.Owner;
-import com.pessimisticit.scarcity.world.model.Factions;
 import com.pessimisticit.scarcity.world.model.Player;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Prototypes;
@@ -41,8 +41,8 @@ class ArenaGameTest {
     }
 
     private static ArenaGame.Arena make(long seed) {
-        return ArenaGame.make(options("{\"dens\":[{\"prototype\":\"goblin\",\"count\":2},"
-                + "{\"prototype\":\"wild-dog\",\"count\":1}]}"), OWNER, Characters.standard(), new SplittableRandom(seed),
+        return new ArenaGame(Characters.standard()).make(options("{\"dens\":[{\"prototype\":\"goblin\",\"count\":2},"
+                + "{\"prototype\":\"wild-dog\",\"count\":1}]}"), OWNER, new SplittableRandom(seed),
                 "abc123");
     }
 
@@ -80,11 +80,11 @@ class ArenaGameTest {
     void theDensStandApartInTheRoom() {
         ArenaGame.Options eight = options("{\"dens\":[{\"prototype\":\"goblin\",\"count\":4},"
                 + "{\"prototype\":\"wild-dog\",\"count\":4}]}");
-        double reach = ArenaGame.denReach(ArenaGame.creatures(eight).cellSide());
+        double reach = ArenaGame.denReach(eight.creatures().cellSide());
         for (long seed = 0; seed < 200; seed++) {
             SplittableRandom rng = new SplittableRandom(seed);
             List<Position> spots = Stream.concat(Stream.of(ArenaGame.MIDDLE),
-                    ArenaGame.dens(eight, reach, new Chance(rng), rng).stream().map(Entity::position)).toList();
+                    eight.placeDens(reach, new Chance(rng), rng).stream().map(Entity::position)).toList();
             for (int i = 0; i < spots.size(); i++) {
                 Position spot = spots.get(i);
                 Position middle = ArenaGame.MIDDLE;
@@ -112,18 +112,18 @@ class ArenaGameTest {
     void theBiggestDenPrototypeSetsTheCellsAndEveryMobFitsOne() {
         ArenaGame.Options options = options("{\"dens\":[{\"prototype\":\"goblin\",\"count\":1},"
                 + "{\"prototype\":\"ancient-dragon\",\"count\":1}]}");
-        double cellSide = ArenaGame.creatures(options).cellSide();
+        double cellSide = options.creatures().cellSide();
         double dragon = Prototypes.get("ancient-dragon").radius();
         assertThat(cellSide).isEqualTo(WorldGen.cellSize(dragon * (1 + 3 * Draws.VARIATION)));
         assertThat(2 * dragon * (1 + 3 * Draws.VARIATION)).isLessThanOrEqualTo(cellSide * WorldGen.FILL + 1e-12);
-        ArenaGame.Arena arena = ArenaGame.make(options, OWNER, Characters.standard(), new SplittableRandom(1), "abc123");
+        ArenaGame.Arena arena = new ArenaGame(Characters.standard()).make(options, OWNER, new SplittableRandom(1), "abc123");
         assertThat(((Map<?, ?>) arena.generation().get("room")).get("cellSide")).isEqualTo(cellSide);
         assertThat(ArenaGame.denReach(cellSide)).isPositive();
     }
 
     @Test
     void anArenaOfSmallCreaturesKeepsTheDefaultCellSide() {
-        assertThat(ArenaGame.creatures(options("{\"dens\":[{\"prototype\":\"goblin\",\"count\":1}]}")).cellSide())
+        assertThat(options("{\"dens\":[{\"prototype\":\"goblin\",\"count\":1}]}").creatures().cellSide())
                 .isEqualTo(CreatureSet.DEFAULT_CELL_SIDE);
     }
 
@@ -137,15 +137,15 @@ class ArenaGameTest {
         assertThat(arena.walls()).hasSize(wallCells.size()).allMatch(wall -> "bedrock wall".equals(wall.name()));
         Position middle = ArenaGame.MIDDLE;
         assertThat(wallCells).allMatch(cell -> Math.hypot(cell.position().x() - middle.x(), cell.position().y() - middle.y())
-                > ArenaGame.INRADIUS - 2 * ArenaGame.creatures(options("{\"dens\":[{\"prototype\":\"goblin\",\"count\":2},"
-                + "{\"prototype\":\"wild-dog\",\"count\":1}]}")).cellSide());
+                > ArenaGame.INRADIUS - 2 * options("{\"dens\":[{\"prototype\":\"goblin\",\"count\":2},"
+                + "{\"prototype\":\"wild-dog\",\"count\":1}]}").creatures().cellSide());
     }
 
     @Test
     void everyDenAndThePlayerStandOnFloorClearOfTheWalls() {
         for (long seed = 0; seed < 5; seed++) {
-            ArenaGame.Arena arena = ArenaGame.make(options("{\"dens\":[{\"prototype\":\"goblin\",\"count\":4},"
-                    + "{\"prototype\":\"wild-dog\",\"count\":4}]}"), OWNER, Characters.standard(),
+            ArenaGame.Arena arena = new ArenaGame(Characters.standard()).make(options("{\"dens\":[{\"prototype\":\"goblin\",\"count\":4},"
+                    + "{\"prototype\":\"wild-dog\",\"count\":4}]}"), OWNER,
                     new SplittableRandom(seed), "abc123");
             List<Cell> wallCells = arena.cells().stream().filter(cell -> cell.kind() == Cell.Kind.WALL).toList();
             for (Entity e : Stream.concat(Stream.<Entity>of(arena.character().player()), arena.dens().stream()).toList()) {

@@ -83,7 +83,11 @@ public final class ArenaGame {
     public static final int DEN_CAP = 3;
     public static final Spawn.Interval DEN_INTERVAL = new Spawn.Interval(15.0, 5.0, 5.0, 40.0);
 
-    private ArenaGame() {
+    private final Characters characters;
+
+    /** Arenas whose players are made by {@code characters}. */
+    public ArenaGame(Characters characters) {
+        this.characters = characters;
     }
 
     /** {@code count} dens of {@code prototype}, one of {@link #MOBS}. */
@@ -125,6 +129,39 @@ public final class ArenaGame {
                 }
             }
         }
+
+        /** The arena's creature set: the prototypes of the dens (a human player is smaller than the least cell allows). */
+        public CreatureSet creatures() {
+            return CreatureSet.of(dens.stream().map(DenCount::prototype).toList());
+        }
+
+        /**
+         * The dens, each at a spot within {@code reach} of the middle drawn from {@code chance}
+         * ({@link ArenaGame#spot}) apart from the middle's and the others', with an id from {@code rng}.
+         */
+        List<Entity> placeDens(double reach, Chance chance, RandomGenerator rng) {
+            List<Entity> placed = new ArrayList<>();
+            List<Position> taken = new ArrayList<>(List.of(MIDDLE));
+            for (DenCount count : dens) {
+                for (int i = 0; i < count.count(); i++) {
+                    Position spot = spot(chance, placed.size(), reach, taken);
+                    taken.add(spot);
+                    placed.add(den(count.prototype(), spot).withId(ResourceKind.ENTITY.newId(rng)));
+                }
+            }
+            return placed;
+        }
+
+        /** Each chosen faction hostile to every other chosen one, in the dens' order; never to {@code player}. */
+        Map<String, Faction> factions() {
+            Set<String> chosen = new LinkedHashSet<>();
+            dens.forEach(den -> chosen.add(Prototypes.get(den.prototype()).faction()));
+            Map<String, Faction> factions = new LinkedHashMap<>();
+            for (String faction : chosen) {
+                factions.put(faction, new Faction(chosen.stream().filter(other -> !other.equals(faction)).toList()));
+            }
+            return factions;
+        }
     }
 
     /**
@@ -140,11 +177,6 @@ public final class ArenaGame {
         }
     }
 
-    /** The arena's creature set: the prototypes of the {@code options}' dens (a human player is smaller than the least cell allows). */
-    public static CreatureSet creatures(Options options) {
-        return CreatureSet.of(options.dens().stream().map(DenCount::prototype).toList());
-    }
-
     /**
      * How far a den's centre may be from the middle: the outline's inradius less two cells of side
      * {@code cellSide} (the ring of wall cells inside it, and any part of one) and {@link #DEN_MARGIN}.
@@ -154,7 +186,7 @@ public final class ArenaGame {
     }
 
     /**
-     * An arena with {@code options}, made by {@code owner}, who plays a character of {@code characters}, named as
+     * An arena with {@code options}, made by {@code owner}, who plays a character, named as
      * they chose, else for their username. {@code rng} draws the room's cells (the hexagons' origin, and the cells' ids), the dens' spots
      * (every spot tried), the player's id and then the character ({@link Characters#make}), the game's seed
      * ({@code build} the server's git sha), the other ids, and last the rack's ({@link ArenaRack#make}).
@@ -162,17 +194,17 @@ public final class ArenaGame {
      * @throws IllegalStateException if a den finds no spot in {@link #DEN_ATTEMPTS}
      * @throws IllegalArgumentException if the options' character names a race, class or background there isn't
      */
-    public static Arena make(Options options, Owner owner, Characters characters, RandomGenerator rng, String build) {
+    public Arena make(Options options, Owner owner, RandomGenerator rng, String build) {
         Controller user = new Controller.User(owner.sub());
         CharacterChoice choice = options.character() == null ? characters.defaultChoice() : options.character();
-        CreatureSet creatures = creatures(options);
+        CreatureSet creatures = options.creatures();
         ArenaRoom room = ArenaRoom.make(creatures, rng);
         Chance chance = new Chance(rng);
-        List<Entity> dens = dens(options, denReach(creatures.cellSide()), chance, rng);
+        List<Entity> dens = options.placeDens(denReach(creatures.cellSide()), chance, rng);
         String playerId = ResourceKind.ENTITY.newId(rng);
         Characters.Character character = characters.make(choice, choice.nameOr(owner.username()), rng)
                 .placed(playerId, MIDDLE, user);
-        Game game = new Game("Arena", GameSeed.draw(rng, build)).withFactions(factions(options)).withOwner(owner);
+        Game game = new Game("Arena", GameSeed.draw(rng, build)).withFactions(options.factions()).withOwner(owner);
         Area area = new Area("Arena", 0.0, 0, new Turn(playerId, user, 0.0), List.of())
                 .withPassage(creatures.radius());
         List<Entity> walls = room.walls().stream().map(wall -> wall.<Entity>withId(ResourceKind.ENTITY.newId(rng)))
@@ -180,34 +212,6 @@ public final class ArenaGame {
         return new Arena(game.withId(ResourceKind.GAME.newId(rng)),
                 area.withId(ResourceKind.AREA.newId(rng)), character, dens, walls, room.cells(),
                 ArenaRack.make(rng), generation(options, choice, creatures));
-    }
-
-    /**
-     * The dens of {@code options}, each at a spot within {@code reach} of the middle drawn from {@code chance}
-     * ({@link #spot}) apart from the middle's and the others', with an id from {@code rng}.
-     */
-    static List<Entity> dens(Options options, double reach, Chance chance, RandomGenerator rng) {
-        List<Entity> dens = new ArrayList<>();
-        List<Position> taken = new ArrayList<>(List.of(MIDDLE));
-        for (DenCount count : options.dens()) {
-            for (int i = 0; i < count.count(); i++) {
-                Position spot = spot(chance, dens.size(), reach, taken);
-                taken.add(spot);
-                dens.add(den(count.prototype(), spot).withId(ResourceKind.ENTITY.newId(rng)));
-            }
-        }
-        return dens;
-    }
-
-    /** Each chosen faction hostile to every other chosen one, in the options' order; never to {@code player}. */
-    static Map<String, Faction> factions(Options options) {
-        Set<String> chosen = new LinkedHashSet<>();
-        options.dens().forEach(den -> chosen.add(Prototypes.get(den.prototype()).faction()));
-        Map<String, Faction> factions = new LinkedHashMap<>();
-        for (String faction : chosen) {
-            factions.put(faction, new Faction(chosen.stream().filter(other -> !other.equals(faction)).toList()));
-        }
-        return factions;
     }
 
     private static Entity den(String prototype, Position spot) {

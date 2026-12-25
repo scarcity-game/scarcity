@@ -5,22 +5,23 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.util.SplittableRandom;
 import org.junit.jupiter.api.Test;
 
-/** {@link WorldGen#penrose}: an aperiodic Penrose rhomb tiling with caves in it, held to what every cave level is. */
+/** {@link Tessellation.Penrose}: an aperiodic Penrose rhomb tiling with caves in it, held to what every cave level is. */
 class WorldGenPenroseTest extends CaveLevelContract {
 
     @Override
     CellGraph graph(Chance chance) {
-        return new PenroseGraph(W, H, WorldGen.PenroseSettings.DEFAULT.edge() * WorldGen.cellSize(DIVER), chance);
+        return new PenroseGraph(W, H, Tessellation.Penrose.DEFAULT.edge() * WorldGen.cellSize(DIVER), chance);
     }
 
     @Override
     Generator generator() {
-        return new CaveGenerator(WorldGen.PenroseSettings.DEFAULT.caves());
+        return new CaveGenerator(CaveGenerator.Settings.DEFAULT);
     }
 
     @Override
     Layout layout(long seed) {
-        return WorldGen.penrose(W, H, DIVER, WorldGen.PenroseSettings.DEFAULT, new SplittableRandom(seed));
+        return new WorldGen(Tessellation.Penrose.DEFAULT, generator()).make(Frames.box(W, H, DIVER), DIVER,
+                new SplittableRandom(seed));
     }
 
     @Test

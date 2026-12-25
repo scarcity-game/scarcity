@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.data.Offset.offset;
 
 import com.pessimisticit.scarcity.world.gen.Chance;
-import com.pessimisticit.scarcity.world.gen.MaterialDraws;
 import com.pessimisticit.scarcity.world.gen.WorldGen;
 import com.pessimisticit.scarcity.world.model.Draws;
 import com.pessimisticit.scarcity.world.model.rules.SpawnTable;
@@ -53,7 +52,7 @@ class LevelShapeTest {
     private static SplittableRandom afterStrategyAndMaterial(long seed) {
         SplittableRandom rng = new SplittableRandom(seed);
         Draws.categorical(rng, Levels.STRATEGY_WEIGHTS);
-        MaterialDraws.wall(new Chance(rng));
+        new Chance(rng).wallMaterial();
         return rng;
     }
 

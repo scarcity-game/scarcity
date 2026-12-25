@@ -25,7 +25,7 @@ final class Placement {
         this.graph = graph;
         this.open = open;
         this.region = region;
-        this.clearance = Clearance.of(graph, open);
+        this.clearance = new OpenCells(graph, open).clearance();
         this.clear = region.stream().filter(cell -> clearance[cell] > CaveGenerator.STAIRS_CLEAR).boxed().toList();
     }
 
@@ -37,7 +37,7 @@ final class Placement {
     /** The plan, the up stairs drawn from the clear cells; {@link #fits} must hold. */
     Plan place(Chance chance) {
         int up = clear.get(chance.index(clear.size()));
-        int[] steps = WorldGen.steps(graph, open, up);
+        int[] steps = new OpenCells(graph, open).steps(up);
         int down = clear.stream().reduce(up, (best, cell) -> steps[cell] > steps[best] ? cell : best);
         return new Plan(open, up, down, spawns(open, up, down));
     }

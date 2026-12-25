@@ -9,8 +9,11 @@ import static com.pessimisticit.scarcity.pathfinding.PathfinderTest.room;
 import static com.pessimisticit.scarcity.pathfinding.PathfinderTest.wall;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.pessimisticit.scarcity.world.gen.CaveGenerator;
 import com.pessimisticit.scarcity.world.gen.Layout;
+import com.pessimisticit.scarcity.world.gen.Outline;
 import com.pessimisticit.scarcity.world.gen.RoomsAndCorridors;
+import com.pessimisticit.scarcity.world.gen.Tessellation;
 import com.pessimisticit.scarcity.world.gen.WorldGen;
 import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.Cell;
@@ -52,11 +55,15 @@ class CellPathTest {
     }
 
     static Layout voronoi(double width, double height, long seed) {
-        return WorldGen.voronoi(width, height, RADIUS, WorldGen.VoronoiSettings.DEFAULT, new SplittableRandom(seed));
+        return new WorldGen(Tessellation.Voronoi.DEFAULT, new CaveGenerator(CaveGenerator.Settings.DEFAULT)).make(
+                new WorldGen.Frame(width, height, WorldGen.cellSize(RADIUS), new Outline.Box()), RADIUS,
+                new SplittableRandom(seed));
     }
 
     static Layout squares(long seed) {
-        return WorldGen.squares(24.0, 18.0, RADIUS, RoomsAndCorridors.Settings.DEFAULT, new SplittableRandom(seed));
+        return new WorldGen(new Tessellation.Squares(), new RoomsAndCorridors(RoomsAndCorridors.Settings.DEFAULT)).make(
+                new WorldGen.Frame(24.0, 18.0, WorldGen.cellSize(RADIUS), new Outline.Box()), RADIUS,
+                new SplittableRandom(seed));
     }
 
     static LongStream seeds() {

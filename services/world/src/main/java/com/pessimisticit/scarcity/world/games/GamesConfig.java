@@ -35,11 +35,16 @@ public class GamesConfig {
         return SpawnTable.of(SpawnTable.DUNGEON);
     }
 
+    /** What the seeded dive game is made from. */
     @Bean
-    Seeder seeder(ResourceStore store, TransactionTemplate tx, RandomGenerator rng, LevelLog levelLog,
-            WorldBuildProperties worldBuildProperties, LevelProperties levelProperties, SpawnTable spawnTable) {
-        return new Seeder(store, tx, rng, levelLog::start, worldBuildProperties.sha(), levelProperties.ranges(),
-                spawnTable);
+    Seeder.Recipe seedRecipe(RandomGenerator rng, WorldBuildProperties worldBuildProperties,
+            LevelProperties levelProperties, SpawnTable spawnTable) {
+        return new Seeder.Recipe(rng, worldBuildProperties.sha(), levelProperties.ranges(), spawnTable);
+    }
+
+    @Bean
+    Seeder seeder(ResourceStore store, TransactionTemplate tx, Seeder.Recipe recipe, LevelLog levelLog) {
+        return new Seeder(store, tx, recipe, levelLog::start);
     }
 
     /**
