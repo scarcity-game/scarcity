@@ -4,6 +4,7 @@ import com.pessimisticit.scarcity.world.model.ActionSpec;
 import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.Draw;
 import com.pessimisticit.scarcity.world.model.Entity;
+import com.pessimisticit.scarcity.world.model.Heard;
 import com.pessimisticit.scarcity.world.model.Item;
 import java.util.function.UnaryOperator;
 import java.util.random.RandomGenerator;
@@ -69,6 +70,12 @@ public interface EffectContext extends AreaView {
 
     /** Starts an action on an entity (cause: this effect), under the catalogue's start rules. */
     void startAction(String id, ActionSpec action);
+
+    /**
+     * Tells the mob {@code id} of a noise it heard, for its memory (docs/actions.md, "Memory"). That is not acting upon
+     * it: nothing is interrupted, written or logged.
+     */
+    void heard(String id, Heard heard);
 
     /** Triggers another effect (cause: this effect). */
     void trigger(EffectCall<?> call);

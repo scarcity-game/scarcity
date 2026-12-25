@@ -1,6 +1,7 @@
 package com.pessimisticit.scarcity.world.db;
 
 import com.pessimisticit.scarcity.world.model.Cell;
+import com.pessimisticit.scarcity.world.model.Heard;
 import com.pessimisticit.scarcity.world.model.Memory;
 import com.pessimisticit.scarcity.world.model.Mind;
 import com.pessimisticit.scarcity.world.model.TurnRequest;
@@ -63,6 +64,11 @@ public final class AreaMemories {
         mindBefore.put(mob, Optional.ofNullable(request.memory().mind()));
         request.cells().stream().map(Cell::id).filter(seen(mob)::add)
                 .forEach(cellId -> newlySeen.computeIfAbsent(mob, _ -> new TreeSet<>()).add(cellId));
+    }
+
+    /** {@code mob} heard {@code heard}, whether or not it has a turn in this advance. */
+    public void hear(String mob, Heard heard) {
+        put(mob, of(mob).hearing(heard));
     }
 
     private Set<String> seen(String mob) {

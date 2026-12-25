@@ -6,6 +6,7 @@ import com.pessimisticit.scarcity.world.engine.AreaSnapshot;
 import com.pessimisticit.scarcity.world.engine.Decider;
 import com.pessimisticit.scarcity.world.engine.Intent;
 import com.pessimisticit.scarcity.world.model.Controller;
+import com.pessimisticit.scarcity.world.model.Heard;
 import com.pessimisticit.scarcity.world.model.Mind;
 import com.pessimisticit.scarcity.world.model.Turn;
 import com.pessimisticit.scarcity.world.model.TurnAnswer;
@@ -74,17 +75,34 @@ public class IntelligenceDecider {
             return Decider.NONE;
         }
         Instant deadline = clock.instant().plus(intelligenceProperties.advanceBudget());
-        return new Decider() {
-            @Override
-            public boolean decides(Controller controller) {
-                return controller instanceof Controller.Service service && intelligenceProperties.registered(service.principal());
-            }
+        return new InAdvance(deadline, areaMemories);
+    }
 
-            @Override
-            public Optional<Decision> decide(AreaView areaView, Turn turn) {
-                return IntelligenceDecider.this.decide(areaView, turn, deadline, areaMemories);
-            }
-        };
+    /** The decider of one advance, which may run until {@code deadline}. */
+    private final class InAdvance implements Decider {
+
+        private final Instant deadline;
+        private final AreaMemories areaMemories;
+
+        InAdvance(Instant deadline, AreaMemories areaMemories) {
+            this.deadline = deadline;
+            this.areaMemories = areaMemories;
+        }
+
+        @Override
+        public boolean decides(Controller controller) {
+            return controller instanceof Controller.Service service && intelligenceProperties.registered(service.principal());
+        }
+
+        @Override
+        public Optional<Decision> decide(AreaView areaView, Turn turn) {
+            return IntelligenceDecider.this.decide(areaView, turn, deadline, areaMemories);
+        }
+
+        @Override
+        public void heard(String id, Heard heard) {
+            areaMemories.hear(id, heard);
+        }
     }
 
     /** One turn, in a {@code world.intelligence.turn} span (#592). */

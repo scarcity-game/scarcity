@@ -10,11 +10,14 @@ for, the way there, following, searching and roaming are
 
 - Each species says who plays it (`Species.intelligence()`, `libs/codex`). Until
   grazer has its own service (#1512), world sends its species' turns here too.
-- It keeps no state between turns and calls nobody, so any replica answers any turn.
-- **Exactly one choice is feasible each turn.** In order: strike the quarry in reach;
+- It calls nobody and keeps nothing between turns but the mind it answers with
+  (`docs/actions.md`, "Memory"), so any replica answers any turn. The mind has only
+  when it last saw a foe (`alarmed`); its `mode` is always `hunt`.
+- **Exactly one choice is feasible each turn.** In order: yell at a new foe; strike the quarry in reach;
   chase it; with none in sight, follow one that left by stairs; go to where it last
-  saw a foe; roam; else wait. A weight in `controller.weights` only switches a choice
-  off (0). A new choice must keep them from overlapping.
+  saw a foe; go toward a noise; roam; else wait. A weight in `controller.weights` only
+  switches a choice off (0). A new choice must keep them from overlapping, so it goes
+  in a `CalmChoice`, which also answers with the mind.
 - Every way of stepping is one `StepChoice`, because weights are by action name.
 - It waits when there is no way to the quarry: something may be in the way, and
   waiting gives it its turn to move.

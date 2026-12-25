@@ -8,6 +8,7 @@ import com.pessimisticit.scarcity.world.model.Compass;
 import com.pessimisticit.scarcity.world.model.Controller;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.EntityTemplate;
+import com.pessimisticit.scarcity.world.model.Heard;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.WorldJson;
 import java.util.HashMap;
@@ -100,6 +101,19 @@ class NoiseTest {
         assertThat(heard(ctx(two), new Noise.Params(Noise.Kind.STEP, 4.0, MIDDLE, null, MAKER))).isEmpty();
         Entity mob = user.withController(new Controller.Service("brawler"));
         assertThat(heard(ctx(Map.of(LISTENER, mob)), at(MIDDLE, 100.0))).isEmpty();
+    }
+
+    @Test
+    void aMobAServicePlaysIsToldWhatAPlayerWouldLearnAndNothingIsTriggered() {
+        Entity mob = listener(new Position(6.0, 4.0)).withController(new Controller.Service("brawler"));
+        FakeContext ctx = ctx(Map.of(LISTENER, mob, MAKER, mob.withPosition(MIDDLE), TestArea.ORBITER, TestArea.orbiter()));
+        assertThat(heard(ctx, new Noise.Params(Noise.Kind.YELL, 100.0, MIDDLE, null, MAKER))).isEmpty();
+        assertThat(ctx.heard).as("not the maker, nor an npc")
+                .isEqualTo(Map.of(LISTENER, new Heard(Noise.Kind.YELL, 6.25, Compass.WEST, ctx.time())));
+
+        FakeContext faint = ctx(Map.of(LISTENER, mob));
+        heard(faint, at(MIDDLE, 4.0));
+        assertThat(faint.heard).as("out of earshot").isEmpty();
     }
 
     @Test

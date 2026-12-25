@@ -8,14 +8,12 @@ import com.pessimisticit.scarcity.hunting.Trail;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.rules.Wait;
 import java.util.Optional;
-import org.springframework.stereotype.Component;
 
 /**
  * {@code wait}, feasible when there is nobody to fight in range or to follow ({@link Trail}) and nowhere to roam to
  * ({@link Roaming}), or the quarry is out of reach with
  * no way to it ({@link Quarry#step}): something is in the way, and waiting gives it its turn to move.
  */
-@Component
 public final class WaitChoice implements Choice {
 
     private final Quarry quarry;

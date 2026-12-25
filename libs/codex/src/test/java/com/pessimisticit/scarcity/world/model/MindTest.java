@@ -31,6 +31,14 @@ class MindTest {
     }
 
     @Test
+    void whenItWasLastAlarmedStaysWithItAndOneWithoutStillReads() {
+        Mind alarmed = FLEEING.alarmedAt(8.0);
+        assertThat(alarmed.in(Mode.HUNT, 9.0).toward(new Position(1.0, 1.0)).alarmed()).isEqualTo(8.0);
+        assertThat(WorldJson.fromJson(WorldJson.toJson(alarmed), Mind.class)).isEqualTo(alarmed);
+        assertThat(WorldJson.fromJson("{\"mode\":\"hunt\",\"since\":1.0,\"nerve\":0.3}", Mind.class).alarmed()).isNull();
+    }
+
+    @Test
     void anUnknownModeIsRefusedAndAnUnknownFieldIgnored() {
         assertThatThrownBy(() -> WorldJson.fromJson("{\"mode\":\"sulk\",\"since\":1.0}", Mind.class))
                 .hasMessageContaining("mode");

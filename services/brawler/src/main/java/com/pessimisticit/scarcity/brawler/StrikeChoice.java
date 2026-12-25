@@ -5,10 +5,8 @@ import com.pessimisticit.scarcity.controller.Choice;
 import com.pessimisticit.scarcity.hunting.Quarry;
 import com.pessimisticit.scarcity.world.model.Entity;
 import java.util.Optional;
-import org.springframework.stereotype.Component;
 
 /** {@code strike} the quarry ({@link Quarry#target}), feasible when it is in reach. */
-@Component
 public final class StrikeChoice implements Choice {
 
     private final Quarry quarry;

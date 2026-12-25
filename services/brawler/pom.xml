@@ -66,6 +66,14 @@
       <artifactId>spring-boot-micrometer-tracing-test</artifactId>
       <scope>test</scope>
     </dependency>
+    <!-- world-model's rule test helpers: FakeContext, ScriptedRandom. -->
+    <dependency>
+      <groupId>com.pessimistic-it.scarcity</groupId>
+      <artifactId>world-model</artifactId>
+      <version>${project.version}</version>
+      <type>test-jar</type>
+      <scope>test</scope>
+    </dependency>
     <!-- TestJwks: auth's keys and tokens. -->
     <dependency>
       <groupId>com.pessimistic-it.scarcity</groupId>

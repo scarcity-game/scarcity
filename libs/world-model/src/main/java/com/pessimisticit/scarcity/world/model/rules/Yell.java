@@ -1,7 +1,9 @@
 package com.pessimisticit.scarcity.world.model.rules;
 
+import com.pessimisticit.scarcity.world.model.ActionSpec;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Timing;
+import com.pessimisticit.scarcity.world.model.WorldJson;
 import java.util.List;
 
 /**
@@ -22,6 +24,11 @@ public final class Yell implements Action<Yell.Params> {
 
     public Yell(Effect<Noise.Params> noise) {
         this.noise = noise;
+    }
+
+    /** The spec of a yell, which needs no collaborators. */
+    public static ActionSpec specFor() {
+        return new ActionSpec(NAME, WorldJson.toObject(new Params()));
     }
 
     /** It has no params. */
