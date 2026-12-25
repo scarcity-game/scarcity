@@ -28,6 +28,7 @@ clients never make a value up.
 | `regeneration` | optional, > 0: the share of `maxHp` it regains each game second; absent: `Progression.REGENERATION` |
 | `regenerationWhenStruck` | optional, 0 to 1: the share of its regeneration a blow can't hold back; absent: `Progression.REGENERATION_WHEN_STRUCK` |
 | `healing` | on a hurt creature, `{at, suppression}` ("Regeneration"); absent when whole |
+| `timedEffects` | what works on it for a while ("Timed effects"); absent when nothing does. One that has ended may still be listed |
 | `kills` | how many its own actions killed; absent: none |
 | `speed` | m/s, on things that move. **1 m/s is the usual speed** of something that walks |
 | `stepReach` | metres one `step` may go: `speed` × 5 s. **Derived** |
@@ -76,6 +77,39 @@ state. Each game second it regains
   interrupted, and by a rule before it changes `hp` or what `hp` comes back by
   (`damage`, `level-up`, `raise-skill`). A new rule of that kind must do the
   same. So during a long action the stored `hp` is the one at its start.
+
+## Timed effects
+Something may work on a creature for a while, such as a potion it drank:
+
+```json
+"timedEffects": [{"name": "haste", "until": 1082.0, "changes": {"speed": 1.5, "attack-speed": 1.5}}]
+```
+
+- **It works while the game time is before `until`, and not from then on.** Nothing
+  ticks and nothing has to remove it. Whoever reads `timedEffects` compares `until`
+  with the area's `time`.
+- **The entity's own keys (`speed`, `vision`, …) never change.** `changes` says what an
+  effect does to a number whenever a rule uses it (`Capacity`):
+
+| changes | what the amount does |
+|---|---|
+| `regeneration` | multiplies the hp it regains |
+| `evasion`, `accuracy`, `damage` | multiplies each, for blows and throws (`damage` before the target's armour) |
+| `speed` | multiplies how fast it walks. `stepReach` stays the same: a step is quicker, not longer |
+| `attack-speed` | divides the time a strike, a bash and a throw take |
+| `protection` | is added to its armour against every damage type |
+| `step-noise` | multiplies how loud its steps are |
+| `hearing` | multiplies how faint a noise it hears |
+| `vision` | multiplies how far it sees |
+
+- **A rule reads such a number through `Entity.changed`, at the time it uses it.**
+  Different effects on one number both work.
+- **A creature has one effect of a name.** The same again makes it last that much
+  longer, never stronger.
+- An effect that ends in the middle of something counts up to then: hp regained and the
+  way walked are exact. A `strike`, `bash` or `throw` has its duration from its start.
+- It goes with its creature by the stairs. If the clock of the area it arrives in is
+  another, `until` is moved so that the time left stays the same.
 
 ## Characters
 A user's **character** is a `player` made from three choices, each a class in

@@ -1,5 +1,6 @@
 package com.pessimisticit.scarcity.world.model.rules;
 
+import com.pessimisticit.scarcity.world.model.Capacity;
 import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Position;
@@ -20,14 +21,15 @@ public final class LookRound {
 
     /**
      * @param range how far, in metres, it is told of anything; it sees no farther than its own {@code vision}
+     * @param time the game time it looks at
      * @param entities the area's entities, walls included
      * @param cells the area's cells
      */
-    public LookRound(Entity viewer, double range, Collection<Entity> entities, Collection<Cell> cells) {
+    public LookRound(Entity viewer, double range, double time, Collection<Entity> entities, Collection<Cell> cells) {
         this.range = range;
         Position at = viewer.position();
         this.inRange = cells.stream().filter(cell -> cell.distanceTo(at) <= range).toList();
-        double distance = viewer.vision() == null ? range : Math.min(range, viewer.vision());
+        double distance = viewer.vision() == null ? range : Math.min(range, viewer.changed(Capacity.VISION, viewer.vision(), time));
         this.sight = new Sight(viewer, distance, opaque(inRange, entities));
     }
 

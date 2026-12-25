@@ -31,4 +31,9 @@ public record Departure(Entity entity, List<Item> items, String fromStairs, Stri
         Ids.require("entity", toStairs);
         Ids.require("area", toArea);
     }
+
+    /** The entity as it arrives at {@code arrival}, on the clock of the area it goes to ({@link Entity#onClock}). */
+    public Entity arriving(double arrival) {
+        return entity.onClock(time, arrival);
+    }
 }

@@ -2,6 +2,7 @@ package com.pessimisticit.scarcity.combat;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.pessimisticit.scarcity.world.model.ArmourStats;
+import com.pessimisticit.scarcity.world.model.Capacity;
 import com.pessimisticit.scarcity.world.model.Creature;
 import com.pessimisticit.scarcity.world.model.DamageType;
 import com.pessimisticit.scarcity.world.model.DamageTypes;
@@ -69,7 +70,7 @@ public record Defence(Breakdown evasion, @JsonInclude(JsonInclude.Include.NON_NU
         if (entity.attributes() != null && factors.worn().kilograms() > 0.0) {
             evasion = evasion.with(Operation.DIVIDE, "encumbrance", factors.encumbrance());
         }
-        return evasion.totalling(factors.evasion().value());
+        return factors.affected(evasion, Operation.MULTIPLY, Capacity.EVASION).totalling(factors.evasion().value());
     }
 
     private static Breakdown size(Entity entity) {
@@ -80,7 +81,8 @@ public record Defence(Breakdown evasion, @JsonInclude(JsonInclude.Include.NON_NU
     }
 
     private static Mitigation mitigation(Factors factors, DamageType type) {
-        Protection protection = factors.entity() instanceof Creature creature ? creature.protection() : Protection.NONE;
+        Protection protection = factors.entity() instanceof Creature creature ? creature.protectionAt(factors.time())
+                : Protection.NONE;
         Breakdown armour = armour(factors, type).totalling(protection.of(type));
         Breakdown divisor = Breakdown.of(Breakdown.ONE, 1.0)
                 .with(Operation.ADD, "armour", armour.softened(Damage.ARMOUR_K))
@@ -91,7 +93,7 @@ public record Defence(Breakdown evasion, @JsonInclude(JsonInclude.Include.NON_NU
         return new Mitigation(type.key(), armour, STATED_BLOW, stopped);
     }
 
-    /** Its hide, scales or chitin, and what each piece it wears adds. */
+    /** Its hide, scales or chitin, what each piece it wears adds, and what works on it for a while. */
     private static Breakdown armour(Factors factors, DamageType type) {
         Protection natural = factors.entity() instanceof Creature creature ? creature.naturalProtection() : null;
         Breakdown armour = Breakdown.of("natural-armour", natural == null ? 0.0 : natural.of(type));
@@ -103,7 +105,7 @@ public record Defence(Breakdown evasion, @JsonInclude(JsonInclude.Include.NON_NU
                         piece.totalling(item.protection().of(type)));
             }
         }
-        return armour;
+        return factors.affected(armour, Capacity.PROTECTION.operation(), Capacity.PROTECTION);
     }
 
     private static DamageTypes only(DamageType type) {

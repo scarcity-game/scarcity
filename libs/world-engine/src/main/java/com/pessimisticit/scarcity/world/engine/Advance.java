@@ -49,7 +49,6 @@ final class Advance {
     private final Map<String, String> blocked;
     /** When each idle entity became idle: the snapshot's turns, then every action's end. */
     private final Map<String, Double> idleSince;
-    private double now;
     /** Every channel has been moved on to this time (docs/actions.md, "Actions"): the area's time at the start. */
     private double progressedTo;
     private int steps;
@@ -70,8 +69,7 @@ final class Advance {
         this.forecast = new Forecast(areaRun, (id, state) -> resume(id, state.actionInProgress())
                 .motion(actor(id, state)));
         this.areaVersion = areaSnapshot.area().version();
-        this.now = areaSnapshot.area().time();
-        this.progressedTo = now;
+        this.progressedTo = areaRun.time();
         areaSnapshot.area().queue().forEach(turn -> idleSince.put(turn.entity(), turn.since()));
     }
 
@@ -80,16 +78,16 @@ final class Advance {
         BoundAction<?> bound = Admission.check(intent, areaRun, catalogue,
                 before.isEmpty() ? null : before.getFirst().entity());
         begin(intent, bound);
-        Double stopAt = areaRun.needsDecision(now) ? now : null;
+        Double stopAt = areaRun.needsDecision(areaRun.time()) ? areaRun.time() : null;
         return finish(stopAt, Double.POSITIVE_INFINITY);
     }
 
     /** An admitted intent: its entry, then its action started now and all that follows at once. */
     private void begin(Intent intent, BoundAction<?> bound) {
         long seq = ledger.allocate();
-        ledger.add(new IntentEntry(new LogEntry.Head(seq, now, null, seq), intent.entity(), intent.controller(),
+        ledger.add(new IntentEntry(new LogEntry.Head(seq, areaRun.time(), null, seq), intent.entity(), intent.controller(),
                 intent.actionSpec(), intent.reported()));
-        start(intent.entity(), bound, new Work.Origin(now, seq, seq, intent.entity()));
+        start(intent.entity(), bound, new Work.Origin(areaRun.time(), seq, seq, intent.entity()));
         drain();
     }
 
@@ -104,10 +102,10 @@ final class Advance {
      */
     Optional<AdvanceResult> warmUp(double until) {
         double target = until - Arrive.WARM_UP;
-        if (now < target) {
+        if (areaRun.time() < target) {
             long seq = ledger.allocate();
-            ledger.add(new CatchUpEntry(new LogEntry.Head(seq, target, null, seq), now, target));
-            now = target;
+            ledger.add(new CatchUpEntry(new LogEntry.Head(seq, target, null, seq), areaRun.time(), target));
+            areaRun.moveTo(target);
         }
         AdvanceResult result = finish(null, until);
         return result.log().isEmpty() ? Optional.empty() : Optional.of(result);
@@ -121,10 +119,9 @@ final class Advance {
             if (!decideNext()) {
                 break;
             }
-            stopAt = decisionNeeded(until) ? Double.valueOf(now) : null;
+            stopAt = decisionNeeded(until) ? Double.valueOf(areaRun.time()) : null;
         }
-        areaRun.moveTo(now);
-        areaRun.setQueue(queue());
+        areaRun.close(queue());
         return new AdvanceResult(areaRun.area().withVersion(areaVersion + 1), areaVersion + 1, areaRun.writes(),
                 ledger.finish(areaRun::writtenVersion), areaRun.departures(), areaRun.deaths(), blocked);
     }
@@ -132,17 +129,21 @@ final class Advance {
     private void runEvents(Double firstStop, double until) {
         Double stopAt = firstStop;
         for (Forecast.Event e = next(); e != null && e.time() <= until && (stopAt == null || e.time() <= stopAt); e = next()) {
-            now = e.time();
+            areaRun.moveTo(e.time());
             step();
-            if (!progressAll(e.contact() ? null : e.entity())) {
-                if (e.contact()) {
-                    contact(e);
-                } else {
-                    process(e.entity());
-                }
-            }
+            happen(e);
             drain();
-            stopAt = stopAt == null && decisionNeeded(until) ? Double.valueOf(now) : stopAt;
+            stopAt = stopAt == null && decisionNeeded(until) ? Double.valueOf(areaRun.time()) : stopAt;
+        }
+    }
+
+    private void happen(Forecast.Event event) {
+        boolean due = event.kind() == Forecast.Kind.DUE;
+        boolean stopped = progressAll(due ? event.entity() : null);
+        if (due && !stopped) {
+            process(event.entity());
+        } else if (event.kind() == Forecast.Kind.CONTACT && !stopped) {
+            contact(event);
         }
     }
 
@@ -177,7 +178,7 @@ final class Advance {
      * ends at {@code until} anyway.
      */
     private boolean decisionNeeded(double until) {
-        return until == Double.POSITIVE_INFINITY ? areaRun.needsDecision(now) : areaRun.anyIdle();
+        return until == Double.POSITIVE_INFINITY ? areaRun.needsDecision(areaRun.time()) : areaRun.anyIdle();
     }
 
     /**
@@ -190,24 +191,23 @@ final class Advance {
             return Optional.empty();
         }
         long seq = ledger.allocate();
-        ledger.add(new QueueEntry(new LogEntry.Head(seq, now, null, seq)));
-        areaRun.setQueue(queue);
+        ledger.add(new QueueEntry(new LogEntry.Head(seq, areaRun.time(), null, seq)));
+        areaRun.close(queue);
         return Optional.of(new AdvanceResult(areaRun.area().withVersion(areaVersion + 1), areaVersion + 1, areaRun.writes(),
                 ledger.finish(areaRun::writtenVersion), List.of(), List.of(), blocked));
     }
 
     /**
-     * The controlled idle entities, by {@code since} then id (docs/actions.md, "Turns"): the
-     * first is up. One idle since before the snapshot keeps its {@code since}; one with no known
-     * start (created idle) is queued from now. An area with no player, npc or arrival gives no turns.
+     * The controlled idle entities, by {@code since} then id (docs/actions.md, "Turns"): the first is up. One with no
+     * known start (created idle) is queued from now. An area with no player, npc or arrival gives no turns.
      */
     private List<Turn> queue() {
-        if (!areaRun.occupied(now)) {
+        if (!areaRun.occupied(areaRun.time())) {
             return List.of();
         }
         return areaRun.entities().entrySet().stream()
                 .filter(entry -> entry.getValue().controller() != null && entry.getValue().idle())
-                .map(entry -> new Turn(entry.getKey(), entry.getValue().controller(), idleSince.getOrDefault(entry.getKey(), now)))
+                .map(entry -> new Turn(entry.getKey(), entry.getValue().controller(), idleSince.getOrDefault(entry.getKey(), areaRun.time())))
                 .sorted(Comparator.comparingDouble(Turn::since).thenComparing(Turn::entity))
                 .toList();
     }
@@ -238,11 +238,11 @@ final class Advance {
         }
         ids.sort(Comparator.naturalOrder());
         long seq = ledger.allocate();
-        LogEntry.Head head = new LogEntry.Head(seq, now, null, seq);
+        LogEntry.Head head = new LogEntry.Head(seq, areaRun.time(), null, seq);
         ledger.add(new ContactEntry(head, event.id(), forecast.result(event)));
-        Work.Origin cause = new Work.Origin(now, seq, seq, null);
+        Work.Origin cause = new Work.Origin(areaRun.time(), seq, seq, null);
         ids.forEach(id -> interrupt(id, cause, false));
-        ids.stream().filter(id -> areaRun.peek(id).behaviour() != null).forEach(id -> startBehaviour(id, now));
+        ids.stream().filter(id -> areaRun.peek(id).behaviour() != null).forEach(id -> startBehaviour(id, areaRun.time()));
     }
 
     /** An action's end, never for a dormant entity's; now for an idle entity whose behaviour can start; never otherwise. */
@@ -250,7 +250,7 @@ final class Advance {
         if (state.actionInProgress() != null) {
             return state.dormant() ? Double.POSITIVE_INFINITY : state.actionInProgress().end();
         }
-        return state.behaviour() != null && !blocked.containsKey(id) ? now : Double.POSITIVE_INFINITY;
+        return state.behaviour() != null && !blocked.containsKey(id) ? areaRun.time() : Double.POSITIVE_INFINITY;
     }
 
     /**
@@ -260,18 +260,18 @@ final class Advance {
      * ends here, at {@code now}; then true, and the caller picks the next event again.
      */
     private boolean progressAll(String first) {
-        if (now <= progressedTo) {
+        if (areaRun.time() <= progressedTo) {
             return false;
         }
         double from = progressedTo;
-        progressedTo = now;
+        progressedTo = areaRun.time();
         boolean stopped = false;
         for (String id : List.copyOf(areaRun.entities().keySet())) {
             Entity state = areaRun.exists(id) ? areaRun.peek(id) : null;
             ActionInProgress action = state == null ? null : state.actionInProgress();
-            boolean ownEnd = id.equals(first) && action != null && action.end() <= now;
+            boolean ownEnd = id.equals(first) && action != null && action.end() <= areaRun.time();
             if (action != null && action.timing() == Timing.CHANNEL && !ownEnd) {
-                stopped |= progress(id, state, action, now - Math.max(from, action.start()));
+                stopped |= progress(id, state, action, areaRun.time() - Math.max(from, action.start()));
             }
         }
         return stopped;
@@ -281,14 +281,14 @@ final class Advance {
     private boolean progress(String id, Entity state, ActionInProgress action, double dt) {
         BoundAction<?> bound = resume(id, action);
         Progress progress = bound.progress(actor(id, state), dt);
-        ActionInProgress after = progress.stopped() ? action.endingAt(now) : action;
+        ActionInProgress after = progress.stopped() ? action.endingAt(areaRun.time()) : action;
         Entity moved = progress.entity().withAction(after);
         areaRun.put(id, moved);
         long seq = ledger.allocate();
         long root = action.seq() == null ? seq : ledger.rootOf(action.seq());
         ObjectNode result = progress.result() == null ? null : WorldJson.toObject(progress.result());
         ledger.add(new ActionProgressEntry(bound.logTag(id, areaRun).routine(),
-                new LogEntry.Head(seq, now, action.seq(), root), id, after,
+                new LogEntry.Head(seq, areaRun.time(), action.seq(), root), id, after,
                 result, moved));
         if (progress.stopped()) {
             end(id, moved);
@@ -299,7 +299,7 @@ final class Advance {
     private void process(String id) {
         Entity state = areaRun.peek(id);
         if (state.idle()) {
-            startBehaviour(id, now);
+            startBehaviour(id, areaRun.time());
         } else {
             end(id, state);
         }
@@ -339,7 +339,7 @@ final class Advance {
     private BoundAction<?> pick(String id, Entity state) {
         Actor self = actor(id, state);
         try {
-            state.behaviour().options().forEach(option -> catalogue.listed(option, state));
+            state.behaviour().options().forEach(option -> catalogue.listed(option, self));
             return catalogue.start(state.behaviour().next(rng), self);
         } catch (InvalidAction e) {
             blocked.put(id, e.getMessage());
@@ -357,7 +357,7 @@ final class Advance {
         boolean own = origin.cause() < 0;
         long root = own ? seq : origin.root();
         Entity state = areaRun.peek(id);
-        ActionInProgress action = bound.inProgress(state, origin.time(), seq);
+        ActionInProgress action = bound.inProgress(actor(id, state), origin.time(), seq);
         Entity started = state.withAction(action);
         if (!bound.instant()) {
             idleSince.remove(id);

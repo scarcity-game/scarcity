@@ -89,13 +89,22 @@ public final class Experience implements Effect<Experience.Params> {
             Attributes attributes = entity.attributes();
             double weight = Progression.weight(attributes.level());
             double share = worth * weight / total;
-            double after = Progression.advance(attributes.level(), share);
-            parts.add(new Recipient(id, weight, share, attributes.level(), after));
-            ctx.update(id, current -> current.withAttributes(current.attributes().withLevel(after)));
-            for (int reached = attributes.characterLevel() + 1; reached <= Progression.characterLevel(after); reached++) {
-                ctx.trigger(levelUp.call(new LevelUp.Params(id, reached)));
-            }
+            parts.add(new Recipient(id, weight, share, attributes.level(), gain(id, share, levelUp, ctx)));
         });
         ctx.result(new Result(params.dead(), worth, total, parts));
+    }
+
+    /**
+     * {@code id}, which has attributes, gains {@code share} experience ({@link Progression#advance}), and one
+     * {@code level-up} for each whole level it crosses; its level then.
+     */
+    static double gain(String id, double share, Effect<LevelUp.Params> levelUp, EffectContext ctx) {
+        Attributes before = ctx.peek(id).attributes();
+        double after = Progression.advance(before.level(), share);
+        ctx.update(id, current -> current.withAttributes(current.attributes().withLevel(after)));
+        for (int reached = before.characterLevel() + 1; reached <= Progression.characterLevel(after); reached++) {
+            ctx.trigger(levelUp.call(new LevelUp.Params(id, reached)));
+        }
+        return after;
     }
 }

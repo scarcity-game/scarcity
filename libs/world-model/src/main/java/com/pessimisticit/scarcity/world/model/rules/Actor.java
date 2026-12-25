@@ -1,5 +1,6 @@
 package com.pessimisticit.scarcity.world.model.rules;
 
+import com.pessimisticit.scarcity.world.model.Capacity;
 import com.pessimisticit.scarcity.world.model.Entity;
 import java.util.Objects;
 
@@ -10,5 +11,10 @@ public record Actor(String id, Entity entity, AreaView areaView) {
         Objects.requireNonNull(id, "id");
         Objects.requireNonNull(entity, "state");
         Objects.requireNonNull(areaView, "area");
+    }
+
+    /** How much quicker than usual it strikes, bashes and throws now ({@link Capacity#ATTACK_SPEED}). */
+    public double attackSpeed() {
+        return entity.changed(Capacity.ATTACK_SPEED, 1.0, areaView.time());
     }
 }

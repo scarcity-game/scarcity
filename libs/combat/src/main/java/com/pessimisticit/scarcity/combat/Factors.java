@@ -1,6 +1,7 @@
 package com.pessimisticit.scarcity.combat;
 
 import com.pessimisticit.scarcity.world.model.Attributes;
+import com.pessimisticit.scarcity.world.model.Capacity;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.Progression;
@@ -21,9 +22,10 @@ import java.util.List;
  * @param entity the creature, as it is now
  * @param equipped what it wears and wields, in the order it holds them
  * @param missile the first item it carries that can be thrown; null with none
+ * @param time the game time now
  */
 record Factors(Entity entity, List<Equippable> equipped, Item missile, Arms arms,
-        MeleeAttack.Worn worn, MeleeAttack.Evasion evasion) {
+        MeleeAttack.Worn worn, MeleeAttack.Evasion evasion, double time) {
 
     static final String SKILL = "skill";
     static final String ITEM = "item";
@@ -40,7 +42,17 @@ record Factors(Entity entity, List<Equippable> equipped, Item missile, Arms arms
                 .filter(Equippable::equipped).toList();
         Item missile = items.stream().filter(Item::throwable).findFirst().orElse(null);
         MeleeAttack.Worn worn = MeleeAttack.worn(self.id(), areaView);
-        return new Factors(entity, equipped, missile, new Arms(entity), worn, MeleeAttack.evasion(entity, worn));
+        return new Factors(entity, equipped, missile, new Arms(entity), worn,
+                MeleeAttack.evasion(entity, worn, areaView.time()), areaView.time());
+    }
+
+    /** {@code breakdown} with what works on its {@code capacity} for a while applied by {@code operation}. */
+    Breakdown affected(Breakdown breakdown, Operation operation, Capacity capacity) {
+        return breakdown.affected(operation, entity, capacity, time);
+    }
+
+    double attackSpeed() {
+        return entity.changed(Capacity.ATTACK_SPEED, 1.0, time);
     }
 
     private Attributes attributes() {

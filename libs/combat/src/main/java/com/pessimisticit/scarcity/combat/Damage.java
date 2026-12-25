@@ -27,7 +27,8 @@ import java.util.Map;
  * {@code damage}: lowers the target's {@code hp} by a gaussian draw
  * truncated to [{@code min}, {@code max}), mitigated by its armour, not below 0. The draw is split by
  * {@code damageTypes}, and each typed part is divided by {@code 1 + soft(armour of that type, ARMOUR_K)}, the
- * target's {@link Creature#protection()} (natural armour plus what it wears; none for a target that is no creature):
+ * target's {@link Creature#protectionAt} (natural armour, what it wears and what works on it for a while; none for a
+ * target that is no creature):
  * no new draw, no cap, and damage never reaches 0 unless the draw was 0. A target left at 0
  * is dead: the effect triggers {@code die} of it, in the same advance, which leaves its corpse.
  * {@code from} is where the blow came from (the striker, the line attack's start): a creature with a
@@ -145,7 +146,7 @@ public final class Damage implements Effect<Damage.Params> {
         Draw.Gaussian draw = ctx.draw("damage", Draws.truncatedGaussian(
                 ctx.random(), params.mean(), params.sd(), params.min(), params.max()));
         double before = target.hp();
-        Protection armour = target instanceof Creature creature ? creature.protection() : Protection.NONE;
+        Protection armour = target instanceof Creature creature ? creature.protectionAt(ctx.time()) : Protection.NONE;
         Map<String, Part> types = mitigated(draw.value(), params.damageTypes(), armour);
         double taken = total(types);
         double after = Math.max(0.0, before - taken);

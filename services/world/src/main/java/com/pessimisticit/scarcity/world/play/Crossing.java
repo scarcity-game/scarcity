@@ -90,7 +90,7 @@ class Crossing {
         // An area whose mobs went after someone may be ahead of the time the traveller left the other at.
         double arrives = Math.max(departure.time(), snapshot.area().time() + Arrive.SOONEST);
         double duration = leads ? Arrive.warmUp(snapshot.area().time(), arrives) : arrives - snapshot.area().time();
-        Entity placeholder = Arrive.placeholder(departure.entity(), departure.items(), stairs.position(),
+        Entity placeholder = Arrive.placeholder(departure.arriving(arrives), departure.items(), stairs.position(),
                 duration);
         resourceStore.create(placeholder.withId(Ids.newId(ResourceKind.ENTITY, rng)), toArea);
         if (level != null) {

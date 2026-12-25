@@ -1,7 +1,6 @@
 package com.pessimisticit.scarcity.world.model.rules;
 
 import com.pessimisticit.scarcity.world.model.ActionSpec;
-import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.InvalidAction;
 import com.pessimisticit.scarcity.world.model.Timing;
 import com.pessimisticit.scarcity.world.model.WorldJson;
@@ -31,7 +30,7 @@ public interface Action<P extends Record> {
      * The duration, fixed when the action starts. The catalogue rejects one that isn't positive and finite, but for an
      * {@link #instant} action's 0.
      */
-    double duration(P params, Entity self);
+    double duration(P params, Actor self);
 
     /**
      * Whether the action takes no game time (docs/actions.md, "Actions"): its duration is 0, and its entity keeps its

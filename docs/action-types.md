@@ -72,6 +72,12 @@ end. An action's change to its own resource stays on the action itself.
 | `drop` | An item leaves the creature that carries it, unequipped, and `settle`s at the creature's position. |
 | `equip` | Marks an item equipped. First unequips every other item that shares one of its slots. |
 | `unequip` | Marks an item not equipped. It stays carried. |
+| `drink` | One of a potion is gone from the creature that carries it, and what the potion does (its `draught`: `items.md`, "Potions") is triggered on that creature. |
+| `heal` | Gives a creature back a `share` of its max hp at once, up to its max hp. |
+| `affect` | A timed effect, `name`, works on a creature for `seconds`: from now, or for that much longer when it works already (`creatures.md`, "Timed effects"). |
+| `gain-max-hp` | Raises a creature's `maxHp` by a `share` of it for good. `hp` keeps its share (`creatures.md`, "Max hp"). |
+| `gain-strength` | Raises a creature's `strength` for good. |
+| `gain-experience` | Gives a creature the experience that `levels`, a share of a level, takes at its character level. It counts as `experience`'s does, `level-up`s included. |
 | `break` | A thrown item that landed: with chance `p` it is the `debris`, of its mass, else the `item` it was. Either way it `settle`s there. |
 | `depart` | Removes an entity and its items from the area and reports a departure by the stairs (`actions.md`, "Crossing areas"). Stairs with a null `to` are linked here to the ids of the level to be made. A player or npc leaves `taken` on the stairs, the trail mobs follow. The result always has `toStairs`, `toArea` and `made` (a first visit). |
 | `appear` | Replaces a placeholder by the entity it holds, with its items, all with the ids they had. If someone stands there, it appears beside them. Its own `taken` on stairs in this area is cleared. |
@@ -92,13 +98,14 @@ effects or behaviours, never chosen by a controller.
 
 | type | timing | duration | params and rules |
 |---|---|---|---|
-| `step` | `channel` | distance / `speed` | `to`: `{x, y}`. Moves in a straight line until it gets there or is interrupted, by an effect or by its first contact (`actions.md`, "Interruption"). Refused: a zero-length step, one longer than the entity's **reach** (`speed` × 5 s, its derived key `stepReach`), one that starts touching an obstacle it moves toward, and any by an entity with a `polygon`. A `to` inside or beyond an obstacle is allowed. One that starts overlapping can step out. |
+| `step` | `channel` | distance / `speed`, as timed effects change it on the way | `to`: `{x, y}`. Moves in a straight line until it gets there or is interrupted, by an effect or by its first contact (`actions.md`, "Interruption"). Refused: a zero-length step, one longer than the entity's **reach** (`speed` × 5 s, its derived key `stepReach`), one that starts touching an obstacle it moves toward, and any by an entity with a `polygon`. A `to` inside or beyond an obstacle is allowed. One that starts overlapping can step out. |
 | `wait` | `none` | `params.duration` | Nothing happens. |
 | `traverse` | `end` | 1.0 | `stairs`: stairs within 1.0 m, centre to centre, not stairs up with a null `to`. What the entity carries goes too. Triggers `depart`. |
 | `pick-up` | `end` | 1.0 | `item`: in a stash whose position is within 1.0 m of the entity's. Triggers `take`. |
 | `drop` | `end` | 0.5 | `item`: one the entity carries, equipped or not. Triggers `drop`. |
 | `equip` | `end` | 1.0 | `item`: one it carries, not equipped, all of whose `slots` it has (`items.md`, "Equipment"). Triggers `equip`. |
 | `unequip` | `end` | 1.0 | `item`: one it has equipped. Triggers `unequip`. |
+| `drink` | `start` | 1.0 | `item`: a potion it carries, one of a stack. Offered by the potion (`items.md`, "Potions"). Quiet. A blow doesn't stop it: the potion works at the start. Triggers `drink`. |
 | `train` | `end` | 0 (instant) | `skill`: one it has discovered. `points`: a whole number from 1 to its unspent `skillPoints`. Triggers `raise-skill`. It doesn't cost the turn. A point spent can't be taken back. |
 | `yell` | `start` | 0.1 | none. Triggers a loud `noise` where the entity stands. Every character can, and the mobs whose species has a voice (`Species.voiced`). |
 | `sleep` | `none` | no end | none. The entity is dormant until something wakes it (`actions.md`, "Dormant mobs"). Every species has it (`Species`). |
@@ -151,7 +158,7 @@ Every blow and every throw triggers `noise` last, after its damage (`actions.md`
 #### Combat action types
 | type | timing | duration | params and rules |
 |---|---|---|---|
-| `strike` | `start` | the weapon's `strikeTime`, longer for a wielded item heavy for the striker's strength, divided by the weapon skill's factor | `target`: another entity with a `radius`, within the weapon's `reach` edge to edge, with no wall or other `fixed` obstacle on the line between the centres. A creature on the line doesn't matter. The striker needs attributes and a radius. The weapon is what it wields, else its `naturalWeapon`, else a fist (`items.md`, "Weapons"). Triggers `melee-attack`. |
+| `strike` | `start` | the weapon's `strikeTime`, longer for a wielded item heavy for the striker's strength, divided by the weapon skill's factor and the striker's `attack-speed` (`creatures.md`, "Timed effects"), as for `bash` and `throw` | `target`: another entity with a `radius`, within the weapon's `reach` edge to edge, with no wall or other `fixed` obstacle on the line between the centres. A creature on the line doesn't matter. The striker needs attributes and a radius. The weapon is what it wields, else its `naturalWeapon`, else a fist (`items.md`, "Weapons"). Triggers `melee-attack`. |
 | `bash` | `start` | 1.2, divided by the `shields` skill's factor | `target`: as for `strike`, within 0.2 m. The basher needs an equipped shield, which offers the action. A blow with the shield: bludgeoning, harder with its mass. Triggers `melee-attack`. |
 | `throw` | `start` | 2.0, divided by the `throwing` skill's factor | `item`: a throwable item it carries (`items.md`, "Weapons"), equipped or not; one of a stack is thrown. `target`: another entity with a `radius`, within the item's range edge to edge, with no wall or other `fixed` obstacle on the line between the centres, as for `strike`. The range is 8 m × the thrower's strength and dexterity, as the item's `finesse` splits them. The thrower needs a radius. Triggers `line-attack`. |
 

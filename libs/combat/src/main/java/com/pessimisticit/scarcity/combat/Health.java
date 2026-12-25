@@ -1,6 +1,7 @@
 package com.pessimisticit.scarcity.combat;
 
 import com.pessimisticit.scarcity.world.model.Attributes;
+import com.pessimisticit.scarcity.world.model.Capacity;
 import com.pessimisticit.scarcity.world.model.Creature;
 import com.pessimisticit.scarcity.world.model.rules.Breakdown;
 import com.pessimisticit.scarcity.world.model.rules.Breakdown.Operation;
@@ -55,6 +56,6 @@ public record Health(double hp, Breakdown maxHp, Breakdown hpPerSecond, Breakdow
                     .with(Operation.ADD, StatEffects.DEXTERITY, factors.dexteritysRegeneration())
                     .totalling(attributes.regenerationFactor()));
         }
-        return rate.totalling(creature.hpPerSecond());
+        return factors.affected(rate, Operation.MULTIPLY, Capacity.REGENERATION).totalling(creature.hpPerSecond(factors.time()));
     }
 }

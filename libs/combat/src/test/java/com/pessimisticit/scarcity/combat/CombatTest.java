@@ -103,8 +103,8 @@ class CombatTest {
         BoundAction<?> bound = CATALOGUE.start(throwing("item:created-1", PILLAR), self);
         assertThat(bound.action()).isInstanceOf(Throw.class);
         assertThat(bound.timing()).isEqualTo(Timing.START);
-        assertThat(bound.duration(self.entity())).isEqualTo(Throw.THROW_TIME);
-        assertThat(bound.duration(self.entity().withSkills(Map.of("throwing", MeleeAttack.SKILL_K))))
+        assertThat(bound.duration(self)).isEqualTo(Throw.THROW_TIME);
+        assertThat(bound.duration(new Actor(ORBITER, self.entity().withSkills(Map.of("throwing", MeleeAttack.SKILL_K)), self.areaView())))
                 .isEqualTo(Throw.THROW_TIME / (1 + Math.log(2)));
         assertThat(bound.onStart(self)).extracting(EffectCall::params)
                 .isEqualTo(List.of(new LineAttack.Params(ORBITER, PILLAR, "item:created-1")));

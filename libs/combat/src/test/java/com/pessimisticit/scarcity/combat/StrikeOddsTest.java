@@ -13,6 +13,7 @@ import com.pessimisticit.scarcity.world.model.InvalidAction;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Prototypes;
 import com.pessimisticit.scarcity.world.model.WeaponStats;
+import com.pessimisticit.scarcity.world.model.rules.Actor;
 import com.pessimisticit.scarcity.world.model.rules.DiscoverSkill;
 import com.pessimisticit.scarcity.world.model.rules.FakeContext;
 import com.pessimisticit.scarcity.world.model.rules.Noise;
@@ -70,7 +71,7 @@ class StrikeOddsTest {
         Damage.Result result = (Damage.Result) ctx.result;
         assertThat(odds.damage().mean()).isCloseTo(result.taken(), within(1e-9));
         assertThat(odds.damage().sd() / odds.damage().mean()).isCloseTo(MeleeAttack.DAMAGE_SD, within(1e-9));
-        assertThat(odds.duration()).isEqualTo(new Strike(attack).duration(new Strike.Params(TARGET), striker));
+        assertThat(odds.duration()).isEqualTo(new Strike(attack).duration(new Strike.Params(TARGET), new Actor(STRIKER, striker, ctx)));
     }
 
     @Test

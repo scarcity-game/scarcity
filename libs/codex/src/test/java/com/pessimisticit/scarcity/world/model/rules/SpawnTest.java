@@ -76,11 +76,11 @@ class SpawnTest {
         Spawn spawn = new Spawn(SpawnWait.INSTANCE, MAKE);
         Entity den = den(2.0, 4.0);
         Actor actor = TestArea.actor(DEN, den, Map.of());
-        assertThat(spawn.duration(PARAMS, den)).isEqualTo(Spawn.ARM);
+        assertThat(spawn.duration(PARAMS, actor)).isEqualTo(Spawn.ARM);
         assertThat(spawn.onEnd(PARAMS, actor)).isEmpty();
         assertThat(spawn.onStart(PARAMS, actor)).extracting(EffectCall::type).containsExactly("spawn-wait");
         Spawn.Params waiting = PARAMS.waiting(2.5);
-        assertThat(spawn.duration(waiting, den)).isEqualTo(2.5);
+        assertThat(spawn.duration(waiting, actor)).isEqualTo(2.5);
         assertThat(spawn.onStart(waiting, actor)).isEmpty();
         assertThat(spawn.onEnd(waiting, actor)).extracting(EffectCall::type).containsExactly("spawn-make");
     }
@@ -91,7 +91,7 @@ class SpawnTest {
         assertThat(catalogue.actionNames()).contains("spawn");
         assertThat(catalogue.effectNames()).contains("spawn-wait", "spawn-make");
         Actor actor = TestArea.actor(DEN, den(2.0, 4.0), Map.of());
-        assertThat(catalogue.start(Spawn.specFor(PARAMS), actor).duration(actor.entity())).isEqualTo(Spawn.ARM);
+        assertThat(catalogue.start(Spawn.specFor(PARAMS), actor).duration(actor)).isEqualTo(Spawn.ARM);
     }
 
     @Test

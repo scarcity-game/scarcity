@@ -2,6 +2,7 @@ package com.pessimisticit.scarcity.combat;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.pessimisticit.scarcity.world.model.Attributes;
+import com.pessimisticit.scarcity.world.model.Capacity;
 import com.pessimisticit.scarcity.world.model.Creature;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Progression;
@@ -11,6 +12,7 @@ import com.pessimisticit.scarcity.world.model.rules.Breakdown;
 import com.pessimisticit.scarcity.world.model.rules.Breakdown.Operation;
 import com.pessimisticit.scarcity.world.model.rules.Catalogue;
 import com.pessimisticit.scarcity.world.model.rules.Description;
+import com.pessimisticit.scarcity.world.model.rules.Hearing;
 import java.util.List;
 
 /**
@@ -22,10 +24,33 @@ import java.util.List;
  * @param level absent for one with no attributes
  * @param stats what each of its stats does
  * @param actions what it can do, in the order it lists them, each as the action describes itself
+ * @param senses how well it hears and how far it sees
  */
 public record CreatureSheet(double time, @JsonInclude(JsonInclude.Include.NON_NULL) Health health,
         @JsonInclude(JsonInclude.Include.NON_NULL) Level level, List<StatEffects.Stat> stats,
-        List<ActionSheet> actions, Defence defence) {
+        List<ActionSheet> actions, Defence defence, Senses senses) {
+
+    /**
+     * @param hearing how much fainter a noise it hears than the faintest one with no skill and no attributes does
+     * @param vision the metres it sees; absent for one that doesn't say
+     */
+    public record Senses(Breakdown hearing, @JsonInclude(JsonInclude.Include.NON_NULL) Breakdown vision) {
+
+        private static Senses of(Factors factors) {
+            Entity entity = factors.entity();
+            Breakdown hearing = Breakdown.of(Breakdown.ONE, 1.0);
+            if (entity.attributes() != null) {
+                hearing = hearing.with(Operation.MULTIPLY, StatEffects.INTELLIGENCE, factors.intelligence());
+            }
+            if (entity.skills().containsKey(Hearing.LISTENING)) {
+                hearing = hearing.with(Operation.MULTIPLY, Factors.SKILL, Hearing.LISTENING, factors.listening());
+            }
+            return new Senses(factors.affected(hearing, Operation.MULTIPLY, Capacity.HEARING)
+                    .totalling(new Hearing(entity, factors.time()).keenness()), entity.vision() == null ? null
+                    : factors.affected(Breakdown.of("body", entity.vision()), Operation.MULTIPLY, Capacity.VISION)
+                            .totalling(entity.changed(Capacity.VISION, entity.vision(), factors.time())));
+        }
+    }
 
     /**
      * @param level the character level
@@ -54,13 +79,14 @@ public record CreatureSheet(double time, @JsonInclude(JsonInclude.Include.NON_NU
 
     /** The sheet of the entity {@code id} of the area, whose actions are among {@code catalogue}'s. */
     public static CreatureSheet of(AreaView areaView, String id, Catalogue catalogue) {
-        Entity entity = areaView.peek(id).asOf(areaView.area().time());
+        Entity entity = areaView.peek(id).asOf(areaView.time());
         Actor self = new Actor(id, entity, areaView);
         Factors factors = Factors.of(self);
         boolean heals = entity instanceof Creature && entity.hp() != null && entity.maxHp() != null;
-        return new CreatureSheet(areaView.area().time(), heals ? Health.of(factors) : null,
+        return new CreatureSheet(areaView.time(), heals ? Health.of(factors) : null,
                 entity.attributes() == null ? null : Level.of(entity.attributes()), new StatEffects(factors).stats(),
-                catalogue.actionsOf(entity).stream()
-                        .map(action -> new ActionSheet(action.name(), action.describe(self))).toList(), Defence.of(factors));
+                catalogue.actionsOf(self).stream()
+                        .map(action -> new ActionSheet(action.name(), action.describe(self))).toList(), Defence.of(factors),
+                Senses.of(factors));
     }
 }

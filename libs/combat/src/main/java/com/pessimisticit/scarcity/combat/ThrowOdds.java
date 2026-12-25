@@ -3,6 +3,7 @@ package com.pessimisticit.scarcity.combat;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.InvalidAction;
 import com.pessimisticit.scarcity.world.model.WeaponStats;
+import com.pessimisticit.scarcity.world.model.rules.Actor;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
 
 /**
@@ -34,7 +35,8 @@ public record ThrowOdds(StrikeOdds.Hit hit, StrikeOdds.Wound damage, double dura
         }
         WeaponStats weapon = missile.weapon();
         MeleeAttack.Blow blow = MeleeAttack.Blow.of(areaView, thrower, target, weapon);
-        return new ThrowOdds(StrikeOdds.Hit.around(blow.hitMean()), StrikeOdds.Wound.of(blow, weapon, struck),
-                Throw.seconds(source.skill(LineAttack.THROWING)), missile.range(), Strike.gap(source, struck));
+        return new ThrowOdds(StrikeOdds.Hit.around(blow.hitMean()),
+                StrikeOdds.Wound.of(blow, weapon, struck, areaView.time()),
+                Throw.seconds(source.skill(LineAttack.THROWING), new Actor(thrower, source, areaView).attackSpeed()), missile.range(), Strike.gap(source, struck));
     }
 }

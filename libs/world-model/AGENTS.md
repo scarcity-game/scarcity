@@ -51,6 +51,9 @@ sources, in this module's packages. The rule test helpers (`FakeContext`,
 - Take randomness from `ctx.random()`. `ctx.draw` logs a draw, and is only for
   the `hit` and `damage` of `libs/combat` (root `AGENTS.md`, "Randomness").
 - What the game makes from a prototype is varied with `Draws.vary`, unlogged.
+- **A number a timed effect may change** (`Capacity`) is read through `Entity.changed`
+  (or `protectionAt`, `hpPerSecond(time)`) at `AreaView.time()`, never straight
+  from its key. Its breakdown gets `Breakdown.affected`.
 - **Changing hp:** start from `entity.asOf(ctx.time())`, which adds what it has
   regained. A blow that costs hp ends with `Creature.struck`.
 - **Changing max hp:** use `Growth.withMaxHp`, which keeps hp's share of it.

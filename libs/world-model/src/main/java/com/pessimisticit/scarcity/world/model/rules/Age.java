@@ -3,7 +3,6 @@ package com.pessimisticit.scarcity.world.model.rules;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.pessimisticit.scarcity.world.model.ActionSpec;
 import com.pessimisticit.scarcity.world.model.Check;
-import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Timing;
 import com.pessimisticit.scarcity.world.model.WorldJson;
 import java.util.List;
@@ -55,7 +54,7 @@ public final class Age implements Action<Age.Params> {
     }
 
     @Override
-    public double duration(Params params, Entity self) {
+    public double duration(Params params, Actor self) {
         return params.duration();
     }
 

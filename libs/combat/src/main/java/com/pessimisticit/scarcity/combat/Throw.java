@@ -2,6 +2,7 @@ package com.pessimisticit.scarcity.combat;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.pessimisticit.scarcity.world.model.ActionSpec;
+import com.pessimisticit.scarcity.world.model.Capacity;
 import com.pessimisticit.scarcity.world.model.Check;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.InvalidAction;
@@ -20,7 +21,8 @@ import java.util.List;
 /**
  * {@code throw}: at its start, a {@code line-attack} at {@code target} with {@code item}, a throwable item the entity
  * carries (one of a stack), equipped or not. The target must be within the {@link Missile#range}, edge to edge, with no wall
- * or pillar between. The duration is {@link #THROW_TIME} divided by the {@code throwing} skill's factor.
+ * or pillar between. The duration is {@link #THROW_TIME} divided by the {@code throwing} skill's factor and by the
+ * thrower's {@link Capacity#ATTACK_SPEED}.
  */
 public final class Throw implements Action<Throw.Params> {
 
@@ -73,13 +75,13 @@ public final class Throw implements Action<Throw.Params> {
     }
 
     @Override
-    public double duration(Params params, Entity self) {
-        return seconds(self.skill(LineAttack.THROWING));
+    public double duration(Params params, Actor self) {
+        return seconds(self.entity().skill(LineAttack.THROWING), self.attackSpeed());
     }
 
-    /** The seconds a throw takes at the {@code throwing} level {@code skill}, whatever is thrown. */
-    static double seconds(double skill) {
-        return THROW_TIME / MeleeAttack.skillFactor(skill);
+    /** The seconds a throw takes at the {@code throwing} level {@code skill} and {@code attackSpeed}, whatever is thrown. */
+    static double seconds(double skill, double attackSpeed) {
+        return THROW_TIME / MeleeAttack.skillFactor(skill) / attackSpeed;
     }
 
     @Override

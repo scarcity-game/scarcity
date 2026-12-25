@@ -47,7 +47,8 @@ final class TurnContexts {
     static Optional<TurnRequest> of(AreaSnapshot snapshot, String entity, double since,
             IntelligenceProperties.Service service, AreaMemories areaMemories) {
         return of(snapshot.area().id(), snapshot.entities(), snapshot.cells().values(), entity,
-                new Reach(since, service, snapshot.factions(), areaMemories, snapshot.area().passage()));
+                new Reach(since, snapshot.area().time(), service, snapshot.factions(), areaMemories,
+                        snapshot.area().passage()));
     }
 
     /**
@@ -63,7 +64,7 @@ final class TurnContexts {
                 .map(entry -> asSent(entry.getKey(), entry.getValue()))
                 .toList();
         return of(areaView.areaId(), all, areaView.cells().values(), entity,
-                new Reach(since, service, areaView.factions(), areaMemories, areaView.area().passage()));
+                new Reach(since, areaView.time(), service, areaView.factions(), areaMemories, areaView.area().passage()));
     }
 
     private static Entity asSent(String id, Entity entity) {
@@ -82,7 +83,7 @@ final class TurnContexts {
             return Optional.empty();
         }
         Entity self = found.get();
-        LookRound look = new LookRound(self, range, all, allCells);
+        LookRound look = new LookRound(self, range, reach.time(), all, allCells);
         List<Entity> perceived = all.stream()
                 .filter(candidate -> !candidate.id().equals(entity) && reach.sends(candidate) && look.perceives(candidate))
                 .toList();
@@ -99,11 +100,11 @@ final class TurnContexts {
     }
 
     /**
-     * The turn's own parts: since when, the service (how far it sees, and what), the game's factions, the mobs'
-     * memories, and the area's passage.
+     * The turn's own parts: since when, the game time now, the service (how far it sees, and what), the game's factions,
+     * the mobs' memories, and the area's passage.
      */
-    private record Reach(double since, IntelligenceProperties.Service service, Map<String, Faction> factions,
-            AreaMemories areaMemories, Double passage) {
+    private record Reach(double since, double time, IntelligenceProperties.Service service,
+            Map<String, Faction> factions, AreaMemories areaMemories, Double passage) {
 
         /** Whether the service is sent {@code entity} at all, perceived or not: an overlapping one but stairs only if it asks. */
         boolean sends(Entity entity) {

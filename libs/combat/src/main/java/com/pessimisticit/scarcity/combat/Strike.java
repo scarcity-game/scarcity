@@ -2,6 +2,7 @@ package com.pessimisticit.scarcity.combat;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.pessimisticit.scarcity.world.model.ActionSpec;
+import com.pessimisticit.scarcity.world.model.Capacity;
 import com.pessimisticit.scarcity.world.model.Check;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.InvalidAction;
@@ -26,7 +27,7 @@ import java.util.List;
  * At its start it sets off {@code melee-attack}, which draws the hit and the damage. The duration is the
  * weapon's {@code strikeTime}, and for a wielded item times {@code 1 + soft(item kg / strength, MASS_K)}: a
  * heavy weapon in weak hands is slow. The whole is divided by the blow weapon's skill factor
- * ({@link MeleeAttack#skillFactor}): the practised strike quicker.
+ * ({@link MeleeAttack#skillFactor}), and by the striker's {@link Capacity#ATTACK_SPEED}: the practised strike quicker.
  */
 public final class Strike implements Action<Strike.Params> {
 
@@ -108,14 +109,15 @@ public final class Strike implements Action<Strike.Params> {
     }
 
     @Override
-    public double duration(Params params, Entity self) {
-        return seconds(self);
+    public double duration(Params params, Actor self) {
+        return seconds(self.entity(), self.areaView().time());
     }
 
-    /** The seconds a strike by {@code self} takes, whatever its target. */
-    static double seconds(Entity self) {
+    /** The seconds a strike by {@code self} begun at {@code time} takes, whatever its target. */
+    static double seconds(Entity self, double time) {
         Arms arms = new Arms(self);
-        return arms.weapon().strikeTime() * slowing(arms, self) / MeleeAttack.skillFactor(self.skill(arms.weapon().skill()));
+        return arms.weapon().strikeTime() * slowing(arms, self) / MeleeAttack.skillFactor(self.skill(arms.weapon().skill()))
+                / self.changed(Capacity.ATTACK_SPEED, 1.0, time);
     }
 
     /** How much longer the mass of what {@code self} wields makes its strike; 1 for a natural weapon. */

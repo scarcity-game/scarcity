@@ -33,9 +33,9 @@ public record StrikeOdds(Hit hit, Wound damage, double duration) {
     /** The hp a hit takes: the {@code damage} draw, a gaussian truncated at 0, after the target's armour. */
     public record Wound(double mean, double sd) {
 
-        /** What a hit by {@code blow} with {@code weapon} takes from {@code struck}. */
-        static Wound of(MeleeAttack.Blow blow, WeaponStats weapon, Entity struck) {
-            Protection armour = struck instanceof Creature creature ? creature.protection() : Protection.NONE;
+        /** What a hit by {@code blow} with {@code weapon} takes from {@code struck} at {@code time}. */
+        static Wound of(MeleeAttack.Blow blow, WeaponStats weapon, Entity struck, double time) {
+            Protection armour = struck instanceof Creature creature ? creature.protectionAt(time) : Protection.NONE;
             DamageRoll roll = DamageRoll.around(blow.force().mean());
             double share = Damage.taken(1.0, weapon.damageTypes(), armour);
             return new Wound(roll.mean() * share, roll.sd() * share);
@@ -55,7 +55,8 @@ public record StrikeOdds(Hit hit, Wound damage, double duration) {
         Entity struck = target(target, areaView);
         WeaponStats weapon = new Arms(source).weapon();
         MeleeAttack.Blow blow = MeleeAttack.Blow.of(areaView, striker, target, weapon);
-        return new StrikeOdds(Hit.around(blow.hitMean()), Wound.of(blow, weapon, struck), Strike.seconds(source));
+        return new StrikeOdds(Hit.around(blow.hitMean()), Wound.of(blow, weapon, struck, areaView.time()),
+                Strike.seconds(source, areaView.time()));
     }
 
     /**

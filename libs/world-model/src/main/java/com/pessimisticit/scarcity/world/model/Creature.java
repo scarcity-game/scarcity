@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonSetter;
 import com.pessimisticit.scarcity.world.model.item.Equippable;
+import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -29,7 +30,8 @@ import java.util.random.RandomGenerator;
  * ({@code protection × coverage}, summed), which the engine keeps in step like {@code wielding}; with both absent it
  * has none (docs/items.md, "Armour"). {@code regeneration} is the share of its max hp it regains each game second,
  * from its race or species; {@code healing} is where it is in regaining it, absent on one that is whole
- * (docs/creatures.md, "Regeneration"). {@code kills} is how many it has killed, absent for none.
+ * (docs/creatures.md, "Regeneration"). {@code timedEffects} is what works on it for a while, absent for nothing
+ * ("Timed effects"). {@code kills} is how many it has killed, absent for none.
  */
 public abstract class Creature extends Entity {
 
@@ -59,6 +61,9 @@ public abstract class Creature extends Entity {
     private Double regenerationWhenStruck;
 
     private Healing healing;
+
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private List<TimedEffect> timedEffects;
 
     private Integer kills;
 
@@ -193,6 +198,14 @@ public abstract class Creature extends Entity {
         return wornProtection == null ? natural : natural.plus(wornProtection);
     }
 
+    /** Its armour against each damage type at {@code time}: its {@link #protection}, and what timed effects add to it. */
+    public Protection protectionAt(double time) {
+        Protection own = protection();
+        return new Protection(changed(Capacity.PROTECTION, own.slashing(), time),
+                changed(Capacity.PROTECTION, own.piercing(), time),
+                changed(Capacity.PROTECTION, own.bludgeoning(), time));
+    }
+
     /** The weapon in its main hand, with its mass; null when it wields none. */
     public Wielding wielding() {
         return wielding;
@@ -273,13 +286,56 @@ public abstract class Creature extends Entity {
         return healing;
     }
 
-    /** The hp it regains each game second when nothing suppresses it; 0 for one with no max hp. */
+    /** Every effect it is stored with; one may have ended and still be here. */
+    private List<TimedEffect> effects() {
+        return timedEffects == null ? List.of() : timedEffects;
+    }
+
+    @Override
+    public final List<TimedEffect> timedEffects(double time) {
+        return effects().stream().filter(effect -> effect.worksAt(time)).toList();
+    }
+
+    /** The same creature with {@code effect} working on it, in place of the one of that name if there is one. */
+    public final Creature withTimedEffect(TimedEffect effect) {
+        List<TimedEffect> effects = new ArrayList<>(effects());
+        effects.removeIf(other -> other.name().equals(effect.name()));
+        effects.add(effect);
+        return withTimedEffects(effects);
+    }
+
+    private Creature withTimedEffects(List<TimedEffect> effects) {
+        Creature copy = copy();
+        copy.timedEffects = List.copyOf(effects);
+        return copy;
+    }
+
+    @Override
+    public final Entity onClock(double from, double to) {
+        if (from == to || healing == null && effects().isEmpty()) {
+            return this;
+        }
+        Creature now = (Creature) asOf(from);
+        Healing moved = now.healing == null ? null : new Healing(now.healing.at() + (to - from), now.healing.suppression());
+        return now.withHealing(moved)
+                .withTimedEffects(now.effects().stream().map(effect -> effect.later(to - from)).toList());
+    }
+
+    /**
+     * The hp it regains each game second when nothing suppresses it and no timed effect changes it; 0 for one with no
+     * max hp.
+     */
     public double hpPerSecond() {
         if (maxHp() == null) {
             return 0.0;
         }
         double factor = attributes() == null ? 1.0 : attributes().regenerationFactor();
         return regenerationShare() * maxHp() * factor;
+    }
+
+    /** The hp it regains each game second at {@code time} when nothing suppresses it. */
+    public double hpPerSecond(double time) {
+        return changed(Capacity.REGENERATION, hpPerSecond(), time);
     }
 
     /** The share of its max hp it regains each game second before its attributes raise it: its own, else the usual. */
@@ -289,7 +345,21 @@ public abstract class Creature extends Entity {
 
     /** Its hp at {@code time}, for one with a {@link #healing}: what it has regained added, never above its max hp. */
     private double hpAt(double time) {
-        return Math.min(maxHp(), hp() + hpPerSecond() * healing.seconds(time));
+        return Math.min(maxHp(), hp() + regained(time));
+    }
+
+    /** The hp it regains from {@code healing.at} to {@code time}, exactly: part by part, between the ends of its effects. */
+    private double regained(double time) {
+        double from = healing.at();
+        double sum = 0.0;
+        while (true) {
+            double to = Math.min(time, changesAt(Capacity.REGENERATION, from));
+            sum += hpPerSecond(from) * (healing.seconds(to) - healing.seconds(from));
+            if (to >= time) {
+                return sum;
+            }
+            from = to;
+        }
     }
 
     /**
@@ -318,11 +388,18 @@ public abstract class Creature extends Entity {
     }
 
     /**
-     * The same creature with the hp it has regained by {@code time}, never above its max hp. One that is dead, whole
-     * or has no max hp regains none; one hurt with no {@link #healing} starts regaining from {@code time}.
+     * The same creature with the hp it has regained by {@code time}, never above its max hp, and without the timed
+     * effects that have ended. One that is dead, whole or has no max hp regains none; one hurt with no {@link #healing}
+     * starts regaining from {@code time}.
      */
     @Override
     public final Entity asOf(double time) {
+        Creature healed = healedBy(time);
+        List<TimedEffect> working = healed.timedEffects(time);
+        return working.size() == healed.effects().size() ? healed : healed.withTimedEffects(working);
+    }
+
+    private Creature healedBy(double time) {
         if (hp() == null || maxHp() == null || hp() <= 0.0) {
             return this;
         }
@@ -406,6 +483,7 @@ public abstract class Creature extends Entity {
         if (attributeGains != null && attributes() == null) {
             throw new IllegalArgumentException("attributeGains: only a creature with attributes has them");
         }
+        timedEffects = timedEffects == null ? null : List.copyOf(timedEffects);
         if (category != null && Category.of(Check.text(category, "category")).isEmpty()) {
             throw new IllegalArgumentException("category: unknown '" + category + "', not one of "
                     + Category.standard().keySet());
