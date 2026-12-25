@@ -28,12 +28,14 @@ function neighbourKind(cell: string | null, loaded: unknown): string {
   return 'not loaded';
 }
 
-function neighbourText(neighbour: Neighbour, lookup: CellLookup | undefined): string {
+function neighbourText(
+  neighbour: Neighbour,
+  lookup: CellLookup | undefined,
+  lengthText: typeof formatQuantity,
+): string {
   const loaded = neighbour.cell === null ? undefined : lookup?.get(neighbour.cell)?.kind;
   const kind = neighbourKind(neighbour.cell, loaded);
-  return neighbour.width === undefined
-    ? kind
-    : `${kind} ${formatQuantity(neighbour.width, 'length')}`;
+  return neighbour.width === undefined ? kind : `${kind} ${lengthText(neighbour.width, 'length')}`;
 }
 
 function neighboursFact(cell: Resource, lookup: CellLookup | undefined, label: string): Fact {
@@ -41,7 +43,8 @@ function neighboursFact(cell: Resource, lookup: CellLookup | undefined, label: s
   if (list.length === 0) return { label, value: MISSING };
   return {
     label,
-    value: `${list.length}: ${list.map((n) => neighbourText(n, lookup)).join(', ')}`,
+    value: `${list.length}: ${list.map((n) => neighbourText(n, lookup, formatQuantity)).join(', ')}`,
+    title: list.map((each) => neighbourText(each, lookup, exactQuantity)).join(', '),
   };
 }
 
@@ -84,6 +87,7 @@ export function cellFacts(cell: Resource, lookup?: CellLookup): Fact[] {
           {
             label: 'size',
             value: `${formatQuantity(size.width, 'length')} × ${formatQuantity(size.height, 'length')} (bounding box)`,
+            title: `${exactQuantity(size.width, 'length')} × ${exactQuantity(size.height, 'length')}`,
           },
         ]
       : []),

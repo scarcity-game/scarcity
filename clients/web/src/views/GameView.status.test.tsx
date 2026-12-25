@@ -62,7 +62,8 @@ describe('the game page shows the game status', () => {
 
 describe('a game its character died in', () => {
   it('shows how it went, and looks for no player however many areas it has', async () => {
-    const result = { character: 'alice', race: 'human', depth: 0, level: 1.25, kills: 0, time: 62 };
+    const time = 62.34567;
+    const result = { character: 'alice', race: 'human', depth: 0, level: 1.25, kills: 0, time };
     const children = [AREA, `area:${uuid(33)}`];
     const api = serve(
       game({ status: 'closed', closedBecause: 'died', result, children, owner: MINE }),
@@ -71,6 +72,7 @@ describe('a game its character died in', () => {
     const panel = await screen.findByRole('region', { name: 'Result' });
     expect(panel).toHaveTextContent('alice died');
     expect(panel).toHaveTextContent('Killed byunknown');
+    expect(within(panel).getByText('1:02')).toHaveAttribute('title', '62.34567 s');
     expect(await screen.findByRole('link', { name: 'Arena' })).toBeInTheDocument();
     expect(api.requests.filter((request) => request.path.includes('entityKind'))).toEqual([]);
     expect(screen.queryByText(/Looking for the area/)).toBeNull();
