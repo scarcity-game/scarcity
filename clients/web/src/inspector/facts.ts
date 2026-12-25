@@ -12,7 +12,7 @@ import {
 import { actionObject, doing } from '../format/actionWords.ts';
 import { boundsOfEntity, cellOf, polygonOf, sizeOf } from '../components/shapes.ts';
 import { cellFacts, cellKeyFacts, type CellLookup } from './cellFacts.ts';
-import type { Resource } from '../resources/cache.ts';
+import { isRemembered, type Resource } from '../resources/cache.ts';
 
 /** One row of the entity panel: a label and the value as shown, with the exact value as its tooltip. */
 export interface Fact {
@@ -95,8 +95,17 @@ export interface Surroundings {
 /** From this `end` on an action never ends by itself (docs/actions.md, "Dormant mobs"). */
 const FOREVER = 1e12;
 
-/** The action in progress and how long it still takes ("moving, 1 s left"; its params and times in the tooltip), or "idle". */
-export function actionOf(entity: Resource, { resources, now }: Surroundings = {}): Shown {
+/**
+ * The action in progress and how long it still takes ("moving, 1 s left"; its params and times in the tooltip), or
+ * "idle". Of a remembered one, what it was doing then: what it does now, or for how long, is unknown.
+ */
+export function actionOf(entity: Resource, around: Surroundings = {}): Shown {
+  if (!isRemembered(entity)) return actionNow(entity, around);
+  const { value, title } = actionNow(entity, { resources: around.resources });
+  return { value: `${value} when last seen`, title };
+}
+
+function actionNow(entity: Resource, { resources, now }: Surroundings): Shown {
   const action = entity.actionInProgress as Record<string, unknown> | undefined;
   if (!action || typeof action !== 'object') return { value: 'idle' };
   const end = numberOf(action.end);

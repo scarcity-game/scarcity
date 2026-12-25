@@ -18,6 +18,7 @@ const DOING: Readonly<Record<string, string>> = {
   equip: 'putting on',
   unequip: 'taking off',
   train: 'training',
+  yell: 'yelling',
 };
 
 /** "moving"; an action type the client has no words for reads by its name. */

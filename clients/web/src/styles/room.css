@@ -166,6 +166,24 @@
   fill: var(--health);
 }
 
+/* Who sleeps: light on dark, so it reads on any floor. */
+.sleep-outline,
+.sleep-zs {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sleep-outline {
+  stroke: #1f2125;
+  stroke-width: 5;
+}
+
+.sleep-zs {
+  stroke: #fff;
+  stroke-width: 2;
+}
+
 .health-meter {
   position: relative;
   min-width: 11rem;

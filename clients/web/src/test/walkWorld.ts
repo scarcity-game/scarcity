@@ -80,6 +80,7 @@ export function walkWorld({ me = {}, others = [], active = ME, way, onStep }: Wo
   let areaVersion = 3;
   let position = { x: 20, y: 20 };
   const steps: Point[] = [];
+  const otherActions: unknown[] = [];
   const character: State = {
     ...{ id: ME, resourceKind: 'entity', version, children: [], entityKind: 'player' },
     ...{ prototype: 'human', name: 'alice', position, radius: 0.3, speed: 1, stepReach: 5 },
@@ -108,6 +109,14 @@ export function walkWorld({ me = {}, others = [], active = ME, way, onStep }: Wo
     setTimeout(() => send([...(outcome.changes ?? []), moved]), 0);
     return json(200, { area: AREA, time: 11, logSeq: 0, version });
   }
+  /** Any action but a step only takes the turn. */
+  function intent(request: RecordedRequest) {
+    const { actionSpec } = request.body as { actionSpec: { type: string } };
+    if (actionSpec.type === 'step') return step(request);
+    otherActions.push(actionSpec);
+    version += 1;
+    return json(200, { area: AREA, time: 11, logSeq: 0, version });
+  }
   async function plan({ path }: RecordedRequest) {
     const query = new URL(path, 'http://test').searchParams;
     const to = { x: Number(query.get('x')), y: Number(query.get('y')) };
@@ -124,11 +133,13 @@ export function walkWorld({ me = {}, others = [], active = ME, way, onStep }: Wo
     [`GET /api/world/resources/${enc(AREA)}/children?size=200&page=0`]: () =>
       page([character, ...others]),
     'GET /api/world/way': plan,
-    'POST /api/world/intents': step,
+    'POST /api/world/intents': intent,
   });
   return {
     /** Where each posted step was to go. */
     steps,
+    /** The posted actions that were no steps. */
+    otherActions,
     /** The points the server was asked the way to. */
     asked: () =>
       api.requests

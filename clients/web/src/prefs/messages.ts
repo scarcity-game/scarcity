@@ -55,6 +55,7 @@ export const MESSAGE_TYPES: MessageType[] = [
   { id: 'level_up', label: 'Level up', category: 'game', defaults: pair('#ffffff', '#166534') },
   { id: 'skill', label: 'Skill', category: 'game', defaults: pair('#581c87', '#f3e8ff') },
   { id: 'item', label: 'Item', category: 'game', defaults: pair('#134e4a', '#ccfbf1') },
+  { id: 'noise', label: 'Noise', category: 'game', defaults: pair('#164e63', '#cffafe') },
   { id: 'wait', label: 'Wait', category: 'game', defaults: pair('#4b5563', '#f9fafb') },
   { id: 'event', label: 'Event', category: 'game', defaults: pair('#374151', '#f3f4f6') },
   { id: 'turn', label: 'Turn', category: 'game', defaults: pair('#4b5563', '#e5e7eb') },

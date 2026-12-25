@@ -256,3 +256,17 @@ describe('formatLogTime', () => {
     expect(formatLogTime(10.0)).toBe('10 s')
   })
 })
+
+describe('a noise heard, in the Game tab', () => {
+  const params = { listener: 'entity:me', kind: 'fight', loudness: 2.345678, direction: 'north-east', seen: false }
+  const heard: LogEntry = {
+    seq: 1, area: 'area:a', time: 1, kind: 'effect', cause: null, root: 1, resource: null,
+    loggedEffect: { type: 'hear', params }, draws: [], changes: [],
+  }
+
+  it('is about who heard it, with what it learnt, exact on hover', () => {
+    expect(entityOf(heard)).toBe('entity:me')
+    expect(describeFn(heard)).toBe('hears fighting to the north-east, loudness 2.346')
+    expect(exactDetail(heard)).toContain('2.345678')
+  })
+})

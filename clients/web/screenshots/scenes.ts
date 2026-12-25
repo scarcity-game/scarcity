@@ -12,7 +12,9 @@ import {
   DESCENT_PLAYER,
   DIVE_STAIRS,
   FLOOR_CELL,
+  FOG,
   FOG_JACKAL,
+  FOG_KOBOLD,
   FOG_PLAYER,
   QUIET,
   HUMANOID,
@@ -292,6 +294,37 @@ async function rememberedHover(page: Page): Promise<void> {
   await page.getByRole('tooltip').waitFor();
 }
 
+// Noises out of sight, and who sleeps: the kobold in sight does; the jackal did when it was last seen.
+async function noises(page: Page): Promise<void> {
+  const hear = { listener: FOG_PLAYER, seen: false };
+  const entries = [
+    { time: 100.2, type: 'noise', level: 7, loggedEffect: { type: 'hear', params: { ...hear, kind: 'yell', loudness: 3.4182739, direction: 'west' } } },
+    { time: 100.2, type: 'skill', level: 8, loggedEffect: { type: 'discover-skill', params: { entity: FOG_PLAYER, skill: 'listening' } } },
+    { time: 101.7, type: 'noise', level: 7, loggedEffect: { type: 'hear', params: { ...hear, kind: 'fight', loudness: 1.2094417, direction: 'north-west' } } },
+    { time: 102.9, type: 'noise', level: 7, loggedEffect: { type: 'hear', params: { ...hear, kind: 'fight', loudness: 2.4188834, direction: 'north-west' } } },
+    { time: 104.1, type: 'noise', level: 2, loggedEffect: { type: 'noise', params: { by: FOG_PLAYER, kind: 'yell', loudness: 495, from: { x: 12.826, y: 11.941 } } } },
+  ].map((part, i) => ({ seq: i + 1, area: FOG, kind: 'effect', cause: null, root: 1, resource: null, draws: [], changes: [], category: 'game', ...part }));
+  await page.route('**/api/world/log?*', (route) => {
+    const after = Number(new URL(route.request().url()).searchParams.get('after') ?? 0);
+    return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ entries: entries.filter((entry) => entry.seq > after), first: 1, last: entries.length }) });
+  });
+  const actionInProgress = { type: 'sleep', params: {}, start: 88, end: 1e12 + 88, timing: 'none', seq: 0 };
+  const changes = [
+    { id: FOG_KOBOLD, resourceKind: 'entity', version: 2, set: { actionInProgress } },
+    { id: FOG_JACKAL, resourceKind: 'entity', version: 3, set: { actionInProgress } },
+    { id: FOG_PLAYER, resourceKind: 'entity', version: 6, set: { actions: ['step', 'wait', 'strike', 'pick-up', 'drop', 'equip', 'unequip', 'train', 'traverse', 'yell'], skills: { swords: 1.04, listening: 0 } } },
+  ];
+  for (const socket of socketControl.sockets) socket.send(JSON.stringify({ type: 'changes', area: FOG, fromLogSeq: 0, logSeq: entries.length, changes }));
+  await page.getByText(/you hear a yell to the west/).waitFor();
+  await page.locator(`[data-asleep="${FOG_KOBOLD}"]`).waitFor({ state: 'attached' }); // the map has played the entries
+  await page.mouse.move(4, 700);
+}
+async function noisesHover(page: Page, id: string): Promise<void> {
+  await noises(page);
+  await mark(page, id).hover();
+  await page.getByRole('tooltip').waitFor();
+}
+
 // Floor seen before and out of sight now, hovered (the first remembered cell, in the corridor by the stairs).
 async function rememberedFloorHover(page: Page): Promise<void> {
   await page.locator('.floor-cell[data-remembered]').first().hover();
@@ -558,6 +591,12 @@ export const scenes: Scene[] = [
   { name: 'fog-floor-cells', path: FOG_PATH, title: 'Level 4', show: floorCells },
   { name: 'fog-floor-hover', path: FOG_PATH, title: 'Level 4', show: rememberedFloorHover },
   { name: 'fog-remembered-hover', path: FOG_PATH, title: 'Level 4', show: rememberedHover },
+  { name: 'noises', path: FOG_PATH, title: 'Level 4', show: noises },
+  { name: 'noises-log', path: FOG_PATH, title: 'Level 4', show: async (page) => { await noises(page); await gameLog(page); } },
+  { name: 'noises-skills', path: FOG_PATH, title: 'Level 4', show: async (page) => { await noises(page); await openPanel(page, 'Skills'); } },
+  { name: 'asleep-zoomed', path: FOG_PATH, title: 'Level 4', show: async (page) => { await noises(page); await zoomAt(page, FOG_KOBOLD); await zoomAt(page, FOG_KOBOLD); } },
+  { name: 'asleep-hover', path: FOG_PATH, title: 'Level 4', show: (page) => noisesHover(page, FOG_KOBOLD) },
+  { name: 'asleep-remembered-hover', path: FOG_PATH, title: 'Level 4', show: (page) => noisesHover(page, FOG_JACKAL) },
   { name: 'arena', path: `${ARENA_BASE}00`, title: 'Arena', show: async () => {} },
   { name: 'bestiary', path: BESTIARY_PATH, title: 'Bestiary', show: async () => {} },
   { name: 'bestiary-zoomed', path: BESTIARY_PATH, title: 'Bestiary', show: async (page) => { const kobold = 'entity:00000000-0000-4000-8000-000000000722'; await zoomAt(page, kobold); await zoomAt(page, kobold); } },

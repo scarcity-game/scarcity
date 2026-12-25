@@ -2,7 +2,7 @@ import { useId, type KeyboardEvent, type MouseEvent, type PointerEvent } from 'r
 import type { NavigationOverlay } from '../game/control/useNavigation.ts';
 import { nameOf } from '../inspector/facts.ts';
 import { isRemembered, type Resource } from '../resources/cache.ts';
-import { drawnRadius, phaseOf } from '../sprites/choice.ts';
+import { drawnRadius, isAsleep, phaseOf } from '../sprites/choice.ts';
 import { EntitySprite } from '../sprites/Sprite.tsx';
 import { manifest } from '../sprites/manifest.ts';
 import { wallTurnAt } from '../sprites/stain.ts';
@@ -10,6 +10,7 @@ import { FloorCells, floorCellsOf } from './FloorCells.tsx';
 import { HealthBars } from './HealthBars.tsx';
 import { PREFS } from '../prefs/catalogue.ts';
 import { usePreference } from '../prefs/store.ts';
+import { SleepMarks } from './SleepMarks.tsx';
 import { markState } from './markState.ts';
 import { fillOf, lookOf, patternId, type MaterialPatterns } from './materials.ts';
 import {
@@ -145,7 +146,7 @@ function EntityMark({ entity, pos, flags, events, actedUpon, wallTurn }: EntityM
       className={flags.highlighted ? 'entity-mark highlighted' : 'entity-mark'}
       role="button"
       tabIndex={0}
-      aria-label={nameOf(entity)}
+      aria-label={isAsleep(entity) ? `${nameOf(entity)}, asleep` : nameOf(entity)}
       {...markState(entity, flags.selected)}
       {...markHandlers(entity.id, events)}
     >
@@ -236,7 +237,7 @@ export function RoomSvg(props: RoomSvgProps) {
   );
 }
 
-/** What the map draws, bottom to top: the floor (its cells outlined by the "Show floor cells" preference), walls, moves, the way of Navigate, marks, health bars. */
+/** What the map draws, bottom to top: the floor (its cells outlined by the "Show floor cells" preference), walls, moves, the way of Navigate, marks, health bars, who sleeps. */
 function RoomLayers(allProps: RoomSvgProps & { scope: string; cellsShown: boolean }) {
   const { cellsShown, navigation } = allProps;
   // With Navigate on nothing on the map is selectable or hoverable: a click anywhere is a place to go.
@@ -258,6 +259,7 @@ function RoomLayers(allProps: RoomSvgProps & { scope: string; cellsShown: boolea
       {navigation && <WayOverlay overlay={navigation} />}
       <RoomMarks {...props} />
       <HealthBars entities={props.entities} ownId={props.ownId} />
+      <SleepMarks entities={props.entities} />
     </>
   );
 }

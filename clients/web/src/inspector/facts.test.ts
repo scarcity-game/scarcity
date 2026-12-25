@@ -175,6 +175,17 @@ describe('actionOf', () => {
     expect(actionOf(asleep, { now: 11 }).value).toBe('asleep');
   });
 
+  it('says of a remembered creature only what it was doing then, not that it still does', () => {
+    const sleep = { type: 'sleep', params: {}, start: 10, end: 1e12 + 10, timing: 'none' };
+    const remembered = { ...rat, remembered: true };
+    expect(actionOf({ ...remembered, actionInProgress: sleep }).value).toBe(
+      'asleep when last seen',
+    );
+    const moving = { ...acting('step', {}), remembered: true };
+    expect(actionOf(moving, { now: 11 }).value).toBe('moving when last seen');
+    expect(actionOf(remembered).value).toBe('idle when last seen');
+  });
+
   it('names an action it has no words for', () => {
     expect(actionOf(acting('tail-swipe', {})).value).toBe('busy with tail swipe');
   });

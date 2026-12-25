@@ -2,6 +2,7 @@
 import { exactNumber, formatNumber } from '../format/units.ts';
 import { field, numberField } from '../resources/fields.ts';
 import { contactPartner } from './format.ts';
+import { heardWhat } from './noiseWords.ts';
 import type { LogEntry } from './types.ts';
 
 /** A name that selects who or what it names. */
@@ -176,6 +177,21 @@ function appear(entry: LogEntry, cast: Cast): Part[] | null {
   return ifSeen(cast, [id], say`${cast.a(id)} ${arrives} by the stairs`);
 }
 
+/** "you hear fighting to the north-east": only of what is out of sight, as a noise in sight has lines of its own. */
+function hear(entry: LogEntry, cast: Cast): Part[] | null {
+  const id = param(entry, 'listener');
+  if (!isFollowed(cast, id) || param(entry, 'seen') === true) return null;
+  const level = numberField(entry.loggedEffect?.params, 'loudness');
+  const loudness = level === undefined ? [] : say` (loudness ${figure(level)})`;
+  const hears = verb(cast, id, 'hear', 'hears');
+  return say`${cast.the(id)} ${hears} ${heardWhat(entry.loggedEffect?.params)}${loudness}`;
+}
+
+/** Who yells in sight. Steps and blows are told as such. */
+function noise(entry: LogEntry, cast: Cast): Part[] | null {
+  return param(entry, 'kind') === 'yell' ? about('by', 'yell!', 'yells!')(entry, cast) : null;
+}
+
 const EFFECTS: Readonly<Record<string, Tell>> = {
   'melee-attack': blow,
   'line-attack': shot,
@@ -193,13 +209,21 @@ const EFFECTS: Readonly<Record<string, Tell>> = {
   unequip: handling('take off', 'takes off'),
   depart: about('entity', 'leave by the stairs', 'leaves by the stairs'),
   appear,
+  hear,
+  noise,
 };
 
-/** What stopped the user's own entity: what it ran into, or a blow. */
+/** Whether a noise heard set `effect` off: the first one teaches the listener a skill. */
+function isOfNoise(effect: LogEntry, cast: Cast): boolean {
+  return cast.causeOf(effect)?.loggedEffect?.type === 'hear';
+}
+
+/** What stopped the user's own entity: what it ran into, a blow, or a noise that taught it to listen. */
 function interrupted(entry: LogEntry, cast: Cast): Part[] | null {
   if (!cast.isYou(entry.resource)) return null;
   const cause = cast.causeOf(entry);
-  if (cause?.kind === 'effect') return ['the blow interrupts you'];
+  if (cause?.kind === 'effect')
+    return [`the ${isOfNoise(cause, cast) ? 'noise' : 'blow'} interrupts you`];
   if (cause?.kind !== 'contact') return null;
   const partner = contactPartner(cause, entry.resource);
   return partner === null ? null : say`you bump into ${cast.the(partner)}`;
