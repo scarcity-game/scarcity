@@ -5,7 +5,7 @@ import { highlightHandlers, rowStyle, selectHandlers, type EntryView } from './L
 import type { LogIndex } from './logIndex.ts';
 import { entryView, useLogWindow, WindowedRows, type TabProps } from './MessagesTab.tsx';
 import { narrate, type Line } from './narrative.ts';
-import type { Part } from './narrativeText.ts';
+import type { Named, Part } from './narrativeText.ts';
 import { wallsOf, type Wall } from './sight.ts';
 import { useLogScroll } from './useLogScroll.ts';
 
@@ -54,7 +54,7 @@ function useNarrative({ full, resources, userId }: NarrativeProps): NarrativeInd
   }, [full, surroundings, userId]);
 }
 
-function NameButton({ part, view }: { part: Exclude<Part, string>; view: EntryView }) {
+function NameButton({ part, view }: { part: Named; view: EntryView }) {
   const { onSelectEntity } = view;
   if (!onSelectEntity) return <span className="log-name">{part.name}</span>;
   return (
@@ -72,17 +72,21 @@ function NameButton({ part, view }: { part: Exclude<Part, string>; view: EntryVi
   );
 }
 
+function Phrase({ part, view }: { part: Part; view: EntryView }) {
+  if (typeof part === 'string') return part;
+  if ('entity' in part) return <NameButton part={part} view={view} />;
+  return <span title={part.exact}>{part.shown}</span>;
+}
+
 function Sentence({ parts, view }: { parts: Part[]; view: EntryView }) {
-  const shown = parts.map((part) =>
-    typeof part === 'string' ? part : createElement(NameButton, { part, view }),
-  );
+  const shown = parts.map((part) => createElement(Phrase, { part, view }));
   return createElement('span', { className: 'log-text' }, ...shown);
 }
 
 /** Who a line is about, for the ring on the map: the first it names. */
 function subjectOf(parts: Part[]): string | null {
-  const named = parts.find((part) => typeof part !== 'string');
-  return named === undefined || typeof named === 'string' ? null : named.entity;
+  const named = parts.find((part) => typeof part !== 'string' && 'entity' in part);
+  return named?.entity ?? null;
 }
 
 function NarrativeLine({ line, view }: { line: Line; view: EntryView }) {

@@ -1,4 +1,4 @@
-import { formatNumber, formatQuantity } from '../../format/units.ts';
+import { exactNumber, exactQuantity, formatNumber, formatQuantity } from '../../format/units.ts';
 import type { Resource } from '../../resources/cache.ts';
 import { resourceName } from '../../views/GamesView.tsx';
 import type { ItemActionType } from '../../api/intents.ts';
@@ -31,10 +31,23 @@ interface Doing {
   can: (type: ItemActionType) => boolean;
 }
 
-/** "3 ×" for a count item, its mass otherwise. */
-function amountOf(item: Resource): string {
-  if (typeof item.count === 'number') return `${formatNumber(item.count)} ×`;
-  return typeof item.mass === 'number' ? formatQuantity(item.mass, 'mass') : '';
+/** "3 ×" for a count item, its mass otherwise; the exact value on hover. */
+function Amount({ item }: { item: Resource }) {
+  const { count, mass } = item;
+  let shown = '';
+  let exact: string | undefined;
+  if (typeof count === 'number') {
+    shown = `${formatNumber(count)} ×`;
+    exact = exactNumber(count);
+  } else if (typeof mass === 'number') {
+    shown = formatQuantity(mass, 'mass');
+    exact = exactQuantity(mass, 'mass');
+  }
+  return (
+    <span className="item-amount" title={exact}>
+      {shown}
+    </span>
+  );
 }
 
 function ActionButton(props: {
@@ -63,7 +76,7 @@ function ItemRow(props: { item: Resource; entity: Resource; doing: Doing; ground
     .join(', ');
   return (
     <li>
-      <span className="item-amount">{amountOf(item)}</span> {resourceName(item)}
+      <Amount item={item} /> {resourceName(item)}
       {isEquipped(item) && <span className="item-equipped"> equipped: {slots}</span>}
       <span className="item-buttons">
         {ground && <ActionButton doing={doing} type="pick-up" item={item} label="Pick up" />}

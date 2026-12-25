@@ -157,6 +157,7 @@ describe('LogPanel', () => {
     const { container } = renderGameLog(<LogPanel entries={entries} resources={resources} onSelect={onSelect} />);
     const link = container.querySelector('[data-seq="2"] .log-cause') as HTMLElement;
     expect(link).toHaveTextContent(/^← from 17:22 start decay$/);
+    expect(link.title).toMatch(/^1042 s/);
     fireEvent.click(link);
     expect(onSelect).toHaveBeenCalledWith(1);
     // Its cause is at the same time, just above: no link.
