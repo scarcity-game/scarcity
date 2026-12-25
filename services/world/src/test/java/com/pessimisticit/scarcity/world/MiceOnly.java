@@ -1,6 +1,7 @@
 package com.pessimisticit.scarcity.world;
 
 import com.pessimisticit.scarcity.world.model.rules.DungeonBranch;
+import com.pessimisticit.scarcity.world.model.rules.Find;
 import com.pessimisticit.scarcity.world.model.rules.Rarity;
 import com.pessimisticit.scarcity.world.model.rules.SpawnTable;
 import java.util.List;
@@ -10,7 +11,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
 
 /**
- * Generated levels with one mouse each, which acts only when a test plays it: these tests are about crossings, turns
+ * Generated levels with one mouse each, which acts only when a test plays it, and one find, some pebbles: these tests are about crossings, turns
  * and the wire. What lives on a floor is libs/world-seed's and libs/codex's to test.
  */
 @TestConfiguration(proxyBeanMethods = false)
@@ -30,6 +31,16 @@ class MiceOnly {
         @Override
         public Map<Rarity, List<String>> mobs() {
             return Map.of(Rarity.COMMON, List.of("mouse"));
+        }
+
+        @Override
+        public double squareMetresPerFind() {
+            return 1e6;
+        }
+
+        @Override
+        public Map<Rarity, List<Find>> finds() {
+            return Map.of(Rarity.COMMON, List.of(new Find("pebble", 1.0, 5)));
         }
     });
 

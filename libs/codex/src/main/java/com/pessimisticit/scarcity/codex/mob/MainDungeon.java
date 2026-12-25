@@ -1,12 +1,17 @@
 package com.pessimisticit.scarcity.codex.mob;
 
+import com.pessimisticit.scarcity.codex.item.MainDungeonFinds;
 import com.pessimisticit.scarcity.world.model.rules.DungeonBranch;
+import com.pessimisticit.scarcity.world.model.rules.Find;
 import com.pessimisticit.scarcity.world.model.rules.Rarity;
 import com.pessimisticit.scarcity.world.model.rules.SpawnTable;
 import java.util.List;
 import java.util.Map;
 
-/** The main dungeon: every mob there is, the ones a dungeon is known for the commonest. */
+/**
+ * The main dungeon: every mob there is, the ones a dungeon is known for the commonest, and the items of
+ * {@link MainDungeonFinds}.
+ */
 public final class MainDungeon implements DungeonBranch {
 
     private static final Map<Rarity, List<String>> MOBS = Map.of(
@@ -45,5 +50,15 @@ public final class MainDungeon implements DungeonBranch {
     @Override
     public Map<Rarity, List<String>> mobs() {
         return MOBS;
+    }
+
+    @Override
+    public double squareMetresPerFind() {
+        return 300.0;
+    }
+
+    @Override
+    public Map<Rarity, List<Find>> finds() {
+        return MainDungeonFinds.FINDS;
     }
 }

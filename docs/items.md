@@ -38,6 +38,8 @@ of an area. A stash is an entity: `entityKind: "fixed"`, `prototype: "stash"`,
   keeps both current in the advance that changes its items.
 - An item that comes to rest within **twice the stash's radius** of its
   position joins it (`action-types.md`, `settle`).
+- A generated area is made with stashes on its floor (`areas.md`, "What lies on
+  a floor").
 - **There is no empty stash:** whatever removes the last item destroys the
   stash in the same advance.
 - Stashes don't move and don't merge.

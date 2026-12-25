@@ -8,7 +8,7 @@ needs** of the contracts:
 |---|---|
 |the shape, versions or change notifications of any resource|[`docs/resources.md`](docs/resources.md)|
 |creatures: attributes, hp, skills, factions, corpses, appearance|[`docs/creatures.md`](docs/creatures.md)|
-|areas: walls, cells, stairs, materials, what lives on a floor|[`docs/areas.md`](docs/areas.md)|
+|areas: walls, cells, stairs, materials, what lives and lies on a floor|[`docs/areas.md`](docs/areas.md)|
 |games: status, making new ones|[`docs/games.md`](docs/games.md)|
 |items, equipment, weapons, armour|[`docs/items.md`](docs/items.md)|
 |game time, turns, intents, intelligence services|[`docs/actions.md`](docs/actions.md)|
