@@ -14,4 +14,10 @@ public abstract class Ungulate extends Species {
     protected Ungulate(String prototype, String name) {
         super(prototype, name, CATEGORY);
     }
+
+    /** It has a voice to yell with. */
+    @Override
+    public boolean voiced() {
+        return true;
+    }
 }
