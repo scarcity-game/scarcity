@@ -284,8 +284,15 @@ always sent, so its service knows what it can't strike through.
 
 ### Hearing
 An action or effect that makes a noise says how loud it is, by triggering the
-`noise` effect (`Noise`, `Hearing` in `libs/world-model`). No rule makes one yet
-(#1584, #1585), and mobs don't hear yet (#1586).
+`noise` effect (`Noise`, `Hearing` in `libs/world-model`). Mobs don't hear yet
+(#1586).
+- **A player's or npc's `step`** makes a quiet one as it starts, along the way it
+  sets out on: louder with mass, quieter with dexterity. A mob's makes none, or
+  mobs would keep each other awake.
+- **A blow** makes a loud one where the striker stands, and a throw where it
+  lands: bludgeoning over slashing over piercing, a blow of mixed types as its
+  loudest. A miss makes half the noise of a hit, a thrown thing less the lighter
+  it is.
 - **Loudness falls with the square of the distance:** a noise reaches a listener
   as `loudness / d²`, with `d` at least 1 m. One made along a leg walked is heard
   from the leg's nearest point. Walls don't muffle it.

@@ -14,6 +14,8 @@ import java.util.List;
  */
 public final class Noise implements Effect<Noise.Params> {
 
+    public static final Noise INSTANCE = new Noise(new Hear(DiscoverSkill.INSTANCE));
+
     /** What it sounds like. */
     public enum Kind {
         @JsonProperty("step") STEP,

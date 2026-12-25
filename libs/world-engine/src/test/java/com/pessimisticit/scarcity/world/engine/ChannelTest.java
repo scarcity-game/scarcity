@@ -36,10 +36,10 @@ class ChannelTest {
     }
 
     @Test
-    void aStepWithNothingElseHappeningIsAStartAndAnEnd() {
+    void aStepWithNothingElseHappeningIsAStartItsNoiseAndAnEnd() {
         AdvanceResult result = room().advance(Room.intent(Room.stepTo(8.0, 6.0)), new ScriptedRandom());
 
-        assertThat(result.log().stream().map(LogEntry::kind)).containsExactly(Kind.INTENT, Kind.ACTION_START, Kind.ACTION_END);
+        assertThat(result.log().stream().map(LogEntry::kind)).containsExactly(Kind.INTENT, Kind.ACTION_START, Kind.EFFECT, Kind.ACTION_END);
         assertThat(Entries.as(result.log().get(1), ActionStartEntry.class).actionInProgress().timing()).isEqualTo(Timing.CHANNEL);
         assertThat(result.area().time()).isEqualTo(14.0);
     }

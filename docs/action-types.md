@@ -143,6 +143,9 @@ Every stat, skill and item value enters by the curve `1 + ln(1 + x / k)`
 (`Soft`), so there are no caps and no certain hits or misses. The constants `k`
 are in the rules' classes. A skill's factor is 1 when it isn't discovered.
 
+Every blow and every throw triggers `noise` last, after its damage (`actions.md`,
+"Hearing"; how loud: `Din`).
+
 #### Combat action types
 | type | timing | duration | params and rules |
 |---|---|---|---|

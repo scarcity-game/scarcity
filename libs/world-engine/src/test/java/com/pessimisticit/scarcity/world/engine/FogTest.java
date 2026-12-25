@@ -62,7 +62,7 @@ class FogTest {
     private static Entity hero(double x, double y) {
         return Room.state("""
                 {"resourceKind":"entity","entityKind":"player","prototype":"hero","name":"hero","position":{"x":%s,"y":%s},
-                 "speed":1.0,"radius":0.3,"actions":["step","wait"],"controller":{"kind":"user","sub":"%s"}}"""
+                 "speed":1.0,"mass":70000.0,"radius":0.3,"actions":["step","wait"],"controller":{"kind":"user","sub":"%s"}}"""
                 .formatted(x, y, "00000000-0000-4000-8000-0000000000aa"));
     }
 
