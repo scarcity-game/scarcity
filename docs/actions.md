@@ -197,7 +197,7 @@ finite, or 0 for an instant type.
   same time as a rat's wait.
 
 ### Interruption
-Two things interrupt an action in progress. It ends at the current game time:
+Three things interrupt an action in progress. It ends at the current game time:
 1. **An effect acts upon the resource**, as a target or by changing it, even if
    it changes nothing. Not interrupted: the resource whose own action set the
    effect off, and a resource the effect creates. An effect that starts an
@@ -207,6 +207,7 @@ Two things interrupt an action in progress. It ends at the current game time:
    is no other boundary. The engine works out the first contact of every moving
    channel from the current lines and speeds, again after every event. Both
    movers of a contact are interrupted. An entity that isn't moving is not.
+3. **A noise**, but only a dormant mob that hears it ("Dormant mobs").
 
 An interrupted `channel` stays where it got to. An interrupted `end` action
 never applies its effect. A `start` action is not interrupted in its recovery:
