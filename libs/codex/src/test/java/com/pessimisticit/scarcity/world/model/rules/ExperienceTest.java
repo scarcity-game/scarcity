@@ -12,6 +12,8 @@ import com.pessimisticit.scarcity.world.model.Faction;
 import com.pessimisticit.scarcity.world.model.Growth;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Progression;
+import com.pessimisticit.scarcity.world.model.Prototypes;
+import com.pessimisticit.scarcity.world.model.WorldJson;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -39,24 +41,54 @@ class ExperienceTest {
         return new FakeContext(TestArea.ROOM, all, new ScriptedRandom());
     }
 
-    private static Experience.Result run(FakeContext ctx, int deadLevel) {
+    private static Experience.Result run(FakeContext ctx, double deadLevel) {
         Experience.INSTANCE.run(new Experience.Params(DEAD, "player", deadLevel), ctx);
         return (Experience.Result) ctx.result;
     }
 
     @Test
-    void theWorthIsSplitByTheCubeOfTheCharacterLevelAmongAllTheHostileNotOnlyTheFighters() {
-        FakeContext ctx = context(Map.of(HIGH, goblin(3.7), LOW, goblin(1.0)));
+    void aKillIsWorthTheExactLevelOfTheDead() {
+        double rat = gain(Prototypes.get("giant-rat").attributes().level());
+        double jackal = gain(Prototypes.get("jackal").attributes().level());
+        assertThat(rat).isPositive().isLessThan(jackal / 2);
+        assertThat(gain(0.97)).isLessThan(gain(1.0));
+        assertThat(gain(1.0)).isLessThan(gain(1.04));
+    }
+
+    /** What the death of one of {@code deadLevel} adds to the level of a lone goblin of level 1. */
+    private static double gain(double deadLevel) {
+        return run(context(Map.of(HIGH, goblin(1.0))), deadLevel).recipients().getFirst().levelAfter() - 1.0;
+    }
+
+    @Test
+    void aDeathPassesOnTheExactLevel() {
+        // The one draw is the corpse's wait.
+        FakeContext ctx = new FakeContext(TestArea.ROOM, Map.of(HIGH, goblin(2.37)), new ScriptedRandom().normal(0.0));
+        Die.INSTANCE.run(new Die.Params(HIGH), ctx);
+        assertThat(ctx.triggered.stream().map(call -> (Object) call.params()).toList())
+                .contains(new Experience.Params(HIGH, "goblin", 2.37));
+    }
+
+    @Test
+    void paramsWithAWholeLevelStillRead() {
+        String json = "{\"dead\": \"" + DEAD + "\", \"side\": \"goblin\", \"level\": 2}";
+        assertThat(WorldJson.fromJson(json, Experience.Params.class))
+                .isEqualTo(new Experience.Params(DEAD, "goblin", 2.0));
+    }
+
+    @Test
+    void theWorthIsSplitByTheCubeOfTheExactLevelAmongAllTheHostileNotOnlyTheFighters() {
+        FakeContext ctx = context(Map.of(HIGH, goblin(2.5), LOW, goblin(0.5)));
         Experience.Result result = run(ctx, 4);
         assertThat(result.worth()).isEqualTo(16.0);
-        assertThat(result.totalWeight()).isEqualTo(28.0);
+        assertThat(result.totalWeight()).isEqualTo(15.75);
         Experience.Recipient high = result.recipients().stream().filter(part -> part.entity().equals(HIGH)).findFirst().orElseThrow();
         Experience.Recipient low = result.recipients().stream().filter(part -> part.entity().equals(LOW)).findFirst().orElseThrow();
-        assertThat(high.weight()).isEqualTo(27.0);
-        assertThat(high.share()).isCloseTo(16.0 * 27.0 / 28.0, within(1e-12));
-        assertThat(low.share()).isCloseTo(16.0 / 28.0, within(1e-12));
-        assertThat(high.levelBefore()).isEqualTo(3.7);
-        assertThat(high.levelAfter()).isCloseTo(Progression.advance(3.7, high.share()), within(1e-12));
+        assertThat(high.weight()).isEqualTo(15.625);
+        assertThat(high.share()).isCloseTo(16.0 * 15.625 / 15.75, within(1e-12));
+        assertThat(low.share()).isCloseTo(16.0 * 0.125 / 15.75, within(1e-12));
+        assertThat(high.levelBefore()).isEqualTo(2.5);
+        assertThat(high.levelAfter()).isCloseTo(Progression.advance(2.5, high.share()), within(1e-12));
         assertThat(ctx.peek(HIGH).attributes().level()).isEqualTo(high.levelAfter());
         assertThat(ctx.peek(LOW).attributes().level()).isEqualTo(low.levelAfter());
     }

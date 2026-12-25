@@ -69,40 +69,40 @@ describe('RoomSvg selection and hover', () => {
   });
 });
 
-describe('RoomSvg selection in move mode', () => {
-  function renderMoving() {
+describe('RoomSvg selection while Navigate is on', () => {
+  function renderNavigating() {
     const onSelect = vi.fn();
     const onHover = vi.fn();
-    const onStep = vi.fn();
-    const move = {
+    const onGo = vi.fn();
+    const navigation = {
       from: { x: 1, y: 1 },
-      reach: 3,
       radius: 0.5,
-      preview: null, aim: null,
+      legs: [],
+      aim: null,
       onHover: vi.fn(),
-      onStep,
+      onGo,
     };
-    render(<RoomSvg entities={[mouse]} onSelect={onSelect} onHover={onHover} move={move} />);
-    return { onSelect, onHover, onStep, mark: screen.getByRole('button', { name: 'mouse' }) };
+    render(<RoomSvg entities={[mouse]} onSelect={onSelect} onHover={onHover} navigation={navigation} />);
+    return { onSelect, onHover, onGo, mark: screen.getByRole('button', { name: 'mouse' }) };
   }
 
-  it('steps on a click on a mark instead of selecting it', () => {
-    const { onSelect, onStep, mark } = renderMoving();
+  it('goes there on a click on a mark instead of selecting it', () => {
+    const { onSelect, onGo, mark } = renderNavigating();
     fireEvent.click(mark);
-    expect(onStep).toHaveBeenCalledTimes(1);
+    expect(onGo).toHaveBeenCalledTimes(1);
     expect(onSelect).not.toHaveBeenCalled();
   });
 
   it('neither selects with the keyboard nor reports hover', () => {
-    const { onSelect, onHover, mark } = renderMoving();
+    const { onSelect, onHover, mark } = renderNavigating();
     fireEvent.keyDown(mark, { key: 'Enter' });
     fireEvent.pointerEnter(mark);
     expect(onSelect).not.toHaveBeenCalled();
     expect(onHover).not.toHaveBeenCalled();
   });
 
-  it('marks the map as moving so the CSS makes marks see-through', () => {
-    renderMoving();
-    expect(screen.getByRole('img', { name: 'Room' })).toHaveClass('moving');
+  it('marks the map as navigating so the CSS makes marks see-through', () => {
+    renderNavigating();
+    expect(screen.getByRole('img', { name: 'Room' })).toHaveClass('navigating');
   });
 });

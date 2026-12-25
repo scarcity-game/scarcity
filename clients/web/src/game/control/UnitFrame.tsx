@@ -63,7 +63,12 @@ export function unitStats(entity: Resource): Stat[] {
 /** The entity the signed-in user controls: its sprite, name, whose turn it is and its numbers. */
 export function UnitFrame({ entity, myTurn, centred, onCentre }: Props) {
   return (
-    <section className="unit-frame" aria-label="Your entity" data-turn={myTurn ? 'yours' : 'other'}>
+    <section
+      className="unit-frame"
+      aria-label="Your entity"
+      aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown"
+      data-turn={myTurn ? 'yours' : 'other'}
+    >
       <SpriteIcon entity={entity} size={48} />
       <div className="unit-frame-body">
         <div className="unit-frame-title">

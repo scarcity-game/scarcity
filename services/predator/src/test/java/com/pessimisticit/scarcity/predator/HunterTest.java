@@ -90,7 +90,7 @@ class HunterTest {
                 return;
             }
             memory = Den.after(turn, plan);
-            beast = type(plan).equals("step") ? beast.withPosition(to(plan)) : beast;
+            beast = type(plan).equals("step") ? beast.withPosition(Den.stop(turn, to(plan))) : beast;
         }
         throw new AssertionError(prototype + " never reached the hero");
     }

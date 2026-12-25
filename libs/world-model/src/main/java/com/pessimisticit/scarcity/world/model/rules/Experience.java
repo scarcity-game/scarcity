@@ -12,12 +12,12 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * {@code experience}: what the death of {@code dead} (a creature of character level {@code level}, on side
+ * {@code experience}: what the death of {@code dead} (a creature of exact {@code level}, fraction and all, on side
  * {@code side}) gives the living. {@code die} triggers it, after the dead is gone, with what it needs of it. The
  * amount is {@link Progression#worth worth}({@code level}); it is split among every entity in the area with
  * attributes (a player or a mob, anywhere in the area, not only those that fought) that is hostile to the dead one
  * ({@link Factions#hostile}, under the area's game's relations, {@link AreaView#factions()}), in
- * proportion to {@link Progression#weight weight}, the character level to the {@link Progression#SPLIT_POWER}. Each
+ * proportion to {@link Progression#weight weight}, the exact level to the {@link Progression#SPLIT_POWER}. Each
  * share raises {@code level} by {@link Progression#advance}, carried over every whole level it crosses, and triggers
  * a {@code level-up} for each. The result lists each recipient's weight, share and level before and after. No draws.
  */
@@ -31,14 +31,12 @@ public final class Experience implements Effect<Experience.Params> {
         this.levelUp = levelUp;
     }
 
-    /** {@code side} is the dead one's {@link Factions#side}, null for none; {@code level} its character level, >= 1. */
+    /** {@code side} is the dead one's {@link Factions#side}, null for none; {@code level} its exact level, > 0. */
     public record Params(@JsonProperty(required = true) String dead, String side,
-            @JsonProperty(required = true) int level) {
+            @JsonProperty(required = true) double level) {
         public Params {
             Check.text(dead, "dead");
-            if (level < 1) {
-                throw new IllegalArgumentException("level: must be >= 1, got " + level);
-            }
+            Check.positive(level, "level");
         }
     }
 

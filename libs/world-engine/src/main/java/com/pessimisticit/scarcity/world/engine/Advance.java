@@ -245,10 +245,10 @@ final class Advance {
         ids.stream().filter(id -> areaRun.peek(id).behaviour() != null).forEach(id -> startBehaviour(id, now));
     }
 
-    /** An action's end; now for an idle entity whose behaviour can start; never otherwise. */
+    /** An action's end, never for a dormant entity's; now for an idle entity whose behaviour can start; never otherwise. */
     private double dueAt(String id, Entity state) {
         if (state.actionInProgress() != null) {
-            return state.actionInProgress().end();
+            return state.dormant() ? Double.POSITIVE_INFINITY : state.actionInProgress().end();
         }
         boolean waiting = state.behaviour() != null && !blocked.containsKey(id);
         return waiting ? now : Double.POSITIVE_INFINITY;

@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { fmtValue, drawText, shortId, entityOf, describe as describeFn, contactPartner, formatLogTime } from './format.ts'
+import {
+  fmtValue,
+  drawText,
+  shortId,
+  entityOf,
+  describe as describeFn,
+  contactPartner,
+  exactDetail,
+  formatLogTime,
+} from './format.ts'
 import type { LogEntry } from './types.ts'
 
 describe('fmtValue', () => {
@@ -162,6 +171,25 @@ describe('describe', () => {
   ])('describes a %s entry', (type, result, text) => {
     const entry = { kind: 'effect', loggedEffect: { type, params: { target: 'entity:t' } }, result } as unknown as LogEntry
     expect(describeFn(entry)).toBe(text)
+  })
+
+  it('writes character levels as the whole level and the progress, and leaves a skill level a number', () => {
+    function effect(type: string, result: unknown): LogEntry {
+      return { kind: 'effect', loggedEffect: { type }, result } as unknown as LogEntry
+    }
+    const gained = effect('experience', { recipients: [{ share: 0.25, levelBefore: 1.4000000004, levelAfter: 1.42512345 }] })
+    expect(describeFn(gained)).toBe(
+      'experience -> {"recipients":[{"share":0.25,"levelBefore":"1 (40% to 2)","levelAfter":"1 (43% to 2)"}]}',
+    )
+    expect(exactDetail(gained)).toBe(
+      '{"recipients":[{"share":0.25,"levelBefore":1.4000000004,"levelAfter":1.42512345}]}',
+    )
+    expect(describeFn(effect('level-up', { level: 2, attributes: { level: 2.31, strength: 3 } }))).toBe(
+      'level-up -> {"level":2,"attributes":{"level":"2 (31% to 3)","strength":3}}',
+    )
+    expect(describeFn(effect('raise-skill', { skill: 'swords', level: 2.04 }))).toBe(
+      'raise-skill -> {"skill":"swords","level":2.04}',
+    )
   })
 
   it('describes line-attack effect entries with hit', () => {

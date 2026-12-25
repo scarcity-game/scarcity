@@ -3,6 +3,7 @@ package com.pessimisticit.scarcity.predator;
 import com.pessimisticit.scarcity.controller.Choice.Plan;
 import com.pessimisticit.scarcity.controller.Choice.Situation;
 import com.pessimisticit.scarcity.controller.TurnFrame;
+import com.pessimisticit.scarcity.hunting.Leg;
 import com.pessimisticit.scarcity.hunting.Paths;
 import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.Cell;
@@ -20,6 +21,8 @@ import com.pessimisticit.scarcity.world.model.Shape;
 import com.pessimisticit.scarcity.world.model.WorldJson;
 import com.pessimisticit.scarcity.world.model.mesh.CellMesh;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
+import com.pessimisticit.scarcity.world.model.rules.Contacts;
+import com.pessimisticit.scarcity.world.model.rules.Motion;
 import com.pessimisticit.scarcity.world.model.rules.Sight;
 import com.pessimisticit.scarcity.world.model.rules.Step;
 import io.micrometer.observation.ObservationRegistry;
@@ -105,6 +108,15 @@ final class Den {
 
     static Position to(Plan plan) {
         return WorldJson.fromJson(plan.actionSpec().params(), Step.Params.class).to();
+    }
+
+    /** Where a step to {@code to} ends in {@code turn}'s area: there, or short of it at the first thing it touches. */
+    static Position stop(Situation turn, Position to) {
+        Position from = turn.entity().position();
+        double distance = from.distanceTo(to);
+        Motion metreASecond = new Motion((to.x() - from.x()) / distance, (to.y() - from.y()) / distance);
+        double free = Contacts.first(turn.areaView(), Map.of(), turn.entity().id(), metreASecond).time();
+        return new Leg(from, to).atMost(Math.min(distance, free));
     }
 
     private static Map<String, Cell> cells() {

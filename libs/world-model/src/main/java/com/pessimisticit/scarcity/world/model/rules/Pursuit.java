@@ -28,10 +28,10 @@ public record Pursuit(AreaView areaView, Map<String, Faction> factions, double n
 
     /**
      * The nearest stairs that {@code mob} would follow someone by: taken less than {@link #WINDOW} ago by one it is
-     * hostile to, within {@link #RANGE}. Empty for a mob that can't take stairs.
+     * hostile to, within {@link #RANGE}. Empty for a mob that can't take stairs, or is dormant.
      */
     public Optional<Stairs> trail(Entity mob) {
-        if (!(mob instanceof Mob) || !mob.actions().contains(Traverse.NAME)) {
+        if (!(mob instanceof Mob) || mob.dormant() || !mob.actions().contains(Traverse.NAME)) {
             return Optional.empty();
         }
         return areaView.entities().values().stream()

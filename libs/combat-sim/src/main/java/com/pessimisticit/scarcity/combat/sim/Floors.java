@@ -126,6 +126,6 @@ record Floors(SpawnTable spawnTable, Roster roster, int floors, int fights, long
     }
 
     private static double worth(String species) {
-        return Progression.worth(Progression.characterLevel(level(species)));
+        return Progression.worth(level(species));
     }
 }
