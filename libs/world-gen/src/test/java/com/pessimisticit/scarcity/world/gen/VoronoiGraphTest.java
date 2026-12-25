@@ -41,7 +41,7 @@ class VoronoiGraphTest {
     @ParameterizedTest
     @MethodSource("seeds")
     void everyCellIsAValidConvexPolygonInsideTheBox(long seed) {
-        VoronoiGraph voronoiGraph = graph(seed, WorldGen.sites(W, H, 0.3), 3);
+        VoronoiGraph voronoiGraph = graph(seed, Tessellation.Voronoi.sites(W, H, WorldGen.cellSize(0.3)), 3);
         for (int c = 0; c < voronoiGraph.size(); c++) {
             // A wall refuses a polygon that isn't 3+ distinct vertices, convex and counter-clockwise.
             assertThat(Prototypes.get("wall").withPolygon(voronoiGraph.polygon(c))).isNotNull();
@@ -55,14 +55,14 @@ class VoronoiGraphTest {
     @ParameterizedTest
     @MethodSource("seeds")
     void theCellsFillTheBoxAndNeighboursShareEqualVertices(long seed) {
-        VoronoiGraph voronoiGraph = graph(seed, WorldGen.sites(W, H, 0.3), 3);
+        VoronoiGraph voronoiGraph = graph(seed, Tessellation.Voronoi.sites(W, H, WorldGen.cellSize(0.3)), 3);
         double area = IntStream.range(0, voronoiGraph.size()).mapToDouble(cellIndex -> area(voronoiGraph.polygon(cellIndex))).sum();
         assertThat(area).isCloseTo(W * H, within(0.05));
         for (int c = 0; c < voronoiGraph.size(); c++) {
             Set<Position> mine = new HashSet<>(voronoiGraph.polygon(c));
             assertThat(voronoiGraph.neighbours(c)).doesNotHaveDuplicates().doesNotContain(c);
             for (int n : voronoiGraph.neighbours(c)) {
-                // Exactly equal Positions, not merely close: CellWalls compares them with equals.
+                // Exactly equal Positions, not merely close: OpenCells compares them with equals.
                 long shared = voronoiGraph.polygon(n).stream().filter(mine::contains).count();
                 assertThat(shared).as("cells %d and %d", c, n).isEqualTo(2);
                 assertThat(voronoiGraph.neighbours(n)).contains(c);
@@ -87,8 +87,8 @@ class VoronoiGraphTest {
     @Test
     void theNumberOfSitesComesFromTheCellSize() {
         // Mean cell area W * H / sites = cellSize^2.
-        assertThat(WorldGen.sites(W, H, 0.3)).isEqualTo(675);
-        assertThat(WorldGen.sites(W, H, 0.6)).isEqualTo(169);
+        assertThat(Tessellation.Voronoi.sites(W, H, WorldGen.cellSize(0.3))).isEqualTo(675);
+        assertThat(Tessellation.Voronoi.sites(W, H, WorldGen.cellSize(0.6))).isEqualTo(169);
     }
 
     @Test

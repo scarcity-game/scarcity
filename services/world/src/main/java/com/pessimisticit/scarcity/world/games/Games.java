@@ -61,7 +61,7 @@ public class Games {
      * @throws IllegalArgumentException if the options' character names a race, class or background there isn't
      */
     Made arena(ArenaGame.Options options, Owner owner) {
-        ArenaGame.Arena arena = ArenaGame.make(options, owner, characters, rng, worldBuildProperties.sha());
+        ArenaGame.Arena arena = new ArenaGame(characters).make(options, owner, rng, worldBuildProperties.sha());
         String gameId = arena.game().id();
         String areaId = arena.area().id();
         tx.executeWithoutResult(_ -> {
@@ -88,7 +88,7 @@ public class Games {
      * {@code entity} is the diver: the owner plays nothing in it.
      */
     Made dive(Owner owner) {
-        return begin(DiveGame.make(owner, levelMaker.make(0), rng, worldBuildProperties.sha()));
+        return begin(new DiveGame(worldBuildProperties.sha()).make(owner, levelMaker.make(0), rng));
     }
 
     /**
@@ -130,7 +130,7 @@ public class Games {
      * {@code entity} is the orbiter: the owner plays nothing in it.
      */
     Made orbiter(Owner owner) {
-        OrbiterGame.Orbiter orbiter = OrbiterGame.make(owner, rng, worldBuildProperties.sha());
+        OrbiterGame.Orbiter orbiter = new OrbiterGame(worldBuildProperties.sha()).make(owner, rng);
         String gameId = orbiter.game().id();
         String areaId = orbiter.area().id();
         tx.executeWithoutResult(_ -> {

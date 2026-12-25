@@ -35,40 +35,36 @@ public final class Seeder {
         void made(String areaId, Levels.Level level);
     }
 
+    /**
+     * What the dive game is made from: {@code rng} draws its seed and its depth 0 ({@link Levels#make}), whose size
+     * and cell side come from {@code ranges} (#395) and mobs from {@code spawnTable} (#1507); {@code build}, the git
+     * sha of this server ({@link GameSeed#UNKNOWN_BUILD} when it doesn't know it), goes into the seed.
+     */
+    public record Recipe(RandomGenerator rng, String build, LevelShape.Ranges ranges, SpawnTable spawnTable) {
+
+        /** The main dungeon's full-size levels, by a build that doesn't know its git sha. */
+        public Recipe(RandomGenerator rng) {
+            this(rng, GameSeed.UNKNOWN_BUILD);
+        }
+
+        /** The main dungeon's full-size levels. */
+        public Recipe(RandomGenerator rng, String build) {
+            this(rng, build, LevelShape.Ranges.FULL, SpawnTable.of(SpawnTable.DUNGEON));
+        }
+    }
+
     private static final Logger LOG = LoggerFactory.getLogger(Seeder.class);
 
     private final ResourceStore resourceStore;
     private final TransactionTemplate tx;
-    private final RandomGenerator rng;
+    private final Recipe recipe;
     private final Generated generated;
-    private final String build;
-    private final LevelShape.Ranges ranges;
-    private final SpawnTable spawnTable;
 
-    /** A seeder whose build doesn't know its git sha ({@link GameSeed#UNKNOWN_BUILD}). */
-    public Seeder(ResourceStore resourceStore, TransactionTemplate tx, RandomGenerator rng, Generated generated) {
-        this(resourceStore, tx, rng, generated, GameSeed.UNKNOWN_BUILD);
-    }
-
-    /**
-     * {@code rng} draws the dive game's seed and its depth 0 ({@link Levels#make}); {@code build},
-     * the git sha of this server, goes into the seed.
-     */
-    public Seeder(ResourceStore resourceStore, TransactionTemplate tx, RandomGenerator rng, Generated generated,
-            String build) {
-        this(resourceStore, tx, rng, generated, build, LevelShape.Ranges.FULL, SpawnTable.of(SpawnTable.DUNGEON));
-    }
-
-    /** As above, with depth 0's size and cell side drawn from {@code ranges} (#395) and its mobs from {@code spawnTable} (#1507). */
-    public Seeder(ResourceStore resourceStore, TransactionTemplate tx, RandomGenerator rng, Generated generated,
-            String build, LevelShape.Ranges ranges, SpawnTable spawnTable) {
-        this.spawnTable = spawnTable;
-        this.ranges = ranges;
+    public Seeder(ResourceStore resourceStore, TransactionTemplate tx, Recipe recipe, Generated generated) {
         this.resourceStore = resourceStore;
         this.tx = tx;
-        this.rng = rng;
+        this.recipe = recipe;
         this.generated = generated;
-        this.build = build;
     }
 
     /** @return true if it seeded, false if the game already existed. */
@@ -114,9 +110,9 @@ public final class Seeder {
      */
     private void checkBuild(String gameId) {
         resourceStore.get(gameId).filter(Game.class::isInstance).map(Game.class::cast)
-                .filter(game -> game.seed() != null && !game.seed().sameBuild(build))
+                .filter(game -> game.seed() != null && !game.seed().sameBuild(recipe.build()))
                 .ifPresent(game -> LOG.warn("game {} was made by build {}, this is {}: remaking it from its seed {} may"
-                        + " differ", gameId, game.seed().build(), build, game.seed().value()));
+                        + " differ", gameId, game.seed().build(), recipe.build(), game.seed().value()));
     }
 
     /**
@@ -126,13 +122,13 @@ public final class Seeder {
      * draws go to the debug log only (a game has no log of its own; the seed replays them).
      */
     private void freshDive() {
-        GameSeed seed = GameSeed.draw(rng, build);
-        Game game = DiveGame.game(seed);
+        GameSeed seed = GameSeed.draw(recipe.rng(), recipe.build());
+        Game game = new DiveGame(recipe.build()).game(seed);
         if (LOG.isDebugEnabled()) {
             MaterialPatterns.draw(seed.value()).draws()
                     .forEach((name, draw) -> LOG.debug("game {} seed {}: {} {}", WorldIds.DIVE_GAME, seed, name, draw));
         }
-        Levels.Level level = Levels.make(0, rng, ranges, spawnTable);
+        Levels.Level level = Levels.make(0, recipe.rng(), recipe.ranges(), recipe.spawnTable());
         Entity diver = DiveGame.diver(level).withId(WorldIds.DIVER);
         List<Inhabitant> mobs = IntStream.range(0, level.mobs().size())
                 .mapToObj(index -> level.mobs().get(index).withId(WorldIds.diveMob(index))).toList();

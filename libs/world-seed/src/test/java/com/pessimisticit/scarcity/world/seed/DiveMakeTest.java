@@ -19,7 +19,7 @@ class DiveMakeTest {
 
     private static DungeonStart make(long seed) {
         SplittableRandom rng = new SplittableRandom(seed);
-        return DiveGame.make(OWNER, Levels.make(0, rng, SMALL, SpawnTable.of(SpawnTable.DUNGEON)), rng, "abc123");
+        return new DiveGame("abc123").make(OWNER, Levels.make(0, rng, SMALL, SpawnTable.of(SpawnTable.DUNGEON)), rng);
     }
 
     @Test

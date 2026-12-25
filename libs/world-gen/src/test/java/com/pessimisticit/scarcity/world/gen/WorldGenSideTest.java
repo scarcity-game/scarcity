@@ -12,16 +12,17 @@ class WorldGenSideTest {
 
     private static final double PASSER = 0.3;
 
+    private static final WorldGen WORLD_GEN = new WorldGen(new Tessellation.Squares(),
+            new RoomsAndCorridors(RoomsAndCorridors.Settings.DEFAULT));
+
     private static Layout make(double side) {
-        return WorldGen.make(24.0, 18.0, PASSER, side, new Tessellation.Squares(),
-                new RoomsAndCorridors(RoomsAndCorridors.Settings.DEFAULT), new SplittableRandom(3));
+        return WORLD_GEN.make(new WorldGen.Frame(24.0, 18.0, side, new Outline.Box()), PASSER, new SplittableRandom(3));
     }
 
     @Test
     void aSideAtOrAboveTheLeastIsUsedAndOneBelowIsRefused() {
         double least = WorldGen.cellSize(PASSER);
-        Layout plain = WorldGen.make(24.0, 18.0, PASSER, new Tessellation.Squares(),
-                new RoomsAndCorridors(RoomsAndCorridors.Settings.DEFAULT), new SplittableRandom(3));
+        Layout plain = WORLD_GEN.make(Frames.box(24.0, 18.0, PASSER), PASSER, new SplittableRandom(3));
 
         assertThat(make(1.5 * least).cells().size()).isLessThan(plain.cells().size());
         assertThat(make(least).cells()).isEqualTo(plain.cells());

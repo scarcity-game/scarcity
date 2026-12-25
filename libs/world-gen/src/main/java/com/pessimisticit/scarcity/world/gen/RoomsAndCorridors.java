@@ -11,7 +11,7 @@ import java.util.Map;
  * drawn box in metres whose cells (those with their centroid inside it, never a border cell) are
  * opened; a room that would touch an earlier one is drawn again, up to {@code attempts} times.
  * Each room is joined to the one before by an L of cells one cell wide, the side of its bend
- * drawn. Then {@link Connectivity} makes sure every open cell is reachable from the first room.
+ * drawn. Then {@link OpenCells#connect} makes sure every open cell is reachable from the first room.
  *
  * <p>As a {@link Generator} (#386): a one-cell corridor fits a disc of radius {@code need} when
  * every cell is at least {@code 2 need} wide (squares of {@link WorldGen#cellSize}), and then the
@@ -54,6 +54,36 @@ public final class RoomsAndCorridors implements Generator {
         public Room {
             cells = List.copyOf(cells);
         }
+
+        /** The cells of the box [x0, x1] x [y0, y1], or null when it has no cell all of whose neighbours are in it. */
+        static Room in(CellGraph graph, double x0, double y0, double x1, double y1) {
+            BitSet in = new BitSet(graph.size());
+            for (int c = 0; c < graph.size(); c++) {
+                if (!graph.onBorder(c) && within(graph.centroid(c), x0, y0, x1, y1)) {
+                    in.set(c);
+                }
+            }
+            int centre = centre(graph, in, new Position((x0 + x1) / 2, (y0 + y1) / 2));
+            return centre < 0 ? null : new Room(in.stream().boxed().toList(), centre);
+        }
+
+        private static boolean within(Position position, double x0, double y0, double x1, double y1) {
+            return position.x() >= x0 && position.x() <= x1 && position.y() >= y0 && position.y() <= y1;
+        }
+
+        /** The cell of {@code in} nearest {@code middle} all of whose neighbours are in it; -1 if none is. */
+        private static int centre(CellGraph graph, BitSet in, Position middle) {
+            int centre = -1;
+            double best = Double.POSITIVE_INFINITY;
+            for (int c = in.nextSetBit(0); c >= 0; c = in.nextSetBit(c + 1)) {
+                double distance = graph.centroid(c).distanceTo(middle);
+                if (distance < best && graph.neighbours(c).stream().allMatch(in::get)) {
+                    best = distance;
+                    centre = c;
+                }
+            }
+            return centre;
+        }
     }
 
     /** The open cells, and the rooms among them in the order they were drawn. */
@@ -92,14 +122,15 @@ public final class RoomsAndCorridors implements Generator {
     public Plan generate(CellGraph graph, Chance chance, double need) {
         Rooms drawn = rooms(graph, chance);
         BitSet open = drawn.open();
-        BitSet region = wideEnough(graph, need) ? open : Passages.widen(graph, open, need);
+        // A one-cell corridor fits the disc when every cell is at least 2 need wide, to rounding.
+        BitSet region = graph.atLeastAsWideAs(2 * need - TOLERANCE) ? open : new OpenCells(graph, open).widen(need);
         List<Room> rooms = drawn.rooms().stream().filter(room -> region.get(room.centre())).toList();
         if (rooms.size() < 2) {
             throw new IllegalStateException("rooms: " + rooms.size() + " room(s) a disc of " + need
                     + " m can reach; the cells are too small for " + settings);
         }
         int up = rooms.getFirst().centre();
-        int[] steps = WorldGen.steps(graph, open, up);
+        int[] steps = new OpenCells(graph, open).steps(up);
         int down = rooms.get(1).centre();
         for (Room room : rooms) {
             if (steps[room.centre()] > steps[down]) {
@@ -115,16 +146,6 @@ public final class RoomsAndCorridors implements Generator {
             }
         }
         return new Plan(open, up, down, spawns);
-    }
-
-    /** Whether every cell is at least {@code 2 need} wide, so a one-cell corridor fits the disc (to rounding). */
-    static boolean wideEnough(CellGraph graph, double need) {
-        for (int c = 0; c < graph.size(); c++) {
-            if (width(graph.polygon(c)) < 2 * need - TOLERANCE) {
-                return false;
-            }
-        }
-        return true;
     }
 
     /** A convex polygon's width: the least distance between two parallel lines either side of it. */
@@ -163,7 +184,7 @@ public final class RoomsAndCorridors implements Generator {
             corridor(graph, open, rooms.get(i - 1).centre(), rooms.get(i).centre(),
                     chance.bernoulli(0.5));
         }
-        Connectivity.connect(graph, open, rooms.getFirst().centre());
+        new OpenCells(graph, open).connect(rooms.getFirst().centre());
         return new Rooms(open, rooms.stream().filter(room -> open.get(room.centre())).toList());
     }
 
@@ -183,42 +204,12 @@ public final class RoomsAndCorridors implements Generator {
             }
             double x = chance.uniform(x0, xMax);
             double y = chance.uniform(y0, yMax);
-            Room room = room(graph, x, y, x + width, y + height);
+            Room room = Room.in(graph, x, y, x + width, y + height);
             if (room != null && !touches(graph, room, open)) {
                 return room;
             }
         }
         return null;
-    }
-
-    /** The cells of the box [x0, x1] x [y0, y1], or null when it has no cell all of whose neighbours are in it. */
-    static Room room(CellGraph graph, double x0, double y0, double x1, double y1) {
-        BitSet in = new BitSet(graph.size());
-        for (int c = 0; c < graph.size(); c++) {
-            if (!graph.onBorder(c) && within(graph.centroid(c), x0, y0, x1, y1)) {
-                in.set(c);
-            }
-        }
-        int centre = centre(graph, in, new Position((x0 + x1) / 2, (y0 + y1) / 2));
-        return centre < 0 ? null : new Room(in.stream().boxed().toList(), centre);
-    }
-
-    private static boolean within(Position position, double x0, double y0, double x1, double y1) {
-        return position.x() >= x0 && position.x() <= x1 && position.y() >= y0 && position.y() <= y1;
-    }
-
-    /** The cell of {@code in} nearest {@code middle} all of whose neighbours are in it; -1 if none is. */
-    private static int centre(CellGraph graph, BitSet in, Position middle) {
-        int centre = -1;
-        double best = Double.POSITIVE_INFINITY;
-        for (int c = in.nextSetBit(0); c >= 0; c = in.nextSetBit(c + 1)) {
-            double distance = graph.centroid(c).distanceTo(middle);
-            if (distance < best && graph.neighbours(c).stream().allMatch(in::get)) {
-                best = distance;
-                centre = c;
-            }
-        }
-        return centre;
     }
 
     /** Whether the room's cells are open already or next to an open cell. */

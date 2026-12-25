@@ -32,28 +32,38 @@ final class VoronoiCells {
         }
     }
 
-    private VoronoiCells() {
+    private final double width;
+    private final double height;
+    private final List<Position> sites;
+    private final double spacing;
+    /** The sites, each a one-vertex polygon. */
+    private final PolygonGrid grid;
+
+    /** The cells of {@code sites} in the box [0, width] by [0, height]. */
+    VoronoiCells(double width, double height, List<Position> sites) {
+        this.width = width;
+        this.height = height;
+        this.sites = sites;
+        this.spacing = Math.sqrt(width * height / Math.max(1, sites.size()));
+        this.grid = new PolygonGrid(sites.stream().map(List::of).toList(), Math.max(spacing, 1e-6));
     }
 
-    /** One convex, counter-clockwise polygon per site, clipped to [0, width] by [0, height]. */
-    static List<List<Position>> clip(double width, double height, List<Position> sites) {
-        return corners(width, height, sites).stream()
+    /** One convex, counter-clockwise polygon per site, clipped to the box. */
+    List<List<Position>> clip() {
+        return corners().stream()
                 .map(cell -> cell.stream().map(Corner::at).toList()).toList();
     }
 
     /** One cell per site, as its corners. */
-    static List<List<Corner>> corners(double width, double height, List<Position> sites) {
+    List<List<Corner>> corners() {
         List<List<Corner>> cells = new ArrayList<>(sites.size());
-        double spacing = Math.sqrt(width * height / Math.max(1, sites.size()));
-        PolygonGrid grid = new PolygonGrid(sites.stream().map(List::of).toList(), Math.max(spacing, 1e-6));
         for (int i = 0; i < sites.size(); i++) {
-            cells.add(cell(width, height, sites, i, grid, spacing));
+            cells.add(cell(i));
         }
         return cells;
     }
 
-    private static List<Corner> cell(double width, double height, List<Position> sites, int i, PolygonGrid grid,
-            double spacing) {
+    private List<Corner> cell(int i) {
         Position site = sites.get(i);
         List<Corner> polygon = List.of(new Corner(new Position(0.0, 0.0), LEFT, BOTTOM),
                 new Corner(new Position(width, 0.0), BOTTOM, RIGHT),
@@ -64,7 +74,7 @@ final class VoronoiCells {
         double inner = -1.0;
         double outer = 2.0 * spacing;
         while (inner < grid.span()) {
-            for (long key : band(sites, i, grid, inner, outer)) {
+            for (long key : band(i, inner, outer)) {
                 int j = (int) key;
                 Position other = sites.get(j);
                 if (site.distanceTo(other) > 2.0 * reach(polygon, site) + 1e-9) {
@@ -82,10 +92,10 @@ final class VoronoiCells {
      * The other sites whose distance, as a float, is over {@code inner} and at most {@code outer},
      * nearest first, as {@code (float distance bits << 32) | index}: a sortable long.
      */
-    private static long[] band(List<Position> sites, int i, PolygonGrid grid, double inner, double outer) {
+    private long[] band(int i, double inner, double outer) {
         Position site = sites.get(i);
         LongStream.Builder keys = LongStream.builder();
-        grid.near(site.x(), site.y(), site.x(), site.y(), outer * (1 + 1e-6), other -> {
+        grid.near(PolygonGrid.Window.around(site, outer * (1 + 1e-6)), other -> {
             float distance = (float) site.distanceTo(sites.get(other));
             if (other != i && distance > inner && distance <= outer) {
                 keys.add(((long) Float.floatToIntBits(distance) << 32) | other);

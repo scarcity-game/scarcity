@@ -69,7 +69,7 @@ public final class TestArea {
 
     /** The {@code index}th mouse (0 to 2), controlled by {@code microbe}. */
     public static Entity mouse(int index) {
-        return Levels.mouse(MICE.get(index));
+        return Prototypes.get("mouse").withPosition(MICE.get(index));
     }
 
     private static <T> T load(String name, Class<T> type) {

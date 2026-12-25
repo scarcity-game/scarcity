@@ -1,6 +1,8 @@
 package com.pessimisticit.scarcity.world.gen;
 
 import com.pessimisticit.scarcity.world.model.Draws;
+import com.pessimisticit.scarcity.world.model.Material;
+import com.pessimisticit.scarcity.world.model.Materials;
 import com.pessimisticit.scarcity.world.model.ResourceKind;
 import java.util.List;
 import java.util.random.RandomGenerator;
@@ -42,6 +44,17 @@ public final class Chance {
 
     public boolean bernoulli(double probability) {
         return Draws.bernoulli(rng, probability).value();
+    }
+
+    /**
+     * A level's wall material (docs/areas.md, "Materials"): a categorical over the {@link Materials} catalogue
+     * in its order by each material's {@code weight}, leaving out the materials with weight 0 (bedrock), which
+     * changes neither the weights nor their order. A game's material patterns are drawn from its seed instead
+     * ({@code MaterialPatterns}, libs/world-model).
+     */
+    public Material wallMaterial() {
+        List<Material> all = Materials.all().stream().filter(Material::drawable).toList();
+        return all.get(categorical(all.stream().map(Material::weight).toList()));
     }
 
     /**
