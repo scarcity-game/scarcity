@@ -8,7 +8,6 @@ import com.pessimisticit.scarcity.world.model.Stairs;
 import com.pessimisticit.scarcity.world.model.rules.Pursuit;
 import com.pessimisticit.scarcity.world.model.rules.Step;
 import com.pessimisticit.scarcity.world.model.rules.Traverse;
-import java.util.List;
 import java.util.Optional;
 
 /**
@@ -62,11 +61,8 @@ public class Trail {
             return Plan.of(Traverse.specFor(new Traverse.Params(trail.get().id())));
         }
         double limit = Math.min(maxDistance, Step.reach(self));
-        Optional<List<Position>> route = paths.path(Paths.Purpose.TRAIL, turn.areaView(), self.id(), to);
-        if (limit <= 0.0 || route.isEmpty() || route.get().isEmpty()) {
-            return Plan.none("no way to " + trail.get().id());
-        }
-        return Plan.of(Step.INSTANCE.spec(new Step.Params(
-                new Leg(self.position(), route.get().getFirst()).atMost(limit))));
+        return paths.step(Paths.Purpose.TRAIL, turn.areaView(), self.id(), to, limit)
+                .map(step -> Plan.of(Step.INSTANCE.spec(new Step.Params(step))))
+                .orElseGet(() -> Plan.none("no way to " + trail.get().id()));
     }
 }

@@ -4,6 +4,7 @@ import {
   exactJson,
   exactPoint,
   exactQuantity,
+  formatLevel,
   formatNumber,
   formatPoint,
   formatTime,
@@ -21,6 +22,18 @@ describe('formatNumber', () => {
     expect(formatNumber(-1234.567)).toBe('-1235');
     expect(formatNumber(0)).toBe('0');
   });
+});
+
+describe('formatLevel', () => {
+  it.each([
+    [1, '1 (0% to 2)'],
+    [1.4000000004, '1 (40% to 2)'],
+    // 1.4 - 1 is a little under 0.4 in floating point.
+    [1.4, '1 (40% to 2)'],
+    [2.999, '2 (99% to 3)'],
+    [10.5, '10 (50% to 11)'],
+    [0.5, '1 (0% to 2)'],
+  ])('%d is %s', (level, text) => expect(formatLevel(level)).toBe(text));
 });
 
 describe('formatQuantity: mass (grams)', () => {

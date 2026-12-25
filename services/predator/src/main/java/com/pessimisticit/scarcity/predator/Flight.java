@@ -2,7 +2,6 @@ package com.pessimisticit.scarcity.predator;
 
 import com.pessimisticit.scarcity.controller.Choice.Situation;
 import com.pessimisticit.scarcity.controller.ClearStep;
-import com.pessimisticit.scarcity.hunting.Leg;
 import com.pessimisticit.scarcity.hunting.Paths;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.rules.Step;
@@ -53,9 +52,8 @@ final class Flight {
     }
 
     private Optional<Run> toward(Situation turn, Position place, double limit) {
-        return paths.path(Paths.Purpose.FLEE, turn.areaView(), turn.entity().id(), place)
-                .filter(route -> !route.isEmpty())
-                .map(route -> new Run(new Leg(turn.entity().position(), route.getFirst()).atMost(limit), place));
+        return paths.step(Paths.Purpose.FLEE, turn.areaView(), turn.entity().id(), place, limit)
+                .map(to -> new Run(to, place));
     }
 
     /** The clear step that ends farthest from the nearest foe, if that is farther than here. */

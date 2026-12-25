@@ -1,5 +1,6 @@
 package com.pessimisticit.scarcity.world.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.List;
@@ -7,7 +8,8 @@ import java.util.Map;
 
 /**
  * The body world POSTs to an intelligence service's {@code /turn} (docs/actions.md, "Intelligence
- * services"): the turn, and everything the service may know to decide it.
+ * services"): the turn, and everything the service may know to decide it. Keys it doesn't
+ * know are ignored, as in {@link Memory}; not those of the entities, cells and factions in it.
  *
  * @param area the area the entity is in
  * @param entity the entity whose turn it is
@@ -23,6 +25,7 @@ import java.util.Map;
  * @param memory what the entity remembers, this turn's look round included; absent reads as nothing
  * @param passage the area's {@link Area#passage}, which a body wider than it plans its way by; null when it has none
  */
+@JsonIgnoreProperties(ignoreUnknown = true)
 public record TurnRequest(
         @JsonProperty(required = true) String area,
         @JsonProperty(required = true) String entity,

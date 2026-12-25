@@ -11,7 +11,7 @@ public final class Progression {
     /** The level an entity starts at. */
     public static final double START = 1.0;
 
-    /** The power of the character level that weights a share of a kill's experience: 3, so level 10 beside level 1 takes 99.9%. */
+    /** The power of the level that weights a share of a kill's experience: 3, so level 10 beside level 1 takes 99.9%. */
     public static final int SPLIT_POWER = 3;
 
     /** The skill points (to spend, #1486) each new character level gives. */
@@ -67,10 +67,10 @@ public final class Progression {
     }
 
     /**
-     * The experience a creature of character level {@code level} is worth: {@code level^2}, so a level 1 kill is worth 1
-     * and a level 10 kill 100.
+     * The experience the death of a creature of {@code level} is worth: {@code level^2}, of its exact level, so a
+     * level 1 kill is worth 1, a level 0.5 kill 0.25 and a level 10 kill 100.
      */
-    public static double worth(int level) {
+    public static double worth(double level) {
         return Math.pow(level, WORTH_POWER);
     }
 
@@ -89,9 +89,9 @@ public final class Progression {
         return (whole + 1 - level) * toNext(whole);
     }
 
-    /** The weight of a creature of {@code level} in splitting a kill's experience: its character level to the {@link #SPLIT_POWER}. */
+    /** The weight of a creature of {@code level} in splitting a kill's experience: its exact level to the {@link #SPLIT_POWER}. */
     public static double weight(double level) {
-        return Math.pow(characterLevel(level), SPLIT_POWER);
+        return Math.pow(level, SPLIT_POWER);
     }
 
     /**

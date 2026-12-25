@@ -9,6 +9,7 @@ import com.pessimisticit.scarcity.world.engine.SeenAdvance;
 import com.pessimisticit.scarcity.world.engine.SeenArea;
 import com.pessimisticit.scarcity.world.engine.SeenEntry;
 import com.pessimisticit.scarcity.world.engine.SnapshotEntry;
+import com.pessimisticit.scarcity.world.model.rules.AreaView;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -35,6 +36,11 @@ final class ShownAreas {
      * @param log the entries a player's character perceived, as it did; none in an area that is shown whole
      */
     record Shown(List<Change> changes, boolean reload, List<SeenEntry> log) {
+    }
+
+    /** The area as clients are shown it; empty when it is shown whole. */
+    Optional<AreaView> view(String areaId) {
+        return seenAreas.load(areaId).map(SeenArea::areaView);
     }
 
     /** Begins the view of an area just made, its log's first snapshot stored, if a user's character is in it. */

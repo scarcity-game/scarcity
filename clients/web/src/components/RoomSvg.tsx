@@ -1,5 +1,5 @@
 import { useId, type KeyboardEvent, type MouseEvent, type PointerEvent } from 'react';
-import type { MoveOverlay as Move } from '../game/control/useMoveMode.ts';
+import type { NavigationOverlay } from '../game/control/useNavigation.ts';
 import { nameOf } from '../inspector/facts.ts';
 import { isRemembered, type Resource } from '../resources/cache.ts';
 import { drawnRadius, phaseOf } from '../sprites/choice.ts';
@@ -10,7 +10,6 @@ import { FloorCells, floorCellsOf } from './FloorCells.tsx';
 import { HealthBars } from './HealthBars.tsx';
 import { PREFS } from '../prefs/catalogue.ts';
 import { usePreference } from '../prefs/store.ts';
-import { MoveOverlay } from './MoveOverlay.tsx';
 import { markState } from './markState.ts';
 import { fillOf, lookOf, patternId, type MaterialPatterns } from './materials.ts';
 import {
@@ -23,6 +22,7 @@ import {
   type Point,
 } from './shapes.ts';
 import { useMapView } from './useMapView.ts';
+import { WayOverlay } from './WayOverlay.tsx';
 
 /**
  * Where an entity is moving to, while it moves: a `step` (or any `channel`
@@ -109,7 +109,7 @@ function markHandlers(id: string, { onSelect, onHover }: RoomEvents) {
   }
   return {
     onClick: (event: MouseEvent) => {
-      if (!onSelect) return; // not selectable (move mode): the click is the map's
+      if (!onSelect) return; // not selectable (Navigate is on): the click is the map's
       event.stopPropagation();
       select();
     },
@@ -178,11 +178,11 @@ interface RoomSvgProps extends RoomEvents {
   /** Entities an effect of the advance on screen has as its target; their sprite shows being acted upon. */
   actedUpon?: ReadonlyMap<string, string>;
   /**
-   * Move mode on the user's entity's turn: the reach and the preview are drawn, a click on the
-   * map steps instead of clearing the selection, and the arrow keys don't pan.
+   * Navigate is on: the way is drawn, and a click on the map goes there instead of clearing the
+   * selection.
    */
-  move?: Move | null;
-  /** The user's own entity: it gets no health bar on the map. */
+  navigation?: NavigationOverlay | null;
+  /** The user's own entity: it gets no health bar on the map, and the arrow keys are its steps, not the map's. */
   ownId?: string;
 }
 
@@ -206,22 +206,23 @@ function followOf({ followedId, followFraming, onStopFollow, entities }: RoomSvg
 /**
  * The area as an SVG in world units. The world's origin is bottom-left with y
  * up, SVG's is top-left with y down, so every y is drawn at `height - y`.
- * A click on a mark selects it; a click on the empty map clears the selection. In move mode no mark
- * is selectable or hoverable and any click, on a mark too, steps.
+ * A click on a mark selects it; a click on the empty map clears the selection. While Navigate is on no
+ * mark is selectable or hoverable and any click, on a mark too, goes there.
  */
 export function RoomSvg(props: RoomSvgProps) {
-  const { move } = props;
-  const view = useMapView(roomBox(props), followOf(props), !move);
+  const { navigation, ownId } = props;
+  const arrowsPan = ownId === undefined;
+  const view = useMapView(roomBox(props), followOf(props), arrowsPan);
   const pointer = mapPointer(view, props);
   const scope = useId();
   const [cellsShown] = usePreference(PREFS.showFloorCells);
   return (
     <>
       <svg
-        className={move ? 'room-svg moving' : 'room-svg'}
+        className={navigation ? 'room-svg navigating' : 'room-svg'}
         role="img"
         aria-label="Room"
-        aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown + - 0"
+        aria-keyshortcuts={arrowsPan ? 'ArrowLeft ArrowRight ArrowUp ArrowDown + - 0' : '+ - 0'}
         tabIndex={0}
         viewBox={view.viewBox}
         preserveAspectRatio="xMidYMid meet"
@@ -235,11 +236,11 @@ export function RoomSvg(props: RoomSvgProps) {
   );
 }
 
-/** What the map draws, bottom to top: the floor (its cells outlined by the "Show floor cells" preference), walls, moves, move mode, marks, health bars. */
+/** What the map draws, bottom to top: the floor (its cells outlined by the "Show floor cells" preference), walls, moves, the way of Navigate, marks, health bars. */
 function RoomLayers(allProps: RoomSvgProps & { scope: string; cellsShown: boolean }) {
-  const { cellsShown, move } = allProps;
-  // In move mode nothing on the map is selectable or hoverable: a click anywhere is a step target.
-  const props = move ? { ...allProps, onSelect: undefined, onHover: undefined } : allProps;
+  const { cellsShown, navigation } = allProps;
+  // With Navigate on nothing on the map is selectable or hoverable: a click anywhere is a place to go.
+  const props = navigation ? { ...allProps, onSelect: undefined, onHover: undefined } : allProps;
   return (
     <>
       <PatternDefs {...props} />
@@ -254,7 +255,7 @@ function RoomLayers(allProps: RoomSvgProps & { scope: string; cellsShown: boolea
       />
       <PolygonMarks {...props} />
       <MoveArrows entities={props.entities} />
-      {move && <MoveOverlay overlay={move} />}
+      {navigation && <WayOverlay overlay={navigation} />}
       <RoomMarks {...props} />
       <HealthBars entities={props.entities} ownId={props.ownId} />
     </>
@@ -262,21 +263,22 @@ function RoomLayers(allProps: RoomSvgProps & { scope: string; cellsShown: boolea
 }
 
 /**
- * The map's own clicks and pointer moves: a click on the empty map clears the selection, or in
- * move mode steps toward the world point under it; in move mode the pointer is reported for the
+ * The map's own clicks and pointer moves: a click on the empty map clears the selection, or with
+ * Navigate on goes to the world point under it; then the pointer is reported too, for the
  * preview. Composed with the view's drag handlers.
  */
-function mapPointer(view: ReturnType<typeof useMapView>, { move, onSelect }: RoomSvgProps) {
+function mapPointer(view: ReturnType<typeof useMapView>, { navigation, onSelect }: RoomSvgProps) {
   function worldAt(event: { clientX: number; clientY: number }) {
     return toSvg(view.unitAt({ x: event.clientX, y: event.clientY }));
   }
   return {
-    onClick: (event: MouseEvent) => (move ? move.onStep(worldAt(event)) : onSelect?.(null)),
+    onClick: (event: MouseEvent) => 
+      navigation ? navigation.onGo(worldAt(event)) : onSelect?.(null),
     onPointerMove: (event: PointerEvent<SVGSVGElement>) => {
       view.svgProps.onPointerMove(event);
-      move?.onHover(worldAt(event));
+      navigation?.onHover(worldAt(event));
     },
-    onPointerLeave: () => move?.onHover(null),
+    onPointerLeave: () => navigation?.onHover(null),
   };
 }
 
