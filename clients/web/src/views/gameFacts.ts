@@ -55,6 +55,15 @@ export interface GameResult {
   time: number;
 }
 
+/** What the character was made of: "human fighter". */
+export function madeText({ race, characterClass }: GameResult): string {
+  return [race, characterClass].filter(Boolean).join(' ');
+}
+
+export function killerText({ killedBy }: GameResult): string {
+  return killedBy?.name ?? 'unknown';
+}
+
 function isResult(value: unknown): value is GameResult {
   const numbers = ['depth', 'level', 'kills', 'time'];
   return (
@@ -73,6 +82,11 @@ function isOwner(value: unknown): value is Owner {
   if (typeof value !== 'object' || value === null) return false;
   const { sub, username } = value as Record<string, unknown>;
   return typeof sub === 'string' && typeof username === 'string';
+}
+
+/** The wall time the game ended; null while it is played. */
+export function endedAt(game: ResourceBody): string | null {
+  return !isPlayable(game) && typeof game.statusAt === 'string' ? game.statusAt : null;
 }
 
 /** The game's owner; null for a game a seeder or a service made. */

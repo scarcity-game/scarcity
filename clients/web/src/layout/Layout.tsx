@@ -19,6 +19,7 @@ export function Layout() {
         </div>
         <NewBuildNotice />
         <div className="header-controls">
+          <ScoresLink />
           <PreferencesLink />
           <SessionControls />
         </div>
@@ -28,6 +29,12 @@ export function Layout() {
       </main>
     </>
   );
+}
+
+function ScoresLink() {
+  const { status } = useAuth();
+  if (status !== 'authenticated') return null;
+  return <Link to="/scores">High scores</Link>;
 }
 
 function LogoutButton() {

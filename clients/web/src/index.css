@@ -1,6 +1,7 @@
 @import './styles/base.css';
 @import './styles/forms.css';
 @import './styles/area-list.css';
+@import './styles/scores.css';
 @import './styles/area-screen.css';
 @import './styles/room.css';
 @import './styles/entity-panel.css';

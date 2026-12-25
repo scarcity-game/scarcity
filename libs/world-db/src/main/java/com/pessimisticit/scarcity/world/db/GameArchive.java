@@ -42,7 +42,7 @@ public final class GameArchive {
                 """, Boolean.class, gameId));
     }
 
-    /** The archived games that still have areas, oldest archived first: a deletion to carry on. */
+    /** The archived games that still have areas, the first closed first: a deletion to carry on. */
     public List<String> archivedWithAreas() {
         return jdbc.queryForList("""
                 SELECT g.id FROM resources g

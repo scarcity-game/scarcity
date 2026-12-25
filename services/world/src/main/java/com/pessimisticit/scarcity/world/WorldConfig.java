@@ -12,6 +12,7 @@ import com.pessimisticit.scarcity.world.db.AreaLogSeqs;
 import com.pessimisticit.scarcity.world.db.AreaRepository;
 import com.pessimisticit.scarcity.world.db.GameActivity;
 import com.pessimisticit.scarcity.world.db.GameProgress;
+import com.pessimisticit.scarcity.world.db.GameScores;
 import com.pessimisticit.scarcity.world.db.LogSettings;
 import com.pessimisticit.scarcity.world.db.SeenAreas;
 import com.pessimisticit.scarcity.world.db.TurnOutbox;
@@ -47,6 +48,11 @@ public class WorldConfig {
     @Bean
     GameProgress gameProgress(JdbcTemplate jdbc) {
         return new GameProgress(jdbc);
+    }
+
+    @Bean
+    GameScores gameScores(JdbcTemplate jdbc) {
+        return new GameScores(jdbc);
     }
 
     @Bean
