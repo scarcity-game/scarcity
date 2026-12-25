@@ -118,13 +118,18 @@ public final class Damage implements Effect<Damage.Params> {
         return types.values().stream().mapToDouble(Part::taken).sum();
     }
 
+    /** What {@code armour} against a type divides the damage of that type by: {@code 1 + soft(armour, ARMOUR_K)}. */
+    static double divisor(double armour) {
+        return 1.0 + Soft.of(armour, ARMOUR_K);
+    }
+
     /** The drawn {@code damage} split by {@code damageTypes} and divided by {@code armour} of each type. */
     private static Map<String, Part> mitigated(double damage, DamageTypes damageTypes, Protection armour) {
         Map<String, Part> types = new LinkedHashMap<>();
         for (DamageType type : DamageType.values()) {
             double part = damage * damageTypes.of(type);
             double typeArmour = armour.of(type);
-            double divisor = 1.0 + Soft.of(typeArmour, ARMOUR_K);
+            double divisor = divisor(typeArmour);
             types.put(type.key(), new Part(part, typeArmour, divisor, part / divisor));
         }
         return types;

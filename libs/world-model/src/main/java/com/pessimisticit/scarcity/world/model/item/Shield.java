@@ -29,7 +29,7 @@ public abstract class Shield extends Equippable {
         this.shield = shield;
     }
 
-    /** What it protects with. */
+    @Override
     public final ArmourStats armour() {
         return armour;
     }

@@ -1,0 +1,111 @@
+// The sheet of a creature (`docs/actions.md` "Sheet"): what its numbers are and do, worked out by the server's own rules.
+import type { Request } from '../resources/worldApi.ts';
+
+export type Operation = 'base' | 'add' | 'subtract' | 'multiply' | 'divide' | 'power' | 'soft';
+
+/** One step of a breakdown: it goes on from the result of the one before. */
+export interface Step {
+  label: string;
+  /** The skill or the item, for a label that stands for many. */
+  name?: string;
+  operation: Operation;
+  value: number;
+  /** The result so far. */
+  result: number;
+  /** What `value` is made of; absent when it is a given. */
+  steps?: Step[];
+}
+
+/** A number and what it is made of. */
+export interface Breakdown {
+  value: number;
+  steps: Step[];
+}
+
+export interface DamageShares {
+  slashing: number;
+  piercing: number;
+  bludgeoning: number;
+}
+
+export interface Health {
+  hp: number;
+  maxHp: Breakdown;
+  hpPerSecond: Breakdown;
+  fullHpPerSecond: Breakdown;
+  /** Null when it is whole. */
+  secondsUntilWhole: number | null;
+  /** The share of its regeneration the last blow still holds back. */
+  heldBack: number;
+  /** Until 5% is held back; null when no more is. */
+  secondsUntilRecovered: number | null;
+}
+
+export interface Level {
+  level: number;
+  toNext: Breakdown;
+  left: Breakdown;
+}
+
+export interface StatEffect {
+  effect: string;
+  operation: Operation;
+  breakdown: Breakdown;
+}
+
+export interface Stat {
+  stat: string;
+  kind: 'attribute' | 'skill' | 'load';
+  /** An attribute's or a skill's level; kilograms for a load. */
+  value: number;
+  effects: StatEffect[];
+}
+
+export interface Attack {
+  action: string;
+  /** Absent for a natural weapon. */
+  weapon?: string;
+  skill: string;
+  damageTypes: DamageShares;
+  reach: number;
+  accuracy: Breakdown;
+  /** The damage draw of a hit, before armour, truncated to [min, max). */
+  damageDraw: { dist: string; mean: Breakdown; sd: Breakdown; min: number; max: number };
+  duration: Breakdown;
+}
+
+export interface Mitigation {
+  damageType: string;
+  armour: Breakdown;
+  /** The hp of the blow it is worked through for. */
+  blow: number;
+  stopped: Breakdown;
+}
+
+export interface Defence {
+  evasion: Breakdown;
+  /** Absent when it holds none. */
+  shield?: Breakdown;
+  pieces: { name: string; protection: DamageShares; coverage: number }[];
+  mitigation: Mitigation[];
+}
+
+export interface CreatureSheet {
+  /** The game time all of it is as of. */
+  time: number;
+  health?: Health;
+  level?: Level;
+  stats: Stat[];
+  offence: Attack[];
+  defence: Defence;
+}
+
+export function getSheet(
+  request: Request,
+  entity: string,
+  signal?: AbortSignal,
+): Promise<CreatureSheet> {
+  return request<CreatureSheet>(`/api/world/sheet?entity=${encodeURIComponent(entity)}`, {
+    signal,
+  });
+}

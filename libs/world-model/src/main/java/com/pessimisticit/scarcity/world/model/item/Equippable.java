@@ -1,5 +1,6 @@
 package com.pessimisticit.scarcity.world.model.item;
 
+import com.pessimisticit.scarcity.world.model.ArmourStats;
 import com.pessimisticit.scarcity.world.model.Check;
 import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.Protection;
@@ -47,6 +48,11 @@ public abstract class Equippable extends Item {
     /** The actions it lets its wearer take while equipped, beside the wearer's own; none by default. */
     public List<String> actions() {
         return List.of();
+    }
+
+    /** What it protects with; null for a piece that is no armour. */
+    public ArmourStats armour() {
+        return null;
     }
 
     /** What it adds to its wearer's armour while equipped; null when nothing. */

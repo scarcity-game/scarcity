@@ -1,0 +1,284 @@
+package com.pessimisticit.scarcity.combat;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
+
+import com.pessimisticit.scarcity.combat.Breakdown.Operation;
+import com.pessimisticit.scarcity.world.model.Area;
+import com.pessimisticit.scarcity.world.model.Attributes;
+import com.pessimisticit.scarcity.world.model.Creature;
+import com.pessimisticit.scarcity.world.model.DamageTypes;
+import com.pessimisticit.scarcity.world.model.Entity;
+import com.pessimisticit.scarcity.world.model.Equipment;
+import com.pessimisticit.scarcity.world.model.Growth;
+import com.pessimisticit.scarcity.world.model.Item;
+import com.pessimisticit.scarcity.world.model.ItemPrototypes;
+import com.pessimisticit.scarcity.world.model.Npc;
+import com.pessimisticit.scarcity.world.model.Position;
+import com.pessimisticit.scarcity.world.model.Progression;
+import com.pessimisticit.scarcity.world.model.Protection;
+import com.pessimisticit.scarcity.world.model.Prototypes;
+import com.pessimisticit.scarcity.world.model.rules.Actor;
+import com.pessimisticit.scarcity.world.model.rules.DiscoverSkill;
+import com.pessimisticit.scarcity.world.model.rules.FakeContext;
+import com.pessimisticit.scarcity.world.model.rules.Hearing;
+import com.pessimisticit.scarcity.world.model.rules.Noise;
+import com.pessimisticit.scarcity.world.model.rules.ScriptedRandom;
+import com.pessimisticit.scarcity.world.model.rules.Step;
+import com.pessimisticit.scarcity.world.model.rules.TestArea;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Stream;
+import org.junit.jupiter.api.Test;
+import tools.jackson.databind.JsonNode;
+
+/** The sheet's numbers are those of the rules that use them. */
+class CreatureSheetTest {
+
+    private static final String SELF = "entity:00000000-0000-4000-8000-000000000020";
+    private static final String OTHER = "entity:00000000-0000-4000-8000-000000000021";
+    private static final double STRUCK_AT = 10.0;
+    private static final List<String> KIT = List.of("short-sword", "buckler", "leather-cap", "leather-armour", "pebble");
+
+    private static Map<String, Double> skills() {
+        Map<String, Double> skills = new LinkedHashMap<>();
+        skills.put("swords", 2.0);
+        skills.put("unarmed", 0.5);
+        skills.put("throwing", 1.0);
+        skills.put("dodging", 1.5);
+        skills.put("armour", 3.0);
+        skills.put("shields", 4.0);
+        skills.put("toughness", 5.0);
+        skills.put("listening", 2.5);
+        return skills;
+    }
+
+    private static Creature goblin() {
+        return (Creature) Prototypes.get("goblin").withPosition(new Position(5.0, 4.0))
+                .withAttributes(new Attributes(2.31, 4.1, 3.9, 4.0)).withSkills(Map.of());
+    }
+
+    /** A goblin of every kind of skill, hide of 1, 2 and 0, struck to 3 hp when the area's time was {@link #STRUCK_AT}. */
+    private static Creature skilled() {
+        Creature tough = (Creature) new Growth(goblin().withSkills(skills())).toughenedAtMaking();
+        return tough.withNaturalProtection(new Protection(1.0, 2.0, 0.0)).struck(3.0, STRUCK_AT);
+    }
+
+    /** {@code creature} with the {@link #KIT} equipped, facing one like it, at {@code time}. */
+    private static FakeContext armed(Creature creature, double time) {
+        List<Item> items = KIT.stream().map(ItemPrototypes::get)
+                .map(item -> item.slots().isEmpty() ? item : (Item) item.withEquipped(true)).toList();
+        FakeContext ctx = context(new Equipment(creature, items).refreshed(), time);
+        items.forEach(item -> ctx.createItem(SELF, item));
+        return ctx;
+    }
+
+    private static FakeContext context(Entity entity, double time) {
+        return new FakeContext(new Area("Test room", time), Map.of(SELF, entity, OTHER, goblin()),
+                new ScriptedRandom().normal(3.0, 0.0));
+    }
+
+    private static CreatureSheet sheet(FakeContext ctx) {
+        return CreatureSheet.of(ctx, SELF);
+    }
+
+    private static MeleeAttack.Result blow(FakeContext ctx, String source, String target, String shield) {
+        new MeleeAttack(Damage.INSTANCE, DiscoverSkill.INSTANCE, Noise.INSTANCE).run(new MeleeAttack.Params(source, target, shield), ctx);
+        return (MeleeAttack.Result) ctx.result;
+    }
+
+    private static StatEffects.Stat stat(CreatureSheet sheet, String name) {
+        return sheet.stats().stream().filter(stat -> stat.stat().equals(name)).findFirst().orElseThrow();
+    }
+
+    private static double effect(CreatureSheet sheet, String stat, String effect) {
+        return stat(sheet, stat).effects().stream().filter(each -> each.effect().equals(effect)).findFirst()
+                .orElseThrow().breakdown().value();
+    }
+
+    private static double apply(String operation, double before, double value) {
+        return switch (operation) {
+            case "base" -> value;
+            case "add" -> before + value;
+            case "subtract" -> before - value;
+            case "multiply" -> before * value;
+            case "divide" -> before / value;
+            case "power" -> Math.pow(before, value);
+            case "soft" -> Math.log(1 + before / value);
+            default -> throw new AssertionError(operation);
+        };
+    }
+
+    /** Checks that the steps of every breakdown under {@code node} come to its value, and returns how many there are. */
+    private static int combined(JsonNode node) {
+        int found = 0;
+        if (node.has("value") && node.has("steps")) {
+            double result = Double.NaN;
+            for (JsonNode step : node.get("steps")) {
+                result = apply(step.get("operation").asString(), result, step.get("value").asDouble());
+                assertThat(step.get("result").asDouble()).as(step.toString()).isCloseTo(result, within(1e-9));
+            }
+            assertThat(node.get("value").asDouble()).as(node.toString()).isCloseTo(result, within(1e-9));
+            found++;
+        }
+        for (JsonNode child : node) {
+            found += combined(child);
+        }
+        return found;
+    }
+
+    @Test
+    void theStepsOfEveryBreakdownCombineToItsNumber() {
+        Stream.of(armed(skilled(), 15.0), context(skilled(), 15.0), context(goblin(), 15.0),
+                context(goblin().withSpeed(null), 15.0)).forEach(ctx ->
+                assertThat(combined(TestArea.PLAIN.valueToTree(sheet(ctx)))).isGreaterThan(20));
+    }
+
+    @Test
+    void aBlowIsTheRulesOwn() {
+        FakeContext ctx = armed(skilled(), 15.0);
+        CreatureSheet sheet = sheet(ctx);
+        Offence.Attack strike = sheet.offence().getFirst();
+        MeleeAttack.Result result = blow(ctx, SELF, OTHER, null);
+        assertThat(strike.action()).isEqualTo("strike");
+        assertThat(strike.weapon()).isEqualTo("short sword");
+        assertThat(strike.accuracy().value()).isEqualTo(result.accuracy().value());
+        assertThat(effect(sheet, "strength", "blow-damage")).isEqualTo(result.force().strength());
+        assertThat(effect(sheet, "swords", "blow-damage")).isEqualTo(result.force().skill());
+        assertThat(effect(sheet, "dexterity", "accuracy")).isEqualTo(result.accuracy().dexterity());
+        Damage.Params drawn = ctx.triggered.stream().map(call -> call.params()).filter(Damage.Params.class::isInstance)
+                .map(Damage.Params.class::cast).findFirst().orElseThrow();
+        assertThat(strike.damageDraw().mean().value()).isEqualTo(drawn.mean());
+        assertThat(strike.damageDraw().sd().value()).isEqualTo(drawn.sd());
+        assertThat(strike.damageDraw().min()).isEqualTo(drawn.min());
+        assertThat(strike.damageDraw().max()).isEqualTo(drawn.max());
+        assertThat(strike.damageTypes()).isEqualTo(drawn.damageTypes());
+        assertThat(strike.duration().value()).isEqualTo(new Strike(null).duration(new Strike.Params(OTHER), ctx.peek(SELF)));
+    }
+
+    @Test
+    void aBashIsTheRulesOwn() {
+        FakeContext ctx = armed(skilled(), 15.0);
+        Offence.Attack bash = sheet(ctx).offence().get(1);
+        MeleeAttack.Result result = blow(ctx, SELF, OTHER, Bash.shieldOf(SELF, ctx).orElseThrow());
+        assertThat(bash.action()).isEqualTo("bash");
+        assertThat(bash.accuracy().value()).isEqualTo(result.accuracy().value());
+        assertThat(bash.damageDraw().mean().value()).isEqualTo(result.force().mean());
+        assertThat(bash.duration().value()).isEqualTo(new Bash(null).duration(new Bash.Params(OTHER), ctx.peek(SELF)));
+    }
+
+    @Test
+    void evasionIsTheRulesOwnWithTheShieldAndTheLoad() {
+        FakeContext ctx = armed(skilled(), 15.0);
+        CreatureSheet sheet = sheet(ctx);
+        MeleeAttack.Evasion evasion = blow(ctx, OTHER, SELF, null).evasion();
+        assertThat(sheet.defence().evasion().value()).isEqualTo(evasion.value());
+        assertThat(sheet.defence().shield().value()).isEqualTo(evasion.shield()).isGreaterThan(1.0);
+        assertThat(effect(sheet, "worn", "evasion")).isEqualTo(evasion.encumbrance()).isGreaterThan(1.0);
+        assertThat(sheet.defence().pieces()).extracting(Defence.Piece::name)
+                .containsExactly("buckler", "leather cap", "leather armour");
+    }
+
+    @Test
+    void whatArmourStopsIsWhatTheDamageRuleTakesOff() {
+        FakeContext ctx = armed(skilled(), 15.0);
+        for (Defence.Mitigation mitigation : sheet(ctx).defence().mitigation()) {
+            DamageTypes types = new DamageTypes(mitigation.damageType().equals("slashing") ? 1 : 0,
+                    mitigation.damageType().equals("piercing") ? 1 : 0,
+                    mitigation.damageType().equals("bludgeoning") ? 1 : 0);
+            FakeContext struck = armed((Creature) skilled().withMaxHp(1000.0).withHp(1000.0), 15.0);
+            // The draw is 3 sd above its mean: 9 + 3 x 1/3.
+            Damage.INSTANCE.run(new Damage.Params(SELF, new Position(1.0, 1.0), mitigation.blow() - 1.0, 1.0 / 3, 0.0,
+                    Double.MAX_VALUE, types), struck);
+            double taken = ((Damage.Result) struck.result).taken();
+            assertThat(mitigation.stopped().value()).isCloseTo(mitigation.blow() - taken, within(1e-9)).isPositive();
+        }
+    }
+
+    @Test
+    void everyStatDoesSomething() {
+        assertThat(sheet(armed(skilled(), 15.0)).stats()).hasSize(5 + skills().size())
+                .allSatisfy(stat -> assertThat(stat.effects()).as(stat.stat()).isNotEmpty());
+    }
+
+    private static double stepLoudness(Entity walker) {
+        Actor self = TestArea.actor(SELF, walker, Map.of());
+        return ((Noise.Params) Step.INSTANCE.onStart(new Step.Params(new Position(6.0, 4.0)), self).getFirst().params())
+                .loudness();
+    }
+
+    @Test
+    void howMuchQuieterDexterityMakesAStepIsTheRulesOwn() {
+        Entity walker = new Npc("walker", "walker").withPosition(new Position(5.0, 4.0)).withMass(70_000.0)
+                .withRadius(0.3).withSpeed(1.0);
+        Entity dexterous = walker.withAttributes(goblin().attributes());
+        assertThat(stepLoudness(walker) / stepLoudness(dexterous))
+                .isCloseTo(effect(sheet(context(dexterous, 15.0)), "dexterity", "step-noise"), within(1e-12))
+                .isGreaterThan(1.0);
+    }
+
+    @Test
+    void hearingIsTheRulesOwn() {
+        CreatureSheet sheet = sheet(context(skilled(), 15.0));
+        assertThat(effect(sheet, "intelligence", "hearing") * effect(sheet, "listening", "hearing"))
+                .isEqualTo(new Hearing(skilled()).keenness()).isGreaterThan(1.0);
+    }
+
+    @Test
+    void anUndiscoveredSkillIsNowhereInTheSheet() {
+        String json = TestArea.PLAIN.valueToTree(sheet(armed(goblin(), 15.0))).toString();
+        assertThat(json).contains("\"strength\"").doesNotContain("dodging", "toughness", "listening", "shields\",\"name", "\"skill\",\"name");
+    }
+
+    @Test
+    void healthJustAfterABlowIsHeldBackAndTheTimesLandOnWhole() {
+        Health health = sheet(context(skilled(), STRUCK_AT)).health();
+        Creature creature = skilled();
+        assertThat(health.hp()).isEqualTo(3.0);
+        assertThat(health.heldBack()).isEqualTo(0.9);
+        assertThat(health.fullHpPerSecond().value()).isEqualTo(creature.hpPerSecond());
+        assertThat(health.hpPerSecond().value()).isCloseTo(0.1 * creature.hpPerSecond(), within(1e-12));
+        assertThat(creature.asOf(STRUCK_AT + health.secondsUntilWhole()).hp()).isEqualTo(creature.maxHp());
+        assertThat(creature.asOf(STRUCK_AT + health.secondsUntilWhole() - 1e-6).hp()).isLessThan(creature.maxHp());
+        Creature recovered = (Creature) creature.asOf(STRUCK_AT + health.secondsUntilRecovered());
+        assertThat(recovered.healing().suppression()).isCloseTo(Health.RECOVERED, within(1e-12));
+    }
+
+    @Test
+    void hpIsAsOfTheAreasTime() {
+        Health later = sheet(context(skilled(), STRUCK_AT + 30.0)).health();
+        assertThat(later.hp()).isEqualTo(skilled().asOf(STRUCK_AT + 30.0).hp()).isGreaterThan(3.0);
+        assertThat(later.maxHp().value()).isEqualTo(skilled().maxHp());
+        assertThat(later.maxHp().steps().getLast().operation()).isEqualTo(Operation.MULTIPLY);
+        assertThat(effect(sheet(context(skilled(), 40.0)), "toughness", "max-hp"))
+                .isEqualTo(Progression.toughnessFactor(5.0));
+    }
+
+    @Test
+    void aWholeOneRegainsNothingAndHasNoTimesToWaitFor() {
+        Health health = sheet(context(goblin(), 15.0)).health();
+        assertThat(health.hpPerSecond().value()).isZero();
+        assertThat(health.fullHpPerSecond().value()).isPositive();
+        assertThat(health.secondsUntilWhole()).isNull();
+        assertThat(health.secondsUntilRecovered()).isNull();
+        assertThat(health.heldBack()).isZero();
+    }
+
+    @Test
+    void theExperienceLeftIsWhatReachesTheNextLevel() {
+        CreatureSheet.Level level = sheet(context(goblin(), 15.0)).level();
+        assertThat(level.level()).isEqualTo(2);
+        assertThat(Progression.advance(2.31, level.left().value())).isEqualTo(3.0);
+        assertThat(Progression.advance(2.31, 0.999 * level.left().value())).isLessThan(3.0);
+    }
+
+    @Test
+    void oneWithNoAttributesOrHpHasASheetToo() {
+        CreatureSheet sheet = sheet(context(TestArea.orbiter(), 15.0));
+        assertThat(sheet.health()).isNull();
+        assertThat(sheet.level()).isNull();
+        assertThat(sheet.offence()).isEmpty();
+        assertThat(sheet.defence().evasion().value()).isPositive();
+    }
+}

@@ -228,6 +228,26 @@
   font-weight: bold;
 }
 
+/* The character's picture opens its sheet. */
+.unit-frame-picture {
+  flex: none;
+  display: flex;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: none;
+  cursor: pointer;
+}
+
+.unit-frame-picture:hover {
+  border-color: currentColor;
+}
+
+.unit-frame-picture:focus-visible {
+  outline: 2px solid Highlight;
+  outline-offset: 1px;
+}
+
 .unit-frame-title {
   display: flex;
   gap: 0.5rem;

@@ -14,7 +14,11 @@ that need a whole advance (`StrikeTest`) live in the engine.
   scatter and mass, takes `ctx.random()` directly and is not logged (root
   `AGENTS.md`, "Randomness").
 - Change a formula in the rule that uses it (`MeleeAttack.Blow`, `Damage`,
-  `Strike`), never in `StrikeOdds`, which only reads them.
+  `Strike`), never in `StrikeOdds` or `CreatureSheet`, which only read them. The
+  sheet's breakdowns repeat a formula's steps: change them with it
+  (`CreatureSheetTest` compares them).
+- A rule that starts to read a stat gets an entry in `StatEffects`, or the
+  character sheet doesn't tell of it.
 - Diminishing returns go through `Soft`. No caps.
 - `Arms` is the one place a blow's weapon is chosen.
 - After a change to a rule or a constant, regenerate `libs/combat-sim`'s reports.

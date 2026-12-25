@@ -10,6 +10,8 @@ interface Props {
   /** The map is centred on this entity. */
   centred: boolean;
   onCentre: () => void;
+  /** Shows the entity in the inspector. */
+  onShow: (entityId: string) => void;
 }
 
 interface Stat {
@@ -70,8 +72,23 @@ export function unitStats(entity: Resource): Stat[] {
   return stats;
 }
 
+/** The entity's sprite, which shows it in the inspector. */
+function Picture({ entity, onShow }: Pick<Props, 'entity' | 'onShow'>) {
+  return (
+    <button
+      type="button"
+      className="unit-frame-picture"
+      aria-label={`Show ${resourceName(entity)} in the inspector`}
+      title="Character sheet"
+      onClick={() => onShow(entity.id)}
+    >
+      <SpriteIcon entity={entity} size={48} />
+    </button>
+  );
+}
+
 /** The entity the signed-in user controls: its sprite, name, whose turn it is and its numbers. */
-export function UnitFrame({ entity, myTurn, centred, onCentre }: Props) {
+export function UnitFrame({ entity, myTurn, centred, onCentre, onShow }: Props) {
   return (
     <section
       className="unit-frame"
@@ -79,7 +96,7 @@ export function UnitFrame({ entity, myTurn, centred, onCentre }: Props) {
       aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown"
       data-turn={myTurn ? 'yours' : 'other'}
     >
-      <SpriteIcon entity={entity} size={48} />
+      <Picture entity={entity} onShow={onShow} />
       <div className="unit-frame-body">
         <div className="unit-frame-title">
           <strong>{resourceName(entity)}</strong>

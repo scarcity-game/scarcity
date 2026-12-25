@@ -324,6 +324,8 @@ function areaScene(
   return {
     view,
     area,
+    /** Not a replay: what the server says of now holds. */
+    live: replay.state === null,
     now: replay.state?.gameTime ?? numberField(area, 'time'),
     actedUpon: frame.actedUpon,
     entities: shownEntities(areaId, area, frame.resources),
@@ -548,7 +550,7 @@ function AreaInspector({
 }) {
   const { selectedId, select } = selection;
   const { user } = useAuth();
-  const playing = user !== null && ownEntity(scene.area, scene.view, user.id) !== null;
+  const own = user === null ? null : ownEntity(scene.area, scene.view, user.id);
   return (
     <Inspector
       gameId={gameId}
@@ -557,7 +559,8 @@ function AreaInspector({
       resources={scene.view}
       onSelect={select}
       isStale={isStale}
-      following={playing ? undefined : following}
+      following={own === null ? following : undefined}
+      sheetOf={scene.live ? own?.entity.id : undefined}
       now={scene.now}
     />
   );

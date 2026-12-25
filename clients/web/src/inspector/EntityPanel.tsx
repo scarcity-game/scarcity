@@ -3,7 +3,7 @@ import { SpriteIcon } from '../sprites/Sprite.tsx';
 import type { CellLookup } from './cellFacts.ts';
 import { factsOf, nameOf, type Fact, type Surroundings } from './facts.ts';
 
-function FactList({ facts }: { facts: readonly Fact[] }) {
+export function FactList({ facts }: { facts: readonly Fact[] }) {
   return (
     <dl className="entity-facts">
       {facts.map((fact) => (
@@ -13,6 +13,19 @@ function FactList({ facts }: { facts: readonly Fact[] }) {
         </div>
       ))}
     </dl>
+  );
+}
+
+/** The entity's icon beside its name. */
+export function EntityHead({ resource, stale = false }: { resource: Resource; stale?: boolean }) {
+  return (
+    <div className="entity-panel-head">
+      {resource.resourceKind === 'entity' && <SpriteIcon entity={resource} />}
+      <h3 className="entity-panel-title">
+        {nameOf(resource)}
+        {stale && <em> (stale)</em>}
+      </h3>
+    </div>
   );
 }
 
@@ -50,13 +63,7 @@ export function EntityPanel(props: EntityPanelProps) {
   const { main, more } = shownFacts(resource, brief, around);
   return (
     <div className="entity-panel" data-resource-id={resource.id}>
-      <div className="entity-panel-head">
-        {resource.resourceKind === 'entity' && <SpriteIcon entity={resource} />}
-        <h3 className="entity-panel-title">
-          {nameOf(resource)}
-          {stale && <em> (stale)</em>}
-        </h3>
-      </div>
+      <EntityHead resource={resource} stale={stale} />
       {shownFromMemory(resource, around.resources) && (
         <p className="entity-remembered">Last seen here; out of sight now</p>
       )}
