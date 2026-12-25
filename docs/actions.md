@@ -299,6 +299,11 @@ always sent, so its service knows what it can't strike through.
 - `Mind` is typed. A new intelligence adds the modes and optional fields it
   needs. A stored one must still read, so taking a mode or a field out needs a
   migration of `mob_memory`.
+- **A key a pod doesn't know in the memory, the mind, the turn request or the
+  response is ignored**, so an older pod reads what a newer one wrote, and drops the
+  key if it saves the memory. So a mob has to do without any new key: never keep in
+  its memory what must not be lost. The entities, cells and actions inside stay
+  strict, as do new values of a known key, such as a `mode`.
 - Memory is saved in the transaction that commits the action, apart from the
   resources. **No read, subscription or log shows it to a player.** It goes with
   its mob, and a mob that crosses to another area starts afresh.

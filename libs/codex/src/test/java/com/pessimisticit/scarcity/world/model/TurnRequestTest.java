@@ -64,6 +64,31 @@ class TurnRequestTest {
     }
 
     @Test
+    void anUnknownKeyOfTheRequestOrItsMemoryIsIgnoredButNotOneOfAnEntity() {
+        Entity mouse = Prototypes.get("mouse").withPosition(new Position(0.5, 0.5)).withId(MOUSE);
+        ObjectNode newer = WorldJson.toObject(request(mouse).build());
+        newer.put("weather", "rain");
+        ((ObjectNode) newer.path("memory")).put("smelt", "blood");
+        assertThat(WorldJson.fromJson(newer.toString(), TurnRequest.class).memory()).isEqualTo(Memory.NONE);
+        ((ObjectNode) newer.path("self")).put("weather", "rain");
+        assertThatThrownBy(() -> WorldJson.fromJson(newer.toString(), TurnRequest.class))
+                .isInstanceOf(WorldJsonException.class).hasMessageContaining("weather: unknown key");
+    }
+
+    @Test
+    void anUnknownKeyOfTheAnswerOrItsMindIsIgnoredButNotOneOfTheAction() {
+        ActionSpec wait = new ActionSpec("wait", WorldJson.toObject(Map.of("duration", 1.0)));
+        TurnAnswer answer = new TurnAnswer(wait, null, new Mind(Mind.Mode.HUNT, 1.0, null, null));
+        ObjectNode newer = WorldJson.toObject(answer);
+        newer.put("weather", "rain");
+        ((ObjectNode) newer.path("mind")).put("mood", "sulky");
+        assertThat(WorldJson.fromJson(newer.toString(), TurnAnswer.class)).isEqualTo(answer);
+        ((ObjectNode) newer.path("actionSpec")).put("weather", "rain");
+        assertThatThrownBy(() -> WorldJson.fromJson(newer.toString(), TurnAnswer.class))
+                .isInstanceOf(WorldJsonException.class).hasMessageContaining("weather: unknown key");
+    }
+
+    @Test
     void selfMustBeTheTurnsEntity() {
         Entity other = Prototypes.get("mouse").withId(WALL);
         assertThatThrownBy(() -> request(other).build())
