@@ -84,9 +84,9 @@ view. Contracts: `docs/resources.md`, `docs/websocket.md`, `docs/actions.md`.
 - A wall is drawn with its own polygon, or that of the cell it names. A wall whose
   cell isn't loaded isn't drawn, never a disc. Cells are never marks.
 - **Fog of war:** a cell or entity with `remembered: true` is out of sight, shown as
-  last seen (`isRemembered`). Draw it dimmed, and never act
-  on it: no target, pick-up, move arrow or Follow. Remembered walls still block a
-  strike.
+  last seen (`isRemembered`). Draw it dimmed, never act on it (no target, pick-up,
+  move arrow or Follow), and never say what it does now, such as that it sleeps.
+  Remembered walls still block a strike.
 - **The server decides.** Controls offer only what the entity's `actions` hold
   and what would be accepted now, but a refusal is always possible and is shown.
   Rules mirrored for that (`inReach.ts`, `itemRules.ts`, `skillRules.ts` in
@@ -104,6 +104,7 @@ view. Contracts: `docs/resources.md`, `docs/websocket.md`, `docs/actions.md`.
 - **The arrow keys** step whenever the user has a character in the area, and pan only
   for a spectator. A widget with arrow keys of its own needs a role in
   `useStepKeys.ts`.
+- **An action's key** (`useActionKey.ts`) does what its button does, only when the button would.
 - A profile the new-game form doesn't know is left out, and the choices come
   from the server's profiles, never hard-coded.
 - The entity panel shows the server's values. A missing value is a dash, never

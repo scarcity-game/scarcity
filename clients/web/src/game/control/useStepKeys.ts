@@ -3,8 +3,8 @@ import { isArrowKey } from './steps.ts';
 
 const FORM_FIELDS = 'input, select, textarea, [contenteditable]';
 
-/** Widgets with arrow keys of their own (WAI-ARIA), even for those they ignore: a vertical splitter's up and down. */
-const OWN_ARROWS = [
+/** Widgets with keys of their own (WAI-ARIA), arrows or letters, even for those they ignore: a vertical splitter's up and down. */
+export const OWN_KEYS = [
   FORM_FIELDS,
   ...['separator', 'slider', 'spinbutton', 'tablist', 'menu', 'menubar'].map(
     (role) => `[role="${role}"]`,
@@ -14,11 +14,11 @@ const OWN_ARROWS = [
   ),
 ].join(', ');
 
-function isWithin(target: EventTarget | null, selector: string): boolean {
+export function isWithin(target: EventTarget | null, selector: string): boolean {
   return target instanceof Element && target.closest(selector) !== null;
 }
 
-function isPlainKey(event: KeyboardEvent): boolean {
+export function isPlainKey(event: KeyboardEvent): boolean {
   return !(
     event.defaultPrevented ||
     event.altKey ||
@@ -45,7 +45,7 @@ export function useStepKeys(keys: StepKeys | null): void {
     function onKey(event: KeyboardEvent) {
       if (!isPlainKey(event)) return;
       if (event.key === 'Escape') latest.current?.onEscape(isWithin(event.target, FORM_FIELDS));
-      if (!isArrowKey(event.key) || isWithin(event.target, OWN_ARROWS)) return;
+      if (!isArrowKey(event.key) || isWithin(event.target, OWN_KEYS)) return;
       event.preventDefault();
       latest.current?.onArrow(event.key);
     }

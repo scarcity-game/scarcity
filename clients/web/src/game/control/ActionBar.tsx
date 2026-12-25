@@ -7,6 +7,7 @@ import { StairsAction } from './StairsAction.tsx';
 import { StrikeAction } from './StrikeAction.tsx';
 import { ThrowAction } from './ThrowAction.tsx';
 import type { Navigation } from './useNavigation.ts';
+import { YellAction } from './YellAction.tsx';
 
 /** The panels the bar opens above itself, one at a time. */
 export type PanelKind = ItemsPanelKind | 'skills';
@@ -66,6 +67,8 @@ function Action({ type, ...props }: { type: string } & Props) {
       return <ThrowAction {...{ entity, myTurn, view, selectedId, onSelect }} />;
     case 'traverse':
       return <StairsAction entity={entity} myTurn={myTurn} view={view} />;
+    case 'yell':
+      return <YellAction entity={entity} myTurn={myTurn} held={navigation.walking} />;
     default:
       return null;
   }

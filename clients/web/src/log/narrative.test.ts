@@ -141,6 +141,64 @@ describe('being stopped', () => {
   });
 });
 
+describe('a noise', () => {
+  const heard = { listener: ME, kind: 'fight', loudness: 2.345678, direction: 'north-east' };
+  function hears(params: Keys): string[] {
+    return after(effect(2, 'hear', { ...heard, seen: false, ...params }));
+  }
+
+  it.each([
+    [{}, 'you hear fighting to the north-east (loudness 2.346)'],
+    [{ kind: 'yell', direction: 'west' }, 'you hear a yell to the west (loudness 2.346)'],
+    [{ kind: 'step', direction: 'south' }, 'you hear footsteps to the south (loudness 2.346)'],
+    [{ direction: undefined }, 'you hear fighting right here (loudness 2.346)'],
+    [{ kind: 'song' }, 'you hear a noise to the north-east (loudness 2.346)'],
+  ])('from out of sight is told by what I learnt: %#', (params, line) =>
+    expect(hears(params)).toEqual([line]),
+  );
+
+  it('names nobody, and has the exact loudness behind the rounded one', () => {
+    const area = snapshot({ [ME]: me, [GOBLIN]: creature('goblin', 8) });
+    const resources = walled();
+    const scene = { resources, walls: wallsOf(resources), userId: USER };
+    const [line] = narrate([area, effect(2, 'hear', { ...heard, seen: false })], scene);
+    expect(line!.parts.filter((part) => typeof part !== 'string')).toEqual([
+      { shown: '2.346', exact: '2.345678' },
+    ]);
+  });
+
+  it('is not told when I see what made it, nor when another hears it', () => {
+    expect(hears({ seen: true })).toEqual([]);
+    expect(hears({ listener: GOBLIN })).toEqual([]);
+  });
+
+  it('is told to a spectator by the name of who hears it', () => {
+    const area = snapshot({ [ME]: me });
+    const entries = [area, effect(2, 'hear', { ...heard, seen: false })];
+    expect(told(entries, new Map(), 'someone-else')).toEqual([
+      'alice hears fighting to the north-east (loudness 2.346)',
+    ]);
+  });
+
+  it('of a yell names who yells in sight, and nobody out of sight', () => {
+    const yell = { kind: 'yell', loudness: 495, from: { x: 8, y: 0 } };
+    expect(after(effect(2, 'noise', { ...yell, by: ME }))).toEqual(['you yell!']);
+    expect(after(effect(2, 'noise', { ...yell, by: GOBLIN }))).toEqual(['the goblin yells!']);
+    expect(after(effect(2, 'noise', { ...yell, by: GOBLIN, kind: 'fight' }))).toEqual([]);
+    const hidden = snapshot({ [ME]: me, [GOBLIN]: creature('goblin', 8) });
+    expect(told([hidden, effect(2, 'noise', { ...yell, by: GOBLIN })], walled())).toEqual([]);
+  });
+
+  it('that teaches me to listen interrupts me, not a blow', () => {
+    const lines = after(
+      effect(2, 'hear', { ...heard, seen: false }),
+      { ...effect(3, 'discover-skill', { entity: ME, skill: 'listening' }), cause: 2 },
+      entry(4, 'action-interrupted', { resource: ME, cause: 3 }),
+    );
+    expect(lines.slice(1)).toEqual(['you discover a skill: listening', 'the noise interrupts you']);
+  });
+});
+
 describe('what tells nothing', () => {
   it('is the bookkeeping, and what the rules skipped', () => {
     const quiet = [

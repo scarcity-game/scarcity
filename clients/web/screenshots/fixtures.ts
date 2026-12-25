@@ -545,6 +545,8 @@ interface FogView {
 const fogView = JSON.parse(readFileSync(new URL('./fogView.json', import.meta.url), 'utf8')) as FogView;
 /** The jackal last seen in the western corridor. */
 export const FOG_JACKAL = fogView.entities.find((each) => each.name === 'jackal' && each.remembered === true)!.id;
+/** The kobold in sight. */
+export const FOG_KOBOLD = fogView.entities.find((each) => each.name === 'kobold')!.id;
 export const fogItems = arenaItems(43);
 export const fogEntities = [
   ...fogView.entities.map((each) => ({ ...entity(each.id, each), id: each.id, children: each.children })),

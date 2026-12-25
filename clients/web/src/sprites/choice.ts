@@ -53,6 +53,11 @@ function actionTypeOf(entity: Resource): string | null {
   return typeof action.type === 'string' ? action.type : null;
 }
 
+/** Whether it is seen to be asleep (docs/actions.md, "Dormant mobs"): never of a remembered one, which may have woken. */
+export function isAsleep(entity: Resource): boolean {
+  return actionTypeOf(entity) === 'sleep';
+}
+
 /**
  * The appearance an entity is drawn with: the one the game writes on it (docs/creatures.md, "Appearance"), or none
  * when it has none or it is not one.

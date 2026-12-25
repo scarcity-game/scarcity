@@ -19,8 +19,9 @@ repo root.
   entry, are shown whatever the minimum level.
 - A dead creature's name selects the corpse it left.
 - **Narrative tab:** the Game entries told in the second person. It tells only
-  what the user's entity does, suffers or sees, and of experience and skills
-  only its own; a spectator is told of everyone.
+  what the user's entity does, suffers, sees or hears, and of experience and skills
+  only its own; a spectator is told of everyone. A noise from out of sight is told
+  from its `hear` entry alone, never with a guess at who made it or where.
   It greets a creature the first time it comes into view, and nobody already in
   view when the log starts in the middle.
 - **Client messages** live in memory only and have no `seq`: no cause link, not

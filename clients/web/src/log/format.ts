@@ -7,6 +7,8 @@ import {
   formatPoint,
   formatQuantity,
 } from '../format/units.ts'
+import { numberField } from '../resources/fields.ts'
+import { heardWhat } from './noiseWords.ts'
 import type { LogBy, LogDraw, LogEntry } from './types.ts'
 
 function isRange(value: unknown): value is { min: number; max: number } {
@@ -41,14 +43,14 @@ export function shortId(id: string): string {
   return `${prefix}:…${suffix.slice(-4)}`
 }
 
-function effectParam(entry: LogEntry, key: 'target' | 'source'): string | null {
+function effectParam(entry: LogEntry, key: 'target' | 'source' | 'listener'): string | null {
   const value = entry.loggedEffect?.params?.[key]
   return value && typeof value === 'string' ? value : null
 }
 
 export function entityOf(entry: LogEntry): string|null {
   if (entry.resource) return entry.resource
-  const target = effectParam(entry, 'target')
+  const target = effectParam(entry, 'target') ?? effectParam(entry, 'listener')
   if (target !== null) return target
   const firstEntityChange = (entry.changes ?? []).find(change => change.type === 'entity')
   if (firstEntityChange) return firstEntityChange.id
@@ -125,9 +127,17 @@ const EFFECT_TEXT: Record<string, (result: Fields) => string> = {
   'next-stage': describeNextStage,
 }
 
+// Someone heard a noise (`hear`), which has no result: what it learnt is in the params.
+function describeHear(entry: LogEntry): string {
+  const params = entry.loggedEffect?.params
+  const loudness = numberField(params, 'loudness')
+  return `hears ${heardWhat(params)}` + (loudness === undefined ? '' : `, loudness ${formatNumber(loudness)}`)
+}
+
 function describeEffect(entry: LogEntry): string {
   const type = entry.loggedEffect?.type
   if (type === 'line-attack') return describeLineAttack(entry)
+  if (type === 'hear') return describeHear(entry)
   const text = type === undefined ? undefined : EFFECT_TEXT[type]
   if (text) return text(fieldsOf(entry.result))
   return describeAnyEffect(type, entry.result)
@@ -213,8 +223,9 @@ export function exactDraw(draw: LogDraw): string {
   return exactJson(draw)
 }
 
-/** What a line's numbers were before they were cut (its result, else what was reported), or undefined. */
+/** What a line's numbers were before they were cut (its result, else what was reported or heard), or undefined. */
 export function exactDetail(entry: LogEntry): string | undefined {
+  if (entry.loggedEffect?.type === 'hear') return exactJson(entry.loggedEffect.params)
   const exact = entry.result !== undefined ? entry.result : entry.reported
   return exact === undefined || exact === null ? undefined : exactJson(exact)
 }
