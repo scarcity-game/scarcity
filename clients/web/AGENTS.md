@@ -91,10 +91,19 @@ view. Contracts: `docs/resources.md`, `docs/websocket.md`, `docs/actions.md`.
   and what would be accepted now, but a refusal is always possible and is shown.
   Rules mirrored for that (`inReach.ts`, `itemRules.ts`, `skillRules.ts` in
   `src/game/control/`) must match the contract docs. Strike odds come from the
-  server (`docs/actions.md`, "Odds"); never work them out here.
+  server (`docs/actions.md`, "Odds"); never work them out here. The same goes for
+  the way to a point ("The way to a point").
 - **The user's turn** is `area.activeEntity.entity` being their entity, read
   from the cached area. Post one intent at a time, with `ifVersion`, and only once
   the view holds the version the last answer gave.
+- **Navigate** (a click on the map) posts one short `step` at a time and plans again
+  after each. A mob that comes into sight doesn't interrupt a step, so its length
+  (`WALK_STEP_SECONDS`) is how long the character walks on in the mob's sight. The
+  next step waits until the map has played the last one: otherwise the character
+  is far ahead of its picture when the player stops it.
+- **The arrow keys** step whenever the user has a character in the area, and pan only
+  for a spectator. A widget with arrow keys of its own needs a role in
+  `useStepKeys.ts`.
 - A profile the new-game form doesn't know is left out, and the choices come
   from the server's profiles, never hard-coded.
 - The entity panel shows the server's values. A missing value is a dash, never
@@ -108,6 +117,8 @@ view. Contracts: `docs/resources.md`, `docs/websocket.md`, `docs/actions.md`.
 to 4 significant figures, so each display site puts the exact value
 (`exactNumber`, `exactQuantity`, `exactPoint`, `exactJson`) in a `title`.
 `formatRoughQuantity` is only for a number that follows the pointer.
+A character level is shown with `formatLevel` ("1 (40% to 2)"); a skill's level
+is a plain number.
 
 ## Sprites
 Code: `src/sprites/`. Art and manifest: `content/sprites` and its `AGENTS.md`.

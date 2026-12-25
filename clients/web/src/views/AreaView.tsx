@@ -12,7 +12,7 @@ import { errorMessage, isAbortError } from '../api/client.ts';
 import { useAuth } from '../auth/AuthProvider.tsx';
 import { ControlHud } from '../game/control/ControlHud.tsx';
 import { useOwnEntity } from '../game/control/useOwnEntity.ts';
-import { useMoveMode, type MoveMode } from '../game/control/useMoveMode.ts';
+import { useNavigation, type Navigation } from '../game/control/useNavigation.ts';
 import { ownEntity, type OwnEntity } from '../game/turn.ts';
 import { GameTimeReadout } from '../components/GameTimeReadout.tsx';
 import { SpriteClockContext, useOwnedSpriteClock } from '../sprites/clock.ts';
@@ -328,6 +328,8 @@ function areaScene(
     actedUpon: frame.actedUpon,
     entities: shownEntities(areaId, area, frame.resources),
     cells: cellsOf(area, view, resources),
+    /** The room shows the area as it is now: no advance is being played. */
+    settled: frame.resources === view,
   };
 }
 
@@ -415,19 +417,19 @@ interface AreaRoomProps {
   mapRef: RefObject<HTMLDivElement>;
 }
 
-/** The user's own entity here (live only: none in a replay), its move mode, and how the game went once it died. */
+/** The user's own entity here (live only: none in a replay), how it moves, and how the game went once it died. */
 function useAreaControl({ gameId, scene, following, replaying }: AreaRoomProps) {
   const found = useOwnEntity(scene.area, scene.view, following);
   const own = replaying ? null : found;
-  const move = useMoveMode(own, scene.view);
+  const navigation = useNavigation(own, scene);
   const result = useGameOver(gameId, found);
-  return { own, move, result: replaying ? null : result };
+  return { own, navigation, result: replaying ? null : result };
 }
 
 interface AreaControlsProps {
   own: OwnEntity | null;
   result: GameResult | null;
-  move: MoveMode;
+  navigation: Navigation;
   scene: AreaRoomProps['scene'];
   following: Following;
   selection: Selection;
@@ -435,7 +437,7 @@ interface AreaControlsProps {
 
 /** Under the map: the controls for the user's own entity, when they have one here, or how the game went once it died. */
 function AreaControls(props: AreaControlsProps) {
-  const { own, result, move, scene, following, selection } = props;
+  const { own, result, navigation, scene, following, selection } = props;
   if (own === null) return result && <GameResultPanel result={result} />;
   const id = own.entity.id;
   return (
@@ -444,7 +446,7 @@ function AreaControls(props: AreaControlsProps) {
       view={scene.view}
       centred={following.followedId === id}
       onCentre={() => following.follow(id)}
-      move={move}
+      navigation={navigation}
       selectedId={selection.selectedId}
       onSelect={selection.select}
     />
@@ -462,7 +464,7 @@ function AreaHoverCard({ scene, selection }: Pick<AreaRoomProps, 'scene' | 'sele
 function AreaRoom(props: AreaRoomProps) {
   const { scene, highlightId, replaying, loadError, selection, following, mapRef } = props;
   const materialPatterns = useMaterialPatterns(props.gameId);
-  const { own, move, result } = useAreaControl(props);
+  const { own, navigation, result } = useAreaControl(props);
   return (
     <div className="area-room" data-replay={replaying ? 'true' : undefined} ref={mapRef}>
       {scene.area ? (
@@ -477,14 +479,14 @@ function AreaRoom(props: AreaRoomProps) {
           actedUpon={scene.actedUpon}
           onSelect={selection.select}
           onHover={selection.onHover}
-          move={move.overlay}
+          navigation={navigation.overlay}
           ownId={own?.entity.id}
         />
       ) : (
         !loadError && <p>Loading area…</p>
       )}
       <AreaHoverCard scene={scene} selection={selection} />
-      <AreaControls {...{ own, result, move, scene, following, selection }} />
+      <AreaControls {...{ own, result, navigation, scene, following, selection }} />
     </div>
   );
 }

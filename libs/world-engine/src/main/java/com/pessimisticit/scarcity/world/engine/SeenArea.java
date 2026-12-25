@@ -1,9 +1,13 @@
 package com.pessimisticit.scarcity.world.engine;
 
 import com.pessimisticit.scarcity.world.model.Area;
+import com.pessimisticit.scarcity.world.model.Cell;
+import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Resource;
 import com.pessimisticit.scarcity.world.model.ResourceKind;
+import com.pessimisticit.scarcity.world.model.rules.AreaView;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -22,6 +26,21 @@ public record SeenArea(Area area, Map<String, Seen> things) {
     public SeenArea {
         Objects.requireNonNull(area, "area");
         things = Collections.unmodifiableMap(new LinkedHashMap<>(things));
+    }
+
+    /** The area with the entities and cells of this view. A wall whose cell isn't in it has no shape, and is left out. */
+    public AreaView areaView() {
+        Map<String, Cell> cells = new HashMap<>();
+        Map<String, Entity> entities = new HashMap<>();
+        things.forEach((id, seen) -> {
+            if (seen.resource() instanceof Cell cell) {
+                cells.put(id, cell);
+            } else if (seen.resource() instanceof Entity entity) {
+                entities.put(id, entity);
+            }
+        });
+        entities.values().removeIf(entity -> entity.cell() != null && !cells.containsKey(entity.cell()));
+        return AreaView.of(area.id(), area, entities, cells);
     }
 
     /** {@code entry}, a snapshot of the area, as the player reads it: it holds only what is in this view. */

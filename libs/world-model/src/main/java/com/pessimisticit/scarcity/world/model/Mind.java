@@ -1,5 +1,6 @@
 package com.pessimisticit.scarcity.world.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
@@ -7,6 +8,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
  * What a mob is about, which its intelligence keeps in mind for it from one turn to the next (docs/actions.md,
  * "Memory"). The intelligence writes it; world stores it and sends it back, and no rule reads it. A new intelligence
  * adds the modes and fields it needs, optional ones, so that the minds already stored still read.
+ * Keys it doesn't know are ignored, as in {@link Memory}.
  *
  * @param mode what it is doing
  * @param since the game time it has been doing that
@@ -16,6 +18,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
  * @param awake the game time of its first turn since it was made or last slept; null for one that has had none
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
+@JsonIgnoreProperties(ignoreUnknown = true)
 public record Mind(
         @JsonProperty(required = true) Mode mode,
         @JsonProperty(required = true) double since,

@@ -16,7 +16,10 @@ public record Attributes(double level, double strength, double dexterity, double
         Check.positive(intelligence, "intelligence");
     }
 
-    /** The character level: the floor of {@code level}, at least 1 ({@link Progression#characterLevel}); what every rule reads. */
+    /**
+     * The character level: the floor of {@code level}, at least 1 ({@link Progression#characterLevel}). Only for what
+     * comes in wholes, as a level-up does; other rules read the exact {@code level}.
+     */
     public int characterLevel() {
         return Progression.characterLevel(level);
     }

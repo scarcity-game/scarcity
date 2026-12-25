@@ -59,7 +59,7 @@ describe('entityFacts', () => {
     const { main, more } = entityFacts(goblin, { now: 1042 });
     expect(main.map((f) => [f.label, f.value])).toEqual([
       ['hp', '8.25 / 10.5'],
-      ['level', '2.4'],
+      ['level', '2 (40% to 3)'],
       ['speed', '500 mm/s'],
       ['action', 'moving, 1 s left'],
       ['faction', 'goblins'],
@@ -115,7 +115,7 @@ describe('entityFacts', () => {
     const facts = rowsOf(mouse);
     expect(facts.map((f) => [f.label, f.value])).toEqual(
       expect.arrayContaining([
-        ['level', '1.012'],
+        ['level', '1 (1% to 2)'],
         ['strength', '0.5'],
         ['dexterity', '4'],
         ['intelligence', '1'],

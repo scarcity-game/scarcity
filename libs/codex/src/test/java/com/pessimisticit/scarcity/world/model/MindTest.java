@@ -39,11 +39,11 @@ class MindTest {
     }
 
     @Test
-    void anUnknownModeOrFieldIsRefused() {
+    void anUnknownModeIsRefusedAndAnUnknownFieldIgnored() {
         assertThatThrownBy(() -> WorldJson.fromJson("{\"mode\":\"sulk\",\"since\":1.0}", Mind.class))
                 .hasMessageContaining("mode");
-        assertThatThrownBy(() -> WorldJson.fromJson("{\"mode\":\"hunt\",\"since\":1.0,\"colour\":\"red\"}", Mind.class))
-                .hasMessageContaining("colour");
+        assertThat(WorldJson.fromJson("{\"mode\":\"hunt\",\"since\":1.0,\"colour\":\"red\"}", Mind.class))
+                .isEqualTo(new Mind(Mode.HUNT, 1.0, null, null));
     }
 
     @Test

@@ -11,6 +11,9 @@ are in `libs/world-model`.
 - For several children of one parent use `applyChildren`: one version bump, and it
   checks everything before it writes. A loop of `create` or `delete` bumps the
   parent each time.
+- A row's children are matched by `parent_id BETWEEN r.id AND r.id`. Don't turn
+  it back into `=`: with a few big areas the planner then scans the table once per
+  row returned, fresh statistics or not.
 - A created resource starts at version 1, but one that already has an id and a
   version keeps it, so an entity that changes area continues its sequence.
 - Notifications sent while a subscriber is disconnected are lost, and nothing
