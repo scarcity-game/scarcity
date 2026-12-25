@@ -65,7 +65,7 @@ class CellPathTest {
 
     /** Plans the diver to {@code to}, asserting the way and that every leg of the path is clear. */
     private static Pathfinder.Plan planClear(AreaView view, Position to, Pathfinder.Way way) {
-        Pathfinder.Plan plan = Pathfinder.plan(view, DIVER, to, Pathfinder.Settings.DEFAULT);
+        Pathfinder.Plan plan = new Pathfinder(view, DIVER).plan(to);
         assertThat(plan.way()).isEqualTo(way);
         assertEveryLegIsClear(view, plan.path().orElseThrow());
         return plan;
@@ -76,7 +76,7 @@ class CellPathTest {
     void onEveryGeneratedLevelTheDiverReachesTheStairsDownByLegsItCanTake(long seed) {
         for (Layout layout : List.of(voronoi(24.0, 18.0, seed), squares(seed))) {
             AreaView view = level(layout);
-            Pathfinder.Plan plan = Pathfinder.plan(view, DIVER, layout.down(), Pathfinder.Settings.DEFAULT);
+            Pathfinder.Plan plan = new Pathfinder(view, DIVER).plan(layout.down());
             List<Position> path = plan.path().orElseThrow(() -> new AssertionError("no path, seed " + seed));
             assertThat(path.getLast()).isEqualTo(layout.down());
             assertEveryLegIsClear(view, path);
@@ -93,7 +93,7 @@ class CellPathTest {
         AreaView view = level(layout);
         assertThat(view.entities()).as("205 walls and the diver").hasSize(206);
 
-        Pathfinder.Plan plan = Pathfinder.plan(view, DIVER, layout.down(), Pathfinder.Settings.DEFAULT);
+        Pathfinder.Plan plan = new Pathfinder(view, DIVER).plan(layout.down());
 
         assertThat(plan.way()).isEqualTo(Pathfinder.Way.CELLS);
         assertThat(plan.mended()).as("the funnel's legs are clear as they are").isZero();
@@ -106,7 +106,7 @@ class CellPathTest {
         for (AreaView view : List.of(room(diverAt(2.0, 6.0), wall(4.8, 1.5, 5.2, 8.0)),
                 room(diverAt(6.0, 4.5), wall(3.0, 5.0, 7.0, 5.5), wall(6.5, 1.5, 7.0, 5.5)),
                 room(diverAt(4.8 - RADIUS, 6.0), wall(4.8, 1.5, 5.2, 8.0)))) {
-            Pathfinder.Plan plan = Pathfinder.plan(view, DIVER, to, Pathfinder.Settings.DEFAULT);
+            Pathfinder.Plan plan = new Pathfinder(view, DIVER).plan(to);
             assertThat(plan.way()).isEqualTo(Pathfinder.Way.CELLS);
             assertThat(plan.mended()).isZero();
         }
@@ -125,7 +125,7 @@ class CellPathTest {
         AreaView view = room(diverAt(2.0, 3.5), wall(4.8, 0.0, 5.2, 3.15), wall(4.8, 3.85, 5.2, 8.0));
         Position to = new Position(8.0, 3.5);
 
-        Pathfinder.Plan plan = Pathfinder.plan(view, DIVER, to, Pathfinder.Settings.DEFAULT);
+        Pathfinder.Plan plan = new Pathfinder(view, DIVER).plan(to);
 
         assertThat(plan.path()).contains(List.of(to));
         AreaView off = room(diverAt(2.0, 6.5), wall(4.8, 0.0, 5.2, 3.15), wall(4.8, 3.85, 5.2, 8.0));
@@ -139,7 +139,7 @@ class CellPathTest {
         // so a grid would link them; the edge between the cells is 0.55 wide.
         AreaView view = room(diverAt(2.0, 4.25), wall(4.95, 0.0, 5.05, 4.0), wall(4.95, 4.55, 5.05, 8.0));
 
-        Pathfinder.Plan plan = Pathfinder.plan(view, DIVER, new Position(8.0, 4.25), Pathfinder.Settings.DEFAULT);
+        Pathfinder.Plan plan = new Pathfinder(view, DIVER).plan(new Position(8.0, 4.25));
 
         assertThat(plan.way()).isEqualTo(Pathfinder.Way.CELLS);
         assertThat(plan.path()).isEmpty();
@@ -151,12 +151,12 @@ class CellPathTest {
         AreaView view = level(layout);
         Pathfinder.Settings few = new Pathfinder.Settings(10, 3, 2.0);
 
-        Pathfinder.Plan plan = Pathfinder.plan(view, DIVER, layout.down(), few);
+        Pathfinder.Plan plan = new Pathfinder(view, DIVER, few).plan(layout.down());
 
         assertThat(plan.way()).isEqualTo(Pathfinder.Way.CELLS);
         assertThat(plan.path()).isEmpty();
         assertThat(plan.expanded()).isEqualTo(10);
-        assertThat(Pathfinder.plan(view, DIVER, layout.down(), Pathfinder.Settings.DEFAULT).path()).isPresent();
+        assertThat(new Pathfinder(view, DIVER).plan(layout.down()).path()).isPresent();
     }
 
     @Test
@@ -172,7 +172,7 @@ class CellPathTest {
         // minutes to make (its passages check is superlinear), not the search.
         Layout layout = voronoi(48.0, 36.0, 11);
         AreaView view = level(layout);
-        Pathfinder.plan(view, DIVER, layout.down(), Pathfinder.Settings.DEFAULT);
+        new Pathfinder(view, DIVER).plan(layout.down());
 
         ThreadMXBean threads = (ThreadMXBean) ManagementFactory.getThreadMXBean();
         long bytes = threads.getCurrentThreadAllocatedBytes();
@@ -180,7 +180,7 @@ class CellPathTest {
         int runs = 5;
         Pathfinder.Plan plan = null;
         for (int i = 0; i < runs; i++) {
-            plan = Pathfinder.plan(view, DIVER, layout.down(), Pathfinder.Settings.DEFAULT);
+            plan = new Pathfinder(view, DIVER).plan(layout.down());
         }
         double ms = (System.nanoTime() - start) / 1e6 / runs;
         double mb = (threads.getCurrentThreadAllocatedBytes() - bytes) / 1e6 / runs;

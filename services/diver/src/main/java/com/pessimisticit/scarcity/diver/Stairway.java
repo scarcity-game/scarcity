@@ -65,7 +65,7 @@ public class Stairway {
         }
         AreaView all = turn.areaView();
         String self = turn.entity().id();
-        return Pathfinder.path(all, self, to).or(() -> Pathfinder.path(withoutSleepers(all), self, to));
+        return new Pathfinder(all, self).path(to).or(() -> new Pathfinder(withoutSleepers(all), self).path(to));
     }
 
     /** The area without its dormant mobs: one never gets out of the way by itself, but the noise of steps toward it wakes it. */
@@ -75,8 +75,9 @@ public class Stairway {
         return AreaView.of(all.areaId(), all.area(), awake, all.cells());
     }
 
-    /** Whether {@code stairs} are close enough for {@code traverse}. */
-    public static boolean inReach(Entity self, Stairs stairs) {
-        return self.position().distanceTo(stairs.position()) <= Traverse.REACH;
+    /** Whether the nearest stairs down are close enough for {@code traverse}. */
+    public boolean inReach(Situation turn) {
+        Position from = turn.entity().position();
+        return down(turn).filter(stairs -> from.distanceTo(stairs.position()) <= Traverse.REACH).isPresent();
     }
 }

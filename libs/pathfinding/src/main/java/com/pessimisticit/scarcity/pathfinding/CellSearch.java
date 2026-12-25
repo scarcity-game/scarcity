@@ -20,7 +20,7 @@ import java.util.Optional;
  */
 final class CellSearch {
 
-    /** The cells from start to goal, and the opening (index into the graph's arrays) into each but the first. */
+    /** The cells from start to goal, and the opening (the graph's link) into each but the first. */
     record Corridor(int[] cells, int[] links) {
     }
 
@@ -75,12 +75,12 @@ final class CellSearch {
             expanded++;
             closed[current] = true;
             Position at = point(current, start, goal, from, to);
-            for (int link = graph.first[current]; link < graph.first[current + 1]; link++) {
-                int neighbor = graph.to[link];
+            for (int link = graph.firstLink(current); link < graph.endLink(current); link++) {
+                int neighbor = graph.neighbour(link);
                 if (closed[neighbor] || !passable(link, neighbor, goal) || refuse(neighbor, goal, hops[current] + 1)) {
                     continue;
                 }
-                Position mid = Geometry.midpoint(graph.left[link], graph.right[link]);
+                Position mid = graph.left(link).midpoint(graph.right(link));
                 Position next = point(neighbor, start, goal, from, to);
                 double newCost = cost[current] + at.distanceTo(mid) + mid.distanceTo(next) + penalty(neighbor);
                 if (newCost < cost[neighbor]) {
@@ -100,12 +100,12 @@ final class CellSearch {
         if (cell == start) {
             return from;
         }
-        return cell == goal ? to : graph.centroids.get(cell);
+        return cell == goal ? to : graph.centroid(cell);
     }
 
     private boolean passable(int link, int cell, int goal) {
         double least = radius + Pathfinder.TIGHT;
-        return 2 * least <= graph.width[link] && (cell == goal || least <= graph.clearance[cell]);
+        return 2 * least <= graph.width(link) && (cell == goal || least <= graph.clearance(cell));
     }
 
     private boolean refuse(int cell, int goal, int hop) {

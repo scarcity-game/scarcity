@@ -27,7 +27,7 @@ public final class DescendChoice implements Choice {
         if (stairs.isEmpty()) {
             return Plan.none("no stairs down in " + situation.turnFrame().area());
         }
-        if (!Stairway.inReach(situation.entity(), stairs.get())) {
+        if (!stairway.inReach(situation)) {
             return Plan.none("the stairs down are out of reach");
         }
         return Plan.of(new Traverse.Params(stairs.get().id()).spec());

@@ -61,9 +61,9 @@ class FootingTest {
         for (int i = 0; i < 200; i++) {
             Cell cell = floor.get(random.nextInt(floor.size()));
             Position corner = cell.polygon().get(random.nextInt(cell.polygon().size()));
-            Position picked = Geometry.toward(corner, cell.position(), 0.02);
+            Position picked = corner.toward(cell.position(), 0.02);
             Position stand = new Footing(view, DIVER).at(picked).orElseThrow();
-            assertEveryLegIsClear(view, Pathfinder.path(view, DIVER, stand).orElseThrow());
+            assertEveryLegIsClear(view, new Pathfinder(view, DIVER).path(stand).orElseThrow());
         }
     }
 }
