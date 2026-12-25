@@ -4,17 +4,15 @@ import static com.pessimisticit.scarcity.resourcemodel.Changes.batch;
 import static com.pessimisticit.scarcity.resourcemodel.Changes.change;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.pessimisticit.scarcity.world.model.ResourceKind;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
-
-import com.pessimisticit.scarcity.world.model.ResourceKind;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-
 import tools.jackson.databind.node.ObjectNode;
 
 /** One channel per area, LISTENed only while wanted, and the turn notices every subscriber gets (#378). */

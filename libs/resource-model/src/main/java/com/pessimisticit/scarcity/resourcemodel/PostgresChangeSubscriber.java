@@ -62,13 +62,13 @@ public class PostgresChangeSubscriber implements ChangeSubscriber {
     }
 
     @Override
-    public void addListener(Consumer<ChangeBatch> listener) {
-        listeners.add(listener);
+    public void addListener(ChangeListener listener) {
+        listeners.add(listener::onBatch);
     }
 
     @Override
-    public void addTurnListener(Consumer<TurnNotice> listener) {
-        turnListeners.add(listener);
+    public void addTurnListener(TurnListener listener) {
+        turnListeners.add(listener::onNotice);
     }
 
     @Override
@@ -144,10 +144,10 @@ public class PostgresChangeSubscriber implements ChangeSubscriber {
     private void run() {
         long backoff = 250;
         while (running) {
-            try {
-                connect();
+            try (Connection opened = listenConnectionFactory.open()) {
+                listenOn(opened);
                 backoff = 250;
-                poll();
+                poll(opened);
             } catch (Exception e) {
                 if (running) {
                     LOG.warn("resource-changes listener connection lost ({}); retrying in {} ms", e.toString(),
@@ -158,7 +158,7 @@ public class PostgresChangeSubscriber implements ChangeSubscriber {
                 synchronized (lock) {
                     active.clear();
                 }
-                closeQuietly();
+                connection = null;
             }
             if (!running) {
                 return;
@@ -172,8 +172,8 @@ public class PostgresChangeSubscriber implements ChangeSubscriber {
         }
     }
 
-    private void connect() throws SQLException {
-        Connection conn = listenConnectionFactory.open();
+    /** Sets up a fresh connection; {@link #stop} closes it under the poll thread. */
+    private void listenOn(Connection conn) throws SQLException {
         connection = conn;
         conn.setAutoCommit(true);
         try {
@@ -187,8 +187,7 @@ public class PostgresChangeSubscriber implements ChangeSubscriber {
         LOG.info("listening on {}", Channels.TURNS);
     }
 
-    private void poll() throws SQLException {
-        Connection conn = connection;
+    private void poll(Connection conn) throws SQLException {
         PGConnection pg = conn.unwrap(PGConnection.class);
         long lastCheck = System.nanoTime();
         while (running) {
@@ -287,14 +286,12 @@ public class PostgresChangeSubscriber implements ChangeSubscriber {
     }
 
     private void closeQuietly() {
-        Connection conn = connection;
+        Connection open = connection;
         connection = null;
-        if (conn != null) {
-            try {
-                conn.close();
-            } catch (SQLException ignored) {
-                // already dead
-            }
+        try (open) {
+            // closing is all there is to do
+        } catch (SQLException ignored) {
+            // already dead
         }
     }
 }

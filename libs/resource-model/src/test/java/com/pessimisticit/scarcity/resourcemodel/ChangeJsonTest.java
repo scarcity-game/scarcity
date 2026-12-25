@@ -4,7 +4,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.pessimisticit.scarcity.resourcemodel.ChangeBatch.Change;
+import com.pessimisticit.scarcity.resourcemodel.ChangeBatch.Change.Delta;
 import com.pessimisticit.scarcity.resourcemodel.ChangeBatch.Change.Kind;
+import com.pessimisticit.scarcity.resourcemodel.ChangeBatch.Change.ResourceVersion;
 import com.pessimisticit.scarcity.world.model.Controller;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Position;
@@ -98,8 +100,8 @@ class ChangeJsonTest {
     void createdDeletedAndStubCarryNoState() {
         Change created = Change.created("entity:c", ResourceKind.ENTITY, 1);
         Change deleted = Change.deleted("entity:d", ResourceKind.ENTITY);
-        Change stub = Change.update(ResourceKind.AREA, "area:s", 9,
-                Json.MAPPER.createObjectNode().put("time", 1.0), null, null, null).stub();
+        Change stub = Change.update(new ResourceVersion(ResourceKind.AREA, "area:s", 9),
+                new Delta(Json.MAPPER.createObjectNode().put("time", 1.0), null, null, null)).stub();
 
         assertThat(Json.MAPPER.writeValueAsString(created))
                 .isEqualTo("{\"resourceKind\":\"entity\",\"id\":\"entity:c\",\"version\":1,\"created\":true}");

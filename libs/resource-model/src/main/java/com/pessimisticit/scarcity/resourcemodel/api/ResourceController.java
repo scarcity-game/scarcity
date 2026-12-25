@@ -2,6 +2,7 @@ package com.pessimisticit.scarcity.resourcemodel.api;
 
 import com.pessimisticit.scarcity.resourcemodel.LogSeqSource;
 import com.pessimisticit.scarcity.resourcemodel.Page;
+import com.pessimisticit.scarcity.resourcemodel.ResourceQuery;
 import com.pessimisticit.scarcity.resourcemodel.ResourceStore;
 import com.pessimisticit.scarcity.resourcemodel.VersionChecksum;
 import com.pessimisticit.scarcity.world.model.Ids;
@@ -65,8 +66,9 @@ public class ResourceController {
         if (filter.size() + hasFilters.size() > MAX_FILTERS) {
             throw new IllegalArgumentException("at most " + MAX_FILTERS + " filter parameters");
         }
-        return resourceStore.find(ResourceKind.of(type), params.get("game"), params.get("child"), filter, hasFilters,
-                page(params), size(params));
+        ResourceQuery resourceQuery = new ResourceQuery(ResourceKind.of(type), params.get("game"), params.get("child"),
+                filter, hasFilters);
+        return resourceStore.find(resourceQuery, page(params), size(params));
     }
 
     @GetMapping("/{id}/children")
