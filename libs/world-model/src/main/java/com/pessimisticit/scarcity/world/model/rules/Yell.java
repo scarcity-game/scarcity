@@ -17,8 +17,11 @@ public final class Yell implements Action<Yell.Params> {
     /** Seconds of game time it takes. */
     public static final double DURATION = 0.1;
 
-    /** How loud it is a metre away: far over any blow. */
-    public static final double LOUDNESS = 495.0;
+    /**
+     * How loud it is a metre away: over any blow, but an ordinary creature hears it within 18 m, not all over a level
+     * (some 52 by 44 m), or every fight with a yell in it would wake them all.
+     */
+    public static final double LOUDNESS = 255.0;
 
     private final Effect<Noise.Params> noise;
 
