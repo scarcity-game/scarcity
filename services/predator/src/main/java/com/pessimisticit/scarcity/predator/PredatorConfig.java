@@ -7,6 +7,7 @@ import com.pessimisticit.scarcity.hunting.Paths;
 import com.pessimisticit.scarcity.world.model.rules.Step;
 import com.pessimisticit.scarcity.world.model.rules.Traverse;
 import com.pessimisticit.scarcity.world.model.rules.Wait;
+import com.pessimisticit.scarcity.world.model.rules.Yell;
 import io.micrometer.observation.ObservationRegistry;
 import java.util.random.RandomGenerator;
 import org.springframework.context.annotation.Bean;
@@ -19,7 +20,13 @@ class PredatorConfig {
     @Bean
     Hunter hunter(PredatorProperties settings, CommonProperties commonProperties, RandomGenerator rng,
             ObservationRegistry observations) {
-        return new Hunter(settings, new Paths(observations, commonProperties.principal()), rng);
+        return new Hunter(settings, new Paths(observations, commonProperties.principal()), rng,
+                commonProperties.allows(Yell.NAME));
+    }
+
+    @Bean
+    Choice yellChoice(Hunter hunter) {
+        return new HuntChoice(Yell.NAME, hunter);
     }
 
     @Bean

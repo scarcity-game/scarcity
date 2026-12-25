@@ -44,4 +44,9 @@ public record CommonProperties(
         weights = weights == null ? null : Map.copyOf(weights);
         fallbackWait = fallbackWait == null ? ControllerProperties.DEFAULT_FALLBACK_WAIT : fallbackWait;
     }
+
+    /** Whether {@code choice} may be made at all: its weight is above 0. */
+    public boolean allows(String choice) {
+        return weights.getOrDefault(choice, 0.0) > 0.0;
+    }
 }

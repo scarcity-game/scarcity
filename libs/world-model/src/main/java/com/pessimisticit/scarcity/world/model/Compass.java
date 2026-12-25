@@ -11,5 +11,10 @@ public enum Compass {
     @JsonProperty("south") SOUTH,
     @JsonProperty("south-west") SOUTH_WEST,
     @JsonProperty("west") WEST,
-    @JsonProperty("north-west") NORTH_WEST
+    @JsonProperty("north-west") NORTH_WEST;
+
+    /** Its angle in radians, anticlockwise from east, the way x grows. */
+    public double angle() {
+        return Math.PI / 2 - ordinal() * 2 * Math.PI / values().length;
+    }
 }

@@ -2,6 +2,7 @@ package com.pessimisticit.scarcity.world.model;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.pessimisticit.scarcity.world.model.rules.Noise;
 import com.pessimisticit.scarcity.world.model.rules.Sight;
 import java.util.List;
 import java.util.stream.IntStream;
@@ -59,6 +60,29 @@ class MemoryTest {
                 IntStream.range(0, Memory.MAX_SEEN).mapToObj(rank -> (double) (Memory.MAX_SEEN + 3 - rank)).toList());
     }
 
+    private static Heard noise(double time) {
+        return new Heard(Noise.Kind.FIGHT, 2.0, Compass.WEST, time);
+    }
+
+    @Test
+    void theLatestNoisesComeFirstAndTheOldestAreForgottenPastTheMost() {
+        Memory memory = Memory.NONE;
+        for (int i = 0; i < Memory.MAX_HEARD + 3; i++) {
+            memory = memory.hearing(noise(i));
+        }
+        assertThat(memory.heard()).extracting(Heard::time).containsExactlyElementsOf(
+                IntStream.range(0, Memory.MAX_HEARD).mapToObj(rank -> (double) (Memory.MAX_HEARD + 2 - rank)).toList());
+    }
+
+    @Test
+    void anOldNoiseIsForgottenAtTheNextNoiseOrLookRound() {
+        Memory memory = seen(1.0, goblin(1, THERE)).hearing(noise(1.0)).hearing(noise(5.0));
+        double later = 1.0 + Memory.MAX_HEARD_AGE;
+        assertThat(sight().remembered(memory, List.of(), later)).as("just young enough").isEqualTo(memory);
+        assertThat(sight().remembered(memory, List.of(), later + 1).heard()).containsExactly(noise(5.0));
+        assertThat(memory.hearing(noise(later + 1)).heard()).containsExactly(noise(later + 1), noise(5.0));
+    }
+
     @Test
     void whatANewerPodSavedReadsWithoutTheKeysItAdded() {
         Memory memory = seen(1.5, goblin(1, THERE)).withMind(new Mind(Mind.Mode.HUNT, 1.0, null, null));
@@ -71,7 +95,13 @@ class MemoryTest {
 
     @Test
     void itReadsBackFromItsJson() {
-        Memory memory = seen(1.5, goblin(1, THERE));
+        Memory memory = seen(1.5, goblin(1, THERE)).hearing(noise(2.0)).hearing(new Heard(Noise.Kind.YELL, 9.0, null, 3.0));
         assertThat(WorldJson.fromJson(WorldJson.toJson(memory), Memory.class)).isEqualTo(memory);
+    }
+
+    @Test
+    void oneStoredBeforeMobsCouldHearStillReads() {
+        assertThat(WorldJson.fromJson("{\"lastSeen\":[]}", Memory.class)).isEqualTo(Memory.NONE);
+        assertThat(WorldJson.toJson(Memory.NONE)).isEqualTo("{\"lastSeen\":[]}");
     }
 }

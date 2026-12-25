@@ -3,14 +3,17 @@ package com.pessimisticit.scarcity.world.model.rules;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.pessimisticit.scarcity.world.model.Check;
+import com.pessimisticit.scarcity.world.model.Controller;
 import com.pessimisticit.scarcity.world.model.Entity;
+import com.pessimisticit.scarcity.world.model.Heard;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Shape;
 import java.util.List;
 
 /**
- * {@code noise}: something sounded (docs/actions.md, "Hearing"). Triggers {@code hear} for each creature a user plays
- * that hears it, but the one that made it. It changes nothing, so it interrupts nobody. Deterministic.
+ * {@code noise}: something sounded (docs/actions.md, "Hearing"). Of the creatures that hear it, but the one that made
+ * it, it triggers {@code hear} for each a user plays and tells each mob a service plays ({@link EffectContext#heard}). It
+ * changes nothing, so it interrupts nobody. Deterministic.
  */
 public final class Noise implements Effect<Noise.Params> {
 
@@ -89,11 +92,27 @@ public final class Noise implements Effect<Noise.Params> {
     @Override
     public void run(Params params, EffectContext ctx) {
         ctx.entities().forEach((id, listener) -> {
-            if (ctx.playedByUser(id) && !id.equals(params.by()) && listener.position() != null
-                    && new Hearing(listener).hears(params.loudnessAt(listener.position()))) {
+            if (ctx.playedByUser(id) && reaches(params, id, listener)) {
                 ctx.trigger(hear.call(heard(params, id, ctx)));
+            } else if (isMob(listener) && reaches(params, id, listener)) {
+                ctx.heard(id, heard(params, listener.position(), ctx.time()));
             }
         });
+    }
+
+    /** Whether {@code listener} hears it, and didn't make it. */
+    private static boolean reaches(Params params, String id, Entity listener) {
+        return !id.equals(params.by()) && listener.position() != null
+                && new Hearing(listener).hears(params.loudnessAt(listener.position()));
+    }
+
+    /** Whether a service plays it and it keeps no area running: an npc, which does, is told nothing. */
+    private static boolean isMob(Entity listener) {
+        return listener.controller() instanceof Controller.Service && !listener.occupies();
+    }
+
+    private static Heard heard(Params params, Position at, double time) {
+        return new Heard(params.kind(), params.loudnessAt(at), at.compassTo(params.nearestTo(at)), time);
     }
 
     private static Hear.Params heard(Params params, String id, EffectContext ctx) {

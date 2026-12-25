@@ -5,12 +5,15 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.pessimisticit.scarcity.world.model.ActionSpec;
 import com.pessimisticit.scarcity.world.model.Cell;
+import com.pessimisticit.scarcity.world.model.Compass;
 import com.pessimisticit.scarcity.world.model.Controller;
 import com.pessimisticit.scarcity.world.model.Entity;
+import com.pessimisticit.scarcity.world.model.Heard;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Turn;
 import com.pessimisticit.scarcity.world.model.WorldJson;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -67,7 +70,7 @@ class FogTest {
                 .formatted(x, y, "00000000-0000-4000-8000-0000000000aa"));
     }
 
-    private SeenAdvance act(ActionSpec action, Rat rat) {
+    private SeenAdvance act(ActionSpec action, Decider rat) {
         AreaSnapshot snapshot = store.snapshot();
         SeenArea before = seen;
         AdvanceResult result = store.advance(Intent.of(HERO, action, USER), new ScriptedRandom(), rat);
@@ -125,6 +128,56 @@ class FogTest {
         assertThat(store.log().toString()).as("the rat did act").contains(RAT);
         assertThat(text(advance.log())).doesNotContain(RAT);
         assertThat(seen.area().queue()).extracting(Turn::entity).containsOnly(HERO);
+    }
+
+    @Test
+    void aNoiseFromBehindAWallIsHeardWithoutSayingWhereItWasOrWhoMadeIt() {
+        store.put(RAT, Room.orbiter().withController(BRAWLER).withPosition(new Position(6.5, 3.0)));
+
+        SeenAdvance advance = act(Room.waitFor(3.0), new Rat(walker -> walker.position().x() > 6.0
+                ? Room.stepTo(5.7, 3.0) : Room.waitFor(1.0)));
+
+        assertThat(store.log().toString()).as("it did sound").contains("noise");
+        assertThat(advance.log()).extracting(entry -> entry.body().path("loggedEffect").path("type").asString(""))
+                .contains("hear").doesNotContain("noise");
+        assertThat(text(advance.log())).doesNotContain(RAT);
+    }
+
+    /** Waits, and notes what the rat hears. */
+    private static final class Listening implements Decider {
+        private final List<Heard> heard = new ArrayList<>();
+
+        @Override
+        public boolean decides(Controller controller) {
+            return STILL.decides(controller);
+        }
+
+        @Override
+        public Optional<Decision> decide(AreaView areaView, Turn turn) {
+            return STILL.decide(areaView, turn);
+        }
+
+        @Override
+        public void heard(String id, Heard noise) {
+            assertThat(id).isEqualTo(RAT);
+            heard.add(noise);
+        }
+    }
+
+    @Test
+    void whatAMobInSightHearsIsNotTold() {
+        store.put(RAT, store.state(RAT).withPosition(new Position(6.0, 7.0)));
+        stepTo(BY_THE_GAP);
+        assertThat(shown(RAT).remembered()).isFalse();
+
+        Listening rat = new Listening();
+        SeenAdvance advance = act(Room.stepTo(3.5, 7.0), rat);
+
+        assertThat(rat.heard).extracting(Heard::direction).containsExactly(Compass.WEST);
+        assertThat(advance.log()).extracting(entry -> entry.body().path("loggedEffect").path("type").asString(""))
+                .as("the hero's own noise, and nobody told of it").contains("noise").doesNotContain("hear");
+        assertThat(text(advance.log())).doesNotContain("heard");
+        assertThat(states(seen).get(RAT).toString()).doesNotContain("heard");
     }
 
     @Test

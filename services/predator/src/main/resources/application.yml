@@ -38,6 +38,7 @@ controller:
   seed: ${PREDATOR_SEED:}
   # One action is planned each turn (Hunter), so one of these is feasible; a weight of 0 switches an action off.
   weights:
+    yell: 1.0
     strike: 1.0
     traverse: 1.0
     step: 1.0
@@ -50,6 +51,11 @@ predator:
   # With nobody in sight, it goes to where it last saw a foe, if that was at most this many game seconds ago.
   search:
     max-age: 120.0
+    # Else toward the loudest noise it heard at most this many game seconds ago. world forgets one after 60.
+    max-heard-age: 20.0
+  # It yells at a foe in sight after this many game seconds with none, so once per encounter.
+  alarm:
+    quiet: 60.0
   # A pack holds back within `distance` metres of its quarry until the rest are as near, for at most `patience` seconds.
   pack:
     distance: 4.0
