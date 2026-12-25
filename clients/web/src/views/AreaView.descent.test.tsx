@@ -240,6 +240,20 @@ describe('the inspector', () => {
   });
 });
 
+describe('the exact values', () => {
+  it("are on hover, for the target's distance and the odds", async () => {
+    fate.world = [player, entity(GOBLIN, 'goblin', 1.23456)];
+    await openArea();
+    const target = strikeControl().getByRole('combobox', { name: 'Target' });
+    expect(target).toHaveTextContent('goblin, 73 cm');
+    expect(target.title).toMatch(/^0\.73456\d* m$/);
+    expect(within(target).getByRole('option')).toHaveAttribute('title', target.title);
+    const shown = await strikeControl().findByText(/^63% to hit/);
+    expect(shown.title).toContain('a chance of 0.63.');
+    expect(shown.title).toContain('takes 1.1 s.');
+  });
+});
+
 describe('the odds', () => {
   it('are those of the target, and follow it', async () => {
     await openArea();

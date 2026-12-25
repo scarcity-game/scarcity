@@ -403,6 +403,40 @@ It is a 422 too when the thrower doesn't carry the item, or it can't be thrown.
 
 A target out of the player's sight (`resources.md`, "What a player sees") is a `422`.
 
+### Sheet
+`GET /api/world/sheet?entity=<entity>` says what a creature's numbers are and do
+now: its health, level, what each stat affects, offence and defence
+(`CreatureSheet`, `libs/combat`). Like the odds, it is worked out by the rules
+themselves, draws and changes nothing, and is as of the area's `time`.
+
+- **Nothing in it is rounded.** The client rounds what it shows.
+- **A derived number is a breakdown:** `{"value", "steps"}`. The steps go on from
+  each other's `result`, starting from a `base`, and end at the value:
+
+```json
+{"value": 1.705, "steps": [
+  {"label": "one", "operation": "base", "value": 1.0, "result": 1.0},
+  {"label": "strength", "operation": "add", "value": 0.705, "result": 1.705, "steps": [
+    {"label": "strength", "operation": "base", "value": 4.1, "result": 4.1},
+    {"label": "diminishing", "operation": "soft", "value": 4.0, "result": 0.705}]}]}
+```
+
+- A step's own `steps` say what its `value` is made of. `operation` is `base`,
+  `add`, `subtract`, `multiply`, `divide`, `power` (to the value) or `soft`:
+  `ln(1 + result so far / value)`.
+- `label`, `effect` and `stat` are stable keys; the client has the words. `name`
+  is the skill or the item, for a label that stands for many.
+- A rule that starts to read a stat adds its effect to `StatEffects`.
+- A skill that isn't discovered is never mentioned.
+- Seconds are game time, as if nothing strikes it meanwhile. `secondsUntilWhole`
+  is null when it is whole. What a blow holds back fades for ever, so
+  `secondsUntilRecovered` is the time until 5% is left, and null from then on.
+- `defence.mitigation` works a blow of a stated size (`blow`) through the armour,
+  for each damage type.
+
+400 when the parameter is missing, 401 as above, 403 when the caller doesn't
+control the entity, 404 for an unknown entity.
+
 ### The way to a point
 `GET /api/world/way?entity=<entity>&x=<m>&y=<m>` (a user's or a service's JWT)
 says how the entity gets to a point by `step`s, round walls and whoever stands in

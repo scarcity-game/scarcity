@@ -24,17 +24,17 @@ export function StrikeAction({ entity, myTurn, view, selectedId, onSelect }: Pro
   const target = selected?.entity;
   const path = myTurn && target ? strikeOddsPath(entity.id, target.id) : null;
   const odds = useOdds(path, `${entity.version} ${target?.version}`);
-  if (target === undefined) return <ActionError entity={entity} error={action.error} />;
+  if (selected === undefined) return <ActionError entity={entity} error={action.error} />;
   return (
     <div className="attack-control" role="group" aria-label="Strike">
       <button
         type="button"
         disabled={!action.ready}
-        onClick={() => action.post({ type: 'strike', params: { target: target.id } })}
+        onClick={() => action.post({ type: 'strike', params: { target: selected.entity.id } })}
       >
         Strike
       </button>
-      <TargetSelect targets={targets} target={target} onSelect={onSelect} />
+      <TargetSelect targets={targets} target={selected.entity} onSelect={onSelect} />
       {odds && <OddsText odds={odds} />}
       <ActionError entity={entity} error={action.error} />
     </div>

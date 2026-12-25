@@ -48,6 +48,21 @@ describe('a cell picked on the map', () => {
     expect(shown.width).toBe('2.4 m');
   });
 
+  it('has the exact lengths behind the rounded ones', () => {
+    const narrow = cell('cell:n', {
+      polygon: [
+        { x: 0, y: 0 },
+        { x: 2.00001, y: 0 },
+        { x: 2.00001, y: 1 },
+      ],
+      neighbours: [{ cell: 'cell:g', width: 1.23456 }, { cell: null }],
+    });
+    const { main } = factsOf(narrow, { resources: lookup });
+    const titles = Object.fromEntries(main.map((fact) => [fact.label, fact.title]));
+    expect(titles.neighbours).toBe('floor 1.23456 m, edge');
+    expect(titles.size).toBe('2.00001 m × 1 m');
+  });
+
   it('shows "—" for a clearance and widths it does not have', () => {
     const shown = values(factsOf(wallCell, { resources: lookup }).main);
     expect(shown.clearance).toBe('—');

@@ -14,11 +14,11 @@ function entity(keys: Record<string, unknown>): Resource {
 }
 
 describe('unitStats', () => {
-  it('shows speed, step reach and vision with their units', () => {
-    expect(unitStats(entity({ speed: 1, stepReach: 5, vision: 10 }))).toEqual([
-      { label: 'Speed', value: '1 m/s' },
-      { label: 'Reach', value: '5 m' },
-      { label: 'Vision', value: '10 m' },
+  it('shows speed, step reach and vision with their units, and the exact values', () => {
+    expect(unitStats(entity({ speed: 1.03217, stepReach: 5, vision: 10.00004 }))).toEqual([
+      { label: 'Speed', value: '1.032 m/s', title: '1.03217 m/s' },
+      { label: 'Reach', value: '5 m', title: '5 m' },
+      { label: 'Vision', value: '10 m', title: '10.00004 m' },
     ]);
   });
 

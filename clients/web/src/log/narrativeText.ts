@@ -1,11 +1,23 @@
 // The words of the Narrative tab: what a log entry tells the player, in the second person ("you hit the goblin!").
-import { formatNumber } from '../format/units.ts';
+import { exactNumber, formatNumber } from '../format/units.ts';
 import { field, numberField } from '../resources/fields.ts';
 import { contactPartner } from './format.ts';
 import type { LogEntry } from './types.ts';
 
-/** A piece of a sentence: text, or a name that selects who or what it names. */
-export type Part = string | { entity: string; name: string };
+/** A name that selects who or what it names. */
+export interface Named {
+  entity: string;
+  name: string;
+}
+
+/** A rounded number, and the exact one it stands for. */
+export interface Figure {
+  shown: string;
+  exact: string;
+}
+
+/** A piece of a sentence. */
+export type Part = string | Named | Figure;
 
 /** Who is who, at the moment of the entry being told. */
 export interface Cast {
@@ -30,6 +42,10 @@ export function say(texts: TemplateStringsArray, ...values: (string | Part[])[])
   return texts
     .flatMap((text, i) => [text, ...[values[i] ?? []].flat()])
     .filter((part) => part !== '');
+}
+
+function figure(value: number): Part[] {
+  return [{ shown: formatNumber(value), exact: exactNumber(value) }];
 }
 
 function param(entry: LogEntry, key: string): unknown {
@@ -87,12 +103,12 @@ function damage(entry: LogEntry, cast: Cast): Part[] | null {
   const before = numberField(entry.result, 'hpBefore');
   const after = numberField(entry.result, 'hpAfter');
   if (before === undefined || after === undefined) return null;
-  const taken = formatNumber(numberField(entry.result, 'taken') ?? before - after);
+  const taken = figure(numberField(entry.result, 'taken') ?? before - after);
   const takes = verb(cast, target, 'take', 'takes');
   return ifSeen(
     cast,
     [target],
-    say`${cast.the(target)} ${takes} ${taken} damage, ${formatNumber(after)} hp left`,
+    say`${cast.the(target)} ${takes} ${taken} damage, ${figure(after)} hp left`,
   );
 }
 
@@ -140,7 +156,7 @@ function raise(entry: LogEntry, cast: Cast): Part[] | null {
   const id = param(entry, 'entity');
   if (!isFollowed(cast, id)) return null;
   const level = numberField(entry.result, 'level');
-  const to = level === undefined ? '' : ` to ${formatNumber(level)}`;
+  const to = level === undefined ? '' : say` to ${figure(level)}`;
   const raises = verb(cast, id, 'raise', 'raises');
   return say`${cast.the(id)} ${raises} ${skillName(entry)}${to}`;
 }

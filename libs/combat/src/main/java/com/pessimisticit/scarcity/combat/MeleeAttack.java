@@ -155,11 +155,10 @@ public final class MeleeAttack implements Effect<MeleeAttack.Params> {
         static Blow of(AreaView areaView, String source, String target, WeaponStats weapon) {
             Entity striker = areaView.peek(source);
             double skill = skillFactor(striker.skill(weapon.skill()));
-            double attributes = attributeFactor(striker.attributes(), weapon);
             Worn worn = MeleeAttack.worn(target, areaView);
             return new Blow(MeleeAttack.accuracy(striker.attributes(), weapon, skill),
                     MeleeAttack.evasion(areaView.peek(target), worn),
-                    new Force(weapon.damage(), attributes, skill, weapon.damage() * attributes * skill), worn);
+                    MeleeAttack.force(striker.attributes(), weapon, skill), worn);
         }
 
         /** The mean of the {@code hit} draw. */
@@ -179,6 +178,11 @@ public final class MeleeAttack implements Effect<MeleeAttack.Params> {
      */
     public static double attributeFactor(Attributes attributes, WeaponStats weapon) {
         return attributes == null ? 1.0 : 1 + Soft.of(weapon.power(attributes), STRENGTH_K);
+    }
+
+    /** How much {@code dexterity} multiplies accuracy and evasion: {@code 1 + soft(dexterity, DEXTERITY_K)}. */
+    static double dexterityFactor(double dexterity) {
+        return 1 + Soft.of(dexterity, DEXTERITY_K);
     }
 
     /** How much a skill at {@code level} multiplies what it is for: {@code 1 + soft(level, SKILL_K)}; 1 at 0. */
@@ -226,15 +230,23 @@ public final class MeleeAttack implements Effect<MeleeAttack.Params> {
                 ctx.peek(params.source()).position(), null, params.source())));
     }
 
-    private static Accuracy accuracy(Attributes striker, WeaponStats weapon, double skill) {
-        double dexterity = striker == null ? 1.0 : 1 + Soft.of(striker.dexterity(), DEXTERITY_K);
+    /** How hard a hit with {@code weapon} by one with {@code striker} and the skill factor {@code skill} lands. */
+    static Force force(Attributes striker, WeaponStats weapon, double skill) {
+        double attributes = attributeFactor(striker, weapon);
+        return new Force(weapon.damage(), attributes, skill, weapon.damage() * attributes * skill);
+    }
+
+    /** How well a blow with {@code weapon} by one with {@code striker} and the skill factor {@code skill} is aimed. */
+    static Accuracy accuracy(Attributes striker, WeaponStats weapon, double skill) {
+        double dexterity = striker == null ? 1.0 : dexterityFactor(striker.dexterity());
         return new Accuracy(weapon.accuracy(), dexterity, skill, weapon.accuracy() * dexterity * skill);
     }
 
-    private static Evasion evasion(Entity target, Worn worn) {
+    /** How hard {@code target}, wearing {@code worn}, is to hit. */
+    static Evasion evasion(Entity target, Worn worn) {
         Attributes attributes = target.attributes();
         double size = target.radius() == null ? 1.0 : Math.pow(REFERENCE_RADIUS / target.radius(), SIZE_POWER);
-        double dexterity = attributes == null ? 1.0 : 1 + Soft.of(attributes.dexterity(), DEXTERITY_K);
+        double dexterity = attributes == null ? 1.0 : dexterityFactor(attributes.dexterity());
         double dodging = skillFactor(target.skill(DODGING));
         double shield = 1 + worn.shield() * skillFactor(target.skill(SHIELDS));
         double armour = skillFactor(target.skill(ARMOUR));
@@ -255,14 +267,19 @@ public final class MeleeAttack implements Effect<MeleeAttack.Params> {
     record Worn(double kilograms, double shield, boolean bodyArmour) {
     }
 
-    private static Worn worn(String holder, AreaView areaView) {
+    /** Whether {@code equippable} weighs on its holder's evasion: equipped, and not its main-hand weapon. */
+    static boolean burdens(Equippable equippable) {
+        return equippable.equipped() && !equippable.slots().contains(Slot.HAND_MAIN);
+    }
+
+    /** What {@code holder} has equipped that matters to evasion. */
+    static Worn worn(String holder, AreaView areaView) {
         double grams = 0;
         double shield = 0;
         boolean bodyArmour = false;
         for (String itemId : areaView.itemsIn(holder)) {
             Item item = areaView.peekItem(itemId);
-            if (item instanceof Equippable equippable && equippable.equipped()
-                    && !equippable.slots().contains(Slot.HAND_MAIN)) {
+            if (item instanceof Equippable equippable && burdens(equippable)) {
                 grams += equippable.mass();
                 shield += equippable.evasion();
                 bodyArmour |= equippable instanceof BodyArmour;

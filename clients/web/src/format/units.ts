@@ -9,7 +9,7 @@
 /** Significant figures shown. */
 export const SIG_FIGS = 4;
 
-export type Quantity = 'mass' | 'length' | 'time' | 'speed';
+export type Quantity = 'mass' | 'kilograms' | 'length' | 'time' | 'speed' | 'hp' | 'regeneration';
 
 interface Unit {
   symbol: string;
@@ -36,6 +36,10 @@ const SCALES: Record<Quantity, Scale> = {
       { symbol: 'Gg', factor: 1e9 },
     ],
   },
+  // The rules weigh a load in kilograms.
+  kilograms: { base: 'kg', units: [{ symbol: 'kg', factor: 1 }] },
+  hp: { base: 'hp', units: [{ symbol: 'hp', factor: 1 }] },
+  regeneration: { base: 'hp/s', units: [{ symbol: 'hp/s', factor: 1 }] },
   length: {
     base: 'm',
     units: [

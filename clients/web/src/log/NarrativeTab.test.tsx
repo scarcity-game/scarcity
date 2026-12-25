@@ -69,6 +69,19 @@ describe('the Narrative tab', () => {
     expect(screen.queryByRole('combobox')).toBeNull();
   });
 
+  it('has the exact value behind each rounded number', () => {
+    const result = { hpBefore: 6, hpAfter: 2.799994, taken: 3.200006 };
+    const skill = { type: 'raise-skill', params: { entity: ME, skill: 'swords' } };
+    const told = [
+      effect(1, 'damage', { result, loggedEffect: { type: 'damage', params: { target: ME } } }),
+      effect(2, 'raise-skill', { result: { level: 2.040001 }, loggedEffect: skill }),
+    ];
+    render(<LogPanel entries={told} resources={new Map([[ME, me]])} userId="user-1" />);
+    expect(screen.getByText('3.2')).toHaveAttribute('title', '3.200006');
+    expect(screen.getByText('2.8')).toHaveAttribute('title', '2.799994');
+    expect(screen.getByText('2.04')).toHaveAttribute('title', '2.040001');
+  });
+
   it("selects and rings the corpse by a dead creature's name", () => {
     show();
     fireEvent.click(screen.getAllByRole('button', { name: 'goblin' })[1]!);

@@ -41,9 +41,13 @@ public final class Progression {
     /** The {@code k} of strength's and dexterity's {@link Soft} curves in {@link Attributes#regenerationFactor}. */
     public static final double REGENERATION_K = 10.0;
 
+    /** What level 1 takes to cross ({@link #toNext}). */
+    public static final double TO_NEXT_BASE = 10.0;
+
+    /** The power of the character level that {@link #toNext} grows by. */
+    public static final double TO_NEXT_POWER = 2.5;
+
     private static final double WORTH_POWER = 2.0;
-    private static final double TO_NEXT_BASE = 10.0;
-    private static final double TO_NEXT_POWER = 2.5;
 
     private Progression() {
     }
@@ -79,6 +83,12 @@ public final class Progression {
         return TO_NEXT_BASE * Math.pow(level, TO_NEXT_POWER);
     }
 
+    /** The experience {@code level} still needs to reach the next character level: the part of {@link #toNext} left. */
+    public static double left(double level) {
+        int whole = characterLevel(level);
+        return (whole + 1 - level) * toNext(whole);
+    }
+
     /** The weight of a creature of {@code level} in splitting a kill's experience: its exact level to the {@link #SPLIT_POWER}. */
     public static double weight(double level) {
         return Math.pow(level, SPLIT_POWER);
@@ -91,15 +101,15 @@ public final class Progression {
      */
     public static double advance(double level, double share) {
         double now = level;
-        double left = share;
-        while (left > 0) {
+        double unspent = share;
+        while (unspent > 0) {
             int whole = characterLevel(now);
             double rate = toNext(whole);
-            double needed = (whole + 1 - now) * rate;
-            if (left < needed) {
-                return now + left / rate;
+            double needed = left(now);
+            if (unspent < needed) {
+                return now + unspent / rate;
             }
-            left -= needed;
+            unspent -= needed;
             now = whole + 1;
         }
         return now;
