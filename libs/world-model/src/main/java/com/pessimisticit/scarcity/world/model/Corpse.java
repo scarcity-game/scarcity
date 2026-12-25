@@ -42,7 +42,7 @@ public final class Corpse extends Fixed implements Ageable {
         corpse.of = dead.prototype();
         corpse.bones = body.bones();
         corpse.validate();
-        return (Corpse) corpse.withName(named(FRESH, dead.name()))
+        return (Corpse) corpse.withName(Stage.FRESH.named(dead.name()))
                 .withPosition(dead.position())
                 .withRadius(dead.radius())
                 .withMass(dead.mass());
@@ -78,33 +78,45 @@ public final class Corpse extends Fixed implements Ageable {
     /** At {@code stage}, and named for it: "goblin corpse", "rotten goblin corpse", "goblin bones". */
     @Override
     public Entity atStage(String stage) {
-        String creature = creatureName();
-        return withPrototype(stage).withName(named(stage, creature));
+        String creature = Stage.of(prototype()).creature(name());
+        return withPrototype(stage).withName(Stage.of(stage).named(creature));
     }
 
-    private static String named(String stage, String creature) {
-        return switch (stage) {
-            case ROTTEN -> "rotten " + creature + " corpse";
-            case BONES -> creature + " bones";
-            default -> creature + " corpse";
-        };
-    }
+    /** How each stage's name is made from the dead creature's. */
+    private enum Stage {
+        FRESH(Corpse.FRESH, "", " corpse"),
+        ROTTEN(Corpse.ROTTEN, "rotten ", " corpse"),
+        BONES(Corpse.BONES, "", " bones");
 
-    /** The dead creature's name, from this stage's name. */
-    private String creatureName() {
-        String stageName = name();
-        return switch (prototype()) {
-            case ROTTEN -> strip(strip(stageName, "rotten ", true), " corpse", false);
-            case BONES -> strip(stageName, " bones", false);
-            default -> strip(stageName, " corpse", false);
-        };
-    }
+        private final String prototype;
+        private final String prefix;
+        private final String suffix;
 
-    private static String strip(String text, String part, boolean prefix) {
-        if (prefix) {
-            return text.startsWith(part) ? text.substring(part.length()) : text;
+        Stage(String prototype, String prefix, String suffix) {
+            this.prototype = prototype;
+            this.prefix = prefix;
+            this.suffix = suffix;
         }
-        return text.endsWith(part) ? text.substring(0, text.length() - part.length()) : text;
+
+        /** The stage of {@code prototype}; {@link #FRESH} for one that is no stage, which {@code validate} refuses. */
+        static Stage of(String prototype) {
+            for (Stage stage : values()) {
+                if (stage.prototype.equals(prototype)) {
+                    return stage;
+                }
+            }
+            return FRESH;
+        }
+
+        String named(String creature) {
+            return prefix + creature + suffix;
+        }
+
+        /** The dead creature's name, from this stage's name. */
+        String creature(String stageName) {
+            String unprefixed = stageName.startsWith(prefix) ? stageName.substring(prefix.length()) : stageName;
+            return unprefixed.endsWith(suffix) ? unprefixed.substring(0, unprefixed.length() - suffix.length()) : unprefixed;
+        }
     }
 
     @Override
