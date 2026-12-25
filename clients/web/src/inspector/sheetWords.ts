@@ -56,6 +56,7 @@ const EFFECT_WORDS: Record<string, string> = {
   'throw-scatter': 'Scatter of a throw',
   'strike-time': 'Time a strike takes',
   evasion: 'Evasion',
+  hearing: 'Keenness of hearing',
   regeneration: 'Regeneration’s multiplier',
   'worn-load': 'Weight of what is worn',
   'shield-evasion': 'Evasion from a shield',

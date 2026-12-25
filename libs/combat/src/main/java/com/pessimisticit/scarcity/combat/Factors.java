@@ -6,6 +6,7 @@ import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Progression;
 import com.pessimisticit.scarcity.world.model.item.Equippable;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
+import com.pessimisticit.scarcity.world.model.rules.Hearing;
 import java.util.List;
 
 /**
@@ -59,6 +60,19 @@ record Factors(Entity entity, List<Equippable> equipped, Arms arms, MeleeAttack.
         double dexterity = attributes().dexterity();
         return factor(StatEffects.DEXTERITY, dexterity, MeleeAttack.DEXTERITY_K)
                 .totalling(MeleeAttack.dexterityFactor(dexterity));
+    }
+
+    /** What intelligence multiplies the keenness of its hearing by. */
+    Breakdown intelligence() {
+        double intelligence = attributes().intelligence();
+        return factor(StatEffects.INTELLIGENCE, intelligence, Hearing.INTELLIGENCE_K)
+                .totalling(Hearing.intelligenceFactor(intelligence));
+    }
+
+    /** What listening multiplies the keenness of its hearing by. */
+    Breakdown listening() {
+        return skillFactor(Hearing.LISTENING, Hearing.LISTENING_K)
+                .totalling(Hearing.listeningFactor(entity.skill(Hearing.LISTENING)));
     }
 
     /** The factor of {@code skill}; 1 for one not discovered. */

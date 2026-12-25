@@ -6,6 +6,7 @@ import com.pessimisticit.scarcity.world.model.Attributes;
 import com.pessimisticit.scarcity.world.model.ItemPrototypes;
 import com.pessimisticit.scarcity.world.model.Progression;
 import com.pessimisticit.scarcity.world.model.item.Weapon;
+import com.pessimisticit.scarcity.world.model.rules.Hearing;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -20,7 +21,7 @@ final class StatEffects {
 
     static final String STRENGTH = "strength";
     static final String DEXTERITY = "dexterity";
-    private static final String INTELLIGENCE = "intelligence";
+    static final String INTELLIGENCE = "intelligence";
     /** The mass of all it has equipped but the main-hand weapon. */
     private static final String WORN = "worn";
     /** The mass of its main-hand weapon. */
@@ -33,6 +34,7 @@ final class StatEffects {
     private static final String THROW_DAMAGE = "throw-damage";
     private static final String STRIKE_TIME = "strike-time";
     private static final String EVASION = "evasion";
+    private static final String HEARING = "hearing";
     private static final String REGENERATION = "regeneration";
 
     /**
@@ -60,6 +62,7 @@ final class StatEffects {
             new Entry(DEXTERITY, ACCURACY, Operation.MULTIPLY, (of, _) -> of.dexterity()),
             new Entry(DEXTERITY, EVASION, Operation.MULTIPLY, (of, _) -> of.dexterity()),
             new Entry(DEXTERITY, REGENERATION, Operation.ADD, (of, _) -> of.dexteritysRegeneration()),
+            new Entry(INTELLIGENCE, HEARING, Operation.MULTIPLY, (of, _) -> of.intelligence()),
             new Entry(WORN, EVASION, Operation.DIVIDE, (of, _) -> of.encumbrance()),
             new Entry(WIELDED, STRIKE_TIME, Operation.MULTIPLY, (of, _) -> of.slowing()),
             new Entry(WEAPON_SKILL, ACCURACY, Operation.MULTIPLY, Factors::skill),
@@ -73,6 +76,7 @@ final class StatEffects {
             new Entry(MeleeAttack.SHIELDS, "bash-accuracy", Operation.MULTIPLY, Factors::skill),
             new Entry(MeleeAttack.SHIELDS, "bash-damage", Operation.MULTIPLY, Factors::skill),
             new Entry(MeleeAttack.SHIELDS, "bash-time", Operation.DIVIDE, Factors::skill),
+            new Entry(Hearing.LISTENING, HEARING, Operation.MULTIPLY, (of, _) -> of.listening()),
             new Entry(Progression.TOUGHNESS, "max-hp", Operation.MULTIPLY, (of, _) -> of.toughness()));
 
     private static final Set<String> WEAPON_SKILLS = Stream.concat(Stream.of(Arms.FIST.skill()),
@@ -101,7 +105,6 @@ final class StatEffects {
      * A stat and all it affects.
      *
      * @param stat the attribute's or the skill's name, {@code worn} or {@code wielded}
-     * @param effects empty when no rule reads it
      */
     public record Stat(String stat, Kind kind, double value, List<StatEffect> effects) {
     }

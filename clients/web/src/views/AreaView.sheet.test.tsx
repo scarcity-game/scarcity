@@ -62,7 +62,6 @@ function sheetOf(hp: number): CreatureSheet {
         ...{ stat: 'strength', kind: 'attribute', value: 4.1 },
         effects: [{ effect: 'blow-damage', operation: 'multiply', breakdown: strengthFactor }],
       },
-      { stat: 'intelligence', kind: 'attribute', value: 4, effects: [] },
     ],
     offence: [
       {
@@ -171,13 +170,6 @@ describe('the sheet of my character', () => {
     expect(row).toHaveAttribute('open');
     expect(within(row).getByText('ln(1 + it / 4)')).toBeInTheDocument();
     expect(within(row).getByText('+0.7051')).toHaveAttribute('title', `+${strengthGain}`);
-  });
-
-  it('says so when a stat does nothing', async () => {
-    const { picture } = await openArea(() => json(200, sheetOf(3)));
-    fireEvent.click(picture);
-    const block = await inspector().findByRole('group', { name: 'Intelligence' });
-    expect(block).toHaveTextContent('no rule reads it');
   });
 
   it('reads the sheet again when the character changes, and shows the old one meanwhile', async () => {

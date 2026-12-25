@@ -24,9 +24,19 @@ public record Hearing(Entity listener) {
 
     /** How much fainter a noise than {@link #FAINTEST} it hears: the product of listening's and intelligence's factors. */
     public double keenness() {
-        double skill = 1 + Soft.of(listener.skill(LISTENING), LISTENING_K);
+        double skill = listeningFactor(listener.skill(LISTENING));
         return listener.attributes() == null ? skill
-                : skill * (1 + Soft.of(listener.attributes().intelligence(), INTELLIGENCE_K));
+                : skill * intelligenceFactor(listener.attributes().intelligence());
+    }
+
+    /** What {@code level} of the skill multiplies {@link #keenness} by: {@code 1 + soft(level, LISTENING_K)}. */
+    public static double listeningFactor(double level) {
+        return 1 + Soft.of(level, LISTENING_K);
+    }
+
+    /** What {@code intelligence} multiplies {@link #keenness} by: {@code 1 + soft(intelligence, INTELLIGENCE_K)}. */
+    public static double intelligenceFactor(double intelligence) {
+        return 1 + Soft.of(intelligence, INTELLIGENCE_K);
     }
 
     /** Whether it hears a noise that reaches it as loud as {@code loudness}. */

@@ -399,8 +399,7 @@ themselves, draws and changes nothing, and is as of the area's `time`.
   `ln(1 + result so far / value)`.
 - `label`, `effect` and `stat` are stable keys; the client has the words. `name`
   is the skill or the item, for a label that stands for many.
-- A stat whose `effects` are empty is read by no rule. A rule that starts to read
-  a stat adds an entry to `StatEffects`.
+- A rule that starts to read a stat adds its effect to `StatEffects`.
 - A skill that isn't discovered is never mentioned.
 - Seconds are game time, as if nothing strikes it meanwhile. `secondsUntilWhole`
   is null when it is whole. What a blow holds back fades for ever, so

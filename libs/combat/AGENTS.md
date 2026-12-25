@@ -18,7 +18,7 @@ that need a whole advance (`StrikeTest`) live in the engine.
   sheet's breakdowns repeat a formula's steps: change them with it
   (`CreatureSheetTest` compares them).
 - A rule that starts to read a stat gets an entry in `StatEffects`, or the
-  character sheet says the stat does nothing.
+  character sheet doesn't tell of it.
 - Diminishing returns go through `Soft`. No caps.
 - `Arms` is the one place a blow's weapon is chosen.
 - After a change to a rule or a constant, regenerate `libs/combat-sim`'s reports.

@@ -19,6 +19,7 @@ import com.pessimisticit.scarcity.world.model.Protection;
 import com.pessimisticit.scarcity.world.model.Prototypes;
 import com.pessimisticit.scarcity.world.model.rules.DiscoverSkill;
 import com.pessimisticit.scarcity.world.model.rules.FakeContext;
+import com.pessimisticit.scarcity.world.model.rules.Hearing;
 import com.pessimisticit.scarcity.world.model.rules.ScriptedRandom;
 import com.pessimisticit.scarcity.world.model.rules.TestArea;
 import java.util.LinkedHashMap;
@@ -45,6 +46,7 @@ class CreatureSheetTest {
         skills.put("armour", 3.0);
         skills.put("shields", 4.0);
         skills.put("toughness", 5.0);
+        skills.put("listening", 2.5);
         return skills;
     }
 
@@ -191,16 +193,22 @@ class CreatureSheetTest {
     }
 
     @Test
-    void aStatNoRuleReadsAffectsNothing() {
-        CreatureSheet sheet = sheet(context(goblin().withSkills(Map.of("juggling", 1.0)), 15.0));
-        assertThat(stat(sheet, "intelligence").effects()).isEmpty();
-        assertThat(stat(sheet, "juggling").effects()).isEmpty();
+    void everyStatDoesSomething() {
+        assertThat(sheet(armed(skilled(), 15.0)).stats()).hasSize(5 + skills().size())
+                .allSatisfy(stat -> assertThat(stat.effects()).as(stat.stat()).isNotEmpty());
+    }
+
+    @Test
+    void hearingIsTheRulesOwn() {
+        CreatureSheet sheet = sheet(context(skilled(), 15.0));
+        assertThat(effect(sheet, "intelligence", "hearing") * effect(sheet, "listening", "hearing"))
+                .isEqualTo(new Hearing(skilled()).keenness()).isGreaterThan(1.0);
     }
 
     @Test
     void anUndiscoveredSkillIsNowhereInTheSheet() {
         String json = TestArea.PLAIN.valueToTree(sheet(armed(goblin(), 15.0))).toString();
-        assertThat(json).contains("\"strength\"").doesNotContain("dodging", "toughness", "shields\",\"name", "\"skill\",\"name");
+        assertThat(json).contains("\"strength\"").doesNotContain("dodging", "toughness", "listening", "shields\",\"name", "\"skill\",\"name");
     }
 
     @Test

@@ -97,9 +97,6 @@ function StatBlock({ stat }: { stat: Stat }) {
       <h5>
         {words} <span title={shown.title}>{shown.value}</span>
       </h5>
-      {stat.effects.length === 0 && (
-        <p className="sheet-note">Does nothing yet: no rule reads it.</p>
-      )}
       {stat.effects.map((effect) => (
         <BreakdownRow
           key={effect.effect}
