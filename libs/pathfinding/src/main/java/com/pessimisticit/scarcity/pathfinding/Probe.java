@@ -33,22 +33,11 @@ final class Probe {
         this.mover = this.entities.get(moverId);
         this.radius = mover.radius() == null ? 0.0 : mover.radius();
         SortedMap<String, Entity> seen = Collections.unmodifiableSortedMap(this.entities);
-        this.view = new AreaView() {
-            @Override
-            public String areaId() {
-                return areaId;
-            }
+        this.view = new LiveView(areaId, area, seen);
+    }
 
-            @Override
-            public Area area() {
-                return area;
-            }
-
-            @Override
-            public SortedMap<String, Entity> entities() {
-                return seen;
-            }
-        };
+    /** The area as the probe's copy of the entities has it now. */
+    private record LiveView(String areaId, Area area, SortedMap<String, Entity> entities) implements AreaView {
     }
 
     /**

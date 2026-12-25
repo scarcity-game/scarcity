@@ -7,6 +7,7 @@ import static org.assertj.core.api.Assertions.within;
 import ch.qos.logback.classic.Level;
 import com.pessimisticit.scarcity.controller.CapturedLogs;
 import com.pessimisticit.scarcity.controller.Outcome;
+import com.pessimisticit.scarcity.controller.OutcomeCounters;
 import com.pessimisticit.scarcity.controller.Player;
 import com.pessimisticit.scarcity.controller.StubWorld;
 import com.pessimisticit.scarcity.controller.StubWorld.Answer;
@@ -313,7 +314,7 @@ class PlayerTest {
     void aRefusedKeyIsDeniedAndNothingReachesWorld() {
         Player player = new Player(Fixtures.world(stubWorld.url(), Fixtures.token(stubWorld.url(), "wrong", testClock)),
                 Fixtures.chooser(Fixtures.WEIGHTS, 1), Fixtures.props(stubWorld.url(), "ws://unused", Fixtures.KEY),
-                testClock, meters);
+                new OutcomeCounters("orbital", meters, testClock));
         try (CapturedLogs logs = new CapturedLogs()) {
             assertThat(turn(player)).isEqualTo(Outcome.DENIED);
             assertThat(logs.at(Level.ERROR)).containsExactly(

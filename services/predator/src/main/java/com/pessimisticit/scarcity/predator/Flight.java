@@ -1,7 +1,6 @@
 package com.pessimisticit.scarcity.predator;
 
 import com.pessimisticit.scarcity.controller.Choice.Situation;
-import com.pessimisticit.scarcity.controller.ClearStep;
 import com.pessimisticit.scarcity.hunting.Paths;
 import com.pessimisticit.scarcity.world.model.Position;
 import java.util.Comparator;
@@ -60,8 +59,8 @@ final class Flight {
         Position from = turn.entity().position();
         double now = cover.nearestThreat(from);
         return IntStream.range(0, DIRECTIONS)
-                .mapToObj(direction -> ClearStep.along(from, direction * 2 * Math.PI / DIRECTIONS, limit))
-                .filter(to -> cover.nearestThreat(to) > now && ClearStep.clear(turn.areaView(), turn.entity(), to))
+                .mapToObj(direction -> from.toward(direction * 2 * Math.PI / DIRECTIONS, limit))
+                .filter(to -> cover.nearestThreat(to) > now && turn.clearStep(to))
                 .max(Comparator.comparingDouble(cover::nearestThreat))
                 .map(to -> new Run(to, null));
     }

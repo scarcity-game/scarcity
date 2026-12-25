@@ -94,8 +94,8 @@ class PathfinderTest {
     @Test
     void inTheOpenThePathIsTheTargetAlone() {
         AreaView view = room(diverAt(2.0, 2.0));
-        assertThat(Pathfinder.path(view, DIVER, new Position(8.0, 6.0))).contains(List.of(new Position(8.0, 6.0)));
-        assertThat(Pathfinder.path(view, DIVER, new Position(2.0, 2.0))).contains(List.of());
+        assertThat(new Pathfinder(view, DIVER).path(new Position(8.0, 6.0))).contains(List.of(new Position(8.0, 6.0)));
+        assertThat(new Pathfinder(view, DIVER).path(new Position(2.0, 2.0))).contains(List.of());
     }
 
     @Test
@@ -109,9 +109,9 @@ class PathfinderTest {
         AreaView view = room(diverAt(2.0, 6.0), cells);
         Position to = new Position(8.0, 6.0);
 
-        List<Position> path = Pathfinder.path(view, DIVER, to).orElseThrow();
+        List<Position> path = new Pathfinder(view, DIVER).path(to).orElseThrow();
 
-        assertThat(path).isEqualTo(Pathfinder.path(room(diverAt(2.0, 6.0), wall(4.8, 1.5, 5.2, 8.0)), DIVER, to)
+        assertThat(path).isEqualTo(new Pathfinder(room(diverAt(2.0, 6.0), wall(4.8, 1.5, 5.2, 8.0)), DIVER).path(to)
                 .orElseThrow());
         assertEveryLegIsClear(view, path);
     }
@@ -122,7 +122,7 @@ class PathfinderTest {
         AreaView view = room(diverAt(2.0, 6.0), wall(4.8, 1.5, 5.2, 8.0));
         Position to = new Position(8.0, 6.0);
 
-        List<Position> path = Pathfinder.path(view, DIVER, to).orElseThrow();
+        List<Position> path = new Pathfinder(view, DIVER).path(to).orElseThrow();
 
         assertThat(path.getLast()).isEqualTo(to);
         assertThat(path).hasSizeGreaterThan(1);
@@ -138,7 +138,7 @@ class PathfinderTest {
         AreaView view = room(diverAt(6.0, 4.5), across, down);
         Position to = new Position(8.5, 6.5);
 
-        List<Position> path = Pathfinder.path(view, DIVER, to).orElseThrow();
+        List<Position> path = new Pathfinder(view, DIVER).path(to).orElseThrow();
 
         assertThat(path.getLast()).isEqualTo(to);
         assertEveryLegIsClear(view, path);
@@ -151,10 +151,10 @@ class PathfinderTest {
         // A wall from wall to wall at x 5, with a gap in it from y 4 to 4 + gap.
         Position to = new Position(8.0, 4.0);
         AreaView narrow = room(diverAt(2.0, 4.0), wall(4.8, 0.0, 5.2, 4.0), wall(4.8, 4.5, 5.2, 8.0));
-        assertThat(Pathfinder.path(narrow, DIVER, to)).as("0.5 < 2 x 0.3").isEmpty();
+        assertThat(new Pathfinder(narrow, DIVER).path(to)).as("0.5 < 2 x 0.3").isEmpty();
 
         AreaView wide = room(diverAt(2.0, 4.0), wall(4.8, 0.0, 5.2, 4.0), wall(4.8, 4.8, 5.2, 8.0));
-        List<Position> path = Pathfinder.path(wide, DIVER, to).orElseThrow();
+        List<Position> path = new Pathfinder(wide, DIVER).path(to).orElseThrow();
         assertThat(path.getLast()).isEqualTo(to);
         assertEveryLegIsClear(wide, path);
     }
@@ -163,13 +163,13 @@ class PathfinderTest {
     void aTargetWalledInIsUnreachable() {
         AreaView view = room(diverAt(2.0, 2.0), wall(6.0, 3.0, 9.0, 3.5), wall(6.0, 6.0, 9.0, 6.5),
                 wall(6.0, 3.0, 6.5, 6.5), wall(8.5, 3.0, 9.0, 6.5));
-        assertThat(Pathfinder.path(view, DIVER, new Position(7.5, 4.75))).isEmpty();
+        assertThat(new Pathfinder(view, DIVER).path(new Position(7.5, 4.75))).isEmpty();
     }
 
     @Test
     void aPillarInTheWayIsGoneAround() {
         AreaView view = room(diverAt(2.0, 4.0), pillar(5.0, 4.0));
-        List<Position> path = Pathfinder.path(view, DIVER, new Position(8.0, 4.0)).orElseThrow();
+        List<Position> path = new Pathfinder(view, DIVER).path(new Position(8.0, 4.0)).orElseThrow();
         assertThat(path).hasSizeGreaterThan(1);
         assertEveryLegIsClear(view, path);
     }
@@ -178,7 +178,7 @@ class PathfinderTest {
     void aDiverTouchingAWallCanLeaveIt() {
         // Interrupted against the wall at x 5 last turn: its edge is on the wall's face.
         AreaView view = room(diverAt(4.8 - RADIUS, 6.0), wall(4.8, 1.5, 5.2, 8.0));
-        List<Position> path = Pathfinder.path(view, DIVER, new Position(8.0, 6.0)).orElseThrow();
+        List<Position> path = new Pathfinder(view, DIVER).path(new Position(8.0, 6.0)).orElseThrow();
         assertEveryLegIsClear(view, path);
     }
 
@@ -191,10 +191,10 @@ class PathfinderTest {
         AreaView again = AreaView.of(AREA, view.area(), reversed, view.cells());
         Position to = new Position(8.0, 6.0);
 
-        Optional<List<Position>> path = Pathfinder.path(view, DIVER, to);
+        Optional<List<Position>> path = new Pathfinder(view, DIVER).path(to);
 
         assertThat(path).isPresent();
-        assertThat(Pathfinder.path(again, DIVER, to)).isEqualTo(path);
-        assertThat(Pathfinder.path(view, DIVER, to)).isEqualTo(path);
+        assertThat(new Pathfinder(again, DIVER).path(to)).isEqualTo(path);
+        assertThat(new Pathfinder(view, DIVER).path(to)).isEqualTo(path);
     }
 }

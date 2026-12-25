@@ -109,18 +109,18 @@ class TurnEndpointTest {
         assertThat(response.statusCode()).isEqualTo(200);
 
         TurnRequest withoutCell = request(List.of(wall), List.of());
-        assertThat(TurnEndpoint.situation(withoutCell).areaView().entities()).containsOnlyKeys(MOUSE);
+        assertThat(Choice.Situation.of(withoutCell).areaView().entities()).containsOnlyKeys(MOUSE);
         TurnRequest withCell = request(List.of(wall), List.of(cell));
-        assertThat(TurnEndpoint.situation(withCell).areaView().entities()).containsOnlyKeys(MOUSE, WALL);
-        assertThat(TurnEndpoint.situation(withCell).areaView().entities().get(WALL).shape()).isNotNull();
+        assertThat(Choice.Situation.of(withCell).areaView().entities()).containsOnlyKeys(MOUSE, WALL);
+        assertThat(Choice.Situation.of(withCell).areaView().entities().get(WALL).shape()).isNotNull();
     }
 
     @Test
     void theTurnsFactionsReachTheChoices() {
-        assertThat(TurnEndpoint.situation(request(List.of(), List.of())).factions()).isEmpty();
+        assertThat(Choice.Situation.of(request(List.of(), List.of())).factions()).isEmpty();
         TurnRequest withFactions = turn(mouse()).factions(Factions.standard()).passage(0.3).build();
-        assertThat(TurnEndpoint.situation(withFactions).factions()).isEqualTo(Factions.standard());
-        assertThat(TurnEndpoint.situation(withFactions).areaView().area().passage()).isEqualTo(0.3);
+        assertThat(Choice.Situation.of(withFactions).factions()).isEqualTo(Factions.standard());
+        assertThat(Choice.Situation.of(withFactions).areaView().area().passage()).isEqualTo(0.3);
     }
 
     @Test

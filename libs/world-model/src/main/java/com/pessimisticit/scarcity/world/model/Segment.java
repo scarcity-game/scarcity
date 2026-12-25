@@ -23,6 +23,15 @@ public record Segment(Position from, Position to) {
     }
 
     /**
+     * {@link #distance(Position)} taken with {@link Math#hypot}: the two can differ in the last bits, which the paths
+     * found may depend on.
+     */
+    public double hypotDistance(Position point) {
+        Position nearest = nearest(point);
+        return Math.hypot(nearest.x() - point.x(), nearest.y() - point.y());
+    }
+
+    /**
      * {@link #distance(Position)}, rounded as when {@code point} is taken relative to {@code from} before the
      * projection is subtracted: the two can differ in the last bits, which what a seed generates may depend on.
      */

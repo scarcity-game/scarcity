@@ -3,6 +3,7 @@ package com.pessimisticit.scarcity.brawler;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.data.Offset.offset;
 
+import com.pessimisticit.scarcity.combat.Reach;
 import com.pessimisticit.scarcity.combat.Strike;
 import com.pessimisticit.scarcity.controller.Choice;
 import com.pessimisticit.scarcity.controller.TurnFrame;
@@ -135,8 +136,8 @@ class ChoicesTest {
         Entity dog = dog(DOG, 1.2, 0.0);
         Position to = stepTo(only(situation(self, ARENA, dog)));
         Entity there = self.withPosition(to);
-        assertThat(Strike.inReach(situation(there, ARENA, dog).areaView(), there, dog)).isTrue();
-        assertThat(Strike.gap(there, dog)).isPositive();
+        assertThat(new Reach(there, dog).inReach(situation(there, ARENA, dog).areaView())).isTrue();
+        assertThat(new Reach(there, dog).gap()).isPositive();
     }
 
     @Test

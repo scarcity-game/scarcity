@@ -39,8 +39,8 @@ record Factors(Entity entity, List<Equippable> equipped, Item missile, Arms arms
                 .filter(Equippable.class::isInstance).map(Equippable.class::cast)
                 .filter(Equippable::equipped).toList();
         Item missile = items.stream().filter(Item::throwable).findFirst().orElse(null);
-        MeleeAttack.Worn worn = MeleeAttack.worn(self.id(), areaView);
-        return new Factors(entity, equipped, missile, new Arms(entity), worn, MeleeAttack.evasion(entity, worn));
+        MeleeAttack.Worn worn = MeleeAttack.Worn.of(self.id(), areaView);
+        return new Factors(entity, equipped, missile, new Arms(entity), worn, worn.evasion(entity));
     }
 
     private Attributes attributes() {
@@ -51,14 +51,14 @@ record Factors(Entity entity, List<Equippable> equipped, Item missile, Arms arms
     Breakdown attributes(WeaponStats weapon) {
         String label = weapon.finesse() == null ? StatEffects.STRENGTH : ATTRIBUTES;
         return Breakdown.of(Breakdown.ONE, 1.0).with(Operation.ADD, label, power(weapon).softened(MeleeAttack.STRENGTH_K))
-                .totalling(MeleeAttack.attributeFactor(attributes(), weapon));
+                .totalling(new Handling(attributes(), weapon).attributeFactor());
     }
 
     /** The same for the damage and the range of a throw of its {@link #missile}, by whose name it is called. */
     Breakdown throwing() {
         WeaponStats weapon = missile.thrown();
         return Breakdown.of(Breakdown.ONE, 1.0).with(Operation.ADD, ITEM, missile.name(), power(weapon).softened(MeleeAttack.STRENGTH_K))
-                .totalling(MeleeAttack.attributeFactor(attributes(), weapon));
+                .totalling(new Handling(attributes(), weapon).attributeFactor());
     }
 
     private Breakdown power(WeaponStats weapon) {
@@ -147,17 +147,15 @@ record Factors(Entity entity, List<Equippable> equipped, Item missile, Arms arms
         Breakdown load = Breakdown.of("weapon-mass", arms.kilograms())
                 .with(Operation.DIVIDE, StatEffects.STRENGTH, attributes().strength());
         return one.with(Operation.ADD, "weapon-load", load.softened(Strike.MASS_K))
-                .totalling(Strike.slowing(arms, entity));
+                .totalling(arms.slowing());
     }
 
     /** What the mass it wears divides evasion by. */
     Breakdown encumbrance() {
         Breakdown load = Breakdown.of("nothing", 0.0);
-        for (Equippable item : equipped) {
-            if (MeleeAttack.burdens(item)) {
-                load = load.with(Operation.ADD, "item-mass", item.name(),
-                        new Breakdown(item.mass() / GRAMS_PER_KILOGRAM, List.of()));
-            }
+        for (Equippable item : worn.items()) {
+            load = load.with(Operation.ADD, "item-mass", item.name(),
+                    new Breakdown(item.mass() / GRAMS_PER_KILOGRAM, List.of()));
         }
         load = load.with(Operation.DIVIDE, StatEffects.STRENGTH, attributes().strength());
         load = withSkill(load, Operation.DIVIDE, MeleeAttack.ARMOUR);
@@ -168,8 +166,8 @@ record Factors(Entity entity, List<Equippable> equipped, Item missile, Arms arms
     /** What the shields it holds multiply evasion by. */
     Breakdown shield() {
         Breakdown bonus = Breakdown.of("nothing", 0.0);
-        for (Equippable item : equipped) {
-            if (MeleeAttack.burdens(item) && item.evasion() > 0.0) {
+        for (Equippable item : worn.items()) {
+            if (item.evasion() > 0.0) {
                 bonus = bonus.with(Operation.ADD, ITEM, item.name(), new Breakdown(item.evasion(), List.of()));
             }
         }

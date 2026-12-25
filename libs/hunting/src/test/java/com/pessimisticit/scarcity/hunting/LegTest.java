@@ -2,7 +2,8 @@ package com.pessimisticit.scarcity.hunting;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.pessimisticit.scarcity.combat.Strike;
+import com.pessimisticit.scarcity.combat.Arms;
+import com.pessimisticit.scarcity.combat.Reach;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Prototypes;
@@ -26,8 +27,8 @@ class LegTest {
         Entity wolf = Prototypes.get("wolf").withPosition(HERE);
         Entity goblin = Prototypes.get("goblin").withPosition(new Position(6.0, 1.0));
         Entity there = wolf.withPosition(new Stand(wolf, goblin).point(0.0));
-        assertThat(Strike.gap(there, goblin) <= Strike.reach(there)).isTrue();
-        assertThat(Strike.gap(there, goblin)).isPositive();
+        assertThat(new Reach(there, goblin).gap() <= new Arms(there).reach()).isTrue();
+        assertThat(new Reach(there, goblin).gap()).isPositive();
         assertThat(there.position().x()).isBetween(1.0, 6.0);
         Entity onTop = goblin.withPosition(HERE);
         assertThat(new Stand(wolf, onTop).point(0.0)).as("in the same place").isNotEqualTo(HERE);

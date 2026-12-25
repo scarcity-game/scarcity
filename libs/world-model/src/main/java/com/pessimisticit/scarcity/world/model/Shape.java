@@ -28,6 +28,12 @@ public sealed interface Shape {
     /** The smallest axis-aligned box that holds the shape. */
     BoundingBox boundingBox();
 
+    /** Half the diagonal of the bounding box: as far as the shape reaches from its centre, or more. */
+    default double extent() {
+        BoundingBox box = boundingBox();
+        return Math.hypot(box.maxX() - box.minX(), box.maxY() - box.minY()) / 2;
+    }
+
     /** An axis-aligned box, in area coordinates. */
     record BoundingBox(double minX, double minY, double maxX, double maxY) {
 

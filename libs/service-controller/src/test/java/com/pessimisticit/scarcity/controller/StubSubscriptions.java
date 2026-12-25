@@ -167,7 +167,7 @@ public final class StubSubscriptions implements AutoCloseable {
         }
 
         @OnClose
-        public void close(Session session, CloseReason reason) {
+        public void close(CloseReason reason) {
             // sessions are kept: connections() counts every one
             current.closeCodes.add(reason.getCloseCode().getCode());
         }

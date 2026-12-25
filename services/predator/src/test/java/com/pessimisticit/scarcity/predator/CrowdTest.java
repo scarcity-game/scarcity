@@ -13,7 +13,6 @@ import static org.assertj.core.api.Assertions.assertThatCode;
 import com.pessimisticit.scarcity.combat.Combat;
 import com.pessimisticit.scarcity.controller.Choice.Plan;
 import com.pessimisticit.scarcity.controller.Choice.Situation;
-import com.pessimisticit.scarcity.controller.ClearStep;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.LastSeen;
 import com.pessimisticit.scarcity.world.model.Memory;
@@ -73,7 +72,7 @@ class CrowdTest {
         List<Entity> ring = new ArrayList<>();
         for (int k = 0; k < WOLVES; k++) {
             ring.add(beast("wolf", MATE.replaceAll("e2$", "f" + k),
-                    ClearStep.along(at, turned + k * 2 * Math.asin(WOLF / radius), radius), 1.0));
+                    at.toward(turned + k * 2 * Math.asin(WOLF / radius), radius), 1.0));
         }
         return ring;
     }
@@ -88,7 +87,7 @@ class CrowdTest {
             List<Entity> others = ring(at, where.nextDouble(Math.TAU));
             // It touches one of them.
             Position touching = others.get(where.nextInt(WOLVES)).position();
-            Entity wolf = beast("wolf", SELF, ClearStep.along(touching, where.nextDouble(Math.TAU), 2 * WOLF), scene.share());
+            Entity wolf = beast("wolf", SELF, touching.toward(where.nextDouble(Math.TAU), 2 * WOLF), scene.share());
             others.addAll(List.of(scene.others()));
             Situation turn = turn(wolf, 1.0, scene.memory(), others.toArray(Entity[]::new));
             Plan plan = hunter(i).plan(turn);

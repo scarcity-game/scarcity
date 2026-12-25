@@ -76,7 +76,7 @@ class CombatTest {
 
     @Test
     void addingTheRulesTwiceIsAnError() {
-        assertThatThrownBy(() -> Combat.addTo(Combat.standard())).hasMessageContaining("two types named");
+        assertThatThrownBy(() -> new Combat(Combat.standard()).withFighting()).hasMessageContaining("two types named");
     }
 
     private static ActionSpec throwing(String item, String target) {

@@ -98,7 +98,7 @@ public final class Throw implements Action<Throw.Params> {
         if (target.radius() == null) {
             throw new InvalidAction("target: " + params.target() + " has no radius; only a circle can be thrown at");
         }
-        Strike.checkReach(self.areaView(), self.entity(), target, missile.range());
+        new Reach(self.entity(), target).check(self.areaView(), missile.range());
     }
 
     @Override

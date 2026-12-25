@@ -29,7 +29,7 @@ public final class WaitChoice implements Choice {
     @Override
     public Plan plan(Situation situation) {
         Optional<Stairs> stairs = stairway.down(situation);
-        if (stairs.isPresent() && Stairway.inReach(situation.entity(), stairs.get())) {
+        if (stairway.inReach(situation)) {
             return Plan.none("the stairs down are in reach");
         }
         if (stairs.isPresent() && stairway.route(situation).filter(path -> !path.isEmpty()).isPresent()) {

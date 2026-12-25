@@ -49,7 +49,7 @@ public final class ApproachChoice implements Choice {
         if (stairs.isEmpty()) {
             return Plan.none("no stairs down in " + situation.turnFrame().area());
         }
-        if (Stairway.inReach(situation.entity(), stairs.get())) {
+        if (stairway.inReach(situation)) {
             return Plan.none("the stairs down are in reach");
         }
         Optional<List<Position>> route = stairway.route(situation).filter(path -> !path.isEmpty());
@@ -59,15 +59,9 @@ public final class ApproachChoice implements Choice {
         double stopShort = route.get().size() == 1 ? STOP_SHORT : 0.0;
         Position from = situation.entity().position();
         double limit = Math.min(maxDistance, situation.entity().stepLimit());
-        return Plan.of(Step.INSTANCE.spec(new Step.Params(toward(from, route.get().getFirst(), stopShort, limit))));
+        Position waypoint = route.get().getFirst();
+        Position to = from.toward(waypoint, Math.min(limit, from.distanceTo(waypoint) - stopShort));
+        return Plan.of(Step.INSTANCE.spec(new Step.Params(to)));
     }
 
-    /** The point {@code min(limit, distance - stopShort)} from {@code from} toward {@code to}. */
-    static Position toward(Position from, Position to, double stopShort, double limit) {
-        double distance = from.distanceTo(to);
-        double length = Math.min(limit, distance - stopShort);
-        double x = from.x() + (to.x() - from.x()) * length / distance;
-        double y = from.y() + (to.y() - from.y()) * length / distance;
-        return new Position(x, y);
-    }
 }
