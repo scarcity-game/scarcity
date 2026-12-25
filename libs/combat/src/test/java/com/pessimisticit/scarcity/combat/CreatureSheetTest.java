@@ -144,7 +144,8 @@ class CreatureSheetTest {
         assertThat(strike.action()).isEqualTo("strike");
         assertThat(strike.weapon()).isEqualTo("short sword");
         assertThat(strike.accuracy().value()).isEqualTo(result.accuracy().value());
-        assertThat(effect(sheet, "strength", "blow-damage")).isEqualTo(result.force().strength());
+        assertThat(effect(sheet, "strength", "blow-damage")).isEqualTo(result.force().attributes())
+                .isEqualTo(effect(sheet, "dexterity", "blow-damage"));
         assertThat(effect(sheet, "swords", "blow-damage")).isEqualTo(result.force().skill());
         assertThat(effect(sheet, "dexterity", "accuracy")).isEqualTo(result.accuracy().dexterity());
         Damage.Params drawn = ctx.triggered.stream().map(call -> call.params()).filter(Damage.Params.class::isInstance)
@@ -155,6 +156,21 @@ class CreatureSheetTest {
         assertThat(strike.damageDraw().max()).isEqualTo(drawn.max());
         assertThat(strike.damageTypes()).isEqualTo(drawn.damageTypes());
         assertThat(strike.duration().value()).isEqualTo(new Strike(null).duration(new Strike.Params(OTHER), ctx.peek(SELF)));
+    }
+
+    @Test
+    void whatAttributesMakeOfAThrowIsTheRulesOwn() {
+        FakeContext ctx = armed(skilled(), 15.0);
+        String pebble = ctx.itemsIn(SELF).stream().filter(id -> ctx.peekItem(id).throwable()).findFirst().orElseThrow();
+        assertThat(Throw.RANGE * effect(sheet(ctx), "strength", "throw-range")).isEqualTo(Missile.of(ctx, SELF, pebble).range());
+        assertThat(stat(sheet(context(skilled(), 15.0)), "strength").effects()).extracting(StatEffects.StatEffect::effect)
+                .as("nothing to throw").doesNotContain("throw-range", "throw-damage").contains("blow-damage");
+    }
+
+    @Test
+    void dexterityAddsNothingToABlowWithoutFinesse() {
+        assertThat(stat(sheet(context(skilled(), 15.0)), "dexterity").effects()).extracting(StatEffects.StatEffect::effect)
+                .doesNotContain("blow-damage").contains("accuracy");
     }
 
     @Test

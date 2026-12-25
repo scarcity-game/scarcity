@@ -14,6 +14,7 @@ public final class Knife extends Blade {
     public Knife() {
         super(PROTOTYPE, "knife", 200.0, ONE_HANDED,
                 new WeaponStats("daggers", 0.8, new DamageTypes(0.5, 0.5, 0.0), 1.15, 0.2,
-                        0.5));
+                        0.5, 0.9));
+        makeThrowable();
     }
 }

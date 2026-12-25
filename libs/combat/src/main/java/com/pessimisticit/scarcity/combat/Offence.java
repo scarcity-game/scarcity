@@ -88,7 +88,8 @@ final class Offence {
                         .with(Operation.MULTIPLY, StatEffects.DEXTERITY, factors.dexterity()),
                 Operation.MULTIPLY, weapon.skill())
                 .totalling(MeleeAttack.accuracy(attributes, weapon, skill).value());
-        Breakdown mean = factors.withSkill(damage.with(Operation.MULTIPLY, StatEffects.STRENGTH, factors.strength()),
+        String label = weapon.finesse() == null ? StatEffects.STRENGTH : Factors.ATTRIBUTES;
+        Breakdown mean = factors.withSkill(damage.with(Operation.MULTIPLY, label, factors.attributes(weapon)),
                 Operation.MULTIPLY, weapon.skill())
                 .totalling(MeleeAttack.force(attributes, weapon, skill).mean());
         return new Attack(action, name, weapon.skill(), weapon.damageTypes(), weapon.reach(), accuracy,

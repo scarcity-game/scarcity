@@ -29,7 +29,8 @@ class EffectsTest {
     private static final Break BREAK = new Break(SETTLE);
 
     private static Break.Params breakPebble(double probability) {
-        return new Break.Params(new Position(5.5, 4.0), 31.5, probability, new ItemTemplate("pebble"), new ItemTemplate("rubble"));
+        return new Break.Params(new Position(5.5, 4.0), probability, new ItemTemplate("pebble").of(31.5),
+                new ItemTemplate("rubble"));
     }
 
     @Test

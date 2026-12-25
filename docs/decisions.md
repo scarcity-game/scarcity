@@ -80,6 +80,14 @@ controllers of different intelligence, all through the same intents API.
 - **Spawning is rarity times depth.** Rarity is theme, written by hand; depth
   follows from the species' level. Rejected: minimum and maximum floors per
   species (many hand-set ranges, hard edges).
+- **A throw has a target and a hit roll, like a strike** (the human's choice).
+  Rejected: a scatter in radians that followed the line to whatever it met. Its
+  odds depended on every body near the line, and naming those would tell a
+  player of what they can't see.
+- **Only an item made for it can be thrown,** so a pack of spare armour isn't
+  ammunition.
+- **Strength and dexterity are split per weapon** (`finesse`), so a deft
+  character has weapons of its own.
 - **Combat rules are their own library,** wired in one explicit call
   (`Combat.standard()`), not found by `ServiceLoader`.
 

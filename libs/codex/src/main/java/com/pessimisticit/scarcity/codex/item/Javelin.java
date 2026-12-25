@@ -14,6 +14,7 @@ public final class Javelin extends Polearm {
     public Javelin() {
         super(PROTOTYPE, "javelin", 700.0, ONE_HANDED,
                 new WeaponStats("spears", 1.8, DamageTypes.PIERCING, 1.0, 1.0,
-                        0.9));
+                        0.9, 0.5));
+        makeThrowable();
     }
 }

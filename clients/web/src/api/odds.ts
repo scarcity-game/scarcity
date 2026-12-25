@@ -2,7 +2,7 @@
 import type { Request } from '../resources/worldApi.ts';
 
 /** What a strike would draw. */
-export interface StrikeOdds {
+export interface Odds {
   /** The hit draw, a gaussian that hits above 0, and the probability that it does. */
   hit: { mean: number; sd: number; chance: number };
   /** The hp a hit takes, after armour: a gaussian truncated at 0. */
@@ -11,12 +11,25 @@ export interface StrikeOdds {
   duration: number;
 }
 
-export function getStrikeOdds(
+/** What a throw would draw, and whether it gets there. */
+export interface ThrowOdds extends Odds {
+  /** Metres, edge to edge: how far the item can be thrown, and how far the target is. */
+  range: number;
+  distance: number;
+}
+
+export function strikeOddsPath(striker: string, target: string): string {
+  return `/api/world/odds/strike?${new URLSearchParams({ striker, target }).toString()}`;
+}
+
+export function throwOddsPath(thrower: string, target: string, item: string): string {
+  return `/api/world/odds/throw?${new URLSearchParams({ thrower, target, item }).toString()}`;
+}
+
+export function getOdds<T extends Odds>(
   request: Request,
-  striker: string,
-  target: string,
+  path: string,
   signal?: AbortSignal,
-): Promise<StrikeOdds> {
-  const query = `striker=${encodeURIComponent(striker)}&target=${encodeURIComponent(target)}`;
-  return request<StrikeOdds>(`/api/world/odds/strike?${query}`, { signal });
+): Promise<T> {
+  return request<T>(path, { signal });
 }

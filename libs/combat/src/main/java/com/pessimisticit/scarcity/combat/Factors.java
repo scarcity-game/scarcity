@@ -3,7 +3,9 @@ package com.pessimisticit.scarcity.combat;
 import com.pessimisticit.scarcity.combat.Breakdown.Operation;
 import com.pessimisticit.scarcity.world.model.Attributes;
 import com.pessimisticit.scarcity.world.model.Entity;
+import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.Progression;
+import com.pessimisticit.scarcity.world.model.WeaponStats;
 import com.pessimisticit.scarcity.world.model.item.Equippable;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
 import com.pessimisticit.scarcity.world.model.rules.Hearing;
@@ -16,24 +18,28 @@ import java.util.List;
  *
  * @param entity as of the area's time
  * @param equipped what it wears and wields, in the order it holds them
+ * @param missile the first item it carries that can be thrown; null with none
  */
-record Factors(Entity entity, List<Equippable> equipped, Arms arms, MeleeAttack.Worn worn,
-        MeleeAttack.Evasion evasion) {
+record Factors(Entity entity, List<Equippable> equipped, Item missile, Arms arms,
+        MeleeAttack.Worn worn, MeleeAttack.Evasion evasion) {
 
     /** The label of the 1 a factor starts from. */
     static final String ONE = "one";
     static final String SKILL = "skill";
     static final String ITEM = "item";
+    /** Strength and dexterity together. */
+    static final String ATTRIBUTES = "attributes";
     private static final String DIMINISHING = "diminishing";
     private static final double GRAMS_PER_KILOGRAM = 1000.0;
 
     static Factors of(AreaView areaView, String id) {
         Entity entity = areaView.peek(id).asOf(areaView.area().time());
-        List<Equippable> equipped = areaView.itemsIn(id).stream().map(areaView::peekItem)
+        List<Item> items = areaView.itemsIn(id).stream().map(areaView::peekItem).toList();
+        List<Equippable> equipped = items.stream()
                 .filter(Equippable.class::isInstance).map(Equippable.class::cast)
                 .filter(Equippable::equipped).toList();
         MeleeAttack.Worn worn = MeleeAttack.worn(id, areaView);
-        return new Factors(entity, equipped, new Arms(entity), worn, MeleeAttack.evasion(entity, worn));
+        return new Factors(entity, equipped, items.stream().filter(Item::throwable).findFirst().orElse(null), new Arms(entity), worn, MeleeAttack.evasion(entity, worn));
     }
 
     private Attributes attributes() {
@@ -49,11 +55,29 @@ record Factors(Entity entity, List<Equippable> equipped, Arms arms, MeleeAttack.
         return Breakdown.of(ONE, 1.0).with(Operation.ADD, label, gain(Breakdown.of(label, level), k));
     }
 
-    /** What strength multiplies the damage of a blow or a throw by. */
-    Breakdown strength() {
-        double strength = attributes().strength();
-        return factor(StatEffects.STRENGTH, strength, MeleeAttack.STRENGTH_K)
-                .totalling(MeleeAttack.strengthFactor(strength));
+    /** What strength and dexterity, as {@code weapon} splits them, multiply the damage of a blow with it by. */
+    Breakdown attributes(WeaponStats weapon) {
+        String label = weapon.finesse() == null ? StatEffects.STRENGTH : ATTRIBUTES;
+        return Breakdown.of(ONE, 1.0).with(Operation.ADD, label, gain(power(weapon), MeleeAttack.STRENGTH_K))
+                .totalling(MeleeAttack.attributeFactor(attributes(), weapon));
+    }
+
+    /** The same for the damage and the range of a throw of its {@link #missile}, by whose name it is called. */
+    Breakdown throwing() {
+        WeaponStats weapon = missile.thrown();
+        return Breakdown.of(ONE, 1.0).with(Operation.ADD, ITEM, missile.name(), gain(power(weapon), MeleeAttack.STRENGTH_K))
+                .totalling(MeleeAttack.attributeFactor(attributes(), weapon));
+    }
+
+    private Breakdown power(WeaponStats weapon) {
+        Breakdown strength = Breakdown.of(StatEffects.STRENGTH, attributes().strength());
+        if (weapon.finesse() == null) {
+            return strength;
+        }
+        return strength.with(Operation.MULTIPLY, "strength-share", 1 - weapon.finesse())
+                .with(Operation.ADD, StatEffects.DEXTERITY, Breakdown.of(StatEffects.DEXTERITY, attributes().dexterity())
+                        .with(Operation.MULTIPLY, "finesse", weapon.finesse()))
+                .totalling(weapon.power(attributes()));
     }
 
     /** What dexterity multiplies accuracy and evasion by. */

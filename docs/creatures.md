@@ -43,8 +43,8 @@ A creature has all four attributes, floats > 0, or none.
 | key | meaning |
 |---|---|
 | `level` | the **character level is `floor(level)`**, at least 1, and the fraction is the progress to the next. Rules read the exact `level`. The character level is only for what comes in wholes: a `level-up` as `level` passes a whole number, and the cost of the next level. It rises through `experience` (`action-types.md`), over several levels at once if the share is big |
-| `strength` | multiplies its blows and throws, offsets a held weapon's mass, and carries weight before encumbrance lowers evasion |
-| `dexterity` | raises accuracy and evasion, and quiets its steps |
+| `strength` | multiplies its blows and throws, less for a weapon of `finesse` (`items.md`), offsets a held weapon's mass, and carries weight before encumbrance lowers evasion |
+| `dexterity` | raises accuracy and evasion, quiets its steps, and multiplies its blows and throws with a weapon of `finesse` |
 | `intelligence` | sharpens its hearing (`actions.md`, "Hearing") |
 | `attributeGains` | optional `{strength, dexterity, intelligence}`, each >= 0, added at each new character level. A character's are its race's; mobs have none. Only with attributes |
 | `skillPoints`, `skills`, `aptitudes` | "Skills" |
@@ -158,7 +158,7 @@ when there are none.
 | skill | discovered by | its factor improves |
 |---|---|---|
 | a weapon's `skill` (`items.md`, "Weapons") | striking with that weapon; bare hands are `unarmed` | accuracy, damage and strike time of the blow |
-| `throwing` | throwing something | scatter and damage of a throw |
+| `throwing` | throwing something | accuracy, damage and time of a throw |
 | `dodging` | being struck at, hit or miss | evasion |
 | `armour` | being struck at in body armour | encumbrance |
 | `shields` | being struck at while holding a shield, or bashing | the shield's evasion; accuracy, damage and time of a bash |

@@ -14,6 +14,6 @@ public final class Warhammer extends Hafted {
     public Warhammer() {
         super(PROTOTYPE, "warhammer", 1700.0, ONE_HANDED,
                 new WeaponStats("hammers", 2.9, new DamageTypes(0.0, 0.4, 0.6), 0.95, 0.6,
-                        1.25));
+                        1.25, 0.0));
     }
 }

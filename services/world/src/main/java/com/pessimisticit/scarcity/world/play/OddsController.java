@@ -1,6 +1,7 @@
 package com.pessimisticit.scarcity.world.play;
 
 import com.pessimisticit.scarcity.combat.StrikeOdds;
+import com.pessimisticit.scarcity.combat.ThrowOdds;
 import com.pessimisticit.scarcity.world.model.InvalidAction;
 import java.util.Map;
 import org.springframework.http.HttpStatus;
@@ -13,7 +14,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * {@code GET /api/world/odds/strike} (contract: docs/actions.md, "Odds"): what a strike would draw.
+ * {@code GET /api/world/odds/strike} and {@code …/throw} (contract: docs/actions.md, "Odds"): what a strike or a
+ * throw would draw.
  */
 @RestController
 public class OddsController {
@@ -27,6 +29,11 @@ public class OddsController {
     @GetMapping(path = "/api/world/odds/strike", produces = MediaType.APPLICATION_JSON_VALUE)
     public StrikeOdds strike(@RequestParam String striker, @RequestParam String target) {
         return StrikeOdds.of(areaReader.areaOf(striker, target), striker, target);
+    }
+
+    @GetMapping(path = "/api/world/odds/throw", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ThrowOdds thrown(@RequestParam String thrower, @RequestParam String target, @RequestParam String item) {
+        return ThrowOdds.of(areaReader.areaOf(thrower, target), thrower, target, item);
     }
 
     @ExceptionHandler

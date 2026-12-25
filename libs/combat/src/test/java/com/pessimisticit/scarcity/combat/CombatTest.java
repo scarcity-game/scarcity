@@ -4,19 +4,28 @@ import static com.pessimisticit.scarcity.world.model.rules.TestArea.ORBITER;
 import static com.pessimisticit.scarcity.world.model.rules.TestArea.PILLAR;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.within;
 
-import com.pessimisticit.scarcity.world.model.ActionInProgress;
 import com.pessimisticit.scarcity.world.model.ActionSpec;
+import com.pessimisticit.scarcity.world.model.Attributes;
+import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.InvalidAction;
+import com.pessimisticit.scarcity.world.model.Item;
+import com.pessimisticit.scarcity.world.model.ItemPrototypes;
+import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Timing;
 import com.pessimisticit.scarcity.world.model.rules.Actor;
 import com.pessimisticit.scarcity.world.model.rules.BoundAction;
 import com.pessimisticit.scarcity.world.model.rules.Catalogue;
 import com.pessimisticit.scarcity.world.model.rules.EffectCall;
+import com.pessimisticit.scarcity.world.model.rules.FakeContext;
+import com.pessimisticit.scarcity.world.model.rules.ScriptedRandom;
 import com.pessimisticit.scarcity.world.model.rules.TestArea;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.SortedSet;
 import java.util.TreeSet;
@@ -30,16 +39,8 @@ class CombatTest {
     private static final Pattern ROW = Pattern.compile("^\\| `([a-z-]+)` \\|");
     private static final Catalogue CATALOGUE = Combat.standard();
 
-    private static Actor orbiter() {
-        return TestArea.actor(ORBITER, TestArea.orbiter(), Map.of(PILLAR, TestArea.pillar()));
-    }
-
     private static ActionSpec spec(String type, String params) {
         return new ActionSpec(type, TestArea.object(params));
-    }
-
-    private static String throwAt(String at) {
-        return "{\"at\":" + at + ",\"spread\":0.2,\"recovery\":2.0,\"projectile\":" + Projectiles.pebbleJson() + "}";
     }
 
     private static SortedSet<String> docTable(String heading) throws IOException {
@@ -78,40 +79,73 @@ class CombatTest {
         assertThatThrownBy(() -> Combat.addTo(Combat.standard())).hasMessageContaining("two types named");
     }
 
+    private static ActionSpec throwing(String item, String target) {
+        return spec("throw", "{\"item\":\"" + item + "\",\"target\":\"" + target + "\"}");
+    }
+
+    /** The orbiter, 3 m from the pillar, with a pebble, a longsword it can't throw, and a wall beside it if {@code walled}. */
+    private static Actor orbiter(double x, boolean walled) {
+        Map<String, Entity> entities = new HashMap<>(Map.of(PILLAR, TestArea.pillar().<Entity>withId(PILLAR),
+                ORBITER, TestArea.orbiter().<Entity>withId(ORBITER).withRadius(0.3).withPosition(new Position(x, 4.0))));
+        if (walled) {
+            entities.put(TestArea.WALL, TestArea.wall(6.5, 3.0, 7.0, 5.0).withId(TestArea.WALL));
+        }
+        FakeContext ctx = new FakeContext(TestArea.ROOM, entities, new ScriptedRandom());
+        ctx.createItem(ORBITER, ItemPrototypes.get("pebble"));
+        ctx.createItem(ORBITER, ItemPrototypes.get("longsword"));
+        ctx.createItem(PILLAR, ItemPrototypes.get("dagger"));
+        return new Actor(ORBITER, ctx.peek(ORBITER), ctx);
+    }
+
     @Test
-    void aStartedThrowIsBoundAndBuildsItsActionInProgress() {
-        BoundAction<?> bound = CATALOGUE.start(spec("throw", throwAt("{\"x\":5.0,\"y\":4.0}")), orbiter());
+    void aThrowOfWhatItCarriesSetsOffALineAttackAndTakesLessTimeWithPractice() {
+        Actor self = orbiter(8.0, false);
+        BoundAction<?> bound = CATALOGUE.start(throwing("item:created-1", PILLAR), self);
         assertThat(bound.action()).isInstanceOf(Throw.class);
-        ActionInProgress inProgress = bound.inProgress(orbiter().entity(), 10.0, 7L);
-        assertThat(inProgress.type()).isEqualTo("throw");
-        assertThat(inProgress.start()).isEqualTo(10.0);
-        assertThat(inProgress.end()).isEqualTo(12.0);
-        assertThat(inProgress.timing()).isEqualTo(Timing.START);
-        assertThat(inProgress.seq()).isEqualTo(7L);
-        assertThat(inProgress.params()).isEqualTo(TestArea.object(throwAt("{\"x\":5.0,\"y\":4.0}")));
-        assertThat(bound.onStart(orbiter())).extracting(EffectCall::type).containsExactly("line-attack");
+        assertThat(bound.timing()).isEqualTo(Timing.START);
+        assertThat(bound.duration(self.entity())).isEqualTo(Throw.THROW_TIME);
+        assertThat(bound.duration(self.entity().withSkills(Map.of("throwing", MeleeAttack.SKILL_K))))
+                .isEqualTo(Throw.THROW_TIME / (1 + Math.log(2)));
+        assertThat(bound.onStart(self)).extracting(EffectCall::params)
+                .isEqualTo(List.of(new LineAttack.Params(ORBITER, PILLAR, "item:created-1")));
     }
 
     @Test
-    void anUnknownParamIsInvalid() {
-        assertThatThrownBy(() -> CATALOGUE.start(spec("throw", throwAt("{\"x\":5.0,\"y\":4.0}")
-                .replace("\"spread\"", "\"target\":\"" + PILLAR + "\",\"spread\"")), orbiter()))
-                .isInstanceOf(InvalidAction.class)
-                .hasMessage("throw params at 'target': target: unknown key");
+    void aThrowNamesAThrowableItemItCarriesAndATargetInRangeWithNoWallBetween() {
+        String pebble = "item:created-1";
+        refused(throwing("item:created-9", PILLAR), orbiter(8.0, false), "throw: item: " + ORBITER + " carries no item");
+        refused(throwing("item:created-3", PILLAR), orbiter(8.0, false), "throw: item: " + ORBITER + " carries no item");
+        refused(throwing("item:created-2", PILLAR), orbiter(8.0, false), "throw: item: a longsword isn't made to be thrown");
+        refused(throwing(pebble, ORBITER), orbiter(8.0, false), "throw: target: an entity can't throw at itself");
+        refused(throwing(pebble, "entity:nobody"), orbiter(8.0, false), "throw: target: no entity entity:nobody");
+        refused(throwing(pebble, PILLAR), orbiter(8.0, true), "throw: target: " + PILLAR + " is behind " + TestArea.WALL);
+        // Edge to edge, 0.3 and 0.5 off the distance between centres.
+        refused(throwing(pebble, PILLAR), orbiter(5.0 + Throw.RANGE + 0.81, false), "beyond reach");
+        assertThat(CATALOGUE.start(throwing(pebble, PILLAR), orbiter(5.0 + Throw.RANGE + 0.79, false))).isNotNull();
     }
 
     @Test
-    void aBadProjectileTemplateIsInvalidBeforeTheThrowStarts() {
-        String params = throwAt("{\"x\":5.0,\"y\":4.0}").replace("{\"prototype\":\"pebble\"}", "{}");
-        assertThatThrownBy(() -> CATALOGUE.start(spec("throw", params), orbiter()))
-                .isInstanceOf(InvalidAction.class)
-                .hasMessage("throw params at 'projectile.state.prototype': prototype: required");
+    void theRangeGrowsWithStrengthAndDexterityAsTheWeaponSplitsThem() {
+        Entity strong = TestArea.orbiter().withAttributes(new Attributes(1.0, 8.0, 2.0, 1.0));
+        Entity deft = TestArea.orbiter().withAttributes(new Attributes(1.0, 2.0, 8.0, 1.0));
+        Item dagger = ItemPrototypes.get("dagger");
+        Item hatchet = ItemPrototypes.get("hatchet");
+        assertThat(new Missile(deft, dagger).range()).isCloseTo(Throw.RANGE * (1 + Math.log1p(6.8 / 4.0)), within(1e-9));
+        assertThat(new Missile(deft, dagger).range()).isGreaterThan(new Missile(strong, dagger).range());
+        assertThat(new Missile(strong, hatchet).range()).isGreaterThan(new Missile(deft, hatchet).range());
     }
 
+    /** The params that let a caller conjure a missile (#1547) are gone. */
     @Test
-    void aValidateFailureNamesTheActionAndTheField() {
-        assertThatThrownBy(() -> CATALOGUE.start(spec("throw", throwAt("{\"x\":8.0,\"y\":4.0}")), orbiter()))
-                .isInstanceOf(InvalidAction.class)
-                .hasMessageStartingWith("throw: at: must differ from the entity's position");
+    void aThrowThatSaysWhatItsMissileIsLikeIsInvalid() {
+        ActionSpec conjured = spec("throw",
+                "{\"item\":\"item:created-1\",\"target\":\"" + PILLAR + "\",\"projectile\":{}}");
+        assertThatThrownBy(() -> CATALOGUE.start(conjured, orbiter(8.0, false))).isInstanceOf(InvalidAction.class)
+                .hasMessage("throw params at 'projectile': projectile: unknown key");
+    }
+
+    private static void refused(ActionSpec actionSpec, Actor self, String message) {
+        assertThatThrownBy(() -> CATALOGUE.start(actionSpec, self)).isInstanceOf(InvalidAction.class)
+                .hasMessageContaining(message);
     }
 }

@@ -6,6 +6,8 @@ import {
   AREA,
   BEDROCK_WALL,
   DESCENT,
+  DESCENT_DAGGER,
+  DESCENT_GIANT,
   DESCENT_GOBLIN,
   DESCENT_PLAYER,
   DIVE_STAIRS,
@@ -376,6 +378,22 @@ async function selectGoblin(page: Page): Promise<void> {
   await page.mouse.move(4, 700);
 }
 
+// The dagger to be thrown at the giant, which is out of its range.
+async function throwTooFar(page: Page): Promise<void> {
+  await mark(page, DESCENT_GIANT).click();
+  const control = page.getByRole('group', { name: 'Throw' });
+  await control.getByRole('combobox', { name: 'Item' }).selectOption(DESCENT_DAGGER);
+  await control.getByText('out of range').waitFor();
+  await page.mouse.move(4, 700);
+}
+
+// A pebble to be thrown at the giant, beyond the sword's reach.
+async function throwPebble(page: Page): Promise<void> {
+  await mark(page, DESCENT_GIANT).click();
+  await page.getByRole('group', { name: 'Throw' }).getByText('to hit').waitFor();
+  await page.mouse.move(4, 700);
+}
+
 // The Narrative tab: the same fight, told to the player.
 async function narrative(page: Page): Promise<void> {
   await showMessages(page);
@@ -463,6 +481,8 @@ export const scenes: Scene[] = [
   { name: 'own-selected', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: async (page) => { await mark(page, DESCENT_PLAYER).click(); await page.mouse.move(4, 700); } },
   { name: 'descent-mob', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: selectGoblin },
   { name: 'descent-mob-hover', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: (page) => mark(page, DESCENT_GOBLIN).hover() },
+  { name: 'descent-throw', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: throwPebble },
+  { name: 'descent-throw-far', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: throwTooFar },
   { name: 'descent-log', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: gameLog },
   { name: 'descent-narrative', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: narrative },
   { name: 'descent-narrative-start', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: narrativeStart },

@@ -14,6 +14,6 @@ public final class Glaive extends Polearm {
     public Glaive() {
         super(PROTOTYPE, "glaive", 2800.0, TWO_HANDED,
                 new WeaponStats("polearms", 3.4, new DamageTypes(0.8, 0.2, 0.0), 0.95, 1.7,
-                        1.6));
+                        1.6, 0.3));
     }
 }

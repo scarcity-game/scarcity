@@ -5,6 +5,7 @@ import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Game;
 import com.pessimisticit.scarcity.world.model.GameSeed;
 import com.pessimisticit.scarcity.world.model.Ids;
+import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.Owner;
 import com.pessimisticit.scarcity.world.model.ResourceKind;
 import com.pessimisticit.scarcity.world.model.Turn;
@@ -25,8 +26,9 @@ public final class OrbiterGame {
     private OrbiterGame() {
     }
 
-    /** A made orbiter game: its game and area, and the area's entities. */
-    public record Orbiter(Game game, Area area, Entity pillar, Entity orbiter, List<Entity> mice, List<Entity> walls) {
+    /** A made orbiter game: its game and area, the area's entities, and the pebbles the orbiter carries. */
+    public record Orbiter(Game game, Area area, Entity pillar, Entity orbiter, Item pebbles, List<Entity> mice,
+            List<Entity> walls) {
 
         public Orbiter {
             mice = List.copyOf(mice);
@@ -51,6 +53,7 @@ public final class OrbiterGame {
         Entity pillar = TestArea.pillar().withId(Ids.newId(ResourceKind.ENTITY, rng));
         List<Entity> walls = TestArea.walls().stream().map(wall -> wall.<Entity>withId(Ids.newId(ResourceKind.ENTITY, rng)))
                 .toList();
-        return new Orbiter(game, area, pillar, orbiter, mice, walls);
+        Item pebbles = TestArea.pebbles().withId(Ids.newId(ResourceKind.ITEM, rng));
+        return new Orbiter(game, area, pillar, orbiter, pebbles, mice, walls);
     }
 }

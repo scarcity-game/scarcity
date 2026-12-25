@@ -70,15 +70,6 @@ orbital:
     arc: 0.5
   wait:
     duration: 1.0
-  # throw: at the current position of the nearest entity of the target prototype.
+  # throw: what the orbiter carries, at the nearest entity of the target prototype.
   throw:
     target-prototype: pillar
-    spread: 0.2
-    recovery: 2.0
-    # The projectile's params (docs/action-types.md, `throw`), read with world-model.
-    projectile: >-
-      {"state":{"prototype":"pebble"},
-      "speed":6.0,
-      "p":0.5,
-      "item":{"prototype":"pebble"},
-      "debris":{"prototype":"rubble"}}

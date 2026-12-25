@@ -14,6 +14,6 @@ public final class Pike extends Polearm {
     public Pike() {
         super(PROTOTYPE, "pike", 3500.0, TWO_HANDED,
                 new WeaponStats("polearms", 3.0, DamageTypes.PIERCING, 0.85, 2.4,
-                        2.0));
+                        2.0, 0.3));
     }
 }

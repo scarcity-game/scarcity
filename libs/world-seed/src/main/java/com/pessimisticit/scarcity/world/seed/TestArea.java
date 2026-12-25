@@ -3,6 +3,7 @@ package com.pessimisticit.scarcity.world.seed;
 import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Game;
+import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.Materials;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Prototypes;
@@ -58,7 +59,12 @@ public final class TestArea {
     }
 
     public static Entity orbiter() {
-        return load("orbiter");
+        return load("orbiter", Entity.class);
+    }
+
+    /** The stack of pebbles the orbiter carries, all it has to throw. */
+    public static Item pebbles() {
+        return load("pebbles", Item.class);
     }
 
     /** The {@code index}th mouse (0 to 2), controlled by {@code microbe}. */
@@ -66,13 +72,13 @@ public final class TestArea {
         return Levels.mouse(MICE.get(index));
     }
 
-    static Entity load(String name) {
+    private static <T> T load(String name, Class<T> type) {
         String path = "/seed/" + name + ".json";
         try (InputStream in = TestArea.class.getResourceAsStream(path)) {
             if (in == null) {
                 throw new IllegalStateException("missing resource " + path);
             }
-            return WorldJson.fromJson(new String(in.readAllBytes(), StandardCharsets.UTF_8), Entity.class);
+            return WorldJson.fromJson(new String(in.readAllBytes(), StandardCharsets.UTF_8), type);
         } catch (IOException e) {
             throw new UncheckedIOException(path, e);
         }

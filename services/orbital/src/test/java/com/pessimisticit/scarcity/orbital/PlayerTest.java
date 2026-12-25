@@ -50,7 +50,15 @@ class PlayerTest {
     @BeforeEach
     void inTheArea() {
         // The test area as orbital sees it each turn: the orbiter and its target.
+        stubWorld.entity(StubWorld.ORBITER, 1, armed(StubWorld.IDLE_ORBITER));
         stubWorld.children(StubWorld.AREA, List.of(StubWorld.ORBITER, StubWorld.PILLAR));
+    }
+
+    private static final String PEBBLES = "item:00000000-0000-4000-8000-000000000008";
+
+    /** {@code orbiter}'s state, carrying its pebbles. */
+    private static String armed(String orbiter) {
+        return "{\"children\":[\"" + PEBBLES + "\"]," + orbiter.substring(1);
     }
 
     private Player player(Map<String, Double> weights) {
@@ -71,7 +79,7 @@ class PlayerTest {
 
     @Test
     void anIdleEntityGetsAStepOnTheOrbitWithIfVersionAndTheDraw() throws IOException {
-        stubWorld.entity(StubWorld.ORBITER, 812, StubWorld.IDLE_ORBITER);
+        stubWorld.entity(StubWorld.ORBITER, 812, armed(StubWorld.IDLE_ORBITER));
         Player player = player(Map.of("step", 2.0, "wait", 1.0, "throw", 1.0));
         Outcome outcome;
         int turns = 0;
@@ -154,25 +162,27 @@ class PlayerTest {
     }
 
     @Test
-    void throwAimsAtTheTargetsCurrentPosition() throws IOException {
-        stubWorld.entity(StubWorld.PILLAR, 4, StubWorld.PILLAR_STATE.replace("\"x\":5.0,\"y\":4.0", "\"x\":3.5,\"y\":2.25"));
+    void itThrowsWhatItCarriesAtThePillar() throws IOException {
         assertThat(turn(player(Map.of("throw", 1.0)))).isEqualTo(Outcome.OK);
-        JsonNode params = lastIntent().path("actionSpec").path("params");
-        assertThat(lastIntent().path("actionSpec").path("type").asText()).isEqualTo("throw");
-        assertThat(params.path("at").toString()).isEqualTo("{\"x\":3.5,\"y\":2.25}");
-        assertThat(params.path("spread").asDouble()).isEqualTo(0.2);
-        assertThat(params.path("recovery").asDouble()).isEqualTo(2.0);
-        assertThat(params.path("projectile")).isEqualTo(JSON.readTree(Fixtures.PROJECTILE));
+        assertThat(lastIntent().path("actionSpec")).isEqualTo(JSON.readTree("""
+                {"type":"throw","params":{"item":"%s","target":"%s"}}""".formatted(PEBBLES, StubWorld.PILLAR)));
     }
 
     @Test
-    void throwAimsAtTheNearestPillar() throws IOException {
+    void itThrowsAtTheNearestPillar() throws IOException {
         String near = "entity:00000000-0000-4000-8000-000000000099";
         stubWorld.entity(near, 1, StubWorld.PILLAR_STATE.replace("\"x\":5.0,\"y\":4.0", "\"x\":7.0,\"y\":4.5"));
         stubWorld.children(StubWorld.AREA, List.of(StubWorld.ORBITER, StubWorld.PILLAR, near));
         assertThat(turn(player(Map.of("throw", 1.0)))).isEqualTo(Outcome.OK);
-        assertThat(lastIntent().path("actionSpec").path("params").path("at").toString())
-                .isEqualTo("{\"x\":7.0,\"y\":4.5}");
+        assertThat(lastIntent().path("actionSpec").path("params").path("target").asText()).isEqualTo(near);
+    }
+
+    @Test
+    void withItsLastPebbleThrownItWaits() throws IOException {
+        stubWorld.entity(StubWorld.ORBITER, 1, StubWorld.IDLE_ORBITER);
+        assertThat(turn(player(Map.of("throw", 1.0)))).isEqualTo(Outcome.FALLBACK);
+        assertThat(lastIntent().path("reported").path("considered").path("throw").path("infeasible").asText())
+                .isEqualTo("nothing left to throw");
     }
 
     @Test
