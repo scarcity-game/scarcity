@@ -56,20 +56,27 @@ public class IntelligenceConfig {
     }
 
     @Bean
-    TurnDispatch turnDispatch(AreaRepository areaRepository, MobMemories mobMemories,
-            IntelligenceProperties intelligenceProperties,
-            IntelligenceClient intelligenceClient, Intents intents,
-            PlatformTransactionManager transactionManager, Spans spans) {
+    CommittedTurns committedTurns(AreaRepository areaRepository, MobMemories mobMemories,
+            IntelligenceProperties intelligenceProperties, PlatformTransactionManager transactionManager, Spans spans) {
         TransactionTemplate readOnly = new TransactionTemplate(transactionManager);
         readOnly.setReadOnly(true);
         readOnly.setIsolationLevel(TransactionDefinition.ISOLATION_REPEATABLE_READ);
-        return new TurnDispatch(areaRepository, mobMemories, intelligenceProperties, intelligenceClient, intents,
-                readOnly, spans);
+        return new CommittedTurns(areaRepository, mobMemories, intelligenceProperties, readOnly, spans);
+    }
+
+    @Bean
+    TurnDispatch turnDispatch(CommittedTurns committedTurns, IntelligenceClient intelligenceClient, Intents intents) {
+        return new TurnDispatch(committedTurns, intelligenceClient, intents);
+    }
+
+    @Bean
+    TurnMetrics turnMetrics(MeterRegistry meters, Clock clock, IntelligenceProperties intelligenceProperties) {
+        return new TurnMetrics(meters, clock, intelligenceProperties);
     }
 
     @Bean
     TurnDispatcher turnDispatcher(TurnOutbox turnOutbox, TurnDispatch turnDispatch,
-            IntelligenceProperties intelligenceProperties, Tracer tracer, MeterRegistry meters, Clock clock) {
-        return new TurnDispatcher(turnOutbox, turnDispatch, intelligenceProperties, tracer, meters, clock);
+            IntelligenceProperties intelligenceProperties, Tracer tracer, TurnMetrics turnMetrics) {
+        return new TurnDispatcher(turnOutbox, turnDispatch, intelligenceProperties, tracer, turnMetrics);
     }
 }

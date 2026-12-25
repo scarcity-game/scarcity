@@ -67,8 +67,8 @@ record Duel(Matchup matchup) {
         held(held, rightId, right.gear());
         AreaSnapshot snapshot = new AreaSnapshot(area.withVersion(1), List.of(leftEntity, rightEntity, onlooker()),
                 held, Map.of());
-        AdvanceResult result = Engine.advance(snapshot, Intent.of(FIRST, Strike.specFor(SECOND), CONTROLLER),
-                rng, 1, CATALOGUE, STRIKING);
+        AdvanceResult result = new Engine(CATALOGUE, STRIKING).advance(snapshot, Intent.of(FIRST, Strike.specFor(SECOND),
+                CONTROLLER), rng, 1);
         return outcome(result, leftId);
     }
 

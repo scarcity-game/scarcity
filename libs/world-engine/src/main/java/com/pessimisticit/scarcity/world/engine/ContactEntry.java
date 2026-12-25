@@ -5,7 +5,7 @@ import java.util.Set;
 import tools.jackson.databind.node.ObjectNode;
 
 /** A moving entity touched something (docs/log.md, "contact"). */
-public final class ContactEntry extends LogEntry {
+public final class ContactEntry extends SettledEntry {
 
     private final String entity;
     private final ObjectNode result;

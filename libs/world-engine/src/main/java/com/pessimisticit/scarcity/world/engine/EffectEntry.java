@@ -1,11 +1,7 @@
 package com.pessimisticit.scarcity.world.engine;
 
-import com.pessimisticit.scarcity.world.model.WorldJson;
-import com.pessimisticit.scarcity.world.model.rules.LogTag;
 import java.util.List;
 import java.util.Set;
-import java.util.function.Function;
-import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
 
 /** An {@code effect} ran (docs/log.md): what it was, its result, its draws, what it changed and whom it acted upon. */
@@ -15,19 +11,22 @@ public final class EffectEntry extends LogEntry {
     public record ActedUpon(String resource, boolean interrupted) {
     }
 
+    /** What an effect did: its result (null: none), its draws and what it changed. */
+    record Outcome(ObjectNode result, List<LoggedDraw> draws, List<LogChange> changes) {
+    }
+
     private final LoggedEffect loggedEffect;
     private final ObjectNode result;
     private final List<LoggedDraw> draws;
     private final List<LogChange> changes;
     private final List<ActedUpon> actedUpon;
 
-    EffectEntry(LogTag logTag, Head head, LoggedEffect loggedEffect, ObjectNode result, List<LoggedDraw> draws,
-            List<LogChange> changes, List<ActedUpon> actedUpon) {
-        super(head, logTag);
+    EffectEntry(Heading heading, LoggedEffect loggedEffect, Outcome outcome, List<ActedUpon> actedUpon) {
+        super(heading.head(), heading.logTag());
         this.loggedEffect = loggedEffect;
-        this.result = copy(result);
-        this.draws = List.copyOf(draws);
-        this.changes = List.copyOf(changes);
+        this.result = copy(outcome.result());
+        this.draws = List.copyOf(outcome.draws());
+        this.changes = List.copyOf(outcome.changes());
         this.actedUpon = List.copyOf(actedUpon);
     }
 
@@ -62,26 +61,20 @@ public final class EffectEntry extends LogEntry {
         return about;
     }
 
+    @Override
     public List<ActedUpon> actedUpon() {
         return actedUpon;
     }
 
     @Override
-    EffectEntry withVersions(Function<String, Long> version) {
-        return new EffectEntry(logTag(), head(), loggedEffect, result, draws, resolve(changes, version), actedUpon);
+    EffectEntry withVersions(WrittenVersions writtenVersions) {
+        return new EffectEntry(heading(), loggedEffect, new Outcome(result, draws, writtenVersions.resolve(changes)),
+                actedUpon);
     }
 
     @Override
     void writeBody(ObjectNode node) {
         putRecord(node, "loggedEffect", loggedEffect);
         putJson(node, "result", result);
-    }
-
-    @Override
-    void writeAfterChanges(ObjectNode node) {
-        if (!actedUpon.isEmpty()) {
-            ArrayNode actedNode = node.putArray("actedUpon");
-            actedUpon.forEach(acted -> actedNode.add(WorldJson.toObject(acted)));
-        }
     }
 }

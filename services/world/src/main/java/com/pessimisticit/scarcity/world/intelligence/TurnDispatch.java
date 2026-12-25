@@ -1,21 +1,14 @@
 package com.pessimisticit.scarcity.world.intelligence;
 
-import com.pessimisticit.scarcity.observability.Spans;
-import com.pessimisticit.scarcity.resourcemodel.ResourceNotFoundException;
-import com.pessimisticit.scarcity.world.db.AreaRepository;
-import com.pessimisticit.scarcity.world.db.MobMemories;
 import com.pessimisticit.scarcity.world.db.TurnOutbox;
-import com.pessimisticit.scarcity.world.engine.AreaSnapshot;
 import com.pessimisticit.scarcity.world.engine.IntentRejected;
 import com.pessimisticit.scarcity.world.model.Controller;
-import com.pessimisticit.scarcity.world.model.Turn;
 import com.pessimisticit.scarcity.world.model.TurnAnswer;
 import com.pessimisticit.scarcity.world.model.TurnRequest;
 import com.pessimisticit.scarcity.world.play.IntentRequest;
 import com.pessimisticit.scarcity.world.play.Intents;
 import java.util.Locale;
 import java.util.Optional;
-import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * One claimed turn (docs/actions.md, "Intelligence services"): read the committed area, ask the
@@ -38,24 +31,14 @@ class TurnDispatch {
         }
     }
 
-    private final AreaRepository areaRepository;
-    private final MobMemories mobMemories;
-    private final IntelligenceProperties intelligenceProperties;
+    private final CommittedTurns committedTurns;
     private final IntelligenceClient intelligenceClient;
     private final Intents intents;
-    private final Spans spans;
-    private final TransactionTemplate readOnly;
 
-    TurnDispatch(AreaRepository areaRepository, MobMemories mobMemories, IntelligenceProperties intelligenceProperties,
-            IntelligenceClient intelligenceClient, Intents intents,
-            TransactionTemplate readOnly, Spans spans) {
-        this.spans = spans;
-        this.areaRepository = areaRepository;
-        this.mobMemories = mobMemories;
-        this.intelligenceProperties = intelligenceProperties;
+    TurnDispatch(CommittedTurns committedTurns, IntelligenceClient intelligenceClient, Intents intents) {
+        this.committedTurns = committedTurns;
         this.intelligenceClient = intelligenceClient;
         this.intents = intents;
-        this.readOnly = readOnly;
     }
 
     /**
@@ -63,9 +46,8 @@ class TurnDispatch {
      * @throws RuntimeException if world itself failed (the database): retried like a service failure
      */
     Outcome run(TurnOutbox.Due due) {
-        Optional<TurnRequest> request = spans.in("world.intelligence.context",
-                () -> readOnly.execute(_ -> request(due)));
-        if (request == null || request.isEmpty()) {
+        Optional<TurnRequest> request = committedTurns.request(due);
+        if (request.isEmpty()) {
             return Outcome.STALE;
         }
         TurnAnswer answer = intelligenceClient.turn(due.principal(), request.get());
@@ -77,22 +59,5 @@ class TurnDispatch {
         } catch (IntentRejected e) {
             return e.reason() == IntentRejected.Reason.INVALID ? Outcome.INVALID : Outcome.STALE;
         }
-    }
-
-    /** Empty when the area's turn isn't this one any more. */
-    private Optional<TurnRequest> request(TurnOutbox.Due due) {
-        AreaSnapshot snapshot;
-        try {
-            snapshot = areaRepository.load(due.areaId());
-        } catch (ResourceNotFoundException e) {
-            return Optional.empty();
-        }
-        Turn up = snapshot.area().activeEntity();
-        if (up == null || !up.entity().equals(due.entity()) || up.since() != due.since()) {
-            return Optional.empty();
-        }
-        IntelligenceProperties.Service service = intelligenceProperties.services().get(due.principal());
-        return TurnContexts.of(snapshot, due.entity(), due.since(), service,
-                mobMemories.load(due.areaId()));
     }
 }

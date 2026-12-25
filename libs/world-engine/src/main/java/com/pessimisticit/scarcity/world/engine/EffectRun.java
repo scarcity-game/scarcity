@@ -301,16 +301,8 @@ final class EffectRun implements EffectContext {
         return draw;
     }
 
-    ObjectNode loggedResult() {
-        return result;
-    }
-
-    List<LogChange> changes() {
-        return changes;
-    }
-
-    List<LoggedDraw> draws() {
-        return draws;
+    EffectEntry.Outcome outcome() {
+        return new EffectEntry.Outcome(result, draws, changes);
     }
 
     List<Cancelled> cancelled() {

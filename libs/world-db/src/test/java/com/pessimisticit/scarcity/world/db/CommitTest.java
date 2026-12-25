@@ -202,8 +202,8 @@ class CommitTest extends DbTest {
         assertThatThrownBy(() -> tx.executeWithoutResult(_ -> {
             AreaHead head = areaLock.begin(room.area, T0);
             AreaSnapshot snapshot = areaRepository.load(room.area);
-            AdvanceResult advanceResult = Engine.advance(snapshot, room.throwAtPillar(), Room.hitAndBreak(), head.nextSeq(),
-                    Combat.standard());
+            AdvanceResult advanceResult = new Engine(Combat.standard()).advance(snapshot, room.throwAtPillar(),
+                    Room.hitAndBreak(), head.nextSeq());
             areaRepository.commit(head, snapshot, advanceResult, TRACEPARENT);
             throw new IllegalStateException("the caller fails after the commit");
         })).hasMessage("the caller fails after the commit");
@@ -225,8 +225,8 @@ class CommitTest extends DbTest {
         assertThatThrownBy(() -> tx.executeWithoutResult(_ -> {
             AreaHead head = areaLock.begin(room.area, T0);
             AreaSnapshot snapshot = areaRepository.load(room.area);
-            AdvanceResult advanceResult = Engine.advance(snapshot, room.waitFor(1.0), new ScriptedRandom(), head.nextSeq(),
-                    Combat.standard());
+            AdvanceResult advanceResult = new Engine(Combat.standard()).advance(snapshot, room.waitFor(1.0),
+                    new ScriptedRandom(), head.nextSeq());
             resourceStore.update(resourceStore.get(room.rat).orElseThrow());
             areaRepository.commit(head, snapshot, advanceResult, TRACEPARENT);
         })).isInstanceOf(IllegalStateException.class)
@@ -239,8 +239,8 @@ class CommitTest extends DbTest {
         assertThatThrownBy(() -> tx.executeWithoutResult(_ -> {
             AreaHead head = areaLock.begin(room.area, T0);
             AreaSnapshot snapshot = areaRepository.load(room.area);
-            AdvanceResult advanceResult = Engine.advance(snapshot, room.waitFor(1.0), new ScriptedRandom(), head.lastSeq() + 1,
-                    Combat.standard());
+            AdvanceResult advanceResult = new Engine(Combat.standard()).advance(snapshot, room.waitFor(1.0),
+                    new ScriptedRandom(), head.lastSeq() + 1);
             areaRepository.commit(head, snapshot, advanceResult, TRACEPARENT);
         })).isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("the advance's log starts at 1, the head's next seq is 2");
