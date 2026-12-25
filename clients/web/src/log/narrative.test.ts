@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Resource } from '../resources/cache.ts';
 import { narrate } from './narrative.ts';
+import type { Part } from './narrativeText.ts';
 import { wallsOf } from './sight.ts';
 import type { LogChange, LogEntry } from './types.ts';
 
@@ -44,8 +45,12 @@ function told(
   userId: string | undefined = USER,
 ): string[] {
   return narrate(entries, { resources, walls: wallsOf(resources), userId }).map(({ parts }) =>
-    parts.map((part) => (typeof part === 'string' ? part : part.name)).join(''),
+    parts.map((part) => textOf(part)).join(''),
   );
+}
+function textOf(part: Part): string {
+  if (typeof part === 'string') return part;
+  return 'entity' in part ? part.name : part.shown;
 }
 /** What `entries` tell once I and the goblin beside me have met. */
 function after(...entries: LogEntry[]): string[] {

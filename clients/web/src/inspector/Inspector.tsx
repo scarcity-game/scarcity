@@ -1,4 +1,5 @@
 import { isRemembered, type Resource } from '../resources/cache.ts';
+import { CreatureSheet } from './CreatureSheet.tsx';
 import { EntityPanel } from './EntityPanel.tsx';
 import { nameOf } from './facts.ts';
 import { StairsInspector } from './StairsInspector.tsx';
@@ -99,6 +100,8 @@ interface InspectorProps {
   following?: FollowControl;
   /** The area's game time. */
   now?: number;
+  /** The entity whose sheet the server gives the user: their own. */
+  sheetOf?: string;
   /** The selected resource; null or not loaded shows `area`. */
   selected: Resource | undefined;
   area: Resource | undefined;
@@ -107,17 +110,19 @@ interface InspectorProps {
   isStale: (id: string) => boolean;
 }
 
-/** The panel of the shown resource; stairs get the way to the level beyond too. */
+/** The panel of the shown resource; stairs get the way to the level beyond too, and the user's own entity its sheet. */
 function ShownPanel({
   shown,
   gameId,
   resources,
   isStale,
   now,
+  sheetOf,
 }: InspectorProps & { shown: Resource }) {
   const around = { stale: isStale(shown.id), resources, now };
   if (gameId !== undefined && isStairs(shown))
     return <StairsInspector stairs={shown} gameId={gameId} {...around} />;
+  if (shown.id === sheetOf) return <CreatureSheet entity={shown} {...around} />;
   return <EntityPanel resource={shown} {...around} />;
 }
 

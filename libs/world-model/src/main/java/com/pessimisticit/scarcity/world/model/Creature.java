@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.OptionalDouble;
 import java.util.Set;
 import java.util.random.RandomGenerator;
 
@@ -277,9 +278,43 @@ public abstract class Creature extends Entity {
         if (maxHp() == null) {
             return 0.0;
         }
-        double share = regeneration == null ? Progression.REGENERATION : regeneration;
         double factor = attributes() == null ? 1.0 : attributes().regenerationFactor();
-        return share * maxHp() * factor;
+        return regenerationShare() * maxHp() * factor;
+    }
+
+    /** The share of its max hp it regains each game second before its attributes raise it: its own, else the usual. */
+    public double regenerationShare() {
+        return regeneration == null ? Progression.REGENERATION : regeneration;
+    }
+
+    /** Its hp at {@code time}, for one with a {@link #healing}: what it has regained added, never above its max hp. */
+    private double hpAt(double time) {
+        return Math.min(maxHp(), hp() + hpPerSecond() * healing.seconds(time));
+    }
+
+    /**
+     * The seconds from its {@code healing.at} until {@link #asOf} makes it whole, if nothing strikes it: the least
+     * number that does. Empty for one that is regaining nothing (whole, dead or without a max hp).
+     */
+    public OptionalDouble secondsUntilWhole() {
+        if (healing == null || maxHp() == null || hp() <= 0.0 || hp() >= maxHp()) {
+            return OptionalDouble.empty();
+        }
+        double early = 0.0;
+        double late = (maxHp() - hp()) / hpPerSecond() + healing.suppression() * Healing.FADE;
+        while (hpAt(healing.at() + late) < maxHp()) {
+            late *= 2;
+        }
+        double middle = late / 2;
+        while (early < middle && middle < late) {
+            if (hpAt(healing.at() + middle) < maxHp()) {
+                early = middle;
+            } else {
+                late = middle;
+            }
+            middle = (early + late) / 2;
+        }
+        return OptionalDouble.of(late);
     }
 
     /**
@@ -297,7 +332,7 @@ public abstract class Creature extends Entity {
         if (healing == null) {
             return withHealing(new Healing(time, 0.0));
         }
-        double regained = Math.min(maxHp(), hp() + hpPerSecond() * healing.seconds(time));
+        double regained = hpAt(time);
         Creature healed = (Creature) withHp(regained);
         return healed.withHealing(regained >= maxHp() ? null : healing.asOf(time));
     }

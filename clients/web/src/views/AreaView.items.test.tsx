@@ -92,7 +92,7 @@ const items = [
   item(SWORD, 'short sword', { slots: ['hand.main'], equipped: true }),
   item(CAP, 'leather cap', { slots: ['head'] }),
   item(CLUB, 'great club', { slots: ['hand.main', 'hand.off'], equipped: true }),
-  item(BUCKLER, 'buckler', { slots: ['hand.off'] }),
+  item(BUCKLER, 'buckler', { slots: ['hand.off'], mass: 1234.567 }),
   item(AMULET, 'amulet', { slots: ['neck'] }),
 ];
 
@@ -185,6 +185,12 @@ describe('the inventory panel', () => {
     expect(within(panel).getByRole('heading', { name: 'On the ground' })).toBeInTheDocument();
     expect(button(panel, 'Pick up buckler')).toBeEnabled();
     expect(within(panel).queryByText('amulet')).toBeNull();
+  });
+
+  it("has the exact value behind an item's mass", async () => {
+    mockWorld();
+    const panel = await openPanel('Inventory');
+    expect(within(panel).getByText('1.235 kg')).toHaveAttribute('title', '1234.567 g');
   });
 
   it('posts each action with the item, on the entity version', async () => {

@@ -297,7 +297,7 @@ function mobAt(id: string, name: string, position: { x: number; y: number }, key
 export const descentEntities = [
   entity(DESCENT_PLAYER, {
     ...playerState, position: { x: 4, y: 3 }, hp: 7.3, maxHp: 10.5, version: 5, level: 2.31, skillPoints: 2,
-    skills: { swords: 1.04, armour: 0, shields: 0, dodging: 0, toughness: 0 },
+    skills: { swords: 1.04, armour: 0, shields: 0, dodging: 0, toughness: 0, listening: 0 },
     aptitudes: { toughness: 1.2, armour: 1.1, shields: 1.1, throwing: 0.9, unarmed: 0.9 },
     actions: ['step', 'wait', 'strike', 'pick-up', 'drop', 'equip', 'unequip', 'train', 'traverse'],
     wielding: { weapon: { skill: 'swords', reach: 0.9 }, mass: 1200 },

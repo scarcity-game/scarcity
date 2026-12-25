@@ -31,6 +31,16 @@ public record Healing(@JsonProperty(required = true) double at, @JsonProperty(re
         return elapsed + suppression * FADE * Math.expm1(-elapsed / FADE);
     }
 
+    /** The share of its regeneration it has at {@code at}: what the blow doesn't hold back then. */
+    public double share() {
+        return 1.0 - suppression;
+    }
+
+    /** The seconds from {@code at} until no more than {@code share} (above 0) is held back; 0 when that is so already. */
+    public double secondsUntilHeldBack(double share) {
+        return suppression <= share ? 0.0 : FADE * Math.log(suppression / share);
+    }
+
     /** The same healing as of {@code time}, its suppression faded; itself when {@code time} is not later. */
     public Healing asOf(double time) {
         return time <= at ? this : new Healing(time, suppression * Math.exp(-(time - at) / FADE));

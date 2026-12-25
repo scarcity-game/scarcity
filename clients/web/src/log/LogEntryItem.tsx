@@ -128,14 +128,16 @@ function LogCause({ entry, view }: { entry: LogEntry; view: EntryView }) {
   const cause = entry.cause === null ? undefined : view.entryOf?.(entry.cause);
   if (cause === undefined || cause.time === entry.time) return null;
   const label = `from ${formatLogTime(cause.time)} ${describe(cause)}`;
+  const exact = [exactLogTime(cause.time), exactDetail(cause)].filter(Boolean).join(' ');
   const { onSelect } = view;
-  if (!onSelect) return <span className="log-cause"> ({label})</span>;
+  if (!onSelect) return <span className="log-cause" title={exact}>{` (${label})`}</span>;
   return (
     <>
       {' '}
       <button
         type="button"
         className="log-cause"
+        title={exact}
         aria-label={`Go to its cause: ${label}`}
         onClick={(event) => {
           event.stopPropagation();
