@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router';
 import { errorMessage, isAbortError } from '../api/client.ts';
 import { useAuth } from '../auth/AuthProvider.tsx';
+import { StuckTurnNotice } from '../game/StuckTurnNotice.tsx';
 import type { ListedResource, Resource } from '../resources/cache.ts';
 import { getResource } from '../resources/worldApi.ts';
 import { findFollowedArea } from '../resources/followedArea.ts';
@@ -12,6 +13,7 @@ import { GameStatusPanel } from './GameStatusPanel.tsx';
 import { gameResult, isPlayable } from './gameFacts.ts';
 import { resourceName } from './GamesView.tsx';
 import { NotFoundView } from './NotFoundView.tsx';
+import { isPlayedBy } from './useAwaited.ts';
 
 const FOLLOW_RETRY_MS = 2000;
 
@@ -89,39 +91,43 @@ function useGameAreas(gameId: string): GameAreas {
   return { game, setGame, error, followed };
 }
 
-// With several areas the list shows while the followed one is looked for (nobody is, in a game that is over); with one there is
-// nothing to look for, and going straight to it would make "Back to game" bounce back.
-function AreaList({ gameId, looking }: { gameId: string; looking: boolean }) {
+/** The player's character may be on its way to an area where a turn is stuck, and arrives in none until it is taken. */
+function Looking({ game }: { game: Resource }) {
+  const { user } = useAuth();
   return (
     <>
-      {looking && <p>Looking for the area where the player or npc is…</p>}
-      <AreaListPanel gameId={gameId} defaultFilter={looking ? 'active' : 'all'} />
+      <p>Looking for the area where the player or npc is…</p>
+      <StuckTurnNotice gameId={game.id} waiting={isPlayedBy(game, user?.id) ? game.id : null} />
+    </>
+  );
+}
+
+// With several areas the list shows while the followed one is looked for (nobody is, in a game that is over); with one there is
+// nothing to look for, and going straight to it would make "Back to game" bounce back.
+function AreaList({ game }: { game: Resource }) {
+  const looking = looksForPlayer(game);
+  return (
+    <>
+      {looking && <Looking game={game} />}
+      <AreaListPanel gameId={game.id} defaultFilter={looking ? 'active' : 'all'} />
     </>
   );
 }
 
 /** Whether the page is about to go to the player's area: there are several, and someone still plays. */
-function looksForPlayer(game: Resource | null): boolean {
-  return game !== null && isPlayable(game) && game.children.length > 1;
+function looksForPlayer(game: Resource): boolean {
+  return isPlayable(game) && game.children.length > 1;
 }
 
 // The game's own `children` are its areas (a GET by id lists them).
-function AreaStatus({
-  gameId,
-  game,
-  error,
-}: {
-  gameId: string;
-  game: Resource | null;
-  error: string | null;
-}) {
+function AreaStatus({ game, error }: { game: Resource | null; error: string | null }) {
   const count = game ? game.children.length : null;
   return (
     <>
       {error && <p className="form-error">{error}</p>}
       {!error && count === null && <p>Loading areas…</p>}
       {count === 0 && <p>This game has no areas.</p>}
-      {count !== null && count > 0 && <AreaList gameId={gameId} looking={looksForPlayer(game)} />}
+      {game && game.children.length > 0 && <AreaList game={game} />}
     </>
   );
 }
@@ -140,7 +146,7 @@ function GameLoaded({ gameId }: { gameId: string }) {
       </p>
       {game && <GameStatusPanel game={game} onAbandoned={setGame} />}
       {result && <GameResultPanel result={result} />}
-      <AreaStatus gameId={gameId} game={game} error={error} />
+      <AreaStatus game={game} error={error} />
     </>
   );
 }

@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.function.Predicate;
+import java.util.regex.Pattern;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
@@ -21,6 +22,9 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
  * at once. Joins the caller's transaction and starts none.
  */
 public final class TurnOutbox {
+
+    /** What an answer drawn afresh changes in the reason it is refused for: a distance, a duration. */
+    private static final Pattern NUMBER = Pattern.compile("\\d+\\.\\d+(E-?\\d+)?");
 
     private final JdbcTemplate jdbc;
     private final Predicate<String> intelligence;
@@ -60,8 +64,8 @@ public final class TurnOutbox {
         int written = jdbc.update("""
                 INSERT INTO turn_outbox (area_id, entity, since, principal) VALUES (?, ?, ?, ?)
                 ON CONFLICT (area_id) DO UPDATE SET entity = excluded.entity, since = excluded.since,
-                    principal = excluded.principal, attempts = 0, last_error = NULL, created_at = now(),
-                    next_at = now()
+                    principal = excluded.principal, attempts = 0, last_error = NULL, refusals = 0,
+                    refused_for = NULL, created_at = now(), next_at = now()
                 WHERE turn_outbox.entity <> excluded.entity OR turn_outbox.since <> excluded.since
                 """, areaId, turn.entity(), turn.since(), principal);
         if (written > 0 && TransactionSynchronizationManager.isSynchronizationActive()) {
@@ -103,6 +107,34 @@ public final class TurnOutbox {
                     next_at = now() + make_interval(secs => ?)
                  WHERE area_id = ? AND entity = ? AND since = ?
                 """, error, delay.toMillis() / 1000.0, due.areaId(), due.entity(), due.since());
+    }
+
+    /**
+     * The turn's answer was refused for {@code reason}: a {@link #retry} that also counts the refusals in a row for
+     * that reason, whatever the numbers in it; how many there are now, 0 when the turn is gone.
+     */
+    public int refused(Due due, String reason, Duration delay) {
+        String rule = NUMBER.matcher(reason).replaceAll("#");
+        return jdbc.queryForList("""
+                UPDATE turn_outbox SET attempts = attempts + 1, last_error = ?,
+                    refusals = CASE WHEN refused_for = ? THEN refusals + 1 ELSE 1 END, refused_for = ?,
+                    next_at = now() + make_interval(secs => ?)
+                 WHERE area_id = ? AND entity = ? AND since = ?
+                RETURNING refusals
+                """, Integer.class, reason, rule, rule, delay.toMillis() / 1000.0, due.areaId(), due.entity(),
+                due.since()).stream().findFirst().orElse(0);
+    }
+
+    /** The turn up in an area that has been refused again and again. */
+    public record Stuck(String areaId, String entity) {
+    }
+
+    /** The turns in {@code gameId} whose answers were refused at least {@code times} in a row for one reason. */
+    public List<Stuck> stuck(String gameId, int times) {
+        return jdbc.query("""
+                SELECT o.area_id, o.entity FROM turn_outbox o JOIN resources a ON a.id = o.area_id
+                 WHERE a.parent_id = ? AND o.refusals >= ? ORDER BY o.area_id
+                """, (rs, _) -> new Stuck(rs.getString(1), rs.getString(2)), gameId, times);
     }
 
     /** Deletes the turns of every area of {@code gameId}: it closed, and nobody is given a turn in it again. */

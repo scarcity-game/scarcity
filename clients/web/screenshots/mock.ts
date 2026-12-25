@@ -175,6 +175,9 @@ function wayReply(params: URLSearchParams): Reply {
 /** The creatures whose sheet is known: the descent's player just after a blow, its goblin, and the arena's player, whole. */
 const SHEETS = new Map<string, unknown>([[DESCENT_PLAYER, hurtSheet], [DESCENT_GOBLIN, goblinSheet], [arenaYoursEntities[0]!.id, wholeSheet]]);
 
+/** What the server says of a stuck turn: a scene sets it. */
+export const stuckTurn: { reply: { stuck: boolean; entity?: string } } = { reply: { stuck: false } };
+
 /** What the server's rules work out: a way, the odds of a strike, either way round, and a sheet. */
 function rulesReply(pathname: string, params: URLSearchParams): Reply | null {
   if (pathname === '/api/world/way') return wayReply(params);
@@ -200,7 +203,7 @@ export function reply(url: URL, method = 'GET'): Reply | null {
 
 async function fulfil(route: Route, unmatched: string[]): Promise<void> {
   const url = new URL(route.request().url());
-  const found = reply(url, route.request().method());
+  const found = url.pathname.endsWith('/stuck-turn') ? ok(stuckTurn.reply) : reply(url, route.request().method());
   if (found === null) {
     unmatched.push(`${route.request().method()} ${url.pathname}${url.search}`);
     await route.fulfill({ status: 404, contentType: 'application/problem+json', body: '{"status":404}' });
@@ -231,6 +234,7 @@ export async function mockBackend(context: BrowserContext, target: Page): Promis
   const unmatched: string[] = [];
   socketControl.sockets = [];
   socketControl.refuse = false;
+  stuckTurn.reply = { stuck: false };
   await context.addInitScript({ content: `sessionStorage.setItem('scarcity.session', ${JSON.stringify(session())});` });
   await context.route((url) => url.pathname.startsWith('/api/'), (route) => fulfil(route, unmatched));
   await target.routeWebSocket(/\/api\/subscriptions\/ws/, (socket) => {

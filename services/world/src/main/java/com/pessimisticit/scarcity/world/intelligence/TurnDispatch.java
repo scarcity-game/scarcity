@@ -7,6 +7,7 @@ import com.pessimisticit.scarcity.world.db.MobMemories;
 import com.pessimisticit.scarcity.world.db.TurnOutbox;
 import com.pessimisticit.scarcity.world.engine.AreaSnapshot;
 import com.pessimisticit.scarcity.world.engine.IntentRejected;
+import com.pessimisticit.scarcity.world.model.ActionSpec;
 import com.pessimisticit.scarcity.world.model.Controller;
 import com.pessimisticit.scarcity.world.model.Turn;
 import com.pessimisticit.scarcity.world.model.TurnAnswer;
@@ -38,6 +39,14 @@ class TurnDispatch {
         }
     }
 
+    /** How a dispatch ended; {@code refusal} is set exactly when it was refused as invalid. */
+    record Result(Outcome outcome, Refusal refusal) {
+    }
+
+    /** An answer world refused, and why. */
+    record Refusal(ActionSpec actionSpec, IntentRejected rejection) {
+    }
+
     private final AreaRepository areaRepository;
     private final MobMemories mobMemories;
     private final IntelligenceProperties intelligenceProperties;
@@ -62,20 +71,21 @@ class TurnDispatch {
      * @throws IntelligenceClient.Failed if the service gave no usable answer
      * @throws RuntimeException if world itself failed (the database): retried like a service failure
      */
-    Outcome run(TurnOutbox.Due due) {
+    Result run(TurnOutbox.Due due) {
         Optional<TurnRequest> request = spans.in("world.intelligence.context",
                 () -> readOnly.execute(_ -> request(due)));
         if (request == null || request.isEmpty()) {
-            return Outcome.STALE;
+            return new Result(Outcome.STALE, null);
         }
         TurnAnswer answer = intelligenceClient.turn(due.principal(), request.get());
         IntentRequest intent = new IntentRequest(due.entity(), answer.actionSpec(), request.get().version(),
                 answer.reported());
         try {
             intents.decided(new Controller.Service(due.principal()), intent, answer.mind());
-            return Outcome.APPLIED;
+            return new Result(Outcome.APPLIED, null);
         } catch (IntentRejected e) {
-            return e.reason() == IntentRejected.Reason.INVALID ? Outcome.INVALID : Outcome.STALE;
+            return e.reason() == IntentRejected.Reason.INVALID
+                    ? new Result(Outcome.INVALID, new Refusal(answer.actionSpec(), e)) : new Result(Outcome.STALE, null);
         }
     }
 
