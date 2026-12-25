@@ -6,12 +6,13 @@ import {
   AREA,
   BEDROCK_WALL,
   DESCENT,
-  DESCENT_GIANT,
   DESCENT_GOBLIN,
   DESCENT_PLAYER,
   DIVE_STAIRS,
   FLOOR_CELL,
   FOG_JACKAL,
+  FOG_PLAYER,
+  QUIET,
   HUMANOID,
   MOUSE,
   ROTTEN_GOBLIN,
@@ -33,6 +34,8 @@ export interface Scene {
 export const AREA_PATH = `/games/00000000-0000-4000-8000-000000000001/areas/${AREA.slice('area:'.length)}`;
 const DIVE_PATH =
   '/games/00000000-0000-4000-8000-000000000001/areas/00000000-0000-4000-8000-000000000300';
+const QUIET_PATH =
+  '/games/00000000-0000-4000-8000-000000000001/areas/00000000-0000-4000-8000-000000000910';
 const FOG_PATH =
   '/games/00000000-0000-4000-8000-000000000001/areas/00000000-0000-4000-8000-000000000900';
 const BATTLEFIELD_PATH =
@@ -54,15 +57,36 @@ async function openPanel(page: Page, name: string): Promise<void> {
   await page.getByRole('button', { name, exact: true }).click();
   await page.getByRole('region', { name }).waitFor();
 }
-/**
- * Move mode, the pointer `metres` east and north of the spectator (the map follows it, framed to
- * its 10 m vision: 20 m on the map's shorter side).
- */
-async function moveHover(page: Page, east: number, north: number): Promise<void> {
-  await page.getByRole('button', { name: 'Move', exact: true }).click();
+/** Navigate on, the pointer `metres` east and north of the character (the map follows it, framed to its 10 m vision). */
+async function navigateHover(page: Page, east: number, north: number): Promise<void> {
+  await page.getByRole('button', { name: 'Navigate', exact: true }).click();
   const box = (await page.getByRole('img', { name: 'Room' }).boundingBox())!;
   const ppm = Math.min(box.width, box.height) / 20;
   await page.mouse.move(box.x + box.width / 2 + east * ppm, box.y + box.height / 2 - north * ppm);
+}
+/** The way round two corners to the western corridor, 6.2 m west and 2.65 m south. */
+async function navigateCorner(page: Page): Promise<void> {
+  await navigateHover(page, -6.2, -2.65);
+  await page.locator('.way').waitFor();
+}
+interface PostedStep {
+  actionSpec: { params: { to: unknown } };
+}
+/** Clicked there: the first step is taken, the second under way. */
+async function navigateWalking(page: Page): Promise<void> {
+  let posts = 0;
+  await page.route('**/api/world/intents', async (route) => {
+    posts += 1;
+    if (posts > 1) return; // never answered: the scene stays as it is
+    const { actionSpec } = route.request().postDataJSON() as PostedStep;
+    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ area: QUIET, time: 121, logSeq: 0, version: 6 }) });
+    const moved = { id: FOG_PLAYER, resourceKind: 'entity', version: 6, set: { position: actionSpec.params.to } };
+    for (const socket of socketControl.sockets) socket.send(JSON.stringify({ type: 'changes', area: QUIET, changes: [moved] }));
+  });
+  await navigateCorner(page);
+  await page.mouse.down();
+  await page.mouse.up();
+  await page.getByText(/to go; Esc to stop/).waitFor();
 }
 function mark(page: Page, id: string): Locator {
   return page.locator(`[data-entity-id="${id}"]`);
@@ -352,13 +376,6 @@ async function selectDeadRat(page: Page): Promise<void> {
   await page.mouse.move(4, 700);
 }
 
-// Move mode with the pointer on the giant: the step stops within melee reach of it.
-async function moveUpToGiant(page: Page): Promise<void> {
-  const box = (await mark(page, DESCENT_GIANT).boundingBox())!;
-  await page.getByRole('button', { name: 'Move', exact: true }).click();
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-}
-
 // Keyboard focus (#565): a key press first, so the browser matches :focus-visible.
 async function focusMark(page: Page, id: string, select: boolean): Promise<void> {
   const target = mark(page, id);
@@ -419,7 +436,6 @@ export const scenes: Scene[] = [
   { name: 'descent-narrative', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: narrative },
   { name: 'descent-narrative-start', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: narrativeStart },
   { name: 'descent-corpse', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: selectDeadRat },
-  { name: 'descent-move-up', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: moveUpToGiant },
   { name: 'descent-died', path: `${DESCENT_BASE}8${DESCENT_AREA}`, title: 'Level 3', show: playerDies },
   {
     name: 'game-died',
@@ -533,24 +549,9 @@ export const scenes: Scene[] = [
     title: 'Arena',
     show: (page) => openPanel(page, 'Equipment'),
   },
-  {
-    name: 'move-mode',
-    path: `${ARENA_BASE}00`,
-    title: 'Arena',
-    show: (page) => moveHover(page, 2.5, 1.5),
-  },
-  {
-    name: 'move-pulled-back',
-    path: `${ARENA_BASE}00`,
-    title: 'Arena',
-    show: (page) => moveHover(page, 7, -4),
-  },
-  {
-    name: 'move-not-your-turn',
-    path: `${ARENA_BASE}10`,
-    title: 'Arena (mouse to act)',
-    show: (page) => page.getByRole('button', { name: 'Move', exact: true }).click(),
-  },
+  { name: 'navigate-corner', path: QUIET_PATH, title: 'Level 4', show: navigateCorner },
+  { name: 'navigate-walking', path: QUIET_PATH, title: 'Level 4', show: navigateWalking },
+  { name: 'navigate-mob', path: FOG_PATH, title: 'Level 4', show: (page) => navigateHover(page, -6.2, -2.65) },
   {
     name: 'arena-zoomed',
     path: `${ARENA_BASE}00`,
