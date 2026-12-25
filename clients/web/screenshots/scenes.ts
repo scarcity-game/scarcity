@@ -345,6 +345,12 @@ async function narrativeStart(page: Page): Promise<void> {
   await page.locator('.log-scroll').evaluate((log) => { log.scrollTop = 0; });
 }
 
+// The Game tab at the line of what the rat's death gave.
+async function experienceLine(page: Page): Promise<void> {
+  await gameLog(page);
+  await page.locator('.log-entry', { hasText: 'experience ->' }).scrollIntoViewIfNeeded();
+}
+
 // The dead rat's name clicked in the narrative: its corpse is selected.
 async function selectDeadRat(page: Page): Promise<void> {
   await narrative(page);
@@ -418,6 +424,7 @@ export const scenes: Scene[] = [
   { name: 'descent-log', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: gameLog },
   { name: 'descent-narrative', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: narrative },
   { name: 'descent-narrative-start', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: narrativeStart },
+  { name: 'descent-log-experience', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: experienceLine },
   { name: 'descent-corpse', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: selectDeadRat },
   { name: 'descent-move-up', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: moveUpToGiant },
   { name: 'descent-died', path: `${DESCENT_BASE}8${DESCENT_AREA}`, title: 'Level 3', show: playerDies },
