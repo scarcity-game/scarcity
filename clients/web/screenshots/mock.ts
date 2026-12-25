@@ -2,7 +2,7 @@
 // subscriptions WebSocket by routeWebSocket, a session in sessionStorage.
 import type { BrowserContext, Page, Route, WebSocketRoute } from '@playwright/test';
 import { goblinsOdds, goblinSheet, hurtSheet, oddsOnGoblin, wholeSheet } from './sheets.ts';
-import { DESCENT_GOBLIN, DESCENT_PLAYER, DEAD_GAME, deadGame, DESCENT, descent, descentLog, descentEntities, area, arenaOther, bobsGame, BATTLEFIELD, battlefield, battlefieldCells, battlefieldEntities, battlefieldLog, arenaOtherEntities, arenaYours, arenaYoursEntities, arenaYoursItems, arenaOtherItems, DIVE, dive, diveCells, FOG, QUIET, QUIET_WAY, quiet, quietEntities, fogView, fog, fogCells, fogEntities, fogItems, diveEntities, entities, bestiary, bestiaryCells, bestiaryEntities, graveyard, graveyardEntities, roomCells, game, log as gameLog, SOLO_GAME, soloGame, USER } from './fixtures.ts';
+import { DESCENT_GOBLIN, DESCENT_PLAYER, DEAD_GAME, deadGame, DESCENT, descent, descentLog, descentEntities, descentItems, DESCENT_GIANT, area, arenaOther, bobsGame, BATTLEFIELD, battlefield, battlefieldCells, battlefieldEntities, battlefieldLog, arenaOtherEntities, arenaYours, arenaYoursEntities, arenaYoursItems, arenaOtherItems, DIVE, dive, diveCells, FOG, QUIET, QUIET_WAY, quiet, quietEntities, fogView, fog, fogCells, fogEntities, fogItems, diveEntities, entities, bestiary, bestiaryCells, bestiaryEntities, graveyard, graveyardEntities, roomCells, game, log as gameLog, SOLO_GAME, soloGame, USER } from './fixtures.ts';
 
 const character = {
   races: ['human'],
@@ -108,8 +108,8 @@ function diveReply(id: string): Reply | null {
 
 /** The items of an arena's creatures and stashes: a page of the entity's children. */
 function itemsReply(id: string): Reply | null {
-  const held = [...arenaYoursItems.carried, ...arenaYoursItems.stashed, ...arenaOtherItems.carried, ...arenaOtherItems.stashed, ...fogItems.carried];
-  const holders = [...arenaYoursEntities, ...arenaOtherEntities, ...fogEntities];
+  const held = [...arenaYoursItems.carried, ...arenaYoursItems.stashed, ...arenaOtherItems.carried, ...arenaOtherItems.stashed, ...fogItems.carried, ...descentItems];
+  const holders = [...arenaYoursEntities, ...arenaOtherEntities, ...fogEntities, ...descentEntities];
   const holder = holders.find((candidate) => id === `${candidate.id}/children`);
   return holder ? page(holder.children.map((child) => held.find((each) => each.id === child)!)) : null;
 }
@@ -152,6 +152,16 @@ function postReply(pathname: string): Reply | null {
   return null;
 }
 
+/** A pebble flies further than the mocked dagger, which can't reach the giant. */
+function throwOdds(params: URLSearchParams): Reply {
+  const distance = params.get('target') === DESCENT_GIANT ? 4.18 : 0.72;
+  const pebble = params.get('item')?.endsWith('80a');
+  const drawn = pebble
+    ? { hit: { mean: 0.4417, sd: 0.7, chance: 0.736 }, damage: { mean: 1.482, sd: 0.1482 }, range: 13.42 }
+    : { hit: { mean: 0.5371, sd: 0.7, chance: 0.7785 }, damage: { mean: 5.873, sd: 0.5873 }, range: 4 };
+  return ok({ ...drawn, duration: 2, distance });
+}
+
 /** The way on the fog level: round the corners into the west, else straight. */
 function wayReply(params: URLSearchParams): Reply {
   const to = { x: Number(params.get('x')), y: Number(params.get('y')) };
@@ -168,6 +178,7 @@ const SHEETS = new Map<string, unknown>([[DESCENT_PLAYER, hurtSheet], [DESCENT_G
 /** What the server's rules work out: a way, the odds of a strike, either way round, and a sheet. */
 function rulesReply(pathname: string, params: URLSearchParams): Reply | null {
   if (pathname === '/api/world/way') return wayReply(params);
+  if (pathname === '/api/world/odds/throw') return throwOdds(params);
   if (pathname === '/api/world/odds/strike') return ok(params.get('striker') === DESCENT_GOBLIN ? goblinsOdds : oddsOnGoblin);
   if (pathname !== '/api/world/sheet') return null;
   const sheet = SHEETS.get(params.get('entity') ?? '');

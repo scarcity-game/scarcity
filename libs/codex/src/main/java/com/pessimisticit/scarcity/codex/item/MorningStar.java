@@ -14,6 +14,6 @@ public final class MorningStar extends Hafted {
     public MorningStar() {
         super(PROTOTYPE, "morning star", 2000.0, ONE_HANDED,
                 new WeaponStats("maces", 3.1, new DamageTypes(0.0, 0.35, 0.65), 0.95, 0.7,
-                        1.3));
+                        1.3, 0.1));
     }
 }

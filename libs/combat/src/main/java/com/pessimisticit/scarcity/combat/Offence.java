@@ -9,7 +9,7 @@ import com.pessimisticit.scarcity.world.model.rules.Breakdown.Operation;
 import com.pessimisticit.scarcity.world.model.rules.Description;
 import com.pessimisticit.scarcity.world.model.rules.Description.Unit;
 
-/** How the actions that strike a blow describe it, for a creature with attributes (docs/actions.md, "Sheet"). */
+/** How the actions that strike a blow describe it (docs/actions.md, "Sheet"). */
 final class Offence {
 
     private static final String WEAPON = "weapon";
@@ -22,7 +22,7 @@ final class Offence {
         this.attributes = factors.entity().attributes();
     }
 
-    /** A strike, which sets off {@code effect}. */
+    /** A strike by a creature with attributes, which sets off {@code effect}. */
     Description strike(String effect) {
         WeaponStats weapon = factors.arms().weapon();
         String name = factors.arms().wielded() ? wieldedName() : null;
@@ -33,10 +33,10 @@ final class Offence {
         duration = factors.withSkill(duration, Operation.DIVIDE, weapon.skill())
                 .totalling(Strike.seconds(factors.entity()));
         return described(weapon, duration, Description.setsOff(effect).needing("target-in-reach", "no-wall-between")
-                .striking(blow(name, weapon, Breakdown.of(WEAPON, name, weapon.damage()))));
+                .striking(blow(name, weapon, Breakdown.of(WEAPON, name, weapon.damage()), factors.attributes(weapon))));
     }
 
-    /** A bash with {@code shield}, which sets off {@code effect}. */
+    /** A bash by a creature with attributes with {@code shield}, which sets off {@code effect}. */
     Description bash(Equippable shield, String effect) {
         WeaponStats weapon = Bash.blowOf(shield.mass());
         Breakdown mass = Breakdown.of(Breakdown.ONE, 1.0).with(Operation.ADD, "shield-mass",
@@ -46,7 +46,33 @@ final class Offence {
         Breakdown duration = factors.withSkill(Breakdown.of(WEAPON, shield.name(), weapon.strikeTime()),
                 Operation.DIVIDE, weapon.skill()).totalling(Bash.seconds(factors.entity().skill(MeleeAttack.SHIELDS)));
         return described(weapon, duration, Description.setsOff(effect)
-                .needing("target-in-reach", "no-wall-between", "shield-held").striking(blow(shield.name(), weapon, damage)));
+                .needing("target-in-reach", "no-wall-between", "shield-held").striking(blow(shield.name(), weapon, damage, factors.attributes(weapon))));
+    }
+
+    /** A throw, which sets off {@code effect}: of the first item it carries that can be thrown. */
+    Description thrown(String effect) {
+        Breakdown duration = factors.withSkill(Breakdown.of("always", Throw.THROW_TIME), Operation.DIVIDE, LineAttack.THROWING)
+                .totalling(Throw.seconds(factors.entity().skill(LineAttack.THROWING)));
+        Description description = Description.setsOff(effect).needing("throwable-item", "target-in-reach", "no-wall-between")
+                .with("duration", Unit.SECONDS, duration);
+        if (factors.missile() == null) {
+            return description;
+        }
+        Missile missile = new Missile(factors.entity(), factors.missile().single());
+        String name = missile.item().name();
+        WeaponStats weapon = missile.weapon();
+        Breakdown attributed = attributes == null ? null : factors.throwing();
+        Breakdown weight = Breakdown.of("item-mass", name, missile.kilograms()).with(Operation.POWER, "exponent", 0.5);
+        Breakdown damage = Breakdown.of("one-kilogram", LineAttack.THROWN_DAMAGE)
+                .with(Operation.MULTIPLY, "item-weight", weight).totalling(weapon.damage());
+        Breakdown range = Breakdown.of("always", Throw.RANGE);
+        if (attributed != null) {
+            range = range.with(Operation.MULTIPLY, Factors.ATTRIBUTES, attributed);
+        }
+        return description.with("reach", Unit.METRES, range.totalling(missile.range()))
+                .with("loudness", Unit.NONE, new Din(weapon.damageTypes()).ofHit()
+                        .with(Operation.MULTIPLY, "item-weight", weight).totalling(missile.loudness()))
+                .striking(blow(name, weapon, damage, attributed));
     }
 
     /** {@code description} with the numbers every blow has. */
@@ -58,14 +84,18 @@ final class Offence {
                 .with("loudness-of-a-miss", Unit.NONE, din.ofMiss());
     }
 
-    private Description.Blow blow(String name, WeaponStats weapon, Breakdown damage) {
+    /** A blow with {@code weapon}; {@code attributed} is what attributes multiply its damage by, null without any. */
+    private Description.Blow blow(String name, WeaponStats weapon, Breakdown damage, Breakdown attributed) {
         double skill = MeleeAttack.skillFactor(factors.entity().skill(weapon.skill()));
-        Breakdown accuracy = factors.withSkill(Breakdown.of(WEAPON, name, weapon.accuracy())
-                        .with(Operation.MULTIPLY, StatEffects.DEXTERITY, factors.dexterity()),
-                Operation.MULTIPLY, weapon.skill())
+        Breakdown aim = Breakdown.of(WEAPON, name, weapon.accuracy());
+        Breakdown force = damage;
+        if (attributed != null) {
+            aim = aim.with(Operation.MULTIPLY, StatEffects.DEXTERITY, factors.dexterity());
+            force = force.with(Operation.MULTIPLY, weapon.finesse() == null ? StatEffects.STRENGTH : Factors.ATTRIBUTES, attributed);
+        }
+        Breakdown accuracy = factors.withSkill(aim, Operation.MULTIPLY, weapon.skill())
                 .totalling(MeleeAttack.accuracy(attributes, weapon, skill).value());
-        Breakdown mean = factors.withSkill(damage.with(Operation.MULTIPLY, StatEffects.STRENGTH, factors.strength()),
-                Operation.MULTIPLY, weapon.skill())
+        Breakdown mean = factors.withSkill(force, Operation.MULTIPLY, weapon.skill())
                 .totalling(MeleeAttack.force(attributes, weapon, skill).mean());
         DamageRoll roll = DamageRoll.around(mean.value());
         Breakdown sd = Breakdown.of("mean", mean).with(Operation.MULTIPLY, "spread", MeleeAttack.DAMAGE_SD)

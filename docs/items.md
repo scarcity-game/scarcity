@@ -88,10 +88,17 @@ A blow is struck with a **weapon**, a flat object, every number above 0:
 | `accuracy` | a factor of the hit odds, about 1 |
 | `reach` | metres, edge to edge |
 | `strikeTime` | seconds the blow takes; a wielded item's mass slows it |
+| `finesse` | the share, 0 to 1, of what its wielder's attributes add that is dexterity's; the rest is strength's. A dagger's is 0.8, a battle axe's 0.1. Absent for 0: a great axe, a natural weapon |
 
 - A **weapon item** has a `weapon`, from its class; all but its `skill` and
-  `damageTypes` are varied when it is made. A thrown item uses its weapon's
-  `damageTypes`, or bludgeoning if it is no weapon.
+  `damageTypes` are varied when it is made.
+- **`finesse`** is the design and isn't varied. It splits the attributes for a
+  blow's damage, a throw's damage and a throw's range alike.
+- **`throwable`** is `true` on an item made to be thrown, and absent on any
+  other, which can't be: knife, dagger, hatchet, spear, javelin, and the pebble,
+  which is no weapon in the hand. A thrown one strikes with its weapon's
+  `accuracy`, `damageTypes` and `finesse`, but its damage is by its mass
+  (`action-types.md`, `line-attack`).
 - A **creature** has an optional **`naturalWeapon`** (fists, a bite, claws),
   its `skill` `unarmed`.
 - A creature's **`wielding`** is `{weapon, mass}` of the weapon equipped in its

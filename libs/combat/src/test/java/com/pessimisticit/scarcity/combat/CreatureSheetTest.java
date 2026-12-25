@@ -21,7 +21,9 @@ import com.pessimisticit.scarcity.world.model.character.Characters;
 import com.pessimisticit.scarcity.world.model.mob.Mobs;
 import com.pessimisticit.scarcity.world.model.rules.Action;
 import com.pessimisticit.scarcity.world.model.rules.Actor;
+import com.pessimisticit.scarcity.world.model.rules.Break;
 import com.pessimisticit.scarcity.world.model.rules.Breakdown.Operation;
+import com.pessimisticit.scarcity.world.model.rules.CreateItem;
 import com.pessimisticit.scarcity.world.model.rules.Description;
 import com.pessimisticit.scarcity.world.model.rules.DiscoverSkill;
 import com.pessimisticit.scarcity.world.model.rules.EffectCall;
@@ -29,6 +31,8 @@ import com.pessimisticit.scarcity.world.model.rules.FakeContext;
 import com.pessimisticit.scarcity.world.model.rules.Hearing;
 import com.pessimisticit.scarcity.world.model.rules.Noise;
 import com.pessimisticit.scarcity.world.model.rules.ScriptedRandom;
+import com.pessimisticit.scarcity.world.model.rules.Settle;
+import com.pessimisticit.scarcity.world.model.rules.Stack;
 import com.pessimisticit.scarcity.world.model.rules.Step;
 import com.pessimisticit.scarcity.world.model.rules.TestArea;
 import java.util.LinkedHashMap;
@@ -169,7 +173,8 @@ class CreatureSheetTest {
         MeleeAttack.Result result = blow(ctx, SELF, OTHER, null);
         assertThat(strike.blow().weapon()).isEqualTo("short sword");
         assertThat(strike.blow().accuracy().value()).isEqualTo(result.accuracy().value());
-        assertThat(effect(sheet, "strength", "blow-damage")).isEqualTo(result.force().strength());
+        assertThat(effect(sheet, "strength", "blow-damage")).isEqualTo(result.force().attributes())
+                .isEqualTo(effect(sheet, "dexterity", "blow-damage"));
         assertThat(effect(sheet, "swords", "blow-damage")).isEqualTo(result.force().skill());
         assertThat(effect(sheet, "dexterity", "accuracy")).isEqualTo(result.accuracy().dexterity());
         Damage.Params drawn = ctx.triggered.stream().map(call -> call.params()).filter(Damage.Params.class::isInstance)
@@ -183,6 +188,39 @@ class CreatureSheetTest {
                 .as("a hit").isEqualTo(loudness(ctx.triggered));
         assertThat(fact(strike, "reach")).isEqualTo(Strike.reach(ctx.peek(SELF)));
         assertThat(fact(strike, "duration")).isEqualTo(new Strike(null).duration(new Strike.Params(OTHER), ctx.peek(SELF)));
+    }
+
+    @Test
+    void whatAttributesMakeOfAThrowIsTheRulesOwn() {
+        FakeContext ctx = armed(skilled(), 15.0);
+        String pebble = ctx.itemsIn(SELF).stream().filter(id -> ctx.peekItem(id).throwable()).findFirst().orElseThrow();
+        assertThat(Throw.RANGE * effect(sheet(ctx), "strength", "throw-range")).isEqualTo(Missile.of(ctx, SELF, pebble).range());
+        assertThat(stat(sheet(context(skilled(), 15.0)), "strength").effects()).extracting(StatEffects.StatEffect::effect)
+                .as("nothing to throw").doesNotContain("throw-range", "throw-damage").contains("blow-damage");
+    }
+
+    @Test
+    void aThrowIsTheRulesOwn() {
+        FakeContext ctx = armed((Creature) skilled().withActions(List.of("throw")), 15.0);
+        String pebble = ctx.itemsIn(SELF).stream().filter(id -> ctx.peekItem(id).throwable()).findFirst().orElseThrow();
+        Description thrown = action(sheet(ctx), "throw");
+        ThrowOdds odds = ThrowOdds.of(ctx, SELF, OTHER, pebble);
+        Settle settle = new Settle(CreateItem.INSTANCE, Stack.INSTANCE);
+        new LineAttack(Damage.INSTANCE, DiscoverSkill.INSTANCE, settle, new Break(settle), Noise.INSTANCE)
+                .run(new LineAttack.Params(SELF, OTHER, pebble), ctx);
+        LineAttack.Result result = (LineAttack.Result) ctx.result;
+        assertThat(thrown.blow().weapon()).isEqualTo("pebble");
+        assertThat(thrown.blow().accuracy().value()).isEqualTo(result.accuracy().value());
+        assertThat(thrown.blow().damageDraw().mean().value()).isEqualTo(result.force().mean());
+        assertThat(fact(thrown, "loudness")).isEqualTo(loudness(ctx.triggered));
+        assertThat(fact(thrown, "reach")).isEqualTo(odds.range());
+        assertThat(fact(thrown, "duration")).isEqualTo(odds.duration());
+    }
+
+    @Test
+    void dexterityAddsNothingToABlowWithoutFinesse() {
+        assertThat(stat(sheet(context(skilled(), 15.0)), "dexterity").effects()).extracting(StatEffects.StatEffect::effect)
+                .doesNotContain("blow-damage").contains("accuracy");
     }
 
     @Test

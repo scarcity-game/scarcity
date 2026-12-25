@@ -38,7 +38,7 @@ class SnapshotTest extends DbTest {
         assertThat(snapshot.get("root").asLong()).isEqualTo(1);
         assertThat(snapshot.get("time").asDouble()).isZero();
         JsonNode changes = snapshot.get("changes");
-        assertThat(changes).hasSize(4);
+        assertThat(changes).hasSize(5);
         assertThat(changes.get(0).get("id").asText()).isEqualTo(room.area);
         assertThat(changes.get(0).get("version").asLong()).isEqualTo(before.area().version());
         for (JsonNode c : changes) {
@@ -87,7 +87,9 @@ class SnapshotTest extends DbTest {
         AreaSnapshot loaded = tx.execute(_ -> areaRepository.load(room.area));
         assertThat(loaded.roots()).containsEntry(ratSeq, ratSeq).hasSize(1);
         assertThat(loaded.entities()).hasSize(4);
-        assertThat(loaded.items()).containsOnlyKeys(stash);
+        assertThat(loaded.items()).containsOnlyKeys(room.orbiter, stash);
+        assertThat(loaded.items().get(room.orbiter)).singleElement()
+                .satisfies(pebbles -> assertThat(pebbles.count()).isEqualTo(499.0));
         assertThat(loaded.items().get(stash)).singleElement().satisfies(item -> {
             assertThat(item.prototype()).isEqualTo("rubble");
             assertThat(item.version()).isEqualTo(1);

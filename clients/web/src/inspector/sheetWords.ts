@@ -36,6 +36,8 @@ const STEP_WORDS: Record<string, string> = {
   'max-hp': 'max hp',
   'regeneration-share': 'share regained each second',
   attributes: 'strength and dexterity',
+  'strength-share': 'share that strength counts for',
+  finesse: 'share that dexterity counts for',
   level: 'level',
   'first-level': 'experience the first level takes',
   'next-level': 'next level',
@@ -49,6 +51,7 @@ const STEP_WORDS: Record<string, string> = {
   mass: 'mass, in g',
   'usual-mass': 'the usual mass, in g',
   'one-kilogram': 'an item of 1 kg',
+  'item-weight': 'weight of the item',
   hit: 'a hit',
   miss: 'share of it a miss makes',
 };
@@ -64,7 +67,9 @@ const EFFECT_WORDS: Record<string, string> = {
   accuracy: 'Accuracy',
   'blow-damage': 'Damage of a blow',
   'throw-damage': 'Damage of a throw',
-  'throw-scatter': 'Scatter of a throw',
+  'throw-range': 'Range of a throw',
+  'throw-accuracy': 'Accuracy of a throw',
+  'throw-time': 'Time a throw takes',
   'strike-time': 'Time a strike takes',
   evasion: 'Evasion',
   hearing: 'Keenness of hearing',
@@ -116,7 +121,6 @@ const ACTION_FACT_WORDS: Record<string, string> = {
   'longest-duration': 'The longest it takes',
   loudness: 'Loudness a metre away',
   'loudness-of-a-miss': 'Loudness of a miss',
-  'thrown-damage': 'Mean damage of a 1 kg throw',
 };
 
 /** What an action needs, after "Needs". */
@@ -132,6 +136,7 @@ const NEED_WORDS: Record<string, string> = {
   'target-in-reach': 'a target in reach',
   'no-wall-between': 'no wall between them',
   'shield-held': 'a shield in hand',
+  'throwable-item': 'an item it carries that is made to be thrown',
 };
 
 /** What an action sets off. */

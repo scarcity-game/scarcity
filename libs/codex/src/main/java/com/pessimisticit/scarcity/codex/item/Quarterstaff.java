@@ -14,6 +14,6 @@ public final class Quarterstaff extends Hafted {
     public Quarterstaff() {
         super(PROTOTYPE, "quarterstaff", 1500.0, TWO_HANDED,
                 new WeaponStats("staves", 2.0, DamageTypes.BLUDGEONING, 1.1, 1.4,
-                        0.9));
+                        0.9, 0.5));
     }
 }

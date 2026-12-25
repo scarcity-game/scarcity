@@ -155,12 +155,13 @@ public final class Seeder {
         LOG.info("seeded dive game {} with {} walls", WorldIds.DIVE_GAME, level.walls().size());
     }
 
-    /** Versions after: game 2, area 10, the rest 1 (creating a child bumps its parent). */
+    /** Versions after: game 2, area 10, the orbiter 2, the rest 1 (creating a child bumps its parent). */
     private void fresh() {
         create(WorldIds.GAME, null, TestArea.game());
         create(WorldIds.AREA, WorldIds.GAME, TestArea.area());
         create(WorldIds.PILLAR, WorldIds.AREA, TestArea.pillar());
         create(WorldIds.ORBITER, WorldIds.AREA, TestArea.orbiter());
+        create(WorldIds.PEBBLES, WorldIds.ORBITER, TestArea.pebbles());
         create(WorldIds.MOUSE_1, WorldIds.AREA, TestArea.mouse(0));
         create(WorldIds.MOUSE_2, WorldIds.AREA, TestArea.mouse(1));
         create(WorldIds.MOUSE_3, WorldIds.AREA, TestArea.mouse(2));

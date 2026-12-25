@@ -4,7 +4,7 @@ import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.StoredResource;
 import java.util.random.RandomGenerator;
 
-/** A thing that is only its mass, such as a pebble or rubble: it can be carried and thrown, never worn. */
+/** A thing that is only its mass, such as a pebble or rubble: it can be carried, never worn. */
 @StoredResource
 public abstract class Plain extends Item {
 

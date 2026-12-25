@@ -32,6 +32,14 @@ public record StrikeOdds(Hit hit, Wound damage, double duration) {
 
     /** The hp a hit takes: the {@code damage} draw, a gaussian truncated at 0, after the target's armour. */
     public record Wound(double mean, double sd) {
+
+        /** What a hit by {@code blow} with {@code weapon} takes from {@code struck}. */
+        static Wound of(MeleeAttack.Blow blow, WeaponStats weapon, Entity struck) {
+            Protection armour = struck instanceof Creature creature ? creature.protection() : Protection.NONE;
+            DamageRoll roll = DamageRoll.around(blow.force().mean());
+            double share = Damage.taken(1.0, weapon.damageTypes(), armour);
+            return new Wound(roll.mean() * share, roll.sd() * share);
+        }
     }
 
     /**
@@ -44,6 +52,18 @@ public record StrikeOdds(Hit hit, Wound damage, double duration) {
         if (source.attributes() == null) {
             throw new InvalidAction("striker: " + striker + " has no attributes to strike with");
         }
+        Entity struck = target(target, areaView);
+        WeaponStats weapon = new Arms(source).weapon();
+        MeleeAttack.Blow blow = MeleeAttack.Blow.of(areaView, striker, target, weapon);
+        return new StrikeOdds(Hit.around(blow.hitMean()), Wound.of(blow, weapon, struck), Strike.seconds(source));
+    }
+
+    /**
+     * The entity {@code target}, which there are odds of hurting.
+     *
+     * @throws InvalidAction if it isn't there to be hurt
+     */
+    static Entity target(String target, AreaView areaView) {
         if (!areaView.exists(target)) {
             throw new InvalidAction("target: no entity " + target + " in the area");
         }
@@ -51,13 +71,7 @@ public record StrikeOdds(Hit hit, Wound damage, double duration) {
         if (!struck.damageable()) {
             throw new InvalidAction("target: " + target + " has no hp");
         }
-        WeaponStats weapon = new Arms(source).weapon();
-        MeleeAttack.Blow blow = MeleeAttack.Blow.of(areaView, striker, target, weapon);
-        Protection armour = struck instanceof Creature creature ? creature.protection() : Protection.NONE;
-        DamageRoll roll = DamageRoll.around(blow.force().mean());
-        double share = Damage.taken(1.0, weapon.damageTypes(), armour);
-        return new StrikeOdds(Hit.around(blow.hitMean()), new Wound(roll.mean() * share, roll.sd() * share),
-                Strike.seconds(source));
+        return struck;
     }
 
     /** The standard normal distribution function, to within 7.5e-8 (Abramowitz and Stegun, 26.2.17). */

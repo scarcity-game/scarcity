@@ -2,7 +2,9 @@ package com.pessimisticit.scarcity.combat;
 
 import com.pessimisticit.scarcity.world.model.Attributes;
 import com.pessimisticit.scarcity.world.model.Entity;
+import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.Progression;
+import com.pessimisticit.scarcity.world.model.WeaponStats;
 import com.pessimisticit.scarcity.world.model.item.Equippable;
 import com.pessimisticit.scarcity.world.model.rules.Actor;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
@@ -18,33 +20,56 @@ import java.util.List;
  *
  * @param entity the creature, as it is now
  * @param equipped what it wears and wields, in the order it holds them
+ * @param missile the first item it carries that can be thrown; null with none
  */
-record Factors(Entity entity, List<Equippable> equipped, Arms arms, MeleeAttack.Worn worn,
-        MeleeAttack.Evasion evasion) {
+record Factors(Entity entity, List<Equippable> equipped, Item missile, Arms arms,
+        MeleeAttack.Worn worn, MeleeAttack.Evasion evasion) {
 
     static final String SKILL = "skill";
     static final String ITEM = "item";
+    /** Strength and dexterity together. */
+    static final String ATTRIBUTES = "attributes";
     private static final double GRAMS_PER_KILOGRAM = 1000.0;
 
     static Factors of(Actor self) {
         Entity entity = self.entity();
         AreaView areaView = self.areaView();
-        List<Equippable> equipped = areaView.itemsIn(self.id()).stream().map(areaView::peekItem)
+        List<Item> items = areaView.itemsIn(self.id()).stream().map(areaView::peekItem).toList();
+        List<Equippable> equipped = items.stream()
                 .filter(Equippable.class::isInstance).map(Equippable.class::cast)
                 .filter(Equippable::equipped).toList();
+        Item missile = items.stream().filter(Item::throwable).findFirst().orElse(null);
         MeleeAttack.Worn worn = MeleeAttack.worn(self.id(), areaView);
-        return new Factors(entity, equipped, new Arms(entity), worn, MeleeAttack.evasion(entity, worn));
+        return new Factors(entity, equipped, missile, new Arms(entity), worn, MeleeAttack.evasion(entity, worn));
     }
 
     private Attributes attributes() {
         return entity.attributes();
     }
 
-    /** What strength multiplies the damage of a blow or a throw by. */
-    Breakdown strength() {
-        double strength = attributes().strength();
-        return Breakdown.factor(StatEffects.STRENGTH, strength, MeleeAttack.STRENGTH_K)
-                .totalling(MeleeAttack.strengthFactor(strength));
+    /** What strength and dexterity, as {@code weapon} splits them, multiply the damage of a blow with it by. */
+    Breakdown attributes(WeaponStats weapon) {
+        String label = weapon.finesse() == null ? StatEffects.STRENGTH : ATTRIBUTES;
+        return Breakdown.of(Breakdown.ONE, 1.0).with(Operation.ADD, label, power(weapon).softened(MeleeAttack.STRENGTH_K))
+                .totalling(MeleeAttack.attributeFactor(attributes(), weapon));
+    }
+
+    /** The same for the damage and the range of a throw of its {@link #missile}, by whose name it is called. */
+    Breakdown throwing() {
+        WeaponStats weapon = missile.thrown();
+        return Breakdown.of(Breakdown.ONE, 1.0).with(Operation.ADD, ITEM, missile.name(), power(weapon).softened(MeleeAttack.STRENGTH_K))
+                .totalling(MeleeAttack.attributeFactor(attributes(), weapon));
+    }
+
+    private Breakdown power(WeaponStats weapon) {
+        Breakdown strength = Breakdown.of(StatEffects.STRENGTH, attributes().strength());
+        if (weapon.finesse() == null) {
+            return strength;
+        }
+        return strength.with(Operation.MULTIPLY, "strength-share", 1 - weapon.finesse())
+                .with(Operation.ADD, StatEffects.DEXTERITY, Breakdown.of(StatEffects.DEXTERITY, attributes().dexterity())
+                        .with(Operation.MULTIPLY, "finesse", weapon.finesse()))
+                .totalling(weapon.power(attributes()));
     }
 
     /** What dexterity multiplies accuracy and evasion by. */

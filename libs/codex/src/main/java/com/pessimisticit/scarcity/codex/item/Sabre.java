@@ -14,6 +14,6 @@ public final class Sabre extends Blade {
     public Sabre() {
         super(PROTOTYPE, "sabre", 1100.0, ONE_HANDED,
                 new WeaponStats("swords", 2.3, new DamageTypes(0.85, 0.15, 0.0), 1.0, 0.75,
-                        1.0));
+                        1.0, 0.5));
     }
 }

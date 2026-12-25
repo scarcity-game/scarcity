@@ -286,7 +286,7 @@ export const arenaOther = arenaArea(ARENA_OTHER, 'Arena (mouse to act)', arenaOt
 // A descent's floor (#1509): the player's turn beside the stairs down, a goblin and a giant rat within its sword's reach.
 export const DESCENT = 'area:00000000-0000-4000-8000-000000000800';
 export const DESCENT_GOBLIN = 'entity:00000000-0000-4000-8000-000000000802';
-const DESCENT_GIANT = 'entity:00000000-0000-4000-8000-000000000805';
+export const DESCENT_GIANT = 'entity:00000000-0000-4000-8000-000000000805';
 /** A rat killed on that floor, and the corpse it left. */
 const DEAD_RAT = 'entity:00000000-0000-4000-8000-000000000807';
 export const RAT_CORPSE = 'entity:00000000-0000-4000-8000-000000000806';
@@ -294,12 +294,20 @@ export const DESCENT_PLAYER = 'entity:00000000-0000-4000-8000-000000000801';
 function mobAt(id: string, name: string, position: { x: number; y: number }, keys: Record<string, unknown>) {
   return entity(id, { entityKind: 'mob', prototype: name.replace(' ', '-'), name, position, mass: 9000, overlap: false, damageable: true, ...keys });
 }
+export const DESCENT_DAGGER = 'item:00000000-0000-4000-8000-000000000809';
+/** What the player carries: a sword it can't throw, pebbles and a dagger it can. */
+export const descentItems = [
+  item('item:00000000-0000-4000-8000-000000000808', 'short sword', { mass: 1200, slots: ['hand.main'], equipped: true }),
+  item('item:00000000-0000-4000-8000-00000000080a', 'pebble', { measure: 'count', count: 7, mass: 214, throwable: true }),
+  item(DESCENT_DAGGER, 'dagger', { mass: 450, slots: ['hand.main'], throwable: true }),
+];
 export const descentEntities = [
   entity(DESCENT_PLAYER, {
     ...playerState, position: { x: 4, y: 3 }, hp: 7.3, maxHp: 10.5, version: 5, level: 2.31, skillPoints: 2,
     skills: { swords: 1.04, armour: 0, shields: 0, dodging: 0, toughness: 0, listening: 0 },
     aptitudes: { toughness: 1.2, armour: 1.1, shields: 1.1, throwing: 0.9, unarmed: 0.9 },
-    actions: ['step', 'wait', 'strike', 'pick-up', 'drop', 'equip', 'unequip', 'train', 'traverse', 'yell'],
+    actions: ['step', 'wait', 'strike', 'throw', 'pick-up', 'drop', 'equip', 'unequip', 'train', 'traverse', 'yell'],
+    children: descentItems.map((held) => held.id),
     wielding: { weapon: { skill: 'swords', reach: 0.9 }, mass: 1200 },
   }),
   mobAt(DESCENT_GOBLIN, 'goblin', { x: 5.1, y: 3.4 }, { radius: 0.2, hp: 2.8, maxHp: 7, level: 2.1, strength: 2.6, dexterity: 5.2, intelligence: 1.4, speed: 1.3, faction: 'goblins', actions: ['step', 'wait', 'strike', 'traverse', 'yell'],

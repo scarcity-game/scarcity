@@ -81,12 +81,21 @@ function blow(entry: LogEntry, cast: Cast): Part[] | null {
 function shot(entry: LogEntry, cast: Cast): Part[] | null {
   const source = param(entry, 'source');
   const hit = field(entry.result, 'hit');
-  const end =
-    typeof hit === 'string'
-      ? say`${verb(cast, source, 'hit', 'hits')} ${cast.the(hit)}`
-      : [verb(cast, source, 'miss', 'misses')];
+  // Before a throw had a target, the log named only what was hit.
+  const target = param(entry, 'target') ?? hit;
+  const at = typeof target === 'string' ? say` at ${cast.the(target)}` : [];
+  const thrown = field(entry.result, 'thrown');
+  const what = typeof thrown === 'string' ? `a ${thrown}` : 'something';
   const throws = verb(cast, source, 'throw', 'throws');
-  return ifSeen(cast, [source, hit], say`${cast.the(source)} ${throws} something and ${end}!`);
+  const does =
+    typeof hit === 'string'
+      ? verb(cast, source, 'hit', 'hits')
+      : verb(cast, source, 'miss', 'misses');
+  return ifSeen(
+    cast,
+    [source, target],
+    say`${cast.the(source)} ${throws} ${what}${at} and ${does}!`,
+  );
 }
 
 function damage(entry: LogEntry, cast: Cast): Part[] | null {

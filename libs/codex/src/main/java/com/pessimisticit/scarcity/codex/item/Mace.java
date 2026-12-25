@@ -14,6 +14,6 @@ public final class Mace extends Hafted {
     public Mace() {
         super(PROTOTYPE, "mace", 1600.0, ONE_HANDED,
                 new WeaponStats("maces", 2.6, new DamageTypes(0.0, 0.1, 0.9), 1.0, 0.6,
-                        1.2));
+                        1.2, 0.1));
     }
 }

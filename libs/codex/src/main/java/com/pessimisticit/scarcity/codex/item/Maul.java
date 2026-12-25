@@ -14,6 +14,6 @@ public final class Maul extends Hafted {
     public Maul() {
         super(PROTOTYPE, "maul", 6000.0, TWO_HANDED,
                 new WeaponStats("hammers", 5.2, DamageTypes.BLUDGEONING, 0.8, 1.0,
-                        2.1));
+                        2.1, 0.0));
     }
 }

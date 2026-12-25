@@ -225,9 +225,9 @@ A **controller** says who decides what a resource does next:
 - When idle, a controlled resource waits for its controller, and the area
   doesn't advance until it decides.
 - **Decisions belong to the controller, outcomes to the game.** The controller
-  chooses what to do, where to move and where to aim. The game decides what
-  comes of it (scatter, hits, damage, breakage). So `step` and `throw` take
-  points, not targets.
+  chooses what to do, where to move and whom to attack with what. The game
+  decides what comes of it (hits, damage, breakage), so no params say how good
+  an attack is.
 - A `service` controller is a JWT with `kind=service` whose `sub` is the
   principal (root `AGENTS.md`, "Auth"). A `user` controller is a user JWT whose
   `sub` matches.
@@ -412,6 +412,19 @@ draws and changes nothing, and answers whether or not the target is in reach.
 when the striker has no attributes, or the target has no hp or isn't in the
 striker's area.
 
+`GET /api/world/odds/throw?thrower=<entity>&target=<entity>&item=<item>` says
+the same of a `throw` (`ThrowOdds`), with two keys more:
+
+```json
+{
+  "hit": …, "damage": …, "duration": 1.84,
+  "range": 13.9,    // metres the thrower throws the item, edge to edge
+  "distance": 4.2   // metres to the target; beyond `range` the throw is refused
+}
+```
+
+It is a 422 too when the thrower doesn't carry the item, or it can't be thrown.
+
 Out of the player's sight (`resources.md`, "What a player sees"), a target is a
 `422` and a striker a `404`.
 
@@ -447,6 +460,8 @@ themselves, draws and changes nothing, and is as of the area's `time`.
   each says: `facts` (numbers with a `unit`), `needs` and `effects` (keys), and
   the `blow` it strikes. A new action implements it and nothing else changes on
   the server; the client only gets its words.
+- `throw` is described for the first throwable item the creature carries, by its
+  name; without one it has no blow and no reach.
 - **It tells of what the creature is, never of what it means to do:** nothing of
   its `mind`, its memory or what it heard.
 - `defence.mitigation` works a blow of a stated size (`blow`) through the armour,
@@ -458,40 +473,6 @@ sheet is of now.
 
 400 when the parameter is missing, 401 as above, 404 for an entity that is
 unknown or out of sight, with the same body, so that it tells nothing.
-
-### Sheet
-`GET /api/world/sheet?entity=<entity>` says what a creature's numbers are and do
-now: its health, level, what each stat affects, offence and defence
-(`CreatureSheet`, `libs/combat`). Like the odds, it is worked out by the rules
-themselves, draws and changes nothing, and is as of the area's `time`.
-
-- **Nothing in it is rounded.** The client rounds what it shows.
-- **A derived number is a breakdown:** `{"value", "steps"}`. The steps go on from
-  each other's `result`, starting from a `base`, and end at the value:
-
-```json
-{"value": 1.705, "steps": [
-  {"label": "one", "operation": "base", "value": 1.0, "result": 1.0},
-  {"label": "strength", "operation": "add", "value": 0.705, "result": 1.705, "steps": [
-    {"label": "strength", "operation": "base", "value": 4.1, "result": 4.1},
-    {"label": "diminishing", "operation": "soft", "value": 4.0, "result": 0.705}]}]}
-```
-
-- A step's own `steps` say what its `value` is made of. `operation` is `base`,
-  `add`, `subtract`, `multiply`, `divide`, `power` (to the value) or `soft`:
-  `ln(1 + result so far / value)`.
-- `label`, `effect` and `stat` are stable keys; the client has the words. `name`
-  is the skill or the item, for a label that stands for many.
-- A rule that starts to read a stat adds its effect to `StatEffects`.
-- A skill that isn't discovered is never mentioned.
-- Seconds are game time, as if nothing strikes it meanwhile. `secondsUntilWhole`
-  is null when it is whole. What a blow holds back fades for ever, so
-  `secondsUntilRecovered` is the time until 5% is left, and null from then on.
-- `defence.mitigation` works a blow of a stated size (`blow`) through the armour,
-  for each damage type.
-
-400 when the parameter is missing, 401 as above, 403 when the caller doesn't
-control the entity, 404 for an unknown entity.
 
 ### The way to a point
 `GET /api/world/way?entity=<entity>&x=<m>&y=<m>` (a user's or a service's JWT)

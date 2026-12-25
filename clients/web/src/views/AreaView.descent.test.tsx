@@ -57,7 +57,12 @@ function game(over: boolean) {
   const open = { id: GAME, resourceKind: 'game', version: 2, children: [AREA], name: 'Descent' };
   return over ? { ...open, status: 'closed', closedBecause: 'died', result: RESULT } : open;
 }
-const fate = { over: false, world };
+const fate = {
+  over: false,
+  world: world as unknown[],
+  carried: [] as unknown[],
+  odds: {} as Record<string, () => Response>,
+};
 function odds(target: string) {
   return `GET /api/world/odds/strike?striker=${enc(PLAYER)}&target=${enc(target)}`;
 }
@@ -79,9 +84,11 @@ function mockWorld() {
     [`GET /api/world/resources/${enc(GAME)}`]: () => json(200, game(fate.over)),
     [`GET /api/world/resources/${enc(AREA)}`]: () => json(200, area),
     [`GET /api/world/resources/${enc(AREA)}/children?size=200&page=0`]: () => page(fate.world),
+    [`GET /api/world/resources/${enc(PLAYER)}/children?size=200&page=0`]: () => page(fate.carried),
     'POST /api/world/intents': () => json(200, { area: AREA, time: 11, logSeq: 9, version: 6 }),
     [odds(GOBLIN)]: () => json(200, chanceOf(0.63)),
     [odds(RAT)]: () => json(200, chanceOf(0.41)),
+    ...fate.odds,
   });
 }
 
@@ -118,6 +125,8 @@ function playerGoes() {
 beforeEach(() => {
   fate.over = false;
   fate.world = world;
+  fate.carried = [];
+  fate.odds = {};
   StubWebSocket.reset();
   vi.stubGlobal('WebSocket', StubWebSocket);
   vi.spyOn(console, 'debug').mockImplementation(() => {});
@@ -146,8 +155,72 @@ describe('striking', () => {
   });
 });
 
+describe('throwing', () => {
+  const PEBBLES = 'item:00000000-0000-4000-8000-000000000007';
+  const DAGGER = 'item:00000000-0000-4000-8000-000000000008';
+  const RING = 'item:00000000-0000-4000-8000-000000000009';
+  function item(id: string, name: string, keys: Record<string, unknown>) {
+    return { ...{ id, resourceKind: 'item', version: 1, children: [], name }, ...keys };
+  }
+  function oddsOf(target: string, thrown: string) {
+    return `GET /api/world/odds/throw?thrower=${enc(PLAYER)}&target=${enc(target)}&item=${enc(thrown)}`;
+  }
+  function throwControl() {
+    return within(screen.getByRole('group', { name: 'Throw' }));
+  }
+  const far = { ...chanceOf(0.5), range: 12.5, distance: 13 };
+  const near = { ...chanceOf(0.52), range: 12.5, distance: 8.5 };
+
+  beforeEach(() => {
+    const carried = [
+      item(RING, 'copper ring', {}),
+      item(PEBBLES, 'pebble', { count: 12, throwable: true }),
+      item(DAGGER, 'dagger', { equipped: true, throwable: true }),
+    ];
+    const keys = { actions: ['strike', 'throw'], children: carried.map(({ id }) => id) };
+    fate.world = [
+      { ...player, ...keys },
+      entity(GOBLIN, 'goblin', 9),
+      entity(RAT, 'giant rat', 13.5),
+    ];
+    fate.carried = carried;
+    fate.odds = {
+      [oddsOf(GOBLIN, PEBBLES)]: () => json(200, near),
+      [oddsOf(GOBLIN, DAGGER)]: () => json(200, { ...near, ...chanceOf(0.7) }),
+      [oddsOf(RAT, PEBBLES)]: () => json(200, far),
+    };
+  });
+
+  it('throws the picked item at a creature beyond the reach of a strike', async () => {
+    const api = await openArea();
+    expect(screen.queryByRole('button', { name: 'Strike' })).toBeNull();
+    const items = throwControl().getByRole('combobox', { name: 'Item' });
+    expect(
+      within(items)
+        .getAllByRole('option')
+        .map((each) => each.textContent),
+    ).toEqual(['pebble (12)', 'dagger, equipped']);
+    expect(await throwControl().findByText(/^52% to hit/)).toBeInTheDocument();
+    fireEvent.change(items, { target: { value: DAGGER } });
+    expect(await throwControl().findByText(/^70% to hit/)).toBeInTheDocument();
+    fireEvent.click(throwControl().getByRole('button', { name: 'Throw' }));
+    expect(await posted(api)).toMatchObject({
+      actionSpec: { type: 'throw', params: { item: DAGGER, target: GOBLIN } },
+    });
+  });
+
+  it('says when the target is out of range, and offers no throw', async () => {
+    await openArea();
+    fireEvent.change(throwControl().getByRole('combobox', { name: 'Target' }), {
+      target: { value: RAT },
+    });
+    expect(await throwControl().findByText('out of range, it flies 12.5 m')).toBeInTheDocument();
+    expect(throwControl().getByRole('button', { name: 'Throw' })).toBeDisabled();
+  });
+});
+
 describe('what cannot be done', () => {
-  it('has no control: nothing to strike, no stairs, no way to throw yet', async () => {
+  it('has no control: nothing to strike, no stairs, nothing to throw', async () => {
     const thrower = { ...player, actions: ['step', 'wait', 'strike', 'traverse', 'throw'] };
     fate.world = [thrower, entity(GOBLIN, 'goblin', 9)];
     await openArea();

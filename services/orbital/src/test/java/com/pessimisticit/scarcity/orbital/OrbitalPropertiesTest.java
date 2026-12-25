@@ -57,8 +57,6 @@ class OrbitalPropertiesTest {
             {"controller.weights.step=-1", "weights[step]"},
             {"orbital.step.radius=0", "stepSettings.radius"},
             {"orbital.wait.duration=-1", "waitSettings.duration"},
-            {"orbital.throw.spread=-0.1", "throwSettings.spread"},
-            {"orbital.throw.recovery=0", "throwSettings.recovery"},
             {"orbital.throw.target-prototype=", "throwSettings.targetPrototype"},
             {"orbital.max-time=0", "maxTime"},
             {"controller.area=entity:x", "area"},

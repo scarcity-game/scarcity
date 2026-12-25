@@ -6,6 +6,8 @@ import com.pessimisticit.scarcity.world.TestSupport;
 import com.pessimisticit.scarcity.world.WorldTest;
 import com.pessimisticit.scarcity.world.model.Attributes;
 import com.pessimisticit.scarcity.world.model.Entity;
+import com.pessimisticit.scarcity.world.model.Item;
+import com.pessimisticit.scarcity.world.model.ItemPrototypes;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Prototypes;
 import com.pessimisticit.scarcity.world.seed.WorldIds;
@@ -13,7 +15,7 @@ import java.net.http.HttpResponse;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
 
-/** {@code GET /api/world/odds/strike} (docs/actions.md, "Odds"). */
+/** {@code GET /api/world/odds/strike} and {@code …/throw} (docs/actions.md, "Odds"). */
 class OddsApiTest extends WorldTest {
 
     private static final String GOBLIN = "entity:00000000-0000-4000-8000-0000000000fe";
@@ -64,5 +66,33 @@ class OddsApiTest extends WorldTest {
         assertThat(odds(between(GOBLIN, nobody), token).statusCode()).isEqualTo(422);
         assertThat(odds(between(GOBLIN, WorldIds.PILLAR), token).statusCode()).isEqualTo(422); // no hp
         assertThat(odds(between(WorldIds.PILLAR, GOBLIN), token).statusCode()).isEqualTo(422);
+    }
+
+    @Test
+    void theOddsOfAThrowAreReadForWhatTheThrowerCarries() throws Exception {
+        insertGoblin(GOBLIN);
+        insertGoblin(OTHER);
+        String token = TestSupport.validToken();
+        Item dagger = ItemPrototypes.get("dagger").withId("item:00000000-0000-4000-8000-0000000000fc");
+        Item sword = ItemPrototypes.get("longsword").withId("item:00000000-0000-4000-8000-0000000000fb");
+        tx.executeWithoutResult(_ -> {
+            store.create(dagger, GOBLIN);
+            store.create(sword, GOBLIN);
+        });
+        String query = "/api/world/odds/throw?thrower=" + GOBLIN + "&target=" + OTHER + "&item=";
+        HttpResponse<String> response = get(port, query + dagger.id(), token);
+        assertThat(response.statusCode()).as(response.body()).isEqualTo(200);
+        JsonNode body = json(response);
+        assertThat(body.path("hit").path("chance").asDouble()).isStrictlyBetween(0.0, 1.0);
+        assertThat(body.path("damage").path("mean").asDouble()).isPositive();
+        assertThat(body.path("duration").asDouble()).isPositive();
+        assertThat(body.path("range").asDouble()).isGreaterThan(body.path("distance").asDouble());
+
+        HttpResponse<String> refused = get(port, query + sword.id(), token);
+        assertThat(refused.statusCode()).isEqualTo(422);
+        assertThat(json(refused).path("error").asText()).contains("isn't made to be thrown");
+        assertThat(get(port, query + "item:00000000-0000-4000-8000-0000000000fa", token).statusCode()).isEqualTo(422);
+        assertThat(get(port, "/api/world/odds/throw?thrower=" + GOBLIN + "&target=" + OTHER, token).statusCode())
+                .isEqualTo(400);
     }
 }

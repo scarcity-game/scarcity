@@ -14,6 +14,7 @@ public final class Dagger extends Blade {
     public Dagger() {
         super(PROTOTYPE, "dagger", 450.0, ONE_HANDED,
                 new WeaponStats("daggers", 1.2, new DamageTypes(0.2, 0.8, 0.0), 1.1, 0.3,
-                        0.6));
+                        0.6, 0.8));
+        makeThrowable();
     }
 }

@@ -28,7 +28,8 @@ public final class Characters {
 
     /** What every character can do, whatever its race, class or background, before what its items offer. */
     public static final List<String> ACTIONS =
-            List.of("step", "wait", "strike", "pick-up", "drop", "equip", "unequip", "train", "traverse", "yell");
+            List.of("step", "wait", "strike", "throw", "pick-up", "drop", "equip", "unequip", "train", "traverse",
+                    "yell");
 
     private final Map<String, Race> races;
     private final Map<String, CharacterClass> characterClasses;

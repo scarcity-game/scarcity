@@ -53,6 +53,11 @@ export function carriedItems(entity: Resource, view: ReadonlyMap<string, Resourc
     .filter((resource): resource is Resource => resource?.resourceKind === 'item');
 }
 
+/** What the entity carries that can be thrown. */
+export function throwableItems(entity: Resource, view: ReadonlyMap<string, Resource>): Resource[] {
+  return carriedItems(entity, view).filter((item) => item.throwable === true);
+}
+
 /** Whether `stash` is a stash in sight whose centre is within reach of the point `here`. */
 function inReach(stash: Resource, here: Point): boolean {
   const there = stash.prototype === 'stash' && !isRemembered(stash) ? positionOf(stash) : null;

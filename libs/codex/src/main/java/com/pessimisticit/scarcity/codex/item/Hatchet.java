@@ -14,6 +14,7 @@ public final class Hatchet extends Blade {
     public Hatchet() {
         super(PROTOTYPE, "hatchet", 900.0, ONE_HANDED,
                 new WeaponStats("axes", 1.6, new DamageTypes(0.85, 0.05, 0.1), 1.0, 0.4,
-                        0.8));
+                        0.8, 0.3));
+        makeThrowable();
     }
 }

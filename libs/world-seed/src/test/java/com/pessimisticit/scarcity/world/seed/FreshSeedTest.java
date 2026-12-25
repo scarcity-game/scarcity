@@ -2,15 +2,16 @@ package com.pessimisticit.scarcity.world.seed;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.util.List;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.CountDownLatch;
 import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.Controller;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Fixed;
+import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.Npc;
 import com.pessimisticit.scarcity.world.model.Turn;
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CountDownLatch;
 import org.junit.jupiter.api.Test;
 
 class FreshSeedTest extends DbTest {
@@ -22,7 +23,7 @@ class FreshSeedTest extends DbTest {
         assertThat(version(WorldIds.GAME)).isEqualTo(2);
         assertThat(version(WorldIds.AREA)).isEqualTo(10);
         assertThat(version(WorldIds.PILLAR)).isEqualTo(1);
-        assertThat(version(WorldIds.ORBITER)).isEqualTo(1);
+        assertThat(version(WorldIds.ORBITER)).isEqualTo(2);
         assertThat(get(WorldIds.GAME).children()).containsExactly(WorldIds.AREA);
         assertThat(get(WorldIds.AREA).children()).containsExactly(WorldIds.PILLAR, WorldIds.ORBITER, WorldIds.MOUSE_1, WorldIds.MOUSE_2, WorldIds.MOUSE_3, WorldIds.WALLS.get(0), WorldIds.WALLS.get(1),
                 WorldIds.WALLS.get(2), WorldIds.WALLS.get(3));
@@ -46,6 +47,8 @@ class FreshSeedTest extends DbTest {
         assertThat(orbiter.behaviour()).isNull();
         assertThat(orbiter.controller()).isEqualTo(new Controller.Service("orbital"));
         assertThat(orbiter.actions()).containsExactly("step", "wait", "throw");
+        assertThat(orbiter.children()).containsExactly(WorldIds.PEBBLES);
+        assertThat(((Item) get(WorldIds.PEBBLES)).throwable()).isTrue();
         assertThat(orbiter.position().x()).isEqualTo(8.0);
         assertThat(orbiter.speed()).isEqualTo(1.0);
         assertThat(get(WorldIds.PILLAR)).isInstanceOf(Fixed.class);
@@ -65,7 +68,7 @@ class FreshSeedTest extends DbTest {
         assertThat(seeder().seed()).isFalse();
 
         assertThat(version(WorldIds.AREA)).isEqualTo(10);
-        assertThat(version(WorldIds.ORBITER)).isEqualTo(1);
+        assertThat(version(WorldIds.ORBITER)).isEqualTo(2);
         assertThat(JDBC.queryForObject("SELECT count(*) FROM area_log", Long.class)).isZero();
     }
 

@@ -25,11 +25,11 @@ class WeaponsTest {
 
     @Test
     void aWeaponsNumbersArePositive() {
-        assertThatThrownBy(() -> new WeaponStats("swords", 0.0, DamageTypes.SLASHING, 1.0, 0.5, 1.0))
+        assertThatThrownBy(() -> new WeaponStats("swords", 0.0, DamageTypes.SLASHING, 1.0, 0.5, 1.0, 0.0))
                 .hasMessageContaining("damage");
-        assertThatThrownBy(() -> new WeaponStats("swords", 1.0, DamageTypes.SLASHING, 1.0, 0.5, -1.0))
+        assertThatThrownBy(() -> new WeaponStats("swords", 1.0, DamageTypes.SLASHING, 1.0, 0.5, -1.0, 0.0))
                 .hasMessageContaining("strikeTime");
-        assertThatThrownBy(() -> new WeaponStats(" ", 1.0, DamageTypes.SLASHING, 1.0, 0.5, 1.0))
+        assertThatThrownBy(() -> new WeaponStats(" ", 1.0, DamageTypes.SLASHING, 1.0, 0.5, 1.0, 0.0))
                 .hasMessageContaining("skill");
     }
 

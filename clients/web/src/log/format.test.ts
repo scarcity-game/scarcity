@@ -205,7 +205,7 @@ describe('describe', () => {
     const entry = {
       kind: 'effect',
       loggedEffect: { type: 'line-attack', params: { source: 'entity:123', target: 'entity:456' } },
-      result: { point: { x: 1.234, y: 5.678 } }
+      result: { hit: null, point: { x: 1.234, y: 5.678 } }
     } as unknown as LogEntry
     expect(describeFn(entry)).toBe('line-attack at entity:456 -> missed, landed at (1.234, 5.678) m')
   })
