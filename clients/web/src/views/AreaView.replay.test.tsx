@@ -104,7 +104,8 @@ function room(container: HTMLElement, id: string) {
 }
 
 function requestPath(input: RequestInfo | URL) {
-  return typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+  if (typeof input === 'string') return input;
+  return input instanceof URL ? input.href : input.url;
 }
 
 /** A fetch that never answers the snapshot request, and rejects it when aborted. */

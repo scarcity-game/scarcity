@@ -103,8 +103,10 @@ export function colourPreference(type: MessageType): Preference<MessageColours> 
       storageKey: `scarcity.messageColours.${key}.v1`,
       fallback: type.defaults,
       parse: (stored) => {
-        const s = stored as Partial<MessageColours> | null;
-        return s && isColour(s.fg) && isColour(s.bg) ? { fg: s.fg, bg: s.bg } : undefined;
+        const saved = stored as Partial<MessageColours> | null;
+        return saved && isColour(saved.fg) && isColour(saved.bg)
+          ? { fg: saved.fg, bg: saved.bg }
+          : undefined;
       },
     };
     colourPreferences.set(key, preference);
@@ -114,7 +116,9 @@ export function colourPreference(type: MessageType): Preference<MessageColours> 
 
 /** The colours for a message of this category and type: the player's, else the default, else the category's. */
 export function messageColours(category: MessageCategory, type: string): MessageColours {
-  const known = MESSAGE_TYPES.find((t) => t.category === category && t.id === type);
+  const known = MESSAGE_TYPES.find(
+    (messageType) => messageType.category === category && messageType.id === type,
+  );
   return known ? readPreference(colourPreference(known)) : CATEGORY_COLOURS[category];
 }
 

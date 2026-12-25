@@ -48,7 +48,13 @@ describe('RoomSvg move arrows', () => {
         entity('entity:idle', { position: { x: 1, y: 1 } }),
         entity('entity:wait', {
           position: { x: 2, y: 2 },
-          actionInProgress: { type: 'wait', params: { duration: 1 }, start: 10, end: 11, timing: 'none' },
+          actionInProgress: {
+            type: 'wait',
+            params: { duration: 1 },
+            start: 10,
+            end: 11,
+            timing: 'none',
+          },
         }),
         stepping('entity:there', 4, 4, { x: 4, y: 4 }),
       ]),
@@ -57,7 +63,10 @@ describe('RoomSvg move arrows', () => {
 
   it('draws one arrow per mover', () => {
     expect(
-      arrows([stepping('entity:a', 1, 1, { x: 3, y: 1 }), stepping('entity:b', 5, 5, { x: 5, y: 2 })]),
+      arrows([
+        stepping('entity:a', 1, 1, { x: 3, y: 1 }),
+        stepping('entity:b', 5, 5, { x: 5, y: 2 }),
+      ]),
     ).toHaveLength(2);
   });
 });

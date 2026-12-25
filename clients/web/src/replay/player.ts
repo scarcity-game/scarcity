@@ -17,7 +17,7 @@ export interface PlayerState {
   atEnd: boolean; /*replay.index === replay.length-1 and gameTime >= endTime*/
   hasPrevRoot: boolean;
   hasNextRoot: boolean;
-  resources: ReadonlyMap<string, Resource>
+  resources: ReadonlyMap<string, Resource>;
 }
 
 export class ReplayPlayer {
@@ -26,7 +26,7 @@ export class ReplayPlayer {
   private gameTime: number;
   private lastNow: number;
   private timer: ReturnType<typeof setInterval> | null = null;
-  private listeners = new Set<() => void>();
+  private readonly listeners = new Set<() => void>();
   private state: PlayerState;
   private readonly now: () => number;
   private readonly intervalMs: number;
@@ -170,15 +170,17 @@ export function useReplayState(player: ReplayPlayer): PlayerState {
 }
 
 function noSubscribe(): () => void {
-    return () => {};
+  return () => {};
 }
 
 function noState(): null {
-    return null;
+  return null;
 }
-
 
 /** Like `useReplayState`, for a view that has a replay only some of the time. */
 export function useOptionalReplayState(player: ReplayPlayer | null): PlayerState | null {
-  return useSyncExternalStore(player ? player.subscribe : noSubscribe, player ? player.getSnapshot : noState);
+  return useSyncExternalStore(
+    player ? player.subscribe : noSubscribe,
+    player ? player.getSnapshot : noState,
+  );
 }

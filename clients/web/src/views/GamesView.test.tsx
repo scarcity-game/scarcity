@@ -3,14 +3,14 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { ALICE, json, mockApi, storeTestSession } from '../test/mockApi.ts';
 import { renderAt } from '../test/renderAt.tsx';
 
-function U(n: number): string {
-  return `00000000-0000-4000-8000-0000000000${n}`;
+function uuid(suffix: number): string {
+  return `00000000-0000-4000-8000-0000000000${suffix}`;
 }
 
 const games = [
-  { id: `game:${U(41)}`, resourceKind: 'game', version: 2, name: 'Test area', status: 'open' },
+  { id: `game:${uuid(41)}`, resourceKind: 'game', version: 2, name: 'Test area', status: 'open' },
   {
-    id: `game:${U(42)}`,
+    id: `game:${uuid(42)}`,
     resourceKind: 'game',
     version: 3,
     name: 'My arena',
@@ -18,7 +18,7 @@ const games = [
     owner: { sub: ALICE.id, username: ALICE.username },
   },
   {
-    id: `game:${U(43)}`,
+    id: `game:${uuid(43)}`,
     resourceKind: 'game',
     version: 4,
     name: "Bob's arena",
@@ -26,7 +26,7 @@ const games = [
     closedBecause: 'abandoned',
     owner: { sub: 'bob-sub', username: 'bob' },
   },
-  { id: `game:${U(44)}`, resourceKind: 'game', version: 1, name: 'Old game' },
+  { id: `game:${uuid(44)}`, resourceKind: 'game', version: 1, name: 'Old game' },
 ];
 
 function row(name: string): HTMLElement {

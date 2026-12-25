@@ -12,6 +12,7 @@ import {
 import { messageColours, type MessageCategory } from '../prefs/messages.ts';
 import { DEFAULT_TYPE, categoryOf, levelOf } from './logIndex.ts';
 import type { LogEntry } from './types.ts';
+import { identityKey } from './identityKey.ts';
 
 /** What every entry of the log needs to render and react. */
 export interface EntryView {
@@ -69,8 +70,8 @@ function LogDraws({ entry }: { entry: LogEntry }) {
   if (entry.draws.length === 0) return null;
   return (
     <ul className="log-draws">
-      {entry.draws.map((draw, i) => (
-        <li key={i} className="log-draw" title={exactDraw(draw)}>
+      {entry.draws.map((draw) => (
+        <li key={identityKey(draw)} className="log-draw" title={exactDraw(draw)}>
           {drawText(draw)}
         </li>
       ))}

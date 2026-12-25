@@ -56,18 +56,18 @@ export interface SubscriptionsHandlers {
 }
 
 export interface WebSocketLike {
-  onopen: ((ev: unknown) => void) | null;
-  onmessage: ((ev: { data: unknown }) => void) | null;
-  onclose: ((ev: { code: number; reason?: string }) => void) | null;
-  onerror: ((ev: unknown) => void) | null;
-  send(data: string): void;
+  onopen: ((event: unknown) => void) | null;
+  onmessage: ((event: Pick<MessageEvent<unknown>, 'data'>) => void) | null;
+  onclose: ((event: { code: number; reason?: string }) => void) | null;
+  onerror: ((event: unknown) => void) | null;
+  send(payload: string): void;
   close(code?: number, reason?: string): void;
 }
 
 export interface Timers {
-  setTimeout(fn: () => void, ms: number): unknown;
+  setTimeout(task: () => void, ms: number): unknown;
   clearTimeout(handle: unknown): void;
-  setInterval(fn: () => void, ms: number): unknown;
+  setInterval(task: () => void, ms: number): unknown;
   clearInterval(handle: unknown): void;
 }
 
@@ -88,9 +88,9 @@ export const CLOSE_UNAUTHORIZED = 4401;
 
 // Looked up at call time so fake timers installed later are honoured.
 const globalTimers: Timers = {
-  setTimeout: (fn, ms) => globalThis.setTimeout(fn, ms),
+  setTimeout: (task, ms) => globalThis.setTimeout(task, ms),
   clearTimeout: (handle) => globalThis.clearTimeout(handle as number),
-  setInterval: (fn, ms) => globalThis.setInterval(fn, ms),
+  setInterval: (task, ms) => globalThis.setInterval(task, ms),
   clearInterval: (handle) => globalThis.clearInterval(handle as number),
 };
 
@@ -103,7 +103,10 @@ export function defaultSocketUrl(loc: Pick<Location, 'protocol' | 'host'> = wind
  * (docs/websocket.md, "Endpoint"). Sent unencoded: an id is query-safe, and the router hashes the
  * value as sent, so every client must send it alike.
  */
-export function areaSocketUrl(area: string, loc: Pick<Location, 'protocol' | 'host'> = window.location) {
+export function areaSocketUrl(
+  area: string,
+  loc: Pick<Location, 'protocol' | 'host'> = window.location,
+) {
   return `${defaultSocketUrl(loc)}?area=${area}`;
 }
 
@@ -173,14 +176,14 @@ export class SubscriptionsClient {
     this.socket = socket;
     const lost = this.lostHandler(socket);
     socket.onopen = () => this.onOpen(socket, token);
-    socket.onmessage = (ev) => this.onMessage(ev.data);
+    socket.onmessage = (event) => this.onMessage(event.data);
     socket.onerror = () => {
       this.lastError = 'WebSocket error';
       console.debug('[ws] error');
       closeQuietly(socket);
       lost(null);
     };
-    socket.onclose = (ev) => lost(ev.code);
+    socket.onclose = (event) => lost(event.code);
   }
 
   // A new socket, or null (and a reconnect scheduled) if it could not be made.
@@ -245,38 +248,38 @@ export class SubscriptionsClient {
     this.send({ type: 'auth', token });
   }
 
-  private onMessage(data: unknown): void {
-    const msg = parseFrame(data);
-    if (msg === null) return;
-    console.debug('[ws] <-', msg.type, msg.area ?? '');
+  private onMessage(payload: unknown): void {
+    const frame = parseFrame(payload);
+    if (frame === null) return;
+    console.debug('[ws] <-', frame.type, frame.area ?? '');
     // unknown frame types are ignored
-    if (Object.hasOwn(this.frameHandlers, msg.type)) this.frameHandlers[msg.type]!(msg);
+    if (Object.hasOwn(this.frameHandlers, frame.type)) this.frameHandlers[frame.type]!(frame);
   }
 
-  private readonly frameHandlers: Record<string, (msg: ServerMessage) => void> = {
+  private readonly frameHandlers: Record<string, (frame: ServerMessage) => void> = {
     ready: () => this.onReady(),
-    subscribed: (msg) => {
-      if (msg.area) this.options.handlers?.onSubscribed?.(msg.area);
+    subscribed: (frame) => {
+      if (frame.area) this.options.handlers?.onSubscribed?.(frame.area);
     },
-    unsubscribed: (msg) => {
-      if (msg.area) this.options.handlers?.onUnsubscribed?.(msg.area);
+    unsubscribed: (frame) => {
+      if (frame.area) this.options.handlers?.onUnsubscribed?.(frame.area);
     },
-    checksum: (msg) => {
-      if (msg.area && typeof msg.checksum === 'string') {
-        this.options.handlers?.onChecksum?.(msg.area, msg.checksum, logSeqOf(msg));
+    checksum: (frame) => {
+      if (frame.area && typeof frame.checksum === 'string') {
+        this.options.handlers?.onChecksum?.(frame.area, frame.checksum, logSeqOf(frame));
       }
     },
-    changes: (msg) => {
-      if (msg.area && Array.isArray(msg.changes)) {
-        this.options.handlers?.onChanges?.(msg.area, batchOf(msg, msg.changes));
+    changes: (frame) => {
+      if (frame.area && Array.isArray(frame.changes)) {
+        this.options.handlers?.onChanges?.(frame.area, batchOf(frame, frame.changes));
       }
     },
-    reload: (msg) => {
-      if (msg.area) this.options.handlers?.onReload?.(msg.area, logSeqOf(msg));
+    reload: (frame) => {
+      if (frame.area) this.options.handlers?.onReload?.(frame.area, logSeqOf(frame));
     },
     pong: () => this.options.handlers?.onPong?.(),
-    error: (msg) => {
-      this.lastError = msg.message ?? 'Server error';
+    error: (frame) => {
+      this.lastError = frame.message ?? 'Server error';
       this.options.handlers?.onError?.(this.lastError);
       this.setStatus(this.status);
     },
@@ -348,30 +351,32 @@ function numberOf(value: unknown): number | undefined {
   return typeof value === 'number' ? value : undefined;
 }
 
-function batchOf(msg: ServerMessage, changes: WireChange[]): WireBatch {
+function batchOf(frame: ServerMessage, changes: WireChange[]): WireBatch {
   return {
     changes,
-    fromLogSeq: numberOf(msg.fromLogSeq),
-    logSeq: numberOf(msg.logSeq),
-    part: numberOf(msg.part),
-    parts: numberOf(msg.parts),
+    fromLogSeq: numberOf(frame.fromLogSeq),
+    logSeq: numberOf(frame.logSeq),
+    part: numberOf(frame.part),
+    parts: numberOf(frame.parts),
   };
 }
 
-function logSeqOf(msg: ServerMessage): number | undefined {
-  return typeof msg.logSeq === 'number' ? msg.logSeq : undefined;
+function logSeqOf(frame: ServerMessage): number | undefined {
+  return typeof frame.logSeq === 'number' ? frame.logSeq : undefined;
 }
 
 // The frame, or null if it is not a JSON object with a string `type`.
-function parseFrame(data: unknown): ServerMessage | null {
-  if (typeof data !== 'string') return null;
-  let msg: ServerMessage;
+function parseFrame(payload: unknown): ServerMessage | null {
+  if (typeof payload !== 'string') return null;
+  let frame: ServerMessage;
   try {
-    msg = JSON.parse(data) as ServerMessage;
+    frame = JSON.parse(payload) as ServerMessage;
   } catch {
     return null;
   }
-  return typeof msg === 'object' && msg !== null && typeof msg.type === 'string' ? msg : null;
+  return typeof frame === 'object' && frame !== null && typeof frame.type === 'string'
+    ? frame
+    : null;
 }
 
 function closeQuietly(socket: WebSocketLike, code?: number): void {

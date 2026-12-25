@@ -9,12 +9,7 @@ function withAction(entry: LogEntry, type: string): LogEntry {
   };
 }
 
-function makeEntry(
-  seq: number,
-  kind: string,
-  cause: number | null,
-  root: number,
-): LogEntry {
+function makeEntry(seq: number, kind: string, cause: number | null, root: number): LogEntry {
   return {
     seq,
     area: 'area:a',
@@ -58,7 +53,9 @@ describe('buildLogIndex', () => {
     ];
 
     // Add changes with names to the entries
-    entries[0]!.changes = [{ id: 'entity:1', type: 'update', op: 'set', state: { name: 'Player' } }];
+    entries[0]!.changes = [
+      { id: 'entity:1', type: 'update', op: 'set', state: { name: 'Player' } },
+    ];
     entries[1]!.changes = [{ id: 'entity:2', type: 'update', op: 'set', state: { name: 'Enemy' } }];
 
     const index = buildLogIndex(entries);

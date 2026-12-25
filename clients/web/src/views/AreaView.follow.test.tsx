@@ -4,7 +4,9 @@ import { ALICE, json, mockApi, storeTestSession } from '../test/mockApi.ts';
 import { currentLocation, renderAt } from '../test/renderAt.tsx';
 import { StubWebSocket } from '../test/stubWebSocket.ts';
 
-const uuidPadded = (suffix: number) => `00000000-0000-4000-8000-0000000000${suffix}`;
+function uuidPadded(suffix: number) {
+  return `00000000-0000-4000-8000-0000000000${suffix}`;
+}
 const GAME = `game:${uuidPadded(11)}`;
 const AREA_A = `area:${uuidPadded(12)}`;
 const AREA_B = `area:${uuidPadded(13)}`;
@@ -12,7 +14,9 @@ const DIVER = `entity:${uuidPadded(15)}`;
 const WALL = `entity:${uuidPadded(17)}`;
 const MOUSE = `entity:${uuidPadded(16)}`;
 const enc = encodeURIComponent;
-const pathOf = (areaUuid: string) => `/games/${uuidPadded(11)}/areas/${areaUuid}`;
+function pathOf(areaUuid: string) {
+  return `/games/${uuidPadded(11)}/areas/${areaUuid}`;
+}
 
 /** A wall box round x 0..10, y 0..8: the shapes the view fits to. */
 const WALL_SHAPE = {
@@ -26,51 +30,65 @@ const WALL_SHAPE = {
   ],
 };
 
-const entity = (id: string, entityKind: string) => ({
-  id,
-  resourceKind: 'entity',
-  version: 1,
-  children: [],
-  entityKind,
-  name: id === DIVER ? 'diver' : 'mouse',
-  position: { x: 1, y: 1 },
-  ...(id === WALL ? WALL_SHAPE : {}),
-});
-const page = (items: unknown[]) => json(200, { items, page: 0, size: 200, total: items.length });
+function entity(id: string, entityKind: string) {
+  return {
+    id,
+    resourceKind: 'entity',
+    version: 1,
+    children: [],
+    entityKind,
+    name: id === DIVER ? 'diver' : 'mouse',
+    position: { x: 1, y: 1 },
+    ...(id === WALL ? WALL_SHAPE : {}),
+  };
+}
+function page(items: unknown[]) {
+  return json(200, { items, page: 0, size: 200, total: items.length });
+}
 /** Each area's log entries, served by its log routes. */
 type Logs = Record<string, unknown[]>;
-const logOf = (logs: Logs, area: string): unknown[] => (logs[area] ??= []);
-const logPage = (entries: unknown[]) => () =>
-  json(200, {
-    entries,
-    first: entries.length ? 1 : null,
-    last: entries.length ? entries.length : null,
-  });
+function logOf(logs: Logs, area: string): unknown[] {
+  return (logs[area] ??= []);
+}
+function logPage(entries: unknown[]) {
+  return () =>
+    json(200, {
+      entries,
+      first: entries.length ? 1 : null,
+      last: entries.length ? entries.length : null,
+    });
+}
 
 /** The `depart` effect entry of `entity` leaving `area` for `toArea` (docs/action-types.md). */
-const departEntry = (seq: number, area: string, entity: string, toArea: string) => ({
-  seq,
-  area,
-  time: 1,
-  kind: 'effect',
-  cause: null,
-  root: seq,
-  resource: entity,
-  loggedEffect: { type: 'depart', params: { entity, stairs: WALL } },
-  result: { toStairs: MOUSE, toArea, made: false },
-  draws: [],
-  changes: [{ id: entity, type: 'entity', op: 'delete' }],
-});
+function departEntry(seq: number, area: string, entity: string, toArea: string) {
+  return {
+    seq,
+    area,
+    time: 1,
+    kind: 'effect',
+    cause: null,
+    root: seq,
+    resource: entity,
+    loggedEffect: { type: 'depart', params: { entity, stairs: WALL } },
+    result: { toStairs: MOUSE, toArea, made: false },
+    draws: [],
+    changes: [{ id: entity, type: 'entity', op: 'delete' }],
+  };
+}
 
 /** Where each entity is now: area id, or null while it is between areas. */
 type Where = Record<string, string | null>;
 
 function mockWorld(where: Where, logs: Logs = {}, onAreasListed: () => void = () => {}) {
-  const held = (areaId: string) => Object.keys(where).filter((id) => where[id] === areaId);
-  const area = (id: string, name: string) => ({
-    ...{ id, resourceKind: 'area', version: 1, name, time: 0 },
-    children: [...held(id), WALL],
-  });
+  function held(areaId: string) {
+    return Object.keys(where).filter((id) => where[id] === areaId);
+  }
+  function area(id: string, name: string) {
+    return {
+      ...{ id, resourceKind: 'area', version: 1, name, time: 0 },
+      children: [...held(id), WALL],
+    };
+  }
   const routes: Record<string, () => Response> = {
     'GET /api/auth/me': () => json(200, ALICE),
     [`GET /api/world/resources/${enc(GAME)}`]: () =>
@@ -105,7 +123,9 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 
-const markOf = (id: string) => document.querySelector(`[data-entity-id="${id}"]`) as Element;
+function markOf(id: string) {
+  return document.querySelector(`[data-entity-id="${id}"]`) as Element;
+}
 
 async function openDepthZero() {
   renderAt(pathOf(uuidPadded(12)));
@@ -244,7 +264,9 @@ describe('a spectator who follows an entity', () => {
   it('centres the map on the followed entity', async () => {
     mockWorld({ [DIVER]: AREA_A, [MOUSE]: AREA_A });
     await openDepthZero();
-    const viewBox = () => document.querySelector('.room-svg')?.getAttribute('viewBox');
+    function viewBox() {
+      return document.querySelector('.room-svg')?.getAttribute('viewBox');
+    }
     expect(viewBox()).toBe('-0.5 -8.5 11 9');
     followDiver();
     expect(viewBox()).not.toBe('-0.5 -8.5 11 9');

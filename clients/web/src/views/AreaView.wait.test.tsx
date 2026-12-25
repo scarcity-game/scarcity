@@ -13,28 +13,34 @@ const AREA_PATH =
   '/games/00000000-0000-4000-8000-000000000001/areas/00000000-0000-4000-8000-000000000002';
 
 const mine = { kind: 'user', sub: ALICE.id };
-const active = (entity: string, controller: unknown) => ({ entity, controller, since: 0 });
+function active(entity: string, controller: unknown) {
+  return { entity, controller, since: 0 };
+}
 
-const areaRes = (version: number, activeEntity?: unknown) => ({
-  id: AREA,
-  resourceKind: 'area',
-  version,
-  children: [SPECTATOR, MOUSE],
-  name: 'Arena',
-  time: 10.0,
-  ...(activeEntity === undefined ? {} : { activeEntity }),
-});
-const spectator = (version: number, controller: unknown = mine) => ({
-  id: SPECTATOR,
-  resourceKind: 'entity',
-  version,
-  children: [],
-  entityKind: 'player',
-  name: 'spectator',
-  position: { x: 1, y: 1 },
-  actions: ['step', 'wait'],
-  controller,
-});
+function areaRes(version: number, activeEntity?: unknown) {
+  return {
+    id: AREA,
+    resourceKind: 'area',
+    version,
+    children: [SPECTATOR, MOUSE],
+    name: 'Arena',
+    time: 10.0,
+    ...(activeEntity === undefined ? {} : { activeEntity }),
+  };
+}
+function spectator(version: number, controller: unknown = mine) {
+  return {
+    id: SPECTATOR,
+    resourceKind: 'entity',
+    version,
+    children: [],
+    entityKind: 'player',
+    name: 'spectator',
+    position: { x: 1, y: 1 },
+    actions: ['step', 'wait'],
+    controller,
+  };
+}
 const mouse = {
   id: MOUSE,
   resourceKind: 'entity',
@@ -46,7 +52,9 @@ const mouse = {
   controller: { kind: 'service', principal: 'microbe' },
 };
 
-const page = (items: unknown[]) => json(200, { items, page: 0, size: 200, total: items.length });
+function page(items: unknown[]) {
+  return json(200, { items, page: 0, size: 200, total: items.length });
+}
 const INTENTS = 'POST /api/world/intents';
 
 beforeEach(() => {
@@ -79,10 +87,13 @@ async function openArea() {
   return ws;
 }
 
-const intentPosts = (api: ReturnType<typeof mockWorld>) =>
-  api.requests.filter((request) => request.path === '/api/world/intents');
+function intentPosts(api: ReturnType<typeof mockWorld>) {
+  return api.requests.filter((request) => request.path === '/api/world/intents');
+}
 
-const waitButton = () => screen.getByRole('button', { name: 'Wait' });
+function waitButton() {
+  return screen.getByRole('button', { name: 'Wait' });
+}
 
 function setActive(ws: StubWebSocket, version: number, activeEntity: unknown) {
   act(() =>
@@ -151,7 +162,7 @@ describe('the wait control: posting', () => {
   });
 
   it('defaults to 5 seconds and disables the button while the post is in flight', async () => {
-    let answer: (r: Response) => void = () => {};
+    let answer!: (response: Response) => void;
     const api = mockWorld(areaRes(3, active(SPECTATOR, mine)), spectator(5), {
       [INTENTS]: () => new Promise<Response>((resolve) => (answer = resolve)),
     });
@@ -200,8 +211,9 @@ describe('the wait control: auto', () => {
       [INTENTS]: () => json(200, { area: AREA, time: 20, logSeq: 9, version: 6 }),
     });
     const ws = await openArea();
-    const posts = () =>
-      api.requests.filter((request) => request.path === '/api/world/intents').length;
+    function posts() {
+      return api.requests.filter((request) => request.path === '/api/world/intents').length;
+    }
     const auto = screen.getByRole('checkbox', { name: 'Auto' });
     expect(auto).not.toBeChecked();
     expect(posts()).toBe(0);
