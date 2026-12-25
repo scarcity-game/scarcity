@@ -42,7 +42,7 @@ A creature has all four attributes, floats > 0, or none.
 
 | key | meaning |
 |---|---|
-| `level` | the **character level is `floor(level)`**, at least 1, and the fraction is the progress to the next. Every rule that reads a level reads the floor. It rises through `experience` (`action-types.md`), over several levels at once if the share is big |
+| `level` | the **character level is `floor(level)`**, at least 1, and the fraction is the progress to the next. Rules read the exact `level`. The character level is only for what comes in wholes: a `level-up` as `level` passes a whole number, and the cost of the next level. It rises through `experience` (`action-types.md`), over several levels at once if the share is big |
 | `strength` | multiplies its blows and throws, offsets a held weapon's mass, and carries weight before encumbrance lowers evasion |
 | `dexterity` | raises accuracy and evasion |
 | `intelligence` | no rule reads it yet |

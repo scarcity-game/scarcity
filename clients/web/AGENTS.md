@@ -108,6 +108,8 @@ view. Contracts: `docs/resources.md`, `docs/websocket.md`, `docs/actions.md`.
 to 4 significant figures, so each display site puts the exact value
 (`exactNumber`, `exactQuantity`, `exactPoint`, `exactJson`) in a `title`.
 `formatRoughQuantity` is only for a number that follows the pointer.
+A character level is shown with `formatLevel` ("1 (40% to 2)"); a skill's level
+is a plain number.
 
 ## Sprites
 Code: `src/sprites/`. Art and manifest: `content/sprites` and its `AGENTS.md`.
