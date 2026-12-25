@@ -49,7 +49,7 @@ class GameStore {
             resourceStore.applyChildren(areaId, children, List.of(), null);
             resourceStore.applyChildren(arena.character().player().id(), List.<Resource>copyOf(arena.character().items()),
                     List.of(), null);
-            resourceStore.applyChildren(arena.rack().stash().id(), List.<Resource>copyOf(arena.rack().items()), List.of(), null);
+            arena.rack().storeItems(resourceStore);
             levelLog.start(areaId, arena.generation());
             areaAdvance.refreshQueue(areaId);
         });
@@ -68,9 +68,11 @@ class GameStore {
             dungeonStart.mobs().forEach(mob -> children.add(mob.creature()));
             children.addAll(dungeonStart.walls());
             children.addAll(dungeonStart.level().cells());
+            dungeonStart.finds().forEach(find -> children.add(find.stash()));
             resourceStore.applyChildren(areaId, children, List.of(), null);
             traveller.storeItems(resourceStore);
             dungeonStart.mobs().forEach(mob -> mob.storeItems(resourceStore));
+            dungeonStart.finds().forEach(find -> find.storeItems(resourceStore));
             levelLog.start(areaId, dungeonStart.level());
             areaAdvance.refreshQueue(areaId);
             areaAdvance.announce(areaId);

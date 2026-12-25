@@ -20,6 +20,9 @@ export function Layout() {
         <NewBuildNotice />
         <div className="header-controls">
           <ScoresLink />
+          <a href="https://github.com/scarcity-game/scarcity" target="_blank" rel="noopener">
+            GitHub
+          </a>
           <PreferencesLink />
           <SessionControls />
         </div>

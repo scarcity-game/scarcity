@@ -34,7 +34,7 @@ record Population(SpawnTable spawnTable, int depth, List<String> species) {
     /** What the biggest species' least cell side is taken times, so the drawn side has room to vary above it. */
     private static final double ROOM = 1.05;
 
-    /** The sd of how many mobs a level has, as a share of the mean. */
+    /** The sd of how many mobs, or finds, a level has, as a share of the mean. */
     static final double COUNT_SD = 0.2;
 
     /** How far from the stairs a traveller arrives by a mob starts, in metres, on a level with room for it. */
@@ -45,16 +45,13 @@ record Population(SpawnTable spawnTable, int depth, List<String> species) {
     }
 
     /**
-     * The species of a level at {@code depth} in {@code box}: how many (a gaussian about
-     * the box's area over the table's {@code squareMetresPerMob}, rounded, at least one), then each by the table's
+     * The species of a level at {@code depth} in {@code box}: how many ({@link #count}), then each by the table's
      * weights, among the species small enough that a box of cells they pass through is still {@link #CELLS_ACROSS}
      * across.
      */
     static Population draw(SpawnTable spawnTable, int depth, LevelShape.Box box, LevelShape.Ranges ranges,
             RandomGenerator rng) {
-        double mean = box.width() * box.height() / spawnTable.dungeonBranch().squareMetresPerMob();
-        double drawn = Draws.truncatedGaussian(rng, mean, COUNT_SD * mean, 0.0, 2 * mean).value();
-        int count = (int) Math.max(1, Math.round(drawn));
+        int count = count(box, spawnTable.dungeonBranch().squareMetresPerMob(), rng);
         double widestCell = Math.min(box.width(), box.height()) / CELLS_ACROSS / (ROOM * ranges.sideMin());
         double maxRadius = widestCell * WorldGen.FILL / 2 / CreatureSet.RADIUS_BOUND;
         List<String> species = new ArrayList<>();
@@ -62,6 +59,15 @@ record Population(SpawnTable spawnTable, int depth, List<String> species) {
             species.add(spawnTable.draw(rng, depth, maxRadius));
         }
         return new Population(spawnTable, depth, species);
+    }
+
+    /**
+     * How many of a thing a level in {@code box} has, one to so many {@code squareMetres}: a gaussian about the box's area
+     * over them, rounded, at least one.
+     */
+    static int count(LevelShape.Box box, double squareMetres, RandomGenerator rng) {
+        double mean = box.width() * box.height() / squareMetres;
+        return (int) Math.max(1, Math.round(Draws.truncatedGaussian(rng, mean, COUNT_SD * mean, 0.0, 2 * mean).value()));
     }
 
     /** The radius the level's passages must let through: its biggest creature's, and at least {@code least}. */

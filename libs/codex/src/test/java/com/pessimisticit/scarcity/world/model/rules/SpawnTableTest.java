@@ -4,8 +4,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.within;
 
+import com.pessimisticit.scarcity.world.model.Item;
+import com.pessimisticit.scarcity.world.model.ItemPrototypes;
 import com.pessimisticit.scarcity.world.model.Prototypes;
 import com.pessimisticit.scarcity.world.model.Quality;
+import com.pessimisticit.scarcity.world.model.item.Equippable;
 import com.pessimisticit.scarcity.world.model.mob.Mobs;
 import com.pessimisticit.scarcity.world.model.mob.Species;
 import java.util.HashSet;
@@ -15,13 +18,18 @@ import java.util.Set;
 import java.util.SplittableRandom;
 import org.junit.jupiter.api.Test;
 
-/** What lives on each floor (#1507): the weights' shape, and the main dungeon as the game has it. */
+/** What lives and lies on each floor (#1507, #1627): the weights' shape, and the main dungeon as the game has it. */
 class SpawnTableTest {
 
     private static final SpawnTable DUNGEON = SpawnTable.of(SpawnTable.DUNGEON);
 
     /** A branch of {@code mobs} with every home on {@code home}. */
-    private record OneHome(double home, Map<Rarity, List<String>> mobs) implements DungeonBranch {
+    private record OneHome(double home, Map<Rarity, List<String>> mobs, Map<Rarity, List<Find>> finds)
+            implements DungeonBranch {
+
+        OneHome(double home, Map<Rarity, List<String>> mobs) {
+            this(home, mobs, Map.of());
+        }
 
         @Override
         public String name() {
@@ -30,6 +38,11 @@ class SpawnTableTest {
 
         @Override
         public double squareMetresPerMob() {
+            return 100.0;
+        }
+
+        @Override
+        public double squareMetresPerFind() {
             return 100.0;
         }
 
@@ -136,5 +149,83 @@ class SpawnTableTest {
 
     private static SpawnTable listing(String... species) {
         return new SpawnTable(new OneHome(1.0, Map.of(Rarity.COMMON, List.of(species))));
+    }
+
+    /** The items no level is made with, on purpose: what is only ever left of something else. */
+    private static final Set<String> BY_PRODUCTS = Set.of("rubble");
+
+    /** The table's chance of finding {@code prototype} at {@code depth}. */
+    private static double findChance(String prototype, int depth) {
+        return DUNGEON.findChances(depth).entrySet().stream().filter(find -> find.getKey().prototype().equals(prototype))
+                .mapToDouble(Map.Entry::getValue).sum();
+    }
+
+    @Test
+    void everyItemCanBeFoundButByProducts() {
+        Set<String> listed = new HashSet<>(BY_PRODUCTS);
+        DUNGEON.findChances(0).keySet().forEach(find -> listed.add(find.prototype()));
+        assertThat(listed).as("a new item class goes in MainDungeonFinds, or here if it is a by-product")
+                .isEqualTo(ItemPrototypes.all().keySet());
+        assertThat(DUNGEON.findChances(0).keySet()).noneMatch(find -> BY_PRODUCTS.contains(find.prototype()));
+    }
+
+    @Test
+    void aDeepItemIsRareOnTheFirstFloorAndAPlainOneIsFoundOnEveryFloor() {
+        double deep = DUNGEON.findChances(0).entrySet().stream().filter(find -> find.getKey().homeFloor() >= 6.0)
+                .mapToDouble(Map.Entry::getValue).sum();
+        assertThat(deep).as("anything at home on floor 6 or below").isPositive().isLessThan(0.01);
+        assertThat(findChance("chain-mail", 8)).isGreaterThan(100 * findChance("chain-mail", 0));
+        assertThat(findChance("dagger", 9)).isGreaterThan(0.005).isLessThan(findChance("dagger", 0));
+    }
+
+    @Test
+    void theFindsFollowTheChancesAndAreMadeLikeAnyItem() {
+        SplittableRandom rng = new SplittableRandom(5);
+        int draws = 5000;
+        int daggers = 0;
+        Set<Double> pebbles = new HashSet<>();
+        for (int i = 0; i < draws; i++) {
+            Item item = DUNGEON.find(rng, 0);
+            daggers += item.prototype().equals("dagger") ? 1 : 0;
+            if (item.prototype().equals("pebble")) {
+                pebbles.add(item.count());
+                assertThat(item.mass() / item.count()).as("each varied about 30 g").isBetween(20.0, 40.0).isNotEqualTo(30.0);
+            }
+        }
+        assertThat((double) daggers / draws).isCloseTo(findChance("dagger", 0), within(0.02));
+        assertThat(pebbles).as("1 to 10 of them").containsExactlyInAnyOrder(1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0);
+    }
+
+    @Test
+    void deeperFindsAreFiner() {
+        assertThat(finerFinds(0)).isLessThan(finerFinds(5)).isLessThan(0.1);
+        assertThat(finerFinds(5)).isLessThan(finerFinds(11));
+    }
+
+    /** The share of the finds at {@code depth} that take a quality that are fine or masterwork. */
+    private static double finerFinds(int depth) {
+        SplittableRandom rng = new SplittableRandom(6);
+        int finer = 0;
+        int all = 0;
+        for (int i = 0; i < 3000; i++) {
+            if (DUNGEON.find(rng, depth) instanceof Equippable item && item.takesQuality()) {
+                finer += item.quality() == Quality.FINE || item.quality() == Quality.MASTERWORK ? 1 : 0;
+                all++;
+            }
+        }
+        return (double) finer / all;
+    }
+
+    @Test
+    void aTableThatNamesAnItemWronglyIsRefused() {
+        Find dagger = new Find("dagger", 1.0);
+        assertThatThrownBy(() -> finding(dagger, new Find("dagger", 2.0))).hasMessageContaining("dagger is listed twice");
+        assertThatThrownBy(() -> finding(new Find("vorpal-sword", 1.0))).hasMessageContaining("vorpal-sword");
+        assertThatThrownBy(() -> finding(new Find("dagger", 1.0, 3))).hasMessageContaining("one at a time");
+        assertThatThrownBy(() -> new Find("dagger", 0.5)).hasMessageContaining("at least 1");
+    }
+
+    private static SpawnTable finding(Find... finds) {
+        return new SpawnTable(new OneHome(1.0, Map.of(Rarity.COMMON, List.of("jackal")), Map.of(Rarity.COMMON, List.of(finds))));
     }
 }

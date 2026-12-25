@@ -198,12 +198,12 @@ public final class Levels {
      * {@code material} its walls are made of, its walls (without ids), its
      * {@code cells} (with their ids; the walls keep their own polygons until the client draws cells, #354), the
      * stairs up (at {@code up}, where a traveller arrives, leading nowhere yet) and down, its mobs (without ids),
-     * and how it was made: the {@code tessellation} and {@code generator}, each {@code {type,
+     * the {@code finds} on its floor (their stashes without ids), and how it was made: the {@code tessellation} and {@code generator}, each {@code {type,
      * params}} (docs/log.md, {@code snapshot}), and the {@code floor}.
      */
     public record Level(int depth, double width, double height, double cellSide, double passage, Material material,
             List<Entity> walls, List<Cell> cells, Position up, Entity upStairs,
-            Entity downStairs, List<Inhabitant> mobs,
+            Entity downStairs, List<Inhabitant> mobs, List<FilledStash> finds,
             Map<String, Object> tessellation, Map<String, Object> generator, Map<String, Object> outline,
             Floor floor) {
 
@@ -211,6 +211,7 @@ public final class Levels {
             walls = List.copyOf(walls);
             cells = List.copyOf(cells);
             mobs = List.copyOf(mobs);
+            finds = List.copyOf(finds);
         }
 
         /** The area, at time 0, with no one to act. */
@@ -237,15 +238,16 @@ public final class Levels {
      * made and its wall material ({@link MaterialDraws#wall}), its width and height, the species of its mobs
      * ({@link Population#draw}), its cell side for the biggest of them ({@link LevelShape}), its outline and openness, a
      * Voronoi level's relaxation rounds, then the layout, the stairs' masses, and each mob made and placed
-     * ({@link Population#settle}), and last its floor. The main dungeon's mobs, at full size.
+     * ({@link Population#settle}), its floor, and last the finds that
+     * lie on it ({@link Finds#scatter}). The main dungeon's mobs and items, at full size.
      */
     public static Level make(int depth, RandomGenerator rng) {
         return make(depth, rng, LevelShape.Ranges.FULL, SpawnTable.of(SpawnTable.DUNGEON));
     }
 
     /**
-     * {@link #make(int, RandomGenerator)} with the size and cell side drawn from {@code ranges} and the mobs from
-     * {@code spawnTable}.
+     * {@link #make(int, RandomGenerator)} with the size and cell side drawn from {@code ranges} and the mobs and
+     * finds from {@code spawnTable}.
      */
     public static Level make(int depth, RandomGenerator rng, LevelShape.Ranges ranges, SpawnTable spawnTable) {
         Chance chance = new Chance(rng);
@@ -264,13 +266,15 @@ public final class Levels {
         Entity up = varied(Stairs.up("stairs up").withPosition(layout.up()), rng);
         Entity down = varied(Stairs.down("stairs down").withPosition(layout.down()), rng);
         List<Inhabitant> mobs = population.settle(layout, PASSER_RADIUS, rng);
+        Floor floor = Floor.values()[chance.index(Floor.values().length)];
+        List<FilledStash> finds = new Finds(spawnTable, depth).scatter(box, layout, rng);
         return new Level(depth, shape.width(), shape.height(), shape.cellSide(), passerRadius, material,
                 layout.walls(material, Materials.get(Materials.BEDROCK)),
-                layout.cells(), layout.up(), up, down, mobs,
+                layout.cells(), layout.up(), up, down, mobs, finds,
                 typed(tessellation.type(), tessellation.params(shape.width(), shape.height(), shape.cellSide())),
                 typed(generator.type(), generator.params(passerRadius + WorldGen.MARGIN)),
                 typed(outline.type(), outline.params()),
-                Floor.values()[chance.index(Floor.values().length)]);
+                floor);
     }
 
     /** {@code entity} with its mass varied around its prototype's. */

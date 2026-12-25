@@ -179,6 +179,7 @@ class BandTest {
             band.goTo(32.0, 4.0);
             band.goTo(28.5, 7.5);
             band.goTo(25.0, 11.0);
+            band.goTo(21.0, 11.0);
             band.act(Yell.specFor());
             band.waitFor(30);
             assertThat(band.asleep()).as("they came, and yelled and struck").isZero();

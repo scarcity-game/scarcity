@@ -5,8 +5,10 @@ import com.pessimisticit.scarcity.world.model.Creature;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Game;
 import com.pessimisticit.scarcity.world.model.GameSeed;
+import com.pessimisticit.scarcity.world.model.Ids;
 import com.pessimisticit.scarcity.world.model.MaterialPatterns;
 import com.pessimisticit.scarcity.world.model.Resource;
+import com.pessimisticit.scarcity.world.model.ResourceKind;
 import com.pessimisticit.scarcity.world.model.rules.SpawnTable;
 import java.util.ArrayList;
 import java.util.List;
@@ -59,7 +61,7 @@ public final class Seeder {
         this(resourceStore, tx, rng, generated, build, LevelShape.Ranges.FULL, SpawnTable.of(SpawnTable.DUNGEON));
     }
 
-    /** As above, with depth 0's size and cell side drawn from {@code ranges} (#395) and its mobs from {@code spawnTable} (#1507). */
+    /** As above, with depth 0's size and cell side drawn from {@code ranges} (#395) and its mobs and finds from {@code spawnTable} (#1507). */
     public Seeder(ResourceStore resourceStore, TransactionTemplate tx, RandomGenerator rng, Generated generated,
             String build, LevelShape.Ranges ranges, SpawnTable spawnTable) {
         this.spawnTable = spawnTable;
@@ -121,7 +123,7 @@ public final class Seeder {
 
     /**
      * The dive game's generated depth 0: game, area, stairs up (where the diver starts) and down,
-     * the diver, the mobs and the walls. Stairs up at depth 0 lead nowhere, so {@code traverse}
+     * the diver, the mobs, the walls and the finds. Stairs up at depth 0 lead nowhere, so {@code traverse}
      * refuses them. The game's seed is drawn first; its material patterns come from it, and their
      * draws go to the debug log only (a game has no log of its own; the seed replays them).
      */
@@ -136,6 +138,8 @@ public final class Seeder {
         Entity diver = DiveGame.diver(level).withId(WorldIds.DIVER);
         List<Inhabitant> mobs = IntStream.range(0, level.mobs().size())
                 .mapToObj(index -> level.mobs().get(index).withId(WorldIds.diveMob(index))).toList();
+        List<FilledStash> finds = level.finds().stream().map(find -> find.withId(ResourceKind.ENTITY.newId(rng)))
+                .toList();
         create(WorldIds.DIVE_GAME, null, game);
         create(WorldIds.DIVE_AREA, WorldIds.DIVE_GAME,
                 new Inhabitant((Creature) diver, List.of()).beginsWith(level.area(), mobs));
@@ -148,9 +152,11 @@ public final class Seeder {
             children.add(level.walls().get(i).withId(WorldIds.diveWall(i)));
         }
         children.addAll(level.cells());
+        finds.forEach(find -> children.add(find.stash()));
         // One version bump of the area for all of them: a bump per child makes depth 0 slow to insert.
         resourceStore.applyChildren(WorldIds.DIVE_AREA, children, List.of(), null);
         mobs.forEach(mob -> mob.storeItems(resourceStore));
+        finds.forEach(find -> find.storeItems(resourceStore));
         generated.made(WorldIds.DIVE_AREA, level);
         LOG.info("seeded dive game {} with {} walls", WorldIds.DIVE_GAME, level.walls().size());
     }

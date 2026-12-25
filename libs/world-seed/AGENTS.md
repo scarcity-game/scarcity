@@ -19,7 +19,8 @@ profile (`ArenaGame`, `DescentGame`, `OrbiterGame`). Contract: `docs/games.md` a
   biggest of them. `CreatureSet` is the one place that sizes cells for creatures.
 - **The order of draws is what a seed makes.** Adding, reordering or reweighting
   the strategies in `Levels` changes the level an existing seed gives. Stored
-  levels don't change.
+  levels don't change. The finds are drawn last, so a change to them leaves the rest
+  of the level as it was.
 - The test area is hand-built and draws nothing, so it stays the same.
 - Create many children with one `applyChildren`, not one `create` each.
 
