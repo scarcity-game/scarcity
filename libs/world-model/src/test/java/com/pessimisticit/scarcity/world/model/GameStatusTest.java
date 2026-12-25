@@ -83,20 +83,20 @@ class GameStatusTest {
     }
 
     @Test
-    void aClosedGameIsArchivedAndKeepsWhyItWasClosed() {
-        Game archived = game().closed(ClosedBecause.WON, NOW.minus(Duration.ofDays(8))).archived(NOW);
+    void aClosedGameIsArchivedAndKeepsWhyAndWhenItWasClosed() {
+        Game archived = game().closed(ClosedBecause.WON, NOW.minus(Duration.ofDays(8))).archived();
         assertThat(archived.status()).isEqualTo(GameStatus.ARCHIVED);
         assertThat(archived.closedBecause()).isEqualTo(ClosedBecause.WON);
-        assertThat(archived.statusAt()).isEqualTo(NOW);
+        assertThat(archived.statusAt()).isEqualTo(NOW.minus(Duration.ofDays(8)));
         assertThat(archived.playable()).isFalse();
     }
 
     @Test
     void onlyAClosedGameIsArchived() {
-        assertThatThrownBy(() -> game().archived(NOW)).isInstanceOf(IllegalStateException.class)
+        assertThatThrownBy(() -> game().archived()).isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("is open, not closed");
-        Game archived = game().closed(ClosedBecause.WON, NOW).archived(NOW);
-        assertThatThrownBy(() -> archived.archived(NOW)).isInstanceOf(IllegalStateException.class);
+        Game archived = game().closed(ClosedBecause.WON, NOW).archived();
+        assertThatThrownBy(() -> archived.archived()).isInstanceOf(IllegalStateException.class);
     }
 
     @Test
@@ -145,7 +145,7 @@ class GameStatusTest {
         assertThat(over.closedBecause()).isEqualTo(ClosedBecause.DIED);
         assertThat(over.playable()).isFalse();
         assertThat(WorldJson.fromJson(WorldJson.toJson(over.withVersion(1)), Game.class).result()).isEqualTo(result);
-        assertThat(over.archived(NOW).result()).isEqualTo(result);
+        assertThat(over.archived().result()).isEqualTo(result);
         assertThatThrownBy(() -> over.died(result, NOW)).isInstanceOf(IllegalStateException.class);
     }
 }

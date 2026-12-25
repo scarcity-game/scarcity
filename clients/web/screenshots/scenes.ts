@@ -500,6 +500,15 @@ async function focusMark(page: Page, id: string, select: boolean): Promise<void>
   await target.focus();
 }
 
+async function scoresShown(page: Page): Promise<void> {
+  await page.getByRole('table').waitFor();
+}
+
+// The last page of them, scrolled to the links to the other pages.
+async function scoresEnd(page: Page): Promise<void> {
+  await page.getByRole('navigation', { name: 'Pages' }).scrollIntoViewIfNeeded();
+}
+
 export const scenes: Scene[] = [
   {
     name: 'preferences-general',
@@ -577,6 +586,17 @@ export const scenes: Scene[] = [
       await page.getByRole('region', { name: 'Result' }).waitFor();
     },
   },
+  {
+    name: 'game-archived',
+    path: `${DESCENT_BASE}9`,
+    title: 'Descent',
+    bare: true,
+    show: async (page) => {
+      await page.getByText(/This game is archived/).waitFor();
+    },
+  },
+  { name: 'scores', path: '/scores', title: 'High scores', bare: true, show: scoresShown },
+  { name: 'scores-end', path: '/scores?page=2', title: 'High scores', bare: true, show: scoresEnd },
   { name: 'new-game-error', path: '/games/new', title: 'New game', bare: true, show: noDens },
   {
     name: 'new-game-dive',

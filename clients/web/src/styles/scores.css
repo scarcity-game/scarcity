@@ -1,0 +1,36 @@
+.scores {
+  border-collapse: collapse;
+}
+
+.scores th,
+.scores td {
+  padding: 0.25rem 0.5rem;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+  text-align: left;
+}
+
+.scores .number {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.scores .level {
+  white-space: nowrap;
+}
+
+/* In a narrow window the date and the time of day take a line each. */
+.scores time {
+  display: inline-block;
+  min-width: 6.5rem;
+}
+
+.scores .own-score {
+  background: color-mix(in srgb, Highlight 25%, transparent);
+  font-weight: bold;
+}
+
+.page-links {
+  display: flex;
+  gap: 1rem;
+  margin-top: 1rem;
+}

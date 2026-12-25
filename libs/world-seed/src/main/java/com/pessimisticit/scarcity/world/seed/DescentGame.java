@@ -38,6 +38,7 @@ public final class DescentGame {
      * @throws IllegalArgumentException if the options' character names a race, class or background there isn't
      */
     public DungeonStart make(Options options, Owner owner, Levels.Level level, RandomGenerator rng, String build) {
+        // The name is how the high scores know a descent (libs/world-db, GameScores).
         Game game = new Game("Descent", GameSeed.draw(rng, build)).withOwner(owner).withId(Ids.newId(ResourceKind.GAME, rng));
         CharacterChoice choice = options.character() == null ? characters.defaultChoice() : options.character();
         String playerId = Ids.newId(ResourceKind.ENTITY, rng);

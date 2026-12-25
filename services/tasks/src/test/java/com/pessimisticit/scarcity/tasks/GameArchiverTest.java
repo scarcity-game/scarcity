@@ -132,7 +132,7 @@ class GameArchiverTest extends TasksDbTest {
         // As a run cut short by its budget leaves it: archived, its areas still there.
         Made made = game(SERVICE);
         closedFor(made, Duration.ofMinutes(1));
-        tx.executeWithoutResult(_ -> store.update(read(made.game()).archived(Instant.now())));
+        tx.executeWithoutResult(_ -> store.update(read(made.game()).archived()));
 
         assertThat(gameArchiver.run()).isEqualTo(new Task.Outcome(2, 0));
         assertGone(made);
