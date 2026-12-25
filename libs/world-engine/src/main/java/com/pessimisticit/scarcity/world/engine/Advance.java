@@ -250,8 +250,7 @@ final class Advance {
         if (state.actionInProgress() != null) {
             return state.dormant() ? Double.POSITIVE_INFINITY : state.actionInProgress().end();
         }
-        boolean waiting = state.behaviour() != null && !blocked.containsKey(id);
-        return waiting ? now : Double.POSITIVE_INFINITY;
+        return state.behaviour() != null && !blocked.containsKey(id) ? now : Double.POSITIVE_INFINITY;
     }
 
     /**
@@ -394,7 +393,7 @@ final class Advance {
         Work.Origin origin = runEffect.origin();
         long seq = ledger.allocate();
         Work.Origin self = new Work.Origin(origin.time(), seq, origin.root(), origin.source());
-        EffectRun ctx = new EffectRun(areaRun, rng, self);
+        EffectRun ctx = new EffectRun(areaRun, rng, self, decider);
         LogTag logTag = runEffect.call().logTag(areaRun, origin.source());
         runEffect.call().run(ctx);
         List<EffectEntry.ActedUpon> actedUpon = actedUpon(ctx, origin.source());
@@ -409,6 +408,7 @@ final class Advance {
         }
         actedUpon.stream().filter(EffectEntry.ActedUpon::interrupted)
                 .forEach(acted -> interrupt(acted.resource(), self, true));
+        ctx.woken().forEach(id -> interrupt(id, self, true));
         ctx.departures().forEach(areaRun::depart);
         ctx.deaths().forEach(areaRun::died);
         pushAll(ctx.followUps());

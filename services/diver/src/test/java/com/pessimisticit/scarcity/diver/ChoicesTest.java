@@ -203,6 +203,29 @@ class ChoicesTest {
 
     private static final String WALL = "entity:00000000-0000-4000-8000-0000000000b";
 
+    /** The box of the test above with a gap in its top at x 1.2 to 2, and a mouse asleep or awake that fills it. */
+    private Entity levelWithAMouseInTheOnlyWay(boolean asleep) {
+        Entity self = level(4.0, 4.0, true);
+        List<String> children = new ArrayList<>(List.of(Fixtures.STAIRS_UP, Fixtures.STAIRS_DOWN, Fixtures.DIVER, MOUSE));
+        double[][] box = {{0.5, 0.5, 2.5, 0.7}, {0.5, 2.3, 1.2, 2.5}, {2.0, 2.3, 2.5, 2.5}, {0.5, 0.5, 0.7, 2.5},
+            {2.3, 0.5, 2.5, 2.5}};
+        for (int i = 0; i < box.length; i++) {
+            stubWorld.entity(WALL + i, 1, wall(box[i][0], box[i][1], box[i][2], box[i][3]));
+            children.add(WALL + i);
+        }
+        String action = asleep ? ",\"actionInProgress\":{\"type\":\"sleep\",\"params\":{},\"start\":0.0,\"end\":1.0e12,"
+                + "\"timing\":\"none\"}}" : "}";
+        stubWorld.entity(MOUSE, 1, mouse(1.6, 2.4).replaceFirst("}$", action));
+        stubWorld.children(StubWorld.AREA, children);
+        return self;
+    }
+
+    @Test
+    void aMobInTheOnlyWayIsWaitedForUnlessItSleepsAndHasToBeWoken() {
+        assertThat(open(levelWithAMouseInTheOnlyWay(false))).containsExactly("wait");
+        assertThat(open(levelWithAMouseInTheOnlyWay(true))).containsExactly("step");
+    }
+
     @Test
     void touchingAMouseBehindItItStillSteps() {
         double axisOffset = 0.4 / Math.sqrt(2);

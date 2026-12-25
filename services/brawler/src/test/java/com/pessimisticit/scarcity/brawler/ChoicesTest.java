@@ -6,25 +6,35 @@ import static org.assertj.core.data.Offset.offset;
 import com.pessimisticit.scarcity.combat.Strike;
 import com.pessimisticit.scarcity.controller.Choice;
 import com.pessimisticit.scarcity.controller.TurnFrame;
+import com.pessimisticit.scarcity.hunting.Alarm;
 import com.pessimisticit.scarcity.hunting.Paths;
 import com.pessimisticit.scarcity.hunting.Quarry;
 import com.pessimisticit.scarcity.hunting.Roaming;
 import com.pessimisticit.scarcity.hunting.Trail;
 import com.pessimisticit.scarcity.world.model.Area;
+import com.pessimisticit.scarcity.world.model.Compass;
 import com.pessimisticit.scarcity.world.model.Controller;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Faction;
 import com.pessimisticit.scarcity.world.model.Factions;
+import com.pessimisticit.scarcity.world.model.Heard;
 import com.pessimisticit.scarcity.world.model.LastSeen;
 import com.pessimisticit.scarcity.world.model.Materials;
 import com.pessimisticit.scarcity.world.model.Memory;
+import com.pessimisticit.scarcity.world.model.Mind;
 import com.pessimisticit.scarcity.world.model.Player;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Prototypes;
+import com.pessimisticit.scarcity.world.model.Shape;
 import com.pessimisticit.scarcity.world.model.Stairs;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
+import com.pessimisticit.scarcity.world.model.rules.FakeContext;
+import com.pessimisticit.scarcity.world.model.rules.Noise;
+import com.pessimisticit.scarcity.world.model.rules.ScriptedRandom;
+import com.pessimisticit.scarcity.world.model.rules.Sight;
 import com.pessimisticit.scarcity.world.model.rules.Step;
 import com.pessimisticit.scarcity.world.model.rules.Traverse;
+import com.pessimisticit.scarcity.world.model.rules.Yell;
 import io.micrometer.observation.ObservationRegistry;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -33,7 +43,7 @@ import java.util.random.RandomGeneratorFactory;
 import org.junit.jupiter.api.Test;
 
 /**
- * Exactly one choice is feasible on every turn: strike the quarry in reach, step toward it out of
+ * Exactly one choice is feasible on every turn: yell at a new foe, strike the quarry in reach, step toward it out of
  * reach, wait with nobody to fight. Whom it fights is the game's faction relations and its foes.
  */
 class ChoicesTest {
@@ -52,14 +62,18 @@ class ChoicesTest {
     private final Paths paths = new Paths(ObservationRegistry.NOOP, "brawler");
     private final Quarry quarry = new Quarry(paths);
     private final BrawlerProperties properties = new BrawlerProperties(new BrawlerProperties.StepSettings(1.0),
-            new BrawlerProperties.SearchSettings(60.0),
+            new BrawlerProperties.SearchSettings(60.0, 20.0), new BrawlerProperties.AlarmSettings(60.0),
+            new BrawlerProperties.SleepSettings(30.0),
             new BrawlerProperties.WaitSettings(1.0));
     // Seeded so a blocked roam (all TRIES) cannot flake the tests (#600).
     private final Roaming roaming =
-            new Roaming(1.0, 60.0, RandomGeneratorFactory.of("L64X128MixRandom").create(600L), paths);
+            new Roaming(1.0, 60.0, 20.0, RandomGeneratorFactory.of("L64X128MixRandom").create(600L), paths);
     private final Trail trail = new Trail(quarry, paths, 1.0);
-    private final List<Choice> choices = List.of(new StrikeChoice(quarry), new TraverseChoice(trail),
-            new StepChoice(quarry, trail, roaming, properties), new WaitChoice(quarry, trail, roaming, properties));
+    private final Alarm alarm = new Alarm(quarry, 60.0, true);
+    private final List<Choice> choices = List.of(new YellChoice(alarm), new CalmChoice(new StrikeChoice(quarry), alarm),
+            new CalmChoice(new TraverseChoice(trail), alarm),
+            new CalmChoice(new StepChoice(quarry, trail, roaming, properties), alarm),
+            new CalmChoice(new WaitChoice(quarry, trail, roaming, properties), alarm));
 
     /** A goblin of the prototype at {@code (x, y)}: radius 0.25, reach its radius. */
     static Entity goblin(String id, double x, double y) {
@@ -72,7 +86,7 @@ class ChoicesTest {
                 .withActions(List.of("strike", "step", "wait")).withController(BRAWLER).withId(id).withVersion(1);
     }
 
-    private static Entity hero(double x, double y) {
+    static Entity hero(double x, double y) {
         return new Player("goblin", "hero").withPosition(new Position(x, y)).withMass(70_000.0).withRadius(0.3)
                 .withDamageable(true).withHp(10.0).withId(HERO).withVersion(1);
     }
@@ -262,9 +276,88 @@ class ChoicesTest {
     void aFoeSeenTooLongAgoIsNotLookedFor() {
         // It roams as if it remembered nobody: the same seed, the same draws.
         Position old = stepTo(only(remembering(new Position(0.0, 5.0), 39.0)));
-        Roaming fresh = new Roaming(1.0, 60.0, RandomGeneratorFactory.of("L64X128MixRandom").create(600L), paths);
+        Roaming fresh = new Roaming(1.0, 60.0, 20.0, RandomGeneratorFactory.of("L64X128MixRandom").create(600L), paths);
         Choice.Plan roam = fresh.plan(situation(goblin(SELF, 0.0, 0.0), ARENA));
         assertThat(old).isEqualTo(stepTo(roam));
+    }
+
+    /** {@code self}'s turn at {@code time}, with {@code memory}, under the standard relations. */
+    static Choice.Situation turn(Entity self, double time, Memory memory, Entity... others) {
+        return new Choice.Situation(new TurnFrame(AREA, SELF, 1, time), self,
+                situation(self, Factions.standard(), others).areaView(), Factions.standard(), memory);
+    }
+
+    /** What a goblin at the origin remembers after somebody struck a blow at {@code place}, at 10. */
+    private static Memory afterABlowAt(Position place) {
+        Entity hero = hero(place.x(), place.y());
+        FakeContext ctx = new FakeContext(new Area(AREA, 10.0), Map.of(SELF, goblin(SELF, 0.0, 0.0), HERO, hero),
+                new ScriptedRandom());
+        Noise.INSTANCE.run(new Noise.Params(Noise.Kind.FIGHT, 50.0, place, null, HERO), ctx);
+        return ctx.heard.containsKey(SELF) ? Memory.NONE.hearing(ctx.heard.get(SELF)) : Memory.NONE;
+    }
+
+    @Test
+    void oneOutOfSightOfAFightComesToLook() {
+        Entity wall = Materials.get("granite").wall(List.of(new Position(2.0, -9.0), new Position(2.2, -9.0),
+                new Position(2.2, 2.0), new Position(2.0, 2.0))).withId(KIN).withVersion(1);
+        Entity fighter = hero(5.0, 0.0);
+        Entity self = goblin(SELF, 0.0, 0.0);
+        Memory memory = afterABlowAt(fighter.position());
+        for (double time = 10.0; time < 30.0; time += 1.0) {
+            Sight sight = new Sight(self, 8.0, List.of((Shape.Polygon) wall.shape()));
+            if (sight.perceives(fighter)) {
+                assertThat(time).as("not from where it was").isGreaterThan(10.0);
+                return;
+            }
+            memory = sight.remembered(memory, List.of(), time);
+            self = self.withPosition(stepTo(only(turn(self, time, memory, wall))));
+        }
+        throw new AssertionError("it never saw the fight");
+    }
+
+    @Test
+    void oneOutOfEarshotOfAFightRoamsOn() {
+        Memory memory = afterABlowAt(new Position(12.0, 0.0));
+        assertThat(memory).isEqualTo(Memory.NONE);
+        Roaming fresh = new Roaming(1.0, 60.0, 20.0, RandomGeneratorFactory.of("L64X128MixRandom").create(600L), paths);
+        Choice.Situation turn = turn(goblin(SELF, 0.0, 0.0), 10.0, memory);
+        assertThat(stepTo(only(turn))).isEqualTo(stepTo(fresh.plan(turn)));
+    }
+
+    static Entity voiced() {
+        return goblin(SELF, 0.0, 0.0).withActions(List.of("strike", "step", "wait", "yell"));
+    }
+
+    @Test
+    void itYellsOncePerEncounterAndThenFights() {
+        Entity beside = hero(0.6, 0.0);
+        Choice.Plan first = only(turn(voiced(), 5.0, Memory.NONE, beside));
+        assertThat(first.actionSpec()).isEqualTo(Yell.specFor());
+        Choice.Plan second = only(turn(voiced(), 5.1, Memory.NONE.withMind(first.mind()), beside));
+        assertThat(second.actionSpec()).isEqualTo(Strike.specFor(HERO));
+        assertThat(second.mind()).isEqualTo(new Mind(Mind.Mode.HUNT, 5.0, null, null).alarmedAt(5.1));
+
+        // Chasing one, and with no way to one, it keeps in mind that it saw somebody.
+        Memory memory = Memory.NONE.withMind(second.mind());
+        assertThat(only(turn(voiced(), 6.0, memory, hero(4.0, 0.0))).mind().alarmed()).isEqualTo(6.0);
+        assertThat(only(turn(voiced().withSpeed(null), 6.0, memory, hero(4.0, 0.0))).mind().alarmed()).isEqualTo(6.0);
+        // Nobody in sight: it stays as it was, and so does its quiet.
+        assertThat(only(turn(voiced(), 30.0, memory)).mind()).isEqualTo(second.mind());
+        assertThat(only(turn(voiced(), 65.0, memory, beside)).actionSpec().type()).isEqualTo("strike");
+        assertThat(only(turn(voiced(), 65.2, memory, beside)).actionSpec().type()).isEqualTo("yell");
+    }
+
+    @Test
+    void itDoesNotYellBecauseItHeardAYell() {
+        Memory memory = Memory.NONE.hearing(new Heard(Noise.Kind.YELL, 40.0, Compass.NORTH, 9.0));
+        Position to = stepTo(only(turn(voiced(), 10.0, memory)));
+        assertThat(to.y()).as("it goes and looks").isCloseTo(1.0, offset(1e-9));
+    }
+
+    @Test
+    void oneWithNoVoiceFightsAtOnce() {
+        assertThat(only(turn(goblin(SELF, 0.0, 0.0), 5.0, Memory.NONE, hero(0.6, 0.0))).actionSpec())
+                .isEqualTo(Strike.specFor(HERO));
     }
 
     @Test

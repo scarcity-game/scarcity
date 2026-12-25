@@ -37,8 +37,9 @@ controller:
   # Seed of the draws. Blank: a random seed, logged at startup. Replicas should not share one.
   seed: ${MICROBE_SEED:}
   # How likely each choice is, among the creature's `actions`; 0 = never. With somebody to strike in reach only
-  # strike is feasible.
+  # strike is feasible, and only sleep when nothing has stirred it for long.
   weights:
+    sleep: 1.0
     strike: 1.0
     step: 3.0
     wait: 1.0
@@ -49,5 +50,8 @@ microbe:
   step:
     distance: 1.0
     drift-sd: 0.4
+  # sleep: once awake for this many game seconds in which it saw no foe and heard nothing.
+  sleep:
+    quiet: 30.0
   wait:
     duration: 1.0

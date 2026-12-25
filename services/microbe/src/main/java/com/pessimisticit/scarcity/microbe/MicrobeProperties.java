@@ -16,6 +16,7 @@ import org.springframework.validation.annotation.Validated;
 @ConfigurationProperties("microbe")
 public record MicrobeProperties(
         @NotNull @Valid @Name("step") StepSettings stepSettings,
+        @NotNull @Valid @Name("sleep") SleepSettings sleepSettings,
         @NotNull @Valid @Name("wait") WaitSettings waitSettings) {
 
     /**
@@ -23,6 +24,10 @@ public record MicrobeProperties(
      * headings a creature that drifts takes around the straight line to its prey.
      */
     public record StepSettings(@Positive double distance, @PositiveOrZero double driftSd) {
+    }
+
+    /** It falls asleep after {@code quiet} game seconds in which nothing stirred it. */
+    public record SleepSettings(@PositiveOrZero double quiet) {
     }
 
     /** {@code wait}'s duration (game time). */

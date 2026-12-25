@@ -17,6 +17,7 @@ import com.pessimisticit.scarcity.controller.ClearStep;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.LastSeen;
 import com.pessimisticit.scarcity.world.model.Memory;
+import com.pessimisticit.scarcity.world.model.Mind;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Stairs;
 import com.pessimisticit.scarcity.world.model.rules.Actor;
@@ -42,13 +43,16 @@ class CrowdTest {
     /** The gap between a wolf and what it stands beside. */
     private static final double BESIDE = 0.05;
 
+    /** It has seen a foe just now, so it doesn't yell. */
+    private static final Memory ALARMED = Memory.NONE.withMind(new Mind(Mind.Mode.HUNT, 0.0, null, null).alarmedAt(0.5));
+
     /** What makes a wolf step. Each takes where the crowd is and gives the wolf's turn. */
     enum Reason {
-        CHASE(at -> new Scene(1.0, Memory.NONE, hero(at))),
-        SEARCH(at -> new Scene(1.0, new Memory(List.of(new LastSeen(Den.HERO, at, 0.5)), null))),
-        ROAM(at -> new Scene(1.0, Memory.NONE)),
-        FLIGHT(at -> new Scene(0.05, Memory.NONE, hero(at))),
-        STAIRS(at -> new Scene(1.0, Memory.NONE, Stairs.down("stairs").withTo(MATE, "area:00000000-0000-4000-8000-000000000009")
+        CHASE(at -> new Scene(1.0, ALARMED, hero(at))),
+        SEARCH(at -> new Scene(1.0, new Memory(List.of(new LastSeen(Den.HERO, at, 0.5)), ALARMED.mind()))),
+        ROAM(at -> new Scene(1.0, ALARMED)),
+        FLIGHT(at -> new Scene(0.05, ALARMED, hero(at))),
+        STAIRS(at -> new Scene(1.0, ALARMED, Stairs.down("stairs").withTo(MATE, "area:00000000-0000-4000-8000-000000000009")
                 .withTaken(new Stairs.Taken(Den.HERO, "player", 0.5)).withPosition(at)
                 .withId("entity:00000000-0000-4000-8000-0000000000e4").withVersion(1)));
 
@@ -100,7 +104,7 @@ class CrowdTest {
         Entity wolf = beast("wolf", SELF, new Position(2.0, 5.0 - 0.3 - 3 * WOLF - BESIDE), 0.9);
         List<Entity> crowd = ring(at, -Math.PI / 2);
         crowd.add(hero(at));
-        Plan shutOut = hunter(1).plan(turn(wolf, 1.0, Memory.NONE, crowd.toArray(Entity[]::new)));
+        Plan shutOut = hunter(1).plan(turn(wolf, 1.0, ALARMED, crowd.toArray(Entity[]::new)));
         assertThat(shutOut.actionSpec().type()).isEqualTo("wait");
 
         // The one before it goes away.

@@ -9,6 +9,7 @@ import com.pessimisticit.scarcity.world.model.Draw;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Equipment;
 import com.pessimisticit.scarcity.world.model.Faction;
+import com.pessimisticit.scarcity.world.model.Heard;
 import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.Stash;
 import com.pessimisticit.scarcity.world.model.WorldJson;
@@ -42,6 +43,7 @@ final class EffectRun implements EffectContext {
     private final AreaRun areaRun;
     private final RandomGenerator rng;
     private final Work.Origin self;
+    private final Decider decider;
     private final List<LogChange> changes;
     private final List<LoggedDraw> draws;
     private final List<Cancelled> cancelled;
@@ -50,10 +52,14 @@ final class EffectRun implements EffectContext {
     private final List<Death> deaths;
     private final Set<String> actedUpon;
     private final Set<String> created;
+    private final Set<String> woken;
     private ObjectNode result;
 
-    /** @param self this effect's time, its own seq (the cause of what it sets off) and its root */
-    EffectRun(AreaRun areaRun, RandomGenerator rng, Work.Origin self) {
+    /**
+     * @param self this effect's time, its own seq (the cause of what it sets off) and its root
+     * @param decider told at once what mobs hear
+     */
+    EffectRun(AreaRun areaRun, RandomGenerator rng, Work.Origin self, Decider decider) {
         this.changes = new ArrayList<>();
         this.draws = new ArrayList<>();
         this.cancelled = new ArrayList<>();
@@ -62,9 +68,11 @@ final class EffectRun implements EffectContext {
         this.deaths = new ArrayList<>();
         this.actedUpon = new LinkedHashSet<>();
         this.created = new HashSet<>();
+        this.woken = new LinkedHashSet<>();
         this.areaRun = areaRun;
         this.rng = rng;
         this.self = self;
+        this.decider = decider;
     }
 
     @Override
@@ -270,6 +278,14 @@ final class EffectRun implements EffectContext {
     }
 
     @Override
+    public void heard(String id, Heard heard) {
+        decider.heard(id, heard);
+        if (areaRun.peek(id).dormant()) {
+            woken.add(id);
+        }
+    }
+
+    @Override
     public void trigger(EffectCall<?> call) {
         followUps.add(new Work.RunEffect(call, self));
     }
@@ -304,6 +320,11 @@ final class EffectRun implements EffectContext {
     /** The existing resources this effect changed, in order: the ones to interrupt (the engine leaves out its source). */
     List<String> actedUpon() {
         return actedUpon.stream().filter(id -> !created.contains(id)).toList();
+    }
+
+    /** The dormant mobs that heard something: the ones to wake. */
+    Set<String> woken() {
+        return woken;
     }
 
     List<Departure> departures() {

@@ -5,11 +5,15 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.pessimisticit.scarcity.world.TestSupport;
 import com.pessimisticit.scarcity.world.WorldTest;
 import com.pessimisticit.scarcity.world.db.AreaRepository;
+import com.pessimisticit.scarcity.world.model.Compass;
 import com.pessimisticit.scarcity.world.model.Entity;
+import com.pessimisticit.scarcity.world.model.Heard;
 import com.pessimisticit.scarcity.world.model.LastSeen;
 import com.pessimisticit.scarcity.world.model.Memory;
 import com.pessimisticit.scarcity.world.model.Position;
+import com.pessimisticit.scarcity.world.model.Prototypes;
 import com.pessimisticit.scarcity.world.model.WorldJson;
+import com.pessimisticit.scarcity.world.model.rules.Noise;
 import com.pessimisticit.scarcity.world.play.AreaAdvance;
 import com.pessimisticit.scarcity.world.seed.WorldIds;
 import com.sun.net.httpserver.HttpExchange;
@@ -147,6 +151,62 @@ class TurnDispatchTest extends WorldTest {
         String saved = jdbc.queryForObject("SELECT memory::text FROM mob_memory WHERE entity = ?", String.class,
                 WorldIds.ORBITER);
         assertThat(WorldJson.fromJson(saved, Memory.class).lastSeen()).containsExactly(far);
+    }
+
+    @Test
+    void whatAMobHeardIsInItsNextTurnOfTheAdvanceAndSavedAndNotShown() throws Exception {
+        String south = goblin("entity:00000000-0000-4000-8000-0000000000e1", new Position(8.0, 2.0));
+        String west = goblin("entity:00000000-0000-4000-8000-0000000000e2", new Position(6.0, 4.0));
+        // The test before may have left the service failing; no advance asks it again until the timeout is over.
+        Thread.sleep(TIMEOUT.toMillis());
+        // The dispatched turn is the orbiter's, an npc's: it steps away, heard by both. The advance asks for one, not the other.
+        String step = "{\"actionSpec\":{\"type\":\"step\",\"params\":{\"to\":{\"x\":8.0,\"y\":6.0}}}}";
+        answers(List.of(new Answer(200, step), new Answer(200, WAIT)));
+        offerTheOrbitersTurn();
+
+        await(() -> intents() == 2);
+        Heard toTheNorth = new Heard(Noise.Kind.STEP, 2.5, Compass.NORTH, 0.0);
+        JsonNode asked = ASKED.stream().filter(request -> request.path("entity").asText().equals(south)).findFirst()
+                .orElseThrow();
+        assertThat(WorldJson.fromJson(asked.path("memory").toString(), Memory.class).heard()).containsExactly(toTheNorth);
+        assertThat(saved(south).heard()).containsExactly(toTheNorth);
+        assertThat(saved(west).heard()).as("though its turn was never answered")
+                .containsExactly(new Heard(Noise.Kind.STEP, 2.5, Compass.EAST, 0.0));
+        assertThat(WorldJson.toJson(resource(south))).as("a client can't read it").doesNotContain("heard");
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM area_log WHERE body::text LIKE '%\"heard\"%' OR body::text LIKE "
+                + "'%\"hear\"%'", Integer.class)).as("nor in the log").isZero();
+    }
+
+    @Test
+    void aSleepingMobIsNotAskedUntilANoiseWakesItAndThenKnowsWhatWokeIt() throws Exception {
+        String mob = goblin("entity:00000000-0000-4000-8000-0000000000e1", new Position(8.0, 2.0));
+        // The test before may have left the service failing; no advance asks it again until the timeout is over.
+        Thread.sleep(TIMEOUT.toMillis());
+        String sleep = "{\"actionSpec\":{\"type\":\"sleep\",\"params\":{}}}";
+        String step = "{\"actionSpec\":{\"type\":\"step\",\"params\":{\"to\":{\"x\":8.0,\"y\":6.0}}}}";
+        // The orbiter waits, the goblin sleeps, the orbiter waits twice more, then steps away; the goblin is asked again.
+        answers(List.of(new Answer(200, WAIT), new Answer(200, sleep), new Answer(200, WAIT), new Answer(200, WAIT),
+                new Answer(200, step), new Answer(200, WAIT)));
+        offerTheOrbitersTurn();
+
+        await(() -> intents() == 6);
+        List<JsonNode> asked = ASKED.stream().filter(request -> request.path("entity").asText().equals(mob)).toList();
+        assertThat(asked).extracting(request -> request.path("since").asDouble()).startsWith(0.0, 3.0);
+        assertThat(WorldJson.fromJson(asked.get(1).path("memory").toString(), Memory.class).heard())
+                .containsExactly(new Heard(Noise.Kind.STEP, 2.5, Compass.NORTH, 3.0));
+    }
+
+    /** Adds a goblin that {@code orbital} plays, idle; returns its id. */
+    private String goblin(String id, Position at) {
+        Entity goblin = Prototypes.get("goblin").withPosition(at).withController(entity(WorldIds.ORBITER).controller())
+                .withId(id);
+        tx.executeWithoutResult(_ -> store.create(goblin, WorldIds.AREA));
+        return id;
+    }
+
+    private Memory saved(String mob) {
+        return WorldJson.fromJson(jdbc.queryForObject("SELECT memory::text FROM mob_memory WHERE entity = ?", String.class,
+                mob), Memory.class);
     }
 
     @Test
