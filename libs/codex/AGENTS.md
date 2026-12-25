@@ -22,4 +22,6 @@ The game's content. Depends on `libs/world-model` only, and is pure like it
 - `MobsTest` and `ItemPrototypesTest` check the golden dumps `mobs.jsonl` and
   `items.jsonl` in `src/test/resources/golden`, which `content/sprites` reads. Rewrite
   them with `-Dgolden.update=true` when a mob or an item changes.
+- A category class says whether its mobs have a voice (`voiced`), which gives them
+  `yell`. A species may override it.
 - A pure move changes no value and no draw order.

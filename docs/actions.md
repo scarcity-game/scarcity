@@ -293,6 +293,7 @@ An action or effect that makes a noise says how loud it is, by triggering the
   lands: bludgeoning over slashing over piercing, a blow of mixed types as its
   loudest. A miss makes half the noise of a hit, a thrown thing less the lighter
   it is.
+- **A `yell`** makes the loudest.
 - **Loudness falls with the square of the distance:** a noise reaches a listener
   as `loudness / d²`, with `d` at least 1 m. One made along a leg walked is heard
   from the leg's nearest point. Walls don't muffle it.
