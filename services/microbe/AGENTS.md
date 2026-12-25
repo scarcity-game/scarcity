@@ -9,7 +9,10 @@ their meaning: `src/main/resources/application.yml`.
 
 - Each species says who plays it (`Species.intelligence()`, `libs/codex`). Never
   list species here.
-- It keeps no state between turns and calls nobody, so any replica answers any turn.
+- It calls nobody and keeps nothing between turns but since when a creature is awake,
+  in the mind it answers with (`docs/actions.md`, "Memory"), so any replica answers any
+  turn.
+- A creature that nothing has stirred for long sleeps; no other choice is feasible then.
 - Something hostile in reach, with no wall between, is always struck: `step` and
   `wait` are then infeasible.
 - A species that drifts (`Species.drifts()`) steps roughly toward prey it senses, in
