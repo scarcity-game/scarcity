@@ -1,13 +1,11 @@
 package com.pessimisticit.scarcity.world.engine;
 
 import com.pessimisticit.scarcity.world.model.WorldJson;
-import com.pessimisticit.scarcity.world.model.rules.Applied;
 import com.pessimisticit.scarcity.world.model.rules.LogTag;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
-import java.util.function.Function;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.JsonNodeFactory;
@@ -52,6 +50,10 @@ public abstract class LogEntry {
     record Head(long seq, double time, Long cause, long root) {
     }
 
+    /** What an entry is made under: its tag and its place in the log. */
+    record Heading(LogTag logTag, Head head) {
+    }
+
     private final Head head;
     private final LogTag logTag;
 
@@ -87,6 +89,10 @@ public abstract class LogEntry {
         return head;
     }
 
+    final Heading heading() {
+        return new Heading(logTag, head);
+    }
+
     /** The resource the entry is about, or null. */
     public String resource() {
         return null;
@@ -116,10 +122,13 @@ public abstract class LogEntry {
         return List.of();
     }
 
-    /** This entry with every change that has no version yet given {@code version.apply(id)}. */
-    LogEntry withVersions(Function<String, Long> version) {
-        return this;
+    /** Whom an {@code effect} acted upon that had an action in progress; no other entry has any. */
+    public List<EffectEntry.ActedUpon> actedUpon() {
+        return List.of();
     }
+
+    /** This entry with every change that has no version yet given the one the advance writes. */
+    abstract LogEntry withVersions(WrittenVersions writtenVersions);
 
     /** Everything but the columns, in the shape of docs/log.md. */
     public final ObjectNode bodyJson() {
@@ -129,17 +138,20 @@ public abstract class LogEntry {
         node.put("level", logTag.level());
         writeBody(node);
         ArrayNode drawsNode = node.putArray("draws");
-        draws().forEach(d -> drawsNode.add(d.toJson()));
+        draws().forEach(draw -> drawsNode.add(draw.toJson()));
         ArrayNode changesNode = node.putArray("changes");
-        changes().forEach(c -> changesNode.add(c.toJson()));
-        writeAfterChanges(node);
+        changes().forEach(change -> changesNode.add(change.toJson()));
+        if (!actedUpon().isEmpty()) {
+            ArrayNode actedNode = node.putArray("actedUpon");
+            actedUpon().forEach(acted -> actedNode.add(WorldJson.toObject(acted)));
+        }
         return node;
     }
 
     /** Two entries are equal when they are of one kind, sit at one place in the log and have the same body: a replay writes equal entries. */
     @Override
-    public final boolean equals(Object o) {
-        return o instanceof LogEntry other && getClass() == other.getClass() && head.equals(other.head)
+    public final boolean equals(Object object) {
+        return object instanceof LogEntry other && getClass() == other.getClass() && head.equals(other.head)
                 && Objects.equals(resource(), other.resource()) && bodyJson().equals(other.bodyJson());
     }
 
@@ -155,10 +167,6 @@ public abstract class LogEntry {
 
     /** This kind's own keys, which come before {@code draws} and {@code changes}. */
     abstract void writeBody(ObjectNode node);
-
-    /** This kind's keys that come after {@code changes}; none by default. */
-    void writeAfterChanges(ObjectNode node) {
-    }
 
     static void putRecord(ObjectNode node, String key, Object value) {
         if (value != null) {
@@ -176,15 +184,4 @@ public abstract class LogEntry {
         return value == null ? null : value.deepCopy();
     }
 
-    /** {@code changes} with every change that has no version yet given {@code version.apply(id)}. */
-    static List<LogChange> resolve(List<LogChange> changes, Function<String, Long> version) {
-        return changes.stream()
-                .map(c -> c.version() == null && c.op() != LogChange.Op.DESTROYED ? c.withVersion(version.apply(c.id())) : c)
-                .toList();
-    }
-
-    /** An {@link Applied}'s result as an entry carries it, or null when it has none. */
-    static ObjectNode json(Applied applied) {
-        return applied.result() == null ? null : WorldJson.toObject(applied.result());
-    }
 }

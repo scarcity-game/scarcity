@@ -89,8 +89,8 @@ class StrikeTest {
     }
 
     private static AdvanceResult strike(Entity striker, Entity target, ScriptedRandom rng) {
-        return Engine.advance(AreaSnapshot.of(area(), List.of(striker, target, onlooker())),
-                Intent.of(STRIKER, Strike.specFor(TARGET), BRAWLER), rng, 1, CATALOGUE);
+        return new Engine(CATALOGUE).advance(AreaSnapshot.of(area(), List.of(striker, target, onlooker())), Intent.of(STRIKER,
+                Strike.specFor(TARGET), BRAWLER), rng, 1);
     }
 
     private static Optional<EffectEntry> effect(AdvanceResult result, String type) {
@@ -107,8 +107,8 @@ class StrikeTest {
     @Test
     void aHurtCreatureRegainsHpOverItsOwnActionWithNoEntryForIt() {
         Creature hurt = ((Creature) striker().withMaxHp(20.0).withHp(20.0)).struck(5.0, 0.0);
-        AdvanceResult result = Engine.advance(AreaSnapshot.of(area(), List.of(hurt, onlooker())),
-                Intent.of(STRIKER, Room.waitFor(60.0), BRAWLER), new ScriptedRandom(), 1, CATALOGUE);
+        AdvanceResult result = new Engine(CATALOGUE).advance(AreaSnapshot.of(area(), List.of(hurt, onlooker())),
+                Intent.of(STRIKER, Room.waitFor(60.0), BRAWLER), new ScriptedRandom(), 1);
         Creature after = (Creature) result.writes().stream().filter(write -> write.id().equals(STRIKER)).findFirst()
                 .orElseThrow().resource();
         assertThat(result.area().time()).isEqualTo(60.0);
@@ -134,8 +134,8 @@ class StrikeTest {
 
     /** The polygon's wall, with the target 0.8 along the x axis from the striker: just within reach. */
     private static AdvanceResult strikeAcross(Entity between, ScriptedRandom rng) {
-        return Engine.advance(AreaSnapshot.of(area(), List.of(striker(), target(0.8, 10.0), onlooker(), between)),
-                Intent.of(STRIKER, Strike.specFor(TARGET), BRAWLER), rng, 1, CATALOGUE);
+        return new Engine(CATALOGUE).advance(AreaSnapshot.of(area(), List.of(striker(), target(0.8, 10.0), onlooker(),
+                between)), Intent.of(STRIKER, Strike.specFor(TARGET), BRAWLER), rng, 1);
     }
 
     private static Entity wall(double minY, double maxY) {
@@ -165,8 +165,8 @@ class StrikeTest {
     @Test
     void aStrikeAtNothingOrItselfDoesNotStart() {
         assertThatThrownBy(() -> {
-            Engine.advance(AreaSnapshot.of(area(), List.of(striker(), onlooker())), Intent.of(STRIKER, Strike.specFor(STRIKER), BRAWLER),
-                    new ScriptedRandom(), 1, CATALOGUE);
+            new Engine(CATALOGUE).advance(AreaSnapshot.of(area(), List.of(striker(), onlooker())), Intent.of(STRIKER,
+                    Strike.specFor(STRIKER), BRAWLER), new ScriptedRandom(), 1);
         }).isInstanceOf(IntentRejected.class).hasMessageContaining("itself");
         assertThatThrownBy(() -> strike(striker(), target(0.5, 10.0).withId(
                 "entity:00000000-0000-4000-8000-000000000009"), new ScriptedRandom()))
@@ -342,9 +342,9 @@ class StrikeTest {
     void aTargetWearingBodyArmourAndHoldingAShieldDiscoversThoseToo() {
         SortedMap<String, List<Item>> held = new TreeMap<>();
         held.put(TARGET, List.of(item("leather-armour", 1), item("buckler", 2)));
-        AdvanceResult result = Engine.advance(new AreaSnapshot(area(), List.of(striker(), target(0.5, 10.0), onlooker()),
-                held, Map.of()), Intent.of(STRIKER, Strike.specFor(TARGET), BRAWLER),
-                new ScriptedRandom().normal(-3.0), 1, CATALOGUE);
+        AdvanceResult result = new Engine(CATALOGUE).advance(new AreaSnapshot(area(), List.of(striker(), target(0.5, 10.0),
+                onlooker()),
+                held, Map.of()), Intent.of(STRIKER, Strike.specFor(TARGET), BRAWLER), new ScriptedRandom().normal(-3.0), 1);
         assertThat(discovered(result)).containsExactly("0000002:unarmed", "0000003:dodging",
                 "0000003:armour", "0000003:shields");
     }
@@ -353,9 +353,9 @@ class StrikeTest {
     void aBodyPieceWithoutAShieldDiscoversNeitherShieldsNorTheShieldOnlyArmour() {
         SortedMap<String, List<Item>> held = new TreeMap<>();
         held.put(TARGET, List.of(item("buckler", 1)));
-        AdvanceResult result = Engine.advance(new AreaSnapshot(area(), List.of(striker(), target(0.5, 10.0), onlooker()),
-                held, Map.of()), Intent.of(STRIKER, Strike.specFor(TARGET), BRAWLER),
-                new ScriptedRandom().normal(-3.0), 1, CATALOGUE);
+        AdvanceResult result = new Engine(CATALOGUE).advance(new AreaSnapshot(area(), List.of(striker(), target(0.5, 10.0),
+                onlooker()),
+                held, Map.of()), Intent.of(STRIKER, Strike.specFor(TARGET), BRAWLER), new ScriptedRandom().normal(-3.0), 1);
         assertThat(discovered(result)).containsExactly("0000002:unarmed", "0000003:dodging",
                 "0000003:shields");
     }
@@ -406,9 +406,9 @@ class StrikeTest {
         SortedMap<String, List<Item>> held = new TreeMap<>();
         held.put(TARGET, List.of(buckler, armour));
         Entity trained = target(0.5, 10.0).withSkills(Map.of("shields", 10.0, "armour", 10.0));
-        AdvanceResult result = Engine.advance(new AreaSnapshot(area(), List.of(striker(), trained, onlooker()), held,
-                Map.of()), Intent.of(STRIKER, Strike.specFor(TARGET), BRAWLER),
-                new ScriptedRandom().normal(-3.0), 1, CATALOGUE);
+        AdvanceResult result = new Engine(CATALOGUE).advance(new AreaSnapshot(area(), List.of(striker(), trained, onlooker()),
+                held,
+                Map.of()), Intent.of(STRIKER, Strike.specFor(TARGET), BRAWLER), new ScriptedRandom().normal(-3.0), 1);
         var evasion = effect(result, "melee-attack").orElseThrow().result().get("evasion");
         assertThat(evasion.get("shield").asDouble())
                 .isEqualTo(1 + ((Equippable) buckler).evasion() * factor(10.0), within(1e-12));

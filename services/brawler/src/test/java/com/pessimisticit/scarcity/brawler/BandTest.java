@@ -125,8 +125,8 @@ class BandTest {
 
         /** The hero does {@code actionSpec}, and the area runs to its next turn. */
         void act(ActionSpec actionSpec) {
-            AdvanceResult result = Engine.advance(AreaSnapshot.of(area, List.copyOf(entities.values())),
-                    Intent.of(HERO, actionSpec, USER), rng, nextSeq, Combat.standard(), this);
+            AdvanceResult result = new Engine(Combat.standard(), this).advance(AreaSnapshot.of(area,
+                    List.copyOf(entities.values())), Intent.of(HERO, actionSpec, USER), rng, nextSeq);
             area = result.area();
             nextSeq = result.lastSeq() + 1;
             for (Write write : result.writes()) {

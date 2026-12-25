@@ -12,7 +12,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.TreeMap;
-import java.util.function.BiFunction;
 import tools.jackson.databind.node.ObjectNode;
 
 /**
@@ -45,12 +44,18 @@ final class Forecast {
     private record ContactBody(List<String> resources, List<Position> at, double distance) {
     }
 
-    private final AreaRun areaRun;
-    private final BiFunction<String, Entity, Optional<Motion>> motionOf;
+    /** How an entity's channel moves it; empty for one that doesn't. */
+    @FunctionalInterface
+    interface Movers {
+        Optional<Motion> motionOf(String id, Entity state);
+    }
 
-    Forecast(AreaRun areaRun, BiFunction<String, Entity, Optional<Motion>> motionOf) {
+    private final AreaRun areaRun;
+    private final Movers movers;
+
+    Forecast(AreaRun areaRun, Movers movers) {
         this.areaRun = areaRun;
-        this.motionOf = motionOf;
+        this.movers = movers;
     }
 
     /**
@@ -63,7 +68,7 @@ final class Forecast {
         for (Map.Entry<String, Entity> e : areaRun.entities().entrySet()) {
             ActionInProgress action = e.getValue().actionInProgress();
             if (action != null && action.timing() == Timing.CHANNEL) {
-                motionOf.apply(e.getKey(), e.getValue()).ifPresent(motion -> motions.put(e.getKey(), motion));
+                movers.motionOf(e.getKey(), e.getValue()).ifPresent(motion -> motions.put(e.getKey(), motion));
                 actions.put(e.getKey(), action);
             }
         }

@@ -2,9 +2,7 @@ package com.pessimisticit.scarcity.world.engine;
 
 import com.pessimisticit.scarcity.world.model.ActionInProgress;
 import com.pessimisticit.scarcity.world.model.Entity;
-import com.pessimisticit.scarcity.world.model.rules.LogTag;
 import java.util.List;
-import java.util.function.Function;
 import tools.jackson.databind.node.ObjectNode;
 
 /**
@@ -18,9 +16,9 @@ public abstract class ActionEntry extends LogEntry {
     private final ObjectNode result;
     private final List<LogChange> changes;
 
-    ActionEntry(LogTag logTag, Head head, String entity, ActionInProgress actionInProgress, ObjectNode result,
+    ActionEntry(Heading heading, String entity, ActionInProgress actionInProgress, ObjectNode result,
             List<LogChange> changes) {
-        super(head, logTag);
+        super(heading.head(), heading.logTag());
         this.entity = entity;
         this.actionInProgress = actionInProgress;
         this.result = copy(result);
@@ -52,8 +50,8 @@ public abstract class ActionEntry extends LogEntry {
     }
 
     @Override
-    final ActionEntry withVersions(Function<String, Long> version) {
-        return changes.isEmpty() ? this : withChanges(resolve(changes, version));
+    final ActionEntry withVersions(WrittenVersions writtenVersions) {
+        return changes.isEmpty() ? this : withChanges(writtenVersions.resolve(changes));
     }
 
     /** This entry, the same but for {@code changes}. */

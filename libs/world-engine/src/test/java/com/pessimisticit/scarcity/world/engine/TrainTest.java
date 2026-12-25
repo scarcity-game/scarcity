@@ -41,8 +41,8 @@ class TrainTest {
         Turn pending = new Turn(WAITING, OTHER, 4.0);
         Area area = new Area("arena", 5.0, 0, turn, List.of(pending)).withId(AREA).withVersion(1);
 
-        AdvanceResult result = Engine.advance(AreaSnapshot.of(area, List.of(trainee(), waiting())),
-                Intent.of(TRAINEE, Train.specFor("swords", 1), PLAYER), new ScriptedRandom(), 1, Combat.standard());
+        AdvanceResult result = new Engine(Combat.standard()).advance(AreaSnapshot.of(area, List.of(trainee(), waiting())),
+                Intent.of(TRAINEE, Train.specFor("swords", 1), PLAYER), new ScriptedRandom(), 1);
 
         Entity after = (Entity) result.write(TRAINEE).orElseThrow().resource();
         assertThat(after.skill("swords")).isEqualTo(2.0);

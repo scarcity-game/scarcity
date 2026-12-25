@@ -61,8 +61,8 @@ public class IntelligenceDecider {
         if (up != null && up.entity().equals(intent.entity())
                 && intent.controller() instanceof Controller.Service caller
                 && intelligenceProperties.registered(caller.principal())) {
-            TurnContexts.of(snapshot, up.entity(), up.since(), intelligenceProperties.services().get(caller.principal()),
-                    areaMemories).ifPresent(request -> areaMemories.learn(request, mind));
+            new TurnContexts(intelligenceProperties.services().get(caller.principal()), areaMemories)
+                    .of(snapshot, up.entity(), up.since()).ifPresent(request -> areaMemories.learn(request, mind));
         }
     }
 
@@ -122,8 +122,8 @@ public class IntelligenceDecider {
         }
         try {
             IntelligenceProperties.Service service = intelligenceProperties.services().get(principal);
-            Optional<TurnRequest> request = spans.in("world.intelligence.context", () -> TurnContexts.of(areaView,
-                    turn.entity(), turn.since(), service, areaMemories));
+            Optional<TurnRequest> request = spans.in("world.intelligence.context",
+                    () -> new TurnContexts(service, areaMemories).of(areaView, turn.entity(), turn.since()));
             if (request.isEmpty()) {
                 return Optional.empty();
             }
