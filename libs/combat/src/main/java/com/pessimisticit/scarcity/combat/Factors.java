@@ -7,6 +7,7 @@ import com.pessimisticit.scarcity.world.model.Progression;
 import com.pessimisticit.scarcity.world.model.item.Equippable;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
 import com.pessimisticit.scarcity.world.model.rules.Hearing;
+import com.pessimisticit.scarcity.world.model.rules.Step;
 import java.util.List;
 
 /**
@@ -60,6 +61,12 @@ record Factors(Entity entity, List<Equippable> equipped, Arms arms, MeleeAttack.
         double dexterity = attributes().dexterity();
         return factor(StatEffects.DEXTERITY, dexterity, MeleeAttack.DEXTERITY_K)
                 .totalling(MeleeAttack.dexterityFactor(dexterity));
+    }
+
+    /** What dexterity divides the loudness of its steps by. */
+    Breakdown quietness() {
+        double dexterity = attributes().dexterity();
+        return factor(StatEffects.DEXTERITY, dexterity, Step.DEXTERITY_K).totalling(Step.quietness(dexterity));
     }
 
     /** What intelligence multiplies the keenness of its hearing by. */

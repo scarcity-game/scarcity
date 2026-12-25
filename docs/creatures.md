@@ -44,7 +44,7 @@ A creature has all four attributes, floats > 0, or none.
 |---|---|
 | `level` | the **character level is `floor(level)`**, at least 1, and the fraction is the progress to the next. Every rule that reads a level reads the floor. It rises through `experience` (`action-types.md`), over several levels at once if the share is big |
 | `strength` | multiplies its blows and throws, offsets a held weapon's mass, and carries weight before encumbrance lowers evasion |
-| `dexterity` | raises accuracy and evasion |
+| `dexterity` | raises accuracy and evasion, and quiets its steps |
 | `intelligence` | sharpens its hearing (`actions.md`, "Hearing") |
 | `attributeGains` | optional `{strength, dexterity, intelligence}`, each >= 0, added at each new character level. A character's are its race's; mobs have none. Only with attributes |
 | `skillPoints`, `skills`, `aptitudes` | "Skills" |

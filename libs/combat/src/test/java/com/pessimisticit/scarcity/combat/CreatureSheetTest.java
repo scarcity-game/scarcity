@@ -13,14 +13,18 @@ import com.pessimisticit.scarcity.world.model.Equipment;
 import com.pessimisticit.scarcity.world.model.Growth;
 import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.ItemPrototypes;
+import com.pessimisticit.scarcity.world.model.Npc;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Progression;
 import com.pessimisticit.scarcity.world.model.Protection;
 import com.pessimisticit.scarcity.world.model.Prototypes;
+import com.pessimisticit.scarcity.world.model.rules.Actor;
 import com.pessimisticit.scarcity.world.model.rules.DiscoverSkill;
 import com.pessimisticit.scarcity.world.model.rules.FakeContext;
 import com.pessimisticit.scarcity.world.model.rules.Hearing;
+import com.pessimisticit.scarcity.world.model.rules.Noise;
 import com.pessimisticit.scarcity.world.model.rules.ScriptedRandom;
+import com.pessimisticit.scarcity.world.model.rules.Step;
 import com.pessimisticit.scarcity.world.model.rules.TestArea;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -80,7 +84,7 @@ class CreatureSheetTest {
     }
 
     private static MeleeAttack.Result blow(FakeContext ctx, String source, String target, String shield) {
-        new MeleeAttack(Damage.INSTANCE, DiscoverSkill.INSTANCE).run(new MeleeAttack.Params(source, target, shield), ctx);
+        new MeleeAttack(Damage.INSTANCE, DiscoverSkill.INSTANCE, Noise.INSTANCE).run(new MeleeAttack.Params(source, target, shield), ctx);
         return (MeleeAttack.Result) ctx.result;
     }
 
@@ -196,6 +200,22 @@ class CreatureSheetTest {
     void everyStatDoesSomething() {
         assertThat(sheet(armed(skilled(), 15.0)).stats()).hasSize(5 + skills().size())
                 .allSatisfy(stat -> assertThat(stat.effects()).as(stat.stat()).isNotEmpty());
+    }
+
+    private static double stepLoudness(Entity walker) {
+        Actor self = TestArea.actor(SELF, walker, Map.of());
+        return ((Noise.Params) Step.INSTANCE.onStart(new Step.Params(new Position(6.0, 4.0)), self).getFirst().params())
+                .loudness();
+    }
+
+    @Test
+    void howMuchQuieterDexterityMakesAStepIsTheRulesOwn() {
+        Entity walker = new Npc("walker", "walker").withPosition(new Position(5.0, 4.0)).withMass(70_000.0)
+                .withRadius(0.3).withSpeed(1.0);
+        Entity dexterous = walker.withAttributes(goblin().attributes());
+        assertThat(stepLoudness(walker) / stepLoudness(dexterous))
+                .isCloseTo(effect(sheet(context(dexterous, 15.0)), "dexterity", "step-noise"), within(1e-12))
+                .isGreaterThan(1.0);
     }
 
     @Test

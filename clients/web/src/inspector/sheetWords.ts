@@ -57,6 +57,7 @@ const EFFECT_WORDS: Record<string, string> = {
   'strike-time': 'Time a strike takes',
   evasion: 'Evasion',
   hearing: 'Keenness of hearing',
+  'step-noise': 'Loudness of a step',
   regeneration: 'Regeneration’s multiplier',
   'worn-load': 'Weight of what is worn',
   'shield-evasion': 'Evasion from a shield',

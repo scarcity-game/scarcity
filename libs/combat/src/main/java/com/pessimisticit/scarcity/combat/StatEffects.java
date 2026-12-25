@@ -61,6 +61,7 @@ final class StatEffects {
             new Entry(STRENGTH, REGENERATION, Operation.ADD, (of, _) -> of.strengthsRegeneration()),
             new Entry(DEXTERITY, ACCURACY, Operation.MULTIPLY, (of, _) -> of.dexterity()),
             new Entry(DEXTERITY, EVASION, Operation.MULTIPLY, (of, _) -> of.dexterity()),
+            new Entry(DEXTERITY, "step-noise", Operation.DIVIDE, (of, _) -> of.quietness()),
             new Entry(DEXTERITY, REGENERATION, Operation.ADD, (of, _) -> of.dexteritysRegeneration()),
             new Entry(INTELLIGENCE, HEARING, Operation.MULTIPLY, (of, _) -> of.intelligence()),
             new Entry(WORN, EVASION, Operation.DIVIDE, (of, _) -> of.encumbrance()),

@@ -33,7 +33,7 @@ public final class Step implements Action<Step.Params> {
     static final double USUAL_MASS = 70_000.0;
 
     /** The {@code k} of dexterity's {@link Soft} curve, whose factor divides a step's loudness. */
-    static final double DEXTERITY_K = 10.0;
+    public static final double DEXTERITY_K = 10.0;
 
     /** The longest one step may take, in seconds of game time: its reach is speed x this. */
     public static final double MAX_DURATION = Entity.MAX_STEP_DURATION;
@@ -129,7 +129,12 @@ public final class Step implements Action<Step.Params> {
     private static double loudness(Entity walker) {
         double heavy = Math.sqrt(walker.mass() / USUAL_MASS);
         return walker.attributes() == null ? LOUDNESS * heavy
-                : LOUDNESS * heavy / (1 + Soft.of(walker.attributes().dexterity(), DEXTERITY_K));
+                : LOUDNESS * heavy / quietness(walker.attributes().dexterity());
+    }
+
+    /** What {@code dexterity} divides the loudness of a step by: {@code 1 + soft(dexterity, DEXTERITY_K)}. */
+    public static double quietness(double dexterity) {
+        return 1 + Soft.of(dexterity, DEXTERITY_K);
     }
 
     @Override
