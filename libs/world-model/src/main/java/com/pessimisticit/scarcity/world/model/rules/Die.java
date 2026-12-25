@@ -73,7 +73,7 @@ public final class Die implements Effect<Die.Params> {
         ctx.destroy(id);
         creditKill(dead, ctx);
         if (dead.attributes() != null) {
-            ctx.trigger(experience.call(new Experience.Params(id, Factions.side(dead), dead.attributes().characterLevel())));
+            ctx.trigger(experience.call(new Experience.Params(id, Factions.side(dead), dead.attributes().level())));
         }
         if (!(dead instanceof Creature creature) || creature.body() == null) {
             ctx.result(new Result(null, null));

@@ -3,6 +3,7 @@ import {
   exactNumber,
   exactPoint,
   exactQuantity,
+  formatLevel,
   formatNumber,
   formatPoint,
   formatQuantity,
@@ -168,6 +169,14 @@ function numberFacts(entity: Resource, keys: readonly string[]): Fact[] {
     .map((key) => ({ label: key, ...plainNumber(entity[key]) }));
 }
 
+/** The character level and the progress to the next; no row for what has no attributes. */
+function levelFacts(entity: Resource): Fact[] {
+  if (entity.level === undefined) return [];
+  const level = numberOf(entity.level);
+  const shown = level === null ? NOTHING : { value: formatLevel(level), title: exactNumber(level) };
+  return [{ label: 'level', ...shown }];
+}
+
 function factionFacts(entity: Resource): Fact[] {
   return entity.faction === undefined ? [] : [{ label: 'faction', value: textOf(entity.faction) }];
 }
@@ -206,7 +215,7 @@ export function entityFacts(entity: Resource, around: Surroundings = {}): Facts 
     main: [
       ...stairsFacts(entity, around.leadsTo),
       ...hpFacts(entity),
-      ...numberFacts(entity, ['level']),
+      ...levelFacts(entity),
       ...(entity.speed === undefined
         ? []
         : [{ label: 'speed', ...quantityOf(entity.speed, 'speed') }]),
