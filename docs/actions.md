@@ -376,3 +376,30 @@ when the striker has no attributes, or the target has no hp or isn't in the
 striker's area.
 
 A target out of the player's sight (`resources.md`, "What a player sees") is a `422`.
+
+### The way to a point
+`GET /api/world/way?entity=<entity>&x=<m>&y=<m>` (a user's or a service's JWT)
+says how the entity gets to a point by `step`s, round walls and whoever stands in
+the way now (`libs/pathfinding`). It draws and changes nothing. **Clients never
+plan a way themselves**, and ask again after each step.
+
+```json
+{"way": {"legs": [{"x": 4.1, "y": 2.35}, {"x": 7.6, "y": 5.5}],  // the end of each straight leg
+         "length": 6.81}}                                        // metres, all legs together
+```
+
+- `{"way": null}` when no way is known: there is none, or the point is in rock,
+  outside the area or on floor the player hasn't seen. Nothing says which. No legs
+  when the entity is there.
+- A leg may be longer than one `step` reaches.
+- **A point too near a wall** for the entity's body is moved off it, so the last
+  leg may end up to about its radius from the point asked for.
+- **To a creature**, ask for its position and stop short of it. The last leg ends
+  inside it.
+- **It is planned over the player's view** (`resources.md`, "What a player sees"),
+  what is remembered included, so it tells of nothing unseen. A way may turn out
+  blocked: the `step` is cut short.
+
+400 when a parameter is missing or `x` or `y` isn't a finite number, 401 as
+above, 404 for an entity that doesn't exist or isn't in the
+view, 422 when it has no `speed`.

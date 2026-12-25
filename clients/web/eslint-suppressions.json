@@ -85,14 +85,6 @@
       "count": 2
     }
   },
-  "src/game/control/useMoveMode.ts": {
-    "func-style": {
-      "count": 3
-    },
-    "id-length": {
-      "count": 6
-    }
-  },
   "src/game/turn.ts": {
     "no-restricted-syntax": {
       "count": 2

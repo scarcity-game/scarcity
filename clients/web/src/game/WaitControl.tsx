@@ -5,11 +5,12 @@ import type { Resource } from '../resources/cache.ts';
 import { resourceName } from '../views/GamesView.tsx';
 import { DEFAULT_WAIT, WAIT_DURATIONS, useWait } from './useWait.ts';
 
-/** The action bar's `wait`: how long, the button, and Auto (wait again each turn). */
-export function WaitAction({ entity, myTurn }: { entity: Resource; myTurn: boolean }) {
+/** The action bar's `wait`: how long, the button, and Auto (wait again each turn, unless the turns are taken: `held`). */
+export function WaitAction(props: { entity: Resource; myTurn: boolean; held: boolean }) {
+  const { entity, myTurn, held } = props;
   const { authRequest } = useAuth();
   const [duration, setDuration] = useState<number>(DEFAULT_WAIT);
-  const wait = useWait(authRequest, entity, myTurn, duration);
+  const wait = useWait(authRequest, entity, myTurn && !held, duration);
   return (
     <div className="wait-control" role="group" aria-label="Wait">
       <DurationSelect duration={duration} onChange={setDuration} />

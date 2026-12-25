@@ -286,7 +286,7 @@ export const arenaOther = arenaArea(ARENA_OTHER, 'Arena (mouse to act)', arenaOt
 // A descent's floor (#1509): the player's turn beside the stairs down, a goblin and a giant rat within its sword's reach.
 export const DESCENT = 'area:00000000-0000-4000-8000-000000000800';
 export const DESCENT_GOBLIN = 'entity:00000000-0000-4000-8000-000000000802';
-export const DESCENT_GIANT = 'entity:00000000-0000-4000-8000-000000000805';
+const DESCENT_GIANT = 'entity:00000000-0000-4000-8000-000000000805';
 /** A rat killed on that floor, and the corpse it left. */
 const DEAD_RAT = 'entity:00000000-0000-4000-8000-000000000807';
 export const RAT_CORPSE = 'entity:00000000-0000-4000-8000-000000000806';
@@ -548,6 +548,16 @@ export const fogEntities = [
   },
 ];
 export const fogCells = fogView.cells;
+/** The same level with no mob in sight, so the player can navigate. */
+export const QUIET = 'area:00000000-0000-4000-8000-000000000910';
+export const quietEntities = fogEntities.filter((each) => !('entityKind' in each && each.entityKind === 'mob' && !('remembered' in each)));
+export const quiet = {
+  ...arenaArea(QUIET, 'Level 4', quietEntities, turn({ id: FOG_PLAYER, controller: playerState.controller })), floor: 'clay',
+  children: [...quietEntities.map((each) => each.id), ...fogCells.map((each) => each.id)],
+};
+/** The way from the player into the southern corridor of the west, round two corners. */
+export const QUIET_WAY = [{ x: 10.7, y: 13.62 }, { x: 8.75, y: 13.62 }, { x: 6.78, y: 11.3 }, { x: 6.63, y: 9.29 }];
+export { fogView };
 export const fog = {
   ...arenaArea(FOG, 'Level 4', fogEntities, turn({ id: FOG_PLAYER, controller: playerState.controller })), floor: 'clay',
   children: [...fogEntities.map((each) => each.id), ...fogCells.map((each) => each.id)],
