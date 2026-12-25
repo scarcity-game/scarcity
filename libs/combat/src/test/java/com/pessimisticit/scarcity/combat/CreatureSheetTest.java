@@ -282,7 +282,7 @@ class CreatureSheetTest {
                 .isGreaterThan(1.0);
         Description step = action(sheet(context(dexterous, 15.0)), "step");
         assertThat(fact(step, "loudness")).isEqualTo(stepLoudness(dexterous));
-        assertThat(fact(step, "reach")).isEqualTo(Step.reach(dexterous));
+        assertThat(fact(step, "reach")).isEqualTo(dexterous.stepLimit());
     }
 
     @Test

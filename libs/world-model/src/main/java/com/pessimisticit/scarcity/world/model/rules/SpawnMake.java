@@ -64,7 +64,7 @@ public final class SpawnMake implements Effect<SpawnMake.Params> {
         String prototype = pick(spawn.choices(), ctx);
         Entity mob = new EntityTemplate(prototype).at(den.position());
         mob = mob.withRadius(varied(ctx, mob.radius()));
-        Optional<Position> spot = Placement.find(ctx, params.den(), mob);
+        Optional<Position> spot = new Placement(ctx).find(params.den(), mob);
         if (spot.isEmpty()) {
             ctx.result(new Skipped("no room"));
             return;

@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Factions;
-import com.pessimisticit.scarcity.world.model.Ids;
 import com.pessimisticit.scarcity.world.model.Materials;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Prototypes;
@@ -201,7 +200,7 @@ class TurnEndpointTest {
         CellMesh mesh = CellMesh.generate(List.of(
                 new CellMesh.Piece(List.of(new Position(0, 0), new Position(1, 0), new Position(1, 1), new Position(0, 1)), true),
                 new CellMesh.Piece(List.of(new Position(1, 0), new Position(2, 0), new Position(2, 1), new Position(1, 1)), false)),
-                () -> Ids.newId(ResourceKind.CELL, rng));
+                () -> ResourceKind.CELL.newId(rng));
         return mesh.cells().stream().filter(cell -> cell.kind() == Cell.Kind.WALL).findFirst().orElseThrow().withVersion(1);
     }
 }

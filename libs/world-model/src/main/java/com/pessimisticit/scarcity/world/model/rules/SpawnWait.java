@@ -47,6 +47,6 @@ public final class SpawnWait implements Effect<SpawnWait.Params> {
         double wait = Draws.truncatedGaussian(ctx.random(), interval.mean(), interval.sd(), interval.min(),
                 interval.max()).value();
         ctx.result(new Result(wait));
-        ctx.startAction(params.den(), Spawn.specFor(params.spawn().waiting(wait)));
+        ctx.startAction(params.den(), params.spawn().waiting(wait).spec());
     }
 }

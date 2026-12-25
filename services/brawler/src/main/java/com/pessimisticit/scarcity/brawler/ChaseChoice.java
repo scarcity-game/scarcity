@@ -9,7 +9,7 @@ import java.util.Optional;
 
 /**
  * The chase half of {@link StepChoice}: {@code step} along the way to the quarry ({@link Quarry#step}), feasible while it is out of reach
- * and there is a way: toward the first waypoint, at most its step's reach ({@link Step#reach}) and at
+ * and there is a way: toward the first waypoint, at most its step's reach ({@link Entity#stepLimit}) and at
  * most {@code brawler.step.max-distance}. The way is planned again every turn, so a quarry that
  * moved costs nothing.
  */

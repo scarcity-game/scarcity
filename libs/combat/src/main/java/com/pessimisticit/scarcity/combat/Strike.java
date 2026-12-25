@@ -68,7 +68,7 @@ public final class Strike implements Action<Strike.Params> {
      */
     public static boolean inReach(AreaView areaView, Entity striker, Entity target) {
         return gap(striker, target) <= reach(striker)
-                && RayCast.wallBetween(areaView, striker, target, 0.0).isEmpty();
+                && new RayCast(areaView).wallBetween(striker, target, 0.0).isEmpty();
     }
 
     /**
@@ -82,7 +82,7 @@ public final class Strike implements Action<Strike.Params> {
             throw new InvalidAction("target: " + target.id() + " is " + gap + " m away edge to edge, beyond reach "
                     + reach + " m");
         }
-        RayCast.wallBetween(areaView, striker, target, 0.0).ifPresent(wall -> {
+        new RayCast(areaView).wallBetween(striker, target, 0.0).ifPresent(wall -> {
             throw new InvalidAction("target: " + target.id() + " is behind " + wall);
         });
     }

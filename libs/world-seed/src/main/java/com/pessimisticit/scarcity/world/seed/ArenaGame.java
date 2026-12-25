@@ -12,7 +12,6 @@ import com.pessimisticit.scarcity.world.model.EntityTemplate;
 import com.pessimisticit.scarcity.world.model.Faction;
 import com.pessimisticit.scarcity.world.model.Game;
 import com.pessimisticit.scarcity.world.model.GameSeed;
-import com.pessimisticit.scarcity.world.model.Ids;
 import com.pessimisticit.scarcity.world.model.Owner;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Prototypes;
@@ -170,16 +169,16 @@ public final class ArenaGame {
         ArenaRoom room = ArenaRoom.make(creatures, rng);
         Chance chance = new Chance(rng);
         List<Entity> dens = dens(options, denReach(creatures.cellSide()), chance, rng);
-        String playerId = Ids.newId(ResourceKind.ENTITY, rng);
+        String playerId = ResourceKind.ENTITY.newId(rng);
         Characters.Character character = characters.make(choice, choice.nameOr(owner.username()), rng)
                 .placed(playerId, MIDDLE, user);
         Game game = new Game("Arena", GameSeed.draw(rng, build)).withFactions(factions(options)).withOwner(owner);
         Area area = new Area("Arena", 0.0, 0, new Turn(playerId, user, 0.0), List.of())
                 .withPassage(creatures.radius());
-        List<Entity> walls = room.walls().stream().map(wall -> wall.<Entity>withId(Ids.newId(ResourceKind.ENTITY, rng)))
+        List<Entity> walls = room.walls().stream().map(wall -> wall.<Entity>withId(ResourceKind.ENTITY.newId(rng)))
                 .toList();
-        return new Arena(game.withId(Ids.newId(ResourceKind.GAME, rng)),
-                area.withId(Ids.newId(ResourceKind.AREA, rng)), character, dens, walls, room.cells(),
+        return new Arena(game.withId(ResourceKind.GAME.newId(rng)),
+                area.withId(ResourceKind.AREA.newId(rng)), character, dens, walls, room.cells(),
                 ArenaRack.make(rng), generation(options, choice, creatures));
     }
 
@@ -194,7 +193,7 @@ public final class ArenaGame {
             for (int i = 0; i < count.count(); i++) {
                 Position spot = spot(chance, dens.size(), reach, taken);
                 taken.add(spot);
-                dens.add(den(count.prototype(), spot).withId(Ids.newId(ResourceKind.ENTITY, rng)));
+                dens.add(den(count.prototype(), spot).withId(ResourceKind.ENTITY.newId(rng)));
             }
         }
         return dens;
@@ -213,7 +212,7 @@ public final class ArenaGame {
 
     private static Entity den(String prototype, Position spot) {
         Spawn.Params spawn = new Spawn.Params(List.of(new Spawn.Choice(1.0, prototype)), DEN_CAP, DEN_INTERVAL, null);
-        return new EntityTemplate("den").at(spot).withBehaviour(new Behaviour.Repeat(Spawn.specFor(spawn)));
+        return new EntityTemplate("den").at(spot).withBehaviour(new Behaviour.Repeat(spawn.spec()));
     }
 
     /**

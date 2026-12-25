@@ -53,12 +53,12 @@ final class Probe {
 
     /**
      * A probe against every entity of {@code view}. A mover wider than the area's {@code passage} keeps only that far
-     * from walls but its whole radius from creatures ({@link Contacts#radius}); the search knows one radius, so the
+     * from walls but its whole radius from creatures ({@link Area#radiusBetween}); the search knows one radius, so the
      * mover is made that narrow and the creatures wider by the difference, which is the same.
      */
     static Probe of(AreaView view, String moverId) {
         Entity mover = view.peek(moverId);
-        double narrowed = Contacts.wallRadius(view.area(), mover);
+        double narrowed = view.area().wallRadius(mover);
         double excess = mover.radius() == null ? 0.0 : mover.radius() - narrowed;
         if (excess <= 0.0) {
             return new Probe(view.areaId(), view.area(), view.entities(), moverId);
@@ -132,7 +132,7 @@ final class Probe {
         entities.put(moverId, probeRadius > 0.0 ? there.withRadius(probeRadius) : there);
         Motion along = new Motion((end.x() - start.x()) / length, (end.y() - start.y()) / length);
         try {
-            Contacts.Contact contact = Contacts.first(view, Map.of(), moverId, along);
+            Contacts.Contact contact = new Contacts(view).first(moverId, along);
             return contact.time() >= length ? null : entities.get(contact.other());
         } finally {
             entities.put(moverId, mover);

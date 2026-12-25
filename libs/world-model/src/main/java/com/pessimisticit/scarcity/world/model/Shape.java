@@ -2,7 +2,6 @@ package com.pessimisticit.scarcity.world.model;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
-import com.pessimisticit.scarcity.world.model.mesh.Plane;
 import java.util.HashSet;
 import java.util.List;
 
@@ -14,11 +13,11 @@ import java.util.List;
 public sealed interface Shape {
 
     /**
-     * The first time a point at {@code p}, moving by ({@code vx}, {@code vy}) per unit of time
+     * The first time a point at {@code point}, moving by ({@code vx}, {@code vy}) per unit of time
      * relative to the shape, comes within {@code reach} of it ({@link Sweep}): 0 if it is there
      * already and closing, infinity if it never does.
      */
-    double contact(Position p, double vx, double vy, double reach);
+    double contact(Position point, double vx, double vy, double reach);
 
     /**
      * The {@code distance} of a {@code contact} log entry with a mover of {@code moverRadius}: the
@@ -49,8 +48,8 @@ public sealed interface Shape {
         }
 
         @Override
-        public double contact(Position p, double vx, double vy, double reach) {
-            return Sweep.circle(p, vx, vy, position, radius + reach);
+        public double contact(Position point, double vx, double vy, double reach) {
+            return new Sweep(point, vx, vy, radius + reach).circle(position);
         }
 
         @Override
@@ -111,7 +110,7 @@ public sealed interface Shape {
 
         /** The centre of mass of the enclosed area. */
         public Position centroid() {
-            return Plane.centroid(vertices);
+            return new Outline(vertices).centroid();
         }
 
         private static double twiceArea(List<Position> vertices) {
@@ -129,7 +128,7 @@ public sealed interface Shape {
             Position from = vertices.get(i);
             Position to = vertices.get((i + 1) % vertices.size());
             for (Position other : vertices) {
-                if (Plane.cross(from, to, other) < -TOLERANCE * from.distanceTo(to)) {
+                if (from.cross(to, other) < -TOLERANCE * from.distanceTo(to)) {
                     throw new IllegalArgumentException(
                             "polygon: must be convex and counter-clockwise; vertex " + other
                                     + " is right of the edge " + from + " to " + to);
@@ -138,8 +137,8 @@ public sealed interface Shape {
         }
 
         @Override
-        public double contact(Position p, double vx, double vy, double reach) {
-            return Sweep.polygon(p, vx, vy, vertices, reach);
+        public double contact(Position point, double vx, double vy, double reach) {
+            return new Sweep(point, vx, vy, reach).polygon(vertices);
         }
 
         @Override

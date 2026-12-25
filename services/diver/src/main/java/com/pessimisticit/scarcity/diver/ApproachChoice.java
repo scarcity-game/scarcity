@@ -1,6 +1,7 @@
 package com.pessimisticit.scarcity.diver;
 
 import com.pessimisticit.scarcity.controller.Choice;
+import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Stairs;
 import com.pessimisticit.scarcity.world.model.rules.Step;
@@ -13,7 +14,7 @@ import org.springframework.stereotype.Component;
 /**
  * {@code step} along the way to the stairs down ({@link Stairway#route}), feasible while they are out
  * of reach and there is a way: toward its first waypoint, at most its step's reach
- * ({@link Step#reach}: speed x 5 s) and at most {@code diver.step.max-distance}.
+ * ({@link Entity#stepLimit}: speed x 5 s) and at most {@code diver.step.max-distance}.
  * On the last leg it stops no closer than half the reach, so the next turn can take them. The way
  * is planned again every turn, so a step cut short, or an entity that moved, costs nothing. With
  * no way ({@code wait} is feasible then), something is in the way that may move.
@@ -57,7 +58,7 @@ public final class ApproachChoice implements Choice {
         }
         double stopShort = route.get().size() == 1 ? STOP_SHORT : 0.0;
         Position from = situation.entity().position();
-        double limit = Math.min(maxDistance, Step.reach(situation.entity()));
+        double limit = Math.min(maxDistance, situation.entity().stepLimit());
         return Plan.of(Step.INSTANCE.spec(new Step.Params(toward(from, route.get().getFirst(), stopShort, limit))));
     }
 

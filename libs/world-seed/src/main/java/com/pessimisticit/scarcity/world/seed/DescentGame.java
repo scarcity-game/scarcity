@@ -3,7 +3,6 @@ package com.pessimisticit.scarcity.world.seed;
 import com.pessimisticit.scarcity.world.model.Controller;
 import com.pessimisticit.scarcity.world.model.Game;
 import com.pessimisticit.scarcity.world.model.GameSeed;
-import com.pessimisticit.scarcity.world.model.Ids;
 import com.pessimisticit.scarcity.world.model.Owner;
 import com.pessimisticit.scarcity.world.model.ResourceKind;
 import com.pessimisticit.scarcity.world.model.character.CharacterChoice;
@@ -38,9 +37,9 @@ public final class DescentGame {
      * @throws IllegalArgumentException if the options' character names a race, class or background there isn't
      */
     public DungeonStart make(Options options, Owner owner, Levels.Level level, RandomGenerator rng, String build) {
-        Game game = new Game("Descent", GameSeed.draw(rng, build)).withOwner(owner).withId(Ids.newId(ResourceKind.GAME, rng));
+        Game game = new Game("Descent", GameSeed.draw(rng, build)).withOwner(owner).withId(ResourceKind.GAME.newId(rng));
         CharacterChoice choice = options.character() == null ? characters.defaultChoice() : options.character();
-        String playerId = Ids.newId(ResourceKind.ENTITY, rng);
+        String playerId = ResourceKind.ENTITY.newId(rng);
         Characters.Character character = characters.make(choice, choice.nameOr(owner.username()), rng)
                 .placed(playerId, level.up(), new Controller.User(owner.sub()));
         return DungeonStart.begin(game, new Inhabitant(character.player(), character.items()), level, rng);

@@ -3,25 +3,21 @@ package com.pessimisticit.scarcity.world.model;
 import java.util.List;
 
 /**
- * When a moving point first comes within a distance ({@code reach}) of a shape: the geometry that
- * contacts and line casts share (docs/areas.md, "Shapes"). The point is at {@code p} at time 0
- * and moves by ({@code vx}, {@code vy}) per unit of time, relative to the shape. A point already
- * within {@code reach} (or within {@link #TOUCH} of it) meets the shape at 0 if it is closing on it,
- * and never if it is not, so a mover that starts touching or overlapping can move out. Infinity when
- * they never meet.
+ * A moving point: at {@code position} at time 0, moving by ({@code vx}, {@code vy}) per unit of time, relative to a
+ * shape. It says when the point first comes within a distance ({@code reach}) of the shape: the geometry that
+ * contacts and line casts share (docs/areas.md, "Shapes"). A point already within {@code reach} (or within
+ * {@link #TOUCH} of it) meets the shape at 0 if it is closing on it, and never if it is not, so a mover that starts
+ * touching or overlapping can move out. Infinity when they never meet.
  */
-public final class Sweep {
+public record Sweep(Position position, double vx, double vy, double reach) {
 
     /** Distance within which two edges count as touching. */
     public static final double TOUCH = 1e-9;
 
-    private Sweep() {
-    }
-
-    /** The first time {@code p} comes within {@code reach} of {@code centre}: a quadratic in time. */
-    public static double circle(Position p, double vx, double vy, Position centre, double reach) {
-        double dx = p.x() - centre.x();
-        double dy = p.y() - centre.y();
+    /** The first time it comes within {@code reach} of {@code centre}: a quadratic in time. */
+    public double circle(Position centre) {
+        double dx = position.x() - centre.x();
+        double dy = position.y() - centre.y();
         double closing = dx * vx + dy * vy;
         if (Math.hypot(dx, dy) <= reach + TOUCH) {
             return closing < 0.0 ? 0.0 : Double.POSITIVE_INFINITY;
@@ -35,12 +31,12 @@ public final class Sweep {
     }
 
     /**
-     * The first time {@code p} comes within {@code reach} of the convex, counter-clockwise polygon
+     * The first time it comes within {@code reach} of the convex, counter-clockwise polygon
      * {@code vertices}: the earliest of each edge (a line moved out by {@code reach}, within the
      * edge's span) and each vertex (a circle of radius {@code reach}).
      */
-    public static double polygon(Position p, double vx, double vy, List<Position> vertices, double reach) {
-        Nearest near = nearest(p, vertices);
+    public double polygon(List<Position> vertices) {
+        Nearest near = nearest(vertices);
         if (near.distance() <= reach + TOUCH) {
             return near.nx() * vx + near.ny() * vy < 0.0 ? 0.0 : Double.POSITIVE_INFINITY;
         }
@@ -48,20 +44,20 @@ public final class Sweep {
         int size = vertices.size();
         for (int i = 0; i < size; i++) {
             Position currentVertex = vertices.get(i);
-            minTime = Math.min(minTime, edge(p, vx, vy, currentVertex, vertices.get((i + 1) % size), reach));
-            minTime = Math.min(minTime, circle(p, vx, vy, currentVertex, reach));
+            minTime = Math.min(minTime, edge(currentVertex, vertices.get((i + 1) % size)));
+            minTime = Math.min(minTime, circle(currentVertex));
         }
         return minTime;
     }
 
     /**
-     * The distance from {@code p} to the polygon (0 inside it), and the direction away from it: from
-     * the nearest boundary point to {@code p} outside, the outward normal of the nearest edge inside.
+     * The distance from the point to the polygon (0 inside it), and the direction away from it: from
+     * the nearest boundary point to the point outside, the outward normal of the nearest edge inside.
      */
-    record Nearest(double distance, double nx, double ny) {
+    private record Nearest(double distance, double nx, double ny) {
     }
 
-    static Nearest nearest(Position p, List<Position> vertices) {
+    private Nearest nearest(List<Position> vertices) {
         Nearest outside = new Nearest(Double.POSITIVE_INFINITY, 0.0, 0.0);
         Nearest inside = new Nearest(0.0, 0.0, 0.0);
         double depth = Double.NEGATIVE_INFINITY;
@@ -73,13 +69,13 @@ public final class Sweep {
             double len = Math.hypot(nextVertex.x() - currentVertex.x(), nextVertex.y() - currentVertex.y());
             double nx = (nextVertex.y() - currentVertex.y()) / len;
             double ny = -(nextVertex.x() - currentVertex.x()) / len;
-            double side = (p.x() - currentVertex.x()) * nx + (p.y() - currentVertex.y()) * ny;
+            double side = (position.x() - currentVertex.x()) * nx + (position.y() - currentVertex.y()) * ny;
             in &= side <= 0.0;
             if (side > depth) {
                 depth = side;
                 inside = new Nearest(0.0, nx, ny);
             }
-            Nearest toEdge = toSegment(p, currentVertex, nextVertex);
+            Nearest toEdge = nearest(new Segment(currentVertex, nextVertex));
             if (toEdge.distance() < outside.distance()) {
                 outside = toEdge;
             }
@@ -87,32 +83,30 @@ public final class Sweep {
         return in ? inside : outside;
     }
 
-    /** The distance from {@code p} to the segment {@code ab}, and the unit direction from it to {@code p}. */
-    private static Nearest toSegment(Position p, Position a, Position b) {
-        double ex = b.x() - a.x();
-        double ey = b.y() - a.y();
-        double tParameter = Math.clamp(((p.x() - a.x()) * ex + (p.y() - a.y()) * ey) / (ex * ex + ey * ey), 0.0, 1.0);
-        double dx = p.x() - (a.x() + tParameter * ex);
-        double dy = p.y() - (a.y() + tParameter * ey);
+    /** The distance from the point to {@code segment}, and the unit direction from it to the point. */
+    private Nearest nearest(Segment segment) {
+        Position near = segment.nearest(position);
+        double dx = position.x() - near.x();
+        double dy = position.y() - near.y();
         double distance = Math.hypot(dx, dy);
         return distance == 0.0 ? new Nearest(0.0, 0.0, 0.0) : new Nearest(distance, dx / distance, dy / distance);
     }
 
     /**
-     * When {@code p} reaches the edge {@code ab}'s line moved out by {@code reach}, if that point is
-     * within the edge's span; infinity if it isn't, or if {@code p} isn't moving toward the edge.
+     * When the point reaches the edge {@code from} to {@code to}'s line moved out by {@code reach}, if that point is
+     * within the edge's span; infinity if it isn't, or if the point isn't moving toward the edge.
      */
-    private static double edge(Position p, double vx, double vy, Position a, Position b, double reach) {
-        double len = Math.hypot(b.x() - a.x(), b.y() - a.y());
-        double ex = (b.x() - a.x()) / len;
-        double ey = (b.y() - a.y()) / len;
+    private double edge(Position from, Position to) {
+        double len = Math.hypot(to.x() - from.x(), to.y() - from.y());
+        double ex = (to.x() - from.x()) / len;
+        double ey = (to.y() - from.y()) / len;
         double toward = -(vx * ey - vy * ex);
-        double out = (p.x() - a.x()) * ey - (p.y() - a.y()) * ex;
+        double out = (position.x() - from.x()) * ey - (position.y() - from.y()) * ex;
         if (toward <= 0.0 || out < reach) {
             return Double.POSITIVE_INFINITY;
         }
         double time = (out - reach) / toward;
-        double along = (p.x() + time * vx - a.x()) * ex + (p.y() + time * vy - a.y()) * ey;
+        double along = (position.x() + time * vx - from.x()) * ex + (position.y() + time * vy - from.y()) * ey;
         return along >= 0.0 && along <= len ? time : Double.POSITIVE_INFINITY;
     }
 }

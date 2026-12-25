@@ -3,7 +3,6 @@ package com.pessimisticit.scarcity.world.model;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.pessimisticit.scarcity.world.model.rules.Step;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -17,7 +16,7 @@ class StepReachTest {
         Entity goblin = Prototypes.get("goblin").withSpeed(0.8);
 
         assertThat(goblin.stepReach()).isEqualTo(0.8 * Entity.MAX_STEP_DURATION);
-        assertThat(Step.reach(goblin)).isEqualTo(goblin.stepReach());
+        assertThat(goblin.stepLimit()).isEqualTo(goblin.stepReach());
         assertThat(WorldJson.toObject(goblin).get("stepReach").asDouble()).isEqualTo(4.0);
     }
 
@@ -26,7 +25,7 @@ class StepReachTest {
         Entity rock = new Fixed("rock", "rock");
 
         assertThat(rock.stepReach()).isNull();
-        assertThat(Step.reach(rock)).isZero();
+        assertThat(rock.stepLimit()).isZero();
         assertThat(WorldJson.toObject(rock).has("stepReach")).isFalse();
     }
 

@@ -9,7 +9,6 @@ import com.pessimisticit.scarcity.world.model.rules.AreaView;
 import com.pessimisticit.scarcity.world.model.rules.Contacts;
 import com.pessimisticit.scarcity.world.model.rules.Motion;
 import com.pessimisticit.scarcity.world.model.rules.Step;
-import java.util.Map;
 import java.util.random.RandomGenerator;
 
 /**
@@ -39,7 +38,7 @@ public final class ClearStep {
         double speed = self.speed();
         Motion motion = new Motion(speed * (to.x() - from.x()) / distance, speed * (to.y() - from.y()) / distance);
         double duration = distance / speed;
-        return Contacts.first(view, Map.of(), self.id(), motion).time() >= duration - Contacts.TOUCH;
+        return new Contacts(view).first(self.id(), motion).time() >= duration - Contacts.TOUCH;
     }
 
     /**

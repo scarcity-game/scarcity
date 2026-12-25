@@ -75,9 +75,6 @@ public final class Bleed implements Effect<Bleed.Params> {
     public record Skipped(String skipped) {
     }
 
-    private record Spray(Position at, double direction, String wall) {
-    }
-
     @Override
     public String name() {
         return "bleed";
@@ -106,31 +103,31 @@ public final class Bleed implements Effect<Bleed.Params> {
             return;
         }
         double gap = params.fraction() - threshold;
-        Spray spray = spray(ctx, creature, params, gap);
+        Stain.Landing landing = spray(ctx, creature, params, gap);
         double radius = Draws.vary(ctx.random(), creature.radius() * (SIZE_BASE + SIZE_GROWTH * gap),
                 Draws.VARIATION).value();
         BloodColor color = creature.bloodColor().orElseThrow();
-        String blood = ctx.create(ctx.areaId(), Stain.at(Stain.BLOOD, color, spray.at(), radius, spray.direction(), spray.wall()));
-        double lasts = Ageing.of(Stain.BLOOD).map(ageing -> Age.start(ctx, blood, ageing)).orElse(0.0);
-        ctx.result(new Splatter(threshold, gap, blood, spray.wall(), spray.at(), lasts));
+        String blood = ctx.create(ctx.areaId(), Stain.at(Stain.BLOOD, color, radius, landing));
+        double lasts = Ageing.of(Stain.BLOOD).map(ageing -> ageing.start(ctx, blood)).orElse(0.0);
+        ctx.result(new Splatter(threshold, gap, blood, landing.wall(), landing.position(), lasts));
     }
 
     /** Where the blood lands: drawn direction and distance, then a ray from the target's edge. */
-    private static Spray spray(EffectContext ctx, Creature target, Params params, double gap) {
+    private static Stain.Landing spray(EffectContext ctx, Creature target, Params params, double gap) {
         Position centre = target.position();
         double direction = aim(ctx, params.from(), centre);
         double mean = REACH * gap;
         double distance = Draws.truncatedGaussian(ctx.random(), mean, REACH_SD * mean, 0.0, 2.0 * mean).value();
         double dx = Math.cos(direction);
         double dy = Math.sin(direction);
-        Position edge = RayCast.along(centre, dx, dy, target.radius());
-        RayCast.Hit hit = RayCast.first(ctx, edge, dx, dy, 0.0, params.target());
+        Position edge = centre.moved(dx, dy, target.radius());
+        RayCast.Hit hit = new RayCast(ctx).first(edge, dx, dy, 0.0, params.target());
         if (hit.t() > distance) {
-            return new Spray(RayCast.along(edge, dx, dy, distance), direction, null);
+            return new Stain.Landing(edge.moved(dx, dy, distance), direction, null);
         }
-        Position at = RayCast.along(edge, dx, dy, Math.max(0.0, hit.t()));
+        Position at = edge.moved(dx, dy, Math.max(0.0, hit.t()));
         boolean wall = Material.WALL.equals(ctx.peek(hit.entity()).prototype());
-        return new Spray(at, direction, wall ? hit.entity() : null);
+        return new Stain.Landing(at, direction, wall ? hit.entity() : null);
     }
 
     /** The spray's direction: a gaussian about the line from {@code from} through the target, or uniform. */

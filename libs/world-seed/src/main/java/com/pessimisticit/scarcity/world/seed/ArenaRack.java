@@ -1,7 +1,6 @@
 package com.pessimisticit.scarcity.world.seed;
 
 import com.pessimisticit.scarcity.world.model.Entity;
-import com.pessimisticit.scarcity.world.model.Ids;
 import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.ItemTemplate;
 import com.pessimisticit.scarcity.world.model.Position;
@@ -35,10 +34,10 @@ public record ArenaRack(Entity stash, List<Item> items) {
     static ArenaRack make(RandomGenerator rng) {
         List<Item> items = new ArrayList<>();
         for (String prototype : ITEMS) {
-            items.add(new ItemTemplate(prototype).make(rng).withId(Ids.newId(ResourceKind.ITEM, rng)));
+            items.add(new ItemTemplate(prototype).make(rng).withId(ResourceKind.ITEM.newId(rng)));
         }
         double total = items.stream().mapToDouble(Item::mass).sum();
         Entity stash = Stash.at(SPOT).withMass(total).withRadius(Stash.radiusFor(total));
-        return new ArenaRack(stash.withId(Ids.newId(ResourceKind.ENTITY, rng)), items);
+        return new ArenaRack(stash.withId(ResourceKind.ENTITY.newId(rng)), items);
     }
 }

@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.within;
 
 import com.pessimisticit.scarcity.world.model.Cell;
-import com.pessimisticit.scarcity.world.model.Ids;
+import com.pessimisticit.scarcity.world.model.Outline;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Resource;
 import com.pessimisticit.scarcity.world.model.ResourceKind;
@@ -15,15 +15,14 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
-import java.util.function.Supplier;
 import org.junit.jupiter.api.Test;
 
 /** Meshes of square cells of 1 m: a room of open cells inside solid ones. */
 class CellMeshTest {
 
-    private static Supplier<String> ids(long seed) {
+    private static CellIds ids(long seed) {
         Random rng = new Random(seed);
-        return () -> Ids.newId(ResourceKind.CELL, rng);
+        return () -> ResourceKind.CELL.newId(rng);
     }
 
     private static List<Position> square(int col, int row) {
@@ -32,7 +31,7 @@ class CellMeshTest {
     }
 
     /** {@code cols} x {@code rows} squares; open where {@code open} says. */
-    private static CellMesh grid(int cols, int rows, Supplier<String> ids, OpenAt open) {
+    private static CellMesh grid(int cols, int rows, CellIds ids, OpenAt open) {
         List<CellMesh.Piece> pieces = new ArrayList<>();
         for (int row = 0; row < rows; row++) {
             for (int col = 0; col < cols; col++) {
@@ -47,13 +46,13 @@ class CellMeshTest {
     }
 
     /** 7 x 6 squares, a 3 x 2 room at columns 2..4, rows 2..3. */
-    private static CellMesh room(Supplier<String> ids) {
+    private static CellMesh room(CellIds ids) {
         return grid(7, 6, ids, (col, row) -> col >= 2 && col <= 4 && row >= 2 && row <= 3);
     }
 
     private static Cell at(CellMesh mesh, double x, double y) {
-        return mesh.cells().stream().filter(cell -> Plane.inside(new Position(x, y), cell.polygon())
-                && Plane.toPolygon(new Position(x, y), cell.polygon()) == 0.0
+        return mesh.cells().stream().filter(cell -> new Outline(cell.polygon()).covers(new Position(x, y))
+                && new Outline(cell.polygon()).distance(new Position(x, y)) == 0.0
                 && cell.position().distanceTo(new Position(x, y)) < 0.5).findFirst().orElseThrow();
     }
 
@@ -138,7 +137,7 @@ class CellMeshTest {
 
     @Test
     void splittingPutsTheCutsEndsIntoTheNeighbours() {
-        Supplier<String> ids = ids(7);
+        CellIds ids = ids(7);
         CellMesh mesh = room(ids);
         Cell middle = at(mesh, 3.5, 2.5);
         Cell above = at(mesh, 3.5, 3.5);
@@ -153,7 +152,7 @@ class CellMeshTest {
 
     @Test
     void aSplitThatMissesOrLeavesASliverIsRefused() {
-        Supplier<String> ids = ids(8);
+        CellIds ids = ids(8);
         CellMesh mesh = room(ids);
         String middle = at(mesh, 3.5, 2.5).id();
         assertThatThrownBy(() -> mesh.split(middle, new Position(9, 0), new Position(9, 1), ids))
@@ -165,7 +164,7 @@ class CellMeshTest {
 
     @Test
     void randomChangesKeepTheTilingAndMatchAFullRecomputation() {
-        Supplier<String> ids = ids(9);
+        CellIds ids = ids(9);
         CellMesh mesh = grid(9, 8, ids, (col, row) -> col >= 2 && col <= 6 && row >= 2 && row <= 5);
         Random rng = new Random(10);
         int splits = 0;
@@ -187,7 +186,7 @@ class CellMeshTest {
         assertThat(mesh.cells().stream().filter(cell -> cell.polygon().size() > 4)).as("cells that gained a vertex").isNotEmpty();
     }
 
-    private static boolean trySplit(CellMesh mesh, Cell cell, Random rng, Supplier<String> ids) {
+    private static boolean trySplit(CellMesh mesh, Cell cell, Random rng, CellIds ids) {
         Position centre = cell.position();
         double angle = rng.nextDouble() * Math.PI;
         Position rayA = new Position(centre.x() - Math.cos(angle), centre.y() - Math.sin(angle));

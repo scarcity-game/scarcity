@@ -1,6 +1,7 @@
 package com.pessimisticit.scarcity.world.engine;
 
 import com.pessimisticit.scarcity.world.model.ActionInProgress;
+import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Timing;
@@ -68,7 +69,7 @@ final class Forecast {
         }
         Event best = null;
         for (Map.Entry<String, Motion> m : motions.entrySet()) {
-            Contacts.Contact contact = Contacts.first(areaRun, motions, m.getKey(), m.getValue());
+            Contacts.Contact contact = new Contacts(areaRun, motions).first(m.getKey(), m.getValue());
             double time = at + contact.time();
             if (time < actions.get(m.getKey()).end() - Contacts.TOUCH) {
                 Event event = new Event(time, m.getKey(), contact.other(), true);
@@ -80,12 +81,12 @@ final class Forecast {
 
     /**
      * The {@code contact} entry's result: the resources, where each is, and the distance between
-     * them (the sum of the radii, or the mover's radius for a polygon; {@link Contacts#radius}).
+     * them (the sum of the radii, or the mover's radius for a polygon; {@link Area#radiusBetween}).
      */
     ObjectNode result(Event event) {
         Entity mover = areaRun.peek(event.entity());
         Entity other = areaRun.peek(event.other());
-        double reach = other.shape().contactDistance(Contacts.radius(areaRun.area(), mover, other));
+        double reach = other.shape().contactDistance(areaRun.area().radiusBetween(mover, other));
         List<String> resources = List.of(event.entity(), event.other());
         List<Position> at = List.of(mover.position(), other.position());
         return WorldJson.toObject(new ContactBody(resources, at, reach));

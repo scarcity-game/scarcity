@@ -91,7 +91,7 @@ class SpawnTest {
         assertThat(catalogue.actionNames()).contains("spawn");
         assertThat(catalogue.effectNames()).contains("spawn-wait", "spawn-make");
         Actor actor = TestArea.actor(DEN, den(2.0, 4.0), Map.of());
-        assertThat(catalogue.start(Spawn.specFor(PARAMS), actor).duration(actor.entity())).isEqualTo(Spawn.ARM);
+        assertThat(catalogue.start(PARAMS.spec(), actor).duration(actor.entity())).isEqualTo(Spawn.ARM);
     }
 
     @Test

@@ -6,7 +6,6 @@ import com.pessimisticit.scarcity.world.model.Creature;
 import com.pessimisticit.scarcity.world.model.Draws;
 import com.pessimisticit.scarcity.world.model.Equipment;
 import com.pessimisticit.scarcity.world.model.Growth;
-import com.pessimisticit.scarcity.world.model.Ids;
 import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.Player;
 import com.pessimisticit.scarcity.world.model.Position;
@@ -133,7 +132,7 @@ public final class Characters {
                 .withSkills(Skills.varied(background.skills(), rng))
                 .withActions(ACTIONS)).toughenedAtMaking();
         List<Item> items = Kit.draw(rng, made, background.kit()).stream()
-                .map(item -> item.<Item>withId(Ids.newId(ResourceKind.ITEM, rng)))
+                .map(item -> item.<Item>withId(ResourceKind.ITEM.newId(rng)))
                 .toList();
         return new Character((Player) new Equipment(made, items).refreshed(), items);
     }

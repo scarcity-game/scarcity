@@ -4,7 +4,6 @@ import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Game;
-import com.pessimisticit.scarcity.world.model.Ids;
 import com.pessimisticit.scarcity.world.model.ItemTemplate;
 import com.pessimisticit.scarcity.world.model.Mob;
 import com.pessimisticit.scarcity.world.model.Position;
@@ -87,13 +86,13 @@ abstract class AbstractDbTest {
                     Collections.nCopies(4, new Cell.Neighbour(null, null)),
                     value instanceof Number number ? number.doubleValue() : 0.5);
         };
-        return resource.withId(Ids.newId(kind));
+        return resource.withId(kind.newId());
     }
 
     /** An entity named {@code tag} with {@code hp}, to list by filter. */
     static Resource tagged(String tag, int hp) {
         return physical(new Mob("test", tag)).withDamageable(true).withHp((double) hp)
-                .withId(Ids.newId(ResourceKind.ENTITY));
+                .withId(ResourceKind.ENTITY.newId());
     }
 
     /** At (1, 1), with the mass and radius a stored entity needs. */

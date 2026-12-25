@@ -96,7 +96,7 @@ class TraverseTest {
         assertThat(store.items()).as("nothing stays behind").isEmpty();
         assertThat(left.items()).extracting(Item::id).containsExactly(DAGGER, CAP);
 
-        Entity placeholder = Arrive.placeholder(left.entity(), left.items(), new Position(5.0, 4.0), 3.0);
+        Entity placeholder = new Arrive.Params(3.0).placeholder(left.entity(), left.items(), new Position(5.0, 4.0));
         Store below = new Store(Room.area(0.0)).put("entity:00000000-0000-4000-8000-0000000000b1", placeholder);
         below.warmUp(3.0, new ScriptedRandom());
         assertThat(below.itemsIn(ORBITER)).containsOnlyKeys(DAGGER, CAP);
@@ -107,7 +107,7 @@ class TraverseTest {
 
     private static Store arriving(double areaTime, double duration) {
         Entity traveller = Room.orbiter().withId(ORBITER);
-        Entity placeholder = Arrive.placeholder(traveller, List.of(), new Position(5.0, 4.0), duration);
+        Entity placeholder = new Arrive.Params(duration).placeholder(traveller, List.of(), new Position(5.0, 4.0));
         return new Store(Room.area(areaTime)).put("entity:00000000-0000-4000-8000-0000000000b1", placeholder);
     }
 

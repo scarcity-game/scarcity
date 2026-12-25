@@ -3,7 +3,6 @@ package com.pessimisticit.scarcity.world.db;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.pessimisticit.scarcity.world.model.Ids;
 import com.pessimisticit.scarcity.world.model.ResourceKind;
 import java.util.ArrayList;
 import java.util.List;
@@ -50,7 +49,7 @@ class ReaderTest extends DbTest {
 
     @Test
     void anUnknownAreaIsAnEmptyLog() {
-        JsonNode page = areaLogReader.read(Ids.newId(ResourceKind.AREA), 0, 10, null);
+        JsonNode page = areaLogReader.read(ResourceKind.AREA.newId(), 0, 10, null);
         assertThat(page.get("entries")).isEmpty();
         assertThat(page.get("first").isNull()).isTrue();
         assertThat(page.get("last").isNull()).isTrue();

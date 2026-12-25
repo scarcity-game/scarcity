@@ -4,10 +4,10 @@ import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.LastSeen;
 import com.pessimisticit.scarcity.world.model.Memory;
+import com.pessimisticit.scarcity.world.model.Outline;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Shape;
 import com.pessimisticit.scarcity.world.model.Sweep;
-import com.pessimisticit.scarcity.world.model.mesh.Plane;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
@@ -124,7 +124,7 @@ public final class Sight {
 
     /** Whether it sees {@code wall}, an entity with an outline of its own: its faces, as those of a wall's cell. */
     public boolean seesFaces(Entity wall) {
-        return Plane.toPolygon(viewer.position(), wall.polygon()) <= distance
+        return new Outline(wall.polygon()).distance(viewer.position()) <= distance
                 && seesOutline(wall.polygon(), wall.position());
     }
 

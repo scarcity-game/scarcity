@@ -160,9 +160,9 @@ class ChoicesTest {
     @Test
     void aSlowCreaturesStepIsWithinItsReach() {
         Entity toadstool = creature("toadstool", SELF, 0.0, 0.0);
-        assertThat(Step.reach(toadstool)).isLessThan(1.0);
+        assertThat(toadstool.stepLimit()).isLessThan(1.0);
         Position to = to(step(1).plan(situation(toadstool, Map.of())));
-        assertThat(to.distanceTo(toadstool.position())).isCloseTo(Step.reach(toadstool), offset(1e-9));
+        assertThat(to.distanceTo(toadstool.position())).isCloseTo(toadstool.stepLimit(), offset(1e-9));
     }
 
     @Test

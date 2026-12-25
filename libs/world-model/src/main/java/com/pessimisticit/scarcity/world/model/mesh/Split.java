@@ -1,6 +1,7 @@
 package com.pessimisticit.scarcity.world.model.mesh;
 
 import com.pessimisticit.scarcity.world.model.Position;
+import com.pessimisticit.scarcity.world.model.Segment;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -9,7 +10,7 @@ import java.util.List;
  * points where the line crosses an edge (each a new vertex of both pieces, and of the cell across
  * that edge). A vertex within {@link #ON_LINE} of the line is on it and goes to both pieces.
  *
- * @param left    the piece left of the line (from {@code a} toward {@code b}), counter-clockwise
+ * @param left    the piece left of the line (from {@code from} toward {@code to}), counter-clockwise
  * @param right   the piece right of it
  * @param crossed the edges the line crosses between their ends, with the point where
  */
@@ -27,20 +28,20 @@ record Split(List<Position> left, List<Position> right, List<Crossing> crossed) 
     }
 
     /**
-     * Cuts {@code polygon} by the line through {@code a} and {@code b}.
+     * Cuts {@code polygon} by the line through {@code from} and {@code to}.
      *
      * @throws IllegalArgumentException if the line doesn't pass through the polygon's inside, or a
      *     piece would be smaller than {@link #MIN_AREA} or thinner than {@link #MIN_THICKNESS}
      */
-    static Split of(List<Position> polygon, Position a, Position b) {
-        double length = a.distanceTo(b);
+    static Split of(List<Position> polygon, Position from, Position to) {
+        double length = from.distanceTo(to);
         if (length == 0.0) {
             throw new IllegalArgumentException("line: needs two different points");
         }
         int polygonSize = polygon.size();
         double[] side = new double[polygonSize];
         for (int i = 0; i < polygonSize; i++) {
-            double sideValue = Plane.cross(a, b, polygon.get(i)) / length;
+            double sideValue = from.cross(to, polygon.get(i)) / length;
             side[i] = Math.abs(sideValue) <= ON_LINE ? 0.0 : sideValue;
         }
         List<Position> left = new ArrayList<>();
@@ -56,7 +57,7 @@ record Split(List<Position> left, List<Position> right, List<Crossing> crossed) 
             }
             int j = (i + 1) % polygonSize;
             if (side[i] * side[j] < 0.0) {
-                Position at = Plane.along(vertex, polygon.get(j), side[i] / (side[i] - side[j]));
+                Position at = new Segment(vertex, polygon.get(j)).along(side[i] / (side[i] - side[j]));
                 left.add(at);
                 right.add(at);
                 crossed.add(new Crossing(vertex, polygon.get(j), at));

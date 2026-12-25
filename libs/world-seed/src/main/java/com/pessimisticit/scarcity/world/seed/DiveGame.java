@@ -4,7 +4,6 @@ import com.pessimisticit.scarcity.world.model.Creature;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Game;
 import com.pessimisticit.scarcity.world.model.GameSeed;
-import com.pessimisticit.scarcity.world.model.Ids;
 import com.pessimisticit.scarcity.world.model.Owner;
 import com.pessimisticit.scarcity.world.model.ResourceKind;
 import com.pessimisticit.scarcity.world.model.WorldJson;
@@ -37,8 +36,8 @@ public final class DiveGame {
      * every id; the diver is up on {@code level}'s stairs up.
      */
     public static DungeonStart make(Owner owner, Levels.Level level, RandomGenerator rng, String build) {
-        Game game = game(GameSeed.draw(rng, build)).withOwner(owner).withId(Ids.newId(ResourceKind.GAME, rng));
-        Creature diver = (Creature) diver(level).<Entity>withId(Ids.newId(ResourceKind.ENTITY, rng));
+        Game game = game(GameSeed.draw(rng, build)).withOwner(owner).withId(ResourceKind.GAME.newId(rng));
+        Creature diver = (Creature) diver(level).<Entity>withId(ResourceKind.ENTITY.newId(rng));
         return DungeonStart.begin(game, new Inhabitant(diver, List.of()), level, rng);
     }
 

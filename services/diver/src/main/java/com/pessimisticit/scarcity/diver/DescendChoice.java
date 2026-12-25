@@ -30,6 +30,6 @@ public final class DescendChoice implements Choice {
         if (!Stairway.inReach(situation.entity(), stairs.get())) {
             return Plan.none("the stairs down are out of reach");
         }
-        return Plan.of(Traverse.specFor(new Traverse.Params(stairs.get().id())));
+        return Plan.of(new Traverse.Params(stairs.get().id()).spec());
     }
 }

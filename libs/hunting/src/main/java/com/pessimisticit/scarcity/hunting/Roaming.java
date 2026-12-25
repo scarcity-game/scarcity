@@ -68,7 +68,7 @@ public class Roaming {
 
     private Plan go(Situation turn) {
         Entity self = turn.entity();
-        double limit = Math.min(maxDistance, Step.reach(self));
+        double limit = Math.min(maxDistance, self.stepLimit());
         if (self.radius() == null || limit <= 0.0) {
             return Plan.none("cannot step");
         }

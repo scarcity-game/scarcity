@@ -8,7 +8,6 @@ import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Faction;
-import com.pessimisticit.scarcity.world.model.Ids;
 import com.pessimisticit.scarcity.world.model.LastSeen;
 import com.pessimisticit.scarcity.world.model.Materials;
 import com.pessimisticit.scarcity.world.model.Memory;
@@ -258,7 +257,7 @@ class TurnContextsTest {
         CellMesh mesh = CellMesh.generate(List.of(
                 new CellMesh.Piece(List.of(new Position(0, 0), new Position(1, 0), new Position(1, 1), new Position(0, 1)), true),
                 new CellMesh.Piece(List.of(new Position(1, 0), new Position(2, 0), new Position(2, 1), new Position(1, 1)), false)),
-                () -> Ids.newId(ResourceKind.CELL, rng));
+                () -> ResourceKind.CELL.newId(rng));
         return mesh.cells().stream().map(cell -> (Cell) cell.withVersion(1)).toList();
     }
 }

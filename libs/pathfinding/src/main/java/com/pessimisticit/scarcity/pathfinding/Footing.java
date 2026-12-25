@@ -4,7 +4,6 @@ import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Shape;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
-import com.pessimisticit.scarcity.world.model.rules.Contacts;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.DoubleStream;
@@ -27,7 +26,7 @@ public record Footing(AreaView areaView, String moverId) {
      * nowhere near, {@code picked} as it is: {@link Pathfinder} says how far it gets.
      */
     public Optional<Position> at(Position picked) {
-        double radius = Contacts.wallRadius(areaView.area(), areaView.peek(moverId));
+        double radius = areaView.area().wallRadius(areaView.peek(moverId));
         List<List<Position>> walls = Pathfinder.obstacles(areaView.entities(), moverId)
                 .map(Entity::shape).filter(Shape.Polygon.class::isInstance)
                 .map(shape -> ((Shape.Polygon) shape).vertices())
