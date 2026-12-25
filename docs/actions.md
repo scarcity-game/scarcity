@@ -282,6 +282,29 @@ It sees a cell when such a line reaches the cell's middle, a corner or the
 middle of an edge. A wall that stands between it and an entity it perceives is
 always sent, so its service knows what it can't strike through.
 
+### Hearing
+An action or effect that makes a noise says how loud it is, by triggering the
+`noise` effect (`Noise`, `Hearing` in `libs/world-model`). Mobs don't hear yet
+(#1586).
+- **A player's or npc's `step`** makes a quiet one as it starts, along the way it
+  sets out on: louder with mass, quieter with dexterity. A mob's makes none, or
+  mobs would keep each other awake.
+- **A blow** makes a loud one where the striker stands, and a throw where it
+  lands: bludgeoning over slashing over piercing, a blow of mixed types as its
+  loudest. A miss makes half the noise of a hit, a thrown thing less the lighter
+  it is.
+- **A `yell`** makes the loudest.
+- **Loudness falls with the square of the distance:** a noise reaches a listener
+  as `loudness / d²`, with `d` at least 1 m. One made along a leg walked is heard
+  from the leg's nearest point. Walls don't muffle it.
+- **Hearing is certain, never a draw.** A listener hears what reaches it at 1 or
+  more, once multiplied by its skill factor for `listening` (`creatures.md`,
+  "Skills") and by `1 + ln(1 + intelligence / 10)`.
+- **What it learns** is the kind, how loud it was there, and the nearest of eight
+  directions (`north`, `north-east`, …; north is the way y grows), absent when it
+  was right there. **Never where it was or who made it.** So a rule that tells a
+  listener anything puts it in `hear`, not in `noise`, which names both.
+
 ### Memory
 `world` keeps a mob's memory and sends it as `memory`:
 - **`lastSeen`** has the creatures it is hostile to, each where and when it last
@@ -299,6 +322,11 @@ always sent, so its service knows what it can't strike through.
 - `Mind` is typed. A new intelligence adds the modes and optional fields it
   needs. A stored one must still read, so taking a mode or a field out needs a
   migration of `mob_memory`.
+- **A key a pod doesn't know in the memory, the mind, the turn request or the
+  response is ignored**, so an older pod reads what a newer one wrote, and drops the
+  key if it saves the memory. So a mob has to do without any new key: never keep in
+  its memory what must not be lost. The entities, cells and actions inside stay
+  strict, as do new values of a known key, such as a `mode`.
 - Memory is saved in the transaction that commits the action, apart from the
   resources. **No read, subscription or log shows it to a player.** It goes with
   its mob, and a mob that crosses to another area starts afresh.
@@ -353,3 +381,30 @@ when the striker has no attributes, or the target has no hp or isn't in the
 striker's area.
 
 A target out of the player's sight (`resources.md`, "What a player sees") is a `422`.
+
+### The way to a point
+`GET /api/world/way?entity=<entity>&x=<m>&y=<m>` (a user's or a service's JWT)
+says how the entity gets to a point by `step`s, round walls and whoever stands in
+the way now (`libs/pathfinding`). It draws and changes nothing. **Clients never
+plan a way themselves**, and ask again after each step.
+
+```json
+{"way": {"legs": [{"x": 4.1, "y": 2.35}, {"x": 7.6, "y": 5.5}],  // the end of each straight leg
+         "length": 6.81}}                                        // metres, all legs together
+```
+
+- `{"way": null}` when no way is known: there is none, or the point is in rock,
+  outside the area or on floor the player hasn't seen. Nothing says which. No legs
+  when the entity is there.
+- A leg may be longer than one `step` reaches.
+- **A point too near a wall** for the entity's body is moved off it, so the last
+  leg may end up to about its radius from the point asked for.
+- **To a creature**, ask for its position and stop short of it. The last leg ends
+  inside it.
+- **It is planned over the player's view** (`resources.md`, "What a player sees"),
+  what is remembered included, so it tells of nothing unseen. A way may turn out
+  blocked: the `step` is cut short.
+
+400 when a parameter is missing or `x` or `y` isn't a finite number, 401 as
+above, 404 for an entity that doesn't exist or isn't in the
+view, 422 when it has no `speed`.

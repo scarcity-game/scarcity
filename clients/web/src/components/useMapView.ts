@@ -153,7 +153,7 @@ function useViewState(base: Box, follow: MapFollow | null) {
 /**
  * The map's view: a viewBox the user pans (drag, arrow keys) and zooms (wheel and trackpad pinch,
  * plus and minus keys, the buttons). No custom box means fitted: the whole room, following its size.
- * `arrowKeys: false` leaves the arrows to someone else (move mode steps with them).
+ * `arrowKeys: false` leaves the arrows to someone else (the user's character steps with them).
  */
 export function useMapView(base: Box, follow: MapFollow | null = null, arrowKeys = true) {
   const { box, isFitted, actions } = useViewState(base, follow);

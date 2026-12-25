@@ -9,6 +9,7 @@ import com.pessimisticit.scarcity.world.model.Controller;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Turn;
+import com.pessimisticit.scarcity.world.model.WorldJson;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
 import java.util.Collections;
 import java.util.HashMap;
@@ -62,7 +63,7 @@ class FogTest {
     private static Entity hero(double x, double y) {
         return Room.state("""
                 {"resourceKind":"entity","entityKind":"player","prototype":"hero","name":"hero","position":{"x":%s,"y":%s},
-                 "speed":1.0,"radius":0.3,"actions":["step","wait"],"controller":{"kind":"user","sub":"%s"}}"""
+                 "speed":1.0,"mass":70000.0,"radius":0.3,"actions":["step","wait"],"controller":{"kind":"user","sub":"%s"}}"""
                 .formatted(x, y, "00000000-0000-4000-8000-0000000000aa"));
     }
 
@@ -191,5 +192,22 @@ class FogTest {
 
         assertThat(Fog.fresh(withCells).seen().things()).containsKeys(near, DIVIDER)
                 .doesNotContainKeys(hidden, hiddenWall);
+    }
+
+    @Test
+    void asAnAreaItHoldsWhatWasSeenAndNothingElse() {
+        assertThat(seen.areaView().entities()).containsKeys(HERO, DIVIDER).doesNotContainKey(RAT);
+        assertThat(seen.areaView().area()).isEqualTo(seen.area());
+    }
+
+    @Test
+    void asAnAreaItLeavesOutAWallWhoseCellIsNotSeen() {
+        String wall = "entity:00000000-0000-4000-8000-0000000000e9";
+        Entity shapeless = WorldJson.fromJson("""
+                {"resourceKind":"entity","entityKind":"fixed","prototype":"wall","name":"granite wall","overlap":false,
+                 "position":{"x":1.0,"y":1.0},"cell":"cell:00000000-0000-4000-8000-000000000099"}""", Entity.class).withId(wall);
+        Map<String, Seen> things = new HashMap<>(seen.things());
+        things.put(wall, new Seen(shapeless, seen.area().id()));
+        assertThat(new SeenArea(seen.area(), things).areaView().entities()).doesNotContainKey(wall).containsKey(HERO);
     }
 }

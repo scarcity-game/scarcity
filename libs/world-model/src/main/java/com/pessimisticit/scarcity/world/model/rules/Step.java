@@ -5,7 +5,9 @@ import com.pessimisticit.scarcity.world.model.Check;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.InvalidAction;
 import com.pessimisticit.scarcity.world.model.Position;
+import com.pessimisticit.scarcity.world.model.Soft;
 import com.pessimisticit.scarcity.world.model.Timing;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -18,15 +20,28 @@ import java.util.Optional;
  * invalid to start one that touches what it moves toward, or one beyond the
  * entity's {@link #reach} (give or take {@link Contacts#TOUCH}, so a step aimed at exactly the
  * reach isn't refused for a rounding error): a fast entity can go further in one step.
+ * A player's or npc's makes a quiet noise (docs/actions.md, "Hearing").
  */
 public final class Step implements Action<Step.Params> {
 
-    public static final Step INSTANCE = new Step();
+    public static final Step INSTANCE = new Step(Noise.INSTANCE);
+
+    /** How loud a step of someone of {@link #USUAL_MASS} with no dexterity is, a metre away. */
+    static final double LOUDNESS = 10.0;
+
+    /** The mass, in grams, that makes a step as loud as {@link #LOUDNESS}; it grows with the mass's square root. */
+    static final double USUAL_MASS = 70_000.0;
+
+    /** The {@code k} of dexterity's {@link Soft} curve, whose factor divides a step's loudness. */
+    static final double DEXTERITY_K = 10.0;
 
     /** The longest one step may take, in seconds of game time: its reach is speed x this. */
     public static final double MAX_DURATION = Entity.MAX_STEP_DURATION;
 
-    private Step() {
+    private final Effect<Noise.Params> noise;
+
+    private Step(Effect<Noise.Params> noise) {
+        this.noise = noise;
     }
 
     public record Params(@JsonProperty(required = true) Position to) {
@@ -95,6 +110,26 @@ public final class Step implements Action<Step.Params> {
             throw new InvalidAction("to: the step starts touching "
                     + contact.other() + ", which it moves toward");
         }
+    }
+
+    /**
+     * Its noise, along the way it sets out on, for a player or npc: it sounds as the step starts, since an interrupted
+     * one ends with no effects. A mob's makes none, or mobs would keep each other awake.
+     */
+    @Override
+    public List<EffectCall<?>> onStart(Params params, Actor self) {
+        Entity entity = self.entity();
+        if (!entity.occupies()) {
+            return List.of();
+        }
+        return List.of(noise.call(new Noise.Params(Noise.Kind.STEP, loudness(entity), entity.position(), params.to(),
+                self.id())));
+    }
+
+    private static double loudness(Entity walker) {
+        double heavy = Math.sqrt(walker.mass() / USUAL_MASS);
+        return walker.attributes() == null ? LOUDNESS * heavy
+                : LOUDNESS * heavy / (1 + Soft.of(walker.attributes().dexterity(), DEXTERITY_K));
     }
 
     @Override

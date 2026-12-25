@@ -85,7 +85,7 @@ describe('the controls for my entity: the frame and the bar', () => {
   it('has a control per action, in the entity order, and the item panels', async () => {
     await openArea();
     const bar = screen.getByRole('toolbar', { name: 'Actions' });
-    expect(within(bar).getByRole('button', { name: 'Move' })).toHaveAttribute(
+    expect(within(bar).getByRole('button', { name: 'Navigate' })).toHaveAttribute(
       'aria-pressed',
       'false',
     );
@@ -120,7 +120,10 @@ describe('the controls for my entity: the camera', () => {
 
   it('stops following on a pan and centres again on Centre', async () => {
     await openArea();
-    fireEvent.keyDown(screen.getByRole('img', { name: 'Room' }), { key: 'ArrowRight' });
+    const svg = screen.getByRole('img', { name: 'Room' });
+    fireEvent.pointerDown(svg, { pointerId: 1, button: 0, clientX: 50, clientY: 50 });
+    fireEvent.pointerMove(svg, { pointerId: 1, clientX: 90, clientY: 50 });
+    fireEvent.pointerUp(svg, { pointerId: 1, clientX: 90, clientY: 50 });
     expect(centre()).toHaveAttribute('aria-pressed', 'false');
     fireEvent.click(centre());
     expect(centre()).toHaveAttribute('aria-pressed', 'true');

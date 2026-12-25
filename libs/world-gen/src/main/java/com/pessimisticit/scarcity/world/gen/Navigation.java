@@ -80,36 +80,10 @@ final class Navigation {
     boolean joined(int fromCell, int toCell) {
         Position from = graph.centroid(fromCell);
         Position to = graph.centroid(toCell);
+        Segment way = new Segment(from, to);
         final AtomicBoolean near = new AtomicBoolean(false);
         walls.near(Math.min(from.x(), to.x()), Math.min(from.y(), to.y()), Math.max(from.x(), to.x()),
-                Math.max(from.y(), to.y()), need, wallIndex -> { if (!near.get()) { near.set(distance(from, to, walls.polygon(wallIndex)) < need); } });
+                Math.max(from.y(), to.y()), need, wallIndex -> { if (!near.get()) { near.set(way.distanceTo(walls.polygon(wallIndex)) < need); } });
         return !near.get();
-    }
-
-    /** From the segment {@code from}-{@code to} to a convex polygon outside it. */
-    private static double distance(Position from, Position to, List<Position> polygon) {
-        double best = Double.POSITIVE_INFINITY;
-        for (int i = 0; i < polygon.size(); i++) {
-            Position vertexA = polygon.get(i);
-            Position vertexB = polygon.get((i + 1) % polygon.size());
-            if (crosses(from, to, vertexA, vertexB)) {
-                return 0.0;
-            }
-            best = Math.min(best, Math.min(Math.min(Clearance.toSegment(from, vertexA, vertexB), Clearance.toSegment(to, vertexA, vertexB)),
-                    Math.min(Clearance.toSegment(vertexA, from, to), Clearance.toSegment(vertexB, from, to))));
-        }
-        return best;
-    }
-
-    private static boolean crosses(Position from, Position to, Position p0, Position p1) {
-        double d1 = cross(from, to, p0);
-        double d2 = cross(from, to, p1);
-        double d3 = cross(p0, p1, from);
-        double d4 = cross(p0, p1, to);
-        return ((d1 > 0) != (d2 > 0)) && ((d3 > 0) != (d4 > 0));
-    }
-
-    private static double cross(Position p0, Position p1, Position p2) {
-        return (p1.x() - p0.x()) * (p2.y() - p0.y()) - (p1.y() - p0.y()) * (p2.x() - p0.x());
     }
 }

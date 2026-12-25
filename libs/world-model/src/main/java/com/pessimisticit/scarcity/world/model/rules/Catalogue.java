@@ -45,6 +45,7 @@ public final class Catalogue {
         Experience experience = new Experience(levelUp);
         DiscoverSkill discoverSkill = DiscoverSkill.INSTANCE;
         RaiseSkill raiseSkill = RaiseSkill.INSTANCE;
+        Hear hear = new Hear(discoverSkill);
         Die die = new Die(settle, experience);
         Bleed bleed = Bleed.INSTANCE;
         NextStage nextStage = NextStage.INSTANCE;
@@ -62,9 +63,9 @@ public final class Catalogue {
                 List.of(new Spawn(spawnWait, spawnMake), Step.INSTANCE, Wait.INSTANCE, decay, new Traverse(depart),
                         new Arrive(appear), new Age(nextStage), DigAction.INSTANCE, FillAction.INSTANCE,
                         new PickUp(take), new DropAction(drop), new EquipAction(equip), new UnequipAction(unequip),
-                        new Train(raiseSkill)),
+                        new Train(raiseSkill), new Yell(Noise.INSTANCE)),
                 List.of(spawnWait, spawnMake, create, destroy, die, nextStage, bleed, breakEffect, settle, createItem, stack, depart, appear, Fill.INSTANCE, Dig.INSTANCE,
-                        take, drop, equip, unequip, experience, levelUp, discoverSkill, raiseSkill));
+                        take, drop, equip, unequip, experience, levelUp, discoverSkill, raiseSkill, Noise.INSTANCE, hear));
     }
 
     /** A catalogue of these types; two with one name are an error. */

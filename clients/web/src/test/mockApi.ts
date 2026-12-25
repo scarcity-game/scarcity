@@ -11,7 +11,8 @@ export interface RecordedRequest {
 type Handler = (request: RecordedRequest) => Response | Promise<Response>;
 
 /**
- * Replaces global fetch with a router keyed by "METHOD /path". Returns the
+ * Replaces global fetch with a router keyed by "METHOD /path", or without its
+ * query for every query that has no key of its own. Returns the
  * list of requests seen. An unmocked request fails the fetch (and so shows up
  * as a network error in the UI) and is recorded in `unmatched`.
  */
@@ -50,7 +51,7 @@ export function mockApi(routes: Record<string, Handler | Handler[]>) {
     const request = requestOf(input, init);
     requests.push(request);
     const key = `${request.method} ${request.path}`;
-    const handler = nextHandler(queues.get(key));
+    const handler = nextHandler(queues.get(key) ?? queues.get(key.split('?')[0]!));
     if (!handler) {
       unmatched.push(key);
       throw new TypeError(`Unmocked request: ${key}`);

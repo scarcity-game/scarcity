@@ -14,4 +14,10 @@ public abstract class Demon extends Species {
     protected Demon(String prototype, String name) {
         super(prototype, name, CATEGORY);
     }
+
+    /** It has a voice to yell with. */
+    @Override
+    public boolean voiced() {
+        return true;
+    }
 }

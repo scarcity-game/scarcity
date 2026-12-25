@@ -17,6 +17,7 @@ import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.Resource;
 import com.pessimisticit.scarcity.world.model.ResourceKind;
+import com.pessimisticit.scarcity.world.model.rules.AreaView;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -73,6 +74,16 @@ public final class AreaRepository {
         List<Entity> entities = entities(areaId);
         return new AreaSnapshot(area, entities, items(areaId), logTable.roots(areaId, actionSeqs(entities)), cells(areaId),
                 new GameRelations(resourceStore).of(areaId));
+    }
+
+    /**
+     * The area as clients are shown it (docs/resources.md, "What a player sees"): its player's view, what is remembered
+     * included, else all of it. For an answer that must not tell more than that.
+     *
+     * @throws ResourceNotFoundException if there is no such area
+     */
+    public AreaView loadShown(String areaId) {
+        return shownAreas.view(areaId).orElseGet(() -> load(areaId).view());
     }
 
     private SortedMap<String, Cell> cells(String areaId) {

@@ -79,6 +79,15 @@ public record LevelShape(double width, double height, double cellSide) {
     public static final double LOOPS_MAX = 0.3;
 
     /**
+     * Drunkard's walks (#423): the share of the area the walkers could open that they do ({@code share}), centred on
+     * 0.25 (sd 0.05), truncated to [{@value #WALK_MIN}, {@value #WALK_MAX}): below that a small level is a tunnel or
+     * two, above it the tunnels run together.
+     */
+    public static final double WALK_MEAN = 0.25;
+    public static final double WALK_MIN = 0.18;
+    public static final double WALK_MAX = 0.35;
+
+    /**
      * The ranges the size and cell side are drawn from: {@link #FULL} in production, a narrow one where a test
      * wants small quick levels (services/world's {@code world.levels}). The widths and heights are the
      * gaussians of {@link #WIDTH_MEAN} and {@link #HEIGHT_MEAN}, each mean held inside the range, truncated

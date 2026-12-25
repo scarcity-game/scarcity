@@ -14,4 +14,10 @@ public abstract class Spectre extends Species {
     protected Spectre(String prototype, String name) {
         super(prototype, name, CATEGORY);
     }
+
+    /** It has a voice to yell with. */
+    @Override
+    public boolean voiced() {
+        return true;
+    }
 }

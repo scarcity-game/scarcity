@@ -108,7 +108,7 @@ final class Chambers {
         return Math.sqrt(area / graph.size());
     }
 
-    private static double area(List<Position> polygon) {
+    static double area(List<Position> polygon) {
         double twice = 0.0;
         for (int i = 0; i < polygon.size(); i++) {
             Position firstVertex = polygon.get(i);

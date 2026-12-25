@@ -42,7 +42,7 @@ A creature has all four attributes, floats > 0, or none.
 
 | key | meaning |
 |---|---|
-| `level` | the **character level is `floor(level)`**, at least 1, and the fraction is the progress to the next. Every rule that reads a level reads the floor. It rises through `experience` (`action-types.md`), over several levels at once if the share is big |
+| `level` | the **character level is `floor(level)`**, at least 1, and the fraction is the progress to the next. Rules read the exact `level`. The character level is only for what comes in wholes: a `level-up` as `level` passes a whole number, and the cost of the next level. It rises through `experience` (`action-types.md`), over several levels at once if the share is big |
 | `strength` | multiplies its blows and throws, offsets a held weapon's mass, and carries weight before encumbrance lowers evasion |
 | `dexterity` | raises accuracy and evasion |
 | `intelligence` | no rule reads it yet |
@@ -163,6 +163,7 @@ when there are none.
 | `armour` | being struck at in body armour | encumbrance |
 | `shields` | being struck at while holding a shield, or bashing | the shield's evasion; accuracy, damage and time of a bash |
 | `toughness` | losing hp and living | `maxHp` ("Max hp") |
+| `listening` | hearing something from out of sight, for a creature a user plays | how faint a noise it hears (`actions.md`, "Hearing") |
 
 Every skill acts through one factor, `1 + ln(1 + level / 9)`: 1 at 0 or
 undiscovered, with no cap. Skills add no draw to a fight.

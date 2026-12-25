@@ -16,6 +16,7 @@ import com.pessimisticit.scarcity.world.model.rules.Effect;
 import com.pessimisticit.scarcity.world.model.rules.EffectContext;
 import com.pessimisticit.scarcity.world.model.rules.LogTag;
 import com.pessimisticit.scarcity.world.model.rules.MessageType;
+import com.pessimisticit.scarcity.world.model.rules.Noise;
 import com.pessimisticit.scarcity.world.model.rules.RayCast;
 
 /**
@@ -46,9 +47,11 @@ public final class LineAttack implements Effect<LineAttack.Params> {
     private final Effect<Damage.Params> damage;
     private final Effect<Break.Params> breakEffect;
     private final Effect<DiscoverSkill.Params> discoverSkill;
+    private final Effect<Noise.Params> noise;
 
     public LineAttack(Effect<Damage.Params> damage, Effect<Break.Params> breakEffect,
-            Effect<DiscoverSkill.Params> discoverSkill) {
+            Effect<DiscoverSkill.Params> discoverSkill, Effect<Noise.Params> noise) {
+        this.noise = noise;
         this.damage = damage;
         this.breakEffect = breakEffect;
         this.discoverSkill = discoverSkill;
@@ -122,6 +125,8 @@ public final class LineAttack implements Effect<LineAttack.Params> {
         }
         ctx.trigger(breakEffect.call(
                 new Break.Params(point, mass, projectile.p(), projectile.item(), projectile.debris())));
+        double loudness = new Din(damageTypes(projectile)).hit() * Math.sqrt(mass / GRAMS_PER_KILOGRAM);
+        ctx.trigger(noise.call(new Noise.Params(Noise.Kind.FIGHT, loudness, point, null, params.source())));
     }
 
     /** The thrower's {@code throwing} skill factor; 1 for one that is gone or has not discovered it. */

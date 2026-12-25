@@ -55,6 +55,7 @@ class LogEntryTest {
                         "effect event 2", // break
                         "effect event 2", // settle
                         "effect event 2", // create-item (the rubble)
+                        "effect noise 2", // where it landed
                         "action-end wait 1", // the rat
                         "action-start wait 1",
                         "action-end attack 1", // the throw's recovery
