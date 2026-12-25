@@ -36,7 +36,7 @@ class MicrobePropertiesTest {
             CommonProperties props = ctx.getBean(CommonProperties.class);
             assertThat(props.principal()).isEqualTo("microbe");
             assertThat(props.mode()).isEqualTo(CommonProperties.Mode.ENDPOINT);
-            assertThat(props.weights()).containsOnlyKeys("strike", "step", "wait");
+            assertThat(props.weights()).containsOnlyKeys("sleep", "strike", "step", "wait");
             assertThat(ctx.getBean(EndpointProperties.class).jwkSetUri().toString()).endsWith("/jwks.json");
             MicrobeProperties microbe = ctx.getBean(MicrobeProperties.class);
             assertThat(microbe.stepSettings().distance()).isEqualTo(1.0);

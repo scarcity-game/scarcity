@@ -25,6 +25,7 @@ import com.pessimisticit.scarcity.world.model.Mind.Mode;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Stairs;
 import com.pessimisticit.scarcity.world.model.rules.Noise;
+import com.pessimisticit.scarcity.world.model.rules.Sleep;
 import com.pessimisticit.scarcity.world.model.rules.Traverse;
 import com.pessimisticit.scarcity.world.model.rules.Yell;
 import java.util.List;
@@ -42,7 +43,7 @@ class HunterTest {
     private static final Position RIGHT = new Position(8.5, 1.5);
 
     /** It has seen a foe just now, so it doesn't yell. */
-    private static final Memory ALARMED = Memory.NONE.withMind(new Mind(Mode.HUNT, 0.0, null, null, 0.0));
+    private static final Memory ALARMED = Memory.NONE.withMind(new Mind(Mode.HUNT, 0.0, null, null).alarmedAt(0.0));
 
     private static Memory inMind(Mode mode, double since, Position goal) {
         return new Memory(List.of(), new Mind(mode, since, 0.3, goal));
@@ -223,7 +224,7 @@ class HunterTest {
     }
 
     private static List<String> feasible(Hunter hunter, Situation turn) {
-        return Stream.of("yell", "strike", "traverse", "step", "wait")
+        return Stream.of("sleep", "yell", "strike", "traverse", "step", "wait")
                 .filter(name -> new HuntChoice(name, hunter).plan(turn).feasible()).toList();
     }
 
@@ -271,5 +272,21 @@ class HunterTest {
         Position along = to(hunter(1).plan(turn));
         assertThat(atTheWall.position().compassTo(along)).isEqualTo(Compass.NORTH);
         assertThat(ClearStep.clear(turn.areaView(), atTheWall, along)).isTrue();
+    }
+
+    @Test
+    void withNothingToDoForLongItSleepsButNotWhileItFlees() {
+        Entity lynx = beast("lynx", SELF, LEFT, 1.0);
+        Hunter hunter = hunter(1);
+        Situation first = turn(lynx, 10.0, Memory.NONE);
+        Memory memory = Den.after(first, hunter.plan(first));
+        assertThat(mind(hunter.plan(first)).awake()).as("one just made is awake").isEqualTo(10.0);
+        assertThat(type(hunter.plan(turn(lynx, 39.9, memory)))).isEqualTo("step");
+        Plan sleep = hunter.plan(turn(lynx, 40.0, memory));
+        assertThat(sleep.actionSpec()).isEqualTo(Sleep.specFor());
+        assertThat(mind(sleep)).extracting(Mind::awake, Mind::nerve).containsExactly(null, memory.mind().nerve());
+        // Badly hurt, it hides and heals awake; a scratch doesn't keep it up.
+        assertThat(type(hunter.plan(turn(beast("lynx", SELF, LEFT, 0.05), 40.0, memory)))).isEqualTo("wait");
+        assertThat(type(hunter.plan(turn(beast("lynx", SELF, LEFT, 0.9), 40.0, memory)))).isEqualTo("sleep");
     }
 }

@@ -2,11 +2,13 @@ package com.pessimisticit.scarcity.brawler;
 
 import com.pessimisticit.scarcity.controller.Choice;
 import com.pessimisticit.scarcity.controller.CommonProperties;
+import com.pessimisticit.scarcity.controller.Slumber;
 import com.pessimisticit.scarcity.hunting.Alarm;
 import com.pessimisticit.scarcity.hunting.Paths;
 import com.pessimisticit.scarcity.hunting.Quarry;
 import com.pessimisticit.scarcity.hunting.Roaming;
 import com.pessimisticit.scarcity.hunting.Trail;
+import com.pessimisticit.scarcity.world.model.rules.Sleep;
 import com.pessimisticit.scarcity.world.model.rules.Yell;
 import io.micrometer.observation.ObservationRegistry;
 import java.util.random.RandomGenerator;
@@ -44,27 +46,51 @@ class BrawlerConfig {
     }
 
     @Bean
-    Choice yellChoice(Alarm alarm) {
-        return new YellChoice(alarm);
+    Slumber slumber(BrawlerProperties brawlerProperties, CommonProperties commonProperties) {
+        return new Slumber(brawlerProperties.sleepSettings().quiet(), commonProperties.allows(Sleep.NAME));
     }
 
     @Bean
-    Choice strikeChoice(Quarry quarry, Alarm alarm) {
-        return new CalmChoice(new StrikeChoice(quarry), alarm);
+    Rest rest(Slumber slumber, Alarm alarm) {
+        return new Rest(slumber, alarm);
     }
 
     @Bean
-    Choice traverseChoice(Trail trail, Alarm alarm) {
-        return new CalmChoice(new TraverseChoice(trail), alarm);
+    Choice sleepChoice(Slumber slumber) {
+        return slumber.choice();
     }
 
     @Bean
-    Choice stepChoice(Quarry quarry, Trail trail, Roaming roaming, Alarm alarm, BrawlerProperties brawlerProperties) {
-        return new CalmChoice(new StepChoice(quarry, trail, roaming, brawlerProperties), alarm);
+    Choice yellChoice(Slumber slumber, Alarm alarm) {
+        return slumber.unless(new YellChoice(alarm));
     }
 
     @Bean
-    Choice waitChoice(Quarry quarry, Trail trail, Roaming roaming, Alarm alarm, BrawlerProperties brawlerProperties) {
-        return new CalmChoice(new WaitChoice(quarry, trail, roaming, brawlerProperties), alarm);
+    Choice strikeChoice(Quarry quarry, Rest rest) {
+        return rest.unless(new StrikeChoice(quarry));
+    }
+
+    @Bean
+    Choice traverseChoice(Trail trail, Rest rest) {
+        return rest.unless(new TraverseChoice(trail));
+    }
+
+    @Bean
+    Choice stepChoice(Quarry quarry, Trail trail, Roaming roaming, Rest rest, BrawlerProperties brawlerProperties) {
+        return rest.unless(new StepChoice(quarry, trail, roaming, brawlerProperties));
+    }
+
+    @Bean
+    Choice waitChoice(Quarry quarry, Trail trail, Roaming roaming, Rest rest, BrawlerProperties brawlerProperties) {
+        return rest.unless(new WaitChoice(quarry, trail, roaming, brawlerProperties));
+    }
+
+    /** What comes before every other choice: falling asleep, then yelling. */
+    record Rest(Slumber slumber, Alarm alarm) {
+
+        /** {@code choice}, but not feasible when either is. */
+        Choice unless(Choice choice) {
+            return slumber.unless(new CalmChoice(choice, alarm));
+        }
     }
 }

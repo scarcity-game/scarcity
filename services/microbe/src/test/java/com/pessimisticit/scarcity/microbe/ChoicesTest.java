@@ -34,7 +34,8 @@ class ChoicesTest {
     private static final String KIN = "entity:00000000-0000-4000-8000-0000000000e3";
     private static final String WALL = "entity:00000000-0000-4000-8000-0000000000c1";
     private static final MicrobeProperties PROPERTIES = new MicrobeProperties(
-            new MicrobeProperties.StepSettings(1.0, 0.4), new MicrobeProperties.WaitSettings(1.0));
+            new MicrobeProperties.StepSettings(1.0, 0.4), new MicrobeProperties.SleepSettings(30.0),
+            new MicrobeProperties.WaitSettings(1.0));
 
     /** The creature as microbe gets it: read from world's JSON. */
     private static Entity creature(String prototype, String id, double x, double y) {

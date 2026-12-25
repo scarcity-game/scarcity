@@ -13,7 +13,7 @@ import java.util.List;
 /**
  * {@code noise}: something sounded (docs/actions.md, "Hearing"). Of the creatures that hear it, but the one that made
  * it, it triggers {@code hear} for each a user plays and tells each mob a service plays ({@link EffectContext#heard}). It
- * changes nothing, so it interrupts nobody. Deterministic.
+ * changes nothing, so it interrupts nobody, but a dormant mob that hears it wakes. Deterministic.
  */
 public final class Noise implements Effect<Noise.Params> {
 

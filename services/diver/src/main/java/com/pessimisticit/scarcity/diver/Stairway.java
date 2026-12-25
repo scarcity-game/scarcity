@@ -5,10 +5,13 @@ import com.pessimisticit.scarcity.pathfinding.Pathfinder;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Stairs;
+import com.pessimisticit.scarcity.world.model.rules.AreaView;
 import com.pessimisticit.scarcity.world.model.rules.Traverse;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.TreeMap;
 import org.springframework.stereotype.Component;
 
 /**
@@ -42,7 +45,8 @@ public class Stairway {
 
     /**
      * The waypoints from the diver to the nearest stairs down, round every wall and other obstacle
-     * as they are this turn ({@link Pathfinder}): empty when there are no stairs down or no way to
+     * as they are this turn ({@link Pathfinder}), or, with none, the way there would be without the mobs that sleep in
+     * it: empty when there are no stairs down or no way to
      * them. Planned once per turn, from the same entities as {@link #down}, so the first leg is
      * one {@code step} world allows.
      */
@@ -59,7 +63,16 @@ public class Stairway {
         if (turn.entity().speed() == null) {
             return Optional.empty();
         }
-        return Pathfinder.path(turn.areaView(), turn.entity().id(), to);
+        AreaView all = turn.areaView();
+        String self = turn.entity().id();
+        return Pathfinder.path(all, self, to).or(() -> Pathfinder.path(withoutSleepers(all), self, to));
+    }
+
+    /** The area without its dormant mobs: one never gets out of the way by itself, but the noise of steps toward it wakes it. */
+    private static AreaView withoutSleepers(AreaView all) {
+        Map<String, Entity> awake = new TreeMap<>(all.entities());
+        awake.values().removeIf(Entity::dormant);
+        return AreaView.of(all.areaId(), all.area(), awake, all.cells());
     }
 
     /** Whether {@code stairs} are close enough for {@code traverse}. */

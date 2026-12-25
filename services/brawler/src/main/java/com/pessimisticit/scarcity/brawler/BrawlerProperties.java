@@ -18,6 +18,7 @@ public record BrawlerProperties(
         @NotNull @Valid @Name("step") StepSettings stepSettings,
         @NotNull @Valid @Name("search") SearchSettings searchSettings,
         @NotNull @Valid @Name("alarm") AlarmSettings alarmSettings,
+        @NotNull @Valid @Name("sleep") SleepSettings sleepSettings,
         @NotNull @Valid @Name("wait") WaitSettings waitSettings) {
 
     /** {@code step} toward the quarry: at most this far in one step. */
@@ -33,6 +34,10 @@ public record BrawlerProperties(
 
     /** It yells at a foe in sight after {@code quiet} game seconds with none. */
     public record AlarmSettings(@PositiveOrZero double quiet) {
+    }
+
+    /** It falls asleep after {@code quiet} game seconds in which nothing stirred it. */
+    public record SleepSettings(@PositiveOrZero double quiet) {
     }
 
     /** {@code wait}'s duration (game time), with nobody to fight or no way to them. */
