@@ -57,4 +57,9 @@ public final class Yell implements Action<Yell.Params> {
     public List<EffectCall<?>> onStart(Params params, Actor self) {
         return List.of(noise.call(new Noise.Params(Noise.Kind.YELL, LOUDNESS, self.entity().position(), null, self.id())));
     }
+
+    @Override
+    public Description describe(Actor self) {
+        return Description.setsOff(noise.name()).lasting(DURATION).with("loudness", Description.Unit.NONE, LOUDNESS);
+    }
 }

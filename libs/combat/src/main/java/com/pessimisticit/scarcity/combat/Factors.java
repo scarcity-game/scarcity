@@ -1,11 +1,13 @@
 package com.pessimisticit.scarcity.combat;
 
-import com.pessimisticit.scarcity.combat.Breakdown.Operation;
 import com.pessimisticit.scarcity.world.model.Attributes;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Progression;
 import com.pessimisticit.scarcity.world.model.item.Equippable;
+import com.pessimisticit.scarcity.world.model.rules.Actor;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
+import com.pessimisticit.scarcity.world.model.rules.Breakdown;
+import com.pessimisticit.scarcity.world.model.rules.Breakdown.Operation;
 import com.pessimisticit.scarcity.world.model.rules.Hearing;
 import com.pessimisticit.scarcity.world.model.rules.Step;
 import java.util.List;
@@ -14,25 +16,23 @@ import java.util.List;
  * What {@code entity}'s stats and items make of the numbers the rules use, each as the rule works it out and with what
  * it is made of. The factors that read attributes are only for an entity that has them.
  *
- * @param entity as of the area's time
+ * @param entity the creature, as it is now
  * @param equipped what it wears and wields, in the order it holds them
  */
 record Factors(Entity entity, List<Equippable> equipped, Arms arms, MeleeAttack.Worn worn,
         MeleeAttack.Evasion evasion) {
 
-    /** The label of the 1 a factor starts from. */
-    static final String ONE = "one";
     static final String SKILL = "skill";
     static final String ITEM = "item";
-    private static final String DIMINISHING = "diminishing";
     private static final double GRAMS_PER_KILOGRAM = 1000.0;
 
-    static Factors of(AreaView areaView, String id) {
-        Entity entity = areaView.peek(id).asOf(areaView.area().time());
-        List<Equippable> equipped = areaView.itemsIn(id).stream().map(areaView::peekItem)
+    static Factors of(Actor self) {
+        Entity entity = self.entity();
+        AreaView areaView = self.areaView();
+        List<Equippable> equipped = areaView.itemsIn(self.id()).stream().map(areaView::peekItem)
                 .filter(Equippable.class::isInstance).map(Equippable.class::cast)
                 .filter(Equippable::equipped).toList();
-        MeleeAttack.Worn worn = MeleeAttack.worn(id, areaView);
+        MeleeAttack.Worn worn = MeleeAttack.worn(self.id(), areaView);
         return new Factors(entity, equipped, new Arms(entity), worn, MeleeAttack.evasion(entity, worn));
     }
 
@@ -40,39 +40,29 @@ record Factors(Entity entity, List<Equippable> equipped, Arms arms, MeleeAttack.
         return entity.attributes();
     }
 
-    /** {@code soft(level, k)}: what a stat of {@code level} adds to the 1 of its factor. */
-    private static Breakdown gain(Breakdown level, double k) {
-        return level.with(Operation.SOFT, DIMINISHING, k);
-    }
-
-    private static Breakdown factor(String label, double level, double k) {
-        return Breakdown.of(ONE, 1.0).with(Operation.ADD, label, gain(Breakdown.of(label, level), k));
-    }
-
     /** What strength multiplies the damage of a blow or a throw by. */
     Breakdown strength() {
         double strength = attributes().strength();
-        return factor(StatEffects.STRENGTH, strength, MeleeAttack.STRENGTH_K)
+        return Breakdown.factor(StatEffects.STRENGTH, strength, MeleeAttack.STRENGTH_K)
                 .totalling(MeleeAttack.strengthFactor(strength));
     }
 
     /** What dexterity multiplies accuracy and evasion by. */
     Breakdown dexterity() {
         double dexterity = attributes().dexterity();
-        return factor(StatEffects.DEXTERITY, dexterity, MeleeAttack.DEXTERITY_K)
+        return Breakdown.factor(StatEffects.DEXTERITY, dexterity, MeleeAttack.DEXTERITY_K)
                 .totalling(MeleeAttack.dexterityFactor(dexterity));
     }
 
     /** What dexterity divides the loudness of its steps by. */
     Breakdown quietness() {
-        double dexterity = attributes().dexterity();
-        return factor(StatEffects.DEXTERITY, dexterity, Step.DEXTERITY_K).totalling(Step.quietness(dexterity));
+        return Step.quieting(attributes().dexterity());
     }
 
     /** What intelligence multiplies the keenness of its hearing by. */
     Breakdown intelligence() {
         double intelligence = attributes().intelligence();
-        return factor(StatEffects.INTELLIGENCE, intelligence, Hearing.INTELLIGENCE_K)
+        return Breakdown.factor(StatEffects.INTELLIGENCE, intelligence, Hearing.INTELLIGENCE_K)
                 .totalling(Hearing.intelligenceFactor(intelligence));
     }
 
@@ -94,8 +84,8 @@ record Factors(Entity entity, List<Equippable> equipped, Arms arms, MeleeAttack.
     }
 
     private Breakdown skillFactor(String skill, double k) {
-        return Breakdown.of(ONE, 1.0).with(Operation.ADD, SKILL, skill,
-                gain(Breakdown.of(SKILL, skill, entity.skill(skill)), k));
+        return Breakdown.of(Breakdown.ONE, 1.0).with(Operation.ADD, SKILL, skill,
+                Breakdown.of(SKILL, skill, entity.skill(skill)).softened(k));
     }
 
     /** {@code breakdown} with the factor of {@code skill} applied, if it is discovered: the client learns of no other. */
@@ -111,7 +101,7 @@ record Factors(Entity entity, List<Equippable> equipped, Arms arms, MeleeAttack.
 
     /** What an attribute ({@code label}) of {@code level} adds to the factor of its regeneration. */
     private static Breakdown regenerationGain(String label, double level) {
-        return gain(Breakdown.of(label, level), Progression.REGENERATION_K)
+        return Breakdown.of(label, level).softened(Progression.REGENERATION_K)
                 .totalling(Attributes.regenerationGain(level));
     }
 
@@ -125,13 +115,13 @@ record Factors(Entity entity, List<Equippable> equipped, Arms arms, MeleeAttack.
 
     /** What the mass of the wielded weapon multiplies the time of a strike by. */
     Breakdown slowing() {
-        Breakdown one = Breakdown.of(ONE, 1.0);
+        Breakdown one = Breakdown.of(Breakdown.ONE, 1.0);
         if (!arms.wielded()) {
             return one;
         }
         Breakdown load = Breakdown.of("weapon-mass", arms.kilograms())
                 .with(Operation.DIVIDE, StatEffects.STRENGTH, attributes().strength());
-        return one.with(Operation.ADD, "weapon-load", gain(load, Strike.MASS_K))
+        return one.with(Operation.ADD, "weapon-load", load.softened(Strike.MASS_K))
                 .totalling(Strike.slowing(arms, entity));
     }
 
@@ -146,7 +136,7 @@ record Factors(Entity entity, List<Equippable> equipped, Arms arms, MeleeAttack.
         }
         load = load.with(Operation.DIVIDE, StatEffects.STRENGTH, attributes().strength());
         load = withSkill(load, Operation.DIVIDE, MeleeAttack.ARMOUR);
-        return Breakdown.of(ONE, 1.0).with(Operation.ADD, "load", gain(load, MeleeAttack.ENCUMBRANCE_K))
+        return Breakdown.of(Breakdown.ONE, 1.0).with(Operation.ADD, "load", load.softened(MeleeAttack.ENCUMBRANCE_K))
                 .totalling(evasion.encumbrance());
     }
 
@@ -159,6 +149,6 @@ record Factors(Entity entity, List<Equippable> equipped, Arms arms, MeleeAttack.
             }
         }
         bonus = withSkill(bonus, Operation.MULTIPLY, MeleeAttack.SHIELDS);
-        return Breakdown.of(ONE, 1.0).with(Operation.ADD, "shields", bonus).totalling(evasion.shield());
+        return Breakdown.of(Breakdown.ONE, 1.0).with(Operation.ADD, "shields", bonus).totalling(evasion.shield());
     }
 }

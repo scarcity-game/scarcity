@@ -2,6 +2,7 @@ package com.pessimisticit.scarcity.combat;
 
 import com.pessimisticit.scarcity.world.model.DamageType;
 import com.pessimisticit.scarcity.world.model.DamageTypes;
+import com.pessimisticit.scarcity.world.model.rules.Breakdown;
 import java.util.Arrays;
 
 /**
@@ -34,5 +35,17 @@ record Din(DamageTypes damageTypes) {
             case SLASHING -> SLASHING;
             case BLUDGEONING -> BLUDGEONING;
         };
+    }
+
+    /** {@link #hit}, which is the loudness of the loudest type. */
+    Breakdown ofHit() {
+        double loudest = hit();
+        DamageType type = Arrays.stream(DamageType.values()).filter(each -> damageTypes.of(each) > 0 && of(each) == loudest)
+                .findFirst().orElseThrow();
+        return Breakdown.of("damage-type", type.key(), loudest);
+    }
+
+    Breakdown ofMiss() {
+        return Breakdown.of("hit", ofHit()).with(Breakdown.Operation.MULTIPLY, "miss", MISS).totalling(of(false));
     }
 }

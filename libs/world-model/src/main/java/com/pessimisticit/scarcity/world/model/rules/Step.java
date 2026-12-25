@@ -132,9 +132,33 @@ public final class Step implements Action<Step.Params> {
                 : LOUDNESS * heavy / quietness(walker.attributes().dexterity());
     }
 
-    /** What {@code dexterity} divides the loudness of a step by: {@code 1 + soft(dexterity, DEXTERITY_K)}. */
-    public static double quietness(double dexterity) {
+    private static double quietness(double dexterity) {
         return 1 + Soft.of(dexterity, DEXTERITY_K);
+    }
+
+    /** What {@code dexterity} divides the loudness of a step by: {@code 1 + soft(dexterity, DEXTERITY_K)}. */
+    public static Breakdown quieting(double dexterity) {
+        return Breakdown.factor("dexterity", dexterity, DEXTERITY_K).totalling(quietness(dexterity));
+    }
+
+    @Override
+    public Description describe(Actor self) {
+        Entity walker = self.entity();
+        Description description = Description.setsOff(name()).needing("clear-way")
+                .with("longest-duration", Description.Unit.SECONDS, MAX_DURATION);
+        if (walker.speed() != null) {
+            description = description.with("reach", Description.Unit.METRES, Breakdown.of("speed", walker.speed())
+                    .with(Breakdown.Operation.MULTIPLY, "longest-duration", MAX_DURATION).totalling(reach(walker)));
+        }
+        return walker.occupies() ? description.with("loudness", Description.Unit.NONE, loudnessOf(walker)) : description;
+    }
+
+    private static Breakdown loudnessOf(Entity walker) {
+        Breakdown heavy = Breakdown.of("mass", walker.mass()).with(Breakdown.Operation.DIVIDE, "usual-mass", USUAL_MASS)
+                .with(Breakdown.Operation.POWER, "exponent", 0.5);
+        Breakdown loudness = Breakdown.of("usual-step", LOUDNESS).with(Breakdown.Operation.MULTIPLY, "body-weight", heavy);
+        return (walker.attributes() == null ? loudness : loudness.with(Breakdown.Operation.DIVIDE, "dexterity",
+                quieting(walker.attributes().dexterity()))).totalling(loudness(walker));
     }
 
     @Override

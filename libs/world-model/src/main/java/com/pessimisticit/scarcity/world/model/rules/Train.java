@@ -84,4 +84,9 @@ public final class Train implements Action<Train.Params> {
     public List<EffectCall<?>> onEnd(Params params, Actor self) {
         return List.of(raiseSkill.call(new RaiseSkill.Params(self.id(), params.skill(), params.points())));
     }
+
+    @Override
+    public Description describe(Actor self) {
+        return Description.setsOff(raiseSkill.name()).needing("skill-point", "discovered-skill").lasting(0.0);
+    }
 }

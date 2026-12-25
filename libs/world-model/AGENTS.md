@@ -40,6 +40,9 @@ sources, in this module's packages. The rule test helpers (`FakeContext`,
 - A new action or effect is one class, its line in `Catalogue.standard()` and
   its row in `docs/action-types.md` (`CatalogueTest` compares the two). Fighting
   rules go in `libs/combat`.
+- An action a creature can take implements `describe`, with its numbers from the
+  methods the rule calls (`docs/actions.md`, "Sheet"). Its words go in the
+  client's `sheetWords.ts` and `actionWords.ts`.
 - Params are records with their checks in the constructor.
 - A duration can't draw. Draw in an effect and start a second action with the
   result, as `Spawn` does.

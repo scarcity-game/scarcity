@@ -1,4 +1,4 @@
-package com.pessimisticit.scarcity.combat;
+package com.pessimisticit.scarcity.world.model.rules;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -7,13 +7,16 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * A number of a {@link CreatureSheet} and what it is made of (docs/actions.md, "Sheet"). The {@code value} is the
+ * A number a player is shown and what it is made of (docs/actions.md, "Sheet"). The {@code value} is the
  * rule's own ({@link #totalling}); the steps show how it comes about, and the last one's result is the value but for
  * rounding.
  *
  * @param steps in order, each going on from the result of the one before; the first is the {@code base}
  */
 public record Breakdown(double value, List<Step> steps) {
+
+    /** The label of the 1 a factor starts from. */
+    public static final String ONE = "one";
 
     /** What a step does to the result so far. */
     public enum Operation {
@@ -64,30 +67,40 @@ public record Breakdown(double value, List<Step> steps) {
     }
 
     /** A breakdown that starts from the given {@code value}. */
-    static Breakdown of(String label, double value) {
+    public static Breakdown of(String label, double value) {
         return of(label, null, value);
     }
 
-    static Breakdown of(String label, String name, double value) {
+    public static Breakdown of(String label, String name, double value) {
         return new Breakdown(value, List.of(new Step(label, name, Operation.BASE, value, value, List.of())));
     }
 
     /** A breakdown that starts from what {@code base} comes to. */
-    static Breakdown of(String label, Breakdown base) {
+    public static Breakdown of(String label, Breakdown base) {
         return new Breakdown(base.value,
                 List.of(new Step(label, null, Operation.BASE, base.value, base.value, base.steps)));
     }
 
-    Breakdown with(Operation operation, String label, double value) {
+    /** {@code 1 + soft(level, k)}: the factor the stat {@code label} gives at {@code level}. */
+    public static Breakdown factor(String label, double level, double k) {
+        return of(ONE, 1.0).with(Operation.ADD, label, of(label, level).softened(k));
+    }
+
+    /** {@code soft(this, k)}. */
+    public Breakdown softened(double k) {
+        return with(Operation.SOFT, "diminishing", k);
+    }
+
+    public Breakdown with(Operation operation, String label, double value) {
         return with(operation, label, null, new Breakdown(value, List.of()));
     }
 
-    Breakdown with(Operation operation, String label, Breakdown amount) {
+    public Breakdown with(Operation operation, String label, Breakdown amount) {
         return with(operation, label, null, amount);
     }
 
     /** This with one step more, whose value is what {@code amount} comes to. */
-    Breakdown with(Operation operation, String label, String name, Breakdown amount) {
+    public Breakdown with(Operation operation, String label, String name, Breakdown amount) {
         double result = operation.apply(value, amount.value);
         List<Step> longer = new ArrayList<>(steps);
         longer.add(new Step(label, name, operation, amount.value, result, amount.steps));
@@ -95,7 +108,7 @@ public record Breakdown(double value, List<Step> steps) {
     }
 
     /** These steps with the value the rule itself works out, which they come to but for rounding. */
-    Breakdown totalling(double rulesValue) {
+    public Breakdown totalling(double rulesValue) {
         return new Breakdown(rulesValue, steps);
     }
 }

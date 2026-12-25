@@ -558,7 +558,7 @@ function AreaInspector({
       onSelect={select}
       isStale={isStale}
       following={own === null ? following : undefined}
-      sheetOf={scene.live ? own?.entity.id : undefined}
+      {...{ live: scene.live, own: own?.entity }}
       now={scene.now}
     />
   );

@@ -69,9 +69,21 @@ function Steps({ steps }: { steps: readonly Step[] }) {
   );
 }
 
-/** A derived number: it opens to the steps it is made of, and each step to those of its own value. */
+/** Whether there is nothing to open: one step, which is the number itself. */
+function isGiven({ steps }: Breakdown): boolean {
+  return steps.length === 1 && steps[0]?.steps === undefined && steps[0]?.name === undefined;
+}
+
+/** A derived number: it opens to the steps it is made of, and each step to those of its own value. A given one is only shown. */
 export function BreakdownRow(props: { label: string; shown: Shown; breakdown: Breakdown }) {
   const { label, shown, breakdown } = props;
+  if (isGiven(breakdown)) {
+    return (
+      <p className="sheet-line" data-fact={label}>
+        <Cells words={label} shown={shown} />
+      </p>
+    );
+  }
   return (
     <details className="sheet-breakdown" data-fact={label}>
       <summary className="sheet-line">

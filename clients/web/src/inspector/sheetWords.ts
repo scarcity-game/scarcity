@@ -1,5 +1,5 @@
 // The words for the keys of a creature's sheet (`docs/actions.md` "Sheet"). A key without any shows as itself.
-import type { Attack, Stat, StatEffect, Step } from '../api/sheet.ts';
+import type { Stat, StatEffect, Step } from '../api/sheet.ts';
 
 /** What a step's value is. One that is a skill or an item is called by its name. */
 const STEP_WORDS: Record<string, string> = {
@@ -41,10 +41,21 @@ const STEP_WORDS: Record<string, string> = {
   'next-level': 'next level',
   'level-now': 'level now',
   'to-next': 'experience the whole level takes',
+  always: 'the same for everyone',
+  speed: 'speed, in m/s',
+  'longest-duration': 'the longest step, in s',
+  'usual-step': 'a step of someone of 70 kg',
+  'body-weight': 'its own weight',
+  mass: 'mass, in g',
+  'usual-mass': 'the usual mass, in g',
+  'one-kilogram': 'an item of 1 kg',
+  hit: 'a hit',
+  miss: 'share of it a miss makes',
 };
 
 const NAMED_WORDS: Record<string, (name: string) => string> = {
   skill: (name) => `${name} skill`,
+  'damage-type': (name) => `${name}, the loudest of its types`,
   'item-mass': (name) => `${name}, in kg`,
 };
 
@@ -99,6 +110,65 @@ export function statWords({ stat, kind }: Stat): string {
   return LOAD_WORDS[stat] ?? capital(plain(stat));
 }
 
-export function attackWords({ action, weapon }: Attack): string {
-  return `${capital(action)}: ${weapon ?? 'natural weapon'}`;
+/** An action's numbers. */
+const ACTION_FACT_WORDS: Record<string, string> = {
+  duration: 'Time it takes',
+  'longest-duration': 'The longest it takes',
+  loudness: 'Loudness a metre away',
+  'loudness-of-a-miss': 'Loudness of a miss',
+  'thrown-damage': 'Mean damage of a 1 kg throw',
+};
+
+/** What an action needs, after "Needs". */
+const NEED_WORDS: Record<string, string> = {
+  'clear-way': 'nothing in the way at its start',
+  'stairs-in-reach': 'stairs in reach',
+  'item-on-floor': 'an item on the floor in reach',
+  'carried-item': 'an item it carries',
+  'wearable-item': 'an item it carries that its body can wear or wield',
+  'equipped-item': 'an item it wears or wields',
+  'skill-point': 'an unspent skill point',
+  'discovered-skill': 'a skill it has discovered',
+  'target-in-reach': 'a target in reach',
+  'no-wall-between': 'no wall between them',
+  'shield-held': 'a shield in hand',
+};
+
+/** What an action sets off. */
+const ACTION_EFFECT_WORDS: Record<string, string> = {
+  step: 'Goes in a straight line, until something stops it.',
+  wait: 'Lets game time pass, for as long as it chooses.',
+  depart: 'Takes the stairs to the next level, with all it carries.',
+  take: 'Takes the item up.',
+  drop: 'Puts the item down where it stands.',
+  equip: 'Puts the item on, and takes off what was in its place.',
+  unequip: 'Takes the item off and goes on carrying it.',
+  'raise-skill': 'Spends skill points to raise the skill, for good.',
+  noise: 'Makes a noise that others hear.',
+  'melee-attack': 'Strikes a blow, which may miss.',
+  'line-attack': 'Throws something, which may miss.',
+};
+
+/** The actions not called by their own name. */
+const ACTION_WORDS: Record<string, string> = { traverse: 'Take stairs' };
+
+export function actionWords(action: string): string {
+  return ACTION_WORDS[action] ?? capital(plain(action));
+}
+
+export function actionFactWords(fact: string): string {
+  return ACTION_FACT_WORDS[fact] ?? capital(plain(fact));
+}
+
+export function needWords(need: string): string {
+  return NEED_WORDS[need] ?? plain(need);
+}
+
+export function actionEffectWords(effect: string): string {
+  return ACTION_EFFECT_WORDS[effect] ?? `${capital(plain(effect))}.`;
+}
+
+/** "Strike: short sword". */
+export function blowWords(action: string, weapon = 'natural weapon'): string {
+  return `${actionWords(action)}: ${weapon}`;
 }

@@ -1,7 +1,6 @@
 package com.pessimisticit.scarcity.combat;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.pessimisticit.scarcity.combat.Breakdown.Operation;
 import com.pessimisticit.scarcity.world.model.ArmourStats;
 import com.pessimisticit.scarcity.world.model.Creature;
 import com.pessimisticit.scarcity.world.model.DamageType;
@@ -9,6 +8,8 @@ import com.pessimisticit.scarcity.world.model.DamageTypes;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Protection;
 import com.pessimisticit.scarcity.world.model.item.Equippable;
+import com.pessimisticit.scarcity.world.model.rules.Breakdown;
+import com.pessimisticit.scarcity.world.model.rules.Breakdown.Operation;
 import java.util.Arrays;
 import java.util.List;
 
@@ -72,7 +73,7 @@ public record Defence(Breakdown evasion, @JsonInclude(JsonInclude.Include.NON_NU
     }
 
     private static Breakdown size(Entity entity) {
-        return entity.radius() == null ? Breakdown.of(Factors.ONE, 1.0)
+        return entity.radius() == null ? Breakdown.of(Breakdown.ONE, 1.0)
                 : Breakdown.of("reference-radius", MeleeAttack.REFERENCE_RADIUS)
                         .with(Operation.DIVIDE, "radius", entity.radius())
                         .with(Operation.POWER, "exponent", MeleeAttack.SIZE_POWER);
@@ -81,8 +82,8 @@ public record Defence(Breakdown evasion, @JsonInclude(JsonInclude.Include.NON_NU
     private static Mitigation mitigation(Factors factors, DamageType type) {
         Protection protection = factors.entity() instanceof Creature creature ? creature.protection() : Protection.NONE;
         Breakdown armour = armour(factors, type).totalling(protection.of(type));
-        Breakdown divisor = Breakdown.of(Factors.ONE, 1.0)
-                .with(Operation.ADD, "armour", armour.with(Operation.SOFT, "diminishing", Damage.ARMOUR_K))
+        Breakdown divisor = Breakdown.of(Breakdown.ONE, 1.0)
+                .with(Operation.ADD, "armour", armour.softened(Damage.ARMOUR_K))
                 .totalling(Damage.divisor(armour.value()));
         double taken = Damage.taken(STATED_BLOW, only(type), protection);
         Breakdown stopped = Breakdown.of("blow", STATED_BLOW).with(Operation.SUBTRACT, "taken",

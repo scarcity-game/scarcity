@@ -40,36 +40,37 @@ class AreaReader {
     }
 
     /**
-     * The area of {@code entity}, which is in it, as last committed.
+     * The area of {@code entity}, as last committed, for an answer about that entity. It is given to whoever is served
+     * the entity itself: the one place that says so.
      *
-     * @throws UnknownEntity if no area has it
+     * @throws UnknownEntity if no area has it, or it is out of the player's sight, remembered or not
+     *     (docs/resources.md, "What a player sees")
      */
     AreaView areaOf(String entity) {
-        return readOnly.execute(_ -> load(areaIdOf(entity), entity));
+        return readOnly.execute(_ -> load(entity));
     }
 
     /**
      * The area of {@code entity}, for an answer about {@code target} too.
      *
-     * @throws UnknownEntity if no area has {@code entity}
-     * @throws InvalidAction if {@code target} is out of the player's sight (docs/resources.md, "What a player sees")
+     * @throws UnknownEntity as {@link #areaOf(String)}
+     * @throws InvalidAction if {@code target} is out of the player's sight
      */
     AreaView areaOf(String entity, String target) {
         return readOnly.execute(_ -> {
-            String areaId = areaIdOf(entity);
-            AreaView areaView = load(areaId, entity);
-            if (seenAreas.hides(areaId, target)) {
+            AreaView areaView = load(entity);
+            if (seenAreas.hides(areaView.areaId(), target)) {
                 throw new InvalidAction("target: " + target + " is out of sight");
             }
             return areaView;
         });
     }
 
-    private String areaIdOf(String entity) {
-        return resourceStore.areaOf(entity).orElseThrow(() -> new UnknownEntity(entity));
-    }
-
-    private AreaView load(String areaId, String entity) {
+    private AreaView load(String entity) {
+        String areaId = resourceStore.areaOf(entity).orElseThrow(() -> new UnknownEntity(entity));
+        if (seenAreas.hides(areaId, entity)) {
+            throw new UnknownEntity(entity);
+        }
         AreaView areaView = areaRepository.load(areaId).view();
         if (!areaView.exists(entity)) {
             throw new UnknownEntity(entity);

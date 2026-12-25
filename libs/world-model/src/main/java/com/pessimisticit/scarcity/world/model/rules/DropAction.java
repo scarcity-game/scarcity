@@ -29,4 +29,9 @@ public final class DropAction extends ItemAction {
     EffectCall<?> call(String item, Actor self) {
         return drop.call(new HeldItemEffect.Params(item));
     }
+
+    @Override
+    public Description describe(Actor self) {
+        return Description.setsOff(drop.name()).needing("carried-item").lasting(DURATION);
+    }
 }

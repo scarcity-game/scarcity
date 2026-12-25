@@ -1,11 +1,12 @@
 package com.pessimisticit.scarcity.combat;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.pessimisticit.scarcity.combat.Breakdown.Operation;
 import com.pessimisticit.scarcity.world.model.Attributes;
 import com.pessimisticit.scarcity.world.model.ItemPrototypes;
 import com.pessimisticit.scarcity.world.model.Progression;
 import com.pessimisticit.scarcity.world.model.item.Weapon;
+import com.pessimisticit.scarcity.world.model.rules.Breakdown;
+import com.pessimisticit.scarcity.world.model.rules.Breakdown.Operation;
 import com.pessimisticit.scarcity.world.model.rules.Hearing;
 import java.util.ArrayList;
 import java.util.List;

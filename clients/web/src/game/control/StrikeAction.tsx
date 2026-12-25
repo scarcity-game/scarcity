@@ -1,13 +1,8 @@
-import type { StrikeOdds } from '../../api/odds.ts';
-import {
-  exactNumber,
-  formatNumber,
-  formatQuantity,
-  formatRoughQuantity,
-} from '../../format/units.ts';
+import { formatRoughQuantity } from '../../format/units.ts';
 import type { Resource } from '../../resources/cache.ts';
 import { resourceName } from '../../views/GamesView.tsx';
 import { ActionError } from './ActionError.tsx';
+import { OddsText } from './OddsText.tsx';
 import { targetsInReach, type InReach } from './inReach.ts';
 import { useActionPost } from './useActionPost.ts';
 import { useStrikeOdds } from './useStrikeOdds.ts';
@@ -38,20 +33,6 @@ function TargetSelect(props: {
         </option>
       ))}
     </select>
-  );
-}
-
-/** "63% to hit, 4.2 ± 0.42 damage, 1.1 s"; the distributions in full on hover. */
-function OddsText({ odds }: { odds: StrikeOdds }) {
-  const { hit, damage, duration } = odds;
-  const exact =
-    `Hits when a gaussian of mean ${exactNumber(hit.mean)}, sd ${exactNumber(hit.sd)} is above 0. ` +
-    `A hit takes a gaussian of mean ${exactNumber(damage.mean)}, sd ${exactNumber(damage.sd)} hp, after armour.`;
-  return (
-    <span className="strike-odds" title={exact}>
-      {formatNumber(hit.chance * 100)}% to hit, {formatNumber(damage.mean)} ±{' '}
-      {formatNumber(damage.sd)} damage, {formatQuantity(duration, 'time')}
-    </span>
   );
 }
 

@@ -93,6 +93,10 @@ function isStairs(resource: Resource): boolean {
   );
 }
 
+function isCreature({ entityKind }: Resource): boolean {
+  return entityKind === 'player' || entityKind === 'mob' || entityKind === 'npc';
+}
+
 interface InspectorProps {
   /** The game the area is in: where the stairs' link finds the level beyond. */
   gameId?: string;
@@ -100,8 +104,10 @@ interface InspectorProps {
   following?: FollowControl;
   /** The area's game time. */
   now?: number;
-  /** The entity whose sheet the server gives the user: their own. */
-  sheetOf?: string;
+  /** What is shown is of now, so the server's sheets are too: not in a replay. */
+  live?: boolean;
+  /** The user's own entity. */
+  own?: Resource;
   /** The selected resource; null or not loaded shows `area`. */
   selected: Resource | undefined;
   area: Resource | undefined;
@@ -110,19 +116,24 @@ interface InspectorProps {
   isStale: (id: string) => boolean;
 }
 
-/** The panel of the shown resource; stairs get the way to the level beyond too, and the user's own entity its sheet. */
+/**
+ * The panel of the shown resource; stairs get the way to the level beyond too, and a creature in sight its sheet. One
+ * out of sight has only what is remembered of it.
+ */
 function ShownPanel({
   shown,
   gameId,
   resources,
   isStale,
   now,
-  sheetOf,
+  live,
+  own,
 }: InspectorProps & { shown: Resource }) {
   const around = { stale: isStale(shown.id), resources, now };
   if (gameId !== undefined && isStairs(shown))
     return <StairsInspector stairs={shown} gameId={gameId} {...around} />;
-  if (shown.id === sheetOf) return <CreatureSheet entity={shown} {...around} />;
+  if (live && isCreature(shown) && !isRemembered(shown))
+    return <CreatureSheet entity={shown} own={own} {...around} />;
   return <EntityPanel resource={shown} {...around} />;
 }
 

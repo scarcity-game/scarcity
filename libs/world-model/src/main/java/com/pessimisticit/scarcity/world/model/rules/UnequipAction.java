@@ -33,4 +33,9 @@ public final class UnequipAction extends ItemAction {
     EffectCall<?> call(String item, Actor self) {
         return unequip.call(new HeldItemEffect.Params(item));
     }
+
+    @Override
+    public Description describe(Actor self) {
+        return Description.setsOff(unequip.name()).needing("equipped-item").lasting(DURATION);
+    }
 }

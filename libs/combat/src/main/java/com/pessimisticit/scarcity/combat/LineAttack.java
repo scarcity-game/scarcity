@@ -119,14 +119,18 @@ public final class LineAttack implements Effect<LineAttack.Params> {
         Projectile projectile = params.projectile();
         double mass = Draws.vary(ctx.random(), projectile.state().at(from).mass(), Draws.VARIATION).value();
         if (hit.entity() != null) {
-            DamageRoll roll = DamageRoll.around(THROWN_DAMAGE * Math.sqrt(mass / GRAMS_PER_KILOGRAM)
-                    * strengthFactor(params.source(), ctx) * throwing);
+            DamageRoll roll = DamageRoll.around(thrownDamage(mass, strengthFactor(params.source(), ctx), throwing));
             ctx.trigger(damage.call(Damage.Params.of(hit.entity(), from, roll, damageTypes(projectile))));
         }
         ctx.trigger(breakEffect.call(
                 new Break.Params(point, mass, projectile.p(), projectile.item(), projectile.debris())));
         double loudness = new Din(damageTypes(projectile)).hit() * Math.sqrt(mass / GRAMS_PER_KILOGRAM);
         ctx.trigger(noise.call(new Noise.Params(Noise.Kind.FIGHT, loudness, point, null, params.source())));
+    }
+
+    /** The mean damage of a thrown item of {@code grams}, with the thrower's factors. */
+    static double thrownDamage(double grams, double strength, double throwing) {
+        return THROWN_DAMAGE * Math.sqrt(grams / GRAMS_PER_KILOGRAM) * strength * throwing;
     }
 
     /** The thrower's {@code throwing} skill factor; 1 for one that is gone or has not discovered it. */

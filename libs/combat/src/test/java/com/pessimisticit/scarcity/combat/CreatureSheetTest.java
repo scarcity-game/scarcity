@@ -3,7 +3,6 @@ package com.pessimisticit.scarcity.combat;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 
-import com.pessimisticit.scarcity.combat.Breakdown.Operation;
 import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.Attributes;
 import com.pessimisticit.scarcity.world.model.Creature;
@@ -18,8 +17,14 @@ import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Progression;
 import com.pessimisticit.scarcity.world.model.Protection;
 import com.pessimisticit.scarcity.world.model.Prototypes;
+import com.pessimisticit.scarcity.world.model.character.Characters;
+import com.pessimisticit.scarcity.world.model.mob.Mobs;
+import com.pessimisticit.scarcity.world.model.rules.Action;
 import com.pessimisticit.scarcity.world.model.rules.Actor;
+import com.pessimisticit.scarcity.world.model.rules.Breakdown.Operation;
+import com.pessimisticit.scarcity.world.model.rules.Description;
 import com.pessimisticit.scarcity.world.model.rules.DiscoverSkill;
+import com.pessimisticit.scarcity.world.model.rules.EffectCall;
 import com.pessimisticit.scarcity.world.model.rules.FakeContext;
 import com.pessimisticit.scarcity.world.model.rules.Hearing;
 import com.pessimisticit.scarcity.world.model.rules.Noise;
@@ -80,7 +85,7 @@ class CreatureSheetTest {
     }
 
     private static CreatureSheet sheet(FakeContext ctx) {
-        return CreatureSheet.of(ctx, SELF);
+        return CreatureSheet.of(ctx, SELF, Combat.standard());
     }
 
     private static MeleeAttack.Result blow(FakeContext ctx, String source, String target, String shield) {
@@ -95,6 +100,21 @@ class CreatureSheetTest {
     private static double effect(CreatureSheet sheet, String stat, String effect) {
         return stat(sheet, stat).effects().stream().filter(each -> each.effect().equals(effect)).findFirst()
                 .orElseThrow().breakdown().value();
+    }
+
+    private static Description action(CreatureSheet sheet, String action) {
+        return sheet.actions().stream().filter(each -> each.action().equals(action)).findFirst().orElseThrow().description();
+    }
+
+    private static double fact(Description description, String fact) {
+        return description.facts().stream().filter(each -> each.fact().equals(fact)).findFirst().orElseThrow()
+                .breakdown().value();
+    }
+
+    /** How loud the noise is that {@code effects} make. */
+    private static double loudness(List<EffectCall<?>> effects) {
+        return effects.stream().map(call -> (Record) call.params()).filter(Noise.Params.class::isInstance)
+                .map(Noise.Params.class::cast).findFirst().orElseThrow().loudness();
     }
 
     private static double apply(String operation, double before, double value) {
@@ -136,36 +156,43 @@ class CreatureSheetTest {
     }
 
     @Test
+    void everyMobHasASheetWhoseStepsCombine() {
+        assertThat(Mobs.all().values()).allSatisfy(mob -> assertThat(combined(TestArea.PLAIN.valueToTree(
+                sheet(context(mob.withPosition(new Position(5.0, 4.0)), 15.0))))).isGreaterThan(20));
+    }
+
+    @Test
     void aBlowIsTheRulesOwn() {
         FakeContext ctx = armed(skilled(), 15.0);
         CreatureSheet sheet = sheet(ctx);
-        Offence.Attack strike = sheet.offence().getFirst();
+        Description strike = action(sheet, "strike");
         MeleeAttack.Result result = blow(ctx, SELF, OTHER, null);
-        assertThat(strike.action()).isEqualTo("strike");
-        assertThat(strike.weapon()).isEqualTo("short sword");
-        assertThat(strike.accuracy().value()).isEqualTo(result.accuracy().value());
+        assertThat(strike.blow().weapon()).isEqualTo("short sword");
+        assertThat(strike.blow().accuracy().value()).isEqualTo(result.accuracy().value());
         assertThat(effect(sheet, "strength", "blow-damage")).isEqualTo(result.force().strength());
         assertThat(effect(sheet, "swords", "blow-damage")).isEqualTo(result.force().skill());
         assertThat(effect(sheet, "dexterity", "accuracy")).isEqualTo(result.accuracy().dexterity());
         Damage.Params drawn = ctx.triggered.stream().map(call -> call.params()).filter(Damage.Params.class::isInstance)
                 .map(Damage.Params.class::cast).findFirst().orElseThrow();
-        assertThat(strike.damageDraw().mean().value()).isEqualTo(drawn.mean());
-        assertThat(strike.damageDraw().sd().value()).isEqualTo(drawn.sd());
-        assertThat(strike.damageDraw().min()).isEqualTo(drawn.min());
-        assertThat(strike.damageDraw().max()).isEqualTo(drawn.max());
-        assertThat(strike.damageTypes()).isEqualTo(drawn.damageTypes());
-        assertThat(strike.duration().value()).isEqualTo(new Strike(null).duration(new Strike.Params(OTHER), ctx.peek(SELF)));
+        assertThat(strike.blow().damageDraw().mean().value()).isEqualTo(drawn.mean());
+        assertThat(strike.blow().damageDraw().sd().value()).isEqualTo(drawn.sd());
+        assertThat(strike.blow().damageDraw().min()).isEqualTo(drawn.min());
+        assertThat(strike.blow().damageDraw().max()).isEqualTo(drawn.max());
+        assertThat(strike.blow().damageTypes()).isEqualTo(drawn.damageTypes());
+        assertThat(fact(strike, "loudness"))
+                .as("a hit").isEqualTo(loudness(ctx.triggered));
+        assertThat(fact(strike, "reach")).isEqualTo(Strike.reach(ctx.peek(SELF)));
+        assertThat(fact(strike, "duration")).isEqualTo(new Strike(null).duration(new Strike.Params(OTHER), ctx.peek(SELF)));
     }
 
     @Test
     void aBashIsTheRulesOwn() {
         FakeContext ctx = armed(skilled(), 15.0);
-        Offence.Attack bash = sheet(ctx).offence().get(1);
+        Description bash = action(sheet(ctx), "bash");
         MeleeAttack.Result result = blow(ctx, SELF, OTHER, Bash.shieldOf(SELF, ctx).orElseThrow());
-        assertThat(bash.action()).isEqualTo("bash");
-        assertThat(bash.accuracy().value()).isEqualTo(result.accuracy().value());
-        assertThat(bash.damageDraw().mean().value()).isEqualTo(result.force().mean());
-        assertThat(bash.duration().value()).isEqualTo(new Bash(null).duration(new Bash.Params(OTHER), ctx.peek(SELF)));
+        assertThat(bash.blow().accuracy().value()).isEqualTo(result.accuracy().value());
+        assertThat(bash.blow().damageDraw().mean().value()).isEqualTo(result.force().mean());
+        assertThat(fact(bash, "duration")).isEqualTo(new Bash(null).duration(new Bash.Params(OTHER), ctx.peek(SELF)));
     }
 
     @Test
@@ -203,19 +230,38 @@ class CreatureSheetTest {
     }
 
     private static double stepLoudness(Entity walker) {
-        Actor self = TestArea.actor(SELF, walker, Map.of());
-        return ((Noise.Params) Step.INSTANCE.onStart(new Step.Params(new Position(6.0, 4.0)), self).getFirst().params())
-                .loudness();
+        return loudness(Step.INSTANCE.onStart(new Step.Params(new Position(6.0, 4.0)),
+                TestArea.actor(SELF, walker, Map.of())));
     }
 
     @Test
     void howMuchQuieterDexterityMakesAStepIsTheRulesOwn() {
         Entity walker = new Npc("walker", "walker").withPosition(new Position(5.0, 4.0)).withMass(70_000.0)
-                .withRadius(0.3).withSpeed(1.0);
+                .withRadius(0.3).withSpeed(1.0).withActions(List.of("step", "yell"));
         Entity dexterous = walker.withAttributes(goblin().attributes());
         assertThat(stepLoudness(walker) / stepLoudness(dexterous))
                 .isCloseTo(effect(sheet(context(dexterous, 15.0)), "dexterity", "step-noise"), within(1e-12))
                 .isGreaterThan(1.0);
+        Description step = action(sheet(context(dexterous, 15.0)), "step");
+        assertThat(fact(step, "loudness")).isEqualTo(stepLoudness(dexterous));
+        assertThat(fact(step, "reach")).isEqualTo(Step.reach(dexterous));
+    }
+
+    @Test
+    void aMobsStepIsSilentAndSaysNothingOfNoise() {
+        assertThat(action(sheet(context(goblin(), 15.0)), "step").facts()).extracting(Description.Fact::fact)
+                .doesNotContain("loudness");
+    }
+
+    @Test
+    void everyActionACharacterOrAMobCanTakeDescribesItself() {
+        List<Action<?>> actions = Stream.of(Characters.ACTIONS.stream(), Stream.of("bash", "throw"),
+                Mobs.all().values().stream().flatMap(mob -> mob.actions().stream()))
+                .flatMap(names -> names).distinct().<Action<?>>map(name -> Combat.standard().action(name).orElseThrow())
+                .toList();
+        Actor self = TestArea.actor(SELF, skilled(), Map.of());
+        assertThat(actions).hasSizeGreaterThan(9).allSatisfy(action ->
+                assertThat(action.describe(self).effects()).as(action.name()).isNotEmpty());
     }
 
     @Test
@@ -275,10 +321,10 @@ class CreatureSheetTest {
 
     @Test
     void oneWithNoAttributesOrHpHasASheetToo() {
-        CreatureSheet sheet = sheet(context(TestArea.orbiter(), 15.0));
+        CreatureSheet sheet = sheet(context(TestArea.orbiter().withMass(70_000.0), 15.0));
         assertThat(sheet.health()).isNull();
         assertThat(sheet.level()).isNull();
-        assertThat(sheet.offence()).isEmpty();
+        assertThat(sheet.actions()).extracting(CreatureSheet.ActionSheet::action).containsExactly("step", "wait", "throw");
         assertThat(sheet.defence().evasion().value()).isPositive();
     }
 }

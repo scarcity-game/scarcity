@@ -10,13 +10,13 @@ interface Known {
 }
 
 /**
- * The odds of `striker` striking `target` on its turn, read again when either changes. The last ones stay until the
+ * The odds of `striker` striking `target`, while they are `wanted`, read again when either changes. The last ones stay until the
  * new ones come; null while there are none (a failed read is in the Client messages).
  */
 export function useStrikeOdds(
   striker: Resource,
   target: Resource | undefined,
-  myTurn: boolean,
+  wanted: boolean,
 ): StrikeOdds | null {
   const { authRequest } = useAuth();
   const [known, setKnown] = useState<Known | null>(null);
@@ -24,7 +24,7 @@ export function useStrikeOdds(
   const targetId = target?.id;
   const versions = `${striker.version} ${target?.version}`;
   useEffect(() => {
-    if (!myTurn || targetId === undefined) return;
+    if (!wanted || targetId === undefined) return;
     const reading = new AbortController();
     getStrikeOdds(authRequest, strikerId, targetId, reading.signal).then(
       (odds) => {
@@ -35,6 +35,6 @@ export function useStrikeOdds(
       },
     );
     return () => reading.abort();
-  }, [authRequest, strikerId, targetId, versions, myTurn]);
+  }, [authRequest, strikerId, targetId, versions, wanted]);
   return known?.striker === strikerId && known.target === targetId ? known.odds : null;
 }

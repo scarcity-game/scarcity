@@ -146,11 +146,20 @@ public final class Catalogue {
      */
     public Action<?> listed(ActionSpec spec, Entity self) {
         Action<?> action = known(spec.type());
-        List<String> available = self instanceof Creature creature ? creature.availableActions() : self.actions();
+        List<String> available = available(self);
         if (!available.contains(spec.type())) {
             throw new InvalidAction(spec.type() + ": not in the entity's actions " + available);
         }
         return action;
+    }
+
+    private static List<String> available(Entity self) {
+        return self instanceof Creature creature ? creature.availableActions() : self.actions();
+    }
+
+    /** The actions {@code self} can take ({@link #listed}), in the order it lists them. */
+    public List<Action<?>> actionsOf(Entity self) {
+        return available(self).stream().<Action<?>>map(this::known).toList();
     }
 
     /**

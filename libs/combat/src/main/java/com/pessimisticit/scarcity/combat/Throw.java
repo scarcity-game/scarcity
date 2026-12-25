@@ -11,6 +11,8 @@ import com.pessimisticit.scarcity.world.model.WorldJson;
 import com.pessimisticit.scarcity.world.model.rules.Action;
 import com.pessimisticit.scarcity.world.model.rules.Actor;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
+import com.pessimisticit.scarcity.world.model.rules.Breakdown;
+import com.pessimisticit.scarcity.world.model.rules.Description;
 import com.pessimisticit.scarcity.world.model.rules.Effect;
 import com.pessimisticit.scarcity.world.model.rules.EffectCall;
 import com.pessimisticit.scarcity.world.model.rules.LogTag;
@@ -86,5 +88,20 @@ public final class Throw implements Action<Throw.Params> {
     public List<EffectCall<?>> onStart(Params params, Actor self) {
         return List.of(lineAttack.call(new LineAttack.Params(
                 self.id(), self.entity().position(), params.at(), params.spread(), params.projectile())));
+    }
+
+    @Override
+    public Description describe(Actor self) {
+        Breakdown mean = Breakdown.of("one-kilogram", LineAttack.THROWN_DAMAGE);
+        Factors factors = Factors.of(self);
+        double strength = 1.0;
+        if (self.entity().attributes() != null) {
+            strength = factors.strength().value();
+            mean = mean.with(Breakdown.Operation.MULTIPLY, StatEffects.STRENGTH, factors.strength());
+        }
+        double throwing = MeleeAttack.skillFactor(self.entity().skill(LineAttack.THROWING));
+        return Description.setsOff(lineAttack.name()).with("thrown-damage", Description.Unit.HP,
+                factors.withSkill(mean, Breakdown.Operation.MULTIPLY, LineAttack.THROWING)
+                        .totalling(LineAttack.thrownDamage(1000.0, strength, throwing)));
     }
 }

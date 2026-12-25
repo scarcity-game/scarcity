@@ -14,6 +14,7 @@ import com.pessimisticit.scarcity.world.model.item.Shield;
 import com.pessimisticit.scarcity.world.model.rules.Action;
 import com.pessimisticit.scarcity.world.model.rules.Actor;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
+import com.pessimisticit.scarcity.world.model.rules.Description;
 import com.pessimisticit.scarcity.world.model.rules.Effect;
 import com.pessimisticit.scarcity.world.model.rules.EffectCall;
 import com.pessimisticit.scarcity.world.model.rules.LogTag;
@@ -139,5 +140,13 @@ public final class Bash implements Action<Bash.Params> {
     public List<EffectCall<?>> onStart(Params params, Actor self) {
         String shield = shieldOf(self.id(), self.areaView()).orElseThrow();
         return List.of(meleeAttack.call(new MeleeAttack.Params(self.id(), params.target(), shield)));
+    }
+
+    @Override
+    public Description describe(Actor self) {
+        Description description = Description.setsOff(meleeAttack.name());
+        return self.entity().attributes() == null ? description : shieldOf(self.id(), self.areaView())
+                .map(shield -> new Offence(Factors.of(self)).bash((Shield) self.areaView().peekItem(shield), meleeAttack.name()))
+                .orElse(description);
     }
 }

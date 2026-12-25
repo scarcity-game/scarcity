@@ -112,6 +112,15 @@ public interface Action<P extends Record> {
         return MessageType.EVENT.tag();
     }
 
+    /**
+     * What this action is and does when {@code self} takes it, for whoever sees {@code self} to read
+     * (docs/actions.md, "Sheet"): every number from the method the rule itself calls, and nothing of what {@code self}
+     * means to do. The character sheet lists it as it is, so an action needs nothing else to be shown.
+     */
+    default Description describe(Actor self) {
+        return Description.NONE;
+    }
+
     /** This action with {@code params}, as an effect or a behaviour names it. */
     default ActionSpec spec(P params) {
         return new ActionSpec(name(), WorldJson.toObject(params));
