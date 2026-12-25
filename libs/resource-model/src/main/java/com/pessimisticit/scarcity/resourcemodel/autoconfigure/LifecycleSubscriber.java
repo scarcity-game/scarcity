@@ -1,12 +1,11 @@
 package com.pessimisticit.scarcity.resourcemodel.autoconfigure;
 
-import com.pessimisticit.scarcity.resourcemodel.ChangeBatch;
+import com.pessimisticit.scarcity.resourcemodel.ChangeListener;
 import com.pessimisticit.scarcity.resourcemodel.ChangeSubscriber;
 import com.pessimisticit.scarcity.resourcemodel.PostgresChangeSubscriber;
-import com.pessimisticit.scarcity.resourcemodel.TurnNotice;
+import com.pessimisticit.scarcity.resourcemodel.TurnListener;
 import java.time.Duration;
 import java.util.concurrent.CompletableFuture;
-import java.util.function.Consumer;
 import org.springframework.context.SmartLifecycle;
 
 /** Starts/stops the subscriber with the application context. */
@@ -19,12 +18,12 @@ final class LifecycleSubscriber implements ChangeSubscriber, SmartLifecycle {
     }
 
     @Override
-    public void addListener(Consumer<ChangeBatch> listener) {
+    public void addListener(ChangeListener listener) {
         postgresChangeSubscriber.addListener(listener);
     }
 
     @Override
-    public void addTurnListener(Consumer<TurnNotice> listener) {
+    public void addTurnListener(TurnListener listener) {
         postgresChangeSubscriber.addTurnListener(listener);
     }
 
