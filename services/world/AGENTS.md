@@ -55,6 +55,9 @@ Contracts: [`docs/resources.md`](../../docs/resources.md) (resource API),
   held; `ifVersion` turns a lost race into a stale turn.
 - When a dispatched answer is refused as invalid (422), or the service or world
   fails, the turn is retried with backoff, forever. Every other rejection drops it.
+- A stuck turn (`docs/actions.md`) is logged as an error once, when it becomes stuck;
+  after that only every 10th attempt logs a warning, as for a service that is down.
+  Its reason and params stay in the log and traces: never in an answer to a client.
 
 ## Two replicas
 Safe because an area's advances run under its log head's row lock, outbox rows are

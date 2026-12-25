@@ -92,6 +92,23 @@ class TurnOutboxTest extends DbTest {
     }
 
     @Test
+    void refusalsForOneReasonAreCountedWhateverItsNumbersAndAFailureBetweenThem() {
+        String area = newArea();
+        tx.executeWithoutResult(_ -> outbox.offer(area, up(MICROBE, 3.0)));
+        TurnOutbox.Due due = claimMine(area);
+        assertThat(outbox.refused(due, "to: 3.25 m away, beyond 2.0", Duration.ZERO)).isEqualTo(1);
+        outbox.retry(due, "503 from microbe", Duration.ZERO);
+        assertThat(outbox.refused(due, "to: 1.0E-4 m away, beyond 2.0", Duration.ZERO)).isEqualTo(2);
+        assertThat(outbox.refused(due, "speed: the entity has none", Duration.ZERO)).isEqualTo(1);
+        assertThat(claimMine(area).attempts()).isEqualTo(4);
+
+        tx.executeWithoutResult(_ -> outbox.offer(area, up(MICROBE, 4.0)));
+        assertThat(outbox.refused(due, "speed: the entity has none", Duration.ZERO)).as("a turn that is gone").isZero();
+        assertThat(outbox.refused(claimMine(area), "speed: the entity has none", Duration.ZERO)).as("the next turn")
+                .isEqualTo(1);
+    }
+
+    @Test
     void twoDispatchersNeverClaimOneTurn() throws Exception {
         List<String> areas = List.of(newArea(), newArea(), newArea(), newArea());
         tx.executeWithoutResult(_ -> areas.forEach(areaId -> outbox.offer(areaId, up(MICROBE, 1.0))));

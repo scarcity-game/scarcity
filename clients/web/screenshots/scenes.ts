@@ -1,8 +1,9 @@
 // The scenes. To add one, add an entry: a name and a `show` function that
 // brings the page into the state to photograph (the area view is already open).
 import type { Page, Locator } from '@playwright/test';
-import { socketControl } from './mock.ts';
+import { socketControl, stuckTurn } from './mock.ts';
 import {
+  ARENA_OTHER,
   AREA,
   BEDROCK_WALL,
   DESCENT,
@@ -50,8 +51,23 @@ const GRAVEYARD_PATH =
   '/games/00000000-0000-4000-8000-000000000001/areas/00000000-0000-4000-8000-000000000500';
 const ARENA_BASE =
   '/games/00000000-0000-4000-8000-000000000001/areas/00000000-0000-4000-8000-0000000004';
+const ARENA_MOUSE = 'entity:00000000-0000-4000-8000-000000000412';
 async function waitForWait(page: Page): Promise<void> {
   page.getByRole('button', { name: 'Wait', exact: true }).waitFor();
+}
+/** A mob's turn that a bug keeps from being taken; `entity` when the player sees the mob. */
+async function turnIsStuck(page: Page, entity?: string): Promise<void> {
+  stuckTurn.reply = { stuck: true, ...(entity === undefined ? {} : { entity }) };
+  await page.getByText('You found a bug:').waitFor();
+}
+/** The same of a creature out of sight: the mouse went, so the area names nobody whose turn it is. */
+async function unseenTurnIsStuck(page: Page): Promise<void> {
+  const changes = [
+    { id: ARENA_OTHER, resourceKind: 'area', version: 4, unset: ['activeEntity'], childrenRemoved: [ARENA_MOUSE] },
+    { id: ARENA_MOUSE, resourceKind: 'entity', deleted: true },
+  ];
+  for (const socket of socketControl.sockets) socket.send(JSON.stringify({ type: 'changes', area: ARENA_OTHER, changes }));
+  await turnIsStuck(page);
 }
 async function waitRefused(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Wait', exact: true }).click();
@@ -656,6 +672,18 @@ export const scenes: Scene[] = [
     path: `${ARENA_BASE}10`,
     title: 'Arena (mouse to act)',
     show: waitForWait,
+  },
+  {
+    name: 'stuck-turn',
+    path: `${ARENA_BASE}10`,
+    title: 'Arena (mouse to act)',
+    show: (page) => turnIsStuck(page, ARENA_MOUSE),
+  },
+  {
+    name: 'stuck-turn-unseen',
+    path: `${ARENA_BASE}10`,
+    title: 'Arena (mouse to act)',
+    show: unseenTurnIsStuck,
   },
   { name: 'wait-error', path: `${ARENA_BASE}00`, title: 'Arena', show: waitRefused },
   {
