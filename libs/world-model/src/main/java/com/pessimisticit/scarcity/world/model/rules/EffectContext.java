@@ -73,7 +73,7 @@ public interface EffectContext extends AreaView {
 
     /**
      * Tells the mob {@code id} of a noise it heard, for its memory (docs/actions.md, "Memory"). That is not acting upon
-     * it: nothing is interrupted, written or logged.
+     * it: nothing is interrupted, written or logged. Only a dormant mob wakes ({@link Entity#dormant}).
      */
     void heard(String id, Heard heard);
 

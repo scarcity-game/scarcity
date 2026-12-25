@@ -52,6 +52,7 @@ final class EffectRun implements EffectContext {
     private final List<Death> deaths;
     private final Set<String> actedUpon;
     private final Set<String> created;
+    private final Set<String> woken;
     private ObjectNode result;
 
     /**
@@ -67,6 +68,7 @@ final class EffectRun implements EffectContext {
         this.deaths = new ArrayList<>();
         this.actedUpon = new LinkedHashSet<>();
         this.created = new HashSet<>();
+        this.woken = new LinkedHashSet<>();
         this.areaRun = areaRun;
         this.rng = rng;
         this.self = self;
@@ -278,6 +280,9 @@ final class EffectRun implements EffectContext {
     @Override
     public void heard(String id, Heard heard) {
         decider.heard(id, heard);
+        if (areaRun.peek(id).dormant()) {
+            woken.add(id);
+        }
     }
 
     @Override
@@ -315,6 +320,11 @@ final class EffectRun implements EffectContext {
     /** The existing resources this effect changed, in order: the ones to interrupt (the engine leaves out its source). */
     List<String> actedUpon() {
         return actedUpon.stream().filter(id -> !created.contains(id)).toList();
+    }
+
+    /** The dormant mobs that heard something: the ones to wake. */
+    Set<String> woken() {
+        return woken;
     }
 
     List<Departure> departures() {

@@ -167,6 +167,14 @@ describe('actionOf', () => {
     expect(actionOf(acting('wait', {}), { now: 12 }).value).toBe('waiting');
   });
 
+  it('says that a dormant creature is asleep, and not for how long', () => {
+    const asleep = {
+      ...rat,
+      actionInProgress: { type: 'sleep', params: {}, start: 10, end: 1e12 + 10, timing: 'none' },
+    };
+    expect(actionOf(asleep, { now: 11 }).value).toBe('asleep');
+  });
+
   it('names an action it has no words for', () => {
     expect(actionOf(acting('tail-swipe', {})).value).toBe('busy with tail swipe');
   });

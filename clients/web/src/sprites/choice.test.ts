@@ -40,6 +40,7 @@ describe('stateOf: from actionInProgress', () => {
     ['throw', 'acting'],
     ['traverse', 'acting'],
     ['wait', 'idle'],
+    ['sleep', 'idle'],
     ['decay', 'idle'],
   ])('%s is %s', (type, state) => {
     expect(stateOf(entity(doing(type)), undefined, ALL)).toBe(state);

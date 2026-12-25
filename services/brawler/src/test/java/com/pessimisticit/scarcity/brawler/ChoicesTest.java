@@ -63,6 +63,7 @@ class ChoicesTest {
     private final Quarry quarry = new Quarry(paths);
     private final BrawlerProperties properties = new BrawlerProperties(new BrawlerProperties.StepSettings(1.0),
             new BrawlerProperties.SearchSettings(60.0, 20.0), new BrawlerProperties.AlarmSettings(60.0),
+            new BrawlerProperties.SleepSettings(30.0),
             new BrawlerProperties.WaitSettings(1.0));
     // Seeded so a blocked roam (all TRIES) cannot flake the tests (#600).
     private final Roaming roaming =
@@ -334,7 +335,7 @@ class ChoicesTest {
         assertThat(first.actionSpec()).isEqualTo(Yell.specFor());
         Choice.Plan second = only(turn(voiced(), 5.1, Memory.NONE.withMind(first.mind()), beside));
         assertThat(second.actionSpec()).isEqualTo(Strike.specFor(HERO));
-        assertThat(second.mind()).isEqualTo(new Mind(Mind.Mode.HUNT, 5.0, null, null, 5.1));
+        assertThat(second.mind()).isEqualTo(new Mind(Mind.Mode.HUNT, 5.0, null, null).alarmedAt(5.1));
 
         // Chasing one, and with no way to one, it keeps in mind that it saw somebody.
         Memory memory = Memory.NONE.withMind(second.mind());

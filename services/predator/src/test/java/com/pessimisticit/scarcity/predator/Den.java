@@ -45,6 +45,7 @@ final class Den {
     static final String HERO = "entity:00000000-0000-4000-8000-0000000000e3";
     static final PredatorProperties SETTINGS = new PredatorProperties(new PredatorProperties.StepSettings(2.0),
             new PredatorProperties.SearchSettings(120.0, 20.0), new PredatorProperties.AlarmSettings(60.0),
+            new PredatorProperties.SleepSettings(30.0),
             new PredatorProperties.PackSettings(4.0, 6.0),
             new PredatorProperties.FleeSettings(0.8), new PredatorProperties.WaitSettings(1.0));
 
@@ -58,7 +59,8 @@ final class Den {
     }
 
     static Hunter hunter(long seed, boolean yelling) {
-        return new Hunter(SETTINGS, new Paths(ObservationRegistry.NOOP, "predator"), new SplittableRandom(seed), yelling);
+        return new Hunter(SETTINGS, new Paths(ObservationRegistry.NOOP, "predator"), new SplittableRandom(seed), yelling,
+                true);
     }
 
     /** A beast as the service reads it, with {@code share} of its hp. */
