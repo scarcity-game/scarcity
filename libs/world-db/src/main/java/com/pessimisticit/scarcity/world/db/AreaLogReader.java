@@ -32,7 +32,8 @@ public final class AreaLogReader {
     /**
      * {@code {"entries", "first", "last"}}: up to {@code limit} entries with
      * {@code seq > after} in ascending seq; {@code first}/{@code last} cover the
-     * whole area log (null when it is empty). An unknown area reads as an empty log.
+     * whole area log (null when it is empty), which, of an area shown as its player's character sees it, holds more
+     * than the entries read: those it didn't perceive are left out. An unknown area reads as an empty log.
      *
      * @param limit 1..{@link #MAX_LIMIT}
      * @param kind null: every kind
@@ -41,19 +42,26 @@ public final class AreaLogReader {
         if (limit < 1 || limit > MAX_LIMIT) {
             throw new IllegalArgumentException("limit: must be 1.." + MAX_LIMIT + ", got " + limit);
         }
+        // The bounds first: an entry committed meanwhile may be read, but `last` never names one that wasn't.
+        ObjectNode bounds = JsonNodeFactory.instance.objectNode();
+        jdbc.query("SELECT min(seq) AS lo, max(seq) AS hi FROM area_log WHERE area_id = ?", rs -> {
+            bounds.set("first", seqOrNull(rs, "lo"));
+            bounds.set("last", seqOrNull(rs, "hi"));
+        }, areaId);
         ObjectNode out = JsonNodeFactory.instance.objectNode();
         out.set("entries", entries(areaId, after, limit, kind));
-        jdbc.query("SELECT min(seq) AS lo, max(seq) AS hi FROM area_log WHERE area_id = ?", rs -> {
-            out.set("first", seqOrNull(rs, "lo"));
-            out.set("last", seqOrNull(rs, "hi"));
-        }, areaId);
+        out.setAll(bounds);
         return out;
     }
 
     private ArrayNode entries(String areaId, long after, int limit, String kind) {
         List<Object> args = new ArrayList<>(List.of(areaId, after));
-        StringBuilder sql = new StringBuilder("SELECT seq, game_time, wall_time, kind, cause, root, resource, body "
-                + "FROM area_log WHERE area_id = ? AND seq > ?");
+        boolean seen = shownAsSeen(areaId);
+        StringBuilder sql = new StringBuilder("SELECT seq, game_time, wall_time, kind, cause, root, resource, ")
+                .append(seen ? "seen AS body" : "body").append(" FROM area_log WHERE area_id = ? AND seq > ?");
+        if (seen) {
+            sql.append(" AND seen IS NOT NULL");
+        }
         if (kind != null) {
             sql.append(" AND kind = ?");
             args.add(kind);
@@ -65,6 +73,12 @@ public final class AreaLogReader {
             entries.add(entry(areaId, rs));
         }, args.toArray());
         return entries;
+    }
+
+    /** Whether the area is shown as its player's character sees it (docs/resources.md, "What a player sees"). */
+    private boolean shownAsSeen(String areaId) {
+        return Boolean.TRUE.equals(jdbc.queryForObject("SELECT EXISTS (SELECT 1 FROM seen_resource WHERE id = ?)",
+                Boolean.class, areaId));
     }
 
     /** The columns, then the stored body's keys in their order (docs/log.md, "An entry"). */

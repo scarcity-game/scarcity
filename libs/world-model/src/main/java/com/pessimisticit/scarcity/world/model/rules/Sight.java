@@ -7,6 +7,7 @@ import com.pessimisticit.scarcity.world.model.Memory;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Shape;
 import com.pessimisticit.scarcity.world.model.Sweep;
+import com.pessimisticit.scarcity.world.model.mesh.Plane;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
@@ -118,14 +119,16 @@ public final class Sight {
             return false;
         }
         double away = cell.distanceTo(viewer.position());
-        if (away - radius(viewer) <= FELT) {
-            return true;
-        }
-        if (away > distance) {
-            return false;
-        }
-        List<Position> corners = cell.polygon();
-        Position middle = cell.position();
+        return away - radius(viewer) <= FELT || away <= distance && seesOutline(cell.polygon(), cell.position());
+    }
+
+    /** Whether it sees {@code wall}, an entity with an outline of its own: its faces, as those of a wall's cell. */
+    public boolean seesFaces(Entity wall) {
+        return Plane.toPolygon(viewer.position(), wall.polygon()) <= distance
+                && seesOutline(wall.polygon(), wall.position());
+    }
+
+    private boolean seesOutline(List<Position> corners, Position middle) {
         return clear(middle, corners) || IntStream.range(0, corners.size()).anyMatch(corner -> {
             Position one = inside(corners.get(corner), middle);
             Position next = inside(corners.get((corner + 1) % corners.size()), middle);

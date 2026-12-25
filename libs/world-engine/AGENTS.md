@@ -32,6 +32,9 @@ from the caller's generator, created ids included.
 - A `Decider` lets the advance go on past the turns it decides. A decision the
   start rules refuse ends the advance, with the reason in `blocked`.
 
+`Fog` works out what a player is shown by replaying an advance's log. The engine
+doesn't use it, and it must never draw or change the game.
+
 Tests run advances through `Store`, which commits in memory and checks
 `Invariants` after each one. `ScriptedRandom` fails on a draw the test did not
 script.

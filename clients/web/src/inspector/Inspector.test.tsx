@@ -48,3 +48,51 @@ describe('Inspector with stairs selected', () => {
     expect(onSelect).toHaveBeenCalledWith(null);
   });
 });
+
+describe('Inspector with something remembered', () => {
+  const stashed: Resource = {
+    id: 'entity:stash',
+    resourceKind: 'entity',
+    version: 1,
+    children: ['item:cloak'],
+    name: 'stash',
+    remembered: true,
+  };
+  const cloak: Resource = {
+    id: 'item:cloak',
+    resourceKind: 'item',
+    version: 1,
+    children: [],
+    name: 'cloak',
+  };
+
+  function inspect(selected: Resource, followedId: string | null = null) {
+    const following = { followedId, follow: vi.fn(), stop: vi.fn() };
+    render(
+      <Inspector
+        selected={selected}
+        area={area}
+        resources={new Map([area, stashed, cloak].map((each) => [each.id, each]))}
+        onSelect={vi.fn()}
+        isStale={() => false}
+        following={following}
+      />,
+    );
+  }
+
+  it('says so and does not offer to follow it', () => {
+    inspect(stashed);
+    expect(screen.getByText('Last seen here; out of sight now')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Follow' })).toBeNull();
+  });
+
+  it('says so of an item it holds', () => {
+    inspect(cloak);
+    expect(screen.getByText('Last seen here; out of sight now')).toBeInTheDocument();
+  });
+
+  it('still lets the viewer stop following what went out of sight', () => {
+    inspect(stashed, stashed.id);
+    expect(screen.getByRole('button', { name: 'Stop following' })).toBeInTheDocument();
+  });
+});

@@ -1,6 +1,7 @@
 package com.pessimisticit.scarcity.world.engine;
 
 import com.pessimisticit.scarcity.world.model.rules.MessageType;
+import java.util.Set;
 import tools.jackson.databind.node.ObjectNode;
 
 /** A moving entity touched something (docs/log.md, "contact"). */
@@ -23,6 +24,11 @@ public final class ContactEntry extends LogEntry {
     @Override
     public String resource() {
         return entity;
+    }
+
+    @Override
+    Set<String> about() {
+        return texts(result.path("resources"));
     }
 
     public ObjectNode result() {

@@ -49,26 +49,65 @@ describe('RoomSvg walls from cells', () => {
     expect(container.querySelector('[data-entity-id="entity:wall"]')).toBeNull();
   });
 
-  it('fits the view to the walls, not to the floor or rock cells', () => {
+  it('fits the view to the walls and the floor, not to the rock cells', () => {
     const { container } = render(<RoomSvg entities={[wall]} cells={cells} />);
     const [x, , w] = (container.querySelector('svg')?.getAttribute('viewBox') ?? '')
       .split(' ')
       .map(Number);
-    expect([x, w]).toEqual([-0.5, 2]);
+    expect([x, w]).toEqual([-0.5, 3]);
+  });
+});
+
+describe('RoomSvg floor', () => {
+  const remembered = resource('cell:m', 'cell', {
+    kind: 'floor',
+    polygon: square(2, 0),
+    remembered: true,
+  });
+  const floor = new Map([...cells, [remembered.id, remembered]]);
+
+  it("has the area's texture, and another where it is only remembered", () => {
+    const { container } = render(<RoomSvg entities={[wall]} cells={floor} floor="moss" />);
+    function tileOf(id: string) {
+      const cell = container.querySelector(`[data-cell-id="${id}"] .floor-cell-fill`)!;
+      return container.querySelector(cell.getAttribute('fill')!.slice('url('.length, -1))!;
+    }
+    expect(tileOf('cell:f').querySelector('use')).toHaveAttribute('href', '#pattern.floor-moss');
+    expect(tileOf('cell:m').querySelector('use')).toHaveAttribute('href', '#pattern.floor-moss');
+    expect(tileOf('cell:m')).not.toBe(tileOf('cell:f'));
+  });
+
+  it('tells which cell is hovered, and that it is left', () => {
+    const onHover = vi.fn();
+    const { container } = render(<RoomSvg entities={[wall]} cells={floor} onHover={onHover} />);
+    const mark = container.querySelector('[data-cell-id="cell:m"]')!;
+    fireEvent.pointerOver(mark.querySelector('polygon')!);
+    expect(onHover).toHaveBeenLastCalledWith('cell:m', mark);
+    fireEvent.pointerOut(mark, { relatedTarget: container.querySelector('svg') });
+    expect(onHover).toHaveBeenLastCalledWith(null, null);
+  });
+
+  it('leaves a click to the map while its cells are not outlined', () => {
+    const onSelect = vi.fn();
+    const { container } = render(<RoomSvg entities={[wall]} cells={floor} onSelect={onSelect} />);
+    fireEvent.click(container.querySelector('[data-cell-id="cell:f"]')!);
+    expect(onSelect).toHaveBeenCalledExactlyOnceWith(null);
   });
 });
 
 describe('RoomSvg floor cells (the "Show floor cells" preference)', () => {
-  const ids = (container: HTMLElement) =>
-    [...container.querySelectorAll('[data-cell-id]')].map((g) => g.getAttribute('data-cell-id'));
+  const outlined = (container: HTMLElement) =>
+    [...container.querySelectorAll('.floor-cell.outlined')].map((g) =>
+      g.getAttribute('data-cell-id'),
+    );
 
-  it('draws none by default, and only the floor cells when the preference is on', () => {
+  it('outlines none by default, and only the floor cells when the preference is on', () => {
     const { container } = render(<RoomSvg entities={[wall]} cells={cells} />);
-    expect(ids(container)).toEqual([]);
+    expect(outlined(container)).toEqual([]);
     act(() => writePreference(PREFS.showFloorCells, true));
-    expect(ids(container)).toEqual(['cell:f']);
+    expect(outlined(container)).toEqual(['cell:f']);
     act(() => writePreference(PREFS.showFloorCells, false));
-    expect(ids(container)).toEqual([]);
+    expect(outlined(container)).toEqual([]);
   });
 
   it('has no switch of its own on the map', () => {

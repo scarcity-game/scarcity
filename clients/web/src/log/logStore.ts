@@ -14,7 +14,8 @@ export interface LogStoreOptions {
 /**
  * The newest entries of one area's log (at most `max`), kept in a store a
  * replay can reuse. It pages from `after` 0 until it reaches `last`, then
- * polls for what is new.
+ * polls for what is new. The log may hold entries this reader is not shown
+ * (fog of war): a read that runs out before `last` has read up to it.
  */
 export class LogStore {
   private entries: readonly LogEntry[] = [];
@@ -31,6 +32,7 @@ export class LogStore {
   private timer: ReturnType<typeof setTimeout> | null = null;
   private controller: AbortController | null = null;
   private readonly listeners = new Set<() => void>();
+  private readonly readListeners = new Set<(seq: number) => void>();
   private readonly pollMs: number;
   private readonly pageSize: number;
   private readonly max: number;
@@ -54,6 +56,14 @@ export class LogStore {
       this.listeners.delete(listener);
     };
   };
+
+  /** Told the seq the log has been read through, after each read and for a seq already read. */
+  onRead(listener: (seq: number) => void): () => void {
+    this.readListeners.add(listener);
+    return () => {
+      this.readListeners.delete(listener);
+    };
+  }
 
   start(): void {
     if (this.running) return;
@@ -103,7 +113,10 @@ export class LogStore {
     if (!this.running) return;
     this.seenLogSeq = true;
     if (this.live && !this.reading) this.clearTimer();
-    if (seq <= this.lastSeq) return;
+    if (seq <= this.lastSeq) {
+      if (!this.reading) this.emitRead();
+      return;
+    }
     if (this.reading) {
       // A read is in flight; one more follows only if seq is beyond what it was asked for.
       if (seq > this.requested) {
@@ -118,6 +131,10 @@ export class LogStore {
 
   private emit(): void {
     for (const listener of [...this.listeners]) listener();
+  }
+
+  private emitRead(): void {
+    for (const listener of [...this.readListeners]) listener(this.lastSeq);
   }
 
   private clearTimer(): void {
@@ -146,6 +163,7 @@ export class LogStore {
     } while (this.again);
     this.reading = false;
     this.schedule();
+    if (this.error === null) this.emitRead();
   }
 
   // One sync and what it did to the error. False when the store was reset meanwhile.
@@ -201,12 +219,18 @@ export class LogStore {
       return true;
     }
     const newest = page.entries[page.entries.length - 1];
-    if (newest === undefined) return false;
-    const all = [...this.entries, ...page.entries];
+    if (newest !== undefined) this.append(page.entries, newest.seq);
+    const last = page.last ?? this.lastSeq;
+    // A page that isn't full holds all there is to see: the rest up to `last` is hidden from us.
+    if (page.entries.length < this.pageSize) this.lastSeq = Math.max(this.lastSeq, last);
+    return this.lastSeq < last;
+  }
+
+  private append(added: readonly LogEntry[], newestSeq: number): void {
+    const all = [...this.entries, ...added];
     this.entries = all.length > this.max ? all.slice(all.length - this.max) : all;
-    this.lastSeq = newest.seq;
+    this.lastSeq = newestSeq;
     this.emit();
-    return page.last !== null && this.lastSeq < page.last;
   }
 }
 
