@@ -61,17 +61,32 @@ export interface Stat {
   effects: StatEffect[];
 }
 
-export interface Attack {
-  action: string;
+/** What a number of an action is measured in. */
+export type Unit = 'none' | 's' | 'm' | 'm/s' | 'hp';
+
+/** A blow, before the target's evasion and armour. */
+export interface Blow {
   /** Absent for a natural weapon. */
   weapon?: string;
   skill: string;
   damageTypes: DamageShares;
-  reach: number;
   accuracy: Breakdown;
   /** The damage draw of a hit, before armour, truncated to [min, max). */
   damageDraw: { dist: string; mean: Breakdown; sd: Breakdown; min: number; max: number };
-  duration: Breakdown;
+}
+
+/** What an action is and does for one creature, as the action describes itself. */
+export interface Description {
+  facts: { fact: string; unit: Unit; breakdown: Breakdown }[];
+  needs: string[];
+  effects: string[];
+  /** Absent for one that strikes none. */
+  blow?: Blow;
+}
+
+export interface ActionSheet {
+  action: string;
+  description: Description;
 }
 
 export interface Mitigation {
@@ -96,7 +111,7 @@ export interface CreatureSheet {
   health?: Health;
   level?: Level;
   stats: Stat[];
-  offence: Attack[];
+  actions: ActionSheet[];
   defence: Defence;
 }
 

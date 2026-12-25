@@ -43,4 +43,9 @@ public final class Wait implements Action<Wait.Params> {
     public double duration(Params params, Entity self) {
         return params.duration();
     }
+
+    @Override
+    public Description describe(Actor self) {
+        return Description.setsOff("wait");
+    }
 }

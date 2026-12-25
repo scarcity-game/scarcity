@@ -9,25 +9,34 @@ const GAME = 'game:00000000-0000-4000-8000-000000000001';
 const AREA = 'area:00000000-0000-4000-8000-000000000002';
 const HERO = 'entity:00000000-0000-4000-8000-000000000006';
 const MOUSE = 'entity:00000000-0000-4000-8000-000000000007';
+const RAT = 'entity:00000000-0000-4000-8000-000000000008';
 const enc = encodeURIComponent;
 const AREA_PATH =
   '/games/00000000-0000-4000-8000-000000000001/areas/00000000-0000-4000-8000-000000000002';
 const SHEET = `GET /api/world/sheet?entity=${enc(HERO)}`;
+const MOUSE_SHEET = `GET /api/world/sheet?entity=${enc(MOUSE)}`;
+function odds(striker: string, target: string) {
+  return `GET /api/world/odds/strike?striker=${enc(striker)}&target=${enc(target)}`;
+}
 
 const mine = { kind: 'user', sub: ALICE.id };
 const area = {
-  ...{ id: AREA, resourceKind: 'area', version: 3, children: [HERO, MOUSE], name: 'Arena' },
+  ...{ id: AREA, resourceKind: 'area', version: 3, children: [HERO, MOUSE, RAT], name: 'Arena' },
   ...{ time: 10, activeEntity: { entity: HERO, controller: mine, since: 0 } },
 };
 const hero = {
   ...{ id: HERO, resourceKind: 'entity', version: 5, children: [], entityKind: 'player' },
   ...{ prototype: 'human', name: 'alice', position: { x: 20, y: 20 }, radius: 0.3, vision: 10 },
   ...{ damageable: true, hp: 3, maxHp: 10, level: 2.5, strength: 4.1, dexterity: 3 },
-  ...{ intelligence: 4, faction: 'heroes', actions: ['wait'], controller: mine },
+  ...{ intelligence: 4, faction: 'heroes', actions: ['strike'], controller: mine },
 };
 const mouse = {
   ...{ id: MOUSE, resourceKind: 'entity', version: 1, children: [], entityKind: 'mob' },
   ...{ prototype: 'mouse', name: 'mouse', position: { x: 21, y: 20 }, radius: 0.1 },
+  ...{ damageable: true, hp: 2, maxHp: 3, level: 1, actions: ['strike'] },
+};
+const rat = {
+  ...{ ...mouse, id: RAT, name: 'rat', position: { x: 19, y: 20 }, remembered: true },
 };
 
 function given(value: number, label = 'body') {
@@ -63,14 +72,32 @@ function sheetOf(hp: number): CreatureSheet {
         effects: [{ effect: 'blow-damage', operation: 'multiply', breakdown: strengthFactor }],
       },
     ],
-    offence: [
+    actions: [
       {
-        ...{ action: 'strike', weapon: 'short sword', skill: 'swords', reach: 0.9 },
-        damageTypes: { slashing: 0.5, piercing: 0.5, bludgeoning: 0 },
-        ...{ accuracy: given(1.7), duration: given(1.1) },
-        damageDraw: {
-          ...{ dist: 'gaussian', mean: given(4.21345), sd: given(0.421345) },
-          ...{ min: 0, max: Number.MAX_VALUE },
+        action: 'strike',
+        description: {
+          facts: [
+            { fact: 'duration', unit: 's', breakdown: given(1.1) },
+            { fact: 'loudness', unit: 'none', breakdown: strengthFactor },
+          ],
+          needs: ['target-in-reach', 'no-wall-between'],
+          effects: ['melee-attack'],
+          blow: {
+            ...{ weapon: 'short sword', skill: 'swords', accuracy: given(1.7) },
+            damageTypes: { slashing: 0.5, piercing: 0.5, bludgeoning: 0 },
+            damageDraw: {
+              ...{ dist: 'gaussian', mean: given(4.21345), sd: given(0.421345) },
+              ...{ min: 0, max: Number.MAX_VALUE },
+            },
+          },
+        },
+      },
+      {
+        // One the client has no words for.
+        action: 'juggle-fire',
+        description: {
+          facts: [{ fact: 'burning-time', unit: 's', breakdown: given(2) }],
+          ...{ needs: ['three-torches'], effects: ['fire-show'] },
         },
       },
     ],
@@ -81,6 +108,10 @@ function sheetOf(hp: number): CreatureSheet {
       ],
     },
   };
+}
+
+function oddsOf(chance: number) {
+  return { hit: { mean: 0.1, sd: 0.7, chance }, damage: { mean: 2, sd: 0.2 }, duration: 1 };
 }
 
 function page(items: unknown[]) {
@@ -94,8 +125,12 @@ async function openArea(sheet: Handlers) {
     [`GET /api/world/resources/${enc(GAME)}`]: () =>
       json(200, { id: GAME, resourceKind: 'game', version: 2, children: [AREA], name: 'G' }),
     [`GET /api/world/resources/${enc(AREA)}`]: () => json(200, area),
-    [`GET /api/world/resources/${enc(AREA)}/children?size=200&page=0`]: () => page([hero, mouse]),
+    [`GET /api/world/resources/${enc(AREA)}/children?size=200&page=0`]: () =>
+      page([hero, mouse, rat]),
     [SHEET]: sheet,
+    [MOUSE_SHEET]: () => json(200, sheetOf(2)),
+    [odds(HERO, MOUSE)]: () => json(200, oddsOf(0.75)),
+    [odds(MOUSE, HERO)]: () => json(200, oddsOf(0.25)),
   });
   const { container } = renderAt(AREA_PATH);
   const picture = await screen.findByRole('button', { name: 'Show alice in the inspector' });
@@ -103,7 +138,7 @@ async function openArea(sheet: Handlers) {
   function reads() {
     return mock.requests.filter((request) => `${request.method} ${request.path}` === SHEET).length;
   }
-  return { container, picture, reads };
+  return { container, picture, reads, requests: mock.requests };
 }
 
 function inspector() {
@@ -148,13 +183,22 @@ describe('the sheet of my character', () => {
     expect(inspector().getByText('heroes')).toBeInTheDocument();
   });
 
-  it('opens from the map too, and only for my own', async () => {
-    const { container, reads } = await openArea(() => json(200, sheetOf(3)));
-    fireEvent.click(container.querySelector(`[data-entity-id="${MOUSE}"]`)!);
-    expect(await inspector().findByText('More')).toBeInTheDocument();
-    expect(reads()).toBe(0);
+  it('opens from the map too', async () => {
+    const { container } = await openArea(() => json(200, sheetOf(3)));
     fireEvent.click(container.querySelector(`[data-entity-id="${HERO}"]`)!);
     expect(await inspector().findByRole('region', { name: 'Health' })).toBeInTheDocument();
+    expect(inspector().queryByRole('region', { name: 'Against each other' })).toBeNull();
+  });
+
+  it('lists every action, one the client has no words for too', async () => {
+    const { picture } = await openArea(() => json(200, sheetOf(3)));
+    fireEvent.click(picture);
+    const actions = within(await inspector().findByRole('region', { name: 'Actions' }));
+    const strike = actions.getByText('Strike').closest('details')!;
+    expect(strike).toHaveTextContent('Needs a target in reach, no wall between them.');
+    expect(within(strike).getByText('1.1 s')).toBeInTheDocument();
+    const juggle = actions.getByText('Juggle fire').closest('details')!;
+    expect(juggle).toHaveTextContent('Fire show.Needs three torches.Burning time2 s');
   });
 
   it('opens a number to its steps, and a step to its own', async () => {
@@ -199,5 +243,26 @@ describe('the sheet of my character', () => {
     picture.focus();
     expect(picture).toHaveFocus();
     expect(picture).toHaveAttribute('type', 'button');
+  });
+});
+
+describe('the sheet of another creature', () => {
+  it('shows a mob in sight, and what it and mine would do to each other', async () => {
+    const { container, requests } = await openArea(() => json(200, sheetOf(3)));
+    fireEvent.click(container.querySelector(`[data-entity-id="${MOUSE}"]`)!);
+    const against = await inspector().findByRole('region', { name: 'Against each other' });
+    await waitFor(() => expect(against).toHaveTextContent('Your strike 75% to hit'));
+    await waitFor(() => expect(against).toHaveTextContent('Its strike 25% to hit'));
+    expect(inspector().getByRole('region', { name: 'Defence' })).toBeInTheDocument();
+    expect(requests.map(({ path }) => `GET ${path}`)).toContain(MOUSE_SHEET);
+  });
+
+  it('shows only what is remembered of one out of sight, and asks for nothing', async () => {
+    const { container, requests } = await openArea(() => json(200, sheetOf(3)));
+    fireEvent.click(container.querySelector(`[data-entity-id="${RAT}"]`)!);
+    expect(await inspector().findByText('Last seen here; out of sight now')).toBeInTheDocument();
+    expect(inspector().getByText('2 / 3')).toBeInTheDocument();
+    expect(inspector().queryByRole('region', { name: 'Health' })).toBeNull();
+    expect(requests.filter(({ path }) => path.includes(enc(RAT)))).toEqual([]);
   });
 });

@@ -42,7 +42,16 @@ record Missile(Entity thrower, Item item) {
     WeaponStats weapon() {
         WeaponStats weapon = item.thrown();
         return new WeaponStats(LineAttack.THROWING,
-                LineAttack.THROWN_DAMAGE * Math.sqrt(item.mass() / GRAMS_PER_KILOGRAM), weapon.damageTypes(),
+                LineAttack.THROWN_DAMAGE * Math.sqrt(kilograms()), weapon.damageTypes(),
                 weapon.accuracy(), weapon.reach(), weapon.strikeTime(), weapon.finesse());
+    }
+
+    double kilograms() {
+        return item.mass() / GRAMS_PER_KILOGRAM;
+    }
+
+    /** How loud it lands, hit or miss: as a hit with the item's weapon ({@link Din}) × √kg. */
+    double loudness() {
+        return new Din(item.thrown().damageTypes()).hit() * Math.sqrt(kilograms());
     }
 }

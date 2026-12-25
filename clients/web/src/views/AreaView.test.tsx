@@ -145,9 +145,14 @@ function expectSubscribesAfterReady(ws: StubWebSocket) {
   expect(screen.getByRole('status')).toHaveTextContent('Live');
 }
 
+/** How often a resource was read; the sheet of what is selected is read again when it changes. */
+function resourceReads(api: ReturnType<typeof mockApi>) {
+  return api.requests.filter(({ path }) => path.startsWith('/api/world/resources')).length;
+}
+
 async function expectOrbiterMoves(api: Api, ws: StubWebSocket, orbiterMark: () => Element | null) {
   // A checksum of what we hold: no resync, no extra GETs.
-  const before = api.requests.length;
+  const before = resourceReads(api);
   act(() =>
     ws.receive({
       type: 'checksum',
@@ -155,7 +160,7 @@ async function expectOrbiterMoves(api: Api, ws: StubWebSocket, orbiterMark: () =
       checksum: checksumHex(versionChecksum([[AREA, 3], [PILLAR, 1], [ORBITER, 1]])),
     }),
   );
-  expect(api.requests).toHaveLength(before);
+  expect(resourceReads(api)).toBe(before);
 
   // A tick: the orbiter moves to (5, 7), which is drawn at y = 8 - 7 = 1.
   act(() =>
@@ -173,7 +178,7 @@ async function expectOrbiterMoves(api: Api, ws: StubWebSocket, orbiterMark: () =
   fireEvent.click(orbiterMark()!.closest('[data-entity-id]')!);
   const panel = within(screen.getByRole('complementary', { name: 'Inspector' }));
   expect(panel.getByText('(5, 7) m')).toBeInTheDocument();
-  expect(api.requests).toHaveLength(before); // patch applied without a GET
+  expect(resourceReads(api)).toBe(before); // patch applied without a GET
 }
 
 /** Opens the socket and says ready. */

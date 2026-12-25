@@ -42,4 +42,10 @@ public final class PickUp extends ItemAction {
     EffectCall<?> call(String item, Actor self) {
         return take.call(new Take.Params(item, self.id()));
     }
+
+    @Override
+    public Description describe(Actor self) {
+        return Description.setsOff(take.name()).needing("item-on-floor").lasting(DURATION)
+                .with("reach", Description.Unit.METRES, REACH);
+    }
 }

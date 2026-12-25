@@ -391,7 +391,32 @@ async function characterSheet(page: Page, open: string[] = []): Promise<void> {
 // The sheet scrolled to one of its sections.
 async function sheetSection(page: Page, name: string): Promise<void> {
   await characterSheet(page);
+  await scrollTo(page, name);
+}
+
+async function scrollTo(page: Page, name: string): Promise<void> {
   await page.getByRole('region', { name, exact: true }).evaluate((section) => section.scrollIntoView());
+}
+
+// The goblin's sheet: its numbers, and what it and the player would do to each other.
+async function goblinSheet(page: Page, section?: string): Promise<void> {
+  await selectGoblin(page);
+  await page.getByRole('region', { name: 'Against each other' }).waitFor();
+  if (section !== undefined) await scrollTo(page, section);
+}
+
+// The actions, some of them opened.
+async function openActions(page: Page, ...open: string[]): Promise<void> {
+  await sheetSection(page, 'Actions');
+  for (const action of open) await page.locator(`[data-action="${action}"] > summary`).click();
+  await scrollTo(page, 'Actions');
+}
+
+// The jackal it saw before and doesn't see now: only what is remembered.
+async function rememberedJackal(page: Page): Promise<void> {
+  await mark(page, FOG_JACKAL).dispatchEvent('click');
+  await page.getByText('Last seen here; out of sight now').first().waitFor();
+  await page.mouse.move(4, 700);
 }
 
 // The player's character is killed: it leaves the area, and the game is over.
@@ -511,6 +536,11 @@ export const scenes: Scene[] = [
   { name: 'sheet-defence', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: (page) => sheetSection(page, 'Defence') },
   { name: 'sheet-stats', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: (page) => sheetSection(page, 'What the stats do') },
   { name: 'sheet-drilldown', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: (page) => characterSheet(page, ['Evasion', 'the weight it wears', 'weight for its strength']) },
+  { name: 'sheet-actions', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: (page) => openActions(page) },
+  { name: 'sheet-action-open', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: (page) => openActions(page, 'step', 'yell') },
+  { name: 'sheet-mob', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: (page) => goblinSheet(page) },
+  { name: 'sheet-mob-against', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: (page) => goblinSheet(page, 'Against each other') },
+  { name: 'sheet-remembered', path: FOG_PATH, title: 'Level 4', show: rememberedJackal },
   { name: 'own-selected', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: async (page) => { await mark(page, DESCENT_PLAYER).click(); await page.mouse.move(4, 700); } },
   { name: 'descent-mob', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: selectGoblin },
   { name: 'descent-mob-hover', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: (page) => mark(page, DESCENT_GOBLIN).hover() },

@@ -1,12 +1,16 @@
 package com.pessimisticit.scarcity.combat;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.pessimisticit.scarcity.combat.Breakdown.Operation;
 import com.pessimisticit.scarcity.world.model.Attributes;
 import com.pessimisticit.scarcity.world.model.Creature;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Progression;
+import com.pessimisticit.scarcity.world.model.rules.Actor;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
+import com.pessimisticit.scarcity.world.model.rules.Breakdown;
+import com.pessimisticit.scarcity.world.model.rules.Breakdown.Operation;
+import com.pessimisticit.scarcity.world.model.rules.Catalogue;
+import com.pessimisticit.scarcity.world.model.rules.Description;
 import java.util.List;
 
 /**
@@ -17,11 +21,11 @@ import java.util.List;
  * @param health absent for one with no max hp
  * @param level absent for one with no attributes
  * @param stats what each of its stats does
- * @param offence each weapon in use
+ * @param actions what it can do, in the order it lists them, each as the action describes itself
  */
 public record CreatureSheet(double time, @JsonInclude(JsonInclude.Include.NON_NULL) Health health,
         @JsonInclude(JsonInclude.Include.NON_NULL) Level level, List<StatEffects.Stat> stats,
-        List<Offence.Attack> offence, Defence defence) {
+        List<ActionSheet> actions, Defence defence) {
 
     /**
      * @param level the character level
@@ -44,13 +48,19 @@ public record CreatureSheet(double time, @JsonInclude(JsonInclude.Include.NON_NU
         }
     }
 
-    /** The sheet of the entity {@code id} of the area. */
-    public static CreatureSheet of(AreaView areaView, String id) {
-        Factors factors = Factors.of(areaView, id);
-        Entity entity = factors.entity();
+    /** One action it can take. */
+    public record ActionSheet(String action, Description description) {
+    }
+
+    /** The sheet of the entity {@code id} of the area, whose actions are among {@code catalogue}'s. */
+    public static CreatureSheet of(AreaView areaView, String id, Catalogue catalogue) {
+        Entity entity = areaView.peek(id).asOf(areaView.area().time());
+        Actor self = new Actor(id, entity, areaView);
+        Factors factors = Factors.of(self);
         boolean heals = entity instanceof Creature && entity.hp() != null && entity.maxHp() != null;
         return new CreatureSheet(areaView.area().time(), heals ? Health.of(factors) : null,
                 entity.attributes() == null ? null : Level.of(entity.attributes()), new StatEffects(factors).stats(),
-                new Offence(factors).attacks(), Defence.of(factors));
+                catalogue.actionsOf(entity).stream()
+                        .map(action -> new ActionSheet(action.name(), action.describe(self))).toList(), Defence.of(factors));
     }
 }

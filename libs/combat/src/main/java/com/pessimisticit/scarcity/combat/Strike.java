@@ -11,6 +11,7 @@ import com.pessimisticit.scarcity.world.model.WorldJson;
 import com.pessimisticit.scarcity.world.model.rules.Action;
 import com.pessimisticit.scarcity.world.model.rules.Actor;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
+import com.pessimisticit.scarcity.world.model.rules.Description;
 import com.pessimisticit.scarcity.world.model.rules.Effect;
 import com.pessimisticit.scarcity.world.model.rules.EffectCall;
 import com.pessimisticit.scarcity.world.model.rules.LogTag;
@@ -144,5 +145,11 @@ public final class Strike implements Action<Strike.Params> {
     @Override
     public List<EffectCall<?>> onStart(Params params, Actor self) {
         return List.of(meleeAttack.call(new MeleeAttack.Params(self.id(), params.target())));
+    }
+
+    @Override
+    public Description describe(Actor self) {
+        return self.entity().attributes() == null ? Description.setsOff(meleeAttack.name())
+                : new Offence(Factors.of(self)).strike(meleeAttack.name());
     }
 }

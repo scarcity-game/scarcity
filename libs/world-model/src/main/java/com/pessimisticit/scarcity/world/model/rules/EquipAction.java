@@ -42,4 +42,9 @@ public final class EquipAction extends ItemAction {
     EffectCall<?> call(String item, Actor self) {
         return equip.call(new HeldItemEffect.Params(item));
     }
+
+    @Override
+    public Description describe(Actor self) {
+        return Description.setsOff(equip.name()).needing("wearable-item").lasting(DURATION);
+    }
 }

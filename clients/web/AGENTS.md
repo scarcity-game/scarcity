@@ -109,7 +109,8 @@ view. Contracts: `docs/resources.md`, `docs/websocket.md`, `docs/actions.md`.
   from the server's profiles, never hard-coded.
 - The entity panel shows the server's values. A missing value is a dash, never
   estimated. It never shows the prototype, version, controller or an entity id.
-- A new action type gets its words in `src/format/actionWords.ts`; a new effect
+- A new action type gets its words in `src/format/actionWords.ts` and
+  `src/inspector/sheetWords.ts`, and no branch; a new effect
   type gets its line in `src/log/narrativeText.ts`, or tells nothing.
 
 ## Numbers and units

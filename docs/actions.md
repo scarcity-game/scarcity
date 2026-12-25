@@ -425,11 +425,12 @@ the same of a `throw` (`ThrowOdds`), with two keys more:
 
 It is a 422 too when the thrower doesn't carry the item, or it can't be thrown.
 
-A target out of the player's sight (`resources.md`, "What a player sees") is a `422`.
+Out of the player's sight (`resources.md`, "What a player sees"), a target is a
+`422` and a striker a `404`.
 
 ### Sheet
 `GET /api/world/sheet?entity=<entity>` says what a creature's numbers are and do
-now: its health, level, what each stat affects, offence and defence
+now: its health, level, defence, what each stat affects and what it can do
 (`CreatureSheet`, `libs/combat`). Like the odds, it is worked out by the rules
 themselves, draws and changes nothing, and is as of the area's `time`.
 
@@ -455,11 +456,23 @@ themselves, draws and changes nothing, and is as of the area's `time`.
 - Seconds are game time, as if nothing strikes it meanwhile. `secondsUntilWhole`
   is null when it is whole. What a blow holds back fades for ever, so
   `secondsUntilRecovered` is the time until 5% is left, and null from then on.
+- **An action describes itself** (`Action.describe`), and `actions` lists what
+  each says: `facts` (numbers with a `unit`), `needs` and `effects` (keys), and
+  the `blow` it strikes. A new action implements it and nothing else changes on
+  the server; the client only gets its words.
+- `throw` is described for the first throwable item the creature carries, by its
+  name; without one it has no blow and no reach.
+- **It tells of what the creature is, never of what it means to do:** nothing of
+  its `mind`, its memory or what it heard.
 - `defence.mitigation` works a blow of a stated size (`blow`) through the armour,
   for each damage type.
 
-400 when the parameter is missing, 401 as above, 403 when the caller doesn't
-control the entity, 404 for an unknown entity.
+Whoever is served the entity may read its sheet. One out of the player's sight
+(`resources.md`, "What a player sees") has none, even when it is remembered: a
+sheet is of now.
+
+400 when the parameter is missing, 401 as above, 404 for an entity that is
+unknown or out of sight, with the same body, so that it tells nothing.
 
 ### The way to a point
 `GET /api/world/way?entity=<entity>&x=<m>&y=<m>` (a user's or a service's JWT)

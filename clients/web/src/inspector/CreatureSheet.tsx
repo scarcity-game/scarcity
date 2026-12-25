@@ -1,37 +1,23 @@
-import type { ReactNode } from 'react';
 import type {
-  Attack,
   CreatureSheet as Sheet,
-  DamageShares,
   Defence,
   Health,
   Level,
   Mitigation,
   Stat,
 } from '../api/sheet.ts';
-import { exactNumber, formatNumber } from '../format/units.ts';
 import type { Resource } from '../resources/cache.ts';
+import { ActionsSection, OffenceSection } from './ActionSheets.tsx';
+import { AgainstSection } from './AgainstSection.tsx';
 import { BreakdownRow, operationShown } from './BreakdownRow.tsx';
 import { EntityHead, EntityPanel, FactList } from './EntityPanel.tsx';
 import { entityFacts, plainNumber, quantityOf, type Fact, type Surroundings } from './facts.ts';
-import { attackWords, capital, effectWords, statWords } from './sheetWords.ts';
+import { percentOf, Section } from './sheetParts.tsx';
+import { capital, effectWords, statWords } from './sheetWords.ts';
 import { useSheet } from './useSheet.ts';
 
 /** The panel's rows that the sheet says in full. */
 const IN_THE_SHEET = new Set(['hp', 'level', 'strength', 'dexterity', 'intelligence']);
-
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className="sheet-section" aria-label={title}>
-      <h4>{title}</h4>
-      {children}
-    </section>
-  );
-}
-
-function percentOf(share: number) {
-  return { value: `${formatNumber(share * 100)}%`, title: exactNumber(share) };
-}
 
 function healthFacts({ hp, secondsUntilWhole, secondsUntilRecovered, heldBack }: Health): Fact[] {
   const facts: Fact[] = [{ label: 'Hp', ...plainNumber(hp) }];
@@ -39,8 +25,8 @@ function healthFacts({ hp, secondsUntilWhole, secondsUntilRecovered, heldBack }:
   else facts.push({ label: 'Whole in', ...quantityOf(secondsUntilWhole, 'time') });
   if (secondsUntilRecovered !== null) {
     facts.push(
-      { label: 'Regeneration a blow holds back', ...percentOf(heldBack) },
-      { label: 'Back to 95% of it in', ...quantityOf(secondsUntilRecovered, 'time') },
+      { label: 'Held back by a blow', ...percentOf(heldBack) },
+      { label: 'Back to 95% in', ...quantityOf(secondsUntilRecovered, 'time') },
     );
   }
   return facts;
@@ -109,68 +95,6 @@ function StatBlock({ stat }: { stat: Stat }) {
   );
 }
 
-/** "50% slashing, 50% piercing"; a type with no share is left out. */
-function sharesFact(shares: DamageShares): Fact {
-  const parts = Object.entries(shares).filter(([, share]) => share > 0);
-  return {
-    label: 'Damage types',
-    value: parts.map(([type, share]) => `${percentOf(share).value} ${type}`).join(', '),
-    title: parts.map(([type, share]) => `${type} ${exactNumber(share)}`).join(', '),
-  };
-}
-
-/** The damage draw in full, as the log gives it. */
-function DrawText({ damageDraw }: Pick<Attack, 'damageDraw'>) {
-  const { dist, mean, sd, min, max } = damageDraw;
-  function text(show: (value: number) => string) {
-    return `${dist}, mean ${show(mean.value)}, sd ${show(sd.value)}, truncated to [${show(min)}, ${show(max)})`;
-  }
-  return (
-    <p className="sheet-draw">
-      <span className="sheet-label">Damage of a hit before armour</span>
-      <span title={text(exactNumber)}>{text(formatNumber)}</span>
-    </p>
-  );
-}
-
-function DamageRows({ damageDraw }: Pick<Attack, 'damageDraw'>) {
-  return (
-    <>
-      <BreakdownRow
-        label="Mean damage"
-        shown={quantityOf(damageDraw.mean.value, 'hp')}
-        breakdown={damageDraw.mean}
-      />
-      <BreakdownRow
-        label="Damage sd"
-        shown={quantityOf(damageDraw.sd.value, 'hp')}
-        breakdown={damageDraw.sd}
-      />
-    </>
-  );
-}
-
-function AttackBlock({ attack }: { attack: Attack }) {
-  const { accuracy, damageDraw, duration, damageTypes, reach } = attack;
-  const words = attackWords(attack);
-  return (
-    <div role="group" aria-label={words} className="sheet-group">
-      <h5>{words}</h5>
-      <DrawText damageDraw={damageDraw} />
-      <FactList
-        facts={[sharesFact(damageTypes), { label: 'Reach', ...quantityOf(reach, 'length') }]}
-      />
-      <DamageRows damageDraw={damageDraw} />
-      <BreakdownRow label="Accuracy" shown={plainNumber(accuracy.value)} breakdown={accuracy} />
-      <BreakdownRow
-        label="Time it takes"
-        shown={quantityOf(duration.value, 'time')}
-        breakdown={duration}
-      />
-    </div>
-  );
-}
-
 function pieceFacts({ pieces }: Defence): Fact[] {
   return pieces.map(({ name, coverage }) => {
     const covers = percentOf(coverage);
@@ -220,24 +144,15 @@ function DefenceSection({ defence }: { defence: Defence }) {
   );
 }
 
-function OffenceSection({ offence }: { offence: Attack[] }) {
-  if (offence.length === 0) return null;
-  return (
-    <Section title="Offence">
-      {offence.map((attack) => (
-        <AttackBlock key={attack.action} attack={attack} />
-      ))}
-    </Section>
-  );
-}
-
-function SheetSections({ sheet }: { sheet: Sheet }) {
+function SheetSections({ sheet, own, entity }: { sheet: Sheet; own?: Resource; entity: Resource }) {
   return (
     <>
       {sheet.health && <HealthSection health={sheet.health} time={sheet.time} />}
       {sheet.level && <LevelSection level={sheet.level} />}
-      <OffenceSection offence={sheet.offence} />
+      {own && own.id !== entity.id && <AgainstSection own={own} other={entity} />}
+      <OffenceSection actions={sheet.actions} />
       <DefenceSection defence={sheet.defence} />
+      <ActionsSection actions={sheet.actions} />
       <Section title="What the stats do">
         {sheet.stats.map((stat) => (
           <StatBlock key={`${stat.kind} ${stat.stat}`} stat={stat} />
@@ -249,6 +164,8 @@ function SheetSections({ sheet }: { sheet: Sheet }) {
 
 interface CreatureSheetProps extends Surroundings {
   entity: Resource;
+  /** The user's own entity, which another creature is weighed against. */
+  own?: Resource;
   stale?: boolean;
 }
 
@@ -256,7 +173,7 @@ interface CreatureSheetProps extends Surroundings {
  * What a creature's numbers are and do (`docs/actions.md` "Sheet"), each open to what it is made of. Every number is
  * the server's. Until there is a sheet, and when there is none to be had, the entity panel.
  */
-export function CreatureSheet({ entity, stale, ...around }: CreatureSheetProps) {
+export function CreatureSheet({ entity, own, stale, ...around }: CreatureSheetProps) {
   const sheet = useSheet(entity);
   if (sheet === null) return <EntityPanel resource={entity} stale={stale} {...around} />;
   const { main, more } = entityFacts(entity, around);
@@ -264,7 +181,7 @@ export function CreatureSheet({ entity, stale, ...around }: CreatureSheetProps) 
     <div className="entity-panel" data-resource-id={entity.id}>
       <EntityHead resource={entity} stale={stale} />
       <FactList facts={main.filter((fact) => !IN_THE_SHEET.has(fact.label))} />
-      <SheetSections sheet={sheet} />
+      <SheetSections {...{ sheet, own, entity }} />
       <details className="entity-details">
         <summary>More</summary>
         <FactList facts={more} />

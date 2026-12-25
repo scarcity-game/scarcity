@@ -100,8 +100,7 @@ public final class LineAttack implements Effect<LineAttack.Params> {
         Item.Breakage breakage = thrown.breakage();
         ctx.trigger(breakage == null ? settle.call(new Settle.Params(point, thrown))
                 : breakEffect.call(new Break.Params(point, breakage.chance(), thrown, breakage.debris())));
-        double loudness = new Din(thrown.thrown().damageTypes()).hit() * Math.sqrt(thrown.mass() / Missile.GRAMS_PER_KILOGRAM);
-        ctx.trigger(noise.call(new Noise.Params(Noise.Kind.FIGHT, loudness, point, null, params.source())));
+        ctx.trigger(noise.call(new Noise.Params(Noise.Kind.FIGHT, missile.loudness(), point, null, params.source())));
     }
 
     /** The point of {@code target}'s edge nearest to {@code from}; {@code from} itself when they touch. */

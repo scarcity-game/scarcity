@@ -70,4 +70,9 @@ abstract class CellAction implements Action<CellAction.Params> {
     }
 
     abstract EffectCall<?> call(String cell);
+
+    @Override
+    public Description describe(Actor self) {
+        return Description.setsOff(name).lasting(DURATION);
+    }
 }

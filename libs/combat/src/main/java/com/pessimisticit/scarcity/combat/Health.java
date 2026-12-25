@@ -1,8 +1,9 @@
 package com.pessimisticit.scarcity.combat;
 
-import com.pessimisticit.scarcity.combat.Breakdown.Operation;
 import com.pessimisticit.scarcity.world.model.Attributes;
 import com.pessimisticit.scarcity.world.model.Creature;
+import com.pessimisticit.scarcity.world.model.rules.Breakdown;
+import com.pessimisticit.scarcity.world.model.rules.Breakdown.Operation;
 import java.util.OptionalDouble;
 
 /**
@@ -49,7 +50,7 @@ public record Health(double hp, Breakdown maxHp, Breakdown hpPerSecond, Breakdow
                 .with(Operation.MULTIPLY, "regeneration-share", creature.regenerationShare());
         Attributes attributes = creature.attributes();
         if (attributes != null) {
-            rate = rate.with(Operation.MULTIPLY, "attributes", Breakdown.of(Factors.ONE, 1.0)
+            rate = rate.with(Operation.MULTIPLY, "attributes", Breakdown.of(Breakdown.ONE, 1.0)
                     .with(Operation.ADD, StatEffects.STRENGTH, factors.strengthsRegeneration())
                     .with(Operation.ADD, StatEffects.DEXTERITY, factors.dexteritysRegeneration())
                     .totalling(attributes.regenerationFactor()));

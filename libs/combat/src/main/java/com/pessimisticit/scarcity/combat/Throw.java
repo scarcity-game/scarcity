@@ -10,6 +10,7 @@ import com.pessimisticit.scarcity.world.model.WorldJson;
 import com.pessimisticit.scarcity.world.model.rules.Action;
 import com.pessimisticit.scarcity.world.model.rules.Actor;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
+import com.pessimisticit.scarcity.world.model.rules.Description;
 import com.pessimisticit.scarcity.world.model.rules.Effect;
 import com.pessimisticit.scarcity.world.model.rules.EffectCall;
 import com.pessimisticit.scarcity.world.model.rules.LogTag;
@@ -103,5 +104,11 @@ public final class Throw implements Action<Throw.Params> {
     @Override
     public List<EffectCall<?>> onStart(Params params, Actor self) {
         return List.of(lineAttack.call(new LineAttack.Params(self.id(), params.target(), params.item())));
+    }
+
+    /** Described for the first throwable item {@code self} carries; without one, only what every throw is. */
+    @Override
+    public Description describe(Actor self) {
+        return new Offence(Factors.of(self)).thrown(lineAttack.name());
     }
 }

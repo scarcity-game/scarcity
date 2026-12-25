@@ -52,4 +52,9 @@ public final class Sleep implements Action<Sleep.Params> {
     public double duration(Params params, Entity self) {
         return ActionInProgress.FOREVER;
     }
+
+    @Override
+    public Description describe(Actor self) {
+        return Description.setsOff(NAME);
+    }
 }

@@ -90,4 +90,10 @@ public final class Traverse implements Action<Traverse.Params> {
     public List<EffectCall<?>> onEnd(Params params, Actor self) {
         return List.of(depart.call(new Depart.Params(self.id(), params.stairs())));
     }
+
+    @Override
+    public Description describe(Actor self) {
+        return Description.setsOff(depart.name()).needing("stairs-in-reach").lasting(DURATION)
+                .with("reach", Description.Unit.METRES, REACH);
+    }
 }
