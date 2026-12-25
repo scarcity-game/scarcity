@@ -37,3 +37,21 @@ table (`libs/codex`, `MainDungeon`): 1000 fights per floor, seed 238. Don't edit
 | 23 | 9.8 | 12 | 7.5 | 60% | 0.1% | ogre warlord 8%, orc chieftain 8%, troll 8%, cave drake 8%, cave bear 7%, crocodile 7%, hill giant 6%, goblin chief 5%, giant scorpion 4%, orc warrior 4% | 34% |
 | 24 | 10.1 | 12 | 7.7 | 72% | 0.0% | ogre warlord 8%, orc chieftain 8%, troll 8%, cave bear 8%, cave drake 8%, crocodile 7%, hill giant 6%, goblin chief 5%, giant scorpion 4%, orc warrior 4% | 33% |
 | 25 | 10.3 | 12 | 7.8 | 70% | 0.0% | ogre warlord 9%, cave bear 9%, orc chieftain 8%, troll 8%, cave drake 8%, hill giant 7%, crocodile 7%, goblin chief 5%, giant scorpion 3%, orc warrior 3% | 32% |
+
+## How far a new character gets on floor 1
+
+The human fighter as it starts, with its background's gear and nothing learnt, against the 12 mobs of an average
+first floor in groups of one size: 1000 characters per row. A whole group is round it at once, and it
+rests until it is whole between two groups. It drinks once it is down to a third of its hp. It never
+runs, throws or finds anything, so a careful player does better.
+
+- **beats one group**: P(it wins) the first fight.
+- **kills**: how many it kills before it dies, or the floor is empty.
+- **clears**: P(it lives) to the end of the floor.
+
+| group | beats one group | with its potion | kills | with its potion | clears | with its potion |
+|---|---|---|---|---|---|---|
+| 1 | 90% | 98% | 7.1 | 9.1 | 37% | 55% |
+| 2 | 54% | 74% | 2.7 | 4.1 | 3% | 7% |
+| 3 | 15% | 34% | 1.2 | 1.9 | 0% | 0% |
+| 4 | 2% | 9% | 0.7 | 1.1 | 0% | 0% |
