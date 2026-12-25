@@ -1,6 +1,5 @@
 package com.pessimisticit.scarcity.world.engine;
 
-import static com.pessimisticit.scarcity.world.engine.Room.ORBITER;
 import static com.pessimisticit.scarcity.world.engine.Room.PILLAR;
 import static com.pessimisticit.scarcity.world.engine.Room.RAT;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -24,9 +23,8 @@ class LongRunTest {
     private static final double UNTIL = 2000.0;
 
     private static Store run(long seed) {
-        Store store = Room.walled(0.0)
+        Store store = Room.armed(Room.walled(0.0))
                 .put(PILLAR, Room.pillar())
-                .put(ORBITER, Room.orbiter())
                 .put(RAT, Room.rat("""
                         {"kind":"random","choices":[{"weight":2.0,"actionSpec":%s},
                          {"weight":1.0,"actionSpec":{"type":"step","params":{"to":{"x":1.0,"y":1.0}}}},
@@ -36,7 +34,7 @@ class LongRunTest {
         SplittableRandom player = new SplittableRandom(seed + 1);
         while (store.area().time() < UNTIL) {
             try {
-                store.advance(Room.intent(choose(player, store.state(ORBITER).position())), area);
+                store.advance(Room.intent(choose(player)), area);
             } catch (IntentRejected e) {
                 store.advance(Room.intent(Room.waitFor(0.5)), area);
             }
@@ -45,7 +43,7 @@ class LongRunTest {
         return store;
     }
 
-    private static ActionSpec choose(SplittableRandom player, Position at) {
+    private static ActionSpec choose(SplittableRandom player) {
         double kind = player.nextDouble();
         if (kind < 0.4) {
             return Room.stepTo(player.nextDouble(0.5, 9.5), player.nextDouble(0.5, 7.5));
@@ -53,8 +51,7 @@ class LongRunTest {
         if (kind < 0.7) {
             return Room.waitFor(player.nextDouble(0.2, 2.0));
         }
-        double x = player.nextDouble(0.5, 9.5);
-        return Room.throwAt(x == at.x() ? x + 0.1 : x, player.nextDouble(0.5, 7.5), 0.2);
+        return Room.throwPebble();
     }
 
     private static void check(Store store) {

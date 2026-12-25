@@ -73,7 +73,7 @@ public final class Bash implements Action<Bash.Params> {
      */
     public static WeaponStats blowOf(double grams) {
         double damage = BASE_DAMAGE * (1 + Soft.of(grams / GRAMS_PER_KILOGRAM, MASS_K));
-        return new WeaponStats(MeleeAttack.SHIELDS, damage, DamageTypes.BLUDGEONING, ACCURACY, REACH, BASH_TIME);
+        return new WeaponStats(MeleeAttack.SHIELDS, damage, DamageTypes.BLUDGEONING, ACCURACY, REACH, BASH_TIME, 0.0);
     }
 
     /** The id of the first shield {@code holder} has equipped, in the order it holds them; empty with none. */

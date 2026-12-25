@@ -64,7 +64,7 @@ class ServiceTokenTest extends WorldTest {
         for (String token : new String[] {TestSupport.userToken("orbital"), TestSupport.serviceToken("orbital", "user")}) {
             assertThat(postIntent(waitIntent(WorldIds.ORBITER, 1.0), token).statusCode()).isEqualTo(403);
         }
-        assertThat(resource(WorldIds.ORBITER).version()).isEqualTo(1);
+        assertThat(resource(WorldIds.ORBITER).version()).isEqualTo(2);
     }
 
     @Test
@@ -72,7 +72,7 @@ class ServiceTokenTest extends WorldTest {
         String admin = TestSupport.serviceToken("orbital", "admin");
         assertThat(postIntent(waitIntent(WorldIds.ORBITER, 1.0), admin).statusCode()).isEqualTo(401);
         assertThat(get(port, "/api/world/resources?type=game", admin).statusCode()).isEqualTo(401);
-        assertThat(resource(WorldIds.ORBITER).version()).isEqualTo(1);
+        assertThat(resource(WorldIds.ORBITER).version()).isEqualTo(2);
     }
 
     @Test
@@ -81,6 +81,6 @@ class ServiceTokenTest extends WorldTest {
                 "X-Api-Key", "orbital-test-key-5f0c2a9e41d7");
         assertThat(response.statusCode()).isEqualTo(401);
         assertThat(response.body()).isEmpty();
-        assertThat(resource(WorldIds.ORBITER).version()).isEqualTo(1);
+        assertThat(resource(WorldIds.ORBITER).version()).isEqualTo(2);
     }
 }

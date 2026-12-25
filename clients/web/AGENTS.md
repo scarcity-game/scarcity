@@ -90,7 +90,7 @@ view. Contracts: `docs/resources.md`, `docs/websocket.md`, `docs/actions.md`.
 - **The server decides.** Controls offer only what the entity's `actions` hold
   and what would be accepted now, but a refusal is always possible and is shown.
   Rules mirrored for that (`inReach.ts`, `itemRules.ts`, `skillRules.ts` in
-  `src/game/control/`) must match the contract docs. Strike odds come from the
+  `src/game/control/`) must match the contract docs. Strike and throw odds come from the
   server (`docs/actions.md`, "Odds"); never work them out here.
 - **The user's turn** is `area.activeEntity.entity` being their entity, read
   from the cached area. Post one intent at a time, with `ifVersion`, and only once

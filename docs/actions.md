@@ -207,9 +207,9 @@ A **controller** says who decides what a resource does next:
 - When idle, a controlled resource waits for its controller, and the area
   doesn't advance until it decides.
 - **Decisions belong to the controller, outcomes to the game.** The controller
-  chooses what to do, where to move and where to aim. The game decides what
-  comes of it (scatter, hits, damage, breakage). So `step` and `throw` take
-  points, not targets.
+  chooses what to do, where to move and whom to attack with what. The game
+  decides what comes of it (hits, damage, breakage), so no params say how good
+  an attack is.
 - A `service` controller is a JWT with `kind=service` whose `sub` is the
   principal (root `AGENTS.md`, "Auth"). A `user` controller is a user JWT whose
   `sub` matches.
@@ -374,5 +374,18 @@ draws and changes nothing, and answers whether or not the target is in reach.
 400 when a parameter is missing, 401 as above, 404 for an unknown striker, 422
 when the striker has no attributes, or the target has no hp or isn't in the
 striker's area.
+
+`GET /api/world/odds/throw?thrower=<entity>&target=<entity>&item=<item>` says
+the same of a `throw` (`ThrowOdds`), with two keys more:
+
+```json
+{
+  "hit": …, "damage": …, "duration": 1.84,
+  "range": 13.9,    // metres the thrower throws the item, edge to edge
+  "distance": 4.2   // metres to the target; beyond `range` the throw is refused
+}
+```
+
+It is a 422 too when the thrower doesn't carry the item, or it can't be thrown.
 
 A target out of the player's sight (`resources.md`, "What a player sees") is a `422`.

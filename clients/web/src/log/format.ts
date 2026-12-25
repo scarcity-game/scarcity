@@ -69,7 +69,7 @@ function landedAt(result: unknown): string | null {
 }
 
 function hitText(result: unknown): string | null {
-  return result && typeof result === 'object' && 'hit' in result ? `hit ${result.hit || 'unknown'}` : null
+  return result && typeof result === 'object' && 'hit' in result && result.hit ? `hit ${result.hit}` : null
 }
 
 function describeLineAttack(entry: LogEntry): string {

@@ -49,7 +49,7 @@ class StrikeTest {
     private static final Catalogue CATALOGUE = Combat.standard();
 
     /** Bare hands: damage 2, accuracy 1, reach 0.3 m, a second. */
-    private static final WeaponStats FISTS = new WeaponStats("unarmed", 2.0, DamageTypes.BLUDGEONING, 1.0, 0.3, 1.0);
+    private static final WeaponStats FISTS = new WeaponStats("unarmed", 2.0, DamageTypes.BLUDGEONING, 1.0, 0.3, 1.0, 0.0);
     /** Strength 4 multiplies damage by 1 + ln 2. */
     private static final double MEAN = 2.0 * (1 + Math.log(2.0));
     private static final double SD = MeleeAttack.DAMAGE_SD * MEAN;
@@ -127,7 +127,7 @@ class StrikeTest {
         assertThatThrownBy(() -> strike(striker(), target(0.81, 10.0), new ScriptedRandom()))
                 .isInstanceOf(IntentRejected.class).hasMessageContaining("beyond reach 0.3");
         // A weapon with more reach strikes from further.
-        WeaponStats pike = new WeaponStats("polearms", 2.0, DamageTypes.PIERCING, 1.0, 1.0, 1.0);
+        WeaponStats pike = new WeaponStats("polearms", 2.0, DamageTypes.PIERCING, 1.0, 1.0, 1.0, 0.0);
         AdvanceResult longer = strike(wielding(pike, 2000.0), target(1.5, 10.0), new ScriptedRandom().normal(-3.0));
         assertThat(effect(longer, "melee-attack")).isPresent();
     }
@@ -272,14 +272,14 @@ class StrikeTest {
     @Test
     void theStrikeTakesTheWeaponsStrikeTime() {
         AdvanceResult result = strike(((Creature) striker()).withNaturalWeapon(
-                new WeaponStats("unarmed", 2.0, DamageTypes.BLUDGEONING, 1.0, 0.3, 0.6)), target(0.5, 10.0),
+                new WeaponStats("unarmed", 2.0, DamageTypes.BLUDGEONING, 1.0, 0.3, 0.6, 0.0)), target(0.5, 10.0),
                 new ScriptedRandom().normal(-3.0));
         assertThat(strikeStart(result).actionInProgress().end()).isEqualTo(0.6);
     }
 
     @Test
     void aWieldedWeaponStrikesInsteadOfTheNaturalOneAndItsMassSlowsTheBlow() {
-        WeaponStats sword = new WeaponStats("swords", 3.0, new DamageTypes(0.7, 0.3, 0.0), 1.2, 0.6, 1.0);
+        WeaponStats sword = new WeaponStats("swords", 3.0, new DamageTypes(0.7, 0.3, 0.0), 1.2, 0.6, 1.0, 0.0);
         // 3 kg in strength 4 hands: the blow takes 1 + soft(0.75, MASS_K) times as long
         AdvanceResult result = strike(wielding(sword, 3000.0), target(0.9, 10.0),
                 new ScriptedRandom().normal(0.5, 0.0));
@@ -371,7 +371,7 @@ class StrikeTest {
 
     @Test
     void theWeaponsSkillRaisesAccuracyAndDamageAndShortensTheBlow() {
-        WeaponStats sword = new WeaponStats("swords", 3.0, new DamageTypes(0.7, 0.3, 0.0), 1.2, 0.6, 1.0);
+        WeaponStats sword = new WeaponStats("swords", 3.0, new DamageTypes(0.7, 0.3, 0.0), 1.2, 0.6, 1.0, 0.0);
         Entity skilled = wielding(sword, 1000.0).withSkills(Map.of("swords", 10.0, "unarmed", 99.0));
         AdvanceResult result = strike(skilled, target(0.9, 100.0), new ScriptedRandom().normal(0.5, 0.0));
         double skill = factor(10.0);

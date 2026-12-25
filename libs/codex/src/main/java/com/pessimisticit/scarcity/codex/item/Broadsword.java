@@ -14,6 +14,6 @@ public final class Broadsword extends Blade {
     public Broadsword() {
         super(PROTOTYPE, "broadsword", 1800.0, ONE_HANDED,
                 new WeaponStats("swords", 3.2, new DamageTypes(0.75, 0.25, 0.0), 0.95, 0.85,
-                        1.3));
+                        1.3, 0.2));
     }
 }

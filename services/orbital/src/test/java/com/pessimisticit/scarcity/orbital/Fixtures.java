@@ -27,9 +27,6 @@ final class Fixtures {
     static final String KEY = StubWorld.KEY;
     static final Map<String, Double> WEIGHTS = Map.of("step", 2.0, "wait", 1.0, "throw", 1.0);
     static final StepSettings ORBIT = new StepSettings(new Position(5.0, 4.0), 3.0, 0.5);
-    static final String PROJECTILE = "{\"state\":{\"prototype\":\"pebble\"},\"speed\":6.0,"
-            + "\"p\":0.5,"
-            + "\"item\":{\"prototype\":\"pebble\"},\"debris\":{\"prototype\":\"rubble\"}}";
 
     private Fixtures() {
     }
@@ -43,13 +40,13 @@ final class Fixtures {
 
     /** orbital's settings as application.yml has them, but for {@code maxTime}. */
     static OrbitalProperties properties(double maxTime) {
-        return new OrbitalProperties(ORBIT, new WaitSettings(1.0), new ThrowSettings("pillar", 0.2, 2.0, PROJECTILE),
+        return new OrbitalProperties(ORBIT, new WaitSettings(1.0), new ThrowSettings("pillar"),
                 maxTime);
     }
 
     static List<Choice> choices() {
         return List.of(new StepChoice(ORBIT), new WaitChoice(new WaitSettings(1.0)),
-                new ThrowChoice(new ThrowSettings("pillar", 0.2, 2.0, PROJECTILE)));
+                new ThrowChoice(new ThrowSettings("pillar")));
     }
 
     static ServiceToken token(String url, String key, Clock clock) {

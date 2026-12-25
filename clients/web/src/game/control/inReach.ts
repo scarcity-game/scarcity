@@ -105,12 +105,24 @@ function wallBetween(one: Resource, other: Resource, view: ReadonlyMap<string, R
 
 /** What `striker` can strike from where it stands, nearest first. */
 export function targetsInReach(striker: Resource, view: ReadonlyMap<string, Resource>): InReach[] {
-  const targets = [...view.values()]
-    .filter((entity) => entity.id !== striker.id && canBeStruck(entity))
-    .map((entity) => ({ entity, distance: gapBetween(striker, entity) }));
-  return nearest(targets, strikeReach(striker)).filter(
-    ({ entity }) => !wallBetween(striker, entity, view),
-  );
+  return targets(striker, view, strikeReach(striker));
+}
+
+/** What `thrower` can throw at, if it is in range (the server says: `ThrowOdds`), nearest first. */
+export function targetsInSight(thrower: Resource, view: ReadonlyMap<string, Resource>): InReach[] {
+  return targets(thrower, view, Infinity);
+}
+
+/** What can be hurt within `reach` of `attacker` with no wall between, nearest first. */
+function targets(
+  attacker: Resource,
+  view: ReadonlyMap<string, Resource>,
+  reach: number,
+): InReach[] {
+  const measured = [...view.values()]
+    .filter((entity) => entity.id !== attacker.id && canBeStruck(entity))
+    .map((entity) => ({ entity, distance: gapBetween(attacker, entity) }));
+  return nearest(measured, reach).filter(({ entity }) => !wallBetween(attacker, entity, view));
 }
 
 /** Stairs up that lead nowhere (the first floor's) can't be taken; stairs down always can. */

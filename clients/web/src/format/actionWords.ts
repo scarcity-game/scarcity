@@ -6,7 +6,7 @@ const DOING: Readonly<Record<string, string>> = {
   wait: 'waiting',
   strike: 'striking at',
   bash: 'bashing',
-  throw: 'throwing something',
+  throw: 'throwing at',
   fly: 'flying',
   traverse: 'taking the stairs',
   arrive: 'arriving',

@@ -3,8 +3,6 @@ package com.pessimisticit.scarcity.combat;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.pessimisticit.scarcity.world.model.Attributes;
 import com.pessimisticit.scarcity.world.model.Check;
-import com.pessimisticit.scarcity.world.model.Draw;
-import com.pessimisticit.scarcity.world.model.Draws;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.Slot;
@@ -19,8 +17,6 @@ import com.pessimisticit.scarcity.world.model.rules.EffectContext;
 import com.pessimisticit.scarcity.world.model.rules.LogTag;
 import com.pessimisticit.scarcity.world.model.rules.MessageType;
 import com.pessimisticit.scarcity.world.model.rules.Noise;
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * {@code melee-attack}: {@code source}'s blow at {@code target}: the source's {@link Accuracy} against the target's
@@ -65,7 +61,7 @@ public final class MeleeAttack implements Effect<MeleeAttack.Params> {
     /** The damage draw's sd, as a fraction of its mean. */
     public static final double DAMAGE_SD = 0.1;
 
-    /** The strength at which it adds ln 2 (×1.69) to a weapon's damage ({@link Soft}). */
+    /** The strength, or dexterity by a weapon's finesse, that adds ln 2 (×1.69) to its damage ({@link Soft}). */
     public static final double STRENGTH_K = 4.0;
 
     /** The skill level at which a skill adds ln 2 (×1.69) to what it multiplies ({@link Soft}). */
@@ -82,14 +78,12 @@ public final class MeleeAttack implements Effect<MeleeAttack.Params> {
 
     private static final double GRAMS_PER_KILOGRAM = 1000.0;
 
-    private final Effect<Damage.Params> damage;
-    private final Effect<DiscoverSkill.Params> discoverSkill;
+    private final Attack attack;
     private final Effect<Noise.Params> noise;
 
     public MeleeAttack(Effect<Damage.Params> damage, Effect<DiscoverSkill.Params> discoverSkill,
             Effect<Noise.Params> noise) {
-        this.damage = damage;
-        this.discoverSkill = discoverSkill;
+        this.attack = new Attack(damage, discoverSkill);
         this.noise = noise;
     }
 
@@ -140,14 +134,14 @@ public final class MeleeAttack implements Effect<MeleeAttack.Params> {
     }
 
     /**
-     * How hard a hit lands, before the draw: {@code weapon × strength × skill}.
+     * How hard a hit lands, before the draw: {@code weapon × attributes × skill}.
      *
      * @param weapon the blow weapon's damage
-     * @param strength {@link #strengthFactor}
+     * @param attributes {@link #attributeFactor}: strength and dexterity, as the weapon splits them
      * @param skill the {@link #skillFactor} of the source's level in the blow weapon's skill
      * @param mean the mean of the damage draw, the product of the three
      */
-    public record Force(double weapon, double strength, double skill, double mean) {
+    public record Force(double weapon, double attributes, double skill, double mean) {
     }
 
     /** The result of a blow: both sides of the odds, the force a hit would have, and whether it hit. */
@@ -157,15 +151,15 @@ public final class MeleeAttack implements Effect<MeleeAttack.Params> {
     /** A blow before its draws: both sides of the odds, the force of a hit, and what the target wears. */
     record Blow(Accuracy accuracy, Evasion evasion, Force force, Worn worn) {
 
-        /** The blow {@code source}, which has attributes, would strike {@code target} with {@code weapon}. */
+        /** The blow {@code source} would strike {@code target} with {@code weapon}. */
         static Blow of(AreaView areaView, String source, String target, WeaponStats weapon) {
             Entity striker = areaView.peek(source);
             double skill = skillFactor(striker.skill(weapon.skill()));
-            double strength = strengthFactor(striker.attributes().strength());
+            double attributes = attributeFactor(striker.attributes(), weapon);
             Worn worn = MeleeAttack.worn(target, areaView);
             return new Blow(MeleeAttack.accuracy(striker.attributes(), weapon, skill),
                     MeleeAttack.evasion(areaView.peek(target), worn),
-                    new Force(weapon.damage(), strength, skill, weapon.damage() * strength * skill), worn);
+                    new Force(weapon.damage(), attributes, skill, weapon.damage() * attributes * skill), worn);
         }
 
         /** The mean of the {@code hit} draw. */
@@ -178,9 +172,13 @@ public final class MeleeAttack implements Effect<MeleeAttack.Params> {
     public record Skipped(String skipped) {
     }
 
-    /** How much {@code strength} multiplies a blow's or a throw's damage: {@code 1 + soft(strength, STRENGTH_K)}. */
-    public static double strengthFactor(double strength) {
-        return 1 + Soft.of(strength, STRENGTH_K);
+    /**
+     * How much {@code attributes} multiply a blow's or a throw's damage, and a throw's range:
+     * {@code 1 + soft(power, STRENGTH_K)}, {@code power} being strength and dexterity as {@code weapon} splits them
+     * ({@link WeaponStats#power}); 1 with no attributes.
+     */
+    public static double attributeFactor(Attributes attributes, WeaponStats weapon) {
+        return attributes == null ? 1.0 : 1 + Soft.of(weapon.power(attributes), STRENGTH_K);
     }
 
     /** How much a skill at {@code level} multiplies what it is for: {@code 1 + soft(level, SKILL_K)}; 1 at 0. */
@@ -219,50 +217,17 @@ public final class MeleeAttack implements Effect<MeleeAttack.Params> {
             ctx.result(new Skipped("no shield"));
             return;
         }
-        ctx.update(params.target(), entity -> entity.withFoe(params.source()));
-        Entity source = ctx.peek(params.source());
-        WeaponStats weapon = params.shield() == null ? new Arms(source).weapon()
+        WeaponStats weapon = params.shield() == null ? new Arms(ctx.peek(params.source())).weapon()
                 : Bash.blowOf(ctx.peekItem(params.shield()).mass());
-        Blow blow = Blow.of(ctx, params.source(), params.target(), weapon);
-        Draw.Gaussian roll = ctx.draw("hit", Draws.gaussian(ctx.random(), blow.hitMean(), HIT_SD));
-        boolean hit = roll.value() > 0;
-        ctx.result(new Result(blow.accuracy(), blow.evasion(), blow.force(), hit));
-        discover(params.source(), List.of(weapon.skill()), ctx);
-        discover(params.target(), discoveredBy(target, blow.worn()), ctx);
-        if (hit) {
-            ctx.trigger(damage.call(Damage.Params.of(params.target(), source.position(),
-                    DamageRoll.around(blow.force().mean()), weapon.damageTypes())));
-        }
-        ctx.trigger(noise.call(new Noise.Params(Noise.Kind.FIGHT, new Din(weapon.damageTypes()).of(hit), source.position(),
-                null, params.source())));
-    }
-
-    /** What being struck at teaches the target: dodging, and armour and shields when it wears body armour or holds one. */
-    private static List<String> discoveredBy(Entity target, Worn worn) {
-        if (target.attributes() == null) {
-            return List.of();
-        }
-        List<String> skills = new ArrayList<>(List.of(DODGING));
-        if (worn.bodyArmour()) {
-            skills.add(ARMOUR);
-        }
-        if (worn.shield() > 0) {
-            skills.add(SHIELDS);
-        }
-        return skills;
-    }
-
-    /** Triggers {@code discover-skill} for each of {@code skills} that {@code id} has not discovered yet. */
-    private void discover(String id, List<String> skills, EffectContext ctx) {
-        for (String skill : skills) {
-            if (!ctx.peek(id).skills().containsKey(skill)) {
-                ctx.trigger(discoverSkill.call(new DiscoverSkill.Params(id, skill)));
-            }
-        }
+        Attack.Outcome outcome = attack.run(params.source(), params.target(), weapon, ctx);
+        Blow blow = outcome.blow();
+        ctx.result(new Result(blow.accuracy(), blow.evasion(), blow.force(), outcome.hit()));
+        ctx.trigger(noise.call(new Noise.Params(Noise.Kind.FIGHT, new Din(weapon.damageTypes()).of(outcome.hit()),
+                ctx.peek(params.source()).position(), null, params.source())));
     }
 
     private static Accuracy accuracy(Attributes striker, WeaponStats weapon, double skill) {
-        double dexterity = 1 + Soft.of(striker.dexterity(), DEXTERITY_K);
+        double dexterity = striker == null ? 1.0 : 1 + Soft.of(striker.dexterity(), DEXTERITY_K);
         return new Accuracy(weapon.accuracy(), dexterity, skill, weapon.accuracy() * dexterity * skill);
     }
 

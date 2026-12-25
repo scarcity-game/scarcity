@@ -1,8 +1,11 @@
 package com.pessimisticit.scarcity.world.engine;
+
+import com.pessimisticit.scarcity.combat.Throw;
 import com.pessimisticit.scarcity.world.model.ActionSpec;
 import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.Controller;
 import com.pessimisticit.scarcity.world.model.Entity;
+import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.Materials;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.WorldJson;
@@ -10,6 +13,7 @@ import java.util.List;
 import java.util.Map;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.node.ObjectNode;
+
 /**
  * The test room of the seed (10 x 8, the pillar at (5, 4), the orbiter at
  * (8, 4) played by orbital) and a rat whose behaviour each test picks.
@@ -23,10 +27,7 @@ final class Room {
     static final Controller ORBITAL = new Controller.Service("orbital");
     private static final ObjectMapper PLAIN = new ObjectMapper();
 
-    static final String PROJECTILE = """
-            {"state":{"prototype":"pebble"},"speed":6.0,
-             "p":0.5,
-             "item":{"prototype":"pebble"},"debris":{"prototype":"rubble"}}""";
+    static final String PEBBLES = "item:00000000-0000-4000-8000-000000000008";
 
     private Room() {
     }
@@ -103,9 +104,16 @@ final class Room {
         return new ActionSpec("step", object("{\"to\":{\"x\":" + x + ",\"y\":" + y + "}}"));
     }
 
-    static ActionSpec throwAt(double x, double y, double spread) {
-        return new ActionSpec("throw", object("{\"at\":{\"x\":" + x + ",\"y\":" + y + "},\"spread\":" + spread
-                + ",\"recovery\":2.0,\"projectile\":" + PROJECTILE + "}"));
+    /** The orbiter, with a stack of 500 pebbles of 30 g, as orbiter games have it. */
+    static Store armed(Store store) {
+        return store.put(ORBITER, orbiter().withRadius(0.3)).putItem(ORBITER, PEBBLES, WorldJson.fromJson(object("""
+                {"resourceKind":"item","prototype":"pebble","name":"pebble","measure":"count","count":500.0,"mass":15000.0}"""),
+                Item.class));
+    }
+
+    /** One of the orbiter's pebbles at the pillar. */
+    static ActionSpec throwPebble() {
+        return Throw.specFor(PEBBLES, PILLAR);
     }
 
     static Intent intent(ActionSpec action) {

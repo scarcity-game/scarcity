@@ -13,7 +13,7 @@ import com.pessimisticit.scarcity.world.model.Wielding;
 final class Arms {
 
     /** The weapon of an entity with neither a wielded weapon nor a natural one: a bare fist. */
-    static final WeaponStats FIST = new WeaponStats("unarmed", 1.0, DamageTypes.BLUDGEONING, 1.0, 0.3, 1.0);
+    static final WeaponStats FIST = new WeaponStats("unarmed", 1.0, DamageTypes.BLUDGEONING, 1.0, 0.3, 1.0, 0.0);
 
     private static final double GRAMS_PER_KILOGRAM = 1000.0;
 

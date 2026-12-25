@@ -14,6 +14,6 @@ public final class Dirk extends Blade {
     public Dirk() {
         super(PROTOTYPE, "dirk", 550.0, ONE_HANDED,
                 new WeaponStats("daggers", 1.5, new DamageTypes(0.1, 0.9, 0.0), 1.05, 0.35,
-                        0.65));
+                        0.65, 0.8));
     }
 }

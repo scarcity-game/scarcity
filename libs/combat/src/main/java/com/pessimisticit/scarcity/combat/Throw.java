@@ -5,7 +5,6 @@ import com.pessimisticit.scarcity.world.model.ActionSpec;
 import com.pessimisticit.scarcity.world.model.Check;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.InvalidAction;
-import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Timing;
 import com.pessimisticit.scarcity.world.model.WorldJson;
 import com.pessimisticit.scarcity.world.model.rules.Action;
@@ -18,13 +17,19 @@ import com.pessimisticit.scarcity.world.model.rules.MessageType;
 import java.util.List;
 
 /**
- * {@code throw}: at its start, a {@code line-attack} from the entity's
- * position at the point {@code params.at}; the duration is the recovery.
- * Aiming is the controller's choice; the scatter is drawn here.
+ * {@code throw}: at its start, a {@code line-attack} at {@code target} with {@code item}, a throwable item the entity
+ * carries (one of a stack), equipped or not. The target must be within the {@link Missile#range}, edge to edge, with no wall
+ * or pillar between. The duration is {@link #THROW_TIME} divided by the {@code throwing} skill's factor.
  */
 public final class Throw implements Action<Throw.Params> {
 
     public static final String NAME = "throw";
+
+    /** Seconds a throw takes the unpractised. */
+    public static final double THROW_TIME = 2.0;
+
+    /** Metres a throw reaches, before the thrower's attributes. */
+    public static final double RANGE = 8.0;
 
     private final Effect<LineAttack.Params> lineAttack;
 
@@ -33,21 +38,17 @@ public final class Throw implements Action<Throw.Params> {
     }
 
     public record Params(
-            @JsonProperty(required = true) Position at,
-            @JsonProperty(required = true) double spread,
-            @JsonProperty(required = true) double recovery,
-            @JsonProperty(required = true) Projectile projectile) {
+            @JsonProperty(required = true) String item,
+            @JsonProperty(required = true) String target) {
         public Params {
-            Check.required(at, "at");
-            Check.nonNegative(spread, "spread");
-            Check.positive(recovery, "recovery");
-            Check.required(projectile, "projectile");
+            Check.text(item, "item");
+            Check.text(target, "target");
         }
+    }
 
-        /** The spec of a throw of these params, which needs no collaborators: what a controller sends. */
-        public ActionSpec spec() {
-            return new ActionSpec(NAME, WorldJson.toObject(this));
-        }
+    /** The spec of a throw of {@code item} at {@code target}, which needs no collaborators: what a controller sends. */
+    public static ActionSpec specFor(String item, String target) {
+        return new ActionSpec(NAME, WorldJson.toObject(new Params(item, target)));
     }
 
     @Override
@@ -62,7 +63,7 @@ public final class Throw implements Action<Throw.Params> {
 
     @Override
     public LogTag logTag(Params params, String self, AreaView areaView) {
-        return MessageType.ATTACK.involving(areaView, self);
+        return MessageType.ATTACK.involving(areaView, self, params.target());
     }
 
     @Override
@@ -72,19 +73,35 @@ public final class Throw implements Action<Throw.Params> {
 
     @Override
     public double duration(Params params, Entity self) {
-        return params.recovery();
+        return seconds(self.skill(LineAttack.THROWING));
+    }
+
+    /** The seconds a throw takes at the {@code throwing} level {@code skill}, whatever is thrown. */
+    static double seconds(double skill) {
+        return THROW_TIME / MeleeAttack.skillFactor(skill);
     }
 
     @Override
     public void validate(Params params, Actor self) {
-        if (self.entity().position().equals(params.at())) {
-            throw new InvalidAction("at: must differ from the entity's position " + params.at());
+        Missile missile = Missile.of(self.areaView(), self.id(), params.item());
+        if (self.entity().radius() == null) {
+            throw new InvalidAction("actions: " + self.id() + " has no radius to throw from");
         }
+        if (params.target().equals(self.id())) {
+            throw new InvalidAction("target: an entity can't throw at itself");
+        }
+        if (!self.areaView().exists(params.target())) {
+            throw new InvalidAction("target: no entity " + params.target() + " in the area");
+        }
+        Entity target = self.areaView().peek(params.target());
+        if (target.radius() == null) {
+            throw new InvalidAction("target: " + params.target() + " has no radius; only a circle can be thrown at");
+        }
+        Strike.checkReach(self.areaView(), self.entity(), target, missile.range());
     }
 
     @Override
     public List<EffectCall<?>> onStart(Params params, Actor self) {
-        return List.of(lineAttack.call(new LineAttack.Params(
-                self.id(), self.entity().position(), params.at(), params.spread(), params.projectile())));
+        return List.of(lineAttack.call(new LineAttack.Params(self.id(), params.target(), params.item())));
     }
 }

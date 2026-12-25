@@ -1,5 +1,6 @@
 package com.pessimisticit.scarcity.world.model;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.random.RandomGenerator;
 
@@ -14,6 +15,8 @@ import java.util.random.RandomGenerator;
  * @param accuracy a factor of the hit odds, about 1
  * @param reach metres, edge to edge, beyond the wielder's own radius
  * @param strikeTime seconds a blow takes
+ * @param finesse the share of what its wielder's attributes add that is dexterity's, 0 to 1, the rest strength's; null
+ *     for 0, all of it strength's, as a natural weapon's is
  */
 public record WeaponStats(
         @JsonProperty(required = true) String skill,
@@ -21,7 +24,8 @@ public record WeaponStats(
         @JsonProperty(required = true) DamageTypes damageTypes,
         @JsonProperty(required = true) double accuracy,
         @JsonProperty(required = true) double reach,
-        @JsonProperty(required = true) double strikeTime) {
+        @JsonProperty(required = true) double strikeTime,
+        @JsonInclude(JsonInclude.Include.NON_NULL) Double finesse) {
 
     public WeaponStats {
         Check.text(skill, "skill");
@@ -30,11 +34,22 @@ public record WeaponStats(
         Check.positive(accuracy, "accuracy");
         Check.positive(reach, "reach");
         Check.positive(strikeTime, "strikeTime");
+        if (finesse != null) {
+            Check.probability(finesse, "finesse");
+            finesse = finesse == 0.0 ? null : finesse;
+        }
+    }
+
+    /** The one number {@code attributes} drive it with: dexterity by its {@link #finesse}, strength by the rest. */
+    public double power(Attributes attributes) {
+        double share = finesse == null ? 0.0 : finesse;
+        return attributes.strength() * (1 - share) + attributes.dexterity() * share;
     }
 
     /** This weapon with its damage and accuracy times these factors (an item's {@link Quality}). */
     public WeaponStats scaled(double damageFactor, double accuracyFactor) {
-        return new WeaponStats(skill, damage * damageFactor, damageTypes, accuracy * accuracyFactor, reach, strikeTime);
+        return new WeaponStats(skill, damage * damageFactor, damageTypes, accuracy * accuracyFactor, reach, strikeTime,
+                finesse);
     }
 
     /**
@@ -43,7 +58,7 @@ public record WeaponStats(
      */
     public WeaponStats vary(RandomGenerator rng) {
         return new WeaponStats(skill, varied(rng, damage), damageTypes, varied(rng, accuracy), varied(rng, reach),
-                varied(rng, strikeTime));
+                varied(rng, strikeTime), finesse);
     }
 
     private static double varied(RandomGenerator rng, double value) {

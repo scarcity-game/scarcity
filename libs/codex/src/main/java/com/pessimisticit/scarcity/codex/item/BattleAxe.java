@@ -14,6 +14,6 @@ public final class BattleAxe extends Blade {
     public BattleAxe() {
         super(PROTOTYPE, "battle axe", 2000.0, ONE_HANDED,
                 new WeaponStats("axes", 3.2, new DamageTypes(0.85, 0.0, 0.15), 0.95, 0.7,
-                        1.3));
+                        1.3, 0.1));
     }
 }

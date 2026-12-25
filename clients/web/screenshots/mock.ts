@@ -1,7 +1,7 @@
 // A mocked backend for the browser: REST by route interception, the
 // subscriptions WebSocket by routeWebSocket, a session in sessionStorage.
 import type { BrowserContext, Page, Route, WebSocketRoute } from '@playwright/test';
-import { DEAD_GAME, deadGame, DESCENT, descent, descentLog, descentEntities, area, arenaOther, bobsGame, BATTLEFIELD, battlefield, battlefieldCells, battlefieldEntities, battlefieldLog, arenaOtherEntities, arenaYours, arenaYoursEntities, arenaYoursItems, arenaOtherItems, DIVE, dive, diveCells, FOG, fog, fogCells, fogEntities, fogItems, diveEntities, entities, bestiary, bestiaryCells, bestiaryEntities, graveyard, graveyardEntities, roomCells, game, log as gameLog, SOLO_GAME, soloGame, USER } from './fixtures.ts';
+import { DEAD_GAME, deadGame, DESCENT, descent, descentLog, descentEntities, descentItems, DESCENT_GIANT, area, arenaOther, bobsGame, BATTLEFIELD, battlefield, battlefieldCells, battlefieldEntities, battlefieldLog, arenaOtherEntities, arenaYours, arenaYoursEntities, arenaYoursItems, arenaOtherItems, DIVE, dive, diveCells, FOG, fog, fogCells, fogEntities, fogItems, diveEntities, entities, bestiary, bestiaryCells, bestiaryEntities, graveyard, graveyardEntities, roomCells, game, log as gameLog, SOLO_GAME, soloGame, USER } from './fixtures.ts';
 
 const character = {
   races: ['human'],
@@ -107,8 +107,8 @@ function diveReply(id: string): Reply | null {
 
 /** The items of an arena's creatures and stashes: a page of the entity's children. */
 function itemsReply(id: string): Reply | null {
-  const held = [...arenaYoursItems.carried, ...arenaYoursItems.stashed, ...arenaOtherItems.carried, ...arenaOtherItems.stashed, ...fogItems.carried];
-  const holders = [...arenaYoursEntities, ...arenaOtherEntities, ...fogEntities];
+  const held = [...arenaYoursItems.carried, ...arenaYoursItems.stashed, ...arenaOtherItems.carried, ...arenaOtherItems.stashed, ...fogItems.carried, ...descentItems];
+  const holders = [...arenaYoursEntities, ...arenaOtherEntities, ...fogEntities, ...descentEntities];
   const holder = holders.find((candidate) => id === `${candidate.id}/children`);
   return holder ? page(holder.children.map((child) => held.find((each) => each.id === child)!)) : null;
 }
@@ -150,6 +150,21 @@ function postReply(pathname: string): Reply | null {
   return null;
 }
 
+/** A pebble flies further than the mocked dagger, which can't reach the giant. */
+function throwOdds(params: URLSearchParams): Reply {
+  const distance = params.get('target') === DESCENT_GIANT ? 4.18 : 0.72;
+  const pebble = params.get('item')?.endsWith('80a');
+  const drawn = pebble
+    ? { hit: { mean: 0.4417, sd: 0.7, chance: 0.736 }, damage: { mean: 1.482, sd: 0.1482 }, range: 13.42 }
+    : { hit: { mean: 0.5371, sd: 0.7, chance: 0.7785 }, damage: { mean: 5.873, sd: 0.5873 }, range: 4 };
+  return ok({ ...drawn, duration: 2, distance });
+}
+
+function oddsReply(pathname: string, params: URLSearchParams): Reply {
+  if (pathname.endsWith('/throw')) return throwOdds(params);
+  return ok({ hit: { mean: 0.2314, sd: 0.7, chance: 0.6295 }, damage: { mean: 4.213, sd: 0.4213 }, duration: 1.084 });
+}
+
 /** The reply to a request, or null for a path the mock does not know. */
 export function reply(url: URL, method = 'GET'): Reply | null {
   const { pathname, searchParams } = url;
@@ -157,9 +172,7 @@ export function reply(url: URL, method = 'GET'): Reply | null {
   if (pathname === '/api/auth/me') return ok(USER);
   if (pathname === '/api/world/games/profiles') return ok(profiles);
   if (pathname === '/api/world/log') return logReply(searchParams);
-  if (pathname === '/api/world/odds/strike') {
-    return ok({ hit: { mean: 0.2314, sd: 0.7, chance: 0.6295 }, damage: { mean: 4.213, sd: 0.4213 }, duration: 1.084 });
-  }
+  if (pathname.startsWith('/api/world/odds/')) return oddsReply(pathname, searchParams);
   if (pathname.startsWith('/api/world/resources')) return resourceReply(pathname, searchParams);
   return null;
 }

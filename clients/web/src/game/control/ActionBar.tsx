@@ -5,6 +5,7 @@ import { MoveAction } from './MoveAction.tsx';
 import { skillPointsOf } from './skillRules.ts';
 import { StairsAction } from './StairsAction.tsx';
 import { StrikeAction } from './StrikeAction.tsx';
+import { ThrowAction } from './ThrowAction.tsx';
 import type { MoveMode } from './useMoveMode.ts';
 
 /** The panels the bar opens above itself, one at a time. */
@@ -48,8 +49,8 @@ function skillsLabel(entity: Resource): string {
 }
 
 /**
- * The control of an action type: none for one that can't be done from here (nothing to strike, no
- * stairs) or that the client has no input for yet (`throw`). It is usable only on the entity's
+ * The control of an action type: none for one that can't be done from here (nothing to strike or
+ * throw, no stairs) or that the client has no input for. It is usable only on the entity's
  * turn; the server decides whether it is valid.
  */
 function Action({ type, ...props }: { type: string } & Props) {
@@ -61,6 +62,8 @@ function Action({ type, ...props }: { type: string } & Props) {
       return <WaitAction entity={entity} myTurn={myTurn} />;
     case 'strike':
       return <StrikeAction {...{ entity, myTurn, view, selectedId, onSelect }} />;
+    case 'throw':
+      return <ThrowAction {...{ entity, myTurn, view, selectedId, onSelect }} />;
     case 'traverse':
       return <StairsAction entity={entity} myTurn={myTurn} view={view} />;
     default:

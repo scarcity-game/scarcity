@@ -139,6 +139,7 @@ public class Games {
             List<Resource> children = Stream.of(Stream.of(orbiter.pillar(), orbiter.orbiter()), orbiter.mice().stream(),
                     orbiter.walls().stream()).<Resource>flatMap(entities -> entities).toList();
             resourceStore.applyChildren(areaId, children, List.of(), null);
+            resourceStore.create(orbiter.pebbles(), orbiter.orbiter().id());
             levelLog.start(areaId, Map.of("profile", OrbiterGame.PROFILE));
             areaAdvance.refreshQueue(areaId);
             areaAdvance.announce(areaId);

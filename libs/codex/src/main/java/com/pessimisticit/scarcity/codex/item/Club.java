@@ -14,6 +14,6 @@ public final class Club extends Hafted {
     public Club() {
         super(PROTOTYPE, "club", 1200.0, ONE_HANDED,
                 new WeaponStats("clubs", 1.8, DamageTypes.BLUDGEONING, 1.0, 0.6,
-                        1.0));
+                        1.0, 0.1));
     }
 }
