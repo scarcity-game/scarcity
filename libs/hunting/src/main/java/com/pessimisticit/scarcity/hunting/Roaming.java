@@ -84,8 +84,7 @@ public class Roaming {
 
     /**
      * A step toward the loudest noise it heard of late; empty with none, or no way to any side of it. A path leads to the
-     * floor nearest to a point inside a wall, and its last leg into the wall: a step world refuses, and nothing here is
-     * drawn, so it would be planned again for ever. So only a clear step counts.
+     * floor nearest to a point inside a wall, and its last leg into the wall. So only a clear step counts.
      */
     private Optional<Plan> listen(Situation turn, double limit) {
         Entity self = turn.entity();
@@ -94,7 +93,7 @@ public class Roaming {
                 .max(Comparator.comparingDouble(Heard::loudness))
                 .flatMap(noise -> DoubleStream.of(SIDES)
                         .mapToObj(side -> ClearStep.along(self.position(), noise.direction().angle() + side, limit))
-                        .flatMap(point -> toward(turn, Paths.Purpose.NOISE, point, limit).stream())
+                        .flatMap(point -> paths.step(Paths.Purpose.NOISE, turn.areaView(), self.id(), point, limit).stream())
                         .filter(to -> ClearStep.clear(turn.areaView(), self, to))
                         .findFirst())
                 .map(Roaming::stepTo);
@@ -115,14 +114,7 @@ public class Roaming {
 
     /** A step along the way to {@code point}, at most {@code limit}; empty with no way there. */
     private Optional<Plan> step(Situation turn, Paths.Purpose purpose, Position point, double limit) {
-        return toward(turn, purpose, point, limit).map(Roaming::stepTo);
-    }
-
-    /** Where a step along the way to {@code point}, at most {@code limit}, ends; empty with no way there. */
-    private Optional<Position> toward(Situation turn, Paths.Purpose purpose, Position point, double limit) {
-        Entity self = turn.entity();
-        return paths.path(purpose, turn.areaView(), self.id(), point).filter(route -> !route.isEmpty())
-                .map(route -> new Leg(self.position(), route.getFirst()).atMost(limit));
+        return paths.step(purpose, turn.areaView(), turn.entity().id(), point, limit).map(Roaming::stepTo);
     }
 
     private static Plan stepTo(Position to) {
