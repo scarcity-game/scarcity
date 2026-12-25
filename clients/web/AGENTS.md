@@ -83,6 +83,10 @@ view. Contracts: `docs/resources.md`, `docs/websocket.md`, `docs/actions.md`.
   `appearance`, wall patterns from the material maps. y is flipped on screen.
 - A wall is drawn with its own polygon, or that of the cell it names. A wall whose
   cell isn't loaded isn't drawn, never a disc. Cells are never marks.
+- **Fog of war:** a cell or entity with `remembered: true` is out of sight, shown as
+  last seen (`isRemembered`). Draw it dimmed, and never act
+  on it: no target, pick-up, move arrow or Follow. Remembered walls still block a
+  strike.
 - **The server decides.** Controls offer only what the entity's `actions` hold
   and what would be accepted now, but a refusal is always possible and is shown.
   Rules mirrored for that (`inReach.ts`, `itemRules.ts`, `skillRules.ts` in

@@ -41,6 +41,11 @@ record ListWhere(String sql, List<Object> args) {
         return new ListWhere(where.toString(), args);
     }
 
+    /** The same clause, looking parents up in {@code table} (the SQL holds no value of the request's: they are bound). */
+    ListWhere readingFrom(String table) {
+        return new ListWhere(sql.replace("FROM resources ", "FROM " + table + " "), args);
+    }
+
     private static void checkKey(String key) {
         if (!FILTER_KEY.matcher(key).matches()) {
             throw new IllegalArgumentException("invalid filter key: " + key);

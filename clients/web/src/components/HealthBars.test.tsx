@@ -34,6 +34,10 @@ describe('health bars on the map', () => {
     expect(idsOf(bars(all, 'me'))).toEqual(['goblin', 'rat']);
   });
 
+  it('are not on a creature that is only remembered: its hp is old', () => {
+    expect(bars([entity('goblin', { remembered: true })])).toEqual([]);
+  });
+
   it('are not on things, nor on what does not say its most hp', () => {
     const things = [
       entity('pillar', { entityKind: 'fixed' }),

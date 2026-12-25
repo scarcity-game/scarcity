@@ -69,7 +69,7 @@ public abstract class WorldTest {
     /** Every batch the service published, in order; cleared before each test. */
     protected static final ConcurrentLinkedQueue<ChangeBatch> BATCHES = new ConcurrentLinkedQueue<>();
     /** The tables a test starts from, as seeded; the rest (the turn outbox, games' activity) tests reset themselves. */
-    private static final List<String> SEEDED_TABLES = List.of("resources", "mob_memory", "mob_seen_cell",
+    private static final List<String> SEEDED_TABLES = List.of("resources", "mob_memory", "mob_seen_cell", "seen_resource",
             "area_log", "area_log_head");
     /** Where the seeded tables are copied, once per test JVM (one Postgres for every context). */
     private static final String SNAPSHOT_SCHEMA = "seeded_snapshot";

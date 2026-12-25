@@ -23,6 +23,9 @@ collaborators in constructors.
 - `commit` also publishes the batch, appends the log, prunes it after a snapshot,
   and offers the area's turn to `TurnOutbox`. A crossing commits without
   publishing and calls `publishReload` for the area arrived in.
+- An area with a user's living character in it is published and logged as that
+  character's view (`docs/resources.md`, "What a player sees"; `ShownAreas`). A
+  change written outside `commit` doesn't reach the view.
 - Batches go through `ChangePublisher`; never call `pg_notify`.
 - A pruned log seq has no root in the snapshot. The engine treats it as its own.
 

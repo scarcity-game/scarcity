@@ -1,4 +1,4 @@
-import type { Resource } from '../resources/cache.ts';
+import { isRemembered, type Resource } from '../resources/cache.ts';
 import { EntityPanel } from './EntityPanel.tsx';
 import { nameOf } from './facts.ts';
 import { StairsInspector } from './StairsInspector.tsx';
@@ -72,6 +72,8 @@ export interface FollowControl {
 /** Follow or stop following the shown entity: the map keeps it centred, and a change of area goes with it. */
 function FollowButton({ entity, following }: { entity: Resource; following: FollowControl }) {
   const on = following.followedId === entity.id;
+  // Where a remembered entity is now is unknown: nothing to start following.
+  if (!on && isRemembered(entity)) return null;
   return (
     <button
       type="button"

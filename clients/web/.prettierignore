@@ -2,6 +2,7 @@ node_modules
 dist
 coverage
 screenshots/out
+screenshots/fogView.json
 package-lock.json
 
 # Baseline (epic #615): format and delete the line

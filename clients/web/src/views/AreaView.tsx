@@ -27,7 +27,13 @@ import { ResourceStore, useResources, type Resource } from '../resources/cache.t
 import { numberField } from '../resources/fields.ts';
 import { areaListPath, gamePath, segmentToId } from '../resources/routeIds.ts';
 import { AreaSync, type AreaApi } from '../resources/sync.ts';
-import { getResource, getVersions, listAllChildren, type Request } from '../resources/worldApi.ts';
+import {
+  getResource,
+  getResourcesById,
+  getVersions,
+  listAllChildren,
+  type Request,
+} from '../resources/worldApi.ts';
 import {
   SubscriptionsClient,
   areaSocketUrl,
@@ -105,7 +111,9 @@ function socketHandlers(c: SocketContext): SubscriptionsHandlers {
     onChanges: (area, batch) => {
       if (area !== c.areaId) return;
       // Keep the state before this advance up until its log entries arrive (they are animated).
-      if (batch.logSeq !== undefined) c.latest.current.animation.hold(c.store.getSnapshot());
+      if (batch.logSeq !== undefined) {
+        c.latest.current.animation.hold(c.store.getSnapshot(), batch.logSeq);
+      }
       c.sync.handleChanges(batch);
       if (batch.logSeq !== undefined) c.logStore.notifyLogSeq(batch.logSeq);
     },
@@ -134,6 +142,7 @@ function createSync(
   const { authRequest, signal } = io;
   const api: AreaApi = {
     get: (id, cachedVersion) => getResource(authRequest, id, { cachedVersion, signal }),
+    byId: (ids) => getResourcesById(authRequest, ids, signal),
     children: (id) => listAllChildren(authRequest, id, signal),
     versions: (id) => getVersions(authRequest, id, signal),
   };
@@ -214,16 +223,25 @@ function useAreaLogStore(authRequest: Request, areaId: string): LogStore {
   return logStore;
 }
 
-// The log entries that arrived are animated on top of the state before them.
+// The log entries that arrived are animated on top of the state before them; a finished read with
+// none for the announced change ends the wait for them.
 function useAnimateNewEntries(
   logEntries: readonly LogEntry[],
-  store: ResourceStore,
+  sources: Pick<AreaSources, 'store' | 'logStore'>,
   animation: AreaAnimation,
 ) {
+  const { store, logStore } = sources;
   const animationRef = useLatest(animation);
   useEffect(() => {
     animationRef.current.follow(logEntries, store.getSnapshot());
   }, [logEntries, store, animationRef]);
+  useEffect(
+    () =>
+      logStore.onRead((seq) =>
+        animationRef.current.readTo(seq, logStore.getSnapshot(), store.getSnapshot()),
+      ),
+    [logStore, store, animationRef],
+  );
 }
 
 interface AreaReplay {
@@ -450,8 +468,7 @@ function AreaRoom(props: AreaRoomProps) {
       {scene.area ? (
         <RoomSvg
           entities={scene.entities}
-          cells={scene.cells}
-          materialPatterns={materialPatterns}
+          {...{ cells: scene.cells, floor: scene.area.floor, materialPatterns }}
           highlightId={highlightId}
           selectedId={selection.selectedId}
           followedId={following.followedId}
@@ -610,7 +627,7 @@ function AreaLoaded({ gameId, areaId }: { gameId: string; areaId: string }) {
   const connection = useAreaConnection({ areaId, store, logStore, animation });
   const replay = useAreaReplay(authRequest, areaId);
   const following = useFollowing({ resources, logEntries, areaId, gameId });
-  useAnimateNewEntries(logEntries, store, animation);
+  useAnimateNewEntries(logEntries, { store, logStore }, animation);
 
   const scene = areaScene(areaId, resources, replay, animation);
 
