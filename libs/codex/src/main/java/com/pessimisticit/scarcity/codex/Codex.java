@@ -18,8 +18,8 @@ import java.util.List;
 /**
  * The game's content, found by the model through {@link java.util.ServiceLoader} ({@link Content}): every species
  * ({@link SpeciesList}) and item class ({@link ItemList}), the characters' races, classes and backgrounds (one so
- * far each: {@link Human}, {@link Fighter}, {@link Adventurer}), the dungeon's branches ({@link MainDungeon}), and the data files in this module's resources
- * ({@code kits.json}, {@code factions.json}, {@code appearances.json}).
+ * far each: {@link Human}, {@link Fighter}, {@link Adventurer}), the dungeon's branches ({@link MainDungeon}), and the
+ * data files in this module's resources ({@code kits.json}, {@code factions.json}, {@code appearances.json}).
  */
 public final class Codex implements Content {
 

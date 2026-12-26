@@ -148,7 +148,8 @@ class ItemsTest {
 
         Equip.INSTANCE.run(new HeldItemEffect.Params(club), ctx);
 
-        assertThat(ctx.result).isEqualTo(new Equip.Result(List.of(Slot.HAND_MAIN, Slot.HAND_OFF), List.of(sword, buckler)));
+        assertThat(ctx.result)
+                .isEqualTo(new Equip.Result(List.of(Slot.HAND_MAIN, Slot.HAND_OFF), List.of(sword, buckler)));
         assertThat(ctx.peekItem(club).equipped()).isTrue();
         assertThat(ctx.peekItem(sword).equipped()).isFalse();
         assertThat(ctx.peekItem(buckler).equipped()).isFalse();
@@ -200,8 +201,8 @@ class ItemsTest {
                 .isEqualTo(((Weapon) ItemPrototypes.standard().get("dagger")).weapon());
 
         FakeContext ctx = ctx();
-        Create.INSTANCE.run(new Create.Params(FakeContext.AREA, goblin.withPosition(new Position(3.0, 3.0)), null, gear),
-                ctx);
+        Create.INSTANCE.run(
+                new Create.Params(FakeContext.AREA, goblin.withPosition(new Position(3.0, 3.0)), null, gear), ctx);
         assertThat(ctx.itemsIn(ctx.created.getFirst())).extracting(id -> ctx.peekItem(id).prototype())
                 .containsExactly("dagger", "leather-armour");
     }

@@ -35,7 +35,10 @@ class ExperienceTest {
         return goblin.withAttributes(new Attributes(level, own.strength(), own.dexterity(), own.intelligence()));
     }
 
-    /** Goblins hostile to mice (the standard relations) at levels given, and a mouse (vermin, hostile to no one); the dead is a player. */
+    /**
+     * Goblins hostile to mice (the standard relations) at levels given, and a mouse (vermin, hostile to no one); the
+     * dead is a player.
+     */
     private static FakeContext context(Map<String, Entity> goblins) {
         Map<String, Entity> all = new HashMap<>(TestArea.seed());
         all.putAll(goblins);
@@ -83,8 +86,10 @@ class ExperienceTest {
         Experience.Result result = run(ctx, 4);
         assertThat(result.worth()).isEqualTo(16.0);
         assertThat(result.totalWeight()).isEqualTo(15.75);
-        Experience.Recipient high = result.recipients().stream().filter(part -> part.entity().equals(HIGH)).findFirst().orElseThrow();
-        Experience.Recipient low = result.recipients().stream().filter(part -> part.entity().equals(LOW)).findFirst().orElseThrow();
+        Experience.Recipient high = result.recipients().stream()
+                .filter(part -> part.entity().equals(HIGH)).findFirst().orElseThrow();
+        Experience.Recipient low = result.recipients().stream()
+                .filter(part -> part.entity().equals(LOW)).findFirst().orElseThrow();
         assertThat(high.weight()).isEqualTo(15.625);
         assertThat(high.share()).isCloseTo(16.0 * 15.625 / 15.75, within(1e-12));
         assertThat(low.share()).isCloseTo(16.0 * 0.125 / 15.75, within(1e-12));
@@ -139,7 +144,8 @@ class ExperienceTest {
     @Test
     void aLevelIsTriggeredForEachWholeLevelCrossed() {
         FakeContext ctx = context(Map.of(HIGH, goblin(1.5)));
-        // A level 8 kill, worth 64, to the only goblin: 1.5 -> past 2 and 3 (5 + 56.6 of the 64 spent), carrying on at level 3.
+        // A level 8 kill, worth 64, to the only goblin: 1.5 -> past 2 and 3 (5 + 56.6 of the 64 spent), carrying on at
+        // level 3.
         Experience.Result result = run(ctx, 8);
         double after = result.recipients().getFirst().levelAfter();
         assertThat(new Progression(after).characterLevel()).isGreaterThanOrEqualTo(3);

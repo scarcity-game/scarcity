@@ -15,8 +15,8 @@ class MemoryTest {
     private static final Position THERE = new Position(4.0, 0.0);
     private static final Position ELSEWHERE = new Position(0.0, 4.0);
     /** Between the origin and {@link #THERE}. */
-    private static final Shape.Polygon WALL = new Shape.Polygon(List.of(new Position(2.0, -5.0), new Position(2.5, -5.0),
-            new Position(2.5, 5.0), new Position(2.0, 5.0)));
+    private static final Shape.Polygon WALL = new Shape.Polygon(List.of(
+            new Position(2.0, -5.0), new Position(2.5, -5.0), new Position(2.5, 5.0), new Position(2.0, 5.0)));
 
     private static Entity goblin(int number, Position at) {
         return Prototypes.standard().get("goblin").withPosition(at)
@@ -46,7 +46,8 @@ class MemoryTest {
         assertThat(new Sight(beside, 8.0, List.of()).remembered(memory, List.of(), 5.0)).as("it went there")
                 .isEqualTo(Memory.NONE);
         assertThat(new Sight(beside, 8.0, List.of(new Shape.Polygon(List.of(new Position(3.2, -5.0),
-                new Position(3.4, -5.0), new Position(3.4, 5.0), new Position(3.2, 5.0))))).remembered(memory, List.of(), 5.0))
+                new Position(3.4, -5.0), new Position(3.4, 5.0), new Position(3.2, 5.0)))))
+                .remembered(memory, List.of(), 5.0))
                 .as("a wall is between").isEqualTo(memory);
     }
 
@@ -95,7 +96,8 @@ class MemoryTest {
 
     @Test
     void itReadsBackFromItsJson() {
-        Memory memory = seen(1.5, goblin(1, THERE)).hearing(noise(2.0)).hearing(new Heard(Noise.Kind.YELL, 9.0, null, 3.0));
+        Memory memory = seen(1.5, goblin(1, THERE)).hearing(noise(2.0))
+                .hearing(new Heard(Noise.Kind.YELL, 9.0, null, 3.0));
         assertThat(WorldJson.MODEL.fromJson(WorldJson.MODEL.toJson(memory), Memory.class)).isEqualTo(memory);
     }
 

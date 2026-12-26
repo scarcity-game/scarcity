@@ -21,7 +21,8 @@ class EffectsTest {
 
     private static Entity pebble() {
         return TestArea.state("""
-                {"resourceKind":"entity","entityKind":"mob","prototype":"pebble","name":"pebble","position":{"x":5.5,"y":4.0},"mass":31.5,"speed":6.0,"actions":["decay"]}""");
+                {"resourceKind":"entity","entityKind":"mob","prototype":"pebble","name":"pebble",\
+                "position":{"x":5.5,"y":4.0},"mass":31.5,"speed":6.0,"actions":["decay"]}""");
     }
 
     private static final Decay DECAY = new Decay(Destroy.INSTANCE);

@@ -33,7 +33,8 @@ class TurnRequestTest {
         assertThat(read.self().id()).isEqualTo(MOUSE);
         assertThat(read.self().actions()).containsExactly("step", "wait");
         assertThat(read.entities()).singleElement().satisfies(entity -> assertThat(entity.cell()).isEqualTo(cell.id()));
-        assertThat(read.cells()).singleElement().satisfies(readCell -> assertThat(readCell.kind()).isEqualTo(Cell.Kind.WALL));
+        assertThat(read.cells()).singleElement()
+                .satisfies(readCell -> assertThat(readCell.kind()).isEqualTo(Cell.Kind.WALL));
         assertThat(read.area()).isEqualTo(AREA);
         assertThat(read.entity()).isEqualTo(MOUSE);
         assertThat(read.since()).isEqualTo(12.0);

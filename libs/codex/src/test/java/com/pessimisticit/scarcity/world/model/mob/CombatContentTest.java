@@ -44,12 +44,14 @@ class CombatContentTest {
     void aFamilyRisesInLevelAndHpThroughItsTiers() {
         for (List<String> tiers : List.of(List.of("goblin", "goblin-warrior", "goblin-chief"),
                 List.of("orc", "orc-warrior", "orc-chieftain"), List.of("cutthroat", "bandit", "bandit-captain"),
-                List.of("young-ogre", "ogre", "ogre-warlord"), List.of("skeleton", "skeleton-warrior", "skeleton-knight"),
+                List.of("young-ogre", "ogre", "ogre-warlord"),
+                List.of("skeleton", "skeleton-warrior", "skeleton-knight"),
                 List.of("wyrmling", "cave-drake", "fire-drake", "ancient-dragon"))) {
             for (int i = 1; i < tiers.size(); i++) {
                 Creature lower = creature(tiers.get(i - 1));
                 Creature higher = creature(tiers.get(i));
-                assertThat(higher.attributes().level()).as(higher.prototype()).isGreaterThan(lower.attributes().level());
+                assertThat(higher.attributes().level()).as(higher.prototype())
+                        .isGreaterThan(lower.attributes().level());
                 assertThat(higher.hp()).as(higher.prototype()).isGreaterThan(lower.hp());
             }
         }
@@ -70,7 +72,8 @@ class CombatContentTest {
     void theBossesOfEachFamilyAreGearedInQualityGear() {
         for (String name : List.of("goblin-chief", "orc-chieftain", "bandit-captain", "skeleton-knight", "wight",
                 "ogre-warlord", "frost-giant", "greater-demon")) {
-            assertThat(Kit.of(name)).as(name).anyMatch(kit -> kit.item().quality() == Quality.FINE || kit.item().quality() == Quality.MASTERWORK);
+            assertThat(Kit.of(name)).as(name).anyMatch(kit -> kit.item().quality() == Quality.FINE
+                    || kit.item().quality() == Quality.MASTERWORK);
         }
     }
 }

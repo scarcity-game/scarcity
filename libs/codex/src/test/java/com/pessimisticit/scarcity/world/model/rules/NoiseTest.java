@@ -106,7 +106,8 @@ class NoiseTest {
     @Test
     void aMobAServicePlaysIsToldWhatAPlayerWouldLearnAndNothingIsTriggered() {
         Entity mob = listener(new Position(6.0, 4.0)).withController(new Controller.Service("brawler"));
-        FakeContext ctx = ctx(Map.of(LISTENER, mob, MAKER, mob.withPosition(MIDDLE), TestArea.ORBITER, TestArea.orbiter()));
+        FakeContext ctx = ctx(Map.of(
+                LISTENER, mob, MAKER, mob.withPosition(MIDDLE), TestArea.ORBITER, TestArea.orbiter()));
         assertThat(heard(ctx, new Noise.Params(Noise.Kind.YELL, 100.0, MIDDLE, null, MAKER))).isEmpty();
         assertThat(ctx.heard).as("not the maker, nor an npc")
                 .isEqualTo(Map.of(LISTENER, new Heard(Noise.Kind.YELL, 6.25, Compass.WEST, ctx.time())));
@@ -127,7 +128,8 @@ class NoiseTest {
         Hear.Params heard = heard(walled, noise).getFirst();
         assertThat(heard).isEqualTo(new Hear.Params(LISTENER, Noise.Kind.FIGHT, 4.0, Compass.WEST, false));
         assertThat(WorldJson.MODEL.toObject(heard)).hasToString(
-                "{\"listener\":\"" + LISTENER + "\",\"kind\":\"fight\",\"loudness\":4.0,\"direction\":\"west\",\"seen\":false}");
+                "{\"listener\":\"" + LISTENER + "\",\"kind\":\"fight\",\"loudness\":4.0,\"direction\":\"west\","
+                        + "\"seen\":false}");
     }
 
     @Test

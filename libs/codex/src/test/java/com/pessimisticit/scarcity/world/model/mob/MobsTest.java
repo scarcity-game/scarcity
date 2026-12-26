@@ -87,7 +87,8 @@ class MobsTest {
                 .withWearing(List.of("fine-longsword", "leather-armour", "masterwork-leather-gloves"));
 
         assertThat(goblin.appearance().equipment()).extracting(Appearance.Worn::overlay, Appearance.Worn::quality)
-                .containsExactly(tuple("short-sword", "fine"), tuple("leather-armour", null), tuple("gloves", "masterwork"));
+                .containsExactly(
+                        tuple("short-sword", "fine"), tuple("leather-armour", null), tuple("gloves", "masterwork"));
         assertThat(goblin.availableActions()).isEqualTo(((Creature) Prototypes.standard().get(Goblin.PROTOTYPE))
                 .withWearing(
                 List.of("longsword", "leather-armour", "leather-gloves")).availableActions());
@@ -100,7 +101,9 @@ class MobsTest {
         Creature kobold = ((Creature) Prototypes.standard().get(Kobold.PROTOTYPE))
                 .withWearing(List.of("leather-armour"));
 
-        assertThat(goblin.appearance().colours()).containsEntry("primary", "#7a5534").containsEntry("secondary", "#a3783f")
+        assertThat(goblin.appearance().colours())
+                .containsEntry("primary", "#7a5534")
+                .containsEntry("secondary", "#a3783f")
                 .containsEntry("skin", "#7f9a4a");
         assertThat(goblin.appearance().equipment()).extracting(Appearance.Worn::overlay)
                 .containsExactly("dagger", "leather-armour");

@@ -92,8 +92,10 @@ class CatalogueTest {
 
     @Test
     void everyTypeIsFoundByItsOwnName() {
-        CATALOGUE.actionNames().forEach(actionName -> assertThat(CATALOGUE.action(actionName).orElseThrow().name()).isEqualTo(actionName));
-        CATALOGUE.effectNames().forEach(effectName -> assertThat(CATALOGUE.effect(effectName).orElseThrow().name()).isEqualTo(effectName));
+        CATALOGUE.actionNames().forEach(actionName ->
+                assertThat(CATALOGUE.action(actionName).orElseThrow().name()).isEqualTo(actionName));
+        CATALOGUE.effectNames().forEach(effectName ->
+                assertThat(CATALOGUE.effect(effectName).orElseThrow().name()).isEqualTo(effectName));
         assertThat(CATALOGUE.action("orbit-step")).isEmpty();
     }
 

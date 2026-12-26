@@ -25,7 +25,8 @@ class CreaturePrototypesTest {
             assertThat(mob.entityKind()).as(name).isEqualTo(EntityKind.MOB);
             boolean thinks = !mob.controller().equals(new Controller.Service("microbe"));
             assertThat(mob.actions()).as(name).startsWith("step", "wait", "strike");
-            assertThat(mob.actions().contains("traverse")).as(name + ": only one that thinks takes stairs").isEqualTo(thinks);
+            assertThat(mob.actions().contains("traverse")).as(name + ": only one that thinks takes stairs")
+                    .isEqualTo(thinks);
             assertThat(mob.damageable()).as(name).isTrue();
             assertThat(Factions.standard().byName()).as(name).containsKey(mob.faction());
         }
