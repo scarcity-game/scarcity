@@ -6,7 +6,7 @@ import { useAuth } from '../auth/AuthProvider.tsx';
 import type { ListedResource } from '../resources/cache.ts';
 import { areaPath } from '../resources/routeIds.ts';
 import { listGameAreas } from '../resources/worldApi.ts';
-import { resourceName } from './GamesView.tsx';
+import { resourceName } from '../resources/resourceName.ts';
 
 type Filter = 'active' | 'all';
 
