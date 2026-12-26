@@ -129,6 +129,23 @@ bludgeoning}`, each ≥ 0. A blow's damage of a type is divided by
 - Its armour against a type is `naturalProtection + wornProtection`
   (`Creature.protection()`).
 
+## Potions
+A **potion** is a `count` item, so like ones stack, that does something to the
+creature that drinks it (the action `drink`). Carrying one lets a creature `drink`,
+whatever its own `actions` say.
+
+- **`draught`** says what it does, before it is drunk: `effect`, the effect it
+  sets off first (`action-types.md`), with the params of all it sets off but for whom.
+  It is **derived** from the item's class, never stored.
+
+  ```json
+  "draught": {"effect": "affect", "effectTemplate": {"name": "haste", "changes": {"speed": 2.5}, "span": {"until": 40.0}}}
+  "draught": {"effect": "gain-max-hp", "share": 0.15}
+  ```
+- **"(2)" in its name is the level** of what it does (`creatures.md`, "Timed effects").
+- What it does is at once, for good, or lasts (`creatures.md`, "Timed effects").
+- Every potion of a class does the same: none varies, or stacking would lose it.
+
 ## Quality
 A weapon, armour or shield may have a **`quality`**: `crude`, `fine` or
 `masterwork`. The key is absent for the **common** quality.

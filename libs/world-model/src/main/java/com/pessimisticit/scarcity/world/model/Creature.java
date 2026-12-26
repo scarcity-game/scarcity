@@ -29,7 +29,8 @@ import java.util.random.RandomGenerator;
  * ({@code protection × coverage}, summed), which the engine keeps in step like {@code wielding}; with both absent it
  * has none (docs/items.md, "Armour"). {@code regeneration} is the share of its max hp it regains each game second,
  * from its race or species; {@code healing} is where it is in regaining it, absent on one that is whole
- * (docs/creatures.md, "Regeneration"). {@code kills} is how many it has killed, absent for none.
+ * (docs/creatures.md, "Regeneration"). {@code timedEffects} is what works on it for a while, absent for nothing
+ * ("Timed effects"). {@code kills} is how many it has killed, absent for none.
  */
 public abstract class Creature extends Entity {
 
@@ -59,6 +60,9 @@ public abstract class Creature extends Entity {
     private Double regenerationWhenStruck;
 
     private Healing healing;
+
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private List<TimedEffect> timedEffects;
 
     private Integer kills;
 
@@ -273,13 +277,71 @@ public abstract class Creature extends Entity {
         return healing;
     }
 
-    /** The hp it regains each game second when nothing suppresses it; 0 for one with no max hp. */
+    private EffectList effects() {
+        return timedEffects == null ? EffectList.NONE : new EffectList(timedEffects);
+    }
+
+    @Override
+    public final List<TimedEffect> timedEffects(double time) {
+        return effects().at(time);
+    }
+
+    @Override
+    public final Creature withEffect(TimedEffect effect, double time) {
+        return withEffects(effects().with(effect, time));
+    }
+
+    @Override
+    public final Creature spent(Uses.Use use, double amount, double time) {
+        return withEffects(effects().spent(use, amount, time));
+    }
+
+    @Override
+    public final Creature fought(double time) {
+        return withEffects(effects().fought(time));
+    }
+
+    private Creature withEffects(EffectList effectList) {
+        if (effectList.equals(effects())) {
+            return this;
+        }
+        Creature copy = copy();
+        copy.timedEffects = effectList.stored();
+        return copy;
+    }
+
+    /** With the strength it has now ({@link Capacity#STRENGTH}). */
+    @Override
+    public final Entity affected(double time) {
+        if (attributes() == null || timedEffects(time).isEmpty()) {
+            return this;
+        }
+        double strength = changed(Capacity.STRENGTH, attributes().strength(), time);
+        return strength == attributes().strength() ? this : withAttributes(attributes().withStrength(strength));
+    }
+
+    @Override
+    public final Entity onClock(double from, double to) {
+        if (from == to || healing == null && timedEffects == null) {
+            return this;
+        }
+        Creature now = (Creature) asOf(from);
+        Healing moved = now.healing == null ? null : new Healing(now.healing.at() + (to - from), now.healing.suppression());
+        return now.withHealing(moved).withEffects(now.effects().later(to - from));
+    }
+
+    /** The hp it regains each game second when nothing suppresses it or works on it; 0 for one with no max hp. */
     public double hpPerSecond() {
         if (maxHp() == null) {
             return 0.0;
         }
         double factor = attributes() == null ? 1.0 : attributes().regenerationFactor();
         return regenerationShare() * maxHp() * factor;
+    }
+
+    /** The same with the strength it has at {@code time}. */
+    public double hpPerSecond(double time) {
+        return ((Creature) affected(time)).hpPerSecond();
     }
 
     /** The share of its max hp it regains each game second before its attributes raise it: its own, else the usual. */
@@ -289,7 +351,22 @@ public abstract class Creature extends Entity {
 
     /** Its hp at {@code time}, for one with a {@link #healing}: what it has regained added, never above its max hp. */
     private double hpAt(double time) {
-        return Math.min(maxHp(), hp() + hpPerSecond() * healing.seconds(time));
+        return Math.min(maxHp(), hp() + regained(time));
+    }
+
+    /** The hp it regains from {@code healing.at} to {@code time}, exactly: part by part, between the ends of its effects. */
+    private double regained(double time) {
+        double from = healing.at();
+        double sum = 0.0;
+        while (true) {
+            double to = Math.min(time, Math.min(changesAt(Capacity.STRENGTH, from), changesAt(Capacity.MENDING, from)));
+            sum += hpPerSecond(from) * (healing.seconds(to) - healing.seconds(from))
+                    + changed(Capacity.MENDING, 0.0, from) * (to - from);
+            if (to >= time) {
+                return sum;
+            }
+            from = to;
+        }
     }
 
     /**
@@ -318,11 +395,18 @@ public abstract class Creature extends Entity {
     }
 
     /**
-     * The same creature with the hp it has regained by {@code time}, never above its max hp. One that is dead, whole
-     * or has no max hp regains none; one hurt with no {@link #healing} starts regaining from {@code time}.
+     * The same creature with the hp it has regained by {@code time}, never above its max hp, and without the timed
+     * effects that have ended. One that is dead, whole or has no max hp regains none; one hurt with no {@link #healing}
+     * starts regaining from {@code time}.
      */
     @Override
     public final Entity asOf(double time) {
+        Creature healed = healedBy(time);
+        boolean whole = healed.hp() == null || healed.maxHp() == null || healed.hp() >= healed.maxHp();
+        return healed.withEffects(healed.effects().asOf(time, whole));
+    }
+
+    private Creature healedBy(double time) {
         if (hp() == null || maxHp() == null || hp() <= 0.0) {
             return this;
         }
@@ -339,8 +423,7 @@ public abstract class Creature extends Entity {
 
     /**
      * The same creature as a blow at {@code time} leaves it, with {@code newHp}: its regeneration held back to the share
-     * it keeps ({@link #regenerationWhenStruck}). Damage
-     * that lasts (a poison's) is not a blow: it lowers hp and leaves the healing as it is.
+     * it keeps ({@link #regenerationWhenStruck}). Damage that lasts (a poison's) is no blow and leaves the healing as it is.
      */
     public final Creature struck(double newHp, double time) {
         double kept = regenerationWhenStruck == null ? Progression.REGENERATION_WHEN_STRUCK : regenerationWhenStruck;
@@ -406,6 +489,7 @@ public abstract class Creature extends Entity {
         if (attributeGains != null && attributes() == null) {
             throw new IllegalArgumentException("attributeGains: only a creature with attributes has them");
         }
+        timedEffects = timedEffects == null ? null : List.copyOf(timedEffects);
         if (category != null && Category.of(Check.text(category, "category")).isEmpty()) {
             throw new IllegalArgumentException("category: unknown '" + category + "', not one of "
                     + Category.standard().keySet());

@@ -1,6 +1,7 @@
 package com.pessimisticit.scarcity.world.model.rules;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.pessimisticit.scarcity.world.model.Capacity;
 import com.pessimisticit.scarcity.world.model.Check;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.InvalidAction;
@@ -12,8 +13,8 @@ import java.util.Optional;
 
 /**
  * {@code step}: moves in a straight line toward {@code params.to}, taking
- * distance / speed. It is a channel: before every event while it runs, it
- * moves on by speed x the time since. It checks nothing itself: the engine
+ * distance / speed, part by part when a timed effect on its speed ends on the way. It is a channel: before every
+ * event while it runs, it moves on by speed x the time since. It checks nothing itself: the engine
  * forecasts its {@link #motion contact} with other entities, walls among
  * them, and interrupts it there (docs/actions.md, "Interruption"). It is
  * invalid to start one that touches what it moves toward, or one beyond the
@@ -78,9 +79,52 @@ public final class Step implements Action<Step.Params> {
     }
 
     @Override
-    public double duration(Params params, Entity self) {
-        double speed = self.speed() == null ? Double.NaN : self.speed();
-        return self.position().distanceTo(params.to()) / speed;
+    public double duration(Params params, Actor self) {
+        Entity entity = self.entity();
+        double left = entity.position().distanceTo(params.to());
+        if (entity.speed() == null) {
+            return Double.NaN;
+        }
+        double at = self.areaView().time();
+        double seconds = 0.0;
+        while (true) {
+            double speed = speed(entity, at);
+            double part = entity.changesAt(Capacity.SPEED, at) - at;
+            if (left <= speed * part) {
+                return seconds + left / speed;
+            }
+            left -= speed * part;
+            seconds += part;
+            at += part;
+        }
+    }
+
+    /** How fast {@code entity}, which has a speed, goes at {@code time}. */
+    private static double speed(Entity entity, double time) {
+        return entity.changed(Capacity.SPEED, entity.speed(), time);
+    }
+
+    /** How far {@code entity} goes in the {@code dt} seconds up to {@code time}. */
+    private static double gone(Entity entity, double dt, double time) {
+        double at = time - dt;
+        double left = dt;
+        double gone = 0.0;
+        while (true) {
+            double speed = speed(entity, at);
+            double part = entity.changesAt(Capacity.SPEED, at) - at;
+            if (left <= part) {
+                return gone + speed * left;
+            }
+            gone += speed * part;
+            left -= part;
+            at += part;
+        }
+    }
+
+    /** Its {@link #duration} counts how quick it is, for as long as it is that. */
+    @Override
+    public boolean hastened() {
+        return false;
     }
 
     @Override
@@ -99,7 +143,7 @@ public final class Step implements Action<Step.Params> {
             throw new InvalidAction("to: " + distance + " m away, beyond the entity's reach of " + self.entity().stepLimit()
                     + " m (speed " + self.entity().speed() + " m/s x " + MAX_DURATION + " s)");
         }
-        Contacts.Contact contact = new Contacts(self.areaView()).first(self.id(), heading(self.entity(), params));
+        Contacts.Contact contact = new Contacts(self.areaView()).first(self.id(), heading(self, params));
         if (contact.time() <= 0.0) {
             throw new InvalidAction("to: the step starts touching "
                     + contact.other() + ", which it moves toward");
@@ -116,14 +160,14 @@ public final class Step implements Action<Step.Params> {
         if (!entity.occupies()) {
             return List.of();
         }
-        return List.of(noise.call(new Noise.Params(Noise.Kind.STEP, loudness(entity), entity.position(), params.to(),
-                self.id())));
+        return List.of(noise.call(new Noise.Params(Noise.Kind.STEP, loudness(entity, self.areaView().time()),
+                entity.position(), params.to(), self.id())));
     }
 
-    private static double loudness(Entity walker) {
+    private static double loudness(Entity walker, double time) {
         double heavy = Math.sqrt(walker.mass() / USUAL_MASS);
-        return walker.attributes() == null ? LOUDNESS * heavy
-                : LOUDNESS * heavy / quietness(walker.attributes().dexterity());
+        return walker.changed(Capacity.STEP_NOISE, walker.attributes() == null ? LOUDNESS * heavy
+                : LOUDNESS * heavy / quietness(walker.attributes().dexterity()), time);
     }
 
     private static double quietness(double dexterity) {
@@ -138,36 +182,44 @@ public final class Step implements Action<Step.Params> {
     @Override
     public Description describe(Actor self) {
         Entity walker = self.entity();
+        double time = self.areaView().time();
         Description description = Description.setsOff(name()).needing("clear-way")
                 .with("longest-duration", Description.Unit.SECONDS, MAX_DURATION);
         if (walker.speed() != null) {
-            description = description.with("reach", Description.Unit.METRES, Breakdown.of("speed", walker.speed())
-                    .with(Breakdown.Operation.MULTIPLY, "longest-duration", MAX_DURATION).totalling(walker.stepLimit()));
+            description = description.with("speed", Description.Unit.METRES_PER_SECOND, Breakdown.of("body", walker.speed())
+                            .affected(Breakdown.Operation.MULTIPLY, walker, Capacity.SPEED, time)
+                            .totalling(speed(walker, time)))
+                    .with("reach", Description.Unit.METRES, Breakdown.of("speed", walker.speed())
+                            .with(Breakdown.Operation.MULTIPLY, "longest-duration", MAX_DURATION).totalling(walker.stepLimit()));
         }
-        return walker.occupies() ? description.with("loudness", Description.Unit.NONE, loudnessOf(walker)) : description;
+        return walker.occupies() ? description.with("loudness", Description.Unit.NONE, loudnessOf(walker, time)) : description;
     }
 
-    private static Breakdown loudnessOf(Entity walker) {
+    private static Breakdown loudnessOf(Entity walker, double time) {
         Breakdown heavy = Breakdown.of("mass", walker.mass()).with(Breakdown.Operation.DIVIDE, "usual-mass", USUAL_MASS)
                 .with(Breakdown.Operation.POWER, "exponent", 0.5);
         Breakdown loudness = Breakdown.of("usual-step", LOUDNESS).with(Breakdown.Operation.MULTIPLY, "body-weight", heavy);
         return (walker.attributes() == null ? loudness : loudness.with(Breakdown.Operation.DIVIDE, "dexterity",
-                quieting(walker.attributes().dexterity()))).totalling(loudness(walker));
+                quieting(walker.attributes().dexterity())))
+                .affected(Breakdown.Operation.MULTIPLY, walker, Capacity.STEP_NOISE, time).totalling(loudness(walker, time));
     }
 
     @Override
     public Optional<Motion> motion(Params params, Actor self) {
-        return Optional.of(heading(self.entity(), params));
+        return Optional.of(heading(self, params));
     }
 
-    private static Motion heading(Entity entity, Params params) {
+    private static Motion heading(Actor self, Params params) {
+        Entity entity = self.entity();
         Position from = entity.position();
         double remaining = from.distanceTo(params.to());
         if (remaining == 0.0) {
             return Motion.STILL;
         }
-        double speed = entity.speed();
-        return new Motion(speed * (params.to().x() - from.x()) / remaining, speed * (params.to().y() - from.y()) / remaining);
+        double now = self.areaView().time();
+        double speed = speed(entity, now);
+        return new Motion(speed * (params.to().x() - from.x()) / remaining, speed * (params.to().y() - from.y()) / remaining,
+                entity.changesAt(Capacity.SPEED, now));
     }
 
     @Override
@@ -175,7 +227,7 @@ public final class Step implements Action<Step.Params> {
         Entity entity = self.entity();
         Position from = entity.position();
         double remaining = from.distanceTo(params.to());
-        double gone = Math.min(remaining, entity.speed() * dt);
+        double gone = Math.min(remaining, gone(entity, dt, self.areaView().time()));
         Position at = gone == remaining ? params.to() : from.moved((params.to().x() - from.x()) / remaining,
                 (params.to().y() - from.y()) / remaining, gone);
         return new Progress(entity.withPosition(at), new Moved(from, at, gone), false);
@@ -191,8 +243,6 @@ public final class Step implements Action<Step.Params> {
     /** The rest of the way (nothing, when it was moved on to its end already) and the result. */
     @Override
     public Applied apply(Params params, Actor self) {
-        Entity moved = progress(params, self, Double.POSITIVE_INFINITY).entity();
-        Position at = moved.position();
-        return new Applied(moved, new Result(params.to(), at.equals(params.to()), at));
+        return new Applied(self.entity().withPosition(params.to()), new Result(params.to(), true, params.to()));
     }
 }

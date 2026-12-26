@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.within;
 
 import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.Attributes;
+import com.pessimisticit.scarcity.world.model.Capacity;
 import com.pessimisticit.scarcity.world.model.Creature;
 import com.pessimisticit.scarcity.world.model.DamageTypes;
 import com.pessimisticit.scarcity.world.model.Entity;
@@ -17,6 +18,8 @@ import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Progression;
 import com.pessimisticit.scarcity.world.model.Protection;
 import com.pessimisticit.scarcity.world.model.Prototypes;
+import com.pessimisticit.scarcity.world.model.Span;
+import com.pessimisticit.scarcity.world.model.TimedEffect;
 import com.pessimisticit.scarcity.world.model.character.Characters;
 import com.pessimisticit.scarcity.world.model.mob.Mobs;
 import com.pessimisticit.scarcity.world.model.rules.Action;
@@ -35,11 +38,15 @@ import com.pessimisticit.scarcity.world.model.rules.Settle;
 import com.pessimisticit.scarcity.world.model.rules.Stack;
 import com.pessimisticit.scarcity.world.model.rules.Step;
 import com.pessimisticit.scarcity.world.model.rules.TestArea;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import tools.jackson.databind.JsonNode;
 
 /** The sheet's numbers are those of the rules that use them. */
@@ -155,7 +162,7 @@ class CreatureSheetTest {
     @Test
     void theStepsOfEveryBreakdownCombineToItsNumber() {
         Stream.of(armed(skilled(), 15.0), context(skilled(), 15.0), context(goblin(), 15.0),
-                context(goblin().withSpeed(null), 15.0)).forEach(ctx ->
+                context(goblin().withSpeed(null), 15.0), armed(affected(16.0), 15.0)).forEach(ctx ->
                 assertThat(combined(TestArea.PLAIN.valueToTree(sheet(ctx)))).isGreaterThan(20));
     }
 
@@ -187,7 +194,7 @@ class CreatureSheetTest {
         assertThat(fact(strike, "loudness"))
                 .as("a hit").isEqualTo(loudness(ctx.triggered));
         assertThat(fact(strike, "reach")).isEqualTo(new Arms(ctx.peek(SELF)).reach());
-        assertThat(fact(strike, "duration")).isEqualTo(new Strike(null).duration(new Strike.Params(OTHER), ctx.peek(SELF)));
+        assertThat(fact(strike, "duration")).isEqualTo(new Strike(null, null).duration(new Strike.Params(OTHER), new Actor(SELF, ctx.peek(SELF), ctx)));
     }
 
     @Test
@@ -230,7 +237,7 @@ class CreatureSheetTest {
         MeleeAttack.Result result = blow(ctx, SELF, OTHER, Bash.shieldOf(SELF, ctx).orElseThrow());
         assertThat(bash.blow().accuracy().value()).isEqualTo(result.accuracy().value());
         assertThat(bash.blow().damageDraw().mean().value()).isEqualTo(result.force().mean());
-        assertThat(fact(bash, "duration")).isEqualTo(new Bash(null).duration(new Bash.Params(OTHER), ctx.peek(SELF)));
+        assertThat(fact(bash, "duration")).isEqualTo(new Bash(null).duration(new Bash.Params(OTHER), new Actor(SELF, ctx.peek(SELF), ctx)));
     }
 
     @Test
@@ -245,14 +252,66 @@ class CreatureSheetTest {
                 .containsExactly("buckler", "leather cap", "leather armour");
     }
 
+    /** {@link #skilled}, with every number a timed effect may change doubled, and a little mending, until {@code until}. */
+    private static Creature affected(double until) {
+        Map<Capacity, Double> changes = Arrays.stream(Capacity.values()).collect(Collectors.toMap(each -> each,
+                each -> each == Capacity.MENDING ? 0.01 : 2.0));
+        return skilled().withEffect(new TimedEffect("everything", null, changes, null, Span.of(until)), 0.0);
+    }
+
     @Test
-    void whatArmourStopsIsWhatTheDamageRuleTakesOff() {
-        FakeContext ctx = armed(skilled(), 15.0);
+    void whatWorksOnItForAWhileChangesTheRulesAndTheSheetAlike() {
+        FakeContext plain = armed(skilled(), 15.0);
+        FakeContext ctx = armed(affected(16.0), 15.0);
+        CreatureSheet sheet = sheet(ctx);
+        StrikeOdds odds = StrikeOdds.of(ctx, SELF, OTHER);
+        StrikeOdds usual = StrikeOdds.of(plain, SELF, OTHER);
+        assertThat(odds.duration()).as("quicker, and the weapon is lighter for the strong").isLessThan(usual.duration() / 2)
+                .isEqualTo(fact(action(sheet, "strike"), "duration"));
+        MeleeAttack.Result given = blow(ctx, SELF, OTHER, null);
+        MeleeAttack.Result taken = blow(armed(affected(16.0), 15.0), OTHER, SELF, null);
+        assertThat(given.accuracy().effects()).isEqualTo(2.0);
+        assertThat(given.accuracy().value()).isEqualTo(action(sheet, "strike").blow().accuracy().value());
+        assertThat(given.force().mean()).isEqualTo(action(sheet, "strike").blow().damageDraw().mean().value())
+                .isGreaterThan(blow(plain, SELF, OTHER, null).force().mean());
+        assertThat(taken.evasion().value()).isEqualTo(sheet.defence().evasion().value());
+        assertThat(taken.evasion().encumbrance()).as("the strong are less encumbered")
+                .isLessThan(blow(armed(skilled(), 15.0), OTHER, SELF, null).evasion().encumbrance());
+        assertThat(stat(sheet, "strength").value()).isEqualTo(2 * skilled().attributes().strength());
+        assertThat(sheet.senses().vision().value()).isEqualTo(2 * skilled().vision());
+        assertThat(sheet.senses().hearing().value()).isEqualTo(2 * new Hearing(skilled(), 15.0).keenness());
+        assertThat(sheet.health().fullHpPerSecond().value()).isEqualTo(affected(16.0).hpPerSecond(15.0))
+                .isGreaterThan(skilled().hpPerSecond());
+        assertThat(sheet.health().hpPerSecond().value()).as("and the mending")
+                .isCloseTo(0.01 + (1 - sheet.health().heldBack()) * sheet.health().fullHpPerSecond().value(), within(1e-12));
+    }
+
+    @Test
+    void anEffectThatHasEndedIsAsIfItHadNeverBeen() {
+        CreatureSheet over = sheet(armed(affected(15.0), 15.0));
+        CreatureSheet never = sheet(armed(skilled(), 15.0));
+        assertThat(over.health().hp()).as("what it regained meanwhile stays").isGreaterThan(never.health().hp());
+        assertThat(over).usingRecursiveComparison().ignoringFields("health").isEqualTo(never);
+        assertThat(over.health().hpPerSecond()).isEqualTo(never.health().hpPerSecond());
+        assertThat(StrikeOdds.of(armed(affected(15.0), 15.0), SELF, OTHER))
+                .isEqualTo(StrikeOdds.of(armed(skilled(), 15.0), SELF, OTHER));
+        assertThat(blow(armed(affected(15.0), 15.0), OTHER, SELF, null))
+                .isEqualTo(blow(armed(skilled(), 15.0), OTHER, SELF, null));
+    }
+
+    private static Stream<Creature> armoured() {
+        return Stream.of(skilled(), affected(16.0));
+    }
+
+    @ParameterizedTest
+    @MethodSource("armoured")
+    void whatArmourStopsIsWhatTheDamageRuleTakesOff(Creature creature) {
+        FakeContext ctx = armed(creature, 15.0);
         for (Defence.Mitigation mitigation : sheet(ctx).defence().mitigation()) {
             DamageTypes types = new DamageTypes(mitigation.damageType().equals("slashing") ? 1 : 0,
                     mitigation.damageType().equals("piercing") ? 1 : 0,
                     mitigation.damageType().equals("bludgeoning") ? 1 : 0);
-            FakeContext struck = armed((Creature) skilled().withMaxHp(1000.0).withHp(1000.0), 15.0);
+            FakeContext struck = armed((Creature) creature.withMaxHp(1000.0).withHp(1000.0), 15.0);
             // The draw is 3 sd above its mean: 9 + 3 x 1/3.
             Damage.INSTANCE.run(new Damage.Params(SELF, new Position(1.0, 1.0), mitigation.blow() - 1.0, 1.0 / 3, 0.0,
                     Double.MAX_VALUE, types), struck);
@@ -306,7 +365,7 @@ class CreatureSheetTest {
     void hearingIsTheRulesOwn() {
         CreatureSheet sheet = sheet(context(skilled(), 15.0));
         assertThat(effect(sheet, "intelligence", "hearing") * effect(sheet, "listening", "hearing"))
-                .isEqualTo(new Hearing(skilled()).keenness()).isGreaterThan(1.0);
+                .isEqualTo(new Hearing(skilled(), 15.0).keenness()).isGreaterThan(1.0);
     }
 
     @Test

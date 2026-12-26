@@ -25,7 +25,7 @@ import java.util.stream.Stream;
  * JSON. An entity has at most one of {@code behaviour} and {@code controller}. {@code position} is null on a prototype and on the
  * template of an entity not created yet ({@link EntityTemplate}); the store needs it ({@link #requireStored()}).
  */
-public abstract class Entity extends Resource {
+public abstract class Entity extends Affectable {
 
     /** The longest one {@code step} may take, in seconds of game time: its {@link #stepReach} is speed x this. */
     public static final double MAX_STEP_DURATION = 5.0;
@@ -199,12 +199,6 @@ public abstract class Entity extends Resource {
 
     public Double hp() {
         return hp;
-    }
-
-    /** The entity as of game time {@code time}: a hurt creature with the hp it has regained ({@link Creature#asOf}). */
-    @SuppressWarnings("unused")
-    public Entity asOf(double time) {
-        return this;
     }
 
     /** Its most hp, which {@code hp} is when it is whole and a level up raises; null where it was never set (then {@code hp} is the base). */

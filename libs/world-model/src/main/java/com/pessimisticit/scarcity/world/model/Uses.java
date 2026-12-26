@@ -1,0 +1,24 @@
+package com.pessimisticit.scarcity.world.model;
+
+import com.fasterxml.jackson.annotation.JsonProperty;
+
+/** What is {@code left} of an effect that is used up by {@code use}. */
+public record Uses(@JsonProperty(required = true) Use use, @JsonProperty(required = true) double left) {
+
+    public Uses {
+        Check.required(use, "use");
+        Check.positive(left, "left");
+    }
+
+    /** What uses an effect up. A rule asks a creature how many it has left ({@link Entity#left}) and spends them. */
+    public enum Use {
+        /** A blow or a throw that would hit it misses instead: one each. */
+        @JsonProperty("dodge") DODGE,
+        /** A strike of its that hits anyone hits every enemy in reach: one each that has more than one to hit. */
+        @JsonProperty("cleave") CLEAVE,
+        /** Physical damage its armour lets through is taken from this first: the hp of it. */
+        @JsonProperty("absorb") ABSORB,
+        /** An attack of its lands: one each. It only counts them. */
+        @JsonProperty("land") LAND
+    }
+}

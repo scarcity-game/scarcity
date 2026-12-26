@@ -2,7 +2,6 @@ package com.pessimisticit.scarcity.world.model.rules;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.pessimisticit.scarcity.world.model.Check;
-import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Timing;
 
 /** {@code wait}: nothing, for {@code params.duration}. */
@@ -39,8 +38,14 @@ public final class Wait implements Action<Wait.Params> {
         return Timing.NONE;
     }
 
+    /** Time passes no quicker for the quick. */
     @Override
-    public double duration(Params params, Entity self) {
+    public boolean hastened() {
+        return false;
+    }
+
+    @Override
+    public double duration(Params params, Actor self) {
         return params.duration();
     }
 

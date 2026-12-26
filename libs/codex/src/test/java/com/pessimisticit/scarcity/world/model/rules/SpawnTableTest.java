@@ -9,6 +9,7 @@ import com.pessimisticit.scarcity.world.model.ItemPrototypes;
 import com.pessimisticit.scarcity.world.model.Prototypes;
 import com.pessimisticit.scarcity.world.model.Quality;
 import com.pessimisticit.scarcity.world.model.item.Equippable;
+import com.pessimisticit.scarcity.world.model.item.Potion;
 import com.pessimisticit.scarcity.world.model.mob.Mobs;
 import com.pessimisticit.scarcity.world.model.mob.Species;
 import java.util.HashSet;
@@ -164,6 +165,8 @@ class SpawnTableTest {
     void everyItemCanBeFoundButByProducts() {
         Set<String> listed = new HashSet<>(BY_PRODUCTS);
         DUNGEON.findChances(0).keySet().forEach(find -> listed.add(find.prototype()));
+        // Potions are found once every world pod in a rolling deploy can read one (#1628).
+        ItemPrototypes.all().values().stream().filter(Potion.class::isInstance).forEach(potion -> listed.add(potion.prototype()));
         assertThat(listed).as("a new item class goes in MainDungeonFinds, or here if it is a by-product")
                 .isEqualTo(ItemPrototypes.all().keySet());
         assertThat(DUNGEON.findChances(0).keySet()).noneMatch(find -> BY_PRODUCTS.contains(find.prototype()));

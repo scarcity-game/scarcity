@@ -141,7 +141,7 @@ class AgeingTest {
     void ageLastsItsDurationThenMovesItselfOn() {
         Age age = new Age(NextStage.INSTANCE);
         Entity corpse = corpse(Corpse.FRESH, true);
-        assertThat(age.duration(new Age.Params(12.5), corpse)).isEqualTo(12.5);
+        assertThat(age.duration(new Age.Params(12.5), TestArea.actor(CORPSE, corpse, Map.of()))).isEqualTo(12.5);
         assertThat(age.onEnd(new Age.Params(12.5), TestArea.actor(CORPSE, corpse, Map.of())))
                 .containsExactly(NextStage.INSTANCE.call(new NextStage.Params(CORPSE)));
     }

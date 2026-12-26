@@ -174,7 +174,7 @@ class StrikeTest {
     }
 
     /** Both have dexterity 1; the target's radius 0.2 makes it 1.25^SIZE_POWER harder to hit; it wears nothing and can move. */
-    private static final MeleeAttack.Accuracy ACCURACY = new MeleeAttack.Accuracy(1.0, 1 + Math.log1p(0.2), 1.0,
+    private static final MeleeAttack.Accuracy ACCURACY = new MeleeAttack.Accuracy(1.0, 1 + Math.log1p(0.2), 1.0, 1.0,
             1 + Math.log1p(0.2));
     private static final double SIZE = Math.pow(1.25, MeleeAttack.SIZE_POWER);
     private static final MeleeAttack.Evasion EVASION = new MeleeAttack.Evasion(SIZE, 1 + Math.log1p(0.2),
@@ -190,7 +190,7 @@ class StrikeTest {
         EffectEntry attack = effect(result, "melee-attack").orElseThrow();
         assertThat(attack.draws()).containsExactly(new LoggedDraw("hit",
                 new Draw.Gaussian(HIT_MEAN, MeleeAttack.HIT_SD, null, HIT_MEAN + MeleeAttack.HIT_SD * 0.5)));
-        assertThat(attack.result()).isEqualTo(WorldJson.toTree(new MeleeAttack.Result(ACCURACY, EVASION, FORCE, true)));
+        assertThat(attack.result()).isEqualTo(WorldJson.toTree(new MeleeAttack.Result(ACCURACY, EVASION, FORCE, true, null)));
         EffectEntry damage = effect(result, "damage").orElseThrow();
         assertThat(damage.cause()).isEqualTo(attack.seq());
         assertThat(damage.draws()).containsExactly(new LoggedDraw("damage",
@@ -222,7 +222,7 @@ class StrikeTest {
         // hit: -0.112 - 0.7 * 0.5 = -0.462, not above 0
         AdvanceResult result = strike(striker(), target(0.5, 10.0), new ScriptedRandom().normal(-0.5));
         assertThat(effect(result, "melee-attack").orElseThrow().result())
-                .isEqualTo(WorldJson.toTree(new MeleeAttack.Result(ACCURACY, EVASION, FORCE, false)));
+                .isEqualTo(WorldJson.toTree(new MeleeAttack.Result(ACCURACY, EVASION, FORCE, false, null)));
         assertThat(effect(result, "damage")).isEmpty();
         assertThat(((Entity) result.write(TARGET).orElseThrow().resource()).foes()).as("a miss makes a foe too")
                 .containsExactly(STRIKER);

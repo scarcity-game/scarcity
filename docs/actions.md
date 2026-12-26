@@ -173,7 +173,8 @@ can still be acted upon.
 ### Start rules
 `Catalogue.start` is the only home of these rules, for intents, behaviours and
 effects alike. The type is known. It is in the resource's `actions`, or offered
-by an item it wears (a shield offers `bash`: `Creature.availableActions`). The
+by an item it wears (a shield offers `bash`: `Creature.availableActions`) or
+carries (a potion offers `drink`: `Item.offered`). The
 params decode and pass the type's own checks. The duration is positive and
 finite, or 0 for an instant type.
 
@@ -197,7 +198,9 @@ finite, or 0 for an instant type.
   same time as a rat's wait.
 
 ### Interruption
-Three things interrupt an action in progress. It ends at the current game time:
+Three things interrupt an action in progress. It ends at the current game time.
+A mover whose speed changes on the way (`creatures.md`, "Timed effects") isn't
+interrupted: the forecast of contacts holds up to the change, and is made again there.
 1. **An effect acts upon the resource**, as a target or by changing it, even if
    it changes nothing. Not interrupted: the resource whose own action set the
    effect off, and a resource the effect creates. An effect that starts an
@@ -474,6 +477,8 @@ themselves, draws and changes nothing, and is as of the area's `time`.
   the server; the client only gets its words.
 - `throw` is described for the first throwable item the creature carries, by its
   name; without one it has no blow and no reach.
+- Every breakdown that timed effects change has a `timed-effect` step for each, by its
+  `name` (`creatures.md`, "Timed effects"). How long each lasts is on the entity.
 - **It tells of what the creature is, never of what it means to do:** nothing of
   its `mind`, its memory or what it heard.
 - `defence.mitigation` works a blow of a stated size (`blow`) through the armour,

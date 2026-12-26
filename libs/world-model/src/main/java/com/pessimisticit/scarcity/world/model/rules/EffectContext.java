@@ -17,6 +17,7 @@ import java.util.random.RandomGenerator;
 public interface EffectContext extends AreaView {
 
     /** The game time of the event that set this effect off. */
+    @Override
     double time();
 
     /** The id of the entity whose own action set this effect off, however far down the chain; it may be gone. */

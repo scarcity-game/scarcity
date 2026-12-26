@@ -2,11 +2,13 @@ package com.pessimisticit.scarcity.combat;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.pessimisticit.scarcity.world.model.Attributes;
+import com.pessimisticit.scarcity.world.model.Capacity;
 import com.pessimisticit.scarcity.world.model.Check;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.Slot;
 import com.pessimisticit.scarcity.world.model.Soft;
+import com.pessimisticit.scarcity.world.model.Uses;
 import com.pessimisticit.scarcity.world.model.WeaponStats;
 import com.pessimisticit.scarcity.world.model.item.BodyArmour;
 import com.pessimisticit.scarcity.world.model.item.Equippable;
@@ -109,13 +111,14 @@ public final class MeleeAttack implements Effect<MeleeAttack.Params> {
     }
 
     /**
-     * How well a blow is aimed: {@code weapon × dexterity × skill}.
+     * How well a blow is aimed: {@code weapon × dexterity × skill × effects}.
      *
      * @param weapon the blow weapon's accuracy
      * @param dexterity {@code 1 + soft(dexterity, DEXTERITY_K)}; 1 for a source with no attributes
      * @param skill the {@link #skillFactor} of the source's level in the blow weapon's skill
+     * @param effects what works on the source for a while multiplies it by ({@link Capacity#ACCURACY}); 1 with nothing
      */
-    public record Accuracy(double weapon, double dexterity, double skill, double value) {
+    public record Accuracy(double weapon, double dexterity, double skill, double effects, double value) {
     }
 
     /**
@@ -146,8 +149,13 @@ public final class MeleeAttack implements Effect<MeleeAttack.Params> {
     public record Force(double weapon, double attributes, double skill, double mean) {
     }
 
-    /** The result of a blow: both sides of the odds, the force a hit would have, and whether it hit. */
-    public record Result(Accuracy accuracy, Evasion evasion, Force force, boolean hit) {
+    /**
+     * The result of a blow: both sides of the odds, the force a hit would have, and whether it hit.
+     *
+     * @param dodged true when it would have hit, and one of the target's dodges ({@link Uses.Use#DODGE}) made it miss;
+     *     absent otherwise
+     */
+    public record Result(Accuracy accuracy, Evasion evasion, Force force, boolean hit, Boolean dodged) {
     }
 
     /** A blow before its draws: both sides of the odds, the force of a hit, and what the target wears. */
@@ -155,11 +163,13 @@ public final class MeleeAttack implements Effect<MeleeAttack.Params> {
 
         /** The blow {@code source} would strike {@code target} with {@code weapon}. */
         static Blow of(AreaView areaView, String source, String target, WeaponStats weapon) {
-            Entity striker = areaView.peek(source);
+            double now = areaView.time();
+            Entity striker = areaView.peek(source).affected(now);
             double skill = skillFactor(striker.skill(weapon.skill()));
             Worn worn = Worn.of(target, areaView);
             Handling handling = new Handling(striker.attributes(), weapon);
-            return new Blow(handling.accuracy(skill), worn.evasion(areaView.peek(target)), handling.force(skill), worn);
+            return new Blow(handling.accuracy(skill, striker.changed(Capacity.ACCURACY, 1.0, now)),
+                    worn.evasion(areaView.peek(target).affected(now)), handling.force(skill), worn);
         }
 
         /** The mean of the {@code hit} draw. */
@@ -217,7 +227,7 @@ public final class MeleeAttack implements Effect<MeleeAttack.Params> {
                 : Bash.blowOf(ctx.peekItem(params.shield()).mass());
         Attack.Outcome outcome = attack.run(params.source(), params.target(), weapon, ctx);
         Blow blow = outcome.blow();
-        ctx.result(new Result(blow.accuracy(), blow.evasion(), blow.force(), outcome.hit()));
+        ctx.result(new Result(blow.accuracy(), blow.evasion(), blow.force(), outcome.hit(), outcome.dodged()));
         ctx.trigger(noise.call(new Noise.Params(Noise.Kind.FIGHT, new Din(weapon.damageTypes()).of(outcome.hit()),
                 ctx.peek(params.source()).position(), null, params.source())));
     }

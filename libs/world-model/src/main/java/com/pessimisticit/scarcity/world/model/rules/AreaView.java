@@ -22,6 +22,14 @@ public interface AreaView {
 
     Area area();
 
+    /**
+     * The game time now, which rules read numbers as of ({@link Entity#changed}): within an advance that of the event
+     * being run, which {@code area().time()} is not.
+     */
+    default double time() {
+        return area().time();
+    }
+
     /** The entities of the area, ascending by id (created ones included, destroyed ones not). */
     SortedMap<String, Entity> entities();
 
