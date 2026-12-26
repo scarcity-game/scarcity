@@ -4,6 +4,7 @@ import { polygonOf, positionOf, type Point } from '../components/shapes.ts';
 import { crossesPolygon } from '../game/control/inReach.ts';
 import type { Resource } from '../resources/cache.ts';
 import { numberField } from '../resources/fields.ts';
+import { numberAt } from '../resources/timedEffects.ts';
 
 /** The gap, edge to edge, within which a creature is felt whatever is between. */
 const FELT = 0.1;
@@ -61,14 +62,19 @@ function looksAt(from: Point, at: Point, radius: number, away: number): Point[] 
   ];
 }
 
-/** Whether `viewer` sees or feels `other` past the walls. */
-export function perceives(viewer: Resource, other: Resource, walls: readonly Wall[]): boolean {
+/** Whether `viewer` sees or feels `other` past the walls at game time `time`. */
+export function perceives(
+  viewer: Resource,
+  other: Resource,
+  walls: readonly Wall[],
+  time: number | undefined,
+): boolean {
   const from = positionOf(viewer);
   const at = positionOf(other);
   if (!from || !at) return false;
   const away = Math.hypot(at.x - from.x, at.y - from.y);
   const radius = numberField(other, 'radius') ?? 0;
   if (away - radius - (numberField(viewer, 'radius') ?? 0) <= FELT) return true;
-  if (away > (numberField(viewer, 'vision') ?? Infinity)) return false;
+  if (away > (numberAt(viewer, 'vision', time) ?? Infinity)) return false;
   return looksAt(from, at, radius, away).some((place) => clear(from, place, walls));
 }

@@ -4,6 +4,7 @@ import type {
   Health,
   Level,
   Mitigation,
+  Senses,
   Stat,
 } from '../api/sheet.ts';
 import type { Resource } from '../resources/cache.ts';
@@ -144,6 +145,18 @@ function DefenceSection({ defence }: { defence: Defence }) {
   );
 }
 
+function SensesSection({ senses }: { senses: Senses }) {
+  const { hearing, vision } = senses;
+  return (
+    <Section title="Senses">
+      <BreakdownRow label="Hearing" shown={plainNumber(hearing.value)} breakdown={hearing} />
+      {vision && (
+        <BreakdownRow label="Sees" shown={quantityOf(vision.value, 'length')} breakdown={vision} />
+      )}
+    </Section>
+  );
+}
+
 function SheetSections({ sheet, own, entity }: { sheet: Sheet; own?: Resource; entity: Resource }) {
   return (
     <>
@@ -152,6 +165,7 @@ function SheetSections({ sheet, own, entity }: { sheet: Sheet; own?: Resource; e
       {own && own.id !== entity.id && <AgainstSection own={own} other={entity} />}
       <OffenceSection actions={sheet.actions} />
       <DefenceSection defence={sheet.defence} />
+      <SensesSection senses={sheet.senses} />
       <ActionsSection actions={sheet.actions} />
       <Section title="What the stats do">
         {sheet.stats.map((stat) => (

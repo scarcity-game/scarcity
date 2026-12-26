@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { positionOf, type Point } from '../../components/shapes.ts';
 import type { Resource } from '../../resources/cache.ts';
 import { numberField } from '../../resources/fields.ts';
+import { numberAt } from '../../resources/timedEffects.ts';
 import type { OwnEntity } from '../turn.ts';
 import { goalAt, type Goal } from './approach.ts';
 import { mobInSight } from './mobInSight.ts';
@@ -70,11 +71,12 @@ function isWhole({ area, view }: NavigationScene): boolean {
 }
 
 /** Navigate's switch, the mob that prevents it, and where the pointer would lead. */
-function useAim(entity: Resource | undefined, view: NavigationScene['view']) {
+function useAim(entity: Resource | undefined, { area, view }: NavigationScene) {
   const [active, setActive] = useState(false);
   const [target, setTarget] = useState<Point | null>(null);
   const viewer = active ? entity : undefined;
-  const mob = useMemo(() => viewer && mobInSight(viewer, view), [viewer, view]);
+  const time = numberField(area, 'time');
+  const mob = useMemo(() => viewer && mobInSight(viewer, view, time), [viewer, view, time]);
   const hovered = useMemo(
     () => (viewer && target && !mob ? goalAt(viewer, target, view) : null),
     [viewer, target, mob, view],
@@ -82,11 +84,16 @@ function useAim(entity: Resource | undefined, view: NavigationScene['view']) {
   return { active, setActive, setTarget, mob, hovered };
 }
 
-function outlookOf(entity: Resource | undefined, course: Course, goal: Goal | null): Outlook {
+function outlookOf(
+  entity: Resource | undefined,
+  time: number | undefined,
+  course: Course,
+  goal: Goal | null,
+): Outlook {
   const { legs, aim, error } = course;
   const from = entity ? positionOf(entity) : null;
   const length = from && legs ? lengthOf(from, legs) : null;
-  const speed = numberField(entity, 'speed');
+  const speed = numberAt(entity, 'speed', time);
   return {
     aim,
     length,
@@ -145,7 +152,7 @@ function isReady(own: OwnEntity | null, scene: NavigationScene, step: StepPost):
 /** The goal walked to or under the pointer, and the way there; a walk goes on along it. */
 function useGoing(own: OwnEntity | null, scene: NavigationScene, step: StepPost) {
   const entity = own?.entity;
-  const aim = useAim(entity, scene.view);
+  const aim = useAim(entity, scene);
   const walking = useWalk();
   const { walk } = walking;
   const ready = isReady(own, scene, step);
@@ -186,7 +193,7 @@ export function useNavigation(own: OwnEntity | null, scene: NavigationScene): Na
     walking: isWalking,
     mob,
     stopped: walking.stopped,
-    outlook: outlookOf(own?.entity, course, goal),
+    outlook: outlookOf(own?.entity, numberField(scene.area, 'time'), course, goal),
     overlay: active && isUp ? overlayOf(own, course, pointer) : null,
     error: step.error,
   };

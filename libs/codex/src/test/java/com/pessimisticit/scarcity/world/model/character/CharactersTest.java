@@ -52,8 +52,10 @@ class CharactersTest {
     void anAdventurerWearsAndWieldsItsKit() {
         Characters.Character character = CHARACTERS.make(HUMAN_FIGHTER, "alice", new SplittableRandom(1));
         assertThat(character.items()).extracting(Item::prototype)
-                .containsExactly("short-sword", "buckler", "leather-armour", "leather-cap", "leather-boots");
-        assertThat(character.items()).allMatch(Item::equipped).allMatch(item -> item.id().startsWith("item:"));
+                .containsExactly("short-sword", "buckler", "leather-armour", "leather-cap", "leather-boots",
+                        "potion-of-healing");
+        assertThat(character.items()).filteredOn(item -> !item.slots().isEmpty()).allMatch(Item::equipped);
+        assertThat(character.items()).allMatch(item -> item.id().startsWith("item:"));
         Player player = character.player();
         assertThat(player.wielding()).as("the short sword, in its main hand").isNotNull();
         assertThat(player.wielding().weapon().skill()).isEqualTo("swords");

@@ -21,7 +21,7 @@ const wall = entity('wall', 2, {
 });
 
 function seen(...others: Resource[]) {
-  return mobInSight(me, new Map([me, ...others].map((each) => [each.id, each])))?.id;
+  return mobInSight(me, new Map([me, ...others].map((each) => [each.id, each])), 10)?.id;
 }
 
 describe('mobInSight', () => {
@@ -32,6 +32,14 @@ describe('mobInSight', () => {
   it('is none behind a wall, or beyond the vision', () => {
     expect(seen(wall, entity('hidden', 4))).toBeUndefined();
     expect(seen(entity('far', 11))).toBeUndefined();
+  });
+
+  it('is as far as eagle eyes see, until they end', () => {
+    const timedEffects = [{ name: 'eagle-eyes', changes: { vision: 1.5 }, span: { until: 10.5 } }];
+    const eagle = { ...me, timedEffects };
+    const view = new Map([eagle, entity('far', 14)].map((each) => [each.id, each]));
+    expect(mobInSight(eagle, view, 10)?.id).toBe('far');
+    expect(mobInSight(eagle, view, 10.5)).toBeUndefined();
   });
 
   it('counts no player, no npc and nothing only remembered', () => {

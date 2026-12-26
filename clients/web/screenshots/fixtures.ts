@@ -638,7 +638,10 @@ function mobAt(
   });
 }
 export const DESCENT_DAGGER = 'item:00000000-0000-4000-8000-000000000809';
-/** What the player carries: a sword it can't throw, pebbles and a dagger it can. */
+function potion(id: string, of: string, count: number, draught: Record<string, unknown>) {
+  return item(id, `potion of ${of}`, { measure: 'count', count, mass: 201.37 * count, draught });
+}
+/** What the player carries: a sword it can't throw, pebbles and a dagger it can, and potions. */
 export const descentItems = [
   item('item:00000000-0000-4000-8000-000000000808', 'short sword', {
     mass: 1200,
@@ -652,6 +655,34 @@ export const descentItems = [
     throwable: true,
   }),
   item(DESCENT_DAGGER, 'dagger', { mass: 450, slots: ['hand.main'], throwable: true }),
+  potion('item:00000000-0000-4000-8000-00000000080b', 'healing (2)', 2, {
+    effect: 'heal',
+    amount: { flat: 10, share: 0.2 },
+    effectTemplate: {
+      name: 'healing',
+      changes: {},
+      mending: { flat: 0.5, share: 0 },
+      span: { until: 30 },
+    },
+  }),
+  potion('item:00000000-0000-4000-8000-00000000080c', 'cleaving (3)', 1, {
+    effect: 'affect',
+    effectTemplate: {
+      name: 'cleaving',
+      level: 3,
+      changes: {},
+      supply: { use: 'cleave', amount: { flat: 3, share: 0 } },
+      span: { until: 60 },
+    },
+  }),
+  potion('item:00000000-0000-4000-8000-00000000080d', 'berserk rage', 1, {
+    effect: 'affect',
+    effectTemplate: {
+      name: 'berserk-rage',
+      changes: { speed: 2.5, strength: 2 },
+      span: { until: 30, renews: 30, most: 90 },
+    },
+  }),
 ];
 export const descentEntities = [
   entity(DESCENT_PLAYER, {

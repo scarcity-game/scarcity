@@ -1,5 +1,6 @@
 package com.pessimisticit.scarcity.codex.character;
 
+import com.pessimisticit.scarcity.codex.item.PotionOfHealing;
 import com.pessimisticit.scarcity.world.model.ItemTemplate;
 import com.pessimisticit.scarcity.world.model.character.Background;
 import com.pessimisticit.scarcity.world.model.rules.Kit;
@@ -10,7 +11,7 @@ import java.util.Map;
 
 /**
  * The adventurer: sets out knowing the sword a little (1.0) and having met armour and shields (0), with a short sword,
- * a buckler, leather armour, a leather cap and leather boots.
+ * a buckler, leather armour, a leather cap, leather boots and a potion of healing.
  */
 public final class Adventurer implements Background {
 
@@ -24,7 +25,8 @@ public final class Adventurer implements Background {
             new Kit(new ItemTemplate("buckler"), 1.0),
             new Kit(new ItemTemplate("leather-armour"), 1.0),
             new Kit(new ItemTemplate("leather-cap"), 1.0),
-            new Kit(new ItemTemplate("leather-boots"), 1.0));
+            new Kit(new ItemTemplate("leather-boots"), 1.0),
+            new Kit(new ItemTemplate(PotionOfHealing.PROTOTYPE), 1.0));
 
     @Override
     public String name() {

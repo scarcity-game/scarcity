@@ -143,8 +143,8 @@ class GameApiTest extends WorldTest {
         assertThat(player.prototype()).isEqualTo("human");
         assertThat(player.characterClass()).isEqualTo("fighter");
         assertThat(player.wearing()).as("the adventurer's kit, worn").hasSize(5);
-        assertThat(resource(playerId).children()).hasSize(5)
-                .allMatch(id -> ((Item) resource(id)).equipped());
+        assertThat(resource(playerId).children()).as("and a potion").hasSize(6)
+                .filteredOn(id -> ((Item) resource(id)).equipped()).hasSize(5);
         assertThat(((Area) resource(areaId)).activeEntity().entity())
                 .isEqualTo(playerId);
 
@@ -249,7 +249,7 @@ class GameApiTest extends WorldTest {
         JsonNode made = json(response);
         Player player = (Player) entity(made.path("entity").asText());
         assertThat(player.controller()).isEqualTo(new Controller.User(SUB));
-        assertThat(resource(player.id()).children()).as("the adventurer's kit").hasSize(5);
+        assertThat(resource(player.id()).children()).as("the adventurer's kit").hasSize(6);
         assertThat(((Area) resource(made.path("area").asText())).depth()).isZero();
         assertThat(((Game) resource(made.path("game").asText())).result()).isNull();
         assertThat(children(made.path("area").asText())).as("stairs down to take")

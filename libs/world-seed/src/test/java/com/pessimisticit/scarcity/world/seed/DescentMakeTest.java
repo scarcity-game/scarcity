@@ -36,7 +36,8 @@ class DescentMakeTest {
             assertThat(player.position()).isEqualTo(descent.level().up());
             assertThat(player.actions()).contains("strike", "traverse");
         });
-        assertThat(descent.traveller().items()).isNotEmpty().allMatch(Item::equipped);
+        assertThat(descent.traveller().items()).filteredOn(item -> !item.slots().isEmpty()).isNotEmpty()
+                .allMatch(Item::equipped);
         assertThat(descent.area().activeEntity().entity()).isEqualTo(descent.traveller().creature().id());
         assertThat(descent.mobs()).as("the main dungeon's").isNotEmpty();
     }
