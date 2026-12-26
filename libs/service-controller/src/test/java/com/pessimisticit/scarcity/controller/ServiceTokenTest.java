@@ -32,7 +32,8 @@ class ServiceTokenTest {
         assertThat(token.current()).isEqualTo("token-1");
         testClock.advance(Duration.ofSeconds(1)); // 600 of 900
         assertThat(token.current()).isEqualTo("token-2");
-        assertThat(stubWorld.requests).allSatisfy(request -> assertThat(request.header("X-Api-Key")).isEqualTo(Fixtures.KEY));
+        assertThat(stubWorld.requests)
+                .allSatisfy(request -> assertThat(request.header("X-Api-Key")).isEqualTo(Fixtures.KEY));
     }
 
     @Test

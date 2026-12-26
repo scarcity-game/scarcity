@@ -30,11 +30,13 @@ public final class StubWorld implements AutoCloseable {
     public static final String AREA = "area:00000000-0000-4000-8000-000000000002";
     public static final String ORBITER = "entity:00000000-0000-4000-8000-000000000004";
     public static final String PILLAR = "entity:00000000-0000-4000-8000-000000000003";
-    public static final String IDLE_ORBITER = "{\"entityKind\":\"npc\",\"prototype\":\"orbiter\",\"name\":\"orbiter\",\"position\":{\"x\":8.0,\"y\":4.0},"
+    public static final String IDLE_ORBITER = "{\"entityKind\":\"npc\",\"prototype\":\"orbiter\",\"name\":\"orbiter\","
+            + "\"position\":{\"x\":8.0,\"y\":4.0},"
             + "\"speed\":0.5,\"actions\":[\"step\",\"wait\",\"throw\"],"
             + "\"controller\":{\"kind\":\"service\",\"principal\":\"orbital\"}}";
     public static final String PILLAR_STATE =
-            "{\"entityKind\":\"fixed\",\"prototype\":\"pillar\",\"name\":\"pillar\",\"position\":{\"x\":5.0,\"y\":4.0},\"radius\":0.5,\"hp\":100.0,\"damageable\":true}";
+            "{\"entityKind\":\"fixed\",\"prototype\":\"pillar\",\"name\":\"pillar\",\"position\":{\"x\":5.0,\"y\":4.0},"
+                    + "\"radius\":0.5,\"hp\":100.0,\"damageable\":true}";
     public static final String ACCEPTED = "{\"area\":\"area:00000000-0000-4000-8000-000000000002\",\"time\":1.0,"
             + "\"logSeq\":3,\"version\":2}";
 

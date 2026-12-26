@@ -28,7 +28,9 @@ public record Slumber(double quiet, boolean sleeping) {
             return false;
         }
         return turn.areaView().entities().values().stream().noneMatch(Entity::occupies)
-                && new Pursuit(turn.areaView(), turn.factions(), turn.turnFrame().since()).trail(turn.entity()).isEmpty();
+                && new Pursuit(turn.areaView(), turn.factions(), turn.turnFrame().since())
+                        .trail(turn.entity())
+                        .isEmpty();
     }
 
     private boolean able(Situation turn) {
@@ -38,7 +40,9 @@ public record Slumber(double quiet, boolean sleeping) {
     /** When it last woke, saw a foe or heard something. */
     private static double stirred(Memory memory) {
         Mind mind = memory.mind();
-        DoubleStream seen = Stream.of(mind.awake(), mind.alarmed()).filter(time -> time != null).mapToDouble(time -> time);
+        DoubleStream seen = Stream.of(mind.awake(), mind.alarmed())
+                .filter(time -> time != null)
+                .mapToDouble(time -> time);
         DoubleStream told = DoubleStream.concat(memory.lastSeen().stream().limit(1).mapToDouble(last -> last.time()),
                 memory.heard().stream().limit(1).mapToDouble(noise -> noise.time()));
         return DoubleStream.concat(seen, told).max().orElseThrow();

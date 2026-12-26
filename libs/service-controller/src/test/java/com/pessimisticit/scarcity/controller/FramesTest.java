@@ -34,6 +34,7 @@ class FramesTest {
         assertThat(new ServerFrame(json(turn)).turn(null)).contains(new TurnFrame("area:b", "entity:e", 7, 2.5));
         assertThat(new ServerFrame(json("{\"type\":\"subscribed\",\"turns\":true}")).subscribedTo(null)).isTrue();
         assertThat(new ServerFrame(json("{\"type\":\"subscribed\",\"area\":\"area:b\"}")).subscribedTo(null)).isFalse();
-        assertThat(new ServerFrame(json("{\"type\":\"subscribed\",\"area\":\"area:b\"}")).subscribedTo("area:b")).isTrue();
+        assertThat(new ServerFrame(json("{\"type\":\"subscribed\",\"area\":\"area:b\"}")).subscribedTo("area:b"))
+                .isTrue();
     }
 }

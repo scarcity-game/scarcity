@@ -19,16 +19,19 @@ import tools.jackson.databind.JsonNode;
 /**
  * the controller's socket to subscriptions (docs/websocket.md): {@code auth} with the service token,
  * {@code subscribe} to the area on {@code ready} (or to the turn feed, with no area), and every
- * {@code turn} frame for the area (for any area, with the feed) to {@link Turns}. When the socket closes or fails, it connects again after a {@link BackOff}
- * from {@code controller.reconnect} to {@code controller.reconnect-max}, reset once a connection is
- * subscribed again; an {@code error} frame before {@code subscribed} sends {@code subscribe}
- * again after the same back-off, on the same socket (on the turn feed also after it); a {@code 4401} (the token expired) also drops the token. A socket that
- * hears nothing (not even a ping) for {@code controller.silence} is dropped.
+ * {@code turn} frame for the area (for any area, with the feed) to {@link Turns}. When the socket
+ * closes or fails, it connects again after a {@link BackOff} from {@code controller.reconnect} to
+ * {@code controller.reconnect-max}, reset once a connection is subscribed again; an {@code error}
+ * frame before {@code subscribed} sends {@code subscribe} again after the same back-off, on the same
+ * socket (on the turn feed also after it); a {@code 4401} (the token expired) also drops the token.
+ * A socket that hears nothing (not even a ping) for {@code controller.silence} is dropped.
  */
 @Component
 public class TurnSocket implements SmartLifecycle {
 
-    /** subscriptions' WebSocket close code (docs/websocket.md) for an auth that is missing, invalid, late or expired. */
+    /**
+     * subscriptions' WebSocket close code (docs/websocket.md) for an auth that is missing, invalid, late or expired.
+     */
     static final int UNAUTHORIZED = 4401;
 
     private static final Logger LOG = LoggerFactory.getLogger(TurnSocket.class);
@@ -52,7 +55,8 @@ public class TurnSocket implements SmartLifecycle {
 
     public TurnSocket(ServiceToken serviceToken, Turns turns, ControllerProperties controllerProperties, Clock clock) {
         this.http = HttpClient.newBuilder().connectTimeout(CONNECT_TIMEOUT).build();
-        this.timer = Executors.newSingleThreadScheduledExecutor(Thread.ofPlatform().name(controllerProperties.principal() + "-socket").factory());
+        this.timer = Executors.newSingleThreadScheduledExecutor(
+                Thread.ofPlatform().name(controllerProperties.principal() + "-socket").factory());
         this.serviceToken = serviceToken;
         this.turns = turns;
         this.controllerProperties = controllerProperties;
@@ -292,7 +296,8 @@ public class TurnSocket implements SmartLifecycle {
                     backOff.reset();
                     replaceOld();
                     scheduleRotation(this);
-                    LOG.info("subscribed to {}", controllerProperties.feed() ? "the turn feed" : controllerProperties.area());
+                    LOG.info("subscribed to {}",
+                            controllerProperties.feed() ? "the turn feed" : controllerProperties.area());
                 }
             }
         }
