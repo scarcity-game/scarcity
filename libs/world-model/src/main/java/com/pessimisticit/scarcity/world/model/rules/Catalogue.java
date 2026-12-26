@@ -3,15 +3,17 @@ package com.pessimisticit.scarcity.world.model.rules;
 import com.pessimisticit.scarcity.world.model.ActionInProgress;
 import com.pessimisticit.scarcity.world.model.ActionSpec;
 import com.pessimisticit.scarcity.world.model.Creature;
-import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.InvalidAction;
+import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.WorldJson;
 import com.pessimisticit.scarcity.world.model.WorldJsonException;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.SortedMap;
 import java.util.SortedSet;
 import java.util.TreeMap;
@@ -58,15 +60,17 @@ public final class Catalogue {
         Take take = new Take(createItem, stack);
         Drop drop = new Drop(settle);
         Equip equip = Equip.INSTANCE;
+        Drink drink = Drink.INSTANCE;
         Unequip unequip = Unequip.INSTANCE;
         return of(
                 List.of(new Spawn(spawnWait, spawnMake), Step.INSTANCE, Wait.INSTANCE, decay, new Traverse(depart),
                         new Arrive(appear), new Age(nextStage), DigAction.INSTANCE, FillAction.INSTANCE,
                         new PickUp(take), new DropAction(drop), new EquipAction(equip), new UnequipAction(unequip),
-                        new Train(raiseSkill), new Yell(Noise.INSTANCE), Sleep.INSTANCE),
+                        new DrinkAction(drink), new Train(raiseSkill), new Yell(Noise.INSTANCE), Sleep.INSTANCE),
                 List.of(spawnWait, spawnMake, create, destroy, die, nextStage, bleed, breakEffect, settle, createItem,
-                        stack, depart, appear, Fill.INSTANCE, Dig.INSTANCE, take, drop, equip, unequip, experience,
-                        levelUp, discoverSkill, raiseSkill, Noise.INSTANCE, hear));
+                        stack, depart, appear, Fill.INSTANCE, Dig.INSTANCE, take, drop, equip, unequip, drink,
+                        Heal.INSTANCE, Affect.INSTANCE, GainMaxHp.INSTANCE, GainStrength.INSTANCE,
+                        GainExperience.INSTANCE, experience, levelUp, discoverSkill, raiseSkill, Noise.INSTANCE, hear));
     }
 
     /** A catalogue of these types; two with one name are an error. */
@@ -123,14 +127,14 @@ public final class Catalogue {
      */
     public BoundAction<?> start(ActionSpec spec, Actor self) {
         String type = spec.type();
-        Action<?> action = listed(spec, self.entity());
+        Action<?> action = listed(spec, self);
         BoundAction<?> bound = bind(action, spec.params());
         try {
             bound.validate(self);
         } catch (InvalidAction e) {
             throw new InvalidAction(type + ": " + e.getMessage(), e);
         }
-        double duration = bound.duration(self.entity());
+        double duration = bound.duration(self);
         if (!bound.instant() && (!Double.isFinite(duration) || duration <= 0.0)) {
             throw new InvalidAction(type + ": duration: must be positive and finite, got " + duration);
         }
@@ -139,13 +143,14 @@ public final class Catalogue {
 
     /**
      * The first two start rules: the type is known and one the entity can
-     * take: its {@code actions}, and for a creature those its worn items
-     * offer ({@link Creature#availableActions}). A behaviour checks every
+     * take: its {@code actions}, for a creature those its worn items
+     * offer ({@link Creature#availableActions}), and those of what it
+     * carries ({@link Item#offered}). A behaviour checks every
      * choice with this before it draws (docs/action-types.md, "Behaviours").
      *
      * @throws InvalidAction if either fails
      */
-    public Action<?> listed(ActionSpec spec, Entity self) {
+    public Action<?> listed(ActionSpec spec, Actor self) {
         Action<?> action = known(spec.type());
         List<String> available = available(self);
         if (!available.contains(spec.type())) {
@@ -154,12 +159,15 @@ public final class Catalogue {
         return action;
     }
 
-    private static List<String> available(Entity self) {
-        return self instanceof Creature creature ? creature.availableActions() : self.actions();
+    private static List<String> available(Actor self) {
+        Set<String> available = new LinkedHashSet<>(self.entity() instanceof Creature creature
+                ? creature.availableActions() : self.entity().actions());
+        self.areaView().itemsIn(self.id()).forEach(item -> available.addAll(self.areaView().peekItem(item).offered()));
+        return List.copyOf(available);
     }
 
     /** The actions {@code self} can take ({@link #listed}), in the order it lists them. */
-    public List<Action<?>> actionsOf(Entity self) {
+    public List<Action<?>> actionsOf(Actor self) {
         return available(self).stream().<Action<?>>map(this::known).toList();
     }
 

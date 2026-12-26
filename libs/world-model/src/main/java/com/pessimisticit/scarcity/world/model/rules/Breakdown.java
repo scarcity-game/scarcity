@@ -2,7 +2,10 @@ package com.pessimisticit.scarcity.world.model.rules;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.pessimisticit.scarcity.world.model.Capacity;
+import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Soft;
+import com.pessimisticit.scarcity.world.model.TimedEffect;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -31,7 +34,8 @@ public record Breakdown(double value, List<Step> steps) {
         /** The rules' diminishing returns with the value as {@code k}: {@link Soft}. */
         @JsonProperty("soft") SOFT;
 
-        double apply(double before, double value) {
+        /** What the step with {@code value} makes of the result so far, {@code before}. */
+        public double apply(double before, double value) {
             return switch (this) {
                 case BASE -> value;
                 case ADD -> before + value;
@@ -105,6 +109,19 @@ public record Breakdown(double value, List<Step> steps) {
         List<Step> longer = new ArrayList<>(steps);
         longer.add(new Step(label, name, operation, amount.value, result, amount.steps));
         return new Breakdown(result, longer);
+    }
+
+    /**
+     * This with a step for each timed effect that counts for {@code capacity} of {@code entity} at {@code time}, called
+     * by its name; {@code operation} is what the capacity does to this number.
+     */
+    public Breakdown affected(Operation operation, Entity entity, Capacity capacity, double time) {
+        Breakdown affected = this;
+        for (TimedEffect effect : entity.working(capacity, time)) {
+            affected = affected.with(operation, "timed-effect", effect.name(),
+                    new Breakdown(effect.changes().get(capacity), List.of()));
+        }
+        return affected;
     }
 
     /** These steps with the value the rule itself works out, which they come to but for rounding. */

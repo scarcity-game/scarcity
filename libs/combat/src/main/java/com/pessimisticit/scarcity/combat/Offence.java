@@ -1,6 +1,7 @@
 package com.pessimisticit.scarcity.combat;
 
 import com.pessimisticit.scarcity.world.model.Attributes;
+import com.pessimisticit.scarcity.world.model.Capacity;
 import com.pessimisticit.scarcity.world.model.Slot;
 import com.pessimisticit.scarcity.world.model.WeaponStats;
 import com.pessimisticit.scarcity.world.model.item.Equippable;
@@ -98,8 +99,9 @@ final class Offence {
             String label = weapon.finesse() == null ? StatEffects.STRENGTH : Factors.ATTRIBUTES;
             force = force.with(Operation.MULTIPLY, label, attributed);
         }
-        Breakdown accuracy = factors.withSkill(aim, Operation.MULTIPLY, weapon.skill())
-                .totalling(handling.accuracy(skill).value());
+        double effects = factors.own().changed(Capacity.ACCURACY, 1.0, factors.time());
+        Breakdown accuracy = factors.affected(factors.withSkill(aim, Operation.MULTIPLY, weapon.skill()),
+                Operation.MULTIPLY, Capacity.ACCURACY).totalling(handling.accuracy(skill, effects).value());
         Breakdown mean = factors.withSkill(force, Operation.MULTIPLY, weapon.skill())
                 .totalling(handling.force(skill).mean());
         DamageRoll roll = DamageRoll.around(mean.value());

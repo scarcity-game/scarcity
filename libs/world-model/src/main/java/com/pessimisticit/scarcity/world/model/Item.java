@@ -75,6 +75,14 @@ public abstract class Item extends Resource {
         return List.of();
     }
 
+    /**
+     * The actions it lets the creature that carries it take, equipped or not (docs/actions.md, "Start rules"); none by
+     * default. What it offers only while equipped is {@code Equippable}'s.
+     */
+    public List<String> offered() {
+        return List.of();
+    }
+
     /** Whether the creature that holds it wears or wields it; never, for an item that can't be equipped. */
     public boolean equipped() {
         return false;

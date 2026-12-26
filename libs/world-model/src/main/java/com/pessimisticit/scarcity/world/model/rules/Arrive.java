@@ -80,7 +80,7 @@ public final class Arrive implements Action<Arrive.Params> {
     }
 
     @Override
-    public double duration(Params params, Entity self) {
+    public double duration(Params params, Actor self) {
         return params.duration();
     }
 

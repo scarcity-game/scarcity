@@ -107,6 +107,15 @@ controllers of different intelligence, all through the same intents API.
   a grid laid over the area (loses narrow passages).
 - **`overlap` blocks both movement and lines.** A grate or smoke will need
   them apart; add the second flag with the first such thing.
+- **A timed effect is looked up by the time, not undone when it ends.** An event
+  that took it away could be missed: areas stand still, catch up and hand creatures
+  on. The numbers it changes stay as they are on the entity, so nothing has to be
+  restored. `stepReach` is one of them, which is why haste makes no step longer.
+- **An effect is stored with all it does, not as the name of a kind.** An unknown key or
+  kind fails to read, and pods roll one by one: this way a new kind is content alone, and
+  what works on a creature stays what it was when the content changes.
+- **Berserk rage goes by blows, not by enemies in sight.** Sight would have to be asked
+  at every move of anyone, and an enemy that steps round a corner would end it.
 
 ## Resources, versions and the socket
 - **Postgres `LISTEN/NOTIFY`,** published in the writing transaction, so a

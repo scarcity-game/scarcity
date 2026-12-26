@@ -54,6 +54,6 @@ class YellTest {
     void aYellTakesTimeSoNobodyYellsForEverInAnInstant() {
         BoundAction<?> yell = CATALOGUE.start(YELL, mob("goblin"));
         assertThat(yell.instant()).isFalse();
-        assertThat(yell.duration(mob("goblin").entity())).isEqualTo(Yell.DURATION).isPositive();
+        assertThat(yell.duration(mob("goblin"))).isEqualTo(Yell.DURATION).isPositive();
     }
 }

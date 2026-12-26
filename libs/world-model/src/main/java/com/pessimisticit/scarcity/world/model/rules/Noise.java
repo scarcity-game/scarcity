@@ -2,6 +2,7 @@ package com.pessimisticit.scarcity.world.model.rules;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.pessimisticit.scarcity.world.model.Capacity;
 import com.pessimisticit.scarcity.world.model.Check;
 import com.pessimisticit.scarcity.world.model.Controller;
 import com.pessimisticit.scarcity.world.model.Entity;
@@ -93,18 +94,18 @@ public final class Noise implements Effect<Noise.Params> {
     @Override
     public void run(Params params, EffectContext ctx) {
         ctx.entities().forEach((id, listener) -> {
-            if (ctx.playedByUser(id) && reaches(params, id, listener)) {
+            if (ctx.playedByUser(id) && reaches(params, id, listener, ctx.time())) {
                 ctx.trigger(hear.call(heard(params, id, ctx)));
-            } else if (isMob(listener) && reaches(params, id, listener)) {
+            } else if (isMob(listener) && reaches(params, id, listener, ctx.time())) {
                 ctx.heard(id, heard(params, listener.position(), ctx.time()));
             }
         });
     }
 
     /** Whether {@code listener} hears it, and didn't make it. */
-    private static boolean reaches(Params params, String id, Entity listener) {
+    private static boolean reaches(Params params, String id, Entity listener, double time) {
         return !id.equals(params.by()) && listener.position() != null
-                && new Hearing(listener).hears(params.loudnessAt(listener.position()));
+                && new Hearing(listener, time).hears(params.loudnessAt(listener.position()));
     }
 
     /** Whether a service plays it and it keeps no area running: an npc, which does, is told nothing. */
@@ -125,7 +126,8 @@ public final class Noise implements Effect<Noise.Params> {
     /** Whether the listener perceives what made the noise, or, when nothing here did, the place it came from. */
     private static boolean sees(Params params, String id, EffectContext ctx) {
         Entity listener = ctx.peek(id);
-        double vision = listener.vision() == null ? Double.POSITIVE_INFINITY : listener.vision();
+        double vision = listener.vision() == null ? Double.POSITIVE_INFINITY
+                : listener.changed(Capacity.VISION, listener.vision(), ctx.time());
         List<Shape.Polygon> walls = ctx.entities().values().stream()
                 .filter(entity -> !entity.overlap() && entity.shape() instanceof Shape.Polygon)
                 .map(wall -> (Shape.Polygon) wall.shape()).toList();

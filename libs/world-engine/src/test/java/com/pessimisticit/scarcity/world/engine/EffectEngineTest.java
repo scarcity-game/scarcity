@@ -61,7 +61,7 @@ class EffectEngineTest {
         }
 
         @Override
-        public double duration(Target params, Entity self) {
+        public double duration(Target params, Actor self) {
             return 1.0;
         }
     }

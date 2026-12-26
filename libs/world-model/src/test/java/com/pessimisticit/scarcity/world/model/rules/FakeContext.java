@@ -77,7 +77,7 @@ public final class FakeContext implements EffectContext {
 
     @Override
     public double time() {
-        return 10.0;
+        return area.time();
     }
 
     @Override

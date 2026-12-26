@@ -64,6 +64,10 @@ public final class Check {
         return value == null ? null : positive(value);
     }
 
+    public Double optionalFinite(Double value) {
+        return value == null ? null : Double.valueOf(finite(value));
+    }
+
     public Double optionalNonNegative(Double value) {
         return value == null ? null : nonNegative(value);
     }

@@ -2,6 +2,7 @@ package com.pessimisticit.scarcity.world.model.rules;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.pessimisticit.scarcity.world.model.Capacity;
 import com.pessimisticit.scarcity.world.model.DamageTypes;
 import java.util.ArrayList;
 import java.util.List;
@@ -20,6 +21,8 @@ public record Description(List<Fact> facts, List<String> needs, List<String> eff
 
     /** What an action that says nothing of itself is described as. */
     static final Description NONE = new Description(List.of(), List.of(), List.of(), null);
+
+    private static final String DURATION = "duration";
 
     /** What a {@link Fact} is measured in. */
     public enum Unit {
@@ -73,7 +76,16 @@ public record Description(List<Fact> facts, List<String> needs, List<String> eff
 
     /** This, taking {@code seconds} whoever takes it. */
     public Description lasting(double seconds) {
-        return with("duration", Unit.SECONDS, seconds);
+        return with(DURATION, Unit.SECONDS, seconds);
+    }
+
+    /** This with its {@code duration}, if it says one, as {@code self} takes it, as quick as it is now. */
+    public Description hastened(Actor self) {
+        double now = self.areaView().time();
+        List<Fact> own = facts.stream().map(fact -> DURATION.equals(fact.fact()) ? new Fact(DURATION, fact.unit(),
+                fact.breakdown().affected(Breakdown.Operation.DIVIDE, self.entity(), Capacity.SPEED, now)
+                        .totalling(fact.breakdown().value() / self.quickness())) : fact).toList();
+        return new Description(own, needs, effects, blow);
     }
 
     /** This needing all of {@code conditions}. */

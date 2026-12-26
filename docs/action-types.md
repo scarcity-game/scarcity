@@ -50,7 +50,7 @@ end. An action's change to its own resource stays on the action itself.
   which starts an action with the wait in its params (`age`, `spawn`).
 - An advance of more than 100,000 events and effects is a bug in the rules: it
   fails and rolls back.
-- **Draws.** Only `melee-attack`'s `hit` and `damage`'s `damage` go in the
+- **Draws.** Only `melee-attack`'s, `cleave`'s and `line-attack`'s `hit` and `damage`'s `damage` go in the
   entry's `draws` (`EffectContext.draw`). Every other draw uses
   `EffectContext.random()` and isn't logged (root `AGENTS.md`, "Randomness"). A
   logged draw is `{"for": "damage", "dist": "gaussian", "mean", "sd",
@@ -72,6 +72,12 @@ end. An action's change to its own resource stays on the action itself.
 | `drop` | An item leaves the creature that carries it, unequipped, and `settle`s at the creature's position. |
 | `equip` | Marks an item equipped. First unequips every other item that shares one of its slots. |
 | `unequip` | Marks an item not equipped. It stays carried. |
+| `drink` | One of a potion is gone from the creature that carries it, and what the potion does (its `draught`: `items.md`, "Potions") is triggered on that creature. |
+| `heal` | Gives a creature back an `amount` of hp at once, up to its max hp: `flat`, or `share` of its max hp if that is more. |
+| `affect` | What `effectTemplate` says works on a creature from now on, together with what is left of the same kind (`creatures.md`, "Timed effects"). The result has the effect as it is then. |
+| `gain-max-hp` | Raises a creature's `maxHp` by a `share` of it for good. `hp` keeps its share (`creatures.md`, "Max hp"). |
+| `gain-strength` | Raises a creature's `strength` for good. |
+| `gain-experience` | Gives a creature the experience that `levels`, a share of a level, takes at its character level. It counts as `experience`'s does, `level-up`s included. |
 | `break` | A thrown item that landed: with chance `p` it is the `debris`, of its mass, else the `item` it was. Either way it `settle`s there. |
 | `depart` | Removes an entity and its items from the area and reports a departure by the stairs (`actions.md`, "Crossing areas"). Stairs with a null `to` are linked here to the ids of the level to be made. A player or npc leaves `taken` on the stairs, the trail mobs follow. The result always has `toStairs`, `toArea` and `made` (a first visit). |
 | `appear` | Replaces a placeholder by the entity it holds, with its items, all with the ids they had. If someone stands there, it appears beside them. Its own `taken` on stairs in this area is cleared. |
@@ -87,18 +93,20 @@ end. An action's change to its own resource stays on the action itself.
 | `spawn-make` | The end of a den's cycle. Makes nothing when `cap` live entities already have the den as their `spawner`, or when none of 8 random spots beside the den can be reached without meeting an obstacle. Otherwise draws a prototype by weight, varies its physical values (`Spawned.varied`), draws its gear ("Kits") and triggers `create`. |
 
 ### Action types
-Durations are in seconds. `decay`, `age`, `arrive` and `spawn` are started by
+Durations are in seconds, at the usual pace: whatever makes an entity quicker divides them, but
+for `wait` and `sleep` (`creatures.md`, "Timed effects"). `decay`, `age`, `arrive` and `spawn` are started by
 effects or behaviours, never chosen by a controller.
 
 | type | timing | duration | params and rules |
 |---|---|---|---|
-| `step` | `channel` | distance / `speed` | `to`: `{x, y}`. Moves in a straight line until it gets there or is interrupted, by an effect or by its first contact (`actions.md`, "Interruption"). Refused: a zero-length step, one longer than the entity's **reach** (`speed` × 5 s, its derived key `stepReach`), one that starts touching an obstacle it moves toward, and any by an entity with a `polygon`. A `to` inside or beyond an obstacle is allowed. One that starts overlapping can step out. |
+| `step` | `channel` | distance / `speed`, as timed effects change it on the way | `to`: `{x, y}`. Moves in a straight line until it gets there or is interrupted, by an effect or by its first contact (`actions.md`, "Interruption"). Refused: a zero-length step, one longer than the entity's **reach** (`speed` × 5 s, its derived key `stepReach`), one that starts touching an obstacle it moves toward, and any by an entity with a `polygon`. A `to` inside or beyond an obstacle is allowed. One that starts overlapping can step out. |
 | `wait` | `none` | `params.duration` | Nothing happens. |
 | `traverse` | `end` | 1.0 | `stairs`: stairs within 1.0 m, centre to centre, not stairs up with a null `to`. What the entity carries goes too. Triggers `depart`. |
 | `pick-up` | `end` | 1.0 | `item`: in a stash whose position is within 1.0 m of the entity's. Triggers `take`. |
 | `drop` | `end` | 0.5 | `item`: one the entity carries, equipped or not. Triggers `drop`. |
 | `equip` | `end` | 1.0 | `item`: one it carries, not equipped, all of whose `slots` it has (`items.md`, "Equipment"). Triggers `equip`. |
 | `unequip` | `end` | 1.0 | `item`: one it has equipped. Triggers `unequip`. |
+| `drink` | `start` | 1.0 | `item`: a potion it carries, one of a stack. Offered by the potion (`items.md`, "Potions"). Quiet. A blow doesn't stop it: the potion works at the start. Triggers `drink`. |
 | `train` | `end` | 0 (instant) | `skill`: one it has discovered. `points`: a whole number from 1 to its unspent `skillPoints`. Triggers `raise-skill`. It doesn't cost the turn. A point spent can't be taken back. |
 | `yell` | `start` | 0.1 | none. Triggers a loud `noise` where the entity stands. Every character can, and the mobs whose species has a voice (`Species.voiced`). |
 | `sleep` | `none` | no end | none. The entity is dormant until something wakes it (`actions.md`, "Dormant mobs"). Every species has it (`Species`). |
@@ -151,13 +159,14 @@ Every blow and every throw triggers `noise` last, after its damage (`actions.md`
 #### Combat action types
 | type | timing | duration | params and rules |
 |---|---|---|---|
-| `strike` | `start` | the weapon's `strikeTime`, longer for a wielded item heavy for the striker's strength, divided by the weapon skill's factor | `target`: another entity with a `radius`, within the weapon's `reach` edge to edge, with no wall or other `fixed` obstacle on the line between the centres. A creature on the line doesn't matter. The striker needs attributes and a radius. The weapon is what it wields, else its `naturalWeapon`, else a fist (`items.md`, "Weapons"). Triggers `melee-attack`. |
+| `strike` | `start` | the weapon's `strikeTime`, longer for a wielded item heavy for the striker's strength, divided by the weapon skill's factor | `target`: another entity with a `radius`, within the weapon's `reach` edge to edge, with no wall or other `fixed` obstacle on the line between the centres. A creature on the line doesn't matter. The striker needs attributes and a radius. The weapon is what it wields, else its `naturalWeapon`, else a fist (`items.md`, "Weapons"). Triggers `melee-attack`, or `cleave` while it has cleaves left. |
 | `bash` | `start` | 1.2, divided by the `shields` skill's factor | `target`: as for `strike`, within 0.2 m. The basher needs an equipped shield, which offers the action. A blow with the shield: bludgeoning, harder with its mass. Triggers `melee-attack`. |
 | `throw` | `start` | 2.0, divided by the `throwing` skill's factor | `item`: a throwable item it carries (`items.md`, "Weapons"), equipped or not; one of a stack is thrown. `target`: another entity with a `radius`, within the item's range edge to edge, with no wall or other `fixed` obstacle on the line between the centres, as for `strike`. The range is 8 m × the thrower's strength and dexterity, as the item's `finesse` splits them. The thrower needs a radius. Triggers `line-attack`. |
 
 #### Combat effect types
 | type | what it does |
 |---|---|
-| `melee-attack` | One blow. First the source joins the target's `foes`, hit or miss (`creatures.md`, "Factions"). The `hit` draw is a gaussian with mean `ln(accuracy / evasion)` and sd 0.7, and hits above 0: even odds when they are equal. **Accuracy** is the weapon's × dexterity × weapon skill. **Evasion** is size (smaller is harder to hit) × dexterity × `dodging` × equipped shields (with the `shields` skill) × mobility (0.25 for a target with no `speed`) ÷ encumbrance (what it wears, for its strength, eased by the `armour` skill; the main-hand weapon doesn't count). It then triggers `discover-skill`: the weapon's skill for the source; for a target with attributes `dodging`, and `armour` and `shields` when it wears body armour or a shield. A hit triggers `damage` with mean weapon damage × strength and dexterity (split by the weapon's `finesse`: `items.md`, "Weapons") × weapon skill. |
+| `melee-attack` | One blow. First the source joins the target's `foes`, hit or miss (`creatures.md`, "Factions"). The `hit` draw is a gaussian with mean `ln(accuracy / evasion)` and sd 0.7, and hits above 0: even odds when they are equal. **Accuracy** is the weapon's × dexterity × weapon skill. **Evasion** is size (smaller is harder to hit) × dexterity × `dodging` × equipped shields (with the `shields` skill) × mobility (0.25 for a target with no `speed`) ÷ encumbrance (what it wears, for its strength, eased by the `armour` skill; the main-hand weapon doesn't count). It then triggers `discover-skill`: the weapon's skill for the source; for a target with attributes `dodging`, and `armour` and `shields` when it wears body armour or a shield. A hit triggers `damage`, unless the target has a dodge left, which it spends (`dodged` in the result; `creatures.md`, "Timed effects"), with mean weapon damage × strength and dexterity (split by the weapon's `finesse`: `items.md`, "Weapons") × weapon skill. |
+| `cleave` | A strike at every enemy in reach (`creatures.md`, "Timed effects"). The `hit` draw of `melee-attack` is made against the target, then against each other creature within the weapon's reach that the striker would attack or that would attack it, by id; a neutral one is left alone. If any hits, all are hit, each with its own `damage`. One `noise`. |
 | `line-attack` | A throw. The item leaves the thrower and **gets there at once:** it is never an entity, and its flight takes no game time. A target with hp is attacked as by `melee-attack` (`foes`, the `hit` draw, `discover-skill`), with the item's `accuracy` and the `throwing` skill; one with none is always hit and takes nothing. A hit triggers `damage` with mean 5.0 × √(kg) × strength and dexterity (split by `finesse`) × throwing skill. A thrower without attributes counts each as 1. Hit or miss, the item lands at the target's near edge: `break` for one that can break (a pebble), else `settle`. Its `result` has the entity `hit`, null for a miss, the `point`, and the name of what was `thrown`. |
-| `damage` | Lowers the target's `hp`, first brought up to date with what it regained, by the `damage` draw after armour. The draw is split by the blow's `damageTypes`, and each part is divided by the curve of the target's armour against that type (`items.md`, "Armour"). Armour adds no draw. Losing hp holds regeneration back (`creatures.md`, "Regeneration"). It triggers, in order: `bleed` for a creature with blood that lost hp, `discover-skill` of `toughness` for one that lives, `die` at 0 hp. |
+| `damage` | Lowers the target's `hp`, first brought up to date with what it regained, by the `damage` draw after armour and after what a shell absorbs of it (`absorbed` in the result; `creatures.md`, "Timed effects"). The draw is split by the blow's `damageTypes`, and each part is divided by the curve of the target's armour against that type (`items.md`, "Armour"). Armour adds no draw. Losing hp holds regeneration back (`creatures.md`, "Regeneration"). It triggers, in order: `bleed` for a creature with blood that lost hp, `discover-skill` of `toughness` for one that lives, `die` at 0 hp. |

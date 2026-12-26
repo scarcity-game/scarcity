@@ -1,7 +1,7 @@
 package com.pessimisticit.scarcity.world.model.rules;
 
 import com.pessimisticit.scarcity.world.model.ActionSpec;
-import com.pessimisticit.scarcity.world.model.Entity;
+import com.pessimisticit.scarcity.world.model.Capacity;
 import com.pessimisticit.scarcity.world.model.InvalidAction;
 import com.pessimisticit.scarcity.world.model.Timing;
 import com.pessimisticit.scarcity.world.model.WorldJson;
@@ -28,10 +28,10 @@ public interface Action<P extends Record> {
     Timing timing();
 
     /**
-     * The duration, fixed when the action starts. The catalogue rejects one that isn't positive and finite, but for an
-     * {@link #instant} action's 0.
+     * The duration at the entity's usual pace, fixed when the action starts. The catalogue rejects one
+     * that isn't positive and finite, but for an {@link #instant} action's 0.
      */
-    double duration(P params, Entity self);
+    double duration(P params, Actor self);
 
     /**
      * Whether the action takes no game time (docs/actions.md, "Actions"): its duration is 0, and its entity keeps its
@@ -39,6 +39,14 @@ public interface Action<P extends Record> {
      */
     default boolean instant() {
         return false;
+    }
+
+    /**
+     * Whether what makes its entity quicker ({@link Capacity#SPEED}) divides the {@link #duration}, as it does for all
+     * it does but letting time pass.
+     */
+    default boolean hastened() {
+        return true;
     }
 
     /**

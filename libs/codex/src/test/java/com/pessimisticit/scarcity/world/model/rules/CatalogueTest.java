@@ -84,8 +84,8 @@ class CatalogueTest {
 
     @Test
     void theStandardCatalogueIsTheDocTables() throws IOException {
-        assertThat(docTable("Action types")).containsExactly("age", "arrive", "decay", "dig", "drop", "equip", "fill",
-                "pick-up", "sleep", "spawn", "step", "train", "traverse", "unequip", "wait", "yell");
+        assertThat(docTable("Action types")).containsExactly("age", "arrive", "decay", "dig", "drink", "drop", "equip",
+                "fill", "pick-up", "sleep", "spawn", "step", "train", "traverse", "unequip", "wait", "yell");
         assertThat(CATALOGUE.actionNames()).isEqualTo(docTable("Action types"));
         assertThat(CATALOGUE.effectNames()).isEqualTo(docTable("Effect types"));
     }
@@ -117,15 +117,15 @@ class CatalogueTest {
         assertThatThrownBy(() -> CATALOGUE.start(spec("decay", "{\"duration\":1.0}"), orbiter()))
                 .isInstanceOf(InvalidAction.class)
                 .hasMessage("decay: not in the entity's actions [step, wait, throw]");
-        assertThatThrownBy(() -> CATALOGUE.listed(spec("decay", "{}"), orbiter().entity()))
+        assertThatThrownBy(() -> CATALOGUE.listed(spec("decay", "{}"), orbiter()))
                 .isInstanceOf(InvalidAction.class)
                 .hasMessage("decay: not in the entity's actions [step, wait, throw]");
     }
 
     @Test
     void listedChecksOnlyTheTypeNotTheParams() {
-        assertThat(CATALOGUE.listed(spec("wait", "{}"), orbiter().entity())).isSameAs(Wait.INSTANCE);
-        assertThatThrownBy(() -> CATALOGUE.listed(spec("orbit-step", "{}"), orbiter().entity()))
+        assertThat(CATALOGUE.listed(spec("wait", "{}"), orbiter())).isSameAs(Wait.INSTANCE);
+        assertThatThrownBy(() -> CATALOGUE.listed(spec("orbit-step", "{}"), orbiter()))
                 .isInstanceOf(InvalidAction.class)
                 .hasMessage("type: unknown action 'orbit-step'");
     }
@@ -189,7 +189,7 @@ class CatalogueTest {
         }
 
         @Override
-        public double duration(Params params, Entity self) {
+        public double duration(Params params, Actor self) {
             return 0.0;
         }
     }

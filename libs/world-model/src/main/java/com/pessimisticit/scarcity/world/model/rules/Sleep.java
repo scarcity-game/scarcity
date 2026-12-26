@@ -2,7 +2,6 @@ package com.pessimisticit.scarcity.world.model.rules;
 
 import com.pessimisticit.scarcity.world.model.ActionInProgress;
 import com.pessimisticit.scarcity.world.model.ActionSpec;
-import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Timing;
 import com.pessimisticit.scarcity.world.model.WorldJson;
 
@@ -48,8 +47,14 @@ public final class Sleep implements Action<Sleep.Params> {
         return Timing.NONE;
     }
 
+    /** Time passes no quicker for the quick. */
     @Override
-    public double duration(Params params, Entity self) {
+    public boolean hastened() {
+        return false;
+    }
+
+    @Override
+    public double duration(Params params, Actor self) {
         return ActionInProgress.FOREVER;
     }
 

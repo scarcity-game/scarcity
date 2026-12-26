@@ -74,7 +74,7 @@ class StepTest {
     void aFreeStepReachesItsPointAndTakesDistanceOverSpeed() {
         Actor self = TestArea.actor(ORBITER, TestArea.orbiter(), Map.of(PILLAR, TestArea.pillar()));
         BoundAction<?> step = CATALOGUE.start(step(8.0, 6.0), self);
-        assertThat(step.duration(self.entity())).isEqualTo(4.0);
+        assertThat(step.duration(self)).isEqualTo(4.0);
         Applied applied = step.apply(self);
         assertThat(result(applied).reached()).isTrue();
         assertThat(result(applied).stoppedAt()).isEqualTo(new Position(8.0, 6.0));

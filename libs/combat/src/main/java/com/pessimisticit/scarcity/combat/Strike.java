@@ -6,6 +6,7 @@ import com.pessimisticit.scarcity.world.model.Check;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.InvalidAction;
 import com.pessimisticit.scarcity.world.model.Timing;
+import com.pessimisticit.scarcity.world.model.Uses;
 import com.pessimisticit.scarcity.world.model.WorldJson;
 import com.pessimisticit.scarcity.world.model.rules.Action;
 import com.pessimisticit.scarcity.world.model.rules.Actor;
@@ -34,9 +35,11 @@ public final class Strike implements Action<Strike.Params> {
     public static final double MASS_K = 2.0;
 
     private final Effect<MeleeAttack.Params> meleeAttack;
+    private final Effect<Cleave.Params> cleave;
 
-    public Strike(Effect<MeleeAttack.Params> meleeAttack) {
+    public Strike(Effect<MeleeAttack.Params> meleeAttack, Effect<Cleave.Params> cleave) {
         this.meleeAttack = meleeAttack;
+        this.cleave = cleave;
     }
 
     /** The spec of a strike at {@code target}, which needs no collaborators. */
@@ -71,8 +74,8 @@ public final class Strike implements Action<Strike.Params> {
     }
 
     @Override
-    public double duration(Params params, Entity self) {
-        return new Arms(self).seconds();
+    public double duration(Params params, Actor self) {
+        return new Arms(self.entity().affected(self.areaView().time())).seconds();
     }
 
     @Override
@@ -96,12 +99,19 @@ public final class Strike implements Action<Strike.Params> {
 
     @Override
     public List<EffectCall<?>> onStart(Params params, Actor self) {
-        return List.of(meleeAttack.call(new MeleeAttack.Params(self.id(), params.target())));
+        return List.of(cleaves(self) ? cleave.call(new Cleave.Params(self.id(), params.target()))
+                : meleeAttack.call(new MeleeAttack.Params(self.id(), params.target())));
+    }
+
+    private static boolean cleaves(Actor self) {
+        return self.entity().left(Uses.Use.CLEAVE, self.areaView().time()) > 0.0;
     }
 
     @Override
     public Description describe(Actor self) {
-        return self.entity().attributes() == null ? Description.setsOff(meleeAttack.name())
-                : new Offence(Factors.of(self)).strike(meleeAttack.name());
+        String effect = cleaves(self) ? cleave.name() : meleeAttack.name();
+        return self.entity().attributes() == null
+                ? Description.setsOff(effect)
+                : new Offence(Factors.of(self)).strike(effect);
     }
 }

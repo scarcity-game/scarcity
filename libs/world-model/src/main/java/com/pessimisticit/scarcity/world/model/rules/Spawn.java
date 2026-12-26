@@ -5,7 +5,6 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.pessimisticit.scarcity.world.model.ActionSpec;
 import com.pessimisticit.scarcity.world.model.Check;
 import com.pessimisticit.scarcity.world.model.Draw;
-import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.EntityTemplate;
 import com.pessimisticit.scarcity.world.model.Timing;
 import com.pessimisticit.scarcity.world.model.WorldJson;
@@ -108,7 +107,7 @@ public final class Spawn implements Action<Spawn.Params> {
     }
 
     @Override
-    public double duration(Params params, Entity self) {
+    public double duration(Params params, Actor self) {
         return params.waited() == null ? ARM : params.waited();
     }
 

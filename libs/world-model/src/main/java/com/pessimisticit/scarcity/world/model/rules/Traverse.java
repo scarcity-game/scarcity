@@ -64,7 +64,7 @@ public final class Traverse implements Action<Traverse.Params> {
     }
 
     @Override
-    public double duration(Params params, Entity self) {
+    public double duration(Params params, Actor self) {
         return DURATION;
     }
 

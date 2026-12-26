@@ -22,14 +22,20 @@ import tools.jackson.databind.node.ObjectNode;
  */
 final class Forecast {
 
-    /**
-     * An entity's next event. A {@code contact} is the forecast first touch of the moving
-     * {@code entity} with {@code other}; any other event has no {@code other} (null). Ordered by the lower id of the
-     * two.
-     */
-    record Event(double time, String entity, String other, boolean contact) {
+    /** What an {@link Event} is. */
+    enum Kind {
+        /** The entity's action ends, or its behaviour picks one. */
+        DUE,
+        /** The forecast first touch of the moving entity with another. */
+        CONTACT,
+        /** The moving entity's pace changes on the way ({@link Motion#until}), so the forecast holds only to here. */
+        PACE
+    }
+
+    /** An entity's next event; only a contact has an {@code other}, else null. Ordered by the lower id of the two. */
+    record Event(double time, String entity, String other, Kind kind) {
         Event(double time, String entity) {
-            this(time, entity, null, false);
+            this(time, entity, null, Kind.DUE);
         }
 
         String id() {
@@ -60,8 +66,8 @@ final class Forecast {
     }
 
     /**
-     * The earliest contact of the channels that are moving, from where they are as of {@code at};
-     * null when none falls before its channel's end.
+     * The earliest contact of the channels that are moving, from where they are as of {@code at}, or change of
+     * their pace; null when none falls before its channel's end.
      */
     Event next(double at) {
         Map<String, Motion> motions = new TreeMap<>();
@@ -76,13 +82,20 @@ final class Forecast {
         Event best = null;
         for (Map.Entry<String, Motion> m : motions.entrySet()) {
             Contacts.Contact contact = new Contacts(areaRun, motions).first(m.getKey(), m.getValue());
+            double end = actions.get(m.getKey()).end();
             double time = at + contact.time();
-            if (time < actions.get(m.getKey()).end() - Contacts.TOUCH) {
-                Event event = new Event(time, m.getKey(), contact.other(), true);
-                best = event.before(best) ? event : best;
+            if (time < end - Contacts.TOUCH) {
+                best = earlier(new Event(time, m.getKey(), contact.other(), Kind.CONTACT), best);
+            }
+            if (m.getValue().until() < end) {
+                best = earlier(new Event(m.getValue().until(), m.getKey(), null, Kind.PACE), best);
             }
         }
         return best;
+    }
+
+    private static Event earlier(Event event, Event best) {
+        return event.before(best) ? event : best;
     }
 
     /**

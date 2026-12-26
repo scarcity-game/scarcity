@@ -4,12 +4,16 @@ import static com.pessimisticit.scarcity.world.engine.Room.RAT;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.pessimisticit.scarcity.world.model.ActionSpec;
+import com.pessimisticit.scarcity.world.model.Capacity;
 import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.Compass;
 import com.pessimisticit.scarcity.world.model.Controller;
+import com.pessimisticit.scarcity.world.model.Creature;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Heard;
 import com.pessimisticit.scarcity.world.model.Position;
+import com.pessimisticit.scarcity.world.model.Span;
+import com.pessimisticit.scarcity.world.model.TimedEffect;
 import com.pessimisticit.scarcity.world.model.Turn;
 import com.pessimisticit.scarcity.world.model.WorldJson;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
@@ -287,5 +291,19 @@ class FogTest {
         Map<String, Seen> things = new HashMap<>(seen.things());
         things.put(wall, new Seen(shapeless, seen.area().id()));
         assertThat(new SeenArea(seen.area(), things).areaView().entities()).doesNotContainKey(wall).containsKey(HERO);
+    }
+
+    @Test
+    void eyesThatSeeFartherForAWhileShowWhatIsFartherAndThenNoLonger() {
+        Entity eagle = ((Creature) hero(3.0, 7.0).withVision(4.0))
+                .withEffect(new TimedEffect("eagle-eyes", null, Map.of(Capacity.VISION, 1.5), null, Span.of(2.0)), 0.0);
+        store.put(HERO, eagle).put(RAT, Room.rat(null).withController(BRAWLER).withPosition(new Position(8.0, 7.0)));
+        seen = Fog.fresh(store.snapshot()).seen();
+        assertThat(seen.things().get(RAT).remembered()).as("5 m away, within 1.5 x 4").isFalse();
+
+        act(Room.waitFor(1.0), STILL);
+        assertThat(seen.things().get(RAT).remembered()).isFalse();
+        act(Room.waitFor(2.0), STILL);
+        assertThat(seen.things().get(RAT).remembered()).as("out of sight again").isTrue();
     }
 }

@@ -76,7 +76,7 @@ class ItemsTest {
     void pickingUpTakesTheItemFromAStashInReachIntoTheTaker() {
         FakeContext ctx = ctx();
         String dagger = ctx.createItem(STASH, item("dagger"));
-        assertThat(CATALOGUE.start(spec("pick-up", dagger), actor(ctx, GOBLIN)).duration(ctx.peek(GOBLIN)))
+        assertThat(CATALOGUE.start(spec("pick-up", dagger), actor(ctx, GOBLIN)).duration(actor(ctx, GOBLIN)))
                 .isEqualTo(PickUp.DURATION);
         List<EffectCall<?>> atEnd = new PickUp(new Take(CreateItem.INSTANCE, Stack.INSTANCE))
                 .onEnd(new ItemAction.Params(dagger), actor(ctx, GOBLIN));

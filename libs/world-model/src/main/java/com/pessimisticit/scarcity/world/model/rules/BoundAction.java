@@ -1,7 +1,6 @@
 package com.pessimisticit.scarcity.world.model.rules;
 
 import com.pessimisticit.scarcity.world.model.ActionInProgress;
-import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Timing;
 import com.pessimisticit.scarcity.world.model.WorldJson;
 import java.util.List;
@@ -33,8 +32,10 @@ public record BoundAction<P extends Record>(Action<P> action, P params) {
         return action.timing();
     }
 
-    public double duration(Entity self) {
-        return action.duration(params, self);
+    /** How long it takes {@code self}, as quick as it is now. */
+    public double duration(Actor self) {
+        double usual = action.duration(params, self);
+        return action.hastened() ? usual / self.quickness() : usual;
     }
 
     public boolean instant() {
@@ -74,7 +75,7 @@ public record BoundAction<P extends Record>(Action<P> action, P params) {
     }
 
     /** The {@code action} key of an entity that starts this at {@code start}; {@code seq} may be null. */
-    public ActionInProgress inProgress(Entity self, double start, Long seq) {
+    public ActionInProgress inProgress(Actor self, double start, Long seq) {
         return new ActionInProgress(name(), paramsJson(), start, start + duration(self), timing(), seq);
     }
 

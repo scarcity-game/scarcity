@@ -88,8 +88,8 @@ Traps:
 - `actionInProgress.seq` in a resource's state is the `seq` of its
   `action-start`. That is how the end finds its cause, and how a client finds the
   entry for what it sees.
-- **Only a hit's draws are logged:** `"for": "hit"` on `melee-attack` and
-  `line-attack`, and `"for": "damage"` on `damage`, for a strike or a throw (root
+- **Only a hit's draws are logged:** `"for": "hit"` on `melee-attack`,
+  `cleave` and `line-attack`, and `"for": "damage"` on `damage`, for a strike or a throw (root
   `AGENTS.md`, "Randomness"). Their shape is in `action-types.md`, "Effects". A
   controller reports no draws, only the `choices` it drew from.
 - An advance starts with the `snapshot`, if one is due, then its `intent`. A queue
