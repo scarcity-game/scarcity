@@ -199,6 +199,15 @@
   background: var(--health);
 }
 
+.health-meter-shell {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 0.3rem;
+  border-top: 1px solid #1f2125;
+  background: #b9c4d0;
+}
+
 .health-meter-text {
   position: absolute;
   inset: 0;

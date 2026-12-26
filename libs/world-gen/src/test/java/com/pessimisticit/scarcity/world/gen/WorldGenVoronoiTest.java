@@ -7,23 +7,25 @@ import java.lang.management.ThreadMXBean;
 import java.util.SplittableRandom;
 import org.junit.jupiter.api.Test;
 
-/** {@link WorldGen#voronoi}: a Voronoi tessellation with caves in it (#312), and what every cave level is. */
+/** {@link Tessellation.Voronoi}: a Voronoi tessellation with caves in it (#312), and what every cave level is. */
 class WorldGenVoronoiTest extends CaveLevelContract {
 
     @Override
     CellGraph graph(Chance chance) {
-        return new VoronoiGraph(W, H, WorldGen.sites(W, H, DIVER), WorldGen.VoronoiSettings.DEFAULT.relaxations(),
+        return new VoronoiGraph(W, H, Tessellation.Voronoi.sites(W, H, WorldGen.cellSize(DIVER)),
+                Tessellation.Voronoi.DEFAULT.relaxations(),
                 chance);
     }
 
     @Override
     Generator generator() {
-        return new CaveGenerator(WorldGen.VoronoiSettings.DEFAULT.caves());
+        return new CaveGenerator(CaveGenerator.Settings.DEFAULT);
     }
 
     @Override
     Layout layout(long seed) {
-        return WorldGen.voronoi(W, H, DIVER, WorldGen.VoronoiSettings.DEFAULT, new SplittableRandom(seed));
+        return new WorldGen(Tessellation.Voronoi.DEFAULT, generator()).make(Frames.box(W, H, DIVER), DIVER,
+                new SplittableRandom(seed));
     }
 
     @Test
@@ -34,7 +36,8 @@ class WorldGenVoronoiTest extends CaveLevelContract {
         // parallel, other builds) does not fail it (#553); making levels uses no other thread.
         ThreadMXBean threads = ManagementFactory.getThreadMXBean();
         long start = threads.getCurrentThreadCpuTime();
-        Layout big = WorldGen.voronoi(96.0, 72.0, DIVER, WorldGen.VoronoiSettings.DEFAULT, new SplittableRandom(11));
+        Layout big = new WorldGen(Tessellation.Voronoi.DEFAULT, generator()).make(Frames.box(96.0, 72.0, DIVER), DIVER,
+                new SplittableRandom(11));
         assertThat(big.cells()).hasSizeGreaterThan(10_000);
         assertThat((threads.getCurrentThreadCpuTime() - start) / 1e9).as("CPU seconds").isLessThan(30.0);
     }

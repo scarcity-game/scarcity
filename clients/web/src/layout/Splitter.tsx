@@ -35,20 +35,21 @@ function keyGrowth(key: string, orientation: SplitterProps['orientation']): numb
 /** Pointer handlers that turn a drag along the bar's axis into a new size. */
 function useSplitterDrag({ orientation, value, max, onChange }: SplitterProps) {
   const start = useRef<Start | null>(null);
-  function coordinate(e: PointerEvent) {
-    return orientation === 'vertical' ? e.clientX : e.clientY;
+  function coordinate(event: PointerEvent) {
+    return orientation === 'vertical' ? event.clientX : event.clientY;
   }
   function end() {
     start.current = null;
   }
   return {
-    onPointerDown: (e: PointerEvent<HTMLDivElement>) => {
-      start.current = { pointerId: e.pointerId, at: coordinate(e), value };
-      e.currentTarget.setPointerCapture?.(e.pointerId);
+    onPointerDown: (event: PointerEvent<HTMLDivElement>) => {
+      start.current = { pointerId: event.pointerId, at: coordinate(event), value };
+      event.currentTarget.setPointerCapture?.(event.pointerId);
     },
-    onPointerMove: (e: PointerEvent<HTMLDivElement>) => {
-      const s = start.current;
-      if (s?.pointerId === e.pointerId) onChange(clampSize(s.value - (coordinate(e) - s.at), max));
+    onPointerMove: (event: PointerEvent<HTMLDivElement>) => {
+      const origin = start.current;
+      if (origin?.pointerId === event.pointerId)
+        onChange(clampSize(origin.value - (coordinate(event) - origin.at), max));
     },
     onPointerUp: end,
     onPointerCancel: end,
@@ -59,10 +60,10 @@ function useSplitterDrag({ orientation, value, max, onChange }: SplitterProps) {
 export function Splitter(props: SplitterProps) {
   const { orientation, label, value, max, onChange } = props;
   const drag = useSplitterDrag(props);
-  function onKeyDown(e: KeyboardEvent<HTMLDivElement>) {
-    const growth = keyGrowth(e.key, orientation);
+  function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    const growth = keyGrowth(event.key, orientation);
     if (growth === 0) return;
-    e.preventDefault();
+    event.preventDefault();
     onChange(clampSize(value + growth, max));
   }
   return (

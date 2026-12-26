@@ -1,10 +1,12 @@
 package com.pessimisticit.scarcity.world.gen;
 
 import com.pessimisticit.scarcity.world.model.Position;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.BitSet;
 import java.util.Comparator;
+import java.util.Deque;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -102,10 +104,32 @@ final class Chambers {
         return List.copyOf(neighbours.get(chamber));
     }
 
-    /** The mean cell's side: the square root of the mean cell area, the {@code side} a {@link Tessellation} was asked for. */
-    static double meanSide(CellGraph graph) {
-        double area = IntStream.range(0, graph.size()).mapToDouble(cell -> area(graph.polygon(cell))).sum();
-        return Math.sqrt(area / graph.size());
+    /** The chambers of the biggest group joined by doors (the first, on a tie), in order. */
+    List<Integer> biggestGroup() {
+        BitSet seen = new BitSet(size());
+        List<Integer> biggest = List.of();
+        for (int k = 0; k < size(); k++) {
+            if (seen.get(k)) {
+                continue;
+            }
+            List<Integer> group = new ArrayList<>();
+            Deque<Integer> queue = new ArrayDeque<>(List.of(k));
+            seen.set(k);
+            while (!queue.isEmpty()) {
+                int chamber = queue.poll();
+                group.add(chamber);
+                for (int n : neighbours(chamber)) {
+                    if (!seen.get(n)) {
+                        seen.set(n);
+                        queue.add(n);
+                    }
+                }
+            }
+            if (group.size() > biggest.size()) {
+                biggest = group.stream().sorted().toList();
+            }
+        }
+        return biggest;
     }
 
     static double area(List<Position> polygon) {
@@ -189,7 +213,7 @@ final class Chambers {
                     mine.set(c);
                 }
             }
-            cores.add(Connectivity.reachable(graph, mine, seeds.get(k)));
+            cores.add(new OpenCells(graph, mine).reachable(seeds.get(k)));
         }
         return cores;
     }
@@ -248,6 +272,6 @@ final class Chambers {
         BitSet open = (BitSet) doors.clone();
         open.or(cores.get(pair.a()));
         open.or(cores.get(pair.b()));
-        return Connectivity.reachable(graph, open, seeds.get(pair.a())).get(seeds.get(pair.b()));
+        return new OpenCells(graph, open).reachable(seeds.get(pair.a())).get(seeds.get(pair.b()));
     }
 }

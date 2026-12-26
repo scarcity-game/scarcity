@@ -21,7 +21,7 @@ function stain(fields: Record<string, unknown> = {}): Resource {
 const SPLATS = manifest.categories[manifest.stains.category]!.states.splat!.frames;
 
 describe('stainOf: a splat for a stain', () => {
-  it('is one splat of the decal category, about the stain\'s radius, at its stage\'s opacity', () => {
+  it("is one splat of the decal category, about the stain's radius, at its stage's opacity", () => {
     const look = stainOf(stain(), manifest)!;
     expect(SPLATS).toContain(look.frame);
     expect(look.opacity).toBe(manifest.stains.stages.blood!.opacity);
@@ -40,7 +40,12 @@ describe('stainOf: a splat for a stain', () => {
   it('keeps its splat, size and turn as it ages; only the colours and opacity change', () => {
     const fresh = stainOf(stain(), manifest)!;
     const old = stainOf(stain({ prototype: 'bloodstain' }), manifest)!;
-    expect([old.frame, old.turn, old.scaleX, old.scaleY]).toEqual([fresh.frame, fresh.turn, fresh.scaleX, fresh.scaleY]);
+    expect([old.frame, old.turn, old.scaleX, old.scaleY]).toEqual([
+      fresh.frame,
+      fresh.turn,
+      fresh.scaleX,
+      fresh.scaleY,
+    ]);
     expect(old.colours.blood).not.toBe(fresh.colours.blood);
     expect(old.opacity).toBeLessThan(fresh.opacity);
   });
@@ -60,7 +65,9 @@ describe('stainOf: a splat for a stain', () => {
   });
 
   it('varies from stain to stain', () => {
-    const looks = Array.from({ length: 20 }, (_, i) => stainOf(stain({ id: `entity:blood-${i}` }), manifest)!);
+    const looks = Array.from({ length: 20 }, (_, i) =>
+      stainOf(stain({ id: `entity:blood-${i}` }), manifest)!,
+    );
     expect(new Set(looks.map((look) => look.frame)).size).toBeGreaterThan(1);
     expect(new Set(looks.map((look) => look.turn)).size).toBeGreaterThan(10);
     expect(new Set(looks.map((look) => look.colours.blood)).size).toBeGreaterThan(5);
@@ -82,7 +89,12 @@ describe('stainOf: a splat for a stain', () => {
 });
 
 describe('wallTurnAt: the face of a wall a stain is on', () => {
-  const square = [{ x: 0, y: 0 }, { x: 4, y: 0 }, { x: 4, y: 2 }, { x: 0, y: 2 }];
+  const square = [
+    { x: 0, y: 0 },
+    { x: 4, y: 0 },
+    { x: 4, y: 2 },
+    { x: 0, y: 2 },
+  ];
 
   it('is the screen angle of the nearest edge', () => {
     expect(Math.abs(wallTurnAt({ x: 2, y: -0.01 }, square)! % 180)).toBeCloseTo(0);

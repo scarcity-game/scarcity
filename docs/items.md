@@ -135,13 +135,14 @@ creature that drinks it (the action `drink`). Carrying one lets a creature `drin
 whatever its own `actions` say.
 
 - **`draught`** says what it does, before it is drunk: `effect`, the effect it
-  sets off (`action-types.md`), with that effect's params but for whom. It is
-  **derived** from the item's class, never stored.
+  sets off first (`action-types.md`), with the params of all it sets off but for whom.
+  It is **derived** from the item's class, never stored.
 
   ```json
-  "draught": {"effect": "affect", "name": "haste", "seconds": 40.0, "changes": {"speed": 1.5, "attack-speed": 1.5}}
-  "draught": {"effect": "heal", "share": 0.75}
+  "draught": {"effect": "affect", "effectTemplate": {"name": "haste", "changes": {"speed": 2.5}, "span": {"until": 40.0}}}
+  "draught": {"effect": "gain-max-hp", "share": 0.15}
   ```
+- **"(2)" in its name is the level** of what it does (`creatures.md`, "Timed effects").
 - What it does is at once, for good, or lasts (`creatures.md`, "Timed effects").
 - Every potion of a class does the same: none varies, or stacking would lose it.
 

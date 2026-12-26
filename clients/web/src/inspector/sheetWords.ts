@@ -156,6 +156,7 @@ const ACTION_EFFECT_WORDS: Record<string, string> = {
   'raise-skill': 'Spends skill points to raise the skill, for good.',
   noise: 'Makes a noise that others hear.',
   'melee-attack': 'Strikes a blow, which may miss.',
+  cleave: 'Strikes at every enemy in reach. If any is hit, all are.',
   'line-attack': 'Throws something, which may miss.',
 };
 

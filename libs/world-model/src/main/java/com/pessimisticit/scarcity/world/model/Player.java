@@ -50,6 +50,11 @@ public final class Player extends Creature {
         return EntityKind.PLAYER;
     }
 
+    @Override
+    public String side() {
+        return Factions.PLAYER;
+    }
+
     /** A player keeps its area running. */
     @Override
     public boolean occupies() {

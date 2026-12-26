@@ -4,7 +4,6 @@ import com.pessimisticit.scarcity.observability.Spans;
 import com.pessimisticit.scarcity.resourcemodel.ChangeBatch;
 import com.pessimisticit.scarcity.resourcemodel.MicrometerTracing;
 import io.micrometer.tracing.Tracer;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -24,7 +23,7 @@ import tools.jackson.databind.node.ObjectNode;
  * (while pods are added or removed); each keeps its own map from the same batches, so both are right.
  *
  * <p>Locking: each {@link Area} is its own monitor, guarding its sockets, version map and the
- * pending/retired flags. Network calls to world happen outside it (under {@code Area.loadLock},
+ * pending/retired flags. Network calls to world happen outside it (under {@link Area#loadLock},
  * which also makes concurrent first subscribers share one load). Sends under the area monitor
  * only enqueue on the per-session decorator, so a slow client can't stall the area for long.
  * Ordering guarantee: a socket is added, and gets {@code subscribed} + {@code checksum}, in one
@@ -70,52 +69,54 @@ public class AreaRegistry {
         while (true) {
             area = areas.computeIfAbsent(areaId, Area::new);
             synchronized (area) {
-                if (area.retired) {
+                if (area.retired()) {
                     continue;
                 }
-                if (area.clients.contains(client)) {
-                    client.send(subscribed(areaId));
-                    client.send(area.checksum(json));
-                    area.turnFrames(json, client).forEach(client::send);
+                if (area.has(client)) {
+                    welcome(area, client);
                     return;
                 }
-                area.pending++;
+                area.expect();
                 break;
             }
         }
         try {
-            ensureLoaded(area, client.token);
+            ensureLoaded(area, client.token());
         } catch (RuntimeException e) {
             synchronized (area) {
-                area.pending--;
+                area.abandon();
                 retireIfIdle(area);
             }
             throw e;
         }
         synchronized (area) {
-            area.pending--;
-            area.clients.add(client);
-            client.areas.add(areaId);
+            area.join(client);
+            client.joined(areaId);
             if (!client.isOpen()) {
                 // Closed while loading; its cleanup may already have run.
-                area.clients.remove(client);
-                client.areas.remove(areaId);
+                area.leave(client);
+                client.left(areaId);
                 retireIfIdle(area);
                 return;
             }
-            client.send(subscribed(areaId));
-            client.send(area.checksum(json));
-            area.turnFrames(json, client).forEach(client::send);
+            welcome(area, client);
         }
+    }
+
+    /** Caller holds the area's monitor: {@code subscribed}, {@code checksum} and the turn, in one critical section. */
+    private void welcome(Area area, Client client) {
+        client.send(subscribed(area.id()));
+        client.send(area.checksum(json));
+        area.turnFrames(json, client).forEach(client::send);
     }
 
     /** Returns true if {@code client} was subscribed. */
     boolean unsubscribe(Client client, String areaId) {
         Area area = areas.get(areaId);
-        boolean was = client.areas.remove(areaId);
+        boolean was = client.left(areaId);
         if (area != null) {
             synchronized (area) {
-                was |= area.clients.remove(client);
+                was |= area.leave(client);
                 retireIfIdle(area);
             }
         }
@@ -124,37 +125,32 @@ public class AreaRegistry {
 
     /** Drops {@code client} from every area (disconnect). */
     void remove(Client client) {
-        for (String areaId : new ArrayList<>(client.areas)) {
+        for (String areaId : client.areas()) {
             unsubscribe(client, areaId);
         }
     }
 
     /** Caller holds the area's monitor. The last socket gone: drop the version map and stop the area's batches. */
     private void retireIfIdle(Area area) {
-        if (area.clients.isEmpty() && area.pending == 0) {
-            area.retired = true;
-            areas.remove(area.id, area);
+        if (area.retireIfIdle()) {
+            areas.remove(area.id(), area);
             areaListens.release(area);
         }
     }
 
     private void ensureLoaded(Area area, String token) {
-        synchronized (area.loadLock) {
+        synchronized (area.loadLock()) {
             synchronized (area) {
-                if (area.loaded) {
+                if (area.loaded()) {
                     return;
                 }
             }
             // Before the load, so a batch committed while loading is received and merged (keeping the max).
             areaListens.listen(area);
-            WorldClient.Loaded fetched =
-                    spans.in("subscriptions.load-area", Map.of("area", area.id), () -> worldClient.fetch(area.id, token));
+            WorldClient.Loaded fetched = spans.in("subscriptions.load-area", Map.of("area", area.id()),
+                    () -> worldClient.fetch(area.id(), token));
             synchronized (area) {
-                // Batches that arrived while loading are already in the map: keep the max.
-                fetched.versions().forEach((id, version) -> area.versions.merge(id, version, Math::max));
-                area.setActiveEntity(fetched.activeEntity(), fetched.areaVersion());
-                area.mergeLogSeq(fetched.logSeq());
-                area.loaded = true;
+                area.load(fetched);
             }
         }
     }
@@ -184,18 +180,17 @@ public class AreaRegistry {
         List<Client> targets;
         boolean stale;
         synchronized (area) {
-            if (area.retired) {
+            if (area.retired()) {
                 return;
             }
-            stale = batch.reloading() || area.missed(batch) | area.merge(batch);
-            area.mergeLogSeq(batch.logSeq());
-            targets = new ArrayList<>(area.clients);
+            stale = area.apply(batch);
+            targets = area.clients();
         }
         if (targets.isEmpty()) {
             return;
         }
         if (stale) {
-            reread(area, targets.getFirst().token);
+            reread(area, targets.getFirst().token());
         }
         ObjectNode frame = json.createObjectNode();
         if (batch.reloading()) {
@@ -226,15 +221,12 @@ public class AreaRegistry {
      */
     private void reread(Area area, String token) {
         try {
-            WorldClient.Loaded fetched = worldClient.fetch(area.id, token);
+            WorldClient.Loaded fetched = worldClient.fetch(area.id(), token);
             synchronized (area) {
-                area.versions.clear();
-                area.versions.putAll(fetched.versions());
-                area.setActiveEntity(fetched.activeEntity(), fetched.areaVersion());
-                area.mergeLogSeq(fetched.logSeq());
+                area.reload(fetched);
             }
         } catch (RuntimeException e) {
-            LOG.warn("could not read {} again after a reload or a stub: {}", area.id, e.toString());
+            LOG.warn("could not read {} again after a reload or a stub: {}", area.id(), e.toString());
         }
     }
 
@@ -255,10 +247,10 @@ public class AreaRegistry {
             List<Client> targets;
             TextMessage message;
             synchronized (area) {
-                if (area.retired || area.clients.isEmpty() || !area.loaded) {
+                if (!area.checksumDue()) {
                     continue;
                 }
-                targets = new ArrayList<>(area.clients);
+                targets = area.clients();
                 message = area.checksum(json);
             }
             for (Client t : targets) {

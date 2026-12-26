@@ -34,11 +34,15 @@ function show(entries: LogEntry[], extra: Partial<Parameters<typeof LogPanel>[0]
   return renderGameLog(<LogPanel entries={entries} resources={new Map()} {...extra} />);
 }
 
-const seqs = () =>
-  Array.from(document.querySelectorAll('.log-entry')).map((li) => li.getAttribute('data-seq'));
+function seqs() {
+  return Array.from(document.querySelectorAll('.log-entry')).map((li) =>
+    li.getAttribute('data-seq'),
+  );
+}
 
-const minLevel = (label: string) =>
-  screen.getByRole('combobox', { name: `Minimum level, ${label}` });
+function minLevel(label: string) {
+  return screen.getByRole('combobox', { name: `Minimum level, ${label}` });
+}
 
 describe('Messages panel', () => {
   it('is named Messages, has a tab per category and the narrative, and opens on Narrative', () => {

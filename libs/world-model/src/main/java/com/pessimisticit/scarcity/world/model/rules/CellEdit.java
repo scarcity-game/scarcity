@@ -9,14 +9,28 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.function.Function;
 
 /**
  * What {@code fill} and {@code dig} share: change one cell's kind through a {@link CellMesh} of the
  * view's cells, write every cell the mesh changed, and keep the walls in step: a cell that became a
  * {@code wall} gets a wall entity in the level's material, one that stopped being a wall loses its.
  */
-final class CellEdit {
+enum CellEdit {
+
+    /** A floor cell becomes solid. */
+    FILL(Cell.Kind.FLOOR) {
+        @Override
+        MeshChange change(CellMesh cellMesh, String cellId) {
+            return cellMesh.close(cellId);
+        }
+    },
+    /** A wall becomes floor. */
+    DIG(Cell.Kind.WALL) {
+        @Override
+        MeshChange change(CellMesh cellMesh, String cellId) {
+            return cellMesh.open(cellId);
+        }
+    };
 
     /** The result both effects log. */
     record Result(String cell, String kindBefore, String kindAfter, List<String> changed, List<String> wallsCreated,
@@ -26,11 +40,17 @@ final class CellEdit {
     /** The material of walls made when the level has none to copy. */
     static final String DEFAULT_MATERIAL = "granite";
 
-    private CellEdit() {
+    /** The kind a cell must be of to be edited. */
+    private final Cell.Kind from;
+
+    CellEdit(Cell.Kind from) {
+        this.from = from;
     }
 
-    /** Applies {@code change} to {@code cellId}, which must be of kind {@code from}; if not, the result says it was skipped. */
-    static void run(EffectContext ctx, String cellId, Cell.Kind from, Function<CellMesh, Function<String, MeshChange>> change) {
+    abstract MeshChange change(CellMesh cellMesh, String cellId);
+
+    /** Applies the edit to {@code cellId}; if it is not of the kind the edit changes, the result says it was skipped. */
+    void run(EffectContext ctx, String cellId) {
         Cell cell = ctx.cells().get(cellId);
         if (cell == null) {
             ctx.result(new Skipped("no such cell"));
@@ -41,7 +61,7 @@ final class CellEdit {
             return;
         }
         Map<String, Cell> before = Map.copyOf(ctx.cells());
-        MeshChange meshChange = change.apply(CellMesh.of(before.values())).apply(cellId);
+        MeshChange meshChange = change(CellMesh.of(before.values()), cellId);
         List<String> created = new ArrayList<>();
         List<String> destroyed = new ArrayList<>();
         Material material = levelMaterial(ctx);

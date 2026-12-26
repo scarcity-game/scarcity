@@ -13,12 +13,10 @@ import tools.jackson.databind.node.ObjectNode;
  * {@code resourceKind} (the {@code type} column). It still holds
  * {@code entityKind} and {@code prototype}, which pick the Java class.
  */
-public final class StoredState {
+public record StoredState(Resource resource) {
 
-    private StoredState() {
-    }
-
-    public static String of(Resource resource) {
+    /** The column's value for {@code resource}. */
+    public String json() {
         ObjectNode node = (ObjectNode) WorldJson.toTree(resource);
         node.remove(List.of("resourceKind", "id", "version", "children", "childCounts"));
         return node.toString();

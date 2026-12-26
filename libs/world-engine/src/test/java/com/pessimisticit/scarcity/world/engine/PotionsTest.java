@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.within;
 
+import com.pessimisticit.scarcity.codex.effect.Effects;
 import com.pessimisticit.scarcity.combat.Combat;
 import com.pessimisticit.scarcity.combat.CreatureSheet;
 import com.pessimisticit.scarcity.combat.Strike;
@@ -11,6 +12,7 @@ import com.pessimisticit.scarcity.world.model.ActionSpec;
 import com.pessimisticit.scarcity.world.model.Capacity;
 import com.pessimisticit.scarcity.world.model.Controller;
 import com.pessimisticit.scarcity.world.model.Creature;
+import com.pessimisticit.scarcity.world.model.EffectTemplate;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Equipment;
 import com.pessimisticit.scarcity.world.model.Item;
@@ -18,6 +20,7 @@ import com.pessimisticit.scarcity.world.model.ItemPrototypes;
 import com.pessimisticit.scarcity.world.model.Player;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Prototypes;
+import com.pessimisticit.scarcity.world.model.Span;
 import com.pessimisticit.scarcity.world.model.Stairs;
 import com.pessimisticit.scarcity.world.model.TimedEffect;
 import com.pessimisticit.scarcity.world.model.WorldJson;
@@ -29,6 +32,7 @@ import com.pessimisticit.scarcity.world.model.rules.DrinkAction;
 import java.util.List;
 import java.util.Map;
 import java.util.SplittableRandom;
+import java.util.function.Function;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -90,11 +94,30 @@ class PotionsTest {
     }
 
     @Test
-    void healingGivesBackThreeQuartersOfMaxHpAtOnceAndNeverMore() {
-        Creature hurt = hero().struck(1.0, START);
-        double maxHp = hurt.maxHp();
-        assertThat(drunk(hurt, "potion-of-healing").hp()).isBetween(1.0 + 0.75 * maxHp, 1.01 + 0.75 * maxHp);
-        assertThat(drunk(hero().struck(0.5 * maxHp, START), "potion-of-healing").hp()).isEqualTo(maxHp);
+    void healingGivesBackItsHpAtOnceNeverMoreThanAllAndThenALittleEachSecond() {
+        Creature hurt = hero().withRegenerationWhenStruck(0.0).struck(1.0, START);
+        double share = 0.2 * 80.0;
+        Creature big = ((Creature) hurt.withMaxHp(80.0)).struck(1.0, START);
+        assertThat(big.maxHp()).isEqualTo(80.0);
+        assertThat(healed(big)).as("20% of 80 is more than 10 hp").isCloseTo(1.0 + share, within(1e-9));
+        assertThat(healed((Creature) hurt.withMaxHp(30.0))).as("10 hp is more than 20% of 30").isCloseTo(11.0, within(1e-9));
+        Creature small = drunk(hero().struck(5.0, START), "potion-of-healing");
+        assertThat(small.hp()).isEqualTo(small.maxHp());
+
+        Store store = store(big, "potion-of-healing", 1);
+        act(store, DrinkAction.specFor(POTION));
+        act(store, Room.waitFor(39.0));
+        double own = big.hpPerSecond() * big.healing().seconds(START + 40);
+        assertThat(hero(store).hp()).as("0.5 hp/s for 30 s beside its own").isCloseTo(1.0 + share + 15.0 + own, within(1e-9));
+        assertThat(WorldJson.toJson(hero(store))).as("the end of the wait tidied it up").doesNotContain("timedEffects");
+    }
+
+    /** Its hp the moment it has drunk a potion of healing. */
+    private static double healed(Creature hurt) {
+        Store store = store(hurt, "potion-of-healing", 1);
+        return act(store, DrinkAction.specFor(POTION)).log().stream().filter(EffectEntry.class::isInstance)
+                .map(EffectEntry.class::cast).filter(entry -> "heal".equals(entry.loggedEffect().type()))
+                .mapToDouble(entry -> entry.result().path("hpAfter").asDouble()).findFirst().orElseThrow();
     }
 
     @Test
@@ -123,54 +146,61 @@ class PotionsTest {
 
     @ParameterizedTest
     @MethodSource("lasting")
-    void aLastingPotionWorksAndEndsWithNothingRemovingIt(String potion) {
-        Store store = store(hero(), potion, 1);
-        CreatureSheet before = sheet(store);
-        act(store, DrinkAction.specFor(POTION));
-        TimedEffect effect = hero(store).timedEffects(START + 1).getFirst();
-        effect.changes().keySet().forEach(capacity -> assertThat(hero(store).changed(capacity, 2.0, START + 1))
-                .as("%s of %s", capacity, potion).isNotEqualTo(2.0));
-        assertThat(sheet(store).toString()).contains("timed-effect");
-
+    void aLastingPotionEndsByItsTimeWithNothingRemovingIt(String potion) {
+        CreatureSheet before = sheet(store(hero(), potion, 1));
+        Entity stored = drunk(hero(), potion);
+        TimedEffect effect = hero(Room.walled(START).put(HERO, stored)).timedEffects(START + 1).getFirst();
         // The key is still there when the area's time has passed it: nothing took it away.
-        Entity stored = hero(store);
-        Store later = Room.walled(effect.until()).put(HERO, stored);
+        double end = effect.span().until() == null ? effect.span().least() : effect.span().until();
+        Store later = Room.walled(end).put(HERO, stored);
         assertThat(WorldJson.toJson(stored)).contains("timedEffects");
         CreatureSheet after = sheet(later);
         assertThat(after.defence()).isEqualTo(before.defence());
+        assertThat(after.stats()).isEqualTo(before.stats());
         assertThat(after.actions()).isEqualTo(before.actions());
         assertThat(after.senses()).isEqualTo(before.senses());
-        assertThat(after.health().fullHpPerSecond()).isEqualTo(before.health().fullHpPerSecond());
+        assertThat(after.health()).isEqualTo(before.health());
     }
 
     @Test
     void aStepSlowsDownWhereHasteEndsAndMeetsTheWallWhenItShould() {
-        // Haste until 11: from x 1 at 1.5 m/s for a second to 2.5, then at 1 m/s.
-        Entity hasty = hero().withTimedEffect(new TimedEffect("haste", START + 1, Map.of(Capacity.SPEED, 1.5)));
+        // Haste until 11: from x 1 at 2.5 m/s for a second to 3.5, then at 1 m/s.
+        Entity hasty = hasty(START + 1);
         Store clear = Room.walled(START).put(HERO, hasty);
         act(clear, Room.stepTo(5.0, 4.0));
-        assertThat(clear.area().time()).isCloseTo(START + 1 + 2.5, within(1e-9));
+        assertThat(clear.area().time()).isCloseTo(START + 1 + 1.5, within(1e-9));
         assertThat(clear.state(HERO).position()).isEqualTo(new Position(5.0, 4.0));
 
         double radius = hasty.radius();
         Store wall = Room.walled(START).put(HERO, hasty.withPosition(new Position(6.0, 4.0)));
         act(wall, Room.stepTo(10.5, 4.0));
         assertThat(wall.state(HERO).position().x()).isCloseTo(10.0 - radius, within(1e-6));
-        assertThat(wall.area().time()).as("1.5 m in the first second, the rest at 1 m/s")
-                .isCloseTo(START + 1 + (10.0 - radius - 7.5), within(1e-6));
+        assertThat(wall.area().time()).as("2.5 m in the first second, the rest at 1 m/s")
+                .isCloseTo(START + 1 + (10.0 - radius - 8.5), within(1e-6));
     }
 
     @Test
-    void aBlowBegunInHasteIsQuickerAndTheNextOneAfterItIsNot() {
+    void hasteTakesTwoFifthsOfTheTimeOfAllButWaitingAndIsFixedWhenAnActionBegins() {
         Entity dummy = Prototypes.get("goblin").withPosition(new Position(1.6, 4.0)).withDamageable(false).withController(null);
         double usual = strikes(hero(), dummy);
-        Entity hasty = hero().withTimedEffect(new TimedEffect("haste", START + 0.01, Map.of(Capacity.ATTACK_SPEED, 1.5)));
-        Store store = Room.walled(START).put(HERO, hasty).put(DUMMY, dummy);
+        Store store = Room.walled(START).put(HERO, hasty(START + 0.01)).put(DUMMY, dummy);
         act(store, Strike.specFor(DUMMY));
-        assertThat(store.area().time() - START).as("fixed when it began").isCloseTo(usual / 1.5, within(1e-9));
+        assertThat(store.area().time() - START).as("fixed when it began").isCloseTo(0.4 * usual, within(1e-9));
         double from = store.area().time();
         act(store, Strike.specFor(DUMMY));
         assertThat(store.area().time() - from).isCloseTo(usual, within(1e-9));
+
+        Store quick = store(hasty(START + 9), "potion-of-stealth", 1);
+        act(quick, DrinkAction.specFor(POTION));
+        assertThat(quick.area().time()).as("drinking").isCloseTo(START + 0.4, within(1e-9));
+        act(quick, new ActionSpec("yell", Room.object("{}")));
+        assertThat(quick.area().time()).as("yelling").isCloseTo(START + 0.44, within(1e-9));
+        act(quick, Room.waitFor(2.0));
+        assertThat(quick.area().time()).as("waiting").isCloseTo(START + 2.44, within(1e-9));
+    }
+
+    private static Creature hasty(double until) {
+        return hero().withEffect(new TimedEffect("haste", null, Map.of(Capacity.SPEED, 2.5), null, Span.of(until)), START);
     }
 
     private static double strikes(Entity hero, Entity dummy) {
@@ -180,43 +210,8 @@ class PotionsTest {
     }
 
     @Test
-    void regenerationThatEndsDuringAWaitIsCountedUpToItsEnd() {
-        Creature hurt = hero().struck(1.0, START);
-        Creature helped = hurt.withTimedEffect(new TimedEffect("regeneration", START + 10, Map.of(Capacity.REGENERATION, 4.0)));
-        Store store = Room.walled(START).put(HERO, helped);
-        act(store, Room.waitFor(30.0));
-        double rate = hurt.hpPerSecond();
-        assertThat(hero(store).hp()).isCloseTo(1.0 + rate * (hurt.healing().seconds(START + 30)
-                + 3 * hurt.healing().seconds(START + 10)), within(1e-9));
-        assertThat(WorldJson.toJson(hero(store))).as("the end of the wait tidied it up").doesNotContain("timedEffects");
-    }
-
-    @Test
-    void theSameAgainLastsLongerAndIsNoStronger() {
-        Store store = store(hero(), "potion-of-haste", 2);
-        act(store, DrinkAction.specFor(POTION));
-        double until = hero(store).timedEffects(START).getFirst().until();
-        act(store, DrinkAction.specFor(POTION));
-        List<TimedEffect> effects = hero(store).timedEffects(START);
-        assertThat(effects).hasSize(1);
-        assertThat(effects.getFirst().until()).isEqualTo(until + 40.0);
-        assertThat(hero(store).changed(Capacity.SPEED, 1.0, START + 5)).isEqualTo(1.5);
-    }
-
-    @Test
-    void differentEffectsOnOneNumberBothWork() {
-        Store store = store(hero(), "potion-of-haste", 1);
-        String rage = "item:00000000-0000-4000-8000-000000000022";
-        store.putItem(HERO, rage, ItemPrototypes.get("potion-of-berserk-rage"));
-        act(store, DrinkAction.specFor(POTION));
-        act(store, DrinkAction.specFor(rage));
-        assertThat(hero(store).changed(Capacity.SPEED, 1.0, START + 5)).isCloseTo(1.5 * 1.4, within(1e-12));
-        assertThat(hero(store).changed(Capacity.SPEED, 1.0, START + 30)).as("the rage is over").isEqualTo(1.5);
-    }
-
-    @Test
     void drinkingTakesOneOfAStackTheLastIsGoneAndWithoutOneThereIsNoDrinking() {
-        Store store = store(hero(), "potion-of-might", 2);
+        Store store = store(hero(), "potion-of-cleaving", 2);
         AdvanceResult first = act(store, DrinkAction.specFor(POTION));
         assertThat(store.items().get(POTION).count()).isEqualTo(1.0);
         assertThat(store.area().time()).isEqualTo(START + DrinkAction.DURATION);
@@ -231,8 +226,8 @@ class PotionsTest {
     @Test
     void onlyAPotionItCarriesCanBeDrunk() {
         String other = "item:00000000-0000-4000-8000-000000000022";
-        Store store = store(hero(), "potion-of-might", 1).put(DUMMY, Prototypes.get("goblin").withPosition(new Position(5.0, 4.0)))
-                .putItem(DUMMY, other, ItemPrototypes.get("potion-of-might"));
+        Store store = store(hero(), "potion-of-cleaving", 1).put(DUMMY, Prototypes.get("goblin").withPosition(new Position(5.0, 4.0)))
+                .putItem(DUMMY, other, ItemPrototypes.get("potion-of-cleaving"));
         assertThatThrownBy(() -> act(store, DrinkAction.specFor(other))).isInstanceOf(IntentRejected.class)
                 .hasMessageContaining("not carried");
         String dagger = "item:00000000-0000-4000-8000-000000000023";
@@ -244,28 +239,47 @@ class PotionsTest {
     @Test
     void aStoredPotionReadsBackWithoutKeepingWhatItDoes() {
         Item potion = potions("potion-of-haste", 3);
-        assertThat(WorldJson.toJson(potion)).contains("\"draught\"", "\"effect\":\"affect\"", "\"attack-speed\":1.5");
+        assertThat(WorldJson.toJson(potion)).contains("\"draught\"", "\"effect\":\"affect\"", "\"speed\":2.5");
         assertThat(WorldJson.fromJson(WorldJson.toJson(potion), Item.class)).isEqualTo(potion);
-        Creature affected = hero().withTimedEffect(new TimedEffect("haste", 12.5, Map.of(Capacity.SPEED, 1.5)));
-        assertThat(WorldJson.fromJson(WorldJson.toJson(affected), Entity.class)).isEqualTo(affected);
+        for (String kind : lasting().toList()) {
+            Creature affected = drunk(hero(), kind);
+            assertThat(WorldJson.fromJson(WorldJson.toJson(affected), Entity.class)).as(kind).isEqualTo(affected);
+        }
     }
 
     @Test
-    void byTheStairsAnEffectKeepsItsTimeLeftWhateverTheClockThere() {
-        Creature hurt = hero().struck(1.0, START).withTimedEffect(
-                new TimedEffect("regeneration", START + 21, Map.of(Capacity.REGENERATION, 4.0)));
+    void byTheStairsEffectsKeepTheTimeAndTheUsesTheyHaveLeftWhateverTheClockThere() {
+        Creature hurt = hero().struck(1.0, START);
+        for (EffectTemplate effect : List.of(Effects.AFTER_HEALING, Effects.DODGING.at(7), Effects.STONE_SHELL.at(5),
+                Effects.BERSERK_RAGE, Effects.REGENERATION.at(1))) {
+            hurt = hurt.withEffect(effect.on(hurt.maxHp(), START), START);
+        }
         Store above = Room.walled(START).put(HERO, hurt.withPosition(new Position(4.0, 4.0)))
                 .put(STAIRS, Stairs.down("stairs").withPosition(new Position(4.0, 4.0)));
         Departure left = act(above, new ActionSpec("traverse", Room.object("{\"stairs\":\"" + STAIRS + "\"}")))
                 .departures().getFirst();
-        assertThat(left.time()).isEqualTo(START + 1);
+        double took = left.time() - START;
+        assertThat(took).as("quicker in a rage").isCloseTo(0.4, within(1e-9));
 
         double arrival = 503.0;
-        Entity placeholder = Arrive.placeholder(left.arriving(arrival), left.items(), new Position(5.0, 4.0), 3.0);
+        Entity placeholder = new Arrive.Params(3.0).placeholder(left.arriving(arrival), left.items(), new Position(5.0, 4.0));
         Store below = Room.walled(500.0).put("entity:00000000-0000-4000-8000-0000000000b1", placeholder);
         below.warmUp(arrival, new ScriptedRandom());
-        assertThat(hero(below).timedEffects(arrival).getFirst().until()).isEqualTo(arrival + 20);
-        assertThat(hero(below).asOf(arrival + 30).hp()).as("the crossing itself heals nothing")
-                .isCloseTo(((Creature) left.entity()).asOf(left.time() + 30).hp(), within(1e-9));
+        Creature there = hero(below);
+        Creature here = (Creature) left.entity();
+        assertThat(there.timedEffects(arrival)).extracting(effect -> effect.uses() == null ? 0.0 : effect.uses().left())
+                .containsExactlyElementsOf(here.timedEffects(left.time()).stream()
+                        .map(effect -> effect.uses() == null ? 0.0 : effect.uses().left()).toList());
+        for (TimedEffect effect : there.timedEffects(arrival)) {
+            TimedEffect before = here.timedEffects(left.time()).stream().filter(each -> each.name().equals(effect.name())).findFirst().orElseThrow();
+            for (Function<Span, Double> time : List.<Function<Span, Double>>of(Span::until, Span::least, Span::most)) {
+                if (time.apply(before.span()) != null) {
+                    assertThat(time.apply(effect.span()) - arrival).as(effect.name())
+                            .isCloseTo(time.apply(before.span()) - left.time(), within(1e-9));
+                }
+            }
+        }
+        assertThat(there.asOf(arrival + 5).hp()).as("the crossing itself heals nothing")
+                .isCloseTo(here.asOf(left.time() + 5).hp(), within(1e-9));
     }
 }

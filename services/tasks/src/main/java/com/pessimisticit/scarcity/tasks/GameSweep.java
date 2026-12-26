@@ -1,7 +1,5 @@
 package com.pessimisticit.scarcity.tasks;
 
-import com.pessimisticit.scarcity.resourcemodel.ResourceStore;
-import com.pessimisticit.scarcity.world.db.GameActivity;
 import com.pessimisticit.scarcity.world.db.TurnOutbox;
 import com.pessimisticit.scarcity.world.model.Game;
 import java.time.Clock;
@@ -28,17 +26,15 @@ class GameSweep implements Task {
 
     private static final Logger LOG = LoggerFactory.getLogger(GameSweep.class);
 
-    private final ResourceStore resourceStore;
-    private final GameActivity gameActivity;
+    private final GameRecords gameRecords;
     private final TurnOutbox turnOutbox;
     private final GameSweepProperties gameSweepProperties;
     private final TransactionTemplate tx;
     private final Clock clock;
 
-    GameSweep(ResourceStore resourceStore, GameActivity gameActivity, TurnOutbox turnOutbox,
+    GameSweep(GameRecords gameRecords, TurnOutbox turnOutbox,
             GameSweepProperties gameSweepProperties, TransactionTemplate tx, Clock clock) {
-        this.resourceStore = resourceStore;
-        this.gameActivity = gameActivity;
+        this.gameRecords = gameRecords;
         this.turnOutbox = turnOutbox;
         this.gameSweepProperties = gameSweepProperties;
         this.tx = tx;
@@ -55,7 +51,7 @@ class GameSweep implements Task {
     public Outcome run() {
         int changed = 0;
         int failed = 0;
-        for (String gameId : gameActivity.playable()) {
+        for (String gameId : gameRecords.playable()) {
             try {
                 changed += sweep(gameId) ? 1 : 0;
             } catch (RuntimeException e) {
@@ -68,8 +64,8 @@ class GameSweep implements Task {
 
     private boolean sweep(String gameId) {
         Instant now = clock.instant();
-        Optional<Instant> quiet = gameActivity.lastActive(gameId);
-        Optional<Game> game = game(gameId);
+        Optional<Instant> quiet = gameRecords.lastActive(gameId);
+        Optional<Game> game = gameRecords.game(gameId);
         if (quiet.isEmpty() || game.isEmpty() || game.get().swept(quiet.get(), now, idleAfter(), closeAfter())
                 == game.get()) {
             return false;
@@ -80,8 +76,8 @@ class GameSweep implements Task {
 
     /** Under the game's lock: its activity and status read again, and the change written if there still is one. */
     private boolean write(String gameId, Instant now) {
-        Optional<Instant> lastActive = gameActivity.lock(gameId);
-        Optional<Game> game = game(gameId);
+        Optional<Instant> lastActive = gameRecords.lock(gameId);
+        Optional<Game> game = gameRecords.game(gameId);
         if (lastActive.isEmpty() || game.isEmpty()) {
             return false;
         }
@@ -89,7 +85,7 @@ class GameSweep implements Task {
         if (next == game.get()) {
             return false;
         }
-        resourceStore.update(next);
+        gameRecords.update(next);
         int cleared = next.playable() ? 0 : turnOutbox.clearGame(gameId);
         LOG.info("{}: {} -> {}, last active {}; {} turns cleared", gameId, name(game.get()), name(next),
                 lastActive.get(), cleared);
@@ -98,10 +94,6 @@ class GameSweep implements Task {
 
     private static String name(Game game) {
         return game.status().name().toLowerCase(Locale.ROOT);
-    }
-
-    private Optional<Game> game(String gameId) {
-        return resourceStore.get(gameId).filter(Game.class::isInstance).map(Game.class::cast);
     }
 
     private Duration idleAfter() {

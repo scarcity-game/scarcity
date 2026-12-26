@@ -6,7 +6,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.pessimisticit.scarcity.world.model.ActionSpec;
 import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.Entity;
-import com.pessimisticit.scarcity.world.model.Ids;
 import com.pessimisticit.scarcity.world.model.Materials;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.ResourceKind;
@@ -31,14 +30,14 @@ class CellEditTest {
             pieces.add(new CellMesh.Piece(List.of(new Position(col, 0), new Position(col + 1.0, 0),
                     new Position(col + 1.0, 1), new Position(col, 1)), col == 0));
         }
-        return CellMesh.generate(pieces, () -> Ids.newId(ResourceKind.CELL, rng)).cells();
+        return CellMesh.generate(pieces, () -> ResourceKind.CELL.newId(rng)).cells();
     }
 
     private Store store() {
         Entity digger = Room.orbiter().withActions(List.of("step", "wait", "dig", "fill"));
         Store store = new Store(Room.area(10.0)).putCells(strip).put(ORBITER, digger);
         strip.stream().filter(cell -> cell.kind() == Cell.Kind.WALL).forEach(cell ->
-                store.put(Ids.newId(ResourceKind.ENTITY, rng), Materials.get("granite").wall(cell)));
+                store.put(ResourceKind.ENTITY.newId(rng), Materials.get("granite").wall(cell)));
         return store;
     }
 

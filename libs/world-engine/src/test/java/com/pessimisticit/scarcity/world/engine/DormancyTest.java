@@ -160,7 +160,7 @@ class DormancyTest {
 
     @Test
     void aWarmUpInWhichEveryoneSleepsEndsAtTheArrival() {
-        Entity placeholder = Arrive.placeholder(Room.orbiter().withId(ORBITER), List.of(), new Position(5.0, 4.0), 100.0);
+        Entity placeholder = new Arrive.Params(100.0).placeholder(Room.orbiter().withId(ORBITER), List.of(), new Position(5.0, 4.0));
         Store store = new Store(Room.area(0.0)).put(PLACEHOLDER, placeholder).put(RAT, rat());
         Asked asked = new Asked(_ -> Sleep.specFor());
 
@@ -177,7 +177,7 @@ class DormancyTest {
                 .put(STAIRS, Stairs.down("stairs").withTo(PLACEHOLDER, "area:00000000-0000-4000-8000-0000000000a2")
                         .withPosition(new Position(8.5, 4.0)))
                 .put(RAT, rat().withFoe(ORBITER).withPosition(new Position(5.5, 4.0)));
-        AdvanceResult result = store.advance(Room.intent(Traverse.specFor(new Traverse.Params(STAIRS))),
+        AdvanceResult result = store.advance(Room.intent(new Traverse.Params(STAIRS).spec()),
                 new ScriptedRandom(), new Asked(_ -> Sleep.specFor()));
 
         assertThat(result.departures()).hasSize(1);

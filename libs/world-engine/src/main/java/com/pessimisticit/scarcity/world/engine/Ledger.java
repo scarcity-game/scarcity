@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Function;
 
 /** The entries of one advance, in seq order with no gaps, and the root of every seq it knows. */
 final class Ledger {
@@ -43,7 +42,7 @@ final class Ledger {
         return roots.getOrDefault(seq, seq);
     }
 
-    List<LogEntry> finish(Function<String, Long> version) {
-        return entries.stream().map(logEntry -> logEntry.withVersions(version)).toList();
+    List<LogEntry> finish(WrittenVersions writtenVersions) {
+        return entries.stream().map(logEntry -> logEntry.withVersions(writtenVersions)).toList();
     }
 }

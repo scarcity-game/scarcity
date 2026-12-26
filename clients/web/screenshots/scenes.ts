@@ -2,6 +2,7 @@
 // brings the page into the state to photograph (the area view is already open).
 import type { Page, Locator } from '@playwright/test';
 import { socketControl, stuckTurn } from './mock.ts';
+import { drunkFrame, drunkLog } from './potions.ts';
 import { busySheet } from './sheets.ts';
 import {
   ARENA_OTHER,
@@ -9,11 +10,9 @@ import {
   BEDROCK_WALL,
   DESCENT,
   DESCENT_DAGGER,
-  DESCENT_EFFECTS,
   DESCENT_GIANT,
   DESCENT_GOBLIN,
   DESCENT_PLAYER,
-  descentLog,
   DIVE_STAIRS,
   FLOOR_CELL,
   FOG,
@@ -66,10 +65,17 @@ async function turnIsStuck(page: Page, entity?: string): Promise<void> {
 /** The same of a creature out of sight: the mouse went, so the area names nobody whose turn it is. */
 async function unseenTurnIsStuck(page: Page): Promise<void> {
   const changes = [
-    { id: ARENA_OTHER, resourceKind: 'area', version: 4, unset: ['activeEntity'], childrenRemoved: [ARENA_MOUSE] },
+    {
+      id: ARENA_OTHER,
+      resourceKind: 'area',
+      version: 4,
+      unset: ['activeEntity'],
+      childrenRemoved: [ARENA_MOUSE],
+    },
     { id: ARENA_MOUSE, resourceKind: 'entity', deleted: true },
   ];
-  for (const socket of socketControl.sockets) socket.send(JSON.stringify({ type: 'changes', area: ARENA_OTHER, changes }));
+  for (const socket of socketControl.sockets)
+    socket.send(JSON.stringify({ type: 'changes', area: ARENA_OTHER, changes }));
   await turnIsStuck(page);
 }
 async function waitRefused(page: Page): Promise<void> {
@@ -102,9 +108,19 @@ async function navigateWalking(page: Page): Promise<void> {
     posts += 1;
     if (posts > 1) return; // never answered: the scene stays as it is
     const { actionSpec } = route.request().postDataJSON() as PostedStep;
-    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ area: QUIET, time: 121, logSeq: 0, version: 6 }) });
-    const moved = { id: FOG_PLAYER, resourceKind: 'entity', version: 6, set: { position: actionSpec.params.to } };
-    for (const socket of socketControl.sockets) socket.send(JSON.stringify({ type: 'changes', area: QUIET, changes: [moved] }));
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ area: QUIET, time: 121, logSeq: 0, version: 6 }),
+    });
+    const moved = {
+      id: FOG_PLAYER,
+      resourceKind: 'entity',
+      version: 6,
+      set: { position: actionSpec.params.to },
+    };
+    for (const socket of socketControl.sockets)
+      socket.send(JSON.stringify({ type: 'changes', area: QUIET, changes: [moved] }));
   });
   await navigateCorner(page);
   await page.mouse.down();
@@ -313,27 +329,119 @@ async function rememberedHover(page: Page): Promise<void> {
   await page.getByRole('tooltip').waitFor();
 }
 
+const HEAR = { listener: FOG_PLAYER, seen: false };
+const NOISE_ENTRIES = [
+  {
+    time: 100.2,
+    type: 'noise',
+    level: 7,
+    loggedEffect: {
+      type: 'hear',
+      params: { ...HEAR, kind: 'yell', loudness: 3.4182739, direction: 'west' },
+    },
+  },
+  {
+    time: 100.2,
+    type: 'skill',
+    level: 8,
+    loggedEffect: { type: 'discover-skill', params: { entity: FOG_PLAYER, skill: 'listening' } },
+  },
+  {
+    time: 101.7,
+    type: 'noise',
+    level: 7,
+    loggedEffect: {
+      type: 'hear',
+      params: { ...HEAR, kind: 'fight', loudness: 1.2094417, direction: 'north-west' },
+    },
+  },
+  {
+    time: 102.9,
+    type: 'noise',
+    level: 7,
+    loggedEffect: {
+      type: 'hear',
+      params: { ...HEAR, kind: 'fight', loudness: 2.4188834, direction: 'north-west' },
+    },
+  },
+  {
+    time: 104.1,
+    type: 'noise',
+    level: 2,
+    loggedEffect: {
+      type: 'noise',
+      params: { by: FOG_PLAYER, kind: 'yell', loudness: 495, from: { x: 12.826, y: 11.941 } },
+    },
+  },
+].map((part, i) => ({
+  seq: i + 1,
+  area: FOG,
+  kind: 'effect',
+  cause: null,
+  root: 1,
+  resource: null,
+  draws: [],
+  changes: [],
+  category: 'game',
+  ...part,
+}));
+const SLEEPING = {
+  type: 'sleep',
+  params: {},
+  start: 88,
+  end: 1e12 + 88,
+  timing: 'none',
+  seq: 0,
+};
+const NOISE_CHANGES = [
+  { id: FOG_KOBOLD, resourceKind: 'entity', version: 2, set: { actionInProgress: SLEEPING } },
+  { id: FOG_JACKAL, resourceKind: 'entity', version: 3, set: { actionInProgress: SLEEPING } },
+  {
+    id: FOG_PLAYER,
+    resourceKind: 'entity',
+    version: 6,
+    set: {
+      actions: [
+        'step',
+        'wait',
+        'strike',
+        'pick-up',
+        'drop',
+        'equip',
+        'unequip',
+        'train',
+        'traverse',
+        'yell',
+      ],
+      skills: { swords: 1.04, listening: 0 },
+    },
+  },
+];
+
 // Noises out of sight, and who sleeps: the kobold in sight does; the jackal did when it was last seen.
 async function noises(page: Page): Promise<void> {
-  const hear = { listener: FOG_PLAYER, seen: false };
-  const entries = [
-    { time: 100.2, type: 'noise', level: 7, loggedEffect: { type: 'hear', params: { ...hear, kind: 'yell', loudness: 3.4182739, direction: 'west' } } },
-    { time: 100.2, type: 'skill', level: 8, loggedEffect: { type: 'discover-skill', params: { entity: FOG_PLAYER, skill: 'listening' } } },
-    { time: 101.7, type: 'noise', level: 7, loggedEffect: { type: 'hear', params: { ...hear, kind: 'fight', loudness: 1.2094417, direction: 'north-west' } } },
-    { time: 102.9, type: 'noise', level: 7, loggedEffect: { type: 'hear', params: { ...hear, kind: 'fight', loudness: 2.4188834, direction: 'north-west' } } },
-    { time: 104.1, type: 'noise', level: 2, loggedEffect: { type: 'noise', params: { by: FOG_PLAYER, kind: 'yell', loudness: 495, from: { x: 12.826, y: 11.941 } } } },
-  ].map((part, i) => ({ seq: i + 1, area: FOG, kind: 'effect', cause: null, root: 1, resource: null, draws: [], changes: [], category: 'game', ...part }));
   await page.route('**/api/world/log?*', (route) => {
     const after = Number(new URL(route.request().url()).searchParams.get('after') ?? 0);
-    return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ entries: entries.filter((entry) => entry.seq > after), first: 1, last: entries.length }) });
+    return route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        entries: NOISE_ENTRIES.filter((entry) => entry.seq > after),
+        first: 1,
+        last: NOISE_ENTRIES.length,
+      }),
+    });
   });
-  const actionInProgress = { type: 'sleep', params: {}, start: 88, end: 1e12 + 88, timing: 'none', seq: 0 };
-  const changes = [
-    { id: FOG_KOBOLD, resourceKind: 'entity', version: 2, set: { actionInProgress } },
-    { id: FOG_JACKAL, resourceKind: 'entity', version: 3, set: { actionInProgress } },
-    { id: FOG_PLAYER, resourceKind: 'entity', version: 6, set: { actions: ['step', 'wait', 'strike', 'pick-up', 'drop', 'equip', 'unequip', 'train', 'traverse', 'yell'], skills: { swords: 1.04, listening: 0 } } },
-  ];
-  for (const socket of socketControl.sockets) socket.send(JSON.stringify({ type: 'changes', area: FOG, fromLogSeq: 0, logSeq: entries.length, changes }));
+  for (const socket of socketControl.sockets)
+    socket.send(
+      JSON.stringify({
+        type: 'changes',
+        area: FOG,
+        fromLogSeq: 0,
+        logSeq: NOISE_ENTRIES.length,
+        changes: NOISE_CHANGES,
+      }),
+    );
   await page.getByText(/you hear a yell to the west/).waitFor();
   await page.locator(`[data-asleep="${FOG_KOBOLD}"]`).waitFor({ state: 'attached' }); // the map has played the entries
   await page.mouse.move(4, 700);
@@ -401,7 +509,9 @@ async function characterSheet(page: Page, open: string[] = []): Promise<void> {
   await page.getByRole('region', { name: 'Health' }).waitFor();
   let within = page.getByRole('complementary', { name: 'Inspector' });
   for (const label of open) {
-    within = within.locator('details', { has: page.locator('> summary', { hasText: label }) }).first();
+    within = within
+      .locator('details', { has: page.locator('> summary', { hasText: label }) })
+      .first();
     await within.locator('> summary').click();
   }
   await page.mouse.move(4, 700);
@@ -414,7 +524,9 @@ async function sheetSection(page: Page, name: string): Promise<void> {
 }
 
 async function scrollTo(page: Page, name: string): Promise<void> {
-  await page.getByRole('region', { name, exact: true }).evaluate((section) => section.scrollIntoView());
+  await page
+    .getByRole('region', { name, exact: true })
+    .evaluate((section) => section.scrollIntoView());
 }
 
 // The goblin's sheet: its numbers, and what it and the player would do to each other.
@@ -445,36 +557,32 @@ async function playerDies(page: Page): Promise<void> {
     { id: DESCENT, resourceKind: 'area', version: 4, childrenRemoved: [DESCENT_PLAYER] },
     { id: DESCENT_PLAYER, resourceKind: 'entity', deleted: true },
   ];
-  for (const socket of socketControl.sockets) socket.send(JSON.stringify({ type: 'changes', area: DESCENT, changes }));
+  for (const socket of socketControl.sockets)
+    socket.send(JSON.stringify({ type: 'changes', area: DESCENT, changes }));
   await page.getByRole('region', { name: 'Result' }).waitFor();
 }
 
 // Potions drunk: what they did in the narrative, and what works on the player, in its frame and its sheet.
 async function potionsDrunk(page: Page): Promise<void> {
-  const params = { entity: DESCENT_PLAYER };
-  const drinks = [
-    { loggedEffect: { type: 'drink', params: {} }, result: { by: DESCENT_PLAYER, drunk: 'potion of healing' } },
-    { loggedEffect: { type: 'heal', params: { ...params, share: 0.75 } }, result: { hpBefore: 1.9142, hpAfter: 9.7892, maxHp: 10.5 } },
-    { loggedEffect: { type: 'drink', params: {} }, result: { by: DESCENT_PLAYER, drunk: 'potion of haste' } },
-    { loggedEffect: { type: 'affect', params: { ...params, name: 'haste', seconds: 40 } }, result: { until: 3762.4, longer: false } },
-  ];
-  const last = descentLog[descentLog.length - 1]!.seq;
-  const entries = [...descentLog, ...drinks.map((part, i) => ({ seq: last + 1 + i, area: DESCENT, time: 3724.6, kind: 'effect', cause: null, root: last + 1, resource: null, draws: [], changes: [], category: 'game', type: 'item', level: 5, ...part }))];
   await page.route('**/api/world/log?*', (route) => {
     const after = Number(new URL(route.request().url()).searchParams.get('after') ?? 0);
-    return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ entries: entries.filter((entry) => entry.seq > after), first: 1, last: last + drinks.length }) });
+    return route.fulfill({ json: drunkLog(after) });
   });
-  await page.route('**/api/world/sheet?*', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(busySheet) }));
-  const changes = [{ id: DESCENT_PLAYER, resourceKind: 'entity', version: 6, set: { timedEffects: DESCENT_EFFECTS } }];
-  for (const socket of socketControl.sockets) socket.send(JSON.stringify({ type: 'changes', area: DESCENT, fromLogSeq: last, logSeq: last + drinks.length, changes }));
+  await page.route('**/api/world/sheet?*', (route) => route.fulfill({ json: busySheet }));
+  for (const socket of socketControl.sockets) socket.send(JSON.stringify(drunkFrame));
   await page.getByRole('list', { name: 'Working on it' }).waitFor();
-  await page.getByText('haste works on you').waitFor();
+  await page.getByText('works on you for').first().waitFor();
   await page.mouse.move(4, 700);
 }
+
 async function busySheetShown(page: Page): Promise<void> {
   await potionsDrunk(page);
-  await sheetSection(page, 'Defence');
-  await page.locator('details', { has: page.locator('> summary', { hasText: 'Evasion' }) }).first().locator('> summary').click();
+  await sheetSection(page, 'Offence');
+  await page
+    .locator('details', { has: page.locator('> summary', { hasText: 'Accuracy' }) })
+    .first()
+    .locator('> summary')
+    .click();
 }
 
 // The goblin selected: what it is doing, and its numbers.
@@ -507,7 +615,9 @@ async function narrative(page: Page): Promise<void> {
 // The narrative's beginning: who is in view.
 async function narrativeStart(page: Page): Promise<void> {
   await narrative(page);
-  await page.locator('.log-scroll').evaluate((log) => { log.scrollTop = 0; });
+  await page.locator('.log-scroll').evaluate((log) => {
+    log.scrollTop = 0;
+  });
 }
 
 // The Game tab at the line of what the rat's death gave.
@@ -584,34 +694,171 @@ export const scenes: Scene[] = [
       await page.getByLabel(/Dens of goblin/).waitFor();
     },
   },
-  { name: 'descent', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: async () => {} },
-  { name: 'descent-skills', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: skillsPanel },
-  { name: 'sheet-hurt', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: (page) => characterSheet(page) },
-  { name: 'sheet-whole', path: `${ARENA_BASE}00`, title: 'Arena', show: (page) => characterSheet(page) },
-  { name: 'sheet-offence', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: (page) => sheetSection(page, 'Offence') },
-  { name: 'sheet-defence', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: (page) => sheetSection(page, 'Defence') },
-  { name: 'sheet-stats', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: (page) => sheetSection(page, 'What the stats do') },
-  { name: 'sheet-drilldown', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: (page) => characterSheet(page, ['Evasion', 'the weight it wears', 'weight for its strength']) },
-  { name: 'sheet-actions', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: (page) => openActions(page) },
-  { name: 'sheet-action-open', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: (page) => openActions(page, 'step', 'yell') },
-  { name: 'sheet-mob', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: (page) => goblinSheet(page) },
-  { name: 'sheet-mob-against', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: (page) => goblinSheet(page, 'Against each other') },
+  {
+    name: 'descent',
+    path: `${DESCENT_BASE}1${DESCENT_AREA}`,
+    title: 'Level 3',
+    show: async () => {},
+  },
+  {
+    name: 'descent-skills',
+    path: `${DESCENT_BASE}1${DESCENT_AREA}`,
+    title: 'Level 3',
+    show: skillsPanel,
+  },
+  {
+    name: 'sheet-hurt',
+    path: `${DESCENT_BASE}1${DESCENT_AREA}`,
+    title: 'Level 3',
+    show: (page) => characterSheet(page),
+  },
+  {
+    name: 'sheet-whole',
+    path: `${ARENA_BASE}00`,
+    title: 'Arena',
+    show: (page) => characterSheet(page),
+  },
+  {
+    name: 'sheet-offence',
+    path: `${DESCENT_BASE}1${DESCENT_AREA}`,
+    title: 'Level 3',
+    show: (page) => sheetSection(page, 'Offence'),
+  },
+  {
+    name: 'sheet-defence',
+    path: `${DESCENT_BASE}1${DESCENT_AREA}`,
+    title: 'Level 3',
+    show: (page) => sheetSection(page, 'Defence'),
+  },
+  {
+    name: 'sheet-stats',
+    path: `${DESCENT_BASE}1${DESCENT_AREA}`,
+    title: 'Level 3',
+    show: (page) => sheetSection(page, 'What the stats do'),
+  },
+  {
+    name: 'sheet-drilldown',
+    path: `${DESCENT_BASE}1${DESCENT_AREA}`,
+    title: 'Level 3',
+    show: (page) =>
+      characterSheet(page, ['Evasion', 'the weight it wears', 'weight for its strength']),
+  },
+  {
+    name: 'sheet-actions',
+    path: `${DESCENT_BASE}1${DESCENT_AREA}`,
+    title: 'Level 3',
+    show: (page) => openActions(page),
+  },
+  {
+    name: 'sheet-action-open',
+    path: `${DESCENT_BASE}1${DESCENT_AREA}`,
+    title: 'Level 3',
+    show: (page) => openActions(page, 'step', 'yell'),
+  },
+  {
+    name: 'sheet-mob',
+    path: `${DESCENT_BASE}1${DESCENT_AREA}`,
+    title: 'Level 3',
+    show: (page) => goblinSheet(page),
+  },
+  {
+    name: 'sheet-mob-against',
+    path: `${DESCENT_BASE}1${DESCENT_AREA}`,
+    title: 'Level 3',
+    show: (page) => goblinSheet(page, 'Against each other'),
+  },
   { name: 'sheet-remembered', path: FOG_PATH, title: 'Level 4', show: rememberedJackal },
-  { name: 'own-selected', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: async (page) => { await mark(page, DESCENT_PLAYER).click(); await page.mouse.move(4, 700); } },
-  { name: 'potions', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: (page) => openPanel(page, 'Inventory') },
-  { name: 'potions-drunk', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: potionsDrunk },
-  { name: 'potions-sheet', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: async (page) => { await potionsDrunk(page); await characterSheet(page); } },
-  { name: 'potions-sheet-defence', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: busySheetShown },
-  { name: 'descent-mob', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: selectGoblin },
-  { name: 'descent-mob-hover', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: (page) => mark(page, DESCENT_GOBLIN).hover() },
-  { name: 'descent-throw', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: throwPebble },
-  { name: 'descent-throw-far', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: throwTooFar },
+  {
+    name: 'own-selected',
+    path: `${DESCENT_BASE}1${DESCENT_AREA}`,
+    title: 'Level 3',
+    show: async (page) => {
+      await mark(page, DESCENT_PLAYER).click();
+      await page.mouse.move(4, 700);
+    },
+  },
+  {
+    name: 'potions',
+    path: `${DESCENT_BASE}1${DESCENT_AREA}`,
+    title: 'Level 3',
+    show: (page) => openPanel(page, 'Inventory'),
+  },
+  {
+    name: 'potions-drunk',
+    path: `${DESCENT_BASE}1${DESCENT_AREA}`,
+    title: 'Level 3',
+    show: potionsDrunk,
+  },
+  {
+    name: 'potions-sheet',
+    path: `${DESCENT_BASE}1${DESCENT_AREA}`,
+    title: 'Level 3',
+    show: async (page) => {
+      await potionsDrunk(page);
+      await characterSheet(page);
+    },
+  },
+  {
+    name: 'potions-sheet-offence',
+    path: `${DESCENT_BASE}1${DESCENT_AREA}`,
+    title: 'Level 3',
+    show: busySheetShown,
+  },
+  {
+    name: 'descent-mob',
+    path: `${DESCENT_BASE}1${DESCENT_AREA}`,
+    title: 'Level 3',
+    show: selectGoblin,
+  },
+  {
+    name: 'descent-mob-hover',
+    path: `${DESCENT_BASE}1${DESCENT_AREA}`,
+    title: 'Level 3',
+    show: (page) => mark(page, DESCENT_GOBLIN).hover(),
+  },
+  {
+    name: 'descent-throw',
+    path: `${DESCENT_BASE}1${DESCENT_AREA}`,
+    title: 'Level 3',
+    show: throwPebble,
+  },
+  {
+    name: 'descent-throw-far',
+    path: `${DESCENT_BASE}1${DESCENT_AREA}`,
+    title: 'Level 3',
+    show: throwTooFar,
+  },
   { name: 'descent-log', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: gameLog },
-  { name: 'descent-narrative', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: narrative },
-  { name: 'descent-narrative-start', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: narrativeStart },
-  { name: 'descent-log-experience', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: experienceLine },
-  { name: 'descent-corpse', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: selectDeadRat },
-  { name: 'descent-died', path: `${DESCENT_BASE}8${DESCENT_AREA}`, title: 'Level 3', show: playerDies },
+  {
+    name: 'descent-narrative',
+    path: `${DESCENT_BASE}1${DESCENT_AREA}`,
+    title: 'Level 3',
+    show: narrative,
+  },
+  {
+    name: 'descent-narrative-start',
+    path: `${DESCENT_BASE}1${DESCENT_AREA}`,
+    title: 'Level 3',
+    show: narrativeStart,
+  },
+  {
+    name: 'descent-log-experience',
+    path: `${DESCENT_BASE}1${DESCENT_AREA}`,
+    title: 'Level 3',
+    show: experienceLine,
+  },
+  {
+    name: 'descent-corpse',
+    path: `${DESCENT_BASE}1${DESCENT_AREA}`,
+    title: 'Level 3',
+    show: selectDeadRat,
+  },
+  {
+    name: 'descent-died',
+    path: `${DESCENT_BASE}8${DESCENT_AREA}`,
+    title: 'Level 3',
+    show: playerDies,
+  },
   {
     name: 'game-died',
     path: `${DESCENT_BASE}8`,
@@ -693,25 +940,117 @@ export const scenes: Scene[] = [
   { name: 'fog-floor-hover', path: FOG_PATH, title: 'Level 4', show: rememberedFloorHover },
   { name: 'fog-remembered-hover', path: FOG_PATH, title: 'Level 4', show: rememberedHover },
   { name: 'noises', path: FOG_PATH, title: 'Level 4', show: noises },
-  { name: 'noises-log', path: FOG_PATH, title: 'Level 4', show: async (page) => { await noises(page); await gameLog(page); } },
-  { name: 'noises-skills', path: FOG_PATH, title: 'Level 4', show: async (page) => { await noises(page); await openPanel(page, 'Skills'); } },
-  { name: 'asleep-zoomed', path: FOG_PATH, title: 'Level 4', show: async (page) => { await noises(page); await zoomAt(page, FOG_KOBOLD); await zoomAt(page, FOG_KOBOLD); } },
-  { name: 'asleep-hover', path: FOG_PATH, title: 'Level 4', show: (page) => noisesHover(page, FOG_KOBOLD) },
-  { name: 'asleep-remembered-hover', path: FOG_PATH, title: 'Level 4', show: (page) => noisesHover(page, FOG_JACKAL) },
+  {
+    name: 'noises-log',
+    path: FOG_PATH,
+    title: 'Level 4',
+    show: async (page) => {
+      await noises(page);
+      await gameLog(page);
+    },
+  },
+  {
+    name: 'noises-skills',
+    path: FOG_PATH,
+    title: 'Level 4',
+    show: async (page) => {
+      await noises(page);
+      await openPanel(page, 'Skills');
+    },
+  },
+  {
+    name: 'asleep-zoomed',
+    path: FOG_PATH,
+    title: 'Level 4',
+    show: async (page) => {
+      await noises(page);
+      await zoomAt(page, FOG_KOBOLD);
+      await zoomAt(page, FOG_KOBOLD);
+    },
+  },
+  {
+    name: 'asleep-hover',
+    path: FOG_PATH,
+    title: 'Level 4',
+    show: (page) => noisesHover(page, FOG_KOBOLD),
+  },
+  {
+    name: 'asleep-remembered-hover',
+    path: FOG_PATH,
+    title: 'Level 4',
+    show: (page) => noisesHover(page, FOG_JACKAL),
+  },
   { name: 'arena', path: `${ARENA_BASE}00`, title: 'Arena', show: async () => {} },
   { name: 'bestiary', path: BESTIARY_PATH, title: 'Bestiary', show: async () => {} },
-  { name: 'bestiary-zoomed', path: BESTIARY_PATH, title: 'Bestiary', show: async (page) => { const kobold = 'entity:00000000-0000-4000-8000-000000000722'; await zoomAt(page, kobold); await zoomAt(page, kobold); } },
-  { name: 'creatures-animals', path: BESTIARY_PATH, title: 'Bestiary', show: async (page) => { const ant = 'entity:00000000-0000-4000-8000-000000000732'; await zoomAt(page, ant); } },
-  { name: 'creatures-people', path: BESTIARY_PATH, title: 'Bestiary', show: async (page) => { const zombie = 'entity:00000000-0000-4000-8000-000000000736'; await zoomAt(page, zombie); } },
-  { name: 'gear-goblin', path: BESTIARY_PATH, title: 'Bestiary', show: async (page) => { const goblin = 'entity:00000000-0000-4000-8000-000000000710'; for (let i = 0; i < 3; i += 1) await zoomAt(page, goblin); } },
-  { name: 'gear-row', path: BESTIARY_PATH, title: 'Bestiary', show: async (page) => { const ogre = 'entity:00000000-0000-4000-8000-000000000723'; await zoomAt(page, ogre); await zoomAt(page, ogre); } },
+  {
+    name: 'bestiary-zoomed',
+    path: BESTIARY_PATH,
+    title: 'Bestiary',
+    show: async (page) => {
+      const kobold = 'entity:00000000-0000-4000-8000-000000000722';
+      await zoomAt(page, kobold);
+      await zoomAt(page, kobold);
+    },
+  },
+  {
+    name: 'creatures-animals',
+    path: BESTIARY_PATH,
+    title: 'Bestiary',
+    show: async (page) => {
+      const ant = 'entity:00000000-0000-4000-8000-000000000732';
+      await zoomAt(page, ant);
+    },
+  },
+  {
+    name: 'creatures-people',
+    path: BESTIARY_PATH,
+    title: 'Bestiary',
+    show: async (page) => {
+      const zombie = 'entity:00000000-0000-4000-8000-000000000736';
+      await zoomAt(page, zombie);
+    },
+  },
+  {
+    name: 'gear-goblin',
+    path: BESTIARY_PATH,
+    title: 'Bestiary',
+    show: async (page) => {
+      const goblin = 'entity:00000000-0000-4000-8000-000000000710';
+      for (let i = 0; i < 3; i += 1) await zoomAt(page, goblin);
+    },
+  },
+  {
+    name: 'gear-row',
+    path: BESTIARY_PATH,
+    title: 'Bestiary',
+    show: async (page) => {
+      const ogre = 'entity:00000000-0000-4000-8000-000000000723';
+      await zoomAt(page, ogre);
+      await zoomAt(page, ogre);
+    },
+  },
   { name: 'remains', path: GRAVEYARD_PATH, title: 'Graveyard', show: async () => {} },
-  { name: 'remains-selected', path: GRAVEYARD_PATH, title: 'Graveyard', show: (page) => mark(page, ROTTEN_GOBLIN).click() },
+  {
+    name: 'remains-selected',
+    path: GRAVEYARD_PATH,
+    title: 'Graveyard',
+    show: (page) => mark(page, ROTTEN_GOBLIN).click(),
+  },
   { name: 'blood', path: BATTLEFIELD_PATH, title: 'Battlefield', show: async () => {} },
   { name: 'blood-log', path: BATTLEFIELD_PATH, title: 'Battlefield', show: showEverything },
-  { name: 'blood-zoomed', path: BATTLEFIELD_PATH, title: 'Battlefield', show: (page) => zoomAt(page, WALL_BLOOD) },
+  {
+    name: 'blood-zoomed',
+    path: BATTLEFIELD_PATH,
+    title: 'Battlefield',
+    show: (page) => zoomAt(page, WALL_BLOOD),
+  },
   // Splats lie on each other, so the one on the wall is sent its click: a click at its place lands on the top one.
-  { name: 'blood-selected', path: BATTLEFIELD_PATH, title: 'Battlefield', show: (page) => mark(page, WALL_BLOOD).dispatchEvent('click') },
+  {
+    name: 'blood-selected',
+    path: BATTLEFIELD_PATH,
+    title: 'Battlefield',
+    show: (page) => mark(page, WALL_BLOOD).dispatchEvent('click'),
+  },
   {
     name: 'preferences',
     path: `${ARENA_BASE}00`,
@@ -755,7 +1094,12 @@ export const scenes: Scene[] = [
   },
   { name: 'navigate-corner', path: QUIET_PATH, title: 'Level 4', show: navigateCorner },
   { name: 'navigate-walking', path: QUIET_PATH, title: 'Level 4', show: navigateWalking },
-  { name: 'navigate-mob', path: FOG_PATH, title: 'Level 4', show: (page) => navigateHover(page, -6.2, -2.65) },
+  {
+    name: 'navigate-mob',
+    path: FOG_PATH,
+    title: 'Level 4',
+    show: (page) => navigateHover(page, -6.2, -2.65),
+  },
   {
     name: 'arena-zoomed',
     path: `${ARENA_BASE}00`,

@@ -1,6 +1,6 @@
 import { exactQuantity, formatRoughQuantity } from '../../format/units.ts';
 import type { Resource } from '../../resources/cache.ts';
-import { resourceName } from '../../views/GamesView.tsx';
+import { resourceName } from '../../resources/resourceName.ts';
 import type { InReach } from './inReach.ts';
 
 function exactDistance(distance: number): string {

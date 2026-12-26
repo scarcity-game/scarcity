@@ -188,13 +188,22 @@ final class TestSupport {
             return count == null ? 0 : count.get();
         }
 
+        /** The id in a path, without the listing that may follow it. */
+        private static String resourceId(String path) {
+            for (String listing : List.of("/children", "/versions")) {
+                if (path.endsWith(listing)) {
+                    return path.substring(0, path.length() - listing.length());
+                }
+            }
+            return path;
+        }
+
         private void handle(HttpExchange ex) throws IOException {
             String path = ex.getRequestURI().getPath().substring("/api/world/resources/".length());
             String query = ex.getRequestURI().getQuery();
             boolean kids = path.endsWith("/children");
             boolean versions = path.endsWith("/versions");
-            String id = kids ? path.substring(0, path.length() - "/children".length())
-                    : versions ? path.substring(0, path.length() - "/versions".length()) : path;
+            String id = resourceId(path);
             calls.computeIfAbsent(id, key -> new AtomicInteger()).incrementAndGet();
             String auth = ex.getRequestHeaders().getFirst("Authorization");
             calls.computeIfAbsent(id + "|" + auth, key -> new AtomicInteger()).incrementAndGet();

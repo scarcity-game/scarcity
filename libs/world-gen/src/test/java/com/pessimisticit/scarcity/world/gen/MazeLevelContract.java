@@ -1,7 +1,5 @@
 package com.pessimisticit.scarcity.world.gen;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
 import java.util.SplittableRandom;
 
 /**
@@ -29,7 +27,7 @@ abstract class MazeLevelContract extends CaveLevelContract {
 
     @Override
     Layout layout(long seed) {
-        return WorldGen.make(W, H, DIVER, tessellation, generator(), new SplittableRandom(seed));
+        return new WorldGen(tessellation, generator()).make(Frames.box(W, H, DIVER), DIVER, new SplittableRandom(seed));
     }
 
     /**
@@ -38,9 +36,7 @@ abstract class MazeLevelContract extends CaveLevelContract {
      * puts them 3.9 m apart and 65 cells along the way).
      */
     @Override
-    void assertStairsApart(Layout layout, long seed) {
-        Made made = made(seed);
-        int[] steps = WorldGen.steps(made.graph(), made.cave().open(), made.cave().up());
-        assertThat(steps[made.cave().down()] * WorldGen.cellSize(DIVER)).isGreaterThan(5.0);
+    boolean tunnelled() {
+        return true;
     }
 }

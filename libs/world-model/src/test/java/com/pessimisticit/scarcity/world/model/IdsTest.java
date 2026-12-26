@@ -10,7 +10,7 @@ class IdsTest {
     @Test
     void aMintedIdHasItsKindsPrefixAndIsValid() {
         for (ResourceKind kind : ResourceKind.values()) {
-            String id = Ids.newId(kind);
+            String id = kind.newId();
             assertThat(id).startsWith(kind.prefix() + ":").hasSize(kind.prefix().length() + 37);
             assertThat(Ids.kindOf(id)).isEqualTo(kind);
             assertThat(Ids.isValid(id)).isTrue();

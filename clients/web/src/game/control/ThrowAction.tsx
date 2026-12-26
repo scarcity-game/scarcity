@@ -2,7 +2,7 @@ import { type ReactNode, useState } from 'react';
 import { throwOddsPath, type ThrowOdds } from '../../api/odds.ts';
 import { formatNumber, formatQuantity } from '../../format/units.ts';
 import type { Resource } from '../../resources/cache.ts';
-import { resourceName } from '../../views/GamesView.tsx';
+import { resourceName } from '../../resources/resourceName.ts';
 import { ActionError } from './ActionError.tsx';
 import { targetsInSight } from './inReach.ts';
 import { throwableItems } from './itemRules.ts';

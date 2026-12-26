@@ -1,5 +1,7 @@
 package com.pessimisticit.scarcity.resourcemodel;
 
+import com.pessimisticit.scarcity.resourcemodel.ChangeBatch.Change.Delta;
+import com.pessimisticit.scarcity.resourcemodel.ChangeBatch.Change.ResourceVersion;
 import com.pessimisticit.scarcity.world.model.ResourceKind;
 import java.util.List;
 import tools.jackson.databind.node.ObjectNode;
@@ -18,7 +20,7 @@ final class Changes {
     /** An update of any kind, with {@code body} as {@code set} and {@code children} as {@code childrenAdded}. */
     static ChangeBatch.Change change(String id, ResourceKind kind, long version, ObjectNode body,
             List<String> children) {
-        return ChangeBatch.Change.update(kind, id, version, body, null, children, null);
+        return ChangeBatch.Change.update(new ResourceVersion(kind, id, version), new Delta(body, null, children, null));
     }
 
     /** One advance's batch with no logSeqs. */

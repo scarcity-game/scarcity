@@ -12,7 +12,7 @@ import tools.jackson.databind.node.ObjectNode;
  * The first snapshot of an area that generation made also has its {@code generation} ({@code tessellation} and
  * {@code generator}); the draws that made it are not logged.
  */
-public final class SnapshotEntry extends LogEntry {
+public final class SnapshotEntry extends SettledEntry {
 
     private final List<LogChange> changes;
     private final ObjectNode generation;

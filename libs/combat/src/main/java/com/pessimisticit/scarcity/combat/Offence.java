@@ -31,8 +31,8 @@ final class Offence {
         if (factors.arms().wielded()) {
             duration = duration.with(Operation.MULTIPLY, "weapon-weight", factors.slowing());
         }
-        duration = quickened(factors.withSkill(duration, Operation.DIVIDE, weapon.skill()))
-                .totalling(Strike.seconds(factors.entity(), factors.time()));
+        duration = factors.withSkill(duration, Operation.DIVIDE, weapon.skill())
+                .totalling(factors.arms().seconds());
         return described(weapon, duration, Description.setsOff(effect).needing("target-in-reach", "no-wall-between")
                 .striking(blow(name, weapon, Breakdown.of(WEAPON, name, weapon.damage()), factors.attributes(weapon))));
     }
@@ -44,16 +44,16 @@ final class Offence {
                 Breakdown.of("item-mass", shield.name(), shield.mass() / 1000.0).softened(Bash.MASS_K));
         Breakdown damage = Breakdown.of(WEAPON, Breakdown.of(Bash.NAME, Bash.BASE_DAMAGE)
                 .with(Operation.MULTIPLY, "shield-weight", mass).totalling(weapon.damage()));
-        Breakdown duration = quickened(factors.withSkill(Breakdown.of(WEAPON, shield.name(), weapon.strikeTime()),
-                Operation.DIVIDE, weapon.skill())).totalling(Bash.seconds(factors.entity().skill(MeleeAttack.SHIELDS), factors.attackSpeed()));
+        Breakdown duration = factors.withSkill(Breakdown.of(WEAPON, shield.name(), weapon.strikeTime()),
+                Operation.DIVIDE, weapon.skill()).totalling(Bash.seconds(factors.entity().skill(MeleeAttack.SHIELDS)));
         return described(weapon, duration, Description.setsOff(effect)
                 .needing("target-in-reach", "no-wall-between", "shield-held").striking(blow(shield.name(), weapon, damage, factors.attributes(weapon))));
     }
 
     /** A throw, which sets off {@code effect}: of the first item it carries that can be thrown. */
     Description thrown(String effect) {
-        Breakdown duration = quickened(factors.withSkill(Breakdown.of("always", Throw.THROW_TIME), Operation.DIVIDE,
-                LineAttack.THROWING)).totalling(Throw.seconds(factors.entity().skill(LineAttack.THROWING), factors.attackSpeed()));
+        Breakdown duration = factors.withSkill(Breakdown.of("always", Throw.THROW_TIME), Operation.DIVIDE, LineAttack.THROWING)
+                .totalling(Throw.seconds(factors.entity().skill(LineAttack.THROWING)));
         Description description = Description.setsOff(effect).needing("throwable-item", "target-in-reach", "no-wall-between")
                 .with("duration", Unit.SECONDS, duration);
         if (factors.missile() == null) {
@@ -76,11 +76,6 @@ final class Offence {
                 .striking(blow(name, weapon, damage, attributed));
     }
 
-    /** The time a blow takes, {@code seconds}, with what quickens it for a while. */
-    private Breakdown quickened(Breakdown seconds) {
-        return factors.affected(seconds, Operation.DIVIDE, Capacity.ATTACK_SPEED);
-    }
-
     /** {@code description} with the numbers every blow has. */
     private static Description described(WeaponStats weapon, Breakdown duration, Description description) {
         Din din = new Din(weapon.damageTypes());
@@ -92,18 +87,19 @@ final class Offence {
 
     /** A blow with {@code weapon}; {@code attributed} is what attributes multiply its damage by, null without any. */
     private Description.Blow blow(String name, WeaponStats weapon, Breakdown damage, Breakdown attributed) {
+        double skill = MeleeAttack.skillFactor(factors.entity().skill(weapon.skill()));
+        Handling handling = new Handling(attributes, weapon);
         Breakdown aim = Breakdown.of(WEAPON, name, weapon.accuracy());
         Breakdown force = damage;
         if (attributed != null) {
             aim = aim.with(Operation.MULTIPLY, StatEffects.DEXTERITY, factors.dexterity());
             force = force.with(Operation.MULTIPLY, weapon.finesse() == null ? StatEffects.STRENGTH : Factors.ATTRIBUTES, attributed);
         }
-        Breakdown accuracy = factors.affected(factors.withSkill(aim, Operation.MULTIPLY, weapon.skill()),
-                        Operation.MULTIPLY, Capacity.ACCURACY)
-                .totalling(MeleeAttack.accuracy(factors.entity(), weapon, factors.time()).value());
-        Breakdown mean = factors.affected(factors.withSkill(force, Operation.MULTIPLY, weapon.skill()),
-                        Operation.MULTIPLY, Capacity.DAMAGE)
-                .totalling(MeleeAttack.force(factors.entity(), weapon, factors.time()).mean());
+        double effects = factors.own().changed(Capacity.ACCURACY, 1.0, factors.time());
+        Breakdown accuracy = factors.affected(factors.withSkill(aim, Operation.MULTIPLY, weapon.skill()), Operation.MULTIPLY,
+                Capacity.ACCURACY).totalling(handling.accuracy(skill, effects).value());
+        Breakdown mean = factors.withSkill(force, Operation.MULTIPLY, weapon.skill())
+                .totalling(handling.force(skill).mean());
         DamageRoll roll = DamageRoll.around(mean.value());
         Breakdown sd = Breakdown.of("mean", mean).with(Operation.MULTIPLY, "spread", MeleeAttack.DAMAGE_SD)
                 .totalling(roll.sd());

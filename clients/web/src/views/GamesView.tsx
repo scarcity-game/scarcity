@@ -2,21 +2,21 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { errorMessage, isAbortError } from '../api/client.ts';
 import { useAuth } from '../auth/AuthProvider.tsx';
-import type { ListedResource, ResourceBody } from '../resources/cache.ts';
+import type { ListedResource } from '../resources/cache.ts';
+import { resourceName } from '../resources/resourceName.ts';
 import { gamePath } from '../resources/routeIds.ts';
 import { listResources } from '../resources/worldApi.ts';
 import { gameStatus, ownerText, statusText } from './gameFacts.ts';
 
-export const resourceName = (resource: ResourceBody): string =>
-  typeof resource.name === 'string' ? resource.name : resource.id;
-
-const NewGameLink = () => (
-  <p>
-    <Link className="button-link" to="/games/new">
-      New game
-    </Link>
-  </p>
-);
+function NewGameLink() {
+  return (
+    <p>
+      <Link className="button-link" to="/games/new">
+        New game
+      </Link>
+    </p>
+  );
+}
 
 // One game: its name (to its page), its status, who made it, and its id.
 function GameRow({ game, userId }: { game: ListedResource; userId: string | undefined }) {

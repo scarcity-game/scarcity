@@ -64,7 +64,7 @@ class CombatTest {
         Catalogue standard = Catalogue.standard();
         Catalogue combat = Combat.standard();
         assertThat(docTable("Combat action types")).containsExactly(Bash.NAME, Strike.NAME, Throw.NAME);
-        assertThat(docTable("Combat effect types")).containsExactly("damage", "line-attack", MeleeAttack.NAME);
+        assertThat(docTable("Combat effect types")).containsExactly(Cleave.NAME, "damage", "line-attack", MeleeAttack.NAME);
 
         SortedSet<String> actions = new TreeSet<>(standard.actionNames());
         actions.addAll(docTable("Combat action types"));
@@ -76,7 +76,7 @@ class CombatTest {
 
     @Test
     void addingTheRulesTwiceIsAnError() {
-        assertThatThrownBy(() -> Combat.addTo(Combat.standard())).hasMessageContaining("two types named");
+        assertThatThrownBy(() -> new Combat(Combat.standard()).withFighting()).hasMessageContaining("two types named");
     }
 
     private static ActionSpec throwing(String item, String target) {

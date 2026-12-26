@@ -2,6 +2,7 @@ package com.pessimisticit.scarcity.pathfinding;
 
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Position;
+import com.pessimisticit.scarcity.world.model.Segment;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -91,7 +92,7 @@ final class Mender {
     private static boolean near(Entity entity, Position start, List<Position> stretch) {
         Position at = start;
         for (Position p : stretch) {
-            if (Geometry.segmentDistance(at, p, entity.position()) - Pathfinder.extent(entity.shape()) <= NEARBY) {
+            if (new Segment(at, p).hypotDistance(entity.position()) - entity.shape().extent() <= NEARBY) {
                 return true;
             }
             at = p;

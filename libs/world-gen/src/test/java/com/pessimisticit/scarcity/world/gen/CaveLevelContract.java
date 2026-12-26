@@ -74,7 +74,7 @@ abstract class CaveLevelContract {
     void everyOpenCellIsReachableAndBorderCellsAreRock(long seed) {
         Made made = made(seed);
         BitSet open = made.cave().open();
-        assertThat(Connectivity.reachable(made.graph(), open, made.cave().up())).isEqualTo(open);
+        assertThat(new OpenCells(made.graph(), open).reachable(made.cave().up())).isEqualTo(open);
         assertThat(open.stream()).noneMatch(made.graph()::onBorder);
         assertThat(made.cave().down()).isNotEqualTo(made.cave().up());
     }
@@ -203,9 +203,20 @@ abstract class CaveLevelContract {
         assertStairsApart(layout, seed);
     }
 
-    /** The stairs are far apart: more than 5 m as the crow flies. */
-    void assertStairsApart(Layout layout, long seed) {
-        assertThat(layout.up().distanceTo(layout.down())).isGreaterThan(5.0);
+    /** Whether the open space is tunnels, where the stairs' distance is measured along the way. */
+    boolean tunnelled() {
+        return false;
+    }
+
+    /** The stairs are far apart: more than 5 m, as the crow flies or, in {@link #tunnelled} levels, along the way. */
+    private void assertStairsApart(Layout layout, long seed) {
+        if (tunnelled()) {
+            Made made = made(seed);
+            int[] steps = new OpenCells(made.graph(), made.cave().open()).steps(made.cave().up());
+            assertThat(steps[made.cave().down()] * WorldGen.cellSize(DIVER)).isGreaterThan(5.0);
+        } else {
+            assertThat(layout.up().distanceTo(layout.down())).isGreaterThan(5.0);
+        }
     }
 
     /** A point 1 cm outside the middle of each edge of the convex, counter-clockwise polygon. */

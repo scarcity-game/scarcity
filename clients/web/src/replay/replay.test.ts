@@ -8,7 +8,7 @@ import {
   PEBBLE,
   RUBBLE,
   throwSnapshot,
-  throwEntries
+  throwEntries,
 } from './throwFixture.ts';
 
 describe('Replay', () => {
@@ -38,7 +38,7 @@ describe('Replay', () => {
   it('pebble exists from seq 15 to 19', () => {
     const replay = new Replay(throwSnapshot, throwEntries);
     // Whether the pebble is in the resources, and in the area's children, at `seq`
-function pebbleAt(seq: number) {
+    function pebbleAt(seq: number) {
       replay.seekSeq(seq);
       return [replay.resources.has(PEBBLE), replay.resources.get(AREA)!.children.includes(PEBBLE)];
     }
@@ -103,7 +103,7 @@ function pebbleAt(seq: number) {
 
       // Compare with rebuildAt result
       expect(Array.from(replay.resources.entries())).toEqual(
-        Array.from(replay.rebuildAt(i).entries())
+        Array.from(replay.rebuildAt(i).entries()),
       );
     }
   });
@@ -119,7 +119,7 @@ function pebbleAt(seq: number) {
 
       // Compare with rebuildAt result
       expect(Array.from(replay.resources.entries())).toEqual(
-        Array.from(replay.rebuildAt(i).entries())
+        Array.from(replay.rebuildAt(i).entries()),
       );
     }
   });
@@ -130,8 +130,8 @@ function pebbleAt(seq: number) {
       ...throwSnapshot,
       changes: [
         { id: AREA, type: 'area', op: 'snapshot', version: 1, state: { name: 'Room' } },
-        { id: PILLAR, type: 'entity', op: 'snapshot', version: 1, state: { n: 0 } }
-      ]
+        { id: PILLAR, type: 'entity', op: 'snapshot', version: 1, state: { n: 0 } },
+      ],
     };
 
     const entries = [
@@ -143,7 +143,7 @@ function pebbleAt(seq: number) {
         kind: 'effect',
         cause: 2,
         root: 2,
-        changes: [{ id: PILLAR, type: 'entity', op: 'changed', version: 2, state: { n: 2 } }]
+        changes: [{ id: PILLAR, type: 'entity', op: 'changed', version: 2, state: { n: 2 } }],
       },
       // Entry with seq 2 (applied first)
       {
@@ -153,8 +153,8 @@ function pebbleAt(seq: number) {
         kind: 'effect',
         cause: null,
         root: 2,
-        changes: [{ id: PILLAR, type: 'entity', op: 'changed', version: 2, state: { n: 1 } }]
-      }
+        changes: [{ id: PILLAR, type: 'entity', op: 'changed', version: 2, state: { n: 1 } }],
+      },
     ];
 
     const replay = new Replay(snapshot, entries);
@@ -195,8 +195,8 @@ function pebbleAt(seq: number) {
       ...throwSnapshot,
       changes: [
         { id: AREA, type: 'area', op: 'snapshot', version: 4, state: { name: 'test' } },
-        { id: PILLAR, type: 'entity', op: 'snapshot', version: 4, state: { n: 0 } }
-      ]
+        { id: PILLAR, type: 'entity', op: 'snapshot', version: 4, state: { n: 0 } },
+      ],
     };
 
     const entries = [
@@ -207,8 +207,8 @@ function pebbleAt(seq: number) {
         kind: 'effect',
         cause: null,
         root: 1,
-        changes: [{ id: PILLAR, type: 'entity', op: 'changed', version: null, state: { n: 9 } }]
-      }
+        changes: [{ id: PILLAR, type: 'entity', op: 'changed', version: null, state: { n: 9 } }],
+      },
     ];
 
     const replay = new Replay(snapshot, entries);
@@ -222,9 +222,7 @@ function pebbleAt(seq: number) {
   it('created then destroyed in one entry batch leaves nothing', () => {
     const snapshot = {
       ...throwSnapshot,
-      changes: [
-        { id: AREA, type: 'area', op: 'snapshot', version: 1, state: { name: 'test' } }
-      ]
+      changes: [{ id: AREA, type: 'area', op: 'snapshot', version: 1, state: { name: 'test' } }],
     };
 
     const entries = [
@@ -236,10 +234,17 @@ function pebbleAt(seq: number) {
         cause: null,
         root: 1,
         changes: [
-          { id: PEBBLE, type: 'entity', op: 'created', parent: AREA, version: null, state: { name: 'x' } },
-          { id: PEBBLE, type: 'entity', op: 'destroyed' }
-        ]
-      }
+          {
+            id: PEBBLE,
+            type: 'entity',
+            op: 'created',
+            parent: AREA,
+            version: null,
+            state: { name: 'x' },
+          },
+          { id: PEBBLE, type: 'entity', op: 'destroyed' },
+        ],
+      },
     ];
 
     const replay = new Replay(snapshot, entries);
@@ -303,7 +308,7 @@ function pebbleAt(seq: number) {
 
     replay.seekSeq(15);
     const entities = replay.areaEntities(AREA);
-    expect(entities.map(entity => entity.id)).toEqual([PILLAR, ORBITER, PEBBLE]);
+    expect(entities.map((entity) => entity.id)).toEqual([PILLAR, ORBITER, PEBBLE]);
   });
 
   // Test 14: binary search optimizations
@@ -321,7 +326,7 @@ function pebbleAt(seq: number) {
           root: i,
           resource: null,
           draws: [],
-          changes: []
+          changes: [],
         });
       }
       const snapshot = {
@@ -333,7 +338,7 @@ function pebbleAt(seq: number) {
         root: 0,
         resource: null,
         draws: [],
-        changes: []
+        changes: [],
       };
       return new Replay(snapshot, entries);
     }

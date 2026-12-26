@@ -1,7 +1,7 @@
 import { exactNumber, exactQuantity, formatNumber, formatQuantity } from '../../format/units.ts';
 import { draughtWords } from '../../format/effectWords.ts';
 import type { Resource } from '../../resources/cache.ts';
-import { resourceName } from '../../views/GamesView.tsx';
+import { resourceName } from '../../resources/resourceName.ts';
 import type { ItemActionType } from '../../api/intents.ts';
 import {
   canEquip,

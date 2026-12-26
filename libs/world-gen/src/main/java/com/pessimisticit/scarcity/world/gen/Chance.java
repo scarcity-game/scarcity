@@ -1,7 +1,8 @@
 package com.pessimisticit.scarcity.world.gen;
 
 import com.pessimisticit.scarcity.world.model.Draws;
-import com.pessimisticit.scarcity.world.model.Ids;
+import com.pessimisticit.scarcity.world.model.Material;
+import com.pessimisticit.scarcity.world.model.Materials;
 import com.pessimisticit.scarcity.world.model.ResourceKind;
 import java.util.List;
 import java.util.random.RandomGenerator;
@@ -46,10 +47,21 @@ public final class Chance {
     }
 
     /**
+     * A level's wall material (docs/areas.md, "Materials"): a categorical over the {@link Materials} catalogue
+     * in its order by each material's {@code weight}, leaving out the materials with weight 0 (bedrock), which
+     * changes neither the weights nor their order. A game's material patterns are drawn from its seed instead
+     * ({@code MaterialPatterns}, libs/world-model).
+     */
+    public Material wallMaterial() {
+        List<Material> all = Materials.all().stream().filter(Material::drawable).toList();
+        return all.get(categorical(all.stream().map(Material::weight).toList()));
+    }
+
+    /**
      * A fresh cell id from the same source. A level draws them after all its choices, so a seed's choices are
      * the same with or without them.
      */
     public String newCellId() {
-        return Ids.newId(ResourceKind.CELL, rng);
+        return ResourceKind.CELL.newId(rng);
     }
 }

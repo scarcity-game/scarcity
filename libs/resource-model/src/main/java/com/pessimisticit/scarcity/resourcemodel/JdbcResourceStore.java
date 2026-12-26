@@ -19,7 +19,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import tools.jackson.databind.JsonNode;
 
-
 /** {@link ResourceStore} over the {@code resources} table (see resources.sql). */
 public class JdbcResourceStore implements ResourceStore {
 
@@ -56,8 +55,8 @@ public class JdbcResourceStore implements ResourceStore {
             """;
 
     private static final RowMapper<Resource> MAPPER = (rs, rowIndex) -> {
-        Array arr = rs.getArray("children");
-        List<String> kids = arr == null ? List.of() : List.of((String[]) arr.getArray());
+        Array childIds = rs.getArray("children");
+        List<String> kids = childIds == null ? List.of() : List.of((String[]) childIds.getArray());
         return StoredState.read(rs.getString("id"), ResourceKind.of(rs.getString("type")), rs.getLong("version"),
                 kids, rs.getString("state"));
     };
@@ -128,10 +127,10 @@ public class JdbcResourceStore implements ResourceStore {
     }
 
     @Override
-    public Page<Resource> find(ResourceKind type, String gameId, String childId, Map<String, String> filter,
-            List<String> has, int page, int size) {
+    public Page<Resource> find(ResourceQuery resourceQuery, int page, int size) {
         checkPaging(page, size);
-        ListWhere where = ListWhere.of(type, gameId, childId, filter, has).readingFrom(table);
+        ListWhere where = ListWhere.of(resourceQuery.resourceKind(), resourceQuery.gameId(), resourceQuery.childId(),
+                resourceQuery.filter(), resourceQuery.has()).readingFrom(table);
         return page(where.sql(), where.args(), page, size);
     }
 
@@ -212,16 +211,12 @@ public class JdbcResourceStore implements ResourceStore {
             parentVersion = (Long) rows.get(0)[0];
             parentArea = (String) rows.get(0)[1];
         }
-        String areaId = switch (resource.resourceKind()) {
-            case AREA -> resource.id();
-            case GAME -> null;
-            case ENTITY, ITEM, CELL -> parentArea;
-        };
+        String areaId = areaIdFor(resource, parentArea);
         jdbc.update("""
                 INSERT INTO resources (id, type, parent_id, area_id, version, state)
                 VALUES (?, ?, ?, ?, ?, ?::jsonb)
                 """, resource.id(), resource.resourceKind().prefix(), parentId, areaId, firstVersion(resource),
-                StoredState.of(resource));
+                new StoredState(resource).json());
         return new WriteResult(resource.id(), resource.resourceKind(), firstVersion(resource), areaId, parentId, parentVersion);
     }
 
@@ -232,7 +227,7 @@ public class JdbcResourceStore implements ResourceStore {
                 UPDATE resources SET state = ?::jsonb, version = version + 1, updated_at = clock_timestamp()
                  WHERE id = ? RETURNING type, version, area_id, parent_id
                 """, (rs, rowIndex) -> new WriteResult(id, ResourceKind.of(rs.getString(1)), rs.getLong(2),
-                rs.getString(3), rs.getString(4), null), StoredState.of(resource), id);
+                rs.getString(3), rs.getString(4), null), new StoredState(resource).json(), id);
         if (results.isEmpty()) {
             throw new ResourceNotFoundException(id);
         }
@@ -267,6 +262,20 @@ public class JdbcResourceStore implements ResourceStore {
     @Override
     public ChildrenWrite applyChildren(String parentId, List<Resource> creates, List<String> deletes,
             Resource newParent) {
+        checkChildChanges(creates, deletes, newParent);
+        String parentArea = lockParent(parentId);
+        List<WriteResult> deleted = deleteChildren(parentId, deletes);
+        List<WriteResult> created = insertChildren(parentId, parentArea, creates);
+        long parentVersion = bumpParent(parentId, newParent);
+        List<String> children = jdbc.queryForList(
+                "SELECT id FROM resources WHERE parent_id = ? ORDER BY created_at, id", String.class, parentId);
+        return new ChildrenWrite(parentId, parentVersion, children,
+                created.stream().map(writeResult -> withParentVersion(writeResult, parentVersion)).toList(),
+                deleted.stream().map(writeResult -> withParentVersion(writeResult, parentVersion)).toList());
+    }
+
+    /** What can be refused without reading the database. */
+    private static void checkChildChanges(List<Resource> creates, List<String> deletes, Resource newParent) {
         if (creates.isEmpty() && deletes.isEmpty() && newParent == null) {
             throw new IllegalArgumentException("nothing to apply");
         }
@@ -284,40 +293,53 @@ public class JdbcResourceStore implements ResourceStore {
                 throw new IllegalArgumentException("id listed twice or both created and deleted: " + c.id());
             }
         }
-        // Lock the parent for the rest of the transaction; this also yields its area.
+    }
+
+    /** Locks the parent for the rest of the transaction; this also yields its area. */
+    private String lockParent(String parentId) {
         List<String> parentRows = jdbc.query("SELECT area_id FROM resources WHERE id = ? FOR UPDATE",
                 (rs, rowIndex) -> rs.getString(1), parentId);
         if (parentRows.isEmpty()) {
             throw new ResourceNotFoundException(parentId);
         }
-        String parentArea = parentRows.get(0);
+        return parentRows.get(0);
+    }
+
+    /** Locks and checks every child first, so that a refused one leaves all of them in place. */
+    private List<WriteResult> deleteChildren(String parentId, List<String> deletes) {
         List<WriteResult> deleted = new ArrayList<>();
         for (String id : deletes) {
-            List<WriteResult> rows = jdbc.query("""
-                    SELECT type, version, area_id FROM resources WHERE id = ? AND parent_id = ? FOR UPDATE
-                    """, (rs, rowIndex) -> new WriteResult(id, ResourceKind.of(rs.getString(1)), rs.getLong(2),
-                    rs.getString(3), parentId, null), id, parentId);
-            if (rows.isEmpty()) {
-                throw new IllegalArgumentException(id + " is not a child of " + parentId);
-            }
-            if (Boolean.TRUE.equals(jdbc.queryForObject(
-                    "SELECT EXISTS (SELECT 1 FROM resources WHERE parent_id = ?)", Boolean.class, id))) {
-                throw new IllegalStateException("resource has children: " + id);
-            }
-            deleted.add(rows.get(0));
+            deleted.add(lockChildless(parentId, id));
         }
         for (String id : deletes) {
             jdbc.update("DELETE FROM resources WHERE id = ?", id);
         }
+        return deleted;
+    }
+
+    /** Row-locks a child of {@code parentId} that has no children of its own. */
+    private WriteResult lockChildless(String parentId, String id) {
+        List<WriteResult> rows = jdbc.query("""
+                SELECT type, version, area_id FROM resources WHERE id = ? AND parent_id = ? FOR UPDATE
+                """, (rs, rowIndex) -> new WriteResult(id, ResourceKind.of(rs.getString(1)), rs.getLong(2),
+                rs.getString(3), parentId, null), id, parentId);
+        if (rows.isEmpty()) {
+            throw new IllegalArgumentException(id + " is not a child of " + parentId);
+        }
+        if (Boolean.TRUE.equals(jdbc.queryForObject(
+                "SELECT EXISTS (SELECT 1 FROM resources WHERE parent_id = ?)", Boolean.class, id))) {
+            throw new IllegalStateException("resource has children: " + id);
+        }
+        return rows.get(0);
+    }
+
+    private List<WriteResult> insertChildren(String parentId, String parentArea, List<Resource> creates) {
         List<WriteResult> created = new ArrayList<>(creates.size());
         List<Object[]> rows = new ArrayList<>(creates.size());
         for (Resource c : creates) {
-            String areaId = switch (c.resourceKind()) {
-                case AREA -> c.id();
-                case GAME -> null;
-                case ENTITY, ITEM, CELL -> parentArea;
-            };
-            rows.add(new Object[] {c.id(), c.resourceKind().prefix(), parentId, areaId, firstVersion(c), StoredState.of(c)});
+            String areaId = areaIdFor(c, parentArea);
+            rows.add(new Object[] {c.id(), c.resourceKind().prefix(), parentId, areaId, firstVersion(c),
+                new StoredState(c).json()});
             created.add(new WriteResult(c.id(), c.resourceKind(), firstVersion(c), areaId, parentId, null));
         }
         // One JDBC batch, in order: created_at is clock_timestamp(), so the children list in the order given.
@@ -325,16 +347,25 @@ public class JdbcResourceStore implements ResourceStore {
                 INSERT INTO resources (id, type, parent_id, area_id, version, state)
                 VALUES (?, ?, ?, ?, ?, ?::jsonb)
                 """, rows);
-        long parentVersion = jdbc.queryForObject("""
+        return created;
+    }
+
+    /** Version+1, replacing the state if there is a {@code newParent}. */
+    private long bumpParent(String parentId, Resource newParent) {
+        return jdbc.queryForObject("""
                 UPDATE resources SET version = version + 1, updated_at = clock_timestamp(),
                        state = coalesce(?::jsonb, state)
                  WHERE id = ? RETURNING version
-                """, Long.class, newParent == null ? null : StoredState.of(newParent), parentId);
-        List<String> children = jdbc.queryForList(
-                "SELECT id FROM resources WHERE parent_id = ? ORDER BY created_at, id", String.class, parentId);
-        return new ChildrenWrite(parentId, parentVersion, children,
-                created.stream().map(writeResult -> withParentVersion(writeResult, parentVersion)).toList(),
-                deleted.stream().map(writeResult -> withParentVersion(writeResult, parentVersion)).toList());
+                """, Long.class, newParent == null ? null : new StoredState(newParent).json(), parentId);
+    }
+
+    /** The {@code area_id} of a resource made under a parent in {@code parentArea}. */
+    private static String areaIdFor(Resource resource, String parentArea) {
+        return switch (resource.resourceKind()) {
+            case AREA -> resource.id();
+            case GAME -> null;
+            case ENTITY, ITEM, CELL -> parentArea;
+        };
     }
 
     /** 1, or the version a stored resource carries: an entity arriving from another area continues its sequence. */

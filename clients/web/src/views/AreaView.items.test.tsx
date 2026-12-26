@@ -97,7 +97,11 @@ const items = [
   item(AMULET, 'amulet', { slots: ['neck'] }),
   item(POTION, 'potion of healing', {
     ...{ measure: 'count', count: 2, mass: 400 },
-    draught: { effect: 'heal', share: 0.75 },
+    draught: {
+      effect: 'heal',
+      amount: { flat: 10, share: 0.2 },
+      effectTemplate: { name: 'healing', changes: {}, span: { until: 30 } },
+    },
   }),
 ];
 
@@ -255,14 +259,16 @@ describe('the inventory panel', () => {
 });
 
 describe('a potion', () => {
-  const hasty = { name: 'haste', until: 48, changes: { speed: 1.5, 'attack-speed': 1.50001 } };
-  const over = { name: 'might', until: 10, changes: { damage: 1.5 } };
+  const hasty = { name: 'haste', changes: { speed: 1.50001 }, span: { until: 48 } };
+  const over = { name: 'accuracy', changes: { accuracy: 2 }, span: { until: 10 } };
+  const uses = { use: 'absorb', left: 5.43219 };
+  const shell = { name: 'stone-shell', level: 10, changes: {}, uses, span: { until: 60 } };
 
   it('says what it does and is drunk, by one stored before there was drinking too', async () => {
     const api = mockWorld(spectator({ children: [SWORD, POTION] }));
     const panel = await openPanel('Inventory');
-    const does = within(panel).getByText('heals 75% of max hp at once');
-    expect(does).toHaveAttribute('title', 'heals 0.75 of max hp at once');
+    const does = within(panel).getByText(/^heals 10 hp or 20% of max hp/);
+    expect(does).toHaveAttribute('title', expect.stringMatching(/^heals 10 hp or 0.2 of max hp/));
     expect(within(panel).queryByRole('button', { name: 'Drink short sword' })).toBeNull();
     fireEvent.click(button(panel, 'Drink potion of healing'));
     await waitFor(() => expect(posts(api)).toHaveLength(1));
@@ -272,18 +278,25 @@ describe('a potion', () => {
   });
 
   it('shows what works on the entity and for how long, and nothing that has ended', async () => {
-    mockWorld(spectator({ timedEffects: [hasty, over] }));
+    mockWorld(
+      spectator({ damageable: true, hp: 7, maxHp: 10, timedEffects: [hasty, over, shell] }),
+    );
     renderAt(AREA_PATH);
     const frame = await screen.findByRole('region', { name: 'Your entity' });
     const effects = within(within(frame).getByRole('list', { name: 'Working on it' }));
     expect(effects.getAllByRole('listitem').map((each) => each.textContent)).toEqual([
-      'haste 38 s',
+      'haste 38 s left',
+      'stone shell 5.432 hp, 50 s left',
     ]);
-    expect(effects.getByText('haste 38 s')).toHaveAttribute(
+    expect(effects.getByText('haste 38 s left')).toHaveAttribute(
       'title',
-      'walking speed ×1.5, attack speed ×1.50001; 38 s left',
+      expect.stringMatching(/^everything but waiting takes 0\.66.* of its time, 38 s left$/),
     );
     expect(within(frame).getByText('1.5 m/s')).toBeInTheDocument();
+    expect(within(frame).getByRole('meter', { name: 'HP' })).toHaveAttribute(
+      'aria-valuetext',
+      expect.stringMatching(/ \+ 5\.432 shell$/),
+    );
   });
 });
 

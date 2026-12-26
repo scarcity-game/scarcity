@@ -10,22 +10,20 @@ import java.util.function.Consumer;
 import java.util.stream.Stream;
 
 /**
- * An {@code entity}: something at a position in an area (docs/resources.md; actions: docs/actions.md). Its class
- * is picked by {@code entityKind} and {@code prototype} ({@link Prototypes}); a prototype is data (a JSON file of
- * its defaults), with a class only when it has keys of its own ({@link Stairs}, {@link Creature}).
+ * An {@code entity}: something at a position in an area (docs/resources.md; actions: docs/actions.md). Its class is picked by
+ * {@code entityKind} and {@code prototype} ({@link Prototypes}); a prototype is data (a JSON file of its defaults), with a class only
+ * when it has keys of its own ({@link Stairs}, {@link Creature}).
  *
- * <p>Every entity but a placeholder is a physical object, in SI units (docs/creatures.md): {@code mass} in grams
- * and {@code radius} in metres, which a stored one has ({@link #requireStored()}); {@code speed} in m/s for one
- * that moves. {@code overlap}: others can stand on or in it. {@code damageable}: damage affects its {@code hp},
- * which it has exactly when it is damageable. Both flags are always written, and absent in JSON reads as false. A
- * creature has {@link Attributes} ({@code level}, {@code strength}, {@code dexterity}, {@code intelligence}: all
- * four or none) and a {@code faction}, both from its prototype.
+ * <p>Every entity but a placeholder is a physical object, in SI units (docs/creatures.md): {@code mass} in grams and {@code radius} in
+ * metres, which a stored one has ({@link #requireStored()}); {@code speed} in m/s for one that moves. {@code overlap}: others can stand
+ * on or in it. {@code damageable}: damage affects its {@code hp}, which it has exactly when it is damageable. Both flags are always
+ * written, and absent in JSON reads as false. A creature has {@link Attributes} ({@code level}, {@code strength}, {@code dexterity},
+ * {@code intelligence}: all four or none) and a {@code faction}, both from its prototype.
  *
- * <p>Optional keys ({@code mass}, {@code speed}, {@code vision}, {@code radius}, {@code hp},
- * {@code actionInProgress}, {@code behaviour}, {@code controller}) are null here and absent in JSON.
- * {@code actions} is never null; an empty list is absent in JSON. An entity has at most one of {@code behaviour}
- * and {@code controller}. {@code position} is null on a prototype and on the template of an entity not created
- * yet ({@link EntityTemplate}); the store needs it ({@link #requireStored()}).
+ * <p>Optional keys ({@code mass}, {@code speed}, {@code vision}, {@code radius}, {@code hp}, {@code actionInProgress},
+ * {@code behaviour}, {@code controller}) are null here and absent in JSON. {@code actions} is never null; an empty list is absent in
+ * JSON. An entity has at most one of {@code behaviour} and {@code controller}. {@code position} is null on a prototype and on the
+ * template of an entity not created yet ({@link EntityTemplate}); the store needs it ({@link #requireStored()}).
  */
 public abstract class Entity extends Affectable {
 
@@ -58,14 +56,12 @@ public abstract class Entity extends Affectable {
     private Double intelligence;
     private String faction;
     private String spawner;
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private List<String> foes;
+    @JsonInclude(JsonInclude.Include.NON_EMPTY) private List<String> foes;
     @JsonProperty
     private Boolean overlap;
     @JsonProperty
     private Boolean damageable;
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private List<String> actions;
+    @JsonInclude(JsonInclude.Include.NON_EMPTY) private List<String> actions;
     private ActionInProgress actionInProgress;
     private Behaviour behaviour;
     private Controller controller;
@@ -168,7 +164,7 @@ public abstract class Entity extends Affectable {
 
     /** The same wall with its shape read from {@code wallCell}, the cell it names (its position becomes the cell's centroid); nothing of the cell is written with it. */
     public final Entity resolve(Cell wallCell) {
-        EntityShapes.checkWall(id(), cell, wallCell);
+        ShapeKeys.checkWall(id(), cell, wallCell);
         Entity copy = copy();
         copy.cellPolygon = wallCell.shape();
         copy.position = wallCell.position();
@@ -181,13 +177,24 @@ public abstract class Entity extends Affectable {
     }
 
     /**
-     * Its shape: a circle of its {@code radius} at its {@code position}, its polygon, or its cell's polygon; null
-     * on an entity with none (a placeholder, a prototype).
+     * Its shape: a circle of its {@code radius} at its {@code position}, its polygon, or its cell's polygon; null on an entity with
+     * none (a placeholder, a prototype).
      *
      * @throws IllegalStateException with a radius but no position yet, or a cell not {@link #resolve resolved} (#345)
      */
     public Shape shape() {
-        return EntityShapes.of(id(), position, radius, polygon, cell, cellPolygon);
+        return new ShapeKeys(cell, radius, polygon).shape(id(), position, cellPolygon);
+    }
+
+    /** How far one {@code step} may take it, in metres: {@link #stepReach}, 0 with no speed. */
+    public final double stepLimit() {
+        Double reach = stepReach();
+        return reach == null ? 0.0 : reach;
+    }
+
+    /** The side it is on: its faction, {@link Factions#PLAYER} for a player; null for none. */
+    public String side() {
+        return faction;
     }
 
     public Double hp() {
@@ -280,7 +287,7 @@ public abstract class Entity extends Affectable {
         vision = Check.optionalPositive(vision, "vision");
         radius = Check.optionalPositive(radius, "radius");
         material = material == null ? null : Check.text(material, "material");
-        validateShape();
+        position = new ShapeKeys(cell, radius, polygon).checked(position);
         hp = Check.optionalNonNegative(hp, "hp");
         validateProgress();
         Attributes.checkAllOrNone(level, strength, dexterity, intelligence);
@@ -291,7 +298,7 @@ public abstract class Entity extends Affectable {
             throw new IllegalArgumentException("hp: only a damageable entity has hp");
         }
         actions = actions == null ? List.of() : List.copyOf(actions);
-        actions.forEach(a -> Check.text(a, "actions"));
+        actions.forEach(action -> Check.text(action, "actions"));
         if (behaviour != null && controller != null) {
             throw new IllegalArgumentException("controller: an entity with a behaviour has no controller");
         }
@@ -311,14 +318,7 @@ public abstract class Entity extends Affectable {
         faction = faction == null ? null : Check.text(faction, "faction");
         spawner = spawner == null ? null : Ids.require(ResourceKind.ENTITY.prefix(), spawner);
         foes = foes == null ? List.of() : List.copyOf(foes);
-        foes.forEach(f -> Ids.require(ResourceKind.ENTITY.prefix(), f));
-    }
-
-    private void validateShape() {
-        EntityShapes.checkKeys(cell, radius, polygon);
-        if (polygon != null) {
-            position = polygon.centroid();
-        }
+        foes.forEach(foe -> Ids.require(ResourceKind.ENTITY.prefix(), foe));
     }
 
     @Override
@@ -358,88 +358,88 @@ public abstract class Entity extends Affectable {
 
     /** The same entity with this outline (a convex polygon), and its centroid as the position; null drops it. */
     public final Entity withPolygon(List<Position> newPolygon) {
-        return validated(c -> c.polygon = newPolygon == null ? null : new Shape.Polygon(newPolygon));
+        return validated(changed -> changed.polygon = newPolygon == null ? null : new Shape.Polygon(newPolygon));
     }
 
     public final Entity withName(String newName) {
-        return validated(c -> c.name = newName);
+        return validated(changed -> changed.name = newName);
     }
 
     public final Entity withMass(Double newMass) {
-        return validated(c -> c.mass = newMass);
+        return validated(changed -> changed.mass = newMass);
     }
 
     /** The same entity made of {@code newMaterial} (a {@link Materials} name); null drops it. */
     public final Entity withMaterial(String newMaterial) {
-        return validated(c -> c.material = newMaterial);
+        return validated(changed -> changed.material = newMaterial);
     }
 
     public final Entity withSpeed(Double newSpeed) {
-        return validated(c -> c.speed = newSpeed);
+        return validated(changed -> changed.speed = newSpeed);
     }
 
     public final Entity withVision(Double newVision) {
-        return validated(c -> c.vision = newVision);
+        return validated(changed -> changed.vision = newVision);
     }
 
     public final Entity withRadius(Double newRadius) {
-        return validated(c -> c.radius = newRadius);
+        return validated(changed -> changed.radius = newRadius);
     }
 
     public final Entity withHp(Double newHp) {
-        return validated(c -> c.hp = newHp);
+        return validated(changed -> changed.hp = newHp);
     }
 
     public final Entity withMaxHp(Double newMaxHp) {
-        return validated(c -> c.maxHp = newMaxHp);
+        return validated(changed -> changed.maxHp = newMaxHp);
     }
 
     public final Entity withHpPerLevel(Double newHpPerLevel) {
-        return validated(c -> c.hpPerLevel = newHpPerLevel);
+        return validated(changed -> changed.hpPerLevel = newHpPerLevel);
     }
 
     public final Entity withSkillPoints(Integer newSkillPoints) {
-        return validated(c -> c.skillPoints = newSkillPoints);
+        return validated(changed -> changed.skillPoints = newSkillPoints);
     }
 
     /** The same entity with these skills (name to level, in order); an empty map or null: none discovered. */
     public final Entity withSkills(Map<String, Double> newSkills) {
-        return validated(c -> c.skills = newSkills);
+        return validated(changed -> changed.skills = newSkills);
     }
 
     /** The same entity with these attributes; null drops them. */
     public final Entity withAttributes(Attributes newAttributes) {
-        return validated(c -> {
-            c.level = newAttributes == null ? null : newAttributes.level();
-            c.strength = newAttributes == null ? null : newAttributes.strength();
-            c.dexterity = newAttributes == null ? null : newAttributes.dexterity();
-            c.intelligence = newAttributes == null ? null : newAttributes.intelligence();
+        return validated(changed -> {
+            changed.level = newAttributes == null ? null : newAttributes.level();
+            changed.strength = newAttributes == null ? null : newAttributes.strength();
+            changed.dexterity = newAttributes == null ? null : newAttributes.dexterity();
+            changed.intelligence = newAttributes == null ? null : newAttributes.intelligence();
         });
     }
 
     /** The same entity on the side {@code newFaction}; null drops it. */
     public final Entity withFaction(String newFaction) {
-        return validated(c -> c.faction = newFaction);
+        return validated(changed -> changed.faction = newFaction);
     }
 
     /** The same entity made by the den {@code newSpawner}, an entity id; null drops it. */
     public final Entity withSpawner(String newSpawner) {
-        return validated(c -> c.spawner = newSpawner);
+        return validated(changed -> changed.spawner = newSpawner);
     }
 
     /** The same entity as {@code newPrototype}, one its class's {@code validate} accepts (a stage, {@link Ageable}). */
     protected final Entity withPrototype(String newPrototype) {
-        return validated(c -> c.prototype = newPrototype);
+        return validated(changed -> changed.prototype = newPrototype);
     }
 
     /** The same entity with {@code foe}, an entity id, among its {@link #foes()}; itself if it is already. */
     public final Entity withFoe(String foe) {
         return foes.contains(foe) ? this
-                : validated(c -> c.foes = Stream.concat(foes.stream(), Stream.of(foe)).toList());
+                : validated(changed -> changed.foes = Stream.concat(foes.stream(), Stream.of(foe)).toList());
     }
 
     public final Entity withOverlap(boolean newOverlap) {
-        return validated(c -> c.overlap = newOverlap);
+        return validated(changed -> changed.overlap = newOverlap);
     }
 
     /** Not damageable drops the {@code hp}; damageable needs one before it is stored. */
@@ -452,22 +452,22 @@ public abstract class Entity extends Affectable {
     }
 
     public final Entity withActions(List<String> newActions) {
-        return validated(c -> c.actions = newActions);
+        return validated(changed -> changed.actions = newActions);
     }
 
-    /** The same entity doing {@code a}; null makes it idle. */
-    public final Entity withAction(ActionInProgress a) {
+    /** The same entity doing {@code newAction}; null makes it idle. */
+    public final Entity withAction(ActionInProgress newAction) {
         Entity copy = copy();
-        copy.actionInProgress = a;
+        copy.actionInProgress = newAction;
         return copy;
     }
 
     public final Entity withBehaviour(Behaviour newBehaviour) {
-        return validated(c -> c.behaviour = newBehaviour);
+        return validated(changed -> changed.behaviour = newBehaviour);
     }
 
     public final Entity withController(Controller newController) {
-        return validated(c -> c.controller = newController);
+        return validated(changed -> changed.controller = newController);
     }
 
     /** A copy with {@code change} made to it, validated. */

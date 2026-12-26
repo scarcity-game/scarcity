@@ -29,4 +29,32 @@ public record Position(
         double eighths = Math.atan2(other.x - x, other.y - y) / (2 * Math.PI) * all.length;
         return all[Math.floorMod(Math.round(eighths), all.length)];
     }
+
+    /** Twice the signed area of this, {@code to} and {@code point}: positive when {@code point} is left of this to {@code to}. */
+    public double cross(Position to, Position point) {
+        return (to.x - x) * (point.y - y) - (to.y - y) * (point.x - x);
+    }
+
+    /** The point {@code distance} metres from here toward {@code target}, past it if farther; here when it is this place. */
+    public Position toward(Position target, double distance) {
+        double length = distanceTo(target);
+        if (length == 0.0) {
+            return this;
+        }
+        return new Position(x + (target.x - x) * distance / length, y + (target.y - y) * distance / length);
+    }
+
+    /** The point {@code distance} metres from here at {@code angle}, in radians from the x axis. */
+    public Position toward(double angle, double distance) {
+        return new Position(x + distance * Math.cos(angle), y + distance * Math.sin(angle));
+    }
+
+    /** The point moved from here {@code times} times by ({@code dx}, {@code dy}). */
+    public Position moved(double dx, double dy, double times) {
+        return new Position(x + times * dx, y + times * dy);
+    }
+
+    public Position midpoint(Position other) {
+        return new Position((x + other.x) / 2, (y + other.y) / 2);
+    }
 }

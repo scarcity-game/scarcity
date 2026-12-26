@@ -1,12 +1,13 @@
 package com.pessimisticit.scarcity.world.seed;
 
 import com.pessimisticit.scarcity.resourcemodel.JdbcResourceStore;
-import com.pessimisticit.scarcity.world.model.Resource;
 import com.pessimisticit.scarcity.resourcemodel.ResourceStore;
+import com.pessimisticit.scarcity.world.model.Resource;
 import com.zaxxer.hikari.HikariDataSource;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.SplittableRandom;
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.BeforeEach;
@@ -16,7 +17,6 @@ import org.junit.jupiter.api.parallel.ResourceLock;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
-import java.util.Map;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.utility.DockerImageName;
 
@@ -66,7 +66,7 @@ abstract class DbTest {
     /** A seeder drawing from a fixed seed, noting each generated area in {@link #generated}. */
     Seeder seeder() {
         return new Seeder(resourceStore, new TransactionTemplate(new DataSourceTransactionManager(DATA_SOURCE)),
-                new SplittableRandom(42), (areaId, level) -> generated.add(areaId));
+                new Seeder.Recipe(new SplittableRandom(42)), (areaId, level) -> generated.add(areaId));
     }
 
     Resource get(String id) {

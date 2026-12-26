@@ -1,6 +1,6 @@
 import { exactQuantity, formatQuantity, formatRoughQuantity } from '../../format/units.ts';
 import type { Resource } from '../../resources/cache.ts';
-import { resourceName } from '../../views/GamesView.tsx';
+import { resourceName } from '../../resources/resourceName.ts';
 import { ActionError } from './ActionError.tsx';
 import { KEY_STEP } from './steps.ts';
 import type { Navigation, Outlook } from './useNavigation.ts';

@@ -1,7 +1,6 @@
 package com.pessimisticit.scarcity.orbital;
 
 import com.pessimisticit.scarcity.controller.Choice;
-import com.pessimisticit.scarcity.controller.ClearStep;
 import com.pessimisticit.scarcity.orbital.OrbitalProperties.StepSettings;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.rules.Step;
@@ -12,7 +11,7 @@ import org.springframework.stereotype.Component;
  * {@code step} to the next point of the orbit: the entity's actual angle around the centre
  * plus {@code arc / radius}, on the circle of the configured radius. The angle comes from
  * where the entity is, so a short step (blocked, say) doesn't make the radius drift. Not feasible
- * when that step isn't clear this turn ({@link ClearStep#clear}): a mouse in the way, say.
+ * when that step isn't clear this turn ({@link Situation#clearStep}): a mouse in the way, say.
  */
 @Component
 public final class StepChoice implements Choice {
@@ -36,7 +35,7 @@ public final class StepChoice implements Choice {
     @Override
     public Plan plan(Situation situation) {
         Position to = next(situation.entity().position());
-        if (!ClearStep.clear(situation.areaView(), situation.entity(), to)) {
+        if (!situation.clearStep(to)) {
             return Plan.none("the orbit's next step to " + to + " isn't clear");
         }
         return Plan.of(Step.INSTANCE.spec(new Step.Params(to)));

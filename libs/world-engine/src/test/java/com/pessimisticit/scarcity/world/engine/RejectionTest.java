@@ -27,7 +27,7 @@ class RejectionTest {
     }
 
     private static void rejected(AreaSnapshot snap, Intent intent, Reason reason, String message) {
-        ThrowingCallable advance = () -> Engine.advance(snap, intent, new ScriptedRandom(), 1, Combat.standard());
+        ThrowingCallable advance = () -> new Engine(Combat.standard()).advance(snap, intent, new ScriptedRandom(), 1);
         assertThatThrownBy(advance)
                 .isInstanceOfSatisfying(IntentRejected.class, intentRejected -> assertThat(intentRejected.reason()).isEqualTo(reason))
                 .hasMessage(message);

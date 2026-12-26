@@ -23,7 +23,7 @@ that need a whole advance (`StrikeTest`) live in the engine.
 - After a change to a rule or a constant, regenerate `libs/combat-sim`'s reports.
 
 ## Adding a rule
-1. One class per action or effect, wired through constructors in `Combat.addTo`.
+1. One class per action or effect, wired through constructors in `Combat.withFighting`.
 2. A key it reads from an entity must be an `Entity` key in `libs/world-model`,
    since entity JSON rejects unknown keys. Document it in `docs/creatures.md` or
    `docs/items.md`.

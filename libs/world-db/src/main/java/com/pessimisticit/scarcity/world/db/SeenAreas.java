@@ -67,7 +67,7 @@ public final class SeenAreas {
         jdbc.update("""
                 INSERT INTO seen_resource (id, type, parent_id, area_id, version, state)
                 SELECT id, type, parent_id, id, ?, ?::jsonb FROM resources WHERE id = ?
-                """, seen.area().version(), StoredState.of(seen.area()), areaId);
+                """, seen.area().version(), new StoredState(seen.area()).json(), areaId);
         write(areaId, seen.things().values().stream());
     }
 
@@ -75,7 +75,7 @@ public final class SeenAreas {
     List<Change> save(SeenArea before, SeenArea after) {
         String areaId = after.area().id();
         jdbc.update("UPDATE seen_resource SET version = ?, state = ?::jsonb WHERE id = ?", after.area().version(),
-                StoredState.of(after.area()), areaId);
+                new StoredState(after.area()).json(), areaId);
         List<Object[]> gone = before.things().keySet().stream().filter(id -> !after.things().containsKey(id))
                 .map(id -> new Object[] {id}).toList();
         jdbc.batchUpdate("DELETE FROM seen_resource WHERE id = ?", gone);
@@ -91,7 +91,7 @@ public final class SeenAreas {
     /** One that was in another area's view is only in this one now: it was seen here. */
     private void write(String areaId, Stream<Seen> things) {
         List<Object[]> rows = things.map(seen -> new Object[] {seen.resource().id(), seen.resource().resourceKind().prefix(),
-                seen.parent(), areaId, seen.resource().version(), StoredState.of(seen.resource())}).toList();
+                seen.parent(), areaId, seen.resource().version(), new StoredState(seen.resource()).json()}).toList();
         jdbc.batchUpdate("""
                 INSERT INTO seen_resource (id, type, parent_id, area_id, version, state) VALUES (?, ?, ?, ?, ?, ?::jsonb)
                 ON CONFLICT (id) DO UPDATE SET parent_id = excluded.parent_id, area_id = excluded.area_id,

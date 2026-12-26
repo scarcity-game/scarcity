@@ -1,5 +1,5 @@
 import { isRemembered, type Resource } from '../resources/cache.ts';
-import { resourceName } from '../views/GamesView.tsx';
+import { resourceName } from '../resources/resourceName.ts';
 import { useStuckTurn } from './useStuckTurn.ts';
 
 interface Props {

@@ -28,7 +28,12 @@ describe('LogPanel in replay mode', () => {
   it('calls onSelect on click and on Enter or Space, only for the entry itself', () => {
     const onSelect = vi.fn();
     const { container } = renderGameLog(
-      <LogPanel entries={throwEntries} resources={new Map()} currentSeq={null} onSelect={onSelect} />,
+      <LogPanel
+        entries={throwEntries}
+        resources={new Map()}
+        currentSeq={null}
+        onSelect={onSelect}
+      />,
     );
     // A nested entry: the click goes to the innermost entry only.
     fireEvent.click(container.querySelector('.log-entry[data-seq="17"]')!);
@@ -44,7 +49,12 @@ describe('LogPanel in replay mode', () => {
   it('shows the intent that starts the throw tree, and selects it', () => {
     const onSelect = vi.fn();
     const { container } = renderGameLog(
-      <LogPanel entries={throwEntries} resources={new Map()} currentSeq={null} onSelect={onSelect} />,
+      <LogPanel
+        entries={throwEntries}
+        resources={new Map()}
+        currentSeq={null}
+        onSelect={onSelect}
+      />,
     );
     const intent = container.querySelector('.log-entry[data-seq="13"]')!;
     expect(intent).toHaveAttribute('data-kind', 'intent');

@@ -6,6 +6,7 @@ import java.util.BitSet;
 import java.util.List;
 import java.util.SplittableRandom;
 import java.util.stream.Stream;
+import org.junit.jupiter.api.Named;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -32,13 +33,13 @@ class PairsTest {
 
     static Stream<Arguments> pairs() {
         return TESSELLATIONS.stream().flatMap(tessellation -> GENERATORS.stream().flatMap(generator -> Stream.iterate(0L, seed -> seed + 1)
-                .limit(20).map(seed -> Arguments.of(tessellation.type(), generator.type(), tessellation, generator, seed))));
+                .limit(20).map(seed -> Arguments.of(Named.of(tessellation.type(), tessellation),
+                        Named.of(generator.type(), generator), seed))));
     }
 
-    @ParameterizedTest(name = "{0} with {1}, seed {4}")
+    @ParameterizedTest(name = "{0} with {1}, seed {2}")
     @MethodSource("pairs")
-    void theStairsAreJoinedForThePasser(String tessellationType, String generatorType, Tessellation tessellation,
-            Generator generator, long seed) {
+    void theStairsAreJoinedForThePasser(Tessellation tessellation, Generator generator, long seed) {
         Chance chance = new Chance(new SplittableRandom(seed));
         CellGraph graph = tessellation.make(W, H, WorldGen.cellSize(DIVER), chance);
         Plan plan = generator.generate(graph, chance, NEED);
@@ -52,11 +53,11 @@ class PairsTest {
         assertThat(open.stream()).noneMatch(graph::onBorder);
     }
 
-    @ParameterizedTest(name = "{0} with {1}, seed {4}")
+    @ParameterizedTest(name = "{0} with {1}, seed {2}")
     @MethodSource("pairs")
-    void makeIsTheTessellationThenTheGenerator(String tessellationType, String generatorType,
-            Tessellation tessellation, Generator generator, long seed) {
-        Layout layout = WorldGen.make(W, H, DIVER, tessellation, generator, new SplittableRandom(seed));
+    void makeIsTheTessellationThenTheGenerator(Tessellation tessellation, Generator generator, long seed) {
+        Layout layout = new WorldGen(tessellation, generator).make(Frames.box(W, H, DIVER), DIVER,
+                new SplittableRandom(seed));
         Chance chance = new Chance(new SplittableRandom(seed));
         CellGraph graph = tessellation.make(W, H, WorldGen.cellSize(DIVER), chance);
         Plan plan = generator.generate(graph, chance, NEED);

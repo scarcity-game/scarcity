@@ -1,6 +1,6 @@
 package com.pessimisticit.scarcity.brawler;
 
-import com.pessimisticit.scarcity.combat.Strike;
+import com.pessimisticit.scarcity.combat.Reach;
 import com.pessimisticit.scarcity.controller.Choice;
 import com.pessimisticit.scarcity.hunting.Quarry;
 import com.pessimisticit.scarcity.world.model.Entity;
@@ -9,7 +9,7 @@ import java.util.Optional;
 
 /**
  * The chase half of {@link StepChoice}: {@code step} along the way to the quarry ({@link Quarry#step}), feasible while it is out of reach
- * and there is a way: toward the first waypoint, at most its step's reach ({@link Step#reach}) and at
+ * and there is a way: toward the first waypoint, at most its step's reach ({@link Entity#stepLimit}) and at
  * most {@code brawler.step.max-distance}. The way is planned again every turn, so a quarry that
  * moved costs nothing.
  */
@@ -34,7 +34,7 @@ public final class ChaseChoice implements Choice {
         if (target.isEmpty()) {
             return Plan.none("nobody to fight in range");
         }
-        if (Strike.inReach(situation.areaView(), situation.entity(), target.get())) {
+        if (new Reach(situation.entity(), target.get()).inReach(situation.areaView())) {
             return Plan.none(target.get().id() + " is in reach");
         }
         return quarry.step(situation, maxDistance).map(to -> Plan.of(Step.INSTANCE.spec(new Step.Params(to))))

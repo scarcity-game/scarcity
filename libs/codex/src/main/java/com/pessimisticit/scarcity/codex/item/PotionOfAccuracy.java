@@ -1,21 +1,22 @@
 package com.pessimisticit.scarcity.codex.item;
 
-import com.pessimisticit.scarcity.world.model.Capacity;
+import com.pessimisticit.scarcity.codex.effect.Effects;
 import com.pessimisticit.scarcity.world.model.item.Potion;
 import com.pessimisticit.scarcity.world.model.rules.Draught;
-import java.util.Map;
 
-/** A potion of accuracy: surer blows and throws for a fight or two. */
+/** A potion of accuracy: better aim until enough attacks have landed. */
 public final class PotionOfAccuracy extends Potion {
 
     /** Its prototype's name. */
     public static final String PROTOTYPE = "potion-of-accuracy";
 
-    private static final Draught DRAUGHT = new Draught.Lasts("accuracy", 60.0, Map.of(Capacity.ACCURACY, 2.0));
+    private static final int LEVEL = 5;
+
+    private static final Draught DRAUGHT = new Draught.Lasts(Effects.ACCURACY.at(LEVEL));
 
     /** Its prototype's values: for Jackson, and its prototype ({@code ItemPrototypes}). */
     public PotionOfAccuracy() {
-        super(PROTOTYPE, "potion of accuracy");
+        super(PROTOTYPE, "potion of accuracy (" + LEVEL + ")");
     }
 
     @Override

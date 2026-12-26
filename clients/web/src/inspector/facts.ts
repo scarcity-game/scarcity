@@ -10,7 +10,8 @@ import {
   type Quantity,
 } from '../format/units.ts';
 import { actionObject, doing } from '../format/actionWords.ts';
-import { changesWords, draughtWords, effectName } from '../format/effectWords.ts';
+import { draughtWords, effectName, effectState } from '../format/effectWords.ts';
+import { field } from '../resources/fields.ts';
 import { boundsOfEntity, cellOf, polygonOf, sizeOf } from '../components/shapes.ts';
 import { cellFacts, cellKeyFacts, type CellLookup } from './cellFacts.ts';
 import { isRemembered, type Resource } from '../resources/cache.ts';
@@ -70,9 +71,8 @@ export function collisionOf(overlap: unknown): string {
 
 /** A position, scaled like a length. */
 export function positionOf(position: unknown): Shown {
-  const point = position as { x?: unknown; y?: unknown } | undefined;
-  const x = numberOf(point?.x);
-  const y = numberOf(point?.y);
+  const x = numberOf(field(position, 'x'));
+  const y = numberOf(field(position, 'y'));
   return x === null || y === null ? NOTHING : { value: formatPoint(x, y), title: exactPoint(x, y) };
 }
 
@@ -226,10 +226,9 @@ export interface Facts {
 /** A row for each thing that works on it for a while; none for one last seen some time ago. */
 function workingFacts(entity: Resource, { now }: Surroundings): Fact[] {
   if (now === undefined || isRemembered(entity)) return [];
-  return workingOn(entity, now).map(({ name, until, changes }) => ({
-    label: effectName(name),
-    value: `${changesWords(changes).value}, ${formatQuantity(until - now, 'time')} left`,
-    title: `${changesWords(changes).title}, ${exactQuantity(until - now, 'time')} left`,
+  return workingOn(entity, now).map((effect) => ({
+    label: effectName(effect.name, effect.level),
+    ...effectState(effect, now),
   }));
 }
 

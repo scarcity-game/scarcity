@@ -1,30 +1,36 @@
 package com.pessimisticit.scarcity.world.model.rules;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.pessimisticit.scarcity.world.model.Capacity;
+import com.pessimisticit.scarcity.world.model.Amount;
 import com.pessimisticit.scarcity.world.model.Check;
-import com.pessimisticit.scarcity.world.model.TimedEffect;
-import java.util.Map;
+import com.pessimisticit.scarcity.world.model.EffectTemplate;
+import java.util.List;
 
 /**
- * What drinking a potion does (docs/items.md, "Potions"): an effect, all but whom it is on. The rule that has it
+ * What drinking a potion does (docs/items.md, "Potions"): effects, all but whom they are on. The rule that has it
  * drunk triggers {@link #on} and asks nothing else, so a new potion is a new item class, and a new sort of potion one
  * more record here. Its components are what a client tells the player before it is drunk.
  */
 public sealed interface Draught {
 
-    /** The effect it sets off on {@code drinker}. */
-    EffectCall<?> on(String drinker);
+    /** The effects it sets off on {@code drinker}, in order. */
+    List<EffectCall<?>> on(String drinker);
 
-    /** The name of that effect, by which a client finds its words. */
+    /** The name of the first, by which a client finds its words. */
     @JsonProperty("effect")
     String effect();
 
-    /** Gives back at once {@code share} of max hp. */
-    record Heals(double share) implements Draught {
+    /** Gives back {@code amount} of hp at once, and then works as {@code effectTemplate} says. */
+    record Heals(Amount amount, EffectTemplate effectTemplate) implements Draught {
+        public Heals {
+            Check.required(amount, "amount");
+            Check.required(effectTemplate, "effectTemplate");
+        }
+
         @Override
-        public EffectCall<?> on(String drinker) {
-            return Heal.INSTANCE.call(new Heal.Params(drinker, share));
+        public List<EffectCall<?>> on(String drinker) {
+            return List.of(Heal.INSTANCE.call(new Heal.Params(drinker, amount)),
+                    Affect.INSTANCE.call(new Affect.Params(drinker, effectTemplate)));
         }
 
         @Override
@@ -33,16 +39,15 @@ public sealed interface Draught {
         }
     }
 
-    /** Works for {@code seconds} as the {@link TimedEffect} {@code name}. */
-    record Lasts(String name, double seconds, Map<Capacity, Double> changes) implements Draught {
+    /** Works for a while as {@code effectTemplate} says. */
+    record Lasts(EffectTemplate effectTemplate) implements Draught {
         public Lasts {
-            Check.positive(seconds, "seconds");
-            changes = TimedEffect.checked(changes);
+            Check.required(effectTemplate, "effectTemplate");
         }
 
         @Override
-        public EffectCall<?> on(String drinker) {
-            return Affect.INSTANCE.call(new Affect.Params(drinker, name, seconds, changes));
+        public List<EffectCall<?>> on(String drinker) {
+            return List.of(Affect.INSTANCE.call(new Affect.Params(drinker, effectTemplate)));
         }
 
         @Override
@@ -54,8 +59,8 @@ public sealed interface Draught {
     /** Raises max hp by {@code share} of it, for good. */
     record GivesMaxHp(double share) implements Draught {
         @Override
-        public EffectCall<?> on(String drinker) {
-            return GainMaxHp.INSTANCE.call(new GainMaxHp.Params(drinker, share));
+        public List<EffectCall<?>> on(String drinker) {
+            return List.of(GainMaxHp.INSTANCE.call(new GainMaxHp.Params(drinker, share)));
         }
 
         @Override
@@ -67,8 +72,8 @@ public sealed interface Draught {
     /** Raises strength by {@code strength}, for good. */
     record GivesStrength(double strength) implements Draught {
         @Override
-        public EffectCall<?> on(String drinker) {
-            return GainStrength.INSTANCE.call(new GainStrength.Params(drinker, strength));
+        public List<EffectCall<?>> on(String drinker) {
+            return List.of(GainStrength.INSTANCE.call(new GainStrength.Params(drinker, strength)));
         }
 
         @Override
@@ -80,8 +85,8 @@ public sealed interface Draught {
     /** Gives the experience of {@code levels} (a share of one) of the drinker's character level. */
     record GivesExperience(double levels) implements Draught {
         @Override
-        public EffectCall<?> on(String drinker) {
-            return GainExperience.INSTANCE.call(new GainExperience.Params(drinker, levels));
+        public List<EffectCall<?>> on(String drinker) {
+            return List.of(GainExperience.INSTANCE.call(new GainExperience.Params(drinker, levels)));
         }
 
         @Override

@@ -1,43 +1,43 @@
 package com.pessimisticit.scarcity.world.model;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.pessimisticit.scarcity.world.model.rules.Breakdown;
 
 /**
  * A number of a creature that a {@link TimedEffect} may change (docs/creatures.md, "Timed effects"). A rule that uses
- * one reads it through {@link Entity#changed}. An effect's amount multiplies it, but for {@link #PROTECTION}, which it
- * is added to: armour is often 0.
+ * one reads it through {@link Entity#changed}.
  */
 public enum Capacity {
-    /** The hp it regains each second. */
-    @JsonProperty("regeneration") REGENERATION(Breakdown.Operation.MULTIPLY),
-    /** How hard it is to hit. */
-    @JsonProperty("evasion") EVASION(Breakdown.Operation.MULTIPLY),
-    /** The damage of its blows and throws, before the target's armour. */
-    @JsonProperty("damage") DAMAGE(Breakdown.Operation.MULTIPLY),
+    /** How quickly it does everything it does, walking included; waiting takes as long as ever. */
+    @JsonProperty("speed") SPEED(false),
+    /** Its strength, for all that strength does. */
+    @JsonProperty("strength") STRENGTH(false),
     /** How well its blows and throws are aimed. */
-    @JsonProperty("accuracy") ACCURACY(Breakdown.Operation.MULTIPLY),
-    /** How fast it walks; how far one step may go stays the same. */
-    @JsonProperty("speed") SPEED(Breakdown.Operation.MULTIPLY),
-    /** How quickly it strikes, bashes and throws: divides the time each takes. */
-    @JsonProperty("attack-speed") ATTACK_SPEED(Breakdown.Operation.MULTIPLY),
-    /** Its armour against every type of damage. */
-    @JsonProperty("protection") PROTECTION(Breakdown.Operation.ADD),
+    @JsonProperty("accuracy") ACCURACY(false),
+    /** Hp it gets back each second, which no blow holds back. */
+    @JsonProperty("mending") MENDING(true),
     /** How loud its steps are. */
-    @JsonProperty("step-noise") STEP_NOISE(Breakdown.Operation.MULTIPLY),
+    @JsonProperty("step-noise") STEP_NOISE(false),
     /** How faint a noise it hears. */
-    @JsonProperty("hearing") HEARING(Breakdown.Operation.MULTIPLY),
+    @JsonProperty("hearing") HEARING(false),
     /** How far it sees. */
-    @JsonProperty("vision") VISION(Breakdown.Operation.MULTIPLY);
+    @JsonProperty("vision") VISION(false);
 
-    private final Breakdown.Operation operation;
+    private final boolean adds;
 
-    Capacity(Breakdown.Operation operation) {
-        this.operation = operation;
+    Capacity(boolean adds) {
+        this.adds = adds;
     }
 
-    /** What an effect's amount does to it. */
-    public Breakdown.Operation operation() {
-        return operation;
+    /** Whether amounts are added to the number, all of them; else they multiply it, and only the strongest counts. */
+    boolean adds() {
+        return adds;
+    }
+
+    /** Which of two amounts changes the number more, whether it raises or lowers it. */
+    double stronger(double one, double other) {
+        if (adds) {
+            return Math.max(one, other);
+        }
+        return Math.abs(Math.log(one)) >= Math.abs(Math.log(other)) ? one : other;
     }
 }

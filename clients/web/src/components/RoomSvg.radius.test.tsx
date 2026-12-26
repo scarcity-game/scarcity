@@ -14,8 +14,8 @@ describe('RoomSvg with radius entities', () => {
             version: 1,
             children: [],
             name: 'pillar',
-              position: { x: 5, y: 4 },
-              radius: 0.5,
+            position: { x: 5, y: 4 },
+            radius: 0.5,
           },
         ]}
       />,
@@ -64,7 +64,7 @@ describe('RoomSvg with radius entities', () => {
             version: 1,
             children: [],
             entityKind: 'mob',
-              position: { x: 1, y: 1 },
+            position: { x: 1, y: 1 },
           },
         ]}
       />,

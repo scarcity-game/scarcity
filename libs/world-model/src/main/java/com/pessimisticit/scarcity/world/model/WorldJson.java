@@ -133,40 +133,40 @@ public final class WorldJson {
         return value;
     }
 
-    private static WorldJsonException invalid(String what, Exception e) {
-        String path = e instanceof DatabindException m ? pathOf(m) : "";
+    private static WorldJsonException invalid(String what, Exception error) {
+        String path = error instanceof DatabindException databind ? pathOf(databind) : "";
         String where = path.isEmpty() ? "" : " at '" + path + "'";
-        return new WorldJsonException(what + where + ": " + detail(e, path), path, e);
+        return new WorldJsonException(what + where + ": " + detail(error, path), path, error);
     }
 
-    private static String pathOf(DatabindException e) {
-        return e.getPath().stream()
+    private static String pathOf(DatabindException error) {
+        return error.getPath().stream()
                 .map(ref -> ref.getPropertyName() != null ? ref.getPropertyName() : String.valueOf(ref.getIndex()))
                 .collect(Collectors.joining("."));
     }
 
-    private static String detail(Exception e, String path) {
-        if (e instanceof InvalidTypeIdException t) {
-            return unknownKind(t);
+    private static String detail(Exception error, String path) {
+        if (error instanceof InvalidTypeIdException typeId) {
+            return unknownKind(typeId);
         }
-        if (e instanceof UnrecognizedPropertyException u) {
-            return u.getPropertyName() + ": unknown key";
+        if (error instanceof UnrecognizedPropertyException unrecognized) {
+            return unrecognized.getPropertyName() + ": unknown key";
         }
-        if (e instanceof MismatchedInputException m && m.getOriginalMessage().startsWith(MISSING)) {
+        if (error instanceof MismatchedInputException mismatched && mismatched.getOriginalMessage().startsWith(MISSING)) {
             return path.substring(path.lastIndexOf('.') + 1) + ": required";
         }
-        Throwable cause = e.getCause();
+        Throwable cause = error.getCause();
         if (cause instanceof IllegalArgumentException) {
             return cause.getMessage();
         }
-        return e instanceof JacksonException p ? p.getOriginalMessage() : e.getMessage();
+        return error instanceof JacksonException jackson ? jackson.getOriginalMessage() : error.getMessage();
     }
 
-    private static String unknownKind(InvalidTypeIdException e) {
-        JsonTypeInfo info = e.getBaseType().getRawClass().getAnnotation(JsonTypeInfo.class);
+    private static String unknownKind(InvalidTypeIdException error) {
+        JsonTypeInfo info = error.getBaseType().getRawClass().getAnnotation(JsonTypeInfo.class);
         String key = info == null ? "type id" : info.property();
-        return e.getTypeId() == null
+        return error.getTypeId() == null
                 ? key + ": required"
-                : key + ": unknown " + e.getBaseType().getRawClass().getSimpleName() + " '" + e.getTypeId() + "'";
+                : key + ": unknown " + error.getBaseType().getRawClass().getSimpleName() + " '" + error.getTypeId() + "'";
     }
 }

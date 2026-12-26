@@ -30,7 +30,7 @@ final class VoronoiVertices {
 
     /** One convex, counter-clockwise polygon per site that keeps an area, in site order. */
     static List<List<Position>> cells(double width, double height, List<Position> sites) {
-        List<List<VoronoiCells.Corner>> clipped = VoronoiCells.corners(width, height, sites);
+        List<List<VoronoiCells.Corner>> clipped = new VoronoiCells(width, height, sites).corners();
         Map<List<Integer>, Position> placed = placeAll(clipped, width, height, sites);
         Map<Position, Position> merged = merge(placed.values());
         List<List<Position>> cells = new ArrayList<>(clipped.size());
@@ -79,28 +79,28 @@ final class VoronoiVertices {
     /** The cell's site and the corner's two lines, ascending, each once: sides are negative. */
     private static List<Integer> key(int site, VoronoiCells.Corner corner) {
         // Sorted by hand, not with a stream: this runs twice for every corner of every cell.
-        int a = site;
-        int b = corner.lineA();
-        int c = corner.lineB();
-        if (a > b) {
-            int t = a;
-            a = b;
-            b = t;
+        int first = site;
+        int second = corner.lineA();
+        int third = corner.lineB();
+        if (first > second) {
+            int swap = first;
+            first = second;
+            second = swap;
         }
-        if (b > c) {
-            int t = b;
-            b = c;
-            c = t;
+        if (second > third) {
+            int swap = second;
+            second = third;
+            third = swap;
         }
-        if (a > b) {
-            int t = a;
-            a = b;
-            b = t;
+        if (first > second) {
+            int swap = first;
+            first = second;
+            second = swap;
         }
-        if (a == b) {
-            return b == c ? List.of(a) : List.of(a, c);
+        if (first == second) {
+            return second == third ? List.of(first) : List.of(first, third);
         }
-        return b == c ? List.of(a, b) : List.of(a, b, c);
+        return second == third ? List.of(first, second) : List.of(first, second, third);
     }
 
     /** Where the lines of {@code key} meet, from the sites in ascending order so every cell agrees. */
@@ -119,11 +119,11 @@ final class VoronoiVertices {
         double secondDy = second.y() - first.y();
         double thirdDx = third.x() - first.x();
         double thirdDy = third.y() - first.y();
-        double d = 2.0 * (secondDx * thirdDy - secondDy * thirdDx);
+        double divisor = 2.0 * (secondDx * thirdDy - secondDy * thirdDx);
         double secondSq = secondDx * secondDx + secondDy * secondDy;
         double thirdSq = thirdDx * thirdDx + thirdDy * thirdDy;
-        return new Position(first.x() + (thirdDy * secondSq - secondDy * thirdSq) / d,
-                first.y() + (secondDx * thirdSq - thirdDx * secondSq) / d);
+        return new Position(first.x() + (thirdDy * secondSq - secondDy * thirdSq) / divisor,
+                first.y() + (secondDx * thirdSq - thirdDx * secondSq) / divisor);
     }
 
     /** Where the bisector of {@code first} and {@code second} meets a side: that side's coordinate is exact. */
@@ -161,9 +161,9 @@ final class VoronoiVertices {
             parent[i] = i;
             for (int j = i - 1; j >= 0 && sorted.get(i).x() - sorted.get(j).x() <= MERGE; j--) {
                 if (sorted.get(i).distanceTo(sorted.get(j)) <= MERGE) {
-                    int a = root(parent, i);
-                    int b = root(parent, j);
-                    parent[Math.max(a, b)] = Math.min(a, b);
+                    int own = root(parent, i);
+                    int near = root(parent, j);
+                    parent[Math.max(own, near)] = Math.min(own, near);
                 }
             }
         }
@@ -175,10 +175,10 @@ final class VoronoiVertices {
     }
 
     private static int root(int[] parent, int i) {
-        int r = i;
-        while (parent[r] != r) {
-            r = parent[r];
+        int top = i;
+        while (parent[top] != top) {
+            top = parent[top];
         }
-        return r;
+        return top;
     }
 }

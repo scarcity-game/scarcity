@@ -71,7 +71,11 @@ describe('login', () => {
   it('handles a non-JSON server error and a network failure', async () => {
     mockApi({
       'POST /api/auth/login': [
-        () => new Response('<h1>502 Bad Gateway</h1>', { status: 502, headers: { 'Content-Type': 'text/html' } }),
+        () =>
+          new Response('<h1>502 Bad Gateway</h1>', {
+            status: 502,
+            headers: { 'Content-Type': 'text/html' },
+          }),
         () => Promise.reject(new TypeError('Failed to fetch')),
       ],
     });

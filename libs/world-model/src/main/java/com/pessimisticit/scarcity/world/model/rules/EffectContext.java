@@ -6,7 +6,6 @@ import com.pessimisticit.scarcity.world.model.Draw;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Heard;
 import com.pessimisticit.scarcity.world.model.Item;
-import java.util.function.UnaryOperator;
 import java.util.random.RandomGenerator;
 
 /**
@@ -28,7 +27,7 @@ public interface EffectContext extends AreaView {
     RandomGenerator random();
 
     /** Replaces an entity's state with {@code change} of it; the entity is written once at the end of the advance. */
-    void update(String id, UnaryOperator<Entity> change);
+    void update(String id, EntityChange change);
 
     /**
      * Creates an entity in {@code parentId} (the area) and returns its id: the state's own when it has

@@ -1,5 +1,6 @@
 package com.pessimisticit.scarcity.microbe;
 
+import com.pessimisticit.scarcity.combat.Reach;
 import com.pessimisticit.scarcity.combat.Strike;
 import com.pessimisticit.scarcity.controller.Choice.Situation;
 import com.pessimisticit.scarcity.controller.Hostiles;
@@ -14,7 +15,7 @@ record Prey(Situation situation) {
 
     /** The one it strikes this turn: the nearest it is hostile to, when that is in reach and not behind a wall. */
     Optional<Entity> inReach() {
-        return nearest().filter(prey -> Strike.inReach(situation.areaView(), situation.entity(), prey));
+        return nearest().filter(prey -> new Reach(situation.entity(), prey).inReach(situation.areaView()));
     }
 
     /** The one it senses this turn: the nearest it is hostile to, when that is within its vision. */

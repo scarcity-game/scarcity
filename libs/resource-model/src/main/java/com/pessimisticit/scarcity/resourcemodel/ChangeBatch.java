@@ -118,6 +118,15 @@ public record ChangeBatch(
         /** The kinds of change. */
         public enum Kind { UPDATE, CREATED, DELETED, STUB }
 
+        /** The resource an update is of, and the version the update brings it to. */
+        public record ResourceVersion(ResourceKind resourceKind, String id, long version) {
+        }
+
+        /** What an update does to its resource; any part may be empty or null, for nothing. */
+        public record Delta(ObjectNode set, List<String> unset, List<String> childrenAdded,
+                List<String> childrenRemoved) {
+        }
+
         /** Keys of a resource that are never in {@code set}: the envelope and the child list. */
         private static final Set<String> ENVELOPE = Set.of("resourceKind", "id", "version", "children");
         private static final List<String> DELTA_KEYS = List.of("set", "unset", "childrenAdded", "childrenRemoved");
@@ -163,8 +172,9 @@ public record ChangeBatch(
             }
             ObjectNode beforeNode = (ObjectNode) WorldJson.toTree(before);
             ObjectNode afterNode = (ObjectNode) WorldJson.toTree(after);
-            return update(after.resourceKind(), after.id(), after.version(), setOf(beforeNode, afterNode), unsetOf(beforeNode, afterNode),
-                    childrenAdded, childrenRemoved);
+            return update(new ResourceVersion(after.resourceKind(), after.id(), after.version()),
+                    new Delta(setOf(beforeNode, afterNode), unsetOf(beforeNode, afterNode), childrenAdded,
+                            childrenRemoved));
         }
 
         /** The own keys of {@code after} whose value is new or differs from {@code before}'s. */
@@ -202,16 +212,15 @@ public record ChangeBatch(
          * An update with the given parts; empty or null parts are left out, except that an update with
          * nothing in it carries {@code "set":{}}, so it never reads as a stub.
          */
-        public static Change update(ResourceKind kind, String id, long version, ObjectNode set, List<String> unset,
-                List<String> childrenAdded, List<String> childrenRemoved) {
-            ObjectNode node = head(kind, id);
-            node.put("version", version);
-            if (set != null && !set.isEmpty()) {
-                node.set("set", set);
+        public static Change update(ResourceVersion resourceVersion, Delta delta) {
+            ObjectNode node = head(resourceVersion.resourceKind(), resourceVersion.id());
+            node.put("version", resourceVersion.version());
+            if (delta.set() != null && !delta.set().isEmpty()) {
+                node.set("set", delta.set());
             }
-            putIds(node, "unset", unset);
-            putIds(node, "childrenAdded", childrenAdded);
-            putIds(node, "childrenRemoved", childrenRemoved);
+            putIds(node, "unset", delta.unset());
+            putIds(node, "childrenAdded", delta.childrenAdded());
+            putIds(node, "childrenRemoved", delta.childrenRemoved());
             if (node.size() == 3) {
                 node.putObject("set");
             }

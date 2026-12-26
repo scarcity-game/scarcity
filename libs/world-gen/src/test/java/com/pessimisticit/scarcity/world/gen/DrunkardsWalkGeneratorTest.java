@@ -110,7 +110,7 @@ class DrunkardsWalkGeneratorTest {
         Chance chance = new Chance(new SplittableRandom(seed));
         CellGraph graph = Tessellation.Voronoi.DEFAULT.make(52.0, 44.0, 1.0, chance);
         BitSet open = generator.generate(graph, chance, 0.4).open();
-        double[] clearance = Clearance.of(graph, open);
+        double[] clearance = new OpenCells(graph, open).clearance();
         return open.stream().mapToDouble(cell -> clearance[cell]).average().orElseThrow();
     }
 

@@ -16,7 +16,7 @@ class OrbiterMakeTest {
     private static final Owner OWNER = new Owner("0b5c8a5e-3f0e-4c4e-9a0a-8f1f6f1f2f3f", "alice");
 
     private static OrbiterGame.Orbiter make(long seed) {
-        return OrbiterGame.make(OWNER, new SplittableRandom(seed), "abc123");
+        return new OrbiterGame("abc123").make(OWNER, new SplittableRandom(seed));
     }
 
     @Test

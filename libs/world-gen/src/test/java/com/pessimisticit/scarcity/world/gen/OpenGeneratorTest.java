@@ -32,8 +32,8 @@ class OpenGeneratorTest {
 
     @Test
     void aTwelveSidedHexRoomIsFloorInsideItsOuterRing() {
-        Layout layout = WorldGen.make(new WorldGen.Frame(SIDE, SIDE, WorldGen.cellSize(PASSER),
-                new Outline.Polygon(12, 12)), PASSER, new Tessellation.Hexagons(), new OpenGenerator(),
+        Layout layout = new WorldGen(new Tessellation.Hexagons(), new OpenGenerator()).make(
+                new WorldGen.Frame(SIDE, SIDE, WorldGen.cellSize(PASSER), new Outline.Polygon(12, 12)), PASSER,
                 new SplittableRandom(7));
 
         assertThat(layout.cells()).filteredOn(cell -> !layout.outer().contains(cell.id()))

@@ -17,6 +17,7 @@ import com.pessimisticit.scarcity.world.model.rules.Death;
 import com.pessimisticit.scarcity.world.model.rules.Departure;
 import com.pessimisticit.scarcity.world.model.rules.EffectCall;
 import com.pessimisticit.scarcity.world.model.rules.EffectContext;
+import com.pessimisticit.scarcity.world.model.rules.EntityChange;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
@@ -25,7 +26,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.SortedMap;
-import java.util.function.UnaryOperator;
 import java.util.random.RandomGenerator;
 import tools.jackson.databind.node.ObjectNode;
 
@@ -106,7 +106,7 @@ final class EffectRun implements EffectContext {
     }
 
     @Override
-    public void update(String id, UnaryOperator<Entity> change) {
+    public void update(String id, EntityChange change) {
         Entity next = change.apply(areaRun.peek(id));
         areaRun.put(id, next);
         actedUpon.add(id);
@@ -301,16 +301,8 @@ final class EffectRun implements EffectContext {
         return draw;
     }
 
-    ObjectNode loggedResult() {
-        return result;
-    }
-
-    List<LogChange> changes() {
-        return changes;
-    }
-
-    List<LoggedDraw> draws() {
-        return draws;
+    EffectEntry.Outcome outcome() {
+        return new EffectEntry.Outcome(result, draws, changes);
     }
 
     List<Cancelled> cancelled() {

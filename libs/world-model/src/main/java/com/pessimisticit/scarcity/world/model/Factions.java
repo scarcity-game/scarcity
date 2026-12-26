@@ -27,20 +27,15 @@ public final class Factions {
         return Standard.RELATIONS;
     }
 
-    /** The side {@code entity} is on: {@link #PLAYER} for a player, else its faction; null for none. */
-    public static String side(Entity entity) {
-        return entity instanceof Player ? PLAYER : entity.faction();
-    }
-
     /**
      * Whether {@code self} would attack {@code other} under {@code factions}: {@code other} is one of
-     * its foes, or {@code other}'s side is in the {@code hostileTo} of {@code self}'s faction.
+     * its foes, or {@code other}'s {@link Entity#side() side} is in the {@code hostileTo} of {@code self}'s faction.
      */
     public static boolean hostile(Map<String, Faction> factions, Entity self, Entity other) {
-        return hostile(factions, self, other.id(), side(other));
+        return hostile(factions, self, other.id(), other.side());
     }
 
-    /** {@link #hostile(Map, Entity, Entity)} for another that is no longer there: its id and its {@link #side}. */
+    /** {@link #hostile(Map, Entity, Entity)} for another that is no longer there: its id and its {@link Entity#side() side}. */
     public static boolean hostile(Map<String, Faction> factions, Entity self, String otherId, String otherSide) {
         if (self.foes().contains(otherId)) {
             return true;

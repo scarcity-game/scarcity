@@ -43,7 +43,7 @@ function ScoresLink() {
 function LogoutButton() {
   const { logout } = useAuth();
   const navigate = useNavigate();
-  const onClick = () => {
+  function onClick() {
     // Router navigations are transitions; ending the session in the
     // same transition means a protected view never renders logged
     // out (which would redirect to /login?next=...) before home does.
@@ -51,7 +51,7 @@ function LogoutButton() {
       logout();
       navigate('/');
     });
-  };
+  }
   return (
     <button type="button" onClick={onClick}>
       Log out

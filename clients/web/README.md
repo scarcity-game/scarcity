@@ -9,6 +9,7 @@ Rules for changing it are in [`AGENTS.md`](AGENTS.md); the screens are listed in
 [`src/routes.tsx`](src/routes.tsx).
 
 ## Develop
+
 Node 24 (see `.nvmrc`):
 
 ```bash
@@ -38,6 +39,7 @@ SCARCITY_TRACING=on SCARCITY_OTLP_TARGET=http://localhost:4318 npm run dev
 Every variable is in `AGENTS.md`, "Configuration".
 
 ## Check
+
 ```bash
 npm run lint        # ESLint and Prettier
 npm test            # Vitest once, in jsdom; needs no service
@@ -49,6 +51,7 @@ CI runs lint, test and build. Pictures for a PR:
 [`screenshots/README.md`](screenshots/README.md).
 
 ## Docker
+
 The build context is the **repo root**, because the client bundles
 `content/sprites`. Run it from there, with the production settings (read-only
 root filesystem, `/tmp` the only writable path):

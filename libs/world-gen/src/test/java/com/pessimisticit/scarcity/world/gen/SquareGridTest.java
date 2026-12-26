@@ -52,9 +52,9 @@ class SquareGridTest {
         BitSet open = new BitSet();
         open.set(wide.cell(1, 1));
         open.set(wide.cell(5, 1));
-        assertThat(Connectivity.connect(wide, open, wide.cell(1, 1))).isEqualTo(3);
+        assertThat(new OpenCells(wide, open).connect(wide.cell(1, 1))).isEqualTo(3);
         assertThat(open.cardinality()).isEqualTo(5);
-        assertThat(Connectivity.reachable(wide, open, wide.cell(1, 1))).isEqualTo(open);
+        assertThat(new OpenCells(wide, open).reachable(wide.cell(1, 1))).isEqualTo(open);
     }
 
     private static List<Position> rect(double x0, double y0, double x1, double y1) {

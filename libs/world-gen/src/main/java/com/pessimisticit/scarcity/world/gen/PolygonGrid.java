@@ -3,7 +3,6 @@ package com.pessimisticit.scarcity.world.gen;
 import com.pessimisticit.scarcity.world.model.Position;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.IntConsumer;
 
 /**
  * Polygons (or points, as one-vertex polygons) by the square buckets their bounding boxes touch,
@@ -103,25 +102,86 @@ final class PolygonGrid {
     }
 
     /**
-     * Calls {@code each} once for every polygon whose bounding box comes within {@code reach} of
-     * the box from ({@code x0}, {@code y0}) to ({@code x1}, {@code y1}), in no set order. Every
-     * polygon nearer than {@code reach} to a point of that box is among them.
+     * Calls {@code each} once for every polygon whose bounding box meets {@code window}, in no set
+     * order. Every polygon nearer than a window's {@code reach} to a point of the box it was made
+     * round is among them.
      */
-    void near(double x0, double y0, double x1, double y1, double reach, IntConsumer each) {
-        double ax = x0 - reach;
-        double ay = y0 - reach;
-        double bx = x1 + reach;
-        double by = y1 + reach;
+    void near(Window window, Visitor each) {
+        double ax = window.minX();
+        double ay = window.minY();
+        double bx = window.maxX();
+        double by = window.maxY();
         query++;
         for (int r = row(ay); r <= row(by); r++) {
             for (int c = col(ax); c <= col(bx); c++) {
                 for (int i : buckets[r * cols + c]) {
                     if (stamp[i] != query && overlaps(i, ax, ay, bx, by)) {
                         stamp[i] = query;
-                        each.accept(i);
+                        each.visit(i);
                     }
                 }
             }
+        }
+    }
+
+    /**
+     * The distance from {@code position} to the nearest polygon's edge: searching ever wider round
+     * {@code position} until the nearest found lies inside the reach searched, so no polygon outside
+     * it can be nearer. Infinite when there is no polygon.
+     */
+    double distanceTo(Position position) {
+        double reach = 1.0;
+        while (true) {
+            Nearest nearest = new Nearest(position);
+            near(Window.around(position, reach), nearest);
+            if (nearest.least <= reach || reach > span()) {
+                return nearest.least;
+            }
+            reach *= 2;
+        }
+    }
+
+    /** What {@link #near} calls with each polygon's number. */
+    @FunctionalInterface
+    interface Visitor {
+        void visit(int polygon);
+    }
+
+    /** A box to look in: from ({@code minX}, {@code minY}) to ({@code maxX}, {@code maxY}). */
+    record Window(double minX, double minY, double maxX, double maxY) {
+
+        /** Everything within {@code reach} of {@code centre} along either axis. */
+        static Window around(Position centre, double reach) {
+            return new Window(centre.x() - reach, centre.y() - reach, centre.x() + reach, centre.y() + reach);
+        }
+
+        /** The box round {@code from} and {@code to}, {@code reach} wider on every side. */
+        static Window over(Position from, Position to, double reach) {
+            return new Window(Math.min(from.x(), to.x()) - reach, Math.min(from.y(), to.y()) - reach,
+                    Math.max(from.x(), to.x()) + reach, Math.max(from.y(), to.y()) + reach);
+        }
+    }
+
+    /** The distance from a point to the nearest of the polygons visited. */
+    private final class Nearest implements Visitor {
+
+        private final Position position;
+        private double least;
+
+        Nearest(Position position) {
+            this.position = position;
+            this.least = Double.POSITIVE_INFINITY;
+        }
+
+        @Override
+        public void visit(int polygon) {
+            List<Position> vertices = polygons.get(polygon);
+            double best = Double.POSITIVE_INFINITY;
+            for (int index = 0; index < vertices.size(); index++) {
+                Segment edge = new Segment(vertices.get(index), vertices.get((index + 1) % vertices.size()));
+                best = Math.min(best, edge.distanceTo(position));
+            }
+            least = Math.min(least, best);
         }
     }
 

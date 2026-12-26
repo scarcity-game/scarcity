@@ -43,26 +43,15 @@ public interface ResourceStore {
      * gives an empty page.
      */
     default Page<Resource> find(ResourceKind type, String gameId, Map<String, String> filter, int page, int size) {
-        return find(type, gameId, filter, List.of(), page, size);
+        return find(new ResourceQuery(type, gameId, null, filter, List.of()), page, size);
     }
 
     /**
-     * As {@link #find(ResourceKind, String, Map, int, int)}, and also only resources whose state has each key
-     * in {@code has} as a top-level key with a non-null value (presence filter). Keys are checked like filter
-     * keys (IllegalArgumentException).
+     * The resources {@code resourceQuery} describes, ordered and paged as in
+     * {@link #find(ResourceKind, Map, int, int)}. IllegalArgumentException if a filter or presence key is bad, or
+     * the game or child id is not a well-formed id of its kind; an unknown one gives an empty page.
      */
-    default Page<Resource> find(ResourceKind type, String gameId, Map<String, String> filter, List<String> has,
-            int page, int size) {
-        return find(type, gameId, null, filter, has, page, size);
-    }
-
-    /**
-     * As {@link #find(ResourceKind, String, Map, List, int, int)}, and also only the resource holding
-     * {@code childId} among its children (null: any), so at most one. IllegalArgumentException if
-     * {@code childId} is not a well-formed id; an unknown one gives an empty page.
-     */
-    Page<Resource> find(ResourceKind type, String gameId, String childId, Map<String, String> filter,
-            List<String> has, int page, int size);
+    Page<Resource> find(ResourceQuery resourceQuery, int page, int size);
 
     /** Direct children of {@code parentId}, optionally of one type. Empty page if none (or no parent). */
     Page<Resource> children(String parentId, ResourceKind type, int page, int size);

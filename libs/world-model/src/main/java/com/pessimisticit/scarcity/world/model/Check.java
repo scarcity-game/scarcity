@@ -56,6 +56,10 @@ public final class Check {
         return value == null ? null : positive(value, key);
     }
 
+    public static Double optionalFinite(Double value, String key) {
+        return value == null ? null : Double.valueOf(finite(value, key));
+    }
+
     public static Double optionalNonNegative(Double value, String key) {
         return value == null ? null : nonNegative(value, key);
     }

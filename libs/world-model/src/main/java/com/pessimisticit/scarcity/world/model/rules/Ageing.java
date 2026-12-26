@@ -1,6 +1,7 @@
 package com.pessimisticit.scarcity.world.model.rules;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.pessimisticit.scarcity.world.model.ActionSpec;
 import com.pessimisticit.scarcity.world.model.Check;
 import com.pessimisticit.scarcity.world.model.Draws;
 import com.pessimisticit.scarcity.world.model.WorldJson;
@@ -42,6 +43,13 @@ public record Ageing(String into, @JsonProperty(required = true) Spawn.Interval 
     /** Draws how long this stage lasts (not logged: only strike draws are, AGENTS.md "Randomness"). */
     public double drawWait(EffectContext ctx) {
         return Draws.truncatedGaussian(ctx.random(), after.mean(), after.sd(), after.min(), after.max()).value();
+    }
+
+    /** Draws how long {@code entity}'s stage lasts, starts its {@code age}, and returns the wait. */
+    public double start(EffectContext ctx, String entity) {
+        double wait = drawWait(ctx);
+        ctx.startAction(entity, new ActionSpec(Age.NAME, WorldJson.toObject(new Age.Params(wait))));
+        return wait;
     }
 
     private static Map<String, Ageing> load() {

@@ -1,13 +1,10 @@
 package com.pessimisticit.scarcity.world.model;
 
-/** The geometry keys of an {@link Entity}: which of radius, polygon and cell it has, and the {@link Shape} they make. */
-final class EntityShapes {
+/** The geometry keys of an {@link Entity}: which of cell, radius and polygon it has, and the {@link Shape} they make. */
+record ShapeKeys(String cell, Double radius, Shape.Polygon polygon) {
 
-    private EntityShapes() {
-    }
-
-    /** Checks that at most one of {@code cell}, {@code radius} and {@code polygon} is set. */
-    static void checkKeys(String cell, Double radius, Shape.Polygon polygon) {
+    /** Checks that at most one of them is set, and returns where the entity is: its polygon's centroid, else {@code position}. */
+    Position checked(Position position) {
         if (cell != null) {
             Ids.require(ResourceKind.CELL.prefix(), cell);
             if (radius != null || polygon != null) {
@@ -17,6 +14,7 @@ final class EntityShapes {
         if (radius != null && polygon != null) {
             throw new IllegalArgumentException("polygon: an entity has a radius or a polygon, not both");
         }
+        return polygon == null ? position : polygon.centroid();
     }
 
     /** Checks that the entity {@code id} naming {@code cell} may be resolved against {@code wallCell}: it is that cell, and a wall. */
@@ -30,8 +28,7 @@ final class EntityShapes {
     }
 
     /** See {@link Entity#shape()}. {@code id} names the entity in the error for a wall not resolved. */
-    static Shape of(String id, Position position, Double radius, Shape.Polygon polygon, String cell,
-            Shape.Polygon cellPolygon) {
+    Shape shape(String id, Position position, Shape.Polygon cellPolygon) {
         if (polygon != null) {
             return polygon;
         }

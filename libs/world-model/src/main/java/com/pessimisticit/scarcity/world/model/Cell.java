@@ -3,7 +3,6 @@ package com.pessimisticit.scarcity.world.model;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
-import com.pessimisticit.scarcity.world.model.mesh.Plane;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -114,9 +113,9 @@ public final class Cell extends Resource {
         return polygon.area();
     }
 
-    /** Metres from {@code p} to the cell's polygon: 0 inside it or on its edge. */
-    public double distanceTo(Position p) {
-        return Plane.toPolygon(p, polygon.vertices());
+    /** Metres from {@code point} to the cell's polygon: 0 inside it or on its edge. */
+    public double distanceTo(Position point) {
+        return new ConvexOutline(polygon.vertices()).distance(point);
     }
 
     /** The same cell with its version kept and these values, for the mesh. */
@@ -141,7 +140,7 @@ public final class Cell extends Resource {
         if (neighbours.size() != edges) {
             throw new IllegalArgumentException("neighbours: one per edge, " + edges + ", got " + neighbours.size());
         }
-        neighbours.forEach(n -> Check.required(n, "neighbours"));
+        neighbours.forEach(neighbour -> Check.required(neighbour, "neighbours"));
         neighbours = List.copyOf(neighbours);
         if (kind.open()) {
             Check.required(clearance, "clearance");

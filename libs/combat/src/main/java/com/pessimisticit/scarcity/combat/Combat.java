@@ -14,28 +14,26 @@ import java.util.List;
  * that decides whether something is hit and how much it is hurt ({@code strike}, {@code bash}, {@code throw}, their
  * attacks and {@code damage}). The world model holds the state they change; the math lives here.
  */
-public final class Combat {
-
-    private Combat() {
-    }
+public record Combat(Catalogue catalogue) {
 
     /**
-     * {@code base} with {@code strike}, {@code bash}, {@code throw}, {@code melee-attack}, {@code line-attack} and
-     * {@code damage}; a hit's damage kills at 0 hp (#450). {@code base} has no {@code damage} of its own.
+     * The catalogue with {@code strike}, {@code bash}, {@code throw}, {@code melee-attack}, {@code cleave},
+     * {@code line-attack} and {@code damage}; a hit's damage kills at 0 hp (#450). The catalogue has no {@code damage} of its own.
      */
-    public static Catalogue addTo(Catalogue base) {
+    public Catalogue withFighting() {
         Damage damage = Damage.INSTANCE;
         DiscoverSkill discoverSkill = DiscoverSkill.INSTANCE;
         MeleeAttack meleeAttack = new MeleeAttack(damage, discoverSkill, Noise.INSTANCE);
+        Cleave cleave = new Cleave(damage, discoverSkill, Noise.INSTANCE);
         Settle settle = new Settle(CreateItem.INSTANCE, Stack.INSTANCE);
         LineAttack lineAttack = new LineAttack(damage, discoverSkill, settle, new Break(settle), Noise.INSTANCE);
-        return base.with(
-                List.of(new Strike(meleeAttack), new Bash(meleeAttack), new Throw(lineAttack)),
-                List.of(meleeAttack, lineAttack, damage));
+        return catalogue.with(
+                List.of(new Strike(meleeAttack, cleave), new Bash(meleeAttack), new Throw(lineAttack)),
+                List.of(meleeAttack, cleave, lineAttack, damage));
     }
 
     /** {@link Catalogue#standard()} with the fighting rules: what services/world runs. */
     public static Catalogue standard() {
-        return addTo(Catalogue.standard());
+        return new Combat(Catalogue.standard()).withFighting();
     }
 }

@@ -7,7 +7,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ObjectNode;
 
 /** An {@code intent} (docs/log.md): who sent which action for which entity, and what it reported. */
-public final class IntentEntry extends LogEntry {
+public final class IntentEntry extends SettledEntry {
 
     private final String entity;
     private final Controller controller;

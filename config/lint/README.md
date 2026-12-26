@@ -10,16 +10,13 @@ their reasons are in the files:
 | `checkstyle-all-sources.xml` | main and test sources: names, imports, whitespace, hygiene |
 | `pmd-ruleset.xml` | main sources only: complexity, unused code, design rules |
 | `pmd-ruleset-all-sources.xml` | main and test sources: qualified names, dead code, test rules |
-| `checkstyle-suppressions.xml`, `checkstyle-all-sources-suppressions.xml`, `pmd-baseline.properties` | the baselines |
 
 The main compile also runs `-Xdoclint:reference`: a Javadoc link to something that doesn't exist
-fails the build. It has no baseline; fix the comment.
+fails the build; fix the comment.
 
 ## Rules
-- **The baseline is a ratchet.** Delete an entry when its code is fixed or gone. Adding one needs the
-  human's OK. New modules have none.
-- An entry covers a whole file (Checkstyle) or class (PMD) for that check, so a new violation of the
-  same check in it slips through. Review catches those.
+- **Nothing is suppressed**, in any module. Adding a suppression, a baseline or an exemption to a rule
+  needs the human's OK.
 - A method over a limit gets split, not suppressed.
 - **Never rename a JSON wire key to satisfy a naming rule**, and don't suppress it: record components
   are the wire format. Report it to the human.

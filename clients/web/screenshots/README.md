@@ -14,13 +14,13 @@ npm run screenshots -- --only descent,games --full-page
 Each scene is written as `<scene>-wide.png` and `<scene>-small.png`; small is the
 smallest supported window.
 
-| option | meaning |
-|---|---|
-| `--only a,b` | only these scenes |
-| `--out dir` | where to write (default `screenshots/out/`, git ignored) |
-| `--full-page` | the whole page, not the viewport |
-| `--dark` | the browser prefers a dark colour scheme |
-| `--app dir` | serve another checkout of `clients/web` (its `node_modules` installed or linked); fixtures and scenes still come from here |
+| option        | meaning                                                                                                                    |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `--only a,b`  | only these scenes                                                                                                          |
+| `--out dir`   | where to write (default `screenshots/out/`, git ignored)                                                                   |
+| `--full-page` | the whole page, not the viewport                                                                                           |
+| `--dark`      | the browser prefers a dark colour scheme                                                                                   |
+| `--app dir`   | serve another checkout of `clients/web` (its `node_modules` installed or linked); fixtures and scenes still come from here |
 
 - **A new scene** is one entry in `scenes.ts`: a name and a `show` function that
   drives the open page into the state to photograph. A screen other than the test
@@ -32,6 +32,7 @@ smallest supported window.
   change.
 
 ## Publishing
+
 Images live on the orphan branch `pr-assets`, under `<pr number>/`, never on the
 PR's branch. Use a worktree, so your own checkout is untouched. From the repo root:
 

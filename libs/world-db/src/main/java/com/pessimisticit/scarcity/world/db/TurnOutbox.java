@@ -9,7 +9,6 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
-import java.util.function.Predicate;
 import java.util.regex.Pattern;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.support.TransactionSynchronization;
@@ -26,18 +25,30 @@ public final class TurnOutbox {
     /** What an answer drawn afresh changes in the reason it is refused for: a distance, a duration. */
     private static final Pattern NUMBER = Pattern.compile("\\d+\\.\\d+(E-?\\d+)?");
 
+    /** Which service principals are registered intelligence services. */
+    @FunctionalInterface
+    public interface IntelligenceRegistry {
+        boolean registered(String principal);
+    }
+
+    /** Told that a transaction which wrote a turn has committed. */
+    @FunctionalInterface
+    public interface Wake {
+        void wake();
+    }
+
     private final JdbcTemplate jdbc;
-    private final Predicate<String> intelligence;
-    private final Runnable wake;
+    private final IntelligenceRegistry intelligenceRegistry;
+    private final Wake wake;
 
     /**
-     * @param intelligence whether a service principal is a registered intelligence service
+     * @param intelligenceRegistry whether a service principal is a registered intelligence service
      * @param wake called after a transaction that wrote a row commits, so the dispatcher needn't wait
      *     for its next poll
      */
-    public TurnOutbox(JdbcTemplate jdbc, Predicate<String> intelligence, Runnable wake) {
+    public TurnOutbox(JdbcTemplate jdbc, IntelligenceRegistry intelligenceRegistry, Wake wake) {
         this.jdbc = jdbc;
-        this.intelligence = intelligence;
+        this.intelligenceRegistry = intelligenceRegistry;
         this.wake = wake;
     }
 
@@ -72,7 +83,7 @@ public final class TurnOutbox {
             TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
                 @Override
                 public void afterCommit() {
-                    wake.run();
+                    wake.wake();
                 }
             });
         }
@@ -159,7 +170,7 @@ public final class TurnOutbox {
 
     private String principal(Turn turn) {
         if (turn != null && turn.controller() instanceof Controller.Service service
-                && intelligence.test(service.principal())) {
+                && intelligenceRegistry.registered(service.principal())) {
             return service.principal();
         }
         return null;
