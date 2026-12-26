@@ -56,7 +56,7 @@ class JwtConfigTest {
                 .run(ctx -> {
                     assertThat(ctx).hasFailed();
                     assertThat(ctx.getStartupFailure())
-                            .hasStackTraceContaining(RsaKeys.InvalidKeyFileException.class.getName())
+                            .hasStackTraceContaining(InvalidKeyFileException.class.getName())
                             .hasStackTraceContaining("Cannot read JWT private key file");
                 });
     }

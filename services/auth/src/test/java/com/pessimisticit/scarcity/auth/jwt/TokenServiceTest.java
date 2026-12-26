@@ -91,14 +91,14 @@ class TokenServiceTest {
 
     @Test
     void rejectsTokenFromAnotherKey() {
-        TokenService other = new TokenService(RsaKeys.generate(2048), Duration.ofHours(1),
+        TokenService other = new TokenService(new EphemeralKey(2048).generate(), Duration.ofHours(1),
                 Clock.fixed(NOW, ZoneOffset.UTC));
         assertThat(tokenService.verify(other.mint(USER, "Alice").token())).isEmpty();
     }
 
     @Test
     void rejectsForgedTokenWithOurKidButOtherKey() throws Exception {
-        KeyPair attacker = RsaKeys.generate(2048);
+        KeyPair attacker = new EphemeralKey(2048).generate();
         String token = sign((RSAPrivateKey) attacker.getPrivate(), tokenService.keyId(), claims("scarcity-auth"));
         assertThat(tokenService.verify(token)).isEmpty();
     }

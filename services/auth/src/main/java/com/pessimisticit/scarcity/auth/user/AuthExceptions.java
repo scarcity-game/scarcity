@@ -10,14 +10,14 @@ public final class AuthExceptions {
 
     /** 400. */
     public static final class InvalidRequestException extends RuntimeException {
-        private final transient List<CredentialsPolicy.FieldError> errors;
+        private final transient List<FieldError> errors;
 
-        public InvalidRequestException(List<CredentialsPolicy.FieldError> errors) {
+        public InvalidRequestException(List<FieldError> errors) {
             super("Validation failed");
             this.errors = List.copyOf(errors);
         }
 
-        public List<CredentialsPolicy.FieldError> errors() {
+        public List<FieldError> errors() {
             return errors;
         }
     }

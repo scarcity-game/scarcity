@@ -24,7 +24,7 @@ Other modules depend on this; change it only through the root agent.
 - **Username:** 3-32 of `[A-Za-z0-9_-]`, stored as entered, unique
   case-insensitively. The check before the insert only saves bcrypt work: the
   unique index is the real guard, and its violation is the `409`.
-- **Password:** NFKC-normalised first (`PasswordNormalizer`, called only from
+- **Password:** NFKC-normalised first (`Password.normalized()`, called only from
   `AuthService`), with no trimming or case folding, then 8-128 code points and
   at most 72 UTF-8 bytes. bcrypt ignores what follows byte 72, so longer ones
   are rejected, never truncated.
