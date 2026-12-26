@@ -102,7 +102,9 @@ class CommitTest extends DbTest {
             assertThat(c.kind()).isEqualTo(Change.Kind.UPDATE);
             assertThat(c.version()).isEqualTo(thrown.write(c.id()).orElseThrow().version());
         }
-        assertThat(resourceStore.get(stash).orElseThrow().version()).as("made, its item, then its mass grown").isEqualTo(3);
+        assertThat(resourceStore.get(stash).orElseThrow().version())
+                .as("made, its item, then its mass grown")
+                .isEqualTo(3);
         assertThat(resourceStore.get(stash).orElseThrow().children()).containsExactly(rubble);
         assertThat(resourceStore.areaOf(rubble)).contains(room.area);
 
@@ -151,7 +153,9 @@ class CommitTest extends DbTest {
                 JsonNode version = change.get("version");
                 if (version != null && !version.isNull() && !"snapshot".equals(change.get("op").asText())) {
                     Write write = advanceResult.write(change.get("id").asText()).orElseThrow();
-                    assertThat(version.asLong()).as(logEntry.get("seq") + " " + change.get("id")).isEqualTo(write.version());
+                    assertThat(version.asLong())
+                            .as(logEntry.get("seq") + " " + change.get("id"))
+                            .isEqualTo(write.version());
                     assertThat(resourceStore.get(write.id()).orElseThrow().version()).isEqualTo(write.version());
                 }
             }
@@ -176,10 +180,15 @@ class CommitTest extends DbTest {
         assertThat(intent.get("resource").asText()).isEqualTo(room.orbiter);
         assertThat(intent.get("controller")).isEqualTo(engine.bodyJson().get("controller"));
         assertThat(intent.get("time").asDouble()).isEqualTo(engine.time());
-        JsonNode effect = logEntries.stream().filter(entry -> entry.get("kind").asText().equals("effect")).findFirst().orElseThrow();
+        JsonNode effect = logEntries.stream()
+                .filter(entry -> entry.get("kind").asText().equals("effect"))
+                .findFirst()
+                .orElseThrow();
         assertThat(effect.get("resource").isNull()).isTrue();
         assertThat(effect.get("loggedEffect").get("type").asText()).isEqualTo("line-attack");
-        assertThat(effect.get("draws")).singleElement().satisfies(draw -> assertThat(draw.get("for").asText()).isEqualTo("hit"));
+        assertThat(effect.get("draws"))
+                .singleElement()
+                .satisfies(draw -> assertThat(draw.get("for").asText()).isEqualTo("hit"));
     }
 
     @Test

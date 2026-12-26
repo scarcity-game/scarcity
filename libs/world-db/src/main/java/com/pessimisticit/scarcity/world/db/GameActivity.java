@@ -28,7 +28,9 @@ public final class GameActivity {
         jdbc.update("UPDATE area_log_head SET last_intent_at = ? WHERE area_id = ?", Timestamp.from(at), areaId);
     }
 
-    /** Holds {@code gameId}'s row against a status change until the transaction ends; advances don't block each other. */
+    /**
+     * Holds {@code gameId}'s row against a status change until the transaction ends; advances don't block each other.
+     */
     public void share(String gameId) {
         jdbc.query("SELECT 1 FROM resources WHERE id = ? AND type = 'game' FOR KEY SHARE", rs -> { }, gameId);
     }

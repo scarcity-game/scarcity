@@ -29,7 +29,8 @@ class GameScoresTest extends DbTest {
 
     private String made(String name, UnaryOperator<Game> ended) {
         String id = ResourceKind.GAME.newId();
-        tx.executeWithoutResult(_ -> resourceStore.create(ended.apply(new Game(name).withOwner(ALICE).withId(id)), null));
+        tx.executeWithoutResult(_ ->
+                resourceStore.create(ended.apply(new Game(name).withOwner(ALICE).withId(id)), null));
         return id;
     }
 

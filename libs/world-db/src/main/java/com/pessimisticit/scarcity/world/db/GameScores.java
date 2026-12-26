@@ -47,8 +47,8 @@ public final class GameScores {
      */
     public Page<Score> best(int page, int size) {
         Long total = jdbc.queryForObject("SELECT count(*)" + DESCENTS_THAT_ENDED, Long.class);
-        List<Score> scores = jdbc.query("SELECT id, state->>'owner' AS owner, state->>'result' AS result, state->>'statusAt' AS died_at"
-                + DESCENTS_THAT_ENDED + """
+        List<Score> scores = jdbc.query("SELECT id, state->>'owner' AS owner, state->>'result' AS result, "
+                + "state->>'statusAt' AS died_at" + DESCENTS_THAT_ENDED + """
                 ORDER BY (state->'result'->>'depth')::int DESC, (state->'result'->>'level')::float8 DESC,
                          (state->'result'->>'kills')::int DESC, (state->'result'->>'time')::float8, created_at, id
                 LIMIT ? OFFSET ?
