@@ -37,9 +37,9 @@ function useLoadedGame(gameId: string, setError: SetError) {
 
   useEffect(() => {
     const controller = new AbortController();
-    const fail = (err: unknown) => {
+    function fail(err: unknown) {
       if (!isAbortError(err)) setError(errorMessage(err));
-    };
+    }
     getResource(authRequest, gameId, { signal: controller.signal }).then(
       (loaded) => setGame(loaded ?? null),
       fail,
@@ -61,7 +61,7 @@ function useFollowedArea(gameId: string, areaCount: number | null, setError: Set
     if (areaCount === null || areaCount < 2) return;
     const controller = new AbortController();
     let timer: ReturnType<typeof setTimeout> | undefined;
-    const look = () => {
+    function look() {
       findFollowedArea(authRequest, gameId, controller.signal).then(
         (area) => {
           if (controller.signal.aborted) return;
@@ -72,7 +72,7 @@ function useFollowedArea(gameId: string, areaCount: number | null, setError: Set
           if (!isAbortError(err)) setError(errorMessage(err));
         },
       );
-    };
+    }
     look();
     return () => {
       controller.abort();

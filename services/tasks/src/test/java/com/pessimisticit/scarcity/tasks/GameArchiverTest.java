@@ -7,7 +7,6 @@ import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.ClosedBecause;
 import com.pessimisticit.scarcity.world.model.Game;
 import com.pessimisticit.scarcity.world.model.GameStatus;
-import com.pessimisticit.scarcity.world.model.Ids;
 import com.pessimisticit.scarcity.world.model.ResourceKind;
 import java.time.Duration;
 import java.time.Instant;
@@ -40,17 +39,17 @@ class GameArchiverTest extends TasksDbTest {
 
     /** A game of two areas, each with a cell, an entity controlled as {@code controller} says, its item, a log and a turn. */
     private Made game(String controller) {
-        String game = Ids.newId(ResourceKind.GAME);
-        List<String> areas = List.of(Ids.newId(ResourceKind.AREA), Ids.newId(ResourceKind.AREA));
+        String game = ResourceKind.GAME.newId();
+        List<String> areas = List.of(ResourceKind.AREA.newId(), ResourceKind.AREA.newId());
         tx.executeWithoutResult(_ -> {
             store.create(new Game("g").withId(game), null);
             areas.forEach(area -> store.create(new Area("room", 0.0).withId(area), game));
         });
         for (String area : areas) {
-            String entity = Ids.newId(ResourceKind.ENTITY);
-            row(Ids.newId(ResourceKind.CELL), "cell", area, area, "{}");
+            String entity = ResourceKind.ENTITY.newId();
+            row(ResourceKind.CELL.newId(), "cell", area, area, "{}");
             row(entity, "entity", area, area, controller);
-            row(Ids.newId(ResourceKind.ITEM), "item", entity, area, "{}");
+            row(ResourceKind.ITEM.newId(), "item", entity, area, "{}");
             jdbc.update("INSERT INTO area_log_head (area_id, last_seq) VALUES (?, 1)", area);
             jdbc.update("""
                     INSERT INTO area_log (area_id, seq, game_time, wall_time, kind, root, body)

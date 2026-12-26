@@ -87,7 +87,7 @@ class StepTest {
     private static Contacts.Contact contact(Entity mover, double x, double y) {
         Actor self = TestArea.actor(ORBITER, mover, Map.of(PILLAR, TestArea.pillar()));
         Motion motion = CATALOGUE.start(step(x, y), self).motion(self).orElseThrow();
-        return Contacts.first(self.areaView(), Map.of(), ORBITER, motion);
+        return new Contacts(self.areaView()).first(ORBITER, motion);
     }
 
     @Test
@@ -130,7 +130,7 @@ class StepTest {
     private static Contacts.Contact wallContact(Entity mover, double x, double y) {
         Actor self = TestArea.actor(ORBITER, mover, Map.of(TestArea.WALL, TestArea.wall(9.0, 1.0, 9.5, 7.0)));
         Motion motion = CATALOGUE.start(step(x, y), self).motion(self).orElseThrow();
-        return Contacts.first(self.areaView(), Map.of(), ORBITER, motion);
+        return new Contacts(self.areaView()).first(ORBITER, motion);
     }
 
     @Test
@@ -185,7 +185,7 @@ class StepTest {
     @Test
     void aStepGoesAtMostSpeedTimesFiveSecondsSoAFasterEntityGoesFurther() {
         // At 0.5 m/s the reach is 2.5 m: to x 5.5 is exactly that, to x 5.4 is past it.
-        assertThat(Step.reach(TestArea.orbiter())).isEqualTo(2.5);
+        assertThat(TestArea.orbiter().stepLimit()).isEqualTo(2.5);
         assertThat(result(run(TestArea.orbiter(), 8.0, 6.5)).reached()).isTrue();
         assertThatThrownBy(() -> run(TestArea.orbiter(), 8.0, 6.6))
                 .isInstanceOf(InvalidAction.class)

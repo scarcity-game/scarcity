@@ -1,5 +1,6 @@
 package com.pessimisticit.scarcity.world.play;
 
+import com.pessimisticit.scarcity.observability.Spans;
 import com.pessimisticit.scarcity.world.db.AreaMemories;
 import com.pessimisticit.scarcity.world.engine.AdvanceResult;
 import com.pessimisticit.scarcity.world.engine.AreaSnapshot;
@@ -22,36 +23,45 @@ class Engines {
     private final Catalogue catalogue;
     private final RandomGenerator rng;
     private final IntelligenceDecider intelligenceDecider;
+    private final Spans spans;
 
-    Engines(Catalogue catalogue, RandomGenerator rng, IntelligenceDecider intelligenceDecider) {
+    Engines(Catalogue catalogue, RandomGenerator rng, IntelligenceDecider intelligenceDecider, Spans spans) {
         this.catalogue = catalogue;
         this.rng = rng;
         this.intelligenceDecider = intelligenceDecider;
+        this.spans = spans;
     }
 
     /**
      * {@link Engine#advance}, through every intelligence service's turn to the next player's or npc's; what their mobs
      * remember is read from {@code areaMemories} and changed there. {@code mind} is what an intelligence service
-     * answered with the intent; null for none.
+     * answered with the intent; null for none. A {@code world.engine} span (#592).
      */
     AdvanceResult advance(AreaSnapshot snapshot, Intent intent, long nextSeq, Mind mind, AreaMemories areaMemories) {
-        intelligenceDecider.observe(snapshot, intent, mind, areaMemories);
-        AdvanceResult result = Engine.advance(snapshot, intent, rng, nextSeq, catalogue,
-                intelligenceDecider.forAdvance(areaMemories));
-        result.blocked().keySet().forEach(areaMemories::takeBack);
-        return result;
+        return spans.in("world.engine", () -> {
+            intelligenceDecider.observe(snapshot, intent, mind, areaMemories);
+            AdvanceResult result = engine(areaMemories).advance(snapshot, intent, rng, nextSeq);
+            result.blocked().keySet().forEach(areaMemories::takeBack);
+            return result;
+        });
     }
 
-    /** {@link Engine#warmUp}, its mobs' turns decided inside it: the whole warm-up in one advance. */
+    /** {@link Engine#warmUp}, its mobs' turns decided inside it, in a {@code world.engine.warm-up} span. */
     Optional<AdvanceResult> warmUp(AreaSnapshot snapshot, double until, long nextSeq, AreaMemories areaMemories) {
-        Optional<AdvanceResult> result = Engine.warmUp(snapshot, until, rng, nextSeq, catalogue,
-                intelligenceDecider.forAdvance(areaMemories));
-        result.ifPresent(warmed -> warmed.blocked().keySet().forEach(areaMemories::takeBack));
-        return result;
+        return spans.in("world.engine.warm-up", () -> {
+            Optional<AdvanceResult> result = engine(areaMemories).warmUp(snapshot, until, rng, nextSeq);
+            result.ifPresent(warmed -> warmed.blocked().keySet().forEach(areaMemories::takeBack));
+            return result;
+        });
     }
 
     /** {@link Engine#refresh}. */
     Optional<AdvanceResult> refresh(AreaSnapshot snapshot, long nextSeq) {
-        return Engine.refresh(snapshot, nextSeq, catalogue);
+        return new Engine(catalogue).refresh(snapshot, nextSeq);
+    }
+
+    /** The engine of one advance, which may go on deciding turns from now. */
+    private Engine engine(AreaMemories areaMemories) {
+        return new Engine(catalogue, intelligenceDecider.forAdvance(areaMemories));
     }
 }

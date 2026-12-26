@@ -99,34 +99,34 @@ interface SocketContext {
   setLastError: (message: string | null) => void;
 }
 
-function socketHandlers(c: SocketContext): SubscriptionsHandlers {
+function socketHandlers(context: SocketContext): SubscriptionsHandlers {
   return {
-    onStatus: (s, err) => {
-      c.logStore.setLive(s === 'live');
-      c.setStatus(s);
-      c.setLastError(err);
+    onStatus: (status, err) => {
+      context.logStore.setLive(status === 'live');
+      context.setStatus(status);
+      context.setLastError(err);
     },
     onChecksum: (area, checksum, logSeq) => {
-      if (area !== c.areaId) return;
-      c.sync.handleChecksum(checksum, logSeq);
-      if (logSeq !== undefined) c.logStore.notifyLogSeq(logSeq);
+      if (area !== context.areaId) return;
+      context.sync.handleChecksum(checksum, logSeq);
+      if (logSeq !== undefined) context.logStore.notifyLogSeq(logSeq);
     },
     onChanges: (area, batch) => {
-      if (area !== c.areaId) return;
+      if (area !== context.areaId) return;
       // Keep the state before this advance up until its log entries arrive (they are animated).
       if (batch.logSeq !== undefined) {
-        c.latest.current.animation.hold(c.store.getSnapshot(), batch.logSeq);
+        context.latest.current.animation.hold(context.store.getSnapshot(), batch.logSeq);
       }
-      c.sync.handleChanges(batch);
-      if (batch.logSeq !== undefined) c.logStore.notifyLogSeq(batch.logSeq);
+      context.sync.handleChanges(batch);
+      if (batch.logSeq !== undefined) context.logStore.notifyLogSeq(batch.logSeq);
     },
     onReload: (area, logSeq) => {
-      if (area !== c.areaId) return;
-      void c.sync.handleReload(logSeq);
-      if (logSeq !== undefined) c.logStore.notifyLogSeq(logSeq);
+      if (area !== context.areaId) return;
+      void context.sync.handleReload(logSeq);
+      if (logSeq !== undefined) context.logStore.notifyLogSeq(logSeq);
     },
-    onError: (message) => c.setLastError(message),
-    onUnauthorized: () => c.latest.current.rejectSession('unauthorized'),
+    onError: (message) => context.setLastError(message),
+    onUnauthorized: () => context.latest.current.rejectSession('unauthorized'),
   };
 }
 
@@ -272,7 +272,9 @@ function childrenOf(
 ) {
   return (ids ?? [])
     .map((id) => from.get(id))
-    .filter((r): r is Resource => r !== undefined && r.resourceKind === kind);
+    .filter(
+      (resource): resource is Resource => resource !== undefined && resource.resourceKind === kind,
+    );
 }
 
 function shownEntities(
@@ -589,6 +591,11 @@ function AreaBar({
   );
 }
 
+/** Whether what the view holds of `id` is out of date; never in a replay. */
+function staleCheck(store: ResourceStore, replaying: boolean) {
+  return (id: string) => !replaying && store.isStale(id);
+}
+
 function AreaLayout(props: AreaLayoutProps) {
   const { scene, connection, replay, store, logStore, logEntries, following } = props;
   const logProps = { logStore, logEntries, replay, view: scene.view };
@@ -596,7 +603,7 @@ function AreaLayout(props: AreaLayoutProps) {
   const mapRef = useRef<HTMLDivElement>(null);
   const selection = useSelection(() => mapRef.current);
   const replaying = replay.state !== null;
-  const isStale = (id: string) => !replaying && store.isStale(id);
+  const isStale = staleCheck(store, replaying);
   return (
     <AreaScreen
       header={<AreaBar {...props} />}

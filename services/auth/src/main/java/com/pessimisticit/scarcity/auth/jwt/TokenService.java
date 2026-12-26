@@ -133,31 +133,43 @@ public class TokenService {
         }
         try {
             SignedJWT jwt = SignedJWT.parse(token);
-            JWSHeader header = jwt.getHeader();
-            if (!JWSAlgorithm.RS256.equals(header.getAlgorithm()) || !keyId().equals(header.getKeyID())) {
+            if (!signedWithOurKey(jwt)) {
                 return Optional.empty();
             }
-            if (!jwt.verify(verifier)) {
-                return Optional.empty();
-            }
-            JWTClaimsSet claims = jwt.getJWTClaimsSet();
-            Instant now = clock.instant();
-            Date exp = claims.getExpirationTime();
-            Date iat = claims.getIssueTime();
-            String username = claims.getStringClaim(USERNAME_CLAIM);
-            if (!ISSUER.equals(claims.getIssuer())
-                    || claims.getSubject() == null
-                    || username == null
-                    || exp == null
-                    || iat == null
-                    || !exp.toInstant().plus(CLOCK_SKEW).isAfter(now)
-                    || iat.toInstant().minus(CLOCK_SKEW).isAfter(now)) {
-                return Optional.empty();
-            }
-            return Optional.of(new VerifiedToken(UUID.fromString(claims.getSubject()), username));
+            return userToken(jwt.getJWTClaimsSet());
         } catch (ParseException | JOSEException | IllegalArgumentException e) {
             return Optional.empty();
         }
+    }
+
+    /** RS256 under our key id, with a good signature. */
+    private boolean signedWithOurKey(SignedJWT jwt) throws JOSEException {
+        JWSHeader header = jwt.getHeader();
+        if (!JWSAlgorithm.RS256.equals(header.getAlgorithm()) || !keyId().equals(header.getKeyID())) {
+            return false;
+        }
+        return jwt.verify(verifier);
+    }
+
+    /** The user of correctly signed claims, if they are our issuer's, of a user, and in their lifetime. */
+    private Optional<VerifiedToken> userToken(JWTClaimsSet claims) throws ParseException {
+        String username = claims.getStringClaim(USERNAME_CLAIM);
+        if (!ISSUER.equals(claims.getIssuer())
+                || claims.getSubject() == null
+                || username == null
+                || !inLifetime(claims.getIssueTime(), claims.getExpirationTime())) {
+            return Optional.empty();
+        }
+        return Optional.of(new VerifiedToken(UUID.fromString(claims.getSubject()), username));
+    }
+
+    /** Both times are required, each with {@link #CLOCK_SKEW} of grace. */
+    private boolean inLifetime(Date iat, Date exp) {
+        if (exp == null || iat == null) {
+            return false;
+        }
+        Instant now = clock.instant();
+        return exp.toInstant().plus(CLOCK_SKEW).isAfter(now) && !iat.toInstant().minus(CLOCK_SKEW).isAfter(now);
     }
 
     public record IssuedToken(String token, Instant expiresAt) {

@@ -130,7 +130,7 @@ public final class DrunkardsWalkGenerator implements Generator {
             this.open = new BitSet(graph.size());
             this.walked = new BitSet(graph.size());
             this.crowd = new int[graph.size()];
-            this.sight = SIGHT * Chambers.meanSide(graph);
+            this.sight = SIGHT * graph.meanSide();
             this.area = 0.0;
             this.stepsLeft = STEPS_PER_CELL * graph.size();
             this.arrived = false;
@@ -193,7 +193,7 @@ public final class DrunkardsWalkGenerator implements Generator {
 
         /** The walked cell with room for stairs that is the most walked cells from the stairs up. */
         int farthestStairs() {
-            int[] steps = WorldGen.steps(graph, walked, up);
+            int[] steps = new OpenCells(graph, walked).steps(up);
             return walked.stream().filter(cell -> cell != up && footing.holdsStairs(cell)).boxed()
                     .max(Comparator.comparingInt(cell -> steps[cell]))
                     .orElseThrow(() -> new IllegalStateException("drunkard's walk: no place for the stairs down in "

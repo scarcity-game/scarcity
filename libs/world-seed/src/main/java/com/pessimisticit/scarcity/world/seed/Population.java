@@ -8,7 +8,6 @@ import com.pessimisticit.scarcity.world.model.Creature;
 import com.pessimisticit.scarcity.world.model.Draws;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Equipment;
-import com.pessimisticit.scarcity.world.model.Ids;
 import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Prototypes;
@@ -102,7 +101,7 @@ record Population(SpawnTable spawnTable, int depth, List<String> species) {
     private Inhabitant made(Entity placed, RandomGenerator rng) {
         Creature creature = (Creature) Spawned.varied(rng, placed);
         List<Item> items = Kit.draw(rng, creature, spawnTable.kit(rng, creature.prototype(), depth)).stream()
-                .map(item -> item.<Item>withId(Ids.newId(ResourceKind.ITEM, rng))).toList();
+                .map(item -> item.<Item>withId(ResourceKind.ITEM.newId(rng))).toList();
         return new Inhabitant(new Equipment(creature, items).refreshed(), items);
     }
 

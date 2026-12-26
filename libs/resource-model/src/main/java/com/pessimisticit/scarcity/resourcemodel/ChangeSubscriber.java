@@ -2,7 +2,6 @@ package com.pessimisticit.scarcity.resourcemodel;
 
 import java.time.Duration;
 import java.util.concurrent.CompletableFuture;
-import java.util.function.Consumer;
 
 /**
  * Receives committed batches published by any service on the same database: the batches of the areas it
@@ -10,10 +9,10 @@ import java.util.function.Consumer;
  */
 public interface ChangeSubscriber {
     /** {@code listener} gets every batch of the areas listened to. */
-    void addListener(Consumer<ChangeBatch> listener);
+    void addListener(ChangeListener listener);
 
     /** {@code listener} gets every area's turn notices, whatever is listened to. */
-    void addTurnListener(Consumer<TurnNotice> listener);
+    void addTurnListener(TurnListener listener);
 
     /**
      * Starts receiving {@code areaId}'s batches; counted, so each call needs its {@link #unlisten}. The future

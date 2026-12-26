@@ -20,7 +20,7 @@ function SwitchControl({ item }: { item: SwitchItem }) {
           type="checkbox"
           checked={on}
           aria-describedby={hintId}
-          onChange={(e) => set(e.target.checked)}
+          onChange={(event) => set(event.target.checked)}
         />
         {item.label}
       </label>
@@ -42,11 +42,11 @@ function ChoiceControl({ item }: { item: ChoiceItem }) {
         id={id}
         value={value}
         aria-describedby={hintId}
-        onChange={(e) => set(Number(e.target.value))}
+        onChange={(event) => set(Number(event.target.value))}
       >
-        {item.options.map((o) => (
-          <option key={o.value} value={o.value}>
-            {o.label}
+        {item.options.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
           </option>
         ))}
       </select>
@@ -89,7 +89,7 @@ const TABS = [
 type TabId = (typeof TABS)[number]['id'];
 
 function tabFrom(search: string | null): TabId {
-  return TABS.find((t) => t.id === search)?.id ?? 'general';
+  return TABS.find((entry) => entry.id === search)?.id ?? 'general';
 }
 
 function backTarget(state: unknown): string {
@@ -110,29 +110,29 @@ export function PreferencesLink() {
 }
 
 function Tabs({ tab, select }: { tab: TabId; select: (id: TabId) => void }) {
-  const onKeyDown = (e: KeyboardEvent) => {
+  function onKeyDown(event: KeyboardEvent) {
     const stepMap: Record<string, number> = { ArrowRight: 1, ArrowLeft: -1 };
-    const step = stepMap[e.key] ?? 0;
+    const step = stepMap[event.key] ?? 0;
     if (step === 0) return;
-    const index = (TABS.findIndex((t) => t.id === tab) + step + TABS.length) % TABS.length;
+    const index = (TABS.findIndex((entry) => entry.id === tab) + step + TABS.length) % TABS.length;
     const id = TABS[index]?.id ?? 'general';
     select(id);
     document.getElementById(`pref-tab-${id}`)?.focus();
-  };
+  }
   return (
     <div role="tablist" aria-label="Preferences" className="pref-tabs" onKeyDown={onKeyDown}>
-      {TABS.map((t) => (
+      {TABS.map((entry) => (
         <button
-          key={t.id}
-          id={`pref-tab-${t.id}`}
+          key={entry.id}
+          id={`pref-tab-${entry.id}`}
           type="button"
           role="tab"
-          aria-selected={tab === t.id}
+          aria-selected={tab === entry.id}
           aria-controls="pref-panel"
-          tabIndex={tab === t.id ? 0 : -1}
-          onClick={() => select(t.id)}
+          tabIndex={tab === entry.id ? 0 : -1}
+          onClick={() => select(entry.id)}
         >
-          {t.label}
+          {entry.label}
         </button>
       ))}
     </div>
@@ -148,8 +148,9 @@ export function PreferencesPage() {
   const { state } = useLocation();
   const [params, setParams] = useSearchParams();
   const tab = tabFrom(params.get('tab'));
-  const select = (id: TabId) =>
-    setParams(id === 'general' ? {} : { tab: id }, { replace: true, state });
+  function select(id: TabId) {
+    return setParams(id === 'general' ? {} : { tab: id }, { replace: true, state });
+  }
   return (
     <section className="pref-page">
       <header className="pref-header">

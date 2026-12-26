@@ -179,8 +179,10 @@ class ChoicesTest {
         assertThat(open(self)).containsExactly("step");
         Position to = WorldJson.fromJson(choices.getFirst().plan(situation(self)).actionSpec().params(),
                 Step.Params.class).to();
-        Position straight = ApproachChoice.toward(new Position(4.0, 4.0), new Position(1.5, 1.5),
-                ApproachChoice.STOP_SHORT, SETTINGS.stepSettings().maxDistance());
+        Position from = new Position(4.0, 4.0);
+        Position stairs = new Position(1.5, 1.5);
+        Position straight = from.toward(stairs, Math.min(SETTINGS.stepSettings().maxDistance(),
+                from.distanceTo(stairs) - ApproachChoice.STOP_SHORT));
         assertThat(to).as("not straight at the stairs, which is through the wall").isNotEqualTo(straight);
         assertThat(to.x()).as("round the wall's right-hand end").isGreaterThan(3.2);
     }

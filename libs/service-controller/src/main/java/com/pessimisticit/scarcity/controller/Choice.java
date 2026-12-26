@@ -1,14 +1,26 @@
 package com.pessimisticit.scarcity.controller;
 
 import com.pessimisticit.scarcity.world.model.ActionSpec;
+import com.pessimisticit.scarcity.world.model.Area;
+import com.pessimisticit.scarcity.world.model.Cell;
+import com.pessimisticit.scarcity.world.model.Draws;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Faction;
 import com.pessimisticit.scarcity.world.model.Factions;
 import com.pessimisticit.scarcity.world.model.Memory;
 import com.pessimisticit.scarcity.world.model.Mind;
+import com.pessimisticit.scarcity.world.model.Position;
+import com.pessimisticit.scarcity.world.model.TurnRequest;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
+import com.pessimisticit.scarcity.world.model.rules.Contacts;
+import com.pessimisticit.scarcity.world.model.rules.Motion;
+import com.pessimisticit.scarcity.world.model.rules.Step;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.random.RandomGenerator;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * One thing a controller may decide to do. Every turn, {@link Player} asks each choice the entity
@@ -34,9 +46,21 @@ public interface Choice {
      * relations it plays by (docs/creatures.md, "Factions"), and what it remembers (docs/actions.md,
      * "Memory"). There is nothing else: in endpoint mode
      * a service never calls world, so a choice works from this alone.
+     *
+     * <p>Every movement choice finds its { step} here, one that world will let run to its end, before the
+     * choice is drawn (#316). A step is clear when, as the area is this turn, the mover meets nothing before it
+     * arrives ({@link Contacts#first}, with everything else standing still, as world checks it). A step that would
+     * be interrupted at once is one world refuses; one interrupted later is accepted but goes less far than
+     * planned, so neither counts.
      */
     record Situation(TurnFrame turnFrame, Entity entity, AreaView areaView, Map<String, Faction> factions,
             Memory memory) {
+
+        /** How many headings {@link #anyClearStep} draws before it gives up. */
+        public static final int HEADING_TRIES = 10;
+
+        private static final Logger LOG = LoggerFactory.getLogger(TurnEndpoint.class);
+
         public Situation {
             factions = Map.copyOf(factions);
         }
@@ -49,6 +73,56 @@ public interface Choice {
         /** A turn told over the socket, which carries no game: the standard relations. */
         public Situation(TurnFrame turnFrame, Entity entity, AreaView areaView) {
             this(turnFrame, entity, areaView, Factions.standard());
+        }
+
+        /**
+         * The turn as the entity sees it, from the request alone: the entity itself and the others in
+         * range, each wall resolved against its cell. A wall whose cell isn't among the cells is dropped,
+         * not an error: the view is then without it. The entity's own cell must be there.
+         */
+        static Situation of(TurnRequest request) {
+            Map<String, Cell> cells = new LinkedHashMap<>();
+            request.cells().forEach(cell -> cells.put(cell.id(), cell));
+            Map<String, Entity> entities = new LinkedHashMap<>();
+            for (Entity other : request.entities()) {
+                if (other.cell() != null && !cells.containsKey(other.cell())) {
+                    LOG.debug("{} names {}, which isn't among the cells sent; dropped", other.id(), other.cell());
+                    continue;
+                }
+                entities.put(other.id(), other);
+            }
+            entities.put(request.self().id(), request.self());
+            Area area = new Area(request.area(), request.since()).withPassage(request.passage());
+            AreaView view = AreaView.of(request.area(), area, entities, cells);
+            TurnFrame frame = new TurnFrame(request.area(), request.entity(), request.version(), request.since());
+            return new Situation(frame, request.self(), view, request.factions(), request.memory());
+        }
+
+        /** Whether a step of the entity from where it is to {@code to} meets nothing before it ends. */
+        public boolean clearStep(Position to) {
+            Position from = entity.position();
+            double distance = from.distanceTo(to);
+            if (entity.speed() == null || distance == 0.0) {
+                return false;
+            }
+            double speed = entity.speed();
+            Motion motion = new Motion(speed * (to.x() - from.x()) / distance, speed * (to.y() - from.y()) / distance);
+            double duration = distance / speed;
+            return new Contacts(areaView).first(entity.id(), motion).time() >= duration - Contacts.TOUCH;
+        }
+
+        /**
+         * A clear step of {@code distance} along a heading drawn uniformly from {@code [0, 2π)}: up to
+         * {@link #HEADING_TRIES} draws, the last of them the one taken. Not feasible when none of them is clear.
+         */
+        public Plan anyClearStep(RandomGenerator rng, double distance) {
+            for (int i = 1; i <= HEADING_TRIES; i++) {
+                Position to = entity.position().toward(Draws.uniform(rng, 0.0, 2 * Math.PI).value(), distance);
+                if (clearStep(to)) {
+                    return Plan.of(Step.INSTANCE.spec(new Step.Params(to)));
+                }
+            }
+            return Plan.none("no clear step in " + HEADING_TRIES + " headings");
         }
     }
 

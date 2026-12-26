@@ -16,7 +16,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.SortedMap;
 import java.util.TreeMap;
-import java.util.function.UnaryOperator;
 import java.util.random.RandomGenerator;
 
 /** An EffectContext that applies changes to a map and records everything else. */
@@ -88,7 +87,7 @@ public final class FakeContext implements EffectContext {
     }
 
     @Override
-    public void update(String id, UnaryOperator<Entity> change) {
+    public void update(String id, EntityChange change) {
         entities.put(id, change.apply(peek(id)));
     }
 

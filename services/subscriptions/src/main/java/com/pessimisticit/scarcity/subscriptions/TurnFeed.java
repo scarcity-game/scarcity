@@ -58,8 +58,8 @@ public class TurnFeed {
     /** {@code client} leaves the feed and every area it joined through it. */
     void unsubscribe(Client client) {
         feeds.remove(client);
-        for (String area : List.copyOf(client.fedAreas)) {
-            client.fedAreas.remove(area);
+        for (String area : client.fedAreas()) {
+            client.unfed(area);
             areaRegistry.unsubscribe(client, area);
         }
         client.send(frame("unsubscribed"));
@@ -87,7 +87,7 @@ public class TurnFeed {
             return;
         }
         for (Client client : feeds) {
-            if (!client.areas.contains(notice.area()) && TurnFrames.controls(controller, client)) {
+            if (!client.isIn(notice.area()) && client.plays(controller)) {
                 joins.execute(() -> join(client, notice.area()));
             }
         }
@@ -96,7 +96,7 @@ public class TurnFeed {
     /** Queues, for each feed not in {@code area}, a read of the area and a join if it is up there. */
     private void readAndJoin(String area) {
         for (Client client : feeds) {
-            if (!client.areas.contains(area)) {
+            if (!client.isIn(area)) {
                 joins.execute(() -> joinIfUp(client, area));
             }
         }
@@ -104,17 +104,17 @@ public class TurnFeed {
 
     /** Reads {@code area} with {@code client}'s token and joins {@code client} to it if {@code client} controls its active entity. */
     private void joinIfUp(Client client, String area) {
-        if (!client.isOpen() || !feeds.contains(client) || client.areas.contains(area)) {
+        if (!client.isOpen() || !feeds.contains(client) || client.isIn(area)) {
             return;
         }
         JsonNode up;
         try {
-            up = worldClient.area(area, client.token).get("activeEntity");
+            up = worldClient.area(area, client.token()).get("activeEntity");
         } catch (RuntimeException e) {
             LOG.warn("turn feed of {}: could not read {}: {}", client.id(), area, e.toString());
             return;
         }
-        if (up != null && up.isObject() && TurnFrames.controls(up.path("controller"), client)) {
+        if (up != null && up.isObject() && client.plays(up.path("controller"))) {
             join(client, area);
         }
     }
@@ -122,7 +122,7 @@ public class TurnFeed {
     private void joinAll(Client client) {
         List<JsonNode> areas;
         try {
-            areas = worldClient.playableAreas(client.token);
+            areas = worldClient.playableAreas(client.token());
         } catch (RuntimeException e) {
             LOG.warn("turn feed of {}: could not list the areas: {}", client.id(), e.toString());
             error(client, "could not list areas");
@@ -130,21 +130,21 @@ public class TurnFeed {
         }
         for (JsonNode area : areas) {
             JsonNode up = area.get("activeEntity");
-            if (up != null && up.isObject() && TurnFrames.controls(up.path("controller"), client)) {
+            if (up != null && up.isObject() && client.plays(up.path("controller"))) {
                 join(client, area.path("id").asText());
             }
         }
     }
 
     private void join(Client client, String area) {
-        if (!client.isOpen() || !feeds.contains(client) || client.areas.contains(area)) {
+        if (!client.isOpen() || !feeds.contains(client) || client.isIn(area)) {
             return;
         }
         try {
-            client.fedAreas.add(area);
+            client.fed(area);
             areaRegistry.subscribe(client, area);
         } catch (RuntimeException e) {
-            client.fedAreas.remove(area);
+            client.unfed(area);
             LOG.warn("turn feed of {}: could not join {}: {}", client.id(), area, e.toString());
             error(client, "could not load area " + area);
         }

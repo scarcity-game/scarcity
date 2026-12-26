@@ -1,9 +1,13 @@
 package com.pessimisticit.scarcity.world.gen;
 
+import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Position;
 import java.util.BitSet;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.IntStream;
 
 /**
  * A tessellation as a graph of cells (#234): what every generator works on, so any generator
@@ -42,6 +46,52 @@ public interface CellGraph {
      * its material ({@code Layout.walls(material)}).
      */
     default List<Entity> walls(BitSet open) {
-        return CellWalls.around(this, open);
+        return new OpenCells(this, open).walls();
+    }
+
+    /** The mean cell's side: the square root of the mean cell area, the {@code side} a {@link Tessellation} was asked for. */
+    default double meanSide() {
+        double area = IntStream.range(0, size()).mapToDouble(cell -> Chambers.area(polygon(cell))).sum();
+        return Math.sqrt(area / size());
+    }
+
+    /** Whether every cell is at least {@code width} wide ({@link RoomsAndCorridors#width}). */
+    default boolean atLeastAsWideAs(double width) {
+        for (int c = 0; c < size(); c++) {
+            if (RoomsAndCorridors.width(polygon(c)) < width) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * The cells whose centroid is inside {@code shape}: the most of them that are joined edge to edge.
+     *
+     * @throws IllegalArgumentException if no cell's centroid is inside it
+     */
+    default CellGraph within(List<Position> shape) {
+        BitSet inside = new BitSet(size());
+        for (int c = 0; c < size(); c++) {
+            if (Outline.contains(shape, centroid(c))) {
+                inside.set(c);
+            }
+        }
+        BitSet biggest = new OpenCells(this, inside).biggestPart();
+        if (biggest.isEmpty()) {
+            throw new IllegalArgumentException("outline: no cell's centroid is inside it");
+        }
+        return PolygonGraph.part(biggest.stream().mapToObj(this::polygon).toList());
+    }
+
+    /** The ids of the cells on the graph's edge, in the order of {@code cells}. */
+    default List<String> outer(List<Cell> cells) {
+        Set<List<Position>> edge = new HashSet<>();
+        for (int c = 0; c < size(); c++) {
+            if (onBorder(c)) {
+                edge.add(polygon(c));
+            }
+        }
+        return cells.stream().filter(cell -> edge.contains(cell.polygon())).map(Cell::id).toList();
     }
 }

@@ -29,10 +29,10 @@ record Missile(Entity thrower, Item item) {
 
     /**
      * How far it is thrown, edge to edge: {@link Throw#RANGE} times the thrower's attributes' factor, as the item's
-     * weapon splits strength and dexterity ({@link MeleeAttack#attributeFactor}).
+     * weapon splits strength and dexterity ({@link Handling#attributeFactor}).
      */
     double range() {
-        return Throw.RANGE * MeleeAttack.attributeFactor(thrower.attributes(), item.thrown());
+        return Throw.RANGE * new Handling(thrower.attributes(), item.thrown()).attributeFactor();
     }
 
     /**

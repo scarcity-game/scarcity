@@ -52,8 +52,12 @@ export const DEFAULT_CATEGORY = 'game';
 export const DEFAULT_TYPE = 'event';
 export const DEFAULT_LEVEL = 2;
 
-export const categoryOf = (entry: LogEntry): string => entry.category ?? DEFAULT_CATEGORY;
-export const levelOf = (entry: LogEntry): number => entry.level ?? DEFAULT_LEVEL;
+export function categoryOf(entry: LogEntry): string {
+  return entry.category ?? DEFAULT_CATEGORY;
+}
+export function levelOf(entry: LogEntry): number {
+  return entry.level ?? DEFAULT_LEVEL;
+}
 
 export interface MessageFilter {
   category: string;
@@ -73,10 +77,13 @@ export interface FilteredIndex {
 /** The index of a tab: its category's rows from `minLevel` up (plus revealed ones); names are kept. */
 export function filterIndex(full: LogIndex, filter: MessageFilter): FilteredIndex {
   const inCategory = full.rows.filter((entry) => categoryOf(entry) === filter.category);
-  const shown = (entry: LogEntry) =>
-    levelOf(entry) >= filter.minLevel ||
-    filter.revealed.has(entry.seq) ||
-    entry.seq === filter.currentSeq;
+  function shown(entry: LogEntry) {
+    return (
+      levelOf(entry) >= filter.minLevel ||
+      filter.revealed.has(entry.seq) ||
+      entry.seq === filter.currentSeq
+    );
+  }
   const rows = inCategory.filter((entry) => shown(entry));
   const rowOfSeq = new Map(rows.map((entry, row) => [entry.seq, row]));
   return {

@@ -1,6 +1,5 @@
 package com.pessimisticit.scarcity.world.seed;
 
-import com.pessimisticit.scarcity.world.model.Ids;
 import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.ItemTemplate;
 import com.pessimisticit.scarcity.world.model.Position;
@@ -29,8 +28,8 @@ public final class ArenaRack {
     static FilledStash make(RandomGenerator rng) {
         List<Item> items = new ArrayList<>();
         for (String prototype : ITEMS) {
-            items.add(new ItemTemplate(prototype).make(rng).withId(Ids.newId(ResourceKind.ITEM, rng)));
+            items.add(new ItemTemplate(prototype).make(rng).withId(ResourceKind.ITEM.newId(rng)));
         }
-        return FilledStash.at(SPOT, items).withId(Ids.newId(ResourceKind.ENTITY, rng));
+        return FilledStash.at(SPOT, items).withId(ResourceKind.ENTITY.newId(rng));
     }
 }

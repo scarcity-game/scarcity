@@ -105,7 +105,14 @@ describe('advances', () => {
     const ratStep = tag(logEntry('action-start', 10.5, { resource: RAT }), 20);
     const goblinIntent = tag(intent(11, GOBLIN), 20);
     const next = tag(intent(12), 25);
-    const advances = splitAdvances([playerIntent, playerStep, ratIntent, ratStep, goblinIntent, next]);
+    const advances = splitAdvances([
+      playerIntent,
+      playerStep,
+      ratIntent,
+      ratStep,
+      goblinIntent,
+      next,
+    ]);
     expect(advances.map((advance) => advance.entries)).toEqual([
       [playerIntent, playerStep, ratIntent, ratStep, goblinIntent],
       [next],
@@ -164,7 +171,9 @@ describe('motions overlap on the timeline (#539)', () => {
       stepEnd(15, ORBITER, at(5, 0), { reached: true }),
       waitEnd(20, GOBLIN, 10, 0),
     );
-    expect(late.motions.map((motion) => [motion.id, motion.start, motion.end])).toEqual([[ORBITER, 0, 0.5]]);
+    expect(late.motions.map((motion) => [motion.id, motion.start, motion.end])).toEqual([
+      [ORBITER, 0, 0.5],
+    ]);
     expect(positionIn(resourcesAt(late, 0.25), ORBITER)).toEqual(at(2.5, 0));
     expect(positionIn(resourcesAt(late, 0.5), ORBITER)).toEqual(at(5, 0));
   });
@@ -195,7 +204,9 @@ describe('motions overlap on the timeline (#539)', () => {
       progress,
       stepEnd(14, ORBITER, at(6, 2), { reached: true }),
     );
-    expect(channel.motions.map((motion) => [motion.from, motion.to, motion.start, motion.end])).toEqual([
+    expect(
+      channel.motions.map((motion) => [motion.from, motion.to, motion.start, motion.end]),
+    ).toEqual([
       [at(2, 2), at(4, 2), 0, 0.5],
       [at(4, 2), at(6, 2), 0.5, 1],
     ]);

@@ -28,7 +28,8 @@ class TurnsTest {
         final Queue<Outcome> script;
 
         ScriptedPlayer() {
-            super(null, null, Fixtures.props("http://unused", "ws://unused", "k"), new TestClock(), new SimpleMeterRegistry());
+            super(null, null, Fixtures.props("http://unused", "ws://unused", "k"),
+                    new OutcomeCounters("orbital", new SimpleMeterRegistry(), new TestClock()));
             this.played = new CopyOnWriteArrayList<>();
             this.playedAt = new CopyOnWriteArrayList<>();
             this.script = new ConcurrentLinkedQueue<>();

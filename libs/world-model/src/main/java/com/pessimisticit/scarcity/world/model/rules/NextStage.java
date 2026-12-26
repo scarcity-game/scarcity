@@ -9,7 +9,7 @@ import java.util.Optional;
 /**
  * {@code next-stage}: moves {@code target}, something that ages ({@link Ageable}), on to its next
  * stage under {@link Ageing}: it becomes that prototype, keeping its id, position and keys, and if
- * the new stage ages too, its wait is drawn and its {@code age} started ({@link Age#start}). A
+ * the new stage ages too, its wait is drawn and its {@code age} started ({@link Ageing#start}). A
  * stage with no next (a rotten corpse with no bones) destroys it. A target that is gone, doesn't
  * age, or is at a stage that lasts is skipped.
  */
@@ -72,7 +72,7 @@ public final class NextStage implements Effect<NextStage.Params> {
         Optional<Ageing> nextAgeing = Ageing.of(next);
         Double wait = null;
         if (nextAgeing.isPresent()) {
-            wait = Age.start(ctx, id, nextAgeing.get());
+            wait = nextAgeing.get().start(ctx, id);
         }
         ctx.result(new Result(ageable.prototype(), next, wait));
     }

@@ -86,13 +86,13 @@ public final class Catalogue {
     }
 
     private static <T> SortedMap<String, T> byName(Collection<? extends T> types, Function<T, String> name) {
-        SortedMap<String, T> map = new TreeMap<>();
+        SortedMap<String, T> named = new TreeMap<>();
         for (T type : types) {
-            if (map.put(name.apply(type), type) != null) {
+            if (named.put(name.apply(type), type) != null) {
                 throw new IllegalArgumentException("two types named '" + name.apply(type) + "'");
             }
         }
-        return map;
+        return named;
     }
 
     public SortedSet<String> actionNames() {

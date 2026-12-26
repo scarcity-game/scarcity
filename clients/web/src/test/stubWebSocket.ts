@@ -10,10 +10,10 @@ export class StubWebSocket implements WebSocketLike {
     return StubWebSocket.instances[StubWebSocket.instances.length - 1]!;
   }
 
-  onopen: ((ev: unknown) => void) | null = null;
-  onmessage: ((ev: { data: unknown }) => void) | null = null;
-  onclose: ((ev: { code: number; reason?: string }) => void) | null = null;
-  onerror: ((ev: unknown) => void) | null = null;
+  onopen: ((event: unknown) => void) | null = null;
+  onmessage: WebSocketLike['onmessage'] = null;
+  onclose: ((event: { code: number; reason?: string }) => void) | null = null;
+  onerror: ((event: unknown) => void) | null = null;
   sent: Record<string, unknown>[] = [];
   closed = false;
 
@@ -21,8 +21,8 @@ export class StubWebSocket implements WebSocketLike {
     StubWebSocket.instances.push(this);
   }
 
-  send(data: string): void {
-    this.sent.push(JSON.parse(data) as Record<string, unknown>);
+  send(payload: string): void {
+    this.sent.push(JSON.parse(payload) as Record<string, unknown>);
   }
 
   close(code = 1005): void {
@@ -35,7 +35,12 @@ export class StubWebSocket implements WebSocketLike {
     this.onopen?.({});
   }
   receive(frame: Record<string, unknown>): void {
-    this.onmessage?.({ data: JSON.stringify(frame) });
+    this.receiveText(JSON.stringify(frame));
+  }
+  receiveText(text: string): void {
+    const event = new MessageEvent<unknown>('message');
+    event.initMessageEvent('message', false, false, text);
+    this.onmessage?.(event);
   }
   serverClose(code: number): void {
     this.closed = true;

@@ -8,7 +8,6 @@ import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Soft;
 import com.pessimisticit.scarcity.world.model.Timing;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -18,7 +17,7 @@ import java.util.Optional;
  * forecasts its {@link #motion contact} with other entities, walls among
  * them, and interrupts it there (docs/actions.md, "Interruption"). It is
  * invalid to start one that touches what it moves toward, or one beyond the
- * entity's {@link #reach} (give or take {@link Contacts#TOUCH}, so a step aimed at exactly the
+ * entity's {@link Entity#stepLimit} (give or take {@link Contacts#TOUCH}, so a step aimed at exactly the
  * reach isn't refused for a rounding error): a fast entity can go further in one step.
  * A player's or npc's makes a quiet noise (docs/actions.md, "Hearing").
  */
@@ -84,11 +83,6 @@ public final class Step implements Action<Step.Params> {
         return self.position().distanceTo(params.to()) / speed;
     }
 
-    /** How far {@code entity} may go in one step: its speed x {@link #MAX_DURATION}, 0 with no speed. */
-    public static double reach(Entity entity) {
-        return entity.stepReach() == null ? 0.0 : entity.stepReach();
-    }
-
     @Override
     public void validate(Params params, Actor self) {
         if (self.entity().speed() == null) {
@@ -101,11 +95,11 @@ public final class Step implements Action<Step.Params> {
             throw new InvalidAction("to: a zero-length step (it is the entity's position)");
         }
         double distance = self.entity().position().distanceTo(params.to());
-        if (distance > reach(self.entity()) + Contacts.TOUCH) {
-            throw new InvalidAction("to: " + distance + " m away, beyond the entity's reach of " + reach(self.entity())
+        if (distance > self.entity().stepLimit() + Contacts.TOUCH) {
+            throw new InvalidAction("to: " + distance + " m away, beyond the entity's reach of " + self.entity().stepLimit()
                     + " m (speed " + self.entity().speed() + " m/s x " + MAX_DURATION + " s)");
         }
-        Contacts.Contact contact = Contacts.first(self.areaView(), Map.of(), self.id(), heading(self.entity(), params));
+        Contacts.Contact contact = new Contacts(self.areaView()).first(self.id(), heading(self.entity(), params));
         if (contact.time() <= 0.0) {
             throw new InvalidAction("to: the step starts touching "
                     + contact.other() + ", which it moves toward");
@@ -148,7 +142,7 @@ public final class Step implements Action<Step.Params> {
                 .with("longest-duration", Description.Unit.SECONDS, MAX_DURATION);
         if (walker.speed() != null) {
             description = description.with("reach", Description.Unit.METRES, Breakdown.of("speed", walker.speed())
-                    .with(Breakdown.Operation.MULTIPLY, "longest-duration", MAX_DURATION).totalling(reach(walker)));
+                    .with(Breakdown.Operation.MULTIPLY, "longest-duration", MAX_DURATION).totalling(walker.stepLimit()));
         }
         return walker.occupies() ? description.with("loudness", Description.Unit.NONE, loudnessOf(walker)) : description;
     }
@@ -182,7 +176,7 @@ public final class Step implements Action<Step.Params> {
         Position from = entity.position();
         double remaining = from.distanceTo(params.to());
         double gone = Math.min(remaining, entity.speed() * dt);
-        Position at = gone == remaining ? params.to() : RayCast.along(from, (params.to().x() - from.x()) / remaining,
+        Position at = gone == remaining ? params.to() : from.moved((params.to().x() - from.x()) / remaining,
                 (params.to().y() - from.y()) / remaining, gone);
         return new Progress(entity.withPosition(at), new Moved(from, at, gone), false);
     }

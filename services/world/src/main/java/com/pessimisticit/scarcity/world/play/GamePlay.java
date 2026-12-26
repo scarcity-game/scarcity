@@ -1,5 +1,6 @@
 package com.pessimisticit.scarcity.world.play;
 
+import com.pessimisticit.scarcity.observability.Spans;
 import com.pessimisticit.scarcity.resourcemodel.ResourceStore;
 import com.pessimisticit.scarcity.world.db.GameActivity;
 import com.pessimisticit.scarcity.world.engine.IntentRejected;
@@ -21,11 +22,14 @@ class GamePlay {
     private final ResourceStore resourceStore;
     private final GameActivity gameActivity;
     private final IntelligenceProperties intelligenceProperties;
+    private final Spans spans;
 
-    GamePlay(ResourceStore resourceStore, GameActivity gameActivity, IntelligenceProperties intelligenceProperties) {
+    GamePlay(ResourceStore resourceStore, GameActivity gameActivity, IntelligenceProperties intelligenceProperties,
+            Spans spans) {
         this.resourceStore = resourceStore;
         this.gameActivity = gameActivity;
         this.intelligenceProperties = intelligenceProperties;
+        this.spans = spans;
     }
 
     /**
@@ -50,11 +54,14 @@ class GamePlay {
     /**
      * {@code caller}'s intent advanced {@code areaId} at {@code at}: someone acted in the game, unless an
      * intelligence service did, as it plays the game's creatures, not its characters. The caller holds the area's
-     * lock.
+     * lock. A {@code world.game.acted} span.
      */
     void acted(String areaId, Controller caller, Instant at) {
-        if (!(caller instanceof Controller.Service service && intelligenceProperties.registered(service.principal()))) {
-            gameActivity.touch(areaId, at);
-        }
+        spans.in("world.game.acted", () -> {
+            if (!(caller instanceof Controller.Service service
+                    && intelligenceProperties.registered(service.principal()))) {
+                gameActivity.touch(areaId, at);
+            }
+        });
     }
 }

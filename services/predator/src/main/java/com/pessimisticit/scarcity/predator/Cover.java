@@ -1,12 +1,12 @@
 package com.pessimisticit.scarcity.predator;
 
 import com.pessimisticit.scarcity.controller.Choice.Situation;
+import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.LastSeen;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Shape;
-import com.pessimisticit.scarcity.world.model.rules.Contacts;
 import com.pessimisticit.scarcity.world.model.rules.Sight;
 import java.util.Comparator;
 import java.util.List;
@@ -32,9 +32,9 @@ record Cover(Entity self, List<Position> threats, List<Cell> floor, List<Shape.P
                 new Sight(self.withPosition(threat), Double.MAX_VALUE, walls).sees(place));
     }
 
-    /** The floor cells it knows and fits in, as wide as it is to walls ({@link Contacts#wallRadius}). */
+    /** The floor cells it knows and fits in, as wide as it is to walls ({@link Area#wallRadius}). */
     private static List<Cell> floor(Situation turn) {
-        double wallRadius = Contacts.wallRadius(turn.areaView().area(), turn.entity());
+        double wallRadius = turn.areaView().area().wallRadius(turn.entity());
         return turn.areaView().cells().values().stream()
                 .filter(cell -> cell.kind().open() && cell.clearance() >= wallRadius).toList();
     }

@@ -32,8 +32,8 @@ class LockTest extends DbTest {
             firstHolds.countDown();
             await(release);
             AreaSnapshot snapshot = areaRepository.load(room.area);
-            AdvanceResult advanceResult = Engine.advance(snapshot, room.waitFor(1.0), new ScriptedRandom(), head.nextSeq(),
-                    Combat.standard());
+            AdvanceResult advanceResult = new Engine(Combat.standard()).advance(snapshot, room.waitFor(1.0),
+                    new ScriptedRandom(), head.nextSeq());
             areaRepository.commit(head, snapshot, advanceResult, TRACEPARENT);
             return advanceResult;
         }));

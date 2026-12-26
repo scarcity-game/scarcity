@@ -117,6 +117,21 @@ public final class Area extends Resource {
         }
     }
 
+    /**
+     * How far {@code mover}'s centre keeps from walls and other fixed entities here: its radius, but at most the
+     * {@link #passage} (docs/areas.md, "Too big for an area"); 0 with no radius.
+     */
+    public double wallRadius(Entity mover) {
+        double radius = mover.radius() == null ? 0.0 : mover.radius();
+        return passage == null ? radius : Math.min(radius, passage);
+    }
+
+    /** How far {@code mover}'s centre keeps from the shape of {@code other}: its radius, or its {@link #wallRadius}. */
+    public double radiusBetween(Entity mover, Entity other) {
+        double radius = mover.radius() == null ? 0.0 : mover.radius();
+        return other instanceof Fixed ? wallRadius(mover) : radius;
+    }
+
     public Area withPassage(Double radius) {
         Area copy = copy();
         copy.passage = radius;

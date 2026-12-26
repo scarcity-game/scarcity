@@ -26,7 +26,10 @@ describe('layout shell', () => {
 
     const nav = within(screen.getByRole('banner')).getByRole('navigation', { name: 'Account' });
     expect(within(nav).getByRole('link', { name: 'Log in' })).toHaveAttribute('href', '/login');
-    expect(within(nav).getByRole('link', { name: 'Register' })).toHaveAttribute('href', '/register');
+    expect(within(nav).getByRole('link', { name: 'Register' })).toHaveAttribute(
+      'href',
+      '/register',
+    );
     expect(within(nav).queryByRole('button', { name: 'Log out' })).toBeNull();
     expect(screen.queryByRole('link', { name: 'High scores' })).toBeNull();
   });

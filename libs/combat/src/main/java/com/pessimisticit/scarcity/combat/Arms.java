@@ -3,6 +3,7 @@ package com.pessimisticit.scarcity.combat;
 import com.pessimisticit.scarcity.world.model.Creature;
 import com.pessimisticit.scarcity.world.model.DamageTypes;
 import com.pessimisticit.scarcity.world.model.Entity;
+import com.pessimisticit.scarcity.world.model.Soft;
 import com.pessimisticit.scarcity.world.model.WeaponStats;
 import com.pessimisticit.scarcity.world.model.Wielding;
 
@@ -10,20 +11,37 @@ import com.pessimisticit.scarcity.world.model.Wielding;
  * What an entity strikes with (docs/items.md, "Weapons"): the weapon it wields, else its natural weapon, else
  * {@link #FIST}. The one place that choice is made.
  */
-final class Arms {
+public final class Arms {
 
     /** The weapon of an entity with neither a wielded weapon nor a natural one: a bare fist. */
     static final WeaponStats FIST = new WeaponStats("unarmed", 1.0, DamageTypes.BLUDGEONING, 1.0, 0.3, 1.0, 0.0);
 
     private static final double GRAMS_PER_KILOGRAM = 1000.0;
 
+    private final Entity entity;
     private final Wielding wielding;
     private final WeaponStats natural;
 
-    Arms(Entity entity) {
+    public Arms(Entity entity) {
+        this.entity = entity;
         Creature creature = entity instanceof Creature found ? found : null;
         this.wielding = creature == null ? null : creature.wielding();
         this.natural = creature == null ? null : creature.naturalWeapon();
+    }
+
+    /** How far it reaches, edge to edge: its blow weapon's {@code reach}. */
+    public double reach() {
+        return weapon().reach();
+    }
+
+    /** The seconds its strike takes, whatever its target ({@link Strike}). */
+    double seconds() {
+        return weapon().strikeTime() * slowing() / MeleeAttack.skillFactor(entity.skill(weapon().skill()));
+    }
+
+    /** How much longer the mass of what it wields makes its strike; 1 for a natural weapon. */
+    double slowing() {
+        return wielded() ? 1 + Soft.of(kilograms() / entity.attributes().strength(), Strike.MASS_K) : 1.0;
     }
 
     /** The weapon the blow is struck with. */

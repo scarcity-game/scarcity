@@ -11,7 +11,7 @@ import java.util.List;
  * leave cells of very different sizes, many make them even.
  *
  * <p>To get cells of area near {@code cellSize^2} (so a passage of one cell fits what
- * {@link WorldGen#cellSize} was made for), {@link WorldGen#sites} asks for
+ * {@link WorldGen#cellSize} was made for), {@link Tessellation.Voronoi#sites} asks for
  * {@code width * height / cellSize^2} sites. A cell's shared edge is shorter than its side (a
  * hexagon of that area has sides near 0.62 {@code cellSize}), so {@link CaveGenerator} widens any
  * passage whose gap is narrower than the passer needs.
@@ -37,7 +37,7 @@ public final class VoronoiGraph extends PolygonGraph {
         }
         List<Position> points = draw(width, height, sites, chance);
         for (int round = 0; round < relaxations; round++) {
-            points = VoronoiCells.clip(width, height, points).stream().map(VoronoiCells::centroid).toList();
+            points = new VoronoiCells(width, height, points).clip().stream().map(VoronoiCells::centroid).toList();
         }
         return VoronoiVertices.cells(width, height, points);
     }

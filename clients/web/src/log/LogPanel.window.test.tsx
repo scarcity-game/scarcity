@@ -57,7 +57,9 @@ const LARGE_ENTRY_LIST = makeEntries(12000); // one row each
 describe('LogPanel windowing', () => {
   // Test 1: Live mode - should show a reasonable number of entries, with newest shown
   it('shows live mode with reasonable entry count and newest entry visible', () => {
-    const { container } = renderGameLog(<LogPanel entries={LARGE_ENTRY_LIST} resources={new Map()} />);
+    const { container } = renderGameLog(
+      <LogPanel entries={LARGE_ENTRY_LIST} resources={new Map()} />,
+    );
     const entries = container.querySelectorAll('.log-entry');
     expect(entries.length).toBeGreaterThan(0);
     expect(entries.length).toBeLessThanOrEqual(400);
@@ -74,7 +76,7 @@ describe('LogPanel windowing', () => {
   // Test 2: Replay mode with currentSeq 6000
   it('shows replay mode with currentSeq 6000 and correct marked element', () => {
     const { container } = renderGameLog(
-      <LogPanel entries={LARGE_ENTRY_LIST} resources={new Map()} currentSeq={6000} />
+      <LogPanel entries={LARGE_ENTRY_LIST} resources={new Map()} currentSeq={6000} />,
     );
 
     const entries = container.querySelectorAll('.log-entry');
@@ -88,7 +90,7 @@ describe('LogPanel windowing', () => {
   // Test 3: Performance test - rerendering with currentSeq changes should be fast
   it('rerenders quickly when changing currentSeq in replay mode', () => {
     const { rerender } = renderGameLog(
-      <LogPanel entries={LARGE_ENTRY_LIST} resources={new Map()} currentSeq={6000} />
+      <LogPanel entries={LARGE_ENTRY_LIST} resources={new Map()} currentSeq={6000} />,
     );
 
     // Measure performance of multiple rerenders - budget is generous for CI machines
@@ -98,11 +100,9 @@ describe('LogPanel windowing', () => {
     let totalTime = 0;
     for (let i = 0; i < RERENDER_COUNT; i++) {
       const start = performance.now();
-      rerender(
-        <LogPanel entries={LARGE_ENTRY_LIST} resources={new Map()} currentSeq={6000 + i} />
-      );
+      rerender(<LogPanel entries={LARGE_ENTRY_LIST} resources={new Map()} currentSeq={6000 + i} />);
       const end = performance.now();
-      totalTime += (end - start);
+      totalTime += end - start;
     }
 
     const averageTime = totalTime / RERENDER_COUNT;
@@ -112,7 +112,7 @@ describe('LogPanel windowing', () => {
   // Test 4: Scrolling brings more entries in
   it('loads more entries when scrolling', () => {
     const { container } = renderGameLog(
-      <LogPanel entries={LARGE_ENTRY_LIST} resources={new Map()} />
+      <LogPanel entries={LARGE_ENTRY_LIST} resources={new Map()} />,
     );
 
     // Get the scroll element and simulate scrolling to load more entries
@@ -145,13 +145,11 @@ describe('LogPanel windowing', () => {
     const originalScrollY = window.scrollY;
     window.scrollTo = vi.fn();
 
-    renderGameLog(
-      <LogPanel entries={LARGE_ENTRY_LIST} resources={new Map()} currentSeq={100} />
-    );
+    renderGameLog(<LogPanel entries={LARGE_ENTRY_LIST} resources={new Map()} currentSeq={100} />);
 
     // Rerender with different currentSeq values
     const { rerender } = renderGameLog(
-      <LogPanel entries={LARGE_ENTRY_LIST} resources={new Map()} currentSeq={5000} />
+      <LogPanel entries={LARGE_ENTRY_LIST} resources={new Map()} currentSeq={5000} />,
     );
     rerender(<LogPanel entries={LARGE_ENTRY_LIST} resources={new Map()} currentSeq={9000} />);
 
@@ -162,5 +160,4 @@ describe('LogPanel windowing', () => {
     // Verify window.scrollY is unchanged
     expect(window.scrollY).toBe(originalScrollY);
   });
-
 });

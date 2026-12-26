@@ -35,6 +35,6 @@ public record ThrowOdds(StrikeOdds.Hit hit, StrikeOdds.Wound damage, double dura
         WeaponStats weapon = missile.weapon();
         MeleeAttack.Blow blow = MeleeAttack.Blow.of(areaView, thrower, target, weapon);
         return new ThrowOdds(StrikeOdds.Hit.around(blow.hitMean()), StrikeOdds.Wound.of(blow, weapon, struck),
-                Throw.seconds(source.skill(LineAttack.THROWING)), missile.range(), Strike.gap(source, struck));
+                Throw.seconds(source.skill(LineAttack.THROWING)), missile.range(), new Reach(source, struck).gap());
     }
 }

@@ -37,18 +37,22 @@ public final class Stain extends Fixed implements Ageable {
     }
 
     /**
-     * A new stain of {@code prototype} (a stage) of {@code bloodColor} blood at {@code position}, of
-     * {@code radius}, flown {@code direction} (radians from the x axis), on the wall {@code wall} (null: the
-     * floor).
+     * Where blood lands: at {@code position}, flown {@code direction} (radians from the x axis), on the wall entity
+     * {@code wall} (null: the floor).
      */
-    public static Stain at(
-            String prototype, BloodColor bloodColor, Position position, double radius, double direction, String wall) {
+    public record Landing(Position position, double direction, String wall) {
+    }
+
+    /**
+     * A new stain of {@code prototype} (a stage) of {@code bloodColor} blood, of {@code radius}, as it landed ({@code landing}).
+     */
+    public static Stain at(String prototype, BloodColor bloodColor, double radius, Landing landing) {
         Stain stain = (Stain) Prototypes.get(prototype).copy();
-        stain.on = wall;
-        stain.direction = direction;
+        stain.on = landing.wall();
+        stain.direction = landing.direction();
         stain.bloodColor = Check.required(bloodColor, "bloodColor");
         stain.validate();
-        return (Stain) stain.withPosition(position).withRadius(radius);
+        return (Stain) stain.withPosition(landing.position()).withRadius(radius);
     }
 
     /** The wall entity it is on; null when it is on the floor. */

@@ -3,19 +3,13 @@
     "https://checkstyle.org/dtds/configuration_1_3.dtd">
 <!--
   Complexity and hygiene limits for all Java main sources (#105). The build
-  fails on any violation. Existing code is baselined in
-  checkstyle-suppressions.xml. Entries need the human's OK; epic #615's rules were approved on 2026-12-06.
-  A method over a limit gets split, not suppressed. The hygiene checks that
-  also cover tests live in checkstyle-all-sources.xml.
+  fails on any violation, and nothing is suppressed: a method over a limit gets
+  split. The hygiene checks that also cover tests live in
+  checkstyle-all-sources.xml.
 -->
 <module name="Checker">
   <property name="severity" value="error"/>
   <property name="fileExtensions" value="java"/>
-
-  <module name="SuppressionFilter">
-    <property name="file" value="${checkstyle.suppressions.file}"/>
-    <property name="optional" value="false"/>
-  </module>
 
   <module name="FileLength">
     <property name="max" value="500"/>

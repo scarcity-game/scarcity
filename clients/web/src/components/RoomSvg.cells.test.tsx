@@ -5,25 +5,29 @@ import { PREFS } from '../prefs/catalogue.ts';
 import { writePreference } from '../prefs/store.ts';
 import { RoomSvg } from './RoomSvg.tsx';
 
-const resource = (id: string, resourceKind: string, state: Record<string, unknown>): Resource => ({
-  id,
-  resourceKind,
-  version: 1,
-  children: [],
-  ...state,
-});
+function resource(id: string, resourceKind: string, state: Record<string, unknown>): Resource {
+  return {
+    id,
+    resourceKind,
+    version: 1,
+    children: [],
+    ...state,
+  };
+}
 
-const square = (x: number, y: number) => [
-  { x, y },
-  { x: x + 1, y },
-  { x: x + 1, y: y + 1 },
-  { x, y: y + 1 },
-];
+function square(x: number, y: number) {
+  return [
+    { x, y },
+    { x: x + 1, y },
+    { x: x + 1, y: y + 1 },
+    { x, y: y + 1 },
+  ];
+}
 
 const wallCell = resource('cell:w', 'cell', { kind: 'wall', polygon: square(0, 0) });
 const floorCell = resource('cell:f', 'cell', { kind: 'floor', polygon: square(1, 0) });
 const rockCell = resource('cell:r', 'cell', { kind: 'rock', polygon: square(5, 5) });
-const cells = new Map([wallCell, floorCell, rockCell].map((c) => [c.id, c]));
+const cells = new Map([wallCell, floorCell, rockCell].map((cell) => [cell.id, cell]));
 
 const wall = resource('entity:wall', 'entity', {
   entityKind: 'fixed',
@@ -51,10 +55,10 @@ describe('RoomSvg walls from cells', () => {
 
   it('fits the view to the walls and the floor, not to the rock cells', () => {
     const { container } = render(<RoomSvg entities={[wall]} cells={cells} />);
-    const [x, , w] = (container.querySelector('svg')?.getAttribute('viewBox') ?? '')
+    const [x, , width] = (container.querySelector('svg')?.getAttribute('viewBox') ?? '')
       .split(' ')
       .map(Number);
-    expect([x, w]).toEqual([-0.5, 3]);
+    expect([x, width]).toEqual([-0.5, 3]);
   });
 });
 
@@ -96,10 +100,11 @@ describe('RoomSvg floor', () => {
 });
 
 describe('RoomSvg floor cells (the "Show floor cells" preference)', () => {
-  const outlined = (container: HTMLElement) =>
-    [...container.querySelectorAll('.floor-cell.outlined')].map((g) =>
-      g.getAttribute('data-cell-id'),
+  function outlined(container: HTMLElement) {
+    return [...container.querySelectorAll('.floor-cell.outlined')].map((group) =>
+      group.getAttribute('data-cell-id'),
     );
+  }
 
   it('outlines none by default, and only the floor cells when the preference is on', () => {
     const { container } = render(<RoomSvg entities={[wall]} cells={cells} />);

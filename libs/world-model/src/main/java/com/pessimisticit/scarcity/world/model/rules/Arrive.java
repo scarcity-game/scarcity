@@ -37,6 +37,15 @@ public final class Arrive implements Action<Arrive.Params> {
         public Params {
             Check.positive(duration, "duration");
         }
+
+        /** The placeholder of {@code traveller}, carrying {@code items}, at {@code at}, arriving after {@code duration}; it starts when the area next advances. */
+        public Entity placeholder(Entity traveller, List<Item> items, Position at) {
+            ActionSpec spec = new ActionSpec(NAME, WorldJson.toObject(this));
+            return new Placeholder("arriving " + traveller.name(), traveller, items)
+                    .withPosition(at)
+                    .withActions(List.of(NAME))
+                    .withBehaviour(new Behaviour.Repeat(spec));
+        }
     }
 
     /**
@@ -45,15 +54,6 @@ public final class Arrive implements Action<Arrive.Params> {
      */
     public static double warmUp(double areaTime, double gameTime) {
         return Math.min(WARM_UP, gameTime - areaTime);
-    }
-
-    /** The placeholder of {@code traveller}, carrying {@code items}, at {@code at}, arriving after {@code duration}; it starts when the area next advances. */
-    public static Entity placeholder(Entity traveller, List<Item> items, Position at, double duration) {
-        ActionSpec spec = new ActionSpec(NAME, WorldJson.toObject(new Params(duration)));
-        return new Placeholder("arriving " + traveller.name(), traveller, items)
-                .withPosition(at)
-                .withActions(List.of(NAME))
-                .withBehaviour(new Behaviour.Repeat(spec));
     }
 
     @Override

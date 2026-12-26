@@ -7,7 +7,6 @@ import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.Faction;
 import com.pessimisticit.scarcity.world.model.Factions;
 import com.pessimisticit.scarcity.world.model.Game;
-import com.pessimisticit.scarcity.world.model.Ids;
 import com.pessimisticit.scarcity.world.model.ResourceKind;
 import java.util.List;
 import java.util.Map;
@@ -17,8 +16,8 @@ import org.junit.jupiter.api.Test;
 class GameRelationsTest extends DbTest {
 
     private String areaIn(Game game) {
-        String gameId = Ids.newId(ResourceKind.GAME);
-        String area = Ids.newId(ResourceKind.AREA);
+        String gameId = ResourceKind.GAME.newId();
+        String area = ResourceKind.AREA.newId();
         tx.executeWithoutResult(_ -> {
             resourceStore.create(game.withId(gameId), null);
             resourceStore.create(new Area("room", 0.0).withId(area), gameId);
@@ -43,7 +42,7 @@ class GameRelationsTest extends DbTest {
 
     @Test
     void anAreaWithNoGameIsLoadedWithTheStandardRelations() {
-        String area = Ids.newId(ResourceKind.AREA);
+        String area = ResourceKind.AREA.newId();
         tx.executeWithoutResult(_ -> resourceStore.create(new Area("loose", 0.0).withId(area), null));
         AreaSnapshot snapshot = tx.execute(_ -> areaRepository.load(area));
         assertThat(snapshot.factions()).isEqualTo(Factions.standard());

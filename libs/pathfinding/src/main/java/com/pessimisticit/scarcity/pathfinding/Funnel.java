@@ -94,10 +94,10 @@ final class Funnel {
         /** Narrows the right side to portal {@code i}; the portal to rescan from if the left end became the apex, else -1. */
         int right(int i) {
             Position rightPosition = portals.get(i).right();
-            if (Geometry.cross(apex, right, rightPosition) < 0.0) {
+            if (apex.cross(right, rightPosition) < 0.0) {
                 return -1;
             }
-            if (apex.equals(right) || Geometry.cross(apex, left, rightPosition) < 0.0) {
+            if (apex.equals(right) || apex.cross(left, rightPosition) < 0.0) {
                 right = rightPosition;
                 rightIndex = i;
                 return -1;
@@ -112,10 +112,10 @@ final class Funnel {
         /** As {@link #right}, for the left side. */
         int left(int i) {
             Position leftPosition = portals.get(i).left();
-            if (Geometry.cross(apex, left, leftPosition) > 0.0) {
+            if (apex.cross(left, leftPosition) > 0.0) {
                 return -1;
             }
-            if (apex.equals(left) || Geometry.cross(apex, right, leftPosition) > 0.0) {
+            if (apex.equals(left) || apex.cross(right, leftPosition) > 0.0) {
                 left = leftPosition;
                 leftIndex = i;
                 return -1;

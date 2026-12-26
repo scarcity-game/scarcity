@@ -85,7 +85,14 @@ describe('area view entities appear and disappear', () => {
   it('a created entity appears after one GET of it', async () => {
     const api = mockWorld({
       [`GET /api/world/resources/${enc(PEBBLE)}`]: () =>
-        json(200, { id: PEBBLE, resourceKind: 'entity', version: 1, children: [], name: 'pebble', position: { x: 2, y: 2 } }),
+        json(200, {
+          id: PEBBLE,
+          resourceKind: 'entity',
+          version: 1,
+          children: [],
+          name: 'pebble',
+          position: { x: 2, y: 2 },
+        }),
     });
     const { container } = renderAt(AREA_PATH);
     await screen.findByRole('heading', { level: 1, name: 'Test room' }, { timeout: 4000 });
@@ -152,7 +159,10 @@ describe('area view entities appear and disappear', () => {
     );
 
     await waitFor(() =>
-      expect(container.querySelector('[data-entity-id="' + PEBBLE + '"] circle')).toHaveAttribute('r', '0.5'),
+      expect(container.querySelector('[data-entity-id="' + PEBBLE + '"] circle')).toHaveAttribute(
+        'r',
+        '0.5',
+      ),
     );
   });
 

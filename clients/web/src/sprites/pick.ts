@@ -6,7 +6,11 @@ export function mix(hex: string, toward: string, amount: number): string {
     return parseInt(colour.slice(i, i + 2), 16);
   }
   return `#${[1, 3, 5]
-    .map((i) => Math.round(ch(hex, i) + (ch(toward, i) - ch(hex, i)) * amount).toString(16).padStart(2, '0'))
+    .map((i) =>
+      Math.round(ch(hex, i) + (ch(toward, i) - ch(hex, i)) * amount)
+        .toString(16)
+        .padStart(2, '0'),
+    )
     .join('')}`;
 }
 

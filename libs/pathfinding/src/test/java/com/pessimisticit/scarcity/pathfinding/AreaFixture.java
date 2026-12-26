@@ -71,7 +71,7 @@ final class AreaFixture {
     }
 
     Optional<List<Position>> path(Position from) {
-        return Pathfinder.path(viewWithDiverAt(from), DIVER, stairs);
+        return new Pathfinder(viewWithDiverAt(from), DIVER).path(stairs);
     }
 
     /** The open cells' centres more than half a metre from the stairs and within {@code reach} of {@code near}. */

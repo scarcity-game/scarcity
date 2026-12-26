@@ -51,21 +51,21 @@ class ClearStepTest {
     @Test
     void aStepIsClearOnlyIfItMeetsNothingBeforeItEnds() {
         Entity mouse = mouse(5.0, 4.0);
-        AreaView view = situation(mouse, room()).areaView();
-        assertThat(ClearStep.clear(view, mouse, new Position(6.0, 4.0))).isTrue();
+        Choice.Situation situation = situation(mouse, room());
+        assertThat(situation.clearStep(new Position(6.0, 4.0))).isTrue();
         // Into the east wall: world would interrupt it at x 9.96.
-        assertThat(ClearStep.clear(view, mouse, new Position(10.5, 4.0))).isFalse();
+        assertThat(situation.clearStep(new Position(10.5, 4.0))).isFalse();
         // Ending just short of the wall's face, the mouse's radius away, is clear.
-        assertThat(ClearStep.clear(view, mouse, new Position(9.96, 4.0))).isTrue();
-        assertThat(ClearStep.clear(view, mouse, mouse.position())).as("zero length").isFalse();
+        assertThat(situation.clearStep(new Position(9.96, 4.0))).isTrue();
+        assertThat(situation.clearStep(mouse.position())).as("zero length").isFalse();
     }
 
     @Test
     void aMouseTouchingAWallCanStepAwayButNotIntoIt() {
         Entity touching = mouse(0.04, 4.0);
-        AreaView view = situation(touching, room()).areaView();
-        assertThat(ClearStep.clear(view, touching, new Position(-1.0, 4.0))).isFalse();
-        assertThat(ClearStep.clear(view, touching, new Position(1.04, 4.0))).isTrue();
+        Choice.Situation situation = situation(touching, room());
+        assertThat(situation.clearStep(new Position(-1.0, 4.0))).isFalse();
+        assertThat(situation.clearStep(new Position(1.04, 4.0))).isTrue();
     }
 
     @Test
@@ -77,18 +77,18 @@ class ClearStepTest {
         int feasible = 0;
         for (long seed = 0; seed < 200; seed++) {
             SplittableRandom rng = new SplittableRandom(seed);
-            Plan plan = ClearStep.anyHeading(situation, rng, 1.0);
+            Plan plan = situation.anyClearStep(rng, 1.0);
             if (!plan.feasible()) {
-                assertThat(rng.nextLong()).as("ten headings drawn").isEqualTo(afterHeadings(seed, ClearStep.TRIES));
+                assertThat(rng.nextLong()).as("ten headings drawn").isEqualTo(afterHeadings(seed, Choice.Situation.HEADING_TRIES));
                 continue;
             }
             feasible++;
             Position to = WorldJson.fromJson(plan.actionSpec().params(), Step.Params.class).to();
-            assertThat(ClearStep.clear(situation.areaView(), cornered, to)).isTrue();
+            assertThat(situation.clearStep(to)).isTrue();
             SplittableRandom replay = new SplittableRandom(seed);
-            Position first = ClearStep.along(cornered.position(), 2 * Math.PI * replay.nextDouble(), 1.0);
-            while (!ClearStep.clear(situation.areaView(), cornered, first)) {
-                first = ClearStep.along(cornered.position(), 2 * Math.PI * replay.nextDouble(), 1.0);
+            Position first = cornered.position().toward(2 * Math.PI * replay.nextDouble(), 1.0);
+            while (!situation.clearStep(first)) {
+                first = cornered.position().toward(2 * Math.PI * replay.nextDouble(), 1.0);
             }
             assertThat(to).isEqualTo(first);
         }
@@ -114,15 +114,15 @@ class ClearStepTest {
                 "entity:00000000-0000-4000-8000-0000000000d3", wall(4.5, 4.25, 5.5, 4.5),
                 "entity:00000000-0000-4000-8000-0000000000d4", wall(4.5, 3.5, 4.75, 4.5));
         SplittableRandom rng = new SplittableRandom(1);
-        Plan plan = ClearStep.anyHeading(situation(mouse(5.0, 4.0), box), rng, 1.0);
+        Plan plan = situation(mouse(5.0, 4.0), box).anyClearStep(rng, 1.0);
         assertThat(plan.feasible()).isFalse();
         assertThat(plan.reason()).isEqualTo("no clear step in 10 headings");
-        assertThat(rng.nextLong()).as("ten headings drawn").isEqualTo(afterHeadings(1, ClearStep.TRIES));
+        assertThat(rng.nextLong()).as("ten headings drawn").isEqualTo(afterHeadings(1, Choice.Situation.HEADING_TRIES));
     }
 
     @Test
     void anEntityThatCannotMoveHasNoClearStep() {
         Entity still = mouse(5.0, 4.0).withSpeed(null);
-        assertThat(ClearStep.clear(situation(still, room()).areaView(), still, new Position(6.0, 4.0))).isFalse();
+        assertThat(situation(still, room()).clearStep(new Position(6.0, 4.0))).isFalse();
     }
 }

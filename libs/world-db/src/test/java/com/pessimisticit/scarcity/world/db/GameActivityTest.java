@@ -6,7 +6,6 @@ import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.ClosedBecause;
 import com.pessimisticit.scarcity.world.model.Controller;
 import com.pessimisticit.scarcity.world.model.Game;
-import com.pessimisticit.scarcity.world.model.Ids;
 import com.pessimisticit.scarcity.world.model.ResourceKind;
 import com.pessimisticit.scarcity.world.model.Turn;
 import java.sql.Timestamp;
@@ -27,9 +26,9 @@ class GameActivityTest extends DbTest {
     }
 
     private Made game() {
-        String game = Ids.newId(ResourceKind.GAME);
-        String first = Ids.newId(ResourceKind.AREA);
-        String second = Ids.newId(ResourceKind.AREA);
+        String game = ResourceKind.GAME.newId();
+        String first = ResourceKind.AREA.newId();
+        String second = ResourceKind.AREA.newId();
         tx.executeWithoutResult(_ -> {
             resourceStore.create(new Game("g").withId(game), null);
             resourceStore.create(new Area("one", 0.0).withId(first), game);
@@ -61,7 +60,7 @@ class GameActivityTest extends DbTest {
 
     @Test
     void anUnknownGameHasNoActivity() {
-        assertThat(lock(Ids.newId(ResourceKind.GAME))).isEmpty();
+        assertThat(lock(ResourceKind.GAME.newId())).isEmpty();
     }
 
     @Test
@@ -81,7 +80,7 @@ class GameActivityTest extends DbTest {
         tx.executeWithoutResult(_ -> {
             for (String area : new String[] {made.first(), made.second(), other.first()}) {
                 outbox.offer(area, new Area("a", 1.0).withQueue(List.of(
-                        new Turn(Ids.newId(ResourceKind.ENTITY), new Controller.Service("microbe"), 1.0))));
+                        new Turn(ResourceKind.ENTITY.newId(), new Controller.Service("microbe"), 1.0))));
             }
         });
         Integer cleared = tx.execute(_ -> outbox.clearGame(made.game()));

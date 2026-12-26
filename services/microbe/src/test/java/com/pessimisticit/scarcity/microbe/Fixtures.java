@@ -6,7 +6,7 @@ final class Fixtures {
     private Fixtures() {
     }
 
-    /** A mouse of the levels (libs/world-seed {@code Levels.mouse}), without id and version. */
+    /** A mouse of the levels (libs/world-seed the {@code mouse} prototype), without id and version. */
     static String mouse(double x, double y) {
         return "{\"resourceKind\":\"entity\",\"entityKind\":\"mob\",\"prototype\":\"mouse\",\"name\":\"mouse\","
                 + "\"position\":{\"x\":" + x + ",\"y\":" + y + "},\"speed\":0.5,\"radius\":0.2,\"hp\":3.0,\"damageable\":true,"

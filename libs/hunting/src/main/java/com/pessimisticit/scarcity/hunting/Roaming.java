@@ -2,7 +2,6 @@ package com.pessimisticit.scarcity.hunting;
 
 import com.pessimisticit.scarcity.controller.Choice.Plan;
 import com.pessimisticit.scarcity.controller.Choice.Situation;
-import com.pessimisticit.scarcity.controller.ClearStep;
 import com.pessimisticit.scarcity.pathfinding.Pathfinder;
 import com.pessimisticit.scarcity.world.model.Draws;
 import com.pessimisticit.scarcity.world.model.Entity;
@@ -68,7 +67,7 @@ public class Roaming {
 
     private Plan go(Situation turn) {
         Entity self = turn.entity();
-        double limit = Math.min(maxDistance, Step.reach(self));
+        double limit = Math.min(maxDistance, self.stepLimit());
         if (self.radius() == null || limit <= 0.0) {
             return Plan.none("cannot step");
         }
@@ -92,9 +91,9 @@ public class Roaming {
                 .filter(noise -> noise.direction() != null && turn.turnFrame().since() - noise.time() <= maxHeardAge)
                 .max(Comparator.comparingDouble(Heard::loudness))
                 .flatMap(noise -> DoubleStream.of(SIDES)
-                        .mapToObj(side -> ClearStep.along(self.position(), noise.direction().angle() + side, limit))
+                        .mapToObj(side -> self.position().toward(noise.direction().angle() + side, limit))
                         .flatMap(point -> paths.step(Paths.Purpose.NOISE, turn.areaView(), self.id(), point, limit).stream())
-                        .filter(to -> ClearStep.clear(turn.areaView(), self, to))
+                        .filter(to -> turn.clearStep(to))
                         .findFirst())
                 .map(Roaming::stepTo);
     }
@@ -104,7 +103,7 @@ public class Roaming {
         for (int i = 1; i <= TRIES; i++) {
             double heading = Draws.uniform(rng, 0.0, TURN).value();
             double distance = Draws.uniform(rng, limit / 2, limit).value();
-            Optional<Plan> step = step(turn, Paths.Purpose.ROAM, ClearStep.along(self.position(), heading, distance), limit);
+            Optional<Plan> step = step(turn, Paths.Purpose.ROAM, self.position().toward(heading, distance), limit);
             if (step.isPresent()) {
                 return step.get();
             }

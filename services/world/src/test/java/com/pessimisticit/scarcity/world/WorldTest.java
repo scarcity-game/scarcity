@@ -136,8 +136,8 @@ public abstract class WorldTest {
     private void seedAndSnapshot() {
         jdbc.execute("TRUNCATE " + String.join(", ", SEEDED_TABLES));
         // A fixed seed, not the service's shared source: the dive game's depth 0 is generated.
-        new Seeder(store, tx, new SplittableRandom(42), levelLog::start, worldBuildProperties.sha(),
-                LevelShape.Ranges.FULL, MiceOnly.TABLE).seed();
+        new Seeder(store, tx, new Seeder.Recipe(new SplittableRandom(42), worldBuildProperties.sha(),
+                LevelShape.Ranges.FULL, MiceOnly.TABLE), levelLog::start).seed();
         removeTheMice();
         jdbc.execute("DROP SCHEMA IF EXISTS " + SNAPSHOT_SCHEMA + " CASCADE");
         jdbc.execute("CREATE SCHEMA " + SNAPSHOT_SCHEMA);

@@ -2,9 +2,9 @@ package com.pessimisticit.scarcity.pathfinding;
 
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Position;
+import com.pessimisticit.scarcity.world.model.Segment;
 import com.pessimisticit.scarcity.world.model.Shape;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
-import com.pessimisticit.scarcity.world.model.rules.Contacts;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.DoubleStream;
@@ -27,7 +27,7 @@ public record Footing(AreaView areaView, String moverId) {
      * nowhere near, {@code picked} as it is: {@link Pathfinder} says how far it gets.
      */
     public Optional<Position> at(Position picked) {
-        double radius = Contacts.wallRadius(areaView.area(), areaView.peek(moverId));
+        double radius = areaView.area().wallRadius(areaView.peek(moverId));
         List<List<Position>> walls = Pathfinder.obstacles(areaView.entities(), moverId)
                 .map(Entity::shape).filter(Shape.Polygon.class::isInstance)
                 .map(shape -> ((Shape.Polygon) shape).vertices())
@@ -76,7 +76,7 @@ public record Footing(AreaView areaView, String moverId) {
             if (nearest == 0.0) {
                 return Optional.empty();
             }
-            at = Geometry.toward(touch, at, keep);
+            at = touch.toward(at, keep);
         }
         return Optional.empty();
     }
@@ -85,7 +85,7 @@ public record Footing(AreaView areaView, String moverId) {
     private static Position nearestOn(List<Position> polygon, Position point) {
         Position best = polygon.getFirst();
         for (int i = 0; i < polygon.size(); i++) {
-            Position candidate = Geometry.nearestOn(polygon.get(i), polygon.get((i + 1) % polygon.size()), point);
+            Position candidate = new Segment(polygon.get(i), polygon.get((i + 1) % polygon.size())).nearest(point);
             if (candidate.distanceTo(point) < best.distanceTo(point)) {
                 best = candidate;
             }

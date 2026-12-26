@@ -29,7 +29,9 @@ describe('CooldownExporter', () => {
 
   it('drops exports for the cooldown after a failure, then tries again', async () => {
     let now = 1_000;
-    const { inner, exportFn } = fakeExporter([{ code: ExportResultCode.FAILED, error: new Error('429') }]);
+    const { inner, exportFn } = fakeExporter([
+      { code: ExportResultCode.FAILED, error: new Error('429') },
+    ]);
     const exporter = new CooldownExporter(inner, 60_000, () => now);
 
     expect((await exportOnce(exporter)).code).toBe(ExportResultCode.FAILED);

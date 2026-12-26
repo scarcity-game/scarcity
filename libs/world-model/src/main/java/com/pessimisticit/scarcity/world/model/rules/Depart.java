@@ -3,8 +3,6 @@ package com.pessimisticit.scarcity.world.model.rules;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.pessimisticit.scarcity.world.model.Check;
 import com.pessimisticit.scarcity.world.model.Entity;
-import com.pessimisticit.scarcity.world.model.Factions;
-import com.pessimisticit.scarcity.world.model.Ids;
 import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.ResourceKind;
 import com.pessimisticit.scarcity.world.model.Stairs;
@@ -63,14 +61,14 @@ public final class Depart implements Effect<Depart.Params> {
         String toArea = stairs.toArea();
         boolean made = toStairs == null;
         if (made) {
-            toStairs = Ids.newId(ResourceKind.ENTITY, ctx.random());
-            toArea = Ids.newId(ResourceKind.AREA, ctx.random());
+            toStairs = ResourceKind.ENTITY.newId(ctx.random());
+            toArea = ResourceKind.AREA.newId(ctx.random());
             String linkedStairs = toStairs;
             String linkedArea = toArea;
             ctx.update(params.stairs(), entity -> ((Stairs) entity).withTo(linkedStairs, linkedArea));
         }
         if (traveller.occupies()) {
-            Stairs.Taken trail = new Stairs.Taken(params.entity(), Factions.side(traveller), ctx.time());
+            Stairs.Taken trail = new Stairs.Taken(params.entity(), traveller.side(), ctx.time());
             ctx.update(params.stairs(), entity -> ((Stairs) entity).withTaken(trail));
         }
         List<Item> items = ctx.itemsIn(params.entity()).stream().map(ctx::peekItem).toList();

@@ -20,7 +20,7 @@ class DenTest {
     private static Store room() {
         Spawn.Params spawn = new Spawn.Params(List.of(new Spawn.Choice(1.0, "mouse")), 1,
                 new Spawn.Interval(3.0, 0.5, 1.0, 5.0), null);
-        Entity den = new EntityTemplate("den").at(new Position(2.0, 4.0)).withBehaviour(new Behaviour.Repeat(Spawn.specFor(spawn)));
+        Entity den = new EntityTemplate("den").at(new Position(2.0, 4.0)).withBehaviour(new Behaviour.Repeat(spawn.spec()));
         return Room.walled(10.0).put(ORBITER, Room.orbiter()).put(DEN, den);
     }
 

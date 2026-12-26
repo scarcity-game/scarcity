@@ -157,7 +157,13 @@ async function expectOrbiterMoves(api: Api, ws: StubWebSocket, orbiterMark: () =
     ws.receive({
       type: 'checksum',
       area: AREA,
-      checksum: checksumHex(versionChecksum([[AREA, 3], [PILLAR, 1], [ORBITER, 1]])),
+      checksum: checksumHex(
+        versionChecksum([
+          [AREA, 3],
+          [PILLAR, 1],
+          [ORBITER, 1],
+        ]),
+      ),
     }),
   );
   expect(resourceReads(api)).toBe(before);
@@ -168,7 +174,12 @@ async function expectOrbiterMoves(api: Api, ws: StubWebSocket, orbiterMark: () =
       type: 'changes',
       area: AREA,
       changes: [
-        { id: ORBITER, resourceKind: 'entity', version: 2, set: { position: orbiter(2, 5, 7).position } },
+        {
+          id: ORBITER,
+          resourceKind: 'entity',
+          version: 2,
+          set: { position: orbiter(2, 5, 7).position },
+        },
       ],
     }),
   );
@@ -193,7 +204,7 @@ describe('area view', () => {
     const { container } = renderAt(AREA_PATH);
     function orbiterMark() {
       return container.querySelector(`[data-entity-id="${ORBITER}"] circle`);
-    };
+    }
 
     await expectLoaded(api, orbiterMark);
     const ws = StubWebSocket.last;

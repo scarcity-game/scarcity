@@ -32,14 +32,14 @@ public final class Traverse implements Action<Traverse.Params> {
         this.depart = depart;
     }
 
-    /** The spec of a crossing, which needs no collaborators. */
-    public static ActionSpec specFor(Params params) {
-        return new ActionSpec(NAME, WorldJson.toObject(params));
-    }
-
     public record Params(@JsonProperty(required = true) String stairs) {
         public Params {
             Check.text(stairs, "stairs");
+        }
+
+        /** The spec of this crossing, which needs no collaborators. */
+        public ActionSpec spec() {
+            return new ActionSpec(NAME, WorldJson.toObject(this));
         }
     }
 

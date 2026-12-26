@@ -28,16 +28,40 @@ final class Rounding {
         Circle withRadius(double newRadius) {
             return new Circle(centre, side, newRadius);
         }
+
+        /** The tangent from this circle to {@code next} that has each centre on its side: its two touching points. */
+        Tangent tangentTo(Circle next) {
+            Position c1 = centre;
+            Position c2 = next.centre;
+            double dx = c2.x() - c1.x();
+            double dy = c2.y() - c1.y();
+            double distance = Math.hypot(dx, dy);
+            if (distance == 0.0) {
+                return new Tangent(c1, c2);
+            }
+            double k = next.side * next.radius - side * radius;
+            double lambda = Math.sqrt(Math.max(0.0, distance * distance - k * k));
+            double ux = (lambda * dx + k * dy) / (distance * distance);
+            double uy = (lambda * dy - k * dx) / (distance * distance);
+            double norm = Math.hypot(ux, uy);
+            ux /= norm;
+            uy /= norm;
+            // Left of u is (-uy, ux); a touching point is the centre less side * radius of it.
+            double s1 = side * radius;
+            double s2 = next.side * next.radius;
+            return new Tangent(new Position(c1.x() + s1 * uy, c1.y() - s1 * ux),
+                    new Position(c2.x() + s2 * uy, c2.y() - s2 * ux));
+        }
+    }
+
+    /** A pair of positions (a tangent's two touching points). */
+    record Tangent(Position p1, Position p2) {
     }
 
     /**
      * The waypoints after the start, each with the index of the circle it goes round (or is), and
      * the circles whose arc turned back on itself: the path doesn't need them.
      */
-    /** A pair of positions (a tangent's two touching points). */
-    record Tangent(Position p1, Position p2) {
-    }
-
     record Rounded(List<Position> points, List<Integer> owners, List<Integer> backward) {
     }
 
@@ -58,7 +82,7 @@ final class Rounding {
         Position[] leave = new Position[size];
         Position[] arrive = new Position[size];
         for (int i = 0; i + 1 < size; i++) {
-            Tangent tangent = tangent(circles[i], circles[i + 1]);
+            Tangent tangent = circles[i].tangentTo(circles[i + 1]);
             leave[i] = tangent.p1();
             arrive[i + 1] = tangent.p2();
         }
@@ -97,30 +121,6 @@ final class Rounding {
                 circles[i + 1] = second.withRadius(first.radius() + distance);
             }
         }
-    }
-
-    /** The tangent from {@code firstCircle} to {@code secondCircle} that has each centre on its side: its two touching points. */
-    static Tangent tangent(Circle firstCircle, Circle secondCircle) {
-        Position c1 = firstCircle.centre();
-        Position c2 = secondCircle.centre();
-        double dx = c2.x() - c1.x();
-        double dy = c2.y() - c1.y();
-        double distance = Math.hypot(dx, dy);
-        if (distance == 0.0) {
-            return new Tangent(c1, c2);
-        }
-        double k = secondCircle.side() * secondCircle.radius() - firstCircle.side() * firstCircle.radius();
-        double lambda = Math.sqrt(Math.max(0.0, distance * distance - k * k));
-        double ux = (lambda * dx + k * dy) / (distance * distance);
-        double uy = (lambda * dy - k * dx) / (distance * distance);
-        double norm = Math.hypot(ux, uy);
-        ux /= norm;
-        uy /= norm;
-        // Left of u is (-uy, ux); a touching point is the centre less side * radius of it.
-        double s1 = firstCircle.side() * firstCircle.radius();
-        double s2 = secondCircle.side() * secondCircle.radius();
-        return new Tangent(new Position(c1.x() + s1 * uy, c1.y() - s1 * ux),
-            new Position(c2.x() + s2 * uy, c2.y() - s2 * ux));
     }
 
     /**

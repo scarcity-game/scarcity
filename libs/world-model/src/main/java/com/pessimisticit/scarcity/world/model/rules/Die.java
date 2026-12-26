@@ -5,13 +5,12 @@ import com.pessimisticit.scarcity.world.model.Check;
 import com.pessimisticit.scarcity.world.model.Corpse;
 import com.pessimisticit.scarcity.world.model.Creature;
 import com.pessimisticit.scarcity.world.model.Entity;
-import com.pessimisticit.scarcity.world.model.Factions;
 
 /**
  * {@code die}: {@code target} is dead (its hp reached 0). What it carries is dropped at its position, each item
  * taken from it and {@code settle}d, unequipped, after this effect; then it is destroyed, an action it has in
  * progress cancelled, and if it had a body it leaves a {@link Corpse} at its position, whose first
- * wait is drawn and whose {@code age} is started ({@link Age#start}). A target with attributes also triggers
+ * wait is drawn and whose {@code age} is started ({@link Ageing#start}). A target with attributes also triggers
  * {@code experience} for its death, after its corpse. The creature whose action killed it, if it is another and still
  * there, counts one more of its {@code kills}, and the death is reported ({@link Death}). A target that is gone is skipped.
  */
@@ -73,14 +72,14 @@ public final class Die implements Effect<Die.Params> {
         ctx.destroy(id);
         creditKill(dead, ctx);
         if (dead.attributes() != null) {
-            ctx.trigger(experience.call(new Experience.Params(id, Factions.side(dead), dead.attributes().level())));
+            ctx.trigger(experience.call(new Experience.Params(id, dead.side(), dead.attributes().level())));
         }
         if (!(dead instanceof Creature creature) || creature.body() == null) {
             ctx.result(new Result(null, null));
             return;
         }
         String corpse = ctx.create(ctx.areaId(), Corpse.of(creature));
-        Double wait = Ageing.of(Corpse.FRESH).map(ageing -> Age.start(ctx, corpse, ageing)).orElse(null);
+        Double wait = Ageing.of(Corpse.FRESH).map(ageing -> ageing.start(ctx, corpse)).orElse(null);
         ctx.result(new Result(corpse, wait));
     }
 

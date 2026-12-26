@@ -30,7 +30,7 @@ public final class Stairs extends Fixed {
      * Who took the stairs last: the trail a mob follows (docs/actions.md, "Pursuit").
      *
      * @param entity the player or npc that left by them
-     * @param side its side ({@link Factions#side}); null for none
+     * @param side its side ({@link Entity#side}); null for none
      * @param at the area's time when it left
      */
     public record Taken(@JsonProperty(required = true) String entity, String side,

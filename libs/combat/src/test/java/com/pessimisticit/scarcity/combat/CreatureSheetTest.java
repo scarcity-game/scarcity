@@ -186,7 +186,7 @@ class CreatureSheetTest {
         assertThat(strike.blow().damageTypes()).isEqualTo(drawn.damageTypes());
         assertThat(fact(strike, "loudness"))
                 .as("a hit").isEqualTo(loudness(ctx.triggered));
-        assertThat(fact(strike, "reach")).isEqualTo(Strike.reach(ctx.peek(SELF)));
+        assertThat(fact(strike, "reach")).isEqualTo(new Arms(ctx.peek(SELF)).reach());
         assertThat(fact(strike, "duration")).isEqualTo(new Strike(null).duration(new Strike.Params(OTHER), ctx.peek(SELF)));
     }
 
@@ -282,7 +282,7 @@ class CreatureSheetTest {
                 .isGreaterThan(1.0);
         Description step = action(sheet(context(dexterous, 15.0)), "step");
         assertThat(fact(step, "loudness")).isEqualTo(stepLoudness(dexterous));
-        assertThat(fact(step, "reach")).isEqualTo(Step.reach(dexterous));
+        assertThat(fact(step, "reach")).isEqualTo(dexterous.stepLimit());
     }
 
     @Test

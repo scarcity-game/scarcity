@@ -38,19 +38,20 @@ class LayoutCellsTest {
 
     /** One line per tiling: a new tiling is added here and runs every test below. */
     static final List<Tiling> TILINGS = List.of(
-            new Tiling("squares", seed -> WorldGen.squares(W, H, DIVER, RoomsAndCorridors.Settings.DEFAULT,
-                    new SplittableRandom(seed))),
-            new Tiling("voronoi", seed -> WorldGen.voronoi(W, H, DIVER, WorldGen.VoronoiSettings.DEFAULT,
-                    new SplittableRandom(seed))),
-            new Tiling("penrose", seed -> WorldGen.penrose(W, H, DIVER, WorldGen.PenroseSettings.DEFAULT,
-                    new SplittableRandom(seed))),
+            new Tiling("squares", seed -> level(new Tessellation.Squares(),
+                    new RoomsAndCorridors(RoomsAndCorridors.Settings.DEFAULT), seed)),
+            new Tiling("voronoi", seed -> cavesOn(Tessellation.Voronoi.DEFAULT, seed)),
+            new Tiling("penrose", seed -> cavesOn(Tessellation.Penrose.DEFAULT, seed)),
             new Tiling("hexagons", seed -> cavesOn(new Tessellation.Hexagons(), seed)),
             new Tiling("rhombille", seed -> cavesOn(new Tessellation.Rhombille(), seed)),
             new Tiling("fractalizing", seed -> cavesOn(new Tessellation.Fractalizing(), seed)));
 
     private static Layout cavesOn(Tessellation tessellation, long seed) {
-        return WorldGen.make(W, H, DIVER, tessellation, new CaveGenerator(CaveGenerator.Settings.DEFAULT),
-                new SplittableRandom(seed));
+        return level(tessellation, new CaveGenerator(CaveGenerator.Settings.DEFAULT), seed);
+    }
+
+    private static Layout level(Tessellation tessellation, Generator generator, long seed) {
+        return new WorldGen(tessellation, generator).make(Frames.box(W, H, DIVER), DIVER, new SplittableRandom(seed));
     }
 
     /**
@@ -143,11 +144,11 @@ class LayoutCellsTest {
     void cellIdsAreDrawnAfterEveryChoice() {
         // The plan is the generator's alone: ids come after its choices.
         Chance chance = new Chance(new SplittableRandom(3));
-        VoronoiGraph graph = new VoronoiGraph(W, H, WorldGen.sites(W, H, DIVER),
-                WorldGen.VoronoiSettings.DEFAULT.relaxations(), chance);
-        Plan plan = new CaveGenerator(WorldGen.VoronoiSettings.DEFAULT.caves())
+        VoronoiGraph graph = new VoronoiGraph(W, H, Tessellation.Voronoi.sites(W, H, WorldGen.cellSize(DIVER)),
+                Tessellation.Voronoi.DEFAULT.relaxations(), chance);
+        Plan plan = new CaveGenerator(CaveGenerator.Settings.DEFAULT)
                 .generate(graph, chance, DIVER + WorldGen.MARGIN);
-        Layout voronoi = WorldGen.voronoi(W, H, DIVER, WorldGen.VoronoiSettings.DEFAULT, new SplittableRandom(3));
+        Layout voronoi = cavesOn(Tessellation.Voronoi.DEFAULT, 3);
         assertThat(voronoi.up()).isEqualTo(graph.centroid(plan.up()));
         assertThat(voronoi.down()).isEqualTo(graph.centroid(plan.down()));
     }

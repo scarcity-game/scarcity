@@ -31,7 +31,7 @@ final class Offence {
             duration = duration.with(Operation.MULTIPLY, "weapon-weight", factors.slowing());
         }
         duration = factors.withSkill(duration, Operation.DIVIDE, weapon.skill())
-                .totalling(Strike.seconds(factors.entity()));
+                .totalling(factors.arms().seconds());
         return described(weapon, duration, Description.setsOff(effect).needing("target-in-reach", "no-wall-between")
                 .striking(blow(name, weapon, Breakdown.of(WEAPON, name, weapon.damage()), factors.attributes(weapon))));
     }
@@ -87,6 +87,7 @@ final class Offence {
     /** A blow with {@code weapon}; {@code attributed} is what attributes multiply its damage by, null without any. */
     private Description.Blow blow(String name, WeaponStats weapon, Breakdown damage, Breakdown attributed) {
         double skill = MeleeAttack.skillFactor(factors.entity().skill(weapon.skill()));
+        Handling handling = new Handling(attributes, weapon);
         Breakdown aim = Breakdown.of(WEAPON, name, weapon.accuracy());
         Breakdown force = damage;
         if (attributed != null) {
@@ -94,9 +95,9 @@ final class Offence {
             force = force.with(Operation.MULTIPLY, weapon.finesse() == null ? StatEffects.STRENGTH : Factors.ATTRIBUTES, attributed);
         }
         Breakdown accuracy = factors.withSkill(aim, Operation.MULTIPLY, weapon.skill())
-                .totalling(MeleeAttack.accuracy(attributes, weapon, skill).value());
+                .totalling(handling.accuracy(skill).value());
         Breakdown mean = factors.withSkill(force, Operation.MULTIPLY, weapon.skill())
-                .totalling(MeleeAttack.force(attributes, weapon, skill).mean());
+                .totalling(handling.force(skill).mean());
         DamageRoll roll = DamageRoll.around(mean.value());
         Breakdown sd = Breakdown.of("mean", mean).with(Operation.MULTIPLY, "spread", MeleeAttack.DAMAGE_SD)
                 .totalling(roll.sd());

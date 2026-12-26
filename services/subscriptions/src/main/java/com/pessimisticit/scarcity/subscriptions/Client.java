@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.net.URI;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ScheduledFuture;
@@ -15,6 +16,7 @@ import org.springframework.web.socket.TextMessage;
 import org.springframework.web.socket.WebSocketSession;
 import org.springframework.web.socket.handler.ConcurrentWebSocketSessionDecorator;
 import org.springframework.web.util.UriComponentsBuilder;
+import tools.jackson.databind.JsonNode;
 
 /**
  * One connected socket. All writes go through a {@link ConcurrentWebSocketSessionDecorator}
@@ -31,21 +33,16 @@ final class Client {
 
     private final WebSocketSession out;
     /** The socket's area, from the connect URL's {@code area} (the hash key); null for a turn-feed socket. */
-    final String area;
+    private final String area;
     /** Areas this socket is subscribed to. */
-    final Set<String> areas;
+    private final Set<String> areas;
     /** The areas of {@link #areas} the turn feed subscribed it to. */
-    final Set<String> fedAreas;
+    private final Set<String> fedAreas;
     private volatile boolean closed;
-    volatile boolean authed;
-    volatile String user;
-    volatile String username;
-    /** A service principal's token ({@code kind=service}): {@link #user} is the principal. */
-    volatile boolean service;
-    /** The raw JWT, passed to world on subscribe. */
-    volatile String token;
-    volatile ScheduledFuture<?> authTimer;
-    volatile ScheduledFuture<?> expiryTimer;
+    /** Who the socket authenticated as; null until it has. */
+    private volatile Login login;
+    private volatile ScheduledFuture<?> authTimer;
+    private volatile ScheduledFuture<?> expiryTimer;
 
     Client(WebSocketSession session, String area, SubscriptionsProperties subscriptionsProperties) {
         this.area = area;
@@ -53,6 +50,77 @@ final class Client {
         this.fedAreas = ConcurrentHashMap.newKeySet();
         this.out = new ConcurrentWebSocketSessionDecorator(session,
                 (int) subscriptionsProperties.sendTimeLimit().toMillis(), subscriptionsProperties.sendBufferBytes());
+    }
+
+    /** Whether the connect URL named an area, so this is no turn-feed socket. */
+    boolean isAreaSocket() {
+        return area != null;
+    }
+
+    /** An area socket subscribes to its own area only; a socket with no area to any. */
+    boolean maySubscribe(String areaId) {
+        return area == null || area.equals(areaId);
+    }
+
+    boolean isIn(String areaId) {
+        return areas.contains(areaId);
+    }
+
+    void joined(String areaId) {
+        areas.add(areaId);
+    }
+
+    /** Returns true if the socket was subscribed to {@code areaId}. */
+    boolean left(String areaId) {
+        return areas.remove(areaId);
+    }
+
+    /** A copy of the areas the socket is subscribed to. */
+    List<String> areas() {
+        return List.copyOf(areas);
+    }
+
+    void fed(String areaId) {
+        fedAreas.add(areaId);
+    }
+
+    void unfed(String areaId) {
+        fedAreas.remove(areaId);
+    }
+
+    /** A copy of the areas the turn feed subscribed the socket to. */
+    List<String> fedAreas() {
+        return List.copyOf(fedAreas);
+    }
+
+    /** The timer that closes the socket if it doesn't authenticate. */
+    void awaitAuth(ScheduledFuture<?> timer) {
+        authTimer = timer;
+    }
+
+    void logIn(Login authenticated) {
+        login = authenticated;
+    }
+
+    /** The timer that closes the socket when its token expires. */
+    void awaitExpiry(ScheduledFuture<?> timer) {
+        expiryTimer = timer;
+    }
+
+    boolean isAuthed() {
+        return login != null;
+    }
+
+    /** The raw JWT, passed to world on subscribe; null until authenticated. */
+    String token() {
+        Login current = login;
+        return current == null ? null : current.token();
+    }
+
+    /** Whether this socket's principal is {@code controller}. */
+    boolean plays(JsonNode controller) {
+        Login current = login;
+        return current != null && current.plays(controller);
     }
 
     /** The connect URL's {@code area} query parameter (docs/websocket.md, "Endpoint"), or null. */
@@ -116,6 +184,21 @@ final class Client {
         ScheduledFuture<?> expiryTimerFuture = expiryTimer;
         if (expiryTimerFuture != null) {
             expiryTimerFuture.cancel(false);
+        }
+    }
+
+    /**
+     * A verified JWT: {@code user} is its subject, a service principal's if {@code service} ({@code kind=service});
+     * {@code username} is null for a token that has none.
+     */
+    record Login(String user, String username, boolean service, String token) {
+
+        boolean plays(JsonNode controller) {
+            return switch (ControllerKind.fromString(controller.path("kind").asText())) {
+                case USER -> !service && user.equals(controller.path("sub").asText(null));
+                case SERVICE -> service && user.equals(controller.path("principal").asText(null));
+                default -> false;
+            };
         }
     }
 }

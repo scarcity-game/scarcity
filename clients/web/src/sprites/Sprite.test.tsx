@@ -25,7 +25,6 @@ function firstHref(container: Element) {
   return container.querySelector('use')?.getAttribute('href');
 }
 
-
 describe('EntitySprite', () => {
   it('draws one use of the frame, with its colours, scaled to the radius', () => {
     const testEntity = entity({ ...drawnAs('pillar') });
@@ -35,11 +34,15 @@ describe('EntitySprite', () => {
     expect(group.getAttribute('data-sprite-state')).toBe('static');
     expect(group.querySelectorAll('use')).toHaveLength(1);
     expect(firstHref(group)).toBe('#pillar.static.0');
-    expect(group.style.getPropertyValue('--sprite-body')).toBe(appearanceFor('pillar').colours.body);
+    expect(group.style.getPropertyValue('--sprite-body')).toBe(
+      appearanceFor('pillar').colours.body,
+    );
   });
 
   it("sets a variable for each of the category's named slots", () => {
-    const { container } = inSvg(<EntitySprite entity={entity({ ...drawnAs('goblin') })} x={0} y={0} />);
+    const { container } = inSvg(
+      <EntitySprite entity={entity({ ...drawnAs('goblin') })} x={0} y={0} />,
+    );
     const group = container.querySelector<SVGGElement>('g.sprite')!;
     for (const [slot, colour] of Object.entries(appearanceFor('goblin').colours)) {
       expect(group.style.getPropertyValue(`--sprite-${slot}`)).toBe(colour);
@@ -56,9 +59,14 @@ describe('EntitySprite', () => {
   });
 
   it('draws what it wears at its anchors, each in the item colours, and no worn item at an anchor its frame lacks', () => {
-    const dagger = { overlay: 'dagger', colours: { body: '#c9ccd1', accent: '#8d8a84', detail: '#5a3d24' } };
+    const dagger = {
+      overlay: 'dagger',
+      colours: { body: '#c9ccd1', accent: '#8d8a84', detail: '#5a3d24' },
+    };
     const goblin = { ...appearanceFor('goblin'), equipment: [dagger] };
-    const { container } = inSvg(<EntitySprite entity={entity({ prototype: 'goblin', appearance: goblin })} x={0} y={0} />);
+    const { container } = inSvg(
+      <EntitySprite entity={entity({ prototype: 'goblin', appearance: goblin })} x={0} y={0} />,
+    );
     const worn = container.querySelector<SVGGElement>('g.sprite-worn')!;
     expect(worn.style.getPropertyValue('--sprite-body')).toBe('#c9ccd1');
     const use = worn.querySelector('use')!;
@@ -67,29 +75,46 @@ describe('EntitySprite', () => {
     expect(use.getAttribute('transform')).toMatch(new RegExp(`^translate\\(${x} ${y}\\)`));
 
     const mouse = { ...appearanceFor('mouse'), equipment: [dagger] };
-    const bare = inSvg(<EntitySprite entity={entity({ prototype: 'mouse', appearance: mouse })} x={0} y={0} />);
+    const bare = inSvg(
+      <EntitySprite entity={entity({ prototype: 'mouse', appearance: mouse })} x={0} y={0} />,
+    );
     expect(bare.container.querySelector('g.sprite-worn use')).toBeNull();
   });
 
-  it('draws a pair of gloves on each hand, and marks a fine piece once, in the mark\'s own colours', () => {
-    const gloves = { overlay: 'gloves', colours: { body: '#7a5534', detail: '#5e3f25' }, quality: 'fine' };
-    const sword = { overlay: 'short-sword', colours: { body: '#c9ccd1', accent: '#8d8a84', detail: '#5a3d24' } };
+  it("draws a pair of gloves on each hand, and marks a fine piece once, in the mark's own colours", () => {
+    const gloves = {
+      overlay: 'gloves',
+      colours: { body: '#7a5534', detail: '#5e3f25' },
+      quality: 'fine',
+    };
+    const sword = {
+      overlay: 'short-sword',
+      colours: { body: '#c9ccd1', accent: '#8d8a84', detail: '#5a3d24' },
+    };
     const goblin = { ...appearanceFor('goblin'), equipment: [sword, gloves] };
-    const { container } = inSvg(<EntitySprite entity={entity({ prototype: 'goblin', appearance: goblin })} x={0} y={0} />);
+    const { container } = inSvg(
+      <EntitySprite entity={entity({ prototype: 'goblin', appearance: goblin })} x={0} y={0} />,
+    );
 
-    const hrefs = [...container.querySelectorAll('g.sprite-worn > use')].map((use) => use.getAttribute('href'));
+    const hrefs = [...container.querySelectorAll('g.sprite-worn > use')].map((use) =>
+      use.getAttribute('href'),
+    );
     expect(hrefs).toEqual(['#overlay.short-sword', '#overlay.gloves', '#overlay.gloves']);
     const marks = [...container.querySelectorAll<SVGGElement>('g.sprite-quality')];
     expect(marks).toHaveLength(1);
     expect(marks[0]!.querySelector('use')!.getAttribute('href')).toBe('#quality.fine');
-    expect(marks[0]!.style.getPropertyValue('--sprite-body')).toBe(manifest.qualities.fine!.colours.body);
+    expect(marks[0]!.style.getPropertyValue('--sprite-body')).toBe(
+      manifest.qualities.fine!.colours.body,
+    );
   });
 
   it('shows the state of the action and of the log', () => {
     const step = entity({ ...drawnAs('mouse'), actionInProgress: { type: 'step' } });
     const moving = inSvg(<EntitySprite entity={step} x={0} y={0} />);
     expect(firstHref(moving.container)).toMatch(/^#rodent\.moving\./);
-    const hit = inSvg(<EntitySprite entity={step} actedUpon={new Map([['entity:1', 'damage']])} x={0} y={0} />);
+    const hit = inSvg(
+      <EntitySprite entity={step} actedUpon={new Map([['entity:1', 'damage']])} x={0} y={0} />,
+    );
     expect(firstHref(hit.container)).toMatch(/^#rodent\.acted-upon\./);
     // The effect's icon, in its own colours, on the frame's impact anchor.
     const effect = hit.container.querySelector('.sprite-effect');
@@ -190,7 +215,9 @@ describe('SpriteIcon and SpriteSheets', () => {
         for (const frame of state.frames) expect(ids.has(frame)).toBe(true);
       }
     }
-    for (const overlay of Object.values(manifest.overlays)) expect(ids.has(typeof overlay === 'string' ? overlay : overlay.symbol)).toBe(true);
-    for (const { symbol } of Object.values(manifest.effects.kinds)) expect(ids.has(symbol)).toBe(true);
+    for (const overlay of Object.values(manifest.overlays))
+      expect(ids.has(typeof overlay === 'string' ? overlay : overlay.symbol)).toBe(true);
+    for (const { symbol } of Object.values(manifest.effects.kinds))
+      expect(ids.has(symbol)).toBe(true);
   });
 });
