@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useAuth } from '../auth/AuthProvider.tsx';
 import { formatQuantity } from '../format/units.ts';
 import type { Resource } from '../resources/cache.ts';
-import { resourceName } from '../views/GamesView.tsx';
+import { resourceName } from '../resources/resourceName.ts';
 import { DEFAULT_WAIT, WAIT_DURATIONS, useWait } from './useWait.ts';
 
 /** The action bar's `wait`: how long, the button, and Auto (wait again each turn, unless the turns are taken: `held`). */
