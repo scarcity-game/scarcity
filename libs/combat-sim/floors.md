@@ -37,3 +37,38 @@ table (`libs/codex`, `MainDungeon`): 1000 fights per floor, seed 238. Don't edit
 | 23 | 9.8 | 12 | 7.5 | 60% | 0.1% | ogre warlord 8%, orc chieftain 8%, troll 8%, cave drake 8%, cave bear 7%, crocodile 7%, hill giant 6%, goblin chief 5%, giant scorpion 4%, orc warrior 4% | 34% |
 | 24 | 10.1 | 12 | 7.7 | 72% | 0.0% | ogre warlord 8%, orc chieftain 8%, troll 8%, cave bear 8%, cave drake 8%, crocodile 7%, hill giant 6%, goblin chief 5%, giant scorpion 4%, orc warrior 4% | 33% |
 | 25 | 10.3 | 12 | 7.8 | 70% | 0.0% | ogre warlord 9%, cave bear 9%, orc chieftain 8%, troll 8%, cave drake 8%, hill giant 7%, crocodile 7%, goblin chief 5%, giant scorpion 3%, orc warrior 3% | 32% |
+
+## How far a new character gets on floor 1
+
+The human fighter as it starts, with its background's gear and nothing learnt, against the 12 mobs of an average
+first floor in groups of one size: 1000 characters per row. A whole group is round it at once, and it
+rests until it is whole between two groups. It drinks its potion of healing once it is down to a third
+of its hp. It never runs, throws or finds anything, so a careful player does better.
+
+- **beats one group**: P(it wins) the first fight.
+- **kills**: how many it kills before it dies, or the floor is empty.
+- **clears**: P(it lives) to the end of the floor.
+
+| group | beats one group | with its potion | kills | with its potion | clears | with its potion |
+|---|---|---|---|---|---|---|
+| 1 | 90% | 99% | 7.1 | 10.1 | 37% | 66% |
+| 2 | 54% | 86% | 2.7 | 5.5 | 3% | 11% |
+| 3 | 15% | 50% | 1.2 | 2.7 | 0% | 1% |
+| 4 | 2% | 19% | 0.7 | 1.5 | 0% | 0% |
+
+### What a potion does for its first fight
+
+P(it wins) with one of a potion, drunk before the fight; healing at a third of its hp. Nobody moves, so
+haste is worth more than this in play.
+
+| potion | 1 mob | 2 mobs | 3 mobs | 4 mobs |
+|---|---|---|---|---|
+| none | 90% | 54% | 15% | 2% |
+| potion of healing (2) | 99% | 86% | 50% | 19% |
+| potion of regeneration (1) | 100% | 89% | 53% | 22% |
+| potion of dodging (10) | 99% | 86% | 48% | 16% |
+| potion of cleaving (3) | 90% | 92% | 90% | 87% |
+| potion of haste | 99% | 90% | 59% | 27% |
+| potion of stone shell (10) | 100% | 88% | 52% | 22% |
+| potion of berserk rage | 100% | 92% | 69% | 37% |
+| potion of accuracy (5) | 100% | 92% | 60% | 26% |
