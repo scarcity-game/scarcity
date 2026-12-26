@@ -44,7 +44,7 @@ import {
 } from '../ws/subscriptionsClient.ts';
 import { useAwaited } from './useAwaited.ts';
 import { useGame } from './useGame.ts';
-import { resourceName } from './GamesView.tsx';
+import { resourceName } from '../resources/resourceName.ts';
 import { NotFoundView } from './NotFoundView.tsx';
 import { ReplayControls } from '../replay/ReplayControls.tsx';
 import { useOptionalReplayState, type PlayerState, type ReplayPlayer } from '../replay/player.ts';

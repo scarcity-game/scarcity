@@ -11,7 +11,7 @@ import { AreaListPanel } from './AreaListPanel.tsx';
 import { GameResultPanel } from './GameResultPanel.tsx';
 import { GameStatusPanel } from './GameStatusPanel.tsx';
 import { endedAt, gameResult, gameStatus, isPlayable } from './gameFacts.ts';
-import { resourceName } from './GamesView.tsx';
+import { resourceName } from '../resources/resourceName.ts';
 import { NotFoundView } from './NotFoundView.tsx';
 import { isPlayedBy } from './useAwaited.ts';
 

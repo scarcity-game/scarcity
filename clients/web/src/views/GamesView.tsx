@@ -2,14 +2,11 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { errorMessage, isAbortError } from '../api/client.ts';
 import { useAuth } from '../auth/AuthProvider.tsx';
-import type { ListedResource, ResourceBody } from '../resources/cache.ts';
+import type { ListedResource } from '../resources/cache.ts';
+import { resourceName } from '../resources/resourceName.ts';
 import { gamePath } from '../resources/routeIds.ts';
 import { listResources } from '../resources/worldApi.ts';
 import { gameStatus, ownerText, statusText } from './gameFacts.ts';
-
-export function resourceName(resource: ResourceBody): string {
-  return typeof resource.name === 'string' ? resource.name : resource.id;
-}
 
 function NewGameLink() {
   return (

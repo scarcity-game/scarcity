@@ -3,7 +3,7 @@ import { positionOf, type Point } from '../../components/shapes.ts';
 import { indefinite } from '../../log/narrative.ts';
 import type { Resource } from '../../resources/cache.ts';
 import { numberField } from '../../resources/fields.ts';
-import { resourceName } from '../../views/GamesView.tsx';
+import { resourceName } from '../../resources/resourceName.ts';
 import type { OwnEntity } from '../turn.ts';
 import type { Goal } from './approach.ts';
 import { apart, toward } from './steps.ts';

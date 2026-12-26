@@ -86,7 +86,18 @@ export default tseslint.config(
     // other module importing a view would make shared code live in a screen.
     ignores: ['src/views/**', 'src/routes.tsx'],
     rules: {
-      'max-lines-per-function': ['error', { max: 400, skipBlankLines: true, skipComments: true }],
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['**/views/*View', '**/views/*View.tsx'],
+              message:
+                'Shared code does not belong in a view; move it to a shared module (for example resources/) and import it from the view.',
+            },
+          ],
+        },
+      ],
     },
   },
   { files: ['**/*.{ts,tsx}'], rules: limits },

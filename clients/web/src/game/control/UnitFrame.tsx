@@ -2,7 +2,7 @@ import { exactNumber, exactQuantity, formatNumber, formatQuantity } from '../../
 import type { Resource } from '../../resources/cache.ts';
 import { healthBand, healthOf, healthShare } from '../health.ts';
 import { SpriteIcon } from '../../sprites/Sprite.tsx';
-import { resourceName } from '../../views/GamesView.tsx';
+import { resourceName } from '../../resources/resourceName.ts';
 
 interface Props {
   entity: Resource;
