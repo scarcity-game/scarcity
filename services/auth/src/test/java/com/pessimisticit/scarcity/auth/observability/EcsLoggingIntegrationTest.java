@@ -163,7 +163,8 @@ class EcsLoggingIntegrationTest {
             HttpResponse<String> response = post(call.path(),
                     json.writeValueAsString(Map.of("username", call.username(), "password", call.password())),
                     traceparent(call.traceId(), randomSpanId()));
-            assertThat(response.statusCode()).as("%s %s: %s", call.path(), call.username(), response.body()).isEqualTo(call.status());
+            assertThat(response.statusCode()).as("%s %s: %s", call.path(), call.username(), response.body())
+                    .isEqualTo(call.status());
             if (call.status() == 201) {
                 userId = json.readTree(response.body()).get("id").asText();
             }
@@ -178,7 +179,9 @@ class EcsLoggingIntegrationTest {
         JsonNode[] lineOf = new JsonNode[calls.size()];
         for (int i = 0; i < calls.size(); i++) {
             Call call = calls.get(i);
-            List<JsonNode> mine = audit.stream().filter(logLine -> call.traceId().equals(logLine.path("traceId").asText(null))).toList();
+            List<JsonNode> mine = audit.stream()
+                    .filter(logLine -> call.traceId().equals(logLine.path("traceId").asText(null)))
+                    .toList();
             assertThat(mine).as("audit lines for %s %s in\n%s", call.path(), call.username(), audit).hasSize(1);
             JsonNode line = mine.getFirst();
             lineOf[i] = line;
@@ -194,7 +197,8 @@ class EcsLoggingIntegrationTest {
             assertThat(line.at("/service/name").asText()).isEqualTo("auth");
             // Key-value pairs with dotted keys are nested ECS objects, not flat "event.action" keys.
             assertThat(line.has("event.action")).isFalse();
-            assertThat(line.at("/event/action").asText()).isEqualTo(call.path().endsWith("register") ? "register" : "login");
+            assertThat(line.at("/event/action").asText())
+                    .isEqualTo(call.path().endsWith("register") ? "register" : "login");
             String text = line.toString();
             assertThat(text).doesNotContain(SECRET_PASSWORD).doesNotContain(tooLong);
         }

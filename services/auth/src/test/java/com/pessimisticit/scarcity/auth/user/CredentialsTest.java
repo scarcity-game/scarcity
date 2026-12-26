@@ -83,8 +83,8 @@ class CredentialsTest {
     @Test
     void registrationCollectsAllErrors() {
         AuthService auth = new AuthService(mock(UserRepository.class), mock(TokenService.class),
-                new AuthProperties(new AuthProperties.Jwt(null, Duration.ofHours(1)), new AuthProperties.Password(10), null,
-                        null), new AuditLog());
+                new AuthProperties(new AuthProperties.Jwt(null, Duration.ofHours(1)),
+                        new AuthProperties.Password(10), null, null), new AuditLog());
 
         assertThatThrownBy(() -> auth.register(null, null)).isInstanceOfSatisfying(InvalidRequestException.class,
                 refusal -> assertThat(refusal.errors()).hasSize(2));
