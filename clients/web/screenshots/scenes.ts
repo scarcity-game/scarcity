@@ -2,6 +2,8 @@
 // brings the page into the state to photograph (the area view is already open).
 import type { Page, Locator } from '@playwright/test';
 import { socketControl, stuckTurn } from './mock.ts';
+import { drunkFrame, drunkLog } from './potions.ts';
+import { busySheet } from './sheets.ts';
 import {
   ARENA_OTHER,
   AREA,
@@ -560,6 +562,29 @@ async function playerDies(page: Page): Promise<void> {
   await page.getByRole('region', { name: 'Result' }).waitFor();
 }
 
+// Potions drunk: what they did in the narrative, and what works on the player, in its frame and its sheet.
+async function potionsDrunk(page: Page): Promise<void> {
+  await page.route('**/api/world/log?*', (route) => {
+    const after = Number(new URL(route.request().url()).searchParams.get('after') ?? 0);
+    return route.fulfill({ json: drunkLog(after) });
+  });
+  await page.route('**/api/world/sheet?*', (route) => route.fulfill({ json: busySheet }));
+  for (const socket of socketControl.sockets) socket.send(JSON.stringify(drunkFrame));
+  await page.getByRole('list', { name: 'Working on it' }).waitFor();
+  await page.getByText('works on you for').first().waitFor();
+  await page.mouse.move(4, 700);
+}
+
+async function busySheetShown(page: Page): Promise<void> {
+  await potionsDrunk(page);
+  await sheetSection(page, 'Offence');
+  await page
+    .locator('details', { has: page.locator('> summary', { hasText: 'Accuracy' }) })
+    .first()
+    .locator('> summary')
+    .click();
+}
+
 // The goblin selected: what it is doing, and its numbers.
 async function selectGoblin(page: Page): Promise<void> {
   await mark(page, DESCENT_GOBLIN).click();
@@ -751,6 +776,33 @@ export const scenes: Scene[] = [
       await mark(page, DESCENT_PLAYER).click();
       await page.mouse.move(4, 700);
     },
+  },
+  {
+    name: 'potions',
+    path: `${DESCENT_BASE}1${DESCENT_AREA}`,
+    title: 'Level 3',
+    show: (page) => openPanel(page, 'Inventory'),
+  },
+  {
+    name: 'potions-drunk',
+    path: `${DESCENT_BASE}1${DESCENT_AREA}`,
+    title: 'Level 3',
+    show: potionsDrunk,
+  },
+  {
+    name: 'potions-sheet',
+    path: `${DESCENT_BASE}1${DESCENT_AREA}`,
+    title: 'Level 3',
+    show: async (page) => {
+      await potionsDrunk(page);
+      await characterSheet(page);
+    },
+  },
+  {
+    name: 'potions-sheet-offence',
+    path: `${DESCENT_BASE}1${DESCENT_AREA}`,
+    title: 'Level 3',
+    show: busySheetShown,
   },
   {
     name: 'descent-mob',

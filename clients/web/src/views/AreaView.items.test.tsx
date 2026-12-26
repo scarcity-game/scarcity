@@ -17,6 +17,7 @@ const CAP = itemUuid(2);
 const CLUB = itemUuid(3);
 const BUCKLER = itemUuid(4);
 const AMULET = itemUuid(5);
+const POTION = itemUuid(6);
 const enc = encodeURIComponent;
 const AREA_PATH =
   '/games/00000000-0000-4000-8000-000000000001/areas/00000000-0000-4000-8000-000000000002';
@@ -94,6 +95,14 @@ const items = [
   item(CLUB, 'great club', { slots: ['hand.main', 'hand.off'], equipped: true }),
   item(BUCKLER, 'buckler', { slots: ['hand.off'], mass: 1234.567 }),
   item(AMULET, 'amulet', { slots: ['neck'] }),
+  item(POTION, 'potion of healing', {
+    ...{ measure: 'count', count: 2, mass: 400 },
+    draught: {
+      effect: 'heal',
+      amount: { flat: 10, share: 0.2 },
+      effectTemplate: { name: 'healing', changes: {}, span: { until: 30 } },
+    },
+  }),
 ];
 
 function page(list: unknown[]) {
@@ -245,6 +254,48 @@ describe('the inventory panel', () => {
     fireEvent.click(button(panel, 'Drop leather cap'));
     expect(await within(panel).findByRole('alert')).toHaveTextContent(
       'the item is not within reach',
+    );
+  });
+});
+
+describe('a potion', () => {
+  const hasty = { name: 'haste', changes: { speed: 1.50001 }, span: { until: 48 } };
+  const over = { name: 'accuracy', changes: { accuracy: 2 }, span: { until: 10 } };
+  const uses = { use: 'absorb', left: 5.43219 };
+  const shell = { name: 'stone-shell', level: 10, changes: {}, uses, span: { until: 60 } };
+
+  it('says what it does and is drunk, by one stored before there was drinking too', async () => {
+    const api = mockWorld(spectator({ children: [SWORD, POTION] }));
+    const panel = await openPanel('Inventory');
+    const does = within(panel).getByText(/^heals 10 hp or 20% of max hp/);
+    expect(does).toHaveAttribute('title', expect.stringMatching(/^heals 10 hp or 0.2 of max hp/));
+    expect(within(panel).queryByRole('button', { name: 'Drink short sword' })).toBeNull();
+    fireEvent.click(button(panel, 'Drink potion of healing'));
+    await waitFor(() => expect(posts(api)).toHaveLength(1));
+    expect(posts(api)[0]!.body).toMatchObject({
+      actionSpec: { type: 'drink', params: { item: POTION } },
+    });
+  });
+
+  it('shows what works on the entity and for how long, and nothing that has ended', async () => {
+    mockWorld(
+      spectator({ damageable: true, hp: 7, maxHp: 10, timedEffects: [hasty, over, shell] }),
+    );
+    renderAt(AREA_PATH);
+    const frame = await screen.findByRole('region', { name: 'Your entity' });
+    const effects = within(within(frame).getByRole('list', { name: 'Working on it' }));
+    expect(effects.getAllByRole('listitem').map((each) => each.textContent)).toEqual([
+      'haste 38 s left',
+      'stone shell 5.432 hp, 50 s left',
+    ]);
+    expect(effects.getByText('haste 38 s left')).toHaveAttribute(
+      'title',
+      expect.stringMatching(/^everything but waiting takes 0\.66.* of its time, 38 s left$/),
+    );
+    expect(within(frame).getByText('1.5 m/s')).toBeInTheDocument();
+    expect(within(frame).getByRole('meter', { name: 'HP' })).toHaveAttribute(
+      'aria-valuetext',
+      expect.stringMatching(/ \+ 5\.432 shell$/),
     );
   });
 });

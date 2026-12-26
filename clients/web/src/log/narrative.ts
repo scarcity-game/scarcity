@@ -58,6 +58,8 @@ class Narrator {
   /** Everything as it is after the entry being told; `before` it, for what the entry removes. */
   private readonly world: World;
   private before: World = new Map();
+  /** The game time of the entry being told. */
+  private time = 0;
   /** Creatures already told of. */
   private readonly met = new Set<string>();
   /** The first look round has been had. */
@@ -80,6 +82,7 @@ class Narrator {
 
   private linesOf(entry: LogEntry): Line[] {
     const changes = entry.changes ?? [];
+    this.time = entry.time;
     this.before = new Map(
       changes.flatMap(({ id }) => {
         const was = this.world.get(id);
@@ -127,7 +130,7 @@ class Narrator {
   private isSeen(entity: Resource | undefined): boolean {
     if (this.you.size === 0) return entity !== undefined;
     const self = this.self();
-    return !!self && !!entity && perceives(self, entity, this.scene.walls);
+    return !!self && !!entity && perceives(self, entity, this.scene.walls, this.time);
   }
 
   /** "you see a jackal", the first time each creature comes into view. */
@@ -149,7 +152,7 @@ class Narrator {
 
   private isNewInView(entity: Resource, self: Resource): boolean {
     if (this.you.has(entity.id) || this.met.has(entity.id) || !isCreature(entity)) return false;
-    return perceives(self, entity, this.scene.walls);
+    return perceives(self, entity, this.scene.walls, this.time);
   }
 
   /**

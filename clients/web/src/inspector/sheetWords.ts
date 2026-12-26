@@ -58,6 +58,7 @@ const STEP_WORDS: Record<string, string> = {
 
 const NAMED_WORDS: Record<string, (name: string) => string> = {
   skill: (name) => `${name} skill`,
+  'timed-effect': (name) => `${name.replaceAll('-', ' ')}, for a while`,
   'damage-type': (name) => `${name}, the loudest of its types`,
   'item-mass': (name) => `${name}, in kg`,
 };
@@ -118,6 +119,7 @@ export function statWords({ stat, kind }: Stat): string {
 /** An action's numbers. */
 const ACTION_FACT_WORDS: Record<string, string> = {
   duration: 'Time it takes',
+  speed: 'How fast it walks',
   'longest-duration': 'The longest it takes',
   loudness: 'Loudness a metre away',
   'loudness-of-a-miss': 'Loudness of a miss',
@@ -130,6 +132,7 @@ const NEED_WORDS: Record<string, string> = {
   'item-on-floor': 'an item on the floor in reach',
   'carried-item': 'an item it carries',
   'wearable-item': 'an item it carries that its body can wear or wield',
+  'carried-potion': 'a potion it carries',
   'equipped-item': 'an item it wears or wields',
   'skill-point': 'an unspent skill point',
   'discovered-skill': 'a skill it has discovered',
@@ -149,9 +152,11 @@ const ACTION_EFFECT_WORDS: Record<string, string> = {
   drop: 'Puts the item down where it stands.',
   equip: 'Puts the item on, and takes off what was in its place.',
   unequip: 'Takes the item off and goes on carrying it.',
+  drink: 'Drinks one of a potion, which does what the potion says.',
   'raise-skill': 'Spends skill points to raise the skill, for good.',
   noise: 'Makes a noise that others hear.',
   'melee-attack': 'Strikes a blow, which may miss.',
+  cleave: 'Strikes at every enemy in reach. If any is hit, all are.',
   'line-attack': 'Throws something, which may miss.',
 };
 

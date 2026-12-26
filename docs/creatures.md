@@ -141,7 +141,7 @@ A user's **character** is a `player` made from three choices, each a class in
 |---|---|---|
 | **race** | `prototype` | its body for life: size, speed, vision, hp, attributes and their gains, natural weapon, and modifiers on the class's aptitudes |
 | **class** | `characterClass` | `aptitudes`: how it grows |
-| **background** | `background` | starting skills and items, and nothing after |
+| **background** | `background` | starting skills and items, generally with a potion of healing, and nothing after |
 
 - None of them locks anything out: a skill a class isn't apt at still rises,
   more slowly.

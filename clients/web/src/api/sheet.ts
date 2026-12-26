@@ -105,6 +105,12 @@ export interface Defence {
   mitigation: Mitigation[];
 }
 
+export interface Senses {
+  hearing: Breakdown;
+  /** Absent for one that doesn't say how far it sees. */
+  vision?: Breakdown;
+}
+
 export interface CreatureSheet {
   /** The game time all of it is as of. */
   time: number;
@@ -113,6 +119,7 @@ export interface CreatureSheet {
   stats: Stat[];
   actions: ActionSheet[];
   defence: Defence;
+  senses: Senses;
 }
 
 export function getSheet(

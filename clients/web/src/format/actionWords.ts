@@ -17,6 +17,7 @@ const DOING: Readonly<Record<string, string>> = {
   drop: 'dropping',
   equip: 'putting on',
   unequip: 'taking off',
+  drink: 'drinking',
   train: 'training',
   yell: 'yelling',
 };
