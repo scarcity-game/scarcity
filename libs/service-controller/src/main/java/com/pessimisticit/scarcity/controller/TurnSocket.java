@@ -189,7 +189,10 @@ public class TurnSocket implements SmartLifecycle {
 
     /** {@code subscribe} to the configured area, or to the turn feed when there is none. */
     private String subscribeFrame() {
-        return controllerProperties.feed() ? Frames.subscribeTurns() : Frames.subscribe(controllerProperties.area());
+        SubscribeFrame frame = controllerProperties.feed()
+                ? SubscribeFrame.toTurnFeed()
+                : SubscribeFrame.toArea(controllerProperties.area());
+        return frame.json();
     }
 
     static String rootMessage(Throwable throwable) {
@@ -218,7 +221,7 @@ public class TurnSocket implements SmartLifecycle {
             }
             ws = socket;
             resetSilence(this, socket);
-            socket.sendText(Frames.auth(bearer), true);
+            socket.sendText(new AuthFrame(bearer).json(), true);
         }
 
         @Override
@@ -231,14 +234,15 @@ public class TurnSocket implements SmartLifecycle {
             if (!live(this)) {
                 return;
             }
-            switch (Frames.Type.of(frame)) {
+            ServerFrame received = new ServerFrame(frame);
+            switch (received.type()) {
                 case READY -> socket.sendText(subscribeFrame(), true);
                 case SUBSCRIBED -> {
-                    if (Frames.subscribedTo(frame, controllerProperties.area())) {
+                    if (received.subscribedTo(controllerProperties.area())) {
                         subscribed();
                     }
                 }
-                case TURN -> Frames.turn(frame, controllerProperties.area()).ifPresent(turns::offer);
+                case TURN -> received.turn(controllerProperties.area()).ifPresent(turns::offer);
                 case ERROR -> failed(socket, frame.path("message").asText());
                 default -> {
                     // checksum, changes, reload, pong: the controller reads state from world when its turn comes.

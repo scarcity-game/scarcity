@@ -38,7 +38,7 @@ public class IntentController {
     public Intents.Advanced post(@RequestBody JsonNode body, Authentication auth) {
         IntentRequest request = WorldJson.MODEL.fromJson(body, IntentRequest.class, "intent");
         try {
-            Intents.Advanced advanced = intents.post(Callers.of(auth), request);
+            Intents.Advanced advanced = intents.post(Caller.of(auth).controller(), request);
             count("ok");
             return advanced;
         } catch (IntentRejected e) {

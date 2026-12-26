@@ -6,7 +6,7 @@ import com.nimbusds.jose.crypto.RSASSAVerifier;
 import com.nimbusds.jose.jwk.JWKSet;
 import com.nimbusds.jose.jwk.RSAKey;
 import com.nimbusds.jwt.SignedJWT;
-import com.pessimisticit.scarcity.auth.jwt.RsaKeys;
+import com.pessimisticit.scarcity.auth.jwt.EphemeralKey;
 import com.pessimisticit.scarcity.auth.jwt.TokenService;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -254,7 +254,7 @@ class AuthApiIntegrationTest {
         String[] parts = valid.split("\\.");
         assertProblem(get("/api/auth/me", "Bearer " + parts[0] + "." + parts[1] + "." + "AAAA" + parts[2].substring(4)), 401);
 
-        TokenService otherKey = new TokenService(RsaKeys.generate(2048),
+        TokenService otherKey = new TokenService(new EphemeralKey(2048).generate(),
                 Duration.ofHours(1), Clock.systemUTC());
         assertProblem(get("/api/auth/me", "Bearer " + otherKey.mint(id, username).token()), 401);
 

@@ -18,17 +18,7 @@ import tools.jackson.databind.JsonNode;
 public interface Decider {
 
     /** Decides nothing: every advance stops at the first idle controlled entity. */
-    Decider NONE = new Decider() {
-        @Override
-        public boolean decides(Controller controller) {
-            return false;
-        }
-
-        @Override
-        public Optional<Decision> decide(AreaView areaView, Turn turn) {
-            return Optional.empty();
-        }
-    };
+    Decider NONE = new NoDecider();
 
     /** Whether this controller's turns are decided within the advance. */
     boolean decides(Controller controller);

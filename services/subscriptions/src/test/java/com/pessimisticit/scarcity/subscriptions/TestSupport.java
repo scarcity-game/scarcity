@@ -229,8 +229,7 @@ final class TestSupport {
                 out.put("id", id);
                 ObjectNode versionsNode = out.putObject("versions");
                 all.forEach(versionsNode::put);
-                out.put("checksum", VersionChecksum.hex(
-                        VersionChecksum.of(all)));
+                out.put("checksum", VersionChecksum.of(all).hex());
                 if (logSeqs.containsKey(id)) {
                     out.put("logSeq", logSeqs.get(id));
                 }

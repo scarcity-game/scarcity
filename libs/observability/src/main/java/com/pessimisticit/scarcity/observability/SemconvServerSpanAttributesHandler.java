@@ -1,26 +1,21 @@
 package com.pessimisticit.scarcity.observability;
 
-import io.micrometer.observation.Observation;
-import io.micrometer.observation.ObservationHandler;
-import io.micrometer.tracing.Span;
 import org.springframework.http.server.observation.ServerRequestObservationContext;
 
+/** {@link TypedSpanAttributesHandler} on HTTP server spans: the response status and the local port. */
+public class SemconvServerSpanAttributesHandler extends TypedSpanAttributesHandler<ServerRequestObservationContext> {
 
-/** {@link TypedSpanAttributes} on HTTP server spans: the response status and the local port. */
-public class SemconvServerSpanAttributesHandler implements ObservationHandler<ServerRequestObservationContext> {
-
-    @Override
-    public boolean supportsContext(Observation.Context context) {
-        return context instanceof ServerRequestObservationContext;
+    public SemconvServerSpanAttributesHandler() {
+        super(ServerRequestObservationContext.class);
     }
 
     @Override
-    public void onStop(ServerRequestObservationContext context) {
-        Span span = TypedSpanAttributes.span(context);
-        if (span == null) {
-            return;
-        }
-        Integer status = context.getResponse() == null ? null : context.getResponse().getStatus();
-        TypedSpanAttributes.tag(span, status, context.getCarrier().getServerPort());
+    Integer status(ServerRequestObservationContext context) {
+        return context.getResponse() == null ? null : context.getResponse().getStatus();
+    }
+
+    @Override
+    int port(ServerRequestObservationContext context) {
+        return context.getCarrier().getServerPort();
     }
 }

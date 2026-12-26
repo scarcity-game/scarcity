@@ -14,26 +14,26 @@ class FramesTest {
 
     @Test
     void theFramesAControllerSends() {
-        assertThat(Frames.auth("t")).isEqualTo("{\"type\":\"auth\",\"token\":\"t\"}");
-        assertThat(Frames.subscribe("area:a")).isEqualTo("{\"type\":\"subscribe\",\"area\":\"area:a\"}");
-        assertThat(Frames.subscribeTurns()).isEqualTo("{\"type\":\"subscribe\",\"turns\":true}");
+        assertThat(new AuthFrame("t").json()).isEqualTo("{\"type\":\"auth\",\"token\":\"t\"}");
+        assertThat(SubscribeFrame.toArea("area:a").json()).isEqualTo("{\"type\":\"subscribe\",\"area\":\"area:a\"}");
+        assertThat(SubscribeFrame.toTurnFeed().json()).isEqualTo("{\"type\":\"subscribe\",\"turns\":true}");
     }
 
     @Test
     void aTurnIsReadOnlyForTheArea() {
         String turn = "{\"type\":\"turn\",\"area\":\"area:a\",\"entity\":\"entity:e\",\"version\":7,\"since\":2.5}";
-        assertThat(Frames.turn(json(turn), "area:a")).contains(new TurnFrame("area:a", "entity:e", 7, 2.5));
-        assertThat(Frames.turn(json(turn), "area:b")).isEmpty();
-        assertThat(Frames.turn(json("{\"type\":\"checksum\",\"area\":\"area:a\"}"), "area:a")).isEmpty();
-        assertThat(Frames.turn(json("{\"type\":\"reload\",\"area\":\"area:a\"}"), "area:a")).isEmpty();
+        assertThat(new ServerFrame(json(turn)).turn("area:a")).contains(new TurnFrame("area:a", "entity:e", 7, 2.5));
+        assertThat(new ServerFrame(json(turn)).turn("area:b")).isEmpty();
+        assertThat(new ServerFrame(json("{\"type\":\"checksum\",\"area\":\"area:a\"}")).turn("area:a")).isEmpty();
+        assertThat(new ServerFrame(json("{\"type\":\"reload\",\"area\":\"area:a\"}")).turn("area:a")).isEmpty();
     }
 
     @Test
     void theFeedReadsTurnsOfEveryAreaAndOnlyItsOwnSubscribed() {
         String turn = "{\"type\":\"turn\",\"area\":\"area:b\",\"entity\":\"entity:e\",\"version\":7,\"since\":2.5}";
-        assertThat(Frames.turn(json(turn), null)).contains(new TurnFrame("area:b", "entity:e", 7, 2.5));
-        assertThat(Frames.subscribedTo(json("{\"type\":\"subscribed\",\"turns\":true}"), null)).isTrue();
-        assertThat(Frames.subscribedTo(json("{\"type\":\"subscribed\",\"area\":\"area:b\"}"), null)).isFalse();
-        assertThat(Frames.subscribedTo(json("{\"type\":\"subscribed\",\"area\":\"area:b\"}"), "area:b")).isTrue();
+        assertThat(new ServerFrame(json(turn)).turn(null)).contains(new TurnFrame("area:b", "entity:e", 7, 2.5));
+        assertThat(new ServerFrame(json("{\"type\":\"subscribed\",\"turns\":true}")).subscribedTo(null)).isTrue();
+        assertThat(new ServerFrame(json("{\"type\":\"subscribed\",\"area\":\"area:b\"}")).subscribedTo(null)).isFalse();
+        assertThat(new ServerFrame(json("{\"type\":\"subscribed\",\"area\":\"area:b\"}")).subscribedTo("area:b")).isTrue();
     }
 }

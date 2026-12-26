@@ -3,6 +3,7 @@ package com.pessimisticit.scarcity.resourcemodel;
 import static com.pessimisticit.scarcity.resourcemodel.Changes.batch;
 import static com.pessimisticit.scarcity.resourcemodel.Changes.change;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.pessimisticit.scarcity.world.model.ResourceKind;
 import java.time.Duration;
@@ -30,11 +31,13 @@ class AreaChannelsTest extends AbstractDbTest {
 
     @Test
     void aUuidAreaGetsItsHexAndAnyOtherIdAHash() {
-        assertThat(Channels.area("area:7f3c0000-0000-4000-8000-00000000000a"))
+        assertThat(Channel.ofArea("area:7f3c0000-0000-4000-8000-00000000000a").name())
                 .isEqualTo("area_7f3c0000000040008000" + "00000000000a");
-        assertThat(Channels.area("area:1")).matches("area_[0-9a-f]{32}").isNotEqualTo(Channels.area("area:2"));
-        assertThat(Channels.valid(Channels.area("area:x'; DROP TABLE resources;--"))).isTrue();
-        assertThat(Channels.valid("area_x; DROP TABLE resources")).isFalse();
+        assertThat(Channel.ofArea("area:1").name()).matches("area_[0-9a-f]{32}")
+                .isNotEqualTo(Channel.ofArea("area:2").name());
+        assertThat(Channel.ofArea("area:x'; DROP TABLE resources;--").name()).matches("area_[0-9a-f]{32}");
+        assertThatThrownBy(() -> new Channel("area_x; DROP TABLE resources"))
+                .isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
@@ -51,7 +54,7 @@ class AreaChannelsTest extends AbstractDbTest {
     void theLastUnlistenStopsAnAreasBatches() throws Exception {
         String area = listenedArea();
         subscriber.listen(area).get(10, TimeUnit.SECONDS);
-        String channel = Channels.area(area);
+        Channel channel = Channel.ofArea(area);
         PostgresChangeSubscriber pg = postgres();
 
         subscriber.unlisten(area);

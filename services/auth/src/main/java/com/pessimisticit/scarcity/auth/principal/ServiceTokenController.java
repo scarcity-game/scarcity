@@ -30,25 +30,28 @@ public class ServiceTokenController {
     private final ServiceKeys serviceKeys;
     private final TokenService tokenService;
     private final Duration ttl;
+    private final ServiceAudit serviceAudit;
 
-    public ServiceTokenController(ServiceKeys serviceKeys, TokenService tokenService, AuthProperties authProperties) {
+    public ServiceTokenController(ServiceKeys serviceKeys, TokenService tokenService, AuthProperties authProperties,
+            ServiceAudit serviceAudit) {
         this.serviceKeys = serviceKeys;
         this.tokenService = tokenService;
         this.ttl = authProperties.serviceToken().ttl();
+        this.serviceAudit = serviceAudit;
     }
 
     @PostMapping("/service-token")
     public ResponseEntity<?> exchange(@RequestHeader(name = HEADER, required = false) String key) {
         Optional<String> principal = key == null ? Optional.empty() : serviceKeys.principalFor(key);
         if (principal.isEmpty()) {
-            ServiceAudit.refused();
+            serviceAudit.refused();
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                     .header(HttpHeaders.WWW_AUTHENTICATE, "ApiKey")
                     .contentType(MediaType.APPLICATION_PROBLEM_JSON)
                     .body(ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, "Invalid service key"));
         }
         IssuedToken token = tokenService.mintService(principal.get(), ttl);
-        ServiceAudit.issued(principal.get());
+        serviceAudit.issued(principal.get());
         return ResponseEntity.ok()
                 .cacheControl(CacheControl.noStore())
                 .contentType(MediaType.APPLICATION_JSON)
