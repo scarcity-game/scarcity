@@ -16,7 +16,7 @@ class QualityTest {
 
     @Test
     void aFineWeaponIsTheCommonOneWithTheFineFactorsAndItsOwnName() {
-        Weapon common = (Weapon) ItemPrototypes.get("longsword");
+        Weapon common = (Weapon) ItemPrototypes.standard().get("longsword");
         Weapon fine = (Weapon) common.withQuality(Quality.FINE);
 
         assertThat(fine.prototype()).isEqualTo("longsword");
@@ -34,7 +34,7 @@ class QualityTest {
 
     @Test
     void crudeArmourProtectsLessAndWeighsMoreWithTheSameCoverage() {
-        Armour common = (Armour) ItemPrototypes.get("chain-mail");
+        Armour common = (Armour) ItemPrototypes.standard().get("chain-mail");
         Armour crude = (Armour) common.withQuality(Quality.CRUDE);
 
         assertThat(crude.armour().protection().slashing())
@@ -47,7 +47,7 @@ class QualityTest {
 
     @Test
     void aShieldsEvasionFollowsItsHandling() {
-        Shield common = (Shield) ItemPrototypes.get("kite-shield");
+        Shield common = (Shield) ItemPrototypes.standard().get("kite-shield");
         Shield masterwork = (Shield) common.withQuality(Quality.MASTERWORK);
 
         assertThat(masterwork.evasion()).isCloseTo(common.evasion() * Quality.MASTERWORK.accuracy(), within(1e-9));
@@ -71,7 +71,7 @@ class QualityTest {
         assertThat(Quality.prototypeOfWorn("masterwork-great-axe")).isEqualTo("great-axe");
         assertThat(Quality.ofWorn("great-axe")).isNull();
         assertThat(Quality.prototypeOfWorn("great-axe")).isEqualTo("great-axe");
-        for (String prototype : ItemPrototypes.all().keySet()) {
+        for (String prototype : ItemPrototypes.standard().all().keySet()) {
             assertThat(Quality.ofWorn(prototype)).as("%s doesn't begin with a quality's word", prototype).isNull();
         }
     }
@@ -80,7 +80,7 @@ class QualityTest {
     void onlyAPieceWithValuesTakesAQualityAndOnlyOnce() {
         assertThatThrownBy(() -> new ItemTemplate("pebble", Quality.FINE)).hasMessageContaining("pebble");
         assertThatThrownBy(() -> new ItemTemplate("amulet", Quality.FINE)).hasMessageContaining("amulet");
-        Equippable fine = ((Equippable) ItemPrototypes.get("dagger")).withQuality(Quality.FINE);
+        Equippable fine = ((Equippable) ItemPrototypes.standard().get("dagger")).withQuality(Quality.FINE);
         assertThatThrownBy(() -> fine.withQuality(Quality.FINE)).hasMessageContaining("already");
     }
 
@@ -94,7 +94,7 @@ class QualityTest {
 
         assertThat(WorldJson.MODEL.toTree(made).get("quality").asString()).isEqualTo("masterwork");
         assertThat(WorldJson.MODEL.toTree(made).get("prototype").asString()).isEqualTo("greatsword");
-        assertThat(read).isInstanceOf(ItemPrototypes.get("greatsword").getClass()).isEqualTo(made);
-        assertThat(Appearances.worn(made.prototype())).isPresent();
+        assertThat(read).isInstanceOf(ItemPrototypes.standard().get("greatsword").getClass()).isEqualTo(made);
+        assertThat(Appearances.standard().worn(made.prototype())).isPresent();
     }
 }

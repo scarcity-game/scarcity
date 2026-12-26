@@ -199,7 +199,8 @@ class TurnDispatchTest extends WorldTest {
 
     /** Adds a goblin that {@code orbital} plays, idle; returns its id. */
     private String goblin(String id, Position at) {
-        Entity goblin = Prototypes.get("goblin").withPosition(at).withController(entity(WorldIds.ORBITER).controller())
+        Entity goblin = Prototypes.standard().get("goblin").withPosition(at)
+                .withController(entity(WorldIds.ORBITER).controller())
                 .withId(id);
         tx.executeWithoutResult(_ -> store.create(goblin, WorldIds.AREA));
         return id;

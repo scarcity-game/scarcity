@@ -33,20 +33,20 @@ class DiveGameTest extends DbTest {
         assertThat(game.seed().build()).isEqualTo("unknown");
         assertThat(game.materialPatterns()).as("a pattern per material, from the seed")
                 .isEqualTo(MaterialPatterns.drawn(game.seed().value()).patterns());
-        String material = ((Entity) get(WorldIds.diveWall(0))).material();
+        String material = ((Entity) get(WorldIds.DIVE_WALLS.id(0))).material();
         assertThat(Materials.standard().get(material).name()).as("the walls' drawn material").isEqualTo(material);
         List<String> children = get(WorldIds.DIVE_AREA).children();
         assertThat(children).startsWith(WorldIds.DIVE_STAIRS_UP, WorldIds.DIVE_STAIRS_DOWN, WorldIds.DIVER,
-                WorldIds.diveMob(0));
+                WorldIds.DIVE_MOBS.id(0));
         List<Entity> mobs = children.stream().filter(id -> id.startsWith("entity:")).map(id -> (Entity) get(id))
                 .filter(entity -> entity.entityKind() == EntityKind.MOB).toList();
         assertThat(mobs).extracting(Entity::id).as("right after the diver")
                 .isEqualTo(children.subList(3, 3 + mobs.size()))
-                .isEqualTo(IntStream.range(0, mobs.size()).mapToObj(WorldIds::diveMob).toList());
+                .isEqualTo(IntStream.range(0, mobs.size()).mapToObj(WorldIds.DIVE_MOBS::id).toList());
         List<String> walls = children.subList(3 + mobs.size(), children.size()).stream().filter(id -> id.startsWith("entity:"))
                 .filter(id -> !(get(id) instanceof Stash)).toList();
         assertThat(walls).as("generated walls, a few dozen").hasSizeGreaterThan(4)
-                .isEqualTo(IntStream.range(0, walls.size()).mapToObj(WorldIds::diveWall).toList());
+                .isEqualTo(IntStream.range(0, walls.size()).mapToObj(WorldIds.DIVE_WALLS::id).toList());
         assertThat(walls).allSatisfy(id -> assertThat(((Entity) get(id)).prototype()).isEqualTo("wall"));
         List<String> cells = children.stream().filter(id -> id.startsWith("cell:")).toList();
         assertThat(cells).as("the layout's cells, floor and wall (#353)").hasSizeGreaterThan(walls.size())
@@ -69,7 +69,7 @@ class DiveGameTest extends DbTest {
         assertThat(get(WorldIds.DIVE_STAIRS_UP)).isInstanceOf(Stairs.class);
         assertThat(((Stairs) get(WorldIds.DIVE_STAIRS_DOWN)).to()).isNull();
         assertThat(mobs).as("each played by the intelligence its species names, wearing what it holds").allSatisfy(mob -> {
-            assertThat(mob.controller()).isEqualTo(Prototypes.get(mob.prototype()).controller());
+            assertThat(mob.controller()).isEqualTo(Prototypes.standard().get(mob.prototype()).controller());
             List<Item> items = get(mob.id()).children().stream().map(id -> (Item) get(id)).toList();
             assertThat(((Creature) mob).wearing()).hasSize((int) items.stream().filter(Item::equipped).count());
         });
@@ -107,8 +107,8 @@ class DiveGameTest extends DbTest {
 
     @Test
     void aWorldWithOnlyTheTestGameGetsTheDiveGame() {
-        resourceStore.create(TestArea.game().withId(WorldIds.GAME), null);
-        resourceStore.create(TestArea.area().withId(WorldIds.AREA), WorldIds.GAME);
+        resourceStore.create(TestArea.standard().game().withId(WorldIds.GAME), null);
+        resourceStore.create(TestArea.standard().area().withId(WorldIds.AREA), WorldIds.GAME);
 
         assertThat(seeder().seed()).isTrue();
 
@@ -120,7 +120,7 @@ class DiveGameTest extends DbTest {
     @Test
     void everyLevelHasStairsUpStairsDownAndMobs() {
         for (int depth : List.of(1, 2, 7)) {
-            Levels.Level level = Levels.make(depth, new SplittableRandom(depth));
+            Levels.Level level = Levels.mainDungeon().make(depth, new SplittableRandom(depth));
             assertThat(level.area().depth()).isEqualTo(depth);
             Stairs down = (Stairs) level.stairsDown();
             assertThat(down.to()).isNull();

@@ -78,12 +78,12 @@ class ChoicesTest {
 
     /** A goblin of the prototype at {@code (x, y)}: radius 0.25, reach its radius. */
     static Entity goblin(String id, double x, double y) {
-        return Prototypes.get("goblin").withPosition(new Position(x, y)).withHp(8.0)
+        return Prototypes.standard().get("goblin").withPosition(new Position(x, y)).withHp(8.0)
                 .withActions(List.of("strike", "step", "wait")).withController(BRAWLER).withId(id).withVersion(1);
     }
 
     static Entity dog(String id, double x, double y) {
-        return Prototypes.get("wild-dog").withPosition(new Position(x, y)).withHp(6.0)
+        return Prototypes.standard().get("wild-dog").withPosition(new Position(x, y)).withHp(6.0)
                 .withActions(List.of("strike", "step", "wait")).withController(BRAWLER).withId(id).withVersion(1);
     }
 
@@ -225,7 +225,8 @@ class ChoicesTest {
     @Test
     void oneTooBigForTheAreaChasesThroughAGapAsWideAsItsPassage() {
         // Walls on x = 2 with a gap of 0.8 m between them: a giant of radius 0.85 fits none, one held to 0.3 does.
-        Entity giant = Prototypes.get("hill-giant").withPosition(new Position(0.0, 0.0)).withId(SELF).withVersion(1);
+        Entity giant = Prototypes.standard().get("hill-giant").withPosition(new Position(0.0, 0.0)).withId(SELF)
+                .withVersion(1);
         Map<String, Entity> entities = new LinkedHashMap<>();
         entities.put(SELF, giant);
         entities.put(HERO, hero(5.0, 0.0));
@@ -400,7 +401,7 @@ class ChoicesTest {
 
     @Test
     void whatCannotBeStruckIsNoQuarry() {
-        Entity pillar = Prototypes.get("pillar").withPosition(new Position(0.8, 0.0))
+        Entity pillar = Prototypes.standard().get("pillar").withPosition(new Position(0.8, 0.0))
                 .withFaction("beast").withId(DOG).withVersion(1);
         assertThat(only(situation(goblin(SELF, 0.0, 0.0), ARENA, pillar)).actionSpec().type()).isEqualTo("step");
     }

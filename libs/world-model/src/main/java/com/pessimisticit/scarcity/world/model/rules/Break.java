@@ -2,7 +2,6 @@ package com.pessimisticit.scarcity.world.model.rules;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.pessimisticit.scarcity.world.model.Check;
-import com.pessimisticit.scarcity.world.model.Draws;
 import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.ItemTemplate;
 import com.pessimisticit.scarcity.world.model.Position;
@@ -46,7 +45,7 @@ public final class Break implements Effect<Break.Params> {
 
     @Override
     public void run(Params params, EffectContext ctx) {
-        boolean broke = Draws.bernoulli(ctx.random(), params.p()).value();
+        boolean broke = ctx.draws().bernoulli(params.p()).value();
         Item becomes = broke ? params.debris().of(params.item().mass()) : params.item();
         ctx.trigger(settle.call(new Settle.Params(params.at(), becomes)));
     }

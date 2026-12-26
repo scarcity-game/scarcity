@@ -105,7 +105,7 @@ class GameApiTest extends WorldTest {
         assertThat(queued(area)).contains(orbiter.id());
         assertThat(orbiter.prototype()).isEqualTo("orbiter");
         assertThat(orbiter.controller()).isEqualTo(new Controller.Service("orbital"));
-        assertThat(area.children()).hasSize(2 + TestArea.MICE.size() + TestArea.walls().size())
+        assertThat(area.children()).hasSize(2 + TestArea.MICE.size() + TestArea.standard().walls().size())
                 .doesNotContain(WorldIds.ORBITER, WorldIds.PILLAR);
         assertThat(postGame("{\"profile\":\"orbiter\",\"options\":[]}", TestSupport.userToken(SUB)).statusCode())
                 .isEqualTo(400);

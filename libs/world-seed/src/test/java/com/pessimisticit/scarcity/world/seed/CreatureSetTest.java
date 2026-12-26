@@ -14,7 +14,7 @@ class CreatureSetTest {
     @Test
     void theLargestCreatureSetsTheCellSide() {
         CreatureSet set = CreatureSet.of(List.of("goblin", "ogre", "ancient-dragon"));
-        double radius = Prototypes.get("ancient-dragon").radius() * (1 + 3 * Draws.VARIATION);
+        double radius = Prototypes.standard().get("ancient-dragon").radius() * (1 + 3 * Draws.VARIATION);
         assertThat(set.radius()).isEqualTo(radius);
         assertThat(set.cellSide()).isEqualTo(WorldGen.cellSize(radius)).isGreaterThan(CreatureSet.DEFAULT_CELL_SIDE);
         assertThat(CreatureSet.of(List.of("goblin", "ogre")).cellSide()).isLessThan(set.cellSide());

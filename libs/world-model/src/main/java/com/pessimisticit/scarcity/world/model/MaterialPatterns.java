@@ -48,7 +48,7 @@ public record MaterialPatterns(@JsonValue Map<String, String> byMaterial) {
             List<String> candidates = m.patterns();
             int index = 0;
             if (candidates.size() > 1) {
-                Draw.Uniform uniform = Draws.uniform(rng, 0.0, candidates.size());
+                Draw.Uniform uniform = new Draws(rng).uniform(0.0, candidates.size());
                 draws.put(PREFIX + m.name(), uniform);
                 index = Math.min(candidates.size() - 1, (int) Math.floor(uniform.value()));
             }

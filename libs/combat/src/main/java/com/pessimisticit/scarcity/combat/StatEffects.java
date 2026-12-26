@@ -89,7 +89,7 @@ final class StatEffects {
             new Entry(Progression.TOUGHNESS, "max-hp", Operation.MULTIPLY, (of, _) -> of.toughness()));
 
     private static final Set<String> WEAPON_SKILLS = Stream.concat(Stream.of(Arms.FIST.skill()),
-            ItemPrototypes.all().values().stream().filter(Weapon.class::isInstance).map(Weapon.class::cast)
+            ItemPrototypes.standard().all().values().stream().filter(Weapon.class::isInstance).map(Weapon.class::cast)
                     .map(weapon -> weapon.weapon().skill())).collect(Collectors.toUnmodifiableSet());
 
     /** What {@code stat} and the other attribute multiply its blows by; null for dexterity with a weapon of no finesse. */

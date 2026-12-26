@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
 class RegenerationTest {
 
     private static Creature hurt(String prototype, double hp, double time) {
-        return ((Creature) Prototypes.get(prototype)).struck(hp, time);
+        return ((Creature) Prototypes.standard().get(prototype)).struck(hp, time);
     }
 
     @Test
@@ -27,7 +27,7 @@ class RegenerationTest {
 
     @Test
     void theRateIsAShareOfMaxHpRaisedByStrengthAndDexterity() {
-        Creature goblin = (Creature) Prototypes.get("goblin");
+        Creature goblin = (Creature) Prototypes.standard().get("goblin");
         Attributes own = goblin.attributes();
         Creature stronger = (Creature) goblin.withAttributes(
                 new Attributes(own.level(), own.strength() + 5, own.dexterity(), own.intelligence()));
@@ -40,8 +40,8 @@ class RegenerationTest {
 
     @Test
     void aTrollIsWholeAgainLongBeforeAnOgre() {
-        assertThat(hurt("troll", 1.0, 0.0).asOf(90.0).hp()).isEqualTo(Prototypes.get("troll").maxHp());
-        assertThat(hurt("ogre", 1.0, 0.0).asOf(90.0).hp()).isLessThan(0.5 * Prototypes.get("ogre").maxHp());
+        assertThat(hurt("troll", 1.0, 0.0).asOf(90.0).hp()).isEqualTo(Prototypes.standard().get("troll").maxHp());
+        assertThat(hurt("ogre", 1.0, 0.0).asOf(90.0).hp()).isLessThan(0.5 * Prototypes.standard().get("ogre").maxHp());
     }
 
     @Test
@@ -68,13 +68,13 @@ class RegenerationTest {
     @Test
     void theDeadAndTheOnesWithNoMaxHpRegainNothing() {
         assertThat(hurt("goblin", 0.0, 0.0).asOf(1000.0).hp()).isZero();
-        Entity noMaxHp = Prototypes.get("goblin").withMaxHp(null).withHp(2.0);
+        Entity noMaxHp = Prototypes.standard().get("goblin").withMaxHp(null).withHp(2.0);
         assertThat(noMaxHp.asOf(1000.0).hp()).isEqualTo(2.0);
     }
 
     @Test
     void oneHurtBeforeHealingWasKeptStartsFromTheFirstTimeItIsAskedFor() {
-        Entity stored = Prototypes.get("goblin").withHp(2.0);
+        Entity stored = Prototypes.standard().get("goblin").withHp(2.0);
         Entity asked = stored.asOf(500.0);
         assertThat(asked.hp()).as("not 500 seconds of it").isEqualTo(2.0);
         assertThat(asked.asOf(510.0).hp()).isGreaterThan(2.0);
@@ -83,7 +83,7 @@ class RegenerationTest {
     @Test
     void theSecondsUntilWholeAreTheLeastThatMakeItWhole() {
         for (String prototype : List.of("goblin", "troll", "ancient-dragon")) {
-            double maxHp = Prototypes.get(prototype).maxHp();
+            double maxHp = Prototypes.standard().get(prototype).maxHp();
             for (double hp : new double[] {0.01 * maxHp, 0.5 * maxHp, maxHp - 1e-6}) {
                 Creature struck = hurt(prototype, hp, 3725.0);
                 double seconds = struck.secondsUntilWhole().orElseThrow();
@@ -91,7 +91,7 @@ class RegenerationTest {
                 assertThat(struck.asOf(3725.0 + 0.999 * seconds).hp()).isLessThan(maxHp);
             }
         }
-        assertThat(((Creature) Prototypes.get("goblin")).secondsUntilWhole()).as("whole").isEmpty();
+        assertThat(((Creature) Prototypes.standard().get("goblin")).secondsUntilWhole()).as("whole").isEmpty();
         assertThat(hurt("goblin", 0.0, 0.0).secondsUntilWhole()).as("dead").isEmpty();
     }
 

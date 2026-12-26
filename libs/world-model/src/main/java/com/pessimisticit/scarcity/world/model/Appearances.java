@@ -10,29 +10,24 @@ import java.util.Optional;
  * The appearances of the prototypes that are data, not a class ({@code /appearances.json}): the pebble, the stairs,
  * the player, the diver. A mob class gives its own ({@link com.pessimisticit.scarcity.world.model.mob.Species}).
  * The file also holds how each item looks worn ({@link Look}), by item prototype (whatever its quality).
+ * Its shape: {@code {"appearances": {prototype: appearance}, "equipment": {item prototype: look}}}.
  */
-public final class Appearances {
+public record Appearances(@JsonProperty(required = true) Map<String, Appearance> appearances,
+        @JsonProperty(required = true) Map<String, Look> equipment) {
 
-    private Appearances() {
+    public Appearances {
+        appearances = Collections.unmodifiableMap(new LinkedHashMap<>(appearances));
+        equipment = Collections.unmodifiableMap(new LinkedHashMap<>(equipment));
     }
 
     /** The content's file, read on first use. */
     private static final class Standard {
-        private static final File FILE = Content.get().read("/appearances.json", File.class);
-
-        private static final Map<String, Appearance> APPEARANCES =
-                Collections.unmodifiableMap(new LinkedHashMap<>(FILE.appearances()));
-
-        private static final Map<String, Look> LOOKS =
-                Collections.unmodifiableMap(new LinkedHashMap<>(FILE.equipment()));
-
-        private Standard() {
-        }
+        private static final Appearances APPEARANCES = Content.get().read("/appearances.json", Appearances.class);
     }
 
-    /** The file's shape: {@code {"appearances": {prototype: appearance}, "equipment": {item prototype: look}}}. */
-    record File(@JsonProperty(required = true) Map<String, Appearance> appearances,
-            @JsonProperty(required = true) Map<String, Look> equipment) {
+    /** The appearances of the game's {@link Content}. */
+    public static Appearances standard() {
+        return Standard.APPEARANCES;
     }
 
     /**
@@ -65,26 +60,16 @@ public final class Appearances {
     }
 
     /** The appearance of {@code prototype}; empty when it has none in the file. */
-    public static Optional<Appearance> of(String prototype) {
-        return Optional.ofNullable(Standard.APPEARANCES.get(prototype));
-    }
-
-    /** Every appearance of the file, in its order. */
-    public static Map<String, Appearance> standard() {
-        return Standard.APPEARANCES;
+    public Optional<Appearance> of(String prototype) {
+        return Optional.ofNullable(appearances.get(prototype));
     }
 
     /**
      * How the item of a creature's {@code wearing} entry (its prototype, with its quality's word in front when it
      * has one: {@link Quality#worn}) looks worn; empty when it isn't drawn.
      */
-    public static Optional<Dress> worn(String entry) {
-        return Optional.ofNullable(Standard.LOOKS.get(Quality.prototypeOfWorn(entry)))
+    public Optional<Dress> worn(String entry) {
+        return Optional.ofNullable(equipment.get(Quality.prototypeOfWorn(entry)))
                 .map(look -> new Dress(look, Quality.ofWorn(entry)));
-    }
-
-    /** How each item looks worn, by item prototype, in the file's order. */
-    public static Map<String, Look> looks() {
-        return Standard.LOOKS;
     }
 }

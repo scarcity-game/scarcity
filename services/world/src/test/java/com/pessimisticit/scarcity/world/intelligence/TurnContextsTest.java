@@ -99,8 +99,8 @@ class TurnContextsTest {
         String inSight = "entity:00000000-0000-4000-8000-0000000000c6";
         String behindTheWall = "entity:00000000-0000-4000-8000-0000000000c7";
         AreaSnapshot stairs = with(
-                stored(Prototypes.get("stairs-down").withPosition(new Position(0.5, 3.5)), inSight),
-                stored(Prototypes.get("stairs-up").withPosition(new Position(3.5, 0.5)), behindTheWall));
+                stored(Prototypes.standard().get("stairs-down").withPosition(new Position(0.5, 3.5)), inSight),
+                stored(Prototypes.standard().get("stairs-up").withPosition(new Position(3.5, 0.5)), behindTheWall));
         Map<String, Entity> entities = new TreeMap<>();
         stairs.entities().forEach(entity -> entities.put(entity.id(), entity));
         AreaView view = AreaView.of(AREA, stairs.area().withPassage(0.4), entities, new TreeMap<>(stairs.cells()));
@@ -156,21 +156,22 @@ class TurnContextsTest {
     void whomItIsHostileToIsRememberedOnceOutOfSight() {
         String goblin = "entity:00000000-0000-4000-8000-0000000000b1";
         String dog = "entity:00000000-0000-4000-8000-0000000000b2";
-        Entity self = stored(Prototypes.get("goblin").withPosition(new Position(0.5, 5.5)), goblin);
+        Entity self = stored(Prototypes.standard().get("goblin").withPosition(new Position(0.5, 5.5)), goblin);
         Position inSight = new Position(3.5, 5.5);
         Memory seen = new TurnContexts(service(8.0), AreaMemories.none()).of(with(self,
-                stored(Prototypes.get("wild-dog").withPosition(inSight), dog)), goblin, 3.0).orElseThrow().memory();
+                stored(Prototypes.standard().get("wild-dog").withPosition(inSight), dog)), goblin, 3.0).orElseThrow()
+                .memory();
         assertThat(seen.lastSeen()).as("the dog, not the mice").containsExactly(new LastSeen(dog, inSight, 3.0));
 
         // It has gone out of range, and the goblin round a corner: the place is remembered as it was.
-        Entity below = stored(Prototypes.get("goblin").withPosition(new Position(0.5, 14.5)), goblin);
+        Entity below = stored(Prototypes.standard().get("goblin").withPosition(new Position(0.5, 14.5)), goblin);
         assertThat(new TurnContexts(service(8.0), remembering(goblin, seen)).of(with(below), goblin,
                 9.0).orElseThrow().memory()).isEqualTo(seen);
         // It sees the place from where it was, and the dog isn't there: it still means to look.
         assertThat(new TurnContexts(service(8.0), remembering(goblin, seen)).of(with(self), goblin, 9.0).orElseThrow().memory())
                 .isEqualTo(seen);
         // It has been there.
-        Entity there = stored(Prototypes.get("goblin").withPosition(new Position(3.0, 5.5)), goblin);
+        Entity there = stored(Prototypes.standard().get("goblin").withPosition(new Position(3.0, 5.5)), goblin);
         assertThat(new TurnContexts(service(8.0), remembering(goblin, seen)).of(with(there), goblin,
                 9.0).orElseThrow().memory())
                 .isEqualTo(Memory.NONE);
@@ -240,7 +241,7 @@ class TurnContextsTest {
                 stored(mouse(new Position(0.5, 0.5)), MOUSE),
                 stored(mouse(new Position(0.6, 0.5)), NEAR),
                 stored(mouse(new Position(10.5, 0.5)), FAR),
-                stored(Prototypes.get("blood").withPosition(new Position(0.55, 0.5)), BLOOD),
+                stored(Prototypes.standard().get("blood").withPosition(new Position(0.55, 0.5)), BLOOD),
                 stored(Materials.standard().get("granite").wall(wallCell), WALL));
         Map<String, Cell> byId = new TreeMap<>();
         cells.forEach(cell -> byId.put(cell.id(), cell));
@@ -253,7 +254,7 @@ class TurnContextsTest {
     }
 
     private static Entity mouse(Position at) {
-        return Prototypes.get("mouse").withPosition(at);
+        return Prototypes.standard().get("mouse").withPosition(at);
     }
 
     private static List<Cell> cells() {

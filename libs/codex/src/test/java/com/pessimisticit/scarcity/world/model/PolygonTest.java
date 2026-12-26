@@ -54,7 +54,7 @@ class PolygonTest {
 
     @Test
     void thePrototypeHasNoPolygonPositionRadiusMaterialOrMass() {
-        Entity prototype = Prototypes.get("wall");
+        Entity prototype = Prototypes.standard().get("wall");
 
         assertThat(prototype.entityKind()).isEqualTo(EntityKind.FIXED);
         assertThat(prototype.material()).isNull();
@@ -89,12 +89,14 @@ class PolygonTest {
         assertThatThrownBy(() -> WorldJson.MODEL.fromJson(json, Entity.class))
                 .hasMessageContaining("polygon: an entity has a radius or a polygon, not both");
         assertThatThrownBy(() -> wall(square()).withRadius(0.5)).hasMessageStartingWith("polygon:");
-        assertThatThrownBy(() -> Prototypes.get("pillar").withPolygon(square())).hasMessageStartingWith("polygon:");
+        assertThatThrownBy(() -> Prototypes.standard().get("pillar").withPolygon(square()))
+                .hasMessageStartingWith("polygon:");
     }
 
     @Test
     void aStoredPhysicalEntityWithNeitherIsRejected() {
-        Entity neither = Prototypes.get("wall").withMass(1.0).withPosition(new Position(1, 1)).withId(ID).withVersion(1);
+        Entity neither = Prototypes.standard().get("wall").withMass(1.0).withPosition(new Position(1, 1)).withId(ID)
+                .withVersion(1);
 
         assertThatThrownBy(neither::requireStored).hasMessageStartingWith("radius: required, or a polygon");
     }
@@ -149,7 +151,7 @@ class PolygonTest {
 
     @Test
     void theShapeIsDerivedFromTheFlatKeys() {
-        Entity pillar = Prototypes.get("pillar").withPosition(new Position(3, 4));
+        Entity pillar = Prototypes.standard().get("pillar").withPosition(new Position(3, 4));
 
         assertThat(pillar.shape()).isEqualTo(new Shape.Circle(new Position(3, 4), 0.5));
         assertThat(pillar.shape().boundingBox()).isEqualTo(new Shape.BoundingBox(2.5, 3.5, 3.5, 4.5));

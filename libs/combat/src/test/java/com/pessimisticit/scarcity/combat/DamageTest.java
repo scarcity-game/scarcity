@@ -41,7 +41,7 @@ class DamageTest {
     }
 
     private static Entity goblin() {
-        return Prototypes.get("goblin").withPosition(new Position(5.0, 4.0));
+        return Prototypes.standard().get("goblin").withPosition(new Position(5.0, 4.0));
     }
 
     /** The seed's area with {@code id} played by {@code controller}. */

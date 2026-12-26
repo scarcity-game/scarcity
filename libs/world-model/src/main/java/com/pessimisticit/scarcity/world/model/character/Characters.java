@@ -1,5 +1,6 @@
 package com.pessimisticit.scarcity.world.model.character;
 
+import com.pessimisticit.scarcity.world.model.Aptitudes;
 import com.pessimisticit.scarcity.world.model.Content;
 import com.pessimisticit.scarcity.world.model.Controller;
 import com.pessimisticit.scarcity.world.model.Creature;
@@ -100,7 +101,7 @@ public final class Characters {
      * per level; its background's skills above 0; then its background's kit ({@link Kit#draw}), each item's id after
      * it. Its hp and max hp are its race's times its toughness factor ({@link Growth#toughenedAtMaking}), its
      * vision and attribute gains its race's, its aptitudes its class's times
-     * its race's modifiers ({@link Skills#combinedAptitudes}), its actions {@link #ACTIONS}; it is damageable and
+     * its race's modifiers ({@link Aptitudes#times}), its actions {@link #ACTIONS}; it is damageable and
      * doesn't overlap, and has no skill points until it levels; what it wears, wields and is protected by follow from
      * the kit ({@link Equipment}).
      *
@@ -126,10 +127,10 @@ public final class Characters {
                 .withNaturalWeapon(profile.naturalWeapon().vary(rng))
                 .withAttributeGains(profile.attributeGains())
                 .withRegeneration(profile.regeneration())
-                .withAptitudes(Skills.combinedAptitudes(characterClass.aptitudes(), race.aptitudeModifiers()));
+                .withAptitudes(new Aptitudes(characterClass.aptitudes()).times(race.aptitudeModifiers()));
         Creature made = (Creature) new Growth(creature
                 .withHpPerLevel(varied(rng, profile.hpPerLevel()))
-                .withSkills(Skills.varied(background.skills(), rng))
+                .withSkills(new Skills(background.skills()).varied(rng))
                 .withActions(ACTIONS)).toughenedAtMaking();
         List<Item> items = Kit.draw(rng, made, background.kit()).stream()
                 .map(item -> item.<Item>withId(ResourceKind.ITEM.newId(rng)))
@@ -138,7 +139,7 @@ public final class Characters {
     }
 
     private static double varied(RandomGenerator rng, double value) {
-        return Draws.vary(rng, value, Draws.VARIATION).value();
+        return new Draws(rng).vary(value, Draws.VARIATION).value();
     }
 
     private static <T> T find(Map<String, T> byName, String name, String key) {

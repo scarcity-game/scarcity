@@ -44,7 +44,7 @@ class VoronoiGraphTest {
         VoronoiGraph voronoiGraph = graph(seed, Tessellation.Voronoi.sites(W, H, WorldGen.cellSize(0.3)), 3);
         for (int c = 0; c < voronoiGraph.size(); c++) {
             // A wall refuses a polygon that isn't 3+ distinct vertices, convex and counter-clockwise.
-            assertThat(Prototypes.get("wall").withPolygon(voronoiGraph.polygon(c))).isNotNull();
+            assertThat(Prototypes.standard().get("wall").withPolygon(voronoiGraph.polygon(c))).isNotNull();
             assertThat(voronoiGraph.polygon(c)).allSatisfy(vertex -> {
                 assertThat(vertex.x()).isBetween(0.0, W);
                 assertThat(vertex.y()).isBetween(0.0, H);

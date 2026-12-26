@@ -33,19 +33,19 @@ class MobsTest {
 
     @Test
     void everyMobClassIsAPrototypeOfAStandardFactionWithItsCategory() {
-        for (Species species : Mobs.all().values()) {
+        for (Species species : Mobs.standard().all().values()) {
             String name = species.prototype();
-            assertThat(Prototypes.get(name)).as(name).isSameAs(species);
+            assertThat(Prototypes.standard().get(name)).as(name).isSameAs(species);
             assertThat(Factions.standard().byName()).as(name).containsKey(species.faction());
             assertThat(species.faction()).as(name).isEqualTo(species.factionName());
             assertThat(species.appearance().category()).as(name).isEqualTo(species.category());
-            assertThat(Appearances.of(name)).as(name + " is a class, not in appearances.json").isEmpty();
+            assertThat(Appearances.standard().of(name)).as(name + " is a class, not in appearances.json").isEmpty();
         }
     }
 
     @Test
     void aStoredMobReadsBackAsItsClassWithTheClassAppearance() {
-        Entity goblin = Prototypes.get(Goblin.PROTOTYPE).withPosition(new Position(1, 2));
+        Entity goblin = Prototypes.standard().get(Goblin.PROTOTYPE).withPosition(new Position(1, 2));
         String json = WorldJson.MODEL.toJson(goblin);
         String tampered = json.replace("\"#7f9a4a\"", "\"#000000\"");
 
@@ -59,7 +59,7 @@ class MobsTest {
 
     @Test
     void aCorpseHasItsCreaturesAppearanceAtEveryStageAndOnTheWire() {
-        Species goblin = (Species) Prototypes.get(Goblin.PROTOTYPE).withPosition(new Position(1, 2));
+        Species goblin = (Species) Prototypes.standard().get(Goblin.PROTOTYPE).withPosition(new Position(1, 2));
         Corpse corpse = Corpse.of(goblin);
 
         for (String stage : Corpse.STAGES) {
@@ -72,7 +72,7 @@ class MobsTest {
 
     @Test
     void theDumpIsEveryMobClassAsItsPrototype() throws IOException {
-        List<String> lines = Mobs.all().values().stream().map(WorldJson.MODEL::toJson).toList();
+        List<String> lines = Mobs.standard().all().values().stream().map(WorldJson.MODEL::toJson).toList();
         String text = String.join("\n", lines) + "\n";
         if (Boolean.getBoolean("golden.update")) {
             Files.writeString(DUMP, text, StandardCharsets.UTF_8);
@@ -83,19 +83,22 @@ class MobsTest {
 
     @Test
     void aQualityItemIsDrawnWithItsQualityAndStillOffersItsActions() {
-        Creature goblin = ((Creature) Prototypes.get(Goblin.PROTOTYPE))
+        Creature goblin = ((Creature) Prototypes.standard().get(Goblin.PROTOTYPE))
                 .withWearing(List.of("fine-longsword", "leather-armour", "masterwork-leather-gloves"));
 
         assertThat(goblin.appearance().equipment()).extracting(Appearance.Worn::overlay, Appearance.Worn::quality)
                 .containsExactly(tuple("short-sword", "fine"), tuple("leather-armour", null), tuple("gloves", "masterwork"));
-        assertThat(goblin.availableActions()).isEqualTo(((Creature) Prototypes.get(Goblin.PROTOTYPE)).withWearing(
+        assertThat(goblin.availableActions()).isEqualTo(((Creature) Prototypes.standard().get(Goblin.PROTOTYPE))
+                .withWearing(
                 List.of("longsword", "leather-armour", "leather-gloves")).availableActions());
     }
 
     @Test
     void armourRecoloursOnlyTheSlotsTheWearerHasAndWhatItWearsIsDrawnInItsOwnColours() {
-        Creature goblin = ((Creature) Prototypes.get(Goblin.PROTOTYPE)).withWearing(List.of("dagger", "leather-armour"));
-        Creature kobold = ((Creature) Prototypes.get(Kobold.PROTOTYPE)).withWearing(List.of("leather-armour"));
+        Creature goblin = ((Creature) Prototypes.standard().get(Goblin.PROTOTYPE))
+                .withWearing(List.of("dagger", "leather-armour"));
+        Creature kobold = ((Creature) Prototypes.standard().get(Kobold.PROTOTYPE))
+                .withWearing(List.of("leather-armour"));
 
         assertThat(goblin.appearance().colours()).containsEntry("primary", "#7a5534").containsEntry("secondary", "#a3783f")
                 .containsEntry("skin", "#7f9a4a");
@@ -103,7 +106,7 @@ class MobsTest {
                 .containsExactly("dagger", "leather-armour");
         assertThat(goblin.appearance().equipment().getFirst().colours()).containsEntry("body", "#c9ccd1");
         assertThat(kobold.appearance().colours()).as("smallfolk has no primary: its colours stay")
-                .isEqualTo(Prototypes.get(Kobold.PROTOTYPE).appearance().colours());
+                .isEqualTo(Prototypes.standard().get(Kobold.PROTOTYPE).appearance().colours());
 
         Entity read = (Entity) WorldJson.MODEL.fromJson(WorldJson.MODEL.toJson(goblin), Resource.class);
         assertThat(read.appearance()).isEqualTo(goblin.appearance());

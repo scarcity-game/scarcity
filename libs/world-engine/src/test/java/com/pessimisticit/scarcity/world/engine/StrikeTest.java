@@ -56,7 +56,7 @@ class StrikeTest {
 
     /** A striker of radius 0.3 at the origin: strength 4, dexterity 1, fists. */
     private static Entity striker() {
-        return ((Creature) Prototypes.get("mouse").withName("goblin").withRadius(0.3)
+        return ((Creature) Prototypes.standard().get("mouse").withName("goblin").withRadius(0.3)
                 .withPosition(new Position(0.0, 0.0)).withAttributes(new Attributes(2.0, 4.0, 1.0, 1.0)).withSkills(Map.of())
                 .withActions(List.of("strike", "wait")).withController(BRAWLER).withId(STRIKER).withVersion(1))
                 .withNaturalWeapon(FISTS);
@@ -74,7 +74,7 @@ class StrikeTest {
 
     /** {@link #target} with the mouse's red blood. */
     private static Entity bleeding(double x, double hp) {
-        return Prototypes.get("mouse").withName("dog").withRadius(0.2).withPosition(new Position(x, 0.0))
+        return Prototypes.standard().get("mouse").withName("dog").withRadius(0.2).withPosition(new Position(x, 0.0))
                 .withAttributes(new Attributes(1.5, 1.0, 1.0, 1.0)).withSkills(Map.of()).withHp(hp).withId(TARGET).withVersion(1);
     }
 
@@ -147,7 +147,7 @@ class StrikeTest {
     void aWallOrAPillarOnTheLineBetweenTheCentresStopsAStrike() {
         assertThatThrownBy(() -> strikeAcross(wall(-1.0, 1.0), new ScriptedRandom()))
                 .isInstanceOf(IntentRejected.class).hasMessageContaining("is behind " + BETWEEN);
-        Entity pillar = Prototypes.get("pillar").withRadius(0.05).withPosition(new Position(0.45, 0.0))
+        Entity pillar = Prototypes.standard().get("pillar").withRadius(0.05).withPosition(new Position(0.45, 0.0))
                 .withId(BETWEEN).withVersion(1);
         assertThatThrownBy(() -> strikeAcross(pillar, new ScriptedRandom()))
                 .isInstanceOf(IntentRejected.class).hasMessageContaining("is behind " + BETWEEN);
@@ -157,7 +157,7 @@ class StrikeTest {
     void aWallBesideTheLineOrACreatureOnItDoesNotStopAStrike() {
         // The wall's end is within both bodies' width, but not on the line between their centres.
         assertThat(effect(strikeAcross(wall(0.01, 1.0), new ScriptedRandom().normal(-3.0)), "melee-attack")).isPresent();
-        Entity creature = Prototypes.get("mouse").withRadius(0.05).withPosition(new Position(0.45, 0.0))
+        Entity creature = Prototypes.standard().get("mouse").withRadius(0.05).withPosition(new Position(0.45, 0.0))
                 .withId(BETWEEN).withVersion(1);
         assertThat(effect(strikeAcross(creature, new ScriptedRandom().normal(-3.0)), "melee-attack")).isPresent();
     }
@@ -362,7 +362,7 @@ class StrikeTest {
     }
 
     private static Item item(String prototype, int number) {
-        return ItemPrototypes.get(prototype).withEquipped(true)
+        return ItemPrototypes.standard().get(prototype).withEquipped(true)
                 .<Item>withId("item:00000000-0000-4000-8000-%012d".formatted(100 + number)).withVersion(1);
     }
 

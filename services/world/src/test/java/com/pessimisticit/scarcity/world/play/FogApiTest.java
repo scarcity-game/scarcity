@@ -153,8 +153,9 @@ class FogApiTest extends WorldTest {
             ObjectNode state = (ObjectNode) WorldJson.MODEL.toTree(entity(HERO));
             state.put("hp", 0.01).put("maxHp", 1.0).put("damageable", true);
             store.update(WorldJson.MODEL.fromJson(state, Entity.class));
-            store.create(Prototypes.get("goblin").withPosition(new Position(2.7, 2.0)).withId(GOBLIN), WorldIds.AREA);
-            store.create(Prototypes.get("pillar").withPosition(farAway)
+            store.create(Prototypes.standard().get("goblin").withPosition(new Position(2.7, 2.0)).withId(GOBLIN),
+                    WorldIds.AREA);
+            store.create(Prototypes.standard().get("pillar").withPosition(farAway)
                     .withId("entity:00000000-0000-4000-8000-0000000000d3"), WorldIds.AREA);
         });
         act(HERO, "wait", "{\"duration\":1.0}", TestSupport.userToken(SUB));

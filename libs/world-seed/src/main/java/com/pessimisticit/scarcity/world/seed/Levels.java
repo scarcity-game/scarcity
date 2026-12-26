@@ -187,7 +187,18 @@ public final class Levels {
     /** The mouse's controller, which its species names: the microbe service. */
     public static final Controller MICROBE = new Controller.Service("microbe");
 
-    private Levels() {
+    private final LevelShape.Ranges ranges;
+    private final SpawnTable spawnTable;
+
+    /** Levels sized from {@code ranges}, their mobs and finds from {@code spawnTable}. */
+    public Levels(LevelShape.Ranges ranges, SpawnTable spawnTable) {
+        this.ranges = ranges;
+        this.spawnTable = spawnTable;
+    }
+
+    /** The main dungeon's levels, its mobs and items, at full size. */
+    public static Levels mainDungeon() {
+        return new Levels(LevelShape.Ranges.FULL, SpawnTable.of(SpawnTable.DUNGEON));
     }
 
     /**
@@ -212,9 +223,10 @@ public final class Levels {
             finds = List.copyOf(finds);
         }
 
-        /** The area, at time 0, with no one to act. */
+        /** The level's area, at area time 0, with no one to act. */
         public Area area() {
-            return Levels.area(depth).withPassage(passage).withFloor(floor);
+            return new Area("Level " + (depth + 1), 0.0, depth, null, List.of()).withPassage(passage)
+                    .withFloor(floor);
         }
 
         /**
@@ -237,17 +249,9 @@ public final class Levels {
      * ({@link Population#draw}), its cell side for the biggest of them ({@link LevelShape}), its outline and openness, a
      * Voronoi level's relaxation rounds, then the layout, the stairs' masses, and each mob made and placed
      * ({@link Population#settle}), its floor, and last the finds that
-     * lie on it ({@link Finds#scatter}). The main dungeon's mobs and items, at full size.
+     * lie on it ({@link Finds#scatter}).
      */
-    public static Level make(int depth, RandomGenerator rng) {
-        return make(depth, rng, LevelShape.Ranges.FULL, SpawnTable.of(SpawnTable.DUNGEON));
-    }
-
-    /**
-     * {@link #make(int, RandomGenerator)} with the size and cell side drawn from {@code ranges} and the mobs and
-     * finds from {@code spawnTable}.
-     */
-    public static Level make(int depth, RandomGenerator rng, LevelShape.Ranges ranges, SpawnTable spawnTable) {
+    public Level make(int depth, RandomGenerator rng) {
         Chance chance = new Chance(rng);
         Strategy way = WAYS.get(chance.categorical(STRATEGY_WEIGHTS));
         Material material = chance.wallMaterial();
@@ -277,7 +281,7 @@ public final class Levels {
 
     /** {@code entity} with its mass varied around its prototype's. */
     private static Entity varied(Entity entity, RandomGenerator rng) {
-        return entity.withMass(Draws.vary(rng, entity.mass(), Draws.VARIATION).value());
+        return entity.withMass(new Draws(rng).vary(entity.mass(), Draws.VARIATION).value());
     }
 
     /** {@code {type, params}}, in that order. */
@@ -286,10 +290,5 @@ public final class Levels {
         typed.put("type", type);
         typed.put("params", Collections.unmodifiableMap(params));
         return Collections.unmodifiableMap(typed);
-    }
-
-    /** A level's area at {@code depth}, at area time 0, with no one to act. */
-    public static Area area(int depth) {
-        return new Area("Level " + (depth + 1), 0.0, depth, null, List.of());
     }
 }

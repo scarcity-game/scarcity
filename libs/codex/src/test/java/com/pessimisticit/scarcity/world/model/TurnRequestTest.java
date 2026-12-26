@@ -23,7 +23,7 @@ class TurnRequestTest {
     @Test
     void aRequestReadsBackWithItsEntitiesAndCellsTyped() {
         Cell cell = wallCell();
-        Entity mouse = Prototypes.get("mouse").withActions(List.of("step", "wait"))
+        Entity mouse = Prototypes.standard().get("mouse").withActions(List.of("step", "wait"))
                 .withPosition(new Position(0.5, 0.5)).withId(MOUSE);
         Entity wall = Materials.standard().get("granite").wall(cell).withId(WALL);
         TurnRequest request = request(mouse).entities(List.of(wall)).cells(List.of(cell)).build();
@@ -43,7 +43,7 @@ class TurnRequestTest {
 
     @Test
     void theGamesFactionsComeWithTheTurnAndAbsentIsNone() {
-        Entity mouse = Prototypes.get("mouse").withPosition(new Position(0.5, 0.5)).withId(MOUSE);
+        Entity mouse = Prototypes.standard().get("mouse").withPosition(new Position(0.5, 0.5)).withId(MOUSE);
         TurnRequest request = request(mouse).factions(Factions.standard()).build();
         assertThat(WorldJson.MODEL.fromJson(WorldJson.MODEL.toJson(request), TurnRequest.class).factions())
                 .isEqualTo(Factions.standard());
@@ -54,7 +54,7 @@ class TurnRequestTest {
 
     @Test
     void whatTheMobRemembersComesWithTheTurnAndAbsentIsNothing() {
-        Entity mouse = Prototypes.get("mouse").withPosition(new Position(0.5, 0.5)).withId(MOUSE);
+        Entity mouse = Prototypes.standard().get("mouse").withPosition(new Position(0.5, 0.5)).withId(MOUSE);
         Memory memory = new Memory(List.of(new LastSeen(WALL, new Position(1.0, 2.0), 3.5)), null);
         String json = WorldJson.MODEL.toJson(request(mouse).memory(memory).build());
         assertThat(WorldJson.MODEL.fromJson(json, TurnRequest.class).memory()).isEqualTo(memory);
@@ -65,7 +65,7 @@ class TurnRequestTest {
 
     @Test
     void anUnknownKeyOfTheRequestOrItsMemoryIsIgnoredButNotOneOfAnEntity() {
-        Entity mouse = Prototypes.get("mouse").withPosition(new Position(0.5, 0.5)).withId(MOUSE);
+        Entity mouse = Prototypes.standard().get("mouse").withPosition(new Position(0.5, 0.5)).withId(MOUSE);
         ObjectNode newer = WorldJson.MODEL.toObject(request(mouse).build());
         newer.put("weather", "rain");
         ((ObjectNode) newer.path("memory")).put("smelt", "blood");
@@ -90,7 +90,7 @@ class TurnRequestTest {
 
     @Test
     void selfMustBeTheTurnsEntity() {
-        Entity other = Prototypes.get("mouse").withId(WALL);
+        Entity other = Prototypes.standard().get("mouse").withId(WALL);
         assertThatThrownBy(() -> request(other).build())
                 .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("self");
     }

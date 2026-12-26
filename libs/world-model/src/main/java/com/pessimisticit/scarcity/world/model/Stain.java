@@ -47,7 +47,7 @@ public final class Stain extends Fixed implements Ageable {
      * A new stain of {@code prototype} (a stage) of {@code bloodColor} blood, of {@code radius}, as it landed ({@code landing}).
      */
     public static Stain at(String prototype, BloodColor bloodColor, double radius, Landing landing) {
-        Stain stain = (Stain) Prototypes.get(prototype).copy();
+        Stain stain = (Stain) Prototypes.standard().get(prototype).copy();
         stain.on = landing.wall();
         stain.direction = landing.direction();
         stain.bloodColor = Check.of("bloodColor").required(bloodColor);

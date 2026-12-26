@@ -22,7 +22,7 @@ class DinTest {
 
     /** The noise of a goblin's bare blow, whose hit draw comes out {@code sds} from its mean. */
     private static Noise.Params blow(double sds) {
-        Entity goblin = Prototypes.get("goblin");
+        Entity goblin = Prototypes.standard().get("goblin");
         FakeContext ctx = new FakeContext(TestArea.ROOM, Map.of(STRIKER, goblin.withPosition(new Position(4.0, 4.0)),
                 TARGET, goblin.withPosition(new Position(5.0, 4.0))), new ScriptedRandom().normal(sds));
         new MeleeAttack(Damage.INSTANCE, DiscoverSkill.INSTANCE, Noise.INSTANCE)

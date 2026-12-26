@@ -14,7 +14,7 @@ class CreaturePrototypesTest {
             "floating-eye", "toadstool");
 
     private static Creature creature(String name) {
-        return (Creature) Prototypes.get(name);
+        return (Creature) Prototypes.standard().get(name);
     }
 
     @Test

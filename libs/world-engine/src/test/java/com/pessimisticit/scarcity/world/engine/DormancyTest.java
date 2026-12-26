@@ -88,10 +88,10 @@ class DormancyTest {
 
     @Test
     void aBlowWakesItInTheMiddleOfAnAdvance() {
-        Entity goblin = ((Creature) Prototypes.get("goblin")).withSkills(Map.of())
+        Entity goblin = ((Creature) Prototypes.standard().get("goblin")).withSkills(Map.of())
                 .withAttributes(new Attributes(1.0, 1.0, 1.0, 1.0)).withController(BRAWLER)
                 .withPosition(new Position(2.0, 2.0)).withActions(List.of("strike", "wait"));
-        Entity sleeper = Prototypes.get("goblin").withController(BRAWLER).withHp(100.0).withMaxHp(100.0)
+        Entity sleeper = Prototypes.standard().get("goblin").withController(BRAWLER).withHp(100.0).withMaxHp(100.0)
                 .withPosition(new Position(2.6, 2.0)).withActions(List.of("wait", "sleep"));
         Store store = room().put(RAT, sleeper).put(GOBLIN, goblin);
         // The sleeper is up first; the goblin waits 3 s, then strikes and misses.
@@ -139,10 +139,10 @@ class DormancyTest {
 
     @Test
     void aSleeperKilledInItsSleepIsGoneAndTheAreaRunsOn() {
-        Entity goblin = ((Creature) Prototypes.get("goblin")).withSkills(Map.of())
+        Entity goblin = ((Creature) Prototypes.standard().get("goblin")).withSkills(Map.of())
                 .withAttributes(new Attributes(1.0, 1.0, 1.0, 1.0)).withController(BRAWLER)
                 .withPosition(new Position(2.0, 2.0)).withActions(List.of("strike", "wait"));
-        Entity sleeper = ((Creature) Prototypes.get("goblin").withController(BRAWLER).withHp(0.01)
+        Entity sleeper = ((Creature) Prototypes.standard().get("goblin").withController(BRAWLER).withHp(0.01)
                 .withPosition(new Position(2.6, 2.0)).withActions(List.of("sleep"))).withBloodColor(null);
         Store store = room().put(RAT, sleeper).put(GOBLIN, goblin);
         Asked asked = new Asked(turn -> {

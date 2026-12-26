@@ -3,6 +3,7 @@ package com.pessimisticit.scarcity.world.model.rules;
 import com.pessimisticit.scarcity.world.model.ActionSpec;
 import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.Draw;
+import com.pessimisticit.scarcity.world.model.Draws;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Heard;
 import com.pessimisticit.scarcity.world.model.Item;
@@ -24,6 +25,11 @@ public interface EffectContext extends AreaView {
 
     /** The area's random generator. */
     RandomGenerator random();
+
+    /** Draws from {@link #random}. */
+    default Draws draws() {
+        return new Draws(random());
+    }
 
     /** Replaces an entity's state with {@code change} of it; the entity is written once at the end of the advance. */
     void update(String id, EntityChange change);

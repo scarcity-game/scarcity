@@ -70,17 +70,17 @@ public final class SpawnMake implements Effect<SpawnMake.Params> {
             return;
         }
         ctx.result(new Made(prototype, spot.get()));
-        Entity made = Spawned.varied(ctx.random(), mob).withBehaviour(null).withSpawner(params.den());
+        Entity made = new Spawned(ctx.random()).varied(mob).withBehaviour(null).withSpawner(params.den());
         List<Item> gear = made instanceof Creature creature ? Kit.draw(ctx.random(), creature) : List.of();
         ctx.trigger(create.call(new Create.Params(ctx.areaId(), made.withPosition(spot.get()), null, gear)));
     }
 
     private static String pick(List<Spawn.Choice> choices, EffectContext ctx) {
         List<Double> weights = choices.stream().map(Spawn.Choice::weight).toList();
-        return choices.get(Draws.categorical(ctx.random(), weights).value()).prototype();
+        return choices.get(ctx.draws().categorical(weights).value()).prototype();
     }
 
     private static double varied(EffectContext ctx, double value) {
-        return Draws.vary(ctx.random(), value, Draws.VARIATION).value();
+        return ctx.draws().vary(value, Draws.VARIATION).value();
     }
 }

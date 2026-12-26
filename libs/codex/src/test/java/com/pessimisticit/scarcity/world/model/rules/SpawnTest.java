@@ -126,7 +126,8 @@ class SpawnTest {
         assertThat(((Creature) mob).naturalWeapon()).isEqualTo(new WeaponStats(bite.skill(), varied(bite.damage(), 1.0),
                 bite.damageTypes(), varied(bite.accuracy(), -1.0), varied(bite.reach(), 0.5), bite.strikeTime(), 0.0));
         assertThat(mob.skills()).containsOnlyKeys("dodging");
-        assertThat(mob.skill("dodging")).isCloseTo(varied(Prototypes.get("mouse").skill("dodging"), -2.0), within(1e-12));
+        assertThat(mob.skill("dodging")).isCloseTo(varied(Prototypes.standard().get("mouse").skill("dodging"), -2.0),
+                within(1e-12));
         assertThat(mob.hpPerLevel()).isCloseTo(varied(base.hpPerLevel(), 2.0), within(1e-12));
         assertThat(mob.maxHp()).isEqualTo(base.maxHp());
         assertThat(mob.spawner()).isEqualTo(DEN);

@@ -39,7 +39,7 @@ class RoamingTest {
     private static final double NOW = 100.0;
 
     private static Situation turn(Memory memory, Map<String, Entity> walls) {
-        Entity self = Prototypes.get("goblin").withPosition(ORIGIN).withId(SELF).withVersion(1);
+        Entity self = Prototypes.standard().get("goblin").withPosition(ORIGIN).withId(SELF).withVersion(1);
         Map<String, Entity> entities = new HashMap<>(walls);
         entities.put(SELF, self);
         return new Situation(new TurnFrame(AREA, SELF, 1, NOW), self, AreaView.of(AREA, new Area(AREA, NOW), entities),

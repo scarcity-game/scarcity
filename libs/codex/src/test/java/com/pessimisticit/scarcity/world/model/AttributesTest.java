@@ -12,7 +12,7 @@ class AttributesTest {
 
     @Test
     void theMouseHasAttributesAndAFactionFromItsPrototype() {
-        Entity mouse = Prototypes.get("mouse");
+        Entity mouse = Prototypes.standard().get("mouse");
         assertThat(mouse.attributes()).isEqualTo(new Attributes(1.0, 0.5, 4.0, 1.0));
         assertThat(mouse.faction()).isEqualTo("vermin");
         Entity made = new EntityTemplate("mouse").at(new Position(1.0, 2.0));
@@ -22,8 +22,8 @@ class AttributesTest {
 
     @Test
     void theGoblinAndTheWildDogReadWithTheirFactionsAndAttributes() {
-        Entity goblin = Prototypes.get("goblin");
-        Entity dog = Prototypes.get("wild-dog");
+        Entity goblin = Prototypes.standard().get("goblin");
+        Entity dog = Prototypes.standard().get("wild-dog");
         assertThat(goblin.faction()).isEqualTo("goblin");
         assertThat(dog.faction()).isEqualTo("beast");
         assertThat(goblin.attributes()).isEqualTo(new Attributes(2.0, 2.2, 5.0, 3.0));
@@ -37,7 +37,7 @@ class AttributesTest {
 
     @Test
     void anEntityWithoutThemReadsAsBefore() {
-        Entity pebble = Prototypes.get("pebble");
+        Entity pebble = Prototypes.standard().get("pebble");
         assertThat(pebble.attributes()).isNull();
         assertThat(pebble.faction()).isNull();
         assertThat(WorldJson.MODEL.toTree(pebble).has("level")).isFalse();
@@ -46,13 +46,13 @@ class AttributesTest {
 
     @Test
     void eachAttributeIsDrawnAroundThePrototypesInOrder() {
-        Attributes base = Prototypes.get("mouse").attributes();
+        Attributes base = Prototypes.standard().get("mouse").attributes();
         Attributes varied = base.vary(new SplittableRandom(3));
 
         SplittableRandom rng = new SplittableRandom(3);
-        List<Double> expected = List.of(Draws.vary(rng, 1.0, Draws.VARIATION).value(),
-                Draws.vary(rng, 0.5, Draws.VARIATION).value(), Draws.vary(rng, 4.0, Draws.VARIATION).value(),
-                Draws.vary(rng, 1.0, Draws.VARIATION).value());
+        List<Double> expected = List.of(new Draws(rng).vary(1.0, Draws.VARIATION).value(),
+                new Draws(rng).vary(0.5, Draws.VARIATION).value(), new Draws(rng).vary(4.0, Draws.VARIATION).value(),
+                new Draws(rng).vary(1.0, Draws.VARIATION).value());
         assertThat(varied).isEqualTo(new Attributes(expected.get(0), expected.get(1), expected.get(2),
                 expected.get(3)));
         assertThat(varied).isNotEqualTo(base);
@@ -60,7 +60,8 @@ class AttributesTest {
 
     @Test
     void theyAreWrittenFlatAndReadBack() {
-        Entity mouse = Prototypes.get("mouse").withAttributes(new Attributes(1.5, 0.6, 3.9, 1.1)).withFaction("pets");
+        Entity mouse = Prototypes.standard().get("mouse").withAttributes(new Attributes(1.5, 0.6, 3.9, 1.1))
+                .withFaction("pets");
         String json = WorldJson.MODEL.toJson(mouse);
         assertThat(WorldJson.MODEL.toTree(mouse).get("strength").asDouble()).isEqualTo(0.6);
         assertThat(WorldJson.MODEL.toTree(mouse).get("faction").asString()).isEqualTo("pets");
@@ -72,7 +73,7 @@ class AttributesTest {
 
     @Test
     void anEntityHasAllFourOrNoneAndEachIsPositive() {
-        String mouse = WorldJson.MODEL.toJson(Prototypes.get("mouse"));
+        String mouse = WorldJson.MODEL.toJson(Prototypes.standard().get("mouse"));
         assertThatThrownBy(() -> WorldJson.MODEL.fromJson(mouse.replace("\"dexterity\":4.0,", ""), Entity.class))
                 .hasMessageContaining("level, strength, dexterity and intelligence");
         assertThatThrownBy(() -> WorldJson.MODEL.fromJson(mouse.replace("\"level\":1.0", "\"level\":0.0"),

@@ -33,10 +33,10 @@ public class ChosenLevels extends LevelMaker {
         // The strategy is a level's first draw.
         long seed = 0;
         while (!strategy.equals(Levels.STRATEGIES.get(
-                Draws.categorical(new SplittableRandom(seed), Levels.STRATEGY_WEIGHTS).value()))) {
+                new Draws(new SplittableRandom(seed)).categorical(Levels.STRATEGY_WEIGHTS).value()))) {
             seed++;
         }
-        Levels.Level level = Levels.make(depth, new SplittableRandom(seed), SMALL, spawnTable);
+        Levels.Level level = new Levels(SMALL, spawnTable).make(depth, new SplittableRandom(seed));
         next.set(level);
         return level;
     }

@@ -46,9 +46,9 @@ class SettleTest {
 
     @Test
     void itemsAreReckonedByCountOrByMass() {
-        assertThat(ItemPrototypes.get("pebble").measure()).isEqualTo(Item.Measure.COUNT);
-        assertThat(ItemPrototypes.get("rubble").measure()).isEqualTo(Item.Measure.MASS);
-        assertThat(ItemPrototypes.get("short-sword").measure()).isEqualTo(Item.Measure.UNIQUE);
+        assertThat(ItemPrototypes.standard().get("pebble").measure()).isEqualTo(Item.Measure.COUNT);
+        assertThat(ItemPrototypes.standard().get("rubble").measure()).isEqualTo(Item.Measure.MASS);
+        assertThat(ItemPrototypes.standard().get("short-sword").measure()).isEqualTo(Item.Measure.UNIQUE);
         Item three = pebble(30.0).combine(pebble(31.0)).combine(pebble(29.5));
         assertThat(three.count()).isEqualTo(3.0);
         assertThat(three.mass()).isEqualTo(90.5);

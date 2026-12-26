@@ -4,6 +4,7 @@ import com.pessimisticit.scarcity.world.model.Attributes;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.Progression;
+import com.pessimisticit.scarcity.world.model.Toughness;
 import com.pessimisticit.scarcity.world.model.WeaponStats;
 import com.pessimisticit.scarcity.world.model.item.Equippable;
 import com.pessimisticit.scarcity.world.model.rules.Actor;
@@ -105,7 +106,7 @@ record Factors(Entity entity, List<Equippable> equipped, Item missile, Arms arms
     /** What toughness multiplies max hp by. */
     Breakdown toughness() {
         return skillFactor(Progression.TOUGHNESS, Progression.TOUGHNESS_K)
-                .totalling(Progression.toughnessFactor(entity.skill(Progression.TOUGHNESS)));
+                .totalling(new Toughness(entity.skill(Progression.TOUGHNESS)).factor());
     }
 
     private Breakdown skillFactor(String skill, double k) {

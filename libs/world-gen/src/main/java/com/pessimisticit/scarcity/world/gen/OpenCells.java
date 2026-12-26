@@ -36,7 +36,7 @@ final class OpenCells {
     List<Entity> walls() {
         List<Entity> walls = new ArrayList<>();
         for (List<Position> polygon : rim()) {
-            walls.add(Prototypes.get("wall").withPolygon(polygon));
+            walls.add(Prototypes.standard().get("wall").withPolygon(polygon));
         }
         return walls;
     }

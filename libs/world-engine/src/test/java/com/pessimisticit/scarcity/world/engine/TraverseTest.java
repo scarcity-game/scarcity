@@ -90,8 +90,8 @@ class TraverseTest {
     @Test
     void whatTheTravellerCarriesArrivesWithItsIdWornAsItWas() {
         Store store = store(Stairs.down("stairs"), new Position(8.5, 4.0));
-        store.putItem(ORBITER, DAGGER, ItemPrototypes.get("dagger").withEquipped(true))
-                .putItem(ORBITER, CAP, ItemPrototypes.get("leather-cap"));
+        store.putItem(ORBITER, DAGGER, ItemPrototypes.standard().get("dagger").withEquipped(true))
+                .putItem(ORBITER, CAP, ItemPrototypes.standard().get("leather-cap"));
         Departure left = store.advance(Room.intent(traverse(STAIRS)), new ScriptedRandom()).departures().getFirst();
         assertThat(store.items()).as("nothing stays behind").isEmpty();
         assertThat(left.items()).extracting(Item::id).containsExactly(DAGGER, CAP);

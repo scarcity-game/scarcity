@@ -36,7 +36,7 @@ public record Breakdown(double value, List<Step> steps) {
                 case MULTIPLY -> before * value;
                 case DIVIDE -> before / value;
                 case POWER -> Math.pow(before, value);
-                case SOFT -> Soft.of(before, value);
+                case SOFT -> new Soft(value).of(before);
             };
         }
     }

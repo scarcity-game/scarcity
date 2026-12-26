@@ -39,7 +39,7 @@ class ChoicesTest {
 
     /** The creature as microbe gets it: read from world's JSON. */
     private static Entity creature(String prototype, String id, double x, double y) {
-        Entity made = Prototypes.get(prototype).withPosition(new Position(x, y)).withId(id).withVersion(1);
+        Entity made = Prototypes.standard().get(prototype).withPosition(new Position(x, y)).withId(id).withVersion(1);
         return WorldJson.MODEL.fromJson(WorldJson.MODEL.toJson(made), Entity.class);
     }
 

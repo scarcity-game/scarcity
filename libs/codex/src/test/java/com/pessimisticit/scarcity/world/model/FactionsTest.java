@@ -16,15 +16,15 @@ class FactionsTest {
     private static final String HERO = "entity:00000000-0000-4000-8000-000000000014";
 
     private static Entity goblin() {
-        return Prototypes.get("goblin").withId(GOBLIN);
+        return Prototypes.standard().get("goblin").withId(GOBLIN);
     }
 
     private static Entity dog() {
-        return Prototypes.get("wild-dog").withId(DOG);
+        return Prototypes.standard().get("wild-dog").withId(DOG);
     }
 
     private static Entity mouse() {
-        return Prototypes.get("mouse").withId(MOUSE);
+        return Prototypes.standard().get("mouse").withId(MOUSE);
     }
 
     private static Entity hero() {
@@ -45,7 +45,7 @@ class FactionsTest {
     void aPlayerIsOnThePlayersSideWhateverItsFaction() {
         assertThat(hero().side()).isEqualTo(Factions.PLAYER);
         assertThat(goblin().side()).isEqualTo("goblin");
-        assertThat(Prototypes.get("pillar").side()).isNull();
+        assertThat(Prototypes.standard().get("pillar").side()).isNull();
     }
 
     @Test

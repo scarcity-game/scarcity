@@ -36,7 +36,7 @@ class SlumberTest {
     private static final Slumber SLUMBER = new Slumber(30.0, true);
 
     private static Entity goblin() {
-        return Prototypes.get("goblin").withPosition(HERE).withId(SELF).withVersion(1);
+        return Prototypes.standard().get("goblin").withPosition(HERE).withId(SELF).withVersion(1);
     }
 
     private static Situation turn(Entity self, double time, Memory memory, Entity... others) {
@@ -77,7 +77,8 @@ class SlumberTest {
     void aCharacterInSightOrOneToFollowKeepsItUp() {
         Memory quiet = Memory.NONE.withMind(AWAKE);
         assertThat(falls(100.0, quiet, new Npc("diver", "diver").withPosition(THERE))).isFalse();
-        assertThat(falls(100.0, quiet, Prototypes.get("goblin").withPosition(THERE))).as("its own kind doesn't").isTrue();
+        assertThat(falls(100.0, quiet, Prototypes.standard().get("goblin").withPosition(THERE)))
+                .as("its own kind doesn't").isTrue();
         Stairs stairs = (Stairs) Stairs.down("stairs").withTo(SELF, AREA).withPosition(THERE);
         assertThat(falls(100.0, quiet, stairs.withTaken(new Stairs.Taken(OTHER, "player", 95.0)))).isFalse();
         assertThat(falls(100.0, quiet, stairs.withTaken(new Stairs.Taken(OTHER, "player", 80.0)))).isTrue();

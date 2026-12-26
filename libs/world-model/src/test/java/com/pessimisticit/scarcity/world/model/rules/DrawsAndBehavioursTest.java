@@ -40,27 +40,27 @@ class DrawsAndBehavioursTest {
     void aTruncatedGaussianRecordsOnlyTheAcceptedValue() {
         // 2.0 + 0.5 * 10 = 7.0 and 2.0 - 5.0 = -3.0 are rejected, 2.0 + 0.5 * 1.0 = 2.5 is kept
         ScriptedRandom rng = new ScriptedRandom().normal(10.0, -10.0, 1.0);
-        Draw.Gaussian draw = Draws.truncatedGaussian(rng, 2.0, 0.5, 0.5, 4.0);
+        Draw.Gaussian draw = new Draws(rng).truncatedGaussian(2.0, 0.5, 0.5, 4.0);
         assertThat(draw).isEqualTo(new Draw.Gaussian(2.0, 0.5, new Draw.Truncate(0.5, 4.0), 2.5));
     }
 
     @Test
     void aTruncatedGaussianIncludesMinAndExcludesMax() {
-        assertThat(Draws.truncatedGaussian(new ScriptedRandom().normal(-3.0), 2.0, 0.5, 0.5, 4.0).value())
+        assertThat(new Draws(new ScriptedRandom().normal(-3.0)).truncatedGaussian(2.0, 0.5, 0.5, 4.0).value())
                 .isEqualTo(0.5);
-        assertThat(Draws.truncatedGaussian(new ScriptedRandom().normal(4.0, 0.0), 2.0, 0.5, 0.5, 4.0).value())
+        assertThat(new Draws(new ScriptedRandom().normal(4.0, 0.0)).truncatedGaussian(2.0, 0.5, 0.5, 4.0).value())
                 .isEqualTo(2.0);
     }
 
     @Test
     void varyCentresOnTheValueWithFivePercentSdAndTruncatesAboveZero() {
-        Draw.Gaussian draw = Draws.vary(new ScriptedRandom().normal(1.0), 30.0, Draws.VARIATION);
+        Draw.Gaussian draw = new Draws(new ScriptedRandom().normal(1.0)).vary(30.0, Draws.VARIATION);
         assertThat(draw.mean()).isEqualTo(30.0);
         assertThat(draw.sd()).isEqualTo(1.5);
         assertThat(draw.truncate()).isEqualTo(new Draw.Truncate(Double.MIN_VALUE, 60.0));
         assertThat(draw.value()).isEqualTo(31.5);
         // a draw at or below zero is rejected and redrawn: -25 sd, then exactly -20 sd (value 0.0), then 0 sd
-        assertThat(Draws.vary(new ScriptedRandom().normal(-25.0, -20.0, 0.0), 30.0, Draws.VARIATION).value())
+        assertThat(new Draws(new ScriptedRandom().normal(-25.0, -20.0, 0.0)).vary(30.0, Draws.VARIATION).value())
                 .isEqualTo(30.0);
     }
 
@@ -71,7 +71,7 @@ class DrawsAndBehavioursTest {
         double sumSquares = 0.0;
         int count = 20_000;
         for (int i = 0; i < count; i++) {
-            Draw.Gaussian draw = Draws.vary(new SplittableRandom(seeds.nextLong()), 0.04, Draws.VARIATION);
+            Draw.Gaussian draw = new Draws(new SplittableRandom(seeds.nextLong())).vary(0.04, Draws.VARIATION);
             assertThat(draw.value()).isGreaterThan(0.0).isFinite();
             sum += draw.value();
             sumSquares += draw.value() * draw.value();
@@ -83,22 +83,23 @@ class DrawsAndBehavioursTest {
 
     @Test
     void aVariedDrawIsValidJson() {
-        String json = WorldJson.MODEL.toJson(Draws.vary(new ScriptedRandom().normal(0.0), 20.0, Draws.VARIATION));
+        String json = WorldJson.MODEL.toJson(new Draws(new ScriptedRandom().normal(0.0)).vary(20.0, Draws.VARIATION));
         assertThat(json).doesNotContain("Infinity").contains("\"max\":40.0");
     }
 
     @Test
     void gaussianAndBernoulliRecordWhatTheyDrew() {
-        assertThat(Draws.gaussian(new ScriptedRandom().normal(1.5), 0.0, 0.2))
+        assertThat(new Draws(new ScriptedRandom().normal(1.5)).gaussian(0.0, 0.2))
                 .isEqualTo(new Draw.Gaussian(0.0, 0.2, null, 0.30000000000000004));
-        assertThat(Draws.bernoulli(new ScriptedRandom().uniform(0.5), 0.5)).isEqualTo(new Draw.Bernoulli(0.5, 0.5, false));
-        assertThat(Draws.bernoulli(new ScriptedRandom().uniform(0.49), 0.5).value()).isTrue();
-        assertThatThrownBy(() -> Draws.bernoulli(new ScriptedRandom(), 1.5)).hasMessageStartingWith("p: ");
+        assertThat(new Draws(new ScriptedRandom().uniform(0.5)).bernoulli(0.5))
+                .isEqualTo(new Draw.Bernoulli(0.5, 0.5, false));
+        assertThat(new Draws(new ScriptedRandom().uniform(0.49)).bernoulli(0.5).value()).isTrue();
+        assertThatThrownBy(() -> new Draws(new ScriptedRandom()).bernoulli(1.5)).hasMessageStartingWith("p: ");
     }
 
     @Test
     void aUniformRecordsItsBoundsAndReadsBackFromJson() {
-        Draw.Uniform uniform = Draws.uniform(new ScriptedRandom().uniform(0.25), 0.0, 4.0);
+        Draw.Uniform uniform = new Draws(new ScriptedRandom().uniform(0.25)).uniform(0.0, 4.0);
         assertThat(uniform).isEqualTo(new Draw.Uniform(0.0, 4.0, 1.0));
         assertThat(WorldJson.MODEL.toJson(uniform))
                 .isEqualTo("{\"dist\":\"uniform\",\"min\":0.0,\"max\":4.0,\"value\":1.0}");

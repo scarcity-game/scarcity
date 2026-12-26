@@ -67,7 +67,7 @@ public sealed interface Behaviour permits Behaviour.Repeat, Behaviour.Random {
         public ActionSpec next(RandomGenerator rng) {
             int index;
             try {
-                index = Draws.categorical(rng, choices.stream().map(Choice::weight).toList()).value();
+                index = new Draws(rng).categorical(choices.stream().map(Choice::weight).toList()).value();
             } catch (IllegalArgumentException e) {
                 throw new InvalidAction("random behaviour: " + e.getMessage(), e);
             }
