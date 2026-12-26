@@ -19,7 +19,7 @@ abstract class CellAction implements Action<CellAction.Params> {
 
     public record Params(@JsonProperty(required = true) String cell) {
         public Params {
-            Check.text(cell, "cell");
+            Check.of("cell").text(cell);
         }
     }
 

@@ -6,7 +6,7 @@ record ShapeKeys(String cell, Double radius, Shape.Polygon polygon) {
     /** Checks that at most one of them is set, and returns where the entity is: its polygon's centroid, else {@code position}. */
     Position checked(Position position) {
         if (cell != null) {
-            Ids.require(ResourceKind.CELL.prefix(), cell);
+            ResourceKind.CELL.requireId(cell);
             if (radius != null || polygon != null) {
                 throw new IllegalArgumentException("cell: an entity has a radius, a polygon or a cell, only one");
             }

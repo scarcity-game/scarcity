@@ -10,6 +10,7 @@ import com.pessimisticit.scarcity.world.model.Controller;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.EntityTemplate;
 import com.pessimisticit.scarcity.world.model.Faction;
+import com.pessimisticit.scarcity.world.model.Factions;
 import com.pessimisticit.scarcity.world.model.Game;
 import com.pessimisticit.scarcity.world.model.GameSeed;
 import com.pessimisticit.scarcity.world.model.Owner;
@@ -93,7 +94,7 @@ public final class ArenaGame {
     /** {@code count} dens of {@code prototype}, one of {@link #MOBS}. */
     public record DenCount(@JsonProperty(required = true) String prototype, @JsonProperty(required = true) int count) {
         public DenCount {
-            Check.text(prototype, "prototype");
+            Check.of("prototype").text(prototype);
             if (!MOBS.contains(prototype)) {
                 throw new IllegalArgumentException("dens: " + prototype + " is not an arena mob, one of " + MOBS);
             }
@@ -116,14 +117,14 @@ public final class ArenaGame {
         }
 
         public Options {
-            Check.required(dens, "dens");
+            Check.of("dens").required(dens);
             if (dens.isEmpty()) {
                 throw new IllegalArgumentException("dens: at least one is needed");
             }
             dens = List.copyOf(dens);
             Set<String> seen = new HashSet<>();
             for (DenCount den : dens) {
-                Check.required(den, "dens");
+                Check.of("dens").required(den);
                 if (!seen.add(den.prototype())) {
                     throw new IllegalArgumentException("dens: " + den.prototype() + " is listed twice");
                 }
@@ -153,14 +154,14 @@ public final class ArenaGame {
         }
 
         /** Each chosen faction hostile to every other chosen one, in the dens' order; never to {@code player}. */
-        Map<String, Faction> factions() {
+        Factions factions() {
             Set<String> chosen = new LinkedHashSet<>();
-            dens.forEach(den -> chosen.add(Prototypes.get(den.prototype()).faction()));
+            dens.forEach(den -> chosen.add(Prototypes.standard().get(den.prototype()).faction()));
             Map<String, Faction> factions = new LinkedHashMap<>();
             for (String faction : chosen) {
                 factions.put(faction, new Faction(chosen.stream().filter(other -> !other.equals(faction)).toList()));
             }
-            return factions;
+            return new Factions(factions);
         }
     }
 
@@ -211,7 +212,7 @@ public final class ArenaGame {
                 .toList();
         return new Arena(game.withId(ResourceKind.GAME.newId(rng)),
                 area.withId(ResourceKind.AREA.newId(rng)), character, dens, walls, room.cells(),
-                ArenaRack.make(rng), generation(options, choice, creatures));
+                new ArenaRack(rng).make(), generation(options, choice, creatures));
     }
 
     private static Entity den(String prototype, Position spot) {

@@ -21,8 +21,8 @@ public final class Take implements Effect<Take.Params> {
 
     public record Params(@JsonProperty(required = true) String item, @JsonProperty(required = true) String by) {
         public Params {
-            Check.text(item, "item");
-            Check.text(by, "by");
+            Check.of("item").text(item);
+            Check.of("by").text(by);
         }
     }
 

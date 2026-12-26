@@ -4,7 +4,6 @@ import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.Controller;
 import com.pessimisticit.scarcity.world.model.Entity;
-import com.pessimisticit.scarcity.world.model.Faction;
 import com.pessimisticit.scarcity.world.model.Factions;
 import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.WallCells;
@@ -65,7 +64,7 @@ public interface AreaView {
      * The faction relations of the area's game (docs/creatures.md, "Factions"), which a rule that needs to know who is
      * hostile to whom reads; {@link Factions#standard()} unless the view says otherwise.
      */
-    default Map<String, Faction> factions() {
+    default Factions factions() {
         return Factions.standard();
     }
 

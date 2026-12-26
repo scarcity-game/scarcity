@@ -13,7 +13,7 @@ public final class Fill implements Effect<Fill.Params> {
 
     public record Params(@JsonProperty(required = true) String cell) {
         public Params {
-            Check.text(cell, "cell");
+            Check.of("cell").text(cell);
         }
     }
 

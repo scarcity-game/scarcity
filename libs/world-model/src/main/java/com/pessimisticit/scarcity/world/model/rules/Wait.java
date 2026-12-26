@@ -14,7 +14,7 @@ public final class Wait implements Action<Wait.Params> {
 
     public record Params(@JsonProperty(required = true) double duration) {
         public Params {
-            Check.positive(duration, "duration");
+            Check.of("duration").positive(duration);
         }
     }
 

@@ -25,9 +25,9 @@ public sealed interface Draw permits Draw.Categorical, Draw.Gaussian, Draw.Berno
             @JsonProperty(required = true) double u,
             @JsonProperty(required = true) int value) implements Draw {
         public Categorical {
-            weights = List.copyOf(Check.required(weights, "weights"));
-            weights.forEach(weight -> Check.finite(weight, "weights"));
-            Check.finite(u, "u");
+            weights = List.copyOf(Check.of("weights").required(weights));
+            weights.forEach(weight -> Check.of("weights").finite(weight));
+            Check.of("u").finite(u);
         }
     }
 
@@ -38,9 +38,9 @@ public sealed interface Draw permits Draw.Categorical, Draw.Gaussian, Draw.Berno
             Truncate truncate,
             @JsonProperty(required = true) double value) implements Draw {
         public Gaussian {
-            Check.finite(mean, "mean");
-            Check.nonNegative(sd, "sd");
-            Check.finite(value, "value");
+            Check.of("mean").finite(mean);
+            Check.of("sd").nonNegative(sd);
+            Check.of("value").finite(value);
         }
     }
 
@@ -50,8 +50,8 @@ public sealed interface Draw permits Draw.Categorical, Draw.Gaussian, Draw.Berno
             @JsonProperty(required = true) double u,
             @JsonProperty(required = true) boolean value) implements Draw {
         public Bernoulli {
-            Check.finite(p, "p");
-            Check.finite(u, "u");
+            Check.of("p").finite(p);
+            Check.of("u").finite(u);
         }
     }
 
@@ -61,9 +61,9 @@ public sealed interface Draw permits Draw.Categorical, Draw.Gaussian, Draw.Berno
             @JsonProperty(required = true) double max,
             @JsonProperty(required = true) double value) implements Draw {
         public Uniform {
-            Check.finite(min, "min");
-            Check.finite(max, "max");
-            Check.finite(value, "value");
+            Check.of("min").finite(min);
+            Check.of("max").finite(max);
+            Check.of("value").finite(value);
             if (max <= min) {
                 throw new IllegalArgumentException("max: must be > min (" + min + "), got " + max);
             }
@@ -75,8 +75,8 @@ public sealed interface Draw permits Draw.Categorical, Draw.Gaussian, Draw.Berno
             @JsonProperty(required = true) double min,
             @JsonProperty(required = true) double max) {
         public Truncate {
-            Check.finite(min, "min");
-            Check.finite(max, "max");
+            Check.of("min").finite(min);
+            Check.of("max").finite(max);
             if (max <= min) {
                 throw new IllegalArgumentException("max: must be > min (" + min + "), got " + max);
             }

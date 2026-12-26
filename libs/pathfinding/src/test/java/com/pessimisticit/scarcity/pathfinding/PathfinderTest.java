@@ -25,19 +25,19 @@ class PathfinderTest {
     private static final double RADIUS = 0.3;
 
     static Entity diverAt(double x, double y) {
-        return WorldJson.fromJson("""
+        return WorldJson.MODEL.fromJson("""
                 {"resourceKind":"entity","entityKind":"npc","prototype":"diver","name":"diver",
                  "position":{"x":%s,"y":%s},"radius":%s,"speed":1.0,"actions":["step"]}""".formatted(x, y, RADIUS),
                 Entity.class);
     }
 
     static Entity wall(double x0, double y0, double x1, double y1) {
-        return Materials.get("granite").wall(List.of(new Position(x0, y0), new Position(x1, y0),
+        return Materials.standard().get("granite").wall(List.of(new Position(x0, y0), new Position(x1, y0),
                 new Position(x1, y1), new Position(x0, y1)));
     }
 
     static Entity pillar(double x, double y) {
-        return WorldJson.fromJson("""
+        return WorldJson.MODEL.fromJson("""
                 {"resourceKind":"entity","entityKind":"fixed","prototype":"pillar","name":"pillar",
                  "position":{"x":%s,"y":%s},"radius":0.5,"overlap":false}""".formatted(x, y), Entity.class);
     }

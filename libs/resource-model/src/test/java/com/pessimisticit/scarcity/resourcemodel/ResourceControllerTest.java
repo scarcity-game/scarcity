@@ -224,7 +224,7 @@ class ResourceControllerTest extends AbstractDbTest {
         String e2 = create(resource(ResourceKind.ENTITY, 2), area);
         TestApp.LOG_SEQS.put(area, 31L);
         // the area is at 3 (two children added), each entity at 1
-        String checksum = VersionChecksum.hex(VersionChecksum.of(Map.of(area, 3L, e1, 1L, e2, 1L)));
+        String checksum = VersionChecksum.of(Map.of(area, 3L, e1, 1L, e2, 1L)).hex();
 
         mvc.perform(get("/resources/" + area + "/versions"))
                 .andExpect(status().isOk())

@@ -35,12 +35,12 @@ public final class Arrive implements Action<Arrive.Params> {
 
     public record Params(@JsonProperty(required = true) double duration) {
         public Params {
-            Check.positive(duration, "duration");
+            Check.of("duration").positive(duration);
         }
 
         /** The placeholder of {@code traveller}, carrying {@code items}, at {@code at}, arriving after {@code duration}; it starts when the area next advances. */
         public Entity placeholder(Entity traveller, List<Item> items, Position at) {
-            ActionSpec spec = new ActionSpec(NAME, WorldJson.toObject(this));
+            ActionSpec spec = new ActionSpec(NAME, WorldJson.MODEL.toObject(this));
             return new Placeholder("arriving " + traveller.name(), traveller, items)
                     .withPosition(at)
                     .withActions(List.of(NAME))

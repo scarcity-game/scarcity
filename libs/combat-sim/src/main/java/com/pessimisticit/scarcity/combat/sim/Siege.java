@@ -60,7 +60,7 @@ final class Siege {
         this.hero = (Creature) made.entity().withPosition(new Position(0.0, 0.0));
         List<Item> items = new ArrayList<>(made.gear().items().stream().filter(item -> !(item instanceof Potion)).toList());
         for (String potion : potions) {
-            Item flask = ItemPrototypes.get(potion).withId("item:00000000-0000-4000-8000-%012d".formatted(items.size()));
+            Item flask = ItemPrototypes.standard().get(potion).withId("item:00000000-0000-4000-8000-%012d".formatted(items.size()));
             items.add(flask.withVersion(1));
         }
         this.carried = List.copyOf(items);

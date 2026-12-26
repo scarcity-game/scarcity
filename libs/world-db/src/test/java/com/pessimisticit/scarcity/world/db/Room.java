@@ -45,7 +45,7 @@ final class Room {
                     {"resourceKind":"entity","entityKind":"npc","prototype":"orbiter","name":"orbiter",
                      "position":{"x":8.0,"y":4.0},"mass":70000.0,"speed":0.5,"radius":0.3,"actions":["step","wait","throw"],
                      "controller":{"kind":"service","principal":"orbital"}}"""), area);
-            resourceStore.create(WorldJson.fromJson(object("""
+            resourceStore.create(WorldJson.MODEL.fromJson(object("""
                     {"resourceKind":"item","prototype":"pebble","name":"pebble","measure":"count","count":500.0,
                      "mass":15000.0}"""), Item.class).withId(pebbles), orbiter);
             resourceStore.create(entity(rat, """
@@ -56,7 +56,7 @@ final class Room {
     }
 
     private static Entity entity(String id, String json) {
-        return WorldJson.fromJson(object(json), Entity.class).withId(id);
+        return WorldJson.MODEL.fromJson(object(json), Entity.class).withId(id);
     }
 
     static ObjectNode object(String json) {

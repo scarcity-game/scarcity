@@ -38,10 +38,10 @@ public sealed interface Shape {
     record BoundingBox(double minX, double minY, double maxX, double maxY) {
 
         public BoundingBox {
-            Check.finite(minX, "minX");
-            Check.finite(minY, "minY");
-            Check.finite(maxX, "maxX");
-            Check.finite(maxY, "maxY");
+            Check.of("minX").finite(minX);
+            Check.of("minY").finite(minY);
+            Check.of("maxX").finite(maxX);
+            Check.of("maxY").finite(maxY);
         }
     }
 
@@ -49,8 +49,8 @@ public sealed interface Shape {
     record Circle(Position position, double radius) implements Shape {
 
         public Circle {
-            Check.required(position, "position");
-            Check.positive(radius, "radius");
+            Check.of("position").required(position);
+            Check.of("radius").positive(radius);
         }
 
         @Override
@@ -86,11 +86,11 @@ public sealed interface Shape {
         /** Throws {@link IllegalArgumentException} naming {@code polygon} if the vertices are not a convex counter-clockwise polygon. */
         @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
         public Polygon {
-            Check.required(vertices, "polygon");
+            Check.of("polygon").required(vertices);
             if (vertices.size() < 3) {
                 throw new IllegalArgumentException("polygon: needs 3 or more vertices, got " + vertices.size());
             }
-            vertices.forEach(vertex -> Check.required(vertex, "polygon"));
+            vertices.forEach(vertex -> Check.of("polygon").required(vertex));
             vertices = List.copyOf(vertices);
             if (new HashSet<>(vertices).size() != vertices.size()) {
                 throw new IllegalArgumentException("polygon: no two vertices may be equal");

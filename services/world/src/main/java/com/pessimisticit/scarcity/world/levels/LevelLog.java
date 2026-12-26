@@ -35,7 +35,7 @@ public class LevelLog {
     /** Begins the log of {@code areaId}, made another way (an arena, #455): {@code generation}. */
     public void start(String areaId, Map<String, Object> generation) {
         areaRepository.startLog(areaLock.begin(areaId, clock.instant()), areaRepository.load(areaId),
-                WorldJson.toObject(generation));
+                WorldJson.MODEL.toObject(generation));
     }
 
     static Map<String, Object> generation(Levels.Level level) {

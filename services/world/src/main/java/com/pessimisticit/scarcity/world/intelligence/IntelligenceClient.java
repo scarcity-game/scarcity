@@ -65,7 +65,7 @@ class IntelligenceClient {
             if (reply.status() != 200) {
                 throw new Failed(principal + " answered " + reply.status() + ": " + abbreviate(reply.body()));
             }
-            return WorldJson.fromJson(reply.body(), TurnAnswer.class);
+            return WorldJson.MODEL.fromJson(reply.body(), TurnAnswer.class);
         } catch (Failed e) {
             throw e;
         } catch (RuntimeException e) {
@@ -77,7 +77,7 @@ class IntelligenceClient {
     private String serialised(TurnRequest request) {
         Span span = spans.start("world.intelligence.serialize");
         try {
-            String body = WorldJson.toJson(request);
+            String body = WorldJson.MODEL.toJson(request);
             span.tag("scarcity.turn.bytes", body.getBytes(StandardCharsets.UTF_8).length);
             span.tag("scarcity.turn.entities", request.entities().size());
             span.tag("scarcity.turn.cells", request.cells().size());

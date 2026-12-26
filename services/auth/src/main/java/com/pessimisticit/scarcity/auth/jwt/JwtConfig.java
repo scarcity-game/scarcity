@@ -30,9 +30,9 @@ public class JwtConfig {
         if (privateKeyPath == null || privateKeyPath.isBlank()) {
             LOG.warn("AUTH_JWT_PRIVATE_KEY_PATH is not set: generating an EPHEMERAL RSA-{} signing key. "
                     + "Tokens will not survive a restart and replicas will not agree. Dev/test only.",
-                    RsaKeys.EPHEMERAL_BITS);
-            return RsaKeys.generate(RsaKeys.EPHEMERAL_BITS);
+                    EphemeralKey.BITS);
+            return new EphemeralKey(EphemeralKey.BITS).generate();
         }
-        return RsaKeys.loadPkcs8Pem(Path.of(privateKeyPath.strip()));
+        return new PrivateKeyFile(Path.of(privateKeyPath.strip())).keyPair();
     }
 }

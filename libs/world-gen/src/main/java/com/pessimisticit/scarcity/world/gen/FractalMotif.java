@@ -26,7 +26,8 @@ import java.util.Map;
  * areas add up to the lattice cell's {@code (18 + 12√3)² √3 / 2}. What is kept is exact, not the
  * SVG's rounded numbers: a tile is a corner (a {@link Cyclotomic}) and the direction of its first
  * edge, and the others follow from turning by 360° / n; {@link #ORBITS} holds one tile of each
- * orbit under the group, and {@link #cell} makes the rest of the period by the group.
+ * orbit under the group, and {@link #cell} makes the rest of the period by the group. A motif is its lattice's
+ * first translation and the tiles of one period.
  */
 final class FractalMotif {
 
@@ -51,44 +52,51 @@ final class FractalMotif {
             12 0 7 8 5 7; 12 1 7 6 2 7; 12 2 9 6 2 9;
             """;
 
-    private static final Cyclotomic LATTICE = new Cyclotomic(18, 24, 0, -12);
-    private static final Cyclotomic LATTICE_TURNED = LATTICE.turn(2);
     private static final double ROOT3 = Math.sqrt(3.0);
     /** A tile's centre may sit this far from a lattice cell's edge and be counted in it: a rounding allowance, the true distances are algebraic. */
     private static final double ROUNDING = 1e-9;
 
-    private static final List<List<Cyclotomic>> CELL = cell();
+    /** The motif of the fractalizing truncated trihexagonal tiling. */
+    static final FractalMotif TRIHEXAGONAL = new FractalMotif(new Cyclotomic(18, 24, 0, -12), ORBITS);
 
-    private FractalMotif() {
+    private final Cyclotomic along;
+    private final Cyclotomic turned;
+    private final List<List<Cyclotomic>> tiles;
+
+    /** The motif of the lattice of {@code along} and it turned by 60 degrees, made of {@code orbits} as {@link #ORBITS}. */
+    private FractalMotif(Cyclotomic along, String orbits) {
+        this.along = along;
+        this.turned = along.turn(2);
+        this.tiles = cell(orbits);
     }
 
     /** The tiles of one period, counter-clockwise, each with its centre in the lattice cell from (0, 0) along both translations. */
-    static List<List<Cyclotomic>> tiles() {
-        return CELL;
+    List<List<Cyclotomic>> tiles() {
+        return tiles;
     }
 
     /** The lattice translation {@code coefficientA L + coefficientB L'}: {@code L} is {@link #PERIOD} along x, {@code L'} the same turned 60 degrees. */
-    static Cyclotomic lattice(int coefficientA, int coefficientB) {
-        return LATTICE.times(coefficientA).plus(LATTICE_TURNED.times(coefficientB));
+    Cyclotomic lattice(int coefficientA, int coefficientB) {
+        return along.times(coefficientA).plus(turned.times(coefficientB));
     }
 
     /** Mean tile area, in squared edges: the period's area over the number of tiles. */
-    static double meanArea() {
-        return PERIOD * PERIOD * ROOT3 / 2 / CELL.size();
+    double meanArea() {
+        return PERIOD * PERIOD * ROOT3 / 2 / tiles.size();
     }
 
-    private static List<List<Cyclotomic>> cell() {
-        Map<List<Cyclotomic>, List<Cyclotomic>> tiles = new LinkedHashMap<>();
-        for (String row : ORBITS.strip().split(";")) {
+    private List<List<Cyclotomic>> cell(String orbits) {
+        Map<List<Cyclotomic>, List<Cyclotomic>> byCorners = new LinkedHashMap<>();
+        for (String row : orbits.strip().split(";")) {
             List<Cyclotomic> tile = tile(Arrays.stream(row.trim().split(" ")).mapToInt(Integer::parseInt).toArray());
             for (int mirrored = 0; mirrored < 2; mirrored++) {
                 for (int turns = 0; turns < 6; turns++) {
                     List<Cyclotomic> image = inCell(image(tile, mirrored == 1, 2 * turns));
-                    tiles.putIfAbsent(canonical(image), image);
+                    byCorners.putIfAbsent(canonical(image), image);
                 }
             }
         }
-        return List.copyOf(tiles.values());
+        return List.copyOf(byCorners.values());
     }
 
     private static List<Cyclotomic> tile(int[] orbit) {
@@ -115,7 +123,7 @@ final class FractalMotif {
     }
 
     /** The tile moved by whole translations until its centre is in the lattice cell {@code [0, 1) x [0, 1)} of the two translations. */
-    private static List<Cyclotomic> inCell(List<Cyclotomic> tile) {
+    private List<Cyclotomic> inCell(List<Cyclotomic> tile) {
         double centreX = tile.stream().mapToDouble(Cyclotomic::x).average().orElseThrow();
         double centreY = tile.stream().mapToDouble(Cyclotomic::y).average().orElseThrow();
         double alongSecond = centreY / (PERIOD * ROOT3 / 2);

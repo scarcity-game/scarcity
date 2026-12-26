@@ -21,12 +21,12 @@ public final class Chance {
 
     /** A value uniform in [{@code min}, {@code max}). */
     public double uniform(double min, double max) {
-        return Draws.uniform(rng, min, max).value();
+        return new Draws(rng).uniform(min, max).value();
     }
 
     /** A gaussian of {@code mean} and {@code sd}, truncated to [{@code min}, {@code max}) by rejection. */
     public double truncatedGaussian(double mean, double sd, double min, double max) {
-        return Draws.truncatedGaussian(rng, mean, sd, min, max).value();
+        return new Draws(rng).truncatedGaussian(mean, sd, min, max).value();
     }
 
     /** One of {@code optionCount} options: a uniform draw over [0, optionCount), floored. */
@@ -39,11 +39,11 @@ public final class Chance {
 
     /** One of {@code weights.size()} options, each as likely as its weight: a categorical draw. */
     public int categorical(List<Double> weights) {
-        return Draws.categorical(rng, weights).value();
+        return new Draws(rng).categorical(weights).value();
     }
 
     public boolean bernoulli(double probability) {
-        return Draws.bernoulli(rng, probability).value();
+        return new Draws(rng).bernoulli(probability).value();
     }
 
     /**
@@ -53,7 +53,7 @@ public final class Chance {
      * ({@code MaterialPatterns}, libs/world-model).
      */
     public Material wallMaterial() {
-        List<Material> all = Materials.all().stream().filter(Material::drawable).toList();
+        List<Material> all = Materials.standard().all().stream().filter(Material::drawable).toList();
         return all.get(categorical(all.stream().map(Material::weight).toList()));
     }
 

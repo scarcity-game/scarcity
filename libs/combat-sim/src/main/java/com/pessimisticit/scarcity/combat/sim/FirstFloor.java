@@ -78,7 +78,7 @@ record FirstFloor(SpawnTable spawnTable, Roster roster, int mobs, int runs, long
                 |---|---|---|---|---|
                 """).append(row("none", List.of()));
         for (String potion : POTIONS) {
-            text.append(row(ItemPrototypes.get(potion).name(), List.of(potion)));
+            text.append(row(ItemPrototypes.standard().get(potion).name(), List.of(potion)));
         }
         return text.toString();
     }

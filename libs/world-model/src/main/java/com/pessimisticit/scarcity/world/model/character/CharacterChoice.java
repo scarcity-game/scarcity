@@ -21,9 +21,9 @@ public record CharacterChoice(@JsonProperty(required = true) String race,
     private static final Pattern NAME = Pattern.compile(WORD + "(?: " + WORD + ")*");
 
     public CharacterChoice {
-        Check.text(race, "race");
-        Check.text(characterClass, "characterClass");
-        Check.text(background, "background");
+        Check.of("race").text(race);
+        Check.of("characterClass").text(characterClass);
+        Check.of("background").text(background);
         if (name != null) {
             checkName(name);
         }

@@ -157,7 +157,7 @@ class LayoutCellsTest {
     @MethodSource("tilingsAndSeeds")
     void wallsFromCellsAreTheSameRockAsThePolygonWalls(Tiling tiling, long seed) {
         Layout layout = tiling.make().apply(seed);
-        var material = Materials.all().getFirst();
+        var material = Materials.standard().all().getFirst();
         List<Entity> fromCells = layout.cellWalls(material);
         List<Entity> polygons = layout.walls(material);
         assertThat(fromCells).hasSameSizeAs(polygons);

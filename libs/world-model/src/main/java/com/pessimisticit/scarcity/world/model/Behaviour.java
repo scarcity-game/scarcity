@@ -43,7 +43,7 @@ public sealed interface Behaviour permits Behaviour.Repeat, Behaviour.Random {
     /** The same action every time; no draw. */
     record Repeat(@JsonProperty(required = true) ActionSpec actionSpec) implements Behaviour {
         public Repeat {
-            Check.required(actionSpec, "action");
+            Check.of("action").required(actionSpec);
         }
 
         @Override
@@ -60,14 +60,14 @@ public sealed interface Behaviour permits Behaviour.Repeat, Behaviour.Random {
     /** One of {@code choices}, with probability weight / sum of weights. */
     record Random(@JsonProperty(required = true) List<Choice> choices) implements Behaviour {
         public Random {
-            choices = List.copyOf(Check.required(choices, "choices"));
+            choices = List.copyOf(Check.of("choices").required(choices));
         }
 
         @Override
         public ActionSpec next(RandomGenerator rng) {
             int index;
             try {
-                index = Draws.categorical(rng, choices.stream().map(Choice::weight).toList()).value();
+                index = new Draws(rng).categorical(choices.stream().map(Choice::weight).toList()).value();
             } catch (IllegalArgumentException e) {
                 throw new InvalidAction("random behaviour: " + e.getMessage(), e);
             }
@@ -85,7 +85,7 @@ public sealed interface Behaviour permits Behaviour.Repeat, Behaviour.Random {
             @JsonProperty(required = true) double weight,
             @JsonProperty(required = true) ActionSpec actionSpec) {
         public Choice {
-            Check.required(actionSpec, "action");
+            Check.of("action").required(actionSpec);
         }
     }
 }

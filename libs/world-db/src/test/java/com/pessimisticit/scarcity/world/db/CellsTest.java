@@ -33,7 +33,7 @@ class CellsTest extends DbTest {
         this.wallCell = mesh.cells().stream().filter(cell -> cell.kind() == Cell.Kind.WALL).findFirst().orElseThrow();
         tx.executeWithoutResult(_ -> {
             mesh.cells().forEach(cell -> resourceStore.create(cell, room.area));
-            Entity entity = Materials.get("granite").wall(wallCell).withId(wall);
+            Entity entity = Materials.standard().get("granite").wall(wallCell).withId(wall);
             resourceStore.create(entity, room.area);
         });
     }

@@ -143,7 +143,7 @@ public abstract class LogEntry {
         changes().forEach(change -> changesNode.add(change.toJson()));
         if (!actedUpon().isEmpty()) {
             ArrayNode actedNode = node.putArray("actedUpon");
-            actedUpon().forEach(acted -> actedNode.add(WorldJson.toObject(acted)));
+            actedUpon().forEach(acted -> actedNode.add(WorldJson.MODEL.toObject(acted)));
         }
         return node;
     }
@@ -170,7 +170,7 @@ public abstract class LogEntry {
 
     static void putRecord(ObjectNode node, String key, Object value) {
         if (value != null) {
-            node.set(key, WorldJson.toObject(value));
+            node.set(key, WorldJson.MODEL.toObject(value));
         }
     }
 

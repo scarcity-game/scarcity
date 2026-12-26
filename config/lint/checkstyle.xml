@@ -44,7 +44,7 @@
     </module>
 
     <module name="AnonInnerLength">
-      <property name="max" value="15"/>
+      <property name="max" value="5"/>
     </module>
 
     <!-- hygiene -->

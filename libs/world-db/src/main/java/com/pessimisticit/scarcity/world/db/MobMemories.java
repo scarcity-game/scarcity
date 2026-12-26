@@ -30,7 +30,7 @@ public final class MobMemories {
                 SELECT m.entity, m.memory::text FROM mob_memory m JOIN resources r ON r.id = m.entity
                  WHERE r.area_id = ?
                 """, rs -> {
-            byMob.put(rs.getString(1), WorldJson.fromJson(rs.getString(2), Memory.class));
+            byMob.put(rs.getString(1), WorldJson.MODEL.fromJson(rs.getString(2), Memory.class));
         }, areaId);
         return new AreaMemories(byMob, this::seenBy);
     }
@@ -45,7 +45,7 @@ public final class MobMemories {
      */
     public void save(AreaMemories areaMemories) {
         List<Object[]> rows = areaMemories.changed().entrySet().stream()
-                .map(entry -> new Object[] {WorldJson.toJson(entry.getValue()), entry.getKey()}).toList();
+                .map(entry -> new Object[] {WorldJson.MODEL.toJson(entry.getValue()), entry.getKey()}).toList();
         if (!rows.isEmpty()) {
             jdbc.batchUpdate("""
                     INSERT INTO mob_memory (entity, memory) SELECT id, ?::jsonb FROM resources WHERE id = ?

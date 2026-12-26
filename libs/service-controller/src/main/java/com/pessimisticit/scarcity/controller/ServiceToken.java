@@ -81,7 +81,7 @@ public class ServiceToken {
                     if (status != 200) {
                         throw new Refused(status);
                     }
-                    return WorldJson.fromJson(text, JsonNode.class);
+                    return WorldJson.MODEL.fromJson(text, JsonNode.class);
                 });
         Duration lifetime = Duration.ofSeconds(body.path("expiresIn").asLong());
         token = body.path("token").asText();

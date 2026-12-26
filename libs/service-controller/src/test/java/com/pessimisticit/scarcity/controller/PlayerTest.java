@@ -85,19 +85,19 @@ class PlayerTest {
 
     /** Puts {@code entity} in the stub's area as {@code id} (its JSON without the keys the stub adds). */
     private void put(String id, Entity entity) {
-        String json = WorldJson.toJson(entity).replace("{\"resourceKind\":\"entity\",", "{");
+        String json = WorldJson.MODEL.toJson(entity).replace("{\"resourceKind\":\"entity\",", "{");
         stubWorld.entity(id, 1, json);
         inArea.add(id);
         stubWorld.children(StubWorld.AREA, inArea);
     }
 
     private void mouse(String id, double x, double y) {
-        put(id, Prototypes.get("mouse").withPosition(new Position(x, y)).withActions(List.of("step", "wait"))
+        put(id, Prototypes.standard().get("mouse").withPosition(new Position(x, y)).withActions(List.of("step", "wait"))
                 .withController(new Controller.Service("tester")));
     }
 
     private void wall(String id, double x0, double y0, double x1, double y1) {
-        put(id, Materials.get("granite").wall(List.of(new Position(x0, y0), new Position(x1, y0),
+        put(id, Materials.standard().get("granite").wall(List.of(new Position(x0, y0), new Position(x1, y0),
                 new Position(x1, y1), new Position(x0, y1))));
     }
 
@@ -204,7 +204,7 @@ class PlayerTest {
     /** A is at version 7 in world, and can wait. */
     private void aheadAtSeven() {
         mouse(A, 5.0, 4.0);
-        stubWorld.entity(A, 7, WorldJson.toJson(Prototypes.get("mouse").withPosition(new Position(5.0, 4.0))
+        stubWorld.entity(A, 7, WorldJson.MODEL.toJson(Prototypes.standard().get("mouse").withPosition(new Position(5.0, 4.0))
                 .withActions(List.of("wait")).withController(
                         new Controller.Service("tester")))
                 .replace("{\"resourceKind\":\"entity\",", "{"));

@@ -39,8 +39,8 @@ class ChoicesTest {
 
     /** The creature as microbe gets it: read from world's JSON. */
     private static Entity creature(String prototype, String id, double x, double y) {
-        Entity made = Prototypes.get(prototype).withPosition(new Position(x, y)).withId(id).withVersion(1);
-        return WorldJson.fromJson(WorldJson.toJson(made), Entity.class);
+        Entity made = Prototypes.standard().get(prototype).withPosition(new Position(x, y)).withId(id).withVersion(1);
+        return WorldJson.MODEL.fromJson(WorldJson.MODEL.toJson(made), Entity.class);
     }
 
     private static Entity hero(double x, double y) {
@@ -49,7 +49,7 @@ class ChoicesTest {
     }
 
     private static Entity wall(String id, double x0, double y0, double x1, double y1) {
-        return Materials.get("granite").wall(List.of(new Position(x0, y0), new Position(x1, y0),
+        return Materials.standard().get("granite").wall(List.of(new Position(x0, y0), new Position(x1, y0),
                 new Position(x1, y1), new Position(x0, y1))).withId(id);
     }
 
@@ -69,7 +69,7 @@ class ChoicesTest {
     }
 
     private static Position to(Plan plan) {
-        return WorldJson.fromJson(plan.actionSpec().params(), Step.Params.class).to();
+        return WorldJson.MODEL.fromJson(plan.actionSpec().params(), Step.Params.class).to();
     }
 
     /** How far {@code prototype}, starting at the origin, is from a hero 5 m away after 40 steps. */
@@ -186,7 +186,8 @@ class ChoicesTest {
         int iterations = 2000;
         for (int i = 0; i < iterations; i++) {
             // Anywhere the mouse (radius 0.2) fits, against the walls included.
-            Entity mouse = WorldJson.fromJson(Fixtures.mouse(where.nextDouble(0.2, 9.8), where.nextDouble(0.2, 7.8)),
+            Entity mouse = WorldJson.MODEL.fromJson(Fixtures.mouse(where.nextDouble(0.2, 9.8),
+                    where.nextDouble(0.2, 7.8)),
                     Entity.class).withId(SELF);
             Situation situation = situation(mouse, walls);
             Plan plan = choice.plan(situation);

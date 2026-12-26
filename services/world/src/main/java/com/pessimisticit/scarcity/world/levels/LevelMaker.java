@@ -10,21 +10,19 @@ import org.springframework.stereotype.Component;
 public class LevelMaker {
 
     private final RandomGenerator rng;
-    private final LevelProperties levelProperties;
+    private final Levels levels;
     private final LevelLog levelLog;
-    private final SpawnTable spawnTable;
 
     LevelMaker(RandomGenerator rng, LevelProperties levelProperties, LevelLog levelLog,
             SpawnTable spawnTable) {
-        this.spawnTable = spawnTable;
         this.rng = rng;
-        this.levelProperties = levelProperties;
+        this.levels = new Levels(levelProperties.ranges(), spawnTable);
         this.levelLog = levelLog;
     }
 
     /** The level at {@code depth}. */
     public Levels.Level make(int depth) {
-        return Levels.make(depth, rng, levelProperties.ranges(), spawnTable);
+        return levels.make(depth, rng);
     }
 
     /** Begins the log of {@code areaId}, a made {@code level}, with how it was made. */

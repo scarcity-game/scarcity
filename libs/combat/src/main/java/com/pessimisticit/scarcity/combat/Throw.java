@@ -42,14 +42,14 @@ public final class Throw implements Action<Throw.Params> {
             @JsonProperty(required = true) String item,
             @JsonProperty(required = true) String target) {
         public Params {
-            Check.text(item, "item");
-            Check.text(target, "target");
+            Check.of("item").text(item);
+            Check.of("target").text(target);
         }
     }
 
     /** The spec of a throw of {@code item} at {@code target}, which needs no collaborators: what a controller sends. */
     public static ActionSpec specFor(String item, String target) {
-        return new ActionSpec(NAME, WorldJson.toObject(new Params(item, target)));
+        return new ActionSpec(NAME, WorldJson.MODEL.toObject(new Params(item, target)));
     }
 
     @Override

@@ -17,9 +17,9 @@ public record Protection(
     public static final Protection NONE = new Protection(0.0, 0.0, 0.0);
 
     public Protection {
-        Check.nonNegative(slashing, "slashing");
-        Check.nonNegative(piercing, "piercing");
-        Check.nonNegative(bludgeoning, "bludgeoning");
+        Check.of("slashing").nonNegative(slashing);
+        Check.of("piercing").nonNegative(piercing);
+        Check.of("bludgeoning").nonNegative(bludgeoning);
     }
 
     /** The armour against {@code type}. */
@@ -39,7 +39,7 @@ public record Protection(
 
     /** Each type's armour times {@code factor}, at least 0. */
     public Protection times(double factor) {
-        Check.nonNegative(factor, "factor");
+        Check.of("factor").nonNegative(factor);
         return new Protection(slashing * factor, piercing * factor, bludgeoning * factor);
     }
 
@@ -52,6 +52,6 @@ public record Protection(
     }
 
     private static double varied(RandomGenerator rng, double value) {
-        return value > 0.0 ? Draws.vary(rng, value, Draws.VARIATION).value() : 0.0;
+        return value > 0.0 ? new Draws(rng).vary(value, Draws.VARIATION).value() : 0.0;
     }
 }

@@ -205,14 +205,33 @@ final class Area {
         ObjectNode frame = json.createObjectNode();
         frame.put("type", "checksum");
         frame.put("area", id);
-        frame.put("checksum", VersionChecksum.hex(VersionChecksum.of(versions)));
+        frame.put("checksum", VersionChecksum.of(versions).hex());
         if (logSeq != null) {
             frame.put("logSeq", logSeq.longValue());
         }
         return new TextMessage(frame.toString());
     }
 
+    /**
+     * The {@code turn} frame (docs/websocket.md) {@code client} gets for the area's {@code activeEntity}: one if its
+     * controller is the socket's principal, none otherwise. Pending entities get none. A user socket plays
+     * {@code {"kind":"user","sub"}}; a service socket ({@code kind=service} JWT) plays
+     * {@code {"kind":"service","principal"}}.
+     */
     List<TextMessage> turnFrames(ObjectMapper json, Client client) {
-        return TurnFrames.of(json, id, activeEntity, versions, client);
+        if (activeEntity == null || !client.plays(activeEntity.path("controller"))) {
+            return List.of();
+        }
+        String entity = activeEntity.path("entity").asText();
+        ObjectNode frame = json.createObjectNode();
+        frame.put("type", "turn");
+        frame.put("area", id);
+        frame.put("entity", entity);
+        Long version = versions.get(entity);
+        if (version != null) {
+            frame.put("version", version.longValue());
+        }
+        frame.set("since", activeEntity.path("since"));
+        return List.of(new TextMessage(frame.toString()));
     }
 }

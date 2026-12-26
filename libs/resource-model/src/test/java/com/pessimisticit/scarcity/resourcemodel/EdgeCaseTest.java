@@ -6,7 +6,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.pessimisticit.scarcity.world.model.Ids;
 import com.pessimisticit.scarcity.world.model.ResourceKind;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
@@ -118,7 +117,7 @@ class EdgeCaseTest extends AbstractDbTest {
         String areaId = create(resource(ResourceKind.AREA, 1), gameId);
         assertThat(store.get(gameId).get().version()).isEqualTo(v0 + 1);
         assertThat(store.get(gameId).get().children()).containsExactly(areaId);
-        tx.executeWithoutResult(_ -> store.update(resource(Ids.kindOf(areaId), 2).withId(areaId)));
+        tx.executeWithoutResult(_ -> store.update(resource(ResourceKind.ofId(areaId), 2).withId(areaId)));
         assertThat(store.get(gameId).get().version()).isEqualTo(v0 + 1);
         assertThat(store.get(areaId).get().version()).isEqualTo(2);
         tx.executeWithoutResult(_ -> store.delete(areaId));

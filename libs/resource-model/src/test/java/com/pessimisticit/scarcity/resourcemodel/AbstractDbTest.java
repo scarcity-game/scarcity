@@ -130,12 +130,12 @@ abstract class AbstractDbTest {
     static final class RawListener implements AutoCloseable {
         final Connection c;
 
-        /** LISTENs on each area's channel ({@link Channels#area}), or on {@code channels} as given. */
+        /** LISTENs on each area's channel ({@link Channel#ofArea}), or on {@code channels} as given. */
         RawListener(String... areasOrChannels) throws SQLException {
             c = DriverManager.getConnection(POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword());
             try (Statement s = c.createStatement()) {
                 for (String a : areasOrChannels) {
-                    s.execute("LISTEN " + (a.startsWith("area:") ? Channels.area(a) : a));
+                    s.execute("LISTEN " + (a.startsWith("area:") ? Channel.ofArea(a).name() : a));
                 }
             }
         }

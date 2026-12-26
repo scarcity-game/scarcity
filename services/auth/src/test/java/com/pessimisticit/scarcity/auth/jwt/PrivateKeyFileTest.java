@@ -3,7 +3,6 @@ package com.pessimisticit.scarcity.auth.jwt;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.pessimisticit.scarcity.auth.jwt.RsaKeys.InvalidKeyFileException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.KeyPair;
@@ -12,7 +11,7 @@ import java.security.interfaces.RSAPublicKey;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-class RsaKeysTest {
+class PrivateKeyFileTest {
 
     @TempDir
     Path dir;
@@ -23,7 +22,7 @@ class RsaKeysTest {
         Path file = dir.resolve("private.pem");
         Files.writeString(file, TestKeys.pkcs8Pem(original));
 
-        KeyPair loaded = RsaKeys.loadPkcs8Pem(file);
+        KeyPair loaded = new PrivateKeyFile(file).keyPair();
 
         assertThat(loaded.getPrivate()).isInstanceOf(RSAPrivateCrtKey.class);
         assertThat(loaded.getPrivate().getEncoded()).isEqualTo(original.getPrivate().getEncoded());
@@ -35,12 +34,12 @@ class RsaKeysTest {
     @Test
     void toleratesCrlfAndSurroundingText() throws Exception {
         String pem = "comment line\r\n" + TestKeys.pkcs8Pem(TestKeys.rsa3072()).replace("\n", "\r\n");
-        assertThat(RsaKeys.fromPkcs8Pem(pem).getPublic()).isEqualTo(TestKeys.rsa3072().getPublic());
+        assertThat(new Pkcs8Pem(pem).keyPair().getPublic()).isEqualTo(TestKeys.rsa3072().getPublic());
     }
 
     @Test
     void missingFileFails() {
-        assertThatThrownBy(() -> RsaKeys.loadPkcs8Pem(dir.resolve("nope.pem")))
+        assertThatThrownBy(() -> new PrivateKeyFile(dir.resolve("nope.pem")).keyPair())
                 .isInstanceOf(InvalidKeyFileException.class)
                 .hasMessageContaining("Cannot read");
     }
@@ -49,7 +48,7 @@ class RsaKeysTest {
     void garbageFails() throws Exception {
         Path file = dir.resolve("garbage.pem");
         Files.writeString(file, "not a key");
-        assertThatThrownBy(() -> RsaKeys.loadPkcs8Pem(file))
+        assertThatThrownBy(() -> new PrivateKeyFile(file).keyPair())
                 .isInstanceOf(InvalidKeyFileException.class)
                 .hasMessageContaining("PKCS#8");
     }
@@ -57,13 +56,13 @@ class RsaKeysTest {
     @Test
     void corruptBodyFails() {
         String pem = "-----BEGIN PRIVATE KEY-----\nAAAAAAAA\n-----END PRIVATE KEY-----\n";
-        assertThatThrownBy(() -> RsaKeys.fromPkcs8Pem(pem)).isInstanceOf(InvalidKeyFileException.class);
+        assertThatThrownBy(() -> new Pkcs8Pem(pem).keyPair()).isInstanceOf(InvalidKeyFileException.class);
     }
 
     @Test
     void pkcs1HeaderIsRejectedWithHint() {
         String pem = "-----BEGIN RSA PRIVATE KEY-----\nAAAA\n-----END RSA PRIVATE KEY-----\n";
-        assertThatThrownBy(() -> RsaKeys.fromPkcs8Pem(pem))
+        assertThatThrownBy(() -> new Pkcs8Pem(pem).keyPair())
                 .isInstanceOf(InvalidKeyFileException.class)
                 .hasMessageContaining("openssl pkcs8");
     }
@@ -71,13 +70,13 @@ class RsaKeysTest {
     @Test
     void publicKeyPemIsRejected() {
         String pem = "-----BEGIN PUBLIC KEY-----\nAAAA\n-----END PUBLIC KEY-----\n";
-        assertThatThrownBy(() -> RsaKeys.fromPkcs8Pem(pem)).isInstanceOf(InvalidKeyFileException.class);
+        assertThatThrownBy(() -> new Pkcs8Pem(pem).keyPair()).isInstanceOf(InvalidKeyFileException.class);
     }
 
     @Test
     void tooSmallKeyIsRejected() {
-        String pem = TestKeys.pkcs8Pem(RsaKeys.generate(1024));
-        assertThatThrownBy(() -> RsaKeys.fromPkcs8Pem(pem))
+        String pem = TestKeys.pkcs8Pem(new EphemeralKey(1024).generate());
+        assertThatThrownBy(() -> new Pkcs8Pem(pem).keyPair())
                 .isInstanceOf(InvalidKeyFileException.class)
                 .hasMessageContaining("1024 bits");
     }

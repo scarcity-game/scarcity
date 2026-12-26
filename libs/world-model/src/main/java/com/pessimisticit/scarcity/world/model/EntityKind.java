@@ -24,7 +24,8 @@ public enum EntityKind {
         return switch (this) {
             case FIXED -> Fixed.class;
             case MOB -> prototype == null ? Mob.class
-                    : Mobs.prototype(prototype).<Class<? extends Entity>>map(Species::getClass).orElse(Mob.class);
+                    : Mobs.standard().prototype(prototype).<Class<? extends Entity>>map(Species::getClass)
+                    .orElse(Mob.class);
             case NPC -> Npc.class;
             case PLAYER -> Player.class;
         };

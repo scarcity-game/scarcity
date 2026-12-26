@@ -9,12 +9,9 @@ import java.util.Map;
  * TypeScript's {@code Math.imul} and {@code >>> 0} do, so both sides agree bit for bit. Order doesn't
  * matter, so a holder adds and subtracts terms as versions change.
  */
-public final class VersionChecksum {
+public record VersionChecksum(int sum) {
 
     private static final int HEX_DIGITS = 8;
-
-    private VersionChecksum() {
-    }
 
     /** One resource's term: {@code low32(id) × version} modulo 2³². */
     public static int term(String id, long version) {
@@ -26,16 +23,16 @@ public final class VersionChecksum {
     }
 
     /** The checksum of {@code versions} (id to version). */
-    public static int of(Map<String, Long> versions) {
+    public static VersionChecksum of(Map<String, Long> versions) {
         int sum = 0;
         for (Map.Entry<String, Long> e : versions.entrySet()) {
             sum += term(e.getKey(), e.getValue());
         }
-        return sum;
+        return new VersionChecksum(sum);
     }
 
     /** As it is sent: 8 lowercase hex digits, unsigned. */
-    public static String hex(int checksum) {
-        return String.format("%08x", checksum);
+    public String hex() {
+        return String.format("%08x", sum);
     }
 }

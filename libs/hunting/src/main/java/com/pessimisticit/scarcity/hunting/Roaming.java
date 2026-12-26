@@ -101,8 +101,8 @@ public class Roaming {
     private Plan draw(Situation turn, double limit) {
         Entity self = turn.entity();
         for (int i = 1; i <= TRIES; i++) {
-            double heading = Draws.uniform(rng, 0.0, TURN).value();
-            double distance = Draws.uniform(rng, limit / 2, limit).value();
+            double heading = new Draws(rng).uniform(0.0, TURN).value();
+            double distance = new Draws(rng).uniform(limit / 2, limit).value();
             Optional<Plan> step = step(turn, Paths.Purpose.ROAM, self.position().toward(heading, distance), limit);
             if (step.isPresent()) {
                 return step.get();

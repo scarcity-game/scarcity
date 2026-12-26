@@ -56,7 +56,7 @@ class ChooserTest {
             Pick pick = chooser.pick(ALL).orElseThrow();
             assertThat(pick.names()).containsExactly("step", "wait", "throw");
             assertThat(pick.choice().name()).as("one categorical draw by weight per pick")
-                    .isEqualTo(pick.names().get(Draws.categorical(same, List.of(2.0, 1.0, 1.0)).value()));
+                    .isEqualTo(pick.names().get(new Draws(same).categorical(List.of(2.0, 1.0, 1.0)).value()));
             counts.merge(pick.choice().name(), 1, Integer::sum);
         }
         // sd of a share near 0.5 over 10,000 draws is 0.005; 0.02 is four of them.

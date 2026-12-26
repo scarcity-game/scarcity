@@ -26,8 +26,8 @@ public final class Settle implements Effect<Settle.Params> {
     /** {@code item} is a typed item without an id. */
     public record Params(@JsonProperty(required = true) Position at, @JsonProperty(required = true) Item item) {
         public Params {
-            Check.required(at, "at");
-            Check.required(item, "item");
+            Check.of("at").required(at);
+            Check.of("item").required(item);
         }
     }
 

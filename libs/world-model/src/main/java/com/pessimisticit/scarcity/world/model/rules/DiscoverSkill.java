@@ -17,8 +17,8 @@ public final class DiscoverSkill implements Effect<DiscoverSkill.Params> {
 
     public record Params(@JsonProperty(required = true) String entity, @JsonProperty(required = true) String skill) {
         public Params {
-            Check.text(entity, "entity");
-            Check.text(skill, "skill");
+            Check.of("entity").text(entity);
+            Check.of("skill").text(skill);
         }
     }
 

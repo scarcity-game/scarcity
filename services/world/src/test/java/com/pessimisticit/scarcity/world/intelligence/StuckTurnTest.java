@@ -230,7 +230,7 @@ class StuckTurnTest extends WorldTest {
     /** The hero waits 5 s; the orbiter and a goblin at {@code position}, both of them orbital's, are up next. */
     private void theHeroWaitsBeside(Position position) throws Exception {
         insertHero();
-        tx.executeWithoutResult(_ -> store.create(Prototypes.get("goblin").withPosition(position)
+        tx.executeWithoutResult(_ -> store.create(Prototypes.standard().get("goblin").withPosition(position)
                 .withController(entity(WorldIds.ORBITER).controller()).withId(GOBLIN), WorldIds.AREA));
         assertThat(postIntent(waitIntent(HERO, 5.0), TestSupport.userToken(SUB)).statusCode()).isEqualTo(200);
     }

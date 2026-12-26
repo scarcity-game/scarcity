@@ -40,7 +40,7 @@ class CellEffectsTest {
         Map<String, Entity> walls = new HashMap<>();
         for (Cell c : strip) {
             if (c.kind() == Cell.Kind.WALL) {
-                walls.put(ResourceKind.ENTITY.newId(rng), Materials.get("basalt").wall(c));
+                walls.put(ResourceKind.ENTITY.newId(rng), Materials.standard().get("basalt").wall(c));
             }
         }
         walls.forEach((id, wall) -> fake.entities.put(id, wall.withId(id)));

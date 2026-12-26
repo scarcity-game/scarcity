@@ -41,7 +41,7 @@ class BashTest {
 
     /** A basher of radius 0.3 at the origin, strength 4, that lists only {@code strike} and {@code wait}. */
     private static Creature basher() {
-        return (Creature) Prototypes.get("mouse").withName("goblin").withRadius(0.3)
+        return (Creature) Prototypes.standard().get("mouse").withName("goblin").withRadius(0.3)
                 .withPosition(new Position(0.0, 0.0)).withAttributes(new Attributes(2.0, 4.0, 1.0, 1.0))
                 .withSkills(Map.of()).withActions(List.of("strike", "wait")).withController(BRAWLER).withId(BASHER)
                 .withVersion(1);
@@ -53,7 +53,8 @@ class BashTest {
     }
 
     private static Entity target(double x) {
-        return ((Creature) Prototypes.get("mouse").withName("dog").withRadius(0.2).withPosition(new Position(x, 0.0))
+        return ((Creature) Prototypes.standard().get("mouse").withName("dog").withRadius(0.2)
+                .withPosition(new Position(x, 0.0))
                 .withAttributes(new Attributes(1.5, 1.0, 1.0, 1.0)).withSkills(Map.of()).withHp(50.0).withId(TARGET)
                 .withVersion(1)).withBloodColor(null);
     }
@@ -64,7 +65,7 @@ class BashTest {
     }
 
     private static Item buckler() {
-        return ItemPrototypes.get("buckler").withEquipped(true).<Item>withId(SHIELD).withVersion(1);
+        return ItemPrototypes.standard().get("buckler").withEquipped(true).<Item>withId(SHIELD).withVersion(1);
     }
 
     private static AdvanceResult bash(Entity basher, Entity target, List<Item> carried, ScriptedRandom rng) {
@@ -103,7 +104,8 @@ class BashTest {
 
     @Test
     void aWallBetweenThemStopsABash() {
-        Entity wall = Materials.get("granite").wall(List.of(new Position(0.32, -1.0), new Position(0.38, -1.0),
+        Entity wall = Materials.standard().get("granite").wall(List.of(new Position(0.32, -1.0),
+                new Position(0.38, -1.0),
                 new Position(0.38, 1.0), new Position(0.32, 1.0)))
                 .withId("entity:00000000-0000-4000-8000-000000000005").withVersion(1);
         Area area = new Area("arena", 0.0, 0, new Turn(BASHER, BRAWLER, 0.0), List.of()).withId(AREA).withVersion(1);
@@ -130,7 +132,7 @@ class BashTest {
         EffectEntry damage = result.log().stream().filter(EffectEntry.class::isInstance).map(EffectEntry.class::cast)
                 .filter(entry -> entry.loggedEffect().type().equals("damage")).findFirst().orElseThrow();
         assertThat(damage.loggedEffect().params().get("damageTypes"))
-                .isEqualTo(WorldJson.toTree(DamageTypes.BLUDGEONING));
+                .isEqualTo(WorldJson.MODEL.toTree(DamageTypes.BLUDGEONING));
         ActionStartEntry start = result.log().stream().filter(ActionStartEntry.class::isInstance)
                 .map(ActionStartEntry.class::cast)
                 .filter(entry -> entry.actionInProgress().type().equals(Bash.NAME)).findFirst().orElseThrow();

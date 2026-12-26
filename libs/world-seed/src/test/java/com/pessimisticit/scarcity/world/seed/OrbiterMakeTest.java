@@ -29,8 +29,8 @@ class OrbiterMakeTest {
         assertThat(made.area().pending()).extracting(turn -> turn.entity())
                 .containsExactlyElementsOf(made.mice().stream().map(Entity::id).toList());
         assertThat(made.pillar().position()).isEqualTo(TestArea.PILLAR);
-        assertThat(made.orbiter().position()).isEqualTo(TestArea.orbiter().position());
-        assertThat(made.walls()).hasSize(TestArea.walls().size());
+        assertThat(made.orbiter().position()).isEqualTo(TestArea.standard().orbiter().position());
+        assertThat(made.walls()).hasSize(TestArea.standard().walls().size());
     }
 
     @Test

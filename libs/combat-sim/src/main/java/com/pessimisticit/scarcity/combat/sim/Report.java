@@ -52,7 +52,7 @@ record Report(Roster roster, Map<Matchup, Tally> tallies, int fights, long seed)
             }
             row = cell(out, row, matchup.row(), "| " + matchup.row() + " (" + matchup.loadout() + ") |");
             Tally tally = entry.getValue();
-            boolean on = Probit.onTarget(tally.leftWins(), tally.fights(), matchup.target());
+            boolean on = Probit.ACKLAM.onTarget(tally.leftWins(), tally.fights(), matchup.target());
             out.append(' ').append(percent(tally.leftWinRate())).append(" / ").append(percent(matchup.target()))
                     .append(on ? " ✓" : " ✗").append(" |");
         }

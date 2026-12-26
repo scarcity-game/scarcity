@@ -1,10 +1,10 @@
 package com.pessimisticit.scarcity.resourcemodel.autoconfigure;
 
+import com.pessimisticit.scarcity.resourcemodel.BatchTracing;
 import com.pessimisticit.scarcity.resourcemodel.ChangePublisher;
 import com.pessimisticit.scarcity.resourcemodel.ChangeSubscriber;
 import com.pessimisticit.scarcity.resourcemodel.JdbcResourceStore;
 import com.pessimisticit.scarcity.resourcemodel.ListenConnectionFactory;
-import com.pessimisticit.scarcity.resourcemodel.MicrometerTracing;
 import com.pessimisticit.scarcity.resourcemodel.PostgresChangePublisher;
 import com.pessimisticit.scarcity.resourcemodel.PostgresChangeSubscriber;
 import com.pessimisticit.scarcity.resourcemodel.ResourceStore;
@@ -70,7 +70,7 @@ public class ResourceModelAutoConfiguration {
         @ConditionalOnBean(Tracer.class)
         @ConditionalOnMissingBean
         TraceparentSource traceparentSource(Tracer tracer) {
-            return MicrometerTracing.source(tracer);
+            return new BatchTracing(tracer);
         }
     }
 }

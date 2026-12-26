@@ -69,7 +69,7 @@ class BrawlerAppTest {
         HttpResponse<String> response = post(JWKS.worldToken(), turn());
 
         assertThat(response.statusCode()).as(response.body()).isEqualTo(200);
-        JsonNode answer = WorldJson.readTree(response.body());
+        JsonNode answer = WorldJson.MODEL.readTree(response.body());
         assertThat(answer.path("actionSpec").path("type").asString()).isEqualTo("strike");
         assertThat(answer.path("actionSpec").path("params").path("target").asString()).isEqualTo(ChoicesTest.DOG);
         assertThat(answer.path("reported").path("choices").toString()).isEqualTo("[\"strike\"]");
@@ -94,7 +94,7 @@ class BrawlerAppTest {
     private static String turn() {
         Entity goblin = ChoicesTest.goblin(ChoicesTest.SELF, 4.0, 4.0);
         Entity dog = ChoicesTest.dog(ChoicesTest.DOG, 4.6, 4.0);
-        return WorldJson.toJson(TurnRequest.builder().area(ChoicesTest.AREA).entity(ChoicesTest.SELF).version(1)
+        return WorldJson.MODEL.toJson(TurnRequest.builder().area(ChoicesTest.AREA).entity(ChoicesTest.SELF).version(1)
                 .since(3.0).range(8.0).self(goblin).entities(List.of(dog)).factions(ChoicesTest.ARENA).build());
     }
 

@@ -32,7 +32,7 @@ abstract class ItemAction implements Action<ItemAction.Params> {
     /** The item, by id. */
     public record Params(@JsonProperty(required = true) String item) {
         public Params {
-            Check.text(item, "item");
+            Check.of("item").text(item);
         }
     }
 

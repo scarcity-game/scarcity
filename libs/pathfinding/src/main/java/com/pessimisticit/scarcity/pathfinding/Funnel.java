@@ -22,11 +22,12 @@ final class Funnel {
     private record Portal(Position left, Position right, Bend leftBend, Bend rightBend) {
     }
 
-    private Funnel() {
-    }
+    /** The start, the corridor's openings in order, and the goal. */
+    private final List<Portal> portals;
 
-    static List<Bend> pull(CellSearch.Corridor corridor, Erosion erosion, Position from, Position to) {
-        List<Portal> portals = new ArrayList<>();
+    /** The funnel through {@code corridor}'s openings, as {@code erosion} shrinks them, {@code from} to {@code to}. */
+    Funnel(CellSearch.Corridor corridor, Erosion erosion, Position from, Position to) {
+        this.portals = new ArrayList<>();
         Bend start = new Bend(from, null, 0, 0.0);
         Bend goal = new Bend(to, null, 0, 0.0);
         portals.add(new Portal(from, from, start, start));
@@ -36,7 +37,11 @@ final class Funnel {
             portals.add(portal(erosion.opening(cells[i], links[i])));
         }
         portals.add(new Portal(to, to, goal, goal));
-        return merged(funnel(portals));
+    }
+
+    /** The bends of the path pulled tight through the openings. */
+    List<Bend> pull() {
+        return merged(new State(portals).scan());
     }
 
     /** The bends with each run round one corner (it meets several openings) made one, at its least clearance. */
@@ -91,6 +96,26 @@ final class Funnel {
             right = apex;
         }
 
+        /** Every portal in turn, then the goal. */
+        List<Bend> scan() {
+            int i = 1;
+            while (i < portals.size()) {
+                int restart = right(i);
+                if (restart < 0) {
+                    restart = left(i);
+                }
+                if (restart >= 0) {
+                    i = restart;
+                }
+                i++;
+            }
+            Bend goal = portals.getLast().leftBend();
+            if (!bends.getLast().at().equals(goal.at())) {
+                bends.add(goal);
+            }
+            return bends;
+        }
+
         /** Narrows the right side to portal {@code i}; the portal to rescan from if the left end became the apex, else -1. */
         int right(int i) {
             Position rightPosition = portals.get(i).right();
@@ -126,26 +151,5 @@ final class Funnel {
             leftIndex = rightIndex;
             return rightIndex;
         }
-    }
-
-    private static List<Bend> funnel(List<Portal> portals) {
-        State state = new State(portals);
-        int i = 1;
-        while (i < portals.size()) {
-            int restart = state.right(i);
-            if (restart < 0) {
-                restart = state.left(i);
-            }
-            if (restart >= 0) {
-                i = restart;
-            }
-            i++;
-        }
-        List<Bend> bends = state.bends;
-        Bend goal = portals.getLast().leftBend();
-        if (!bends.getLast().at().equals(goal.at())) {
-            bends.add(goal);
-        }
-        return bends;
     }
 }

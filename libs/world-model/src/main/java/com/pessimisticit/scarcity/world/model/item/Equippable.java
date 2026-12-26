@@ -87,7 +87,7 @@ public abstract class Equippable extends Item {
      * @throws IllegalArgumentException if it has a quality already, or its class takes none
      */
     public final Equippable withQuality(Quality newQuality) {
-        Check.required(newQuality, "quality");
+        Check.of("quality").required(newQuality);
         if (quality != null) {
             throw new IllegalArgumentException("quality: " + prototype() + " is " + quality.label() + " already");
         }
@@ -115,11 +115,11 @@ public abstract class Equippable extends Item {
     protected void validate() {
         super.validate();
         equipped = Boolean.FALSE.equals(equipped) ? null : equipped;
-        Check.required(slots, "slots");
+        Check.of("slots").required(slots);
         if (slots.isEmpty()) {
             throw new IllegalArgumentException("slots: an equippable item fills at least one");
         }
-        slots.forEach(slot -> Check.required(slot, "slots"));
+        slots.forEach(slot -> Check.of("slots").required(slot));
         EnumSet<Slot> set = EnumSet.copyOf(slots);
         if (set.size() != slots.size()) {
             throw new IllegalArgumentException("slots: a slot listed twice in " + slots);

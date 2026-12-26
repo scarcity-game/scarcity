@@ -23,15 +23,15 @@ import java.util.random.RandomGenerator;
 record Foe(String species) implements Combatant {
 
     Foe {
-        Check.text(species, "species");
-        if (Mobs.prototype(species).isEmpty()) {
+        Check.of("species").text(species);
+        if (Mobs.standard().prototype(species).isEmpty()) {
             throw new IllegalArgumentException("creatures: no species " + species);
         }
     }
 
     /** The species' prototype: the values every one of it is varied around. */
     Creature prototype() {
-        return (Creature) Prototypes.get(species);
+        return (Creature) Prototypes.standard().get(species);
     }
 
     @Override
@@ -58,7 +58,7 @@ record Foe(String species) implements Combatant {
         entity = entity.withAttributes(base.attributes().vary(rng));
         Creature drawn = ((Creature) entity).withNaturalWeaponVaried(rng).withNaturalProtectionVaried(rng)
                 .withBloodColor(null);
-        entity = new Growth(drawn.withSkills(Skills.varied(drawn.skills(), rng))).toughenedAtMaking()
+        entity = new Growth(drawn.withSkills(new Skills(drawn.skills()).varied(rng))).toughenedAtMaking()
                 .withActions(List.of(Strike.NAME))
                 .withBehaviour(null).withController(controller).<Entity>withId(id).withVersion(1);
         Creature creature = (Creature) entity;
@@ -67,6 +67,6 @@ record Foe(String species) implements Combatant {
     }
 
     private static double varied(RandomGenerator rng, double value) {
-        return Draws.vary(rng, value, Draws.VARIATION).value();
+        return new Draws(rng).vary(value, Draws.VARIATION).value();
     }
 }

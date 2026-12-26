@@ -38,8 +38,8 @@ public final class Cleave implements Effect<Cleave.Params> {
 
     public record Params(@JsonProperty(required = true) String source, @JsonProperty(required = true) String target) {
         public Params {
-            Check.text(source, "source");
-            Check.text(target, "target");
+            Check.of("source").text(source);
+            Check.of("target").text(target);
         }
     }
 
@@ -118,6 +118,6 @@ public final class Cleave implements Effect<Cleave.Params> {
     }
 
     private static boolean hostile(String self, String other, AreaView areaView) {
-        return Factions.hostile(areaView.factions(), areaView.peek(self), other, areaView.peek(other).side());
+        return areaView.factions().hostile(areaView.peek(self), other, areaView.peek(other).side());
     }
 }

@@ -52,7 +52,7 @@ public record Roster(
                     () -> new IllegalArgumentException("loadouts." + name + ": points for level " + key
                             + ", which is no fighter level"));
             int spent = row.values().stream().mapToInt(Integer::intValue).sum();
-            int points = Progression.SKILL_POINTS_PER_LEVEL * (Progression.characterLevel(level) - 1);
+            int points = Progression.SKILL_POINTS_PER_LEVEL * (new Progression(level).characterLevel() - 1);
             if (spent > points) {
                 throw new IllegalArgumentException("loadouts." + name + ".points." + key + ": spends " + spent
                         + " points of the " + points + " a level " + key + " character has");
@@ -86,7 +86,7 @@ public record Roster(
 
     /** The roster the committed report is made from. */
     public static Roster standard() {
-        return WorldJson.fromResource("/combat-sim/roster.json", Roster.class);
+        return WorldJson.MODEL.fromResource("/combat-sim/roster.json", Roster.class);
     }
 
     /** A level as the targets name it: {@code 1}, {@code 2.5}. */

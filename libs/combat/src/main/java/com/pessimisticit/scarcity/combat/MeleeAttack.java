@@ -100,8 +100,8 @@ public final class MeleeAttack implements Effect<MeleeAttack.Params> {
             @JsonProperty(required = true) String target,
             String shield) {
         public Params {
-            Check.text(source, "source");
-            Check.text(target, "target");
+            Check.of("source").text(source);
+            Check.of("target").text(target);
         }
 
         /** A blow with the source's weapon. */
@@ -184,12 +184,12 @@ public final class MeleeAttack implements Effect<MeleeAttack.Params> {
 
     /** How much {@code dexterity} multiplies accuracy and evasion: {@code 1 + soft(dexterity, DEXTERITY_K)}. */
     static double dexterityFactor(double dexterity) {
-        return 1 + Soft.of(dexterity, DEXTERITY_K);
+        return 1 + new Soft(DEXTERITY_K).of(dexterity);
     }
 
     /** How much a skill at {@code level} multiplies what it is for: {@code 1 + soft(level, SKILL_K)}; 1 at 0. */
     public static double skillFactor(double level) {
-        return 1 + Soft.of(level, SKILL_K);
+        return 1 + new Soft(SKILL_K).of(level);
     }
 
     @Override
@@ -270,7 +270,7 @@ public final class MeleeAttack implements Effect<MeleeAttack.Params> {
             double shielding = 1 + shield * skillFactor(target.skill(SHIELDS));
             double armour = skillFactor(target.skill(ARMOUR));
             double encumbrance = attributes == null ? 1.0
-                    : 1 + Soft.of(kilograms / attributes.strength() / armour, ENCUMBRANCE_K);
+                    : 1 + new Soft(ENCUMBRANCE_K).of(kilograms / attributes.strength() / armour);
             double mobility = target.speed() == null ? IMMOBILE : 1.0;
             return new Evasion(size, dexterity, dodging, shielding, encumbrance, armour, mobility,
                     size * dexterity * dodging * shielding * mobility / encumbrance);

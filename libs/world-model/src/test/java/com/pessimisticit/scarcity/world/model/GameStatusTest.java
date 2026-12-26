@@ -33,7 +33,8 @@ class GameStatusTest {
 
     @Test
     void aGameWithNoStatusInItsJsonReadsAsOpen() {
-        Game read = WorldJson.fromJson("{\"resourceKind\":\"game\",\"id\":\"game:00000000-0000-0000-0000-000000000001\","
+        Game read = WorldJson.MODEL.fromJson(
+                "{\"resourceKind\":\"game\",\"id\":\"game:00000000-0000-0000-0000-000000000001\","
                 + "\"version\":1,\"name\":\"g\"}", Game.class);
         assertThat(read.status()).isEqualTo(GameStatus.OPEN);
     }
@@ -102,11 +103,11 @@ class GameStatusTest {
     @Test
     void theStatusGoesToJsonAndBack() {
         Game closed = game().closed(ClosedBecause.DIED, NOW).withVersion(2);
-        JsonNode json = WorldJson.toTree(closed);
+        JsonNode json = WorldJson.MODEL.toTree(closed);
         assertThat(json.path("status").asString()).isEqualTo("closed");
         assertThat(json.path("statusAt").asString()).isEqualTo("2026-11-29T12:00:00Z");
         assertThat(json.path("closedBecause").asString()).isEqualTo("died");
-        Game read = WorldJson.fromJson(json.toString(), Game.class);
+        Game read = WorldJson.MODEL.fromJson(json.toString(), Game.class);
         assertThat(read.status()).isEqualTo(GameStatus.CLOSED);
         assertThat(read.statusAt()).isEqualTo(NOW);
         assertThat(read.closedBecause()).isEqualTo(ClosedBecause.DIED);
@@ -116,9 +117,9 @@ class GameStatusTest {
     void closedBecauseGoesWithAClosedStatusOnly() {
         String id = "\"resourceKind\":\"game\",\"id\":\"game:00000000-0000-0000-0000-000000000001\","
                 + "\"version\":1,\"name\":\"g\",";
-        assertThatThrownBy(() -> WorldJson.fromJson("{" + id + "\"status\":\"closed\"}", Game.class))
+        assertThatThrownBy(() -> WorldJson.MODEL.fromJson("{" + id + "\"status\":\"closed\"}", Game.class))
                 .hasMessageContaining("closedBecause");
-        assertThatThrownBy(() -> WorldJson.fromJson("{" + id + "\"status\":\"open\",\"closedBecause\":\"won\"}",
+        assertThatThrownBy(() -> WorldJson.MODEL.fromJson("{" + id + "\"status\":\"open\",\"closedBecause\":\"won\"}",
                 Game.class)).hasMessageContaining("closedBecause");
     }
 
@@ -129,11 +130,12 @@ class GameStatusTest {
         assertThat(owned.ownedBy(alice.sub())).isTrue();
         assertThat(owned.ownedBy("someone else")).isFalse();
         assertThat(game().ownedBy(null)).isFalse();
-        JsonNode json = WorldJson.toTree(owned);
+        JsonNode json = WorldJson.MODEL.toTree(owned);
         assertThat(json.path("owner").path("sub").asString()).isEqualTo(alice.sub());
         assertThat(json.path("owner").path("username").asString()).isEqualTo("alice");
-        assertThat(WorldJson.toTree(game()).has("owner")).isFalse();
-        assertThat(WorldJson.fromJson(WorldJson.toTree(owned.withVersion(1)), Game.class).owner()).isEqualTo(alice);
+        assertThat(WorldJson.MODEL.toTree(game()).has("owner")).isFalse();
+        assertThat(WorldJson.MODEL.fromJson(WorldJson.MODEL.toTree(owned.withVersion(1)), Game.class).owner())
+                .isEqualTo(alice);
         assertThatThrownBy(() -> new Owner(alice.sub(), " ")).hasMessageContaining("owner.username");
     }
 
@@ -144,7 +146,8 @@ class GameStatusTest {
         assertThat(over.status()).isEqualTo(GameStatus.CLOSED);
         assertThat(over.closedBecause()).isEqualTo(ClosedBecause.DIED);
         assertThat(over.playable()).isFalse();
-        assertThat(WorldJson.fromJson(WorldJson.toJson(over.withVersion(1)), Game.class).result()).isEqualTo(result);
+        assertThat(WorldJson.MODEL.fromJson(WorldJson.MODEL.toJson(over.withVersion(1)), Game.class).result())
+                .isEqualTo(result);
         assertThat(over.archived().result()).isEqualTo(result);
         assertThatThrownBy(() -> over.died(result, NOW)).isInstanceOf(IllegalStateException.class);
     }

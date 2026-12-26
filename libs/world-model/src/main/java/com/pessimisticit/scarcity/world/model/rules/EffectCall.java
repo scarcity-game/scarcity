@@ -19,7 +19,7 @@ public record EffectCall<P extends Record>(Effect<P> effect, P params) {
 
     /** The params as the log writes them. */
     public ObjectNode paramsJson() {
-        return WorldJson.toObject(params);
+        return WorldJson.MODEL.toObject(params);
     }
 
     /** The effect's tag in the log, from the area before it runs (docs/log.md, "Messages"). */

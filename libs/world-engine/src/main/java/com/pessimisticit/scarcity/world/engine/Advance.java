@@ -280,7 +280,7 @@ final class Advance {
         areaRun.put(id, moved);
         long seq = ledger.allocate();
         long root = action.seq() == null ? seq : ledger.rootOf(action.seq());
-        ObjectNode result = progress.result() == null ? null : WorldJson.toObject(progress.result());
+        ObjectNode result = progress.result() == null ? null : WorldJson.MODEL.toObject(progress.result());
         ledger.add(new ActionProgressEntry(new LogEntry.Heading(bound.logTag(id, areaRun).routine(),
                 new LogEntry.Head(seq, areaRun.time(), action.seq(), root)), id, after, result, moved));
         if (progress.stopped()) {

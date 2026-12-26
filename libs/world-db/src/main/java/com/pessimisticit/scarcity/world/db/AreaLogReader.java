@@ -104,7 +104,7 @@ public final class AreaLogReader {
 
     private static ObjectNode body(long seq, String text) {
         try {
-            JsonNode body = WorldJson.readTree(text);
+            JsonNode body = WorldJson.MODEL.readTree(text);
             if (!body.isObject()) {
                 throw new IllegalStateException("log body at seq " + seq + " is not an object");
             }

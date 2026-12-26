@@ -50,7 +50,7 @@ record FighterBuild(CharacterChoice character, double level, String loadout, Lis
     public Made make(String id, int firstItem, Controller controller, RandomGenerator rng) {
         Characters.Character made = CHARACTERS.make(character, name(), rng);
         Entity entity = made.player();
-        for (int each = 1; each < Progression.characterLevel(level); each++) {
+        for (int each = 1; each < new Progression(level).characterLevel(); each++) {
             entity = new Growth(entity).levelledUp();
         }
         entity = entity.withAttributes(entity.attributes().withLevel(level));

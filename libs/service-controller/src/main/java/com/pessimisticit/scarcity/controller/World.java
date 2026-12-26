@@ -57,14 +57,14 @@ public class World {
     public Entity entity(String id) {
         JsonNode body = http.get().uri("/api/world/resources/{id}", id)
                 .exchange((request, response) -> read(response.getStatusCode().value(), response.getBody()));
-        return WorldJson.fromJson(body, Entity.class);
+        return WorldJson.MODEL.fromJson(body, Entity.class);
     }
 
     /** The area {@code id} as world holds it now (its size, its time, who is up). */
     public Area area(String id) {
         JsonNode body = http.get().uri("/api/world/resources/{id}", id)
                 .exchange((request, response) -> read(response.getStatusCode().value(), response.getBody()));
-        return WorldJson.fromJson(body, Area.class);
+        return WorldJson.MODEL.fromJson(body, Area.class);
     }
 
     /**
@@ -91,7 +91,7 @@ public class World {
                     .uri("/api/world/resources/{id}/children?type={type}&page={page}&size={size}", id, type, page, PAGE)
                     .exchange((request, response) -> read(response.getStatusCode().value(), response.getBody()));
             JsonNode items = body.path("items");
-            items.forEach(item -> found.add(WorldJson.fromJson(item, kind)));
+            items.forEach(item -> found.add(WorldJson.MODEL.fromJson(item, kind)));
             if (items.size() < PAGE || found.size() >= body.path("total").asLong()) {
                 return List.copyOf(found);
             }
@@ -102,7 +102,7 @@ public class World {
     public JsonNode post(Intent intent) {
         return http.post().uri("/api/world/intents")
                 .contentType(MediaType.APPLICATION_JSON)
-                .body(WorldJson.toJson(intent))
+                .body(WorldJson.MODEL.toJson(intent))
                 .exchange((request, response) -> read(response.getStatusCode().value(), response.getBody()));
     }
 
@@ -114,7 +114,7 @@ public class World {
         if (status / 100 != 2) {
             throw new WorldStatus(status, errorOf(text));
         }
-        return WorldJson.fromJson(text, JsonNode.class);
+        return WorldJson.MODEL.fromJson(text, JsonNode.class);
     }
 
     /** world's {@code {"error": "…"}}, or the status alone (401s have no body). */
@@ -123,7 +123,7 @@ public class World {
             return "";
         }
         try {
-            return WorldJson.fromJson(text, JsonNode.class).path("error").asText(text);
+            return WorldJson.MODEL.fromJson(text, JsonNode.class).path("error").asText(text);
         } catch (RuntimeException notJson) {
             return text;
         }

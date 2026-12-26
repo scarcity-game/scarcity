@@ -3,7 +3,7 @@ package com.pessimisticit.scarcity.world.engine;
 import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.Entity;
-import com.pessimisticit.scarcity.world.model.Faction;
+import com.pessimisticit.scarcity.world.model.Factions;
 import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.ResourceKind;
 import com.pessimisticit.scarcity.world.model.Turn;
@@ -44,7 +44,7 @@ final class AreaRun implements AreaView {
     private final Holdings holdings;
     private final Map<String, String> storedHolders;
     private final SortedMap<String, Cell> cells;
-    private final Map<String, Faction> factions;
+    private final Factions factions;
     private final SortedMap<String, Cell> cellView;
     private final Map<String, Long> cellVersions;
     private final SortedSet<String> touchedCells;
@@ -76,7 +76,7 @@ final class AreaRun implements AreaView {
     }
 
     @Override
-    public Map<String, Faction> factions() {
+    public Factions factions() {
         return factions;
     }
 

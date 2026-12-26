@@ -153,7 +153,7 @@ class NoiseTest {
         FakeContext walled = ctx(entities);
         Hear.Params heard = heard(walled, noise).getFirst();
         assertThat(heard).isEqualTo(new Hear.Params(LISTENER, Noise.Kind.FIGHT, 4.0, Compass.WEST, false));
-        assertThat(WorldJson.toObject(heard)).hasToString(
+        assertThat(WorldJson.MODEL.toObject(heard)).hasToString(
                 "{\"listener\":\"" + LISTENER + "\",\"kind\":\"fight\",\"loudness\":4.0,\"direction\":\"west\",\"seen\":false}");
     }
 

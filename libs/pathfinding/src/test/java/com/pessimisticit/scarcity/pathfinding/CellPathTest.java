@@ -42,7 +42,7 @@ class CellPathTest {
     static AreaView level(Layout layout, Entity... others) {
         SplittableRandom ids = new SplittableRandom(1);
         Map<String, Entity> entities = new HashMap<>();
-        for (Entity w : layout.cellWalls(Materials.get("granite"))) {
+        for (Entity w : layout.cellWalls(Materials.standard().get("granite"))) {
             entities.put(ResourceKind.ENTITY.newId(ids), w);
         }
         for (Entity o : others) {

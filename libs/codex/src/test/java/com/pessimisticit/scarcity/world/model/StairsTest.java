@@ -17,7 +17,7 @@ class StairsTest {
 
         assertThat(stairs.to()).isEqualTo(PAIR);
         assertThat(stairs.toArea()).isEqualTo(BELOW);
-        Stairs read = (Stairs) WorldJson.fromJson(WorldJson.toJson(stairs), Resource.class);
+        Stairs read = (Stairs) WorldJson.MODEL.fromJson(WorldJson.MODEL.toJson(stairs), Resource.class);
         assertThat(read.toArea()).isEqualTo(BELOW);
     }
 

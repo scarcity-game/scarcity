@@ -55,7 +55,7 @@ record Floors(SpawnTable spawnTable, Roster roster, int floors, int fights, long
         for (int depth = 0; depth < floors; depth++) {
             Map<String, Double> chances = spawnTable.chances(depth);
             text.append(row(depth, level, mobs, chances, wins(depth, level, root.split())));
-            level = Progression.advance(level, mobs * mean(chances, Floors::worth));
+            level = new Progression(level).advance(mobs * mean(chances, Floors::worth));
         }
         return text.append(new FirstFloor(spawnTable, roster, (int) Math.round(mobs), fights, seed).markdown()).toString();
     }
@@ -80,7 +80,7 @@ record Floors(SpawnTable spawnTable, Roster roster, int floors, int fights, long
         String key = Roster.levelKey(judged);
         String name = roster.targets().get(key).loadout();
         Loadout loadout = roster.loadouts().get(name);
-        int characterLevel = Progression.characterLevel(level);
+        int characterLevel = new Progression(level).characterLevel();
         FighterBuild build = new FighterBuild(roster.character(), characterLevel, name, loadout.items(),
                 points(loadout, judged, characterLevel));
         Tally tally = new Tally(fights);
@@ -121,11 +121,11 @@ record Floors(SpawnTable spawnTable, Roster roster, int floors, int fights, long
     }
 
     private static double level(String species) {
-        Attributes attributes = Prototypes.get(species).attributes();
+        Attributes attributes = Prototypes.standard().get(species).attributes();
         return attributes.level();
     }
 
     private static double worth(String species) {
-        return Progression.worth(level(species));
+        return new Progression(level(species)).worth();
     }
 }

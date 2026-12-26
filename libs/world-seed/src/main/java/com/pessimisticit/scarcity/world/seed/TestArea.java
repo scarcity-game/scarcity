@@ -4,7 +4,7 @@ import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Game;
 import com.pessimisticit.scarcity.world.model.Item;
-import com.pessimisticit.scarcity.world.model.Materials;
+import com.pessimisticit.scarcity.world.model.MaterialPatterns;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Prototypes;
 import com.pessimisticit.scarcity.world.model.Turn;
@@ -19,7 +19,7 @@ import java.util.List;
  * The test area's fresh states: a 10x8 room at game time 0 inside granite walls, the pillar (the
  * {@code pillar} prototype, granite, its mass derived) and the orbiter ({@code seed/orbiter.json}),
  * which {@code orbital} controls and which is up from time 0. The game is built by hand, so it
- * draws nothing: its material patterns are each material's first ({@link Materials#fallbackPatterns}).
+ * draws nothing: its material patterns are each material's first ({@link MaterialPatterns#fallback}).
  */
 public final class TestArea {
 
@@ -30,18 +30,30 @@ public final class TestArea {
     /** Where the pillar stands. */
     public static final Position PILLAR = new Position(5.0, 4.0);
 
-    private TestArea() {
-    }
-
     /** Where the mice start; they may go anywhere and collide with the orbiter (collisions over time are the point). */
     public static final List<Position> MICE = List.of(
             new Position(1.0, 1.0), new Position(9.0, 1.0), new Position(9.0, 7.0));
 
-    public static Game game() {
-        return new Game("Test area", Materials.fallbackPatterns());
+    private static final TestArea STANDARD = new TestArea();
+
+    private final Entity orbiter;
+    private final Item pebbles;
+
+    private TestArea() {
+        this.orbiter = load("orbiter", Entity.class);
+        this.pebbles = load("pebbles", Item.class);
     }
 
-    public static Area area() {
+    /** The test area, its orbiter and pebbles read once. */
+    public static TestArea standard() {
+        return STANDARD;
+    }
+
+    public Game game() {
+        return new Game("Test area", MaterialPatterns.fallback());
+    }
+
+    public Area area() {
         return new Area("Test room", 0.0, 0,
                 new Turn(WorldIds.ORBITER, orbiter().controller(), 0.0),
                 List.of(new Turn(WorldIds.MOUSE_1, Levels.MICROBE, 0.0),
@@ -50,26 +62,26 @@ public final class TestArea {
     }
 
     /** The four granite walls around the room (#296). */
-    public static List<Entity> walls() {
-        return Rooms.enclose(WIDTH, HEIGHT);
+    public List<Entity> walls() {
+        return new Room(WIDTH, HEIGHT).walls();
     }
 
-    public static Entity pillar() {
-        return Prototypes.get("pillar").withPosition(PILLAR);
+    public Entity pillar() {
+        return Prototypes.standard().get("pillar").withPosition(PILLAR);
     }
 
-    public static Entity orbiter() {
-        return load("orbiter", Entity.class);
+    public Entity orbiter() {
+        return orbiter;
     }
 
     /** The stack of pebbles the orbiter carries, all it has to throw. */
-    public static Item pebbles() {
-        return load("pebbles", Item.class);
+    public Item pebbles() {
+        return pebbles;
     }
 
     /** The {@code index}th mouse (0 to 2), controlled by {@code microbe}. */
-    public static Entity mouse(int index) {
-        return Prototypes.get("mouse").withPosition(MICE.get(index));
+    public Entity mouse(int index) {
+        return Prototypes.standard().get("mouse").withPosition(MICE.get(index));
     }
 
     private static <T> T load(String name, Class<T> type) {
@@ -78,7 +90,7 @@ public final class TestArea {
             if (in == null) {
                 throw new IllegalStateException("missing resource " + path);
             }
-            return WorldJson.fromJson(new String(in.readAllBytes(), StandardCharsets.UTF_8), type);
+            return WorldJson.MODEL.fromJson(new String(in.readAllBytes(), StandardCharsets.UTF_8), type);
         } catch (IOException e) {
             throw new UncheckedIOException(path, e);
         }

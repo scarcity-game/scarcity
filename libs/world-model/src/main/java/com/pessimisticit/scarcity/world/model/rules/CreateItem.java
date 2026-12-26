@@ -14,8 +14,8 @@ public final class CreateItem implements Effect<CreateItem.Params> {
 
     public record Params(@JsonProperty(required = true) String parent, @JsonProperty(required = true) Item item) {
         public Params {
-            Check.text(parent, "parent");
-            Check.required(item, "item");
+            Check.of("parent").text(parent);
+            Check.of("item").required(item);
         }
     }
 

@@ -33,7 +33,7 @@ public record Memory(@JsonProperty(required = true) List<LastSeen> lastSeen,
     public static final Memory NONE = new Memory(List.of(), null);
 
     public Memory {
-        lastSeen = List.copyOf(Check.required(lastSeen, "lastSeen"));
+        lastSeen = List.copyOf(Check.of("lastSeen").required(lastSeen));
         heard = heard == null ? List.of() : List.copyOf(heard);
     }
 

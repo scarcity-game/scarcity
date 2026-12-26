@@ -8,6 +8,7 @@ import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Faction;
+import com.pessimisticit.scarcity.world.model.Factions;
 import com.pessimisticit.scarcity.world.model.LastSeen;
 import com.pessimisticit.scarcity.world.model.Materials;
 import com.pessimisticit.scarcity.world.model.Memory;
@@ -30,7 +31,7 @@ import org.junit.jupiter.api.Test;
 class TurnContextsTest {
 
     private static final URI BASE_URL = URI.create("http://microbe:8080");
-    private static final Map<String, Faction> ARENA = Map.of("goblin", new Faction(List.of("beast")));
+    private static final Factions ARENA = new Factions(Map.of("goblin", new Faction(List.of("beast"))));
     private static final String AREA = "area:00000000-0000-4000-8000-000000000002";
     private static final String MOUSE = "entity:00000000-0000-4000-8000-0000000000a1";
     private static final String NEAR = "entity:00000000-0000-4000-8000-0000000000a2";
@@ -98,8 +99,8 @@ class TurnContextsTest {
         String inSight = "entity:00000000-0000-4000-8000-0000000000c6";
         String behindTheWall = "entity:00000000-0000-4000-8000-0000000000c7";
         AreaSnapshot stairs = with(
-                stored(Prototypes.get("stairs-down").withPosition(new Position(0.5, 3.5)), inSight),
-                stored(Prototypes.get("stairs-up").withPosition(new Position(3.5, 0.5)), behindTheWall));
+                stored(Prototypes.standard().get("stairs-down").withPosition(new Position(0.5, 3.5)), inSight),
+                stored(Prototypes.standard().get("stairs-up").withPosition(new Position(3.5, 0.5)), behindTheWall));
         Map<String, Entity> entities = new TreeMap<>();
         stairs.entities().forEach(entity -> entities.put(entity.id(), entity));
         AreaView view = AreaView.of(AREA, stairs.area().withPassage(0.4), entities, new TreeMap<>(stairs.cells()));
@@ -127,7 +128,8 @@ class TurnContextsTest {
         String bare = "entity:00000000-0000-4000-8000-0000000000a7";
         String hidden = "entity:00000000-0000-4000-8000-0000000000a8";
         List<Entity> entities = new ArrayList<>(snapshot.entities());
-        entities.add(stored(Materials.get("granite").wall(List.of(new Position(-3.0, -2.0), new Position(-2.0, -2.0),
+        entities.add(stored(Materials.standard().get("granite")
+                .wall(List.of(new Position(-3.0, -2.0), new Position(-2.0, -2.0),
                 new Position(-2.0, 3.0), new Position(-3.0, 3.0))), bare));
         entities.add(stored(mouse(new Position(-4.0, 0.5)), hidden));
         AreaSnapshot walled = new AreaSnapshot(snapshot.area(), entities, new TreeMap<>(), Map.of(),
@@ -154,21 +156,22 @@ class TurnContextsTest {
     void whomItIsHostileToIsRememberedOnceOutOfSight() {
         String goblin = "entity:00000000-0000-4000-8000-0000000000b1";
         String dog = "entity:00000000-0000-4000-8000-0000000000b2";
-        Entity self = stored(Prototypes.get("goblin").withPosition(new Position(0.5, 5.5)), goblin);
+        Entity self = stored(Prototypes.standard().get("goblin").withPosition(new Position(0.5, 5.5)), goblin);
         Position inSight = new Position(3.5, 5.5);
         Memory seen = new TurnContexts(service(8.0), AreaMemories.none()).of(with(self,
-                stored(Prototypes.get("wild-dog").withPosition(inSight), dog)), goblin, 3.0).orElseThrow().memory();
+                stored(Prototypes.standard().get("wild-dog").withPosition(inSight), dog)), goblin, 3.0).orElseThrow()
+                .memory();
         assertThat(seen.lastSeen()).as("the dog, not the mice").containsExactly(new LastSeen(dog, inSight, 3.0));
 
         // It has gone out of range, and the goblin round a corner: the place is remembered as it was.
-        Entity below = stored(Prototypes.get("goblin").withPosition(new Position(0.5, 14.5)), goblin);
+        Entity below = stored(Prototypes.standard().get("goblin").withPosition(new Position(0.5, 14.5)), goblin);
         assertThat(new TurnContexts(service(8.0), remembering(goblin, seen)).of(with(below), goblin,
                 9.0).orElseThrow().memory()).isEqualTo(seen);
         // It sees the place from where it was, and the dog isn't there: it still means to look.
         assertThat(new TurnContexts(service(8.0), remembering(goblin, seen)).of(with(self), goblin, 9.0).orElseThrow().memory())
                 .isEqualTo(seen);
         // It has been there.
-        Entity there = stored(Prototypes.get("goblin").withPosition(new Position(3.0, 5.5)), goblin);
+        Entity there = stored(Prototypes.standard().get("goblin").withPosition(new Position(3.0, 5.5)), goblin);
         assertThat(new TurnContexts(service(8.0), remembering(goblin, seen)).of(with(there), goblin,
                 9.0).orElseThrow().memory())
                 .isEqualTo(Memory.NONE);
@@ -238,8 +241,8 @@ class TurnContextsTest {
                 stored(mouse(new Position(0.5, 0.5)), MOUSE),
                 stored(mouse(new Position(0.6, 0.5)), NEAR),
                 stored(mouse(new Position(10.5, 0.5)), FAR),
-                stored(Prototypes.get("blood").withPosition(new Position(0.55, 0.5)), BLOOD),
-                stored(Materials.get("granite").wall(wallCell), WALL));
+                stored(Prototypes.standard().get("blood").withPosition(new Position(0.55, 0.5)), BLOOD),
+                stored(Materials.standard().get("granite").wall(wallCell), WALL));
         Map<String, Cell> byId = new TreeMap<>();
         cells.forEach(cell -> byId.put(cell.id(), cell));
         Area area = (Area) new Area("test", 3.0).withId(AREA);
@@ -251,7 +254,7 @@ class TurnContextsTest {
     }
 
     private static Entity mouse(Position at) {
-        return Prototypes.get("mouse").withPosition(at);
+        return Prototypes.standard().get("mouse").withPosition(at);
     }
 
     private static List<Cell> cells() {

@@ -35,8 +35,8 @@ public final class Experience implements Effect<Experience.Params> {
     public record Params(@JsonProperty(required = true) String dead, String side,
             @JsonProperty(required = true) double level) {
         public Params {
-            Check.text(dead, "dead");
-            Check.positive(level, "level");
+            Check.of("dead").text(dead);
+            Check.of("level").positive(level);
         }
     }
 
@@ -68,7 +68,7 @@ public final class Experience implements Effect<Experience.Params> {
         Map<String, Entity> gaining = new LinkedHashMap<>();
         areaView.entities().forEach((id, entity) -> {
             if (!id.equals(params.dead()) && living(entity)
-                    && Factions.hostile(areaView.factions(), entity, params.dead(), params.side())) {
+                    && areaView.factions().hostile(entity, params.dead(), params.side())) {
                 gaining.put(id, entity);
             }
         });
@@ -82,12 +82,13 @@ public final class Experience implements Effect<Experience.Params> {
     @Override
     public void run(Params params, EffectContext ctx) {
         Map<String, Entity> receiving = recipients(params, ctx);
-        double worth = Progression.worth(params.level());
-        double total = receiving.values().stream().mapToDouble(entity -> Progression.weight(entity.attributes().level())).sum();
+        double worth = new Progression(params.level()).worth();
+        double total = receiving.values().stream().mapToDouble(entity -> new Progression(entity.attributes().level())
+                .weight()).sum();
         List<Recipient> parts = new ArrayList<>();
         receiving.forEach((id, entity) -> {
             Attributes attributes = entity.attributes();
-            double weight = Progression.weight(attributes.level());
+            double weight = new Progression(attributes.level()).weight();
             double share = worth * weight / total;
             parts.add(new Recipient(id, weight, share, attributes.level(), gain(id, share, levelUp, ctx)));
         });
@@ -100,9 +101,9 @@ public final class Experience implements Effect<Experience.Params> {
      */
     static double gain(String id, double share, Effect<LevelUp.Params> levelUp, EffectContext ctx) {
         Attributes before = ctx.peek(id).attributes();
-        double after = Progression.advance(before.level(), share);
+        double after = new Progression(before.level()).advance(share);
         ctx.update(id, current -> current.withAttributes(current.attributes().withLevel(after)));
-        for (int reached = before.characterLevel() + 1; reached <= Progression.characterLevel(after); reached++) {
+        for (int reached = before.characterLevel() + 1; reached <= new Progression(after).characterLevel(); reached++) {
             ctx.trigger(levelUp.call(new LevelUp.Params(id, reached)));
         }
         return after;

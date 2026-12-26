@@ -37,8 +37,8 @@ public final class Corpse extends Fixed implements Ageable {
      * mass, named after it ("goblin corpse"). It has no id yet.
      */
     public static Corpse of(Creature dead) {
-        Body body = Check.required(dead.body(), "body");
-        Corpse corpse = (Corpse) Prototypes.get(FRESH).copy();
+        Body body = Check.of("body").required(dead.body());
+        Corpse corpse = (Corpse) Prototypes.standard().get(FRESH).copy();
         corpse.of = dead.prototype();
         corpse.bones = body.bones();
         corpse.validate();
@@ -67,7 +67,7 @@ public final class Corpse extends Fixed implements Ageable {
         if (of == null) {
             return null;
         }
-        return Appearances.of(of).orElseGet(() -> Prototypes.get(of).appearance());
+        return Appearances.standard().of(of).orElseGet(() -> Prototypes.standard().get(of).appearance());
     }
 
     @Override

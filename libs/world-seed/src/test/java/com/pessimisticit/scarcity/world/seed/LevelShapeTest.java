@@ -31,14 +31,14 @@ class LevelShapeTest {
     @Test
     void theShapeIsDrawnAfterTheStrategyAndMaterialInOrderWithItsDistributions() {
         for (int seed = 0; seed < 30; seed++) {
-            Levels.Level level = Levels.make(0, new SplittableRandom(seed), LevelShape.Ranges.FULL, Mice.TABLE);
+            Levels.Level level = new Levels(LevelShape.Ranges.FULL, Mice.TABLE).make(0, new SplittableRandom(seed));
             SplittableRandom rng = afterStrategyAndMaterial(seed);
-            double width = Draws.truncatedGaussian(rng, LevelShape.WIDTH_MEAN, LevelShape.WIDTH_SD,
+            double width = new Draws(rng).truncatedGaussian(LevelShape.WIDTH_MEAN, LevelShape.WIDTH_SD,
                     LevelShape.MIN_WIDTH, LevelShape.MAX_WIDTH).value();
-            double height = Draws.truncatedGaussian(rng, LevelShape.HEIGHT_MEAN, LevelShape.HEIGHT_SD,
+            double height = new Draws(rng).truncatedGaussian(LevelShape.HEIGHT_MEAN, LevelShape.HEIGHT_SD,
                     LevelShape.MIN_HEIGHT, LevelShape.MAX_HEIGHT).value();
             Population.draw(Mice.TABLE, 0, new LevelShape.Box(width, height), LevelShape.Ranges.FULL, rng);
-            double side = Draws.truncatedGaussian(rng, LevelShape.SIDE_MEAN * LEAST, LevelShape.SIDE_SD * LEAST,
+            double side = new Draws(rng).truncatedGaussian(LevelShape.SIDE_MEAN * LEAST, LevelShape.SIDE_SD * LEAST,
                     LevelShape.SIDE_MIN * LEAST, LevelShape.SIDE_MAX * LEAST).value();
             assertThat(level.width()).isEqualTo(width);
             assertThat(level.height()).isEqualTo(height);
@@ -51,7 +51,7 @@ class LevelShapeTest {
     /** The source of level {@code seed} with its strategy and wall material drawn. */
     private static SplittableRandom afterStrategyAndMaterial(long seed) {
         SplittableRandom rng = new SplittableRandom(seed);
-        Draws.categorical(rng, Levels.STRATEGY_WEIGHTS);
+        new Draws(rng).categorical(Levels.STRATEGY_WEIGHTS);
         new Chance(rng).wallMaterial();
         return rng;
     }
@@ -68,7 +68,7 @@ class LevelShapeTest {
                 "rooms-and-corridors", new Range(LevelShape.ROOMS_MEAN, LevelShape.ROOMS_MIN, LevelShape.ROOMS_MAX),
                 "drunkards-walk", new Range(LevelShape.WALK_MEAN, LevelShape.WALK_MIN, LevelShape.WALK_MAX));
         Range range = ranges.get(type);
-        double openness = Draws.truncatedGaussian(rng, range.mean(), LevelShape.OPENNESS_SD * range.mean(),
+        double openness = new Draws(rng).truncatedGaussian(range.mean(), LevelShape.OPENNESS_SD * range.mean(),
                 range.min(), range.max()).value();
         if (type.equals("rooms-and-corridors")) {
             double min = Math.max(2.4 * openness, 2.0 * level.cellSide());
@@ -99,7 +99,7 @@ class LevelShapeTest {
             sides.accept(shape.cellSide());
         }
         for (int seed = 0; seed < LEVELS; seed++) {
-            Levels.Level level = Levels.make(seed % 4, new SplittableRandom(seed));
+            Levels.Level level = Levels.mainDungeon().make(seed % 4, new SplittableRandom(seed));
             assertThat(level.up().x()).as("seed " + seed).isBetween(0.0, level.width());
             assertThat(level.up().y()).as("seed " + seed).isBetween(0.0, level.height());
             assertThat(level.stairsDown().position().x()).isBetween(0.0, level.width());
@@ -124,7 +124,7 @@ class LevelShapeTest {
         double widest = 0.0;
         for (int seed = 0; seed < LEVELS; seed++) {
             for (LevelShape.Ranges ranges : List.of(small, LevelShape.Ranges.FULL)) {
-                Levels.Level level = Levels.make(10 + seed % 30, new SplittableRandom(seed), ranges, dungeon);
+                Levels.Level level = new Levels(ranges, dungeon).make(10 + seed % 30, new SplittableRandom(seed));
                 assertThat(level.mobs()).as("seed " + seed).isNotEmpty();
                 double biggest = level.mobs().stream().mapToDouble(mob -> mob.creature().radius()).max().orElseThrow();
                 assertThat(level.cellSide()).as("seed " + seed).isGreaterThanOrEqualTo(WorldGen.cellSize(biggest));
@@ -138,11 +138,11 @@ class LevelShapeTest {
     void narrowRangesGiveSmallLevelsDrawnAsGaussiansOverThem() {
         LevelShape.Ranges small = new LevelShape.Ranges(20.0, 21.0, 15.0, 16.0, 1.0, 1.1);
         for (int seed = 0; seed < 10; seed++) {
-            Levels.Level level = Levels.make(0, new SplittableRandom(seed), small, Mice.TABLE);
+            Levels.Level level = new Levels(small, Mice.TABLE).make(0, new SplittableRandom(seed));
             assertThat(level.width()).isBetween(20.0, 21.0);
             assertThat(level.height()).isBetween(15.0, 16.0);
             assertThat(level.cellSide()).isBetween(LEAST, 1.1 * LEAST);
-            double width = Draws.truncatedGaussian(afterStrategyAndMaterial(seed), 21.0, LevelShape.WIDTH_SD,
+            double width = new Draws(afterStrategyAndMaterial(seed)).truncatedGaussian(21.0, LevelShape.WIDTH_SD,
                     20.0, 21.0).value();
             assertThat(level.width()).as("the mean held inside the range").isEqualTo(width);
         }
@@ -155,12 +155,12 @@ class LevelShapeTest {
 
     @Test
     void theSameSeedMakesTheSameLevel() {
-        Levels.Level levelA = Levels.make(2, new SplittableRandom(11));
-        Levels.Level levelB = Levels.make(2, new SplittableRandom(11));
+        Levels.Level levelA = Levels.mainDungeon().make(2, new SplittableRandom(11));
+        Levels.Level levelB = Levels.mainDungeon().make(2, new SplittableRandom(11));
 
         assertThat(levelA).usingRecursiveComparison().isEqualTo(levelB);
         assertThat(levelA.width()).isEqualTo(levelB.width());
-        assertThat(Levels.make(2, new SplittableRandom(12)).width()).isNotEqualTo(levelA.width());
+        assertThat(Levels.mainDungeon().make(2, new SplittableRandom(12)).width()).isNotEqualTo(levelA.width());
     }
 
     @Test
@@ -247,8 +247,8 @@ class LevelShapeTest {
                 0.0,
                 (sideTimes - LevelShape.SIDE_MEAN) / LevelShape.SIDE_SD,
                 (openness - mean) / (LevelShape.OPENNESS_SD * mean));
-        return Levels.make(0, new Scripted(new SplittableRandom(seed), uniforms, gaussians), LevelShape.Ranges.FULL,
-                Mice.TABLE);
+        return new Levels(LevelShape.Ranges.FULL, Mice.TABLE)
+                .make(0, new Scripted(new SplittableRandom(seed), uniforms, gaussians));
     }
 
     /** A source that gives the first draws it is told to, then continues from {@code rest}. */

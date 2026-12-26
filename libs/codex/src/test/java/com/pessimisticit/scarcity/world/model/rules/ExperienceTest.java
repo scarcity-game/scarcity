@@ -9,6 +9,7 @@ import com.pessimisticit.scarcity.world.model.Creature;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.EntityTemplate;
 import com.pessimisticit.scarcity.world.model.Faction;
+import com.pessimisticit.scarcity.world.model.Factions;
 import com.pessimisticit.scarcity.world.model.Growth;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Progression;
@@ -48,8 +49,8 @@ class ExperienceTest {
 
     @Test
     void aKillIsWorthTheExactLevelOfTheDead() {
-        double rat = gain(Prototypes.get("giant-rat").attributes().level());
-        double jackal = gain(Prototypes.get("jackal").attributes().level());
+        double rat = gain(Prototypes.standard().get("giant-rat").attributes().level());
+        double jackal = gain(Prototypes.standard().get("jackal").attributes().level());
         assertThat(rat).isPositive().isLessThan(jackal / 2);
         assertThat(gain(0.97)).isLessThan(gain(1.0));
         assertThat(gain(1.0)).isLessThan(gain(1.04));
@@ -72,7 +73,7 @@ class ExperienceTest {
     @Test
     void paramsWithAWholeLevelStillRead() {
         String json = "{\"dead\": \"" + DEAD + "\", \"side\": \"goblin\", \"level\": 2}";
-        assertThat(WorldJson.fromJson(json, Experience.Params.class))
+        assertThat(WorldJson.MODEL.fromJson(json, Experience.Params.class))
                 .isEqualTo(new Experience.Params(DEAD, "goblin", 2.0));
     }
 
@@ -88,7 +89,7 @@ class ExperienceTest {
         assertThat(high.share()).isCloseTo(16.0 * 15.625 / 15.75, within(1e-12));
         assertThat(low.share()).isCloseTo(16.0 * 0.125 / 15.75, within(1e-12));
         assertThat(high.levelBefore()).isEqualTo(2.5);
-        assertThat(high.levelAfter()).isCloseTo(Progression.advance(2.5, high.share()), within(1e-12));
+        assertThat(high.levelAfter()).isCloseTo(new Progression(2.5).advance(high.share()), within(1e-12));
         assertThat(ctx.peek(HIGH).attributes().level()).isEqualTo(high.levelAfter());
         assertThat(ctx.peek(LOW).attributes().level()).isEqualTo(low.levelAfter());
     }
@@ -105,7 +106,8 @@ class ExperienceTest {
     @Test
     void theGamesOwnRelationsDecideWhoGains() {
         // In this game goblins are hostile to vermin and no longer to players; mice are hostile to nothing.
-        Map<String, Faction> relations = Map.of("goblin", new Faction(List.of("vermin")), "vermin", new Faction(List.of()));
+        Factions relations = new Factions(Map.of("goblin", new Faction(List.of("vermin")), "vermin",
+                new Faction(List.of())));
         Entity mouse = new EntityTemplate("mouse").at(new Position(2.0, 2.0));
 
         FakeContext verminDies = context(Map.of(HIGH, goblin(1.0), MOUSE, mouse));
@@ -140,7 +142,7 @@ class ExperienceTest {
         // A level 8 kill, worth 64, to the only goblin: 1.5 -> past 2 and 3 (5 + 56.6 of the 64 spent), carrying on at level 3.
         Experience.Result result = run(ctx, 8);
         double after = result.recipients().getFirst().levelAfter();
-        assertThat(Progression.characterLevel(after)).isGreaterThanOrEqualTo(3);
+        assertThat(new Progression(after).characterLevel()).isGreaterThanOrEqualTo(3);
         assertThat(ctx.triggered.stream().map(call -> (Object) call.params()).toList()).containsExactly(
                 new LevelUp.Params(HIGH, 2), new LevelUp.Params(HIGH, 3));
     }

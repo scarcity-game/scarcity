@@ -20,6 +20,7 @@ import com.pessimisticit.scarcity.world.model.Protection;
 import com.pessimisticit.scarcity.world.model.Prototypes;
 import com.pessimisticit.scarcity.world.model.Span;
 import com.pessimisticit.scarcity.world.model.TimedEffect;
+import com.pessimisticit.scarcity.world.model.Toughness;
 import com.pessimisticit.scarcity.world.model.character.Characters;
 import com.pessimisticit.scarcity.world.model.mob.Mobs;
 import com.pessimisticit.scarcity.world.model.rules.Action;
@@ -71,7 +72,7 @@ class CreatureSheetTest {
     }
 
     private static Creature goblin() {
-        return (Creature) Prototypes.get("goblin").withPosition(new Position(5.0, 4.0))
+        return (Creature) Prototypes.standard().get("goblin").withPosition(new Position(5.0, 4.0))
                 .withAttributes(new Attributes(2.31, 4.1, 3.9, 4.0)).withSkills(Map.of());
     }
 
@@ -83,7 +84,7 @@ class CreatureSheetTest {
 
     /** {@code creature} with the {@link #KIT} equipped, facing one like it, at {@code time}. */
     private static FakeContext armed(Creature creature, double time) {
-        List<Item> items = KIT.stream().map(ItemPrototypes::get)
+        List<Item> items = KIT.stream().map(ItemPrototypes.standard()::get)
                 .map(item -> item.slots().isEmpty() ? item : (Item) item.withEquipped(true)).toList();
         FakeContext ctx = context(new Equipment(creature, items).refreshed(), time);
         items.forEach(item -> ctx.createItem(SELF, item));
@@ -168,7 +169,7 @@ class CreatureSheetTest {
 
     @Test
     void everyMobHasASheetWhoseStepsCombine() {
-        assertThat(Mobs.all().values()).allSatisfy(mob -> assertThat(combined(TestArea.PLAIN.valueToTree(
+        assertThat(Mobs.standard().all().values()).allSatisfy(mob -> assertThat(combined(TestArea.PLAIN.valueToTree(
                 sheet(context(mob.withPosition(new Position(5.0, 4.0)), 15.0))))).isGreaterThan(20));
     }
 
@@ -353,7 +354,7 @@ class CreatureSheetTest {
     @Test
     void everyActionACharacterOrAMobCanTakeDescribesItself() {
         List<Action<?>> actions = Stream.of(Characters.ACTIONS.stream(), Stream.of("bash", "throw"),
-                Mobs.all().values().stream().flatMap(mob -> mob.actions().stream()))
+                Mobs.standard().all().values().stream().flatMap(mob -> mob.actions().stream()))
                 .flatMap(names -> names).distinct().<Action<?>>map(name -> Combat.standard().action(name).orElseThrow())
                 .toList();
         Actor self = TestArea.actor(SELF, skilled(), Map.of());
@@ -395,7 +396,7 @@ class CreatureSheetTest {
         assertThat(later.maxHp().value()).isEqualTo(skilled().maxHp());
         assertThat(later.maxHp().steps().getLast().operation()).isEqualTo(Operation.MULTIPLY);
         assertThat(effect(sheet(context(skilled(), 40.0)), "toughness", "max-hp"))
-                .isEqualTo(Progression.toughnessFactor(5.0));
+                .isEqualTo(new Toughness(5.0).factor());
     }
 
     @Test
@@ -412,8 +413,8 @@ class CreatureSheetTest {
     void theExperienceLeftIsWhatReachesTheNextLevel() {
         CreatureSheet.Level level = sheet(context(goblin(), 15.0)).level();
         assertThat(level.level()).isEqualTo(2);
-        assertThat(Progression.advance(2.31, level.left().value())).isEqualTo(3.0);
-        assertThat(Progression.advance(2.31, 0.999 * level.left().value())).isLessThan(3.0);
+        assertThat(new Progression(2.31).advance(level.left().value())).isEqualTo(3.0);
+        assertThat(new Progression(2.31).advance(0.999 * level.left().value())).isLessThan(3.0);
     }
 
     @Test

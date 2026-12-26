@@ -53,6 +53,6 @@ public abstract class Armour extends Equippable {
     @Override
     protected void validate() {
         super.validate();
-        Check.required(armour, "armour");
+        Check.of("armour").required(armour);
     }
 }

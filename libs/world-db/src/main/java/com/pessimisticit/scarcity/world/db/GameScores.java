@@ -58,7 +58,8 @@ public final class GameScores {
 
     private static Score score(ResultSet rs) throws SQLException {
         String owner = rs.getString("owner");
-        return new Score(rs.getString("id"), owner == null ? null : WorldJson.fromJson(owner, Owner.class),
-                WorldJson.fromJson(rs.getString("result"), GameResult.class), Instant.parse(rs.getString("died_at")));
+        return new Score(rs.getString("id"), owner == null ? null : WorldJson.MODEL.fromJson(owner, Owner.class),
+                WorldJson.MODEL.fromJson(rs.getString("result"), GameResult.class),
+                        Instant.parse(rs.getString("died_at")));
     }
 }

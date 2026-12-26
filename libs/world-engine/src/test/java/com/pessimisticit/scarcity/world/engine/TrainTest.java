@@ -25,7 +25,8 @@ class TrainTest {
     private static final Controller OTHER = new Controller.Service("orbital");
 
     private static Entity trainee() {
-        return Prototypes.get("goblin").withPosition(new Position(0.0, 0.0)).withSkills(Map.of("swords", 1.0))
+        return Prototypes.standard().get("goblin").withPosition(new Position(0.0, 0.0))
+                .withSkills(Map.of("swords", 1.0))
                 .withSkillPoints(2).withActions(List.of("train", "wait")).withController(PLAYER)
                 .withId(TRAINEE).withVersion(1);
     }

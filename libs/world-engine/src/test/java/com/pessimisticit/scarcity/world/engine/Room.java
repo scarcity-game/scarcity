@@ -37,7 +37,7 @@ final class Room {
     }
 
     static Entity state(String json) {
-        return WorldJson.fromJson(object(json), Entity.class);
+        return WorldJson.MODEL.fromJson(object(json), Entity.class);
     }
 
     /** The room's east wall, from x 10 to 10.5. */
@@ -45,7 +45,7 @@ final class Room {
 
     /** A granite wall, the rectangle from (x0, y0) to (x1, y1). */
     static Entity wall(double x0, double y0, double x1, double y1) {
-        return Materials.get("granite").wall(List.of(new Position(x0, y0), new Position(x1, y0),
+        return Materials.standard().get("granite").wall(List.of(new Position(x0, y0), new Position(x1, y0),
                 new Position(x1, y1), new Position(x0, y1)));
     }
 
@@ -106,7 +106,8 @@ final class Room {
 
     /** The orbiter, with a stack of 500 pebbles of 30 g, as orbiter games have it. */
     static Store armed(Store store) {
-        return store.put(ORBITER, orbiter().withRadius(0.3)).putItem(ORBITER, PEBBLES, WorldJson.fromJson(object("""
+        return store.put(ORBITER, orbiter().withRadius(0.3))
+                .putItem(ORBITER, PEBBLES, WorldJson.MODEL.fromJson(object("""
                 {"resourceKind":"item","prototype":"pebble","name":"pebble","measure":"count","count":500.0,"mass":15000.0}"""),
                 Item.class));
     }

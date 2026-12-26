@@ -12,24 +12,32 @@ import java.util.Optional;
  */
 public final class Materials {
 
-    private static final Map<String, Material> BY_NAME = load();
-
     /**
      * The marker material of the walls on an area's outline (weight 0: never drawn as a level's
      * material, and not in a game's {@code materialPatterns}); it is always drawn with its own pattern.
      */
     public static final String BEDROCK = "bedrock";
 
-    private Materials() {
+    private static final Materials STANDARD = read("/materials.json");
+
+    private final Map<String, Material> byName;
+
+    private Materials(Map<String, Material> byName) {
+        this.byName = byName;
     }
 
     /** The file's shape: {@code {"materials": [...]}}. */
     record Catalogue(@JsonProperty(required = true) List<Material> materials) {
     }
 
+    /** The catalogue the game is made of. */
+    public static Materials standard() {
+        return STANDARD;
+    }
+
     /** Every material, in the catalogue's order. */
-    public static List<Material> all() {
-        return List.copyOf(BY_NAME.values());
+    public List<Material> all() {
+        return List.copyOf(byName.values());
     }
 
     /**
@@ -37,8 +45,8 @@ public final class Materials {
      *
      * @throws IllegalArgumentException if there is none
      */
-    public static Material get(String name) {
-        Material material = BY_NAME.get(Check.text(name, "material"));
+    public Material get(String name) {
+        Material material = byName.get(Check.of("material").text(name));
         if (material == null) {
             throw new IllegalArgumentException("material: unknown material '" + name + "'");
         }
@@ -46,28 +54,17 @@ public final class Materials {
     }
 
     /** The material of this name, if the catalogue has it. */
-    public static Optional<Material> find(String name) {
-        return Optional.ofNullable(name == null ? null : BY_NAME.get(name));
+    public Optional<Material> find(String name) {
+        return Optional.ofNullable(name == null ? null : byName.get(name));
     }
 
-    /**
-     * Each drawable material's first pattern: how a game with no drawn map, such as the test game, draws
-     * its walls. A material with weight 0 is left out; a client draws it with the catalogue's default.
-     */
-    public static Map<String, String> fallbackPatterns() {
-        Map<String, String> patterns = new LinkedHashMap<>();
-        BY_NAME.values().stream().filter(Material::drawable).forEach(material -> patterns.put(material.name(), material.patterns().getFirst()));
-        return patterns;
-    }
-
-    private static Map<String, Material> load() {
-        String path = "/materials.json";
+    private static Materials read(String path) {
         Map<String, Material> byName = new LinkedHashMap<>();
-        for (Material m : WorldJson.fromResource(path, Catalogue.class).materials()) {
+        for (Material m : WorldJson.MODEL.fromResource(path, Catalogue.class).materials()) {
             if (byName.put(m.name(), m) != null) {
                 throw new IllegalStateException(path + ": material " + m.name() + " is listed twice");
             }
         }
-        return byName;
+        return new Materials(byName);
     }
 }

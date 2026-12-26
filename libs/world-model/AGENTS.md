@@ -50,7 +50,8 @@ sources, in this module's packages. The rule test helpers (`FakeContext`,
   result, as `Spawn` does.
 - Take randomness from `ctx.random()`. `ctx.draw` logs a draw, and is only for
   the `hit` and `damage` of `libs/combat` (root `AGENTS.md`, "Randomness").
-- What the game makes from a prototype is varied with `Draws.vary`, unlogged.
+- What the game makes from a prototype is varied with `ctx.draws().vary`,
+  unlogged.
 - **A number a timed effect may change** (`Capacity`) is read through `Entity.changed`
   at `AreaView.time()`, never straight from its key; attributes through
   `Entity.affected`, once. Its breakdown gets `Breakdown.affected`.

@@ -164,7 +164,7 @@ class GameStatusApiTest extends WorldTest {
         String goblin = "entity:00000000-0000-4000-8000-0000000000e1";
         Entity player = entity(arena.player());
         Position beside = new Position(player.position().x() + 0.8, player.position().y());
-        tx.executeWithoutResult(_ -> store.create(((Creature) Prototypes.get("goblin").withPosition(beside)
+        tx.executeWithoutResult(_ -> store.create(((Creature) Prototypes.standard().get("goblin").withPosition(beside)
                 .withController(new Controller.User(SUB)))
                 .withNaturalWeapon(new WeaponStats("unarmed", 1e6, DamageTypes.SLASHING, 1e9, 1.0, 1.0, 0.0)).withId(goblin),
                 arena.area()));

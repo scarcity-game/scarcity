@@ -9,13 +9,13 @@ import org.junit.jupiter.api.Test;
 class InvalidInputTest {
 
     private static AbstractThrowableAssert<?, ? extends Throwable> entity(String json) {
-        return assertThatThrownBy(() -> WorldJson.fromJson(json, Entity.class))
+        return assertThatThrownBy(() -> WorldJson.MODEL.fromJson(json, Entity.class))
                 .isInstanceOf(WorldJsonException.class);
     }
 
     @Test
     void missingPosition() {
-        Entity unplaced = WorldJson.fromJson(
+        Entity unplaced = WorldJson.MODEL.fromJson(
                 "{\"resourceKind\":\"entity\",\"entityKind\":\"mob\",\"prototype\":\"orbiter\",\"name\":\"orbiter\",\"speed\":0.5}",
                 Entity.class);
         assertThatThrownBy(() -> unplaced.withId("entity:00000000-0000-4000-8000-000000000001").withVersion(1)
@@ -53,7 +53,7 @@ class InvalidInputTest {
         entity("""
                 {"resourceKind":"entity","entityKind":"mob","prototype":"o","name":"o","position":{"x":1.0,"y":0.0},"controller":{"kind":"ai"}}""")
                 .hasMessage("Entity at 'controller': kind: unknown Controller 'ai'");
-        assertThatThrownBy(() -> WorldJson.fromJson("{\"dist\":\"poisson\",\"value\":3}", Draw.class))
+        assertThatThrownBy(() -> WorldJson.MODEL.fromJson("{\"dist\":\"poisson\",\"value\":3}", Draw.class))
                 .isInstanceOf(WorldJsonException.class).hasMessageContaining("dist: unknown Draw 'poisson'");
     }
 
@@ -100,13 +100,14 @@ class InvalidInputTest {
         entity("""
                 {"resourceKind":"entity","entityKind":"fixed","prototype":"torch","name":"torch","position":{"x":0.5,"y":7.5},"light":{"radius":3.5}}""")
                 .hasMessage("Entity at 'light': light: unknown key");
-        assertThatThrownBy(() -> WorldJson.fromJson("{\"resourceKind\":\"game\",\"name\":\"g\",\"difficulty\":42}", Game.class))
+        assertThatThrownBy(() ->
+                WorldJson.MODEL.fromJson("{\"resourceKind\":\"game\",\"name\":\"g\",\"difficulty\":42}", Game.class))
                 .hasMessage("Game at 'difficulty': difficulty: unknown key");
     }
 
     @Test
     void areaWithoutTime() {
-        assertThatThrownBy(() -> WorldJson.fromJson(
+        assertThatThrownBy(() -> WorldJson.MODEL.fromJson(
                 "{\"resourceKind\":\"area\",\"name\":\"Test room\"}", Area.class))
                 .isInstanceOf(WorldJsonException.class)
                 .hasMessage("Area: time: required");

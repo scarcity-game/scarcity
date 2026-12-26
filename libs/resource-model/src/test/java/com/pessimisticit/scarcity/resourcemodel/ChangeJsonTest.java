@@ -85,9 +85,9 @@ class ChangeJsonTest {
         Entity after = changed.<Entity>withVersion(4).withChildren(List.of("item:b", "item:c"));
 
         Change update = Change.update(before, after, List.of("item:c"), List.of("item:a"));
-        ObjectNode applied = update.applyTo((ObjectNode) WorldJson.toTree(before));
+        ObjectNode applied = update.applyTo((ObjectNode) WorldJson.MODEL.toTree(before));
 
-        assertThat(applied.equals(Change::compareNodes, WorldJson.toTree(after))).isTrue();
+        assertThat(applied.equals(Change::compareNodes, WorldJson.MODEL.toTree(after))).isTrue();
     }
 
     @Test

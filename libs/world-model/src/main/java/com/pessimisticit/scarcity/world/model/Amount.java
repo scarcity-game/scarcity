@@ -9,9 +9,9 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 public record Amount(@JsonProperty(required = true) double flat, @JsonProperty(required = true) double share) {
 
     public Amount {
-        Check.nonNegative(flat, "flat");
-        Check.nonNegative(share, "share");
-        Check.positive(flat + share, "flat or share");
+        Check.of("flat").nonNegative(flat);
+        Check.of("share").nonNegative(share);
+        Check.of("flat or share").positive(flat + share);
     }
 
     /** So much, whoever it is for. */

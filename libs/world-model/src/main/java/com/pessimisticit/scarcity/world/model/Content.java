@@ -51,7 +51,7 @@ public interface Content {
             if (in == null) {
                 throw new IllegalStateException("missing content file " + path);
             }
-            return WorldJson.fromJson(new String(in.readAllBytes(), StandardCharsets.UTF_8), type);
+            return WorldJson.MODEL.fromJson(new String(in.readAllBytes(), StandardCharsets.UTF_8), type);
         } catch (IOException e) {
             throw new UncheckedIOException(path, e);
         }
@@ -72,18 +72,18 @@ public interface Content {
 
         private Holder() {
         }
+    }
 
-        private static Content find() {
-            Iterator<Content> found = ServiceLoader.load(Content.class).iterator();
-            if (!found.hasNext()) {
-                throw new IllegalStateException(
-                        "no game content on the classpath: add libs/codex (a " + Content.class.getName() + " service)");
-            }
-            Content content = found.next();
-            if (found.hasNext()) {
-                throw new IllegalStateException("more than one game content on the classpath");
-            }
-            return content;
+    private static Content find() {
+        Iterator<Content> found = ServiceLoader.load(Content.class).iterator();
+        if (!found.hasNext()) {
+            throw new IllegalStateException(
+                    "no game content on the classpath: add libs/codex (a " + Content.class.getName() + " service)");
         }
+        Content content = found.next();
+        if (found.hasNext()) {
+            throw new IllegalStateException("more than one game content on the classpath");
+        }
+        return content;
     }
 }

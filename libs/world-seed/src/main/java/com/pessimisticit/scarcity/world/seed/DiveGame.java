@@ -57,7 +57,7 @@ public final class DiveGame {
             if (in == null) {
                 throw new IllegalStateException("missing resource " + path);
             }
-            return WorldJson.fromJson(new String(in.readAllBytes(), StandardCharsets.UTF_8), Entity.class);
+            return WorldJson.MODEL.fromJson(new String(in.readAllBytes(), StandardCharsets.UTF_8), Entity.class);
         } catch (IOException e) {
             throw new UncheckedIOException(path, e);
         }

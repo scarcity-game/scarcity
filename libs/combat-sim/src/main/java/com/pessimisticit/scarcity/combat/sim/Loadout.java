@@ -24,7 +24,7 @@ public record Loadout(
         items = items == null ? null : List.copyOf(items);
         Map<String, Map<String, Integer>> byLevel = new LinkedHashMap<>();
         points.forEach((level, row) -> {
-            row.forEach((skill, value) -> Check.positive(value, "points." + level + "." + skill));
+            row.forEach((skill, value) -> Check.of("points." + level + "." + skill).positive(value));
             byLevel.put(level, Collections.unmodifiableMap(new LinkedHashMap<>(row)));
         });
         points = Collections.unmodifiableMap(byLevel);

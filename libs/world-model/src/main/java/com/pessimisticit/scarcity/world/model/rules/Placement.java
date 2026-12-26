@@ -60,7 +60,7 @@ record Placement(EffectContext effectContext) {
         Entity den = effectContext.peek(denId);
         double distance = den.radius() + mob.radius() + MARGIN;
         for (int i = 0; i < TRIES; i++) {
-            double angle = Draws.uniform(effectContext.random(), 0.0, 2 * Math.PI).value();
+            double angle = new Draws(effectContext.random()).uniform(0.0, 2 * Math.PI).value();
             Position spot = den.position().toward(angle, distance);
             if (free(denId, mob, spot)) {
                 return Optional.of(spot);

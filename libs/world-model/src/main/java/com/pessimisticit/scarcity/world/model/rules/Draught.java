@@ -23,8 +23,8 @@ public sealed interface Draught {
     /** Gives back {@code amount} of hp at once, and then works as {@code effectTemplate} says. */
     record Heals(Amount amount, EffectTemplate effectTemplate) implements Draught {
         public Heals {
-            Check.required(amount, "amount");
-            Check.required(effectTemplate, "effectTemplate");
+            Check.of("amount").required(amount);
+            Check.of("effectTemplate").required(effectTemplate);
         }
 
         @Override
@@ -42,7 +42,7 @@ public sealed interface Draught {
     /** Works for a while as {@code effectTemplate} says. */
     record Lasts(EffectTemplate effectTemplate) implements Draught {
         public Lasts {
-            Check.required(effectTemplate, "effectTemplate");
+            Check.of("effectTemplate").required(effectTemplate);
         }
 
         @Override

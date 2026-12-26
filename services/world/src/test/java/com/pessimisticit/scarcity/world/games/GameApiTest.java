@@ -105,7 +105,7 @@ class GameApiTest extends WorldTest {
         assertThat(queued(area)).contains(orbiter.id());
         assertThat(orbiter.prototype()).isEqualTo("orbiter");
         assertThat(orbiter.controller()).isEqualTo(new Controller.Service("orbital"));
-        assertThat(area.children()).hasSize(2 + TestArea.MICE.size() + TestArea.walls().size())
+        assertThat(area.children()).hasSize(2 + TestArea.MICE.size() + TestArea.standard().walls().size())
                 .doesNotContain(WorldIds.ORBITER, WorldIds.PILLAR);
         assertThat(postGame("{\"profile\":\"orbiter\",\"options\":[]}", TestSupport.userToken(SUB)).statusCode())
                 .isEqualTo(400);
@@ -132,7 +132,7 @@ class GameApiTest extends WorldTest {
         HttpResponse<String> game = get(port, "/api/world/resources/" + gameId, TestSupport.validToken());
         assertThat(game.statusCode()).isEqualTo(200);
         assertThat(json(game).path("children").path(0).asText()).isEqualTo(areaId);
-        assertThat(((Game) resource(gameId)).factions()).containsOnlyKeys("goblin", "beast");
+        assertThat(((Game) resource(gameId)).factions().byName()).containsOnlyKeys("goblin", "beast");
 
         List<Entity> children = children(areaId);
         assertThat(children).filteredOn(entity -> "den".equals(entity.prototype())).hasSize(3);

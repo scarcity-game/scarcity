@@ -22,8 +22,8 @@ public final class GainExperience extends CreatureEffect<GainExperience.Params> 
 
     public record Params(@JsonProperty(required = true) String entity, @JsonProperty(required = true) double levels) implements OnCreature {
         public Params {
-            Check.text(entity, "entity");
-            Check.positive(levels, "levels");
+            Check.of("entity").text(entity);
+            Check.of("levels").positive(levels);
         }
     }
 
@@ -38,7 +38,7 @@ public final class GainExperience extends CreatureEffect<GainExperience.Params> 
             return;
         }
         double before = creature.attributes().level();
-        double share = params.levels() * Progression.toNext(Progression.characterLevel(before));
+        double share = params.levels() * new Progression(before).toNext();
         ctx.result(new Result(share, before, Experience.gain(id, share, levelUp, ctx)));
     }
 }

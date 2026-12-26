@@ -24,7 +24,7 @@ class VersionChecksumTest {
         for (JsonNode c : cases) {
             Map<String, Long> versions = new LinkedHashMap<>();
             c.get("versions").properties().forEach(entry -> versions.put(entry.getKey(), entry.getValue().asLong()));
-            assertThat(VersionChecksum.hex(VersionChecksum.of(versions))).as(c.get("name").asString())
+            assertThat(VersionChecksum.of(versions).hex()).as(c.get("name").asString())
                     .isEqualTo(c.get("checksum").asString());
         }
     }
@@ -34,13 +34,13 @@ class VersionChecksumTest {
         Map<String, Long> versions = new LinkedHashMap<>();
         versions.put("entity:00000000-0000-4000-8000-0000ffffffff", 9L);
         versions.put("area:00000000-0000-4000-8000-000000000002", 4L);
-        int sum = VersionChecksum.of(versions);
+        int sum = VersionChecksum.of(versions).sum();
 
         int moved = sum - VersionChecksum.term("area:00000000-0000-4000-8000-000000000002", 4)
                 + VersionChecksum.term("area:00000000-0000-4000-8000-000000000002", 5);
         versions.put("area:00000000-0000-4000-8000-000000000002", 5L);
 
-        assertThat(moved).isEqualTo(VersionChecksum.of(versions));
+        assertThat(moved).isEqualTo(VersionChecksum.of(versions).sum());
     }
 
     @Test

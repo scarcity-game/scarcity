@@ -20,8 +20,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * LISTENs over its own connection, polled on a daemon thread: always on {@link Channels#TURNS}, and on each
- * area's channel ({@link Channels#area}) while that area is {@link #listen}ed to. The wanted channels are
+ * LISTENs over its own connection, polled on a daemon thread: always on {@link Channel#TURNS}, and on each
+ * area's channel ({@link Channel#ofArea}) while that area is {@link #listen}ed to. The wanted channels are
  * counted under one lock; the poll thread brings the connection's LISTENs in line with them every
  * {@value #POLL_MS} ms, and on a reconnect issues them all again. A dropped connection is reopened with
  * exponential backoff (250 ms to 10 s). Notifications sent while disconnected are lost (NOTIFY is not
@@ -41,11 +41,11 @@ public class PostgresChangeSubscriber implements ChangeSubscriber {
     /** Guards {@link #wanted}, {@link #active} and {@link #waiting}. */
     private final Object lock;
     /** Area channel to how many {@link #listen}s want it. */
-    private final Map<String, Integer> wanted;
+    private final Map<Channel, Integer> wanted;
     /** Area channels LISTENed on the current connection. */
-    private final Set<String> active;
+    private final Set<Channel> active;
     /** Futures of {@link #listen} calls whose channel isn't active yet. */
-    private final Map<String, List<CompletableFuture<Void>>> waiting;
+    private final Map<Channel, List<CompletableFuture<Void>>> waiting;
     private volatile boolean running;
     private volatile boolean listening;
     private volatile Thread thread;
@@ -73,7 +73,7 @@ public class PostgresChangeSubscriber implements ChangeSubscriber {
 
     @Override
     public CompletableFuture<Void> listen(String areaId) {
-        String channel = Channels.area(areaId);
+        Channel channel = Channel.ofArea(areaId);
         synchronized (lock) {
             wanted.merge(channel, 1, Integer::sum);
             if (active.contains(channel)) {
@@ -87,7 +87,7 @@ public class PostgresChangeSubscriber implements ChangeSubscriber {
 
     @Override
     public void unlisten(String areaId) {
-        String channel = Channels.area(areaId);
+        Channel channel = Channel.ofArea(areaId);
         synchronized (lock) {
             wanted.computeIfPresent(channel, (channelKey, count) -> count > 1 ? count - 1 : null);
         }
@@ -135,7 +135,7 @@ public class PostgresChangeSubscriber implements ChangeSubscriber {
     }
 
     /** The area channels LISTENed on the current connection; for tests. */
-    Set<String> activeChannels() {
+    Set<Channel> activeChannels() {
         synchronized (lock) {
             return Set.copyOf(active);
         }
@@ -181,10 +181,10 @@ public class PostgresChangeSubscriber implements ChangeSubscriber {
         } catch (SQLClientInfoException e) {
             LOG.debug("could not set application_name", e);
         }
-        execute(conn, "LISTEN", Channels.TURNS);
+        execute(conn, "LISTEN", Channel.TURNS);
         reconcile(conn);
         listening = true;
-        LOG.info("listening on {}", Channels.TURNS);
+        LOG.info("listening on {}", Channel.TURNS.name());
     }
 
     private void poll(Connection conn) throws SQLException {
@@ -209,21 +209,21 @@ public class PostgresChangeSubscriber implements ChangeSubscriber {
 
     /** LISTENs to each wanted channel not yet active and UNLISTENs each active one no longer wanted. */
     private void reconcile(Connection connection) throws SQLException {
-        Set<String> add = new HashSet<>();
-        Set<String> drop = new HashSet<>();
+        Set<Channel> add = new HashSet<>();
+        Set<Channel> drop = new HashSet<>();
         synchronized (lock) {
-            for (String ch : wanted.keySet()) {
+            for (Channel ch : wanted.keySet()) {
                 if (!active.contains(ch)) {
                     add.add(ch);
                 }
             }
-            for (String ch : active) {
+            for (Channel ch : active) {
                 if (!wanted.containsKey(ch)) {
                     drop.add(ch);
                 }
             }
         }
-        for (String ch : drop) {
+        for (Channel ch : drop) {
             // Out of active before the UNLISTEN, so a listen() meanwhile waits for the next round's LISTEN.
             synchronized (lock) {
                 if (wanted.containsKey(ch)) {
@@ -233,14 +233,14 @@ public class PostgresChangeSubscriber implements ChangeSubscriber {
             }
             execute(connection, "UNLISTEN", ch);
         }
-        for (String ch : add) {
+        for (Channel ch : add) {
             execute(connection, "LISTEN", ch);
             activated(ch);
         }
     }
 
     /** {@code channel} is LISTENed: completes its waiting futures (or, if no longer wanted, the next round drops it). */
-    private void activated(String channel) {
+    private void activated(Channel channel) {
         List<CompletableFuture<Void>> done;
         synchronized (lock) {
             active.add(channel);
@@ -251,17 +251,14 @@ public class PostgresChangeSubscriber implements ChangeSubscriber {
         }
     }
 
-    private static void execute(Connection connection, String verb, String channel) throws SQLException {
-        if (!Channels.valid(channel)) {
-            throw new IllegalArgumentException("not a channel of ours: " + channel);
-        }
+    private static void execute(Connection connection, String verb, Channel channel) throws SQLException {
         try (Statement s = connection.createStatement()) {
-            s.execute(verb + " " + channel);
+            s.execute(verb + " " + channel.name());
         }
     }
 
     private void dispatch(String channel, String payload) {
-        if (Channels.TURNS.equals(channel)) {
+        if (Channel.TURNS.name().equals(channel)) {
             decode(payload, TurnNotice.class).ifPresent(
                     notice -> turnListeners.forEach(listener -> guarded(() -> listener.onNotice(notice))));
         } else {

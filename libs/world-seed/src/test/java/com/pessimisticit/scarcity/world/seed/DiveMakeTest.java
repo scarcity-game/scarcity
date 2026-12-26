@@ -19,7 +19,8 @@ class DiveMakeTest {
 
     private static DungeonStart make(long seed) {
         SplittableRandom rng = new SplittableRandom(seed);
-        return new DiveGame("abc123").make(OWNER, Levels.make(0, rng, SMALL, SpawnTable.of(SpawnTable.DUNGEON)), rng);
+        return new DiveGame("abc123").make(OWNER, new Levels(SMALL, SpawnTable.of(SpawnTable.DUNGEON)).make(0, rng),
+                rng);
     }
 
     @Test
@@ -46,6 +47,6 @@ class DiveMakeTest {
                 dive1.finds().stream().map(FilledStash::stash))
                 .flatMap(entities -> entities).map(Entity::id).toList();
         assertThat(ids).doesNotHaveDuplicates().allMatch(id -> id.startsWith("entity:"))
-                .doesNotContain(WorldIds.DIVER, WorldIds.diveMob(0));
+                .doesNotContain(WorldIds.DIVER, WorldIds.DIVE_MOBS.id(0));
     }
 }

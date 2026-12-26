@@ -77,18 +77,19 @@ class SpawnTableTest {
     @Test
     void theHomeFloorFollowsTheMobsLevel() {
         DungeonBranch main = DUNGEON.dungeonBranch();
-        assertThat(main.homeFloor(Mobs.prototype("giant-rat").orElseThrow())).as("level 0.5, held to the first floor")
+        assertThat(main.homeFloor(Mobs.standard().prototype("giant-rat").orElseThrow()))
+                .as("level 0.5, held to the first floor")
                 .isEqualTo(1.0);
-        assertThat(main.homeFloor(Mobs.prototype("goblin").orElseThrow())).isEqualTo(4.0);
-        assertThat(main.homeFloor(Mobs.prototype("ogre").orElseThrow())).isEqualTo(13.0);
+        assertThat(main.homeFloor(Mobs.standard().prototype("goblin").orElseThrow())).isEqualTo(4.0);
+        assertThat(main.homeFloor(Mobs.standard().prototype("ogre").orElseThrow())).isEqualTo(13.0);
     }
 
     @Test
     void aSpeciesTooBigIsNeverDrawn() {
-        double ogre = Prototypes.get("ogre").radius();
+        double ogre = Prototypes.standard().get("ogre").radius();
         SplittableRandom rng = new SplittableRandom(1);
         for (int i = 0; i < 500; i++) {
-            assertThat(Prototypes.get(DUNGEON.draw(rng, 30, ogre)).radius()).isLessThanOrEqualTo(ogre);
+            assertThat(Prototypes.standard().get(DUNGEON.draw(rng, 30, ogre)).radius()).isLessThanOrEqualTo(ogre);
         }
     }
 
@@ -105,7 +106,7 @@ class SpawnTableTest {
 
     @Test
     void everySpeciesLivesInTheDungeonAndEveryFloorHasAGoodSelection() {
-        assertThat(DUNGEON.chances(0)).containsOnlyKeys(Mobs.all().keySet());
+        assertThat(DUNGEON.chances(0)).containsOnlyKeys(Mobs.standard().all().keySet());
         for (int depth = 0; depth < 25; depth++) {
             assertThat(DUNGEON.chances(depth).values().stream().filter(chance -> chance >= 0.03).count())
                     .as("species seen often on floor " + (depth + 1)).isGreaterThanOrEqualTo(6);
@@ -166,13 +167,13 @@ class SpawnTableTest {
         Set<String> listed = new HashSet<>(BY_PRODUCTS);
         DUNGEON.findChances(0).keySet().forEach(find -> listed.add(find.prototype()));
         assertThat(listed).as("a new item class goes in MainDungeonFinds, or here if it is a by-product")
-                .isEqualTo(ItemPrototypes.all().keySet());
+                .isEqualTo(ItemPrototypes.standard().all().keySet());
         assertThat(DUNGEON.findChances(0).keySet()).noneMatch(find -> BY_PRODUCTS.contains(find.prototype()));
     }
 
     @Test
     void healingIsTheCommonestPotionOnEveryFloorAndPermanentOnesAreRare() {
-        List<String> potions = ItemPrototypes.all().values().stream().filter(Potion.class::isInstance).map(Item::prototype).toList();
+        List<String> potions = ItemPrototypes.standard().all().values().stream().filter(Potion.class::isInstance).map(Item::prototype).toList();
         for (int depth = 0; depth < 25; depth++) {
             double healing = findChance("potion-of-healing", depth);
             for (String potion : potions) {

@@ -64,8 +64,8 @@ final class Den {
 
     /** A beast as the service reads it, with {@code share} of its hp. */
     static Entity beast(String prototype, String id, Position at, double share) {
-        Entity whole = Prototypes.get(prototype).withPosition(at).withId(id).withVersion(1);
-        return WorldJson.fromJson(WorldJson.toJson(whole.withHp(share * whole.maxHp())), Entity.class);
+        Entity whole = Prototypes.standard().get(prototype).withPosition(at).withId(id).withVersion(1);
+        return WorldJson.MODEL.fromJson(WorldJson.MODEL.toJson(whole.withHp(share * whole.maxHp())), Entity.class);
     }
 
     static Entity hero(Position at) {
@@ -78,7 +78,7 @@ final class Den {
         Map<String, Entity> told = new TreeMap<>();
         List<Shape.Polygon> walls = new ArrayList<>();
         CELLS.values().stream().filter(cell -> cell.kind() == Cell.Kind.WALL).forEach(cell -> {
-            Entity wall = Materials.get("granite").wall(cell).withId(cell.id().replace("cell:", "entity:"));
+            Entity wall = Materials.standard().get("granite").wall(cell).withId(cell.id().replace("cell:", "entity:"));
             told.put(wall.id(), wall);
             walls.add(new Shape.Polygon(cell.polygon()));
         });
@@ -87,7 +87,7 @@ final class Den {
         for (Entity other : others) {
             if (sight.perceives(other)) {
                 told.put(other.id(), other);
-                if (Factions.hostile(Factions.standard(), self, other)) {
+                if (Factions.standard().hostile(self, other)) {
                     foes.add(other);
                 }
             }
@@ -108,7 +108,7 @@ final class Den {
     }
 
     static Position to(Plan plan) {
-        return WorldJson.fromJson(plan.actionSpec().params(), Step.Params.class).to();
+        return WorldJson.MODEL.fromJson(plan.actionSpec().params(), Step.Params.class).to();
     }
 
     /** Where a step to {@code to} ends in {@code turn}'s area: there, or short of it at the first thing it touches. */

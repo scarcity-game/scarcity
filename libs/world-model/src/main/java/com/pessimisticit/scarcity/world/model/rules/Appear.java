@@ -24,7 +24,7 @@ public final class Appear implements Effect<Appear.Params> {
 
     public record Params(@JsonProperty(required = true) String placeholder) {
         public Params {
-            Check.text(placeholder, "placeholder");
+            Check.of("placeholder").text(placeholder);
         }
     }
 

@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Test;
 class CombatContentTest {
 
     private static Creature creature(String prototype) {
-        return (Creature) Prototypes.get(prototype);
+        return (Creature) Prototypes.standard().get(prototype);
     }
 
     @Test
@@ -23,7 +23,7 @@ class CombatContentTest {
         for (var entry : Kit.standard().entrySet()) {
             Creature mob = creature(entry.getKey());
             for (Kit kit : entry.getValue()) {
-                if (ItemPrototypes.get(kit.item().prototype()) instanceof Weapon weapon) {
+                if (ItemPrototypes.standard().get(kit.item().prototype()) instanceof Weapon weapon) {
                     assertThat(mob.skills()).as(entry.getKey() + " with " + kit.item().prototype())
                             .containsKey(weapon.weapon().skill());
                 }
@@ -33,7 +33,7 @@ class CombatContentTest {
 
     @Test
     void everyMobCanBeMadeFromItsPrototypeAndStrikes() {
-        for (Species species : Mobs.all().values()) {
+        for (Species species : Mobs.standard().all().values()) {
             assertThat(species.attributes().level()).as(species.prototype()).isBetween(0.5, 15.0);
             assertThat(species.naturalWeapon()).as(species.prototype()).isNotNull();
             assertThat(species.hp()).as(species.prototype()).isEqualTo(species.maxHp());

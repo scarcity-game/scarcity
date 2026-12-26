@@ -25,7 +25,7 @@ public final class Age implements Action<Age.Params> {
 
     public record Params(@JsonProperty(required = true) double duration) {
         public Params {
-            Check.positive(duration, "duration");
+            Check.of("duration").positive(duration);
         }
     }
 

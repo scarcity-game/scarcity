@@ -8,6 +8,7 @@ import com.pessimisticit.scarcity.controller.TurnFrame;
 import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.Compass;
 import com.pessimisticit.scarcity.world.model.Entity;
+import com.pessimisticit.scarcity.world.model.Factions;
 import com.pessimisticit.scarcity.world.model.Heard;
 import com.pessimisticit.scarcity.world.model.LastSeen;
 import com.pessimisticit.scarcity.world.model.Materials;
@@ -38,16 +39,17 @@ class RoamingTest {
     private static final double NOW = 100.0;
 
     private static Situation turn(Memory memory, Map<String, Entity> walls) {
-        Entity self = Prototypes.get("goblin").withPosition(ORIGIN).withId(SELF).withVersion(1);
+        Entity self = Prototypes.standard().get("goblin").withPosition(ORIGIN).withId(SELF).withVersion(1);
         Map<String, Entity> entities = new HashMap<>(walls);
         entities.put(SELF, self);
         return new Situation(new TurnFrame(AREA, SELF, 1, NOW), self, AreaView.of(AREA, new Area(AREA, NOW), entities),
-                Map.of(), memory);
+                Factions.NONE, memory);
     }
 
     private static Position goes(Memory memory, Map<String, Entity> walls) {
         Roaming roaming = new Roaming(1.0, 60.0, 20.0, new SplittableRandom(7), new Paths(ObservationRegistry.NOOP, "test"));
-        return WorldJson.fromJson(roaming.plan(turn(memory, walls)).actionSpec().params(), Step.Params.class).to();
+        return WorldJson.MODEL.fromJson(roaming.plan(turn(memory, walls)).actionSpec().params(), Step.Params.class)
+                .to();
     }
 
     private static Heard noise(double loudness, Compass direction, double time) {
@@ -88,7 +90,7 @@ class RoamingTest {
     @Test
     void withNoWayThereItGoesToTheSideOfIt() {
         // A block just north of it, too big to go round to a point inside it.
-        Entity block = Materials.get("granite").wall(List.of(new Position(-0.6, 0.3), new Position(5.0, 0.3),
+        Entity block = Materials.standard().get("granite").wall(List.of(new Position(-0.6, 0.3), new Position(5.0, 0.3),
                 new Position(5.0, 5.0), new Position(-0.6, 5.0))).withId(WALL).withVersion(1);
         Position to = goes(heard(noise(2.0, Compass.NORTH, 99.0)), Map.of(WALL, block));
         assertThat(ORIGIN.compassTo(to)).as("neither north-west nor north-east is free").isEqualTo(Compass.WEST);

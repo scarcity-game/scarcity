@@ -33,7 +33,7 @@ public final class Placeholder extends Fixed {
      */
     public Placeholder(String name, Entity entity, List<Item> items) {
         super(PROTOTYPE, name);
-        Check.required(entity, "entity");
+        Check.of("entity").required(entity);
         this.entity = entity;
         this.items = items;
         validate();
@@ -57,10 +57,10 @@ public final class Placeholder extends Fixed {
         }
         // The superclass constructor validates before the entity is set; the constructor checks it then.
         if (entity != null) {
-            Ids.require("entity", entity.id());
+            ResourceKind.ENTITY.requireId(entity.id());
         }
         items = items == null ? List.of() : List.copyOf(items);
-        items.forEach(item -> Ids.require("item", item.id()));
+        items.forEach(item -> ResourceKind.ITEM.requireId(item.id()));
     }
 
     /** It only holds a place: it has no mass and no radius. */

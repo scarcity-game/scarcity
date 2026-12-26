@@ -10,10 +10,10 @@ import java.util.random.RandomGenerator;
 public record Attributes(double level, double strength, double dexterity, double intelligence) {
 
     public Attributes {
-        Check.positive(level, "level");
-        Check.positive(strength, "strength");
-        Check.positive(dexterity, "dexterity");
-        Check.positive(intelligence, "intelligence");
+        Check.of("level").positive(level);
+        Check.of("strength").positive(strength);
+        Check.of("dexterity").positive(dexterity);
+        Check.of("intelligence").positive(intelligence);
     }
 
     /**
@@ -21,7 +21,7 @@ public record Attributes(double level, double strength, double dexterity, double
      * comes in wholes, as a level-up does; other rules read the exact {@code level}.
      */
     public int characterLevel() {
-        return Progression.characterLevel(level);
+        return new Progression(level).characterLevel();
     }
 
     /** These attributes at another {@code level}. */
@@ -56,7 +56,7 @@ public record Attributes(double level, double strength, double dexterity, double
 
     /** What a strength or a dexterity of {@code attribute} adds to {@link #regenerationFactor}. */
     public static double regenerationGain(double attribute) {
-        return Soft.of(attribute, Progression.REGENERATION_K);
+        return new Soft(Progression.REGENERATION_K).of(attribute);
     }
 
     /**
@@ -64,14 +64,11 @@ public record Attributes(double level, double strength, double dexterity, double
      * {@link Draws#VARIATION} of each), drawn in the order level, strength, dexterity, intelligence.
      */
     public Attributes vary(RandomGenerator rng) {
+        Draws draws = new Draws(rng);
         return new Attributes(
-                varied(rng, level),
-                varied(rng, strength),
-                varied(rng, dexterity),
-                varied(rng, intelligence));
-    }
-
-    private static double varied(RandomGenerator rng, double value) {
-        return Draws.vary(rng, value, Draws.VARIATION).value();
+                draws.vary(level, Draws.VARIATION).value(),
+                draws.vary(strength, Draws.VARIATION).value(),
+                draws.vary(dexterity, Draws.VARIATION).value(),
+                draws.vary(intelligence, Draws.VARIATION).value());
     }
 }

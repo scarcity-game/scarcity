@@ -18,7 +18,6 @@ import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.Controller;
 import com.pessimisticit.scarcity.world.model.Creature;
 import com.pessimisticit.scarcity.world.model.Entity;
-import com.pessimisticit.scarcity.world.model.Factions;
 import com.pessimisticit.scarcity.world.model.Heard;
 import com.pessimisticit.scarcity.world.model.Materials;
 import com.pessimisticit.scarcity.world.model.Memory;
@@ -73,12 +72,13 @@ class BandTest {
                     .withHp(1000.0).withMaxHp(1000.0).withActions(List.of("step", "wait", "yell")).withController(USER)
                     .withPosition(hero));
             for (int i = 0; i < GOBLINS; i++) {
-                put(id(10 + i), ((Creature) Prototypes.get("goblin")).withPosition(new Position(4.0 + 2 * i, 3.0 + i)));
+                put(id(10 + i), ((Creature) Prototypes.standard().get("goblin"))
+                        .withPosition(new Position(4.0 + 2 * i, 3.0 + i)));
             }
             double[][] walls = {{-1, -1, 41, 0}, {-1, 12, 41, 13}, {-1, -1, 0, 13}, {40, -1, 41, 13}, {20, -1, 20.5, 10}};
             for (int i = 0; i < walls.length; i++) {
                 double[] wall = walls[i];
-                put(id(90 + i), Materials.get("granite").wall(List.of(new Position(wall[0], wall[1]),
+                put(id(90 + i), Materials.standard().get("granite").wall(List.of(new Position(wall[0], wall[1]),
                         new Position(wall[2], wall[1]), new Position(wall[2], wall[3]), new Position(wall[0], wall[3]))));
             }
         }
@@ -109,7 +109,7 @@ class BandTest {
                 }
             });
             List<Entity> foes = told.values().stream().filter(other -> other instanceof Creature && other.damageable()
-                    && Factions.hostile(view.factions(), self, other)).toList();
+                    && view.factions().hostile(self, other)).toList();
             Memory memory = look.sight().remembered(memories.getOrDefault(id, Memory.NONE), foes, turn.since());
             told.put(id, self);
             TurnAnswer answer = planner.decide(new Situation(new TurnFrame(AREA, id, 1, turn.since()), self,

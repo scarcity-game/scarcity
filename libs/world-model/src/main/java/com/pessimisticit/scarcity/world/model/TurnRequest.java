@@ -4,7 +4,6 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.List;
-import java.util.Map;
 
 /**
  * The body world POSTs to an intelligence service's {@code /turn} (docs/actions.md, "Intelligence
@@ -35,22 +34,22 @@ public record TurnRequest(
         @JsonProperty(required = true) Entity self,
         @JsonProperty(required = true) List<Entity> entities,
         @JsonProperty(required = true) List<Cell> cells,
-        @JsonInclude(JsonInclude.Include.NON_EMPTY) Map<String, Faction> factions,
+        @JsonInclude(JsonInclude.Include.NON_EMPTY) Factions factions,
         Memory memory,
         @JsonInclude(JsonInclude.Include.NON_NULL) Double passage) {
 
     public TurnRequest {
-        Check.text(area, "area");
-        Check.text(entity, "entity");
-        Check.nonNegative(since, "since");
-        Check.nonNegative(range, "range");
-        Check.required(self, "self");
+        Check.of("area").text(area);
+        Check.of("entity").text(entity);
+        Check.of("since").nonNegative(since);
+        Check.of("range").nonNegative(range);
+        Check.of("self").required(self);
         if (!self.id().equals(entity)) {
             throw new IllegalArgumentException("self: is " + self.id() + ", not the turn's entity " + entity);
         }
-        entities = List.copyOf(Check.required(entities, "entities"));
-        cells = List.copyOf(Check.required(cells, "cells"));
-        factions = factions == null ? Map.of() : Factions.checked(factions);
+        entities = List.copyOf(Check.of("entities").required(entities));
+        cells = List.copyOf(Check.of("cells").required(cells));
+        factions = factions == null ? Factions.NONE : factions.checked();
         memory = memory == null ? Memory.NONE : memory;
     }
 
@@ -70,14 +69,14 @@ public record TurnRequest(
         private Entity self;
         private List<Entity> entities;
         private List<Cell> cells;
-        private Map<String, Faction> factions;
+        private Factions factions;
         private Memory memory;
         private Double passage;
 
         private Builder() {
             this.entities = List.of();
             this.cells = List.of();
-            this.factions = Map.of();
+            this.factions = Factions.NONE;
             this.memory = Memory.NONE;
         }
 
@@ -130,7 +129,7 @@ public record TurnRequest(
         }
 
         /** The faction relations of the area's game; unset, none: every faction neutral. */
-        public Builder factions(Map<String, Faction> relations) {
+        public Builder factions(Factions relations) {
             this.factions = relations;
             return this;
         }

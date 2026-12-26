@@ -19,7 +19,7 @@ class MemoryTest {
             new Position(2.5, 5.0), new Position(2.0, 5.0)));
 
     private static Entity goblin(int number, Position at) {
-        return Prototypes.get("goblin").withPosition(at)
+        return Prototypes.standard().get("goblin").withPosition(at)
                 .withId("entity:00000000-0000-4000-8000-0000000001" + String.format("%02d", number));
     }
 
@@ -86,22 +86,22 @@ class MemoryTest {
     @Test
     void whatANewerPodSavedReadsWithoutTheKeysItAdded() {
         Memory memory = seen(1.5, goblin(1, THERE)).withMind(new Mind(Mind.Mode.HUNT, 1.0, null, null));
-        ObjectNode newer = WorldJson.toObject(memory);
+        ObjectNode newer = WorldJson.MODEL.toObject(memory);
         newer.putArray("smelt").addObject().put("of", "blood");
         ((ObjectNode) newer.path("lastSeen").path(0)).put("sure", 0.5);
         ((ObjectNode) newer.path("mind")).put("mood", "sulky");
-        assertThat(WorldJson.fromJson(newer.toString(), Memory.class)).isEqualTo(memory);
+        assertThat(WorldJson.MODEL.fromJson(newer.toString(), Memory.class)).isEqualTo(memory);
     }
 
     @Test
     void itReadsBackFromItsJson() {
         Memory memory = seen(1.5, goblin(1, THERE)).hearing(noise(2.0)).hearing(new Heard(Noise.Kind.YELL, 9.0, null, 3.0));
-        assertThat(WorldJson.fromJson(WorldJson.toJson(memory), Memory.class)).isEqualTo(memory);
+        assertThat(WorldJson.MODEL.fromJson(WorldJson.MODEL.toJson(memory), Memory.class)).isEqualTo(memory);
     }
 
     @Test
     void oneStoredBeforeMobsCouldHearStillReads() {
-        assertThat(WorldJson.fromJson("{\"lastSeen\":[]}", Memory.class)).isEqualTo(Memory.NONE);
-        assertThat(WorldJson.toJson(Memory.NONE)).isEqualTo("{\"lastSeen\":[]}");
+        assertThat(WorldJson.MODEL.fromJson("{\"lastSeen\":[]}", Memory.class)).isEqualTo(Memory.NONE);
+        assertThat(WorldJson.MODEL.toJson(Memory.NONE)).isEqualTo("{\"lastSeen\":[]}");
     }
 }

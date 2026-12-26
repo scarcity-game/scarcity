@@ -101,9 +101,9 @@ class CellMeshTest {
         CellMesh again = CellMesh.of(mesh.cells());
         assertThat(again.cells()).isEqualTo(mesh.cells());
         Cell cell = mesh.cells().get(0);
-        assertThat(WorldJson.fromJson(WorldJson.toJson(cell), Resource.class))
+        assertThat(WorldJson.MODEL.fromJson(WorldJson.MODEL.toJson(cell), Resource.class))
                 .isEqualTo(cell);
-        assertThat(WorldJson.toJson(at(mesh, 3.5, 2.5))).contains("\"kind\":\"floor\"", "\"clearance\":0.5");
+        assertThat(WorldJson.MODEL.toJson(at(mesh, 3.5, 2.5))).contains("\"kind\":\"floor\"", "\"clearance\":0.5");
     }
 
     @Test

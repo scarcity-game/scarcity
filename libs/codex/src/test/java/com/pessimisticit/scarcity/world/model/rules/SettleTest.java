@@ -46,9 +46,9 @@ class SettleTest {
 
     @Test
     void itemsAreReckonedByCountOrByMass() {
-        assertThat(ItemPrototypes.get("pebble").measure()).isEqualTo(Item.Measure.COUNT);
-        assertThat(ItemPrototypes.get("rubble").measure()).isEqualTo(Item.Measure.MASS);
-        assertThat(ItemPrototypes.get("short-sword").measure()).isEqualTo(Item.Measure.UNIQUE);
+        assertThat(ItemPrototypes.standard().get("pebble").measure()).isEqualTo(Item.Measure.COUNT);
+        assertThat(ItemPrototypes.standard().get("rubble").measure()).isEqualTo(Item.Measure.MASS);
+        assertThat(ItemPrototypes.standard().get("short-sword").measure()).isEqualTo(Item.Measure.UNIQUE);
         Item three = pebble(30.0).combine(pebble(31.0)).combine(pebble(29.5));
         assertThat(three.count()).isEqualTo(3.0);
         assertThat(three.mass()).isEqualTo(90.5);
@@ -56,10 +56,10 @@ class SettleTest {
         assertThat(heap.count()).isNull();
         assertThat(heap.mass()).isEqualTo(42.5);
         assertThatThrownBy(() -> heap.combine(pebble(30.0))).hasMessageContaining("doesn't combine");
-        assertThat(WorldJson.toJson(three))
+        assertThat(WorldJson.MODEL.toJson(three))
                 .isEqualTo("{\"resourceKind\":\"item\",\"prototype\":\"pebble\",\"name\":\"pebble\",\"measure\":\"count\","
                         + "\"count\":3.0,\"mass\":90.5,\"throwable\":true}");
-        assertThat(WorldJson.fromJson(WorldJson.toJson(heap), Item.class)).isEqualTo(heap);
+        assertThat(WorldJson.MODEL.fromJson(WorldJson.MODEL.toJson(heap), Item.class)).isEqualTo(heap);
     }
 
     @Test
@@ -134,13 +134,13 @@ class SettleTest {
         assertThat(one.likes(pebble(30.0))).isFalse();
         assertThat(pebble(30.0).likes(one)).isFalse();
         assertThatThrownBy(() -> one.combine(other)).hasMessageContaining("doesn't combine");
-        assertThat(WorldJson.toJson(one))
+        assertThat(WorldJson.MODEL.toJson(one))
                 .isEqualTo("{\"resourceKind\":\"item\",\"prototype\":\"short-sword\",\"name\":\"short sword\","
                         + "\"measure\":\"unique\",\"mass\":900.0,\"slots\":[\"hand.main\"],"
                         + "\"weapon\":{\"skill\":\"swords\",\"damage\":2.0,\"damageTypes\":{\"slashing\":0.7,"
                         + "\"piercing\":0.3,\"bludgeoning\":0.0},\"accuracy\":1.0,\"reach\":0.6,"
                         + "\"strikeTime\":1.0,\"finesse\":0.5}}");
-        assertThatThrownBy(() -> WorldJson.fromJson(
+        assertThatThrownBy(() -> WorldJson.MODEL.fromJson(
                 "{\"resourceKind\":\"item\",\"prototype\":\"short-sword\",\"name\":\"short sword\","
                         + "\"measure\":\"unique\",\"count\":1.0,\"mass\":900.0}", Item.class))
                 .hasMessageContaining("count");

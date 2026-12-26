@@ -1,6 +1,6 @@
 package com.pessimisticit.scarcity.world;
 
-import com.pessimisticit.scarcity.world.play.Callers;
+import com.pessimisticit.scarcity.world.play.Caller;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -23,7 +23,7 @@ import org.springframework.security.web.SecurityFilterChain;
  * Every request under {@code /api/world/**} needs a JWT minted by auth (RS256, {@code iss}
  * checked, signature verified against auth's JWKS). Stateless; no CSRF, no redirects, a
  * bare 401 otherwise. A service principal's token (auth's {@code POST /api/auth/service-token})
- * carries {@code kind=service} ({@link Callers}); a {@code kind} other than that, {@code user} or
+ * carries {@code kind=service} ({@link Caller}); a {@code kind} other than that, {@code user} or
  * none is rejected. Actuator is on another port and is not secured, as in auth.
  */
 @Configuration(proxyBeanMethods = false)
@@ -44,8 +44,8 @@ public class SecurityConfig {
     }
 
     private static OAuth2TokenValidatorResult knownKind(Jwt jwt) {
-        String kind = jwt.getClaimAsString(Callers.KIND);
-        if (kind == null || Callers.USER.equals(kind) || Callers.SERVICE.equals(kind)) {
+        String kind = jwt.getClaimAsString(Caller.KIND);
+        if (kind == null || Caller.USER.equals(kind) || Caller.SERVICE.equals(kind)) {
             return OAuth2TokenValidatorResult.success();
         }
         return OAuth2TokenValidatorResult.failure(

@@ -4,12 +4,15 @@ import com.pessimisticit.scarcity.auth.user.AuthExceptions.BadCredentialsExcepti
 import com.pessimisticit.scarcity.auth.user.AuthExceptions.InvalidRequestException;
 import com.pessimisticit.scarcity.auth.user.AuthExceptions.InvalidTokenException;
 import com.pessimisticit.scarcity.auth.user.AuthExceptions.UsernameTakenException;
+import java.sql.SQLTransientConnectionException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
+import org.springframework.transaction.CannotCreateTransactionException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
@@ -57,13 +60,33 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     }
     @ExceptionHandler(Exception.class)
     ResponseEntity<ProblemDetail> unexpected(Exception exception) {
-        if (DatabaseUnavailable.causedBy(exception)) {
+        if (databaseUnreachable(exception)) {
             return unavailable(exception);
         }
         LOG.error("Unhandled exception", exception);
         return ResponseEntity.internalServerError()
                 .body(ProblemDetail.forStatusAndDetail(HttpStatus.INTERNAL_SERVER_ERROR, "Internal error"));
     }
+    /**
+     * Tells "the database cannot be reached" from every other failure. Only connection-level failures count;
+     * constraint violations and other data access errors are real bugs (500). True if the exception or any cause
+     * is one the pool or the transaction manager throws when no connection can be had: Spring's
+     * {@link DataAccessResourceFailureException} (which includes {@code CannotGetJdbcConnectionException}),
+     * {@link CannotCreateTransactionException}, or Hikari's {@link SQLTransientConnectionException}.
+     */
+    private static boolean databaseUnreachable(Throwable error) {
+        Throwable cause = error;
+        while (cause != null) {
+            if (cause instanceof DataAccessResourceFailureException
+                    || cause instanceof CannotCreateTransactionException
+                    || cause instanceof SQLTransientConnectionException) {
+                return true;
+            }
+            cause = cause.getCause() == cause ? null : cause.getCause();
+        }
+        return false;
+    }
+
     private ResponseEntity<ProblemDetail> unavailable(Exception exception) {
         LOG.warn("Database unavailable: {}", exception.toString());
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE,

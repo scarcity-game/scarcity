@@ -25,8 +25,8 @@ public final class Depart implements Effect<Depart.Params> {
 
     public record Params(@JsonProperty(required = true) String entity, @JsonProperty(required = true) String stairs) {
         public Params {
-            Check.text(entity, "entity");
-            Check.text(stairs, "stairs");
+            Check.of("entity").text(entity);
+            Check.of("stairs").text(stairs);
         }
     }
 

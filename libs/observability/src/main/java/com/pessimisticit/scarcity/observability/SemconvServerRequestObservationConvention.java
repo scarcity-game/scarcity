@@ -43,7 +43,7 @@ public class SemconvServerRequestObservationConvention extends DefaultServerRequ
 
     @Override
     public String getContextualName(ServerRequestObservationContext context) {
-        String method = HttpSemconv.spanMethod(context.getCarrier().getMethod());
+        String method = new SemconvMethod(context.getCarrier().getMethod()).spanName();
         String route = route(context);
         return route == null ? method : method + " " + route;
     }
@@ -52,15 +52,23 @@ public class SemconvServerRequestObservationConvention extends DefaultServerRequ
     public KeyValues getHighCardinalityKeyValues(ServerRequestObservationContext context) {
         HttpServletRequest request = context.getCarrier();
         List<KeyValue> keyValues = new ArrayList<>();
-        keyValues.add(KeyValue.of("http.request.method", HttpSemconv.method(request.getMethod())));
+        keyValues.add(KeyValue.of("http.request.method", new SemconvMethod(request.getMethod()).attribute()));
         addIfPresent(keyValues, "url.path", request.getRequestURI());
         addIfPresent(keyValues, "url.scheme", request.getScheme());
         addIfPresent(keyValues, "http.route", route(context));
         addIfPresent(keyValues, "error.type", errorType(context));
         addIfPresent(keyValues, "server.address", request.getServerName());
-        addIfPresent(keyValues, "network.protocol.version", HttpSemconv.protocolVersion(request.getProtocol()));
+        addIfPresent(keyValues, "network.protocol.version", protocolVersion(request.getProtocol()));
         addIfPresent(keyValues, "user_agent.original", userAgent(request));
         return KeyValues.of(keyValues);
+    }
+
+    /** {@code "HTTP/1.1"} becomes {@code "1.1"}; null if it doesn't look like HTTP. */
+    private static String protocolVersion(String protocol) {
+        if (protocol == null || !protocol.startsWith("HTTP/") || protocol.length() == 5) {
+            return null;
+        }
+        return protocol.substring(5);
     }
 
     private static void addIfPresent(List<KeyValue> keyValues, String key, String value) {

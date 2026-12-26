@@ -1,6 +1,5 @@
 package com.pessimisticit.scarcity.subscriptions;
 
-import com.pessimisticit.scarcity.world.model.Ids;
 import com.pessimisticit.scarcity.world.model.ResourceKind;
 import java.util.Collection;
 import java.util.Map;
@@ -153,7 +152,7 @@ public class SubscriptionsHandler extends TextWebSocketHandler {
     /** The frame's area id if it is a well-formed {@code area:...} id; else an error is sent and null returned. */
     private String areaOf(Client client, JsonNode frame) {
         JsonNode areaNode = frame.get("area");
-        if (areaNode == null || !areaNode.isTextual() || !Ids.isValid(areaNode.asText()) || Ids.kindOf(areaNode.asText()) != ResourceKind.AREA) {
+        if (areaNode == null || !areaNode.isTextual() || !ResourceKind.AREA.owns(areaNode.asText())) {
             error(client, "invalid area id");
             return null;
         }

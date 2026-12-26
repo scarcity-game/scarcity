@@ -20,8 +20,8 @@ public record Category(@JsonProperty(required = true) List<Slot> slots) {
     private static final Map<String, Category> STANDARD = load();
 
     public Category {
-        Check.required(slots, "slots");
-        slots.forEach(slot -> Check.required(slot, "slots"));
+        Check.of("slots").required(slots);
+        slots.forEach(slot -> Check.of("slots").required(slot));
         EnumSet<Slot> set = slots.isEmpty() ? EnumSet.noneOf(Slot.class) : EnumSet.copyOf(slots);
         if (set.size() != slots.size()) {
             throw new IllegalArgumentException("slots: a slot listed twice in " + slots);
@@ -45,6 +45,6 @@ public record Category(@JsonProperty(required = true) List<Slot> slots) {
 
     private static Map<String, Category> load() {
         return Collections.unmodifiableMap(
-                new LinkedHashMap<>(WorldJson.fromResource("/categories.json", File.class).categories()));
+                new LinkedHashMap<>(WorldJson.MODEL.fromResource("/categories.json", File.class).categories()));
     }
 }
