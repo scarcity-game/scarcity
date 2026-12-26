@@ -67,6 +67,26 @@
       </property>
     </properties>
   </rule>
+  <rule name="StaticUtilityClass" language="java"
+      message="''{0}'' only holds static methods: move them onto the types they are about, or make it an object"
+      class="net.sourceforge.pmd.lang.rule.xpath.XPathRule">
+    <description>A class with a private no-argument constructor, static methods
+      and no instance methods is a bag of procedures. A behaviour belongs on the
+      type it is about, or on a small object that holds what the methods pass
+      around. A holder of constants only, with no methods, is fine (#615). Never
+      enable PMD's UseUtilityClass: it asks for the opposite.</description>
+    <priority>3</priority>
+    <properties>
+      <property name="xpath">
+        <value><![CDATA[
+//ClassDeclaration[@Interface = false()]
+  [ClassBody/ConstructorDeclaration[pmd-java:modifiers() = 'private'][FormalParameters[count(FormalParameter) = 0]]]
+  [ClassBody/MethodDeclaration]
+  [not(ClassBody/MethodDeclaration[not(pmd-java:modifiers() = 'static')])]
+        ]]></value>
+      </property>
+    </properties>
+  </rule>
   <rule name="SwitchOnString" language="java"
       message="Dispatch on a sealed type or an enum, not on a String"
       class="net.sourceforge.pmd.lang.rule.xpath.XPathRule">

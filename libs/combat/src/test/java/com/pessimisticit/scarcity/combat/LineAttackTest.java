@@ -39,7 +39,7 @@ class LineAttackTest {
     private static final String CARRIED = "item:created-1";
 
     private static Entity goblin() {
-        return Prototypes.get("goblin").withPosition(new Position(5.0, 4.0)).withSkills(Map.of());
+        return Prototypes.standard().get("goblin").withPosition(new Position(5.0, 4.0)).withSkills(Map.of());
     }
 
     private static Entity thrower() {
@@ -56,7 +56,7 @@ class LineAttackTest {
     }
 
     private static Item pebbles(double count) {
-        Item pebble = ItemPrototypes.get("pebble");
+        Item pebble = ItemPrototypes.standard().get("pebble");
         return IntStream.range(1, (int) count).mapToObj(_ -> pebble).reduce(pebble, Item::combine);
     }
 
@@ -86,7 +86,7 @@ class LineAttackTest {
     @Test
     void theLastPebbleAndAWieldedDaggerLeaveTheThrower() {
         assertThat(thrown(thrower(), pebbles(1.0), goblin(), 9.0).items()).isEmpty();
-        Item fine = ((Equippable) ItemPrototypes.get("dagger")).withQuality(Quality.FINE);
+        Item fine = ((Equippable) ItemPrototypes.standard().get("dagger")).withQuality(Quality.FINE);
         FakeContext ctx = thrown(thrower(), fine.withEquipped(true), goblin(), 9.0);
         assertThat(ctx.items()).isEmpty();
         assertThat(result(ctx).thrown()).isEqualTo("fine dagger");
@@ -95,7 +95,7 @@ class LineAttackTest {
 
     @Test
     void aHitDoesDamageByMassAttributesAndTheThrowingSkill() {
-        Item dagger = ItemPrototypes.get("dagger");
+        Item dagger = ItemPrototypes.standard().get("dagger");
         FakeContext ctx = thrown(thrower().withSkills(Map.of("throwing", 9.0)), dagger, goblin(), 9.0);
         // Four fifths of a dagger's power is dexterity's: 3 x 0.2 + 5 x 0.8.
         double mean = LineAttack.THROWN_DAMAGE * Math.sqrt(0.45) * (1 + Math.log1p(4.6 / MeleeAttack.STRENGTH_K))
@@ -110,7 +110,7 @@ class LineAttackTest {
 
     @Test
     void aMissHurtsNobodyAndLandsAtTheTargetsNearEdgeAsAHitDoes() {
-        FakeContext miss = thrown(thrower(), ItemPrototypes.get("dagger"), goblin(), -9.0);
+        FakeContext miss = thrown(thrower(), ItemPrototypes.standard().get("dagger"), goblin(), -9.0);
         assertThat(result(miss).hit()).isNull();
         assertThat(miss.triggered).extracting(EffectCall::type)
                 .containsExactly("discover-skill", "discover-skill", "settle", "noise");
@@ -118,7 +118,8 @@ class LineAttackTest {
         Position point = params(miss, Settle.Params.class).at();
         assertThat(point.x()).isCloseTo(5.0 + goblin().radius(), within(1e-9));
         assertThat(point.y()).isCloseTo(4.0, within(1e-9));
-        assertThat(result(thrown(thrower(), ItemPrototypes.get("dagger"), goblin(), 9.0)).point()).isEqualTo(point);
+        assertThat(result(thrown(thrower(), ItemPrototypes.standard().get("dagger"), goblin(), 9.0)).point())
+                .isEqualTo(point);
     }
 
     @Test
@@ -170,6 +171,6 @@ class LineAttackTest {
         assertThat(odds.damage().mean()).isCloseTo(((Damage.Result) ctx.result).taken(), within(1e-9));
         assertThat(odds.duration()).isEqualTo(Throw.THROW_TIME);
         assertThat(odds.distance()).isCloseTo(3.0 - 0.3 - goblin().radius(), within(1e-9));
-        assertThat(odds.range()).isEqualTo(new Missile(thrower(), ItemPrototypes.get("pebble")).range());
+        assertThat(odds.range()).isEqualTo(new Missile(thrower(), ItemPrototypes.standard().get("pebble")).range());
     }
 }

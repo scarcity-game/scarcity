@@ -128,8 +128,8 @@ public abstract class Item extends Resource {
      */
     public record Breakage(double chance, ItemTemplate debris) {
         public Breakage {
-            Check.probability(chance, "chance");
-            Check.required(debris, "debris");
+            Check.of("chance").probability(chance);
+            Check.of("debris").required(debris);
         }
     }
 
@@ -192,13 +192,13 @@ public abstract class Item extends Resource {
     @Override
     protected void validate() {
         super.validate();
-        Check.text(prototype, "prototype");
-        Check.text(name, "name");
-        Check.required(measure, "measure");
-        Check.required(mass, "mass");
-        Check.positive(mass, "mass");
+        Check.of("prototype").text(prototype);
+        Check.of("name").text(name);
+        Check.of("measure").required(measure);
+        Check.of("mass").required(mass);
+        Check.of("mass").positive(mass);
         if (measure == Measure.COUNT) {
-            Check.required(count, "count");
+            Check.of("count").required(count);
             if (count < 1.0 || count != Math.rint(count)) {
                 throw new IllegalArgumentException("count: a whole number of at least 1, got " + count);
             }
@@ -207,7 +207,7 @@ public abstract class Item extends Resource {
         }
         throwable = Boolean.FALSE.equals(throwable) ? null : throwable;
         if (throwable != null) {
-            Check.required(thrown(), "throwable");
+            Check.of("throwable").required(thrown());
         }
     }
 }

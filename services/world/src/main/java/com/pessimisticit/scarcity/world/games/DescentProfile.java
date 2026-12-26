@@ -34,7 +34,7 @@ class DescentProfile implements GameProfile {
 
     @Override
     public Games.Made make(JsonNode options, Owner owner) {
-        DescentGame.Options descentOptions = WorldJson.fromJson(options, DescentGame.Options.class, "options");
+        DescentGame.Options descentOptions = WorldJson.MODEL.fromJson(options, DescentGame.Options.class, "options");
         characterForm.check(descentOptions.character());
         return games.descent(descentOptions, owner);
     }

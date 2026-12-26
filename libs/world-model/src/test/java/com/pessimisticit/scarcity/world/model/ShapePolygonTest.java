@@ -38,9 +38,9 @@ class ShapePolygonTest {
     @Test
     void aCellWritesItsPolygonAsAPlainListAndReadsItBack() {
         String triangle = "[{\"x\":0.0,\"y\":0.0},{\"x\":3.0,\"y\":0.0},{\"x\":0.0,\"y\":3.0}]";
-        Cell cell = WorldJson.fromJson(CELL.formatted(triangle), Cell.class);
+        Cell cell = WorldJson.MODEL.fromJson(CELL.formatted(triangle), Cell.class);
 
-        assertThat(WorldJson.toTree(cell).get("polygon")).isEqualTo(WorldJson.readTree(triangle));
+        assertThat(WorldJson.MODEL.toTree(cell).get("polygon")).isEqualTo(WorldJson.MODEL.readTree(triangle));
         assertThat(cell.shape()).isEqualTo(new Shape.Polygon(cell.polygon()));
     }
 
@@ -48,9 +48,9 @@ class ShapePolygonTest {
     void aBadPolygonInJsonIsAnErrorNamingTheKey() {
         String clockwise = "[{\"x\":0.0,\"y\":0.0},{\"x\":0.0,\"y\":3.0},{\"x\":3.0,\"y\":0.0}]";
 
-        assertThatThrownBy(() -> WorldJson.fromJson(CELL.formatted(clockwise), Cell.class))
+        assertThatThrownBy(() -> WorldJson.MODEL.fromJson(CELL.formatted(clockwise), Cell.class))
                 .isInstanceOf(WorldJsonException.class).hasMessageContaining("polygon: must be counter-clockwise");
-        assertThatThrownBy(() -> WorldJson.fromJson(CELL.formatted("null"), Cell.class))
+        assertThatThrownBy(() -> WorldJson.MODEL.fromJson(CELL.formatted("null"), Cell.class))
                 .isInstanceOf(WorldJsonException.class).hasMessageContaining("polygon: required");
     }
 }

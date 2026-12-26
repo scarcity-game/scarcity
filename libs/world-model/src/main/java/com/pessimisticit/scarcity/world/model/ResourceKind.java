@@ -33,6 +33,47 @@ public enum ResourceKind {
         return prefix;
     }
 
+    /**
+     * The kind of a well-formed resource id: a kind's prefix, a colon, then a lowercase canonical UUID.
+     *
+     * @throws IllegalArgumentException if the prefix or the UUID is bad
+     */
+    public static ResourceKind ofId(String id) {
+        Check.of("id").text(id);
+        for (ResourceKind kind : values()) {
+            if (kind.owns(id)) {
+                return kind;
+            }
+        }
+        throw new IllegalArgumentException("malformed resource id: " + id);
+    }
+
+    /** Whether {@code id} is a well-formed id of this kind. */
+    public boolean owns(String id) {
+        if (id == null || !id.startsWith(prefix + ":")) {
+            return false;
+        }
+        String uuid = id.substring(prefix.length() + 1);
+        try {
+            return UUID.fromString(uuid).toString().equals(uuid);
+        } catch (IllegalArgumentException e) {
+            return false;
+        }
+    }
+
+    /**
+     * {@code id} if it is a well-formed id of this kind.
+     *
+     * @throws IllegalArgumentException if it isn't
+     */
+    public String requireId(String id) {
+        Check.of("id").text(id);
+        if (!owns(id)) {
+            throw new IllegalArgumentException("id: not a well-formed " + prefix + " id: " + id);
+        }
+        return id;
+    }
+
     /** A fresh id for a resource of this kind. */
     public String newId() {
         return prefix + ":" + UUID.randomUUID();

@@ -94,8 +94,8 @@ enum CellEdit {
     private static Material levelMaterial(EffectContext ctx) {
         return ctx.entities().values().stream()
                 .filter(entity -> entity.cell() != null && entity.material() != null)
-                .map(entity -> Materials.get(entity.material()))
+                .map(entity -> Materials.standard().get(entity.material()))
                 .findFirst()
-                .orElseGet(() -> Materials.get(DEFAULT_MATERIAL));
+                .orElseGet(() -> Materials.standard().get(DEFAULT_MATERIAL));
     }
 }

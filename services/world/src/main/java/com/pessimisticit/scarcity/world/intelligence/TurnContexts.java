@@ -5,7 +5,6 @@ import com.pessimisticit.scarcity.world.engine.AreaSnapshot;
 import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.Creature;
 import com.pessimisticit.scarcity.world.model.Entity;
-import com.pessimisticit.scarcity.world.model.Faction;
 import com.pessimisticit.scarcity.world.model.Factions;
 import com.pessimisticit.scarcity.world.model.Memory;
 import com.pessimisticit.scarcity.world.model.Stairs;
@@ -15,7 +14,6 @@ import com.pessimisticit.scarcity.world.model.rules.LookRound;
 import com.pessimisticit.scarcity.world.model.rules.Sight;
 import java.util.Collection;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -101,12 +99,12 @@ record TurnContexts(IntelligenceProperties.Service service, AreaMemories areaMem
     }
 
     /** The turn's own parts: since when, the game time now, the game's factions, and the area's passage. */
-    private record Reach(double since, double time, Map<String, Faction> factions, Double passage) {
+    private record Reach(double since, double time, Factions factions, Double passage) {
 
         /** What {@code self} remembers once it has looked round: the creatures it is hostile to among {@code entities}. */
         Memory remembered(Entity self, List<Entity> entities, Sight sight, Memory before) {
             List<Entity> seen = entities.stream().filter(entity -> entity instanceof Creature && entity.damageable()
-                    && Factions.hostile(factions, self, entity)).toList();
+                    && factions.hostile(self, entity)).toList();
             return sight.remembered(before, seen, since);
         }
     }

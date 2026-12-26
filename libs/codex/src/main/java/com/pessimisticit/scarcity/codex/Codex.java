@@ -25,12 +25,12 @@ public final class Codex implements Content {
 
     @Override
     public List<Species> species() {
-        return SpeciesList.all();
+        return new SpeciesList().all();
     }
 
     @Override
     public List<Item> items() {
-        return ItemList.all();
+        return new ItemList().all();
     }
 
     @Override

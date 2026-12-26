@@ -51,7 +51,7 @@
       <artifactId>spring-boot-starter-webmvc</artifactId>
       <optional>true</optional>
     </dependency>
-    <!-- Optional: traceparent in/out. Every class touching it is in MicrometerTracing. -->
+    <!-- Optional: traceparent in/out. Only BatchTracing touches it. -->
     <dependency>
       <groupId>io.micrometer</groupId>
       <artifactId>micrometer-tracing</artifactId>

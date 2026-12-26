@@ -131,6 +131,6 @@ public interface Action<P extends Record> {
 
     /** This action with {@code params}, as an effect or a behaviour names it. */
     default ActionSpec spec(P params) {
-        return new ActionSpec(name(), WorldJson.toObject(params));
+        return new ActionSpec(name(), WorldJson.MODEL.toObject(params));
     }
 }

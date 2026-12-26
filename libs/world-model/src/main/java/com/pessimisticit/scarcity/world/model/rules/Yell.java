@@ -30,7 +30,7 @@ public final class Yell implements Action<Yell.Params> {
 
     /** The spec of a yell, which needs no collaborators. */
     public static ActionSpec specFor() {
-        return new ActionSpec(NAME, WorldJson.toObject(new Params()));
+        return new ActionSpec(NAME, WorldJson.MODEL.toObject(new Params()));
     }
 
     /** It has no params. */

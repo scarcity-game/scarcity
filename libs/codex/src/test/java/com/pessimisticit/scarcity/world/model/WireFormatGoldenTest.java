@@ -19,17 +19,19 @@ class WireFormatGoldenTest {
     @Test
     void everyResourceKindAndEntityClassIsWrittenAsItsGolden() {
         List<String> lines = Golden.lines("resources.jsonl");
-        List<String> written = lines.stream().map(line -> WorldJson.toJson(WorldJson.fromJson(line, Resource.class))).toList();
+        List<String> written = lines.stream().map(line -> WorldJson.MODEL.toJson(WorldJson.MODEL.fromJson(line,
+                Resource.class))).toList();
 
         Golden.assertLines("resources.jsonl", written);
-        assertThat(lines.stream().map(line -> WorldJson.fromJson(line, Resource.class).getClass().getSimpleName()).distinct())
+        assertThat(lines.stream().map(line -> WorldJson.MODEL.fromJson(line, Resource.class).getClass().getSimpleName())
+                .distinct())
                 .containsExactlyInAnyOrder("Game", "Area", "Fixed", "Stairs", "Placeholder", "Player", "Npc", "Mouse");
     }
 
     @Test
     void everyDistributionIsWrittenAsItsGolden() {
         List<String> written = Golden.lines("draws.jsonl").stream()
-                .map(line -> WorldJson.toJson(WorldJson.fromJson(line, Draw.class))).toList();
+                .map(line -> WorldJson.MODEL.toJson(WorldJson.MODEL.fromJson(line, Draw.class))).toList();
 
         Golden.assertLines("draws.jsonl", written);
     }
@@ -49,7 +51,7 @@ class WireFormatGoldenTest {
         "{\"dist\":\"uniform\",\"min\":0.0,\"max\":1.0,\"value\":0.5,\"seed\":1}                 | seed",
     })
     void strictRejectionsStayRejections(String json, String path) {
-        assertThatThrownBy(() -> WorldJson.fromJson(json, Draw.class))
+        assertThatThrownBy(() -> WorldJson.MODEL.fromJson(json, Draw.class))
                 .isInstanceOfSatisfying(WorldJsonException.class, exception -> assertThat(exception.path()).isEqualTo(path));
     }
 
@@ -57,15 +59,15 @@ class WireFormatGoldenTest {
     void aListedAreaCarriesChildCountsInPlaceOfChildren() {
         String listed = "{\"resourceKind\":\"area\",\"childCounts\":{\"cell\":3,\"entity\":1},\"depth\":0,"
                 + "\"name\":\"r\",\"pending\":[],\"time\":0.0}";
-        Resource area = WorldJson.fromJson(listed, Resource.class);
+        Resource area = WorldJson.MODEL.fromJson(listed, Resource.class);
 
         assertThat(area.childCounts()).containsExactly(Map.entry("cell", 3), Map.entry("entity", 1));
         assertThat(area.children()).isNull();
-        assertThat(WorldJson.toJson(area)).isEqualTo(listed);
-        assertThat(WorldJson.toJson(area.withChildCounts(Map.of()))).contains("\"childCounts\":{}");
-        assertThatThrownBy(() -> WorldJson.fromJson(listed.replace("cell", "zone"), Resource.class))
+        assertThat(WorldJson.MODEL.toJson(area)).isEqualTo(listed);
+        assertThat(WorldJson.MODEL.toJson(area.withChildCounts(Map.of()))).contains("\"childCounts\":{}");
+        assertThatThrownBy(() -> WorldJson.MODEL.fromJson(listed.replace("cell", "zone"), Resource.class))
                 .isInstanceOf(WorldJsonException.class);
-        assertThatThrownBy(() -> WorldJson.fromJson(listed.replace(":3", ":0"), Resource.class))
+        assertThatThrownBy(() -> WorldJson.MODEL.fromJson(listed.replace(":3", ":0"), Resource.class))
                 .isInstanceOf(WorldJsonException.class);
     }
 
@@ -73,9 +75,11 @@ class WireFormatGoldenTest {
     void trailingTokensAndFloatDepthsAreRejected() {
         String area = "{\"resourceKind\":\"area\",\"name\":\"r\",\"time\":0.0}";
 
-        assertThatThrownBy(() -> WorldJson.fromJson(area + " {}", Resource.class)).isInstanceOf(WorldJsonException.class);
-        assertThatThrownBy(() -> WorldJson.fromJson(area + "x", Area.class)).isInstanceOf(WorldJsonException.class);
-        assertThatThrownBy(() -> WorldJson.fromJson(area.replace("}", ",\"depth\":1.0}"), Resource.class))
+        assertThatThrownBy(() -> WorldJson.MODEL.fromJson(area + " {}", Resource.class))
+                .isInstanceOf(WorldJsonException.class);
+        assertThatThrownBy(() -> WorldJson.MODEL.fromJson(area + "x", Area.class))
+                .isInstanceOf(WorldJsonException.class);
+        assertThatThrownBy(() -> WorldJson.MODEL.fromJson(area.replace("}", ",\"depth\":1.0}"), Resource.class))
                 .isInstanceOf(WorldJsonException.class);
     }
 }

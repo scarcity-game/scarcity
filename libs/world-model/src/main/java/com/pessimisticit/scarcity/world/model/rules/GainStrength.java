@@ -17,8 +17,8 @@ public final class GainStrength extends CreatureEffect<GainStrength.Params> {
 
     public record Params(@JsonProperty(required = true) String entity, @JsonProperty(required = true) double strength) implements OnCreature {
         public Params {
-            Check.text(entity, "entity");
-            Check.positive(strength, "strength");
+            Check.of("entity").text(entity);
+            Check.of("strength").positive(strength);
         }
     }
 

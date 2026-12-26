@@ -28,7 +28,7 @@ class SheetApiTest extends WorldTest {
 
     /** A goblin the user plays, struck to 1 hp 5 seconds before the area's time, 0. */
     private Creature insertStruckGoblin() {
-        Entity goblin = ((Creature) Prototypes.get("goblin").withPosition(new Position(2.0, 2.0))
+        Entity goblin = ((Creature) Prototypes.standard().get("goblin").withPosition(new Position(2.0, 2.0))
                 .withAttributes(new Attributes(1.5, 4.0, 5.0, 1.0))).struck(1.0, -5.0)
                 .withController(new Controller.User(SUB)).withId(HERO);
         tx.executeWithoutResult(transaction -> store.create(goblin, WorldIds.AREA));
@@ -68,7 +68,7 @@ class SheetApiTest extends WorldTest {
 
     /** A goblin nobody plays, so that it gets no turn. */
     private void insertMob(String id, Position position) {
-        Entity mob = Prototypes.get("goblin").withPosition(position).withController(null).withId(id);
+        Entity mob = Prototypes.standard().get("goblin").withPosition(position).withController(null).withId(id);
         tx.executeWithoutResult(_ -> store.create(mob, WorldIds.AREA));
     }
 

@@ -72,9 +72,9 @@ public interface DungeonBranch {
     /** How likely an item is of {@code quality}: {@code weight} on {@code homeFloor}, less away from it. */
     record QualityWeight(Quality quality, double weight, double homeFloor) {
         public QualityWeight {
-            Check.required(quality, "quality");
-            Check.positive(weight, "weight");
-            Check.positive(homeFloor, "homeFloor");
+            Check.of("quality").required(quality);
+            Check.of("weight").positive(weight);
+            Check.of("homeFloor").positive(homeFloor);
         }
     }
 }

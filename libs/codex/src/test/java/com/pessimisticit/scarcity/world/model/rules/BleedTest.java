@@ -20,7 +20,7 @@ class BleedTest {
     private static final String BLOOD = "entity:created-1";
 
     private static Entity goblin(double x) {
-        return Prototypes.get("goblin").withPosition(new Position(x, 4.0));
+        return Prototypes.standard().get("goblin").withPosition(new Position(x, 4.0));
     }
 
     private static FakeContext ctx(Entity target, ScriptedRandom rng) {

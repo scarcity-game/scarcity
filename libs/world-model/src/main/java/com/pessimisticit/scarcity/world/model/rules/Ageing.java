@@ -3,7 +3,6 @@ package com.pessimisticit.scarcity.world.model.rules;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.pessimisticit.scarcity.world.model.ActionSpec;
 import com.pessimisticit.scarcity.world.model.Check;
-import com.pessimisticit.scarcity.world.model.Draws;
 import com.pessimisticit.scarcity.world.model.WorldJson;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -22,8 +21,8 @@ public record Ageing(String into, @JsonProperty(required = true) Spawn.Interval 
     private static final Map<String, Ageing> STANDARD = load();
 
     public Ageing {
-        into = into == null ? null : Check.text(into, "into");
-        Check.required(after, "after");
+        into = into == null ? null : Check.of("into").text(into);
+        Check.of("after").required(after);
     }
 
     /** The file's shape: {@code {"ageing": {prototype: {"into", "after": {mean, sd, min, max}}}}}. */
@@ -42,18 +41,18 @@ public record Ageing(String into, @JsonProperty(required = true) Spawn.Interval 
 
     /** Draws how long this stage lasts (not logged: only strike draws are, AGENTS.md "Randomness"). */
     public double drawWait(EffectContext ctx) {
-        return Draws.truncatedGaussian(ctx.random(), after.mean(), after.sd(), after.min(), after.max()).value();
+        return ctx.draws().truncatedGaussian(after.mean(), after.sd(), after.min(), after.max()).value();
     }
 
     /** Draws how long {@code entity}'s stage lasts, starts its {@code age}, and returns the wait. */
     public double start(EffectContext ctx, String entity) {
         double wait = drawWait(ctx);
-        ctx.startAction(entity, new ActionSpec(Age.NAME, WorldJson.toObject(new Age.Params(wait))));
+        ctx.startAction(entity, new ActionSpec(Age.NAME, WorldJson.MODEL.toObject(new Age.Params(wait))));
         return wait;
     }
 
     private static Map<String, Ageing> load() {
         return Collections.unmodifiableMap(
-                new LinkedHashMap<>(WorldJson.fromResource("/ageing.json", File.class).ageing()));
+                new LinkedHashMap<>(WorldJson.MODEL.fromResource("/ageing.json", File.class).ageing()));
     }
 }

@@ -128,8 +128,8 @@ class FogApiTest extends WorldTest {
         }
         assertThat(versionsOf(held)).isEqualTo(versions(WorldIds.AREA));
         Map<String, JsonNode> now = load(WorldIds.AREA);
-        batch.changes().forEach(change -> assertThat(WorldJson.toJson(held.get(change.id())))
-                .isEqualTo(WorldJson.toJson(now.get(change.id()))));
+        batch.changes().forEach(change -> assertThat(WorldJson.MODEL.toJson(held.get(change.id())))
+                .isEqualTo(WorldJson.MODEL.toJson(now.get(change.id()))));
     }
 
     /** Whoever is up acts, until the goblin has killed the hero. */
@@ -150,11 +150,12 @@ class FogApiTest extends WorldTest {
         insertHero();
         Position farAway = new Position(500.0, 500.0);
         tx.executeWithoutResult(_ -> {
-            ObjectNode state = (ObjectNode) WorldJson.toTree(entity(HERO));
+            ObjectNode state = (ObjectNode) WorldJson.MODEL.toTree(entity(HERO));
             state.put("hp", 0.01).put("maxHp", 1.0).put("damageable", true);
-            store.update(WorldJson.fromJson(state, Entity.class));
-            store.create(Prototypes.get("goblin").withPosition(new Position(2.7, 2.0)).withId(GOBLIN), WorldIds.AREA);
-            store.create(Prototypes.get("pillar").withPosition(farAway)
+            store.update(WorldJson.MODEL.fromJson(state, Entity.class));
+            store.create(Prototypes.standard().get("goblin").withPosition(new Position(2.7, 2.0)).withId(GOBLIN),
+                    WorldIds.AREA);
+            store.create(Prototypes.standard().get("pillar").withPosition(farAway)
                     .withId("entity:00000000-0000-4000-8000-0000000000d3"), WorldIds.AREA);
         });
         act(HERO, "wait", "{\"duration\":1.0}", TestSupport.userToken(SUB));

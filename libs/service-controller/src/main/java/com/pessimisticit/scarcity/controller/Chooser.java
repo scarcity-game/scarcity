@@ -89,7 +89,7 @@ public class Chooser {
         if (open.isEmpty()) {
             return Optional.empty();
         }
-        int index = Draws.categorical(rng, openWeights).value();
+        int index = new Draws(rng).categorical(openWeights).value();
         return Optional.of(new Pick(open.get(index), open.stream().map(Choice::name).toList()));
     }
 

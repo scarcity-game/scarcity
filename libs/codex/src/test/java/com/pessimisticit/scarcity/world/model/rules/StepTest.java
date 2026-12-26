@@ -178,7 +178,7 @@ class StepTest {
         Actor self = TestArea.actor(ORBITER, halfway, Map.of(PILLAR, TestArea.pillar()));
         Applied applied = CATALOGUE.start(step(4.0, 4.0), self).interrupt(self);
         assertThat(applied.entity().position()).isEqualTo(new Position(6.0, 4.0));
-        assertThat(WorldJson.toTree(applied.result())).isEqualTo(TestArea.tree("""
+        assertThat(WorldJson.MODEL.toTree(applied.result())).isEqualTo(TestArea.tree("""
                 {"to":{"x":4.0,"y":4.0},"reached":false,"stoppedAt":{"x":6.0,"y":4.0}}"""));
     }
 

@@ -99,7 +99,7 @@ final class Hunter {
     /** The share of its max hp below which this one flees, varied around its species'. */
     private double nerve(Entity self) {
         double usual = self instanceof Species species ? species.fleesBelow() : 0.0;
-        return usual > 0.0 ? Draws.vary(rng, usual, NERVE_SPREAD).value() : 0.0;
+        return usual > 0.0 ? new Draws(rng).vary(usual, NERVE_SPREAD).value() : 0.0;
     }
 
     private double share(Entity self) {

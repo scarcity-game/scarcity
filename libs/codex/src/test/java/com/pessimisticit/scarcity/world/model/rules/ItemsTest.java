@@ -37,7 +37,7 @@ class ItemsTest {
     }
 
     private static ActionSpec spec(String type, String item) {
-        return new ActionSpec(type, WorldJson.toObject(new ItemAction.Params(item)));
+        return new ActionSpec(type, WorldJson.MODEL.toObject(new ItemAction.Params(item)));
     }
 
     /** A goblin at (5.6, 4), a wild dog at (2, 2), and a stash at (5, 4). */
@@ -186,7 +186,7 @@ class ItemsTest {
 
     @Test
     void aMobIsMadeWithItsKitWornWhereItFits() {
-        Creature goblin = (Creature) Prototypes.get("goblin");
+        Creature goblin = (Creature) Prototypes.standard().get("goblin");
         // dagger: drawn (u 0.1 < 0.5), mass z 0, then its weapon's four z of 0; leather cap: not (0.9); leather
         // armour: drawn (0.05 < 0.15), z 1, then its protection's three z of 0.
         ScriptedRandom rng = new ScriptedRandom().uniform(0.1, 0.9, 0.05)
@@ -197,7 +197,7 @@ class ItemsTest {
         assertThat(gear.get(0).mass()).isEqualTo(450.0);
         assertThat(gear.get(1).mass()).isCloseTo(6825.0, within(1e-9));
         assertThat(((Weapon) gear.get(0)).weapon()).as("z 0: the prototype's")
-                .isEqualTo(((Weapon) ItemPrototypes.get("dagger")).weapon());
+                .isEqualTo(((Weapon) ItemPrototypes.standard().get("dagger")).weapon());
 
         FakeContext ctx = ctx();
         Create.INSTANCE.run(new Create.Params(FakeContext.AREA, goblin.withPosition(new Position(3.0, 3.0)), null, gear),
@@ -209,7 +209,7 @@ class ItemsTest {
     @Test
     void everyKitPieceFitsItsCreature() {
         Kit.standard().forEach((prototype, kits) -> {
-            Creature creature = (Creature) Prototypes.get(prototype);
+            Creature creature = (Creature) Prototypes.standard().get(prototype);
             for (Kit kit : kits) {
                 assertThat(creature.fits(kit.item().of(1.0).slots())).as(prototype + " " + kit.item().prototype())
                         .isTrue();

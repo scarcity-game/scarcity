@@ -17,20 +17,20 @@ public record StoredState(Resource resource) {
 
     /** The column's value for {@code resource}. */
     public String json() {
-        ObjectNode node = (ObjectNode) WorldJson.toTree(resource);
+        ObjectNode node = (ObjectNode) WorldJson.MODEL.toTree(resource);
         node.remove(List.of("resourceKind", "id", "version", "children", "childCounts"));
         return node.toString();
     }
 
     /** Rebuilds the typed resource from its columns. */
     public static Resource read(String id, ResourceKind kind, long version, List<String> children, String stateJson) {
-        ObjectNode node = (ObjectNode) WorldJson.fromJson(stateJson, JsonNode.class);
+        ObjectNode node = (ObjectNode) WorldJson.MODEL.fromJson(stateJson, JsonNode.class);
         ObjectNode full = node.objectNode();
         full.put("resourceKind", kind.prefix());
         full.put("id", id);
         full.put("version", version);
         full.putArray("children").addAll(children.stream().map(node::textNode).toList());
         full.setAll(node);
-        return WorldJson.fromJson(full, Resource.class);
+        return WorldJson.MODEL.fromJson(full, Resource.class);
     }
 }

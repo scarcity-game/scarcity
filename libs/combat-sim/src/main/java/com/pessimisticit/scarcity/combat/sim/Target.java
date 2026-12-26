@@ -18,8 +18,8 @@ public record Target(
         @JsonProperty(required = true) Map<String, Double> wins) {
 
     public Target {
-        Check.text(loadout, "loadout");
-        wins.forEach((species, probability) -> Check.probability(probability, "wins." + species));
+        Check.of("loadout").text(loadout);
+        wins.forEach((species, probability) -> Check.of("wins." + species).probability(probability));
         wins = Collections.unmodifiableMap(new LinkedHashMap<>(wins));
     }
 }

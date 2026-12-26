@@ -21,6 +21,6 @@ public record Applied(Entity entity, Record result) {
 
     /** The result as a log entry carries it, or null when there is none. */
     public ObjectNode resultJson() {
-        return result == null ? null : WorldJson.toObject(result);
+        return result == null ? null : WorldJson.MODEL.toObject(result);
     }
 }

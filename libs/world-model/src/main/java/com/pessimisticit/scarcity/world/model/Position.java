@@ -7,9 +7,12 @@ public record Position(
         @JsonProperty(required = true) double x,
         @JsonProperty(required = true) double y) {
 
+    private static final Check X = Check.of("x");
+    private static final Check Y = Check.of("y");
+
     public Position {
-        Check.finite(x, "x");
-        Check.finite(y, "y");
+        X.finite(x);
+        Y.finite(y);
     }
 
     public double distanceTo(Position other) {

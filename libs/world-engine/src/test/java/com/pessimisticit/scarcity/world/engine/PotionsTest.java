@@ -62,9 +62,9 @@ class PotionsTest {
     }
 
     private static Item potions(String potion, int count) {
-        Item stack = ItemPrototypes.get(potion);
+        Item stack = ItemPrototypes.standard().get(potion);
         for (int more = 1; more < count; more++) {
-            stack = stack.combine(ItemPrototypes.get(potion));
+            stack = stack.combine(ItemPrototypes.standard().get(potion));
         }
         return stack;
     }
@@ -89,7 +89,7 @@ class PotionsTest {
     }
 
     private static Stream<String> lasting() {
-        return ItemPrototypes.all().keySet().stream().filter(name -> name.startsWith("potion-"))
+        return ItemPrototypes.standard().all().keySet().stream().filter(name -> name.startsWith("potion-"))
                 .filter(name -> !drunk(hero(), name).timedEffects(START + 1).isEmpty());
     }
 
@@ -109,7 +109,7 @@ class PotionsTest {
         act(store, Room.waitFor(39.0));
         double own = big.hpPerSecond() * big.healing().seconds(START + 40);
         assertThat(hero(store).hp()).as("0.5 hp/s for 30 s beside its own").isCloseTo(1.0 + share + 15.0 + own, within(1e-9));
-        assertThat(WorldJson.toJson(hero(store))).as("the end of the wait tidied it up").doesNotContain("timedEffects");
+        assertThat(WorldJson.MODEL.toJson(hero(store))).as("the end of the wait tidied it up").doesNotContain("timedEffects");
     }
 
     /** Its hp the moment it has drunk a potion of healing. */
@@ -153,7 +153,7 @@ class PotionsTest {
         // The key is still there when the area's time has passed it: nothing took it away.
         double end = effect.span().until() == null ? effect.span().least() : effect.span().until();
         Store later = Room.walled(end).put(HERO, stored);
-        assertThat(WorldJson.toJson(stored)).contains("timedEffects");
+        assertThat(WorldJson.MODEL.toJson(stored)).contains("timedEffects");
         CreatureSheet after = sheet(later);
         assertThat(after.defence()).isEqualTo(before.defence());
         assertThat(after.stats()).isEqualTo(before.stats());
@@ -181,7 +181,7 @@ class PotionsTest {
 
     @Test
     void hasteTakesTwoFifthsOfTheTimeOfAllButWaitingAndIsFixedWhenAnActionBegins() {
-        Entity dummy = Prototypes.get("goblin").withPosition(new Position(1.6, 4.0)).withDamageable(false).withController(null);
+        Entity dummy = Prototypes.standard().get("goblin").withPosition(new Position(1.6, 4.0)).withDamageable(false).withController(null);
         double usual = strikes(hero(), dummy);
         Store store = Room.walled(START).put(HERO, hasty(START + 0.01)).put(DUMMY, dummy);
         act(store, Strike.specFor(DUMMY));
@@ -226,12 +226,12 @@ class PotionsTest {
     @Test
     void onlyAPotionItCarriesCanBeDrunk() {
         String other = "item:00000000-0000-4000-8000-000000000022";
-        Store store = store(hero(), "potion-of-cleaving", 1).put(DUMMY, Prototypes.get("goblin").withPosition(new Position(5.0, 4.0)))
-                .putItem(DUMMY, other, ItemPrototypes.get("potion-of-cleaving"));
+        Store store = store(hero(), "potion-of-cleaving", 1).put(DUMMY, Prototypes.standard().get("goblin").withPosition(new Position(5.0, 4.0)))
+                .putItem(DUMMY, other, ItemPrototypes.standard().get("potion-of-cleaving"));
         assertThatThrownBy(() -> act(store, DrinkAction.specFor(other))).isInstanceOf(IntentRejected.class)
                 .hasMessageContaining("not carried");
         String dagger = "item:00000000-0000-4000-8000-000000000023";
-        store.putItem(HERO, dagger, ItemPrototypes.get("dagger"));
+        store.putItem(HERO, dagger, ItemPrototypes.standard().get("dagger"));
         assertThatThrownBy(() -> act(store, DrinkAction.specFor(dagger))).isInstanceOf(IntentRejected.class)
                 .hasMessageContaining("no potion");
     }
@@ -239,11 +239,11 @@ class PotionsTest {
     @Test
     void aStoredPotionReadsBackWithoutKeepingWhatItDoes() {
         Item potion = potions("potion-of-haste", 3);
-        assertThat(WorldJson.toJson(potion)).contains("\"draught\"", "\"effect\":\"affect\"", "\"speed\":2.5");
-        assertThat(WorldJson.fromJson(WorldJson.toJson(potion), Item.class)).isEqualTo(potion);
+        assertThat(WorldJson.MODEL.toJson(potion)).contains("\"draught\"", "\"effect\":\"affect\"", "\"speed\":2.5");
+        assertThat(WorldJson.MODEL.fromJson(WorldJson.MODEL.toJson(potion), Item.class)).isEqualTo(potion);
         for (String kind : lasting().toList()) {
             Creature affected = drunk(hero(), kind);
-            assertThat(WorldJson.fromJson(WorldJson.toJson(affected), Entity.class)).as(kind).isEqualTo(affected);
+            assertThat(WorldJson.MODEL.fromJson(WorldJson.MODEL.toJson(affected), Entity.class)).as(kind).isEqualTo(affected);
         }
     }
 

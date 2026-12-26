@@ -6,8 +6,8 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 public record Uses(@JsonProperty(required = true) Use use, @JsonProperty(required = true) double left) {
 
     public Uses {
-        Check.required(use, "use");
-        Check.positive(left, "left");
+        Check.of("use").required(use);
+        Check.of("left").positive(left);
     }
 
     /** What uses an effect up. A rule asks a creature how many it has left ({@link Entity#left}) and spends them. */

@@ -13,8 +13,8 @@ public record Healing(@JsonProperty(required = true) double at, @JsonProperty(re
     public static final double FADE = 20.0;
 
     public Healing {
-        Check.finite(at, "at");
-        Check.probability(suppression, "suppression");
+        Check.of("at").finite(at);
+        Check.of("suppression").probability(suppression);
     }
 
     /** From a blow at {@code time}: suppressed but for the share {@code kept}. */

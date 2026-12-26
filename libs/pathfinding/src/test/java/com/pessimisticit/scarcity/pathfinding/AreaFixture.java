@@ -38,7 +38,7 @@ final class AreaFixture {
         this.areaId = areaId;
         this.stairs = stairs;
         try (InputStream in = AreaFixture.class.getResourceAsStream(resource)) {
-            JsonNode root = WorldJson.readTree(new String(in.readAllBytes(), StandardCharsets.UTF_8));
+            JsonNode root = WorldJson.MODEL.readTree(new String(in.readAllBytes(), StandardCharsets.UTF_8));
             for (JsonNode row : root.get("resources")) {
                 String kind = row.get("type").asText();
                 ObjectNode state = (ObjectNode) row.get("state");
@@ -46,9 +46,9 @@ final class AreaFixture {
                 state.put("id", row.get("id").asText());
                 state.put("version", row.get("version").asInt());
                 if (kind.equals("cell")) {
-                    cells.put(row.get("id").asText(), WorldJson.fromJson(state, Cell.class));
+                    cells.put(row.get("id").asText(), WorldJson.MODEL.fromJson(state, Cell.class));
                 } else {
-                    entities.put(row.get("id").asText(), WorldJson.fromJson(state, Entity.class));
+                    entities.put(row.get("id").asText(), WorldJson.MODEL.fromJson(state, Entity.class));
                 }
             }
         } catch (IOException e) {

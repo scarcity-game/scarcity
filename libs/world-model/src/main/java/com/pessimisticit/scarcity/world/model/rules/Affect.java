@@ -23,8 +23,8 @@ public final class Affect extends CreatureEffect<Affect.Params> {
             @JsonProperty(required = true) String entity,
             @JsonProperty(required = true) EffectTemplate effectTemplate) implements OnCreature {
         public Params {
-            Check.text(entity, "entity");
-            Check.required(effectTemplate, "effectTemplate");
+            Check.of("entity").text(entity);
+            Check.of("effectTemplate").required(effectTemplate);
         }
     }
 

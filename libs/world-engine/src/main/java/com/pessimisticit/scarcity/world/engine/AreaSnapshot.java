@@ -4,7 +4,6 @@ import com.pessimisticit.scarcity.world.model.ActionInProgress;
 import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.Entity;
-import com.pessimisticit.scarcity.world.model.Faction;
 import com.pessimisticit.scarcity.world.model.Factions;
 import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.Placeholder;
@@ -13,7 +12,6 @@ import com.pessimisticit.scarcity.world.model.WallCells;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
 import java.util.Collections;
 import java.util.HashSet;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -35,7 +33,7 @@ import java.util.TreeMap;
  *     ({@code experience}); {@code Factions.standard()} when it is built without them
  */
 public record AreaSnapshot(Area area, List<Entity> entities, SortedMap<String, List<Item>> items,
-        Map<Long, Long> roots, SortedMap<String, Cell> cells, Map<String, Faction> factions) {
+        Map<Long, Long> roots, SortedMap<String, Cell> cells, Factions factions) {
 
     public AreaSnapshot {
         Objects.requireNonNull(area, "area");
@@ -46,7 +44,6 @@ public record AreaSnapshot(Area area, List<Entity> entities, SortedMap<String, L
         items.forEach((holder, itemList) -> held.put(holder, List.copyOf(itemList)));
         items = Collections.unmodifiableSortedMap(held);
         roots = Map.copyOf(roots);
-        factions = Collections.unmodifiableMap(new LinkedHashMap<>(factions));
         Set<String> ids = new HashSet<>();
         for (Entity entity : entities) {
             if (!ids.add(entity.id())) {

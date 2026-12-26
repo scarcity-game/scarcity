@@ -10,12 +10,12 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 public record EntityTemplate(@JsonProperty(required = true) String prototype) {
 
     public EntityTemplate {
-        Check.text(prototype, "prototype");
-        Prototypes.get(prototype);
+        Check.of("prototype").text(prototype);
+        Prototypes.standard().get(prototype);
     }
 
     /** The prototype's entity created at {@code position}, idle. */
     public Entity at(Position position) {
-        return Prototypes.get(prototype).withPosition(position);
+        return Prototypes.standard().get(prototype).withPosition(position);
     }
 }

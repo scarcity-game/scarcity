@@ -2,7 +2,6 @@ package com.pessimisticit.scarcity.world.engine;
 
 import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.Entity;
-import com.pessimisticit.scarcity.world.model.Ids;
 import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.Player;
 import com.pessimisticit.scarcity.world.model.Resource;
@@ -50,7 +49,7 @@ final class TrueArea {
 
     /** The state of {@code id}, which {@code parent} held; empty if it isn't there now. */
     Optional<Resource> state(String id, String parent) {
-        Resource state = switch (Ids.kindOf(id)) {
+        Resource state = switch (ResourceKind.ofId(id)) {
             case ENTITY -> entities.get(id);
             case CELL -> cells.get(id);
             case ITEM -> itemsOf(parent).get(id);

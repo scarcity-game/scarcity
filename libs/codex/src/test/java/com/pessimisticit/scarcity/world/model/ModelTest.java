@@ -25,7 +25,7 @@ class ModelTest {
 
     @Test
     void withersKeepEverythingElse() {
-        Entity pillar = WorldJson.fromJson(Fixtures.state("pillar.json"), Entity.class);
+        Entity pillar = WorldJson.MODEL.fromJson(Fixtures.state("pillar.json"), Entity.class);
         ActionInProgress decay = new ActionInProgress("decay",
                 JsonNodeFactory.instance.objectNode().put("duration", 20.0), 3.0, 23.0, Timing.END, 5L);
 
@@ -36,12 +36,12 @@ class ModelTest {
         assertThat(damaged.radius()).isEqualTo(pillar.radius());
         assertThat(busy.idle()).isFalse();
         assertThat(busy.withAction(null)).isEqualTo(damaged);
-        assertThat(pillar).isEqualTo(WorldJson.fromJson(Fixtures.state("pillar.json"), Entity.class));
+        assertThat(pillar).isEqualTo(WorldJson.MODEL.fromJson(Fixtures.state("pillar.json"), Entity.class));
     }
 
     @Test
     void resourcesCheckTheirIds() {
-        Entity pillar = WorldJson.fromJson(Fixtures.state("pillar.json"), Entity.class);
+        Entity pillar = WorldJson.MODEL.fromJson(Fixtures.state("pillar.json"), Entity.class);
 
         Entity stored = pillar.withId(PILLAR).withVersion(1);
         assertThat(stored.withHp(1.0).version()).isEqualTo(1);

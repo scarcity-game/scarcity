@@ -8,7 +8,7 @@ package com.pessimisticit.scarcity.world.model;
 public record Owner(String sub, String username) {
 
     public Owner {
-        Check.text(sub, "owner.sub");
-        Check.text(username, "owner.username");
+        Check.of("owner.sub").text(sub);
+        Check.of("owner.username").text(username);
     }
 }

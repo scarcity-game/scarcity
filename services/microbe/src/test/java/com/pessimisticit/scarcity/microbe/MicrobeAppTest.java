@@ -71,7 +71,7 @@ class MicrobeAppTest {
         HttpResponse<String> response = post(JWKS.worldToken(), turn());
 
         assertThat(response.statusCode()).as(response.body()).isEqualTo(200);
-        JsonNode answer = WorldJson.readTree(response.body());
+        JsonNode answer = WorldJson.MODEL.readTree(response.body());
         assertThat(answer.path("actionSpec").path("type").asString()).isEqualTo("step");
         JsonNode to = answer.path("actionSpec").path("params").path("to");
         assertThat(Math.hypot(to.path("x").asDouble() - 4.0, to.path("y").asDouble() - 4.0))
@@ -97,8 +97,8 @@ class MicrobeAppTest {
     }
 
     private static String turn() {
-        Entity mouse = WorldJson.fromJson(Fixtures.mouse(4.0, 4.0), Entity.class).withId(MOUSE);
-        return WorldJson.toJson(TurnRequest.builder().area(AREA).entity(MOUSE).version(5).since(3.0).range(8.0)
+        Entity mouse = WorldJson.MODEL.fromJson(Fixtures.mouse(4.0, 4.0), Entity.class).withId(MOUSE);
+        return WorldJson.MODEL.toJson(TurnRequest.builder().area(AREA).entity(MOUSE).version(5).since(3.0).range(8.0)
                 .self(mouse).build());
     }
 

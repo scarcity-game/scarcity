@@ -94,7 +94,7 @@ public record LogChange(String id, String type, Op op, Long version, Resource st
         } else {
             node.put("version", version);
         }
-        node.set("state", WorldJson.toObject(state));
+        node.set("state", WorldJson.MODEL.toObject(state));
         if (parent != null) {
             node.put("parent", parent);
         }

@@ -1,6 +1,5 @@
 package com.pessimisticit.scarcity.resourcemodel;
 
-import com.pessimisticit.scarcity.world.model.Ids;
 import com.pessimisticit.scarcity.world.model.Resource;
 import com.pessimisticit.scarcity.world.model.ResourceKind;
 import com.pessimisticit.scarcity.world.model.WorldJson;
@@ -72,7 +71,8 @@ public class JdbcResourceStore implements ResourceStore {
 
     private static Map<String, Integer> counts(String json) {
         Map<String, Integer> out = new TreeMap<>();
-        WorldJson.fromJson(json, JsonNode.class).properties().forEach(entry -> out.put(entry.getKey(), entry.getValue().asInt()));
+        WorldJson.MODEL.fromJson(json, JsonNode.class).properties()
+                .forEach(entry -> out.put(entry.getKey(), entry.getValue().asInt()));
         return out;
     }
 
@@ -194,7 +194,7 @@ public class JdbcResourceStore implements ResourceStore {
 
     @Override
     public WriteResult create(Resource resource, String parentId) {
-        if (!matches(resource.resourceKind(), resource.id())) {
+        if (!resource.resourceKind().owns(resource.id())) {
             throw new IllegalArgumentException("id " + resource.id() + " does not match type " + resource.resourceKind());
         }
         String parentArea = null;
@@ -286,7 +286,7 @@ public class JdbcResourceStore implements ResourceStore {
             }
         }
         for (Resource c : creates) {
-            if (!matches(c.resourceKind(), c.id())) {
+            if (!c.resourceKind().owns(c.id())) {
                 throw new IllegalArgumentException("id " + c.id() + " does not match type " + c.resourceKind());
             }
             if (!seen.add(c.id())) {
@@ -375,9 +375,5 @@ public class JdbcResourceStore implements ResourceStore {
 
     private static WriteResult withParentVersion(WriteResult writeResult, long parentVersion) {
         return new WriteResult(writeResult.id(), writeResult.resourceKind(), writeResult.version(), writeResult.areaId(), writeResult.parentId(), parentVersion);
-    }
-
-    private static boolean matches(ResourceKind kind, String id) {
-        return Ids.isValid(id) && Ids.kindOf(id) == kind;
     }
 }

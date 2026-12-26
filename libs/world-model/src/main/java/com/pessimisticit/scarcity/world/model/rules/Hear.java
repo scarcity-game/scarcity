@@ -27,9 +27,9 @@ public final class Hear implements Effect<Hear.Params> {
             @JsonProperty(required = true) boolean seen) {
 
         public Params {
-            Check.text(listener, "listener");
-            Check.required(kind, "kind");
-            Check.positive(loudness, "loudness");
+            Check.of("listener").text(listener);
+            Check.of("kind").required(kind);
+            Check.of("loudness").positive(loudness);
         }
     }
 

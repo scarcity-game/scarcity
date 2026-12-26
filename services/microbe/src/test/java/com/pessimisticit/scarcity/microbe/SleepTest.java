@@ -50,7 +50,8 @@ class SleepTest {
 
     /** The game time at which a slime first up at 5 falls asleep, taking a turn a second; -1: not in 200 turns. */
     private static double asleepAt(Chooser chooser) {
-        Entity slime = Prototypes.get("green-slime").withPosition(new Position(0.0, 0.0)).withId(SELF).withVersion(1);
+        Entity slime = Prototypes.standard().get("green-slime").withPosition(new Position(0.0, 0.0)).withId(SELF)
+                .withVersion(1);
         Planner planner = new Planner(chooser, 1.0);
         Memory memory = Memory.NONE;
         for (double time = 5.0; time < 205.0; time += 1.0) {

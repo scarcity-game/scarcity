@@ -12,7 +12,7 @@ public record Wielding(
         @JsonProperty(required = true) double mass) {
 
     public Wielding {
-        Check.required(weapon, "weapon");
-        Check.positive(mass, "mass");
+        Check.of("weapon").required(weapon);
+        Check.of("mass").positive(mass);
     }
 }

@@ -8,11 +8,12 @@ import com.pessimisticit.scarcity.world.model.Check;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Growth;
 import com.pessimisticit.scarcity.world.model.Progression;
+import com.pessimisticit.scarcity.world.model.Toughness;
 
 /**
  * {@code level-up}: {@code entity} reached character level {@code level}, which {@code experience} triggers once for
  * each whole level a share crosses. It gains {@link Progression#SKILL_POINTS_PER_LEVEL} {@code skillPoints}, and, if it
- * is damageable, its {@code hpPerLevel} times its toughness factor ({@link Progression#toughnessFactor}), or by
+ * is damageable, its {@code hpPerLevel} times its toughness factor ({@link Toughness#factor}), or by
  * default {@link Progression#HP_PER_LEVEL_FRACTION} of its max hp (which has the factor already), added to
  * {@code maxHp}, {@code hp} keeping its share of it ({@link Growth#withMaxHp}); an entity with no {@code maxHp}
  * starts from its current {@code hp}. One with
@@ -26,7 +27,7 @@ public final class LevelUp implements Effect<LevelUp.Params> {
 
     public record Params(@JsonProperty(required = true) String entity, @JsonProperty(required = true) int level) {
         public Params {
-            Check.text(entity, "entity");
+            Check.of("entity").text(entity);
             if (level < 2) {
                 throw new IllegalArgumentException("level: must be >= 2, got " + level);
             }

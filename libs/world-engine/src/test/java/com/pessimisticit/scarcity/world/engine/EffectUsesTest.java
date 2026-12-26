@@ -54,7 +54,7 @@ class EffectUsesTest {
     /** A goblin {@code place} of the way round the hero, within its reach. */
     private static Creature goblin(double place) {
         double angle = 2 * Math.PI * place;
-        Creature goblin = (Creature) Prototypes.get("goblin").withRadius(0.15).withController(null)
+        Creature goblin = (Creature) Prototypes.standard().get("goblin").withRadius(0.15).withController(null)
                 .withPosition(new Position(5.0 + 0.6 * Math.cos(angle), 4.0 + 0.6 * Math.sin(angle)));
         return goblin.withBloodColor(null).withBody(null);
     }

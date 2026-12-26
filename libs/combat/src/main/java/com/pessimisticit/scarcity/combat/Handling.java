@@ -16,7 +16,7 @@ record Handling(Attributes attributes, WeaponStats weaponStats) {
      * ({@link WeaponStats#power}); 1 with no attributes.
      */
     double attributeFactor() {
-        return attributes == null ? 1.0 : 1 + Soft.of(weaponStats.power(attributes), MeleeAttack.STRENGTH_K);
+        return attributes == null ? 1.0 : 1 + new Soft(MeleeAttack.STRENGTH_K).of(weaponStats.power(attributes));
     }
 
     /** How well a blow is aimed by one with the skill factor {@code skill}, times what works on it ({@code effects}). */

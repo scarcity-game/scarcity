@@ -24,16 +24,16 @@ public record TimedEffect(
         @JsonProperty(required = true) Span span) {
 
     public TimedEffect {
-        Check.text(name, "name");
+        Check.of("name").text(name);
         changes = checked(changes);
-        Check.required(span, "span");
+        Check.of("span").required(span);
     }
 
     /** {@code changes} as an unmodifiable map in {@link Capacity} order, each amount above 0. */
     static Map<Capacity, Double> checked(Map<Capacity, Double> changes) {
         Map<Capacity, Double> checked = new EnumMap<>(Capacity.class);
-        checked.putAll(Check.required(changes, "changes"));
-        checked.forEach((_, amount) -> Check.positive(Check.required(amount, "changes"), "changes"));
+        checked.putAll(Check.of("changes").required(changes));
+        checked.forEach((_, amount) -> Check.of("changes").positive(Check.of("changes").required(amount)));
         return Collections.unmodifiableMap(checked);
     }
 

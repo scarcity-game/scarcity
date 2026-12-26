@@ -74,7 +74,7 @@ public abstract class Shield extends Equippable {
     @Override
     protected void validate() {
         super.validate();
-        Check.required(armour, "armour");
-        Check.required(shield, "shield");
+        Check.of("armour").required(armour);
+        Check.of("shield").required(shield);
     }
 }

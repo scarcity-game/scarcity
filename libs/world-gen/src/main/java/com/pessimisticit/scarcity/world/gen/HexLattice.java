@@ -28,6 +28,7 @@ final class HexLattice {
     private final double side;
     private final double originX;
     private final double originY;
+    private final BoxClip boxClip;
     private final Map<Long, Position> vertices;
 
     /** The lattice over the box, its origin drawn within one period. */
@@ -38,6 +39,7 @@ final class HexLattice {
         this.width = width;
         this.height = height;
         this.side = side;
+        this.boxClip = new BoxClip(width, height);
         this.vertices = new HashMap<>();
         this.originX = chance.uniform(0.0, ROOT3 * side);
         this.originY = chance.uniform(0.0, 3.0 * side);
@@ -74,7 +76,7 @@ final class HexLattice {
     }
 
     private void add(List<List<Position>> cells, List<Position> polygon) {
-        List<Position> piece = BoxClip.toBox(polygon, width, height);
+        List<Position> piece = boxClip.clip(polygon);
         if (piece != null) {
             cells.add(piece);
         }

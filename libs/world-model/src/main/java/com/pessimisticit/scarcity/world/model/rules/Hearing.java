@@ -36,12 +36,12 @@ public record Hearing(Entity listener, double time) {
 
     /** What {@code level} of the skill multiplies {@link #keenness} by: {@code 1 + soft(level, LISTENING_K)}. */
     public static double listeningFactor(double level) {
-        return 1 + Soft.of(level, LISTENING_K);
+        return 1 + new Soft(LISTENING_K).of(level);
     }
 
     /** What {@code intelligence} multiplies {@link #keenness} by: {@code 1 + soft(intelligence, INTELLIGENCE_K)}. */
     public static double intelligenceFactor(double intelligence) {
-        return 1 + Soft.of(intelligence, INTELLIGENCE_K);
+        return 1 + new Soft(INTELLIGENCE_K).of(intelligence);
     }
 
     /** Whether it hears a noise that reaches it as loud as {@code loudness}. */

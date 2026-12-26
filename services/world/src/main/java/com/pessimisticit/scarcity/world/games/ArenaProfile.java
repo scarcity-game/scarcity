@@ -37,7 +37,7 @@ class ArenaProfile implements GameProfile {
     @Override
     public Options options() {
         List<Mob> mobs = ArenaGame.MOBS.stream().map(mob -> {
-            Entity prototype = Prototypes.get(mob);
+            Entity prototype = Prototypes.standard().get(mob);
             return new Mob(mob, prototype.name(), prototype.faction());
         }).toList();
         return new Options(mobs, ArenaGame.MAX_DENS_PER_MOB, characterForm.options());
@@ -45,7 +45,7 @@ class ArenaProfile implements GameProfile {
 
     @Override
     public Games.Made make(JsonNode options, Owner owner) {
-        ArenaGame.Options arenaOptions = WorldJson.fromJson(options, ArenaGame.Options.class, "options");
+        ArenaGame.Options arenaOptions = WorldJson.MODEL.fromJson(options, ArenaGame.Options.class, "options");
         characterForm.check(arenaOptions.character());
         return games.arena(arenaOptions, owner);
     }

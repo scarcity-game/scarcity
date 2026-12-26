@@ -47,7 +47,7 @@ final class ResourceDeserializer extends StdDeserializer<Resource> {
     /** The item class of the node's {@code prototype}. */
     private static Class<? extends Item> itemClass(JsonNode node, JsonParser parser) {
         try {
-            return ItemPrototypes.classOf(text(node, "prototype"));
+            return ItemPrototypes.standard().classOf(text(node, "prototype"));
         } catch (IllegalArgumentException e) {
             throw reference(DatabindException.from(parser, e.getMessage(), e), "prototype");
         }
@@ -64,7 +64,7 @@ final class ResourceDeserializer extends StdDeserializer<Resource> {
             throw reference(DatabindException.from(parser, key + ": required"), key);
         }
         for (E constant : type.getEnumConstants()) {
-            if (WorldJson.toJson(constant).equals("\"" + value + "\"")) {
+            if (WorldJson.MODEL.toJson(constant).equals("\"" + value + "\"")) {
                 return constant;
             }
         }

@@ -13,8 +13,8 @@ public record ArmourStats(
         @JsonProperty(required = true) double coverage) {
 
     public ArmourStats {
-        Check.required(protection, "protection");
-        Check.probability(coverage, "coverage");
+        Check.of("protection").required(protection);
+        Check.of("coverage").probability(coverage);
     }
 
     /** What it adds to its wearer's armour: {@code protection × coverage}. */

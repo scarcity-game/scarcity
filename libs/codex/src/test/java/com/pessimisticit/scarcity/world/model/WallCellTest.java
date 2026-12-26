@@ -18,20 +18,21 @@ class WallCellTest {
     @Test
     void aWallTakesItsShapeAndMassFromItsCellAndWritesOnlyTheId() {
         Cell cell = wallCell();
-        Entity wall = Materials.get("granite").wall(cell).withId(WALL);
+        Entity wall = Materials.standard().get("granite").wall(cell).withId(WALL);
         assertThat(wall.cell()).isEqualTo(cell.id());
         assertThat(wall.polygon()).isNull();
         assertThat(wall.shape()).isEqualTo(new Shape.Polygon(cell.polygon()));
         assertThat(wall.position()).isEqualTo(new Position(1.5, 0.5));
-        assertThat(wall.mass()).isCloseTo(Materials.get("granite").mass(1.0), within(1e-6));
-        String json = WorldJson.toJson(wall);
+        assertThat(wall.mass()).isCloseTo(Materials.standard().get("granite").mass(1.0), within(1e-6));
+        String json = WorldJson.MODEL.toJson(wall);
         assertThat(json).contains("\"cell\":\"" + cell.id() + "\"").doesNotContain("polygon");
     }
 
     @Test
     void aWallReadBackHasNoShapeUntilResolved() {
         Cell cell = wallCell();
-        Entity read = WorldJson.fromJson(WorldJson.toJson(Materials.get("granite").wall(cell).withId(WALL)), Entity.class);
+        Entity read = WorldJson.MODEL.fromJson(WorldJson.MODEL.toJson(Materials.standard().get("granite").wall(cell)
+                .withId(WALL)), Entity.class);
         assertThat(read.resolved()).isFalse();
         assertThatThrownBy(read::shape).isInstanceOf(IllegalStateException.class).hasMessageContaining("isn't resolved");
         AreaView view = AreaView.of(AREA, new Area("a", 0.0), Map.of(WALL, read), Map.of(cell.id(), cell));
@@ -41,15 +42,16 @@ class WallCellTest {
 
     @Test
     void aViewWithoutTheWallsCellIsRefused() {
-        Entity read = WorldJson.fromJson(WorldJson.toJson(Materials.get("granite").wall(wallCell()).withId(WALL)), Entity.class);
+        Entity read = WorldJson.MODEL.fromJson(WorldJson.MODEL.toJson(Materials.standard().get("granite")
+                .wall(wallCell()).withId(WALL)), Entity.class);
         assertThatThrownBy(() -> AreaView.of(AREA, new Area("a", 0.0), Map.of(WALL, read), Map.of()))
                 .isInstanceOf(IllegalArgumentException.class).hasMessageStartingWith("cell:");
     }
 
     @Test
     void aCellIsOnlyOneKindOfShape() {
-        String json = WorldJson.toJson(Materials.get("granite").wall(wallCell()).withId(WALL))
+        String json = WorldJson.MODEL.toJson(Materials.standard().get("granite").wall(wallCell()).withId(WALL))
                 .replace("\"cell\"", "\"radius\":0.5,\"cell\"");
-        assertThatThrownBy(() -> WorldJson.fromJson(json, Resource.class)).hasMessageContaining("only one");
+        assertThatThrownBy(() -> WorldJson.MODEL.fromJson(json, Resource.class)).hasMessageContaining("only one");
     }
 }

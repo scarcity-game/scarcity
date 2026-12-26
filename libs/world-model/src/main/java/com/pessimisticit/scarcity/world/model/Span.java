@@ -12,10 +12,10 @@ package com.pessimisticit.scarcity.world.model;
 public record Span(Double until, Double least, Double renews, Double most) {
 
     public Span {
-        Check.optionalFinite(until, "until");
-        Check.optionalFinite(least, "least");
-        Check.optionalPositive(renews, "renews");
-        Check.optionalFinite(most, "most");
+        Check.of("until").optionalFinite(until);
+        Check.of("least").optionalFinite(least);
+        Check.of("renews").optionalPositive(renews);
+        Check.of("most").optionalFinite(most);
         if (until == null && least == null) {
             throw new IllegalArgumentException("until: required without least");
         }

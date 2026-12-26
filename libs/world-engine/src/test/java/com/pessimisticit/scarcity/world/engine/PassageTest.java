@@ -25,7 +25,7 @@ class PassageTest {
     }
 
     private static Entity wall(double minY, double maxY) {
-        return Materials.get("granite").wall(List.of(new Position(6.0, minY), new Position(6.2, minY),
+        return Materials.standard().get("granite").wall(List.of(new Position(6.0, minY), new Position(6.2, minY),
                 new Position(6.2, maxY), new Position(6.0, maxY)));
     }
 

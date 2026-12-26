@@ -24,7 +24,7 @@ public record GameSeed(
         if (value < 0 || value >= LIMIT) {
             throw new IllegalArgumentException("value: must be in [0, 2^53), got " + value);
         }
-        if (!Check.text(build, "build").matches("[0-9A-Za-z._-]{1,64}")) {
+        if (!Check.of("build").text(build).matches("[0-9A-Za-z._-]{1,64}")) {
             throw new IllegalArgumentException("build: not a build id: " + build);
         }
     }

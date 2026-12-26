@@ -13,7 +13,7 @@ public final class TestKeys {
 
     public static synchronized KeyPair rsa3072() {
         if (rsa3072 == null) {
-            rsa3072 = RsaKeys.generate(3072);
+            rsa3072 = new EphemeralKey(3072).generate();
         }
         return rsa3072;
     }

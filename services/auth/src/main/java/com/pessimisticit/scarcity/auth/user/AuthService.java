@@ -7,7 +7,6 @@ import com.pessimisticit.scarcity.auth.user.AuthExceptions.BadCredentialsExcepti
 import com.pessimisticit.scarcity.auth.user.AuthExceptions.InvalidRequestException;
 import com.pessimisticit.scarcity.auth.user.AuthExceptions.InvalidTokenException;
 import com.pessimisticit.scarcity.auth.user.AuthExceptions.UsernameTakenException;
-import com.pessimisticit.scarcity.auth.user.CredentialsPolicy.FieldError;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -22,37 +21,41 @@ public class AuthService {
     private final UserRepository userRepository;
     private final TokenService tokenService;
     private final BCryptPasswordEncoder encoder;
+    private final AuditLog auditLog;
     /** Hash of a random password, compared against when the user doesn't exist (timing). */
     private final String dummyHash;
 
-    public AuthService(UserRepository userRepository, TokenService tokenService, AuthProperties authProperties) {
+    public AuthService(UserRepository userRepository, TokenService tokenService, AuthProperties authProperties,
+            AuditLog auditLog) {
         this.userRepository = userRepository;
         this.tokenService = tokenService;
         this.encoder = new BCryptPasswordEncoder(authProperties.password().bcryptStrength());
         this.dummyHash = encoder.encode(UUID.randomUUID().toString());
+        this.auditLog = auditLog;
     }
 
     public User register(String username, String password) {
         // Lengths are checked on the normalised form: NFKC can change the code point and byte counts.
-        String normalized = password == null ? null : PasswordNormalizer.normalize(password);
-        List<FieldError> errors = CredentialsPolicy.checkRegistration(username, normalized);
+        Password normalized = new Password(password).normalized();
+        List<FieldError> errors = new ArrayList<>(new Username(username).errors());
+        errors.addAll(normalized.errors());
         if (!errors.isEmpty()) {
             throw new InvalidRequestException(errors);
         }
         // Cheap pre-check to skip bcrypt work; the unique index is the real guard (races).
         if (userRepository.existsByUsernameIgnoreCase(username)) {
-            AuditLog.registerFailedUsernameTaken();
+            auditLog.registerFailedUsernameTaken();
             throw new UsernameTakenException();
         }
-        String hash = encoder.encode(normalized);
+        String hash = encoder.encode(normalized.value());
         User created;
         try {
             created = userRepository.insert(UUID.randomUUID(), username, hash);
         } catch (DuplicateKeyException e) {
-            AuditLog.registerFailedUsernameTaken();
+            auditLog.registerFailedUsernameTaken();
             throw new UsernameTakenException();
         }
-        AuditLog.registered(created.id());
+        auditLog.registered(created.id());
         return created;
     }
 
@@ -70,16 +73,16 @@ public class AuthService {
 
         Optional<User> user = userRepository.findByUsernameIgnoreCase(username);
         if (user.isEmpty()) {
-            matchesHash(PasswordNormalizer.normalize(password), dummyHash);
-            AuditLog.loginFailed();
+            matchesHash(new Password(password).normalized(), dummyHash);
+            auditLog.loginFailed();
             throw new BadCredentialsException();
         }
-        if (!passwordMatches(user.get(), password)) {
-            AuditLog.loginFailed();
+        if (!passwordMatches(user.get(), new Password(password))) {
+            auditLog.loginFailed();
             throw new BadCredentialsException();
         }
         IssuedToken token = tokenService.mint(user.get().id(), user.get().username());
-        AuditLog.loggedIn(user.get().id());
+        auditLog.loggedIn(user.get().id());
         return token;
     }
 
@@ -88,26 +91,26 @@ public class AuthService {
      * about the same time. Passwords over 72 bytes can't have been registered (and Spring's
      * BCrypt rejects them), so a placeholder is compared instead.
      */
-    private boolean passwordMatches(User user, String raw) {
-        String normalized = PasswordNormalizer.normalize(raw);
+    private boolean passwordMatches(User user, Password raw) {
+        Password normalized = raw.normalized();
         if (matchesHash(normalized, user.passwordHash())) {
             return true;
         }
         // Hashes made before #7 were taken from the raw bytes. Accept the raw form once and
         // upgrade the stored hash to the NFKC form (only possible if that form fits bcrypt).
         if (!raw.equals(normalized) && matchesHash(raw, user.passwordHash())) {
-            if (CredentialsPolicy.fitsBcrypt(normalized)) {
-                userRepository.updatePasswordHash(user.id(), encoder.encode(normalized));
-                AuditLog.passwordHashUpgraded(user.id());
+            if (normalized.fitsBcrypt()) {
+                userRepository.updatePasswordHash(user.id(), encoder.encode(normalized.value()));
+                auditLog.passwordHashUpgraded(user.id());
             }
             return true;
         }
         return false;
     }
 
-    private boolean matchesHash(String password, String hash) {
-        boolean fits = CredentialsPolicy.fitsBcrypt(password);
-        return encoder.matches(fits ? password : "", hash) && fits;
+    private boolean matchesHash(Password password, String hash) {
+        boolean fits = password.fitsBcrypt();
+        return encoder.matches(fits ? password.value() : "", hash) && fits;
     }
 
     public User currentUser(String bearerToken) {

@@ -1,6 +1,5 @@
 package com.pessimisticit.scarcity.resourcemodel;
 
-import com.pessimisticit.scarcity.world.model.Ids;
 import com.pessimisticit.scarcity.world.model.ResourceKind;
 import java.util.ArrayList;
 import java.util.List;
@@ -20,10 +19,10 @@ record ListWhere(String sql, List<Object> args) {
         args.add(type.prefix());
         if (gameId != null) {
             where.append(" AND ").append(inGame(type));
-            args.add(Ids.require("game", gameId));
+            args.add(ResourceKind.GAME.requireId(gameId));
         }
         if (childId != null) {
-            Ids.kindOf(childId);
+            ResourceKind.ofId(childId);
             where.append(" AND r.id = (SELECT p.parent_id FROM resources p WHERE p.id = ?)");
             args.add(childId);
         }

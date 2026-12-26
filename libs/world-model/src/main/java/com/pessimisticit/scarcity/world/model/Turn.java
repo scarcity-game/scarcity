@@ -14,8 +14,8 @@ public record Turn(
         @JsonProperty(required = true) double since) {
 
     public Turn {
-        Check.text(entity, "entity");
-        Check.required(controller, "controller");
-        Check.nonNegative(since, "since");
+        Check.of("entity").text(entity);
+        Check.of("controller").required(controller);
+        Check.of("since").nonNegative(since);
     }
 }

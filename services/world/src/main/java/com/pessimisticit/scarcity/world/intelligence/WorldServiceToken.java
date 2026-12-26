@@ -64,7 +64,7 @@ class WorldServiceToken {
                     if (status != 200) {
                         throw new IllegalStateException("auth refused world's service token: " + status);
                     }
-                    return WorldJson.fromJson(text, JsonNode.class);
+                    return WorldJson.MODEL.fromJson(text, JsonNode.class);
                 });
         Duration lifetime = Duration.ofSeconds(body.path("expiresIn").asLong());
         token = body.path("token").asText();

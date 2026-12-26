@@ -18,7 +18,7 @@ are in `libs/world-model`.
   version keeps it, so an entity that changes area continues its sequence.
 - Notifications sent while a subscriber is disconnected are lost, and nothing
   tells it to resync. Consumers find gaps with the version checks.
-- Only `MicrometerTracing` may touch `io.micrometer.tracing`: it is an optional
+- Only `BatchTracing` may touch `io.micrometer.tracing`: it is an optional
   dependency.
 - The resource API makes no JWT checks. The service secures it.
 - `src/test/resources/golden/version-checksums.json` is shared with `clients/web`'s

@@ -17,8 +17,8 @@ public final class GainMaxHp extends CreatureEffect<GainMaxHp.Params> {
 
     public record Params(@JsonProperty(required = true) String entity, @JsonProperty(required = true) double share) implements OnCreature {
         public Params {
-            Check.text(entity, "entity");
-            Check.positive(share, "share");
+            Check.of("entity").text(entity);
+            Check.of("share").positive(share);
         }
     }
 

@@ -21,7 +21,7 @@ class PhysicalTest {
     @ParameterizedTest
     @ValueSource(strings = {"mouse", "pebble", "pillar", "stairs-down", "stairs-up"})
     void everyPrototypeIsAPhysicalObject(String prototype) {
-        Entity entity = Prototypes.get(prototype);
+        Entity entity = Prototypes.standard().get(prototype);
 
         assertThat(entity.mass()).as("mass").isPositive();
         assertThat(entity.radius()).as("radius").isPositive();
@@ -31,7 +31,7 @@ class PhysicalTest {
 
     @Test
     void stairsFromTheirFactoryHaveThePrototypesValues() {
-        assertThat(Stairs.down("stairs down").radius()).isEqualTo(Prototypes.get(Stairs.DOWN).radius());
+        assertThat(Stairs.down("stairs down").radius()).isEqualTo(Prototypes.standard().get(Stairs.DOWN).radius());
         assertThat(Stairs.up("stairs up").overlap()).isTrue();
     }
 
@@ -57,7 +57,7 @@ class PhysicalTest {
 
     @Test
     void aPlaceholderIsNotPhysical() {
-        Entity traveller = Prototypes.get("mouse").withActions(List.of("step")).withId(ID);
+        Entity traveller = Prototypes.standard().get("mouse").withActions(List.of("step")).withId(ID);
         Entity placeholder = stored(new Placeholder("mouse", traveller, List.of()), "entity:00000000-0000-4000-8000-000000000004");
 
         assertThat(placeholder.physical()).isFalse();

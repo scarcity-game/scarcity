@@ -38,10 +38,10 @@ public final class Cell extends Resource {
     public record Neighbour(String cell, Double width) {
         public Neighbour {
             if (cell != null) {
-                Ids.require(ResourceKind.CELL.prefix(), cell);
+                ResourceKind.CELL.requireId(cell);
             }
             if (width != null) {
-                Check.nonNegative(width, "width");
+                Check.of("width").nonNegative(width);
                 if (cell == null) {
                     throw new IllegalArgumentException("width: only between two cells");
                 }
@@ -132,19 +132,19 @@ public final class Cell extends Resource {
     @Override
     protected void validate() {
         super.validate();
-        Check.required(kind, "kind");
-        Check.required(polygon, "polygon");
+        Check.of("kind").required(kind);
+        Check.of("polygon").required(polygon);
         position = polygon.centroid();
-        Check.required(neighbours, "neighbours");
+        Check.of("neighbours").required(neighbours);
         int edges = polygon.vertices().size();
         if (neighbours.size() != edges) {
             throw new IllegalArgumentException("neighbours: one per edge, " + edges + ", got " + neighbours.size());
         }
-        neighbours.forEach(neighbour -> Check.required(neighbour, "neighbours"));
+        neighbours.forEach(neighbour -> Check.of("neighbours").required(neighbour));
         neighbours = List.copyOf(neighbours);
         if (kind.open()) {
-            Check.required(clearance, "clearance");
-            Check.nonNegative(clearance, "clearance");
+            Check.of("clearance").required(clearance);
+            Check.of("clearance").nonNegative(clearance);
         } else if (clearance != null) {
             throw new IllegalArgumentException("clearance: only a floor cell has one");
         }

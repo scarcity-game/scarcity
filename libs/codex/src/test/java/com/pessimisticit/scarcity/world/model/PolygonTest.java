@@ -28,23 +28,23 @@ class PolygonTest {
     }
 
     private static Entity wall(List<Position> polygon) {
-        return Materials.get("granite").wall(polygon);
+        return Materials.standard().get("granite").wall(polygon);
     }
 
     @Test
     void theDocumentedExampleRoundTrips() {
-        Entity wall = WorldJson.fromJson(EXAMPLE, Entity.class);
+        Entity wall = WorldJson.MODEL.fromJson(EXAMPLE, Entity.class);
 
         assertThat(wall).isInstanceOf(Fixed.class);
         assertThat(wall.radius()).isNull();
-        assertThat(WorldJson.readTree(WorldJson.toJson(wall))).isEqualTo(WorldJson.readTree(EXAMPLE));
+        assertThat(WorldJson.MODEL.readTree(WorldJson.MODEL.toJson(wall))).isEqualTo(WorldJson.MODEL.readTree(EXAMPLE));
         assertThat(wall.requireStored()).isSameAs(wall);
     }
 
     @Test
     void theDocumentedExampleIsAGraniteWallOfThatPolygon() {
-        Entity example = WorldJson.fromJson(EXAMPLE, Entity.class);
-        Entity made = Materials.get("granite").wall(example.polygon());
+        Entity example = WorldJson.MODEL.fromJson(EXAMPLE, Entity.class);
+        Entity made = Materials.standard().get("granite").wall(example.polygon());
 
         // 2.7 t/m3 x 1 m2 x 3 m high.
         assertThat(made.mass()).isEqualTo(8100000.0);
@@ -54,7 +54,7 @@ class PolygonTest {
 
     @Test
     void thePrototypeHasNoPolygonPositionRadiusMaterialOrMass() {
-        Entity prototype = Prototypes.get("wall");
+        Entity prototype = Prototypes.standard().get("wall");
 
         assertThat(prototype.entityKind()).isEqualTo(EntityKind.FIXED);
         assertThat(prototype.material()).isNull();
@@ -76,7 +76,7 @@ class PolygonTest {
     @Test
     void aStoredPositionThatDisagreesIsRewritten() {
         assertThat(wall(square()).withPosition(new Position(50, 50)).position()).isEqualTo(new Position(1.0, 1.0));
-        Entity read = WorldJson.fromJson(
+        Entity read = WorldJson.MODEL.fromJson(
                 EXAMPLE.replace("\"position\":{\"x\":1.0,\"y\":0.25}", "\"position\":{\"x\":9.0,\"y\":9.0}"),
                 Entity.class);
         assertThat(read.position()).isEqualTo(new Position(1.0, 0.25));
@@ -86,15 +86,17 @@ class PolygonTest {
     void radiusAndPolygonTogetherAreRejected() {
         String json = EXAMPLE.replace("\"mass\"", "\"radius\":0.5,\"mass\"");
 
-        assertThatThrownBy(() -> WorldJson.fromJson(json, Entity.class))
+        assertThatThrownBy(() -> WorldJson.MODEL.fromJson(json, Entity.class))
                 .hasMessageContaining("polygon: an entity has a radius or a polygon, not both");
         assertThatThrownBy(() -> wall(square()).withRadius(0.5)).hasMessageStartingWith("polygon:");
-        assertThatThrownBy(() -> Prototypes.get("pillar").withPolygon(square())).hasMessageStartingWith("polygon:");
+        assertThatThrownBy(() -> Prototypes.standard().get("pillar").withPolygon(square()))
+                .hasMessageStartingWith("polygon:");
     }
 
     @Test
     void aStoredPhysicalEntityWithNeitherIsRejected() {
-        Entity neither = Prototypes.get("wall").withMass(1.0).withPosition(new Position(1, 1)).withId(ID).withVersion(1);
+        Entity neither = Prototypes.standard().get("wall").withMass(1.0).withPosition(new Position(1, 1)).withId(ID)
+                .withVersion(1);
 
         assertThatThrownBy(neither::requireStored).hasMessageStartingWith("radius: required, or a polygon");
     }
@@ -149,7 +151,7 @@ class PolygonTest {
 
     @Test
     void theShapeIsDerivedFromTheFlatKeys() {
-        Entity pillar = Prototypes.get("pillar").withPosition(new Position(3, 4));
+        Entity pillar = Prototypes.standard().get("pillar").withPosition(new Position(3, 4));
 
         assertThat(pillar.shape()).isEqualTo(new Shape.Circle(new Position(3, 4), 0.5));
         assertThat(pillar.shape().boundingBox()).isEqualTo(new Shape.BoundingBox(2.5, 3.5, 3.5, 4.5));

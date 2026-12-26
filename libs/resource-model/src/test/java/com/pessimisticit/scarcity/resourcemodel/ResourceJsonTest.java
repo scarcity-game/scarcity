@@ -5,7 +5,6 @@ import static com.pessimisticit.scarcity.resourcemodel.Changes.change;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.pessimisticit.scarcity.world.model.Ids;
 import com.pessimisticit.scarcity.world.model.ResourceKind;
 import java.util.List;
 import java.util.UUID;
@@ -31,12 +30,13 @@ class ResourceJsonTest {
         for (ResourceKind kind : ResourceKind.values()) {
             String id = kind.newId();
             assertThat(id).startsWith(kind.prefix() + ":");
-            assertThat(Ids.kindOf(id)).isEqualTo(kind);
-            assertThat(Ids.isValid(id)).isTrue();
+            assertThat(ResourceKind.ofId(id)).isEqualTo(kind);
+            assertThat(kind.owns(id)).isTrue();
         }
-        assertThat(Ids.isValid("area:not-a-uuid")).isFalse();
-        assertThat(Ids.isValid("nope")).isFalse();
-        assertThat(Ids.isValid("zone:" + UUID.randomUUID())).isFalse();
-        assertThatThrownBy(() -> Ids.kindOf("")).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> ResourceKind.ofId("area:not-a-uuid")).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> ResourceKind.ofId("nope")).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> ResourceKind.ofId("zone:" + UUID.randomUUID()))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> ResourceKind.ofId("")).isInstanceOf(IllegalArgumentException.class);
     }
 }

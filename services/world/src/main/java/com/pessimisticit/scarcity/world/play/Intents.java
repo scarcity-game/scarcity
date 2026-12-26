@@ -64,20 +64,28 @@ public class Intents {
 
     /** A {@code world.advance.tx-commit} span from just before the transaction commits until it has. */
     private void spanCommit() {
-        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
-            private Span commit;
+        TransactionSynchronizationManager.registerSynchronization(new CommitSpan(spans));
+    }
 
-            @Override
-            public void beforeCommit(boolean readOnly) {
-                commit = spans.start("world.advance.tx-commit");
-            }
+    /** The span of {@link #spanCommit}. */
+    private static final class CommitSpan implements TransactionSynchronization {
+        private final Spans spans;
+        private Span commit;
 
-            @Override
-            public void afterCompletion(int status) {
-                if (commit != null) {
-                    commit.end();
-                }
+        private CommitSpan(Spans spans) {
+            this.spans = spans;
+        }
+
+        @Override
+        public void beforeCommit(boolean readOnly) {
+            commit = spans.start("world.advance.tx-commit");
+        }
+
+        @Override
+        public void afterCompletion(int status) {
+            if (commit != null) {
+                commit.end();
             }
-        });
+        }
     }
 }

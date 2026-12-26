@@ -31,7 +31,7 @@ class FractalLatticeTest {
 
     @Test
     void thePeriodHolds765TilesOfTheFourKinds() {
-        List<List<Cyclotomic>> tiles = FractalMotif.tiles();
+        List<List<Cyclotomic>> tiles = FractalMotif.TRIHEXAGONAL.tiles();
         assertThat(tiles).hasSize(765);
         assertThat(tiles.stream().filter(tile -> tile.size() == 3).count()).isEqualTo(342);
         assertThat(tiles.stream().filter(tile -> tile.size() == 4).count()).isEqualTo(288);
@@ -41,7 +41,7 @@ class FractalLatticeTest {
 
     @Test
     void everyTileIsRegularWithEdgeOneAndCounterClockwise() {
-        for (List<Cyclotomic> tile : FractalMotif.tiles()) {
+        for (List<Cyclotomic> tile : FractalMotif.TRIHEXAGONAL.tiles()) {
             int size = tile.size();
             double angle = Math.PI * (size - 2) / size;
             for (int i = 0; i < size; i++) {
@@ -61,7 +61,7 @@ class FractalLatticeTest {
     @Test
     void thePeriodsTilesAddUpToThePeriodsArea() {
         double total = 0.0;
-        for (List<Cyclotomic> tile : FractalMotif.tiles()) {
+        for (List<Cyclotomic> tile : FractalMotif.TRIHEXAGONAL.tiles()) {
             total += Geometry.area(scaled(tile, 1.0));
         }
         assertThat(total).isCloseTo(FractalMotif.PERIOD * FractalMotif.PERIOD * ROOT3 / 2, offset(1e-9));
@@ -69,8 +69,8 @@ class FractalLatticeTest {
 
     @Test
     void theLatticeVectorsAreAPeriodLongAtSixtyDegrees() {
-        Cyclotomic first = FractalMotif.lattice(1, 0);
-        Cyclotomic second = FractalMotif.lattice(0, 1);
+        Cyclotomic first = FractalMotif.TRIHEXAGONAL.lattice(1, 0);
+        Cyclotomic second = FractalMotif.TRIHEXAGONAL.lattice(0, 1);
         assertThat(first.x()).isCloseTo(FractalMotif.PERIOD, offset(1e-12));
         assertThat(first.y()).isCloseTo(0.0, offset(1e-12));
         assertThat(Math.hypot(second.x(), second.y())).isCloseTo(FractalMotif.PERIOD, offset(1e-12));
@@ -93,10 +93,10 @@ class FractalLatticeTest {
     @Test
     void theMeanTileAreaIsTheSideSquared() {
         double sum = 0.0;
-        for (List<Cyclotomic> tile : FractalMotif.tiles()) {
+        for (List<Cyclotomic> tile : FractalMotif.TRIHEXAGONAL.tiles()) {
             sum += Geometry.area(scaled(tile, Tessellation.Fractalizing.EDGE));
         }
-        assertThat(sum / FractalMotif.tiles().size()).isCloseTo(1.0, offset(1e-9));
+        assertThat(sum / FractalMotif.TRIHEXAGONAL.tiles().size()).isCloseTo(1.0, offset(1e-9));
     }
 
     @Test

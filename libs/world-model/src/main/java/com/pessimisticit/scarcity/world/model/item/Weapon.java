@@ -56,6 +56,6 @@ public abstract class Weapon extends Equippable {
     @Override
     protected void validate() {
         super.validate();
-        Check.required(weapon, "weapon");
+        Check.of("weapon").required(weapon);
     }
 }

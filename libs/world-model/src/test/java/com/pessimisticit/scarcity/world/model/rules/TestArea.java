@@ -26,7 +26,7 @@ public final class TestArea {
     }
 
     public static Entity state(String json) {
-        return WorldJson.fromJson(tree(json), Entity.class);
+        return WorldJson.MODEL.fromJson(tree(json), Entity.class);
     }
 
     public static JsonNode tree(String json) {
@@ -52,7 +52,7 @@ public final class TestArea {
 
     /** A granite wall, the rectangle from (x0, y0) to (x1, y1). */
     public static Entity wall(double x0, double y0, double x1, double y1) {
-        return Materials.get("granite").wall(List.of(
+        return Materials.standard().get("granite").wall(List.of(
                 new Position(x0, y0),
                 new Position(x1, y0),
                 new Position(x1, y1),

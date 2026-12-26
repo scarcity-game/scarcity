@@ -30,11 +30,11 @@ public record Appearance(@JsonProperty(required = true) String category,
      */
     public record Worn(@JsonProperty(required = true) String overlay, Map<String, String> colours, String quality) {
         public Worn {
-            Check.text(overlay, "overlay");
+            Check.of("overlay").text(overlay);
             colours = colours == null ? Map.of() : Collections.unmodifiableMap(new LinkedHashMap<>(colours));
             colours.forEach((slot, colour) -> checkColour(slot, colour));
             if (quality != null) {
-                Check.text(quality, "quality");
+                Check.of("quality").text(quality);
             }
         }
     }
@@ -42,8 +42,8 @@ public record Appearance(@JsonProperty(required = true) String category,
     private static final Pattern COLOUR = Pattern.compile("#[0-9a-f]{6}");
 
     public Appearance {
-        Check.text(category, "category");
-        Check.required(colours, "colours");
+        Check.of("category").text(category);
+        Check.of("colours").required(colours);
         colours.forEach(Appearance::checkColour);
         colours = Collections.unmodifiableMap(new LinkedHashMap<>(colours));
         overlays = overlays == null ? List.of() : List.copyOf(overlays);
@@ -65,7 +65,7 @@ public record Appearance(@JsonProperty(required = true) String category,
     }
 
     private static void checkColour(String slot, String colour) {
-        Check.text(slot, "colours");
+        Check.of("colours").text(slot);
         if (colour == null || !COLOUR.matcher(colour).matches()) {
             throw new IllegalArgumentException("colours: " + slot + " is not #rrggbb: " + colour);
         }

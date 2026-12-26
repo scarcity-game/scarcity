@@ -65,11 +65,11 @@ public record CreatureSheet(double time, @JsonInclude(JsonInclude.Include.NON_NU
             Breakdown toNext = Breakdown.of("level", whole)
                     .with(Operation.POWER, "exponent", Progression.TO_NEXT_POWER)
                     .with(Operation.MULTIPLY, "first-level", Progression.TO_NEXT_BASE)
-                    .totalling(Progression.toNext(whole));
+                    .totalling(new Progression(whole).toNext());
             Breakdown left = Breakdown.of("next-level", whole + 1.0)
                     .with(Operation.SUBTRACT, "level-now", attributes.level())
                     .with(Operation.MULTIPLY, "to-next", toNext)
-                    .totalling(Progression.left(attributes.level()));
+                    .totalling(new Progression(attributes.level()).left());
             return new Level(whole, toNext, left);
         }
     }

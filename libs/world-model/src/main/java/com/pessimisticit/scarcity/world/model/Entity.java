@@ -127,7 +127,7 @@ public abstract class Entity extends Affectable {
 
     /** Its prototype's appearance, from {@link Appearances}; null when it has none. A mob class gives its own. */
     protected Appearance prototypeAppearance() {
-        return Appearances.of(prototype).orElse(null);
+        return Appearances.standard().of(prototype).orElse(null);
     }
 
     /** Read and dropped: {@link #appearance} is derived from the prototype. */
@@ -280,15 +280,15 @@ public abstract class Entity extends Affectable {
     @Override
     protected void validate() {
         super.validate();
-        Check.text(prototype, "prototype");
-        Check.text(name, "name");
-        mass = Check.optionalPositive(mass, "mass");
-        speed = Check.optionalPositive(speed, "speed");
-        vision = Check.optionalPositive(vision, "vision");
-        radius = Check.optionalPositive(radius, "radius");
-        material = material == null ? null : Check.text(material, "material");
+        Check.of("prototype").text(prototype);
+        Check.of("name").text(name);
+        mass = Check.of("mass").optionalPositive(mass);
+        speed = Check.of("speed").optionalPositive(speed);
+        vision = Check.of("vision").optionalPositive(vision);
+        radius = Check.of("radius").optionalPositive(radius);
+        material = material == null ? null : Check.of("material").text(material);
         position = new ShapeKeys(cell, radius, polygon).checked(position);
-        hp = Check.optionalNonNegative(hp, "hp");
+        hp = Check.of("hp").optionalNonNegative(hp);
         validateProgress();
         Attributes.checkAllOrNone(level, strength, dexterity, intelligence);
         validateLabels();
@@ -298,41 +298,41 @@ public abstract class Entity extends Affectable {
             throw new IllegalArgumentException("hp: only a damageable entity has hp");
         }
         actions = actions == null ? List.of() : List.copyOf(actions);
-        actions.forEach(action -> Check.text(action, "actions"));
+        actions.forEach(action -> Check.of("actions").text(action));
         if (behaviour != null && controller != null) {
             throw new IllegalArgumentException("controller: an entity with a behaviour has no controller");
         }
     }
 
     private void validateProgress() {
-        maxHp = Check.optionalPositive(maxHp, "maxHp");
-        hpPerLevel = Check.optionalPositive(hpPerLevel, "hpPerLevel");
+        maxHp = Check.of("maxHp").optionalPositive(maxHp);
+        hpPerLevel = Check.of("hpPerLevel").optionalPositive(hpPerLevel);
         Skills.checkPoints(skillPoints);
-        skills = Skills.checked(skills);
+        skills = new Skills(skills).levels();
         if (maxHp != null && !Boolean.TRUE.equals(damageable)) {
             throw new IllegalArgumentException("maxHp: only a damageable entity has maxHp");
         }
     }
 
     private void validateLabels() {
-        faction = faction == null ? null : Check.text(faction, "faction");
-        spawner = spawner == null ? null : Ids.require(ResourceKind.ENTITY.prefix(), spawner);
+        faction = faction == null ? null : Check.of("faction").text(faction);
+        spawner = spawner == null ? null : ResourceKind.ENTITY.requireId(spawner);
         foes = foes == null ? List.of() : List.copyOf(foes);
-        foes.forEach(foe -> Ids.require(ResourceKind.ENTITY.prefix(), foe));
+        foes.forEach(foe -> ResourceKind.ENTITY.requireId(foe));
     }
 
     @Override
     public Entity requireStored() {
         super.requireStored();
-        Check.required(position, "position");
+        Check.of("position").required(position);
         if (physical()) {
-            Check.required(mass, "mass");
+            Check.of("mass").required(mass);
             if (radius == null && polygon == null && cell == null) {
                 throw new IllegalArgumentException("radius: required, or a polygon or a cell instead");
             }
         }
         if (damageable) {
-            Check.required(hp, "hp");
+            Check.of("hp").required(hp);
         }
         return this;
     }
@@ -350,7 +350,7 @@ public abstract class Entity extends Affectable {
     /** The same entity as the wall of {@code wallCell}: it names the cell, takes its shape from it, and has no polygon. */
     public final Entity withCell(Cell wallCell) {
         Entity copy = copy();
-        copy.cell = Ids.require(ResourceKind.CELL.prefix(), wallCell.id());
+        copy.cell = ResourceKind.CELL.requireId(wallCell.id());
         copy.polygon = null;
         copy.validate();
         return copy.resolve(wallCell);

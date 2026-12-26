@@ -34,7 +34,7 @@ public record CreatureSet(Set<String> prototypes) {
     public static final double DEFAULT_CELL_SIDE = WorldGen.MIN_CELL;
 
     public CreatureSet {
-        Check.required(prototypes, "prototypes");
+        Check.of("prototypes").required(prototypes);
         if (prototypes.isEmpty()) {
             throw new IllegalArgumentException("prototypes: at least one is needed");
         }
@@ -48,7 +48,8 @@ public record CreatureSet(Set<String> prototypes) {
 
     /** The radius the biggest creature of the set may have: the largest prototype radius times {@link #RADIUS_BOUND}. */
     public double radius() {
-        return RADIUS_BOUND * prototypes.stream().mapToDouble(prototype -> Prototypes.get(prototype).radius()).max()
+        return RADIUS_BOUND * prototypes.stream().mapToDouble(prototype -> Prototypes.standard().get(prototype)
+                .radius()).max()
                 .orElseThrow();
     }
 

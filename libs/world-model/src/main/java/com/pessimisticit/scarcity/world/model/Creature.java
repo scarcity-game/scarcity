@@ -123,7 +123,7 @@ public abstract class Creature extends Entity {
         }
         Set<String> available = new LinkedHashSet<>(actions());
         for (String entry : wearing()) {
-            if (ItemPrototypes.get(Quality.prototypeOfWorn(entry)) instanceof Equippable equippable) {
+            if (ItemPrototypes.standard().get(Quality.prototypeOfWorn(entry)) instanceof Equippable equippable) {
                 available.addAll(equippable.actions());
             }
         }
@@ -216,7 +216,7 @@ public abstract class Creature extends Entity {
         if (own == null || wearing == null) {
             return own;
         }
-        return own.dressed(wearing.stream().flatMap(item -> Appearances.worn(item).stream()).toList());
+        return own.dressed(wearing.stream().flatMap(item -> Appearances.standard().worn(item).stream()).toList());
     }
 
     /** Whether it has every one of {@code wanted} among its {@link #slots()}. */
@@ -481,16 +481,16 @@ public abstract class Creature extends Entity {
     @Override
     protected void validate() {
         super.validate();
-        aptitudes = Skills.checkedAptitudes(aptitudes);
-        regeneration = Check.optionalPositive(regeneration, "regeneration");
+        aptitudes = new Aptitudes(aptitudes).bySkill();
+        regeneration = Check.of("regeneration").optionalPositive(regeneration);
         if (regenerationWhenStruck != null) {
-            Check.probability(regenerationWhenStruck, "regenerationWhenStruck");
+            Check.of("regenerationWhenStruck").probability(regenerationWhenStruck);
         }
         if (attributeGains != null && attributes() == null) {
             throw new IllegalArgumentException("attributeGains: only a creature with attributes has them");
         }
         timedEffects = timedEffects == null ? null : List.copyOf(timedEffects);
-        if (category != null && Category.of(Check.text(category, "category")).isEmpty()) {
+        if (category != null && Category.of(Check.of("category").text(category)).isEmpty()) {
             throw new IllegalArgumentException("category: unknown '" + category + "', not one of "
                     + Category.standard().keySet());
         }

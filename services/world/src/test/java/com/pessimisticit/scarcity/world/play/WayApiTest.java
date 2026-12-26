@@ -52,7 +52,7 @@ class WayApiTest extends WorldTest {
     }
 
     private void insertWall(String id, double x0, double y0, double x1, double y1) {
-        Entity wall = Materials.get("granite").wall(List.of(new Position(x0, y0), new Position(x1, y0),
+        Entity wall = Materials.standard().get("granite").wall(List.of(new Position(x0, y0), new Position(x1, y0),
                 new Position(x1, y1), new Position(x0, y1))).withId(id);
         tx.executeWithoutResult(_ -> store.create(wall, WorldIds.AREA));
     }
@@ -146,7 +146,7 @@ class WayApiTest extends WorldTest {
         List<Position> open = legs(wayTo(4.5, 1.9, token));
         // Behind the wall, on the way: a block, and a goblin beside it.
         insertWall(OTHER_WALL, 3.8, 2.5, 4.0, 2.7);
-        Entity goblin = Prototypes.get("goblin").withPosition(new Position(4.1, 2.4)).withId(GOBLIN);
+        Entity goblin = Prototypes.standard().get("goblin").withPosition(new Position(4.1, 2.4)).withId(GOBLIN);
         tx.executeWithoutResult(_ -> store.create(goblin, WorldIds.AREA));
         look();
 

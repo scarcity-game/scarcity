@@ -1,7 +1,6 @@
 package com.pessimisticit.scarcity.combat;
 
 import com.pessimisticit.scarcity.world.model.Draw;
-import com.pessimisticit.scarcity.world.model.Draws;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Uses;
 import com.pessimisticit.scarcity.world.model.WeaponStats;
@@ -47,7 +46,7 @@ final class Attack {
     Aimed aim(String source, String target, WeaponStats weapon, EffectContext ctx) {
         ctx.update(target, entity -> entity.withFoe(source));
         MeleeAttack.Blow blow = MeleeAttack.Blow.of(ctx, source, target, weapon);
-        Draw.Gaussian roll = ctx.draw("hit", Draws.gaussian(ctx.random(), blow.hitMean(), MeleeAttack.HIT_SD));
+        Draw.Gaussian roll = ctx.draw("hit", ctx.draws().gaussian(blow.hitMean(), MeleeAttack.HIT_SD));
         discover(source, List.of(weapon.skill()), ctx);
         discover(target, taught(ctx.peek(target), blow.worn()), ctx);
         return new Aimed(target, blow, roll.value() > 0);

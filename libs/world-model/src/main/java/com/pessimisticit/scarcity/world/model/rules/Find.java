@@ -12,8 +12,8 @@ import com.pessimisticit.scarcity.world.model.Check;
 public record Find(String prototype, double homeFloor, int most) {
 
     public Find {
-        Check.text(prototype, "prototype");
-        Check.finite(homeFloor, "homeFloor");
+        Check.of("prototype").text(prototype);
+        Check.of("homeFloor").finite(homeFloor);
         if (homeFloor < 1.0 || most < 1) {
             throw new IllegalArgumentException("finds: " + prototype + "'s homeFloor and most are at least 1");
         }

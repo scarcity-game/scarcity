@@ -103,7 +103,7 @@ public final class Planner {
             return new Decision(Kind.UNAVAILABLE, null, null);
         }
         ActionSpec spec = Wait.INSTANCE.spec(new Wait.Params(fallbackWait));
-        ObjectNode reported = WorldJson.toObject(new FallbackReported(new Fallback(reason, fallbackWait)));
+        ObjectNode reported = WorldJson.MODEL.toObject(new FallbackReported(new Fallback(reason, fallbackWait)));
         if (considered != null) {
             reported.set("considered", considered);
         }
@@ -122,7 +122,7 @@ public final class Planner {
      * the others were not feasible this turn. No draw is reported.
      */
     private static ObjectNode reported(Pick pick, Map<Choice, Choice.Plan> plans) {
-        ObjectNode reported = WorldJson.toObject(new Reported(pick.names()));
+        ObjectNode reported = WorldJson.MODEL.toObject(new Reported(pick.names()));
         ObjectNode considered = considered(plans);
         if (considered != null) {
             reported.set("considered", considered);
@@ -135,7 +135,7 @@ public final class Planner {
      * choice was.
      */
     private static ObjectNode considered(Map<Choice, Choice.Plan> plans) {
-        ObjectNode considered = WorldJson.toObject(Map.of());
+        ObjectNode considered = WorldJson.MODEL.toObject(Map.of());
         plans.forEach((choice, plan) -> {
             if (!plan.feasible()) {
                 considered.putObject(choice.name()).put("infeasible", plan.reason());

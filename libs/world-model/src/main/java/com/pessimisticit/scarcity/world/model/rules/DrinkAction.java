@@ -28,7 +28,7 @@ public final class DrinkAction extends ItemAction {
 
     /** The spec of drinking one of {@code item}, which needs no collaborators: what a controller sends. */
     public static ActionSpec specFor(String item) {
-        return new ActionSpec(NAME, WorldJson.toObject(new Params(item)));
+        return new ActionSpec(NAME, WorldJson.MODEL.toObject(new Params(item)));
     }
 
     @Override

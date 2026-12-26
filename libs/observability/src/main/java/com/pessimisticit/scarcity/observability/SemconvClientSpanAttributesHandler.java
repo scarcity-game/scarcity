@@ -1,25 +1,21 @@
 package com.pessimisticit.scarcity.observability;
 
-import io.micrometer.observation.Observation;
-import io.micrometer.observation.ObservationHandler;
-import io.micrometer.tracing.Span;
 import org.springframework.http.client.observation.ClientRequestObservationContext;
 
-/** {@link TypedSpanAttributes} on HTTP client spans: the response status and the server's port. */
-public class SemconvClientSpanAttributesHandler implements ObservationHandler<ClientRequestObservationContext> {
+/** {@link TypedSpanAttributesHandler} on HTTP client spans: the response status and the server's port. */
+public class SemconvClientSpanAttributesHandler extends TypedSpanAttributesHandler<ClientRequestObservationContext> {
 
-    @Override
-    public boolean supportsContext(Observation.Context context) {
-        return context instanceof ClientRequestObservationContext;
+    public SemconvClientSpanAttributesHandler() {
+        super(ClientRequestObservationContext.class);
     }
 
     @Override
-    public void onStop(ClientRequestObservationContext context) {
-        Span span = TypedSpanAttributes.span(context);
-        if (span == null) {
-            return;
-        }
-        int port = context.getCarrier() == null ? -1 : HttpSemconv.port(context.getCarrier().getURI());
-        TypedSpanAttributes.tag(span, SemconvClientRequestObservationConvention.statusCode(context), port);
+    Integer status(ClientRequestObservationContext context) {
+        return SemconvClientRequestObservationConvention.statusCode(context);
+    }
+
+    @Override
+    int port(ClientRequestObservationContext context) {
+        return context.getCarrier() == null ? -1 : new RequestUrl(context.getCarrier().getURI()).port();
     }
 }

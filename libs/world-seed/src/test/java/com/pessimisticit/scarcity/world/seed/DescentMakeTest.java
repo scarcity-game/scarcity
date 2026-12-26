@@ -22,7 +22,7 @@ class DescentMakeTest {
     private static DungeonStart make(CharacterChoice choice) {
         SplittableRandom rng = new SplittableRandom(1);
         return new DescentGame(Characters.standard()).make(new DescentGame.Options(choice), OWNER,
-                Levels.make(0, rng, SMALL, SpawnTable.of(SpawnTable.DUNGEON)), rng, "abc123");
+                new Levels(SMALL, SpawnTable.of(SpawnTable.DUNGEON)).make(0, rng), rng, "abc123");
     }
 
     @Test

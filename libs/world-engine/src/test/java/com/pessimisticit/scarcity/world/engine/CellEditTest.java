@@ -37,7 +37,7 @@ class CellEditTest {
         Entity digger = Room.orbiter().withActions(List.of("step", "wait", "dig", "fill"));
         Store store = new Store(Room.area(10.0)).putCells(strip).put(ORBITER, digger);
         strip.stream().filter(cell -> cell.kind() == Cell.Kind.WALL).forEach(cell ->
-                store.put(ResourceKind.ENTITY.newId(rng), Materials.get("granite").wall(cell)));
+                store.put(ResourceKind.ENTITY.newId(rng), Materials.standard().get("granite").wall(cell)));
         return store;
     }
 

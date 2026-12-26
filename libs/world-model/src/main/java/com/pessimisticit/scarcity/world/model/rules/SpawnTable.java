@@ -32,11 +32,11 @@ public record SpawnTable(DungeonBranch dungeonBranch) {
 
     /** @throws IllegalArgumentException if the branch names no species, or a species or an item there isn't or twice */
     public SpawnTable {
-        Check.positive(dungeonBranch.squareMetresPerMob(), "squareMetresPerMob");
+        Check.of("squareMetresPerMob").positive(dungeonBranch.squareMetresPerMob());
         Set<String> names = new HashSet<>();
         for (List<String> mobs : dungeonBranch.mobs().values()) {
             for (String name : mobs) {
-                if (Mobs.prototype(name).isEmpty()) {
+                if (Mobs.standard().prototype(name).isEmpty()) {
                     throw new IllegalArgumentException("mobs: there is no " + name);
                 }
                 if (!names.add(name)) {
@@ -51,11 +51,11 @@ public record SpawnTable(DungeonBranch dungeonBranch) {
     }
 
     private static void checkFinds(DungeonBranch dungeonBranch) {
-        Check.positive(dungeonBranch.squareMetresPerFind(), "squareMetresPerFind");
+        Check.of("squareMetresPerFind").positive(dungeonBranch.squareMetresPerFind());
         Set<String> names = new HashSet<>();
         for (List<Find> finds : dungeonBranch.finds().values()) {
             for (Find find : finds) {
-                Item item = ItemPrototypes.get(find.prototype());
+                Item item = ItemPrototypes.standard().get(find.prototype());
                 if (find.most() > 1 && item.measure() != Item.Measure.COUNT) {
                     throw new IllegalArgumentException("finds: a " + find.prototype() + " is found one at a time");
                 }
@@ -84,7 +84,7 @@ public record SpawnTable(DungeonBranch dungeonBranch) {
         Map<String, Double> weights = new LinkedHashMap<>();
         for (Rarity rarity : Rarity.values()) {
             for (String name : dungeonBranch.mobs().getOrDefault(rarity, List.of())) {
-                Species species = Mobs.prototype(name).orElseThrow();
+                Species species = Mobs.standard().prototype(name).orElseThrow();
                 if (species.radius() <= maxRadius) {
                     weights.put(name, rarity.weight() * suits(depth, dungeonBranch.homeFloor(species),
                             dungeonBranch.spreadAboveHome(), dungeonBranch.spreadBelowHome()));
@@ -125,7 +125,7 @@ public record SpawnTable(DungeonBranch dungeonBranch) {
 
     /** One of the keys of {@code weights}, drawn by weight. */
     private static <T> T pick(RandomGenerator rng, Map<T, Double> weights) {
-        int index = Draws.categorical(rng, List.copyOf(weights.values())).value();
+        int index = new Draws(rng).categorical(List.copyOf(weights.values())).value();
         return List.copyOf(weights.keySet()).get(index);
     }
 
@@ -145,7 +145,7 @@ public record SpawnTable(DungeonBranch dungeonBranch) {
     public Item find(RandomGenerator rng, int depth) {
         Find find = pick(rng, findWeights(depth));
         ItemTemplate template = withQuality(rng, new ItemTemplate(find.prototype()), qualityWeights(depth));
-        int count = find.most() == 1 ? 1 : (int) Draws.uniform(rng, 1.0, find.most() + 1.0).value();
+        int count = find.most() == 1 ? 1 : (int) new Draws(rng).uniform(1.0, find.most() + 1.0).value();
         Item item = template.make(rng);
         for (int each = 1; each < count; each++) {
             item = item.combine(template.make(rng));
@@ -173,11 +173,12 @@ public record SpawnTable(DungeonBranch dungeonBranch) {
 
     /** {@code item} of a quality drawn by {@code weights}; itself, with no draw, if it names one or takes none. */
     private ItemTemplate withQuality(RandomGenerator rng, ItemTemplate item, List<Double> weights) {
-        boolean takesOne = ItemPrototypes.get(item.prototype()) instanceof Equippable equippable && equippable.takesQuality();
+        boolean takesOne = ItemPrototypes.standard()
+                .get(item.prototype()) instanceof Equippable equippable && equippable.takesQuality();
         if (item.quality() != null || !takesOne) {
             return item;
         }
-        int index = Draws.categorical(rng, weights).value();
+        int index = new Draws(rng).categorical(weights).value();
         return index == 0 ? item : new ItemTemplate(item.prototype(), dungeonBranch.qualities().get(index - 1).quality());
     }
 

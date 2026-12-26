@@ -67,7 +67,7 @@ public final class StepChoice implements Choice {
             double straight = Math.atan2(to.y() - from.y(), to.x() - from.x());
             double length = Math.min(distance, new Reach(self, prey).gap() - reach / 2);
             for (int i = 0; i < DRIFT_TRIES; i++) {
-                double heading = Draws.gaussian(rng, straight, driftSd).value();
+                double heading = new Draws(rng).gaussian(straight, driftSd).value();
                 Position point = from.toward(heading, length);
                 if (situation.clearStep(point)) {
                     return Optional.of(Plan.of(Step.INSTANCE.spec(new Step.Params(point))));

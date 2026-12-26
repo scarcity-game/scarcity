@@ -8,6 +8,8 @@ import org.junit.jupiter.api.Test;
 
 class BoxClipTest {
 
+    private static final BoxClip BOX = new BoxClip(4, 3);
+
     private static List<Position> rect(double x0, double y0, double x1, double y1) {
         return List.of(new Position(x0, y0), new Position(x1, y0), new Position(x1, y1), new Position(x0, y1));
     }
@@ -15,30 +17,30 @@ class BoxClipTest {
     @Test
     void aPolygonInsideTheBoxIsKeptAsItIs() {
         List<Position> inside = rect(1, 1, 2, 2);
-        assertThat(BoxClip.toBox(inside, 4, 3)).isEqualTo(inside);
+        assertThat(BOX.clip(inside)).isEqualTo(inside);
     }
 
     @Test
     void aPolygonOutsideTheBoxIsNull() {
-        assertThat(BoxClip.toBox(rect(5, 5, 6, 6), 4, 3)).isNull();
+        assertThat(BOX.clip(rect(5, 5, 6, 6))).isNull();
     }
 
     @Test
     void aPolygonOverASideIsCutAtTheSideExactly() {
-        assertThat(BoxClip.toBox(rect(-1, 1, 1, 2), 4, 3)).containsExactly(new Position(0.0, 1.0),
+        assertThat(BOX.clip(rect(-1, 1, 1, 2))).containsExactly(new Position(0.0, 1.0),
                 new Position(1.0, 1.0), new Position(1.0, 2.0), new Position(0.0, 2.0));
     }
 
     @Test
     void aPolygonOverACornerIsCutOnBothSides() {
-        assertThat(BoxClip.toBox(rect(3, 2, 5, 4), 4, 3)).containsExactly(new Position(3.0, 2.0),
+        assertThat(BOX.clip(rect(3, 2, 5, 4))).containsExactly(new Position(3.0, 2.0),
                 new Position(4.0, 2.0), new Position(4.0, 3.0), new Position(3.0, 3.0));
     }
 
     @Test
     void aPolygonTouchingTheBoxAtAnEdgeOrPointHasNoAreaAndIsDropped() {
-        assertThat(BoxClip.toBox(rect(4, 0, 5, 1), 4, 3)).isNull();
-        assertThat(BoxClip.toBox(rect(4, 3, 5, 4), 4, 3)).isNull();
+        assertThat(BOX.clip(rect(4, 0, 5, 1))).isNull();
+        assertThat(BOX.clip(rect(4, 3, 5, 4))).isNull();
     }
 
     @Test
@@ -48,8 +50,8 @@ class BoxClipTest {
         Position insidePoint = new Position(0.7, 0.9);
         List<Position> left = List.of(outsidePoint, insidePoint, new Position(-1.0, 1.0));
         List<Position> right = List.of(insidePoint, outsidePoint, new Position(2.0, -5.0));
-        Position fromLeft = onSideBetween(BoxClip.toBox(left, 4, 3), 0.1, 0.9);
-        Position fromRight = onSideBetween(BoxClip.toBox(right, 4, 3), 0.1, 0.9);
+        Position fromLeft = onSideBetween(BOX.clip(left), 0.1, 0.9);
+        Position fromRight = onSideBetween(BOX.clip(right), 0.1, 0.9);
         assertThat(fromLeft).isEqualTo(fromRight);
     }
 

@@ -26,12 +26,17 @@ public record Kit(@JsonProperty(required = true) ItemTemplate item, @JsonPropert
 
 
     public Kit {
-        Check.required(item, "item");
-        Check.probability(p, "p");
+        Check.of("item").required(item);
+        Check.of("p").probability(p);
     }
 
     /** The file's shape: {@code {"kits": {prototype: [{"item": {"prototype": name}, "p"}, ...]}}}. */
     record File(@JsonProperty(required = true) Map<String, List<Kit>> kits) {
+        File {
+            Map<String, List<Kit>> copy = new LinkedHashMap<>();
+            kits.forEach((prototype, pieces) -> copy.put(prototype, List.copyOf(pieces)));
+            kits = Collections.unmodifiableMap(copy);
+        }
     }
 
     /** The kit of {@code prototype}, in the file's order; empty when it has none. */
@@ -58,8 +63,9 @@ public record Kit(@JsonProperty(required = true) ItemTemplate item, @JsonPropert
     public static List<Item> draw(RandomGenerator rng, Creature creature, List<Kit> kits) {
         List<Item> items = new ArrayList<>();
         Set<Slot> taken = EnumSet.noneOf(Slot.class);
+        Draws draws = new Draws(rng);
         for (Kit kit : kits) {
-            if (!Draws.bernoulli(rng, kit.p()).value()) {
+            if (!draws.bernoulli(kit.p()).value()) {
                 continue;
             }
             Item item = kit.item().make(rng);
@@ -75,16 +81,6 @@ public record Kit(@JsonProperty(required = true) ItemTemplate item, @JsonPropert
 
     /** The content's kits, read on first use. */
     private static final class Standard {
-        private static final Map<String, List<Kit>> KITS = load();
-
-        private Standard() {
-        }
-
-        private static Map<String, List<Kit>> load() {
-            Map<String, List<Kit>> copy = new LinkedHashMap<>();
-            Content.get().read("/kits.json", File.class).kits()
-                    .forEach((prototype, kits) -> copy.put(prototype, List.copyOf(kits)));
-            return Collections.unmodifiableMap(copy);
-        }
+        private static final Map<String, List<Kit>> KITS = Content.get().read("/kits.json", File.class).kits();
     }
 }

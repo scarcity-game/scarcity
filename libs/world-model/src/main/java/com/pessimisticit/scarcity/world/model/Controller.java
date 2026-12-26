@@ -18,14 +18,14 @@ public sealed interface Controller permits Controller.Service, Controller.User {
     /** A service plays the entity, authenticated by API key as {@code principal}. */
     record Service(@JsonProperty(required = true) String principal) implements Controller {
         public Service {
-            Check.text(principal, "principal");
+            Check.of("principal").text(principal);
         }
     }
 
     /** A player plays the entity: a JWT whose {@code sub} matches. */
     record User(@JsonProperty(required = true) String sub) implements Controller {
         public User {
-            Check.text(sub, "sub");
+            Check.of("sub").text(sub);
         }
     }
 }

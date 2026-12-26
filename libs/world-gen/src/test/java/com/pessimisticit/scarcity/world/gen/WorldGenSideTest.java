@@ -35,6 +35,6 @@ class WorldGenSideTest {
         double value = new Chance(new SplittableRandom(1)).truncatedGaussian(1.0, 0.5, 0.5, 2.0);
 
         assertThat(value).isBetween(0.5, 2.0)
-                .isEqualTo(Draws.truncatedGaussian(new SplittableRandom(1), 1.0, 0.5, 0.5, 2.0).value());
+                .isEqualTo(new Draws(new SplittableRandom(1)).truncatedGaussian(1.0, 0.5, 0.5, 2.0).value());
     }
 }

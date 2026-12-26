@@ -16,7 +16,7 @@ public final class Decay implements Action<Decay.Params> {
 
     public record Params(@JsonProperty(required = true) double duration) {
         public Params {
-            Check.positive(duration, "duration");
+            Check.of("duration").positive(duration);
         }
     }
 

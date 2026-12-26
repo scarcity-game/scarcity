@@ -15,8 +15,8 @@ class WallMaterialTest {
     void aLevelsMaterialIsOneCategoricalDrawByWeight() {
         Material material = new Chance(new SplittableRandom(1)).wallMaterial();
 
-        int index = Draws.categorical(new SplittableRandom(1), LEGACY_WEIGHTS).value();
-        assertThat(Materials.get(LEGACY_NAMES.get(index))).isEqualTo(material);
+        int index = new Draws(new SplittableRandom(1)).categorical(LEGACY_WEIGHTS).value();
+        assertThat(Materials.standard().get(LEGACY_NAMES.get(index))).isEqualTo(material);
     }
 
     /** The catalogue's weights as they were before bedrock: the draw's params must stay these. */
@@ -32,7 +32,7 @@ class WallMaterialTest {
             Material material = new Chance(rng).wallMaterial();
 
             SplittableRandom expected = new SplittableRandom(seed);
-            int index = Draws.categorical(expected, LEGACY_WEIGHTS).value();
+            int index = new Draws(expected).categorical(LEGACY_WEIGHTS).value();
             assertThat(material.name()).isEqualTo(LEGACY_NAMES.get(index));
             assertThat(rng.nextLong()).as("one draw, as before").isEqualTo(expected.nextLong());
         }

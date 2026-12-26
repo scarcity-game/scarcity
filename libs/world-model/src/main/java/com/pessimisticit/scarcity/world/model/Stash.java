@@ -50,7 +50,7 @@ public final class Stash extends Fixed {
 
     /** A new, empty stash at {@code position}. */
     public static Stash at(Position position) {
-        return (Stash) Prototypes.get(PROTOTYPE).withPosition(position);
+        return (Stash) Prototypes.standard().get(PROTOTYPE).withPosition(position);
     }
 
     @Override

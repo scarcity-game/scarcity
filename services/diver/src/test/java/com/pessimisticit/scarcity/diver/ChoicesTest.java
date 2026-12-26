@@ -91,7 +91,7 @@ class ChoicesTest {
         assertThat(open(self)).containsExactly("step");
 
         Choice.Plan plan = choices.getFirst().plan(situation(self));
-        Position to = WorldJson.fromJson(plan.actionSpec().params(), Step.Params.class).to();
+        Position to = WorldJson.MODEL.fromJson(plan.actionSpec().params(), Step.Params.class).to();
         assertThat(self.position().distanceTo(to)).isCloseTo(1.0, offset(1e-9));
         Position down = new Position(1.5, 1.5);
         assertThat(to.distanceTo(down)).as("straight at the stairs down")
@@ -102,7 +102,7 @@ class ChoicesTest {
     void theLastStepStopsWithinReach() {
         Entity self = level(2.7, 1.5, true);
         assertThat(open(self)).containsExactly("step");
-        Position to = WorldJson.fromJson(choices.getFirst().plan(situation(self)).actionSpec().params(),
+        Position to = WorldJson.MODEL.fromJson(choices.getFirst().plan(situation(self)).actionSpec().params(),
                 Step.Params.class).to();
         assertThat(to.distanceTo(new Position(1.5, 1.5))).isCloseTo(ApproachChoice.STOP_SHORT, offset(1e-9));
         assertThat(ApproachChoice.STOP_SHORT).isLessThan(Traverse.REACH);
@@ -113,7 +113,7 @@ class ChoicesTest {
         Entity self = level(2.0, 1.5, true);
         assertThat(open(self)).containsExactly("traverse");
         Choice.Plan plan = choices.get(1).plan(situation(self));
-        assertThat(WorldJson.fromJson(plan.actionSpec().params(), Traverse.Params.class).stairs())
+        assertThat(WorldJson.MODEL.fromJson(plan.actionSpec().params(), Traverse.Params.class).stairs())
                 .isEqualTo(Fixtures.STAIRS_DOWN);
     }
 
@@ -151,7 +151,7 @@ class ChoicesTest {
         double axisOffset = 0.4 / Math.sqrt(2);
         Entity self = levelWithMouse(4.0 - axisOffset, 4.0 - axisOffset);
         assertThat(open(self)).containsExactly("step");
-        Position to = WorldJson.fromJson(choices.getFirst().plan(situation(self)).actionSpec().params(),
+        Position to = WorldJson.MODEL.fromJson(choices.getFirst().plan(situation(self)).actionSpec().params(),
                 Step.Params.class).to();
         Position mouse = new Position(4.0 - axisOffset, 4.0 - axisOffset);
         assertThat(to.distanceTo(mouse)).as("not straight through it").isGreaterThan(0.4);
@@ -168,7 +168,7 @@ class ChoicesTest {
     }
 
     private static String wall(double x0, double y0, double x1, double y1) {
-        return WorldJson.toJson(Materials.get("granite").wall(List.of(
+        return WorldJson.MODEL.toJson(Materials.standard().get("granite").wall(List.of(
                 new Position(x0, y0), new Position(x1, y0), new Position(x1, y1), new Position(x0, y1))));
     }
 
@@ -177,7 +177,7 @@ class ChoicesTest {
         // A wall across the straight line from (4, 4) to the stairs down at (1.5, 1.5).
         Entity self = levelWithWall(WALL + "0", 1.0, 2.6, 3.2, 3.0);
         assertThat(open(self)).containsExactly("step");
-        Position to = WorldJson.fromJson(choices.getFirst().plan(situation(self)).actionSpec().params(),
+        Position to = WorldJson.MODEL.fromJson(choices.getFirst().plan(situation(self)).actionSpec().params(),
                 Step.Params.class).to();
         Position from = new Position(4.0, 4.0);
         Position stairs = new Position(1.5, 1.5);

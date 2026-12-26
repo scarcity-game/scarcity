@@ -4,7 +4,6 @@ import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.Capacity;
 import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.Entity;
-import com.pessimisticit.scarcity.world.model.Ids;
 import com.pessimisticit.scarcity.world.model.Placeholder;
 import com.pessimisticit.scarcity.world.model.Resource;
 import com.pessimisticit.scarcity.world.model.ResourceKind;
@@ -107,7 +106,7 @@ public final class Fog {
         }).orElse(null);
         Set<String> seen = look == null ? Set.of() : showAll();
         for (String id : view.ids()) {
-            if (!seen.contains(id) && Ids.kindOf(id) != ResourceKind.ITEM) {
+            if (!seen.contains(id) && ResourceKind.ofId(id) != ResourceKind.ITEM) {
                 lose(id);
             }
         }

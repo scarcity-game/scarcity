@@ -33,7 +33,7 @@ public class SemconvClientRequestObservationConvention extends DefaultClientRequ
     @Override
     public String getContextualName(ClientRequestObservationContext context) {
         ClientHttpRequest request = context.getCarrier();
-        String method = HttpSemconv.spanMethod(request == null ? null : request.getMethod().name());
+        String method = new SemconvMethod(request == null ? null : request.getMethod().name()).spanName();
         if (context.getUriTemplate() != null) {
             // Spring's uri tag: the template's path, but with any query template still on it.
             String template = uri(context).getValue();
@@ -53,9 +53,9 @@ public class SemconvClientRequestObservationConvention extends DefaultClientRequ
         List<KeyValue> keyValues = new ArrayList<>();
         ClientHttpRequest request = context.getCarrier();
         if (request != null) {
-            keyValues.add(KeyValue.of("http.request.method", HttpSemconv.method(request.getMethod().name())));
+            keyValues.add(KeyValue.of("http.request.method", new SemconvMethod(request.getMethod().name()).attribute()));
             URI uri = request.getURI();
-            keyValues.add(KeyValue.of("url.full", HttpSemconv.fullUrlWithoutQuery(uri)));
+            keyValues.add(KeyValue.of("url.full", new RequestUrl(uri).withoutQuery()));
             if (uri.getHost() != null) {
                 keyValues.add(KeyValue.of("server.address", uri.getHost()));
             }

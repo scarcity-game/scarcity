@@ -25,17 +25,17 @@ public record EffectTemplate(
         @JsonProperty(required = true) Span span) {
 
     public EffectTemplate {
-        Check.text(name, "name");
+        Check.of("name").text(name);
         changes = TimedEffect.checked(changes);
-        Check.required(span, "span");
+        Check.of("span").required(span);
     }
 
     /** How much of an effect there is to be used up by {@code use}, on whomever it works. */
     public record Supply(@JsonProperty(required = true) Uses.Use use, @JsonProperty(required = true) Amount amount) {
 
         public Supply {
-            Check.required(use, "use");
-            Check.required(amount, "amount");
+            Check.of("use").required(use);
+            Check.of("amount").required(amount);
         }
     }
 
