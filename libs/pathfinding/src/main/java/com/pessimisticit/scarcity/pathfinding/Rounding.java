@@ -29,6 +29,36 @@ final class Rounding {
             return new Circle(centre, side, newRadius);
         }
 
+        /**
+         * Adds to {@code points} those round this circle, outside it, from {@code from} to {@code to} on its side;
+         * false (and no points) when that is more than half a turn: the path turns the other way there.
+         */
+        boolean arc(Position from, Position to, List<Position> points) {
+            double fromAngle = Math.atan2(from.y() - centre.y(), from.x() - centre.x());
+            double toAngle = Math.atan2(to.y() - centre.y(), to.x() - centre.x());
+            double sweep = normal(side > 0 ? toAngle - fromAngle : fromAngle - toAngle);
+            if (sweep < TINY || sweep > 2 * Math.PI - TINY) {
+                points.add(from);
+                return true;
+            }
+            if (sweep > Math.PI) {
+                return false;
+            }
+            int segments = (int) Math.ceil(sweep / MOST);
+            double half = sweep / (2 * segments);
+            double out = radius / Math.cos(half);
+            for (int j = 1; j <= segments; j++) {
+                double angle = fromAngle + side * (2 * j - 1) * half;
+                points.add(new Position(centre.x() + out * Math.cos(angle), centre.y() + out * Math.sin(angle)));
+            }
+            return true;
+        }
+
+        private static double normal(double angle) {
+            double remainder = angle % (2 * Math.PI);
+            return remainder < 0 ? remainder + 2 * Math.PI : remainder;
+        }
+
         /** The tangent from this circle to {@code next} that has each centre on its side: its two touching points. */
         Tangent tangentTo(Circle next) {
             Position c1 = centre;
@@ -70,15 +100,19 @@ final class Rounding {
     private static final double MOST = Math.PI / 4;
     private static final double TINY = 1e-9;
 
-    private Rounding() {
+    /** The path's circles in order, their radii fitted. */
+    private final Circle[] circles;
+
+    /** The path round {@code given}, the first the start and the last the goal. */
+    Rounding(List<Circle> given) {
+        this.circles = given.toArray(Circle[]::new);
+        fit();
+        fit();
     }
 
-    /** The legs round {@code given}, the first the start and the last the goal; the radii as fitted. */
-    static Rounded round(List<Circle> given) {
-        int size = given.size();
-        Circle[] circles = given.toArray(Circle[]::new);
-        fit(circles);
-        fit(circles);
+    /** The legs round the circles. */
+    Rounded round() {
+        int size = circles.length;
         Position[] leave = new Position[size];
         Position[] arrive = new Position[size];
         for (int i = 0; i + 1 < size; i++) {
@@ -93,7 +127,7 @@ final class Rounding {
             int before = points.size();
             if (circles[i].radius() == 0.0) {
                 points.add(circles[i].centre());
-            } else if (!arc(circles[i], arrive[i], leave[i], points)) {
+            } else if (!circles[i].arc(arrive[i], leave[i], points)) {
                 backward.add(i);
             }
             for (int k = before; k < points.size(); k++) {
@@ -104,7 +138,7 @@ final class Rounding {
     }
 
     /** Shrinks the radii of neighbouring circles that leave no tangent between them. */
-    private static void fit(Circle[] circles) {
+    private void fit() {
         for (int i = 0; i + 1 < circles.length; i++) {
             Circle first = circles[i];
             Circle second = circles[i + 1];
@@ -121,36 +155,5 @@ final class Rounding {
                 circles[i + 1] = second.withRadius(first.radius() + distance);
             }
         }
-    }
-
-    /**
-     * The points round {@code circle}, outside it, from {@code from} to {@code to} on its side;
-     * false (and no points) when that is more than half a turn: the path turns the other way there.
-     */
-    private static boolean arc(Circle circle, Position from, Position to, List<Position> points) {
-        Position centre = circle.centre();
-        double fromAngle = Math.atan2(from.y() - centre.y(), from.x() - centre.x());
-        double toAngle = Math.atan2(to.y() - centre.y(), to.x() - centre.x());
-        double sweep = normal(circle.side() > 0 ? toAngle - fromAngle : fromAngle - toAngle);
-        if (sweep < TINY || sweep > 2 * Math.PI - TINY) {
-            points.add(from);
-            return true;
-        }
-        if (sweep > Math.PI) {
-            return false;
-        }
-        int segments = (int) Math.ceil(sweep / MOST);
-        double half = sweep / (2 * segments);
-        double out = circle.radius() / Math.cos(half);
-        for (int j = 1; j <= segments; j++) {
-            double angle = fromAngle + circle.side() * (2 * j - 1) * half;
-            points.add(new Position(centre.x() + out * Math.cos(angle), centre.y() + out * Math.sin(angle)));
-        }
-        return true;
-    }
-
-    private static double normal(double angle) {
-        double remainder = angle % (2 * Math.PI);
-        return remainder < 0 ? remainder + 2 * Math.PI : remainder;
     }
 }

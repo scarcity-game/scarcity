@@ -120,7 +120,7 @@ public final class Pathfinder {
         }
         Erosion erosion = new Erosion(graph, clearance, probe.radius() + TIGHT, cells.refused().stream().distinct()
                 .map(graph::polygon).toList());
-        List<Funnel.Bend> bends = straightened(Funnel.pull(corridor.get(), erosion, from, to));
+        List<Funnel.Bend> bends = straightened(new Funnel(corridor.get(), erosion, from, to).pull());
         List<Position> rounded = new Refiner(probe).refine(from, bends.stream().map(Rounding.Circle::of).toList());
         Mender mender = new Mender(probe);
         List<Position> path = mender.mend(from, rounded);
