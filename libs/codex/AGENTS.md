@@ -8,8 +8,10 @@ The game's content. Depends on `libs/world-model` only, and is pure like it
   `SpeciesList`. Put it under its rarity in `MainDungeon` too (`SpawnTableTest`), then
   regenerate `libs/combat-sim`'s reports.
 - **A new item** is one class in `codex.item`, extending one of the model's abstract
-  categories (`Weapon`, `Armour`, ...), one line in `ItemList`, and one in
+  categories (`Weapon`, `Armour`, `Potion`, ...), one line in `ItemList`, and one in
   `MainDungeonFinds` unless it is a by-product (`SpawnTableTest`).
+- **A new kind of effect** that works for a while is one constant in `codex.effect.Effects`,
+  whatever gives it.
 - **A new race, class or background** is one class in `codex.character` and one line in
   `Codex`. A race's appearance is its line in `appearances.json`.
 - **A new dungeon branch** is one class beside `MainDungeon`, implementing

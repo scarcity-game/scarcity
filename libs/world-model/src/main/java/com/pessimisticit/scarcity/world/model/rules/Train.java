@@ -59,7 +59,7 @@ public final class Train implements Action<Train.Params> {
     }
 
     @Override
-    public double duration(Params params, Entity self) {
+    public double duration(Params params, Actor self) {
         return 0.0;
     }
 

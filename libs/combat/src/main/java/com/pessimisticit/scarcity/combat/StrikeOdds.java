@@ -5,6 +5,7 @@ import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.InvalidAction;
 import com.pessimisticit.scarcity.world.model.Protection;
 import com.pessimisticit.scarcity.world.model.WeaponStats;
+import com.pessimisticit.scarcity.world.model.rules.Actor;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
 
 /**
@@ -53,10 +54,11 @@ public record StrikeOdds(Hit hit, Wound damage, double duration) {
             throw new InvalidAction("striker: " + striker + " has no attributes to strike with");
         }
         Entity struck = target(target, areaView);
-        Arms arms = new Arms(source);
+        Arms arms = new Arms(source.affected(areaView.time()));
         WeaponStats weapon = arms.weapon();
         MeleeAttack.Blow blow = MeleeAttack.Blow.of(areaView, striker, target, weapon);
-        return new StrikeOdds(Hit.around(blow.hitMean()), Wound.of(blow, weapon, struck), arms.seconds());
+        return new StrikeOdds(Hit.around(blow.hitMean()), Wound.of(blow, weapon, struck),
+                arms.seconds() / new Actor(striker, source, areaView).quickness());
     }
 
     /**

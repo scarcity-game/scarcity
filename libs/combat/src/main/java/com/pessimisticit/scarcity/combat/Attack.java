@@ -2,6 +2,7 @@ package com.pessimisticit.scarcity.combat;
 
 import com.pessimisticit.scarcity.world.model.Draw;
 import com.pessimisticit.scarcity.world.model.Entity;
+import com.pessimisticit.scarcity.world.model.Uses;
 import com.pessimisticit.scarcity.world.model.WeaponStats;
 import com.pessimisticit.scarcity.world.model.rules.DiscoverSkill;
 import com.pessimisticit.scarcity.world.model.rules.Effect;
@@ -12,7 +13,7 @@ import java.util.List;
 /**
  * What a blow and a throw share ({@link MeleeAttack}, {@link LineAttack}): the target counts the attacker among its
  * {@code foes}, hit or miss; the logged {@code hit} draw decides; both discover the skills they used; and a hit
- * triggers {@code damage}.
+ * triggers {@code damage}, unless the target dodges it.
  */
 final class Attack {
 
@@ -24,23 +25,59 @@ final class Attack {
         this.discoverSkill = discoverSkill;
     }
 
-    /** What came of it. */
-    record Outcome(MeleeAttack.Blow blow, boolean hit) {
+    /** What came of it; {@code dodged} is true or, for one that wasn't, null. */
+    record Outcome(MeleeAttack.Blow blow, boolean hit, Boolean dodged) {
+    }
+
+    /** An attack at {@code target} that has been drawn; {@code onTarget}: it hits, unless it is dodged. */
+    record Aimed(String target, MeleeAttack.Blow blow, boolean onTarget) {
     }
 
     /** {@code source} attacks {@code target}, which has hp, with {@code weapon}. */
     Outcome run(String source, String target, WeaponStats weapon, EffectContext ctx) {
+        Aimed aimed = aim(source, target, weapon, ctx);
+        boolean dodged = aimed.onTarget() && !lands(source, aimed, weapon, ctx);
+        boolean hit = aimed.onTarget() && !dodged;
+        fought(source, hit, List.of(target), ctx);
+        return new Outcome(aimed.blow(), hit, dodged ? true : null);
+    }
+
+    /** Draws whether {@code source} hits {@code target}; both learn from it. */
+    Aimed aim(String source, String target, WeaponStats weapon, EffectContext ctx) {
         ctx.update(target, entity -> entity.withFoe(source));
         MeleeAttack.Blow blow = MeleeAttack.Blow.of(ctx, source, target, weapon);
         Draw.Gaussian roll = ctx.draw("hit", ctx.draws().gaussian(blow.hitMean(), MeleeAttack.HIT_SD));
-        boolean hit = roll.value() > 0;
         discover(source, List.of(weapon.skill()), ctx);
         discover(target, taught(ctx.peek(target), blow.worn()), ctx);
-        if (hit) {
-            ctx.trigger(damage.call(Damage.Params.of(target, ctx.peek(source).position(),
-                    DamageRoll.around(blow.force().mean()), weapon.damageTypes())));
+        return new Aimed(target, blow, roll.value() > 0);
+    }
+
+    /** Hurts the target of {@code aimed}, unless it has a dodge left, which this spends; whether it hurt it. */
+    boolean lands(String source, Aimed aimed, WeaponStats weapon, EffectContext ctx) {
+        String target = aimed.target();
+        Entity struck = ctx.peek(target);
+        if (struck.left(Uses.Use.DODGE, ctx.time()) > 0.0) {
+            change(target, struck.spent(Uses.Use.DODGE, 1.0, ctx.time()), ctx);
+            return false;
         }
-        return new Outcome(blow, hit);
+        ctx.trigger(damage.call(Damage.Params.of(target, ctx.peek(source).position(),
+                DamageRoll.around(aimed.blow().force().mean()), weapon.damageTypes())));
+        return true;
+    }
+
+    /** What a blow does to the effects on both sides: one that {@code hit} is counted, and any is a fight. */
+    void fought(String source, boolean hit, List<String> targets, EffectContext ctx) {
+        double now = ctx.time();
+        Entity striker = ctx.peek(source);
+        change(source, (hit ? striker.spent(Uses.Use.LAND, 1.0, now) : striker).fought(now), ctx);
+        targets.forEach(target -> change(target, ctx.peek(target).fought(now), ctx));
+    }
+
+    /** Makes {@code id} {@code after}, unless it is that already: nothing is written of one on which nothing works. */
+    static void change(String id, Entity after, EffectContext ctx) {
+        if (!after.equals(ctx.peek(id))) {
+            ctx.update(id, _ -> after);
+        }
     }
 
     /** What being attacked teaches: dodging, and armour and shields to one that wears body armour or holds one. */

@@ -1,5 +1,6 @@
 package com.pessimisticit.scarcity.world.model.rules;
 
+import com.pessimisticit.scarcity.world.model.Capacity;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Soft;
 
@@ -7,8 +8,9 @@ import com.pessimisticit.scarcity.world.model.Soft;
  * How well {@code listener} hears (docs/actions.md, "Hearing"): certain, never a draw. Walls don't muffle anything.
  *
  * @param listener the creature that listens, which has a position
+ * @param time the game time it listens at
  */
-public record Hearing(Entity listener) {
+public record Hearing(Entity listener, double time) {
 
     /** The skill of hearing: discovered by hearing something out of sight. */
     public static final String LISTENING = "listening";
@@ -22,11 +24,14 @@ public record Hearing(Entity listener) {
     /** The faintest noise, as it reaches the listener, that one with no listening and no attributes hears. */
     public static final double FAINTEST = 1.0;
 
-    /** How much fainter a noise than {@link #FAINTEST} it hears: the product of listening's and intelligence's factors. */
+    /**
+     * How much fainter a noise than {@link #FAINTEST} it hears: the product of listening's and intelligence's factors,
+     * as what works on it changes it.
+     */
     public double keenness() {
         double skill = listeningFactor(listener.skill(LISTENING));
-        return listener.attributes() == null ? skill
-                : skill * intelligenceFactor(listener.attributes().intelligence());
+        return listener.changed(Capacity.HEARING, listener.attributes() == null ? skill
+                : skill * intelligenceFactor(listener.attributes().intelligence()), time);
     }
 
     /** What {@code level} of the skill multiplies {@link #keenness} by: {@code 1 + soft(level, LISTENING_K)}. */

@@ -19,11 +19,11 @@ record Handling(Attributes attributes, WeaponStats weaponStats) {
         return attributes == null ? 1.0 : 1 + new Soft(MeleeAttack.STRENGTH_K).of(weaponStats.power(attributes));
     }
 
-    /** How well a blow is aimed by one with the skill factor {@code skill}. */
-    MeleeAttack.Accuracy accuracy(double skill) {
+    /** How well a blow is aimed by one with the skill factor {@code skill}, times what works on it ({@code effects}). */
+    MeleeAttack.Accuracy accuracy(double skill, double effects) {
         double dexterity = attributes == null ? 1.0 : MeleeAttack.dexterityFactor(attributes.dexterity());
-        return new MeleeAttack.Accuracy(weaponStats.accuracy(), dexterity, skill,
-                weaponStats.accuracy() * dexterity * skill);
+        return new MeleeAttack.Accuracy(weaponStats.accuracy(), dexterity, skill, effects,
+                weaponStats.accuracy() * dexterity * skill * effects);
     }
 
     /** How hard a hit by one with the skill factor {@code skill} lands. */

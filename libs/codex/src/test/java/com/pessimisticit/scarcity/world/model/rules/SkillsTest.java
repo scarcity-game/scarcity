@@ -70,7 +70,7 @@ class SkillsTest {
     void trainingTakesNoTimeAndEndsInRaiseSkill() {
         FakeContext ctx = ctx(Map.of("swords", 0.0));
         assertThat(CATALOGUE.start(Train.specFor("swords", 2), new Actor(GOBLIN, ctx.peek(GOBLIN), ctx))
-                .duration(ctx.peek(GOBLIN))).isZero();
+                .duration(new Actor(GOBLIN, ctx.peek(GOBLIN), ctx))).isZero();
         List<EffectCall<?>> atEnd = new Train(RaiseSkill.INSTANCE).onEnd(new Train.Params("swords", 2),
                 new Actor(GOBLIN, ctx.peek(GOBLIN), ctx));
         assertThat(atEnd.getFirst().params()).isEqualTo(new RaiseSkill.Params(GOBLIN, "swords", 2));

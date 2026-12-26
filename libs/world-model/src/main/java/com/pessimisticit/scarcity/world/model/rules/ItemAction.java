@@ -2,7 +2,6 @@ package com.pessimisticit.scarcity.world.model.rules;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.pessimisticit.scarcity.world.model.Check;
-import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.InvalidAction;
 import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.Timing;
@@ -10,17 +9,24 @@ import java.util.List;
 
 /**
  * An action on one item, {@code params.item} (docs/action-types.md: {@code pick-up}, {@code drop}, {@code equip},
- * {@code unequip}): it takes a fixed time, and at its end triggers one effect on the item. A subclass says what
- * makes it valid and which effect it triggers.
+ * {@code unequip}, {@code drink}): it takes a fixed time, and at its start or its end, as its {@link Timing} says,
+ * triggers one effect on the item. A subclass says what makes it valid and which effect it triggers.
  */
 abstract class ItemAction implements Action<ItemAction.Params> {
 
     private final String name;
     private final double duration;
+    private final Timing timing;
 
+    /** One that triggers its effect at its end. */
     ItemAction(String name, double duration) {
+        this(name, duration, Timing.END);
+    }
+
+    ItemAction(String name, double duration, Timing timing) {
         this.name = name;
         this.duration = duration;
+        this.timing = timing;
     }
 
     /** The item, by id. */
@@ -33,7 +39,7 @@ abstract class ItemAction implements Action<ItemAction.Params> {
     /** The checks beyond the item existing in the area; {@code holder} is the entity that holds it. */
     abstract void check(Item item, String holder, Actor self);
 
-    /** The effect it triggers at its end. */
+    /** The effect it triggers. */
     abstract EffectCall<?> call(String item, Actor self);
 
     @Override
@@ -48,11 +54,11 @@ abstract class ItemAction implements Action<ItemAction.Params> {
 
     @Override
     public final Timing timing() {
-        return Timing.END;
+        return timing;
     }
 
     @Override
-    public final double duration(Params params, Entity self) {
+    public final double duration(Params params, Actor self) {
         return duration;
     }
 
@@ -73,8 +79,13 @@ abstract class ItemAction implements Action<ItemAction.Params> {
     }
 
     @Override
+    public final List<EffectCall<?>> onStart(Params params, Actor self) {
+        return timing == Timing.START ? List.of(call(params.item(), self)) : List.of();
+    }
+
+    @Override
     public final List<EffectCall<?>> onEnd(Params params, Actor self) {
-        return List.of(call(params.item(), self));
+        return timing == Timing.END ? List.of(call(params.item(), self)) : List.of();
     }
 
     /** That {@code self} holds the item. */

@@ -1,6 +1,7 @@
 package com.pessimisticit.scarcity.world.engine;
 
 import com.pessimisticit.scarcity.world.model.Area;
+import com.pessimisticit.scarcity.world.model.Capacity;
 import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Placeholder;
@@ -30,6 +31,8 @@ public final class Fog {
     private final View view;
     /** The character's last look round; null while it isn't in the area. */
     private LookRound look;
+    /** How far it saw then, in metres. */
+    private double range;
 
     private Fog(AreaSnapshot snapshot, SeenArea known) {
         this.truth = new TrueArea(snapshot);
@@ -40,7 +43,7 @@ public final class Fog {
                 truth.state(id, seen.parent()).ifPresent(state -> view.alreadyShown(id, state));
             }
         });
-        lookRound();
+        lookRound(snapshot.area().time());
     }
 
     /** Over an area nothing has been seen of yet. */
@@ -80,8 +83,8 @@ public final class Fog {
         for (LogChange change : entry.changes()) {
             again |= truth.apply(change) || look != null && change.id().equals(look.sight().viewer().id());
         }
-        if (again || look == null) {
-            lookRound();
+        if (again || look == null || range(truth.entity(look.sight().viewer().id()).orElseThrow(), entry.time()) != range) {
+            lookRound(entry.time());
         } else {
             entry.changes().forEach(this::glance);
         }
@@ -91,10 +94,16 @@ public final class Fog {
         return new Perceived(entry, view.takeChanges(), inSight, after);
     }
 
-    /** Looks at everything again: the character moved, or something it can't see through did. */
-    private void lookRound() {
-        look = truth.viewer().map(viewer -> new LookRound(viewer, viewer.vision() == null ? SIGHT : viewer.vision(),
-                truth.entities(), truth.cells())).orElse(null);
+    private static double range(Entity viewer, double time) {
+        return viewer.changed(Capacity.VISION, viewer.vision() == null ? SIGHT : viewer.vision(), time);
+    }
+
+    /** Looks at everything again: the character moved or sees farther or less far, or something it can't see through moved. */
+    private void lookRound(double time) {
+        look = truth.viewer().map(viewer -> {
+            range = range(viewer, time);
+            return new LookRound(viewer, range, time, truth.entities(), truth.cells());
+        }).orElse(null);
         Set<String> seen = look == null ? Set.of() : showAll();
         for (String id : view.ids()) {
             if (!seen.contains(id) && ResourceKind.ofId(id) != ResourceKind.ITEM) {

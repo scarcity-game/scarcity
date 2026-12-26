@@ -31,6 +31,8 @@ final class AreaRun implements AreaView {
 
     private final String areaId;
     private Area area;
+    /** The game time of the event being run; {@code area} has it only once the advance is done. */
+    private double time;
     private final SortedMap<String, Entity> entities;
     private final SortedMap<String, Entity> view;
     private final Map<String, Long> versions;
@@ -58,6 +60,7 @@ final class AreaRun implements AreaView {
         this.deaths = new ArrayList<>();
         this.areaId = areaSnapshot.area().id();
         this.area = areaSnapshot.area();
+        this.time = area.time();
         for (Entity e : areaSnapshot.entities()) {
             entities.put(e.id(), e);
             versions.put(e.id(), e.version());
@@ -147,12 +150,18 @@ final class AreaRun implements AreaView {
         return versions.get(id);
     }
 
-    void moveTo(double time) {
-        area = area.withTime(time);
+    @Override
+    public double time() {
+        return time;
     }
 
-    void setQueue(List<Turn> queue) {
-        area = area.withQueue(queue);
+    void moveTo(double newTime) {
+        time = newTime;
+    }
+
+    /** The area as the advance leaves it: at the time it got to, with this queue. */
+    void close(List<Turn> queue) {
+        area = area.withTime(time).withQueue(queue);
     }
 
     /** Replaces an entity's state; it will be written. */

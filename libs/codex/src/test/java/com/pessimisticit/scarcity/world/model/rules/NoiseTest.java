@@ -4,12 +4,17 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 
 import com.pessimisticit.scarcity.world.model.Attributes;
+import com.pessimisticit.scarcity.world.model.Capacity;
 import com.pessimisticit.scarcity.world.model.Compass;
 import com.pessimisticit.scarcity.world.model.Controller;
+import com.pessimisticit.scarcity.world.model.Creature;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.EntityTemplate;
 import com.pessimisticit.scarcity.world.model.Heard;
+import com.pessimisticit.scarcity.world.model.Npc;
 import com.pessimisticit.scarcity.world.model.Position;
+import com.pessimisticit.scarcity.world.model.Span;
+import com.pessimisticit.scarcity.world.model.TimedEffect;
 import com.pessimisticit.scarcity.world.model.WorldJson;
 import java.util.HashMap;
 import java.util.List;
@@ -68,14 +73,36 @@ class NoiseTest {
     @Test
     void listeningAndIntelligenceLowerTheThreshold() {
         Entity plain = listener(MIDDLE).withAttributes(null);
-        assertThat(new Hearing(plain).hears(1.0)).isTrue();
-        assertThat(new Hearing(plain).hears(0.99)).isFalse();
+        assertThat(new Hearing(plain, 0.0).hears(1.0)).isTrue();
+        assertThat(new Hearing(plain, 0.0).hears(0.99)).isFalse();
         Entity trained = plain.withSkills(Map.of(Hearing.LISTENING, 9.0));
-        assertThat(new Hearing(trained).keenness()).isCloseTo(1 + Math.log(2.0), within(1e-12));
+        assertThat(new Hearing(trained, 0.0).keenness()).isCloseTo(1 + Math.log(2.0), within(1e-12));
         Entity clever = plain.withAttributes(new Attributes(1.0, 3.0, 3.0, 10.0));
-        assertThat(new Hearing(clever).keenness()).isCloseTo(1 + Math.log(2.0), within(1e-12));
-        assertThat(new Hearing(clever.withSkills(Map.of(Hearing.LISTENING, 9.0))).keenness())
-                .isGreaterThan(new Hearing(clever).keenness());
+        assertThat(new Hearing(clever, 0.0).keenness()).isCloseTo(1 + Math.log(2.0), within(1e-12));
+        assertThat(new Hearing(clever.withSkills(Map.of(Hearing.LISTENING, 9.0)), 0.0).keenness())
+                .isGreaterThan(new Hearing(clever, 0.0).keenness());
+    }
+
+    @Test
+    void aStealthyStepIsHeardFromAThirdAsFarAndKeenEarsHearFromThreeTimesAsFar() {
+        Entity walker = new Npc("walker", "walker").withPosition(MIDDLE).withMass(70_000.0).withRadius(0.3);
+        double loudness = stepLoudness(walker);
+        double quiet = stepLoudness(((Creature) walker).withEffect(
+                new TimedEffect("stealth", null, Map.of(Capacity.STEP_NOISE, 1.0 / 9), null, Span.of(TestArea.ROOM.time() + 1)), TestArea.ROOM.time()));
+        assertThat(quiet).isCloseTo(loudness / 9, within(1e-12));
+
+        Creature far = (Creature) listener(new Position(6.0, 4.0));
+        double faintest = 16.0 / new Hearing(far, 0.0).keenness();
+        assertThat(heard(ctx(Map.of(LISTENER, far)), at(MIDDLE, 0.9 * faintest))).isEmpty();
+        TimedEffect keen = new TimedEffect("keen-ears", null, Map.of(Capacity.HEARING, 9.0), null, Span.of(TestArea.ROOM.time() + 1));
+        assertThat(heard(ctx(Map.of(LISTENER, far.withEffect(keen, 0.0))), at(MIDDLE, 1.01 * faintest / 9))).hasSize(1);
+        TimedEffect over = new TimedEffect("keen-ears", null, Map.of(Capacity.HEARING, 9.0), null, Span.of(TestArea.ROOM.time()));
+        assertThat(heard(ctx(Map.of(LISTENER, far.withEffect(over, 0.0))), at(MIDDLE, 0.9 * faintest))).isEmpty();
+    }
+
+    private static double stepLoudness(Entity walker) {
+        return ((Noise.Params) Step.INSTANCE.onStart(new Step.Params(new Position(3.0, 4.0)),
+                TestArea.actor(LISTENER, walker, Map.of())).getFirst().params()).loudness();
     }
 
     @ParameterizedTest

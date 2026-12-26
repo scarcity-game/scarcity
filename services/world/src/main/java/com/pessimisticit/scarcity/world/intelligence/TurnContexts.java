@@ -43,7 +43,7 @@ record TurnContexts(IntelligenceProperties.Service service, AreaMemories areaMem
      */
     Optional<TurnRequest> of(AreaSnapshot snapshot, String entity, double since) {
         return of(snapshot.area().id(), snapshot.entities(), snapshot.cells().values(), entity,
-                new Reach(since, snapshot.factions(), snapshot.area().passage()));
+                new Reach(since, snapshot.area().time(), snapshot.factions(), snapshot.area().passage()));
     }
 
     /**
@@ -58,7 +58,7 @@ record TurnContexts(IntelligenceProperties.Service service, AreaMemories areaMem
                 .map(entry -> asSent(entry.getKey(), entry.getValue()))
                 .toList();
         return of(areaView.areaId(), all, areaView.cells().values(), entity,
-                new Reach(since, areaView.factions(), areaView.area().passage()));
+                new Reach(since, areaView.time(), areaView.factions(), areaView.area().passage()));
     }
 
     private static Entity asSent(String id, Entity entity) {
@@ -77,7 +77,7 @@ record TurnContexts(IntelligenceProperties.Service service, AreaMemories areaMem
             return Optional.empty();
         }
         Entity self = found.get();
-        LookRound look = new LookRound(self, range, all, allCells);
+        LookRound look = new LookRound(self, range, reach.time(), all, allCells);
         List<Entity> perceived = all.stream()
                 .filter(candidate -> !candidate.id().equals(entity) && sends(candidate) && look.perceives(candidate))
                 .toList();
@@ -98,8 +98,8 @@ record TurnContexts(IntelligenceProperties.Service service, AreaMemories areaMem
         return service.overlapping() || !entity.overlap() || entity instanceof Stairs;
     }
 
-    /** The turn's own parts: since when, the game's factions, and the area's passage. */
-    private record Reach(double since, Factions factions, Double passage) {
+    /** The turn's own parts: since when, the game time now, the game's factions, and the area's passage. */
+    private record Reach(double since, double time, Factions factions, Double passage) {
 
         /** What {@code self} remembers once it has looked round: the creatures it is hostile to among {@code entities}. */
         Memory remembered(Entity self, List<Entity> entities, Sight sight, Memory before) {

@@ -105,8 +105,8 @@ public final class Bash implements Action<Bash.Params> {
     }
 
     @Override
-    public double duration(Params params, Entity self) {
-        return seconds(self.skill(MeleeAttack.SHIELDS));
+    public double duration(Params params, Actor self) {
+        return seconds(self.entity().skill(MeleeAttack.SHIELDS));
     }
 
     /** The seconds a bash takes at {@code level} of the {@code shields} skill. */

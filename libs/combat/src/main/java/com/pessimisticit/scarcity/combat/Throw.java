@@ -73,8 +73,8 @@ public final class Throw implements Action<Throw.Params> {
     }
 
     @Override
-    public double duration(Params params, Entity self) {
-        return seconds(self.skill(LineAttack.THROWING));
+    public double duration(Params params, Actor self) {
+        return seconds(self.entity().skill(LineAttack.THROWING));
     }
 
     /** The seconds a throw takes at the {@code throwing} level {@code skill}, whatever is thrown. */
