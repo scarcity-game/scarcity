@@ -31,7 +31,10 @@ final class VoronoiCells {
             return lineA == next.lineA || lineA == next.lineB ? lineA : lineB;
         }
 
-        /** The vertex's key in the cell of {@code site}: the site and the two lines, ascending, each once (sides are negative). */
+        /**
+         * The vertex's key in the cell of {@code site}: the site and the two lines, ascending, each once (sides are
+         * negative).
+         */
         List<Integer> key(int site) {
             // Sorted by hand, not with a stream: this runs twice for every corner of every cell.
             int first = site;
@@ -163,7 +166,8 @@ final class VoronoiCells {
             }
             if ((currentOffset < 0.0 && nextOffset > 0.0) || (currentOffset > 0.0 && nextOffset < 0.0)) {
                 double fraction = currentOffset / (currentOffset - nextOffset);
-                Position at = new Position(current.at().x() + fraction * (next.at().x() - current.at().x()), current.at().y() + fraction * (next.at().y() - current.at().y()));
+                Position at = new Position(current.at().x() + fraction * (next.at().x() - current.at().x()),
+                        current.at().y() + fraction * (next.at().y() - current.at().y()));
                 out.add(new Corner(at, current.lineTo(next), j));
             }
         }

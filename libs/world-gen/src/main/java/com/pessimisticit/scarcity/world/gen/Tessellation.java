@@ -45,7 +45,10 @@ public interface Tessellation {
         }
     }
 
-    /** A Voronoi tessellation ({@link VoronoiGraph}) of {@link #sites} sites and {@code relaxations} rounds of Lloyd relaxation (#312). */
+    /**
+     * A Voronoi tessellation ({@link VoronoiGraph}) of {@link #sites} sites and {@code relaxations} rounds of Lloyd
+     * relaxation (#312).
+     */
     record Voronoi(int relaxations) implements Tessellation {
 
         public static final Voronoi DEFAULT = new Voronoi(3);
@@ -193,7 +196,10 @@ public interface Tessellation {
         }
     }
 
-    /** A tiling of cells of one edge, {@link #edge()} in units of {@code side}: its log parameters are the box and that edge. */
+    /**
+     * A tiling of cells of one edge, {@link #edge()} in units of {@code side}: its log parameters are the box and that
+     * edge.
+     */
     interface LatticeTiling extends Tessellation {
 
         /** The cells' edge, in units of {@code side}. */

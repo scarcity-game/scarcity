@@ -83,7 +83,9 @@ final class OpenCells {
         return Math.max(x1 - x0, y1 - y0);
     }
 
-    /** Per cell, the distance from its centroid to the nearest wall cell; infinite for rock and when there is no wall. */
+    /**
+     * Per cell, the distance from its centroid to the nearest wall cell; infinite for rock and when there is no wall.
+     */
     double[] clearance() {
         return clearance(wallGrid());
     }
@@ -175,7 +177,10 @@ final class OpenCells {
         return rest.isEmpty();
     }
 
-    /** From every reached cell at once, the shortest way to an unreached open cell; the rock on it is opened. -1 if there is none. */
+    /**
+     * From every reached cell at once, the shortest way to an unreached open cell; the rock on it is opened. -1 if
+     * there is none.
+     */
     private int carveToNearest(BitSet reached) {
         int[] parent = new int[cellGraph.size()];
         Arrays.fill(parent, -2);

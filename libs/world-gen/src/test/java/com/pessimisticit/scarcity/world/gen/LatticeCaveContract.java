@@ -27,7 +27,7 @@ abstract class LatticeCaveContract extends CaveLevelContract {
 
     @Override
     Layout layout(long seed) {
-        return new WorldGen(tessellation, new CaveGenerator(CaveGenerator.Settings.DEFAULT)).make(Frames.box(W, H, DIVER), DIVER,
-                new SplittableRandom(seed));
+        return new WorldGen(tessellation, new CaveGenerator(CaveGenerator.Settings.DEFAULT))
+                .make(Frames.box(W, H, DIVER), DIVER, new SplittableRandom(seed));
     }
 }

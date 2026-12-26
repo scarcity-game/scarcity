@@ -14,7 +14,9 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
-/** The drunkard's walk (#423): how much it opens, where a passer can go in it, and that it ends, on every tessellation. */
+/**
+ * The drunkard's walk (#423): how much it opens, where a passer can go in it, and that it ends, on every tessellation.
+ */
 class DrunkardsWalkGeneratorTest {
 
     private static final double W = 24.0;
@@ -79,12 +81,19 @@ class DrunkardsWalkGeneratorTest {
         for (int cell = 0; cell < graph.size(); cell++) {
             inner.set(cell, !graph.onBorder(cell));
         }
-        assertThat(openable).as("nearly all that isn't border").isBetween(0.75 * area(graph, inner), area(graph, inner) + 1e-6);
+        assertThat(openable).as("nearly all that isn't border")
+                .isBetween(0.75 * area(graph, inner), area(graph, inner) + 1e-6);
 
         // Past the share by the last step and the stairs down's landing at most.
-        double landing = footing.stairs().stream().mapToDouble(cell -> area(graph, footing.landing(cell))).max().orElseThrow();
-        double step = footing.stairs().stream().flatMap(cell -> footing.steps(cell).stream())
-                .mapToDouble(taken -> area(graph, taken.opens())).max().orElseThrow();
+        double landing = footing.stairs().stream()
+                .mapToDouble(cell -> area(graph, footing.landing(cell)))
+                .max()
+                .orElseThrow();
+        double step = footing.stairs().stream()
+                .flatMap(cell -> footing.steps(cell).stream())
+                .mapToDouble(taken -> area(graph, taken.opens()))
+                .max()
+                .orElseThrow();
         for (double share : new double[] {0.18, 0.35, 0.6}) {
             Plan plan = new DrunkardsWalkGenerator(new DrunkardsWalkGenerator.Settings(share, 4, 3.0))
                     .generate(graph, new Chance(new SplittableRandom(seed)), need);
@@ -128,7 +137,8 @@ class DrunkardsWalkGeneratorTest {
 
     @Test
     void aTinyAreaStillGetsBothStairsWhateverTheShare() {
-        // 7 x 7 squares, nine of which have room for stairs. The landing of the stairs up is past a small share by itself.
+        // 7 x 7 squares, nine of which have room for stairs. The landing of the stairs up is past a small share by
+        // itself.
         CellGraph graph = new Tessellation.Squares().make(5.7, 5.7, 0.8, new Chance(new SplittableRandom(1)));
         for (double share : new double[] {0.01, 0.25, 0.99}) {
             for (long seed = 0; seed < 50; seed++) {

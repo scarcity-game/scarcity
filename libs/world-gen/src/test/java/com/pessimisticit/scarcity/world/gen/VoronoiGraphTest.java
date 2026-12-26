@@ -56,7 +56,9 @@ class VoronoiGraphTest {
     @MethodSource("seeds")
     void theCellsFillTheBoxAndNeighboursShareEqualVertices(long seed) {
         VoronoiGraph voronoiGraph = graph(seed, Tessellation.Voronoi.sites(W, H, WorldGen.cellSize(0.3)), 3);
-        double area = IntStream.range(0, voronoiGraph.size()).mapToDouble(cellIndex -> area(voronoiGraph.polygon(cellIndex))).sum();
+        double area = IntStream.range(0, voronoiGraph.size())
+                .mapToDouble(cellIndex -> area(voronoiGraph.polygon(cellIndex)))
+                .sum();
         assertThat(area).isCloseTo(W * H, within(0.05));
         for (int c = 0; c < voronoiGraph.size(); c++) {
             Set<Position> mine = new HashSet<>(voronoiGraph.polygon(c));
@@ -106,9 +108,14 @@ class VoronoiGraphTest {
 
     /** The standard deviation of the cells' areas. */
     private static double spread(VoronoiGraph graph) {
-        double[] areas = IntStream.range(0, graph.size()).mapToDouble(cellIndex -> area(graph.polygon(cellIndex))).toArray();
+        double[] areas = IntStream.range(0, graph.size())
+                .mapToDouble(cellIndex -> area(graph.polygon(cellIndex)))
+                .toArray();
         double mean = Arrays.stream(areas).average().orElseThrow();
-        return Math.sqrt(Arrays.stream(areas).map(cellArea -> (cellArea - mean) * (cellArea - mean)).average().orElseThrow());
+        return Math.sqrt(Arrays.stream(areas)
+                .map(cellArea -> (cellArea - mean) * (cellArea - mean))
+                .average()
+                .orElseThrow());
     }
 
     static double area(List<Position> polygon) {

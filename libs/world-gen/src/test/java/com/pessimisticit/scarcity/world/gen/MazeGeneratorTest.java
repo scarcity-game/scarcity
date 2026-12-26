@@ -30,7 +30,8 @@ class MazeGeneratorTest {
             new Tessellation.Rhombille());
 
     static Stream<Arguments> tessellationsAndSeeds() {
-        return TESSELLATIONS.stream().flatMap(tessellation -> Stream.of(1L, 2L, 3L).map(seed -> Arguments.of(Named.of(tessellation.type(), tessellation), seed)));
+        return TESSELLATIONS.stream().flatMap(tessellation -> Stream.of(1L, 2L, 3L)
+                .map(seed -> Arguments.of(Named.of(tessellation.type(), tessellation), seed)));
     }
 
     private static CellGraph graph(Tessellation tessellation, long seed) {
@@ -73,7 +74,8 @@ class MazeGeneratorTest {
             BitSet open = chambers.core(pair.a());
             open.or(chambers.core(pair.b()));
             open.or(doors);
-            assertThat(new OpenCells(graph, open).reachable(chambers.seed(pair.a())).get(chambers.seed(pair.b()))).isTrue();
+            assertThat(new OpenCells(graph, open).reachable(chambers.seed(pair.a())).get(chambers.seed(pair.b())))
+                    .isTrue();
             assertThat(chambers.neighbours(pair.a())).contains(pair.b());
         }
     }
@@ -83,8 +85,8 @@ class MazeGeneratorTest {
     void theBacktrackerMakesASpanningTreeOfTheBiggestGroup(Tessellation tessellation, long seed) {
         Chambers chambers = chambers(graph(tessellation, seed));
         List<Integer> group = chambers.biggestGroup();
-        Set<Chambers.Pair> tree = new MazeGenerator(MazeGenerator.Settings.DEFAULT).backtrack(chambers, group.getFirst(),
-                new Chance(new SplittableRandom(seed)));
+        Set<Chambers.Pair> tree = new MazeGenerator(MazeGenerator.Settings.DEFAULT)
+                .backtrack(chambers, group.getFirst(), new Chance(new SplittableRandom(seed)));
 
         assertThat(tree).hasSize(group.size() - 1).allMatch(pair -> chambers.pairs().contains(pair));
         // A tree of n - 1 edges that joins all n chambers has no cycle.
@@ -121,7 +123,9 @@ class MazeGeneratorTest {
         Chance replay = new Chance(new SplittableRandom(4));
         int start = group.get(replay.index(group.size()));
         BitSet treeDoors = (BitSet) cores.clone();
-        new MazeGenerator(MazeGenerator.Settings.DEFAULT).backtrack(chambers, start, replay).forEach(pair -> treeDoors.or(chambers.doors(pair)));
+        new MazeGenerator(MazeGenerator.Settings.DEFAULT)
+                .backtrack(chambers, start, replay)
+                .forEach(pair -> treeDoors.or(chambers.doors(pair)));
         BitSet everyDoor = (BitSet) cores.clone();
         chambers.pairs().forEach(pair -> everyDoor.or(chambers.doors(pair)));
 

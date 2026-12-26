@@ -9,7 +9,8 @@ record Segment(Position from, Position to) {
     double distanceTo(Position point) {
         double ex = to.x() - from.x();
         double ey = to.y() - from.y();
-        double fraction = Math.clamp(((point.x() - from.x()) * ex + (point.y() - from.y()) * ey) / (ex * ex + ey * ey), 0.0, 1.0);
+        double fraction = Math.clamp(
+                ((point.x() - from.x()) * ex + (point.y() - from.y()) * ey) / (ex * ex + ey * ey), 0.0, 1.0);
         double dx = point.x() - from.x() - fraction * ex;
         double dy = point.y() - from.y() - fraction * ey;
         return Math.sqrt(dx * dx + dy * dy);

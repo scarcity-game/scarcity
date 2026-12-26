@@ -11,7 +11,10 @@ public interface Generator {
     /** Its name in a level's log ({@code generator.type}). */
     String type();
 
-    /** Its settings as a level's log gives them ({@code generator.params}), for a passer that needs {@code need} m from every wall. */
+    /**
+     * Its settings as a level's log gives them ({@code generator.params}), for a passer that needs {@code need} m from
+     * every wall.
+     */
     Map<String, Object> params(double need);
 
     /**

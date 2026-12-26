@@ -57,7 +57,8 @@ class PenroseGraphTest {
         assertThat(total).isCloseTo(W * H, Offset.offset(1e-6));
         // The mesh refuses overlaps; every edge between cells is shared whole (no T-junction).
         AtomicInteger counter = new AtomicInteger(0);
-        List<Cell> cells = CellMesh.generate(pieces, () -> "cell:00000000-0000-4000-8000-%012d".formatted(counter.incrementAndGet())).cells();
+        List<Cell> cells = CellMesh.generate(pieces,
+                () -> "cell:00000000-0000-4000-8000-%012d".formatted(counter.incrementAndGet())).cells();
         assertThat(cells).hasSize(graph.size());
         for (int c = 0; c < graph.size(); c++) {
             assertThat(graph.neighbours(c)).doesNotContain(c);
@@ -118,8 +119,10 @@ class PenroseGraphTest {
             if (dx == 0 && dy == 0) {
                 continue;
             }
-            boolean all = centres.stream().filter(centre -> centre.x() + dx > 2 && centre.x() + dx < W - 2 && centre.y() + dy > 2
-                    && centre.y() + dy < H - 2).allMatch(centre -> centres.stream().anyMatch(candidate -> candidate.distanceTo(
+            boolean all = centres.stream()
+                    .filter(centre -> centre.x() + dx > 2 && centre.x() + dx < W - 2
+                            && centre.y() + dy > 2 && centre.y() + dy < H - 2)
+                    .allMatch(centre -> centres.stream().anyMatch(candidate -> candidate.distanceTo(
                             new Position(centre.x() + dx, centre.y() + dy)) < 1e-6));
             periodic += all ? 1 : 0;
         }

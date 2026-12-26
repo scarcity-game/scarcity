@@ -19,7 +19,9 @@ class PairsTest {
     private static final double H = 18.0;
     private static final double NEED = DIVER + WorldGen.MARGIN;
 
-    /** A one-cell square corridor is {@code 2 NEED} wide, so its centroids are {@code NEED} from the walls to rounding. */
+    /**
+     * A one-cell square corridor is {@code 2 NEED} wide, so its centroids are {@code NEED} from the walls to rounding.
+     */
     private static final double ROUNDING = 1e-6;
 
     private static final List<Tessellation> TESSELLATIONS = List.of(new Tessellation.Squares(),
@@ -27,14 +29,17 @@ class PairsTest {
             new Tessellation.Hexagons(), new Tessellation.Rhombille(), new Tessellation.Fractalizing());
 
     private static final List<Generator> GENERATORS = List.of(
-            new RoomsAndCorridors(RoomsAndCorridors.Settings.DEFAULT), new CaveGenerator(CaveGenerator.Settings.DEFAULT),
+            new RoomsAndCorridors(RoomsAndCorridors.Settings.DEFAULT),
+            new CaveGenerator(CaveGenerator.Settings.DEFAULT),
             new MazeGenerator(MazeGenerator.Settings.DEFAULT),
             new DrunkardsWalkGenerator(DrunkardsWalkGenerator.Settings.DEFAULT), new OpenGenerator());
 
     static Stream<Arguments> pairs() {
-        return TESSELLATIONS.stream().flatMap(tessellation -> GENERATORS.stream().flatMap(generator -> Stream.iterate(0L, seed -> seed + 1)
-                .limit(20).map(seed -> Arguments.of(Named.of(tessellation.type(), tessellation),
-                        Named.of(generator.type(), generator), seed))));
+        return TESSELLATIONS.stream().flatMap(tessellation -> GENERATORS.stream()
+                .flatMap(generator -> Stream.iterate(0L, seed -> seed + 1)
+                        .limit(20)
+                        .map(seed -> Arguments.of(Named.of(tessellation.type(), tessellation),
+                                Named.of(generator.type(), generator), seed))));
     }
 
     @ParameterizedTest(name = "{0} with {1}, seed {2}")
@@ -49,7 +54,9 @@ class PairsTest {
         assertThat(open.get(plan.up()) && open.get(plan.down())).isTrue();
         assertThat(new Navigation(graph, open, NEED - ROUNDING).regions()).as("the disc's regions")
                 .anyMatch(region -> region.get(plan.up()) && region.get(plan.down()));
-        assertThat(plan.spawns()).isNotEmpty().allMatch(open::get).noneMatch(cell -> cell == plan.up() || cell == plan.down());
+        assertThat(plan.spawns()).isNotEmpty()
+                .allMatch(open::get)
+                .noneMatch(cell -> cell == plan.up() || cell == plan.down());
         assertThat(open.stream()).noneMatch(graph::onBorder);
     }
 
