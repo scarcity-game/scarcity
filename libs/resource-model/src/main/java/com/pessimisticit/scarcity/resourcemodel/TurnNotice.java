@@ -6,7 +6,7 @@ import java.util.Objects;
 import tools.jackson.databind.JsonNode;
 
 /**
- * A small notice on {@link Channels#TURNS}, sent with an area's batch (docs/resources.md, "Turn notices"), so a
+ * A small notice on {@link Channel#TURNS}, sent with an area's batch (docs/resources.md, "Turn notices"), so a
  * subscriber that listens to no area can still hear whose turn it is everywhere (the turn feed). Either
  * {@code {"area","controller":{…}}}: the batch's update of the area sets an {@code activeEntity}, and this is
  * its {@code controller}; or {@code {"area","read":true}}: who is up can't be told from the batch (a reload, or

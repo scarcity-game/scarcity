@@ -95,7 +95,7 @@ class SubscriptionsIntegrationTest {
 
     /** The checksum of {@code versions}, as a {@code checksum} frame carries it. */
     static String checksum(Map<String, Long> versions) {
-        return VersionChecksum.hex(VersionChecksum.of(versions));
+        return VersionChecksum.of(versions).hex();
     }
 
     /** The next {@code checksum} frame that is the checksum of {@code versions}. */

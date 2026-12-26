@@ -1,8 +1,8 @@
 package com.pessimisticit.scarcity.subscriptions;
 
 import com.pessimisticit.scarcity.observability.Spans;
+import com.pessimisticit.scarcity.resourcemodel.BatchTracing;
 import com.pessimisticit.scarcity.resourcemodel.ChangeBatch;
-import com.pessimisticit.scarcity.resourcemodel.MicrometerTracing;
 import io.micrometer.tracing.Tracer;
 import java.util.List;
 import java.util.Map;
@@ -46,7 +46,7 @@ public class AreaRegistry {
     private final WorldClient worldClient;
     private final AreaListens areaListens;
     private final ObjectMapper json;
-    private final Tracer tracer;
+    private final BatchTracing batchTracing;
     private final Spans spans;
 
     AreaRegistry(WorldClient worldClient, AreaListens areaListens, ObjectMapper json, Tracer tracer, Spans spans) {
@@ -54,7 +54,7 @@ public class AreaRegistry {
         this.worldClient = worldClient;
         this.areaListens = areaListens;
         this.json = json;
-        this.tracer = tracer;
+        this.batchTracing = new BatchTracing(tracer);
         this.spans = spans;
     }
 
@@ -167,7 +167,7 @@ public class AreaRegistry {
             return;
         }
         try {
-            MicrometerTracing.inChildSpan(tracer, batch, "subscriptions.fanout", () -> {
+            batchTracing.inChildSpan(batch, "subscriptions.fanout", () -> {
                 fanOut(area, batch);
                 return null;
             });

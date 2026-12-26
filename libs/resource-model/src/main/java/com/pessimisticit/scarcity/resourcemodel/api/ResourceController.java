@@ -102,7 +102,7 @@ public class ResourceController {
                     .mapToLong(area -> logSeqSource.logSeq(area).orElse(-1)).filter(seq -> seq >= 0)
                     .boxed().findFirst().orElse(null);
         }
-        return new Versions(id, versions, VersionChecksum.hex(VersionChecksum.of(versions)), logSeq);
+        return new Versions(id, versions, VersionChecksum.of(versions).hex(), logSeq);
     }
 
     /** Those of the resources {@code id} (repeated, at most {@value #MAX_IDS}) that exist: one request for what a batch created. */

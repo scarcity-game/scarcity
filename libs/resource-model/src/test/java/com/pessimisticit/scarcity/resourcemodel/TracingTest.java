@@ -34,7 +34,7 @@ class TracingTest extends AbstractDbTest {
 
     @Test
     void publisherFillsTraceparentFromCurrentSpanAndConsumerContinuesIt() throws Exception {
-        PostgresChangePublisher pub = new PostgresChangePublisher(jdbc, MicrometerTracing.source(tracer));
+        PostgresChangePublisher pub = new PostgresChangePublisher(jdbc, new BatchTracing(tracer));
         String area = "area:" + unique();
         Span producer = tracer.nextSpan().name("producer").start();
         try (RawListener raw = new RawListener(area);
@@ -46,7 +46,7 @@ class TracingTest extends AbstractDbTest {
             ChangeBatch got = Json.MAPPER.readValue(payloads.get(0), ChangeBatch.class);
             assertThat(got.traceparent()).isEqualTo(expected);
 
-            String consumed = MicrometerTracing.inChildSpan(tracer, got, "consume", () -> {
+            String consumed = new BatchTracing(tracer).inChildSpan(got, "consume", () -> {
                 Span cur = tracer.currentSpan();
                 return cur.context().traceId() + "/" + cur.context().spanId();
             });
@@ -64,8 +64,8 @@ class TracingTest extends AbstractDbTest {
 
     @Test
     void noSpanMeansNoTraceparentAndMissingParentMeansRootSpan() throws Exception {
-        assertThat(MicrometerTracing.source(tracer).current()).isNull();
-        MicrometerTracing.inChildSpan(tracer, batch("area:x", List.of(), null), "root", () -> null);
+        assertThat(new BatchTracing(tracer).current()).isNull();
+        new BatchTracing(tracer).inChildSpan(batch("area:x", List.of(), null), "root", () -> null);
         assertThat(exporter.getFinishedSpanItems()).hasSize(1);
         assertThat(exporter.getFinishedSpanItems().get(0).getParentSpanId()).isEqualTo("0000000000000000");
     }
