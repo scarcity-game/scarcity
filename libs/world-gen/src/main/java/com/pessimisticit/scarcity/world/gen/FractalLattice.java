@@ -27,6 +27,7 @@ final class FractalLattice {
     private final double edge;
     private final double originX;
     private final double originY;
+    private final BoxClip boxClip;
     private final Map<Cyclotomic, Position> vertices;
 
     /** The lattice over the box, its origin drawn within one period. */
@@ -37,6 +38,7 @@ final class FractalLattice {
         this.width = width;
         this.height = height;
         this.edge = edge;
+        this.boxClip = new BoxClip(width, height);
         this.vertices = new HashMap<>();
         this.originX = chance.uniform(0.0, FractalMotif.PERIOD * edge);
         this.originY = chance.uniform(0.0, FractalMotif.PERIOD * ROOT3 / 2 * edge);
@@ -58,19 +60,19 @@ final class FractalLattice {
             int from = (int) Math.floor((left - 1.5 * period - REACH) / period - row / 2.0);
             int to = (int) Math.ceil((right + REACH) / period - row / 2.0);
             for (int col = from; col <= to; col++) {
-                addPeriod(cells, FractalMotif.lattice(col, row));
+                addPeriod(cells, FractalMotif.TRIHEXAGONAL.lattice(col, row));
             }
         }
         return cells;
     }
 
     private void addPeriod(List<List<Position>> cells, Cyclotomic shift) {
-        for (List<Cyclotomic> tile : FractalMotif.tiles()) {
+        for (List<Cyclotomic> tile : FractalMotif.TRIHEXAGONAL.tiles()) {
             List<Position> polygon = new ArrayList<>(tile.size());
             for (Cyclotomic corner : tile) {
                 polygon.add(vertex(corner.plus(shift)));
             }
-            List<Position> piece = BoxClip.toBox(polygon, width, height);
+            List<Position> piece = boxClip.clip(polygon);
             if (piece != null) {
                 cells.add(piece);
             }

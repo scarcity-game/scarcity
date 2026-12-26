@@ -12,56 +12,35 @@ import java.util.List;
  * has no area at all: a sliver of any width is kept, else its neighbours would have an edge with no
  * cell across it (#427).
  */
-final class BoxClip {
+record BoxClip(double width, double height) {
 
-    private BoxClip() {
-    }
-
-    /** The part of the convex {@code polygon} in [0, width] by [0, height]; null if nothing of it with any area is. */
-    static List<Position> toBox(List<Position> polygon, double width, double height) {
+    /** The part of the convex {@code polygon} in the box; null if nothing of it with any area is. */
+    List<Position> clip(List<Position> polygon) {
         List<Position> clipped = polygon;
-        clipped = side(clipped, 0, 0.0, true);
-        clipped = side(clipped, 0, width, false);
-        clipped = side(clipped, 1, 0.0, true);
-        clipped = side(clipped, 1, height, false);
+        clipped = cut(clipped, BoxSide.LEFT, 0.0);
+        clipped = cut(clipped, BoxSide.RIGHT, width);
+        clipped = cut(clipped, BoxSide.BOTTOM, 0.0);
+        clipped = cut(clipped, BoxSide.TOP, height);
         clipped = distinct(clipped);
         return clipped.size() >= 3 && area(clipped) > 0.0 ? clipped : null;
     }
 
-    /** Keeps the part where coordinate {@code axis} is at least (or, if not {@code above}, at most) {@code at}. */
-    private static List<Position> side(List<Position> polygon, int axis, double at, boolean above) {
+    /** Keeps the part of {@code polygon} on the box's side of {@code boxSide}, which lies at {@code at}. */
+    private static List<Position> cut(List<Position> polygon, BoxSide boxSide, double at) {
         List<Position> out = new ArrayList<>();
         for (int i = 0; i < polygon.size(); i++) {
             Position positionA = polygon.get(i);
             Position positionB = polygon.get((i + 1) % polygon.size());
-            boolean aIn = inside(positionA, axis, at, above);
-            boolean bIn = inside(positionB, axis, at, above);
+            boolean aIn = boxSide.holds(positionA, at);
+            boolean bIn = boxSide.holds(positionB, at);
             if (aIn) {
                 out.add(positionA);
             }
             if (aIn != bIn) {
-                out.add(crossing(positionA, positionB, axis, at));
+                out.add(boxSide.crossing(positionA, positionB, at));
             }
         }
         return out;
-    }
-
-    private static boolean inside(Position position, int axis, double at, boolean above) {
-        double coord = axis == 0 ? position.x() : position.y();
-        return above ? coord >= at : coord <= at;
-    }
-
-    /** Where the segment crosses the line, from its lower end (by x, then y), the line's coordinate exact. */
-    private static Position crossing(Position positionA, Position positionB, int axis, double at) {
-        boolean aFirst = positionA.x() < positionB.x() || positionA.x() == positionB.x() && positionA.y() < positionB.y();
-        Position from = aFirst ? positionA : positionB;
-        Position to = aFirst ? positionB : positionA;
-        if (axis == 0) {
-            double fraction = (at - from.x()) / (to.x() - from.x());
-            return new Position(at, from.y() + fraction * (to.y() - from.y()));
-        }
-        double fraction = (at - from.y()) / (to.y() - from.y());
-        return new Position(from.x() + fraction * (to.x() - from.x()), at);
     }
 
     private static double area(List<Position> polygon) {

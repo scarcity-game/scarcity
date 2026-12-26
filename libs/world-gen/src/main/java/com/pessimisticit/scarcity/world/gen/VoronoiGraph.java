@@ -39,7 +39,7 @@ public final class VoronoiGraph extends PolygonGraph {
         for (int round = 0; round < relaxations; round++) {
             points = new VoronoiCells(width, height, points).clip().stream().map(VoronoiCells::centroid).toList();
         }
-        return VoronoiVertices.cells(width, height, points);
+        return new VoronoiVertices(width, height, points).cells();
     }
 
     private static List<Position> draw(double width, double height, int sites, Chance chance) {

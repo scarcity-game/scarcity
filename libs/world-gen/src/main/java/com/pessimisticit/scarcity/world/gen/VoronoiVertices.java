@@ -25,17 +25,28 @@ final class VoronoiVertices {
     /** How far a computed vertex may lie from the clipped one before it is a bug, in metres. */
     private static final double AGREE = 1e-6;
 
-    private VoronoiVertices() {
+    private final double width;
+    private final double height;
+    private final List<Position> sites;
+    /** Each key's position, computed once. */
+    private final Map<List<Integer>, Position> placed;
+
+    /** The vertices of the cells of {@code sites} in the box [0, width] by [0, height]. */
+    VoronoiVertices(double width, double height, List<Position> sites) {
+        this.width = width;
+        this.height = height;
+        this.sites = sites;
+        this.placed = new HashMap<>();
     }
 
     /** One convex, counter-clockwise polygon per site that keeps an area, in site order. */
-    static List<List<Position>> cells(double width, double height, List<Position> sites) {
+    List<List<Position>> cells() {
         List<List<VoronoiCells.Corner>> clipped = new VoronoiCells(width, height, sites).corners();
-        Map<List<Integer>, Position> placed = placeAll(clipped, width, height, sites);
+        placeAll(clipped);
         Map<Position, Position> merged = merge(placed.values());
         List<List<Position>> cells = new ArrayList<>(clipped.size());
         for (int i = 0; i < clipped.size(); i++) {
-            List<Position> polygon = polygon(i, clipped.get(i), placed, merged);
+            List<Position> polygon = polygon(i, clipped.get(i), merged);
             if (polygon.size() >= 3) {
                 cells.add(polygon);
             }
@@ -44,28 +55,24 @@ final class VoronoiVertices {
     }
 
     /** Every corner's position, computed once per key, checked against where clipping put it. */
-    private static Map<List<Integer>, Position> placeAll(List<List<VoronoiCells.Corner>> clipped, double width,
-            double height, List<Position> sites) {
-        Map<List<Integer>, Position> placed = new HashMap<>();
+    private void placeAll(List<List<VoronoiCells.Corner>> clipped) {
         for (int i = 0; i < clipped.size(); i++) {
             for (VoronoiCells.Corner corner : clipped.get(i)) {
-                List<Integer> key = key(i, corner);
-                Position at = placed.computeIfAbsent(key, vertexKey -> place(vertexKey, width, height, sites));
+                List<Integer> key = corner.key(i);
+                Position at = placed.computeIfAbsent(key, this::place);
                 if (at.distanceTo(corner.at()) > AGREE) {
                     throw new IllegalStateException("voronoi: vertex " + key + " computed at " + at
                             + ", clipped at " + corner.at());
                 }
             }
         }
-        return placed;
     }
 
     /** Cell {@code i}'s corners at their merged positions, a vertex merged into the one before it left out. */
-    private static List<Position> polygon(int i, List<VoronoiCells.Corner> corners, Map<List<Integer>, Position> placed,
-            Map<Position, Position> merged) {
+    private List<Position> polygon(int i, List<VoronoiCells.Corner> corners, Map<Position, Position> merged) {
         List<Position> polygon = new ArrayList<>();
         for (VoronoiCells.Corner corner : corners) {
-            Position at = merged.get(placed.get(key(i, corner)));
+            Position at = merged.get(placed.get(corner.key(i)));
             if (polygon.isEmpty() || !polygon.getLast().equals(at)) {
                 polygon.add(at);
             }
@@ -76,41 +83,14 @@ final class VoronoiVertices {
         return List.copyOf(polygon);
     }
 
-    /** The cell's site and the corner's two lines, ascending, each once: sides are negative. */
-    private static List<Integer> key(int site, VoronoiCells.Corner corner) {
-        // Sorted by hand, not with a stream: this runs twice for every corner of every cell.
-        int first = site;
-        int second = corner.lineA();
-        int third = corner.lineB();
-        if (first > second) {
-            int swap = first;
-            first = second;
-            second = swap;
-        }
-        if (second > third) {
-            int swap = second;
-            second = third;
-            third = swap;
-        }
-        if (first > second) {
-            int swap = first;
-            first = second;
-            second = swap;
-        }
-        if (first == second) {
-            return second == third ? List.of(first) : List.of(first, third);
-        }
-        return second == third ? List.of(first, second) : List.of(first, second, third);
-    }
-
     /** Where the lines of {@code key} meet, from the sites in ascending order so every cell agrees. */
-    private static Position place(List<Integer> key, double width, double height, List<Position> sites) {
+    private Position place(List<Integer> key) {
         List<Integer> sides = key.stream().filter(keyElement -> keyElement < 0).toList();
         List<Position> on = key.stream().filter(keyElement -> keyElement >= 0).map(sites::get).toList();
         return switch (sides.size()) {
             case 0 -> circumcentre(on.get(0), on.get(1), on.get(2));
-            case 1 -> onSide(on.get(0), on.get(1), sides.getFirst(), width, height);
-            default -> corner(sides.get(0), sides.get(1), width, height);
+            case 1 -> onSide(on.get(0), on.get(1), sides.getFirst());
+            default -> corner(sides.get(0), sides.get(1));
         };
     }
 
@@ -127,7 +107,7 @@ final class VoronoiVertices {
     }
 
     /** Where the bisector of {@code first} and {@code second} meets a side: that side's coordinate is exact. */
-    private static Position onSide(Position first, Position second, int side, double width, double height) {
+    private Position onSide(Position first, Position second, int side) {
         double rhs = second.x() * second.x() + second.y() * second.y() - first.x() * first.x() - first.y() * first.y();
         double dx = 2.0 * (second.x() - first.x());
         double dy = 2.0 * (second.y() - first.y());
@@ -140,7 +120,7 @@ final class VoronoiVertices {
         };
     }
 
-    private static Position corner(int side1, int side2, double width, double height) {
+    private Position corner(int side1, int side2) {
         boolean right = side1 == VoronoiCells.RIGHT || side2 == VoronoiCells.RIGHT;
         boolean top = side1 == VoronoiCells.TOP || side2 == VoronoiCells.TOP;
         return new Position(right ? width : 0.0, top ? height : 0.0);
