@@ -26,6 +26,8 @@ record Prey(Situation situation) {
     }
 
     private Optional<Entity> nearest() {
-        return situation.entity().actions().contains(Strike.NAME) ? new Hostiles(situation).nearest() : Optional.empty();
+        return situation.entity().actions().contains(Strike.NAME)
+                ? new Hostiles(situation).nearest()
+                : Optional.empty();
     }
 }

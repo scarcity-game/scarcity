@@ -4,8 +4,8 @@ import com.pessimisticit.scarcity.controller.Choice;
 import com.pessimisticit.scarcity.hunting.Alarm;
 
 /**
- * {@code choice}, but not feasible on a turn the fighter yells ({@link YellChoice}). It keeps in mind that there was a foe
- * in sight.
+ * {@code choice}, but not feasible on a turn the fighter yells ({@link YellChoice}). It keeps in mind that there was a
+ * foe in sight.
  */
 record CalmChoice(Choice choice, Alarm alarm) implements Choice {
 

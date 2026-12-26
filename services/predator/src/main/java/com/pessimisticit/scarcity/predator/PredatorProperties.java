@@ -26,8 +26,8 @@ public record PredatorProperties(
     }
 
     /**
-     * It looks where it last saw a foe only if that was at most {@code maxAge} game seconds ago, and goes toward a noise
-     * only if it heard it at most {@code maxHeardAge} game seconds ago.
+     * It looks where it last saw a foe only if that was at most {@code maxAge} game seconds ago, and goes toward a
+     * noise only if it heard it at most {@code maxHeardAge} game seconds ago.
      */
     public record SearchSettings(@PositiveOrZero double maxAge, @PositiveOrZero double maxHeardAge) {
     }

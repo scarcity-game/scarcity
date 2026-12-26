@@ -117,7 +117,8 @@ class WeaponsTest {
         WeaponStats prototype = weapon("short-sword");
         List<WeaponStats> swords = new ArrayList<>();
         for (long seed = 0; seed < 50; seed++) {
-            Kit.draw(new SplittableRandom(seed), skeleton).stream().filter(item -> "short-sword".equals(item.prototype()))
+            Kit.draw(new SplittableRandom(seed), skeleton).stream()
+                    .filter(item -> "short-sword".equals(item.prototype()))
                     .forEach(item -> swords.add(((Weapon) item).weapon()));
         }
         assertThat(swords).isNotEmpty().doesNotContain(prototype).doesNotHaveDuplicates();

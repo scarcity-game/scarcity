@@ -79,7 +79,8 @@ class AuthApiIntegrationTest {
 
         HttpResponse<String> reg = post("/api/auth/register", credentials(username, PASSWORD));
         assertThat(reg.statusCode()).isEqualTo(201);
-        assertThat(reg.headers().firstValue("Content-Type")).hasValueSatisfying(ct -> assertThat(ct).startsWith("application/json"));
+        assertThat(reg.headers().firstValue("Content-Type"))
+                .hasValueSatisfying(ct -> assertThat(ct).startsWith("application/json"));
         JsonNode user = json.readTree(reg.body());
         assertThat(fieldNames(user)).containsExactlyInAnyOrder("id", "username", "createdAt");
         UUID id = UUID.fromString(user.get("id").asText());
@@ -252,7 +253,8 @@ class AuthApiIntegrationTest {
 
         String valid = tokens.mint(id, username).token();
         String[] parts = valid.split("\\.");
-        assertProblem(get("/api/auth/me", "Bearer " + parts[0] + "." + parts[1] + "." + "AAAA" + parts[2].substring(4)), 401);
+        assertProblem(get("/api/auth/me", "Bearer " + parts[0] + "." + parts[1] + "." + "AAAA" + parts[2].substring(4)),
+                401);
 
         TokenService otherKey = new TokenService(new EphemeralKey(2048).generate(),
                 Duration.ofHours(1), Clock.systemUTC());
@@ -279,7 +281,8 @@ class AuthApiIntegrationTest {
 
         HttpResponse<String> response = get("/api/auth/.well-known/jwks.json", null);
         assertThat(response.statusCode()).isEqualTo(200);
-        assertThat(response.headers().firstValue("Content-Type")).hasValueSatisfying(ct -> assertThat(ct).startsWith("application/json"));
+        assertThat(response.headers().firstValue("Content-Type"))
+                .hasValueSatisfying(ct -> assertThat(ct).startsWith("application/json"));
 
         JsonNode raw = json.readTree(response.body());
         assertThat(raw.get("keys")).hasSize(1);
@@ -414,7 +417,8 @@ class AuthApiIntegrationTest {
         assertThat(columns).containsExactlyInAnyOrder("id", "username", "password_hash", "created_at");
         assertThat(jdbc.sql("SELECT count(*) FROM auth.flyway_schema_history WHERE success")
                 .query(Integer.class).single()).isGreaterThanOrEqualTo(1);
-        assertThat(jdbc.sql("SELECT indexdef FROM pg_indexes WHERE schemaname='auth' AND indexname='users_username_lower_key'")
+        assertThat(jdbc.sql("SELECT indexdef FROM pg_indexes "
+                        + "WHERE schemaname='auth' AND indexname='users_username_lower_key'")
                 .query(String.class).single()).containsIgnoringCase("unique").contains("lower(username)");
     }
 

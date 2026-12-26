@@ -17,8 +17,12 @@ class EntityTemplateTest {
         assertThat(entity.idle()).isTrue();
         assertThat(entity).isInstanceOf(Mob.class);
         assertThat(WorldJson.MODEL.toTree(entity)).isEqualTo(Fixtures.tree("""
-                {"resourceKind":"entity","entityKind":"mob","prototype":"pebble","name":"pebble","position":{"x":8.0,"y":4.0},"mass":30.0,"speed":6.0,"radius":0.015,"overlap":true,"damageable":false,"stepReach":30.0,
-                "appearance":{"category":"stone","colours":{"body":"#8d8a84","accent":"#b4b0a8","detail":"#5f5c57","outline":"#26231f"},"overlays":[],"equipment":[]}}"""));
+                {"resourceKind":"entity","entityKind":"mob","prototype":"pebble","name":"pebble",\
+                "position":{"x":8.0,"y":4.0},"mass":30.0,"speed":6.0,"radius":0.015,"overlap":true,"damageable":false,\
+                "stepReach":30.0,
+                "appearance":{"category":"stone",\
+                "colours":{"body":"#8d8a84","accent":"#b4b0a8","detail":"#5f5c57","outline":"#26231f"},\
+                "overlays":[],"equipment":[]}}"""));
     }
 
     @Test

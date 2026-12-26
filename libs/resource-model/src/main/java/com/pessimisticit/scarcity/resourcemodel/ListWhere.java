@@ -40,7 +40,9 @@ record ListWhere(String sql, List<Object> args) {
         return new ListWhere(where.toString(), args);
     }
 
-    /** The same clause, looking parents up in {@code table} (the SQL holds no value of the request's: they are bound). */
+    /**
+     * The same clause, looking parents up in {@code table} (the SQL holds no value of the request's: they are bound).
+     */
     ListWhere readingFrom(String table) {
         return new ListWhere(sql.replace("FROM resources ", "FROM " + table + " "), args);
     }
@@ -59,7 +61,8 @@ record ListWhere(String sql, List<Object> args) {
         return switch (type) {
             case GAME -> "r.id = ?";
             case AREA -> "r.parent_id = ?";
-            case ENTITY, CELL -> "r.parent_id IN (SELECT a.id FROM resources a WHERE a.type = 'area' AND a.parent_id = ?)";
+            case ENTITY, CELL ->
+                    "r.parent_id IN (SELECT a.id FROM resources a WHERE a.type = 'area' AND a.parent_id = ?)";
             case ITEM -> "r.area_id IN (SELECT a.id FROM resources a WHERE a.type = 'area' AND a.parent_id = ?)";
         };
     }

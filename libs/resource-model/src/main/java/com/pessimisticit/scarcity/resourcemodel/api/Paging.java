@@ -3,7 +3,10 @@ package com.pessimisticit.scarcity.resourcemodel.api;
 import com.pessimisticit.scarcity.resourcemodel.ResourceStore;
 import java.util.Map;
 
-/** The page a request asks for (docs/resources.md, "Pages"): {@code page} from 0, {@code size} 1..{@link ResourceStore#MAX_SIZE}. */
+/**
+ * The page a request asks for (docs/resources.md, "Pages"): {@code page} from 0, {@code size}
+ * 1..{@link ResourceStore#MAX_SIZE}.
+ */
 public record Paging(int page, int size) {
 
     private static final int DEFAULT_SIZE = 50;

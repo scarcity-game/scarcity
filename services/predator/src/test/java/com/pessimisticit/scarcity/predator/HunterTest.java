@@ -150,7 +150,8 @@ class HunterTest {
         Plan down = hunter(1).plan(turn(there, 1.0, Memory.NONE, stairs));
         assertThat(down.actionSpec()).isEqualTo(new Traverse.Params(stairs.id()).spec());
         assertThat(mind(down).mode()).isEqualTo(Mode.HUNT);
-        assertThat(type(hunter(1).plan(turn(there, 11.0, Memory.NONE, stairs)))).as("too late").isNotEqualTo("traverse");
+        assertThat(type(hunter(1).plan(turn(there, 11.0, Memory.NONE, stairs)))).as("too late")
+                .isNotEqualTo("traverse");
         Entity hurt = beast("lynx", SELF, there.position(), 0.1);
         assertThat(type(hunter(1).plan(turn(hurt, 1.0, Memory.NONE, stairs)))).isEqualTo("wait");
     }
@@ -204,7 +205,8 @@ class HunterTest {
                 .plan(turn(beast("wolf", SELF, LEFT, 1.0), 1.0, Memory.NONE))).nerve()).toList();
         assertThat(nerves).doesNotHaveDuplicates().allMatch(nerve -> nerve > 0.0 && nerve < 0.6);
         assertThat(nerves.stream().mapToDouble(Double::doubleValue).average().orElseThrow()).isBetween(0.28, 0.32);
-        assertThat(mind(hunter(9).plan(turn(beast("wolf", SELF, LEFT, 1.0), 2.0, inMind(Mode.HUNT, 1.0, null)))).nerve())
+        assertThat(mind(hunter(9)
+                .plan(turn(beast("wolf", SELF, LEFT, 1.0), 2.0, inMind(Mode.HUNT, 1.0, null)))).nerve())
                 .isEqualTo(0.3);
     }
 
@@ -252,7 +254,8 @@ class HunterTest {
 
     @Test
     void oneThatFleesOrHasNoVoiceNeverYells() {
-        Plan flight = hunter(1).plan(turn(beast("lynx", SELF, new Position(2.8, 3.0), 0.1), 5.0, Memory.NONE, hero(LEFT)));
+        Plan flight = hunter(1)
+                .plan(turn(beast("lynx", SELF, new Position(2.8, 3.0), 0.1), 5.0, Memory.NONE, hero(LEFT)));
         assertThat(type(flight)).isEqualTo("step");
         assertThat(mind(flight).alarmed()).as("it saw a foe all the same").isEqualTo(5.0);
         assertThat(type(hunter(1).plan(turn(beast("cave-spider", SELF, LEFT, 1.0), 5.0, Memory.NONE,

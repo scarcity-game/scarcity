@@ -285,7 +285,8 @@ class SubscriptionsIntegrationTest {
                 "{\"type\":\"subscribe\",\"area\":\"" + entityId(51) + "\"}",
                 "{\"type\":\"unsubscribe\",\"area\":\"\"}"}) {
             client.send(frame);
-            assertThat(client.next().toString()).as(frame).isEqualTo("{\"type\":\"error\",\"message\":\"invalid area id\"}");
+            assertThat(client.next().toString()).as(frame)
+                    .isEqualTo("{\"type\":\"error\",\"message\":\"invalid area id\"}");
         }
         assertThat(client.closed.isDone()).isFalse();
     }
@@ -764,7 +765,8 @@ class SubscriptionsIntegrationTest {
     // ---- the turn feed (#170) ----
 
     List<String> subscribedAreas(WsClient client) {
-        return client.seen.stream().filter(frame -> "subscribed".equals(frame.path("type").asText()) && frame.has("area"))
+        return client.seen.stream()
+                .filter(frame -> "subscribed".equals(frame.path("type").asText()) && frame.has("area"))
                 .map(frame -> frame.path("area").asText()).toList();
     }
 

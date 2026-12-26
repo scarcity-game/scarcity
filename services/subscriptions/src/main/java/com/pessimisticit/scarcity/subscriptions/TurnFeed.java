@@ -20,8 +20,9 @@ import tools.jackson.databind.node.ObjectNode;
  * The turn feed (docs/websocket.md, {@code "turns": true}): a socket that subscribes to it is
  * subscribed to every area whose {@code activeEntity} it controls, wherever that area is, so a
  * controller hears of turns in areas made after it connected. On subscribe it reads from world, with the
- * socket's token, the areas where someone is up in the games that can be played (a closed game gives no turns); after that it follows every area's turn notices (on their own
- * channel, so a pod hears them for areas none of its sockets is in): a notice whose controller is the
+ * socket's token, the areas where someone is up in the games that can be played (a closed game gives no turns); after
+ * that it follows every area's turn notices (on their own channel, so a pod hears them for areas none of its sockets
+ * is in): a notice whose controller is the
  * socket's joins it to that area, and a notice to read the area (a reload: a crossing, where a new
  * level's active entity is in no delta; or a stub of the area) reads the area from world with the
  * socket's token and joins if the socket controls its active entity. Joining is an ordinary {@link AreaRegistry}
@@ -102,7 +103,10 @@ public class TurnFeed {
         }
     }
 
-    /** Reads {@code area} with {@code client}'s token and joins {@code client} to it if {@code client} controls its active entity. */
+    /**
+     * Reads {@code area} with {@code client}'s token and joins {@code client} to it if {@code client} controls its
+     * active entity.
+     */
     private void joinIfUp(Client client, String area) {
         if (!client.isOpen() || !feeds.contains(client) || client.isIn(area)) {
             return;

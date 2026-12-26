@@ -30,8 +30,8 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
 /**
- * A wolf that touches others: a step into one is refused by world, and one that is planned again just the same would hold
- * up the area for ever.
+ * A wolf that touches others: a step into one is refused by world, and one that is planned again just the same would
+ * hold up the area for ever.
  */
 class CrowdTest {
 
@@ -43,7 +43,8 @@ class CrowdTest {
     private static final double BESIDE = 0.05;
 
     /** It has seen a foe just now, so it doesn't yell. */
-    private static final Memory ALARMED = Memory.NONE.withMind(new Mind(Mind.Mode.HUNT, 0.0, null, null).alarmedAt(0.5));
+    private static final Memory ALARMED =
+            Memory.NONE.withMind(new Mind(Mind.Mode.HUNT, 0.0, null, null).alarmedAt(0.5));
 
     /** What makes a wolf step. Each takes where the crowd is and gives the wolf's turn. */
     enum Reason {
@@ -51,7 +52,8 @@ class CrowdTest {
         SEARCH(at -> new Scene(1.0, new Memory(List.of(new LastSeen(Den.HERO, at, 0.5)), ALARMED.mind()))),
         ROAM(at -> new Scene(1.0, ALARMED)),
         FLIGHT(at -> new Scene(0.05, ALARMED, hero(at))),
-        STAIRS(at -> new Scene(1.0, ALARMED, Stairs.down("stairs").withTo(MATE, "area:00000000-0000-4000-8000-000000000009")
+        STAIRS(at -> new Scene(1.0, ALARMED, Stairs.down("stairs")
+                .withTo(MATE, "area:00000000-0000-4000-8000-000000000009")
                 .withTaken(new Stairs.Taken(Den.HERO, "player", 0.5)).withPosition(at)
                 .withId("entity:00000000-0000-4000-8000-0000000000e4").withVersion(1)));
 

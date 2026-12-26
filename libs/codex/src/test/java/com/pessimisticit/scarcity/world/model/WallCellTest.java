@@ -34,7 +34,8 @@ class WallCellTest {
         Entity read = WorldJson.MODEL.fromJson(WorldJson.MODEL.toJson(Materials.standard().get("granite").wall(cell)
                 .withId(WALL)), Entity.class);
         assertThat(read.resolved()).isFalse();
-        assertThatThrownBy(read::shape).isInstanceOf(IllegalStateException.class).hasMessageContaining("isn't resolved");
+        assertThatThrownBy(read::shape).isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("isn't resolved");
         AreaView view = AreaView.of(AREA, new Area("a", 0.0), Map.of(WALL, read), Map.of(cell.id(), cell));
         assertThat(view.peek(WALL).shape()).isEqualTo(new Shape.Polygon(cell.polygon()));
         assertThat(view.cells()).containsKey(cell.id());

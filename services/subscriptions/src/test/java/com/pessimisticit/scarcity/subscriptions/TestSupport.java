@@ -282,7 +282,9 @@ final class TestSupport {
             int page = Integer.parseInt(queryParams.getOrDefault("page", "0"));
             boolean games = "game".equals(queryParams.get("type"));
             calls.computeIfAbsent(games ? "?type=game" : "?type=area", key -> new AtomicInteger()).incrementAndGet();
-            List<String> ids = games ? games(queryParams.get("status")) : areas(queryParams.get("game"), "activeEntity".equals(queryParams.get("has")));
+            List<String> ids = games
+                    ? games(queryParams.get("status"))
+                    : areas(queryParams.get("game"), "activeEntity".equals(queryParams.get("has")));
             ObjectNode out = JSON.createObjectNode();
             ArrayNode items = out.putArray("items");
             for (int i = page * size; i < Math.min(ids.size(), (page + 1) * size); i++) {
@@ -313,7 +315,8 @@ final class TestSupport {
         private List<String> areas(String game, boolean up) {
             return new TreeSet<>(areaVersions.keySet()).stream()
                     .filter(area -> game == null || game.equals(gameOf.getOrDefault(area, GAME)))
-                    .filter(area -> !up || (states.get(area) != null && states.get(area).path("activeEntity").isObject()))
+                    .filter(area -> !up
+                            || (states.get(area) != null && states.get(area).path("activeEntity").isObject()))
                     .toList();
         }
 

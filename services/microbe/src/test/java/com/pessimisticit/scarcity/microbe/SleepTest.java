@@ -56,7 +56,8 @@ class SleepTest {
         Memory memory = Memory.NONE;
         for (double time = 5.0; time < 205.0; time += 1.0) {
             TurnAnswer answer = planner.decide(new Situation(new TurnFrame(AREA, SELF, 1, time), slime,
-                    AreaView.of(AREA, new Area("room", time), Map.of(SELF, slime)), Factions.standard(), memory)).answer();
+                    AreaView.of(AREA, new Area("room", time), Map.of(SELF, slime)), Factions.standard(), memory))
+                    .answer();
             memory = memory.withMind(answer.mind());
             if (answer.actionSpec().type().equals("sleep")) {
                 assertThat(answer.reported().path("choices").toString()).as("nothing else was drawn from")

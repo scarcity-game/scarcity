@@ -25,7 +25,8 @@ class QualityTest {
         assertThat(fine.slots()).isEqualTo(common.slots());
         assertThat(fine.weapon().skill()).isEqualTo(common.weapon().skill());
         assertThat(fine.weapon().damage()).isCloseTo(common.weapon().damage() * Quality.FINE.damage(), within(1e-9));
-        assertThat(fine.weapon().accuracy()).isCloseTo(common.weapon().accuracy() * Quality.FINE.accuracy(), within(1e-9));
+        assertThat(fine.weapon().accuracy())
+                .isCloseTo(common.weapon().accuracy() * Quality.FINE.accuracy(), within(1e-9));
         assertThat(fine.weapon().damageTypes()).isEqualTo(common.weapon().damageTypes());
         assertThat(fine.weapon().reach()).isEqualTo(common.weapon().reach());
         assertThat(fine.weapon().strikeTime()).isEqualTo(common.weapon().strikeTime());

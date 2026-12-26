@@ -72,7 +72,8 @@ class DiverAppTest {
 
     @Test
     void itPlaysTheDiverFromTheFeedTowardTheStairsDown() throws Exception {
-        eventually(this::health, health -> health.path("components").path("subscription").path("status").asText().equals("UP"));
+        eventually(this::health,
+                health -> health.path("components").path("subscription").path("status").asText().equals("UP"));
         assertThat(SUBSCRIPTIONS.received).contains("{\"type\":\"subscribe\",\"turns\":true}");
 
         WORLD.area(new Area("level", 3.0).withId(StubWorld.AREA).withVersion(2));

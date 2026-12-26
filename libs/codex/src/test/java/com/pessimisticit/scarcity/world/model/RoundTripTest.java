@@ -76,7 +76,8 @@ class RoundTripTest {
         assertThat(area.activeEntity()).isEqualTo(new Turn("entity:00000000-0000-4000-8000-000000000004",
                 new Controller.Service("orbital"), 1040.0));
         assertThat(area.queue()).hasSize(2).startsWith(area.activeEntity());
-        assertThat(area.withTime(1050.0)).isEqualTo(new Area("Test room", 1050.0, 0, area.activeEntity(), area.pending()));
+        assertThat(area.withTime(1050.0))
+                .isEqualTo(new Area("Test room", 1050.0, 0, area.activeEntity(), area.pending()));
         assertThat(area.withQueue(area.queue())).isEqualTo(area);
         // Nobody up: no up key, an empty pending list (written, not dropped).
         Area none = WorldJson.MODEL.fromJson(Fixtures.tree("""

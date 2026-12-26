@@ -157,7 +157,8 @@ class SpawnTableTest {
 
     /** The table's chance of finding {@code prototype} at {@code depth}. */
     private static double findChance(String prototype, int depth) {
-        return DUNGEON.findChances(depth).entrySet().stream().filter(find -> find.getKey().prototype().equals(prototype))
+        return DUNGEON.findChances(depth).entrySet().stream()
+                .filter(find -> find.getKey().prototype().equals(prototype))
                 .mapToDouble(Map.Entry::getValue).sum();
     }
 
@@ -190,11 +191,13 @@ class SpawnTableTest {
             daggers += item.prototype().equals("dagger") ? 1 : 0;
             if (item.prototype().equals("pebble")) {
                 pebbles.add(item.count());
-                assertThat(item.mass() / item.count()).as("each varied about 30 g").isBetween(20.0, 40.0).isNotEqualTo(30.0);
+                assertThat(item.mass() / item.count()).as("each varied about 30 g")
+                        .isBetween(20.0, 40.0).isNotEqualTo(30.0);
             }
         }
         assertThat((double) daggers / draws).isCloseTo(findChance("dagger", 0), within(0.02));
-        assertThat(pebbles).as("1 to 10 of them").containsExactlyInAnyOrder(1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0);
+        assertThat(pebbles).as("1 to 10 of them")
+                .containsExactlyInAnyOrder(1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0);
     }
 
     @Test
@@ -220,13 +223,15 @@ class SpawnTableTest {
     @Test
     void aTableThatNamesAnItemWronglyIsRefused() {
         Find dagger = new Find("dagger", 1.0);
-        assertThatThrownBy(() -> finding(dagger, new Find("dagger", 2.0))).hasMessageContaining("dagger is listed twice");
+        assertThatThrownBy(() -> finding(dagger, new Find("dagger", 2.0)))
+                .hasMessageContaining("dagger is listed twice");
         assertThatThrownBy(() -> finding(new Find("vorpal-sword", 1.0))).hasMessageContaining("vorpal-sword");
         assertThatThrownBy(() -> finding(new Find("dagger", 1.0, 3))).hasMessageContaining("one at a time");
         assertThatThrownBy(() -> new Find("dagger", 0.5)).hasMessageContaining("at least 1");
     }
 
     private static SpawnTable finding(Find... finds) {
-        return new SpawnTable(new OneHome(1.0, Map.of(Rarity.COMMON, List.of("jackal")), Map.of(Rarity.COMMON, List.of(finds))));
+        return new SpawnTable(new OneHome(
+                1.0, Map.of(Rarity.COMMON, List.of("jackal")), Map.of(Rarity.COMMON, List.of(finds))));
     }
 }

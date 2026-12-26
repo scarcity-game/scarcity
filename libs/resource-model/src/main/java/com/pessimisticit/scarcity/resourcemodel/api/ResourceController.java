@@ -28,7 +28,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 /**
  * The generic resource API (list by filter, list children, get one). No auth checks.
- * {@code game=<game id>} limits a list to that game; {@code has=<key>} (repeatable) keeps resources whose JSON has that key non-null. {@code size} above 200 is clamped to 200; {@code size} below 1, a negative {@code page},
+ * {@code game=<game id>} limits a list to that game; {@code has=<key>} (repeatable) keeps resources whose JSON has that
+ * key non-null. {@code size} above 200 is clamped to 200; {@code size} below 1, a negative {@code page},
  * an unknown type, a malformed id or a bad filter key give 400.
  */
 @RestController
@@ -104,7 +105,10 @@ public class ResourceController {
         return new Versions(id, versions, VersionChecksum.of(versions).hex(), logSeq);
     }
 
-    /** Those of the resources {@code id} (repeated, at most {@value #MAX_IDS}) that exist: one request for what a batch created. */
+    /**
+     * Those of the resources {@code id} (repeated, at most {@value #MAX_IDS}) that exist: one request for what a batch
+     * created.
+     */
     @GetMapping("/by-id")
     public Found byId(@RequestParam MultiValueMap<String, String> query) {
         List<String> ids = query.getOrDefault("id", List.of());

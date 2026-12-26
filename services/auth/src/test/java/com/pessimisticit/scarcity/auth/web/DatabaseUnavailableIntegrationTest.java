@@ -40,7 +40,8 @@ class DatabaseUnavailableIntegrationTest {
 
     @Test
     void endpointsThatNeedTheDatabaseAnswer503WhileItIsDown() throws Exception {
-        assertThat(send("POST", "/api/auth/register", CREDENTIALS.formatted("before_down")).statusCode()).isEqualTo(201);
+        assertThat(send("POST", "/api/auth/register", CREDENTIALS.formatted("before_down")).statusCode())
+                .isEqualTo(201);
         postgres.stop();
 
         assertUnavailable(send("POST", "/api/auth/register", CREDENTIALS.formatted("during_down")));
@@ -69,7 +70,8 @@ class DatabaseUnavailableIntegrationTest {
         if (body == null) {
             builder.method(method, HttpRequest.BodyPublishers.noBody());
         } else {
-            builder.header("Content-Type", "application/json").method(method, HttpRequest.BodyPublishers.ofString(body));
+            builder.header("Content-Type", "application/json")
+                    .method(method, HttpRequest.BodyPublishers.ofString(body));
         }
         return http.send(builder.build(), HttpResponse.BodyHandlers.ofString());
     }

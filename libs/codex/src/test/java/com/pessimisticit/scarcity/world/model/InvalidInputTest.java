@@ -16,7 +16,8 @@ class InvalidInputTest {
     @Test
     void missingPosition() {
         Entity unplaced = WorldJson.MODEL.fromJson(
-                "{\"resourceKind\":\"entity\",\"entityKind\":\"mob\",\"prototype\":\"orbiter\",\"name\":\"orbiter\",\"speed\":0.5}",
+                "{\"resourceKind\":\"entity\",\"entityKind\":\"mob\",\"prototype\":\"orbiter\",\"name\":\"orbiter\","
+                        + "\"speed\":0.5}",
                 Entity.class);
         assertThatThrownBy(() -> unplaced.withId("entity:00000000-0000-4000-8000-000000000001").withVersion(1)
                 .requireStored()).hasMessage("position: required");
@@ -25,10 +26,12 @@ class InvalidInputTest {
     @Test
     void nonFiniteFloat() {
         // JSON has no NaN or Infinity, but a number too large for a double reads as Infinity.
-        entity("{\"resourceKind\":\"entity\",\"entityKind\":\"mob\",\"prototype\":\"o\",\"name\":\"o\",\"position\":{\"x\":1e400,\"y\":0.0}}")
+        entity("{\"resourceKind\":\"entity\",\"entityKind\":\"mob\",\"prototype\":\"o\",\"name\":\"o\","
+                + "\"position\":{\"x\":1e400,\"y\":0.0}}")
                 .hasMessageContaining("at 'position'")
                 .hasMessageContaining("x: must be a finite number, got Infinity");
-        entity("{\"resourceKind\":\"entity\",\"entityKind\":\"mob\",\"prototype\":\"o\",\"name\":\"o\",\"position\":{\"x\":1.0,\"y\":0.0},\"speed\":-1e400}")
+        entity("{\"resourceKind\":\"entity\",\"entityKind\":\"mob\",\"prototype\":\"o\",\"name\":\"o\","
+                + "\"position\":{\"x\":1.0,\"y\":0.0},\"speed\":-1e400}")
                 .hasMessageContaining("speed: must be a finite number");
     }
 
@@ -51,7 +54,8 @@ class InvalidInputTest {
     @Test
     void unknownControllerKindAndDist() {
         entity("""
-                {"resourceKind":"entity","entityKind":"mob","prototype":"o","name":"o","position":{"x":1.0,"y":0.0},"controller":{"kind":"ai"}}""")
+                {"resourceKind":"entity","entityKind":"mob","prototype":"o","name":"o","position":{"x":1.0,"y":0.0},\
+                "controller":{"kind":"ai"}}""")
                 .hasMessage("Entity at 'controller': kind: unknown Controller 'ai'");
         assertThatThrownBy(() -> WorldJson.MODEL.fromJson("{\"dist\":\"poisson\",\"value\":3}", Draw.class))
                 .isInstanceOf(WorldJsonException.class).hasMessageContaining("dist: unknown Draw 'poisson'");
@@ -65,7 +69,8 @@ class InvalidInputTest {
 
     @Test
     void numbersAreNotCoercedFromStrings() {
-        entity("{\"resourceKind\":\"entity\",\"entityKind\":\"mob\",\"prototype\":\"o\",\"name\":\"o\",\"position\":{\"x\":\"1.0\",\"y\":0.0}}")
+        entity("{\"resourceKind\":\"entity\",\"entityKind\":\"mob\",\"prototype\":\"o\",\"name\":\"o\","
+                + "\"position\":{\"x\":\"1.0\",\"y\":0.0}}")
                 .hasMessageContaining("at 'position.x'");
     }
 
@@ -98,7 +103,8 @@ class InvalidInputTest {
     @Test
     void unknownKeysAreRejected() {
         entity("""
-                {"resourceKind":"entity","entityKind":"fixed","prototype":"torch","name":"torch","position":{"x":0.5,"y":7.5},"light":{"radius":3.5}}""")
+                {"resourceKind":"entity","entityKind":"fixed","prototype":"torch","name":"torch",\
+                "position":{"x":0.5,"y":7.5},"light":{"radius":3.5}}""")
                 .hasMessage("Entity at 'light': light: unknown key");
         assertThatThrownBy(() ->
                 WorldJson.MODEL.fromJson("{\"resourceKind\":\"game\",\"name\":\"g\",\"difficulty\":42}", Game.class))

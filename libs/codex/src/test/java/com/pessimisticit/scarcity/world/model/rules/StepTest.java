@@ -38,7 +38,8 @@ class StepTest {
 
     private static Entity withRadius(double radius) {
         return TestArea.state("""
-                {"resourceKind":"entity","entityKind":"mob","prototype":"orbiter","name":"orbiter","position":{"x":8.0,"y":4.0},"speed":0.5,"radius":%s,
+                {"resourceKind":"entity","entityKind":"mob","prototype":"orbiter","name":"orbiter",\
+                "position":{"x":8.0,"y":4.0},"speed":0.5,"radius":%s,
                  "actions":["step"]}""".formatted(radius));
     }
 
@@ -94,14 +95,16 @@ class StepTest {
     void thePillarIsTouchedAtItsEdge() {
         Contacts.Contact pillarContact = contact(TestArea.orbiter().withSpeed(1.0), 3.0, 4.0);
         assertThat(pillarContact.other()).isEqualTo(PILLAR);
-        assertThat(pillarContact.time()).as("from x 8.0 to the edge at 5.5, at speed 1.0").isCloseTo(2.5, within(1e-12));
+        assertThat(pillarContact.time()).as("from x 8.0 to the edge at 5.5, at speed 1.0")
+                .isCloseTo(2.5, within(1e-12));
     }
 
     @Test
     void anEntityThatOverlapsIsNoObstacle() {
         Entity stairs = Stairs.down("stairs down")
                 .withPosition(new Position(7.0, 4.0));
-        Actor self = TestArea.actor(ORBITER, withRadius(0.3), Map.of("entity:00000000-0000-4000-8000-0000000000aa", stairs));
+        Actor self = TestArea.actor(
+                ORBITER, withRadius(0.3), Map.of("entity:00000000-0000-4000-8000-0000000000aa", stairs));
         Applied applied = CATALOGUE.start(step(6.0, 4.0), self).apply(self);
         assertThat(result(applied).reached()).isTrue();
     }
@@ -220,7 +223,8 @@ class StepTest {
     @Test
     void anEntityWithoutSpeedCannotStep() {
         Entity still = TestArea.state("""
-                {"resourceKind":"entity","entityKind":"mob","prototype":"stone","name":"stone","position":{"x":8.0,"y":4.0},"actions":["step"]}""");
+                {"resourceKind":"entity","entityKind":"mob","prototype":"stone","name":"stone",\
+                "position":{"x":8.0,"y":4.0},"actions":["step"]}""");
         assertThatThrownBy(() -> run(still, 8.0, 6.0))
                 .isInstanceOf(InvalidAction.class)
                 .hasMessage("step: speed: the entity has none, so it can't step");

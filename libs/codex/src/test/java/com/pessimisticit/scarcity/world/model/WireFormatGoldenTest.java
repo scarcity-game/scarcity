@@ -52,7 +52,8 @@ class WireFormatGoldenTest {
     })
     void strictRejectionsStayRejections(String json, String path) {
         assertThatThrownBy(() -> WorldJson.MODEL.fromJson(json, Draw.class))
-                .isInstanceOfSatisfying(WorldJsonException.class, exception -> assertThat(exception.path()).isEqualTo(path));
+                .isInstanceOfSatisfying(WorldJsonException.class,
+                        exception -> assertThat(exception.path()).isEqualTo(path));
     }
 
     @Test

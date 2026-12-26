@@ -43,7 +43,8 @@ final class Golden {
             return;
         }
         try {
-            assertThat(text).as("golden/" + file).isEqualTo(Files.readString(DIR.resolve(file), StandardCharsets.UTF_8));
+            assertThat(text).as("golden/" + file)
+                    .isEqualTo(Files.readString(DIR.resolve(file), StandardCharsets.UTF_8));
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }

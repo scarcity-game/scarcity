@@ -41,7 +41,10 @@ public class WebSocketConfig implements WebSocketConfigurer {
         return container;
     }
 
-    /** Wires the LISTEN source (area batches, turn notices) to the registry and the turn feed, and runs the periodic checksum and ping. */
+    /**
+     * Wires the LISTEN source (area batches, turn notices) to the registry and the turn feed, and runs the periodic
+     * checksum and ping.
+     */
     @Component
     static class Wiring {
         private final AreaRegistry areaRegistry;

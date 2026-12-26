@@ -120,7 +120,8 @@ class TokenServiceTest {
         JWTClaimsSet noUsername = new JWTClaimsSet.Builder()
                 .issuer("scarcity-auth").subject(USER.toString())
                 .issueTime(Date.from(NOW)).expirationTime(Date.from(NOW.plusSeconds(60))).build();
-        assertThat(tokenService.verify(sign((RSAPrivateKey) keys.getPrivate(), tokenService.keyId(), noUsername))).isEmpty();
+        assertThat(tokenService.verify(sign((RSAPrivateKey) keys.getPrivate(), tokenService.keyId(), noUsername)))
+                .isEmpty();
 
         JWTClaimsSet noExp = new JWTClaimsSet.Builder()
                 .issuer("scarcity-auth").subject(USER.toString()).claim("username", "Alice")
@@ -130,7 +131,8 @@ class TokenServiceTest {
         JWTClaimsSet badSub = new JWTClaimsSet.Builder()
                 .issuer("scarcity-auth").subject("not-a-uuid").claim("username", "Alice")
                 .issueTime(Date.from(NOW)).expirationTime(Date.from(NOW.plusSeconds(60))).build();
-        assertThat(tokenService.verify(sign((RSAPrivateKey) keys.getPrivate(), tokenService.keyId(), badSub))).isEmpty();
+        assertThat(tokenService.verify(sign((RSAPrivateKey) keys.getPrivate(), tokenService.keyId(), badSub)))
+                .isEmpty();
     }
 
     @Test
