@@ -167,13 +167,26 @@ class SpawnTableTest {
     void everyItemCanBeFoundButByProducts() {
         Set<String> listed = new HashSet<>(BY_PRODUCTS);
         DUNGEON.findChances(0).keySet().forEach(find -> listed.add(find.prototype()));
-        // Potions are found once every world pod in a rolling deploy can read one (#1628).
-        ItemPrototypes.standard().all().values().stream()
-                .filter(Potion.class::isInstance)
-                .forEach(potion -> listed.add(potion.prototype()));
         assertThat(listed).as("a new item class goes in MainDungeonFinds, or here if it is a by-product")
                 .isEqualTo(ItemPrototypes.standard().all().keySet());
         assertThat(DUNGEON.findChances(0).keySet()).noneMatch(find -> BY_PRODUCTS.contains(find.prototype()));
+    }
+
+    @Test
+    void healingIsTheCommonestPotionOnEveryFloorAndPermanentOnesAreRare() {
+        List<String> potions = ItemPrototypes.standard().all().values().stream()
+                .filter(Potion.class::isInstance).map(Item::prototype).toList();
+        for (int depth = 0; depth < 25; depth++) {
+            double healing = findChance("potion-of-healing", depth);
+            for (String potion : potions) {
+                if (!"potion-of-healing".equals(potion)) {
+                    assertThat(findChance(potion, depth)).as(potion + " at " + depth).isLessThan(healing);
+                }
+            }
+            for (String lasting : List.of("potion-of-life", "potion-of-strength", "potion-of-experience")) {
+                assertThat(findChance(lasting, depth)).as(lasting + " at " + depth).isLessThan(0.005);
+            }
+        }
     }
 
     @Test

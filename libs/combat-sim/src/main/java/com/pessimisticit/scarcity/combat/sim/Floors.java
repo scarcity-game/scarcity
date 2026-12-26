@@ -57,7 +57,8 @@ record Floors(SpawnTable spawnTable, Roster roster, int floors, int fights, long
             text.append(row(depth, level, mobs, chances, wins(depth, level, root.split())));
             level = new Progression(level).advance(mobs * mean(chances, Floors::worth));
         }
-        return text.toString();
+        return text.append(new FirstFloor(spawnTable, roster, (int) Math.round(mobs), fights, seed).markdown())
+                .toString();
     }
 
     private String row(int depth, double level, double mobs, Map<String, Double> chances, double wins) {
