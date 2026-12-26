@@ -28,7 +28,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 @AutoConfiguration(
         afterName = {"org.springframework.boot.jdbc.autoconfigure.JdbcTemplateAutoConfiguration",
                 "org.springframework.boot.micrometer.tracing.autoconfigure.MicrometerTracingAutoConfiguration",
-                "org.springframework.boot.micrometer.tracing.opentelemetry.autoconfigure.OpenTelemetryTracingAutoConfiguration"})
+                "org.springframework.boot.micrometer.tracing.opentelemetry.autoconfigure."
+                        + "OpenTelemetryTracingAutoConfiguration"})
 @ConditionalOnClass(JdbcTemplate.class)
 @ConditionalOnSingleCandidate(JdbcTemplate.class)
 @EnableConfigurationProperties(ResourceChangesProperties.class)

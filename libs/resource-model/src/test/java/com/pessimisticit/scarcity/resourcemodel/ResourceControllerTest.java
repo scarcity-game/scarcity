@@ -123,7 +123,8 @@ class ResourceControllerTest extends AbstractDbTest {
         mvc.perform(get("/resources").param("type", "entity").param("size", "0")).andExpect(status().isBadRequest());
         mvc.perform(get("/resources").param("type", "entity").param("page", "-1")).andExpect(status().isBadRequest());
         mvc.perform(get("/resources").param("type", "entity").param("page", "x")).andExpect(status().isBadRequest());
-        mvc.perform(get("/resources").param("type", "entity").param("bad key!", "x")).andExpect(status().isBadRequest());
+        mvc.perform(get("/resources").param("type", "entity").param("bad key!", "x"))
+                .andExpect(status().isBadRequest());
     }
 
     @Test
@@ -207,7 +208,8 @@ class ResourceControllerTest extends AbstractDbTest {
                 .andExpect(jsonPath("$.total").value(2))
                 .andExpect(jsonPath("$.items[0].id").value(e1))
                 .andExpect(jsonPath("$.items[1].id").value(e2));
-        mvc.perform(get("/resources/" + area + "/children").param("type", "entity").param("size", "1").param("page", "1"))
+        mvc.perform(get("/resources/" + area + "/children")
+                        .param("type", "entity").param("size", "1").param("page", "1"))
                 .andExpect(jsonPath("$.items.length()").value(1))
                 .andExpect(jsonPath("$.items[0].id").value(e2))
                 .andExpect(jsonPath("$.total").value(2));

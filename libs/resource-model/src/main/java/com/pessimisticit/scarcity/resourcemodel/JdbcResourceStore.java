@@ -64,8 +64,8 @@ public class JdbcResourceStore implements ResourceStore {
         if (rs.getArray("children") != null) {
             return MAPPER.mapRow(rs, rowIndex);
         }
-        Resource resource = StoredState.read(rs.getString("id"), ResourceKind.of(rs.getString("type")), rs.getLong("version"),
-                List.of(), rs.getString("state"));
+        Resource resource = StoredState.read(rs.getString("id"), ResourceKind.of(rs.getString("type")),
+                rs.getLong("version"), List.of(), rs.getString("state"));
         return resource.withChildCounts(counts(rs.getString("child_counts")));
     };
 
@@ -122,8 +122,8 @@ public class JdbcResourceStore implements ResourceStore {
 
     @Override
     public Optional<String> parentOf(String id) {
-        return jdbc.query("SELECT parent_id FROM resources WHERE id = ?", (rs, rowIndex) -> rs.getString(1), id).stream()
-                .filter(Objects::nonNull).findFirst();
+        return jdbc.query("SELECT parent_id FROM resources WHERE id = ?", (rs, rowIndex) -> rs.getString(1), id)
+                .stream().filter(Objects::nonNull).findFirst();
     }
 
     @Override
@@ -168,7 +168,8 @@ public class JdbcResourceStore implements ResourceStore {
         SortedMap<String, List<Resource>> out = new TreeMap<>();
         jdbc.query(select.replace("SELECT r.id,", "SELECT r.parent_id, r.id,")
                 + " WHERE r.area_id = ? AND r.type = ? ORDER BY r.created_at, r.id", rs -> {
-                    out.computeIfAbsent(rs.getString("parent_id"), parentIdKey -> new ArrayList<>()).add(MAPPER.mapRow(rs, 0));
+                    out.computeIfAbsent(rs.getString("parent_id"), parentIdKey -> new ArrayList<>())
+                            .add(MAPPER.mapRow(rs, 0));
                 }, areaId, type.prefix());
         return out;
     }
@@ -178,8 +179,8 @@ public class JdbcResourceStore implements ResourceStore {
         List<Object> pageArgs = new ArrayList<>(args);
         pageArgs.add(size);
         pageArgs.add((long) page * size);
-        List<Resource> items = jdbc.query(listed + where + " ORDER BY r.created_at, r.id LIMIT ? OFFSET ?", LISTED_MAPPER,
-                pageArgs.toArray());
+        List<Resource> items = jdbc.query(listed + where + " ORDER BY r.created_at, r.id LIMIT ? OFFSET ?",
+                LISTED_MAPPER, pageArgs.toArray());
         return new Page<>(items, page, size, total == null ? 0 : total);
     }
 
@@ -195,7 +196,8 @@ public class JdbcResourceStore implements ResourceStore {
     @Override
     public WriteResult create(Resource resource, String parentId) {
         if (!resource.resourceKind().owns(resource.id())) {
-            throw new IllegalArgumentException("id " + resource.id() + " does not match type " + resource.resourceKind());
+            throw new IllegalArgumentException(
+                    "id " + resource.id() + " does not match type " + resource.resourceKind());
         }
         String parentArea = null;
         Long parentVersion = null;
@@ -217,7 +219,8 @@ public class JdbcResourceStore implements ResourceStore {
                 VALUES (?, ?, ?, ?, ?, ?::jsonb)
                 """, resource.id(), resource.resourceKind().prefix(), parentId, areaId, firstVersion(resource),
                 new StoredState(resource).json());
-        return new WriteResult(resource.id(), resource.resourceKind(), firstVersion(resource), areaId, parentId, parentVersion);
+        return new WriteResult(
+                resource.id(), resource.resourceKind(), firstVersion(resource), areaId, parentId, parentVersion);
     }
 
     @Override
@@ -374,6 +377,7 @@ public class JdbcResourceStore implements ResourceStore {
     }
 
     private static WriteResult withParentVersion(WriteResult writeResult, long parentVersion) {
-        return new WriteResult(writeResult.id(), writeResult.resourceKind(), writeResult.version(), writeResult.areaId(), writeResult.parentId(), parentVersion);
+        return new WriteResult(writeResult.id(), writeResult.resourceKind(), writeResult.version(),
+                writeResult.areaId(), writeResult.parentId(), parentVersion);
     }
 }

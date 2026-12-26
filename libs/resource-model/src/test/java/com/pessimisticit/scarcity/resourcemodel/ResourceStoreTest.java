@@ -196,10 +196,13 @@ class ResourceStoreTest extends AbstractDbTest {
         String ent = create(resource(ResourceKind.ENTITY, 1), a2);
         assertThat(store.find(new ResourceQuery(ResourceKind.AREA, game, ent, Map.of(), List.of()), 0, 50).items())
                 .extracting(Resource::id).containsExactly(a2);
-        assertThat(store.find(new ResourceQuery(ResourceKind.GAME, null, ent, Map.of(), List.of()), 0, 50).total()).isZero();
-        assertThat(store.find(new ResourceQuery(ResourceKind.AREA, null, ResourceKind.ENTITY.newId(), Map.of(), List.of()),
+        assertThat(store.find(new ResourceQuery(ResourceKind.GAME, null, ent, Map.of(), List.of()), 0, 50).total())
+                .isZero();
+        assertThat(store.find(
+                new ResourceQuery(ResourceKind.AREA, null, ResourceKind.ENTITY.newId(), Map.of(), List.of()),
                 0, 50).total()).isZero();
-        assertThatThrownBy(() -> store.find(new ResourceQuery(ResourceKind.AREA, null, "nope", Map.of(), List.of()), 0, 50))
+        assertThatThrownBy(() ->
+                store.find(new ResourceQuery(ResourceKind.AREA, null, "nope", Map.of(), List.of()), 0, 50))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 }

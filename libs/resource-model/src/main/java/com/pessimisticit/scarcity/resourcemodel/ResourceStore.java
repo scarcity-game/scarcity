@@ -71,7 +71,8 @@ public interface ResourceStore {
     /**
      * Inserts and bumps the parent's version once: for many children of one parent use {@link #applyChildren}, which
      * bumps it once for all of them. The version is 1, or, if {@code resource} is stored (has an id and
-     * a version), that version: an entity that moved from another area keeps its sequence. {@code children()} is ignored.
+     * a version), that version: an entity that moved from another area keeps its sequence. {@code children()} is
+     * ignored.
      */
     WriteResult create(Resource resource, String parentId);
 
@@ -84,8 +85,8 @@ public interface ResourceStore {
     /**
      * One tick's child changes with <b>one</b> version bump of the parent: deletes the {@code deletes}
      * (each must be a childless direct child of {@code parentId}), then inserts the {@code creates}
-     * (in the order given; {@code children()} is ignored; the version is 1, or a stored resource's own), and, if {@code newParent} is not
-     * null, replaces the parent's state. The parent is row-locked first and ends at version+1.
+     * (in the order given; {@code children()} is ignored; the version is 1, or a stored resource's own), and, if
+     * {@code newParent} is not null, replaces the parent's state. The parent is row-locked first and ends at version+1.
      * <p>
      * Throws {@link ResourceNotFoundException} if the parent is missing; {@link IllegalArgumentException}
      * if a delete id is not a child of the parent, an id appears twice, an id is both created and

@@ -38,9 +38,11 @@ class EdgeCaseTest extends AbstractDbTest {
                 List<ChangeBatch.Change> cs = List.of(change("entity:a", 1, patch), change("entity:b", 2, patch));
                 tx.executeWithoutResult(_ -> publisher.publish(batch(area, cs, null)));
             }
-            List<String> payloads = raw.collect(batch -> areas.stream().allMatch(area -> batch.stream().anyMatch(payload -> payload.contains(area))));
+            List<String> payloads = raw.collect(batch -> areas.stream()
+                    .allMatch(area -> batch.stream().anyMatch(payload -> payload.contains(area))));
             assertThat(payloads.size()).isGreaterThanOrEqualTo(areas.size());
-            assertThat(payloads).allSatisfy(payload -> assertThat(payload.getBytes(StandardCharsets.UTF_8).length).isLessThan(8000));
+            assertThat(payloads).allSatisfy(payload ->
+                    assertThat(payload.getBytes(StandardCharsets.UTF_8).length).isLessThan(8000));
             // every change survives, with its patch or (when it can't fit) at least its version
             for (String area : areas) {
                 int seen = payloads.stream().filter(payload -> payload.contains(area)).mapToInt(payload -> {
@@ -57,7 +59,8 @@ class EdgeCaseTest extends AbstractDbTest {
 
     @Test
     void emptyBatchPublishesNothingAndDoesNotThrow() {
-        assertThatCode(() -> tx.executeWithoutResult(_ -> publisher.publish(batch("area:" + unique(), List.of(), null))))
+        assertThatCode(() ->
+                tx.executeWithoutResult(_ -> publisher.publish(batch("area:" + unique(), List.of(), null))))
                 .doesNotThrowAnyException();
     }
 
