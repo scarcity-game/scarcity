@@ -13,10 +13,7 @@ const limits = {
   'max-statements': ['error', 15],
   'max-nested-callbacks': ['error', 3],
   'func-style': ['error', 'declaration'],
-  'max-lines-per-function': [
-    'error',
-    { max: 30, skipBlankLines: true, skipComments: true },
-  ],
+  'max-lines-per-function': ['error', { max: 30, skipBlankLines: true, skipComments: true }],
   'id-length': ['error', { min: 2, exceptions: ['x', 'y', 'i', '_'], properties: 'never' }],
 };
 
@@ -52,10 +49,7 @@ export default tseslint.config(
     files: ['**/*.{ts,tsx}'],
     rules: {
       ...limits,
-      'id-denylist': [
-        'error',
-        'data', 'res', 'obj', 'tmp', 'val', 'cb', 'fn', 'msg', 'ev',
-      ],
+      'id-denylist': ['error', 'data', 'res', 'obj', 'tmp', 'val', 'cb', 'fn', 'msg', 'ev'],
     },
   },
   {
@@ -84,10 +78,7 @@ export default tseslint.config(
     files: ['**/*.{ts,tsx}'],
     rules: {
       ...limits,
-      'id-denylist': [
-        'error',
-        'data', 'res', 'obj', 'tmp', 'val', 'cb', 'fn', 'msg', 'ev',
-      ],
+      'id-denylist': ['error', 'data', 'res', 'obj', 'tmp', 'val', 'cb', 'fn', 'msg', 'ev'],
     },
   },
   {
@@ -95,7 +86,18 @@ export default tseslint.config(
     // other module importing a view would make shared code live in a screen.
     ignores: ['src/views/**', 'src/routes.tsx'],
     rules: {
-      'max-lines-per-function': ['error', { max: 400, skipBlankLines: true, skipComments: true }],
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['**/views/*View', '**/views/*View.tsx'],
+              message:
+                'Shared code does not belong in a view; move it to a shared module (for example resources/) and import it from the view.',
+            },
+          ],
+        },
+      ],
     },
   },
   { files: ['**/*.{ts,tsx}'], rules: limits },

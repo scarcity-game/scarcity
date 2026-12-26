@@ -29,8 +29,8 @@ class LogEntryTest {
     void anIntentCarriesWhoWhatAndTheReportedPickVerbatim() {
         Intent intent = new Intent(ORBITER, Room.waitFor(2.0), Room.ORBITAL, null,
                 Room.object("{\"draw\":{\"u\":0.42},\"note\":\"not checked\"}"));
-        AdvanceResult advanceResult = Engine.advance(example().snapshot(), intent, new ScriptedRandom(), 20,
-                Combat.standard());
+        AdvanceResult advanceResult = new Engine(Combat.standard()).advance(example().snapshot(), intent, new ScriptedRandom(),
+                20);
 
         assertThat(advanceResult.log().getFirst().bodyJson()).isEqualTo(Room.object("""
                 {"category":"game","type":"intent","level":4,
@@ -42,8 +42,8 @@ class LogEntryTest {
 
     @Test
     void everyEntryOfAThrowHasItsRulesTag() {
-        AdvanceResult advanceResult = Engine.advance(Room.armed(example()).snapshot(), Room.intent(Room.throwPebble()),
-                new ScriptedRandom().normal(0.0, 0.4).uniform(0.1), 20, Combat.standard());
+        AdvanceResult advanceResult = new Engine(Combat.standard()).advance(Room.armed(example()).snapshot(),
+                Room.intent(Room.throwPebble()), new ScriptedRandom().normal(0.0, 0.4).uniform(0.1), 20);
 
         assertThat(advanceResult.log()).extracting(logEntry -> logEntry.kind().wire() + " " + logEntry.logTag().type().wire() + " " + logEntry.logTag().level())
                 .containsExactly(
@@ -70,8 +70,8 @@ class LogEntryTest {
 
     @Test
     void effectAndActionBodiesHaveTheirDrawsResultsAndChanges() {
-        AdvanceResult advanceResult = Engine.advance(Room.armed(example()).snapshot(), Room.intent(Room.throwPebble()),
-                new ScriptedRandom().normal(0.0, 0.4).uniform(0.1), 20, Combat.standard());
+        AdvanceResult advanceResult = new Engine(Combat.standard()).advance(Room.armed(example()).snapshot(),
+                Room.intent(Room.throwPebble()), new ScriptedRandom().normal(0.0, 0.4).uniform(0.1), 20);
 
         LogEntry damage = advanceResult.log().get(4);
         assertThat(Room.object(damage.bodyJson().toString())).isEqualTo(Room.object("""

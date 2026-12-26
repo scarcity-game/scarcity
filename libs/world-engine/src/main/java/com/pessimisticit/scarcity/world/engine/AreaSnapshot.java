@@ -9,6 +9,7 @@ import com.pessimisticit.scarcity.world.model.Factions;
 import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.Placeholder;
 import com.pessimisticit.scarcity.world.model.Player;
+import com.pessimisticit.scarcity.world.model.WallCells;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
 import java.util.Collections;
 import java.util.HashSet;
@@ -39,8 +40,8 @@ public record AreaSnapshot(Area area, List<Entity> entities, SortedMap<String, L
     public AreaSnapshot {
         Objects.requireNonNull(area, "area");
         cells = Collections.unmodifiableSortedMap(new TreeMap<>(cells));
-        SortedMap<String, Cell> byId = cells;
-        entities = entities.stream().map(entity -> AreaView.resolve(entity, byId)).toList();
+        WallCells wallCells = new WallCells(cells);
+        entities = entities.stream().map(wallCells::resolve).toList();
         SortedMap<String, List<Item>> held = new TreeMap<>();
         items.forEach((holder, itemList) -> held.put(holder, List.copyOf(itemList)));
         items = Collections.unmodifiableSortedMap(held);

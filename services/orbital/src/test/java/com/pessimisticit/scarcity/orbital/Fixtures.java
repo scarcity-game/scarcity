@@ -3,6 +3,7 @@ package com.pessimisticit.scarcity.orbital;
 import com.pessimisticit.scarcity.controller.Choice;
 import com.pessimisticit.scarcity.controller.Chooser;
 import com.pessimisticit.scarcity.controller.ControllerProperties;
+import com.pessimisticit.scarcity.controller.OutcomeCounters;
 import com.pessimisticit.scarcity.controller.Player;
 import com.pessimisticit.scarcity.controller.ServiceToken;
 import com.pessimisticit.scarcity.controller.StubWorld;
@@ -63,6 +64,6 @@ final class Fixtures {
 
     static Player player(String url, Map<String, Double> weights, Clock clock, MeterRegistry meters) {
         return new Player(world(url, token(url, KEY, clock)), chooser(weights, 42),
-                props(url, "ws://unused", KEY), clock, meters);
+                props(url, "ws://unused", KEY), new OutcomeCounters("orbital", meters, clock));
     }
 }

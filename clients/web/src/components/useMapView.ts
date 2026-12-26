@@ -27,39 +27,40 @@ interface Drag {
 
 /** Pans by what the pointer moved since the last step; takes the pointer once a drag begins. */
 function dragStep(
-  d: Drag | null,
-  e: PointerEvent<SVGSVGElement>,
+  drag: Drag | null,
+  event: PointerEvent<SVGSVGElement>,
   panByPixels: (dx: number, dy: number) => void,
 ) {
-  if (!d || d.pointerId !== e.pointerId) return;
-  if (!d.moved && Math.hypot(e.clientX - d.x, e.clientY - d.y) < DRAG_THRESHOLD_PX) return;
-  if (!d.moved) e.currentTarget.setPointerCapture?.(e.pointerId);
-  d.moved = true;
-  panByPixels(e.clientX - d.x, e.clientY - d.y);
-  d.x = e.clientX;
-  d.y = e.clientY;
+  if (!drag || drag.pointerId !== event.pointerId) return;
+  if (!drag.moved && Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < DRAG_THRESHOLD_PX)
+    return;
+  if (!drag.moved) event.currentTarget.setPointerCapture?.(event.pointerId);
+  drag.moved = true;
+  panByPixels(event.clientX - drag.x, event.clientY - drag.y);
+  drag.x = event.clientX;
+  drag.y = event.clientY;
 }
 
 /** Drag-to-pan. A drag that moved swallows the click that ends it, so it never selects or clears. */
 function useDragPan(panByPixels: (dx: number, dy: number) => void) {
   const drag = useRef<Drag | null>(null);
   const swallowClick = useRef(false);
-  function onPointerDown(e: PointerEvent<SVGSVGElement>) {
-    if (e.button !== 0) return;
+  function onPointerDown(event: PointerEvent<SVGSVGElement>) {
+    if (event.button !== 0) return;
     swallowClick.current = false;
-    drag.current = { pointerId: e.pointerId, x: e.clientX, y: e.clientY, moved: false };
+    drag.current = { pointerId: event.pointerId, x: event.clientX, y: event.clientY, moved: false };
   }
-  function onPointerMove(e: PointerEvent<SVGSVGElement>) {
-    dragStep(drag.current, e, panByPixels);
+  function onPointerMove(event: PointerEvent<SVGSVGElement>) {
+    dragStep(drag.current, event, panByPixels);
   }
   function onPointerEnd() {
     if (drag.current?.moved) swallowClick.current = true;
     drag.current = null;
   }
-  function onClickCapture(e: { stopPropagation: () => void }) {
+  function onClickCapture(event: { stopPropagation: () => void }) {
     if (!swallowClick.current) return;
     swallowClick.current = false;
-    e.stopPropagation();
+    event.stopPropagation();
   }
   return {
     onPointerDown,
@@ -109,8 +110,8 @@ export interface MapFollow {
 
 /** The size following starts at: the radius framed on the view's shorter side, else magnified. */
 function followSize(base: Box, follow: MapFollow): Box {
-  const r = follow.radius;
-  if (r !== undefined && r > 0) return { x: 0, y: 0, w: 2 * r, h: 2 * r };
+  const radius = follow.radius;
+  if (radius !== undefined && radius > 0) return { x: 0, y: 0, w: 2 * radius, h: 2 * radius };
   return zoomBox(base, base, FOLLOW_ZOOM, centreOf(base));
 }
 
@@ -139,9 +140,10 @@ function useViewState(base: Box, follow: MapFollow | null) {
     // A manual pan ends following; zooming keeps it.
     panByUnits: (dx, dy) => {
       follow?.stop();
-      edit((b) => panBox(b, base, dx, dy));
+      edit((box) => panBox(box, base, dx, dy));
     },
-    zoomAround: (factor, focus) => edit((b) => zoomBox(b, base, factor, focus ?? centreOf(b))),
+    zoomAround: (factor, focus) =>
+      edit((box) => zoomBox(box, base, factor, focus ?? centreOf(box))),
     fit: () => {
       follow?.stop();
       setCustom(null);
@@ -165,12 +167,12 @@ export function useMapView(base: Box, follow: MapFollow | null = null, arrowKeys
     const ppu = pixelsPerUnit(rectOf(), box);
     actions.panByUnits(-dx / ppu, -dy / ppu);
   });
-  function onWheel(e: WheelEvent<SVGSVGElement>) {
-    const focus = unitAt(rectOf(), box, { x: e.clientX, y: e.clientY });
-    actions.zoomAround(Math.exp(-e.deltaY * 0.002), focus);
+  function onWheel(event: WheelEvent<SVGSVGElement>) {
+    const focus = unitAt(rectOf(), box, { x: event.clientX, y: event.clientY });
+    actions.zoomAround(Math.exp(-event.deltaY * 0.002), focus);
   }
-  function onKeyDown(e: KeyboardEvent<SVGSVGElement>) {
-    if (viewKey(e.key, box, actions, arrowKeys)) e.preventDefault();
+  function onKeyDown(event: KeyboardEvent<SVGSVGElement>) {
+    if (viewKey(event.key, box, actions, arrowKeys)) event.preventDefault();
   }
   return {
     viewBox: boxString(box),

@@ -40,7 +40,7 @@ describe('the Client tab', () => {
     showClientTab();
     act(() => reportClientMessage('ws-error', 9, 'The subscriptions socket closed'));
     act(() => reportClientMessage('connection', 5, 'live again'));
-    expect(rows().map((r) => r.getAttribute('data-type'))).toEqual(['ws-error', 'connection']);
+    expect(rows().map((row) => row.getAttribute('data-type'))).toEqual(['ws-error', 'connection']);
     const { fg, bg } = messageColours('client', 'ws-error');
     expect(rows()[0]).toHaveStyle({ color: fg, backgroundColor: bg });
     expect(rows()[0]).not.toHaveAttribute('tabindex');
@@ -65,7 +65,7 @@ describe('the Client tab', () => {
     act(() => reportClientMessage('rest-error', 8, 'before', new Date('2026-11-28T10:00:01Z')));
     act(() => reportClientMessage('rest-error', 8, 'after', new Date('2026-11-28T10:00:09Z')));
     const order = rows().map(
-      (r) => r.getAttribute('data-seq') ?? r.textContent?.match(/before|after/)?.[0],
+      (row) => row.getAttribute('data-seq') ?? row.textContent?.match(/before|after/)?.[0],
     );
     expect(order).toEqual(['before', '1', 'after']);
   });

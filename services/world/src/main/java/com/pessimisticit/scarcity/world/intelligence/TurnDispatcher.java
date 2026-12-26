@@ -2,15 +2,10 @@ package com.pessimisticit.scarcity.world.intelligence;
 
 import com.pessimisticit.scarcity.world.db.TurnOutbox;
 import com.pessimisticit.scarcity.world.model.WorldJson;
-import io.micrometer.core.instrument.Counter;
-import io.micrometer.core.instrument.Gauge;
-import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.tracing.Span;
 import io.micrometer.tracing.Tracer;
-import java.time.Clock;
 import java.time.Duration;
 import java.util.List;
-import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.RejectedExecutionException;
@@ -19,7 +14,6 @@ import java.util.concurrent.Semaphore;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.concurrent.atomic.AtomicReference;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.SmartLifecycle;
@@ -41,36 +35,22 @@ class TurnDispatcher implements SmartLifecycle {
     private final TurnDispatch turnDispatch;
     private final IntelligenceProperties intelligenceProperties;
     private final Tracer tracer;
-    private final MeterRegistry meters;
-    private final Clock clock;
+    private final TurnMetrics turnMetrics;
     private final Semaphore free;
     private final AtomicBoolean polling;
-    private final AtomicReference<Map<String, TurnOutbox.Waiting>> waiting;
     private ScheduledExecutorService scheduler;
     private ExecutorService workers;
     private volatile boolean running;
 
     TurnDispatcher(TurnOutbox turnOutbox, TurnDispatch turnDispatch, IntelligenceProperties intelligenceProperties,
-            Tracer tracer, MeterRegistry meters, Clock clock) {
+            Tracer tracer, TurnMetrics turnMetrics) {
         this.turnOutbox = turnOutbox;
         this.turnDispatch = turnDispatch;
         this.intelligenceProperties = intelligenceProperties;
         this.tracer = tracer;
-        this.meters = meters;
-        this.clock = clock;
+        this.turnMetrics = turnMetrics;
         this.free = new Semaphore(intelligenceProperties.workers());
         this.polling = new AtomicBoolean();
-        this.waiting = new AtomicReference<>(Map.of());
-        for (String principal : intelligenceProperties.services().keySet()) {
-            Gauge.builder("world.turns.waiting", waiting, waitingRef -> turns(waitingRef.get(), principal))
-                    .description("turns owed to an intelligence service").tag("principal", principal)
-                    .register(meters);
-            Gauge.builder("world.turns.oldest", waiting, waitingRef -> oldestSeconds(waitingRef.get(), principal))
-                    .description("seconds the oldest turn owed to an intelligence service has waited")
-                    .baseUnit("seconds").tag("principal", principal).register(meters);
-            // Registered at 0, so that the first stuck turn is an increase.
-            stuck(principal);
-        }
     }
 
     /** An advance wrote a turn: look for due ones now, not at the next poll. */
@@ -130,7 +110,7 @@ class TurnDispatcher implements SmartLifecycle {
                 workers.execute(() -> dispatch(d));
                 handed++;
             }
-            waiting.set(turnOutbox.waiting());
+            turnMetrics.waiting(turnOutbox.waiting());
         } catch (RuntimeException e) {
             LOG.warn("turn poll failed: {}", e.toString());
         } finally {
@@ -146,7 +126,7 @@ class TurnDispatcher implements SmartLifecycle {
         try (Tracer.SpanInScope ignored = tracer.withSpan(span)) {
             TurnDispatch.Result result = turnDispatch.run(due);
             span.tag("scarcity.outcome", result.outcome().tag());
-            count(due, result.outcome().tag());
+            turnMetrics.dispatched(due, result.outcome().tag());
             if (result.refusal() == null) {
                 turnOutbox.finish(due);
             } else {
@@ -154,7 +134,7 @@ class TurnDispatcher implements SmartLifecycle {
             }
         } catch (RuntimeException e) {
             span.error(e);
-            count(due, "failed");
+            turnMetrics.dispatched(due, "failed");
             failed(due, e.getMessage());
         } finally {
             span.end();
@@ -183,7 +163,7 @@ class TurnDispatcher implements SmartLifecycle {
             span.tag("scarcity.refusals", times);
             if (times == intelligenceProperties.stuckAfter()) {
                 span.error(refusal.rejection());
-                stuck(due.principal()).increment();
+                turnMetrics.stuck(due);
                 logStuck(due, action, reason, times);
             }
         } catch (RuntimeException e) {
@@ -225,26 +205,5 @@ class TurnDispatcher implements SmartLifecycle {
         long doubled = attempts >= Long.SIZE - 2 ? max : Math.min(max, base << Math.min(attempts, 30));
         double jitter = 0.5 + ThreadLocalRandom.current().nextDouble() * 0.5;
         return Duration.ofMillis(Math.max(1, Math.round(doubled * jitter)));
-    }
-
-    private void count(TurnOutbox.Due due, String outcome) {
-        Counter.builder("world.turns.dispatched").description("turns dispatched to intelligence services")
-                .tag("principal", due.principal()).tag("outcome", outcome).register(meters).increment();
-    }
-
-    private Counter stuck(String principal) {
-        return Counter.builder("world.turns.stuck")
-                .description("turns whose answers were refused again and again for one reason: a bug")
-                .tag("principal", principal).register(meters);
-    }
-
-    private static double turns(Map<String, TurnOutbox.Waiting> waitingMap, String principal) {
-        TurnOutbox.Waiting of = waitingMap.get(principal);
-        return of == null ? 0 : of.turns();
-    }
-
-    private double oldestSeconds(Map<String, TurnOutbox.Waiting> waitingMap, String principal) {
-        TurnOutbox.Waiting of = waitingMap.get(principal);
-        return of == null ? 0 : Duration.between(of.oldest(), clock.instant()).toMillis() / 1000.0;
     }
 }

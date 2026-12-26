@@ -131,7 +131,7 @@ class WayApiTest extends WorldTest {
 
     /** The way as it would be if the whole area were known. */
     private List<Position> trueWay(double x, double y) {
-        return tx.execute(_ -> Pathfinder.path(areaRepository.load(WorldIds.AREA).view(), HERO, new Position(x, y))).orElseThrow();
+        return tx.execute(_ -> new Pathfinder(areaRepository.load(WorldIds.AREA).view(), HERO).path(new Position(x, y))).orElseThrow();
     }
 
     private static List<Position> legs(JsonNode way) {

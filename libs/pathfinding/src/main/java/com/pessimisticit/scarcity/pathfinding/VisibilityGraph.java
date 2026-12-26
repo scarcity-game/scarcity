@@ -91,7 +91,7 @@ final class VisibilityGraph {
         nodes.add(from);
         nodes.add(to);
         for (Entity obstacle : obstacles) {
-            for (Position corner : Corners.of(obstacle.shape(), probe.radius() + Pathfinder.MARGIN)) {
+            for (Position corner : new Corners(obstacle.shape()).around(probe.radius() + Pathfinder.MARGIN)) {
                 if (clearOfOthers(corner, obstacle, obstacles)) {
                     nodes.add(corner);
                 }

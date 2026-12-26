@@ -10,6 +10,7 @@ import {
   type Quantity,
 } from '../format/units.ts';
 import { actionObject, doing } from '../format/actionWords.ts';
+import { field } from '../resources/fields.ts';
 import { boundsOfEntity, cellOf, polygonOf, sizeOf } from '../components/shapes.ts';
 import { cellFacts, cellKeyFacts, type CellLookup } from './cellFacts.ts';
 import { isRemembered, type Resource } from '../resources/cache.ts';
@@ -68,9 +69,8 @@ export function collisionOf(overlap: unknown): string {
 
 /** A position, scaled like a length. */
 export function positionOf(position: unknown): Shown {
-  const point = position as { x?: unknown; y?: unknown } | undefined;
-  const x = numberOf(point?.x);
-  const y = numberOf(point?.y);
+  const x = numberOf(field(position, 'x'));
+  const y = numberOf(field(position, 'y'));
   return x === null || y === null ? NOTHING : { value: formatPoint(x, y), title: exactPoint(x, y) };
 }
 

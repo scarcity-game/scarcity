@@ -1,6 +1,7 @@
 package com.pessimisticit.scarcity.world.model.mesh;
 
 import com.pessimisticit.scarcity.world.model.Cell;
+import com.pessimisticit.scarcity.world.model.ConvexOutline;
 import com.pessimisticit.scarcity.world.model.Position;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -25,9 +26,10 @@ final class MeshIndex {
 
     /** An undirected edge, the key of its {@code width}: its ends in a fixed order. */
     record Link(Position a, Position b) {
-        static Link of(Position p, Position q) {
-            int order = Double.compare(p.x(), q.x()) != 0 ? Double.compare(p.x(), q.x()) : Double.compare(p.y(), q.y());
-            return order <= 0 ? new Link(p, q) : new Link(q, p);
+        static Link of(Position first, Position second) {
+            int order = Double.compare(first.x(), second.x()) != 0
+                    ? Double.compare(first.x(), second.x()) : Double.compare(first.y(), second.y());
+            return order <= 0 ? new Link(first, second) : new Link(second, first);
         }
     }
 
@@ -63,7 +65,7 @@ final class MeshIndex {
                 throw new IllegalArgumentException("polygon: " + id + " and " + owner + " share the edge "
                         + edge.from() + " to " + edge.to() + " the same way round: they overlap");
             }
-            byVertex.computeIfAbsent(polygon.get(i), v -> new HashSet<>()).add(id);
+            byVertex.computeIfAbsent(polygon.get(i), vertex -> new HashSet<>()).add(id);
         }
         kinds.put(id, kind);
         polygons.put(id, List.copyOf(polygon));
@@ -116,7 +118,7 @@ final class MeshIndex {
 
     /** The cell's centroid, computed as {@code Cell} computes its position. */
     Position centroid(String id) {
-        return Plane.centroid(polygons.get(id));
+        return new ConvexOutline(polygons.get(id)).centroid();
     }
 
     Long version(String id) {
@@ -179,7 +181,7 @@ final class MeshIndex {
     /** Drops the widths of edges that are no longer between two floor cells. */
     void pruneWidths() {
         Set<Link> live = new HashSet<>();
-        openings().forEach(o -> live.add(Link.of(o.from(), o.to())));
+        openings().forEach(opening -> live.add(Link.of(opening.from(), opening.to())));
         widths.keySet().retainAll(live);
     }
 

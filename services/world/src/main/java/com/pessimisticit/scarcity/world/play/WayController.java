@@ -92,7 +92,7 @@ public class WayController {
             throw new Refused(HttpStatus.UNPROCESSABLE_ENTITY, "speed: the entity has none, so it can't step");
         }
         return new Answer(new Footing(shown, entity).at(picked)
-                .flatMap(stand -> Pathfinder.path(shown, entity, stand))
+                .flatMap(stand -> new Pathfinder(shown, entity).path(stand))
                 .map(legs -> Way.of(shown.peek(entity).position(), legs)).orElse(null));
     }
 

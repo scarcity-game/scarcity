@@ -59,7 +59,7 @@ public final class Noise implements Effect<Noise.Params> {
             double length2 = dx * dx + dy * dy;
             double along = length2 == 0.0 ? 0.0
                     : Math.clamp(((place.x() - from.x()) * dx + (place.y() - from.y()) * dy) / length2, 0.0, 1.0);
-            return RayCast.along(from, dx, dy, along);
+            return from.moved(dx, dy, along);
         }
 
         /** How loud it is at {@code place}: it falls with the square of the distance, from a metre away on. */

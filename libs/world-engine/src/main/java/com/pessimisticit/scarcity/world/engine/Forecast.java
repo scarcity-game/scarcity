@@ -1,6 +1,7 @@
 package com.pessimisticit.scarcity.world.engine;
 
 import com.pessimisticit.scarcity.world.model.ActionInProgress;
+import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Timing;
@@ -11,7 +12,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.TreeMap;
-import java.util.function.BiFunction;
 import tools.jackson.databind.node.ObjectNode;
 
 /**
@@ -51,12 +51,18 @@ final class Forecast {
     private record ContactBody(List<String> resources, List<Position> at, double distance) {
     }
 
-    private final AreaRun areaRun;
-    private final BiFunction<String, Entity, Optional<Motion>> motionOf;
+    /** How an entity's channel moves it; empty for one that doesn't. */
+    @FunctionalInterface
+    interface Movers {
+        Optional<Motion> motionOf(String id, Entity state);
+    }
 
-    Forecast(AreaRun areaRun, BiFunction<String, Entity, Optional<Motion>> motionOf) {
+    private final AreaRun areaRun;
+    private final Movers movers;
+
+    Forecast(AreaRun areaRun, Movers movers) {
         this.areaRun = areaRun;
-        this.motionOf = motionOf;
+        this.movers = movers;
     }
 
     /**
@@ -69,13 +75,13 @@ final class Forecast {
         for (Map.Entry<String, Entity> e : areaRun.entities().entrySet()) {
             ActionInProgress action = e.getValue().actionInProgress();
             if (action != null && action.timing() == Timing.CHANNEL) {
-                motionOf.apply(e.getKey(), e.getValue()).ifPresent(motion -> motions.put(e.getKey(), motion));
+                movers.motionOf(e.getKey(), e.getValue()).ifPresent(motion -> motions.put(e.getKey(), motion));
                 actions.put(e.getKey(), action);
             }
         }
         Event best = null;
         for (Map.Entry<String, Motion> m : motions.entrySet()) {
-            Contacts.Contact contact = Contacts.first(areaRun, motions, m.getKey(), m.getValue());
+            Contacts.Contact contact = new Contacts(areaRun, motions).first(m.getKey(), m.getValue());
             double end = actions.get(m.getKey()).end();
             double time = at + contact.time();
             if (time < end - Contacts.TOUCH) {
@@ -94,12 +100,12 @@ final class Forecast {
 
     /**
      * The {@code contact} entry's result: the resources, where each is, and the distance between
-     * them (the sum of the radii, or the mover's radius for a polygon; {@link Contacts#radius}).
+     * them (the sum of the radii, or the mover's radius for a polygon; {@link Area#radiusBetween}).
      */
     ObjectNode result(Event event) {
         Entity mover = areaRun.peek(event.entity());
         Entity other = areaRun.peek(event.other());
-        double reach = other.shape().contactDistance(Contacts.radius(areaRun.area(), mover, other));
+        double reach = other.shape().contactDistance(areaRun.area().radiusBetween(mover, other));
         List<String> resources = List.of(event.entity(), event.other());
         List<Position> at = List.of(mover.position(), other.position());
         return WorldJson.toObject(new ContactBody(resources, at, reach));

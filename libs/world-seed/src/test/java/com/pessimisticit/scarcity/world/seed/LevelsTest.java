@@ -4,14 +4,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 
 import com.pessimisticit.scarcity.world.gen.Chance;
-import com.pessimisticit.scarcity.world.gen.MaterialDraws;
 import com.pessimisticit.scarcity.world.model.Attributes;
 import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.Draws;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.GameSeed;
-import com.pessimisticit.scarcity.world.model.MaterialPatterns;
 import com.pessimisticit.scarcity.world.model.Material;
+import com.pessimisticit.scarcity.world.model.MaterialPatterns;
 import com.pessimisticit.scarcity.world.model.Materials;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Prototypes;
@@ -236,7 +235,7 @@ class LevelsTest {
             Levels.Level level = Levels.make(0, new SplittableRandom(seed), SMALL, Mice.TABLE);
             SplittableRandom rng = new SplittableRandom(seed);
             Draws.categorical(rng, Levels.STRATEGY_WEIGHTS);
-            Material material = MaterialDraws.wall(new Chance(rng));
+            Material material = new Chance(rng).wallMaterial();
             assertThat(level.material()).isEqualTo(material);
             seen.add(material.name());
             for (Entity wall : level.walls()) {
@@ -263,12 +262,12 @@ class LevelsTest {
     @Test
     void theDiveGamesPatternsComeFromItsSeedAndNotFromItsFirstLevel() {
         GameSeed seed = new GameSeed(5L, "abc123");
-        Map<String, String> patterns = DiveGame.game(seed).materialPatterns();
+        Map<String, String> patterns = new DiveGame("abc123").game(seed).materialPatterns();
         Levels.Level level = Levels.make(0, new SplittableRandom(5));
 
         assertThat(patterns).containsOnlyKeys(Materials.all().stream().filter(Material::drawable).map(Material::name).toList())
                 .isEqualTo(MaterialPatterns.draw(5L).patterns());
-        assertThat(DiveGame.game(seed).seed()).isEqualTo(seed);
+        assertThat(new DiveGame("abc123").game(seed).seed()).isEqualTo(seed);
         assertThat(level.material()).as("the level's first draws are its own")
                 .isEqualTo(Levels.make(0, new SplittableRandom(5)).material());
     }

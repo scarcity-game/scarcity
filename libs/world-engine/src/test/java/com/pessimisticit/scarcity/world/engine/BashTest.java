@@ -73,8 +73,8 @@ class BashTest {
             held.put(BASHER, carried);
         }
         Area area = new Area("arena", 0.0, 0, new Turn(BASHER, BRAWLER, 0.0), List.of()).withId(AREA).withVersion(1);
-        return Engine.advance(new AreaSnapshot(area, List.of(basher, target, onlooker()), held, Map.of()),
-                Intent.of(BASHER, Bash.specFor(TARGET), BRAWLER), rng, 1, CATALOGUE);
+        return new Engine(CATALOGUE).advance(new AreaSnapshot(area, List.of(basher, target, onlooker()), held, Map.of()),
+                Intent.of(BASHER, Bash.specFor(TARGET), BRAWLER), rng, 1);
     }
 
     private static EffectEntry meleeAttack(AdvanceResult result) {
@@ -109,8 +109,8 @@ class BashTest {
         Area area = new Area("arena", 0.0, 0, new Turn(BASHER, BRAWLER, 0.0), List.of()).withId(AREA).withVersion(1);
         AreaSnapshot walled = new AreaSnapshot(area, List.of(withBuckler(), target(0.6), onlooker(), wall),
                 new TreeMap<>(Map.of(BASHER, List.of(buckler()))), Map.of());
-        assertThatThrownBy(() -> Engine.advance(walled, Intent.of(BASHER, Bash.specFor(TARGET), BRAWLER),
-                new ScriptedRandom(), 1, CATALOGUE))
+        assertThatThrownBy(() -> new Engine(CATALOGUE).advance(walled, Intent.of(BASHER, Bash.specFor(TARGET), BRAWLER),
+                new ScriptedRandom(), 1))
                 .isInstanceOf(IntentRejected.class).hasMessageContaining("is behind " + wall.id());
     }
 

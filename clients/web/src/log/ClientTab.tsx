@@ -3,6 +3,7 @@ import { messageColours, useMinLevel } from '../prefs/messages.ts';
 import { useClientMessages, type ClientMessage } from './clientMessages.ts';
 import { LogEntryItem, type EntryView } from './LogEntryItem.tsx';
 import type { LogIndex } from './logIndex.ts';
+import { identityKey } from './identityKey.ts';
 import {
   MinLevelControl,
   emptyText,
@@ -28,7 +29,7 @@ export function mergeRows(entries: readonly LogEntry[], messages: readonly Clien
     ...entries.map((entry) => ({ entry, wallTime: entry.wallTime ?? '' })),
     ...messages.map((message) => ({ message, wallTime: message.wallTime })),
   ];
-  return rows.sort((a, b) => compareWallTime(a.wallTime, b.wallTime));
+  return rows.sort((left, right) => compareWallTime(left.wallTime, right.wallTime));
 }
 
 function ClientMessageItem({ message }: { message: ClientMessage }) {
@@ -71,11 +72,11 @@ function useStickToBottom(count: number) {
 function ClientRows(props: { rows: Row[]; view: EntryView }) {
   return (
     <ul className="log-rows">
-      {props.rows.map((row, i) =>
+      {props.rows.map((row) =>
         'entry' in row ? (
           <LogEntryItem key={`s${row.entry.seq}`} entry={row.entry} view={props.view} />
         ) : (
-          <ClientMessageItem key={`c${i}`} message={row.message} />
+          <ClientMessageItem key={`c${identityKey(row.message)}`} message={row.message} />
         ),
       )}
     </ul>
@@ -92,7 +93,7 @@ export function ClientTab(props: TabProps & { full: LogIndex }) {
   const messages = useClientMessages();
   const [minLevel] = useMinLevel('client');
   const { index, total, select } = useFiltered('client', full, props);
-  const shown = messages.filter((m) => m.level >= minLevel);
+  const shown = messages.filter((message) => message.level >= minLevel);
   const rows = mergeRows(index.rows, shown);
   const view = entryView({ props, full, onSelect: select });
   const { ref, onScroll } = useStickToBottom(rows.length);

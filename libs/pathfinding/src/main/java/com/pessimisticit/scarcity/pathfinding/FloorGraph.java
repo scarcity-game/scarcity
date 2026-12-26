@@ -2,6 +2,7 @@ package com.pessimisticit.scarcity.pathfinding;
 
 import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.Position;
+import com.pessimisticit.scarcity.world.model.Segment;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -17,19 +18,18 @@ import java.util.Map;
  */
 final class FloorGraph {
 
-    final List<List<Position>> polygons;
-    final List<Position> centroids;
-    final double[] clearance;
-    final int[] first;
-    final int[] to;
-    final double[] width;
-    final Position[] left;
-    final Position[] right;
     /** A link from one floor cell to another, with its width and the edge's endpoints. */
     private record Link(int to, double width, Position left, Position right) {}
 
-    /** The polygons of the solid cells, by id, then each edge where the tiling ends next to floor (two points). */
-    final List<List<Position>> solids;
+    private final List<List<Position>> polygons;
+    private final List<Position> centroids;
+    private final double[] clearance;
+    private final int[] first;
+    private final int[] to;
+    private final double[] width;
+    private final Position[] left;
+    private final Position[] right;
+    private final List<List<Position>> solids;
     private final Buckets buckets;
 
     FloorGraph(Map<String, Cell> cells) {
@@ -86,6 +86,51 @@ final class FloorGraph {
         return polygons.size();
     }
 
+    List<Position> polygon(int cell) {
+        return polygons.get(cell);
+    }
+
+    Position centroid(int cell) {
+        return centroids.get(cell);
+    }
+
+    double clearance(int cell) {
+        return clearance[cell];
+    }
+
+    /** The first opening out of {@code cell}. */
+    int firstLink(int cell) {
+        return first[cell];
+    }
+
+    /** One past the last opening out of {@code cell}. */
+    int endLink(int cell) {
+        return first[cell + 1];
+    }
+
+    /** The cell the opening {@code link} leads into. */
+    int neighbour(int link) {
+        return to[link];
+    }
+
+    double width(int link) {
+        return width[link];
+    }
+
+    /** The end of the edge of {@code link} on the left, as crossed. */
+    Position left(int link) {
+        return left[link];
+    }
+
+    Position right(int link) {
+        return right[link];
+    }
+
+    /** The polygons of the solid cells, by id, then each edge where the tiling ends next to floor (two points). */
+    List<List<Position>> solids() {
+        return solids;
+    }
+
     /** The floor cell that holds {@code position}; failing that, the nearest one; -1 when there is no floor. */
     int locate(Position position) {
         int holding = containing(position);
@@ -121,10 +166,10 @@ final class FloorGraph {
         for (int k = 0; k < polygon.size(); k++) {
             Position start = polygon.get(k);
             Position end = polygon.get((k + 1) % polygon.size());
-            if (Geometry.cross(start, end, position) < 0.0) {
+            if (start.cross(end, position) < 0.0) {
                 inside = false;
             }
-            best = Math.min(best, Geometry.segmentDistance(start, end, position));
+            best = Math.min(best, new Segment(start, end).hypotDistance(position));
         }
         return inside ? 0.0 : best;
     }

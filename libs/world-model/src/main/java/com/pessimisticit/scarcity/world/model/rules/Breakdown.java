@@ -112,16 +112,14 @@ public record Breakdown(double value, List<Step> steps) {
     }
 
     /**
-     * This with a step for each timed effect that changes {@code capacity} of {@code entity} at {@code time}, called by
-     * its name; {@code operation} is what the capacity's factor does to this number.
+     * This with a step for each timed effect that counts for {@code capacity} of {@code entity} at {@code time}, called by
+     * its name; {@code operation} is what the capacity does to this number.
      */
     public Breakdown affected(Operation operation, Entity entity, Capacity capacity, double time) {
         Breakdown affected = this;
-        for (TimedEffect effect : entity.timedEffects(time)) {
-            Double amount = effect.changes().get(capacity);
-            if (amount != null) {
-                affected = affected.with(operation, "timed-effect", effect.name(), new Breakdown(amount, List.of()));
-            }
+        for (TimedEffect effect : entity.working(capacity, time)) {
+            affected = affected.with(operation, "timed-effect", effect.name(),
+                    new Breakdown(effect.changes().get(capacity), List.of()));
         }
         return affected;
     }

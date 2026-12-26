@@ -10,25 +10,9 @@ import java.time.Duration;
  */
 public enum GameStatus {
     /** Someone is in the game: it can be played and spectated. */
-    @JsonProperty("open") OPEN {
-        @Override
-        GameStatus swept(Duration quiet, Duration idleAfter, Duration closeAfter) {
-            if (quiet.compareTo(closeAfter) >= 0) {
-                return CLOSED;
-            }
-            return quiet.compareTo(idleAfter) >= 0 ? IDLE : this;
-        }
-    },
+    @JsonProperty("open") OPEN,
     /** Open, but nobody has acted for {@code idleAfter}: it can still be played. */
-    @JsonProperty("idle") IDLE {
-        @Override
-        GameStatus swept(Duration quiet, Duration idleAfter, Duration closeAfter) {
-            if (quiet.compareTo(closeAfter) >= 0) {
-                return CLOSED;
-            }
-            return quiet.compareTo(idleAfter) < 0 ? OPEN : this;
-        }
-    },
+    @JsonProperty("idle") IDLE,
     /** Over: it can be spectated, not played. */
     @JsonProperty("closed") CLOSED,
     /** Closed for longer than the grace period: its areas are gone (#505), only the game remains. */
@@ -41,6 +25,20 @@ public enum GameStatus {
 
     /** The status the sweep gives a game of this status that has been quiet for {@code quiet}; the same: no change. */
     GameStatus swept(Duration quiet, Duration idleAfter, Duration closeAfter) {
-        return this;
+        return switch (this) {
+            case OPEN -> {
+                if (quiet.compareTo(closeAfter) >= 0) {
+                    yield CLOSED;
+                }
+                yield quiet.compareTo(idleAfter) >= 0 ? IDLE : this;
+            }
+            case IDLE -> {
+                if (quiet.compareTo(closeAfter) >= 0) {
+                    yield CLOSED;
+                }
+                yield quiet.compareTo(idleAfter) < 0 ? OPEN : this;
+            }
+            case CLOSED, ARCHIVED -> this;
+        };
     }
 }

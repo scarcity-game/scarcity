@@ -6,6 +6,7 @@ import com.pessimisticit.scarcity.world.model.Capacity;
 import com.pessimisticit.scarcity.world.model.Creature;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Progression;
+import com.pessimisticit.scarcity.world.model.rules.Action;
 import com.pessimisticit.scarcity.world.model.rules.Actor;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
 import com.pessimisticit.scarcity.world.model.rules.Breakdown;
@@ -46,9 +47,9 @@ public record CreatureSheet(double time, @JsonInclude(JsonInclude.Include.NON_NU
                 hearing = hearing.with(Operation.MULTIPLY, Factors.SKILL, Hearing.LISTENING, factors.listening());
             }
             return new Senses(factors.affected(hearing, Operation.MULTIPLY, Capacity.HEARING)
-                    .totalling(new Hearing(entity, factors.time()).keenness()), entity.vision() == null ? null
+                    .totalling(new Hearing(factors.own(), factors.time()).keenness()), entity.vision() == null ? null
                     : factors.affected(Breakdown.of("body", entity.vision()), Operation.MULTIPLY, Capacity.VISION)
-                            .totalling(entity.changed(Capacity.VISION, entity.vision(), factors.time())));
+                            .totalling(factors.own().changed(Capacity.VISION, entity.vision(), factors.time())));
         }
     }
 
@@ -86,7 +87,12 @@ public record CreatureSheet(double time, @JsonInclude(JsonInclude.Include.NON_NU
         return new CreatureSheet(areaView.time(), heals ? Health.of(factors) : null,
                 entity.attributes() == null ? null : Level.of(entity.attributes()), new StatEffects(factors).stats(),
                 catalogue.actionsOf(self).stream()
-                        .map(action -> new ActionSheet(action.name(), action.describe(self))).toList(), Defence.of(factors),
+                        .map(action -> new ActionSheet(action.name(), description(action, self))).toList(), Defence.of(factors),
                 Senses.of(factors));
+    }
+
+    /** What {@code action} says of itself, its duration as quick as {@code self} is now. */
+    private static Description description(Action<?> action, Actor self) {
+        return action.hastened() ? action.describe(self).hastened(self) : action.describe(self);
     }
 }

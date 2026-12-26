@@ -43,19 +43,21 @@ function neighboursFact(cell: Resource, lookup: CellLookup | undefined, label: s
   if (list.length === 0) return { label, value: MISSING };
   return {
     label,
-    value: `${list.length}: ${list.map((n) => neighbourText(n, lookup, formatQuantity)).join(', ')}`,
+    value: `${list.length}: ${list.map((neighbour) => neighbourText(neighbour, lookup, formatQuantity)).join(', ')}`,
     title: list.map((each) => neighbourText(each, lookup, exactQuantity)).join(', '),
   };
 }
 
 /** The widths of the edges that have one (between two floor cells), as one row. */
 function widthFact(cell: Resource, label: string): Fact {
-  const widths = neighboursOf(cell).flatMap((n) => (n.width === undefined ? [] : [n.width]));
+  const widths = neighboursOf(cell).flatMap((neighbour) =>
+    neighbour.width === undefined ? [] : [neighbour.width],
+  );
   if (widths.length === 0) return { label, value: MISSING };
   return {
     label,
-    value: widths.map((w) => formatQuantity(w, 'length')).join(', '),
-    title: widths.map((w) => exactQuantity(w, 'length')).join(', '),
+    value: widths.map((width) => formatQuantity(width, 'length')).join(', '),
+    title: widths.map((width) => exactQuantity(width, 'length')).join(', '),
   };
 }
 

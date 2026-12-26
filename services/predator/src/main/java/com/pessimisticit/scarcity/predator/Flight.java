@@ -1,10 +1,8 @@
 package com.pessimisticit.scarcity.predator;
 
 import com.pessimisticit.scarcity.controller.Choice.Situation;
-import com.pessimisticit.scarcity.controller.ClearStep;
 import com.pessimisticit.scarcity.hunting.Paths;
 import com.pessimisticit.scarcity.world.model.Position;
-import com.pessimisticit.scarcity.world.model.rules.Step;
 import java.util.Comparator;
 import java.util.Optional;
 import java.util.stream.IntStream;
@@ -40,7 +38,7 @@ final class Flight {
      * place that does and that it can reach before its foes, else straight away from them. Empty when it is cornered.
      */
     Optional<Run> run(Situation turn, Position goal) {
-        double limit = Math.min(maxDistance, Step.reach(turn.entity()));
+        double limit = Math.min(maxDistance, turn.entity().stepLimit());
         if (turn.entity().radius() == null || limit <= 0.0) {
             return Optional.empty();
         }
@@ -61,8 +59,8 @@ final class Flight {
         Position from = turn.entity().position();
         double now = cover.nearestThreat(from);
         return IntStream.range(0, DIRECTIONS)
-                .mapToObj(direction -> ClearStep.along(from, direction * 2 * Math.PI / DIRECTIONS, limit))
-                .filter(to -> cover.nearestThreat(to) > now && ClearStep.clear(turn.areaView(), turn.entity(), to))
+                .mapToObj(direction -> from.toward(direction * 2 * Math.PI / DIRECTIONS, limit))
+                .filter(to -> cover.nearestThreat(to) > now && turn.clearStep(to))
                 .max(Comparator.comparingDouble(cover::nearestThreat))
                 .map(to -> new Run(to, null));
     }

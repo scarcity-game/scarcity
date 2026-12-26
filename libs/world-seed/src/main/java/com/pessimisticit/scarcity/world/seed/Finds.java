@@ -3,7 +3,6 @@ package com.pessimisticit.scarcity.world.seed;
 import com.pessimisticit.scarcity.world.gen.Chance;
 import com.pessimisticit.scarcity.world.gen.Layout;
 import com.pessimisticit.scarcity.world.model.Cell;
-import com.pessimisticit.scarcity.world.model.Ids;
 import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.ResourceKind;
@@ -48,7 +47,7 @@ record Finds(SpawnTable spawnTable, int depth) {
         Chance chance = new Chance(rng);
         List<FilledStash> finds = new ArrayList<>();
         while (finds.size() < count && !spots.isEmpty()) {
-            Item item = spawnTable.find(rng, depth).withId(Ids.newId(ResourceKind.ITEM, rng));
+            Item item = spawnTable.find(rng, depth).withId(ResourceKind.ITEM.newId(rng));
             Position spot = spots.get(chance.index(spots.size()));
             finds.add(FilledStash.at(spot, List.of(item)));
             spots.removeIf(other -> other.distanceTo(spot) < APART);

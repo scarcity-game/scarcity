@@ -17,12 +17,7 @@ function renderRoom(selectedId: string | null = null) {
   const onSelect = vi.fn();
   const onHover = vi.fn();
   const view = render(
-    <RoomSvg
-      entities={[mouse]}
-      selectedId={selectedId}
-      onSelect={onSelect}
-      onHover={onHover}
-    />,
+    <RoomSvg entities={[mouse]} selectedId={selectedId} onSelect={onSelect} onHover={onHover} />,
   );
   return { ...view, onSelect, onHover, mark: screen.getByRole('button', { name: 'mouse' }) };
 }
@@ -82,7 +77,9 @@ describe('RoomSvg selection while Navigate is on', () => {
       onHover: vi.fn(),
       onGo,
     };
-    render(<RoomSvg entities={[mouse]} onSelect={onSelect} onHover={onHover} navigation={navigation} />);
+    render(
+      <RoomSvg entities={[mouse]} onSelect={onSelect} onHover={onHover} navigation={navigation} />,
+    );
     return { onSelect, onHover, onGo, mark: screen.getByRole('button', { name: 'mouse' }) };
   }
 

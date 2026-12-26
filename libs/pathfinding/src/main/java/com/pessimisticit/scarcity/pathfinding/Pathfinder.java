@@ -2,7 +2,6 @@ package com.pessimisticit.scarcity.pathfinding;
 
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Position;
-import com.pessimisticit.scarcity.world.model.Shape;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -57,28 +56,28 @@ public final class Pathfinder {
         }
     }
 
-    private final AreaView view;
+    private final AreaView areaView;
     private final Probe probe;
     private final Settings settings;
 
-    private Pathfinder(AreaView view, String moverId, Settings settings) {
-        this.view = view;
-        this.probe = Probe.of(view, moverId);
+    /** A search of {@code areaView} for the entity {@code moverId}, with the default bounds. */
+    public Pathfinder(AreaView areaView, String moverId) {
+        this(areaView, moverId, Settings.DEFAULT);
+    }
+
+    public Pathfinder(AreaView areaView, String moverId, Settings settings) {
+        this.areaView = areaView;
+        this.probe = Probe.of(areaView, moverId);
         this.settings = settings;
     }
 
     /**
-     * The waypoints from the entity {@code moverId}'s position to {@code to}: each one the end of
-     * a leg, the last one {@code to}, the mover's position not among them. Empty when the mover
-     * can't reach {@code to} (or the budget ran out); an empty list when it is there.
+     * The waypoints from the mover's position to {@code to}: each one the end of a leg, the last one
+     * {@code to}, the mover's position not among them. Empty when the mover can't reach {@code to} (or the
+     * budget ran out); an empty list when it is there.
      */
-    public static Optional<List<Position>> path(AreaView view, String moverId, Position to) {
-        return path(view, moverId, to, Settings.DEFAULT);
-    }
-
-    /** {@link #path(AreaView, String, Position)} with these bounds. */
-    public static Optional<List<Position>> path(AreaView view, String moverId, Position to, Settings settings) {
-        return plan(view, moverId, to, settings).path();
+    public Optional<List<Position>> path(Position to) {
+        return plan(to).path();
     }
 
     /** How a path was found: by which {@code way}, the cells expanded, and the legs mended. */
@@ -88,11 +87,6 @@ public final class Pathfinder {
     /** How a plan was made. */
     enum Way { STRAIGHT, CELLS, NO_CELLS }
 
-    /** The plan behind {@link #path(AreaView, String, Position, Settings)}. */
-    static Plan plan(AreaView view, String moverId, Position to, Settings settings) {
-        return new Pathfinder(view, moverId, settings).search(to);
-    }
-
     /** Every entity of {@code entities} that stops a mover, but the mover: a shape that doesn't overlap. */
     static Stream<Entity> obstacles(Map<String, Entity> entities, String moverId) {
         return entities.entrySet().stream()
@@ -100,7 +94,8 @@ public final class Pathfinder {
                 .map(Map.Entry::getValue);
     }
 
-    private Plan search(Position to) {
+    /** The plan behind {@link #path}. */
+    Plan plan(Position to) {
         Position from = probe.mover().position();
         if (from.equals(to)) {
             return new Plan(Optional.of(List.of()), Way.STRAIGHT, 0, 0);
@@ -108,10 +103,10 @@ public final class Pathfinder {
         if (probe.clear(from, to, true)) {
             return new Plan(Optional.of(List.of(to)), Way.STRAIGHT, 0, 0);
         }
-        if (view.cells().isEmpty()) {
+        if (areaView.cells().isEmpty()) {
             return new Plan(new VisibilityGraph(probe).search(from, to, true), Way.NO_CELLS, 0, 0);
         }
-        FloorGraph graph = new FloorGraph(view.cells());
+        FloorGraph graph = new FloorGraph(areaView.cells());
         int start = graph.locate(from);
         int goal = graph.locate(to);
         if (start < 0 || goal < 0) {
@@ -124,7 +119,7 @@ public final class Pathfinder {
             return new Plan(Optional.empty(), Way.CELLS, cells.expanded(), 0);
         }
         Erosion erosion = new Erosion(graph, clearance, probe.radius() + TIGHT, cells.refused().stream().distinct()
-                .map(graph.polygons::get).toList());
+                .map(graph::polygon).toList());
         List<Funnel.Bend> bends = straightened(Funnel.pull(corridor.get(), erosion, from, to));
         List<Position> rounded = new Refiner(probe).refine(from, bends.stream().map(Rounding.Circle::of).toList());
         Mender mender = new Mender(probe);
@@ -142,7 +137,7 @@ public final class Pathfinder {
         obstacles(probe.entities(), probe.moverId()).forEach(obstacle -> {
             int home = graph.containing(obstacle.position());
             if (home >= 0) {
-                spread(graph, home, obstacle.position(), extent(obstacle.shape()) + clearance, counts);
+                spread(graph, home, obstacle.position(), obstacle.shape().extent() + clearance, counts);
             }
         });
         return counts;
@@ -156,19 +151,13 @@ public final class Pathfinder {
         while (!queue.isEmpty()) {
             int cell = queue.poll();
             counts[cell]++;
-            for (int link = graph.first[cell]; link < graph.first[cell + 1]; link++) {
-                int next = graph.to[link];
-                if (seen.add(next) && FloorGraph.distance(graph.polygons.get(next), at) < reach) {
+            for (int link = graph.firstLink(cell); link < graph.endLink(cell); link++) {
+                int next = graph.neighbour(link);
+                if (seen.add(next) && FloorGraph.distance(graph.polygon(next), at) < reach) {
                     queue.add(next);
                 }
             }
         }
-    }
-
-    /** Half the diagonal of the shape's bounding box: as far as it reaches from its centre, or more. */
-    static double extent(Shape shape) {
-        Shape.BoundingBox box = shape.boundingBox();
-        return Math.hypot(box.maxX() - box.minX(), box.maxY() - box.minY()) / 2;
     }
 
     /**
@@ -188,8 +177,7 @@ public final class Pathfinder {
 
     /** Whether the tangent from round {@code start} to round {@code end} is clear. */
     private boolean cuttable(Funnel.Bend start, Funnel.Bend end, boolean last) {
-        Rounding.Tangent tangent = Rounding.tangent(Rounding.Circle.of(start), Rounding.Circle.of(end));
+        Rounding.Tangent tangent = Rounding.Circle.of(start).tangentTo(Rounding.Circle.of(end));
         return probe.clear(tangent.p1(), tangent.p2(), last);
     }
-
 }

@@ -7,7 +7,6 @@ import com.pessimisticit.scarcity.world.model.ActionSpec;
 import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.Controller;
 import com.pessimisticit.scarcity.world.model.Entity;
-import com.pessimisticit.scarcity.world.model.Ids;
 import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.ResourceKind;
 import com.pessimisticit.scarcity.world.model.WorldJson;
@@ -32,11 +31,11 @@ final class Room {
     final String pebbles;
 
     Room(ResourceStore resourceStore, TransactionTemplate tx) {
-        this.area = Ids.newId(ResourceKind.AREA);
-        this.pillar = Ids.newId(ResourceKind.ENTITY);
-        this.orbiter = Ids.newId(ResourceKind.ENTITY);
-        this.rat = Ids.newId(ResourceKind.ENTITY);
-        this.pebbles = Ids.newId(ResourceKind.ITEM);
+        this.area = ResourceKind.AREA.newId();
+        this.pillar = ResourceKind.ENTITY.newId();
+        this.orbiter = ResourceKind.ENTITY.newId();
+        this.rat = ResourceKind.ENTITY.newId();
+        this.pebbles = ResourceKind.ITEM.newId();
         tx.executeWithoutResult(_ -> {
             resourceStore.create(new Area("Test room", 0.0).withId(area), null);
             resourceStore.create(entity(pillar, """

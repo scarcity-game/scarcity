@@ -6,7 +6,6 @@ import java.util.ArrayList;
 import java.util.BitSet;
 import java.util.Deque;
 import java.util.List;
-import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * Where a disc of a given clearance can go in a set of open cells, on any {@link CellGraph}
@@ -28,8 +27,9 @@ final class Navigation {
         this.graph = graph;
         this.open = open;
         this.need = need;
-        this.walls = Clearance.walls(graph, open);
-        this.clearance = Clearance.of(graph, open, walls);
+        OpenCells openCells = new OpenCells(graph, open);
+        this.walls = openCells.wallGrid();
+        this.clearance = openCells.clearance(walls);
     }
 
     /** How far the cell's centroid is from the nearest wall; infinite for rock. */
@@ -81,9 +81,27 @@ final class Navigation {
         Position from = graph.centroid(fromCell);
         Position to = graph.centroid(toCell);
         Segment way = new Segment(from, to);
-        final AtomicBoolean near = new AtomicBoolean(false);
-        walls.near(Math.min(from.x(), to.x()), Math.min(from.y(), to.y()), Math.max(from.x(), to.x()),
-                Math.max(from.y(), to.y()), need, wallIndex -> { if (!near.get()) { near.set(way.distanceTo(walls.polygon(wallIndex)) < need); } });
-        return !near.get();
+        Clear clear = new Clear(way);
+        walls.near(PolygonGrid.Window.over(from, to, need), clear);
+        return !clear.blocked;
+    }
+
+    /** Whether no wall visited comes within {@code need} of a way. */
+    private final class Clear implements PolygonGrid.Visitor {
+
+        private final Segment way;
+        private boolean blocked;
+
+        Clear(Segment way) {
+            this.way = way;
+            this.blocked = false;
+        }
+
+        @Override
+        public void visit(int wall) {
+            if (!blocked) {
+                blocked = way.distanceTo(walls.polygon(wall)) < need;
+            }
+        }
     }
 }

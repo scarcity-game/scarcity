@@ -12,6 +12,32 @@ final class Frames {
     private Frames() {
     }
 
+    /** The {@code type} of a frame from subscriptions, of those a controller acts on. */
+    enum Type {
+        READY("ready"),
+        SUBSCRIBED("subscribed"),
+        TURN("turn"),
+        ERROR("error"),
+        /** Any other: checksum, changes, reload, pong. */
+        OTHER(null);
+
+        private final String wireName;
+
+        Type(String wireName) {
+            this.wireName = wireName;
+        }
+
+        static Type of(JsonNode frame) {
+            String type = frame.path("type").asText();
+            for (Type known : values()) {
+                if (type.equals(known.wireName)) {
+                    return known;
+                }
+            }
+            return OTHER;
+        }
+    }
+
     static String auth(String token) {
         return frame("auth", "token", token);
     }

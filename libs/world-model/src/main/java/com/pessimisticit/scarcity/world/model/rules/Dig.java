@@ -1,7 +1,6 @@
 package com.pessimisticit.scarcity.world.model.rules;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.Check;
 
 /** {@code dig}: turns a wall cell into floor (docs/action-types.md, "Effect types"). */
@@ -30,6 +29,6 @@ public final class Dig implements Effect<Dig.Params> {
 
     @Override
     public void run(Params params, EffectContext ctx) {
-        CellEdit.run(ctx, params.cell(), Cell.Kind.WALL, mesh -> mesh::open);
+        CellEdit.DIG.run(ctx, params.cell());
     }
 }

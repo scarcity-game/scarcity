@@ -1,17 +1,12 @@
 package com.pessimisticit.scarcity.controller;
 
-import com.pessimisticit.scarcity.world.model.Area;
-import com.pessimisticit.scarcity.world.model.Cell;
-import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.TurnAnswer;
 import com.pessimisticit.scarcity.world.model.TurnRequest;
 import com.pessimisticit.scarcity.world.model.WorldJson;
 import com.pessimisticit.scarcity.world.model.WorldJsonException;
-import com.pessimisticit.scarcity.world.model.rules.AreaView;
 import io.micrometer.observation.Observation;
 import io.micrometer.observation.ObservationRegistry;
 import java.nio.charset.StandardCharsets;
-import java.util.LinkedHashMap;
 import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -110,11 +105,6 @@ class TurnEndpoint {
     }
 
     /**
-     * The turn as the entity sees it, from the request alone: the entity itself and the others in
-     * range, each wall resolved against its cell. A wall whose cell isn't among the cells is dropped,
-     * not an error: the view is then without it. The entity's own cell must be there.
-     */
-    /**
      * The turn's situation, in {@code <principal>.turn.context}: tagged with the body's bytes, it holds
      * {@code .turn.parse} (the JSON to a {@link TurnRequest}, tagged with its entities and cells) and
      * {@code .turn.situation} (the request to a {@link Choice.Situation}) (#592).
@@ -129,26 +119,8 @@ class TurnEndpoint {
             context.highCardinalityKeyValue("scarcity.turn.entities", String.valueOf(request.entities().size()));
             context.highCardinalityKeyValue("scarcity.turn.cells", String.valueOf(request.cells().size()));
             return Observation.createNotStarted(turnName + ".situation", observations)
-                    .observe(() -> situation(request));
+                    .observe(() -> Choice.Situation.of(request));
         });
-    }
-
-    static Choice.Situation situation(TurnRequest request) {
-        Map<String, Cell> cells = new LinkedHashMap<>();
-        request.cells().forEach(cell -> cells.put(cell.id(), cell));
-        Map<String, Entity> entities = new LinkedHashMap<>();
-        for (Entity entity : request.entities()) {
-            if (entity.cell() != null && !cells.containsKey(entity.cell())) {
-                LOG.debug("{} names {}, which isn't among the cells sent; dropped", entity.id(), entity.cell());
-                continue;
-            }
-            entities.put(entity.id(), entity);
-        }
-        entities.put(request.self().id(), request.self());
-        Area area = new Area(request.area(), request.since()).withPassage(request.passage());
-        AreaView view = AreaView.of(request.area(), area, entities, cells);
-        TurnFrame frame = new TurnFrame(request.area(), request.entity(), request.version(), request.since());
-        return new Choice.Situation(frame, request.self(), view, request.factions(), request.memory());
     }
 
     private static ResponseEntity<String> error(HttpStatus status, String message) {

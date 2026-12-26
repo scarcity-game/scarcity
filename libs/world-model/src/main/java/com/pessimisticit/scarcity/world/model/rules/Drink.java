@@ -24,6 +24,6 @@ public final class Drink extends HeldItemEffect {
         Item held = ctx.peekItem(item);
         held.withoutSingle().ifPresentOrElse(left -> ctx.updateItem(item, left), () -> ctx.destroyItem(item));
         ctx.result(new Result(holder, held.name()));
-        ctx.trigger(((Potion) held).draught().on(holder));
+        ((Potion) held).draught().on(holder).forEach(ctx::trigger);
     }
 }

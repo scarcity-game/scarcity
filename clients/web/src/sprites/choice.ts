@@ -1,6 +1,14 @@
 // Pure rules: which sprite an entity gets, which state it shows, which frame and how big.
 import { isRemembered, type Resource } from '../resources/cache.ts';
-import type { Anchor, Appearance, Colours, Overlay, SpriteManifest, SpriteState, StateFrames } from './manifest.ts';
+import type {
+  Anchor,
+  Appearance,
+  Colours,
+  Overlay,
+  SpriteManifest,
+  SpriteState,
+  StateFrames,
+} from './manifest.ts';
 import { mix, phaseOf } from './pick.ts';
 import { stainOf, type StainLook } from './stain.ts';
 
@@ -67,7 +75,10 @@ export function appearanceOf(entity: Resource): Appearance | undefined {
   if (typeof appearance !== 'object' || appearance === null) return undefined;
   const { category, colours, overlays } = appearance as Record<string, unknown>;
   const isAppearance =
-    typeof category === 'string' && typeof colours === 'object' && colours !== null && Array.isArray(overlays);
+    typeof category === 'string' &&
+    typeof colours === 'object' &&
+    colours !== null &&
+    Array.isArray(overlays);
   return isAppearance ? (appearance as Appearance) : undefined;
 }
 
@@ -127,13 +138,21 @@ export function remainsOf(entity: Resource, manifest: SpriteManifest): RemainsLo
   const wanted = remains.state === 'bones' && states.bones === undefined ? 'dead' : remains.state;
   const poses = states[wanted];
   const tinted = Object.fromEntries(
-    Object.entries(appearance.colours).map(([slot, colour]) => [slot, mix(colour, remains.tint.colour, remains.tint.amount)]),
+    Object.entries(appearance.colours).map(([slot, colour]) => [
+      slot,
+      mix(colour, remains.tint.colour, remains.tint.amount),
+    ]),
   );
   const colours = { ...tinted, ...remains.colours };
   // A category with no remains poses lies down in its first idle (or static) frame.
-  if (poses === undefined) return { frame: (states.idle ?? states.static!).frames[0]!, turn: 90, colours };
+  if (poses === undefined)
+    return { frame: (states.idle ?? states.static!).frames[0]!, turn: 90, colours };
   const hash = phaseOf(entity.id, 0x7fffffff);
-  return { frame: poses.frames[hash % poses.frames.length]!, turn: Math.floor(hash / 7) % 360, colours };
+  return {
+    frame: poses.frames[hash % poses.frames.length]!,
+    turn: Math.floor(hash / 7) % 360,
+    colours,
+  };
 }
 
 /** A remains entity's stage (`remains`), and the appearance and category states of the creature it was. */
@@ -165,7 +184,10 @@ export function stateOf(
   return 'idle' in states ? 'idle' : 'static';
 }
 
-function wantedState(entity: Resource, actedUpon: ReadonlyMap<string, string> | undefined): SpriteState {
+function wantedState(
+  entity: Resource,
+  actedUpon: ReadonlyMap<string, string> | undefined,
+): SpriteState {
   if (actedUpon?.has(entity.id)) return 'acted-upon';
   const type = actionTypeOf(entity);
   if (type === null || IDLE_ACTIONS.has(type)) return 'idle';
@@ -207,7 +229,9 @@ export function overlayPlacements(
       {
         symbol: overlay.symbol,
         transform,
-        ...(overlay.mark === undefined ? {} : { markTransform: `${transform} translate(${overlay.mark[0]} ${overlay.mark[1]})` }),
+        ...(overlay.mark === undefined
+          ? {}
+          : { markTransform: `${transform} translate(${overlay.mark[0]} ${overlay.mark[1]})` }),
       },
     ];
   });

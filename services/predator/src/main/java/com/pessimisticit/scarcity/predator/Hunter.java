@@ -1,5 +1,6 @@
 package com.pessimisticit.scarcity.predator;
 
+import com.pessimisticit.scarcity.combat.Reach;
 import com.pessimisticit.scarcity.combat.Strike;
 import com.pessimisticit.scarcity.controller.Choice.Plan;
 import com.pessimisticit.scarcity.controller.Choice.Situation;
@@ -154,7 +155,7 @@ final class Hunter {
     }
 
     private Optional<Plan> strike(Situation turn) {
-        return quarry.target(turn).filter(target -> Strike.inReach(turn.areaView(), turn.entity(), target))
+        return quarry.target(turn).filter(target -> new Reach(turn.entity(), target).inReach(turn.areaView()))
                 .map(target -> Plan.of(Strike.specFor(target.id())));
     }
 

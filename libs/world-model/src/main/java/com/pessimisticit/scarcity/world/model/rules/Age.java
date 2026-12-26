@@ -1,16 +1,14 @@
 package com.pessimisticit.scarcity.world.model.rules;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.pessimisticit.scarcity.world.model.ActionSpec;
 import com.pessimisticit.scarcity.world.model.Check;
 import com.pessimisticit.scarcity.world.model.Timing;
-import com.pessimisticit.scarcity.world.model.WorldJson;
 import java.util.List;
 
 /**
  * {@code age}: one stage of something that ages ({@link Ageing}). After {@code params.duration} it
  * triggers {@code next-stage} of itself. Started by effects, never chosen: a duration can't draw, so
- * whatever starts it draws the wait first ({@link #start}).
+ * whatever starts it draws the wait first ({@link Ageing#start}).
  */
 public final class Age implements Action<Age.Params> {
 
@@ -29,13 +27,6 @@ public final class Age implements Action<Age.Params> {
         public Params {
             Check.positive(duration, "duration");
         }
-    }
-
-    /** Draws how long {@code entity}'s stage lasts, under {@code ageing}, starts its {@code age}, and returns the wait. */
-    public static double start(EffectContext ctx, String entity, Ageing ageing) {
-        double wait = ageing.drawWait(ctx);
-        ctx.startAction(entity, new ActionSpec(NAME, WorldJson.toObject(new Params(wait))));
-        return wait;
     }
 
     @Override

@@ -9,7 +9,6 @@ import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Factions;
-import com.pessimisticit.scarcity.world.model.Ids;
 import com.pessimisticit.scarcity.world.model.Materials;
 import com.pessimisticit.scarcity.world.model.Memory;
 import com.pessimisticit.scarcity.world.model.Mind;
@@ -117,7 +116,7 @@ final class Den {
         Position from = turn.entity().position();
         double distance = from.distanceTo(to);
         Motion metreASecond = new Motion((to.x() - from.x()) / distance, (to.y() - from.y()) / distance);
-        double free = Contacts.first(turn.areaView(), Map.of(), turn.entity().id(), metreASecond).time();
+        double free = new Contacts(turn.areaView()).first(turn.entity().id(), metreASecond).time();
         return new Leg(from, to).atMost(Math.min(distance, free));
     }
 
@@ -132,7 +131,7 @@ final class Den {
         }
         Random ids = new Random(1);
         Map<String, Cell> byId = new TreeMap<>();
-        CellMesh.generate(pieces, () -> Ids.newId(ResourceKind.CELL, ids)).cells()
+        CellMesh.generate(pieces, () -> ResourceKind.CELL.newId(ids)).cells()
                 .forEach(cell -> byId.put(cell.id(), cell));
         return byId;
     }

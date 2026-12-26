@@ -32,8 +32,10 @@ public record BoundAction<P extends Record>(Action<P> action, P params) {
         return action.timing();
     }
 
+    /** How long it takes {@code self}, as quick as it is now. */
     public double duration(Actor self) {
-        return action.duration(params, self);
+        double usual = action.duration(params, self);
+        return action.hastened() ? usual / self.quickness() : usual;
     }
 
     public boolean instant() {

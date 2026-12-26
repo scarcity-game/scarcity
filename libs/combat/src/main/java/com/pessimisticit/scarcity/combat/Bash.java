@@ -2,7 +2,6 @@ package com.pessimisticit.scarcity.combat;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.pessimisticit.scarcity.world.model.ActionSpec;
-import com.pessimisticit.scarcity.world.model.Capacity;
 import com.pessimisticit.scarcity.world.model.Check;
 import com.pessimisticit.scarcity.world.model.DamageTypes;
 import com.pessimisticit.scarcity.world.model.Entity;
@@ -29,7 +28,7 @@ import java.util.Optional;
  * {@link Strike}. At its start it sets off
  * {@code melee-attack} struck with the shield ({@link #blowOf}), which draws the hit and the damage as a strike's,
  * with the {@code shields} skill for the weapon's. It takes {@link #BASH_TIME} divided by that skill's factor
- * ({@link MeleeAttack#skillFactor}) and by the basher's {@link Capacity#ATTACK_SPEED}.
+ * ({@link MeleeAttack#skillFactor}).
  */
 public final class Bash implements Action<Bash.Params> {
 
@@ -107,12 +106,12 @@ public final class Bash implements Action<Bash.Params> {
 
     @Override
     public double duration(Params params, Actor self) {
-        return seconds(self.entity().skill(MeleeAttack.SHIELDS), self.attackSpeed());
+        return seconds(self.entity().skill(MeleeAttack.SHIELDS));
     }
 
-    /** The seconds a bash takes at {@code level} of the {@code shields} skill and {@code attackSpeed}. */
-    static double seconds(double level, double attackSpeed) {
-        return BASH_TIME / MeleeAttack.skillFactor(level) / attackSpeed;
+    /** The seconds a bash takes at {@code level} of the {@code shields} skill. */
+    static double seconds(double level) {
+        return BASH_TIME / MeleeAttack.skillFactor(level);
     }
 
     @Override
@@ -134,7 +133,7 @@ public final class Bash implements Action<Bash.Params> {
         if (target.radius() == null) {
             throw new InvalidAction("target: " + params.target() + " has no radius; only a circle can be bashed");
         }
-        Strike.checkReach(self.areaView(), basher, target, REACH);
+        new Reach(basher, target).check(self.areaView(), REACH);
     }
 
     @Override

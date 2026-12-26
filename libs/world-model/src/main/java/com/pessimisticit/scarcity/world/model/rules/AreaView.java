@@ -7,6 +7,7 @@ import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Faction;
 import com.pessimisticit.scarcity.world.model.Factions;
 import com.pessimisticit.scarcity.world.model.Item;
+import com.pessimisticit.scarcity.world.model.WallCells;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -96,27 +97,16 @@ public interface AreaView {
 
     /**
      * A fixed view with the area's cells, each wall resolved against the cell it names
-     * ({@link Entity#resolve}).
+     * ({@link WallCells#resolve}).
      *
      * @throws IllegalArgumentException if a wall names a cell that isn't among {@code cells}
      */
     static AreaView of(String areaId, Area area, Map<String, Entity> entities, Map<String, Cell> cells) {
         Map<String, Entity> resolved = new TreeMap<>();
-        entities.forEach((id, entity) -> resolved.put(id, resolve(entity, cells)));
+        WallCells wallCells = new WallCells(cells);
+        entities.forEach((id, entity) -> resolved.put(id, wallCells.resolve(entity)));
         return new WithCells(areaId, area, Collections.unmodifiableSortedMap(new TreeMap<>(resolved)),
                 Collections.unmodifiableSortedMap(new TreeMap<>(cells)));
-    }
-
-    /** {@code entity}, resolved against its cell if it names one. */
-    static Entity resolve(Entity entity, Map<String, Cell> cells) {
-        if (entity.cell() == null) {
-            return entity;
-        }
-        Cell cell = cells.get(entity.cell());
-        if (cell == null) {
-            throw new IllegalArgumentException("cell: " + entity.id() + " names " + entity.cell() + ", not in the view");
-        }
-        return entity.resolve(cell);
     }
 
     /** A fixed view that holds the area's cells. */

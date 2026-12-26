@@ -3,7 +3,6 @@ package com.pessimisticit.scarcity.world.seed;
 import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Game;
-import com.pessimisticit.scarcity.world.model.Ids;
 import com.pessimisticit.scarcity.world.model.ResourceKind;
 import java.util.List;
 import java.util.random.RandomGenerator;
@@ -24,14 +23,14 @@ public record DungeonStart(Game game, Area area, Entity stairsUp, Entity stairsD
 
     /** {@code game} begun on {@code level}: {@code traveller}, at its stairs up, and every other id drawn from {@code rng}. */
     static DungeonStart begin(Game game, Inhabitant traveller, Levels.Level level, RandomGenerator rng) {
-        List<Inhabitant> mobs = level.mobs().stream().map(mob -> mob.withId(Ids.newId(ResourceKind.ENTITY, rng)))
+        List<Inhabitant> mobs = level.mobs().stream().map(mob -> mob.withId(ResourceKind.ENTITY.newId(rng)))
                 .toList();
-        Area area = traveller.beginsWith(level.area(), mobs).withId(Ids.newId(ResourceKind.AREA, rng));
-        List<Entity> walls = level.walls().stream().map(wall -> wall.<Entity>withId(Ids.newId(ResourceKind.ENTITY, rng)))
+        Area area = traveller.beginsWith(level.area(), mobs).withId(ResourceKind.AREA.newId(rng));
+        List<Entity> walls = level.walls().stream().map(wall -> wall.<Entity>withId(ResourceKind.ENTITY.newId(rng)))
                 .toList();
-        Entity stairsUp = level.stairsUp(null, null).withId(Ids.newId(ResourceKind.ENTITY, rng));
-        Entity stairsDown = level.stairsDown().withId(Ids.newId(ResourceKind.ENTITY, rng));
-        List<FilledStash> finds = level.finds().stream().map(find -> find.withId(Ids.newId(ResourceKind.ENTITY, rng)))
+        Entity stairsUp = level.stairsUp(null, null).withId(ResourceKind.ENTITY.newId(rng));
+        Entity stairsDown = level.stairsDown().withId(ResourceKind.ENTITY.newId(rng));
+        List<FilledStash> finds = level.finds().stream().map(find -> find.withId(ResourceKind.ENTITY.newId(rng)))
                 .toList();
         return new DungeonStart(game, area, stairsUp, stairsDown, traveller, mobs, walls, level, finds);
     }

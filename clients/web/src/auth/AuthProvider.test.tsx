@@ -38,7 +38,9 @@ describe('session restore', () => {
     });
 
     expect(await screen.findByText(/Welcome, Alice\./)).toBeInTheDocument();
-    expect(api.requests.map((request) => request.headers.get('Authorization'))).toContain('Bearer stored-jwt');
+    expect(api.requests.map((request) => request.headers.get('Authorization'))).toContain(
+      'Bearer stored-jwt',
+    );
     // The fresh user from /me replaces the stored copy.
     expect(readStoredSession()?.user.username).toBe('Alice');
   });
@@ -91,7 +93,9 @@ describe('session restore', () => {
     renderAt('/');
 
     expect(await screen.findByText(/Welcome, alice\./)).toBeInTheDocument();
-    expect(await header().findByRole('link', { name: 'Log in' }, { timeout: 2000 })).toBeInTheDocument();
+    expect(
+      await header().findByRole('link', { name: 'Log in' }, { timeout: 2000 }),
+    ).toBeInTheDocument();
     expect(readStoredSession()).toBeNull();
   });
 

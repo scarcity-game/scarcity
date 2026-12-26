@@ -29,7 +29,7 @@ class ResourceJsonTest {
     @Test
     void idsMintParseAndMatch() {
         for (ResourceKind kind : ResourceKind.values()) {
-            String id = Ids.newId(kind);
+            String id = kind.newId();
             assertThat(id).startsWith(kind.prefix() + ":");
             assertThat(Ids.kindOf(id)).isEqualTo(kind);
             assertThat(Ids.isValid(id)).isTrue();

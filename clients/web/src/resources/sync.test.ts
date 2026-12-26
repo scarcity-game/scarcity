@@ -3,7 +3,12 @@ import { ResourceStore, type Resource } from './cache.ts';
 import { applyUpdate, AreaSync, BULK_THRESHOLD, BY_ID_LIMIT, type Change } from './sync.ts';
 import { checksumHex, versionChecksum } from './versionChecksum.ts';
 
-function makeResource(id: string, version: number, state: Record<string, unknown> = {}, children: string[] = []): Resource {
+function makeResource(
+  id: string,
+  version: number,
+  state: Record<string, unknown> = {},
+  children: string[] = [],
+): Resource {
   return { id, resourceKind: id.split(':')[0] ?? '', version, children, ...state };
 }
 
@@ -34,13 +39,21 @@ function setup(server: Record<string, Resource | 'same'>, logSeq?: number) {
   const children = vi.fn(async (id: string) => {
     const area = server[id];
     return area && area !== 'same'
-      ? area.children.map((childId) => server[childId]).filter((child): child is Resource => !!child && child !== 'same')
+      ? area.children
+          .map((childId) => server[childId])
+          .filter((child): child is Resource => !!child && child !== 'same')
       : [];
   });
   const versions = vi.fn(async (id: string) => {
     const out: Record<string, number> = {};
-    for (const resource of Object.values(server)) if (resource !== 'same') out[resource.id] = resource.version;
-    return { id, versions: out, checksum: checksumHex(versionChecksum(Object.entries(out))), logSeq };
+    for (const resource of Object.values(server))
+      if (resource !== 'same') out[resource.id] = resource.version;
+    return {
+      id,
+      versions: out,
+      checksum: checksumHex(versionChecksum(Object.entries(out))),
+      logSeq,
+    };
   });
   const byId = vi.fn(async (ids: readonly string[]) =>
     ids.map((id) => server[id]).filter((found): found is Resource => !!found && found !== 'same'),
@@ -59,10 +72,18 @@ function checksumOf(rs: Resource[]): string {
 
 describe('applyUpdate', () => {
   it('sets, unsets and moves children, keeping the rest', () => {
-    const before = makeResource(E1, 4, { hp: 3, name: 'm', controller: { kind: 'service' } }, ['item:a', 'item:b']);
+    const before = makeResource(E1, 4, { hp: 3, name: 'm', controller: { kind: 'service' } }, [
+      'item:a',
+      'item:b',
+    ]);
     const after = applyUpdate(
       before,
-      update(E1, 5, { set: { hp: 2 }, unset: ['controller'], childrenAdded: ['item:c'], childrenRemoved: ['item:a'] }),
+      update(E1, 5, {
+        set: { hp: 2 },
+        unset: ['controller'],
+        childrenAdded: ['item:c'],
+        childrenRemoved: ['item:a'],
+      }),
       5,
     );
     expect(after).toEqual(makeResource(E1, 5, { hp: 2, name: 'm' }, ['item:b', 'item:c']));
@@ -72,7 +93,11 @@ describe('applyUpdate', () => {
 describe('AreaSync: loading', () => {
   it('loads the area and every page of its children', async () => {
     const area = makeResource(AREA, 3, {}, [E1, E2]);
-    const { store, sync } = setup({ [AREA]: area, [E1]: makeResource(E1, 1), [E2]: makeResource(E2, 2) });
+    const { store, sync } = setup({
+      [AREA]: area,
+      [E1]: makeResource(E1, 1),
+      [E2]: makeResource(E2, 2),
+    });
     await sync.load();
     expect(store.ids().sort()).toEqual([AREA, E1, E2].sort());
   });
@@ -94,7 +119,11 @@ describe('AreaSync: loading', () => {
 
 describe('AreaSync: changes', () => {
   async function loaded(extra: Record<string, Resource | 'same'> = {}) {
-    const harness = setup({ [AREA]: makeResource(AREA, 3, {}, [E1]), [E1]: makeResource(E1, 4, { x: 1 }), ...extra });
+    const harness = setup({
+      [AREA]: makeResource(AREA, 3, {}, [E1]),
+      [E1]: makeResource(E1, 4, { x: 1 }),
+      ...extra,
+    });
     await harness.sync.load();
     harness.gets.length = 0;
     return harness;
@@ -110,7 +139,9 @@ describe('AreaSync: changes', () => {
 
   it('ignores a duplicate or older update', async () => {
     const { store, sync, gets, settle } = await loaded();
-    sync.handleChanges({ changes: [update(E1, 4, { set: { x: 9 } }), update(E1, 3, { set: { x: 9 } })] });
+    sync.handleChanges({
+      changes: [update(E1, 4, { set: { x: 9 } }), update(E1, 3, { set: { x: 9 } })],
+    });
     await settle();
     expect(store.get(E1)?.x).toBe(1);
     expect(gets).toEqual([]);
@@ -133,7 +164,10 @@ describe('AreaSync: changes', () => {
   it('adds a created child to the area and GETs it', async () => {
     const { store, sync, gets, settle } = await loaded({ [E2]: makeResource(E2, 1, { x: 5 }) });
     sync.handleChanges({
-      changes: [update(AREA, 4, { set: { time: 2 }, childrenAdded: [E2] }), { resourceKind: 'entity', id: E2, version: 1, created: true }],
+      changes: [
+        update(AREA, 4, { set: { time: 2 }, childrenAdded: [E2] }),
+        { resourceKind: 'entity', id: E2, version: 1, created: true },
+      ],
     });
     await settle();
     expect(store.get(AREA)?.children).toEqual([E1, E2]);
@@ -146,7 +180,10 @@ describe('AreaSync: changes', () => {
     store.put(makeResource(E1, 4, { x: 1 }, ['item:i']));
     store.put(makeResource('item:i', 1));
     sync.handleChanges({
-      changes: [update(AREA, 4, { childrenRemoved: [E1] }), { resourceKind: 'entity', id: E1, deleted: true }],
+      changes: [
+        update(AREA, 4, { childrenRemoved: [E1] }),
+        { resourceKind: 'entity', id: E1, deleted: true },
+      ],
     });
     await settle();
     expect(store.get(E1)).toBeUndefined();
@@ -158,7 +195,9 @@ describe('AreaSync: changes', () => {
     const { store, sync, settle } = await loaded();
     const listener = vi.fn();
     store.subscribe(listener);
-    sync.handleChanges({ changes: [update(AREA, 4, { set: { time: 2 } }), update(E1, 5, { set: { x: 2 } })] });
+    sync.handleChanges({
+      changes: [update(AREA, 4, { set: { time: 2 } }), update(E1, 5, { set: { x: 2 } })],
+    });
     await settle();
     expect(listener).toHaveBeenCalledTimes(1);
   });
@@ -166,7 +205,10 @@ describe('AreaSync: changes', () => {
 
 describe('AreaSync: the logSeq chain', () => {
   async function loadedAt(logSeq: number) {
-    const harness = setup({ [AREA]: makeResource(AREA, 3, {}, [E1]), [E1]: makeResource(E1, 4) }, logSeq);
+    const harness = setup(
+      { [AREA]: makeResource(AREA, 3, {}, [E1]), [E1]: makeResource(E1, 4) },
+      logSeq,
+    );
     await harness.sync.load();
     harness.sync.handleChecksum(harness.sync.checksum(), logSeq);
     return harness;
@@ -190,9 +232,21 @@ describe('AreaSync: the logSeq chain', () => {
 
   it('moves on after the last part of a split batch, whose parts repeat fromLogSeq', async () => {
     const { sync, versions, settle } = await loadedAt(10);
-    sync.handleChanges({ changes: [update(E1, 5, { set: {} })], fromLogSeq: 10, logSeq: 14, part: 1, parts: 2 });
+    sync.handleChanges({
+      changes: [update(E1, 5, { set: {} })],
+      fromLogSeq: 10,
+      logSeq: 14,
+      part: 1,
+      parts: 2,
+    });
     expect(sync.logSeq).toBe(10);
-    sync.handleChanges({ changes: [update(AREA, 4, { set: {} })], fromLogSeq: 10, logSeq: 14, part: 2, parts: 2 });
+    sync.handleChanges({
+      changes: [update(AREA, 4, { set: {} })],
+      fromLogSeq: 10,
+      logSeq: 14,
+      part: 2,
+      parts: 2,
+    });
     await settle();
     expect(sync.logSeq).toBe(14);
     expect(versions).not.toHaveBeenCalled();
@@ -271,7 +325,8 @@ describe('AreaSync: bulk resync', () => {
     await sync.resync();
     expect(children).toHaveBeenCalledTimes(1);
     expect(gets.filter(([id]) => id.startsWith('cell:'))).toEqual([]);
-    for (const resource of Object.values(server)) expect(store.get(resource.id)?.version).toBe(resource.version);
+    for (const resource of Object.values(server))
+      expect(store.get(resource.id)?.version).toBe(resource.version);
     expect(sync.logSeq).toBe(7);
   });
 
@@ -391,7 +446,10 @@ describe('AreaSync: reading several by id', () => {
 
 describe('AreaSync: reload', () => {
   it('drops the area and loads it afresh, taking the reload logSeq', async () => {
-    const server: Record<string, Resource> = { [AREA]: makeResource(AREA, 3, {}, [E1]), [E1]: makeResource(E1, 4) };
+    const server: Record<string, Resource> = {
+      [AREA]: makeResource(AREA, 3, {}, [E1]),
+      [E1]: makeResource(E1, 4),
+    };
     const { store, sync } = setup(server);
     await sync.load();
     server[AREA] = makeResource(AREA, 9, {}, [E2]);

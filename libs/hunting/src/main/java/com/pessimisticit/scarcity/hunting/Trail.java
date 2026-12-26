@@ -58,9 +58,9 @@ public class Trail {
         }
         Position to = trail.get().position();
         if (self.position().distanceTo(to) <= Traverse.REACH) {
-            return Plan.of(Traverse.specFor(new Traverse.Params(trail.get().id())));
+            return Plan.of(new Traverse.Params(trail.get().id()).spec());
         }
-        double limit = Math.min(maxDistance, Step.reach(self));
+        double limit = Math.min(maxDistance, self.stepLimit());
         return paths.step(Paths.Purpose.TRAIL, turn.areaView(), self.id(), to, limit)
                 .map(step -> Plan.of(Step.INSTANCE.spec(new Step.Params(step))))
                 .orElseGet(() -> Plan.none("no way to " + trail.get().id()));

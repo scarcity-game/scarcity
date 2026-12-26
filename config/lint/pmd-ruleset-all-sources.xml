@@ -2,7 +2,7 @@
 <!--
   PMD rules for main AND test Java sources. pmd-ruleset.xml excludes
   src/test; rules that apply to tests too live here, in a ruleset without
-  that exclude-pattern. Entries need the human's OK; epic #615's rules were approved on 2026-12-06.
+  that exclude-pattern.
 -->
 <ruleset name="scarcity-all-sources"
     xmlns="http://pmd.sourceforge.net/ruleset/2.0.0"

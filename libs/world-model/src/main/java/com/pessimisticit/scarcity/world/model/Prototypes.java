@@ -1,7 +1,10 @@
 package com.pessimisticit.scarcity.world.model;
 
 import com.pessimisticit.scarcity.world.model.mob.Mobs;
-import com.pessimisticit.scarcity.world.model.mob.Species;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -32,19 +35,9 @@ public final class Prototypes {
     private Prototypes() {
     }
 
-    /** The class that reads an entity of this kind and prototype. */
-    static Class<? extends Entity> classOf(EntityKind kind, String prototype) {
-        Class<? extends Entity> own = prototype == null ? null : CLASSES.get(prototype);
-        if (own != null) {
-            return own;
-        }
-        return switch (kind) {
-            case FIXED -> Fixed.class;
-            case MOB -> prototype == null ? Mob.class
-                    : Mobs.prototype(prototype).<Class<? extends Entity>>map(Species::getClass).orElse(Mob.class);
-            case NPC -> Npc.class;
-            case PLAYER -> Player.class;
-        };
+    /** The class of a prototype that has one of its own; null for any other. */
+    static Class<? extends Entity> ownClass(String prototype) {
+        return CLASSES.get(prototype);
     }
 
     /**
@@ -71,7 +64,20 @@ public final class Prototypes {
     }
 
     private static Entity load(String prototype) {
-        return derived(PrototypeFiles.read(Prototypes.class, "/prototypes/" + prototype + ".json",
-                "prototype", prototype, Entity.class, Entity::prototype));
+        if (!prototype.matches("[a-z][a-z0-9-]*")) {
+            throw new IllegalArgumentException("prototype: not a prototype name: " + prototype);
+        }
+        try (InputStream in = Prototypes.class.getResourceAsStream("/prototypes/" + prototype + ".json")) {
+            if (in == null) {
+                throw new IllegalArgumentException("prototype: unknown prototype '" + prototype + "'");
+            }
+            Entity entity = WorldJson.fromJson(new String(in.readAllBytes(), StandardCharsets.UTF_8), Entity.class);
+            if (!prototype.equals(entity.prototype())) {
+                throw new IllegalStateException("prototype file " + prototype + ".json says " + entity.prototype());
+            }
+            return derived(entity);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 }

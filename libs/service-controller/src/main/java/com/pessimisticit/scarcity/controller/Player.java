@@ -7,8 +7,6 @@ import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Turn;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
-import io.micrometer.core.instrument.MeterRegistry;
-import java.time.Clock;
 import java.time.Instant;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -40,50 +38,43 @@ public class Player {
 
     private final World world;
     private final Planner planner;
-    private final Clock clock;
     private final String principal;
     private final OutcomeCounters counters;
     private final TurnGate turnGate;
     private final Set<String> warned;
-    private volatile Instant lastAccepted;
 
     @Autowired
-    public Player(World world, Chooser chooser, ControllerProperties controllerProperties, Clock clock,
-            MeterRegistry meters, ObjectProvider<TurnGate> turnGates) {
-        this(world, chooser, controllerProperties, clock, meters,
+    public Player(World world, Chooser chooser, ControllerProperties controllerProperties, OutcomeCounters counters,
+            ObjectProvider<TurnGate> turnGates) {
+        this(world, chooser, controllerProperties, counters,
                 turnGates.getIfAvailable(() -> turn -> Optional.empty()));
     }
 
     /** A player with no {@link TurnGate}: every turn is played. */
-    public Player(World world, Chooser chooser, ControllerProperties controllerProperties, Clock clock,
-            MeterRegistry meters) {
-        this(world, chooser, controllerProperties, clock, meters, turn -> Optional.empty());
+    public Player(World world, Chooser chooser, ControllerProperties controllerProperties, OutcomeCounters counters) {
+        this(world, chooser, controllerProperties, counters, turn -> Optional.empty());
     }
 
-    public Player(World world, Chooser chooser, ControllerProperties controllerProperties, Clock clock,
-            MeterRegistry meters, TurnGate turnGate) {
+    public Player(World world, Chooser chooser, ControllerProperties controllerProperties, OutcomeCounters counters,
+            TurnGate turnGate) {
         this.turnGate = turnGate;
         this.warned = new HashSet<>();
         this.world = world;
         this.planner = new Planner(chooser, controllerProperties.fallbackWait());
-        this.clock = clock;
         this.principal = controllerProperties.principal();
-        this.counters = new OutcomeCounters(controllerProperties.principal(), meters);
+        this.counters = counters;
     }
 
     /** Plays {@code turn}. Never throws. */
     public Outcome turn(TurnFrame turn) {
         Outcome outcome = safely(turn);
         counters.count(outcome);
-        if (outcome == Outcome.OK || outcome == Outcome.FALLBACK) {
-            lastAccepted = clock.instant();
-        }
         return outcome;
     }
 
     /** When world last accepted an intent; empty before the first. */
     public Optional<Instant> lastAccepted() {
-        return Optional.ofNullable(lastAccepted);
+        return counters.lastAccepted();
     }
 
     private Outcome safely(TurnFrame turn) {

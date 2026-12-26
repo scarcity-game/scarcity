@@ -1,16 +1,15 @@
 package com.pessimisticit.scarcity.world.model.rules;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.pessimisticit.scarcity.world.model.Capacity;
 import com.pessimisticit.scarcity.world.model.Check;
 import com.pessimisticit.scarcity.world.model.Creature;
+import com.pessimisticit.scarcity.world.model.EffectTemplate;
 import com.pessimisticit.scarcity.world.model.TimedEffect;
-import java.util.Map;
 
 /**
- * {@code affect}: the timed effect {@code name} works on {@code entity} for {@code seconds}, from now, or for that much
- * longer when it works already (docs/creatures.md, "Timed effects"). Nothing ends it: every rule that reads a number
- * looks at the time.
+ * {@code affect}: what {@code effectTemplate} says works on {@code entity} from now on, together with what is left of the
+ * same kind (docs/creatures.md, "Timed effects"). Nothing else ends or counts it down but the rules that use it up: every
+ * rule that reads a number looks at the time.
  */
 public final class Affect extends CreatureEffect<Affect.Params> {
 
@@ -22,28 +21,26 @@ public final class Affect extends CreatureEffect<Affect.Params> {
 
     public record Params(
             @JsonProperty(required = true) String entity,
-            @JsonProperty(required = true) String name,
-            @JsonProperty(required = true) double seconds,
-            @JsonProperty(required = true) Map<Capacity, Double> changes) implements OnCreature {
+            @JsonProperty(required = true) EffectTemplate effectTemplate) implements OnCreature {
         public Params {
             Check.text(entity, "entity");
-            Check.text(name, "name");
-            Check.positive(seconds, "seconds");
-            changes = TimedEffect.checked(changes);
+            Check.required(effectTemplate, "effectTemplate");
         }
     }
 
-    /** {@code longer}: it worked already. */
-    public record Result(double until, boolean longer) {
+    /** The effect as it works on it now; {@code again}: one of the kind worked on it already. */
+    public record Result(TimedEffect timedEffect, boolean again) {
     }
 
     @Override
     void apply(Params params, String id, Creature creature, EffectContext ctx) {
         double now = ctx.time();
-        double from = creature.timedEffects(now).stream().filter(effect -> effect.name().equals(params.name()))
-                .mapToDouble(TimedEffect::until).findFirst().orElse(now);
-        TimedEffect effect = new TimedEffect(params.name(), from + params.seconds(), params.changes());
-        ctx.update(id, _ -> creature.withTimedEffect(effect));
-        ctx.result(new Result(effect.until(), from > now));
+        String kind = params.effectTemplate().name();
+        boolean again = creature.timedEffects(now).stream().anyMatch(effect -> effect.name().equals(kind));
+        double maxHp = creature.maxHp() == null ? 0.0 : creature.maxHp();
+        Creature affected = creature.withEffect(params.effectTemplate().on(maxHp, now), now);
+        ctx.update(id, _ -> affected);
+        TimedEffect works = affected.timedEffects(now).stream().filter(effect -> effect.name().equals(kind)).findFirst().orElseThrow();
+        ctx.result(new Result(works, again));
     }
 }

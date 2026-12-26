@@ -31,7 +31,10 @@ export async function register(credentials: Credentials, signal?: AbortSignal): 
 }
 
 /** POST /api/auth/login: 200 token; 401 bad credentials. */
-export async function login(credentials: Credentials, signal?: AbortSignal): Promise<TokenResponse> {
+export async function login(
+  credentials: Credentials,
+  signal?: AbortSignal,
+): Promise<TokenResponse> {
   const body = await apiRequest<unknown>('/api/auth/login', {
     method: 'POST',
     body: credentials,

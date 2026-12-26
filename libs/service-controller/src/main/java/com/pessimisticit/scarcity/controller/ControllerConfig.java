@@ -1,5 +1,6 @@
 package com.pessimisticit.scarcity.controller;
 
+import io.micrometer.core.instrument.MeterRegistry;
 import java.security.SecureRandom;
 import java.time.Clock;
 import java.util.SplittableRandom;
@@ -10,7 +11,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-/** The clock and the seeded source of the controller's draws. */
+/** The clock, the outcome counters and the seeded source of the controller's draws. */
 @Configuration(proxyBeanMethods = false)
 public class ControllerConfig {
 
@@ -19,6 +20,12 @@ public class ControllerConfig {
     @Bean
     Clock clock() {
         return Clock.systemUTC();
+    }
+
+    /** How the turns ended, in either mode. */
+    @Bean
+    OutcomeCounters outcomeCounters(CommonProperties commonProperties, MeterRegistry meters, Clock clock) {
+        return new OutcomeCounters(commonProperties.principal(), meters, clock);
     }
 
     /** All of the controller's draws; the seed is logged so a run can be replayed. */

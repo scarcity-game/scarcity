@@ -7,7 +7,6 @@ import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Game;
 import com.pessimisticit.scarcity.world.model.Heard;
-import com.pessimisticit.scarcity.world.model.Ids;
 import com.pessimisticit.scarcity.world.model.LastSeen;
 import com.pessimisticit.scarcity.world.model.Memory;
 import com.pessimisticit.scarcity.world.model.Mind;
@@ -30,12 +29,12 @@ class MobMemoriesTest extends DbTest {
             new LastSeen("entity:00000000-0000-4000-8000-0000000000f1", new Position(1.5, 2.5), 7.25)), null);
 
     private final MobMemories mobMemories = new MobMemories(JDBC);
-    private final String area = Ids.newId(ResourceKind.AREA, IDS);
-    private final String goblin = Ids.newId(ResourceKind.ENTITY, IDS);
+    private final String area = ResourceKind.AREA.newId(IDS);
+    private final String goblin = ResourceKind.ENTITY.newId(IDS);
 
     private void makeTheGoblin() {
         tx.executeWithoutResult(_ -> {
-            String game = Ids.newId(ResourceKind.GAME, IDS);
+            String game = ResourceKind.GAME.newId(IDS);
             resourceStore.create(new Game("game").withId(game), null);
             resourceStore.create(new Area("area", 0.0).withId(area), game);
             Entity made = Prototypes.get("goblin").withPosition(new Position(0.0, 0.0));
@@ -52,7 +51,7 @@ class MobMemoriesTest extends DbTest {
     private Cell cell(boolean stored) {
         List<Position> square = List.of(new Position(0.0, 0.0), new Position(1.0, 0.0), new Position(1.0, 1.0),
                 new Position(0.0, 1.0));
-        Cell cell = Cell.of(Ids.newId(ResourceKind.CELL, IDS), Cell.Kind.FLOOR, square,
+        Cell cell = Cell.of(ResourceKind.CELL.newId(IDS), Cell.Kind.FLOOR, square,
                 Collections.nCopies(4, new Cell.Neighbour(null, null)), 0.5);
         if (stored) {
             tx.executeWithoutResult(_ -> resourceStore.create(cell, area));

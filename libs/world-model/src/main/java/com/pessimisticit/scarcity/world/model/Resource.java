@@ -182,8 +182,8 @@ public abstract class Resource implements Cloneable {
 
     @Override
     public final boolean equals(Object other) {
-        return this == other || other instanceof Resource r
-                && getClass() == r.getClass() && WorldJson.toJson(this).equals(WorldJson.toJson(r));
+        return this == other || other instanceof Resource that
+                && getClass() == that.getClass() && WorldJson.toJson(this).equals(WorldJson.toJson(that));
     }
 
     @Override

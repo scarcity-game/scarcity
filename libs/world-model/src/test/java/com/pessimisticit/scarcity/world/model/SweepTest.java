@@ -15,7 +15,7 @@ class SweepTest {
             new Position(0.0, 0.0), new Position(2.0, 0.0), new Position(2.0, 1.0), new Position(0.0, 1.0));
 
     private static double block(double x, double y, double vx, double vy, double reach) {
-        return Sweep.polygon(new Position(x, y), vx, vy, BLOCK, reach);
+        return new Sweep(new Position(x, y), vx, vy, reach).polygon(BLOCK);
     }
 
     @Test
@@ -92,8 +92,8 @@ class SweepTest {
                 new Position(0.0, 0.0), new Position(1.0, 0.0), new Position(1.0, 2.0), new Position(0.0, 2.0));
         // Into the inner corner (1, 1) from the upper right, at 45 degrees.
         Position from = new Position(3.0, 3.0);
-        double first = Math.min(Sweep.polygon(from, -1.0, -1.0, BLOCK, 0.3),
-                Sweep.polygon(from, -1.0, -1.0, upright, 0.3));
+        double first = Math.min(new Sweep(from, -1.0, -1.0, 0.3).polygon(BLOCK),
+                new Sweep(from, -1.0, -1.0, 0.3).polygon(upright));
         // It stops 0.3 from both faces: at (1.3, 1.3), after 1.7 along each axis.
         assertThat(first).isCloseTo(1.7, within(1e-12));
     }
@@ -101,9 +101,9 @@ class SweepTest {
     @Test
     void aCircleIsAQuadraticInTime() {
         Position centre = new Position(0.0, 0.0);
-        assertThat(Sweep.circle(new Position(5.0, 0.0), -1.0, 0.0, centre, 1.0)).isCloseTo(4.0, within(1e-12));
-        assertThat(Sweep.circle(new Position(1.0, 0.0), -1.0, 0.0, centre, 1.0)).isZero();
-        assertThat(Sweep.circle(new Position(1.0, 0.0), 1.0, 0.0, centre, 1.0)).isEqualTo(INF);
-        assertThat(Sweep.circle(new Position(5.0, 2.0), -1.0, 0.0, centre, 1.0)).isEqualTo(INF);
+        assertThat(new Sweep(new Position(5.0, 0.0), -1.0, 0.0, 1.0).circle(centre)).isCloseTo(4.0, within(1e-12));
+        assertThat(new Sweep(new Position(1.0, 0.0), -1.0, 0.0, 1.0).circle(centre)).isZero();
+        assertThat(new Sweep(new Position(1.0, 0.0), 1.0, 0.0, 1.0).circle(centre)).isEqualTo(INF);
+        assertThat(new Sweep(new Position(5.0, 2.0), -1.0, 0.0, 1.0).circle(centre)).isEqualTo(INF);
     }
 }

@@ -12,6 +12,7 @@ import com.pessimisticit.scarcity.world.model.Creature;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Heard;
 import com.pessimisticit.scarcity.world.model.Position;
+import com.pessimisticit.scarcity.world.model.Span;
 import com.pessimisticit.scarcity.world.model.TimedEffect;
 import com.pessimisticit.scarcity.world.model.Turn;
 import com.pessimisticit.scarcity.world.model.WorldJson;
@@ -289,7 +290,7 @@ class FogTest {
     @Test
     void eyesThatSeeFartherForAWhileShowWhatIsFartherAndThenNoLonger() {
         Entity eagle = ((Creature) hero(3.0, 7.0).withVision(4.0))
-                .withTimedEffect(new TimedEffect("eagle-eyes", 2.0, Map.of(Capacity.VISION, 1.5)));
+                .withEffect(new TimedEffect("eagle-eyes", null, Map.of(Capacity.VISION, 1.5), null, Span.of(2.0)), 0.0);
         store.put(HERO, eagle).put(RAT, Room.rat(null).withController(BRAWLER).withPosition(new Position(8.0, 7.0)));
         seen = Fog.fresh(store.snapshot()).seen();
         assertThat(seen.things().get(RAT).remembered()).as("5 m away, within 1.5 x 4").isFalse();

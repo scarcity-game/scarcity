@@ -1,7 +1,6 @@
 package com.pessimisticit.scarcity.world.model.rules;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.Check;
 
 /** {@code fill}: turns a floor cell into a wall (docs/action-types.md, "Effect types"). */
@@ -30,6 +29,6 @@ public final class Fill implements Effect<Fill.Params> {
 
     @Override
     public void run(Params params, EffectContext ctx) {
-        CellEdit.run(ctx, params.cell(), Cell.Kind.FLOOR, mesh -> mesh::close);
+        CellEdit.FILL.run(ctx, params.cell());
     }
 }

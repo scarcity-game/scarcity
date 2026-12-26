@@ -3,6 +3,7 @@ package com.pessimisticit.scarcity.brawler;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.data.Offset.offset;
 
+import com.pessimisticit.scarcity.combat.Reach;
 import com.pessimisticit.scarcity.combat.Strike;
 import com.pessimisticit.scarcity.controller.Choice;
 import com.pessimisticit.scarcity.controller.TurnFrame;
@@ -125,7 +126,7 @@ class ChoicesTest {
         assertThat(plan.actionSpec().type()).isEqualTo(Step.INSTANCE.name());
         Position to = new Position(plan.actionSpec().params().path("to").path("x").asDouble(),
                 plan.actionSpec().params().path("to").path("y").asDouble());
-        assertThat(to.x()).isCloseTo(Math.min(1.0, Step.reach(self)), offset(1e-9));
+        assertThat(to.x()).isCloseTo(Math.min(1.0, self.stepLimit()), offset(1e-9));
         assertThat(to.y()).isCloseTo(0.0, offset(1e-9));
     }
 
@@ -135,8 +136,8 @@ class ChoicesTest {
         Entity dog = dog(DOG, 1.2, 0.0);
         Position to = stepTo(only(situation(self, ARENA, dog)));
         Entity there = self.withPosition(to);
-        assertThat(Strike.inReach(situation(there, ARENA, dog).areaView(), there, dog)).isTrue();
-        assertThat(Strike.gap(there, dog)).isPositive();
+        assertThat(new Reach(there, dog).inReach(situation(there, ARENA, dog).areaView())).isTrue();
+        assertThat(new Reach(there, dog).gap()).isPositive();
     }
 
     @Test
@@ -209,7 +210,7 @@ class ChoicesTest {
         assertThat(to.x()).as("toward the stairs").isGreaterThan(0.0);
         assertThat(to.y()).isCloseTo(0.0, offset(1e-9));
         assertThat(only(situation(follower(2.5), Factions.standard(), stairs)).actionSpec())
-                .isEqualTo(Traverse.specFor(new Traverse.Params(KIN)));
+                .isEqualTo(new Traverse.Params(KIN).spec());
     }
 
     @Test
@@ -248,7 +249,7 @@ class ChoicesTest {
     void withNobodyInRangeItRoams() {
         Entity self = goblin(SELF, 0.0, 0.0);
         Choice.Plan plan = only(situation(self, ARENA));
-        double limit = Math.min(1.0, Step.reach(self));
+        double limit = Math.min(1.0, self.stepLimit());
         assertThat(stepTo(plan).distanceTo(self.position())).isBetween(limit / 2 - 1e-9, limit + 1e-9);
     }
 

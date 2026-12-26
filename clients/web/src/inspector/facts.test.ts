@@ -48,7 +48,7 @@ function rowsOf(entity: Resource): Fact[] {
 }
 
 function valuesOf(entity: Resource): Record<string, string> {
-  return Object.fromEntries(rowsOf(entity).map((f) => [f.label, f.value]));
+  return Object.fromEntries(rowsOf(entity).map((fact) => [fact.label, fact.value]));
 }
 
 describe('entityFacts', () => {
@@ -57,7 +57,7 @@ describe('entityFacts', () => {
       ...{ ...diver, hp: 8.25, maxHp: 10.5, level: 2.4, faction: 'goblins', strength: 3 },
     });
     const { main, more } = entityFacts(goblin, { now: 1042 });
-    expect(main.map((f) => [f.label, f.value])).toEqual([
+    expect(main.map((fact) => [fact.label, fact.value])).toEqual([
       ['hp', '8.25 / 10.5'],
       ['level', '2 (40% to 3)'],
       ['speed', '500 mm/s'],
@@ -65,7 +65,7 @@ describe('entityFacts', () => {
       ['faction', 'goblins'],
       ['strength', '3'],
     ]);
-    expect(more.map((f) => [f.label, f.value])).toEqual([
+    expect(more.map((fact) => [fact.label, fact.value])).toEqual([
       ['kind', 'npc'],
       ['mass', '70 kg'],
       ['diameter', '60 cm'],
@@ -75,7 +75,7 @@ describe('entityFacts', () => {
   });
 
   it('keeps the exact values in each tooltip', () => {
-    const titles = Object.fromEntries(rowsOf(diver).map((f) => [f.label, f.title]));
+    const titles = Object.fromEntries(rowsOf(diver).map((fact) => [fact.label, fact.title]));
     expect(titles.mass).toBe('70000 g');
     expect(titles.diameter).toBe('0.6 m');
     expect(titles.speed).toBe('0.5 m/s');
@@ -85,18 +85,18 @@ describe('entityFacts', () => {
   });
 
   it('cuts long numbers to 4 significant figures', () => {
-    const v = valuesOf(resource({ mass: 5000000, radius: 0.123456, speed: 1.23456789 }));
-    expect(v.mass).toBe('5 Mg');
-    expect(v.diameter).toBe('24.69 cm');
-    expect(v.speed).toBe('1.235 m/s');
+    const values = valuesOf(resource({ mass: 5000000, radius: 0.123456, speed: 1.23456789 }));
+    expect(values.mass).toBe('5 Mg');
+    expect(values.diameter).toBe('24.69 cm');
+    expect(values.speed).toBe('1.235 m/s');
   });
 
   it('shows "—" for missing values and never makes one up', () => {
-    const v = valuesOf(resource({ damageable: true }));
+    const values = valuesOf(resource({ damageable: true }));
     for (const label of ['kind', 'mass', 'diameter', 'hp', 'position'])
-      expect(v[label]).toBe(MISSING);
-    expect(v).not.toHaveProperty('speed');
-    expect(v.action).toBe('idle');
+      expect(values[label]).toBe(MISSING);
+    expect(values).not.toHaveProperty('speed');
+    expect(values.action).toBe('idle');
   });
 
   it('shows hp only when the entity is damageable', () => {
@@ -113,7 +113,7 @@ describe('entityFacts', () => {
       faction: 'vermin',
     });
     const facts = rowsOf(mouse);
-    expect(facts.map((f) => [f.label, f.value])).toEqual(
+    expect(facts.map((fact) => [fact.label, fact.value])).toEqual(
       expect.arrayContaining([
         ['level', '1 (1% to 2)'],
         ['strength', '0.5'],
@@ -122,12 +122,12 @@ describe('entityFacts', () => {
         ['faction', 'vermin'],
       ]),
     );
-    expect(facts.find((f) => f.label === 'level')?.title).toBe('1.0123456');
-    expect(facts.find((f) => f.label === 'intelligence')?.title).toBe('0.9999999');
+    expect(facts.find((fact) => fact.label === 'level')?.title).toBe('1.0123456');
+    expect(facts.find((fact) => fact.label === 'intelligence')?.title).toBe('0.9999999');
   });
 
   it('shows neither attributes nor faction when the entity has none', () => {
-    const labels = rowsOf(diver).map((f) => f.label);
+    const labels = rowsOf(diver).map((fact) => fact.label);
     for (const key of ['level', 'strength', 'dexterity', 'intelligence', 'faction'])
       expect(labels).not.toContain(key);
   });
@@ -247,7 +247,7 @@ describe('a polygon entity', () => {
 
   it('shows material, vertex count and bounding size instead of a diameter', () => {
     const facts = rowsOf(wall);
-    expect(facts.map((f) => f.label)).not.toContain('diameter');
+    expect(facts.map((fact) => fact.label)).not.toContain('diameter');
     expect(facts).toContainEqual({ label: 'material', value: 'stone' });
     expect(facts).toContainEqual({ label: 'vertices', value: '4' });
     expect(facts).toContainEqual({

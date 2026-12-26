@@ -52,7 +52,7 @@ public final class Appear implements Effect<Appear.Params> {
         Placeholder placeholder = (Placeholder) ctx.peek(params.placeholder());
         ctx.destroy(params.placeholder());
         Entity traveller = placeholder.entity();
-        Position at = Placement.beside(ctx, traveller, placeholder.position());
+        Position at = new Placement(ctx).beside(traveller, placeholder.position());
         String id = ctx.create(ctx.areaId(), traveller.withPosition(at));
         placeholder.items().forEach(item -> ctx.createItem(id, item));
         trails(ctx, id).forEach(stairs -> ctx.update(stairs, entity -> ((Stairs) entity).withTaken(null)));

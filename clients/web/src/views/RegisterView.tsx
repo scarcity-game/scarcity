@@ -51,10 +51,12 @@ function useRegisterFields(): RegisterFields {
     password: useRef<HTMLInputElement>(null),
     confirm: useRef<HTMLInputElement>(null),
   };
-  const edit = (field: keyof Errors, setter: (v: string) => void) => (value: string) => {
-    setter(value);
-    setErrors((previous) => ({ ...previous, [field]: undefined }));
-  };
+  function edit(field: keyof Errors, setter: (v: string) => void) {
+    return (value: string) => {
+      setter(value);
+      setErrors((previous) => ({ ...previous, [field]: undefined }));
+    };
+  }
   return {
     username,
     password,
