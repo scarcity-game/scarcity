@@ -34,10 +34,14 @@ class GameArchiverTest extends TasksDbTest {
 
     @BeforeEach
     void empty() {
-        jdbc.execute("TRUNCATE resources, mob_memory, mob_seen_cell, seen_resource, area_log, area_log_head, turn_outbox");
+        jdbc.execute(
+                "TRUNCATE resources, mob_memory, mob_seen_cell, seen_resource, area_log, area_log_head, turn_outbox");
     }
 
-    /** A game of two areas, each with a cell, an entity controlled as {@code controller} says, its item, a log and a turn. */
+    /**
+     * A game of two areas, each with a cell, an entity controlled as {@code controller} says, its item, a log and a
+     * turn.
+     */
     private Made game(String controller) {
         String game = ResourceKind.GAME.newId();
         List<String> areas = List.of(ResourceKind.AREA.newId(), ResourceKind.AREA.newId());
@@ -62,13 +66,15 @@ class GameArchiverTest extends TasksDbTest {
     }
 
     private void row(String id, String type, String parent, String area, String state) {
-        jdbc.update("INSERT INTO resources (id, type, parent_id, area_id, version, state) VALUES (?, ?, ?, ?, 1, ?::jsonb)",
+        jdbc.update(
+                "INSERT INTO resources (id, type, parent_id, area_id, version, state) VALUES (?, ?, ?, ?, 1, ?::jsonb)",
                 id, type, parent, area, state);
     }
 
     /** Closes the game {@code ago} in the past. */
     private void closedFor(Made made, Duration ago) {
-        tx.executeWithoutResult(_ -> store.update(read(made.game()).closed(ClosedBecause.WON, Instant.now().minus(ago))));
+        tx.executeWithoutResult(_ ->
+                store.update(read(made.game()).closed(ClosedBecause.WON, Instant.now().minus(ago))));
     }
 
     private Game read(String id) {
