@@ -23,7 +23,7 @@ class AgeingTest {
     private static final Position AT = new Position(3.0, 2.0);
 
     private static Creature goblin() {
-        return (Creature) Prototypes.get("goblin").withPosition(AT);
+        return (Creature) Prototypes.standard().get("goblin").withPosition(AT);
     }
 
     private static FakeContext ctx(Map<String, Entity> entities, ScriptedRandom rng) {
@@ -149,11 +149,12 @@ class AgeingTest {
     @Test
     void everyAgeingStageIsAPrototypeOfAnAgeableClassThatCanAge() {
         Ageing.standard().forEach((prototype, ageing) -> {
-            Entity stage = Prototypes.get(prototype);
+            Entity stage = Prototypes.standard().get(prototype);
             assertThat(stage).as(prototype).isInstanceOf(Ageable.class);
             assertThat(stage.actions()).as(prototype).contains("age");
             if (ageing.into() != null) {
-                assertThat(Prototypes.get(ageing.into()).getClass()).as(ageing.into()).isEqualTo(stage.getClass());
+                assertThat(Prototypes.standard().get(ageing.into()).getClass()).as(ageing.into())
+                        .isEqualTo(stage.getClass());
             }
         });
         assertThat(Ageing.standard()).containsOnlyKeys(Stain.BLOOD, Stain.DRIED, Corpse.FRESH, Corpse.ROTTEN);
@@ -171,8 +172,9 @@ class AgeingTest {
     @Test
     void creaturesWithBloodAndBonesHaveABody() {
         for (String creature : new String[] {"goblin", "wild-dog", "mouse"}) {
-            assertThat(((Creature) Prototypes.get(creature)).body()).as(creature).isEqualTo(new Body(true));
-            assertThat(((Creature) Prototypes.get(creature)).bloodColor()).as(creature).contains(BloodColor.RED);
+            assertThat(((Creature) Prototypes.standard().get(creature)).body()).as(creature).isEqualTo(new Body(true));
+            assertThat(((Creature) Prototypes.standard().get(creature)).bloodColor()).as(creature)
+                    .contains(BloodColor.RED);
         }
     }
 }

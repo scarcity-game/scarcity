@@ -70,7 +70,7 @@ class ItemsEngineTest {
         assertThat(((Creature) store.state(ORBITER)).wornProtection()).as("carried, not worn").isNull();
 
         act(store, "equip", "item", carried);
-        Protection leather = ((Equippable) ItemPrototypes.get("leather-armour")).protection();
+        Protection leather = ((Equippable) ItemPrototypes.standard().get("leather-armour")).protection();
         assertThat(((Creature) store.state(ORBITER)).wornProtection()).isEqualTo(leather);
 
         act(store, "unequip", "item", carried);

@@ -82,17 +82,19 @@ public final class Experience implements Effect<Experience.Params> {
     @Override
     public void run(Params params, EffectContext ctx) {
         Map<String, Entity> receiving = recipients(params, ctx);
-        double worth = Progression.worth(params.level());
-        double total = receiving.values().stream().mapToDouble(entity -> Progression.weight(entity.attributes().level())).sum();
+        double worth = new Progression(params.level()).worth();
+        double total = receiving.values().stream().mapToDouble(entity -> new Progression(entity.attributes().level())
+                .weight()).sum();
         List<Recipient> parts = new ArrayList<>();
         receiving.forEach((id, entity) -> {
             Attributes attributes = entity.attributes();
-            double weight = Progression.weight(attributes.level());
+            double weight = new Progression(attributes.level()).weight();
             double share = worth * weight / total;
-            double after = Progression.advance(attributes.level(), share);
+            double after = new Progression(attributes.level()).advance(share);
             parts.add(new Recipient(id, weight, share, attributes.level(), after));
             ctx.update(id, current -> current.withAttributes(current.attributes().withLevel(after)));
-            for (int reached = attributes.characterLevel() + 1; reached <= Progression.characterLevel(after); reached++) {
+            for (int reached = attributes.characterLevel() + 1; reached <= new Progression(after)
+                    .characterLevel(); reached++) {
                 ctx.trigger(levelUp.call(new LevelUp.Params(id, reached)));
             }
         });

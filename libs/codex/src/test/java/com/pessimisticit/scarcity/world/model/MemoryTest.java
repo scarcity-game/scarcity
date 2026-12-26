@@ -19,7 +19,7 @@ class MemoryTest {
             new Position(2.5, 5.0), new Position(2.0, 5.0)));
 
     private static Entity goblin(int number, Position at) {
-        return Prototypes.get("goblin").withPosition(at)
+        return Prototypes.standard().get("goblin").withPosition(at)
                 .withId("entity:00000000-0000-4000-8000-0000000001" + String.format("%02d", number));
     }
 

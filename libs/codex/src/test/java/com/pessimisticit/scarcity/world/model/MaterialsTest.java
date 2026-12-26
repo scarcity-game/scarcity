@@ -50,7 +50,7 @@ class MaterialsTest {
 
     @Test
     void thePillarsMassIsDerivedFromGraniteAndItsRadius() {
-        Entity pillar = Prototypes.get("pillar");
+        Entity pillar = Prototypes.standard().get("pillar");
 
         assertThat(pillar.material()).isEqualTo("granite");
         assertThat(pillar.mass()).isCloseTo(2_700_000.0 * Math.PI * 0.5 * 0.5 * 3.0, within(1e-6));

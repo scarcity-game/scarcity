@@ -58,7 +58,7 @@ public record Growth(Entity entity) {
      */
     public double maxHpGained() {
         if (entity.hpPerLevel() != null) {
-            return entity.hpPerLevel() * Progression.toughnessFactor(entity.skill(Progression.TOUGHNESS));
+            return entity.hpPerLevel() * new Toughness(entity.skill(Progression.TOUGHNESS)).factor();
         }
         return Progression.HP_PER_LEVEL_FRACTION * (entity.maxHp() == null ? entity.hp() : entity.maxHp());
     }
@@ -86,7 +86,7 @@ public record Growth(Entity entity) {
 
     /**
      * The entity with its toughness now {@code level} and its max hp scaled to match ({@link
-     * Progression#toughnessFactor}): from {@code factor(old) × untoughened} to {@code factor(level) × untoughened}, and
+     * Toughness#factor}): from {@code factor(old) × untoughened} to {@code factor(level) × untoughened}, and
      * hp keeping its share of it ({@link #withMaxHp}). One with no hp only has its skill set.
      */
     public Entity toughened(double level) {
@@ -98,7 +98,7 @@ public record Growth(Entity entity) {
             return with;
         }
         double maxHp = entity.maxHp() == null ? entity.hp() : entity.maxHp();
-        return new Growth(with).withMaxHp(maxHp * Progression.toughnessFactor(level) / Progression.toughnessFactor(before));
+        return new Growth(with).withMaxHp(maxHp * new Toughness(level).factor() / new Toughness(before).factor());
     }
 
     /**
@@ -106,7 +106,7 @@ public record Growth(Entity entity) {
      * by its toughness factor; unchanged when it has no hp or no toughness.
      */
     public Entity toughenedAtMaking() {
-        double factor = Progression.toughnessFactor(entity.skill(Progression.TOUGHNESS));
+        double factor = new Toughness(entity.skill(Progression.TOUGHNESS)).factor();
         if (entity.hp() == null || factor == 1.0) {
             return entity;
         }

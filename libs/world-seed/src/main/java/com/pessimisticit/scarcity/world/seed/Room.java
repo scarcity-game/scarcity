@@ -10,8 +10,11 @@ import java.util.List;
  * Walls around a room (#296): four {@link #MATERIAL granite} {@code wall} rectangles just
  * outside the open room [0, W) x [0, H), so its open space is unchanged. The room is built by hand, so its
  * material is fixed, not drawn; each wall weighs its area of granite, 3 m tall.
+ *
+ * @param width  the room's width, W
+ * @param height the room's height, H
  */
-public final class Rooms {
+public record Room(double width, double height) {
 
     /** Wall thickness in metres. */
     public static final double THICKNESS = 0.5;
@@ -19,21 +22,17 @@ public final class Rooms {
     /** What the room's walls are made of. */
     public static final String MATERIAL = "granite";
 
-    private Rooms() {
-    }
-
-    /** The four walls of a room with the default thickness. */
-    public static List<Entity> enclose(double width, double height) {
-        return enclose(width, height, THICKNESS);
+    /** The four walls of the room with the default thickness. */
+    public List<Entity> walls() {
+        return walls(THICKNESS);
     }
 
     /**
-     * The four walls of a {@code width} by {@code height} room, in the order south,
-     * north, west, east. South and north span the full width plus both corners and
-     * west and east the full height plus both corners, so they overlap at the corners.
+     * The four walls of the room, in the order south, north, west, east. South and north span the full width plus
+     * both corners and west and east the full height plus both corners, so they overlap at the corners.
      * Together they cover [-t, W+t] x [-t, H+t] minus the room.
      */
-    public static List<Entity> enclose(double width, double height, double thickness) {
+    public List<Entity> walls(double thickness) {
         Material granite = Materials.get(MATERIAL);
         return List.of(
                 wall(granite, -thickness, -thickness, width + thickness, 0.0),

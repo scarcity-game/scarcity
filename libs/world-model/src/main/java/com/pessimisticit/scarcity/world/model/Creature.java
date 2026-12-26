@@ -119,7 +119,7 @@ public abstract class Creature extends Entity {
         }
         Set<String> available = new LinkedHashSet<>(actions());
         for (String entry : wearing()) {
-            if (ItemPrototypes.get(Quality.prototypeOfWorn(entry)) instanceof Equippable equippable) {
+            if (ItemPrototypes.standard().get(Quality.prototypeOfWorn(entry)) instanceof Equippable equippable) {
                 available.addAll(equippable.actions());
             }
         }
@@ -212,7 +212,7 @@ public abstract class Creature extends Entity {
         if (own == null || wearing == null) {
             return own;
         }
-        return own.dressed(wearing.stream().flatMap(item -> Appearances.worn(item).stream()).toList());
+        return own.dressed(wearing.stream().flatMap(item -> Appearances.standard().worn(item).stream()).toList());
     }
 
     /** Whether it has every one of {@code wanted} among its {@link #slots()}. */
@@ -398,7 +398,7 @@ public abstract class Creature extends Entity {
     @Override
     protected void validate() {
         super.validate();
-        aptitudes = Skills.checkedAptitudes(aptitudes);
+        aptitudes = new Aptitudes(aptitudes).bySkill();
         regeneration = Check.optionalPositive(regeneration, "regeneration");
         if (regenerationWhenStruck != null) {
             Check.probability(regenerationWhenStruck, "regenerationWhenStruck");

@@ -67,7 +67,8 @@ record Population(SpawnTable spawnTable, int depth, List<String> species) {
      */
     static int count(LevelShape.Box box, double squareMetres, RandomGenerator rng) {
         double mean = box.width() * box.height() / squareMetres;
-        return (int) Math.max(1, Math.round(Draws.truncatedGaussian(rng, mean, COUNT_SD * mean, 0.0, 2 * mean).value()));
+        return (int) Math.max(1, Math.round(new Draws(rng).truncatedGaussian(mean, COUNT_SD * mean, 0.0, 2 * mean)
+                .value()));
     }
 
     /** The radius the level's passages must let through: its biggest creature's, and at least {@code least}. */
@@ -86,8 +87,8 @@ record Population(SpawnTable spawnTable, int depth, List<String> species) {
         Chance chance = new Chance(rng);
         List<Inhabitant> settled = new ArrayList<>();
         for (String name : species) {
-            Entity base = Prototypes.get(name);
-            double radius = Draws.vary(rng, base.radius(), Draws.VARIATION).value();
+            Entity base = Prototypes.standard().get(name);
+            double radius = new Draws(rng).vary(base.radius(), Draws.VARIATION).value();
             List<Position> free = spots.free(radius);
             if (!free.isEmpty()) {
                 Position spot = free.get(chance.index(free.size()));
@@ -99,7 +100,7 @@ record Population(SpawnTable spawnTable, int depth, List<String> species) {
     }
 
     private Inhabitant made(Entity placed, RandomGenerator rng) {
-        Creature creature = (Creature) Spawned.varied(rng, placed);
+        Creature creature = (Creature) new Spawned(rng).varied(placed);
         List<Item> items = Kit.draw(rng, creature, spawnTable.kit(rng, creature.prototype(), depth)).stream()
                 .map(item -> item.<Item>withId(ResourceKind.ITEM.newId(rng))).toList();
         return new Inhabitant(new Equipment(creature, items).refreshed(), items);

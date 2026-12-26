@@ -52,6 +52,6 @@ public record Protection(
     }
 
     private static double varied(RandomGenerator rng, double value) {
-        return value > 0.0 ? Draws.vary(rng, value, Draws.VARIATION).value() : 0.0;
+        return value > 0.0 ? new Draws(rng).vary(value, Draws.VARIATION).value() : 0.0;
     }
 }

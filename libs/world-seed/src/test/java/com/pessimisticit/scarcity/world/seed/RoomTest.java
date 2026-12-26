@@ -10,13 +10,13 @@ import com.pessimisticit.scarcity.world.model.Prototypes;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
-class RoomsTest {
+class RoomTest {
 
-    private static final double T = Rooms.THICKNESS;
+    private static final double T = Room.THICKNESS;
 
     @Test
     void fourGraniteWallsCoverTheFrameAroundTheRoom() {
-        List<Entity> walls = Rooms.enclose(10.0, 8.0, T);
+        List<Entity> walls = new Room(10.0, 8.0).walls(T);
 
         assertThat(walls).hasSize(4);
         assertThat(walls).allSatisfy(wall -> {
@@ -34,7 +34,7 @@ class RoomsTest {
 
     @Test
     void eachWallWeighsItsAreaOfGraniteThreeMetresTall() {
-        List<Entity> walls = Rooms.enclose(10.0, 8.0, T);
+        List<Entity> walls = new Room(10.0, 8.0).walls(T);
 
         // South: 11 x 0.5 m; west: 0.5 x 9 m; 2.7 t/m3, 3 m tall.
         assertThat(walls.get(0).mass()).isCloseTo(2_700_000.0 * 11.0 * 0.5 * 3.0, within(1e-6));
@@ -43,20 +43,21 @@ class RoomsTest {
 
     @Test
     void theTestGameIsHandMadeSoItsPatternsAreTheFallbacks() {
-        assertThat(TestArea.game().materialPatterns()).isEqualTo(Materials.fallbackPatterns());
-        assertThat(TestArea.pillar().mass()).isEqualTo(Prototypes.get("pillar").mass());
+        assertThat(TestArea.standard().game().materialPatterns()).isEqualTo(Materials.fallbackPatterns());
+        assertThat(TestArea.standard().pillar().mass()).isEqualTo(Prototypes.standard().get("pillar").mass());
     }
 
     @Test
     void theTestRoomIsEnclosed() {
-        assertThat(TestArea.walls()).hasSize(4);
-        assertThat(WorldIds.WALLS).hasSize(4).doesNotContain(WorldIds.diveWall(0));
+        assertThat(TestArea.standard().walls()).hasSize(4);
+        assertThat(WorldIds.WALLS).hasSize(4).doesNotContain(WorldIds.DIVE_WALLS.id(0));
     }
 
     @Test
     void noEntityOfTheTestRoomStartsInsideAWall() {
-        List<Entity> starters = List.of(TestArea.pillar(), TestArea.orbiter(), TestArea.mouse(0),
-                TestArea.mouse(1), TestArea.mouse(2));
+        List<Entity> starters = List.of(TestArea.standard().pillar(), TestArea.standard().orbiter(), TestArea.standard()
+                .mouse(0),
+                TestArea.standard().mouse(1), TestArea.standard().mouse(2));
         for (Entity entity : starters) {
             Position position = entity.position();
             double radius = entity.radius() == null ? 0.0 : entity.radius();

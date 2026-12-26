@@ -127,7 +127,7 @@ public abstract class Entity extends Resource {
 
     /** Its prototype's appearance, from {@link Appearances}; null when it has none. A mob class gives its own. */
     protected Appearance prototypeAppearance() {
-        return Appearances.of(prototype).orElse(null);
+        return Appearances.standard().of(prototype).orElse(null);
     }
 
     /** Read and dropped: {@link #appearance} is derived from the prototype. */
@@ -314,7 +314,7 @@ public abstract class Entity extends Resource {
         maxHp = Check.optionalPositive(maxHp, "maxHp");
         hpPerLevel = Check.optionalPositive(hpPerLevel, "hpPerLevel");
         Skills.checkPoints(skillPoints);
-        skills = Skills.checked(skills);
+        skills = new Skills(skills).levels();
         if (maxHp != null && !Boolean.TRUE.equals(damageable)) {
             throw new IllegalArgumentException("maxHp: only a damageable entity has maxHp");
         }

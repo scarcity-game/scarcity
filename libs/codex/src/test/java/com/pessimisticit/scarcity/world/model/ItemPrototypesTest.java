@@ -24,7 +24,8 @@ class ItemPrototypesTest {
 
     @Test
     void aStoredItemReadsBackAsItsClassWithItsOwnValues() {
-        Item sword = ItemPrototypes.get(Longsword.PROTOTYPE).<Item>withId("item:00000000-0000-4000-8000-000000000001")
+        Item sword = ItemPrototypes.standard()
+                .get(Longsword.PROTOTYPE).<Item>withId("item:00000000-0000-4000-8000-000000000001")
                 .withEquipped(true);
         String json = WorldJson.toJson(sword).replace("\"damage\":2.8", "\"damage\":3.1");
 
@@ -46,15 +47,16 @@ class ItemPrototypesTest {
 
     @Test
     void aShieldOffersBashAndAThingThatCantBeWornIsNeverEquipped() {
-        assertThat(((Equippable) ItemPrototypes.get("buckler")).actions()).containsExactly(Shield.BASH);
-        assertThat(((Equippable) ItemPrototypes.get("longsword")).actions()).isEmpty();
-        assertThat(ItemPrototypes.get("pebble").withEquipped(false).equipped()).isFalse();
-        assertThatThrownBy(() -> ItemPrototypes.get("pebble").withEquipped(true)).hasMessageContaining("pebble");
+        assertThat(((Equippable) ItemPrototypes.standard().get("buckler")).actions()).containsExactly(Shield.BASH);
+        assertThat(((Equippable) ItemPrototypes.standard().get("longsword")).actions()).isEmpty();
+        assertThat(ItemPrototypes.standard().get("pebble").withEquipped(false).equipped()).isFalse();
+        assertThatThrownBy(() -> ItemPrototypes.standard().get("pebble").withEquipped(true))
+                .hasMessageContaining("pebble");
     }
 
     @Test
     void theDumpIsEveryItemClassAsItsPrototype() throws IOException {
-        List<String> lines = ItemPrototypes.all().values().stream().map(WorldJson::toJson).toList();
+        List<String> lines = ItemPrototypes.standard().all().values().stream().map(WorldJson::toJson).toList();
         String text = String.join("\n", lines) + "\n";
         if (Boolean.getBoolean("golden.update")) {
             Files.writeString(DUMP, text, StandardCharsets.UTF_8);

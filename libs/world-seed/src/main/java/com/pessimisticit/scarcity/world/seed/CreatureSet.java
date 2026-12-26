@@ -48,7 +48,8 @@ public record CreatureSet(Set<String> prototypes) {
 
     /** The radius the biggest creature of the set may have: the largest prototype radius times {@link #RADIUS_BOUND}. */
     public double radius() {
-        return RADIUS_BOUND * prototypes.stream().mapToDouble(prototype -> Prototypes.get(prototype).radius()).max()
+        return RADIUS_BOUND * prototypes.stream().mapToDouble(prototype -> Prototypes.standard().get(prototype)
+                .radius()).max()
                 .orElseThrow();
     }
 

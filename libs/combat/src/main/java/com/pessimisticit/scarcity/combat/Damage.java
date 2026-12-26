@@ -6,7 +6,6 @@ import com.pessimisticit.scarcity.world.model.Creature;
 import com.pessimisticit.scarcity.world.model.DamageType;
 import com.pessimisticit.scarcity.world.model.DamageTypes;
 import com.pessimisticit.scarcity.world.model.Draw;
-import com.pessimisticit.scarcity.world.model.Draws;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Progression;
@@ -120,7 +119,7 @@ public final class Damage implements Effect<Damage.Params> {
 
     /** What {@code armour} against a type divides the damage of that type by: {@code 1 + soft(armour, ARMOUR_K)}. */
     static double divisor(double armour) {
-        return 1.0 + Soft.of(armour, ARMOUR_K);
+        return 1.0 + new Soft(ARMOUR_K).of(armour);
     }
 
     /** The drawn {@code damage} split by {@code damageTypes} and divided by {@code armour} of each type. */
@@ -142,8 +141,8 @@ public final class Damage implements Effect<Damage.Params> {
             ctx.result(new Skipped("no hp"));
             return;
         }
-        Draw.Gaussian draw = ctx.draw("damage", Draws.truncatedGaussian(
-                ctx.random(), params.mean(), params.sd(), params.min(), params.max()));
+        Draw.Gaussian draw = ctx.draw("damage", ctx.draws().truncatedGaussian(params.mean(), params.sd(), params.min(),
+                params.max()));
         double before = target.hp();
         Protection armour = target instanceof Creature creature ? creature.protection() : Protection.NONE;
         Map<String, Part> types = mitigated(draw.value(), params.damageTypes(), armour);

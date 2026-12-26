@@ -118,7 +118,8 @@ class CrossingTest extends WorldTest {
         setUp();
         String goblin = "entity:00000000-0000-4000-8000-0000000000d2";
         String brawler = TestSupport.serviceToken("brawler");
-        tx.executeWithoutResult(_ -> store.create(Prototypes.get("goblin").withPosition(new Position(3.0, 2.0))
+        tx.executeWithoutResult(_ -> store.create(Prototypes.standard().get("goblin")
+                .withPosition(new Position(3.0, 2.0))
                 .withId(goblin), WorldIds.AREA));
         traverse(HERO, STAIRS);
         acts(waitIntent(WorldIds.ORBITER, 5.0), ORBITAL);
@@ -164,7 +165,8 @@ class CrossingTest extends WorldTest {
     void whatTheTravellerCarriesCrossesWithIt() throws Exception {
         setUp();
         String dagger = "item:00000000-0000-4000-8000-0000000000d1";
-        tx.executeWithoutResult(_ -> store.create(ItemPrototypes.get("dagger").withEquipped(true).withId(dagger), HERO));
+        tx.executeWithoutResult(_ -> store.create(ItemPrototypes.standard().get("dagger").withEquipped(true)
+                .withId(dagger), HERO));
         crossFirst();
 
         assertThat(store.areaOf(HERO).orElseThrow()).isNotEqualTo(WorldIds.AREA);

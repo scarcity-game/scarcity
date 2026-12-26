@@ -146,7 +146,7 @@ class WayApiTest extends WorldTest {
         List<Position> open = legs(wayTo(4.5, 1.9, token));
         // Behind the wall, on the way: a block, and a goblin beside it.
         insertWall(OTHER_WALL, 3.8, 2.5, 4.0, 2.7);
-        Entity goblin = Prototypes.get("goblin").withPosition(new Position(4.1, 2.4)).withId(GOBLIN);
+        Entity goblin = Prototypes.standard().get("goblin").withPosition(new Position(4.1, 2.4)).withId(GOBLIN);
         tx.executeWithoutResult(_ -> store.create(goblin, WorldIds.AREA));
         look();
 

@@ -117,7 +117,7 @@ public interface Choice {
          */
         public Plan anyClearStep(RandomGenerator rng, double distance) {
             for (int i = 1; i <= HEADING_TRIES; i++) {
-                Position to = entity.position().toward(Draws.uniform(rng, 0.0, 2 * Math.PI).value(), distance);
+                Position to = entity.position().toward(new Draws(rng).uniform(0.0, 2 * Math.PI).value(), distance);
                 if (clearStep(to)) {
                     return Plan.of(Step.INSTANCE.spec(new Step.Params(to)));
                 }

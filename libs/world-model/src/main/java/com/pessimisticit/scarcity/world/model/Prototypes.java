@@ -30,9 +30,17 @@ public final class Prototypes {
             Stain.DRIED, Stain.class,
             Stain.BLOODSTAIN, Stain.class);
 
-    private static final Map<String, Entity> LOADED = new ConcurrentHashMap<>();
+    private static final Prototypes STANDARD = new Prototypes();
+
+    private final Map<String, Entity> loaded;
 
     private Prototypes() {
+        this.loaded = new ConcurrentHashMap<>();
+    }
+
+    /** The game's prototypes, each loaded on first use. */
+    public static Prototypes standard() {
+        return STANDARD;
     }
 
     /** The class of a prototype that has one of its own; null for any other. */
@@ -45,10 +53,10 @@ public final class Prototypes {
      *
      * @throws IllegalArgumentException if there is no such prototype
      */
-    public static Entity get(String prototype) {
+    public Entity get(String prototype) {
         Check.text(prototype, "prototype");
-        return LOADED.computeIfAbsent(prototype,
-                name -> Mobs.prototype(name).<Entity>map(species -> species).orElseGet(() -> load(name)));
+        return loaded.computeIfAbsent(prototype,
+                name -> Mobs.standard().prototype(name).<Entity>map(species -> species).orElseGet(() -> load(name)));
     }
 
     /**

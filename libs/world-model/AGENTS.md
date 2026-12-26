@@ -50,7 +50,8 @@ sources, in this module's packages. The rule test helpers (`FakeContext`,
   result, as `Spawn` does.
 - Take randomness from `ctx.random()`. `ctx.draw` logs a draw, and is only for
   the `hit` and `damage` of `libs/combat` (root `AGENTS.md`, "Randomness").
-- What the game makes from a prototype is varied with `Draws.vary`, unlogged.
+- What the game makes from a prototype is varied with `ctx.draws().vary`,
+  unlogged.
 - **Changing hp:** start from `entity.asOf(ctx.time())`, which adds what it has
   regained. A blow that costs hp ends with `Creature.struck`.
 - **Changing max hp:** use `Growth.withMaxHp`, which keeps hp's share of it.

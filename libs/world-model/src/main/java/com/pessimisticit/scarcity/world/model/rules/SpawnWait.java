@@ -2,7 +2,6 @@ package com.pessimisticit.scarcity.world.model.rules;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.pessimisticit.scarcity.world.model.Check;
-import com.pessimisticit.scarcity.world.model.Draws;
 
 /**
  * {@code spawn-wait}: draws the {@code interval} of a den's cycle, a truncated gaussian (not logged; the
@@ -44,7 +43,7 @@ public final class SpawnWait implements Effect<SpawnWait.Params> {
     @Override
     public void run(Params params, EffectContext ctx) {
         Spawn.Interval interval = params.spawn().interval();
-        double wait = Draws.truncatedGaussian(ctx.random(), interval.mean(), interval.sd(), interval.min(),
+        double wait = ctx.draws().truncatedGaussian(interval.mean(), interval.sd(), interval.min(),
                 interval.max()).value();
         ctx.result(new Result(wait));
         ctx.startAction(params.den(), params.spawn().waiting(wait).spec());

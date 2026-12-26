@@ -29,7 +29,7 @@ class StrikeOddsTest {
 
     /** A goblin of the reference size, dexterity 5, no skills, with a weapon of {@code accuracy}. */
     private static Entity goblin(double accuracy) {
-        return ((Creature) Prototypes.get("goblin").withPosition(new Position(5.0, 4.0))
+        return ((Creature) Prototypes.standard().get("goblin").withPosition(new Position(5.0, 4.0))
                 .withRadius(MeleeAttack.REFERENCE_RADIUS).withAttributes(new Attributes(1.0, 4.0, 5.0, 1.0))
                 .withSkills(Map.of()))
                 .withNaturalWeapon(new WeaponStats("unarmed", 2.0, new DamageTypes(0.5, 0.0, 0.5), accuracy, 0.3, 1.5, 0.0));
@@ -76,7 +76,8 @@ class StrikeOddsTest {
     @Test
     void armourLessensTheDamage() {
         assertThat(odds(goblin(1.0), goblin(1.0)).damage().mean())
-                .isGreaterThan(odds(goblin(1.0), Prototypes.get("hill-giant").withPosition(new Position(5.0, 4.0)))
+                .isGreaterThan(odds(goblin(1.0), Prototypes.standard().get("hill-giant")
+                .withPosition(new Position(5.0, 4.0)))
                         .damage().mean());
     }
 

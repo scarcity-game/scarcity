@@ -41,7 +41,7 @@ class BashTest {
 
     /** A basher of radius 0.3 at the origin, strength 4, that lists only {@code strike} and {@code wait}. */
     private static Creature basher() {
-        return (Creature) Prototypes.get("mouse").withName("goblin").withRadius(0.3)
+        return (Creature) Prototypes.standard().get("mouse").withName("goblin").withRadius(0.3)
                 .withPosition(new Position(0.0, 0.0)).withAttributes(new Attributes(2.0, 4.0, 1.0, 1.0))
                 .withSkills(Map.of()).withActions(List.of("strike", "wait")).withController(BRAWLER).withId(BASHER)
                 .withVersion(1);
@@ -53,7 +53,8 @@ class BashTest {
     }
 
     private static Entity target(double x) {
-        return ((Creature) Prototypes.get("mouse").withName("dog").withRadius(0.2).withPosition(new Position(x, 0.0))
+        return ((Creature) Prototypes.standard().get("mouse").withName("dog").withRadius(0.2)
+                .withPosition(new Position(x, 0.0))
                 .withAttributes(new Attributes(1.5, 1.0, 1.0, 1.0)).withSkills(Map.of()).withHp(50.0).withId(TARGET)
                 .withVersion(1)).withBloodColor(null);
     }
@@ -64,7 +65,7 @@ class BashTest {
     }
 
     private static Item buckler() {
-        return ItemPrototypes.get("buckler").withEquipped(true).<Item>withId(SHIELD).withVersion(1);
+        return ItemPrototypes.standard().get("buckler").withEquipped(true).<Item>withId(SHIELD).withVersion(1);
     }
 
     private static AdvanceResult bash(Entity basher, Entity target, List<Item> carried, ScriptedRandom rng) {

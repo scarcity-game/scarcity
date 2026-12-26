@@ -23,7 +23,7 @@ class SightTest {
     }
 
     private static Entity goblin(double x, double y) {
-        return Prototypes.get("goblin").withPosition(new Position(x, y)).withRadius(0.25);
+        return Prototypes.standard().get("goblin").withPosition(new Position(x, y)).withRadius(0.25);
     }
 
     private static boolean perceives(Entity viewer, Entity other, Shape.Polygon... walls) {

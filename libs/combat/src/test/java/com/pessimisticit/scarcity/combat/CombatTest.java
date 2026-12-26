@@ -91,9 +91,9 @@ class CombatTest {
             entities.put(TestArea.WALL, TestArea.wall(6.5, 3.0, 7.0, 5.0).withId(TestArea.WALL));
         }
         FakeContext ctx = new FakeContext(TestArea.ROOM, entities, new ScriptedRandom());
-        ctx.createItem(ORBITER, ItemPrototypes.get("pebble"));
-        ctx.createItem(ORBITER, ItemPrototypes.get("longsword"));
-        ctx.createItem(PILLAR, ItemPrototypes.get("dagger"));
+        ctx.createItem(ORBITER, ItemPrototypes.standard().get("pebble"));
+        ctx.createItem(ORBITER, ItemPrototypes.standard().get("longsword"));
+        ctx.createItem(PILLAR, ItemPrototypes.standard().get("dagger"));
         return new Actor(ORBITER, ctx.peek(ORBITER), ctx);
     }
 
@@ -128,8 +128,8 @@ class CombatTest {
     void theRangeGrowsWithStrengthAndDexterityAsTheWeaponSplitsThem() {
         Entity strong = TestArea.orbiter().withAttributes(new Attributes(1.0, 8.0, 2.0, 1.0));
         Entity deft = TestArea.orbiter().withAttributes(new Attributes(1.0, 2.0, 8.0, 1.0));
-        Item dagger = ItemPrototypes.get("dagger");
-        Item hatchet = ItemPrototypes.get("hatchet");
+        Item dagger = ItemPrototypes.standard().get("dagger");
+        Item hatchet = ItemPrototypes.standard().get("hatchet");
         assertThat(new Missile(deft, dagger).range()).isCloseTo(Throw.RANGE * (1 + Math.log1p(6.8 / 4.0)), within(1e-9));
         assertThat(new Missile(deft, dagger).range()).isGreaterThan(new Missile(strong, dagger).range());
         assertThat(new Missile(strong, hatchet).range()).isGreaterThan(new Missile(deft, hatchet).range());

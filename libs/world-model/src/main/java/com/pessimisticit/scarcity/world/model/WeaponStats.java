@@ -62,6 +62,6 @@ public record WeaponStats(
     }
 
     private static double varied(RandomGenerator rng, double value) {
-        return Draws.vary(rng, value, Draws.VARIATION).value();
+        return new Draws(rng).vary(value, Draws.VARIATION).value();
     }
 }

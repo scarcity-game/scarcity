@@ -38,7 +38,7 @@ class ClearStepTest {
     }
 
     private static Entity mouse(double x, double y) {
-        return Prototypes.get("mouse").withPosition(new Position(x, y)).withId(MOUSE);
+        return Prototypes.standard().get("mouse").withPosition(new Position(x, y)).withId(MOUSE);
     }
 
     private static Choice.Situation situation(Entity mouse, Map<String, Entity> others) {

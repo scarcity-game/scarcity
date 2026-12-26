@@ -129,10 +129,10 @@ public final class Seeder {
             MaterialPatterns.draw(seed.value()).draws()
                     .forEach((name, draw) -> LOG.debug("game {} seed {}: {} {}", WorldIds.DIVE_GAME, seed, name, draw));
         }
-        Levels.Level level = Levels.make(0, recipe.rng(), recipe.ranges(), recipe.spawnTable());
+        Levels.Level level = new Levels(recipe.ranges(), recipe.spawnTable()).make(0, recipe.rng());
         Entity diver = DiveGame.diver(level).withId(WorldIds.DIVER);
         List<Inhabitant> mobs = IntStream.range(0, level.mobs().size())
-                .mapToObj(index -> level.mobs().get(index).withId(WorldIds.diveMob(index))).toList();
+                .mapToObj(index -> level.mobs().get(index).withId(WorldIds.DIVE_MOBS.id(index))).toList();
         List<FilledStash> finds = level.finds().stream().map(find -> find.withId(ResourceKind.ENTITY.newId(recipe.rng())))
                 .toList();
         create(WorldIds.DIVE_GAME, null, game);
@@ -144,7 +144,7 @@ public final class Seeder {
         children.add(diver);
         mobs.forEach(mob -> children.add(mob.creature()));
         for (int i = 0; i < level.walls().size(); i++) {
-            children.add(level.walls().get(i).withId(WorldIds.diveWall(i)));
+            children.add(level.walls().get(i).withId(WorldIds.DIVE_WALLS.id(i)));
         }
         children.addAll(level.cells());
         finds.forEach(find -> children.add(find.stash()));
@@ -158,15 +158,15 @@ public final class Seeder {
 
     /** Versions after: game 2, area 10, the orbiter 2, the rest 1 (creating a child bumps its parent). */
     private void fresh() {
-        create(WorldIds.GAME, null, TestArea.game());
-        create(WorldIds.AREA, WorldIds.GAME, TestArea.area());
-        create(WorldIds.PILLAR, WorldIds.AREA, TestArea.pillar());
-        create(WorldIds.ORBITER, WorldIds.AREA, TestArea.orbiter());
-        create(WorldIds.PEBBLES, WorldIds.ORBITER, TestArea.pebbles());
-        create(WorldIds.MOUSE_1, WorldIds.AREA, TestArea.mouse(0));
-        create(WorldIds.MOUSE_2, WorldIds.AREA, TestArea.mouse(1));
-        create(WorldIds.MOUSE_3, WorldIds.AREA, TestArea.mouse(2));
-        List<Entity> walls = TestArea.walls();
+        create(WorldIds.GAME, null, TestArea.standard().game());
+        create(WorldIds.AREA, WorldIds.GAME, TestArea.standard().area());
+        create(WorldIds.PILLAR, WorldIds.AREA, TestArea.standard().pillar());
+        create(WorldIds.ORBITER, WorldIds.AREA, TestArea.standard().orbiter());
+        create(WorldIds.PEBBLES, WorldIds.ORBITER, TestArea.standard().pebbles());
+        create(WorldIds.MOUSE_1, WorldIds.AREA, TestArea.standard().mouse(0));
+        create(WorldIds.MOUSE_2, WorldIds.AREA, TestArea.standard().mouse(1));
+        create(WorldIds.MOUSE_3, WorldIds.AREA, TestArea.standard().mouse(2));
+        List<Entity> walls = TestArea.standard().walls();
         for (int i = 0; i < walls.size(); i++) {
             create(WorldIds.WALLS.get(i), WorldIds.AREA, walls.get(i));
         }

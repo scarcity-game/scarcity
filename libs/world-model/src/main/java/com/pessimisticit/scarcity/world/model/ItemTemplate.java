@@ -35,12 +35,12 @@ public record ItemTemplate(@JsonProperty(required = true) String prototype, Qual
      */
     public Item make(RandomGenerator rng) {
         Item prototypeItem = prototypeItem(prototype, quality);
-        return prototypeItem.of(Draws.vary(rng, prototypeItem.mass(), Draws.VARIATION).value()).varied(rng);
+        return prototypeItem.of(new Draws(rng).vary(prototypeItem.mass(), Draws.VARIATION).value()).varied(rng);
     }
 
     /** {@code prototype}'s prototype, made with {@code quality} when there is one. */
     private static Item prototypeItem(String prototype, Quality quality) {
-        Item plain = ItemPrototypes.get(prototype);
+        Item plain = ItemPrototypes.standard().get(prototype);
         if (quality == null) {
             return plain;
         }

@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.within;
 
+import com.pessimisticit.scarcity.world.model.Aptitudes;
 import com.pessimisticit.scarcity.world.model.Creature;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.EntityTemplate;
@@ -128,7 +129,7 @@ class SkillsTest {
 
     @Test
     void aCharactersAptitudesAreItsClassesTimesItsRacesModifiers() {
-        Map<String, Double> combined = Skills.combinedAptitudes(ordered("swords", 1.3, "dodging", 0.9),
+        Map<String, Double> combined = new Aptitudes(ordered("swords", 1.3, "dodging", 0.9)).times(
                 ordered("dodging", 1.2, "unarmed", 1.5));
         assertThat(combined).containsExactly(Map.entry("swords", 1.3), Map.entry("dodging", 0.9 * 1.2),
                 Map.entry("unarmed", 1.5));
@@ -157,7 +158,7 @@ class SkillsTest {
     @Test
     void skillsAreVariedAboveZeroOnlyInOrder() {
         Entity goblin = ctx(ordered("unarmed", 2.0, "dodging", 0.0, "swords", 4.0)).peek(GOBLIN);
-        Entity varied = goblin.withSkills(Skills.varied(goblin.skills(), new ScriptedRandom().normal(1.0, -1.0)));
+        Entity varied = goblin.withSkills(new Skills(goblin.skills()).varied(new ScriptedRandom().normal(1.0, -1.0)));
         assertThat(varied.skills().keySet()).containsExactly("unarmed", "dodging", "swords");
         assertThat(varied.skill("unarmed")).isEqualTo(2.0 * 1.05, within(1e-12));
         assertThat(varied.skill("dodging")).isZero();

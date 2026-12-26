@@ -8,12 +8,11 @@ import java.util.stream.Stream;
 /** Every item class: a blank of each, made afresh. A new item is one line here. */
 public final class ItemList {
 
-    private ItemList() {
-    }
+    private final List<Item> blanks;
 
-    /** A blank of every item class, not checked yet. */
-    public static List<Item> all() {
-        return Stream.<Supplier<Item>>of(
+    /** Makes a blank of every item class. */
+    public ItemList() {
+        this.blanks = Stream.<Supplier<Item>>of(
                 Amulet::new, BattleAxe::new, Brigandine::new, Broadsword::new, Buckler::new, ChainMail::new,
                 Cloak::new, Club::new, Coif::new, CopperBracelet::new, CopperRing::new, Dagger::new, Dirk::new,
                 Flail::new, Gauntlets::new, Glaive::new, GreatAxe::new, GreatClub::new, GreatFlail::new,
@@ -26,5 +25,10 @@ public final class ItemList {
                 StuddedArmour::new, TowerShield::new, Warhammer::new)
                 .map(Supplier::get)
                 .toList();
+    }
+
+    /** A blank of every item class, not checked yet. */
+    public List<Item> all() {
+        return blanks;
     }
 }

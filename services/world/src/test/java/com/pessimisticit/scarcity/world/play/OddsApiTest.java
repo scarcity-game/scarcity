@@ -30,7 +30,7 @@ class OddsApiTest extends WorldTest {
     }
 
     private void insertGoblin(String id) {
-        Entity goblin = Prototypes.get("goblin").withPosition(new Position(2.0, 2.0))
+        Entity goblin = Prototypes.standard().get("goblin").withPosition(new Position(2.0, 2.0))
                 .withAttributes(new Attributes(1.0, 4.0, 5.0, 1.0)).withId(id);
         tx.executeWithoutResult(transaction -> store.create(goblin, WorldIds.AREA));
     }
@@ -73,8 +73,8 @@ class OddsApiTest extends WorldTest {
         insertGoblin(GOBLIN);
         insertGoblin(OTHER);
         String token = TestSupport.validToken();
-        Item dagger = ItemPrototypes.get("dagger").withId("item:00000000-0000-4000-8000-0000000000fc");
-        Item sword = ItemPrototypes.get("longsword").withId("item:00000000-0000-4000-8000-0000000000fb");
+        Item dagger = ItemPrototypes.standard().get("dagger").withId("item:00000000-0000-4000-8000-0000000000fc");
+        Item sword = ItemPrototypes.standard().get("longsword").withId("item:00000000-0000-4000-8000-0000000000fb");
         tx.executeWithoutResult(_ -> {
             store.create(dagger, GOBLIN);
             store.create(sword, GOBLIN);

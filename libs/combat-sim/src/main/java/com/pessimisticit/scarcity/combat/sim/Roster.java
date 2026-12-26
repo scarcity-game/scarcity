@@ -52,7 +52,7 @@ public record Roster(
                     () -> new IllegalArgumentException("loadouts." + name + ": points for level " + key
                             + ", which is no fighter level"));
             int spent = row.values().stream().mapToInt(Integer::intValue).sum();
-            int points = Progression.SKILL_POINTS_PER_LEVEL * (Progression.characterLevel(level) - 1);
+            int points = Progression.SKILL_POINTS_PER_LEVEL * (new Progression(level).characterLevel() - 1);
             if (spent > points) {
                 throw new IllegalArgumentException("loadouts." + name + ".points." + key + ": spends " + spent
                         + " points of the " + points + " a level " + key + " character has");

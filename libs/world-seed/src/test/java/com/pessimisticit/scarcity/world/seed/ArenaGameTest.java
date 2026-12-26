@@ -113,7 +113,7 @@ class ArenaGameTest {
         ArenaGame.Options options = options("{\"dens\":[{\"prototype\":\"goblin\",\"count\":1},"
                 + "{\"prototype\":\"ancient-dragon\",\"count\":1}]}");
         double cellSide = options.creatures().cellSide();
-        double dragon = Prototypes.get("ancient-dragon").radius();
+        double dragon = Prototypes.standard().get("ancient-dragon").radius();
         assertThat(cellSide).isEqualTo(WorldGen.cellSize(dragon * (1 + 3 * Draws.VARIATION)));
         assertThat(2 * dragon * (1 + 3 * Draws.VARIATION)).isLessThanOrEqualTo(cellSide * WorldGen.FILL + 1e-12);
         ArenaGame.Arena arena = new ArenaGame(Characters.standard()).make(options, OWNER, new SplittableRandom(1), "abc123");
@@ -204,7 +204,8 @@ class ArenaGameTest {
 
     @Test
     void everyArenaMobFights() {
-        assertThat(ArenaGame.MOBS).allMatch(prototype -> Prototypes.get(prototype).actions().contains("strike"));
+        assertThat(ArenaGame.MOBS).allMatch(prototype -> Prototypes.standard().get(prototype).actions()
+                .contains("strike"));
     }
 
     @Test

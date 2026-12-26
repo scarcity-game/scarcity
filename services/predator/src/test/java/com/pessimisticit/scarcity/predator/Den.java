@@ -64,7 +64,7 @@ final class Den {
 
     /** A beast as the service reads it, with {@code share} of its hp. */
     static Entity beast(String prototype, String id, Position at, double share) {
-        Entity whole = Prototypes.get(prototype).withPosition(at).withId(id).withVersion(1);
+        Entity whole = Prototypes.standard().get(prototype).withPosition(at).withId(id).withVersion(1);
         return WorldJson.fromJson(WorldJson.toJson(whole.withHp(share * whole.maxHp())), Entity.class);
     }
 

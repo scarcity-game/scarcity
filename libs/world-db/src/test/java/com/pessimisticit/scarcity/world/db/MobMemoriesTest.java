@@ -37,13 +37,13 @@ class MobMemoriesTest extends DbTest {
             String game = ResourceKind.GAME.newId(IDS);
             resourceStore.create(new Game("game").withId(game), null);
             resourceStore.create(new Area("area", 0.0).withId(area), game);
-            Entity made = Prototypes.get("goblin").withPosition(new Position(0.0, 0.0));
+            Entity made = Prototypes.standard().get("goblin").withPosition(new Position(0.0, 0.0));
             resourceStore.create(made.withId(goblin), area);
         });
     }
 
     private static TurnRequest turn(String mob, Memory memory, Cell... cells) {
-        return TurnRequest.builder().area("area").entity(mob).self(Prototypes.get("goblin").withId(mob))
+        return TurnRequest.builder().area("area").entity(mob).self(Prototypes.standard().get("goblin").withId(mob))
                 .cells(List.of(cells)).memory(memory).build();
     }
 

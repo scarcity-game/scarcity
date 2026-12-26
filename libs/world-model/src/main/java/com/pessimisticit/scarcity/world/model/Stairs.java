@@ -47,12 +47,12 @@ public final class Stairs extends Fixed {
 
     /** Stairs down with the prototype's defaults, leading nowhere until someone takes them. */
     public static Stairs down(String name) {
-        return (Stairs) Prototypes.get(DOWN).withName(name);
+        return (Stairs) Prototypes.standard().get(DOWN).withName(name);
     }
 
     /** Stairs up with the prototype's defaults, leading nowhere until linked with {@link #withTo}. */
     public static Stairs up(String name) {
-        return (Stairs) Prototypes.get(UP).withName(name);
+        return (Stairs) Prototypes.standard().get(UP).withName(name);
     }
 
     public String to() {

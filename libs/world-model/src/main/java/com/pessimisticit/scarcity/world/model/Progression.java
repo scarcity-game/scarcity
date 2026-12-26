@@ -1,12 +1,12 @@
 package com.pessimisticit.scarcity.world.model;
 
 /**
- * How characters gain levels (docs/creatures.md, "Attributes"): the constants and the pure arithmetic of the
- * experience rules. A creature's {@code level} is a float whose floor is its character level
- * ({@link Attributes#characterLevel()}, at least 1) and whose fraction is its progress to the next. There is no
+ * A creature's {@code level}, and how characters gain levels (docs/creatures.md, "Attributes"): the constants and the
+ * pure arithmetic of the experience rules. The level is a float whose floor is the character level
+ * ({@link #characterLevel()}, at least 1) and whose fraction is the progress to the next. There is no
  * randomness here.
  */
-public final class Progression {
+public record Progression(double level) {
 
     /** The level an entity starts at. */
     public static final double START = 1.0;
@@ -49,69 +49,54 @@ public final class Progression {
 
     private static final double WORTH_POWER = 2.0;
 
-    private Progression() {
-    }
-
-    /**
-     * What toughness {@code level} multiplies max hp by: {@code 1 + soft(level, TOUGHNESS_K)}; 1 at 0. A creature's max
-     * hp is always its untoughened hp (its race's or species', plus what its levels added) times this, so every rule
-     * that changes its toughness or adds hp keeps that true ({@link Growth}).
-     */
-    public static double toughnessFactor(double level) {
-        return 1 + Soft.of(level, TOUGHNESS_K);
-    }
-
-    /** The character level of a {@code level}: its floor, and at least 1 (a species level varied below 1.0 is still level 1). */
-    public static int characterLevel(double level) {
+    /** The character level: the floor of {@code level}, at least 1 (a level varied below 1.0 is still level 1). */
+    public int characterLevel() {
         return (int) Math.max(1.0, Math.floor(level));
     }
 
     /**
-     * The experience the death of a creature of {@code level} is worth: {@code level^2}, of its exact level, so a
+     * The experience the death of a creature of this level is worth: {@code level^2}, of its exact level, so a
      * level 1 kill is worth 1, a level 0.5 kill 0.25 and a level 10 kill 100.
      */
-    public static double worth(double level) {
+    public double worth() {
         return Math.pow(level, WORTH_POWER);
     }
 
     /**
-     * The experience a whole character level {@code level} takes to cross: {@code 10 × level^2.5}. At level 1 that is
+     * The experience the whole character level of this one takes to cross: {@code 10 × level^2.5}. At level 1 that is
      * 10 kills of equal level (each worth 1); at level 4, 320 against a worth of 16 each, 20 kills; at level 10, 3162
      * against 100, about 32.
      */
-    public static double toNext(int level) {
-        return TO_NEXT_BASE * Math.pow(level, TO_NEXT_POWER);
+    public double toNext() {
+        return TO_NEXT_BASE * Math.pow(characterLevel(), TO_NEXT_POWER);
     }
 
-    /** The experience {@code level} still needs to reach the next character level: the part of {@link #toNext} left. */
-    public static double left(double level) {
-        int whole = characterLevel(level);
-        return (whole + 1 - level) * toNext(whole);
+    /** The experience still needed to reach the next character level: the part of {@link #toNext} left. */
+    public double left() {
+        return (characterLevel() + 1 - level) * toNext();
     }
 
-    /** The weight of a creature of {@code level} in splitting a kill's experience: its exact level to the {@link #SPLIT_POWER}. */
-    public static double weight(double level) {
+    /** The weight of this level in splitting a kill's experience: its exact level to the {@link #SPLIT_POWER}. */
+    public double weight() {
         return Math.pow(level, SPLIT_POWER);
     }
 
     /**
-     * {@code level} after it gains {@code share} experience: {@code level += share / toNext(floor(level))}, and when that
+     * The level after it gains {@code share} experience: {@code level += share / toNext(floor(level))}, and when that
      * passes the next whole number, only the experience up to it is spent at this level's rate and the rest carries
      * over at the new level's, so one big share crosses several levels.
      */
-    public static double advance(double level, double share) {
-        double now = level;
+    public double advance(double share) {
+        Progression now = this;
         double unspent = share;
         while (unspent > 0) {
-            int whole = characterLevel(now);
-            double rate = toNext(whole);
-            double needed = left(now);
+            double needed = now.left();
             if (unspent < needed) {
-                return now + unspent / rate;
+                return now.level + unspent / now.toNext();
             }
             unspent -= needed;
-            now = whole + 1;
+            now = new Progression(now.characterLevel() + 1);
         }
-        return now;
+        return now.level;
     }
 }

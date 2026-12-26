@@ -73,7 +73,7 @@ public final class Bash implements Action<Bash.Params> {
      * {@code BASE_DAMAGE × (1 + soft(kg, MASS_K))}, {@link #ACCURACY}, {@link #REACH} and {@link #BASH_TIME}.
      */
     public static WeaponStats blowOf(double grams) {
-        double damage = BASE_DAMAGE * (1 + Soft.of(grams / GRAMS_PER_KILOGRAM, MASS_K));
+        double damage = BASE_DAMAGE * (1 + new Soft(MASS_K).of(grams / GRAMS_PER_KILOGRAM));
         return new WeaponStats(MeleeAttack.SHIELDS, damage, DamageTypes.BLUDGEONING, ACCURACY, REACH, BASH_TIME, 0.0);
     }
 

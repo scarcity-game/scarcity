@@ -41,7 +41,7 @@ public final class Arms {
 
     /** How much longer the mass of what it wields makes its strike; 1 for a natural weapon. */
     double slowing() {
-        return wielded() ? 1 + Soft.of(kilograms() / entity.attributes().strength(), Strike.MASS_K) : 1.0;
+        return wielded() ? 1 + new Soft(Strike.MASS_K).of(kilograms() / entity.attributes().strength()) : 1.0;
     }
 
     /** The weapon the blow is struck with. */

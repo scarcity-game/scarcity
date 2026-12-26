@@ -50,8 +50,8 @@ class LevelsTest {
         // Small levels (#442): placing the stairs and the mobs doesn't depend on a level's size,
         // and full-size levels made this the slowest test in the module.
         for (int seed = 0; seed < 200; seed++) {
-            Levels.Level level = Levels.make(seed % 25, new SplittableRandom(seed), SMALL,
-                    SpawnTable.of(SpawnTable.DUNGEON));
+            Levels.Level level = new Levels(SMALL, SpawnTable.of(SpawnTable.DUNGEON))
+                    .make(seed % 25, new SplittableRandom(seed));
             assertClear(level, level.up(), DIVER, "the diver on the stairs up, seed " + seed);
             assertClear(level, level.stairsDown().position(), 0.0, "the stairs down, seed " + seed);
             List<Entity> bodies = new ArrayList<>(List.of(DiveGame.diver(level)));
@@ -71,12 +71,12 @@ class LevelsTest {
         int made = 0;
         for (int seed = 0; made < 40; seed++) {
             String way = Levels.STRATEGIES.get(
-                    Draws.categorical(new SplittableRandom(seed), Levels.STRATEGY_WEIGHTS).value());
+                    new Draws(new SplittableRandom(seed)).categorical(Levels.STRATEGY_WEIGHTS).value());
             if (!way.equals("voronoi-drunkards-walk")) {
                 continue;
             }
-            Levels.Level level = Levels.make(made % 25, new SplittableRandom(seed),
-                    made % 4 == 0 ? LevelShape.Ranges.FULL : SMALL, SpawnTable.of(SpawnTable.DUNGEON));
+            Levels.Level level = new Levels(made % 4 == 0 ? LevelShape.Ranges.FULL : SMALL,
+                    SpawnTable.of(SpawnTable.DUNGEON)).make(made % 25, new SplittableRandom(seed));
             Set<Cell> reached = reached(level, level.passage());
             assertThat(reached).as("the stairs down, seed " + seed)
                     .contains(cellAt(level, level.stairsDown().position()));
@@ -120,12 +120,12 @@ class LevelsTest {
         Map<String, Integer> made = new HashMap<>();
         for (int seed = 0; made.size() < Levels.STRATEGIES.size() || Collections.min(made.values()) < 10; seed++) {
             String way = Levels.STRATEGIES.get(
-                    Draws.categorical(new SplittableRandom(seed), Levels.STRATEGY_WEIGHTS).value());
+                    new Draws(new SplittableRandom(seed)).categorical(Levels.STRATEGY_WEIGHTS).value());
             if (made.merge(way, 1, Integer::sum) > 10) {
                 continue;
             }
-            Levels.Level level = Levels.make(seed % 25, new SplittableRandom(seed), SMALL,
-                    SpawnTable.of(SpawnTable.DUNGEON));
+            Levels.Level level = new Levels(SMALL, SpawnTable.of(SpawnTable.DUNGEON))
+                    .make(seed % 25, new SplittableRandom(seed));
             String which = way + ", seed " + seed;
             Set<Cell> reached = reached(level, Levels.PASSER_RADIUS);
             assertThat(level.finds()).as(which).isNotEmpty();
@@ -153,14 +153,14 @@ class LevelsTest {
 
     /** The finds of a level of {@code ranges}, on average over 40. */
     private static double meanFinds(LevelShape.Ranges ranges) {
-        return IntStream.range(0, 40).map(seed -> Levels.make(0, new SplittableRandom(seed), ranges,
-                SpawnTable.of(SpawnTable.DUNGEON)).finds().size()).average().orElseThrow();
+        return IntStream.range(0, 40).map(seed -> new Levels(ranges, SpawnTable.of(SpawnTable.DUNGEON))
+                .make(0, new SplittableRandom(seed)).finds().size()).average().orElseThrow();
     }
 
     @Test
     void aLevelIsAFunctionOfItsDraws() {
-        Levels.Level first = Levels.make(3, new SplittableRandom(7));
-        Levels.Level second = Levels.make(3, new SplittableRandom(7));
+        Levels.Level first = Levels.mainDungeon().make(3, new SplittableRandom(7));
+        Levels.Level second = Levels.mainDungeon().make(3, new SplittableRandom(7));
 
         assertThat(first.walls()).usingRecursiveFieldByFieldElementComparator().isEqualTo(second.walls());
         assertThat(first.up()).isEqualTo(second.up());
@@ -173,9 +173,9 @@ class LevelsTest {
     void theStrategyIsDrawnAndTheLogNamesTheTessellationAndGeneratorWithTheirParameters() {
         Set<Object> seen = new HashSet<>();
         for (int seed = 0; seed < 40; seed++) {
-            Levels.Level level = Levels.make(0, new SplittableRandom(seed), SMALL, Mice.TABLE);
+            Levels.Level level = new Levels(SMALL, Mice.TABLE).make(0, new SplittableRandom(seed));
             String way = Levels.STRATEGIES.get(
-                    Draws.categorical(new SplittableRandom(seed), Levels.STRATEGY_WEIGHTS).value());
+                    new Draws(new SplittableRandom(seed)).categorical(Levels.STRATEGY_WEIGHTS).value());
             seen.add(way);
             assertThat(level.tessellation().get("type"))
                     .isEqualTo(way.replace("-maze", "").replace("-drunkards-walk", ""));
@@ -193,7 +193,7 @@ class LevelsTest {
     void aVoronoiLevelDrawsItsRelaxationRoundsAndTheLogShowsThem() {
         Set<Object> rounds = new HashSet<>();
         for (int seed = 0; seed < 60; seed++) {
-            Levels.Level level = Levels.make(0, new SplittableRandom(seed), SMALL, Mice.TABLE);
+            Levels.Level level = new Levels(SMALL, Mice.TABLE).make(0, new SplittableRandom(seed));
             Map<?, ?> params = (Map<?, ?>) level.tessellation().get("params");
             if (!"voronoi".equals(level.tessellation().get("type"))) {
                 assertThat(params.containsKey("relaxations")).isFalse();
@@ -207,9 +207,10 @@ class LevelsTest {
 
     @Test
     void theMouseIsVariedAroundItsPrototype() {
-        Entity prototype = Prototypes.get("mouse");
+        Entity prototype = Prototypes.standard().get("mouse");
         for (int seed = 0; seed < 50; seed++) {
-            Entity mouse = Levels.make(0, new SplittableRandom(seed), SMALL, Mice.TABLE).mobs().getFirst().creature();
+            Entity mouse = new Levels(SMALL, Mice.TABLE).make(0, new SplittableRandom(seed)).mobs().getFirst()
+                    .creature();
             assertVaried(mouse.radius(), prototype.radius());
             assertVaried(mouse.mass(), prototype.mass());
             assertVaried(mouse.speed(), prototype.speed());
@@ -232,9 +233,9 @@ class LevelsTest {
     void theWallsAreOfTheDrawnMaterialAndWeighTheirAreaOfItThreeMetresTall() {
         Set<String> seen = new HashSet<>();
         for (int seed = 0; seed < 60; seed++) {
-            Levels.Level level = Levels.make(0, new SplittableRandom(seed), SMALL, Mice.TABLE);
+            Levels.Level level = new Levels(SMALL, Mice.TABLE).make(0, new SplittableRandom(seed));
             SplittableRandom rng = new SplittableRandom(seed);
-            Draws.categorical(rng, Levels.STRATEGY_WEIGHTS);
+            new Draws(rng).categorical(Levels.STRATEGY_WEIGHTS);
             Material material = new Chance(rng).wallMaterial();
             assertThat(level.material()).isEqualTo(material);
             seen.add(material.name());
@@ -252,9 +253,9 @@ class LevelsTest {
     @Test
     void theStairsMassesAreVariedAroundThePrototypes() {
         for (int seed = 0; seed < 30; seed++) {
-            Levels.Level level = Levels.make(1, new SplittableRandom(seed), SMALL, Mice.TABLE);
-            assertVaried(level.stairsUp(null, null).mass(), Prototypes.get("stairs-up").mass());
-            assertVaried(level.stairsDown().mass(), Prototypes.get("stairs-down").mass());
+            Levels.Level level = new Levels(SMALL, Mice.TABLE).make(1, new SplittableRandom(seed));
+            assertVaried(level.stairsUp(null, null).mass(), Prototypes.standard().get("stairs-up").mass());
+            assertVaried(level.stairsDown().mass(), Prototypes.standard().get("stairs-down").mass());
             assertThat(level.stairsUp(null, null).position()).isEqualTo(level.up());
         }
     }
@@ -263,21 +264,21 @@ class LevelsTest {
     void theDiveGamesPatternsComeFromItsSeedAndNotFromItsFirstLevel() {
         GameSeed seed = new GameSeed(5L, "abc123");
         Map<String, String> patterns = new DiveGame("abc123").game(seed).materialPatterns();
-        Levels.Level level = Levels.make(0, new SplittableRandom(5));
+        Levels.Level level = Levels.mainDungeon().make(0, new SplittableRandom(5));
 
         assertThat(patterns).containsOnlyKeys(Materials.all().stream().filter(Material::drawable).map(Material::name).toList())
                 .isEqualTo(MaterialPatterns.draw(5L).patterns());
         assertThat(new DiveGame("abc123").game(seed).seed()).isEqualTo(seed);
         assertThat(level.material()).as("the level's first draws are its own")
-                .isEqualTo(Levels.make(0, new SplittableRandom(5)).material());
+                .isEqualTo(Levels.mainDungeon().make(0, new SplittableRandom(5)).material());
     }
 
     @Test
     void theHandMadeRoomsMiceStayAtThePrototypesValues() {
         for (int i = 0; i < 3; i++) {
-            assertThat(TestArea.mouse(i).radius()).isEqualTo(0.04);
-            assertThat(TestArea.mouse(i).mass()).isEqualTo(20.0);
-            assertThat(TestArea.mouse(i).speed()).isEqualTo(0.5);
+            assertThat(TestArea.standard().mouse(i).radius()).isEqualTo(0.04);
+            assertThat(TestArea.standard().mouse(i).mass()).isEqualTo(20.0);
+            assertThat(TestArea.standard().mouse(i).speed()).isEqualTo(0.5);
         }
     }
 

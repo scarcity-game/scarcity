@@ -11,7 +11,13 @@ import java.util.random.RandomGenerator;
 /** How the game makes a mob from its prototype, for a den ({@link SpawnMake}) and for a new level alike. */
 public final class Spawned {
 
-    private Spawned() {
+    private final RandomGenerator rng;
+    private final Draws draws;
+
+    /** Makes mobs with what {@code rng} draws. */
+    public Spawned(RandomGenerator rng) {
+        this.rng = rng;
+        this.draws = new Draws(rng);
     }
 
     /**
@@ -20,13 +26,13 @@ public final class Spawned {
      * ({@link Growth#toughenedAtMaking}). Its radius is the caller's to vary, first, since where it fits depends on it.
      * It keeps its prototype's controller: the intelligence its species names.
      */
-    public static Entity varied(RandomGenerator rng, Entity base) {
+    public Entity varied(Entity base) {
         Entity mob = base;
         if (mob.mass() != null) {
-            mob = mob.withMass(vary(rng, mob.mass()));
+            mob = mob.withMass(vary(mob.mass()));
         }
         if (mob.speed() != null) {
-            mob = mob.withSpeed(vary(rng, mob.speed()));
+            mob = mob.withSpeed(vary(mob.speed()));
         }
         Attributes attributes = mob.attributes();
         if (attributes != null) {
@@ -35,14 +41,14 @@ public final class Spawned {
         if (mob instanceof Creature creature) {
             mob = creature.withNaturalWeaponVaried(rng).withNaturalProtectionVaried(rng);
         }
-        mob = mob.withSkills(Skills.varied(mob.skills(), rng));
+        mob = mob.withSkills(new Skills(mob.skills()).varied(rng));
         if (mob.hpPerLevel() != null) {
-            mob = mob.withHpPerLevel(vary(rng, mob.hpPerLevel()));
+            mob = mob.withHpPerLevel(vary(mob.hpPerLevel()));
         }
         return new Growth(mob).toughenedAtMaking();
     }
 
-    private static double vary(RandomGenerator rng, double value) {
-        return Draws.vary(rng, value, Draws.VARIATION).value();
+    private double vary(double value) {
+        return draws.vary(value, Draws.VARIATION).value();
     }
 }

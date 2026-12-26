@@ -2,6 +2,7 @@ package com.pessimisticit.scarcity.world.model;
 
 import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -11,9 +12,24 @@ import java.util.Map;
  */
 public final class ItemPrototypes {
 
-    private static final Map<String, Item> PROTOTYPES = load();
+    private static final ItemPrototypes STANDARD = new ItemPrototypes(Content.get().items());
 
-    private ItemPrototypes() {
+    private final Map<String, Item> byName;
+
+    private ItemPrototypes(List<Item> items) {
+        Map<String, Item> found = new LinkedHashMap<>();
+        for (Item item : items) {
+            item.validate();
+            if (found.putIfAbsent(item.prototype(), item) != null) {
+                throw new IllegalStateException("two item classes are " + item.prototype());
+            }
+        }
+        this.byName = Collections.unmodifiableMap(found);
+    }
+
+    /** The prototypes of the game's {@link Content}. */
+    public static ItemPrototypes standard() {
+        return STANDARD;
     }
 
     /**
@@ -21,9 +37,9 @@ public final class ItemPrototypes {
      *
      * @throws IllegalArgumentException if no item class has it
      */
-    public static Item get(String prototype) {
+    public Item get(String prototype) {
         Check.text(prototype, "prototype");
-        Item item = PROTOTYPES.get(prototype);
+        Item item = byName.get(prototype);
         if (item == null) {
             throw new IllegalArgumentException("prototype: no item prototype '" + prototype + "'");
         }
@@ -31,23 +47,13 @@ public final class ItemPrototypes {
     }
 
     /** Every item class's prototype, by name. */
-    public static Map<String, Item> all() {
-        return PROTOTYPES;
+    public Map<String, Item> all() {
+        return byName;
     }
 
     /** The class that reads a stored item of {@code prototype}. */
-    static Class<? extends Item> classOf(String prototype) {
+    Class<? extends Item> classOf(String prototype) {
         return get(prototype).getClass();
     }
 
-    private static Map<String, Item> load() {
-        Map<String, Item> byName = new LinkedHashMap<>();
-        for (Item item : Content.get().items()) {
-            item.validate();
-            if (byName.putIfAbsent(item.prototype(), item) != null) {
-                throw new IllegalStateException("two item classes are " + item.prototype());
-            }
-        }
-        return Collections.unmodifiableMap(byName);
-    }
 }

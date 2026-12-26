@@ -127,7 +127,7 @@ public final class Step implements Action<Step.Params> {
     }
 
     private static double quietness(double dexterity) {
-        return 1 + Soft.of(dexterity, DEXTERITY_K);
+        return 1 + new Soft(DEXTERITY_K).of(dexterity);
     }
 
     /** What {@code dexterity} divides the loudness of a step by: {@code 1 + soft(dexterity, DEXTERITY_K)}. */

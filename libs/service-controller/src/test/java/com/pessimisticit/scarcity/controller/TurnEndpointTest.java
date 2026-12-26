@@ -178,7 +178,7 @@ class TurnEndpointTest {
     }
 
     private static Entity mouse() {
-        return Prototypes.get("mouse").withActions(List.of("step", "wait"))
+        return Prototypes.standard().get("mouse").withActions(List.of("step", "wait"))
                 .withPosition(new Position(0.5, 0.5)).withId(MOUSE);
     }
 

@@ -155,7 +155,7 @@ public final class ArenaGame {
         /** Each chosen faction hostile to every other chosen one, in the dens' order; never to {@code player}. */
         Map<String, Faction> factions() {
             Set<String> chosen = new LinkedHashSet<>();
-            dens.forEach(den -> chosen.add(Prototypes.get(den.prototype()).faction()));
+            dens.forEach(den -> chosen.add(Prototypes.standard().get(den.prototype()).faction()));
             Map<String, Faction> factions = new LinkedHashMap<>();
             for (String faction : chosen) {
                 factions.put(faction, new Faction(chosen.stream().filter(other -> !other.equals(faction)).toList()));
@@ -211,7 +211,7 @@ public final class ArenaGame {
                 .toList();
         return new Arena(game.withId(ResourceKind.GAME.newId(rng)),
                 area.withId(ResourceKind.AREA.newId(rng)), character, dens, walls, room.cells(),
-                ArenaRack.make(rng), generation(options, choice, creatures));
+                new ArenaRack(rng).make(), generation(options, choice, creatures));
     }
 
     private static Entity den(String prototype, Position spot) {

@@ -39,26 +39,26 @@ class WeaponsTest {
         assertThat(weapon("dagger").skill()).isEqualTo("daggers");
         assertThat(weapon("great-club").skill()).isEqualTo("clubs");
         assertThat(weapon("great-club").damageTypes()).isEqualTo(DamageTypes.BLUDGEONING);
-        assertThat(ItemPrototypes.get("buckler")).isNotInstanceOf(Weapon.class);
+        assertThat(ItemPrototypes.standard().get("buckler")).isNotInstanceOf(Weapon.class);
         assertThat(weapon("dagger").strikeTime())
                 .isLessThan(weapon("great-club").strikeTime());
     }
 
     @Test
     void anItemsWeaponIsVariedAroundThePrototypesAndAnItemWithNoneIsUnchanged() {
-        Weapon sword = (Weapon) ItemPrototypes.get("short-sword");
+        Weapon sword = (Weapon) ItemPrototypes.standard().get("short-sword");
         Weapon varied = (Weapon) sword.varied(new SplittableRandom(7));
         assertThat(varied.weapon()).isNotEqualTo(sword.weapon());
         assertThat(varied.weapon().skill()).isEqualTo("swords");
         assertThat(varied.weapon().damageTypes()).isEqualTo(sword.weapon().damageTypes());
         assertThat(varied.weapon().damage()).isBetween(sword.weapon().damage() * 0.7, sword.weapon().damage() * 1.3);
-        Item collar = ItemPrototypes.get("spiked-collar");
+        Item collar = ItemPrototypes.standard().get("spiked-collar");
         assertThat(collar.varied(new SplittableRandom(7))).isSameAs(collar);
     }
 
     @Test
     void anItemsArmourIsVariedAroundThePrototypesAndACoverageStays() {
-        Armour armour = (Armour) ItemPrototypes.get("leather-armour");
+        Armour armour = (Armour) ItemPrototypes.standard().get("leather-armour");
         Armour varied = (Armour) armour.varied(new SplittableRandom(7));
         assertThat(varied.armour().coverage()).isEqualTo(armour.armour().coverage());
         assertThat(varied.armour().protection()).isNotEqualTo(armour.armour().protection());
@@ -69,14 +69,14 @@ class WeaponsTest {
 
     @Test
     void armourAgainstATypeIsNaturalPlusWhatIsWornTimesCoverage() {
-        Creature ogre = (Creature) Prototypes.get("young-ogre");
+        Creature ogre = (Creature) Prototypes.standard().get("young-ogre");
         ArmourStats cap = armour("leather-cap");
         assertThat(ogre.protection()).isEqualTo(ogre.naturalProtection());
         Creature capped = ogre.withWornProtection(cap.worn());
         assertThat(capped.protection().slashing())
                 .isCloseTo(ogre.naturalProtection().slashing() + cap.protection().slashing() * cap.coverage(),
                         within(1e-12));
-        assertThat(((Creature) Prototypes.get("goblin")).protection()).isEqualTo(Protection.NONE);
+        assertThat(((Creature) Prototypes.standard().get("goblin")).protection()).isEqualTo(Protection.NONE);
         Creature read = (Creature) WorldJson.fromJson(WorldJson.toJson(capped), Entity.class);
         assertThat(read.naturalProtection()).isEqualTo(ogre.naturalProtection());
         assertThat(read.wornProtection()).isEqualTo(cap.worn());
@@ -86,7 +86,7 @@ class WeaponsTest {
 
     @Test
     void everyMobSpeciesHasAnUnarmedNaturalWeapon() {
-        Mobs.all().forEach((name, species) -> {
+        Mobs.standard().all().forEach((name, species) -> {
             assertThat(species.naturalWeapon()).as(name).isNotNull();
             assertThat(species.naturalWeapon().skill()).as(name).isEqualTo("unarmed");
         });
@@ -95,7 +95,7 @@ class WeaponsTest {
     @Test
     void aCreaturesWeaponsAreWrittenAndReadBack() {
         WeaponStats sword = weapon("short-sword");
-        Creature goblin = ((Creature) Prototypes.get("goblin")).withWielding(new Wielding(sword, 1100.0));
+        Creature goblin = ((Creature) Prototypes.standard().get("goblin")).withWielding(new Wielding(sword, 1100.0));
         assertThat(WorldJson.toTree(goblin).get("naturalWeapon").get("skill").asString()).isEqualTo("unarmed");
         Creature read = (Creature) WorldJson.fromJson(WorldJson.toJson(goblin), Entity.class);
         assertThat(read.naturalWeapon()).isEqualTo(goblin.naturalWeapon());
@@ -104,16 +104,16 @@ class WeaponsTest {
     }
 
     private static WeaponStats weapon(String prototype) {
-        return ((Weapon) ItemPrototypes.get(prototype)).weapon();
+        return ((Weapon) ItemPrototypes.standard().get(prototype)).weapon();
     }
 
     private static ArmourStats armour(String prototype) {
-        return ((Armour) ItemPrototypes.get(prototype)).armour();
+        return ((Armour) ItemPrototypes.standard().get(prototype)).armour();
     }
 
     @Test
     void aKitsWeaponsAreVariedWhenTheCreatureIsMade() {
-        Creature skeleton = (Creature) Prototypes.get("skeleton");
+        Creature skeleton = (Creature) Prototypes.standard().get("skeleton");
         WeaponStats prototype = weapon("short-sword");
         List<WeaponStats> swords = new ArrayList<>();
         for (long seed = 0; seed < 50; seed++) {
