@@ -52,7 +52,9 @@ class ChoicesTest {
         stubWorld.close();
     }
 
-    /** A level with the diver at {@code (x, y)}, stairs up at (5, 4) and, if {@code down}, stairs down at (1.5, 1.5). */
+    /**
+     * A level with the diver at {@code (x, y)}, stairs up at (5, 4) and, if {@code down}, stairs down at (1.5, 1.5).
+     */
     private Entity level(double x, double y, boolean down) {
         version++;
         current = null;
@@ -208,7 +210,8 @@ class ChoicesTest {
     /** The box of the test above with a gap in its top at x 1.2 to 2, and a mouse asleep or awake that fills it. */
     private Entity levelWithAMouseInTheOnlyWay(boolean asleep) {
         Entity self = level(4.0, 4.0, true);
-        List<String> children = new ArrayList<>(List.of(Fixtures.STAIRS_UP, Fixtures.STAIRS_DOWN, Fixtures.DIVER, MOUSE));
+        List<String> children =
+                new ArrayList<>(List.of(Fixtures.STAIRS_UP, Fixtures.STAIRS_DOWN, Fixtures.DIVER, MOUSE));
         double[][] box = {{0.5, 0.5, 2.5, 0.7}, {0.5, 2.3, 1.2, 2.5}, {2.0, 2.3, 2.5, 2.5}, {0.5, 0.5, 0.7, 2.5},
             {2.3, 0.5, 2.5, 2.5}};
         for (int i = 0; i < box.length; i++) {
