@@ -30,7 +30,8 @@ class PlayerTest {
     private static final ObjectMapper JSON = new ObjectMapper();
     private static final String WAIT = "\"type\":\"wait\"";
     private static final String BUSY_ORBITER = StubWorld.IDLE_ORBITER.replace("\"controller\"",
-            "\"actionInProgress\":{\"type\":\"wait\",\"params\":{\"duration\":1.0},\"start\":0.0,\"end\":1.0,\"timing\":\"none\"},"
+            "\"actionInProgress\":{\"type\":\"wait\",\"params\":{\"duration\":1.0},\"start\":0.0,\"end\":1.0,"
+                    + "\"timing\":\"none\"},"
                     + "\"controller\"");
 
     private final StubWorld stubWorld;
@@ -87,7 +88,8 @@ class PlayerTest {
         do {
             outcome = turn(player);
         } while (++turns < 200 && !lastIntent().path("actionSpec").path("type").asText().equals("step"));
-        assertThat(lastIntent().path("actionSpec").path("type").asText()).as("a step within 200 turns").isEqualTo("step");
+        assertThat(lastIntent().path("actionSpec").path("type").asText()).as("a step within 200 turns")
+                .isEqualTo("step");
         assertThat(outcome).isEqualTo(Outcome.OK);
 
         JsonNode intent = lastIntent();
@@ -120,7 +122,8 @@ class PlayerTest {
 
     @Test
     void restCallsSwitchToANewTokenTenMinutesIntoAFifteenMinuteOne() {
-        Player player = player(Map.of("wait", 1.0)); // a turn: GET the entity, the area's entities and cells, POST the intent
+        // a turn: GET the entity, the area's entities and cells, POST the intent
+        Player player = player(Map.of("wait", 1.0));
         turn(player);
         testClock.advance(Duration.ofMinutes(10).minusSeconds(1));
         turn(player);
@@ -138,7 +141,8 @@ class PlayerTest {
 
     @Test
     void onlyTheEntitysActionsAreChosen() throws IOException {
-        stubWorld.entity(StubWorld.ORBITER, 1, StubWorld.IDLE_ORBITER.replace("[\"step\",\"wait\",\"throw\"]", "[\"wait\"]"));
+        stubWorld.entity(StubWorld.ORBITER, 1,
+                StubWorld.IDLE_ORBITER.replace("[\"step\",\"wait\",\"throw\"]", "[\"wait\"]"));
         Player player = player(Fixtures.WEIGHTS);
         for (int i = 0; i < 20; i++) {
             assertThat(turn(player)).isEqualTo(Outcome.OK);
@@ -150,7 +154,8 @@ class PlayerTest {
 
     @Test
     void anEntityWithNoneOfOrbitalsChoicesAmongItsActionsIsUnavailable() {
-        stubWorld.entity(StubWorld.ORBITER, 1, StubWorld.IDLE_ORBITER.replace("[\"step\",\"wait\",\"throw\"]", "[\"fly\"]"));
+        stubWorld.entity(StubWorld.ORBITER, 1,
+                StubWorld.IDLE_ORBITER.replace("[\"step\",\"wait\",\"throw\"]", "[\"fly\"]"));
         assertThat(turn(player(Fixtures.WEIGHTS))).isEqualTo(Outcome.UNAVAILABLE);
         assertThat(stubWorld.posts()).isEmpty();
     }
@@ -288,7 +293,8 @@ class PlayerTest {
 
     @Test
     void withoutWaitAmongItsActionsThereIsNoFallback() {
-        stubWorld.entity(StubWorld.ORBITER, 1, StubWorld.IDLE_ORBITER.replace("[\"step\",\"wait\",\"throw\"]", "[\"throw\"]"));
+        stubWorld.entity(StubWorld.ORBITER, 1,
+                StubWorld.IDLE_ORBITER.replace("[\"step\",\"wait\",\"throw\"]", "[\"throw\"]"));
         stubWorld.children(StubWorld.AREA, List.of(StubWorld.ORBITER));
         assertThat(turn(player(Map.of("throw", 1.0)))).isEqualTo(Outcome.UNAVAILABLE);
         assertThat(stubWorld.posts()).isEmpty();
@@ -303,7 +309,8 @@ class PlayerTest {
             stubWorld.entity(StubWorld.ORBITER, 1, StubWorld.IDLE_ORBITER);
             stubWorld.intents(body -> Answer.error(403, "not controlled by orbital"));
             assertThat(turn(player)).isEqualTo(Outcome.DENIED);
-            assertThat(logs.at(Level.ERROR)).hasSize(2).allSatisfy(message -> assertThat(message).startsWith("world refused orbital"));
+            assertThat(logs.at(Level.ERROR)).hasSize(2)
+                    .allSatisfy(message -> assertThat(message).startsWith("world refused orbital"));
         }
         assertThat(stubWorld.tokensIssued()).isEqualTo(2);
         assertThat(stubWorld.worldRequests().getLast().header("Authorization")).isEqualTo("Bearer token-2");
@@ -334,7 +341,8 @@ class PlayerTest {
         Player player = player(Fixtures.WEIGHTS);
         stubWorld.intents(body -> Answer.error(500, "boom"));
         assertThat(turn(player)).isEqualTo(Outcome.ERROR);
-        stubWorld.entity(StubWorld.ORBITER, 1, "{\"entityKind\":\"npc\",\"prototype\":\"orbiter\",\"position\":{\"x\":1.0,\"y\":1.0},\"wings\":2}");
+        stubWorld.entity(StubWorld.ORBITER, 1, "{\"entityKind\":\"npc\",\"prototype\":\"orbiter\","
+                + "\"position\":{\"x\":1.0,\"y\":1.0},\"wings\":2}");
         assertThat(turn(player)).isEqualTo(Outcome.ERROR);
     }
 

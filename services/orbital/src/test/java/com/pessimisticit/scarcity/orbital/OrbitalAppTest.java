@@ -71,7 +71,8 @@ class OrbitalAppTest {
 
     @Test
     void aTurnBecomesOneIntentAfterThinkingInOneTrace() throws Exception {
-        eventually(this::health, health -> health.path("components").path("subscription").path("status").asText().equals("UP"));
+        eventually(this::health,
+                health -> health.path("components").path("subscription").path("status").asText().equals("UP"));
         assertThat(WORLD.worldRequests()).as("nothing is played before a turn").isEmpty();
 
         WORLD.entity(StubWorld.ORBITER, 7, StubWorld.IDLE_ORBITER);
