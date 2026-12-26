@@ -82,8 +82,8 @@ public class Roaming {
     }
 
     /**
-     * A step toward the loudest noise it heard of late; empty with none, or no way to any side of it. A path leads to the
-     * floor nearest to a point inside a wall, and its last leg into the wall. So only a clear step counts.
+     * A step toward the loudest noise it heard of late; empty with none, or no way to any side of it. A path leads to
+     * the floor nearest to a point inside a wall, and its last leg into the wall. So only a clear step counts.
      */
     private Optional<Plan> listen(Situation turn, double limit) {
         Entity self = turn.entity();
@@ -92,7 +92,8 @@ public class Roaming {
                 .max(Comparator.comparingDouble(Heard::loudness))
                 .flatMap(noise -> DoubleStream.of(SIDES)
                         .mapToObj(side -> self.position().toward(noise.direction().angle() + side, limit))
-                        .flatMap(point -> paths.step(Paths.Purpose.NOISE, turn.areaView(), self.id(), point, limit).stream())
+                        .flatMap(point -> paths.step(Paths.Purpose.NOISE, turn.areaView(), self.id(), point, limit)
+                                .stream())
                         .filter(to -> turn.clearStep(to))
                         .findFirst())
                 .map(Roaming::stepTo);
