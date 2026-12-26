@@ -54,8 +54,9 @@ class DrainTest {
         drain.stop();
 
         assertThat(drain.isRunning()).isFalse();
-        assertThat(events).singleElement().satisfies(event -> assertThat(((AvailabilityChangeEvent<?>) event).getState())
-                .isEqualTo(ReadinessState.REFUSING_TRAFFIC));
+        assertThat(events).singleElement()
+                .satisfies(event -> assertThat(((AvailabilityChangeEvent<?>) event).getState())
+                        .isEqualTo(ReadinessState.REFUSING_TRAFFIC));
         for (WebSocketSession s : List.of(sessionA, sessionB)) {
             ArgumentCaptor<CloseStatus> status = ArgumentCaptor.forClass(CloseStatus.class);
             verify(s).close(status.capture());

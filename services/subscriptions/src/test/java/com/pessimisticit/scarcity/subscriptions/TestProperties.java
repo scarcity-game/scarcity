@@ -11,7 +11,10 @@ final class TestProperties {
     private TestProperties() {
     }
 
-    /** The properties with these {@code key, value} pairs (keys under {@code scarcity.subscriptions}) and defaults elsewhere. */
+    /**
+     * The properties with these {@code key, value} pairs (keys under {@code scarcity.subscriptions}) and defaults
+     * elsewhere.
+     */
     static SubscriptionsProperties with(String... keyValues) {
         Map<String, String> configMap = new HashMap<>();
         for (int i = 0; i < keyValues.length; i += 2) {
