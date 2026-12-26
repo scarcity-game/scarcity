@@ -125,8 +125,9 @@ public class ObservabilityAutoConfiguration {
         SemconvQueryObservationConvention semconvQueryObservationConvention(
                 ObjectProvider<JdbcConnectionDetails> jdbc) {
             JdbcConnectionDetails details = jdbc.getIfAvailable();
+            String jdbcUrl = details == null ? null : details.getJdbcUrl();
             return new SemconvQueryObservationConvention(
-                    SemconvQueryObservationConvention.dbSystemFromJdbcUrl(details == null ? null : details.getJdbcUrl()));
+                    SemconvQueryObservationConvention.dbSystemFromJdbcUrl(jdbcUrl));
         }
 
         /**
