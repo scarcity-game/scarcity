@@ -61,7 +61,8 @@ public class Turns {
 
     private Turns(Player player, ObservationRegistry observations, ControllerProperties controllerProperties,
             TurnDelay turnDelay) {
-        this.thread = Executors.newSingleThreadScheduledExecutor(Thread.ofPlatform().name(controllerProperties.principal() + "-turns").factory());
+        this.thread = Executors.newSingleThreadScheduledExecutor(
+                Thread.ofPlatform().name(controllerProperties.principal() + "-turns").factory());
         this.lastPlayed = new HashMap<>();
         this.playing = new HashSet<>();
         this.player = player;
@@ -70,7 +71,10 @@ public class Turns {
         this.turnName = controllerProperties.principal() + ".turn";
     }
 
-    /** A {@code turn} frame arrived. Returns at once; the turn plays later ({@link TurnDelay}, default {@code controller.think}). */
+    /**
+     * A {@code turn} frame arrived. Returns at once; the turn plays later ({@link TurnDelay}, default
+     * {@code controller.think}).
+     */
     public synchronized void offer(TurnFrame turn) {
         Long last = lastPlayed.get(turn.entity());
         boolean alreadyDone = (last != null) && (last == turn.version());

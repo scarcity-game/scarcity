@@ -25,7 +25,8 @@ class FreshSeedTest extends DbTest {
         assertThat(version(WorldIds.PILLAR)).isEqualTo(1);
         assertThat(version(WorldIds.ORBITER)).isEqualTo(2);
         assertThat(get(WorldIds.GAME).children()).containsExactly(WorldIds.AREA);
-        assertThat(get(WorldIds.AREA).children()).containsExactly(WorldIds.PILLAR, WorldIds.ORBITER, WorldIds.MOUSE_1, WorldIds.MOUSE_2, WorldIds.MOUSE_3, WorldIds.WALLS.get(0), WorldIds.WALLS.get(1),
+        assertThat(get(WorldIds.AREA).children()).containsExactly(WorldIds.PILLAR, WorldIds.ORBITER,
+                WorldIds.MOUSE_1, WorldIds.MOUSE_2, WorldIds.MOUSE_3, WorldIds.WALLS.get(0), WorldIds.WALLS.get(1),
                 WorldIds.WALLS.get(2), WorldIds.WALLS.get(3));
 
         Area area = (Area) get(WorldIds.AREA);
@@ -86,7 +87,8 @@ class FreshSeedTest extends DbTest {
         assertThat(runs.stream().map(CompletableFuture::join))
                 .containsExactlyInAnyOrder(true, false);
         assertThat(version(WorldIds.AREA)).isEqualTo(10);
-        assertThat(get(WorldIds.AREA).children()).containsExactly(WorldIds.PILLAR, WorldIds.ORBITER, WorldIds.MOUSE_1, WorldIds.MOUSE_2, WorldIds.MOUSE_3, WorldIds.WALLS.get(0), WorldIds.WALLS.get(1),
+        assertThat(get(WorldIds.AREA).children()).containsExactly(WorldIds.PILLAR, WorldIds.ORBITER,
+                WorldIds.MOUSE_1, WorldIds.MOUSE_2, WorldIds.MOUSE_3, WorldIds.WALLS.get(0), WorldIds.WALLS.get(1),
                 WorldIds.WALLS.get(2), WorldIds.WALLS.get(3));
         // Exactly one game of each, one dive area, and the loser left nothing behind.
         assertThat(JDBC.queryForObject("SELECT count(*) FROM resources WHERE id = ?", Long.class, WorldIds.GAME))

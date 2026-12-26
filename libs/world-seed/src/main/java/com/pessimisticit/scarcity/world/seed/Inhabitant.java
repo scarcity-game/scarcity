@@ -33,7 +33,10 @@ public record Inhabitant(Creature creature, List<Item> items) {
         }
     }
 
-    /** {@code area}, depth 0's, as a game begins, with it up and the {@code mobs} pending: all idle since 0, so in the order of their ids. */
+    /**
+     * {@code area}, depth 0's, as a game begins, with it up and the {@code mobs} pending: all idle since 0, so in the
+     * order of their ids.
+     */
     Area beginsWith(Area area, List<Inhabitant> mobs) {
         List<Turn> queue = new ArrayList<>(List.of(new Turn(creature.id(), creature.controller(), 0.0)));
         mobs.stream().map(Inhabitant::creature).sorted(Comparator.comparing(Entity::id))

@@ -91,7 +91,8 @@ class ArenaGameTest {
                 assertThat(Math.hypot(spot.x() - middle.x(), spot.y() - middle.y())).isLessThanOrEqualTo(reach);
                 for (int j = 0; j < i; j++) {
                     Position otherSpot = spots.get(j);
-                    assertThat(Math.hypot(spot.x() - otherSpot.x(), spot.y() - otherSpot.y())).isGreaterThanOrEqualTo(ArenaGame.DEN_SPACING);
+                    assertThat(Math.hypot(spot.x() - otherSpot.x(), spot.y() - otherSpot.y()))
+                            .isGreaterThanOrEqualTo(ArenaGame.DEN_SPACING);
                 }
             }
         }
@@ -102,7 +103,8 @@ class ArenaGameTest {
         ArenaGame.Arena arena = make(3);
         assertThat(arena.generation()).containsEntry("profile", "arena")
                 .containsEntry("room", Map.of("shape", "regular", "sides", ArenaGame.SIDES,
-                        "radius", ArenaGame.RADIUS, "middle", ArenaGame.MIDDLE, "cellSide", CreatureSet.DEFAULT_CELL_SIDE))
+                        "radius", ArenaGame.RADIUS, "middle", ArenaGame.MIDDLE,
+                        "cellSide", CreatureSet.DEFAULT_CELL_SIDE))
                 .containsKeys("tessellation", "generator");
         assertThat(((Map<?, ?>) arena.generation().get("tessellation")).get("type")).isEqualTo("hexagons");
         assertThat(((Map<?, ?>) arena.generation().get("generator")).get("type")).isEqualTo("open");
@@ -116,7 +118,8 @@ class ArenaGameTest {
         double dragon = Prototypes.standard().get("ancient-dragon").radius();
         assertThat(cellSide).isEqualTo(WorldGen.cellSize(dragon * (1 + 3 * Draws.VARIATION)));
         assertThat(2 * dragon * (1 + 3 * Draws.VARIATION)).isLessThanOrEqualTo(cellSide * WorldGen.FILL + 1e-12);
-        ArenaGame.Arena arena = new ArenaGame(Characters.standard()).make(options, OWNER, new SplittableRandom(1), "abc123");
+        ArenaGame.Arena arena = new ArenaGame(Characters.standard())
+                .make(options, OWNER, new SplittableRandom(1), "abc123");
         assertThat(((Map<?, ?>) arena.generation().get("room")).get("cellSide")).isEqualTo(cellSide);
         assertThat(ArenaGame.denReach(cellSide)).isPositive();
     }
@@ -136,7 +139,8 @@ class ArenaGameTest {
         assertThat(floor.size()).isGreaterThan(2 * wallCells.size());
         assertThat(arena.walls()).hasSize(wallCells.size()).allMatch(wall -> "bedrock wall".equals(wall.name()));
         Position middle = ArenaGame.MIDDLE;
-        assertThat(wallCells).allMatch(cell -> Math.hypot(cell.position().x() - middle.x(), cell.position().y() - middle.y())
+        assertThat(wallCells).allMatch(cell -> Math.hypot(
+                cell.position().x() - middle.x(), cell.position().y() - middle.y())
                 > ArenaGame.INRADIUS - 2 * options("{\"dens\":[{\"prototype\":\"goblin\",\"count\":2},"
                 + "{\"prototype\":\"wild-dog\",\"count\":1}]}").creatures().cellSide());
     }
@@ -144,14 +148,17 @@ class ArenaGameTest {
     @Test
     void everyDenAndThePlayerStandOnFloorClearOfTheWalls() {
         for (long seed = 0; seed < 5; seed++) {
-            ArenaGame.Arena arena = new ArenaGame(Characters.standard()).make(options("{\"dens\":[{\"prototype\":\"goblin\",\"count\":4},"
-                    + "{\"prototype\":\"wild-dog\",\"count\":4}]}"), OWNER,
-                    new SplittableRandom(seed), "abc123");
+            ArenaGame.Arena arena = new ArenaGame(Characters.standard()).make(
+                    options("{\"dens\":[{\"prototype\":\"goblin\",\"count\":4},"
+                            + "{\"prototype\":\"wild-dog\",\"count\":4}]}"),
+                    OWNER, new SplittableRandom(seed), "abc123");
             List<Cell> wallCells = arena.cells().stream().filter(cell -> cell.kind() == Cell.Kind.WALL).toList();
-            for (Entity e : Stream.concat(Stream.<Entity>of(arena.character().player()), arena.dens().stream()).toList()) {
+            for (Entity e : Stream.concat(Stream.<Entity>of(arena.character().player()), arena.dens().stream())
+                    .toList()) {
                 Position position = e.position();
                 assertThat(wallCells).as("seed %d", seed).allMatch(cell -> cell.polygon().stream()
-                        .allMatch(vertex -> Math.hypot(vertex.x() - position.x(), vertex.y() - position.y()) >= ArenaGame.DEN_MARGIN));
+                        .allMatch(vertex -> Math.hypot(vertex.x() - position.x(), vertex.y() - position.y())
+                                >= ArenaGame.DEN_MARGIN));
             }
         }
     }
@@ -193,12 +200,17 @@ class ArenaGameTest {
     void everyResourceHasANewId() {
         ArenaGame.Arena firstArena = make(1);
         ArenaGame.Arena secondArena = make(2);
-        assertThat(firstArena.game().id()).startsWith("game:").isNotEqualTo(secondArena.game().id()).isNotEqualTo(WorldIds.GAME);
+        assertThat(firstArena.game().id()).startsWith("game:")
+                .isNotEqualTo(secondArena.game().id())
+                .isNotEqualTo(WorldIds.GAME);
         assertThat(firstArena.area().id()).startsWith("area:").isNotEqualTo(secondArena.area().id());
-        List<String> ids = Stream.of(List.<Entity>of(firstArena.character().player()), firstArena.dens(), firstArena.walls())
+        List<String> ids = Stream
+                .of(List.<Entity>of(firstArena.character().player()), firstArena.dens(), firstArena.walls())
                 .flatMap(List::stream)
                 .map(Entity::id).toList();
-        assertThat(ids).hasSize(1 + 3 + firstArena.walls().size()).doesNotHaveDuplicates().allMatch(id -> id.startsWith("entity:"));
+        assertThat(ids).hasSize(1 + 3 + firstArena.walls().size())
+                .doesNotHaveDuplicates()
+                .allMatch(id -> id.startsWith("entity:"));
         assertThat(firstArena.game().seed().build()).isEqualTo("abc123");
     }
 

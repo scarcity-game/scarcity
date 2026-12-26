@@ -51,7 +51,10 @@ final class Refiner {
         return rounded.points();
     }
 
-    /** Changes {@code circles} for the first leg of {@code rounded} that isn't clear; false if all are, or there's nothing to do. */
+    /**
+     * Changes {@code circles} for the first leg of {@code rounded} that isn't clear; false if all are, or there's
+     * nothing to do.
+     */
     private boolean adjust(Position from, List<Rounding.Circle> circles, Rounding.Rounded rounded) {
         List<Position> points = rounded.points();
         Position at = from;
@@ -76,7 +79,10 @@ final class Refiner {
         return true;
     }
 
-    /** Whether {@code position} is a circle's centre already, or was one the path turned back on (adding it again would loop). */
+    /**
+     * Whether {@code position} is a circle's centre already, or was one the path turned back on (adding it again would
+     * loop).
+     */
     private boolean taken(List<Rounding.Circle> circles, Position position) {
         return dropped.contains(position) || circles.stream().anyMatch(existing -> existing.centre().equals(position));
     }
@@ -109,6 +115,7 @@ final class Refiner {
                 }
             }
         }
-        return centre == null ? null : new Rounding.Circle(centre, leg.from().cross(leg.to(), centre) >= 0.0 ? 1 : -1, radius);
+        return centre == null ? null
+                : new Rounding.Circle(centre, leg.from().cross(leg.to(), centre) >= 0.0 ? 1 : -1, radius);
     }
 }

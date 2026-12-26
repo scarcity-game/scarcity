@@ -5,7 +5,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.util.SplittableRandom;
 import org.junit.jupiter.api.Test;
 
-/** {@link Tessellation.Penrose}: an aperiodic Penrose rhomb tiling with caves in it, held to what every cave level is. */
+/**
+ * {@link Tessellation.Penrose}: an aperiodic Penrose rhomb tiling with caves in it, held to what every cave level is.
+ */
 class WorldGenPenroseTest extends CaveLevelContract {
 
     @Override

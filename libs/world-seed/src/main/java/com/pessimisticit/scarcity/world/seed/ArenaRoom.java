@@ -15,9 +15,10 @@ import java.util.Map;
 import java.util.random.RandomGenerator;
 
 /**
- * The arena's room: hexagonal cells of the side its {@link CreatureSet} needs ({@link CreatureSet#cellSide}) in a regular {@link ArenaGame#SIDES}-gon
- * ({@link Outline.Polygon} of those sides, filling a {@link ArenaGame#BOX} square from the origin), every cell
- * floor but the ring on its edge ({@link OpenGenerator}), whose walls are bedrock. Its {@code walls} have no ids.
+ * The arena's room: hexagonal cells of the side its {@link CreatureSet} needs ({@link CreatureSet#cellSide})
+ * in a regular {@link ArenaGame#SIDES}-gon ({@link Outline.Polygon} of those sides, filling a
+ * {@link ArenaGame#BOX} square from the origin), every cell floor but the ring on its edge
+ * ({@link OpenGenerator}), whose walls are bedrock. Its {@code walls} have no ids.
  */
 record ArenaRoom(List<Entity> walls, List<Cell> cells) {
 
@@ -35,11 +36,15 @@ record ArenaRoom(List<Entity> walls, List<Cell> cells) {
         Layout layout = new WorldGen(TESSELLATION, GENERATOR).make(new WorldGen.Frame(ArenaGame.BOX, ArenaGame.BOX,
                 creatures.cellSide(), new Outline.Polygon(ArenaGame.SIDES, ArenaGame.SIDES)), creatures.radius(), rng);
         // Every wall is on the edge, so bedrock: the granite is for any that were not.
-        List<Entity> walls = layout.walls(Materials.standard().get(Room.MATERIAL), Materials.standard().get(Materials.BEDROCK));
+        List<Entity> walls = layout.walls(
+                Materials.standard().get(Room.MATERIAL), Materials.standard().get(Materials.BEDROCK));
         return new ArenaRoom(walls, layout.cells());
     }
 
-    /** How the room is made, for the area's first log entry: its {@code tessellation} and {@code generator}, each {@code {type, params}}. */
+    /**
+     * How the room is made, for the area's first log entry: its {@code tessellation} and {@code generator}, each
+     * {@code {type, params}}.
+     */
     static void describe(Map<String, Object> generation, CreatureSet creatures) {
         generation.put("tessellation", typed(TESSELLATION.type(),
                 TESSELLATION.params(ArenaGame.BOX, ArenaGame.BOX, creatures.cellSide())));

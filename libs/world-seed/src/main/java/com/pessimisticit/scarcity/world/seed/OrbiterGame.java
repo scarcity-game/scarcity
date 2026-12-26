@@ -40,7 +40,8 @@ public final class OrbiterGame {
     }
 
     /**
-     * A new orbiter game, owned by {@code owner}, with a seed drawn from {@code rng}; the orbiter up and the mice pending, at game time 0; every id new, drawn from {@code rng}.
+     * A new orbiter game, owned by {@code owner}, with a seed drawn from {@code rng}; the orbiter up and the mice
+     * pending, at game time 0; every id new, drawn from {@code rng}.
      */
     public Orbiter make(Owner owner, RandomGenerator rng) {
         Game game = new Game("Orbiter game", GameSeed.draw(rng, build)).withOwner(owner)

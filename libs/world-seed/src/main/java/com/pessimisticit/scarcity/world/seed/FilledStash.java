@@ -8,7 +8,9 @@ import com.pessimisticit.scarcity.world.model.Resource;
 import com.pessimisticit.scarcity.world.model.Stash;
 import java.util.List;
 
-/** A stash an area is made with: the {@code stash}, with the mass and radius of its {@code items}, which have their ids. */
+/**
+ * A stash an area is made with: the {@code stash}, with the mass and radius of its {@code items}, which have their ids.
+ */
 public record FilledStash(Entity stash, List<Item> items) {
 
     public FilledStash {

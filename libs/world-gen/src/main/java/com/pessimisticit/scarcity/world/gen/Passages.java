@@ -57,7 +57,8 @@ final class Passages {
         int rounds = Math.max(ROUNDS, graph.size());
         for (int round = 0; round < rounds; round++) {
             List<BitSet> regions = new Navigation(graph, open, need).regions().stream()
-                    .filter(region -> anchors == null || region.intersects(anchors) && !apart.contains(region)).toList();
+                    .filter(region -> anchors == null || region.intersects(anchors) && !apart.contains(region))
+                    .toList();
             if (regions.isEmpty()) {
                 throw new IllegalStateException("passages: no cell is " + need + " m from every wall");
             }

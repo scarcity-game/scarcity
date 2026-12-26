@@ -44,8 +44,8 @@ class SlumberTest {
         for (Entity other : others) {
             entities.put(OTHER, other.withId(OTHER).withVersion(1));
         }
-        return new Situation(new TurnFrame(AREA, SELF, 1, time), self, AreaView.of(AREA, new Area("room", time), entities),
-                Factions.standard(), memory);
+        return new Situation(new TurnFrame(AREA, SELF, 1, time), self,
+                AreaView.of(AREA, new Area("room", time), entities), Factions.standard(), memory);
     }
 
     private static boolean falls(double time, Memory memory, Entity... others) {
@@ -69,7 +69,8 @@ class SlumberTest {
     void whatItSawOrHeardKeepsItUpForAsLong() {
         Heard noise = new Heard(Noise.Kind.FIGHT, 2.0, Compass.EAST, 25.0);
         List<Memory> stirred = List.of(Memory.NONE.withMind(AWAKE).hearing(noise),
-                new Memory(List.of(new LastSeen(OTHER, THERE, 25.0)), AWAKE), Memory.NONE.withMind(AWAKE.alarmedAt(25.0)));
+                new Memory(List.of(new LastSeen(OTHER, THERE, 25.0)), AWAKE),
+                Memory.NONE.withMind(AWAKE.alarmedAt(25.0)));
         assertThat(stirred).noneMatch(memory -> falls(54.9, memory)).allMatch(memory -> falls(55.0, memory));
     }
 

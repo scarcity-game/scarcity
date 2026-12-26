@@ -131,7 +131,9 @@ public final class ArenaGame {
             }
         }
 
-        /** The arena's creature set: the prototypes of the dens (a human player is smaller than the least cell allows). */
+        /**
+         * The arena's creature set: the prototypes of the dens (a human player is smaller than the least cell allows).
+         */
         public CreatureSet creatures() {
             return CreatureSet.of(dens.stream().map(DenCount::prototype).toList());
         }
@@ -188,9 +190,9 @@ public final class ArenaGame {
 
     /**
      * An arena with {@code options}, made by {@code owner}, who plays a character, named as
-     * they chose, else for their username. {@code rng} draws the room's cells (the hexagons' origin, and the cells' ids), the dens' spots
-     * (every spot tried), the player's id and then the character ({@link Characters#make}), the game's seed
-     * ({@code build} the server's git sha), the other ids, and last the rack's ({@link ArenaRack#make}).
+     * they chose, else for their username. {@code rng} draws the room's cells (the hexagons' origin, and the cells'
+     * ids), the dens' spots (every spot tried), the player's id and then the character ({@link Characters#make}), the
+     * game's seed ({@code build} the server's git sha), the other ids, and last the rack's ({@link ArenaRack#make}).
      *
      * @throws IllegalStateException if a den finds no spot in {@link #DEN_ATTEMPTS}
      * @throws IllegalArgumentException if the options' character names a race, class or background there isn't
@@ -230,7 +232,8 @@ public final class ArenaGame {
             double y = chance.uniform(MIDDLE.y() - reach, MIDDLE.y() + reach);
             Position spot = new Position(x, y);
             boolean inside = Math.hypot(MIDDLE.x() - x, MIDDLE.y() - y) <= reach;
-            if (inside && taken.stream().allMatch(placed -> Math.hypot(placed.x() - x, placed.y() - y) >= DEN_SPACING)) {
+            if (inside && taken.stream()
+                    .allMatch(placed -> Math.hypot(placed.x() - x, placed.y() - y) >= DEN_SPACING)) {
                 return spot;
             }
         }

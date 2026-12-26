@@ -110,7 +110,10 @@ final class Probe {
         });
     }
 
-    /** The entity the mover, at {@code start} and moving toward {@code end}, touches before it gets there (as {@link #clear}), or null. */
+    /**
+     * The entity the mover, at {@code start} and moving toward {@code end}, touches before it gets there (as
+     * {@link #clear}), or null.
+     */
     Entity hit(Position start, Position end, boolean last) {
         double length = start.distanceTo(end);
         if (length == 0.0) {

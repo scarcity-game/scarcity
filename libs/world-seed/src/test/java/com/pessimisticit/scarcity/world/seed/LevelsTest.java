@@ -59,7 +59,8 @@ class LevelsTest {
                 Entity body = mob.creature();
                 assertClear(level, body.position(), body.radius(), "the " + body.name() + ", seed " + seed);
                 assertThat(bodies).as("the " + body.name() + " clear of the others, seed " + seed).allSatisfy(other ->
-                        assertThat(body.position().distanceTo(other.position())).isGreaterThan(body.radius() + other.radius()));
+                        assertThat(body.position().distanceTo(other.position()))
+                                .isGreaterThan(body.radius() + other.radius()));
                 bodies.add(body);
             }
             assertThat(level.walls()).allSatisfy(wall -> assertThat(wall.prototype()).isEqualTo("wall"));
@@ -134,8 +135,9 @@ class LevelsTest {
                 Entity stash = find.stash();
                 assertThat(reached).as(which).contains(cellAt(level, stash.position()));
                 assertClear(level, stash.position(), stash.radius(), "a find, " + which);
-                assertThat(others).as(which).allSatisfy(other -> assertThat(stash.position().distanceTo(other.position()))
-                        .isGreaterThan(stash.radius() + other.radius()));
+                assertThat(others).as(which)
+                        .allSatisfy(other -> assertThat(stash.position().distanceTo(other.position()))
+                                .isGreaterThan(stash.radius() + other.radius()));
                 assertThat(stash.mass()).isEqualTo(find.items().getFirst().mass());
                 others.add(stash);
             }
@@ -311,8 +313,11 @@ class LevelsTest {
             double ex = next.x() - current.x();
             double ey = next.y() - current.y();
             inside &= ex * (position.y() - current.y()) - ey * (position.x() - current.x()) >= 0.0;
-            double tParam = Math.clamp(((position.x() - current.x()) * ex + (position.y() - current.y()) * ey) / (ex * ex + ey * ey), 0.0, 1.0);
-            nearest = Math.min(nearest, Math.hypot(position.x() - current.x() - tParam * ex, position.y() - current.y() - tParam * ey));
+            double tParam = Math.clamp(
+                    ((position.x() - current.x()) * ex + (position.y() - current.y()) * ey) / (ex * ex + ey * ey),
+                    0.0, 1.0);
+            nearest = Math.min(nearest, Math.hypot(
+                    position.x() - current.x() - tParam * ex, position.y() - current.y() - tParam * ey));
         }
         return inside ? 0.0 : nearest;
     }

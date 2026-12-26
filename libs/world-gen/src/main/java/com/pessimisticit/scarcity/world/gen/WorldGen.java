@@ -31,7 +31,10 @@ public final class WorldGen {
         return Math.max(MIN_CELL, 2 * passerRadius / FILL);
     }
 
-    /** The room a passer keeps from every wall beyond its own radius, in metres: a disc of radius {@code passerRadius + MARGIN} fits. */
+    /**
+     * The room a passer keeps from every wall beyond its own radius, in metres: a disc of radius
+     * {@code passerRadius + MARGIN} fits.
+     */
     public static final double MARGIN = 0.1;
 
     /** The box, the cell side and the outline of a level (#395, #387). */

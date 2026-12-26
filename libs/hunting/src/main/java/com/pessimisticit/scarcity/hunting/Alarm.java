@@ -24,7 +24,10 @@ public class Alarm {
         this.yelling = yelling;
     }
 
-    /** Whether it yells this turn, which comes before all else: it has a voice, and a foe in sight after none for a while. */
+    /**
+     * Whether it yells this turn, which comes before all else: it has a voice, and a foe in sight after none for a
+     * while.
+     */
     public boolean yells(Situation turn) {
         if (!yelling || !turn.entity().actions().contains(Yell.NAME) || quarry.target(turn).isEmpty()) {
             return false;
@@ -34,8 +37,8 @@ public class Alarm {
     }
 
     /**
-     * What it has in mind after {@code turn}, which left it with {@code mind} (null: nothing): that it had a foe in sight,
-     * if it did. Every answer to a turn with a foe has to carry it, or the hunter yells again.
+     * What it has in mind after {@code turn}, which left it with {@code mind} (null: nothing): that it had a foe in
+     * sight, if it did. Every answer to a turn with a foe has to carry it, or the hunter yells again.
      */
     public Mind after(Situation turn, Mind mind) {
         if (quarry.target(turn).isEmpty()) {

@@ -49,7 +49,10 @@ public interface CellGraph {
         return new OpenCells(this, open).walls();
     }
 
-    /** The mean cell's side: the square root of the mean cell area, the {@code side} a {@link Tessellation} was asked for. */
+    /**
+     * The mean cell's side: the square root of the mean cell area, the {@code side} a {@link Tessellation} was asked
+     * for.
+     */
     default double meanSide() {
         double area = IntStream.range(0, size()).mapToDouble(cell -> Chambers.area(polygon(cell))).sum();
         return Math.sqrt(area / size());

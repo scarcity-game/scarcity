@@ -71,7 +71,8 @@ class RoomTest {
     private static boolean covered(List<Entity> walls, double x, double y) {
         return walls.stream().anyMatch(wall -> {
             List<Position> polygon = wall.polygon();
-            return x >= polygon.get(0).x() && x <= polygon.get(1).x() && y >= polygon.get(0).y() && y <= polygon.get(2).y();
+            return x >= polygon.get(0).x() && x <= polygon.get(1).x()
+                    && y >= polygon.get(0).y() && y <= polygon.get(2).y();
         });
     }
 }

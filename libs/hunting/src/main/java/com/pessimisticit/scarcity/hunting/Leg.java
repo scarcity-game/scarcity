@@ -22,8 +22,8 @@ public record Leg(Position from, Position to) {
 
     /**
      * Where a step of {@code moverId}, at its start, ends that goes at most {@code limit} metres along it. Empty when
-     * world's own rule refuses that step, as when the mover already touches somebody it would move toward: nothing about
-     * it is drawn, so it would be planned and refused again for ever, with the whole area waiting for this turn.
+     * world's own rule refuses that step, as when the mover already touches somebody it would move toward: nothing
+     * about it is drawn, so it would be planned and refused again for ever, with the whole area waiting for this turn.
      */
     public Optional<Position> step(AreaView view, String moverId, double limit) {
         Position end = atMost(limit);

@@ -26,9 +26,13 @@ enum BoxSide {
         return lower ? coord >= at : coord <= at;
     }
 
-    /** Where the segment crosses this side at {@code at}, from its lower end (by x, then y), the side's coordinate exact. */
+    /**
+     * Where the segment crosses this side at {@code at}, from its lower end (by x, then y), the side's coordinate
+     * exact.
+     */
     Position crossing(Position positionA, Position positionB, double at) {
-        boolean aFirst = positionA.x() < positionB.x() || positionA.x() == positionB.x() && positionA.y() < positionB.y();
+        boolean aFirst = positionA.x() < positionB.x()
+                || positionA.x() == positionB.x() && positionA.y() < positionB.y();
         Position from = aFirst ? positionA : positionB;
         Position to = aFirst ? positionB : positionA;
         if (vertical) {

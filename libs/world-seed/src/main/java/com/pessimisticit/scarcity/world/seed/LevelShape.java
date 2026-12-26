@@ -116,12 +116,15 @@ public record LevelShape(double width, double height, double cellSide) {
         }
     }
 
-    /** A level's box, drawn before its cell side: what lives in it, and so how wide its cells must be, depends on its size. */
+    /**
+     * A level's box, drawn before its cell side: what lives in it, and so how wide its cells must be, depends on its
+     * size.
+     */
     record Box(double width, double height) {
 
         /**
-         * The box with its cell side, drawn for a passer of {@code passerRadius}: for one bigger than the diver, never so
-         * wide that the box is fewer than {@link Population#CELLS_ACROSS} cells across, unless the diver's could be.
+         * The box with its cell side, drawn for a passer of {@code passerRadius}: for one bigger than the diver, never
+         * so wide that the box is fewer than {@link Population#CELLS_ACROSS} cells across, unless the diver's could be.
          */
         LevelShape shape(Chance chance, double passerRadius, Ranges ranges) {
             double least = WorldGen.cellSize(passerRadius);

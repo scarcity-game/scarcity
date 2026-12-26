@@ -95,7 +95,10 @@ final class PenroseTiling {
         return (int) Math.ceil(reach - offset[j]) + 1;
     }
 
-    /** The rhomb where line {@code kr} of family {@code familyR} crosses line {@code ks} of family {@code familyS}, counter-clockwise. */
+    /**
+     * The rhomb where line {@code kr} of family {@code familyR} crosses line {@code ks} of family {@code familyS},
+     * counter-clockwise.
+     */
     private List<Position> rhomb(int familyR, int familyS, int kr, int ks) {
         double det = ex[familyR] * ey[familyS] - ey[familyR] * ex[familyS];
         double br = kr + offset[familyR];

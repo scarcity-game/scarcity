@@ -31,17 +31,25 @@ class OutlineTest {
             Tessellation.Voronoi.DEFAULT, Tessellation.Penrose.DEFAULT);
 
     private static final List<Generator> GENERATORS = List.of(
-            new RoomsAndCorridors(RoomsAndCorridors.Settings.DEFAULT), new CaveGenerator(CaveGenerator.Settings.DEFAULT));
+            new RoomsAndCorridors(RoomsAndCorridors.Settings.DEFAULT),
+            new CaveGenerator(CaveGenerator.Settings.DEFAULT));
 
-    /** 20 seeds per pair (#441; 50 before): each draws a new star, and the stars' own shapes are checked over 100 seeds above. */
+    /**
+     * 20 seeds per pair (#441; 50 before): each draws a new star, and the stars' own shapes are checked over 100 seeds
+     * above.
+     */
     static Stream<Arguments> pairs() {
-        return TESSELLATIONS.stream().flatMap(tessellation -> GENERATORS.stream().flatMap(generator -> LongStream.range(0, 20)
-                .mapToObj(seed -> Arguments.of(Named.of(tessellation.type(), tessellation), Named.of(generator.type(), generator), seed))));
+        return TESSELLATIONS.stream().flatMap(tessellation -> GENERATORS.stream()
+                .flatMap(generator -> LongStream.range(0, 20)
+                        .mapToObj(seed -> Arguments.of(Named.of(tessellation.type(), tessellation),
+                                Named.of(generator.type(), generator), seed))));
     }
 
     static Stream<Arguments> polygonPairs() {
         return Stream.of(3, 5, 6, 8).flatMap(sides -> TESSELLATIONS.stream().flatMap(tessellation -> GENERATORS.stream()
-                .flatMap(generator -> LongStream.range(0, 8).mapToObj(seed -> Arguments.of(sides, Named.of(tessellation.type(), tessellation), Named.of(generator.type(), generator), seed)))));
+                .flatMap(generator -> LongStream.range(0, 8)
+                        .mapToObj(seed -> Arguments.of(sides, Named.of(tessellation.type(), tessellation),
+                                Named.of(generator.type(), generator), seed)))));
     }
 
     static LongStream seeds() {
@@ -57,7 +65,8 @@ class OutlineTest {
     void aStarIsASimplePolygonInTheBoxCounterClockwise(long seed) {
         List<Position> star = star(seed);
         assertThat(star.size()).isBetween(5, 12);
-        assertThat(star).allMatch(position -> position.x() >= 0 && position.x() <= W && position.y() >= 0 && position.y() <= H);
+        assertThat(star)
+                .allMatch(position -> position.x() >= 0 && position.x() <= W && position.y() >= 0 && position.y() <= H);
         assertThat(area(star)).isPositive();
         for (int i = 0; i < star.size(); i++) {
             for (int j = i + 2; j < star.size(); j++) {
@@ -170,7 +179,8 @@ class OutlineTest {
     @MethodSource("polygonPairs")
     void aPolygonLevelIsCrossableAndEndsInItsOuterCells(int numberOfSides, Tessellation tessellation,
             Generator generator, long seed) {
-        crossableAndEndsInItsOuterCells(new Outline.Polygon(numberOfSides, numberOfSides), tessellation, generator, seed);
+        crossableAndEndsInItsOuterCells(
+                new Outline.Polygon(numberOfSides, numberOfSides), tessellation, generator, seed);
     }
 
     private static void crossableAndEndsInItsOuterCells(Outline outline, Tessellation tessellation,
@@ -192,7 +202,9 @@ class OutlineTest {
         Set<String> edge = layout.cells().stream().filter(cell -> onEdge(cell, layout.cells())).map(Cell::id)
                 .collect(Collectors.toSet());
         assertThat(outer).as("the outer cells are those with an edge no cell shares").isEqualTo(edge);
-        assertThat(layout.cells()).filteredOn(cell -> outer.contains(cell.id())).allMatch(cell -> cell.kind() != Cell.Kind.FLOOR);
+        assertThat(layout.cells())
+                .filteredOn(cell -> outer.contains(cell.id()))
+                .allMatch(cell -> cell.kind() != Cell.Kind.FLOOR);
     }
 
     private static boolean onEdge(Cell cell, List<Cell> cells) {
@@ -200,7 +212,9 @@ class OutlineTest {
         for (int i = 0; i < polygon.size(); i++) {
             Position first = polygon.get(i);
             Position second = polygon.get((i + 1) % polygon.size());
-            boolean shared = cells.stream().filter(other -> other != cell).anyMatch(other -> holds(other.polygon(), second, first));
+            boolean shared = cells.stream()
+                    .filter(other -> other != cell)
+                    .anyMatch(other -> holds(other.polygon(), second, first));
             if (!shared) {
                 return true;
             }
@@ -232,7 +246,8 @@ class OutlineTest {
             Position first = polygon.get(i);
             Position second = polygon.get((i + 1) % polygon.size());
             Position third = polygon.get((i + 2) % polygon.size());
-            if ((second.x() - first.x()) * (third.y() - second.y()) - (second.y() - first.y()) * (third.x() - second.x()) < 0) {
+            if ((second.x() - first.x()) * (third.y() - second.y())
+                    - (second.y() - first.y()) * (third.x() - second.x()) < 0) {
                 return false;
             }
         }

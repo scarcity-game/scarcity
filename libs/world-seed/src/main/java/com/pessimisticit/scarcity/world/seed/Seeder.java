@@ -20,9 +20,9 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * Seeds the test game and the dive game in one transaction, each area with its queue already written
- * ({@link TestArea#area}, {@link Inhabitant#beginsWith}); the caller offers the first turns ({@link #seedAreas}). Idempotent: if a
- * game exists nothing of it is written (no version bumps on restart). Run it
- * after Flyway. There is no upgrade path: the world started clean with this
+ * ({@link TestArea#area}, {@link Inhabitant#beginsWith}); the caller offers the first turns
+ * ({@link #seedAreas}). Idempotent: if a game exists nothing of it is written (no version bumps on
+ * restart). Run it after Flyway. There is no upgrade path: the world started clean with this
  * shape (#111).
  */
 public final class Seeder {
@@ -38,8 +38,9 @@ public final class Seeder {
 
     /**
      * What the dive game is made from: {@code rng} draws its seed and its depth 0 ({@link Levels#make}), whose size
-     * and cell side come from {@code ranges} (#395) and mobs and finds from {@code spawnTable} (#1507); {@code build}, the git
-     * sha of this server ({@link GameSeed#UNKNOWN_BUILD} when it doesn't know it), goes into the seed.
+     * and cell side come from {@code ranges} (#395) and mobs and finds from {@code spawnTable} (#1507);
+     * {@code build}, the git sha of this server ({@link GameSeed#UNKNOWN_BUILD} when it doesn't know it), goes into
+     * the seed.
      */
     public record Recipe(RandomGenerator rng, String build, LevelShape.Ranges ranges, SpawnTable spawnTable) {
 
@@ -133,7 +134,8 @@ public final class Seeder {
         Entity diver = DiveGame.diver(level).withId(WorldIds.DIVER);
         List<Inhabitant> mobs = IntStream.range(0, level.mobs().size())
                 .mapToObj(index -> level.mobs().get(index).withId(WorldIds.DIVE_MOBS.id(index))).toList();
-        List<FilledStash> finds = level.finds().stream().map(find -> find.withId(ResourceKind.ENTITY.newId(recipe.rng())))
+        List<FilledStash> finds = level.finds().stream()
+                .map(find -> find.withId(ResourceKind.ENTITY.newId(recipe.rng())))
                 .toList();
         create(WorldIds.DIVE_GAME, null, game);
         create(WorldIds.DIVE_AREA, WorldIds.DIVE_GAME,

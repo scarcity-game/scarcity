@@ -82,7 +82,8 @@ class LayoutCellsTest {
                     Position start = polygon.get(i);
                     Position end = polygon.get((i + 1) % polygon.size());
                     assertThat(onOneSide(start, end, bounds))
-                            .as("seed %d: cell %s edge %s-%s has no neighbour inside the bounds", seed, cell.id(), start, end)
+                            .as("seed %d: cell %s edge %s-%s has no neighbour inside the bounds",
+                                    seed, cell.id(), start, end)
                             .isTrue();
                 }
             }
@@ -169,7 +170,9 @@ class LayoutCellsTest {
             assertThat(named.add(wall.cell())).isTrue();
         }
         Set<List<Position>> cellPolygons = new HashSet<>();
-        layout.cells().stream().filter(cell -> named.contains(cell.id())).forEach(cell -> cellPolygons.add(cell.polygon()));
+        layout.cells().stream()
+                .filter(cell -> named.contains(cell.id()))
+                .forEach(cell -> cellPolygons.add(cell.polygon()));
         assertThat(cellPolygons).isEqualTo(new HashSet<>(polygons.stream().map(Entity::polygon).toList()));
         double total = fromCells.stream().mapToDouble(Entity::mass).sum();
         assertThat(total).isCloseTo(polygons.stream().mapToDouble(Entity::mass).sum(),

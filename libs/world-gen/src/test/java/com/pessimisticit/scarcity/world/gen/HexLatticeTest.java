@@ -79,7 +79,8 @@ class HexLatticeTest {
         List<List<Position>> rhombs = lattice.rhombs();
         List<Position> hexagon = hexagons.stream().filter(hex -> hex.size() == 6).skip(40).findFirst().orElseThrow();
         // The rhombs sharing three corners with a whole hexagon, equal in floats: its three.
-        long cut = rhombs.stream().filter(rhomb -> rhomb.size() == 4 && rhomb.stream().filter(hexagon::contains).count() == 3)
+        long cut = rhombs.stream()
+                .filter(rhomb -> rhomb.size() == 4 && rhomb.stream().filter(hexagon::contains).count() == 3)
                 .count();
         assertThat(cut).isEqualTo(3);
     }

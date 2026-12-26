@@ -18,7 +18,8 @@ import java.util.List;
  *
  * <p>Cells are clipped to the box, convex and counter-clockwise. Vertices are computed once and
  * shared: cells that meet hold equal {@link Position}s ({@link VoronoiVertices}), so the walls of
- * neighbours leave no hole, and every edge between two cells is the same in both (no T-junction). {@code neighbours} share an edge, not only a vertex; cells with an
+ * neighbours leave no hole, and every edge between two cells is the same in both (no T-junction).
+ * {@code neighbours} share an edge, not only a vertex; cells with an
  * edge no other cell shares (on the box) are {@code onBorder}. A cell that collapses to nothing
  * (a site on top of another) is left out, so cell numbers are those of the cells that remain.
  */
@@ -33,7 +34,8 @@ public final class VoronoiGraph extends PolygonGraph {
     private static List<List<Position>> cells(double width, double height, int sites, int relaxations,
             Chance chance) {
         if (!(width > 0.0) || !(height > 0.0) || sites < 3 || relaxations < 0) {
-            throw new IllegalArgumentException("voronoi: need a positive box, 3 or more sites and no negative relaxations");
+            throw new IllegalArgumentException(
+                    "voronoi: need a positive box, 3 or more sites and no negative relaxations");
         }
         List<Position> points = draw(width, height, sites, chance);
         for (int round = 0; round < relaxations; round++) {

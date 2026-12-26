@@ -21,7 +21,10 @@ import java.util.stream.IntStream;
  */
 public final class DrunkardsWalkGenerator implements Generator {
 
-    /** The most steps all the walkers take, per cell of the graph: many times what any share needs, so a walk always ends. */
+    /**
+     * The most steps all the walkers take, per cell of the graph: many times what any share needs, so a walk always
+     * ends.
+     */
     private static final int STEPS_PER_CELL = 200;
 
     /** How far a walker sees, in mean cell sides: it counts the open cells this near to where a step goes. */
@@ -155,7 +158,9 @@ public final class DrunkardsWalkGenerator implements Generator {
                     .forEach(near -> crowd[near]++);
         }
 
-        /** One walker, from the stairs up until {@code goal} square metres are open and the stairs down have a place. */
+        /**
+         * One walker, from the stairs up until {@code goal} square metres are open and the stairs down have a place.
+         */
         void wander(double goal) {
             int cell = up;
             Position heading = new Position(0.0, 0.0);
@@ -175,12 +180,15 @@ public final class DrunkardsWalkGenerator implements Generator {
             return steps.get(chance.categorical(steps.stream().map(step -> weight(cell, step.to(), heading)).toList()));
         }
 
-        /** How likely a step is: more the nearer it is to straight on, and the more rock there is round where it goes. */
+        /**
+         * How likely a step is: more the nearer it is to straight on, and the more rock there is round where it goes.
+         */
         private double weight(int from, int to, Position heading) {
             Position direction = direction(from, to);
             double along = direction.x() * heading.x() + direction.y() * heading.y();
             double rock = Math.max(0.0, 1.0 - crowd[to] / (Math.PI * SIGHT * SIGHT));
-            return Math.exp(settings.straightness() * along) * (walked.get(to) ? RETREAD : LEAST + Math.pow(rock, SHYNESS));
+            return Math.exp(settings.straightness() * along)
+                    * (walked.get(to) ? RETREAD : LEAST + Math.pow(rock, SHYNESS));
         }
 
         /** The unit vector from one cell's centroid to another's. */

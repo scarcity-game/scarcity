@@ -30,8 +30,10 @@ public final class CapturedLogs implements AutoCloseable {
 
     /** Each event as "LEVEL logger message" plus its stack trace. */
     public List<String> lines() {
-        return events().stream().map(event -> event.getLevel() + " " + event.getLoggerName() + " " + event.getFormattedMessage()
-                + (event.getThrowableProxy() == null ? "" : "\n" + ThrowableProxyUtil.asString(event.getThrowableProxy())))
+        return events().stream()
+                .map(event -> event.getLevel() + " " + event.getLoggerName() + " " + event.getFormattedMessage()
+                        + (event.getThrowableProxy() == null ? ""
+                                : "\n" + ThrowableProxyUtil.asString(event.getThrowableProxy())))
                 .toList();
     }
 

@@ -38,8 +38,8 @@ public class Quarry {
     /**
      * The waypoints to where the hunter stands to strike the target ({@link Stand}), round every
      * wall and other obstacle as they are this turn ({@link Pathfinder}); empty with no target, no
-     * speed or no way there. One search does for all the points it might stand at: its body can pass from any of them to any
-     * other by way of the target, so there is a way to all or none.
+     * speed or no way there. One search does for all the points it might stand at: its body can pass from any of them
+     * to any other by way of the target, so there is a way to all or none.
      */
     public synchronized Optional<List<Position>> route(Situation turn) {
         Optional<Entity> target = target(turn);
@@ -50,14 +50,15 @@ public class Quarry {
     }
 
     /**
-     * Where this turn's step along {@link #route} ends, at most {@code maxDistance} metres and its reach away. Empty with
-     * no way, or when world would refuse the step ({@link Leg#step}): then somebody is in the way, and waiting gives
-     * them their turn to move.
+     * Where this turn's step along {@link #route} ends, at most {@code maxDistance} metres and its reach away. Empty
+     * with no way, or when world would refuse the step ({@link Leg#step}): then somebody is in the way, and waiting
+     * gives them their turn to move.
      */
     public Optional<Position> step(Situation turn, double maxDistance) {
         double limit = Math.min(maxDistance, turn.entity().stepLimit());
         return route(turn).flatMap(route -> route.stream().findFirst())
-                .flatMap(corner -> new Leg(turn.entity().position(), corner).step(turn.areaView(), turn.entity().id(), limit));
+                .flatMap(corner -> new Leg(turn.entity().position(), corner)
+                        .step(turn.areaView(), turn.entity().id(), limit));
     }
 
     private Optional<List<Position>> plan(Situation turn, Entity target) {
@@ -65,6 +66,7 @@ public class Quarry {
         if (self.speed() == null || self.radius() == null) {
             return Optional.empty();
         }
-        return paths.path(Paths.Purpose.QUARRY, turn.areaView(), self.id(), new Stand(self, target).clearOf(turn.areaView()));
+        Position stand = new Stand(self, target).clearOf(turn.areaView());
+        return paths.path(Paths.Purpose.QUARRY, turn.areaView(), self.id(), stand);
     }
 }

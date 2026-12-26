@@ -53,7 +53,8 @@ class TurnsTest {
     }
 
     private Turns turns(Duration think) {
-        return new Turns(scriptedPlayer, ObservationRegistry.NOOP, Fixtures.props("http://unused", "ws://unused", "k", think));
+        return new Turns(scriptedPlayer, ObservationRegistry.NOOP,
+                Fixtures.props("http://unused", "ws://unused", "k", think));
     }
 
     @AfterEach
@@ -163,6 +164,7 @@ class TurnsTest {
         assertThat(scriptedPlayer.played).isEmpty();
         Thread.sleep(400);
         assertThat(scriptedPlayer.played).hasSize(1);
-        assertThat(Duration.ofNanos(scriptedPlayer.playedAt.getFirst() - offered)).isGreaterThanOrEqualTo(Duration.ofMillis(300));
+        assertThat(Duration.ofNanos(scriptedPlayer.playedAt.getFirst() - offered))
+                .isGreaterThanOrEqualTo(Duration.ofMillis(300));
     }
 }
