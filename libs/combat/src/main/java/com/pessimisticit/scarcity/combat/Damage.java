@@ -158,7 +158,10 @@ public final class Damage implements Effect<Damage.Params> {
         }
     }
 
-    /** {@code target} left with {@code after} hp at {@code time}: a creature that lost any has its regeneration held back. */
+    /**
+     * {@code target} left with {@code after} hp at {@code time}: a creature that lost any has its regeneration held
+     * back.
+     */
     private Entity left(Entity target, double after, double time) {
         return after < target.hp() && target instanceof Creature creature ? creature.struck(after, time)
                 : target.withHp(after);

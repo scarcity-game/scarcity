@@ -161,7 +161,8 @@ class DamageTest {
     void aCreatureHurtForTheFirstTimeDiscoversToughnessAndOneWithNoBloodDoesNotBleed() {
         Entity ooze = ((Creature) goblin()).withBloodColor(null);
         FakeContext ctx = ctx(Map.of(GOBLIN, ooze), new ScriptedRandom().normal(0.0));
-        Damage.INSTANCE.run(new Damage.Params(GOBLIN, new Position(4.0, 4.0), 2.0, 0.5, 0.0, 100.0, DamageTypes.BLUDGEONING), ctx);
+        Damage.INSTANCE.run(new Damage.Params(
+                GOBLIN, new Position(4.0, 4.0), 2.0, 0.5, 0.0, 100.0, DamageTypes.BLUDGEONING), ctx);
         assertThat(ctx.triggered).extracting(EffectCall::type).containsExactly("discover-skill");
         assertThat(ctx.triggered.getFirst().params())
                 .isEqualTo(new DiscoverSkill.Params(GOBLIN, Progression.TOUGHNESS));
@@ -171,7 +172,8 @@ class DamageTest {
     void aCreatureThatHasFoundToughnessDoesNotDiscoverItAgain() {
         Entity tough = ((Creature) goblin()).withBloodColor(null).withSkills(Map.of(Progression.TOUGHNESS, 0.0));
         FakeContext ctx = ctx(Map.of(GOBLIN, tough), new ScriptedRandom().normal(0.0));
-        Damage.INSTANCE.run(new Damage.Params(GOBLIN, new Position(4.0, 4.0), 2.0, 0.5, 0.0, 100.0, DamageTypes.BLUDGEONING), ctx);
+        Damage.INSTANCE.run(new Damage.Params(
+                GOBLIN, new Position(4.0, 4.0), 2.0, 0.5, 0.0, 100.0, DamageTypes.BLUDGEONING), ctx);
         assertThat(ctx.triggered).isEmpty();
     }
 

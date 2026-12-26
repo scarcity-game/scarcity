@@ -28,7 +28,8 @@ public record Health(double hp, Breakdown maxHp, Breakdown hpPerSecond, Breakdow
         Breakdown full = fullRate(factors, creature);
         boolean whole = creature.healing() == null;
         double share = whole ? 0.0 : creature.healing().share();
-        Breakdown now = Breakdown.of("full-rate", full).with(Operation.MULTIPLY, whole ? "whole" : "not-held-back", share);
+        Breakdown now = Breakdown.of("full-rate", full)
+                .with(Operation.MULTIPLY, whole ? "whole" : "not-held-back", share);
         double recovered = whole ? 0.0 : creature.healing().secondsUntilHeldBack(RECOVERED);
         return new Health(creature.hp(), maxHp(factors, creature), now, full, orNull(creature.secondsUntilWhole()),
                 whole ? 0.0 : creature.healing().suppression(), recovered > 0.0 ? recovered : null);

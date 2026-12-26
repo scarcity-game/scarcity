@@ -21,7 +21,8 @@ record Din(DamageTypes damageTypes) {
 
     /** How loud a hit is. */
     double hit() {
-        return Arrays.stream(DamageType.values()).filter(type -> damageTypes.of(type) > 0).mapToDouble(Din::of).max().orElseThrow();
+        return Arrays.stream(DamageType.values()).filter(type -> damageTypes.of(type) > 0)
+                .mapToDouble(Din::of).max().orElseThrow();
     }
 
     /** How loud a blow is that did {@code hit}, or missed. */
@@ -40,7 +41,8 @@ record Din(DamageTypes damageTypes) {
     /** {@link #hit}, which is the loudness of the loudest type. */
     Breakdown ofHit() {
         double loudest = hit();
-        DamageType type = Arrays.stream(DamageType.values()).filter(each -> damageTypes.of(each) > 0 && of(each) == loudest)
+        DamageType type = Arrays.stream(DamageType.values())
+                .filter(each -> damageTypes.of(each) > 0 && of(each) == loudest)
                 .findFirst().orElseThrow();
         return Breakdown.of("damage-type", type.key(), loudest);
     }

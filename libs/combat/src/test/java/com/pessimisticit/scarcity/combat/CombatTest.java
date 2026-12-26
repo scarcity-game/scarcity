@@ -33,7 +33,10 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 
-/** The combat catalogue: the standard one plus docs/action-types.md's "Combat" tables, and nothing else; a throw's start rules. */
+/**
+ * The combat catalogue: the standard one plus docs/action-types.md's "Combat" tables, and nothing else; a throw's
+ * start rules.
+ */
 class CombatTest {
 
     private static final Pattern ROW = Pattern.compile("^\\| `([a-z-]+)` \\|");
@@ -83,10 +86,14 @@ class CombatTest {
         return spec("throw", "{\"item\":\"" + item + "\",\"target\":\"" + target + "\"}");
     }
 
-    /** The orbiter, 3 m from the pillar, with a pebble, a longsword it can't throw, and a wall beside it if {@code walled}. */
+    /**
+     * The orbiter, 3 m from the pillar, with a pebble, a longsword it can't throw, and a wall beside it if
+     * {@code walled}.
+     */
     private static Actor orbiter(double x, boolean walled) {
         Map<String, Entity> entities = new HashMap<>(Map.of(PILLAR, TestArea.pillar().<Entity>withId(PILLAR),
-                ORBITER, TestArea.orbiter().<Entity>withId(ORBITER).withRadius(0.3).withPosition(new Position(x, 4.0))));
+                ORBITER, TestArea.orbiter().<Entity>withId(ORBITER).withRadius(0.3)
+                        .withPosition(new Position(x, 4.0))));
         if (walled) {
             entities.put(TestArea.WALL, TestArea.wall(6.5, 3.0, 7.0, 5.0).withId(TestArea.WALL));
         }
@@ -113,12 +120,16 @@ class CombatTest {
     @Test
     void aThrowNamesAThrowableItemItCarriesAndATargetInRangeWithNoWallBetween() {
         String pebble = "item:created-1";
-        refused(throwing("item:created-9", PILLAR), orbiter(8.0, false), "throw: item: " + ORBITER + " carries no item");
-        refused(throwing("item:created-3", PILLAR), orbiter(8.0, false), "throw: item: " + ORBITER + " carries no item");
-        refused(throwing("item:created-2", PILLAR), orbiter(8.0, false), "throw: item: a longsword isn't made to be thrown");
+        refused(throwing("item:created-9", PILLAR), orbiter(8.0, false),
+                "throw: item: " + ORBITER + " carries no item");
+        refused(throwing("item:created-3", PILLAR), orbiter(8.0, false),
+                "throw: item: " + ORBITER + " carries no item");
+        refused(throwing("item:created-2", PILLAR), orbiter(8.0, false),
+                "throw: item: a longsword isn't made to be thrown");
         refused(throwing(pebble, ORBITER), orbiter(8.0, false), "throw: target: an entity can't throw at itself");
         refused(throwing(pebble, "entity:nobody"), orbiter(8.0, false), "throw: target: no entity entity:nobody");
-        refused(throwing(pebble, PILLAR), orbiter(8.0, true), "throw: target: " + PILLAR + " is behind " + TestArea.WALL);
+        refused(throwing(pebble, PILLAR), orbiter(8.0, true),
+                "throw: target: " + PILLAR + " is behind " + TestArea.WALL);
         // Edge to edge, 0.3 and 0.5 off the distance between centres.
         refused(throwing(pebble, PILLAR), orbiter(5.0 + Throw.RANGE + 0.81, false), "beyond reach");
         assertThat(CATALOGUE.start(throwing(pebble, PILLAR), orbiter(5.0 + Throw.RANGE + 0.79, false))).isNotNull();
@@ -130,7 +141,8 @@ class CombatTest {
         Entity deft = TestArea.orbiter().withAttributes(new Attributes(1.0, 2.0, 8.0, 1.0));
         Item dagger = ItemPrototypes.standard().get("dagger");
         Item hatchet = ItemPrototypes.standard().get("hatchet");
-        assertThat(new Missile(deft, dagger).range()).isCloseTo(Throw.RANGE * (1 + Math.log1p(6.8 / 4.0)), within(1e-9));
+        assertThat(new Missile(deft, dagger).range())
+                .isCloseTo(Throw.RANGE * (1 + Math.log1p(6.8 / 4.0)), within(1e-9));
         assertThat(new Missile(deft, dagger).range()).isGreaterThan(new Missile(strong, dagger).range());
         assertThat(new Missile(strong, hatchet).range()).isGreaterThan(new Missile(deft, hatchet).range());
     }

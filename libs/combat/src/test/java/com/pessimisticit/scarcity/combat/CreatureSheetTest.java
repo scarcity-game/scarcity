@@ -49,7 +49,8 @@ class CreatureSheetTest {
     private static final String SELF = "entity:00000000-0000-4000-8000-000000000020";
     private static final String OTHER = "entity:00000000-0000-4000-8000-000000000021";
     private static final double STRUCK_AT = 10.0;
-    private static final List<String> KIT = List.of("short-sword", "buckler", "leather-cap", "leather-armour", "pebble");
+    private static final List<String> KIT =
+            List.of("short-sword", "buckler", "leather-cap", "leather-armour", "pebble");
 
     private static Map<String, Double> skills() {
         Map<String, Double> skills = new LinkedHashMap<>();
@@ -69,7 +70,10 @@ class CreatureSheetTest {
                 .withAttributes(new Attributes(2.31, 4.1, 3.9, 4.0)).withSkills(Map.of());
     }
 
-    /** A goblin of every kind of skill, hide of 1, 2 and 0, struck to 3 hp when the area's time was {@link #STRUCK_AT}. */
+    /**
+     * A goblin of every kind of skill, hide of 1, 2 and 0, struck to 3 hp when the area's time was
+     * {@link #STRUCK_AT}.
+     */
     private static Creature skilled() {
         Creature tough = (Creature) new Growth(goblin().withSkills(skills())).toughenedAtMaking();
         return tough.withNaturalProtection(new Protection(1.0, 2.0, 0.0)).struck(3.0, STRUCK_AT);
@@ -94,7 +98,8 @@ class CreatureSheetTest {
     }
 
     private static MeleeAttack.Result blow(FakeContext ctx, String source, String target, String shield) {
-        new MeleeAttack(Damage.INSTANCE, DiscoverSkill.INSTANCE, Noise.INSTANCE).run(new MeleeAttack.Params(source, target, shield), ctx);
+        new MeleeAttack(Damage.INSTANCE, DiscoverSkill.INSTANCE, Noise.INSTANCE)
+                .run(new MeleeAttack.Params(source, target, shield), ctx);
         return (MeleeAttack.Result) ctx.result;
     }
 
@@ -108,7 +113,8 @@ class CreatureSheetTest {
     }
 
     private static Description action(CreatureSheet sheet, String action) {
-        return sheet.actions().stream().filter(each -> each.action().equals(action)).findFirst().orElseThrow().description();
+        return sheet.actions().stream().filter(each -> each.action().equals(action))
+                .findFirst().orElseThrow().description();
     }
 
     private static double fact(Description description, String fact) {
@@ -135,7 +141,9 @@ class CreatureSheetTest {
         };
     }
 
-    /** Checks that the steps of every breakdown under {@code node} come to its value, and returns how many there are. */
+    /**
+     * Checks that the steps of every breakdown under {@code node} come to its value, and returns how many there are.
+     */
     private static int combined(JsonNode node) {
         int found = 0;
         if (node.has("value") && node.has("steps")) {
@@ -188,15 +196,19 @@ class CreatureSheetTest {
         assertThat(fact(strike, "loudness"))
                 .as("a hit").isEqualTo(loudness(ctx.triggered));
         assertThat(fact(strike, "reach")).isEqualTo(new Arms(ctx.peek(SELF)).reach());
-        assertThat(fact(strike, "duration")).isEqualTo(new Strike(null).duration(new Strike.Params(OTHER), ctx.peek(SELF)));
+        assertThat(fact(strike, "duration"))
+                .isEqualTo(new Strike(null).duration(new Strike.Params(OTHER), ctx.peek(SELF)));
     }
 
     @Test
     void whatAttributesMakeOfAThrowIsTheRulesOwn() {
         FakeContext ctx = armed(skilled(), 15.0);
-        String pebble = ctx.itemsIn(SELF).stream().filter(id -> ctx.peekItem(id).throwable()).findFirst().orElseThrow();
-        assertThat(Throw.RANGE * effect(sheet(ctx), "strength", "throw-range")).isEqualTo(Missile.of(ctx, SELF, pebble).range());
-        assertThat(stat(sheet(context(skilled(), 15.0)), "strength").effects()).extracting(StatEffects.StatEffect::effect)
+        String pebble = ctx.itemsIn(SELF).stream().filter(id -> ctx.peekItem(id).throwable())
+                .findFirst().orElseThrow();
+        assertThat(Throw.RANGE * effect(sheet(ctx), "strength", "throw-range"))
+                .isEqualTo(Missile.of(ctx, SELF, pebble).range());
+        assertThat(stat(sheet(context(skilled(), 15.0)), "strength").effects())
+                .extracting(StatEffects.StatEffect::effect)
                 .as("nothing to throw").doesNotContain("throw-range", "throw-damage").contains("blow-damage");
     }
 
@@ -220,7 +232,8 @@ class CreatureSheetTest {
 
     @Test
     void dexterityAddsNothingToABlowWithoutFinesse() {
-        assertThat(stat(sheet(context(skilled(), 15.0)), "dexterity").effects()).extracting(StatEffects.StatEffect::effect)
+        assertThat(stat(sheet(context(skilled(), 15.0)), "dexterity").effects())
+                .extracting(StatEffects.StatEffect::effect)
                 .doesNotContain("blow-damage").contains("accuracy");
     }
 
@@ -313,7 +326,8 @@ class CreatureSheetTest {
     @Test
     void anUndiscoveredSkillIsNowhereInTheSheet() {
         String json = TestArea.PLAIN.valueToTree(sheet(armed(goblin(), 15.0))).toString();
-        assertThat(json).contains("\"strength\"").doesNotContain("dodging", "toughness", "listening", "shields\",\"name", "\"skill\",\"name");
+        assertThat(json).contains("\"strength\"")
+                .doesNotContain("dodging", "toughness", "listening", "shields\",\"name", "\"skill\",\"name");
     }
 
     @Test
@@ -363,7 +377,8 @@ class CreatureSheetTest {
         CreatureSheet sheet = sheet(context(TestArea.orbiter().withMass(70_000.0), 15.0));
         assertThat(sheet.health()).isNull();
         assertThat(sheet.level()).isNull();
-        assertThat(sheet.actions()).extracting(CreatureSheet.ActionSheet::action).containsExactly("step", "wait", "throw");
+        assertThat(sheet.actions()).extracting(CreatureSheet.ActionSheet::action)
+                .containsExactly("step", "wait", "throw");
         assertThat(sheet.defence().evasion().value()).isPositive();
     }
 }

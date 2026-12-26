@@ -61,6 +61,7 @@ public record CreatureSheet(double time, @JsonInclude(JsonInclude.Include.NON_NU
         return new CreatureSheet(areaView.area().time(), heals ? Health.of(factors) : null,
                 entity.attributes() == null ? null : Level.of(entity.attributes()), new StatEffects(factors).stats(),
                 catalogue.actionsOf(entity).stream()
-                        .map(action -> new ActionSheet(action.name(), action.describe(self))).toList(), Defence.of(factors));
+                        .map(action -> new ActionSheet(action.name(), action.describe(self))).toList(),
+                Defence.of(factors));
     }
 }

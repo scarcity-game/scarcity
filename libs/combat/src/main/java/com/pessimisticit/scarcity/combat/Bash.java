@@ -146,7 +146,8 @@ public final class Bash implements Action<Bash.Params> {
     public Description describe(Actor self) {
         Description description = Description.setsOff(meleeAttack.name());
         return self.entity().attributes() == null ? description : shieldOf(self.id(), self.areaView())
-                .map(shield -> new Offence(Factors.of(self)).bash((Shield) self.areaView().peekItem(shield), meleeAttack.name()))
+                .map(shield -> new Offence(Factors.of(self))
+                        .bash((Shield) self.areaView().peekItem(shield), meleeAttack.name()))
                 .orElse(description);
     }
 }
