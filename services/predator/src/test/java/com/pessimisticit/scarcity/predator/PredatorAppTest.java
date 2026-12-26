@@ -100,7 +100,10 @@ class PredatorAppTest {
         return WorldJson.MODEL.toJson(TurnRequest.builder().area(Den.AREA).entity(Den.SELF).version(1).since(3.0)
                 .range(8.0)
                 .self(wolf)
-                .memory(Memory.NONE.withMind(new Mind(Mind.Mode.HUNT, 2.0, 0.3, null).alarmedAt(2.0))).entities(List.of(Den.hero(new Position(4.7, 4.0)))).factions(Factions.standard()).build());
+                .memory(Memory.NONE.withMind(new Mind(Mind.Mode.HUNT, 2.0, 0.3, null).alarmedAt(2.0)))
+                .entities(List.of(Den.hero(new Position(4.7, 4.0))))
+                .factions(Factions.standard())
+                .build());
     }
 
     private HttpResponse<String> post(String token, String body) throws IOException, InterruptedException {
