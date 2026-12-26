@@ -29,7 +29,8 @@ class RejectionTest {
     private static void rejected(AreaSnapshot snap, Intent intent, Reason reason, String message) {
         ThrowingCallable advance = () -> new Engine(Combat.standard()).advance(snap, intent, new ScriptedRandom(), 1);
         assertThatThrownBy(advance)
-                .isInstanceOfSatisfying(IntentRejected.class, intentRejected -> assertThat(intentRejected.reason()).isEqualTo(reason))
+                .isInstanceOfSatisfying(IntentRejected.class,
+                        intentRejected -> assertThat(intentRejected.reason()).isEqualTo(reason))
                 .hasMessage(message);
     }
 
@@ -72,7 +73,8 @@ class RejectionTest {
                 new Turn(p2, player, 4.0), List.of(new Turn(ORBITER, Room.ORBITAL, 10.0)));
         AreaSnapshot twoUp = new Store(area.withId(Room.AREA).withVersion(5)).put(ORBITER, Room.orbiter())
                 .put(p2, Room.state("""
-                        {"resourceKind":"entity","entityKind":"player","prototype":"p2","name":"p2","position":{"x":1.0,"y":1.0},"actions":["wait"],
+                        {"resourceKind":"entity","entityKind":"player","prototype":"p2","name":"p2",
+                         "position":{"x":1.0,"y":1.0},"actions":["wait"],
                          "controller":{"kind":"user","sub":"00000000-0000-4000-8000-0000000000aa"}}"""))
                 .snapshot();
         rejected(twoUp, Room.intent(Room.waitFor(1.0)), Reason.NOT_ACTIVE,

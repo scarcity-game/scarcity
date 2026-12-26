@@ -45,7 +45,8 @@ final class LogTable {
         Timestamp ts = Timestamp.from(wallTime);
         long advance = entries.getFirst().seq();
         Map<Long, ObjectNode> seenBodies = seen.stream().collect(Collectors.toMap(SeenEntry::seq, SeenEntry::body));
-        jdbc.batchUpdate("INSERT INTO area_log (area_id, seq, game_time, wall_time, kind, cause, root, resource, body, seen) "
+        jdbc.batchUpdate("INSERT INTO area_log "
+                + "(area_id, seq, game_time, wall_time, kind, cause, root, resource, body, seen) "
                 + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?::jsonb, ?::jsonb)", entries, entries.size(), (ps, logEntry) -> {
                     ps.setString(1, areaId);
                     ps.setLong(2, logEntry.seq());
@@ -68,7 +69,9 @@ final class LogTable {
         return body;
     }
 
-    /** Shows the newest snapshot as {@code seen}: a view of the area begins there, so its log can be replayed from it. */
+    /**
+     * Shows the newest snapshot as {@code seen}: a view of the area begins there, so its log can be replayed from it.
+     */
     void showLatestSnapshot(String areaId, SeenArea seen) {
         jdbc.update("""
                 UPDATE area_log SET seen = jsonb_set(body, '{changes}', ?::jsonb)

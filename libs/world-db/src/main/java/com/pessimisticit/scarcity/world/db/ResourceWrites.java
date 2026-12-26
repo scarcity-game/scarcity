@@ -56,7 +56,9 @@ final class ResourceWrites {
         snapshot.cells().values().forEach(cell -> before.put(cell.id(), cell));
         Map<String, Held> held = held(result);
         Set<String> gone = result.writes().stream()
-                .filter(write -> !write.item() && write.op() == Write.Op.DESTROYED).map(Write::id).collect(Collectors.toSet());
+                .filter(write -> !write.item() && write.op() == Write.Op.DESTROYED)
+                .map(Write::id)
+                .collect(Collectors.toSet());
         held.forEach((holder, heldItems) -> {
             if (gone.contains(holder)) {
                 resourceStore.applyChildren(holder, List.of(), heldItems.deletes(), null);
@@ -115,7 +117,9 @@ final class ResourceWrites {
     private static List<Resource> creates(AdvanceResult result, Set<String> holders) {
         return result.writes().stream()
                 .filter(write -> write.op() == Write.Op.CREATED && !write.item())
-                .map(write -> holders.contains(write.id()) ? write.resource().<Resource>withVersion(write.version() - 1) : write.resource())
+                .map(write -> holders.contains(write.id())
+                        ? write.resource().<Resource>withVersion(write.version() - 1)
+                        : write.resource())
                 .toList();
     }
 
@@ -131,7 +135,8 @@ final class ResourceWrites {
         if (write.op() == Write.Op.CREATED) {
             return Change.created(write.id(), ResourceKind.ENTITY, write.version());
         }
-        return Change.update(old(write, before), write.resource().withVersion(cw.parentVersion()), added, held.deletes());
+        return Change.update(old(write, before), write.resource().withVersion(cw.parentVersion()), added,
+                held.deletes());
     }
 
     /** The kind of resource a write is: an item, a cell, or an entity. */

@@ -39,8 +39,10 @@ class ChannelTest {
     void aStepWithNothingElseHappeningIsAStartItsNoiseAndAnEnd() {
         AdvanceResult result = room().advance(Room.intent(Room.stepTo(8.0, 6.0)), new ScriptedRandom());
 
-        assertThat(result.log().stream().map(LogEntry::kind)).containsExactly(Kind.INTENT, Kind.ACTION_START, Kind.EFFECT, Kind.ACTION_END);
-        assertThat(Entries.as(result.log().get(1), ActionStartEntry.class).actionInProgress().timing()).isEqualTo(Timing.CHANNEL);
+        assertThat(result.log().stream().map(LogEntry::kind))
+                .containsExactly(Kind.INTENT, Kind.ACTION_START, Kind.EFFECT, Kind.ACTION_END);
+        assertThat(Entries.as(result.log().get(1), ActionStartEntry.class).actionInProgress().timing())
+                .isEqualTo(Timing.CHANNEL);
         assertThat(result.area().time()).isEqualTo(14.0);
     }
 
@@ -54,7 +56,8 @@ class ChannelTest {
         assertThat(progress).extracting(ChannelTest::at).containsExactly(
                 new Position(8.0, 4.5), new Position(8.0, 5.0), new Position(8.0, 5.5));
         ActionStartEntry start = of(result, ActionStartEntry.class, ORBITER).getFirst();
-        assertThat(progress).allMatch(progressEntry -> progressEntry.cause() == start.seq() && progressEntry.root() == start.root());
+        assertThat(progress).allMatch(progressEntry ->
+                progressEntry.cause() == start.seq() && progressEntry.root() == start.root());
         assertThat(progress.get(1).result()).isEqualTo(Room.object("""
                 {"from":{"x":8.0,"y":4.5},"at":{"x":8.0,"y":5.0},"distance":0.5}"""));
         assertThat(of(result, ActionEndEntry.class, ORBITER).getFirst().time()).isEqualTo(14.0);

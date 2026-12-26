@@ -24,7 +24,8 @@ final class Forecast {
 
     /**
      * An entity's next event. A {@code contact} is the forecast first touch of the moving
-     * {@code entity} with {@code other}; any other event has no {@code other} (null). Ordered by the lower id of the two.
+     * {@code entity} with {@code other}; any other event has no {@code other} (null). Ordered by the lower id of the
+     * two.
      */
     record Event(double time, String entity, String other, boolean contact) {
         Event(double time, String entity) {

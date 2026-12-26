@@ -28,7 +28,10 @@ public class ChosenLevels extends LevelMaker {
         this.next = new AtomicReference<>();
     }
 
-    /** Makes a level of {@code strategy}, one of {@link Levels#STRATEGIES}, at {@code depth}: the next one the service makes. */
+    /**
+     * Makes a level of {@code strategy}, one of {@link Levels#STRATEGIES}, at {@code depth}: the next one the service
+     * makes.
+     */
     public Levels.Level choose(String strategy, int depth) {
         // The strategy is a level's first draw.
         long seed = 0;

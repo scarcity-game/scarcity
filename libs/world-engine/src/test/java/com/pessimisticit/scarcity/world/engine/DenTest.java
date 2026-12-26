@@ -20,15 +20,20 @@ class DenTest {
     private static Store room() {
         Spawn.Params spawn = new Spawn.Params(List.of(new Spawn.Choice(1.0, "mouse")), 1,
                 new Spawn.Interval(3.0, 0.5, 1.0, 5.0), null);
-        Entity den = new EntityTemplate("den").at(new Position(2.0, 4.0)).withBehaviour(new Behaviour.Repeat(spawn.spec()));
+        Entity den = new EntityTemplate("den")
+                .at(new Position(2.0, 4.0))
+                .withBehaviour(new Behaviour.Repeat(spawn.spec()));
         return Room.walled(10.0).put(ORBITER, Room.orbiter()).put(DEN, den);
     }
 
     @Test
     void aDenMakesOneMobAfterItsWait() {
         Store store = room();
-        // the interval, then radius, mass, speed, four attributes and four of the natural weapon, one for its dodging and hp per level, then the next cycle's interval; the pick and the spot are uniform
-        ScriptedRandom random = new ScriptedRandom().uniform(0.0, 0.0).normal(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        // the interval, then radius, mass, speed, four attributes and four of the natural weapon, one for its dodging
+        // and hp per level, then the next cycle's interval; the pick and the spot are uniform
+        ScriptedRandom random = new ScriptedRandom()
+                .uniform(0.0, 0.0)
+                .normal(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         AdvanceResult result = store.advance(Room.intent(Room.waitFor(7.0)), random);
 
         List<EffectEntry> effects = Entries.of(result.log(), EffectEntry.class);

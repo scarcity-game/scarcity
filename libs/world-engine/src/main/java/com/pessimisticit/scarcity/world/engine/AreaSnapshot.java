@@ -53,7 +53,8 @@ public record AreaSnapshot(Area area, List<Entity> entities, SortedMap<String, L
         }
         for (Map.Entry<String, List<Item>> h : items.entrySet()) {
             if (!ids.contains(h.getKey())) {
-                throw new IllegalArgumentException("items: " + h.getKey() + " holds items but isn't among the entities");
+                throw new IllegalArgumentException(
+                        "items: " + h.getKey() + " holds items but isn't among the entities");
             }
             for (Item item : h.getValue()) {
                 if (!ids.add(item.id())) {

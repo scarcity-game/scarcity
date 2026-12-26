@@ -5,7 +5,10 @@ import com.pessimisticit.scarcity.world.seed.Levels;
 import java.util.random.RandomGenerator;
 import org.springframework.stereotype.Component;
 
-/** Makes the levels below the first (#395) from the service's random source, their size from {@code world.levels} and their mobs and finds from the spawn table, and begins their logs. */
+/**
+ * Makes the levels below the first (#395) from the service's random source, their size from {@code world.levels} and
+ * their mobs and finds from the spawn table, and begins their logs.
+ */
 @Component
 public class LevelMaker {
 

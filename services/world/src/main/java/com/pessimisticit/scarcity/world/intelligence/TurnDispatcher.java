@@ -105,7 +105,9 @@ class TurnDispatcher implements SmartLifecycle {
         int permits = free.drainPermits();
         int handed = 0;
         try {
-            List<TurnOutbox.Due> due = permits == 0 ? List.of() : turnOutbox.claim(permits, intelligenceProperties.lease());
+            List<TurnOutbox.Due> due = permits == 0
+                    ? List.of()
+                    : turnOutbox.claim(permits, intelligenceProperties.lease());
             for (TurnOutbox.Due d : due) {
                 workers.execute(() -> dispatch(d));
                 handed++;
@@ -121,7 +123,9 @@ class TurnDispatcher implements SmartLifecycle {
 
     private void dispatch(TurnOutbox.Due due) {
         Span span = tracer.nextSpan().name("world.turn.dispatch").tag("scarcity.principal", due.principal())
-                .tag("scarcity.area", due.areaId()).tag("scarcity.entity", due.entity()).tag("scarcity.attempt", String.valueOf(due.attempts() + 1))
+                .tag("scarcity.area", due.areaId())
+                .tag("scarcity.entity", due.entity())
+                .tag("scarcity.attempt", String.valueOf(due.attempts() + 1))
                 .start();
         try (Tracer.SpanInScope ignored = tracer.withSpan(span)) {
             TurnDispatch.Result result = turnDispatch.run(due);
@@ -152,7 +156,10 @@ class TurnDispatcher implements SmartLifecycle {
         }
     }
 
-    /** The service answered, and world refused the answer: retried, and reported when it is the one that makes the turn stuck. */
+    /**
+     * The service answered, and world refused the answer: retried, and reported when it is the one that makes the turn
+     * stuck.
+     */
     private void refused(TurnOutbox.Due due, TurnDispatch.Refusal refusal, Span span) {
         String reason = refusal.rejection().getMessage();
         String action = WorldJson.MODEL.toJson(refusal.actionSpec());
@@ -183,7 +190,9 @@ class TurnDispatcher implements SmartLifecycle {
                         due.principal(), due.entity(), due.areaId(), action, times, reason);
     }
 
-    /** When to retry a turn that failed for {@code error}, logged for the first failure and every {@link #WARN_EVERY}. */
+    /**
+     * When to retry a turn that failed for {@code error}, logged for the first failure and every {@link #WARN_EVERY}.
+     */
     private Duration retryIn(TurnOutbox.Due due, String error) {
         Duration delay = delay(due.attempts());
         if (due.attempts() % WARN_EVERY == 0) {

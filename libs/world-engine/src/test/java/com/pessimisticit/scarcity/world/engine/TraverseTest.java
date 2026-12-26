@@ -49,7 +49,9 @@ class TraverseTest {
         assertThat(departure.made()).isTrue();
         assertThat(departure.fromStairs()).isEqualTo(STAIRS);
         assertThat(((Stairs) store.state(STAIRS)).to()).isEqualTo(departure.toStairs());
-        assertThat(((Stairs) store.state(STAIRS)).toArea()).as("the stairs name the level made").isEqualTo(departure.toArea());
+        assertThat(((Stairs) store.state(STAIRS)).toArea())
+                .as("the stairs name the level made")
+                .isEqualTo(departure.toArea());
         assertThat(store.has(ORBITER)).as("it is out of the area").isFalse();
         assertThat(store.area().time()).as("a crossing takes 1.0").isEqualTo(11.0);
     }
@@ -82,7 +84,8 @@ class TraverseTest {
                 .isInstanceOf(IntentRejected.class).hasMessageContaining("no level above");
 
         Store below = store(Stairs.up("stairs").withTo(PAIR, PAIR_AREA), new Position(8.5, 4.0));
-        Departure departure = below.advance(Room.intent(traverse(STAIRS)), new ScriptedRandom()).departures().getFirst();
+        Departure departure = below.advance(Room.intent(traverse(STAIRS)), new ScriptedRandom())
+                .departures().getFirst();
         assertThat(departure.made()).isFalse();
         assertThat(departure.toStairs()).isEqualTo(PAIR);
     }

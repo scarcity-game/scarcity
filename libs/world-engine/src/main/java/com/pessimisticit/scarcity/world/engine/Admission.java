@@ -48,14 +48,17 @@ final class Admission {
         }
     }
 
-    /** Only the active entity may act, and an area with no player, npc or arrival has none (docs/actions.md, "Turns"). */
+    /**
+     * Only the active entity may act, and an area with no player, npc or arrival has none (docs/actions.md, "Turns").
+     */
     private void checkTurn(String id, String activeEntity) {
         if (activeEntity == null) {
             throw new IntentRejected(Reason.NOT_ACTIVE, "entity: " + areaRun.areaId()
                     + " has no player, npc or arrival in it; its time stands still");
         }
         if (!id.equals(activeEntity)) {
-            throw new IntentRejected(Reason.NOT_ACTIVE, "entity: " + id + " is pending; " + activeEntity + " is the active entity");
+            throw new IntentRejected(Reason.NOT_ACTIVE,
+                    "entity: " + id + " is pending; " + activeEntity + " is the active entity");
         }
     }
 }

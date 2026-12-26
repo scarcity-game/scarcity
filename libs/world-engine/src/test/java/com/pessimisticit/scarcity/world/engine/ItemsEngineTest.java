@@ -31,16 +31,19 @@ class ItemsEngineTest {
     private static final String RAT = "entity:00000000-0000-4000-8000-0000000000c2";
     private static final String DAGGER = "item:00000000-0000-4000-8000-0000000000c3";
     private static final String CAP = "item:00000000-0000-4000-8000-0000000000c4";
-    /** The standard rules with this test's fixed-damage {@code strike} and combat's {@code damage}, which it triggers. */
+    /**
+     * The standard rules with this test's fixed-damage {@code strike} and combat's {@code damage}, which it triggers.
+     */
     private static final Catalogue RULES = Catalogue.standard()
             .with(List.of(EffectEngineTest.Strike.INSTANCE), List.of(Damage.INSTANCE));
 
     /** A humanoid at (8, 4) played by orbital, a stash beside it with a dagger, and a rat at 1 hp holding a cap. */
     private static Store store() {
         Entity carrier = Room.state("""
-                {"resourceKind":"entity","entityKind":"npc","prototype":"orbiter","name":"orbiter","category":"humanoid",
-                 "position":{"x":8.0,"y":4.0},"radius":0.3,"mass":70000.0,
-                 "actions":["wait","strike","pick-up","drop","equip","unequip"],
+                {"resourceKind":"entity","entityKind":"npc","prototype":"orbiter","name":"orbiter",
+                 "category":"humanoid",
+                  "position":{"x":8.0,"y":4.0},"radius":0.3,"mass":70000.0,
+                  "actions":["wait","strike","pick-up","drop","equip","unequip"],
                  "controller":{"kind":"service","principal":"orbital"}}""");
         Item dagger = new ItemTemplate("dagger").of(450.0);
         Entity rat = Room.rat(null).withDamageable(true).withHp(1.0);

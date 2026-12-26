@@ -22,8 +22,10 @@ class TurnsTest {
     private static Entity player(String action) {
         String actionJsonFragment = action == null ? "" : ",\"actionInProgress\":" + action;
         return Room.state("""
-                {"resourceKind":"entity","entityKind":"player","prototype":"p2","name":"p2","position":{"x":1.0,"y":1.0},"actions":["wait","decay"],
-                 "controller":{"kind":"user","sub":"00000000-0000-4000-8000-0000000000aa"}%s}""".formatted(actionJsonFragment));
+                {"resourceKind":"entity","entityKind":"player","prototype":"p2","name":"p2",
+                 "position":{"x":1.0,"y":1.0},"actions":["wait","decay"],
+                 "controller":{"kind":"user","sub":"00000000-0000-4000-8000-0000000000aa"}%s}"""
+                .formatted(actionJsonFragment));
     }
 
     private static Store room(Turn activeEntity, List<Turn> pending) {
@@ -64,7 +66,8 @@ class TurnsTest {
 
         // p2 may not act while pending; nothing changes.
         assertThatThrownBy(() -> store.advance(p2(1.0), new ScriptedRandom()))
-                .isInstanceOfSatisfying(IntentRejected.class, intentRejected -> assertThat(intentRejected.reason()).isEqualTo(Reason.NOT_ACTIVE));
+                .isInstanceOfSatisfying(IntentRejected.class,
+                        intentRejected -> assertThat(intentRejected.reason()).isEqualTo(Reason.NOT_ACTIVE));
         assertThat(store.area()).isEqualTo(second.area());
 
         // The orbiter acts; p2 is up from 12.

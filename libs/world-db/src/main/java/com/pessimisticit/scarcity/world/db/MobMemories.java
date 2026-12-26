@@ -12,8 +12,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
  * What the mobs of intelligence services remember (docs/actions.md, "Memory"), in {@code mob_memory}, and the cells
- * each has seen, in {@code mob_seen_cell}: apart from the resources, so nothing a client can read shows it. Joins the caller's transaction and starts none. The caller holds
- * the area's lock to save.
+ * each has seen, in {@code mob_seen_cell}: apart from the resources, so nothing a client can read shows it. Joins the
+ * caller's transaction and starts none. The caller holds the area's lock to save.
  */
 public final class MobMemories {
 

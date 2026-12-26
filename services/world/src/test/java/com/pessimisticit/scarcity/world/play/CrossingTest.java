@@ -57,7 +57,11 @@ class CrossingTest extends WorldTest {
     /** The level's mouse, played by microbe. */
     private String mouseIn(String areaId) {
         return store.children(areaId, ResourceKind.ENTITY, 0, 50).items()
-                .stream().filter(resource -> ((Entity) resource).prototype().equals("mouse")).findFirst().orElseThrow().id();
+                .stream()
+                .filter(resource -> ((Entity) resource).prototype().equals("mouse"))
+                .findFirst()
+                .orElseThrow()
+                .id();
     }
 
     private void mouseWaits(String mouse) throws Exception {
@@ -221,9 +225,11 @@ class CrossingTest extends WorldTest {
         assertThat(generation.path("generator")).isEqualTo(JSON.valueToTree(level.generator()));
         assertThat(generation.path("outline")).isEqualTo(JSON.valueToTree(level.outline()));
         assertThat(first.path("draws").isEmpty()).as("no generation draw is logged").isTrue();
-        String stored = jdbc.queryForObject("SELECT body::text FROM area_log WHERE area_id = ? AND seq = 1", String.class, below);
+        String stored = jdbc.queryForObject(
+                "SELECT body::text FROM area_log WHERE area_id = ? AND seq = 1", String.class, below);
         assertThat(stored).as("the placeholder is in it").contains("placeholder");
-        assertThat(first.path("changes").toString()).as("but the hero hadn't seen anything yet, itself on its way included")
+        assertThat(first.path("changes").toString())
+                .as("but the hero hadn't seen anything yet, itself on its way included")
                 .doesNotContain("placeholder").doesNotContain("cell:");
         assertThat(entries.get(1).path("kind").asText()).as("the warm-up follows, with no second snapshot")
                 .isNotEqualTo("snapshot");
@@ -246,7 +252,9 @@ class CrossingTest extends WorldTest {
 
         assertThat(store.areaOf(HERO)).contains(WorldIds.AREA);
         assertThat(area().time()).isEqualTo(2.0);
-        assertThat(entity(HERO).position()).as("it arrives at the stairs it left by").isEqualTo(entity(STAIRS).position());
+        assertThat(entity(HERO).position())
+                .as("it arrives at the stairs it left by")
+                .isEqualTo(entity(STAIRS).position());
         assertThat(entity(HERO).actionInProgress()).as("it arrives idle").isNull();
 
         // The level below has only its mouse now: it stands still and gives no turns.
@@ -296,7 +304,8 @@ class CrossingTest extends WorldTest {
         // The level's batches come on its own channel (#378), which nobody could LISTEN on before the level was
         // made: its reload is seen by the notice every subscriber gets, and the chain by the level's log head.
         long deadline = System.currentTimeMillis() + 10_000;
-        while (notices.stream().noneMatch(notice -> notice.area().equals(below)) && System.currentTimeMillis() < deadline) {
+        while (notices.stream().noneMatch(notice -> notice.area().equals(below))
+                && System.currentTimeMillis() < deadline) {
             Thread.sleep(20);
         }
         assertThat(notices).filteredOn(notice -> notice.area().equals(below)).as("the reload's notice")

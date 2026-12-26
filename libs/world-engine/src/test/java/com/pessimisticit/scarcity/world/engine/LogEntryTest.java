@@ -29,8 +29,8 @@ class LogEntryTest {
     void anIntentCarriesWhoWhatAndTheReportedPickVerbatim() {
         Intent intent = new Intent(ORBITER, Room.waitFor(2.0), Room.ORBITAL, null,
                 Room.object("{\"draw\":{\"u\":0.42},\"note\":\"not checked\"}"));
-        AdvanceResult advanceResult = new Engine(Combat.standard()).advance(example().snapshot(), intent, new ScriptedRandom(),
-                20);
+        AdvanceResult advanceResult = new Engine(Combat.standard())
+                .advance(example().snapshot(), intent, new ScriptedRandom(), 20);
 
         assertThat(advanceResult.log().getFirst().bodyJson()).isEqualTo(Room.object("""
                 {"category":"game","type":"intent","level":4,
@@ -45,7 +45,9 @@ class LogEntryTest {
         AdvanceResult advanceResult = new Engine(Combat.standard()).advance(Room.armed(example()).snapshot(),
                 Room.intent(Room.throwPebble()), new ScriptedRandom().normal(0.0, 0.4).uniform(0.1), 20);
 
-        assertThat(advanceResult.log()).extracting(logEntry -> logEntry.kind().wire() + " " + logEntry.logTag().type().wire() + " " + logEntry.logTag().level())
+        assertThat(advanceResult.log())
+                .extracting(logEntry -> logEntry.kind().wire() + " " + logEntry.logTag().type().wire()
+                        + " " + logEntry.logTag().level())
                 .containsExactly(
                         "intent intent 4",
                         "action-start attack 5", // the throw
@@ -76,7 +78,8 @@ class LogEntryTest {
         LogEntry damage = advanceResult.log().get(4);
         assertThat(Room.object(damage.bodyJson().toString())).isEqualTo(Room.object("""
                 {"category":"game","type":"damage","level":5,
-                 "loggedEffect":{"type":"damage","params":{"target":"%s","from":{"x":8.0,"y":4.0},"mean":%s,"sd":%s,"min":0.0,"max":%s,
+                 "loggedEffect":{"type":"damage","params":{"target":"%s","from":{"x":8.0,"y":4.0},"mean":%s,"sd":%s,
+                 "min":0.0,"max":%s,
                  "damageTypes":{"slashing":0.0,"piercing":0.0,"bludgeoning":1.0}}},
                  "result":{"hpBefore":100.0,"hpAfter":%s,"taken":%s,"types":{
                    "slashing":{"damage":0.0,"armour":0.0,"divisor":1.0,"taken":0.0},
@@ -85,11 +88,15 @@ class LogEntryTest {
                  "draws":[{"for":"damage","dist":"gaussian","mean":%s,"sd":%s,"truncate":{"min":0.0,"max":%s},
                            "value":%s}],
                  "changes":[{"id":"%s","type":"entity","op":"changed","version":2,
-                             "state":{"resourceKind":"entity","entityKind":"fixed","prototype":"pillar","id":"%s","version":2,"name":"pillar",
+                            "state":{"resourceKind":"entity","entityKind":"fixed","prototype":"pillar","id":"%s",
+                                     "version":2,"name":"pillar",
                                       "position":{"x":5.0,"y":4.0},"radius":0.5,
-                                      "appearance":{"category":"pillar","colours":{"body":"#857d72","accent":"#a69d8f","detail":"#5e574e","outline":"#231d17"},"overlays":[],"equipment":[]},
-                                      "hp":%s,"foes":["%s"],"overlap":false,"damageable":true}}]}""".formatted(PILLAR, MEAN, SD, Double.MAX_VALUE, 100.0 - DAMAGE,
-                DAMAGE, DAMAGE, DAMAGE, MEAN, SD, Double.MAX_VALUE, DAMAGE, PILLAR, PILLAR, 100.0 - DAMAGE, ORBITER)));
+                                     "appearance":{"category":"pillar",
+                                     "colours":{"body":"#857d72","accent":"#a69d8f","detail":"#5e574e",
+                                     "outline":"#231d17"},"overlays":[],"equipment":[]},
+                                     "hp":%s,"foes":["%s"],"overlap":false,"damageable":true}}]}"""
+                .formatted(PILLAR, MEAN, SD, Double.MAX_VALUE, 100.0 - DAMAGE, DAMAGE, DAMAGE, DAMAGE, MEAN, SD,
+                        Double.MAX_VALUE, DAMAGE, PILLAR, PILLAR, 100.0 - DAMAGE, ORBITER)));
         LogEntry throwStart = advanceResult.log().get(1);
         assertThat(throwStart.bodyJson().get("actionInProgress").get("seq").asLong()).isEqualTo(21);
         assertThat(throwStart.bodyJson().has("result")).isFalse();

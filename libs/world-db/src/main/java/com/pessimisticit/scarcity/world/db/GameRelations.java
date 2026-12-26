@@ -13,7 +13,10 @@ final class GameRelations {
         this.resourceStore = resourceStore;
     }
 
-    /** The relations of the game that holds {@code areaId} ({@code Game.relations()}); the standard ones if it can't be read. */
+    /**
+     * The relations of the game that holds {@code areaId} ({@code Game.relations()}); the standard ones if it can't be
+     * read.
+     */
     Factions of(String areaId) {
         return resourceStore.parentOf(areaId).flatMap(resourceStore::get)
                 .filter(Game.class::isInstance).map(resource -> ((Game) resource).relations())

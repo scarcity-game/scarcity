@@ -66,7 +66,9 @@ public class WorldConfig {
         return new AreaRepository(store, publisher, jdbc, settings, turnOutbox);
     }
 
-    /** The resource API (libs/resource-model): an area with a user's character in it is served as that character's view. */
+    /**
+     * The resource API (libs/resource-model): an area with a user's character in it is served as that character's view.
+     */
     @Bean
     ResourceController resourceController(JdbcTemplate jdbc, ObjectProvider<LogSeqSource> logSeqSource) {
         return new ResourceController(new JdbcResourceStore(jdbc, "shown_resource"), logSeqSource);

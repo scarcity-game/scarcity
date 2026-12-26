@@ -49,7 +49,8 @@ class StrikeTest {
     private static final Catalogue CATALOGUE = Combat.standard();
 
     /** Bare hands: damage 2, accuracy 1, reach 0.3 m, a second. */
-    private static final WeaponStats FISTS = new WeaponStats("unarmed", 2.0, DamageTypes.BLUDGEONING, 1.0, 0.3, 1.0, 0.0);
+    private static final WeaponStats FISTS =
+            new WeaponStats("unarmed", 2.0, DamageTypes.BLUDGEONING, 1.0, 0.3, 1.0, 0.0);
     /** Strength 4 multiplies damage by 1 + ln 2. */
     private static final double MEAN = 2.0 * (1 + Math.log(2.0));
     private static final double SD = MeleeAttack.DAMAGE_SD * MEAN;
@@ -57,7 +58,9 @@ class StrikeTest {
     /** A striker of radius 0.3 at the origin: strength 4, dexterity 1, fists. */
     private static Entity striker() {
         return ((Creature) Prototypes.standard().get("mouse").withName("goblin").withRadius(0.3)
-                .withPosition(new Position(0.0, 0.0)).withAttributes(new Attributes(2.0, 4.0, 1.0, 1.0)).withSkills(Map.of())
+                .withPosition(new Position(0.0, 0.0))
+                .withAttributes(new Attributes(2.0, 4.0, 1.0, 1.0))
+                .withSkills(Map.of())
                 .withActions(List.of("strike", "wait")).withController(BRAWLER).withId(STRIKER).withVersion(1))
                 .withNaturalWeapon(FISTS);
     }
@@ -75,7 +78,11 @@ class StrikeTest {
     /** {@link #target} with the mouse's red blood. */
     private static Entity bleeding(double x, double hp) {
         return Prototypes.standard().get("mouse").withName("dog").withRadius(0.2).withPosition(new Position(x, 0.0))
-                .withAttributes(new Attributes(1.5, 1.0, 1.0, 1.0)).withSkills(Map.of()).withHp(hp).withId(TARGET).withVersion(1);
+                .withAttributes(new Attributes(1.5, 1.0, 1.0, 1.0))
+                .withSkills(Map.of())
+                .withHp(hp)
+                .withId(TARGET)
+                .withVersion(1);
     }
 
     /** An idle npc far off: an area with no npc or player in it stands still (docs/actions.md, "Turns"). */
@@ -89,8 +96,8 @@ class StrikeTest {
     }
 
     private static AdvanceResult strike(Entity striker, Entity target, ScriptedRandom rng) {
-        return new Engine(CATALOGUE).advance(AreaSnapshot.of(area(), List.of(striker, target, onlooker())), Intent.of(STRIKER,
-                Strike.specFor(TARGET), BRAWLER), rng, 1);
+        return new Engine(CATALOGUE).advance(AreaSnapshot.of(area(), List.of(striker, target, onlooker())),
+                Intent.of(STRIKER, Strike.specFor(TARGET), BRAWLER), rng, 1);
     }
 
     private static Optional<EffectEntry> effect(AdvanceResult result, String type) {
@@ -100,7 +107,8 @@ class StrikeTest {
 
     private static ActionStartEntry strikeStart(AdvanceResult result) {
         return result.log().stream().filter(ActionStartEntry.class::isInstance).map(ActionStartEntry.class::cast)
-                .filter(entry -> STRIKER.equals(entry.resource()) && entry.actionInProgress().type().equals(Strike.NAME))
+                .filter(entry -> STRIKER.equals(entry.resource())
+                        && entry.actionInProgress().type().equals(Strike.NAME))
                 .findFirst().orElseThrow();
     }
 
@@ -156,7 +164,8 @@ class StrikeTest {
     @Test
     void aWallBesideTheLineOrACreatureOnItDoesNotStopAStrike() {
         // The wall's end is within both bodies' width, but not on the line between their centres.
-        assertThat(effect(strikeAcross(wall(0.01, 1.0), new ScriptedRandom().normal(-3.0)), "melee-attack")).isPresent();
+        assertThat(effect(strikeAcross(wall(0.01, 1.0), new ScriptedRandom().normal(-3.0)), "melee-attack"))
+                .isPresent();
         Entity creature = Prototypes.standard().get("mouse").withRadius(0.05).withPosition(new Position(0.45, 0.0))
                 .withId(BETWEEN).withVersion(1);
         assertThat(effect(strikeAcross(creature, new ScriptedRandom().normal(-3.0)), "melee-attack")).isPresent();
@@ -173,7 +182,10 @@ class StrikeTest {
                 .isInstanceOf(IntentRejected.class).hasMessageContaining("no entity");
     }
 
-    /** Both have dexterity 1; the target's radius 0.2 makes it 1.25^SIZE_POWER harder to hit; it wears nothing and can move. */
+    /**
+     * Both have dexterity 1; the target's radius 0.2 makes it 1.25^SIZE_POWER harder to hit; it wears nothing and can
+     * move.
+     */
     private static final MeleeAttack.Accuracy ACCURACY = new MeleeAttack.Accuracy(1.0, 1 + Math.log1p(0.2), 1.0,
             1 + Math.log1p(0.2));
     private static final double SIZE = Math.pow(1.25, MeleeAttack.SIZE_POWER);
@@ -309,7 +321,8 @@ class StrikeTest {
     private static List<String> discovered(AdvanceResult result) {
         return result.log().stream().filter(EffectEntry.class::isInstance).map(EffectEntry.class::cast)
                 .filter(entry -> entry.loggedEffect().type().equals("discover-skill"))
-                .map(entry -> entry.loggedEffect().params().get("entity").asString().substring(entry.loggedEffect().params().get("entity").asString().length() - 7) + ":"
+                .map(entry -> entry.loggedEffect().params().get("entity").asString()
+                        .substring(entry.loggedEffect().params().get("entity").asString().length() - 7) + ":"
                         + entry.loggedEffect().params().get("skill").asString())
                 .toList();
     }
@@ -343,9 +356,9 @@ class StrikeTest {
     void aTargetWearingBodyArmourAndHoldingAShieldDiscoversThoseToo() {
         SortedMap<String, List<Item>> held = new TreeMap<>();
         held.put(TARGET, List.of(item("leather-armour", 1), item("buckler", 2)));
-        AdvanceResult result = new Engine(CATALOGUE).advance(new AreaSnapshot(area(), List.of(striker(), target(0.5, 10.0),
-                onlooker()),
-                held, Map.of()), Intent.of(STRIKER, Strike.specFor(TARGET), BRAWLER), new ScriptedRandom().normal(-3.0), 1);
+        AdvanceResult result = new Engine(CATALOGUE).advance(
+                new AreaSnapshot(area(), List.of(striker(), target(0.5, 10.0), onlooker()), held, Map.of()),
+                Intent.of(STRIKER, Strike.specFor(TARGET), BRAWLER), new ScriptedRandom().normal(-3.0), 1);
         assertThat(discovered(result)).containsExactly("0000002:unarmed", "0000003:dodging",
                 "0000003:armour", "0000003:shields");
     }
@@ -354,9 +367,9 @@ class StrikeTest {
     void aBodyPieceWithoutAShieldDiscoversNeitherShieldsNorTheShieldOnlyArmour() {
         SortedMap<String, List<Item>> held = new TreeMap<>();
         held.put(TARGET, List.of(item("buckler", 1)));
-        AdvanceResult result = new Engine(CATALOGUE).advance(new AreaSnapshot(area(), List.of(striker(), target(0.5, 10.0),
-                onlooker()),
-                held, Map.of()), Intent.of(STRIKER, Strike.specFor(TARGET), BRAWLER), new ScriptedRandom().normal(-3.0), 1);
+        AdvanceResult result = new Engine(CATALOGUE).advance(
+                new AreaSnapshot(area(), List.of(striker(), target(0.5, 10.0), onlooker()), held, Map.of()),
+                Intent.of(STRIKER, Strike.specFor(TARGET), BRAWLER), new ScriptedRandom().normal(-3.0), 1);
         assertThat(discovered(result)).containsExactly("0000002:unarmed", "0000003:dodging",
                 "0000003:shields");
     }
@@ -407,9 +420,9 @@ class StrikeTest {
         SortedMap<String, List<Item>> held = new TreeMap<>();
         held.put(TARGET, List.of(buckler, armour));
         Entity trained = target(0.5, 10.0).withSkills(Map.of("shields", 10.0, "armour", 10.0));
-        AdvanceResult result = new Engine(CATALOGUE).advance(new AreaSnapshot(area(), List.of(striker(), trained, onlooker()),
-                held,
-                Map.of()), Intent.of(STRIKER, Strike.specFor(TARGET), BRAWLER), new ScriptedRandom().normal(-3.0), 1);
+        AdvanceResult result = new Engine(CATALOGUE).advance(
+                new AreaSnapshot(area(), List.of(striker(), trained, onlooker()), held, Map.of()),
+                Intent.of(STRIKER, Strike.specFor(TARGET), BRAWLER), new ScriptedRandom().normal(-3.0), 1);
         var evasion = effect(result, "melee-attack").orElseThrow().result().get("evasion");
         assertThat(evasion.get("shield").asDouble())
                 .isEqualTo(1 + ((Equippable) buckler).evasion() * factor(10.0), within(1e-12));

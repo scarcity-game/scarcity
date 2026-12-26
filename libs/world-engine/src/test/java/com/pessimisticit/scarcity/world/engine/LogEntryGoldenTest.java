@@ -37,10 +37,12 @@ class LogEntryGoldenTest {
                 new SnapshotEntry(1, store.snapshot()),
                 new IntentEntry(new LogEntry.Head(2, 10.0, null, 2), ORBITER, Room.ORBITAL, Room.waitFor(1.5),
                         Room.object("{\"draw\":{\"u\":0.42},\"note\":\"not checked\"}")),
-                new ActionStartEntry(new LogEntry.Heading(MessageType.WAIT.tag(), new LogEntry.Head(3, 10.0, 2L, 2)), ORBITER,
+                new ActionStartEntry(
+                        new LogEntry.Heading(MessageType.WAIT.tag(), new LogEntry.Head(3, 10.0, 2L, 2)), ORBITER,
                         wait(10.0, 11.5, 3),
                         null, Room.orbiter()).withVersions(versions::get),
-                new ActionStartEntry(new LogEntry.Heading(MessageType.WAIT.tag(), new LogEntry.Head(4, 10.0, null, 4)), RAT,
+                new ActionStartEntry(
+                        new LogEntry.Heading(MessageType.WAIT.tag(), new LogEntry.Head(4, 10.0, null, 4)), RAT,
                         wait(10.0, 11.0, 4),
                         null, Room.rat(Room.repeatWait(1.0))).withVersions(versions::get),
                 new EffectEntry(new LogEntry.Heading(MessageType.DAMAGE.tag(), new LogEntry.Head(5, 10.5, 3L, 2)),
@@ -55,9 +57,11 @@ class LogEntryGoldenTest {
                                 LogChange.destroyed(RAT))),
                         List.of(new EffectEntry.ActedUpon(PILLAR, true), new EffectEntry.ActedUpon(ORBITER, false)))
                         .withVersions(versions::get),
-                new ActionCancelledEntry(new LogEntry.Heading(MessageType.WAIT.tag(), new LogEntry.Head(6, 10.5, 5L, 2)), RAT,
+                new ActionCancelledEntry(
+                        new LogEntry.Heading(MessageType.WAIT.tag(), new LogEntry.Head(6, 10.5, 5L, 2)), RAT,
                         wait(10.0, 11.0, 4)),
-                new ActionEndEntry(new LogEntry.Heading(MessageType.WAIT.tag(), new LogEntry.Head(7, 11.5, 3L, 2)), ORBITER,
+                new ActionEndEntry(
+                        new LogEntry.Heading(MessageType.WAIT.tag(), new LogEntry.Head(7, 11.5, 3L, 2)), ORBITER,
                         wait(10.0, 11.5, 3),
                         Room.object("{\"waited\":1.5}"), Room.orbiter()).withVersions(versions::get),
                 new QueueEntry(new LogEntry.Head(8, 11.5, null, 8)),
@@ -72,8 +76,9 @@ class LogEntryGoldenTest {
                 new ContactEntry(new LogEntry.Head(11, 1012.0, null, 11), ORBITER,
                         Room.object("{\"resources\":[\"" + ORBITER + "\",\"" + RAT + "\"],"
                                 + "\"at\":[{\"x\":7.5,\"y\":4.0},{\"x\":7.0,\"y\":4.0}],\"distance\":0.5}")),
-                new ActionInterruptedEntry(new LogEntry.Heading(MessageType.MOVEMENT.tag(), new LogEntry.Head(12, 1012.0, 11L,
-                        11)), ORBITER,
+                new ActionInterruptedEntry(
+                        new LogEntry.Heading(MessageType.MOVEMENT.tag(), new LogEntry.Head(12, 1012.0, 11L, 11)),
+                        ORBITER,
                         new ActionInProgress("step", Room.object("{\"to\":{\"x\":6.0,\"y\":4.0}}"), 1011.5, 1015.5,
                                 Timing.CHANNEL, 3L),
                         Room.object("{\"to\":{\"x\":6.0,\"y\":4.0},\"reached\":false,"
@@ -85,7 +90,8 @@ class LogEntryGoldenTest {
     void everyKindOfEntryHasTheBodyOfItsGolden() {
         List<LogEntry> entries = oneOfEachKind();
         List<String> lines = entries.stream()
-                .map(logEntry -> "{\"kind\":\"" + logEntry.kind().wire() + "\",\"body\":" + logEntry.bodyJson().toString() + "}")
+                .map(logEntry -> "{\"kind\":\"" + logEntry.kind().wire() + "\",\"body\":"
+                        + logEntry.bodyJson().toString() + "}")
                 .toList();
 
         Golden.assertLines("log-entries.jsonl", lines);

@@ -8,7 +8,8 @@ import tools.jackson.databind.node.ObjectNode;
 /** An effect interrupted an action (docs/log.md, "action-interrupted"). */
 public final class ActionInterruptedEntry extends ActionEntry {
 
-    ActionInterruptedEntry(Heading heading, String entity, ActionInProgress actionInProgress, ObjectNode result, Entity state) {
+    ActionInterruptedEntry(Heading heading, String entity, ActionInProgress actionInProgress, ObjectNode result,
+            Entity state) {
         super(heading, entity, actionInProgress, result, changed(entity, state));
     }
 

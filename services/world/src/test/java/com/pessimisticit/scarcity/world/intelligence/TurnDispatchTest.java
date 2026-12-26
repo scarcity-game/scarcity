@@ -159,7 +159,8 @@ class TurnDispatchTest extends WorldTest {
         String west = goblin("entity:00000000-0000-4000-8000-0000000000e2", new Position(6.0, 4.0));
         // The test before may have left the service failing; no advance asks it again until the timeout is over.
         Thread.sleep(TIMEOUT.toMillis());
-        // The dispatched turn is the orbiter's, an npc's: it steps away, heard by both. The advance asks for one, not the other.
+        // The dispatched turn is the orbiter's, an npc's: it steps away, heard by both. The advance asks for one, not
+        // the other.
         String step = "{\"actionSpec\":{\"type\":\"step\",\"params\":{\"to\":{\"x\":8.0,\"y\":6.0}}}}";
         answers(List.of(new Answer(200, step), new Answer(200, WAIT)));
         offerTheOrbitersTurn();
@@ -174,8 +175,8 @@ class TurnDispatchTest extends WorldTest {
         assertThat(saved(west).heard()).as("though its turn was never answered")
                 .containsExactly(new Heard(Noise.Kind.STEP, 2.5, Compass.EAST, 0.0));
         assertThat(WorldJson.MODEL.toJson(resource(south))).as("a client can't read it").doesNotContain("heard");
-        assertThat(jdbc.queryForObject("SELECT count(*) FROM area_log WHERE body::text LIKE '%\"heard\"%' OR body::text LIKE "
-                + "'%\"hear\"%'", Integer.class)).as("nor in the log").isZero();
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM area_log WHERE body::text LIKE '%\"heard\"%' "
+                + "OR body::text LIKE '%\"hear\"%'", Integer.class)).as("nor in the log").isZero();
     }
 
     @Test
@@ -185,7 +186,8 @@ class TurnDispatchTest extends WorldTest {
         Thread.sleep(TIMEOUT.toMillis());
         String sleep = "{\"actionSpec\":{\"type\":\"sleep\",\"params\":{}}}";
         String step = "{\"actionSpec\":{\"type\":\"step\",\"params\":{\"to\":{\"x\":8.0,\"y\":6.0}}}}";
-        // The orbiter waits, the goblin sleeps, the orbiter waits twice more, then steps away; the goblin is asked again.
+        // The orbiter waits, the goblin sleeps, the orbiter waits twice more, then steps away; the goblin is asked
+        // again.
         answers(List.of(new Answer(200, WAIT), new Answer(200, sleep), new Answer(200, WAIT), new Answer(200, WAIT),
                 new Answer(200, step), new Answer(200, WAIT)));
         offerTheOrbitersTurn();
@@ -216,7 +218,8 @@ class TurnDispatchTest extends WorldTest {
     void whatAServiceKeepsInMindComesBackWithTheMobsNextTurn() throws Exception {
         String thinking = WAIT.substring(0, WAIT.lastIndexOf('}')) + ",\"mind\":{\"mode\":\"hunt\",\"since\":0.0}}";
         // The first is the dispatched turn's; the advance asks the second and the third itself.
-        answers(List.of(new Answer(200, thinking), new Answer(200, WAIT), new Answer(200, thinking.replace("hunt", "flee"))));
+        answers(List.of(
+                new Answer(200, thinking), new Answer(200, WAIT), new Answer(200, thinking.replace("hunt", "flee"))));
         offerTheOrbitersTurn();
 
         await(() -> intents() == 3);

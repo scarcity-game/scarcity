@@ -20,13 +20,16 @@ final class Entries {
 
     /** The effects of {@code effectType}, in log order. */
     static List<EffectEntry> effects(List<LogEntry> log, String effectType) {
-        return of(log, EffectEntry.class).stream().filter(effectEntry -> effectEntry.loggedEffect().type().equals(effectType)).toList();
+        return of(log, EffectEntry.class).stream()
+                .filter(effectEntry -> effectEntry.loggedEffect().type().equals(effectType))
+                .toList();
     }
 
     /** {@code entry} as a {@code type}; fails when it is another kind. */
     static <T extends LogEntry> T as(LogEntry entry, Class<T> type) {
         if (!type.isInstance(entry)) {
-            throw new AssertionError("entry " + entry.seq() + " is a " + entry.kind().wire() + ", not a " + type.getSimpleName());
+            throw new AssertionError(
+                    "entry " + entry.seq() + " is a " + entry.kind().wire() + ", not a " + type.getSimpleName());
         }
         return type.cast(entry);
     }

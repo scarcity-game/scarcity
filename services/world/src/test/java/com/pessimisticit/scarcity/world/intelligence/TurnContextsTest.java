@@ -42,12 +42,14 @@ class TurnContextsTest {
     /** Floor at x 0..1 and wall at x 1..2; the mouse at (0.5, 0.5), a mouse and blood beside it, a mouse 10 m off. */
     private final List<Cell> cells = cells();
     private final Cell floor = cells.stream().filter(cell -> cell.kind() == Cell.Kind.FLOOR).findFirst().orElseThrow();
-    private final Cell wallCell = cells.stream().filter(cell -> cell.kind() == Cell.Kind.WALL).findFirst().orElseThrow();
+    private final Cell wallCell =
+            cells.stream().filter(cell -> cell.kind() == Cell.Kind.WALL).findFirst().orElseThrow();
     private final AreaSnapshot snapshot = snapshot();
 
     @Test
     void aShortRangeHoldsTheCellItIsInAndWhatIsBesideIt() {
-        TurnRequest request = new TurnContexts(service(0.2), AreaMemories.none()).of(snapshot, MOUSE, 3.0).orElseThrow();
+        TurnRequest request =
+                new TurnContexts(service(0.2), AreaMemories.none()).of(snapshot, MOUSE, 3.0).orElseThrow();
         assertThat(request.cells()).extracting(Cell::id).containsExactly(floor.id());
         // The wall cell is 0.5 m off: neither it nor its wall is in range.
         assertThat(request.entities()).extracting(Entity::id).containsExactly(NEAR);
@@ -60,7 +62,8 @@ class TurnContextsTest {
 
     @Test
     void aWallIsInRangeWithItsCellWhereverItsCentreIs() {
-        TurnRequest request = new TurnContexts(service(1.0), AreaMemories.none()).of(snapshot, MOUSE, 3.0).orElseThrow();
+        TurnRequest request =
+                new TurnContexts(service(1.0), AreaMemories.none()).of(snapshot, MOUSE, 3.0).orElseThrow();
         assertThat(request.cells()).extracting(Cell::id).containsExactlyInAnyOrder(floor.id(), wallCell.id());
         assertThat(request.entities()).extracting(Entity::id).containsExactlyInAnyOrder(NEAR, WALL);
     }
@@ -168,7 +171,10 @@ class TurnContextsTest {
         assertThat(new TurnContexts(service(8.0), remembering(goblin, seen)).of(with(below), goblin,
                 9.0).orElseThrow().memory()).isEqualTo(seen);
         // It sees the place from where it was, and the dog isn't there: it still means to look.
-        assertThat(new TurnContexts(service(8.0), remembering(goblin, seen)).of(with(self), goblin, 9.0).orElseThrow().memory())
+        assertThat(new TurnContexts(service(8.0), remembering(goblin, seen))
+                .of(with(self), goblin, 9.0)
+                .orElseThrow()
+                .memory())
                 .isEqualTo(seen);
         // It has been there.
         Entity there = stored(Prototypes.standard().get("goblin").withPosition(new Position(3.0, 5.5)), goblin);
@@ -205,7 +211,8 @@ class TurnContextsTest {
         String big = "entity:00000000-0000-4000-8000-0000000000b4";
         Entity blind = stored(mouse(new Position(0.3, 0.5)).withVision(0.6), mouse);
         Entity feltThrough = stored(mouse(new Position(3.0, 0.5)).withRadius(2.6), big);
-        TurnRequest request = new TurnContexts(service(8.0), AreaMemories.none()).of(with(blind, feltThrough), mouse, 3.0)
+        TurnRequest request = new TurnContexts(service(8.0), AreaMemories.none())
+                .of(with(blind, feltThrough), mouse, 3.0)
                 .orElseThrow();
         assertThat(request.entities()).extracting(Entity::id).contains(big, WALL);
     }
@@ -214,7 +221,8 @@ class TurnContextsTest {
     void aMobIsNotSentAWallItHasNotSeen() {
         String mouse = "entity:00000000-0000-4000-8000-0000000000b3";
         Entity blind = stored(mouse(new Position(2.5, 0.5)).withVision(0.1), mouse);
-        TurnRequest request = new TurnContexts(service(8.0), AreaMemories.none()).of(with(blind), mouse, 3.0).orElseThrow();
+        TurnRequest request =
+                new TurnContexts(service(8.0), AreaMemories.none()).of(with(blind), mouse, 3.0).orElseThrow();
         assertThat(request.cells()).isEmpty();
         assertThat(request.entities()).extracting(Entity::id).doesNotContain(WALL);
     }
@@ -222,7 +230,8 @@ class TurnContextsTest {
     private AreaSnapshot with(Entity... more) {
         List<Entity> entities = new ArrayList<>(snapshot.entities());
         entities.addAll(List.of(more));
-        return new AreaSnapshot(snapshot.area(), entities, new TreeMap<>(), Map.of(), new TreeMap<>(snapshot.cells()), ARENA);
+        return new AreaSnapshot(snapshot.area(), entities, new TreeMap<>(), Map.of(),
+                new TreeMap<>(snapshot.cells()), ARENA);
     }
 
     @Test
@@ -260,8 +269,10 @@ class TurnContextsTest {
     private static List<Cell> cells() {
         Random rng = new Random(1);
         CellMesh mesh = CellMesh.generate(List.of(
-                new CellMesh.Piece(List.of(new Position(0, 0), new Position(1, 0), new Position(1, 1), new Position(0, 1)), true),
-                new CellMesh.Piece(List.of(new Position(1, 0), new Position(2, 0), new Position(2, 1), new Position(1, 1)), false)),
+                new CellMesh.Piece(List.of(new Position(0, 0), new Position(1, 0), new Position(1, 1),
+                        new Position(0, 1)), true),
+                new CellMesh.Piece(List.of(new Position(1, 0), new Position(2, 0), new Position(2, 1),
+                        new Position(1, 1)), false)),
                 () -> ResourceKind.CELL.newId(rng));
         return mesh.cells().stream().map(cell -> (Cell) cell.withVersion(1)).toList();
     }

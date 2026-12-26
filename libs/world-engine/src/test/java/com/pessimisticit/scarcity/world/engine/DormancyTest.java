@@ -120,7 +120,9 @@ class DormancyTest {
         AdvanceResult result = store.advance(Room.intent(Room.stepTo(8.0, 5.0)), new ScriptedRandom(), asked);
 
         assertThat(result.area().time()).isEqualTo(17.0);
-        assertThat(asked.of(RAT)).as("up from the moment of the noise, in the same advance").containsExactly(10.0, 15.0, 16.0);
+        assertThat(asked.of(RAT))
+                .as("up from the moment of the noise, in the same advance")
+                .containsExactly(10.0, 15.0, 16.0);
         assertThat(asked.of(GOBLIN)).containsExactly(10.0);
         assertThat(store.state(GOBLIN).dormant()).isTrue();
     }
@@ -151,7 +153,8 @@ class DormancyTest {
             }
             return turn.since() == 10.0 ? Strike.specFor(RAT) : Room.waitFor(3.0);
         });
-        AdvanceResult result = store.advance(Room.intent(Room.waitFor(20.0)), new ScriptedRandom().normal(3.0, 0.0, 0.0), asked);
+        AdvanceResult result = store.advance(Room.intent(Room.waitFor(20.0)),
+                new ScriptedRandom().normal(3.0, 0.0, 0.0), asked);
 
         assertThat(store.has(RAT)).isFalse();
         assertThat(asked.of(RAT)).containsExactly(10.0);
@@ -160,7 +163,8 @@ class DormancyTest {
 
     @Test
     void aWarmUpInWhichEveryoneSleepsEndsAtTheArrival() {
-        Entity placeholder = new Arrive.Params(100.0).placeholder(Room.orbiter().withId(ORBITER), List.of(), new Position(5.0, 4.0));
+        Entity placeholder = new Arrive.Params(100.0)
+                .placeholder(Room.orbiter().withId(ORBITER), List.of(), new Position(5.0, 4.0));
         Store store = new Store(Room.area(0.0)).put(PLACEHOLDER, placeholder).put(RAT, rat());
         Asked asked = new Asked(_ -> Sleep.specFor());
 
@@ -189,8 +193,10 @@ class DormancyTest {
     void whatOthersDoRunsOnPastASleeper() {
         Store store = room().put(RAT, rat().withActions(List.of("sleep")))
                 .put(GOBLIN, Room.state("""
-                        {"resourceKind":"entity","entityKind":"fixed","prototype":"pillar","name":"pillar","position":{"x":1.0,"y":1.0},
-                         "actions":["decay"],"behaviour":{"kind":"repeat","actionSpec":{"type":"decay","params":{"duration":2.0}}}}"""));
+                        {"resourceKind":"entity","entityKind":"fixed","prototype":"pillar","name":"pillar",
+                         "position":{"x":1.0,"y":1.0},
+                         "actions":["decay"],
+                         "behaviour":{"kind":"repeat","actionSpec":{"type":"decay","params":{"duration":2.0}}}}"""));
         store.advance(Room.intent(Room.waitFor(5.0)), new ScriptedRandom(), new Asked(_ -> Sleep.specFor()));
         assertThat(store.has(GOBLIN)).as("others' actions run on past a sleeper").isFalse();
         assertThat(store.state(RAT).dormant()).isTrue();
