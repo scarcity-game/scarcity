@@ -31,7 +31,9 @@ public enum MessageType {
     SKILL(MessageCategory.GAME, 4, 8),
     /** Picking up, dropping, equipping and unequipping an item: pick-up, take, drop, equip, unequip. */
     ITEM(MessageCategory.GAME, 2, 5),
-    /** A noise, and a user's creature hearing one, at the played level when it doesn't see what made it: noise, hear. */
+    /**
+     * A noise, and a user's creature hearing one, at the played level when it doesn't see what made it: noise, hear.
+     */
     NOISE(MessageCategory.GAME, 2, 7);
 
     private final MessageCategory category;

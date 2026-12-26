@@ -109,7 +109,10 @@ final class AreaRun implements AreaView {
         holdings.put(id, state);
     }
 
-    /** Adds an item to the entity {@code parent}: with its own id if it has one, else a fresh one drawn from {@code rng}. */
+    /**
+     * Adds an item to the entity {@code parent}: with its own id if it has one, else a fresh one drawn from
+     * {@code rng}.
+     */
     String createItem(RandomGenerator rng, String parent, Item state) {
         peek(parent);
         return holdings.create(rng, parent, state);
@@ -225,7 +228,9 @@ final class AreaRun implements AreaView {
      * is left, or no player or npc is here any more nor followed, so the area stops.
      */
     boolean needsDecision(double now) {
-        return !occupied(now) || entities.values().stream().noneMatch(entity -> entity.controller() != null) || anyIdle();
+        return !occupied(now)
+                || entities.values().stream().noneMatch(entity -> entity.controller() != null)
+                || anyIdle();
     }
 
     /** A controlled entity is idle: someone has to decide. */

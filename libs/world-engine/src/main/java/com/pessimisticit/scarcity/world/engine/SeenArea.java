@@ -28,7 +28,9 @@ public record SeenArea(Area area, Map<String, Seen> things) {
         things = Collections.unmodifiableMap(new LinkedHashMap<>(things));
     }
 
-    /** The area with the entities and cells of this view. A wall whose cell isn't in it has no shape, and is left out. */
+    /**
+     * The area with the entities and cells of this view. A wall whose cell isn't in it has no shape, and is left out.
+     */
     public AreaView areaView() {
         Map<String, Cell> cells = new HashMap<>();
         Map<String, Entity> entities = new HashMap<>();

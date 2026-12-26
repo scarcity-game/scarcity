@@ -14,7 +14,10 @@ import java.util.List;
  */
 final class Funnel {
 
-    /** Where the path bends: {@code at} on the path, round {@code corner} (null for the start, the goal or a bend at a free vertex) on its {@code side}, +1 left, -1 right, keeping {@code clearance} from it. */
+    /**
+     * Where the path bends: {@code at} on the path, round {@code corner} (null for the start, the goal or a bend at a
+     * free vertex) on its {@code side}, +1 left, -1 right, keeping {@code clearance} from it.
+     */
     record Bend(Position at, Position corner, int side, double clearance) {
     }
 
@@ -116,7 +119,10 @@ final class Funnel {
             return bends;
         }
 
-        /** Narrows the right side to portal {@code i}; the portal to rescan from if the left end became the apex, else -1. */
+        /**
+         * Narrows the right side to portal {@code i}; the portal to rescan from if the left end became the apex, else
+         * -1.
+         */
         int right(int i) {
             Position rightPosition = portals.get(i).right();
             if (apex.cross(right, rightPosition) < 0.0) {

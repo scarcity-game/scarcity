@@ -1,9 +1,14 @@
 package com.pessimisticit.scarcity.world.model;
 
-/** The geometry keys of an {@link Entity}: which of cell, radius and polygon it has, and the {@link Shape} they make. */
+/**
+ * The geometry keys of an {@link Entity}: which of cell, radius and polygon it has, and the {@link Shape} they make.
+ */
 record ShapeKeys(String cell, Double radius, Shape.Polygon polygon) {
 
-    /** Checks that at most one of them is set, and returns where the entity is: its polygon's centroid, else {@code position}. */
+    /**
+     * Checks that at most one of them is set, and returns where the entity is: its polygon's centroid, else
+     * {@code position}.
+     */
     Position checked(Position position) {
         if (cell != null) {
             ResourceKind.CELL.requireId(cell);
@@ -17,7 +22,10 @@ record ShapeKeys(String cell, Double radius, Shape.Polygon polygon) {
         return polygon == null ? position : polygon.centroid();
     }
 
-    /** Checks that the entity {@code id} naming {@code cell} may be resolved against {@code wallCell}: it is that cell, and a wall. */
+    /**
+     * Checks that the entity {@code id} naming {@code cell} may be resolved against {@code wallCell}: it is that cell,
+     * and a wall.
+     */
     static void checkWall(String id, String cell, Cell wallCell) {
         if (cell == null || !cell.equals(wallCell.id())) {
             throw new IllegalArgumentException("cell: " + id + " names " + cell + ", not " + wallCell.id());

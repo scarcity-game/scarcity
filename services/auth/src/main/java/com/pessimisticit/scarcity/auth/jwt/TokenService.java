@@ -31,8 +31,8 @@ import java.util.UUID;
  *
  * <p>A user token's claims are exactly {@code iss=scarcity-auth}, {@code sub=<user uuid>},
  * {@code username}, {@code iat}, {@code exp}. A service token's are {@code iss}, {@code sub=<principal>},
- * {@code kind=service}, {@code iat}, {@code exp}, with no {@code username}. The {@code kid} header is the RFC 7638 SHA-256 thumbprint of the
- * public key.
+ * {@code kind=service}, {@code iat}, {@code exp}, with no {@code username}. The {@code kid} header is the RFC 7638
+ * SHA-256 thumbprint of the public key.
  */
 public class TokenService {
 

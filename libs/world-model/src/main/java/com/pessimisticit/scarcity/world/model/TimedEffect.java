@@ -58,7 +58,9 @@ public record TimedEffect(
         if (left > 0.0) {
             return Optional.of(new TimedEffect(name, level, changes, new Uses(uses.use(), left), span));
         }
-        return span.mustGoOn(time) ? Optional.of(new TimedEffect(name, level, changes, null, span.rest())) : Optional.empty();
+        return span.mustGoOn(time)
+                ? Optional.of(new TimedEffect(name, level, changes, null, span.rest()))
+                : Optional.empty();
     }
 
     /** This after a blow at {@code time}, struck or taken. */
@@ -75,8 +77,10 @@ public record TimedEffect(
         Map<Capacity, Double> stronger = new EnumMap<>(Capacity.class);
         stronger.putAll(changes);
         more.changes.forEach((capacity, amount) -> stronger.merge(capacity, amount, capacity::stronger));
-        Uses both = uses == null || more.uses == null ? more.uses : new Uses(more.uses.use(), uses.left() + more.uses.left());
-        Integer higher = level == null || more.level == null ? more.level : Integer.valueOf(Math.max(level, more.level));
+        Uses both = uses == null || more.uses == null ? more.uses
+                : new Uses(more.uses.use(), uses.left() + more.uses.left());
+        Integer higher = level == null || more.level == null ? more.level
+                : Integer.valueOf(Math.max(level, more.level));
         return new TimedEffect(name, higher, stronger, both, more.span.longer(span));
     }
 

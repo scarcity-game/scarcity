@@ -16,7 +16,10 @@ import java.util.SplittableRandom;
 import java.util.random.RandomGenerator;
 import org.junit.jupiter.api.Test;
 
-/** The size, openness and cell side of each dive level (#395): drawn in order, over their ranges, and every corner makes a level. */
+/**
+ * The size, openness and cell side of each dive level (#395): drawn in order, over their ranges, and every corner makes
+ * a level.
+ */
 class LevelShapeTest {
 
     private static final double LEAST = WorldGen.cellSize(Levels.PASSER_RADIUS);
@@ -184,7 +187,9 @@ class LevelShapeTest {
                 }
             }
         }
-        assertThat(made).as("16 corners, each as a triangle, an octagon and a star, Voronoi at the fewest, middle and most rounds")
+        assertThat(made)
+                .as("16 corners, each as a triangle, an octagon and a star, Voronoi at the fewest, middle and most "
+                        + "rounds")
                 .isEqualTo((Levels.STRATEGIES.size() + 2 * 2) * 48);
     }
 
@@ -193,7 +198,10 @@ class LevelShapeTest {
         return Levels.STRATEGIES.get(way).startsWith("voronoi");
     }
 
-    /** The relaxation rounds to try for strategy {@code way}: Voronoi's fewest, a middle and most, else none ({@code -1}). */
+    /**
+     * The relaxation rounds to try for strategy {@code way}: Voronoi's fewest, a middle and most, else none
+     * ({@code -1}).
+     */
     private static List<Integer> roundsOf(int way) {
         return voronoi(way) ? List.of(0, 2, Levels.RELAXATION_WEIGHTS.size() - 1) : List.of(-1);
     }
@@ -202,7 +210,10 @@ class LevelShapeTest {
     private record Range(double mean, double min, double max) {
     }
 
-    /** Strategy {@code way}'s openness: room sides for squares, loops for a maze, a drunkard's walk's share, else the caves' fill. */
+    /**
+     * Strategy {@code way}'s openness: room sides for squares, loops for a maze, a drunkard's walk's share, else the
+     * caves' fill.
+     */
     private static Range opennessOf(int way) {
         String name = Levels.STRATEGIES.get(way);
         if (name.equals("squares")) {
@@ -218,7 +229,10 @@ class LevelShapeTest {
     /** The {@code level.outline} and {@code outline.sides} points of a triangle, an octagon and a star. */
     private static final double[][] OUTLINE_CORNERS = {{0.25, 0.0}, {0.25, JUST_UNDER}, {0.75, 0.0}};
 
-    /** The level whose draws are the given points: {@code u} of the way along each uniform, the side and openness values. */
+    /**
+     * The level whose draws are the given points: {@code u} of the way along each uniform, the side and openness
+     * values.
+     */
     private static Levels.Level corner(int way, double widthAt, double heightAt, double side, boolean open,
             double[] outlineAt, int rounds) {
         Range range = opennessOf(way);
@@ -237,8 +251,8 @@ class LevelShapeTest {
             double[] outlineAt, int rounds, long seed) {
         double mean = opennessOf(way).mean();
         List<Double> uniforms = voronoi(way)
-                ? List.of(strategyPoint(way), 0.0, 0.0, outlineAt[0], categoricalPoint(Levels.RELAXATION_WEIGHTS, rounds),
-                        outlineAt[1])
+                ? List.of(strategyPoint(way), 0.0, 0.0, outlineAt[0],
+                        categoricalPoint(Levels.RELAXATION_WEIGHTS, rounds), outlineAt[1])
                 : List.of(strategyPoint(way), 0.0, 0.0, outlineAt[0], outlineAt[1]);
         List<Double> gaussians = List.of(
                 z(LevelShape.MIN_WIDTH, LevelShape.MAX_WIDTH, widthAt, LevelShape.WIDTH_MEAN, LevelShape.WIDTH_SD),

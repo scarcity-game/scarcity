@@ -53,13 +53,17 @@ class Crossing {
         }
     }
 
-    /** Puts the departed in the area it goes to; the warm-up's advance, empty when there was none or nothing happened. */
+    /**
+     * Puts the departed in the area it goes to; the warm-up's advance, empty when there was none or nothing happened.
+     */
     private Optional<AdvanceResult> enter(String fromArea, AdvanceResult result, Departure departure) {
         Levels.Level level = departure.made() ? arrivalStore.make(fromArea, result, departure) : null;
         String toArea = departure.toArea();
         areaStorage.begin(toArea);
         AreaSnapshot snapshot = areaStorage.load(toArea);
-        Entity stairs = snapshot.entities().stream().filter(entity -> entity.id().equals(departure.toStairs())).findFirst()
+        Entity stairs = snapshot.entities().stream()
+                .filter(entity -> entity.id().equals(departure.toStairs()))
+                .findFirst()
                 .orElseThrow(() -> new IllegalStateException(toArea + " has no stairs " + departure.toStairs()));
         boolean leads = departure.entity().occupies();
         // An area whose mobs went after someone may be ahead of the time the traveller left the other at.

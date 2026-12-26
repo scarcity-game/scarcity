@@ -112,8 +112,8 @@ public record Breakdown(double value, List<Step> steps) {
     }
 
     /**
-     * This with a step for each timed effect that counts for {@code capacity} of {@code entity} at {@code time}, called by
-     * its name; {@code operation} is what the capacity does to this number.
+     * This with a step for each timed effect that counts for {@code capacity} of {@code entity} at {@code time}, called
+     * by its name; {@code operation} is what the capacity does to this number.
      */
     public Breakdown affected(Operation operation, Entity entity, Capacity capacity, double time) {
         Breakdown affected = this;

@@ -238,7 +238,7 @@ public abstract class Creature extends Entity {
         return aptitudes.getOrDefault(name, 1.0);
     }
 
-    /** The same creature with these aptitudes (name to multiplier, in order); an empty map or null: 1.0 for every skill. */
+    /** The same creature with these aptitudes (name to multiplier, in order); empty or null: 1.0 for every skill. */
     public final Creature withAptitudes(Map<String, Double> newAptitudes) {
         Creature copy = copy();
         copy.aptitudes = newAptitudes;
@@ -246,7 +246,7 @@ public abstract class Creature extends Entity {
         return copy;
     }
 
-    /** The share of its max hp it regains each game second, before its attributes raise it; null: {@link Progression#REGENERATION}. */
+    /** The share of max hp it regains a game second, before attributes; null: {@link Progression#REGENERATION}. */
     public Double regeneration() {
         return regeneration;
     }
@@ -326,7 +326,8 @@ public abstract class Creature extends Entity {
             return this;
         }
         Creature now = (Creature) asOf(from);
-        Healing moved = now.healing == null ? null : new Healing(now.healing.at() + (to - from), now.healing.suppression());
+        Healing moved = now.healing == null ? null
+                : new Healing(now.healing.at() + (to - from), now.healing.suppression());
         return now.withHealing(moved).withEffects(now.effects().later(to - from));
     }
 
@@ -354,7 +355,7 @@ public abstract class Creature extends Entity {
         return Math.min(maxHp(), hp() + regained(time));
     }
 
-    /** The hp it regains from {@code healing.at} to {@code time}, exactly: part by part, between the ends of its effects. */
+    /** The hp it regains from {@code healing.at} to {@code time}, exactly: part by part, between its effects' ends. */
     private double regained(double time) {
         double from = healing.at();
         double sum = 0.0;
@@ -422,8 +423,8 @@ public abstract class Creature extends Entity {
     }
 
     /**
-     * The same creature as a blow at {@code time} leaves it, with {@code newHp}: its regeneration held back to the share
-     * it keeps ({@link #regenerationWhenStruck}). Damage that lasts (a poison's) is no blow and leaves the healing as it is.
+     * The same creature as a blow at {@code time} leaves it, with {@code newHp}: its regeneration held back to the
+     * share it keeps ({@link #regenerationWhenStruck}). Damage that lasts (a poison's) is no blow: healing stays as is.
      */
     public final Creature struck(double newHp, double time) {
         double kept = regenerationWhenStruck == null ? Progression.REGENERATION_WHEN_STRUCK : regenerationWhenStruck;

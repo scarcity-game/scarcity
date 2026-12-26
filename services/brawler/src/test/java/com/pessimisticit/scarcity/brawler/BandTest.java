@@ -43,8 +43,8 @@ import org.springframework.boot.test.context.ConfigDataApplicationContextInitial
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 
 /**
- * A band of goblins played by brawler's own settings and beans through the engine, in one half of a walled room 40 by 12 m
- * with a gap in the wall across its middle; the hero is in the other half.
+ * A band of goblins played by brawler's own settings and beans through the engine, in one half of a walled room 40 by
+ * 12 m with a gap in the wall across its middle; the hero is in the other half.
  */
 class BandTest {
 
@@ -75,11 +75,13 @@ class BandTest {
                 put(id(10 + i), ((Creature) Prototypes.standard().get("goblin"))
                         .withPosition(new Position(4.0 + 2 * i, 3.0 + i)));
             }
-            double[][] walls = {{-1, -1, 41, 0}, {-1, 12, 41, 13}, {-1, -1, 0, 13}, {40, -1, 41, 13}, {20, -1, 20.5, 10}};
+            double[][] walls = {
+                    {-1, -1, 41, 0}, {-1, 12, 41, 13}, {-1, -1, 0, 13}, {40, -1, 41, 13}, {20, -1, 20.5, 10}};
             for (int i = 0; i < walls.length; i++) {
                 double[] wall = walls[i];
                 put(id(90 + i), Materials.standard().get("granite").wall(List.of(new Position(wall[0], wall[1]),
-                        new Position(wall[2], wall[1]), new Position(wall[2], wall[3]), new Position(wall[0], wall[3]))));
+                        new Position(wall[2], wall[1]), new Position(wall[2], wall[3]),
+                        new Position(wall[0], wall[3]))));
             }
         }
 

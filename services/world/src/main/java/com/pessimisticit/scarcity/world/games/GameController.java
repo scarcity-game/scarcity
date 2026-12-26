@@ -56,7 +56,9 @@ public class GameController {
 
     @GetMapping(path = PREFIX + "games/profiles", produces = MediaType.APPLICATION_JSON_VALUE)
     public Profiles profiles() {
-        return new Profiles(gameProfiles.values().stream().map(profile -> new Profile(profile.name(), profile.options())).toList());
+        return new Profiles(gameProfiles.values().stream()
+                .map(profile -> new Profile(profile.name(), profile.options()))
+                .toList());
     }
 
     @PostMapping(path = PREFIX + "games", consumes = MediaType.APPLICATION_JSON_VALUE,

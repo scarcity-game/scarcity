@@ -79,8 +79,8 @@ final class Advance {
     /** An admitted intent: its entry, then its action started now and all that follows at once. */
     private void begin(Intent intent, BoundAction<?> bound) {
         long seq = ledger.allocate();
-        ledger.add(new IntentEntry(new LogEntry.Head(seq, areaRun.time(), null, seq), intent.entity(), intent.controller(),
-                intent.actionSpec(), intent.reported()));
+        ledger.add(new IntentEntry(new LogEntry.Head(seq, areaRun.time(), null, seq), intent.entity(),
+                intent.controller(), intent.actionSpec(), intent.reported()));
         start(intent.entity(), bound, new Work.Origin(areaRun.time(), seq, seq, intent.entity()));
         drain();
     }
@@ -122,7 +122,8 @@ final class Advance {
 
     private void runEvents(Double firstStop, double until) {
         Double stopAt = firstStop;
-        for (Forecast.Event e = next(); e != null && e.time() <= until && (stopAt == null || e.time() <= stopAt); e = next()) {
+        for (Forecast.Event e = next(); e != null && e.time() <= until && (stopAt == null || e.time() <= stopAt);
+                e = next()) {
             areaRun.moveTo(e.time());
             step();
             happen(e);
@@ -141,7 +142,7 @@ final class Advance {
         }
     }
 
-    /** Starts the decider's action for the turn that's up; false (a rejected one in {@code blocked}) ends the advance. */
+    /** Starts the decider's action for the turn up; false (a rejected one in {@code blocked}) ends the advance. */
     private boolean decideNext() {
         List<Turn> queue = queue();
         if (queue.isEmpty() || !decider.decides(queue.getFirst().controller())) {
@@ -187,8 +188,8 @@ final class Advance {
         long seq = ledger.allocate();
         ledger.add(new QueueEntry(new LogEntry.Head(seq, areaRun.time(), null, seq)));
         areaRun.close(queue);
-        return Optional.of(new AdvanceResult(areaRun.area().withVersion(areaVersion + 1), areaVersion + 1, areaRun.writes(),
-                ledger.finish(areaRun::writtenVersion), List.of(), List.of(), blocked));
+        return Optional.of(new AdvanceResult(areaRun.area().withVersion(areaVersion + 1), areaVersion + 1,
+                areaRun.writes(), ledger.finish(areaRun::writtenVersion), List.of(), List.of(), blocked));
     }
 
     /**
@@ -201,7 +202,8 @@ final class Advance {
         }
         return areaRun.entities().entrySet().stream()
                 .filter(entry -> entry.getValue().controller() != null && entry.getValue().idle())
-                .map(entry -> new Turn(entry.getKey(), entry.getValue().controller(), idleSince.getOrDefault(entry.getKey(), areaRun.time())))
+                .map(entry -> new Turn(entry.getKey(), entry.getValue().controller(),
+                        idleSince.getOrDefault(entry.getKey(), areaRun.time())))
                 .sorted(Comparator.comparingDouble(Turn::since).thenComparing(Turn::entity))
                 .toList();
     }
@@ -236,10 +238,11 @@ final class Advance {
         ledger.add(new ContactEntry(head, event.id(), forecast.result(event)));
         Work.Origin cause = new Work.Origin(areaRun.time(), seq, seq, null);
         ids.forEach(id -> interrupt(id, cause, false));
-        ids.stream().filter(id -> areaRun.peek(id).behaviour() != null).forEach(id -> startBehaviour(id, areaRun.time()));
+        ids.stream().filter(id -> areaRun.peek(id).behaviour() != null)
+                .forEach(id -> startBehaviour(id, areaRun.time()));
     }
 
-    /** An action's end, never for a dormant entity's; now for an idle entity whose behaviour can start; never otherwise. */
+    /** An action's end, never a dormant entity's; now for an idle entity whose behaviour can start; never otherwise. */
     private double dueAt(String id, Entity state) {
         if (state.actionInProgress() != null) {
             return state.dormant() ? Double.POSITIVE_INFINITY : state.actionInProgress().end();
@@ -298,7 +301,7 @@ final class Advance {
         }
     }
 
-    /** Ends the action: its change (an {@code end} timing, or the rest of a {@code channel}), the entry, its effects, then the behaviour's next start. */
+    /** Ends the action: its {@code end} or last {@code channel} change, entry, effects, then the behaviour's start. */
     private void end(String id, Entity state) {
         ActionInProgress action = state.actionInProgress();
         BoundAction<?> bound = resume(id, action);
@@ -366,8 +369,8 @@ final class Advance {
 
     void startFromEffect(Work.StartAction startAction) {
         if (!areaRun.exists(startAction.entity())) {
-            throw new IllegalStateException("cannot start " + startAction.actionSpec().type() + " on " + startAction.entity()
-                    + ": it doesn't exist");
+            throw new IllegalStateException("cannot start " + startAction.actionSpec().type() + " on "
+                    + startAction.entity() + ": it doesn't exist");
         }
         Entity state = areaRun.peek(startAction.entity());
         if (!state.idle()) {
@@ -378,7 +381,8 @@ final class Advance {
         try {
             bound = catalogue.start(startAction.actionSpec(), actor(startAction.entity(), state));
         } catch (InvalidAction e) {
-            throw new IllegalStateException("an effect can't start " + e.getMessage() + " on " + startAction.entity(), e);
+            throw new IllegalStateException(
+                    "an effect can't start " + e.getMessage() + " on " + startAction.entity(), e);
         }
         start(startAction.entity(), bound, startAction.origin());
     }

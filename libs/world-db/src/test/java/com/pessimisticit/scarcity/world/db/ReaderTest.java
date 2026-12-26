@@ -57,7 +57,9 @@ class ReaderTest extends DbTest {
 
     @Test
     void aLimitOutsideOneToFiveHundredIsTheCallersBug() {
-        assertThatThrownBy(() -> areaLogReader.read(room.area, 0, 0, null)).isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> areaLogReader.read(room.area, 0, 501, null)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> areaLogReader.read(room.area, 0, 0, null))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> areaLogReader.read(room.area, 0, 501, null))
+                .isInstanceOf(IllegalArgumentException.class);
     }
 }

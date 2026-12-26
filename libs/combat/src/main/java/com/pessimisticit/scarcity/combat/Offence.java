@@ -47,14 +47,17 @@ final class Offence {
         Breakdown duration = factors.withSkill(Breakdown.of(WEAPON, shield.name(), weapon.strikeTime()),
                 Operation.DIVIDE, weapon.skill()).totalling(Bash.seconds(factors.entity().skill(MeleeAttack.SHIELDS)));
         return described(weapon, duration, Description.setsOff(effect)
-                .needing("target-in-reach", "no-wall-between", "shield-held").striking(blow(shield.name(), weapon, damage, factors.attributes(weapon))));
+                .needing("target-in-reach", "no-wall-between", "shield-held")
+                .striking(blow(shield.name(), weapon, damage, factors.attributes(weapon))));
     }
 
     /** A throw, which sets off {@code effect}: of the first item it carries that can be thrown. */
     Description thrown(String effect) {
-        Breakdown duration = factors.withSkill(Breakdown.of("always", Throw.THROW_TIME), Operation.DIVIDE, LineAttack.THROWING)
+        Breakdown duration = factors
+                .withSkill(Breakdown.of("always", Throw.THROW_TIME), Operation.DIVIDE, LineAttack.THROWING)
                 .totalling(Throw.seconds(factors.entity().skill(LineAttack.THROWING)));
-        Description description = Description.setsOff(effect).needing("throwable-item", "target-in-reach", "no-wall-between")
+        Description description = Description.setsOff(effect)
+                .needing("throwable-item", "target-in-reach", "no-wall-between")
                 .with("duration", Unit.SECONDS, duration);
         if (factors.missile() == null) {
             return description;
@@ -93,11 +96,12 @@ final class Offence {
         Breakdown force = damage;
         if (attributed != null) {
             aim = aim.with(Operation.MULTIPLY, StatEffects.DEXTERITY, factors.dexterity());
-            force = force.with(Operation.MULTIPLY, weapon.finesse() == null ? StatEffects.STRENGTH : Factors.ATTRIBUTES, attributed);
+            String label = weapon.finesse() == null ? StatEffects.STRENGTH : Factors.ATTRIBUTES;
+            force = force.with(Operation.MULTIPLY, label, attributed);
         }
         double effects = factors.own().changed(Capacity.ACCURACY, 1.0, factors.time());
-        Breakdown accuracy = factors.affected(factors.withSkill(aim, Operation.MULTIPLY, weapon.skill()), Operation.MULTIPLY,
-                Capacity.ACCURACY).totalling(handling.accuracy(skill, effects).value());
+        Breakdown accuracy = factors.affected(factors.withSkill(aim, Operation.MULTIPLY, weapon.skill()),
+                Operation.MULTIPLY, Capacity.ACCURACY).totalling(handling.accuracy(skill, effects).value());
         Breakdown mean = factors.withSkill(force, Operation.MULTIPLY, weapon.skill())
                 .totalling(handling.force(skill).mean());
         DamageRoll roll = DamageRoll.around(mean.value());

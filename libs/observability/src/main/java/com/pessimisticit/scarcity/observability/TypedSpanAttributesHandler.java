@@ -61,6 +61,7 @@ abstract class TypedSpanAttributesHandler<C extends Observation.Context> impleme
      * in a local here (PMD's CloseResource).
      */
     private Span span(C context) {
-        return context.get(TracingContext.class) == null ? null : context.<TracingContext>get(TracingContext.class).getSpan();
+        return context.get(TracingContext.class) == null ? null
+                : context.<TracingContext>get(TracingContext.class).getSpan();
     }
 }

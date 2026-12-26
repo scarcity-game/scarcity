@@ -20,7 +20,8 @@ public final class GainExperience extends CreatureEffect<GainExperience.Params> 
         this.levelUp = levelUp;
     }
 
-    public record Params(@JsonProperty(required = true) String entity, @JsonProperty(required = true) double levels) implements OnCreature {
+    public record Params(@JsonProperty(required = true) String entity,
+            @JsonProperty(required = true) double levels) implements OnCreature {
         public Params {
             Check.of("entity").text(entity);
             Check.of("levels").positive(levels);

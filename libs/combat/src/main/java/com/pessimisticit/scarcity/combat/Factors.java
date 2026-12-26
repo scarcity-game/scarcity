@@ -55,7 +55,8 @@ record Factors(Entity own, Entity entity, List<Equippable> equipped, Item missil
 
     /** Its strength, and what works on that for a while. */
     private Breakdown strength() {
-        return affected(Breakdown.of(StatEffects.STRENGTH, own.attributes().strength()), Operation.MULTIPLY, Capacity.STRENGTH)
+        return affected(Breakdown.of(StatEffects.STRENGTH, own.attributes().strength()), Operation.MULTIPLY,
+                Capacity.STRENGTH)
                 .totalling(attributes().strength());
     }
 
@@ -66,14 +67,16 @@ record Factors(Entity own, Entity entity, List<Equippable> equipped, Item missil
     /** What strength and dexterity, as {@code weapon} splits them, multiply the damage of a blow with it by. */
     Breakdown attributes(WeaponStats weapon) {
         String label = weapon.finesse() == null ? StatEffects.STRENGTH : ATTRIBUTES;
-        return Breakdown.of(Breakdown.ONE, 1.0).with(Operation.ADD, label, power(weapon).softened(MeleeAttack.STRENGTH_K))
+        return Breakdown.of(Breakdown.ONE, 1.0)
+                .with(Operation.ADD, label, power(weapon).softened(MeleeAttack.STRENGTH_K))
                 .totalling(new Handling(attributes(), weapon).attributeFactor());
     }
 
     /** The same for the damage and the range of a throw of its {@link #missile}, by whose name it is called. */
     Breakdown throwing() {
         WeaponStats weapon = missile.thrown();
-        return Breakdown.of(Breakdown.ONE, 1.0).with(Operation.ADD, ITEM, missile.name(), power(weapon).softened(MeleeAttack.STRENGTH_K))
+        return Breakdown.of(Breakdown.ONE, 1.0)
+                .with(Operation.ADD, ITEM, missile.name(), power(weapon).softened(MeleeAttack.STRENGTH_K))
                 .totalling(new Handling(attributes(), weapon).attributeFactor());
     }
 
@@ -83,8 +86,9 @@ record Factors(Entity own, Entity entity, List<Equippable> equipped, Item missil
             return strength;
         }
         return strength.with(Operation.MULTIPLY, "strength-share", 1 - weapon.finesse())
-                .with(Operation.ADD, StatEffects.DEXTERITY, Breakdown.of(StatEffects.DEXTERITY, attributes().dexterity())
-                        .with(Operation.MULTIPLY, "finesse", weapon.finesse()))
+                .with(Operation.ADD, StatEffects.DEXTERITY,
+                        Breakdown.of(StatEffects.DEXTERITY, attributes().dexterity())
+                                .with(Operation.MULTIPLY, "finesse", weapon.finesse()))
                 .totalling(weapon.power(attributes()));
     }
 
@@ -129,7 +133,9 @@ record Factors(Entity own, Entity entity, List<Equippable> equipped, Item missil
                 Breakdown.of(SKILL, skill, entity.skill(skill)).softened(k));
     }
 
-    /** {@code breakdown} with the factor of {@code skill} applied, if it is discovered: the client learns of no other. */
+    /**
+     * {@code breakdown} with the factor of {@code skill} applied, if it is discovered: the client learns of no other.
+     */
     Breakdown withSkill(Breakdown breakdown, Operation operation, String skill) {
         return entity.skills().containsKey(skill) ? breakdown.with(operation, SKILL, skill, skill(skill)) : breakdown;
     }

@@ -79,7 +79,8 @@ class ClearStepTest {
             SplittableRandom rng = new SplittableRandom(seed);
             Plan plan = situation.anyClearStep(rng, 1.0);
             if (!plan.feasible()) {
-                assertThat(rng.nextLong()).as("ten headings drawn").isEqualTo(afterHeadings(seed, Choice.Situation.HEADING_TRIES));
+                assertThat(rng.nextLong()).as("ten headings drawn")
+                        .isEqualTo(afterHeadings(seed, Choice.Situation.HEADING_TRIES));
                 continue;
             }
             feasible++;

@@ -27,7 +27,8 @@ class HealingTest {
     @Test
     void howTheTimeIsSplitDoesNotMatter() {
         Healing struck = Healing.struck(5.0, 0.0);
-        double split = struck.seconds(12.0) + struck.asOf(12.0).seconds(47.0) + struck.asOf(12.0).asOf(47.0).seconds(90.0);
+        double split = struck.seconds(12.0) + struck.asOf(12.0).seconds(47.0)
+                + struck.asOf(12.0).asOf(47.0).seconds(90.0);
         assertThat(split).isCloseTo(struck.seconds(90.0), within(1e-9));
     }
 

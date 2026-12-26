@@ -22,7 +22,9 @@ public record ArmourStats(
         return protection.times(coverage);
     }
 
-    /** This with its protection times {@code factor} (an item's {@link Quality}); the coverage is the piece's design. */
+    /**
+     * This with its protection times {@code factor} (an item's {@link Quality}); the coverage is the piece's design.
+     */
     public ArmourStats scaled(double factor) {
         return new ArmourStats(protection.times(factor), coverage);
     }

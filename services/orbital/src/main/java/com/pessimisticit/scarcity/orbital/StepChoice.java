@@ -44,7 +44,9 @@ public final class StepChoice implements Choice {
     /** The point {@code arc} further round the orbit from {@code from}'s angle. */
     Position next(Position from) {
         Position center = stepSettings.position();
-        double angle = Math.atan2(from.y() - center.y(), from.x() - center.x()) + stepSettings.arc() / stepSettings.radius();
-        return new Position(center.x() + stepSettings.radius() * Math.cos(angle), center.y() + stepSettings.radius() * Math.sin(angle));
+        double angle = Math.atan2(from.y() - center.y(), from.x() - center.x())
+                + stepSettings.arc() / stepSettings.radius();
+        return new Position(center.x() + stepSettings.radius() * Math.cos(angle),
+                center.y() + stepSettings.radius() * Math.sin(angle));
     }
 }

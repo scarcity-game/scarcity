@@ -12,11 +12,11 @@ import java.util.Optional;
  * {@code r} crosses from cell A to B when {@code r + TIGHT <= clearance} of both and {@code 2(r + TIGHT) <= width}
  * of their edge (the least {@link Erosion} can cut it to; a cell whose centroid is closer to walls
  * than that may be narrower across, corner to corner, than a leg can pass); the start and goal
- * cells are exempt from the clearance test, as the mover is in one and the target is in the other. The cost of a crossing is the distance from A's point
- * through the edge's midpoint to B's, where a cell's point is its centroid, the mover's position
- * in the start cell and the target in the goal cell; the heuristic is the straight line to the
- * target. A cell other movers are in costs more; within {@link Pathfinder.Settings#near} cells of
- * the start it isn't entered at all.
+ * cells are exempt from the clearance test, as the mover is in one and the target is in the other.
+ * The cost of a crossing is the distance from A's point through the edge's midpoint to B's, where a
+ * cell's point is its centroid, the mover's position in the start cell and the target in the goal
+ * cell; the heuristic is the straight line to the target. A cell other movers are in costs more;
+ * within {@link Pathfinder.Settings#near} cells of the start it isn't entered at all.
  */
 final class CellSearch {
 

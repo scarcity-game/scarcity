@@ -193,7 +193,8 @@ class CellPathTest {
         double mb = (threads.getCurrentThreadAllocatedBytes() - bytes) / 1e6 / runs;
         System.out.printf("large voronoi: %d cells, %d entities, %.1f ms and %.1f MB allocated per plan, "
                 + "%d cells expanded, %d legs mended, %s%n", view.cells().size(), view.entities().size(), ms, mb,
-                plan.expanded(), plan.mended(), plan.path().map(route -> route.size() + " waypoints").orElse("no path"));
+                plan.expanded(), plan.mended(),
+                plan.path().map(route -> route.size() + " waypoints").orElse("no path"));
 
         assertThat(ms).isLessThan(2000.0);
         if (plan.path().isPresent()) {

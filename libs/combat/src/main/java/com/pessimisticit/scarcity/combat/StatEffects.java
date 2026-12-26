@@ -92,7 +92,9 @@ final class StatEffects {
             ItemPrototypes.standard().all().values().stream().filter(Weapon.class::isInstance).map(Weapon.class::cast)
                     .map(weapon -> weapon.weapon().skill())).collect(Collectors.toUnmodifiableSet());
 
-    /** What {@code stat} and the other attribute multiply its blows by; null for dexterity with a weapon of no finesse. */
+    /**
+     * What {@code stat} and the other attribute multiply its blows by; null for dexterity with a weapon of no finesse.
+     */
     private static Breakdown blow(Factors factors, String stat) {
         WeaponStats weapon = factors.arms().weapon();
         return splits(weapon, stat) ? factors.attributes(weapon) : null;

@@ -19,7 +19,8 @@ class VersionChecksumTest {
 
     @Test
     void everyVectorGivesItsChecksum() throws IOException {
-        JsonNode cases = Json.MAPPER.readTree(Files.readString(Path.of("src/test/resources/golden/version-checksums.json")));
+        JsonNode cases = Json.MAPPER.readTree(
+                Files.readString(Path.of("src/test/resources/golden/version-checksums.json")));
         assertThat(cases.size()).isGreaterThan(4);
         for (JsonNode c : cases) {
             Map<String, Long> versions = new LinkedHashMap<>();

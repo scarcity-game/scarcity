@@ -47,7 +47,8 @@ class RoamingTest {
     }
 
     private static Position goes(Memory memory, Map<String, Entity> walls) {
-        Roaming roaming = new Roaming(1.0, 60.0, 20.0, new SplittableRandom(7), new Paths(ObservationRegistry.NOOP, "test"));
+        Roaming roaming = new Roaming(1.0, 60.0, 20.0, new SplittableRandom(7),
+                new Paths(ObservationRegistry.NOOP, "test"));
         return WorldJson.MODEL.fromJson(roaming.plan(turn(memory, walls)).actionSpec().params(), Step.Params.class)
                 .to();
     }
@@ -70,8 +71,8 @@ class RoamingTest {
 
     @Test
     void theLoudestOfLateCountsAndOnlyWithADirection() {
-        Position to = goes(heard(noise(2.0, Compass.WEST, 99.0), noise(50.0, null, 98.0), noise(5.0, Compass.EAST, 80.0),
-                noise(9.0, Compass.SOUTH, 79.0)), Map.of());
+        Position to = goes(heard(noise(2.0, Compass.WEST, 99.0), noise(50.0, null, 98.0),
+                noise(5.0, Compass.EAST, 80.0), noise(9.0, Compass.SOUTH, 79.0)), Map.of());
         assertThat(ORIGIN.compassTo(to)).isEqualTo(Compass.EAST);
         Position roamed = goes(Memory.NONE, Map.of());
         assertThat(goes(heard(noise(50.0, null, 98.0), noise(9.0, Compass.SOUTH, 79.0)), Map.of())).isEqualTo(roamed);
@@ -81,10 +82,10 @@ class RoamingTest {
     void whereItLastSawAFoeBeatsANoiseUnlessThatIsLongAgo() {
         Heard west = noise(50.0, Compass.WEST, 99.0);
         Position north = new Position(0.0, 5.0);
-        assertThat(ORIGIN.compassTo(goes(new Memory(List.of(new LastSeen(FOE, north, 40.0)), List.of(west), null), Map.of())))
-                .isEqualTo(Compass.NORTH);
-        assertThat(ORIGIN.compassTo(goes(new Memory(List.of(new LastSeen(FOE, north, 39.0)), List.of(west), null), Map.of())))
-                .isEqualTo(Compass.WEST);
+        Memory fresh = new Memory(List.of(new LastSeen(FOE, north, 40.0)), List.of(west), null);
+        assertThat(ORIGIN.compassTo(goes(fresh, Map.of()))).isEqualTo(Compass.NORTH);
+        Memory stale = new Memory(List.of(new LastSeen(FOE, north, 39.0)), List.of(west), null);
+        assertThat(ORIGIN.compassTo(goes(stale, Map.of()))).isEqualTo(Compass.WEST);
     }
 
     @Test

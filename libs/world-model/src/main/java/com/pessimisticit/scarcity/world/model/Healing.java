@@ -36,7 +36,9 @@ public record Healing(@JsonProperty(required = true) double at, @JsonProperty(re
         return 1.0 - suppression;
     }
 
-    /** The seconds from {@code at} until no more than {@code share} (above 0) is held back; 0 when that is so already. */
+    /**
+     * The seconds from {@code at} until no more than {@code share} (above 0) is held back; 0 when that is so already.
+     */
     public double secondsUntilHeldBack(double share) {
         return suppression <= share ? 0.0 : FADE * Math.log(suppression / share);
     }

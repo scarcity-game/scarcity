@@ -48,7 +48,8 @@ class AdvanceTest {
                 10.0, 12.0, Timing.NONE, start.seq()));
         assertThat(end.cause()).isEqualTo(start.seq());
         assertThat(end.root()).isEqualTo(intent.seq());
-        assertThat(result.writes()).containsExactly(new Write(ORBITER, Write.Op.CHANGED, 2L, Room.orbiter().withId(ORBITER).withVersion(2)));
+        assertThat(result.writes()).containsExactly(
+                new Write(ORBITER, Write.Op.CHANGED, 2L, Room.orbiter().withId(ORBITER).withVersion(2)));
         assertThat(result.areaVersion()).isEqualTo(6);
         assertThat(store.state(ORBITER).idle()).isTrue();
     }
@@ -78,7 +79,9 @@ class AdvanceTest {
             assertThat(ratStarts.get(i).draws()).as("a behaviour's start logs no draw").isEmpty();
         }
         assertThat(result.writes().stream().filter(write -> write.id().equals(RAT))).hasSize(1);
-        assertThat(result.log().stream().flatMap(entry -> entry.changes().stream()).filter(change -> change.id().equals(RAT)))
+        assertThat(result.log().stream()
+                .flatMap(entry -> entry.changes().stream())
+                .filter(change -> change.id().equals(RAT)))
                 .hasSize(7)
                 .allMatch(change -> change.version() == 2L);
     }
@@ -92,7 +95,9 @@ class AdvanceTest {
         AdvanceResult result = store.advance(Room.intent(Room.waitFor(2.0)), rng);
 
         List<ActionStartEntry> ratStarts = Entries.of(result.log(), ActionStartEntry.class, RAT);
-        assertThat(ratStarts).extracting(start -> start.actionInProgress().start()).containsExactly(10.0, 10.5, 11.5, 12.0);
+        assertThat(ratStarts)
+                .extracting(start -> start.actionInProgress().start())
+                .containsExactly(10.0, 10.5, 11.5, 12.0);
         assertThat(ratStarts).as("a random pick isn't logged").allMatch(start -> start.draws().isEmpty());
         assertThat(store.state(RAT).actionInProgress().params()).as("the last pick, u 0.3: weight 3")
                 .isEqualTo(Room.object("{\"duration\":1.0}"));
@@ -112,7 +117,9 @@ class AdvanceTest {
         AdvanceResult next = store.advance(Room.intent(Room.waitFor(5.0)), new ScriptedRandom());
         assertThat(next.area().time()).isEqualTo(16.0);
         LogEntry ratEnd = next.log().stream()
-                .filter(entry -> entry.kind() == Kind.ACTION_END && RAT.equals(entry.resource())).findFirst().orElseThrow();
+                .filter(entry -> entry.kind() == Kind.ACTION_END && RAT.equals(entry.resource()))
+                .findFirst()
+                .orElseThrow();
         assertThat(ratEnd.time()).isEqualTo(15.0);
         assertThat(ratEnd.cause()).isEqualTo(rat.seq());
         assertThat(ratEnd.root()).as("its start's root, from the earlier advance").isEqualTo(rat.seq());
@@ -149,8 +156,10 @@ class AdvanceTest {
         Store store = room(waiting);
         AdvanceResult result = store.advance(Room.intent(Room.waitFor(1.0)), new ScriptedRandom());
 
-        LogEntry end = result.log().stream().filter(entry -> entry.kind() == Kind.ACTION_END && RAT.equals(entry.resource()))
-                .findFirst().orElseThrow();
+        LogEntry end = result.log().stream()
+                .filter(entry -> entry.kind() == Kind.ACTION_END && RAT.equals(entry.resource()))
+                .findFirst()
+                .orElseThrow();
         assertThat(end.cause()).isNull();
         assertThat(end.root()).isEqualTo(end.seq());
     }
@@ -162,8 +171,10 @@ class AdvanceTest {
         Store store = room(waiting).logFrom(100, Map.of());
         AdvanceResult result = store.advance(Room.intent(Room.waitFor(1.0)), new ScriptedRandom());
 
-        LogEntry end = result.log().stream().filter(entry -> entry.kind() == Kind.ACTION_END && RAT.equals(entry.resource()))
-                .findFirst().orElseThrow();
+        LogEntry end = result.log().stream()
+                .filter(entry -> entry.kind() == Kind.ACTION_END && RAT.equals(entry.resource()))
+                .findFirst()
+                .orElseThrow();
         assertThat(end.cause()).isEqualTo(40L);
         assertThat(end.root()).isEqualTo(40L);
         assertThat(result.log().getFirst().seq()).isEqualTo(100);
@@ -185,7 +196,8 @@ class AdvanceTest {
     @Test
     void anIntentWhoseStartLeavesAnotherControlledEntityIdleStopsAtOnce() {
         Entity second = Room.state("""
-                {"resourceKind":"entity","entityKind":"player","prototype":"p2","name":"p2","position":{"x":1.0,"y":1.0},"actions":["wait"],
+                {"resourceKind":"entity","entityKind":"player","prototype":"p2","name":"p2",
+                 "position":{"x":1.0,"y":1.0},"actions":["wait"],
                  "controller":{"kind":"user","sub":"00000000-0000-4000-8000-0000000000aa"}}""");
         Store store = room(Room.rat(Room.repeatWait(1.0)))
                 .put("entity:00000000-0000-4000-8000-00000000000a", second);

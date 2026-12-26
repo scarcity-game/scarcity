@@ -15,10 +15,10 @@ import java.util.List;
 import java.util.ServiceLoader;
 
 /**
- * The game's content: every species, every item class, the races, classes and backgrounds of characters, the dungeon's branches, and the data
- * files (kits, factions, appearances). The model
- * never names a piece of it; {@code libs/codex} provides the one implementation, found with
- * {@link ServiceLoader} like the catalogue finds rules by name ({@link #get()}).
+ * The game's content: every species, every item class, the races, classes and backgrounds of characters, the
+ * dungeon's branches, and the data files (kits, factions, appearances). The model never names a piece of it;
+ * {@code libs/codex} provides the one implementation, found with {@link ServiceLoader} like the catalogue finds rules
+ * by name ({@link #get()}).
  */
 public interface Content {
 

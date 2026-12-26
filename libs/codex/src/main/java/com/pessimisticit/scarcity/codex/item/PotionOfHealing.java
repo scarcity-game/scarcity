@@ -13,7 +13,8 @@ public final class PotionOfHealing extends Potion {
 
     private static final int LEVEL = 2;
 
-    private static final Draught DRAUGHT = new Draught.Heals(new Amount(5.0 * LEVEL, 0.1 * LEVEL), Effects.AFTER_HEALING);
+    private static final Draught DRAUGHT = new Draught.Heals(new Amount(5.0 * LEVEL, 0.1 * LEVEL),
+            Effects.AFTER_HEALING);
 
     /** Its prototype's values: for Jackson, and its prototype ({@code ItemPrototypes}). */
     public PotionOfHealing() {

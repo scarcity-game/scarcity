@@ -13,8 +13,9 @@ import java.util.List;
 
 /**
  * {@code noise}: something sounded (docs/actions.md, "Hearing"). Of the creatures that hear it, but the one that made
- * it, it triggers {@code hear} for each a user plays and tells each mob a service plays ({@link EffectContext#heard}). It
- * changes nothing, so it interrupts nobody, but a dormant mob that hears it wakes. Deterministic.
+ * it, it triggers {@code hear} for each a user plays and tells each mob a service plays
+ * ({@link EffectContext#heard}). It changes nothing, so it interrupts nobody, but a dormant mob that hears it wakes.
+ * Deterministic.
  */
 public final class Noise implements Effect<Noise.Params> {
 
@@ -125,7 +126,8 @@ public final class Noise implements Effect<Noise.Params> {
     /** Whether the listener perceives what made the noise, or, when nothing here did, the place it came from. */
     private static boolean sees(Params params, String id, EffectContext ctx) {
         Entity listener = ctx.peek(id);
-        double vision = listener.vision() == null ? Double.POSITIVE_INFINITY : listener.changed(Capacity.VISION, listener.vision(), ctx.time());
+        double vision = listener.vision() == null ? Double.POSITIVE_INFINITY
+                : listener.changed(Capacity.VISION, listener.vision(), ctx.time());
         List<Shape.Polygon> walls = ctx.entities().values().stream()
                 .filter(entity -> !entity.overlap() && entity.shape() instanceof Shape.Polygon)
                 .map(wall -> (Shape.Polygon) wall.shape()).toList();

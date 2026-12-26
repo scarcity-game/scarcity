@@ -135,7 +135,9 @@ public final class MazeGenerator implements Generator {
         stack.push(start);
         while (!stack.isEmpty()) {
             int current = stack.peek();
-            List<Integer> next = chambers.neighbours(current).stream().filter(chamber -> !visited.get(chamber)).toList();
+            List<Integer> next = chambers.neighbours(current).stream()
+                    .filter(chamber -> !visited.get(chamber))
+                    .toList();
             if (next.isEmpty()) {
                 stack.pop();
                 continue;

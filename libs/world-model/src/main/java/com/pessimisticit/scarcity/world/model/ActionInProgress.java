@@ -49,7 +49,10 @@ public record ActionInProgress(
         return new ActionInProgress(type, params, start, time, timing, seq);
     }
 
-    /** Whether it never ends by itself: its entity is dormant until something interrupts it (docs/actions.md, "Dormant mobs"). */
+    /**
+     * Whether it never ends by itself: its entity is dormant until something interrupts it (docs/actions.md, "Dormant
+     * mobs").
+     */
     public boolean dormant() {
         return end >= FOREVER;
     }

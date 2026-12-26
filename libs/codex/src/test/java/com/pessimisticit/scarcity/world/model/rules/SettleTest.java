@@ -57,7 +57,8 @@ class SettleTest {
         assertThat(heap.mass()).isEqualTo(42.5);
         assertThatThrownBy(() -> heap.combine(pebble(30.0))).hasMessageContaining("doesn't combine");
         assertThat(WorldJson.MODEL.toJson(three))
-                .isEqualTo("{\"resourceKind\":\"item\",\"prototype\":\"pebble\",\"name\":\"pebble\",\"measure\":\"count\","
+                .isEqualTo("{\"resourceKind\":\"item\",\"prototype\":\"pebble\",\"name\":\"pebble\","
+                        + "\"measure\":\"count\","
                         + "\"count\":3.0,\"mass\":90.5,\"throwable\":true}");
         assertThat(WorldJson.MODEL.fromJson(WorldJson.MODEL.toJson(heap), Item.class)).isEqualTo(heap);
     }

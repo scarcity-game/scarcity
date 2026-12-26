@@ -23,7 +23,9 @@ public record Position(
         return Math.sqrt(dx * dx + dy * dy);
     }
 
-    /** Roughly which way {@code other} is from here: the nearest of eight directions; null when it is this very place. */
+    /**
+     * Roughly which way {@code other} is from here: the nearest of eight directions; null when it is this very place.
+     */
     public Compass compassTo(Position other) {
         if (x == other.x && y == other.y) {
             return null;
@@ -33,12 +35,18 @@ public record Position(
         return all[Math.floorMod(Math.round(eighths), all.length)];
     }
 
-    /** Twice the signed area of this, {@code to} and {@code point}: positive when {@code point} is left of this to {@code to}. */
+    /**
+     * Twice the signed area of this, {@code to} and {@code point}: positive when {@code point} is left of this to
+     * {@code to}.
+     */
     public double cross(Position to, Position point) {
         return (to.x - x) * (point.y - y) - (to.y - y) * (point.x - x);
     }
 
-    /** The point {@code distance} metres from here toward {@code target}, past it if farther; here when it is this place. */
+    /**
+     * The point {@code distance} metres from here toward {@code target}, past it if farther; here when it is this
+     * place.
+     */
     public Position toward(Position target, double distance) {
         double length = distanceTo(target);
         if (length == 0.0) {

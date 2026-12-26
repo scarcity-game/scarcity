@@ -104,7 +104,8 @@ final class View {
         Seen seen = things.get(id);
         touched.add(id);
         changes.add(new LogChange(id, seen.resource().resourceKind().prefix(), op, null,
-                op == LogChange.Op.DESTROYED ? null : seen.resource(), op == LogChange.Op.CREATED ? seen.parent() : null));
+                op == LogChange.Op.DESTROYED ? null : seen.resource(),
+                op == LogChange.Op.CREATED ? seen.parent() : null));
     }
 
     /** The changes since the last call, in order. */

@@ -31,7 +31,9 @@ public final class Sight {
     /** How near a place, from its own edge, the viewer has to come to have looked there for somebody. */
     public static final double ARRIVED = 1.0;
 
-    /** How far out from its centre, as a share of its radius, the sides of an entity are looked at: just inside them. */
+    /**
+     * How far out from its centre, as a share of its radius, the sides of an entity are looked at: just inside them.
+     */
     private static final double SIDE = 0.99;
 
     private final Entity viewer;
@@ -86,9 +88,9 @@ public final class Sight {
     /**
      * What the viewer remembers after a look round at game time {@code time}, having remembered {@code before}: each of
      * {@code foes}, those it perceives, is where it is now. Another stays where it was last seen until the viewer
-     * has been to that place ({@link #ARRIVED}) and not found it: then it is forgotten. Seeing the place empty from afar
-     * is not enough, or one that steps round a corner would be forgotten at once. Past {@link Memory#MAX_SEEN}, the oldest are.
-     * It keeps what it heard, but for the old ({@link Memory#heardBy}).
+     * has been to that place ({@link #ARRIVED}) and not found it: then it is forgotten. Seeing the place empty from
+     * afar is not enough, or one that steps round a corner would be forgotten at once. Past {@link Memory#MAX_SEEN},
+     * the oldest are. It keeps what it heard, but for the old ({@link Memory#heardBy}).
      */
     public Memory remembered(Memory before, List<Entity> foes, double time) {
         Set<String> now = foes.stream().map(Entity::id).collect(Collectors.toSet());
@@ -132,7 +134,8 @@ public final class Sight {
         return clear(middle, corners) || IntStream.range(0, corners.size()).anyMatch(corner -> {
             Position one = inside(corners.get(corner), middle);
             Position next = inside(corners.get((corner + 1) % corners.size()), middle);
-            return clear(one, corners) || clear(new Position((one.x() + next.x()) / 2, (one.y() + next.y()) / 2), corners);
+            return clear(one, corners)
+                    || clear(new Position((one.x() + next.x()) / 2, (one.y() + next.y()) / 2), corners);
         });
     }
 
@@ -143,7 +146,9 @@ public final class Sight {
         return cell.shape().contact(from, to.x() - from.x(), to.y() - from.y(), 0.0) <= 1.0;
     }
 
-    /** {@code edge}, a point on a cell's outline, moved just inside it: on the line, it touches the cell's neighbours. */
+    /**
+     * {@code edge}, a point on a cell's outline, moved just inside it: on the line, it touches the cell's neighbours.
+     */
     private static Position inside(Position edge, Position middle) {
         return new Position(middle.x() + SIDE * (edge.x() - middle.x()), middle.y() + SIDE * (edge.y() - middle.y()));
     }

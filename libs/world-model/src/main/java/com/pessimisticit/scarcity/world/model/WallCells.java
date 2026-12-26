@@ -16,7 +16,8 @@ public record WallCells(Map<String, Cell> cells) {
         }
         Cell cell = cells.get(entity.cell());
         if (cell == null) {
-            throw new IllegalArgumentException("cell: " + entity.id() + " names " + entity.cell() + ", not in the view");
+            throw new IllegalArgumentException(
+                    "cell: " + entity.id() + " names " + entity.cell() + ", not in the view");
         }
         return entity.resolve(cell);
     }

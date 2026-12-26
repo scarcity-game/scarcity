@@ -25,7 +25,8 @@ record EffectList(List<TimedEffect> timedEffects) {
 
     /** Those that change {@code capacity} and count ({@link Entity#working}). */
     List<TimedEffect> counting(Capacity capacity) {
-        List<TimedEffect> changing = timedEffects.stream().filter(effect -> effect.changes().containsKey(capacity)).toList();
+        List<TimedEffect> changing = timedEffects.stream()
+                .filter(effect -> effect.changes().containsKey(capacity)).toList();
         if (capacity.adds() || changing.size() < 2) {
             return changing;
         }
@@ -83,7 +84,8 @@ record EffectList(List<TimedEffect> timedEffects) {
 
     /** These after a blow at {@code time}. */
     EffectList fought(double time) {
-        return new EffectList(timedEffects.stream().map(effect -> effect.worksAt(time) ? effect.fought(time) : effect).toList());
+        return new EffectList(timedEffects.stream()
+                .map(effect -> effect.worksAt(time) ? effect.fought(time) : effect).toList());
     }
 
     /** These on a clock that is {@code seconds} later. */

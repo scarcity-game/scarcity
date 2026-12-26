@@ -83,7 +83,10 @@ public sealed interface Shape {
          */
         private static final double TOLERANCE = 1e-9;
 
-        /** Throws {@link IllegalArgumentException} naming {@code polygon} if the vertices are not a convex counter-clockwise polygon. */
+        /**
+         * Throws {@link IllegalArgumentException} naming {@code polygon} if the vertices are not a convex
+         * counter-clockwise polygon.
+         */
         @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
         public Polygon {
             Check.of("polygon").required(vertices);
@@ -129,7 +132,10 @@ public sealed interface Shape {
             return sum;
         }
 
-        /** Every vertex is on the left of, or on, the edge from vertex {@code i} to the next: that is convex and counter-clockwise. */
+        /**
+         * Every vertex is on the left of, or on, the edge from vertex {@code i} to the next: that is convex and
+         * counter-clockwise.
+         */
         private static void requireAllLeft(List<Position> vertices, int i) {
             Position from = vertices.get(i);
             Position to = vertices.get((i + 1) % vertices.size());

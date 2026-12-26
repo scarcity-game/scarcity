@@ -19,8 +19,9 @@ import com.pessimisticit.scarcity.world.model.rules.Settle;
 /**
  * {@code line-attack}: {@code item}, one of it, leaves {@code source} and flies at {@code target} at once. It hits as
  * a blow does ({@link Attack}: the same odds, with the {@code throwing} skill), and a target with no hp is always hit
- * and takes nothing. The damage is that of {@link Missile#weapon}. Hit or miss, the item comes to rest at the target's near
- * edge, where it {@code settle}s, or may {@code break}, and is heard ({@code noise}). Creatures on the way are passed by.
+ * and takes nothing. The damage is that of {@link Missile#weapon}. Hit or miss, the item comes to rest at the
+ * target's near edge, where it {@code settle}s, or may {@code break}, and is heard ({@code noise}). Creatures on the
+ * way are passed by.
  */
 public final class LineAttack implements Effect<LineAttack.Params> {
 
@@ -57,7 +58,8 @@ public final class LineAttack implements Effect<LineAttack.Params> {
 
     /**
      * Both sides of the odds and the force a hit would have, null for a target with no hp; the entity {@code hit},
-     * null for a miss, which is {@code dodged} if it would have hit but for a dodge; the {@code point} where it came to rest; and the name of what was {@code thrown}.
+     * null for a miss, which is {@code dodged} if it would have hit but for a dodge; the {@code point} where it
+     * came to rest; and the name of what was {@code thrown}.
      */
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record Result(MeleeAttack.Accuracy accuracy, MeleeAttack.Evasion evasion, MeleeAttack.Force force,
@@ -106,6 +108,7 @@ public final class LineAttack implements Effect<LineAttack.Params> {
     private static Position landing(Position from, Entity target) {
         double distance = from.distanceTo(target.position());
         double gap = distance - target.radius();
-        return gap <= 0 ? from : from.moved(target.position().x() - from.x(), target.position().y() - from.y(), gap / distance);
+        return gap <= 0 ? from
+                : from.moved(target.position().x() - from.x(), target.position().y() - from.y(), gap / distance);
     }
 }

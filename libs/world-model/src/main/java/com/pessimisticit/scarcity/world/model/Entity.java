@@ -10,20 +10,20 @@ import java.util.function.Consumer;
 import java.util.stream.Stream;
 
 /**
- * An {@code entity}: something at a position in an area (docs/resources.md; actions: docs/actions.md). Its class is picked by
- * {@code entityKind} and {@code prototype} ({@link Prototypes}); a prototype is data (a JSON file of its defaults), with a class only
- * when it has keys of its own ({@link Stairs}, {@link Creature}).
+ * An {@code entity}: something at a position in an area (docs/resources.md; actions: docs/actions.md). Its class is
+ * picked by {@code entityKind} and {@code prototype} ({@link Prototypes}); a prototype is data (a JSON file of its
+ * defaults), with a class only when it has keys of its own ({@link Stairs}, {@link Creature}).
  *
- * <p>Every entity but a placeholder is a physical object, in SI units (docs/creatures.md): {@code mass} in grams and {@code radius} in
- * metres, which a stored one has ({@link #requireStored()}); {@code speed} in m/s for one that moves. {@code overlap}: others can stand
- * on or in it. {@code damageable}: damage affects its {@code hp}, which it has exactly when it is damageable. Both flags are always
- * written, and absent in JSON reads as false. A creature has {@link Attributes} ({@code level}, {@code strength}, {@code dexterity},
- * {@code intelligence}: all four or none) and a {@code faction}, both from its prototype.
+ * <p>Every entity but a placeholder is a physical object, in SI units (docs/creatures.md): {@code mass} in grams and
+ * {@code radius} in metres, which a stored one has ({@link #requireStored()}); {@code speed} in m/s for one that
+ * moves. {@code overlap}: others can stand on or in it. {@code damageable}: damage affects its {@code hp}, which it
+ * has exactly when damageable. Both flags are always written; absent in JSON reads as false. A creature has
+ * {@link Attributes} (all four or none) and a {@code faction}, both from its prototype.
  *
  * <p>Optional keys ({@code mass}, {@code speed}, {@code vision}, {@code radius}, {@code hp}, {@code actionInProgress},
- * {@code behaviour}, {@code controller}) are null here and absent in JSON. {@code actions} is never null; an empty list is absent in
- * JSON. An entity has at most one of {@code behaviour} and {@code controller}. {@code position} is null on a prototype and on the
- * template of an entity not created yet ({@link EntityTemplate}); the store needs it ({@link #requireStored()}).
+ * {@code behaviour}, {@code controller}) are null here and absent in JSON. {@code actions} is never null; an empty
+ * list is absent in JSON. An entity has at most one of {@code behaviour} and {@code controller}. {@code position} is
+ * null on a prototype and on an {@link EntityTemplate}; the store needs it ({@link #requireStored()}).
  */
 public abstract class Entity extends Affectable {
 
@@ -106,7 +106,7 @@ public abstract class Entity extends Affectable {
         return speed;
     }
 
-    /** How far one {@code step} may take it, in metres: {@code speed} x {@link #MAX_STEP_DURATION}; null with no speed. Derived: written for a client, dropped on read. */
+    /** Most metres per {@code step}: {@code speed} x {@link #MAX_STEP_DURATION}, null with no speed; for clients. */
     @JsonProperty("stepReach")
     public Double stepReach() {
         return speed == null ? null : speed * MAX_STEP_DURATION;
@@ -119,7 +119,7 @@ public abstract class Entity extends Affectable {
         // Derived again from the speed.
     }
 
-    /** What it is drawn as (docs/creatures.md, "Appearance"): its prototype's, a creature's dressed in what it wears; null when none. Derived: written for a client, dropped on read. */
+    /** Its {@link Appearance}: its prototype's, a creature's dressed in what it wears, null when none; for clients. */
     @JsonProperty("appearance")
     public Appearance appearance() {
         return prototypeAppearance();
@@ -137,7 +137,7 @@ public abstract class Entity extends Affectable {
         // Derived again from the prototype.
     }
 
-    /** How far it sees, in metres, from its prototype; null on something that doesn't see. Nothing reads it yet (#238). */
+    /** How far it sees, in metres, from its prototype; null if it doesn't see. Nothing reads it yet (#238). */
     public Double vision() {
         return vision;
     }
@@ -147,7 +147,7 @@ public abstract class Entity extends Affectable {
         return radius;
     }
 
-    /** The convex outline in area coordinates, counter-clockwise, its centroid the {@code position}; null with a radius. */
+    /** The convex outline in area coordinates, counter-clockwise, centroid the {@code position}; null with a radius. */
     public List<Position> polygon() {
         return polygon == null ? null : polygon.vertices();
     }
@@ -162,7 +162,7 @@ public abstract class Entity extends Affectable {
         return cell == null || cellPolygon != null;
     }
 
-    /** The same wall with its shape read from {@code wallCell}, the cell it names (its position becomes the cell's centroid); nothing of the cell is written with it. */
+    /** This wall shaped as cell {@code wallCell}, which it names, at its centroid; nothing of the cell is written. */
     public final Entity resolve(Cell wallCell) {
         ShapeKeys.checkWall(id(), cell, wallCell);
         Entity copy = copy();
@@ -171,14 +171,14 @@ public abstract class Entity extends Affectable {
         return copy;
     }
 
-    /** What it is made of ({@code granite}, one of {@link Materials}); a client draws a polygon with that material's pattern. Null when absent. */
+    /** Its material ({@code granite}, one of {@link Materials}): a client draws a polygon in its pattern; or null. */
     public String material() {
         return material;
     }
 
     /**
-     * Its shape: a circle of its {@code radius} at its {@code position}, its polygon, or its cell's polygon; null on an entity with
-     * none (a placeholder, a prototype).
+     * Its shape: a circle of its {@code radius} at its {@code position}, its polygon, or its cell's polygon; null on an
+     * entity with none (a placeholder, a prototype).
      *
      * @throws IllegalStateException with a radius but no position yet, or a cell not {@link #resolve resolved} (#345)
      */
@@ -201,7 +201,7 @@ public abstract class Entity extends Affectable {
         return hp;
     }
 
-    /** Its most hp, which {@code hp} is when it is whole and a level up raises; null where it was never set (then {@code hp} is the base). */
+    /** Its most hp: {@code hp} when whole, raised by a level up; null if never set ({@code hp} is then the base). */
     public Double maxHp() {
         return maxHp;
     }
@@ -216,7 +216,7 @@ public abstract class Entity extends Affectable {
         return skillPoints;
     }
 
-    /** The skills it has discovered, name to level (>= 0), in the order found; never null (docs/creatures.md, "Skills"). */
+    /** The skills it has discovered, name to level (>= 0), in order found; never null (docs/creatures.md, "Skills"). */
     public Map<String, Double> skills() {
         return skills;
     }
@@ -241,7 +241,7 @@ public abstract class Entity extends Affectable {
         return spawner;
     }
 
-    /** The ids of those that attacked it ({@code melee-attack}), oldest first; never null (resources.md, "Factions"). */
+    /** Ids of those that attacked it ({@code melee-attack}), oldest first; never null (resources.md, "Factions"). */
     public List<String> foes() {
         return foes;
     }
@@ -347,7 +347,7 @@ public abstract class Entity extends Affectable {
         return copy;
     }
 
-    /** The same entity as the wall of {@code wallCell}: it names the cell, takes its shape from it, and has no polygon. */
+    /** The same entity as the wall of {@code wallCell}: it names the cell, takes its shape, and has no polygon. */
     public final Entity withCell(Cell wallCell) {
         Entity copy = copy();
         copy.cell = ResourceKind.CELL.requireId(wallCell.id());
@@ -482,12 +482,12 @@ public abstract class Entity extends Affectable {
         return actionInProgress == null;
     }
 
-    /** Whether it sleeps until something wakes it: it is not idle, and its action never ends (docs/actions.md, "Dormant mobs"). */
+    /** Whether it sleeps until woken: it is not idle, and its action never ends (docs/actions.md, "Dormant mobs"). */
     public final boolean dormant() {
         return actionInProgress != null && actionInProgress.dormant();
     }
 
-    /** Whether its area runs while it is there: a player, an npc or one arriving. With none, time stands still (docs/actions.md, "Turns"). */
+    /** Whether it keeps its area running (player, npc or arrival); with none, time stops (docs/actions.md, "Turns"). */
     public boolean occupies() {
         return false;
     }

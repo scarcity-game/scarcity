@@ -216,7 +216,9 @@ final class MeshIndex {
         List<Cell.Neighbour> neighbours = new ArrayList<>(polygonSize);
         for (int i = 0; i < polygonSize; i++) {
             String other = across(id, i);
-            Double width = open(id) && open(other) ? widths.get(Link.of(polygon.get(i), polygon.get((i + 1) % polygonSize))) : null;
+            Double width = open(id) && open(other)
+                    ? widths.get(Link.of(polygon.get(i), polygon.get((i + 1) % polygonSize)))
+                    : null;
             neighbours.add(new Cell.Neighbour(other, width));
         }
         Cell cell = Cell.of(id, kinds.get(id), polygon, neighbours, open(id) ? clearances.get(id) : null);

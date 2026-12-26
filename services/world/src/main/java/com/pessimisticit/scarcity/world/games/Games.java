@@ -65,7 +65,8 @@ public class Games {
      * @throws IllegalArgumentException if the options' character names a race, class or background there isn't
      */
     Made descent(DescentGame.Options options, Owner owner) {
-        return begin(new DescentGame(characters).make(options, owner, levelMaker.make(0), rng, worldBuildProperties.sha()));
+        return begin(new DescentGame(characters)
+                .make(options, owner, levelMaker.make(0), rng, worldBuildProperties.sha()));
     }
 
     /** Stores a dive or a descent as it starts. */

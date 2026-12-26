@@ -3,9 +3,9 @@ package com.pessimisticit.scarcity.world.model;
 import java.util.random.RandomGenerator;
 
 /**
- * A creature's attributes (docs/creatures.md, "Attributes"): {@code level} (a float whose floor is the character level), {@code strength},
- * {@code dexterity} and {@code intelligence}, each a float > 0. An entity has all four or none;
- * they are flat keys of the entity, and this record is how code reads and sets them together.
+ * A creature's attributes (docs/creatures.md, "Attributes"): {@code level} (a float whose floor is the character
+ * level), {@code strength}, {@code dexterity} and {@code intelligence}, each a float > 0. An entity has all four or
+ * none; they are flat keys of the entity, and this record is how code reads and sets them together.
  */
 public record Attributes(double level, double strength, double dexterity, double intelligence) {
 
@@ -39,7 +39,8 @@ public record Attributes(double level, double strength, double dexterity, double
         boolean any = level != null || strength != null || dexterity != null || intelligence != null;
         boolean all = level != null && strength != null && dexterity != null && intelligence != null;
         if (any && !all) {
-            throw new IllegalArgumentException("level: an entity has level, strength, dexterity and intelligence, or none");
+            throw new IllegalArgumentException(
+                    "level: an entity has level, strength, dexterity and intelligence, or none");
         }
         if (all) {
             new Attributes(level, strength, dexterity, intelligence);

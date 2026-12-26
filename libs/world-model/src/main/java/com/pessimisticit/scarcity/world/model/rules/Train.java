@@ -33,7 +33,9 @@ public final class Train implements Action<Train.Params> {
         }
     }
 
-    /** The spec of a training of {@code points} in {@code skill}, which needs no collaborators: what a controller sends. */
+    /**
+     * The spec of a training of {@code points} in {@code skill}, which needs no collaborators: what a controller sends.
+     */
     public static ActionSpec specFor(String skill, int points) {
         return new ActionSpec(NAME, WorldJson.MODEL.toObject(new Params(skill, points)));
     }
@@ -72,7 +74,8 @@ public final class Train implements Action<Train.Params> {
     public void validate(Params params, Actor self) {
         Entity trainee = self.entity();
         if (!trainee.skills().containsKey(params.skill())) {
-            throw new InvalidAction("skill: " + params.skill() + " is not discovered, only " + trainee.skills().keySet());
+            throw new InvalidAction(
+                    "skill: " + params.skill() + " is not discovered, only " + trainee.skills().keySet());
         }
         int unspent = trainee.skillPoints() == null ? 0 : trainee.skillPoints();
         if (params.points() > unspent) {

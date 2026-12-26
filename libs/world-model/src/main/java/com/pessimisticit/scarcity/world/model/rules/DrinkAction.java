@@ -9,8 +9,8 @@ import com.pessimisticit.scarcity.world.model.item.Potion;
 
 /**
  * {@code drink}: drinks one of {@code params.item}, a potion the entity carries, which is what lets it
- * ({@link Item#offered}). It takes {@link #DURATION} and works at its start, so a blow can't stop it. Quiet: it makes no
- * noise.
+ * ({@link Item#offered}). It takes {@link #DURATION} and works at its start, so a blow can't stop it. Quiet: it makes
+ * no noise.
  */
 public final class DrinkAction extends ItemAction {
 

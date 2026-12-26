@@ -26,7 +26,10 @@ public final class GameProgress {
         return !found.isEmpty();
     }
 
-    /** The {@code depth} of the deepest area made in {@code gameId}; 0 when it has none. An area is made when someone enters it. */
+    /**
+     * The {@code depth} of the deepest area made in {@code gameId}; 0 when it has none. An area is made when someone
+     * enters it.
+     */
     public int deepest(String gameId) {
         Integer depth = jdbc.queryForObject("""
                 SELECT coalesce(max((state->>'depth')::int), 0) FROM resources WHERE parent_id = ? AND type = 'area'

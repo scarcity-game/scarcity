@@ -21,11 +21,11 @@ import java.util.stream.Stream;
 
 /**
  * What an intelligence service is told of a turn (docs/actions.md, "Intelligence services"): the
- * entity, the cells within range of it that it sees or has seen (and any wall between it and one it perceives), the walls of those cells, the other
- * entities in range that it perceives ({@link LookRound}), and the faction relations of the area's game. Entities others may
- * stand on or over ({@code overlap}: blood, corpses, stashes, dens) are sent only to a service
- * registered with {@code overlapping} (#592): an area's marks pile up into hundreds, and no service
- * that plays fighters looks at them. Stairs it perceives are sent to all: a mob may follow someone by them.
+ * entity, the cells within range of it that it sees or has seen (and any wall between it and one it perceives), the
+ * walls of those cells, the other entities in range that it perceives ({@link LookRound}), and the faction relations of
+ * the area's game. Entities others may stand on or over ({@code overlap}: blood, corpses, stashes, dens) are sent only
+ * to a service registered with {@code overlapping} (#592): an area's marks pile up into hundreds, and no service that
+ * plays fighters looks at them. Stairs it perceives are sent to all: a mob may follow someone by them.
  *
  * @param service whose turn it is: how far it sees, and what it is sent
  * @param areaMemories what the area's mobs remembered before this turn; a request has its entity's with this turn's
@@ -89,11 +89,15 @@ record TurnContexts(IntelligenceProperties.Service service, AreaMemories areaMem
                 all.stream().filter(wall -> wall.cell() != null && cellIds.contains(wall.cell()))).toList();
         return Optional.of(TurnRequest.builder().area(areaId).entity(entity).version(self.version())
                 .since(reach.since()).range(range).self(self).entities(entities).cells(cells)
-                .factions(reach.factions()).memory(reach.remembered(self, entities, look.sight(), areaMemories.of(self.id())))
+                .factions(reach.factions())
+                .memory(reach.remembered(self, entities, look.sight(), areaMemories.of(self.id())))
                 .passage(reach.passage()).build());
     }
 
-    /** Whether the service is sent {@code entity} at all, perceived or not: an overlapping one but stairs only if it asks. */
+    /**
+     * Whether the service is sent {@code entity} at all, perceived or not: an overlapping one but stairs only if it
+     * asks.
+     */
     private boolean sends(Entity entity) {
         return service.overlapping() || !entity.overlap() || entity instanceof Stairs;
     }
@@ -101,7 +105,9 @@ record TurnContexts(IntelligenceProperties.Service service, AreaMemories areaMem
     /** The turn's own parts: since when, the game time now, the game's factions, and the area's passage. */
     private record Reach(double since, double time, Factions factions, Double passage) {
 
-        /** What {@code self} remembers once it has looked round: the creatures it is hostile to among {@code entities}. */
+        /**
+         * What {@code self} remembers once it has looked round: the creatures it is hostile to among {@code entities}.
+         */
         Memory remembered(Entity self, List<Entity> entities, Sight sight, Memory before) {
             List<Entity> seen = entities.stream().filter(entity -> entity instanceof Creature && entity.damageable()
                     && factions.hostile(self, entity)).toList();

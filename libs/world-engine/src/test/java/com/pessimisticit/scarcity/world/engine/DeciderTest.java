@@ -73,7 +73,9 @@ class DeciderTest {
         return Room.rat(null).withController(MICROBE);
     }
 
-    /** At 10 the orbiter is up and the rat, idle since 10 too, pending: the orbiter (…04) is before the rat (…09) by id. */
+    /**
+     * At 10 the orbiter is up and the rat, idle since 10 too, pending: the orbiter (…04) is before the rat (…09) by id.
+     */
     private static Store room() {
         Area area = new Area("Test room", 10.0, 0, new Turn(ORBITER, Room.ORBITAL, 10.0),
                 List.of(new Turn(RAT, MICROBE, 10.0)));
@@ -125,7 +127,8 @@ class DeciderTest {
 
     @Test
     void aWarmUpWhoseMobsAreAllDecidedIsOneAdvance() {
-        Entity placeholder = new Arrive.Params(3.0).placeholder(Room.orbiter().withId(ORBITER), List.of(), new Position(5.0, 4.0));
+        Entity placeholder = new Arrive.Params(3.0)
+                .placeholder(Room.orbiter().withId(ORBITER), List.of(), new Position(5.0, 4.0));
         Store store = new Store(Room.area(0.0)).put(PLACEHOLDER, placeholder).put(RAT, mouse());
         Scripted decider = new Scripted(turn -> waitFor(2.0));
 
@@ -158,7 +161,8 @@ class DeciderTest {
 
     @Test
     void aWarmUpTellsWhatItsMobsHearToo() {
-        Entity placeholder = new Arrive.Params(3.0).placeholder(Room.orbiter().withId(ORBITER), List.of(), new Position(5.0, 4.0));
+        Entity placeholder = new Arrive.Params(3.0)
+                .placeholder(Room.orbiter().withId(ORBITER), List.of(), new Position(5.0, 4.0));
         Entity yeller = mouse().withActions(List.of("wait", "yell"));
         Store store = new Store(Room.area(0.0)).put(PLACEHOLDER, placeholder).put(RAT, yeller)
                 .put(OTHER_RAT, mouse().withPosition(new Position(4.0, 2.0)));

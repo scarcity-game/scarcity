@@ -110,6 +110,8 @@ public final class Strike implements Action<Strike.Params> {
     @Override
     public Description describe(Actor self) {
         String effect = cleaves(self) ? cleave.name() : meleeAttack.name();
-        return self.entity().attributes() == null ? Description.setsOff(effect) : new Offence(Factors.of(self)).strike(effect);
+        return self.entity().attributes() == null
+                ? Description.setsOff(effect)
+                : new Offence(Factors.of(self)).strike(effect);
     }
 }

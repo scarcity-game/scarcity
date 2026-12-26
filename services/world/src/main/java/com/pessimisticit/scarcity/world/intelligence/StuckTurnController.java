@@ -36,7 +36,9 @@ public class StuckTurnController {
         this.readOnly.setIsolationLevel(TransactionDefinition.ISOLATION_REPEATABLE_READ);
     }
 
-    /** {@code entity} is whose turn it is; null when nobody's turn is stuck, or the player's character doesn't see it. */
+    /**
+     * {@code entity} is whose turn it is; null when nobody's turn is stuck, or the player's character doesn't see it.
+     */
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record Answer(boolean stuck, String entity) {
     }

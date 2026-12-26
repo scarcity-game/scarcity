@@ -100,7 +100,8 @@ class PotionsTest {
         Creature big = ((Creature) hurt.withMaxHp(80.0)).struck(1.0, START);
         assertThat(big.maxHp()).isEqualTo(80.0);
         assertThat(healed(big)).as("20% of 80 is more than 10 hp").isCloseTo(1.0 + share, within(1e-9));
-        assertThat(healed((Creature) hurt.withMaxHp(30.0))).as("10 hp is more than 20% of 30").isCloseTo(11.0, within(1e-9));
+        assertThat(healed((Creature) hurt.withMaxHp(30.0))).as("10 hp is more than 20% of 30")
+                .isCloseTo(11.0, within(1e-9));
         Creature small = drunk(hero().struck(5.0, START), "potion-of-healing");
         assertThat(small.hp()).isEqualTo(small.maxHp());
 
@@ -108,8 +109,10 @@ class PotionsTest {
         act(store, DrinkAction.specFor(POTION));
         act(store, Room.waitFor(39.0));
         double own = big.hpPerSecond() * big.healing().seconds(START + 40);
-        assertThat(hero(store).hp()).as("0.5 hp/s for 30 s beside its own").isCloseTo(1.0 + share + 15.0 + own, within(1e-9));
-        assertThat(WorldJson.MODEL.toJson(hero(store))).as("the end of the wait tidied it up").doesNotContain("timedEffects");
+        assertThat(hero(store).hp()).as("0.5 hp/s for 30 s beside its own")
+                .isCloseTo(1.0 + share + 15.0 + own, within(1e-9));
+        assertThat(WorldJson.MODEL.toJson(hero(store))).as("the end of the wait tidied it up")
+                .doesNotContain("timedEffects");
     }
 
     /** Its hp the moment it has drunk a potion of healing. */
@@ -181,7 +184,8 @@ class PotionsTest {
 
     @Test
     void hasteTakesTwoFifthsOfTheTimeOfAllButWaitingAndIsFixedWhenAnActionBegins() {
-        Entity dummy = Prototypes.standard().get("goblin").withPosition(new Position(1.6, 4.0)).withDamageable(false).withController(null);
+        Entity dummy = Prototypes.standard().get("goblin").withPosition(new Position(1.6, 4.0))
+                .withDamageable(false).withController(null);
         double usual = strikes(hero(), dummy);
         Store store = Room.walled(START).put(HERO, hasty(START + 0.01)).put(DUMMY, dummy);
         act(store, Strike.specFor(DUMMY));
@@ -200,7 +204,8 @@ class PotionsTest {
     }
 
     private static Creature hasty(double until) {
-        return hero().withEffect(new TimedEffect("haste", null, Map.of(Capacity.SPEED, 2.5), null, Span.of(until)), START);
+        return hero().withEffect(new TimedEffect("haste", null, Map.of(Capacity.SPEED, 2.5), null, Span.of(until)),
+                START);
     }
 
     private static double strikes(Entity hero, Entity dummy) {
@@ -226,7 +231,8 @@ class PotionsTest {
     @Test
     void onlyAPotionItCarriesCanBeDrunk() {
         String other = "item:00000000-0000-4000-8000-000000000022";
-        Store store = store(hero(), "potion-of-cleaving", 1).put(DUMMY, Prototypes.standard().get("goblin").withPosition(new Position(5.0, 4.0)))
+        Store store = store(hero(), "potion-of-cleaving", 1)
+                .put(DUMMY, Prototypes.standard().get("goblin").withPosition(new Position(5.0, 4.0)))
                 .putItem(DUMMY, other, ItemPrototypes.standard().get("potion-of-cleaving"));
         assertThatThrownBy(() -> act(store, DrinkAction.specFor(other))).isInstanceOf(IntentRejected.class)
                 .hasMessageContaining("not carried");
@@ -243,7 +249,8 @@ class PotionsTest {
         assertThat(WorldJson.MODEL.fromJson(WorldJson.MODEL.toJson(potion), Item.class)).isEqualTo(potion);
         for (String kind : lasting().toList()) {
             Creature affected = drunk(hero(), kind);
-            assertThat(WorldJson.MODEL.fromJson(WorldJson.MODEL.toJson(affected), Entity.class)).as(kind).isEqualTo(affected);
+            assertThat(WorldJson.MODEL.fromJson(WorldJson.MODEL.toJson(affected), Entity.class)).as(kind)
+                    .isEqualTo(affected);
         }
     }
 
@@ -262,7 +269,8 @@ class PotionsTest {
         assertThat(took).as("quicker in a rage").isCloseTo(0.4, within(1e-9));
 
         double arrival = 503.0;
-        Entity placeholder = new Arrive.Params(3.0).placeholder(left.arriving(arrival), left.items(), new Position(5.0, 4.0));
+        Entity placeholder = new Arrive.Params(3.0).placeholder(left.arriving(arrival), left.items(),
+                new Position(5.0, 4.0));
         Store below = Room.walled(500.0).put("entity:00000000-0000-4000-8000-0000000000b1", placeholder);
         below.warmUp(arrival, new ScriptedRandom());
         Creature there = hero(below);
@@ -271,7 +279,8 @@ class PotionsTest {
                 .containsExactlyElementsOf(here.timedEffects(left.time()).stream()
                         .map(effect -> effect.uses() == null ? 0.0 : effect.uses().left()).toList());
         for (TimedEffect effect : there.timedEffects(arrival)) {
-            TimedEffect before = here.timedEffects(left.time()).stream().filter(each -> each.name().equals(effect.name())).findFirst().orElseThrow();
+            TimedEffect before = here.timedEffects(left.time()).stream()
+                    .filter(each -> each.name().equals(effect.name())).findFirst().orElseThrow();
             for (Function<Span, Double> time : List.<Function<Span, Double>>of(Span::until, Span::least, Span::most)) {
                 if (time.apply(before.span()) != null) {
                     assertThat(time.apply(effect.span()) - arrival).as(effect.name())

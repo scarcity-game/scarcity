@@ -34,14 +34,19 @@ public final class Spawn implements Action<Spawn.Params> {
     }
 
     /** One thing the den may make, drawn with probability {@code weight} / the sum of the weights. */
-    public record Choice(@JsonProperty(required = true) double weight, @JsonProperty(required = true) String prototype) {
+    public record Choice(
+            @JsonProperty(required = true) double weight,
+            @JsonProperty(required = true) String prototype) {
         public Choice {
             Check.of("weight").positive(weight);
             new EntityTemplate(prototype);
         }
     }
 
-    /** The wait: a gaussian {@code mean}, {@code sd}, truncated to [{@code min}, {@code max}), in seconds, so {@code min} > 0. */
+    /**
+     * The wait: a gaussian {@code mean}, {@code sd}, truncated to [{@code min}, {@code max}), in seconds, so
+     * {@code min} > 0.
+     */
     public record Interval(
             @JsonProperty(required = true) double mean,
             @JsonProperty(required = true) double sd,

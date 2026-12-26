@@ -91,7 +91,8 @@ public class IntelligenceDecider {
 
         @Override
         public boolean decides(Controller controller) {
-            return controller instanceof Controller.Service service && intelligenceProperties.registered(service.principal());
+            return controller instanceof Controller.Service service
+                    && intelligenceProperties.registered(service.principal());
         }
 
         @Override

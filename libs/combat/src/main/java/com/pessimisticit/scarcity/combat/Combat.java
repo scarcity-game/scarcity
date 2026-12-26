@@ -18,7 +18,8 @@ public record Combat(Catalogue catalogue) {
 
     /**
      * The catalogue with {@code strike}, {@code bash}, {@code throw}, {@code melee-attack}, {@code cleave},
-     * {@code line-attack} and {@code damage}; a hit's damage kills at 0 hp (#450). The catalogue has no {@code damage} of its own.
+     * {@code line-attack} and {@code damage}; a hit's damage kills at 0 hp (#450). The catalogue has no
+     * {@code damage} of its own.
      */
     public Catalogue withFighting() {
         Damage damage = Damage.INSTANCE;

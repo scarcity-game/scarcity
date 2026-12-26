@@ -5,8 +5,8 @@ import java.util.random.RandomGenerator;
 
 /**
  * Armour against each {@link DamageType} (docs/items.md, "Armour"): {@code slashing}, {@code piercing} and
- * {@code bludgeoning}, each at least 0. A piece's {@link ArmourStats#protection}, a creature's {@code naturalProtection}
- * (hide, scales, chitin) and its {@code wornProtection} are all this.
+ * {@code bludgeoning}, each at least 0. A piece's {@link ArmourStats#protection}, a creature's
+ * {@code naturalProtection} (hide, scales, chitin) and its {@code wornProtection} are all this.
  */
 public record Protection(
         @JsonProperty(required = true) double slashing,
@@ -45,7 +45,8 @@ public record Protection(
 
     /**
      * This varied as a generated resource's values are ({@link Draws#vary}, sd {@link Draws#VARIATION} of each,
-     * unlogged): one draw for each type above 0, in the order slashing, piercing, bludgeoning; a 0 stays 0 with no draw.
+     * unlogged): one draw for each type above 0, in the order slashing, piercing, bludgeoning; a 0 stays 0 with no
+     * draw.
      */
     public Protection vary(RandomGenerator rng) {
         return new Protection(varied(rng, slashing), varied(rng, piercing), varied(rng, bludgeoning));

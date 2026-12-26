@@ -79,7 +79,8 @@ class CharactersTest {
     @Test
     void anUnknownRaceClassOrBackgroundIsRefusedNamingTheKnownOnes() {
         assertThatThrownBy(() -> CHARACTERS.check(new CharacterChoice("elf", "fighter", "adventurer")))
-                .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("race").hasMessageContaining("human");
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("race").hasMessageContaining("human");
         assertThatThrownBy(() -> CHARACTERS.make(new CharacterChoice("human", "wizard", "adventurer"), "alice",
                 new SplittableRandom(1)))
                 .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("characterClass")
@@ -92,7 +93,8 @@ class CharactersTest {
     void aCatalogueNamingOneTwiceIsRefused() {
         Content content = Content.get();
         Race human = content.races().getFirst();
-        assertThatThrownBy(() -> new Characters(List.of(human, human), content.characterClasses(), content.backgrounds()))
+        assertThatThrownBy(() ->
+                new Characters(List.of(human, human), content.characterClasses(), content.backgrounds()))
                 .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("listed twice");
     }
 

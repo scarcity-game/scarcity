@@ -6,8 +6,8 @@ import com.pessimisticit.scarcity.world.model.WorldJson;
 import java.util.List;
 
 /**
- * {@code yell}: a loud noise (docs/actions.md, "Hearing"). It takes a moment, {@link #DURATION}, so that nobody can yell
- * for ever while no game time passes.
+ * {@code yell}: a loud noise (docs/actions.md, "Hearing"). It takes a moment, {@link #DURATION}, so that nobody can
+ * yell for ever while no game time passes.
  */
 public final class Yell implements Action<Yell.Params> {
 
@@ -64,7 +64,8 @@ public final class Yell implements Action<Yell.Params> {
 
     @Override
     public List<EffectCall<?>> onStart(Params params, Actor self) {
-        return List.of(noise.call(new Noise.Params(Noise.Kind.YELL, LOUDNESS, self.entity().position(), null, self.id())));
+        return List.of(noise.call(
+                new Noise.Params(Noise.Kind.YELL, LOUDNESS, self.entity().position(), null, self.id())));
     }
 
     @Override

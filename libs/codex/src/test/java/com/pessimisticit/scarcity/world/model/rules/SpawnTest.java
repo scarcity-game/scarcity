@@ -23,7 +23,8 @@ class SpawnTest {
 
     private static final String DEN = "entity:00000000-0000-4000-8000-0000000000d1";
     private static final Controller MICROBE = new Controller.Service("microbe");
-    private static final Spawn.Params PARAMS = params(List.of(new Spawn.Choice(1.0, "mouse"), new Spawn.Choice(3.0, "pebble")));
+    private static final Spawn.Params PARAMS =
+            params(List.of(new Spawn.Choice(1.0, "mouse"), new Spawn.Choice(3.0, "pebble")));
     private static final SpawnMake MAKE = new SpawnMake(Create.INSTANCE);
 
     private static Spawn.Params params(List<Spawn.Choice> choices) {
@@ -113,7 +114,10 @@ class SpawnTest {
                 .normal(1.0, 2.0, -1.0, 1.0, -1.0, 0.5, 0.0, 1.0, -1.0, 0.5, 0.0, -2.0, 2.0);
         FakeContext ctx = make(room(), random, spawn);
         assertThat(ctx.draws).isEmpty();
-        assertThat(random.left()).as("pick, radius, spot, mass, speed, the four attributes, the four of the natural weapon, the mouse's dodging and hp per level").isZero();
+        assertThat(random.left())
+                .as("pick, radius, spot, mass, speed, the four attributes, the four of the natural weapon, "
+                        + "the mouse's dodging and hp per level")
+                .isZero();
         Entity base = new EntityTemplate("mouse").at(new Position(0, 0));
         Entity mob = created(ctx);
         assertThat(mob.prototype()).isEqualTo("mouse");
@@ -136,14 +140,18 @@ class SpawnTest {
         assertThat(mob.actions()).isEqualTo(new EntityTemplate("mouse").at(new Position(0, 0)).actions());
     }
 
-    /** {@code value} varied by {@link com.pessimisticit.scarcity.world.model.Draws#vary} with a standard normal {@code z}. */
+    /**
+     * {@code value} varied by {@link com.pessimisticit.scarcity.world.model.Draws#vary} with a standard normal
+     * {@code z}.
+     */
     private static double varied(double value, double z) {
         return value + 0.05 * value * z;
     }
 
     @Test
     void theMobIsPlacedOnTheRingAtTheDrawnAngle() {
-        FakeContext ctx = make(room(), new ScriptedRandom().uniform(0.0, 0.25).normal(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0), mice());
+        FakeContext ctx = make(room(),
+                new ScriptedRandom().uniform(0.0, 0.25).normal(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0), mice());
         assertThat(ctx.draws).isEmpty();
         Entity mob = created(ctx);
         double distance = 0.5 + mob.radius() + Placement.MARGIN;
@@ -167,7 +175,8 @@ class SpawnTest {
         String other = "entity:00000000-0000-4000-8000-0000000000d9";
         Entity first = new EntityTemplate("mouse").at(new Position(3.0, 4.0)).withSpawner(other);
         Entity second = new EntityTemplate("mouse").at(new Position(4.0, 6.0));
-        FakeContext ctx = make(room(first, second), new ScriptedRandom().uniform(0.0, 0.25).normal(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0), mice());
+        FakeContext ctx = make(room(first, second),
+                new ScriptedRandom().uniform(0.0, 0.25).normal(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0), mice());
         assertThat(ctx.result).isInstanceOf(SpawnMake.Made.class);
     }
 
@@ -178,7 +187,8 @@ class SpawnTest {
         Map<String, Entity> entities = room(first, second);
         assertThat(make(entities, new ScriptedRandom(), mice()).result).isEqualTo(new SpawnMake.Skipped("at cap"));
         entities.remove("entity:00000000-0000-4000-8000-0000000000e1");
-        FakeContext ctx = make(entities, new ScriptedRandom().uniform(0.0, 0.25).normal(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0), mice());
+        FakeContext ctx = make(entities,
+                new ScriptedRandom().uniform(0.0, 0.25).normal(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0), mice());
         assertThat(ctx.result).isInstanceOf(SpawnMake.Made.class);
         assertThat(created(ctx).spawner()).isEqualTo(DEN);
     }
@@ -188,7 +198,8 @@ class SpawnTest {
         Map<String, Entity> entities = new HashMap<>(TestArea.walls());
         entities.put(DEN, den(0.3, 4.0));
         // angle pi is into the west wall (x -0.5 to 0), angle 0 is free
-        ScriptedRandom random = new ScriptedRandom().uniform(0.0, 0.5, 0.0).normal(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        ScriptedRandom random =
+                new ScriptedRandom().uniform(0.0, 0.5, 0.0).normal(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         FakeContext ctx = make(entities, random, mice());
         assertThat(random.left()).as("two spots drawn").isZero();
         assertThat(created(ctx).position().x()).isGreaterThan(0.3);
@@ -202,7 +213,8 @@ class SpawnTest {
         for (int k = 0; k < 8; k++) {
             double angle = k * Math.PI / 4;
             posts[k] = TestArea.state("""
-                    {"resourceKind":"entity","entityKind":"fixed","prototype":"post","name":"post","position":{"x":%s,"y":%s},"radius":0.3}"""
+                    {"resourceKind":"entity","entityKind":"fixed","prototype":"post","name":"post",\
+                    "position":{"x":%s,"y":%s},"radius":0.3}"""
                     .formatted(2.0 + 0.9 * Math.cos(angle), 4.0 + 0.9 * Math.sin(angle)));
             us[k] = k / 8.0;
         }
@@ -216,7 +228,8 @@ class SpawnTest {
     @Test
     void aSpotBehindAThinWallIsNotReachable() {
         Entity thin = TestArea.wall(2.5, 3.0, 2.52, 5.0);
-        ScriptedRandom random = new ScriptedRandom().uniform(0.0, 0.0, 0.5).normal(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        ScriptedRandom random =
+                new ScriptedRandom().uniform(0.0, 0.0, 0.5).normal(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         FakeContext ctx = make(room(thin), random, mice());
         // angle 0 puts the mob at x = 2.59, beyond the thin wall: refused; angle pi is free
         assertThat(random.left()).as("two spots drawn").isZero();

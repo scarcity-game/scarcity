@@ -60,7 +60,9 @@ public abstract class Equippable extends Item {
         return null;
     }
 
-    /** What it adds to its wearer's evasion bonus while equipped (action-types.md, {@code melee-attack}); 0 by default. */
+    /**
+     * What it adds to its wearer's evasion bonus while equipped (action-types.md, {@code melee-attack}); 0 by default.
+     */
     public double evasion() {
         return 0.0;
     }

@@ -140,7 +140,8 @@ class LineAttackTest {
     @Test
     void aThingWithNoHpIsHitWithNoDraw() {
         FakeContext ctx = new FakeContext(TestArea.ROOM,
-                Map.of(ORBITER, TestArea.orbiter(), PILLAR, TestArea.pillar().withDamageable(false)), new ScriptedRandom());
+                Map.of(ORBITER, TestArea.orbiter(), PILLAR, TestArea.pillar().withDamageable(false)),
+                new ScriptedRandom());
         ctx.createItem(ORBITER, pebbles(1.0));
         LINE_ATTACK.run(new LineAttack.Params(ORBITER, PILLAR, CARRIED), ctx);
         assertThat(result(ctx).hit()).isEqualTo(PILLAR);

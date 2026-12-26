@@ -72,7 +72,8 @@ abstract class DbTest {
         }
         subscriber = new PostgresChangeSubscriber(() -> DriverManager.getConnection(
                 POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword()));
-        subscriber.addListener(batch -> BATCHES.computeIfAbsent(batch.area(), _ -> new CopyOnWriteArrayList<>()).add(batch));
+        subscriber.addListener(batch ->
+                BATCHES.computeIfAbsent(batch.area(), _ -> new CopyOnWriteArrayList<>()).add(batch));
         subscriber.start();
         if (!subscriber.awaitListening(Duration.ofSeconds(10))) {
             throw new IllegalStateException("the subscriber is not listening");

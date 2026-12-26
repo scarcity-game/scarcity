@@ -110,7 +110,10 @@ public final class CellMesh {
         return afterKindChange(id, touched);
     }
 
-    /** Makes a floor cell solid ({@code wall}, or {@code rock} if no floor touches it); walls left touching no floor become {@code rock}. */
+    /**
+     * Makes a floor cell solid ({@code wall}, or {@code rock} if no floor touches it); walls left touching no floor
+     * become {@code rock}.
+     */
     public MeshChange close(String id) {
         require(id);
         if (!index.open(id)) {
@@ -188,7 +191,8 @@ public final class CellMesh {
         }
         for (Opening opening : index.openings()) {
             Double width = index.width(Link.of(opening.from(), opening.to()));
-            if (width == null || new ConvexOutline(region).distance(new Segment(opening.from(), opening.to())) <= width / 2.0 + NEAR) {
+            if (width == null || new ConvexOutline(region)
+                    .distance(new Segment(opening.from(), opening.to())) <= width / 2.0 + NEAR) {
                 near.add(opening.cell());
                 near.add(opening.across());
             }

@@ -19,7 +19,10 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
-/** A level's outline (#387): a regular polygon stretched to its box (four sides: the box) or a star in it, and the bedrock walls on its edge. */
+/**
+ * A level's outline (#387): a regular polygon stretched to its box (four sides: the box) or a star in it, and the
+ * bedrock walls on its edge.
+ */
 class LevelOutlineTest {
 
     private static final LevelShape.Ranges SMALL = new LevelShape.Ranges(20.0, 30.0, 15.0, 22.0, 1.0, 1.3);

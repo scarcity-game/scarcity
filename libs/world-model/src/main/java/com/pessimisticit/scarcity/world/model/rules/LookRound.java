@@ -29,13 +29,15 @@ public final class LookRound {
         this.range = range;
         Position at = viewer.position();
         this.inRange = cells.stream().filter(cell -> cell.distanceTo(at) <= range).toList();
-        double distance = viewer.vision() == null ? range : Math.min(range, viewer.changed(Capacity.VISION, viewer.vision(), time));
+        double distance = viewer.vision() == null ? range
+                : Math.min(range, viewer.changed(Capacity.VISION, viewer.vision(), time));
         this.sight = new Sight(viewer, distance, opaque(inRange, entities));
     }
 
     /** What can't be seen through: the wall cells in range, and the walls with no cell. */
     private static List<Shape.Polygon> opaque(List<Cell> cells, Collection<Entity> entities) {
-        Stream<List<Position>> ofCells = cells.stream().filter(cell -> cell.kind() == Cell.Kind.WALL).map(Cell::polygon);
+        Stream<List<Position>> ofCells = cells.stream().filter(cell -> cell.kind() == Cell.Kind.WALL)
+                .map(Cell::polygon);
         Stream<List<Position>> bare = entities.stream()
                 .filter(entity -> entity.cell() == null && entity.polygon() != null && !entity.overlap())
                 .map(Entity::polygon);
@@ -63,7 +65,10 @@ public final class LookRound {
                 : other.position().distanceTo(sight.viewer().position()) <= range;
     }
 
-    /** Whether it perceives {@code cell}, one in range: it sees it, or it is a wall between it and one of {@code perceived}. */
+    /**
+     * Whether it perceives {@code cell}, one in range: it sees it, or it is a wall between it and one of
+     * {@code perceived}.
+     */
     public boolean perceives(Cell cell, Collection<Entity> perceived) {
         return sight.perceives(cell) || cell.kind() == Cell.Kind.WALL
                 && perceived.stream().anyMatch(other -> sight.between(cell, other));

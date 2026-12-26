@@ -23,7 +23,8 @@ public enum Quality {
      * @param damage     multiplies a weapon's {@code damage}
      * @param accuracy   multiplies a weapon's {@code accuracy}, and a shield's {@code evasion} (how well it handles)
      * @param protection multiplies each type of an armour's or a shield's {@code protection}
-     * @param mass       multiplies the item's {@code mass} (poor work is clumsy and thick, good work is balanced and thin)
+     * @param mass       multiplies the item's {@code mass} (poor work is clumsy and thick, good work is balanced and
+     *                   thin)
      */
     Quality(String label, double damage, double accuracy, double protection, double mass) {
         this.label = label;
@@ -33,7 +34,10 @@ public enum Quality {
         this.mass = mass;
     }
 
-    /** The word before the item's name, and its {@code quality} on the wire: {@code crude}, {@code fine}, {@code masterwork}. */
+    /**
+     * The word before the item's name, and its {@code quality} on the wire: {@code crude}, {@code fine},
+     * {@code masterwork}.
+     */
     public String label() {
         return label;
     }

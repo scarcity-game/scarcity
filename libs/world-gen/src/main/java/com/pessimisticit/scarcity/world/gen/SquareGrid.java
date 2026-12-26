@@ -108,7 +108,9 @@ public final class SquareGrid implements CellGraph {
         return graph.bounds();
     }
 
-    /** The rectangle between grid lines. Every vertex on a grid line is computed the same way, so walls meet exactly. */
+    /**
+     * The rectangle between grid lines. Every vertex on a grid line is computed the same way, so walls meet exactly.
+     */
     private List<Position> rectangle(int c0, int r0, int c1, int r1) {
         return List.of(new Position(x(c0), y(r0)), new Position(x(c1), y(r0)),
                 new Position(x(c1), y(r1)), new Position(x(c0), y(r1)));

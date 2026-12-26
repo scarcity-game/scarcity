@@ -10,8 +10,8 @@ import com.pessimisticit.scarcity.world.model.Uses;
 import java.util.Map;
 
 /**
- * Every kind of effect that works on a creature for a while (docs/creatures.md, "Timed effects"), whatever gives it. One
- * that comes in levels is an {@link EffectKind}, and its level is how much of it there is; one that doesn't is the
+ * Every kind of effect that works on a creature for a while (docs/creatures.md, "Timed effects"), whatever gives it.
+ * One that comes in levels is an {@link EffectKind}, and its level is how much of it there is; one that doesn't is the
  * template itself. A new kind is one constant here.
  */
 public final class Effects {
@@ -22,11 +22,13 @@ public final class Effects {
 
     /** One blow a level that would hit misses. */
     public static final EffectKind DODGING = level ->
-            EffectTemplate.usedUp("dodging", level, Map.of(), new Supply(Uses.Use.DODGE, Amount.flat(level)), Span.of(90.0));
+            EffectTemplate.usedUp("dodging", level, Map.of(), new Supply(Uses.Use.DODGE, Amount.flat(level)),
+                    Span.of(90.0));
 
     /** One strike a level hits every enemy in reach if it hits any. */
     public static final EffectKind CLEAVING = level ->
-            EffectTemplate.usedUp("cleaving", level, Map.of(), new Supply(Uses.Use.CLEAVE, Amount.flat(level)), Span.of(60.0));
+            EffectTemplate.usedUp("cleaving", level, Map.of(), new Supply(Uses.Use.CLEAVE, Amount.flat(level)),
+                    Span.of(60.0));
 
     /** Twice as well aimed until one attack a level has landed. */
     public static final EffectKind ACCURACY = level -> EffectTemplate.usedUp("accuracy", level,
@@ -34,11 +36,12 @@ public final class Effects {
 
     /** Takes damage of 12% of max hp a level. */
     public static final EffectKind STONE_SHELL = level ->
-            EffectTemplate.usedUp("stone-shell", level, Map.of(), new Supply(Uses.Use.ABSORB, Amount.share(0.12 * level)), Span.of(60.0));
+            EffectTemplate.usedUp("stone-shell", level, Map.of(),
+                    new Supply(Uses.Use.ABSORB, Amount.share(0.12 * level)), Span.of(60.0));
 
     /** What is left of a potion of healing once it has healed. */
-    public static final EffectTemplate AFTER_HEALING = new EffectTemplate("healing", null, Map.of(), Amount.flat(0.5), null,
-            Span.of(30.0));
+    public static final EffectTemplate AFTER_HEALING = new EffectTemplate("healing", null, Map.of(), Amount.flat(0.5),
+            null, Span.of(30.0));
 
     /** How much quicker haste makes everything: it takes 40% of the time. */
     private static final double HASTE_SPEED = 2.5;

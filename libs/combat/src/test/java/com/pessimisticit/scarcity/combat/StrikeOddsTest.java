@@ -33,7 +33,8 @@ class StrikeOddsTest {
         return ((Creature) Prototypes.standard().get("goblin").withPosition(new Position(5.0, 4.0))
                 .withRadius(MeleeAttack.REFERENCE_RADIUS).withAttributes(new Attributes(1.0, 4.0, 5.0, 1.0))
                 .withSkills(Map.of()))
-                .withNaturalWeapon(new WeaponStats("unarmed", 2.0, new DamageTypes(0.5, 0.0, 0.5), accuracy, 0.3, 1.5, 0.0));
+                .withNaturalWeapon(
+                        new WeaponStats("unarmed", 2.0, new DamageTypes(0.5, 0.0, 0.5), accuracy, 0.3, 1.5, 0.0));
     }
 
     private static FakeContext fight(Entity striker, Entity target, ScriptedRandom rng) {
@@ -71,7 +72,8 @@ class StrikeOddsTest {
         Damage.Result result = (Damage.Result) ctx.result;
         assertThat(odds.damage().mean()).isCloseTo(result.taken(), within(1e-9));
         assertThat(odds.damage().sd() / odds.damage().mean()).isCloseTo(MeleeAttack.DAMAGE_SD, within(1e-9));
-        assertThat(odds.duration()).isEqualTo(new Strike(attack, null).duration(new Strike.Params(TARGET), new Actor(STRIKER, striker, ctx)));
+        assertThat(odds.duration()).isEqualTo(new Strike(attack, null)
+                .duration(new Strike.Params(TARGET), new Actor(STRIKER, striker, ctx)));
     }
 
     @Test

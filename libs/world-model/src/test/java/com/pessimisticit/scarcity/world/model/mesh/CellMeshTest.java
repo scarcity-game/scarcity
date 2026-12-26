@@ -183,7 +183,8 @@ class CellMeshTest {
             assertSameDerived(mesh, mesh.recomputed());
         }
         assertThat(splits).as("splits that went through").isGreaterThan(15);
-        assertThat(mesh.cells().stream().filter(cell -> cell.polygon().size() > 4)).as("cells that gained a vertex").isNotEmpty();
+        assertThat(mesh.cells().stream().filter(cell -> cell.polygon().size() > 4))
+                .as("cells that gained a vertex").isNotEmpty();
     }
 
     private static boolean trySplit(CellMesh mesh, Cell cell, Random rng, CellIds ids) {
@@ -253,7 +254,8 @@ class CellMeshTest {
     }
 
     private static boolean onOutside(Position position) {
-        return position.x() == 0.0 || position.y() == 0.0 || position.x() == 9.0 || position.y() == 8.0 || position.x() == 7.0 || position.y() == 6.0;
+        return position.x() == 0.0 || position.y() == 0.0 || position.x() == 9.0 || position.y() == 8.0
+                || position.x() == 7.0 || position.y() == 6.0;
     }
 
     private static boolean hasEdge(Cell cell, Position from, Position to, String across) {
@@ -275,7 +277,8 @@ class CellMeshTest {
             if (expected.clearance() == null) {
                 assertThat(cell.clearance()).as("clearance of " + cell.id()).isNull();
             } else {
-                assertThat(cell.clearance()).as("clearance of " + cell.id()).isCloseTo(expected.clearance(), within(1e-9));
+                assertThat(cell.clearance()).as("clearance of " + cell.id())
+                        .isCloseTo(expected.clearance(), within(1e-9));
             }
             for (int i = 0; i < cell.neighbours().size(); i++) {
                 Cell.Neighbour got = cell.neighbours().get(i);

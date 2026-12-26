@@ -83,7 +83,8 @@ public final class Fog {
         for (LogChange change : entry.changes()) {
             again |= truth.apply(change) || look != null && change.id().equals(look.sight().viewer().id());
         }
-        if (again || look == null || range(truth.entity(look.sight().viewer().id()).orElseThrow(), entry.time()) != range) {
+        if (again || look == null
+                || range(truth.entity(look.sight().viewer().id()).orElseThrow(), entry.time()) != range) {
             lookRound(entry.time());
         } else {
             entry.changes().forEach(this::glance);
@@ -98,7 +99,10 @@ public final class Fog {
         return viewer.changed(Capacity.VISION, viewer.vision() == null ? SIGHT : viewer.vision(), time);
     }
 
-    /** Looks at everything again: the character moved or sees farther or less far, or something it can't see through moved. */
+    /**
+     * Looks at everything again: the character moved or sees farther or less far, or something it can't see through
+     * moved.
+     */
     private void lookRound(double time) {
         look = truth.viewer().map(viewer -> {
             range = range(viewer, time);
@@ -134,9 +138,13 @@ public final class Fog {
         return entity.id().equals(look.sight().viewer().id()) || !(entity instanceof Placeholder) && inView(entity);
     }
 
-    /** A generated level's walls name no cell: they are seen by their faces, as their cells are, not whenever in range. */
+    /**
+     * A generated level's walls name no cell: they are seen by their faces, as their cells are, not whenever in range.
+     */
     private boolean inView(Entity entity) {
-        return entity.cell() == null && entity.polygon() != null ? look.sight().seesFaces(entity) : look.perceives(entity);
+        return entity.cell() == null && entity.polygon() != null
+                ? look.sight().seesFaces(entity)
+                : look.perceives(entity);
     }
 
     private void show(Entity entity) {
@@ -146,7 +154,9 @@ public final class Fog {
 
     /** Looks at the one thing that changed, or at what holds it. */
     private void glance(LogChange change) {
-        String id = change.type().equals(ResourceKind.ITEM.prefix()) ? truth.holderOf(change.id()).orElse(null) : change.id();
+        String id = change.type().equals(ResourceKind.ITEM.prefix())
+                ? truth.holderOf(change.id()).orElse(null)
+                : change.id();
         if (id == null) {
             return;
         }

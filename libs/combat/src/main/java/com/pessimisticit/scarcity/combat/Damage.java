@@ -88,7 +88,8 @@ public final class Damage implements Effect<Damage.Params> {
      * The result when the target's hp changed: {@code taken} is the hp lost in all, the sum of the {@code types}'
      * parts (by {@link DamageType#key()}), and it is lost unless that leaves less than 0.
      *
-     * @param absorbed how much of {@code taken} a shell took instead of its hp ({@link Uses.Use#ABSORB}); absent for none
+     * @param absorbed how much of {@code taken} a shell took instead of its hp ({@link Uses.Use#ABSORB}); absent for
+     *                 none
      */
     public record Result(double hpBefore, double hpAfter, double taken, Map<String, Part> types, Double absorbed) {
     }
@@ -164,7 +165,10 @@ public final class Damage implements Effect<Damage.Params> {
         }
     }
 
-    /** {@code target} left with {@code after} hp at {@code time}: a creature that lost any has its regeneration held back. */
+    /**
+     * {@code target} left with {@code after} hp at {@code time}: a creature that lost any has its regeneration held
+     * back.
+     */
     private Entity left(Entity target, double after, double time) {
         return after < target.hp() && target instanceof Creature creature ? creature.struck(after, time)
                 : target.withHp(after);

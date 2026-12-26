@@ -308,7 +308,9 @@ final class EffectRun implements EffectContext {
         return cancelled;
     }
 
-    /** The existing resources this effect changed, in order: the ones to interrupt (the engine leaves out its source). */
+    /**
+     * The existing resources this effect changed, in order: the ones to interrupt (the engine leaves out its source).
+     */
     List<String> actedUpon() {
         return actedUpon.stream().filter(id -> !created.contains(id)).toList();
     }

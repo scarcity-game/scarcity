@@ -87,8 +87,8 @@ public record CreatureSheet(double time, @JsonInclude(JsonInclude.Include.NON_NU
         return new CreatureSheet(areaView.time(), heals ? Health.of(factors) : null,
                 entity.attributes() == null ? null : Level.of(entity.attributes()), new StatEffects(factors).stats(),
                 catalogue.actionsOf(self).stream()
-                        .map(action -> new ActionSheet(action.name(), description(action, self))).toList(), Defence.of(factors),
-                Senses.of(factors));
+                        .map(action -> new ActionSheet(action.name(), description(action, self))).toList(),
+                Defence.of(factors), Senses.of(factors));
     }
 
     /** What {@code action} says of itself, its duration as quick as {@code self} is now. */

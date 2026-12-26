@@ -32,7 +32,8 @@ class DiveMakeTest {
         assertThat(dive.area().activeEntity().entity()).isEqualTo(dive.traveller().creature().id());
         assertThat(dive.traveller().creature().controller()).isEqualTo(new Controller.Service("diver"));
         assertThat(dive.area().pending()).extracting(turn -> turn.entity()).isSorted()
-                .containsExactlyInAnyOrderElementsOf(dive.mobs().stream().map(mob -> mob.creature().id()).toList()).isNotEmpty();
+                .containsExactlyInAnyOrderElementsOf(dive.mobs().stream().map(mob -> mob.creature().id()).toList())
+                .isNotEmpty();
         assertThat(dive.traveller().creature().position()).isEqualTo(dive.level().up());
     }
 
@@ -40,8 +41,12 @@ class DiveMakeTest {
     void everyIdIsNewAndNoneIsTheSeededDiveGames() {
         DungeonStart dive1 = make(1);
         DungeonStart dive2 = make(2);
-        assertThat(dive1.game().id()).startsWith("game:").isNotEqualTo(dive2.game().id()).isNotEqualTo(WorldIds.DIVE_GAME);
-        assertThat(dive1.area().id()).startsWith("area:").isNotEqualTo(dive2.area().id()).isNotEqualTo(WorldIds.DIVE_AREA);
+        assertThat(dive1.game().id()).startsWith("game:")
+                .isNotEqualTo(dive2.game().id())
+                .isNotEqualTo(WorldIds.DIVE_GAME);
+        assertThat(dive1.area().id()).startsWith("area:")
+                .isNotEqualTo(dive2.area().id())
+                .isNotEqualTo(WorldIds.DIVE_AREA);
         List<String> ids = Stream.of(Stream.of(dive1.stairsUp(), dive1.stairsDown(), dive1.traveller().creature()),
                 dive1.mobs().stream().map(Inhabitant::creature), dive1.walls().stream(),
                 dive1.finds().stream().map(FilledStash::stash))

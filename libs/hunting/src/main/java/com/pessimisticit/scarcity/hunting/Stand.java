@@ -21,8 +21,11 @@ record Stand(Entity self, Entity target) {
     Position clearOf(AreaView areaView) {
         double wallRadius = areaView.area().wallRadius(self);
         return DoubleStream.of(TURNS).mapToObj(this::point)
-                .filter(point -> new RayCast(areaView).wallBetween(target, self.withPosition(point), wallRadius).isEmpty())
-                .findFirst().orElseGet(() -> point(0.0));
+                .filter(point -> new RayCast(areaView)
+                        .wallBetween(target, self.withPosition(point), wallRadius)
+                        .isEmpty())
+                .findFirst()
+                .orElseGet(() -> point(0.0));
     }
 
     /** The point {@code turn} radians round the target from the line to {@code self}. */

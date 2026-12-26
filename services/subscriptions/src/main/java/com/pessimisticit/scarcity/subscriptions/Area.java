@@ -191,7 +191,9 @@ final class Area {
         }
     }
 
-    /** Keeps {@code next} (null or not an object: nobody is active) if its area version is no older than what is kept. */
+    /**
+     * Keeps {@code next} (null or not an object: nobody is active) if its area version is no older than what is kept.
+     */
     private void setActiveEntity(JsonNode next, long version) {
         if (version < upVersion) {
             return;

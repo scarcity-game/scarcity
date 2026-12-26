@@ -109,7 +109,8 @@ class ChangeNotificationTest extends AbstractDbTest {
         ObjectNode patch = Json.MAPPER.createObjectNode().put("blob", "z".repeat(9000));
         List<String> children = List.of("entity:a","entity:b");
         tx.executeWithoutResult(entry ->
-                publisher.publish(batch(area, List.of(change("entity:big", ResourceKind.ENTITY, 42, patch, children)), null)));
+                publisher.publish(batch(
+                        area, List.of(change("entity:big", ResourceKind.ENTITY, 42, patch, children)), null)));
         ChangeBatch batch = awaitForArea(area);
         assertThat(batch.changes()).hasSize(1);
         assertThat(batch.changes().get(0).version()).isEqualTo(42);
@@ -181,7 +182,8 @@ class ChangeNotificationTest extends AbstractDbTest {
     @Test
     void aBatchThatFitsHasNoPartNumbers() throws Exception {
         String area = listenedArea();
-        tx.executeWithoutResult(entry -> publisher.publish(batch(area, List.of(change("entity:1", 2, null)), 5L, null)));
+        tx.executeWithoutResult(entry ->
+                publisher.publish(batch(area, List.of(change("entity:1", 2, null)), 5L, null)));
         ChangeBatch batch = awaitForArea(area);
         assertThat(batch.part()).isNull();
         assertThat(batch.parts()).isNull();
@@ -204,7 +206,8 @@ class ChangeNotificationTest extends AbstractDbTest {
         ObjectNode patch = Json.MAPPER.createObjectNode().put("blob", "z".repeat(9000));
         List<String> children = List.of("entity:a","entity:b");
         tx.executeWithoutResult(entry ->
-                publisher.publish(batch(area, List.of(change("entity:big", ResourceKind.ENTITY, 42, patch, children)), 7L, null)));
+                publisher.publish(batch(
+                        area, List.of(change("entity:big", ResourceKind.ENTITY, 42, patch, children)), 7L, null)));
         ChangeBatch batch = awaitForArea(area);
         assertThat(batch.changes()).hasSize(1);
         assertThat(batch.logSeq()).isEqualTo(7L);

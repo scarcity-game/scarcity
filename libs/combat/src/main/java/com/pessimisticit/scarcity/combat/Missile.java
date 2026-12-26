@@ -7,8 +7,8 @@ import com.pessimisticit.scarcity.world.model.WeaponStats;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
 
 /**
- * A throwable {@code item} in the hands of {@code thrower}, as strong as it is now ({@link Entity#affected}): how far it goes
- * and what it strikes with.
+ * A throwable {@code item} in the hands of {@code thrower}, as strong as it is now ({@link Entity#affected}): how far
+ * it goes and what it strikes with.
  */
 record Missile(Entity thrower, Item item) {
 

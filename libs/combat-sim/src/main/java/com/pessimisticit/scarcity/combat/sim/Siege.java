@@ -32,9 +32,9 @@ import java.util.random.RandomGenerator;
 
 /**
  * A character that meets one group of mobs after another, each through the real engine, and goes on with the hp, level
- * and potions the last one left it. As in a {@link Duel} nobody moves: a whole group stands round it from the start, and
- * each strikes on every turn. The character strikes the first that is left. It drinks a potion that heals once it is
- * down to {@link #DESPERATE} of its hp, and any other before it meets the first group.
+ * and potions the last one left it. As in a {@link Duel} nobody moves: a whole group stands round it from the start,
+ * and each strikes on every turn. The character strikes the first that is left. It drinks a potion that heals once it
+ * is down to {@link #DESPERATE} of its hp, and any other before it meets the first group.
  */
 final class Siege {
 
@@ -58,9 +58,11 @@ final class Siege {
         this.rng = rng;
         Combatant.Made made = character.make(HERO, HERO_ITEMS, CONTROLLER, rng);
         this.hero = (Creature) made.entity().withPosition(new Position(0.0, 0.0));
-        List<Item> items = new ArrayList<>(made.gear().items().stream().filter(item -> !(item instanceof Potion)).toList());
+        List<Item> items = new ArrayList<>(made.gear().items().stream()
+                .filter(item -> !(item instanceof Potion)).toList());
         for (String potion : potions) {
-            Item flask = ItemPrototypes.standard().get(potion).withId("item:00000000-0000-4000-8000-%012d".formatted(items.size()));
+            Item flask = ItemPrototypes.standard().get(potion)
+                    .withId("item:00000000-0000-4000-8000-%012d".formatted(items.size()));
             items.add(flask.withVersion(1));
         }
         this.carried = List.copyOf(items);
@@ -76,7 +78,8 @@ final class Siege {
         after(advance(List.of(hero), new TreeMap<>(Map.of(HERO, carried)), HERO, DrinkAction.specFor(item)));
     }
 
-    private AdvanceResult advance(List<Entity> entities, TreeMap<String, List<Item>> held, String first, ActionSpec action) {
+    private AdvanceResult advance(List<Entity> entities, TreeMap<String, List<Item>> held, String first,
+            ActionSpec action) {
         Area area = new Area("siege", time, 0, new Turn(first, CONTROLLER, time), List.of()).withId(AREA);
         AreaSnapshot snapshot = new AreaSnapshot(area.withVersion(1), entities, held, Map.of());
         return new Engine(CATALOGUE, new Choosing()).advance(snapshot, Intent.of(first, action, CONTROLLER), rng, 1);
@@ -89,7 +92,10 @@ final class Siege {
         hero = (Creature) hero.asOf(time);
     }
 
-    /** Fights {@code group} until one side is dead; how many of the group it killed. It is {@link #alive} if that is all. */
+    /**
+     * Fights {@code group} until one side is dead; how many of the group it killed. It is {@link #alive} if that is
+     * all.
+     */
     int fight(List<Foe> group) {
         List<Entity> entities = new ArrayList<>(List.of(hero));
         TreeMap<String, List<Item>> held = new TreeMap<>();
@@ -99,13 +105,15 @@ final class Siege {
         for (int place = 0; place < group.size(); place++) {
             String id = "entity:00000000-0000-4000-8000-%012d".formatted(place == firstMob ? 0 : place + 2);
             Combatant.Made made = group.get(place).make(id, HERO_ITEMS + ITEMS_EACH * (place + 1), CONTROLLER, rng);
-            entities.add(((Creature) made.entity()).withBody(null).withPosition(besideHero(made.entity(), place, group.size())));
+            entities.add(((Creature) made.entity()).withBody(null)
+                    .withPosition(besideHero(made.entity(), place, group.size())));
             if (!made.gear().items().isEmpty()) {
                 held.put(id, made.gear().items());
             }
         }
         String first = entities.stream().map(Entity::id).sorted().findFirst().orElseThrow();
-        AdvanceResult result = advance(entities, held, first, Strike.specFor(HERO.equals(first) ? entities.get(1).id() : HERO));
+        AdvanceResult result = advance(entities, held, first,
+                Strike.specFor(HERO.equals(first) ? entities.get(1).id() : HERO));
         after(result);
         return (int) result.destroyed().stream().filter(id -> !HERO.equals(id)).count();
     }
@@ -129,7 +137,8 @@ final class Siege {
             if (HERO.equals(write.id())) {
                 hero = write.op() == Write.Op.DESTROYED ? null : (Creature) write.entity().withAction(null);
             }
-            left.replaceAll(item -> item.id().equals(write.id()) && write.resource() != null ? (Item) write.resource() : item);
+            left.replaceAll(item -> item.id().equals(write.id()) && write.resource() != null
+                    ? (Item) write.resource() : item);
             left.removeIf(item -> item.id().equals(write.id()) && write.op() == Write.Op.DESTROYED);
         }
         carried = List.copyOf(left);
@@ -148,7 +157,8 @@ final class Siege {
             if (!HERO.equals(turn.entity())) {
                 return areaView.exists(HERO) ? Optional.of(new Decision(Strike.specFor(HERO), null)) : Optional.empty();
             }
-            return areaView.entities().values().stream().filter(entity -> !HERO.equals(entity.id()) && entity.damageable())
+            return areaView.entities().values().stream()
+                    .filter(entity -> !HERO.equals(entity.id()) && entity.damageable())
                     .findFirst().map(foe -> new Decision(ownChoice(areaView, foe), null));
         }
 

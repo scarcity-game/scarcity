@@ -34,7 +34,8 @@ import tools.jackson.databind.annotation.JsonDeserialize;
         isGetterVisibility = JsonAutoDetect.Visibility.NONE,
         setterVisibility = JsonAutoDetect.Visibility.NONE,
         creatorVisibility = JsonAutoDetect.Visibility.NONE)
-@JsonPropertyOrder({"resourceKind", "entityKind", "prototype", "id", "version", "children", "childCounts", "remembered"})
+@JsonPropertyOrder({
+        "resourceKind", "entityKind", "prototype", "id", "version", "children", "childCounts", "remembered"})
 public abstract class Resource implements Cloneable {
 
     private String id;
@@ -170,7 +171,9 @@ public abstract class Resource implements Cloneable {
         return (T) copy;
     }
 
-    /** A shallow copy; fields are immutable values, so it is safe. Callers set fields on it, then {@link #validate()}. */
+    /**
+     * A shallow copy; fields are immutable values, so it is safe. Callers set fields on it, then {@link #validate()}.
+     */
     @SuppressWarnings("unchecked")
     protected final <T extends Resource> T copy() {
         try {

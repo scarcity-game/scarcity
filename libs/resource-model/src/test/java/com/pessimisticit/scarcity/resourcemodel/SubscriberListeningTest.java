@@ -19,7 +19,8 @@ class SubscriberListeningTest extends AbstractDbTest {
 
     @Test
     void isListeningFollowsStartAndStop() throws Exception {
-        ChangeSubscriber freshSubscriber = new PostgresChangeSubscriber(() -> DriverManager.getConnection(POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword()));
+        ChangeSubscriber freshSubscriber = new PostgresChangeSubscriber(() -> DriverManager.getConnection(
+                POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword()));
         assertThat(freshSubscriber.isListening()).isFalse();
         freshSubscriber.start();
         try {

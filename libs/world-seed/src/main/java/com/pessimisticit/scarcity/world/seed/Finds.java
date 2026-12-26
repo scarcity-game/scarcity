@@ -70,8 +70,8 @@ record Finds(SpawnTable spawnTable, int depth) {
     }
 
     /**
-     * The ids of the cells a character, no wider than {@link Levels#PASSER_RADIUS}, can go to from the stairs up, by the
-     * rule its way is planned with (docs/areas.md, "Cells").
+     * The ids of the cells a character, no wider than {@link Levels#PASSER_RADIUS}, can go to from the stairs up, by
+     * the rule its way is planned with (docs/areas.md, "Cells").
      */
     private static Set<String> reached(Layout layout) {
         Map<String, Cell> cells = new HashMap<>();

@@ -37,8 +37,8 @@ class YellTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"grey-ooze", "zombie", "ghoul", "skeleton", "giant-rat", "giant-bat", "giant-spider", "fire-ant",
-        "giant-beetle", "giant-centipede", "giant-wasp", "adder", "crocodile", "floating-eye", "toadstool"})
+    @ValueSource(strings = {"grey-ooze", "zombie", "ghoul", "skeleton", "giant-rat", "giant-bat", "giant-spider",
+        "fire-ant", "giant-beetle", "giant-centipede", "giant-wasp", "adder", "crocodile", "floating-eye", "toadstool"})
     void oneWithNoneCannot(String prototype) {
         Actor self = mob(prototype);
         assertThatThrownBy(() -> CATALOGUE.start(YELL, self)).isInstanceOf(InvalidAction.class)

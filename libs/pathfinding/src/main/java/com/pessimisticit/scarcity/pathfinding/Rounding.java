@@ -13,7 +13,10 @@ import java.util.List;
  */
 final class Rounding {
 
-    /** A corner to go round on {@code side} (+1: on the left; -1: on the right) at {@code radius}; radius 0 and side 0 for a point. */
+    /**
+     * A corner to go round on {@code side} (+1: on the left; -1: on the right) at {@code radius}; radius 0 and side 0
+     * for a point.
+     */
     record Circle(Position centre, int side, double radius) {
 
         static Circle point(Position position) {

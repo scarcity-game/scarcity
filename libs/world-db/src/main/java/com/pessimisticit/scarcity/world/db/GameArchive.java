@@ -54,7 +54,8 @@ public final class GameArchive {
 
     /** {@code gameId}'s areas, oldest first. */
     public List<String> areas(String gameId) {
-        return jdbc.queryForList("SELECT id FROM resources WHERE parent_id = ? AND type = 'area' ORDER BY created_at, id",
+        return jdbc.queryForList(
+                "SELECT id FROM resources WHERE parent_id = ? AND type = 'area' ORDER BY created_at, id",
                 String.class, gameId);
     }
 

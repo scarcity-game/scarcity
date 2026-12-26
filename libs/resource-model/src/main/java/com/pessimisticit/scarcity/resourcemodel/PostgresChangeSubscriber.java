@@ -239,7 +239,9 @@ public class PostgresChangeSubscriber implements ChangeSubscriber {
         }
     }
 
-    /** {@code channel} is LISTENed: completes its waiting futures (or, if no longer wanted, the next round drops it). */
+    /**
+     * {@code channel} is LISTENed: completes its waiting futures (or, if no longer wanted, the next round drops it).
+     */
     private void activated(Channel channel) {
         List<CompletableFuture<Void>> done;
         synchronized (lock) {

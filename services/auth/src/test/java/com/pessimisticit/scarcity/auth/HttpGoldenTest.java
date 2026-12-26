@@ -67,7 +67,8 @@ class HttpGoldenTest {
     }
 
     private HttpResponse<String> send(String line, HttpRequest.Builder builder) throws Exception {
-        HttpResponse<String> response = http.send(builder.timeout(Duration.ofSeconds(30)).build(), HttpResponse.BodyHandlers.ofString());
+        HttpResponse<String> response = http.send(
+                builder.timeout(Duration.ofSeconds(30)).build(), HttpResponse.BodyHandlers.ofString());
         lines.add(masked(line) + " -> " + response.statusCode() + " "
                 + response.headers().firstValue("Content-Type").orElse("-") + " " + masked(response.body()));
         return response;

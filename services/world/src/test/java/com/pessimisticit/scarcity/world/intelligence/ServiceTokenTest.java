@@ -61,7 +61,8 @@ class ServiceTokenTest extends WorldTest {
     @Test
     void aUserTokenWhoseSubIsAPrincipalIsNotThatService() throws Exception {
         // No kind, and kind=user: both are the user "orbital", which doesn't control the orbiter.
-        for (String token : new String[] {TestSupport.userToken("orbital"), TestSupport.serviceToken("orbital", "user")}) {
+        for (String token : new String[] {
+                TestSupport.userToken("orbital"), TestSupport.serviceToken("orbital", "user")}) {
             assertThat(postIntent(waitIntent(WorldIds.ORBITER, 1.0), token).statusCode()).isEqualTo(403);
         }
         assertThat(resource(WorldIds.ORBITER).version()).isEqualTo(2);

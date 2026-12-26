@@ -148,7 +148,10 @@ public abstract class LogEntry {
         return node;
     }
 
-    /** Two entries are equal when they are of one kind, sit at one place in the log and have the same body: a replay writes equal entries. */
+    /**
+     * Two entries are equal when they are of one kind, sit at one place in the log and have the same body: a replay
+     * writes equal entries.
+     */
     @Override
     public final boolean equals(Object object) {
         return object instanceof LogEntry other && getClass() == other.getClass() && head.equals(other.head)

@@ -88,15 +88,18 @@ class NoiseTest {
         Entity walker = new Npc("walker", "walker").withPosition(MIDDLE).withMass(70_000.0).withRadius(0.3);
         double loudness = stepLoudness(walker);
         double quiet = stepLoudness(((Creature) walker).withEffect(
-                new TimedEffect("stealth", null, Map.of(Capacity.STEP_NOISE, 1.0 / 9), null, Span.of(TestArea.ROOM.time() + 1)), TestArea.ROOM.time()));
+                new TimedEffect("stealth", null, Map.of(Capacity.STEP_NOISE, 1.0 / 9), null,
+                        Span.of(TestArea.ROOM.time() + 1)), TestArea.ROOM.time()));
         assertThat(quiet).isCloseTo(loudness / 9, within(1e-12));
 
         Creature far = (Creature) listener(new Position(6.0, 4.0));
         double faintest = 16.0 / new Hearing(far, 0.0).keenness();
         assertThat(heard(ctx(Map.of(LISTENER, far)), at(MIDDLE, 0.9 * faintest))).isEmpty();
-        TimedEffect keen = new TimedEffect("keen-ears", null, Map.of(Capacity.HEARING, 9.0), null, Span.of(TestArea.ROOM.time() + 1));
+        TimedEffect keen = new TimedEffect("keen-ears", null, Map.of(Capacity.HEARING, 9.0), null,
+                Span.of(TestArea.ROOM.time() + 1));
         assertThat(heard(ctx(Map.of(LISTENER, far.withEffect(keen, 0.0))), at(MIDDLE, 1.01 * faintest / 9))).hasSize(1);
-        TimedEffect over = new TimedEffect("keen-ears", null, Map.of(Capacity.HEARING, 9.0), null, Span.of(TestArea.ROOM.time()));
+        TimedEffect over = new TimedEffect("keen-ears", null, Map.of(Capacity.HEARING, 9.0), null,
+                Span.of(TestArea.ROOM.time()));
         assertThat(heard(ctx(Map.of(LISTENER, far.withEffect(over, 0.0))), at(MIDDLE, 0.9 * faintest))).isEmpty();
     }
 
@@ -133,7 +136,8 @@ class NoiseTest {
     @Test
     void aMobAServicePlaysIsToldWhatAPlayerWouldLearnAndNothingIsTriggered() {
         Entity mob = listener(new Position(6.0, 4.0)).withController(new Controller.Service("brawler"));
-        FakeContext ctx = ctx(Map.of(LISTENER, mob, MAKER, mob.withPosition(MIDDLE), TestArea.ORBITER, TestArea.orbiter()));
+        FakeContext ctx = ctx(Map.of(
+                LISTENER, mob, MAKER, mob.withPosition(MIDDLE), TestArea.ORBITER, TestArea.orbiter()));
         assertThat(heard(ctx, new Noise.Params(Noise.Kind.YELL, 100.0, MIDDLE, null, MAKER))).isEmpty();
         assertThat(ctx.heard).as("not the maker, nor an npc")
                 .isEqualTo(Map.of(LISTENER, new Heard(Noise.Kind.YELL, 6.25, Compass.WEST, ctx.time())));
@@ -154,7 +158,8 @@ class NoiseTest {
         Hear.Params heard = heard(walled, noise).getFirst();
         assertThat(heard).isEqualTo(new Hear.Params(LISTENER, Noise.Kind.FIGHT, 4.0, Compass.WEST, false));
         assertThat(WorldJson.MODEL.toObject(heard)).hasToString(
-                "{\"listener\":\"" + LISTENER + "\",\"kind\":\"fight\",\"loudness\":4.0,\"direction\":\"west\",\"seen\":false}");
+                "{\"listener\":\"" + LISTENER + "\",\"kind\":\"fight\",\"loudness\":4.0,\"direction\":\"west\","
+                        + "\"seen\":false}");
     }
 
     @Test

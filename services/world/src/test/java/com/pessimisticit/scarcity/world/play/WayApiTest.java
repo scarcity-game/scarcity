@@ -131,7 +131,8 @@ class WayApiTest extends WorldTest {
 
     /** The way as it would be if the whole area were known. */
     private List<Position> trueWay(double x, double y) {
-        return tx.execute(_ -> new Pathfinder(areaRepository.load(WorldIds.AREA).view(), HERO).path(new Position(x, y))).orElseThrow();
+        return tx.execute(_ -> new Pathfinder(areaRepository.load(WorldIds.AREA).view(), HERO)
+                .path(new Position(x, y))).orElseThrow();
     }
 
     private static List<Position> legs(JsonNode way) {
@@ -165,7 +166,8 @@ class WayApiTest extends WorldTest {
         String player = made.path("entity").asString();
         String token = TestSupport.userToken(SUB);
         Position start = entity(player).position();
-        List<Cell> floor = resource(made.path("area").asString()).children().stream().filter(id -> id.startsWith("cell:"))
+        List<Cell> floor = resource(made.path("area").asString()).children().stream()
+                .filter(id -> id.startsWith("cell:"))
                 .map(id -> (Cell) resource(id)).filter(cell -> cell.kind().open())
                 .sorted(Comparator.comparingDouble(cell -> cell.position().distanceTo(start))).toList();
         int hidden = 0;
@@ -174,7 +176,8 @@ class WayApiTest extends WorldTest {
         for (int i = 0; i < floor.size(); i += floor.size() / 20) {
             Cell cell = floor.get(i);
             Position middle = cell.position();
-            JsonNode way = json(way(to(player, Double.toString(middle.x()), Double.toString(middle.y())), token)).path("way");
+            JsonNode way = json(way(to(player, Double.toString(middle.x()), Double.toString(middle.y())), token))
+                    .path("way");
             if (!isShown(cell.id())) {
                 hidden++;
                 assertThat(way.isNull()).as("unseen floor at " + middle).isTrue();

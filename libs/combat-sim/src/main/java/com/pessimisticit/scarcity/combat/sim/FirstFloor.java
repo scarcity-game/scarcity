@@ -31,8 +31,8 @@ record FirstFloor(SpawnTable spawnTable, Roster roster, int mobs, int runs, long
 
     /** The potions that help in a fight. */
     private static final List<String> POTIONS = List.of(PotionOfHealing.PROTOTYPE, PotionOfRegeneration.PROTOTYPE,
-            PotionOfDodging.PROTOTYPE, PotionOfCleaving.PROTOTYPE, PotionOfHaste.PROTOTYPE, PotionOfStoneShell.PROTOTYPE,
-            PotionOfBerserkRage.PROTOTYPE, PotionOfAccuracy.PROTOTYPE);
+            PotionOfDodging.PROTOTYPE, PotionOfCleaving.PROTOTYPE, PotionOfHaste.PROTOTYPE,
+            PotionOfStoneShell.PROTOTYPE, PotionOfBerserkRage.PROTOTYPE, PotionOfAccuracy.PROTOTYPE);
 
     /** What became of the characters of one row. */
     private record Fate(double beatsFirst, double kills, double clears) {

@@ -22,7 +22,7 @@ import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
 
-/** What uses effects up, ends them and keeps them going (docs/creatures.md, "Timed effects"), through the real rules. */
+/** What uses effects up, ends them and keeps them going (docs/creatures.md, "Timed effects"), by the real rules. */
 class EffectUsesTest {
 
     private static final String HERO = "entity:00000000-0000-4000-8000-000000000011";
@@ -180,7 +180,8 @@ class EffectUsesTest {
         double[] draws = {HIT, MISS, MISS, MISS, MISS, MISS, MEAN, MEAN, MEAN, MEAN, MEAN, MEAN};
         Store store = strikes(hero(Effects.CLEAVING.at(3)), foes, draws);
         assertThat(store.entities()).as("dead").doesNotContainKey(foe(0));
-        assertThat(IntStream.range(1, 8).filter(place -> wounded(store, place)).boxed().toList()).containsExactly(1, 2, 4, 6, 7);
+        assertThat(IntStream.range(1, 8).filter(place -> wounded(store, place)).boxed().toList())
+                .containsExactly(1, 2, 4, 6, 7);
         assertThat(store.state(foe(3)).foes()).as("no blow was struck at it").isEmpty();
     }
 
@@ -202,7 +203,8 @@ class EffectUsesTest {
         assertThat(shelled.left(Uses.Use.ABSORB, START)).isCloseTo(1.2 * shelled.maxHp() - blow, within(1e-9));
         assertThat(result("damage").path("absorbed").asDouble()).isCloseTo(blow, within(1e-9));
 
-        Creature thin = hero(Effects.STONE_SHELL.at(10)).spent(Uses.Use.ABSORB, 1.2 * hero().maxHp() - 0.25 * blow, START);
+        Creature thin = hero(Effects.STONE_SHELL.at(10))
+                .spent(Uses.Use.ABSORB, 1.2 * hero().maxHp() - 0.25 * blow, START);
         Creature broken = struck(thin, START, HIT, MEAN);
         assertThat(broken.maxHp() - broken.hp()).isCloseTo(0.75 * blow, within(1e-9));
         assertThat(result("damage").path("absorbed").asDouble()).isCloseTo(0.25 * blow, within(1e-9));
@@ -251,7 +253,8 @@ class EffectUsesTest {
 
     @Test
     void theSameAgainAddsItsUsesAndBeginsItsTimeAnew() {
-        Creature dodging = with(hero(Effects.DODGING.at(10)).spent(Uses.Use.DODGE, 4.0, START), Effects.DODGING.at(10), START + 50);
+        Creature dodging = with(hero(Effects.DODGING.at(10)).spent(Uses.Use.DODGE, 4.0, START),
+                Effects.DODGING.at(10), START + 50);
         assertThat(dodging.timedEffects(START + 50)).hasSize(1);
         assertThat(dodging.left(Uses.Use.DODGE, START + 139)).isEqualTo(16.0);
         assertThat(dodging.left(Uses.Use.DODGE, START + 140)).isZero();

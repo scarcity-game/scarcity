@@ -127,7 +127,8 @@ class TurnEndpointTest {
     void aTokenOfAnotherPrincipalOrAUserIsForbidden() throws Exception {
         String other = JWKS.token("orbital", "service", Instant.now().plusSeconds(900));
         String user = JWKS.token("world", null, Instant.now().plusSeconds(900));
-        String userNamedLikeIt = JWKS.token("00000000-0000-4000-8000-000000000001", null, Instant.now().plusSeconds(900));
+        String userNamedLikeIt = JWKS.token("00000000-0000-4000-8000-000000000001", null,
+                Instant.now().plusSeconds(900));
 
         assertThat(post(other, body(List.of(), List.of())).statusCode()).isEqualTo(403);
         assertThat(post(user, body(List.of(), List.of())).statusCode()).isEqualTo(403);
@@ -198,9 +199,16 @@ class TurnEndpointTest {
     private static Cell wallCell() {
         Random rng = new Random(1);
         CellMesh mesh = CellMesh.generate(List.of(
-                new CellMesh.Piece(List.of(new Position(0, 0), new Position(1, 0), new Position(1, 1), new Position(0, 1)), true),
-                new CellMesh.Piece(List.of(new Position(1, 0), new Position(2, 0), new Position(2, 1), new Position(1, 1)), false)),
+                new CellMesh.Piece(
+                        List.of(new Position(0, 0), new Position(1, 0), new Position(1, 1), new Position(0, 1)), true),
+                new CellMesh.Piece(
+                        List.of(new Position(1, 0), new Position(2, 0), new Position(2, 1), new Position(1, 1)),
+                        false)),
                 () -> ResourceKind.CELL.newId(rng));
-        return mesh.cells().stream().filter(cell -> cell.kind() == Cell.Kind.WALL).findFirst().orElseThrow().withVersion(1);
+        return mesh.cells().stream()
+                .filter(cell -> cell.kind() == Cell.Kind.WALL)
+                .findFirst()
+                .orElseThrow()
+                .withVersion(1);
     }
 }

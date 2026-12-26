@@ -17,7 +17,8 @@ public final class Heal extends CreatureEffect<Heal.Params> {
         super("heal", Params.class, MessageType.ITEM);
     }
 
-    public record Params(@JsonProperty(required = true) String entity, @JsonProperty(required = true) Amount amount) implements OnCreature {
+    public record Params(@JsonProperty(required = true) String entity,
+            @JsonProperty(required = true) Amount amount) implements OnCreature {
         public Params {
             Check.of("entity").text(entity);
             Check.of("amount").required(amount);

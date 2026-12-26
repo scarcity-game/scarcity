@@ -83,7 +83,10 @@ public final class Cell extends Resource {
         return kind;
     }
 
-    /** The outline in area coordinates, counter-clockwise and convex; a vertex may lie on the line between its neighbours. */
+    /**
+     * The outline in area coordinates, counter-clockwise and convex; a vertex may lie on the line between its
+     * neighbours.
+     */
     public List<Position> polygon() {
         return polygon.vertices();
     }
@@ -103,7 +106,9 @@ public final class Cell extends Resource {
         return neighbours;
     }
 
-    /** Floor cells only: metres from the centroid to the nearest non-floor cell, or the tiling's end; null otherwise. */
+    /**
+     * Floor cells only: metres from the centroid to the nearest non-floor cell, or the tiling's end; null otherwise.
+     */
     public Double clearance() {
         return clearance;
     }

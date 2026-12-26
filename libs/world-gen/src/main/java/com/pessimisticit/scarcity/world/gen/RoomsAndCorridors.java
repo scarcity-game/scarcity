@@ -31,7 +31,8 @@ public final class RoomsAndCorridors implements Generator {
 
         public Settings {
             if (minRooms < 2 || maxRooms < minRooms) {
-                throw new IllegalArgumentException("rooms: need 2 <= minRooms <= maxRooms, got " + minRooms + ", " + maxRooms);
+                throw new IllegalArgumentException(
+                        "rooms: need 2 <= minRooms <= maxRooms, got " + minRooms + ", " + maxRooms);
             }
             if (!(minSide > 0.0) || !(maxSide > minSide) || attempts < 1) {
                 throw new IllegalArgumentException("sides: need 0 < minSide < maxSide and attempts >= 1");
@@ -157,7 +158,9 @@ public final class RoomsAndCorridors implements Generator {
             double length = vertexA.distanceTo(vertexB);
             double far = 0.0;
             for (Position p : polygon) {
-                far = Math.max(far, Math.abs((vertexB.x() - vertexA.x()) * (p.y() - vertexA.y()) - (vertexB.y() - vertexA.y()) * (p.x() - vertexA.x())) / length);
+                double cross = (vertexB.x() - vertexA.x()) * (p.y() - vertexA.y())
+                        - (vertexB.y() - vertexA.y()) * (p.x() - vertexA.x());
+                far = Math.max(far, Math.abs(cross) / length);
             }
             width = Math.min(width, far);
         }
@@ -241,7 +244,9 @@ public final class RoomsAndCorridors implements Generator {
         double ex = end.x() - start.x();
         double ey = end.y() - start.y();
         double len2 = ex * ex + ey * ey;
-        double fraction = len2 == 0.0 ? 0.0 : Math.clamp(((position.x() - start.x()) * ex + (position.y() - start.y()) * ey) / len2, 0.0, 1.0);
-        return Math.hypot(position.x() - (start.x() + fraction * ex), position.y() - (start.y() + fraction * ey)) < half;
+        double fraction = len2 == 0.0 ? 0.0
+                : Math.clamp(((position.x() - start.x()) * ex + (position.y() - start.y()) * ey) / len2, 0.0, 1.0);
+        return Math.hypot(position.x() - (start.x() + fraction * ex),
+                position.y() - (start.y() + fraction * ey)) < half;
     }
 }

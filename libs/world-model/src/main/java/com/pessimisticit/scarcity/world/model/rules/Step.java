@@ -140,7 +140,8 @@ public final class Step implements Action<Step.Params> {
         }
         double distance = self.entity().position().distanceTo(params.to());
         if (distance > self.entity().stepLimit() + Contacts.TOUCH) {
-            throw new InvalidAction("to: " + distance + " m away, beyond the entity's reach of " + self.entity().stepLimit()
+            throw new InvalidAction("to: " + distance + " m away, beyond the entity's reach of "
+                    + self.entity().stepLimit()
                     + " m (speed " + self.entity().speed() + " m/s x " + MAX_DURATION + " s)");
         }
         Contacts.Contact contact = new Contacts(self.areaView()).first(self.id(), heading(self, params));
@@ -186,22 +187,28 @@ public final class Step implements Action<Step.Params> {
         Description description = Description.setsOff(name()).needing("clear-way")
                 .with("longest-duration", Description.Unit.SECONDS, MAX_DURATION);
         if (walker.speed() != null) {
-            description = description.with("speed", Description.Unit.METRES_PER_SECOND, Breakdown.of("body", walker.speed())
-                            .affected(Breakdown.Operation.MULTIPLY, walker, Capacity.SPEED, time)
-                            .totalling(speed(walker, time)))
+            description = description.with("speed", Description.Unit.METRES_PER_SECOND,
+                            Breakdown.of("body", walker.speed())
+                                    .affected(Breakdown.Operation.MULTIPLY, walker, Capacity.SPEED, time)
+                                    .totalling(speed(walker, time)))
                     .with("reach", Description.Unit.METRES, Breakdown.of("speed", walker.speed())
-                            .with(Breakdown.Operation.MULTIPLY, "longest-duration", MAX_DURATION).totalling(walker.stepLimit()));
+                            .with(Breakdown.Operation.MULTIPLY, "longest-duration", MAX_DURATION)
+                            .totalling(walker.stepLimit()));
         }
-        return walker.occupies() ? description.with("loudness", Description.Unit.NONE, loudnessOf(walker, time)) : description;
+        return walker.occupies()
+                ? description.with("loudness", Description.Unit.NONE, loudnessOf(walker, time))
+                : description;
     }
 
     private static Breakdown loudnessOf(Entity walker, double time) {
         Breakdown heavy = Breakdown.of("mass", walker.mass()).with(Breakdown.Operation.DIVIDE, "usual-mass", USUAL_MASS)
                 .with(Breakdown.Operation.POWER, "exponent", 0.5);
-        Breakdown loudness = Breakdown.of("usual-step", LOUDNESS).with(Breakdown.Operation.MULTIPLY, "body-weight", heavy);
+        Breakdown loudness = Breakdown.of("usual-step", LOUDNESS)
+                .with(Breakdown.Operation.MULTIPLY, "body-weight", heavy);
         return (walker.attributes() == null ? loudness : loudness.with(Breakdown.Operation.DIVIDE, "dexterity",
                 quieting(walker.attributes().dexterity())))
-                .affected(Breakdown.Operation.MULTIPLY, walker, Capacity.STEP_NOISE, time).totalling(loudness(walker, time));
+                .affected(Breakdown.Operation.MULTIPLY, walker, Capacity.STEP_NOISE, time)
+                .totalling(loudness(walker, time));
     }
 
     @Override
@@ -218,8 +225,8 @@ public final class Step implements Action<Step.Params> {
         }
         double now = self.areaView().time();
         double speed = speed(entity, now);
-        return new Motion(speed * (params.to().x() - from.x()) / remaining, speed * (params.to().y() - from.y()) / remaining,
-                entity.changesAt(Capacity.SPEED, now));
+        return new Motion(speed * (params.to().x() - from.x()) / remaining,
+                speed * (params.to().y() - from.y()) / remaining, entity.changesAt(Capacity.SPEED, now));
     }
 
     @Override

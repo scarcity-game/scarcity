@@ -157,7 +157,10 @@ final class Chambers {
         return seeds;
     }
 
-    /** Each non-border cell's chamber ({@code -1} on the border) and its distance along the cells from that chamber's seed. */
+    /**
+     * Each non-border cell's chamber ({@code -1} on the border) and its distance along the cells from that chamber's
+     * seed.
+     */
     private void assign(int[] owner, double[] fromSeed) {
         Arrays.fill(owner, -1);
         Arrays.fill(fromSeed, Double.POSITIVE_INFINITY);
@@ -256,15 +259,20 @@ final class Chambers {
         List<List<Integer>> touching = new ArrayList<>();
         for (int c = 0; c < graph.size(); c++) {
             int cell = c;
-            touching.add(graph.polygon(c).stream().flatMap(vertex -> at.get(vertex).stream()).filter(other -> other != cell).distinct()
-                    .sorted().toList());
+            touching.add(graph.polygon(c).stream()
+                    .flatMap(vertex -> at.get(vertex).stream())
+                    .filter(other -> other != cell)
+                    .distinct()
+                    .sorted()
+                    .toList());
         }
         return touching;
     }
 
     /** Whether the cell touches no core but those of chambers {@code first} and {@code second}. */
     private boolean onlyTouches(int cell, int first, int second, int[] core) {
-        return touching.get(cell).stream().allMatch(other -> core[other] < 0 || core[other] == first || core[other] == second);
+        return touching.get(cell).stream()
+                .allMatch(other -> core[other] < 0 || core[other] == first || core[other] == second);
     }
 
     /** Whether opening the doors joins the pair's cores. */

@@ -28,7 +28,7 @@ final class Forecast {
         DUE,
         /** The forecast first touch of the moving entity with another. */
         CONTACT,
-        /** The moving entity's pace changes on the way ({@link Motion#until}), so the forecast holds only up to here. */
+        /** The moving entity's pace changes on the way ({@link Motion#until}), so the forecast holds only to here. */
         PACE
     }
 

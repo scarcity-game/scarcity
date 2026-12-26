@@ -58,7 +58,8 @@ class PhysicalTest {
     @Test
     void aPlaceholderIsNotPhysical() {
         Entity traveller = Prototypes.standard().get("mouse").withActions(List.of("step")).withId(ID);
-        Entity placeholder = stored(new Placeholder("mouse", traveller, List.of()), "entity:00000000-0000-4000-8000-000000000004");
+        Entity placeholder = stored(new Placeholder("mouse", traveller, List.of()),
+                "entity:00000000-0000-4000-8000-000000000004");
 
         assertThat(placeholder.physical()).isFalse();
         assertThat(placeholder.requireStored()).isNotNull();

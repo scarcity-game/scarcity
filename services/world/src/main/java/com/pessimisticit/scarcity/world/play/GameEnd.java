@@ -60,7 +60,8 @@ class GameEnd {
     private void close(String gameId, Death death) {
         gameActivity.lock(gameId);
         Game game = resourceStore.get(gameId).filter(Game.class::isInstance).map(Game.class::cast).orElseThrow();
-        GameResult howItWent = GameResult.of((Player) death.dead(), death.killer(), gameProgress.deepest(gameId), death.time());
+        GameResult howItWent = GameResult.of((Player) death.dead(), death.killer(), gameProgress.deepest(gameId),
+                death.time());
         resourceStore.update(game.died(howItWent, clock.instant()));
         int cleared = areaRepository.end(gameId);
         LOG.info("{}: its last character died at depth {}; {} turns cleared", gameId, howItWent.depth(), cleared);

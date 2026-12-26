@@ -204,7 +204,8 @@ class PlayerTest {
     /** A is at version 7 in world, and can wait. */
     private void aheadAtSeven() {
         mouse(A, 5.0, 4.0);
-        stubWorld.entity(A, 7, WorldJson.MODEL.toJson(Prototypes.standard().get("mouse").withPosition(new Position(5.0, 4.0))
+        stubWorld.entity(A, 7, WorldJson.MODEL.toJson(Prototypes.standard().get("mouse")
+                .withPosition(new Position(5.0, 4.0))
                 .withActions(List.of("wait")).withController(
                         new Controller.Service("tester")))
                 .replace("{\"resourceKind\":\"entity\",", "{"));

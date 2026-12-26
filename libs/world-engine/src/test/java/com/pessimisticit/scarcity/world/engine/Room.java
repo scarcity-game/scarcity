@@ -71,12 +71,14 @@ final class Room {
 
     static Entity pillar() {
         return state("""
-                {"resourceKind":"entity","entityKind":"fixed","prototype":"pillar","name":"pillar","position":{"x":5.0,"y":4.0},"radius":0.5,"hp":100.0,"overlap":false,"damageable":true}""");
+                {"resourceKind":"entity","entityKind":"fixed","prototype":"pillar","name":"pillar",
+                 "position":{"x":5.0,"y":4.0},"radius":0.5,"hp":100.0,"overlap":false,"damageable":true}""");
     }
 
     static Entity orbiter() {
         return state("""
-                {"resourceKind":"entity","entityKind":"npc","prototype":"orbiter","name":"orbiter","position":{"x":8.0,"y":4.0},"speed":0.5,"mass":70000.0,
+                {"resourceKind":"entity","entityKind":"npc","prototype":"orbiter","name":"orbiter",
+                 "position":{"x":8.0,"y":4.0},"speed":0.5,"mass":70000.0,
                  "actions":["step","wait","throw"],"controller":{"kind":"service","principal":"orbital"}}""");
     }
 
@@ -84,7 +86,8 @@ final class Room {
     static Entity rat(String behaviour) {
         String behaviourJson = behaviour == null ? "" : ",\"behaviour\":" + behaviour;
         return state("""
-                {"resourceKind":"entity","entityKind":"mob","prototype":"rat","name":"rat","position":{"x":2.0,"y":2.0},"speed":1.0,
+                {"resourceKind":"entity","entityKind":"mob","prototype":"rat","name":"rat","position":{"x":2.0,"y":2.0},
+                 "speed":1.0,
                  "actions":["wait","step"]%s}""".formatted(behaviourJson));
     }
 
@@ -108,7 +111,8 @@ final class Room {
     static Store armed(Store store) {
         return store.put(ORBITER, orbiter().withRadius(0.3))
                 .putItem(ORBITER, PEBBLES, WorldJson.MODEL.fromJson(object("""
-                {"resourceKind":"item","prototype":"pebble","name":"pebble","measure":"count","count":500.0,"mass":15000.0}"""),
+                {"resourceKind":"item","prototype":"pebble","name":"pebble","measure":"count","count":500.0,
+                 "mass":15000.0}"""),
                 Item.class));
     }
 

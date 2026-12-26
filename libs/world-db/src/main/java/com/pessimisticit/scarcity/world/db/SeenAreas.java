@@ -53,11 +53,15 @@ public final class SeenAreas {
                 List.of(), row.getString("state")).withChildren(null);
     }
 
-    /** Whether {@code id}, in {@code areaId}, is out of the player's sight: the area is a view, and it isn't in it, or only remembered. */
+    /**
+     * Whether {@code id}, in {@code areaId}, is out of the player's sight: the area is a view, and it isn't in it, or
+     * only remembered.
+     */
     public boolean hides(String areaId, String id) {
         return Boolean.TRUE.equals(jdbc.queryForObject("""
                 SELECT EXISTS (SELECT 1 FROM seen_resource WHERE id = ?)
-                   AND NOT EXISTS (SELECT 1 FROM seen_resource WHERE id = ? AND area_id = ? AND NOT state ?? 'remembered')
+                   AND NOT EXISTS (\
+                SELECT 1 FROM seen_resource WHERE id = ? AND area_id = ? AND NOT state ?? 'remembered')
                 """, Boolean.class, areaId, id, areaId));
     }
 
@@ -79,7 +83,8 @@ public final class SeenAreas {
         List<Object[]> gone = before.things().keySet().stream().filter(id -> !after.things().containsKey(id))
                 .map(id -> new Object[] {id}).toList();
         jdbc.batchUpdate("DELETE FROM seen_resource WHERE id = ?", gone);
-        write(areaId, after.things().entrySet().stream().filter(entry -> changed(before.things().get(entry.getKey()), entry.getValue()))
+        write(areaId, after.things().entrySet().stream()
+                .filter(entry -> changed(before.things().get(entry.getKey()), entry.getValue()))
                 .map(Map.Entry::getValue));
         return changes(before, after);
     }
@@ -90,10 +95,13 @@ public final class SeenAreas {
 
     /** One that was in another area's view is only in this one now: it was seen here. */
     private void write(String areaId, Stream<Seen> things) {
-        List<Object[]> rows = things.map(seen -> new Object[] {seen.resource().id(), seen.resource().resourceKind().prefix(),
-                seen.parent(), areaId, seen.resource().version(), new StoredState(seen.resource()).json()}).toList();
+        List<Object[]> rows = things
+                .map(seen -> new Object[] {seen.resource().id(), seen.resource().resourceKind().prefix(),
+                        seen.parent(), areaId, seen.resource().version(), new StoredState(seen.resource()).json()})
+                .toList();
         jdbc.batchUpdate("""
-                INSERT INTO seen_resource (id, type, parent_id, area_id, version, state) VALUES (?, ?, ?, ?, ?, ?::jsonb)
+                INSERT INTO seen_resource (id, type, parent_id, area_id, version, state) \
+                VALUES (?, ?, ?, ?, ?, ?::jsonb)
                 ON CONFLICT (id) DO UPDATE SET parent_id = excluded.parent_id, area_id = excluded.area_id,
                        version = excluded.version, state = excluded.state
                 """, rows);
@@ -134,7 +142,8 @@ public final class SeenAreas {
 
     /** Shows every area of {@code gameId} whole again; the areas it was not so for. */
     List<String> lift(String gameId) {
-        List<String> areas = jdbc.queryForList("SELECT id FROM seen_resource WHERE type = 'area' AND parent_id = ? ORDER BY id",
+        List<String> areas = jdbc.queryForList(
+                "SELECT id FROM seen_resource WHERE type = 'area' AND parent_id = ? ORDER BY id",
                 String.class, gameId);
         areas.forEach(area -> jdbc.update("DELETE FROM seen_resource WHERE area_id = ?", area));
         return areas;

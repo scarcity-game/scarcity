@@ -30,8 +30,8 @@ public abstract class Affectable extends Resource {
     }
 
     /**
-     * {@code value}, its {@code capacity}, as what works on it at {@code time} changes it. The one place that is done: a
-     * rule that uses such a number reads it through here, at the time it uses it.
+     * {@code value}, its {@code capacity}, as what works on it at {@code time} changes it. The one place that is done:
+     * a rule that uses such a number reads it through here, at the time it uses it.
      */
     public final double changed(Capacity capacity, double value, double time) {
         double changed = value;
@@ -62,13 +62,18 @@ public abstract class Affectable extends Resource {
         return (Entity) this;
     }
 
-    /** The same entity with {@code effect}, which begins at {@code time}, working on it, together with one of the kind. */
+    /**
+     * The same entity with {@code effect}, which begins at {@code time}, working on it, together with one of the kind.
+     */
     @SuppressWarnings("unused")
     public Entity withEffect(TimedEffect effect, double time) {
         return (Entity) this;
     }
 
-    /** The same entity with {@code amount} of {@code use} spent at {@code time}, of what began first; no more than it has. */
+    /**
+     * The same entity with {@code amount} of {@code use} spent at {@code time}, of what began first; no more than it
+     * has.
+     */
     @SuppressWarnings("unused")
     public Entity spent(Uses.Use use, double amount, double time) {
         return (Entity) this;

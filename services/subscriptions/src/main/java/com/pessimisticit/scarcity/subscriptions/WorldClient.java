@@ -57,7 +57,8 @@ public class WorldClient {
         try {
             JsonNode versionsResponse = get("/api/world/resources/{id}/versions", token, area);
             Map<String, Long> versions = new HashMap<>();
-            versionsResponse.path("versions").properties().forEach(entry -> versions.put(entry.getKey(), entry.getValue().asLong()));
+            versionsResponse.path("versions").properties()
+                    .forEach(entry -> versions.put(entry.getKey(), entry.getValue().asLong()));
             Long logSeq = versionsResponse.path("logSeq").isNumber() ? versionsResponse.path("logSeq").asLong() : null;
             JsonNode areaNode = area(area, token);
             long areaVersion = areaNode.path("version").asLong();
@@ -112,7 +113,9 @@ public class WorldClient {
             JsonNode items = pageResponse.path("items");
             items.forEach(out::add);
             page++;
-            if (items.isEmpty() || (long) page * pageResponse.path("size").asInt(PAGE_SIZE) >= pageResponse.path("total").asLong()) {
+            if (items.isEmpty()
+                    || (long) page * pageResponse.path("size").asInt(PAGE_SIZE)
+                            >= pageResponse.path("total").asLong()) {
                 return out;
             }
         }
@@ -120,7 +123,10 @@ public class WorldClient {
 
     /** A GET of a URI template with its variables (never a concatenated URI: the metric tag would be per value). */
     private JsonNode get(String uriTemplate, String token, Object... variables) {
-        JsonNode body = rest.get().uri(uriTemplate, variables).header("Authorization", "Bearer " + token).retrieve().body(JsonNode.class);
+        JsonNode body = rest.get().uri(uriTemplate, variables)
+                .header("Authorization", "Bearer " + token)
+                .retrieve()
+                .body(JsonNode.class);
         if (body == null) {
             throw new WorldException(502, "empty answer from world", null);
         }

@@ -26,7 +26,9 @@ public interface DungeonBranch {
     /** The mobs that live in it, by prototype name, each under one rarity. */
     Map<Rarity, List<String>> mobs();
 
-    /** The floor {@code species} is likeliest on, at least 1: {@code 1 + 3 * (level - 1)}, so a goblin (level 2) on 4. */
+    /**
+     * The floor {@code species} is likeliest on, at least 1: {@code 1 + 3 * (level - 1)}, so a goblin (level 2) on 4.
+     */
     default double homeFloor(Species species) {
         return Math.max(1.0, 1.0 + HOME_FLOORS_PER_MOB_LEVEL * (species.attributes().level() - 1.0));
     }

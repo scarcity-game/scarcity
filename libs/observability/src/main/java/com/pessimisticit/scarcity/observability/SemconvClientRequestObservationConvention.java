@@ -53,7 +53,8 @@ public class SemconvClientRequestObservationConvention extends DefaultClientRequ
         List<KeyValue> keyValues = new ArrayList<>();
         ClientHttpRequest request = context.getCarrier();
         if (request != null) {
-            keyValues.add(KeyValue.of("http.request.method", new SemconvMethod(request.getMethod().name()).attribute()));
+            keyValues.add(KeyValue.of("http.request.method",
+                    new SemconvMethod(request.getMethod().name()).attribute()));
             URI uri = request.getURI();
             keyValues.add(KeyValue.of("url.full", new RequestUrl(uri).withoutQuery()));
             if (uri.getHost() != null) {

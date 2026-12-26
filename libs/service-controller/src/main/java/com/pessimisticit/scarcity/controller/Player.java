@@ -26,8 +26,8 @@ import org.springframework.web.client.ResourceAccessException;
  * one of the feasible ones by weight, and post it as an intent with the entity's version as
  * {@code ifVersion} and the draws as {@code reported}. With nothing feasible, or when world
  * refuses the intent (422), the entity waits instead and chooses afresh when it is up again:
- * nothing is remembered between turns (#316). A {@link TurnGate} may rest a turn first: nothing is posted. Every failure ends the turn with an
- * {@link Outcome}; nothing is thrown. One turn at a time ({@link Turns}).
+ * nothing is remembered between turns (#316). A {@link TurnGate} may rest a turn first: nothing is posted. Every
+ * failure ends the turn with an {@link Outcome}; nothing is thrown. One turn at a time ({@link Turns}).
  */
 public class Player {
 

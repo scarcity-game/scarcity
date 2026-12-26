@@ -26,8 +26,8 @@ public record BrawlerProperties(
     }
 
     /**
-     * Looking for a foe where it was last seen: only if that was at most {@code maxAge} game seconds ago. Going toward a
-     * noise: only if it was heard at most {@code maxHeardAge} game seconds ago.
+     * Looking for a foe where it was last seen: only if that was at most {@code maxAge} game seconds ago. Going toward
+     * a noise: only if it was heard at most {@code maxHeardAge} game seconds ago.
      */
     public record SearchSettings(@PositiveOrZero double maxAge, @PositiveOrZero double maxHeardAge) {
     }

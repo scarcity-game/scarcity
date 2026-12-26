@@ -11,8 +11,8 @@ import java.util.regex.Pattern;
 /**
  * What an entity is drawn as (docs/creatures.md, "Appearance"): a sprite {@code category} of
  * {@code content/sprites}, a colour for each of its paint slots, the {@code overlays} its prototype always wears
- * (the diver's lantern) and what it wears, {@code equipment}: each an overlay in the item's own colours. Written on the entity, derived from its prototype, never
- * stored.
+ * (the diver's lantern) and what it wears, {@code equipment}: each an overlay in the item's own colours. Written on
+ * the entity, derived from its prototype, never stored.
  *
  * @param colours   paint slot to {@code #rrggbb}, in the order given
  * @param overlays  overlay names, empty for none

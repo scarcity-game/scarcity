@@ -21,8 +21,8 @@ class TurnSocketTest {
 
         RecordingTurns() {
             super(new Player(null, null, Fixtures.props("http://unused", "ws://unused", "k"),
-                    new OutcomeCounters("orbital", new SimpleMeterRegistry(), Clock.systemUTC())), ObservationRegistry.NOOP,
-                    Fixtures.props("http://unused", "ws://unused", "k"));
+                    new OutcomeCounters("orbital", new SimpleMeterRegistry(), Clock.systemUTC())),
+                    ObservationRegistry.NOOP, Fixtures.props("http://unused", "ws://unused", "k"));
             this.offered = new CopyOnWriteArrayList<>();
         }
 

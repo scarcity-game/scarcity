@@ -68,7 +68,8 @@ final class ResourceDeserializer extends StdDeserializer<Resource> {
                 return constant;
             }
         }
-        throw reference(DatabindException.from(parser, key + ": unknown " + type.getSimpleName() + " '" + value + "'"), key);
+        String message = key + ": unknown " + type.getSimpleName() + " '" + value + "'";
+        throw reference(DatabindException.from(parser, message), key);
     }
 
     private static DatabindException reference(DatabindException error, String key) {

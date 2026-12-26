@@ -73,7 +73,9 @@ final class Invariants {
         Map<String, Write> byId = new HashMap<>();
         for (Write write : result.writes()) {
             assertThat(byId.put(write.id(), write)).as("one write of " + write.id()).isNull();
-            assertThat(existing.contains(write.id())).as(write.id() + " existed").isEqualTo(write.op() != Write.Op.CREATED);
+            assertThat(existing.contains(write.id()))
+                    .as(write.id() + " existed")
+                    .isEqualTo(write.op() != Write.Op.CREATED);
         }
         List<LogChange> changes = result.log().stream().flatMap(entry -> entry.changes().stream()).toList();
         for (LogChange change : changes) {
@@ -83,7 +85,8 @@ final class Invariants {
         }
         for (Write write : result.writes()) {
             assertThat(changes).as("an entry covers " + write.id())
-                    .anyMatch(change -> change.id().equals(write.id()) && Objects.equals(change.version(), write.version()));
+                    .anyMatch(change -> change.id().equals(write.id())
+                            && Objects.equals(change.version(), write.version()));
         }
     }
 

@@ -7,7 +7,7 @@ their reasons are in the files:
 | file | what |
 |---|---|
 | `checkstyle.xml` | main sources only: size and complexity limits, private fields |
-| `checkstyle-all-sources.xml` | main and test sources: names, imports, whitespace, hygiene |
+| `checkstyle-all-sources.xml` | main and test sources: names, imports, line length, whitespace, hygiene |
 | `pmd-ruleset.xml` | main sources only: complexity, unused code, design rules |
 | `pmd-ruleset-all-sources.xml` | main and test sources: qualified names, dead code, test rules |
 

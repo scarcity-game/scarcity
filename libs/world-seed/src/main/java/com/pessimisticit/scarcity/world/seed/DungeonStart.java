@@ -9,8 +9,8 @@ import java.util.random.RandomGenerator;
 
 /**
  * How a game that goes down generated levels starts: its {@code game}, and depth 0 made from {@code level} with the
- * {@code traveller} up on its stairs up and the mobs pending, each with its id, and the {@code finds} on its floor. The dive ({@link DiveGame}) and the
- * descent ({@link DescentGame}) both start with one.
+ * {@code traveller} up on its stairs up and the mobs pending, each with its id, and the {@code finds}
+ * on its floor. The dive ({@link DiveGame}) and the descent ({@link DescentGame}) both start with one.
  */
 public record DungeonStart(Game game, Area area, Entity stairsUp, Entity stairsDown, Inhabitant traveller,
         List<Inhabitant> mobs, List<Entity> walls, Levels.Level level, List<FilledStash> finds) {
@@ -21,7 +21,10 @@ public record DungeonStart(Game game, Area area, Entity stairsUp, Entity stairsD
         finds = List.copyOf(finds);
     }
 
-    /** {@code game} begun on {@code level}: {@code traveller}, at its stairs up, and every other id drawn from {@code rng}. */
+    /**
+     * {@code game} begun on {@code level}: {@code traveller}, at its stairs up, and every other id drawn from
+     * {@code rng}.
+     */
     static DungeonStart begin(Game game, Inhabitant traveller, Levels.Level level, RandomGenerator rng) {
         List<Inhabitant> mobs = level.mobs().stream().map(mob -> mob.withId(ResourceKind.ENTITY.newId(rng)))
                 .toList();

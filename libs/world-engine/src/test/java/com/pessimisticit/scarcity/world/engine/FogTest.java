@@ -70,8 +70,10 @@ class FogTest {
 
     private static Entity hero(double x, double y) {
         return Room.state("""
-                {"resourceKind":"entity","entityKind":"player","prototype":"hero","name":"hero","position":{"x":%s,"y":%s},
-                 "speed":1.0,"mass":70000.0,"radius":0.3,"actions":["step","wait"],"controller":{"kind":"user","sub":"%s"}}"""
+                {"resourceKind":"entity","entityKind":"player","prototype":"hero","name":"hero",
+                 "position":{"x":%s,"y":%s},
+                 "speed":1.0,"mass":70000.0,"radius":0.3,"actions":["step","wait"],
+                 "controller":{"kind":"user","sub":"%s"}}"""
                 .formatted(x, y, "00000000-0000-4000-8000-0000000000aa"));
     }
 
@@ -81,7 +83,9 @@ class FogTest {
         AdvanceResult result = store.advance(Intent.of(HERO, action, USER), new ScriptedRandom(), rat);
         SeenAdvance advance = Fog.over(snapshot, before).follow(result);
         seen = advance.after();
-        assertThat(replayed(before, advance.log())).as("the log leads from one view to the next").isEqualTo(states(seen));
+        assertThat(replayed(before, advance.log()))
+                .as("the log leads from one view to the next")
+                .isEqualTo(states(seen));
         assertThat(seen.things().get(HERO).resource().version()).as("the version an intent names")
                 .isEqualTo(store.version(HERO));
         return advance;
@@ -254,7 +258,8 @@ class FogTest {
     private static Cell wallCell(String id, double x, double y) {
         List<Position> outline = List.of(new Position(x, y), new Position(x + 0.5, y), new Position(x + 0.5, y + 0.5),
                 new Position(x, y + 0.5));
-        return Cell.of(id, Cell.Kind.WALL, outline, Collections.nCopies(4, new Cell.Neighbour(null, null)), null).withVersion(1);
+        return Cell.of(id, Cell.Kind.WALL, outline, Collections.nCopies(4, new Cell.Neighbour(null, null)), null)
+                .withVersion(1);
     }
 
     @Test
@@ -281,7 +286,8 @@ class FogTest {
         String wall = "entity:00000000-0000-4000-8000-0000000000e9";
         Entity shapeless = WorldJson.MODEL.fromJson("""
                 {"resourceKind":"entity","entityKind":"fixed","prototype":"wall","name":"granite wall","overlap":false,
-                 "position":{"x":1.0,"y":1.0},"cell":"cell:00000000-0000-4000-8000-000000000099"}""", Entity.class).withId(wall);
+                 "position":{"x":1.0,"y":1.0},"cell":"cell:00000000-0000-4000-8000-000000000099"}""", Entity.class)
+                .withId(wall);
         Map<String, Seen> things = new HashMap<>(seen.things());
         things.put(wall, new Seen(shapeless, seen.area().id()));
         assertThat(new SeenArea(seen.area(), things).areaView().entities()).doesNotContainKey(wall).containsKey(HERO);

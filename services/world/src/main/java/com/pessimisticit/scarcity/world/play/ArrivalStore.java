@@ -58,7 +58,9 @@ class ArrivalStore {
             children.add(wall.withId(ResourceKind.ENTITY.newId(rng)));
         }
         children.addAll(level.cells());
-        List<FilledStash> finds = level.finds().stream().map(find -> find.withId(ResourceKind.ENTITY.newId(rng))).toList();
+        List<FilledStash> finds = level.finds().stream()
+                .map(find -> find.withId(ResourceKind.ENTITY.newId(rng)))
+                .toList();
         finds.forEach(find -> children.add(find.stash()));
         resourceStore.applyChildren(toArea, children, List.of(), null);
         mobs.forEach(mob -> mob.storeItems(resourceStore));

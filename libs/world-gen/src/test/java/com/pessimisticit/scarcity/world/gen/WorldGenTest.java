@@ -71,7 +71,8 @@ class WorldGenTest {
             for (double y = 0.05; y < 17.6; y += 0.1) {
                 Position point = new Position(x, y);
                 List<List<Position>> near = open.near(point, NEAR);
-                if (near.stream().anyMatch(cell -> inside(point, cell)) || near.stream().noneMatch(cell -> distance(point, cell) < NEAR)) {
+                if (near.stream().anyMatch(cell -> inside(point, cell))
+                        || near.stream().noneMatch(cell -> distance(point, cell) < NEAR)) {
                     continue;
                 }
                 assertThat(walls.near(point, 0.0)).as("%s is covered", point).anyMatch(wall -> inside(point, wall));
@@ -117,7 +118,8 @@ class WorldGenTest {
         for (int i = 0; i < polygon.size(); i++) {
             Position vertexA = polygon.get(i);
             Position vertexB = polygon.get((i + 1) % polygon.size());
-            if ((vertexB.x() - vertexA.x()) * (point.y() - vertexA.y()) - (vertexB.y() - vertexA.y()) * (point.x() - vertexA.x()) < 0.0) {
+            if ((vertexB.x() - vertexA.x()) * (point.y() - vertexA.y())
+                    - (vertexB.y() - vertexA.y()) * (point.x() - vertexA.x()) < 0.0) {
                 return false;
             }
         }

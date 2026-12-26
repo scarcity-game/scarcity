@@ -44,11 +44,14 @@ public final class AreaRepository {
     private final ShownAreas shownAreas;
 
     /** An area repository with no intelligence services: no turn is ever dispatched. */
-    public AreaRepository(ResourceStore resourceStore, ChangePublisher changePublisher, JdbcTemplate jdbc, LogSettings logSettings) {
+    public AreaRepository(ResourceStore resourceStore, ChangePublisher changePublisher, JdbcTemplate jdbc,
+            LogSettings logSettings) {
         this(resourceStore, changePublisher, jdbc, logSettings, TurnOutbox.none(jdbc));
     }
 
-    /** @param turnOutbox where every commit writes or clears its area's turn (docs/actions.md, "Intelligence services") */
+    /**
+     * @param turnOutbox where every commit writes or clears its area's turn (docs/actions.md, "Intelligence services")
+     */
     public AreaRepository(ResourceStore resourceStore, ChangePublisher changePublisher, JdbcTemplate jdbc,
             LogSettings logSettings, TurnOutbox turnOutbox) {
         this.resourceStore = resourceStore;
@@ -72,8 +75,8 @@ public final class AreaRepository {
                 .map(stored -> stored.<Area>withChildren(null))
                 .orElseThrow(() -> new ResourceNotFoundException(areaId));
         List<Entity> entities = entities(areaId);
-        return new AreaSnapshot(area, entities, items(areaId), logTable.roots(areaId, actionSeqs(entities)), cells(areaId),
-                new GameRelations(resourceStore).of(areaId));
+        return new AreaSnapshot(area, entities, items(areaId), logTable.roots(areaId, actionSeqs(entities)),
+                cells(areaId), new GameRelations(resourceStore).of(areaId));
     }
 
     /**
@@ -95,7 +98,9 @@ public final class AreaRepository {
     private SortedMap<String, List<Item>> items(String areaId) {
         SortedMap<String, List<Item>> items = new TreeMap<>();
         resourceStore.inArea(areaId, ResourceKind.ITEM).forEach((holder, itemList) ->
-                items.put(holder, itemList.stream().map(resource -> ((Item) resource).<Item>withChildren(null)).toList()));
+                items.put(holder, itemList.stream()
+                        .map(resource -> ((Item) resource).<Item>withChildren(null))
+                        .toList()));
         return items;
     }
 
@@ -173,8 +178,8 @@ public final class AreaRepository {
     }
 
     /**
-     * Ends {@code gameId}, whose last character is dead: its turns are deleted, and its areas are shown whole again, which
-     * tells subscribers to load them afresh.
+     * Ends {@code gameId}, whose last character is dead: its turns are deleted, and its areas are shown whole again,
+     * which tells subscribers to load them afresh.
      *
      * @return how many turns it deleted
      */

@@ -68,7 +68,10 @@ public class Stairway {
         return new Pathfinder(all, self).path(to).or(() -> new Pathfinder(withoutSleepers(all), self).path(to));
     }
 
-    /** The area without its dormant mobs: one never gets out of the way by itself, but the noise of steps toward it wakes it. */
+    /**
+     * The area without its dormant mobs: one never gets out of the way by itself, but the noise of steps toward it
+     * wakes it.
+     */
     private static AreaView withoutSleepers(AreaView all) {
         Map<String, Entity> awake = new TreeMap<>(all.entities());
         awake.values().removeIf(Entity::dormant);

@@ -12,7 +12,8 @@ import com.pessimisticit.scarcity.world.model.Entity;
  * progress cancelled, and if it had a body it leaves a {@link Corpse} at its position, whose first
  * wait is drawn and whose {@code age} is started ({@link Ageing#start}). A target with attributes also triggers
  * {@code experience} for its death, after its corpse. The creature whose action killed it, if it is another and still
- * there, counts one more of its {@code kills}, and the death is reported ({@link Death}). A target that is gone is skipped.
+ * there, counts one more of its {@code kills}, and the death is reported ({@link Death}). A target that is gone is
+ * skipped.
  */
 public final class Die implements Effect<Die.Params> {
 

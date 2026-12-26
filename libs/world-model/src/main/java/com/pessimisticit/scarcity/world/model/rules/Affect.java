@@ -7,9 +7,9 @@ import com.pessimisticit.scarcity.world.model.EffectTemplate;
 import com.pessimisticit.scarcity.world.model.TimedEffect;
 
 /**
- * {@code affect}: what {@code effectTemplate} says works on {@code entity} from now on, together with what is left of the
- * same kind (docs/creatures.md, "Timed effects"). Nothing else ends or counts it down but the rules that use it up: every
- * rule that reads a number looks at the time.
+ * {@code affect}: what {@code effectTemplate} says works on {@code entity} from now on, together with what is left of
+ * the same kind (docs/creatures.md, "Timed effects"). Nothing else ends or counts it down but the rules that use it up:
+ * every rule that reads a number looks at the time.
  */
 public final class Affect extends CreatureEffect<Affect.Params> {
 
@@ -40,7 +40,8 @@ public final class Affect extends CreatureEffect<Affect.Params> {
         double maxHp = creature.maxHp() == null ? 0.0 : creature.maxHp();
         Creature affected = creature.withEffect(params.effectTemplate().on(maxHp, now), now);
         ctx.update(id, _ -> affected);
-        TimedEffect works = affected.timedEffects(now).stream().filter(effect -> effect.name().equals(kind)).findFirst().orElseThrow();
+        TimedEffect works = affected.timedEffects(now).stream()
+                .filter(effect -> effect.name().equals(kind)).findFirst().orElseThrow();
         ctx.result(new Result(works, again));
     }
 }

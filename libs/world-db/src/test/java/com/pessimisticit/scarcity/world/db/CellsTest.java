@@ -15,7 +15,10 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
 
-/** An area's cells are stored, loaded with it, and a wall that names one is loaded with its shape (docs/areas.md, "Cells"). */
+/**
+ * An area's cells are stored, loaded with it, and a wall that names one is loaded with its shape (docs/areas.md,
+ * "Cells").
+ */
 class CellsTest extends DbTest {
 
     private final Room room;
@@ -26,8 +29,10 @@ class CellsTest extends DbTest {
         this.room = new Room(resourceStore, tx);
         // a floor square at x 10..11 and a solid one beside it, clear of the room's entities
         CellMesh mesh = CellMesh.generate(List.of(
-                new CellMesh.Piece(List.of(new Position(10, 0), new Position(11, 0), new Position(11, 1), new Position(10, 1)), true),
-                new CellMesh.Piece(List.of(new Position(11, 0), new Position(12, 0), new Position(12, 1), new Position(11, 1)), false)),
+                new CellMesh.Piece(List.of(new Position(10, 0), new Position(11, 0), new Position(11, 1),
+                        new Position(10, 1)), true),
+                new CellMesh.Piece(List.of(new Position(11, 0), new Position(12, 0), new Position(12, 1),
+                        new Position(11, 1)), false)),
                 () -> ResourceKind.CELL.newId());
         this.wall = ResourceKind.ENTITY.newId();
         this.wallCell = mesh.cells().stream().filter(cell -> cell.kind() == Cell.Kind.WALL).findFirst().orElseThrow();

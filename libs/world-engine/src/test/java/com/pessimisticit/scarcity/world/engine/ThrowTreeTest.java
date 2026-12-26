@@ -34,7 +34,8 @@ class ThrowTreeTest {
     /** {@code seq kind subject <- cause}; the subject is the resource or the effect type. */
     private static List<String> tree(List<LogEntry> log) {
         return log.stream().map(logEntry -> logEntry.seq() + " " + logEntry.kind().wire() + " "
-                + (logEntry instanceof EffectEntry effect ? effect.loggedEffect().type() : name(logEntry.resource())) + " <- " + logEntry.cause()).toList();
+                + (logEntry instanceof EffectEntry effect ? effect.loggedEffect().type() : name(logEntry.resource()))
+                + " <- " + logEntry.cause()).toList();
     }
 
     private static String name(String id) {
@@ -71,13 +72,16 @@ class ThrowTreeTest {
                 "32 action-end rat <- 30",
                 "33 action-start rat <- null");
         assertThat(result.log().subList(0, 9)).allMatch(logEntry -> logEntry.root() == 20);
-        assertThat(result.log().subList(0, 9)).as("the pebble lands at once").allMatch(logEntry -> logEntry.time() == 10.0);
+        assertThat(result.log().subList(0, 9))
+                .as("the pebble lands at once")
+                .allMatch(logEntry -> logEntry.time() == 10.0);
         assertThat(result.log().get(9).root()).isEqualTo(15);
         assertThat(rng.exhausted()).isTrue();
 
         assertThat(result.log()).flatExtracting(LogEntry::draws).containsExactly(
                 new LoggedDraw("hit", new Draw.Gaussian(HIT, MeleeAttack.HIT_SD, null, HIT)),
-                new LoggedDraw("damage", new Draw.Gaussian(MEAN, SD, new Draw.Truncate(0.0, Double.MAX_VALUE), DAMAGE)));
+                new LoggedDraw("damage",
+                        new Draw.Gaussian(MEAN, SD, new Draw.Truncate(0.0, Double.MAX_VALUE), DAMAGE)));
         assertThat(result.area().time()).isEqualTo(12.0);
         assertThat(store.state(PILLAR).hp()).isCloseTo(100.0 - DAMAGE, within(1e-12));
     }
@@ -90,7 +94,9 @@ class ThrowTreeTest {
 
         EffectEntry settle = Entries.as(result.log().get(6), EffectEntry.class);
         String stash = settle.changes().getFirst().id();
-        assertThat(result.log().stream().flatMap(logEntry -> logEntry.changes().stream()).filter(change -> change.op() == LogChange.Op.CREATED))
+        assertThat(result.log().stream()
+                .flatMap(logEntry -> logEntry.changes().stream())
+                .filter(change -> change.op() == LogChange.Op.CREATED))
                 .as("only the stash and its rubble").extracting(LogChange::type).containsExactly("entity", "item");
         assertThat(settle.result().get("stash").asString()).isEqualTo(stash);
         assertThat(settle.result().get("newStash").asBoolean()).isTrue();
@@ -100,7 +106,9 @@ class ThrowTreeTest {
         assertThat(store.state(stash).position().x()).as("the pillar's near side").isCloseTo(5.5, within(1e-9));
         assertThat(result.created()).containsExactly(stash);
         assertThat(result.destroyed()).isEmpty();
-        assertThat(result.writes()).extracting(Write::id).containsExactly(PILLAR, ORBITER, RAT, stash, Room.PEBBLES, made.id());
+        assertThat(result.writes())
+                .extracting(Write::id)
+                .containsExactly(PILLAR, ORBITER, RAT, stash, Room.PEBBLES, made.id());
         assertThat(result.write(stash).orElseThrow().version()).as("made, then its first item: one bump").isEqualTo(2L);
         assertThat(store.state(stash)).isInstanceOf(Stash.class);
         assertThat(store.state(stash).radius()).as("a 30 g pile: the smallest radius").isEqualTo(Stash.radiusFor(30.0));
@@ -129,7 +137,9 @@ class ThrowTreeTest {
         assertThat(stack.loggedEffect().type()).isEqualTo("stack");
         assertThat(stack.result().get("massAfter").asDouble()).isEqualTo(60.0);
         assertThat(result.created()).isEmpty();
-        assertThat(result.write(stash).orElseThrow().version()).as("its mass grew with its items', logged as a change").isEqualTo(3L);
+        assertThat(result.write(stash).orElseThrow().version())
+                .as("its mass grew with its items', logged as a change")
+                .isEqualTo(3L);
         assertThat(store.state(stash).mass()).as("its items' total").isEqualTo(60.0);
         assertThat(store.state(stash).radius()).as("a 60 g pile is still the smallest")
                 .isEqualTo(Stash.radiusFor(60.0)).isEqualTo(Stash.MIN_RADIUS);
@@ -156,6 +166,7 @@ class ThrowTreeTest {
             assertThat(item.count()).isEqualTo(1.0);
             assertThat(item.mass()).isEqualTo(30.0);
         });
-        assertThat(Entries.of(result.log(), ActionEntry.class)).noneMatch(actionEntry -> actionEntry.actionInProgress().type().equals("decay"));
+        assertThat(Entries.of(result.log(), ActionEntry.class))
+                .noneMatch(actionEntry -> actionEntry.actionInProgress().type().equals("decay"));
     }
 }

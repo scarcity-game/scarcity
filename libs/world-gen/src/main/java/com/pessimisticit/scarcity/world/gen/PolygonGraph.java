@@ -75,7 +75,9 @@ class PolygonGraph implements CellGraph {
         return holders;
     }
 
-    /** Throws unless every edge is held by two cells, or by one and on a side of the box. First fault by cell and edge. */
+    /**
+     * Throws unless every edge is held by two cells, or by one and on a side of the box. First fault by cell and edge.
+     */
     private static void check(Map<List<Position>, List<Integer>> holders, List<List<Position>> polygons,
             Position lower, Position upper) {
         for (int c = 0; c < polygons.size(); c++) {
@@ -110,7 +112,9 @@ class PolygonGraph implements CellGraph {
 
     private static double minEdge(Map<List<Position>, List<Integer>> holders) {
         return holders.entrySet().stream().filter(entry -> entry.getValue().size() > 1)
-                .mapToDouble(entry -> entry.getKey().get(0).distanceTo(entry.getKey().get(1))).min().orElse(Double.POSITIVE_INFINITY);
+                .mapToDouble(entry -> entry.getKey().get(0).distanceTo(entry.getKey().get(1)))
+                .min()
+                .orElse(Double.POSITIVE_INFINITY);
     }
 
     private static List<List<Integer>> neighbours(Map<List<Position>, List<Integer>> holders,

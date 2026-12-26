@@ -50,7 +50,8 @@ public record EffectTemplate(
     }
 
     /** One that is used up. */
-    public static EffectTemplate usedUp(String name, int level, Map<Capacity, Double> changes, Supply supply, Span span) {
+    public static EffectTemplate usedUp(String name, int level, Map<Capacity, Double> changes, Supply supply,
+            Span span) {
         return new EffectTemplate(name, level, changes, null, supply, span);
     }
 
@@ -61,7 +62,7 @@ public record EffectTemplate(
         if (mending != null) {
             amounts.put(Capacity.MENDING, mending.of(maxHp));
         }
-        return new TimedEffect(name, level, amounts, supply == null ? null : new Uses(supply.use(), supply.amount().of(maxHp)),
-                span.later(time));
+        return new TimedEffect(name, level, amounts,
+                supply == null ? null : new Uses(supply.use(), supply.amount().of(maxHp)), span.later(time));
     }
 }
