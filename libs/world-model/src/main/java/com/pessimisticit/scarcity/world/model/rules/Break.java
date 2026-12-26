@@ -27,10 +27,10 @@ public final class Break implements Effect<Break.Params> {
             @JsonProperty(required = true) Item item,
             @JsonProperty(required = true) ItemTemplate debris) {
         public Params {
-            Check.required(at, "at");
-            Check.probability(p, "p");
-            Check.required(item, "item");
-            Check.required(debris, "debris");
+            Check.of("at").required(at);
+            Check.of("p").probability(p);
+            Check.of("item").required(item);
+            Check.of("debris").required(debris);
         }
     }
 

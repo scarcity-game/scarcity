@@ -4,7 +4,7 @@ import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Game;
 import com.pessimisticit.scarcity.world.model.Item;
-import com.pessimisticit.scarcity.world.model.Materials;
+import com.pessimisticit.scarcity.world.model.MaterialPatterns;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Prototypes;
 import com.pessimisticit.scarcity.world.model.Turn;
@@ -19,7 +19,7 @@ import java.util.List;
  * The test area's fresh states: a 10x8 room at game time 0 inside granite walls, the pillar (the
  * {@code pillar} prototype, granite, its mass derived) and the orbiter ({@code seed/orbiter.json}),
  * which {@code orbital} controls and which is up from time 0. The game is built by hand, so it
- * draws nothing: its material patterns are each material's first ({@link Materials#fallbackPatterns}).
+ * draws nothing: its material patterns are each material's first ({@link MaterialPatterns#fallback}).
  */
 public final class TestArea {
 
@@ -38,7 +38,7 @@ public final class TestArea {
             new Position(1.0, 1.0), new Position(9.0, 1.0), new Position(9.0, 7.0));
 
     public static Game game() {
-        return new Game("Test area", Materials.fallbackPatterns());
+        return new Game("Test area", MaterialPatterns.fallback());
     }
 
     public static Area area() {
@@ -78,7 +78,7 @@ public final class TestArea {
             if (in == null) {
                 throw new IllegalStateException("missing resource " + path);
             }
-            return WorldJson.fromJson(new String(in.readAllBytes(), StandardCharsets.UTF_8), type);
+            return WorldJson.MODEL.fromJson(new String(in.readAllBytes(), StandardCharsets.UTF_8), type);
         } catch (IOException e) {
             throw new UncheckedIOException(path, e);
         }

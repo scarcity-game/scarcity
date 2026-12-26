@@ -91,7 +91,7 @@ class TurnEndpointTest {
         HttpResponse<String> response = post(JWKS.worldToken(), body(List.of(), List.of()));
 
         assertThat(response.statusCode()).isEqualTo(200);
-        JsonNode answer = WorldJson.readTree(response.body());
+        JsonNode answer = WorldJson.MODEL.readTree(response.body());
         assertThat(answer.at("/actionSpec/type").asString()).isEqualTo("wait");
         assertThat(answer.at("/reported/choices").isArray()).isTrue();
         assertThat(answer.at("/reported/draw").isMissingNode()).as("no draw is reported").isTrue();
@@ -102,7 +102,7 @@ class TurnEndpointTest {
     @Test
     void aWallWhoseCellIsNotAmongTheCellsIsDroppedNotAnError() throws Exception {
         Cell cell = wallCell();
-        Entity wall = Materials.get("granite").wall(cell).withId(WALL);
+        Entity wall = Materials.standard().get("granite").wall(cell).withId(WALL);
 
         // The wall names a cell the request doesn't carry.
         HttpResponse<String> response = post(JWKS.worldToken(), body(List.of(wall), List.of()));
@@ -117,7 +117,7 @@ class TurnEndpointTest {
 
     @Test
     void theTurnsFactionsReachTheChoices() {
-        assertThat(Choice.Situation.of(request(List.of(), List.of())).factions()).isEmpty();
+        assertThat(Choice.Situation.of(request(List.of(), List.of())).factions().byName()).isEmpty();
         TurnRequest withFactions = turn(mouse()).factions(Factions.standard()).passage(0.3).build();
         assertThat(Choice.Situation.of(withFactions).factions()).isEqualTo(Factions.standard());
         assertThat(Choice.Situation.of(withFactions).areaView().area().passage()).isEqualTo(0.3);
@@ -152,7 +152,7 @@ class TurnEndpointTest {
     @Test
     void anEntityThatCannotWaitAndHasNoFeasibleChoiceGets422() throws Exception {
         Entity mute = mouse().withActions(List.of("step"));
-        HttpResponse<String> response = post(JWKS.worldToken(), WorldJson.toJson(
+        HttpResponse<String> response = post(JWKS.worldToken(), WorldJson.MODEL.toJson(
                 turn(mute).build()));
 
         assertThat(response.statusCode()).isEqualTo(422);
@@ -191,7 +191,7 @@ class TurnEndpointTest {
     }
 
     private static String body(List<Entity> entities, List<Cell> cells) {
-        return WorldJson.toJson(request(entities, cells));
+        return WorldJson.MODEL.toJson(request(entities, cells));
     }
 
     /** Two 1 m squares side by side: floor at x 0..1, wall at x 1..2. */

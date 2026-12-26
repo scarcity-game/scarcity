@@ -36,7 +36,7 @@ class MobsTest {
         for (Species species : Mobs.all().values()) {
             String name = species.prototype();
             assertThat(Prototypes.get(name)).as(name).isSameAs(species);
-            assertThat(Factions.standard()).as(name).containsKey(species.faction());
+            assertThat(Factions.standard().byName()).as(name).containsKey(species.faction());
             assertThat(species.faction()).as(name).isEqualTo(species.factionName());
             assertThat(species.appearance().category()).as(name).isEqualTo(species.category());
             assertThat(Appearances.of(name)).as(name + " is a class, not in appearances.json").isEmpty();
@@ -46,15 +46,15 @@ class MobsTest {
     @Test
     void aStoredMobReadsBackAsItsClassWithTheClassAppearance() {
         Entity goblin = Prototypes.get(Goblin.PROTOTYPE).withPosition(new Position(1, 2));
-        String json = WorldJson.toJson(goblin);
+        String json = WorldJson.MODEL.toJson(goblin);
         String tampered = json.replace("\"#7f9a4a\"", "\"#000000\"");
 
-        Resource read = WorldJson.fromJson(tampered, Resource.class);
+        Resource read = WorldJson.MODEL.fromJson(tampered, Resource.class);
 
         assertThat(read).isInstanceOf(Goblin.class);
         assertThat(((Entity) read).appearance()).isEqualTo(goblin.appearance());
         assertThat(goblin.appearance().colours()).containsEntry("skin", "#7f9a4a");
-        assertThat(WorldJson.toJson(read)).isEqualTo(json);
+        assertThat(WorldJson.MODEL.toJson(read)).isEqualTo(json);
     }
 
     @Test
@@ -65,14 +65,14 @@ class MobsTest {
         for (String stage : Corpse.STAGES) {
             Entity aged = corpse.atStage(stage);
             assertThat(aged.appearance()).as(stage).isEqualTo(goblin.appearance());
-            Entity read = (Entity) WorldJson.fromJson(WorldJson.toJson(aged), Resource.class);
+            Entity read = (Entity) WorldJson.MODEL.fromJson(WorldJson.MODEL.toJson(aged), Resource.class);
             assertThat(read.appearance()).as(stage + " read back").isEqualTo(goblin.appearance());
         }
     }
 
     @Test
     void theDumpIsEveryMobClassAsItsPrototype() throws IOException {
-        List<String> lines = Mobs.all().values().stream().map(WorldJson::toJson).toList();
+        List<String> lines = Mobs.all().values().stream().map(WorldJson.MODEL::toJson).toList();
         String text = String.join("\n", lines) + "\n";
         if (Boolean.getBoolean("golden.update")) {
             Files.writeString(DUMP, text, StandardCharsets.UTF_8);
@@ -105,7 +105,7 @@ class MobsTest {
         assertThat(kobold.appearance().colours()).as("smallfolk has no primary: its colours stay")
                 .isEqualTo(Prototypes.get(Kobold.PROTOTYPE).appearance().colours());
 
-        Entity read = (Entity) WorldJson.fromJson(WorldJson.toJson(goblin), Resource.class);
+        Entity read = (Entity) WorldJson.MODEL.fromJson(WorldJson.MODEL.toJson(goblin), Resource.class);
         assertThat(read.appearance()).isEqualTo(goblin.appearance());
     }
 }

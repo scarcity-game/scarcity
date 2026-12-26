@@ -37,7 +37,7 @@ public final class Spawn implements Action<Spawn.Params> {
     /** One thing the den may make, drawn with probability {@code weight} / the sum of the weights. */
     public record Choice(@JsonProperty(required = true) double weight, @JsonProperty(required = true) String prototype) {
         public Choice {
-            Check.positive(weight, "weight");
+            Check.of("weight").positive(weight);
             new EntityTemplate(prototype);
         }
     }
@@ -49,9 +49,9 @@ public final class Spawn implements Action<Spawn.Params> {
             @JsonProperty(required = true) double min,
             @JsonProperty(required = true) double max) {
         public Interval {
-            Check.finite(mean, "mean");
-            Check.positive(sd, "sd");
-            Check.positive(min, "min");
+            Check.of("mean").finite(mean);
+            Check.of("sd").positive(sd);
+            Check.of("min").positive(min);
             new Draw.Truncate(min, max);
         }
     }
@@ -64,7 +64,7 @@ public final class Spawn implements Action<Spawn.Params> {
             @JsonProperty(required = true) Interval interval,
             Double waited) {
         public Params {
-            Check.required(choices, "choices");
+            Check.of("choices").required(choices);
             if (choices.isEmpty()) {
                 throw new IllegalArgumentException("choices: at least one is needed");
             }
@@ -72,13 +72,13 @@ public final class Spawn implements Action<Spawn.Params> {
             if (cap < 1) {
                 throw new IllegalArgumentException("cap: must be at least 1, got " + cap);
             }
-            Check.required(interval, "interval");
-            waited = Check.optionalPositive(waited, "waited");
+            Check.of("interval").required(interval);
+            waited = Check.of("waited").optionalPositive(waited);
         }
 
         /** The spec of a {@code spawn} with these, which needs no collaborators. */
         public ActionSpec spec() {
-            return new ActionSpec(NAME, WorldJson.toObject(this));
+            return new ActionSpec(NAME, WorldJson.MODEL.toObject(this));
         }
 
         /** The same params as the waiting action of a cycle. */

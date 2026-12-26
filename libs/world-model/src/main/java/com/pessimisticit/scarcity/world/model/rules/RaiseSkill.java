@@ -24,8 +24,8 @@ public final class RaiseSkill implements Effect<RaiseSkill.Params> {
             @JsonProperty(required = true) String skill,
             @JsonProperty(required = true) int points) {
         public Params {
-            Check.text(entity, "entity");
-            Check.text(skill, "skill");
+            Check.of("entity").text(entity);
+            Check.of("skill").text(skill);
             if (points < 1) {
                 throw new IllegalArgumentException("points: must be >= 1, got " + points);
             }

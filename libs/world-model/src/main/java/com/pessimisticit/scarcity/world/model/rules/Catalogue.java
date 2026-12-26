@@ -182,7 +182,8 @@ public final class Catalogue {
 
     private static <P extends Record> BoundAction<P> bind(Action<P> action, ObjectNode params) {
         try {
-            return new BoundAction<>(action, WorldJson.fromJson(params, action.params(), action.name() + " params"));
+            return new BoundAction<>(action, WorldJson.MODEL.fromJson(params, action.params(), action.name()
+                    + " params"));
         } catch (WorldJsonException e) {
             throw new InvalidAction(e.getMessage(), e);
         }

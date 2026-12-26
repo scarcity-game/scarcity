@@ -51,7 +51,7 @@ final class Frames {
         Map<String, Object> frame = new LinkedHashMap<>();
         frame.put("type", "subscribe");
         frame.put("turns", true);
-        return WorldJson.toJson(frame);
+        return WorldJson.MODEL.toJson(frame);
     }
 
     /**
@@ -77,6 +77,6 @@ final class Frames {
         Map<String, String> frame = new LinkedHashMap<>();
         frame.put("type", type);
         frame.put(key, value);
-        return WorldJson.toJson(frame);
+        return WorldJson.MODEL.toJson(frame);
     }
 }

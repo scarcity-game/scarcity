@@ -40,8 +40,8 @@ class AttributesTest {
         Entity pebble = Prototypes.get("pebble");
         assertThat(pebble.attributes()).isNull();
         assertThat(pebble.faction()).isNull();
-        assertThat(WorldJson.toTree(pebble).has("level")).isFalse();
-        assertThat(WorldJson.toTree(pebble).has("faction")).isFalse();
+        assertThat(WorldJson.MODEL.toTree(pebble).has("level")).isFalse();
+        assertThat(WorldJson.MODEL.toTree(pebble).has("faction")).isFalse();
     }
 
     @Test
@@ -61,10 +61,10 @@ class AttributesTest {
     @Test
     void theyAreWrittenFlatAndReadBack() {
         Entity mouse = Prototypes.get("mouse").withAttributes(new Attributes(1.5, 0.6, 3.9, 1.1)).withFaction("pets");
-        String json = WorldJson.toJson(mouse);
-        assertThat(WorldJson.toTree(mouse).get("strength").asDouble()).isEqualTo(0.6);
-        assertThat(WorldJson.toTree(mouse).get("faction").asString()).isEqualTo("pets");
-        Entity read = WorldJson.fromJson(json, Entity.class);
+        String json = WorldJson.MODEL.toJson(mouse);
+        assertThat(WorldJson.MODEL.toTree(mouse).get("strength").asDouble()).isEqualTo(0.6);
+        assertThat(WorldJson.MODEL.toTree(mouse).get("faction").asString()).isEqualTo("pets");
+        Entity read = WorldJson.MODEL.fromJson(json, Entity.class);
         assertThat(read.attributes()).isEqualTo(new Attributes(1.5, 0.6, 3.9, 1.1));
         assertThat(read.faction()).isEqualTo("pets");
         assertThat(read.withAttributes(null).withFaction(null).attributes()).isNull();
@@ -72,13 +72,14 @@ class AttributesTest {
 
     @Test
     void anEntityHasAllFourOrNoneAndEachIsPositive() {
-        String mouse = WorldJson.toJson(Prototypes.get("mouse"));
-        assertThatThrownBy(() -> WorldJson.fromJson(mouse.replace("\"dexterity\":4.0,", ""), Entity.class))
+        String mouse = WorldJson.MODEL.toJson(Prototypes.get("mouse"));
+        assertThatThrownBy(() -> WorldJson.MODEL.fromJson(mouse.replace("\"dexterity\":4.0,", ""), Entity.class))
                 .hasMessageContaining("level, strength, dexterity and intelligence");
-        assertThatThrownBy(() -> WorldJson.fromJson(mouse.replace("\"level\":1.0", "\"level\":0.0"), Entity.class))
+        assertThatThrownBy(() -> WorldJson.MODEL.fromJson(mouse.replace("\"level\":1.0", "\"level\":0.0"),
+                Entity.class))
                 .hasMessageContaining("level");
         assertThatThrownBy(() -> new Attributes(1.0, -1.0, 1.0, 1.0)).hasMessageContaining("strength");
-        assertThatThrownBy(() -> WorldJson.fromJson(mouse.replace("\"vermin\"", "\"\""), Entity.class))
+        assertThatThrownBy(() -> WorldJson.MODEL.fromJson(mouse.replace("\"vermin\"", "\"\""), Entity.class))
                 .hasMessageContaining("faction");
     }
 }

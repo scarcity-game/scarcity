@@ -161,7 +161,7 @@ class AgeingTest {
 
     @Test
     void aCorpseWritesWhatItWasAndWhetherItHadBones() {
-        Entity read = WorldJson.fromJson(WorldJson.toJson(corpse(Corpse.ROTTEN, false)), Entity.class);
+        Entity read = WorldJson.MODEL.fromJson(WorldJson.MODEL.toJson(corpse(Corpse.ROTTEN, false)), Entity.class);
         assertThat(read).isInstanceOf(Corpse.class);
         assertThat(((Corpse) read).of()).isEqualTo("goblin");
         assertThat(((Corpse) read).bones()).isFalse();

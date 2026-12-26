@@ -26,8 +26,8 @@ public record Kit(@JsonProperty(required = true) ItemTemplate item, @JsonPropert
 
 
     public Kit {
-        Check.required(item, "item");
-        Check.probability(p, "p");
+        Check.of("item").required(item);
+        Check.of("p").probability(p);
     }
 
     /** The file's shape: {@code {"kits": {prototype: [{"item": {"prototype": name}, "p"}, ...]}}}. */

@@ -83,7 +83,7 @@ class DrawsAndBehavioursTest {
 
     @Test
     void aVariedDrawIsValidJson() {
-        String json = WorldJson.toJson(Draws.vary(new ScriptedRandom().normal(0.0), 20.0, Draws.VARIATION));
+        String json = WorldJson.MODEL.toJson(Draws.vary(new ScriptedRandom().normal(0.0), 20.0, Draws.VARIATION));
         assertThat(json).doesNotContain("Infinity").contains("\"max\":40.0");
     }
 
@@ -100,8 +100,9 @@ class DrawsAndBehavioursTest {
     void aUniformRecordsItsBoundsAndReadsBackFromJson() {
         Draw.Uniform uniform = Draws.uniform(new ScriptedRandom().uniform(0.25), 0.0, 4.0);
         assertThat(uniform).isEqualTo(new Draw.Uniform(0.0, 4.0, 1.0));
-        assertThat(WorldJson.toJson(uniform)).isEqualTo("{\"dist\":\"uniform\",\"min\":0.0,\"max\":4.0,\"value\":1.0}");
-        assertThat(WorldJson.fromJson(WorldJson.toJson(uniform), Draw.class)).isEqualTo(uniform);
+        assertThat(WorldJson.MODEL.toJson(uniform))
+                .isEqualTo("{\"dist\":\"uniform\",\"min\":0.0,\"max\":4.0,\"value\":1.0}");
+        assertThat(WorldJson.MODEL.fromJson(WorldJson.MODEL.toJson(uniform), Draw.class)).isEqualTo(uniform);
         assertThatThrownBy(() -> new Draw.Uniform(1.0, 1.0, 1.0)).hasMessageStartingWith("max: ");
     }
 
@@ -112,7 +113,7 @@ class DrawsAndBehavioursTest {
 
     @Test
     void aRandomBehaviourPicksByWeight() {
-        Behaviour random = WorldJson.fromJson(TestArea.tree("""
+        Behaviour random = WorldJson.MODEL.fromJson(TestArea.tree("""
                 {"kind":"random","choices":[{"weight":2.0,"actionSpec":{"type":"wait","params":{"duration":1.0}}},
                  {"weight":1.0,"actionSpec":{"type":"step","params":{"to":{"x":1.0,"y":1.0}}}}]}"""), Behaviour.class);
         assertThat(random.next(new ScriptedRandom().uniform(0.7))).isEqualTo(STEP);

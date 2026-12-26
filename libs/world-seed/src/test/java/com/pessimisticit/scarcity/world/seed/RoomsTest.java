@@ -4,7 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 
 import com.pessimisticit.scarcity.world.model.Entity;
-import com.pessimisticit.scarcity.world.model.Materials;
+import com.pessimisticit.scarcity.world.model.MaterialPatterns;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Prototypes;
 import java.util.List;
@@ -43,7 +43,7 @@ class RoomsTest {
 
     @Test
     void theTestGameIsHandMadeSoItsPatternsAreTheFallbacks() {
-        assertThat(TestArea.game().materialPatterns()).isEqualTo(Materials.fallbackPatterns());
+        assertThat(TestArea.game().materialPatterns()).isEqualTo(MaterialPatterns.fallback());
         assertThat(TestArea.pillar().mass()).isEqualTo(Prototypes.get("pillar").mass());
     }
 

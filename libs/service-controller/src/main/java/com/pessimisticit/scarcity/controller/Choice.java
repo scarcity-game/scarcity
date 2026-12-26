@@ -5,7 +5,6 @@ import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.Draws;
 import com.pessimisticit.scarcity.world.model.Entity;
-import com.pessimisticit.scarcity.world.model.Faction;
 import com.pessimisticit.scarcity.world.model.Factions;
 import com.pessimisticit.scarcity.world.model.Memory;
 import com.pessimisticit.scarcity.world.model.Mind;
@@ -53,7 +52,7 @@ public interface Choice {
      * be interrupted at once is one world refuses; one interrupted later is accepted but goes less far than
      * planned, so neither counts.
      */
-    record Situation(TurnFrame turnFrame, Entity entity, AreaView areaView, Map<String, Faction> factions,
+    record Situation(TurnFrame turnFrame, Entity entity, AreaView areaView, Factions factions,
             Memory memory) {
 
         /** How many headings {@link #anyClearStep} draws before it gives up. */
@@ -61,12 +60,8 @@ public interface Choice {
 
         private static final Logger LOG = LoggerFactory.getLogger(TurnEndpoint.class);
 
-        public Situation {
-            factions = Map.copyOf(factions);
-        }
-
         /** With nothing remembered. */
-        public Situation(TurnFrame turnFrame, Entity entity, AreaView areaView, Map<String, Faction> factions) {
+        public Situation(TurnFrame turnFrame, Entity entity, AreaView areaView, Factions factions) {
             this(turnFrame, entity, areaView, factions, Memory.NONE);
         }
 

@@ -55,9 +55,9 @@ public final class Bleed implements Effect<Bleed.Params> {
             @JsonProperty(required = true) Position from,
             @JsonProperty(required = true) double fraction) {
         public Params {
-            Check.text(target, "target");
-            Check.required(from, "from");
-            Check.probability(fraction, "fraction");
+            Check.of("target").text(target);
+            Check.of("from").required(from);
+            Check.of("fraction").probability(fraction);
         }
     }
 

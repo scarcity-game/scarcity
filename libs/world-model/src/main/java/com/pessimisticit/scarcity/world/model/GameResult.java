@@ -31,14 +31,14 @@ public record GameResult(
     /** What killed a character: its {@code prototype} and {@code name}. */
     public record Killer(@JsonProperty(required = true) String prototype, @JsonProperty(required = true) String name) {
         public Killer {
-            Check.text(prototype, "killedBy.prototype");
-            Check.text(name, "killedBy.name");
+            Check.of("killedBy.prototype").text(prototype);
+            Check.of("killedBy.name").text(name);
         }
     }
 
     public GameResult {
-        Check.text(character, "result.character");
-        Check.text(race, "result.race");
+        Check.of("result.character").text(character);
+        Check.of("result.race").text(race);
     }
 
     /** The result of {@code player}'s death at {@code time}, killed by {@code killer} (null: nobody), {@code depth} deep. */

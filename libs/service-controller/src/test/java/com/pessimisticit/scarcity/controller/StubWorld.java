@@ -98,7 +98,7 @@ public final class StubWorld implements AutoCloseable {
 
     /** Serves {@code area} (it carries its id and version) at {@code GET /api/world/resources/{id}}. */
     public void area(Area area) {
-        entities.put(area.id(), Answer.ok(WorldJson.toJson(area)));
+        entities.put(area.id(), Answer.ok(WorldJson.MODEL.toJson(area)));
     }
 
     /** The version {@link #entity} last set for {@code id}. */

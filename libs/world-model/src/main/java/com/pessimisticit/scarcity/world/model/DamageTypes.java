@@ -33,9 +33,9 @@ public record DamageTypes(
     }
 
     public DamageTypes {
-        Check.nonNegative(slashing, "slashing");
-        Check.nonNegative(piercing, "piercing");
-        Check.nonNegative(bludgeoning, "bludgeoning");
+        Check.of("slashing").nonNegative(slashing);
+        Check.of("piercing").nonNegative(piercing);
+        Check.of("bludgeoning").nonNegative(bludgeoning);
         if (Math.abs(slashing + piercing + bludgeoning - 1.0) > SUM_TOLERANCE) {
             throw new IllegalArgumentException("damageTypes: slashing + piercing + bludgeoning must be 1, got "
                     + (slashing + piercing + bludgeoning));

@@ -40,13 +40,13 @@ public record Mind(
     }
 
     public Mind {
-        Check.required(mode, "mode");
-        Check.nonNegative(since, "since");
+        Check.of("mode").required(mode);
+        Check.of("since").nonNegative(since);
         if (nerve != null) {
-            Check.nonNegative(nerve, "nerve");
+            Check.of("nerve").nonNegative(nerve);
         }
-        Check.optionalNonNegative(alarmed, "alarmed");
-        Check.optionalNonNegative(awake, "awake");
+        Check.of("alarmed").optionalNonNegative(alarmed);
+        Check.of("awake").optionalNonNegative(awake);
     }
 
     /** One that never had a foe in sight. */

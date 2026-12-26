@@ -132,7 +132,7 @@ class GameApiTest extends WorldTest {
         HttpResponse<String> game = get(port, "/api/world/resources/" + gameId, TestSupport.validToken());
         assertThat(game.statusCode()).isEqualTo(200);
         assertThat(json(game).path("children").path(0).asText()).isEqualTo(areaId);
-        assertThat(((Game) resource(gameId)).factions()).containsOnlyKeys("goblin", "beast");
+        assertThat(((Game) resource(gameId)).factions().byName()).containsOnlyKeys("goblin", "beast");
 
         List<Entity> children = children(areaId);
         assertThat(children).filteredOn(entity -> "den".equals(entity.prototype())).hasSize(3);

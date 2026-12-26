@@ -64,10 +64,10 @@ public final class Damage implements Effect<Damage.Params> {
             @JsonProperty(required = true) double max,
             @JsonProperty(required = true) DamageTypes damageTypes) {
         public Params {
-            Check.text(target, "target");
-            Check.required(from, "from");
+            Check.of("target").text(target);
+            Check.of("from").required(from);
             new DamageRoll(mean, sd, min, max);
-            Check.required(damageTypes, "damageTypes");
+            Check.of("damageTypes").required(damageTypes);
         }
 
         public static Params of(String target, Position from, DamageRoll roll, DamageTypes damageTypes) {

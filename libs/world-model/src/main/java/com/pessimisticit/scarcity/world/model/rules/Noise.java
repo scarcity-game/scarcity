@@ -43,9 +43,9 @@ public final class Noise implements Effect<Noise.Params> {
             String by) {
 
         public Params {
-            Check.required(kind, "kind");
-            Check.positive(loudness, "loudness");
-            Check.required(from, "from");
+            Check.of("kind").required(kind);
+            Check.of("loudness").positive(loudness);
+            Check.of("from").required(from);
         }
 
         /** The place it sounds at that is nearest to {@code place}. */

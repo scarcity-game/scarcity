@@ -1,12 +1,10 @@
 package com.pessimisticit.scarcity.world.model.rules;
 
 import com.pessimisticit.scarcity.world.model.Entity;
-import com.pessimisticit.scarcity.world.model.Faction;
 import com.pessimisticit.scarcity.world.model.Factions;
 import com.pessimisticit.scarcity.world.model.Mob;
 import com.pessimisticit.scarcity.world.model.Stairs;
 import java.util.Comparator;
-import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -18,7 +16,7 @@ import java.util.Optional;
  * @param factions the faction relations of its game
  * @param now the game time
  */
-public record Pursuit(AreaView areaView, Map<String, Faction> factions, double now) {
+public record Pursuit(AreaView areaView, Factions factions, double now) {
 
     /** Seconds after someone took the stairs that a mob may still set off after it. */
     public static final double WINDOW = 10.0;
@@ -37,7 +35,7 @@ public record Pursuit(AreaView areaView, Map<String, Faction> factions, double n
         return areaView.entities().values().stream()
                 .filter(Stairs.class::isInstance).map(Stairs.class::cast)
                 .filter(stairs -> fresh(stairs)
-                        && Factions.hostile(factions, mob, stairs.taken().entity(), stairs.taken().side()))
+                        && factions.hostile(mob, stairs.taken().entity(), stairs.taken().side()))
                 .filter(stairs -> stairs.position().distanceTo(mob.position()) <= RANGE)
                 .min(Comparator.comparingDouble((Stairs stairs) -> stairs.position().distanceTo(mob.position()))
                         .thenComparing(Entity::id));

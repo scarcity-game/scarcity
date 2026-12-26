@@ -27,7 +27,7 @@ class CreaturePrototypesTest {
             assertThat(mob.actions()).as(name).startsWith("step", "wait", "strike");
             assertThat(mob.actions().contains("traverse")).as(name + ": only one that thinks takes stairs").isEqualTo(thinks);
             assertThat(mob.damageable()).as(name).isTrue();
-            assertThat(Factions.standard()).as(name).containsKey(mob.faction());
+            assertThat(Factions.standard().byName()).as(name).containsKey(mob.faction());
         }
     }
 

@@ -72,7 +72,7 @@ class PredatorAppTest {
         HttpResponse<String> response = post(JWKS.worldToken(), turn());
 
         assertThat(response.statusCode()).as(response.body()).isEqualTo(200);
-        JsonNode answer = WorldJson.readTree(response.body());
+        JsonNode answer = WorldJson.MODEL.readTree(response.body());
         assertThat(answer.path("actionSpec").path("type").asString()).isEqualTo("strike");
         assertThat(answer.path("actionSpec").path("params").path("target").asString()).isEqualTo(Den.HERO);
         assertThat(answer.path("mind").path("mode").asString()).isEqualTo("pounce");
@@ -97,7 +97,8 @@ class PredatorAppTest {
 
     private static String turn() {
         Entity wolf = Den.beast("wolf", Den.SELF, new Position(4.0, 4.0), 1.0);
-        return WorldJson.toJson(TurnRequest.builder().area(Den.AREA).entity(Den.SELF).version(1).since(3.0).range(8.0)
+        return WorldJson.MODEL.toJson(TurnRequest.builder().area(Den.AREA).entity(Den.SELF).version(1).since(3.0)
+                .range(8.0)
                 .self(wolf)
                 .memory(Memory.NONE.withMind(new Mind(Mind.Mode.HUNT, 2.0, 0.3, null).alarmedAt(2.0))).entities(List.of(Den.hero(new Position(4.7, 4.0)))).factions(Factions.standard()).build());
     }

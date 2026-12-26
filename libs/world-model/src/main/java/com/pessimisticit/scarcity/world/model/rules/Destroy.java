@@ -13,7 +13,7 @@ public final class Destroy implements Effect<Destroy.Params> {
 
     public record Params(@JsonProperty(required = true) String target) {
         public Params {
-            Check.text(target, "target");
+            Check.of("target").text(target);
         }
     }
 

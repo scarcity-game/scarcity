@@ -20,30 +20,31 @@ class MaterialsTest {
 
     @Test
     void theCatalogueHasFiveToTwentyMaterialsWithRealDensities() {
-        List<Material> all = Materials.all();
+        List<Material> all = Materials.standard().all();
 
         assertThat(all).hasSizeBetween(5, 20);
         assertThat(all.stream().map(Material::name).distinct()).hasSameSizeAs(all);
         // Grams per cubic metre, from pine (0.5 t/m3) to iron (7.87 t/m3).
         assertThat(all).allSatisfy(material -> assertThat(material.density()).isBetween(400_000.0, 8_000_000.0));
-        assertThat(Materials.get("granite").density()).isEqualTo(2_700_000.0);
-        assertThat(Materials.get("steel").density()).isEqualTo(7_850_000.0);
+        assertThat(Materials.standard().get("granite").density()).isEqualTo(2_700_000.0);
+        assertThat(Materials.standard().get("steel").density()).isEqualTo(7_850_000.0);
     }
 
     @Test
     void anUnknownMaterialIsRejected() {
-        assertThatThrownBy(() -> Materials.get("adamant")).hasMessage("material: unknown material 'adamant'");
+        assertThatThrownBy(() -> Materials.standard().get("adamant"))
+                .hasMessage("material: unknown material 'adamant'");
     }
 
     @Test
     void aWallWeighsItsDensityTimesItsAreaTimesThreeMetres() {
-        Entity wall = Materials.get("oak").wall(UNIT_SQUARE);
+        Entity wall = Materials.standard().get("oak").wall(UNIT_SQUARE);
 
         assertThat(wall.prototype()).isEqualTo("wall");
         assertThat(wall.name()).isEqualTo("oak wall");
         assertThat(wall.material()).isEqualTo("oak");
         assertThat(wall.mass()).isEqualTo(750_000.0 * 1.0 * Material.HEIGHT);
-        Entity triangle = Materials.get("granite").wall(List.of(new Position(0, 0), new Position(2, 0),
+        Entity triangle = Materials.standard().get("granite").wall(List.of(new Position(0, 0), new Position(2, 0),
                 new Position(0, 1)));
         assertThat(triangle.mass()).isCloseTo(2_700_000.0 * 1.0 * 3.0, within(1e-6));
     }
@@ -59,28 +60,28 @@ class MaterialsTest {
 
     @Test
     void theFallbackMapNamesEachMaterialsFirstPattern() {
-        Map<String, String> fallback = Materials.fallbackPatterns();
+        Map<String, String> fallback = MaterialPatterns.fallback().byMaterial();
 
         assertThat(fallback.keySet()).containsExactlyElementsOf(
-                Materials.all().stream().filter(Material::drawable).map(Material::name).toList());
+                Materials.standard().all().stream().filter(Material::drawable).map(Material::name).toList());
         assertThat(fallback).containsEntry("granite", "ashlar").containsEntry("oak", "timber");
     }
 
     @Test
     void bedrockIsAMarkerNoLevelOrGameDraws() {
-        Material bedrock = Materials.get(Materials.BEDROCK);
+        Material bedrock = Materials.standard().get(Materials.BEDROCK);
 
         assertThat(bedrock.name()).isEqualTo("bedrock");
         assertThat(bedrock.density()).isEqualTo(3_000_000.0);
         assertThat(bedrock.weight()).isZero();
         assertThat(bedrock.drawable()).isFalse();
         assertThat(bedrock.patterns()).containsExactly("bedrock");
-        assertThat(Materials.all().getLast()).isEqualTo(bedrock);
-        assertThat(Materials.fallbackPatterns()).doesNotContainKey("bedrock");
+        assertThat(Materials.standard().all().getLast()).isEqualTo(bedrock);
+        assertThat(MaterialPatterns.fallback().byMaterial()).doesNotContainKey("bedrock");
         for (long seed = 0; seed < 200; seed++) {
-            assertThat(MaterialPatterns.draw(seed).patterns()).doesNotContainKey("bedrock");
+            assertThat(MaterialPatterns.drawn(seed).patterns().byMaterial()).doesNotContainKey("bedrock");
         }
-        assertThat(Materials.get("granite").drawable()).isTrue();
+        assertThat(Materials.standard().get("granite").drawable()).isTrue();
         assertThat(bedrock.wall(UNIT_SQUARE).name()).isEqualTo("bedrock wall");
     }
 
@@ -104,22 +105,23 @@ class MaterialsTest {
         Map<String, String> patterns = new LinkedHashMap<>();
         patterns.put("oak", "timber");
         patterns.put("granite", "setts");
-        Game game = new Game("Dive game", patterns);
+        Game game = new Game("Dive game", new MaterialPatterns(patterns));
 
-        String json = WorldJson.toJson(game);
+        String json = WorldJson.MODEL.toJson(game);
 
         assertThat(json).contains("\"materialPatterns\":{\"oak\":\"timber\",\"granite\":\"setts\"}");
-        assertThat(WorldJson.fromJson(json, Resource.class)).isEqualTo(game);
-        assertThat(WorldJson.toJson(new Game("Test area"))).doesNotContain("materialPatterns");
-        assertThat(WorldJson.fromJson("{\"resourceKind\":\"game\",\"name\":\"g\"}", Game.class).materialPatterns())
+        assertThat(WorldJson.MODEL.fromJson(json, Resource.class)).isEqualTo(game);
+        assertThat(WorldJson.MODEL.toJson(new Game("Test area"))).doesNotContain("materialPatterns");
+        assertThat(WorldJson.MODEL.fromJson("{\"resourceKind\":\"game\",\"name\":\"g\"}", Game.class).materialPatterns()
+                .byMaterial())
                 .isEmpty();
     }
 
     @Test
     void aHandBuiltGameMayOnlyDrawAMaterialWithOneOfItsPatterns() {
-        assertThatThrownBy(() -> new Game("g", Map.of("oak", "ashlar")))
+        assertThatThrownBy(() -> new Game("g", new MaterialPatterns(Map.of("oak", "ashlar"))))
                 .hasMessageStartingWith("materialPatterns: oak is never drawn with 'ashlar'");
-        assertThatThrownBy(() -> new Game("g", Map.of("adamant", "ashlar")))
+        assertThatThrownBy(() -> new Game("g", new MaterialPatterns(Map.of("adamant", "ashlar"))))
                 .hasMessageStartingWith("materialPatterns: unknown material 'adamant'");
     }
 
@@ -130,25 +132,29 @@ class MaterialsTest {
         Game gameB = new Game("Dive game", new GameSeed(42L, "def456"));
 
         assertThat(gameA.materialPatterns()).isEqualTo(gameB.materialPatterns())
-                .isEqualTo(MaterialPatterns.draw(42L).patterns());
-        assertThat(gameA.materialPatterns().keySet())
-                .containsExactlyElementsOf(Materials.all().stream().filter(Material::drawable).map(Material::name).toList());
-        gameA.materialPatterns().forEach((material, pattern) -> assertThat(Materials.get(material).patterns()).contains(pattern));
-        assertThat(gameA.materialPatterns()).containsEntry("oak", "timber").containsEntry("pine", "timber");
+                .isEqualTo(MaterialPatterns.drawn(42L).patterns());
+        assertThat(gameA.materialPatterns().byMaterial().keySet())
+                .containsExactlyElementsOf(Materials.standard().all().stream().filter(Material::drawable)
+                        .map(Material::name).toList());
+        gameA.materialPatterns().byMaterial().forEach((material, pattern) -> assertThat(Materials.standard()
+                .get(material).patterns()).contains(pattern));
+        assertThat(gameA.materialPatterns().byMaterial()).containsEntry("oak", "timber")
+                .containsEntry("pine", "timber");
         assertThat(gameA.remade()).isFalse();
 
-        String json = WorldJson.toJson(gameA);
+        String json = WorldJson.MODEL.toJson(gameA);
         assertThat(json).contains("\"seed\":{\"value\":42,\"build\":\"abc123\"}");
-        assertThat(WorldJson.fromJson(json, Game.class)).isEqualTo(gameA);
+        assertThat(WorldJson.MODEL.fromJson(json, Game.class)).isEqualTo(gameA);
     }
 
     @Test
     void aMaterialWithOnePatternTakesItWithoutADraw() {
-        Map<String, Draw> draws = MaterialPatterns.draw(3L).draws();
+        Map<String, Draw> draws = MaterialPatterns.drawn(3L).draws();
 
         assertThat(draws).containsKey("game.pattern.granite").doesNotContainKeys("game.pattern.brick",
                 "game.pattern.oak", "game.pattern.pine");
-        assertThat(draws).hasSize((int) Materials.all().stream().filter(material -> material.patterns().size() > 1).count());
+        assertThat(draws).hasSize((int) Materials.standard().all().stream()
+                .filter(material -> material.patterns().size() > 1).count());
         assertThat(draws.values()).allSatisfy(draw -> assertThat(draw).isInstanceOf(Draw.Uniform.class));
     }
 
@@ -156,7 +162,7 @@ class MaterialsTest {
     void differentSeedsMayDrawDifferentMaps() {
         Set<Map<String, String>> maps = new HashSet<>();
         for (long seed = 0; seed < 20; seed++) {
-            maps.add(MaterialPatterns.draw(seed).patterns());
+            maps.add(MaterialPatterns.drawn(seed).patterns().byMaterial());
         }
         assertThat(maps).hasSizeGreaterThan(10);
     }
@@ -166,11 +172,11 @@ class MaterialsTest {
         String stored = "{\"resourceKind\":\"game\",\"name\":\"Dive game\",\"seed\":{\"value\":7,\"build\":\"old\"},"
                 + "\"materialPatterns\":{\"adamant\":\"ashlar\",\"oak\":\"timber\"}}";
 
-        Game game = WorldJson.fromJson(stored, Game.class);
+        Game game = WorldJson.MODEL.fromJson(stored, Game.class);
 
         assertThat(game.remade()).isTrue();
-        assertThat(game.materialPatterns()).isEqualTo(MaterialPatterns.draw(7L).patterns());
-        assertThat(WorldJson.toJson(game)).doesNotContain("adamant").doesNotContain("remade");
+        assertThat(game.materialPatterns()).isEqualTo(MaterialPatterns.drawn(7L).patterns());
+        assertThat(WorldJson.MODEL.toJson(game)).doesNotContain("adamant").doesNotContain("remade");
     }
 
     @Test
@@ -179,12 +185,12 @@ class MaterialsTest {
                 + "\"materialPatterns\":{\"oak\":\"ashlar\"}}";
         String unseeded = "{\"resourceKind\":\"game\",\"name\":\"g\",\"materialPatterns\":{\"oak\":\"ashlar\"}}";
 
-        assertThat(WorldJson.fromJson(seeded, Game.class).materialPatterns())
-                .isEqualTo(MaterialPatterns.draw(9L).patterns());
-        Game handBuilt = WorldJson.fromJson(unseeded, Game.class);
+        assertThat(WorldJson.MODEL.fromJson(seeded, Game.class).materialPatterns())
+                .isEqualTo(MaterialPatterns.drawn(9L).patterns());
+        Game handBuilt = WorldJson.MODEL.fromJson(unseeded, Game.class);
         assertThat(handBuilt.remade()).isTrue();
         assertThat(handBuilt.materialPatterns()).as("no seed: each material's first")
-                .isEqualTo(Materials.fallbackPatterns());
+                .isEqualTo(MaterialPatterns.fallback());
     }
 
     @Test

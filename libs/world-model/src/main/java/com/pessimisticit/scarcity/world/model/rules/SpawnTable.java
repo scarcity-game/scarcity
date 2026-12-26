@@ -32,7 +32,7 @@ public record SpawnTable(DungeonBranch dungeonBranch) {
 
     /** @throws IllegalArgumentException if the branch names no species, or a species or an item there isn't or twice */
     public SpawnTable {
-        Check.positive(dungeonBranch.squareMetresPerMob(), "squareMetresPerMob");
+        Check.of("squareMetresPerMob").positive(dungeonBranch.squareMetresPerMob());
         Set<String> names = new HashSet<>();
         for (List<String> mobs : dungeonBranch.mobs().values()) {
             for (String name : mobs) {
@@ -51,7 +51,7 @@ public record SpawnTable(DungeonBranch dungeonBranch) {
     }
 
     private static void checkFinds(DungeonBranch dungeonBranch) {
-        Check.positive(dungeonBranch.squareMetresPerFind(), "squareMetresPerFind");
+        Check.of("squareMetresPerFind").positive(dungeonBranch.squareMetresPerFind());
         Set<String> names = new HashSet<>();
         for (List<Find> finds : dungeonBranch.finds().values()) {
             for (Find find : finds) {

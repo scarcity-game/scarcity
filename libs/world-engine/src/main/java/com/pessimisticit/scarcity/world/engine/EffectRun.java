@@ -8,7 +8,7 @@ import com.pessimisticit.scarcity.world.model.Creature;
 import com.pessimisticit.scarcity.world.model.Draw;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Equipment;
-import com.pessimisticit.scarcity.world.model.Faction;
+import com.pessimisticit.scarcity.world.model.Factions;
 import com.pessimisticit.scarcity.world.model.Heard;
 import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.Stash;
@@ -22,7 +22,6 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.SortedMap;
@@ -250,7 +249,7 @@ final class EffectRun implements EffectContext {
     }
 
     @Override
-    public Map<String, Faction> factions() {
+    public Factions factions() {
         return areaRun.factions();
     }
 
@@ -292,7 +291,7 @@ final class EffectRun implements EffectContext {
 
     @Override
     public void result(Record record) {
-        this.result = record == null ? null : WorldJson.toObject(record);
+        this.result = record == null ? null : WorldJson.MODEL.toObject(record);
     }
 
     @Override

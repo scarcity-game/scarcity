@@ -47,7 +47,7 @@ public final class Appearances {
     public record Look(@JsonProperty(required = true) String overlay, Map<String, String> colours,
             Map<String, String> recolour) {
         public Look {
-            Check.text(overlay, "overlay");
+            Check.of("overlay").text(overlay);
             colours = colours == null ? Map.of() : Collections.unmodifiableMap(new LinkedHashMap<>(colours));
             recolour = recolour == null ? Map.of() : Collections.unmodifiableMap(new LinkedHashMap<>(recolour));
         }

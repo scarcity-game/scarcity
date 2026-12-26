@@ -27,7 +27,7 @@ class GameRelationsTest extends DbTest {
 
     @Test
     void anAreaIsLoadedWithItsGamesRelations() {
-        Map<String, Faction> arena = Map.of("goblin", new Faction(List.of("beast")));
+        Factions arena = new Factions(Map.of("goblin", new Faction(List.of("beast"))));
         String area = areaIn(new Game("Arena").withFactions(arena));
         AreaSnapshot snapshot = tx.execute(_ -> areaRepository.load(area));
         assertThat(snapshot.factions()).isEqualTo(arena);

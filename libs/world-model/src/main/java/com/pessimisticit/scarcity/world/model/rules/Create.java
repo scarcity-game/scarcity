@@ -26,10 +26,10 @@ public final class Create implements Effect<Create.Params> {
             ActionSpec actionSpec,
             @JsonInclude(JsonInclude.Include.NON_EMPTY) List<Item> items) {
         public Params {
-            Check.text(parent, "parent");
-            Check.required(entity, "state");
+            Check.of("parent").text(parent);
+            Check.of("state").required(entity);
             items = items == null ? List.of() : List.copyOf(items);
-            items.forEach(item -> Check.required(item, "items"));
+            items.forEach(item -> Check.of("items").required(item));
         }
 
         /** An entity that holds nothing. */

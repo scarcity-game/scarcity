@@ -146,7 +146,7 @@ abstract class CaveLevelContract {
         Layout layout = layout(seed);
         for (Entity wall : layout.walls()) {
             assertThat(wall.prototype()).isEqualTo("wall");
-            assertThat(WorldJson.fromJson(WorldJson.toJson(wall), Entity.class)).isEqualTo(wall);
+            assertThat(WorldJson.MODEL.fromJson(WorldJson.MODEL.toJson(wall), Entity.class)).isEqualTo(wall);
         }
         // Every point just round a corner of an open cell is in an open cell or a wall: no hole at a vertex.
         // (A grid of points near the open space, as for squares, doesn't work here: rock behind a

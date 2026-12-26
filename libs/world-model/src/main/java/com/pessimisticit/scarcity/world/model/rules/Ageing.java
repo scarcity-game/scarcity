@@ -22,8 +22,8 @@ public record Ageing(String into, @JsonProperty(required = true) Spawn.Interval 
     private static final Map<String, Ageing> STANDARD = load();
 
     public Ageing {
-        into = into == null ? null : Check.text(into, "into");
-        Check.required(after, "after");
+        into = into == null ? null : Check.of("into").text(into);
+        Check.of("after").required(after);
     }
 
     /** The file's shape: {@code {"ageing": {prototype: {"into", "after": {mean, sd, min, max}}}}}. */
@@ -48,12 +48,12 @@ public record Ageing(String into, @JsonProperty(required = true) Spawn.Interval 
     /** Draws how long {@code entity}'s stage lasts, starts its {@code age}, and returns the wait. */
     public double start(EffectContext ctx, String entity) {
         double wait = drawWait(ctx);
-        ctx.startAction(entity, new ActionSpec(Age.NAME, WorldJson.toObject(new Age.Params(wait))));
+        ctx.startAction(entity, new ActionSpec(Age.NAME, WorldJson.MODEL.toObject(new Age.Params(wait))));
         return wait;
     }
 
     private static Map<String, Ageing> load() {
         return Collections.unmodifiableMap(
-                new LinkedHashMap<>(WorldJson.fromResource("/ageing.json", File.class).ageing()));
+                new LinkedHashMap<>(WorldJson.MODEL.fromResource("/ageing.json", File.class).ageing()));
     }
 }

@@ -1,8 +1,8 @@
 package com.pessimisticit.scarcity.world.model.rules;
 
 import com.pessimisticit.scarcity.world.model.Entity;
-import com.pessimisticit.scarcity.world.model.Ids;
 import com.pessimisticit.scarcity.world.model.Item;
+import com.pessimisticit.scarcity.world.model.ResourceKind;
 import java.util.List;
 import java.util.Objects;
 
@@ -27,8 +27,8 @@ public record Departure(Entity entity, List<Item> items, String fromStairs, Stri
     public Departure {
         Objects.requireNonNull(entity, "entity");
         items = List.copyOf(items);
-        Ids.require("entity", fromStairs);
-        Ids.require("entity", toStairs);
-        Ids.require("area", toArea);
+        ResourceKind.ENTITY.requireId(fromStairs);
+        ResourceKind.ENTITY.requireId(toStairs);
+        ResourceKind.AREA.requireId(toArea);
     }
 }

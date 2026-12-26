@@ -45,7 +45,7 @@ public final class Step implements Action<Step.Params> {
 
     public record Params(@JsonProperty(required = true) Position to) {
         public Params {
-            Check.required(to, "to");
+            Check.of("to").required(to);
         }
     }
 

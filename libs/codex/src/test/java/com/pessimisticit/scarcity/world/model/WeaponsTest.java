@@ -77,11 +77,11 @@ class WeaponsTest {
                 .isCloseTo(ogre.naturalProtection().slashing() + cap.protection().slashing() * cap.coverage(),
                         within(1e-12));
         assertThat(((Creature) Prototypes.get("goblin")).protection()).isEqualTo(Protection.NONE);
-        Creature read = (Creature) WorldJson.fromJson(WorldJson.toJson(capped), Entity.class);
+        Creature read = (Creature) WorldJson.MODEL.fromJson(WorldJson.MODEL.toJson(capped), Entity.class);
         assertThat(read.naturalProtection()).isEqualTo(ogre.naturalProtection());
         assertThat(read.wornProtection()).isEqualTo(cap.worn());
-        assertThat(WorldJson.toTree(capped).has("naturalProtection")).isTrue();
-        assertThat(WorldJson.toTree(capped).has("wornProtection")).isTrue();
+        assertThat(WorldJson.MODEL.toTree(capped).has("naturalProtection")).isTrue();
+        assertThat(WorldJson.MODEL.toTree(capped).has("wornProtection")).isTrue();
     }
 
     @Test
@@ -96,11 +96,11 @@ class WeaponsTest {
     void aCreaturesWeaponsAreWrittenAndReadBack() {
         WeaponStats sword = weapon("short-sword");
         Creature goblin = ((Creature) Prototypes.get("goblin")).withWielding(new Wielding(sword, 1100.0));
-        assertThat(WorldJson.toTree(goblin).get("naturalWeapon").get("skill").asString()).isEqualTo("unarmed");
-        Creature read = (Creature) WorldJson.fromJson(WorldJson.toJson(goblin), Entity.class);
+        assertThat(WorldJson.MODEL.toTree(goblin).get("naturalWeapon").get("skill").asString()).isEqualTo("unarmed");
+        Creature read = (Creature) WorldJson.MODEL.fromJson(WorldJson.MODEL.toJson(goblin), Entity.class);
         assertThat(read.naturalWeapon()).isEqualTo(goblin.naturalWeapon());
         assertThat(read.wielding()).isEqualTo(new Wielding(sword, 1100.0));
-        assertThat(WorldJson.toTree(read.withWielding(null)).has("wielding")).isFalse();
+        assertThat(WorldJson.MODEL.toTree(read.withWielding(null)).has("wielding")).isFalse();
     }
 
     private static WeaponStats weapon(String prototype) {

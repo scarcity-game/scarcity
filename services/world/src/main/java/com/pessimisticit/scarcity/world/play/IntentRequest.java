@@ -20,8 +20,8 @@ public record IntentRequest(
         JsonNode reported) {
 
     public IntentRequest {
-        Check.text(entity, "entity");
-        Check.required(actionSpec, "actionSpec");
+        Check.of("entity").text(entity);
+        Check.of("actionSpec").required(actionSpec);
         reported = reported == null ? null : reported.deepCopy();
     }
 

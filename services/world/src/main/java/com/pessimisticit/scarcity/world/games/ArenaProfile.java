@@ -45,7 +45,7 @@ class ArenaProfile implements GameProfile {
 
     @Override
     public Games.Made make(JsonNode options, Owner owner) {
-        ArenaGame.Options arenaOptions = WorldJson.fromJson(options, ArenaGame.Options.class, "options");
+        ArenaGame.Options arenaOptions = WorldJson.MODEL.fromJson(options, ArenaGame.Options.class, "options");
         characterForm.check(arenaOptions.character());
         return games.arena(arenaOptions, owner);
     }

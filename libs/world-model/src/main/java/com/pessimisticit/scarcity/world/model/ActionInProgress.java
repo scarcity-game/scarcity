@@ -22,14 +22,14 @@ public record ActionInProgress(
     public static final double FOREVER = 1.0e12;
 
     public ActionInProgress {
-        Check.text(type, "type");
-        params = Check.required(params, "params").deepCopy();
-        Check.finite(start, "start");
-        Check.finite(end, "end");
+        Check.of("type").text(type);
+        params = Check.of("params").required(params).deepCopy();
+        Check.of("start").finite(start);
+        Check.of("end").finite(end);
         if (end < start) {
             throw new IllegalArgumentException("end: must not be before start (" + start + "), got " + end);
         }
-        Check.required(timing, "timing");
+        Check.of("timing").required(timing);
         if (seq != null && seq < 0) {
             throw new IllegalArgumentException("seq: must be >= 0, got " + seq);
         }

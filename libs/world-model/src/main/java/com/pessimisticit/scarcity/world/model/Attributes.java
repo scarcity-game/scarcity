@@ -10,10 +10,10 @@ import java.util.random.RandomGenerator;
 public record Attributes(double level, double strength, double dexterity, double intelligence) {
 
     public Attributes {
-        Check.positive(level, "level");
-        Check.positive(strength, "strength");
-        Check.positive(dexterity, "dexterity");
-        Check.positive(intelligence, "intelligence");
+        Check.of("level").positive(level);
+        Check.of("strength").positive(strength);
+        Check.of("dexterity").positive(dexterity);
+        Check.of("intelligence").positive(intelligence);
     }
 
     /**

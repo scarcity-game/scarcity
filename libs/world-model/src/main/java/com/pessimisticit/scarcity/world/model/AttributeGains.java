@@ -8,9 +8,9 @@ package com.pessimisticit.scarcity.world.model;
 public record AttributeGains(double strength, double dexterity, double intelligence) {
 
     public AttributeGains {
-        Check.nonNegative(strength, "attributeGains.strength");
-        Check.nonNegative(dexterity, "attributeGains.dexterity");
-        Check.nonNegative(intelligence, "attributeGains.intelligence");
+        Check.of("attributeGains.strength").nonNegative(strength);
+        Check.of("attributeGains.dexterity").nonNegative(dexterity);
+        Check.of("attributeGains.intelligence").nonNegative(intelligence);
     }
 
     /** {@code attributes} one character level on: each attribute plus its gain, the level unchanged. */

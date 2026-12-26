@@ -94,6 +94,6 @@ final class Forecast {
         double reach = other.shape().contactDistance(areaRun.area().radiusBetween(mover, other));
         List<String> resources = List.of(event.entity(), event.other());
         List<Position> at = List.of(mover.position(), other.position());
-        return WorldJson.toObject(new ContactBody(resources, at, reach));
+        return WorldJson.MODEL.toObject(new ContactBody(resources, at, reach));
     }
 }

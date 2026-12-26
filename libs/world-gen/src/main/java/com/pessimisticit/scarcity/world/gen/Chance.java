@@ -53,7 +53,7 @@ public final class Chance {
      * ({@code MaterialPatterns}, libs/world-model).
      */
     public Material wallMaterial() {
-        List<Material> all = Materials.all().stream().filter(Material::drawable).toList();
+        List<Material> all = Materials.standard().all().stream().filter(Material::drawable).toList();
         return all.get(categorical(all.stream().map(Material::weight).toList()));
     }
 

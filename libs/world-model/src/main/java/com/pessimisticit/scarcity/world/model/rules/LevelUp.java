@@ -26,7 +26,7 @@ public final class LevelUp implements Effect<LevelUp.Params> {
 
     public record Params(@JsonProperty(required = true) String entity, @JsonProperty(required = true) int level) {
         public Params {
-            Check.text(entity, "entity");
+            Check.of("entity").text(entity);
             if (level < 2) {
                 throw new IllegalArgumentException("level: must be >= 2, got " + level);
             }

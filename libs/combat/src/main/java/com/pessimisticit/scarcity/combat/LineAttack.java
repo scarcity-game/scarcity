@@ -49,9 +49,9 @@ public final class LineAttack implements Effect<LineAttack.Params> {
             @JsonProperty(required = true) String target,
             @JsonProperty(required = true) String item) {
         public Params {
-            Check.text(source, "source");
-            Check.text(target, "target");
-            Check.text(item, "item");
+            Check.of("source").text(source);
+            Check.of("target").text(target);
+            Check.of("item").text(item);
         }
     }
 

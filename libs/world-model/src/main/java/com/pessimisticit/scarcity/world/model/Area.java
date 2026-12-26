@@ -102,8 +102,8 @@ public final class Area extends Resource {
     @Override
     protected void validate() {
         super.validate();
-        Check.text(name, "name");
-        Check.nonNegative(Check.required(time, "time"), "time");
+        Check.of("name").text(name);
+        Check.of("time").nonNegative(Check.of("time").required(time));
         depth = depth == null ? 0 : depth;
         if (depth < 0) {
             throw new IllegalArgumentException("depth: must not be negative, got " + depth);
@@ -113,7 +113,7 @@ public final class Area extends Resource {
             throw new IllegalArgumentException("pending: nobody is active, so nobody is pending");
         }
         if (passage != null) {
-            Check.positive(passage, "passage");
+            Check.of("passage").positive(passage);
         }
     }
 

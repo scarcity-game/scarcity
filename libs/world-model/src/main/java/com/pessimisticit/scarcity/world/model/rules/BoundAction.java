@@ -70,7 +70,7 @@ public record BoundAction<P extends Record>(Action<P> action, P params) {
     }
 
     public ObjectNode paramsJson() {
-        return WorldJson.toObject(params);
+        return WorldJson.MODEL.toObject(params);
     }
 
     /** The {@code action} key of an entity that starts this at {@code start}; {@code seq} may be null. */

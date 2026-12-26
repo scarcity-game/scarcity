@@ -22,7 +22,7 @@ public final class ItemPrototypes {
      * @throws IllegalArgumentException if no item class has it
      */
     public static Item get(String prototype) {
-        Check.text(prototype, "prototype");
+        Check.of("prototype").text(prototype);
         Item item = PROTOTYPES.get(prototype);
         if (item == null) {
             throw new IllegalArgumentException("prototype: no item prototype '" + prototype + "'");

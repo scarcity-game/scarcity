@@ -399,14 +399,14 @@ public abstract class Creature extends Entity {
     protected void validate() {
         super.validate();
         aptitudes = Skills.checkedAptitudes(aptitudes);
-        regeneration = Check.optionalPositive(regeneration, "regeneration");
+        regeneration = Check.of("regeneration").optionalPositive(regeneration);
         if (regenerationWhenStruck != null) {
-            Check.probability(regenerationWhenStruck, "regenerationWhenStruck");
+            Check.of("regenerationWhenStruck").probability(regenerationWhenStruck);
         }
         if (attributeGains != null && attributes() == null) {
             throw new IllegalArgumentException("attributeGains: only a creature with attributes has them");
         }
-        if (category != null && Category.of(Check.text(category, "category")).isEmpty()) {
+        if (category != null && Category.of(Check.of("category").text(category)).isEmpty()) {
             throw new IllegalArgumentException("category: unknown '" + category + "', not one of "
                     + Category.standard().keySet());
         }

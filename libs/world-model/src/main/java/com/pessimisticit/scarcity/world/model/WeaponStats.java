@@ -28,14 +28,14 @@ public record WeaponStats(
         @JsonInclude(JsonInclude.Include.NON_NULL) Double finesse) {
 
     public WeaponStats {
-        Check.text(skill, "skill");
-        Check.positive(damage, "damage");
-        Check.required(damageTypes, "damageTypes");
-        Check.positive(accuracy, "accuracy");
-        Check.positive(reach, "reach");
-        Check.positive(strikeTime, "strikeTime");
+        Check.of("skill").text(skill);
+        Check.of("damage").positive(damage);
+        Check.of("damageTypes").required(damageTypes);
+        Check.of("accuracy").positive(accuracy);
+        Check.of("reach").positive(reach);
+        Check.of("strikeTime").positive(strikeTime);
         if (finesse != null) {
-            Check.probability(finesse, "finesse");
+            Check.of("finesse").probability(finesse);
             finesse = finesse == 0.0 ? null : finesse;
         }
     }

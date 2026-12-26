@@ -130,7 +130,7 @@ class CommitTest extends DbTest {
     void eachUpdateAppliedToWhatTheStoreHeldGivesWhatItHoldsNow() throws Exception {
         Map<String, ObjectNode> before = new HashMap<>();
         for (String id : List.of(room.area, room.orbiter, room.pillar, room.rat, room.pebbles)) {
-            before.put(id, (ObjectNode) WorldJson.toTree(resourceStore.get(id).orElseThrow()));
+            before.put(id, (ObjectNode) WorldJson.MODEL.toTree(resourceStore.get(id).orElseThrow()));
         }
         advance(room.area, room.throwAtPillar(), Room.hitAndBreak(), T0);
         for (Change c : batches(room.area, 1).getFirst().changes()) {
@@ -138,7 +138,7 @@ class CommitTest extends DbTest {
             assertThat(c.version()).as(c.id()).isEqualTo(stored.version());
             if (c.kind() == Change.Kind.UPDATE) {
                 assertThat(c.applyTo(before.get(c.id())).equals(ChangeBatch.Change::compareNodes,
-                        WorldJson.toTree(stored))).as(c.id()).isTrue();
+                        WorldJson.MODEL.toTree(stored))).as(c.id()).isTrue();
             }
         }
     }

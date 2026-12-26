@@ -11,8 +11,8 @@ public record LastSeen(
         @JsonProperty(required = true) double time) {
 
     public LastSeen {
-        Ids.require(ResourceKind.ENTITY.prefix(), entity);
-        Check.required(position, "position");
-        Check.nonNegative(time, "time");
+        ResourceKind.ENTITY.requireId(entity);
+        Check.of("position").required(position);
+        Check.of("time").nonNegative(time);
     }
 }

@@ -25,7 +25,7 @@ public final class Sleep implements Action<Sleep.Params> {
 
     /** The spec of a sleep. */
     public static ActionSpec specFor() {
-        return new ActionSpec(NAME, WorldJson.toObject(new Params()));
+        return new ActionSpec(NAME, WorldJson.MODEL.toObject(new Params()));
     }
 
     @Override

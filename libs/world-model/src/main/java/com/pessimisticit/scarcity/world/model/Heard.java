@@ -22,8 +22,8 @@ public record Heard(
         @JsonProperty(required = true) double time) {
 
     public Heard {
-        Check.required(kind, "kind");
-        Check.positive(loudness, "loudness");
-        Check.nonNegative(time, "time");
+        Check.of("kind").required(kind);
+        Check.of("loudness").positive(loudness);
+        Check.of("time").nonNegative(time);
     }
 }

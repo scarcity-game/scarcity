@@ -38,17 +38,17 @@ public interface Race {
             double hpPerLevel, double regeneration, Attributes attributes, AttributeGains attributeGains, Body body, BloodColor bloodColor,
             WeaponStats naturalWeapon) {
         public Profile {
-            Check.text(category, "category");
-            Check.positive(mass, "mass");
-            Check.positive(speed, "speed");
-            Check.positive(vision, "vision");
-            Check.positive(radius, "radius");
-            Check.positive(hp, "hp");
-            Check.positive(hpPerLevel, "hpPerLevel");
-            Check.positive(regeneration, "regeneration");
-            Check.required(attributes, "attributes");
-            Check.required(attributeGains, "attributeGains");
-            Check.required(naturalWeapon, "naturalWeapon");
+            Check.of("category").text(category);
+            Check.of("mass").positive(mass);
+            Check.of("speed").positive(speed);
+            Check.of("vision").positive(vision);
+            Check.of("radius").positive(radius);
+            Check.of("hp").positive(hp);
+            Check.of("hpPerLevel").positive(hpPerLevel);
+            Check.of("regeneration").positive(regeneration);
+            Check.of("attributes").required(attributes);
+            Check.of("attributeGains").required(attributeGains);
+            Check.of("naturalWeapon").required(naturalWeapon);
         }
     }
 }

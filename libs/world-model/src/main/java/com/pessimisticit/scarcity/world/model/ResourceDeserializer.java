@@ -64,7 +64,7 @@ final class ResourceDeserializer extends StdDeserializer<Resource> {
             throw reference(DatabindException.from(parser, key + ": required"), key);
         }
         for (E constant : type.getEnumConstants()) {
-            if (WorldJson.toJson(constant).equals("\"" + value + "\"")) {
+            if (WorldJson.MODEL.toJson(constant).equals("\"" + value + "\"")) {
                 return constant;
             }
         }

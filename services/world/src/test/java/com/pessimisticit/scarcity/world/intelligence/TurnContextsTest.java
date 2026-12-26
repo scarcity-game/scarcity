@@ -8,6 +8,7 @@ import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Faction;
+import com.pessimisticit.scarcity.world.model.Factions;
 import com.pessimisticit.scarcity.world.model.LastSeen;
 import com.pessimisticit.scarcity.world.model.Materials;
 import com.pessimisticit.scarcity.world.model.Memory;
@@ -30,7 +31,7 @@ import org.junit.jupiter.api.Test;
 class TurnContextsTest {
 
     private static final URI BASE_URL = URI.create("http://microbe:8080");
-    private static final Map<String, Faction> ARENA = Map.of("goblin", new Faction(List.of("beast")));
+    private static final Factions ARENA = new Factions(Map.of("goblin", new Faction(List.of("beast"))));
     private static final String AREA = "area:00000000-0000-4000-8000-000000000002";
     private static final String MOUSE = "entity:00000000-0000-4000-8000-0000000000a1";
     private static final String NEAR = "entity:00000000-0000-4000-8000-0000000000a2";
@@ -127,7 +128,8 @@ class TurnContextsTest {
         String bare = "entity:00000000-0000-4000-8000-0000000000a7";
         String hidden = "entity:00000000-0000-4000-8000-0000000000a8";
         List<Entity> entities = new ArrayList<>(snapshot.entities());
-        entities.add(stored(Materials.get("granite").wall(List.of(new Position(-3.0, -2.0), new Position(-2.0, -2.0),
+        entities.add(stored(Materials.standard().get("granite")
+                .wall(List.of(new Position(-3.0, -2.0), new Position(-2.0, -2.0),
                 new Position(-2.0, 3.0), new Position(-3.0, 3.0))), bare));
         entities.add(stored(mouse(new Position(-4.0, 0.5)), hidden));
         AreaSnapshot walled = new AreaSnapshot(snapshot.area(), entities, new TreeMap<>(), Map.of(),
@@ -239,7 +241,7 @@ class TurnContextsTest {
                 stored(mouse(new Position(0.6, 0.5)), NEAR),
                 stored(mouse(new Position(10.5, 0.5)), FAR),
                 stored(Prototypes.get("blood").withPosition(new Position(0.55, 0.5)), BLOOD),
-                stored(Materials.get("granite").wall(wallCell), WALL));
+                stored(Materials.standard().get("granite").wall(wallCell), WALL));
         Map<String, Cell> byId = new TreeMap<>();
         cells.forEach(cell -> byId.put(cell.id(), cell));
         Area area = (Area) new Area("test", 3.0).withId(AREA);

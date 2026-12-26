@@ -5,7 +5,6 @@ import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.Draw;
 import com.pessimisticit.scarcity.world.model.Entity;
-import com.pessimisticit.scarcity.world.model.Faction;
 import com.pessimisticit.scarcity.world.model.Factions;
 import com.pessimisticit.scarcity.world.model.Heard;
 import com.pessimisticit.scarcity.world.model.Item;
@@ -45,7 +44,7 @@ public final class FakeContext implements EffectContext {
     public final Map<String, List<String>> held = new HashMap<>();
     public Record result;
     /** The game's faction relations the rules see; the standard ones by default. */
-    public Map<String, Faction> factions = Factions.standard();
+    public Factions factions = Factions.standard();
     private final Area area;
     private final RandomGenerator random;
 
@@ -156,7 +155,7 @@ public final class FakeContext implements EffectContext {
     public final SortedMap<String, Cell> cells = new TreeMap<>();
 
     @Override
-    public Map<String, Faction> factions() {
+    public Factions factions() {
         return factions;
     }
 

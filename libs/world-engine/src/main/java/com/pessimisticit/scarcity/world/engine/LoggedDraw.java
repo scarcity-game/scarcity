@@ -18,7 +18,7 @@ public record LoggedDraw(String forWhat, Draw draw) {
     public ObjectNode toJson() {
         ObjectNode node = JsonNodeFactory.instance.objectNode();
         node.put("for", forWhat);
-        node.setAll(WorldJson.toObject(draw));
+        node.setAll(WorldJson.MODEL.toObject(draw));
         return node;
     }
 }

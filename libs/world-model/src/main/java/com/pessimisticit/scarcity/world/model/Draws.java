@@ -23,8 +23,8 @@ public final class Draws {
 
     /** {@code mean + sd * N(0, 1)}; {@code sd} may be 0. */
     public static Draw.Gaussian gaussian(RandomGenerator rng, double mean, double sd) {
-        Check.finite(mean, "mean");
-        Check.nonNegative(sd, "sd");
+        Check.of("mean").finite(mean);
+        Check.of("sd").nonNegative(sd);
         return new Draw.Gaussian(mean, sd, null, mean + sd * rng.nextGaussian());
     }
 
@@ -33,8 +33,8 @@ public final class Draws {
      * accepted value is drawn into the record.
      */
     public static Draw.Gaussian truncatedGaussian(RandomGenerator rng, double mean, double sd, double min, double max) {
-        Check.finite(mean, "mean");
-        Check.positive(sd, "sd");
+        Check.of("mean").finite(mean);
+        Check.of("sd").positive(sd);
         Draw.Truncate truncate = new Draw.Truncate(min, max);
         for (int i = 0; i < MAX_ATTEMPTS; i++) {
             double value = mean + sd * rng.nextGaussian();
@@ -55,22 +55,22 @@ public final class Draws {
      * 20 sd away, so it only matters for a large {@code fraction}.
      */
     public static Draw.Gaussian vary(RandomGenerator rng, double value, double fraction) {
-        Check.positive(value, "value");
-        Check.positive(fraction, "fraction");
+        Check.of("value").positive(value);
+        Check.of("fraction").positive(fraction);
         return truncatedGaussian(rng, value, fraction * value, Double.MIN_VALUE, VARY_CEILING * value);
     }
 
     /** True when {@code uniformValue < probability}, {@code uniformValue} uniform in [0, 1). */
     public static Draw.Bernoulli bernoulli(RandomGenerator rng, double probability) {
-        Check.probability(probability, "p");
+        Check.of("p").probability(probability);
         double uniformValue = rng.nextDouble();
         return new Draw.Bernoulli(probability, uniformValue, uniformValue < probability);
     }
 
     /** A value uniform in {@code [min, max)}. */
     public static Draw.Uniform uniform(RandomGenerator rng, double min, double max) {
-        Check.finite(min, "min");
-        Check.finite(max, "max");
+        Check.of("min").finite(min);
+        Check.of("max").finite(max);
         return new Draw.Uniform(min, max, min + (max - min) * rng.nextDouble());
     }
 
@@ -79,7 +79,7 @@ public final class Draws {
         if (weights.isEmpty()) {
             throw new IllegalArgumentException("weights: at least one is needed");
         }
-        weights.forEach(weight -> Check.positive(weight, "weights"));
+        weights.forEach(weight -> Check.of("weights").positive(weight));
         double uniformValue = rng.nextDouble();
         return new Draw.Categorical(weights, uniformValue, pick(weights, uniformValue));
     }

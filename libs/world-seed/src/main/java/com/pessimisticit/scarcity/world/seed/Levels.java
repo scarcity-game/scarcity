@@ -267,7 +267,7 @@ public final class Levels {
         Floor floor = Floor.values()[chance.index(Floor.values().length)];
         List<FilledStash> finds = new Finds(spawnTable, depth).scatter(box, layout, rng);
         return new Level(depth, shape.width(), shape.height(), shape.cellSide(), passerRadius, material,
-                layout.walls(material, Materials.get(Materials.BEDROCK)),
+                layout.walls(material, Materials.standard().get(Materials.BEDROCK)),
                 layout.cells(), layout.up(), up, down, mobs, finds,
                 typed(tessellation.type(), tessellation.params(shape.width(), shape.height(), shape.cellSide())),
                 typed(generator.type(), generator.params(passerRadius + WorldGen.MARGIN)),

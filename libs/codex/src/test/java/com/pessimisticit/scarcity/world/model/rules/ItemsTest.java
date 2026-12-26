@@ -37,7 +37,7 @@ class ItemsTest {
     }
 
     private static ActionSpec spec(String type, String item) {
-        return new ActionSpec(type, WorldJson.toObject(new ItemAction.Params(item)));
+        return new ActionSpec(type, WorldJson.MODEL.toObject(new ItemAction.Params(item)));
     }
 
     /** A goblin at (5.6, 4), a wild dog at (2, 2), and a stash at (5, 4). */

@@ -29,8 +29,8 @@ public final class SpawnMake implements Effect<SpawnMake.Params> {
 
     public record Params(@JsonProperty(required = true) String den, @JsonProperty(required = true) Spawn.Params spawn) {
         public Params {
-            Check.text(den, "den");
-            Check.required(spawn, "spawn");
+            Check.of("den").text(den);
+            Check.of("spawn").required(spawn);
         }
     }
 

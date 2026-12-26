@@ -26,7 +26,7 @@ public final class Train implements Action<Train.Params> {
 
     public record Params(@JsonProperty(required = true) String skill, @JsonProperty(required = true) int points) {
         public Params {
-            Check.text(skill, "skill");
+            Check.of("skill").text(skill);
             if (points < 1) {
                 throw new IllegalArgumentException("points: must be >= 1, got " + points);
             }
@@ -35,7 +35,7 @@ public final class Train implements Action<Train.Params> {
 
     /** The spec of a training of {@code points} in {@code skill}, which needs no collaborators: what a controller sends. */
     public static ActionSpec specFor(String skill, int points) {
-        return new ActionSpec(NAME, WorldJson.toObject(new Params(skill, points)));
+        return new ActionSpec(NAME, WorldJson.MODEL.toObject(new Params(skill, points)));
     }
 
     @Override

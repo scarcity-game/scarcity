@@ -15,8 +15,8 @@ public final class Skills {
     static Map<String, Double> checked(Map<String, Double> found) {
         Map<String, Double> checked = new LinkedHashMap<>();
         if (found != null) {
-            found.forEach((name, value) -> checked.put(Check.text(name, "skills"),
-                    Check.nonNegative(Check.required(value, "skills." + name), "skills." + name)));
+            found.forEach((name, value) -> checked.put(Check.of("skills").text(name),
+                    Check.of("skills." + name).nonNegative(Check.of("skills." + name).required(value))));
         }
         return Collections.unmodifiableMap(checked);
     }
@@ -32,8 +32,8 @@ public final class Skills {
     static Map<String, Double> checkedAptitudes(Map<String, Double> found) {
         Map<String, Double> checked = new LinkedHashMap<>();
         if (found != null) {
-            found.forEach((name, value) -> checked.put(Check.text(name, "aptitudes"),
-                    Check.positive(Check.required(value, "aptitudes." + name), "aptitudes." + name)));
+            found.forEach((name, value) -> checked.put(Check.of("aptitudes").text(name),
+                    Check.of("aptitudes." + name).positive(Check.of("aptitudes." + name).required(value))));
         }
         return Collections.unmodifiableMap(checked);
     }

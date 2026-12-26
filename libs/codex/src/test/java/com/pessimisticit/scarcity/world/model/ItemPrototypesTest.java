@@ -26,14 +26,14 @@ class ItemPrototypesTest {
     void aStoredItemReadsBackAsItsClassWithItsOwnValues() {
         Item sword = ItemPrototypes.get(Longsword.PROTOTYPE).<Item>withId("item:00000000-0000-4000-8000-000000000001")
                 .withEquipped(true);
-        String json = WorldJson.toJson(sword).replace("\"damage\":2.8", "\"damage\":3.1");
+        String json = WorldJson.MODEL.toJson(sword).replace("\"damage\":2.8", "\"damage\":3.1");
 
-        Resource read = WorldJson.fromJson(json, Resource.class);
+        Resource read = WorldJson.MODEL.fromJson(json, Resource.class);
 
         assertThat(read).isInstanceOf(Longsword.class);
         assertThat(((Longsword) read).weapon().damage()).as("the stored value, not the class's").isEqualTo(3.1);
         assertThat(((Item) read).equipped()).isTrue();
-        assertThat(WorldJson.toJson(read)).isEqualTo(json);
+        assertThat(WorldJson.MODEL.toJson(read)).isEqualTo(json);
     }
 
     @Test
@@ -41,7 +41,7 @@ class ItemPrototypesTest {
         String json = "{\"resourceKind\":\"item\",\"prototype\":\"nonesuch\",\"name\":\"nonesuch\","
                 + "\"measure\":\"unique\",\"mass\":1.0}";
 
-        assertThatThrownBy(() -> WorldJson.fromJson(json, Resource.class)).hasMessageContaining("nonesuch");
+        assertThatThrownBy(() -> WorldJson.MODEL.fromJson(json, Resource.class)).hasMessageContaining("nonesuch");
     }
 
     @Test
@@ -54,7 +54,7 @@ class ItemPrototypesTest {
 
     @Test
     void theDumpIsEveryItemClassAsItsPrototype() throws IOException {
-        List<String> lines = ItemPrototypes.all().values().stream().map(WorldJson::toJson).toList();
+        List<String> lines = ItemPrototypes.all().values().stream().map(WorldJson.MODEL::toJson).toList();
         String text = String.join("\n", lines) + "\n";
         if (Boolean.getBoolean("golden.update")) {
             Files.writeString(DUMP, text, StandardCharsets.UTF_8);

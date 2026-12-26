@@ -25,17 +25,19 @@ import tools.jackson.databind.node.ObjectNode;
  * coerced ({@code "1.0"} is not a number), every key must be one the model
  * knows (an unknown key is an error, never dropped), and every error is a
  * {@link WorldJsonException} that names the key. Optional values are left
- * out of the output, never written as {@code null}.
+ * out of the output, never written as {@code null}. There is one: {@link #MODEL}.
  */
 public final class WorldJson {
 
+    private static final String MISSING = "Missing required creator property";
+
     /**
-     * Every reading rule is set here, not left to the defaults: they are model
+     * The model's mapping. Every reading rule is set here, not left to the defaults: they are model
      * rules, and Jackson 3 changed some defaults (unknown keys were accepted).
      * Key order is Jackson's: the {@code @JsonPropertyOrder} keys first, then
      * the rest alphabetically (#246).
      */
-    private static final ObjectMapper MAPPER = JsonMapper.builder()
+    public static final WorldJson MODEL = new WorldJson(JsonMapper.builder()
             .enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
             .disable(MapperFeature.ALLOW_COERCION_OF_SCALARS)
             .enable(DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES)
@@ -43,11 +45,12 @@ public final class WorldJson {
             .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
             .changeDefaultPropertyInclusion(incl -> JsonInclude.Value.construct(JsonInclude.Include.NON_NULL,
                     JsonInclude.Include.NON_NULL))
-            .build();
+            .build());
 
-    private static final String MISSING = "Missing required creator property";
+    private final ObjectMapper mapper;
 
-    private WorldJson() {
+    private WorldJson(ObjectMapper mapper) {
+        this.mapper = mapper;
     }
 
     /**
@@ -55,36 +58,36 @@ public final class WorldJson {
      * node types a parser gives ({@code 8812} is an int node, not a long one)
      * and the tree equals the same JSON read from the database.
      */
-    public static JsonNode toTree(Object value) {
+    public JsonNode toTree(Object value) {
         try {
-            return MAPPER.readTree(toJson(value));
+            return mapper.readTree(toJson(value));
         } catch (JacksonException e) {
             throw new IllegalStateException("cannot read back " + value.getClass().getSimpleName(), e);
         }
     }
 
     /** JSON text as a tree, read with the model's rules (one value, nothing after it). */
-    public static JsonNode readTree(String json) {
-        return MAPPER.readTree(json);
+    public JsonNode readTree(String json) {
+        return mapper.readTree(json);
     }
 
     /** {@link #toTree} of a value that maps to a JSON object (a record). */
-    public static ObjectNode toObject(Object value) {
+    public ObjectNode toObject(Object value) {
         if (toTree(value) instanceof ObjectNode object) {
             return object;
         }
         throw new IllegalArgumentException(value.getClass().getSimpleName() + " is not a JSON object");
     }
 
-    public static String toJson(Object value) {
+    public String toJson(Object value) {
         try {
-            return MAPPER.writeValueAsString(value);
+            return mapper.writeValueAsString(value);
         } catch (JacksonException e) {
             throw new IllegalStateException("cannot write " + value.getClass().getSimpleName(), e);
         }
     }
 
-    public static <T> T fromJson(JsonNode tree, Class<T> type) {
+    public <T> T fromJson(JsonNode tree, Class<T> type) {
         return fromJson(tree, type, type.getSimpleName());
     }
 
@@ -92,17 +95,17 @@ public final class WorldJson {
      * Like {@link #fromJson(JsonNode, Class)}, with {@code what} in place of
      * the record's name in the message: {@code "step params at 'to': x: required"}.
      */
-    public static <T> T fromJson(JsonNode tree, Class<T> type, String what) {
+    public <T> T fromJson(JsonNode tree, Class<T> type, String what) {
         try {
-            return checked(type.cast(MAPPER.treeToValue(tree, type)));
+            return checked(type.cast(mapper.treeToValue(tree, type)));
         } catch (JacksonException | IllegalArgumentException | ClassCastException e) {
             throw invalid(what, e);
         }
     }
 
-    public static <T> T fromJson(String json, Class<T> type) {
+    public <T> T fromJson(String json, Class<T> type) {
         try {
-            return checked(type.cast(MAPPER.readValue(json, type)));
+            return checked(type.cast(mapper.readValue(json, type)));
         } catch (JacksonException | IllegalArgumentException | ClassCastException e) {
             throw invalid(type.getSimpleName(), e);
         }
@@ -114,7 +117,7 @@ public final class WorldJson {
      *
      * @throws IllegalStateException if there is no such resource
      */
-    public static <T> T fromResource(String path, Class<T> type) {
+    public <T> T fromResource(String path, Class<T> type) {
         try (InputStream in = WorldJson.class.getResourceAsStream(path)) {
             if (in == null) {
                 throw new IllegalStateException("missing resource " + path);

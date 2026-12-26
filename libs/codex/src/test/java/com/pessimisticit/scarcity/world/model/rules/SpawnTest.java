@@ -68,7 +68,7 @@ class SpawnTest {
         assertThat(ctx.started.get(0).id()).isEqualTo(DEN);
         ActionSpec spec = ctx.started.get(0).actionSpec();
         assertThat(spec.type()).isEqualTo("spawn");
-        assertThat(WorldJson.fromJson(spec.params(), Spawn.Params.class, "spawn").waited()).isEqualTo(2.5);
+        assertThat(WorldJson.MODEL.fromJson(spec.params(), Spawn.Params.class, "spawn").waited()).isEqualTo(2.5);
     }
 
     @Test

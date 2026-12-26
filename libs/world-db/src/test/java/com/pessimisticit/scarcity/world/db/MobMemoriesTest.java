@@ -95,7 +95,7 @@ class MobMemoriesTest extends DbTest {
         assertThat(mobMemories.load(area).of(goblin)).isEqualTo(Memory.NONE);
         remember(goblin, SEEN);
         assertThat(mobMemories.load(area).of(goblin)).isEqualTo(SEEN);
-        assertThat(WorldJson.toJson(resourceStore.get(goblin).orElseThrow())).doesNotContain("lastSeen");
+        assertThat(WorldJson.MODEL.toJson(resourceStore.get(goblin).orElseThrow())).doesNotContain("lastSeen");
         remember(goblin, Memory.NONE);
         assertThat(mobMemories.load(area).of(goblin)).isEqualTo(Memory.NONE);
     }

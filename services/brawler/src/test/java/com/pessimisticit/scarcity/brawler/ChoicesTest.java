@@ -57,8 +57,8 @@ class ChoicesTest {
     static final String FAR_DOG = "entity:00000000-0000-4000-8000-000000000025";
     private static final Controller BRAWLER = new Controller.Service("brawler");
     /** An arena's relations: goblins and beasts fight each other, nobody fights players. */
-    static final Map<String, Faction> ARENA = Map.of("goblin", new Faction(List.of("beast")),
-            "beast", new Faction(List.of("goblin")));
+    static final Factions ARENA = new Factions(Map.of("goblin", new Faction(List.of("beast")),
+            "beast", new Faction(List.of("goblin"))));
 
     private final Paths paths = new Paths(ObservationRegistry.NOOP, "brawler");
     private final Quarry quarry = new Quarry(paths);
@@ -92,7 +92,7 @@ class ChoicesTest {
                 .withDamageable(true).withHp(10.0).withId(HERO).withVersion(1);
     }
 
-    private static Choice.Situation situation(Entity self, Map<String, Faction> factions, Entity... others) {
+    private static Choice.Situation situation(Entity self, Factions factions, Entity... others) {
         Map<String, Entity> entities = new LinkedHashMap<>();
         entities.put(self.id(), self);
         for (Entity e : others) {
@@ -143,7 +143,8 @@ class ChoicesTest {
     @Test
     void aQuarryInReachBehindAWallIsReachedRoundItAndThenStruck() {
         // A wall 0.05 m thick between them, from y = -1 to y = 1; the gap across it is 0.13, within reach.
-        Entity wall = Materials.get("granite").wall(List.of(new Position(0.27, -1.0), new Position(0.32, -1.0),
+        Entity wall = Materials.standard().get("granite").wall(List.of(new Position(0.27, -1.0),
+                new Position(0.32, -1.0),
                 new Position(0.32, 1.0), new Position(0.27, 1.0))).withId(FAR_DOG).withVersion(1);
         Entity dog = dog(DOG, 0.6, 0.0);
         Entity self = goblin(SELF, 0.0, 0.0);
@@ -186,7 +187,7 @@ class ChoicesTest {
     @Test
     void aNeutralStrikesBackAtAFoe() {
         Entity self = goblin(SELF, 0.0, 0.0);
-        Map<String, Faction> none = Map.of();
+        Factions none = new Factions(Map.of());
         assertThat(only(situation(self, none, goblin(KIN, 0.6, 0.0))).actionSpec().type()).isEqualTo("step");
         assertThat(only(situation(self.withFoe(KIN), none, goblin(KIN, 0.6, 0.0))).actionSpec())
                 .isEqualTo(Strike.specFor(KIN));
@@ -241,7 +242,7 @@ class ChoicesTest {
 
     /** A wall from x = 2 to 2.2. */
     private static Entity granite(String id, double minY, double maxY) {
-        return Materials.get("granite").wall(List.of(new Position(2.0, minY), new Position(2.2, minY),
+        return Materials.standard().get("granite").wall(List.of(new Position(2.0, minY), new Position(2.2, minY),
                 new Position(2.2, maxY), new Position(2.0, maxY))).withId(id).withVersion(1);
     }
 
@@ -299,7 +300,7 @@ class ChoicesTest {
 
     @Test
     void oneOutOfSightOfAFightComesToLook() {
-        Entity wall = Materials.get("granite").wall(List.of(new Position(2.0, -9.0), new Position(2.2, -9.0),
+        Entity wall = Materials.standard().get("granite").wall(List.of(new Position(2.0, -9.0), new Position(2.2, -9.0),
                 new Position(2.2, 2.0), new Position(2.0, 2.0))).withId(KIN).withVersion(1);
         Entity fighter = hero(5.0, 0.0);
         Entity self = goblin(SELF, 0.0, 0.0);

@@ -82,7 +82,7 @@ class DormancyTest {
         assertThat(store.area().time()).isEqualTo(315.0);
         assertThat(asked.of(RAT)).containsExactly(10.0);
         assertThat(store.version(RAT)).isEqualTo(version);
-        Entity read = WorldJson.fromJson(WorldJson.toJson(store.state(RAT)), Entity.class);
+        Entity read = WorldJson.MODEL.fromJson(WorldJson.MODEL.toJson(store.state(RAT)), Entity.class);
         assertThat(read.dormant()).as("as stored").isTrue();
     }
 

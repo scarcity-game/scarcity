@@ -77,7 +77,7 @@ class DamageTest {
         assertThat(result.taken()).isEqualTo(2.5);
         assertThat(result.types().get("bludgeoning")).isEqualTo(new Damage.Part(2.5, 0.0, 1.0, 2.5));
         assertThat(result.types().get("slashing")).isEqualTo(new Damage.Part(0.0, 0.0, 1.0, 0.0));
-        assertThat(WorldJson.toTree(ctx.draws.get(0).draw())).isEqualTo(TestArea.tree("""
+        assertThat(WorldJson.MODEL.toTree(ctx.draws.get(0).draw())).isEqualTo(TestArea.tree("""
                 {"dist":"gaussian","mean":2.0,"sd":0.5,"truncate":{"min":0.5,"max":4.0},"value":2.5}"""));
     }
 

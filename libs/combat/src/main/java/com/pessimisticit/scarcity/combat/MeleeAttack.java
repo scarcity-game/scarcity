@@ -98,8 +98,8 @@ public final class MeleeAttack implements Effect<MeleeAttack.Params> {
             @JsonProperty(required = true) String target,
             String shield) {
         public Params {
-            Check.text(source, "source");
-            Check.text(target, "target");
+            Check.of("source").text(source);
+            Check.of("target").text(target);
         }
 
         /** A blow with the source's weapon. */

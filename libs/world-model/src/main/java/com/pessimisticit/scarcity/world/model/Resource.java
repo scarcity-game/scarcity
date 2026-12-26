@@ -88,7 +88,7 @@ public abstract class Resource implements Cloneable {
     /** A copy with this id (checked against the kind's prefix); the caller's type is the resource's own. */
     public final <T extends Resource> T withId(String newId) {
         Resource copy = copy();
-        copy.id = Ids.require(resourceKind().prefix(), newId);
+        copy.id = resourceKind().requireId(newId);
         return self(copy);
     }
 
@@ -138,14 +138,14 @@ public abstract class Resource implements Cloneable {
      */
     protected void validate() {
         if (id != null) {
-            Ids.require(resourceKind().prefix(), id);
+            resourceKind().requireId(id);
         }
         if (version != null && version < 1) {
             throw new IllegalArgumentException("version: must be >= 1, got " + version);
         }
         if (children != null) {
             children = List.copyOf(children);
-            children.forEach(child -> Check.text(child, "children"));
+            children.forEach(child -> Check.of("children").text(child));
         }
         if (childCounts != null) {
             childCounts = Collections.unmodifiableSortedMap(new TreeMap<>(childCounts));
@@ -160,8 +160,8 @@ public abstract class Resource implements Cloneable {
 
     /** Throws if the resource lacks what the store needs: an id and a version. */
     public Resource requireStored() {
-        Check.required(id, "id");
-        Check.required(version, "version");
+        Check.of("id").required(id);
+        Check.of("version").required(version);
         return this;
     }
 
@@ -183,16 +183,16 @@ public abstract class Resource implements Cloneable {
     @Override
     public final boolean equals(Object other) {
         return this == other || other instanceof Resource that
-                && getClass() == that.getClass() && WorldJson.toJson(this).equals(WorldJson.toJson(that));
+                && getClass() == that.getClass() && WorldJson.MODEL.toJson(this).equals(WorldJson.MODEL.toJson(that));
     }
 
     @Override
     public final int hashCode() {
-        return WorldJson.toJson(this).hashCode();
+        return WorldJson.MODEL.toJson(this).hashCode();
     }
 
     @Override
     public final String toString() {
-        return WorldJson.toJson(this);
+        return WorldJson.MODEL.toJson(this);
     }
 }

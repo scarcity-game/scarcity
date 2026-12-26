@@ -139,7 +139,7 @@ class StrikeTest {
     }
 
     private static Entity wall(double minY, double maxY) {
-        return Materials.get("granite").wall(List.of(new Position(0.4, minY), new Position(0.5, minY),
+        return Materials.standard().get("granite").wall(List.of(new Position(0.4, minY), new Position(0.5, minY),
                 new Position(0.5, maxY), new Position(0.4, maxY))).withId(BETWEEN).withVersion(1);
     }
 
@@ -190,13 +190,14 @@ class StrikeTest {
         EffectEntry attack = effect(result, "melee-attack").orElseThrow();
         assertThat(attack.draws()).containsExactly(new LoggedDraw("hit",
                 new Draw.Gaussian(HIT_MEAN, MeleeAttack.HIT_SD, null, HIT_MEAN + MeleeAttack.HIT_SD * 0.5)));
-        assertThat(attack.result()).isEqualTo(WorldJson.toTree(new MeleeAttack.Result(ACCURACY, EVASION, FORCE, true)));
+        assertThat(attack.result()).isEqualTo(WorldJson.MODEL.toTree(new MeleeAttack.Result(ACCURACY, EVASION, FORCE,
+                true)));
         EffectEntry damage = effect(result, "damage").orElseThrow();
         assertThat(damage.cause()).isEqualTo(attack.seq());
         assertThat(damage.draws()).containsExactly(new LoggedDraw("damage",
                 new Draw.Gaussian(MEAN, SD, new Draw.Truncate(0.0, Double.MAX_VALUE), MEAN + SD)));
         assertThat(damage.loggedEffect().params().get("damageTypes"))
-                .isEqualTo(WorldJson.toTree(DamageTypes.BLUDGEONING));
+                .isEqualTo(WorldJson.MODEL.toTree(DamageTypes.BLUDGEONING));
         assertThat(damage.result().get("hpAfter").asDouble()).isEqualTo(10.0 - MEAN - SD, within(1e-12));
         assertThat(strikeStart(result).actionInProgress().end()).isEqualTo(1.0);
     }
@@ -222,7 +223,7 @@ class StrikeTest {
         // hit: -0.112 - 0.7 * 0.5 = -0.462, not above 0
         AdvanceResult result = strike(striker(), target(0.5, 10.0), new ScriptedRandom().normal(-0.5));
         assertThat(effect(result, "melee-attack").orElseThrow().result())
-                .isEqualTo(WorldJson.toTree(new MeleeAttack.Result(ACCURACY, EVASION, FORCE, false)));
+                .isEqualTo(WorldJson.MODEL.toTree(new MeleeAttack.Result(ACCURACY, EVASION, FORCE, false)));
         assertThat(effect(result, "damage")).isEmpty();
         assertThat(((Entity) result.write(TARGET).orElseThrow().resource()).foes()).as("a miss makes a foe too")
                 .containsExactly(STRIKER);
@@ -250,8 +251,8 @@ class StrikeTest {
         AdvanceResult result = strike(striker(), bleeding(0.5, 10.0), new ScriptedRandom().normal(0.5, 1.0, 3.0));
         EffectEntry bleed = effect(result, "bleed").orElseThrow();
         assertThat(bleed.cause()).isEqualTo(effect(result, "damage").orElseThrow().seq());
-        assertThat(bleed.loggedEffect().params().get("from")).isEqualTo(WorldJson.toTree(new Position(0.0, 0.0)));
-        assertThat(bleed.result()).isEqualTo(WorldJson.toTree(new Bleed.Clean(0.55)));
+        assertThat(bleed.loggedEffect().params().get("from")).isEqualTo(WorldJson.MODEL.toTree(new Position(0.0, 0.0)));
+        assertThat(bleed.result()).isEqualTo(WorldJson.MODEL.toTree(new Bleed.Clean(0.55)));
     }
 
     @Test
@@ -292,7 +293,7 @@ class StrikeTest {
                 MeleeAttack.DAMAGE_SD * 3.0 * (1 + Math.log(2.0)), new Draw.Truncate(0.0, Double.MAX_VALUE),
                 3.0 * (1 + Math.log(2.0))));
         assertThat(damage.loggedEffect().params().get("damageTypes"))
-                .isEqualTo(WorldJson.toTree(sword.damageTypes()));
+                .isEqualTo(WorldJson.MODEL.toTree(sword.damageTypes()));
     }
 
     @Test

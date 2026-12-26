@@ -50,7 +50,7 @@ public final class Stain extends Fixed implements Ageable {
         Stain stain = (Stain) Prototypes.get(prototype).copy();
         stain.on = landing.wall();
         stain.direction = landing.direction();
-        stain.bloodColor = Check.required(bloodColor, "bloodColor");
+        stain.bloodColor = Check.of("bloodColor").required(bloodColor);
         stain.validate();
         return (Stain) stain.withPosition(landing.position()).withRadius(radius);
     }
@@ -86,6 +86,6 @@ public final class Stain extends Fixed implements Ageable {
         if (!STAGES.contains(prototype())) {
             throw new IllegalArgumentException("prototype: a stain is one of " + STAGES + ", not '" + prototype() + "'");
         }
-        on = on == null || on.isEmpty() ? null : Ids.require(ResourceKind.ENTITY.prefix(), on);
+        on = on == null || on.isEmpty() ? null : ResourceKind.ENTITY.requireId(on);
     }
 }

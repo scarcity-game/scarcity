@@ -32,9 +32,9 @@ class DiveGameTest extends DbTest {
         assertThat(game.seed()).as("made from a seed, by this build").isNotNull();
         assertThat(game.seed().build()).isEqualTo("unknown");
         assertThat(game.materialPatterns()).as("a pattern per material, from the seed")
-                .isEqualTo(MaterialPatterns.draw(game.seed().value()).patterns());
+                .isEqualTo(MaterialPatterns.drawn(game.seed().value()).patterns());
         String material = ((Entity) get(WorldIds.diveWall(0))).material();
-        assertThat(Materials.get(material).name()).as("the walls' drawn material").isEqualTo(material);
+        assertThat(Materials.standard().get(material).name()).as("the walls' drawn material").isEqualTo(material);
         List<String> children = get(WorldIds.DIVE_AREA).children();
         assertThat(children).startsWith(WorldIds.DIVE_STAIRS_UP, WorldIds.DIVE_STAIRS_DOWN, WorldIds.DIVER,
                 WorldIds.diveMob(0));
@@ -90,7 +90,7 @@ class DiveGameTest extends DbTest {
 
         assertThat(game.remade()).isTrue();
         assertThat(game.materialPatterns())
-                .isEqualTo(MaterialPatterns.draw(game.seed().value()).patterns());
+                .isEqualTo(MaterialPatterns.drawn(game.seed().value()).patterns());
         assertThat(seeder().seed()).as("seeding again reads it and writes nothing").isFalse();
     }
 

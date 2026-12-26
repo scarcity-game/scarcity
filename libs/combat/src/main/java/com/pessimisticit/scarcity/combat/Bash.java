@@ -59,12 +59,12 @@ public final class Bash implements Action<Bash.Params> {
 
     /** The spec of a bash at {@code target}, which needs no collaborators. */
     public static ActionSpec specFor(String target) {
-        return new ActionSpec(NAME, WorldJson.toObject(new Params(target)));
+        return new ActionSpec(NAME, WorldJson.MODEL.toObject(new Params(target)));
     }
 
     public record Params(@JsonProperty(required = true) String target) {
         public Params {
-            Check.text(target, "target");
+            Check.of("target").text(target);
         }
     }
 

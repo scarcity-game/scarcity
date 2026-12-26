@@ -275,7 +275,7 @@ class FogTest {
     @Test
     void asAnAreaItLeavesOutAWallWhoseCellIsNotSeen() {
         String wall = "entity:00000000-0000-4000-8000-0000000000e9";
-        Entity shapeless = WorldJson.fromJson("""
+        Entity shapeless = WorldJson.MODEL.fromJson("""
                 {"resourceKind":"entity","entityKind":"fixed","prototype":"wall","name":"granite wall","overlap":false,
                  "position":{"x":1.0,"y":1.0},"cell":"cell:00000000-0000-4000-8000-000000000099"}""", Entity.class).withId(wall);
         Map<String, Seen> things = new HashMap<>(seen.things());

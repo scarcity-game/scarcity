@@ -12,7 +12,7 @@ import java.util.Map;
 public record Growth(Entity entity) {
 
     public Growth {
-        Check.required(entity, "entity");
+        Check.of("entity").required(entity);
     }
 
     /**

@@ -141,16 +141,16 @@ class TurnDispatchTest extends WorldTest {
         LastSeen gone = new LastSeen("entity:00000000-0000-4000-8000-0000000000f1", here, 0.0);
         LastSeen far = new LastSeen("entity:00000000-0000-4000-8000-0000000000f2", new Position(500.0, 500.0), 0.0);
         jdbc.update("INSERT INTO mob_memory (entity, memory) VALUES (?, ?::jsonb)", WorldIds.ORBITER,
-                WorldJson.toJson(new Memory(List.of(gone, far), null)));
+                WorldJson.MODEL.toJson(new Memory(List.of(gone, far), null)));
         answers(List.of(new Answer(200, WAIT)));
         offerTheOrbitersTurn();
 
         await(() -> intents() == 1);
-        Memory sent = WorldJson.fromJson(ASKED.peek().path("memory").toString(), Memory.class);
+        Memory sent = WorldJson.MODEL.fromJson(ASKED.peek().path("memory").toString(), Memory.class);
         assertThat(sent.lastSeen()).containsExactly(far);
         String saved = jdbc.queryForObject("SELECT memory::text FROM mob_memory WHERE entity = ?", String.class,
                 WorldIds.ORBITER);
-        assertThat(WorldJson.fromJson(saved, Memory.class).lastSeen()).containsExactly(far);
+        assertThat(WorldJson.MODEL.fromJson(saved, Memory.class).lastSeen()).containsExactly(far);
     }
 
     @Test
@@ -168,11 +168,12 @@ class TurnDispatchTest extends WorldTest {
         Heard toTheNorth = new Heard(Noise.Kind.STEP, 2.5, Compass.NORTH, 0.0);
         JsonNode asked = ASKED.stream().filter(request -> request.path("entity").asText().equals(south)).findFirst()
                 .orElseThrow();
-        assertThat(WorldJson.fromJson(asked.path("memory").toString(), Memory.class).heard()).containsExactly(toTheNorth);
+        assertThat(WorldJson.MODEL.fromJson(asked.path("memory").toString(), Memory.class).heard())
+                .containsExactly(toTheNorth);
         assertThat(saved(south).heard()).containsExactly(toTheNorth);
         assertThat(saved(west).heard()).as("though its turn was never answered")
                 .containsExactly(new Heard(Noise.Kind.STEP, 2.5, Compass.EAST, 0.0));
-        assertThat(WorldJson.toJson(resource(south))).as("a client can't read it").doesNotContain("heard");
+        assertThat(WorldJson.MODEL.toJson(resource(south))).as("a client can't read it").doesNotContain("heard");
         assertThat(jdbc.queryForObject("SELECT count(*) FROM area_log WHERE body::text LIKE '%\"heard\"%' OR body::text LIKE "
                 + "'%\"hear\"%'", Integer.class)).as("nor in the log").isZero();
     }
@@ -192,7 +193,7 @@ class TurnDispatchTest extends WorldTest {
         await(() -> intents() == 6);
         List<JsonNode> asked = ASKED.stream().filter(request -> request.path("entity").asText().equals(mob)).toList();
         assertThat(asked).extracting(request -> request.path("since").asDouble()).startsWith(0.0, 3.0);
-        assertThat(WorldJson.fromJson(asked.get(1).path("memory").toString(), Memory.class).heard())
+        assertThat(WorldJson.MODEL.fromJson(asked.get(1).path("memory").toString(), Memory.class).heard())
                 .containsExactly(new Heard(Noise.Kind.STEP, 2.5, Compass.NORTH, 3.0));
     }
 
@@ -205,7 +206,8 @@ class TurnDispatchTest extends WorldTest {
     }
 
     private Memory saved(String mob) {
-        return WorldJson.fromJson(jdbc.queryForObject("SELECT memory::text FROM mob_memory WHERE entity = ?", String.class,
+        return WorldJson.MODEL.fromJson(jdbc.queryForObject("SELECT memory::text FROM mob_memory WHERE entity = ?",
+                String.class,
                 mob), Memory.class);
     }
 
@@ -221,7 +223,8 @@ class TurnDispatchTest extends WorldTest {
                 .startsWith("", "hunt", "hunt", "flee");
         assertThat(jdbc.queryForObject("SELECT memory->'mind'->>'mode' FROM mob_memory WHERE entity = ?", String.class,
                 WorldIds.ORBITER)).isEqualTo("flee");
-        assertThat(WorldJson.toJson(resource(WorldIds.ORBITER))).as("a client can't read it").doesNotContain("mind");
+        assertThat(WorldJson.MODEL.toJson(resource(WorldIds.ORBITER))).as("a client can't read it")
+                .doesNotContain("mind");
     }
 
     @Test

@@ -89,11 +89,11 @@ class QualityTest {
         Item made = new ItemTemplate("greatsword", Quality.MASTERWORK).make(new SplittableRandom(3))
                 .withId("item:00000000-0000-4000-8000-000000000001");
 
-        String json = WorldJson.toJson(made);
-        Resource read = WorldJson.fromJson(json, Resource.class);
+        String json = WorldJson.MODEL.toJson(made);
+        Resource read = WorldJson.MODEL.fromJson(json, Resource.class);
 
-        assertThat(WorldJson.toTree(made).get("quality").asString()).isEqualTo("masterwork");
-        assertThat(WorldJson.toTree(made).get("prototype").asString()).isEqualTo("greatsword");
+        assertThat(WorldJson.MODEL.toTree(made).get("quality").asString()).isEqualTo("masterwork");
+        assertThat(WorldJson.MODEL.toTree(made).get("prototype").asString()).isEqualTo("greatsword");
         assertThat(read).isInstanceOf(ItemPrototypes.get("greatsword").getClass()).isEqualTo(made);
         assertThat(Appearances.worn(made.prototype())).isPresent();
     }

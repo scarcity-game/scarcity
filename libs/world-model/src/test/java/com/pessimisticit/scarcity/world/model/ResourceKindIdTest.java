@@ -5,15 +5,15 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import org.junit.jupiter.api.Test;
 
-class IdsTest {
+class ResourceKindIdTest {
 
     @Test
     void aMintedIdHasItsKindsPrefixAndIsValid() {
         for (ResourceKind kind : ResourceKind.values()) {
             String id = kind.newId();
             assertThat(id).startsWith(kind.prefix() + ":").hasSize(kind.prefix().length() + 37);
-            assertThat(Ids.kindOf(id)).isEqualTo(kind);
-            assertThat(Ids.isValid(id)).isTrue();
+            assertThat(ResourceKind.ofId(id)).isEqualTo(kind);
+            assertThat(kind.owns(id)).isTrue();
         }
     }
 
@@ -21,8 +21,8 @@ class IdsTest {
     void malformedIdsAreRejected() {
         for (String bad : new String[] {"", "entity", "entity:", "entity:not-a-uuid", "thing:00000000-0000-4000-8000-000000000001",
                 "entity:00000000-0000-4000-8000-00000000000A"}) {
-            assertThat(Ids.isValid(bad)).as(bad).isFalse();
+            assertThatThrownBy(() -> ResourceKind.ofId(bad)).as(bad).isInstanceOf(IllegalArgumentException.class);
         }
-        assertThatThrownBy(() -> Ids.kindOf("entity:x")).hasMessage("malformed resource id: entity:x");
+        assertThatThrownBy(() -> ResourceKind.ofId("entity:x")).hasMessage("malformed resource id: entity:x");
     }
 }

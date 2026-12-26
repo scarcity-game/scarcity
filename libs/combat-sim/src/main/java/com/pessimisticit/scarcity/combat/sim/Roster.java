@@ -86,7 +86,7 @@ public record Roster(
 
     /** The roster the committed report is made from. */
     public static Roster standard() {
-        return WorldJson.fromResource("/combat-sim/roster.json", Roster.class);
+        return WorldJson.MODEL.fromResource("/combat-sim/roster.json", Roster.class);
     }
 
     /** A level as the targets name it: {@code 1}, {@code 2.5}. */

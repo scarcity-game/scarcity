@@ -240,7 +240,8 @@ class LevelsTest {
             seen.add(material.name());
             for (Entity wall : level.walls()) {
                 // The walls on the level's edge are bedrock (#387): LevelOutlineTest.
-                Material made = Materials.BEDROCK.equals(wall.material()) ? Materials.get(Materials.BEDROCK) : material;
+                Material made = Materials.BEDROCK.equals(wall.material()) ? Materials.standard().get(Materials.BEDROCK)
+                        : material;
                 assertThat(wall.material()).isEqualTo(made.name());
                 assertThat(wall.name()).isEqualTo(made.name() + " wall");
                 assertThat(wall.mass()).isCloseTo(made.density() * area(wall.polygon()) * 3.0, within(1e-3));
@@ -262,11 +263,12 @@ class LevelsTest {
     @Test
     void theDiveGamesPatternsComeFromItsSeedAndNotFromItsFirstLevel() {
         GameSeed seed = new GameSeed(5L, "abc123");
-        Map<String, String> patterns = new DiveGame("abc123").game(seed).materialPatterns();
+        Map<String, String> patterns = new DiveGame("abc123").game(seed).materialPatterns().byMaterial();
         Levels.Level level = Levels.make(0, new SplittableRandom(5));
 
-        assertThat(patterns).containsOnlyKeys(Materials.all().stream().filter(Material::drawable).map(Material::name).toList())
-                .isEqualTo(MaterialPatterns.draw(5L).patterns());
+        assertThat(patterns).containsOnlyKeys(Materials.standard().all().stream().filter(Material::drawable)
+                .map(Material::name).toList())
+                .isEqualTo(MaterialPatterns.drawn(5L).patterns().byMaterial());
         assertThat(new DiveGame("abc123").game(seed).seed()).isEqualTo(seed);
         assertThat(level.material()).as("the level's first draws are its own")
                 .isEqualTo(Levels.make(0, new SplittableRandom(5)).material());

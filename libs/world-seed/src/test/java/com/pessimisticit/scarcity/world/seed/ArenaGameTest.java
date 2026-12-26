@@ -37,7 +37,7 @@ class ArenaGameTest {
     private static final Owner OWNER = new Owner(SUB, "alice");
 
     private static ArenaGame.Options options(String json) {
-        return WorldJson.fromJson(json, ArenaGame.Options.class);
+        return WorldJson.MODEL.fromJson(json, ArenaGame.Options.class);
     }
 
     private static ArenaGame.Arena make(long seed) {
@@ -53,7 +53,7 @@ class ArenaGameTest {
         List<String> spawned = new ArrayList<>();
         for (Entity den : arena.dens()) {
             assertThat(den.prototype()).isEqualTo("den");
-            Spawn.Params spawn = WorldJson.fromJson(WorldJson.toJson(
+            Spawn.Params spawn = WorldJson.MODEL.fromJson(WorldJson.MODEL.toJson(
                     ((Behaviour.Repeat) den.behaviour()).actionSpec().params()), Spawn.Params.class);
             assertThat(spawn.cap()).isEqualTo(ArenaGame.DEN_CAP);
             spawned.add(spawn.choices().get(0).prototype());
@@ -177,7 +177,7 @@ class ArenaGameTest {
 
     @Test
     void theFightingFactionsAreHostileToEachOtherNotToThePlayer() {
-        Map<String, Faction> factions = make(1).game().factions();
+        Map<String, Faction> factions = make(1).game().factions().byName();
         assertThat(factions).containsOnlyKeys("goblin", "beast");
         assertThat(factions.get("goblin").hostileTo()).containsExactly("beast");
         assertThat(factions.get("beast").hostileTo()).containsExactly("goblin");

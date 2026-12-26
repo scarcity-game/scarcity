@@ -24,7 +24,7 @@ class ClearStepTest {
 
     /** A granite wall, the rectangle from (x0, y0) to (x1, y1). */
     private static Entity wall(double x0, double y0, double x1, double y1) {
-        return Materials.get("granite").wall(List.of(new Position(x0, y0), new Position(x1, y0),
+        return Materials.standard().get("granite").wall(List.of(new Position(x0, y0), new Position(x1, y0),
                 new Position(x1, y1), new Position(x0, y1)));
     }
 
@@ -83,7 +83,7 @@ class ClearStepTest {
                 continue;
             }
             feasible++;
-            Position to = WorldJson.fromJson(plan.actionSpec().params(), Step.Params.class).to();
+            Position to = WorldJson.MODEL.fromJson(plan.actionSpec().params(), Step.Params.class).to();
             assertThat(situation.clearStep(to)).isTrue();
             SplittableRandom replay = new SplittableRandom(seed);
             Position first = cornered.position().toward(2 * Math.PI * replay.nextDouble(), 1.0);

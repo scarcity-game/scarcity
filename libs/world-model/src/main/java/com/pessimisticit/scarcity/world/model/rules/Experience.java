@@ -35,8 +35,8 @@ public final class Experience implements Effect<Experience.Params> {
     public record Params(@JsonProperty(required = true) String dead, String side,
             @JsonProperty(required = true) double level) {
         public Params {
-            Check.text(dead, "dead");
-            Check.positive(level, "level");
+            Check.of("dead").text(dead);
+            Check.of("level").positive(level);
         }
     }
 
@@ -68,7 +68,7 @@ public final class Experience implements Effect<Experience.Params> {
         Map<String, Entity> gaining = new LinkedHashMap<>();
         areaView.entities().forEach((id, entity) -> {
             if (!id.equals(params.dead()) && living(entity)
-                    && Factions.hostile(areaView.factions(), entity, params.dead(), params.side())) {
+                    && areaView.factions().hostile(entity, params.dead(), params.side())) {
                 gaining.put(id, entity);
             }
         });

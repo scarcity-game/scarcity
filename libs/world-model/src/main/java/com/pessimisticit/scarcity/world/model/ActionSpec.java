@@ -12,8 +12,8 @@ public record ActionSpec(
         @JsonProperty(required = true) ObjectNode params) {
 
     public ActionSpec {
-        Check.text(type, "type");
-        params = Check.required(params, "params").deepCopy();
+        Check.of("type").text(type);
+        params = Check.of("params").required(params).deepCopy();
     }
 
     /**

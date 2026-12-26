@@ -53,7 +53,7 @@ final class SocketListener implements WebSocket.Listener {
             handler.heard(ws);
             JsonNode frame = null;
             try {
-                frame = WorldJson.fromJson(whole, JsonNode.class);
+                frame = WorldJson.MODEL.fromJson(whole, JsonNode.class);
             } catch (RuntimeException e) {
                 LOG.warn("unreadable frame from subscriptions: {}", e.toString());
             }

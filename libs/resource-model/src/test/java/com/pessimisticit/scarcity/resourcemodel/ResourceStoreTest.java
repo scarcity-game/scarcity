@@ -3,7 +3,6 @@ package com.pessimisticit.scarcity.resourcemodel;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.pessimisticit.scarcity.world.model.Ids;
 import com.pessimisticit.scarcity.world.model.Resource;
 import com.pessimisticit.scarcity.world.model.ResourceKind;
 import java.util.List;
@@ -58,10 +57,11 @@ class ResourceStoreTest extends AbstractDbTest {
         assertThat(store.get(area).orElseThrow().children()).containsExactly(ent);
         assertThat(store.get(game).orElseThrow().version()).isEqualTo(2);
 
-        WriteResult writeResult = tx.execute(_ -> store.update(resource(Ids.kindOf(ent), 1.25).withId(ent)));
+        WriteResult writeResult = tx.execute(_ -> store.update(resource(ResourceKind.ofId(ent), 1.25).withId(ent)));
         assertThat(writeResult.version()).isEqualTo(2);
         assertThat(writeResult.parentVersion()).isNull();
-        assertThat(tx.execute(_ -> store.update(resource(Ids.kindOf(ent), 2.5).withId(ent))).version()).isEqualTo(3);
+        assertThat(tx.execute(_ -> store.update(resource(ResourceKind.ofId(ent), 2.5).withId(ent))).version())
+                .isEqualTo(3);
         assertThat(value(store.get(ent).orElseThrow())).isEqualTo(2.5);
         assertThat(store.get(area).orElseThrow().version()).isEqualTo(2);
 
@@ -96,7 +96,7 @@ class ResourceStoreTest extends AbstractDbTest {
         long areaV = store.get(area).orElseThrow().version();
 
         tx.executeWithoutResult(status -> {
-            store.update(resource(Ids.kindOf(ent), "after").withId(ent));
+            store.update(resource(ResourceKind.ofId(ent), "after").withId(ent));
             store.create(resource(ResourceKind.ENTITY, 1), area);
             store.delete(ent);
             status.setRollbackOnly();
@@ -111,7 +111,8 @@ class ResourceStoreTest extends AbstractDbTest {
     @Test
     void errors() {
         assertThatThrownBy(() -> tx.executeWithoutResult(
-                _ -> store.update(resource(Ids.kindOf(ResourceKind.ENTITY.newId()), 1).withId(ResourceKind.ENTITY.newId()))))
+                _ -> store.update(resource(ResourceKind.ofId(ResourceKind.ENTITY.newId()), 1)
+                        .withId(ResourceKind.ENTITY.newId()))))
                 .isInstanceOf(ResourceNotFoundException.class);
         assertThatThrownBy(() -> tx.executeWithoutResult(
                 _ -> store.create(resource(ResourceKind.ENTITY, 1),

@@ -155,7 +155,7 @@ class TurnDispatcher implements SmartLifecycle {
     /** The service answered, and world refused the answer: retried, and reported when it is the one that makes the turn stuck. */
     private void refused(TurnOutbox.Due due, TurnDispatch.Refusal refusal, Span span) {
         String reason = refusal.rejection().getMessage();
-        String action = WorldJson.toJson(refusal.actionSpec());
+        String action = WorldJson.MODEL.toJson(refusal.actionSpec());
         span.tag("scarcity.action", action).tag("scarcity.reason", reason);
         Duration delay = retryIn(due, reason);
         try {

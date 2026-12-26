@@ -25,10 +25,10 @@ class TurnRequestTest {
         Cell cell = wallCell();
         Entity mouse = Prototypes.get("mouse").withActions(List.of("step", "wait"))
                 .withPosition(new Position(0.5, 0.5)).withId(MOUSE);
-        Entity wall = Materials.get("granite").wall(cell).withId(WALL);
+        Entity wall = Materials.standard().get("granite").wall(cell).withId(WALL);
         TurnRequest request = request(mouse).entities(List.of(wall)).cells(List.of(cell)).build();
 
-        TurnRequest read = WorldJson.fromJson(WorldJson.toJson(request), TurnRequest.class);
+        TurnRequest read = WorldJson.MODEL.fromJson(WorldJson.MODEL.toJson(request), TurnRequest.class);
 
         assertThat(read.self().id()).isEqualTo(MOUSE);
         assertThat(read.self().actions()).containsExactly("step", "wait");
@@ -45,46 +45,46 @@ class TurnRequestTest {
     void theGamesFactionsComeWithTheTurnAndAbsentIsNone() {
         Entity mouse = Prototypes.get("mouse").withPosition(new Position(0.5, 0.5)).withId(MOUSE);
         TurnRequest request = request(mouse).factions(Factions.standard()).build();
-        assertThat(WorldJson.fromJson(WorldJson.toJson(request), TurnRequest.class).factions())
+        assertThat(WorldJson.MODEL.fromJson(WorldJson.MODEL.toJson(request), TurnRequest.class).factions())
                 .isEqualTo(Factions.standard());
-        String without = WorldJson.toJson(request(mouse).factions(null).build());
+        String without = WorldJson.MODEL.toJson(request(mouse).factions(null).build());
         assertThat(without).doesNotContain("factions");
-        assertThat(WorldJson.fromJson(without, TurnRequest.class).factions()).isEmpty();
+        assertThat(WorldJson.MODEL.fromJson(without, TurnRequest.class).factions().byName()).isEmpty();
     }
 
     @Test
     void whatTheMobRemembersComesWithTheTurnAndAbsentIsNothing() {
         Entity mouse = Prototypes.get("mouse").withPosition(new Position(0.5, 0.5)).withId(MOUSE);
         Memory memory = new Memory(List.of(new LastSeen(WALL, new Position(1.0, 2.0), 3.5)), null);
-        String json = WorldJson.toJson(request(mouse).memory(memory).build());
-        assertThat(WorldJson.fromJson(json, TurnRequest.class).memory()).isEqualTo(memory);
-        ObjectNode old = (ObjectNode) WorldJson.readTree(json);
+        String json = WorldJson.MODEL.toJson(request(mouse).memory(memory).build());
+        assertThat(WorldJson.MODEL.fromJson(json, TurnRequest.class).memory()).isEqualTo(memory);
+        ObjectNode old = (ObjectNode) WorldJson.MODEL.readTree(json);
         old.remove("memory");
-        assertThat(WorldJson.fromJson(old.toString(), TurnRequest.class).memory()).isEqualTo(Memory.NONE);
+        assertThat(WorldJson.MODEL.fromJson(old.toString(), TurnRequest.class).memory()).isEqualTo(Memory.NONE);
     }
 
     @Test
     void anUnknownKeyOfTheRequestOrItsMemoryIsIgnoredButNotOneOfAnEntity() {
         Entity mouse = Prototypes.get("mouse").withPosition(new Position(0.5, 0.5)).withId(MOUSE);
-        ObjectNode newer = WorldJson.toObject(request(mouse).build());
+        ObjectNode newer = WorldJson.MODEL.toObject(request(mouse).build());
         newer.put("weather", "rain");
         ((ObjectNode) newer.path("memory")).put("smelt", "blood");
-        assertThat(WorldJson.fromJson(newer.toString(), TurnRequest.class).memory()).isEqualTo(Memory.NONE);
+        assertThat(WorldJson.MODEL.fromJson(newer.toString(), TurnRequest.class).memory()).isEqualTo(Memory.NONE);
         ((ObjectNode) newer.path("self")).put("weather", "rain");
-        assertThatThrownBy(() -> WorldJson.fromJson(newer.toString(), TurnRequest.class))
+        assertThatThrownBy(() -> WorldJson.MODEL.fromJson(newer.toString(), TurnRequest.class))
                 .isInstanceOf(WorldJsonException.class).hasMessageContaining("weather: unknown key");
     }
 
     @Test
     void anUnknownKeyOfTheAnswerOrItsMindIsIgnoredButNotOneOfTheAction() {
-        ActionSpec wait = new ActionSpec("wait", WorldJson.toObject(Map.of("duration", 1.0)));
+        ActionSpec wait = new ActionSpec("wait", WorldJson.MODEL.toObject(Map.of("duration", 1.0)));
         TurnAnswer answer = new TurnAnswer(wait, null, new Mind(Mind.Mode.HUNT, 1.0, null, null));
-        ObjectNode newer = WorldJson.toObject(answer);
+        ObjectNode newer = WorldJson.MODEL.toObject(answer);
         newer.put("weather", "rain");
         ((ObjectNode) newer.path("mind")).put("mood", "sulky");
-        assertThat(WorldJson.fromJson(newer.toString(), TurnAnswer.class)).isEqualTo(answer);
+        assertThat(WorldJson.MODEL.fromJson(newer.toString(), TurnAnswer.class)).isEqualTo(answer);
         ((ObjectNode) newer.path("actionSpec")).put("weather", "rain");
-        assertThatThrownBy(() -> WorldJson.fromJson(newer.toString(), TurnAnswer.class))
+        assertThatThrownBy(() -> WorldJson.MODEL.fromJson(newer.toString(), TurnAnswer.class))
                 .isInstanceOf(WorldJsonException.class).hasMessageContaining("weather: unknown key");
     }
 
@@ -97,9 +97,9 @@ class TurnRequestTest {
 
     @Test
     void anAnswerWithoutReportedLeavesTheKeyOut() {
-        ActionSpec wait = new ActionSpec("wait", WorldJson.toObject(Map.of("duration", 1.0)));
-        String json = WorldJson.toJson(new TurnAnswer(wait, null, null));
+        ActionSpec wait = new ActionSpec("wait", WorldJson.MODEL.toObject(Map.of("duration", 1.0)));
+        String json = WorldJson.MODEL.toJson(new TurnAnswer(wait, null, null));
         assertThat(json).doesNotContain("reported");
-        assertThat(WorldJson.fromJson(json, TurnAnswer.class).actionSpec().type()).isEqualTo("wait");
+        assertThat(WorldJson.MODEL.fromJson(json, TurnAnswer.class).actionSpec().type()).isEqualTo("wait");
     }
 }

@@ -94,7 +94,7 @@ class ChannelTest {
     @Test
     void aWallInterruptsTheStepAtTheMoversRadiusAndIsLoggedAsTheContact() {
         String wall = "entity:00000000-0000-4000-8000-0000000000b1";
-        Entity stone = Materials.get("granite").wall(List.of(
+        Entity stone = Materials.standard().get("granite").wall(List.of(
                 new Position(7.0, 6.0), new Position(9.0, 6.0), new Position(9.0, 6.5), new Position(7.0, 6.5)));
         Store store = room().put(ORBITER, Room.orbiter().withRadius(0.3)).put(wall, stone);
         AdvanceResult result = store.advance(Room.intent(Room.stepTo(8.0, 6.5)), new ScriptedRandom());

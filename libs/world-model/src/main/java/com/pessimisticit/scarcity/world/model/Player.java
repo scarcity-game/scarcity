@@ -40,8 +40,8 @@ public final class Player extends Creature {
     /** The same player made with this class and background. */
     public Player withCharacter(String newCharacterClass, String newBackground) {
         Player copy = copy();
-        copy.characterClass = Check.text(newCharacterClass, "characterClass");
-        copy.background = Check.text(newBackground, "background");
+        copy.characterClass = Check.of("characterClass").text(newCharacterClass);
+        copy.background = Check.of("background").text(newBackground);
         return copy;
     }
 

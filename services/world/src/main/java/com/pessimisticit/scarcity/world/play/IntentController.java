@@ -36,7 +36,7 @@ public class IntentController {
     @PostMapping(path = "/api/world/intents", consumes = MediaType.APPLICATION_JSON_VALUE,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public Intents.Advanced post(@RequestBody JsonNode body, Authentication auth) {
-        IntentRequest request = WorldJson.fromJson(body, IntentRequest.class, "intent");
+        IntentRequest request = WorldJson.MODEL.fromJson(body, IntentRequest.class, "intent");
         try {
             Intents.Advanced advanced = intents.post(Callers.of(auth), request);
             count("ok");

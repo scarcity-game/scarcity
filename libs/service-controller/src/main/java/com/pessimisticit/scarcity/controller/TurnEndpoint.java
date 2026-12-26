@@ -95,7 +95,7 @@ class TurnEndpoint {
                         error(HttpStatus.UNPROCESSABLE_CONTENT, "no feasible choice, and the entity can't wait"));
             }
             Outcome outcome = decision.kind() == Planner.Kind.FALLBACK ? Outcome.FALLBACK : Outcome.OK;
-            return new Played(outcome, ResponseEntity.ok(WorldJson.toJson(decision.answer())));
+            return new Played(outcome, ResponseEntity.ok(WorldJson.MODEL.toJson(decision.answer())));
         } catch (WorldJsonException | IllegalArgumentException e) {
             return new Played(Outcome.INVALID, error(HttpStatus.BAD_REQUEST, e.getMessage()));
         } catch (RuntimeException e) {
@@ -115,7 +115,7 @@ class TurnEndpoint {
                         String.valueOf(body.getBytes(StandardCharsets.UTF_8).length));
         return context.observe(() -> {
             Observation parse = Observation.createNotStarted(turnName + ".parse", observations);
-            TurnRequest request = parse.observe(() -> WorldJson.fromJson(body, TurnRequest.class));
+            TurnRequest request = parse.observe(() -> WorldJson.MODEL.fromJson(body, TurnRequest.class));
             context.highCardinalityKeyValue("scarcity.turn.entities", String.valueOf(request.entities().size()));
             context.highCardinalityKeyValue("scarcity.turn.cells", String.valueOf(request.cells().size()));
             return Observation.createNotStarted(turnName + ".situation", observations)
@@ -125,6 +125,6 @@ class TurnEndpoint {
 
     private static ResponseEntity<String> error(HttpStatus status, String message) {
         return ResponseEntity.status(status).contentType(MediaType.APPLICATION_JSON)
-                .body(WorldJson.toJson(Map.of("error", String.valueOf(message))));
+                .body(WorldJson.MODEL.toJson(Map.of("error", String.valueOf(message))));
     }
 }

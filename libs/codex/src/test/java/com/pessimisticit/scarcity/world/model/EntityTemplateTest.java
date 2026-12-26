@@ -10,26 +10,27 @@ class EntityTemplateTest {
 
     @Test
     void aTemplateRoundTripsAndPlacesAsAnIdleEntity() {
-        EntityTemplate template = WorldJson.fromJson("{\"prototype\":\"pebble\"}", EntityTemplate.class);
-        assertThat(WorldJson.toJson(template)).isEqualTo("{\"prototype\":\"pebble\"}");
+        EntityTemplate template = WorldJson.MODEL.fromJson("{\"prototype\":\"pebble\"}", EntityTemplate.class);
+        assertThat(WorldJson.MODEL.toJson(template)).isEqualTo("{\"prototype\":\"pebble\"}");
         Entity entity = template.at(new Position(8.0, 4.0));
         assertThat(entity.position()).isEqualTo(new Position(8.0, 4.0));
         assertThat(entity.idle()).isTrue();
         assertThat(entity).isInstanceOf(Mob.class);
-        assertThat(WorldJson.toTree(entity)).isEqualTo(Fixtures.tree("""
+        assertThat(WorldJson.MODEL.toTree(entity)).isEqualTo(Fixtures.tree("""
                 {"resourceKind":"entity","entityKind":"mob","prototype":"pebble","name":"pebble","position":{"x":8.0,"y":4.0},"mass":30.0,"speed":6.0,"radius":0.015,"overlap":true,"damageable":false,"stepReach":30.0,
                 "appearance":{"category":"stone","colours":{"body":"#8d8a84","accent":"#b4b0a8","detail":"#5f5c57","outline":"#26231f"},"overlays":[],"equipment":[]}}"""));
     }
 
     @Test
     void aTemplateNamesAKnownPrototype() {
-        assertThatThrownBy(() -> WorldJson.fromJson("{\"prototype\":\"dragon\"}", EntityTemplate.class))
+        assertThatThrownBy(() -> WorldJson.MODEL.fromJson("{\"prototype\":\"dragon\"}", EntityTemplate.class))
                 .hasMessageContaining("unknown prototype 'dragon'");
-        assertThatThrownBy(() -> WorldJson.fromJson("{\"prototype\":\"../pebble\"}", EntityTemplate.class))
+        assertThatThrownBy(() -> WorldJson.MODEL.fromJson("{\"prototype\":\"../pebble\"}", EntityTemplate.class))
                 .hasMessageContaining("not a prototype name");
-        assertThatThrownBy(() -> WorldJson.fromJson("{}", EntityTemplate.class))
+        assertThatThrownBy(() -> WorldJson.MODEL.fromJson("{}", EntityTemplate.class))
                 .hasMessage("EntityTemplate at 'prototype': prototype: required");
-        assertThatThrownBy(() -> WorldJson.fromJson("{\"prototype\":\"pebble\",\"hp\":1.0}", EntityTemplate.class))
+        assertThatThrownBy(() -> WorldJson.MODEL.fromJson("{\"prototype\":\"pebble\",\"hp\":1.0}",
+                EntityTemplate.class))
                 .hasMessage("EntityTemplate at 'hp': hp: unknown key");
     }
 

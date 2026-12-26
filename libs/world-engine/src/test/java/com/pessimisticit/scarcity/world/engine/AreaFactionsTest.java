@@ -16,7 +16,7 @@ class AreaFactionsTest {
         AreaSnapshot standard = Room.walled(10.0).snapshot();
         assertThat(new AreaRun(standard).factions()).isEqualTo(Factions.standard());
 
-        Map<String, Faction> own = Map.of("goblin", new Faction(List.of("vermin")));
+        Factions own = new Factions(Map.of("goblin", new Faction(List.of("vermin"))));
         AreaSnapshot custom = new AreaSnapshot(standard.area(), standard.entities(), standard.items(), standard.roots(),
                 standard.cells(), own);
         assertThat(new AreaRun(custom).factions()).isEqualTo(own);

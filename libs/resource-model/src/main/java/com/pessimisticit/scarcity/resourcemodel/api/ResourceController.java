@@ -5,7 +5,6 @@ import com.pessimisticit.scarcity.resourcemodel.Page;
 import com.pessimisticit.scarcity.resourcemodel.ResourceQuery;
 import com.pessimisticit.scarcity.resourcemodel.ResourceStore;
 import com.pessimisticit.scarcity.resourcemodel.VersionChecksum;
-import com.pessimisticit.scarcity.world.model.Ids;
 import com.pessimisticit.scarcity.world.model.Resource;
 import com.pessimisticit.scarcity.world.model.ResourceKind;
 import java.util.LinkedHashMap;
@@ -74,7 +73,7 @@ public class ResourceController {
 
     @GetMapping("/{id}/children")
     public Page<Resource> children(@PathVariable String id, @RequestParam Map<String, String> params) {
-        Ids.kindOf(id);
+        ResourceKind.ofId(id);
         String type = params.get("type");
         ResourceKind kind = type == null || type.isEmpty() ? null : ResourceKind.of(type);
         Paging paging = Paging.of(params);
@@ -91,7 +90,7 @@ public class ResourceController {
     @GetMapping("/{id}/versions")
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public Versions versions(@PathVariable String id) {
-        Ids.kindOf(id);
+        ResourceKind.ofId(id);
         Map<String, Long> versions = resourceStore.versions(id);
         if (versions.isEmpty()) {
             throw new NotFound(id);
@@ -112,7 +111,7 @@ public class ResourceController {
         if (ids.isEmpty() || ids.size() > MAX_IDS) {
             throw new IllegalArgumentException("id: give 1 to " + MAX_IDS + ", got " + ids.size());
         }
-        ids.forEach(Ids::kindOf);
+        ids.forEach(ResourceKind::ofId);
         return new Found(resourceStore.getAll(ids));
     }
 
@@ -123,7 +122,7 @@ public class ResourceController {
     @GetMapping("/{id}")
     public ResponseEntity<Resource> get(@PathVariable String id,
             @RequestHeader(value = HttpHeaders.IF_NONE_MATCH, required = false) String ifNoneMatch) {
-        Ids.kindOf(id);
+        ResourceKind.ofId(id);
         Resource resource = resourceStore.get(id).orElseThrow(() -> new NotFound(id));
         String etag = "\"" + resource.version() + "\"";
         if (matches(ifNoneMatch, etag)) {

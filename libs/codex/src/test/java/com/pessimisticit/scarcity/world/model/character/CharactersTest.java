@@ -101,6 +101,6 @@ class CharactersTest {
         Corpse corpse = Corpse.of((Creature) player.<Player>withPosition(new Position(1.0, 1.0)));
         assertThat(corpse.name()).isEqualTo("alice corpse");
         assertThat(corpse.appearance()).isEqualTo(Appearances.of("human").orElseThrow());
-        assertThat(WorldJson.toJson(corpse)).contains("\"of\":\"human\"");
+        assertThat(WorldJson.MODEL.toJson(corpse)).contains("\"of\":\"human\"");
     }
 }

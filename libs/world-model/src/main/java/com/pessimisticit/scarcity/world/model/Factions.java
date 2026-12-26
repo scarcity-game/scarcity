@@ -1,61 +1,79 @@
 package com.pessimisticit.scarcity.world.model;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonValue;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * The faction relations (docs/creatures.md, "Factions"): faction name to its {@link Faction}. The
- * standard map is {@code /factions.json}; a game may set its own ({@link Game#factions()}). A
- * faction a map doesn't list is neutral.
+ * The faction relations (docs/creatures.md, "Factions"): faction name to its {@link Faction}, in the
+ * order written; in JSON, that object. The standard ones are {@code /factions.json}; a game may set
+ * its own ({@link Game#factions()}). A faction they don't list is neutral.
  */
-public final class Factions {
+public record Factions(@JsonValue Map<String, Faction> byName) {
 
     /** The side of every player entity, whatever its faction. */
     public static final String PLAYER = "player";
 
-    private Factions() {
+    /** No relations: every faction is neutral. */
+    public static final Factions NONE = new Factions(Map.of());
+
+    /** Copies {@code byName}, unchecked: whoever holds relations calls {@link #checked()}. */
+    @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
+    public Factions {
+        byName = Collections.unmodifiableMap(new LinkedHashMap<>(Check.of("factions").required(byName)));
     }
 
     /** The file's shape: {@code {"factions": {name: {"hostileTo": [...]}}}}. */
-    record File(@JsonProperty(required = true) Map<String, Faction> factions) {
+    record File(@JsonProperty(required = true) Factions factions) {
     }
 
     /** The standard relations, in the file's order. */
-    public static Map<String, Faction> standard() {
+    public static Factions standard() {
         return Standard.RELATIONS;
     }
 
     /**
-     * Whether {@code self} would attack {@code other} under {@code factions}: {@code other} is one of
-     * its foes, or {@code other}'s {@link Entity#side() side} is in the {@code hostileTo} of {@code self}'s faction.
+     * Whether {@code self} would attack {@code other}: {@code other} is one of its foes, or
+     * {@code other}'s {@link Entity#side() side} is in the {@code hostileTo} of {@code self}'s faction.
      */
-    public static boolean hostile(Map<String, Faction> factions, Entity self, Entity other) {
-        return hostile(factions, self, other.id(), other.side());
+    public boolean hostile(Entity self, Entity other) {
+        return hostile(self, other.id(), other.side());
     }
 
-    /** {@link #hostile(Map, Entity, Entity)} for another that is no longer there: its id and its {@link Entity#side() side}. */
-    public static boolean hostile(Map<String, Faction> factions, Entity self, String otherId, String otherSide) {
+    /** {@link #hostile(Entity, Entity)} for another that is gone: its id and its {@link Entity#side() side}. */
+    public boolean hostile(Entity self, String otherId, String otherSide) {
         if (self.foes().contains(otherId)) {
             return true;
         }
-        Faction own = self.faction() == null ? null : factions.get(self.faction());
+        Faction own = self.faction() == null ? null : byName.get(self.faction());
         return otherSide != null && own != null && own.hostileTo().contains(otherSide);
     }
 
-    /** {@code factions} checked and in order, unmodifiable. */
-    static Map<String, Faction> checked(Map<String, Faction> factions) {
-        Map<String, Faction> copy = new LinkedHashMap<>();
-        Check.required(factions, "factions").forEach((name, faction) ->
-                copy.put(Check.text(name, "factions"), Check.required(faction, "factions." + name)));
-        return Collections.unmodifiableMap(copy);
+    /** Whether none is listed, which also leaves the key out of JSON. */
+    public boolean isEmpty() {
+        return byName.isEmpty();
+    }
+
+    /**
+     * These relations.
+     *
+     * @throws IllegalArgumentException naming {@code factions} on a blank name or a missing faction
+     */
+    Factions checked() {
+        byName.forEach((name, faction) -> {
+            Check.of("factions").text(name);
+            Check.of("factions." + name).required(faction);
+        });
+        return this;
     }
 
     /** The content's relations, read on first use. */
     private static final class Standard {
-        private static final Map<String, Faction> RELATIONS =
-                checked(Content.get().read("/factions.json", File.class).factions());
+        private static final Factions RELATIONS =
+                Content.get().read("/factions.json", File.class).factions().checked();
 
         private Standard() {
         }

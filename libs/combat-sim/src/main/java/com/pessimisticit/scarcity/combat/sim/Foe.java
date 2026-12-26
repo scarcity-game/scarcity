@@ -23,7 +23,7 @@ import java.util.random.RandomGenerator;
 record Foe(String species) implements Combatant {
 
     Foe {
-        Check.text(species, "species");
+        Check.of("species").text(species);
         if (Mobs.prototype(species).isEmpty()) {
             throw new IllegalArgumentException("creatures: no species " + species);
         }

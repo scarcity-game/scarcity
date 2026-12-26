@@ -46,7 +46,7 @@ public final class Prototypes {
      * @throws IllegalArgumentException if there is no such prototype
      */
     public static Entity get(String prototype) {
-        Check.text(prototype, "prototype");
+        Check.of("prototype").text(prototype);
         return LOADED.computeIfAbsent(prototype,
                 name -> Mobs.prototype(name).<Entity>map(species -> species).orElseGet(() -> load(name)));
     }
@@ -60,7 +60,7 @@ public final class Prototypes {
         if (entity.material() == null || entity.mass() != null || !shaped) {
             return entity;
         }
-        return Materials.get(entity.material()).make(entity);
+        return Materials.standard().get(entity.material()).make(entity);
     }
 
     private static Entity load(String prototype) {
@@ -71,7 +71,8 @@ public final class Prototypes {
             if (in == null) {
                 throw new IllegalArgumentException("prototype: unknown prototype '" + prototype + "'");
             }
-            Entity entity = WorldJson.fromJson(new String(in.readAllBytes(), StandardCharsets.UTF_8), Entity.class);
+            Entity entity = WorldJson.MODEL.fromJson(new String(in.readAllBytes(), StandardCharsets.UTF_8),
+                    Entity.class);
             if (!prototype.equals(entity.prototype())) {
                 throw new IllegalStateException("prototype file " + prototype + ".json says " + entity.prototype());
             }

@@ -22,7 +22,7 @@ public record TurnAnswer(
         Mind mind) {
 
     public TurnAnswer {
-        Check.required(actionSpec, "actionSpec");
+        Check.of("actionSpec").required(actionSpec);
         reported = reported == null ? null : reported.deepCopy();
     }
 

@@ -98,7 +98,7 @@ class RegenerationTest {
     @Test
     void theHealingIsReadBackAsWritten() {
         Entity goblin = hurt("goblin", 3.0, 12.0).withId("entity:00000000-0000-4000-8000-0000000000d1");
-        assertThat(((Creature) WorldJson.fromJson(WorldJson.toJson(goblin), Entity.class)).healing())
+        assertThat(((Creature) WorldJson.MODEL.fromJson(WorldJson.MODEL.toJson(goblin), Entity.class)).healing())
                 .isEqualTo(new Healing(12.0, 0.9));
     }
 }

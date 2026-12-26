@@ -62,7 +62,7 @@ public class GameController {
     @PostMapping(path = PREFIX + "games", consumes = MediaType.APPLICATION_JSON_VALUE,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<?> create(@RequestBody JsonNode body, Authentication auth) {
-        GameRequest request = WorldJson.fromJson(body, GameRequest.class, "game");
+        GameRequest request = WorldJson.MODEL.fromJson(body, GameRequest.class, "game");
         Optional<Owner> owner = Callers.owner(auth);
         if (owner.isEmpty()) {
             return error(HttpStatus.FORBIDDEN, "only a user may make a game");
@@ -84,7 +84,7 @@ public class GameController {
             return error(HttpStatus.FORBIDDEN, "only the game's owner may abandon it");
         }
         return ResponseEntity.ok().contentType(MediaType.APPLICATION_JSON)
-                .body(WorldJson.toTree(gameAbandon.abandon(gameId, user.sub())));
+                .body(WorldJson.MODEL.toTree(gameAbandon.abandon(gameId, user.sub())));
     }
 
     @ExceptionHandler(GameAbandon.Refused.class)

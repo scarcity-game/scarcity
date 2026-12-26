@@ -52,7 +52,7 @@ class WayApiTest extends WorldTest {
     }
 
     private void insertWall(String id, double x0, double y0, double x1, double y1) {
-        Entity wall = Materials.get("granite").wall(List.of(new Position(x0, y0), new Position(x1, y0),
+        Entity wall = Materials.standard().get("granite").wall(List.of(new Position(x0, y0), new Position(x1, y0),
                 new Position(x1, y1), new Position(x0, y1))).withId(id);
         tx.executeWithoutResult(_ -> store.create(wall, WorldIds.AREA));
     }

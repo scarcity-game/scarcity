@@ -36,8 +36,8 @@ public final class Stairs extends Fixed {
     public record Taken(@JsonProperty(required = true) String entity, String side,
             @JsonProperty(required = true) double at) {
         public Taken {
-            Ids.require("entity", entity);
-            Check.nonNegative(at, "taken.at");
+            ResourceKind.ENTITY.requireId(entity);
+            Check.of("taken.at").nonNegative(at);
         }
     }
 
@@ -95,8 +95,8 @@ public final class Stairs extends Fixed {
             throw new IllegalArgumentException("to, toArea: both are set or neither, got " + to + ", " + toArea);
         }
         if (to != null) {
-            Ids.require("entity", to);
-            Ids.require("area", toArea);
+            ResourceKind.ENTITY.requireId(to);
+            ResourceKind.AREA.requireId(toArea);
         }
     }
 

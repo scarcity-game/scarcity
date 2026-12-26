@@ -170,8 +170,8 @@ public record ChangeBatch(
             if (!Objects.equals(before.id(), after.id())) {
                 throw new IllegalArgumentException("an update of " + before.id() + " to " + after.id());
             }
-            ObjectNode beforeNode = (ObjectNode) WorldJson.toTree(before);
-            ObjectNode afterNode = (ObjectNode) WorldJson.toTree(after);
+            ObjectNode beforeNode = (ObjectNode) WorldJson.MODEL.toTree(before);
+            ObjectNode afterNode = (ObjectNode) WorldJson.MODEL.toTree(after);
             return update(new ResourceVersion(after.resourceKind(), after.id(), after.version()),
                     new Delta(setOf(beforeNode, afterNode), unsetOf(beforeNode, afterNode), childrenAdded,
                             childrenRemoved));

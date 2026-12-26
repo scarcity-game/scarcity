@@ -12,7 +12,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 public record ShieldStats(@JsonProperty(required = true) double evasion) {
 
     public ShieldStats {
-        Check.positive(evasion, "evasion");
+        Check.of("evasion").positive(evasion);
     }
 
     /** This with its evasion times {@code factor} (an item's {@link Quality}). */

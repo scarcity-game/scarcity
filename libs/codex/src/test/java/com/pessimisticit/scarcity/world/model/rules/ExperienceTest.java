@@ -9,6 +9,7 @@ import com.pessimisticit.scarcity.world.model.Creature;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.EntityTemplate;
 import com.pessimisticit.scarcity.world.model.Faction;
+import com.pessimisticit.scarcity.world.model.Factions;
 import com.pessimisticit.scarcity.world.model.Growth;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Progression;
@@ -72,7 +73,7 @@ class ExperienceTest {
     @Test
     void paramsWithAWholeLevelStillRead() {
         String json = "{\"dead\": \"" + DEAD + "\", \"side\": \"goblin\", \"level\": 2}";
-        assertThat(WorldJson.fromJson(json, Experience.Params.class))
+        assertThat(WorldJson.MODEL.fromJson(json, Experience.Params.class))
                 .isEqualTo(new Experience.Params(DEAD, "goblin", 2.0));
     }
 
@@ -105,7 +106,8 @@ class ExperienceTest {
     @Test
     void theGamesOwnRelationsDecideWhoGains() {
         // In this game goblins are hostile to vermin and no longer to players; mice are hostile to nothing.
-        Map<String, Faction> relations = Map.of("goblin", new Faction(List.of("vermin")), "vermin", new Faction(List.of()));
+        Factions relations = new Factions(Map.of("goblin", new Faction(List.of("vermin")), "vermin",
+                new Faction(List.of())));
         Entity mouse = new EntityTemplate("mouse").at(new Position(2.0, 2.0));
 
         FakeContext verminDies = context(Map.of(HIGH, goblin(1.0), MOUSE, mouse));

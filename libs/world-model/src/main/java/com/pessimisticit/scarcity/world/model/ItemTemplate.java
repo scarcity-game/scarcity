@@ -15,7 +15,7 @@ public record ItemTemplate(@JsonProperty(required = true) String prototype, Qual
      *     takes none
      */
     public ItemTemplate {
-        Check.text(prototype, "prototype");
+        Check.of("prototype").text(prototype);
         prototypeItem(prototype, quality);
     }
 

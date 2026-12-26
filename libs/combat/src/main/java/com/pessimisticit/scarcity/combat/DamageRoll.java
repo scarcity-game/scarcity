@@ -17,8 +17,8 @@ public record DamageRoll(
     }
 
     public DamageRoll {
-        Check.finite(mean, "mean");
-        Check.positive(sd, "sd");
+        Check.of("mean").finite(mean);
+        Check.of("sd").positive(sd);
         new Draw.Truncate(min, max);
     }
 }

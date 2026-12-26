@@ -126,7 +126,7 @@ public final class Seeder {
         GameSeed seed = GameSeed.draw(recipe.rng(), recipe.build());
         Game game = new DiveGame(recipe.build()).game(seed);
         if (LOG.isDebugEnabled()) {
-            MaterialPatterns.draw(seed.value()).draws()
+            MaterialPatterns.drawn(seed.value()).draws()
                     .forEach((name, draw) -> LOG.debug("game {} seed {}: {} {}", WorldIds.DIVE_GAME, seed, name, draw));
         }
         Levels.Level level = Levels.make(0, recipe.rng(), recipe.ranges(), recipe.spawnTable());

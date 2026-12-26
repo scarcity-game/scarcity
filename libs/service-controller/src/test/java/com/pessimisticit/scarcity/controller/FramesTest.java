@@ -9,7 +9,7 @@ import tools.jackson.databind.JsonNode;
 class FramesTest {
 
     private static JsonNode json(String text) {
-        return WorldJson.fromJson(text, JsonNode.class);
+        return WorldJson.MODEL.fromJson(text, JsonNode.class);
     }
 
     @Test

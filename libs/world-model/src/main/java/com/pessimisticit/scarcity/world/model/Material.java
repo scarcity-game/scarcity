@@ -26,16 +26,16 @@ public record Material(
     public static final double HEIGHT = 3.0;
 
     public Material {
-        if (!Check.text(name, "name").matches("[a-z][a-z-]*")) {
+        if (!Check.of("name").text(name).matches("[a-z][a-z-]*")) {
             throw new IllegalArgumentException("name: not a material name: " + name);
         }
-        Check.positive(density, "density");
-        Check.nonNegative(weight, "weight");
-        patterns = List.copyOf(Check.required(patterns, "patterns"));
+        Check.of("density").positive(density);
+        Check.of("weight").nonNegative(weight);
+        patterns = List.copyOf(Check.of("patterns").required(patterns));
         if (patterns.isEmpty()) {
             throw new IllegalArgumentException("patterns: a material needs at least one");
         }
-        patterns.forEach(pattern -> Check.text(pattern, "patterns"));
+        patterns.forEach(pattern -> Check.of("patterns").text(pattern));
     }
 
     /** Whether level generation may draw this material as a wall: its {@code weight} is above 0. */
@@ -45,7 +45,7 @@ public record Material(
 
     /** The mass, in grams, of a column of this material {@link #HEIGHT} tall on {@code footprint} square metres. */
     public double mass(double footprint) {
-        return density * Check.positive(footprint, "footprint") * HEIGHT;
+        return density * Check.of("footprint").positive(footprint) * HEIGHT;
     }
 
     /**
@@ -56,7 +56,7 @@ public record Material(
     public Entity make(Entity entity) {
         double footprint = entity.radius() == null && entity.shape() instanceof Shape.Polygon polygon
                 ? polygon.area()
-                : Math.PI * Check.required(entity.radius(), "radius") * entity.radius();
+                : Math.PI * Check.of("radius").required(entity.radius()) * entity.radius();
         return entity.withMaterial(name).withMass(mass(footprint));
     }
 

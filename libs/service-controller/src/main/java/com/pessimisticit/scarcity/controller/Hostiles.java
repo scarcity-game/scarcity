@@ -22,7 +22,7 @@ public record Hostiles(Situation turn) {
         Entity self = turn.entity();
         return turn.areaView().entities().values().stream()
                 .filter(entity -> !entity.id().equals(self.id()) && creature(entity)
-                        && Factions.hostile(turn.factions(), self, entity))
+                        && turn.factions().hostile(self, entity))
                 .min(Comparator.comparingDouble((Entity entity) -> entity.position().distanceTo(self.position()))
                         .thenComparing(Entity::id));
     }

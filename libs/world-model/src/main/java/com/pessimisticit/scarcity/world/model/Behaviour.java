@@ -43,7 +43,7 @@ public sealed interface Behaviour permits Behaviour.Repeat, Behaviour.Random {
     /** The same action every time; no draw. */
     record Repeat(@JsonProperty(required = true) ActionSpec actionSpec) implements Behaviour {
         public Repeat {
-            Check.required(actionSpec, "action");
+            Check.of("action").required(actionSpec);
         }
 
         @Override
@@ -60,7 +60,7 @@ public sealed interface Behaviour permits Behaviour.Repeat, Behaviour.Random {
     /** One of {@code choices}, with probability weight / sum of weights. */
     record Random(@JsonProperty(required = true) List<Choice> choices) implements Behaviour {
         public Random {
-            choices = List.copyOf(Check.required(choices, "choices"));
+            choices = List.copyOf(Check.of("choices").required(choices));
         }
 
         @Override
@@ -85,7 +85,7 @@ public sealed interface Behaviour permits Behaviour.Repeat, Behaviour.Random {
             @JsonProperty(required = true) double weight,
             @JsonProperty(required = true) ActionSpec actionSpec) {
         public Choice {
-            Check.required(actionSpec, "action");
+            Check.of("action").required(actionSpec);
         }
     }
 }

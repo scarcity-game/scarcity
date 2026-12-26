@@ -16,10 +16,10 @@ public record Faction(@JsonProperty(required = true) List<String> hostileTo) {
     public static final Faction NEUTRAL = new Faction(List.of());
 
     public Faction {
-        hostileTo = List.copyOf(Check.required(hostileTo, "hostileTo"));
+        hostileTo = List.copyOf(Check.of("hostileTo").required(hostileTo));
         Set<String> seen = new HashSet<>();
         for (String side : hostileTo) {
-            if (!seen.add(Check.text(side, "hostileTo"))) {
+            if (!seen.add(Check.of("hostileTo").text(side))) {
                 throw new IllegalArgumentException("hostileTo: '" + side + "' is listed twice");
             }
         }

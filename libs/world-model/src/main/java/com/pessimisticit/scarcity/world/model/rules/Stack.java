@@ -17,8 +17,8 @@ public final class Stack implements Effect<Stack.Params> {
 
     public record Params(@JsonProperty(required = true) String target, @JsonProperty(required = true) Item item) {
         public Params {
-            Check.text(target, "target");
-            Check.required(item, "item");
+            Check.of("target").text(target);
+            Check.of("item").required(item);
         }
     }
 

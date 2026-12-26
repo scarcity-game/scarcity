@@ -16,7 +16,7 @@ class WallMaterialTest {
         Material material = new Chance(new SplittableRandom(1)).wallMaterial();
 
         int index = Draws.categorical(new SplittableRandom(1), LEGACY_WEIGHTS).value();
-        assertThat(Materials.get(LEGACY_NAMES.get(index))).isEqualTo(material);
+        assertThat(Materials.standard().get(LEGACY_NAMES.get(index))).isEqualTo(material);
     }
 
     /** The catalogue's weights as they were before bedrock: the draw's params must stay these. */
