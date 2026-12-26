@@ -1,5 +1,6 @@
 package com.pessimisticit.scarcity.combat.sim;
 
+import com.pessimisticit.scarcity.combat.Arms;
 import com.pessimisticit.scarcity.combat.Combat;
 import com.pessimisticit.scarcity.combat.Strike;
 import com.pessimisticit.scarcity.world.engine.AdvanceResult;
@@ -14,26 +15,26 @@ import com.pessimisticit.scarcity.world.model.Controller;
 import com.pessimisticit.scarcity.world.model.Creature;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Item;
+import com.pessimisticit.scarcity.world.model.ItemPrototypes;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Turn;
 import com.pessimisticit.scarcity.world.model.item.Potion;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
 import com.pessimisticit.scarcity.world.model.rules.Catalogue;
+import com.pessimisticit.scarcity.world.model.rules.Draught;
 import com.pessimisticit.scarcity.world.model.rules.DrinkAction;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.SortedMap;
 import java.util.TreeMap;
 import java.util.random.RandomGenerator;
 
 /**
  * A character that meets one group of mobs after another, each through the real engine, and goes on with the hp, level
  * and potions the last one left it. As in a {@link Duel} nobody moves: a whole group stands round it from the start, and
- * each strikes on every turn. The character strikes the first that is left, and drinks a potion once it is down to
- * {@link #DESPERATE} of its hp.
+ * each strikes on every turn. The character strikes the first that is left. It drinks a potion that heals once it is
+ * down to {@link #DESPERATE} of its hp, and any other before it meets the first group.
  */
 final class Siege {
 
@@ -52,12 +53,33 @@ final class Siege {
     private List<Item> carried;
     private double time;
 
-    /** @param potions whether it keeps the potions it is made with */
-    Siege(Combatant character, boolean potions, RandomGenerator rng) {
+    /** @param potions the prototypes of the potions it carries, in place of any it is made with */
+    Siege(Combatant character, List<String> potions, RandomGenerator rng) {
         this.rng = rng;
         Combatant.Made made = character.make(HERO, HERO_ITEMS, CONTROLLER, rng);
         this.hero = (Creature) made.entity().withPosition(new Position(0.0, 0.0));
-        this.carried = made.gear().items().stream().filter(item -> potions || !(item instanceof Potion)).toList();
+        List<Item> items = new ArrayList<>(made.gear().items().stream().filter(item -> !(item instanceof Potion)).toList());
+        for (String potion : potions) {
+            Item flask = ItemPrototypes.get(potion).withId("item:00000000-0000-4000-8000-%012d".formatted(items.size()));
+            items.add(flask.withVersion(1));
+        }
+        this.carried = List.copyOf(items);
+        items.stream().filter(item -> item instanceof Potion && !heals(item)).forEach(item -> drink(item.id()));
+    }
+
+    private static boolean heals(Item item) {
+        return item instanceof Potion potion && potion.draught() instanceof Draught.Heals;
+    }
+
+    /** Drinks the potion {@code item}, alone. */
+    private void drink(String item) {
+        after(advance(List.of(hero), new TreeMap<>(Map.of(HERO, carried)), HERO, DrinkAction.specFor(item)));
+    }
+
+    private AdvanceResult advance(List<Entity> entities, TreeMap<String, List<Item>> held, String first, ActionSpec action) {
+        Area area = new Area("siege", time, 0, new Turn(first, CONTROLLER, time), List.of()).withId(AREA);
+        AreaSnapshot snapshot = new AreaSnapshot(area.withVersion(1), entities, held, Map.of());
+        return new Engine(CATALOGUE, new Choosing()).advance(snapshot, Intent.of(first, action, CONTROLLER), rng, 1);
     }
 
     /** Rests until it is whole, if it is not. */
@@ -70,7 +92,7 @@ final class Siege {
     /** Fights {@code group} until one side is dead; how many of the group it killed. It is {@link #alive} if that is all. */
     int fight(List<Foe> group) {
         List<Entity> entities = new ArrayList<>(List.of(hero));
-        SortedMap<String, List<Item>> held = new TreeMap<>();
+        TreeMap<String, List<Item>> held = new TreeMap<>();
         held.put(HERO, carried);
         // Of several idle ones the engine takes the lowest id first: the first striker has it, the hero if no mob is.
         int firstMob = rng.nextInt(group.size() + 1);
@@ -82,11 +104,8 @@ final class Siege {
                 held.put(id, made.gear().items());
             }
         }
-        String first = entities.stream().map(Entity::id).min(Comparator.naturalOrder()).orElseThrow();
-        Area area = new Area("siege", time, 0, new Turn(first, CONTROLLER, time), List.of()).withId(AREA);
-        AreaSnapshot snapshot = new AreaSnapshot(area.withVersion(1), entities, held, Map.of());
-        AdvanceResult result = Engine.advance(snapshot, Intent.of(first, choice(snapshot, first), CONTROLLER), rng, 1,
-                CATALOGUE, new Choosing());
+        String first = entities.stream().map(Entity::id).sorted().findFirst().orElseThrow();
+        AdvanceResult result = advance(entities, held, first, Strike.specFor(HERO.equals(first) ? entities.get(1).id() : HERO));
         after(result);
         return (int) result.destroyed().stream().filter(id -> !HERO.equals(id)).count();
     }
@@ -97,7 +116,7 @@ final class Siege {
 
     /** Round the hero, near enough for either to strike the other. */
     private Position besideHero(Entity mob, int place, int places) {
-        double apart = hero.radius() + mob.radius() + Math.min(Strike.reach(hero), Strike.reach(mob)) / 2;
+        double apart = hero.radius() + mob.radius() + Math.min(new Arms(hero).reach(), new Arms(mob).reach()) / 2;
         double angle = 2 * Math.PI * place / places;
         return new Position(apart * Math.cos(angle), apart * Math.sin(angle));
     }
@@ -114,12 +133,6 @@ final class Siege {
             left.removeIf(item -> item.id().equals(write.id()) && write.op() == Write.Op.DESTROYED);
         }
         carried = List.copyOf(left);
-    }
-
-    /** The first choice, before there is an advance to look at. */
-    private static ActionSpec choice(AreaSnapshot snapshot, String entity) {
-        String foe = HERO.equals(entity) ? snapshot.entities().get(1).id() : HERO;
-        return Strike.specFor(foe);
     }
 
     /** What each does on its turn; nothing once one side is gone, which ends the fight. */
@@ -142,7 +155,7 @@ final class Siege {
         private static ActionSpec ownChoice(AreaView areaView, Entity foe) {
             Entity hero = areaView.peek(HERO).asOf(areaView.time());
             return hero.hp() > DESPERATE * hero.maxHp() ? Strike.specFor(foe.id())
-                    : areaView.itemsIn(HERO).stream().filter(item -> areaView.peekItem(item) instanceof Potion)
+                    : areaView.itemsIn(HERO).stream().filter(item -> heals(areaView.peekItem(item)))
                             .findFirst().map(DrinkAction::specFor).orElseGet(() -> Strike.specFor(foe.id()));
         }
     }
