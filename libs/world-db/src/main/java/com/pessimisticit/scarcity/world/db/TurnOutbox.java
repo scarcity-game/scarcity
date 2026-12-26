@@ -52,6 +52,13 @@ public final class TurnOutbox {
         this.wake = wake;
     }
 
+    private record WakeAfterCommit(Wake wake) implements TransactionSynchronization {
+        @Override
+        public void afterCommit() {
+            wake.wake();
+        }
+    }
+
     /** No intelligence services and nothing to wake: every {@link #offer} only clears its area's row. */
     public static TurnOutbox none(JdbcTemplate jdbc) {
         return new TurnOutbox(jdbc, principal -> false, () -> { });
@@ -80,12 +87,7 @@ public final class TurnOutbox {
                 WHERE turn_outbox.entity <> excluded.entity OR turn_outbox.since <> excluded.since
                 """, areaId, turn.entity(), turn.since(), principal);
         if (written > 0 && TransactionSynchronizationManager.isSynchronizationActive()) {
-            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
-                @Override
-                public void afterCommit() {
-                    wake.wake();
-                }
-            });
+            TransactionSynchronizationManager.registerSynchronization(new WakeAfterCommit(wake));
         }
     }
 
