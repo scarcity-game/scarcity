@@ -31,13 +31,13 @@ class FightReportTest {
 
     @Test
     void probitJudgesTheEdgesTighterThanTheMiddle() {
-        assertThat(Probit.onTarget(410, 1000, 0.5)).isTrue();
-        assertThat(Probit.onTarget(390, 1000, 0.5)).isFalse();
-        assertThat(Probit.onTarget(30, 1000, 0.02)).isTrue();
-        assertThat(Probit.onTarget(60, 1000, 0.02)).isFalse();
-        assertThat(Probit.onTarget(1000, 1000, 1.0)).isTrue();
-        assertThat(Probit.inverse(0.975)).isCloseTo(1.959964, offset(1e-4));
-        assertThat(Probit.inverse(0.01)).isCloseTo(-2.326348, offset(1e-4));
+        assertThat(Probit.ACKLAM.onTarget(410, 1000, 0.5)).isTrue();
+        assertThat(Probit.ACKLAM.onTarget(390, 1000, 0.5)).isFalse();
+        assertThat(Probit.ACKLAM.onTarget(30, 1000, 0.02)).isTrue();
+        assertThat(Probit.ACKLAM.onTarget(60, 1000, 0.02)).isFalse();
+        assertThat(Probit.ACKLAM.onTarget(1000, 1000, 1.0)).isTrue();
+        assertThat(Probit.ACKLAM.inverse(0.975)).isCloseTo(1.959964, offset(1e-4));
+        assertThat(Probit.ACKLAM.inverse(0.01)).isCloseTo(-2.326348, offset(1e-4));
     }
 
     /** A larger run, by hand: {@code -Dcombat.sim.fights=5000} writes {@code target/fights-5000.md}. */
