@@ -15,16 +15,18 @@ class CharacterChoiceTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"Bob", "x", "Zo\u00eb the 3rd", "O'Brien", "Jean-Luc", "St. John", "\u6797\u51b2", "snake_case", "7"})
+    @ValueSource(strings = {
+        "Bob", "x", "Zo\u00eb the 3rd", "O'Brien", "Jean-Luc", "St. John", "\u6797\u51b2", "snake_case", "7"})
     void mayBeWordsInAnyScript(String name) {
         assertThat(named(name).nameOr("alice")).isEqualTo(name);
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"", " ", " Bob", "Bob ", "Bob  Smith", "Bob\nSmith", "Bob\tSmith", "<b>Bob</b>", "Bob\u202eeoJ",
-        "Bob\u200b", "...", "- -", "\ud83d\ude00"})
+    @ValueSource(strings = {"", " ", " Bob", "Bob ", "Bob  Smith", "Bob\nSmith", "Bob\tSmith", "<b>Bob</b>",
+        "Bob\u202eeoJ", "Bob\u200b", "...", "- -", "\ud83d\ude00"})
     void mayNotHaveStraySpacesHiddenCharactersMarkupOrNoLetters(String name) {
-        assertThatThrownBy(() -> named(name)).isInstanceOf(IllegalArgumentException.class).hasMessageStartingWith("name: may only");
+        assertThatThrownBy(() -> named(name)).isInstanceOf(IllegalArgumentException.class)
+                .hasMessageStartingWith("name: may only");
     }
 
     @Test

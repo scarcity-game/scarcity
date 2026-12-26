@@ -96,7 +96,8 @@ public final class Step implements Action<Step.Params> {
         }
         double distance = self.entity().position().distanceTo(params.to());
         if (distance > self.entity().stepLimit() + Contacts.TOUCH) {
-            throw new InvalidAction("to: " + distance + " m away, beyond the entity's reach of " + self.entity().stepLimit()
+            throw new InvalidAction("to: " + distance + " m away, beyond the entity's reach of "
+                    + self.entity().stepLimit()
                     + " m (speed " + self.entity().speed() + " m/s x " + MAX_DURATION + " s)");
         }
         Contacts.Contact contact = new Contacts(self.areaView()).first(self.id(), heading(self.entity(), params));
@@ -142,17 +143,23 @@ public final class Step implements Action<Step.Params> {
                 .with("longest-duration", Description.Unit.SECONDS, MAX_DURATION);
         if (walker.speed() != null) {
             description = description.with("reach", Description.Unit.METRES, Breakdown.of("speed", walker.speed())
-                    .with(Breakdown.Operation.MULTIPLY, "longest-duration", MAX_DURATION).totalling(walker.stepLimit()));
+                    .with(Breakdown.Operation.MULTIPLY, "longest-duration", MAX_DURATION)
+                    .totalling(walker.stepLimit()));
         }
-        return walker.occupies() ? description.with("loudness", Description.Unit.NONE, loudnessOf(walker)) : description;
+        return walker.occupies()
+                ? description.with("loudness", Description.Unit.NONE, loudnessOf(walker))
+                : description;
     }
 
     private static Breakdown loudnessOf(Entity walker) {
-        Breakdown heavy = Breakdown.of("mass", walker.mass()).with(Breakdown.Operation.DIVIDE, "usual-mass", USUAL_MASS)
+        Breakdown heavy = Breakdown.of("mass", walker.mass())
+                .with(Breakdown.Operation.DIVIDE, "usual-mass", USUAL_MASS)
                 .with(Breakdown.Operation.POWER, "exponent", 0.5);
-        Breakdown loudness = Breakdown.of("usual-step", LOUDNESS).with(Breakdown.Operation.MULTIPLY, "body-weight", heavy);
-        return (walker.attributes() == null ? loudness : loudness.with(Breakdown.Operation.DIVIDE, "dexterity",
-                quieting(walker.attributes().dexterity()))).totalling(loudness(walker));
+        Breakdown loudness = Breakdown.of("usual-step", LOUDNESS)
+                .with(Breakdown.Operation.MULTIPLY, "body-weight", heavy);
+        return (walker.attributes() == null ? loudness
+                : loudness.with(Breakdown.Operation.DIVIDE, "dexterity", quieting(walker.attributes().dexterity())))
+                .totalling(loudness(walker));
     }
 
     @Override
@@ -167,7 +174,8 @@ public final class Step implements Action<Step.Params> {
             return Motion.STILL;
         }
         double speed = entity.speed();
-        return new Motion(speed * (params.to().x() - from.x()) / remaining, speed * (params.to().y() - from.y()) / remaining);
+        return new Motion(speed * (params.to().x() - from.x()) / remaining,
+                speed * (params.to().y() - from.y()) / remaining);
     }
 
     @Override

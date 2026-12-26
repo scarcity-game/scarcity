@@ -163,7 +163,9 @@ public record SpeciesProfile(double mass, double speed, double vision, double ra
             return this;
         }
 
-        /** The share of its regeneration a blow can't hold back; unset, {@link Progression#REGENERATION_WHEN_STRUCK}. */
+        /**
+         * The share of its regeneration a blow can't hold back; unset, {@link Progression#REGENERATION_WHEN_STRUCK}.
+         */
         public Builder regenerationWhenStruck(double share) {
             this.regenerationWhenStruck = share;
             return this;
@@ -179,7 +181,8 @@ public record SpeciesProfile(double mass, double speed, double vision, double ra
         public SpeciesProfile build() {
             return new SpeciesProfile(mass, speed, vision, radius, hp,
                     new Attributes(level, strength, dexterity, intelligence), actions, body, bloodColor,
-                    new WeaponStats("unarmed", naturalDamage, naturalDamageTypes, 1.0, naturalReach, naturalStrikeTime, 0.0),
+                    new WeaponStats(
+                            "unarmed", naturalDamage, naturalDamageTypes, 1.0, naturalReach, naturalStrikeTime, 0.0),
                     naturalProtection, regeneration, regenerationWhenStruck,
                     Collections.unmodifiableMap(new LinkedHashMap<>(skills)));
         }

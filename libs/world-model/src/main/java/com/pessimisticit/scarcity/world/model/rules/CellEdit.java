@@ -49,7 +49,9 @@ enum CellEdit {
 
     abstract MeshChange change(CellMesh cellMesh, String cellId);
 
-    /** Applies the edit to {@code cellId}; if it is not of the kind the edit changes, the result says it was skipped. */
+    /**
+     * Applies the edit to {@code cellId}; if it is not of the kind the edit changes, the result says it was skipped.
+     */
     void run(EffectContext ctx, String cellId) {
         Cell cell = ctx.cells().get(cellId);
         if (cell == null) {
@@ -57,7 +59,8 @@ enum CellEdit {
             return;
         }
         if (cell.kind() != from) {
-            ctx.result(new Skipped("cell is " + cell.kind().name().toLowerCase() + ", not " + from.name().toLowerCase()));
+            ctx.result(new Skipped(
+                    "cell is " + cell.kind().name().toLowerCase() + ", not " + from.name().toLowerCase()));
             return;
         }
         Map<String, Cell> before = Map.copyOf(ctx.cells());
@@ -77,7 +80,8 @@ enum CellEdit {
                 });
             }
         }
-        ctx.result(new Result(cellId, cell.kind().name().toLowerCase(), ctx.cells().get(cellId).kind().name().toLowerCase(),
+        ctx.result(new Result(cellId, cell.kind().name().toLowerCase(),
+                ctx.cells().get(cellId).kind().name().toLowerCase(),
                 meshChange.changed().stream().map(Cell::id).toList(), created, destroyed));
     }
 
@@ -86,7 +90,8 @@ enum CellEdit {
     }
 
     private static Optional<String> wallOf(EffectContext ctx, String cellId) {
-        return ctx.entities().entrySet().stream().filter(entry -> cellId.equals(entry.getValue().cell())).map(Map.Entry::getKey)
+        return ctx.entities().entrySet().stream().filter(entry -> cellId.equals(entry.getValue().cell()))
+                .map(Map.Entry::getKey)
                 .findFirst();
     }
 

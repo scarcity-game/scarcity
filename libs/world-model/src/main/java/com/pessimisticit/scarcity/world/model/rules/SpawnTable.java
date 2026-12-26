@@ -19,11 +19,11 @@ import java.util.random.RandomGenerator;
 import java.util.stream.Collectors;
 
 /**
- * What lives and what lies on each floor of a {@link DungeonBranch} (docs/areas.md, "What lives on a floor", "What lies
- * on a floor"; #1507, #1627). The chance of a species, or of a {@link Find}, on a floor is its weight there over the sum
- * of all: its {@link Rarity}'s in the branch times how well the floor suits it,
- * {@code exp(-(ln(floor / home) / sd)^2 / 2)}: 1 on its home floor, falling with the ratio of the two on either side and
- * never 0. A floor is an area's {@code depth} + 1.
+ * What lives and what lies on each floor of a {@link DungeonBranch} (docs/areas.md, "What lives on a floor", "What
+ * lies on a floor"; #1507, #1627). The chance of a species, or of a {@link Find}, on a floor is its weight there over
+ * the sum of all: its {@link Rarity}'s in the branch times how well the floor suits it,
+ * {@code exp(-(ln(floor / home) / sd)^2 / 2)}: 1 on its home floor, falling with the ratio of the two on either side
+ * and never 0. A floor is an area's {@code depth} + 1.
  */
 public record SpawnTable(DungeonBranch dungeonBranch) {
 
@@ -74,12 +74,16 @@ public record SpawnTable(DungeonBranch dungeonBranch) {
     public static SpawnTable of(String branch) {
         SpawnTable table = Standard.BRANCHES.get(branch);
         if (table == null) {
-            throw new IllegalArgumentException("branch: unknown '" + branch + "', not one of " + Standard.BRANCHES.keySet());
+            throw new IllegalArgumentException(
+                    "branch: unknown '" + branch + "', not one of " + Standard.BRANCHES.keySet());
         }
         return table;
     }
 
-    /** The weight on the floor at {@code depth} of each species of radius {@code maxRadius} or less, in the draw's order. */
+    /**
+     * The weight on the floor at {@code depth} of each species of radius {@code maxRadius} or less, in the draw's
+     * order.
+     */
     public Map<String, Double> weights(int depth, double maxRadius) {
         Map<String, Double> weights = new LinkedHashMap<>();
         for (Rarity rarity : Rarity.values()) {
@@ -138,9 +142,9 @@ public record SpawnTable(DungeonBranch dungeonBranch) {
     }
 
     /**
-     * One find for the floor at {@code depth}, unlogged and without an id: which, by weight; its quality, if it takes one,
-     * by the rule of {@link #kit}; how many, if it may be several; then each of them made ({@link ItemTemplate#make}).
-     * The branch must have finds.
+     * One find for the floor at {@code depth}, unlogged and without an id: which, by weight; its quality, if it takes
+     * one, by the rule of {@link #kit}; how many, if it may be several; then each of them made
+     * ({@link ItemTemplate#make}). The branch must have finds.
      */
     public Item find(RandomGenerator rng, int depth) {
         Find find = pick(rng, findWeights(depth));
@@ -162,7 +166,9 @@ public record SpawnTable(DungeonBranch dungeonBranch) {
         return Kit.of(species).stream().map(kit -> new Kit(withQuality(rng, kit.item(), weights), kit.p())).toList();
     }
 
-    /** The weights of an item made for the floor at {@code depth} being plain, then of each of the branch's qualities. */
+    /**
+     * The weights of an item made for the floor at {@code depth} being plain, then of each of the branch's qualities.
+     */
     private List<Double> qualityWeights(int depth) {
         List<Double> weights = new ArrayList<>();
         weights.add(dungeonBranch.plainWeight());
@@ -179,12 +185,13 @@ public record SpawnTable(DungeonBranch dungeonBranch) {
             return item;
         }
         int index = new Draws(rng).categorical(weights).value();
-        return index == 0 ? item : new ItemTemplate(item.prototype(), dungeonBranch.qualities().get(index - 1).quality());
+        return index == 0 ? item
+                : new ItemTemplate(item.prototype(), dungeonBranch.qualities().get(index - 1).quality());
     }
 
     /**
-     * How well the floor at {@code depth} suits what is at home on floor {@code home}: 1 there, less either side, by the
-     * sd {@code above} it and {@code below} it.
+     * How well the floor at {@code depth} suits what is at home on floor {@code home}: 1 there, less either side, by
+     * the sd {@code above} it and {@code below} it.
      */
     private static double suits(int depth, double home, double above, double below) {
         double off = Math.log((depth + 1) / home);

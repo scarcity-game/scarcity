@@ -64,8 +64,9 @@ public final class Catalogue {
                         new Arrive(appear), new Age(nextStage), DigAction.INSTANCE, FillAction.INSTANCE,
                         new PickUp(take), new DropAction(drop), new EquipAction(equip), new UnequipAction(unequip),
                         new Train(raiseSkill), new Yell(Noise.INSTANCE), Sleep.INSTANCE),
-                List.of(spawnWait, spawnMake, create, destroy, die, nextStage, bleed, breakEffect, settle, createItem, stack, depart, appear, Fill.INSTANCE, Dig.INSTANCE,
-                        take, drop, equip, unequip, experience, levelUp, discoverSkill, raiseSkill, Noise.INSTANCE, hear));
+                List.of(spawnWait, spawnMake, create, destroy, die, nextStage, bleed, breakEffect, settle, createItem,
+                        stack, depart, appear, Fill.INSTANCE, Dig.INSTANCE, take, drop, equip, unequip, experience,
+                        levelUp, discoverSkill, raiseSkill, Noise.INSTANCE, hear));
     }
 
     /** A catalogue of these types; two with one name are an error. */

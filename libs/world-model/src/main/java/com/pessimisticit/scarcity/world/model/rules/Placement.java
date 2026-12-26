@@ -40,8 +40,9 @@ record Placement(EffectContext effectContext) {
         for (int i = 0; i < TRIES; i++) {
             double angle = 2 * Math.PI * i / TRIES;
             Position spot = at.toward(angle, distance);
-            if (bodies(arriving, spot).findAny().isEmpty() && new RayCast(effectContext).wallBetween(arriving.withPosition(at),
-                    arriving.withPosition(spot), wallRadius).isEmpty()) {
+            if (bodies(arriving, spot).findAny().isEmpty() && new RayCast(effectContext)
+                    .wallBetween(arriving.withPosition(at), arriving.withPosition(spot), wallRadius)
+                    .isEmpty()) {
                 return spot;
             }
         }

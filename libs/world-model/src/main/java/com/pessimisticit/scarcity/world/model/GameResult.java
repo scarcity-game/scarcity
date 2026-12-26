@@ -41,7 +41,10 @@ public record GameResult(
         Check.of("result.race").text(race);
     }
 
-    /** The result of {@code player}'s death at {@code time}, killed by {@code killer} (null: nobody), {@code depth} deep. */
+    /**
+     * The result of {@code player}'s death at {@code time}, killed by {@code killer} (null: nobody), {@code depth}
+     * deep.
+     */
     public static GameResult of(Player player, Entity killer, int depth, double time) {
         return new GameResult(player.name(), player.prototype(), player.characterClass(), player.background(), depth,
                 player.attributes() == null ? 1.0 : player.attributes().level(), player.kills(),

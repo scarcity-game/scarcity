@@ -43,7 +43,8 @@ public record RayCast(AreaView areaView) {
         }
         if (nearest.entity() == null) {
             throw new IllegalStateException("a line from " + from + " along (" + dx + ", " + dy
-                    + ") meets nothing: area " + areaView.areaId() + " isn't enclosed by walls (docs/areas.md, \"Walls\")");
+                    + ") meets nothing: area " + areaView.areaId()
+                    + " isn't enclosed by walls (docs/areas.md, \"Walls\")");
         }
         return nearest;
     }

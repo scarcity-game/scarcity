@@ -20,7 +20,8 @@ import java.util.Map;
  * (an abstract class: {@code Humanoid}) → faction (an interface: {@code Goblinkin}) → the mob ({@code Goblin}), all in
  * {@code libs/codex}. The category class
  * says how it is drawn and what it can wear, the faction whose side it is on, and the mob class its game values
- * ({@link SpeciesProfile}) and its colours. Colours never vary: every goblin has the same. {@link Mobs} lists them all, from the game's {@link com.pessimisticit.scarcity.world.model.Content}.
+ * ({@link SpeciesProfile}) and its colours. Colours never vary: every goblin has the same. {@link Mobs} lists them all,
+ * from the game's {@link com.pessimisticit.scarcity.world.model.Content}.
  * The mob class also names the intelligence service that plays it ({@link #intelligence}): its prototype's
  * {@code controller}, which every mob made from it keeps.
  */
@@ -77,7 +78,9 @@ public abstract class Species extends Mob implements FactionMember {
     /** Paint slot to colour, one for each slot of its category; the same for every mob of the class. */
     protected abstract Map<String, String> colours();
 
-    /** Its category, its class's colours and no overlays: every mob of a class looks the same, until it wears something. */
+    /**
+     * Its category, its class's colours and no overlays: every mob of a class looks the same, until it wears something.
+     */
     @Override
     protected Appearance prototypeAppearance() {
         return new Appearance(category(), colours(), List.of(), List.of());

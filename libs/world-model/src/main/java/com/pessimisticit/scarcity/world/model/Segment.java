@@ -67,6 +67,7 @@ public record Segment(Position from, Position to) {
         double dx = to.x() - from.x();
         double dy = to.y() - from.y();
         double length2 = dx * dx + dy * dy;
-        return length2 == 0.0 ? 0.0 : Math.clamp(((point.x() - from.x()) * dx + (point.y() - from.y()) * dy) / length2, 0.0, 1.0);
+        return length2 == 0.0 ? 0.0
+                : Math.clamp(((point.x() - from.x()) * dx + (point.y() - from.y()) * dy) / length2, 0.0, 1.0);
     }
 }

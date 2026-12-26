@@ -14,9 +14,12 @@ final class TestCells {
     static Cell wallCell() {
         Random rng = new Random(1);
         CellMesh mesh = CellMesh.generate(List.of(
-                new CellMesh.Piece(List.of(new Position(0, 0), new Position(1, 0), new Position(1, 1), new Position(0, 1)), true),
-                new CellMesh.Piece(List.of(new Position(1, 0), new Position(2, 0), new Position(2, 1), new Position(1, 1)), false)),
+                new CellMesh.Piece(List.of(
+                        new Position(0, 0), new Position(1, 0), new Position(1, 1), new Position(0, 1)), true),
+                new CellMesh.Piece(List.of(
+                        new Position(1, 0), new Position(2, 0), new Position(2, 1), new Position(1, 1)), false)),
                 () -> ResourceKind.CELL.newId(rng));
-        return mesh.cells().stream().filter(cell -> cell.kind() == Cell.Kind.WALL).findFirst().orElseThrow().withVersion(1);
+        return mesh.cells().stream().filter(cell -> cell.kind() == Cell.Kind.WALL)
+                .findFirst().orElseThrow().withVersion(1);
     }
 }

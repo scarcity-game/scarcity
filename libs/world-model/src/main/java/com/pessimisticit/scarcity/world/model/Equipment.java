@@ -21,9 +21,10 @@ public final class Equipment {
     }
 
     /**
-     * The creature with its {@code wearing} (its equipped items in slot order: the prototype, with the quality's word in front when it has one), {@code wielding}
-     * (the weapon of its equipped main-hand item) and {@code wornProtection} (the sum of its equipped items'
-     * {@link Equippable#protection}) from the items it holds; the same object when none changed.
+     * The creature with its {@code wearing} (its equipped items in slot order: the prototype, with the quality's word
+     * in front when it has one), {@code wielding} (the weapon of its equipped main-hand item) and
+     * {@code wornProtection} (the sum of its equipped items' {@link Equippable#protection}) from the items it holds;
+     * the same object when none changed.
      */
     public Creature refreshed() {
         List<Equippable> equipped = held.stream()

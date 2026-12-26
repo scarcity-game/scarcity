@@ -152,7 +152,8 @@ public record TurnRequest(
          * @throws IllegalArgumentException if a value is missing or wrong, naming it
          */
         public TurnRequest build() {
-            return new TurnRequest(area, entity, version, since, range, self, entities, cells, factions, memory, passage);
+            return new TurnRequest(
+                    area, entity, version, since, range, self, entities, cells, factions, memory, passage);
         }
     }
 }

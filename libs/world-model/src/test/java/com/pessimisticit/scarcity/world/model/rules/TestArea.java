@@ -12,7 +12,10 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.node.ObjectNode;
 
-/** The test room of the seed: 10 x 8 inside four stone walls, the pillar at (5, 4) with radius 0.5, the orbiter at (8, 4). */
+/**
+ * The test room of the seed: 10 x 8 inside four stone walls, the pillar at (5, 4) with radius 0.5, the orbiter at
+ * (8, 4).
+ */
 public final class TestArea {
 
     public static final String PILLAR = "entity:00000000-0000-4000-8000-000000000003";
@@ -39,12 +42,14 @@ public final class TestArea {
 
     public static Entity pillar() {
         return state("""
-                {"resourceKind":"entity","entityKind":"fixed","prototype":"pillar","name":"pillar","position":{"x":5.0,"y":4.0},"radius":0.5,"hp":100.0,"overlap":false,"damageable":true}""");
+                {"resourceKind":"entity","entityKind":"fixed","prototype":"pillar","name":"pillar",
+                 "position":{"x":5.0,"y":4.0},"radius":0.5,"hp":100.0,"overlap":false,"damageable":true}""");
     }
 
     public static Entity orbiter() {
         return state("""
-                {"resourceKind":"entity","entityKind":"npc","prototype":"orbiter","name":"orbiter","position":{"x":8.0,"y":4.0},"speed":0.5,
+                {"resourceKind":"entity","entityKind":"npc","prototype":"orbiter","name":"orbiter",
+                 "position":{"x":8.0,"y":4.0},"speed":0.5,
                  "actions":["step","wait","throw"],"controller":{"kind":"service","principal":"orbital"}}""");
     }
 
@@ -64,8 +69,10 @@ public final class TestArea {
         double thickness = 0.5;
         return Map.of(
                 "entity:00000000-0000-4000-8000-0000000000c1", wall(-thickness, -thickness, WIDTH + thickness, 0.0),
-                "entity:00000000-0000-4000-8000-0000000000c2", wall(WIDTH, -thickness, WIDTH + thickness, HEIGHT + thickness),
-                "entity:00000000-0000-4000-8000-0000000000c3", wall(-thickness, HEIGHT, WIDTH + thickness, HEIGHT + thickness),
+                "entity:00000000-0000-4000-8000-0000000000c2",
+                wall(WIDTH, -thickness, WIDTH + thickness, HEIGHT + thickness),
+                "entity:00000000-0000-4000-8000-0000000000c3",
+                wall(-thickness, HEIGHT, WIDTH + thickness, HEIGHT + thickness),
                 "entity:00000000-0000-4000-8000-0000000000c4", wall(-thickness, -thickness, 0.0, HEIGHT + thickness));
     }
 

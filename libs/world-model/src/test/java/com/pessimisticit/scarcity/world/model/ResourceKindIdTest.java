@@ -19,8 +19,8 @@ class ResourceKindIdTest {
 
     @Test
     void malformedIdsAreRejected() {
-        for (String bad : new String[] {"", "entity", "entity:", "entity:not-a-uuid", "thing:00000000-0000-4000-8000-000000000001",
-                "entity:00000000-0000-4000-8000-00000000000A"}) {
+        for (String bad : new String[] {"", "entity", "entity:", "entity:not-a-uuid",
+                "thing:00000000-0000-4000-8000-000000000001", "entity:00000000-0000-4000-8000-00000000000A"}) {
             assertThatThrownBy(() -> ResourceKind.ofId(bad)).as(bad).isInstanceOf(IllegalArgumentException.class);
         }
         assertThatThrownBy(() -> ResourceKind.ofId("entity:x")).hasMessage("malformed resource id: entity:x");

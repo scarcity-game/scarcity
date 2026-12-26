@@ -180,7 +180,8 @@ final class Blocked {
     }
 
     private void search(Query query, Collection<String> seeds, Visitor visitor) {
-        PriorityQueue<Entry> queue = new PriorityQueue<>((left, right) -> Double.compare(left.distance(), right.distance()));
+        PriorityQueue<Entry> queue =
+                new PriorityQueue<>((left, right) -> Double.compare(left.distance(), right.distance()));
         Set<String> seen = new HashSet<>(seeds);
         seeds.forEach(id -> queue.add(new Entry(query.toOutline(new ConvexOutline(index.polygon(id))), id, null)));
         while (!queue.isEmpty() && queue.peek().distance() < visitor.bound()) {

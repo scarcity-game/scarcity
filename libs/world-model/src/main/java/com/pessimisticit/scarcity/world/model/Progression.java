@@ -11,19 +11,25 @@ public record Progression(double level) {
     /** The level an entity starts at. */
     public static final double START = 1.0;
 
-    /** The power of the level that weights a share of a kill's experience: 3, so level 10 beside level 1 takes 99.9%. */
+    /**
+     * The power of the level that weights a share of a kill's experience: 3, so level 10 beside level 1 takes 99.9%.
+     */
     public static final int SPLIT_POWER = 3;
 
     /** The skill points (to spend, #1486) each new character level gives. */
     public static final int SKILL_POINTS_PER_LEVEL = 2;
 
-    /** The fraction of its base max hp that a creature gains per level when its prototype gives no {@code hpPerLevel}. */
+    /**
+     * The fraction of its base max hp that a creature gains per level when its prototype gives no {@code hpPerLevel}.
+     */
     public static final double HP_PER_LEVEL_FRACTION = 0.1;
 
     /** The skill that raises max hp: discovered by being hurt, trained with skill points like the rest. */
     public static final String TOUGHNESS = "toughness";
 
-    /** The {@code k} of toughness's {@link Soft} curve: toughness 9 multiplies max hp by {@code 1 + ln 2}, about 1.69. */
+    /**
+     * The {@code k} of toughness's {@link Soft} curve: toughness 9 multiplies max hp by {@code 1 + ln 2}, about 1.69.
+     */
     public static final double TOUGHNESS_K = 9.0;
 
     /**

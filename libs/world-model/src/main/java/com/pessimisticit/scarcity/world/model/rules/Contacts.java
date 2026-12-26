@@ -34,7 +34,8 @@ public record Contacts(AreaView areaView, Map<String, Motion> motions) {
     /**
      * The first contact of the entity {@code id}, moving by {@code motion}, with another entity
      * (moving by its entry in {@code motions}, else standing still). Of equal times the entity with
-     * the lower id. A mover that {@code overlap}s touches nothing. Time 0 is a mover that already touches what it moves toward.
+     * the lower id. A mover that {@code overlap}s touches nothing. Time 0 is a mover that already touches what it moves
+     * toward.
      */
     public Contact first(String id, Motion motion) {
         Entity mover = areaView.peek(id);

@@ -16,7 +16,10 @@ public record CharacterChoice(@JsonProperty(required = true) String race,
     /** The most characters (Unicode code points) a name may have. */
     public static final int MAX_NAME_LENGTH = 32;
 
-    /** Words of letters, digits and a little punctuation, one space between them: nothing unseen or that reads as markup. */
+    /**
+     * Words of letters, digits and a little punctuation, one space between them: nothing unseen or that reads as
+     * markup.
+     */
     private static final String WORD = "[\\p{L}\\p{M}\\p{N}'\u2019._-]+";
     private static final Pattern NAME = Pattern.compile(WORD + "(?: " + WORD + ")*");
 
@@ -45,7 +48,8 @@ public record CharacterChoice(@JsonProperty(required = true) String race,
         }
         if (!NAME.matcher(name).matches() || name.codePoints().noneMatch(Character::isLetterOrDigit)) {
             throw new IllegalArgumentException(
-                    "name: may only have letters, digits, ' . _ - and single spaces between words, and needs a letter or digit");
+                    "name: may only have letters, digits, ' . _ - and single spaces between words,"
+                            + " and needs a letter or digit");
         }
     }
 }

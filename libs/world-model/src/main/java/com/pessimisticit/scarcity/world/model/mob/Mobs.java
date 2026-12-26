@@ -7,7 +7,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/** Every mob class's prototype, by prototype name: the mobs that are classes, not JSON ({@link Species}), from the game's {@link Content}. */
+/**
+ * Every mob class's prototype, by prototype name: the mobs that are classes, not JSON ({@link Species}), from the
+ * game's {@link Content}.
+ */
 public final class Mobs {
 
     private static final Mobs STANDARD = new Mobs(Content.get().species());

@@ -234,7 +234,9 @@ public abstract class Creature extends Entity {
         return aptitudes.getOrDefault(name, 1.0);
     }
 
-    /** The same creature with these aptitudes (name to multiplier, in order); an empty map or null: 1.0 for every skill. */
+    /**
+     * The same creature with these aptitudes (name to multiplier, in order); an empty map or null: 1.0 for every skill.
+     */
     public final Creature withAptitudes(Map<String, Double> newAptitudes) {
         Creature copy = copy();
         copy.aptitudes = newAptitudes;
@@ -242,7 +244,10 @@ public abstract class Creature extends Entity {
         return copy;
     }
 
-    /** The share of its max hp it regains each game second, before its attributes raise it; null: {@link Progression#REGENERATION}. */
+    /**
+     * The share of its max hp it regains each game second, before its attributes raise it; null:
+     * {@link Progression#REGENERATION}.
+     */
     public Double regeneration() {
         return regeneration;
     }
@@ -338,9 +343,9 @@ public abstract class Creature extends Entity {
     }
 
     /**
-     * The same creature as a blow at {@code time} leaves it, with {@code newHp}: its regeneration held back to the share
-     * it keeps ({@link #regenerationWhenStruck}). Damage
-     * that lasts (a poison's) is not a blow: it lowers hp and leaves the healing as it is.
+     * The same creature as a blow at {@code time} leaves it, with {@code newHp}: its regeneration held back to the
+     * share it keeps ({@link #regenerationWhenStruck}). Damage that lasts (a poison's) is not a blow: it lowers hp and
+     * leaves the healing as it is.
      */
     public final Creature struck(double newHp, double time) {
         double kept = regenerationWhenStruck == null ? Progression.REGENERATION_WHEN_STRUCK : regenerationWhenStruck;

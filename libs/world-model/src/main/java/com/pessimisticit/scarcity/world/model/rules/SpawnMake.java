@@ -14,10 +14,10 @@ import java.util.Optional;
 /**
  * {@code spawn-make}: the end of a den's cycle. Makes nothing if the den already has {@code cap}
  * mobs alive (entities whose {@code spawner} is the den); otherwise draws one prototype by weight,
- * varies its {@code radius}, {@code mass}, {@code speed}, attributes, natural weapon, skills and hp per level ({@link Draws#vary}), draws
- * its gear ({@link Kit#draw}; none of these draws is logged), finds a free spot on the ring around the den
- * ({@link Placement}) and triggers {@code create} of it with its gear, controlled as the params say and with
- * {@code spawner} the den.
+ * varies its {@code radius}, {@code mass}, {@code speed}, attributes, natural weapon, skills and hp per level
+ * ({@link Draws#vary}), draws its gear ({@link Kit#draw}; none of these draws is logged), finds a free spot on the
+ * ring around the den ({@link Placement}) and triggers {@code create} of it with its gear, controlled as the params
+ * say and with {@code spawner} the den.
  */
 public final class SpawnMake implements Effect<SpawnMake.Params> {
 

@@ -155,7 +155,8 @@ public final class WorldJson {
         if (error instanceof UnrecognizedPropertyException unrecognized) {
             return unrecognized.getPropertyName() + ": unknown key";
         }
-        if (error instanceof MismatchedInputException mismatched && mismatched.getOriginalMessage().startsWith(MISSING)) {
+        if (error instanceof MismatchedInputException mismatched
+                && mismatched.getOriginalMessage().startsWith(MISSING)) {
             return path.substring(path.lastIndexOf('.') + 1) + ": required";
         }
         Throwable cause = error.getCause();
@@ -170,6 +171,7 @@ public final class WorldJson {
         String key = info == null ? "type id" : info.property();
         return error.getTypeId() == null
                 ? key + ": required"
-                : key + ": unknown " + error.getBaseType().getRawClass().getSimpleName() + " '" + error.getTypeId() + "'";
+                : key + ": unknown " + error.getBaseType().getRawClass().getSimpleName()
+                        + " '" + error.getTypeId() + "'";
     }
 }

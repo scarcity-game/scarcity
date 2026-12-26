@@ -115,7 +115,9 @@ public final class Corpse extends Fixed implements Ageable {
         /** The dead creature's name, from this stage's name. */
         String creature(String stageName) {
             String unprefixed = stageName.startsWith(prefix) ? stageName.substring(prefix.length()) : stageName;
-            return unprefixed.endsWith(suffix) ? unprefixed.substring(0, unprefixed.length() - suffix.length()) : unprefixed;
+            return unprefixed.endsWith(suffix)
+                    ? unprefixed.substring(0, unprefixed.length() - suffix.length())
+                    : unprefixed;
         }
     }
 
@@ -123,7 +125,8 @@ public final class Corpse extends Fixed implements Ageable {
     protected void validate() {
         super.validate();
         if (!STAGES.contains(prototype())) {
-            throw new IllegalArgumentException("prototype: a corpse is one of " + STAGES + ", not '" + prototype() + "'");
+            throw new IllegalArgumentException(
+                    "prototype: a corpse is one of " + STAGES + ", not '" + prototype() + "'");
         }
         of = of == null || of.isEmpty() ? null : of;
     }

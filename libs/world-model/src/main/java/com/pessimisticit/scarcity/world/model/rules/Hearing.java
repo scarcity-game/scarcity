@@ -22,7 +22,9 @@ public record Hearing(Entity listener) {
     /** The faintest noise, as it reaches the listener, that one with no listening and no attributes hears. */
     public static final double FAINTEST = 1.0;
 
-    /** How much fainter a noise than {@link #FAINTEST} it hears: the product of listening's and intelligence's factors. */
+    /**
+     * How much fainter a noise than {@link #FAINTEST} it hears: the product of listening's and intelligence's factors.
+     */
     public double keenness() {
         double skill = listeningFactor(listener.skill(LISTENING));
         return listener.attributes() == null ? skill
