@@ -12,10 +12,11 @@ import java.util.Optional;
 import java.util.random.RandomGenerator;
 
 /**
- * {@code step} a short way, clear as the area is this turn ({@link Situation#clearStep}). A creature whose species drifts
- * ({@link Species#drifts}) and that senses someone it is hostile to goes roughly their way: a heading drawn around the
- * straight line to them, with no thought for walls. Any other, or one with no clear step that way, wanders on a heading
- * drawn uniformly. Not feasible with someone to strike in reach, or with no clear step: then it waits (#316).
+ * {@code step} a short way, clear as the area is this turn ({@link Situation#clearStep}). A creature whose species
+ * drifts ({@link Species#drifts}) and that senses someone it is hostile to goes roughly their way: a heading drawn
+ * around the straight line to them, with no thought for walls. Any other, or one with no clear step that way, wanders
+ * on a heading drawn uniformly. Not feasible with someone to strike in reach, or with no clear step: then it waits
+ * (#316).
  */
 public final class StepChoice implements Choice {
 
