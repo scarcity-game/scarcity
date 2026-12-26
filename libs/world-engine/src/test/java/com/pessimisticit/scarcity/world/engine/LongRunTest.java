@@ -60,7 +60,8 @@ class LongRunTest {
             double slack = Contacts.TOUCH;
             if (e.polygon() == null) {
                 // Debris lands on a wall's face, give or take a rounding error.
-                assertThat(position.x() >= -slack && position.x() <= 10.0 + slack && position.y() >= -slack && position.y() <= 8.0 + slack)
+                assertThat(position.x() >= -slack && position.x() <= 10.0 + slack
+                        && position.y() >= -slack && position.y() <= 8.0 + slack)
                         .as(e.id() + " at " + position + " is inside the walls").isTrue();
             }
         }
@@ -71,7 +72,8 @@ class LongRunTest {
             assertThat(store.itemsIn(a.id())).as(a.id() + "'s items").hasSizeBetween(1, 2);
             for (Entity b : stashes) {
                 if (a != b) {
-                    assertThat(a.position().distanceTo(b.position())).isGreaterThan(Stash.MIN_RADIUS * Stash.JOIN_RADII);
+                    assertThat(a.position().distanceTo(b.position()))
+                            .isGreaterThan(Stash.MIN_RADIUS * Stash.JOIN_RADII);
                 }
             }
         }
@@ -93,7 +95,8 @@ class LongRunTest {
         }
         assertThat(Entries.effects(log, "break")).isNotEmpty();
         assertThat(Entries.effects(log, "damage")).isNotEmpty();
-        assertThat(Entries.of(log, ActionStartEntry.class, RAT)).anyMatch(actionStartEntry -> actionStartEntry.actionInProgress().type().equals("step"));
+        assertThat(Entries.of(log, ActionStartEntry.class, RAT))
+                .anyMatch(actionStartEntry -> actionStartEntry.actionInProgress().type().equals("step"));
         assertThat(store.area().time()).isGreaterThanOrEqualTo(UNTIL);
 
         Store again = run(42);

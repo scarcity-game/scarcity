@@ -74,7 +74,8 @@ class BashTest {
             held.put(BASHER, carried);
         }
         Area area = new Area("arena", 0.0, 0, new Turn(BASHER, BRAWLER, 0.0), List.of()).withId(AREA).withVersion(1);
-        return new Engine(CATALOGUE).advance(new AreaSnapshot(area, List.of(basher, target, onlooker()), held, Map.of()),
+        return new Engine(CATALOGUE).advance(
+                new AreaSnapshot(area, List.of(basher, target, onlooker()), held, Map.of()),
                 Intent.of(BASHER, Bash.specFor(TARGET), BRAWLER), rng, 1);
     }
 

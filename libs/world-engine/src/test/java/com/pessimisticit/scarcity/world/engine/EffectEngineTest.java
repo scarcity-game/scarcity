@@ -77,7 +77,8 @@ class EffectEngineTest {
         @Override
         public List<EffectCall<?>> onStart(Target params, Actor self) {
             return List.of(
-                    Damage.INSTANCE.call(Damage.Params.of(params.target(), new Position(0.0, 0.0), new DamageRoll(1.0, 0.1, 0.0, 2.0), DamageTypes.BLUDGEONING)),
+                    Damage.INSTANCE.call(Damage.Params.of(params.target(), new Position(0.0, 0.0),
+                            new DamageRoll(1.0, 0.1, 0.0, 2.0), DamageTypes.BLUDGEONING)),
                     Destroy.INSTANCE.call(new Destroy.Params(params.target())));
         }
     }
@@ -92,7 +93,8 @@ class EffectEngineTest {
 
         @Override
         public List<EffectCall<?>> onStart(Target params, Actor self) {
-            return List.of(Damage.INSTANCE.call(Damage.Params.of(params.target(), new Position(0.0, 0.0), new DamageRoll(1.0, 0.1, 0.0, 2.0), DamageTypes.BLUDGEONING)));
+            return List.of(Damage.INSTANCE.call(Damage.Params.of(params.target(), new Position(0.0, 0.0),
+                    new DamageRoll(1.0, 0.1, 0.0, 2.0), DamageTypes.BLUDGEONING)));
         }
     }
 
@@ -152,8 +154,10 @@ class EffectEngineTest {
 
     private static Store store() {
         Entity wizard = Room.state("""
-                {"resourceKind":"entity","entityKind":"npc","prototype":"wizard","name":"wizard","position":{"x":8.0,"y":4.0},
-                 "actions":["wait","smite","strike","shout","conjure"],"controller":{"kind":"service","principal":"orbital"}}""");
+                {"resourceKind":"entity","entityKind":"npc","prototype":"wizard","name":"wizard",
+                 "position":{"x":8.0,"y":4.0},
+                 "actions":["wait","smite","strike","shout","conjure"],
+                 "controller":{"kind":"service","principal":"orbital"}}""");
         Entity rat = Room.rat(Room.repeatWait(1.0)).withAction(new ActionInProgress("wait",
                 Room.object("{\"duration\":1.0}"), 10.0, 11.0, Timing.NONE, null));
         return new Store(Room.area(10.0), RULES).put(PILLAR, Room.pillar()).put(ORBITER, wizard).put(RAT, rat);
@@ -218,9 +222,11 @@ class EffectEngineTest {
                         Timing.START, null)));
         AdvanceResult result = advance(store, "strike", RAT);
 
-        assertThat(Entries.as(result.log().get(2), EffectEntry.class).actedUpon()).containsExactly(new EffectEntry.ActedUpon(RAT, false));
+        assertThat(Entries.as(result.log().get(2), EffectEntry.class).actedUpon())
+                .containsExactly(new EffectEntry.ActedUpon(RAT, false));
         assertThat(result.log()).noneMatch(logEntry -> logEntry.kind() == Kind.ACTION_INTERRUPTED);
-        assertThat(result.log()).anyMatch(logEntry -> logEntry.kind() == Kind.ACTION_END && RAT.equals(logEntry.resource()));
+        assertThat(result.log())
+                .anyMatch(logEntry -> logEntry.kind() == Kind.ACTION_END && RAT.equals(logEntry.resource()));
     }
 
     @Test
@@ -235,7 +241,8 @@ class EffectEngineTest {
         assertThat(cancelled.cause()).isEqualTo(destroy.seq());
         assertThat(cancelled.resource()).isEqualTo(RAT);
         assertThat(cancelled.actionInProgress().end()).isEqualTo(11.0);
-        assertThat(result.log()).noneMatch(logEntry -> logEntry.kind() == Kind.ACTION_END && RAT.equals(logEntry.resource()));
+        assertThat(result.log())
+                .noneMatch(logEntry -> logEntry.kind() == Kind.ACTION_END && RAT.equals(logEntry.resource()));
         assertThat(result.destroyed()).containsExactly(RAT);
         assertThat(store.has(RAT)).isFalse();
     }
@@ -272,8 +279,10 @@ class EffectEngineTest {
         LogEntry start = result.log().get(3);
         assertThat(start.resource()).isEqualTo(created);
         assertThat(start.cause()).isEqualTo(create.seq());
-        LogEntry end = result.log().stream().filter(logEntry -> logEntry.kind() == Kind.ACTION_END && created.equals(logEntry.resource()))
-                .findFirst().orElseThrow();
+        LogEntry end = result.log().stream()
+                .filter(logEntry -> logEntry.kind() == Kind.ACTION_END && created.equals(logEntry.resource()))
+                .findFirst()
+                .orElseThrow();
         assertThat(end.time()).isEqualTo(10.5);
         assertThat(end.root()).isEqualTo(result.log().getFirst().seq());
         assertThat(result.write(created)).hasValueSatisfying(write -> {

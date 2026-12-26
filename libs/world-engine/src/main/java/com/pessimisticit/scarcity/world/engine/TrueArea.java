@@ -72,7 +72,9 @@ final class TrueArea {
 
     /** The character a user plays here, whose sight the view is; until areas have several players there is one. */
     Optional<Entity> viewer() {
-        return entities.values().stream().filter(entity -> entity instanceof Player player && player.usersCharacter()).findFirst();
+        return entities.values().stream()
+                .filter(entity -> entity instanceof Player player && player.usersCharacter())
+                .findFirst();
     }
 
     /** Moves on by {@code change}; whether it changed what can be seen through. */

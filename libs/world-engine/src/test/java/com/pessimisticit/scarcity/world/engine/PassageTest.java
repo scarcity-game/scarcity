@@ -11,7 +11,9 @@ import com.pessimisticit.scarcity.world.model.Position;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
-/** A body wider than the area's passage goes past walls as if it were that wide (docs/areas.md, "Too big for an area"). */
+/**
+ * A body wider than the area's passage goes past walls as if it were that wide (docs/areas.md, "Too big for an area").
+ */
 class PassageTest {
 
     private static final double GIANT = 0.85;

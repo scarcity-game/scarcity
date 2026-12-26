@@ -8,7 +8,8 @@ import tools.jackson.databind.node.ObjectNode;
 /** A channel moved on to its entry's time (docs/log.md, "action-progress"). */
 public final class ActionProgressEntry extends ActionEntry {
 
-    ActionProgressEntry(Heading heading, String entity, ActionInProgress actionInProgress, ObjectNode result, Entity state) {
+    ActionProgressEntry(Heading heading, String entity, ActionInProgress actionInProgress, ObjectNode result,
+            Entity state) {
         super(heading, entity, actionInProgress, result, changed(entity, state));
     }
 
