@@ -68,15 +68,17 @@ record Floors(SpawnTable spawnTable, Roster roster, int floors, int fights, long
         double danger = chances.entrySet().stream().filter(chance -> level(chance.getKey()) >= DANGER * level)
                 .mapToDouble(Map.Entry::getValue).sum();
         String names = listed.stream()
-                .map(chance -> String.format(Locale.ROOT, "%s %.0f%%", chance.getKey().replace('-', ' '), 100 * chance.getValue()))
+                .map(chance -> String.format(Locale.ROOT, "%s %.0f%%",
+                        chance.getKey().replace('-', ' '), 100 * chance.getValue()))
                 .collect(Collectors.joining(", "));
-        return String.format(Locale.ROOT, "| %d | %.1f | %.0f | %.1f | %.0f%% | %.1f%% | %s | %.0f%% |%n", depth + 1, level,
-                mobs, mean(chances, Floors::level), 100 * wins, 100 * danger, names, 100 * rest);
+        return String.format(Locale.ROOT, "| %d | %.1f | %.0f | %.1f | %.0f%% | %.1f%% | %s | %.0f%% |%n",
+                depth + 1, level, mobs, mean(chances, Floors::level), 100 * wins, 100 * danger, names, 100 * rest);
     }
 
     /** The share of {@code fights} the character of {@code level} wins against mobs drawn for {@code depth}. */
     private double wins(int depth, double level, SplittableRandom rng) {
-        double judged = roster.fighterLevels().stream().filter(each -> each <= level).max(Double::compare).orElseThrow();
+        double judged = roster.fighterLevels().stream().filter(each -> each <= level)
+                .max(Double::compare).orElseThrow();
         String key = Roster.levelKey(judged);
         String name = roster.targets().get(key).loadout();
         Loadout loadout = roster.loadouts().get(name);
@@ -86,12 +88,16 @@ record Floors(SpawnTable spawnTable, Roster roster, int floors, int fights, long
         Tally tally = new Tally(fights);
         for (int fight = 0; fight < fights; fight++) {
             Foe foe = new Foe(spawnTable.draw(rng, depth, Double.POSITIVE_INFINITY));
-            tally.add(new Duel(new Matchup(Matchup.Kind.FIGHTER, key, name, foe.species(), build, foe, null)).fight(rng));
+            Matchup matchup = new Matchup(Matchup.Kind.FIGHTER, key, name, foe.species(), build, foe, null);
+            tally.add(new Duel(matchup).fight(rng));
         }
         return tally.leftWinRate();
     }
 
-    /** The points {@code loadout} has spent by {@code level}: on the way, skill by skill, from {@code judged}'s to the next's. */
+    /**
+     * The points {@code loadout} has spent by {@code level}: on the way, skill by skill, from {@code judged}'s to the
+     * next's.
+     */
     private Map<String, Integer> points(Loadout loadout, double judged, double level) {
         Map<String, Integer> from = loadout.pointsAt(Roster.levelKey(judged));
         Optional<Double> next = roster.fighterLevels().stream().filter(each -> each > judged).min(Double::compare);

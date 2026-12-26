@@ -12,7 +12,9 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-/** The markdown report of a {@link Simulation}: the target matrix, every loadout, creature against creature, details. */
+/**
+ * The markdown report of a {@link Simulation}: the target matrix, every loadout, creature against creature, details.
+ */
 record Report(Roster roster, Map<Matchup, Tally> tallies, int fights, long seed) {
 
     String markdown() {
@@ -88,7 +90,8 @@ record Report(Roster roster, Map<Matchup, Tally> tallies, int fights, long seed)
     private void species(StringBuilder out) {
         out.append("\n## Creatures\n\n")
                 .append("Each species as the game defines it: hp, attributes (strength / dexterity), natural weapon ")
-                .append("(damage, damage types, reach, strike time), natural armour (slashing / piercing / bludgeoning) ")
+                .append("(damage, damage types, reach, strike time), natural armour ")
+                .append("(slashing / piercing / bludgeoning) ")
                 .append("and its kit, each piece with its chance.\n\n")
                 .append("| creature | level | hp | str / dex | natural weapon | natural armour | kit |\n")
                 .append("|---|---|---|---|---|---|---|\n");

@@ -20,8 +20,8 @@ class FloorsReportTest {
 
     @Test
     void theCommittedReportIsCurrent() throws IOException {
-        String report = new Floors(SpawnTable.of(SpawnTable.DUNGEON), Roster.standard(), FLOORS, FIGHTS, Simulation.SEED)
-                .markdown();
+        SpawnTable dungeon = SpawnTable.of(SpawnTable.DUNGEON);
+        String report = new Floors(dungeon, Roster.standard(), FLOORS, FIGHTS, Simulation.SEED).markdown();
         if (Boolean.getBoolean("combat.sim.write")) {
             Files.writeString(REPORT, report);
         }
