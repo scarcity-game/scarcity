@@ -10,8 +10,9 @@ import com.pessimisticit.scarcity.world.model.character.Characters;
 import java.util.random.RandomGenerator;
 
 /**
- * The descent (#1508), the default game, made from the {@code descent} profile: the user's character ({@link Characters})
- * goes down generated levels, whose mobs come from the main dungeon's spawn table, until it dies, which ends the game.
+ * The descent (#1508), the default game, made from the {@code descent} profile: the user's character
+ * ({@link Characters}) goes down generated levels, whose mobs come from the main dungeon's spawn table,
+ * until it dies, which ends the game.
  */
 public final class DescentGame {
 
@@ -25,20 +26,24 @@ public final class DescentGame {
         this.characters = characters;
     }
 
-    /** The profile's options: the user's {@code character}; null: the default one ({@link Characters#defaultChoice}). */
+    /**
+     * The profile's options: the user's {@code character}; null: the default one ({@link Characters#defaultChoice}).
+     */
     public record Options(CharacterChoice character) {
     }
 
     /**
      * A new descent made by {@code owner}, who plays a character of their choice (its name, unless chosen, their
-     * username), up on {@code level}'s stairs up. {@code rng} draws the game's seed ({@code build} the server's git sha) and id, the
-     * character's id, the character ({@link Characters#make}), then the other ids.
+     * username), up on {@code level}'s stairs up. {@code rng} draws the game's seed ({@code build} the server's git
+     * sha) and id, the character's id, the character ({@link Characters#make}), then the other ids.
      *
      * @throws IllegalArgumentException if the options' character names a race, class or background there isn't
      */
     public DungeonStart make(Options options, Owner owner, Levels.Level level, RandomGenerator rng, String build) {
         // The name is how the high scores know a descent (libs/world-db, GameScores).
-        Game game = new Game("Descent", GameSeed.draw(rng, build)).withOwner(owner).withId(ResourceKind.GAME.newId(rng));
+        Game game = new Game("Descent", GameSeed.draw(rng, build))
+                .withOwner(owner)
+                .withId(ResourceKind.GAME.newId(rng));
         CharacterChoice choice = options.character() == null ? characters.defaultChoice() : options.character();
         String playerId = ResourceKind.ENTITY.newId(rng);
         Characters.Character character = characters.make(choice, choice.nameOr(owner.username()), rng)

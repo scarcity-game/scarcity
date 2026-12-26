@@ -40,7 +40,8 @@ class OrbiterMakeTest {
         assertThat(List.of(first.game().id(), first.area().id())).doesNotContain(second.game().id(), second.area().id())
                 .doesNotContain(WorldIds.GAME, WorldIds.AREA);
         assertThat(first.game().id()).startsWith("game:");
-        List<String> ids = Stream.of(Stream.of(first.pillar(), first.orbiter()), first.mice().stream(), first.walls().stream())
+        List<String> ids = Stream
+                .of(Stream.of(first.pillar(), first.orbiter()), first.mice().stream(), first.walls().stream())
                 .flatMap(entities -> entities).map(Entity::id).toList();
         assertThat(ids).doesNotHaveDuplicates().allMatch(id -> id.startsWith("entity:"))
                 .doesNotContain(WorldIds.ORBITER, WorldIds.PILLAR, WorldIds.MOUSE_1);

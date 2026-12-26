@@ -43,8 +43,10 @@ class DiveGameTest extends DbTest {
         assertThat(mobs).extracting(Entity::id).as("right after the diver")
                 .isEqualTo(children.subList(3, 3 + mobs.size()))
                 .isEqualTo(IntStream.range(0, mobs.size()).mapToObj(WorldIds.DIVE_MOBS::id).toList());
-        List<String> walls = children.subList(3 + mobs.size(), children.size()).stream().filter(id -> id.startsWith("entity:"))
-                .filter(id -> !(get(id) instanceof Stash)).toList();
+        List<String> walls = children.subList(3 + mobs.size(), children.size()).stream()
+                .filter(id -> id.startsWith("entity:"))
+                .filter(id -> !(get(id) instanceof Stash))
+                .toList();
         assertThat(walls).as("generated walls, a few dozen").hasSizeGreaterThan(4)
                 .isEqualTo(IntStream.range(0, walls.size()).mapToObj(WorldIds.DIVE_WALLS::id).toList());
         assertThat(walls).allSatisfy(id -> assertThat(((Entity) get(id)).prototype()).isEqualTo("wall"));
@@ -53,7 +55,9 @@ class DiveGameTest extends DbTest {
                 .allSatisfy(id -> assertThat(get(id)).isInstanceOf(Cell.class));
         List<String> finds = children.stream().filter(id -> get(id) instanceof Stash).toList();
         assertThat(finds).as("the finds on its floor (#1627)").isNotEmpty()
-                .allSatisfy(id -> assertThat(get(id).children()).hasSize(1).allMatch(item -> get(item) instanceof Item));
+                .allSatisfy(id -> assertThat(get(id).children())
+                        .hasSize(1)
+                        .allMatch(item -> get(item) instanceof Item));
         assertThat(children).as("entities and cells, nothing else")
                 .hasSize(3 + mobs.size() + walls.size() + cells.size() + finds.size());
         assertThat(generated).as("its log begins with how it was made").containsExactly(WorldIds.DIVE_AREA);
@@ -68,11 +72,13 @@ class DiveGameTest extends DbTest {
 
         assertThat(get(WorldIds.DIVE_STAIRS_UP)).isInstanceOf(Stairs.class);
         assertThat(((Stairs) get(WorldIds.DIVE_STAIRS_DOWN)).to()).isNull();
-        assertThat(mobs).as("each played by the intelligence its species names, wearing what it holds").allSatisfy(mob -> {
-            assertThat(mob.controller()).isEqualTo(Prototypes.standard().get(mob.prototype()).controller());
-            List<Item> items = get(mob.id()).children().stream().map(id -> (Item) get(id)).toList();
-            assertThat(((Creature) mob).wearing()).hasSize((int) items.stream().filter(Item::equipped).count());
-        });
+        assertThat(mobs).as("each played by the intelligence its species names, wearing what it holds")
+                .allSatisfy(mob -> {
+                    assertThat(mob.controller()).isEqualTo(Prototypes.standard().get(mob.prototype()).controller());
+                    List<Item> items = get(mob.id()).children().stream().map(id -> (Item) get(id)).toList();
+                    assertThat(((Creature) mob).wearing())
+                            .hasSize((int) items.stream().filter(Item::equipped).count());
+                });
         Entity diver = (Entity) get(WorldIds.DIVER);
         assertThat(diver.entityKind()).isEqualTo(EntityKind.NPC);
         assertThat(diver.controller()).isEqualTo(new Controller.Service("diver"));

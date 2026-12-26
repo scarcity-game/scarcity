@@ -46,14 +46,19 @@ public record CreatureSet(Set<String> prototypes) {
         return new CreatureSet(new LinkedHashSet<>(prototypes));
     }
 
-    /** The radius the biggest creature of the set may have: the largest prototype radius times {@link #RADIUS_BOUND}. */
+    /**
+     * The radius the biggest creature of the set may have: the largest prototype radius times {@link #RADIUS_BOUND}.
+     */
     public double radius() {
         return RADIUS_BOUND * prototypes.stream().mapToDouble(prototype -> Prototypes.standard().get(prototype)
                 .radius()).max()
                 .orElseThrow();
     }
 
-    /** The cell side of an area of this set: the least {@link WorldGen#cellSize} of {@link #radius()}, and at least {@link #DEFAULT_CELL_SIDE}. */
+    /**
+     * The cell side of an area of this set: the least {@link WorldGen#cellSize} of {@link #radius()}, and at least
+     * {@link #DEFAULT_CELL_SIDE}.
+     */
     public double cellSide() {
         return Math.max(DEFAULT_CELL_SIDE, WorldGen.cellSize(radius()));
     }

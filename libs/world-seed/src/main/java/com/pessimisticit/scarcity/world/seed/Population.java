@@ -23,8 +23,8 @@ import java.util.random.RandomGenerator;
 
 /**
  * The mobs a level is made with (#1507): their {@code species}, drawn from {@code spawnTable} before the level is laid
- * out, so its cells are sized for the biggest of them ({@link CreatureSet}, #1519), then each made and put on one of the
- * layout's spawns ({@link #settle}). Every draw is unlogged.
+ * out, so its cells are sized for the biggest of them ({@link CreatureSet}, #1519), then each made and put on one of
+ * the layout's spawns ({@link #settle}). Every draw is unlogged.
  */
 record Population(SpawnTable spawnTable, int depth, List<String> species) {
 
@@ -62,8 +62,8 @@ record Population(SpawnTable spawnTable, int depth, List<String> species) {
     }
 
     /**
-     * How many of a thing a level in {@code box} has, one to so many {@code squareMetres}: a gaussian about the box's area
-     * over them, rounded, at least one.
+     * How many of a thing a level in {@code box} has, one to so many {@code squareMetres}: a gaussian about the box's
+     * area over them, rounded, at least one.
      */
     static int count(LevelShape.Box box, double squareMetres, RandomGenerator rng) {
         double mean = box.width() * box.height() / squareMetres;

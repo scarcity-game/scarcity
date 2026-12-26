@@ -42,7 +42,10 @@ import java.util.random.RandomGenerator;
  */
 public final class Levels {
 
-    /** The least radius that must pass every corridor: the diver's ({@code seed/diver.json}). A level with bigger mobs is made for them. */
+    /**
+     * The least radius that must pass every corridor: the diver's ({@code seed/diver.json}). A level with bigger mobs
+     * is made for them.
+     */
     public static final double PASSER_RADIUS = 0.3;
 
     /**
@@ -91,10 +94,15 @@ public final class Levels {
                 CAVE_ATTEMPTS));
     }
 
-    /** How often a room that touches another is drawn again: today's 20 times five, as rooms are big for a small level. */
+    /**
+     * How often a room that touches another is drawn again: today's 20 times five, as rooms are big for a small level.
+     */
     private static final int ROOM_ATTEMPTS = 100;
 
-    /** How often a cave is drawn again before giving up: today's 10 times four, as a level with few cells fails a draw more often. */
+    /**
+     * How often a cave is drawn again before giving up: today's 10 times four, as a level with few cells fails a draw
+     * more often.
+     */
     private static final int CAVE_ATTEMPTS = 40;
 
     /** The share of a level's cells a cave must have a disc-sized way through; today's 40 of 675 is 6%. */
@@ -113,7 +121,8 @@ public final class Levels {
     /** A drunkard's walk (#423) that opens {@code open} of the area it could. */
     private static DrunkardsWalkGenerator walk(double open) {
         DrunkardsWalkGenerator.Settings base = DrunkardsWalkGenerator.Settings.DEFAULT;
-        return new DrunkardsWalkGenerator(new DrunkardsWalkGenerator.Settings(open, base.walkers(), base.straightness()));
+        return new DrunkardsWalkGenerator(
+                new DrunkardsWalkGenerator.Settings(open, base.walkers(), base.straightness()));
     }
 
     /** A maze (#422) whose chambers the tree didn't join are joined with probability {@code loops}. */
@@ -143,8 +152,8 @@ public final class Levels {
     /**
      * A way a level is made (#386): a tessellation, drawn after the openness ({@code tessellation}), and, from its
      * openness draw, a generator; named by the tessellation's type ({@code name}), or with the generator's after it
-     * when the tessellation has another way ({@code squares-maze}, {@code voronoi-drunkards-walk}). The level's log describes both as
-     * {@code {type, params}}, from them.
+     * when the tessellation has another way ({@code squares-maze}, {@code voronoi-drunkards-walk}). The level's log
+     * describes both as {@code {type, params}}, from them.
      */
     private record Strategy(String name, TessellationOf tessellation, Openness openness, double weight) {
 
@@ -207,8 +216,8 @@ public final class Levels {
      * {@code material} its walls are made of, its walls (without ids), its
      * {@code cells} (with their ids; the walls keep their own polygons until the client draws cells, #354), the
      * stairs up (at {@code up}, where a traveller arrives, leading nowhere yet) and down, its mobs (without ids),
-     * the {@code finds} on its floor (their stashes without ids), and how it was made: the {@code tessellation} and {@code generator}, each {@code {type,
-     * params}} (docs/log.md, {@code snapshot}), and the {@code floor}.
+     * the {@code finds} on its floor (their stashes without ids), and how it was made: the {@code tessellation} and
+     * {@code generator}, each {@code {type, params}} (docs/log.md, {@code snapshot}), and the {@code floor}.
      */
     public record Level(int depth, double width, double height, double cellSide, double passage, Material material,
             List<Entity> walls, List<Cell> cells, Position up, Entity upStairs,
@@ -246,8 +255,8 @@ public final class Levels {
     /**
      * The level at {@code depth}, every choice drawn from {@code rng}, none logged: the way it is
      * made and its wall material ({@link Chance#wallMaterial}), its width and height, the species of its mobs
-     * ({@link Population#draw}), its cell side for the biggest of them ({@link LevelShape}), its outline and openness, a
-     * Voronoi level's relaxation rounds, then the layout, the stairs' masses, and each mob made and placed
+     * ({@link Population#draw}), its cell side for the biggest of them ({@link LevelShape}), its outline and
+     * openness, a Voronoi level's relaxation rounds, then the layout, the stairs' masses, and each mob made and placed
      * ({@link Population#settle}), its floor, and last the finds that
      * lie on it ({@link Finds#scatter}).
      */
