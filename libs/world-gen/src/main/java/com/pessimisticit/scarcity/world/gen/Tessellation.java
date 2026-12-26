@@ -174,7 +174,7 @@ public interface Tessellation {
     record Fractalizing() implements LatticeTiling {
 
         /** The edge, in units of {@code side}, for a mean tile area of {@code side²}: about 0.77. */
-        public static final double EDGE = 1 / Math.sqrt(FractalMotif.meanArea());
+        public static final double EDGE = 1 / Math.sqrt(FractalMotif.TRIHEXAGONAL.meanArea());
 
         @Override
         public String type() {

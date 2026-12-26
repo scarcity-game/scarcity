@@ -30,6 +30,33 @@ final class VoronoiCells {
         int lineTo(Corner next) {
             return lineA == next.lineA || lineA == next.lineB ? lineA : lineB;
         }
+
+        /** The vertex's key in the cell of {@code site}: the site and the two lines, ascending, each once (sides are negative). */
+        List<Integer> key(int site) {
+            // Sorted by hand, not with a stream: this runs twice for every corner of every cell.
+            int first = site;
+            int second = lineA;
+            int third = lineB;
+            if (first > second) {
+                int swap = first;
+                first = second;
+                second = swap;
+            }
+            if (second > third) {
+                int swap = second;
+                second = third;
+                third = swap;
+            }
+            if (first > second) {
+                int swap = first;
+                first = second;
+                second = swap;
+            }
+            if (first == second) {
+                return second == third ? List.of(first) : List.of(first, third);
+            }
+            return second == third ? List.of(first, second) : List.of(first, second, third);
+        }
     }
 
     private final double width;

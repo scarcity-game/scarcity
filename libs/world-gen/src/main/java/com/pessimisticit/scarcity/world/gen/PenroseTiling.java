@@ -22,6 +22,7 @@ final class PenroseTiling {
     private final double[] ex;
     private final double[] ey;
     private final double[] offset;
+    private final BoxClip boxClip;
     private final Map<List<Integer>, Position> vertices;
 
     PenroseTiling(double width, double height, double edge, Chance chance) {
@@ -31,6 +32,7 @@ final class PenroseTiling {
         this.width = width;
         this.height = height;
         this.edge = edge;
+        this.boxClip = new BoxClip(width, height);
         this.ex = new double[FAMILIES];
         this.ey = new double[FAMILIES];
         this.offset = new double[FAMILIES];
@@ -77,7 +79,7 @@ final class PenroseTiling {
     private void crossings(int familyR, int familyS, double reach, List<List<Position>> cells) {
         for (int kr = lowest(familyR, reach); kr <= highest(familyR, reach); kr++) {
             for (int ks = lowest(familyS, reach); ks <= highest(familyS, reach); ks++) {
-                List<Position> piece = BoxClip.toBox(rhomb(familyR, familyS, kr, ks), width, height);
+                List<Position> piece = boxClip.clip(rhomb(familyR, familyS, kr, ks));
                 if (piece != null) {
                     cells.add(piece);
                 }
