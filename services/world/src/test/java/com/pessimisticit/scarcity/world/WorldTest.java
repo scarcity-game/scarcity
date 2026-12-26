@@ -70,8 +70,8 @@ public abstract class WorldTest {
     /** Every batch the service published, in order; cleared before each test. */
     protected static final ConcurrentLinkedQueue<ChangeBatch> BATCHES = new ConcurrentLinkedQueue<>();
     /** The tables a test starts from, as seeded; the rest (the turn outbox, games' activity) tests reset themselves. */
-    private static final List<String> SEEDED_TABLES = List.of("resources", "mob_memory", "mob_seen_cell", "seen_resource",
-            "area_log", "area_log_head");
+    private static final List<String> SEEDED_TABLES = List.of(
+            "resources", "mob_memory", "mob_seen_cell", "seen_resource", "area_log", "area_log_head");
     /** Where the seeded tables are copied, once per test JVM (one Postgres for every context). */
     private static final String SNAPSHOT_SCHEMA = "seeded_snapshot";
     /** Whether this JVM has seeded and copied the tables yet. */
@@ -152,7 +152,8 @@ public abstract class WorldTest {
      * itself is tested in libs/world-seed.
      */
     private void removeTheMice() {
-        jdbc.update("DELETE FROM resources WHERE id IN (?, ?, ?)", WorldIds.MOUSE_1, WorldIds.MOUSE_2, WorldIds.MOUSE_3);
+        jdbc.update("DELETE FROM resources WHERE id IN (?, ?, ?)",
+                WorldIds.MOUSE_1, WorldIds.MOUSE_2, WorldIds.MOUSE_3);
         jdbc.update("UPDATE resources SET version = 3, state = jsonb_set(state, '{pending}', '[]'::jsonb) WHERE id = ?",
                 WorldIds.AREA);
     }
@@ -165,7 +166,8 @@ public abstract class WorldTest {
     protected void insertHero() throws Exception {
         ObjectNode state = (ObjectNode) JSON.readTree("{\"resourceKind\":\"entity\",\"entityKind\":\"player\","
                 + "\"prototype\":\"hero\",\"name\":\"hero\","
-                + "\"position\":{\"x\":2.0,\"y\":2.0},\"mass\":70000.0,\"speed\":1.0,\"radius\":0.3,\"actions\":[\"step\",\"wait\"],"
+                + "\"position\":{\"x\":2.0,\"y\":2.0},\"mass\":70000.0,\"speed\":1.0,\"radius\":0.3,"
+                + "\"actions\":[\"step\",\"wait\"],"
                 + "\"controller\":{\"kind\":\"user\",\"sub\":\"" + SUB + "\"}}");
         Entity hero = WorldJson.MODEL.fromJson(state, Entity.class).withId(HERO);
         tx.executeWithoutResult(transaction -> store.create(hero, WorldIds.AREA));
@@ -176,7 +178,8 @@ public abstract class WorldTest {
             + "{\"prototype\":\"goblin\",\"count\":2},{\"prototype\":\"wild-dog\",\"count\":1}]}}";
 
     protected HttpResponse<String> postGame(String body, String token) throws Exception {
-        HttpRequest.Builder requestBuilder = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + "/api/world/games"))
+        HttpRequest.Builder requestBuilder = HttpRequest
+                .newBuilder(URI.create("http://127.0.0.1:" + port + "/api/world/games"))
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(body));
         if (token != null) {
@@ -186,7 +189,8 @@ public abstract class WorldTest {
     }
 
     protected HttpResponse<String> get(int serverPort, String path, String token, String... headers) throws Exception {
-        HttpRequest.Builder requestBuilder = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + serverPort + path));
+        HttpRequest.Builder requestBuilder =
+                HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + serverPort + path));
         if (token != null) {
             requestBuilder.header("Authorization", "Bearer " + token);
         }
@@ -198,7 +202,8 @@ public abstract class WorldTest {
 
     /** {@code POST /api/world/intents} with the given headers (name, value, ...) and no token. */
     protected HttpResponse<String> postIntentWith(String body, String... headers) throws Exception {
-        HttpRequest.Builder requestBuilder = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + "/api/world/intents"))
+        HttpRequest.Builder requestBuilder = HttpRequest
+                .newBuilder(URI.create("http://127.0.0.1:" + port + "/api/world/intents"))
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(body));
         for (int i = 0; i < headers.length; i += 2) {
@@ -208,7 +213,8 @@ public abstract class WorldTest {
     }
 
     protected HttpResponse<String> postIntent(String body, String token) throws Exception {
-        HttpRequest.Builder requestBuilder = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + "/api/world/intents"))
+        HttpRequest.Builder requestBuilder = HttpRequest
+                .newBuilder(URI.create("http://127.0.0.1:" + port + "/api/world/intents"))
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(body));
         if (token != null) {

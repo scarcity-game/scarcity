@@ -60,7 +60,10 @@ public final class TestSupport {
                 .issueTime(new Date(now)).expirationTime(new Date(now + ttlMillis)).build());
     }
 
-    /** As auth's {@code POST /api/auth/service-token} mints them (an hour, not 15 minutes: WorldTest holds tokens for the whole run): {@code sub} the principal, {@code kind}. */
+    /**
+     * As auth's {@code POST /api/auth/service-token} mints them (an hour, not 15 minutes: WorldTest holds tokens for
+     * the whole run): {@code sub} the principal, {@code kind}.
+     */
     public static String serviceToken(String principal, String kind) {
         long now = System.currentTimeMillis();
         return sign(KEY, new JWTClaimsSet.Builder().issuer("scarcity-auth").subject(principal)

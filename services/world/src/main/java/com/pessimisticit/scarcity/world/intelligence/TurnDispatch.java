@@ -67,7 +67,8 @@ class TurnDispatch {
             return new Result(Outcome.APPLIED, null);
         } catch (IntentRejected e) {
             return e.reason() == IntentRejected.Reason.INVALID
-                    ? new Result(Outcome.INVALID, new Refusal(answer.actionSpec(), e)) : new Result(Outcome.STALE, null);
+                    ? new Result(Outcome.INVALID, new Refusal(answer.actionSpec(), e))
+                    : new Result(Outcome.STALE, null);
         }
     }
 }

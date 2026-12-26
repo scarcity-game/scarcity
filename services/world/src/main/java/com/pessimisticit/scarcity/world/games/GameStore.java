@@ -47,8 +47,8 @@ class GameStore {
             children.add(arena.rack().stash());
             children.addAll(arena.cells());
             resourceStore.applyChildren(areaId, children, List.of(), null);
-            resourceStore.applyChildren(arena.character().player().id(), List.<Resource>copyOf(arena.character().items()),
-                    List.of(), null);
+            resourceStore.applyChildren(arena.character().player().id(),
+                    List.<Resource>copyOf(arena.character().items()), List.of(), null);
             arena.rack().storeItems(resourceStore);
             levelLog.start(areaId, arena.generation());
             areaAdvance.refreshQueue(areaId);

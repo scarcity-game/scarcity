@@ -49,8 +49,8 @@ public class Intents {
     }
 
     /**
-     * {@link #post} of what an intelligence service answered for a turn, and {@code mind}, what it keeps in mind for the
-     * mob, saved with it; null leaves that as it was. Not on the intents API: only a turn's answer carries one.
+     * {@link #post} of what an intelligence service answered for a turn, and {@code mind}, what it keeps in mind for
+     * the mob, saved with it; null leaves that as it was. Not on the intents API: only a turn's answer carries one.
      */
     public Advanced decided(Controller caller, IntentRequest request, Mind mind) {
         return spans.in("world.advance", Map.of("scarcity.entity", request.entity()), () -> tx.execute(_ -> {

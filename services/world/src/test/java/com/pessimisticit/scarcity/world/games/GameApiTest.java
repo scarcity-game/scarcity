@@ -94,7 +94,8 @@ class GameApiTest extends WorldTest {
 
     @Test
     void anOrbiterGameIsACopyOfTheTestAreaForItsOwnerWithTheOrbiterUp() throws Exception {
-        HttpResponse<String> response = postGame("{\"profile\":\"orbiter\",\"options\":{}}", TestSupport.userToken(SUB));
+        HttpResponse<String> response =
+                postGame("{\"profile\":\"orbiter\",\"options\":{}}", TestSupport.userToken(SUB));
         assertThat(response.statusCode()).as(response.body()).isEqualTo(201);
         JsonNode made = json(response);
         assertThat(((Game) resource(made.path("game").asText())).ownedBy(SUB)).isTrue();
@@ -160,9 +161,13 @@ class GameApiTest extends WorldTest {
     void whenThePlayerWaitsTheDensSpawn() throws Exception {
         JsonNode made = json(postGame(ARENA, TestSupport.userToken(SUB)));
         String areaId = made.path("area").asText();
-        HttpResponse<String> response = postIntent(waitIntent(made.path("entity").asText(), 60.0), TestSupport.userToken(SUB));
+        HttpResponse<String> response =
+                postIntent(waitIntent(made.path("entity").asText(), 60.0), TestSupport.userToken(SUB));
         assertThat(response.statusCode()).as(response.body()).isEqualTo(200);
-        List<String> dens = children(areaId).stream().filter(entity -> "den".equals(entity.prototype())).map(Entity::id).toList();
+        List<String> dens = children(areaId).stream()
+                .filter(entity -> "den".equals(entity.prototype()))
+                .map(Entity::id)
+                .toList();
         List<Entity> mobs = children(areaId).stream().filter(entity -> entity.spawner() != null).toList();
         assertThat(mobs).isNotEmpty().allSatisfy(mob -> {
             assertThat(dens).contains(mob.spawner());
@@ -210,7 +215,8 @@ class GameApiTest extends WorldTest {
                 "{\"profile\":\"arena\",\"options\":{\"dens\":[{\"prototype\":\"goblin\",\"count\":5}]}}",
                 "{\"profile\":\"arena\",\"options\":{}}",
                 "{\"profile\":\"arena\",\"options\":{\"dens\":[{\"prototype\":\"goblin\",\"count\":1}],"
-                        + "\"character\":{\"race\":\"elf\",\"characterClass\":\"fighter\",\"background\":\"adventurer\"}}}",
+                        + "\"character\":{\"race\":\"elf\",\"characterClass\":\"fighter\","
+                        + "\"background\":\"adventurer\"}}}",
                 "{\"profile\":\"dungeon\",\"options\":{}}",
                 "{\"profile\":\"arena\"}",
                 "{\"profile\":\"arena\",\"options\":{\"dens\":[]},\"extra\":1}",
@@ -231,10 +237,13 @@ class GameApiTest extends WorldTest {
 
     @Test
     void aDescentIsMadeWithTheUsersCharacterOnTheStairs() throws Exception {
-        JsonNode profile = json(get(port, "/api/world/games/profiles", TestSupport.validToken())).path("profiles").path(1);
-        assertThat(profile.path("options").path("character").path("defaultChoice").path("race").asText()).isEqualTo("human");
+        JsonNode profile =
+                json(get(port, "/api/world/games/profiles", TestSupport.validToken())).path("profiles").path(1);
+        assertThat(profile.path("options").path("character").path("defaultChoice").path("race").asText())
+                .isEqualTo("human");
 
-        HttpResponse<String> response = postGame("{\"profile\":\"descent\",\"options\":{\"character\":{\"race\":\"human\","
+        HttpResponse<String> response = postGame(
+                "{\"profile\":\"descent\",\"options\":{\"character\":{\"race\":\"human\","
                 + "\"characterClass\":\"fighter\",\"background\":\"adventurer\"}}}", TestSupport.userToken(SUB));
         assertThat(response.statusCode()).as(response.body()).isEqualTo(201);
         JsonNode made = json(response);
@@ -249,7 +258,8 @@ class GameApiTest extends WorldTest {
                 .singleElement().satisfies(stash -> assertThat(stash.children()).hasSize(1));
 
         assertThat(postGame("{\"profile\":\"descent\",\"options\":{\"character\":{\"race\":\"elf\","
-                + "\"characterClass\":\"fighter\",\"background\":\"adventurer\"}}}", TestSupport.userToken(SUB)).statusCode())
+                + "\"characterClass\":\"fighter\",\"background\":\"adventurer\"}}}", TestSupport.userToken(SUB))
+                .statusCode())
                 .isEqualTo(400);
     }
 

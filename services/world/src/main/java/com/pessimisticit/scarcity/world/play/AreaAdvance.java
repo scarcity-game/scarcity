@@ -65,7 +65,9 @@ public class AreaAdvance {
         AreaHead head = areaStorage.begin(areaId);
         gamePlay.requirePlayable(areaId);
         AreaSnapshot snapshot = areaStorage.load(areaId);
-        Entity entity = snapshot.entities().stream().filter(candidate -> candidate.id().equals(request.entity())).findFirst()
+        Entity entity = snapshot.entities().stream()
+                .filter(candidate -> candidate.id().equals(request.entity()))
+                .findFirst()
                 .orElseThrow(() -> unknown(request.entity()));
         if (!caller.equals(entity.controller())) {
             throw new IntentRejected(IntentRejected.Reason.NOT_CONTROLLED,
@@ -77,7 +79,8 @@ public class AreaAdvance {
         gamePlay.acted(areaId, caller, head.now());
         events.record(result.log().stream().filter(AreaAdvance::isEvent).count());
         result.blocked().forEach((id, why) -> LOG.warn("{}: blocked in the advance: {}", id, why));
-        return new Run(new Intents.Advanced(areaId, result.area().time(), result.lastSeq(), versionAfter(result, entity)),
+        return new Run(
+                new Intents.Advanced(areaId, result.area().time(), result.lastSeq(), versionAfter(result, entity)),
                 areaId, result);
     }
 

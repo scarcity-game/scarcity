@@ -50,7 +50,8 @@ class IntentApiTest extends WorldTest {
         ChangeBatch batch = BATCHES.peek();
         assertThat(batch.area()).isEqualTo(WorldIds.AREA);
         assertThat(batch.logSeq()).isEqualTo(logSeq);
-        // The test put a character into the area behind the service's back: from now on it is shown as the character sees it.
+        // The test put a character into the area behind the service's back: from now on it is shown as the character
+        // sees it.
         assertThat(batch.reloading()).isTrue();
         assertThat(batch.traceparent()).isNotBlank();
 

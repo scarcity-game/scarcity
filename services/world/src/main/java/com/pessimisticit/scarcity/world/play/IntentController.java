@@ -58,7 +58,8 @@ public class IntentController {
     @ExceptionHandler({WorldJsonException.class, HttpMessageNotReadableException.class})
     ResponseEntity<Map<String, String>> malformed(RuntimeException exception) {
         count("malformed");
-        return error(HttpStatus.BAD_REQUEST, exception instanceof WorldJsonException ? exception.getMessage() : "malformed body");
+        return error(HttpStatus.BAD_REQUEST,
+                exception instanceof WorldJsonException ? exception.getMessage() : "malformed body");
     }
 
     static HttpStatus status(IntentRejected.Reason reason) {

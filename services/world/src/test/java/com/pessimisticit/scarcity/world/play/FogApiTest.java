@@ -21,7 +21,9 @@ import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ObjectNode;
 
-/** What clients read and are sent of an area with a user's character in it (docs/resources.md, "What a player sees"). */
+/**
+ * What clients read and are sent of an area with a user's character in it (docs/resources.md, "What a player sees").
+ */
 class FogApiTest extends WorldTest {
 
     private static final String SPECTATOR = TestSupport.userToken("00000000-0000-4000-8000-0000000000bb");
@@ -87,14 +89,18 @@ class FogApiTest extends WorldTest {
 
         Map<String, JsonNode> held = load(areaId);
         assertThat(held).containsKey(player);
-        assertThat(held).as("the character's gear too").containsKeys(resource(player).children().toArray(String[]::new));
+        assertThat(held).as("the character's gear too")
+                .containsKeys(resource(player).children().toArray(String[]::new));
         assertThat(held.get(areaId).path("floor").asString()).as("the view keeps the area's look").isNotEmpty();
         assertThat(versionsOf(held)).isEqualTo(versions(areaId));
-        assertThat(held.keySet()).isSubsetOf(store.versions(areaId).keySet()).hasSizeLessThan(store.versions(areaId).size() / 2);
+        assertThat(held.keySet())
+                .isSubsetOf(store.versions(areaId).keySet())
+                .hasSizeLessThan(store.versions(areaId).size() / 2);
         List<String> hidden = children(areaId).stream().map(Entity::id).filter(id -> !held.containsKey(id)).toList();
         assertThat(hidden).isNotEmpty();
 
-        assertThat(get(port, "/api/world/resources/" + hidden.getFirst(), TestSupport.userToken(SUB)).statusCode()).isEqualTo(404);
+        assertThat(get(port, "/api/world/resources/" + hidden.getFirst(), TestSupport.userToken(SUB)).statusCode())
+                .isEqualTo(404);
         assertThat(read("resources/by-id?id=" + hidden.getFirst() + "&id=" + player).path("items"))
                 .extracting(item -> item.path("id").asString()).containsExactly(player);
         for (String path : List.of("resources?type=entity&size=200&game=" + made.path("game").asString(),
@@ -159,7 +165,9 @@ class FogApiTest extends WorldTest {
                     .withId("entity:00000000-0000-4000-8000-0000000000d3"), WorldIds.AREA);
         });
         act(HERO, "wait", "{\"duration\":1.0}", TestSupport.userToken(SUB));
-        assertThat(load(WorldIds.AREA)).containsKey(GOBLIN).doesNotContainKey("entity:00000000-0000-4000-8000-0000000000d3");
+        assertThat(load(WorldIds.AREA))
+                .containsKey(GOBLIN)
+                .doesNotContainKey("entity:00000000-0000-4000-8000-0000000000d3");
         BATCHES.clear();
 
         fightToTheDeath();
