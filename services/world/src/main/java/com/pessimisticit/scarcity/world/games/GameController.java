@@ -5,7 +5,7 @@ import com.pessimisticit.scarcity.world.model.Controller;
 import com.pessimisticit.scarcity.world.model.Owner;
 import com.pessimisticit.scarcity.world.model.WorldJson;
 import com.pessimisticit.scarcity.world.model.WorldJsonException;
-import com.pessimisticit.scarcity.world.play.Callers;
+import com.pessimisticit.scarcity.world.play.Caller;
 import java.net.URI;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -63,7 +63,7 @@ public class GameController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<?> create(@RequestBody JsonNode body, Authentication auth) {
         GameRequest request = WorldJson.fromJson(body, GameRequest.class, "game");
-        Optional<Owner> owner = Callers.owner(auth);
+        Optional<Owner> owner = Caller.of(auth).owner();
         if (owner.isEmpty()) {
             return error(HttpStatus.FORBIDDEN, "only a user may make a game");
         }
@@ -80,7 +80,7 @@ public class GameController {
     /** The owner gives the game up: it is closed ({@code abandoned}), and the 200 body is the game as it now is. */
     @PostMapping(path = PREFIX + "games/{gameId}/abandon", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<?> abandon(@PathVariable String gameId, Authentication auth) {
-        if (!(Callers.of(auth) instanceof Controller.User user)) {
+        if (!(Caller.of(auth).controller() instanceof Controller.User user)) {
             return error(HttpStatus.FORBIDDEN, "only the game's owner may abandon it");
         }
         return ResponseEntity.ok().contentType(MediaType.APPLICATION_JSON)
