@@ -71,7 +71,8 @@ final class VisibilityGraph {
         Position to = nodes.get(1);
         for (int v = 1; v < nodes.size(); v++) {
             double newCost = search.cost()[node] + nodes.get(node).distanceTo(nodes.get(v));
-            if (!search.closed()[v] && newCost < search.cost()[v] && probe.clear(nodes.get(node), nodes.get(v), last && v == 1)) {
+            if (!search.closed()[v] && newCost < search.cost()[v]
+                    && probe.clear(nodes.get(node), nodes.get(v), last && v == 1)) {
                 search.cost()[v] = newCost;
                 search.previous()[v] = node;
                 search.open().add(new Entry(newCost + nodes.get(v).distanceTo(to), v));

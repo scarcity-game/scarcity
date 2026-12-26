@@ -66,7 +66,10 @@ final class Mender {
         }
     }
 
-    /** The first index from {@code i} whose point is clear of every obstacle by the checked radius; the last if none is. */
+    /**
+     * The first index from {@code i} whose point is clear of every obstacle by the checked radius; the last if none
+     * is.
+     */
     private int standable(List<Position> points, int i) {
         for (int k = i; k < points.size() - 1; k++) {
             if (probe.standable(points.get(k))) {
@@ -76,12 +79,16 @@ final class Mender {
         return points.size() - 1;
     }
 
-    /** A visibility graph over the obstacles whose bounding boxes come within {@link #NEARBY} of the stretch from {@code start}. */
+    /**
+     * A visibility graph over the obstacles whose bounding boxes come within {@link #NEARBY} of the stretch from
+     * {@code start}.
+     */
     private VisibilityGraph nearby(Position start, List<Position> stretch) {
         List<Entity> near = new ArrayList<>();
         List<String> ids = new ArrayList<>();
         probe.entities().forEach((id, entity) -> {
-            if (!id.equals(probe.moverId()) && entity.shape() != null && !entity.overlap() && near(entity, start, stretch)) {
+            if (!id.equals(probe.moverId()) && entity.shape() != null && !entity.overlap()
+                    && near(entity, start, stretch)) {
                 near.add(entity);
                 ids.add(id);
             }

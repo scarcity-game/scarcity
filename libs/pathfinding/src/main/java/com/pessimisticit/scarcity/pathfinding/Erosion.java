@@ -152,7 +152,9 @@ final class Erosion {
         return near;
     }
 
-    /** The longest stretch of {@code [0, length]} outside every blocked interval; empty (end < start) if there is none. */
+    /**
+     * The longest stretch of {@code [0, length]} outside every blocked interval; empty (end < start) if there is none.
+     */
     private static Interval longestFree(List<Cut> blocked, double length) {
         List<Interval> sorted = new ArrayList<>(blocked.stream().map(Cut::interval).toList());
         sorted.sort((earlier, later) -> Double.compare(earlier.start(), later.start()));
@@ -182,7 +184,8 @@ final class Erosion {
                 continue;
             }
             for (Position v : cut.polygon()) {
-                if (point.distanceTo(v) <= clearance + 1e-6 && (best == null || point.distanceTo(v) < point.distanceTo(best))) {
+                if (point.distanceTo(v) <= clearance + 1e-6
+                        && (best == null || point.distanceTo(v) < point.distanceTo(best))) {
                     best = v;
                 }
             }

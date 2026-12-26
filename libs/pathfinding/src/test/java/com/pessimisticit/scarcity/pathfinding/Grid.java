@@ -53,7 +53,8 @@ final class Grid {
     }
 
     private static boolean inside(Shape.BoundingBox box, Position position) {
-        return position.x() > box.minX() && position.x() < box.maxX() && position.y() > box.minY() && position.y() < box.maxY();
+        return position.x() > box.minX() && position.x() < box.maxX()
+                && position.y() > box.minY() && position.y() < box.maxY();
     }
 
 

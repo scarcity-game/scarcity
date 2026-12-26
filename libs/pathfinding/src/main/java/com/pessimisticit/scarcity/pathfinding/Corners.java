@@ -32,7 +32,8 @@ record Corners(Shape shape) {
         List<Position> corners = new ArrayList<>(CIRCLE_CORNERS);
         for (int k = 0; k < CIRCLE_CORNERS; k++) {
             double angle = 2 * Math.PI * k / CIRCLE_CORNERS;
-            corners.add(new Position(circle.position().x() + reach * Math.cos(angle), circle.position().y() + reach * Math.sin(angle)));
+            corners.add(new Position(circle.position().x() + reach * Math.cos(angle),
+                    circle.position().y() + reach * Math.sin(angle)));
         }
         return corners;
     }
@@ -60,7 +61,10 @@ record Corners(Shape shape) {
         return corners;
     }
 
-    /** Points at {@code n1}, the bisector and {@code n2} from {@code vertex}, far enough out that the chords between them clear it. */
+    /**
+     * Points at {@code n1}, the bisector and {@code n2} from {@code vertex}, far enough out that the chords between
+     * them clear it.
+     */
     private static List<Position> arc(Position vertex, PlaneVector n1, PlaneVector n2, double clearance) {
         double bx = n1.x() + n2.x();
         double by = n1.y() + n2.y();

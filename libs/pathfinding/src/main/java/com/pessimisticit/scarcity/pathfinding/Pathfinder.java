@@ -36,7 +36,10 @@ public final class Pathfinder {
     /** How much further than its radius a path keeps the mover from obstacles' corners, in m. */
     public static final double MARGIN = 0.05;
 
-    /** How much further than its radius a path keeps the mover's centre from a corner where nothing is as clear as the radius plus {@link #MARGIN}: 0.6 of it. */
+    /**
+     * How much further than its radius a path keeps the mover's centre from a corner where nothing is as clear as the
+     * radius plus {@link #MARGIN}: 0.6 of it.
+     */
     static final double TIGHT = MARGIN * 0.6;
 
     /**
@@ -90,7 +93,8 @@ public final class Pathfinder {
     /** Every entity of {@code entities} that stops a mover, but the mover: a shape that doesn't overlap. */
     static Stream<Entity> obstacles(Map<String, Entity> entities, String moverId) {
         return entities.entrySet().stream()
-                .filter(entry -> entry.getValue().shape() != null && !entry.getValue().overlap() && !entry.getKey().equals(moverId))
+                .filter(entry -> entry.getValue().shape() != null && !entry.getValue().overlap()
+                        && !entry.getKey().equals(moverId))
                 .map(Map.Entry::getValue);
     }
 

@@ -16,7 +16,10 @@ import java.util.stream.DoubleStream;
  */
 public record Footing(AreaView areaView, String moverId) {
 
-    /** How often a point is moved off its nearest wall before giving up: off one, off a corner's other one, and rounding. */
+    /**
+     * How often a point is moved off its nearest wall before giving up: off one, off a corner's other one, and
+     * rounding.
+     */
     private static final int TRIES = 8;
 
     /** A point this much nearer than it should be, in m, is far enough: rounding. */
@@ -44,7 +47,9 @@ public record Footing(AreaView areaView, String moverId) {
                 .flatMap(Optional::stream).findFirst().or(() -> Optional.of(picked));
     }
 
-    /** An area with no cells is floor wherever no wall is, inside the walls that enclose it (docs/areas.md, "Walls"). */
+    /**
+     * An area with no cells is floor wherever no wall is, inside the walls that enclose it (docs/areas.md, "Walls").
+     */
     private boolean onFloor(Position point) {
         return areaView.cells().isEmpty() ? isEnclosed(point) : areaView.cells().values().stream()
                 .anyMatch(cell -> cell.kind().open() && cell.distanceTo(point) == 0.0);
@@ -54,15 +59,23 @@ public record Footing(AreaView areaView, String moverId) {
     private boolean isEnclosed(Position point) {
         List<Shape.BoundingBox> boxes = Pathfinder.obstacles(areaView.entities(), moverId)
                 .map(entity -> entity.shape().boundingBox()).toList();
-        return boxes.stream().anyMatch(box -> box.minX() <= point.x()) && boxes.stream().anyMatch(box -> box.maxX() >= point.x())
-                && boxes.stream().anyMatch(box -> box.minY() <= point.y()) && boxes.stream().anyMatch(box -> box.maxY() >= point.y());
+        return boxes.stream().anyMatch(box -> box.minX() <= point.x())
+                && boxes.stream().anyMatch(box -> box.maxX() >= point.x())
+                && boxes.stream().anyMatch(box -> box.minY() <= point.y())
+                && boxes.stream().anyMatch(box -> box.maxY() >= point.y());
     }
 
     private static double distance(List<List<Position>> walls, Position point) {
-        return walls.stream().mapToDouble(wall -> FloorGraph.distance(wall, point)).min().orElse(Double.POSITIVE_INFINITY);
+        return walls.stream()
+                .mapToDouble(wall -> FloorGraph.distance(wall, point))
+                .min()
+                .orElse(Double.POSITIVE_INFINITY);
     }
 
-    /** {@code picked} moved straight away from its nearest wall until it is {@code keep} from every one; empty when it ends in none or nowhere. */
+    /**
+     * {@code picked} moved straight away from its nearest wall until it is {@code keep} from every one; empty when it
+     * ends in none or nowhere.
+     */
     private static Optional<Position> movedOff(List<List<Position>> walls, Position picked, double keep) {
         Position at = picked;
         for (int i = 0; i < TRIES; i++) {
