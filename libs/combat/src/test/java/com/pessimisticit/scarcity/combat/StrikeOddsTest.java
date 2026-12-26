@@ -71,7 +71,7 @@ class StrikeOddsTest {
         Damage.Result result = (Damage.Result) ctx.result;
         assertThat(odds.damage().mean()).isCloseTo(result.taken(), within(1e-9));
         assertThat(odds.damage().sd() / odds.damage().mean()).isCloseTo(MeleeAttack.DAMAGE_SD, within(1e-9));
-        assertThat(odds.duration()).isEqualTo(new Strike(attack).duration(new Strike.Params(TARGET), new Actor(STRIKER, striker, ctx)));
+        assertThat(odds.duration()).isEqualTo(new Strike(attack, null).duration(new Strike.Params(TARGET), new Actor(STRIKER, striker, ctx)));
     }
 
     @Test

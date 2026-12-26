@@ -27,7 +27,7 @@ class PursuitTest {
     private static final String PAIR_AREA = "area:00000000-0000-4000-8000-0000000000a2";
     private static final String PLACEHOLDER = "entity:00000000-0000-4000-8000-0000000000b1";
     private static final Controller BRAWLER = new Controller.Service("brawler");
-    private static final ActionSpec TAKE = Traverse.specFor(new Traverse.Params(STAIRS));
+    private static final ActionSpec TAKE = new Traverse.Params(STAIRS).spec();
 
     private record Brawler(BiFunction<AreaView, Turn, ActionSpec> choice) implements Decider {
         @Override
@@ -100,7 +100,7 @@ class PursuitTest {
     void theTrailEndsWhenTheOneWhoLeftIsBack() {
         Stairs taken = Stairs.down("stairs").withTo(PAIR, PAIR_AREA)
                 .withTaken(new Stairs.Taken(ORBITER, null, 1.0));
-        Entity placeholder = Arrive.placeholder(Room.orbiter().withId(ORBITER), List.of(), new Position(8.5, 4.0), 3.0);
+        Entity placeholder = new Arrive.Params(3.0).placeholder(Room.orbiter().withId(ORBITER), List.of(), new Position(8.5, 4.0));
         Store store = new Store(Room.area(2.0)).put(STAIRS, taken.withPosition(new Position(8.5, 4.0)))
                 .put(PLACEHOLDER, placeholder);
         store.warmUp(5.0, new ScriptedRandom());
@@ -112,8 +112,7 @@ class PursuitTest {
     @Test
     void oneThatArrivesWhereSomebodyStandsAppearsBesideThem() {
         Entity standing = Room.rat(Room.repeatWait(1.0)).withRadius(0.4).withPosition(new Position(5.0, 4.0));
-        Entity placeholder = Arrive.placeholder(Room.orbiter().withRadius(0.3).withId(ORBITER), List.of(),
-                new Position(5.0, 4.0), 3.0);
+        Entity placeholder = new Arrive.Params(3.0).placeholder(Room.orbiter().withRadius(0.3).withId(ORBITER), List.of(), new Position(5.0, 4.0));
         Store store = new Store(Room.area(0.0)).put(RAT, standing).put(PLACEHOLDER, placeholder);
         store.warmUp(3.0, new ScriptedRandom());
 

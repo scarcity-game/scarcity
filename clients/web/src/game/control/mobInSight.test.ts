@@ -35,7 +35,7 @@ describe('mobInSight', () => {
   });
 
   it('is as far as eagle eyes see, until they end', () => {
-    const timedEffects = [{ name: 'eagle-eyes', until: 10.5, changes: { vision: 1.5 } }];
+    const timedEffects = [{ name: 'eagle-eyes', changes: { vision: 1.5 }, span: { until: 10.5 } }];
     const eagle = { ...me, timedEffects };
     const view = new Map([eagle, entity('far', 14)].map((each) => [each.id, each]));
     expect(mobInSight(eagle, view, 10)?.id).toBe('far');

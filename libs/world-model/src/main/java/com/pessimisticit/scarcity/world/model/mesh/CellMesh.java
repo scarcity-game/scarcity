@@ -1,7 +1,9 @@
 package com.pessimisticit.scarcity.world.model.mesh;
 
 import com.pessimisticit.scarcity.world.model.Cell;
+import com.pessimisticit.scarcity.world.model.ConvexOutline;
 import com.pessimisticit.scarcity.world.model.Position;
+import com.pessimisticit.scarcity.world.model.Segment;
 import com.pessimisticit.scarcity.world.model.mesh.MeshIndex.Link;
 import com.pessimisticit.scarcity.world.model.mesh.MeshIndex.Opening;
 import java.util.Collection;
@@ -10,7 +12,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
-import java.util.function.Supplier;
 
 /**
  * An area's cells as one tiling (docs/areas.md, "Cells"): made from generated pieces or read
@@ -43,15 +44,15 @@ public final class CellMesh {
     }
 
     /**
-     * The mesh of a generated floor plan: one cell per piece, ids from {@code newIds}. Open pieces
+     * The mesh of a generated floor plan: one cell per piece, ids from {@code cellIds}. Open pieces
      * are {@code floor}; solid ones are {@code wall} when they share a vertex with an open one and
      * {@code rock} otherwise. Pieces must tile without overlap and share vertices exactly, with no
      * T-junction.
      */
-    public static CellMesh generate(List<Piece> pieces, Supplier<String> newIds) {
+    public static CellMesh generate(List<Piece> pieces, CellIds cellIds) {
         CellMesh mesh = new CellMesh();
         for (Piece piece : pieces) {
-            mesh.index.add(newIds.get(), piece.open() ? Cell.Kind.FLOOR : Cell.Kind.ROCK, piece.polygon(), null);
+            mesh.index.add(cellIds.next(), piece.open() ? Cell.Kind.FLOOR : Cell.Kind.ROCK, piece.polygon(), null);
         }
         for (String id : mesh.index.ids()) {
             mesh.classify(id);
@@ -123,16 +124,16 @@ public final class CellMesh {
     }
 
     /**
-     * Cuts a cell by the line through {@code a} and {@code b} into two of its kind, with ids from
-     * {@code newIds}. The cut's ends become vertices of the cells across the edges it crosses, so
+     * Cuts a cell by the line through {@code from} and {@code to} into two of its kind, with ids from
+     * {@code cellIds}. The cut's ends become vertices of the cells across the edges it crosses, so
      * the tiling has no T-junction; the blocked region doesn't change, so only the pieces' own
      * values are computed.
      *
      * @throws IllegalArgumentException as {@link Split#of} does
      */
-    public MeshChange split(String id, Position a, Position b, Supplier<String> newIds) {
+    public MeshChange split(String id, Position from, Position to, CellIds cellIds) {
         require(id);
-        Split split = Split.of(index.polygon(id), a, b);
+        Split split = Split.of(index.polygon(id), from, to);
         Cell.Kind kind = index.kind(id);
         Set<String> touched = new TreeSet<>(index.edgeNeighbours(id));
         for (Split.Crossing crossing : split.crossed()) {
@@ -148,8 +149,8 @@ public final class CellMesh {
             }
         }
         index.remove(id);
-        String left = newIds.get();
-        String right = newIds.get();
+        String left = cellIds.next();
+        String right = cellIds.next();
         index.add(left, kind, split.left(), null);
         index.add(right, kind, split.right(), null);
         for (String piece : List.of(left, right)) {
@@ -181,15 +182,15 @@ public final class CellMesh {
         Set<String> near = new TreeSet<>();
         for (String id : index.ids()) {
             Double clearance = index.clearance(id);
-            if (clearance != null && Plane.toPolygon(index.centroid(id), region) <= clearance + NEAR) {
+            if (clearance != null && new ConvexOutline(region).distance(index.centroid(id)) <= clearance + NEAR) {
                 near.add(id);
             }
         }
-        for (Opening o : index.openings()) {
-            Double width = index.width(Link.of(o.from(), o.to()));
-            if (width == null || Plane.segmentToPolygon(o.from(), o.to(), region) <= width / 2.0 + NEAR) {
-                near.add(o.cell());
-                near.add(o.across());
+        for (Opening opening : index.openings()) {
+            Double width = index.width(Link.of(opening.from(), opening.to()));
+            if (width == null || new ConvexOutline(region).distance(new Segment(opening.from(), opening.to())) <= width / 2.0 + NEAR) {
+                near.add(opening.cell());
+                near.add(opening.across());
             }
         }
         return near;
@@ -225,12 +226,13 @@ public final class CellMesh {
     private List<Opening> openingsInto(String id) {
         return index.edgeNeighbours(id).stream()
                 .filter(other -> index.open(other) && other.compareTo(id) < 0)
-                .flatMap(other -> index.openingsOf(other).stream().filter(o -> o.across().equals(id)))
+                .flatMap(other -> index.openingsOf(other).stream().filter(opening -> opening.across().equals(id)))
                 .toList();
     }
 
-    private void measure(Opening o) {
-        index.setWidth(Link.of(o.from(), o.to()), blocked.width(o.cell(), o.across(), o.from(), o.to()));
+    private void measure(Opening opening) {
+        Segment edge = new Segment(opening.from(), opening.to());
+        index.setWidth(Link.of(opening.from(), opening.to()), blocked.width(opening.cell(), opening.across(), edge));
     }
 
     private void recomputeAll() {

@@ -22,9 +22,10 @@ public final class ItemList {
                 LeatherCap::new, LeatherGloves::new, LeatherLeggings::new, Longsword::new, Mace::new,
                 MailChausses::new, Maul::new, MorningStar::new, OpenHelm::new, PaddedArmour::new, Pebble::new,
                 Pike::new, PlateArmour::new, PotionOfAccuracy::new, PotionOfBerserkRage::new,
-                PotionOfDodging::new, PotionOfEagleEyes::new, PotionOfExperience::new, PotionOfHaste::new,
-                PotionOfHealing::new, PotionOfKeenEars::new, PotionOfLife::new, PotionOfMight::new,
-                PotionOfRegeneration::new, PotionOfStealth::new, PotionOfStoneskin::new, PotionOfStrength::new,
+                PotionOfCleaving::new, PotionOfDodging::new, PotionOfEagleEyes::new,
+                PotionOfExperience::new, PotionOfHaste::new, PotionOfHealing::new,
+                PotionOfKeenEars::new, PotionOfLife::new, PotionOfRegeneration::new,
+                PotionOfStealth::new, PotionOfStoneShell::new, PotionOfStrength::new,
                 Quarterstaff::new, Rapier::new, RingMail::new, RoundShield::new,
                 Rubble::new, Sabre::new, ScaleArmour::new, ShortSword::new, Spear::new, SpikedCollar::new,
                 StuddedArmour::new, TowerShield::new, Warhammer::new)

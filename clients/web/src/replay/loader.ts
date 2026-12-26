@@ -1,6 +1,11 @@
 import type { LogEntry, LogPage } from '../log/types.ts';
 
-export type FetchKindPage = (after: number, limit: number, kind: string | undefined, signal?: AbortSignal) => Promise<LogPage>;
+export type FetchKindPage = (
+  after: number,
+  limit: number,
+  kind: string | undefined,
+  signal?: AbortSignal,
+) => Promise<LogPage>;
 
 export interface LoadOptions {
   signal?: AbortSignal;
@@ -9,8 +14,7 @@ export interface LoadOptions {
 }
 
 export type LoadResult =
-  { kind: 'ok'; snapshot: LogEntry; entries: LogEntry[]; last: number } |
-  { kind: 'no-snapshot' };
+  { kind: 'ok'; snapshot: LogEntry; entries: LogEntry[]; last: number } | { kind: 'no-snapshot' };
 
 export class ReplayPrunedError extends Error {
   constructor() {
@@ -80,7 +84,10 @@ async function loadOnce(fetchPage: FetchKindPage, options: LoadOptions): Promise
   return { kind: 'ok', snapshot, entries, last };
 }
 
-export async function loadReplay(fetchPage: FetchKindPage, options: LoadOptions = {}): Promise<LoadResult> {
+export async function loadReplay(
+  fetchPage: FetchKindPage,
+  options: LoadOptions = {},
+): Promise<LoadResult> {
   for (const attempt of [1, 2]) {
     try {
       return await loadOnce(fetchPage, options);

@@ -27,12 +27,11 @@ final class ResourceDeserializer extends StdDeserializer<Resource> {
         if (!node.isObject()) {
             throw MismatchedInputException.from(parser, Resource.class, "a resource must be a JSON object");
         }
-        ResourceKind kind = key(node, "resourceKind", ResourceKind.class, context, parser);
+        ResourceKind kind = key(node, "resourceKind", ResourceKind.class, parser);
         Class<? extends Resource> type = switch (kind) {
             case GAME -> Game.class;
             case AREA -> Area.class;
-            case ENTITY -> Prototypes.classOf(
-                    key(node, "entityKind", EntityKind.class, context, parser), text(node, "prototype"));
+            case ENTITY -> key(node, "entityKind", EntityKind.class, parser).classOf(text(node, "prototype"));
             case ITEM -> itemClass(node, parser);
             case CELL -> Cell.class;
         };
@@ -59,8 +58,7 @@ final class ResourceDeserializer extends StdDeserializer<Resource> {
         return value == null || !value.isTextual() ? null : value.asText();
     }
 
-    private static <E extends Enum<E>> E key(JsonNode node, String key, Class<E> type,
-            DeserializationContext context, JsonParser parser) {
+    private static <E extends Enum<E>> E key(JsonNode node, String key, Class<E> type, JsonParser parser) {
         String value = text(node, key);
         if (value == null) {
             throw reference(DatabindException.from(parser, key + ": required"), key);
@@ -73,8 +71,8 @@ final class ResourceDeserializer extends StdDeserializer<Resource> {
         throw reference(DatabindException.from(parser, key + ": unknown " + type.getSimpleName() + " '" + value + "'"), key);
     }
 
-    private static DatabindException reference(DatabindException e, String key) {
-        e.prependPath(new JacksonException.Reference(Resource.class, key));
-        return e;
+    private static DatabindException reference(DatabindException error, String key) {
+        error.prependPath(new JacksonException.Reference(Resource.class, key));
+        return error;
     }
 }

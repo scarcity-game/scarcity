@@ -33,11 +33,6 @@ public final class Spawn implements Action<Spawn.Params> {
         this.make = make;
     }
 
-    /** The spec of a {@code spawn}, which needs no collaborators. */
-    public static ActionSpec specFor(Params params) {
-        return new ActionSpec(NAME, WorldJson.toObject(params));
-    }
-
     /** One thing the den may make, drawn with probability {@code weight} / the sum of the weights. */
     public record Choice(@JsonProperty(required = true) double weight, @JsonProperty(required = true) String prototype) {
         public Choice {
@@ -78,6 +73,11 @@ public final class Spawn implements Action<Spawn.Params> {
             }
             Check.required(interval, "interval");
             waited = Check.optionalPositive(waited, "waited");
+        }
+
+        /** The spec of a {@code spawn} with these, which needs no collaborators. */
+        public ActionSpec spec() {
+            return new ActionSpec(NAME, WorldJson.toObject(this));
         }
 
         /** The same params as the waiting action of a cycle. */

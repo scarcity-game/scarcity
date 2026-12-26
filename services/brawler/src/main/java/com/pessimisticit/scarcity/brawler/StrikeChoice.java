@@ -1,5 +1,6 @@
 package com.pessimisticit.scarcity.brawler;
 
+import com.pessimisticit.scarcity.combat.Reach;
 import com.pessimisticit.scarcity.combat.Strike;
 import com.pessimisticit.scarcity.controller.Choice;
 import com.pessimisticit.scarcity.hunting.Quarry;
@@ -26,7 +27,7 @@ public final class StrikeChoice implements Choice {
         if (target.isEmpty()) {
             return Plan.none("nobody to fight in range");
         }
-        if (!Strike.inReach(situation.areaView(), situation.entity(), target.get())) {
+        if (!new Reach(situation.entity(), target.get()).inReach(situation.areaView())) {
             return Plan.none(target.get().id() + " is out of reach");
         }
         return Plan.of(Strike.specFor(target.get().id()));

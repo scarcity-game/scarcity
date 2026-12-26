@@ -1,6 +1,5 @@
 package com.pessimisticit.scarcity.world.engine;
 
-import com.pessimisticit.scarcity.world.model.Ids;
 import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.ResourceKind;
 import java.util.ArrayList;
@@ -89,7 +88,7 @@ final class Holdings {
      * fresh one drawn from {@code rng}.
      */
     String create(RandomGenerator rng, String holder, Item state) {
-        String id = state.id() != null ? state.id() : Ids.newId(ResourceKind.ITEM, rng);
+        String id = state.id() != null ? state.id() : ResourceKind.ITEM.newId(rng);
         if (taken(id)) {
             throw new IllegalArgumentException("item: " + id + " is already in the area");
         }

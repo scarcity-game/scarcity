@@ -3,15 +3,17 @@ import { describe, expect, it, vi } from 'vitest';
 import type { Resource } from '../resources/cache.ts';
 import { RoomSvg } from './RoomSvg.tsx';
 
-const mouse = (x: number, y: number): Resource => ({
-  id: 'entity:m',
-  resourceKind: 'entity',
-  version: 1,
-  children: [],
-  entityKind: 'mob',
-  name: 'mouse',
-  position: { x, y },
-});
+function mouse(x: number, y: number): Resource {
+  return {
+    id: 'entity:m',
+    resourceKind: 'entity',
+    version: 1,
+    children: [],
+    entityKind: 'mob',
+    name: 'mouse',
+    position: { x, y },
+  };
+}
 
 /** A wall box round x 0..10, y 0..8: the shapes the view fits to. */
 const room10x8: Resource = {
@@ -45,9 +47,11 @@ function centreOf(svg: Element): [number, number] {
 
 function renderRoom(position: [number, number], followedId: string | null = 'entity:m') {
   const onStopFollow = vi.fn();
-  const room = (at: [number, number], id: string | null) => (
-    <RoomSvg entities={[room10x8, mouse(...at)]} followedId={id} onStopFollow={onStopFollow} />
-  );
+  function room(at: [number, number], id: string | null) {
+    return (
+      <RoomSvg entities={[room10x8, mouse(...at)]} followedId={id} onStopFollow={onStopFollow} />
+    );
+  }
   const { rerender } = render(room(position, followedId));
   const svg = screen.getByRole('img', { name: 'Room' });
   svg.getBoundingClientRect = () => ({ left: 0, top: 0, width: 11, height: 9 }) as DOMRect;
@@ -101,9 +105,9 @@ describe('RoomSvg centres the followed entity', () => {
 
   it('drops the user zoom and frames its vision again when following restarts (Centre)', () => {
     const seer = { ...mouse(2, 3), vision: 3 };
-    const room = (framing: number) => (
-      <RoomSvg entities={[room10x8, seer]} followedId="entity:m" followFraming={framing} />
-    );
+    function room(framing: number) {
+      return <RoomSvg entities={[room10x8, seer]} followedId="entity:m" followFraming={framing} />;
+    }
     const { rerender } = render(room(1));
     const svg = screen.getByRole('img', { name: 'Room' });
     fireEvent.click(screen.getByRole('button', { name: 'Zoom in' }));

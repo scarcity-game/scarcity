@@ -40,16 +40,16 @@ class TraverseTest {
     @Test
     void theFirstTraverseMakesTheDepartureAndLinksTheStairs() {
         Store store = store(Stairs.down("stairs"), new Position(8.5, 4.0));
-        AdvanceResult r = store.advance(Room.intent(traverse(STAIRS)), new ScriptedRandom());
+        AdvanceResult result = store.advance(Room.intent(traverse(STAIRS)), new ScriptedRandom());
 
-        assertThat(r.departures()).hasSize(1);
-        Departure d = r.departures().getFirst();
-        assertThat(d.entity().id()).isEqualTo(ORBITER);
-        assertThat(d.entity().actionInProgress()).as("it leaves idle").isNull();
-        assertThat(d.made()).isTrue();
-        assertThat(d.fromStairs()).isEqualTo(STAIRS);
-        assertThat(((Stairs) store.state(STAIRS)).to()).isEqualTo(d.toStairs());
-        assertThat(((Stairs) store.state(STAIRS)).toArea()).as("the stairs name the level made").isEqualTo(d.toArea());
+        assertThat(result.departures()).hasSize(1);
+        Departure departure = result.departures().getFirst();
+        assertThat(departure.entity().id()).isEqualTo(ORBITER);
+        assertThat(departure.entity().actionInProgress()).as("it leaves idle").isNull();
+        assertThat(departure.made()).isTrue();
+        assertThat(departure.fromStairs()).isEqualTo(STAIRS);
+        assertThat(((Stairs) store.state(STAIRS)).to()).isEqualTo(departure.toStairs());
+        assertThat(((Stairs) store.state(STAIRS)).toArea()).as("the stairs name the level made").isEqualTo(departure.toArea());
         assertThat(store.has(ORBITER)).as("it is out of the area").isFalse();
         assertThat(store.area().time()).as("a crossing takes 1.0").isEqualTo(11.0);
     }
@@ -57,12 +57,12 @@ class TraverseTest {
     @Test
     void stairsThatAreLinkedMakeNoNewLevel() {
         Store store = store(Stairs.down("stairs").withTo(PAIR, PAIR_AREA), new Position(8.5, 4.0));
-        AdvanceResult r = store.advance(Room.intent(traverse(STAIRS)), new ScriptedRandom());
+        AdvanceResult result = store.advance(Room.intent(traverse(STAIRS)), new ScriptedRandom());
 
-        Departure d = r.departures().getFirst();
-        assertThat(d.made()).isFalse();
-        assertThat(d.toStairs()).isEqualTo(PAIR);
-        assertThat(d.toArea()).as("a return names the area from the stairs").isEqualTo(PAIR_AREA);
+        Departure departure = result.departures().getFirst();
+        assertThat(departure.made()).isFalse();
+        assertThat(departure.toStairs()).isEqualTo(PAIR);
+        assertThat(departure.toArea()).as("a return names the area from the stairs").isEqualTo(PAIR_AREA);
     }
 
     @Test
@@ -82,9 +82,9 @@ class TraverseTest {
                 .isInstanceOf(IntentRejected.class).hasMessageContaining("no level above");
 
         Store below = store(Stairs.up("stairs").withTo(PAIR, PAIR_AREA), new Position(8.5, 4.0));
-        Departure d = below.advance(Room.intent(traverse(STAIRS)), new ScriptedRandom()).departures().getFirst();
-        assertThat(d.made()).isFalse();
-        assertThat(d.toStairs()).isEqualTo(PAIR);
+        Departure departure = below.advance(Room.intent(traverse(STAIRS)), new ScriptedRandom()).departures().getFirst();
+        assertThat(departure.made()).isFalse();
+        assertThat(departure.toStairs()).isEqualTo(PAIR);
     }
 
     @Test
@@ -96,7 +96,7 @@ class TraverseTest {
         assertThat(store.items()).as("nothing stays behind").isEmpty();
         assertThat(left.items()).extracting(Item::id).containsExactly(DAGGER, CAP);
 
-        Entity placeholder = Arrive.placeholder(left.entity(), left.items(), new Position(5.0, 4.0), 3.0);
+        Entity placeholder = new Arrive.Params(3.0).placeholder(left.entity(), left.items(), new Position(5.0, 4.0));
         Store below = new Store(Room.area(0.0)).put("entity:00000000-0000-4000-8000-0000000000b1", placeholder);
         below.warmUp(3.0, new ScriptedRandom());
         assertThat(below.itemsIn(ORBITER)).containsOnlyKeys(DAGGER, CAP);
@@ -107,28 +107,28 @@ class TraverseTest {
 
     private static Store arriving(double areaTime, double duration) {
         Entity traveller = Room.orbiter().withId(ORBITER);
-        Entity placeholder = Arrive.placeholder(traveller, List.of(), new Position(5.0, 4.0), duration);
+        Entity placeholder = new Arrive.Params(duration).placeholder(traveller, List.of(), new Position(5.0, 4.0));
         return new Store(Room.area(areaTime)).put("entity:00000000-0000-4000-8000-0000000000b1", placeholder);
     }
 
     @Test
     void aPlaceholderBecomesItsEntityWithTheSameIdAtGameTime() {
         Store store = arriving(0.0, 3.0);
-        AdvanceResult r = store.warmUp(3.0, new ScriptedRandom()).orElseThrow();
+        AdvanceResult result = store.warmUp(3.0, new ScriptedRandom()).orElseThrow();
 
         assertThat(store.has(ORBITER)).isTrue();
         assertThat(store.state(ORBITER).position()).isEqualTo(new Position(5.0, 4.0));
         assertThat(store.entities().values()).noneMatch(Placeholder.class::isInstance);
         assertThat(store.area().time()).isEqualTo(3.0);
-        assertThat(r.log()).noneMatch(logEntry -> logEntry.kind() == LogEntry.Kind.CATCH_UP);
+        assertThat(result.log()).noneMatch(logEntry -> logEntry.kind() == LogEntry.Kind.CATCH_UP);
     }
 
     @Test
     void anAreaMoreThanTheWarmUpBehindFirstJumpsAndLogsIt() {
         Store store = arriving(0.0, Arrive.WARM_UP);
-        AdvanceResult r = store.warmUp(1500.0, new ScriptedRandom()).orElseThrow();
+        AdvanceResult result = store.warmUp(1500.0, new ScriptedRandom()).orElseThrow();
 
-        CatchUpEntry jump = Entries.as(r.log().getFirst(), CatchUpEntry.class);
+        CatchUpEntry jump = Entries.as(result.log().getFirst(), CatchUpEntry.class);
         assertThat(jump.result().path("from").asDouble()).isEqualTo(0.0);
         assertThat(jump.result().path("to").asDouble()).isEqualTo(1500.0 - Arrive.WARM_UP);
         assertThat(store.area().time()).isEqualTo(1500.0);

@@ -4,46 +4,62 @@ import { ALICE, json, mockApi, storeTestSession } from '../test/mockApi.ts';
 import { currentLocation, renderAt } from '../test/renderAt.tsx';
 import { StubWebSocket } from '../test/stubWebSocket.ts';
 
-const U = (n: number) => `00000000-0000-4000-8000-0000000000${n}`;
-const GAME = `game:${U(11)}`;
-const AREA_A = `area:${U(12)}`;
-const AREA_B = `area:${U(13)}`;
-const DIVER = `entity:${U(15)}`;
-const MOUSE = `entity:${U(16)}`;
+function uuid(suffix: number) {
+  return `00000000-0000-4000-8000-0000000000${suffix}`;
+}
+const GAME = `game:${uuid(11)}`;
+const AREA_A = `area:${uuid(12)}`;
+const AREA_B = `area:${uuid(13)}`;
+const DIVER = `entity:${uuid(15)}`;
+const MOUSE = `entity:${uuid(16)}`;
 const enc = encodeURIComponent;
-const GAME_PATH = `/games/${U(11)}`;
-const pathOf = (areaUuid: string) => `${GAME_PATH}/areas/${areaUuid}`;
+const GAME_PATH = `/games/${uuid(11)}`;
+function pathOf(areaUuid: string) {
+  return `${GAME_PATH}/areas/${areaUuid}`;
+}
 
-const area = (id: string, name: string, children: string[]) => ({
-  id,
-  resourceKind: 'area',
-  version: 1,
-  children,
-  name,
-  width: 10,
-  height: 8,
-  time: 0,
-});
-const entity = (id: string, entityKind: string) => ({
-  id,
-  resourceKind: 'entity',
-  version: 1,
-  children: [],
-  entityKind,
-  name: id,
-  position: { x: 1, y: 1 },
-});
-const page = (items: unknown[]) => json(200, { items, page: 0, size: 200, total: items.length });
-const logPage = () => json(200, { entries: [], first: null, last: null });
-const idsOf = (items: { id: string }[]) => items.map((e) => e.id);
+function area(id: string, name: string, children: string[]) {
+  return {
+    id,
+    resourceKind: 'area',
+    version: 1,
+    children,
+    name,
+    width: 10,
+    height: 8,
+    time: 0,
+  };
+}
+function entity(id: string, entityKind: string) {
+  return {
+    id,
+    resourceKind: 'entity',
+    version: 1,
+    children: [],
+    entityKind,
+    name: id,
+    position: { x: 1, y: 1 },
+  };
+}
+function page(items: unknown[]) {
+  return json(200, { items, page: 0, size: 200, total: items.length });
+}
+function logPage() {
+  return json(200, { entries: [], first: null, last: null });
+}
+function idsOf(items: { id: string }[]) {
+  return items.map((item) => item.id);
+}
 type Placed = { id: string; entityKind?: string };
 
 // The filtered list the game page shows while nobody is found (Active by default).
 function listRoutes(active: unknown, other: unknown): Record<string, () => Response> {
-  const key = (all: boolean) =>
-    `GET /api/world/resources?type=area&game=${enc(GAME)}${all ? '' : '&has=activeEntity'}&size=50&page=0`;
-  const body = (items: unknown[]) => () =>
-    json(200, { items, page: 0, size: 50, total: items.length });
+  function key(all: boolean) {
+    return `GET /api/world/resources?type=area&game=${enc(GAME)}${all ? '' : '&has=activeEntity'}&size=50&page=0`;
+  }
+  function body(items: unknown[]) {
+    return () => json(200, { items, page: 0, size: 50, total: items.length });
+  }
   return { [key(false)]: body([active]), [key(true)]: body([active, other]) };
 }
 
@@ -54,18 +70,20 @@ function listRoutes(active: unknown, other: unknown): Record<string, () => Respo
 type Areas = { a: { id: string }; b: { id: string } };
 function findRoutes({ a, b }: Areas, nowInA: () => Placed[], inB: Placed[], everyone: Placed[]) {
   const routes: Record<string, () => Response> = {};
-  const inGame = (kind: string) => [...nowInA(), ...inB].filter((e) => e.entityKind === kind);
+  function inGame(kind: string) {
+    return [...nowInA(), ...inB].filter((member) => member.entityKind === kind);
+  }
   for (const kind of ['player', 'npc']) {
     routes[`GET /api/world/resources?type=entity&game=${enc(GAME)}&entityKind=${kind}&size=1`] =
       () => page(inGame(kind).slice(0, 1));
   }
-  const holder = (id: string) => {
+  function holder(id: string) {
     if (idsOf(nowInA()).includes(id)) return [a];
     return idsOf(inB).includes(id) ? [b] : [];
-  };
-  for (const e of everyone) {
-    routes[`GET /api/world/resources?type=area&game=${enc(GAME)}&child=${enc(e.id)}&size=1`] = () =>
-      page(holder(e.id));
+  }
+  for (const member of everyone) {
+    routes[`GET /api/world/resources?type=area&game=${enc(GAME)}&child=${enc(member.id)}&size=1`] =
+      () => page(holder(member.id));
   }
   return routes;
 }
@@ -75,8 +93,8 @@ function findRoutes({ a, b }: Areas, nowInA: () => Placed[], inB: Placed[], ever
  * page looks again (after the area view was opened with `inA`).
  */
 function mockWorld(inA: Placed[], inB: Placed[], laterA = inA) {
-  const a = area(AREA_A, 'Depth 0', idsOf(inA));
-  const b = area(AREA_B, 'Depth 1', idsOf(inB));
+  const areaA = area(AREA_A, 'Depth 0', idsOf(inA));
+  const areaB = area(AREA_B, 'Depth 1', idsOf(inB));
   let areaViewOpened = false;
   const routes: Record<string, () => Response> = {
     'GET /api/auth/me': () => json(200, ALICE),
@@ -91,11 +109,15 @@ function mockWorld(inA: Placed[], inB: Placed[], laterA = inA) {
   };
   Object.assign(
     routes,
-    findRoutes({ a, b }, () => (areaViewOpened ? laterA : inA), inB, [...inA, ...laterA, ...inB]),
+    findRoutes({ a: areaA, b: areaB }, () => (areaViewOpened ? laterA : inA), inB, [
+      ...inA,
+      ...laterA,
+      ...inB,
+    ]),
   );
   for (const [one, items] of [
-    [a, inA],
-    [b, inB],
+    [areaA, inA],
+    [areaB, inB],
   ] as const) {
     routes[`GET /api/world/resources/${enc(one.id)}`] = () => json(200, one);
     routes[`GET /api/world/resources/${enc(one.id)}/children?size=200&page=0`] = () => {
@@ -105,7 +127,7 @@ function mockWorld(inA: Placed[], inB: Placed[], laterA = inA) {
     routes[`GET /api/world/log?area=${enc(one.id)}&after=0&limit=1`] = logPage;
     routes[`GET /api/world/log?area=${enc(one.id)}&after=0&limit=500`] = logPage;
   }
-  return { ...mockApi({ ...routes, ...listRoutes(a, b) }), opened: () => areaViewOpened };
+  return { ...mockApi({ ...routes, ...listRoutes(areaA, areaB) }), opened: () => areaViewOpened };
 }
 
 beforeEach(() => {
@@ -122,7 +144,7 @@ describe('game page follows the player or npc', () => {
     renderAt(GAME_PATH);
     const heading = await screen.findByRole('heading', { level: 1, name: 'Depth 1' });
     expect(heading).toBeInTheDocument();
-    expect(currentLocation()).toBe(pathOf(U(13)));
+    expect(currentLocation()).toBe(pathOf(uuid(13)));
   });
 
   it('prefers a player to an npc', async () => {
@@ -139,7 +161,7 @@ describe('game page follows the player or npc', () => {
     ).toBeInTheDocument();
     expect(await screen.findByRole('link', { name: 'Depth 0' })).toHaveAttribute(
       'href',
-      pathOf(U(12)),
+      pathOf(uuid(12)),
     );
     expect(screen.queryByRole('link', { name: 'Depth 1' })).toBeNull();
     expect(screen.getByRole('radio', { name: 'Active' })).toBeChecked();

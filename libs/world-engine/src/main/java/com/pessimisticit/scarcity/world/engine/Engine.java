@@ -14,7 +14,21 @@ public final class Engine {
     /** More events and effects than this in one advance is a rule that never stops (docs/action-types.md, "Effects"). */
     public static final int MAX_STEPS = 100_000;
 
-    private Engine() {
+    private final Catalogue catalogue;
+    private final Decider decider;
+
+    /** An engine whose advances stop at every turn. */
+    public Engine(Catalogue catalogue) {
+        this(catalogue, Decider.NONE);
+    }
+
+    /**
+     * An engine that goes on past every turn {@code decider} decides: an advance stops at a turn it
+     * doesn't take, or can't decide now (docs/actions.md, "Game time").
+     */
+    public Engine(Catalogue catalogue, Decider decider) {
+        this.catalogue = catalogue;
+        this.decider = decider;
     }
 
     /**
@@ -26,42 +40,22 @@ public final class Engine {
      * @throws IntentRejected if the intent can't start; nothing happened
      * @throws RunawayAdvance after {@link #MAX_STEPS}
      */
-    public static AdvanceResult advance(AreaSnapshot snapshot, Intent intent, RandomGenerator rng, long nextSeq,
-            Catalogue catalogue) {
-        return advance(snapshot, intent, rng, nextSeq, catalogue, Decider.NONE);
-    }
-
-    /**
-     * {@link #advance(AreaSnapshot, Intent, RandomGenerator, long, Catalogue)}, going on past every
-     * turn {@code decider} decides: the advance stops at a turn it doesn't take, or can't decide now
-     * (docs/actions.md, "Game time").
-     */
-    public static AdvanceResult advance(AreaSnapshot snapshot, Intent intent, RandomGenerator rng, long nextSeq,
-            Catalogue catalogue, Decider decider) {
+    public AdvanceResult advance(AreaSnapshot snapshot, Intent intent, RandomGenerator rng, long nextSeq) {
         return new Advance(snapshot, rng, nextSeq, catalogue, decider).areaRun(intent);
     }
 
     /**
      * Runs an area that is behind the game, with no intent, up to game time {@code until}
      * (docs/actions.md, "Crossing areas"): a first jump of the area's time when it is more than
-     * 500 behind, then its events up to {@code until}, whoever is idle.
+     * 500 behind, then its events up to {@code until}, whoever is idle. With every mob's turn decided,
+     * the whole warm-up is this one advance.
      *
      * @param rng the area's generator
      * @param nextSeq the seq of the first entry
      * @return empty when nothing happened: the area is already at {@code until}
      * @throws RunawayAdvance after {@link #MAX_STEPS}
      */
-    public static Optional<AdvanceResult> warmUp(AreaSnapshot snapshot, double until, RandomGenerator rng,
-            long nextSeq, Catalogue catalogue) {
-        return warmUp(snapshot, until, rng, nextSeq, catalogue, Decider.NONE);
-    }
-
-    /**
-     * {@link #warmUp(AreaSnapshot, double, RandomGenerator, long, Catalogue)}, going on past every turn
-     * {@code decider} decides: with every mob's turn decided, the whole warm-up is this one advance.
-     */
-    public static Optional<AdvanceResult> warmUp(AreaSnapshot snapshot, double until, RandomGenerator rng,
-            long nextSeq, Catalogue catalogue, Decider decider) {
+    public Optional<AdvanceResult> warmUp(AreaSnapshot snapshot, double until, RandomGenerator rng, long nextSeq) {
         return new Advance(snapshot, rng, nextSeq, catalogue, decider).warmUp(until);
     }
 
@@ -73,7 +67,7 @@ public final class Engine {
      * @param nextSeq the seq of the {@code queue} entry
      * @return empty when the stored queue is already right: nothing to write
      */
-    public static Optional<AdvanceResult> refresh(AreaSnapshot snapshot, long nextSeq, Catalogue catalogue) {
-        return new Advance(snapshot, null, nextSeq, catalogue).refresh();
+    public Optional<AdvanceResult> refresh(AreaSnapshot snapshot, long nextSeq) {
+        return new Advance(snapshot, null, nextSeq, catalogue, decider).refresh();
     }
 }

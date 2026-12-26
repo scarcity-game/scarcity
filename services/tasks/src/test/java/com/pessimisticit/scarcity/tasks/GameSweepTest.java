@@ -7,7 +7,6 @@ import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.ClosedBecause;
 import com.pessimisticit.scarcity.world.model.Game;
 import com.pessimisticit.scarcity.world.model.GameStatus;
-import com.pessimisticit.scarcity.world.model.Ids;
 import com.pessimisticit.scarcity.world.model.ResourceKind;
 import java.sql.Timestamp;
 import java.time.Duration;
@@ -40,8 +39,8 @@ class GameSweepTest extends TasksDbTest {
 
     /** A game with one area, nobody having acted in it, and a turn of the area's in the outbox. */
     private Made game() {
-        String game = Ids.newId(ResourceKind.GAME);
-        String area = Ids.newId(ResourceKind.AREA);
+        String game = ResourceKind.GAME.newId();
+        String area = ResourceKind.AREA.newId();
         tx.executeWithoutResult(_ -> {
             store.create(new Game("g").withId(game), null);
             store.create(new Area("room", 0.0).withId(area), game);

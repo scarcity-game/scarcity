@@ -4,7 +4,6 @@ import com.pessimisticit.scarcity.world.model.Creature;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Game;
 import com.pessimisticit.scarcity.world.model.GameSeed;
-import com.pessimisticit.scarcity.world.model.Ids;
 import com.pessimisticit.scarcity.world.model.Owner;
 import com.pessimisticit.scarcity.world.model.ResourceKind;
 import com.pessimisticit.scarcity.world.model.WorldJson;
@@ -29,21 +28,25 @@ public final class DiveGame {
     /** The profile's name in {@code POST /games}. */
     public static final String PROFILE = "dive";
 
-    private DiveGame() {
+    private final String build;
+
+    /** Dive games made by the server of git sha {@code build}. */
+    public DiveGame(String build) {
+        this.build = build;
     }
 
     /**
-     * A new dive game made by {@code owner}, its seed drawn from {@code rng} ({@code build} the server's git sha), then
+     * A new dive game made by {@code owner}, its seed drawn from {@code rng}, then
      * every id; the diver is up on {@code level}'s stairs up.
      */
-    public static DungeonStart make(Owner owner, Levels.Level level, RandomGenerator rng, String build) {
-        Game game = game(GameSeed.draw(rng, build)).withOwner(owner).withId(Ids.newId(ResourceKind.GAME, rng));
-        Creature diver = (Creature) diver(level).<Entity>withId(Ids.newId(ResourceKind.ENTITY, rng));
+    public DungeonStart make(Owner owner, Levels.Level level, RandomGenerator rng) {
+        Game game = game(GameSeed.draw(rng, build)).withOwner(owner).withId(ResourceKind.GAME.newId(rng));
+        Creature diver = (Creature) diver(level).<Entity>withId(ResourceKind.ENTITY.newId(rng));
         return DungeonStart.begin(game, new Inhabitant(diver, List.of()), level, rng);
     }
 
     /** The game made from {@code seed}: its material patterns are drawn from it. */
-    public static Game game(GameSeed seed) {
+    public Game game(GameSeed seed) {
         return new Game("Dive game", seed);
     }
 

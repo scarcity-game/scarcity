@@ -22,21 +22,62 @@ public abstract class Affectable extends Resource {
     }
 
     /**
-     * {@code value}, its {@code capacity}, as the timed effects that work on it at {@code time} change it. The one place
-     * they do: a rule that uses such a number reads it through here, at the time it uses it.
+     * What works on its {@code capacity} at {@code time} and counts: everything for one amounts are added to, else only
+     * the strongest that raises it and the strongest that lowers it.
+     */
+    public final List<TimedEffect> working(Capacity capacity, double time) {
+        return new EffectList(timedEffects(time)).counting(capacity);
+    }
+
+    /**
+     * {@code value}, its {@code capacity}, as what works on it at {@code time} changes it. The one place that is done: a
+     * rule that uses such a number reads it through here, at the time it uses it.
      */
     public final double changed(Capacity capacity, double value, double time) {
         double changed = value;
-        for (TimedEffect effect : timedEffects(time)) {
-            changed = effect.changed(capacity, changed);
+        for (TimedEffect effect : working(capacity, time)) {
+            double amount = effect.changes().get(capacity);
+            changed = capacity.adds() ? changed + amount : changed * amount;
         }
         return changed;
     }
 
-    /** The first time after {@code time} at which an effect on its {@code capacity} ends; infinity when none works. */
+    /** The first time after {@code time} at which an effect on its {@code capacity} ends; infinity when none does. */
     public final double changesAt(Capacity capacity, double time) {
         return timedEffects(time).stream().filter(effect -> effect.changes().containsKey(capacity))
-                .mapToDouble(TimedEffect::until).min().orElse(Double.POSITIVE_INFINITY);
+                .mapToDouble(effect -> effect.span().end()).min().orElse(Double.POSITIVE_INFINITY);
+    }
+
+    /** How many of {@code use} what works on it at {@code time} has left; 0 with nothing of the kind. */
+    public final double left(Uses.Use use, double time) {
+        return timedEffects(time).stream().mapToDouble(effect -> effect.left(use)).sum();
+    }
+
+    /**
+     * The same entity with the attributes it has at {@code time} by what works on it: to read a rule's numbers from,
+     * never to store, or to ask again.
+     */
+    @SuppressWarnings("unused")
+    public Entity affected(double time) {
+        return (Entity) this;
+    }
+
+    /** The same entity with {@code effect}, which begins at {@code time}, working on it, together with one of the kind. */
+    @SuppressWarnings("unused")
+    public Entity withEffect(TimedEffect effect, double time) {
+        return (Entity) this;
+    }
+
+    /** The same entity with {@code amount} of {@code use} spent at {@code time}, of what began first; no more than it has. */
+    @SuppressWarnings("unused")
+    public Entity spent(Uses.Use use, double amount, double time) {
+        return (Entity) this;
+    }
+
+    /** The same entity after a blow at {@code time} that it struck or that was struck at it, whether it hit or not. */
+    @SuppressWarnings("unused")
+    public Entity fought(double time) {
+        return (Entity) this;
     }
 
     /**

@@ -2,6 +2,7 @@ package com.pessimisticit.scarcity.pathfinding;
 
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Position;
+import com.pessimisticit.scarcity.world.model.Segment;
 import com.pessimisticit.scarcity.world.model.Shape;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -16,6 +17,10 @@ import java.util.Set;
  * arc that turns back on itself is a bend the path doesn't need, and goes.
  */
 final class Refiner {
+
+    /** The first leg that isn't clear, the shape it runs into, and the circles it runs from and to. */
+    private record Snag(Segment leg, Shape shape, int before, int after) {
+    }
 
     private final Probe probe;
     private final double clearance;
@@ -55,19 +60,19 @@ final class Refiner {
             Entity hit = probe.hit(at, next, k == points.size() - 1);
             if (hit != null) {
                 int before = k == 0 ? 0 : rounded.owners().get(k - 1);
-                return change(circles, before, rounded.owners().get(k), at, next, hit.shape());
+                return change(circles, new Snag(new Segment(at, next), hit.shape(), before, rounded.owners().get(k)));
             }
             at = next;
         }
         return false;
     }
 
-    private boolean change(List<Rounding.Circle> circles, int before, int after, Position start, Position end, Shape shape) {
-        Rounding.Circle corner = corner(shape, start, end, circles);
-        if (corner == null || before == after) {
-            return tighten(circles, after);
+    private boolean change(List<Rounding.Circle> circles, Snag snag) {
+        Rounding.Circle corner = corner(snag, circles);
+        if (corner == null || snag.before() == snag.after()) {
+            return tighten(circles, snag.after());
         }
-        circles.add(after, corner);
+        circles.add(snag.after(), corner);
         return true;
     }
 
@@ -86,23 +91,24 @@ final class Refiner {
     }
 
     /**
-     * The circle to go round so the leg {@code a b} misses {@code shape}: the disc itself, or the
-     * polygon's corner nearest the leg that isn't among {@code circles} yet; null when there is none.
+     * The circle to go round so the leg misses the shape: the disc itself, or the polygon's corner
+     * nearest the leg that isn't among {@code circles} yet; null when there is none.
      */
-    private Rounding.Circle corner(Shape shape, Position start, Position end, List<Rounding.Circle> circles) {
+    private Rounding.Circle corner(Snag snag, List<Rounding.Circle> circles) {
+        Segment leg = snag.leg();
         Position centre = null;
         double radius = clearance;
-        if (shape instanceof Shape.Circle disc) {
+        if (snag.shape() instanceof Shape.Circle disc) {
             centre = taken(circles, disc.position()) ? null : disc.position();
             radius = disc.radius() + clearance;
         } else {
-            for (Position v : ((Shape.Polygon) shape).vertices()) {
+            for (Position v : ((Shape.Polygon) snag.shape()).vertices()) {
                 if (!taken(circles, v) && (centre == null
-                        || Geometry.segmentDistance(start, end, v) < Geometry.segmentDistance(start, end, centre))) {
+                        || leg.hypotDistance(v) < leg.hypotDistance(centre))) {
                     centre = v;
                 }
             }
         }
-        return centre == null ? null : new Rounding.Circle(centre, Geometry.cross(start, end, centre) >= 0.0 ? 1 : -1, radius);
+        return centre == null ? null : new Rounding.Circle(centre, leg.from().cross(leg.to(), centre) >= 0.0 ? 1 : -1, radius);
     }
 }

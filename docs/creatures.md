@@ -79,37 +79,59 @@ state. Each game second it regains
   same. So during a long action the stored `hp` is the one at its start.
 
 ## Timed effects
-Something may work on a creature for a while, such as a potion it drank:
+Something may work on a creature for a while, such as a potion it drank, and later a
+spell or an item:
 
 ```json
-"timedEffects": [{"name": "haste", "until": 1082.0, "changes": {"speed": 1.5, "attack-speed": 1.5}}]
+"timedEffects": [
+  {"name": "accuracy", "level": 5, "changes": {"accuracy": 2.0},
+   "uses": {"use": "land", "left": 3.0}, "span": {"until": 1132.0, "least": 1062.0}}]
 ```
 
-- **It works while the game time is before `until`, and not from then on.** Nothing
-  ticks and nothing has to remove it. Whoever reads `timedEffects` compares `until`
-  with the area's `time`.
-- **The entity's own keys (`speed`, `vision`, …) never change.** `changes` says what an
+- **An effect says all it does.** `name` is its kind and only tells it from others, so
+  a new kind is content (`Effects` in `libs/codex`), not a rule. An `EffectTemplate` is
+  the same before it works on anyone: amounts may depend on max hp (`flat` or `share`
+  of it, whichever is more), and times are seconds from its beginning.
+- **`level`, the "(5)" of accuracy (5), is how much of it there is:** hp, blows, strikes
+  or hits. Absent for a kind without levels.
+- **It works while the game time is before `span.until`, and not from then on.** Nothing
+  ticks and nothing has to remove it: whoever reads it compares it with the area's
+  `time`. It counts exactly up to then: hp regained and the way walked are worked out part
+  by part.
+- **The entity's own keys (`speed`, `strength`, …) never change.** `changes` says what an
   effect does to a number whenever a rule uses it (`Capacity`):
 
 | changes | what the amount does |
 |---|---|
-| `regeneration` | multiplies the hp it regains |
-| `evasion`, `accuracy`, `damage` | multiplies each, for blows and throws (`damage` before the target's armour) |
-| `speed` | multiplies how fast it walks. `stepReach` stays the same: a step is quicker, not longer |
-| `attack-speed` | divides the time a strike, a bash and a throw take |
-| `protection` | is added to its armour against every damage type |
+| `speed` | multiplies how fast it does everything but `wait` and `sleep`: a step is quicker, not longer. An action's duration is fixed at its start, but for a step's |
+| `strength` | multiplies its strength, for all that strength does |
+| `accuracy` | multiplies that of its blows and throws |
+| `mending` | is hp it gets back each second, which no blow holds back |
 | `step-noise` | multiplies how loud its steps are |
 | `hearing` | multiplies how faint a noise it hears |
 | `vision` | multiplies how far it sees |
 
-- **A rule reads such a number through `Entity.changed`, at the time it uses it.**
-  Different effects on one number both work.
-- **A creature has one effect of a name.** The same again makes it last that much
-  longer, never stronger.
-- An effect that ends in the middle of something counts up to then: hp regained and the
-  way walked are exact. A `strike`, `bash` or `throw` has its duration from its start.
+- **Of several effects that multiply one number only the strongest counts,** and of
+  those that lower it the strongest too. So haste and berserk rage are no quicker
+  than haste. `mending` adds up.
+- **`uses`** is what is `left` of an effect that is used up. The rule in question spends
+  it, inside its own logged effect:
+
+| use | one is spent |
+|---|---|
+| `dodge` | when a blow or a throw would hit it, which misses instead |
+| `cleave` | when a strike of its hits and there is more than one enemy in reach (`cleave` in `action-types.md`) |
+| `absorb` | for each hp of physical damage its armour lets through, which it doesn't lose |
+| `land` | when an attack of its lands |
+
+- **`span`** ends an effect at `until`, or sooner once it is used up. With `least` it
+  goes on until then even so. Without `until` it ends once the creature is whole, but not
+  before `least`. With `renews` every blow struck or taken, a miss too, moves `until` to
+  that many seconds later, but not past `most`.
+- **The same kind again** begins its time anew, adds its uses to those left, and is
+  otherwise no stronger.
 - It goes with its creature by the stairs. If the clock of the area it arrives in is
-  another, `until` is moved so that the time left stays the same.
+  another, its times are moved so that the time left stays the same.
 
 ## Characters
 A user's **character** is a `player` made from three choices, each a class in

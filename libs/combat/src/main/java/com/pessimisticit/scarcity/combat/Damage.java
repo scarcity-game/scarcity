@@ -12,6 +12,7 @@ import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Progression;
 import com.pessimisticit.scarcity.world.model.Protection;
 import com.pessimisticit.scarcity.world.model.Soft;
+import com.pessimisticit.scarcity.world.model.Uses;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
 import com.pessimisticit.scarcity.world.model.rules.Bleed;
 import com.pessimisticit.scarcity.world.model.rules.Die;
@@ -27,13 +28,13 @@ import java.util.Map;
  * {@code damage}: lowers the target's {@code hp} by a gaussian draw
  * truncated to [{@code min}, {@code max}), mitigated by its armour, not below 0. The draw is split by
  * {@code damageTypes}, and each typed part is divided by {@code 1 + soft(armour of that type, ARMOUR_K)}, the
- * target's {@link Creature#protectionAt} (natural armour, what it wears and what works on it for a while; none for a
- * target that is no creature):
+ * target's {@link Creature#protection} (natural armour and what it wears; none for a target that is no creature):
  * no new draw, no cap, and damage never reaches 0 unless the draw was 0. A target left at 0
  * is dead: the effect triggers {@code die} of it, in the same advance, which leaves its corpse.
  * {@code from} is where the blow came from (the striker, the line attack's start): a creature with a
  * {@code bloodColor} that lost hp first triggers {@code bleed}, with the fraction of its hp it lost. A creature that
  * lost hp and lives discovers {@link Progression#TOUGHNESS} ({@code discover-skill}) if it has not.
+ * What gets through the armour a shell takes first ({@link Uses.Use#ABSORB}), as far as it goes.
  * Its hp is first brought up to date with what it regained ({@link Entity#asOf}), and losing any suppresses its
  * regeneration ({@link Creature#struck}).
  * {@code damageTypes} is how the blow splits by type. A target that is gone or has no {@code hp} is skipped, with
@@ -87,8 +88,10 @@ public final class Damage implements Effect<Damage.Params> {
     /**
      * The result when the target's hp changed: {@code taken} is the hp lost in all, the sum of the {@code types}'
      * parts (by {@link DamageType#key()}), and it is lost unless that leaves less than 0.
+     *
+     * @param absorbed how much of {@code taken} a shell took instead of its hp ({@link Uses.Use#ABSORB}); absent for none
      */
-    public record Result(double hpBefore, double hpAfter, double taken, Map<String, Part> types) {
+    public record Result(double hpBefore, double hpAfter, double taken, Map<String, Part> types, Double absorbed) {
     }
 
     /** The result when there was nothing to damage. */
@@ -146,12 +149,14 @@ public final class Damage implements Effect<Damage.Params> {
         Draw.Gaussian draw = ctx.draw("damage", Draws.truncatedGaussian(
                 ctx.random(), params.mean(), params.sd(), params.min(), params.max()));
         double before = target.hp();
-        Protection armour = target instanceof Creature creature ? creature.protectionAt(ctx.time()) : Protection.NONE;
+        Protection armour = target instanceof Creature creature ? creature.protection() : Protection.NONE;
         Map<String, Part> types = mitigated(draw.value(), params.damageTypes(), armour);
         double taken = total(types);
-        double after = Math.max(0.0, before - taken);
-        ctx.update(params.target(), _ -> left(target, after, ctx.time()));
-        ctx.result(new Result(before, after, taken, types));
+        // Every type of damage there is is physical.
+        double absorbed = Math.min(taken, target.left(Uses.Use.ABSORB, ctx.time()));
+        double after = Math.max(0.0, before - (taken - absorbed));
+        ctx.update(params.target(), _ -> left(target.spent(Uses.Use.ABSORB, absorbed, ctx.time()), after, ctx.time()));
+        ctx.result(new Result(before, after, taken, types, absorbed > 0.0 ? absorbed : null));
         if (after < before && target instanceof Creature creature) {
             hurt(params, ctx, creature, (before - after) / before, after > 0.0);
         }

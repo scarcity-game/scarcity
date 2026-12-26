@@ -202,7 +202,9 @@ export class AreaSync {
   }
 
   private startsPastHead(fromLogSeq: number | undefined): boolean {
-    return fromLogSeq !== undefined && this.lastLogSeq !== undefined && fromLogSeq > this.lastLogSeq;
+    return (
+      fromLogSeq !== undefined && this.lastLogSeq !== undefined && fromLogSeq > this.lastLogSeq
+    );
   }
 
   // Applies what the frame says of one resource; true if it has to be fetched.

@@ -7,6 +7,8 @@ import static com.pessimisticit.scarcity.subscriptions.TestSupport.entityId;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.pessimisticit.scarcity.resourcemodel.ChangeBatch;
+import com.pessimisticit.scarcity.resourcemodel.ChangeBatch.Change.Delta;
+import com.pessimisticit.scarcity.resourcemodel.ChangeBatch.Change.ResourceVersion;
 import com.pessimisticit.scarcity.resourcemodel.ChangePublisher;
 import com.pessimisticit.scarcity.resourcemodel.VersionChecksum;
 import com.pessimisticit.scarcity.subscriptions.TestSupport.WsClient;
@@ -352,7 +354,8 @@ class SubscriptionsIntegrationTest {
             List<String> children) {
         List<String> unset = kind == ResourceKind.AREA && !body.has("activeEntity") ? List.of("activeEntity")
                 : null;
-        return ChangeBatch.Change.update(kind, id, version, body.deepCopy(), unset, children, null);
+        return ChangeBatch.Change.update(new ResourceVersion(kind, id, version),
+                new Delta(body.deepCopy(), unset, children, null));
     }
 
     void publishChanges(String area, ChangeBatch.Change... changes) {
@@ -476,8 +479,9 @@ class SubscriptionsIntegrationTest {
         socket.send("{\"type\":\"subscribe\",\"area\":\"" + area + "\"}");
         socket.awaitType("checksum");
         publishChanges(area,
-                ChangeBatch.Change.update(ResourceKind.AREA, area, 2, JSON.createObjectNode().put("n", 1), null,
-                        List.of(entityId(178)), List.of(entityId(179))),
+                ChangeBatch.Change.update(new ResourceVersion(ResourceKind.AREA, area, 2),
+                        new Delta(JSON.createObjectNode().put("n", 1), null, List.of(entityId(178)),
+                                List.of(entityId(179)))),
                 ChangeBatch.Change.deleted(entityId(179), ResourceKind.ENTITY));
         JsonNode first = socket.awaitType("changes").path("changes");
         assertThat(first).hasSize(2);
@@ -853,8 +857,9 @@ class SubscriptionsIntegrationTest {
         lines.add(first(feed, "subscribed"));
 
         tx.executeWithoutResult(status -> publisher.publish(ChangeBatch.of(area, List.of(
-                ChangeBatch.Change.update(ResourceKind.AREA, area, 4, queue(orbiter, service("orbital"), 14.0), null,
-                        List.of(entityId(503)), List.of(entityId(502))),
+                ChangeBatch.Change.update(new ResourceVersion(ResourceKind.AREA, area, 4),
+                        new Delta(queue(orbiter, service("orbital"), 14.0), null, List.of(entityId(503)),
+                                List.of(entityId(502)))),
                 change(orbiter, ResourceKind.ENTITY, 8, JSON.createObjectNode().put("x", 1.25).put("hp", 1.0E-7)),
                 ChangeBatch.Change.created(entityId(503), ResourceKind.ENTITY, 1),
                 ChangeBatch.Change.deleted(entityId(502), ResourceKind.ENTITY)),

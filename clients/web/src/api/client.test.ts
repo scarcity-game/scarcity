@@ -74,7 +74,11 @@ describe('api client', () => {
           status: 502,
           headers: { 'Content-Type': 'text/html' },
         }),
-      'GET /c': () => new Response('{not json', { status: 500, headers: { 'Content-Type': 'application/problem+json' } }),
+      'GET /c': () =>
+        new Response('{not json', {
+          status: 500,
+          headers: { 'Content-Type': 'application/problem+json' },
+        }),
     });
 
     expect(errorMessage(await caught(apiRequest('/a')))).toBe('Conflict');

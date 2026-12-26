@@ -13,6 +13,7 @@ import com.pessimisticit.scarcity.world.model.EntityTemplate;
 import com.pessimisticit.scarcity.world.model.Heard;
 import com.pessimisticit.scarcity.world.model.Npc;
 import com.pessimisticit.scarcity.world.model.Position;
+import com.pessimisticit.scarcity.world.model.Span;
 import com.pessimisticit.scarcity.world.model.TimedEffect;
 import com.pessimisticit.scarcity.world.model.WorldJson;
 import java.util.HashMap;
@@ -86,17 +87,17 @@ class NoiseTest {
     void aStealthyStepIsHeardFromAThirdAsFarAndKeenEarsHearFromThreeTimesAsFar() {
         Entity walker = new Npc("walker", "walker").withPosition(MIDDLE).withMass(70_000.0).withRadius(0.3);
         double loudness = stepLoudness(walker);
-        double quiet = stepLoudness(((Creature) walker).withTimedEffect(
-                new TimedEffect("stealth", TestArea.ROOM.time() + 1, Map.of(Capacity.STEP_NOISE, 1.0 / 9))));
+        double quiet = stepLoudness(((Creature) walker).withEffect(
+                new TimedEffect("stealth", null, Map.of(Capacity.STEP_NOISE, 1.0 / 9), null, Span.of(TestArea.ROOM.time() + 1)), TestArea.ROOM.time()));
         assertThat(quiet).isCloseTo(loudness / 9, within(1e-12));
 
         Creature far = (Creature) listener(new Position(6.0, 4.0));
         double faintest = 16.0 / new Hearing(far, 0.0).keenness();
         assertThat(heard(ctx(Map.of(LISTENER, far)), at(MIDDLE, 0.9 * faintest))).isEmpty();
-        TimedEffect keen = new TimedEffect("keen-ears", TestArea.ROOM.time() + 1, Map.of(Capacity.HEARING, 9.0));
-        assertThat(heard(ctx(Map.of(LISTENER, far.withTimedEffect(keen))), at(MIDDLE, 1.01 * faintest / 9))).hasSize(1);
-        TimedEffect over = new TimedEffect("keen-ears", TestArea.ROOM.time(), Map.of(Capacity.HEARING, 9.0));
-        assertThat(heard(ctx(Map.of(LISTENER, far.withTimedEffect(over))), at(MIDDLE, 0.9 * faintest))).isEmpty();
+        TimedEffect keen = new TimedEffect("keen-ears", null, Map.of(Capacity.HEARING, 9.0), null, Span.of(TestArea.ROOM.time() + 1));
+        assertThat(heard(ctx(Map.of(LISTENER, far.withEffect(keen, 0.0))), at(MIDDLE, 1.01 * faintest / 9))).hasSize(1);
+        TimedEffect over = new TimedEffect("keen-ears", null, Map.of(Capacity.HEARING, 9.0), null, Span.of(TestArea.ROOM.time()));
+        assertThat(heard(ctx(Map.of(LISTENER, far.withEffect(over, 0.0))), at(MIDDLE, 0.9 * faintest))).isEmpty();
     }
 
     private static double stepLoudness(Entity walker) {

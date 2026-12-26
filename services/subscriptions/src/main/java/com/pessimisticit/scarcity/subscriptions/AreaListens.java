@@ -26,12 +26,11 @@ class AreaListens {
      */
     void listen(Area area) {
         synchronized (area) {
-            if (area.listened) {
+            if (!area.claimListen()) {
                 return;
             }
-            area.listened = true;
         }
-        String areaId = area.id;
+        String areaId = area.id();
         try {
             changeSubscriber.listen(areaId).get(TIMEOUT.toMillis(), TimeUnit.MILLISECONDS);
         } catch (InterruptedException e) {
@@ -44,9 +43,8 @@ class AreaListens {
 
     /** Caller holds {@code area}'s monitor (it is retired). Undoes its {@link #listen}, if it made one. */
     void release(Area area) {
-        if (area.listened) {
-            area.listened = false;
-            changeSubscriber.unlisten(area.id);
+        if (area.releaseListen()) {
+            changeSubscriber.unlisten(area.id());
         }
     }
 }

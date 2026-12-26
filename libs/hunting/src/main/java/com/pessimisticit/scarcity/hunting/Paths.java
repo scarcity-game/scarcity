@@ -45,11 +45,11 @@ public class Paths {
         this.name = principal + ".path";
     }
 
-    /** {@link Pathfinder#path}{@code (view, moverId, to)}. */
+    /** {@code new Pathfinder(view, moverId).path(to)}. */
     public Optional<List<Position>> path(Purpose purpose, AreaView view, String moverId, Position to) {
         return Observation.createNotStarted(name, observations)
                 .lowCardinalityKeyValue("purpose", purpose.tag())
-                .observe(() -> Pathfinder.path(view, moverId, to));
+                .observe(() -> new Pathfinder(view, moverId).path(to));
     }
 
     /**

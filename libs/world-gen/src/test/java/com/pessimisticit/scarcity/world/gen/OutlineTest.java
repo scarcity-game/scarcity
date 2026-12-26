@@ -151,9 +151,11 @@ class OutlineTest {
     @Test
     void theBoxLeavesEveryLevelAsItWas() {
         for (long seed = 0; seed < 5; seed++) {
-            Layout before = WorldGen.squares(W, H, DIVER, RoomsAndCorridors.Settings.DEFAULT, new SplittableRandom(seed));
-            Layout boxed = WorldGen.make(W, H, DIVER, new Outline.Box(), new Tessellation.Squares(),
-                    new RoomsAndCorridors(RoomsAndCorridors.Settings.DEFAULT), new SplittableRandom(seed));
+            WorldGen worldGen = new WorldGen(new Tessellation.Squares(),
+                    new RoomsAndCorridors(RoomsAndCorridors.Settings.DEFAULT));
+            Layout before = worldGen.make(Frames.box(W, H, DIVER), DIVER, new SplittableRandom(seed));
+            Layout boxed = worldGen.make(new WorldGen.Frame(W, H, WorldGen.cellSize(DIVER), new Outline.Box()), DIVER,
+                    new SplittableRandom(seed));
             assertThat(boxed).isEqualTo(before);
         }
     }
@@ -173,10 +175,11 @@ class OutlineTest {
 
     private static void crossableAndEndsInItsOuterCells(Outline outline, Tessellation tessellation,
             Generator generator, long seed) {
-        Layout layout = WorldGen.make(W, H, DIVER, outline, tessellation, generator, new SplittableRandom(seed));
+        Layout layout = new WorldGen(tessellation, generator).make(
+                new WorldGen.Frame(W, H, WorldGen.cellSize(DIVER), outline), DIVER, new SplittableRandom(seed));
         Chance chance = new Chance(new SplittableRandom(seed));
         List<Position> star = outline.draw(W, H, chance);
-        CellGraph graph = WorldGen.trim(tessellation.make(W, H, WorldGen.cellSize(DIVER), chance), star);
+        CellGraph graph = tessellation.make(W, H, WorldGen.cellSize(DIVER), chance).within(star);
         Plan plan = generator.generate(graph, chance, DIVER + WorldGen.MARGIN);
 
         assertThat(layout.cells()).hasSize(graph.size());

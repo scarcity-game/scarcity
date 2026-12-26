@@ -81,7 +81,7 @@ final class Store {
     }
 
     Optional<AdvanceResult> refresh(long seq) {
-        return Engine.refresh(snapshot(), seq, catalogue);
+        return new Engine(catalogue).refresh(snapshot(), seq);
     }
 
     AdvanceResult advance(Intent intent, RandomGenerator rng) {
@@ -90,7 +90,7 @@ final class Store {
 
     AdvanceResult advance(Intent intent, RandomGenerator rng, Decider decider) {
         AreaSnapshot before = snapshot();
-        AdvanceResult result = Engine.advance(before, intent, rng, nextSeq, catalogue, decider);
+        AdvanceResult result = new Engine(catalogue, decider).advance(before, intent, rng, nextSeq);
         Invariants.check(before, result, nextSeq);
         if (decider == Decider.NONE) {
             Invariants.intents(result, 1);
@@ -106,7 +106,7 @@ final class Store {
 
     Optional<AdvanceResult> warmUp(double until, RandomGenerator rng, Decider decider) {
         AreaSnapshot before = snapshot();
-        Optional<AdvanceResult> warmedUp = Engine.warmUp(before, until, rng, nextSeq, catalogue, decider);
+        Optional<AdvanceResult> warmedUp = new Engine(catalogue, decider).warmUp(before, until, rng, nextSeq);
         warmedUp.ifPresent(result -> {
             Invariants.checkWarmUp(before, result, nextSeq);
             if (decider == Decider.NONE) {

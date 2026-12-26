@@ -4,17 +4,16 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.Entity;
-import com.pessimisticit.scarcity.world.model.Ids;
 import com.pessimisticit.scarcity.world.model.Materials;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.ResourceKind;
+import com.pessimisticit.scarcity.world.model.mesh.CellIds;
 import com.pessimisticit.scarcity.world.model.mesh.CellMesh;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
-import java.util.function.Supplier;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.Test;
 
@@ -22,7 +21,7 @@ import org.junit.jupiter.api.Test;
 class CellEffectsTest {
 
     private final Random rng = new Random(7);
-    private final Supplier<String> cellIds = () -> Ids.newId(ResourceKind.CELL, rng);
+    private final CellIds cellIds = () -> ResourceKind.CELL.newId(rng);
     private final List<Cell> strip = strip();
     private final FakeContext ctx = context();
 
@@ -41,7 +40,7 @@ class CellEffectsTest {
         Map<String, Entity> walls = new HashMap<>();
         for (Cell c : strip) {
             if (c.kind() == Cell.Kind.WALL) {
-                walls.put(Ids.newId(ResourceKind.ENTITY, rng), Materials.get("basalt").wall(c));
+                walls.put(ResourceKind.ENTITY.newId(rng), Materials.get("basalt").wall(c));
             }
         }
         walls.forEach((id, wall) -> fake.entities.put(id, wall.withId(id)));
@@ -91,7 +90,7 @@ class CellEffectsTest {
         assertThat(ctx.result).isEqualTo(new CellEdit.Skipped("cell is floor, not wall"));
         Fill.INSTANCE.run(new Fill.Params(at(1)), ctx);
         assertThat(ctx.result).isEqualTo(new CellEdit.Skipped("cell is wall, not floor"));
-        Dig.INSTANCE.run(new Dig.Params(Ids.newId(ResourceKind.CELL, rng)), ctx);
+        Dig.INSTANCE.run(new Dig.Params(ResourceKind.CELL.newId(rng)), ctx);
         assertThat(ctx.result).isEqualTo(new CellEdit.Skipped("no such cell"));
         assertThat(ctx.created).isEmpty();
     }

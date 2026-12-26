@@ -30,7 +30,7 @@
     <lint.dir>${maven.multiModuleProjectDirectory}/config/lint</lint.dir>
     <checkstyle.version>14.3.0</checkstyle.version>
     <pmd.version>7.28.0</pmd.version>
-    <!-- false only to regenerate the baseline (config/lint/README.md) -->
+    <!-- false only to list every violation (config/lint/README.md) -->
     <lint.failOnViolation>true</lint.failOnViolation>
     <!-- JDBC spans/metrics via datasource-proxy. Not managed by Boot; 2.3.x
          is built against Boot 4.1. -->
@@ -124,7 +124,6 @@
           </dependencies>
           <configuration>
             <configLocation>${lint.dir}/checkstyle.xml</configLocation>
-            <propertyExpansion>checkstyle.suppressions.file=${lint.dir}/checkstyle-suppressions.xml</propertyExpansion>
             <includeTestSourceDirectory>false</includeTestSourceDirectory>
             <consoleOutput>true</consoleOutput>
             <failOnViolation>${lint.failOnViolation}</failOnViolation>
@@ -179,7 +178,6 @@
             <outputFormat>xdoc</outputFormat>
             <printFailingErrors>true</printFailingErrors>
             <failOnViolation>${lint.failOnViolation}</failOnViolation>
-            <excludeFromFailureFile>${lint.dir}/pmd-baseline.properties</excludeFromFailureFile>
           </configuration>
         </plugin>
       </plugins>
@@ -202,7 +200,6 @@
             <goals><goal>check</goal></goals>
             <configuration>
               <configLocation>${lint.dir}/checkstyle-all-sources.xml</configLocation>
-              <propertyExpansion>checkstyle.suppressions.file=${lint.dir}/checkstyle-all-sources-suppressions.xml</propertyExpansion>
               <includeTestSourceDirectory>true</includeTestSourceDirectory>
             </configuration>
           </execution>

@@ -23,7 +23,8 @@ class WorldGenTest {
     private static final double NEAR = 0.75;
 
     private static Layout layout(long seed) {
-        return WorldGen.squares(24.0, 18.0, DIVER, RoomsAndCorridors.Settings.DEFAULT, new SplittableRandom(seed));
+        return new WorldGen(new Tessellation.Squares(), new RoomsAndCorridors(RoomsAndCorridors.Settings.DEFAULT))
+                .make(Frames.box(24.0, 18.0, DIVER), DIVER, new SplittableRandom(seed));
     }
 
     static LongStream seeds() {
@@ -50,7 +51,7 @@ class WorldGenTest {
         RoomsAndCorridors.Rooms plan = new RoomsAndCorridors(RoomsAndCorridors.Settings.DEFAULT)
                 .rooms(grid, new Chance(new SplittableRandom(seed)));
         BitSet open = plan.open();
-        assertThat(Connectivity.reachable(grid, open, plan.rooms().getFirst().centre())).isEqualTo(open);
+        assertThat(new OpenCells(grid, open).reachable(plan.rooms().getFirst().centre())).isEqualTo(open);
         assertThat(open.stream()).noneMatch(grid::onBorder);
     }
 

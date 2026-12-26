@@ -31,7 +31,7 @@ public final class Experience implements Effect<Experience.Params> {
         this.levelUp = levelUp;
     }
 
-    /** {@code side} is the dead one's {@link Factions#side}, null for none; {@code level} its exact level, > 0. */
+    /** {@code side} is the dead one's {@link Entity#side}, null for none; {@code level} its exact level, > 0. */
     public record Params(@JsonProperty(required = true) String dead, String side,
             @JsonProperty(required = true) double level) {
         public Params {

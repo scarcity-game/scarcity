@@ -123,14 +123,22 @@ function OverlayUse({
       {placements.map((placed) => (
         <Fragment key={placed.transform ?? placed.symbol}>
           <use href={`#${placed.symbol}`} transform={placed.transform} {...BOX} />
-          {placed === placements[0] && quality !== undefined && placed.markTransform !== undefined && (
-            <g className="sprite-quality" transform={placed.markTransform} style={coloursStyle(quality.colours)}>
-              <use href={`#${quality.symbol}`} {...BOX} />
-            </g>
+          {placed === placements[0] && quality !== undefined && (
+            <QualityUse quality={quality} transform={placed.markTransform} />
           )}
         </Fragment>
       ))}
     </>
+  );
+}
+
+/** A quality's mark, where the overlay has a place for one. */
+function QualityUse({ quality, transform }: { quality: QualityMark; transform?: string }) {
+  if (transform === undefined) return null;
+  return (
+    <g className="sprite-quality" transform={transform} style={coloursStyle(quality.colours)}>
+      <use href={`#${quality.symbol}`} {...BOX} />
+    </g>
   );
 }
 
@@ -147,7 +155,11 @@ function EffectUse({
   const icon = effectIcon(sprites, type);
   const [x, y] = anchors.impact ?? DEFAULT_IMPACT;
   return (
-    <g className="sprite-effect" transform={`translate(${x} ${y})`} style={coloursStyle(icon.colours)}>
+    <g
+      className="sprite-effect"
+      transform={`translate(${x} ${y})`}
+      style={coloursStyle(icon.colours)}
+    >
       <use href={`#${icon.symbol}`} {...BOX} />
     </g>
   );
@@ -220,7 +232,17 @@ function PlayingSprite({ entity, look, actedUpon, x, y }: PlayingSpriteProps) {
 }
 
 /** A dead creature's remains: its pose, turned, scaled to the entity's radius and tinted for its stage. */
-function RemainsSprite({ entity, remains, x, y }: { entity: Resource; remains: RemainsLook; x: number; y: number }) {
+function RemainsSprite({
+  entity,
+  remains,
+  x,
+  y,
+}: {
+  entity: Resource;
+  remains: RemainsLook;
+  x: number;
+  y: number;
+}) {
   const scale = spriteScale(entity.radius, manifest.grid);
   return (
     <g
@@ -277,9 +299,13 @@ export function EntitySprite({ entity, actedUpon, x, y, wallTurn }: EntitySprite
     <>
       <circle className="sprite-hit" cx={x} cy={y} r={radius} fill="transparent" />
       {look.kind === 'disc' && <Disc x={x} y={y} radius={radius} color={look.color} />}
-      {look.kind === 'remains' && <RemainsSprite entity={entity} remains={look.remains} x={x} y={y} />}
+      {look.kind === 'remains' && (
+        <RemainsSprite entity={entity} remains={look.remains} x={x} y={y} />
+      )}
       {look.kind === 'stain' && <StainSprite stain={look.stain} x={x} y={y} />}
-      {look.kind === 'sprite' && <PlayingSprite entity={entity} look={look} actedUpon={actedUpon} x={x} y={y} />}
+      {look.kind === 'sprite' && (
+        <PlayingSprite entity={entity} look={look} actedUpon={actedUpon} x={x} y={y} />
+      )}
     </>
   );
 }
@@ -296,7 +322,9 @@ export function SpriteIcon({ entity, size = 40 }: { entity: Resource; size?: num
       aria-hidden="true"
       data-icon={look.kind}
     >
-      {look.kind === 'disc' && <circle r={15} fill={look.color} stroke="#231d17" strokeWidth={1.5} />}
+      {look.kind === 'disc' && (
+        <circle r={15} fill={look.color} stroke="#231d17" strokeWidth={1.5} />
+      )}
       {look.kind === 'remains' && (
         <g className="sprite-remains" style={coloursStyle(look.remains.colours)}>
           <use href={`#${look.remains.frame}`} {...BOX} />
@@ -317,7 +345,12 @@ function IconUses({ look }: { look: Extract<Look, { kind: 'sprite' }> }) {
   const frames = states.idle ?? states.static!;
   return (
     <g style={coloursStyle(look.appearance.colours)}>
-      <Uses frame={frames.frames[0]!} anchors={frames.anchors?.[0]} appearance={look.appearance} sprites={manifest} />
+      <Uses
+        frame={frames.frames[0]!}
+        anchors={frames.anchors?.[0]}
+        appearance={look.appearance}
+        sprites={manifest}
+      />
     </g>
   );
 }

@@ -1,14 +1,13 @@
 package com.pessimisticit.scarcity.world.engine;
 
 import com.pessimisticit.scarcity.world.model.ActionInProgress;
-import com.pessimisticit.scarcity.world.model.rules.LogTag;
 import java.util.List;
 
 /** An action was cancelled (docs/log.md, "action-cancelled"): it has no result and changes nothing. */
 public final class ActionCancelledEntry extends ActionEntry {
 
-    ActionCancelledEntry(LogTag logTag, Head head, String entity, ActionInProgress actionInProgress) {
-        super(logTag, head, entity, actionInProgress, null, List.of());
+    ActionCancelledEntry(Heading heading, String entity, ActionInProgress actionInProgress) {
+        super(heading, entity, actionInProgress, null, List.of());
     }
 
     @Override

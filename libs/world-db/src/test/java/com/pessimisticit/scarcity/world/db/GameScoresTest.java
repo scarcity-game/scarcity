@@ -6,7 +6,6 @@ import com.pessimisticit.scarcity.resourcemodel.Page;
 import com.pessimisticit.scarcity.world.model.ClosedBecause;
 import com.pessimisticit.scarcity.world.model.Game;
 import com.pessimisticit.scarcity.world.model.GameResult;
-import com.pessimisticit.scarcity.world.model.Ids;
 import com.pessimisticit.scarcity.world.model.Owner;
 import com.pessimisticit.scarcity.world.model.ResourceKind;
 import java.time.Instant;
@@ -29,7 +28,7 @@ class GameScoresTest extends DbTest {
     }
 
     private String made(String name, UnaryOperator<Game> ended) {
-        String id = Ids.newId(ResourceKind.GAME);
+        String id = ResourceKind.GAME.newId();
         tx.executeWithoutResult(_ -> resourceStore.create(ended.apply(new Game(name).withOwner(ALICE).withId(id)), null));
         return id;
     }

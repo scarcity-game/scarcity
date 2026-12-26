@@ -1,10 +1,10 @@
-import { changesWords, effectName } from '../../format/effectWords.ts';
+import { effectLeft, effectName, effectState } from '../../format/effectWords.ts';
 import { exactNumber, exactQuantity, formatNumber, formatQuantity } from '../../format/units.ts';
 import type { Resource } from '../../resources/cache.ts';
-import { numberAt, workingOn } from '../../resources/timedEffects.ts';
-import { healthBand, healthOf, healthShare } from '../health.ts';
+import { leftOf, numberAt, workingOn } from '../../resources/timedEffects.ts';
+import { healthBand, healthOf, healthShare, type Health } from '../health.ts';
 import { SpriteIcon } from '../../sprites/Sprite.tsx';
-import { resourceName } from '../../views/GamesView.tsx';
+import { resourceName } from '../../resources/resourceName.ts';
 
 interface Props {
   entity: Resource;
@@ -29,8 +29,24 @@ function numberOf(value: unknown): number | undefined {
   return typeof value === 'number' && Number.isFinite(value) ? value : undefined;
 }
 
-/** The entity's health as a bar with its numbers in it; just the numbers when it doesn't say its most. */
-export function HealthMeter({ entity }: { entity: Resource }) {
+/** "7.3 / 10.5", and "+ 5.4 shell" with one. */
+function healthText({ hp, maxHp }: Health, shell: number, show: (hp: number) => string): string {
+  return `${show(hp)} / ${show(maxHp ?? hp)}${shell > 0 ? ` + ${show(shell)} shell` : ''}`;
+}
+
+/** The hp a shell still takes for it, along the bottom of its bar. */
+function Shell({ hp, maxHp }: { hp: number; maxHp: number }) {
+  if (hp === 0) return null;
+  const width = `${Math.min(1, hp / maxHp) * 100}%`;
+  return <div className="health-meter-shell" style={{ width }} />;
+}
+
+/**
+ * The entity's health as a bar with its numbers in it, and what a shell takes before it at `now`; just the numbers
+ * when it doesn't say its most.
+ */
+export function HealthMeter({ entity, now }: { entity: Resource; now?: number }) {
+  const shell = leftOf(entity, 'absorb', now);
   const health = healthOf(entity);
   if (health === null) return null;
   const share = healthShare(health);
@@ -40,12 +56,11 @@ export function HealthMeter({ entity }: { entity: Resource }) {
         HP {formatNumber(health.hp)}
       </span>
     );
-  const most = health.maxHp ?? health.hp;
-  const text = `${formatNumber(health.hp)} / ${formatNumber(most)}`;
+  const text = healthText(health, shell, formatNumber);
   return (
     <div
       className="health-meter"
-      title={`${exactNumber(health.hp)} / ${exactNumber(most)}`}
+      title={healthText(health, shell, exactNumber)}
       role="meter"
       aria-label="HP"
       aria-valuemin={0}
@@ -55,6 +70,7 @@ export function HealthMeter({ entity }: { entity: Resource }) {
       data-band={healthBand(share)}
     >
       <div className="health-meter-fill" style={{ width: `${share * 100}%` }} />
+      <Shell hp={shell} maxHp={health.maxHp ?? health.hp} />
       <span className="health-meter-text">HP {text}</span>
     </div>
   );
@@ -69,25 +85,26 @@ export function unitStats(entity: Resource, now?: number): Stat[] {
     ['Vision', numberAt(entity, 'vision', now), 'length'],
   ];
   for (const [label, raw, quantity] of lengths) {
-    const n = numberOf(raw);
-    if (n !== undefined)
-      stats.push({ label, value: formatQuantity(n, quantity), title: exactQuantity(n, quantity) });
+    const amount = numberOf(raw);
+    if (amount !== undefined)
+      stats.push({
+        label,
+        value: formatQuantity(amount, quantity),
+        title: exactQuantity(amount, quantity),
+      });
   }
   return stats;
 }
 
-/** What works on the entity for a while, each with the game time it has left. What it does is in the tooltip. */
+/** What works on the entity for a while, each with what is left of it. What it does is in the tooltip. */
 function Working({ entity, now }: Pick<Props, 'entity' | 'now'>) {
   const working = workingOn(entity, now);
   if (now === undefined || working.length === 0) return null;
   return (
     <ul className="unit-effects" aria-label="Working on it">
-      {working.map(({ name, until, changes }) => (
-        <li
-          key={name}
-          title={`${changesWords(changes).title}; ${exactQuantity(until - now, 'time')} left`}
-        >
-          {effectName(name)} {formatQuantity(until - now, 'time')}
+      {working.map((effect) => (
+        <li key={effect.name} title={effectState(effect, now).title}>
+          {effectName(effect.name)} {effectLeft(effect, now).value}
         </li>
       ))}
     </ul>
@@ -112,10 +129,10 @@ function Picture({ entity, onShow }: Pick<Props, 'entity' | 'onShow'>) {
 function Stats({ entity, now }: Pick<Props, 'entity' | 'now'>) {
   return (
     <dl className="unit-stats">
-      {unitStats(entity, now).map((s) => (
-        <div key={s.label}>
-          <dt>{s.label}</dt>
-          <dd title={s.title}>{s.value}</dd>
+      {unitStats(entity, now).map((stat) => (
+        <div key={stat.label}>
+          <dt>{stat.label}</dt>
+          <dd title={stat.title}>{stat.value}</dd>
         </div>
       ))}
     </dl>
@@ -137,7 +154,7 @@ export function UnitFrame({ entity, myTurn, now, centred, onCentre, onShow }: Pr
           <strong>{resourceName(entity)}</strong>
           <span role="status">{myTurn ? 'Your turn' : 'Not your turn'}</span>
         </div>
-        <HealthMeter entity={entity} />
+        <HealthMeter entity={entity} now={now} />
         <Stats entity={entity} now={now} />
         <Working entity={entity} now={now} />
       </div>

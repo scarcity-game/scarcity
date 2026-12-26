@@ -11,7 +11,7 @@ import java.util.List;
  * around a convex obstacle bends only at these. {@link Pathfinder} drops those within the
  * clearance of another obstacle.
  */
-final class Corners {
+record Corners(Shape shape) {
 
     /** A circle is grown into a regular polygon with this many corners, outside the grown circle. */
     static final int CIRCLE_CORNERS = 8;
@@ -19,10 +19,8 @@ final class Corners {
     /** Below this (1 + cos of the turn at a corner), a corner is sharp and gets three points on an arc. */
     private static final double SHARP = 0.5;
 
-    private Corners() {
-    }
-
-    static List<Position> of(Shape shape, double clearance) {
+    /** The waypoints around the shape at {@code clearance} from it. */
+    List<Position> around(double clearance) {
         return switch (shape) {
             case Shape.Circle circle -> circle(circle, clearance);
             case Shape.Polygon polygon -> polygon(polygon.vertices(), clearance);

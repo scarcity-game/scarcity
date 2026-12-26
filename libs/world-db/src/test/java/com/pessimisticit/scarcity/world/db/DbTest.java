@@ -72,7 +72,7 @@ abstract class DbTest {
         }
         subscriber = new PostgresChangeSubscriber(() -> DriverManager.getConnection(
                 POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword()));
-        subscriber.addListener(b -> BATCHES.computeIfAbsent(b.area(), a -> new CopyOnWriteArrayList<>()).add(b));
+        subscriber.addListener(batch -> BATCHES.computeIfAbsent(batch.area(), _ -> new CopyOnWriteArrayList<>()).add(batch));
         subscriber.start();
         if (!subscriber.awaitListening(Duration.ofSeconds(10))) {
             throw new IllegalStateException("the subscriber is not listening");
@@ -97,10 +97,10 @@ abstract class DbTest {
 
     /** What the service will do for one intent (#112), in one transaction. */
     AdvanceResult advance(String areaId, Intent intent, RandomGenerator rng, Instant now) {
-        return tx.execute(s -> {
+        return tx.execute(_ -> {
             AreaHead head = areaLock.begin(areaId, now);
             AreaSnapshot snapshot = areaRepository.load(areaId);
-            AdvanceResult result = Engine.advance(snapshot, intent, rng, head.nextSeq(), Combat.standard());
+            AdvanceResult result = new Engine(Combat.standard()).advance(snapshot, intent, rng, head.nextSeq());
             areaRepository.commit(head, snapshot, result, TRACEPARENT);
             return result;
         });
@@ -112,10 +112,10 @@ abstract class DbTest {
         subscriber.listen(areaId).get(10, TimeUnit.SECONDS);
     }
 
-    /** The area's batches once {@code n} have arrived (fails after 10 s). */
-    static List<ChangeBatch> batches(String areaId, int n) throws InterruptedException {
+    /** The area's batches once {@code count} have arrived (fails after 10 s). */
+    static List<ChangeBatch> batches(String areaId, int count) throws InterruptedException {
         long deadline = System.nanoTime() + Duration.ofSeconds(10).toNanos();
-        while (received(areaId).size() < n && System.nanoTime() < deadline) {
+        while (received(areaId).size() < count && System.nanoTime() < deadline) {
             Thread.sleep(10);
         }
         return received(areaId);

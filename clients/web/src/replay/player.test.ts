@@ -7,8 +7,12 @@ describe('ReplayPlayer', () => {
   let player: ReplayPlayer;
   let time = 0;
 
-  const make = () =>
-    new ReplayPlayer(new Replay(throwSnapshot, throwEntries), { now: () => time, intervalMs: 50 });
+  function make() {
+    return new ReplayPlayer(new Replay(throwSnapshot, throwEntries), {
+      now: () => time,
+      intervalMs: 50,
+    });
+  }
 
   beforeEach(() => {
     vi.useFakeTimers();
@@ -19,10 +23,10 @@ describe('ReplayPlayer', () => {
     player.dispose();
   });
 
-  const run = (ms: number) => {
+  function run(ms: number) {
     time += ms;
     vi.advanceTimersByTime(ms);
-  };
+  }
 
   it('starts paused at the snapshot', () => {
     player = make();
@@ -130,10 +134,10 @@ describe('ReplayPlayer', () => {
 
     it('stepEntry steps one entry and pauses', () => {
       player = make();
-      const step = (direction: 1 | -1) => {
+      function step(direction: 1 | -1) {
         player.stepEntry(direction);
         return player.getSnapshot();
-      };
+      }
 
       player.play();
       const state1 = step(1); // forward to seq 11

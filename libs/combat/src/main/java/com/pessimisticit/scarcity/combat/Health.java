@@ -12,7 +12,7 @@ import java.util.OptionalDouble;
  * nothing strikes it.
  *
  * @param hpPerSecond what it regains now; 0 when it is whole
- * @param fullHpPerSecond what it regains when nothing holds it back
+ * @param fullHpPerSecond what it regains when nothing holds it back, without what mends it for a while
  * @param secondsUntilWhole null when it is whole
  * @param heldBack the share of its regeneration the last blow still holds back
  * @param secondsUntilRecovered until no more than {@link #RECOVERED} is held back; null when that is so already
@@ -25,11 +25,14 @@ public record Health(double hp, Breakdown maxHp, Breakdown hpPerSecond, Breakdow
 
     /** The health of the creature, which has a max hp. */
     static Health of(Factors factors) {
-        Creature creature = (Creature) factors.entity();
+        Creature creature = (Creature) factors.own();
         Breakdown full = fullRate(factors, creature);
         boolean whole = creature.healing() == null;
         double share = whole ? 0.0 : creature.healing().share();
         Breakdown now = Breakdown.of("full-rate", full).with(Operation.MULTIPLY, whole ? "whole" : "not-held-back", share);
+        if (!whole) {
+            now = factors.affected(now, Operation.ADD, Capacity.MENDING);
+        }
         double recovered = whole ? 0.0 : creature.healing().secondsUntilHeldBack(RECOVERED);
         return new Health(creature.hp(), maxHp(factors, creature), now, full, orNull(creature.secondsUntilWhole()),
                 whole ? 0.0 : creature.healing().suppression(), recovered > 0.0 ? recovered : null);
@@ -49,13 +52,13 @@ public record Health(double hp, Breakdown maxHp, Breakdown hpPerSecond, Breakdow
     private static Breakdown fullRate(Factors factors, Creature creature) {
         Breakdown rate = Breakdown.of("max-hp", creature.maxHp())
                 .with(Operation.MULTIPLY, "regeneration-share", creature.regenerationShare());
-        Attributes attributes = creature.attributes();
+        Attributes attributes = factors.entity().attributes();
         if (attributes != null) {
             rate = rate.with(Operation.MULTIPLY, "attributes", Breakdown.of(Breakdown.ONE, 1.0)
                     .with(Operation.ADD, StatEffects.STRENGTH, factors.strengthsRegeneration())
                     .with(Operation.ADD, StatEffects.DEXTERITY, factors.dexteritysRegeneration())
                     .totalling(attributes.regenerationFactor()));
         }
-        return factors.affected(rate, Operation.MULTIPLY, Capacity.REGENERATION).totalling(creature.hpPerSecond(factors.time()));
+        return rate.totalling(creature.hpPerSecond(factors.time()));
     }
 }

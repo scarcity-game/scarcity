@@ -9,7 +9,7 @@ collaborators in constructors.
 
     AreaHead head = areaLock.begin(areaId, now);
     AreaSnapshot snapshot = areaRepository.load(areaId);
-    AdvanceResult result = Engine.advance(snapshot, intent, rng, head.nextSeq(), catalogue);
+    AdvanceResult result = new Engine(catalogue).advance(snapshot, intent, rng, head.nextSeq());
     areaRepository.commit(head, snapshot, result, traceparent);
 
 - **Take the lock first.** `AreaLock` locks the area's `area_log_head` row, so

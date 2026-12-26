@@ -15,10 +15,7 @@ import java.util.Optional;
  * own radius) keeps that far from it. In an enclosed area every line meets
  * a wall.
  */
-public final class RayCast {
-
-    private RayCast() {
-    }
+public record RayCast(AreaView areaView) {
 
     /** Where the line stops: {@code t} along it, and the entity met there. */
     public record Hit(double t, String entity) {
@@ -31,9 +28,9 @@ public final class RayCast {
      *
      * @throws IllegalStateException if it meets nothing: the area isn't enclosed
      */
-    public static Hit first(AreaView view, Position from, double dx, double dy, double clearance, String ignore) {
+    public Hit first(Position from, double dx, double dy, double clearance, String ignore) {
         Hit nearest = new Hit(Double.POSITIVE_INFINITY, null);
-        for (Map.Entry<String, Entity> e : view.entities().entrySet()) {
+        for (Map.Entry<String, Entity> e : areaView.entities().entrySet()) {
             Entity entity = e.getValue();
             Shape shape = entity.shape();
             if (shape == null || entity.overlap() || e.getKey().equals(ignore)) {
@@ -46,7 +43,7 @@ public final class RayCast {
         }
         if (nearest.entity() == null) {
             throw new IllegalStateException("a line from " + from + " along (" + dx + ", " + dy
-                    + ") meets nothing: area " + view.areaId() + " isn't enclosed by walls (docs/areas.md, \"Walls\")");
+                    + ") meets nothing: area " + areaView.areaId() + " isn't enclosed by walls (docs/areas.md, \"Walls\")");
         }
         return nearest;
     }
@@ -56,18 +53,14 @@ public final class RayCast {
      * straight from {@code first}'s centre to {@code second}'s; empty when the way is open. Creatures don't count, nor
      * do the two themselves.
      */
-    public static Optional<String> wallBetween(AreaView view, Entity first, Entity second, double clearance) {
+    public Optional<String> wallBetween(Entity first, Entity second, double clearance) {
         Position from = first.position();
         double dx = second.position().x() - from.x();
         double dy = second.position().y() - from.y();
-        return view.entities().entrySet().stream()
+        return areaView.entities().entrySet().stream()
                 .filter(entry -> entry.getValue() instanceof Fixed fixed && !fixed.overlap() && fixed.shape() != null)
                 .filter(entry -> !entry.getKey().equals(first.id()) && !entry.getKey().equals(second.id()))
                 .filter(entry -> entry.getValue().shape().contact(from, dx, dy, clearance) < 1.0)
                 .map(Map.Entry::getKey).findFirst();
-    }
-
-    public static Position along(Position from, double dx, double dy, double t) {
-        return new Position(from.x() + t * dx, from.y() + t * dy);
     }
 }

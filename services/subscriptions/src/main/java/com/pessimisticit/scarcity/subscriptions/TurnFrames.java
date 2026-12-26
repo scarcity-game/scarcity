@@ -21,7 +21,7 @@ final class TurnFrames {
     /** Caller holds the area's monitor ({@code versions} is the area's map). */
     static List<TextMessage> of(ObjectMapper json, String area, JsonNode activeEntity, Map<String, Long> versions,
             Client client) {
-        if (activeEntity == null || !controls(activeEntity.path("controller"), client)) {
+        if (activeEntity == null || !client.plays(activeEntity.path("controller"))) {
             return List.of();
         }
         String entity = activeEntity.path("entity").asText();
@@ -37,15 +37,4 @@ final class TurnFrames {
         return List.of(new TextMessage(frame.toString()));
     }
 
-    static boolean controls(JsonNode controller, Client client) {
-        String user = client.user;
-        if (user == null) {
-            return false;
-        }
-        return switch (ControllerKind.fromString(controller.path("kind").asText())) {
-            case USER -> !client.service && user.equals(controller.path("sub").asText(null));
-            case SERVICE -> client.service && user.equals(controller.path("principal").asText(null));
-            default -> false;
-        };
-    }
 }

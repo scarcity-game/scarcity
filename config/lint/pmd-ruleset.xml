@@ -1,8 +1,7 @@
 <?xml version="1.0"?>
 <!--
   PMD rules for all Java main sources (#105). The build fails on any
-  violation. Existing code is baselined in pmd-baseline.properties
-  (class=Rule,Rule): entries may be deleted. Entries need the human's OK; epic #615's rules were approved on 2026-12-06.
+  violation, and nothing is suppressed.
 -->
 <ruleset name="scarcity"
     xmlns="http://pmd.sourceforge.net/ruleset/2.0.0"

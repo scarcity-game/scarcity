@@ -18,6 +18,7 @@ import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Progression;
 import com.pessimisticit.scarcity.world.model.Protection;
 import com.pessimisticit.scarcity.world.model.Prototypes;
+import com.pessimisticit.scarcity.world.model.Span;
 import com.pessimisticit.scarcity.world.model.TimedEffect;
 import com.pessimisticit.scarcity.world.model.character.Characters;
 import com.pessimisticit.scarcity.world.model.mob.Mobs;
@@ -192,8 +193,8 @@ class CreatureSheetTest {
         assertThat(strike.blow().damageTypes()).isEqualTo(drawn.damageTypes());
         assertThat(fact(strike, "loudness"))
                 .as("a hit").isEqualTo(loudness(ctx.triggered));
-        assertThat(fact(strike, "reach")).isEqualTo(Strike.reach(ctx.peek(SELF)));
-        assertThat(fact(strike, "duration")).isEqualTo(new Strike(null).duration(new Strike.Params(OTHER), new Actor(SELF, ctx.peek(SELF), ctx)));
+        assertThat(fact(strike, "reach")).isEqualTo(new Arms(ctx.peek(SELF)).reach());
+        assertThat(fact(strike, "duration")).isEqualTo(new Strike(null, null).duration(new Strike.Params(OTHER), new Actor(SELF, ctx.peek(SELF), ctx)));
     }
 
     @Test
@@ -251,10 +252,11 @@ class CreatureSheetTest {
                 .containsExactly("buckler", "leather cap", "leather armour");
     }
 
-    /** {@link #skilled}, with every number a timed effect may change doubled, or raised by 2, until {@code until}. */
+    /** {@link #skilled}, with every number a timed effect may change doubled, and a little mending, until {@code until}. */
     private static Creature affected(double until) {
-        Map<Capacity, Double> changes = Arrays.stream(Capacity.values()).collect(Collectors.toMap(each -> each, _ -> 2.0));
-        return skilled().withTimedEffect(new TimedEffect("everything", until, changes));
+        Map<Capacity, Double> changes = Arrays.stream(Capacity.values()).collect(Collectors.toMap(each -> each,
+                each -> each == Capacity.MENDING ? 0.01 : 2.0));
+        return skilled().withEffect(new TimedEffect("everything", null, changes, null, Span.of(until)), 0.0);
     }
 
     @Test
@@ -264,21 +266,24 @@ class CreatureSheetTest {
         CreatureSheet sheet = sheet(ctx);
         StrikeOdds odds = StrikeOdds.of(ctx, SELF, OTHER);
         StrikeOdds usual = StrikeOdds.of(plain, SELF, OTHER);
-        assertThat(odds.duration()).isCloseTo(usual.duration() / 2, within(1e-12))
+        assertThat(odds.duration()).as("quicker, and the weapon is lighter for the strong").isLessThan(usual.duration() / 2)
                 .isEqualTo(fact(action(sheet, "strike"), "duration"));
-        assertThat(odds.damage().mean()).isCloseTo(2 * usual.damage().mean(), within(1e-9));
         MeleeAttack.Result given = blow(ctx, SELF, OTHER, null);
         MeleeAttack.Result taken = blow(armed(affected(16.0), 15.0), OTHER, SELF, null);
         assertThat(given.accuracy().effects()).isEqualTo(2.0);
         assertThat(given.accuracy().value()).isEqualTo(action(sheet, "strike").blow().accuracy().value());
-        assertThat(given.force().mean()).isEqualTo(action(sheet, "strike").blow().damageDraw().mean().value());
-        assertThat(taken.evasion().effects()).isEqualTo(2.0);
+        assertThat(given.force().mean()).isEqualTo(action(sheet, "strike").blow().damageDraw().mean().value())
+                .isGreaterThan(blow(plain, SELF, OTHER, null).force().mean());
         assertThat(taken.evasion().value()).isEqualTo(sheet.defence().evasion().value());
-        assertThat(StrikeOdds.of(ctx, OTHER, SELF).damage().mean()).as("2 more armour")
-                .isLessThan(StrikeOdds.of(plain, OTHER, SELF).damage().mean());
+        assertThat(taken.evasion().encumbrance()).as("the strong are less encumbered")
+                .isLessThan(blow(armed(skilled(), 15.0), OTHER, SELF, null).evasion().encumbrance());
+        assertThat(stat(sheet, "strength").value()).isEqualTo(2 * skilled().attributes().strength());
         assertThat(sheet.senses().vision().value()).isEqualTo(2 * skilled().vision());
         assertThat(sheet.senses().hearing().value()).isEqualTo(2 * new Hearing(skilled(), 15.0).keenness());
-        assertThat(sheet.health().fullHpPerSecond().value()).isEqualTo(2 * skilled().hpPerSecond());
+        assertThat(sheet.health().fullHpPerSecond().value()).isEqualTo(affected(16.0).hpPerSecond(15.0))
+                .isGreaterThan(skilled().hpPerSecond());
+        assertThat(sheet.health().hpPerSecond().value()).as("and the mending")
+                .isCloseTo(0.01 + (1 - sheet.health().heldBack()) * sheet.health().fullHpPerSecond().value(), within(1e-12));
     }
 
     @Test
@@ -336,7 +341,7 @@ class CreatureSheetTest {
                 .isGreaterThan(1.0);
         Description step = action(sheet(context(dexterous, 15.0)), "step");
         assertThat(fact(step, "loudness")).isEqualTo(stepLoudness(dexterous));
-        assertThat(fact(step, "reach")).isEqualTo(Step.reach(dexterous));
+        assertThat(fact(step, "reach")).isEqualTo(dexterous.stepLimit());
     }
 
     @Test

@@ -21,7 +21,10 @@ function range(from: number, to: number): LogEntry[] {
 }
 
 /** A log served like the world API; `log.entries` can be replaced between calls. */
-function fakeLog(entries: LogEntry[], onCall?: (log: Fake, after: number, kind: string | undefined) => void) {
+function fakeLog(
+  entries: LogEntry[],
+  onCall?: (log: Fake, after: number, kind: string | undefined) => void,
+) {
   const log: Fake = { entries, calls: [], fetchPage: undefined as unknown as FetchKindPage };
   log.fetchPage = async (after, limit, kind, signal) => {
     log.calls.push([after, limit, kind]);
@@ -44,11 +47,21 @@ interface Fake {
   fetchPage: FetchKindPage;
 }
 
-function bigLog(): LogEntry[] { return [logEntry(1, 'snapshot'), ...range(2, 4), logEntry(5, 'snapshot'), ...range(6, 1200)]; }
+function bigLog(): LogEntry[] {
+  return [logEntry(1, 'snapshot'), ...range(2, 4), logEntry(5, 'snapshot'), ...range(6, 1200)];
+}
 
 function createFetchPage(): FetchKindPage {
-  return async (_after: number, _limit: number, _kind: string | undefined, _signal?: AbortSignal) => {
-    void _after; void _limit; void _kind; void _signal;
+  return async (
+    _after: number,
+    _limit: number,
+    _kind: string | undefined,
+    _signal?: AbortSignal,
+  ) => {
+    void _after;
+    void _limit;
+    void _kind;
+    void _signal;
     throw new Error('boom');
   };
 }
@@ -98,7 +111,9 @@ describe('loadReplay', () => {
     const log = fakeLog(bigLog(), (_l, _a, kind) => {
       if (kind === undefined) controller.abort();
     });
-    await expect(loadReplay(log.fetchPage, { pageSize: 500, signal: controller.signal })).rejects.toMatchObject({
+    await expect(
+      loadReplay(log.fetchPage, { pageSize: 500, signal: controller.signal }),
+    ).rejects.toMatchObject({
       name: 'AbortError',
     });
   });
@@ -129,9 +144,15 @@ describe('loadReplay', () => {
 
   it('gives an error when the log is pruned again on the restart', async () => {
     const log = fakeLog([logEntry(1, 'snapshot'), ...range(2, 900)], (fake, _a, kind) => {
-      if (kind === undefined) fake.entries = [logEntry(fake.entries[0]!.seq + 10, 'snapshot'), ...range(fake.entries[0]!.seq + 11, 900)];
+      if (kind === undefined)
+        fake.entries = [
+          logEntry(fake.entries[0]!.seq + 10, 'snapshot'),
+          ...range(fake.entries[0]!.seq + 11, 900),
+        ];
     });
-    await expect(loadReplay(log.fetchPage, { pageSize: 500 })).rejects.toBeInstanceOf(ReplayPrunedError);
+    await expect(loadReplay(log.fetchPage, { pageSize: 500 })).rejects.toBeInstanceOf(
+      ReplayPrunedError,
+    );
   });
 
   it('rethrows a fetch error', async () => {

@@ -45,7 +45,7 @@ async function open() {
   await screen.findByLabelText(/Dens of goblin/);
 }
 function posted(api: { requests: RecordedRequest[] }) {
-  return api.requests.find((r) => r.method === 'POST');
+  return api.requests.find((request) => request.method === 'POST');
 }
 
 describe('the games list', () => {
@@ -150,7 +150,7 @@ describe('a new dive or orbiter game', () => {
   it('offers the profiles this page knows, the arena first', async () => {
     mockApi(base);
     await open();
-    const kinds = screen.getAllByRole('radio').map((r) => (r as HTMLInputElement).value);
+    const kinds = screen.getAllByRole('radio').map((radio) => (radio as HTMLInputElement).value);
     expect(kinds).toEqual(['arena', 'dive', 'orbiter']);
     expect(screen.getByRole('radio', { name: 'Arena' })).toBeChecked();
   });

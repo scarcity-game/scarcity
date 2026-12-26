@@ -47,6 +47,12 @@ public final class Sleep implements Action<Sleep.Params> {
         return Timing.NONE;
     }
 
+    /** Time passes no quicker for the quick. */
+    @Override
+    public boolean hastened() {
+        return false;
+    }
+
     @Override
     public double duration(Params params, Actor self) {
         return ActionInProgress.FOREVER;

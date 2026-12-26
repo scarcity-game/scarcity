@@ -4,7 +4,8 @@ import manifestJson from '../../../../content/sprites/sprites.json';
 import effects from '../../../../content/sprites/effects.svg?raw';
 import overlays from '../../../../content/sprites/overlays.svg?raw';
 
-export type SpriteState = 'idle' | 'moving' | 'acting' | 'acted-upon' | 'static' | RemainsState | 'splat';
+export type SpriteState =
+  'idle' | 'moving' | 'acting' | 'acted-upon' | 'static' | RemainsState | 'splat';
 
 /** The poses of a dead creature: lying (`dead`) or its skeleton (`bones`); poses to pick one of, not an animation. */
 export type RemainsState = 'dead' | 'bones';
@@ -44,7 +45,8 @@ export type Colours = Record<string, string>;
  * to each when it names several (a pair of gloves). `mark` is where, in its symbol, the quality mark of a crude,
  * fine or masterwork item goes.
  */
-export type Overlay = string | { symbol: string; anchor: string | string[]; at: Anchor; mark?: [number, number] };
+export type Overlay =
+  string | { symbol: string; anchor: string | string[]; at: Anchor; mark?: [number, number] };
 
 /** The mark drawn on a worn item of a quality, in its own colours. */
 export interface QualityMark {

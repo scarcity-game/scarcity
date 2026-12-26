@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.pessimisticit.scarcity.world.engine.AreaSnapshot;
 import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.Entity;
-import com.pessimisticit.scarcity.world.model.Ids;
 import com.pessimisticit.scarcity.world.model.Materials;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.ResourceKind;
@@ -29,8 +28,8 @@ class CellsTest extends DbTest {
         CellMesh mesh = CellMesh.generate(List.of(
                 new CellMesh.Piece(List.of(new Position(10, 0), new Position(11, 0), new Position(11, 1), new Position(10, 1)), true),
                 new CellMesh.Piece(List.of(new Position(11, 0), new Position(12, 0), new Position(12, 1), new Position(11, 1)), false)),
-                () -> Ids.newId(ResourceKind.CELL));
-        this.wall = Ids.newId(ResourceKind.ENTITY);
+                () -> ResourceKind.CELL.newId());
+        this.wall = ResourceKind.ENTITY.newId();
         this.wallCell = mesh.cells().stream().filter(cell -> cell.kind() == Cell.Kind.WALL).findFirst().orElseThrow();
         tx.executeWithoutResult(_ -> {
             mesh.cells().forEach(cell -> resourceStore.create(cell, room.area));

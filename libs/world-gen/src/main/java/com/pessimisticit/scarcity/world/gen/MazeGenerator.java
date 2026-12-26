@@ -1,7 +1,6 @@
 package com.pessimisticit.scarcity.world.gen;
 
 import java.util.ArrayDeque;
-import java.util.ArrayList;
 import java.util.BitSet;
 import java.util.Comparator;
 import java.util.Deque;
@@ -76,12 +75,12 @@ public final class MazeGenerator implements Generator {
 
     @Override
     public Plan generate(CellGraph graph, Chance chance, double need) {
-        Chambers chambers = new Chambers(graph, settings.chamber() * Chambers.meanSide(graph));
+        Chambers chambers = new Chambers(graph, settings.chamber() * graph.meanSide());
         if (chambers.size() < 2) {
             throw new IllegalStateException("maze: " + chambers.size() + " chamber(s) fit; the area is too small");
         }
         BitSet open = carve(chambers, chance);
-        BitSet region = Passages.widen(graph, open, need, roomiest(graph, chambers, open));
+        BitSet region = new OpenCells(graph, open).widen(need, roomiest(graph, chambers, open));
         Placement placement = new Placement(graph, open, region);
         if (!placement.fits()) {
             throw new IllegalStateException("maze: no room for two stairs " + CaveGenerator.STAIRS_CLEAR
@@ -95,7 +94,7 @@ public final class MazeGenerator implements Generator {
      * leaving the nooks a disc can't reach as they are.
      */
     private static BitSet roomiest(CellGraph graph, Chambers chambers, BitSet open) {
-        double[] clearance = Clearance.of(graph, open);
+        double[] clearance = new OpenCells(graph, open).clearance();
         BitSet roomiest = new BitSet(graph.size());
         for (int k = 0; k < chambers.size(); k++) {
             BitSet core = chambers.core(k);
@@ -107,7 +106,7 @@ public final class MazeGenerator implements Generator {
 
     /** The open cells: the visited chambers' cores, the tree's doors and the loops' doors. */
     BitSet carve(Chambers chambers, Chance chance) {
-        List<Integer> group = biggestGroup(chambers);
+        List<Integer> group = chambers.biggestGroup();
         int start = group.get(chance.index(group.size()));
         Set<Chambers.Pair> tree = backtrack(chambers, start, chance);
         BitSet open = new BitSet();
@@ -128,7 +127,7 @@ public final class MazeGenerator implements Generator {
     }
 
     /** The tree's pairs: a recursive backtracker from {@code start}, with an explicit stack. */
-    static Set<Chambers.Pair> backtrack(Chambers chambers, int start, Chance chance) {
+    Set<Chambers.Pair> backtrack(Chambers chambers, int start, Chance chance) {
         Set<Chambers.Pair> tree = new HashSet<>();
         BitSet visited = new BitSet(chambers.size());
         Deque<Integer> stack = new ArrayDeque<>();
@@ -148,33 +147,5 @@ public final class MazeGenerator implements Generator {
             stack.push(chosen);
         }
         return tree;
-    }
-
-    /** The chambers of the biggest group joined by doors (the first, on a tie), in order. */
-    static List<Integer> biggestGroup(Chambers chambers) {
-        BitSet seen = new BitSet(chambers.size());
-        List<Integer> biggest = List.of();
-        for (int k = 0; k < chambers.size(); k++) {
-            if (seen.get(k)) {
-                continue;
-            }
-            List<Integer> group = new ArrayList<>();
-            Deque<Integer> queue = new ArrayDeque<>(List.of(k));
-            seen.set(k);
-            while (!queue.isEmpty()) {
-                int chamber = queue.poll();
-                group.add(chamber);
-                for (int n : chambers.neighbours(chamber)) {
-                    if (!seen.get(n)) {
-                        seen.set(n);
-                        queue.add(n);
-                    }
-                }
-            }
-            if (group.size() > biggest.size()) {
-                biggest = group.stream().sorted().toList();
-            }
-        }
-        return biggest;
     }
 }

@@ -2,6 +2,7 @@
 import { effectName } from '../format/effectWords.ts';
 import { exactNumber, exactQuantity, formatNumber, formatQuantity } from '../format/units.ts';
 import { field, numberField } from '../resources/fields.ts';
+import { readEffect } from '../resources/timedEffects.ts';
 import { contactPartner } from './format.ts';
 import { heardWhat } from './noiseWords.ts';
 import type { LogEntry } from './types.ts';
@@ -69,15 +70,62 @@ function isFollowed(cast: Cast, id: unknown): boolean {
   return cast.isYou(id) || cast.watching;
 }
 
+/** "you", "the goblin" as the one whose blow it is: "your", "the goblin's". */
+function whose(cast: Cast, id: unknown): Part[] {
+  return cast.isYou(id) ? ['your'] : say`${cast.the(id)}'s`;
+}
+
+/** "the goblin", "the goblin and the rat", "the goblin, the rat and the ogre" */
+function list(cast: Cast, ids: readonly unknown[]): Part[] {
+  return ids.flatMap((id, i) => {
+    const between = i === ids.length - 1 ? ' and ' : ', ';
+    return [...(i === 0 ? [] : [between]), ...cast.the(id)];
+  });
+}
+
+/** "the goblin dodges your blow!": it would have hit. */
+function dodge(cast: Cast, target: unknown, source: unknown): Part[] {
+  const dodges = verb(cast, target, 'dodge', 'dodges');
+  return say`${cast.the(target)} ${dodges} ${whose(cast, source)} blow!`;
+}
+
+/** A strike at everyone in reach. */
+function cleave(entry: LogEntry, cast: Cast): Part[] | null {
+  const source = param(entry, 'source');
+  const struck = field<unknown[]>(entry.result, 'struck') ?? [];
+  const targets = struck.map((each) => field<unknown>(each, 'target'));
+  const dodged = struck.filter((each) => field(each, 'dodged') === true);
+  const dodgers = dodged.map((each) => field<unknown>(each, 'target'));
+  const hits = field(entry.result, 'hit') === true;
+  const does = hits ? verb(cast, source, 'hit', 'hits') : verb(cast, source, 'miss', 'misses');
+  const whom = hits ? targets.filter((id) => !dodgers.includes(id)) : targets;
+  return ifSeen(
+    cast,
+    [source, ...targets],
+    [
+      ...say`${cast.the(source)} ${does} ${list(cast, whom)}!`,
+      ...dodgers.flatMap((id) => say` ${dodge(cast, id, source)}`),
+    ],
+  );
+}
+
 function blow(entry: LogEntry, cast: Cast): Part[] | null {
   const source = param(entry, 'source');
   const target = param(entry, 'target');
+  if (field(entry.result, 'dodged') === true)
+    return ifSeen(cast, [source, target], dodge(cast, target, source));
   const shield = param(entry, 'shield') === undefined ? '' : ' with a shield';
   const hits = field(entry.result, 'hit') === true;
   const does = hits ? verb(cast, source, 'hit', 'hits') : verb(cast, source, 'miss', 'misses');
   // "the goblin misses!": whom, when it isn't you, matters.
   const whom = !hits && cast.isYou(target) ? [] : say` ${cast.the(target)}`;
   return ifSeen(cast, [source, target], say`${cast.the(source)} ${does}${whom}${shield}!`);
+}
+
+function shotDoes(cast: Cast, source: unknown, hit: unknown): string {
+  return typeof hit === 'string'
+    ? verb(cast, source, 'hit', 'hits')
+    : verb(cast, source, 'miss', 'misses');
 }
 
 function shot(entry: LogEntry, cast: Cast): Part[] | null {
@@ -89,14 +137,11 @@ function shot(entry: LogEntry, cast: Cast): Part[] | null {
   const thrown = field(entry.result, 'thrown');
   const what = typeof thrown === 'string' ? `a ${thrown}` : 'something';
   const throws = verb(cast, source, 'throw', 'throws');
-  const does =
-    typeof hit === 'string'
-      ? verb(cast, source, 'hit', 'hits')
-      : verb(cast, source, 'miss', 'misses');
+  const dodged = field(entry.result, 'dodged') === true;
   return ifSeen(
     cast,
     [source, target],
-    say`${cast.the(source)} ${throws} ${what}${at} and ${does}!`,
+    say`${cast.the(source)} ${throws} ${what}${at} and ${shotDoes(cast, source, hit)}!${dodged ? say` ${dodge(cast, target, source)}` : []}`,
   );
 }
 
@@ -105,13 +150,13 @@ function damage(entry: LogEntry, cast: Cast): Part[] | null {
   const before = numberField(entry.result, 'hpBefore');
   const after = numberField(entry.result, 'hpAfter');
   if (before === undefined || after === undefined) return null;
-  const taken = figure(numberField(entry.result, 'taken') ?? before - after);
+  const absorbed = numberField(entry.result, 'absorbed') ?? 0;
+  const lost = (numberField(entry.result, 'taken') ?? before - after) - absorbed;
   const takes = verb(cast, target, 'take', 'takes');
-  return ifSeen(
-    cast,
-    [target],
-    say`${cast.the(target)} ${takes} ${taken} damage, ${figure(after)} hp left`,
-  );
+  const sentence = say`${cast.the(target)} ${takes} ${figure(lost)} damage, ${figure(after)} hp left`;
+  if (absorbed === 0) return ifSeen(cast, [target], sentence);
+  const shell = say`${whose(cast, target)} shell takes ${figure(absorbed)} damage`;
+  return ifSeen(cast, [target], lost > 0 ? say`${shell} and breaks; ${sentence}` : shell);
 }
 
 /** A sentence about one resource the effect's params name: "you" and its verb, or the others'. */
@@ -185,21 +230,28 @@ function gain(what: string, before: string, after: string): Tell {
     const id = param(entry, 'entity');
     const was = numberField(entry.result, before);
     const is = numberField(entry.result, after);
-    if (was === undefined || is === undefined) return null;
+    if (was === undefined || is === undefined || is === was) return null;
     const gains = verb(cast, id, 'gain', 'gains');
     const sentence = say`${cast.the(id)} ${gains} ${figure(is - was)} ${what}, now ${figure(is)}`;
     return ifSeen(cast, [id], sentence);
   };
 }
 
-/** "haste works on you for 40 s", or for so much more. */
+/** "haste works on you for 40 s", "regeneration (1) works on you until whole"; "again" with one of the kind before. */
 function affect(entry: LogEntry, cast: Cast): Part[] | null {
   const id = param(entry, 'entity');
-  const seconds = numberField(entry.loggedEffect?.params, 'seconds') ?? 0;
+  const effect = readEffect(field(entry.result, 'timedEffect'));
+  if (effect === null) return null;
+  const { name, level, until } = effect;
+  const seconds = (until ?? entry.time) - entry.time;
   const time = { shown: formatQuantity(seconds, 'time'), exact: exactQuantity(seconds, 'time') };
-  const more = field(entry.result, 'longer') === true ? ' more' : '';
-  const name = effectName(String(param(entry, 'name') ?? 'something'));
-  return ifSeen(cast, [id], say`${name} works on ${cast.the(id)} for ${[time]}${more}`);
+  const again = field(entry.result, 'again') === true ? ' again' : '';
+  const long = until === undefined ? ['until whole'] : say`for ${[time]}`;
+  return ifSeen(
+    cast,
+    [id],
+    say`${effectName(name, level)} works on ${cast.the(id)}${again} ${long}`,
+  );
 }
 
 function appear(entry: LogEntry, cast: Cast): Part[] | null {
@@ -225,6 +277,7 @@ function noise(entry: LogEntry, cast: Cast): Part[] | null {
 
 const EFFECTS: Readonly<Record<string, Tell>> = {
   'melee-attack': blow,
+  cleave,
   'line-attack': shot,
   damage,
   bleed,

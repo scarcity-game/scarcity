@@ -5,7 +5,6 @@ import com.pessimisticit.scarcity.world.gen.Chance;
 import com.pessimisticit.scarcity.world.gen.DrunkardsWalkGenerator;
 import com.pessimisticit.scarcity.world.gen.Generator;
 import com.pessimisticit.scarcity.world.gen.Layout;
-import com.pessimisticit.scarcity.world.gen.MaterialDraws;
 import com.pessimisticit.scarcity.world.gen.MazeGenerator;
 import com.pessimisticit.scarcity.world.gen.Outline;
 import com.pessimisticit.scarcity.world.gen.RoomsAndCorridors;
@@ -20,7 +19,6 @@ import com.pessimisticit.scarcity.world.model.Floor;
 import com.pessimisticit.scarcity.world.model.Material;
 import com.pessimisticit.scarcity.world.model.Materials;
 import com.pessimisticit.scarcity.world.model.Position;
-import com.pessimisticit.scarcity.world.model.Prototypes;
 import com.pessimisticit.scarcity.world.model.Stairs;
 import com.pessimisticit.scarcity.world.model.rules.SpawnTable;
 import java.util.Collections;
@@ -58,18 +56,18 @@ public final class Levels {
         }
     }
 
-    /**
-     * Rooms and corridors: the room sides are today's times the drawn {@code factor}, but never under
-     * {@link #ROOM_CELLS} cells across (a room a cell or two across cannot be made), the largest at least half as
-     * big again as the smallest.
-     */
     /** The generator for a drawn openness value, a level's shape and the least share of its box the outline covers. */
     @FunctionalInterface
     private interface GeneratorOf {
         Generator of(double openness, LevelShape shape, double share);
     }
 
-    private static RoomsAndCorridors rooms(double factor, LevelShape shape, double share) {
+    /**
+     * Rooms and corridors: the room sides are today's times the drawn {@code factor}, but never under
+     * {@link #ROOM_CELLS} cells across (a room a cell or two across cannot be made), the largest at least half as
+     * big again as the smallest.
+     */
+    private static RoomsAndCorridors rooms(double factor, LevelShape shape) {
         RoomsAndCorridors.Settings base = RoomsAndCorridors.Settings.DEFAULT;
         double min = Math.max(base.minSide() * factor, ROOM_CELLS * shape.cellSide());
         double max = Math.max(base.maxSide() * factor, 1.5 * min);
@@ -103,23 +101,23 @@ public final class Levels {
     private static final double ROOMY_SHARE = 0.06;
 
     private static final Openness ROOMS_OPENNESS = new Openness(LevelShape.ROOMS_MEAN, LevelShape.ROOMS_MIN,
-            LevelShape.ROOMS_MAX, Levels::rooms);
+            LevelShape.ROOMS_MAX, (factor, shape, _) -> rooms(factor, shape));
     private static final Openness CAVES_OPENNESS = new Openness(LevelShape.FILL_MEAN,
             LevelShape.FILL_MIN, LevelShape.FILL_MAX, Levels::caves);
     private static final Openness MAZE_OPENNESS = new Openness(LevelShape.LOOPS_MEAN,
-            LevelShape.LOOPS_MIN, LevelShape.LOOPS_MAX, Levels::maze);
+            LevelShape.LOOPS_MIN, LevelShape.LOOPS_MAX, (loops, _, _) -> maze(loops));
 
     private static final Openness WALK_OPENNESS = new Openness(LevelShape.WALK_MEAN,
-            LevelShape.WALK_MIN, LevelShape.WALK_MAX, Levels::walk);
+            LevelShape.WALK_MIN, LevelShape.WALK_MAX, (open, _, _) -> walk(open));
 
     /** A drunkard's walk (#423) that opens {@code open} of the area it could. */
-    private static DrunkardsWalkGenerator walk(double open, LevelShape shape, double share) {
+    private static DrunkardsWalkGenerator walk(double open) {
         DrunkardsWalkGenerator.Settings base = DrunkardsWalkGenerator.Settings.DEFAULT;
         return new DrunkardsWalkGenerator(new DrunkardsWalkGenerator.Settings(open, base.walkers(), base.straightness()));
     }
 
     /** A maze (#422) whose chambers the tree didn't join are joined with probability {@code loops}. */
-    private static MazeGenerator maze(double loops, LevelShape shape, double share) {
+    private static MazeGenerator maze(double loops) {
         return new MazeGenerator(new MazeGenerator.Settings(MazeGenerator.Settings.DEFAULT.chamber(), loops));
     }
 
@@ -235,7 +233,7 @@ public final class Levels {
 
     /**
      * The level at {@code depth}, every choice drawn from {@code rng}, none logged: the way it is
-     * made and its wall material ({@link MaterialDraws#wall}), its width and height, the species of its mobs
+     * made and its wall material ({@link Chance#wallMaterial}), its width and height, the species of its mobs
      * ({@link Population#draw}), its cell side for the biggest of them ({@link LevelShape}), its outline and openness, a
      * Voronoi level's relaxation rounds, then the layout, the stairs' masses, and each mob made and placed
      * ({@link Population#settle}), its floor, and last the finds that
@@ -252,7 +250,7 @@ public final class Levels {
     public static Level make(int depth, RandomGenerator rng, LevelShape.Ranges ranges, SpawnTable spawnTable) {
         Chance chance = new Chance(rng);
         Strategy way = WAYS.get(chance.categorical(STRATEGY_WEIGHTS));
-        Material material = MaterialDraws.wall(chance);
+        Material material = chance.wallMaterial();
         LevelShape.Box box = ranges.box(chance);
         Population population = Population.draw(spawnTable, depth, box, ranges, rng);
         double passerRadius = population.passerRadius(PASSER_RADIUS);
@@ -261,8 +259,8 @@ public final class Levels {
         Generator generator = way.openness().generator().of(way.openness().draw(chance), shape,
                 outline.leastShare());
         Tessellation tessellation = way.tessellation().of(chance);
-        Layout layout = WorldGen.make(new WorldGen.Frame(shape.width(), shape.height(), shape.cellSide(), outline),
-                passerRadius, tessellation, generator, rng);
+        Layout layout = new WorldGen(tessellation, generator)
+                .make(new WorldGen.Frame(shape.width(), shape.height(), shape.cellSide(), outline), passerRadius, rng);
         Entity up = varied(Stairs.up("stairs up").withPosition(layout.up()), rng);
         Entity down = varied(Stairs.down("stairs down").withPosition(layout.down()), rng);
         List<Inhabitant> mobs = population.settle(layout, PASSER_RADIUS, rng);
@@ -293,10 +291,5 @@ public final class Levels {
     /** A level's area at {@code depth}, at area time 0, with no one to act. */
     public static Area area(int depth) {
         return new Area("Level " + (depth + 1), 0.0, depth, null, List.of());
-    }
-
-    /** A mouse at {@code position}, as its prototype is. */
-    public static Entity mouse(Position position) {
-        return Prototypes.get("mouse").withPosition(position);
     }
 }

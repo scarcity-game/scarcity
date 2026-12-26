@@ -8,6 +8,7 @@ import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.Slot;
 import com.pessimisticit.scarcity.world.model.Soft;
+import com.pessimisticit.scarcity.world.model.Uses;
 import com.pessimisticit.scarcity.world.model.WeaponStats;
 import com.pessimisticit.scarcity.world.model.item.BodyArmour;
 import com.pessimisticit.scarcity.world.model.item.Equippable;
@@ -18,6 +19,8 @@ import com.pessimisticit.scarcity.world.model.rules.EffectContext;
 import com.pessimisticit.scarcity.world.model.rules.LogTag;
 import com.pessimisticit.scarcity.world.model.rules.MessageType;
 import com.pessimisticit.scarcity.world.model.rules.Noise;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * {@code melee-attack}: {@code source}'s blow at {@code target}: the source's {@link Accuracy} against the target's
@@ -35,8 +38,7 @@ import com.pessimisticit.scarcity.world.model.rules.Noise;
  * {@code dodging} multiplies evasion, a shield's evasion bonus grows with {@code shields}, and {@code armour} eases
  * encumbrance. Hit or miss, the blow discovers its weapon's skill for the source, and {@code dodging} for a target
  * with attributes, {@code armour} for one wearing body armour and {@code shields} for one holding a shield
- * ({@code discover-skill}, triggered before any damage). What works on either for a while ({@link Entity#changed})
- * changes accuracy, damage and evasion too.
+ * ({@code discover-skill}, triggered before any damage).
  */
 public final class MeleeAttack implements Effect<MeleeAttack.Params> {
 
@@ -114,13 +116,13 @@ public final class MeleeAttack implements Effect<MeleeAttack.Params> {
      * @param weapon the blow weapon's accuracy
      * @param dexterity {@code 1 + soft(dexterity, DEXTERITY_K)}; 1 for a source with no attributes
      * @param skill the {@link #skillFactor} of the source's level in the blow weapon's skill
-     * @param effects what timed effects on the source multiply it by; 1 with none
+     * @param effects what works on the source for a while multiplies it by ({@link Capacity#ACCURACY}); 1 with nothing
      */
     public record Accuracy(double weapon, double dexterity, double skill, double effects, double value) {
     }
 
     /**
-     * How hard the target is to hit: {@code size × dexterity × dodging × shield × mobility × effects ÷ encumbrance}.
+     * How hard the target is to hit: {@code size × dexterity × dodging × shield × mobility ÷ encumbrance}.
      *
      * @param size {@code (REFERENCE_RADIUS / radius)^SIZE_POWER}; 1 for a target with no radius
      * @param dexterity {@code 1 + soft(dexterity, DEXTERITY_K)}; 1 for a target with no attributes
@@ -131,26 +133,29 @@ public final class MeleeAttack implements Effect<MeleeAttack.Params> {
      *     main-hand weapon; 1 with nothing worn or no attributes
      * @param armour the {@link #skillFactor} of the target's {@code armour}, which divides the worn kilograms
      * @param mobility 1, or {@link #IMMOBILE} for a target with no {@code speed}
-     * @param effects what timed effects on the target multiply it by; 1 with none
      */
     public record Evasion(double size, double dexterity, double dodging, double shield, double encumbrance,
-            double armour, double mobility, double effects, double value) {
+            double armour, double mobility, double value) {
     }
 
     /**
-     * How hard a hit lands, before the draw: {@code weapon × attributes × skill × effects}.
+     * How hard a hit lands, before the draw: {@code weapon × attributes × skill}.
      *
      * @param weapon the blow weapon's damage
-     * @param attributes {@link #attributeFactor}: strength and dexterity, as the weapon splits them
+     * @param attributes {@link Handling#attributeFactor}: strength and dexterity, as the weapon splits them
      * @param skill the {@link #skillFactor} of the source's level in the blow weapon's skill
-     * @param effects what timed effects on the source multiply it by; 1 with none
-     * @param mean the mean of the damage draw, the product of the four
+     * @param mean the mean of the damage draw, the product of the three
      */
-    public record Force(double weapon, double attributes, double skill, double effects, double mean) {
+    public record Force(double weapon, double attributes, double skill, double mean) {
     }
 
-    /** The result of a blow: both sides of the odds, the force a hit would have, and whether it hit. */
-    public record Result(Accuracy accuracy, Evasion evasion, Force force, boolean hit) {
+    /**
+     * The result of a blow: both sides of the odds, the force a hit would have, and whether it hit.
+     *
+     * @param dodged true when it would have hit, and one of the target's dodges ({@link Uses.Use#DODGE}) made it miss;
+     *     absent otherwise
+     */
+    public record Result(Accuracy accuracy, Evasion evasion, Force force, boolean hit, Boolean dodged) {
     }
 
     /** A blow before its draws: both sides of the odds, the force of a hit, and what the target wears. */
@@ -158,11 +163,13 @@ public final class MeleeAttack implements Effect<MeleeAttack.Params> {
 
         /** The blow {@code source} would strike {@code target} with {@code weapon}. */
         static Blow of(AreaView areaView, String source, String target, WeaponStats weapon) {
-            Entity striker = areaView.peek(source);
-            Worn worn = MeleeAttack.worn(target, areaView);
-            return new Blow(MeleeAttack.accuracy(striker, weapon, areaView.time()),
-                    MeleeAttack.evasion(areaView.peek(target), worn, areaView.time()),
-                    MeleeAttack.force(striker, weapon, areaView.time()), worn);
+            double now = areaView.time();
+            Entity striker = areaView.peek(source).affected(now);
+            double skill = skillFactor(striker.skill(weapon.skill()));
+            Worn worn = Worn.of(target, areaView);
+            Handling handling = new Handling(striker.attributes(), weapon);
+            return new Blow(handling.accuracy(skill, striker.changed(Capacity.ACCURACY, 1.0, now)),
+                    worn.evasion(areaView.peek(target).affected(now)), handling.force(skill), worn);
         }
 
         /** The mean of the {@code hit} draw. */
@@ -173,15 +180,6 @@ public final class MeleeAttack implements Effect<MeleeAttack.Params> {
 
     /** The result when there was nothing to strike, or nobody to strike with. */
     public record Skipped(String skipped) {
-    }
-
-    /**
-     * How much {@code attributes} multiply a blow's or a throw's damage, and a throw's range:
-     * {@code 1 + soft(power, STRENGTH_K)}, {@code power} being strength and dexterity as {@code weapon} splits them
-     * ({@link WeaponStats#power}); 1 with no attributes.
-     */
-    public static double attributeFactor(Attributes attributes, WeaponStats weapon) {
-        return attributes == null ? 1.0 : 1 + Soft.of(weapon.power(attributes), STRENGTH_K);
     }
 
     /** How much {@code dexterity} multiplies accuracy and evasion: {@code 1 + soft(dexterity, DEXTERITY_K)}. */
@@ -229,71 +227,53 @@ public final class MeleeAttack implements Effect<MeleeAttack.Params> {
                 : Bash.blowOf(ctx.peekItem(params.shield()).mass());
         Attack.Outcome outcome = attack.run(params.source(), params.target(), weapon, ctx);
         Blow blow = outcome.blow();
-        ctx.result(new Result(blow.accuracy(), blow.evasion(), blow.force(), outcome.hit()));
+        ctx.result(new Result(blow.accuracy(), blow.evasion(), blow.force(), outcome.hit(), outcome.dodged()));
         ctx.trigger(noise.call(new Noise.Params(Noise.Kind.FIGHT, new Din(weapon.damageTypes()).of(outcome.hit()),
                 ctx.peek(params.source()).position(), null, params.source())));
-    }
-
-    /** How hard a hit with {@code weapon} by {@code striker} lands at {@code time}. */
-    static Force force(Entity striker, WeaponStats weapon, double time) {
-        double attributes = attributeFactor(striker.attributes(), weapon);
-        double skill = skillFactor(striker.skill(weapon.skill()));
-        double effects = striker.changed(Capacity.DAMAGE, 1.0, time);
-        return new Force(weapon.damage(), attributes, skill, effects, weapon.damage() * attributes * skill * effects);
-    }
-
-    /** How well a blow with {@code weapon} by {@code striker} is aimed at {@code time}. */
-    static Accuracy accuracy(Entity striker, WeaponStats weapon, double time) {
-        double dexterity = striker.attributes() == null ? 1.0 : dexterityFactor(striker.attributes().dexterity());
-        double skill = skillFactor(striker.skill(weapon.skill()));
-        double effects = striker.changed(Capacity.ACCURACY, 1.0, time);
-        return new Accuracy(weapon.accuracy(), dexterity, skill, effects, weapon.accuracy() * dexterity * skill * effects);
-    }
-
-    /** How hard {@code target}, wearing {@code worn}, is to hit at {@code time}. */
-    static Evasion evasion(Entity target, Worn worn, double time) {
-        Attributes attributes = target.attributes();
-        double size = target.radius() == null ? 1.0 : Math.pow(REFERENCE_RADIUS / target.radius(), SIZE_POWER);
-        double dexterity = attributes == null ? 1.0 : dexterityFactor(attributes.dexterity());
-        double dodging = skillFactor(target.skill(DODGING));
-        double shield = 1 + worn.shield() * skillFactor(target.skill(SHIELDS));
-        double armour = skillFactor(target.skill(ARMOUR));
-        double encumbrance = attributes == null ? 1.0
-                : 1 + Soft.of(worn.kilograms() / attributes.strength() / armour, ENCUMBRANCE_K);
-        double mobility = target.speed() == null ? IMMOBILE : 1.0;
-        double effects = target.changed(Capacity.EVASION, 1.0, time);
-        return new Evasion(size, dexterity, dodging, shield, encumbrance, armour, mobility, effects,
-                size * dexterity * dodging * shield * mobility * effects / encumbrance);
     }
 
     /**
      * What a holder has equipped that matters to evasion.
      *
-     * @param kilograms the mass of every item but its main-hand weapon
-     * @param shield the sum of the equipped items' {@link Equippable#evasion}; 0 with none
-     * @param bodyArmour whether {@link BodyArmour} is equipped
+     * @param items every equipped item but the main-hand weapon, in the order the holder holds them
+     * @param kilograms their mass
+     * @param shield the sum of their {@link Equippable#evasion}; 0 with none
+     * @param bodyArmour whether {@link BodyArmour} is among them
      */
-    record Worn(double kilograms, double shield, boolean bodyArmour) {
-    }
+    record Worn(List<Equippable> items, double kilograms, double shield, boolean bodyArmour) {
 
-    /** Whether {@code equippable} weighs on its holder's evasion: equipped, and not its main-hand weapon. */
-    static boolean burdens(Equippable equippable) {
-        return equippable.equipped() && !equippable.slots().contains(Slot.HAND_MAIN);
-    }
-
-    /** What {@code holder} has equipped that matters to evasion. */
-    static Worn worn(String holder, AreaView areaView) {
-        double grams = 0;
-        double shield = 0;
-        boolean bodyArmour = false;
-        for (String itemId : areaView.itemsIn(holder)) {
-            Item item = areaView.peekItem(itemId);
-            if (item instanceof Equippable equippable && burdens(equippable)) {
-                grams += equippable.mass();
-                shield += equippable.evasion();
-                bodyArmour |= equippable instanceof BodyArmour;
+        /** What {@code holder} has equipped that matters to evasion. */
+        static Worn of(String holder, AreaView areaView) {
+            List<Equippable> items = new ArrayList<>();
+            double grams = 0;
+            double shield = 0;
+            boolean bodyArmour = false;
+            for (String itemId : areaView.itemsIn(holder)) {
+                Item item = areaView.peekItem(itemId);
+                if (item instanceof Equippable equippable && equippable.equipped()
+                        && !equippable.slots().contains(Slot.HAND_MAIN)) {
+                    items.add(equippable);
+                    grams += equippable.mass();
+                    shield += equippable.evasion();
+                    bodyArmour |= equippable instanceof BodyArmour;
+                }
             }
+            return new Worn(items, grams / GRAMS_PER_KILOGRAM, shield, bodyArmour);
         }
-        return new Worn(grams / GRAMS_PER_KILOGRAM, shield, bodyArmour);
+
+        /** How hard {@code target}, wearing this, is to hit. */
+        Evasion evasion(Entity target) {
+            Attributes attributes = target.attributes();
+            double size = target.radius() == null ? 1.0 : Math.pow(REFERENCE_RADIUS / target.radius(), SIZE_POWER);
+            double dexterity = attributes == null ? 1.0 : dexterityFactor(attributes.dexterity());
+            double dodging = skillFactor(target.skill(DODGING));
+            double shielding = 1 + shield * skillFactor(target.skill(SHIELDS));
+            double armour = skillFactor(target.skill(ARMOUR));
+            double encumbrance = attributes == null ? 1.0
+                    : 1 + Soft.of(kilograms / attributes.strength() / armour, ENCUMBRANCE_K);
+            double mobility = target.speed() == null ? IMMOBILE : 1.0;
+            return new Evasion(size, dexterity, dodging, shielding, encumbrance, armour, mobility,
+                    size * dexterity * dodging * shielding * mobility / encumbrance);
+        }
     }
 }

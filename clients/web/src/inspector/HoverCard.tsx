@@ -20,15 +20,17 @@ const GAP = 8; // px between the mark and the card
  * the map: right of a mark in the left half, left of one in the right half, and
  * likewise below or above.
  */
-export function cardPosition(a: Anchor): CSSProperties {
-  const centreX = a.left + a.width / 2;
-  const centreY = a.top + a.height / 2;
+export function cardPosition(anchor: Anchor): CSSProperties {
+  const centreX = anchor.left + anchor.width / 2;
+  const centreY = anchor.top + anchor.height / 2;
   const horizontal =
-    centreX <= a.mapWidth / 2
-      ? { left: a.left + a.width + GAP }
-      : { right: a.mapWidth - a.left + GAP };
+    centreX <= anchor.mapWidth / 2
+      ? { left: anchor.left + anchor.width + GAP }
+      : { right: anchor.mapWidth - anchor.left + GAP };
   const vertical =
-    centreY <= a.mapHeight / 2 ? { top: a.top } : { bottom: a.mapHeight - a.top - a.height };
+    centreY <= anchor.mapHeight / 2
+      ? { top: anchor.top }
+      : { bottom: anchor.mapHeight - anchor.top - anchor.height };
   return { ...horizontal, ...vertical };
 }
 

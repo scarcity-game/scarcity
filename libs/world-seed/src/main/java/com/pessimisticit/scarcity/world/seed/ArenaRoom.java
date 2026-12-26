@@ -32,9 +32,8 @@ record ArenaRoom(List<Entity> walls, List<Cell> cells) {
 
     /** The room for {@code creatures}, its choices drawn from {@code rng}. */
     static ArenaRoom make(CreatureSet creatures, RandomGenerator rng) {
-        Layout layout = WorldGen.make(new WorldGen.Frame(ArenaGame.BOX, ArenaGame.BOX, creatures.cellSide(),
-                new Outline.Polygon(ArenaGame.SIDES, ArenaGame.SIDES)), creatures.radius(), TESSELLATION,
-                GENERATOR, rng);
+        Layout layout = new WorldGen(TESSELLATION, GENERATOR).make(new WorldGen.Frame(ArenaGame.BOX, ArenaGame.BOX,
+                creatures.cellSide(), new Outline.Polygon(ArenaGame.SIDES, ArenaGame.SIDES)), creatures.radius(), rng);
         // Every wall is on the edge, so bedrock: the granite is for any that were not.
         List<Entity> walls = layout.walls(Materials.get(Rooms.MATERIAL), Materials.get(Materials.BEDROCK));
         return new ArenaRoom(walls, layout.cells());

@@ -60,13 +60,14 @@ function after(...entries: LogEntry[]): string[] {
 describe('drinking', () => {
   it('is told with what the potion does', () => {
     const entity = { entity: ME };
-    const haste = { ...entity, name: 'haste', seconds: 40 };
+    const haste = { name: 'haste', changes: { speed: 2.5 }, span: { until: 44 } };
+    const regeneration = { name: 'regeneration', level: 1, changes: {}, span: { least: 34 } };
     expect(
       after(
         effect(2, 'drink', { item: 'item:p' }, { by: ME, drunk: 'potion of healing' }),
-        effect(3, 'heal', { ...entity, share: 0.75 }, { hpBefore: 1, hpAfter: 8.5, maxHp: 10 }),
-        effect(4, 'affect', haste, { until: 44, longer: false }),
-        effect(5, 'affect', haste, { until: 84, longer: true }),
+        effect(3, 'heal', entity, { hpBefore: 1, hpAfter: 8.5, maxHp: 10 }),
+        effect(4, 'affect', entity, { timedEffect: haste, again: false }),
+        effect(5, 'affect', entity, { timedEffect: regeneration, again: true }),
         effect(6, 'gain-strength', entity, { strengthBefore: 3, strengthAfter: 3.5 }),
         effect(7, 'gain-max-hp', entity, { maxHpBefore: 10, maxHpAfter: 11.5, hp: 5 }),
         effect(8, 'gain-experience', entity, { share: 5, levelBefore: 1, levelAfter: 1.5 }),
@@ -75,7 +76,7 @@ describe('drinking', () => {
       'you drink a potion of healing',
       'you gain 7.5 hp, now 8.5',
       'haste works on you for 40 s',
-      'haste works on you for 40 s more',
+      'regeneration (1) works on you again until whole',
       'you gain 0.5 strength, now 3.5',
       'you gain 1.5 max hp, now 11.5',
       'you gain experience',
@@ -106,6 +107,20 @@ describe('a fight', () => {
     ],
     [effect(2, 'damage', { target: ME }, wound), 'you take 3.2 damage, 2.8 hp left'],
     [effect(2, 'damage', { target: GOBLIN }, wound), 'the goblin takes 3.2 damage, 2.8 hp left'],
+    [effect(2, 'melee-attack', its, { hit: false, dodged: true }), "you dodge the goblin's blow!"],
+    [effect(2, 'melee-attack', mine, { hit: false, dodged: true }), 'the goblin dodges your blow!'],
+    [
+      effect(2, 'damage', { target: ME }, { ...wound, taken: 3.2, absorbed: 3.2 }),
+      'your shell takes 3.2 damage',
+    ],
+    [
+      effect(2, 'damage', { target: ME }, { hpBefore: 6, hpAfter: 5, taken: 3.2, absorbed: 2.2 }),
+      'your shell takes 2.2 damage and breaks; you take 1 damage, 5 hp left',
+    ],
+    [
+      effect(2, 'cleave', mine, { hit: true, struck: [{ target: GOBLIN, onTarget: true }] }),
+      'you hit the goblin!',
+    ],
     [effect(2, 'bleed', { target: ME }, { blood: 'entity:b' }), 'you bleed'],
   ])('is told in the second person: %#', (logged, line) => expect(after(logged)).toEqual([line]));
 

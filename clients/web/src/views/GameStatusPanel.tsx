@@ -21,7 +21,7 @@ function useAbandon(gameId: string, onAbandoned: (game: Resource) => void): Aban
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const confirm = () => {
+  function confirm() {
     setBusy(true);
     setError(null);
     abandonGame(authRequest, gameId).then(
@@ -35,7 +35,7 @@ function useAbandon(gameId: string, onAbandoned: (game: Resource) => void): Aban
         setError(worldErrorMessage(err));
       },
     );
-  };
+  }
   return {
     confirming,
     busy,

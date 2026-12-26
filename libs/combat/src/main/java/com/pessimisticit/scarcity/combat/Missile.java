@@ -6,7 +6,10 @@ import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.WeaponStats;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
 
-/** A throwable {@code item} in the hands of {@code thrower}: how far it goes and what it strikes with. */
+/**
+ * A throwable {@code item} in the hands of {@code thrower}, as strong as it is now ({@link Entity#affected}): how far it goes
+ * and what it strikes with.
+ */
 record Missile(Entity thrower, Item item) {
 
     static final double GRAMS_PER_KILOGRAM = 1000.0;
@@ -24,15 +27,15 @@ record Missile(Entity thrower, Item item) {
         if (!found.throwable()) {
             throw new InvalidAction("item: a " + found.name() + " isn't made to be thrown");
         }
-        return new Missile(areaView.peek(thrower), found.single());
+        return new Missile(areaView.peek(thrower).affected(areaView.time()), found.single());
     }
 
     /**
      * How far it is thrown, edge to edge: {@link Throw#RANGE} times the thrower's attributes' factor, as the item's
-     * weapon splits strength and dexterity ({@link MeleeAttack#attributeFactor}).
+     * weapon splits strength and dexterity ({@link Handling#attributeFactor}).
      */
     double range() {
-        return Throw.RANGE * MeleeAttack.attributeFactor(thrower.attributes(), item.thrown());
+        return Throw.RANGE * new Handling(thrower.attributes(), item.thrown()).attributeFactor();
     }
 
     /**

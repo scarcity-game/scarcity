@@ -7,7 +7,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.function.Predicate;
 import java.util.random.RandomGenerator;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -20,6 +19,13 @@ import org.springframework.stereotype.Service;
  */
 @Service
 public class Chooser {
+
+    /** Which of the eligible choices may be drawn now. */
+    @FunctionalInterface
+    public interface Feasibility {
+
+        boolean allows(Choice choice);
+    }
 
     private final List<Choice> choices;
     private final Map<Choice, Double> weights;
@@ -68,14 +74,14 @@ public class Chooser {
     }
 
     /**
-     * The next pick among the {@link #eligible} choices for {@code actions} that {@code feasible}
-     * accepts, or empty if none is.
+     * The next pick among the {@link #eligible} choices for {@code actions} that {@code feasibility}
+     * allows, or empty if none is.
      */
-    public synchronized Optional<Pick> pick(Collection<String> actions, Predicate<Choice> feasible) {
+    public synchronized Optional<Pick> pick(Collection<String> actions, Feasibility feasibility) {
         List<Choice> open = new ArrayList<>();
         List<Double> openWeights = new ArrayList<>();
         for (Choice choice : eligible(actions)) {
-            if (feasible.test(choice)) {
+            if (feasibility.allows(choice)) {
                 open.add(choice);
                 openWeights.add(weights.get(choice));
             }

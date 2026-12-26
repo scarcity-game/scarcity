@@ -5,8 +5,10 @@ Contracts: `docs/resources.md` ("Change notifications over Postgres
 `LISTEN/NOTIFY`") and `docs/websocket.md` at the repo root.
 
 ## Sync
+
 The socket carries deltas, never a whole resource. `AreaSync` keeps the store in
 step with the server:
+
 - **Deltas:** an update applies only to the cached `version - 1`. Holding less,
   or nothing, GETs the resource; holding as much or more ignores it. A stub and an unknown
   `created` are fetched. `deleted` removes the resource and what is cached under it.
@@ -31,6 +33,7 @@ step with the server:
 The checksum's test reads the server's vectors in `libs/resource-model`.
 
 ## Socket
+
 - One socket per area, at `areaSocketUrl(areaId)`. The area id is the router's
   hash key and is sent unencoded, so every client sends it alike.
 - Auth first, subscribe after `ready`. Close 4401 ends the session; any other
@@ -41,12 +44,14 @@ The checksum's test reads the server's vectors in `libs/resource-model`.
   retried forever.
 
 ## A stuck turn
+
 While the user waits for others' turns and nothing has changed for 3 s, the client asks
 `world` whether a bug holds the turn up (`docs/actions.md`, "A stuck turn"), and again every
 5 s. Only that answer shows "You found a bug", never the time that has passed: a slow or
 down service looks the same from here. A creature that isn't in sight isn't named.
 
 ## Landing and following
+
 - `GameView` goes to the area of the game's player, else its npc, when the game has
   several areas. With one area it shows the list, not a redirect, so "Back to
   game" doesn't bounce.
@@ -61,6 +66,7 @@ down service looks the same from here. A creature that isn't in sight isn't name
   the followed entity doesn't navigate back.
 
 ## Game time readout and animation
+
 - The readout shows `area.time` and jumps with each update. No clock, no timer.
 - **An advance** (the entries sharing an `advance`) plays for a fixed wall time,
   the viewer's preference, however much game time it spans. An entry at game time
@@ -68,7 +74,7 @@ down service looks the same from here. A creature that isn't in sight isn't name
   picture is exactly the state after the advance.
 - A step cut short ends where the server stopped it, never at its target.
 - **Hold:** a `changes` frame with a `logSeq` keeps the old state on screen
-  *before* the batch is applied, until the advance's log entries arrive, then
+  _before_ the batch is applied, until the advance's log entries arrive, then
   plays them on it. If they don't come in time, the room shows the truth.
 - Fog of war leaves gaps in the log. A page that isn't full means the rest up to
   `last` is hidden: count it as read, and end the hold if it left nothing to play.
@@ -79,6 +85,7 @@ down service looks the same from here. A creature that isn't in sight isn't name
   first such frame.
 
 ## Area screen
+
 The screen fills the window and never scrolls as a page; each region scrolls
 inside itself. The two splitters are our own. Moving, tabbing or collapsing
 panels would need a docking library.
