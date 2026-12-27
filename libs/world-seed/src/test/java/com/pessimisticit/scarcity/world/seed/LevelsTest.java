@@ -160,6 +160,18 @@ class LevelsTest {
     }
 
     @Test
+    void aMainDungeonLevelHasAtLeastItsBranchsFloorAndATooSmallRangeStillMakesOne() {
+        double least = SpawnTable.of(SpawnTable.DUNGEON).dungeonBranch().minFloorArea();
+        for (int seed = 0; seed < 60; seed++) {
+            Levels.Level level = Levels.mainDungeon().make(seed % 5, new SplittableRandom(seed));
+            assertThat(Levels.floorArea(level.cells())).as("floor, seed " + seed).isGreaterThanOrEqualTo(least);
+        }
+        LevelShape.Ranges tiny = new LevelShape.Ranges(10.0, 11.0, 10.0, 11.0, 1.0, 1.1);
+        Levels.Level level = new Levels(tiny, SpawnTable.of(SpawnTable.DUNGEON)).make(0, new SplittableRandom(1));
+        assertThat(Levels.floorArea(level.cells())).isPositive().isLessThan(least);
+    }
+
+    @Test
     void aLevelIsAFunctionOfItsDraws() {
         Levels.Level first = Levels.mainDungeon().make(3, new SplittableRandom(7));
         Levels.Level second = Levels.mainDungeon().make(3, new SplittableRandom(7));

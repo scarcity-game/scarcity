@@ -254,16 +254,61 @@ public final class Levels {
 
     /**
      * The level at {@code depth}, every choice drawn from {@code rng}, none logged: the way it is
-     * made and its wall material ({@link Chance#wallMaterial}), its width and height, the species of its mobs
-     * ({@link Population#draw}), its cell side for the biggest of them ({@link LevelShape}), its outline and
-     * openness, a Voronoi level's relaxation rounds, then the layout, the stairs' masses, and each mob made and placed
-     * ({@link Population#settle}), its floor, and last the finds that
+     * made and its wall material ({@link Chance#wallMaterial}), its {@link Ground}, the stairs' masses, and each mob
+     * made and placed ({@link Population#settle}), its floor, and last the finds that
      * lie on it ({@link Finds#scatter}).
      */
     public Level make(int depth, RandomGenerator rng) {
         Chance chance = new Chance(rng);
         Strategy way = WAYS.get(chance.categorical(STRATEGY_WEIGHTS));
         Material material = chance.wallMaterial();
+        Ground ground = roomyGround(way, depth, rng);
+        LevelShape shape = ground.shape();
+        Layout layout = ground.layout();
+        Entity up = varied(Stairs.up("stairs up").withPosition(layout.up()), rng);
+        Entity down = varied(Stairs.down("stairs down").withPosition(layout.down()), rng);
+        List<Inhabitant> mobs = ground.population().settle(layout, PASSER_RADIUS, rng);
+        Floor floor = Floor.values()[chance.index(Floor.values().length)];
+        List<FilledStash> finds = new Finds(spawnTable, depth).scatter(ground.box(), layout, rng);
+        return new Level(depth, shape.width(), shape.height(), shape.cellSide(), ground.passerRadius(), material,
+                layout.walls(material, Materials.standard().get(Materials.BEDROCK)),
+                layout.cells(), layout.up(), up, down, mobs, finds,
+                typed(ground.tessellation().type(),
+                        ground.tessellation().params(shape.width(), shape.height(), shape.cellSide())),
+                typed(ground.generator().type(), ground.generator().params(ground.passerRadius() + WorldGen.MARGIN)),
+                typed(ground.outline().type(), ground.outline().params()),
+                floor);
+    }
+
+    /**
+     * How many grounds are drawn for a level before the roomiest of them is taken, short of the branch's least floor
+     * or not: so small {@link LevelShape.Ranges}, which may hardly ever reach it, still make a level.
+     */
+    private static final int GROUND_ATTEMPTS = 10;
+
+    /**
+     * A ground of {@code way} with at least the branch's {@code minFloorArea} of floor. One with less is drawn again
+     * whole, its size and openness too, since either may be why it is small.
+     */
+    private Ground roomyGround(Strategy way, int depth, RandomGenerator rng) {
+        double least = spawnTable.dungeonBranch().minFloorArea();
+        Ground roomiest = ground(way, depth, rng);
+        for (int attempt = 1; attempt < GROUND_ATTEMPTS && roomiest.floorArea() < least; attempt++) {
+            Ground next = ground(way, depth, rng);
+            if (next.floorArea() > roomiest.floorArea()) {
+                roomiest = next;
+            }
+        }
+        return roomiest;
+    }
+
+    /**
+     * A ground of {@code way}, drawn in this order: its width and height, the species of its mobs
+     * ({@link Population#draw}), its cell side for the biggest of them ({@link LevelShape}), its outline and
+     * openness, a Voronoi level's relaxation rounds, then the layout.
+     */
+    private Ground ground(Strategy way, int depth, RandomGenerator rng) {
+        Chance chance = new Chance(rng);
         LevelShape.Box box = ranges.box(chance);
         Population population = Population.draw(spawnTable, depth, box, ranges, rng);
         double passerRadius = population.passerRadius(PASSER_RADIUS);
@@ -274,18 +319,22 @@ public final class Levels {
         Tessellation tessellation = way.tessellation().of(chance);
         Layout layout = new WorldGen(tessellation, generator)
                 .make(new WorldGen.Frame(shape.width(), shape.height(), shape.cellSide(), outline), passerRadius, rng);
-        Entity up = varied(Stairs.up("stairs up").withPosition(layout.up()), rng);
-        Entity down = varied(Stairs.down("stairs down").withPosition(layout.down()), rng);
-        List<Inhabitant> mobs = population.settle(layout, PASSER_RADIUS, rng);
-        Floor floor = Floor.values()[chance.index(Floor.values().length)];
-        List<FilledStash> finds = new Finds(spawnTable, depth).scatter(box, layout, rng);
-        return new Level(depth, shape.width(), shape.height(), shape.cellSide(), passerRadius, material,
-                layout.walls(material, Materials.standard().get(Materials.BEDROCK)),
-                layout.cells(), layout.up(), up, down, mobs, finds,
-                typed(tessellation.type(), tessellation.params(shape.width(), shape.height(), shape.cellSide())),
-                typed(generator.type(), generator.params(passerRadius + WorldGen.MARGIN)),
-                typed(outline.type(), outline.params()),
-                floor);
+        return new Ground(box, population, passerRadius, shape, outline, generator, tessellation, layout);
+    }
+
+    /** A level laid out, with nothing on it yet: its {@code layout}, what made it, and who will live there. */
+    private record Ground(LevelShape.Box box, Population population, double passerRadius, LevelShape shape,
+            Outline outline, Generator generator, Tessellation tessellation, Layout layout) {
+
+        /** Its open floor, in square metres. */
+        double floorArea() {
+            return Levels.floorArea(layout.cells());
+        }
+    }
+
+    /** The area of the floor among {@code cells}, in square metres. */
+    static double floorArea(List<Cell> cells) {
+        return cells.stream().filter(cell -> cell.kind() == Cell.Kind.FLOOR).mapToDouble(Cell::area).sum();
     }
 
     /** {@code entity} with its mass varied around its prototype's. */

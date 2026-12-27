@@ -156,6 +156,9 @@ its own mobs and rarities. A species' chance is its weight over the sum of all:
   they live. It never reaches 0: there is no cutoff.
 - The species are drawn **before** the layout, because the cells are sized for
   the biggest of them. A species too big for the area's box is left out.
+- A branch has a **least floor area** (`minFloorArea`). An area with less open
+  floor is redrawn, its size and species too. Mobs are counted by the box, so
+  without it a cave that mostly closed up holds a full level's mobs in one room.
 - Each mob is made as a den makes one (`action-types.md`, `spawn-make`), away
   from the stairs up where there is room. A piece of its kit that names no
   quality may get one, better ones likelier deeper.

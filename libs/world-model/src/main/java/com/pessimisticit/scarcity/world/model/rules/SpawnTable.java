@@ -33,6 +33,7 @@ public record SpawnTable(DungeonBranch dungeonBranch) {
     /** @throws IllegalArgumentException if the branch names no species, or a species or an item there isn't or twice */
     public SpawnTable {
         Check.of("squareMetresPerMob").positive(dungeonBranch.squareMetresPerMob());
+        Check.of("minFloorArea").nonNegative(dungeonBranch.minFloorArea());
         Set<String> names = new HashSet<>();
         for (List<String> mobs : dungeonBranch.mobs().values()) {
             for (String name : mobs) {

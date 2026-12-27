@@ -48,6 +48,11 @@ public final class MainDungeon implements DungeonBranch {
     }
 
     @Override
+    public double minFloorArea() {
+        return 150.0;
+    }
+
+    @Override
     public Map<Rarity, List<String>> mobs() {
         return MOBS;
     }
