@@ -23,6 +23,14 @@ public interface DungeonBranch {
     /** The floor space per mob, on average. */
     double squareMetresPerMob();
 
+    /**
+     * The least open floor a generated area of it has, in square metres; 0 for no least. The generator redraws an
+     * area with less.
+     */
+    default double minFloorArea() {
+        return 0.0;
+    }
+
     /** The mobs that live in it, by prototype name, each under one rarity. */
     Map<Rarity, List<String>> mobs();
 
