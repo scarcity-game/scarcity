@@ -10,6 +10,9 @@
     "rubble": {"category":"rubble","colours":{"body":"#7a7268","accent":"#968c7e","detail":"#55504a","outline":"#231d17"},"overlays":[]},
     "stairs-down": {"category":"stairs","colours":{"body":"#6d665b","accent":"#15120f","detail":"#5a5348","outline":"#0e0c0a"},"overlays":["chevron-down"]},
     "stairs-up": {"category":"stairs","colours":{"body":"#8a7f6c","accent":"#e9b95b","detail":"#f6dc9c","outline":"#2a2218"},"overlays":["chevron-up"]},
+    "wall-lamp": {"category":"lamp","colours":{"body":"#6a655c","accent":"#ffce6a","detail":"#8a6a34","outline":"#231d17"},"overlays":[]},
+    "lichen": {"category":"lichen","colours":{"body":"#7f9a5a","accent":"#b4c47a","detail":"#5f7a48","outline":"#3e5230"},"overlays":[]},
+    "statue": {"category":"statue","colours":{"body":"#9a958c","accent":"#c8c4ba","detail":"#6e6a62","outline":"#231d17"},"overlays":[]},
     "stash": {"category":"stash","colours":{"accent":"#c8963e","body":"#8a7d68","detail":"#5b5349","outline":"#231d17"},"overlays":[]}
   },
   "equipment": {

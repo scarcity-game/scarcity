@@ -116,7 +116,7 @@ final class TrueArea {
     }
 
     private static boolean opaque(Entity entity) {
-        return entity != null && !entity.overlap() && (entity.cell() != null || entity.polygon() != null);
+        return entity != null && (entity.cell() != null && !entity.overlap() || entity.hides() != null);
     }
 
     private void applyItem(LogChange change) {

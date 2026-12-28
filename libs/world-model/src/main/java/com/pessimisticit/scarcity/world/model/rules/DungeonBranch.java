@@ -77,6 +77,19 @@ public interface DungeonBranch {
     /** The items that lie in it, each under one rarity; none, and its floors are bare. */
     Map<Rarity, List<Find>> finds();
 
+    /** The floor space per piece of scenery, on average. */
+    default double squareMetresPerScenery() {
+        return 60.0;
+    }
+
+    /**
+     * What it is furnished with, by prototype name ({@code Scenery}), each under one rarity, alike on every floor: this
+     * is what gives a branch its look. None, and its floors are bare.
+     */
+    default Map<Rarity, List<String>> scenery() {
+        return Map.of();
+    }
+
     /** How rarely an item strays above its home floor: the curve's sd there, in the logarithm of floor over home. */
     default double findSpreadAboveHome() {
         return 0.6;

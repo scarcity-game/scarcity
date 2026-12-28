@@ -69,6 +69,7 @@ class GameStore {
             children.addAll(dungeonStart.walls());
             children.addAll(dungeonStart.level().cells());
             dungeonStart.finds().forEach(find -> children.add(find.stash()));
+            children.addAll(dungeonStart.scenery());
             resourceStore.applyChildren(areaId, children, List.of(), null);
             traveller.storeItems(resourceStore);
             dungeonStart.mobs().forEach(mob -> mob.storeItems(resourceStore));

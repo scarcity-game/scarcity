@@ -13,6 +13,7 @@ import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.MaterialPatterns;
 import com.pessimisticit.scarcity.world.model.Materials;
 import com.pessimisticit.scarcity.world.model.Prototypes;
+import com.pessimisticit.scarcity.world.model.Scenery;
 import com.pessimisticit.scarcity.world.model.Stairs;
 import com.pessimisticit.scarcity.world.model.Stash;
 import java.util.List;
@@ -45,7 +46,8 @@ class DiveGameTest extends DbTest {
                 .isEqualTo(IntStream.range(0, mobs.size()).mapToObj(WorldIds.DIVE_MOBS::id).toList());
         List<String> walls = children.subList(3 + mobs.size(), children.size()).stream()
                 .filter(id -> id.startsWith("entity:"))
-                .filter(id -> !(get(id) instanceof Stash) && !(get(id) instanceof Stairs))
+                .filter(id -> !(get(id) instanceof Stash) && !(get(id) instanceof Stairs)
+                        && !(get(id) instanceof Scenery))
                 .toList();
         assertThat(walls).as("generated walls, a few dozen").hasSizeGreaterThan(4)
                 .isEqualTo(IntStream.range(0, walls.size()).mapToObj(WorldIds.DIVE_WALLS::id).toList());
@@ -61,8 +63,11 @@ class DiveGameTest extends DbTest {
         List<String> moreStairs = children.stream().skip(3).filter(id -> get(id) instanceof Stairs).toList();
         assertThat(moreStairs).as("two to five down").hasSizeBetween(1, 4)
                 .allSatisfy(id -> assertThat(((Stairs) get(id)).unmade()).isTrue());
+        long scenery = children.stream().filter(id -> get(id) instanceof Scenery).count();
+        assertThat(scenery).isPositive();
         assertThat(children).as("entities and cells, nothing else")
-                .hasSize(3 + moreStairs.size() + mobs.size() + walls.size() + cells.size() + finds.size());
+                .hasSize(3 + moreStairs.size() + mobs.size() + walls.size() + cells.size() + finds.size()
+                        + (int) scenery);
         assertThat(generated).as("its log begins with how it was made").containsExactly(WorldIds.DIVE_AREA);
         assertThat(((Entity) get(WorldIds.DIVER)).position()).as("on the stairs up")
                 .isEqualTo(((Entity) get(WorldIds.DIVE_STAIRS_UP)).position());

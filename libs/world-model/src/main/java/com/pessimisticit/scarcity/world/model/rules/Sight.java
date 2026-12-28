@@ -17,8 +17,8 @@ import java.util.stream.Stream;
 
 /**
  * What {@code viewer} perceives (docs/actions.md, "Line of sight"): what it sees within {@code distance} metres past
- * the {@code walls}, and what it feels, close enough to touch. Only walls hide things: creatures and other obstacles
- * don't. Pure, no draws.
+ * the {@code walls}, and what it feels, close enough to touch. Only walls and what else hides things
+ * ({@link Entity#hides}) do: creatures and other obstacles don't. Pure, no draws.
  */
 public final class Sight {
 
@@ -165,14 +165,16 @@ public final class Sight {
         if (away > distance) {
             return false;
         }
-        if (sees(centre)) {
+        Shape.Polygon outline = entity.cell() == null ? entity.hides() : null;
+        List<Position> own = outline == null ? List.of() : outline.vertices();
+        if (clear(centre, own)) {
             return true;
         }
         double side = SIDE * radius(entity) / away;
         double acrossX = -(centre.y() - from.y()) * side;
         double acrossY = (centre.x() - from.x()) * side;
-        return side > 0.0 && (clear(new Position(centre.x() + acrossX, centre.y() + acrossY))
-                || clear(new Position(centre.x() - acrossX, centre.y() - acrossY)));
+        return side > 0.0 && (clear(new Position(centre.x() + acrossX, centre.y() + acrossY), own)
+                || clear(new Position(centre.x() - acrossX, centre.y() - acrossY), own));
     }
 
     private boolean clear(Position to) {

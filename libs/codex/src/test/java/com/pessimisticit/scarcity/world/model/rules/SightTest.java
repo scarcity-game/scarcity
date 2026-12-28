@@ -6,6 +6,7 @@ import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Prototypes;
+import com.pessimisticit.scarcity.world.model.Scenery;
 import com.pessimisticit.scarcity.world.model.Shape;
 import java.util.Collections;
 import java.util.List;
@@ -44,6 +45,22 @@ class SightTest {
         Entity viewer = goblin(0.0, 0.05);
         assertThat(perceives(viewer, goblin(5.0, 0.05), WALL)).as("its lower side shows").isTrue();
         assertThat(perceives(viewer, goblin(5.0, 1.0), WALL)).as("all of it is behind").isFalse();
+    }
+
+    @Test
+    void aStatueIsSeenAndHidesWhatIsBehindIt() {
+        Entity statue = Scenery.of(Scenery.STATUE).withPosition(new Position(3.0, 0.0));
+        Entity lamp = Scenery.of(Scenery.WALL_LAMP).withPosition(new Position(3.0, 0.0));
+        Entity behind = goblin(5.0, 0.0);
+        assertThat(sees(statue, statue)).isTrue();
+        assertThat(sees(behind, statue)).isFalse();
+        assertThat(sees(goblin(5.0, 2.0), statue)).as("beside it").isTrue();
+        assertThat(sees(behind, lamp)).isTrue();
+        assertThat(sees(statue, statue, goblin(1.5, 0.0))).as("a creature hides nothing").isTrue();
+    }
+
+    private static boolean sees(Entity other, Entity... there) {
+        return new LookRound(goblin(0.0, 0.0), 8.0, 0.0, List.of(there), List.of()).perceives(other);
     }
 
     @Test

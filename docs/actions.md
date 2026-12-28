@@ -313,7 +313,8 @@ the context it needs, and the response carries the chosen action.
 `self` perceives an entity it sees or feels (`Sight`, `libs/world-model`):
 - It **sees** one whose position is within the service's `range` and its own
   `vision`, when a straight line from its centre reaches the entity's centre or
-  either side of it without meeting a wall. Only walls hide things.
+  either side of it without meeting a wall. Only walls hide things, and opaque
+  scenery ([`areas.md`](areas.md), "Scenery").
 - It **feels** one within 0.1 m of it, edge to edge, whatever is between. A
   step into what touches it is refused, so its service has to know.
 

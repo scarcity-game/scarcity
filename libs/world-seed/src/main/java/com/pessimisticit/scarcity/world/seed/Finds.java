@@ -7,13 +7,8 @@ import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.ResourceKind;
 import com.pessimisticit.scarcity.world.model.rules.SpawnTable;
-import java.util.ArrayDeque;
 import java.util.ArrayList;
-import java.util.Deque;
-import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.random.RandomGenerator;
 
@@ -29,9 +24,6 @@ record Finds(SpawnTable spawnTable, int depth) {
 
     /** The least distance between a find and any stairs, or another find, in metres. */
     static final double APART = 1.0;
-
-    /** How far apart, in metres, the two ways of computing one cell's centroid may put it. */
-    private static final double SAME = 1e-6;
 
     /**
      * The finds of the level laid out as {@code layout} in {@code box}: how many, as
@@ -57,7 +49,7 @@ record Finds(SpawnTable spawnTable, int depth) {
 
     /** The middles of the cells in reach that are {@link #APART} from every stairs, in the layout's order. */
     private static List<Position> spots(Layout layout) {
-        Set<String> reached = reached(layout);
+        Set<String> reached = new Reach(layout).cells(Levels.PASSER_RADIUS, Set.of());
         List<Position> spots = new ArrayList<>();
         for (Cell cell : layout.cells()) {
             Position middle = cell.position();
@@ -67,30 +59,5 @@ record Finds(SpawnTable spawnTable, int depth) {
             }
         }
         return spots;
-    }
-
-    /**
-     * The ids of the cells a character, no wider than {@link Levels#PASSER_RADIUS}, can go to from the stairs up, by
-     * the rule its way is planned with (docs/areas.md, "Cells").
-     */
-    private static Set<String> reached(Layout layout) {
-        Map<String, Cell> cells = new HashMap<>();
-        layout.cells().forEach(cell -> cells.put(cell.id(), cell));
-        Cell up = layout.cells().stream().filter(cell -> cell.position().distanceTo(layout.up()) < SAME).findFirst()
-                .orElseThrow();
-        Set<String> reached = new HashSet<>(Set.of(up.id()));
-        Deque<Cell> queue = new ArrayDeque<>(List.of(up));
-        while (!queue.isEmpty()) {
-            for (Cell.Neighbour neighbour : queue.remove().neighbours()) {
-                if (neighbour.width() == null || neighbour.width() < 2 * Levels.PASSER_RADIUS) {
-                    continue;
-                }
-                Cell next = cells.get(neighbour.cell());
-                if (next.clearance() >= Levels.PASSER_RADIUS && reached.add(next.id())) {
-                    queue.add(next);
-                }
-            }
-        }
-        return reached;
     }
 }

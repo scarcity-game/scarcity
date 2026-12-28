@@ -7736,6 +7736,90 @@
           "frameMs": 0
         }
       }
+    },
+    "lamp": {
+      "kind": "static",
+      "file": "categories/lamp.svg",
+      "fallbackColor": "#e8b34a",
+      "slots": {
+        "body": {
+          "paints": "the main mass",
+          "large": true
+        },
+        "accent": {
+          "paints": "the bright bit"
+        },
+        "detail": {
+          "paints": "shade or a second colour"
+        },
+        "outline": {
+          "paints": "the dark edge"
+        }
+      },
+      "states": {
+        "static": {
+          "frames": [
+            "lamp.static.0"
+          ],
+          "frameMs": 0
+        }
+      }
+    },
+    "lichen": {
+      "kind": "static",
+      "file": "categories/lichen.svg",
+      "fallbackColor": "#7f9a5a",
+      "slots": {
+        "body": {
+          "paints": "the main mass",
+          "large": true
+        },
+        "accent": {
+          "paints": "the bright bit"
+        },
+        "detail": {
+          "paints": "shade or a second colour"
+        },
+        "outline": {
+          "paints": "the dark edge"
+        }
+      },
+      "states": {
+        "static": {
+          "frames": [
+            "lichen.static.0"
+          ],
+          "frameMs": 0
+        }
+      }
+    },
+    "statue": {
+      "kind": "static",
+      "file": "categories/statue.svg",
+      "fallbackColor": "#9a958c",
+      "slots": {
+        "body": {
+          "paints": "the main mass",
+          "large": true
+        },
+        "accent": {
+          "paints": "the bright bit"
+        },
+        "detail": {
+          "paints": "shade or a second colour"
+        },
+        "outline": {
+          "paints": "the dark edge"
+        }
+      },
+      "states": {
+        "static": {
+          "frames": [
+            "statue.static.0"
+          ],
+          "frameMs": 0
+        }
+      }
     }
   },
   "overlays": {
