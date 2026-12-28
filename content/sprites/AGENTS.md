@@ -15,7 +15,7 @@ Appearances are not here. The game writes each entity's `appearance`
 the client draws from it.
 
 ## Files
-- `categories/<category>.svg`, `overlays.svg`, `effects.svg` and
+- `categories/<category>.svg`, `overlays.svg`, `items.svg`, `effects.svg` and
   `patterns/<name>.svg` hold the symbols; `sprites.json` is the manifest, with
   its schema in `sprites.schema.json`.
 - **Sheets are written by scripts, not by hand:** `scripts/draw/<category>.mjs`
@@ -23,6 +23,9 @@ the client draws from it.
   `gear.mjs` the combat gear and quality marks. A few categories have no
   script (`stone`, `pillar`, `rubble`, `stairs`, `stash`), nor do the overlays
   named at the top of `gear.mjs`: those are typed by hand.
+- `items.svg` has the picture of every item lying by itself, by the `overlay` of its
+  look, written by `scripts/draw/items.mjs`: a worn overlay is too small to tell on
+  the floor.
 - `docs/contact-sheet.png`, `docs/patterns.png` and `docs/floors.png` are committed, to review the art
   without a browser. Regenerate them when the art or a pattern changes.
 

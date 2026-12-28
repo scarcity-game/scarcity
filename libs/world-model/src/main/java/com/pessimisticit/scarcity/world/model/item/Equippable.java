@@ -40,7 +40,7 @@ public abstract class Equippable extends Item {
         return equipped != null;
     }
 
-    /** How well it was made; null for the common quality, which has no name. */
+    @Override
     public final Quality quality() {
         return quality;
     }

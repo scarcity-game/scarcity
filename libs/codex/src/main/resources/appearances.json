@@ -63,5 +63,28 @@
     "greaves": {"overlay":"greaves","colours":{"body":"#b4b8c0","accent":"#8a8e96","detail":"#6e727c"}},
     "leather-boots": {"overlay":"boots","colours":{"body":"#7a5a38","detail":"#3e2c1c"}},
     "iron-boots": {"overlay":"iron-boots","colours":{"body":"#8e929a","accent":"#b8bcc4","detail":"#5e626a"}}
+  },
+  "otherItems": {
+    "hide-barding": {"overlay":"barding","colours":{"body":"#8a6a44","detail":"#5e4630"}},
+    "spiked-collar": {"overlay":"collar","colours":{"body":"#6a4a2e","accent":"#b8bcc4"}},
+    "amulet": {"overlay":"amulet","colours":{"body":"#c8963e","accent":"#d8b45a","detail":"#4a7ab0"}},
+    "copper-bracelet": {"overlay":"bracelet","colours":{"body":"#b8703a","accent":"#e0a468"}},
+    "copper-ring": {"overlay":"ring","colours":{"body":"#b8703a","accent":"#e0a468"}},
+    "pebble": {"overlay":"pebble","colours":{"body":"#8d8a84","accent":"#b4b0a8"}},
+    "rubble": {"overlay":"rubble","colours":{"body":"#7a7268","accent":"#968c7e","detail":"#5e574e"}},
+    "potion-of-accuracy": {"overlay":"flask","colours":{"body":"#d8c040","accent":"#c4ccc8","detail":"#7a5a34"}},
+    "potion-of-berserk-rage": {"overlay":"flask","colours":{"body":"#a01818","accent":"#c4ccc8","detail":"#2e2418"}},
+    "potion-of-cleaving": {"overlay":"flask","colours":{"body":"#d07028","accent":"#c4ccc8","detail":"#7a5a34"}},
+    "potion-of-dodging": {"overlay":"flask","colours":{"body":"#58a8d8","accent":"#c4ccc8","detail":"#7a5a34"}},
+    "potion-of-eagle-eyes": {"overlay":"flask","colours":{"body":"#e8dc90","accent":"#c4ccc8","detail":"#4a3a2a"}},
+    "potion-of-experience": {"overlay":"flask","colours":{"body":"#9a5ad0","accent":"#e8d8a0","detail":"#c8963e"}},
+    "potion-of-haste": {"overlay":"flask","colours":{"body":"#38c8a8","accent":"#c4ccc8","detail":"#7a5a34"}},
+    "potion-of-healing": {"overlay":"flask","colours":{"body":"#e04858","accent":"#c4ccc8","detail":"#7a5a34"}},
+    "potion-of-keen-ears": {"overlay":"flask","colours":{"body":"#c890c0","accent":"#c4ccc8","detail":"#4a3a2a"}},
+    "potion-of-life": {"overlay":"flask","colours":{"body":"#f06878","accent":"#e8d8a0","detail":"#c8963e"}},
+    "potion-of-regeneration": {"overlay":"flask","colours":{"body":"#60b048","accent":"#c4ccc8","detail":"#7a5a34"}},
+    "potion-of-stealth": {"overlay":"flask","colours":{"body":"#3c4460","accent":"#c4ccc8","detail":"#2e2418"}},
+    "potion-of-stone-shell": {"overlay":"flask","colours":{"body":"#8a8680","accent":"#c4ccc8","detail":"#4a3a2a"}},
+    "potion-of-strength": {"overlay":"flask","colours":{"body":"#c87820","accent":"#e8d8a0","detail":"#c8963e"}}
   }
 }

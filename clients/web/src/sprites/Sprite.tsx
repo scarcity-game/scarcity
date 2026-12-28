@@ -1,6 +1,9 @@
-import { Fragment, useSyncExternalStore, type CSSProperties } from 'react';
+import { Fragment, useSyncExternalStore } from 'react';
 import type { Resource } from '../resources/cache.ts';
 import { useSpriteClock } from './clock.ts';
+import { coloursStyle } from './colours.ts';
+import { ItemPicture } from './ItemPicture.tsx';
+import type { StashLook } from './stashLook.ts';
 import {
   DEFAULT_IMPACT,
   drawnRadius,
@@ -21,7 +24,6 @@ import {
   sheetSources,
   type Anchor,
   type Appearance,
-  type Colours,
   type Overlay,
   type QualityMark,
   type SpriteManifest,
@@ -39,13 +41,6 @@ export function SpriteSheets() {
       dangerouslySetInnerHTML={{ __html: sheetSources.join('') }}
     />
   );
-}
-
-/** Colours as the CSS variables the sheets paint their slots with: `--sprite-<slot>`. */
-export function coloursStyle(colours: Colours): CSSProperties {
-  return Object.fromEntries(
-    Object.entries(colours).map(([slot, colour]) => [`--sprite-${slot}`, colour]),
-  ) as CSSProperties;
 }
 
 const BOX = { x: -16, y: -16, width: 32, height: 32 };
@@ -211,7 +206,7 @@ function PlayingSprite({ entity, look, actedUpon, x, y }: PlayingSpriteProps) {
   const frame = frames.frames[frameNo];
   // The effect's icon shows on anything an effect acts upon, even a pillar with no acted-upon frames.
   const effect = actedUpon?.get(entity.id);
-  const scale = spriteScale(entity.radius, manifest.grid);
+  const scale = spriteScale(entity, manifest.grid);
   return (
     <g
       className="sprite"
@@ -243,7 +238,7 @@ function RemainsSprite({
   x: number;
   y: number;
 }) {
-  const scale = spriteScale(entity.radius, manifest.grid);
+  const scale = spriteScale(entity, manifest.grid);
   return (
     <g
       className="sprite sprite-remains"
@@ -278,11 +273,31 @@ interface EntitySpriteProps {
   entity: Resource;
   /** Entities that are the target of an effect in the advance on screen, each to the effect's type. */
   actedUpon?: ReadonlyMap<string, string>;
+  /** For a stash: what it shows of its items (`stashLookOf`). */
+  stash?: StashLook;
   /** Where it is drawn: SVG coordinates of its centre (world units, y flipped). */
   x: number;
   y: number;
   /** For a stain on a wall: the screen angle of the wall's face, to draw it along (`wallTurnAt`). */
   wallTurn?: number;
+}
+
+/** A stash drawn as its most interesting item. */
+function StashSprite({
+  look,
+  x,
+  y,
+  radius,
+}: { look: StashLook } & Record<'x' | 'y' | 'radius', number>) {
+  return (
+    <g
+      className="sprite sprite-stash"
+      pointerEvents="none"
+      transform={`translate(${x} ${y}) scale(${radius / (manifest.grid / 2)})`}
+    >
+      <ItemPicture {...look} />
+    </g>
+  );
 }
 
 /**
@@ -292,12 +307,23 @@ interface EntitySpriteProps {
  * `<use>`s are rebuilt at every animation frame, and a press on a node that goes before the release
  * is never a click (#393); the hit disc is the one stable target.
  */
-export function EntitySprite({ entity, actedUpon, x, y, wallTurn }: EntitySpriteProps) {
-  const look = lookOf(entity, manifest, reportGap, wallTurn);
-  const radius = drawnRadius(entity.radius);
+export function EntitySprite({ stash, ...props }: EntitySpriteProps) {
+  const { entity, x, y } = props;
+  const radius = drawnRadius(entity);
   return (
     <>
       <circle className="sprite-hit" cx={x} cy={y} r={radius} fill="transparent" />
+      {stash ? <StashSprite look={stash} {...{ x, y, radius }} /> : <OwnSprite {...props} />}
+    </>
+  );
+}
+
+/** The sprite of what the entity itself is. */
+function OwnSprite({ entity, actedUpon, x, y, wallTurn }: EntitySpriteProps) {
+  const look = lookOf(entity, manifest, reportGap, wallTurn);
+  const radius = drawnRadius(entity);
+  return (
+    <>
       {look.kind === 'disc' && <Disc x={x} y={y} radius={radius} color={look.color} />}
       {look.kind === 'remains' && (
         <RemainsSprite entity={entity} remains={look.remains} x={x} y={y} />

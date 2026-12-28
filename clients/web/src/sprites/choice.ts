@@ -40,14 +40,18 @@ const NO_SPRITE: ReadonlySet<string> = new Set(['placeholder']);
 /** The smallest radius a sprite is drawn with (world units, m): a pebble (0.015 m) stays visible. */
 export const MIN_RADIUS = 0.15;
 
-/** The drawn radius: the entity's own, never below `MIN_RADIUS`; an entity without a radius gets the minimum. */
-export function drawnRadius(radius: unknown): number {
-  return typeof radius === 'number' && radius > MIN_RADIUS ? radius : MIN_RADIUS;
+/** The smallest radius a stash is drawn with: its item is to be told from others, among creatures of about this size. */
+export const MIN_STASH_RADIUS = 0.3;
+
+/** The drawn radius: the entity's own, never below the smallest; an entity without a radius gets that. */
+export function drawnRadius(entity: Resource): number {
+  const least = entity.prototype === 'stash' ? MIN_STASH_RADIUS : MIN_RADIUS;
+  return typeof entity.radius === 'number' ? Math.max(entity.radius, least) : least;
 }
 
 /** The sprite grid is 32 units wide, its circle of radius 16 is the entity's radius. */
-export function spriteScale(radius: unknown, grid = 32): number {
-  return drawnRadius(radius) / (grid / 2);
+export function spriteScale(entity: Resource, grid = 32): number {
+  return drawnRadius(entity) / (grid / 2);
 }
 
 function prototypeOf(entity: Resource): string | null {

@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { Resource } from '../resources/cache.ts';
 import {
   MIN_RADIUS,
+  MIN_STASH_RADIUS,
   NEUTRAL_COLOR,
   appearanceOf,
   drawnRadius,
@@ -121,15 +122,21 @@ describe('lookOf: fallback', () => {
 
 describe('scaling by radius', () => {
   it('scales the sprite circle (radius 16 of the grid) to the entity radius', () => {
-    expect(spriteScale(0.5, 32)).toBe(0.5 / 16);
-    expect(spriteScale(2, 32)).toBe(2 / 16);
+    expect(spriteScale(entity({ radius: 0.5 }), 32)).toBe(0.5 / 16);
+    expect(spriteScale(entity({ radius: 2 }), 32)).toBe(2 / 16);
   });
 
   it('never draws under the minimum, so a pebble (0.015 m) stays visible', () => {
-    expect(drawnRadius(0.015)).toBe(MIN_RADIUS);
-    expect(drawnRadius(undefined)).toBe(MIN_RADIUS);
-    expect(drawnRadius(-1)).toBe(MIN_RADIUS);
-    expect(drawnRadius(0.3)).toBe(0.3);
+    expect(drawnRadius(entity({ radius: 0.015 }))).toBe(MIN_RADIUS);
+    expect(drawnRadius(entity({}))).toBe(MIN_RADIUS);
+    expect(drawnRadius(entity({ radius: -1 }))).toBe(MIN_RADIUS);
+    expect(drawnRadius(entity({ radius: 0.3 }))).toBe(0.3);
+  });
+
+  it('draws a stash large enough to tell its item', () => {
+    const stash = { prototype: 'stash' };
+    expect(drawnRadius(entity({ ...stash, radius: 0.1 }))).toBe(MIN_STASH_RADIUS);
+    expect(drawnRadius(entity({ ...stash, radius: 0.7 }))).toBe(0.7);
   });
 });
 

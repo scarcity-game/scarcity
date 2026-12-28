@@ -8,7 +8,7 @@ function AimRing({ aim }: { aim: Resource }) {
   const position = positionOf(aim);
   if (!position) return null;
   const { x, y } = toSvg(position);
-  const radius = drawnRadius(aim.radius) + 0.1;
+  const radius = drawnRadius(aim) + 0.1;
   return <circle className="way-aim" cx={x} cy={y} r={radius} vectorEffect="non-scaling-stroke" />;
 }
 

@@ -7,6 +7,7 @@ import { drawnRadius, isAsleep, phaseOf } from '../sprites/choice.ts';
 import { EntitySprite } from '../sprites/Sprite.tsx';
 import { manifest } from '../sprites/manifest.ts';
 import { wallTurnAt } from '../sprites/stain.ts';
+import { stashLookOf, type StashLook } from '../sprites/stashLook.ts';
 import { FloorCells, floorCellsOf } from './FloorCells.tsx';
 import { HealthBars } from './HealthBars.tsx';
 import { PREFS } from '../prefs/catalogue.ts';
@@ -131,6 +132,8 @@ function markHandlers(id: string, { onSelect, onHover }: RoomEvents) {
 
 interface EntityMarkProps {
   entity: Resource;
+  /** For a stash: what it shows of its items. */
+  stash?: StashLook;
   pos: Point;
   flags: RingFlags;
   events: RoomEvents;
@@ -140,7 +143,8 @@ interface EntityMarkProps {
 }
 
 /** A mark: no label (#79); its name is its accessible name, and the entity panel shows the rest. */
-function EntityMark({ entity, pos, flags, events, actedUpon, wallTurn }: EntityMarkProps) {
+function EntityMark(props: EntityMarkProps) {
+  const { entity, stash, pos, flags, events, actedUpon, wallTurn } = props;
   const { x, y } = toSvg(pos);
   return (
     <g
@@ -153,14 +157,16 @@ function EntityMark({ entity, pos, flags, events, actedUpon, wallTurn }: EntityM
       {...markState(entity, flags.selected)}
       {...markHandlers(entity.id, events)}
     >
-      <EntitySprite entity={entity} actedUpon={actedUpon} x={x} y={y} wallTurn={wallTurn} />
-      <Rings x={x} y={y} r={drawnRadius(entity.radius)} flags={flags} />
+      <EntitySprite {...{ entity, stash, actedUpon, x, y, wallTurn }} />
+      <Rings x={x} y={y} r={drawnRadius(entity)} flags={flags} />
     </g>
   );
 }
 
 interface RoomSvgProps extends RoomEvents {
   entities: Resource[];
+  /** Everything known of the area: where a stash's items are found. */
+  resources?: ReadonlyMap<string, Resource>;
   /** The area's cells by id: a wall is drawn with its cell's polygon, the floor with the floor cells. */
   cells?: Cells;
   /** The area's `floor`: what it is made of. */
@@ -468,7 +474,7 @@ function wallTurnOf(
 }
 
 function RoomMarks(props: RoomSvgProps) {
-  const { entities, cells, actedUpon, onSelect, onHover } = props;
+  const { entities, resources, cells, actedUpon, onSelect, onHover } = props;
   const events: RoomEvents = { onSelect, onHover };
   const byId = new Map(entities.map((entity) => [entity.id, entity]));
   return underFirst(entities).map((entity) => {
@@ -479,6 +485,7 @@ function RoomMarks(props: RoomSvgProps) {
       <EntityMark
         key={entity.id}
         entity={entity}
+        stash={stashLookOf(entity, resources)}
         pos={pos}
         flags={flagsOf(entity.id, props)}
         actedUpon={actedUpon}

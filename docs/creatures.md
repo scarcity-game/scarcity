@@ -262,6 +262,12 @@ no colours of their own.
   keeps it in step with its items, as it does `wielding` and `wornProtection`
   (`items.md`). An item's look may also `recolour` the paint slots the wearer
   has. An item with no look isn't drawn.
+- **An item has a `look`**, derived like an appearance: `overlay`, `colours` and
+  `quality`, as in `equipment`. By itself it is drawn as the picture of that name in
+  `content/sprites`, so what is never drawn on a wearer (a potion, a ring) has one
+  too: `otherItems` of the same file.
+- **A stash is drawn as its most interesting item**, with an asterisk when it holds
+  more. Which one that is, is the client's choice (`stashLook.ts`).
 - A mob class gives its own appearance. Every other prototype's, and every
   item's look, is in `libs/codex/src/main/resources/appearances.json`. The
   checks in `content/sprites` hold both to its categories.

@@ -4,10 +4,24 @@
   "title": "Scarcity sprite manifest",
   "type": "object",
   "additionalProperties": false,
-  "required": ["grid", "categories", "overlays", "qualities", "effects", "remains", "stains", "patterns", "floors", "materials"],
+  "required": ["grid", "categories", "overlays", "items", "qualities", "effects", "remains", "stains", "patterns", "floors", "materials"],
   "properties": {
     "$schema": { "type": "string" },
     "grid": { "const": 32 },
+    "items": {
+      "type": "object",
+      "description": "An item lying alone, by the `overlay` of its look: its picture, and where in it the quality mark goes.",
+      "propertyNames": { "pattern": "^[a-z][a-z-]*$" },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["symbol", "mark"],
+        "properties": {
+          "symbol": { "$ref": "#/definitions/symbolId" },
+          "mark": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number" } }
+        }
+      }
+    },
     "categories": {
       "type": "object",
       "minProperties": 1,

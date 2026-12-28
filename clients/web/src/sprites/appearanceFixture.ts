@@ -21,7 +21,7 @@ export interface GameWorn {
   quality?: string;
 }
 
-/** How an item looks worn (`appearances.json` `equipment`). */
+/** How an item looks (`appearances.json` `equipment` and `otherItems`). */
 interface Look {
   overlay: string;
   colours?: Record<string, string>;
@@ -43,6 +43,7 @@ interface MobLine {
 interface AppearancesFile {
   appearances: Record<string, GameAppearance>;
   equipment: Record<string, Look>;
+  otherItems: Record<string, Look>;
 }
 
 const appearancesFile = JSON.parse(
@@ -53,6 +54,12 @@ const mobs = readFileSync(`${CODEX}/test/resources/golden/mobs.jsonl`, 'utf8')
   .split('\n')
   .filter((line) => line.trim() !== '')
   .map((line) => JSON.parse(line) as MobLine);
+
+/** What the game writes as `look` on an item of `prototype`. */
+export function lookOfItem(prototype: string): GameWorn | undefined {
+  const look = appearancesFile.equipment[prototype] ?? appearancesFile.otherItems[prototype];
+  return look && { overlay: look.overlay, colours: look.colours ?? {} };
+}
 
 /** The game's appearance of each prototype, by prototype. */
 export const gameAppearances: Readonly<Record<string, GameAppearance>> = {

@@ -221,3 +221,22 @@ describe('SpriteIcon and SpriteSheets', () => {
       expect(ids.has(symbol)).toBe(true);
   });
 });
+
+describe('a stash', () => {
+  const stash = entity({ ...drawnAs('stash'), prototype: 'stash' });
+  const item = { overlay: 'flask', colours: { body: '#e04858' }, quality: 'fine' };
+
+  it('is drawn as the item it shows, marked when there is more', () => {
+    const { container } = inSvg(
+      <EntitySprite entity={stash} stash={{ item, more: true }} x={0} y={0} />,
+    );
+    const symbols = [...container.querySelectorAll('use')].map((use) => use.getAttribute('href'));
+    expect(symbols).toEqual(['#item.flask', '#quality.fine']);
+    expect(container.querySelector('.sprite-more')).not.toBeNull();
+  });
+
+  it('is a sack while its items are unknown', () => {
+    const { container } = inSvg(<EntitySprite entity={stash} x={0} y={0} />);
+    expect(container.querySelector('use')?.getAttribute('href')).toBe('#stash.static.0');
+  });
+});

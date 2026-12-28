@@ -46,7 +46,7 @@ export function loadAppearances() {
 
 /** Raw text of each sheet, by manifest file path. */
 export function loadSheets(manifest) {
-  const files = [...Object.values(manifest.categories).map((c) => c.file), 'overlays.svg', 'effects.svg',
+  const files = [...Object.values(manifest.categories).map((c) => c.file), 'overlays.svg', 'items.svg', 'effects.svg',
     ...Object.values(manifest.patterns ?? {}).map((p) => p.file)];
   return Object.fromEntries(files.map((file) => [file, readFileSync(join(root, file), 'utf8')]));
 }

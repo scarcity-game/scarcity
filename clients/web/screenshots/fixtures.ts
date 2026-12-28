@@ -12,7 +12,7 @@ import {
 import { readFileSync } from 'node:fs';
 import { field } from '../src/resources/fields.ts';
 import type { LogChange, LogEntry } from '../src/log/types.ts';
-import { dressedAs, gameAppearances } from '../src/sprites/appearanceFixture.ts';
+import { dressedAs, gameAppearances, lookOfItem } from '../src/sprites/appearanceFixture.ts';
 
 export { AREA, PILLAR, RUBBLE };
 export const GAME = 'game:00000000-0000-4000-8000-000000000001';
@@ -523,6 +523,7 @@ function item(id: string, name: string, state: Record<string, unknown>): Fixture
     version: 1,
     children: [],
     prototype: name.replace(' ', '-'),
+    look: lookOfItem(name.replace(' ', '-')),
     name,
     measure: 'unique',
     ...state,
