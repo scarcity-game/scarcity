@@ -2,6 +2,7 @@ package com.pessimisticit.scarcity.world.model;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
+import com.fasterxml.jackson.annotation.JsonSetter;
 import java.util.List;
 import java.util.Optional;
 import java.util.random.RandomGenerator;
@@ -17,7 +18,7 @@ import java.util.random.RandomGenerator;
  * ({@link #thrown}).
  */
 @JsonPropertyOrder({"resourceKind", "id", "version", "children", "prototype", "name", "quality", "measure", "count",
-    "mass", "slots", "weapon", "armour", "shield", "throwable", "equipped"})
+    "mass", "slots", "weapon", "armour", "shield", "throwable", "equipped", "look"})
 public abstract class Item extends Resource {
 
     /** How an item is reckoned: by number (pebbles), by weight (rubble), or as one of a kind (a sword). */
@@ -68,6 +69,24 @@ public abstract class Item extends Resource {
     /** Grams, all of it. */
     public final double mass() {
         return mass;
+    }
+
+    /** How well it was made; null for the common quality, which has no name, and for a thing that takes none. */
+    public Quality quality() {
+        return null;
+    }
+
+    /** What it is drawn as by itself (docs/creatures.md, "Appearance"); null when it has no look. For clients. */
+    @JsonProperty("look")
+    public final Appearance.Worn look() {
+        return Appearances.standard().lying(prototype, quality());
+    }
+
+    /** Read and dropped: {@link #look} is derived from the prototype and the quality. */
+    @JsonSetter("look")
+    @SuppressWarnings("unused")
+    private void writtenLook(Appearance.Worn ignored) {
+        // Derived again.
     }
 
     /** The slots it fills when equipped, in {@link Slot} order; empty when it can't be. */

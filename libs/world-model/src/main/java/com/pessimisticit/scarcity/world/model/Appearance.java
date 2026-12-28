@@ -22,7 +22,8 @@ public record Appearance(@JsonProperty(required = true) String category,
         @JsonProperty(required = true) Map<String, String> colours, List<String> overlays, List<Worn> equipment) {
 
     /**
-     * An item drawn on its wearer: an overlay, in the item's colours (its paint slot to {@code #rrggbb}).
+     * An item drawn, on its wearer or lying alone: an overlay, in the item's colours (its paint slot to
+     * {@code #rrggbb}).
      *
      * @param colours the overlay's paint slots; the wearer's {@code outline} for any it doesn't give
      * @param quality the word of the item's {@link Quality} ({@code fine}), which a client marks it with; null for

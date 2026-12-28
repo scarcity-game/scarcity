@@ -2,6 +2,7 @@
 // sheets. Everything else in src/sprites works on these types, so tests can pass their own.
 import manifestJson from '../../../../content/sprites/sprites.json';
 import effects from '../../../../content/sprites/effects.svg?raw';
+import items from '../../../../content/sprites/items.svg?raw';
 import overlays from '../../../../content/sprites/overlays.svg?raw';
 
 export type SpriteState =
@@ -75,7 +76,8 @@ export interface Appearance {
 }
 
 /**
- * An item drawn on its wearer: an overlay in the item's own colours (the wearer's outline for any it lacks), and,
+ * An item drawn on its wearer, or (an item's `look`) lying by itself, when `overlay` names one of the manifest's
+ * `items`: in the item's own colours (the wearer's outline for any it lacks), and,
  * for an item that is not of the common quality, its `quality` (`crude`, `fine`, `masterwork`), which is marked.
  */
 export interface Worn {
@@ -126,6 +128,8 @@ export interface SpriteManifest {
   materials: Record<string, string>;
   categories: Record<string, SpriteCategory>;
   overlays: Record<string, Overlay>;
+  /** The picture of an item lying by itself, by its look's `overlay`, and where in it a quality mark goes. */
+  items: Record<string, { symbol: string; mark: [number, number] }>;
   /** A quality (`crude`, `fine`, `masterwork`) to the mark drawn on a worn item of it. */
   qualities: Record<string, QualityMark>;
   effects: Effects;
@@ -154,5 +158,6 @@ export const sheetSources: readonly string[] = [
   ...Object.values(categorySheets),
   ...Object.values(patternSheets),
   overlays,
+  items,
   effects,
 ];

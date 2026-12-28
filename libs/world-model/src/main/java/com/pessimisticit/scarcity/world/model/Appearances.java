@@ -9,15 +9,17 @@ import java.util.Optional;
 /**
  * The appearances of the prototypes that are data, not a class ({@code /appearances.json}): the pebble, the stairs,
  * the player, the diver. A mob class gives its own ({@link com.pessimisticit.scarcity.world.model.mob.Species}).
- * The file also holds how each item looks worn ({@link Look}), by item prototype (whatever its quality).
- * Its shape: {@code {"appearances": {prototype: appearance}, "equipment": {item prototype: look}}}.
+ * The file also holds how each item looks ({@link Look}), by item prototype (whatever its quality): in
+ * {@code equipment} one that is drawn on its wearer, in {@code otherItems} one that is not.
  */
 public record Appearances(@JsonProperty(required = true) Map<String, Appearance> appearances,
-        @JsonProperty(required = true) Map<String, Look> equipment) {
+        @JsonProperty(required = true) Map<String, Look> equipment,
+        @JsonProperty(required = true) Map<String, Look> otherItems) {
 
     public Appearances {
         appearances = Collections.unmodifiableMap(new LinkedHashMap<>(appearances));
         equipment = Collections.unmodifiableMap(new LinkedHashMap<>(equipment));
+        otherItems = Collections.unmodifiableMap(new LinkedHashMap<>(otherItems));
     }
 
     /** The content's file, read on first use. */
@@ -31,8 +33,9 @@ public record Appearances(@JsonProperty(required = true) Map<String, Appearance>
     }
 
     /**
-     * How an item looks worn (docs/creatures.md, "Appearance"): the overlay drawn on the wearer, at an anchor of its
-     * frames, in the item's own {@code colours} (its {@code body}, {@code accent}, {@code detail}); and
+     * How an item looks (docs/creatures.md, "Appearance"): the overlay drawn on the wearer, at an anchor of its
+     * frames, or for an item lying alone the picture of that name, in the item's own {@code colours} (its
+     * {@code body}, {@code accent}, {@code detail}); and
      * {@code recolour}, colours it paints over the wearer's own (body armour: {@code primary}, {@code secondary}),
      * only on the slots the wearer has.
      *
@@ -62,6 +65,12 @@ public record Appearances(@JsonProperty(required = true) Map<String, Appearance>
     /** The appearance of {@code prototype}; empty when it has none in the file. */
     public Optional<Appearance> of(String prototype) {
         return Optional.ofNullable(appearances.get(prototype));
+    }
+
+    /** What a client draws an item of {@code prototype} as when it lies alone; null when it has no look. */
+    public Appearance.Worn lying(String prototype, Quality quality) {
+        Look look = equipment.getOrDefault(prototype, otherItems.get(prototype));
+        return look == null ? null : new Dress(look, quality).worn();
     }
 
     /**

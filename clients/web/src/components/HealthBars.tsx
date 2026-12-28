@@ -16,7 +16,7 @@ function HealthBar({ entity }: { entity: Resource }) {
   const position = positionOf(entity);
   if (share === null || !position) return null;
   const { x, y } = toSvg(position);
-  const radius = drawnRadius(entity.radius);
+  const radius = drawnRadius(entity);
   const width = Math.max(2 * radius, MIN_WIDTH);
   const box = { x: x - width / 2, y: y - radius - GAP - HEIGHT, height: HEIGHT };
   return (

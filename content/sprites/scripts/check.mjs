@@ -226,6 +226,11 @@ function checkSymbolsMatchManifest(found) {
     if (id !== `overlay.${name}`) fail(`overlay ${name}: id should be overlay.${name}`);
     if (found[id] !== 'overlays.svg') fail(`overlay symbol ${id} is not in overlays.svg`);
   }
+  for (const [name, { symbol }] of Object.entries(manifest.items)) {
+    named.add(symbol);
+    if (symbol !== `item.${name}`) fail(`item picture ${name}: symbol should be item.${name}`);
+    if (found[symbol] !== 'items.svg') fail(`item symbol ${symbol} is not in items.svg`);
+  }
   for (const [quality, { symbol }] of Object.entries(manifest.qualities)) {
     named.add(symbol);
     if (symbol !== `quality.${quality}`) fail(`quality ${quality}: symbol should be quality.${quality}`);
@@ -333,6 +338,26 @@ function checkEquipment() {
       if (slots.every((slot) => has.includes(slot)) && manifest.categories[name]) {
         checkOverlayAnchors(`equipment ${item} on ${name}`, manifest.categories[name], look.overlay, overlay);
       }
+    }
+  }
+}
+
+/** Every item of the game has a look, with a picture of it lying alone that paints only with the look's colours. */
+function checkItems() {
+  const { equipment, otherItems } = readJson(join(repo, GAME_APPEARANCES));
+  const bodies = symbolBodies(sheets);
+  for (const name of Object.keys(otherItems)) {
+    if (!ITEMS[name]) fail(`otherItems ${name}: no item class has it (${ITEM_DUMP})`);
+    if (equipment[name]) fail(`otherItems ${name}: it is in equipment, so it is drawn on its wearer`);
+  }
+  for (const name of Object.keys(ITEMS)) {
+    const look = equipment[name] ?? otherItems[name];
+    const picture = manifest.items[look?.overlay];
+    if (!look) fail(`item ${name}: no look in ${GAME_APPEARANCES}`);
+    else if (!picture) fail(`item ${name}: no picture ${look.overlay} (scripts/draw/items.mjs)`);
+    else {
+      const missing = [...slotsIn(bodies[picture.symbol] ?? '')].filter((slot) => slot !== 'outline' && !look.colours[slot]);
+      if (missing.length) fail(`item ${name}: its picture paints ${missing.join(', ')}, which its colours don't give`);
     }
   }
 }
@@ -479,6 +504,7 @@ checkSchema();
 checkSymbolsMatchManifest(parseAll());
 checkAppearances();
 checkEquipment();
+checkItems();
 checkCoverage();
 checkBodyCategories();
 checkMaterials();

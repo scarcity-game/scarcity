@@ -479,7 +479,7 @@ function AreaRoom(props: AreaRoomProps) {
     <div className="area-room" data-replay={replaying ? 'true' : undefined} ref={mapRef}>
       {scene.area ? (
         <RoomSvg
-          entities={scene.entities}
+          {...{ entities: scene.entities, resources: scene.view }}
           {...{ cells: scene.cells, floor: scene.area.floor, materialPatterns }}
           highlightId={highlightId}
           selectedId={selection.selectedId}

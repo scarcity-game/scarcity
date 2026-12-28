@@ -12,7 +12,7 @@ function SleepMark({ entity }: { entity: Resource }) {
   const position = positionOf(entity);
   if (!position) return null;
   const { x, y } = toSvg(position);
-  const radius = drawnRadius(entity.radius);
+  const radius = drawnRadius(entity);
   const right = x + Math.max(radius, BAR_END);
   return (
     <g data-asleep={entity.id} transform={`translate(${right} ${y - radius})`}>

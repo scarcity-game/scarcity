@@ -8380,5 +8380,252 @@
         "detail": "#fff2b8"
       }
     }
+  },
+  "items": {
+    "dagger": {
+      "symbol": "item.dagger",
+      "mark": [
+        0.7,
+        -0.7
+      ]
+    },
+    "short-sword": {
+      "symbol": "item.short-sword",
+      "mark": [
+        2.8,
+        -2.8
+      ]
+    },
+    "great-club": {
+      "symbol": "item.great-club",
+      "mark": [
+        7.1,
+        -7.1
+      ]
+    },
+    "axe": {
+      "symbol": "item.axe",
+      "mark": [
+        2.5,
+        -9.4
+      ]
+    },
+    "great-axe": {
+      "symbol": "item.great-axe",
+      "mark": [
+        4,
+        -4
+      ]
+    },
+    "spear": {
+      "symbol": "item.spear",
+      "mark": [
+        8.5,
+        -8.5
+      ]
+    },
+    "glaive": {
+      "symbol": "item.glaive",
+      "mark": [
+        4.9,
+        -8.6
+      ]
+    },
+    "halberd": {
+      "symbol": "item.halberd",
+      "mark": [
+        1.4,
+        -9.9
+      ]
+    },
+    "pike": {
+      "symbol": "item.pike",
+      "mark": [
+        9.9,
+        -9.9
+      ]
+    },
+    "staff": {
+      "symbol": "item.staff",
+      "mark": [
+        0,
+        0
+      ]
+    },
+    "mace": {
+      "symbol": "item.mace",
+      "mark": [
+        6.4,
+        -6.4
+      ]
+    },
+    "morning-star": {
+      "symbol": "item.morning-star",
+      "mark": [
+        6,
+        -6
+      ]
+    },
+    "hammer": {
+      "symbol": "item.hammer",
+      "mark": [
+        6.4,
+        -6.4
+      ]
+    },
+    "maul": {
+      "symbol": "item.maul",
+      "mark": [
+        4.4,
+        -4.4
+      ]
+    },
+    "flail": {
+      "symbol": "item.flail",
+      "mark": [
+        7,
+        6
+      ]
+    },
+    "great-flail": {
+      "symbol": "item.great-flail",
+      "mark": [
+        8,
+        7
+      ]
+    },
+    "buckler": {
+      "symbol": "item.buckler",
+      "mark": [
+        0,
+        0
+      ]
+    },
+    "leather-cap": {
+      "symbol": "item.leather-cap",
+      "mark": [
+        0,
+        -3
+      ]
+    },
+    "leather-armour": {
+      "symbol": "item.leather-armour",
+      "mark": [
+        0,
+        0
+      ]
+    },
+    "cloak": {
+      "symbol": "item.cloak",
+      "mark": [
+        0,
+        -8
+      ]
+    },
+    "gloves": {
+      "symbol": "item.gloves",
+      "mark": [
+        -2,
+        2
+      ]
+    },
+    "gauntlets": {
+      "symbol": "item.gauntlets",
+      "mark": [
+        -1,
+        1
+      ]
+    },
+    "leggings": {
+      "symbol": "item.leggings",
+      "mark": [
+        0,
+        -5
+      ]
+    },
+    "chausses": {
+      "symbol": "item.chausses",
+      "mark": [
+        0,
+        -5
+      ]
+    },
+    "greaves": {
+      "symbol": "item.greaves",
+      "mark": [
+        -6,
+        2
+      ]
+    },
+    "boots": {
+      "symbol": "item.boots",
+      "mark": [
+        -3,
+        -4
+      ]
+    },
+    "iron-boots": {
+      "symbol": "item.iron-boots",
+      "mark": [
+        -3,
+        -3
+      ]
+    },
+    "barding": {
+      "symbol": "item.barding",
+      "mark": [
+        0,
+        -4
+      ]
+    },
+    "collar": {
+      "symbol": "item.collar",
+      "mark": [
+        0,
+        6
+      ]
+    },
+    "amulet": {
+      "symbol": "item.amulet",
+      "mark": [
+        0,
+        6
+      ]
+    },
+    "bracelet": {
+      "symbol": "item.bracelet",
+      "mark": [
+        0,
+        8
+      ]
+    },
+    "ring": {
+      "symbol": "item.ring",
+      "mark": [
+        0,
+        -8
+      ]
+    },
+    "flask": {
+      "symbol": "item.flask",
+      "mark": [
+        0,
+        5
+      ]
+    },
+    "pebble": {
+      "symbol": "item.pebble",
+      "mark": [
+        0,
+        0
+      ]
+    },
+    "rubble": {
+      "symbol": "item.rubble",
+      "mark": [
+        0,
+        0
+      ]
+    }
   }
 }
