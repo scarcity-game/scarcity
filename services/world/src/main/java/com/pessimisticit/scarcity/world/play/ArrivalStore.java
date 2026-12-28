@@ -70,6 +70,7 @@ class ArrivalStore {
                 .map(find -> find.withId(ResourceKind.ENTITY.newId(rng)))
                 .toList();
         finds.forEach(find -> children.add(find.stash()));
+        level.scenery().forEach(piece -> children.add(piece.withId(ResourceKind.ENTITY.newId(rng))));
         resourceStore.applyChildren(toArea, children, List.of(), null);
         mobs.forEach(mob -> mob.storeItems(resourceStore));
         finds.forEach(find -> find.storeItems(resourceStore));

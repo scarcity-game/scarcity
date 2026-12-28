@@ -1,4 +1,4 @@
-# Areas: walls, cells, stairs, who lives there and what lies there
+# Areas: walls, cells, stairs, who lives there, what lies there and scenery
 
 Part of the game-state contract; the core is [`resources.md`](resources.md).
 
@@ -194,4 +194,27 @@ its weight over the sum of all, by the mobs' formula with its home floor over
   0.3 m can plan a way to from the stairs up (above, "Passable"), and at least a
   metre from every stairs and from any other find. Layout spawns aren't used: a
   few are out of reach.
-- They are drawn after everything else in the level, unlogged.
+- They are drawn after the rest of the level, unlogged, with only its scenery after
+  them.
+
+## Scenery
+A generated area is furnished with **scenery**, only for its look: `fixed`
+entities that nothing can pick up or damage. Its branch says how many square
+metres there are per piece, and lists the pieces by rarity (`scenery`): **that is
+how a theme gets its look**. Depth doesn't matter.
+
+| prototype | where |
+|---|---|
+| `wall-lamp` | on a wall's face. It sheds no light: there is no darkness |
+| `lichen` | on the ground |
+| `statue` | on the ground, solid |
+
+- `opaque: true`: it hides what is behind it, for everyone, as a wall does
+  (`Entity.hides`), by its circle.
+- `mounted: true`: it belongs on a wall. `direction` is the way a piece points, in
+  radians from the x axis: a mounted one away from its wall.
+- **A solid piece never shuts a way:** without the cells a mover can't plan through
+  because of it, every other cell stays in reach, for a mover of 0.3 m and for the
+  widest creature the area was made for. In a narrow area there is often no such
+  place, and it is left out.
+- It is drawn last, unlogged.

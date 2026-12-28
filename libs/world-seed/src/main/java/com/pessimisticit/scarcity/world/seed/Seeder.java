@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.random.RandomGenerator;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DuplicateKeyException;
@@ -150,8 +151,8 @@ public final class Seeder {
         }
         children.addAll(level.cells());
         finds.forEach(find -> children.add(find.stash()));
-        level.stairsDown().stream().skip(1)
-                .forEach(down -> children.add(down.withId(ResourceKind.ENTITY.newId(recipe.rng()))));
+        Stream.concat(level.stairsDown().stream().skip(1), level.scenery().stream())
+                .forEach(each -> children.add(each.withId(ResourceKind.ENTITY.newId(recipe.rng()))));
         // One version bump of the area for all of them: a bump per child makes depth 0 slow to insert.
         resourceStore.applyChildren(WorldIds.DIVE_AREA, children, List.of(), null);
         mobs.forEach(mob -> mob.storeItems(resourceStore));

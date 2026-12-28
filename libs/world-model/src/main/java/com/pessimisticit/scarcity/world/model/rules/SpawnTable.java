@@ -6,6 +6,7 @@ import com.pessimisticit.scarcity.world.model.Draws;
 import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.ItemPrototypes;
 import com.pessimisticit.scarcity.world.model.ItemTemplate;
+import com.pessimisticit.scarcity.world.model.Scenery;
 import com.pessimisticit.scarcity.world.model.item.Equippable;
 import com.pessimisticit.scarcity.world.model.mob.Mobs;
 import com.pessimisticit.scarcity.world.model.mob.Species;
@@ -49,6 +50,8 @@ public record SpawnTable(DungeonBranch dungeonBranch) {
             throw new IllegalArgumentException("mobs: at least one is needed");
         }
         checkFinds(dungeonBranch);
+        Check.of("squareMetresPerScenery").positive(dungeonBranch.squareMetresPerScenery());
+        dungeonBranch.scenery().values().forEach(pieces -> pieces.forEach(Scenery::of));
     }
 
     private static void checkFinds(DungeonBranch dungeonBranch) {
@@ -157,6 +160,16 @@ public record SpawnTable(DungeonBranch dungeonBranch) {
             item = item.combine(template.make(rng));
         }
         return item;
+    }
+
+    /** One piece of scenery, drawn by its rarity, unlogged and as its prototype is. The branch must have some. */
+    public Scenery scenery(RandomGenerator rng) {
+        Map<String, Double> weights = new LinkedHashMap<>();
+        for (Rarity rarity : Rarity.values()) {
+            dungeonBranch.scenery().getOrDefault(rarity, List.of())
+                    .forEach(name -> weights.put(name, rarity.weight()));
+        }
+        return Scenery.of(pick(rng, weights));
     }
 
     /**

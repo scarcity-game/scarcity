@@ -12,16 +12,19 @@ import java.util.stream.Stream;
 /**
  * How a game that goes down generated levels starts: its {@code game}, and depth 0 made from {@code level} with the
  * {@code traveller} up on its stairs up and the mobs pending, each with its id, and the {@code finds}
- * on its floor. The dive ({@link DiveGame}) and the descent ({@link DescentGame}) both start with one.
+ * on its floor and its {@code scenery}. The dive ({@link DiveGame}) and the descent ({@link DescentGame}) both start
+ * with one.
  */
 public record DungeonStart(Game game, Area area, List<Stairs> stairs, Inhabitant traveller,
-        List<Inhabitant> mobs, List<Entity> walls, Levels.Level level, List<FilledStash> finds) {
+        List<Inhabitant> mobs, List<Entity> walls, Levels.Level level, List<FilledStash> finds,
+        List<Entity> scenery) {
 
     public DungeonStart {
         stairs = List.copyOf(stairs);
         mobs = List.copyOf(mobs);
         walls = List.copyOf(walls);
         finds = List.copyOf(finds);
+        scenery = List.copyOf(scenery);
     }
 
     /**
@@ -38,6 +41,8 @@ public record DungeonStart(Game game, Area area, List<Stairs> stairs, Inhabitant
                 .map(each -> each.<Stairs>withId(ResourceKind.ENTITY.newId(rng))).toList();
         List<FilledStash> finds = level.finds().stream().map(find -> find.withId(ResourceKind.ENTITY.newId(rng)))
                 .toList();
-        return new DungeonStart(game, area, stairs, traveller, mobs, walls, level, finds);
+        List<Entity> scenery = level.scenery().stream()
+                .map(piece -> piece.<Entity>withId(ResourceKind.ENTITY.newId(rng))).toList();
+        return new DungeonStart(game, area, stairs, traveller, mobs, walls, level, finds, scenery);
     }
 }

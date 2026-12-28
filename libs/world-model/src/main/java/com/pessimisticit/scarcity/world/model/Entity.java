@@ -251,6 +251,11 @@ public abstract class Entity extends Affectable {
         return overlap;
     }
 
+    /** The outline that hides what is behind it (docs/actions.md, "Line of sight"): a wall's; null when none does. */
+    public Shape.Polygon hides() {
+        return !overlap && (polygon != null || cell != null) ? (Shape.Polygon) shape() : null;
+    }
+
     /** Whether damage affects it; it has {@code hp} exactly when it does. */
     public boolean damageable() {
         return damageable;

@@ -18,17 +18,20 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class Prototypes {
 
     /** The classes of the prototypes that have one; the key is the prototype name. */
-    private static final Map<String, Class<? extends Entity>> CLASSES = Map.of(
-            Stairs.DOWN, Stairs.class,
-            Stairs.UP, Stairs.class,
-            Stash.PROTOTYPE, Stash.class,
-            Placeholder.PROTOTYPE, Placeholder.class,
-            Corpse.FRESH, Corpse.class,
-            Corpse.ROTTEN, Corpse.class,
-            Corpse.BONES, Corpse.class,
-            Stain.BLOOD, Stain.class,
-            Stain.DRIED, Stain.class,
-            Stain.BLOODSTAIN, Stain.class);
+    private static final Map<String, Class<? extends Entity>> CLASSES = Map.ofEntries(
+            Map.entry(Stairs.DOWN, Stairs.class),
+            Map.entry(Stairs.UP, Stairs.class),
+            Map.entry(Stash.PROTOTYPE, Stash.class),
+            Map.entry(Placeholder.PROTOTYPE, Placeholder.class),
+            Map.entry(Corpse.FRESH, Corpse.class),
+            Map.entry(Corpse.ROTTEN, Corpse.class),
+            Map.entry(Corpse.BONES, Corpse.class),
+            Map.entry(Stain.BLOOD, Stain.class),
+            Map.entry(Stain.DRIED, Stain.class),
+            Map.entry(Stain.BLOODSTAIN, Stain.class),
+            Map.entry(Scenery.WALL_LAMP, Scenery.class),
+            Map.entry(Scenery.LICHEN, Scenery.class),
+            Map.entry(Scenery.STATUE, Scenery.class));
 
     private static final Prototypes STANDARD = new Prototypes();
 

@@ -207,12 +207,14 @@ function PlayingSprite({ entity, look, actedUpon, x, y }: PlayingSpriteProps) {
   // The effect's icon shows on anything an effect acts upon, even a pillar with no acted-upon frames.
   const effect = actedUpon?.get(entity.id);
   const scale = spriteScale(entity, manifest.grid);
+  // Scenery that points somewhere (docs/areas.md, "Scenery"): anticlockwise from the x axis, y up.
+  const turn = typeof entity.direction === 'number' ? (-entity.direction * 180) / Math.PI : 0;
   return (
     <g
       className="sprite"
       pointerEvents="none"
       data-sprite-state={state}
-      transform={`translate(${x} ${y}) scale(${scale})`}
+      transform={`translate(${x} ${y}) scale(${scale})${turn === 0 ? '' : ` rotate(${turn})`}`}
       style={coloursStyle(appearance.colours)}
     >
       <Uses

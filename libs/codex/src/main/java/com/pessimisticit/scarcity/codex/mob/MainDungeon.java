@@ -1,6 +1,7 @@
 package com.pessimisticit.scarcity.codex.mob;
 
 import com.pessimisticit.scarcity.codex.item.MainDungeonFinds;
+import com.pessimisticit.scarcity.world.model.Scenery;
 import com.pessimisticit.scarcity.world.model.rules.DungeonBranch;
 import com.pessimisticit.scarcity.world.model.rules.Find;
 import com.pessimisticit.scarcity.world.model.rules.Rarity;
@@ -98,6 +99,13 @@ public final class MainDungeon implements DungeonBranch {
     @Override
     public double squareMetresPerFind() {
         return 300.0;
+    }
+
+    @Override
+    public Map<Rarity, List<String>> scenery() {
+        return Map.of(
+                Rarity.COMMON, List.of(Scenery.WALL_LAMP, Scenery.LICHEN),
+                Rarity.UNCOMMON, List.of(Scenery.STATUE));
     }
 
     @Override

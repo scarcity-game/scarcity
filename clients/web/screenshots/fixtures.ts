@@ -1450,7 +1450,29 @@ export const FOG_JACKAL = fogView.entities.find(
 /** The kobold in sight. */
 export const FOG_KOBOLD = fogView.entities.find((each) => each.name === 'kobold')!.id;
 export const fogItems = arenaItems(43);
+/** Scenery in the room the player is in: lamps on its north and west walls, lichen, and a statue in its corner. */
+const fogScenery = [
+  {
+    prototype: 'wall-lamp',
+    name: 'wall lamp',
+    x: 12.83,
+    y: 14.1,
+    radius: 0.45,
+    direction: -Math.PI / 2,
+  },
+  { prototype: 'wall-lamp', name: 'wall lamp', x: 10.67, y: 11.94, radius: 0.45, direction: 0 },
+  { prototype: 'lichen', name: 'lichen', x: 11.3, y: 9.6, direction: 1 },
+  { prototype: 'lichen', name: 'lichen', x: 12.83, y: 6.2, direction: 4 },
+  { prototype: 'statue', name: 'statue', x: 14.6, y: 9.6, radius: 0.4, overlap: false },
+].map(({ x, y, ...piece }, index) =>
+  entity(`entity:00000000-0000-4000-8000-00000000095${index}`, {
+    ...{ entityKind: 'fixed', radius: 0.3, overlap: true, damageable: false },
+    ...piece,
+    position: { x, y },
+  }),
+);
 export const fogEntities = [
+  ...fogScenery,
   ...fogView.entities.map((each) => ({
     ...entity(each.id, each),
     id: each.id,

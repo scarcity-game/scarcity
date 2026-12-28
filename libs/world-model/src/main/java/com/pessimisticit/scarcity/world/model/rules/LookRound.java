@@ -7,6 +7,7 @@ import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Shape;
 import java.util.Collection;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Stream;
 
 /**
@@ -34,14 +35,13 @@ public final class LookRound {
         this.sight = new Sight(viewer, distance, opaque(inRange, entities));
     }
 
-    /** What can't be seen through: the wall cells in range, and the walls with no cell. */
+    /** What can't be seen through: the wall cells in range, and what else hides things ({@link Entity#hides}). */
     private static List<Shape.Polygon> opaque(List<Cell> cells, Collection<Entity> entities) {
-        Stream<List<Position>> ofCells = cells.stream().filter(cell -> cell.kind() == Cell.Kind.WALL)
-                .map(Cell::polygon);
-        Stream<List<Position>> bare = entities.stream()
-                .filter(entity -> entity.cell() == null && entity.polygon() != null && !entity.overlap())
-                .map(Entity::polygon);
-        return Stream.concat(ofCells, bare).map(Shape.Polygon::new).toList();
+        Stream<Shape.Polygon> ofCells = cells.stream().filter(cell -> cell.kind() == Cell.Kind.WALL)
+                .map(cell -> new Shape.Polygon(cell.polygon()));
+        Stream<Shape.Polygon> others = entities.stream().filter(entity -> entity.cell() == null).map(Entity::hides)
+                .filter(Objects::nonNull);
+        return Stream.concat(ofCells, others).toList();
     }
 
     public Sight sight() {

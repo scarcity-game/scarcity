@@ -10,6 +10,7 @@ import com.pessimisticit.scarcity.world.model.Shape;
 import com.pessimisticit.scarcity.world.model.rules.Sight;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Stream;
 
 /**
@@ -22,8 +23,7 @@ record Cover(Entity self, List<Position> threats, List<Cell> floor, List<Shape.P
     Cover(Situation turn) {
         this(turn.entity(), turn.memory().lastSeen().stream().map(LastSeen::position).toList(),
                 floor(turn),
-                turn.areaView().entities().values().stream().filter(entity -> !entity.overlap()).map(Entity::shape)
-                        .filter(Shape.Polygon.class::isInstance).map(Shape.Polygon.class::cast).toList());
+                turn.areaView().entities().values().stream().map(Entity::hides).filter(Objects::nonNull).toList());
     }
 
     /** Whether no threat has a clear line to {@code place}. */

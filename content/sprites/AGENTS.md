@@ -20,7 +20,7 @@ the client draws from it.
   its schema in `sprites.schema.json`.
 - **Sheets are written by scripts, not by hand:** `scripts/draw/<category>.mjs`
   writes a category's sheet and its manifest entry, `effects.mjs` the effect icons, and
-  `gear.mjs` the combat gear and quality marks. A few categories have no
+  `gear.mjs` the combat gear and quality marks, `scenery.mjs` the scenery. A few categories have no
   script (`stone`, `pillar`, `rubble`, `stairs`, `stash`), nor do the overlays
   named at the top of `gear.mjs`: those are typed by hand.
 - `items.svg` has the picture of every item lying by itself, by the `overlay` of its

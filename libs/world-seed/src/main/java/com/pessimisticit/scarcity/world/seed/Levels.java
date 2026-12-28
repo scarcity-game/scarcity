@@ -27,6 +27,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.random.RandomGenerator;
+import java.util.stream.Stream;
 
 /**
  * Makes a dive level (#172, #311, #312) with {@code libs/world-gen}, sized for
@@ -218,13 +219,14 @@ public final class Levels {
      * {@code cells} (with their ids; the walls keep their own polygons until the client draws cells, #354), the
      * stairs up (where a traveller arrives), leading nowhere yet, and down, which say where they lead but have no level
      * there until someone takes them (all without ids), its mobs (without ids),
-     * the {@code finds} on its floor (their stashes without ids), and how it was made: the {@code tessellation} and
+     * the {@code finds} on its floor (their stashes without ids), its {@code scenery} (without ids), and how it was
+     * made: the {@code tessellation} and
      * {@code generator}, each {@code {type, params}} (docs/log.md, {@code snapshot}), the {@code floor}, and the area's
      * {@code name}.
      */
     public record Level(int depth, double width, double height, double cellSide, double passage, Material material,
             List<Entity> walls, List<Cell> cells, List<Stairs> stairsUp,
-            List<Stairs> stairsDown, List<Inhabitant> mobs, List<FilledStash> finds,
+            List<Stairs> stairsDown, List<Inhabitant> mobs, List<FilledStash> finds, List<Entity> scenery,
             Map<String, Object> tessellation, Map<String, Object> generator, Map<String, Object> outline,
             Floor floor, String name) {
 
@@ -235,6 +237,7 @@ public final class Levels {
             stairsDown = List.copyOf(stairsDown);
             mobs = List.copyOf(mobs);
             finds = List.copyOf(finds);
+            scenery = List.copyOf(scenery);
         }
 
         /** The level's area, at area time 0, with no one to act. */
@@ -257,8 +260,8 @@ public final class Levels {
     /**
      * The level at {@code depth}, every choice drawn from {@code rng}, none logged: the way it is
      * made and its wall material ({@link Chance#wallMaterial}), its {@link Ground}, the stairs' masses, and each mob
-     * made and placed ({@link Population#settle}), its floor, and last the finds that
-     * lie on it ({@link Finds#scatter}).
+     * made and placed ({@link Population#settle}), its floor, the finds that
+     * lie on it ({@link Finds#scatter}), and last its scenery ({@link Furnishing}).
      *
      * @param ups how many stairs up it has: as many as lead down to it
      */
@@ -275,9 +278,13 @@ public final class Levels {
         List<Inhabitant> mobs = ground.population().settle(layout, PASSER_RADIUS, rng);
         Floor floor = Floor.values()[chance.index(Floor.values().length)];
         List<FilledStash> finds = new Finds(spawnTable, depth).scatter(ground.box(), layout, rng);
+        List<Entity> there = Stream.<Entity>concat(mobs.stream().map(Inhabitant::creature),
+                finds.stream().map(FilledStash::stash)).toList();
+        List<Entity> scenery = new Furnishing(spawnTable, ground.passerRadius())
+                .furnish(ground.box(), layout, there, rng);
         return new Level(depth, shape.width(), shape.height(), shape.cellSide(), ground.passerRadius(), material,
                 layout.walls(material, Materials.standard().get(Materials.BEDROCK)),
-                layout.cells(), up, down, mobs, finds,
+                layout.cells(), up, down, mobs, finds, scenery,
                 typed(ground.tessellation().type(),
                         ground.tessellation().params(shape.width(), shape.height(), shape.cellSide())),
                 typed(ground.generator().type(), ground.generator().params(ground.passerRadius() + WorldGen.MARGIN)),

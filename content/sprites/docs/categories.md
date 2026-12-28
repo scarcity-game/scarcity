@@ -68,6 +68,11 @@ Slots, anchors and sample colours are in `../sprites.json`, motion in
 - **`fungus`**: a broad spotted cap on a thick rooted stem. Apart from `pillar`
   (organic, curved) and `ooze` (a stem).
 
+- **`lamp`**: a flame in a holder on a bracket, seen from above, its wall to the left.
+- **`lichen`**: flat crusty lobes run together. Apart from `ooze` (no dome, no shine).
+- **`statue`**: a grey figure with a staff on a stepped plinth. Apart from `humanoid`
+  (one colour, the plinth) and `pillar`.
+
 ## Not drawn
 Elementals and vortices, golems, worms, centaurs and nagas, merfolk and fish. Most
 can borrow a category until they have one.

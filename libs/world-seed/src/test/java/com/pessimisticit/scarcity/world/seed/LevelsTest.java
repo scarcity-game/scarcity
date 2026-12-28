@@ -14,6 +14,7 @@ import com.pessimisticit.scarcity.world.model.MaterialPatterns;
 import com.pessimisticit.scarcity.world.model.Materials;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Prototypes;
+import com.pessimisticit.scarcity.world.model.Scenery;
 import com.pessimisticit.scarcity.world.model.Stairs;
 import com.pessimisticit.scarcity.world.model.rules.SpawnTable;
 import java.util.ArrayDeque;
@@ -95,6 +96,11 @@ class LevelsTest {
      * (docs/areas.md, "Cells").
      */
     private static Set<Cell> reached(Levels.Level level, double radius) {
+        return reached(level, radius, Set.of());
+    }
+
+    /** Those of {@link #reached(Levels.Level, double)} it can go to without entering one of {@code shut}. */
+    private static Set<Cell> reached(Levels.Level level, double radius, Set<Cell> shut) {
         Map<String, Cell> cells = new HashMap<>();
         level.cells().forEach(cell -> cells.put(cell.id(), cell));
         Cell up = cellAt(level, level.up());
@@ -104,7 +110,7 @@ class LevelsTest {
             for (Cell.Neighbour neighbour : queue.poll().neighbours()) {
                 if (neighbour.width() != null && neighbour.width() >= 2 * radius) {
                     Cell next = cells.get(neighbour.cell());
-                    if (next.clearance() >= radius && reached.add(next)) {
+                    if (next.clearance() >= radius && !shut.contains(next) && reached.add(next)) {
                         queue.add(next);
                     }
                 }
@@ -145,6 +151,36 @@ class LevelsTest {
                 others.add(stash);
             }
         }
+    }
+
+    @Test
+    void aStatueStandsInNobodysWayAndEverythingElseIsAMarkOffTheWalls() {
+        Map<String, Integer> made = new HashMap<>();
+        for (int seed = 0; seed < 60; seed++) {
+            Levels.Level level = new Levels(SMALL, SpawnTable.of(SpawnTable.DUNGEON))
+                    .make(seed % 17, new SplittableRandom(seed));
+            String which = "seed " + seed;
+            Set<Cell> reached = reached(level, Levels.PASSER_RADIUS);
+            Set<Cell> shut = new HashSet<>();
+            for (Entity piece : level.scenery()) {
+                made.merge(piece.prototype(), 1, Integer::sum);
+                double radius = piece.prototype().equals(Scenery.WALL_LAMP) ? 0.0 : piece.radius();
+                assertClear(level, piece.position(), radius * 0.999, piece.prototype() + ", " + which);
+                if (!piece.overlap()) {
+                    level.cells().stream().filter(cell -> cell.kind().open()
+                            && cell.distanceTo(piece.position()) <= piece.radius() + Levels.PASSER_RADIUS + 0.05)
+                            .forEach(shut::add);
+                }
+            }
+            Set<Cell> left = reached(level, Levels.PASSER_RADIUS, shut);
+            reached.removeAll(shut);
+            assertThat(left).as(which).containsAll(reached);
+            Stream.of(level.stairsUp(), level.stairsDown()).flatMap(List::stream)
+                    .forEach(stairs -> assertThat(shut).as(which).doesNotContain(cellAt(level, stairs.position())));
+            level.finds().forEach(find ->
+                    assertThat(left).as(which).contains(cellAt(level, find.stash().position())));
+        }
+        assertThat(made).containsOnlyKeys(Scenery.WALL_LAMP, Scenery.LICHEN, Scenery.STATUE);
     }
 
     @Test
