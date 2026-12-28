@@ -33,6 +33,7 @@ public final class Panther extends Feline implements Beast {
                 .radius(0.3)
                 .hp(18.0)
                 .level(5.5)
+                .challenge(1.8)
                 .strength(4.5)
                 .dexterity(10.0)
                 .intelligence(2.0)

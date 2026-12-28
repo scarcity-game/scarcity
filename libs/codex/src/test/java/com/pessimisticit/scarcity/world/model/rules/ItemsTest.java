@@ -18,6 +18,7 @@ import com.pessimisticit.scarcity.world.model.Slot;
 import com.pessimisticit.scarcity.world.model.Stash;
 import com.pessimisticit.scarcity.world.model.WorldJson;
 import com.pessimisticit.scarcity.world.model.item.Weapon;
+import com.pessimisticit.scarcity.world.model.mob.Species;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -179,10 +180,11 @@ class ItemsTest {
         new Die(SETTLE, Experience.INSTANCE).run(new Die.Params(GOBLIN), ctx);
         assertThat(ctx.destroyed).containsExactly(GOBLIN);
         assertThat(ctx.items()).isEmpty();
+        Species goblin = (Species) Prototypes.standard().get("goblin");
         assertThat(ctx.triggered.stream().map(effect -> (Object) effect.params()).toList()).containsExactly(
                 new Settle.Params(new Position(5.6, 4.0), item("dagger")),
                 new Settle.Params(new Position(5.6, 4.0), item("leather-cap")),
-                new Experience.Params(GOBLIN, "goblin", 2));
+                new Experience.Params(GOBLIN, "goblin", 2, goblin.challenge(), goblin.speed()));
     }
 
     @Test

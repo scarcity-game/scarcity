@@ -46,6 +46,14 @@ public abstract class Species extends Mob implements FactionMember {
     /** Its game values: every mob of the class is made from them. */
     protected abstract SpeciesProfile profile();
 
+    /**
+     * How hard it is for a character of its level, which its death's experience is a multiple of
+     * ({@link Progression#worth}). Its class's, not stored, so what a mob already in a game is worth follows the class.
+     */
+    public final double challenge() {
+        return profile().challenge();
+    }
+
     /** The principal of the intelligence service that plays every mob of the class. */
     protected abstract String intelligence();
 

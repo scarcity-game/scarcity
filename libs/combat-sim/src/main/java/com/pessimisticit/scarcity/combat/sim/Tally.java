@@ -13,12 +13,14 @@ final class Tally {
     private final int[] blows;
     private final int[] hits;
     private final double[] damage;
+    private final double[] lost;
 
     Tally(int capacity) {
         killTimes = new double[capacity];
         blows = new int[2];
         hits = new int[2];
         damage = new double[2];
+        lost = new double[2];
     }
 
     void add(Outcome outcome) {
@@ -39,6 +41,7 @@ final class Tally {
         blows[side] += outcome.blows();
         hits[side] += outcome.hits();
         damage[side] += outcome.damage();
+        lost[side] += outcome.lost();
     }
 
     int fights() {
@@ -64,6 +67,11 @@ final class Tally {
     /** P(a blow hits), side 0 the left. */
     double hitRate(int side) {
         return blows[side] == 0 ? Double.NaN : (double) hits[side] / blows[side];
+    }
+
+    /** The share of its max hp each fight cost the side, on average, side 0 the left. */
+    double lost(int side) {
+        return lost[side] / fights;
     }
 
     /** The mean damage a hit drew, side 0 the left. */

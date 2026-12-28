@@ -33,6 +33,7 @@ public final class Crocodile extends Lizard implements Reptile {
                 .radius(0.55)
                 .hp(26.0)
                 .level(7.0)
+                .challenge(1.0)
                 .strength(7.0)
                 .dexterity(3.0)
                 .intelligence(1.0)

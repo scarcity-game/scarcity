@@ -33,6 +33,7 @@ public final class Wildcat extends Feline implements Beast {
                 .radius(0.2)
                 .hp(5.0)
                 .level(1.6)
+                .challenge(1.3)
                 .strength(2.5)
                 .dexterity(9.0)
                 .intelligence(2.0)

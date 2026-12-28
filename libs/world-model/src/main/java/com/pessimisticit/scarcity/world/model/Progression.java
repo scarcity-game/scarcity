@@ -47,13 +47,21 @@ public record Progression(double level) {
     /** The {@code k} of strength's and dexterity's {@link Soft} curves in {@link Attributes#regenerationFactor}. */
     public static final double REGENERATION_K = 10.0;
 
-    /** What level 1 takes to cross ({@link #toNext}). */
-    public static final double TO_NEXT_BASE = 10.0;
+    /**
+     * How much more a kill is worth, and a level takes, for each level higher: both grow alike, so a kill of one's own
+     * level is the same share of a level at any level, and a character's level follows how deep it fights more than how
+     * many it kills.
+     */
+    public static final double GROWTH = 1.3;
 
-    /** The power of the character level that {@link #toNext} grows by. */
-    public static final double TO_NEXT_POWER = 2.5;
+    /** What a level takes, in kills of an equal of that level ({@link #EQUAL}). */
+    public static final double KILLS_PER_LEVEL = 8.0;
 
-    private static final double WORTH_POWER = 2.0;
+    /** The challenge of a character's equal: a fight with it costs one its whole hp for each kill, on average. */
+    public static final double EQUAL = 1.0;
+
+    /** The speed, in m/s, of something that walks: a kill's worth is unchanged by it. */
+    private static final double USUAL_SPEED = 1.0;
 
     /** The character level: the floor of {@code level}, at least 1 (a level varied below 1.0 is still level 1). */
     public int characterLevel() {
@@ -61,20 +69,29 @@ public record Progression(double level) {
     }
 
     /**
-     * The experience the death of a creature of this level is worth: {@code level^2}, of its exact level, so a
-     * level 1 kill is worth 1, a level 0.5 kill 0.25 and a level 10 kill 100.
+     * The experience the death of a creature of this exact level is worth: {@code challenge × pace × GROWTH^level}.
+     *
+     * @param challenge how hard its kind is for a character of its level ({@code Species.challenge})
+     * @param speed its speed, in m/s
      */
-    public double worth() {
-        return Math.pow(level, WORTH_POWER);
+    public double worth(double challenge, double speed) {
+        return challenge * pace(speed) * Math.pow(GROWTH, level);
     }
 
     /**
-     * The experience the whole character level of this one takes to cross: {@code 10 × level^2.5}. At level 1 that is
-     * 10 kills of equal level (each worth 1); at level 4, 320 against a worth of 16 each, 20 kills; at level 10, 3162
-     * against 100, about 32.
+     * What a creature's speed multiplies its worth by, since a fast one can't be outrun: 1 at the usual speed, half for
+     * one that can't move, and halfway between 1 and the speed's own ratio otherwise.
+     */
+    private static double pace(double speed) {
+        return (1 + speed / USUAL_SPEED) / 2;
+    }
+
+    /**
+     * The experience the whole character level of this one takes to cross: {@code KILLS_PER_LEVEL × GROWTH^level}, of
+     * the character level.
      */
     public double toNext() {
-        return TO_NEXT_BASE * Math.pow(characterLevel(), TO_NEXT_POWER);
+        return KILLS_PER_LEVEL * Math.pow(GROWTH, characterLevel());
     }
 
     /** The experience still needed to reach the next character level: the part of {@link #toNext} left. */

@@ -80,6 +80,9 @@ controllers of different intelligence, all through the same intents API.
 - **Spawning is rarity times depth.** Rarity is theme, written by hand; depth
   follows from the species' level. Rejected: minimum and maximum floors per
   species (many hand-set ranges, hard edges).
+- **A kill's experience is measured, not chosen.** The simulator says how hard a
+  species is, so a change to its hp or bite changes its worth. The score is the hp it
+  costs, not a win rate: most equal fights are nearly always won or always lost.
 - **A throw has a target and a hit roll, like a strike** (the human's choice).
   Rejected: a scatter in radians that followed the line to whatever it met. Its
   odds depended on every body near the line, and naming those would tell a

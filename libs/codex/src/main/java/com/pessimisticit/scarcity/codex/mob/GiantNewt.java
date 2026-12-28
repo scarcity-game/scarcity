@@ -33,6 +33,7 @@ public final class GiantNewt extends Lizard implements Reptile {
                 .radius(0.15)
                 .hp(4.0)
                 .level(1.2)
+                .challenge(0.29)
                 .strength(1.5)
                 .dexterity(5.0)
                 .intelligence(1.0)

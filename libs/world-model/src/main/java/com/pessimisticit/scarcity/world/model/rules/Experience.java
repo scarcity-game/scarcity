@@ -3,9 +3,11 @@ package com.pessimisticit.scarcity.world.model.rules;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.pessimisticit.scarcity.world.model.Attributes;
 import com.pessimisticit.scarcity.world.model.Check;
+import com.pessimisticit.scarcity.world.model.Creature;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Factions;
 import com.pessimisticit.scarcity.world.model.Progression;
+import com.pessimisticit.scarcity.world.model.mob.Species;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -14,8 +16,8 @@ import java.util.Map;
 /**
  * {@code experience}: what the death of {@code dead} (a creature of exact {@code level}, fraction and all, on side
  * {@code side}) gives the living. {@code die} triggers it, after the dead is gone, with what it needs of it. The
- * amount is {@link Progression#worth worth}({@code level}); it is split among every entity in the area with
- * attributes (a player or a mob, anywhere in the area, not only those that fought) that is hostile to the dead one
+ * amount is its {@link Progression#worth worth}, of its level, challenge and speed; it is split among every entity in
+ * the area with attributes (a player or a mob, anywhere, not only those that fought) that is hostile to the dead one
  * ({@link Factions#hostile}, under the area's game's relations, {@link AreaView#factions()}), in
  * proportion to {@link Progression#weight weight}, the exact level to the {@link Progression#SPLIT_POWER}. Each
  * share raises {@code level} by {@link Progression#advance}, carried over every whole level it crosses, and triggers
@@ -31,12 +33,25 @@ public final class Experience implements Effect<Experience.Params> {
         this.levelUp = levelUp;
     }
 
-    /** {@code side} is the dead one's {@link Entity#side}, null for none; {@code level} its exact level, > 0. */
+    /**
+     * {@code side} is the dead one's {@link Entity#side}, null for none; {@code level} its exact level, > 0;
+     * {@code challenge} its {@link Species#challenge}, {@link Progression#EQUAL} for one of no species, as a character
+     * is; {@code speed} its own, in m/s, 0 when it has none.
+     */
     public record Params(@JsonProperty(required = true) String dead, String side,
-            @JsonProperty(required = true) double level) {
+            @JsonProperty(required = true) double level, @JsonProperty(required = true) double challenge,
+            @JsonProperty(required = true) double speed) {
         public Params {
             Check.of("dead").text(dead);
             Check.of("level").positive(level);
+            Check.of("challenge").positive(challenge);
+            Check.of("speed").nonNegative(speed);
+        }
+
+        static Params of(String dead, Creature creature) {
+            double challenge = creature instanceof Species species ? species.challenge() : Progression.EQUAL;
+            return new Params(dead, creature.side(), creature.attributes().level(), challenge,
+                    creature.speed() == null ? 0.0 : creature.speed());
         }
     }
 
@@ -82,7 +97,7 @@ public final class Experience implements Effect<Experience.Params> {
     @Override
     public void run(Params params, EffectContext ctx) {
         Map<String, Entity> receiving = recipients(params, ctx);
-        double worth = new Progression(params.level()).worth();
+        double worth = new Progression(params.level()).worth(params.challenge(), params.speed());
         double total = receiving.values().stream().mapToDouble(entity -> new Progression(entity.attributes().level())
                 .weight()).sum();
         List<Recipient> parts = new ArrayList<>();

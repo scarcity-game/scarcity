@@ -32,6 +32,7 @@ public final class Mouse extends Rodent implements Vermin {
                 .radius(0.04)
                 .hp(3.0)
                 .level(1.0)
+                .challenge(0.01)
                 .strength(0.5)
                 .dexterity(4.0)
                 .intelligence(1.0)

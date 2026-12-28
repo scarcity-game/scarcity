@@ -32,6 +32,7 @@ public final class Eagle extends Bird implements Winged {
                 .radius(0.15)
                 .hp(8.0)
                 .level(3.0)
+                .challenge(1.3)
                 .strength(2.0)
                 .dexterity(10.0)
                 .intelligence(2.0)

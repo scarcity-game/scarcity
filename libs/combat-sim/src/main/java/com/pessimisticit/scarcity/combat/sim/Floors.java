@@ -3,13 +3,13 @@ package com.pessimisticit.scarcity.combat.sim;
 import com.pessimisticit.scarcity.world.model.Attributes;
 import com.pessimisticit.scarcity.world.model.Progression;
 import com.pessimisticit.scarcity.world.model.Prototypes;
+import com.pessimisticit.scarcity.world.model.mob.Mobs;
+import com.pessimisticit.scarcity.world.model.mob.Species;
 import com.pessimisticit.scarcity.world.model.rules.SpawnTable;
 import java.util.Comparator;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Optional;
 import java.util.SplittableRandom;
 import java.util.stream.Collectors;
 
@@ -78,43 +78,13 @@ record Floors(SpawnTable spawnTable, Roster roster, int floors, int fights, long
 
     /** The share of {@code fights} the character of {@code level} wins against mobs drawn for {@code depth}. */
     private double wins(int depth, double level, SplittableRandom rng) {
-        double judged = roster.fighterLevels().stream().filter(each -> each <= level)
-                .max(Double::compare).orElseThrow();
-        String key = Roster.levelKey(judged);
-        String name = roster.targets().get(key).loadout();
-        Loadout loadout = roster.loadouts().get(name);
-        int characterLevel = new Progression(level).characterLevel();
-        FighterBuild build = new FighterBuild(roster.character(), characterLevel, name, loadout.items(),
-                points(loadout, judged, characterLevel));
+        FighterBuild build = roster.fighterAt(new Progression(level).characterLevel());
         Tally tally = new Tally(fights);
         for (int fight = 0; fight < fights; fight++) {
             Foe foe = new Foe(spawnTable.draw(rng, depth, Double.POSITIVE_INFINITY));
-            Matchup matchup = new Matchup(Matchup.Kind.FIGHTER, key, name, foe.species(), build, foe, null);
-            tally.add(new Duel(matchup).fight(rng));
+            tally.add(new Duel(Matchup.unlisted(build, foe)).fight(rng));
         }
         return tally.leftWinRate();
-    }
-
-    /**
-     * The points {@code loadout} has spent by {@code level}: on the way, skill by skill, from {@code judged}'s to the
-     * next's.
-     */
-    private Map<String, Integer> points(Loadout loadout, double judged, double level) {
-        Map<String, Integer> from = loadout.pointsAt(Roster.levelKey(judged));
-        Optional<Double> next = roster.fighterLevels().stream().filter(each -> each > judged).min(Double::compare);
-        if (next.isEmpty()) {
-            return from;
-        }
-        double way = (level - judged) / (next.get() - judged);
-        Map<String, Integer> points = new LinkedHashMap<>();
-        loadout.pointsAt(Roster.levelKey(next.get())).forEach((skill, then) -> {
-            int now = from.getOrDefault(skill, 0);
-            int spent = (int) Math.floor(now + way * (then - now));
-            if (spent > 0) {
-                points.put(skill, spent);
-            }
-        });
-        return points;
     }
 
     /** A value of a species. */
@@ -133,6 +103,7 @@ record Floors(SpawnTable spawnTable, Roster roster, int floors, int fights, long
     }
 
     private static double worth(String species) {
-        return new Progression(level(species)).worth();
+        Species mob = Mobs.standard().prototype(species).orElseThrow();
+        return new Progression(level(species)).worth(mob.challenge(), mob.speed());
     }
 }

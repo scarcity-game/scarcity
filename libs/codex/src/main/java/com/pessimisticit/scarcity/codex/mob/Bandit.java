@@ -35,6 +35,7 @@ public final class Bandit extends Humanoid implements Outlaws {
                 .radius(0.28)
                 .hp(15.0)
                 .level(4.0)
+                .challenge(0.75)
                 .strength(4.5)
                 .dexterity(5.0)
                 .intelligence(3.0)

@@ -10,6 +10,7 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
 /**
@@ -92,6 +93,33 @@ public record Roster(
     /** A level as the targets name it: {@code 1}, {@code 2.5}. */
     static String levelKey(double level) {
         return level == Math.rint(level) ? Long.toString((long) level) : Double.toString(level);
+    }
+
+    /**
+     * The character at any whole {@code level}: with the loadout of the last level it is judged at, and the points that
+     * loadout has spent on the way to the next, skill by skill; past the last, spent on in the same proportions.
+     */
+    FighterBuild fighterAt(int level) {
+        double judged = fighterLevels.stream().filter(each -> each <= level).max(Double::compare).orElseThrow();
+        String name = targets.get(levelKey(judged)).loadout();
+        Loadout loadout = loadouts.get(name);
+        return new FighterBuild(character, level, name, loadout.items(), points(loadout, judged, level));
+    }
+
+    private Map<String, Integer> points(Loadout loadout, double judged, int level) {
+        Map<String, Integer> from = loadout.pointsAt(levelKey(judged));
+        Optional<Double> next = fighterLevels.stream().filter(each -> each > judged).min(Double::compare);
+        Map<String, Integer> points = new LinkedHashMap<>();
+        Map<String, Integer> toward = next.map(each -> loadout.pointsAt(levelKey(each))).orElse(from);
+        toward.forEach((skill, then) -> {
+            int now = from.getOrDefault(skill, 0);
+            double spent = next.map(each -> now + (level - judged) / (each - judged) * (then - now))
+                    .orElseGet(() -> now * (level - 1) / (judged - 1));
+            if (spent >= 1) {
+                points.put(skill, (int) Math.floor(spent));
+            }
+        });
+        return points;
     }
 
     /** The creatures as combatants, in the roster's order. */

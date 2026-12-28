@@ -90,14 +90,23 @@ record Duel(Matchup matchup) {
     }
 
     private static Outcome outcome(AdvanceResult result, String leftId) {
-        Outcome.Side left = new Outcome.Side();
-        Outcome.Side right = new Outcome.Side();
+        Outcome.Side left = new Outcome.Side(lost(result, leftId));
+        Outcome.Side right = new Outcome.Side(lost(result, foe(leftId)));
         for (var entry : result.log()) {
             if (entry instanceof EffectEntry effect) {
                 count(effect, leftId, left, right);
             }
         }
         return new Outcome(winner(result, leftId), result.area().time(), left, right);
+    }
+
+    /** The share of its max hp {@code id} is missing at the end: 1 once dead, 0 when nothing touched it. */
+    private static double lost(AdvanceResult result, String id) {
+        if (result.destroyed().contains(id)) {
+            return 1.0;
+        }
+        return result.write(id).map(write -> write.entity().asOf(result.area().time()))
+                .map(entity -> 1 - entity.hp() / entity.maxHp()).orElse(0.0);
     }
 
     private static Outcome.Winner winner(AdvanceResult result, String leftId) {

@@ -33,6 +33,7 @@ public final class CaveSpider extends Arachnid implements Swarm {
                 .radius(0.2)
                 .hp(4.0)
                 .level(1.5)
+                .challenge(0.56)
                 .strength(1.8)
                 .dexterity(9.0)
                 .intelligence(1.0)
