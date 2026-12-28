@@ -7820,6 +7820,146 @@
           "frameMs": 0
         }
       }
+    },
+    "gravestone": {
+      "kind": "static",
+      "file": "categories/gravestone.svg",
+      "fallbackColor": "#8b8f94",
+      "slots": {
+        "body": {
+          "paints": "the main mass",
+          "large": true
+        },
+        "accent": {
+          "paints": "the bright bit"
+        },
+        "detail": {
+          "paints": "shade or a second colour"
+        },
+        "outline": {
+          "paints": "the dark edge"
+        }
+      },
+      "states": {
+        "static": {
+          "frames": [
+            "gravestone.static.0"
+          ],
+          "frameMs": 0
+        }
+      }
+    },
+    "stalagmite": {
+      "kind": "static",
+      "file": "categories/stalagmite.svg",
+      "fallbackColor": "#a3937a",
+      "slots": {
+        "body": {
+          "paints": "the main mass",
+          "large": true
+        },
+        "accent": {
+          "paints": "the bright bit"
+        },
+        "detail": {
+          "paints": "shade or a second colour"
+        },
+        "outline": {
+          "paints": "the dark edge"
+        }
+      },
+      "states": {
+        "static": {
+          "frames": [
+            "stalagmite.static.0"
+          ],
+          "frameMs": 0
+        }
+      }
+    },
+    "brazier": {
+      "kind": "static",
+      "file": "categories/brazier.svg",
+      "fallbackColor": "#e0762a",
+      "slots": {
+        "body": {
+          "paints": "the main mass",
+          "large": true
+        },
+        "accent": {
+          "paints": "the bright bit"
+        },
+        "detail": {
+          "paints": "shade or a second colour"
+        },
+        "outline": {
+          "paints": "the dark edge"
+        }
+      },
+      "states": {
+        "static": {
+          "frames": [
+            "brazier.static.0"
+          ],
+          "frameMs": 0
+        }
+      }
+    },
+    "banner": {
+      "kind": "static",
+      "file": "categories/banner.svg",
+      "fallbackColor": "#8a2a2a",
+      "slots": {
+        "body": {
+          "paints": "the main mass",
+          "large": true
+        },
+        "accent": {
+          "paints": "the bright bit"
+        },
+        "detail": {
+          "paints": "shade or a second colour"
+        },
+        "outline": {
+          "paints": "the dark edge"
+        }
+      },
+      "states": {
+        "static": {
+          "frames": [
+            "banner.static.0"
+          ],
+          "frameMs": 0
+        }
+      }
+    },
+    "reeds": {
+      "kind": "static",
+      "file": "categories/reeds.svg",
+      "fallbackColor": "#6f8a42",
+      "slots": {
+        "body": {
+          "paints": "the main mass",
+          "large": true
+        },
+        "accent": {
+          "paints": "the bright bit"
+        },
+        "detail": {
+          "paints": "shade or a second colour"
+        },
+        "outline": {
+          "paints": "the dark edge"
+        }
+      },
+      "states": {
+        "static": {
+          "frames": [
+            "reeds.static.0"
+          ],
+          "frameMs": 0
+        }
+      }
     }
   },
   "overlays": {

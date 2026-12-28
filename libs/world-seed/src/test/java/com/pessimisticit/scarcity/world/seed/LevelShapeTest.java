@@ -56,7 +56,7 @@ class LevelShapeTest {
     private static SplittableRandom afterStrategyAndMaterial(long seed) {
         SplittableRandom rng = new SplittableRandom(seed);
         new Draws(rng).categorical(Levels.STRATEGY_WEIGHTS);
-        new Chance(rng).wallMaterial();
+        new Chance(rng).wallMaterial(List.of());
         return rng;
     }
 

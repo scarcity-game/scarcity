@@ -1,6 +1,6 @@
 // Draws the scenery (docs/areas.md, "Scenery"), a static category each, and their entries in sprites.json:
 // `node scripts/draw/scenery.mjs`. What has a `direction` the client turns to it, so it is drawn pointing right: a lamp
-// has its wall to the left, and lichen looks as good any way round.
+// or a banner has its wall to the left, and lichen and reeds look as good any way round.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { root } from '../lib.mjs';
@@ -33,6 +33,42 @@ function statue({ body, accent, detail }) {
     + `<path d="M -2.4 -10.6 Q -1.8 -12 0.2 -12.2" fill="none" stroke="${accent}"/>`;
 }
 
+function gravestone({ body, accent, detail }) {
+  return `<ellipse cx="0" cy="11.5" rx="11.5" ry="2.8" fill="${detail}"/>`
+    + `<path d="M -8 11 L -8 -4 C -8 -13.5 8 -13.5 8 -4 L 8 11 Z" fill="${body}"/>`
+    + `<path d="M 0 -7.5 L 0 2.5 M -3.6 -4 L 3.6 -4 M -4 6.5 L 4 6.5" fill="none" stroke="${detail}" stroke-width="2"/>`
+    + `<path d="M -5.6 -3 C -5.6 -7 -3.6 -9 -1.4 -9.4" fill="none" stroke="${accent}"/>`;
+}
+
+function stalagmite({ body, accent, detail }) {
+  return poly('-13,12 -8.6,0 -4.5,12', detail) + poly('4,12 8.8,-3 13,12', detail) + poly('-7,13 -0.8,-13.5 7,13', body)
+    + `<path d="M -4 5 C -2 6.5 1.5 6.5 4.4 4.6 M -2.4 -2 C -1 -1 1 -1 2.4 -2.4" fill="none" stroke="${detail}"/>`
+    + `<path d="M -1.6 -7 L -4.4 8.6" fill="none" stroke="${accent}"/>`;
+}
+
+function brazier({ body, accent, detail }) {
+  return `<g stroke="none">${circle(0, -3, 12.6, accent, ' fill-opacity="0.3"')}</g>`
+    + `<path d="M -5 5 L -8.5 13 M 5 5 L 8.5 13 M 0 6 L 0 13.5" fill="none" stroke-width="2.6"/>`
+    + `<path d="M -6.5 -0.5 C -8 -6 -3.4 -7 -4 -12 C 0 -10 0.6 -8 1 -13.5 C 4.6 -10 7.8 -6 6.5 -0.5 Z" fill="${detail}"/>`
+    + `<path d="M -3 -0.5 C -3.4 -4 -0.4 -4.4 0.4 -8 C 2.6 -5.6 3.6 -3 3 -0.5 Z" fill="${accent}" stroke="none"/>`
+    + `<path d="M -10 -1 L 10 -1 C 9 5 5 7.5 0 7.5 C -5 7.5 -9 5 -10 -1 Z" fill="${body}"/>`;
+}
+
+// Seen from the floor, it hangs from a pole along the wall to its left, its foot towards the room.
+function banner({ body, accent, detail }) {
+  return rect(-9, -11, 3.4, 22, detail) + poly('-6,-8.5 9,-8.5 5,-4.2 9,0 5,4.2 9,8.5 -6,8.5', body)
+    + `<path d="M -3.4 -8.5 L -3.4 8.5" fill="none" stroke="${accent}"/>` + poly('-0.8,0 1.6,-3.4 4,0 1.6,3.4', accent);
+}
+
+function reeds({ body, accent, detail }) {
+  const stems = [[-9, 11, -11, -5], [-4.5, 12, -4, -10], [0.5, 11, 3, -6], [5, 12, 7.5, -11], [9.5, 11, 12, -3]];
+  const stem = ([x1, y1, x2, y2], colour, width) => `<path d="M ${x1} ${y1} Q ${x1} ${(y1 + y2) / 2} ${x2} ${y2}" fill="none" stroke="${colour}" stroke-width="${width}"/>`;
+  const leaf = (x, tip) => `<path d="M ${x} 12 Q ${x} 3 ${tip} -1 Q ${x + 2} 5 ${x + 2.2} 12 Z" fill="${accent}"/>`;
+  return stems.map((each) => stem(each, OUTLINE, 3.6)).join('') + stems.map((each) => stem(each, body, 1.8)).join('')
+    + leaf(-7.5, -13) + leaf(2, -1.5) + leaf(6.5, 12.5)
+    + stems.filter((_, index) => index % 2 === 1).map(([, , x, y]) => `<ellipse cx="${x}" cy="${y}" rx="1.9" ry="4" fill="${detail}"/>`).join('');
+}
+
 const GENERIC = {
   body: { paints: 'the main mass', large: true },
   accent: { paints: 'the bright bit' },
@@ -43,6 +79,11 @@ const SCENERY = {
   lamp: { draw: lamp, fallbackColor: '#e8b34a' },
   lichen: { draw: lichen, fallbackColor: '#7f9a5a' },
   statue: { draw: statue, fallbackColor: '#9a958c' },
+  gravestone: { draw: gravestone, fallbackColor: '#8b8f94' },
+  stalagmite: { draw: stalagmite, fallbackColor: '#a3937a' },
+  brazier: { draw: brazier, fallbackColor: '#e0762a' },
+  banner: { draw: banner, fallbackColor: '#8a2a2a' },
+  reeds: { draw: reeds, fallbackColor: '#6f8a42' },
 };
 
 const manifestPath = join(root, 'sprites.json');

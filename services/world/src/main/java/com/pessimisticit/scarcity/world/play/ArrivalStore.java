@@ -4,7 +4,9 @@ import com.pessimisticit.scarcity.observability.Spans;
 import com.pessimisticit.scarcity.resourcemodel.ResourceStore;
 import com.pessimisticit.scarcity.world.engine.AdvanceResult;
 import com.pessimisticit.scarcity.world.levels.LevelMaker;
+import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.Entity;
+import com.pessimisticit.scarcity.world.model.Game;
 import com.pessimisticit.scarcity.world.model.Resource;
 import com.pessimisticit.scarcity.world.model.ResourceKind;
 import com.pessimisticit.scarcity.world.model.Stairs;
@@ -52,7 +54,8 @@ class ArrivalStore {
         List<Stairs> leading = result.writes().stream()
                 .filter(write -> write.resource() instanceof Stairs stairs && toArea.equals(stairs.toArea()))
                 .map(write -> (Stairs) write.entity()).toList();
-        Levels.Level level = levelMaker.make(result.area().depth() + 1, leading.size());
+        Levels.Level level = levelMaker.make(below(result.area(), leading.getFirst()), leading.size(),
+                resourceStore.get(game).map(Game.class::cast).map(Game::seed).orElse(null));
         resourceStore.create(level.area().withId(toArea), game);
         List<Resource> children = new ArrayList<>();
         for (int i = 0; i < leading.size(); i++) {
@@ -75,6 +78,11 @@ class ArrivalStore {
         mobs.forEach(mob -> mob.storeItems(resourceStore));
         finds.forEach(find -> find.storeItems(resourceStore));
         return level;
+    }
+
+    /** Where {@code stairs} of {@code area} lead down to. */
+    private static LevelMaker.Place below(Area area, Stairs stairs) {
+        return new LevelMaker.Place(stairs.branch() == null ? area.branch() : stairs.branch(), area.depth() + 1);
     }
 
     /** Puts {@code placeholder} in {@code toArea}, under a new id. */

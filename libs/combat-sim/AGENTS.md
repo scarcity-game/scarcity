@@ -22,8 +22,8 @@ and never edit them by hand.
   `Duel` to use the action, then list it. Never list one it doesn't use, unless it
   hurts no one. The same goes for what a blow does besides damage.
 - The same roster, count and seed give the same report.
-- `floors.md` is what to tune `MainDungeon` (`libs/codex`) against. Its table of
-  floors leaves out regained hp, groups and the floor's kit qualities.
+- `floors.md` is what to tune `MainDungeon` and the wings (`libs/codex`) against. Its
+  tables leave out regained hp, groups and the floor's kit qualities.
 - Its second part (`FirstFloor`, `Siege`) follows a new character through floor 0:
   groups, rest between them, and the potions it starts with.
 

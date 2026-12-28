@@ -22,6 +22,21 @@ public final class Scenery extends Fixed {
     /** The prototype of a statue, which nothing sees past or walks through. */
     public static final String STATUE = "statue";
 
+    /** The prototype of a gravestone, which nothing walks through; one sees over it. */
+    public static final String GRAVESTONE = "gravestone";
+
+    /** The prototype of a stalagmite, as solid as a gravestone. */
+    public static final String STALAGMITE = "stalagmite";
+
+    /** The prototype of a brazier, as solid as a gravestone. It burns nobody. */
+    public static final String BRAZIER = "brazier";
+
+    /** The prototype of a banner on a wall. */
+    public static final String BANNER = "banner";
+
+    /** The prototype of reeds on the ground, which one walks through and sees through. */
+    public static final String REEDS = "reeds";
+
     /** The corners of the outline an opaque one hides things with, on the circle it is. */
     private static final int CORNERS = 8;
 

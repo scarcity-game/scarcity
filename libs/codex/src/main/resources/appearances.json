@@ -13,6 +13,11 @@
     "wall-lamp": {"category":"lamp","colours":{"body":"#6a655c","accent":"#ffce6a","detail":"#8a6a34","outline":"#231d17"},"overlays":[]},
     "lichen": {"category":"lichen","colours":{"body":"#7f9a5a","accent":"#b4c47a","detail":"#5f7a48","outline":"#3e5230"},"overlays":[]},
     "statue": {"category":"statue","colours":{"body":"#9a958c","accent":"#c8c4ba","detail":"#6e6a62","outline":"#231d17"},"overlays":[]},
+    "gravestone": {"category":"gravestone","colours":{"body":"#8b8f94","accent":"#c2c6ca","detail":"#5e6268","outline":"#231d17"},"overlays":[]},
+    "stalagmite": {"category":"stalagmite","colours":{"body":"#a3937a","accent":"#cdbfa4","detail":"#7a6b55","outline":"#2a2218"},"overlays":[]},
+    "brazier": {"category":"brazier","colours":{"body":"#4a4a50","accent":"#ffb040","detail":"#e0562a","outline":"#17130f"},"overlays":[]},
+    "banner": {"category":"banner","colours":{"body":"#8a2a2a","accent":"#d8b45a","detail":"#5e1a1e","outline":"#231d17"},"overlays":[]},
+    "reeds": {"category":"reeds","colours":{"body":"#6f8a42","accent":"#a8b85e","detail":"#8a6a3a","outline":"#33411f"},"overlays":[]},
     "stash": {"category":"stash","colours":{"accent":"#c8963e","body":"#8a7d68","detail":"#5b5349","outline":"#231d17"},"overlays":[]}
   },
   "equipment": {

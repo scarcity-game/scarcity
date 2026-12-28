@@ -26,6 +26,8 @@ public final class Stairs extends Fixed {
 
     private String leadsTo;
 
+    private String branch;
+
     private Taken taken;
 
     /**
@@ -79,6 +81,21 @@ public final class Stairs extends Fixed {
         Stairs copy = copy();
         copy.leadsTo = place;
         copy.validate();
+        return copy;
+    }
+
+    /**
+     * The name of the branch they lead down into ({@link Area#branch}), when it is not the one their own area is in;
+     * null: it is.
+     */
+    public String branch() {
+        return branch;
+    }
+
+    /** The same stairs, the entrance of the wing {@code name}, whose first area is called {@code place}. */
+    public Stairs into(String name, String place) {
+        Stairs copy = withLeadsTo(place);
+        copy.branch = name;
         return copy;
     }
 

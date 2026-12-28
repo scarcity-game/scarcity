@@ -29,14 +29,21 @@ record Finds(SpawnTable spawnTable, int depth) {
 
     /**
      * The finds of the level laid out as {@code layout} in {@code box} ({@link #scatter}), then at the branch's bottom
-     * its prize, where the generator put stairs down: the farthest from the first stairs up.
+     * its prize or its hoard, where the generator put stairs down: the farthest from the first stairs up.
      */
     List<FilledStash> lie(LevelShape.Box box, Layout layout, RandomGenerator rng) {
         List<FilledStash> finds = new ArrayList<>(scatter(box, layout, rng));
         DungeonBranch branch = spawnTable.dungeonBranch();
-        if (depth >= branch.bottom() && branch.prize() != null) {
-            Item prize = new ItemTemplate(branch.prize()).make(rng);
-            finds.add(FilledStash.at(layout.down(), List.of(prize.withId(ResourceKind.ITEM.newId(rng)))));
+        List<Item> treasure = new ArrayList<>();
+        if (branch.isBottom(depth)) {
+            if (branch.prize() != null) {
+                treasure.add(new ItemTemplate(branch.prize()).make(rng));
+            }
+            treasure.addAll(spawnTable.hoard(rng, depth));
+        }
+        if (!treasure.isEmpty()) {
+            finds.add(FilledStash.at(layout.down(),
+                    treasure.stream().map(item -> item.<Item>withId(ResourceKind.ITEM.newId(rng))).toList()));
         }
         return finds;
     }

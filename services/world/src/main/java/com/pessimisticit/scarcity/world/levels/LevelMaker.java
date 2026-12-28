@@ -1,7 +1,11 @@
 package com.pessimisticit.scarcity.world.levels;
 
+import com.pessimisticit.scarcity.world.model.GameSeed;
+import com.pessimisticit.scarcity.world.model.rules.Dungeon;
+import com.pessimisticit.scarcity.world.model.rules.DungeonBranch;
 import com.pessimisticit.scarcity.world.model.rules.SpawnTable;
 import com.pessimisticit.scarcity.world.seed.Levels;
+import java.util.List;
 import java.util.random.RandomGenerator;
 import org.springframework.stereotype.Component;
 
@@ -13,24 +17,35 @@ import org.springframework.stereotype.Component;
 public class LevelMaker {
 
     private final RandomGenerator rng;
-    private final Levels levels;
+    private final LevelProperties levelProperties;
+    private final Dungeon dungeon;
     private final LevelLog levelLog;
 
     LevelMaker(RandomGenerator rng, LevelProperties levelProperties, LevelLog levelLog,
-            SpawnTable spawnTable) {
+            Dungeon dungeon) {
         this.rng = rng;
-        this.levels = new Levels(levelProperties.ranges(), spawnTable);
+        this.levelProperties = levelProperties;
+        this.dungeon = dungeon;
         this.levelLog = levelLog;
     }
 
     /** A game's first level. */
     public Levels.Level first() {
-        return make(0, 1);
+        return make(new Place(null, 0), 1, null);
     }
 
-    /** The level at {@code depth}, with {@code ups} stairs up. */
-    public Levels.Level make(int depth, int ups) {
-        return levels.make(depth, ups, rng);
+    /** Where a level is: the name of its branch, null for the main dungeon, and its depth. */
+    public record Place(String branch, int depth) {
+    }
+
+    /**
+     * The level at {@code place}, with {@code ups} stairs up, in the game made from {@code seed} (null: it has none):
+     * a level of the main dungeon has the entrances that game has there ({@link Dungeon#wingsFrom}).
+     */
+    public Levels.Level make(Place place, int ups, GameSeed seed) {
+        SpawnTable table = dungeon.branch(place.branch());
+        List<DungeonBranch> wings = table.equals(dungeon.main()) ? dungeon.wingsFrom(place.depth(), seed) : List.of();
+        return new Levels(levelProperties.ranges(), table).make(place.depth(), ups, wings, rng);
     }
 
     /** Begins the log of {@code areaId}, a made {@code level}, with how it was made. */

@@ -72,6 +72,13 @@ Slots, anchors and sample colours are in `../sprites.json`, motion in
 - **`lichen`**: flat crusty lobes run together. Apart from `ooze` (no dome, no shine).
 - **`statue`**: a grey figure with a staff on a stepped plinth. Apart from `humanoid`
   (one colour, the plinth) and `pillar`.
+- **`gravestone`**: a rounded slab with a cross on a mound.
+- **`stalagmite`**: three stone spikes, the middle one tall. Apart from `pillar`
+  (pointed).
+- **`brazier`**: a bowl of flames on three legs, in a glow.
+- **`banner`**: a swallow-tailed cloth, seen like the lamp, its pole along the wall to
+  the left.
+- **`reeds`**: upright stems, two with brown heads.
 
 ## Not drawn
 Elementals and vortices, golems, worms, centaurs and nagas, merfolk and fish. Most

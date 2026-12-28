@@ -6,7 +6,7 @@ import com.pessimisticit.scarcity.world.WorldSeedProperties;
 import com.pessimisticit.scarcity.world.levels.LevelLog;
 import com.pessimisticit.scarcity.world.levels.LevelProperties;
 import com.pessimisticit.scarcity.world.model.character.Characters;
-import com.pessimisticit.scarcity.world.model.rules.SpawnTable;
+import com.pessimisticit.scarcity.world.model.rules.Dungeon;
 import com.pessimisticit.scarcity.world.play.AreaAdvance;
 import com.pessimisticit.scarcity.world.seed.Seeder;
 import java.util.random.RandomGenerator;
@@ -29,17 +29,17 @@ public class GamesConfig {
         return Characters.standard();
     }
 
-    /** What lives on the levels of a dive: the main dungeon's mobs. */
+    /** What the levels of a dive and a descent are made from. */
     @Bean
-    SpawnTable spawnTable() {
-        return SpawnTable.of(SpawnTable.DUNGEON);
+    Dungeon dungeon() {
+        return Dungeon.standard();
     }
 
     /** What the seeded dive game is made from. */
     @Bean
     Seeder.Recipe seedRecipe(RandomGenerator rng, WorldBuildProperties worldBuildProperties,
-            LevelProperties levelProperties, SpawnTable spawnTable) {
-        return new Seeder.Recipe(rng, worldBuildProperties.sha(), levelProperties.ranges(), spawnTable);
+            LevelProperties levelProperties, Dungeon dungeon) {
+        return new Seeder.Recipe(rng, worldBuildProperties.sha(), levelProperties.ranges(), dungeon.main());
     }
 
     @Bean

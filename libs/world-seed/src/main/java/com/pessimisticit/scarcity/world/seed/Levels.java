@@ -22,6 +22,7 @@ import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Stairs;
 import com.pessimisticit.scarcity.world.model.rules.DungeonBranch;
 import com.pessimisticit.scarcity.world.model.rules.SpawnTable;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -200,11 +201,28 @@ public final class Levels {
 
     private final LevelShape.Ranges ranges;
     private final SpawnTable spawnTable;
+    private final Map<Strategy, Double> ways;
 
     /** Levels sized from {@code ranges}, their mobs and finds from {@code spawnTable}. */
     public Levels(LevelShape.Ranges ranges, SpawnTable spawnTable) {
         this.ranges = ranges;
         this.spawnTable = spawnTable;
+        this.ways = waysOf(spawnTable.dungeonBranch());
+    }
+
+    /** The ways a level of {@code branch} may be made, by how likely, in the draw's order. */
+    private static Map<Strategy, Double> waysOf(DungeonBranch branch) {
+        if (!STRATEGIES.containsAll(branch.ways().keySet())) {
+            throw new IllegalArgumentException("ways: " + branch.ways().keySet() + " are not all in " + STRATEGIES);
+        }
+        Map<Strategy, Double> ways = new LinkedHashMap<>();
+        for (Strategy way : WAYS) {
+            Double weight = branch.ways().isEmpty() ? Double.valueOf(way.weight()) : branch.ways().get(way.name());
+            if (weight != null) {
+                ways.put(way, weight);
+            }
+        }
+        return ways;
     }
 
     /** The main dungeon's levels, its mobs and items, at full size. */
@@ -222,13 +240,13 @@ public final class Levels {
      * the {@code finds} on its floor (their stashes without ids), its {@code scenery} (without ids), and how it was
      * made: the {@code tessellation} and
      * {@code generator}, each {@code {type, params}} (docs/log.md, {@code snapshot}), the {@code floor}, and the area's
-     * {@code name}.
+     * {@code name} and {@code branch}.
      */
     public record Level(int depth, double width, double height, double cellSide, double passage, Material material,
             List<Entity> walls, List<Cell> cells, List<Stairs> stairsUp,
             List<Stairs> stairsDown, List<Inhabitant> mobs, List<FilledStash> finds, List<Entity> scenery,
             Map<String, Object> tessellation, Map<String, Object> generator, Map<String, Object> outline,
-            Floor floor, String name) {
+            Floor floor, String name, String branch) {
 
         public Level {
             walls = List.copyOf(walls);
@@ -243,7 +261,7 @@ public final class Levels {
         /** The level's area, at area time 0, with no one to act. */
         public Area area() {
             return new Area(name, 0.0, depth, null, List.of()).withPassage(passage)
-                    .withFloor(floor);
+                    .withFloor(floor).withBranch(branch);
         }
 
         /** Where a game's first traveller starts: on the first stairs up. */
@@ -254,7 +272,7 @@ public final class Levels {
 
     /** The level at {@code depth} with one stairs up, as a game's first has. */
     public Level make(int depth, RandomGenerator rng) {
-        return make(depth, 1, rng);
+        return make(depth, 1, List.of(), rng);
     }
 
     /**
@@ -263,21 +281,23 @@ public final class Levels {
      * made and placed ({@link Population#settle}), its floor, the finds that
      * lie on it ({@link Finds#lie}), and last its scenery ({@link Furnishing}).
      *
-     * @param ups how many stairs up it has: as many as lead down to it
+     * @param ups   how many stairs up it has: as many as lead down to it
+     * @param wings the wings it has an entrance to, a stairs down each
      */
-    public Level make(int depth, int ups, RandomGenerator rng) {
+    public Level make(int depth, int ups, List<DungeonBranch> wings, RandomGenerator rng) {
+        DungeonBranch branch = spawnTable.dungeonBranch();
         Chance chance = new Chance(rng);
-        Strategy way = WAYS.get(chance.categorical(STRATEGY_WEIGHTS));
-        Material material = chance.wallMaterial();
-        Ground ground = roomyGround(way, depth, ups, rng);
+        Strategy way = List.copyOf(ways.keySet()).get(chance.categorical(List.copyOf(ways.values())));
+        Material material = chance.wallMaterial(branch.walls());
+        Ground ground = roomyGround(way, depth, branch.isBottom(depth) ? new WorldGen.StairCount(ups, 1, 1)
+                : new WorldGen.StairCount(ups, branch.minStairsDown() + wings.size(),
+                        branch.maxStairsDown() + wings.size()), 1 + wings.size(), rng);
         LevelShape shape = ground.shape();
         Layout layout = ground.layout();
         List<Stairs> up = layout.ups().stream().map(at -> varied(Stairs.up("stairs up"), at, rng)).toList();
-        Stairs leading = Stairs.down("stairs down").withLeadsTo(spawnTable.dungeonBranch().areaName(depth + 1));
-        boolean bottom = depth >= spawnTable.dungeonBranch().bottom();
-        List<Stairs> down = bottom ? List.of() : layout.downs().stream().map(at -> varied(leading, at, rng)).toList();
+        List<Stairs> down = branch.isBottom(depth) ? List.of() : down(depth, wings, layout.downs(), rng);
         List<Inhabitant> mobs = ground.population().settle(layout, PASSER_RADIUS, rng);
-        Floor floor = Floor.values()[chance.index(Floor.values().length)];
+        Floor floor = branch.floors().get(chance.index(branch.floors().size()));
         List<FilledStash> finds = new Finds(spawnTable, depth).lie(ground.box(), layout, rng);
         List<Entity> there = Stream.<Entity>concat(mobs.stream().map(Inhabitant::creature),
                 finds.stream().map(FilledStash::stash)).toList();
@@ -290,7 +310,22 @@ public final class Levels {
                         ground.tessellation().params(shape.width(), shape.height(), shape.cellSide())),
                 typed(ground.generator().type(), ground.generator().params(ground.passerRadius() + WorldGen.MARGIN)),
                 typed(ground.outline().type(), ground.outline().params()),
-                floor, spawnTable.dungeonBranch().areaName(depth));
+                floor, branch.areaName(depth), branch.name());
+    }
+
+    /**
+     * A stairs down {@code at} each place: the first and those after the wings' to the next area of the branch, the
+     * second and on to {@code wings}, each in its turn.
+     */
+    private List<Stairs> down(int depth, List<DungeonBranch> wings, List<Position> at, RandomGenerator rng) {
+        Stairs further = Stairs.down("stairs down").withLeadsTo(spawnTable.dungeonBranch().areaName(depth + 1));
+        List<Stairs> down = new ArrayList<>();
+        for (Position position : at) {
+            int wing = down.size() - 1;
+            down.add(varied(wing < 0 || wing >= wings.size() ? further
+                    : further.into(wings.get(wing).name(), wings.get(wing).areaName(depth + 1)), position, rng));
+        }
+        return down;
     }
 
     /**
@@ -300,25 +335,27 @@ public final class Levels {
     private static final int GROUND_ATTEMPTS = 10;
 
     /**
-     * A ground of {@code way} with at least the branch's {@code minFloorArea} of floor and room for {@code ups} stairs
-     * up. Another is drawn again whole, its size and openness too, since either may be why it is small.
+     * A ground of {@code way} with at least the branch's {@code minFloorArea} of floor and room for all of the
+     * {@code stairs} up and at least {@code leastDowns} down. Another is drawn again whole, its size and openness too,
+     * since either may be why it is small.
      *
      * @throws IllegalStateException if none had room for the stairs: each of them leads up to one already there
      */
-    private Ground roomyGround(Strategy way, int depth, int ups, RandomGenerator rng) {
+    private Ground roomyGround(Strategy way, int depth, WorldGen.StairCount stairs, int leastDowns,
+            RandomGenerator rng) {
         double least = spawnTable.dungeonBranch().minFloorArea();
         Ground roomiest = null;
         for (int attempt = 0; attempt < GROUND_ATTEMPTS && (roomiest == null || roomiest.floorArea() < least);
                 attempt++) {
-            Ground next = ground(way, depth, ups, rng);
-            if (next.layout().ups().size() == ups
+            Ground next = ground(way, depth, stairs, rng);
+            if (next.layout().ups().size() == stairs.ups() && next.layout().downs().size() >= leastDowns
                     && (roomiest == null || next.floorArea() > roomiest.floorArea())) {
                 roomiest = next;
             }
         }
         if (roomiest == null) {
-            throw new IllegalStateException("level at depth " + depth + ": no room for " + ups + " stairs up in "
-                    + GROUND_ATTEMPTS + " attempts");
+            throw new IllegalStateException("level at depth " + depth + ": no room for " + stairs.ups()
+                    + " stairs up and " + leastDowns + " down in " + GROUND_ATTEMPTS + " attempts");
         }
         return roomiest;
     }
@@ -329,7 +366,7 @@ public final class Levels {
      * openness, a Voronoi level's relaxation rounds, then the layout. An extra large first floor has the mobs of an
      * ordinary one, whose size is drawn after its own: a new character is as weak in a bigger one.
      */
-    private Ground ground(Strategy way, int depth, int ups, RandomGenerator rng) {
+    private Ground ground(Strategy way, int depth, WorldGen.StairCount stairs, RandomGenerator rng) {
         Chance chance = new Chance(rng);
         DungeonBranch branch = spawnTable.dungeonBranch();
         boolean large = branch.extraLargeDepths().contains(depth);
@@ -344,9 +381,7 @@ public final class Levels {
         Tessellation tessellation = way.tessellation().of(chance);
         Layout layout = new WorldGen(tessellation, generator)
                 .make(new WorldGen.Frame(shape.width(), shape.height(), shape.cellSide(), outline),
-                        depth >= branch.bottom() ? new WorldGen.StairCount(ups, 1, 1)
-                                : new WorldGen.StairCount(ups, branch.minStairsDown(), branch.maxStairsDown()),
-                        passerRadius, rng);
+                        stairs, passerRadius, rng);
         return new Ground(box, population, passerRadius, shape, outline, generator, tessellation, layout);
     }
 

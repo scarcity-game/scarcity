@@ -1,6 +1,8 @@
 package com.pessimisticit.scarcity.world.levels;
 
 import com.pessimisticit.scarcity.world.model.Draws;
+import com.pessimisticit.scarcity.world.model.GameSeed;
+import com.pessimisticit.scarcity.world.model.rules.Dungeon;
 import com.pessimisticit.scarcity.world.model.rules.SpawnTable;
 import com.pessimisticit.scarcity.world.seed.LevelShape;
 import com.pessimisticit.scarcity.world.seed.Levels;
@@ -22,9 +24,9 @@ public class ChosenLevels extends LevelMaker {
     private final SpawnTable spawnTable;
     private final AtomicReference<Levels.Level> next;
 
-    ChosenLevels(RandomGenerator rng, LevelProperties levelProperties, LevelLog levelLog, SpawnTable spawnTable) {
-        super(rng, levelProperties, levelLog, spawnTable);
-        this.spawnTable = spawnTable;
+    ChosenLevels(RandomGenerator rng, LevelProperties levelProperties, LevelLog levelLog, Dungeon dungeon) {
+        super(rng, levelProperties, levelLog, dungeon);
+        this.spawnTable = dungeon.main();
         this.next = new AtomicReference<>();
     }
 
@@ -45,8 +47,8 @@ public class ChosenLevels extends LevelMaker {
     }
 
     @Override
-    public Levels.Level make(int depth, int ups) {
+    public Levels.Level make(Place place, int ups, GameSeed seed) {
         Levels.Level chosen = next.getAndSet(null);
-        return chosen == null ? super.make(depth, ups) : chosen;
+        return chosen == null ? super.make(place, ups, seed) : chosen;
     }
 }

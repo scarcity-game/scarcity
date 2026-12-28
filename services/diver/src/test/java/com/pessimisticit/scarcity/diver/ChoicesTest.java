@@ -141,6 +141,21 @@ class ChoicesTest {
     }
 
     @Test
+    void itPassesTheNearerEntranceOfAWingAsThatEndsBeforeTheBottom() {
+        Entity self = level(4.0, 4.0, false);
+        String wing = "entity:00000000-0000-4000-8000-0000000000f1";
+        Map<String, Entity> entities = new LinkedHashMap<>();
+        entities.put(self.id(), self);
+        entities.put(wing, Stairs.down("stairs").into("graveyard", "Graveyard")
+                .withPosition(new Position(5.0, 4.0)).withId(wing));
+        entities.put(Fixtures.STAIRS_DOWN,
+                Stairs.down("stairs").withPosition(new Position(0.0, 4.0)).withId(Fixtures.STAIRS_DOWN));
+        AreaView view = AreaView.of(StubWorld.AREA, new Area(StubWorld.AREA, 0.0), entities);
+        assertThat(new Stairway().down(new Choice.Situation(turn(), self, view))).map(Entity::id)
+                .contains(Fixtures.STAIRS_DOWN);
+    }
+
+    @Test
     void besideTheStairsUpItStillGoesForTheStairsDown() {
         Entity self = level(5.0, 4.5, true);
         assertThat(open(self)).containsExactly("step");
