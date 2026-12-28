@@ -28,6 +28,9 @@ and never edit them by hand.
   groups, rest between them, and the potions it starts with.
 
 ## Tuning
+- **`milestones` in `roster.json`** are the gear and points the character has from
+  those levels on. They only serve `challenge` and `floors.md`, which need a character
+  of every level. Keep the gear what it could have found by then.
 - **`targets` in `roster.json` are the design, not the current rates.** Tune the
   rules toward them. A missed target doesn't fail the build; a stale report does.
 - Tune a creature or the character in `libs/codex`. The roster only names them.

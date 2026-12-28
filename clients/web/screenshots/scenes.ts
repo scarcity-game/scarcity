@@ -753,6 +753,18 @@ export const scenes: Scene[] = [
     },
   },
   {
+    name: 'sheet-highest',
+    path: `${DESCENT_BASE}1${DESCENT_AREA}`,
+    title: 'Dungeon 2',
+    show: async (page) => {
+      await page.route('**/api/world/sheet?*', (route) =>
+        route.fulfill({ json: { ...(busySheet as object), level: { level: 64 } } }),
+      );
+      await characterSheet(page);
+      await scrollTo(page, 'Level 64');
+    },
+  },
+  {
     name: 'sheet-actions',
     path: `${DESCENT_BASE}1${DESCENT_AREA}`,
     title: 'Dungeon 2',

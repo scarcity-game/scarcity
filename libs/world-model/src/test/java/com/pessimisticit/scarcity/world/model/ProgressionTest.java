@@ -58,6 +58,14 @@ class ProgressionTest {
     }
 
     @Test
+    void theHighestLevelIsKeptWhateverIsGained() {
+        assertThat(new Progression(63.5).advance(1e30)).isEqualTo(64.0);
+        assertThat(new Progression(64.0).advance(1e30)).isEqualTo(64.0);
+        assertThat(new Progression(63.9).highest()).isFalse();
+        assertThat(new Progression(64.0).highest()).isTrue();
+    }
+
+    @Test
     void exactlyEnoughLandsOnTheWholeNumber() {
         assertThat(new Progression(1.0).advance(new Progression(1).toNext())).isEqualTo(2.0);
     }

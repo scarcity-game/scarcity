@@ -43,8 +43,9 @@ export interface Health {
 
 export interface Level {
   level: number;
-  toNext: Breakdown;
-  left: Breakdown;
+  /** Absent, as `left` is, at the highest level: there is no next. */
+  toNext?: Breakdown;
+  left?: Breakdown;
 }
 
 export interface StatEffect {

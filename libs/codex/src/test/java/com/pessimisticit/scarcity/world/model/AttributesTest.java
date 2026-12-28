@@ -26,8 +26,8 @@ class AttributesTest {
         Entity dog = Prototypes.standard().get("wild-dog");
         assertThat(goblin.faction()).isEqualTo("goblin");
         assertThat(dog.faction()).isEqualTo("beast");
-        assertThat(goblin.attributes()).isEqualTo(new Attributes(2.0, 2.2, 5.0, 3.0));
-        assertThat(dog.attributes()).isEqualTo(new Attributes(1.8, 3.0, 8.0, 1.0));
+        assertThat(goblin.attributes()).isEqualTo(new Attributes(2.4, 2.2, 5.0, 3.0));
+        assertThat(dog.attributes()).isEqualTo(new Attributes(2.1, 3.0, 8.0, 1.0));
         assertThat(goblin.actions()).containsExactly("step", "wait", "strike", "traverse", "yell", "sleep");
         assertThat(dog.actions()).containsExactly("step", "wait", "strike", "traverse", "yell", "sleep");
         assertThat(dog.speed()).isGreaterThan(goblin.speed());

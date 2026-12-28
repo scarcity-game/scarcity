@@ -10,24 +10,24 @@ Each species as the game defines it: hp, attributes (strength / dexterity), natu
 
 | creature | level | hp | str / dex | natural weapon | natural armour | kit |
 |---|---|---|---|---|---|---|
-| giant rat | 0.5 | 3.00 | 0.80 / 6.00 | 0.60 0/100/0%, reach 0.08, 0.80 s | – | – |
+| giant rat | 0.42 | 3.00 | 0.80 / 6.00 | 0.60 0/100/0%, reach 0.08, 0.80 s | – | – |
 | jackal | 1 | 5.00 | 1.50 / 6.00 | 1.50 0/100/0%, reach 0.20, 0.90 s | 0.3 / 0.2 / 0.2 | – |
-| goblin | 2 | 8.00 | 2.20 / 5.00 | 1.50 0/0/100%, reach 0.25, 1.00 s | – | dagger 50%, leather-cap 30%, leather-armour 15% |
-| zombie | 2 | 18.00 | 4.00 / 2.00 | 2.20 30/0/70%, reach 0.25, 1.50 s | 1.5 / 2.5 / 2.0 | club 25%, leather-armour 15%, cloak 20% |
-| wolf | 3 | 10.00 | 3.00 / 8.00 | 2.60 0/100/0%, reach 0.30, 0.90 s | 0.8 / 0.5 / 0.5 | – |
-| goblin warrior | 3.5 | 14.00 | 3.50 / 5.00 | 1.80 0/0/100%, reach 0.25, 1.00 s | – | short-sword 50%, spear 50%, round-shield 40%, leather-cap 50%, leather-armour 40% |
-| skeleton warrior | 3.5 | 14.00 | 4.00 / 5.00 | 2.00 0/0/100%, reach 0.25, 1.00 s | 1.5 / 8.0 / 0.0 | crude-longsword 50%, sabre 30%, round-shield 50%, open-helm 40%, ring-mail 30% |
-| ogre | 5 | 22.00 | 6.50 / 3.00 | 3.60 0/0/100%, reach 0.60, 1.40 s | 2.5 / 2.0 / 2.0 | great-club 50%, club 40%, leather-armour 30%, leather-boots 30% |
-| orc warrior | 5.5 | 19.00 | 5.00 / 5.00 | 2.60 0/0/100%, reach 0.25, 1.00 s | 0.8 / 0.5 / 0.6 | battle-axe 50%, broadsword 50%, round-shield 50%, open-helm 50%, ring-mail 50%, leather-gloves 30%, iron-boots 30% |
-| bandit captain | 7.5 | 26.00 | 6.00 / 6.00 | 2.40 0/0/100%, reach 0.25, 1.00 s | – | fine-longsword 60%, fine-rapier 30%, kite-shield 50%, chain-mail 60%, open-helm 50%, leather-gloves 40%, mail-chausses 40%, iron-boots 40%, cloak 40% |
-| cave drake | 7.5 | 28.00 | 6.50 / 6.00 | 5.00 40/60/0%, reach 0.45, 1.20 s | 6.0 / 5.0 / 3.0 | – |
-| troll | 8 | 36.00 | 9.00 / 5.00 | 5.00 60/10/30%, reach 0.50, 1.10 s | 3.5 / 3.0 / 3.0 | great-club 30%, club 30% |
+| goblin | 2.4 | 8.00 | 2.20 / 5.00 | 1.50 0/0/100%, reach 0.25, 1.00 s | – | dagger 50%, leather-cap 30%, leather-armour 15% |
+| zombie | 2.4 | 18.00 | 4.00 / 2.00 | 2.20 30/0/70%, reach 0.25, 1.50 s | 1.5 / 2.5 / 2.0 | club 25%, leather-armour 15%, cloak 20% |
+| wolf | 3.9 | 10.00 | 3.00 / 8.00 | 2.60 0/100/0%, reach 0.30, 0.90 s | 0.8 / 0.5 / 0.5 | – |
+| goblin warrior | 4.8 | 14.00 | 3.50 / 5.00 | 1.80 0/0/100%, reach 0.25, 1.00 s | – | short-sword 50%, spear 50%, round-shield 40%, leather-cap 50%, leather-armour 40% |
+| skeleton warrior | 4.8 | 14.00 | 4.00 / 5.00 | 2.00 0/0/100%, reach 0.25, 1.00 s | 1.5 / 8.0 / 0.0 | crude-longsword 50%, sabre 30%, round-shield 50%, open-helm 40%, ring-mail 30% |
+| ogre | 7.5 | 22.00 | 6.50 / 3.00 | 3.60 0/0/100%, reach 0.60, 1.40 s | 2.5 / 2.0 / 2.0 | great-club 50%, club 40%, leather-armour 30%, leather-boots 30% |
+| orc warrior | 8.4 | 19.00 | 5.00 / 5.00 | 2.60 0/0/100%, reach 0.25, 1.00 s | 0.8 / 0.5 / 0.6 | battle-axe 50%, broadsword 50%, round-shield 50%, open-helm 50%, ring-mail 50%, leather-gloves 30%, iron-boots 30% |
+| bandit captain | 12 | 26.00 | 6.00 / 6.00 | 2.40 0/0/100%, reach 0.25, 1.00 s | – | fine-longsword 60%, fine-rapier 30%, kite-shield 50%, chain-mail 60%, open-helm 50%, leather-gloves 40%, mail-chausses 40%, iron-boots 40%, cloak 40% |
+| cave drake | 12 | 28.00 | 6.50 / 6.00 | 5.00 40/60/0%, reach 0.45, 1.20 s | 6.0 / 5.0 / 3.0 | – |
+| troll | 13 | 36.00 | 9.00 / 5.00 | 5.00 60/10/30%, reach 0.50, 1.10 s | 3.5 / 3.0 / 3.0 | great-club 30%, club 30% |
 
 ## human fighter vs creatures: P(fighter wins), measured / target
 
 Each level with the loadout its target is judged with.
 
-| | giant rat<br>L0.5 | jackal<br>L1 | goblin<br>L2 | zombie<br>L2 | wolf<br>L3 | goblin warrior<br>L3.5 | skeleton warrior<br>L3.5 | ogre<br>L5 | orc warrior<br>L5.5 | bandit captain<br>L7.5 | cave drake<br>L7.5 | troll<br>L8 |
+| | giant rat<br>L0.42 | jackal<br>L1 | goblin<br>L2.4 | zombie<br>L2.4 | wolf<br>L3.9 | goblin warrior<br>L4.8 | skeleton warrior<br>L4.8 | ogre<br>L7.5 | orc warrior<br>L8.4 | bandit captain<br>L12 | cave drake<br>L12 | troll<br>L13 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | level 1 (starter) | 99.60% / 99.0% ✗ | 83.4% / 80.0% ✓ | 74.6% / 85.0% ✗ | 39.0% / 35.0% ✓ | 2.6% / 2.0% ✓ | 8.4% / 5.0% ✗ | 1.2% / 0.50% ✗ | 0.20% / 0.0% ✗ | 0.20% / 0.0% ✗ | 0.0% / 0.0% ✓ | 0.0% / 0.0% ✓ | 0.0% / 0.0% ✓ |
 | level 3 (sword-and-board) | 100.0% / 100.0% ✓ | 100.0% / 99.80% ✓ | 99.80% / 100.0% ✗ | 98.2% / 97.0% ✓ | 74.4% / 65.0% ✗ | 87.2% / 85.0% ✓ | 64.6% / 65.0% ✓ | 20.6% / 15.0% ✓ | 21.2% / 15.0% ✓ | 0.40% / 0.50% ✓ | 0.0% / 0.0% ✓ | 0.20% / 0.0% ✗ |
@@ -36,7 +36,7 @@ Each level with the loadout its target is judged with.
 
 ## human fighter, every loadout: P(fighter wins)
 
-| | loadout | giant rat<br>L0.5 | jackal<br>L1 | goblin<br>L2 | zombie<br>L2 | wolf<br>L3 | goblin warrior<br>L3.5 | skeleton warrior<br>L3.5 | ogre<br>L5 | orc warrior<br>L5.5 | bandit captain<br>L7.5 | cave drake<br>L7.5 | troll<br>L8 |
+| | loadout | giant rat<br>L0.42 | jackal<br>L1 | goblin<br>L2.4 | zombie<br>L2.4 | wolf<br>L3.9 | goblin warrior<br>L4.8 | skeleton warrior<br>L4.8 | ogre<br>L7.5 | orc warrior<br>L8.4 | bandit captain<br>L12 | cave drake<br>L12 | troll<br>L13 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | level 1 | starter | 99.60% | 83.4% | 74.6% | 39.0% | 2.6% | 8.4% | 1.2% | 0.20% | 0.20% | 0.0% | 0.0% | 0.0% |
 | level 1 | sword-and-board | 99.80% | 93.0% | 89.8% | 53.4% | 17.6% | 27.4% | 7.0% | 0.40% | 0.80% | 0.0% | 0.0% | 0.0% |
@@ -65,20 +65,20 @@ Each level with the loadout its target is judged with.
 
 ## Creature vs creature: P(row wins)
 
-| | giant rat<br>L0.5 | jackal<br>L1 | goblin<br>L2 | zombie<br>L2 | wolf<br>L3 | goblin warrior<br>L3.5 | skeleton warrior<br>L3.5 | ogre<br>L5 | orc warrior<br>L5.5 | bandit captain<br>L7.5 | cave drake<br>L7.5 | troll<br>L8 |
+| | giant rat<br>L0.42 | jackal<br>L1 | goblin<br>L2.4 | zombie<br>L2.4 | wolf<br>L3.9 | goblin warrior<br>L4.8 | skeleton warrior<br>L4.8 | ogre<br>L7.5 | orc warrior<br>L8.4 | bandit captain<br>L12 | cave drake<br>L12 | troll<br>L13 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| giant rat<br>L0.5 | 51.0% | 1.8% | 1.4% | 0.20% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% |
+| giant rat<br>L0.42 | 51.0% | 1.8% | 1.4% | 0.20% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% |
 | jackal<br>L1 | 97.4% | 51.2% | 35.4% | 14.0% | 0.60% | 3.6% | 0.20% | 1.0% | 0.0% | 0.0% | 0.0% | 0.0% |
-| goblin<br>L2 | 98.6% | 61.0% | 49.8% | 12.4% | 0.40% | 1.4% | 1.0% | 0.20% | 0.0% | 0.0% | 0.0% | 0.0% |
-| zombie<br>L2 | 99.60% | 87.0% | 89.6% | 52.2% | 10.0% | 18.8% | 17.8% | 0.40% | 0.20% | 0.0% | 0.0% | 0.0% |
-| wolf<br>L3 | 100.0% | 99.20% | 99.80% | 91.8% | 53.2% | 73.2% | 29.2% | 19.8% | 16.4% | 0.0% | 0.0% | 0.40% |
-| goblin warrior<br>L3.5 | 100.0% | 96.4% | 96.8% | 82.2% | 27.6% | 49.6% | 31.6% | 13.4% | 4.0% | 0.20% | 0.0% | 0.20% |
-| skeleton warrior<br>L3.5 | 100.0% | 100.0% | 99.80% | 84.4% | 66.6% | 67.6% | 48.6% | 11.8% | 10.6% | 0.20% | 0.0% | 0.20% |
-| ogre<br>L5 | 100.0% | 98.8% | 99.60% | 99.80% | 76.8% | 89.4% | 85.4% | 48.6% | 43.2% | 7.4% | 0.20% | 4.4% |
-| orc warrior<br>L5.5 | 100.0% | 99.80% | 100.0% | 99.80% | 83.2% | 93.4% | 93.6% | 56.6% | 53.0% | 5.4% | 1.2% | 5.8% |
-| bandit captain<br>L7.5 | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 93.8% | 95.0% | 48.6% | 36.8% | 41.0% |
-| cave drake<br>L7.5 | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 99.40% | 99.0% | 65.4% | 45.4% | 48.6% |
-| troll<br>L8 | 100.0% | 100.0% | 100.0% | 100.0% | 99.40% | 100.0% | 99.80% | 95.2% | 93.6% | 58.8% | 47.0% | 50.0% |
+| goblin<br>L2.4 | 98.6% | 61.0% | 49.8% | 12.4% | 0.40% | 1.4% | 1.0% | 0.20% | 0.0% | 0.0% | 0.0% | 0.0% |
+| zombie<br>L2.4 | 99.60% | 87.0% | 89.6% | 52.2% | 10.0% | 18.8% | 17.8% | 0.40% | 0.20% | 0.0% | 0.0% | 0.0% |
+| wolf<br>L3.9 | 100.0% | 99.20% | 99.80% | 91.8% | 53.2% | 73.2% | 29.2% | 19.8% | 16.4% | 0.0% | 0.0% | 0.40% |
+| goblin warrior<br>L4.8 | 100.0% | 96.4% | 96.8% | 82.2% | 27.6% | 49.6% | 31.6% | 13.4% | 4.0% | 0.20% | 0.0% | 0.20% |
+| skeleton warrior<br>L4.8 | 100.0% | 100.0% | 99.80% | 84.4% | 66.6% | 67.6% | 48.6% | 11.8% | 10.6% | 0.20% | 0.0% | 0.20% |
+| ogre<br>L7.5 | 100.0% | 98.8% | 99.60% | 99.80% | 76.8% | 89.4% | 85.4% | 48.6% | 43.2% | 7.4% | 0.20% | 4.4% |
+| orc warrior<br>L8.4 | 100.0% | 99.80% | 100.0% | 99.80% | 83.2% | 93.4% | 93.6% | 56.6% | 53.0% | 5.4% | 1.2% | 5.8% |
+| bandit captain<br>L12 | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 93.8% | 95.0% | 48.6% | 36.8% | 41.0% |
+| cave drake<br>L12 | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 99.40% | 99.0% | 65.4% | 45.4% | 48.6% |
+| troll<br>L13 | 100.0% | 100.0% | 100.0% | 100.0% | 99.40% | 100.0% | 99.80% | 95.2% | 93.6% | 58.8% | 47.0% | 50.0% |
 
 ## Details
 

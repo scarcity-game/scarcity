@@ -11,6 +11,9 @@ public record Progression(double level) {
     /** The level an entity starts at. */
     public static final double START = 1.0;
 
+    /** The highest level a character reaches; experience past it is lost. */
+    public static final int MAX_LEVEL = 64;
+
     /**
      * The power of the level that weights a share of a kill's experience: 3, so level 10 beside level 1 takes 99.9%.
      */
@@ -54,8 +57,11 @@ public record Progression(double level) {
      */
     public static final double GROWTH = 1.3;
 
-    /** What a level takes, in kills of an equal of that level ({@link #EQUAL}). */
-    public static final double KILLS_PER_LEVEL = 8.0;
+    /**
+     * What a level takes, in kills of an equal of that level ({@link #EQUAL}). Most mobs are far less than an equal, so
+     * it is about nine of them.
+     */
+    public static final double KILLS_PER_LEVEL = 4.0;
 
     /** The challenge of a character's equal: a fight with it costs one its whole hp for each kill, on average. */
     public static final double EQUAL = 1.0;
@@ -94,6 +100,11 @@ public record Progression(double level) {
         return KILLS_PER_LEVEL * Math.pow(GROWTH, characterLevel());
     }
 
+    /** Whether there is no next level: {@link #MAX_LEVEL} is reached. */
+    public boolean highest() {
+        return level >= MAX_LEVEL;
+    }
+
     /** The experience still needed to reach the next character level: the part of {@link #toNext} left. */
     public double left() {
         return (characterLevel() + 1 - level) * toNext();
@@ -107,12 +118,12 @@ public record Progression(double level) {
     /**
      * The level after it gains {@code share} experience: {@code level += share / toNext(floor(level))}, and when that
      * passes the next whole number, only the experience up to it is spent at this level's rate and the rest carries
-     * over at the new level's, so one big share crosses several levels.
+     * over at the new level's, so one big share crosses several levels. It stops at {@link #MAX_LEVEL}.
      */
     public double advance(double share) {
         Progression now = this;
         double unspent = share;
-        while (unspent > 0) {
+        while (unspent > 0 && !now.highest()) {
             double needed = now.left();
             if (unspent < needed) {
                 return now.level + unspent / now.toNext();

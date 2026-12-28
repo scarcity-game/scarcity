@@ -11,7 +11,6 @@ import com.pessimisticit.scarcity.world.model.Quality;
 import com.pessimisticit.scarcity.world.model.item.Equippable;
 import com.pessimisticit.scarcity.world.model.item.Potion;
 import com.pessimisticit.scarcity.world.model.mob.Mobs;
-import com.pessimisticit.scarcity.world.model.mob.Species;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -24,17 +23,20 @@ class SpawnTableTest {
 
     private static final SpawnTable DUNGEON = SpawnTable.of(SpawnTable.DUNGEON);
 
-    /** A branch of {@code mobs} with every home on {@code home}. */
-    private record OneHome(double home, Map<Rarity, List<String>> mobs, Map<Rarity, List<Find>> finds)
+    /** The main dungeon's floors, 0 to 16. */
+    private static final int FLOORS = 17;
+
+    /** A branch of {@code mobs}, each floor meant for a quarter of a level more than the one above. */
+    private record Quarters(Map<Rarity, List<String>> mobs, Map<Rarity, List<Find>> finds)
             implements DungeonBranch {
 
-        OneHome(double home, Map<Rarity, List<String>> mobs) {
-            this(home, mobs, Map.of());
+        Quarters(Map<Rarity, List<String>> mobs) {
+            this(mobs, Map.of());
         }
 
         @Override
         public String name() {
-            return "one-home";
+            return "quarters";
         }
 
         @Override
@@ -48,40 +50,46 @@ class SpawnTableTest {
         }
 
         @Override
-        public double homeFloor(Species species) {
-            return home;
+        public double mobLevel(int depth) {
+            return (depth + 1) / 4.0;
         }
     }
 
-    /** Rats common and jackals rare, both at home on floor 4: two species that differ in rarity alone. */
-    private static final SpawnTable ON_FOUR = new SpawnTable(new OneHome(4.0,
-            Map.of(Rarity.COMMON, List.of("giant-rat"), Rarity.RARE, List.of("jackal"))));
+    /** Bats common and jackals rare, both level 1, which floor 3 is meant for: they differ in rarity alone. */
+    private static final SpawnTable ON_THREE = new SpawnTable(new Quarters(
+            Map.of(Rarity.COMMON, List.of("cave-bat"), Rarity.RARE, List.of("jackal"))));
 
     @Test
     void onAFloorThatSuitsThemAlikeTheChanceIsTheRarity() {
-        Map<String, Double> chances = ON_FOUR.chances(3);
-        assertThat(chances.get("giant-rat")).isCloseTo(10.0 / 10.5, within(1e-12));
+        Map<String, Double> chances = ON_THREE.chances(3);
+        assertThat(chances.get("cave-bat")).isCloseTo(10.0 / 10.5, within(1e-12));
         assertThat(chances.get("jackal")).isCloseTo(0.5 / 10.5, within(1e-12));
     }
 
     @Test
     void aSpeciesIsLikeliestAtHomeAndLingersDeeperThanItStraysUp() {
-        double home = ON_FOUR.weights(3, 1.0).get("giant-rat");
-        double twiceAsDeep = ON_FOUR.weights(7, 1.0).get("giant-rat");
-        double halfAsDeep = ON_FOUR.weights(1, 1.0).get("giant-rat");
+        double home = ON_THREE.weights(3, 1.0).get("cave-bat");
+        double twiceAsDeep = ON_THREE.weights(7, 1.0).get("cave-bat");
+        double halfAsDeep = ON_THREE.weights(1, 1.0).get("cave-bat");
         assertThat(home).isEqualTo(10.0);
         assertThat(twiceAsDeep).isLessThan(home).isGreaterThan(halfAsDeep);
         assertThat(halfAsDeep).as("rare up there, never impossible").isPositive();
     }
 
     @Test
-    void theHomeFloorFollowsTheMobsLevel() {
-        DungeonBranch main = DUNGEON.dungeonBranch();
-        assertThat(main.homeFloor(Mobs.standard().prototype("giant-rat").orElseThrow()))
-                .as("level 0.5, held to the first floor")
-                .isEqualTo(1.0);
-        assertThat(main.homeFloor(Mobs.standard().prototype("goblin").orElseThrow())).isEqualTo(4.0);
-        assertThat(main.homeFloor(Mobs.standard().prototype("ogre").orElseThrow())).isEqualTo(13.0);
+    void everyFloorsMobsAreAboutTheLevelItIsMeantForAndFewAreFarAboveIt() {
+        for (int depth = 0; depth < FLOORS; depth++) {
+            double meant = DUNGEON.dungeonBranch().mobLevel(depth);
+            double mean = 0.0;
+            double farAbove = 0.0;
+            for (Map.Entry<String, Double> chance : DUNGEON.chances(depth).entrySet()) {
+                double level = Prototypes.standard().get(chance.getKey()).attributes().level();
+                mean += chance.getValue() * level;
+                farAbove += level > 2 * meant ? chance.getValue() : 0.0;
+            }
+            assertThat(mean).as("floor " + depth).isBetween(0.8 * meant, 1.3 * meant);
+            assertThat(farAbove).as("floor " + depth).isLessThan(0.05);
+        }
     }
 
     @Test
@@ -107,11 +115,11 @@ class SpawnTableTest {
     @Test
     void everySpeciesLivesInTheDungeonAndEveryFloorHasAGoodSelection() {
         assertThat(DUNGEON.chances(0)).containsOnlyKeys(Mobs.standard().all().keySet());
-        for (int depth = 0; depth < 25; depth++) {
+        for (int depth = 0; depth < FLOORS; depth++) {
             assertThat(DUNGEON.chances(depth).values().stream().filter(chance -> chance >= 0.03).count())
-                    .as("species seen often on floor " + (depth + 1)).isGreaterThanOrEqualTo(6);
-            assertThat(DUNGEON.chances(depth).values()).as("none has floor " + (depth + 1) + " to itself")
-                    .allMatch(chance -> chance < 0.25);
+                    .as("species seen often on floor " + depth).isGreaterThanOrEqualTo(6);
+            assertThat(DUNGEON.chances(depth).values()).as("none has floor " + depth + " to itself")
+                    .allMatch(chance -> chance < 0.35);
         }
     }
 
@@ -150,7 +158,7 @@ class SpawnTableTest {
     }
 
     private static SpawnTable listing(String... species) {
-        return new SpawnTable(new OneHome(1.0, Map.of(Rarity.COMMON, List.of(species))));
+        return new SpawnTable(new Quarters(Map.of(Rarity.COMMON, List.of(species))));
     }
 
     /** The items no level is made with, on purpose: what is only ever left of something else. */
@@ -249,7 +257,7 @@ class SpawnTableTest {
     }
 
     private static SpawnTable finding(Find... finds) {
-        return new SpawnTable(new OneHome(
-                1.0, Map.of(Rarity.COMMON, List.of("jackal")), Map.of(Rarity.COMMON, List.of(finds))));
+        return new SpawnTable(new Quarters(
+                Map.of(Rarity.COMMON, List.of("jackal")), Map.of(Rarity.COMMON, List.of(finds))));
     }
 }

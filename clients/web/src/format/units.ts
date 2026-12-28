@@ -76,12 +76,16 @@ export function formatNumber(value: number): string {
   return String(roundSig(value));
 }
 
+/** The highest character level (`docs/creatures.md`, "Experience"). */
+const HIGHEST_LEVEL = 64;
+
 /**
  * A character level (`docs/creatures.md`, "Attributes") as the whole level and the progress to the
  * next: "1 (40% to 2)". It stays under 100%: the next level isn't reached before the server says
- * so. A level under 1, a weak creature's, is still level 1.
+ * so. A level under 1, a weak creature's, is still level 1; the highest has no next.
  */
 export function formatLevel(level: number): string {
+  if (level >= HIGHEST_LEVEL) return String(HIGHEST_LEVEL);
   const whole = Math.max(1, Math.floor(level));
   const percent = Math.min(99, Math.max(0, Math.round((level - whole) * 100)));
   return `${whole} (${percent}% to ${whole + 1})`;

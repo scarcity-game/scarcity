@@ -200,12 +200,15 @@ class LevelsTest {
 
     @Test
     void mobsStartAwayFromEveryStairsUp() {
+        long near = 0;
+        int all = 0;
         for (int seed = 0; seed < 30; seed++) {
             Levels.Level level = Levels.mainDungeon().make(3, 4, new SplittableRandom(seed));
-            long near = level.mobs().stream().filter(mob -> level.stairsUp().stream().anyMatch(stairs ->
+            near += level.mobs().stream().filter(mob -> level.stairsUp().stream().anyMatch(stairs ->
                     stairs.position().distanceTo(mob.creature().position()) < Population.ARRIVAL_CLEAR)).count();
-            assertThat(near).as("seed " + seed).isLessThanOrEqualTo(level.mobs().size() / 4);
+            all += level.mobs().size();
         }
+        assertThat((double) near / all).as("only where a small level has no other room").isLessThan(0.05);
     }
 
     @Test

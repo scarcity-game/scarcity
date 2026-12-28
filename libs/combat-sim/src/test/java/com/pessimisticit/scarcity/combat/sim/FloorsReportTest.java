@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test;
  */
 class FloorsReportTest {
 
-    private static final int FLOORS = 25;
+    private static final int FLOORS = 17;
     private static final int FIGHTS = 1000;
     private static final Path REPORT = Path.of("floors.md");
 

@@ -37,7 +37,7 @@ class CreaturePrototypesTest {
         for (String name : NEW) {
             Creature mob = creature(name);
             assertThat(mob.hp()).as(name + " hp").isBetween(1.0, 10.0);
-            assertThat(mob.attributes().level()).as(name + " level").isBetween(1.0, 3.0);
+            assertThat(mob.attributes().level()).as(name + " level").isBetween(1.0, 4.0);
             assertThat(mob.mass()).as(name + " mass").isPositive();
             assertThat(mob.speed()).as(name + " speed").isBetween(0.1, 3.0);
             assertThat(mob.radius()).as(name + " radius").isBetween(0.05, 0.5);

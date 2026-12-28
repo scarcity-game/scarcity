@@ -24,7 +24,9 @@ public final class MainDungeon implements DungeonBranch {
                     GoblinWarrior.PROTOTYPE, GiantSpider.PROTOTYPE, Orc.PROTOTYPE, Warg.PROTOTYPE,
                     Ogre.PROTOTYPE, Python.PROTOTYPE, GiantScorpion.PROTOTYPE, OrcWarrior.PROTOTYPE,
                     GoblinChief.PROTOTYPE, Crocodile.PROTOTYPE, CaveDrake.PROTOTYPE, OrcChieftain.PROTOTYPE,
-                    Troll.PROTOTYPE, OgreWarlord.PROTOTYPE, CaveBear.PROTOTYPE, HillGiant.PROTOTYPE),
+                    Troll.PROTOTYPE, OgreWarlord.PROTOTYPE, CaveBear.PROTOTYPE, HillGiant.PROTOTYPE,
+                    StoneBasilisk.PROTOTYPE, GraveLord.PROTOTYPE, TrollKing.PROTOTYPE, StormDrake.PROTOTYPE,
+                    FireGiant.PROTOTYPE, BoneTyrant.PROTOTYPE),
             Rarity.UNCOMMON, List.of(
                     FireAnt.PROTOTYPE, Mouse.PROTOTYPE, GiantWasp.PROTOTYPE, Toadstool.PROTOTYPE,
                     FloatingEye.PROTOTYPE, GreenSlime.PROTOTYPE, WildDog.PROTOTYPE, Cutthroat.PROTOTYPE,
@@ -32,11 +34,24 @@ public final class MainDungeon implements DungeonBranch {
                     SkeletonWarrior.PROTOTYPE, Bandit.PROTOTYPE, Ghoul.PROTOTYPE, DireBoar.PROTOTYPE,
                     DireWolf.PROTOTYPE, LesserDemon.PROTOTYPE, OchreJelly.PROTOTYPE, SkeletonKnight.PROTOTYPE,
                     Wraith.PROTOTYPE, BanditCaptain.PROTOTYPE, Gazer.PROTOTYPE, Basilisk.PROTOTYPE,
-                    Wight.PROTOTYPE, BlackPudding.PROTOTYPE, FireDrake.PROTOTYPE, FrostGiant.PROTOTYPE),
+                    Wight.PROTOTYPE, BlackPudding.PROTOTYPE, FireDrake.PROTOTYPE, FrostGiant.PROTOTYPE,
+                    ElderGazer.PROTOTYPE, BroodQueen.PROTOTYPE, DreadWraith.PROTOTYPE, NightPanther.PROTOTYPE,
+                    PitFiend.PROTOTYPE, DemonLord.PROTOTYPE),
             Rarity.RARE, List.of(
                     Crow.PROTOTYPE, Wildcat.PROTOTYPE, Ghost.PROTOTYPE, Imp.PROTOTYPE, WildBoar.PROTOTYPE,
                     Eagle.PROTOTYPE, Lynx.PROTOTYPE, Panther.PROTOTYPE, WildBull.PROTOTYPE,
-                    BrownBear.PROTOTYPE, Lion.PROTOTYPE, GreaterDemon.PROTOTYPE, AncientDragon.PROTOTYPE));
+                    BrownBear.PROTOTYPE, Lion.PROTOTYPE, GreaterDemon.PROTOTYPE, AncientDragon.PROTOTYPE,
+                    ElderWyrm.PROTOTYPE));
+
+    /**
+     * The level each floor from 0 to 16 is meant for (#1642): what a character is expected to be on reaching it, after
+     * the wings on floor 8 for the floors below that, and those on floor 12 for the last.
+     */
+    private static final List<Double> MOB_LEVELS = List.of(0.8, 2.0, 4.5, 7.0, 8.5, 10.0, 12.5, 15.0, 17.0, 22.0, 24.5,
+            27.0, 28.5, 30.0, 32.5, 35.0, 40.0);
+
+    /** How much higher each floor below those is meant for than the one above it. */
+    private static final double DEEPER = 4.0;
 
     @Override
     public String name() {
@@ -57,6 +72,12 @@ public final class MainDungeon implements DungeonBranch {
     @Override
     public Set<Integer> extraLargeDepths() {
         return Set.of(0, 16);
+    }
+
+    @Override
+    public double mobLevel(int depth) {
+        int last = MOB_LEVELS.size() - 1;
+        return depth <= last ? MOB_LEVELS.get(depth) : MOB_LEVELS.getLast() + DEEPER * (depth - last);
     }
 
     @Override
