@@ -1,4 +1,5 @@
 import { DEFAULT_ANIMATION_MS, SKIP_ANIMATION } from '../game/animation.ts';
+import { CHILD_ORDERS, type ChildOrder } from '../inspector/childOrder.ts';
 import { booleanPreference, choicePreference, type Preference } from './store.ts';
 
 /** Every preference the client has. Code reads one with `readPreference` or `usePreference`. */
@@ -21,6 +22,12 @@ export const PREFS = {
   skipBacklog: booleanPreference('scarcity.skipBacklog.v1'),
   /** The map outlines every floor cell under the walls, and a click on one inspects it. */
   showFloorCells: booleanPreference('scarcity.showFloorCells.v1'),
+  /** What the inspector's list of an area is sorted by; chosen there, not in the dialog. */
+  childOrder: choicePreference<ChildOrder>(
+    'scarcity.childOrder.v1',
+    'kind',
+    CHILD_ORDERS.map(({ value }) => value),
+  ),
 };
 
 /**

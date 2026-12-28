@@ -1,0 +1,68 @@
+import { field, numberField } from '../resources/fields.ts';
+import type { Resource } from '../resources/cache.ts';
+import { nameOf } from './facts.ts';
+
+export const CHILD_ORDERS = [
+  { value: 'kind', label: 'kind' },
+  { value: 'name', label: 'name' },
+  { value: 'nearest', label: 'distance' },
+] as const;
+
+export type ChildOrder = (typeof CHILD_ORDERS)[number]['value'];
+
+/** What a player looks for first, first: who is there, what lies there, the ways out, the rest. */
+const PROTOTYPE_RANKS: Readonly<Record<string, number>> = {
+  stash: 3,
+  'stairs-down': 4,
+  'stairs-up': 5,
+};
+const KIND_RANKS: Readonly<Record<string, number>> = { player: 0, npc: 1, mob: 2 };
+const REST = 6;
+
+function rankOf(child: Resource): number {
+  return KIND_RANKS[String(child.entityKind)] ?? PROTOTYPE_RANKS[String(child.prototype)] ?? REST;
+}
+
+export function isWall(child: Resource): boolean {
+  return child.prototype === 'wall';
+}
+
+/** Metres between the middles of two entities; null when either has no position. */
+export function metresBetween(one: Resource, other: Resource): number | null {
+  const [from, to] = [field(one, 'position'), field(other, 'position')];
+  const dx = (numberField(from, 'x') ?? NaN) - (numberField(to, 'x') ?? NaN);
+  const dy = (numberField(from, 'y') ?? NaN) - (numberField(to, 'y') ?? NaN);
+  const metres = Math.hypot(dx, dy);
+  return Number.isNaN(metres) ? null : metres;
+}
+
+/**
+ * `children` in `order`, like ones by name and then by distance from `own`, the user's entity. By distance there is
+ * no order without one: then it is by kind.
+ */
+export function ordered(
+  children: readonly Resource[],
+  order: ChildOrder,
+  own: Resource | undefined,
+): Resource[] {
+  const keyed = children.map((child) => ({
+    child,
+    rank: rankOf(child),
+    name: nameOf(child),
+    metres: (own && metresBetween(own, child)) ?? Infinity,
+  }));
+  type Keyed = (typeof keyed)[number];
+  const by = {
+    kind: (one: Keyed, two: Keyed) => one.rank - two.rank,
+    name: (one: Keyed, two: Keyed) => one.name.localeCompare(two.name),
+    // Both without a position: neither is nearer (Infinity - Infinity is not a number).
+    nearest: (one: Keyed, two: Keyed) => (one.metres === two.metres ? 0 : one.metres - two.metres),
+  };
+  const first = order === 'nearest' && own === undefined ? by.kind : by[order];
+  return keyed
+    .sort(
+      (one, two) =>
+        first(one, two) || by.kind(one, two) || by.name(one, two) || by.nearest(one, two),
+    )
+    .map(({ child }) => child);
+}

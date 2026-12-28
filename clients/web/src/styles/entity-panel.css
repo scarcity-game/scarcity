@@ -70,6 +70,21 @@
   padding: 0;
 }
 
+.inspector-child-notes {
+  margin-left: 0.4rem;
+  font-size: 0.875rem;
+  opacity: 0.8;
+}
+
+.inspector-order {
+  display: block;
+  margin-top: 0.75rem;
+}
+
+.inspector-walls {
+  margin-top: 0.5rem;
+}
+
 /* The link to the level beyond stairs: a link that looks like a button (so it opens in a new tab too). */
 .inspector-go {
   display: block;

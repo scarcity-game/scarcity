@@ -1,4 +1,5 @@
 import { isRemembered, type Resource } from '../resources/cache.ts';
+import { ChildList } from './ChildList.tsx';
 import { CreatureSheet } from './CreatureSheet.tsx';
 import { EntityPanel } from './EntityPanel.tsx';
 import { nameOf } from './facts.ts';
@@ -11,34 +12,6 @@ export function parentOf(
 ): Resource | undefined {
   for (const resource of resources.values()) if (resource.children.includes(id)) return resource;
   return undefined;
-}
-
-function ChildList({
-  parent,
-  resources,
-  onSelect,
-}: {
-  parent: Resource;
-  resources: ReadonlyMap<string, Resource>;
-  onSelect: (id: string) => void;
-}) {
-  // An area's cells are its floor plan, not something in it: they are picked on the map.
-  // One the client hasn't loaded has no name to show yet.
-  const children = parent.children
-    .map((id) => resources.get(id))
-    .filter((child): child is Resource => child !== undefined && child.resourceKind !== 'cell');
-  if (children.length === 0) return null;
-  return (
-    <ul className="inspector-children" aria-label={`In ${nameOf(parent)}`}>
-      {children.map((child) => (
-        <li key={child.id} data-resource-id={child.id}>
-          <button type="button" onClick={() => onSelect(child.id)}>
-            {nameOf(child)}
-          </button>
-        </li>
-      ))}
-    </ul>
-  );
 }
 
 function UpLink({
@@ -143,7 +116,7 @@ function ShownPanel({
  * selected it shows the area and its entities.
  */
 export function Inspector(props: InspectorProps) {
-  const { selected, area, resources, onSelect, following } = props;
+  const { selected, area, resources, onSelect, following, own } = props;
   const shown = selected ?? area;
   return (
     <aside className="area-panel inspector" aria-label="Inspector">
@@ -155,7 +128,7 @@ export function Inspector(props: InspectorProps) {
           {following && shown.resourceKind === 'entity' && (
             <FollowButton entity={shown} following={following} />
           )}
-          <ChildList parent={shown} resources={resources} onSelect={onSelect} />
+          <ChildList parent={shown} {...{ resources, own, onSelect }} />
         </>
       ) : (
         <p>Loading…</p>
