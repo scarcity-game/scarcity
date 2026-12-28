@@ -18,18 +18,17 @@ export function itemLookOf(item: Resource): Worn | undefined {
   return typeof look?.overlay === 'string' ? look : undefined;
 }
 
+const QUALITY_INTEREST: Readonly<Record<string, number>> = { masterwork: 5, fine: 4, crude: 1 };
+
 /**
  * How much a player wants to know that it is there: what makes them better for good, then masterwork and fine
  * gear, any other potion, common gear, crude gear, and last what is only its mass.
  */
 function interestOf(item: Resource): number {
   const effect = field<string>(item.draught, 'effect');
-  if (effect?.startsWith('gain-')) return 6;
-  if (item.quality === 'masterwork') return 5;
-  if (item.quality === 'fine') return 4;
-  if (effect !== undefined) return 3;
-  if (!Array.isArray(item.slots)) return 0;
-  return item.quality === 'crude' ? 1 : 2;
+  if (effect !== undefined) return effect.startsWith('gain-') ? 6 : 3;
+  const worn = Array.isArray(item.slots) ? 2 : 0;
+  return QUALITY_INTEREST[String(item.quality)] ?? worn;
 }
 
 /** The more interesting first; of like ones the heavier, and then always the same one. */
@@ -41,16 +40,20 @@ function byInterest(one: Resource, two: Resource): number {
   );
 }
 
-/** What `stash` shows of its items; undefined for anything else, and while none with a look is known. */
+/**
+ * What `stash` shows of its items, its prize before any other (docs/items.md, "The prize"); undefined for anything
+ * else, and while none with a look is known.
+ */
 export function stashLookOf(
   stash: Resource,
   resources: ReadonlyMap<string, Resource> | undefined,
 ): StashLook | undefined {
   if (!isStash(stash)) return undefined;
-  const [best] = stash.children
+  const [first] = stash.children
     .map((id) => resources?.get(id))
     .filter((item): item is Resource => item !== undefined && itemLookOf(item) !== undefined)
     .sort(byInterest);
-  const item = best && itemLookOf(best);
+  const prize = resources?.get(String(stash.prize));
+  const item = (prize && itemLookOf(prize)) ?? (first && itemLookOf(first));
   return item && { item, more: stash.children.length > 1 };
 }

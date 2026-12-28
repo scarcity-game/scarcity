@@ -33,6 +33,16 @@ public interface DungeonBranch {
         return 1;
     }
 
+    /** The depth of its bottom: an area there, or below, has no stairs down, and the {@link #prize} instead. */
+    default int bottom() {
+        return Integer.MAX_VALUE;
+    }
+
+    /** The prototype of the item at its bottom, where stairs down would have been; null for none. */
+    default String prize() {
+        return null;
+    }
+
     /** The depths whose areas are far bigger than the others. */
     default Set<Integer> extraLargeDepths() {
         return Set.of();

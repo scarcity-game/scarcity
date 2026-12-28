@@ -43,7 +43,7 @@ class ScoreApiTest extends WorldTest {
                             "result": {"character": "Alia", "race": "human", "characterClass": "fighter",
                                        "background": "adventurer", "depth": 3, "level": 2.6123456789012345, "kills": 7,
                                        "time": 1234.56789},
-                            "diedAt": "2026-12-24T18:00:00.123Z"}],
+                            "won": false, "endedAt": "2026-12-24T18:00:00.123Z"}],
                  "page": 0, "size": 50, "total": 1}
                 """.formatted(descent, SUB)));
     }

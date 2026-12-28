@@ -12,8 +12,11 @@ import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Game;
 import com.pessimisticit.scarcity.world.model.GameResult;
 import com.pessimisticit.scarcity.world.model.GameStatus;
+import com.pessimisticit.scarcity.world.model.Item;
+import com.pessimisticit.scarcity.world.model.ItemTemplate;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Prototypes;
+import com.pessimisticit.scarcity.world.model.Stash;
 import com.pessimisticit.scarcity.world.model.WeaponStats;
 import com.pessimisticit.scarcity.world.seed.WorldIds;
 import java.net.URI;
@@ -22,6 +25,7 @@ import java.net.http.HttpResponse;
 import java.sql.Timestamp;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
 
@@ -156,6 +160,31 @@ class GameStatusApiTest extends WorldTest {
                 .isEqualTo(403);
         assertThat(abandon("game:00000000-0000-4000-8000-0000000000ff", TestSupport.userToken(SUB)).statusCode())
                 .isEqualTo(404);
+    }
+
+    @Test
+    void aPlayerThatPicksThePrizeUpWinsTheGame() throws Exception {
+        Arena arena = arena();
+        String stash = "entity:00000000-0000-4000-8000-0000000000e2";
+        String prize = "item:00000000-0000-4000-8000-0000000000e3";
+        Item item = new ItemTemplate("quintessence-of-scarcity").of(444.0).withId(prize);
+        tx.executeWithoutResult(_ -> {
+            store.create(Stash.at(entity(arena.player()).position()).holding(Map.of(prize, item)).withId(stash),
+                    arena.area());
+            store.create(item, stash);
+        });
+        HttpResponse<String> taken = postIntent("{\"entity\":\"" + arena.player() + "\",\"actionSpec\":"
+                + "{\"type\":\"pick-up\",\"params\":{\"item\":\"" + prize + "\"}}}", TestSupport.userToken(SUB));
+        assertThat(taken.statusCode()).as(taken.body()).isEqualTo(200);
+
+        Game over = game(arena.game());
+        assertThat(over.status()).isEqualTo(GameStatus.CLOSED);
+        assertThat(over.closedBecause()).isEqualTo(ClosedBecause.WON);
+        assertThat(over.result().character()).isEqualTo("tester");
+        assertThat(over.result().killedBy()).isNull();
+        assertThat(over.result().time()).isEqualTo(1.0);
+        HttpResponse<String> after = postIntent(waitIntent(arena.player(), 1.0), TestSupport.userToken(SUB));
+        assertThat(after.statusCode()).as(after.body()).isEqualTo(409);
     }
 
     @Test

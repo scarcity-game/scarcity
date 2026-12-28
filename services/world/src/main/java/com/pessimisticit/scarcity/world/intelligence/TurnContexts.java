@@ -8,6 +8,7 @@ import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Factions;
 import com.pessimisticit.scarcity.world.model.Memory;
 import com.pessimisticit.scarcity.world.model.Stairs;
+import com.pessimisticit.scarcity.world.model.Stash;
 import com.pessimisticit.scarcity.world.model.TurnRequest;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
 import com.pessimisticit.scarcity.world.model.rules.LookRound;
@@ -25,7 +26,8 @@ import java.util.stream.Stream;
  * walls of those cells, the other entities in range that it perceives ({@link LookRound}), and the faction relations of
  * the area's game. Entities others may stand on or over ({@code overlap}: blood, corpses, stashes, dens) are sent only
  * to a service registered with {@code overlapping} (#592): an area's marks pile up into hundreds, and no service that
- * plays fighters looks at them. Stairs it perceives are sent to all: a mob may follow someone by them.
+ * plays fighters looks at them. Stairs it perceives are sent to all, as a mob may follow someone by them, and a stash
+ * with a prize in it, which mobs go for.
  *
  * @param service whose turn it is: how far it sees, and what it is sent
  * @param areaMemories what the area's mobs remembered before this turn; a request has its entity's with this turn's
@@ -95,11 +97,12 @@ record TurnContexts(IntelligenceProperties.Service service, AreaMemories areaMem
     }
 
     /**
-     * Whether the service is sent {@code entity} at all, perceived or not: an overlapping one but stairs only if it
-     * asks.
+     * Whether the service is sent {@code entity} at all, perceived or not: an overlapping one only if it asks, but for
+     * stairs and a stash with a prize in it.
      */
     private boolean sends(Entity entity) {
-        return service.overlapping() || !entity.overlap() || entity instanceof Stairs;
+        boolean prized = entity instanceof Stash stash && stash.prize() != null;
+        return service.overlapping() || !entity.overlap() || entity instanceof Stairs || prized;
     }
 
     /** The turn's own parts: since when, the game time now, the game's factions, and the area's passage. */

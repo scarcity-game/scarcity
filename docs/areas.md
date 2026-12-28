@@ -33,6 +33,10 @@ for each. An area of the main dungeon has two to five down, fewer if there is no
 room, at least 3 m apart but for the first of each kind, and as far along the
 floor from the others as it can be.
 
+A branch has a **bottom** (`DungeonBranch.bottom`; the main dungeon's is floor 16).
+An area there has no stairs down; the branch's prize (`items.md`, "The prize") lies
+where the first of them would have been.
+
 ## Too big for an area
 A generated area's ways are made for the biggest creature it is made with, and
 at least for the diver. That radius, in metres, is the area's **`passage`**. A

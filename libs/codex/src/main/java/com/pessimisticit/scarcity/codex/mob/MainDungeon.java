@@ -1,6 +1,7 @@
 package com.pessimisticit.scarcity.codex.mob;
 
 import com.pessimisticit.scarcity.codex.item.MainDungeonFinds;
+import com.pessimisticit.scarcity.codex.item.Quintessence;
 import com.pessimisticit.scarcity.world.model.Scenery;
 import com.pessimisticit.scarcity.world.model.rules.DungeonBranch;
 import com.pessimisticit.scarcity.world.model.rules.Find;
@@ -72,7 +73,17 @@ public final class MainDungeon implements DungeonBranch {
     /** The first floor and the last. */
     @Override
     public Set<Integer> extraLargeDepths() {
-        return Set.of(0, 16);
+        return Set.of(0, bottom());
+    }
+
+    @Override
+    public int bottom() {
+        return 16;
+    }
+
+    @Override
+    public String prize() {
+        return Quintessence.PROTOTYPE;
     }
 
     @Override

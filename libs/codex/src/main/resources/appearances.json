@@ -75,6 +75,7 @@
     "copper-ring": {"overlay":"ring","colours":{"body":"#b8703a","accent":"#e0a468"}},
     "pebble": {"overlay":"pebble","colours":{"body":"#8d8a84","accent":"#b4b0a8"}},
     "rubble": {"overlay":"rubble","colours":{"body":"#7a7268","accent":"#968c7e","detail":"#5e574e"}},
+    "quintessence-of-scarcity": {"overlay":"quintessence","colours":{"body":"#7a3fd0","accent":"#ffe9a0"}},
     "potion-of-accuracy": {"overlay":"flask","colours":{"body":"#d8c040","accent":"#c4ccc8","detail":"#7a5a34"}},
     "potion-of-berserk-rage": {"overlay":"flask","colours":{"body":"#a01818","accent":"#c4ccc8","detail":"#2e2418"}},
     "potion-of-cleaving": {"overlay":"flask","colours":{"body":"#d07028","accent":"#c4ccc8","detail":"#7a5a34"}},

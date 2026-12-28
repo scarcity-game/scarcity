@@ -88,6 +88,8 @@ const ITEMS = {
   ring: { mark: [0, -8], svg: ring(7.5, 7.5, 4, 3) + poly('-5,-9 -2.5,-12.5 2.5,-12.5 5,-9 0,-2.5', ACCENT) },
   flask: { mark: [0, 5], svg: path('M -3 -7 L 3 -7 L 3 -2.5 C 13 1 12 13 4 13 L -4 13 C -12 13 -13 1 -3 -2.5 Z', ACCENT)
     + path('M -8 4 L 8 4 C 9 9 7 11 3.5 11 L -3.5 11 C -7 11 -9 9 -8 4 Z', BODY) + rect(-4.2, -13, 8.4, 6, DETAIL) },
+  quintessence: { mark: [0, 0], svg: `<circle cx="0" cy="0" r="14.5" fill="${ACCENT}" fill-opacity="0.35" stroke="none"/>`
+    + poly('0,-12.5 8,-4 8,4 0,12.5 -8,4 -8,-4', BODY) + poly('0,-12.5 3,-3 0,12.5 -3,-3', ACCENT) + path('M -8 -4 L -3 -3 L 3 -3 L 8 -4', 'none') },
   pebble: { mark: [0, 0], svg: poly('8,-4 9,2 4,7 -4,7 -9,3 -7,-4 -1,-7 5,-7', BODY) + poly('-6,-3 -1,-5.5 3,-5 -2,-1', ACCENT) },
   rubble: { mark: [0, 0], svg: poly('-13,9 -11,2 -5,0 -1,4 -1,10 -6,11', BODY) + poly('1,11 0,4 6,0 12,3 13,9 8,11', DETAIL) + poly('-6,1 -4,-7 3,-9 7,-3 5,2 0,4', BODY) + poly('-3,-5 2,-7 4,-3 -1,-2', ACCENT) },
 };

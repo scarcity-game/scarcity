@@ -26,9 +26,9 @@ const COLUMNS = [
   'Floor',
   'Level',
   'Kills',
-  'Killed by',
-  'Survived',
-  'Died',
+  'Ended by',
+  'Time',
+  'Ended',
 ];
 
 function Player({ owner, mine }: { owner: Score['owner']; mine: boolean }) {
@@ -57,12 +57,12 @@ function ScoreRow({ score, rank, mine }: { score: Score; rank: number; mine: boo
       <td className="number" title={exactNumber(result.kills)}>
         {formatNumber(result.kills)}
       </td>
-      <td>{killerText(result)}</td>
+      <td>{score.won ? <strong>winning</strong> : killerText(result)}</td>
       <td className="number" title={exactQuantity(result.time, 'time')}>
         {formatQuantity(result.time, 'time')}
       </td>
       <td>
-        <WallTime at={score.diedAt} />
+        <WallTime at={score.endedAt} />
       </td>
     </tr>
   );
@@ -113,7 +113,7 @@ function PageLinks({ scores }: { scores: Page<Score> }) {
 }
 
 function Scores({ scores }: { scores: Page<Score> }) {
-  if (scores.total === 0) return <p>Nobody has died in a descent yet.</p>;
+  if (scores.total === 0) return <p>No descent has ended yet.</p>;
   return (
     <>
       {scores.items.length > 0 ? <ScoreTable scores={scores} /> : <p>No scores on this page.</p>}
@@ -155,8 +155,8 @@ export function ScoresView() {
     <>
       <h1>High scores</h1>
       <p>
-        Everyone&apos;s descents that ended in death: the deepest floor first, then the higher
-        level, the more kills and the shorter time.
+        Everyone&apos;s descents that ended: a win first, then the deepest floor, the higher level,
+        the more kills and the shorter time.
       </p>
       {error && <p className="form-error">{error}</p>}
       {!error && scores === null && <p>Loading scores…</p>}

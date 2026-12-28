@@ -1,9 +1,11 @@
 package com.pessimisticit.scarcity.world.model.rules;
 
+import com.pessimisticit.scarcity.world.model.ActionSpec;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.InvalidAction;
 import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.Stash;
+import com.pessimisticit.scarcity.world.model.WorldJson;
 
 /**
  * {@code pick-up}: takes {@code params.item} from a stash whose position is within {@link #REACH} of the entity's.
@@ -20,6 +22,11 @@ public final class PickUp extends ItemAction {
     public static final double DURATION = 1.0;
 
     private final Effect<Take.Params> take;
+
+    /** The action on the item {@code item}. */
+    public static ActionSpec spec(String item) {
+        return new ActionSpec(NAME, WorldJson.MODEL.toObject(new Params(item)));
+    }
 
     public PickUp(Effect<Take.Params> take) {
         super(NAME, DURATION);

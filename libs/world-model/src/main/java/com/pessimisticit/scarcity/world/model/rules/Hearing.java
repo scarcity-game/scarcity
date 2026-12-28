@@ -29,9 +29,10 @@ public record Hearing(Entity listener, double time) {
      * as what works on it changes it.
      */
     public double keenness() {
-        double skill = listeningFactor(listener.skill(LISTENING));
-        return listener.changed(Capacity.HEARING, listener.attributes() == null ? skill
-                : skill * intelligenceFactor(listener.attributes().intelligence()), time);
+        Entity now = listener.affected(time);
+        double skill = listeningFactor(now.skill(LISTENING));
+        return listener.changed(Capacity.HEARING, now.attributes() == null ? skill
+                : skill * intelligenceFactor(now.attributes().intelligence()), time);
     }
 
     /** What {@code level} of the skill multiplies {@link #keenness} by: {@code 1 + soft(level, LISTENING_K)}. */

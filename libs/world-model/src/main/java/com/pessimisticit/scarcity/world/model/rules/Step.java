@@ -168,7 +168,7 @@ public final class Step implements Action<Step.Params> {
     private static double loudness(Entity walker, double time) {
         double heavy = Math.sqrt(walker.mass() / USUAL_MASS);
         return walker.changed(Capacity.STEP_NOISE, walker.attributes() == null ? LOUDNESS * heavy
-                : LOUDNESS * heavy / quietness(walker.attributes().dexterity()), time);
+                : LOUDNESS * heavy / quietness(walker.affected(time).attributes().dexterity()), time);
     }
 
     private static double quietness(double dexterity) {
@@ -206,7 +206,7 @@ public final class Step implements Action<Step.Params> {
         Breakdown loudness = Breakdown.of("usual-step", LOUDNESS)
                 .with(Breakdown.Operation.MULTIPLY, "body-weight", heavy);
         return (walker.attributes() == null ? loudness : loudness.with(Breakdown.Operation.DIVIDE, "dexterity",
-                quieting(walker.attributes().dexterity())))
+                quieting(walker.affected(time).attributes().dexterity())))
                 .affected(Breakdown.Operation.MULTIPLY, walker, Capacity.STEP_NOISE, time)
                 .totalling(loudness(walker, time));
     }

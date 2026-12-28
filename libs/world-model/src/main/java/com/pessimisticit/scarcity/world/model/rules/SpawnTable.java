@@ -51,6 +51,9 @@ public record SpawnTable(DungeonBranch dungeonBranch) {
         }
         checkFinds(dungeonBranch);
         Check.of("squareMetresPerScenery").positive(dungeonBranch.squareMetresPerScenery());
+        if (dungeonBranch.prize() != null) {
+            ItemPrototypes.standard().get(dungeonBranch.prize());
+        }
         dungeonBranch.scenery().values().forEach(pieces -> pieces.forEach(Scenery::of));
     }
 

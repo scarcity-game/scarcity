@@ -2,6 +2,7 @@ package com.pessimisticit.scarcity.combat;
 
 import com.pessimisticit.scarcity.world.model.Attributes;
 import com.pessimisticit.scarcity.world.model.Capacity;
+import com.pessimisticit.scarcity.world.model.Creature;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.Progression;
@@ -55,8 +56,10 @@ record Factors(Entity own, Entity entity, List<Equippable> equipped, Item missil
 
     /** Its strength, and what works on that for a while. */
     private Breakdown strength() {
-        return affected(Breakdown.of(StatEffects.STRENGTH, own.attributes().strength()), Operation.MULTIPLY,
-                Capacity.STRENGTH)
+        Breakdown strength = affected(Breakdown.of(StatEffects.STRENGTH, own.attributes().strength()),
+                Operation.MULTIPLY, Capacity.STRENGTH);
+        boolean mighty = own instanceof Creature creature && creature.might() != null;
+        return (mighty ? strength.with(Operation.MULTIPLY, "might", ((Creature) own).might()) : strength)
                 .totalling(attributes().strength());
     }
 

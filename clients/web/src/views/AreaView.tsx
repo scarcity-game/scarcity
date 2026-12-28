@@ -5,7 +5,7 @@ import { Inspector } from '../inspector/Inspector.tsx';
 import { useSelection, type Selection } from '../inspector/useSelection.ts';
 import { Link, useParams } from 'react-router';
 import { GameResultPanel } from './GameResultPanel.tsx';
-import type { GameResult } from './gameFacts.ts';
+import type { EndedGame } from './gameFacts.ts';
 import { useGameOver } from './useGameOver.ts';
 import { useFollowing, type Following } from './useFollowing.ts';
 import { errorMessage, isAbortError } from '../api/client.ts';
@@ -424,7 +424,7 @@ interface AreaRoomProps {
   mapRef: RefObject<HTMLDivElement>;
 }
 
-/** The user's own entity here (live only: none in a replay), how it moves, what it waits on, and how the game went once it died. */
+/** The user's own entity here (live only: none in a replay), how it moves, what it waits on, and how the game went once it is over. */
 function useAreaControl({ gameId, scene, following, replaying }: AreaRoomProps) {
   const found = useOwnEntity(scene.area, scene.view, following);
   const own = replaying ? null : found;
@@ -438,17 +438,18 @@ function useAreaControl({ gameId, scene, following, replaying }: AreaRoomProps) 
 
 interface AreaControlsProps {
   own: OwnEntity | null;
-  result: GameResult | null;
+  result: EndedGame | null;
   navigation: Navigation;
   scene: AreaRoomProps['scene'];
   following: Following;
   selection: Selection;
 }
 
-/** Under the map: the controls for the user's own entity, when they have one here, or how the game went once it died. */
+/** Under the map: the controls for the user's own entity, when they have one here, or how the game went once it is over. */
 function AreaControls(props: AreaControlsProps) {
   const { own, result, navigation, scene, following, selection } = props;
-  if (own === null) return result && <GameResultPanel result={result} />;
+  if (result) return <GameResultPanel result={result} />;
+  if (own === null) return null;
   const id = own.entity.id;
   return (
     <ControlHud

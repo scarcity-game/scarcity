@@ -18,6 +18,7 @@ const HEALING = item('healing', { draught: { effect: 'heal' } });
 const FINE = item('dagger', { slots: ['hand.main'], quality: 'fine' });
 const MASTER = item('cloak', { slots: ['cloak'], quality: 'masterwork' });
 const LIFE = item('life', { draught: { effect: 'gain-max-hp' } });
+const PRIZE = item('quintessence');
 
 function shownOf(items: Resource[], prototype = 'stash') {
   const children = items.map(({ id }) => id);
@@ -34,6 +35,14 @@ describe('what a stash is drawn as', () => {
       expect(shownOf(rest)).toEqual(wanted);
       expect(shownOf([...rest].reverse())).toEqual(wanted);
     }
+  });
+
+  it('is its prize before anything else', () => {
+    const children = [LIFE.id, PRIZE.id];
+    const keys = { id: 'entity:s', resourceKind: 'entity', version: 1, prototype: 'stash' };
+    const stash = { ...keys, children, prize: PRIZE.id } as Resource;
+    const items = new Map([LIFE, PRIZE].map((each) => [each.id, each]));
+    expect(stashLookOf(stash, items)).toEqual({ item: PRIZE.look, more: true });
   });
 
   it('is nothing for another entity, for a stash whose items are unknown, or with no look', () => {

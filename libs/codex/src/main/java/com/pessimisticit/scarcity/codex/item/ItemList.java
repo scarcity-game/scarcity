@@ -25,7 +25,7 @@ public final class ItemList {
                 PotionOfExperience::new, PotionOfHaste::new, PotionOfHealing::new,
                 PotionOfKeenEars::new, PotionOfLife::new, PotionOfRegeneration::new,
                 PotionOfStealth::new, PotionOfStoneShell::new, PotionOfStrength::new,
-                Quarterstaff::new, Rapier::new, RingMail::new, RoundShield::new,
+                Quarterstaff::new, Quintessence::new, Rapier::new, RingMail::new, RoundShield::new,
                 Rubble::new, Sabre::new, ScaleArmour::new, ShortSword::new, Spear::new, SpikedCollar::new,
                 StuddedArmour::new, TowerShield::new, Warhammer::new)
                 .map(Supplier::get)

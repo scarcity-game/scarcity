@@ -47,4 +47,11 @@ public record Category(@JsonProperty(required = true) List<Slot> slots) {
         return Collections.unmodifiableMap(
                 new LinkedHashMap<>(WorldJson.MODEL.fromResource("/categories.json", File.class).categories()));
     }
+
+    /** @throws IllegalArgumentException if {@code name} is given and there is no such category */
+    static void require(String name) {
+        if (name != null && of(Check.of("category").text(name)).isEmpty()) {
+            throw new IllegalArgumentException("category: unknown '" + name + "', not one of " + standard().keySet());
+        }
+    }
 }

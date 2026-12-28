@@ -6,7 +6,9 @@ import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Resource;
 import com.pessimisticit.scarcity.world.model.Stash;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * A stash an area is made with: the {@code stash}, with the mass and radius of its {@code items}, which have their ids.
@@ -19,8 +21,9 @@ public record FilledStash(Entity stash, List<Item> items) {
 
     /** The stash of {@code items} at {@code position}, without an id. */
     static FilledStash at(Position position, List<Item> items) {
-        double total = items.stream().mapToDouble(Item::mass).sum();
-        return new FilledStash(Stash.at(position).withMass(total).withRadius(Stash.radiusFor(total)), items);
+        Map<String, Item> byId = new LinkedHashMap<>();
+        items.forEach(item -> byId.put(item.id(), item));
+        return new FilledStash(Stash.at(position).holding(byId), items);
     }
 
     /** It with the id {@code id}. */

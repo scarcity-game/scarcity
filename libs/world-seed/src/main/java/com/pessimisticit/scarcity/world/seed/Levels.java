@@ -261,7 +261,7 @@ public final class Levels {
      * The level at {@code depth}, every choice drawn from {@code rng}, none logged: the way it is
      * made and its wall material ({@link Chance#wallMaterial}), its {@link Ground}, the stairs' masses, and each mob
      * made and placed ({@link Population#settle}), its floor, the finds that
-     * lie on it ({@link Finds#scatter}), and last its scenery ({@link Furnishing}).
+     * lie on it ({@link Finds#lie}), and last its scenery ({@link Furnishing}).
      *
      * @param ups how many stairs up it has: as many as lead down to it
      */
@@ -274,10 +274,11 @@ public final class Levels {
         Layout layout = ground.layout();
         List<Stairs> up = layout.ups().stream().map(at -> varied(Stairs.up("stairs up"), at, rng)).toList();
         Stairs leading = Stairs.down("stairs down").withLeadsTo(spawnTable.dungeonBranch().areaName(depth + 1));
-        List<Stairs> down = layout.downs().stream().map(at -> varied(leading, at, rng)).toList();
+        boolean bottom = depth >= spawnTable.dungeonBranch().bottom();
+        List<Stairs> down = bottom ? List.of() : layout.downs().stream().map(at -> varied(leading, at, rng)).toList();
         List<Inhabitant> mobs = ground.population().settle(layout, PASSER_RADIUS, rng);
         Floor floor = Floor.values()[chance.index(Floor.values().length)];
-        List<FilledStash> finds = new Finds(spawnTable, depth).scatter(ground.box(), layout, rng);
+        List<FilledStash> finds = new Finds(spawnTable, depth).lie(ground.box(), layout, rng);
         List<Entity> there = Stream.<Entity>concat(mobs.stream().map(Inhabitant::creature),
                 finds.stream().map(FilledStash::stash)).toList();
         List<Entity> scenery = new Furnishing(spawnTable, ground.passerRadius())
@@ -343,8 +344,9 @@ public final class Levels {
         Tessellation tessellation = way.tessellation().of(chance);
         Layout layout = new WorldGen(tessellation, generator)
                 .make(new WorldGen.Frame(shape.width(), shape.height(), shape.cellSide(), outline),
-                        new WorldGen.StairCount(ups, branch.minStairsDown(), branch.maxStairsDown()), passerRadius,
-                        rng);
+                        depth >= branch.bottom() ? new WorldGen.StairCount(ups, 1, 1)
+                                : new WorldGen.StairCount(ups, branch.minStairsDown(), branch.maxStairsDown()),
+                        passerRadius, rng);
         return new Ground(box, population, passerRadius, shape, outline, generator, tessellation, layout);
     }
 

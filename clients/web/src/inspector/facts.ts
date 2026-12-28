@@ -233,11 +233,25 @@ function workingFacts(entity: Resource, { now }: Surroundings): Fact[] {
   }));
 }
 
+/** What the prize does for the creature that holds it (docs/items.md, "The prize"). */
+function mightFacts(entity: Resource): Fact[] {
+  const might = numberOf(entity.might);
+  return might === null
+    ? []
+    : [
+        {
+          label: 'holds',
+          value: `the prize: ${formatNumber(might)} times its attributes and skills`,
+        },
+      ];
+}
+
 /** The rows for an entity, what a player looks for first on top. */
 export function entityFacts(entity: Resource, around: Surroundings = {}): Facts {
   return {
     main: [
       ...stairsFacts(entity, around.leadsTo),
+      ...mightFacts(entity),
       ...hpFacts(entity),
       ...levelFacts(entity),
       ...(entity.speed === undefined

@@ -274,7 +274,8 @@ the context it needs, and the response carries the chosen action.
     absent when it has none.
   - Entities with `overlap: true` (blood, corpses, stashes, dens) are sent only
     to a service registered with `overlapping: true`, because they pile up.
-    Stairs that `self` perceives are sent to every service, for "Pursuit".
+    Stairs that `self` perceives are sent to every service, for "Pursuit", and so
+    is a stash with a `prize` (`items.md`, "The prize").
   - An entity made in the advance isn't stored yet. It is sent with its id and
     `version` 1.
 - **The turn response.** `200` with `{"actionSpec": …, "reported": …, "mind": …}`.

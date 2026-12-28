@@ -7,6 +7,7 @@ import static org.assertj.core.api.Assertions.tuple;
 import com.pessimisticit.scarcity.combat.Damage;
 import com.pessimisticit.scarcity.world.model.ActionSpec;
 import com.pessimisticit.scarcity.world.model.Appearance;
+import com.pessimisticit.scarcity.world.model.Attributes;
 import com.pessimisticit.scarcity.world.model.Creature;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Item;
@@ -78,6 +79,29 @@ class ItemsEngineTest {
 
         act(store, "unequip", "item", carried);
         assertThat(((Creature) store.state(ORBITER)).wornProtection()).isNull();
+    }
+
+    @Test
+    void aPrizeIsNamedByItsStashAndMakesItsHolderMightyUntilItLetsGo() {
+        String prize = "item:00000000-0000-4000-8000-0000000000c7";
+        Store store = store().putItem(STASH, prize, new ItemTemplate("quintessence-of-scarcity").of(444.0));
+        store.put(ORBITER, store.state(ORBITER).withAttributes(new Attributes(3.0, 10.0, 12.0, 5.0))
+                .withSkills(Map.of("dodging", 2.0)));
+        act(store, "pick-up", "item", prize);
+
+        Creature holder = (Creature) store.state(ORBITER);
+        assertThat(holder.might()).isEqualTo(4.0);
+        assertThat(holder.attributes()).as("kept as they are").isEqualTo(new Attributes(3.0, 10.0, 12.0, 5.0));
+        assertThat(holder.affected(11.0).attributes()).isEqualTo(new Attributes(3.0, 40.0, 48.0, 20.0));
+        assertThat(holder.affected(11.0).skill("dodging")).isEqualTo(8.0);
+
+        String held = store.itemsIn(ORBITER).keySet().iterator().next();
+        act(store, "drop", "item", held);
+        assertThat(((Creature) store.state(ORBITER)).might()).isNull();
+        Map.Entry<String, Entity> there = store.entities().entrySet().stream()
+                .filter(entry -> entry.getValue() instanceof Stash stash && stash.prize() != null).findFirst()
+                .orElseThrow();
+        assertThat(store.itemsIn(there.getKey())).containsKey(((Stash) there.getValue()).prize());
     }
 
     @Test

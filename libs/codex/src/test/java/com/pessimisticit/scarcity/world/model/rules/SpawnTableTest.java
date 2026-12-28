@@ -162,7 +162,7 @@ class SpawnTableTest {
     }
 
     /** The items no level is made with, on purpose: what is only ever left of something else. */
-    private static final Set<String> BY_PRODUCTS = Set.of("rubble");
+    private static final Set<String> BY_PRODUCTS = Set.of("rubble", DUNGEON.dungeonBranch().prize());
 
     /** The table's chance of finding {@code prototype} at {@code depth}. */
     private static double findChance(String prototype, int depth) {
@@ -175,7 +175,7 @@ class SpawnTableTest {
     void everyItemCanBeFoundButByProducts() {
         Set<String> listed = new HashSet<>(BY_PRODUCTS);
         DUNGEON.findChances(0).keySet().forEach(find -> listed.add(find.prototype()));
-        assertThat(listed).as("a new item class goes in MainDungeonFinds, or here if it is a by-product")
+        assertThat(listed).as("a new item class goes in MainDungeonFinds, or here if it is a by-product or the prize")
                 .isEqualTo(ItemPrototypes.standard().all().keySet());
         assertThat(DUNGEON.findChances(0).keySet()).noneMatch(find -> BY_PRODUCTS.contains(find.prototype()));
     }

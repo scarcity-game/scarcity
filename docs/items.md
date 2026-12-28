@@ -146,6 +146,21 @@ whatever its own `actions` say.
 - What it does is at once, for good, or lasts (`creatures.md`, "Timed effects").
 - Every potion of a class does the same: none varies, or stacking would lose it.
 
+## The prize
+What a dungeon is gone down for is a `Prize`: the main dungeon's is the
+**quintessence of scarcity**, on floor 16 (`areas.md`, "Stairs").
+
+- **A player that picks it up has won** (`games.md`, "Game status").
+- **Any creature that holds it has 4 times its strength, dexterity, intelligence and
+  skills.** The engine keeps the factor as its **`might`**, absent without one; its own
+  attributes don't change, and neither do its level and hp. Rules read both through
+  `Entity.affected`.
+- A stash with one in it has its id as **`prize`**, kept by the engine.
+- **A mob that sees one goes for it** before anything else and picks it up
+  (`Grab`, `libs/hunting`). An area is made some time before its player arrives, so
+  one may have it by then. Nothing says so until the player sees that mob.
+- It is dropped when its holder dies, like anything it carried.
+
 ## Quality
 A weapon, armour or shield may have a **`quality`**: `crude`, `fine` or
 `masterwork`. The key is absent for the **common** quality.

@@ -173,7 +173,20 @@ public final class Game extends Resource {
      * @throws IllegalStateException if it is already closed or archived
      */
     public Game died(GameResult howItWent, Instant at) {
-        Game copy = closed(ClosedBecause.DIED, at).copy();
+        return ended(ClosedBecause.DIED, howItWent, at);
+    }
+
+    /**
+     * The game closed at {@code at} because its character won it, with how it went.
+     *
+     * @throws IllegalStateException if it is already closed or archived
+     */
+    public Game won(GameResult howItWent, Instant at) {
+        return ended(ClosedBecause.WON, howItWent, at);
+    }
+
+    private Game ended(ClosedBecause because, GameResult howItWent, Instant at) {
+        Game copy = closed(because, at).copy();
         copy.result = Check.of("result").required(howItWent);
         copy.validate();
         return copy;
@@ -233,15 +246,15 @@ public final class Game extends Resource {
         }
     }
 
-    /** Why it was closed is said when it is, and how it went only when a death closed it. */
+    /** Why it was closed is said when it is, and how it went only when a death or a win closed it. */
     private void checkEnding() {
         if (status.playable() != (closedBecause == null)) {
             throw new IllegalArgumentException("closedBecause: " + (closedBecause == null
                     ? "required on a " + status.name().toLowerCase(Locale.ROOT) + " game"
                     : "only on a closed or archived game"));
         }
-        if (result != null && closedBecause != ClosedBecause.DIED) {
-            throw new IllegalArgumentException("result: only on a game that a death ended");
+        if (result != null && closedBecause != ClosedBecause.DIED && closedBecause != ClosedBecause.WON) {
+            throw new IllegalArgumentException("result: only on a game that a death or a win ended");
         }
     }
 }
