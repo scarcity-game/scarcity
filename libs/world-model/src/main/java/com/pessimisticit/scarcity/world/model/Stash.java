@@ -1,11 +1,16 @@
 package com.pessimisticit.scarcity.world.model;
 
+import com.pessimisticit.scarcity.world.model.item.Prize;
+import java.util.Map;
+import java.util.Objects;
+
 /**
  * Items lying together on the floor (docs/items.md, "Items and stashes"): a fixed entity at a
  * position, whose radius is that of a pile of its items' mass ({@link #radiusFor}), that others can stand in, with
  * its items as children. An item on the floor is always in one, and a stash goes away with its last item. Its
  * {@code mass} is its items' total, kept current by the engine with its radius; it is no physical object itself, so it
- * adds no mass of its own.
+ * adds no mass of its own. {@code prize} is the id of the prize among its items (docs/items.md, "The prize"), kept
+ * current too; absent when none is.
  */
 @StoredResource
 public final class Stash extends Fixed {
@@ -28,6 +33,8 @@ public final class Stash extends Fixed {
     /** An item that comes to rest within this many radii of a stash's position joins it. */
     public static final double JOIN_RADII = 2.0;
 
+    private String prize;
+
     /** For Jackson. */
     private Stash() {
     }
@@ -41,6 +48,28 @@ public final class Stash extends Fixed {
     public static double radiusFor(double grams) {
         double volume = Math.max(grams, 0.0) / PILE_DENSITY;
         return Math.clamp(Math.cbrt(3.0 * volume / (2.0 * Math.PI)), MIN_RADIUS, MAX_RADIUS);
+    }
+
+    /** The id of the prize in it; null when there is none. */
+    public String prize() {
+        return prize;
+    }
+
+    /**
+     * The same stash with {@code held}, its items by id, in it: their total mass, a pile's radius,
+     * and the prize; itself when none of that changed.
+     */
+    public Stash holding(Map<String, Item> held) {
+        double grams = held.values().stream().mapToDouble(Item::mass).sum();
+        String inIt = held.entrySet().stream().filter(entry -> entry.getValue() instanceof Prize)
+                .map(Map.Entry::getKey).findFirst().orElse(null);
+        if (Objects.equals(mass(), grams) && Objects.equals(radius(), radiusFor(grams))
+                && Objects.equals(prize, inIt)) {
+            return this;
+        }
+        Stash filled = (Stash) withMass(grams).withRadius(radiusFor(grams));
+        filled.prize = inIt;
+        return filled;
     }
 
     /** How far from the stash's position an item may rest and still join it. */

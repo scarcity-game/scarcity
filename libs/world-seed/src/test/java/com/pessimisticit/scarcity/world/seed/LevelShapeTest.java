@@ -128,7 +128,7 @@ class LevelShapeTest {
         double widest = 0.0;
         for (int seed = 0; seed < LEVELS; seed++) {
             for (LevelShape.Ranges ranges : List.of(small, LevelShape.Ranges.FULL)) {
-                Levels.Level level = new Levels(ranges, dungeon).make(10 + seed % 30, new SplittableRandom(seed));
+                Levels.Level level = new Levels(ranges, dungeon).make(seed % 17, new SplittableRandom(seed));
                 assertThat(level.mobs()).as("seed " + seed).isNotEmpty();
                 double biggest = level.mobs().stream().mapToDouble(mob -> mob.creature().radius()).max().orElseThrow();
                 assertThat(level.cellSide()).as("seed " + seed).isGreaterThanOrEqualTo(WorldGen.cellSize(biggest));

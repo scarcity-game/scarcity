@@ -24,13 +24,15 @@ const mine: Score = {
     killedBy: { prototype: 'goblin', name: 'goblin' },
     time: 3725.123456,
   },
-  diedAt: DIED_AT,
+  won: false,
+  endedAt: DIED_AT,
 };
 const bobs: Score = {
   game: `game:${uuid(62)}`,
   owner: { sub: 'bob-sub', username: 'bob' },
   result: { character: 'Brak', race: 'human', depth: 0, level: 1, kills: 0, time: 12 },
-  diedAt: DIED_AT,
+  won: false,
+  endedAt: DIED_AT,
 };
 
 function serve(pages: Score[][], more: Parameters<typeof mockApi>[0] = {}) {
@@ -99,7 +101,7 @@ describe('the high scores', () => {
   it('says when nobody has died yet', async () => {
     serve([[]]);
     renderAt('/scores');
-    expect(await screen.findByText('Nobody has died in a descent yet.')).toBeInTheDocument();
+    expect(await screen.findByText('No descent has ended yet.')).toBeInTheDocument();
     expect(screen.queryByRole('table')).toBeNull();
   });
 

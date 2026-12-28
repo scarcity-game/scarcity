@@ -974,6 +974,21 @@ export const deadGame = {
     ...{ killedBy: { prototype: 'goblin', name: 'goblin' }, time: 3725 },
   },
 };
+/** The same, won: its character holds the prize. */
+export const WON_GAME = 'game:00000000-0000-4000-8000-00000000000a';
+export const wonGame = {
+  ...deadGame,
+  id: WON_GAME,
+  closedBecause: 'won',
+  result: {
+    ...deadGame.result,
+    depth: 16,
+    level: 38.51,
+    kills: 412,
+    killedBy: undefined,
+    time: 98_765,
+  },
+};
 /** The same once archived. */
 export const ARCHIVED_GAME = 'game:00000000-0000-4000-8000-000000000009';
 export const archivedGame = {
@@ -1022,7 +1037,8 @@ export const scores = Array.from({ length: 73 }, (_, i) => {
       },
       ...(killer === undefined ? {} : { killedBy: { prototype: killer, name: killer } }),
     },
-    diedAt: new Date(Date.UTC(2026, 11, 24, 18) - i * 7_654_321).toISOString(),
+    won: i < 2,
+    endedAt: new Date(Date.UTC(2026, 11, 24, 18) - i * 7_654_321).toISOString(),
   };
 });
 

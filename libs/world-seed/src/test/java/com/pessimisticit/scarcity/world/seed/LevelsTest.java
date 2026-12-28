@@ -9,6 +9,7 @@ import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.Draws;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.GameSeed;
+import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.Material;
 import com.pessimisticit.scarcity.world.model.MaterialPatterns;
 import com.pessimisticit.scarcity.world.model.Materials;
@@ -16,6 +17,8 @@ import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Prototypes;
 import com.pessimisticit.scarcity.world.model.Scenery;
 import com.pessimisticit.scarcity.world.model.Stairs;
+import com.pessimisticit.scarcity.world.model.Stash;
+import com.pessimisticit.scarcity.world.model.rules.DungeonBranch;
 import com.pessimisticit.scarcity.world.model.rules.SpawnTable;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -55,7 +58,7 @@ class LevelsTest {
         // and full-size levels made this the slowest test in the module.
         for (int seed = 0; seed < 200; seed++) {
             Levels.Level level = new Levels(SMALL, SpawnTable.of(SpawnTable.DUNGEON))
-                    .make(seed % 25, new SplittableRandom(seed));
+                    .make(seed % 16, new SplittableRandom(seed));
             assertClear(level, level.up(), DIVER, "the diver on the stairs up, seed " + seed);
             assertClear(level, level.stairsDown().getFirst().position(), 0.0, "the stairs down, seed " + seed);
             List<Entity> bodies = new ArrayList<>(List.of(DiveGame.diver(level)));
@@ -81,7 +84,7 @@ class LevelsTest {
                 continue;
             }
             Levels.Level level = new Levels(made % 4 == 0 ? LevelShape.Ranges.FULL : SMALL,
-                    SpawnTable.of(SpawnTable.DUNGEON)).make(made % 25, new SplittableRandom(seed));
+                    SpawnTable.of(SpawnTable.DUNGEON)).make(made % 16, new SplittableRandom(seed));
             Set<Cell> reached = reached(level, level.passage());
             assertThat(reached).as("the stairs down, seed " + seed)
                     .contains(cellAt(level, level.stairsDown().getFirst().position()));
@@ -135,7 +138,7 @@ class LevelsTest {
                 continue;
             }
             Levels.Level level = new Levels(SMALL, SpawnTable.of(SpawnTable.DUNGEON))
-                    .make(seed % 25, new SplittableRandom(seed));
+                    .make(seed % 16, new SplittableRandom(seed));
             String which = way + ", seed " + seed;
             Set<Cell> reached = reached(level, Levels.PASSER_RADIUS);
             assertThat(level.finds()).as(which).isNotEmpty();
@@ -181,6 +184,25 @@ class LevelsTest {
                     assertThat(left).as(which).contains(cellAt(level, find.stash().position())));
         }
         assertThat(made).containsOnlyKeys(Scenery.WALL_LAMP, Scenery.LICHEN, Scenery.STATUE);
+    }
+
+    @Test
+    void theBottomHasThePrizeInReachInsteadOfStairsDown() {
+        DungeonBranch branch = SpawnTable.of(SpawnTable.DUNGEON).dungeonBranch();
+        for (int seed = 0; seed < 20; seed++) {
+            Levels.Level level = new Levels(SMALL, SpawnTable.of(SpawnTable.DUNGEON))
+                    .make(branch.bottom(), 2, new SplittableRandom(seed));
+            String which = "seed " + seed;
+            assertThat(level.stairsDown()).as(which).isEmpty();
+            assertThat(level.stairsUp()).as(which).hasSize(2);
+            List<FilledStash> prizes = level.finds().stream()
+                    .filter(find -> ((Stash) find.stash()).prize() != null).toList();
+            assertThat(prizes).as(which).singleElement().satisfies(find -> {
+                assertThat(find.items()).extracting(Item::prototype).containsExactly(branch.prize());
+                assertThat(((Stash) find.stash()).prize()).isEqualTo(find.items().getFirst().id());
+                assertThat(reached(level, Levels.PASSER_RADIUS)).contains(cellAt(level, find.stash().position()));
+            });
+        }
     }
 
     @Test

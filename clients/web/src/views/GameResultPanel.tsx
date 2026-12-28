@@ -7,7 +7,7 @@ import {
   formatQuantity,
 } from '../format/units.ts';
 import { WallTime } from '../format/WallTime.tsx';
-import { killerText, madeText, type GameResult } from './gameFacts.ts';
+import { killerText, madeText, type EndedGame, type GameResult } from './gameFacts.ts';
 
 /** "alice, human fighter, adventurer". */
 function whoText(result: GameResult): string {
@@ -15,21 +15,25 @@ function whoText(result: GameResult): string {
 }
 
 /** Each a label, its value and, for a rounded one, the exact value. */
-function resultFacts(result: GameResult): [label: string, value: string, title?: string][] {
+function resultFacts(result: EndedGame): [label: string, value: string, title?: string][] {
   return [
     ['Character', whoText(result)],
-    ['Killed by', killerText(result)],
+    result.won ? ['Holds', 'the quintessence of scarcity'] : ['Killed by', killerText(result)],
     ['Deepest floor', formatNumber(result.depth)],
     ['Level', formatLevel(result.level), exactNumber(result.level)],
     ['Kills', formatNumber(result.kills)],
-    ['Survived', formatQuantity(result.time, 'time'), exactQuantity(result.time, 'time')],
+    [
+      result.won ? 'Took' : 'Survived',
+      formatQuantity(result.time, 'time'),
+      exactQuantity(result.time, 'time'),
+    ],
   ];
 }
 
-function Died({ at }: { at: string }) {
+function When({ label, at }: { label: string; at: string }) {
   return (
     <div>
-      <dt>Died</dt>
+      <dt>{label}</dt>
       <dd>
         <WallTime at={at} />
       </dd>
@@ -37,17 +41,13 @@ function Died({ at }: { at: string }) {
   );
 }
 
-/** How a game that a death ended went, and when that was if `diedAt` says. */
-export function GameResultPanel({
-  result,
-  diedAt,
-}: {
-  result: GameResult;
-  diedAt?: string | null;
-}) {
+/** How a game that a win or a death ended went, and when that was if `at` says. */
+export function GameResultPanel({ result, at }: { result: EndedGame; at?: string | null }) {
   return (
     <section className="game-result" aria-label="Result">
-      <h2>{result.character} died</h2>
+      <h2>
+        {result.character} {result.won ? 'won' : 'died'}
+      </h2>
       <dl>
         {resultFacts(result).map(([label, value, title]) => (
           <div key={label}>
@@ -55,7 +55,7 @@ export function GameResultPanel({
             <dd title={title}>{value}</dd>
           </div>
         ))}
-        {diedAt && <Died at={diedAt} />}
+        {at && <When label={result.won ? 'Won' : 'Died'} at={at} />}
       </dl>
       <p>
         <Link to="/scores">High scores</Link>

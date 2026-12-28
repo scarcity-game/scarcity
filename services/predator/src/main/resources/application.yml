@@ -38,6 +38,7 @@ controller:
   seed: ${PREDATOR_SEED:}
   # One action is planned each turn (Hunter), so one of these is feasible; a weight of 0 switches an action off.
   weights:
+    pick-up: 1.0
     sleep: 1.0
     yell: 1.0
     strike: 1.0

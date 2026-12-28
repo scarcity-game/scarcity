@@ -36,6 +36,7 @@ const STEP_WORDS: Record<string, string> = {
   'max-hp': 'max hp',
   'regeneration-share': 'share regained each second',
   attributes: 'strength and dexterity',
+  might: 'the prize it holds',
   'strength-share': 'share that strength counts for',
   finesse: 'share that dexterity counts for',
   level: 'level',

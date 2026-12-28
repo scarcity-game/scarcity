@@ -8,6 +8,8 @@ import {
   DESCENT_PLAYER,
   DEAD_GAME,
   deadGame,
+  WON_GAME,
+  wonGame,
   ARCHIVED_GAME,
   archivedGame,
   scores,
@@ -174,6 +176,7 @@ function soloReply(id: string): Reply | null {
   if (id === game.id) return ok(game);
   if (id === SOLO_GAME) return ok(soloGame);
   if (id === DEAD_GAME) return ok(deadGame);
+  if (id === WON_GAME) return ok(wonGame);
   if (id === ARCHIVED_GAME) return ok(archivedGame);
   return id === `${SOLO_GAME}/children` ? listedPage([area]) : null;
 }

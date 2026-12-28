@@ -68,7 +68,7 @@ diver:
   arrival-pause: ${DIVER_ARRIVAL_PAUSE:5s}
   # The dive ends here (#504): on a level this deep or deeper (depth 0 is the first) the diver
   # posts nothing more, and its game's owner abandons it or the sweep closes it (docs/games.md).
-  max-depth: ${DIVER_MAX_DEPTH:100}
+  max-depth: ${DIVER_MAX_DEPTH:16}
   # step: toward the nearest stairs down, at most this far (metres) per step, and never past
   # the diver's reach (speed x 5 s, docs/action-types.md "step").
   step:

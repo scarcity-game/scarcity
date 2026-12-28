@@ -3,6 +3,7 @@ package com.pessimisticit.scarcity.combat.sim;
 import com.pessimisticit.scarcity.combat.Strike;
 import com.pessimisticit.scarcity.world.model.Progression;
 import com.pessimisticit.scarcity.world.model.mob.Species;
+import com.pessimisticit.scarcity.world.model.rules.PickUp;
 import com.pessimisticit.scarcity.world.model.rules.Sleep;
 import com.pessimisticit.scarcity.world.model.rules.Traverse;
 import com.pessimisticit.scarcity.world.model.rules.Yell;
@@ -34,7 +35,8 @@ record Challenge(Roster roster, int fights, long seed) {
      * The actions whose part in a fight is known: blows, which a {@link Duel} fights, and those that hurt no one. A mob
      * with any other can't be measured until its duel uses it.
      */
-    static final Set<String> KNOWN = Set.of(Strike.NAME, "step", "wait", Traverse.NAME, Yell.NAME, Sleep.NAME);
+    static final Set<String> KNOWN = Set.of(Strike.NAME, "step", "wait", Traverse.NAME, PickUp.NAME, Yell.NAME,
+            Sleep.NAME);
 
     /** @throws IllegalArgumentException if the species can do something a duel doesn't */
     double of(String species) {

@@ -30,7 +30,8 @@ import java.util.random.RandomGenerator;
  * has none (docs/items.md, "Armour"). {@code regeneration} is the share of its max hp it regains each game second,
  * from its race or species; {@code healing} is where it is in regaining it, absent on one that is whole
  * (docs/creatures.md, "Regeneration"). {@code timedEffects} is what works on it for a while, absent for nothing
- * ("Timed effects"). {@code kills} is how many it has killed, absent for none.
+ * ("Timed effects"). {@code kills} is how many it has killed, absent for none. {@code might} is what a prize it holds
+ * multiplies its attributes and skills by, kept in step like {@code wielding} (docs/items.md, "The prize").
  */
 public abstract class Creature extends Entity {
 
@@ -65,6 +66,8 @@ public abstract class Creature extends Entity {
     private List<TimedEffect> timedEffects;
 
     private Integer kills;
+
+    private Double might;
 
     /** For Jackson. */
     protected Creature() {
@@ -197,6 +200,18 @@ public abstract class Creature extends Entity {
         return wornProtection == null ? natural : natural.plus(wornProtection);
     }
 
+    /** What a prize it holds multiplies its attributes and skills by; null when it holds none. */
+    public Double might() {
+        return might;
+    }
+
+    /** The same creature with this might; null: none. */
+    public final Creature withMight(Double newMight) {
+        Creature copy = copy();
+        copy.might = newMight;
+        return copy;
+    }
+
     /** The weapon in its main hand, with its mass; null when it wields none. */
     public Wielding wielding() {
         return wielding;
@@ -310,14 +325,15 @@ public abstract class Creature extends Entity {
         return copy;
     }
 
-    /** With the strength it has now ({@link Capacity#STRENGTH}). */
+    /** With the strength it has now ({@link Capacity#STRENGTH}), and the attributes and skills its might makes. */
     @Override
     public final Entity affected(double time) {
-        if (attributes() == null || timedEffects(time).isEmpty()) {
+        if (attributes() == null || might == null && timedEffects(time).isEmpty()) {
             return this;
         }
-        double strength = changed(Capacity.STRENGTH, attributes().strength(), time);
-        return strength == attributes().strength() ? this : withAttributes(attributes().withStrength(strength));
+        Attributes now = attributes().withStrength(changed(Capacity.STRENGTH, attributes().strength(), time));
+        return might == null ? withAttributes(now)
+                : withAttributes(now.times(might)).withSkills(new Skills(skills()).times(might));
     }
 
     @Override
@@ -378,21 +394,8 @@ public abstract class Creature extends Entity {
         if (healing == null || maxHp() == null || hp() <= 0.0 || hp() >= maxHp()) {
             return OptionalDouble.empty();
         }
-        double early = 0.0;
-        double late = (maxHp() - hp()) / hpPerSecond() + healing.suppression() * Healing.FADE;
-        while (hpAt(healing.at() + late) < maxHp()) {
-            late *= 2;
-        }
-        double middle = late / 2;
-        while (early < middle && middle < late) {
-            if (hpAt(healing.at() + middle) < maxHp()) {
-                early = middle;
-            } else {
-                late = middle;
-            }
-            middle = (early + late) / 2;
-        }
-        return OptionalDouble.of(late);
+        double about = (maxHp() - hp()) / hpPerSecond() + healing.suppression() * Healing.FADE;
+        return OptionalDouble.of(Healing.least(about, seconds -> hpAt(healing.at() + seconds) >= maxHp()));
     }
 
     /**
@@ -491,9 +494,6 @@ public abstract class Creature extends Entity {
             throw new IllegalArgumentException("attributeGains: only a creature with attributes has them");
         }
         timedEffects = timedEffects == null ? null : List.copyOf(timedEffects);
-        if (category != null && Category.of(Check.of("category").text(category)).isEmpty()) {
-            throw new IllegalArgumentException("category: unknown '" + category + "', not one of "
-                    + Category.standard().keySet());
-        }
+        Category.require(category);
     }
 }

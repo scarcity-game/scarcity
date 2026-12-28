@@ -29,6 +29,13 @@ public record Skills(Map<String, Double> levels) {
         }
     }
 
+    /** The levels, each times {@code factor}. */
+    public Map<String, Double> times(double factor) {
+        Map<String, Double> multiplied = new LinkedHashMap<>(levels);
+        multiplied.replaceAll((_, level) -> factor * level);
+        return multiplied;
+    }
+
     /**
      * The levels with each above 0 varied about itself ({@link Draws#vary}, sd {@link Draws#VARIATION},
      * unlogged), one draw each in order; a skill at 0 stays 0 and draws nothing.

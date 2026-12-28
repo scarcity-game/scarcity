@@ -895,6 +895,15 @@ export const scenes: Scene[] = [
     },
   },
   {
+    name: 'game-won',
+    path: `${DESCENT_BASE}a`,
+    title: 'Descent',
+    bare: true,
+    show: async (page) => {
+      await page.getByRole('region', { name: 'Result' }).waitFor();
+    },
+  },
+  {
     name: 'game-archived',
     path: `${DESCENT_BASE}9`,
     title: 'Descent',

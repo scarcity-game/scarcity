@@ -150,7 +150,7 @@ function GameLoaded({ gameId }: { gameId: string }) {
         <Link to="/games">All games</Link>
       </p>
       {game && <GameStatusPanel game={game} onAbandoned={setGame} />}
-      {result && <GameResultPanel result={result} diedAt={endedAt(game)} />}
+      {result && <GameResultPanel result={result} at={endedAt(game)} />}
       <AreaStatus game={game} error={error} />
     </>
   );

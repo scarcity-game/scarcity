@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -102,6 +103,13 @@ final class AreaRun implements AreaView {
     @Override
     public List<String> itemsIn(String parentId) {
         return holdings.in(parentId);
+    }
+
+    /** The items {@code holder} holds, by id, in the order it holds them. */
+    Map<String, Item> heldBy(String holder) {
+        Map<String, Item> held = new LinkedHashMap<>();
+        itemsIn(holder).forEach(id -> held.put(id, items().get(id)));
+        return held;
     }
 
     /** Replaces an item's state; it will be written. */

@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 /**
- * How a game that its character's death ended went (docs/games.md, "Game status"; #1508).
+ * How a game that its character won, or whose death ended it, went (docs/games.md, "Game status"; #1508).
  *
  * @param character the character's name
  * @param race its race's name
@@ -13,8 +13,8 @@ import com.fasterxml.jackson.annotation.JsonProperty;
  * @param depth the deepest area it reached, 0 the first
  * @param level its level, a float
  * @param kills how many its actions killed
- * @param killedBy what killed it; null when that was gone, or itself
- * @param time the game time it died at
+ * @param killedBy what killed it; null when that was gone, or itself, and when it won
+ * @param time the game time it won or died at
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record GameResult(
@@ -42,8 +42,8 @@ public record GameResult(
     }
 
     /**
-     * The result of {@code player}'s death at {@code time}, killed by {@code killer} (null: nobody), {@code depth}
-     * deep.
+     * The result of {@code player}'s win or death at {@code time}, killed by {@code killer} (null: nobody),
+     * {@code depth} deep.
      */
     public static GameResult of(Player player, Entity killer, int depth, double time) {
         return new GameResult(player.name(), player.prototype(), player.characterClass(), player.background(), depth,

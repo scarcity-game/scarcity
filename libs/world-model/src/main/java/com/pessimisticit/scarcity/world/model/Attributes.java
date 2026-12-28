@@ -29,6 +29,11 @@ public record Attributes(double level, double strength, double dexterity, double
         return new Attributes(newLevel, strength, dexterity, intelligence);
     }
 
+    /** The same with every one but the level times {@code factor}. */
+    public Attributes times(double factor) {
+        return new Attributes(level, factor * strength, factor * dexterity, factor * intelligence);
+    }
+
     /** The same with this strength. */
     public Attributes withStrength(double newStrength) {
         return new Attributes(level, newStrength, dexterity, intelligence);

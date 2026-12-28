@@ -4,6 +4,7 @@ import com.pessimisticit.scarcity.controller.Choice;
 import com.pessimisticit.scarcity.controller.CommonProperties;
 import com.pessimisticit.scarcity.controller.Slumber;
 import com.pessimisticit.scarcity.hunting.Alarm;
+import com.pessimisticit.scarcity.hunting.Grab;
 import com.pessimisticit.scarcity.hunting.Paths;
 import com.pessimisticit.scarcity.hunting.Quarry;
 import com.pessimisticit.scarcity.hunting.Roaming;
@@ -51,18 +52,28 @@ class BrawlerConfig {
     }
 
     @Bean
-    Rest rest(Slumber slumber, Alarm alarm) {
-        return new Rest(slumber, alarm);
+    Grab grab(Paths paths, BrawlerProperties brawlerProperties) {
+        return new Grab(paths, brawlerProperties.stepSettings().maxDistance());
     }
 
     @Bean
-    Choice sleepChoice(Slumber slumber) {
-        return slumber.choice();
+    Rest rest(Grab grab, Slumber slumber, Alarm alarm) {
+        return new Rest(grab, slumber, alarm);
     }
 
     @Bean
-    Choice yellChoice(Slumber slumber, Alarm alarm) {
-        return slumber.unless(new YellChoice(alarm));
+    Choice pickUpChoice(Grab grab) {
+        return grab.pickUp();
+    }
+
+    @Bean
+    Choice sleepChoice(Grab grab, Slumber slumber) {
+        return grab.before(slumber.choice());
+    }
+
+    @Bean
+    Choice yellChoice(Grab grab, Slumber slumber, Alarm alarm) {
+        return grab.before(slumber.unless(new YellChoice(alarm)));
     }
 
     @Bean
@@ -85,12 +96,12 @@ class BrawlerConfig {
         return rest.unless(new WaitChoice(quarry, trail, roaming, brawlerProperties));
     }
 
-    /** What comes before every other choice: falling asleep, then yelling. */
-    record Rest(Slumber slumber, Alarm alarm) {
+    /** What comes before every other choice: a prize in sight, then falling asleep, then yelling. */
+    record Rest(Grab grab, Slumber slumber, Alarm alarm) {
 
-        /** {@code choice}, but not feasible when either is. */
+        /** {@code choice}, but not feasible when any of them is. */
         Choice unless(Choice choice) {
-            return slumber.unless(new CalmChoice(choice, alarm));
+            return grab.before(slumber.unless(new CalmChoice(choice, alarm)));
         }
     }
 }

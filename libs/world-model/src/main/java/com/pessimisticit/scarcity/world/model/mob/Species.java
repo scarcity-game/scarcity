@@ -6,6 +6,7 @@ import com.pessimisticit.scarcity.world.model.Creature;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Mob;
 import com.pessimisticit.scarcity.world.model.Progression;
+import com.pessimisticit.scarcity.world.model.rules.PickUp;
 import com.pessimisticit.scarcity.world.model.rules.Sleep;
 import com.pessimisticit.scarcity.world.model.rules.Traverse;
 import com.pessimisticit.scarcity.world.model.rules.Yell;
@@ -97,7 +98,7 @@ public abstract class Species extends Mob implements FactionMember {
     /**
      * The prototype of the class: a blank of it given the values of its {@link #profile}, its faction and its
      * intelligence. A damageable mob others can't stand on. One that thinks (any but the microbe service's) can take
-     * stairs too, after someone (docs/actions.md, "Pursuit"). Each can {@code sleep}.
+     * stairs too, after someone (docs/actions.md, "Pursuit"), and pick a prize up. Each can {@code sleep}.
      */
     final Species prototypeEntity() {
         SpeciesProfile profile = profile();
@@ -124,6 +125,7 @@ public abstract class Species extends Mob implements FactionMember {
         List<String> actions = new ArrayList<>(profile.actions());
         if (!MICROBE.equals(intelligence())) {
             actions.add(Traverse.NAME);
+            actions.add(PickUp.NAME);
         }
         if (voiced()) {
             actions.add(Yell.NAME);

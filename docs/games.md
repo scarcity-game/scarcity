@@ -14,14 +14,15 @@ A **user** is a login account (the `auth` service). A **character** is a
 | `factions` | the game's faction relations (`creatures.md`, "Factions"); absent: the standard ones |
 | `status` | "Game status"; a new game is `open`, and absent reads as `open` |
 | `statusAt` | the wall time (ISO 8601, UTC) the status was set, on an `archived` game when it was closed; absent: since the game was made |
-| `closedBecause` | exactly on a `closed` or `archived` game: `abandoned`, `died`, `idle`, or `won` (nothing sets `won` yet) |
-| `result` | only with `closedBecause: died`: how it went (below). It stays when the game is archived |
+| `closedBecause` | exactly on a `closed` or `archived` game: `abandoned`, `died`, `idle`, or `won` |
+| `result` | only with `closedBecause` `died` or `won`: how it went (below). It stays when the game is archived |
 | `owner` | `{"sub", "username"}` of the user who made it, from their token then; absent on a seeded game |
 
 `result` is `{"character", "race", "characterClass", "background", "depth",
 "level", "kills", "killedBy": {"prototype", "name"}, "time"}`. `depth` is the
 deepest area reached (0 the first), `level` a float, `time` the game time of
-the death. `killedBy` is absent when nothing did it or the killer was gone.
+the win or the death. `killedBy` is absent when nothing did it, the killer was
+gone, or it was won.
 
 ## Game status
 | status | meaning |
@@ -56,6 +57,8 @@ The periods are in `services/tasks/src/main/resources/application.yml`
   the same transaction (`died`, with its `result`). This holds for any game
   with a `player` in it, an arena too. One whose only traveller is an `npc` (a
   dive) isn't closed by a death. Nothing is revived.
+- **A player picks up the prize** at the bottom of the dungeon (`items.md`, "The
+  prize"): the game closes in the same transaction (`won`, with its `result`).
 - **Its owner abandons it:** `POST /api/world/games/<game id>/abandon`, no
   body, closes an `open` or `idle` game (`abandoned`) and answers **200** with
   the game as it now is. Otherwise nothing is written and the answer is
@@ -67,14 +70,14 @@ The periods are in `services/tasks/src/main/resources/application.yml`
 
 ## High scores
 `GET /api/world/scores` lists how every user's descents went, the best first.
-Any token will do. Only a descent that its character's death ended counts, also
-once archived.
+Any token will do. Only a descent that was won, or that its character's death
+ended, counts, also once archived.
 
-- **Order:** the deepest `depth`, then the higher `level`, the more `kills`, the
+- **Order:** a win before any death, then the deepest `depth`, then the higher `level`, the more `kills`, the
   shorter `time`, then the game made first. Values are compared exactly.
 - **Paged** as `resources.md`, "Pages". An item is `{"game", "owner", "result",
-  "diedAt"}`: the game's id, `owner` and `result` (above), and the wall time of
-  the death.
+  "won", "endedAt"}`: the game's id, `owner` and `result` (above), whether it was
+  won, and the wall time it ended.
 - A descent is known by its game's `name`, which the server gives and nobody can
   change: `Descent`.
 

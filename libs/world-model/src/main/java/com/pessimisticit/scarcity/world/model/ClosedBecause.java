@@ -6,7 +6,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 public enum ClosedBecause {
     /** Its owner gave it up (#572), or the service playing it ended it. */
     @JsonProperty("abandoned") ABANDONED,
-    /** It was won: the dive reached its last depth (#504). */
+    /** A player picked up the prize at the bottom of its dungeon. */
     @JsonProperty("won") WON,
     /** Every character in it died. */
     @JsonProperty("died") DIED,

@@ -55,10 +55,11 @@ function page(items: unknown[]) {
 }
 function game(over: boolean) {
   const open = { id: GAME, resourceKind: 'game', version: 2, children: [AREA], name: 'Descent' };
-  return over ? { ...open, status: 'closed', closedBecause: 'died', result: RESULT } : open;
+  return over ? { ...open, status: 'closed', closedBecause: fate.because, result: RESULT } : open;
 }
 const fate = {
   over: false,
+  because: 'died',
   world: world as unknown[],
   carried: [] as unknown[],
   odds: {} as Record<string, () => Response>,
@@ -124,6 +125,7 @@ function playerGoes() {
 
 beforeEach(() => {
   fate.over = false;
+  fate.because = 'died';
   fate.world = world;
   fate.carried = [];
   fate.odds = {};
@@ -344,6 +346,22 @@ describe('when my character goes', () => {
       'href',
       '/scores',
     );
+    expect(screen.queryByRole('region', { name: 'Your entity' })).toBeNull();
+  });
+
+  it('shows that it won once it holds the prize, though it is still there', async () => {
+    await openArea();
+    fate.over = true;
+    fate.because = 'won';
+    act(() =>
+      StubWebSocket.last.receive({
+        ...{ type: 'changes', area: AREA },
+        changes: [{ id: PLAYER, resourceKind: 'entity', version: 6, set: { might: 4 } }],
+      }),
+    );
+    const result = await screen.findByRole('region', { name: 'Result' });
+    expect(result).toHaveTextContent('alice won');
+    expect(result).not.toHaveTextContent('Killed by');
     expect(screen.queryByRole('region', { name: 'Your entity' })).toBeNull();
   });
 

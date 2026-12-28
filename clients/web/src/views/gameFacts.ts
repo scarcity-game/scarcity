@@ -41,7 +41,7 @@ export function statusText(game: ResourceBody): string {
   return `${label}: ${CLOSED_BECAUSE[because] ?? because}`;
 }
 
-/** How a game its character's death ended went (`docs/games.md`, "Games", `result`). */
+/** How a game its character won, or whose death ended it, went (`docs/games.md`, "Games", `result`). */
 export interface GameResult {
   character: string;
   race: string;
@@ -73,9 +73,12 @@ function isResult(value: unknown): value is GameResult {
   );
 }
 
-/** How the game went; null while it is played, or when it ended another way. */
-export function gameResult(game: ResourceBody): GameResult | null {
-  return isResult(game.result) ? game.result : null;
+/** A game that a win or a death ended. */
+export type EndedGame = GameResult & { won: boolean };
+
+/** How the game went, and whether it was won; null while it is played, or when it ended another way. */
+export function gameResult(game: ResourceBody): EndedGame | null {
+  return isResult(game.result) ? { ...game.result, won: game.closedBecause === 'won' } : null;
 }
 
 function isOwner(value: unknown): value is Owner {

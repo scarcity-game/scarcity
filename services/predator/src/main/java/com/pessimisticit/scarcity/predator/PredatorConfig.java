@@ -3,6 +3,7 @@ package com.pessimisticit.scarcity.predator;
 import com.pessimisticit.scarcity.combat.Strike;
 import com.pessimisticit.scarcity.controller.Choice;
 import com.pessimisticit.scarcity.controller.CommonProperties;
+import com.pessimisticit.scarcity.hunting.Grab;
 import com.pessimisticit.scarcity.hunting.Paths;
 import com.pessimisticit.scarcity.world.model.rules.Sleep;
 import com.pessimisticit.scarcity.world.model.rules.Step;
@@ -26,32 +27,42 @@ class PredatorConfig {
     }
 
     @Bean
-    Choice sleepChoice(Hunter hunter) {
-        return new HuntChoice(Sleep.NAME, hunter);
+    Grab grab(PredatorProperties settings, CommonProperties commonProperties, ObservationRegistry observations) {
+        return new Grab(new Paths(observations, commonProperties.principal()), settings.stepSettings().maxDistance());
     }
 
     @Bean
-    Choice yellChoice(Hunter hunter) {
-        return new HuntChoice(Yell.NAME, hunter);
+    Choice pickUpChoice(Grab grab) {
+        return grab.pickUp();
     }
 
     @Bean
-    Choice strikeChoice(Hunter hunter) {
-        return new HuntChoice(Strike.NAME, hunter);
+    Choice sleepChoice(Hunter hunter, Grab grab) {
+        return grab.before(new HuntChoice(Sleep.NAME, hunter));
     }
 
     @Bean
-    Choice traverseChoice(Hunter hunter) {
-        return new HuntChoice(Traverse.NAME, hunter);
+    Choice yellChoice(Hunter hunter, Grab grab) {
+        return grab.before(new HuntChoice(Yell.NAME, hunter));
     }
 
     @Bean
-    Choice stepChoice(Hunter hunter) {
-        return new HuntChoice(Step.INSTANCE.name(), hunter);
+    Choice strikeChoice(Hunter hunter, Grab grab) {
+        return grab.before(new HuntChoice(Strike.NAME, hunter));
     }
 
     @Bean
-    Choice waitChoice(Hunter hunter) {
-        return new HuntChoice(Wait.INSTANCE.name(), hunter);
+    Choice traverseChoice(Hunter hunter, Grab grab) {
+        return grab.before(new HuntChoice(Traverse.NAME, hunter));
+    }
+
+    @Bean
+    Choice stepChoice(Hunter hunter, Grab grab) {
+        return grab.before(new HuntChoice(Step.INSTANCE.name(), hunter));
+    }
+
+    @Bean
+    Choice waitChoice(Hunter hunter, Grab grab) {
+        return grab.before(new HuntChoice(Wait.INSTANCE.name(), hunter));
     }
 }

@@ -63,6 +63,16 @@ class GameScoresTest extends DbTest {
     }
 
     @Test
+    void aWinComesBeforeEveryDeathAlsoOnceArchived() {
+        String deeper = died(20, 30.0, 900, 1.0);
+        String won = made("Descent", game -> game.won(result(16, 12.0, 100, 50.0), T0).archived());
+        String faster = made("Descent", game -> game.won(result(16, 12.0, 100, 40.0), T0));
+        assertThat(order()).containsExactly(faster, won, deeper);
+        assertThat(gameScores.best(0, 50).items()).extracting(GameScores.Score::won)
+                .containsExactly(true, true, false);
+    }
+
+    @Test
     void levelsAreComparedExactly() {
         String lower = died(3, 2.6100000000000003, 50, 1.0);
         String higher = died(3, 2.6100000000000008, 1, 2.0);
@@ -96,6 +106,6 @@ class GameScoresTest extends DbTest {
         Instant diedAt = T0.plusMillis(123);
         String archived = made("Descent", game -> game.died(result(4, 3.75, 8, 1234.5678), diedAt).archived());
         assertThat(gameScores.best(0, 50).items())
-                .containsExactly(new GameScores.Score(archived, ALICE, result(4, 3.75, 8, 1234.5678), diedAt));
+                .containsExactly(new GameScores.Score(archived, ALICE, result(4, 3.75, 8, 1234.5678), false, diedAt));
     }
 }

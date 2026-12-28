@@ -1,14 +1,15 @@
 package com.pessimisticit.scarcity.world.model;
 
 import com.pessimisticit.scarcity.world.model.item.Equippable;
+import com.pessimisticit.scarcity.world.model.item.Prize;
 import com.pessimisticit.scarcity.world.model.item.Weapon;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 
 /**
- * What a creature's items derive for it (docs/items.md): {@code wearing}, {@code wielding}, {@code wornProtection}.
- * The engine refreshes it after every change to what a creature holds; a character is made with it.
+ * What a creature's items derive for it (docs/items.md): {@code wearing}, {@code wielding}, {@code wornProtection} and
+ * {@code might}. The engine refreshes it after every change to what a creature holds; a character is made with it.
  */
 public final class Equipment {
 
@@ -23,8 +24,8 @@ public final class Equipment {
     /**
      * The creature with its {@code wearing} (its equipped items in slot order: the prototype, with the quality's word
      * in front when it has one), {@code wielding} (the weapon of its equipped main-hand item) and
-     * {@code wornProtection} (the sum of its equipped items' {@link Equippable#protection}) from the items it holds;
-     * the same object when none changed.
+     * {@code wornProtection} (the sum of its equipped items' {@link Equippable#protection}) and {@code might} (the
+     * greatest of its prizes' {@link Prize#might}) from the items it holds; the same object when none changed.
      */
     public Creature refreshed() {
         List<Equippable> equipped = held.stream()
@@ -43,10 +44,12 @@ public final class Equipment {
                 .filter(Objects::nonNull)
                 .reduce(Protection::plus)
                 .orElse(null);
+        Double might = held.stream().filter(Prize.class::isInstance).map(item -> ((Prize) item).might())
+                .max(Comparator.naturalOrder()).orElse(null);
         if (wearing.equals(creature.wearing()) && Objects.equals(wielding, creature.wielding())
-                && Objects.equals(worn, creature.wornProtection())) {
+                && Objects.equals(worn, creature.wornProtection()) && Objects.equals(might, creature.might())) {
             return creature;
         }
-        return creature.withWearing(wearing).withWielding(wielding).withWornProtection(worn);
+        return creature.withWearing(wearing).withWielding(wielding).withWornProtection(worn).withMight(might);
     }
 }

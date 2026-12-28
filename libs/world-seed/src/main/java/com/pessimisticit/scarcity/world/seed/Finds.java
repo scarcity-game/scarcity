@@ -4,8 +4,10 @@ import com.pessimisticit.scarcity.world.gen.Chance;
 import com.pessimisticit.scarcity.world.gen.Layout;
 import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.Item;
+import com.pessimisticit.scarcity.world.model.ItemTemplate;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.ResourceKind;
+import com.pessimisticit.scarcity.world.model.rules.DungeonBranch;
 import com.pessimisticit.scarcity.world.model.rules.SpawnTable;
 import java.util.ArrayList;
 import java.util.List;
@@ -26,11 +28,25 @@ record Finds(SpawnTable spawnTable, int depth) {
     static final double APART = 1.0;
 
     /**
+     * The finds of the level laid out as {@code layout} in {@code box} ({@link #scatter}), then at the branch's bottom
+     * its prize, where the generator put stairs down: the farthest from the first stairs up.
+     */
+    List<FilledStash> lie(LevelShape.Box box, Layout layout, RandomGenerator rng) {
+        List<FilledStash> finds = new ArrayList<>(scatter(box, layout, rng));
+        DungeonBranch branch = spawnTable.dungeonBranch();
+        if (depth >= branch.bottom() && branch.prize() != null) {
+            Item prize = new ItemTemplate(branch.prize()).make(rng);
+            finds.add(FilledStash.at(layout.down(), List.of(prize.withId(ResourceKind.ITEM.newId(rng)))));
+        }
+        return finds;
+    }
+
+    /**
      * The finds of the level laid out as {@code layout} in {@code box}: how many, as
      * {@link Population#count}, then for each the item ({@link SpawnTable#find}), its id, and its spot, any of the free
      * ones alike. None once there is no spot left. The stashes have no ids.
      */
-    List<FilledStash> scatter(LevelShape.Box box, Layout layout, RandomGenerator rng) {
+    private List<FilledStash> scatter(LevelShape.Box box, Layout layout, RandomGenerator rng) {
         if (spawnTable.dungeonBranch().finds().isEmpty()) {
             return List.of();
         }

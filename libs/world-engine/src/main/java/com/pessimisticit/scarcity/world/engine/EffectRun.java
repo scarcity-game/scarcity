@@ -189,24 +189,22 @@ final class EffectRun implements EffectContext {
     }
 
     /**
-     * A stash's mass is its items' total, and its radius follows it (docs/items.md); a change is
-     * logged like any other.
+     * A stash's mass is its items' total, its radius follows it, and it names a prize in it (docs/items.md); a change
+     * is logged like any other.
      */
     private void refreshStash(String holder) {
         if (!(areaRun.peek(holder) instanceof Stash stash) || !areaRun.holdsItems(holder)) {
             return;
         }
-        double grams = areaRun.itemsIn(holder).stream().mapToDouble(itemId -> areaRun.items().get(itemId).mass()).sum();
-        double radius = Stash.radiusFor(grams);
-        if (stash.mass() == null || stash.mass() != grams || stash.radius() == null || stash.radius() != radius) {
-            Entity next = stash.withMass(grams).withRadius(radius);
+        Stash next = stash.holding(areaRun.heldBy(holder));
+        if (next != stash) {
             areaRun.put(holder, next);
             record(holder, next);
         }
     }
 
-    /** A holder's derived state after its items changed: a stash's size, a creature's {@code wearing},
-     * {@code wielding} and {@code wornProtection}. */
+    /** A holder's derived state after its items changed: a stash's size and prize, a creature's {@code wearing},
+     * {@code wielding}, {@code wornProtection} and {@code might}. */
     private void refreshHolder(String holder) {
         refreshStash(holder);
         refreshEquipment(holder);
@@ -221,8 +219,7 @@ final class EffectRun implements EffectContext {
         if (!(areaRun.peek(holder) instanceof Creature creature)) {
             return;
         }
-        Entity next = new Equipment(creature, areaRun.itemsIn(holder).stream()
-                .map(item -> areaRun.items().get(item)).toList()).refreshed();
+        Entity next = new Equipment(creature, List.copyOf(areaRun.heldBy(holder).values())).refreshed();
         if (next != creature) {
             areaRun.put(holder, next);
             record(holder, next);
