@@ -72,8 +72,8 @@ public final class Die implements Effect<Die.Params> {
         drop.dropAll(ctx, id, ctx.itemsIn(id));
         ctx.destroy(id);
         creditKill(dead, ctx);
-        if (dead.attributes() != null) {
-            ctx.trigger(experience.call(new Experience.Params(id, dead.side(), dead.attributes().level())));
+        if (dead instanceof Creature creature && creature.attributes() != null) {
+            ctx.trigger(experience.call(Experience.Params.of(id, creature)));
         }
         if (!(dead instanceof Creature creature) || creature.body() == null) {
             ctx.result(new Result(null, null));

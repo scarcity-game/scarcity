@@ -31,6 +31,7 @@ public final class GreyOoze extends Ooze implements Aberration {
                 .radius(0.35)
                 .hp(15.0)
                 .level(3.5)
+                .challenge(0.31)
                 .strength(4.0)
                 .dexterity(1.0)
                 .intelligence(1.0)

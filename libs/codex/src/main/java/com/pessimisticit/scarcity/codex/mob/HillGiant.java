@@ -36,6 +36,7 @@ public final class HillGiant extends Titan implements Giantkin {
                 .radius(0.85)
                 .hp(44.0)
                 .level(11.0)
+                .challenge(0.76)
                 .strength(12.0)
                 .dexterity(4.0)
                 .intelligence(2.0)

@@ -32,6 +32,7 @@ public final class Crow extends Bird implements Winged {
                 .radius(0.1)
                 .hp(2.0)
                 .level(1.0)
+                .challenge(0.26)
                 .strength(0.8)
                 .dexterity(9.0)
                 .intelligence(2.0)

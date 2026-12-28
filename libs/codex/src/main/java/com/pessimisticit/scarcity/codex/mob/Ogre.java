@@ -33,6 +33,7 @@ public final class Ogre extends Giant implements Giantkin {
                 .radius(0.55)
                 .hp(22.0)
                 .level(5.0)
+                .challenge(0.83)
                 .strength(6.5)
                 .dexterity(3.0)
                 .intelligence(1.0)

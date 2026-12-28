@@ -33,6 +33,7 @@ public final class AncientDragon extends Dragon implements Reptile {
                 .radius(1.2)
                 .hp(60.0)
                 .level(15.0)
+                .challenge(3.7)
                 .strength(13.0)
                 .dexterity(8.0)
                 .intelligence(10.0)

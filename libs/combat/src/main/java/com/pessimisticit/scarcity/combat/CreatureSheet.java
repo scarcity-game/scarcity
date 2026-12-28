@@ -62,9 +62,9 @@ public record CreatureSheet(double time, @JsonInclude(JsonInclude.Include.NON_NU
 
         private static Level of(Attributes attributes) {
             int whole = attributes.characterLevel();
-            Breakdown toNext = Breakdown.of("level", whole)
-                    .with(Operation.POWER, "exponent", Progression.TO_NEXT_POWER)
-                    .with(Operation.MULTIPLY, "first-level", Progression.TO_NEXT_BASE)
+            Breakdown toNext = Breakdown.of("level-growth", Progression.GROWTH)
+                    .with(Operation.POWER, "level", whole)
+                    .with(Operation.MULTIPLY, "kills-per-level", Progression.KILLS_PER_LEVEL)
                     .totalling(new Progression(whole).toNext());
             Breakdown left = Breakdown.of("next-level", whole + 1.0)
                     .with(Operation.SUBTRACT, "level-now", attributes.level())

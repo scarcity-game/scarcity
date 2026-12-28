@@ -33,6 +33,7 @@ public final class Lynx extends Feline implements Beast {
                 .radius(0.25)
                 .hp(9.0)
                 .level(3.0)
+                .challenge(1.0)
                 .strength(2.8)
                 .dexterity(9.0)
                 .intelligence(2.0)

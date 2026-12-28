@@ -35,6 +35,7 @@ public final class Cutthroat extends Humanoid implements Outlaws {
                 .radius(0.27)
                 .hp(10.0)
                 .level(2.5)
+                .challenge(0.89)
                 .strength(3.0)
                 .dexterity(6.0)
                 .intelligence(3.0)

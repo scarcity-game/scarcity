@@ -33,6 +33,7 @@ public final class DireWolf extends Canine implements Beast {
                 .radius(0.4)
                 .hp(20.0)
                 .level(6.0)
+                .challenge(1.4)
                 .strength(5.5)
                 .dexterity(8.0)
                 .intelligence(2.0)

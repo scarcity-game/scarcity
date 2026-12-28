@@ -32,6 +32,7 @@ public final class GiantRat extends Rodent implements Swarm {
                 .radius(0.1)
                 .hp(3.0)
                 .level(0.5)
+                .challenge(0.14)
                 .strength(0.8)
                 .dexterity(6.0)
                 .intelligence(1.0)

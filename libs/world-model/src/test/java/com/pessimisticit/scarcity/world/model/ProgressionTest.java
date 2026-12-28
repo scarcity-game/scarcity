@@ -15,17 +15,22 @@ class ProgressionTest {
     }
 
     @Test
-    void aLevelOneKillOfEqualLevelTakesTenForALevelAndLaterLevelsTakeMore() {
-        assertThat(new Progression(1).toNext() / new Progression(1).worth()).isCloseTo(10.0, within(1e-12));
-        assertThat(new Progression(4).toNext() / new Progression(4).worth()).isCloseTo(20.0, within(1e-9));
-        assertThat(new Progression(9).toNext() / new Progression(9).worth())
-                .isGreaterThan(new Progression(4).toNext() / new Progression(4).worth());
+    void aKillOfOnesOwnLevelIsTheSameShareOfALevelAtAnyLevel() {
+        for (int level : new int[] {1, 9, 40}) {
+            Progression own = new Progression(level);
+            assertThat(own.toNext() / own.worth(Progression.EQUAL, 1.0))
+                    .isCloseTo(Progression.KILLS_PER_LEVEL, within(1e-9));
+        }
     }
 
     @Test
-    void theWorthIsTheExactLevelSquared() {
-        assertThat(new Progression(0.5).worth()).isEqualTo(0.25);
-        assertThat(new Progression(3.5).worth()).isEqualTo(12.25);
+    void theWorthGrowsWithTheExactLevelTheChallengeAndTheSpeed() {
+        double usual = new Progression(3.5).worth(0.4, 1.0);
+        assertThat(usual).isCloseTo(0.4 * Math.pow(1.3, 3.5), within(1e-12));
+        assertThat(new Progression(4.5).worth(0.4, 1.0)).isCloseTo(1.3 * usual, within(1e-12));
+        assertThat(new Progression(3.5).worth(0.8, 1.0)).isCloseTo(2 * usual, within(1e-12));
+        assertThat(new Progression(3.5).worth(0.4, 2.0)).isCloseTo(1.5 * usual, within(1e-12));
+        assertThat(new Progression(3.5).worth(0.4, 0.0)).isCloseTo(0.5 * usual, within(1e-12));
     }
 
     @Test
@@ -39,7 +44,7 @@ class ProgressionTest {
 
     @Test
     void aShareWithinALevelRaisesTheFractionAtThatLevelsRate() {
-        assertThat(new Progression(1.0).advance(2.5)).isCloseTo(1.25, within(1e-12));
+        assertThat(new Progression(1.0).advance(new Progression(1).toNext() * 0.25)).isCloseTo(1.25, within(1e-12));
         assertThat(new Progression(2.5).advance(new Progression(2).toNext() * 0.25)).isCloseTo(2.75, within(1e-12));
     }
 

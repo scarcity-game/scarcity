@@ -33,6 +33,7 @@ public final class FireDrake extends Drake implements Reptile {
                 .radius(0.8)
                 .hp(40.0)
                 .level(11.0)
+                .challenge(2.4)
                 .strength(9.0)
                 .dexterity(7.0)
                 .intelligence(5.0)

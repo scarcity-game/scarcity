@@ -36,6 +36,7 @@ public final class Zombie extends Shambler implements Undead {
                 .radius(0.27)
                 .hp(18.0)
                 .level(2.0)
+                .challenge(0.72)
                 .strength(4.0)
                 .dexterity(2.0)
                 .intelligence(0.5)

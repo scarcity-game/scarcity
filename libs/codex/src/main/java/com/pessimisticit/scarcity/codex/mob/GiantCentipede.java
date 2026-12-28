@@ -33,6 +33,7 @@ public final class GiantCentipede extends Centipede implements Swarm {
                 .radius(0.15)
                 .hp(6.0)
                 .level(2.5)
+                .challenge(0.63)
                 .strength(1.6)
                 .dexterity(7.0)
                 .intelligence(1.0)

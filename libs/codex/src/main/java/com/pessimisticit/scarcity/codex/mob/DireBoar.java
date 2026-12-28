@@ -33,6 +33,7 @@ public final class DireBoar extends Ungulate implements Beast {
                 .radius(0.45)
                 .hp(18.0)
                 .level(5.0)
+                .challenge(1.1)
                 .strength(7.0)
                 .dexterity(4.0)
                 .intelligence(1.0)

@@ -33,6 +33,7 @@ public final class OgreWarlord extends Giant implements Giantkin {
                 .radius(0.65)
                 .hp(34.0)
                 .level(8.5)
+                .challenge(0.93)
                 .strength(9.0)
                 .dexterity(4.0)
                 .intelligence(2.0)

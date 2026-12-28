@@ -16,6 +16,8 @@ import java.util.Map;
  * The game values of a mob class ({@link Species#profile}), in SI units (docs/creatures.md), named one by one with
  * {@link #builder}.
  *
+ * @param challenge how hard it is for a character of its level: the hp a fight with it costs that character, in shares
+ *     of its max hp for each kill. {@code libs/combat-sim} measures it and writes it here
  * @param body null when it leaves no corpse
  * @param bloodColor null when it doesn't bleed
  * @param naturalWeapon what it strikes with, unarmed
@@ -25,7 +27,7 @@ import java.util.Map;
  * @param skills the skills it has discovered, each at its level, in the order they are varied when a mob is made
  */
 public record SpeciesProfile(double mass, double speed, double vision, double radius, double hp,
-        Attributes attributes, List<String> actions, Body body, BloodColor bloodColor,
+        Attributes attributes, double challenge, List<String> actions, Body body, BloodColor bloodColor,
         WeaponStats naturalWeapon, Protection naturalProtection, Double regeneration,
         Double regenerationWhenStruck, Map<String, Double> skills) {
 
@@ -43,6 +45,7 @@ public record SpeciesProfile(double mass, double speed, double vision, double ra
         private double radius;
         private double hp;
         private double level;
+        private double challenge;
         private double strength;
         private double dexterity;
         private double intelligence;
@@ -59,6 +62,7 @@ public record SpeciesProfile(double mass, double speed, double vision, double ra
         private final Map<String, Double> skills;
 
         private Builder() {
+            this.challenge = Progression.EQUAL;
             this.actions = List.of("step", "wait", "strike");
             this.skills = new LinkedHashMap<>();
         }
@@ -96,6 +100,12 @@ public record SpeciesProfile(double mass, double speed, double vision, double ra
         /** Its level, which its home floor and the experience it is worth follow from. */
         public Builder level(double value) {
             this.level = value;
+            return this;
+        }
+
+        /** Measured, never chosen: libs/combat-sim/README.md, "Regenerating"; unset, {@link Progression#EQUAL}. */
+        public Builder challenge(double value) {
+            this.challenge = value;
             return this;
         }
 
@@ -180,7 +190,7 @@ public record SpeciesProfile(double mass, double speed, double vision, double ra
         /** The profile; its unarmed strike has accuracy 1. */
         public SpeciesProfile build() {
             return new SpeciesProfile(mass, speed, vision, radius, hp,
-                    new Attributes(level, strength, dexterity, intelligence), actions, body, bloodColor,
+                    new Attributes(level, strength, dexterity, intelligence), challenge, actions, body, bloodColor,
                     new WeaponStats(
                             "unarmed", naturalDamage, naturalDamageTypes, 1.0, naturalReach, naturalStrikeTime, 0.0),
                     naturalProtection, regeneration, regenerationWhenStruck,

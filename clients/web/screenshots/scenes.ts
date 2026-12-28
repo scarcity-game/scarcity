@@ -744,6 +744,15 @@ export const scenes: Scene[] = [
       characterSheet(page, ['Evasion', 'the weight it wears', 'weight for its strength']),
   },
   {
+    name: 'sheet-level',
+    path: `${DESCENT_BASE}1${DESCENT_AREA}`,
+    title: 'Level 3',
+    show: async (page) => {
+      await characterSheet(page, ['Experience to the next', 'the whole level takes']);
+      await scrollTo(page, 'Level 2');
+    },
+  },
+  {
     name: 'sheet-actions',
     path: `${DESCENT_BASE}1${DESCENT_AREA}`,
     title: 'Level 3',

@@ -14,6 +14,13 @@ and never edit them by hand.
 - Both sides are made as the game makes them: a creature like a den's mob with
   its drawn kit, the character by `Characters` and `Growth`. When spawning or
   levelling changes, change `Foe` and `FighterBuild` with it.
+- **A mob's `challenge` is measured here** (`Challenge`) and written into its class.
+  It is the hp a fight costs the character of the mob's level, for each kill, with
+  the loadout `roster.json` judges that level by.
+- **A duel must use everything a mob can do that decides a fight.** It only strikes
+  today. A mob with an action `Challenge.KNOWN` doesn't list fails the build: teach
+  `Duel` to use the action, then list it. Never list one it doesn't use, unless it
+  hurts no one. The same goes for what a blow does besides damage.
 - The same roster, count and seed give the same report.
 - `floors.md` is what to tune `MainDungeon` (`libs/codex`) against. Its table of
   floors leaves out regained hp, groups and the floor's kit qualities.
@@ -28,5 +35,5 @@ and never edit them by hand.
 - A loadout may not spend more skill points than its level has; `Roster` refuses
   it.
 - After any change to a rule, a constant, a species, a kit or the roster,
-  regenerate the reports in the same PR ([README.md](README.md), "Regenerating
-  the report"). Their diff is the before and after.
+  regenerate the reports and challenges in the same PR ([README.md](README.md),
+  "Regenerating the report"). Their diff is the before and after.

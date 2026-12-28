@@ -31,6 +31,7 @@ public final class BlackPudding extends Ooze implements Aberration {
                 .radius(0.6)
                 .hp(42.0)
                 .level(10.5)
+                .challenge(0.85)
                 .strength(9.0)
                 .dexterity(1.0)
                 .intelligence(1.0)

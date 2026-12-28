@@ -12,6 +12,12 @@ record Matchup(Kind kind, String row, String loadout, String column, Combatant l
 
     enum Kind { FIGHTER, CREATURE }
 
+    /** The character {@code build} against {@code foe}, outside the report's matrices. */
+    static Matchup unlisted(FighterBuild build, Foe foe) {
+        return new Matchup(Kind.FIGHTER, Roster.levelKey(build.level()), build.loadout(), foe.species(), build, foe,
+                null);
+    }
+
     /** For the details table: {@code human fighter level 1 (starter) vs goblin}. */
     String label() {
         return kind == Kind.FIGHTER

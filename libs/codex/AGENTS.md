@@ -6,7 +6,8 @@ The game's content. Depends on `libs/world-model` only, and is pure like it
 - **A new mob** is one class in `codex.mob`, extending its category class and naming
   its game values in `profile()` (`SpeciesProfile.builder()`), and one line in
   `SpeciesList`. Put it under its rarity in `MainDungeon` too (`SpawnTableTest`), then
-  regenerate `libs/combat-sim`'s reports.
+  regenerate `libs/combat-sim`'s reports, which also writes the class's `challenge`.
+  Never write that by hand.
 - **A new item** is one class in `codex.item`, extending one of the model's abstract
   categories (`Weapon`, `Armour`, `Potion`, ...), one line in `ItemList`, and one in
   `MainDungeonFinds` unless it is a by-product (`SpawnTableTest`).

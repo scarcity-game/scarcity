@@ -7,11 +7,15 @@ rules. Rules: [AGENTS.md](AGENTS.md).
     mvn -B -f ../../pom.xml -pl libs/combat-sim -am verify
 
 ## Regenerating the report
-This rewrites `fights.md` and `floors.md`:
+This rewrites `fights.md`, `floors.md` and the `.challenge(…)` line of every
+species' class in `libs/codex`:
 
     mvn -B -f ../../pom.xml -pl libs/combat-sim -am install -DskipTests
     mvn -B -f ../../pom.xml -pl libs/combat-sim test \
       -Dcombat.sim.write=true
+
+When a challenge changed, run both again: `floors.md` counts experience with the
+compiled ones.
 
 A larger run, written to `target/` and not committed:
 

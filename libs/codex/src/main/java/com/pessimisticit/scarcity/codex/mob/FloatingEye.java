@@ -30,6 +30,7 @@ public final class FloatingEye extends Eye implements Aberration {
                 .radius(0.2)
                 .hp(5.0)
                 .level(1.5)
+                .challenge(0.022)
                 .strength(0.5)
                 .dexterity(2.0)
                 .intelligence(2.0)

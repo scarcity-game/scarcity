@@ -11,10 +11,12 @@ import com.pessimisticit.scarcity.world.model.EntityTemplate;
 import com.pessimisticit.scarcity.world.model.Faction;
 import com.pessimisticit.scarcity.world.model.Factions;
 import com.pessimisticit.scarcity.world.model.Growth;
+import com.pessimisticit.scarcity.world.model.Player;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Progression;
 import com.pessimisticit.scarcity.world.model.Prototypes;
 import com.pessimisticit.scarcity.world.model.WorldJson;
+import com.pessimisticit.scarcity.world.model.mob.Species;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -45,8 +47,13 @@ class ExperienceTest {
         return new FakeContext(TestArea.ROOM, all, new ScriptedRandom());
     }
 
+    /** The death of an equal of {@code level} at the usual speed, on {@code side}. */
+    private static Experience.Params dead(String side, double level) {
+        return new Experience.Params(DEAD, side, level, 1.0, 1.0);
+    }
+
     private static Experience.Result run(FakeContext ctx, double deadLevel) {
-        Experience.INSTANCE.run(new Experience.Params(DEAD, "player", deadLevel), ctx);
+        Experience.INSTANCE.run(dead("player", deadLevel), ctx);
         return (Experience.Result) ctx.result;
     }
 
@@ -54,7 +61,7 @@ class ExperienceTest {
     void aKillIsWorthTheExactLevelOfTheDead() {
         double rat = gain(Prototypes.standard().get("giant-rat").attributes().level());
         double jackal = gain(Prototypes.standard().get("jackal").attributes().level());
-        assertThat(rat).isPositive().isLessThan(jackal / 2);
+        assertThat(rat).isPositive().isLessThan(jackal);
         assertThat(gain(0.97)).isLessThan(gain(1.0));
         assertThat(gain(1.0)).isLessThan(gain(1.04));
     }
@@ -65,34 +72,43 @@ class ExperienceTest {
     }
 
     @Test
-    void aDeathPassesOnTheExactLevel() {
+    void aDeathPassesOnTheExactLevelTheSpeciesChallengeAndTheMobsOwnSpeed() {
         // The one draw is the corpse's wait.
-        FakeContext ctx = new FakeContext(TestArea.ROOM, Map.of(HIGH, goblin(2.37)), new ScriptedRandom().normal(0.0));
+        Entity goblin = goblin(2.37).withSpeed(0.83);
+        FakeContext ctx = new FakeContext(TestArea.ROOM, Map.of(HIGH, goblin), new ScriptedRandom().normal(0.0));
         Die.INSTANCE.run(new Die.Params(HIGH), ctx);
         assertThat(ctx.triggered.stream().map(call -> (Object) call.params()).toList())
-                .contains(new Experience.Params(HIGH, "goblin", 2.37));
+                .contains(new Experience.Params(HIGH, "goblin", 2.37, ((Species) goblin).challenge(), 0.83));
+    }
+
+    @Test
+    void aCharactersDeathCountsAsAnEquals() {
+        Creature player = (Creature) new Player("player", "alice").withAttributes(new Attributes(3.0, 1.0, 1.0, 1.0));
+        assertThat(Experience.Params.of(HIGH, player).challenge()).isEqualTo(Progression.EQUAL);
     }
 
     @Test
     void paramsWithAWholeLevelStillRead() {
-        String json = "{\"dead\": \"" + DEAD + "\", \"side\": \"goblin\", \"level\": 2}";
+        String json = "{\"dead\": \"" + DEAD
+                + "\", \"side\": \"goblin\", \"level\": 2, \"challenge\": 1, \"speed\": 1}";
         assertThat(WorldJson.MODEL.fromJson(json, Experience.Params.class))
-                .isEqualTo(new Experience.Params(DEAD, "goblin", 2.0));
+                .isEqualTo(dead("goblin", 2.0));
     }
 
     @Test
     void theWorthIsSplitByTheCubeOfTheExactLevelAmongAllTheHostileNotOnlyTheFighters() {
         FakeContext ctx = context(Map.of(HIGH, goblin(2.5), LOW, goblin(0.5)));
         Experience.Result result = run(ctx, 4);
-        assertThat(result.worth()).isEqualTo(16.0);
+        double worth = new Progression(4).worth(1.0, 1.0);
+        assertThat(result.worth()).isEqualTo(worth);
         assertThat(result.totalWeight()).isEqualTo(15.75);
         Experience.Recipient high = result.recipients().stream()
                 .filter(part -> part.entity().equals(HIGH)).findFirst().orElseThrow();
         Experience.Recipient low = result.recipients().stream()
                 .filter(part -> part.entity().equals(LOW)).findFirst().orElseThrow();
         assertThat(high.weight()).isEqualTo(15.625);
-        assertThat(high.share()).isCloseTo(16.0 * 15.625 / 15.75, within(1e-12));
-        assertThat(low.share()).isCloseTo(16.0 * 0.125 / 15.75, within(1e-12));
+        assertThat(high.share()).isCloseTo(worth * 15.625 / 15.75, within(1e-12));
+        assertThat(low.share()).isCloseTo(worth * 0.125 / 15.75, within(1e-12));
         assertThat(high.levelBefore()).isEqualTo(2.5);
         assertThat(high.levelAfter()).isCloseTo(new Progression(2.5).advance(high.share()), within(1e-12));
         assertThat(ctx.peek(HIGH).attributes().level()).isEqualTo(high.levelAfter());
@@ -117,20 +133,20 @@ class ExperienceTest {
 
         FakeContext verminDies = context(Map.of(HIGH, goblin(1.0), MOUSE, mouse));
         verminDies.factions = relations;
-        Experience.INSTANCE.run(new Experience.Params(DEAD, "vermin", 1), verminDies);
+        Experience.INSTANCE.run(dead("vermin", 1), verminDies);
         assertThat(((Experience.Result) verminDies.result).recipients()).extracting(Experience.Recipient::entity)
                 .containsExactly(HIGH);
 
         FakeContext playerDies = context(Map.of(HIGH, goblin(1.0)));
         playerDies.factions = relations;
-        Experience.INSTANCE.run(new Experience.Params(DEAD, "player", 1), playerDies);
+        Experience.INSTANCE.run(dead("player", 1), playerDies);
         assertThat(((Experience.Result) playerDies.result).recipients()).as("standard foe, not this game's").isEmpty();
         assertThat(playerDies.peek(HIGH).attributes().level()).isEqualTo(1.0);
         assertThat(playerDies.triggered).isEmpty();
 
         FakeContext allyDies = context(Map.of(HIGH, goblin(1.0)));
         allyDies.factions = relations;
-        Experience.INSTANCE.run(new Experience.Params(DEAD, "goblin", 1), allyDies);
+        Experience.INSTANCE.run(dead("goblin", 1), allyDies);
         assertThat(((Experience.Result) allyDies.result).recipients()).as("an ally by the game").isEmpty();
     }
 
@@ -144,9 +160,10 @@ class ExperienceTest {
     @Test
     void aLevelIsTriggeredForEachWholeLevelCrossed() {
         FakeContext ctx = context(Map.of(HIGH, goblin(1.5)));
-        // A level 8 kill, worth 64, to the only goblin: 1.5 -> past 2 and 3 (5 + 56.6 of the 64 spent), carrying on at
-        // level 3.
-        Experience.Result result = run(ctx, 8);
+        // To the only goblin, one so far above it crosses 2 and 3 and carries on at level 3.
+        double enough = 0.5 * new Progression(1).toNext() + new Progression(2).toNext()
+                + 0.1 * new Progression(3).toNext();
+        Experience.Result result = run(ctx, Math.log(enough) / Math.log(Progression.GROWTH));
         double after = result.recipients().getFirst().levelAfter();
         assertThat(new Progression(after).characterLevel()).isGreaterThanOrEqualTo(3);
         assertThat(ctx.triggered.stream().map(call -> (Object) call.params()).toList()).containsExactly(

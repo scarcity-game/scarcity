@@ -31,6 +31,7 @@ public final class GreenSlime extends Ooze implements Aberration {
                 .radius(0.3)
                 .hp(7.0)
                 .level(1.5)
+                .challenge(0.12)
                 .strength(2.0)
                 .dexterity(1.0)
                 .intelligence(1.0)
