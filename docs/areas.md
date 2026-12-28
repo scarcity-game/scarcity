@@ -21,12 +21,17 @@ Stairs are the prototypes `stairs-down` and `stairs-up` (crossing:
 
 | key | meaning |
 |---|---|
+| `leadsTo` | the name of the area they lead to (`Dungeon 3`), said before that area is made. Absent on the stairs up at depth 0, and on stairs made before this key |
 | `to` | the id of the paired stairs on the other level. Absent while that level isn't made, and on the stairs up at depth 0, which lead nowhere |
 | `toArea` | the id of the area that holds them. Absent exactly when `to` is |
 | `taken` | `{"entity", "side", "at"}`: the player or npc that left by them last, its side (absent for none) and the area's time then. Mobs may follow it (`actions.md`, "Pursuit"). Gone once that entity is back in this area. A mob leaves no trail |
 
 Both ends of a pair are linked when the lower level is made, and never
-relinked.
+relinked. **Every stairs down of an area with the same `leadsTo` leads to one
+area:** taking the first links them all, and that area is made with a stairs up
+for each. An area of the main dungeon has two to five down, fewer if there is no
+room, at least 3 m apart but for the first of each kind, and as far along the
+floor from the others as it can be.
 
 ## Too big for an area
 A generated area's ways are made for the biggest creature it is made with, and
@@ -141,17 +146,18 @@ drawn as `dirt`. Remembered floor (`resources.md`, "What a player sees") keeps
 its texture in grey, so no floor's own colours are greys.
 
 ## What lives on a floor
-An area's **floor** is its `depth` + 1. A generated area is made with its mobs
+An area's **floor** is its `depth`: floor 0 is the top one. The main dungeon's
+areas are named after it (`Dungeon 3`). A generated area is made with its mobs
 in it, drawn from the **spawn table** of its branch: a class in `libs/codex`
 that implements `DungeonBranch`. A themed branch is another such class, with
 its own mobs and rarities. A species' chance is its weight over the sum of all:
 
-    weight = rarity × exp(−(ln(floor / home) / sd)² / 2)
+    weight = rarity × exp(−(ln((floor + 1) / home) / sd)² / 2)
 
 - **Rarity** is how much the species belongs in the branch, not how dangerous
   it is.
-- **Home** is the floor it is likeliest on, `1 + 3 × (its level − 1)`, at least
-  1; a branch may override it.
+- **Home** is where it is likeliest, counted from 1: `1 + 3 × (its level − 1)`, at
+  least 1; a branch may override it.
 - The curve is in the ratio of the floors, so species spread wider the deeper
   they live. It never reaches 0: there is no cutoff.
 - The species are drawn **before** the layout, because the cells are sized for
@@ -159,8 +165,10 @@ its own mobs and rarities. A species' chance is its weight over the sum of all:
 - A branch has a **least floor area** (`minFloorArea`). An area with less open
   floor is redrawn, its size and species too. Mobs are counted by the box, so
   without it a cave that mostly closed up holds a full level's mobs in one room.
+- **Floors 0 and 16 are extra large**, but floor 0 has the mobs of an ordinary
+  floor: it is where new characters are weakest.
 - Each mob is made as a den makes one (`action-types.md`, `spawn-make`), away
-  from the stairs up where there is room. A piece of its kit that names no
+  from every stairs up where there is room. A piece of its kit that names no
   quality may get one, better ones likelier deeper.
 - No draw is logged. `libs/combat-sim/floors.md` lists every floor's chances
   and how a fighter fares there.
@@ -181,6 +189,6 @@ its weight over the sum of all, by the mobs' formula:
   with.
 - Each find has its own stash, on the middle of a cell that a mover of radius
   0.3 m can plan a way to from the stairs up (above, "Passable"), and at least a
-  metre from both stairs and from any other find. Layout spawns aren't used: a
+  metre from every stairs and from any other find. Layout spawns aren't used: a
   few are out of reach.
 - They are drawn after everything else in the level, unlogged.

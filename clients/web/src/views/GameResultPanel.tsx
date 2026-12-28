@@ -19,7 +19,7 @@ function resultFacts(result: GameResult): [label: string, value: string, title?:
   return [
     ['Character', whoText(result)],
     ['Killed by', killerText(result)],
-    ['Deepest floor', formatNumber(result.depth + 1)],
+    ['Deepest floor', formatNumber(result.depth)],
     ['Level', formatLevel(result.level), exactNumber(result.level)],
     ['Kills', formatNumber(result.kills)],
     ['Survived', formatQuantity(result.time, 'time'), exactQuantity(result.time, 'time')],

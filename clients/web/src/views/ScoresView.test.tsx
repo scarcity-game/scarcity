@@ -68,14 +68,14 @@ describe('the high scores', () => {
     const row = await rowOf('Alia');
     const died = new Date(DIED_AT).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
     expect(cells(row)).toEqual([
-      ...['1', 'Alia', 'alice (you)', 'human fighter', '5', '3 (25% to 4)', '21', 'goblin'],
+      ...['1', 'Alia', 'alice (you)', 'human fighter', '4', '3 (25% to 4)', '21', 'goblin'],
       ...['1:02:05', died],
     ]);
     expect(within(row).getByText('3 (25% to 4)')).toHaveAttribute('title', '3.2512345678');
     expect(within(row).getByText('1:02:05')).toHaveAttribute('title', '3725.123456 s');
     expect(within(row).getByText(died)).toHaveAttribute('title', DIED_AT);
     expect(cells(await rowOf('Brak')).slice(0, 8)).toEqual([
-      ...['2', 'Brak', 'bob', 'human', '1', '1 (0% to 2)', '0', 'unknown'],
+      ...['2', 'Brak', 'bob', 'human', '0', '1 (0% to 2)', '0', 'unknown'],
     ]);
     expect(screen.queryByRole('navigation', { name: 'Pages' })).toBeNull();
   });
@@ -126,7 +126,7 @@ describe('the summary of a score', () => {
     const panel = await screen.findByRole('region', { name: 'Result' });
     expect(panel).toHaveTextContent('Alia, human fighter, adventurer');
     expect(panel).toHaveTextContent('Killed bygoblin');
-    expect(panel).toHaveTextContent('Deepest floor5');
+    expect(panel).toHaveTextContent('Deepest floor4');
     expect(panel).toHaveTextContent('Kills21');
     expect(panel.querySelector('time')).toHaveAttribute('datetime', DIED_AT);
     expect(screen.getByText(/its areas and their log have been deleted/)).toBeInTheDocument();

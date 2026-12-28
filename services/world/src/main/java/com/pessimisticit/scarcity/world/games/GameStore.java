@@ -63,8 +63,8 @@ class GameStore {
         tx.executeWithoutResult(_ -> {
             resourceStore.create(dungeonStart.game(), null);
             resourceStore.create(dungeonStart.area(), gameId);
-            List<Resource> children = new ArrayList<>(
-                    List.of(dungeonStart.stairsUp(), dungeonStart.stairsDown(), traveller.creature()));
+            List<Resource> children = new ArrayList<>(dungeonStart.stairs());
+            children.add(traveller.creature());
             dungeonStart.mobs().forEach(mob -> children.add(mob.creature()));
             children.addAll(dungeonStart.walls());
             children.addAll(dungeonStart.level().cells());

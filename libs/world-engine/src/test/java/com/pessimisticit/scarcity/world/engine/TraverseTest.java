@@ -57,6 +57,25 @@ class TraverseTest {
     }
 
     @Test
+    void theFirstTraverseLinksEveryStairsThatLeadsToTheSamePlaceAndNoOther() {
+        String beside = "entity:00000000-0000-4000-8000-0000000000e1";
+        String elsewhere = "entity:00000000-0000-4000-8000-0000000000e2";
+        Position far = new Position(1.0, 1.0);
+        Store store = store(Stairs.down("stairs").withLeadsTo("Dungeon 1"), new Position(8.5, 4.0))
+                .put(beside, Stairs.down("stairs").withLeadsTo("Dungeon 1").withPosition(far))
+                .put(elsewhere, Stairs.down("stairs").withLeadsTo("Looted study").withPosition(far));
+        Departure departure = store.advance(Room.intent(traverse(STAIRS)), new ScriptedRandom())
+                .departures().getFirst();
+
+        Stairs taken = (Stairs) store.state(STAIRS);
+        Stairs other = (Stairs) store.state(beside);
+        assertThat(taken.to()).isEqualTo(departure.toStairs());
+        assertThat(other.toArea()).isEqualTo(departure.toArea());
+        assertThat(other.to()).isNotNull().isNotEqualTo(taken.to());
+        assertThat(((Stairs) store.state(elsewhere)).to()).isNull();
+    }
+
+    @Test
     void stairsThatAreLinkedMakeNoNewLevel() {
         Store store = store(Stairs.down("stairs").withTo(PAIR, PAIR_AREA), new Position(8.5, 4.0));
         AdvanceResult result = store.advance(Room.intent(traverse(STAIRS)), new ScriptedRandom());

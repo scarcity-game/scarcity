@@ -8,6 +8,7 @@ import com.pessimisticit.scarcity.world.model.mesh.CellMesh;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Stream;
 
 /**
  * A generated area (#234): its {@code walls} (outlines: {@code wall} entities without ids, a
@@ -16,16 +17,16 @@ import java.util.Set;
  * {@code width}s ({@link #cellMesh()}; {@link #cellWalls(Material)} makes the walls that name them),
  * the ids of the {@code outer} cells, those on the area's edge (its {@link Outline}, or its box),
  * its {@code openCells} (each a convex, counter-clockwise polygon; not stored in the area, for tests
- * and placement), where the stairs {@code up} and {@code down} go, the other room cells'
- * centroids as {@code spawns}.
+ * and placement), where the stairs up ({@code ups}) and down ({@code downs}) go, at least one of
+ * each, the other room cells' centroids as {@code spawns}.
  */
 public record Layout(
         List<Entity> walls,
         List<Cell> cells,
         List<String> outer,
         List<List<Position>> openCells,
-        Position up,
-        Position down,
+        List<Position> ups,
+        List<Position> downs,
         List<Position> spawns) {
 
     public Layout {
@@ -33,7 +34,24 @@ public record Layout(
         cells = List.copyOf(cells);
         outer = List.copyOf(outer);
         openCells = openCells.stream().map(List::copyOf).toList();
+        ups = List.copyOf(ups);
+        downs = List.copyOf(downs);
         spawns = List.copyOf(spawns);
+    }
+
+    /** Where the first stairs up go. */
+    public Position up() {
+        return ups.getFirst();
+    }
+
+    /** Where the first stairs down go. */
+    public Position down() {
+        return downs.getFirst();
+    }
+
+    /** Where all the stairs go, up and down. */
+    public List<Position> stairs() {
+        return Stream.concat(ups.stream(), downs.stream()).toList();
     }
 
     /** The walls made of {@code material}: its name, and the mass of their area of it, {@link Material#HEIGHT} tall. */

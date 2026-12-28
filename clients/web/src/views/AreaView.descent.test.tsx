@@ -338,7 +338,7 @@ describe('when my character goes', () => {
     const result = await screen.findByRole('region', { name: 'Result' });
     expect(result).toHaveTextContent('alice died');
     expect(result).toHaveTextContent('Killed bygoblin');
-    expect(result).toHaveTextContent('Deepest floor3');
+    expect(result).toHaveTextContent('Deepest floor2');
     expect(result).toHaveTextContent('Kills7');
     expect(within(result).getByRole('link', { name: 'High scores' })).toHaveAttribute(
       'href',

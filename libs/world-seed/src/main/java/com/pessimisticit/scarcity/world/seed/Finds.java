@@ -27,7 +27,7 @@ import java.util.random.RandomGenerator;
  */
 record Finds(SpawnTable spawnTable, int depth) {
 
-    /** The least distance between a find and either stairs, or another find, in metres. */
+    /** The least distance between a find and any stairs, or another find, in metres. */
     static final double APART = 1.0;
 
     /** How far apart, in metres, the two ways of computing one cell's centroid may put it. */
@@ -55,14 +55,14 @@ record Finds(SpawnTable spawnTable, int depth) {
         return finds;
     }
 
-    /** The middles of the cells in reach that are {@link #APART} from both stairs, in the layout's order. */
+    /** The middles of the cells in reach that are {@link #APART} from every stairs, in the layout's order. */
     private static List<Position> spots(Layout layout) {
         Set<String> reached = reached(layout);
         List<Position> spots = new ArrayList<>();
         for (Cell cell : layout.cells()) {
             Position middle = cell.position();
-            if (reached.contains(cell.id()) && middle.distanceTo(layout.up()) >= APART
-                    && middle.distanceTo(layout.down()) >= APART) {
+            if (reached.contains(cell.id())
+                    && layout.stairs().stream().allMatch(stairs -> middle.distanceTo(stairs) >= APART)) {
                 spots.add(middle);
             }
         }

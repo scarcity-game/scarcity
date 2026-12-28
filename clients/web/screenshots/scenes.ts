@@ -697,19 +697,19 @@ export const scenes: Scene[] = [
   {
     name: 'descent',
     path: `${DESCENT_BASE}1${DESCENT_AREA}`,
-    title: 'Level 3',
+    title: 'Dungeon 2',
     show: async () => {},
   },
   {
     name: 'descent-skills',
     path: `${DESCENT_BASE}1${DESCENT_AREA}`,
-    title: 'Level 3',
+    title: 'Dungeon 2',
     show: skillsPanel,
   },
   {
     name: 'sheet-hurt',
     path: `${DESCENT_BASE}1${DESCENT_AREA}`,
-    title: 'Level 3',
+    title: 'Dungeon 2',
     show: (page) => characterSheet(page),
   },
   {
@@ -721,32 +721,32 @@ export const scenes: Scene[] = [
   {
     name: 'sheet-offence',
     path: `${DESCENT_BASE}1${DESCENT_AREA}`,
-    title: 'Level 3',
+    title: 'Dungeon 2',
     show: (page) => sheetSection(page, 'Offence'),
   },
   {
     name: 'sheet-defence',
     path: `${DESCENT_BASE}1${DESCENT_AREA}`,
-    title: 'Level 3',
+    title: 'Dungeon 2',
     show: (page) => sheetSection(page, 'Defence'),
   },
   {
     name: 'sheet-stats',
     path: `${DESCENT_BASE}1${DESCENT_AREA}`,
-    title: 'Level 3',
+    title: 'Dungeon 2',
     show: (page) => sheetSection(page, 'What the stats do'),
   },
   {
     name: 'sheet-drilldown',
     path: `${DESCENT_BASE}1${DESCENT_AREA}`,
-    title: 'Level 3',
+    title: 'Dungeon 2',
     show: (page) =>
       characterSheet(page, ['Evasion', 'the weight it wears', 'weight for its strength']),
   },
   {
     name: 'sheet-level',
     path: `${DESCENT_BASE}1${DESCENT_AREA}`,
-    title: 'Level 3',
+    title: 'Dungeon 2',
     show: async (page) => {
       await characterSheet(page, ['Experience to the next', 'the whole level takes']);
       await scrollTo(page, 'Level 2');
@@ -755,32 +755,32 @@ export const scenes: Scene[] = [
   {
     name: 'sheet-actions',
     path: `${DESCENT_BASE}1${DESCENT_AREA}`,
-    title: 'Level 3',
+    title: 'Dungeon 2',
     show: (page) => openActions(page),
   },
   {
     name: 'sheet-action-open',
     path: `${DESCENT_BASE}1${DESCENT_AREA}`,
-    title: 'Level 3',
+    title: 'Dungeon 2',
     show: (page) => openActions(page, 'step', 'yell'),
   },
   {
     name: 'sheet-mob',
     path: `${DESCENT_BASE}1${DESCENT_AREA}`,
-    title: 'Level 3',
+    title: 'Dungeon 2',
     show: (page) => goblinSheet(page),
   },
   {
     name: 'sheet-mob-against',
     path: `${DESCENT_BASE}1${DESCENT_AREA}`,
-    title: 'Level 3',
+    title: 'Dungeon 2',
     show: (page) => goblinSheet(page, 'Against each other'),
   },
-  { name: 'sheet-remembered', path: FOG_PATH, title: 'Level 4', show: rememberedJackal },
+  { name: 'sheet-remembered', path: FOG_PATH, title: 'Dungeon 3', show: rememberedJackal },
   {
     name: 'own-selected',
     path: `${DESCENT_BASE}1${DESCENT_AREA}`,
-    title: 'Level 3',
+    title: 'Dungeon 2',
     show: async (page) => {
       await mark(page, DESCENT_PLAYER).click();
       await page.mouse.move(4, 700);
@@ -789,19 +789,19 @@ export const scenes: Scene[] = [
   {
     name: 'potions',
     path: `${DESCENT_BASE}1${DESCENT_AREA}`,
-    title: 'Level 3',
+    title: 'Dungeon 2',
     show: (page) => openPanel(page, 'Inventory'),
   },
   {
     name: 'potions-drunk',
     path: `${DESCENT_BASE}1${DESCENT_AREA}`,
-    title: 'Level 3',
+    title: 'Dungeon 2',
     show: potionsDrunk,
   },
   {
     name: 'potions-sheet',
     path: `${DESCENT_BASE}1${DESCENT_AREA}`,
-    title: 'Level 3',
+    title: 'Dungeon 2',
     show: async (page) => {
       await potionsDrunk(page);
       await characterSheet(page);
@@ -810,62 +810,67 @@ export const scenes: Scene[] = [
   {
     name: 'potions-sheet-offence',
     path: `${DESCENT_BASE}1${DESCENT_AREA}`,
-    title: 'Level 3',
+    title: 'Dungeon 2',
     show: busySheetShown,
   },
   {
     name: 'descent-mob',
     path: `${DESCENT_BASE}1${DESCENT_AREA}`,
-    title: 'Level 3',
+    title: 'Dungeon 2',
     show: selectGoblin,
   },
   {
     name: 'descent-mob-hover',
     path: `${DESCENT_BASE}1${DESCENT_AREA}`,
-    title: 'Level 3',
+    title: 'Dungeon 2',
     show: (page) => mark(page, DESCENT_GOBLIN).hover(),
   },
   {
     name: 'descent-throw',
     path: `${DESCENT_BASE}1${DESCENT_AREA}`,
-    title: 'Level 3',
+    title: 'Dungeon 2',
     show: throwPebble,
   },
   {
     name: 'descent-throw-far',
     path: `${DESCENT_BASE}1${DESCENT_AREA}`,
-    title: 'Level 3',
+    title: 'Dungeon 2',
     show: throwTooFar,
   },
-  { name: 'descent-log', path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Level 3', show: gameLog },
+  {
+    name: 'descent-log',
+    path: `${DESCENT_BASE}1${DESCENT_AREA}`,
+    title: 'Dungeon 2',
+    show: gameLog,
+  },
   {
     name: 'descent-narrative',
     path: `${DESCENT_BASE}1${DESCENT_AREA}`,
-    title: 'Level 3',
+    title: 'Dungeon 2',
     show: narrative,
   },
   {
     name: 'descent-narrative-start',
     path: `${DESCENT_BASE}1${DESCENT_AREA}`,
-    title: 'Level 3',
+    title: 'Dungeon 2',
     show: narrativeStart,
   },
   {
     name: 'descent-log-experience',
     path: `${DESCENT_BASE}1${DESCENT_AREA}`,
-    title: 'Level 3',
+    title: 'Dungeon 2',
     show: experienceLine,
   },
   {
     name: 'descent-corpse',
     path: `${DESCENT_BASE}1${DESCENT_AREA}`,
-    title: 'Level 3',
+    title: 'Dungeon 2',
     show: selectDeadRat,
   },
   {
     name: 'descent-died',
     path: `${DESCENT_BASE}8${DESCENT_AREA}`,
-    title: 'Level 3',
+    title: 'Dungeon 2',
     show: playerDies,
   },
   {
@@ -944,15 +949,15 @@ export const scenes: Scene[] = [
   { name: 'bedrock-wall-selected', show: (page) => mark(page, BEDROCK_WALL).click() },
   { name: 'floor-cells', show: floorCells },
   { name: 'floor-cell-selected', show: floorCellSelected },
-  { name: 'fog', path: FOG_PATH, title: 'Level 4', show: async () => {} },
-  { name: 'fog-floor-cells', path: FOG_PATH, title: 'Level 4', show: floorCells },
-  { name: 'fog-floor-hover', path: FOG_PATH, title: 'Level 4', show: rememberedFloorHover },
-  { name: 'fog-remembered-hover', path: FOG_PATH, title: 'Level 4', show: rememberedHover },
-  { name: 'noises', path: FOG_PATH, title: 'Level 4', show: noises },
+  { name: 'fog', path: FOG_PATH, title: 'Dungeon 3', show: async () => {} },
+  { name: 'fog-floor-cells', path: FOG_PATH, title: 'Dungeon 3', show: floorCells },
+  { name: 'fog-floor-hover', path: FOG_PATH, title: 'Dungeon 3', show: rememberedFloorHover },
+  { name: 'fog-remembered-hover', path: FOG_PATH, title: 'Dungeon 3', show: rememberedHover },
+  { name: 'noises', path: FOG_PATH, title: 'Dungeon 3', show: noises },
   {
     name: 'noises-log',
     path: FOG_PATH,
-    title: 'Level 4',
+    title: 'Dungeon 3',
     show: async (page) => {
       await noises(page);
       await gameLog(page);
@@ -961,7 +966,7 @@ export const scenes: Scene[] = [
   {
     name: 'noises-skills',
     path: FOG_PATH,
-    title: 'Level 4',
+    title: 'Dungeon 3',
     show: async (page) => {
       await noises(page);
       await openPanel(page, 'Skills');
@@ -970,7 +975,7 @@ export const scenes: Scene[] = [
   {
     name: 'asleep-zoomed',
     path: FOG_PATH,
-    title: 'Level 4',
+    title: 'Dungeon 3',
     show: async (page) => {
       await noises(page);
       await zoomAt(page, FOG_KOBOLD);
@@ -980,13 +985,13 @@ export const scenes: Scene[] = [
   {
     name: 'asleep-hover',
     path: FOG_PATH,
-    title: 'Level 4',
+    title: 'Dungeon 3',
     show: (page) => noisesHover(page, FOG_KOBOLD),
   },
   {
     name: 'asleep-remembered-hover',
     path: FOG_PATH,
-    title: 'Level 4',
+    title: 'Dungeon 3',
     show: (page) => noisesHover(page, FOG_JACKAL),
   },
   { name: 'arena', path: `${ARENA_BASE}00`, title: 'Arena', show: async () => {} },
@@ -1101,12 +1106,12 @@ export const scenes: Scene[] = [
     title: 'Arena',
     show: (page) => openPanel(page, 'Equipment'),
   },
-  { name: 'navigate-corner', path: QUIET_PATH, title: 'Level 4', show: navigateCorner },
-  { name: 'navigate-walking', path: QUIET_PATH, title: 'Level 4', show: navigateWalking },
+  { name: 'navigate-corner', path: QUIET_PATH, title: 'Dungeon 3', show: navigateCorner },
+  { name: 'navigate-walking', path: QUIET_PATH, title: 'Dungeon 3', show: navigateWalking },
   {
     name: 'navigate-mob',
     path: FOG_PATH,
-    title: 'Level 4',
+    title: 'Dungeon 3',
     show: (page) => navigateHover(page, -6.2, -2.65),
   },
   {

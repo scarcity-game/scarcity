@@ -47,7 +47,7 @@ class DiveMakeTest {
         assertThat(dive1.area().id()).startsWith("area:")
                 .isNotEqualTo(dive2.area().id())
                 .isNotEqualTo(WorldIds.DIVE_AREA);
-        List<String> ids = Stream.of(Stream.of(dive1.stairsUp(), dive1.stairsDown(), dive1.traveller().creature()),
+        List<String> ids = Stream.of(dive1.stairs().stream(), Stream.of(dive1.traveller().creature()),
                 dive1.mobs().stream().map(Inhabitant::creature), dive1.walls().stream(),
                 dive1.finds().stream().map(FilledStash::stash))
                 .flatMap(entities -> entities).map(Entity::id).toList();

@@ -56,7 +56,8 @@ final class Navigation {
         return regions;
     }
 
-    private BitSet region(int start) {
+    /** The navigable cells joined to {@code start}, with it. */
+    BitSet region(int start) {
         BitSet seen = new BitSet(graph.size());
         Deque<Integer> queue = new ArrayDeque<>();
         seen.set(start);

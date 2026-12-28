@@ -45,8 +45,8 @@ public class ChosenLevels extends LevelMaker {
     }
 
     @Override
-    public Levels.Level make(int depth) {
+    public Levels.Level make(int depth, int ups) {
         Levels.Level chosen = next.getAndSet(null);
-        return chosen == null ? super.make(depth) : chosen;
+        return chosen == null ? super.make(depth, ups) : chosen;
     }
 }

@@ -45,7 +45,7 @@ class DiveGameTest extends DbTest {
                 .isEqualTo(IntStream.range(0, mobs.size()).mapToObj(WorldIds.DIVE_MOBS::id).toList());
         List<String> walls = children.subList(3 + mobs.size(), children.size()).stream()
                 .filter(id -> id.startsWith("entity:"))
-                .filter(id -> !(get(id) instanceof Stash))
+                .filter(id -> !(get(id) instanceof Stash) && !(get(id) instanceof Stairs))
                 .toList();
         assertThat(walls).as("generated walls, a few dozen").hasSizeGreaterThan(4)
                 .isEqualTo(IntStream.range(0, walls.size()).mapToObj(WorldIds.DIVE_WALLS::id).toList());
@@ -58,8 +58,11 @@ class DiveGameTest extends DbTest {
                 .allSatisfy(id -> assertThat(get(id).children())
                         .hasSize(1)
                         .allMatch(item -> get(item) instanceof Item));
+        List<String> moreStairs = children.stream().skip(3).filter(id -> get(id) instanceof Stairs).toList();
+        assertThat(moreStairs).as("two to five down").hasSizeBetween(1, 4)
+                .allSatisfy(id -> assertThat(((Stairs) get(id)).unmade()).isTrue());
         assertThat(children).as("entities and cells, nothing else")
-                .hasSize(3 + mobs.size() + walls.size() + cells.size() + finds.size());
+                .hasSize(3 + moreStairs.size() + mobs.size() + walls.size() + cells.size() + finds.size());
         assertThat(generated).as("its log begins with how it was made").containsExactly(WorldIds.DIVE_AREA);
         assertThat(((Entity) get(WorldIds.DIVER)).position()).as("on the stairs up")
                 .isEqualTo(((Entity) get(WorldIds.DIVE_STAIRS_UP)).position());
@@ -128,11 +131,11 @@ class DiveGameTest extends DbTest {
         for (int depth : List.of(1, 2, 7)) {
             Levels.Level level = Levels.mainDungeon().make(depth, new SplittableRandom(depth));
             assertThat(level.area().depth()).isEqualTo(depth);
-            Stairs down = (Stairs) level.stairsDown();
+            Stairs down = (Stairs) level.stairsDown().getFirst();
             assertThat(down.to()).isNull();
             assertThat(down.leadsDown()).isTrue();
-            assertThat(((Stairs) level.stairsUp(null, null)).leadsDown()).isFalse();
-            assertThat(down.position()).isNotEqualTo(level.stairsUp(null, null).position());
+            assertThat(((Stairs) level.stairsUp().getFirst()).leadsDown()).isFalse();
+            assertThat(down.position()).isNotEqualTo(level.stairsUp().getFirst().position());
             assertThat(level.mobs()).isNotEmpty();
         }
     }

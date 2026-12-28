@@ -112,6 +112,24 @@ class CrossingTest extends WorldTest {
                 .as("the level's cells (#353)").isGreaterThan(4);
     }
 
+    @Test
+    void theOtherStairsDownLeadToTheSameLevelAndBackToThemselves() throws Exception {
+        setUp();
+        String other = "entity:00000000-0000-4000-8000-0000000000d3";
+        tx.executeWithoutResult(_ -> store.create(Stairs.down("stairs").withPosition(new Position(5.0, 5.0))
+                .withId(other), WorldIds.AREA));
+        crossFirst();
+
+        Stairs taken = (Stairs) entity(STAIRS);
+        Stairs beside = (Stairs) entity(other);
+        assertThat(beside.toArea()).isEqualTo(taken.toArea());
+        Stairs pair = (Stairs) entity(beside.to());
+        assertThat(pair.to()).isEqualTo(other);
+        assertThat(pair.leadsTo()).isEqualTo(area().name());
+        assertThat(pair.position()).isNotEqualTo(entity(taken.to()).position());
+        assertThat(entity(HERO).position()).isEqualTo(entity(taken.to()).position());
+    }
+
     private void acts(String body, String token) throws Exception {
         var response = postIntent(body, token);
         assertThat(response.statusCode()).as(response.body()).isEqualTo(200);

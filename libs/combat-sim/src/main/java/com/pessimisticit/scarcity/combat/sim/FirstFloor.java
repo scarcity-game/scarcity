@@ -41,7 +41,7 @@ record FirstFloor(SpawnTable spawnTable, Roster roster, int mobs, int runs, long
     String markdown() {
         StringBuilder text = new StringBuilder(String.format(Locale.ROOT, """
 
-                ## How far a new character gets on floor 1
+                ## How far a new character gets on floor 0
 
                 The %s as it starts, with its background's gear and nothing learnt, against the %d mobs of an average
                 first floor in groups of one size: %d characters per row. A whole group is round it at once, and it

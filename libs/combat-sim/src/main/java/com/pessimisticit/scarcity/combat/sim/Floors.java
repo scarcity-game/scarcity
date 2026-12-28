@@ -73,7 +73,7 @@ record Floors(SpawnTable spawnTable, Roster roster, int floors, int fights, long
                         chance.getKey().replace('-', ' '), 100 * chance.getValue()))
                 .collect(Collectors.joining(", "));
         return String.format(Locale.ROOT, "| %d | %.1f | %.0f | %.1f | %.0f%% | %.1f%% | %s | %.0f%% |%n",
-                depth + 1, level, mobs, mean(chances, Floors::level), 100 * wins, 100 * danger, names, 100 * rest);
+                depth, level, mobs, mean(chances, Floors::level), 100 * wins, 100 * danger, names, 100 * rest);
     }
 
     /** The share of {@code fights} the character of {@code level} wins against mobs drawn for {@code depth}. */

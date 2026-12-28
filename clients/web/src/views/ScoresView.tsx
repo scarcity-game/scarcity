@@ -50,7 +50,7 @@ function ScoreRow({ score, rank, mine }: { score: Score; rank: number; mine: boo
       </td>
       <Player owner={score.owner} mine={mine} />
       <td>{madeText(result)}</td>
-      <td className="number">{formatNumber(result.depth + 1)}</td>
+      <td className="number">{formatNumber(result.depth)}</td>
       <td className="level" title={exactNumber(result.level)}>
         {formatLevel(result.level)}
       </td>

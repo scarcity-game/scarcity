@@ -24,6 +24,8 @@ public final class Stairs extends Fixed {
 
     private String toArea;
 
+    private String leadsTo;
+
     private Taken taken;
 
     /**
@@ -64,6 +66,22 @@ public final class Stairs extends Fixed {
         return toArea;
     }
 
+    /**
+     * The name of the place they lead to ({@link Area#name}), known before it is made; null for stairs up that lead
+     * nowhere, and for those made before stairs said.
+     */
+    public String leadsTo() {
+        return leadsTo;
+    }
+
+    /** The same stairs, saying they lead to {@code place}. */
+    public Stairs withLeadsTo(String place) {
+        Stairs copy = copy();
+        copy.leadsTo = place;
+        copy.validate();
+        return copy;
+    }
+
     /** The player or npc that left by these stairs last, until it is back in this area; null when there is none. */
     public Taken taken() {
         return taken;
@@ -80,6 +98,11 @@ public final class Stairs extends Fixed {
     /** Whether these are stairs down (else up). */
     public boolean leadsDown() {
         return DOWN.equals(prototype());
+    }
+
+    /** Whether they lead down to an area that isn't made yet. */
+    public boolean unmade() {
+        return leadsDown() && to == null;
     }
 
     @Override

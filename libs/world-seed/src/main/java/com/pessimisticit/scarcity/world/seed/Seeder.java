@@ -141,8 +141,8 @@ public final class Seeder {
         create(WorldIds.DIVE_AREA, WorldIds.DIVE_GAME,
                 new Inhabitant((Creature) diver, List.of()).beginsWith(level.area(), mobs));
         List<Resource> children = new ArrayList<>();
-        children.add(level.stairsUp(null, null).withId(WorldIds.DIVE_STAIRS_UP));
-        children.add(level.stairsDown().withId(WorldIds.DIVE_STAIRS_DOWN));
+        children.add(level.stairsUp().getFirst().withId(WorldIds.DIVE_STAIRS_UP));
+        children.add(level.stairsDown().getFirst().withId(WorldIds.DIVE_STAIRS_DOWN));
         children.add(diver);
         mobs.forEach(mob -> children.add(mob.creature()));
         for (int i = 0; i < level.walls().size(); i++) {
@@ -150,6 +150,8 @@ public final class Seeder {
         }
         children.addAll(level.cells());
         finds.forEach(find -> children.add(find.stash()));
+        level.stairsDown().stream().skip(1)
+                .forEach(down -> children.add(down.withId(ResourceKind.ENTITY.newId(recipe.rng()))));
         // One version bump of the area for all of them: a bump per child makes depth 0 slow to insert.
         resourceStore.applyChildren(WorldIds.DIVE_AREA, children, List.of(), null);
         mobs.forEach(mob -> mob.storeItems(resourceStore));
