@@ -194,6 +194,50 @@
       {"item": {"prototype": "greatsword", "quality": "masterwork"}, "p": 0.6},
       {"item": {"prototype": "amulet"}, "p": 0.3},
       {"item": {"prototype": "copper-ring"}, "p": 0.3}
+    ],
+    "grave-lord": [
+      {"item": {"prototype": "greatsword", "quality": "masterwork"}, "p": 0.4},
+      {"item": {"prototype": "longsword", "quality": "masterwork"}, "p": 0.6},
+      {"item": {"prototype": "kite-shield", "quality": "fine"}, "p": 0.6},
+      {"item": {"prototype": "plate-armour"}, "p": 0.6},
+      {"item": {"prototype": "great-helm", "quality": "fine"}, "p": 0.7},
+      {"item": {"prototype": "gauntlets"}, "p": 0.6},
+      {"item": {"prototype": "greaves"}, "p": 0.5}
+    ],
+    "dread-wraith": [
+      {"item": {"prototype": "dirk", "quality": "masterwork"}, "p": 0.4},
+      {"item": {"prototype": "amulet"}, "p": 0.4},
+      {"item": {"prototype": "copper-ring"}, "p": 0.3}
+    ],
+    "troll-king": [
+      {"item": {"prototype": "great-club", "quality": "masterwork"}, "p": 0.6},
+      {"item": {"prototype": "amulet"}, "p": 0.3}
+    ],
+    "fire-giant": [
+      {"item": {"prototype": "great-axe", "quality": "masterwork"}, "p": 0.6},
+      {"item": {"prototype": "maul", "quality": "masterwork"}, "p": 0.4},
+      {"item": {"prototype": "plate-armour"}, "p": 0.5},
+      {"item": {"prototype": "great-helm", "quality": "fine"}, "p": 0.6},
+      {"item": {"prototype": "gauntlets"}, "p": 0.5},
+      {"item": {"prototype": "mail-chausses", "quality": "fine"}, "p": 0.5}
+    ],
+    "pit-fiend": [
+      {"item": {"prototype": "greatsword", "quality": "masterwork"}, "p": 0.7},
+      {"item": {"prototype": "amulet"}, "p": 0.4},
+      {"item": {"prototype": "copper-ring"}, "p": 0.4}
+    ],
+    "bone-tyrant": [
+      {"item": {"prototype": "longsword", "quality": "masterwork"}, "p": 0.8},
+      {"item": {"prototype": "tower-shield", "quality": "fine"}, "p": 0.7},
+      {"item": {"prototype": "plate-armour", "quality": "fine"}, "p": 0.6},
+      {"item": {"prototype": "great-helm", "quality": "masterwork"}, "p": 0.6},
+      {"item": {"prototype": "gauntlets", "quality": "fine"}, "p": 0.6},
+      {"item": {"prototype": "greaves", "quality": "fine"}, "p": 0.5}
+    ],
+    "demon-lord": [
+      {"item": {"prototype": "greatsword", "quality": "masterwork"}, "p": 0.8},
+      {"item": {"prototype": "amulet"}, "p": 0.6},
+      {"item": {"prototype": "copper-ring"}, "p": 0.5}
     ]
   }
 }

@@ -12,31 +12,23 @@ table (`libs/codex`, `MainDungeon`): 1000 fights per floor, seed 238. Don't edit
 
 | floor | fighter | mobs | mob level | wins | danger | mobs of 3% or more | the rest |
 |---|---|---|---|---|---|---|---|
-| 0 | 1.0 | 12 | 0.9 | 91% | 1.7% | giant rat 21%, cave bat 21%, jackal 21%, giant newt 8%, kobold 8%, fire ant 5%, mouse 5%, adder 4% | 7% |
-| 1 | 1.7 | 12 | 1.3 | 85% | 0.1% | adder 15%, giant newt 13%, kobold 13%, cave spider 13%, skeleton 13%, giant rat 3%, cave bat 3%, jackal 3%, giant wasp 3%, toadstool 3%, floating eye 3%, green slime 3% | 10% |
-| 2 | 2.3 | 12 | 1.7 | 88% | 0.1% | cave spider 14%, skeleton 14%, goblin 11%, zombie 11%, adder 8%, kobold warrior 7%, giant newt 4%, kobold 4%, wild dog 4%, floating eye 3%, green slime 3%, giant centipede 3% | 12% |
-| 3 | 3.1 | 12 | 2.2 | 95% | 0.1% | goblin 13%, zombie 13%, kobold warrior 12%, giant centipede 9%, cave spider 7%, skeleton 7%, giant beetle 4%, giant lizard 4%, wolf 4%, wild dog 3% | 25% |
-| 4 | 3.8 | 12 | 2.6 | 89% | 0.1% | kobold warrior 11%, giant centipede 11%, goblin 10%, zombie 10%, giant beetle 7%, giant lizard 7%, wolf 7%, giant bat 4%, goblin warrior 4% | 30% |
-| 5 | 4.6 | 12 | 2.9 | 87% | 0.1% | giant centipede 10%, giant beetle 9%, giant lizard 9%, wolf 9%, kobold warrior 8%, giant bat 6%, goblin warrior 6%, goblin 6%, zombie 6%, giant spider 3%, orc 3% | 25% |
-| 6 | 5.4 | 12 | 3.3 | 93% | 0.0% | giant beetle 9%, giant lizard 9%, wolf 9%, giant bat 8%, goblin warrior 8%, giant centipede 7%, giant spider 5%, orc 5%, kobold warrior 5%, goblin 3%, zombie 3%, warg 3% | 24% |
-| 7 | 6.1 | 12 | 3.6 | 92% | 0.0% | giant bat 8%, goblin warrior 8%, giant beetle 8%, giant lizard 8%, wolf 8%, giant spider 7%, orc 7%, giant centipede 5%, warg 5%, kobold warrior 3%, ogre 3%, python 3% | 26% |
-| 8 | 6.8 | 12 | 3.9 | 88% | 0.0% | giant bat 8%, goblin warrior 8%, giant spider 8%, orc 8%, giant beetle 7%, giant lizard 7%, wolf 7%, warg 6%, ogre 5%, python 5%, giant centipede 4%, giant scorpion 3%, orc warrior 3% | 24% |
-| 9 | 7.5 | 12 | 4.2 | 89% | 0.0% | giant spider 8%, orc 8%, warg 7%, giant bat 7%, goblin warrior 7%, ogre 6%, python 6%, giant beetle 5%, giant lizard 5%, wolf 5%, giant scorpion 4%, orc warrior 4%, goblin chief 3% | 24% |
-| 10 | 8.2 | 12 | 4.6 | 94% | 0.0% | warg 7%, giant spider 7%, orc 7%, ogre 7%, python 7%, giant bat 6%, goblin warrior 6%, giant scorpion 5%, orc warrior 5%, goblin chief 4%, giant beetle 4%, giant lizard 4%, wolf 4% | 25% |
-| 11 | 8.8 | 12 | 4.9 | 88% | 0.0% | warg 7%, ogre 7%, python 7%, giant spider 7%, orc 7%, giant scorpion 6%, orc warrior 6%, goblin chief 5%, giant bat 5%, goblin warrior 5%, crocodile 3% | 34% |
-| 12 | 9.4 | 12 | 5.2 | 91% | 0.0% | ogre 7%, python 7%, warg 7%, giant scorpion 7%, orc warrior 7%, goblin chief 6%, giant spider 6%, orc 6%, giant bat 4%, goblin warrior 4%, crocodile 4%, cave drake 3% | 32% |
-| 13 | 10.1 | 12 | 5.5 | 90% | 0.0% | giant scorpion 7%, orc warrior 7%, ogre 7%, python 7%, goblin chief 7%, warg 6%, giant spider 5%, orc 5%, crocodile 5%, cave drake 4%, giant bat 3%, goblin warrior 3%, orc chieftain 3%, troll 3% | 27% |
-| 14 | 10.7 | 12 | 5.8 | 89% | 0.0% | giant scorpion 7%, orc warrior 7%, goblin chief 7%, ogre 7%, python 7%, warg 6%, crocodile 6%, cave drake 5%, giant spider 4%, orc 4%, orc chieftain 4%, troll 4%, ogre warlord 3% | 30% |
-| 15 | 11.2 | 12 | 6.1 | 90% | 0.0% | goblin chief 7%, giant scorpion 7%, orc warrior 7%, crocodile 6%, ogre 6%, python 6%, cave drake 6%, warg 5%, orc chieftain 5%, troll 5%, ogre warlord 4%, giant spider 4%, orc 4% | 29% |
-| 16 | 11.8 | 12 | 6.3 | 89% | 0.0% | goblin chief 7%, crocodile 7%, giant scorpion 7%, orc warrior 7%, cave drake 6%, ogre 6%, python 6%, orc chieftain 5%, troll 5%, ogre warlord 5%, warg 4%, cave bear 3% | 32% |
-| 17 | 12.3 | 12 | 6.6 | 90% | 0.0% | crocodile 7%, goblin chief 7%, cave drake 7%, giant scorpion 6%, orc warrior 6%, orc chieftain 6%, troll 6%, ogre warlord 5%, ogre 5%, python 5%, cave bear 4%, warg 4% | 31% |
-| 18 | 12.8 | 12 | 6.8 | 90% | 0.0% | crocodile 7%, cave drake 7%, orc chieftain 7%, troll 7%, goblin chief 7%, ogre warlord 6%, giant scorpion 6%, orc warrior 6%, ogre 5%, python 5%, cave bear 5%, warg 3% | 31% |
-| 19 | 13.2 | 12 | 7.0 | 93% | 0.0% | cave drake 7%, crocodile 7%, orc chieftain 7%, troll 7%, ogre warlord 7%, goblin chief 6%, giant scorpion 5%, orc warrior 5%, cave bear 5%, ogre 4%, python 4%, hill giant 3% | 30% |
-| 20 | 13.7 | 12 | 7.2 | 93% | 0.0% | cave drake 8%, orc chieftain 8%, troll 8%, crocodile 7%, ogre warlord 7%, cave bear 6%, goblin chief 6%, giant scorpion 5%, orc warrior 5%, hill giant 4%, ogre 4%, python 4% | 29% |
-| 21 | 14.1 | 12 | 7.4 | 95% | 0.0% | orc chieftain 8%, troll 8%, cave drake 8%, ogre warlord 8%, crocodile 7%, cave bear 7%, goblin chief 6%, hill giant 5%, giant scorpion 5%, orc warrior 5%, ogre 3%, python 3% | 28% |
-| 22 | 14.5 | 12 | 7.5 | 93% | 0.0% | ogre warlord 8%, orc chieftain 8%, troll 8%, cave drake 8%, cave bear 7%, crocodile 7%, hill giant 6%, goblin chief 5%, giant scorpion 4%, orc warrior 4% | 34% |
-| 23 | 14.9 | 12 | 7.7 | 93% | 0.0% | ogre warlord 8%, orc chieftain 8%, troll 8%, cave bear 8%, cave drake 8%, crocodile 7%, hill giant 6%, goblin chief 5%, giant scorpion 4%, orc warrior 4% | 33% |
-| 24 | 15.2 | 12 | 7.8 | 95% | 0.0% | ogre warlord 9%, cave bear 9%, orc chieftain 8%, troll 8%, cave drake 8%, hill giant 7%, crocodile 7%, goblin chief 5%, giant scorpion 3%, orc warrior 3% | 32% |
+| 0 | 1.0 | 12 | 1.0 | 88% | 0.1% | cave bat 31%, jackal 31%, fire ant 14%, mouse 8%, giant rat 6%, giant newt 3%, kobold 3% | 4% |
+| 1 | 2.6 | 12 | 1.9 | 91% | 0.2% | cave spider 15%, skeleton 15%, goblin 11%, zombie 11%, adder 8%, giant newt 6%, kobold 6%, kobold warrior 5%, wild dog 4%, floating eye 4%, green slime 4% | 11% |
+| 2 | 3.7 | 12 | 4.4 | 79% | 18.7% | giant bat 12%, goblin warrior 12%, giant beetle 11%, giant lizard 11%, wolf 11%, giant spider 6%, orc 6%, giant centipede 6% | 25% |
+| 3 | 5.5 | 12 | 6.7 | 72% | 23.0% | warg 11%, ogre 11%, python 11%, giant spider 9%, orc 9%, giant scorpion 8%, orc warrior 8%, giant bat 5%, goblin warrior 5%, goblin chief 4% | 20% |
+| 4 | 7.5 | 12 | 8.2 | 76% | 6.1% | giant scorpion 11%, orc warrior 11%, ogre 10%, python 10%, goblin chief 10%, warg 8%, crocodile 5%, giant spider 5%, orc 5% | 26% |
+| 5 | 9.2 | 12 | 9.6 | 80% | 2.1% | goblin chief 11%, crocodile 10%, giant scorpion 9%, orc warrior 9%, cave drake 7%, ogre 7%, python 7%, orc chieftain 5%, troll 5%, warg 4% | 27% |
+| 6 | 10.9 | 12 | 11.7 | 80% | 4.6% | cave drake 11%, orc chieftain 11%, troll 11%, crocodile 10%, ogre warlord 7%, goblin chief 7%, giant scorpion 5%, orc warrior 5%, cave bear 3% | 31% |
+| 7 | 12.7 | 12 | 13.5 | 80% | 5.9% | ogre warlord 13%, orc chieftain 11%, troll 11%, cave bear 10%, cave drake 10%, crocodile 7%, hill giant 4%, goblin chief 4% | 30% |
+| 8 | 14.4 | 12 | 14.9 | 89% | 2.0% | cave bear 14%, ogre warlord 13%, hill giant 10%, orc chieftain 10%, troll 10%, cave drake 7%, crocodile 5%, basilisk 4%, wight 4%, black pudding 3% | 20% |
+| 9 | 16.6 | 12 | 20.4 | 71% | 29.1% | hill giant 18%, cave bear 13%, stone basilisk 9%, ogre warlord 8%, grave lord 6%, fire drake 5%, black pudding 4%, orc chieftain 4%, troll 4%, frost giant 3%, elder gazer 3% | 21% |
+| 10 | 24.2 | 12 | 24.3 | 76% | 3.6% | stone basilisk 15%, hill giant 15%, grave lord 11%, cave bear 9%, troll king 6%, ogre warlord 5%, frost giant 4%, elder gazer 4%, fire giant 4%, fire drake 4%, black pudding 3% | 21% |
+| 11 | 28.7 | 12 | 27.6 | 83% | 0.1% | stone basilisk 16%, grave lord 14%, hill giant 10%, troll king 10%, fire giant 7%, cave bear 5%, storm drake 5%, frost giant 4%, elder gazer 4%, brood queen 3%, bone tyrant 3% | 19% |
+| 12 | 31.9 | 12 | 29.1 | 87% | 0.0% | stone basilisk 15%, grave lord 15%, troll king 12%, fire giant 9%, hill giant 8%, storm drake 7%, bone tyrant 4%, frost giant 4%, elder gazer 4%, brood queen 4%, cave bear 3%, dread wraith 3% | 13% |
+| 13 | 34.1 | 12 | 30.3 | 88% | 0.0% | grave lord 15%, stone basilisk 14%, troll king 13%, fire giant 11%, storm drake 8%, bone tyrant 6%, hill giant 6%, brood queen 4%, dread wraith 3%, frost giant 3%, elder gazer 3% | 14% |
+| 14 | 35.7 | 12 | 31.8 | 86% | 0.0% | troll king 14%, grave lord 13%, fire giant 13%, stone basilisk 12%, storm drake 11%, bone tyrant 9%, hill giant 4%, dread wraith 3%, brood queen 3%, night panther 3% | 13% |
+| 15 | 37.2 | 12 | 32.9 | 91% | 0.0% | fire giant 14%, troll king 14%, storm drake 13%, grave lord 12%, bone tyrant 12%, stone basilisk 11%, night panther 3%, dread wraith 3%, brood queen 3% | 14% |
+| 16 | 38.5 | 12 | 34.4 | 88% | 0.0% | bone tyrant 16%, storm drake 16%, fire giant 15%, troll king 13%, grave lord 10%, stone basilisk 8%, pit fiend 4%, night panther 3%, demon lord 3%, dread wraith 3% | 9% |
 
 ## How far a new character gets on floor 0
 
@@ -51,10 +43,10 @@ of its hp. It never runs, throws or finds anything, so a careful player does bet
 
 | group | beats one group | with its potion | kills | with its potion | clears | with its potion |
 |---|---|---|---|---|---|---|
-| 1 | 90% | 99% | 7.1 | 10.1 | 35% | 64% |
-| 2 | 54% | 86% | 2.7 | 5.5 | 3% | 11% |
-| 3 | 15% | 50% | 1.2 | 2.7 | 0% | 1% |
-| 4 | 2% | 19% | 0.7 | 1.5 | 0% | 0% |
+| 1 | 89% | 99% | 7.0 | 9.8 | 38% | 65% |
+| 2 | 45% | 82% | 2.1 | 4.7 | 2% | 7% |
+| 3 | 9% | 41% | 0.9 | 2.2 | 0% | 0% |
+| 4 | 1% | 12% | 0.5 | 1.1 | 0% | 0% |
 
 ### What a potion does for its first fight
 
@@ -63,12 +55,12 @@ haste is worth more than this in play.
 
 | potion | 1 mob | 2 mobs | 3 mobs | 4 mobs |
 |---|---|---|---|---|
-| none | 90% | 54% | 15% | 2% |
-| potion of healing (2) | 99% | 86% | 50% | 19% |
-| potion of regeneration (1) | 100% | 89% | 53% | 22% |
-| potion of dodging (10) | 99% | 86% | 48% | 16% |
-| potion of cleaving (3) | 90% | 92% | 90% | 87% |
-| potion of haste | 99% | 90% | 59% | 27% |
-| potion of stone shell (10) | 100% | 88% | 52% | 22% |
-| potion of berserk rage | 100% | 92% | 69% | 37% |
-| potion of accuracy (5) | 100% | 92% | 60% | 26% |
+| none | 89% | 45% | 9% | 1% |
+| potion of healing (2) | 99% | 82% | 41% | 12% |
+| potion of regeneration (1) | 100% | 85% | 46% | 15% |
+| potion of dodging (10) | 99% | 81% | 38% | 9% |
+| potion of cleaving (3) | 89% | 89% | 85% | 83% |
+| potion of haste | 99% | 87% | 47% | 17% |
+| potion of stone shell (10) | 100% | 84% | 42% | 13% |
+| potion of berserk rage | 100% | 90% | 60% | 24% |
+| potion of accuracy (5) | 100% | 89% | 58% | 20% |

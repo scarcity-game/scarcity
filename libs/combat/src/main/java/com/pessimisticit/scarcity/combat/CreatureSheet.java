@@ -55,13 +55,17 @@ public record CreatureSheet(double time, @JsonInclude(JsonInclude.Include.NON_NU
 
     /**
      * @param level the character level
-     * @param toNext the experience that whole level takes
-     * @param left the experience still missing to the next
+     * @param toNext the experience that whole level takes; absent at the highest level
+     * @param left the experience still missing to the next; absent at the highest level
      */
-    public record Level(int level, Breakdown toNext, Breakdown left) {
+    public record Level(int level, @JsonInclude(JsonInclude.Include.NON_NULL) Breakdown toNext,
+            @JsonInclude(JsonInclude.Include.NON_NULL) Breakdown left) {
 
         private static Level of(Attributes attributes) {
             int whole = attributes.characterLevel();
+            if (new Progression(attributes.level()).highest()) {
+                return new Level(whole, null, null);
+            }
             Breakdown toNext = Breakdown.of("level-growth", Progression.GROWTH)
                     .with(Operation.POWER, "level", whole)
                     .with(Operation.MULTIPLY, "kills-per-level", Progression.KILLS_PER_LEVEL)

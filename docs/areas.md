@@ -152,14 +152,16 @@ in it, drawn from the **spawn table** of its branch: a class in `libs/codex`
 that implements `DungeonBranch`. A themed branch is another such class, with
 its own mobs and rarities. A species' chance is its weight over the sum of all:
 
-    weight = rarity × exp(−(ln((floor + 1) / home) / sd)² / 2)
+    weight = rarity × exp(−(ln(meant / level) / sd)² / 2)
 
 - **Rarity** is how much the species belongs in the branch, not how dangerous
   it is.
-- **Home** is where it is likeliest, counted from 1: `1 + 3 × (its level − 1)`, at
-  least 1; a branch may override it.
-- The curve is in the ratio of the floors, so species spread wider the deeper
-  they live. It never reaches 0: there is no cutoff.
+- **`meant`** is the level the branch says the floor is for (`mobLevel`), about
+  what a character is expected to be on reaching it. `level` is the species'. The
+  main dungeon's go from below 1 on floor 0 to 40 on floor 16.
+- The curve is in the ratio of the levels, so species spread wider the deeper they
+  live, and narrower for one stronger than the floor is meant for. It never
+  reaches 0: there is no cutoff.
 - The species are drawn **before** the layout, because the cells are sized for
   the biggest of them. A species too big for the area's box is left out.
 - A branch has a **least floor area** (`minFloorArea`). An area with less open
@@ -176,7 +178,8 @@ its own mobs and rarities. A species' chance is its weight over the sum of all:
 ## What lies on a floor
 A generated area is made with **finds** on its floor: items in stashes
 ([`items.md`](items.md)), from the same branch as its mobs. A find's chance is
-its weight over the sum of all, by the mobs' formula:
+its weight over the sum of all, by the mobs' formula with its home floor over
+`floor + 1` for the levels:
 
 - Each item is listed with its rarity and its **home floor**, about where a
   character is ready for it. Its curve is wider than a mob's, below home most of

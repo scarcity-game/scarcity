@@ -67,5 +67,24 @@
     "10": {"loadout": "sword-and-board", "wins": {"giant-rat": 1.0, "jackal": 1.0, "goblin": 1.0, "zombie": 1.0,
       "wolf": 1.0, "goblin-warrior": 1.0, "skeleton-warrior": 1.0, "ogre": 0.998,
       "orc-warrior": 0.998, "bandit-captain": 0.75, "cave-drake": 0.6, "troll": 0.6}}
+  },
+  "milestones": {
+    "16": {
+      "items": [{"prototype": "longsword", "quality": "fine"}, {"prototype": "kite-shield"},
+        {"prototype": "chain-mail", "quality": "fine"}, {"prototype": "open-helm"}, {"prototype": "leather-boots"}],
+      "points": {"16": {"swords": 12, "shields": 6, "dodging": 5, "armour": 7}}
+    },
+    "28": {
+      "items": [{"prototype": "longsword", "quality": "fine"}, {"prototype": "kite-shield", "quality": "fine"},
+        {"prototype": "scale-armour", "quality": "fine"}, {"prototype": "great-helm"}, {"prototype": "gauntlets"},
+        {"prototype": "iron-boots"}],
+      "points": {"28": {"swords": 20, "shields": 12, "dodging": 9, "armour": 13}}
+    },
+    "40": {
+      "items": [{"prototype": "longsword", "quality": "masterwork"}, {"prototype": "tower-shield", "quality": "fine"},
+        {"prototype": "plate-armour", "quality": "fine"}, {"prototype": "great-helm", "quality": "fine"},
+        {"prototype": "gauntlets"}, {"prototype": "greaves"}, {"prototype": "iron-boots"}],
+      "points": {"40": {"swords": 28, "shields": 17, "dodging": 13, "armour": 20}}
+    }
   }
 }

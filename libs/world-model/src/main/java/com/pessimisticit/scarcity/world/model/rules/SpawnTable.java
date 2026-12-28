@@ -87,12 +87,13 @@ public record SpawnTable(DungeonBranch dungeonBranch) {
      */
     public Map<String, Double> weights(int depth, double maxRadius) {
         Map<String, Double> weights = new LinkedHashMap<>();
+        double floorLevel = dungeonBranch.mobLevel(depth);
         for (Rarity rarity : Rarity.values()) {
             for (String name : dungeonBranch.mobs().getOrDefault(rarity, List.of())) {
                 Species species = Mobs.standard().prototype(name).orElseThrow();
                 if (species.radius() <= maxRadius) {
-                    weights.put(name, rarity.weight() * suits(depth, dungeonBranch.homeFloor(species),
-                            dungeonBranch.spreadAboveHome(), dungeonBranch.spreadBelowHome()));
+                    weights.put(name, rarity.weight() * suits(floorLevel / species.attributes().level(),
+                            dungeonBranch.strongerSpread(), dungeonBranch.weakerSpread()));
                 }
             }
         }
@@ -109,7 +110,7 @@ public record SpawnTable(DungeonBranch dungeonBranch) {
         Map<Find, Double> weights = new LinkedHashMap<>();
         for (Rarity rarity : Rarity.values()) {
             for (Find find : dungeonBranch.finds().getOrDefault(rarity, List.of())) {
-                weights.put(find, rarity.weight() * suits(depth, find.homeFloor(),
+                weights.put(find, rarity.weight() * suits((depth + 1) / find.homeFloor(),
                         dungeonBranch.findSpreadAboveHome(), dungeonBranch.findSpreadBelowHome()));
             }
         }
@@ -174,7 +175,8 @@ public record SpawnTable(DungeonBranch dungeonBranch) {
         List<Double> weights = new ArrayList<>();
         weights.add(dungeonBranch.plainWeight());
         dungeonBranch.qualities().forEach(each -> weights.add(each.weight()
-                * suits(depth, each.homeFloor(), dungeonBranch.spreadAboveHome(), dungeonBranch.spreadBelowHome())));
+                * suits((depth + 1) / each.homeFloor(), dungeonBranch.qualitySpreadAboveHome(),
+                        dungeonBranch.qualitySpreadBelowHome())));
         return weights;
     }
 
@@ -191,11 +193,12 @@ public record SpawnTable(DungeonBranch dungeonBranch) {
     }
 
     /**
-     * How well the floor at {@code depth} suits what is at home on floor {@code home}: 1 there, less either side, by
-     * the sd {@code above} it and {@code below} it.
+     * How well a floor suits a thing, from the {@code ratio} of the floor, or the level it is meant for, to the
+     * thing's: 1 when they are equal, less either side, by the sd {@code above} for a thing that belongs deeper and
+     * {@code below} for one that belongs higher up.
      */
-    private static double suits(int depth, double home, double above, double below) {
-        double off = Math.log((depth + 1) / home);
+    private static double suits(double ratio, double above, double below) {
+        double off = Math.log(ratio);
         double spread = off < 0 ? above : below;
         return Math.exp(-(off / spread) * (off / spread) / 2.0);
     }

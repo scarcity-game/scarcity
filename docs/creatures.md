@@ -54,8 +54,12 @@ A creature has all four attributes, floats > 0, or none.
 
 ### Experience
 A kill is worth `challenge × (1 + speed) / 2 × 1.3^level`, and a character level
-takes `8 × 1.3^level` (`Progression`).
+takes `4 × 1.3^level` (`Progression`). **Level 64 is the highest.** Experience past
+it is lost.
 
+- **A mob's level is on the characters' scale:** a fight with a usual mob of one's
+  own level costs a bit under half of one's hp, at any level. Give a new species the
+  level where it does (`libs/combat-sim`).
 - **`challenge` is the species'**, not a key of the entity: how hard it is for a
   character of its level, as the hp a fight costs that character for each kill. 1 is
   an equal, and what a character's own death counts. `libs/combat-sim` measures it.

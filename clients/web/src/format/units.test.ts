@@ -31,6 +31,8 @@ describe('formatLevel', () => {
     // 1.4 - 1 is a little under 0.4 in floating point.
     [1.4, '1 (40% to 2)'],
     [2.999, '2 (99% to 3)'],
+    [63.5, '63 (50% to 64)'],
+    [64, '64'],
     [10.5, '10 (50% to 11)'],
     [0.5, '1 (0% to 2)'],
   ])('%d is %s', (level, text) => expect(formatLevel(level)).toBe(text));

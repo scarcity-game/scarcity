@@ -184,7 +184,8 @@ class ItemsTest {
         assertThat(ctx.triggered.stream().map(effect -> (Object) effect.params()).toList()).containsExactly(
                 new Settle.Params(new Position(5.6, 4.0), item("dagger")),
                 new Settle.Params(new Position(5.6, 4.0), item("leather-cap")),
-                new Experience.Params(GOBLIN, "goblin", 2, goblin.challenge(), goblin.speed()));
+                new Experience.Params(GOBLIN, "goblin", goblin.attributes().level(), goblin.challenge(),
+                        goblin.speed()));
     }
 
     @Test

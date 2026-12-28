@@ -10,8 +10,9 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
+import java.util.SortedMap;
+import java.util.TreeMap;
 
 /**
  * Who fights whom ({@code /combat-sim/roster.json}): the creatures (species of the game, as it spawns them), the
@@ -25,13 +26,16 @@ import java.util.Set;
  * @param loadouts what the fighter carries and trains, by loadout name
  * @param targets what to aim for, by fighter level ({@link #levelKey}): the loadout it is judged with then, and
  *     P(fighter wins) against every creature
+ * @param milestones what the fighter carries, and the points it has spent, from each of these levels on: only for
+ *     {@link #fighterAt}, so mobs of every level are measured; the matrices leave them out
  */
 public record Roster(
         @JsonProperty(required = true) List<String> creatures,
         @JsonProperty(required = true) CharacterChoice character,
         @JsonProperty(required = true) List<Double> fighterLevels,
         @JsonProperty(required = true) Map<String, Loadout> loadouts,
-        @JsonProperty(required = true) Map<String, Target> targets) {
+        @JsonProperty(required = true) Map<String, Target> targets,
+        @JsonProperty(required = true) Map<String, Loadout> milestones) {
 
     public Roster {
         creatures = List.copyOf(creatures);
@@ -45,6 +49,8 @@ public record Roster(
         Characters.standard().check(character);
         loadouts.forEach((name, loadout) -> checkedPoints(name, loadout, levels));
         targets = checkedTargets(targets, levels, loadouts, creatures);
+        milestones = Collections.unmodifiableMap(new LinkedHashMap<>(milestones));
+        milestones.forEach((level, loadout) -> checkedPoints(level, loadout, List.of(Double.valueOf(level))));
     }
 
     private static void checkedPoints(String name, Loadout loadout, List<Double> levels) {
@@ -96,27 +102,45 @@ public record Roster(
     }
 
     /**
-     * The character at any whole {@code level}: with the loadout of the last level it is judged at, and the points that
-     * loadout has spent on the way to the next, skill by skill; past the last, spent on in the same proportions.
+     * The character at any whole {@code level}: with the gear of the last level it is judged at or milestone it has
+     * passed, and the points that gear's loadout has spent on the way to the next of them, skill by skill; past the
+     * last, spent on in the same proportions.
      */
     FighterBuild fighterAt(int level) {
-        double judged = fighterLevels.stream().filter(each -> each <= level).max(Double::compare).orElseThrow();
-        String name = targets.get(levelKey(judged)).loadout();
-        Loadout loadout = loadouts.get(name);
-        return new FighterBuild(character, level, name, loadout.items(), points(loadout, judged, level));
+        SortedMap<Double, Stage> stages = new TreeMap<>();
+        for (double each : fighterLevels) {
+            String name = targets.get(levelKey(each)).loadout();
+            stages.put(each, new Stage(name, loadouts.get(name)));
+        }
+        milestones.forEach((each, loadout) -> stages.put(Double.valueOf(each), new Stage("level " + each, loadout)));
+        double from = stages.headMap(level + 1.0).lastKey();
+        Stage stage = stages.get(from);
+        SortedMap<Double, Stage> later = stages.tailMap(level + 1.0);
+        Map<String, Integer> now = stage.loadout().pointsAt(levelKey(from));
+        Map<String, Integer> points = later.isEmpty() ? spentOn(now, (level - 1) / (from - 1))
+                : between(now, later.get(later.firstKey()).loadout().pointsAt(levelKey(later.firstKey())),
+                        (level - from) / (later.firstKey() - from));
+        return new FighterBuild(character, level, stage.name(), stage.loadout().items(), points);
     }
 
-    private Map<String, Integer> points(Loadout loadout, double judged, int level) {
-        Map<String, Integer> from = loadout.pointsAt(levelKey(judged));
-        Optional<Double> next = fighterLevels.stream().filter(each -> each > judged).min(Double::compare);
+    /** What the character carries from a level on, and what the report calls it. */
+    private record Stage(String name, Loadout loadout) {
+    }
+
+    private static Map<String, Integer> spentOn(Map<String, Integer> points, double times) {
+        Map<String, Integer> spent = new LinkedHashMap<>();
+        points.forEach((skill, now) -> spent.put(skill, (int) Math.floor(now * times)));
+        return spent;
+    }
+
+    /** The points {@code way} (0 to 1) of the way from {@code now} to {@code then}; never fewer than {@code now}. */
+    private static Map<String, Integer> between(Map<String, Integer> now, Map<String, Integer> then, double way) {
         Map<String, Integer> points = new LinkedHashMap<>();
-        Map<String, Integer> toward = next.map(each -> loadout.pointsAt(levelKey(each))).orElse(from);
-        toward.forEach((skill, then) -> {
-            int now = from.getOrDefault(skill, 0);
-            double spent = next.map(each -> now + (level - judged) / (each - judged) * (then - now))
-                    .orElseGet(() -> now * (level - 1) / (judged - 1));
-            if (spent >= 1) {
-                points.put(skill, (int) Math.floor(spent));
+        then.forEach((skill, later) -> {
+            int from = now.getOrDefault(skill, 0);
+            int spent = (int) Math.floor(from + way * (later - from));
+            if (spent > 0) {
+                points.put(skill, spent);
             }
         });
         return points;

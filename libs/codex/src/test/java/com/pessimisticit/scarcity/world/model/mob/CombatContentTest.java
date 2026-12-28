@@ -34,7 +34,7 @@ class CombatContentTest {
     @Test
     void everyMobCanBeMadeFromItsPrototypeAndStrikes() {
         for (Species species : Mobs.standard().all().values()) {
-            assertThat(species.attributes().level()).as(species.prototype()).isBetween(0.5, 15.0);
+            assertThat(species.attributes().level()).as(species.prototype()).isBetween(0.4, 64.0);
             assertThat(species.naturalWeapon()).as(species.prototype()).isNotNull();
             assertThat(species.hp()).as(species.prototype()).isEqualTo(species.maxHp());
         }
@@ -45,8 +45,10 @@ class CombatContentTest {
         for (List<String> tiers : List.of(List.of("goblin", "goblin-warrior", "goblin-chief"),
                 List.of("orc", "orc-warrior", "orc-chieftain"), List.of("cutthroat", "bandit", "bandit-captain"),
                 List.of("young-ogre", "ogre", "ogre-warlord"),
-                List.of("skeleton", "skeleton-warrior", "skeleton-knight"),
-                List.of("wyrmling", "cave-drake", "fire-drake", "ancient-dragon"))) {
+                List.of("skeleton", "skeleton-warrior", "skeleton-knight", "bone-tyrant"),
+                List.of("wraith", "dread-wraith"), List.of("wight", "grave-lord"), List.of("troll", "troll-king"),
+                List.of("lesser-demon", "greater-demon", "pit-fiend", "demon-lord"),
+                List.of("wyrmling", "cave-drake", "fire-drake", "ancient-dragon", "elder-wyrm"))) {
             for (int i = 1; i < tiers.size(); i++) {
                 Creature lower = creature(tiers.get(i - 1));
                 Creature higher = creature(tiers.get(i));

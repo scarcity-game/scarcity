@@ -435,6 +435,13 @@ class CreatureSheetTest {
     }
 
     @Test
+    void atTheHighestLevelThereIsNoNext() {
+        Entity highest = goblin().withAttributes(goblin().attributes().withLevel(64.0));
+        CreatureSheet.Level level = sheet(context(highest, 15.0)).level();
+        assertThat(level).isEqualTo(new CreatureSheet.Level(64, null, null));
+    }
+
+    @Test
     void oneWithNoAttributesOrHpHasASheetToo() {
         CreatureSheet sheet = sheet(context(TestArea.orbiter().withMass(70_000.0), 15.0));
         assertThat(sheet.health()).isNull();

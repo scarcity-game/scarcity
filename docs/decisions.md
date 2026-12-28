@@ -77,9 +77,9 @@ controllers of different intelligence, all through the same intents API.
   fighter; a class shows in where it is above or below that.
 - **Permadeath is a rule of the game,** not a profile's option. Kills are
   counted on the killer, because the area logs are pruned.
-- **Spawning is rarity times depth.** Rarity is theme, written by hand; depth
-  follows from the species' level. Rejected: minimum and maximum floors per
-  species (many hand-set ranges, hard edges).
+- **Spawning is rarity times level.** Rarity is theme, written by hand; a floor says
+  the level it is meant for, and suits the species near it. Rejected: minimum and
+  maximum floors per species (many hand-set ranges, hard edges).
 - **A kill's experience is measured, not chosen.** The simulator says how hard a
   species is, so a change to its hp or bite changes its worth. The score is the hp it
   costs, not a win rate: most equal fights are nearly always won or always lost.

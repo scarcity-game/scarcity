@@ -24,6 +24,11 @@ class MiceOnly {
         }
 
         @Override
+        public double mobLevel(int depth) {
+            return 1.0;
+        }
+
+        @Override
         public double squareMetresPerMob() {
             return 1e6;
         }

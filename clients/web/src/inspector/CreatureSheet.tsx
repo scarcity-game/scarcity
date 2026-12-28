@@ -61,16 +61,22 @@ function HealthSection({ health, time }: { health: Health; time: number }) {
 function LevelSection({ level }: { level: Level }) {
   return (
     <Section title={`Level ${level.level}`}>
-      <BreakdownRow
-        label="Experience to the next"
-        shown={plainNumber(level.left.value)}
-        breakdown={level.left}
-      />
-      <BreakdownRow
-        label="The whole level takes"
-        shown={plainNumber(level.toNext.value)}
-        breakdown={level.toNext}
-      />
+      {level.left && (
+        <BreakdownRow
+          label="Experience to the next"
+          shown={plainNumber(level.left.value)}
+          breakdown={level.left}
+        />
+      )}
+      {level.toNext ? (
+        <BreakdownRow
+          label="The whole level takes"
+          shown={plainNumber(level.toNext.value)}
+          breakdown={level.toNext}
+        />
+      ) : (
+        <p>The highest level there is.</p>
+      )}
     </Section>
   );
 }
