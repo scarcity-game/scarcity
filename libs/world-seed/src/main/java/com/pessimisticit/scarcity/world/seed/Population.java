@@ -37,7 +37,7 @@ record Population(SpawnTable spawnTable, int depth, List<String> species) {
     /** The sd of how many mobs, or finds, a level has, as a share of the mean. */
     static final double COUNT_SD = 0.2;
 
-    /** How far from the stairs a traveller arrives by a mob starts, in metres, on a level with room for it. */
+    /** How far from every stairs a traveller may arrive by a mob starts, in metres, on a level with room for it. */
     static final double ARRIVAL_CLEAR = 5.0;
 
     Population {
@@ -45,20 +45,23 @@ record Population(SpawnTable spawnTable, int depth, List<String> species) {
     }
 
     /**
-     * The species of a level at {@code depth} in {@code box}: how many ({@link #count}), then each by the table's
-     * weights, among the species small enough that a box of cells they pass through is still {@link #CELLS_ACROSS}
-     * across.
+     * The species of a level at {@code depth}: as many as a level in the box {@code counted} has ({@link #count}), each
+     * by the table's weights, among those of radius {@code maxRadius} or less.
      */
-    static Population draw(SpawnTable spawnTable, int depth, LevelShape.Box box, LevelShape.Ranges ranges,
+    static Population draw(SpawnTable spawnTable, int depth, LevelShape.Box counted, double maxRadius,
             RandomGenerator rng) {
-        int count = count(box, spawnTable.dungeonBranch().squareMetresPerMob(), rng);
-        double widestCell = Math.min(box.width(), box.height()) / CELLS_ACROSS / (ROOM * ranges.sideMin());
-        double maxRadius = widestCell * WorldGen.FILL / 2 / CreatureSet.RADIUS_BOUND;
+        int count = count(counted, spawnTable.dungeonBranch().squareMetresPerMob(), rng);
         List<String> species = new ArrayList<>();
         for (int each = 0; each < count; each++) {
             species.add(spawnTable.draw(rng, depth, maxRadius));
         }
         return new Population(spawnTable, depth, species);
+    }
+
+    /** The widest species {@code box} has room for: a box of cells it passes through is {@link #CELLS_ACROSS} wide. */
+    static double maxRadius(LevelShape.Box box, LevelShape.Ranges ranges) {
+        double widestCell = Math.min(box.width(), box.height()) / CELLS_ACROSS / (ROOM * ranges.sideMin());
+        return widestCell * WorldGen.FILL / 2 / CreatureSet.RADIUS_BOUND;
     }
 
     /**
@@ -78,7 +81,7 @@ record Population(SpawnTable spawnTable, int depth, List<String> species) {
 
     /**
      * Each of the species made and placed, in order. A mob is made as a den makes one: its radius varied; its spot
-     * drawn from the spawns it is clear of the walls and of everyone on, {@link #ARRIVAL_CLEAR} from the stairs up if
+     * drawn from the spawns it is clear of the walls and of everyone on, {@link #ARRIVAL_CLEAR} from every stairs up if
      * any such is; the rest of it varied ({@link Spawned#varied}); then its kit, of the floor's qualities
      * ({@link SpawnTable#kit}), and each item's id. One with no spot left is not made.
      */
@@ -110,7 +113,7 @@ record Population(SpawnTable spawnTable, int depth, List<String> species) {
     private record Spot(Position position, double clearance) {
     }
 
-    /** A layout's spawns, and who stands on them already: the traveller on the stairs up, to begin with. */
+    /** A layout's spawns, and who stands on them already: to begin with a traveller, on every stairs up. */
     private static final class Spots {
 
         /** The least gap between two bodies, or a body and a wall, in metres. */
@@ -120,13 +123,13 @@ record Population(SpawnTable spawnTable, int depth, List<String> species) {
         private static final double SAME = 1e-6;
 
         private final List<Spot> spots;
-        private final Position arrival;
+        private final List<Position> arrivals;
         private final Map<Position, Double> taken;
 
         Spots(Layout layout, double travellerRadius) {
-            arrival = layout.up();
+            arrivals = layout.ups();
             taken = new HashMap<>();
-            take(arrival, travellerRadius);
+            arrivals.forEach(arrival -> take(arrival, travellerRadius));
             List<Cell> floor = layout.cells().stream().filter(cell -> cell.clearance() != null).toList();
             spots = new ArrayList<>();
             for (Position spawn : layout.spawns()) {
@@ -147,7 +150,9 @@ record Population(SpawnTable spawnTable, int depth, List<String> species) {
                     .filter(spot -> taken.entrySet().stream().allMatch(
                             other -> other.getKey().distanceTo(spot) > other.getValue() + radius + GAP))
                     .toList();
-            List<Position> far = free.stream().filter(spot -> spot.distanceTo(arrival) >= ARRIVAL_CLEAR).toList();
+            List<Position> far = free.stream()
+                    .filter(spot -> arrivals.stream().allMatch(up -> spot.distanceTo(up) >= ARRIVAL_CLEAR))
+                    .toList();
             return far.isEmpty() ? free : far;
         }
     }

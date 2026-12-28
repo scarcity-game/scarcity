@@ -20,6 +20,8 @@ Contract: `docs/areas.md` ("Shapes", "Walls", "Cells").
 - Clip cells to the box with `BoxClip`, and keep every sliver that has any area.
   Dropping one leaves its neighbours an edge with no cell across it.
 - Generators see only `CellGraph`, so any generator runs on any tessellation.
+- **A generator places one stairs up and one down.** `MoreStairs` adds the rest the
+  same way for every generator, and draws nothing.
 - Don't infer that a creature fits from cell size or `minEdge`: that holds for
   squares alone. `Navigation` tests a disc of the needed radius, and `Passages`
   widens the way where it doesn't fit. A generator that digs step by step opens

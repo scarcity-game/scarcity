@@ -773,6 +773,7 @@ export const descentEntities = [
     entityKind: 'fixed',
     prototype: 'stairs-down',
     name: 'stairs down',
+    leadsTo: 'Dungeon 3',
     position: { x: 3.4, y: 3.5 },
     radius: 0.4,
     mass: 1,
@@ -781,7 +782,7 @@ export const descentEntities = [
   }),
 ];
 export const descent = {
-  ...arenaArea(DESCENT, 'Level 3', descentEntities, turn(descentEntities[0]!)),
+  ...arenaArea(DESCENT, 'Dungeon 2', descentEntities, turn(descentEntities[0]!)),
   depth: 2,
   time: 3725,
 };
@@ -1474,7 +1475,7 @@ export const quietEntities = fogEntities.filter(
 export const quiet = {
   ...arenaArea(
     QUIET,
-    'Level 4',
+    'Dungeon 3',
     quietEntities,
     turn({ id: FOG_PLAYER, controller: playerState.controller }),
   ),
@@ -1492,7 +1493,7 @@ export { fogView };
 export const fog = {
   ...arenaArea(
     FOG,
-    'Level 4',
+    'Dungeon 3',
     fogEntities,
     turn({ id: FOG_PLAYER, controller: playerState.controller }),
   ),

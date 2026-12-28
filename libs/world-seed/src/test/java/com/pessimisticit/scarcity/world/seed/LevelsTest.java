@@ -14,6 +14,7 @@ import com.pessimisticit.scarcity.world.model.MaterialPatterns;
 import com.pessimisticit.scarcity.world.model.Materials;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Prototypes;
+import com.pessimisticit.scarcity.world.model.Stairs;
 import com.pessimisticit.scarcity.world.model.rules.SpawnTable;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -25,7 +26,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.SplittableRandom;
+import java.util.function.ToDoubleFunction;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 import org.assertj.core.api.InstanceOfAssertFactories;
 import org.junit.jupiter.api.Test;
 
@@ -53,7 +56,7 @@ class LevelsTest {
             Levels.Level level = new Levels(SMALL, SpawnTable.of(SpawnTable.DUNGEON))
                     .make(seed % 25, new SplittableRandom(seed));
             assertClear(level, level.up(), DIVER, "the diver on the stairs up, seed " + seed);
-            assertClear(level, level.stairsDown().position(), 0.0, "the stairs down, seed " + seed);
+            assertClear(level, level.stairsDown().getFirst().position(), 0.0, "the stairs down, seed " + seed);
             List<Entity> bodies = new ArrayList<>(List.of(DiveGame.diver(level)));
             for (Inhabitant mob : level.mobs()) {
                 Entity body = mob.creature();
@@ -80,7 +83,7 @@ class LevelsTest {
                     SpawnTable.of(SpawnTable.DUNGEON)).make(made % 25, new SplittableRandom(seed));
             Set<Cell> reached = reached(level, level.passage());
             assertThat(reached).as("the stairs down, seed " + seed)
-                    .contains(cellAt(level, level.stairsDown().position()));
+                    .contains(cellAt(level, level.stairsDown().getFirst().position()));
             assertThat(level.mobs()).as("mobs, seed " + seed).isNotEmpty().allSatisfy(mob ->
                     assertThat(reached).contains(cellAt(level, mob.creature().position())));
             made++;
@@ -130,7 +133,7 @@ class LevelsTest {
             String which = way + ", seed " + seed;
             Set<Cell> reached = reached(level, Levels.PASSER_RADIUS);
             assertThat(level.finds()).as(which).isNotEmpty();
-            List<Entity> others = new ArrayList<>(List.of(level.stairsUp(null, null), level.stairsDown()));
+            List<Entity> others = new ArrayList<>(List.of(level.stairsUp().getFirst(), level.stairsDown().getFirst()));
             for (FilledStash find : level.finds()) {
                 Entity stash = find.stash();
                 assertThat(reached).as(which).contains(cellAt(level, stash.position()));
@@ -169,6 +172,59 @@ class LevelsTest {
         LevelShape.Ranges tiny = new LevelShape.Ranges(10.0, 11.0, 10.0, 11.0, 1.0, 1.1);
         Levels.Level level = new Levels(tiny, SpawnTable.of(SpawnTable.DUNGEON)).make(0, new SplittableRandom(1));
         assertThat(Levels.floorArea(level.cells())).isPositive().isLessThan(least);
+    }
+
+    @Test
+    void aMainDungeonLevelHasAStairsUpForEachThatLeadsToItAndTwoToFiveDownAllApartAndInReach() {
+        Set<Integer> downs = new HashSet<>();
+        for (int seed = 0; seed < 80; seed++) {
+            int ups = 1 + seed % 5;
+            Levels.Level level = Levels.mainDungeon().make(1 + seed % 15, ups, new SplittableRandom(seed));
+            String which = "seed " + seed;
+            assertThat(level.stairsUp()).as(which).hasSize(ups);
+            assertThat(level.stairsDown().size()).as(which).isBetween(2, 5);
+            downs.add(level.stairsDown().size());
+            Set<Cell> reached = reached(level, level.passage());
+            List<Stairs> all = Stream.concat(level.stairsUp().stream(), level.stairsDown().stream()).toList();
+            for (Stairs stairs : all) {
+                assertThat(reached).as(which).contains(cellAt(level, stairs.position()));
+                assertThat(all).as(which).filteredOn(other -> other != stairs).allSatisfy(other ->
+                        assertThat(other.position().distanceTo(stairs.position())).isGreaterThan(1.0));
+            }
+            assertThat(level.stairsDown()).as(which)
+                    .allMatch(stairs -> stairs.leadsTo().equals("Dungeon " + (level.depth() + 1)));
+            assertThat(level.area().name()).isEqualTo("Dungeon " + level.depth());
+        }
+        assertThat(downs).containsExactlyInAnyOrder(2, 3, 4, 5);
+    }
+
+    @Test
+    void mobsStartAwayFromEveryStairsUp() {
+        for (int seed = 0; seed < 30; seed++) {
+            Levels.Level level = Levels.mainDungeon().make(3, 4, new SplittableRandom(seed));
+            long near = level.mobs().stream().filter(mob -> level.stairsUp().stream().anyMatch(stairs ->
+                    stairs.position().distanceTo(mob.creature().position()) < Population.ARRIVAL_CLEAR)).count();
+            assertThat(near).as("seed " + seed).isLessThanOrEqualTo(level.mobs().size() / 4);
+        }
+    }
+
+    @Test
+    void theFirstFloorIsExtraLargeWithTheMobsOfAnOrdinaryOne() {
+        List<Levels.Level> first = fortyAt(0);
+        List<Levels.Level> ordinary = fortyAt(3);
+        ToDoubleFunction<Levels.Level> box = level -> level.width() * level.height();
+        assertThat(mean(first, box)).isGreaterThan(1.3 * mean(ordinary, box));
+        double mobs = mean(ordinary, level -> level.mobs().size());
+        assertThat(mean(first, level -> level.mobs().size())).isCloseTo(mobs, within(0.2 * mobs));
+    }
+
+    private static List<Levels.Level> fortyAt(int depth) {
+        return IntStream.range(0, 40)
+                .mapToObj(seed -> Levels.mainDungeon().make(depth, new SplittableRandom(seed))).toList();
+    }
+
+    private static double mean(List<Levels.Level> levels, ToDoubleFunction<Levels.Level> value) {
+        return levels.stream().mapToDouble(value).average().orElseThrow();
     }
 
     @Test
@@ -269,9 +325,9 @@ class LevelsTest {
     void theStairsMassesAreVariedAroundThePrototypes() {
         for (int seed = 0; seed < 30; seed++) {
             Levels.Level level = new Levels(SMALL, Mice.TABLE).make(1, new SplittableRandom(seed));
-            assertVaried(level.stairsUp(null, null).mass(), Prototypes.standard().get("stairs-up").mass());
-            assertVaried(level.stairsDown().mass(), Prototypes.standard().get("stairs-down").mass());
-            assertThat(level.stairsUp(null, null).position()).isEqualTo(level.up());
+            assertVaried(level.stairsUp().getFirst().mass(), Prototypes.standard().get("stairs-up").mass());
+            assertVaried(level.stairsDown().getFirst().mass(), Prototypes.standard().get("stairs-down").mass());
+            assertThat(level.stairsUp().getFirst().position()).isEqualTo(level.up());
         }
     }
 

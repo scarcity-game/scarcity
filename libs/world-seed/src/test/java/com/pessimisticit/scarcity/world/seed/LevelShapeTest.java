@@ -40,7 +40,8 @@ class LevelShapeTest {
                     LevelShape.MIN_WIDTH, LevelShape.MAX_WIDTH).value();
             double height = new Draws(rng).truncatedGaussian(LevelShape.HEIGHT_MEAN, LevelShape.HEIGHT_SD,
                     LevelShape.MIN_HEIGHT, LevelShape.MAX_HEIGHT).value();
-            Population.draw(Mice.TABLE, 0, new LevelShape.Box(width, height), LevelShape.Ranges.FULL, rng);
+            LevelShape.Box box = new LevelShape.Box(width, height);
+            Population.draw(Mice.TABLE, 0, box, Population.maxRadius(box, LevelShape.Ranges.FULL), rng);
             double side = new Draws(rng).truncatedGaussian(LevelShape.SIDE_MEAN * LEAST, LevelShape.SIDE_SD * LEAST,
                     LevelShape.SIDE_MIN * LEAST, LevelShape.SIDE_MAX * LEAST).value();
             assertThat(level.width()).isEqualTo(width);
@@ -105,8 +106,8 @@ class LevelShapeTest {
             Levels.Level level = Levels.mainDungeon().make(seed % 4, new SplittableRandom(seed));
             assertThat(level.up().x()).as("seed " + seed).isBetween(0.0, level.width());
             assertThat(level.up().y()).as("seed " + seed).isBetween(0.0, level.height());
-            assertThat(level.stairsDown().position().x()).isBetween(0.0, level.width());
-            assertThat(level.stairsDown().position().y()).isBetween(0.0, level.height());
+            assertThat(level.stairsDown().getFirst().position().x()).isBetween(0.0, level.width());
+            assertThat(level.stairsDown().getFirst().position().y()).isBetween(0.0, level.height());
             assertThat(level.walls()).as("seed " + seed).isNotEmpty();
             assertThat(level.cells()).as("seed " + seed).isNotEmpty();
         }

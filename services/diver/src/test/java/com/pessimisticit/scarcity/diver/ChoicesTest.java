@@ -11,6 +11,8 @@ import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Materials;
 import com.pessimisticit.scarcity.world.model.Position;
+import com.pessimisticit.scarcity.world.model.Prototypes;
+import com.pessimisticit.scarcity.world.model.Stairs;
 import com.pessimisticit.scarcity.world.model.WorldJson;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
 import com.pessimisticit.scarcity.world.model.rules.Step;
@@ -117,6 +119,25 @@ class ChoicesTest {
         Choice.Plan plan = choices.get(1).plan(situation(self));
         assertThat(WorldJson.MODEL.fromJson(plan.actionSpec().params(), Traverse.Params.class).stairs())
                 .isEqualTo(Fixtures.STAIRS_DOWN);
+    }
+
+    @Test
+    void ofSeveralStairsDownItGoesForThoseWithTheShortestWayNotTheNearestInAStraightLine() {
+        Entity self = level(4.0, 4.0, false);
+        String behindAWall = "entity:00000000-0000-4000-8000-0000000000f1";
+        String wall = "entity:00000000-0000-4000-8000-0000000000f2";
+        Map<String, Entity> entities = new LinkedHashMap<>();
+        entities.put(self.id(), self);
+        entities.put(behindAWall, Stairs.down("stairs").withPosition(new Position(6.0, 4.0)).withId(behindAWall));
+        entities.put(Fixtures.STAIRS_DOWN,
+                Stairs.down("stairs").withPosition(new Position(0.0, 4.0)).withId(Fixtures.STAIRS_DOWN));
+        entities.put(wall, Prototypes.standard().get("wall").withPolygon(List.of(new Position(5.0, -10.0),
+                new Position(5.2, -10.0), new Position(5.2, 18.0), new Position(5.0, 18.0))).withId(wall));
+        AreaView view = AreaView.of(StubWorld.AREA, new Area(StubWorld.AREA, 0.0), entities);
+        Stairway stairway = new Stairway();
+        Choice.Situation situation = new Choice.Situation(turn(), self, view);
+        assertThat(stairway.down(situation)).map(Entity::id).contains(Fixtures.STAIRS_DOWN);
+        assertThat(stairway.route(situation).orElseThrow().getLast()).isEqualTo(new Position(0.0, 4.0));
     }
 
     @Test

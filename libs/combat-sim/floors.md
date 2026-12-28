@@ -12,33 +12,33 @@ table (`libs/codex`, `MainDungeon`): 1000 fights per floor, seed 238. Don't edit
 
 | floor | fighter | mobs | mob level | wins | danger | mobs of 3% or more | the rest |
 |---|---|---|---|---|---|---|---|
-| 1 | 1.0 | 12 | 0.9 | 91% | 1.7% | giant rat 21%, cave bat 21%, jackal 21%, giant newt 8%, kobold 8%, fire ant 5%, mouse 5%, adder 4% | 7% |
-| 2 | 1.7 | 12 | 1.3 | 85% | 0.1% | adder 15%, giant newt 13%, kobold 13%, cave spider 13%, skeleton 13%, giant rat 3%, cave bat 3%, jackal 3%, giant wasp 3%, toadstool 3%, floating eye 3%, green slime 3% | 10% |
-| 3 | 2.3 | 12 | 1.7 | 88% | 0.1% | cave spider 14%, skeleton 14%, goblin 11%, zombie 11%, adder 8%, kobold warrior 7%, giant newt 4%, kobold 4%, wild dog 4%, floating eye 3%, green slime 3%, giant centipede 3% | 12% |
-| 4 | 3.1 | 12 | 2.2 | 95% | 0.1% | goblin 13%, zombie 13%, kobold warrior 12%, giant centipede 9%, cave spider 7%, skeleton 7%, giant beetle 4%, giant lizard 4%, wolf 4%, wild dog 3% | 25% |
-| 5 | 3.8 | 12 | 2.6 | 89% | 0.1% | kobold warrior 11%, giant centipede 11%, goblin 10%, zombie 10%, giant beetle 7%, giant lizard 7%, wolf 7%, giant bat 4%, goblin warrior 4% | 30% |
-| 6 | 4.6 | 12 | 2.9 | 87% | 0.1% | giant centipede 10%, giant beetle 9%, giant lizard 9%, wolf 9%, kobold warrior 8%, giant bat 6%, goblin warrior 6%, goblin 6%, zombie 6%, giant spider 3%, orc 3% | 25% |
-| 7 | 5.4 | 12 | 3.3 | 93% | 0.0% | giant beetle 9%, giant lizard 9%, wolf 9%, giant bat 8%, goblin warrior 8%, giant centipede 7%, giant spider 5%, orc 5%, kobold warrior 5%, goblin 3%, zombie 3%, warg 3% | 24% |
-| 8 | 6.1 | 12 | 3.6 | 92% | 0.0% | giant bat 8%, goblin warrior 8%, giant beetle 8%, giant lizard 8%, wolf 8%, giant spider 7%, orc 7%, giant centipede 5%, warg 5%, kobold warrior 3%, ogre 3%, python 3% | 26% |
-| 9 | 6.8 | 12 | 3.9 | 88% | 0.0% | giant bat 8%, goblin warrior 8%, giant spider 8%, orc 8%, giant beetle 7%, giant lizard 7%, wolf 7%, warg 6%, ogre 5%, python 5%, giant centipede 4%, giant scorpion 3%, orc warrior 3% | 24% |
-| 10 | 7.5 | 12 | 4.2 | 89% | 0.0% | giant spider 8%, orc 8%, warg 7%, giant bat 7%, goblin warrior 7%, ogre 6%, python 6%, giant beetle 5%, giant lizard 5%, wolf 5%, giant scorpion 4%, orc warrior 4%, goblin chief 3% | 24% |
-| 11 | 8.2 | 12 | 4.6 | 94% | 0.0% | warg 7%, giant spider 7%, orc 7%, ogre 7%, python 7%, giant bat 6%, goblin warrior 6%, giant scorpion 5%, orc warrior 5%, goblin chief 4%, giant beetle 4%, giant lizard 4%, wolf 4% | 25% |
-| 12 | 8.8 | 12 | 4.9 | 88% | 0.0% | warg 7%, ogre 7%, python 7%, giant spider 7%, orc 7%, giant scorpion 6%, orc warrior 6%, goblin chief 5%, giant bat 5%, goblin warrior 5%, crocodile 3% | 34% |
-| 13 | 9.4 | 12 | 5.2 | 91% | 0.0% | ogre 7%, python 7%, warg 7%, giant scorpion 7%, orc warrior 7%, goblin chief 6%, giant spider 6%, orc 6%, giant bat 4%, goblin warrior 4%, crocodile 4%, cave drake 3% | 32% |
-| 14 | 10.1 | 12 | 5.5 | 90% | 0.0% | giant scorpion 7%, orc warrior 7%, ogre 7%, python 7%, goblin chief 7%, warg 6%, giant spider 5%, orc 5%, crocodile 5%, cave drake 4%, giant bat 3%, goblin warrior 3%, orc chieftain 3%, troll 3% | 27% |
-| 15 | 10.7 | 12 | 5.8 | 89% | 0.0% | giant scorpion 7%, orc warrior 7%, goblin chief 7%, ogre 7%, python 7%, warg 6%, crocodile 6%, cave drake 5%, giant spider 4%, orc 4%, orc chieftain 4%, troll 4%, ogre warlord 3% | 30% |
-| 16 | 11.2 | 12 | 6.1 | 90% | 0.0% | goblin chief 7%, giant scorpion 7%, orc warrior 7%, crocodile 6%, ogre 6%, python 6%, cave drake 6%, warg 5%, orc chieftain 5%, troll 5%, ogre warlord 4%, giant spider 4%, orc 4% | 29% |
-| 17 | 11.8 | 12 | 6.3 | 89% | 0.0% | goblin chief 7%, crocodile 7%, giant scorpion 7%, orc warrior 7%, cave drake 6%, ogre 6%, python 6%, orc chieftain 5%, troll 5%, ogre warlord 5%, warg 4%, cave bear 3% | 32% |
-| 18 | 12.3 | 12 | 6.6 | 90% | 0.0% | crocodile 7%, goblin chief 7%, cave drake 7%, giant scorpion 6%, orc warrior 6%, orc chieftain 6%, troll 6%, ogre warlord 5%, ogre 5%, python 5%, cave bear 4%, warg 4% | 31% |
-| 19 | 12.8 | 12 | 6.8 | 90% | 0.0% | crocodile 7%, cave drake 7%, orc chieftain 7%, troll 7%, goblin chief 7%, ogre warlord 6%, giant scorpion 6%, orc warrior 6%, ogre 5%, python 5%, cave bear 5%, warg 3% | 31% |
-| 20 | 13.2 | 12 | 7.0 | 93% | 0.0% | cave drake 7%, crocodile 7%, orc chieftain 7%, troll 7%, ogre warlord 7%, goblin chief 6%, giant scorpion 5%, orc warrior 5%, cave bear 5%, ogre 4%, python 4%, hill giant 3% | 30% |
-| 21 | 13.7 | 12 | 7.2 | 93% | 0.0% | cave drake 8%, orc chieftain 8%, troll 8%, crocodile 7%, ogre warlord 7%, cave bear 6%, goblin chief 6%, giant scorpion 5%, orc warrior 5%, hill giant 4%, ogre 4%, python 4% | 29% |
-| 22 | 14.1 | 12 | 7.4 | 95% | 0.0% | orc chieftain 8%, troll 8%, cave drake 8%, ogre warlord 8%, crocodile 7%, cave bear 7%, goblin chief 6%, hill giant 5%, giant scorpion 5%, orc warrior 5%, ogre 3%, python 3% | 28% |
-| 23 | 14.5 | 12 | 7.5 | 93% | 0.0% | ogre warlord 8%, orc chieftain 8%, troll 8%, cave drake 8%, cave bear 7%, crocodile 7%, hill giant 6%, goblin chief 5%, giant scorpion 4%, orc warrior 4% | 34% |
-| 24 | 14.9 | 12 | 7.7 | 93% | 0.0% | ogre warlord 8%, orc chieftain 8%, troll 8%, cave bear 8%, cave drake 8%, crocodile 7%, hill giant 6%, goblin chief 5%, giant scorpion 4%, orc warrior 4% | 33% |
-| 25 | 15.2 | 12 | 7.8 | 95% | 0.0% | ogre warlord 9%, cave bear 9%, orc chieftain 8%, troll 8%, cave drake 8%, hill giant 7%, crocodile 7%, goblin chief 5%, giant scorpion 3%, orc warrior 3% | 32% |
+| 0 | 1.0 | 12 | 0.9 | 91% | 1.7% | giant rat 21%, cave bat 21%, jackal 21%, giant newt 8%, kobold 8%, fire ant 5%, mouse 5%, adder 4% | 7% |
+| 1 | 1.7 | 12 | 1.3 | 85% | 0.1% | adder 15%, giant newt 13%, kobold 13%, cave spider 13%, skeleton 13%, giant rat 3%, cave bat 3%, jackal 3%, giant wasp 3%, toadstool 3%, floating eye 3%, green slime 3% | 10% |
+| 2 | 2.3 | 12 | 1.7 | 88% | 0.1% | cave spider 14%, skeleton 14%, goblin 11%, zombie 11%, adder 8%, kobold warrior 7%, giant newt 4%, kobold 4%, wild dog 4%, floating eye 3%, green slime 3%, giant centipede 3% | 12% |
+| 3 | 3.1 | 12 | 2.2 | 95% | 0.1% | goblin 13%, zombie 13%, kobold warrior 12%, giant centipede 9%, cave spider 7%, skeleton 7%, giant beetle 4%, giant lizard 4%, wolf 4%, wild dog 3% | 25% |
+| 4 | 3.8 | 12 | 2.6 | 89% | 0.1% | kobold warrior 11%, giant centipede 11%, goblin 10%, zombie 10%, giant beetle 7%, giant lizard 7%, wolf 7%, giant bat 4%, goblin warrior 4% | 30% |
+| 5 | 4.6 | 12 | 2.9 | 87% | 0.1% | giant centipede 10%, giant beetle 9%, giant lizard 9%, wolf 9%, kobold warrior 8%, giant bat 6%, goblin warrior 6%, goblin 6%, zombie 6%, giant spider 3%, orc 3% | 25% |
+| 6 | 5.4 | 12 | 3.3 | 93% | 0.0% | giant beetle 9%, giant lizard 9%, wolf 9%, giant bat 8%, goblin warrior 8%, giant centipede 7%, giant spider 5%, orc 5%, kobold warrior 5%, goblin 3%, zombie 3%, warg 3% | 24% |
+| 7 | 6.1 | 12 | 3.6 | 92% | 0.0% | giant bat 8%, goblin warrior 8%, giant beetle 8%, giant lizard 8%, wolf 8%, giant spider 7%, orc 7%, giant centipede 5%, warg 5%, kobold warrior 3%, ogre 3%, python 3% | 26% |
+| 8 | 6.8 | 12 | 3.9 | 88% | 0.0% | giant bat 8%, goblin warrior 8%, giant spider 8%, orc 8%, giant beetle 7%, giant lizard 7%, wolf 7%, warg 6%, ogre 5%, python 5%, giant centipede 4%, giant scorpion 3%, orc warrior 3% | 24% |
+| 9 | 7.5 | 12 | 4.2 | 89% | 0.0% | giant spider 8%, orc 8%, warg 7%, giant bat 7%, goblin warrior 7%, ogre 6%, python 6%, giant beetle 5%, giant lizard 5%, wolf 5%, giant scorpion 4%, orc warrior 4%, goblin chief 3% | 24% |
+| 10 | 8.2 | 12 | 4.6 | 94% | 0.0% | warg 7%, giant spider 7%, orc 7%, ogre 7%, python 7%, giant bat 6%, goblin warrior 6%, giant scorpion 5%, orc warrior 5%, goblin chief 4%, giant beetle 4%, giant lizard 4%, wolf 4% | 25% |
+| 11 | 8.8 | 12 | 4.9 | 88% | 0.0% | warg 7%, ogre 7%, python 7%, giant spider 7%, orc 7%, giant scorpion 6%, orc warrior 6%, goblin chief 5%, giant bat 5%, goblin warrior 5%, crocodile 3% | 34% |
+| 12 | 9.4 | 12 | 5.2 | 91% | 0.0% | ogre 7%, python 7%, warg 7%, giant scorpion 7%, orc warrior 7%, goblin chief 6%, giant spider 6%, orc 6%, giant bat 4%, goblin warrior 4%, crocodile 4%, cave drake 3% | 32% |
+| 13 | 10.1 | 12 | 5.5 | 90% | 0.0% | giant scorpion 7%, orc warrior 7%, ogre 7%, python 7%, goblin chief 7%, warg 6%, giant spider 5%, orc 5%, crocodile 5%, cave drake 4%, giant bat 3%, goblin warrior 3%, orc chieftain 3%, troll 3% | 27% |
+| 14 | 10.7 | 12 | 5.8 | 89% | 0.0% | giant scorpion 7%, orc warrior 7%, goblin chief 7%, ogre 7%, python 7%, warg 6%, crocodile 6%, cave drake 5%, giant spider 4%, orc 4%, orc chieftain 4%, troll 4%, ogre warlord 3% | 30% |
+| 15 | 11.2 | 12 | 6.1 | 90% | 0.0% | goblin chief 7%, giant scorpion 7%, orc warrior 7%, crocodile 6%, ogre 6%, python 6%, cave drake 6%, warg 5%, orc chieftain 5%, troll 5%, ogre warlord 4%, giant spider 4%, orc 4% | 29% |
+| 16 | 11.8 | 12 | 6.3 | 89% | 0.0% | goblin chief 7%, crocodile 7%, giant scorpion 7%, orc warrior 7%, cave drake 6%, ogre 6%, python 6%, orc chieftain 5%, troll 5%, ogre warlord 5%, warg 4%, cave bear 3% | 32% |
+| 17 | 12.3 | 12 | 6.6 | 90% | 0.0% | crocodile 7%, goblin chief 7%, cave drake 7%, giant scorpion 6%, orc warrior 6%, orc chieftain 6%, troll 6%, ogre warlord 5%, ogre 5%, python 5%, cave bear 4%, warg 4% | 31% |
+| 18 | 12.8 | 12 | 6.8 | 90% | 0.0% | crocodile 7%, cave drake 7%, orc chieftain 7%, troll 7%, goblin chief 7%, ogre warlord 6%, giant scorpion 6%, orc warrior 6%, ogre 5%, python 5%, cave bear 5%, warg 3% | 31% |
+| 19 | 13.2 | 12 | 7.0 | 93% | 0.0% | cave drake 7%, crocodile 7%, orc chieftain 7%, troll 7%, ogre warlord 7%, goblin chief 6%, giant scorpion 5%, orc warrior 5%, cave bear 5%, ogre 4%, python 4%, hill giant 3% | 30% |
+| 20 | 13.7 | 12 | 7.2 | 93% | 0.0% | cave drake 8%, orc chieftain 8%, troll 8%, crocodile 7%, ogre warlord 7%, cave bear 6%, goblin chief 6%, giant scorpion 5%, orc warrior 5%, hill giant 4%, ogre 4%, python 4% | 29% |
+| 21 | 14.1 | 12 | 7.4 | 95% | 0.0% | orc chieftain 8%, troll 8%, cave drake 8%, ogre warlord 8%, crocodile 7%, cave bear 7%, goblin chief 6%, hill giant 5%, giant scorpion 5%, orc warrior 5%, ogre 3%, python 3% | 28% |
+| 22 | 14.5 | 12 | 7.5 | 93% | 0.0% | ogre warlord 8%, orc chieftain 8%, troll 8%, cave drake 8%, cave bear 7%, crocodile 7%, hill giant 6%, goblin chief 5%, giant scorpion 4%, orc warrior 4% | 34% |
+| 23 | 14.9 | 12 | 7.7 | 93% | 0.0% | ogre warlord 8%, orc chieftain 8%, troll 8%, cave bear 8%, cave drake 8%, crocodile 7%, hill giant 6%, goblin chief 5%, giant scorpion 4%, orc warrior 4% | 33% |
+| 24 | 15.2 | 12 | 7.8 | 95% | 0.0% | ogre warlord 9%, cave bear 9%, orc chieftain 8%, troll 8%, cave drake 8%, hill giant 7%, crocodile 7%, goblin chief 5%, giant scorpion 3%, orc warrior 3% | 32% |
 
-## How far a new character gets on floor 1
+## How far a new character gets on floor 0
 
 The human fighter as it starts, with its background's gear and nothing learnt, against the 12 mobs of an average
 first floor in groups of one size: 1000 characters per row. A whole group is round it at once, and it

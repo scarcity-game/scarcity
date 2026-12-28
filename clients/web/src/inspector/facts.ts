@@ -202,13 +202,14 @@ function actionFacts(entity: Resource, around: Surroundings): Fact[] {
 }
 
 /**
- * Where stairs lead: their direction (from the prototype, `stairs-down` or `stairs-up`), and
- * `leadsTo`, the name of the level there, once the client has read that area (the stairs carry
- * only its id, `toArea`).
+ * Where stairs lead: their direction (from the prototype, `stairs-down` or `stairs-up`), and the
+ * area's name: what the stairs say, or for older ones that don't, `read`, once the client has read
+ * that area.
  */
-export function stairsFacts(entity: Resource, leadsTo?: string): Fact[] {
+export function stairsFacts(entity: Resource, read?: string): Fact[] {
   const direction = /^stairs-(up|down)$/.exec(String(entity.prototype ?? ''))?.[1];
   if (!direction) return [];
+  const leadsTo = typeof entity.leadsTo === 'string' ? entity.leadsTo : read;
   return [
     {
       label: 'leads',

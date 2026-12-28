@@ -7,6 +7,7 @@ import com.pessimisticit.scarcity.world.model.rules.Rarity;
 import com.pessimisticit.scarcity.world.model.rules.SpawnTable;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * The main dungeon: every mob there is, the ones a dungeon is known for the commonest, and the items of
@@ -40,6 +41,22 @@ public final class MainDungeon implements DungeonBranch {
     @Override
     public String name() {
         return SpawnTable.DUNGEON;
+    }
+
+    @Override
+    public int minStairsDown() {
+        return 2;
+    }
+
+    @Override
+    public int maxStairsDown() {
+        return 5;
+    }
+
+    /** The first floor and the last. */
+    @Override
+    public Set<Integer> extraLargeDepths() {
+        return Set.of(0, 16);
     }
 
     @Override

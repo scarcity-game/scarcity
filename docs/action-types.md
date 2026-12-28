@@ -79,7 +79,7 @@ end. An action's change to its own resource stays on the action itself.
 | `gain-strength` | Raises a creature's `strength` for good. |
 | `gain-experience` | Gives a creature the experience that `levels`, a share of a level, takes at its character level. It counts as `experience`'s does, `level-up`s included. |
 | `break` | A thrown item that landed: with chance `p` it is the `debris`, of its mass, else the `item` it was. Either way it `settle`s there. |
-| `depart` | Removes an entity and its items from the area and reports a departure by the stairs (`actions.md`, "Crossing areas"). Stairs with a null `to` are linked here to the ids of the level to be made. A player or npc leaves `taken` on the stairs, the trail mobs follow. The result always has `toStairs`, `toArea` and `made` (a first visit). |
+| `depart` | Removes an entity and its items from the area and reports a departure by the stairs (`actions.md`, "Crossing areas"). Stairs with a null `to`, and the others that lead to the same place, are linked here to the ids of the level to be made. A player or npc leaves `taken` on the stairs, the trail mobs follow. The result always has `toStairs`, `toArea` and `made` (a first visit). |
 | `appear` | Replaces a placeholder by the entity it holds, with its items, all with the ids they had. If someone stands there, it appears beside them. Its own `taken` on stairs in this area is cleared. |
 | `dig` | Turns a `wall` cell into `floor` through `CellMesh`, and keeps the wall entities in step: `rock` that now touches floor becomes a wall, with an entity in the level's material (`areas.md`, "Cells"). Every cell the mesh changes is logged. |
 | `fill` | The reverse, for a `floor` cell. A wall left touching no floor becomes `rock` and loses its entity. |

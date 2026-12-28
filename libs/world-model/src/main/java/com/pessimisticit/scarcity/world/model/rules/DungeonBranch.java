@@ -4,12 +4,14 @@ import com.pessimisticit.scarcity.world.model.Check;
 import com.pessimisticit.scarcity.world.model.Quality;
 import com.pessimisticit.scarcity.world.model.mob.Species;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * A branch of the dungeon: which mobs live in it and which items lie in it, how common each is, and how many there
  * are (docs/areas.md, "What lives on a floor", "What lies on a floor"; #1507, #1627). {@code libs/codex} has the
- * game's, one class each; {@link SpawnTable} draws from one. A floor is counted from 1 at the top: an area's
+ * game's, one class each; {@link SpawnTable} draws from one. A home floor is counted from 1 at the top: an area's
  * {@code depth} + 1.
  */
 public interface DungeonBranch {
@@ -19,6 +21,26 @@ public interface DungeonBranch {
 
     /** Its name, which {@link SpawnTable#of} finds it by. */
     String name();
+
+    /** What its area at {@code depth} is called, before it is made too: {@code Dungeon 3}. */
+    default String areaName(int depth) {
+        return name().substring(0, 1).toUpperCase(Locale.ROOT) + name().substring(1) + " " + depth;
+    }
+
+    /** The fewest stairs down an area of it has, given the room. */
+    default int minStairsDown() {
+        return 1;
+    }
+
+    /** The most stairs down an area of it has; each number from {@link #minStairsDown} is as likely. */
+    default int maxStairsDown() {
+        return 1;
+    }
+
+    /** The depths whose areas are far bigger than the others. */
+    default Set<Integer> extraLargeDepths() {
+        return Set.of();
+    }
 
     /** The floor space per mob, on average. */
     double squareMetresPerMob();

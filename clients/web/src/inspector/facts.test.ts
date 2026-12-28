@@ -228,6 +228,8 @@ describe('plainNumber and nameOf', () => {
   it('names the level the stairs lead to when it is known', () => {
     const up = resource({ prototype: 'stairs-up', to: 'entity:9' });
     expect(stairsFacts(up, 'Level 2')[0]).toEqual({ label: 'leads', value: 'up to Level 2' });
+    const saying = resource({ prototype: 'stairs-down', leadsTo: 'Dungeon 3' });
+    expect(stairsFacts(saying)[0]).toEqual({ label: 'leads', value: 'down to Dungeon 3' });
   });
 });
 

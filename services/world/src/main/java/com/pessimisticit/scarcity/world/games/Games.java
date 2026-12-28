@@ -55,7 +55,7 @@ public class Games {
      * {@code entity} is the diver: the owner plays nothing in it.
      */
     Made dive(Owner owner) {
-        return begin(new DiveGame(worldBuildProperties.sha()).make(owner, levelMaker.make(0), rng));
+        return begin(new DiveGame(worldBuildProperties.sha()).make(owner, levelMaker.first(), rng));
     }
 
     /**
@@ -66,7 +66,7 @@ public class Games {
      */
     Made descent(DescentGame.Options options, Owner owner) {
         return begin(new DescentGame(characters)
-                .make(options, owner, levelMaker.make(0), rng, worldBuildProperties.sha()));
+                .make(options, owner, levelMaker.first(), rng, worldBuildProperties.sha()));
     }
 
     /** Stores a dive or a descent as it starts. */

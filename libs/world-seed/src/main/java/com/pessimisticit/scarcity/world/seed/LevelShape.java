@@ -87,6 +87,9 @@ public record LevelShape(double width, double height, double cellSide) {
     public static final double WALK_MIN = 0.18;
     public static final double WALK_MAX = 0.35;
 
+    /** How far up the ranges of width and height an extra large level's begin. */
+    private static final double LARGE = 0.8;
+
     /**
      * The ranges the size and cell side are drawn from: {@link #FULL} in production, a narrow one where a test
      * wants small quick levels (services/world's {@code world.levels}). The widths and heights are the
@@ -106,6 +109,12 @@ public record LevelShape(double width, double height, double cellSide) {
             if (!(sideMin >= SIDE_MIN && sideMax > sideMin)) {
                 throw new IllegalArgumentException("level ranges: need " + SIDE_MIN + " <= sideMin < sideMax");
             }
+        }
+
+        /** The top fifth of these widths and heights, for an extra large level. */
+        Ranges extraLarge() {
+            return new Ranges(minWidth + LARGE * (maxWidth - minWidth), maxWidth,
+                    minHeight + LARGE * (maxHeight - minHeight), maxHeight, sideMin, sideMax);
         }
 
         /** A level's width and height, each drawn. */

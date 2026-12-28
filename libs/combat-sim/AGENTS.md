@@ -24,7 +24,7 @@ and never edit them by hand.
 - The same roster, count and seed give the same report.
 - `floors.md` is what to tune `MainDungeon` (`libs/codex`) against. Its table of
   floors leaves out regained hp, groups and the floor's kit qualities.
-- Its second part (`FirstFloor`, `Siege`) follows a new character through floor 1:
+- Its second part (`FirstFloor`, `Siege`) follows a new character through floor 0:
   groups, rest between them, and the potions it starts with.
 
 ## Tuning

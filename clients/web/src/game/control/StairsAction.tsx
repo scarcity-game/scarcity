@@ -4,7 +4,8 @@ import { stairsInReach } from './inReach.ts';
 import { useActionPost } from './useActionPost.ts';
 
 function labelOf(stairs: Resource): string {
-  return stairs.prototype === 'stairs-up' ? 'Take the stairs up' : 'Take the stairs down';
+  const way = stairs.prototype === 'stairs-up' ? 'Take the stairs up' : 'Take the stairs down';
+  return typeof stairs.leadsTo === 'string' ? `${way} to ${stairs.leadsTo}` : way;
 }
 
 /** The action bar's `traverse`: takes the stairs the entity stands by; no button away from any. */

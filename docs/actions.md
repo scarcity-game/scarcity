@@ -36,8 +36,8 @@ Stairs lead to another area. An entity takes them by the `traverse` action.
   is the paired stairs and `toArea` their area (`areas.md`, "Stairs").
   `traverse` rejects stairs up with a null `to`.
 - **Levels are made lazily.** Stairs down with a null `to` lead to an area not
-  made yet. The first `traverse` makes it. Its log begins with a `snapshot`
-  that says how (`log.md`).
+  made yet. The first `traverse` makes it, and links every stairs of the old area
+  that leads there. Its log begins with a `snapshot` that says how (`log.md`).
 - **One transaction** takes the entity out of the old area, makes the new one
   if needed, and puts a **placeholder** at its stairs. The placeholder holds
   the entity and its items and takes no part in play. The entity is always

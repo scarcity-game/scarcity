@@ -37,8 +37,31 @@ public final class WorldGen {
      */
     public static final double MARGIN = 0.1;
 
+    /**
+     * How many stairs a level is to have: {@code ups} up, and down a number drawn uniformly from
+     * {@code [minDowns, maxDowns]}. A level with too little room gets fewer than it is asked for, but one of each.
+     */
+    public record StairCount(int ups, int minDowns, int maxDowns) {
+
+        /** One up and one down. */
+        public static final StairCount ONE_EACH = new StairCount(1, 1, 1);
+
+        public StairCount {
+            if (ups < 1 || minDowns < 1 || maxDowns < minDowns) {
+                throw new IllegalArgumentException("stairs: need ups >= 1 and 1 <= minDowns <= maxDowns");
+            }
+        }
+    }
+
     /** The box, the cell side and the outline of a level (#395, #387). */
     public record Frame(double width, double height, double side, Outline outline) {
+    }
+
+    /**
+     * {@link #make(Frame, StairCount, double, RandomGenerator)} with one stairs up and one down.
+     */
+    public Layout make(Frame frame, double passerRadius, RandomGenerator rng) {
+        return make(frame, StairCount.ONE_EACH, passerRadius, rng);
     }
 
     /**
@@ -46,13 +69,14 @@ public final class WorldGen {
      * tessellation over the whole box, with cells of mean area {@code side²}, of which only the
      * cells whose centroid is inside the outline are kept, and of those the most that are joined
      * edge to edge ({@link CellGraph#within}); then the generator's plan for a disc of radius
-     * {@code passerRadius + MARGIN}, then its walls, cells, stairs and spawns. The outline's edge
+     * {@code passerRadius + MARGIN}, then the stairs beyond the generator's one up and one down
+     * ({@link MoreStairs}), then its walls, cells, stairs and spawns. The outline's edge
      * cells are the layout's {@link Layout#outer()}.
      *
      * @throws IllegalArgumentException if the side is below {@code cellSize(passerRadius)}: the
      *         passer must still fit a one-cell passage (#395)
      */
-    public Layout make(Frame frame, double passerRadius, RandomGenerator rng) {
+    public Layout make(Frame frame, StairCount stairs, double passerRadius, RandomGenerator rng) {
         double width = frame.width();
         double height = frame.height();
         double side = frame.side();
@@ -65,6 +89,8 @@ public final class WorldGen {
         CellGraph whole = tessellation.make(width, height, side, chance);
         CellGraph graph = shape == null ? whole : whole.within(shape);
         Plan plan = generator.generate(graph, chance, passerRadius + MARGIN);
-        return plan.layout(graph, chance);
+        int downs = stairs.minDowns() == stairs.maxDowns() ? stairs.minDowns()
+                : stairs.minDowns() + chance.index(stairs.maxDowns() - stairs.minDowns() + 1);
+        return new MoreStairs(graph, plan, passerRadius + MARGIN).upTo(stairs.ups(), downs).layout(graph, chance);
     }
 }

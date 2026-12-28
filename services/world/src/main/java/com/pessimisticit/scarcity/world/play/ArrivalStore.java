@@ -7,6 +7,7 @@ import com.pessimisticit.scarcity.world.levels.LevelMaker;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Resource;
 import com.pessimisticit.scarcity.world.model.ResourceKind;
+import com.pessimisticit.scarcity.world.model.Stairs;
 import com.pessimisticit.scarcity.world.model.rules.Departure;
 import com.pessimisticit.scarcity.world.seed.FilledStash;
 import com.pessimisticit.scarcity.world.seed.Inhabitant;
@@ -36,8 +37,9 @@ class ArrivalStore {
     }
 
     /**
-     * Makes and stores the level below {@code fromArea}, generated (#172, #311, {@link Levels}): its stairs up,
-     * stairs down, mobs with their gear, walls, and the finds on its floor. A {@code world.crossing.make} span.
+     * Makes and stores the level below {@code fromArea}, generated (#172, #311, {@link Levels}): a stairs up for each
+     * stairs that leads there, stairs down, mobs with their gear, walls, and the finds on its floor. A
+     * {@code world.crossing.make} span.
      */
     Levels.Level make(String fromArea, AdvanceResult result, Departure departure) {
         return spans.in("world.crossing.make", () -> store(fromArea, result, departure));
@@ -46,12 +48,18 @@ class ArrivalStore {
     private Levels.Level store(String fromArea, AdvanceResult result, Departure departure) {
         String game = resourceStore.parentOf(fromArea)
                 .orElseThrow(() -> new IllegalStateException(fromArea + " is not in a game"));
-        Levels.Level level = levelMaker.make(result.area().depth() + 1);
         String toArea = departure.toArea();
+        List<Stairs> leading = result.writes().stream()
+                .filter(write -> write.resource() instanceof Stairs stairs && toArea.equals(stairs.toArea()))
+                .map(write -> (Stairs) write.entity()).toList();
+        Levels.Level level = levelMaker.make(result.area().depth() + 1, leading.size());
         resourceStore.create(level.area().withId(toArea), game);
         List<Resource> children = new ArrayList<>();
-        children.add(level.stairsUp(departure.fromStairs(), fromArea).withId(departure.toStairs()));
-        children.add(level.stairsDown().withId(ResourceKind.ENTITY.newId(rng)));
+        for (int i = 0; i < leading.size(); i++) {
+            children.add(level.stairsUp().get(i).withTo(leading.get(i).id(), fromArea)
+                    .withLeadsTo(result.area().name()).withId(leading.get(i).to()));
+        }
+        level.stairsDown().forEach(down -> children.add(down.withId(ResourceKind.ENTITY.newId(rng))));
         List<Inhabitant> mobs = level.mobs().stream().map(mob -> mob.withId(ResourceKind.ENTITY.newId(rng))).toList();
         mobs.forEach(mob -> children.add(mob.creature()));
         for (Entity wall : level.walls()) {

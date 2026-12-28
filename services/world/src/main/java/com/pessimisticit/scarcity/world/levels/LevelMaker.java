@@ -23,9 +23,14 @@ public class LevelMaker {
         this.levelLog = levelLog;
     }
 
-    /** The level at {@code depth}. */
-    public Levels.Level make(int depth) {
-        return levels.make(depth, rng);
+    /** A game's first level. */
+    public Levels.Level first() {
+        return make(0, 1);
+    }
+
+    /** The level at {@code depth}, with {@code ups} stairs up. */
+    public Levels.Level make(int depth, int ups) {
+        return levels.make(depth, ups, rng);
     }
 
     /** Begins the log of {@code areaId}, a made {@code level}, with how it was made. */

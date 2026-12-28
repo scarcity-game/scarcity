@@ -7,13 +7,30 @@ import java.util.List;
 
 /**
  * What a {@link Generator} makes of a {@link CellGraph}: the open cells, the cells the stairs up
- * and down go on, and the cells a mouse may start on.
+ * and down go on (at least one of each), and the cells a mouse may start on.
  */
-public record Plan(BitSet open, int up, int down, List<Integer> spawns) {
+public record Plan(BitSet open, List<Integer> ups, List<Integer> downs, List<Integer> spawns) {
 
     public Plan {
         open = (BitSet) open.clone();
+        ups = List.copyOf(ups);
+        downs = List.copyOf(downs);
         spawns = List.copyOf(spawns);
+    }
+
+    /** A plan with one stairs up and one down, as a generator makes it. */
+    public Plan(BitSet open, int up, int down, List<Integer> spawns) {
+        this(open, List.of(up), List.of(down), spawns);
+    }
+
+    /** The first stairs up's cell. */
+    public int up() {
+        return ups.getFirst();
+    }
+
+    /** The first stairs down's cell. */
+    public int down() {
+        return downs.getFirst();
     }
 
     @Override
@@ -27,7 +44,7 @@ public record Plan(BitSet open, int up, int down, List<Integer> spawns) {
         BitSet floor = open();
         List<List<Position>> openCells = floor.stream().mapToObj(graph::polygon).toList();
         List<Cell> cells = new OpenCells(graph, floor).cells(chance);
-        return new Layout(graph.walls(floor), cells, graph.outer(cells), openCells, graph.centroid(up),
-                graph.centroid(down), spawnPoints);
+        return new Layout(graph.walls(floor), cells, graph.outer(cells), openCells,
+                ups.stream().map(graph::centroid).toList(), downs.stream().map(graph::centroid).toList(), spawnPoints);
     }
 }
