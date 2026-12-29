@@ -66,7 +66,7 @@ it is lost.
   an equal, and what a character's own death counts. `libs/combat-sim` measures it.
   Mobs of a species share it, whatever their level and build: another level must
   leave a mob as hard for *that* level (`libs/combat-sim/floors.md`, "Mobs of
-  another level or build"). `Species.atLevel` is tuned for it.
+  another level or build, and enchanted ones"). Its own enchantment multiplies it. `Species.atLevel` is tuned for it.
 - **Speed counts**, because a fast mob can't be outrun. A duel doesn't measure it.
 - **The first levels take less,** since what a new character kills is worth less.
 - **Worth and cost grow alike** after them, so a character's level follows the level of what it
@@ -86,6 +86,12 @@ says what is unusual: `mighty huge goblin`.
 - **Build:** one in twenty is `huge` (more hp and reach, slower, easier to hit), one
   in twenty `tiny`, the other way round. Its level is the same: they are about as
   hard as a usual one.
+- **Its own enchantment:** none on floor 0, and 1.5% more mobs have one for each floor
+  down, up to 25%. Its name ends with it, `goblin (quick)`, and its `enchantments`
+  (`items.md`) list it without an `item` but with its **`worth`**: what it multiplies the
+  experience of killing the mob by. The kinds are content (`MobEnchantments` in
+  `libs/codex`), each `worth` what `libs/combat-sim/floors.md` measures. A charge it has
+  starts full.
 - Don't use these words in a species' own name.
 - A den's mobs are of the usual level and build, varied a little.
 

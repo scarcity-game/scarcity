@@ -39,6 +39,15 @@ describe('the enchantments of what is worn', () => {
     expect(numberAt(entity, 'speed', 110)).toBe(1.2);
   });
 
+  it('work on a mob whose own they are', () => {
+    const quick = { name: 'quick', level: 1, changes: { speed: 1.35 } };
+    const goblin = { speed: 1, enchantments: [{ enchantment: quick, worth: 1.3 }] };
+    expect(numberAt(goblin, 'speed', 5)).toBe(1.35);
+    expect(effectState(workingOn(goblin, 5)[0]!, 5).value).toBe(
+      'everything but waiting takes 74.07% of its time',
+    );
+  });
+
   it('say the hp a ring gives back, for its wearer', () => {
     const entity = { maxHp: 50, enchantments: [worn('ring', { mending: share(0.002) })] };
     expect(effectState(workingOn(entity, 100)[0]!, 100).value).toBe('0.1 hp/s');

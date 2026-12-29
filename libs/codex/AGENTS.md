@@ -16,6 +16,8 @@ The game's content. Depends on `libs/world-model` only, and is pure like it
 - **A new kind of enchantment** is one constant in `codex.effect.Enchantments`. What a
   fight costs a character with one that is full is the measure of it: about 5% less at
   level 1, and no more than 40% less at its highest.
+- **A new enchantment for mobs** is one line in `codex.effect.MobEnchantments`, with a
+  `worth` that brings its row in `libs/combat-sim`'s floors.md to about 100%.
 - **A new race, class or background** is one class in `codex.character` and one line in
   `Codex`. A race's appearance is its line in `appearances.json`.
 - **A new wing** is one class in `codex.wing`, extending `Wing`, and one line in

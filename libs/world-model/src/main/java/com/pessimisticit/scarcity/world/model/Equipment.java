@@ -7,6 +7,7 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
+import java.util.stream.Stream;
 
 /**
  * What a creature's items derive for it (docs/items.md): {@code wearing}, {@code wielding}, {@code wornProtection} and
@@ -60,9 +61,9 @@ public final class Equipment {
     }
 
     private List<WornEnchantment> enchantments(List<Equippable> equipped, double time) {
-        return equipped.stream().filter(item -> item.enchantment() != null)
-                .map(item -> creature.enchantments().stream().filter(worn -> worn.item().equals(item.id())).findFirst()
-                        .orElseGet(() -> WornEnchantment.putOn(item.id(), item.enchantment(), time)))
-                .toList();
+        Stream<WornEnchantment> own = creature.enchantments().stream().filter(each -> each.item() == null);
+        return Stream.concat(own, equipped.stream().filter(item -> item.enchantment() != null)
+                .map(item -> creature.enchantments().stream().filter(worn -> item.id().equals(worn.item())).findFirst()
+                        .orElseGet(() -> WornEnchantment.putOn(item.id(), item.enchantment(), time)))).toList();
     }
 }

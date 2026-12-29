@@ -5,7 +5,9 @@ import static org.assertj.core.api.Assertions.within;
 
 import com.pessimisticit.scarcity.world.model.AttributeGains;
 import com.pessimisticit.scarcity.world.model.Attributes;
+import com.pessimisticit.scarcity.world.model.Capacity;
 import com.pessimisticit.scarcity.world.model.Creature;
+import com.pessimisticit.scarcity.world.model.Enchantment;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.EntityTemplate;
 import com.pessimisticit.scarcity.world.model.Faction;
@@ -16,6 +18,7 @@ import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Progression;
 import com.pessimisticit.scarcity.world.model.Prototypes;
 import com.pessimisticit.scarcity.world.model.WorldJson;
+import com.pessimisticit.scarcity.world.model.WornEnchantment;
 import com.pessimisticit.scarcity.world.model.mob.Species;
 import java.util.HashMap;
 import java.util.List;
@@ -79,6 +82,15 @@ class ExperienceTest {
         Die.INSTANCE.run(new Die.Params(HIGH), ctx);
         assertThat(ctx.triggered.stream().map(call -> (Object) call.params()).toList())
                 .contains(new Experience.Params(HIGH, "goblin", 2.37, ((Species) goblin).challenge(), 0.83));
+    }
+
+    @Test
+    void anEnchantedMobsDeathIsWorthItsEnchantmentsShareMore() {
+        Creature goblin = (Creature) goblin(2.0);
+        Creature quick = goblin.withEnchantments(List.of(WornEnchantment.own(
+                Enchantment.changing("quick", 1, Map.of(Capacity.SPEED, 1.35)), 1.3)));
+        assertThat(Experience.Params.of(HIGH, quick).challenge())
+                .isEqualTo(1.3 * Experience.Params.of(HIGH, goblin).challenge());
     }
 
     @Test

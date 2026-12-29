@@ -50,7 +50,7 @@ public final class Experience implements Effect<Experience.Params> {
 
         static Params of(String dead, Creature creature) {
             double challenge = creature instanceof Species species ? species.challenge() : Progression.EQUAL;
-            return new Params(dead, creature.side(), creature.attributes().level(), challenge,
+            return new Params(dead, creature.side(), creature.attributes().level(), challenge * creature.worth(),
                     creature.speed() == null ? 0.0 : creature.speed());
         }
     }

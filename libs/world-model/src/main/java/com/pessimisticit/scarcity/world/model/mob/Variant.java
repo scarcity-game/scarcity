@@ -1,8 +1,12 @@
 package com.pessimisticit.scarcity.world.model.mob;
 
 import com.pessimisticit.scarcity.world.model.Check;
+import com.pessimisticit.scarcity.world.model.Content;
+import com.pessimisticit.scarcity.world.model.Creature;
 import com.pessimisticit.scarcity.world.model.Draws;
 import com.pessimisticit.scarcity.world.model.Progression;
+import com.pessimisticit.scarcity.world.model.WornEnchantment;
+import java.util.List;
 import java.util.random.RandomGenerator;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -12,8 +16,9 @@ import java.util.stream.Stream;
  *
  * @param species the species' prototype
  * @param level its level, which its other values follow ({@link Species#atLevel})
+ * @param mobEnchantment its own enchantment; null for none
  */
-public record Variant(Species species, double level, Build build) {
+public record Variant(Species species, double level, Build build, MobEnchantment mobEnchantment) {
 
     /** How far a mob's level is drawn from its species' toward the one its floor is meant for, on a log scale. */
     private static final double PULL = 0.5;
@@ -33,14 +38,16 @@ public record Variant(Species species, double level, Build build) {
 
     /** One just as its species is. */
     public static Variant usual(Species species) {
-        return new Variant(species, species.attributes().level(), Build.USUAL);
+        return new Variant(species, species.attributes().level(), Build.USUAL, null);
     }
 
     /**
      * One of {@code species} for a floor meant for the level {@code meant}, unlogged: its level about halfway from its
-     * species' to that one, then its build, a usual one if a huge one's radius would be more than {@code maxRadius}.
+     * species' to that one, then its build, a usual one if a huge one's radius would be more than {@code maxRadius},
+     * then whether it is enchanted, with the chance {@code enchanted}, and how.
      */
-    public static Variant draw(RandomGenerator rng, Species species, double meant, double maxRadius) {
+    public static Variant draw(RandomGenerator rng, Species species, double meant, double maxRadius,
+            double enchanted) {
         double own = species.attributes().level();
         double least = Math.log(species.leastLevel() / own);
         double most = Math.log(species.mostLevel() / own);
@@ -49,8 +56,16 @@ public record Variant(Species species, double level, Build build) {
                 new Draws(rng).truncatedGaussian(mean, SPREAD * (most - least), least, most).value());
         Build build = Build.values()[new Draws(rng).categorical(
                 Stream.of(Build.values()).map(Build::chance).toList()).value()];
-        Variant drawn = new Variant(species, level, build);
-        return drawn.radius() <= maxRadius ? drawn : new Variant(species, level, Build.USUAL);
+        Build fitting = build.size() * species.radius() <= maxRadius ? build : Build.USUAL;
+        return new Variant(species, level, fitting, enchantment(new Draws(rng), enchanted));
+    }
+
+    private static MobEnchantment enchantment(Draws draws, double chance) {
+        if (draws.uniform(0.0, 1.0).value() >= chance) {
+            return null;
+        }
+        List<MobEnchantment> kinds = Content.get().mobEnchantments();
+        return kinds.get(draws.categorical(kinds.stream().map(kind -> kind.rarity().weight()).toList()).value());
     }
 
     /** The mean radius of such a mob: each one's varies about it. */
@@ -58,9 +73,10 @@ public record Variant(Species species, double level, Build build) {
         return build.size() * species.radius();
     }
 
-    /** What it is called: {@code strong huge goblin}, or just {@code goblin} when little sets it apart. */
+    /** What it is called: {@code strong huge goblin (quick)}, or just {@code goblin} when little sets it apart. */
     public String name() {
-        return Stream.of(strength(), build.word(), species.name()).filter(word -> !word.isEmpty())
+        return Stream.of(strength(), build.word(), species.name(),
+                mobEnchantment == null ? "" : "(" + mobEnchantment.word() + ")").filter(word -> !word.isEmpty())
                 .collect(Collectors.joining(" "));
     }
 
@@ -78,11 +94,15 @@ public record Variant(Species species, double level, Build build) {
 
     /** What a new mob of it is made from, each of its values varied: the prototype, scaled and named. */
     public Species entity() {
-        return (Species) build.applied(species.atLevel(level)).withName(name());
+        Species made = build.applied(species.atLevel(level));
+        Creature enchanted = mobEnchantment == null ? made : made.withEnchantments(
+                List.of(WornEnchantment.own(mobEnchantment.enchantment(), mobEnchantment.worth())));
+        return (Species) enchanted.withName(name());
     }
 
     /** The experience its death is worth. */
     public double worth() {
-        return new Progression(level).worth(species.challenge(), entity().speed());
+        Species made = entity();
+        return new Progression(level).worth(species.challenge() * made.worth(), made.speed());
     }
 }

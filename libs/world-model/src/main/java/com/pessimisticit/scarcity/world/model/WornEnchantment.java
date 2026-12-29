@@ -5,25 +5,42 @@ import java.util.EnumMap;
 import java.util.Map;
 
 /**
- * An {@link Enchantment} at work on whoever wears or wields its {@code item} (docs/items.md, "Enchantments").
+ * An {@link Enchantment} at work on whoever wears or wields its {@code item} (docs/items.md, "Enchantments"), or on a
+ * mob whose own it is (docs/creatures.md, "Variants").
  *
- * @param item the id of the item it comes from
+ * @param item the id of the item it comes from; absent for a mob's own
  * @param charge how full it is; absent for one that isn't used up
+ * @param worth what it multiplies the experience of killing that mob by; absent for an item's
  */
 public record WornEnchantment(
-        @JsonProperty(required = true) String item,
+        String item,
         @JsonProperty(required = true) Enchantment enchantment,
-        Charge charge) {
+        Charge charge,
+        Double worth) {
 
     /** A little more than rounding takes off a whole charge. */
     private static final double ROUNDING = 1e-9;
 
     public WornEnchantment {
-        Check.of("item").text(item);
+        if ((item == null) == (worth == null)) {
+            throw new IllegalArgumentException("worth: goes with a mob's own enchantment, and item with an item's");
+        }
+        Check.of("worth").optionalPositive(worth);
         Check.of("enchantment").required(enchantment);
         if ((charge == null) != (enchantment.charges() == null)) {
             throw new IllegalArgumentException("charge: goes with an enchantment that has charges");
         }
+    }
+
+    /** That of {@code item}. */
+    public WornEnchantment(String item, Enchantment enchantment, Charge charge) {
+        this(item, enchantment, charge, null);
+    }
+
+    /** A new mob's own, full at the start of its area's time. */
+    public static WornEnchantment own(Enchantment enchantment, double worth) {
+        return new WornEnchantment(null, enchantment, enchantment.charges() == null ? null : new Charge(1.0, 0.0),
+                worth);
     }
 
     /** It is {@code share} full, 0 to 1, at the game time {@code at}, and fills up from there. */
@@ -69,12 +86,12 @@ public record WornEnchantment(
     WornEnchantment spent(double amount, double maxHp, double time) {
         Enchantment.Charges charges = enchantment.charges();
         double share = charge.at(time, charges.refill()) - amount / charges.amount().of(maxHp);
-        return new WornEnchantment(item, enchantment, new Charge(Math.max(0.0, share), time));
+        return new WornEnchantment(item, enchantment, new Charge(Math.max(0.0, share), time), worth);
     }
 
     /** This, on a clock that is {@code seconds} later. */
     WornEnchantment later(double seconds) {
         return charge == null ? this
-                : new WornEnchantment(item, enchantment, new Charge(charge.share(), charge.at() + seconds));
+                : new WornEnchantment(item, enchantment, new Charge(charge.share(), charge.at() + seconds), worth);
     }
 }
