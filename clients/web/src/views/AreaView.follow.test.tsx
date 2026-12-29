@@ -30,6 +30,9 @@ const WALL_SHAPE = {
   ],
 };
 
+/** Whether the diver is the signed-in user's own character. */
+let diverIsMine = false;
+
 function entity(id: string, entityKind: string) {
   return {
     id,
@@ -40,6 +43,7 @@ function entity(id: string, entityKind: string) {
     name: id === DIVER ? 'diver' : 'mouse',
     position: { x: 1, y: 1 },
     ...(id === WALL ? WALL_SHAPE : {}),
+    ...(id === DIVER && diverIsMine ? { controller: { kind: 'user', sub: ALICE.id } } : {}),
   };
 }
 function page(items: unknown[]) {
@@ -116,6 +120,7 @@ function mockWorld(where: Where, logs: Logs = {}, onAreasListed: () => void = ()
 }
 
 beforeEach(() => {
+  diverIsMine = false;
   StubWebSocket.reset();
   vi.stubGlobal('WebSocket', StubWebSocket);
   vi.spyOn(console, 'debug').mockImplementation(() => {});
@@ -270,5 +275,29 @@ describe('a spectator who follows an entity', () => {
     expect(viewBox()).toBe('-0.5 -8.5 11 9');
     followDiver();
     expect(viewBox()).not.toBe('-0.5 -8.5 11 9');
+  });
+});
+
+describe('a player', () => {
+  it('changes area with their own character, though the map had stopped following it', async () => {
+    diverIsMine = true;
+    const where: Where = { [DIVER]: AREA_A, [MOUSE]: AREA_A };
+    const logs: Logs = {};
+    mockWorld(where, logs);
+    await openDepthZero();
+    fireEvent.click(screen.getByRole('button', { name: 'Fit' }));
+    where[DIVER] = AREA_B;
+    diverLeavesDepthZero(logs);
+    expect(await screen.findByRole('heading', { level: 1, name: 'Depth 1' })).toBeInTheDocument();
+    expect(currentLocation()).toBe(pathOf(uuidPadded(13)));
+  });
+
+  it('stays to look at an area their character is not in', async () => {
+    diverIsMine = true;
+    const where: Where = { [DIVER]: AREA_B, [MOUSE]: AREA_A };
+    mockWorld(where);
+    renderAt(pathOf(uuidPadded(12)));
+    await waitFor(() => expect(markOf(MOUSE)).not.toBeNull());
+    expect(currentLocation()).toBe(pathOf(uuidPadded(12)));
   });
 });
