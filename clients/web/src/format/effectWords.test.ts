@@ -65,8 +65,8 @@ describe('draughtWords', () => {
     ],
     [
       { effect: 'gain-strength', strength: 0.5 },
-      'raises strength by 0.5, for good',
-      'raises strength by 0.5, for good',
+      'raises strength by 0.5 for good, and max hp with it',
+      'raises strength by 0.5 for good, and max hp with it',
     ],
     [
       { effect: 'gain-experience', levels: 0.5 },

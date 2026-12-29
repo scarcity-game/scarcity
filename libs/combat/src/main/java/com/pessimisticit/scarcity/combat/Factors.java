@@ -181,17 +181,42 @@ record Factors(Entity own, Entity entity, List<Equippable> equipped, Item missil
                 ? untoughened.with(Operation.MULTIPLY, SKILL, Progression.TOUGHNESS, toughness()) : untoughened;
     }
 
-    /** What an attribute of {@code level} adds to the factor of its regeneration. */
-    private static Breakdown regenerationGain(Breakdown level) {
-        return level.softened(Progression.REGENERATION_K).totalling(Attributes.regenerationGain(level.value()));
+    /** What an attribute of {@code level} adds to the factor of its max hp, or of its regeneration. */
+    private static Breakdown healthGain(Breakdown level) {
+        return level.softened(Progression.HEALTH_K).totalling(Attributes.healthGain(level.value()));
+    }
+
+    /** By its own strength, not what works on it for a while: max hp doesn't follow that. */
+    Breakdown strengthsMaxHp() {
+        return healthGain(Breakdown.of(StatEffects.STRENGTH, own.attributes().strength()));
+    }
+
+    /** By its own dexterity, likewise. */
+    Breakdown dexteritysMaxHp() {
+        return healthGain(Breakdown.of(StatEffects.DEXTERITY, own.attributes().dexterity()));
     }
 
     Breakdown strengthsRegeneration() {
-        return regenerationGain(strength());
+        return healthGain(strength());
     }
 
     Breakdown dexteritysRegeneration() {
-        return regenerationGain(dexterityNow());
+        return healthGain(dexterityNow());
+    }
+
+    /** What its own attributes multiply its max hp by. */
+    Breakdown maxHpFactor() {
+        return healthFactor(strengthsMaxHp(), dexteritysMaxHp(), own.attributes());
+    }
+
+    /** What the attributes it has now multiply its regeneration by. */
+    Breakdown regenerationFactor() {
+        return healthFactor(strengthsRegeneration(), dexteritysRegeneration(), attributes());
+    }
+
+    private static Breakdown healthFactor(Breakdown strength, Breakdown dexterity, Attributes of) {
+        return Breakdown.of(Breakdown.ONE, 1.0).with(Operation.ADD, StatEffects.STRENGTH, strength)
+                .with(Operation.ADD, StatEffects.DEXTERITY, dexterity).totalling(of.healthFactor());
     }
 
     /** What the mass of the wielded weapon multiplies the time of a strike by. */

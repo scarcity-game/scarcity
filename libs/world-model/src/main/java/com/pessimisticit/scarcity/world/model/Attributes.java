@@ -58,16 +58,16 @@ public record Attributes(double level, double strength, double dexterity, double
     }
 
     /**
-     * What they multiply a creature's regeneration by:
-     * {@code 1 + soft(strength, REGENERATION_K) + soft(dexterity, REGENERATION_K)} ({@link #regenerationGain}).
+     * What they multiply a creature's max hp by, and its regeneration again:
+     * {@code 1 + soft(strength, HEALTH_K) + soft(dexterity, HEALTH_K)} ({@link #healthGain}).
      */
-    public double regenerationFactor() {
-        return 1 + regenerationGain(strength) + regenerationGain(dexterity);
+    public double healthFactor() {
+        return 1 + healthGain(strength) + healthGain(dexterity);
     }
 
-    /** What a strength or a dexterity of {@code attribute} adds to {@link #regenerationFactor}. */
-    public static double regenerationGain(double attribute) {
-        return new Soft(Progression.REGENERATION_K).of(attribute);
+    /** What a strength or a dexterity of {@code attribute} adds to {@link #healthFactor}. */
+    public static double healthGain(double attribute) {
+        return new Soft(Progression.HEALTH_K).of(attribute);
     }
 
     /**

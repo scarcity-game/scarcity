@@ -134,7 +134,8 @@ class SpawnTest {
         assertThat(mob.skill("dodging")).isCloseTo(varied(Prototypes.standard().get("mouse").skill("dodging"), -2.0),
                 within(1e-12));
         assertThat(mob.hpPerLevel()).isCloseTo(varied(base.hpPerLevel(), 2.0), within(1e-12));
-        assertThat(mob.maxHp()).isEqualTo(base.maxHp());
+        assertThat(mob.maxHp()).as("as its strength and dexterity make it").isCloseTo(base.maxHp()
+                * mob.attributes().healthFactor() / base.attributes().healthFactor(), within(1e-12));
         assertThat(mob.spawner()).isEqualTo(DEN);
         assertThat(mob.controller()).as("the intelligence its species names").isEqualTo(MICROBE);
         assertThat(mob.faction()).isEqualTo("vermin");

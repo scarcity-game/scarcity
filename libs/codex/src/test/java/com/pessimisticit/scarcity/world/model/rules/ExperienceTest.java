@@ -197,9 +197,10 @@ class ExperienceTest {
         LevelUp.INSTANCE.run(new LevelUp.Params(HIGH, 3), ctx);
         Entity after = ctx.peek(HIGH);
         assertThat(after.skillPoints()).isEqualTo(3);
-        assertThat(after.maxHp()).isEqualTo(11.5);
-        assertThat(after.hp()).as("still 30%").isEqualTo(3.45);
-        assertThat(ctx.result).isEqualTo(new LevelUp.Result(HIGH, 3, 3, 11.5, 3.45, 1.5, null, null));
+        double gained = 1.5 * hurt.attributes().healthFactor();
+        assertThat(after.maxHp()).isCloseTo(10.0 + gained, within(1e-9));
+        assertThat(after.hp() / after.maxHp()).as("still 30%").isCloseTo(0.3, within(1e-9));
+        assertThat(((LevelUp.Result) ctx.result).maxHpGained()).isCloseTo(gained, within(1e-9));
     }
 
     private static Entity sixOfTen() {
@@ -229,7 +230,23 @@ class ExperienceTest {
                 .withSkills(Map.of(Progression.TOUGHNESS, 9.0));
         FakeContext ctx = context(Map.of(HIGH, tough));
         LevelUp.INSTANCE.run(new LevelUp.Params(HIGH, 3), ctx);
-        assertThat(ctx.peek(HIGH).maxHp()).isCloseTo(10.0 + 2.0 * (1 + Math.log(2.0)), within(1e-9));
+        assertThat(ctx.peek(HIGH).maxHp()).isCloseTo(
+                10.0 + 2.0 * tough.attributes().healthFactor() * (1 + Math.log(2.0)), within(1e-9));
+    }
+
+    @Test
+    void maxHpIsTheBodysHpTimesStrengthAndDexterityAndToughnessInWhateverOrderTheyRose() {
+        Attributes first = new Attributes(2.0, 4.0, 6.0, 4.0);
+        double body = 10.0 / (1 + Math.log(1.4) + Math.log(1.6));
+        Entity one = ((Creature) goblin(2.0).withAttributes(first).withHp(10.0).withMaxHp(10.0).withHpPerLevel(2.0)
+                .withSkillPoints(0).withSkills(Map.of(Progression.TOUGHNESS, 0.0)))
+                .withAttributeGains(new AttributeGains(1.0, 2.0, 0.0));
+        Entity grown = new Growth(new Growth(new Growth(one).levelledUp()).toughened(9.0)).levelledUp();
+        FakeContext ctx = context(Map.of(HIGH, grown));
+        GainStrength.INSTANCE.run(new GainStrength.Params(HIGH, 3.0), ctx);
+        assertThat(ctx.peek(HIGH).maxHp()).isCloseTo(
+                (body + 2 * 2.0) * (1 + Math.log(1.9) + Math.log(2.0)) * (1 + Math.log(2.0)), within(1e-9));
+        assertThat(ctx.peek(HIGH).hp()).as("whole stays whole").isCloseTo(ctx.peek(HIGH).maxHp(), within(1e-9));
     }
 
     @Test

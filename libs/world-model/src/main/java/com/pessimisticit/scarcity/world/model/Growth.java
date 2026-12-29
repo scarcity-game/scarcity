@@ -19,21 +19,32 @@ public record Growth(Entity entity) {
     /**
      * The entity one character level on ({@code level-up}; its {@code level} is experience's to set): +
      * {@link Progression#SKILL_POINTS_PER_LEVEL} skill points; a creature's {@code attributeGains} added to its
-     * attributes; and, if it has hp, {@link #maxHpGained} added to its {@code maxHp} (absent: its hp), {@code hp}
-     * keeping its share of it ({@link #withMaxHp}).
+     * attributes ({@link #withAttributes}); and, if it has hp, the hp of the level ({@link #withLevelsHp}).
      */
     public Entity levelledUp() {
         int points = (entity.skillPoints() == null ? 0 : entity.skillPoints()) + Progression.SKILL_POINTS_PER_LEVEL;
         Entity with = entity.withSkillPoints(points);
         AttributeGains gains = attributeGains();
         if (gains != null) {
-            with = with.withAttributes(gains.added(entity.attributes()));
+            with = new Growth(with).withAttributes(gains.added(entity.attributes()));
         }
-        if (entity.hp() == null) {
-            return with;
-        }
-        double base = entity.maxHp() == null ? entity.hp() : entity.maxHp();
-        return new Growth(with).withMaxHp(base + maxHpGained());
+        return with.hp() == null ? with : new Growth(with).withLevelsHp();
+    }
+
+    /**
+     * The entity with {@code attributes} for good, and, if it has hp, its max hp as they then make it
+     * ({@link Attributes#healthFactor}), {@code hp} keeping its share ({@link #withMaxHp}). Every rule that changes a
+     * creature's own strength or dexterity uses this; {@link Entity#withAttributes} sets the keys alone.
+     */
+    public Entity withAttributes(Attributes attributes) {
+        Entity with = entity.withAttributes(attributes);
+        double factor = attributes.healthFactor() / entity.attributes().healthFactor();
+        return entity.hp() == null || factor == 1.0 ? with : new Growth(with).withMaxHp(factor * mostHp());
+    }
+
+    /** Its max hp; absent, its hp counts as being it. */
+    private double mostHp() {
+        return entity.maxHp() == null ? entity.hp() : entity.maxHp();
     }
 
     /**
@@ -43,7 +54,7 @@ public record Growth(Entity entity) {
      */
     public Entity withMaxHp(double maxHp) {
         double hp = entity.hp();
-        double before = entity.maxHp() == null ? hp : entity.maxHp();
+        double before = mostHp();
         double scaled = maxHp > before ? hp * maxHp / before : hp;
         return entity.withMaxHp(maxHp).withHp(Math.min(scaled, maxHp));
     }
@@ -54,14 +65,17 @@ public record Growth(Entity entity) {
     }
 
     /**
-     * The max hp a level adds: its {@code hpPerLevel} times its toughness factor, or by default
-     * {@link Progression#HP_PER_LEVEL_FRACTION} of its max hp (absent: its hp), which has the factor already.
+     * The entity with the max hp of one more level: its {@code hpPerLevel} times what its attributes and its toughness
+     * make of it, or by default {@link Progression#HP_PER_LEVEL_FRACTION} of its max hp, which has both already.
      */
-    public double maxHpGained() {
-        if (entity.hpPerLevel() != null) {
-            return entity.hpPerLevel() * toughness(entity.skill(Progression.TOUGHNESS));
-        }
-        return Progression.HP_PER_LEVEL_FRACTION * (entity.maxHp() == null ? entity.hp() : entity.maxHp());
+    private Entity withLevelsHp() {
+        double gained = entity.hpPerLevel() == null ? Progression.HP_PER_LEVEL_FRACTION * mostHp()
+                : entity.hpPerLevel() * healthFactor() * toughness(entity.skill(Progression.TOUGHNESS));
+        return withMaxHp(mostHp() + gained);
+    }
+
+    private double healthFactor() {
+        return entity.attributes() == null ? 1.0 : entity.attributes().healthFactor();
     }
 
     /** The levels one point buys in {@code skill}: a creature's aptitude ({@link Creature#aptitude}); 1.0 otherwise. */
@@ -98,8 +112,7 @@ public record Growth(Entity entity) {
         if (entity.hp() == null) {
             return with;
         }
-        double maxHp = entity.maxHp() == null ? entity.hp() : entity.maxHp();
-        return new Growth(with).withMaxHp(maxHp * toughness(level) / toughness(before));
+        return new Growth(with).withMaxHp(mostHp() * toughness(level) / toughness(before));
     }
 
     /** Its toughness factor with that skill at {@code level}, and what it wears adding its own. */
@@ -125,7 +138,7 @@ public record Growth(Entity entity) {
     }
 
     /**
-     * The newly made entity, whose hp and max hp are still its race's or species' (untoughened), with both multiplied
+     * The newly made entity, whose hp and max hp are still untoughened, with both multiplied
      * by its toughness factor; unchanged when it has no hp or no toughness.
      */
     public Entity toughenedAtMaking() {

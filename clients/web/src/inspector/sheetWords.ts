@@ -83,6 +83,7 @@ const EFFECT_WORDS: Record<string, string> = {
   'bash-damage': 'Damage of a bash',
   'bash-time': 'Time a bash takes',
   'max-hp': 'Max hp',
+  'max-hp-factor': 'Max hp’s multiplier',
 };
 
 const LOAD_WORDS: Record<string, string> = {

@@ -33,7 +33,7 @@ public final class Archdemon extends Demon implements Demonic {
                 .radius(1.0)
                 .hp(158.0)
                 .level(58.0)
-                .challenge(0.4)
+                .challenge(0.32)
                 .strength(28.0)
                 .dexterity(20.0)
                 .intelligence(24.0)

@@ -175,7 +175,7 @@ public abstract class Species extends Mob implements FactionMember {
                 .withDamageable(true)
                 .withHp(profile.hp())
                 .withMaxHp(profile.hp())
-                .withHpPerLevel(profile.hp() * Progression.HP_PER_LEVEL_FRACTION)
+                .withHpPerLevel(Progression.HP_PER_LEVEL_FRACTION * profile.hp() / profile.attributes().healthFactor())
                 .withAttributes(profile.attributes())
                 .withFaction(factionName())
                 .withActions(actionsOf(profile))

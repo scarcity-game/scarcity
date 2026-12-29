@@ -59,7 +59,7 @@ record Foe(Variant variant) implements Combatant {
     public Made make(String id, int firstItem, Controller controller, RandomGenerator rng) {
         Creature base = prototype().withLevelVaried(rng);
         Entity entity = base.withRadius(varied(rng, base.radius())).withMass(varied(rng, base.mass()));
-        entity = entity.withAttributes(base.attributes().vary(rng));
+        entity = new Growth(entity).withAttributes(base.attributes().vary(rng));
         Creature drawn = ((Creature) entity).withNaturalWeaponVaried(rng).withNaturalProtectionVaried(rng)
                 .withBloodColor(null);
         entity = new Growth(drawn.withSkills(new Skills(drawn.skills()).varied(rng))).toughenedAtMaking()

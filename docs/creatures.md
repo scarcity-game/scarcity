@@ -24,7 +24,7 @@ clients never make a value up.
 | `damageable` | damage affects its `hp`. Always written; absent reads as false |
 | `hp` | present exactly when `damageable`. At 0 the entity dies, so one in play has `hp` > 0 |
 | `maxHp` | damageable only, optional: its `hp` when whole ("Max hp") |
-| `hpPerLevel` | optional, > 0: what a new character level adds to `maxHp`, times the toughness factor; absent: 10% of `maxHp` |
+| `hpPerLevel` | optional, > 0: what a new character level adds to `maxHp`, before what multiplies that ("Max hp"); absent: 10% of `maxHp` |
 | `regeneration` | optional, > 0: the share of `maxHp` it regains each game second; absent: `Progression.REGENERATION` |
 | `healing` | on a hurt creature, `{at}` ("Regeneration"); absent when whole |
 | `timedEffects` | what works on it for a while ("Timed effects"); absent when nothing does. One that has ended may still be listed |
@@ -43,7 +43,7 @@ A creature has all four attributes, floats > 0, or none.
 | key | meaning |
 |---|---|
 | `level` | the **character level is `floor(level)`**, at least 1, and the fraction is the progress to the next. Rules read the exact `level`. The character level is only for what comes in wholes: a `level-up` as `level` passes a whole number, and the cost of the next level. It rises through `experience` (`action-types.md`), over several levels at once if the share is big |
-| `strength` | multiplies its blows and throws, less for a weapon of `finesse` (`items.md`), offsets a held weapon's mass, and carries weight before encumbrance lowers evasion |
+| `strength` | adds to max hp and regeneration, multiplies its blows and throws, less for a weapon of `finesse` (`items.md`), offsets a held weapon's mass, and carries weight before encumbrance lowers evasion |
 | `dexterity` | raises accuracy and evasion, quiets its steps, and multiplies its blows and throws with a weapon of `finesse` |
 | `intelligence` | sharpens its hearing (`actions.md`, "Hearing") |
 | `attributeGains` | optional `{strength, dexterity, intelligence}`, each >= 0, added at each new character level. A character's are its race's; mobs have none. Only with attributes |
@@ -95,10 +95,16 @@ says what is unusual: `mighty huge goblin`.
 - A den's mobs are of the usual level and build, varied a little.
 
 ## Max hp
-- `maxHp` is always the untoughened hp (its race's or species', plus each
-  level's `hpPerLevel`) times the toughness factor ("Skills"), counting the levels of
-  toughness that what it wears adds (`items.md`, "Enchantments"). Whatever makes
-  a creature, levels it or raises its toughness keeps that true.
+    maxHp = body × (1 + ln(1 + strength / 10) + ln(1 + dexterity / 10)) × toughness factor
+
+- `body` is its race's or species' share plus `hpPerLevel` for each level gained. It isn't
+  stored: a rule scales `maxHp` by how much it changes a factor (`Growth`). A race or
+  species states its `maxHp` at its usual attributes, a species of another level or
+  build at those of that one.
+- **Strength and dexterity are its own,** without what multiplies them for a while or its
+  might: max hp would jump up and down.
+- The toughness factor ("Skills") counts the levels that what it wears adds (`items.md`,
+  "Enchantments").
 - **Every rule that changes a `maxHp` in play uses `Growth.withMaxHp`.**
   Raised, `hp` keeps the same share of it: at 6 of 10, a new max of 15 makes
   it 9. Lowered, `hp` stays, unless it is above the new max, which it then

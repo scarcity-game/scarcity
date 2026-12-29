@@ -32,7 +32,7 @@ public final class GiantBat extends Bat implements Winged {
                 .radius(0.25)
                 .hp(11.0)
                 .level(4.8)
-                .challenge(0.37)
+                .challenge(0.4)
                 .strength(2.5)
                 .dexterity(9.0)
                 .intelligence(1.0)

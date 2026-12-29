@@ -5,8 +5,9 @@ import com.pessimisticit.scarcity.world.model.AttributeGains;
 import com.pessimisticit.scarcity.world.model.Attributes;
 import com.pessimisticit.scarcity.world.model.Check;
 import com.pessimisticit.scarcity.world.model.Creature;
+import com.pessimisticit.scarcity.world.model.Growth;
 
-/** {@code gain-strength}: {@code entity}'s strength rises by {@code strength} for good. */
+/** {@code gain-strength}: {@code entity}'s strength rises by {@code strength} for good, and max hp with it. */
 public final class GainStrength extends CreatureEffect<GainStrength.Params> {
 
     public static final GainStrength INSTANCE = new GainStrength();
@@ -33,7 +34,7 @@ public final class GainStrength extends CreatureEffect<GainStrength.Params> {
             return;
         }
         Attributes after = new AttributeGains(params.strength(), 0.0, 0.0).added(creature.attributes());
-        ctx.update(id, _ -> creature.withAttributes(after));
+        ctx.update(id, _ -> new Growth(creature).withAttributes(after));
         ctx.result(new Result(creature.attributes().strength(), after.strength()));
     }
 }

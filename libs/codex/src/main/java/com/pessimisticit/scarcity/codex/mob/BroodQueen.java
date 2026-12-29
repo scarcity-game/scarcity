@@ -33,7 +33,7 @@ public final class BroodQueen extends Arachnid implements Swarm {
                 .radius(0.7)
                 .hp(58.0)
                 .level(31.0)
-                .challenge(0.59)
+                .challenge(0.54)
                 .strength(11.0)
                 .dexterity(10.0)
                 .intelligence(3.0)

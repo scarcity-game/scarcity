@@ -36,7 +36,7 @@ public final class FireGiant extends Titan implements Giantkin {
                 .radius(0.95)
                 .hp(95.0)
                 .level(35.0)
-                .challenge(0.31)
+                .challenge(0.27)
                 .strength(20.0)
                 .dexterity(7.0)
                 .intelligence(6.0)

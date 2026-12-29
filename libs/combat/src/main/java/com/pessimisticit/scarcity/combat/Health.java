@@ -28,22 +28,22 @@ public record Health(double hp, Breakdown maxHp, Breakdown hpPerSecond, Double s
         return seconds.isPresent() ? seconds.getAsDouble() : null;
     }
 
-    /** Max hp is always the untoughened hp times the toughness factor, so the one is known from the other two. */
+    /** Max hp is always the hp of its body times these factors, so that is known from the rest. */
     private static Breakdown maxHp(Factors factors, Creature creature) {
         Breakdown toughness = factors.toughness();
-        return factors.withToughness(Breakdown.of("body", creature.maxHp() / toughness.value()))
-                .totalling(creature.maxHp());
+        Attributes attributes = creature.attributes();
+        double most = creature.maxHp() / toughness.value();
+        Breakdown body = attributes == null ? Breakdown.of("body", most)
+                : Breakdown.of("body", most / attributes.healthFactor())
+                        .with(Operation.MULTIPLY, Factors.ATTRIBUTES, factors.maxHpFactor());
+        return factors.withToughness(body).totalling(creature.maxHp());
     }
 
     private static Breakdown rate(Factors factors, Creature creature) {
         Breakdown rate = Breakdown.of("max-hp", creature.maxHp())
                 .with(Operation.MULTIPLY, "regeneration-share", creature.regenerationShare());
-        Attributes attributes = factors.entity().attributes();
-        if (attributes != null) {
-            rate = rate.with(Operation.MULTIPLY, "attributes", Breakdown.of(Breakdown.ONE, 1.0)
-                    .with(Operation.ADD, StatEffects.STRENGTH, factors.strengthsRegeneration())
-                    .with(Operation.ADD, StatEffects.DEXTERITY, factors.dexteritysRegeneration())
-                    .totalling(attributes.regenerationFactor()));
+        if (factors.entity().attributes() != null) {
+            rate = rate.with(Operation.MULTIPLY, Factors.ATTRIBUTES, factors.regenerationFactor());
         }
         return rate.totalling(creature.hpPerSecond(factors.time()));
     }

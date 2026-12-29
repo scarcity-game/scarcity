@@ -37,12 +37,12 @@ public record Progression(double level) {
 
     /**
      * The share of its max hp a creature regains each game second when its race or species gives no
-     * {@code regeneration}, before its attributes raise it ({@link Attributes#regenerationFactor}): whole in 500 s.
+     * {@code regeneration}, before its attributes raise it ({@link Attributes#healthFactor}): whole in 500 s.
      */
     public static final double REGENERATION = 0.002;
 
-    /** The {@code k} of strength's and dexterity's {@link Soft} curves in {@link Attributes#regenerationFactor}. */
-    public static final double REGENERATION_K = 10.0;
+    /** The {@code k} of strength's and dexterity's {@link Soft} curves in {@link Attributes#healthFactor}. */
+    public static final double HEALTH_K = 10.0;
 
     /**
      * How much more a kill is worth, and a level takes, for each level higher: both grow alike, so a kill of one's own

@@ -33,7 +33,7 @@ public final class Hellhound extends Canine implements Demonic {
                 .radius(0.55)
                 .hp(62.0)
                 .level(38.0)
-                .challenge(0.65)
+                .challenge(0.59)
                 .strength(14.0)
                 .dexterity(15.0)
                 .intelligence(4.0)

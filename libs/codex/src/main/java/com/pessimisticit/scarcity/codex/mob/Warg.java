@@ -34,7 +34,7 @@ public final class Warg extends Canine implements Goblinkin {
                 .radius(0.35)
                 .hp(15.0)
                 .level(6.6)
-                .challenge(0.39)
+                .challenge(0.41)
                 .strength(4.0)
                 .dexterity(7.0)
                 .intelligence(3.0)

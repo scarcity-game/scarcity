@@ -33,7 +33,7 @@ public final class WildBoar extends Ungulate implements Beast {
                 .radius(0.4)
                 .hp(10.0)
                 .level(2.7)
-                .challenge(0.35)
+                .challenge(0.37)
                 .strength(4.0)
                 .dexterity(4.0)
                 .intelligence(1.0)

@@ -34,7 +34,7 @@ public final class Imp extends Demon implements Demonic {
                 .radius(0.2)
                 .hp(6.0)
                 .level(2.4)
-                .challenge(0.28)
+                .challenge(0.29)
                 .strength(2.0)
                 .dexterity(8.0)
                 .intelligence(4.0)

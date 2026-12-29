@@ -33,7 +33,7 @@ public final class GiantScorpion extends Arachnid implements Swarm {
                 .radius(0.4)
                 .hp(18.0)
                 .level(8.4)
-                .challenge(0.25)
+                .challenge(0.27)
                 .strength(4.0)
                 .dexterity(5.0)
                 .intelligence(1.0)
