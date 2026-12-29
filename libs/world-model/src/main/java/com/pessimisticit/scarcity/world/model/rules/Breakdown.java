@@ -64,10 +64,62 @@ public record Breakdown(double value, List<Step> steps) {
             double value,
             double result,
             @JsonInclude(JsonInclude.Include.NON_EMPTY) List<Step> steps) {
+
+        /** Whether its value is a 1 to which every further step adds. */
+        private boolean addsToOne() {
+            return steps.size() > 1 && ONE.equals(steps.getFirst().label)
+                    && steps.stream().skip(1).allMatch(step -> step.operation == Operation.ADD);
+        }
+
+        private Double share() {
+            return switch (operation) {
+                case MULTIPLY -> value - 1;
+                case DIVIDE -> 1 / value - 1;
+                case BASE, ADD, SUBTRACT, POWER, SOFT -> null;
+            };
+        }
+    }
+
+    /**
+     * What one thing adds to the number, in the number's own unit.
+     *
+     * @param label a stable key, as a {@link Step}'s
+     * @param name likewise
+     * @param share what it adds as a share of what it works on, for one that multiplies or divides; absent otherwise
+     * @param adds below 0 for one that lessens the number
+     * @param steps what the share, or else what it adds, is made of; absent when it is a given
+     */
+    public record Source(
+            String label,
+            @JsonInclude(JsonInclude.Include.NON_NULL) String name,
+            @JsonInclude(JsonInclude.Include.NON_NULL) Double share,
+            double adds,
+            @JsonInclude(JsonInclude.Include.NON_EMPTY) List<Step> steps) {
     }
 
     public Breakdown {
         steps = List.copyOf(steps);
+    }
+
+    /**
+     * The same number as a sum: what each source adds, in the order of the steps, which come to the value but for
+     * rounding. A factor that is itself 1 and what several things add to it is a source for each of those.
+     */
+    @JsonProperty
+    public List<Source> sources() {
+        List<Source> sources = new ArrayList<>();
+        double before = 0.0;
+        for (Step step : steps) {
+            if (step.operation == Operation.MULTIPLY && step.addsToOne()) {
+                for (Step part : step.steps.subList(1, step.steps.size())) {
+                    sources.add(new Source(part.label, part.name, part.value, before * part.value, part.steps));
+                }
+            } else {
+                sources.add(new Source(step.label, step.name, step.share(), step.result - before, step.steps));
+            }
+            before = step.result;
+        }
+        return sources;
     }
 
     /** A breakdown that starts from the given {@code value}. */

@@ -460,7 +460,7 @@ now: its health, level, defence, what each stat affects and what it can do
 themselves, draws and changes nothing, and is as of the area's `time`.
 
 - **Nothing in it is rounded.** The client rounds what it shows.
-- **A derived number is a breakdown:** `{"value", "steps"}`. The steps go on from
+- **A derived number is a breakdown:** `{"value", "steps", "sources"}`. The steps go on from
   each other's `result`, starting from a `base`, and end at the value:
 
 ```json
@@ -474,6 +474,10 @@ themselves, draws and changes nothing, and is as of the area's `time`.
 - A step's own `steps` say what its `value` is made of. `operation` is `base`,
   `add`, `subtract`, `multiply`, `divide`, `power` (to the value) or `soft`:
   `ln(1 + result so far / value)`.
+- `sources` is the same number as a sum, for a client to show as a table: what each
+  thing `adds`, in the number's own unit, below 0 when it lessens it. One that multiplies
+  or divides also has its `share` of what it works on (0.42 for "+42%"), and its `steps`
+  say where that comes from.
 - `label`, `effect` and `stat` are stable keys; the client has the words. `name`
   is the skill or the item, for a label that stands for many.
 - A rule that starts to read a stat adds its effect to `StatEffects`.

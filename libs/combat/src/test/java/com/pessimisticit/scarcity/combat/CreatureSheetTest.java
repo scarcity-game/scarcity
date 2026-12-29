@@ -26,6 +26,7 @@ import com.pessimisticit.scarcity.world.model.mob.Mobs;
 import com.pessimisticit.scarcity.world.model.rules.Action;
 import com.pessimisticit.scarcity.world.model.rules.Actor;
 import com.pessimisticit.scarcity.world.model.rules.Break;
+import com.pessimisticit.scarcity.world.model.rules.Breakdown;
 import com.pessimisticit.scarcity.world.model.rules.Breakdown.Operation;
 import com.pessimisticit.scarcity.world.model.rules.CreateItem;
 import com.pessimisticit.scarcity.world.model.rules.Description;
@@ -149,17 +150,20 @@ class CreatureSheetTest {
     }
 
     /**
-     * Checks that the steps of every breakdown under {@code node} come to its value, and returns how many there are.
+     * Checks that the steps of every breakdown under {@code node} come to its value and its sources add up to it, and
+     * returns how many there are.
      */
     private static int combined(JsonNode node) {
         int found = 0;
-        if (node.has("value") && node.has("steps")) {
+        if (node.has("value") && node.has("steps") && !node.has("label")) {
             double result = Double.NaN;
             for (JsonNode step : node.get("steps")) {
                 result = apply(step.get("operation").asString(), result, step.get("value").asDouble());
                 assertThat(step.get("result").asDouble()).as(step.toString()).isCloseTo(result, within(1e-9));
             }
             assertThat(node.get("value").asDouble()).as(node.toString()).isCloseTo(result, within(1e-9));
+            assertThat(node.get("sources").valueStream().mapToDouble(source -> source.get("adds").asDouble()).sum())
+                    .as(node.toString()).isCloseTo(result, within(1e-9));
             found++;
         }
         for (JsonNode child : node) {
@@ -173,6 +177,20 @@ class CreatureSheetTest {
         Stream.of(armed(skilled(), 15.0), context(skilled(), 15.0), context(goblin(), 15.0),
                 context(goblin().withSpeed(null), 15.0), armed(affected(16.0), 15.0)).forEach(ctx ->
                 assertThat(combined(TestArea.PLAIN.valueToTree(sheet(ctx)))).isGreaterThan(20));
+    }
+
+    @Test
+    void whatEachSourceAddsIsInTheUnitOfTheTotal() {
+        CreatureSheet sheet = sheet(context(skilled(), 15.0));
+        Breakdown maxHp = sheet.health().maxHp();
+        double body = maxHp.sources().getFirst().adds();
+        double strength = effect(sheet, "strength", "max-hp-factor");
+
+        assertThat(maxHp.sources()).extracting(Breakdown.Source::label).startsWith("body", "strength", "dexterity");
+        assertThat(maxHp.sources().get(1).share()).isEqualTo(strength);
+        assertThat(maxHp.sources().get(1).adds()).as("hp").isCloseTo(body * strength, within(1e-9));
+        assertThat(sheet.defence().evasion().sources()).filteredOn(source -> source.label().equals("encumbrance"))
+                .allSatisfy(source -> assertThat(source.adds()).as("weight lessens evasion").isNegative());
     }
 
     @Test
