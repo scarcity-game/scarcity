@@ -60,7 +60,7 @@ enum CellEdit {
         }
         if (cell.kind() != from) {
             ctx.result(new Skipped(
-                    "cell is " + cell.kind().name().toLowerCase() + ", not " + from.name().toLowerCase()));
+                    "cell is " + cell.kind().wireName() + ", not " + from.wireName()));
             return;
         }
         Map<String, Cell> before = Map.copyOf(ctx.cells());
@@ -80,8 +80,8 @@ enum CellEdit {
                 });
             }
         }
-        ctx.result(new Result(cellId, cell.kind().name().toLowerCase(),
-                ctx.cells().get(cellId).kind().name().toLowerCase(),
+        ctx.result(new Result(cellId, cell.kind().wireName(),
+                ctx.cells().get(cellId).kind().wireName(),
                 meshChange.changed().stream().map(Cell::id).toList(), created, destroyed));
     }
 

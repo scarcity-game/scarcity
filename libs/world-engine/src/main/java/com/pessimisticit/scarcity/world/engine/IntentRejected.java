@@ -1,12 +1,14 @@
 package com.pessimisticit.scarcity.world.engine;
 
+import com.pessimisticit.scarcity.world.model.WireNamed;
+
 /** An intent the engine won't start; nothing happened. The caller maps the reason to a status. */
 public final class IntentRejected extends RuntimeException {
 
     private static final long serialVersionUID = 1L;
 
     /** Why, with the status docs/actions.md gives it. */
-    public enum Reason {
+    public enum Reason implements WireNamed {
         /** 404: no such entity in the area. */
         UNKNOWN_ENTITY,
         /** 403: the entity has no controller (a behaviour or nothing decides for it). */

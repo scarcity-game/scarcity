@@ -8,10 +8,6 @@ import com.pessimisticit.scarcity.world.model.mob.MobEnchantment;
 import com.pessimisticit.scarcity.world.model.mob.Species;
 import com.pessimisticit.scarcity.world.model.rules.DungeonBranch;
 import com.pessimisticit.scarcity.world.model.rules.EnchantmentKind;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.UncheckedIOException;
-import java.nio.charset.StandardCharsets;
 import java.util.Iterator;
 import java.util.List;
 import java.util.ServiceLoader;
@@ -55,14 +51,7 @@ public interface Content {
      * @throws IllegalStateException if there is no such file
      */
     default <T> T read(String path, Class<T> type) {
-        try (InputStream in = getClass().getResourceAsStream(path)) {
-            if (in == null) {
-                throw new IllegalStateException("missing content file " + path);
-            }
-            return WorldJson.MODEL.fromJson(new String(in.readAllBytes(), StandardCharsets.UTF_8), type);
-        } catch (IOException e) {
-            throw new UncheckedIOException(path, e);
-        }
+        return WorldJson.MODEL.fromResource(path, type);
     }
 
     /**

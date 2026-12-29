@@ -5,7 +5,6 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.Locale;
 
 /**
  * A {@code game} (docs/games.md, "Games"): its {@code name}, the {@code seed} a generated game
@@ -162,7 +161,7 @@ public final class Game extends Resource {
      */
     public Game closed(ClosedBecause because, Instant at) {
         if (!playable()) {
-            throw new IllegalStateException(id() + " is already " + status.name().toLowerCase(Locale.ROOT));
+            throw new IllegalStateException(id() + " is already " + status.wireName());
         }
         return withStatus(GameStatus.CLOSED, Check.of("closedBecause").required(because), at);
     }
@@ -199,7 +198,7 @@ public final class Game extends Resource {
      */
     public Game archived() {
         if (status != GameStatus.CLOSED) {
-            throw new IllegalStateException(id() + " is " + status.name().toLowerCase(Locale.ROOT) + ", not closed");
+            throw new IllegalStateException(id() + " is " + status.wireName() + ", not closed");
         }
         return withStatus(GameStatus.ARCHIVED, closedBecause, statusAt);
     }
@@ -250,7 +249,7 @@ public final class Game extends Resource {
     private void checkEnding() {
         if (status.playable() != (closedBecause == null)) {
             throw new IllegalArgumentException("closedBecause: " + (closedBecause == null
-                    ? "required on a " + status.name().toLowerCase(Locale.ROOT) + " game"
+                    ? "required on a " + status.wireName() + " game"
                     : "only on a closed or archived game"));
         }
         if (result != null && closedBecause != ClosedBecause.DIED && closedBecause != ClosedBecause.WON) {

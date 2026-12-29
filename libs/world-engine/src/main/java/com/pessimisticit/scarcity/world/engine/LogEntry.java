@@ -133,8 +133,8 @@ public abstract class LogEntry {
     /** Everything but the columns, in the shape of docs/log.md. */
     public final ObjectNode bodyJson() {
         ObjectNode node = JsonNodeFactory.instance.objectNode();
-        node.put("category", logTag.type().category().wire());
-        node.put("type", logTag.type().wire());
+        node.put("category", logTag.type().category().wireName());
+        node.put("type", logTag.type().wireName());
         node.put("level", logTag.level());
         writeBody(node);
         ArrayNode drawsNode = node.putArray("draws");

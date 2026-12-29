@@ -95,8 +95,8 @@ public final class AreaLogReader {
         node.put("resource", rs.getString("resource"));
         // An entry stored before entries had a tag reads as an event (docs/log.md, "Messages").
         LogTag old = MessageType.EVENT.tag();
-        node.put("category", old.type().category().wire());
-        node.put("type", old.type().wire());
+        node.put("category", old.type().category().wireName());
+        node.put("type", old.type().wireName());
         node.put("level", old.level());
         node.setAll(body(seq, rs.getString("body")));
         return node;

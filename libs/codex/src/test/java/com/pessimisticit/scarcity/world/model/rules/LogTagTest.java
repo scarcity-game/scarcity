@@ -66,12 +66,12 @@ class LogTagTest {
     @Test
     void everyAreaLogTypeIsAGameMessageNamedInLowerCase() {
         assertThat(MessageType.values()).allMatch(messageType -> messageType.category() == MessageCategory.GAME);
-        assertThat(MessageType.values()).extracting(MessageType::wire).containsExactly(
+        assertThat(MessageType.values()).extracting(MessageType::wireName).containsExactly(
                 "event", "movement", "wait", "intent", "turn", "snapshot", "attack", "damage", "death", "experience",
                 "level_up", "skill", "item", "noise");
         assertThat(MessageType.values()).extracting(messageType -> messageType.tag().level())
                 .containsExactly(2, 3, 1, 4, 0, 0, 5, 5, 6, 3, 5, 4, 2, 2);
-        assertThat(MessageCategory.OOC.wire()).isEqualTo("ooc");
+        assertThat(MessageCategory.OOC.wireName()).isEqualTo("ooc");
     }
 
     @Test

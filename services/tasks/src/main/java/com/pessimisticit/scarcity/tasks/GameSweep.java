@@ -5,7 +5,6 @@ import com.pessimisticit.scarcity.world.model.Game;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.Locale;
 import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -93,7 +92,7 @@ class GameSweep implements Task {
     }
 
     private static String name(Game game) {
-        return game.status().name().toLowerCase(Locale.ROOT);
+        return game.status().wireName();
     }
 
     private Duration idleAfter() {

@@ -58,8 +58,8 @@ abstract class CellAction implements Action<CellAction.Params> {
             throw new InvalidAction("cell: no " + params.cell() + " in the area");
         }
         if (cell.kind() != from) {
-            throw new InvalidAction("cell: " + params.cell() + " is a " + cell.kind().name().toLowerCase() + ", " + name
-                    + " needs a " + from.name().toLowerCase());
+            throw new InvalidAction("cell: " + params.cell() + " is a " + cell.kind().wireName() + ", " + name
+                    + " needs a " + from.wireName());
         }
     }
 

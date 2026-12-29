@@ -73,7 +73,7 @@ public final class AreaRepository {
      * @throws com.pessimisticit.scarcity.world.model.WorldJsonException if a state doesn't read
      */
     public AreaSnapshot load(String areaId) {
-        Area area = resourceStore.get(areaId).filter(Area.class::isInstance).map(Area.class::cast)
+        Area area = resourceStore.get(areaId, Area.class)
                 .map(stored -> stored.<Area>withChildren(null))
                 .orElseThrow(() -> new ResourceNotFoundException(areaId));
         List<Entity> entities = entities(areaId);

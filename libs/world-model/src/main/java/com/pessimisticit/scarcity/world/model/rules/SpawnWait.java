@@ -42,9 +42,7 @@ public final class SpawnWait implements Effect<SpawnWait.Params> {
 
     @Override
     public void run(Params params, EffectContext ctx) {
-        Spawn.Interval interval = params.spawn().interval();
-        double wait = ctx.draws().truncatedGaussian(interval.mean(), interval.sd(), interval.min(),
-                interval.max()).value();
+        double wait = params.spawn().interval().draw(ctx.draws());
         ctx.result(new Result(wait));
         ctx.startAction(params.den(), params.spawn().waiting(wait).spec());
     }

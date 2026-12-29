@@ -8,7 +8,7 @@ import java.time.Duration;
  * can be played and what the sweep makes of it after {@code quiet}, the wall time since anyone last
  * acted in it.
  */
-public enum GameStatus {
+public enum GameStatus implements WireNamed {
     /** Someone is in the game: it can be played and spectated. */
     @JsonProperty("open") OPEN,
     /** Open, but nobody has acted for {@code idleAfter}: it can still be played. */

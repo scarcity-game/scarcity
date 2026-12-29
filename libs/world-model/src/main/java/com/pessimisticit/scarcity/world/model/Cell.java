@@ -19,7 +19,7 @@ import java.util.List;
 public final class Cell extends Resource {
 
     /** What a cell is: open floor, solid rock touching floor (a wall names it), or solid rock touching none. */
-    public enum Kind {
+    public enum Kind implements WireNamed {
         @JsonProperty("floor") FLOOR,
         @JsonProperty("wall") WALL,
         @JsonProperty("rock") ROCK;

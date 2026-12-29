@@ -5,6 +5,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.pessimisticit.scarcity.world.model.ActionSpec;
 import com.pessimisticit.scarcity.world.model.Check;
 import com.pessimisticit.scarcity.world.model.Draw;
+import com.pessimisticit.scarcity.world.model.Draws;
 import com.pessimisticit.scarcity.world.model.EntityTemplate;
 import com.pessimisticit.scarcity.world.model.Timing;
 import com.pessimisticit.scarcity.world.model.WorldJson;
@@ -57,6 +58,11 @@ public final class Spawn implements Action<Spawn.Params> {
             Check.of("sd").positive(sd);
             Check.of("min").positive(min);
             new Draw.Truncate(min, max);
+        }
+
+        /** One wait, in seconds. */
+        double draw(Draws draws) {
+            return draws.truncatedGaussian(mean, sd, min, max).value();
         }
     }
 

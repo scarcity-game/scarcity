@@ -112,7 +112,7 @@ public final class Seeder {
      * different game (docs/games.md, "Games"). Writes nothing.
      */
     private void checkBuild(String gameId) {
-        resourceStore.get(gameId).filter(Game.class::isInstance).map(Game.class::cast)
+        resourceStore.get(gameId, Game.class)
                 .filter(game -> game.seed() != null && !game.seed().sameBuild(recipe.build()))
                 .ifPresent(game -> LOG.warn("game {} was made by build {}, this is {}: remaking it from its seed {} may"
                         + " differ", gameId, game.seed().build(), recipe.build(), game.seed().value()));

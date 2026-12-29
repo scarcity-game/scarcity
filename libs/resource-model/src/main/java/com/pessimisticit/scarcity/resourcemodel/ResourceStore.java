@@ -17,6 +17,11 @@ public interface ResourceStore {
 
     Optional<Resource> get(String id);
 
+    /** The resource {@code id} if it is a {@code type}; empty if there is none, or it is of another kind. */
+    default <T extends Resource> Optional<T> get(String id, Class<T> type) {
+        return get(id).filter(type::isInstance).map(type::cast);
+    }
+
     /** Those of {@code ids} that exist, each as {@link #get} gives it, in no particular order. */
     List<Resource> getAll(List<String> ids);
 

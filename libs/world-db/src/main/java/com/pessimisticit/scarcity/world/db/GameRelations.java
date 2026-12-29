@@ -18,8 +18,8 @@ final class GameRelations {
      * read.
      */
     Factions of(String areaId) {
-        return resourceStore.parentOf(areaId).flatMap(resourceStore::get)
-                .filter(Game.class::isInstance).map(resource -> ((Game) resource).relations())
+        return resourceStore.parentOf(areaId).flatMap(id -> resourceStore.get(id, Game.class))
+                .map(Game::relations)
                 .orElse(Factions.standard());
     }
 }

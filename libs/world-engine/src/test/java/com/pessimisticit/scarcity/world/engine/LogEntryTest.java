@@ -46,7 +46,7 @@ class LogEntryTest {
                 Room.intent(Room.throwPebble()), new ScriptedRandom().normal(0.0, 0.4).uniform(0.1), 20);
 
         assertThat(advanceResult.log())
-                .extracting(logEntry -> logEntry.kind().wire() + " " + logEntry.logTag().type().wire()
+                .extracting(logEntry -> logEntry.kind().wire() + " " + logEntry.logTag().type().wireName()
                         + " " + logEntry.logTag().level())
                 .containsExactly(
                         "intent intent 4",

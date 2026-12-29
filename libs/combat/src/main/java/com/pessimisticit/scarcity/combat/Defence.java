@@ -91,7 +91,7 @@ public record Defence(Breakdown evasion, @JsonInclude(JsonInclude.Include.NON_NU
         double taken = Damage.taken(STATED_BLOW, only(type), protection);
         Breakdown stopped = Breakdown.of("blow", STATED_BLOW).with(Operation.SUBTRACT, "taken",
                 Breakdown.of("blow", STATED_BLOW).with(Operation.DIVIDE, "armour", divisor).totalling(taken));
-        return new Mitigation(type.key(), armour, STATED_BLOW, stopped);
+        return new Mitigation(type.wireName(), armour, STATED_BLOW, stopped);
     }
 
     /** Its hide, scales or chitin, and what each piece it wears adds. */
