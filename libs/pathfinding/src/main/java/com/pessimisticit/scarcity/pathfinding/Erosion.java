@@ -2,11 +2,13 @@ package com.pessimisticit.scarcity.pathfinding;
 
 import com.pessimisticit.scarcity.world.model.Position;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Stream;
 
 /**
  * An opening cut down to where the mover's centre may cross it: the points of the edge at least
@@ -23,6 +25,14 @@ final class Erosion {
 
     /** The stretch of an opening's edge within the clearance of one polygon. */
     private record Cut(Interval interval, List<Position> polygon) {
+
+        boolean startsAt(double along) {
+            return Math.abs(interval.start() - along) <= 1e-9;
+        }
+
+        boolean endsAt(double along) {
+            return Math.abs(interval.end() - along) <= 1e-9;
+        }
     }
 
     /** How one polygon, grown by the clearance, lies over the edge from {@code from} to {@code to}. */
@@ -137,8 +147,10 @@ final class Erosion {
         Position leftEnd = left.toward(right, free.start());
         Position rightEnd = left.toward(right, free.end());
         return new Opening(leftEnd, rightEnd,
-                free.start() > 0.0 ? corner(leftEnd, cuts, free.start(), 1, clearance) : null,
-                free.end() < length ? corner(rightEnd, cuts, free.end(), 0, clearance) : null, clearance);
+                free.start() > 0.0 ? corner(leftEnd,
+                        cuts.stream().filter(cut -> cut.endsAt(free.start())), clearance) : null,
+                free.end() < length ? corner(rightEnd,
+                        cuts.stream().filter(cut -> cut.startsAt(free.end())), clearance) : null, clearance);
     }
 
     /** The solid polygons touching a vertex of either cell, ascending. */
@@ -172,24 +184,11 @@ final class Erosion {
         return best;
     }
 
-    /**
-     * The corner nearest {@code point} of a polygon whose cut has its end {@code which} (0: start, 1:
-     * end) at {@code along}, if it is within the clearance (plus rounding) of it.
-     */
-    private static Position corner(Position point, List<Cut> cuts, double along, int which, double clearance) {
-        Position best = null;
-        for (Cut cut : cuts) {
-            Interval interval = cut.interval();
-            if (Math.abs((which == 0 ? interval.start() : interval.end()) - along) > 1e-9) {
-                continue;
-            }
-            for (Position v : cut.polygon()) {
-                if (point.distanceTo(v) <= clearance + 1e-6
-                        && (best == null || point.distanceTo(v) < point.distanceTo(best))) {
-                    best = v;
-                }
-            }
-        }
-        return best;
+    /** The corner nearest {@code point} of the polygons of {@code cuts}, if one is within the clearance of it. */
+    private static Position corner(Position point, Stream<Cut> cuts, double clearance) {
+        // Plus rounding: the end was found by halving.
+        return cuts.flatMap(cut -> cut.polygon().stream())
+                .filter(vertex -> point.distanceTo(vertex) <= clearance + 1e-6)
+                .min(Comparator.comparingDouble(point::distanceTo)).orElse(null);
     }
 }

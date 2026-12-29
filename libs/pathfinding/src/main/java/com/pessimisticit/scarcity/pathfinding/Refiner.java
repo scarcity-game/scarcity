@@ -5,8 +5,10 @@ import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Segment;
 import com.pessimisticit.scarcity.world.model.Shape;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 /**
@@ -71,11 +73,11 @@ final class Refiner {
     }
 
     private boolean change(List<Rounding.Circle> circles, Snag snag) {
-        Rounding.Circle corner = corner(snag, circles);
-        if (corner == null || snag.before() == snag.after()) {
+        Optional<Rounding.Circle> corner = corner(snag, circles);
+        if (corner.isEmpty() || snag.before() == snag.after()) {
             return tighten(circles, snag.after());
         }
-        circles.add(snag.after(), corner);
+        circles.add(snag.after(), corner.get());
         return true;
     }
 
@@ -98,24 +100,20 @@ final class Refiner {
 
     /**
      * The circle to go round so the leg misses the shape: the disc itself, or the polygon's corner
-     * nearest the leg that isn't among {@code circles} yet; null when there is none.
+     * nearest the leg, whichever isn't among {@code circles} yet; empty when there is none.
      */
-    private Rounding.Circle corner(Snag snag, List<Rounding.Circle> circles) {
+    private Optional<Rounding.Circle> corner(Snag snag, List<Rounding.Circle> circles) {
         Segment leg = snag.leg();
-        Position centre = null;
-        double radius = clearance;
-        if (snag.shape() instanceof Shape.Circle disc) {
-            centre = taken(circles, disc.position()) ? null : disc.position();
-            radius = disc.radius() + clearance;
-        } else {
-            for (Position v : ((Shape.Polygon) snag.shape()).vertices()) {
-                if (!taken(circles, v) && (centre == null
-                        || leg.hypotDistance(v) < leg.hypotDistance(centre))) {
-                    centre = v;
-                }
-            }
-        }
-        return centre == null ? null
-                : new Rounding.Circle(centre, leg.from().cross(leg.to(), centre) >= 0.0 ? 1 : -1, radius);
+        return switch (snag.shape()) {
+            case Shape.Circle disc -> Optional.of(disc.position()).filter(centre -> !taken(circles, centre))
+                    .map(centre -> beside(leg, centre, disc.radius() + clearance));
+            case Shape.Polygon polygon -> polygon.vertices().stream().filter(vertex -> !taken(circles, vertex))
+                    .min(Comparator.comparingDouble(leg::hypotDistance))
+                    .map(vertex -> beside(leg, vertex, clearance));
+        };
+    }
+
+    private static Rounding.Circle beside(Segment leg, Position centre, double radius) {
+        return new Rounding.Circle(centre, leg.from().cross(leg.to(), centre) >= 0.0 ? Side.LEFT : Side.RIGHT, radius);
     }
 }

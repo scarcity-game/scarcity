@@ -3,6 +3,7 @@ package com.pessimisticit.scarcity.pathfinding;
 import com.pessimisticit.scarcity.world.model.Position;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.OptionalInt;
 
 /**
  * String-pulling through a corridor's openings (the "simple stupid funnel"): the shortest path
@@ -16,9 +17,9 @@ final class Funnel {
 
     /**
      * Where the path bends: {@code at} on the path, round {@code corner} (null for the start, the goal or a bend at a
-     * free vertex) on its {@code side}, +1 left, -1 right, keeping {@code clearance} from it.
+     * free vertex) on its {@code side}, keeping {@code clearance} from it.
      */
-    record Bend(Position at, Position corner, int side, double clearance) {
+    record Bend(Position at, Position corner, Side side, double clearance) {
     }
 
     /** One opening as crossed: its ends shrunk, and what they were. */
@@ -31,8 +32,8 @@ final class Funnel {
     /** The funnel through {@code corridor}'s openings, as {@code erosion} shrinks them, {@code from} to {@code to}. */
     Funnel(CellSearch.Corridor corridor, Erosion erosion, Position from, Position to) {
         this.portals = new ArrayList<>();
-        Bend start = new Bend(from, null, 0, 0.0);
-        Bend goal = new Bend(to, null, 0, 0.0);
+        Bend start = new Bend(from, null, Side.NONE, 0.0);
+        Bend goal = new Bend(to, null, Side.NONE, 0.0);
         portals.add(new Portal(from, from, start, start));
         int[] cells = corridor.cells();
         int[] links = corridor.links();
@@ -67,11 +68,11 @@ final class Funnel {
         double clearance = opening.clearance();
         Position left = opening.left();
         Position right = opening.right();
-        return new Portal(left, right, bend(left, opening.leftCorner(), 1, clearance),
-                bend(right, opening.rightCorner(), -1, clearance));
+        return new Portal(left, right, bend(left, opening.leftCorner(), Side.LEFT, clearance),
+                bend(right, opening.rightCorner(), Side.RIGHT, clearance));
     }
 
-    private static Bend bend(Position at, Position corner, int side, double clearance) {
+    private static Bend bend(Position at, Position corner, Side side, double clearance) {
         return new Bend(at, corner, side, corner == null ? 0.0 : clearance);
     }
 
@@ -101,16 +102,13 @@ final class Funnel {
 
         /** Every portal in turn, then the goal. */
         List<Bend> scan() {
-            int i = 1;
-            while (i < portals.size()) {
-                int restart = right(i);
-                if (restart < 0) {
-                    restart = left(i);
+            int portal = 1;
+            while (portal < portals.size()) {
+                OptionalInt restart = right(portal);
+                if (restart.isEmpty()) {
+                    restart = left(portal);
                 }
-                if (restart >= 0) {
-                    i = restart;
-                }
-                i++;
+                portal = restart.orElse(portal) + 1;
             }
             Bend goal = portals.getLast().leftBend();
             if (!bends.getLast().at().equals(goal.at())) {
@@ -120,42 +118,41 @@ final class Funnel {
         }
 
         /**
-         * Narrows the right side to portal {@code i}; the portal to rescan from if the left end became the apex, else
-         * -1.
+         * Narrows the right side to portal {@code i}; the portal to rescan from if the left end became the apex.
          */
-        int right(int i) {
+        OptionalInt right(int i) {
             Position rightPosition = portals.get(i).right();
             if (apex.cross(right, rightPosition) < 0.0) {
-                return -1;
+                return OptionalInt.empty();
             }
             if (apex.equals(right) || apex.cross(left, rightPosition) < 0.0) {
                 right = rightPosition;
                 rightIndex = i;
-                return -1;
+                return OptionalInt.empty();
             }
             bends.add(portals.get(leftIndex).leftBend());
             apex = left;
             right = left;
             rightIndex = leftIndex;
-            return leftIndex;
+            return OptionalInt.of(leftIndex);
         }
 
         /** As {@link #right}, for the left side. */
-        int left(int i) {
+        OptionalInt left(int i) {
             Position leftPosition = portals.get(i).left();
             if (apex.cross(left, leftPosition) > 0.0) {
-                return -1;
+                return OptionalInt.empty();
             }
             if (apex.equals(left) || apex.cross(right, leftPosition) > 0.0) {
                 left = leftPosition;
                 leftIndex = i;
-                return -1;
+                return OptionalInt.empty();
             }
             bends.add(portals.get(rightIndex).rightBend());
             apex = right;
             left = right;
             leftIndex = rightIndex;
-            return rightIndex;
+            return OptionalInt.of(rightIndex);
         }
     }
 }
