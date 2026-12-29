@@ -58,7 +58,8 @@ down service looks the same from here. A creature that isn't in sight isn't name
 - **Nothing moves a spectator who follows nobody**, whoever leaves. Following is browser
   state, off by default. The map also follows the user's own entity from when it first
   sees it.
-- A pan or Fit stops following; a zoom keeps it.
+- A pan or Fit stops following; a zoom keeps it. **The user's own entity still takes the
+  page along** when it changes area, and the map follows it again there.
 - When the followed entity leaves an area it was seen in, the view goes to the
   `toArea` of its `depart` log entry. That entry comes after the change that
   removes the entity, so it is awaited; if none comes, following stops.

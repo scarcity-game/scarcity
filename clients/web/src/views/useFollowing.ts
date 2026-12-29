@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
+import { useAuth } from '../auth/AuthProvider.tsx';
+import { ownEntity } from '../game/turn.ts';
 import type { LogEntry } from '../log/types.ts';
 import type { Resource } from '../resources/cache.ts';
 import { areaPath } from '../resources/routeIds.ts';
@@ -18,7 +20,27 @@ export interface Following {
   stop: () => void;
 }
 
-/** The spectator's following, and the move to the followed entity's new area when it leaves this one. */
+/** The user's own entity in this area, if it is there. */
+function useOwnId({ areaId, resources }: Where): string | undefined {
+  const { user } = useAuth();
+  return user ? ownEntity(resources.get(areaId), resources, user.id)?.entity.id : undefined;
+}
+
+/** The user's own entity last seen in this area: once it has left, the area no longer says. */
+function useOwnSeen(where: Where) {
+  const { areaId } = where;
+  const ownId = useOwnId(where);
+  const [seen, setSeen] = useState<{ areaId: string; id: string } | null>(null);
+  const known = seen?.areaId === areaId ? seen.id : null;
+  if (ownId !== undefined && ownId !== known) setSeen({ areaId, id: ownId });
+  const forget = useCallback(() => setSeen(null), []);
+  return { id: known, forget };
+}
+
+/**
+ * What the map follows, and the move to another area with the followed entity, or with the user's own, whether or not
+ * the map follows that.
+ */
 export function useFollowing(where: Where): Following {
   const [followedId, setFollowedId] = useState<string | null>(null);
   const [framing, setFraming] = useState(0);
@@ -27,7 +49,13 @@ export function useFollowing(where: Where): Following {
     setFraming((count) => count + 1);
   }, []);
   const stop = useCallback(() => setFollowedId(null), []);
-  useFollowAcross({ ...where, followedId, onLost: stop });
+  const own = useOwnSeen(where);
+  const { forget } = own;
+  const onLost = useCallback(() => {
+    stop();
+    forget();
+  }, [stop, forget]);
+  useFollowAcross({ ...where, followedId: own.id ?? followedId, onLost });
   return { followedId, framing, follow, stop };
 }
 
