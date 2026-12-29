@@ -36,7 +36,7 @@ public final class GoblinWarrior extends Humanoid implements Goblinkin {
                 .radius(0.27)
                 .hp(14.0)
                 .level(4.8)
-                .challenge(0.2)
+                .challenge(0.19)
                 .strength(3.5)
                 .dexterity(5.0)
                 .intelligence(3.0)

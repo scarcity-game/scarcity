@@ -58,8 +58,6 @@ public abstract class Creature extends Affected {
 
     private Double regeneration;
 
-    private Double regenerationWhenStruck;
-
     private Healing healing;
 
     private Integer kills;
@@ -103,6 +101,13 @@ public abstract class Creature extends Affected {
     public List<Slot> slots() {
         List<Slot> slots = category == null ? List.of() : Category.of(category).orElseThrow().slots();
         return slots.isEmpty() ? null : slots;
+    }
+
+    /** Read and dropped: a creature stored before #1682 may say what a blow held back of its regeneration. */
+    @JsonSetter("regenerationWhenStruck")
+    @SuppressWarnings("unused")
+    private void storedRegenerationWhenStruck(double ignored) {
+        // A blow holds nothing back now.
     }
 
     /** Read and dropped: {@link #slots} is derived from the category. */
@@ -276,19 +281,6 @@ public abstract class Creature extends Affected {
         return copy;
     }
 
-    /** The share of its regeneration a blow can't hold back; null: {@link Progression#REGENERATION_WHEN_STRUCK}. */
-    public Double regenerationWhenStruck() {
-        return regenerationWhenStruck;
-    }
-
-    /** The same creature keeping this share of its regeneration when it is struck; null: the usual. */
-    public final Creature withRegenerationWhenStruck(Double newShare) {
-        Creature copy = copy();
-        copy.regenerationWhenStruck = newShare;
-        copy.validate();
-        return copy;
-    }
-
     /** Where it is in regaining its hp; null when it is whole, or was hurt before this was kept. */
     public Healing healing() {
         return healing;
@@ -319,11 +311,11 @@ public abstract class Creature extends Affected {
         }
         Creature now = (Creature) asOf(from);
         Healing moved = now.healing == null ? null
-                : new Healing(now.healing.at() + (to - from), now.healing.suppression());
+                : new Healing(now.healing.at() + (to - from));
         return now.withHealing(moved).withWorks(now.works().later(to - from));
     }
 
-    /** The hp it regains each game second when nothing suppresses it or works on it; 0 for one with no max hp. */
+    /** The hp it regains each game second when nothing works on it; 0 for one with no max hp. */
     public double hpPerSecond() {
         if (maxHp() == null) {
             return 0.0;
@@ -354,8 +346,7 @@ public abstract class Creature extends Affected {
         while (true) {
             double to = Math.min(time, Math.min(changesAt(Capacity.MENDING, from),
                     Math.min(changesAt(Capacity.STRENGTH, from), changesAt(Capacity.DEXTERITY, from))));
-            sum += hpPerSecond(from) * (healing.seconds(to) - healing.seconds(from))
-                    + changed(Capacity.MENDING, 0.0, from) * (to - from);
+            sum += (hpPerSecond(from) + changed(Capacity.MENDING, 0.0, from)) * Math.max(0.0, to - from);
             if (to >= time) {
                 return sum;
             }
@@ -371,7 +362,7 @@ public abstract class Creature extends Affected {
         if (healing == null || maxHp() == null || hp() <= 0.0 || hp() >= maxHp()) {
             return OptionalDouble.empty();
         }
-        double about = (maxHp() - hp()) / hpPerSecond() + healing.suppression() * Healing.FADE;
+        double about = (maxHp() - hp()) / hpPerSecond();
         return OptionalDouble.of(Healing.least(about, seconds -> hpAt(healing.at() + seconds) >= maxHp()));
     }
 
@@ -395,7 +386,7 @@ public abstract class Creature extends Affected {
             return withHealing(null);
         }
         if (healing == null) {
-            return withHealing(new Healing(time, 0.0));
+            return withHealing(new Healing(time));
         }
         double regained = hpAt(time);
         Creature healed = (Creature) withHp(regained);
@@ -403,12 +394,10 @@ public abstract class Creature extends Affected {
     }
 
     /**
-     * The same creature as a blow at {@code time} leaves it, with {@code newHp}: its regeneration held back to the
-     * share it keeps ({@link #regenerationWhenStruck}). Damage that lasts (a poison's) is no blow: healing stays as is.
+     * The same creature hurt at {@code time}, as of which it is, and left with {@code newHp}: it regains hp from then.
      */
     public final Creature struck(double newHp, double time) {
-        double kept = regenerationWhenStruck == null ? Progression.REGENERATION_WHEN_STRUCK : regenerationWhenStruck;
-        return ((Creature) withHp(newHp)).withHealing(Healing.struck(time, kept));
+        return ((Creature) withHp(newHp)).withHealing(new Healing(time));
     }
 
     private Creature withHealing(Healing newHealing) {
@@ -464,9 +453,6 @@ public abstract class Creature extends Affected {
         super.validate();
         aptitudes = new Aptitudes(aptitudes).bySkill();
         regeneration = Check.of("regeneration").optionalPositive(regeneration);
-        if (regenerationWhenStruck != null) {
-            Check.of("regenerationWhenStruck").probability(regenerationWhenStruck);
-        }
         if (attributeGains != null && attributes() == null) {
             throw new IllegalArgumentException("attributeGains: only a creature with attributes has them");
         }

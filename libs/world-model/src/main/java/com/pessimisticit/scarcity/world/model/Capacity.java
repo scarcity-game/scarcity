@@ -21,7 +21,7 @@ public enum Capacity {
     @JsonProperty("evasion") EVASION(false),
     /** Armour against every type of damage, beside what it wears and its hide. */
     @JsonProperty("mitigation") MITIGATION(true),
-    /** Hp it gets back each second, which no blow holds back. */
+    /** Hp it gets back each second, beside what it regains by itself. */
     @JsonProperty("mending") MENDING(true),
     /** How loud its steps are. */
     @JsonProperty("step-noise") STEP_NOISE(false),

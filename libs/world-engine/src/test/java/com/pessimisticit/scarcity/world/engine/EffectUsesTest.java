@@ -199,7 +199,7 @@ class EffectUsesTest {
         double blow = bare.maxHp() - bare.hp();
         Creature shelled = struck(hero(Effects.STONE_SHELL.at(10)), START, HIT, MEAN);
         assertThat(shelled.hp()).isEqualTo(shelled.maxHp());
-        assertThat(shelled.healing()).as("no hp was lost, so nothing is held back").isNull();
+        assertThat(shelled.healing()).as("no hp was lost, so none is regained").isNull();
         assertThat(shelled.left(Uses.Use.ABSORB, START)).isCloseTo(1.2 * shelled.maxHp() - blow, within(1e-9));
         assertThat(result("damage").path("absorbed").asDouble()).isCloseTo(blow, within(1e-9));
 
@@ -234,9 +234,9 @@ class EffectUsesTest {
     }
 
     @Test
-    void noBlowHoldsRegenerationBackAndItEndsOnceItIsWholeButNotBeforeItsLeastTime() {
+    void regenerationAddsToItsOwnAndEndsOnceItIsWholeButNotBeforeItsLeastTime() {
         Creature hurt = hero().struck(1.0, START);
-        double own = hurt.hpPerSecond() * hurt.healing().seconds(START + 5);
+        double own = 5 * hurt.hpPerSecond();
         Creature mending = with(hurt, Effects.REGENERATION.at(1), START);
         assertThat(mending.asOf(START + 5).hp()).isCloseTo(1.0 + own + 5.0, within(1e-9));
         assertThat(mending.secondsUntilWhole().orElseThrow()).isLessThan(mending.maxHp());

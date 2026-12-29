@@ -34,7 +34,7 @@ public final class PrimalBear extends Bear implements Beast {
                 .radius(0.95)
                 .hp(115.0)
                 .level(40.0)
-                .challenge(0.49)
+                .challenge(0.5)
                 .strength(22.0)
                 .dexterity(8.0)
                 .intelligence(3.0)

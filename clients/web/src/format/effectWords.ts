@@ -127,7 +127,7 @@ function supplyWords(template: unknown, write: Numbers): string {
 function mendingWords(template: unknown, write: Numbers): string {
   const mending = field<unknown>(template, 'mending');
   if (mending === undefined) return '';
-  return `each second gives back ${amountWords(mending, 'hp', write)}, blows or not`;
+  return `each second gives back ${amountWords(mending, 'hp', write)}`;
 }
 
 /** How long a template works: "for 40 s", "at least 20 s, at most 90 s". */

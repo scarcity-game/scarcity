@@ -26,8 +26,7 @@ clients never make a value up.
 | `maxHp` | damageable only, optional: its `hp` when whole ("Max hp") |
 | `hpPerLevel` | optional, > 0: what a new character level adds to `maxHp`, times the toughness factor; absent: 10% of `maxHp` |
 | `regeneration` | optional, > 0: the share of `maxHp` it regains each game second; absent: `Progression.REGENERATION` |
-| `regenerationWhenStruck` | optional, 0 to 1: the share of its regeneration a blow can't hold back; absent: `Progression.REGENERATION_WHEN_STRUCK` |
-| `healing` | on a hurt creature, `{at, suppression}` ("Regeneration"); absent when whole |
+| `healing` | on a hurt creature, `{at}` ("Regeneration"); absent when whole |
 | `timedEffects` | what works on it for a while ("Timed effects"); absent when nothing does. One that has ended may still be listed |
 | `kills` | how many its own actions killed; absent: none |
 | `speed` | m/s, on things that move. **1 m/s is the usual speed** of something that walks |
@@ -111,12 +110,10 @@ state. Each game second it regains
 
     maxHp × regeneration × (1 + ln(1 + strength / 10) + ln(1 + dexterity / 10))
 
-- A **blow** (`damage`) holds this back to the share `regenerationWhenStruck`,
-  and the rest returns as `1 − e^(−t / 20 s)`. Damage that lasts, such as a
-  poison's (none yet), lowers `hp` but is no blow and holds nothing back.
+- **Nothing slows it,** a blow neither.
 - **It is computed, not ticked** (`Creature.asOf`). `healing.at` is the game
-  time the stored `hp` is as of, and `healing.suppression` the share held back
-  then. The result is exact however the time is split, and draws nothing.
+  time the stored `hp` is as of. The result is the same however the time is
+  split, and draws nothing.
 - A creature is brought up to date when an action of its own ends or is
   interrupted, and by a rule before it changes `hp` or what `hp` comes back by
   (`damage`, `level-up`, `raise-skill`). A new rule of that kind must do the
@@ -153,7 +150,7 @@ spell. (What it wears works as long as it does: `items.md`, "Enchantments".)
 | `accuracy` | multiplies that of its blows and throws |
 | `evasion` | multiplies how hard it is to hit |
 | `mitigation` | is armour against every type of damage, beside what it wears |
-| `mending` | is hp it gets back each second, which no blow holds back |
+| `mending` | is hp it gets back each second, beside what it regains by itself |
 | `step-noise` | multiplies how loud its steps are |
 | `hearing` | multiplies how faint a noise it hears |
 | `vision` | multiplies how far it sees |

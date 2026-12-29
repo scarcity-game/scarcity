@@ -479,8 +479,7 @@ themselves, draws and changes nothing, and is as of the area's `time`.
 - A rule that starts to read a stat adds its effect to `StatEffects`.
 - A skill that isn't discovered is never mentioned.
 - Seconds are game time, as if nothing strikes it meanwhile. `secondsUntilWhole`
-  is null when it is whole. What a blow holds back fades for ever, so
-  `secondsUntilRecovered` is the time until 5% is left, and null from then on.
+  is null when it is whole.
 - **An action describes itself** (`Action.describe`), and `actions` lists what
   each says: `facts` (numbers with a `unit`), `needs` and `effects` (keys), and
   the `blow` it strikes. A new action implements it and nothing else changes on

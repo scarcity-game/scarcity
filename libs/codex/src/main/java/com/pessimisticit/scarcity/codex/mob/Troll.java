@@ -9,7 +9,7 @@ import com.pessimisticit.scarcity.world.model.mob.SpeciesProfile;
 import java.util.List;
 import java.util.Map;
 
-/** The troll: a {@link Giant} of the {@link Giantkin}. It heals fast, and half of that even while it is being hit. */
+/** The troll: a {@link Giant} of the {@link Giantkin}. It heals fast, also while it is being hit. */
 public final class Troll extends Giant implements Giantkin {
 
     /** Its prototype's name. */
@@ -35,7 +35,7 @@ public final class Troll extends Giant implements Giantkin {
                 .radius(0.5)
                 .hp(36.0)
                 .level(13.0)
-                .challenge(0.39)
+                .challenge(0.4)
                 .strength(9.0)
                 .dexterity(5.0)
                 .intelligence(2.0)
@@ -46,7 +46,6 @@ public final class Troll extends Giant implements Giantkin {
                 .naturalStrikeTime(1.1)
                 .naturalProtection(new Protection(3.5, 3.0, 3.0))
                 .regeneration(5 * Progression.REGENERATION)
-                .regenerationWhenStruck(0.5)
                 .skill("unarmed", 8.0)
                 .skill("clubs", 4.0)
                 .skill("dodging", 2.0)

@@ -95,7 +95,7 @@ class PotionsTest {
 
     @Test
     void healingGivesBackItsHpAtOnceNeverMoreThanAllAndThenALittleEachSecond() {
-        Creature hurt = hero().withRegenerationWhenStruck(0.0).struck(1.0, START);
+        Creature hurt = hero().struck(1.0, START);
         double share = 0.2 * 80.0;
         Creature big = ((Creature) hurt.withMaxHp(80.0)).struck(1.0, START);
         assertThat(big.maxHp()).isEqualTo(80.0);
@@ -108,7 +108,7 @@ class PotionsTest {
         Store store = store(big, "potion-of-healing", 1);
         act(store, DrinkAction.specFor(POTION));
         act(store, Room.waitFor(39.0));
-        double own = big.hpPerSecond() * big.healing().seconds(START + 40);
+        double own = 40 * big.hpPerSecond();
         assertThat(hero(store).hp()).as("0.5 hp/s for 30 s beside its own")
                 .isCloseTo(1.0 + share + 15.0 + own, within(1e-9));
         assertThat(WorldJson.MODEL.toJson(hero(store))).as("the end of the wait tidied it up")
@@ -128,7 +128,8 @@ class PotionsTest {
         Creature half = (Creature) hero().struck(0.5 * hero().maxHp(), START);
         Creature after = drunk(half, "potion-of-life");
         assertThat(after.maxHp()).isCloseTo(1.15 * half.maxHp(), within(1e-12));
-        assertThat(after.hp() / after.maxHp()).isBetween(0.5, 0.501);
+        assertThat(after.hp() / after.maxHp()).as("and what it regained in the second it drank")
+                .isCloseTo(half.asOf(START + 1).hp() / half.maxHp(), within(1e-9));
     }
 
     @Test

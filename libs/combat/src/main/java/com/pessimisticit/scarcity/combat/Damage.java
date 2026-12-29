@@ -34,8 +34,8 @@ import java.util.Map;
  * {@code bloodColor} that lost hp first triggers {@code bleed}, with the fraction of its hp it lost. A creature that
  * lost hp and lives discovers {@link Progression#TOUGHNESS} ({@code discover-skill}) if it has not.
  * What gets through the armour a shell takes first ({@link Uses.Use#ABSORB}), as far as it goes.
- * Its hp is first brought up to date with what it regained ({@link Entity#asOf}), and losing any suppresses its
- * regeneration ({@link Creature#struck}).
+ * Its hp is first brought up to date with what it regained ({@link Entity#asOf}), and it regains hp
+ * from then on ({@link Creature#struck}).
  * {@code damageTypes} is how the blow splits by type. A target that is gone or has no {@code hp} is skipped, with
  * no draw.
  */
@@ -165,10 +165,7 @@ public final class Damage implements Effect<Damage.Params> {
         }
     }
 
-    /**
-     * {@code target} left with {@code after} hp at {@code time}: a creature that lost any has its regeneration held
-     * back.
-     */
+    /** {@code target} left with {@code after} hp at {@code time}, from when a creature that lost any regains it. */
     private Entity left(Entity target, double after, double time) {
         return after < target.hp() && target instanceof Creature creature ? creature.struck(after, time)
                 : target.withHp(after);

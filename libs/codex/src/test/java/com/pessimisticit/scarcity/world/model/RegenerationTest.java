@@ -14,11 +14,14 @@ class RegenerationTest {
     }
 
     @Test
-    void itRegainsHpSlowlyAfterABlowThenAtItsRateAndStopsWhenWhole() {
+    void itRegainsHpAtItsRateFromTheBlowOnAndStopsWhenWhole() {
         Creature goblin = hurt("goblin", 1.0, 0.0);
         double rate = goblin.hpPerSecond();
-        assertThat(goblin.asOf(1.0).hp() - 1.0).isBetween(0.1 * rate, 0.15 * rate);
-        assertThat(goblin.asOf(200.0).hp() - goblin.asOf(199.0).hp()).isCloseTo(rate, within(1e-3 * rate));
+        assertThat(goblin.asOf(1.0).hp()).isCloseTo(1.0 + rate, within(1e-12));
+        assertThat(goblin.asOf(200.0).hp()).isCloseTo(1.0 + 200 * rate, within(1e-9));
+        assertThat(goblin.asOf(70.0).asOf(200.0).hp()).as("however the time is split")
+                .isCloseTo(goblin.asOf(200.0).hp(), within(1e-9));
+        assertThat(hurt("goblin", 1.0, 50.0).asOf(40.0).hp()).as("an earlier time").isEqualTo(1.0);
         Creature whole = (Creature) goblin.asOf(10_000.0);
         assertThat(whole.hp()).isEqualTo(whole.maxHp());
         assertThat(whole.healing()).as("nothing left to keep").isNull();
@@ -45,24 +48,14 @@ class RegenerationTest {
     }
 
     @Test
-    void aTrollStruckEverySecondStillRegainsHalfItsRate() {
+    void neitherABlowNorLastingDamageSlowsItsRegeneration() {
         Creature troll = hurt("troll", 10.0, 0.0);
         double regained = 0;
         for (int second = 1; second <= 10; second++) {
-            double healed = troll.asOf(second).hp();
-            regained += healed - 10.0;
-            troll = troll.struck(10.0, second);
+            regained += troll.asOf(second).hp() - 10.0;
+            troll = second % 2 == 0 ? troll.struck(10.0, second) : (Creature) troll.asOf(second).withHp(10.0);
         }
-        assertThat(regained).isBetween(5 * troll.hpPerSecond(), 5.5 * troll.hpPerSecond());
-    }
-
-    @Test
-    void lastingDamageLowersHpAndLeavesTheHealingRunning() {
-        Creature struck = (Creature) hurt("goblin", 4.0, 0.0).asOf(100.0);
-        Entity poisoned = struck.withHp(struck.hp() - 1.0);
-        assertThat(poisoned.asOf(110.0).hp() - poisoned.hp())
-                .isCloseTo(struck.asOf(110.0).hp() - struck.hp(), within(1e-12));
-        assertThat(struck.struck(struck.hp() - 1.0, 100.0).asOf(110.0).hp()).isLessThan(poisoned.asOf(110.0).hp());
+        assertThat(regained).isCloseTo(10 * troll.hpPerSecond(), within(1e-9));
     }
 
     @Test
@@ -96,9 +89,13 @@ class RegenerationTest {
     }
 
     @Test
-    void theHealingIsReadBackAsWritten() {
+    void theHealingIsReadBackAsWrittenAndWithTheKeysItOnceHad() {
         Entity goblin = hurt("goblin", 3.0, 12.0).withId("entity:00000000-0000-4000-8000-0000000000d1");
-        assertThat(((Creature) WorldJson.MODEL.fromJson(WorldJson.MODEL.toJson(goblin), Entity.class)).healing())
-                .isEqualTo(new Healing(12.0, 0.9));
+        String json = WorldJson.MODEL.toJson(goblin);
+        assertThat(WorldJson.MODEL.fromJson(json, Entity.class)).isEqualTo(goblin);
+        String old = json.replace("\"healing\":{\"at\":12.0}",
+                "\"regenerationWhenStruck\":0.5,\"healing\":{\"at\":12.0,\"suppression\":0.9}");
+        assertThat(old).isNotEqualTo(json);
+        assertThat(WorldJson.MODEL.fromJson(old, Entity.class)).isEqualTo(goblin);
     }
 }

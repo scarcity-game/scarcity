@@ -37,7 +37,7 @@ public final class Orc extends Humanoid implements Goblinkin {
                 .radius(0.3)
                 .hp(14.0)
                 .level(5.7)
-                .challenge(0.15)
+                .challenge(0.13)
                 .strength(4.0)
                 .dexterity(4.0)
                 .intelligence(2.0)
