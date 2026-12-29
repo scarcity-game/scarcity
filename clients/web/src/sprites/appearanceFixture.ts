@@ -80,7 +80,7 @@ export function drawnAs(prototype: string) {
 }
 
 /** The look of a `wearing` entry's item, and the quality its word names (`Quality.ofWorn`), if any. */
-function lookOf(entry: string): { look: Look; quality: string | undefined } {
+function codexLook(entry: string): { look: Look; quality: string | undefined } {
   const quality = QUALITIES.find((word) => entry.startsWith(`${word}-`));
   const item = quality === undefined ? entry : entry.slice(quality.length + 1);
   const look = appearancesFile.equipment[item];
@@ -99,7 +99,7 @@ export function dressedAs(prototype: string, items: string[]) {
   const colours = { ...appearance.colours };
   const equipment: GameWorn[] = [];
   for (const entry of items) {
-    const { look, quality } = lookOf(entry);
+    const { look, quality } = codexLook(entry);
     for (const [slot, colour] of Object.entries(look.recolour ?? {}))
       if (slot in colours) colours[slot] = colour;
     equipment.push({

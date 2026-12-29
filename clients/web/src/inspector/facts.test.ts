@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import type { Resource } from '../resources/cache.ts';
+import { resourceName } from '../resources/resourceName.ts';
 import {
   MISSING,
   actionOf,
   areaFacts,
   entityFacts,
   stairsFacts,
-  nameOf,
   plainNumber,
   type Fact,
 } from './facts.ts';
@@ -205,7 +205,7 @@ describe('areaFacts', () => {
   });
 });
 
-describe('plainNumber and nameOf', () => {
+describe('plainNumber and resourceName', () => {
   it('shows 4 significant figures and the exact number as the tooltip', () => {
     expect(plainNumber(0.1 + 0.2)).toEqual({ value: '0.3', title: '0.30000000000000004' });
     expect(plainNumber(3.71).value).toBe('3.71');
@@ -214,9 +214,9 @@ describe('plainNumber and nameOf', () => {
   });
 
   it('names by name, else prototype, else id', () => {
-    expect(nameOf(resource({ name: 'pillar', prototype: 'p' }))).toBe('pillar');
-    expect(nameOf(resource({ prototype: 'mouse' }))).toBe('mouse');
-    expect(nameOf(resource({}))).toBe('entity:1');
+    expect(resourceName(resource({ name: 'pillar', prototype: 'p' }))).toBe('pillar');
+    expect(resourceName(resource({ prototype: 'mouse' }))).toBe('mouse');
+    expect(resourceName(resource({}))).toBe('entity:1');
   });
 
   it('shows the direction of stairs, and nothing for other entities', () => {

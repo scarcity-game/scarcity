@@ -1,8 +1,8 @@
 // What the entity can strike, and the stairs it can take, from where it stands. The server decides; these are its rules
 // (`docs/action-types.md`, `strike` and `traverse`) read from what the view holds, so the bar offers what will be taken.
-import { polygonOf, positionOf, type Point } from '../../components/shapes.ts';
+import { polygonOf, entityPoint } from '../../components/shapes.ts';
 import { isRemembered, type Resource } from '../../resources/cache.ts';
-import { field, numberField } from '../../resources/fields.ts';
+import { field, numberField, type Point } from '../../resources/fields.ts';
 
 /** The reach of a bare fist, for an entity with no weapon of its own (`docs/items.md`, "Weapons"). */
 const FIST_REACH = 0.3;
@@ -26,8 +26,8 @@ export function strikeReach(entity: Resource): number {
 }
 
 function distanceBetween(one: Resource, other: Resource): number {
-  const from = positionOf(one);
-  const to = positionOf(other);
+  const from = entityPoint(one);
+  const to = entityPoint(other);
   return from && to ? Math.hypot(from.x - to.x, from.y - to.y) : Infinity;
 }
 
@@ -88,7 +88,7 @@ function blocks(
   if (entity.entityKind !== 'fixed' || entity.overlap === true) return false;
   const polygon = polygonOf(entity, view);
   if (polygon) return crossesPolygon(from, to, polygon);
-  const centre = positionOf(entity);
+  const centre = entityPoint(entity);
   const radius = numberField(entity, 'radius');
   return centre !== null && radius !== undefined && crossesCircle(from, to, centre, radius);
 }
@@ -99,8 +99,8 @@ export function wallBetween(
   other: Resource,
   view: ReadonlyMap<string, Resource>,
 ): boolean {
-  const from = positionOf(one);
-  const to = positionOf(other);
+  const from = entityPoint(one);
+  const to = entityPoint(other);
   if (!from || !to) return false;
   return [...view.values()].some(
     (entity) => entity.id !== one.id && entity.id !== other.id && blocks(entity, from, to, view),

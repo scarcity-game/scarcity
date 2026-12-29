@@ -1,7 +1,7 @@
 import { healthBand, healthOf, healthShare } from '../game/health.ts';
 import { isRemembered, type Resource } from '../resources/cache.ts';
 import { drawnRadius } from '../sprites/choice.ts';
-import { positionOf, toSvg } from './shapes.ts';
+import { entityPoint, toSvg } from './shapes.ts';
 
 // Metres, so the bars scale with the map. A small creature's bar is still wide enough to read.
 const MIN_WIDTH = 0.5;
@@ -13,7 +13,7 @@ const CREATURES: readonly unknown[] = ['mob', 'npc', 'player'];
 function HealthBar({ entity }: { entity: Resource }) {
   const health = healthOf(entity);
   const share = health && healthShare(health);
-  const position = positionOf(entity);
+  const position = entityPoint(entity);
   if (share === null || !position) return null;
   const { x, y } = toSvg(position);
   const radius = drawnRadius(entity);

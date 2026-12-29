@@ -1,6 +1,6 @@
 import { field, numberField } from '../resources/fields.ts';
 import type { Resource } from '../resources/cache.ts';
-import { nameOf } from './facts.ts';
+import { resourceName } from '../resources/resourceName.ts';
 
 export const CHILD_ORDERS = [
   { value: 'kind', label: 'kind' },
@@ -64,7 +64,7 @@ export function ordered(
   const keyed = children.map((child) => ({
     child,
     rank: rankOf(child),
-    name: nameOf(child),
+    name: resourceName(child),
     metres: (own && metresBetween(own, child)) ?? Infinity,
   }));
   type Keyed = (typeof keyed)[number];

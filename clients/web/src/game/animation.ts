@@ -1,7 +1,8 @@
-import type { LogChange, LogEntry } from '../log/types.ts';
+import { stopResult } from '../log/results.ts';
+import type { LogChange, LogEntry, LogKind } from '../log/types.ts';
 import type { Resource } from '../resources/cache.ts';
 import { applyEntry } from '../replay/replay.ts';
-import { field } from '../resources/fields.ts';
+import { pointOf, type Point } from '../resources/fields.ts';
 
 /**
  * Presentation only. An advance plays for a fixed wall time, the viewer's preference (`PREFS.animationDuration`,
@@ -16,11 +17,6 @@ export const DEFAULT_ANIMATION_MS = 500;
 /** The duration that means "no animation": every advance snaps to its end state. */
 export const SKIP_ANIMATION = 0;
 
-export interface Point {
-  x: number;
-  y: number;
-}
-
 /** One advance: the entries that share an `advance` (`docs/log.md`). */
 export interface Advance {
   entries: readonly LogEntry[];
@@ -29,7 +25,7 @@ export interface Advance {
 }
 
 /** The entries that show something happening. Intents and snapshots change nothing on the screen. */
-const PLAYABLE = new Set([
+const PLAYABLE: ReadonlySet<string> = new Set<LogKind>([
   'action-start',
   'action-progress',
   'action-end',
@@ -76,13 +72,6 @@ export function lerpPoint(from: Point, to: Point, progress: number): Point {
   return { x: from.x + (to.x - from.x) * progress, y: from.y + (to.y - from.y) * progress };
 }
 
-export function pointOf(value: unknown): Point | null {
-  const point = value as Partial<Point> | null | undefined;
-  return point && typeof point.x === 'number' && typeof point.y === 'number'
-    ? { x: point.x, y: point.y }
-    : null;
-}
-
 /**
  * A segment one entity moves along: from `from` at `start` to `to` at `end`, both as a fraction (0 to 1)
  * of the advance's playing time.
@@ -104,15 +93,11 @@ export interface Motion {
 export function motionTarget(entry: LogEntry, change: LogChange): Point | null {
   const resulting = pointOf(change.state?.position);
   if (entry.kind === 'action-interrupted' && entry.resource === change.id) {
-    return resulting ?? interruptedAt(entry);
+    // The mover stays where it stopped, it never goes on to `params.to`.
+    return resulting ?? stopResult(entry).stoppedAt;
   }
   if (entry.kind !== 'action-end' || entry.resource !== change.id) return resulting;
   return actionTarget(entry) ?? resulting;
-}
-
-/** Where an interrupted step stopped: the mover stays there, it never goes on to `params.to`. */
-function interruptedAt(entry: LogEntry): Point | null {
-  return pointOf(field(entry.result, 'stoppedAt'));
 }
 
 function actionTarget(entry: LogEntry): Point | null {
@@ -129,9 +114,8 @@ function actionTarget(entry: LogEntry): Point | null {
 }
 
 function stepTarget(entry: LogEntry, to: unknown): Point | null {
-  const stopped =
-    field(entry.result, 'reached') === false ? pointOf(field(entry.result, 'stoppedAt')) : null;
-  return stopped ?? pointOf(to);
+  const { reached, stoppedAt } = stopResult(entry);
+  return (reached === false ? stoppedAt : null) ?? pointOf(to);
 }
 
 /** A log entry placed on the advance's playing time: `at` is a fraction (0 to 1) of it. */
@@ -199,7 +183,11 @@ function clamp01(value: number): number {
 }
 
 /** The entries that carry an entity's own action to a position: the end, an interruption, a channel's progress. */
-const MOVES_OWN = new Set(['action-end', 'action-interrupted', 'action-progress']);
+const MOVES_OWN: ReadonlySet<string> = new Set<LogKind>([
+  'action-end',
+  'action-interrupted',
+  'action-progress',
+]);
 
 /**
  * Finds the segments the entries of an advance move entities along, each from the game time its

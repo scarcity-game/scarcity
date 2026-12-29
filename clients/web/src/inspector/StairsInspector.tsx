@@ -3,7 +3,7 @@ import type { Resource } from '../resources/cache.ts';
 import { areaPath } from '../resources/routeIds.ts';
 import { EntityPanel } from './EntityPanel.tsx';
 import type { CellLookup } from './cellFacts.ts';
-import { nameOf } from './facts.ts';
+import { resourceName } from '../resources/resourceName.ts';
 import { useStairsDestination, type Destination } from './useStairsDestination.ts';
 
 /**
@@ -15,7 +15,7 @@ function GoToLevel({ gameId, destination }: { gameId: string; destination: Desti
     case 'found':
       return (
         <Link className="inspector-go" to={areaPath(gameId, destination.area.id)}>
-          Go to {nameOf(destination.area)}
+          Go to {resourceName(destination.area)}
         </Link>
       );
     case 'loading':
@@ -52,7 +52,7 @@ interface StairsInspectorProps {
 export function StairsInspector(props: StairsInspectorProps) {
   const { stairs, gameId, stale, resources, now } = props;
   const destination = useStairsDestination(stairs);
-  const leadsTo = destination.status === 'found' ? nameOf(destination.area) : undefined;
+  const leadsTo = destination.status === 'found' ? resourceName(destination.area) : undefined;
   return (
     <>
       <EntityPanel resource={stairs} {...{ stale, resources, leadsTo, now }} />

@@ -27,7 +27,7 @@ function patternNamed(sprites: SpriteManifest, name: unknown): string | undefine
  * The look of a material: the game's pattern for it, else the manifest's default, else a neutral
  * grey. Data lookups only; nothing here knows a material's name.
  */
-export function lookOf(
+export function materialLook(
   material: unknown,
   materialPatterns?: unknown,
   sprites: SpriteManifest = manifest,

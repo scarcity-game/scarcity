@@ -1,5 +1,5 @@
 // The geometry of the steps the player's controls ask for (`docs/action-types.md`, `step`), in world units (y up).
-import type { Point } from '../../components/shapes.ts';
+import type { Point } from '../../resources/fields.ts';
 
 /** How far one arrow key steps, in metres. */
 export const KEY_STEP = 1;

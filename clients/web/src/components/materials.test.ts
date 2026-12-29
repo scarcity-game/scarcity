@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { manifest, type SpriteManifest } from '../sprites/manifest.ts';
-import { fillOf, lookOf, NEUTRAL_FILL, patternId } from './materials.ts';
+import { fillOf, materialLook, NEUTRAL_FILL, patternId } from './materials.ts';
 
 const sprites = {
   patterns: {
@@ -10,9 +10,9 @@ const sprites = {
   materials: { granite: 'ashlar', oak: 'timber', ghost: 'missing' },
 } as unknown as SpriteManifest;
 
-describe('lookOf', () => {
+describe('materialLook', () => {
   it("prefers the game's pattern", () => {
-    expect(lookOf('granite', { granite: 'timber' }, sprites)).toEqual({
+    expect(materialLook('granite', { granite: 'timber' }, sprites)).toEqual({
       pattern: 'timber',
       color: '#222222',
     });
@@ -20,17 +20,19 @@ describe('lookOf', () => {
 
   it('falls back to the manifest default when the game has no map or no entry', () => {
     const ashlar = { pattern: 'ashlar', color: '#111111' };
-    expect(lookOf('granite', undefined, sprites)).toEqual(ashlar);
-    expect(lookOf('granite', { oak: 'timber' }, sprites)).toEqual(ashlar);
+    expect(materialLook('granite', undefined, sprites)).toEqual(ashlar);
+    expect(materialLook('granite', { oak: 'timber' }, sprites)).toEqual(ashlar);
   });
 
   it('ignores a game pattern the manifest does not have', () => {
-    expect(lookOf('oak', { oak: 'nope' }, sprites).pattern).toBe('timber');
+    expect(materialLook('oak', { oak: 'nope' }, sprites).pattern).toBe('timber');
   });
 
   it('is neutral grey for no material, an unknown material or a default naming no pattern', () => {
     for (const material of [undefined, 42, 'unknown', 'ghost', 'toString']) {
-      expect(lookOf(material, { ghost: 'also-missing' }, sprites)).toEqual({ color: NEUTRAL_FILL });
+      expect(materialLook(material, { ghost: 'also-missing' }, sprites)).toEqual({
+        color: NEUTRAL_FILL,
+      });
     }
   });
 });
@@ -38,9 +40,11 @@ describe('lookOf', () => {
 describe('bedrock, with the real manifest', () => {
   it('is drawn with its own pattern, whatever the game maps and when it maps nothing', () => {
     expect(manifest.patterns).toHaveProperty('bedrock');
-    expect(lookOf('bedrock', undefined).pattern).toBe('bedrock');
-    expect(lookOf('bedrock', { granite: 'setts' }).pattern).toBe('bedrock');
-    expect(lookOf('bedrock', { granite: 'setts' }).pattern).not.toBe(lookOf('granite').pattern);
+    expect(materialLook('bedrock', undefined).pattern).toBe('bedrock');
+    expect(materialLook('bedrock', { granite: 'setts' }).pattern).toBe('bedrock');
+    expect(materialLook('bedrock', { granite: 'setts' }).pattern).not.toBe(
+      materialLook('granite').pattern,
+    );
   });
 });
 

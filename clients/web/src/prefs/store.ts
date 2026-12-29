@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { Listeners } from '../listeners.ts';
 
 /**
  * One per-browser preference, kept in `localStorage` as JSON under its own key.
@@ -35,7 +36,7 @@ export function choicePreference<T extends string | number>(
   };
 }
 
-const listeners = new Set<() => void>();
+const listeners = new Listeners();
 // The last value read per key, with the stored text it came from: a snapshot stays the same
 // object until the stored text changes (`useSyncExternalStore` needs that for object values).
 const snapshots = new Map<string, { raw: string | null; value: unknown }>();
@@ -76,15 +77,15 @@ export function writePreference<T>(preference: Preference<T>, value: T): void {
   } catch {
     // Storage is blocked or full: the choice just isn't remembered.
   }
-  for (const listener of [...listeners]) listener();
+  listeners.notify();
 }
 
 function subscribe(listener: () => void): () => void {
-  listeners.add(listener);
+  const unsubscribe = listeners.subscribe(listener);
   // Another tab changed storage; every preference re-reads, and the unchanged ones keep their snapshot.
   window.addEventListener('storage', listener);
   return () => {
-    listeners.delete(listener);
+    unsubscribe();
     window.removeEventListener('storage', listener);
   };
 }

@@ -1,4 +1,5 @@
 import { exactQuantity, formatQuantity } from '../format/units.ts';
+import { finiteNumber } from '../resources/fields.ts';
 
 /**
  * The area's game time (`area.time`, `docs/actions.md` "Game time"). It
@@ -7,15 +8,15 @@ import { exactQuantity, formatQuantity } from '../format/units.ts';
  * unit; the exact seconds are the tooltip.
  */
 export function GameTimeReadout({ time }: { time: unknown }) {
-  const valid = typeof time === 'number' && Number.isFinite(time);
+  const seconds = finiteNumber(time);
   return (
     <p
       className="game-time"
       role="timer"
       aria-label="Game time"
-      title={valid ? exactQuantity(time, 'time') : undefined}
+      title={seconds === undefined ? undefined : exactQuantity(seconds, 'time')}
     >
-      game time {valid ? formatQuantity(time, 'time') : '—'}
+      game time {seconds === undefined ? '—' : formatQuantity(seconds, 'time')}
     </p>
   );
 }

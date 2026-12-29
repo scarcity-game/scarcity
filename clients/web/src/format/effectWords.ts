@@ -210,21 +210,17 @@ export function enchantmentWords(item: Resource): Worded | null {
 
 type Tell = (draught: unknown, write: Numbers) => string;
 
-function numberOf(draught: unknown, key: string): number {
-  return numberField(draught, key) ?? 0;
-}
-
 /** By the first effect it sets off. */
 const DRAUGHTS: Readonly<Record<string, Tell>> = {
   heal: (draught, write) =>
     `heals ${amountWords(field(draught, 'amount'), 'hp', write)}, then ${templateWords(field(draught, 'effectTemplate'), write)}`,
   affect: (draught, write) => templateWords(field(draught, 'effectTemplate'), write),
   'gain-max-hp': (draught, write) =>
-    `raises max hp by ${write.shareOf(numberOf(draught, 'share'))} it, for good`,
+    `raises max hp by ${write.shareOf(numberField(draught, 'share') ?? 0)} it, for good`,
   'gain-strength': (draught, write) =>
-    `raises strength by ${write.number(numberOf(draught, 'strength'))}, for good`,
+    `raises strength by ${write.number(numberField(draught, 'strength') ?? 0)}, for good`,
   'gain-experience': (draught, write) =>
-    `gives the experience of ${write.number(numberOf(draught, 'levels'))} of a level`,
+    `gives the experience of ${write.number(numberField(draught, 'levels') ?? 0)} of a level`,
 };
 
 /** What drinking `item` does; null for one that is no potion. */

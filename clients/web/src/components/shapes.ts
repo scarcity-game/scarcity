@@ -1,10 +1,6 @@
 import type { Resource } from '../resources/cache.ts';
+import { pointOf, type Point } from '../resources/fields.ts';
 import type { Box } from './viewport.ts';
-
-export interface Point {
-  x: number;
-  y: number;
-}
 
 /** A rectangle in world units, y up (`docs/areas.md` "Shapes"). */
 export interface WorldBounds {
@@ -14,22 +10,23 @@ export interface WorldBounds {
   maxY: number;
 }
 
-function isPoint(value: unknown): value is Point {
-  const point = value as Partial<Point> | null | undefined;
-  return !!point && Number.isFinite(point.x) && Number.isFinite(point.y);
-}
-
 /** The entity's `position` (a polygon entity's is its centroid), or null. */
-export function positionOf(entity: Resource): Point | null {
-  return isPoint(entity.position) ? { x: entity.position.x, y: entity.position.y } : null;
+export function entityPoint(entity: Resource): Point | null {
+  return pointOf(entity.position);
 }
 
 /** The area's cells by id (`docs/areas.md` "Cells"). */
 export type Cells = ReadonlyMap<string, Resource>;
 
 function pointsOf(polygon: unknown): Point[] | null {
-  if (!Array.isArray(polygon) || polygon.length < 3 || !polygon.every(isPoint)) return null;
-  return polygon.map(({ x, y }) => ({ x, y }));
+  if (!Array.isArray(polygon) || polygon.length < 3) return null;
+  const points: Point[] = [];
+  for (const vertex of polygon) {
+    const point = pointOf(vertex);
+    if (point === null) return null;
+    points.push(point);
+  }
+  return points;
 }
 
 /** The cell a wall names (`cell`), when it is loaded. */
@@ -48,7 +45,7 @@ export function polygonOf(entity: Resource, cells?: Cells): Point[] | null {
 }
 
 function circleBounds(entity: Resource): WorldBounds | null {
-  const pos = positionOf(entity);
+  const pos = entityPoint(entity);
   const radius = typeof entity.radius === 'number' && entity.radius > 0 ? entity.radius : 0;
   return (
     pos && {

@@ -11,8 +11,9 @@ import {
 } from '../format/units.ts';
 import { actionObject, doing } from '../format/actionWords.ts';
 import { draughtWords, effectName, effectState, enchantmentWords } from '../format/effectWords.ts';
-import { field } from '../resources/fields.ts';
-import { boundsOfEntity, cellOf, polygonOf, sizeOf } from '../components/shapes.ts';
+import { actionInProgressOf, finiteNumber } from '../resources/fields.ts';
+import { resourceName } from '../resources/resourceName.ts';
+import { boundsOfEntity, cellOf, entityPoint, polygonOf, sizeOf } from '../components/shapes.ts';
 import { cellFacts, cellKeyFacts, type CellLookup } from './cellFacts.ts';
 import { isRemembered, type Resource } from '../resources/cache.ts';
 import { numberAt, workingOn } from '../resources/timedEffects.ts';
@@ -36,32 +37,30 @@ export const MISSING = '—';
 
 const NOTHING: Shown = { value: MISSING };
 
-function numberOf(value: unknown): number | null {
-  return typeof value === 'number' && Number.isFinite(value) ? value : null;
-}
-
 function textOf(value: unknown): string {
   return typeof value === 'string' && value !== '' ? value : MISSING;
 }
 
 /** A number without a unit (hp), or "—"; 4 significant figures, the exact number as the tooltip. */
 export function plainNumber(value: unknown): Shown {
-  const parsed = numberOf(value);
-  return parsed === null ? NOTHING : { value: formatNumber(parsed), title: exactNumber(parsed) };
+  const parsed = finiteNumber(value);
+  return parsed === undefined
+    ? NOTHING
+    : { value: formatNumber(parsed), title: exactNumber(parsed) };
 }
 
 /** A physical quantity in the unit that fits it, or "—" when the server didn't send one. */
 export function quantityOf(value: unknown, quantity: Quantity): Shown {
-  const parsed = numberOf(value);
-  return parsed === null
+  const parsed = finiteNumber(value);
+  return parsed === undefined
     ? NOTHING
     : { value: formatQuantity(parsed, quantity), title: exactQuantity(parsed, quantity) };
 }
 
 /** The diameter (2 × radius, `docs/areas.md`, "Shapes"). */
 export function diameterOf(radius: unknown): Shown {
-  const radiusValue = numberOf(radius);
-  return radiusValue === null ? NOTHING : quantityOf(2 * radiusValue, 'length');
+  const radiusValue = finiteNumber(radius);
+  return radiusValue === undefined ? NOTHING : quantityOf(2 * radiusValue, 'length');
 }
 
 /** Whether others can overlap it. `overlap` is always written; absent reads as false. */
@@ -69,11 +68,13 @@ export function collisionOf(overlap: unknown): string {
   return overlap === true ? 'others can overlap it' : 'solid: others cannot overlap it';
 }
 
-/** A position, scaled like a length. */
-export function positionOf(position: unknown): Shown {
-  const x = numberOf(field(position, 'x'));
-  const y = numberOf(field(position, 'y'));
-  return x === null || y === null ? NOTHING : { value: formatPoint(x, y), title: exactPoint(x, y) };
+/** Where an entity or a cell is, scaled like a length. */
+export function positionFact(resource: Resource): Fact {
+  const point = entityPoint(resource);
+  const shown = point
+    ? { value: formatPoint(point.x, point.y), title: exactPoint(point.x, point.y) }
+    : NOTHING;
+  return { label: 'position', ...shown };
 }
 
 /** What the action in progress is done to, in words: " goblin", or nothing. */
@@ -82,7 +83,7 @@ function objectText(params: unknown, lookup?: CellLookup): string {
   if (object === null) return '';
   if ('skill' in object) return ` ${object.skill}`;
   const target = lookup?.get(object.id);
-  return target ? ` ${nameOf(target)}` : ' something';
+  return target ? ` ${resourceName(target)}` : ' something';
 }
 
 /** Where the panel looks things up: the area's resources, and the game time now. */
@@ -108,14 +109,14 @@ export function actionOf(entity: Resource, around: Surroundings = {}): Shown {
 }
 
 function actionNow(entity: Resource, { resources, now }: Surroundings): Shown {
-  const action = entity.actionInProgress as Record<string, unknown> | undefined;
-  if (!action || typeof action !== 'object') return { value: 'idle' };
-  const end = numberOf(action.end);
-  const left = end === null || end >= FOREVER || now === undefined ? 0 : end - now;
+  const action = actionInProgressOf(entity);
+  if (action === undefined) return { value: 'idle' };
+  const { end } = action;
+  const left = end === undefined || end >= FOREVER || now === undefined ? 0 : end - now;
   const time = left > 0 ? `, ${formatQuantity(left, 'time')} left` : '';
   return {
     value: `${doing(textOf(action.type))}${objectText(action.params, resources)}${time}`,
-    title: exactJson(action),
+    title: exactJson(entity.actionInProgress),
   };
 }
 
@@ -161,7 +162,7 @@ function moreFacts(entity: Resource, cells?: CellLookup): Fact[] {
     ...shapeFacts(entity, cells),
     ...wallCellFacts(entity, cells),
     { label: 'collision', value: collisionOf(entity.overlap) },
-    { label: 'position', ...positionOf(entity.position) },
+    positionFact(entity),
   ];
 }
 
@@ -169,7 +170,7 @@ function moreFacts(entity: Resource, cells?: CellLookup): Fact[] {
 function hpFacts(entity: Resource): Fact[] {
   if (entity.damageable !== true) return [];
   const hp = plainNumber(entity.hp);
-  if (numberOf(entity.maxHp) === null) return [{ label: 'hp', ...hp }];
+  if (finiteNumber(entity.maxHp) === undefined) return [{ label: 'hp', ...hp }];
   const most = plainNumber(entity.maxHp);
   return [
     { label: 'hp', value: `${hp.value} / ${most.value}`, title: `${hp.title} / ${most.title}` },
@@ -186,8 +187,9 @@ function numberFacts(entity: Resource, keys: readonly string[]): Fact[] {
 /** The character level and the progress to the next; no row for what has no attributes. */
 function levelFacts(entity: Resource): Fact[] {
   if (entity.level === undefined) return [];
-  const level = numberOf(entity.level);
-  const shown = level === null ? NOTHING : { value: formatLevel(level), title: exactNumber(level) };
+  const level = finiteNumber(entity.level);
+  const shown =
+    level === undefined ? NOTHING : { value: formatLevel(level), title: exactNumber(level) };
   return [{ label: 'level', ...shown }];
 }
 
@@ -235,8 +237,8 @@ function workingFacts(entity: Resource, { now }: Surroundings): Fact[] {
 
 /** What the prize does for the creature that holds it (docs/items.md, "The prize"). */
 function mightFacts(entity: Resource): Fact[] {
-  const might = numberOf(entity.might);
-  return might === null
+  const might = finiteNumber(entity.might);
+  return might === undefined
     ? []
     : [
         {
@@ -300,14 +302,4 @@ export function factsOf(resource: Resource, around: Surroundings = {}): Facts {
     default:
       return entityFacts(resource, around);
   }
-}
-
-/** What a resource is called in lists and headings: its name, else its kind, else its id. */
-export function nameOf(resource: Resource): string {
-  if (typeof resource.name === 'string' && resource.name !== '') return resource.name;
-  if (typeof resource.prototype === 'string') return resource.prototype;
-  if (resource.resourceKind === 'cell' && typeof resource.kind === 'string') {
-    return `${resource.kind} cell`;
-  }
-  return resource.id;
 }

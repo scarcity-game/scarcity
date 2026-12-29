@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Resource } from '../resources/cache.ts';
-import { entityFacts, factsOf, nameOf } from './facts.ts';
+import { resourceName } from '../resources/resourceName.ts';
+import { entityFacts, factsOf } from './facts.ts';
 
 function cell(id: string, state: Record<string, unknown>): Resource {
   return {
@@ -70,7 +71,7 @@ describe('a cell picked on the map', () => {
   });
 
   it('is named by its kind', () => {
-    expect(nameOf(floor)).toBe('floor cell');
+    expect(resourceName(floor)).toBe('floor cell');
   });
 });
 

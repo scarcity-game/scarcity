@@ -1,6 +1,6 @@
 // What works on a creature, as its resource says it: for a while (`docs/creatures.md` "Timed effects"), or for as long
 // as it wears something enchanted (`docs/items.md` "Enchantments").
-import { field, numberField } from './fields.ts';
+import { field, listField, numberField } from './fields.ts';
 
 /** An effect at work. */
 export interface TimedEffect {
@@ -92,20 +92,15 @@ function readWorn(worn: unknown, maxHp: number, time: number): TimedEffect | nul
     : { ...effect, changes, uses, worn: 'own', level: undefined };
 }
 
-function listOf(entity: unknown, key: string): unknown[] {
-  const listed = field<unknown>(entity, key);
-  return Array.isArray(listed) ? listed : [];
-}
-
 /** The effects at work on `entity` at game time `time`: one that has ended may still be listed, and does nothing. */
 export function workingOn(entity: unknown, time: number | undefined): TimedEffect[] {
   if (time === undefined) return [];
   const maxHp = numberField(entity, 'maxHp') ?? 0;
   return [
-    ...listOf(entity, 'timedEffects')
+    ...listField(entity, 'timedEffects')
       .flatMap((each) => readEffect(each) ?? [])
       .filter(({ until }) => until === undefined || time < until),
-    ...listOf(entity, 'enchantments').flatMap((worn) => readWorn(worn, maxHp, time) ?? []),
+    ...listField(entity, 'enchantments').flatMap((worn) => readWorn(worn, maxHp, time) ?? []),
   ];
 }
 

@@ -1,5 +1,5 @@
 // The way to a point (`docs/actions.md` "The way to a point"): planned by the server, which knows what fits where.
-import type { Point } from '../components/shapes.ts';
+import type { Point } from '../resources/fields.ts';
 import type { Request } from '../resources/worldApi.ts';
 
 export interface Way {

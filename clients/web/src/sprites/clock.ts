@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState } from 'react';
+import { Listeners } from '../listeners.ts';
 
 /** How often the clock tells its listeners the time has moved (wall ms). The shortest frame is 120 ms. */
 export const CLOCK_TICK_MS = 40;
@@ -21,7 +22,7 @@ export class SpriteClock {
   private ms = 0;
   private settings: ClockSettings = { running: false, rate: 1 };
   private lastWall: number;
-  private readonly listeners = new Set<() => void>();
+  private readonly listeners = new Listeners();
   private timer: ReturnType<typeof setInterval> | null = null;
 
   constructor(private readonly wall: () => number = () => performance.now()) {
@@ -38,10 +39,10 @@ export class SpriteClock {
   }
 
   subscribe = (listener: () => void): (() => void) => {
-    this.listeners.add(listener);
+    const unsubscribe = this.listeners.subscribe(listener);
     this.sync();
     return () => {
-      this.listeners.delete(listener);
+      unsubscribe();
       this.sync();
     };
   };
@@ -49,7 +50,7 @@ export class SpriteClock {
   /** Moves the clock to the wall time and tells the listeners. */
   tick(): void {
     this.advance();
-    for (const listener of [...this.listeners]) listener();
+    this.listeners.notify();
   }
 
   private advance(): void {

@@ -1,9 +1,9 @@
-import type { LogEntry, LogPage } from '../log/types.ts';
+import type { LogEntry, LogKind, LogPage } from '../log/types.ts';
 
 export type FetchKindPage = (
   after: number,
   limit: number,
-  kind: string | undefined,
+  kind: LogKind | undefined,
   signal?: AbortSignal,
 ) => Promise<LogPage>;
 

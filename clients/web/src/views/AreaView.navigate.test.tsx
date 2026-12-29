@@ -1,6 +1,6 @@
 import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Point } from '../components/shapes.ts';
+import type { Point } from '../resources/fields.ts';
 import { deferred } from '../test/mockApi.ts';
 import {
   goTo,

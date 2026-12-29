@@ -1,11 +1,11 @@
 import type { NavigationOverlay } from '../game/control/useNavigation.ts';
 import type { Resource } from '../resources/cache.ts';
 import { drawnRadius } from '../sprites/choice.ts';
-import { positionOf, toSvg } from './shapes.ts';
+import { entityPoint, toSvg } from './shapes.ts';
 
 /** The creature the way goes up to. */
 function AimRing({ aim }: { aim: Resource }) {
-  const position = positionOf(aim);
+  const position = entityPoint(aim);
   if (!position) return null;
   const { x, y } = toSvg(position);
   const radius = drawnRadius(aim) + 0.1;

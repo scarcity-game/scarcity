@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { Listeners } from '../listeners.ts';
 import type { LogEntry, LogPage } from './types.ts';
 
 export type FetchPage = (after: number, limit: number, signal?: AbortSignal) => Promise<LogPage>;
@@ -31,8 +32,8 @@ export class LogStore {
   private gen = 0;
   private timer: ReturnType<typeof setTimeout> | null = null;
   private controller: AbortController | null = null;
-  private readonly listeners = new Set<() => void>();
-  private readonly readListeners = new Set<(seq: number) => void>();
+  private readonly listeners = new Listeners();
+  private readonly readListeners = new Listeners<[seq: number]>();
   private readonly pollMs: number;
   private readonly pageSize: number;
   private readonly max: number;
@@ -50,20 +51,10 @@ export class LogStore {
 
   getError = (): string | null => this.error;
 
-  subscribe = (listener: () => void): (() => void) => {
-    this.listeners.add(listener);
-    return () => {
-      this.listeners.delete(listener);
-    };
-  };
+  subscribe = this.listeners.subscribe;
 
   /** Told the seq the log has been read through, after each read and for a seq already read. */
-  onRead(listener: (seq: number) => void): () => void {
-    this.readListeners.add(listener);
-    return () => {
-      this.readListeners.delete(listener);
-    };
-  }
+  onRead = this.readListeners.subscribe;
 
   start(): void {
     if (this.running) return;
@@ -130,11 +121,11 @@ export class LogStore {
   }
 
   private emit(): void {
-    for (const listener of [...this.listeners]) listener();
+    this.listeners.notify();
   }
 
   private emitRead(): void {
-    for (const listener of [...this.readListeners]) listener(this.lastSeq);
+    this.readListeners.notify(this.lastSeq);
   }
 
   private clearTimer(): void {

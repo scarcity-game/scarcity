@@ -1,4 +1,4 @@
-import { positionOf } from '../../components/shapes.ts';
+import { entityPoint } from '../../components/shapes.ts';
 import { perceives, wallsOf } from '../../log/sight.ts';
 import { isRemembered, type Resource } from '../../resources/cache.ts';
 import { apart } from './steps.ts';
@@ -16,13 +16,13 @@ export function mobsInSight(
   view: ReadonlyMap<string, Resource>,
   time: number | undefined,
 ): Resource[] {
-  const from = positionOf(viewer);
+  const from = entityPoint(viewer);
   const mobs = [...view.values()].filter((resource) => isMob(resource));
   if (!from || mobs.length === 0) return [];
   const walls = wallsOf(view);
   return mobs
     .filter((mob) => perceives(viewer, mob, walls, time))
-    .map((mob) => ({ mob, distance: apart(from, positionOf(mob) ?? from) }))
+    .map((mob) => ({ mob, distance: apart(from, entityPoint(mob) ?? from) }))
     .sort((one, other) => one.distance - other.distance)
     .map(({ mob }) => mob);
 }

@@ -2,7 +2,7 @@ import { isRemembered, type Resource } from '../resources/cache.ts';
 import { ChildList } from './ChildList.tsx';
 import { CreatureSheet } from './CreatureSheet.tsx';
 import { EntityPanel } from './EntityPanel.tsx';
-import { nameOf } from './facts.ts';
+import { resourceName } from '../resources/resourceName.ts';
 import { StairsInspector } from './StairsInspector.tsx';
 
 /** The resource whose children list holds `id`, if it is loaded. */
@@ -23,7 +23,9 @@ function UpLink({
 }) {
   if (!parent) return null;
   const isArea = parent.resourceKind === 'area';
-  const label = isArea ? `Show area: ${nameOf(parent)}` : `Show container: ${nameOf(parent)}`;
+  const label = isArea
+    ? `Show area: ${resourceName(parent)}`
+    : `Show container: ${resourceName(parent)}`;
   return (
     <button
       type="button"

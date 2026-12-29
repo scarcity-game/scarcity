@@ -2,10 +2,10 @@ import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useAuth } from '../auth/AuthProvider.tsx';
 import { ownEntity } from '../game/turn.ts';
+import { departedToArea } from '../log/results.ts';
 import type { LogEntry } from '../log/types.ts';
 import type { Resource } from '../resources/cache.ts';
 import { areaPath } from '../resources/routeIds.ts';
-import { field } from '../resources/fields.ts';
 
 /** How long a follower waits for the log to say where the entity went, then takes it to be gone. */
 const LOST_MS = 10_000;
@@ -89,8 +89,7 @@ function newestTouching(entries: readonly LogEntry[], entityId: string): LogEntr
 /** The `toArea` of a `depart` effect entry; undefined for any other entry. */
 function departureArea(entry: LogEntry): string | undefined {
   if (entry.kind !== 'effect' || entry.loggedEffect?.type !== 'depart') return undefined;
-  const toArea = field<unknown>(entry.result, 'toArea');
-  return typeof toArea === 'string' && toArea !== '' ? toArea : undefined;
+  return departedToArea(entry) || undefined;
 }
 
 function holds(resources: ReadonlyMap<string, Resource>, areaId: string, entityId: string | null) {

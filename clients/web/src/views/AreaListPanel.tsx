@@ -4,6 +4,7 @@ import { exactQuantity, formatQuantity } from '../format/units.ts';
 import { errorMessage, isAbortError } from '../api/client.ts';
 import { useAuth } from '../auth/AuthProvider.tsx';
 import type { ListedResource } from '../resources/cache.ts';
+import { activeEntityOf } from '../resources/fields.ts';
 import { areaPath } from '../resources/routeIds.ts';
 import { listGameAreas } from '../resources/worldApi.ts';
 import { resourceName } from '../resources/resourceName.ts';
@@ -68,13 +69,13 @@ function useAreaPages(gameId: string, filter: Filter): AreaPages {
 }
 
 function activeText(area: ListedResource): string | null {
-  const active = area.activeEntity as Record<string, unknown>;
-  if (!active || typeof active !== 'object') return null;
-  const controller = active.controller as Record<string, unknown> | undefined;
+  const active = activeEntityOf(area);
+  if (active === undefined) return null;
+  const { entity, controller } = active;
   const who = controller
-    ? `${String(controller.kind)} ${String(controller.principal ?? controller.sub ?? '')}`.trim()
+    ? `${controller.kind} ${controller.principal ?? controller.sub ?? ''}`.trim()
     : 'no controller';
-  return `${String(active.entity)} (${who})`;
+  return `${entity} (${who})`;
 }
 
 // A listed area has counts in place of `children` (docs/resources.md,
