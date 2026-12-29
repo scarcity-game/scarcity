@@ -1,9 +1,9 @@
 package com.pessimisticit.scarcity.world.model.rules;
 
-import java.util.Locale;
+import com.pessimisticit.scarcity.world.model.WireNamed;
 
 /** Where a message comes from (docs/log.md, "Messages"); the web client shows one tab per category. */
-public enum MessageCategory {
+public enum MessageCategory implements WireNamed {
     /** The web client's own: failed requests, the socket. */
     CLIENT,
     /** The server's notices. */
@@ -12,9 +12,4 @@ public enum MessageCategory {
     GAME,
     /** Out of character: chat. */
     OOC;
-
-    /** Its name in a message body. */
-    public String wire() {
-        return name().toLowerCase(Locale.ROOT);
-    }
 }

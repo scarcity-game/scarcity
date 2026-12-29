@@ -10,10 +10,6 @@ import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Prototypes;
 import com.pessimisticit.scarcity.world.model.Turn;
 import com.pessimisticit.scarcity.world.model.WorldJson;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.UncheckedIOException;
-import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 /**
@@ -89,14 +85,6 @@ public final class TestArea {
     }
 
     private static <T> T load(String name, Class<T> type) {
-        String path = "/seed/" + name + ".json";
-        try (InputStream in = TestArea.class.getResourceAsStream(path)) {
-            if (in == null) {
-                throw new IllegalStateException("missing resource " + path);
-            }
-            return WorldJson.MODEL.fromJson(new String(in.readAllBytes(), StandardCharsets.UTF_8), type);
-        } catch (IOException e) {
-            throw new UncheckedIOException(path, e);
-        }
+        return WorldJson.MODEL.fromResource("/seed/" + name + ".json", type);
     }
 }

@@ -7,10 +7,6 @@ import com.pessimisticit.scarcity.world.model.GameSeed;
 import com.pessimisticit.scarcity.world.model.Owner;
 import com.pessimisticit.scarcity.world.model.ResourceKind;
 import com.pessimisticit.scarcity.world.model.WorldJson;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.UncheckedIOException;
-import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.random.RandomGenerator;
 
@@ -52,15 +48,7 @@ public final class DiveGame {
 
     /** The diver as {@code seed/diver.json} has it, with no position. */
     public static Entity diver() {
-        String path = "/seed/diver.json";
-        try (InputStream in = DiveGame.class.getResourceAsStream(path)) {
-            if (in == null) {
-                throw new IllegalStateException("missing resource " + path);
-            }
-            return WorldJson.MODEL.fromJson(new String(in.readAllBytes(), StandardCharsets.UTF_8), Entity.class);
-        } catch (IOException e) {
-            throw new UncheckedIOException(path, e);
-        }
+        return WorldJson.MODEL.fromResource("/seed/diver.json", Entity.class);
     }
 
     /** The diver on {@code level}'s stairs up, where a traveller would arrive. */

@@ -5,7 +5,6 @@ import com.pessimisticit.scarcity.world.model.WorldJson;
 import com.pessimisticit.scarcity.world.model.WorldJsonException;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
-import java.util.Locale;
 import java.util.Map;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -42,7 +41,7 @@ public class IntentController {
             count("ok");
             return advanced;
         } catch (IntentRejected e) {
-            count(e.reason().name().toLowerCase(Locale.ROOT));
+            count(e.reason().wireName());
             throw e;
         } catch (RuntimeException e) {
             count("error");

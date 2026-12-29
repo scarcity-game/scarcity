@@ -291,7 +291,7 @@ public abstract class Entity extends Affectable {
         speed = Check.of("speed").optionalPositive(speed);
         vision = Check.of("vision").optionalPositive(vision);
         radius = Check.of("radius").optionalPositive(radius);
-        material = material == null ? null : Check.of("material").text(material);
+        material = Check.of("material").optionalText(material);
         position = new ShapeKeys(cell, radius, polygon).checked(position);
         hp = Check.of("hp").optionalNonNegative(hp);
         validateProgress();
@@ -320,7 +320,7 @@ public abstract class Entity extends Affectable {
     }
 
     private void validateLabels() {
-        faction = faction == null ? null : Check.of("faction").text(faction);
+        faction = Check.of("faction").optionalText(faction);
         spawner = spawner == null ? null : ResourceKind.ENTITY.requireId(spawner);
         foes = foes == null ? List.of() : List.copyOf(foes);
         foes.forEach(foe -> ResourceKind.ENTITY.requireId(foe));

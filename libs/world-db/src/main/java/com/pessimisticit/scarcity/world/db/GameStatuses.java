@@ -23,8 +23,7 @@ public final class GameStatuses {
 
     /** {@code gameId}, its row locked ({@link GameActivity#lock}); empty if there is no such game. */
     public Optional<Game> lock(String gameId) {
-        return gameActivity.lock(gameId).flatMap(_ -> resourceStore.get(gameId))
-                .filter(Game.class::isInstance).map(Game.class::cast);
+        return gameActivity.lock(gameId).flatMap(_ -> resourceStore.get(gameId, Game.class));
     }
 
     /** Stores {@code game}, locked, whose status changed at {@code at}; as it now is. */

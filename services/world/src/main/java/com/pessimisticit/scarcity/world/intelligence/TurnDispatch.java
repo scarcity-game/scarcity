@@ -6,9 +6,9 @@ import com.pessimisticit.scarcity.world.model.ActionSpec;
 import com.pessimisticit.scarcity.world.model.Controller;
 import com.pessimisticit.scarcity.world.model.TurnAnswer;
 import com.pessimisticit.scarcity.world.model.TurnRequest;
+import com.pessimisticit.scarcity.world.model.WireNamed;
 import com.pessimisticit.scarcity.world.play.IntentRequest;
 import com.pessimisticit.scarcity.world.play.Intents;
-import java.util.Locale;
 import java.util.Optional;
 
 /**
@@ -19,17 +19,13 @@ import java.util.Optional;
 class TurnDispatch {
 
     /** How a dispatch ended. */
-    enum Outcome {
+    enum Outcome implements WireNamed {
         /** The intent was applied; the advance wrote the area's next turn. */
         APPLIED,
         /** A newer turn exists, or the entity is gone: the turn is dropped. */
         STALE,
         /** Applying the answer was refused as invalid (422): retried, the service draws afresh. */
         INVALID;
-
-        String tag() {
-            return name().toLowerCase(Locale.ROOT);
-        }
     }
 
     /** How a dispatch ended; {@code refusal} is set exactly when it was refused as invalid. */

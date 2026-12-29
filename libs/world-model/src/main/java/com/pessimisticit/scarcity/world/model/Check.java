@@ -32,6 +32,10 @@ public final class Check {
         return value;
     }
 
+    public String optionalText(String value) {
+        return value == null ? null : text(value);
+    }
+
     public double finite(double value) {
         if (!Double.isFinite(value)) {
             throw new IllegalArgumentException(key + ": must be a finite number, got " + value);

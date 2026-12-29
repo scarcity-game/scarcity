@@ -1,14 +1,14 @@
 package com.pessimisticit.scarcity.world.model.rules;
 
+import com.pessimisticit.scarcity.world.model.WireNamed;
 import java.util.Arrays;
-import java.util.Locale;
 
 /**
  * What a message is about (docs/log.md, "Messages"), with its category and its levels: {@link #tag()} at its level,
  * {@link #involving} at its played level when an entity a user plays takes part. Each action and effect type names
  * its own in {@code logTag}; the web client colours messages by type.
  */
-public enum MessageType {
+public enum MessageType implements WireNamed {
     /** Anything that happens with no type of its own, and an old entry stored without one. */
     EVENT(MessageCategory.GAME, 2),
     MOVEMENT(MessageCategory.GAME, 3),
@@ -52,11 +52,6 @@ public enum MessageType {
 
     public MessageCategory category() {
         return category;
-    }
-
-    /** Its name in a message body. */
-    public String wire() {
-        return name().toLowerCase(Locale.ROOT);
     }
 
     /** This type at its level. */

@@ -2,11 +2,11 @@ package com.pessimisticit.scarcity.hunting;
 
 import com.pessimisticit.scarcity.pathfinding.Pathfinder;
 import com.pessimisticit.scarcity.world.model.Position;
+import com.pessimisticit.scarcity.world.model.WireNamed;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
 import io.micrometer.observation.Observation;
 import io.micrometer.observation.ObservationRegistry;
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
 
 /**
@@ -16,7 +16,7 @@ import java.util.Optional;
 public class Paths {
 
     /** What a search is for: the {@code purpose} tag. */
-    public enum Purpose {
+    public enum Purpose implements WireNamed {
         /** The way to where the hunter strikes its target from ({@link Quarry}). */
         QUARRY,
         /** The way to the stairs its quarry left by ({@link Trail}). */
@@ -31,10 +31,6 @@ public class Paths {
         FLEE,
         /** The way to a drawn point ({@link Roaming}). */
         ROAM;
-
-        String tag() {
-            return name().toLowerCase(Locale.ROOT);
-        }
     }
 
     private final ObservationRegistry observations;
@@ -49,7 +45,7 @@ public class Paths {
     /** {@code new Pathfinder(view, moverId).path(to)}. */
     public Optional<List<Position>> path(Purpose purpose, AreaView view, String moverId, Position to) {
         return Observation.createNotStarted(name, observations)
-                .lowCardinalityKeyValue("purpose", purpose.tag())
+                .lowCardinalityKeyValue("purpose", purpose.wireName())
                 .observe(() -> new Pathfinder(view, moverId).path(to));
     }
 

@@ -39,7 +39,7 @@ class GameRecords {
     }
 
     Optional<Game> game(String gameId) {
-        return resourceStore.get(gameId).filter(Game.class::isInstance).map(Game.class::cast);
+        return resourceStore.get(gameId, Game.class);
     }
 
     /** Writes {@code game}, locked, whose status changed at {@code now}. */

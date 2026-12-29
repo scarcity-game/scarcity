@@ -44,7 +44,7 @@ record Din(DamageTypes damageTypes) {
         DamageType type = Arrays.stream(DamageType.values())
                 .filter(each -> damageTypes.of(each) > 0 && of(each) == loudest)
                 .findFirst().orElseThrow();
-        return Breakdown.of("damage-type", type.key(), loudest);
+        return Breakdown.of("damage-type", type.wireName(), loudest);
     }
 
     Breakdown ofMiss() {

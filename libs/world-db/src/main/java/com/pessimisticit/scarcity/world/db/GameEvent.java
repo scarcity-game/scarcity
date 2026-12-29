@@ -4,7 +4,6 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.Game;
 import java.time.Instant;
-import java.util.Locale;
 
 /**
  * Something notable that happened in a game (docs/games.md, "Totals and notable events").
@@ -33,11 +32,7 @@ public record GameEvent(String kind, Body body, double time, Instant wallTime) {
 
     /** {@code game} has the status it now has. */
     static GameEvent status(Game game, double time, Instant wallTime) {
-        return new GameEvent("status", new Body(null, null, wire(game.status()),
-                game.closedBecause() == null ? null : wire(game.closedBecause())), time, wallTime);
-    }
-
-    private static String wire(Enum<?> value) {
-        return value.name().toLowerCase(Locale.ROOT);
+        return new GameEvent("status", new Body(null, null, game.status().wireName(),
+                game.closedBecause() == null ? null : game.closedBecause().wireName()), time, wallTime);
     }
 }

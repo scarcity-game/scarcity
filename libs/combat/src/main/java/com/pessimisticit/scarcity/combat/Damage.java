@@ -86,7 +86,7 @@ public final class Damage implements Effect<Damage.Params> {
 
     /**
      * The result when the target's hp changed: {@code taken} is the hp lost in all, the sum of the {@code types}'
-     * parts (by {@link DamageType#key()}), and it is lost unless that leaves less than 0.
+     * parts (by {@link DamageType#wireName()}), and it is lost unless that leaves less than 0.
      *
      * @param absorbed how much of {@code taken} a shell took instead of its hp ({@link Uses.Use#ABSORB}); absent for
      *                 none
@@ -134,7 +134,7 @@ public final class Damage implements Effect<Damage.Params> {
             double part = damage * damageTypes.of(type);
             double typeArmour = armour.of(type);
             double divisor = divisor(typeArmour);
-            types.put(type.key(), new Part(part, typeArmour, divisor, part / divisor));
+            types.put(type.wireName(), new Part(part, typeArmour, divisor, part / divisor));
         }
         return types;
     }

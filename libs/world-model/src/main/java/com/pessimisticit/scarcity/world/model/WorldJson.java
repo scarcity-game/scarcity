@@ -7,6 +7,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
+import java.util.Optional;
 import java.util.stream.Collectors;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.DatabindException;
@@ -118,11 +119,14 @@ public final class WorldJson {
      * @throws IllegalStateException if there is no such resource
      */
     public <T> T fromResource(String path, Class<T> type) {
+        return findResource(path, type).orElseThrow(() -> new IllegalStateException("missing resource " + path));
+    }
+
+    /** As {@link #fromResource}; empty if there is no such resource. */
+    <T> Optional<T> findResource(String path, Class<T> type) {
         try (InputStream in = WorldJson.class.getResourceAsStream(path)) {
-            if (in == null) {
-                throw new IllegalStateException("missing resource " + path);
-            }
-            return fromJson(new String(in.readAllBytes(), StandardCharsets.UTF_8), type);
+            return in == null ? Optional.empty()
+                    : Optional.of(fromJson(new String(in.readAllBytes(), StandardCharsets.UTF_8), type));
         } catch (IOException e) {
             throw new UncheckedIOException(path, e);
         }

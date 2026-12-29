@@ -8,7 +8,6 @@ import com.pessimisticit.scarcity.world.intelligence.IntelligenceProperties;
 import com.pessimisticit.scarcity.world.model.Controller;
 import com.pessimisticit.scarcity.world.model.Game;
 import java.time.Instant;
-import java.util.Locale;
 import java.util.Optional;
 import org.springframework.stereotype.Component;
 
@@ -44,10 +43,10 @@ class GamePlay {
             return;
         }
         gameActivity.share(gameId.get());
-        Optional<Game> game = resourceStore.get(gameId.get()).filter(Game.class::isInstance).map(Game.class::cast);
+        Optional<Game> game = resourceStore.get(gameId.get(), Game.class);
         if (game.isPresent() && !game.get().playable()) {
             throw new IntentRejected(IntentRejected.Reason.GAME_CLOSED, gameId.get() + " is "
-                    + game.get().status().name().toLowerCase(Locale.ROOT) + ": it can be spectated, not played");
+                    + game.get().status().wireName() + ": it can be spectated, not played");
         }
     }
 

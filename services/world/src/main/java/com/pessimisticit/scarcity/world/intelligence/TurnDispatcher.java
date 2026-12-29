@@ -129,8 +129,8 @@ class TurnDispatcher implements SmartLifecycle {
                 .start();
         try (Tracer.SpanInScope ignored = tracer.withSpan(span)) {
             TurnDispatch.Result result = turnDispatch.run(due);
-            span.tag("scarcity.outcome", result.outcome().tag());
-            turnMetrics.dispatched(due, result.outcome().tag());
+            span.tag("scarcity.outcome", result.outcome().wireName());
+            turnMetrics.dispatched(due, result.outcome().wireName());
             if (result.refusal() == null) {
                 turnOutbox.finish(due);
             } else {

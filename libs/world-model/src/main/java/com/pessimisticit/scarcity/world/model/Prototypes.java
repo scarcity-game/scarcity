@@ -1,10 +1,6 @@
 package com.pessimisticit.scarcity.world.model;
 
 import com.pessimisticit.scarcity.world.model.mob.Mobs;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.UncheckedIOException;
-import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -83,18 +79,12 @@ public final class Prototypes {
         if (!prototype.matches("[a-z][a-z0-9-]*")) {
             throw new IllegalArgumentException("prototype: not a prototype name: " + prototype);
         }
-        try (InputStream in = Prototypes.class.getResourceAsStream("/prototypes/" + prototype + ".json")) {
-            if (in == null) {
-                throw new IllegalArgumentException("prototype: unknown prototype '" + prototype + "'");
-            }
-            Entity entity = WorldJson.MODEL.fromJson(new String(in.readAllBytes(), StandardCharsets.UTF_8),
-                    Entity.class);
-            if (!prototype.equals(entity.prototype())) {
-                throw new IllegalStateException("prototype file " + prototype + ".json says " + entity.prototype());
-            }
-            return derived(entity);
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
+        Entity entity = WorldJson.MODEL.findResource("/prototypes/" + prototype + ".json", Entity.class)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "prototype: unknown prototype '" + prototype + "'"));
+        if (!prototype.equals(entity.prototype())) {
+            throw new IllegalStateException("prototype file " + prototype + ".json says " + entity.prototype());
         }
+        return derived(entity);
     }
 }
