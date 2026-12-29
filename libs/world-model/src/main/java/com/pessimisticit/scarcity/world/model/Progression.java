@@ -58,10 +58,16 @@ public record Progression(double level) {
     public static final double GROWTH = 1.3;
 
     /**
-     * What a level takes, in kills of an equal of that level ({@link #EQUAL}). Most mobs are far less than an equal, so
-     * it is about nine of them.
+     * What a high level takes, in kills of an equal of that level ({@link #EQUAL}); a low one takes less
+     * ({@link #youth}). Most mobs are far less than an equal, so it is about nine of them.
      */
     public static final double KILLS_PER_LEVEL = 4.0;
+
+    /**
+     * How much sooner a low level comes: a level takes {@code 1 + YOUTH / level} times less. A new character starts
+     * out stronger than its level says, so what it kills there is worth less.
+     */
+    public static final double YOUTH = 1.5;
 
     /** The challenge of a character's equal: a fight with it costs one its whole hp for each kill, on average. */
     public static final double EQUAL = 1.0;
@@ -93,11 +99,16 @@ public record Progression(double level) {
     }
 
     /**
-     * The experience the whole character level of this one takes to cross: {@code KILLS_PER_LEVEL × GROWTH^level}, of
-     * the character level.
+     * The experience the whole character level of this one takes to cross: {@code KILLS_PER_LEVEL × GROWTH^level /
+     * youth}, of the character level.
      */
     public double toNext() {
-        return KILLS_PER_LEVEL * Math.pow(GROWTH, characterLevel());
+        return KILLS_PER_LEVEL * Math.pow(GROWTH, characterLevel()) / youth();
+    }
+
+    /** What divides the experience its character level takes: {@code 1 + YOUTH / level}. */
+    public double youth() {
+        return 1 + YOUTH / characterLevel();
     }
 
     /** Whether there is no next level: {@link #MAX_LEVEL} is reached. */

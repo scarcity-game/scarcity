@@ -15,12 +15,15 @@ class ProgressionTest {
     }
 
     @Test
-    void aKillOfOnesOwnLevelIsTheSameShareOfALevelAtAnyLevel() {
-        for (int level : new int[] {1, 9, 40}) {
-            Progression own = new Progression(level);
-            assertThat(own.toNext() / own.worth(Progression.EQUAL, 1.0))
-                    .isCloseTo(Progression.KILLS_PER_LEVEL, within(1e-9));
-        }
+    void aLevelTakesTheSameKillsOfOnesOwnLevelAtAnyHighLevelAndFewerAtALowOne() {
+        assertThat(killsToNext(1)).isCloseTo(1.6, within(1e-9));
+        assertThat(killsToNext(9)).isBetween(3.4, 3.5);
+        assertThat(killsToNext(60)).isBetween(3.9, Progression.KILLS_PER_LEVEL);
+    }
+
+    private static double killsToNext(int level) {
+        Progression own = new Progression(level);
+        return own.toNext() / own.worth(Progression.EQUAL, 1.0);
     }
 
     @Test

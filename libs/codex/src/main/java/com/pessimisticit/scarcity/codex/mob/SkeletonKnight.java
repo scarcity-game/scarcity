@@ -31,7 +31,7 @@ public final class SkeletonKnight extends Skeletal implements Undead {
                 .radius(0.27)
                 .hp(26.0)
                 .level(11.0)
-                .challenge(0.54)
+                .challenge(0.38)
                 .strength(6.0)
                 .dexterity(5.0)
                 .intelligence(2.0)

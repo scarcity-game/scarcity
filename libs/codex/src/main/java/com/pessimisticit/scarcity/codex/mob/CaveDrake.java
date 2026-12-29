@@ -33,7 +33,7 @@ public final class CaveDrake extends Drake implements Reptile {
                 .radius(0.6)
                 .hp(28.0)
                 .level(12.0)
-                .challenge(0.65)
+                .challenge(0.48)
                 .strength(6.5)
                 .dexterity(6.0)
                 .intelligence(4.0)

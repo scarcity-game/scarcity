@@ -10,8 +10,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The adventurer: sets out knowing the sword a little (1.0) and having met armour and shields (0), with a short sword,
- * a buckler, leather armour, a leather cap, leather boots and a potion of healing.
+ * The adventurer: sets out knowing the sword (3.0) and a little of armour, shields and dodging (1.0), with a short
+ * sword, a buckler, leather armour, a leather cap, leather boots and a potion of healing.
  */
 public final class Adventurer implements Background {
 
@@ -45,9 +45,10 @@ public final class Adventurer implements Background {
 
     private static Map<String, Double> adventurerSkills() {
         Map<String, Double> skills = new LinkedHashMap<>();
-        skills.put("swords", 1.0);
-        skills.put("armour", 0.0);
-        skills.put("shields", 0.0);
+        skills.put("swords", 3.0);
+        skills.put("armour", 1.0);
+        skills.put("shields", 1.0);
+        skills.put("dodging", 1.0);
         return Collections.unmodifiableMap(skills);
     }
 }

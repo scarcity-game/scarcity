@@ -37,7 +37,8 @@ class CharactersTest {
         assertThat(player.attributes().level()).isEqualTo(1.0);
         assertThat(player.damageable()).isTrue();
         assertThat(player.hp()).isEqualTo(player.maxHp()).isPositive();
-        assertThat(player.skills()).as("the adventurer's").containsOnlyKeys("swords", "armour", "shields");
+        assertThat(player.skills()).as("the adventurer's").containsOnlyKeys("swords", "armour", "shields",
+                "dodging");
         assertThat(player.skillPoints()).as("none until it levels").isNull();
         assertThat(player.aptitude("shields")).as("the fighter's, a human's modifier being 1").isEqualTo(1.1);
         assertThat(player.aptitude("throwing")).isEqualTo(0.9);

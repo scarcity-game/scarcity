@@ -42,6 +42,7 @@ const STEP_WORDS: Record<string, string> = {
   level: 'level',
   'level-growth': 'growth for each level',
   'kills-per-level': 'kills of an equal',
+  youth: 'how much sooner a low level comes',
   'next-level': 'next level',
   'level-now': 'level now',
   'to-next': 'experience the whole level takes',

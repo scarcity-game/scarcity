@@ -36,7 +36,7 @@ public final class StormGiant extends Titan implements Giantkin {
                 .radius(1.0)
                 .hp(130.0)
                 .level(43.0)
-                .challenge(0.34)
+                .challenge(0.29)
                 .strength(26.0)
                 .dexterity(11.0)
                 .intelligence(12.0)

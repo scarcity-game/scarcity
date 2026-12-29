@@ -33,7 +33,7 @@ public final class PitFiend extends Demon implements Demonic {
                 .radius(0.75)
                 .hp(84.0)
                 .level(41.0)
-                .challenge(0.25)
+                .challenge(0.22)
                 .strength(17.0)
                 .dexterity(13.0)
                 .intelligence(13.0)
