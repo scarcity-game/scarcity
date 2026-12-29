@@ -4,6 +4,7 @@ import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Fixed;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Shape;
+import com.pessimisticit.scarcity.world.model.Vector;
 import java.util.Map;
 import java.util.Optional;
 
@@ -22,31 +23,36 @@ public record RayCast(AreaView areaView) {
     }
 
     /**
-     * The first obstacle along {@code from + t * (dx, dy)}, {@code t >= 0},
-     * ignoring the entity {@code ignore}. Of two entities met at the same
-     * {@code t}, the lower id.
+     * The first obstacle from {@code from} along {@code way}, ignoring the entity {@code ignore}. Of two entities met
+     * at the same {@code t}, the lower id.
      *
      * @throws IllegalStateException if it meets nothing: the area isn't enclosed
      */
-    public Hit first(Position from, double dx, double dy, double clearance, String ignore) {
+    public Hit first(Position from, Vector way, double clearance, String ignore) {
+        return nearest(from, way, clearance, ignore).orElseThrow(() -> new IllegalStateException(
+                "a line from " + from + " along " + way + " meets nothing: area " + areaView.areaId()
+                        + " isn't enclosed by walls (docs/areas.md, \"Walls\")"));
+    }
+
+    /** Whether nothing but {@code ignore} is met on the way from {@code from} to {@code to}, its end included. */
+    boolean open(Position from, Position to, double clearance, String ignore) {
+        return nearest(from, from.vectorTo(to), clearance, ignore).filter(hit -> hit.t() <= 1.0).isEmpty();
+    }
+
+    private Optional<Hit> nearest(Position from, Vector way, double clearance, String ignore) {
         Hit nearest = new Hit(Double.POSITIVE_INFINITY, null);
-        for (Map.Entry<String, Entity> e : areaView.entities().entrySet()) {
-            Entity entity = e.getValue();
-            Shape shape = entity.shape();
-            if (shape == null || entity.overlap() || e.getKey().equals(ignore)) {
+        for (Map.Entry<String, Entity> entry : areaView.entities().entrySet()) {
+            Entity obstacle = entry.getValue();
+            Shape shape = obstacle.shape();
+            if (shape == null || obstacle.overlap() || entry.getKey().equals(ignore)) {
                 continue;
             }
-            double contactT = shape.contact(from, dx, dy, clearance);
+            double contactT = shape.contact(from, way, clearance);
             if (contactT < nearest.t()) {
-                nearest = new Hit(contactT, e.getKey());
+                nearest = new Hit(contactT, entry.getKey());
             }
         }
-        if (nearest.entity() == null) {
-            throw new IllegalStateException("a line from " + from + " along (" + dx + ", " + dy
-                    + ") meets nothing: area " + areaView.areaId()
-                    + " isn't enclosed by walls (docs/areas.md, \"Walls\")");
-        }
-        return nearest;
+        return nearest.entity() == null ? Optional.empty() : Optional.of(nearest);
     }
 
     /**
@@ -56,12 +62,11 @@ public record RayCast(AreaView areaView) {
      */
     public Optional<String> wallBetween(Entity first, Entity second, double clearance) {
         Position from = first.position();
-        double dx = second.position().x() - from.x();
-        double dy = second.position().y() - from.y();
+        Vector way = from.vectorTo(second.position());
         return areaView.entities().entrySet().stream()
                 .filter(entry -> entry.getValue() instanceof Fixed fixed && !fixed.overlap() && fixed.shape() != null)
                 .filter(entry -> !entry.getKey().equals(first.id()) && !entry.getKey().equals(second.id()))
-                .filter(entry -> entry.getValue().shape().contact(from, dx, dy, clearance) < 1.0)
+                .filter(entry -> entry.getValue().shape().contact(from, way, clearance) < 1.0)
                 .map(Map.Entry::getKey).findFirst();
     }
 }

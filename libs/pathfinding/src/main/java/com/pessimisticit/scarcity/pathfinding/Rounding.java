@@ -36,8 +36,8 @@ final class Rounding {
          * false (and no points) when that is more than half a turn: the path turns the other way there.
          */
         boolean arc(Position from, Position to, List<Position> points) {
-            double fromAngle = Math.atan2(from.y() - centre.y(), from.x() - centre.x());
-            double toAngle = Math.atan2(to.y() - centre.y(), to.x() - centre.x());
+            double fromAngle = centre.angleTo(from);
+            double toAngle = centre.angleTo(to);
             double sweep = normal(side == Side.LEFT ? toAngle - fromAngle : fromAngle - toAngle);
             if (sweep < TINY || sweep > 2 * Math.PI - TINY) {
                 points.add(from);
@@ -51,7 +51,7 @@ final class Rounding {
             double out = radius / Math.cos(half);
             for (int j = 1; j <= segments; j++) {
                 double angle = fromAngle + side.sign() * (2 * j - 1) * half;
-                points.add(new Position(centre.x() + out * Math.cos(angle), centre.y() + out * Math.sin(angle)));
+                points.add(centre.toward(angle, out));
             }
             return true;
         }

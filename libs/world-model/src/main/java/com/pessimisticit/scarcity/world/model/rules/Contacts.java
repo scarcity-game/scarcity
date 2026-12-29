@@ -41,17 +41,17 @@ public record Contacts(AreaView areaView, Map<String, Motion> motions) {
         Entity mover = areaView.peek(id);
         Contact nearest = new Contact(Double.POSITIVE_INFINITY, null);
         if (!mover.overlap()) {
-            for (Map.Entry<String, Entity> e : areaView.entities().entrySet()) {
-                Entity otherEntity = e.getValue();
+            for (Map.Entry<String, Entity> entry : areaView.entities().entrySet()) {
+                Entity otherEntity = entry.getValue();
                 Shape shape = otherEntity.shape();
-                if (shape == null || otherEntity.overlap() || e.getKey().equals(id)) {
+                if (shape == null || otherEntity.overlap() || entry.getKey().equals(id)) {
                     continue;
                 }
-                Motion other = motions.getOrDefault(e.getKey(), Motion.STILL);
-                double contactTime = shape.contact(mover.position(), motion.vx() - other.vx(), motion.vy() - other.vy(),
+                Motion other = motions.getOrDefault(entry.getKey(), Motion.STILL);
+                double contactTime = shape.contact(mover.position(), motion.velocity().minus(other.velocity()),
                         areaView.area().radiusBetween(mover, otherEntity));
                 if (contactTime < nearest.time()) {
-                    nearest = new Contact(contactTime, e.getKey());
+                    nearest = new Contact(contactTime, entry.getKey());
                 }
             }
         }

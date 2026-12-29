@@ -16,8 +16,7 @@ public record Leg(Position from, Position to) {
         if (distance <= limit) {
             return to;
         }
-        return new Position(from.x() + (to.x() - from.x()) * limit / distance,
-                from.y() + (to.y() - from.y()) * limit / distance);
+        return from.toward(to, limit);
     }
 
     /**

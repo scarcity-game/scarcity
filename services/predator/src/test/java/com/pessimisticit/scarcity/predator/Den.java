@@ -115,7 +115,7 @@ final class Den {
     static Position stop(Situation turn, Position to) {
         Position from = turn.entity().position();
         double distance = from.distanceTo(to);
-        Motion metreASecond = new Motion((to.x() - from.x()) / distance, (to.y() - from.y()) / distance);
+        Motion metreASecond = new Motion(from.vectorTo(to).over(distance));
         double free = new Contacts(turn.areaView()).first(turn.entity().id(), metreASecond).time();
         return new Leg(from, to).atMost(Math.min(distance, free));
     }

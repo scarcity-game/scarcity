@@ -2,6 +2,7 @@ package com.pessimisticit.scarcity.pathfinding;
 
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Position;
+import com.pessimisticit.scarcity.world.model.Vector;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -112,10 +113,8 @@ final class VisibilityGraph {
             if (obstacle == own) {
                 continue;
             }
-            Position centre = obstacle.position();
-            double dx = centre.x() - position.x();
-            double dy = centre.y() - position.y();
-            if (dx == 0.0 && dy == 0.0 || obstacle.shape().contact(position, dx, dy, reach) <= 0.0) {
+            Vector way = position.vectorTo(obstacle.position());
+            if (way.isZero() || obstacle.shape().contact(position, way, reach) <= 0.0) {
                 return false;
             }
         }

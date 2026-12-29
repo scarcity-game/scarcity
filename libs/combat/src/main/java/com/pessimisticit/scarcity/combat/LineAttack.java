@@ -108,7 +108,6 @@ public final class LineAttack implements Effect<LineAttack.Params> {
     private static Position landing(Position from, Entity target) {
         double distance = from.distanceTo(target.position());
         double gap = distance - target.radius();
-        return gap <= 0 ? from
-                : from.moved(target.position().x() - from.x(), target.position().y() - from.y(), gap / distance);
+        return gap <= 0 ? from : from.plus(from.vectorTo(target.position()), gap / distance);
     }
 }

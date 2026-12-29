@@ -33,7 +33,7 @@ record Stand(Entity self, Entity target) {
         Position from = target.position();
         Position to = self.position();
         double stand = self.radius() + target.radius() + new Arms(self).reach() / 2;
-        double angle = turn + (from.equals(to) ? 0.0 : Math.atan2(to.y() - from.y(), to.x() - from.x()));
-        return new Position(from.x() + stand * Math.cos(angle), from.y() + stand * Math.sin(angle));
+        double angle = turn + from.angleTo(to);
+        return from.toward(angle, stand);
     }
 }

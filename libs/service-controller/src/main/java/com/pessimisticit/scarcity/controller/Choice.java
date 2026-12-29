@@ -116,7 +116,7 @@ public interface Choice {
                 return false;
             }
             double speed = entity.speed();
-            Motion motion = new Motion(speed * (to.x() - from.x()) / distance, speed * (to.y() - from.y()) / distance);
+            Motion motion = new Motion(from.vectorTo(to).times(speed).over(distance));
             double duration = distance / speed;
             return new Contacts(areaView).first(entity.id(), motion).time() >= duration - Contacts.TOUCH;
         }

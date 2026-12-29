@@ -74,7 +74,7 @@ class PathfinderTest {
             double length = at.distanceTo(next);
             Map<String, Entity> moved = new HashMap<>(view.entities());
             moved.put(DIVER, view.peek(DIVER).withPosition(at));
-            Motion along = new Motion((next.x() - at.x()) / length, (next.y() - at.y()) / length);
+            Motion along = new Motion(at.vectorTo(next).over(length));
             double time = new Contacts(AreaView.of(AREA, view.area(), moved)).first(DIVER, along).time();
             assertThat(time).as("leg " + at + " to " + next).isGreaterThanOrEqualTo(length);
             at = next;
