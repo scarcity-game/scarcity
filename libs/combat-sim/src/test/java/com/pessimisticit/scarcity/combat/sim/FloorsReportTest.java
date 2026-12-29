@@ -9,22 +9,24 @@ import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
 
 /**
- * The committed {@code floors.md} is what the spawn table and the rules make: a change to either shows each floor's
- * before and after in the PR's diff (README.md, "Regenerating the report").
+ * The report can be made. The committed {@code floors.md} is that of the last rebalancing (README.md, "Rebalancing"),
+ * so it may be out of date.
  */
 class FloorsReportTest {
 
     private static final int FLOORS = 17;
     private static final int FIGHTS = 1000;
+    private static final int A_FEW = 20;
     private static final Path REPORT = Path.of("floors.md");
 
     @Test
-    void theCommittedReportIsCurrent() throws IOException {
-        String report = new Floors(Dungeon.standard(), Roster.standard(), FLOORS, FIGHTS, Simulation.SEED).markdown();
-        if (Boolean.getBoolean("combat.sim.write")) {
+    void theReportHasARowForEachFloor() throws IOException {
+        boolean rebalancing = Boolean.getBoolean("combat.sim.write");
+        int fights = rebalancing ? FIGHTS : A_FEW;
+        String report = new Floors(Dungeon.standard(), Roster.standard(), FLOORS, fights, Simulation.SEED).markdown();
+        assertThat(report).contains("| 0 |", "| 16 |");
+        if (rebalancing) {
             Files.writeString(REPORT, report);
         }
-        assertThat(Files.readString(REPORT))
-                .as("floors.md is stale: regenerate it (libs/combat-sim/README.md)").isEqualTo(report);
     }
 }

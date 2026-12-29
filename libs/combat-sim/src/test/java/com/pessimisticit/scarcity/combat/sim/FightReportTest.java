@@ -10,23 +10,24 @@ import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
 
 /**
- * The committed {@code fights.md} is the report of the rules as they are: a change to a combat constant, a rule or the
- * roster shows its before and after in the PR's diff (README.md, "Regenerating the report").
+ * The report can be made. The committed {@code fights.md} is that of the last rebalancing (README.md, "Rebalancing"),
+ * so it may be out of date.
  */
 class FightReportTest {
 
     /** Fights per matchup in the committed report. */
     static final int FIGHTS = 500;
+    private static final int A_FEW = 20;
     private static final Path REPORT = Path.of("fights.md");
 
     @Test
-    void theCommittedReportIsCurrent() throws IOException {
-        String report = new Simulation(Roster.standard(), FIGHTS, Simulation.SEED).report();
-        if (Boolean.getBoolean("combat.sim.write")) {
+    void theReportHasARowForEachLevel() throws IOException {
+        boolean rebalancing = Boolean.getBoolean("combat.sim.write");
+        String report = new Simulation(Roster.standard(), rebalancing ? FIGHTS : A_FEW, Simulation.SEED).report();
+        assertThat(report).contains("| level 1 |", "| level 10 |");
+        if (rebalancing) {
             Files.writeString(REPORT, report);
         }
-        assertThat(Files.readString(REPORT))
-                .as("fights.md is stale: regenerate it (libs/combat-sim/README.md)").isEqualTo(report);
     }
 
     @Test

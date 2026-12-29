@@ -20,7 +20,6 @@ that need a whole advance (`StrikeTest`) live in the engine.
   character sheet doesn't tell of it.
 - Diminishing returns go through `Soft`. No caps.
 - `Arms` is the one place a blow's weapon is chosen.
-- After a change to a rule or a constant, regenerate `libs/combat-sim`'s reports.
 
 ## Adding a rule
 1. One class per action or effect, wired through constructors in `Combat.withFighting`.

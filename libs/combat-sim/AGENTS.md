@@ -14,7 +14,7 @@ and never edit them by hand.
 - Both sides are made as the game makes them: a creature like a den's mob with
   its drawn kit, the character by `Characters` and `Growth`. When spawning or
   levelling changes, change `Foe` and `FighterBuild` with it.
-- **A mob's `challenge` is measured here** (`Challenge`) and written into its class.
+- **A mob's `challenge` is measured here** (`Challenge`) and, when rebalancing, written into its class.
   It is the hp a fight costs the character of the mob's level, for each kill, with
   the loadout `roster.json` judges that level by.
 - **A duel must use everything a mob can do that decides a fight.** It only strikes
@@ -32,11 +32,12 @@ and never edit them by hand.
   those levels on. They only serve `challenge` and `floors.md`, which need a character
   of every level. Keep the gear what it could have found by then.
 - **`targets` in `roster.json` are the design, not the current rates.** Tune the
-  rules toward them. A missed target doesn't fail the build; a stale report does.
+  rules toward them. A missed target doesn't fail the build.
 - Tune a creature or the character in `libs/codex`. The roster only names them.
 - The roster's creatures should span damage types, armour kinds and levels.
 - A loadout may not spend more skill points than its level has; `Roster` refuses
   it.
-- After any change to a rule, a constant, a species, a kit or the roster,
-  regenerate the reports and challenges in the same PR ([README.md](README.md),
-  "Regenerating the report"). Their diff is the before and after.
+- **Only when the human asks to rebalance** (root `AGENTS.md`, "Balance") are the reports
+  and challenges regenerated ([README.md](README.md), "Rebalancing"), so between two of
+  those they may be out of date. Their diff is the before and after of all that changed
+  since. The build only plays a few fights, to show that the simulator still can.

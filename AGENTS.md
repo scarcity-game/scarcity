@@ -96,6 +96,13 @@ time.
   on the cluster outside this namespace: domains, Gateway listeners, certs,
   secrets, storage classes, backups. Ask it; never hand-edit cluster config.
 
+## Balance
+**Rebalancing is a task of its own, done when the human asks for it.** A change to a
+rule, a constant, a creature or an item doesn't rerun the fight simulator, remeasure
+challenges or tune anything else to make up for it: make the change, and say in the PR
+what it should make easier or harder. The simulator's reports and the `challenge` values
+stay as the last rebalancing left them (`libs/combat-sim`).
+
 ## Docs
 Agents load these files on every change, so each line has to earn its place.
 - **Write only what the code can't show:** rules, invariants, contracts, traps,
