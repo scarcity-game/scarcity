@@ -5,6 +5,7 @@ import com.pessimisticit.scarcity.world.model.Body;
 import com.pessimisticit.scarcity.world.model.DamageTypes;
 import com.pessimisticit.scarcity.world.model.Protection;
 import com.pessimisticit.scarcity.world.model.mob.SpeciesProfile;
+import java.util.List;
 import java.util.Map;
 
 /** The troll king: a {@link Giant} of the {@link Giantkin}. */
@@ -57,5 +58,10 @@ public final class TrollKing extends Giant implements Giantkin {
     @Override
     protected Map<String, String> colours() {
         return COLOURS;
+    }
+
+    @Override
+    protected List<String> voices() {
+        return List.of("roar");
     }
 }

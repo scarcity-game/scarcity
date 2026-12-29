@@ -5,6 +5,7 @@ import com.pessimisticit.scarcity.world.model.Body;
 import com.pessimisticit.scarcity.world.model.DamageTypes;
 import com.pessimisticit.scarcity.world.model.Protection;
 import com.pessimisticit.scarcity.world.model.mob.SpeciesProfile;
+import java.util.List;
 import java.util.Map;
 
 /** The jackal: a {@link Canine} of the {@link Beast}. */
@@ -62,5 +63,10 @@ public final class Jackal extends Canine implements Beast {
     @Override
     public double fleesBelow() {
         return 0.5;
+    }
+
+    @Override
+    protected List<String> voices() {
+        return List.of("howl", "bark", "gecker");
     }
 }

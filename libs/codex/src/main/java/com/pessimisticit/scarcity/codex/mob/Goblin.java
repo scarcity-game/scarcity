@@ -4,6 +4,7 @@ import com.pessimisticit.scarcity.world.model.BloodColor;
 import com.pessimisticit.scarcity.world.model.Body;
 import com.pessimisticit.scarcity.world.model.DamageTypes;
 import com.pessimisticit.scarcity.world.model.mob.SpeciesProfile;
+import java.util.List;
 import java.util.Map;
 
 /** The goblin: a {@link Humanoid} of the {@link Goblinkin}. */
@@ -58,5 +59,10 @@ public final class Goblin extends Humanoid implements Goblinkin {
     @Override
     protected Map<String, String> colours() {
         return COLOURS;
+    }
+
+    @Override
+    protected List<String> voices() {
+        return List.of("shriek");
     }
 }

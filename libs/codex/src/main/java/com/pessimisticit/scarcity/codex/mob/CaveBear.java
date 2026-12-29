@@ -5,6 +5,7 @@ import com.pessimisticit.scarcity.world.model.Body;
 import com.pessimisticit.scarcity.world.model.DamageTypes;
 import com.pessimisticit.scarcity.world.model.Protection;
 import com.pessimisticit.scarcity.world.model.mob.SpeciesProfile;
+import java.util.List;
 import java.util.Map;
 
 /** The cave bear: a {@link Bear} of the {@link Beast}. */
@@ -62,5 +63,10 @@ public final class CaveBear extends Bear implements Beast {
     @Override
     public double fleesBelow() {
         return 0.2;
+    }
+
+    @Override
+    protected List<String> voices() {
+        return List.of("roar");
     }
 }

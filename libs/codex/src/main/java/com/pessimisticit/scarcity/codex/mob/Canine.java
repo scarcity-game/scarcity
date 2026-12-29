@@ -1,6 +1,7 @@
 package com.pessimisticit.scarcity.codex.mob;
 
 import com.pessimisticit.scarcity.world.model.mob.Species;
+import java.util.List;
 
 /**
  * A mob drawn as the {@code canine} sprite category, which is also its body
@@ -22,9 +23,8 @@ public abstract class Canine extends Species {
         return true;
     }
 
-    /** It has a voice to yell with. */
     @Override
-    public boolean voiced() {
-        return true;
+    protected List<String> voices() {
+        return List.of("howl");
     }
 }

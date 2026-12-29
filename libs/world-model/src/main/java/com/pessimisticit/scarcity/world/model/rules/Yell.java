@@ -3,6 +3,7 @@ package com.pessimisticit.scarcity.world.model.rules;
 import com.pessimisticit.scarcity.world.model.ActionSpec;
 import com.pessimisticit.scarcity.world.model.Timing;
 import com.pessimisticit.scarcity.world.model.WorldJson;
+import com.pessimisticit.scarcity.world.model.mob.Species;
 import java.util.List;
 
 /**
@@ -64,8 +65,9 @@ public final class Yell implements Action<Yell.Params> {
 
     @Override
     public List<EffectCall<?>> onStart(Params params, Actor self) {
+        String voice = self.entity() instanceof Species species ? species.voice() : null;
         return List.of(noise.call(
-                new Noise.Params(Noise.Kind.YELL, LOUDNESS, self.entity().position(), null, self.id())));
+                new Noise.Params(Noise.Kind.YELL, LOUDNESS, self.entity().position(), null, self.id(), voice)));
     }
 
     @Override

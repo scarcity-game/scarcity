@@ -15,6 +15,7 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * A mob that is a class, not a JSON prototype (docs/creatures.md, "Appearance"): {@code Mob} → category
@@ -66,9 +67,18 @@ public abstract class Species extends Mob implements FactionMember {
         return false;
     }
 
-    /** Whether it has a voice, so that it can {@code yell}; its category says so. */
-    public boolean voiced() {
-        return false;
+    /**
+     * What a {@code yell} of one may sound like, each a word that is verb and noun alike ({@code howl}); its category
+     * or its class says. None: it has no voice, and can't yell.
+     */
+    protected List<String> voices() {
+        return List.of();
+    }
+
+    /** What this one's {@code yell} sounds like, always the same of its species' {@link #voices}; it must have some. */
+    public final String voice() {
+        List<String> voices = voices();
+        return voices.get(Math.floorMod(Objects.hashCode(id()), voices.size()));
     }
 
     /** Whether, played by the predator service, it closes in on its quarry together with others of its species. */
@@ -127,7 +137,7 @@ public abstract class Species extends Mob implements FactionMember {
             actions.add(Traverse.NAME);
             actions.add(PickUp.NAME);
         }
-        if (voiced()) {
+        if (!voices().isEmpty()) {
             actions.add(Yell.NAME);
         }
         actions.add(Sleep.NAME);

@@ -342,7 +342,7 @@ An action or effect that makes a noise says how loud it is, by triggering the
 - **Hearing is certain, never a draw.** A listener hears what reaches it at 1 or
   more, once multiplied by its skill factor for `listening` (`creatures.md`,
   "Skills") and by `1 + ln(1 + intelligence / 10)`.
-- **What it learns** is the kind, how loud it was there, and the nearest of eight
+- **What it learns** is the kind, a mob's voice (a `howl`), how loud it was there, and the nearest of eight
   directions (`north`, `north-east`, …; north is the way y grows), absent when it
   was right there. **Never where it was or who made it.** So a rule that tells a
   listener anything puts it in `hear`, not in `noise`, which names both.

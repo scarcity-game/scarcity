@@ -4,7 +4,7 @@ import { exactNumber, exactQuantity, formatNumber, formatQuantity } from '../for
 import { field, numberField } from '../resources/fields.ts';
 import { readEffect } from '../resources/timedEffects.ts';
 import { contactPartner } from './format.ts';
-import { heardWhat } from './noiseWords.ts';
+import { heardWhat, voices } from './noiseWords.ts';
 import type { LogEntry } from './types.ts';
 
 /** A name that selects who or what it names. */
@@ -270,9 +270,12 @@ function hear(entry: LogEntry, cast: Cast): Part[] | null {
   return say`${cast.the(id)} ${hears} ${heardWhat(entry.loggedEffect?.params)}${loudness}`;
 }
 
-/** Who yells in sight. Steps and blows are told as such. */
+/** Who yells in sight, a mob in its own voice. Steps and blows are told as such. */
 function noise(entry: LogEntry, cast: Cast): Part[] | null {
-  return param(entry, 'kind') === 'yell' ? about('by', 'yell!', 'yells!')(entry, cast) : null;
+  if (param(entry, 'kind') !== 'yell') return null;
+  const voice = param(entry, 'voice');
+  const sound = typeof voice === 'string' ? voice : 'yell';
+  return about('by', `${sound}!`, `${voices(sound)}!`)(entry, cast);
 }
 
 const EFFECTS: Readonly<Record<string, Tell>> = {

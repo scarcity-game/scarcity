@@ -10,9 +10,14 @@ import com.pessimisticit.scarcity.world.model.EntityTemplate;
 import com.pessimisticit.scarcity.world.model.InvalidAction;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.character.Characters;
+import com.pessimisticit.scarcity.world.model.mob.Mobs;
+import com.pessimisticit.scarcity.world.model.mob.Species;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /** {@code yell} and who can (docs/actions.md, "Hearing"). */
@@ -27,13 +32,14 @@ class YellTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"goblin", "kobold", "ogre", "hill-giant", "wolf", "lion", "cave-bear", "wild-boar", "crow",
-        "cave-drake", "ancient-dragon", "imp", "ghost"})
-    void oneWithAVoiceYellsWhereItStands(String prototype) {
+    @CsvSource({"goblin,shriek", "kobold,yap", "ogre,bellow", "bandit,yell", "wolf,howl", "lion,roar",
+        "brown-bear,growl", "wild-boar,squeal", "crow,caw", "cave-drake,screech", "imp,cackle", "ghost,moan"})
+    void oneWithAVoiceYellsInItWhereItStands(String prototype, String voice) {
         Actor self = mob(prototype);
         BoundAction<?> yell = CATALOGUE.start(YELL, self);
         assertThat(yell.onStart(self)).singleElement().satisfies(call -> assertThat((Record) call.params())
-                .isEqualTo(new Noise.Params(Noise.Kind.YELL, Yell.LOUDNESS, new Position(8.0, 4.0), null, ORBITER)));
+                .isEqualTo(new Noise.Params(Noise.Kind.YELL, Yell.LOUDNESS, new Position(8.0, 4.0), null, ORBITER,
+                        voice)));
     }
 
     @ParameterizedTest
@@ -43,6 +49,18 @@ class YellTest {
         Actor self = mob(prototype);
         assertThatThrownBy(() -> CATALOGUE.start(YELL, self)).isInstanceOf(InvalidAction.class)
                 .hasMessageContaining("not in the entity's actions");
+    }
+
+    @Test
+    void jackalsDifferButEachKeepsItsVoice() {
+        Set<String> voices = new HashSet<>();
+        for (int i = 0; i < 50; i++) {
+            Species jackal = (Species) Mobs.standard().prototype("jackal").orElseThrow()
+                    .withId(String.format("entity:00000000-0000-4000-8000-%012d", i));
+            assertThat(((Species) jackal.withHp(1.0)).voice()).isEqualTo(jackal.voice());
+            voices.add(jackal.voice());
+        }
+        assertThat(voices).containsExactlyInAnyOrder("howl", "bark", "gecker");
     }
 
     @Test
