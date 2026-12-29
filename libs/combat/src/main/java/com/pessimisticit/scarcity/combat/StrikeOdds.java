@@ -20,14 +20,18 @@ import com.pessimisticit.scarcity.world.model.rules.AreaView;
 public record StrikeOdds(Hit hit, Wound damage, double duration) {
 
     /**
-     * The {@code hit} draw, a gaussian that hits above 0.
+     * The {@code hit} draw, a gaussian that hits above 0. Its mean is {@code ln(accuracy / evasion)}.
      *
      * @param chance the probability that it does
+     * @param accuracy the striker's, whose sheet says what it is made of
+     * @param evasion the target's, likewise
      */
-    public record Hit(double mean, double sd, double chance) {
+    public record Hit(double mean, double sd, double chance, double accuracy, double evasion) {
 
-        static Hit around(double mean) {
-            return new Hit(mean, MeleeAttack.HIT_SD, normalCdf(mean / MeleeAttack.HIT_SD));
+        static Hit of(MeleeAttack.Blow blow) {
+            double mean = blow.hitMean();
+            return new Hit(mean, MeleeAttack.HIT_SD, normalCdf(mean / MeleeAttack.HIT_SD), blow.accuracy().value(),
+                    blow.evasion().value());
         }
     }
 
@@ -58,7 +62,7 @@ public record StrikeOdds(Hit hit, Wound damage, double duration) {
         Arms arms = new Arms(source.affected(areaView.time()));
         WeaponStats weapon = arms.weapon();
         MeleeAttack.Blow blow = MeleeAttack.Blow.of(areaView, striker, target, weapon);
-        return new StrikeOdds(Hit.around(blow.hitMean()), Wound.of(blow, weapon, struck, areaView.time()),
+        return new StrikeOdds(Hit.of(blow), Wound.of(blow, weapon, struck, areaView.time()),
                 arms.seconds() / new Actor(striker, source, areaView).quickness());
     }
 

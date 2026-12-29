@@ -65,6 +65,9 @@ class StrikeOddsTest {
         Draw.Gaussian hit = (Draw.Gaussian) ctx.draws.get(0).draw();
         assertThat(odds.hit().mean()).isEqualTo(hit.mean());
         assertThat(odds.hit().sd()).isEqualTo(hit.sd());
+        MeleeAttack.Result struck = (MeleeAttack.Result) ctx.result;
+        assertThat(odds.hit().accuracy()).isEqualTo(struck.accuracy().value());
+        assertThat(odds.hit().evasion()).isEqualTo(struck.evasion().value());
 
         Damage.Params blow = ctx.triggered.stream().map(call -> call.params())
                 .filter(Damage.Params.class::isInstance).map(Damage.Params.class::cast).findFirst().orElseThrow();

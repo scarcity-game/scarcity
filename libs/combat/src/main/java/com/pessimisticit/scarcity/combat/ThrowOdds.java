@@ -35,7 +35,7 @@ public record ThrowOdds(StrikeOdds.Hit hit, StrikeOdds.Wound damage, double dura
         }
         WeaponStats weapon = missile.weapon();
         MeleeAttack.Blow blow = MeleeAttack.Blow.of(areaView, thrower, target, weapon);
-        return new ThrowOdds(StrikeOdds.Hit.around(blow.hitMean()),
+        return new ThrowOdds(StrikeOdds.Hit.of(blow),
                 StrikeOdds.Wound.of(blow, weapon, struck, areaView.time()),
                 Throw.seconds(source.affected(areaView.time()).skill(LineAttack.THROWING))
                         / new Actor(thrower, source, areaView).quickness(),
