@@ -62,6 +62,22 @@ before this key, which is in the main dungeon.
   wing's common ones, and all gear fine or masterwork.
 - The dive's diver never enters a wing: it would be stuck at the bottom.
 
+## Crafted floors
+A **crafted floor** is one small area beside the main dungeon, made for a certain
+reward: a class in `libs/codex` (`CraftedFloor`). Its `branch` and the stairs to it work
+as a wing's do.
+
+- **Every game has each of them once,** from one of floors 4 to 7, no two from the same
+  (`Dungeon.craftedFrom`, by the game's `seed`). So there can be no more of them than
+  those floors, and one more in the code can change what is behind the entrances not
+  made yet in running games.
+- **It is drawn by hand and always the same,** so a player can learn it and plan for it:
+  `FloorPlan` has a map, one character to a square, and what each mark on it stands
+  for. Its walls, tiles, creatures, their levels, what lies there and the scenery never
+  vary with the game or the floor it is entered from.
+- What does vary: the things every made creature and item varies in, the kits of its
+  mobs, and an item its plan leaves open (`Treasure`: "any enchanted weapon").
+
 ## Too big for an area
 A generated area's ways are made for the biggest creature it is made with, and
 at least for the diver. That radius, in metres, is the area's **`passage`**. A

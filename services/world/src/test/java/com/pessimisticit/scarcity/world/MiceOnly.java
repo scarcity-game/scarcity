@@ -54,6 +54,6 @@ public class MiceOnly {
     @Bean
     @Primary
     Dungeon miceOnly() {
-        return new Dungeon(TABLE, List.of(new SpawnTable(new Mice(WING))));
+        return new Dungeon(TABLE, List.of(new SpawnTable(new Mice(WING))), List.of());
     }
 }

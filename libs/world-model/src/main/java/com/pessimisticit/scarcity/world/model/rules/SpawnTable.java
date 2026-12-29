@@ -63,6 +63,9 @@ public record SpawnTable(DungeonBranch dungeonBranch) {
         if (dungeonBranch.prize() != null) {
             ItemPrototypes.standard().get(dungeonBranch.prize());
         }
+        if (dungeonBranch.plan() != null) {
+            dungeonBranch.plan().checkNames();
+        }
         dungeonBranch.walls().forEach(Materials.standard()::get);
         dungeonBranch.scenery().values().forEach(pieces -> pieces.forEach(Scenery::of));
     }
@@ -211,6 +214,17 @@ public record SpawnTable(DungeonBranch dungeonBranch) {
             hoard.add(enchanting(depth).perhaps(rng, made, HOARD_ENCHANTED));
         }
         return hoard;
+    }
+
+    /** {@code treasure}, made at {@code depth}, without an id. */
+    public Item treasure(RandomGenerator rng, int depth, Treasure treasure) {
+        String prototype = treasure.oneOf().get((int) new Draws(rng).uniform(0.0, treasure.oneOf().size()).value());
+        ItemTemplate plain = new ItemTemplate(prototype);
+        Item item = (takesQuality(plain) ? new ItemTemplate(prototype,
+                treasure.quality() == null ? pick(rng, goodQualities(depth)) : treasure.quality()) : plain).make(rng);
+        List<EnchantmentKind> kinds = Content.get().enchantments().stream()
+                .filter(kind -> !treasure.never().contains(kind.enchantmentOf().at(1).name())).toList();
+        return treasure.enchanted() ? new Enchanting(kinds, depth).perhaps(rng, item, 1.0) : item;
     }
 
     /** The weight at {@code depth} of each of the branch's qualities that is better than plain. */

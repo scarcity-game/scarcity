@@ -63,6 +63,24 @@ public interface DungeonBranch {
     }
 
     /**
+     * What it is made from if it is a crafted floor, a single area drawn by hand that every game has (docs/areas.md,
+     * "Crafted floors"); null for a branch whose areas are generated.
+     */
+    default FloorPlan plan() {
+        return null;
+    }
+
+    /** Whether it is a crafted floor and no wing. */
+    default boolean crafted() {
+        return plan() != null;
+    }
+
+    /** The depths of which each has an entrance to a crafted floor, as far as there are any. */
+    default List<Integer> craftedDepths() {
+        return List.of();
+    }
+
+    /**
      * How likely each way to make its areas is, by name ({@code Levels}, libs/world-seed); those not named are never
      * used. Empty: every way, as likely as they are by themselves.
      */

@@ -276,7 +276,8 @@ public final class Levels {
      * The level at {@code depth}, every choice drawn from {@code rng}, none logged: the way it is
      * made and its wall material ({@link Chance#wallMaterial}), its {@link Ground}, the stairs' masses, and each mob
      * made and placed ({@link Population#settle}), its floor, the finds that
-     * lie on it ({@link Finds#lie}), and last its scenery ({@link Furnishing}).
+     * lie on it ({@link Finds#lie}), and last its scenery ({@link Furnishing}). A crafted floor is made from its plan
+     * instead ({@link PlannedLevel}), with one stairs up.
      *
      * @param ups   how many stairs up it has: as many as lead down to it
      * @param wings the wings it has an entrance to, a stairs down each
@@ -284,6 +285,9 @@ public final class Levels {
      */
     public Level make(int depth, int ups, List<DungeonBranch> wings, List<Promise> promises, RandomGenerator rng) {
         DungeonBranch branch = spawnTable.dungeonBranch();
+        if (branch.plan() != null) {
+            return new PlannedLevel(spawnTable, depth).make(rng);
+        }
         Chance chance = new Chance(rng);
         Strategy way = List.copyOf(ways.keySet()).get(chance.categorical(List.copyOf(ways.values())));
         Material material = chance.wallMaterial(branch.walls());
@@ -292,7 +296,7 @@ public final class Levels {
                         branch.maxStairsDown() + wings.size()), 1 + wings.size(), rng);
         LevelShape shape = ground.shape();
         Layout layout = ground.layout();
-        List<Stairs> up = layout.ups().stream().map(at -> varied(Stairs.up("stairs up"), at, rng)).toList();
+        List<Stairs> up = layout.ups().stream().map(at -> varied(rng, Stairs.up("stairs up"), at)).toList();
         List<Stairs> down = branch.isBottom(depth) ? List.of() : down(depth, wings, layout.downs(), rng);
         List<Inhabitant> mobs = ground.population().settle(layout, PASSER_RADIUS, rng);
         Floor floor = branch.floors().get(chance.index(branch.floors().size()));
@@ -320,8 +324,8 @@ public final class Levels {
         List<Stairs> down = new ArrayList<>();
         for (Position position : at) {
             int wing = down.size() - 1;
-            down.add(varied(wing < 0 || wing >= wings.size() ? further
-                    : further.into(wings.get(wing).name(), wings.get(wing).areaName(depth + 1)), position, rng));
+            down.add(varied(rng, wing < 0 || wing >= wings.size() ? further
+                    : further.into(wings.get(wing).name(), wings.get(wing).areaName(depth + 1)), position));
         }
         return down;
     }
@@ -399,13 +403,13 @@ public final class Levels {
     }
 
     /** {@code stairs} at {@code position}, with their mass varied around their prototype's. */
-    private static Stairs varied(Stairs stairs, Position position, RandomGenerator rng) {
+    static Stairs varied(RandomGenerator rng, Stairs stairs, Position position) {
         return (Stairs) stairs.withPosition(position)
                 .withMass(new Draws(rng).vary(stairs.mass(), Draws.VARIATION).value());
     }
 
     /** {@code {type, params}}, in that order. */
-    private static Map<String, Object> typed(String type, Map<String, Object> params) {
+    static Map<String, Object> typed(String type, Map<String, Object> params) {
         Map<String, Object> typed = new LinkedHashMap<>();
         typed.put("type", type);
         typed.put("params", Collections.unmodifiableMap(params));

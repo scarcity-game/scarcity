@@ -6,8 +6,12 @@ import com.pessimisticit.scarcity.world.model.mob.MobEnchantment;
 import com.pessimisticit.scarcity.world.model.mob.Mobs;
 import com.pessimisticit.scarcity.world.model.mob.Species;
 import com.pessimisticit.scarcity.world.model.mob.Variant;
+import com.pessimisticit.scarcity.world.model.rules.DungeonBranch;
+import com.pessimisticit.scarcity.world.model.rules.FloorPlan;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
+import java.util.stream.Stream;
 
 /**
  * Whether a mob of another level or build is as hard for its level as its species is: experience takes that for
@@ -59,10 +63,17 @@ record Variants(Roster roster, long seed) {
                 new Way("of the highest", 1.0, Build.USUAL),
                 new Way(Build.HUGE.word(), 0.0, Build.HUGE),
                 new Way(Build.TINY.word(), 0.0, Build.TINY)).forEach(way -> text.append(row(way)));
-        Content.get().mobEnchantments().forEach(kind -> text.append(row(
+        Stream.concat(Content.get().mobEnchantments().stream(), planned()).forEach(kind -> text.append(row(
                 new Way(String.format(Locale.ROOT, "(%s), worth %.2f", kind.word(), kind.worth()), 0.0, Build.USUAL,
                         kind))));
         return text.toString();
+    }
+
+    /** Those that only a mob of a crafted floor has. */
+    private static Stream<MobEnchantment> planned() {
+        return Content.get().branches().stream().filter(DungeonBranch::crafted)
+                .flatMap(branch -> branch.plan().all(FloorPlan.Mob.class).stream())
+                .map(FloorPlan.Mob::mobEnchantment).filter(Objects::nonNull).distinct();
     }
 
     private String row(Way way) {

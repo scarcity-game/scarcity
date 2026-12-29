@@ -103,6 +103,13 @@ record Population(SpawnTable spawnTable, int depth, List<Variant> variants) {
         return settled;
     }
 
+    /** One of {@code variant}, made at {@code spot}. */
+    Inhabitant at(Variant variant, Position spot, RandomGenerator rng) {
+        Entity base = variant.entity();
+        double radius = new Draws(rng).vary(base.radius(), Draws.VARIATION).value();
+        return made(base.withRadius(radius).withPosition(spot), rng);
+    }
+
     private Inhabitant made(Entity placed, RandomGenerator rng) {
         Creature creature = (Creature) new Spawned(rng).varied(placed);
         List<Item> items = Kit.draw(rng, creature, spawnTable.kit(rng, creature.prototype(), depth)).stream()

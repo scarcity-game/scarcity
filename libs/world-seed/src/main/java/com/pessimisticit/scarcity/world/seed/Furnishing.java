@@ -10,6 +10,7 @@ import com.pessimisticit.scarcity.world.model.Scenery;
 import com.pessimisticit.scarcity.world.model.rules.SpawnTable;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -131,6 +132,14 @@ record Furnishing(SpawnTable spawnTable, double widest) {
                     .forEach(cell -> all.add(cell.id()));
             return all;
         }
+    }
+
+    /** {@code piece} at {@code position} in {@code layout}, or on the nearest wall's face if it belongs on one. */
+    Entity at(Scenery piece, Layout layout, Position position, RandomGenerator rng) {
+        Spot nearest = (piece.mounted() ? faces(layout) : floor(layout)).stream()
+                .min(Comparator.<Spot>comparingDouble(spot -> spot.position().distanceTo(position))
+                        .thenComparingDouble(Spot::direction)).orElseThrow();
+        return placed(piece, nearest, rng);
     }
 
     /** {@code piece} on {@code spot}: a mark as big as fits there and turned any way, a solid one of its own mass. */

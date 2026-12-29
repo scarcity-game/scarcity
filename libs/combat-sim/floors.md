@@ -80,6 +80,18 @@ and **wins** on each of its areas in turn, and its mobs of 3% or more on the las
 | fortress | 8 | 16, 18, 21, 24 | 99%, 99%, 94%, 88% | frost giant 32%, hill giant 29%, ogre warlord 10%, troll king 10%, fire giant 6%, grave lord 5% |
 | fortress | 12 | 29, 31, 33, 34, 36, 38, 40, 41 | 96%, 93%, 92%, 91%, 86%, 96%, 94%, 94% | storm giant 25%, mountain giant 19%, fire giant 19%, troll king 16%, warlord 6%, frost giant 5% |
 
+## The crafted floors
+
+Each always has the same mobs (`docs/areas.md`): **wins** against one of each, one at a time and at full
+hp, for the same fighter on reaching floors 4, 5, 6, 7.
+
+| crafted floor | mob | how many | level | wins |
+|---|---|---|---|---|
+| gladiator's tomb | orc warrior | 3 | 8.5 | 97%, 100%, 100%, 100% |
+| gladiator's tomb | orc chieftain | 1 | 11.0 | 65%, 98%, 100%, 100% |
+| gladiator's tomb | orc | 3 | 6.0 | 100%, 100%, 100%, 100% |
+| trash pit | brown bear (monstrous) | 1 | 8.0 | 21%, 95%, 97%, 99% |
+
 ## Mobs of another level or build, and enchanted ones
 
 Their challenge (`docs/creatures.md`, "Experience") over their species', measured alike, for every
@@ -102,6 +114,7 @@ enchanted one is by its `worth` harder.
 | (hardened), worth 1.30 | 84% | 100% | 119% |
 | (mending), worth 1.30 | 78% | 92% | 127% |
 | (stone-shelled), worth 1.55 | 86% | 96% | 111% |
+| (monstrous), worth 2.80 | 88% | 97% | 105% |
 
 ## How far a new character gets on floor 0
 
