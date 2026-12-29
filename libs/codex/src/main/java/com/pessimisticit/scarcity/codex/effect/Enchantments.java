@@ -32,7 +32,7 @@ public final class Enchantments {
     /** The levels of a skill that each level of its enchantment adds. */
     private static final double SKILL_LEVELS = 1.0;
 
-    /** 0.5% of max hp a second a level, blows or not: at level 1 twice what one regains by oneself. */
+    /** 0.5% of max hp a second a level: at level 1 twice what one regains by oneself. */
     private static final EnchantmentKind REGENERATION = new EnchantmentKind(Rarity.UNCOMMON,
             Set.of(Slot.RING, Slot.NECK, Slot.BODY), LEVELS,
             level -> Enchantment.mending("regeneration", level, Amount.share(0.005 * level)));

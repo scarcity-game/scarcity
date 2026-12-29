@@ -33,7 +33,7 @@ public final class DemonLord extends Demon implements Demonic {
                 .radius(0.85)
                 .hp(110.0)
                 .level(46.0)
-                .challenge(0.33)
+                .challenge(0.34)
                 .strength(22.0)
                 .dexterity(16.0)
                 .intelligence(18.0)

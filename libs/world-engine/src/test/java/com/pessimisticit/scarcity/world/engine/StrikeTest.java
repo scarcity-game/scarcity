@@ -120,7 +120,7 @@ class StrikeTest {
         Creature after = (Creature) result.writes().stream().filter(write -> write.id().equals(STRIKER)).findFirst()
                 .orElseThrow().resource();
         assertThat(result.area().time()).isEqualTo(60.0);
-        assertThat(after.hp()).isEqualTo(5.0 + hurt.hpPerSecond() * hurt.healing().seconds(60.0));
+        assertThat(after.hp()).isEqualTo(5.0 + 60.0 * hurt.hpPerSecond());
         assertThat(after.healing().at()).isEqualTo(60.0);
         assertThat(result.log()).extracting(LogEntry::kind).containsExactly(LogEntry.Kind.INTENT,
                 LogEntry.Kind.ACTION_START, LogEntry.Kind.ACTION_END);

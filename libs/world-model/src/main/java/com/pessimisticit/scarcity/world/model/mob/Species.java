@@ -183,8 +183,7 @@ public abstract class Species extends Mob implements FactionMember {
                 .withController(new Controller.Service(intelligence()));
         return (Species) ((Creature) entity).withBody(profile.body()).withBloodColor(profile.bloodColor())
                 .withNaturalWeapon(profile.naturalWeapon()).withNaturalProtection(profile.naturalProtection())
-                .withRegeneration(profile.regeneration())
-                .withRegenerationWhenStruck(profile.regenerationWhenStruck());
+                .withRegeneration(profile.regeneration());
     }
 
     private List<String> actionsOf(SpeciesProfile profile) {

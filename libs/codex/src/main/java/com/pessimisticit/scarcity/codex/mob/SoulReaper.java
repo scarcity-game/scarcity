@@ -31,7 +31,7 @@ public final class SoulReaper extends Spectre implements Undead {
                 .radius(0.35)
                 .hp(70.0)
                 .level(44.0)
-                .challenge(0.55)
+                .challenge(0.52)
                 .strength(12.0)
                 .dexterity(18.0)
                 .intelligence(12.0)

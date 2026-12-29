@@ -23,13 +23,13 @@ describe('draughtWords', () => {
           span: { until: 30 },
         },
       },
-      'heals 10 hp or 20% of max hp, whichever is more, then each second gives back 0.5 hp, blows or not, for 30 s',
-      'heals 10 hp or 0.2 of max hp, whichever is more, then each second gives back 0.5 hp, blows or not, for 30 s',
+      'heals 10 hp or 20% of max hp, whichever is more, then each second gives back 0.5 hp, for 30 s',
+      'heals 10 hp or 0.2 of max hp, whichever is more, then each second gives back 0.5 hp, for 30 s',
     ],
     [
       affect({ mending: { flat: 1, share: 0.01 }, span: { least: 30 } }),
-      'each second gives back 1 hp or 1% of max hp, whichever is more, blows or not, until whole, at least 30 s',
-      'each second gives back 1 hp or 0.01 of max hp, whichever is more, blows or not, until whole, at least 30 s',
+      'each second gives back 1 hp or 1% of max hp, whichever is more, until whole, at least 30 s',
+      'each second gives back 1 hp or 0.01 of max hp, whichever is more, until whole, at least 30 s',
     ],
     [
       affect({ supply: { use: 'dodge', amount: { flat: 10, share: 0 } }, span: { until: 90 } }),
@@ -94,7 +94,7 @@ describe('enchantmentWords', () => {
   it('says what an item does for its wearer', () => {
     expect(enchantmentWords(gear({ changes: { strength: 1.26 } }))?.value).toBe('strength ×1.26');
     expect(enchantmentWords(gear({ mending: { flat: 0, share: 0.003 } }))?.value).toBe(
-      'each second gives back 0.3% of max hp, blows or not',
+      'each second gives back 0.3% of max hp',
     );
   });
 

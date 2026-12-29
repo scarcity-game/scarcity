@@ -298,11 +298,9 @@ class CreatureSheetTest {
         assertThat(sheet.senses().hearing().value()).as("doubled, and more by the intelligence that is")
                 .isEqualTo(new Hearing(affected(16.0), 15.0).keenness())
                 .isGreaterThan(2 * new Hearing(skilled(), 15.0).keenness());
-        assertThat(sheet.health().fullHpPerSecond().value()).isEqualTo(affected(16.0).hpPerSecond(15.0))
-                .isGreaterThan(skilled().hpPerSecond());
+        assertThat(affected(16.0).hpPerSecond(15.0)).isGreaterThan(skilled().hpPerSecond());
         assertThat(sheet.health().hpPerSecond().value()).as("and the mending")
-                .isCloseTo(0.01 + (1 - sheet.health().heldBack()) * sheet.health().fullHpPerSecond().value(),
-                        within(1e-12));
+                .isCloseTo(0.01 + affected(16.0).hpPerSecond(15.0), within(1e-12));
     }
 
     @Test
@@ -395,17 +393,13 @@ class CreatureSheetTest {
     }
 
     @Test
-    void healthJustAfterABlowIsHeldBackAndTheTimesLandOnWhole() {
+    void healthJustAfterABlowComesBackAtItsRateAndTheTimeLandsOnWhole() {
         Health health = sheet(context(skilled(), STRUCK_AT)).health();
         Creature creature = skilled();
         assertThat(health.hp()).isEqualTo(3.0);
-        assertThat(health.heldBack()).isEqualTo(0.9);
-        assertThat(health.fullHpPerSecond().value()).isEqualTo(creature.hpPerSecond());
-        assertThat(health.hpPerSecond().value()).isCloseTo(0.1 * creature.hpPerSecond(), within(1e-12));
+        assertThat(health.hpPerSecond().value()).isEqualTo(creature.hpPerSecond());
         assertThat(creature.asOf(STRUCK_AT + health.secondsUntilWhole()).hp()).isEqualTo(creature.maxHp());
         assertThat(creature.asOf(STRUCK_AT + health.secondsUntilWhole() - 1e-6).hp()).isLessThan(creature.maxHp());
-        Creature recovered = (Creature) creature.asOf(STRUCK_AT + health.secondsUntilRecovered());
-        assertThat(recovered.healing().suppression()).isCloseTo(Health.RECOVERED, within(1e-12));
     }
 
     @Test
@@ -419,13 +413,10 @@ class CreatureSheetTest {
     }
 
     @Test
-    void aWholeOneRegainsNothingAndHasNoTimesToWaitFor() {
+    void aWholeOneHasItsRateAndNoTimeToWaitFor() {
         Health health = sheet(context(goblin(), 15.0)).health();
-        assertThat(health.hpPerSecond().value()).isZero();
-        assertThat(health.fullHpPerSecond().value()).isPositive();
+        assertThat(health.hpPerSecond().value()).isEqualTo(goblin().hpPerSecond());
         assertThat(health.secondsUntilWhole()).isNull();
-        assertThat(health.secondsUntilRecovered()).isNull();
-        assertThat(health.heldBack()).isZero();
     }
 
     @Test

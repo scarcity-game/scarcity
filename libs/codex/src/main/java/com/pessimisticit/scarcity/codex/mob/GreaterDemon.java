@@ -33,7 +33,7 @@ public final class GreaterDemon extends Demon implements Demonic {
                 .radius(0.7)
                 .hp(48.0)
                 .level(24.0)
-                .challenge(0.31)
+                .challenge(0.3)
                 .strength(11.0)
                 .dexterity(9.0)
                 .intelligence(10.0)

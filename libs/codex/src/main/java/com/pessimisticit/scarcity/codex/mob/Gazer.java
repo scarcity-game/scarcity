@@ -31,7 +31,7 @@ public final class Gazer extends Eye implements Aberration {
                 .radius(0.4)
                 .hp(28.0)
                 .level(13.0)
-                .challenge(0.2)
+                .challenge(0.19)
                 .strength(3.0)
                 .dexterity(6.0)
                 .intelligence(9.0)

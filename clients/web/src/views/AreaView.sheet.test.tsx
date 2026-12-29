@@ -62,8 +62,8 @@ function sheetOf(hp: number): CreatureSheet {
   return {
     time: 10,
     health: {
-      ...{ hp, maxHp: given(10), hpPerSecond: given(0.00351), fullHpPerSecond: given(0.0351) },
-      ...{ secondsUntilWhole: 222.72, heldBack: 0.9, secondsUntilRecovered: 57.8 },
+      ...{ hp, maxHp: given(10), hpPerSecond: given(0.0351) },
+      secondsUntilWhole: 222.72,
     },
     level: { level: 2, toNext: given(56.57), left: given(28.28) },
     stats: [
@@ -171,8 +171,8 @@ describe('the sheet of my character', () => {
     const health = within(await inspector().findByRole('region', { name: 'Health' }));
     expect(health.getByText('3.22')).toHaveAttribute('title', '3.21987');
     expect(health.getByText('3:43')).toHaveAttribute('title', '222.72 s');
-    expect(health.getByText('90%')).toHaveAttribute('title', '0.9');
-    expect(health.getByText(/Times are game time/)).toBeInTheDocument();
+    expect(health.getByText('Regeneration')).toBeInTheDocument();
+    expect(health.getByText(/^In game time, from/)).toBeInTheDocument();
     const strike = within(inspector().getByRole('group', { name: 'Strike: short sword' }));
     expect(strike.getByText(/^gaussian, mean 4.213, sd 0.4213/)).toHaveAttribute(
       'title',

@@ -11,32 +11,17 @@ import java.util.OptionalDouble;
  * A creature's hp and how it comes back (docs/creatures.md, "Regeneration"). Seconds are game time, and all is as if
  * nothing strikes it.
  *
- * @param hpPerSecond what it regains now; 0 when it is whole
- * @param fullHpPerSecond what it regains when nothing holds it back, without what mends it for a while
+ * @param hpPerSecond its regeneration, whole or not, with what mends it for a while
  * @param secondsUntilWhole null when it is whole
- * @param heldBack the share of its regeneration the last blow still holds back
- * @param secondsUntilRecovered until no more than {@link #RECOVERED} is held back; null when that is so already
  */
-public record Health(double hp, Breakdown maxHp, Breakdown hpPerSecond, Breakdown fullHpPerSecond,
-        Double secondsUntilWhole, double heldBack, Double secondsUntilRecovered) {
-
-    /** The share held back that counts as recovered from a blow: it fades for ever, never quite to 0. */
-    static final double RECOVERED = 0.05;
+public record Health(double hp, Breakdown maxHp, Breakdown hpPerSecond, Double secondsUntilWhole) {
 
     /** The health of the creature, which has a max hp. */
     static Health of(Factors factors) {
         Creature creature = (Creature) factors.own();
-        Breakdown full = fullRate(factors, creature);
-        boolean whole = creature.healing() == null;
-        double share = whole ? 0.0 : creature.healing().share();
-        Breakdown now = Breakdown.of("full-rate", full)
-                .with(Operation.MULTIPLY, whole ? "whole" : "not-held-back", share);
-        if (!whole) {
-            now = factors.affected(now, Operation.ADD, Capacity.MENDING);
-        }
-        double recovered = whole ? 0.0 : creature.healing().secondsUntilHeldBack(RECOVERED);
-        return new Health(creature.hp(), maxHp(factors, creature), now, full, orNull(creature.secondsUntilWhole()),
-                whole ? 0.0 : creature.healing().suppression(), recovered > 0.0 ? recovered : null);
+        return new Health(creature.hp(), maxHp(factors, creature),
+                factors.affected(rate(factors, creature), Operation.ADD, Capacity.MENDING),
+                orNull(creature.secondsUntilWhole()));
     }
 
     private static Double orNull(OptionalDouble seconds) {
@@ -50,7 +35,7 @@ public record Health(double hp, Breakdown maxHp, Breakdown hpPerSecond, Breakdow
                 .totalling(creature.maxHp());
     }
 
-    private static Breakdown fullRate(Factors factors, Creature creature) {
+    private static Breakdown rate(Factors factors, Creature creature) {
         Breakdown rate = Breakdown.of("max-hp", creature.maxHp())
                 .with(Operation.MULTIPLY, "regeneration-share", creature.regenerationShare());
         Attributes attributes = factors.entity().attributes();

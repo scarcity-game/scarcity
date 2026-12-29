@@ -6,8 +6,7 @@ import com.pessimisticit.scarcity.world.model.Check;
 import com.pessimisticit.scarcity.world.model.Creature;
 
 /**
- * {@code heal}: {@code entity} gets back {@code amount} at once, up to its max hp. What the last blow
- * holds back of its regeneration stays held back.
+ * {@code heal}: {@code entity} gets back {@code amount} at once, up to its max hp.
  */
 public final class Heal extends CreatureEffect<Heal.Params> {
 

@@ -31,7 +31,7 @@ public final class OchreJelly extends Ooze implements Aberration {
                 .radius(0.5)
                 .hp(28.0)
                 .level(11.0)
-                .challenge(0.18)
+                .challenge(0.17)
                 .strength(7.0)
                 .dexterity(1.0)
                 .intelligence(1.0)

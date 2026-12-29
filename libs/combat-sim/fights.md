@@ -29,56 +29,56 @@ Each level with the loadout its target is judged with.
 
 | | giant rat<br>L0.42 | jackal<br>L1 | goblin<br>L2.4 | zombie<br>L2.4 | wolf<br>L3.9 | goblin warrior<br>L4.8 | skeleton warrior<br>L4.8 | ogre<br>L7.5 | orc warrior<br>L8.4 | bandit captain<br>L12 | cave drake<br>L12 | troll<br>L13 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| level 1 (starter) | 100.0% / 99.90% ✓ | 97.8% / 97.0% ✓ | 98.8% / 98.0% ✓ | 86.4% / 85.0% ✓ | 25.2% / 25.0% ✓ | 51.8% / 50.0% ✓ | 26.6% / 25.0% ✓ | 12.2% / 10.0% ✓ | 3.2% / 3.0% ✓ | 0.0% / 0.0% ✓ | 0.0% / 0.0% ✓ | 0.20% / 0.0% ✗ |
-| level 3 (sword-and-board) | 100.0% / 100.0% ✓ | 100.0% / 99.80% ✓ | 100.0% / 100.0% ✓ | 99.80% / 97.0% ✗ | 92.2% / 65.0% ✗ | 98.0% / 85.0% ✗ | 93.0% / 65.0% ✗ | 52.8% / 15.0% ✗ | 58.2% / 15.0% ✗ | 5.2% / 0.50% ✗ | 0.40% / 0.0% ✗ | 3.0% / 0.0% ✗ |
-| level 5 (sword-and-board) | 100.0% / 100.0% ✓ | 100.0% / 100.0% ✓ | 100.0% / 100.0% ✓ | 100.0% / 100.0% ✓ | 99.40% / 95.0% ✗ | 100.0% / 99.0% ✗ | 99.40% / 98.0% ✗ | 89.2% / 65.0% ✗ | 89.6% / 65.0% ✗ | 20.4% / 4.0% ✗ | 5.4% / 0.0% ✗ | 22.0% / 6.0% ✗ |
-| level 10 (sword-and-board) | 100.0% / 100.0% ✓ | 100.0% / 100.0% ✓ | 100.0% / 100.0% ✓ | 100.0% / 100.0% ✓ | 100.0% / 100.0% ✓ | 100.0% / 100.0% ✓ | 100.0% / 100.0% ✓ | 100.0% / 99.80% ✓ | 100.0% / 99.80% ✓ | 87.6% / 75.0% ✗ | 81.8% / 60.0% ✗ | 72.6% / 60.0% ✗ |
+| level 1 (starter) | 100.0% / 99.90% ✓ | 98.4% / 97.0% ✓ | 98.4% / 98.0% ✓ | 88.0% / 85.0% ✓ | 25.0% / 25.0% ✓ | 49.4% / 50.0% ✓ | 21.8% / 25.0% ✓ | 9.2% / 10.0% ✓ | 2.8% / 3.0% ✓ | 0.0% / 0.0% ✓ | 0.0% / 0.0% ✓ | 0.20% / 0.0% ✗ |
+| level 3 (sword-and-board) | 100.0% / 100.0% ✓ | 100.0% / 99.80% ✓ | 100.0% / 100.0% ✓ | 100.0% / 97.0% ✗ | 93.0% / 65.0% ✗ | 97.6% / 85.0% ✗ | 93.4% / 65.0% ✗ | 50.4% / 15.0% ✗ | 54.6% / 15.0% ✗ | 3.2% / 0.50% ✗ | 0.40% / 0.0% ✗ | 3.2% / 0.0% ✗ |
+| level 5 (sword-and-board) | 100.0% / 100.0% ✓ | 100.0% / 100.0% ✓ | 100.0% / 100.0% ✓ | 100.0% / 100.0% ✓ | 99.40% / 95.0% ✗ | 99.80% / 99.0% ✗ | 99.80% / 98.0% ✗ | 86.6% / 65.0% ✗ | 92.4% / 65.0% ✗ | 19.4% / 4.0% ✗ | 5.2% / 0.0% ✗ | 21.4% / 6.0% ✗ |
+| level 10 (sword-and-board) | 100.0% / 100.0% ✓ | 100.0% / 100.0% ✓ | 100.0% / 100.0% ✓ | 100.0% / 100.0% ✓ | 100.0% / 100.0% ✓ | 100.0% / 100.0% ✓ | 100.0% / 100.0% ✓ | 100.0% / 99.80% ✓ | 100.0% / 99.80% ✓ | 91.0% / 75.0% ✗ | 80.4% / 60.0% ✗ | 74.2% / 60.0% ✗ |
 
 ## human fighter, every loadout: P(fighter wins)
 
 | | loadout | giant rat<br>L0.42 | jackal<br>L1 | goblin<br>L2.4 | zombie<br>L2.4 | wolf<br>L3.9 | goblin warrior<br>L4.8 | skeleton warrior<br>L4.8 | ogre<br>L7.5 | orc warrior<br>L8.4 | bandit captain<br>L12 | cave drake<br>L12 | troll<br>L13 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| level 1 | starter | 100.0% | 97.8% | 98.8% | 86.4% | 25.2% | 51.8% | 26.6% | 12.2% | 3.2% | 0.0% | 0.0% | 0.20% |
-| level 1 | sword-and-board | 100.0% | 99.40% | 99.20% | 92.6% | 63.0% | 72.0% | 45.0% | 13.2% | 11.2% | 0.0% | 0.0% | 0.0% |
-| level 1 | tough | 100.0% | 99.20% | 99.60% | 91.6% | 59.0% | 74.6% | 45.8% | 14.4% | 11.8% | 0.0% | 0.0% | 0.60% |
-| level 1 | two-hander | 89.6% | 71.8% | 62.2% | 19.6% | 7.6% | 10.0% | 13.4% | 0.40% | 0.40% | 0.0% | 0.0% | 0.0% |
-| level 1 | spear-and-padded | 97.0% | 55.0% | 57.4% | 17.0% | 0.40% | 4.0% | 0.0% | 0.20% | 0.0% | 0.0% | 0.0% | 0.0% |
-| level 1 | unarmed | 91.4% | 19.8% | 12.2% | 1.2% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% |
-| level 3 | starter | 100.0% | 99.80% | 100.0% | 100.0% | 77.4% | 94.0% | 84.4% | 45.6% | 34.4% | 1.2% | 0.0% | 3.6% |
-| level 3 | sword-and-board | 100.0% | 100.0% | 100.0% | 99.80% | 92.2% | 98.0% | 93.0% | 52.8% | 58.2% | 5.2% | 0.40% | 3.0% |
-| level 3 | tough | 100.0% | 100.0% | 100.0% | 100.0% | 92.8% | 99.40% | 93.8% | 61.8% | 65.8% | 6.0% | 0.40% | 4.2% |
-| level 3 | two-hander | 100.0% | 94.6% | 97.6% | 87.8% | 43.2% | 57.4% | 60.6% | 9.6% | 10.6% | 0.0% | 0.0% | 0.0% |
-| level 3 | spear-and-padded | 100.0% | 97.6% | 99.80% | 93.6% | 32.2% | 61.8% | 19.4% | 13.2% | 4.4% | 0.0% | 0.0% | 0.0% |
-| level 3 | unarmed | 100.0% | 94.0% | 90.2% | 43.2% | 4.0% | 11.8% | 12.4% | 0.80% | 0.0% | 0.0% | 0.0% | 0.0% |
-| level 5 | starter | 100.0% | 100.0% | 100.0% | 100.0% | 98.4% | 99.80% | 98.6% | 87.6% | 74.8% | 9.0% | 2.0% | 17.4% |
-| level 5 | sword-and-board | 100.0% | 100.0% | 100.0% | 100.0% | 99.40% | 100.0% | 99.40% | 89.2% | 89.6% | 20.4% | 5.4% | 22.0% |
-| level 5 | tough | 100.0% | 100.0% | 100.0% | 100.0% | 99.80% | 100.0% | 99.80% | 91.6% | 92.6% | 25.6% | 8.6% | 22.4% |
-| level 5 | two-hander | 100.0% | 99.80% | 100.0% | 100.0% | 84.4% | 92.0% | 89.8% | 52.8% | 49.2% | 6.8% | 0.60% | 2.8% |
-| level 5 | spear-and-padded | 100.0% | 100.0% | 100.0% | 100.0% | 79.8% | 95.4% | 75.6% | 58.0% | 40.0% | 2.4% | 0.20% | 3.8% |
-| level 5 | unarmed | 100.0% | 99.80% | 100.0% | 90.4% | 46.0% | 59.6% | 60.0% | 10.6% | 4.4% | 0.0% | 0.0% | 0.0% |
-| level 10 | starter | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 70.0% | 59.0% | 61.2% |
-| level 10 | sword-and-board | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 87.6% | 81.8% | 72.6% |
-| level 10 | tough | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 92.4% | 90.0% | 79.2% |
-| level 10 | two-hander | 100.0% | 100.0% | 100.0% | 100.0% | 99.80% | 100.0% | 100.0% | 99.0% | 99.20% | 66.4% | 60.2% | 49.6% |
-| level 10 | spear-and-padded | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 99.80% | 98.6% | 51.6% | 18.6% | 47.2% |
-| level 10 | unarmed | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 83.2% | 82.4% | 18.0% | 4.6% | 18.8% |
+| level 1 | starter | 100.0% | 98.4% | 98.4% | 88.0% | 25.0% | 49.4% | 21.8% | 9.2% | 2.8% | 0.0% | 0.0% | 0.20% |
+| level 1 | sword-and-board | 100.0% | 99.40% | 99.40% | 95.2% | 62.2% | 72.4% | 49.2% | 13.4% | 11.4% | 0.0% | 0.0% | 0.0% |
+| level 1 | tough | 100.0% | 99.40% | 99.60% | 93.2% | 57.2% | 73.8% | 44.4% | 14.8% | 10.2% | 0.0% | 0.0% | 0.20% |
+| level 1 | two-hander | 91.4% | 70.8% | 63.6% | 24.2% | 5.0% | 9.2% | 12.0% | 0.20% | 0.40% | 0.0% | 0.0% | 0.0% |
+| level 1 | spear-and-padded | 98.4% | 55.4% | 61.2% | 14.6% | 0.40% | 2.6% | 0.0% | 0.20% | 0.0% | 0.0% | 0.0% | 0.0% |
+| level 1 | unarmed | 93.2% | 23.0% | 9.2% | 0.40% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% |
+| level 3 | starter | 100.0% | 99.80% | 100.0% | 100.0% | 79.4% | 95.0% | 83.8% | 43.8% | 38.0% | 1.0% | 0.0% | 1.8% |
+| level 3 | sword-and-board | 100.0% | 100.0% | 100.0% | 100.0% | 93.0% | 97.6% | 93.4% | 50.4% | 54.6% | 3.2% | 0.40% | 3.2% |
+| level 3 | tough | 100.0% | 100.0% | 100.0% | 100.0% | 94.2% | 99.60% | 94.2% | 61.0% | 66.0% | 4.8% | 0.40% | 3.2% |
+| level 3 | two-hander | 100.0% | 94.8% | 96.8% | 88.4% | 44.4% | 59.8% | 59.8% | 9.0% | 8.2% | 0.0% | 0.0% | 0.0% |
+| level 3 | spear-and-padded | 100.0% | 97.2% | 99.40% | 92.8% | 35.6% | 60.4% | 22.2% | 12.6% | 6.6% | 0.0% | 0.0% | 0.0% |
+| level 3 | unarmed | 100.0% | 95.6% | 91.2% | 39.8% | 3.2% | 9.4% | 8.4% | 0.80% | 0.0% | 0.0% | 0.0% | 0.0% |
+| level 5 | starter | 100.0% | 100.0% | 100.0% | 100.0% | 98.2% | 99.60% | 99.40% | 84.6% | 72.8% | 8.0% | 1.6% | 16.4% |
+| level 5 | sword-and-board | 100.0% | 100.0% | 100.0% | 100.0% | 99.40% | 99.80% | 99.80% | 86.6% | 92.4% | 19.4% | 5.2% | 21.4% |
+| level 5 | tough | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 99.60% | 100.0% | 91.2% | 93.0% | 28.6% | 8.6% | 21.2% |
+| level 5 | two-hander | 100.0% | 99.80% | 100.0% | 100.0% | 84.4% | 91.8% | 90.4% | 51.6% | 49.0% | 5.2% | 0.20% | 1.4% |
+| level 5 | spear-and-padded | 100.0% | 100.0% | 100.0% | 100.0% | 77.4% | 94.6% | 77.2% | 57.4% | 41.0% | 2.0% | 0.20% | 1.8% |
+| level 5 | unarmed | 100.0% | 100.0% | 100.0% | 92.8% | 44.8% | 62.6% | 61.4% | 7.6% | 4.2% | 0.0% | 0.0% | 0.0% |
+| level 10 | starter | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 70.0% | 55.0% | 58.2% |
+| level 10 | sword-and-board | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 91.0% | 80.4% | 74.2% |
+| level 10 | tough | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 92.6% | 92.0% | 74.0% |
+| level 10 | two-hander | 100.0% | 100.0% | 100.0% | 100.0% | 99.80% | 100.0% | 100.0% | 98.8% | 98.6% | 69.4% | 66.6% | 49.0% |
+| level 10 | spear-and-padded | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 99.80% | 51.4% | 19.4% | 42.4% |
+| level 10 | unarmed | 100.0% | 100.0% | 100.0% | 100.0% | 99.40% | 100.0% | 100.0% | 83.6% | 85.2% | 16.6% | 3.4% | 15.8% |
 
 ## Creature vs creature: P(row wins)
 
 | | giant rat<br>L0.42 | jackal<br>L1 | goblin<br>L2.4 | zombie<br>L2.4 | wolf<br>L3.9 | goblin warrior<br>L4.8 | skeleton warrior<br>L4.8 | ogre<br>L7.5 | orc warrior<br>L8.4 | bandit captain<br>L12 | cave drake<br>L12 | troll<br>L13 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| giant rat<br>L0.42 | 50.6% | 4.6% | 2.0% | 0.20% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% |
-| jackal<br>L1 | 97.8% | 51.4% | 37.8% | 11.8% | 0.60% | 3.6% | 0.20% | 1.0% | 0.0% | 0.0% | 0.0% | 0.0% |
-| goblin<br>L2.4 | 99.20% | 61.4% | 48.2% | 12.0% | 0.60% | 3.6% | 0.80% | 0.20% | 0.0% | 0.0% | 0.0% | 0.0% |
-| zombie<br>L2.4 | 99.40% | 87.6% | 90.2% | 51.8% | 11.4% | 19.4% | 17.8% | 0.40% | 0.20% | 0.0% | 0.0% | 0.0% |
-| wolf<br>L3.9 | 100.0% | 99.20% | 99.40% | 89.0% | 45.4% | 70.2% | 34.0% | 22.6% | 16.8% | 0.20% | 0.0% | 1.0% |
-| goblin warrior<br>L4.8 | 100.0% | 97.0% | 98.8% | 83.6% | 29.0% | 48.2% | 31.6% | 12.4% | 5.2% | 0.0% | 0.0% | 0.0% |
-| skeleton warrior<br>L4.8 | 100.0% | 99.80% | 99.0% | 82.8% | 66.4% | 71.0% | 50.8% | 15.8% | 11.8% | 0.0% | 0.0% | 0.20% |
-| ogre<br>L7.5 | 100.0% | 99.0% | 100.0% | 99.20% | 78.8% | 85.6% | 88.2% | 49.2% | 43.0% | 6.6% | 1.0% | 3.0% |
-| orc warrior<br>L8.4 | 100.0% | 99.80% | 99.80% | 100.0% | 82.6% | 95.6% | 91.0% | 59.0% | 51.6% | 4.8% | 1.6% | 9.0% |
-| bandit captain<br>L12 | 100.0% | 100.0% | 100.0% | 100.0% | 99.60% | 99.60% | 100.0% | 93.4% | 94.4% | 46.6% | 33.8% | 39.6% |
-| cave drake<br>L12 | 100.0% | 100.0% | 100.0% | 100.0% | 99.80% | 100.0% | 100.0% | 99.80% | 98.2% | 63.2% | 52.4% | 52.4% |
-| troll<br>L13 | 100.0% | 100.0% | 100.0% | 100.0% | 99.20% | 100.0% | 99.80% | 97.0% | 92.2% | 60.4% | 48.2% | 51.2% |
+| giant rat<br>L0.42 | 49.4% | 4.2% | 2.0% | 0.20% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% |
+| jackal<br>L1 | 97.8% | 51.2% | 39.8% | 11.6% | 0.60% | 3.2% | 0.20% | 0.80% | 0.0% | 0.0% | 0.0% | 0.0% |
+| goblin<br>L2.4 | 99.20% | 63.4% | 49.4% | 9.4% | 0.60% | 1.6% | 0.40% | 0.20% | 0.0% | 0.0% | 0.0% | 0.0% |
+| zombie<br>L2.4 | 100.0% | 88.0% | 88.6% | 50.0% | 9.8% | 19.2% | 16.2% | 0.60% | 0.20% | 0.0% | 0.0% | 0.0% |
+| wolf<br>L3.9 | 100.0% | 99.20% | 99.60% | 87.4% | 44.8% | 69.8% | 28.0% | 22.4% | 14.2% | 0.40% | 0.0% | 0.40% |
+| goblin warrior<br>L4.8 | 100.0% | 97.6% | 98.8% | 79.4% | 27.8% | 49.2% | 31.4% | 12.4% | 5.8% | 0.0% | 0.0% | 0.0% |
+| skeleton warrior<br>L4.8 | 100.0% | 99.80% | 99.0% | 85.2% | 70.4% | 68.4% | 51.8% | 14.6% | 12.8% | 0.0% | 0.0% | 0.20% |
+| ogre<br>L7.5 | 100.0% | 99.0% | 100.0% | 99.20% | 75.8% | 86.2% | 88.2% | 50.4% | 44.2% | 6.8% | 1.4% | 3.2% |
+| orc warrior<br>L8.4 | 100.0% | 99.80% | 99.80% | 99.60% | 83.0% | 95.6% | 92.2% | 57.6% | 49.8% | 4.0% | 0.80% | 6.6% |
+| bandit captain<br>L12 | 100.0% | 100.0% | 100.0% | 100.0% | 99.60% | 100.0% | 100.0% | 93.0% | 94.0% | 50.2% | 33.2% | 41.8% |
+| cave drake<br>L12 | 100.0% | 100.0% | 100.0% | 100.0% | 99.80% | 100.0% | 100.0% | 99.60% | 97.8% | 65.8% | 49.4% | 50.2% |
+| troll<br>L13 | 100.0% | 100.0% | 100.0% | 100.0% | 99.40% | 100.0% | 100.0% | 98.2% | 94.4% | 57.2% | 52.4% | 52.6% |
 
 ## Details
 
@@ -87,297 +87,297 @@ P(hit) and damage per hit are the left's, then the right's. Time to kill: the ga
 | matchup | left wins | right wins | draws | P(hit) | damage per hit | time to kill |
 |---|---|---|---|---|---|---|
 | human fighter level 1 (starter) vs giant rat | 100.0% | 0.0% | 0.0% | 35.0% / 50.2% | 4.36 / 0.79 | 0.89 / 1.84 / 5.38 |
-| human fighter level 1 (starter) vs jackal | 97.8% | 2.2% | 0.0% | 48.9% / 55.4% | 4.33 / 2.38 | 1.77 / 3.41 / 6.07 |
-| human fighter level 1 (starter) vs goblin | 98.8% | 1.2% | 0.0% | 60.6% / 53.4% | 4.36 / 2.42 | 1.83 / 3.03 / 5.55 |
-| human fighter level 1 (starter) vs zombie | 86.4% | 13.6% | 0.0% | 77.5% / 39.9% | 4.33 / 4.46 | 5.42 / 6.98 / 9.20 |
-| human fighter level 1 (starter) vs wolf | 25.2% | 74.8% | 0.0% | 45.2% / 65.7% | 4.39 / 5.23 | 2.55 / 3.55 / 5.22 |
-| human fighter level 1 (starter) vs goblin warrior | 51.8% | 48.2% | 0.0% | 51.6% / 54.7% | 4.35 / 4.34 | 4.28 / 6.04 / 8.92 |
-| human fighter level 1 (starter) vs skeleton warrior | 26.6% | 73.4% | 0.0% | 60.2% / 56.5% | 4.37 / 5.13 | 3.99 / 5.88 / 8.40 |
-| human fighter level 1 (starter) vs ogre | 12.2% | 87.8% | 0.0% | 79.0% / 49.2% | 4.37 / 10.47 | 2.80 / 5.34 / 8.54 |
-| human fighter level 1 (starter) vs orc warrior | 3.2% | 96.8% | 0.0% | 52.0% / 58.7% | 4.36 / 7.64 | 3.02 / 4.52 / 7.66 |
-| human fighter level 1 (starter) vs bandit captain | 0.0% | 100.0% | 0.0% | 42.5% / 69.9% | 4.35 / 7.98 | 1.58 / 2.48 / 4.87 |
+| human fighter level 1 (starter) vs jackal | 98.4% | 1.6% | 0.0% | 48.7% / 55.6% | 4.35 / 2.38 | 1.77 / 3.44 / 6.14 |
+| human fighter level 1 (starter) vs goblin | 98.4% | 1.6% | 0.0% | 59.7% / 53.3% | 4.36 / 2.44 | 1.81 / 2.98 / 5.68 |
+| human fighter level 1 (starter) vs zombie | 88.0% | 12.0% | 0.0% | 77.7% / 39.9% | 4.35 / 4.49 | 5.55 / 7.07 / 9.19 |
+| human fighter level 1 (starter) vs wolf | 25.0% | 75.0% | 0.0% | 44.7% / 66.8% | 4.37 / 5.20 | 2.61 / 3.53 / 5.25 |
+| human fighter level 1 (starter) vs goblin warrior | 49.4% | 50.6% | 0.0% | 51.0% / 55.1% | 4.35 / 4.30 | 4.29 / 5.99 / 8.92 |
+| human fighter level 1 (starter) vs skeleton warrior | 21.8% | 78.2% | 0.0% | 56.9% / 55.9% | 4.36 / 5.13 | 3.97 / 6.11 / 9.04 |
+| human fighter level 1 (starter) vs ogre | 9.2% | 90.8% | 0.0% | 79.4% / 51.4% | 4.36 / 10.60 | 2.73 / 4.89 / 8.34 |
+| human fighter level 1 (starter) vs orc warrior | 2.8% | 97.2% | 0.0% | 51.8% / 58.9% | 4.37 / 7.66 | 3.02 / 4.54 / 7.74 |
+| human fighter level 1 (starter) vs bandit captain | 0.0% | 100.0% | 0.0% | 41.6% / 69.4% | 4.39 / 7.86 | 1.59 / 2.52 / 4.95 |
 | human fighter level 1 (starter) vs cave drake | 0.0% | 100.0% | 0.0% | 61.7% / 67.0% | 4.36 / 14.65 | 1.47 / 2.12 / 3.68 |
-| human fighter level 1 (starter) vs troll | 0.20% | 99.80% | 0.0% | 65.5% / 60.4% | 4.38 / 12.57 | 0.70 / 2.76 / 7.21 |
+| human fighter level 1 (starter) vs troll | 0.20% | 99.80% | 0.0% | 65.8% / 60.3% | 4.39 / 12.62 | 0.69 / 2.72 / 7.20 |
 | human fighter level 1 (sword-and-board) vs giant rat | 100.0% | 0.0% | 0.0% | 36.8% / 51.6% | 6.49 / 0.79 | 1.08 / 2.29 / 5.93 |
 | human fighter level 1 (sword-and-board) vs jackal | 99.40% | 0.60% | 0.0% | 47.0% / 57.9% | 6.47 / 2.36 | 1.07 / 2.18 / 4.82 |
-| human fighter level 1 (sword-and-board) vs goblin | 99.20% | 0.80% | 0.0% | 63.1% / 52.0% | 6.53 / 2.42 | 2.18 / 3.25 / 5.78 |
-| human fighter level 1 (sword-and-board) vs zombie | 92.6% | 7.4% | 0.0% | 81.3% / 42.7% | 6.47 / 4.49 | 4.45 / 5.76 / 7.93 |
-| human fighter level 1 (sword-and-board) vs wolf | 63.0% | 37.0% | 0.0% | 51.6% / 64.0% | 6.54 / 5.23 | 2.20 / 3.41 / 5.19 |
-| human fighter level 1 (sword-and-board) vs goblin warrior | 72.0% | 28.0% | 0.0% | 52.2% / 58.6% | 6.52 / 4.36 | 3.41 / 5.74 / 8.70 |
-| human fighter level 1 (sword-and-board) vs skeleton warrior | 45.0% | 55.0% | 0.0% | 60.0% / 56.0% | 6.50 / 5.13 | 4.24 / 5.86 / 8.75 |
-| human fighter level 1 (sword-and-board) vs ogre | 13.2% | 86.8% | 0.0% | 80.8% / 54.7% | 6.52 / 10.52 | 1.97 / 4.33 / 7.15 |
-| human fighter level 1 (sword-and-board) vs orc warrior | 11.2% | 88.8% | 0.0% | 52.0% / 59.8% | 6.45 / 7.65 | 3.00 / 4.68 / 7.82 |
-| human fighter level 1 (sword-and-board) vs bandit captain | 0.0% | 100.0% | 0.0% | 42.7% / 74.2% | 6.51 / 8.23 | 2.19 / 3.04 / 4.50 |
+| human fighter level 1 (sword-and-board) vs goblin | 99.40% | 0.60% | 0.0% | 63.1% / 52.2% | 6.52 / 2.42 | 2.18 / 3.26 / 5.75 |
+| human fighter level 1 (sword-and-board) vs zombie | 95.2% | 4.8% | 0.0% | 79.9% / 41.2% | 6.52 / 4.50 | 4.42 / 5.89 / 8.40 |
+| human fighter level 1 (sword-and-board) vs wolf | 62.2% | 37.8% | 0.0% | 49.2% / 63.3% | 6.50 / 5.21 | 2.23 / 3.57 / 5.65 |
+| human fighter level 1 (sword-and-board) vs goblin warrior | 72.4% | 27.6% | 0.0% | 53.4% / 58.3% | 6.50 / 4.32 | 3.40 / 5.69 / 8.68 |
+| human fighter level 1 (sword-and-board) vs skeleton warrior | 49.2% | 50.8% | 0.0% | 61.5% / 55.5% | 6.51 / 5.13 | 4.37 / 5.94 / 8.85 |
+| human fighter level 1 (sword-and-board) vs ogre | 13.4% | 86.6% | 0.0% | 80.4% / 52.8% | 6.50 / 10.55 | 2.04 / 4.53 / 7.44 |
+| human fighter level 1 (sword-and-board) vs orc warrior | 11.4% | 88.6% | 0.0% | 53.0% / 59.9% | 6.46 / 7.75 | 3.00 / 4.60 / 7.80 |
+| human fighter level 1 (sword-and-board) vs bandit captain | 0.0% | 100.0% | 0.0% | 44.1% / 72.6% | 6.54 / 8.27 | 2.21 / 3.13 / 4.68 |
 | human fighter level 1 (sword-and-board) vs cave drake | 0.0% | 100.0% | 0.0% | 64.3% / 70.8% | 6.52 / 14.89 | 1.52 / 1.71 / 3.44 |
-| human fighter level 1 (sword-and-board) vs troll | 0.0% | 100.0% | 0.0% | 69.6% / 62.4% | 6.48 / 13.21 | 1.28 / 2.75 / 6.48 |
+| human fighter level 1 (sword-and-board) vs troll | 0.0% | 100.0% | 0.0% | 69.1% / 60.4% | 6.48 / 12.95 | 1.31 / 2.85 / 7.01 |
 | human fighter level 1 (tough) vs giant rat | 100.0% | 0.0% | 0.0% | 37.2% / 50.8% | 6.51 / 0.78 | 1.09 / 2.22 / 6.24 |
-| human fighter level 1 (tough) vs jackal | 99.20% | 0.80% | 0.0% | 47.7% / 55.0% | 6.48 / 2.40 | 1.08 / 2.15 / 4.73 |
-| human fighter level 1 (tough) vs goblin | 99.60% | 0.40% | 0.0% | 62.0% / 54.2% | 6.55 / 2.43 | 2.15 / 3.26 / 5.71 |
-| human fighter level 1 (tough) vs zombie | 91.6% | 8.4% | 0.0% | 78.7% / 42.2% | 6.53 / 4.44 | 4.46 / 5.90 / 8.17 |
-| human fighter level 1 (tough) vs wolf | 59.0% | 41.0% | 0.0% | 47.7% / 64.9% | 6.52 / 5.18 | 2.29 / 3.52 / 5.50 |
-| human fighter level 1 (tough) vs goblin warrior | 74.6% | 25.4% | 0.0% | 53.2% / 56.9% | 6.52 / 4.34 | 3.40 / 5.59 / 8.65 |
-| human fighter level 1 (tough) vs skeleton warrior | 45.8% | 54.2% | 0.0% | 61.1% / 57.2% | 6.50 / 5.11 | 4.17 / 5.80 / 8.52 |
-| human fighter level 1 (tough) vs ogre | 14.4% | 85.6% | 0.0% | 81.1% / 53.8% | 6.47 / 10.23 | 2.66 / 4.43 / 7.26 |
-| human fighter level 1 (tough) vs orc warrior | 11.8% | 88.2% | 0.0% | 52.7% / 58.7% | 6.52 / 7.68 | 3.03 / 4.99 / 7.94 |
-| human fighter level 1 (tough) vs bandit captain | 0.0% | 100.0% | 0.0% | 41.9% / 73.0% | 6.49 / 8.29 | 2.24 / 3.03 / 4.81 |
+| human fighter level 1 (tough) vs jackal | 99.40% | 0.60% | 0.0% | 47.5% / 54.9% | 6.48 / 2.40 | 1.08 / 2.18 / 4.58 |
+| human fighter level 1 (tough) vs goblin | 99.60% | 0.40% | 0.0% | 62.1% / 54.3% | 6.55 / 2.43 | 2.15 / 3.27 / 5.70 |
+| human fighter level 1 (tough) vs zombie | 93.2% | 6.8% | 0.0% | 78.8% / 43.0% | 6.50 / 4.44 | 4.45 / 6.06 / 8.07 |
+| human fighter level 1 (tough) vs wolf | 57.2% | 42.8% | 0.0% | 46.8% / 65.0% | 6.54 / 5.23 | 2.22 / 3.49 / 5.44 |
+| human fighter level 1 (tough) vs goblin warrior | 73.8% | 26.2% | 0.0% | 53.4% / 57.2% | 6.50 / 4.35 | 3.45 / 5.68 / 8.82 |
+| human fighter level 1 (tough) vs skeleton warrior | 44.4% | 55.6% | 0.0% | 60.6% / 57.9% | 6.48 / 5.13 | 4.20 / 5.90 / 8.38 |
+| human fighter level 1 (tough) vs ogre | 14.8% | 85.2% | 0.0% | 81.2% / 54.6% | 6.49 / 10.42 | 2.03 / 4.31 / 7.28 |
+| human fighter level 1 (tough) vs orc warrior | 10.2% | 89.8% | 0.0% | 53.2% / 61.3% | 6.53 / 7.71 | 2.95 / 4.65 / 7.73 |
+| human fighter level 1 (tough) vs bandit captain | 0.0% | 100.0% | 0.0% | 42.4% / 73.5% | 6.50 / 8.31 | 2.25 / 3.04 / 4.71 |
 | human fighter level 1 (tough) vs cave drake | 0.0% | 100.0% | 0.0% | 65.5% / 69.1% | 6.46 / 14.82 | 1.53 / 2.26 / 3.39 |
-| human fighter level 1 (tough) vs troll | 0.60% | 99.40% | 0.0% | 68.3% / 61.0% | 6.48 / 13.37 | 1.31 / 2.79 / 7.07 |
-| human fighter level 1 (two-hander) vs giant rat | 89.6% | 10.4% | 0.0% | 19.4% / 71.6% | 8.57 / 0.78 | 2.47 / 9.59 / 24.41 |
-| human fighter level 1 (two-hander) vs jackal | 71.8% | 28.2% | 0.0% | 28.7% / 75.0% | 8.60 / 2.36 | 2.43 / 6.65 / 9.84 |
-| human fighter level 1 (two-hander) vs goblin | 62.2% | 37.8% | 0.0% | 38.1% / 72.8% | 8.58 / 2.45 | 2.48 / 6.66 / 9.30 |
-| human fighter level 1 (two-hander) vs zombie | 19.6% | 80.4% | 0.0% | 59.3% / 61.0% | 8.54 / 4.37 | 5.64 / 8.12 / 11.85 |
-| human fighter level 1 (two-hander) vs wolf | 7.6% | 92.4% | 0.0% | 26.8% / 80.5% | 8.68 / 5.19 | 2.74 / 3.61 / 5.19 |
-| human fighter level 1 (two-hander) vs goblin warrior | 10.0% | 90.0% | 0.0% | 31.5% / 74.2% | 8.59 / 4.35 | 4.47 / 6.13 / 8.54 |
-| human fighter level 1 (two-hander) vs skeleton warrior | 13.4% | 86.6% | 0.0% | 40.7% / 73.8% | 8.56 / 5.14 | 3.49 / 5.11 / 7.69 |
-| human fighter level 1 (two-hander) vs ogre | 0.40% | 99.60% | 0.0% | 62.9% / 70.7% | 8.56 / 10.42 | 1.90 / 3.10 / 5.74 |
-| human fighter level 1 (two-hander) vs orc warrior | 0.40% | 99.60% | 0.0% | 33.4% / 77.2% | 8.61 / 7.73 | 2.79 / 3.59 / 5.85 |
-| human fighter level 1 (two-hander) vs bandit captain | 0.0% | 100.0% | 0.0% | 24.6% / 84.3% | 8.62 / 8.19 | 1.82 / 2.49 / 3.77 |
+| human fighter level 1 (tough) vs troll | 0.20% | 99.80% | 0.0% | 67.8% / 60.6% | 6.49 / 13.31 | 1.31 / 2.87 / 7.09 |
+| human fighter level 1 (two-hander) vs giant rat | 91.4% | 8.6% | 0.0% | 19.2% / 71.1% | 8.51 / 0.78 | 2.49 / 9.65 / 25.56 |
+| human fighter level 1 (two-hander) vs jackal | 70.8% | 29.2% | 0.0% | 27.5% / 75.0% | 8.55 / 2.36 | 2.44 / 6.95 / 10.19 |
+| human fighter level 1 (two-hander) vs goblin | 63.6% | 36.4% | 0.0% | 38.6% / 73.5% | 8.55 / 2.44 | 2.48 / 6.81 / 9.50 |
+| human fighter level 1 (two-hander) vs zombie | 24.2% | 75.8% | 0.0% | 62.3% / 60.9% | 8.54 / 4.38 | 5.58 / 8.14 / 12.17 |
+| human fighter level 1 (two-hander) vs wolf | 5.0% | 95.0% | 0.0% | 23.3% / 80.4% | 8.70 / 5.22 | 2.73 / 3.59 / 5.20 |
+| human fighter level 1 (two-hander) vs goblin warrior | 9.2% | 90.8% | 0.0% | 32.2% / 75.2% | 8.58 / 4.34 | 4.53 / 6.11 / 8.99 |
+| human fighter level 1 (two-hander) vs skeleton warrior | 12.0% | 88.0% | 0.0% | 40.2% / 73.7% | 8.55 / 5.14 | 3.64 / 5.22 / 7.70 |
+| human fighter level 1 (two-hander) vs ogre | 0.20% | 99.80% | 0.0% | 62.5% / 71.1% | 8.53 / 10.46 | 1.91 / 3.07 / 5.68 |
+| human fighter level 1 (two-hander) vs orc warrior | 0.40% | 99.60% | 0.0% | 33.4% / 76.1% | 8.61 / 7.69 | 2.79 / 3.62 / 6.05 |
+| human fighter level 1 (two-hander) vs bandit captain | 0.0% | 100.0% | 0.0% | 23.6% / 84.6% | 8.49 / 8.20 | 1.84 / 2.51 / 3.80 |
 | human fighter level 1 (two-hander) vs cave drake | 0.0% | 100.0% | 0.0% | 40.6% / 84.6% | 8.55 / 14.78 | 1.50 / 1.63 / 2.53 |
-| human fighter level 1 (two-hander) vs troll | 0.0% | 100.0% | 0.0% | 46.3% / 80.9% | 8.44 / 12.76 | 1.27 / 2.08 / 4.39 |
-| human fighter level 1 (spear-and-padded) vs giant rat | 97.0% | 3.0% | 0.0% | 22.5% / 59.8% | 4.01 / 0.79 | 1.51 / 4.65 / 15.33 |
-| human fighter level 1 (spear-and-padded) vs jackal | 55.0% | 45.0% | 0.0% | 33.1% / 65.0% | 4.04 / 2.36 | 3.26 / 6.20 / 8.99 |
-| human fighter level 1 (spear-and-padded) vs goblin | 57.4% | 42.6% | 0.0% | 46.0% / 63.8% | 4.00 / 2.44 | 4.26 / 6.10 / 9.62 |
-| human fighter level 1 (spear-and-padded) vs zombie | 17.0% | 83.0% | 0.0% | 65.1% / 48.5% | 4.00 / 4.33 | 5.98 / 10.01 / 15.09 |
-| human fighter level 1 (spear-and-padded) vs wolf | 0.40% | 99.60% | 0.0% | 29.2% / 71.9% | 3.98 / 5.18 | 2.05 / 2.88 / 4.59 |
-| human fighter level 1 (spear-and-padded) vs goblin warrior | 4.0% | 96.0% | 0.0% | 40.7% / 65.1% | 3.99 / 4.28 | 3.72 / 5.80 / 8.65 |
-| human fighter level 1 (spear-and-padded) vs skeleton warrior | 0.0% | 100.0% | 0.0% | 44.3% / 64.1% | 4.02 / 4.97 | 3.15 / 5.18 / 8.03 |
-| human fighter level 1 (spear-and-padded) vs ogre | 0.20% | 99.80% | 0.0% | 67.3% / 60.6% | 4.02 / 10.24 | 2.05 / 4.18 / 7.32 |
-| human fighter level 1 (spear-and-padded) vs orc warrior | 0.0% | 100.0% | 0.0% | 39.3% / 68.1% | 4.01 / 7.56 | 2.14 / 3.50 / 6.09 |
-| human fighter level 1 (spear-and-padded) vs bandit captain | 0.0% | 100.0% | 0.0% | 27.1% / 78.0% | 4.00 / 7.94 | 1.56 / 2.17 / 3.87 |
+| human fighter level 1 (two-hander) vs troll | 0.0% | 100.0% | 0.0% | 43.6% / 80.2% | 8.45 / 12.91 | 1.28 / 2.02 / 4.44 |
+| human fighter level 1 (spear-and-padded) vs giant rat | 98.4% | 1.6% | 0.0% | 21.8% / 58.8% | 4.01 / 0.79 | 1.50 / 4.91 / 15.78 |
+| human fighter level 1 (spear-and-padded) vs jackal | 55.4% | 44.6% | 0.0% | 33.5% / 64.3% | 4.01 / 2.36 | 3.12 / 6.16 / 9.17 |
+| human fighter level 1 (spear-and-padded) vs goblin | 61.2% | 38.8% | 0.0% | 46.3% / 62.5% | 4.00 / 2.45 | 4.23 / 6.30 / 9.79 |
+| human fighter level 1 (spear-and-padded) vs zombie | 14.6% | 85.4% | 0.0% | 66.0% / 49.5% | 4.01 / 4.34 | 5.95 / 10.05 / 15.28 |
+| human fighter level 1 (spear-and-padded) vs wolf | 0.40% | 99.60% | 0.0% | 30.0% / 71.9% | 4.00 / 5.20 | 2.04 / 2.87 / 4.62 |
+| human fighter level 1 (spear-and-padded) vs goblin warrior | 2.6% | 97.4% | 0.0% | 39.5% / 63.7% | 3.98 / 4.27 | 4.05 / 5.78 / 9.09 |
+| human fighter level 1 (spear-and-padded) vs skeleton warrior | 0.0% | 100.0% | 0.0% | 45.1% / 64.3% | 3.99 / 4.97 | 3.22 / 5.22 / 7.80 |
+| human fighter level 1 (spear-and-padded) vs ogre | 0.20% | 99.80% | 0.0% | 68.0% / 62.4% | 4.00 / 10.38 | 2.05 / 4.11 / 7.20 |
+| human fighter level 1 (spear-and-padded) vs orc warrior | 0.0% | 100.0% | 0.0% | 39.1% / 65.3% | 4.01 / 7.64 | 2.13 / 3.51 / 6.57 |
+| human fighter level 1 (spear-and-padded) vs bandit captain | 0.0% | 100.0% | 0.0% | 27.8% / 76.9% | 3.99 / 7.87 | 1.55 / 2.23 / 4.05 |
 | human fighter level 1 (spear-and-padded) vs cave drake | 0.0% | 100.0% | 0.0% | 45.3% / 74.4% | 4.01 / 14.60 | 0.77 / 1.58 / 3.12 |
-| human fighter level 1 (spear-and-padded) vs troll | 0.0% | 100.0% | 0.0% | 51.0% / 67.5% | 4.01 / 12.33 | 0.66 / 2.70 / 5.97 |
-| human fighter level 1 (unarmed) vs giant rat | 91.4% | 8.6% | 0.0% | 22.4% / 53.3% | 1.56 / 0.78 | 3.89 / 8.89 / 18.13 |
-| human fighter level 1 (unarmed) vs jackal | 19.8% | 80.2% | 0.0% | 31.9% / 57.8% | 1.55 / 2.36 | 4.59 / 6.73 / 9.29 |
-| human fighter level 1 (unarmed) vs goblin | 12.2% | 87.8% | 0.0% | 47.0% / 54.0% | 1.56 / 2.45 | 4.46 / 6.70 / 9.77 |
-| human fighter level 1 (unarmed) vs zombie | 1.2% | 98.8% | 0.0% | 65.7% / 40.7% | 1.56 / 4.29 | 4.52 / 8.13 / 15.08 |
-| human fighter level 1 (unarmed) vs wolf | 0.0% | 100.0% | 0.0% | 30.5% / 66.0% | 1.55 / 5.24 | 2.03 / 2.83 / 4.79 |
-| human fighter level 1 (unarmed) vs goblin warrior | 0.0% | 100.0% | 0.0% | 39.7% / 57.8% | 1.56 / 4.34 | 2.92 / 4.93 / 8.52 |
-| human fighter level 1 (unarmed) vs skeleton warrior | 0.0% | 100.0% | 0.0% | 45.0% / 58.5% | 1.56 / 5.11 | 2.34 / 4.17 / 7.40 |
+| human fighter level 1 (spear-and-padded) vs troll | 0.0% | 100.0% | 0.0% | 51.2% / 67.3% | 4.00 / 12.36 | 0.66 / 2.70 / 5.97 |
+| human fighter level 1 (unarmed) vs giant rat | 93.2% | 6.8% | 0.0% | 23.4% / 52.8% | 1.55 / 0.79 | 3.72 / 8.57 / 17.95 |
+| human fighter level 1 (unarmed) vs jackal | 23.0% | 77.0% | 0.0% | 33.0% / 56.5% | 1.55 / 2.38 | 4.58 / 6.85 / 9.59 |
+| human fighter level 1 (unarmed) vs goblin | 9.2% | 90.8% | 0.0% | 45.6% / 54.7% | 1.56 / 2.44 | 4.35 / 6.87 / 10.15 |
+| human fighter level 1 (unarmed) vs zombie | 0.40% | 99.60% | 0.0% | 65.1% / 40.5% | 1.56 / 4.28 | 4.58 / 8.38 / 15.24 |
+| human fighter level 1 (unarmed) vs wolf | 0.0% | 100.0% | 0.0% | 30.8% / 66.1% | 1.56 / 5.24 | 2.03 / 2.83 / 4.73 |
+| human fighter level 1 (unarmed) vs goblin warrior | 0.0% | 100.0% | 0.0% | 38.8% / 58.2% | 1.56 / 4.34 | 2.85 / 4.84 / 8.28 |
+| human fighter level 1 (unarmed) vs skeleton warrior | 0.0% | 100.0% | 0.0% | 45.7% / 58.4% | 1.56 / 5.11 | 2.35 / 4.16 / 7.35 |
 | human fighter level 1 (unarmed) vs ogre | 0.0% | 100.0% | 0.0% | 65.1% / 53.4% | 1.57 / 9.92 | 1.42 / 2.90 / 5.74 |
-| human fighter level 1 (unarmed) vs orc warrior | 0.0% | 100.0% | 0.0% | 39.1% / 61.3% | 1.56 / 7.70 | 2.02 / 3.10 / 5.44 |
-| human fighter level 1 (unarmed) vs bandit captain | 0.0% | 100.0% | 0.0% | 25.3% / 71.5% | 1.54 / 8.29 | 1.37 / 1.79 / 3.59 |
+| human fighter level 1 (unarmed) vs orc warrior | 0.0% | 100.0% | 0.0% | 39.3% / 61.2% | 1.56 / 7.68 | 2.02 / 3.10 / 5.48 |
+| human fighter level 1 (unarmed) vs bandit captain | 0.0% | 100.0% | 0.0% | 24.5% / 71.2% | 1.53 / 8.30 | 1.43 / 1.77 / 3.62 |
 | human fighter level 1 (unarmed) vs cave drake | 0.0% | 100.0% | 0.0% | 49.6% / 72.6% | 1.54 / 14.82 | 0.75 / 0.82 / 2.22 |
 | human fighter level 1 (unarmed) vs troll | 0.0% | 100.0% | 0.0% | 50.5% / 62.5% | 1.57 / 12.70 | 0.65 / 1.40 / 4.27 |
 | human fighter level 3 (starter) vs giant rat | 100.0% | 0.0% | 0.0% | 41.7% / 43.5% | 5.01 / 0.78 | 0.78 / 1.55 / 3.96 |
 | human fighter level 3 (starter) vs jackal | 99.80% | 0.20% | 0.0% | 53.7% / 48.3% | 4.96 / 2.40 | 0.82 / 2.36 / 4.48 |
-| human fighter level 3 (starter) vs goblin | 100.0% | 0.0% | 0.0% | 69.5% / 42.7% | 5.00 / 2.43 | 1.55 / 2.35 / 3.98 |
-| human fighter level 3 (starter) vs zombie | 100.0% | 0.0% | 0.0% | 83.3% / 33.2% | 4.99 / 4.51 | 4.05 / 5.11 / 6.91 |
-| human fighter level 3 (starter) vs wolf | 77.4% | 22.6% | 0.0% | 51.4% / 54.5% | 4.99 / 5.20 | 2.42 / 3.94 / 6.12 |
-| human fighter level 3 (starter) vs goblin warrior | 94.0% | 6.0% | 0.0% | 57.0% / 46.1% | 4.97 / 4.30 | 3.16 / 4.96 / 8.46 |
-| human fighter level 3 (starter) vs skeleton warrior | 84.4% | 15.6% | 0.0% | 64.4% / 45.8% | 4.96 / 5.09 | 4.15 / 5.97 / 9.00 |
-| human fighter level 3 (starter) vs ogre | 45.6% | 54.4% | 0.0% | 84.2% / 44.3% | 5.00 / 10.51 | 3.14 / 5.77 / 7.81 |
-| human fighter level 3 (starter) vs orc warrior | 34.4% | 65.6% | 0.0% | 59.1% / 52.1% | 4.98 / 7.57 | 3.98 / 5.91 / 9.11 |
-| human fighter level 3 (starter) vs bandit captain | 1.2% | 98.8% | 0.0% | 47.0% / 63.6% | 5.03 / 8.10 | 2.41 / 3.94 / 7.01 |
-| human fighter level 3 (starter) vs cave drake | 0.0% | 100.0% | 0.0% | 66.6% / 59.9% | 4.99 / 14.75 | 1.54 / 2.40 / 4.53 |
-| human fighter level 3 (starter) vs troll | 3.6% | 96.4% | 0.0% | 71.9% / 51.6% | 5.00 / 12.25 | 1.35 / 3.28 / 10.37 |
+| human fighter level 3 (starter) vs goblin | 100.0% | 0.0% | 0.0% | 69.3% / 42.8% | 5.00 / 2.43 | 1.55 / 2.35 / 3.95 |
+| human fighter level 3 (starter) vs zombie | 100.0% | 0.0% | 0.0% | 83.3% / 34.0% | 4.97 / 4.46 | 4.07 / 5.29 / 7.11 |
+| human fighter level 3 (starter) vs wolf | 79.4% | 20.6% | 0.0% | 52.9% / 55.3% | 4.95 / 5.21 | 2.43 / 4.00 / 5.88 |
+| human fighter level 3 (starter) vs goblin warrior | 95.0% | 5.0% | 0.0% | 58.0% / 48.1% | 4.99 / 4.37 | 3.15 / 4.98 / 8.31 |
+| human fighter level 3 (starter) vs skeleton warrior | 83.8% | 16.2% | 0.0% | 65.5% / 46.9% | 5.00 / 5.10 | 4.16 / 6.06 / 8.60 |
+| human fighter level 3 (starter) vs ogre | 43.8% | 56.2% | 0.0% | 84.3% / 45.4% | 4.98 / 10.38 | 3.23 / 5.87 / 7.93 |
+| human fighter level 3 (starter) vs orc warrior | 38.0% | 62.0% | 0.0% | 59.8% / 49.9% | 5.00 / 7.59 | 4.04 / 6.49 / 9.19 |
+| human fighter level 3 (starter) vs bandit captain | 1.0% | 99.0% | 0.0% | 45.3% / 61.4% | 5.01 / 8.09 | 2.41 / 3.98 / 7.29 |
+| human fighter level 3 (starter) vs cave drake | 0.0% | 100.0% | 0.0% | 67.0% / 59.1% | 5.01 / 14.72 | 1.54 / 2.43 / 4.67 |
+| human fighter level 3 (starter) vs troll | 1.8% | 98.2% | 0.0% | 72.6% / 51.5% | 5.00 / 12.25 | 1.33 / 3.24 / 10.48 |
 | human fighter level 3 (sword-and-board) vs giant rat | 100.0% | 0.0% | 0.0% | 46.4% / 49.7% | 7.53 / 0.79 | 0.95 / 1.91 / 4.04 |
 | human fighter level 3 (sword-and-board) vs jackal | 100.0% | 0.0% | 0.0% | 59.2% / 53.8% | 7.51 / 2.37 | 0.93 / 1.04 / 3.06 |
 | human fighter level 3 (sword-and-board) vs goblin | 100.0% | 0.0% | 0.0% | 69.6% / 48.6% | 7.42 / 2.47 | 1.00 / 2.06 / 4.10 |
-| human fighter level 3 (sword-and-board) vs zombie | 99.80% | 0.20% | 0.0% | 84.6% / 36.2% | 7.46 / 4.50 | 3.60 / 4.40 / 6.12 |
-| human fighter level 3 (sword-and-board) vs wolf | 92.2% | 7.8% | 0.0% | 54.3% / 61.6% | 7.41 / 5.23 | 1.93 / 3.06 / 5.51 |
-| human fighter level 3 (sword-and-board) vs goblin warrior | 98.0% | 2.0% | 0.0% | 58.7% / 52.4% | 7.44 / 4.31 | 2.64 / 4.12 / 7.47 |
-| human fighter level 3 (sword-and-board) vs skeleton warrior | 93.0% | 7.0% | 0.0% | 66.5% / 52.8% | 7.47 / 5.12 | 3.60 / 5.00 / 7.99 |
-| human fighter level 3 (sword-and-board) vs ogre | 52.8% | 47.2% | 0.0% | 84.5% / 47.9% | 7.47 / 10.40 | 2.96 / 4.88 / 6.70 |
-| human fighter level 3 (sword-and-board) vs orc warrior | 58.2% | 41.8% | 0.0% | 61.6% / 55.9% | 7.49 / 7.64 | 3.79 / 5.52 / 8.28 |
-| human fighter level 3 (sword-and-board) vs bandit captain | 5.2% | 94.8% | 0.0% | 49.1% / 67.1% | 7.49 / 8.29 | 3.05 / 4.36 / 6.92 |
-| human fighter level 3 (sword-and-board) vs cave drake | 0.40% | 99.60% | 0.0% | 69.5% / 66.0% | 7.49 / 14.66 | 1.59 / 3.04 / 4.95 |
-| human fighter level 3 (sword-and-board) vs troll | 3.0% | 97.0% | 0.0% | 74.4% / 59.3% | 7.44 / 12.11 | 1.34 / 3.04 / 8.19 |
+| human fighter level 3 (sword-and-board) vs zombie | 100.0% | 0.0% | 0.0% | 85.0% / 38.9% | 7.46 / 4.52 | 3.68 / 4.54 / 6.04 |
+| human fighter level 3 (sword-and-board) vs wolf | 93.0% | 7.0% | 0.0% | 55.1% / 61.6% | 7.43 / 5.25 | 1.93 / 3.02 / 5.43 |
+| human fighter level 3 (sword-and-board) vs goblin warrior | 97.6% | 2.4% | 0.0% | 59.8% / 51.3% | 7.40 / 4.30 | 2.59 / 4.07 / 7.32 |
+| human fighter level 3 (sword-and-board) vs skeleton warrior | 93.4% | 6.6% | 0.0% | 67.3% / 51.8% | 7.46 / 5.12 | 3.60 / 5.02 / 8.25 |
+| human fighter level 3 (sword-and-board) vs ogre | 50.4% | 49.6% | 0.0% | 85.9% / 48.8% | 7.45 / 10.34 | 3.00 / 4.83 / 6.49 |
+| human fighter level 3 (sword-and-board) vs orc warrior | 54.6% | 45.4% | 0.0% | 59.0% / 56.4% | 7.44 / 7.66 | 3.96 / 5.78 / 8.60 |
+| human fighter level 3 (sword-and-board) vs bandit captain | 3.2% | 96.8% | 0.0% | 50.0% / 67.3% | 7.50 / 8.27 | 3.09 / 4.35 / 6.86 |
+| human fighter level 3 (sword-and-board) vs cave drake | 0.40% | 99.60% | 0.0% | 69.6% / 66.0% | 7.50 / 14.75 | 1.61 / 3.09 / 4.93 |
+| human fighter level 3 (sword-and-board) vs troll | 3.2% | 96.8% | 0.0% | 74.8% / 57.7% | 7.46 / 11.52 | 1.34 / 4.06 / 8.63 |
 | human fighter level 3 (tough) vs giant rat | 100.0% | 0.0% | 0.0% | 44.7% / 48.0% | 7.51 / 0.78 | 0.94 / 1.86 / 4.46 |
 | human fighter level 3 (tough) vs jackal | 100.0% | 0.0% | 0.0% | 57.7% / 52.9% | 7.48 / 2.40 | 0.94 / 1.05 / 3.07 |
 | human fighter level 3 (tough) vs goblin | 100.0% | 0.0% | 0.0% | 71.6% / 49.0% | 7.46 / 2.43 | 1.01 / 2.05 / 3.94 |
-| human fighter level 3 (tough) vs zombie | 100.0% | 0.0% | 0.0% | 84.4% / 37.9% | 7.49 / 4.48 | 3.62 / 4.58 / 5.96 |
-| human fighter level 3 (tough) vs wolf | 92.8% | 7.2% | 0.0% | 53.5% / 63.3% | 7.48 / 5.20 | 1.91 / 3.05 / 5.56 |
-| human fighter level 3 (tough) vs goblin warrior | 99.40% | 0.60% | 0.0% | 60.7% / 54.5% | 7.47 / 4.35 | 2.25 / 4.05 / 7.29 |
-| human fighter level 3 (tough) vs skeleton warrior | 93.8% | 6.2% | 0.0% | 68.5% / 55.2% | 7.45 / 5.15 | 3.20 / 5.07 / 8.09 |
-| human fighter level 3 (tough) vs ogre | 61.8% | 38.2% | 0.0% | 85.8% / 50.0% | 7.42 / 9.85 | 3.17 / 4.97 / 6.80 |
-| human fighter level 3 (tough) vs orc warrior | 65.8% | 34.2% | 0.0% | 59.4% / 56.1% | 7.46 / 7.75 | 4.02 / 6.18 / 8.80 |
-| human fighter level 3 (tough) vs bandit captain | 6.0% | 94.0% | 0.0% | 50.8% / 69.2% | 7.49 / 8.22 | 3.22 / 4.61 / 6.90 |
-| human fighter level 3 (tough) vs cave drake | 0.40% | 99.60% | 0.0% | 70.6% / 67.6% | 7.50 / 14.77 | 2.31 / 3.19 / 4.96 |
-| human fighter level 3 (tough) vs troll | 4.2% | 95.8% | 0.0% | 75.0% / 61.2% | 7.48 / 12.63 | 1.36 / 3.34 / 8.83 |
+| human fighter level 3 (tough) vs zombie | 100.0% | 0.0% | 0.0% | 84.2% / 36.7% | 7.51 / 4.48 | 3.63 / 4.56 / 5.99 |
+| human fighter level 3 (tough) vs wolf | 94.2% | 5.8% | 0.0% | 54.2% / 62.1% | 7.47 / 5.22 | 1.91 / 3.02 / 5.79 |
+| human fighter level 3 (tough) vs goblin warrior | 99.60% | 0.40% | 0.0% | 60.4% / 54.0% | 7.44 / 4.32 | 2.65 / 4.10 / 7.25 |
+| human fighter level 3 (tough) vs skeleton warrior | 94.2% | 5.8% | 0.0% | 66.9% / 53.7% | 7.49 / 5.12 | 3.64 / 5.10 / 8.36 |
+| human fighter level 3 (tough) vs ogre | 61.0% | 39.0% | 0.0% | 86.0% / 50.9% | 7.47 / 10.13 | 3.00 / 4.98 / 6.67 |
+| human fighter level 3 (tough) vs orc warrior | 66.0% | 34.0% | 0.0% | 59.9% / 56.0% | 7.42 / 7.78 | 4.02 / 6.20 / 9.20 |
+| human fighter level 3 (tough) vs bandit captain | 4.8% | 95.2% | 0.0% | 49.7% / 70.4% | 7.51 / 8.27 | 3.24 / 4.62 / 6.80 |
+| human fighter level 3 (tough) vs cave drake | 0.40% | 99.60% | 0.0% | 70.6% / 67.6% | 7.50 / 14.78 | 2.31 / 3.19 / 4.96 |
+| human fighter level 3 (tough) vs troll | 3.2% | 96.8% | 0.0% | 75.7% / 60.8% | 7.47 / 12.50 | 1.38 / 3.35 / 8.87 |
 | human fighter level 3 (two-hander) vs giant rat | 100.0% | 0.0% | 0.0% | 25.8% / 63.7% | 10.65 / 0.79 | 1.97 / 6.03 / 16.47 |
-| human fighter level 3 (two-hander) vs jackal | 94.6% | 5.4% | 0.0% | 38.1% / 69.6% | 10.55 / 2.40 | 1.96 / 4.08 / 10.44 |
-| human fighter level 3 (two-hander) vs goblin | 97.6% | 2.4% | 0.0% | 53.4% / 68.2% | 10.61 / 2.44 | 1.96 / 3.95 / 8.23 |
-| human fighter level 3 (two-hander) vs zombie | 87.8% | 12.2% | 0.0% | 70.5% / 53.3% | 10.56 / 4.49 | 5.84 / 7.98 / 11.77 |
-| human fighter level 3 (two-hander) vs wolf | 43.2% | 56.8% | 0.0% | 35.7% / 74.6% | 10.58 / 5.25 | 2.13 / 4.88 / 6.76 |
-| human fighter level 3 (two-hander) vs goblin warrior | 57.4% | 42.6% | 0.0% | 41.5% / 68.5% | 10.52 / 4.37 | 4.18 / 7.85 / 11.24 |
-| human fighter level 3 (two-hander) vs skeleton warrior | 60.6% | 39.4% | 0.0% | 49.0% / 67.7% | 10.57 / 5.11 | 4.11 / 6.21 / 9.28 |
-| human fighter level 3 (two-hander) vs ogre | 9.6% | 90.4% | 0.0% | 72.6% / 67.2% | 10.61 / 10.06 | 2.85 / 4.39 / 7.34 |
-| human fighter level 3 (two-hander) vs orc warrior | 10.6% | 89.4% | 0.0% | 41.0% / 70.1% | 10.54 / 7.70 | 3.74 / 5.62 / 8.26 |
-| human fighter level 3 (two-hander) vs bandit captain | 0.0% | 100.0% | 0.0% | 30.4% / 82.2% | 10.57 / 8.04 | 2.45 / 3.51 / 5.07 |
-| human fighter level 3 (two-hander) vs cave drake | 0.0% | 100.0% | 0.0% | 53.6% / 79.3% | 10.55 / 14.76 | 1.54 / 2.38 / 3.86 |
-| human fighter level 3 (two-hander) vs troll | 0.0% | 100.0% | 0.0% | 56.1% / 72.4% | 10.64 / 12.23 | 1.33 / 2.82 / 6.24 |
+| human fighter level 3 (two-hander) vs jackal | 94.8% | 5.2% | 0.0% | 36.9% / 68.5% | 10.62 / 2.39 | 1.95 / 4.10 / 10.98 |
+| human fighter level 3 (two-hander) vs goblin | 96.8% | 3.2% | 0.0% | 51.2% / 66.4% | 10.59 / 2.44 | 1.96 / 3.96 / 8.40 |
+| human fighter level 3 (two-hander) vs zombie | 88.4% | 11.6% | 0.0% | 70.6% / 54.1% | 10.60 / 4.40 | 5.83 / 8.01 / 11.51 |
+| human fighter level 3 (two-hander) vs wolf | 44.4% | 55.6% | 0.0% | 35.8% / 75.4% | 10.66 / 5.22 | 2.13 / 4.98 / 6.79 |
+| human fighter level 3 (two-hander) vs goblin warrior | 59.8% | 40.2% | 0.0% | 43.0% / 67.7% | 10.57 / 4.37 | 4.15 / 7.79 / 11.46 |
+| human fighter level 3 (two-hander) vs skeleton warrior | 59.8% | 40.2% | 0.0% | 49.2% / 69.6% | 10.51 / 5.12 | 4.04 / 6.34 / 9.14 |
+| human fighter level 3 (two-hander) vs ogre | 9.0% | 91.0% | 0.0% | 70.9% / 65.6% | 10.65 / 9.74 | 2.86 / 4.48 / 7.64 |
+| human fighter level 3 (two-hander) vs orc warrior | 8.2% | 91.8% | 0.0% | 42.2% / 69.5% | 10.52 / 7.75 | 3.95 / 5.72 / 8.54 |
+| human fighter level 3 (two-hander) vs bandit captain | 0.0% | 100.0% | 0.0% | 32.3% / 80.4% | 10.50 / 8.21 | 2.48 / 3.48 / 5.24 |
+| human fighter level 3 (two-hander) vs cave drake | 0.0% | 100.0% | 0.0% | 52.0% / 79.4% | 10.50 / 14.71 | 1.54 / 2.39 / 3.89 |
+| human fighter level 3 (two-hander) vs troll | 0.0% | 100.0% | 0.0% | 56.3% / 72.4% | 10.60 / 12.35 | 1.33 / 2.82 / 6.22 |
 | human fighter level 3 (spear-and-padded) vs giant rat | 100.0% | 0.0% | 0.0% | 36.0% / 53.9% | 5.25 / 0.79 | 1.12 / 2.34 / 6.80 |
-| human fighter level 3 (spear-and-padded) vs jackal | 97.6% | 2.4% | 0.0% | 46.6% / 58.9% | 5.27 / 2.39 | 1.14 / 3.34 / 6.98 |
-| human fighter level 3 (spear-and-padded) vs goblin | 99.80% | 0.20% | 0.0% | 61.6% / 55.3% | 5.25 / 2.42 | 2.25 / 3.48 / 5.99 |
-| human fighter level 3 (spear-and-padded) vs zombie | 93.6% | 6.4% | 0.0% | 77.6% / 43.4% | 5.25 / 4.46 | 6.30 / 8.15 / 10.80 |
-| human fighter level 3 (spear-and-padded) vs wolf | 32.2% | 67.8% | 0.0% | 46.0% / 68.1% | 5.23 / 5.20 | 2.79 / 3.86 / 5.77 |
-| human fighter level 3 (spear-and-padded) vs goblin warrior | 61.8% | 38.2% | 0.0% | 51.3% / 59.0% | 5.27 / 4.32 | 4.44 / 6.47 / 9.90 |
-| human fighter level 3 (spear-and-padded) vs skeleton warrior | 19.4% | 80.6% | 0.0% | 60.2% / 59.3% | 5.29 / 5.01 | 4.81 / 7.32 / 10.37 |
-| human fighter level 3 (spear-and-padded) vs ogre | 13.2% | 86.8% | 0.0% | 79.9% / 55.3% | 5.27 / 9.93 | 2.95 / 5.70 / 8.54 |
-| human fighter level 3 (spear-and-padded) vs orc warrior | 4.4% | 95.6% | 0.0% | 49.6% / 61.4% | 5.28 / 7.62 | 3.25 / 5.30 / 8.37 |
-| human fighter level 3 (spear-and-padded) vs bandit captain | 0.0% | 100.0% | 0.0% | 39.0% / 72.1% | 5.30 / 8.16 | 2.28 / 3.23 / 6.02 |
+| human fighter level 3 (spear-and-padded) vs jackal | 97.2% | 2.8% | 0.0% | 46.3% / 59.4% | 5.25 / 2.39 | 1.14 / 3.36 / 7.05 |
+| human fighter level 3 (spear-and-padded) vs goblin | 99.40% | 0.60% | 0.0% | 62.2% / 55.1% | 5.26 / 2.42 | 2.23 / 3.48 / 5.96 |
+| human fighter level 3 (spear-and-padded) vs zombie | 92.8% | 7.2% | 0.0% | 78.8% / 44.2% | 5.26 / 4.51 | 5.95 / 8.14 / 10.76 |
+| human fighter level 3 (spear-and-padded) vs wolf | 35.6% | 64.4% | 0.0% | 47.1% / 66.4% | 5.26 / 5.23 | 2.77 / 4.07 / 6.03 |
+| human fighter level 3 (spear-and-padded) vs goblin warrior | 60.4% | 39.6% | 0.0% | 51.1% / 59.5% | 5.26 / 4.37 | 4.37 / 6.81 / 9.71 |
+| human fighter level 3 (spear-and-padded) vs skeleton warrior | 22.2% | 77.8% | 0.0% | 60.5% / 59.2% | 5.24 / 5.01 | 5.13 / 7.23 / 10.51 |
+| human fighter level 3 (spear-and-padded) vs ogre | 12.6% | 87.4% | 0.0% | 80.3% / 55.1% | 5.26 / 10.12 | 2.93 / 5.63 / 8.79 |
+| human fighter level 3 (spear-and-padded) vs orc warrior | 6.6% | 93.4% | 0.0% | 51.4% / 61.1% | 5.29 / 7.57 | 3.32 / 5.33 / 8.58 |
+| human fighter level 3 (spear-and-padded) vs bandit captain | 0.0% | 100.0% | 0.0% | 40.0% / 73.1% | 5.28 / 8.12 | 2.27 / 3.23 / 5.92 |
 | human fighter level 3 (spear-and-padded) vs cave drake | 0.0% | 100.0% | 0.0% | 63.1% / 71.1% | 5.31 / 14.84 | 1.51 / 1.81 / 3.34 |
-| human fighter level 3 (spear-and-padded) vs troll | 0.0% | 100.0% | 0.0% | 66.1% / 61.3% | 5.26 / 12.27 | 1.33 / 3.06 / 8.41 |
+| human fighter level 3 (spear-and-padded) vs troll | 0.0% | 100.0% | 0.0% | 67.1% / 61.7% | 5.29 / 11.96 | 1.32 / 2.90 / 8.35 |
 | human fighter level 3 (unarmed) vs giant rat | 100.0% | 0.0% | 0.0% | 34.7% / 46.4% | 2.02 / 0.79 | 1.62 / 3.89 / 8.50 |
-| human fighter level 3 (unarmed) vs jackal | 94.0% | 6.0% | 0.0% | 44.9% / 52.6% | 2.02 / 2.38 | 2.94 / 4.85 / 8.33 |
-| human fighter level 3 (unarmed) vs goblin | 90.2% | 9.8% | 0.0% | 62.2% / 49.9% | 2.01 / 2.44 | 4.01 / 5.91 / 8.45 |
-| human fighter level 3 (unarmed) vs zombie | 43.2% | 56.8% | 0.0% | 78.5% / 36.5% | 2.02 / 4.38 | 7.14 / 11.33 / 14.80 |
-| human fighter level 3 (unarmed) vs wolf | 4.0% | 96.0% | 0.0% | 46.5% / 60.0% | 2.03 / 5.22 | 2.74 / 4.26 / 6.56 |
-| human fighter level 3 (unarmed) vs goblin warrior | 11.8% | 88.2% | 0.0% | 53.3% / 52.6% | 2.02 / 4.30 | 4.54 / 7.18 / 10.78 |
-| human fighter level 3 (unarmed) vs skeleton warrior | 12.4% | 87.6% | 0.0% | 59.9% / 52.2% | 2.03 / 5.05 | 3.73 / 6.17 / 9.58 |
-| human fighter level 3 (unarmed) vs ogre | 0.80% | 99.20% | 0.0% | 77.8% / 50.3% | 2.03 / 10.30 | 2.06 / 4.51 / 8.81 |
-| human fighter level 3 (unarmed) vs orc warrior | 0.0% | 100.0% | 0.0% | 51.0% / 56.5% | 2.01 / 7.75 | 2.22 / 4.39 / 8.00 |
-| human fighter level 3 (unarmed) vs bandit captain | 0.0% | 100.0% | 0.0% | 39.3% / 64.5% | 2.00 / 8.07 | 1.59 / 2.44 / 4.82 |
+| human fighter level 3 (unarmed) vs jackal | 95.6% | 4.4% | 0.0% | 46.3% / 52.1% | 2.02 / 2.37 | 2.82 / 4.76 / 8.31 |
+| human fighter level 3 (unarmed) vs goblin | 91.2% | 8.8% | 0.0% | 62.1% / 48.9% | 2.02 / 2.44 | 3.90 / 5.98 / 8.59 |
+| human fighter level 3 (unarmed) vs zombie | 39.8% | 60.2% | 0.0% | 77.4% / 37.1% | 2.03 / 4.38 | 7.12 / 11.34 / 15.93 |
+| human fighter level 3 (unarmed) vs wolf | 3.2% | 96.8% | 0.0% | 46.5% / 60.0% | 2.03 / 5.22 | 2.72 / 4.24 / 6.58 |
+| human fighter level 3 (unarmed) vs goblin warrior | 9.4% | 90.6% | 0.0% | 50.7% / 51.8% | 2.03 / 4.34 | 4.75 / 7.33 / 11.41 |
+| human fighter level 3 (unarmed) vs skeleton warrior | 8.4% | 91.6% | 0.0% | 58.2% / 52.6% | 2.01 / 5.12 | 3.76 / 6.16 / 9.58 |
+| human fighter level 3 (unarmed) vs ogre | 0.80% | 99.20% | 0.0% | 78.0% / 50.3% | 2.02 / 10.31 | 1.99 / 4.46 / 8.81 |
+| human fighter level 3 (unarmed) vs orc warrior | 0.0% | 100.0% | 0.0% | 52.0% / 56.0% | 2.02 / 7.73 | 2.25 / 4.44 / 8.20 |
+| human fighter level 3 (unarmed) vs bandit captain | 0.0% | 100.0% | 0.0% | 38.5% / 65.0% | 2.01 / 8.03 | 1.59 / 2.51 / 4.73 |
 | human fighter level 3 (unarmed) vs cave drake | 0.0% | 100.0% | 0.0% | 60.3% / 65.0% | 2.02 / 14.71 | 1.50 / 2.26 / 3.78 |
 | human fighter level 3 (unarmed) vs troll | 0.0% | 100.0% | 0.0% | 64.8% / 57.7% | 2.02 / 12.10 | 0.67 / 2.71 / 7.12 |
 | human fighter level 5 (starter) vs giant rat | 100.0% | 0.0% | 0.0% | 49.5% / 35.9% | 5.34 / 0.79 | 0.73 / 1.36 / 3.06 |
 | human fighter level 5 (starter) vs jackal | 100.0% | 0.0% | 0.0% | 55.7% / 36.4% | 5.29 / 2.38 | 0.74 / 1.56 / 3.87 |
-| human fighter level 5 (starter) vs goblin | 100.0% | 0.0% | 0.0% | 71.0% / 36.8% | 5.33 / 2.44 | 1.46 / 2.19 / 3.27 |
-| human fighter level 5 (starter) vs zombie | 100.0% | 0.0% | 0.0% | 85.1% / 24.1% | 5.34 / 4.35 | 3.66 / 4.60 / 5.94 |
-| human fighter level 5 (starter) vs wolf | 98.4% | 1.6% | 0.0% | 57.4% / 47.4% | 5.36 / 5.21 | 2.14 / 3.38 / 5.50 |
-| human fighter level 5 (starter) vs goblin warrior | 99.80% | 0.20% | 0.0% | 61.1% / 39.0% | 5.32 / 4.30 | 2.78 / 4.05 / 7.23 |
-| human fighter level 5 (starter) vs skeleton warrior | 98.6% | 1.4% | 0.0% | 67.9% / 39.5% | 5.31 / 5.15 | 3.57 / 5.25 / 8.03 |
-| human fighter level 5 (starter) vs ogre | 87.6% | 12.4% | 0.0% | 86.0% / 34.4% | 5.33 / 10.66 | 4.52 / 5.78 / 7.25 |
-| human fighter level 5 (starter) vs orc warrior | 74.8% | 25.2% | 0.0% | 59.5% / 42.0% | 5.34 / 7.61 | 4.54 / 6.75 / 10.55 |
-| human fighter level 5 (starter) vs bandit captain | 9.0% | 91.0% | 0.0% | 49.4% / 56.5% | 5.32 / 8.13 | 3.30 / 5.44 / 9.35 |
-| human fighter level 5 (starter) vs cave drake | 2.0% | 98.0% | 0.0% | 73.0% / 50.8% | 5.31 / 14.73 | 2.25 / 3.96 / 7.09 |
-| human fighter level 5 (starter) vs troll | 17.4% | 82.6% | 0.0% | 75.4% / 45.2% | 5.31 / 12.77 | 1.51 / 5.47 / 12.48 |
+| human fighter level 5 (starter) vs goblin | 100.0% | 0.0% | 0.0% | 71.9% / 36.4% | 5.33 / 2.45 | 1.46 / 2.18 / 3.26 |
+| human fighter level 5 (starter) vs zombie | 100.0% | 0.0% | 0.0% | 84.4% / 25.1% | 5.32 / 4.46 | 3.66 / 4.54 / 6.16 |
+| human fighter level 5 (starter) vs wolf | 98.2% | 1.8% | 0.0% | 57.4% / 48.0% | 5.35 / 5.20 | 2.14 / 3.39 / 5.54 |
+| human fighter level 5 (starter) vs goblin warrior | 99.60% | 0.40% | 0.0% | 60.9% / 38.9% | 5.32 / 4.33 | 2.85 / 4.02 / 7.38 |
+| human fighter level 5 (starter) vs skeleton warrior | 99.40% | 0.60% | 0.0% | 67.6% / 38.2% | 5.32 / 5.13 | 3.67 / 5.37 / 8.03 |
+| human fighter level 5 (starter) vs ogre | 84.6% | 15.4% | 0.0% | 85.8% / 35.7% | 5.32 / 10.98 | 4.54 / 5.89 / 7.49 |
+| human fighter level 5 (starter) vs orc warrior | 72.8% | 27.2% | 0.0% | 59.9% / 42.8% | 5.31 / 7.70 | 4.51 / 6.68 / 10.37 |
+| human fighter level 5 (starter) vs bandit captain | 8.0% | 92.0% | 0.0% | 49.3% / 54.3% | 5.31 / 8.09 | 3.65 / 5.66 / 10.14 |
+| human fighter level 5 (starter) vs cave drake | 1.6% | 98.4% | 0.0% | 72.1% / 50.4% | 5.31 / 14.69 | 2.25 / 3.98 / 7.02 |
+| human fighter level 5 (starter) vs troll | 16.4% | 83.6% | 0.0% | 75.1% / 44.3% | 5.29 / 12.11 | 1.92 / 5.81 / 13.72 |
 | human fighter level 5 (sword-and-board) vs giant rat | 100.0% | 0.0% | 0.0% | 52.2% / 38.5% | 8.02 / 0.78 | 0.89 / 0.99 / 3.60 |
 | human fighter level 5 (sword-and-board) vs jackal | 100.0% | 0.0% | 0.0% | 60.9% / 41.9% | 7.98 / 2.38 | 0.88 / 0.98 / 2.79 |
 | human fighter level 5 (sword-and-board) vs goblin | 100.0% | 0.0% | 0.0% | 70.0% / 39.6% | 7.92 / 2.48 | 0.92 / 1.88 / 3.82 |
-| human fighter level 5 (sword-and-board) vs zombie | 100.0% | 0.0% | 0.0% | 86.4% / 29.2% | 7.96 / 4.45 | 2.84 / 3.83 / 5.25 |
+| human fighter level 5 (sword-and-board) vs zombie | 100.0% | 0.0% | 0.0% | 85.2% / 31.4% | 7.95 / 4.52 | 2.87 / 3.86 / 5.53 |
 | human fighter level 5 (sword-and-board) vs wolf | 99.40% | 0.60% | 0.0% | 58.2% / 52.0% | 7.98 / 5.25 | 1.81 / 2.77 / 5.40 |
-| human fighter level 5 (sword-and-board) vs goblin warrior | 100.0% | 0.0% | 0.0% | 62.2% / 43.5% | 7.95 / 4.30 | 1.89 / 3.68 / 6.06 |
-| human fighter level 5 (sword-and-board) vs skeleton warrior | 99.40% | 0.60% | 0.0% | 69.5% / 41.4% | 7.99 / 5.06 | 2.83 / 4.49 / 6.82 |
-| human fighter level 5 (sword-and-board) vs ogre | 89.2% | 10.8% | 0.0% | 87.4% / 39.3% | 7.97 / 10.18 | 3.67 / 4.79 / 6.40 |
-| human fighter level 5 (sword-and-board) vs orc warrior | 89.6% | 10.4% | 0.0% | 61.4% / 47.3% | 8.01 / 7.58 | 3.65 / 5.70 / 8.91 |
-| human fighter level 5 (sword-and-board) vs bandit captain | 20.4% | 79.6% | 0.0% | 51.7% / 59.1% | 7.97 / 8.30 | 4.06 / 5.95 / 8.84 |
-| human fighter level 5 (sword-and-board) vs cave drake | 5.4% | 94.6% | 0.0% | 72.6% / 55.3% | 8.03 / 14.79 | 2.47 / 4.05 / 6.75 |
-| human fighter level 5 (sword-and-board) vs troll | 22.0% | 78.0% | 0.0% | 77.4% / 50.7% | 8.00 / 13.25 | 2.01 / 4.65 / 9.90 |
+| human fighter level 5 (sword-and-board) vs goblin warrior | 99.80% | 0.20% | 0.0% | 62.7% / 45.5% | 7.98 / 4.31 | 1.88 / 3.55 / 6.23 |
+| human fighter level 5 (sword-and-board) vs skeleton warrior | 99.80% | 0.20% | 0.0% | 70.6% / 41.9% | 7.98 / 5.09 | 2.81 / 4.51 / 6.71 |
+| human fighter level 5 (sword-and-board) vs ogre | 86.6% | 13.4% | 0.0% | 86.6% / 40.7% | 7.95 / 10.24 | 3.68 / 4.79 / 6.49 |
+| human fighter level 5 (sword-and-board) vs orc warrior | 92.4% | 7.6% | 0.0% | 61.2% / 45.4% | 7.98 / 7.56 | 3.62 / 5.83 / 9.05 |
+| human fighter level 5 (sword-and-board) vs bandit captain | 19.4% | 80.6% | 0.0% | 50.6% / 59.5% | 7.96 / 8.09 | 4.10 / 5.98 / 8.95 |
+| human fighter level 5 (sword-and-board) vs cave drake | 5.2% | 94.8% | 0.0% | 72.6% / 55.9% | 8.02 / 14.90 | 2.48 / 4.03 / 6.69 |
+| human fighter level 5 (sword-and-board) vs troll | 21.4% | 78.6% | 0.0% | 78.1% / 49.9% | 8.01 / 12.92 | 2.04 / 5.07 / 10.76 |
 | human fighter level 5 (tough) vs giant rat | 100.0% | 0.0% | 0.0% | 47.3% / 44.1% | 8.06 / 0.78 | 0.89 / 1.68 / 3.86 |
 | human fighter level 5 (tough) vs jackal | 100.0% | 0.0% | 0.0% | 59.4% / 51.1% | 7.97 / 2.37 | 0.88 / 0.97 / 2.86 |
 | human fighter level 5 (tough) vs goblin | 100.0% | 0.0% | 0.0% | 75.7% / 46.5% | 7.90 / 2.45 | 0.91 / 1.86 / 3.47 |
-| human fighter level 5 (tough) vs zombie | 100.0% | 0.0% | 0.0% | 87.1% / 33.4% | 7.93 / 4.57 | 2.84 / 3.86 / 5.39 |
-| human fighter level 5 (tough) vs wolf | 99.80% | 0.20% | 0.0% | 58.7% / 57.2% | 7.95 / 5.24 | 1.80 / 2.82 / 5.16 |
-| human fighter level 5 (tough) vs goblin warrior | 100.0% | 0.0% | 0.0% | 61.9% / 51.0% | 8.01 / 4.35 | 1.86 / 3.53 / 6.33 |
-| human fighter level 5 (tough) vs skeleton warrior | 99.80% | 0.20% | 0.0% | 70.2% / 48.9% | 7.96 / 5.13 | 2.82 / 4.52 / 6.87 |
-| human fighter level 5 (tough) vs ogre | 91.6% | 8.4% | 0.0% | 86.3% / 45.7% | 7.97 / 10.51 | 3.71 / 4.81 / 6.39 |
-| human fighter level 5 (tough) vs orc warrior | 92.6% | 7.4% | 0.0% | 63.4% / 52.6% | 7.96 / 7.68 | 3.63 / 5.54 / 8.93 |
-| human fighter level 5 (tough) vs bandit captain | 25.6% | 74.4% | 0.0% | 50.9% / 65.8% | 7.98 / 8.34 | 4.54 / 6.46 / 9.25 |
-| human fighter level 5 (tough) vs cave drake | 8.6% | 91.4% | 0.0% | 74.6% / 61.2% | 8.01 / 14.76 | 3.09 / 4.73 / 7.21 |
-| human fighter level 5 (tough) vs troll | 22.4% | 77.6% | 0.0% | 77.0% / 57.4% | 8.00 / 13.01 | 2.15 / 5.47 / 10.00 |
+| human fighter level 5 (tough) vs zombie | 100.0% | 0.0% | 0.0% | 87.0% / 33.1% | 7.96 / 4.52 | 2.82 / 3.83 / 5.26 |
+| human fighter level 5 (tough) vs wolf | 100.0% | 0.0% | 0.0% | 58.7% / 57.1% | 7.95 / 5.24 | 1.80 / 2.82 / 5.16 |
+| human fighter level 5 (tough) vs goblin warrior | 99.60% | 0.40% | 0.0% | 61.3% / 51.6% | 8.01 / 4.34 | 1.88 / 3.54 / 6.59 |
+| human fighter level 5 (tough) vs skeleton warrior | 100.0% | 0.0% | 0.0% | 69.5% / 51.0% | 7.97 / 5.16 | 2.85 / 4.57 / 7.05 |
+| human fighter level 5 (tough) vs ogre | 91.2% | 8.8% | 0.0% | 86.2% / 44.9% | 7.96 / 10.72 | 3.73 / 4.76 / 6.43 |
+| human fighter level 5 (tough) vs orc warrior | 93.0% | 7.0% | 0.0% | 61.6% / 51.4% | 7.93 / 7.69 | 3.57 / 5.80 / 9.42 |
+| human fighter level 5 (tough) vs bandit captain | 28.6% | 71.4% | 0.0% | 52.7% / 64.2% | 7.99 / 8.14 | 4.74 / 6.55 / 9.52 |
+| human fighter level 5 (tough) vs cave drake | 8.6% | 91.4% | 0.0% | 74.6% / 62.2% | 8.02 / 14.86 | 3.10 / 4.69 / 7.16 |
+| human fighter level 5 (tough) vs troll | 21.2% | 78.8% | 0.0% | 76.4% / 54.7% | 7.97 / 13.02 | 2.55 / 5.31 / 10.81 |
 | human fighter level 5 (two-hander) vs giant rat | 100.0% | 0.0% | 0.0% | 34.4% / 57.2% | 12.31 / 0.78 | 1.68 / 3.58 / 9.82 |
-| human fighter level 5 (two-hander) vs jackal | 99.80% | 0.20% | 0.0% | 45.7% / 61.4% | 12.34 / 2.39 | 1.67 / 3.35 / 7.20 |
+| human fighter level 5 (two-hander) vs jackal | 99.80% | 0.20% | 0.0% | 45.7% / 61.3% | 12.34 / 2.39 | 1.67 / 3.35 / 7.20 |
 | human fighter level 5 (two-hander) vs goblin | 100.0% | 0.0% | 0.0% | 61.8% / 59.2% | 12.37 / 2.44 | 1.65 / 1.83 / 5.38 |
-| human fighter level 5 (two-hander) vs zombie | 100.0% | 0.0% | 0.0% | 75.9% / 46.8% | 12.36 / 4.45 | 3.51 / 5.49 / 8.84 |
-| human fighter level 5 (two-hander) vs wolf | 84.4% | 15.6% | 0.0% | 42.2% / 70.2% | 12.28 / 5.22 | 1.68 / 3.63 / 7.41 |
-| human fighter level 5 (two-hander) vs goblin warrior | 92.0% | 8.0% | 0.0% | 50.5% / 61.2% | 12.39 / 4.32 | 3.37 / 5.46 / 11.10 |
-| human fighter level 5 (two-hander) vs skeleton warrior | 89.8% | 10.2% | 0.0% | 56.9% / 61.6% | 12.37 / 5.11 | 3.33 / 5.22 / 9.24 |
-| human fighter level 5 (two-hander) vs ogre | 52.8% | 47.2% | 0.0% | 78.8% / 58.9% | 12.37 / 10.29 | 3.71 / 5.32 / 7.76 |
-| human fighter level 5 (two-hander) vs orc warrior | 49.2% | 50.8% | 0.0% | 49.3% / 66.0% | 12.38 / 7.74 | 4.43 / 6.54 / 9.31 |
-| human fighter level 5 (two-hander) vs bandit captain | 6.8% | 93.2% | 0.0% | 39.4% / 74.5% | 12.37 / 8.13 | 3.37 / 4.77 / 7.04 |
-| human fighter level 5 (two-hander) vs cave drake | 0.60% | 99.40% | 0.0% | 60.7% / 71.7% | 12.34 / 14.98 | 2.32 / 3.17 / 4.83 |
-| human fighter level 5 (two-hander) vs troll | 2.8% | 97.2% | 0.0% | 62.9% / 66.7% | 12.34 / 12.69 | 1.88 / 3.40 / 8.72 |
+| human fighter level 5 (two-hander) vs zombie | 100.0% | 0.0% | 0.0% | 76.1% / 46.2% | 12.32 / 4.45 | 3.46 / 5.53 / 9.00 |
+| human fighter level 5 (two-hander) vs wolf | 84.4% | 15.6% | 0.0% | 41.0% / 69.9% | 12.26 / 5.24 | 1.69 / 3.65 / 7.68 |
+| human fighter level 5 (two-hander) vs goblin warrior | 91.8% | 8.2% | 0.0% | 50.9% / 63.1% | 12.41 / 4.33 | 3.47 / 5.52 / 10.77 |
+| human fighter level 5 (two-hander) vs skeleton warrior | 90.4% | 9.6% | 0.0% | 56.0% / 62.0% | 12.36 / 5.08 | 3.30 / 5.17 / 9.92 |
+| human fighter level 5 (two-hander) vs ogre | 51.6% | 48.4% | 0.0% | 77.9% / 59.1% | 12.33 / 10.68 | 3.68 / 5.40 / 7.85 |
+| human fighter level 5 (two-hander) vs orc warrior | 49.0% | 51.0% | 0.0% | 49.5% / 66.1% | 12.41 / 7.68 | 4.04 / 6.59 / 9.65 |
+| human fighter level 5 (two-hander) vs bandit captain | 5.2% | 94.8% | 0.0% | 39.3% / 76.4% | 12.22 / 8.32 | 3.37 / 4.63 / 6.99 |
+| human fighter level 5 (two-hander) vs cave drake | 0.20% | 99.80% | 0.0% | 61.9% / 71.8% | 12.34 / 14.89 | 2.29 / 3.18 / 4.87 |
+| human fighter level 5 (two-hander) vs troll | 1.4% | 98.6% | 0.0% | 65.3% / 66.9% | 12.38 / 12.83 | 1.93 / 3.92 / 9.03 |
 | human fighter level 5 (spear-and-padded) vs giant rat | 100.0% | 0.0% | 0.0% | 45.6% / 47.9% | 6.01 / 0.79 | 0.98 / 1.95 / 4.32 |
 | human fighter level 5 (spear-and-padded) vs jackal | 100.0% | 0.0% | 0.0% | 52.9% / 53.6% | 6.01 / 2.39 | 0.98 / 1.92 / 4.31 |
 | human fighter level 5 (spear-and-padded) vs goblin | 100.0% | 0.0% | 0.0% | 67.5% / 51.5% | 6.04 / 2.44 | 1.97 / 2.89 / 5.02 |
-| human fighter level 5 (spear-and-padded) vs zombie | 100.0% | 0.0% | 0.0% | 83.6% / 37.2% | 5.98 / 4.46 | 4.85 / 5.99 / 8.15 |
-| human fighter level 5 (spear-and-padded) vs wolf | 79.8% | 20.2% | 0.0% | 51.3% / 62.8% | 6.00 / 5.21 | 2.06 / 3.91 / 6.07 |
-| human fighter level 5 (spear-and-padded) vs goblin warrior | 95.4% | 4.6% | 0.0% | 57.0% / 52.6% | 6.00 / 4.30 | 3.07 / 5.19 / 8.94 |
-| human fighter level 5 (spear-and-padded) vs skeleton warrior | 75.6% | 24.4% | 0.0% | 66.3% / 53.4% | 6.02 / 5.08 | 5.36 / 7.16 / 10.65 |
-| human fighter level 5 (spear-and-padded) vs ogre | 58.0% | 42.0% | 0.0% | 83.9% / 49.4% | 6.00 / 10.52 | 4.51 / 6.24 / 8.38 |
-| human fighter level 5 (spear-and-padded) vs orc warrior | 40.0% | 60.0% | 0.0% | 57.9% / 58.3% | 6.06 / 7.60 | 4.76 / 6.26 / 8.75 |
-| human fighter level 5 (spear-and-padded) vs bandit captain | 2.4% | 97.6% | 0.0% | 48.6% / 68.3% | 6.01 / 7.80 | 2.54 / 4.20 / 7.79 |
-| human fighter level 5 (spear-and-padded) vs cave drake | 0.20% | 99.80% | 0.0% | 70.2% / 67.3% | 6.03 / 14.59 | 1.54 / 2.43 / 4.28 |
-| human fighter level 5 (spear-and-padded) vs troll | 3.8% | 96.2% | 0.0% | 73.6% / 58.1% | 6.01 / 11.71 | 1.36 / 4.05 / 10.77 |
+| human fighter level 5 (spear-and-padded) vs zombie | 100.0% | 0.0% | 0.0% | 83.4% / 37.9% | 6.02 / 4.48 | 4.84 / 6.00 / 8.02 |
+| human fighter level 5 (spear-and-padded) vs wolf | 77.4% | 22.6% | 0.0% | 49.2% / 63.0% | 5.97 / 5.22 | 2.08 / 4.02 / 6.25 |
+| human fighter level 5 (spear-and-padded) vs goblin warrior | 94.6% | 5.4% | 0.0% | 57.1% / 53.2% | 6.03 / 4.29 | 3.14 / 5.20 / 8.83 |
+| human fighter level 5 (spear-and-padded) vs skeleton warrior | 77.2% | 22.8% | 0.0% | 66.4% / 53.1% | 6.02 / 5.06 | 5.39 / 7.38 / 10.55 |
+| human fighter level 5 (spear-and-padded) vs ogre | 57.4% | 42.6% | 0.0% | 84.5% / 50.9% | 5.97 / 10.22 | 4.46 / 6.32 / 8.29 |
+| human fighter level 5 (spear-and-padded) vs orc warrior | 41.0% | 59.0% | 0.0% | 58.9% / 56.6% | 6.02 / 7.60 | 4.67 / 6.55 / 9.13 |
+| human fighter level 5 (spear-and-padded) vs bandit captain | 2.0% | 98.0% | 0.0% | 47.7% / 69.0% | 6.04 / 7.96 | 2.48 / 4.27 / 7.72 |
+| human fighter level 5 (spear-and-padded) vs cave drake | 0.20% | 99.80% | 0.0% | 70.1% / 68.3% | 6.03 / 14.55 | 1.53 / 2.43 / 4.34 |
+| human fighter level 5 (spear-and-padded) vs troll | 1.8% | 98.2% | 0.0% | 72.1% / 58.0% | 6.02 / 12.06 | 1.32 / 3.52 / 11.46 |
 | human fighter level 5 (unarmed) vs giant rat | 100.0% | 0.0% | 0.0% | 43.0% / 43.2% | 2.42 / 0.79 | 1.37 / 2.72 / 5.35 |
-| human fighter level 5 (unarmed) vs jackal | 99.80% | 0.20% | 0.0% | 55.3% / 48.7% | 2.41 / 2.38 | 1.96 / 3.19 / 5.51 |
-| human fighter level 5 (unarmed) vs goblin | 100.0% | 0.0% | 0.0% | 69.5% / 44.0% | 2.41 / 2.41 | 2.69 / 3.96 / 5.68 |
-| human fighter level 5 (unarmed) vs zombie | 90.4% | 9.6% | 0.0% | 84.1% / 33.3% | 2.41 / 4.48 | 7.35 / 9.00 / 11.02 |
-| human fighter level 5 (unarmed) vs wolf | 46.0% | 54.0% | 0.0% | 53.8% / 54.5% | 2.41 / 5.20 | 3.62 / 4.99 / 6.92 |
-| human fighter level 5 (unarmed) vs goblin warrior | 59.6% | 40.4% | 0.0% | 58.9% / 47.2% | 2.40 / 4.35 | 5.36 / 7.83 / 11.31 |
-| human fighter level 5 (unarmed) vs skeleton warrior | 60.0% | 40.0% | 0.0% | 66.5% / 46.8% | 2.41 / 5.10 | 4.66 / 6.60 / 9.41 |
-| human fighter level 5 (unarmed) vs ogre | 10.6% | 89.4% | 0.0% | 84.8% / 44.1% | 2.41 / 10.12 | 2.97 / 6.08 / 10.39 |
-| human fighter level 5 (unarmed) vs orc warrior | 4.4% | 95.6% | 0.0% | 61.0% / 50.2% | 2.42 / 7.65 | 3.36 / 6.01 / 9.72 |
-| human fighter level 5 (unarmed) vs bandit captain | 0.0% | 100.0% | 0.0% | 50.2% / 63.5% | 2.42 / 8.20 | 2.32 / 3.74 / 6.20 |
-| human fighter level 5 (unarmed) vs cave drake | 0.0% | 100.0% | 0.0% | 68.9% / 59.0% | 2.42 / 14.96 | 1.55 / 2.36 / 4.17 |
-| human fighter level 5 (unarmed) vs troll | 0.0% | 100.0% | 0.0% | 73.0% / 52.4% | 2.42 / 12.59 | 1.36 / 3.39 / 9.06 |
+| human fighter level 5 (unarmed) vs jackal | 100.0% | 0.0% | 0.0% | 56.1% / 48.2% | 2.41 / 2.38 | 1.94 / 3.06 / 5.47 |
+| human fighter level 5 (unarmed) vs goblin | 100.0% | 0.0% | 0.0% | 69.9% / 45.6% | 2.41 / 2.42 | 2.68 / 3.94 / 5.76 |
+| human fighter level 5 (unarmed) vs zombie | 92.8% | 7.2% | 0.0% | 84.5% / 32.1% | 2.41 / 4.41 | 7.44 / 9.25 / 11.44 |
+| human fighter level 5 (unarmed) vs wolf | 44.8% | 55.2% | 0.0% | 54.2% / 55.8% | 2.43 / 5.19 | 3.55 / 5.02 / 6.87 |
+| human fighter level 5 (unarmed) vs goblin warrior | 62.6% | 37.4% | 0.0% | 59.9% / 47.9% | 2.42 / 4.35 | 5.63 / 7.82 / 11.25 |
+| human fighter level 5 (unarmed) vs skeleton warrior | 61.4% | 38.6% | 0.0% | 66.5% / 46.1% | 2.40 / 5.06 | 4.78 / 6.84 / 10.02 |
+| human fighter level 5 (unarmed) vs ogre | 7.6% | 92.4% | 0.0% | 84.7% / 44.4% | 2.42 / 10.52 | 2.98 / 6.09 / 10.40 |
+| human fighter level 5 (unarmed) vs orc warrior | 4.2% | 95.8% | 0.0% | 59.9% / 49.8% | 2.43 / 7.68 | 3.40 / 6.09 / 9.95 |
+| human fighter level 5 (unarmed) vs bandit captain | 0.0% | 100.0% | 0.0% | 50.2% / 63.4% | 2.42 / 8.24 | 2.31 / 3.60 / 6.19 |
+| human fighter level 5 (unarmed) vs cave drake | 0.0% | 100.0% | 0.0% | 68.5% / 59.1% | 2.42 / 15.00 | 1.55 / 2.36 / 4.27 |
+| human fighter level 5 (unarmed) vs troll | 0.0% | 100.0% | 0.0% | 73.0% / 52.3% | 2.44 / 12.35 | 1.35 / 3.26 / 9.30 |
 | human fighter level 10 (starter) vs giant rat | 100.0% | 0.0% | 0.0% | 56.6% / 24.0% | 6.43 / 0.79 | 0.61 / 0.68 / 2.04 |
 | human fighter level 10 (starter) vs jackal | 100.0% | 0.0% | 0.0% | 67.1% / 27.9% | 6.44 / 2.41 | 0.61 / 0.66 / 1.89 |
-| human fighter level 10 (starter) vs goblin | 100.0% | 0.0% | 0.0% | 78.5% / 24.8% | 6.44 / 2.46 | 1.21 / 1.33 / 2.45 |
-| human fighter level 10 (starter) vs zombie | 100.0% | 0.0% | 0.0% | 91.2% / 15.4% | 6.47 / 4.46 | 2.49 / 3.07 / 3.88 |
-| human fighter level 10 (starter) vs wolf | 100.0% | 0.0% | 0.0% | 66.9% / 38.2% | 6.45 / 5.26 | 1.24 / 1.89 / 3.28 |
-| human fighter level 10 (starter) vs goblin warrior | 100.0% | 0.0% | 0.0% | 72.1% / 26.3% | 6.44 / 4.30 | 1.88 / 2.62 / 4.17 |
-| human fighter level 10 (starter) vs skeleton warrior | 100.0% | 0.0% | 0.0% | 75.8% / 27.2% | 6.42 / 5.12 | 2.50 / 3.28 / 4.96 |
-| human fighter level 10 (starter) vs ogre | 100.0% | 0.0% | 0.0% | 91.2% / 25.3% | 6.46 / 10.16 | 3.14 / 3.91 / 4.86 |
-| human fighter level 10 (starter) vs orc warrior | 100.0% | 0.0% | 0.0% | 70.1% / 31.1% | 6.42 / 7.57 | 2.99 / 4.36 / 6.73 |
-| human fighter level 10 (starter) vs bandit captain | 70.0% | 30.0% | 0.0% | 57.5% / 43.6% | 6.46 / 8.34 | 4.55 / 7.04 / 10.97 |
-| human fighter level 10 (starter) vs cave drake | 59.0% | 41.0% | 0.0% | 79.7% / 36.5% | 6.42 / 14.80 | 4.10 / 6.24 / 7.95 |
-| human fighter level 10 (starter) vs troll | 61.2% | 38.8% | 0.0% | 82.2% / 34.9% | 6.44 / 14.04 | 3.66 / 6.87 / 8.99 |
+| human fighter level 10 (starter) vs goblin | 100.0% | 0.0% | 0.0% | 80.2% / 25.1% | 6.44 / 2.49 | 1.19 / 1.32 / 2.38 |
+| human fighter level 10 (starter) vs zombie | 100.0% | 0.0% | 0.0% | 91.2% / 15.5% | 6.48 / 4.50 | 2.48 / 3.11 / 3.92 |
+| human fighter level 10 (starter) vs wolf | 100.0% | 0.0% | 0.0% | 66.6% / 39.4% | 6.44 / 5.26 | 1.24 / 1.89 / 3.37 |
+| human fighter level 10 (starter) vs goblin warrior | 100.0% | 0.0% | 0.0% | 72.0% / 26.6% | 6.44 / 4.32 | 1.85 / 2.60 / 4.19 |
+| human fighter level 10 (starter) vs skeleton warrior | 100.0% | 0.0% | 0.0% | 76.6% / 26.4% | 6.43 / 5.14 | 2.49 / 3.30 / 4.90 |
+| human fighter level 10 (starter) vs ogre | 100.0% | 0.0% | 0.0% | 91.6% / 25.5% | 6.42 / 10.18 | 3.18 / 3.92 / 4.91 |
+| human fighter level 10 (starter) vs orc warrior | 100.0% | 0.0% | 0.0% | 69.2% / 30.5% | 6.48 / 7.63 | 2.87 / 4.34 / 7.03 |
+| human fighter level 10 (starter) vs bandit captain | 70.0% | 30.0% | 0.0% | 55.7% / 43.8% | 6.43 / 8.35 | 4.91 / 7.46 / 12.01 |
+| human fighter level 10 (starter) vs cave drake | 55.0% | 45.0% | 0.0% | 79.8% / 37.9% | 6.41 / 14.84 | 4.34 / 6.28 / 8.19 |
+| human fighter level 10 (starter) vs troll | 58.2% | 41.8% | 0.0% | 81.9% / 35.0% | 6.45 / 14.20 | 3.48 / 7.12 / 9.94 |
 | human fighter level 10 (sword-and-board) vs giant rat | 100.0% | 0.0% | 0.0% | 59.0% / 26.7% | 9.68 / 0.79 | 0.75 / 0.82 / 2.41 |
 | human fighter level 10 (sword-and-board) vs jackal | 100.0% | 0.0% | 0.0% | 69.1% / 26.6% | 9.70 / 2.41 | 0.74 / 0.81 / 2.13 |
 | human fighter level 10 (sword-and-board) vs goblin | 100.0% | 0.0% | 0.0% | 82.0% / 24.9% | 9.61 / 2.44 | 0.75 / 0.82 / 1.69 |
-| human fighter level 10 (sword-and-board) vs zombie | 100.0% | 0.0% | 0.0% | 91.6% / 20.3% | 9.69 / 4.61 | 2.24 / 2.45 / 3.34 |
+| human fighter level 10 (sword-and-board) vs zombie | 100.0% | 0.0% | 0.0% | 91.6% / 20.3% | 9.69 / 4.61 | 2.24 / 2.45 / 3.36 |
 | human fighter level 10 (sword-and-board) vs wolf | 100.0% | 0.0% | 0.0% | 69.3% / 36.4% | 9.74 / 5.23 | 1.45 / 1.75 / 3.30 |
-| human fighter level 10 (sword-and-board) vs goblin warrior | 100.0% | 0.0% | 0.0% | 71.8% / 27.7% | 9.74 / 4.37 | 1.50 / 2.30 / 3.90 |
-| human fighter level 10 (sword-and-board) vs skeleton warrior | 100.0% | 0.0% | 0.0% | 77.9% / 26.6% | 9.74 / 5.05 | 2.25 / 3.04 / 4.57 |
-| human fighter level 10 (sword-and-board) vs ogre | 100.0% | 0.0% | 0.0% | 92.1% / 27.7% | 9.73 / 10.72 | 2.77 / 3.21 / 4.15 |
-| human fighter level 10 (sword-and-board) vs orc warrior | 100.0% | 0.0% | 0.0% | 70.3% / 32.7% | 9.63 / 7.65 | 2.36 / 3.45 / 5.98 |
-| human fighter level 10 (sword-and-board) vs bandit captain | 87.6% | 12.4% | 0.0% | 58.7% / 46.1% | 9.70 / 8.34 | 3.80 / 6.27 / 10.09 |
-| human fighter level 10 (sword-and-board) vs cave drake | 81.8% | 18.2% | 0.0% | 81.5% / 41.3% | 9.68 / 14.97 | 4.05 / 5.33 / 7.17 |
-| human fighter level 10 (sword-and-board) vs troll | 72.6% | 27.4% | 0.0% | 83.7% / 37.6% | 9.74 / 15.20 | 4.17 / 5.70 / 7.41 |
+| human fighter level 10 (sword-and-board) vs goblin warrior | 100.0% | 0.0% | 0.0% | 72.7% / 28.3% | 9.71 / 4.34 | 1.52 / 2.29 / 3.84 |
+| human fighter level 10 (sword-and-board) vs skeleton warrior | 100.0% | 0.0% | 0.0% | 78.1% / 26.5% | 9.73 / 5.05 | 2.24 / 3.04 / 4.57 |
+| human fighter level 10 (sword-and-board) vs ogre | 100.0% | 0.0% | 0.0% | 92.8% / 26.8% | 9.73 / 10.80 | 2.83 / 3.20 / 4.13 |
+| human fighter level 10 (sword-and-board) vs orc warrior | 100.0% | 0.0% | 0.0% | 70.3% / 31.8% | 9.68 / 7.73 | 2.35 / 3.58 / 5.96 |
+| human fighter level 10 (sword-and-board) vs bandit captain | 91.0% | 9.0% | 0.0% | 58.6% / 43.6% | 9.71 / 8.35 | 3.85 / 6.14 / 10.62 |
+| human fighter level 10 (sword-and-board) vs cave drake | 80.4% | 19.6% | 0.0% | 81.4% / 41.6% | 9.70 / 14.95 | 4.06 / 5.38 / 6.95 |
+| human fighter level 10 (sword-and-board) vs troll | 74.2% | 25.8% | 0.0% | 83.2% / 35.9% | 9.70 / 14.60 | 4.34 / 5.89 / 8.20 |
 | human fighter level 10 (tough) vs giant rat | 100.0% | 0.0% | 0.0% | 55.7% / 32.4% | 9.41 / 0.77 | 0.77 / 0.86 / 2.60 |
 | human fighter level 10 (tough) vs jackal | 100.0% | 0.0% | 0.0% | 67.0% / 37.6% | 9.39 / 2.35 | 0.77 / 0.84 / 2.28 |
 | human fighter level 10 (tough) vs goblin | 100.0% | 0.0% | 0.0% | 80.8% / 38.2% | 9.34 / 2.44 | 0.77 / 0.86 / 2.08 |
-| human fighter level 10 (tough) vs zombie | 100.0% | 0.0% | 0.0% | 91.3% / 26.5% | 9.37 / 4.47 | 2.31 / 2.53 / 3.52 |
+| human fighter level 10 (tough) vs zombie | 100.0% | 0.0% | 0.0% | 91.6% / 26.9% | 9.39 / 4.45 | 2.31 / 2.54 / 3.43 |
 | human fighter level 10 (tough) vs wolf | 100.0% | 0.0% | 0.0% | 63.6% / 49.1% | 9.39 / 5.28 | 1.53 / 2.35 / 4.01 |
 | human fighter level 10 (tough) vs goblin warrior | 100.0% | 0.0% | 0.0% | 70.7% / 37.7% | 9.40 / 4.32 | 1.56 / 2.37 / 4.22 |
-| human fighter level 10 (tough) vs skeleton warrior | 100.0% | 0.0% | 0.0% | 78.6% / 42.2% | 9.38 / 5.11 | 2.30 / 3.11 / 4.64 |
-| human fighter level 10 (tough) vs ogre | 100.0% | 0.0% | 0.0% | 91.2% / 38.0% | 9.39 / 10.43 | 3.02 / 3.40 / 4.49 |
-| human fighter level 10 (tough) vs orc warrior | 100.0% | 0.0% | 0.0% | 69.4% / 42.2% | 9.42 / 7.71 | 2.44 / 3.90 / 6.22 |
-| human fighter level 10 (tough) vs bandit captain | 92.4% | 7.6% | 0.0% | 56.4% / 59.2% | 9.36 / 8.49 | 3.96 / 6.74 / 11.50 |
-| human fighter level 10 (tough) vs cave drake | 90.0% | 10.0% | 0.0% | 80.4% / 53.7% | 9.43 / 15.01 | 4.70 / 5.90 / 7.43 |
-| human fighter level 10 (tough) vs troll | 79.2% | 20.8% | 0.0% | 82.8% / 48.2% | 9.43 / 14.42 | 4.83 / 6.28 / 8.26 |
+| human fighter level 10 (tough) vs skeleton warrior | 100.0% | 0.0% | 0.0% | 77.8% / 41.2% | 9.38 / 5.07 | 2.34 / 3.13 / 4.67 |
+| human fighter level 10 (tough) vs ogre | 100.0% | 0.0% | 0.0% | 91.1% / 38.0% | 9.37 / 10.19 | 3.05 / 3.42 / 4.54 |
+| human fighter level 10 (tough) vs orc warrior | 100.0% | 0.0% | 0.0% | 70.3% / 43.2% | 9.40 / 7.67 | 2.46 / 3.87 / 6.00 |
+| human fighter level 10 (tough) vs bandit captain | 92.6% | 7.4% | 0.0% | 55.9% / 59.3% | 9.46 / 8.42 | 4.10 / 6.71 / 12.30 |
+| human fighter level 10 (tough) vs cave drake | 92.0% | 8.0% | 0.0% | 81.1% / 52.4% | 9.44 / 14.94 | 4.70 / 5.93 / 7.67 |
+| human fighter level 10 (tough) vs troll | 74.0% | 26.0% | 0.0% | 83.4% / 48.0% | 9.37 / 14.95 | 4.92 / 6.51 / 8.52 |
 | human fighter level 10 (two-hander) vs giant rat | 100.0% | 0.0% | 0.0% | 48.2% / 44.2% | 16.22 / 0.79 | 1.28 / 2.52 / 5.31 |
 | human fighter level 10 (two-hander) vs jackal | 100.0% | 0.0% | 0.0% | 58.5% / 50.4% | 16.26 / 2.39 | 1.28 / 1.42 / 4.23 |
 | human fighter level 10 (two-hander) vs goblin | 100.0% | 0.0% | 0.0% | 71.3% / 42.9% | 16.33 / 2.49 | 1.26 / 1.37 / 2.89 |
-| human fighter level 10 (two-hander) vs zombie | 100.0% | 0.0% | 0.0% | 87.4% / 34.8% | 16.09 / 4.56 | 2.51 / 2.75 / 4.27 |
+| human fighter level 10 (two-hander) vs zombie | 100.0% | 0.0% | 0.0% | 87.3% / 34.4% | 16.09 / 4.57 | 2.51 / 2.75 / 4.27 |
 | human fighter level 10 (two-hander) vs wolf | 99.80% | 0.20% | 0.0% | 59.7% / 59.3% | 16.12 / 5.23 | 1.27 / 1.40 / 4.08 |
 | human fighter level 10 (two-hander) vs goblin warrior | 100.0% | 0.0% | 0.0% | 64.8% / 46.2% | 16.18 / 4.32 | 1.32 / 2.74 / 6.07 |
 | human fighter level 10 (two-hander) vs skeleton warrior | 100.0% | 0.0% | 0.0% | 71.9% / 45.6% | 16.18 / 5.12 | 1.31 / 2.69 / 5.41 |
-| human fighter level 10 (two-hander) vs ogre | 99.0% | 1.0% | 0.0% | 87.8% / 46.6% | 16.11 / 10.78 | 2.61 / 3.93 / 5.50 |
-| human fighter level 10 (two-hander) vs orc warrior | 99.20% | 0.80% | 0.0% | 62.7% / 50.6% | 16.12 / 7.66 | 2.58 / 4.03 / 7.42 |
-| human fighter level 10 (two-hander) vs bandit captain | 66.4% | 33.6% | 0.0% | 48.8% / 63.6% | 16.07 / 8.39 | 3.86 / 6.31 / 9.62 |
-| human fighter level 10 (two-hander) vs cave drake | 60.2% | 39.8% | 0.0% | 73.0% / 62.0% | 16.12 / 14.88 | 3.77 / 4.50 / 6.44 |
-| human fighter level 10 (two-hander) vs troll | 49.6% | 50.4% | 0.0% | 77.3% / 56.2% | 16.21 / 14.73 | 2.83 / 5.36 / 8.26 |
+| human fighter level 10 (two-hander) vs ogre | 98.8% | 1.2% | 0.0% | 88.1% / 45.9% | 16.12 / 10.94 | 2.60 / 3.96 / 5.40 |
+| human fighter level 10 (two-hander) vs orc warrior | 98.6% | 1.4% | 0.0% | 61.5% / 49.8% | 16.09 / 7.65 | 2.59 / 4.02 / 8.11 |
+| human fighter level 10 (two-hander) vs bandit captain | 69.4% | 30.6% | 0.0% | 49.7% / 63.1% | 16.10 / 8.40 | 3.77 / 6.44 / 10.26 |
+| human fighter level 10 (two-hander) vs cave drake | 66.6% | 33.4% | 0.0% | 73.5% / 59.5% | 16.15 / 14.84 | 3.79 / 4.80 / 6.66 |
+| human fighter level 10 (two-hander) vs troll | 49.0% | 51.0% | 0.0% | 77.5% / 54.3% | 16.14 / 14.25 | 2.78 / 5.37 / 8.63 |
 | human fighter level 10 (spear-and-padded) vs giant rat | 100.0% | 0.0% | 0.0% | 58.1% / 34.0% | 7.61 / 0.78 | 0.78 / 0.87 / 2.49 |
 | human fighter level 10 (spear-and-padded) vs jackal | 100.0% | 0.0% | 0.0% | 69.5% / 42.1% | 7.71 / 2.40 | 0.77 / 0.84 / 1.82 |
 | human fighter level 10 (spear-and-padded) vs goblin | 100.0% | 0.0% | 0.0% | 80.3% / 39.0% | 7.63 / 2.41 | 0.81 / 1.65 / 2.57 |
-| human fighter level 10 (spear-and-padded) vs zombie | 100.0% | 0.0% | 0.0% | 89.8% / 23.6% | 7.57 / 4.49 | 3.07 / 3.42 / 4.73 |
+| human fighter level 10 (spear-and-padded) vs zombie | 100.0% | 0.0% | 0.0% | 90.7% / 23.7% | 7.60 / 4.52 | 3.06 / 3.45 / 4.54 |
 | human fighter level 10 (spear-and-padded) vs wolf | 100.0% | 0.0% | 0.0% | 66.1% / 50.4% | 7.73 / 5.25 | 1.57 / 2.35 / 4.10 |
-| human fighter level 10 (spear-and-padded) vs goblin warrior | 100.0% | 0.0% | 0.0% | 71.5% / 40.2% | 7.64 / 4.39 | 1.64 / 2.64 / 4.76 |
-| human fighter level 10 (spear-and-padded) vs skeleton warrior | 100.0% | 0.0% | 0.0% | 76.5% / 40.3% | 7.65 / 5.10 | 3.24 / 4.29 / 6.44 |
-| human fighter level 10 (spear-and-padded) vs ogre | 99.80% | 0.20% | 0.0% | 91.0% / 37.8% | 7.66 / 10.38 | 3.25 / 4.13 / 5.28 |
-| human fighter level 10 (spear-and-padded) vs orc warrior | 98.6% | 1.4% | 0.0% | 68.8% / 42.8% | 7.62 / 7.73 | 3.16 / 4.48 / 7.25 |
-| human fighter level 10 (spear-and-padded) vs bandit captain | 51.6% | 48.4% | 0.0% | 57.2% / 55.6% | 7.65 / 8.19 | 4.15 / 6.15 / 10.33 |
-| human fighter level 10 (spear-and-padded) vs cave drake | 18.6% | 81.4% | 0.0% | 79.3% / 52.5% | 7.64 / 14.75 | 2.95 / 4.83 / 6.99 |
-| human fighter level 10 (spear-and-padded) vs troll | 47.2% | 52.8% | 0.0% | 83.3% / 47.9% | 7.63 / 13.67 | 2.54 / 6.32 / 9.26 |
+| human fighter level 10 (spear-and-padded) vs goblin warrior | 100.0% | 0.0% | 0.0% | 70.2% / 40.4% | 7.64 / 4.33 | 1.62 / 2.64 / 4.78 |
+| human fighter level 10 (spear-and-padded) vs skeleton warrior | 100.0% | 0.0% | 0.0% | 75.2% / 41.4% | 7.60 / 5.08 | 3.21 / 4.44 / 6.72 |
+| human fighter level 10 (spear-and-padded) vs ogre | 100.0% | 0.0% | 0.0% | 90.8% / 37.2% | 7.63 / 10.70 | 3.28 / 4.17 / 5.48 |
+| human fighter level 10 (spear-and-padded) vs orc warrior | 99.80% | 0.20% | 0.0% | 69.9% / 44.3% | 7.62 / 7.62 | 3.10 / 4.51 / 7.23 |
+| human fighter level 10 (spear-and-padded) vs bandit captain | 51.4% | 48.6% | 0.0% | 56.9% / 53.8% | 7.62 / 8.24 | 4.19 / 6.28 / 9.95 |
+| human fighter level 10 (spear-and-padded) vs cave drake | 19.4% | 80.6% | 0.0% | 79.4% / 52.5% | 7.64 / 14.77 | 2.98 / 4.92 / 6.94 |
+| human fighter level 10 (spear-and-padded) vs troll | 42.4% | 57.6% | 0.0% | 82.6% / 47.1% | 7.63 / 13.60 | 2.69 / 6.41 / 9.99 |
 | human fighter level 10 (unarmed) vs giant rat | 100.0% | 0.0% | 0.0% | 59.0% / 30.7% | 3.17 / 0.79 | 0.53 / 1.07 / 2.20 |
-| human fighter level 10 (unarmed) vs jackal | 100.0% | 0.0% | 0.0% | 69.4% / 37.2% | 3.20 / 2.38 | 1.04 / 1.48 / 2.55 |
-| human fighter level 10 (unarmed) vs goblin | 100.0% | 0.0% | 0.0% | 80.9% / 33.3% | 3.17 / 2.44 | 1.58 / 2.14 / 2.98 |
-| human fighter level 10 (unarmed) vs zombie | 100.0% | 0.0% | 0.0% | 91.5% / 23.8% | 3.17 / 4.52 | 4.31 / 5.26 / 6.51 |
-| human fighter level 10 (unarmed) vs wolf | 100.0% | 0.0% | 0.0% | 68.4% / 44.5% | 3.18 / 5.25 | 2.13 / 2.98 / 4.52 |
-| human fighter level 10 (unarmed) vs goblin warrior | 100.0% | 0.0% | 0.0% | 72.9% / 37.4% | 3.17 / 4.31 | 3.07 / 4.39 / 6.65 |
-| human fighter level 10 (unarmed) vs skeleton warrior | 100.0% | 0.0% | 0.0% | 79.3% / 35.4% | 3.18 / 5.10 | 2.72 / 3.93 / 5.76 |
-| human fighter level 10 (unarmed) vs ogre | 83.2% | 16.8% | 0.0% | 92.3% / 34.7% | 3.19 / 10.56 | 5.00 / 6.28 / 7.76 |
-| human fighter level 10 (unarmed) vs orc warrior | 82.4% | 17.6% | 0.0% | 70.5% / 40.3% | 3.17 / 7.60 | 4.80 / 6.75 / 9.35 |
-| human fighter level 10 (unarmed) vs bandit captain | 18.0% | 82.0% | 0.0% | 59.5% / 51.5% | 3.18 / 8.22 | 3.73 / 5.97 / 10.15 |
-| human fighter level 10 (unarmed) vs cave drake | 4.6% | 95.4% | 0.0% | 82.0% / 47.9% | 3.18 / 14.70 | 2.48 / 4.43 / 7.67 |
-| human fighter level 10 (unarmed) vs troll | 18.8% | 81.2% | 0.0% | 84.1% / 42.7% | 3.19 / 11.95 | 1.89 / 6.20 / 12.89 |
-| giant rat vs giant rat | 50.6% | 49.4% | 0.0% | 29.9% / 30.3% | 0.78 / 0.78 | 4.36 / 7.57 / 11.97 |
-| giant rat vs jackal | 4.6% | 95.4% | 0.0% | 43.9% / 33.4% | 0.79 / 2.38 | 1.58 / 3.85 / 7.79 |
-| giant rat vs goblin | 2.0% | 98.0% | 0.0% | 54.2% / 32.2% | 0.79 / 2.45 | 1.58 / 3.51 / 7.95 |
-| giant rat vs zombie | 0.20% | 99.80% | 0.0% | 73.4% / 21.5% | 0.79 / 4.38 | 1.14 / 3.63 / 11.88 |
+| human fighter level 10 (unarmed) vs jackal | 100.0% | 0.0% | 0.0% | 69.6% / 36.7% | 3.20 / 2.37 | 1.04 / 1.47 / 2.53 |
+| human fighter level 10 (unarmed) vs goblin | 100.0% | 0.0% | 0.0% | 81.1% / 33.7% | 3.17 / 2.44 | 1.58 / 2.13 / 3.03 |
+| human fighter level 10 (unarmed) vs zombie | 100.0% | 0.0% | 0.0% | 90.7% / 22.7% | 3.17 / 4.51 | 4.33 / 5.28 / 6.47 |
+| human fighter level 10 (unarmed) vs wolf | 99.40% | 0.60% | 0.0% | 67.0% / 45.3% | 3.18 / 5.27 | 2.13 / 3.15 / 4.71 |
+| human fighter level 10 (unarmed) vs goblin warrior | 100.0% | 0.0% | 0.0% | 72.9% / 36.7% | 3.17 / 4.31 | 3.11 / 4.52 / 6.77 |
+| human fighter level 10 (unarmed) vs skeleton warrior | 100.0% | 0.0% | 0.0% | 79.4% / 35.6% | 3.17 / 5.13 | 2.76 / 3.92 / 5.67 |
+| human fighter level 10 (unarmed) vs ogre | 83.6% | 16.4% | 0.0% | 91.8% / 34.5% | 3.17 / 10.11 | 5.00 / 6.38 / 7.95 |
+| human fighter level 10 (unarmed) vs orc warrior | 85.2% | 14.8% | 0.0% | 72.1% / 39.2% | 3.18 / 7.58 | 4.62 / 6.58 / 9.52 |
+| human fighter level 10 (unarmed) vs bandit captain | 16.6% | 83.4% | 0.0% | 62.2% / 51.5% | 3.18 / 8.19 | 3.92 / 6.18 / 10.15 |
+| human fighter level 10 (unarmed) vs cave drake | 3.4% | 96.6% | 0.0% | 81.3% / 48.7% | 3.17 / 14.83 | 2.44 / 4.29 / 7.72 |
+| human fighter level 10 (unarmed) vs troll | 15.8% | 84.2% | 0.0% | 84.5% / 40.4% | 3.17 / 12.79 | 1.95 / 5.19 / 14.67 |
+| giant rat vs giant rat | 49.4% | 50.6% | 0.0% | 29.7% / 30.3% | 0.78 / 0.78 | 4.62 / 7.74 / 12.06 |
+| giant rat vs jackal | 4.2% | 95.8% | 0.0% | 43.6% / 33.5% | 0.79 / 2.39 | 1.59 / 3.85 / 7.79 |
+| giant rat vs goblin | 2.0% | 98.0% | 0.0% | 54.4% / 32.4% | 0.79 / 2.45 | 1.56 / 3.50 / 7.98 |
+| giant rat vs zombie | 0.20% | 99.80% | 0.0% | 73.6% / 21.2% | 0.79 / 4.37 | 1.13 / 3.67 / 12.13 |
 | giant rat vs wolf | 0.0% | 100.0% | 0.0% | 38.3% / 44.3% | 0.78 / 5.21 | 0.67 / 1.35 / 2.84 |
 | giant rat vs goblin warrior | 0.0% | 100.0% | 0.0% | 46.1% / 33.4% | 0.79 / 4.37 | 0.84 / 2.26 / 5.91 |
 | giant rat vs skeleton warrior | 0.0% | 100.0% | 0.0% | 55.3% / 36.3% | 0.79 / 5.17 | 0.81 / 1.98 / 5.31 |
@@ -386,135 +386,135 @@ P(hit) and damage per hit are the left's, then the right's. Time to kill: the ga
 | giant rat vs bandit captain | 0.0% | 100.0% | 0.0% | 34.0% / 50.9% | 0.79 / 8.47 | 0.70 / 0.87 / 3.03 |
 | giant rat vs cave drake | 0.0% | 100.0% | 0.0% | 56.6% / 48.4% | 0.78 / 14.88 | 0.76 / 0.87 / 3.29 |
 | giant rat vs troll | 0.0% | 100.0% | 0.0% | 58.8% / 41.2% | 0.79 / 14.82 | 0.66 / 1.45 / 5.62 |
-| jackal vs giant rat | 97.8% | 2.2% | 0.0% | 34.2% / 40.2% | 2.36 / 0.79 | 1.57 / 3.69 / 7.83 |
-| jackal vs jackal | 51.4% | 48.6% | 0.0% | 45.8% / 44.0% | 2.38 / 2.37 | 2.09 / 3.18 / 5.23 |
-| jackal vs goblin | 37.8% | 62.2% | 0.0% | 59.0% / 43.2% | 2.38 / 2.43 | 2.23 / 3.53 / 5.35 |
-| jackal vs zombie | 11.8% | 88.2% | 0.0% | 77.3% / 32.2% | 2.37 / 4.36 | 2.20 / 5.50 / 10.60 |
+| jackal vs giant rat | 97.8% | 2.2% | 0.0% | 34.2% / 40.2% | 2.36 / 0.79 | 1.57 / 3.68 / 7.84 |
+| jackal vs jackal | 51.2% | 48.8% | 0.0% | 45.9% / 44.2% | 2.38 / 2.37 | 2.07 / 3.17 / 5.24 |
+| jackal vs goblin | 39.8% | 60.2% | 0.0% | 60.0% / 42.8% | 2.38 / 2.43 | 2.02 / 3.53 / 5.32 |
+| jackal vs zombie | 11.6% | 88.4% | 0.0% | 76.9% / 31.6% | 2.37 / 4.37 | 2.20 / 5.58 / 10.82 |
 | jackal vs wolf | 0.60% | 99.40% | 0.0% | 43.2% / 53.1% | 2.40 / 5.21 | 0.69 / 1.46 / 3.64 |
-| jackal vs goblin warrior | 3.6% | 96.4% | 0.0% | 50.2% / 46.2% | 2.38 / 4.37 | 1.65 / 3.40 / 6.63 |
-| jackal vs skeleton warrior | 0.20% | 99.80% | 0.0% | 58.7% / 47.2% | 2.40 / 5.02 | 1.00 / 2.41 / 5.49 |
-| jackal vs ogre | 1.0% | 99.0% | 0.0% | 75.9% / 42.5% | 2.38 / 11.04 | 0.97 / 2.34 / 5.67 |
+| jackal vs goblin warrior | 3.2% | 96.8% | 0.0% | 50.2% / 45.9% | 2.38 / 4.37 | 1.67 / 3.43 / 6.66 |
+| jackal vs skeleton warrior | 0.20% | 99.80% | 0.0% | 58.5% / 47.2% | 2.40 / 5.03 | 1.00 / 2.41 / 5.47 |
+| jackal vs ogre | 0.80% | 99.20% | 0.0% | 75.9% / 42.5% | 2.38 / 11.07 | 0.96 / 2.31 / 5.83 |
 | jackal vs orc warrior | 0.0% | 100.0% | 0.0% | 48.4% / 48.5% | 2.36 / 7.79 | 0.77 / 1.44 / 4.11 |
 | jackal vs bandit captain | 0.0% | 100.0% | 0.0% | 36.6% / 60.4% | 2.34 / 8.41 | 0.71 / 0.84 / 2.41 |
 | jackal vs cave drake | 0.0% | 100.0% | 0.0% | 59.1% / 57.4% | 2.38 / 14.89 | 0.76 / 0.84 / 2.47 |
 | jackal vs troll | 0.0% | 100.0% | 0.0% | 63.7% / 52.2% | 2.37 / 13.50 | 0.65 / 1.40 / 4.37 |
-| goblin vs giant rat | 99.20% | 0.80% | 0.0% | 32.7% / 55.9% | 2.44 / 0.78 | 1.67 / 3.53 / 7.69 |
-| goblin vs jackal | 61.4% | 38.6% | 0.0% | 42.9% / 60.5% | 2.42 / 2.37 | 2.22 / 3.63 / 5.47 |
-| goblin vs goblin | 48.2% | 51.8% | 0.0% | 56.7% / 58.6% | 2.43 / 2.45 | 2.48 / 3.74 / 5.43 |
-| goblin vs zombie | 12.0% | 88.0% | 0.0% | 75.3% / 44.8% | 2.42 / 4.32 | 2.45 / 5.49 / 9.59 |
-| goblin vs wolf | 0.60% | 99.40% | 0.0% | 43.9% / 69.3% | 2.40 / 5.19 | 1.34 / 2.01 / 3.33 |
-| goblin vs goblin warrior | 3.6% | 96.4% | 0.0% | 52.1% / 60.2% | 2.44 / 4.32 | 1.81 / 3.42 / 5.88 |
-| goblin vs skeleton warrior | 0.80% | 99.20% | 0.0% | 56.3% / 60.1% | 2.43 / 5.15 | 1.63 / 3.04 / 5.19 |
+| goblin vs giant rat | 99.20% | 0.80% | 0.0% | 32.6% / 55.9% | 2.44 / 0.79 | 1.63 / 3.53 / 7.77 |
+| goblin vs jackal | 63.4% | 36.6% | 0.0% | 43.1% / 59.9% | 2.43 / 2.37 | 2.29 / 3.64 / 5.52 |
+| goblin vs goblin | 49.4% | 50.6% | 0.0% | 57.0% / 57.2% | 2.44 / 2.43 | 2.48 / 3.76 / 5.58 |
+| goblin vs zombie | 9.4% | 90.6% | 0.0% | 74.7% / 45.5% | 2.43 / 4.31 | 2.46 / 5.26 / 9.65 |
+| goblin vs wolf | 0.60% | 99.40% | 0.0% | 44.0% / 69.3% | 2.40 / 5.18 | 1.34 / 2.01 / 3.35 |
+| goblin vs goblin warrior | 1.6% | 98.4% | 0.0% | 49.5% / 61.9% | 2.43 / 4.34 | 1.81 / 3.28 / 5.61 |
+| goblin vs skeleton warrior | 0.40% | 99.60% | 0.0% | 56.2% / 60.0% | 2.42 / 5.13 | 1.63 / 3.05 / 5.33 |
 | goblin vs ogre | 0.20% | 99.80% | 0.0% | 75.7% / 56.8% | 2.46 / 10.61 | 0.98 / 1.89 / 4.64 |
 | goblin vs orc warrior | 0.0% | 100.0% | 0.0% | 44.6% / 61.2% | 2.42 / 7.62 | 1.09 / 2.23 / 4.83 |
-| goblin vs bandit captain | 0.0% | 100.0% | 0.0% | 37.8% / 73.0% | 2.42 / 8.09 | 0.78 / 1.42 / 2.84 |
+| goblin vs bandit captain | 0.0% | 100.0% | 0.0% | 36.6% / 73.5% | 2.43 / 8.07 | 0.78 / 1.40 / 2.77 |
 | goblin vs cave drake | 0.0% | 100.0% | 0.0% | 58.2% / 72.7% | 2.42 / 14.94 | 0.75 / 0.82 / 1.70 |
 | goblin vs troll | 0.0% | 100.0% | 0.0% | 63.1% / 64.7% | 2.42 / 12.92 | 0.65 / 1.42 / 3.24 |
-| zombie vs giant rat | 99.40% | 0.60% | 0.0% | 21.1% / 72.4% | 4.34 / 0.79 | 1.12 / 3.73 / 12.39 |
-| zombie vs jackal | 87.6% | 12.4% | 0.0% | 31.0% / 76.3% | 4.48 / 2.36 | 2.22 / 5.61 / 10.94 |
-| zombie vs goblin | 90.2% | 9.8% | 0.0% | 44.4% / 75.3% | 4.33 / 2.43 | 2.43 / 5.62 / 9.44 |
-| zombie vs zombie | 51.8% | 48.2% | 0.0% | 63.7% / 63.8% | 4.37 / 4.37 | 6.73 / 9.06 / 13.18 |
-| zombie vs wolf | 11.4% | 88.6% | 0.0% | 28.7% / 83.6% | 4.49 / 5.14 | 3.50 / 4.80 / 6.08 |
-| zombie vs goblin warrior | 19.4% | 80.6% | 0.0% | 36.8% / 77.4% | 4.50 / 4.35 | 5.25 / 7.26 / 10.27 |
-| zombie vs skeleton warrior | 17.8% | 82.2% | 0.0% | 45.5% / 77.8% | 4.49 / 5.08 | 4.39 / 6.00 / 8.34 |
-| zombie vs ogre | 0.40% | 99.60% | 0.0% | 65.4% / 75.2% | 4.39 / 10.04 | 2.79 / 4.27 / 6.64 |
-| zombie vs orc warrior | 0.20% | 99.80% | 0.0% | 37.4% / 80.1% | 4.43 / 7.64 | 3.12 / 4.45 / 6.54 |
-| zombie vs bandit captain | 0.0% | 100.0% | 0.0% | 27.7% / 86.5% | 4.50 / 7.95 | 2.32 / 3.02 / 4.75 |
-| zombie vs cave drake | 0.0% | 100.0% | 0.0% | 46.2% / 86.8% | 4.45 / 14.70 | 1.50 / 1.64 / 2.75 |
-| zombie vs troll | 0.0% | 100.0% | 0.0% | 49.3% / 80.8% | 4.46 / 12.34 | 1.30 / 2.75 / 5.83 |
+| zombie vs giant rat | 100.0% | 0.0% | 0.0% | 21.2% / 72.2% | 4.35 / 0.79 | 1.12 / 3.68 / 12.39 |
+| zombie vs jackal | 88.0% | 12.0% | 0.0% | 30.6% / 76.9% | 4.39 / 2.37 | 2.22 / 5.90 / 10.97 |
+| zombie vs goblin | 88.6% | 11.4% | 0.0% | 43.6% / 75.8% | 4.32 / 2.45 | 2.63 / 5.74 / 9.68 |
+| zombie vs zombie | 50.0% | 50.0% | 0.0% | 63.8% / 62.8% | 4.40 / 4.42 | 6.70 / 9.32 / 13.03 |
+| zombie vs wolf | 9.8% | 90.2% | 0.0% | 29.2% / 84.0% | 4.45 / 5.18 | 3.51 / 4.61 / 6.06 |
+| zombie vs goblin warrior | 19.2% | 80.8% | 0.0% | 37.3% / 77.7% | 4.42 / 4.37 | 5.21 / 7.25 / 10.00 |
+| zombie vs skeleton warrior | 16.2% | 83.8% | 0.0% | 44.2% / 77.3% | 4.46 / 5.01 | 4.58 / 6.15 / 8.56 |
+| zombie vs ogre | 0.60% | 99.40% | 0.0% | 65.6% / 74.6% | 4.41 / 9.97 | 2.80 / 4.21 / 6.72 |
+| zombie vs orc warrior | 0.20% | 99.80% | 0.0% | 36.7% / 80.4% | 4.46 / 7.67 | 3.12 / 4.39 / 6.60 |
+| zombie vs bandit captain | 0.0% | 100.0% | 0.0% | 27.2% / 86.1% | 4.44 / 8.05 | 2.33 / 3.06 / 4.69 |
+| zombie vs cave drake | 0.0% | 100.0% | 0.0% | 46.6% / 86.3% | 4.46 / 14.74 | 1.51 / 1.65 / 3.02 |
+| zombie vs troll | 0.0% | 100.0% | 0.0% | 50.1% / 80.6% | 4.45 / 12.23 | 1.30 / 2.74 / 5.83 |
 | wolf vs giant rat | 100.0% | 0.0% | 0.0% | 42.7% / 39.6% | 5.23 / 0.78 | 0.67 / 1.34 / 3.28 |
-| wolf vs jackal | 99.20% | 0.80% | 0.0% | 53.9% / 42.4% | 5.12 / 2.40 | 0.69 / 1.49 / 3.76 |
-| wolf vs goblin | 99.40% | 0.60% | 0.0% | 68.5% / 41.4% | 5.16 / 2.42 | 1.35 / 2.00 / 3.44 |
-| wolf vs zombie | 89.0% | 11.0% | 0.0% | 83.9% / 31.3% | 5.19 / 4.54 | 3.49 / 4.51 / 6.06 |
-| wolf vs wolf | 45.4% | 54.6% | 0.0% | 50.3% / 51.9% | 5.21 / 5.26 | 1.43 / 2.69 / 4.18 |
-| wolf vs goblin warrior | 70.2% | 29.8% | 0.0% | 58.4% / 44.3% | 5.22 / 4.33 | 2.53 / 3.75 / 5.90 |
-| wolf vs skeleton warrior | 34.0% | 66.0% | 0.0% | 66.1% / 43.1% | 5.24 / 5.10 | 2.95 / 4.78 / 7.25 |
-| wolf vs ogre | 22.6% | 77.4% | 0.0% | 82.8% / 40.2% | 5.25 / 10.30 | 1.40 / 3.14 / 5.78 |
-| wolf vs orc warrior | 16.8% | 83.2% | 0.0% | 58.1% / 47.3% | 5.17 / 7.67 | 2.07 / 3.48 / 6.37 |
-| wolf vs bandit captain | 0.20% | 99.80% | 0.0% | 46.9% / 59.8% | 5.27 / 8.29 | 1.36 / 2.26 / 4.41 |
+| wolf vs jackal | 99.20% | 0.80% | 0.0% | 53.6% / 41.8% | 5.13 / 2.40 | 0.69 / 1.50 / 3.77 |
+| wolf vs goblin | 99.60% | 0.40% | 0.0% | 68.6% / 41.7% | 5.17 / 2.41 | 1.35 / 2.00 / 3.44 |
+| wolf vs zombie | 87.4% | 12.6% | 0.0% | 84.3% / 30.4% | 5.16 / 4.55 | 3.57 / 4.64 / 5.96 |
+| wolf vs wolf | 44.8% | 55.2% | 0.0% | 51.1% / 52.5% | 5.19 / 5.26 | 1.43 / 2.70 / 4.18 |
+| wolf vs goblin warrior | 69.8% | 30.2% | 0.0% | 57.9% / 45.1% | 5.22 / 4.35 | 2.53 / 3.64 / 5.94 |
+| wolf vs skeleton warrior | 28.0% | 72.0% | 0.0% | 65.4% / 44.7% | 5.23 / 5.08 | 2.86 / 4.70 / 7.27 |
+| wolf vs ogre | 22.4% | 77.6% | 0.0% | 82.2% / 40.4% | 5.26 / 10.32 | 1.40 / 3.16 / 5.78 |
+| wolf vs orc warrior | 14.2% | 85.8% | 0.0% | 57.2% / 48.6% | 5.18 / 7.67 | 2.06 / 3.37 / 6.36 |
+| wolf vs bandit captain | 0.40% | 99.60% | 0.0% | 46.6% / 60.0% | 5.28 / 8.25 | 1.34 / 2.28 / 4.41 |
 | wolf vs cave drake | 0.0% | 100.0% | 0.0% | 68.9% / 58.0% | 5.23 / 14.67 | 0.75 / 0.85 / 2.50 |
-| wolf vs troll | 1.0% | 99.0% | 0.0% | 72.2% / 50.1% | 5.21 / 12.24 | 0.65 / 1.48 / 5.64 |
+| wolf vs troll | 0.40% | 99.60% | 0.0% | 71.5% / 50.2% | 5.24 / 12.10 | 0.66 / 1.50 / 5.74 |
 | goblin warrior vs giant rat | 100.0% | 0.0% | 0.0% | 34.2% / 49.1% | 4.44 / 0.79 | 0.85 / 2.31 / 5.96 |
-| goblin warrior vs jackal | 97.0% | 3.0% | 0.0% | 47.0% / 52.5% | 4.40 / 2.38 | 1.70 / 3.50 / 6.38 |
-| goblin warrior vs goblin | 98.8% | 1.2% | 0.0% | 61.7% / 48.9% | 4.38 / 2.44 | 1.76 / 3.38 / 5.90 |
-| goblin warrior vs zombie | 83.6% | 16.4% | 0.0% | 77.1% / 35.0% | 4.34 / 4.49 | 5.33 / 7.32 / 10.36 |
-| goblin warrior vs wolf | 29.0% | 71.0% | 0.0% | 45.5% / 58.9% | 4.33 / 5.23 | 2.30 / 3.62 / 5.65 |
-| goblin warrior vs goblin warrior | 48.2% | 51.8% | 0.0% | 48.8% / 50.4% | 4.33 / 4.33 | 3.90 / 6.05 / 10.00 |
-| goblin warrior vs skeleton warrior | 31.6% | 68.4% | 0.0% | 57.0% / 49.5% | 4.37 / 5.08 | 3.82 / 5.80 / 9.60 |
-| goblin warrior vs ogre | 12.4% | 87.6% | 0.0% | 77.6% / 46.4% | 4.34 / 9.98 | 2.11 / 4.81 / 8.96 |
-| goblin warrior vs orc warrior | 5.2% | 94.8% | 0.0% | 49.1% / 53.7% | 4.34 / 7.69 | 2.23 / 4.42 / 8.18 |
-| goblin warrior vs bandit captain | 0.0% | 100.0% | 0.0% | 42.0% / 65.3% | 4.31 / 8.10 | 1.57 / 2.54 / 5.25 |
+| goblin warrior vs jackal | 97.6% | 2.4% | 0.0% | 46.7% / 52.9% | 4.38 / 2.37 | 1.71 / 3.55 / 6.47 |
+| goblin warrior vs goblin | 98.8% | 1.2% | 0.0% | 61.1% / 50.7% | 4.37 / 2.42 | 1.78 / 3.38 / 6.16 |
+| goblin warrior vs zombie | 79.4% | 20.6% | 0.0% | 76.2% / 36.6% | 4.36 / 4.47 | 5.45 / 7.49 / 10.70 |
+| goblin warrior vs wolf | 27.8% | 72.2% | 0.0% | 44.8% / 59.4% | 4.37 / 5.22 | 2.46 / 3.63 / 5.80 |
+| goblin warrior vs goblin warrior | 49.2% | 50.8% | 0.0% | 50.6% / 50.0% | 4.31 / 4.32 | 3.74 / 5.96 / 9.94 |
+| goblin warrior vs skeleton warrior | 31.4% | 68.6% | 0.0% | 58.1% / 49.3% | 4.31 / 5.05 | 3.55 / 5.68 / 9.18 |
+| goblin warrior vs ogre | 12.4% | 87.6% | 0.0% | 77.1% / 46.8% | 4.36 / 9.98 | 2.05 / 4.74 / 8.75 |
+| goblin warrior vs orc warrior | 5.8% | 94.2% | 0.0% | 50.4% / 53.2% | 4.38 / 7.70 | 2.23 / 4.44 / 8.37 |
+| goblin warrior vs bandit captain | 0.0% | 100.0% | 0.0% | 40.7% / 66.5% | 4.30 / 8.13 | 1.56 / 2.51 / 5.12 |
 | goblin warrior vs cave drake | 0.0% | 100.0% | 0.0% | 60.9% / 60.7% | 4.32 / 14.78 | 0.79 / 1.72 / 3.97 |
-| goblin warrior vs troll | 0.0% | 100.0% | 0.0% | 64.3% / 52.0% | 4.42 / 12.78 | 0.69 / 2.75 / 7.95 |
+| goblin warrior vs troll | 0.0% | 100.0% | 0.0% | 64.4% / 51.0% | 4.41 / 12.65 | 0.68 / 2.73 / 8.34 |
 | skeleton warrior vs giant rat | 100.0% | 0.0% | 0.0% | 34.3% / 54.1% | 5.18 / 0.78 | 0.80 / 2.11 / 5.26 |
 | skeleton warrior vs jackal | 99.80% | 0.20% | 0.0% | 46.5% / 58.8% | 4.95 / 2.39 | 0.99 / 2.37 / 5.54 |
-| skeleton warrior vs goblin | 99.0% | 1.0% | 0.0% | 60.2% / 55.8% | 5.15 / 2.44 | 1.65 / 3.04 / 5.34 |
-| skeleton warrior vs zombie | 82.8% | 17.2% | 0.0% | 77.5% / 44.9% | 5.04 / 4.47 | 4.54 / 6.10 / 8.34 |
-| skeleton warrior vs wolf | 66.4% | 33.6% | 0.0% | 43.9% / 67.9% | 5.11 / 5.24 | 2.94 / 4.63 / 6.98 |
-| skeleton warrior vs goblin warrior | 71.0% | 29.0% | 0.0% | 50.6% / 58.5% | 5.09 / 4.39 | 3.33 / 5.62 / 8.92 |
-| skeleton warrior vs skeleton warrior | 50.8% | 49.2% | 0.0% | 58.1% / 58.0% | 5.12 / 5.15 | 3.60 / 5.55 / 8.61 |
-| skeleton warrior vs ogre | 15.8% | 84.2% | 0.0% | 80.0% / 52.3% | 5.10 / 10.27 | 1.91 / 4.18 / 7.33 |
-| skeleton warrior vs orc warrior | 11.8% | 88.2% | 0.0% | 51.3% / 59.5% | 5.16 / 7.62 | 2.82 / 4.77 / 7.84 |
-| skeleton warrior vs bandit captain | 0.0% | 100.0% | 0.0% | 40.0% / 73.6% | 5.13 / 8.26 | 2.29 / 3.16 / 4.97 |
-| skeleton warrior vs cave drake | 0.0% | 100.0% | 0.0% | 60.2% / 67.3% | 5.06 / 14.72 | 1.53 / 2.37 / 4.18 |
-| skeleton warrior vs troll | 0.20% | 99.80% | 0.0% | 66.7% / 64.4% | 5.18 / 13.13 | 1.22 / 2.17 / 6.06 |
+| skeleton warrior vs goblin | 99.0% | 1.0% | 0.0% | 60.3% / 55.9% | 5.15 / 2.44 | 1.64 / 3.04 / 5.32 |
+| skeleton warrior vs zombie | 85.2% | 14.8% | 0.0% | 77.1% / 43.1% | 5.08 / 4.42 | 4.67 / 6.39 / 8.49 |
+| skeleton warrior vs wolf | 70.4% | 29.6% | 0.0% | 44.5% / 66.6% | 5.05 / 5.24 | 2.71 / 4.76 / 7.17 |
+| skeleton warrior vs goblin warrior | 68.4% | 31.6% | 0.0% | 50.0% / 59.4% | 5.06 / 4.40 | 3.71 / 5.73 / 9.59 |
+| skeleton warrior vs skeleton warrior | 51.8% | 48.2% | 0.0% | 59.1% / 58.4% | 5.11 / 5.13 | 3.63 / 5.47 / 8.61 |
+| skeleton warrior vs ogre | 14.6% | 85.4% | 0.0% | 79.8% / 54.3% | 5.12 / 10.09 | 1.87 / 4.03 / 7.18 |
+| skeleton warrior vs orc warrior | 12.8% | 87.2% | 0.0% | 50.4% / 59.8% | 5.15 / 7.73 | 2.88 / 4.67 / 7.83 |
+| skeleton warrior vs bandit captain | 0.0% | 100.0% | 0.0% | 40.0% / 74.2% | 5.11 / 8.33 | 2.29 / 3.16 / 5.00 |
+| skeleton warrior vs cave drake | 0.0% | 100.0% | 0.0% | 60.6% / 68.2% | 5.07 / 14.69 | 1.53 / 2.35 / 4.15 |
+| skeleton warrior vs troll | 0.20% | 99.80% | 0.0% | 65.8% / 63.8% | 5.14 / 13.11 | 1.22 / 2.11 / 6.07 |
 | ogre vs giant rat | 100.0% | 0.0% | 0.0% | 30.8% / 74.0% | 11.99 / 0.79 | 0.97 / 2.87 / 8.01 |
-| ogre vs jackal | 99.0% | 1.0% | 0.0% | 40.9% / 78.3% | 10.95 / 2.37 | 0.95 / 2.24 / 6.35 |
+| ogre vs jackal | 99.0% | 1.0% | 0.0% | 40.8% / 78.1% | 10.97 / 2.38 | 0.96 / 2.43 / 6.04 |
 | ogre vs goblin | 100.0% | 0.0% | 0.0% | 57.8% / 74.8% | 10.41 / 2.47 | 1.00 / 1.89 / 4.45 |
-| ogre vs zombie | 99.20% | 0.80% | 0.0% | 72.9% / 65.1% | 9.95 / 4.45 | 2.80 / 4.23 / 6.98 |
-| ogre vs wolf | 78.8% | 21.2% | 0.0% | 41.9% / 83.9% | 9.87 / 5.25 | 1.44 / 3.40 / 5.87 |
-| ogre vs goblin warrior | 85.6% | 14.4% | 0.0% | 45.3% / 78.8% | 10.34 / 4.32 | 1.89 / 4.51 / 9.06 |
-| ogre vs skeleton warrior | 88.2% | 11.8% | 0.0% | 54.5% / 78.0% | 10.45 / 5.13 | 1.87 / 4.02 / 7.41 |
-| ogre vs ogre | 49.2% | 50.8% | 0.0% | 75.6% / 77.9% | 10.52 / 10.34 | 2.83 / 4.27 / 6.05 |
-| ogre vs orc warrior | 43.0% | 57.0% | 0.0% | 46.9% / 81.9% | 10.43 / 7.65 | 3.04 / 5.06 / 6.96 |
-| ogre vs bandit captain | 6.6% | 93.4% | 0.0% | 36.1% / 87.5% | 10.16 / 8.19 | 2.90 / 3.76 / 5.31 |
-| ogre vs cave drake | 1.0% | 99.0% | 0.0% | 58.8% / 85.8% | 10.71 / 14.69 | 1.62 / 2.43 / 3.45 |
-| ogre vs troll | 3.0% | 97.0% | 0.0% | 61.7% / 83.7% | 10.47 / 12.37 | 1.32 / 2.80 / 6.80 |
+| ogre vs zombie | 99.20% | 0.80% | 0.0% | 73.2% / 66.9% | 9.61 / 4.46 | 2.81 / 4.35 / 6.92 |
+| ogre vs wolf | 75.8% | 24.2% | 0.0% | 39.7% / 84.6% | 9.88 / 5.26 | 1.45 / 3.70 / 5.99 |
+| ogre vs goblin warrior | 86.2% | 13.8% | 0.0% | 47.9% / 79.4% | 10.20 / 4.38 | 1.91 / 4.35 / 8.71 |
+| ogre vs skeleton warrior | 88.2% | 11.8% | 0.0% | 54.1% / 77.1% | 10.00 / 5.10 | 1.85 / 3.99 / 7.42 |
+| ogre vs ogre | 50.4% | 49.6% | 0.0% | 77.1% / 75.9% | 10.53 / 10.32 | 2.80 / 4.26 / 6.21 |
+| ogre vs orc warrior | 44.2% | 55.8% | 0.0% | 47.4% / 80.8% | 10.37 / 7.69 | 3.05 / 5.03 / 7.20 |
+| ogre vs bandit captain | 6.8% | 93.2% | 0.0% | 37.0% / 88.2% | 10.06 / 8.16 | 3.02 / 3.76 / 5.42 |
+| ogre vs cave drake | 1.4% | 98.6% | 0.0% | 60.8% / 86.1% | 10.90 / 14.69 | 1.61 / 2.43 / 3.49 |
+| ogre vs troll | 3.2% | 96.8% | 0.0% | 61.0% / 82.6% | 10.35 / 12.21 | 1.33 / 2.83 / 6.97 |
 | orc warrior vs giant rat | 100.0% | 0.0% | 0.0% | 36.4% / 45.9% | 7.73 / 0.78 | 0.78 / 2.12 / 5.80 |
 | orc warrior vs jackal | 99.80% | 0.20% | 0.0% | 48.6% / 51.2% | 7.85 / 2.37 | 0.97 / 1.45 / 3.99 |
 | orc warrior vs goblin | 99.80% | 0.20% | 0.0% | 62.1% / 47.9% | 7.60 / 2.44 | 1.08 / 2.22 / 4.51 |
-| orc warrior vs zombie | 100.0% | 0.0% | 0.0% | 79.2% / 35.7% | 7.63 / 4.42 | 3.20 / 4.46 / 6.56 |
-| orc warrior vs wolf | 82.6% | 17.4% | 0.0% | 49.0% / 60.1% | 7.75 / 5.22 | 1.97 / 3.41 / 5.73 |
-| orc warrior vs goblin warrior | 95.6% | 4.4% | 0.0% | 53.9% / 51.3% | 7.64 / 4.31 | 2.22 / 4.48 / 7.96 |
-| orc warrior vs skeleton warrior | 91.0% | 9.0% | 0.0% | 61.2% / 50.8% | 7.72 / 5.08 | 2.95 / 4.65 / 7.71 |
-| orc warrior vs ogre | 59.0% | 41.0% | 0.0% | 80.3% / 45.4% | 7.64 / 10.56 | 3.04 / 5.08 / 7.37 |
-| orc warrior vs orc warrior | 51.6% | 48.4% | 0.0% | 53.9% / 52.9% | 7.66 / 7.65 | 3.52 / 5.61 / 8.99 |
-| orc warrior vs bandit captain | 4.8% | 95.2% | 0.0% | 40.8% / 64.0% | 7.82 / 8.03 | 2.55 / 4.12 / 7.36 |
-| orc warrior vs cave drake | 1.6% | 98.4% | 0.0% | 63.8% / 62.2% | 7.58 / 14.74 | 1.58 / 2.57 / 5.04 |
-| orc warrior vs troll | 9.0% | 91.0% | 0.0% | 68.5% / 53.3% | 7.71 / 12.12 | 1.36 / 4.06 / 9.92 |
+| orc warrior vs zombie | 99.60% | 0.40% | 0.0% | 79.5% / 35.2% | 7.69 / 4.47 | 3.15 / 4.43 / 6.67 |
+| orc warrior vs wolf | 83.0% | 17.0% | 0.0% | 47.3% / 59.2% | 7.80 / 5.17 | 2.03 / 3.46 / 6.10 |
+| orc warrior vs goblin warrior | 95.6% | 4.4% | 0.0% | 53.9% / 50.0% | 7.62 / 4.33 | 2.24 / 4.45 / 7.74 |
+| orc warrior vs skeleton warrior | 92.2% | 7.8% | 0.0% | 61.4% / 49.2% | 7.75 / 5.06 | 2.86 / 4.68 / 7.85 |
+| orc warrior vs ogre | 57.6% | 42.4% | 0.0% | 81.2% / 46.9% | 7.59 / 10.31 | 3.02 / 5.15 / 7.13 |
+| orc warrior vs orc warrior | 49.8% | 50.2% | 0.0% | 51.7% / 52.6% | 7.66 / 7.70 | 3.70 / 5.72 / 9.60 |
+| orc warrior vs bandit captain | 4.0% | 96.0% | 0.0% | 39.9% / 64.4% | 7.75 / 8.03 | 2.54 / 4.21 / 7.34 |
+| orc warrior vs cave drake | 0.80% | 99.20% | 0.0% | 62.2% / 62.0% | 7.66 / 14.72 | 1.58 / 2.55 / 5.06 |
+| orc warrior vs troll | 6.6% | 93.4% | 0.0% | 68.1% / 54.5% | 7.68 / 12.30 | 1.35 / 3.47 / 9.63 |
 | bandit captain vs giant rat | 100.0% | 0.0% | 0.0% | 53.2% / 32.2% | 8.34 / 0.79 | 0.69 / 0.87 / 2.91 |
 | bandit captain vs jackal | 100.0% | 0.0% | 0.0% | 62.7% / 36.8% | 8.34 / 2.38 | 0.69 / 0.83 / 2.31 |
 | bandit captain vs goblin | 100.0% | 0.0% | 0.0% | 70.1% / 35.5% | 7.87 / 2.42 | 0.78 / 1.51 / 2.88 |
-| bandit captain vs zombie | 100.0% | 0.0% | 0.0% | 87.2% / 24.2% | 8.03 / 4.42 | 2.34 / 2.97 / 4.45 |
-| bandit captain vs wolf | 99.60% | 0.40% | 0.0% | 58.2% / 46.8% | 8.31 / 5.24 | 1.50 / 2.39 / 4.33 |
-| bandit captain vs goblin warrior | 99.60% | 0.40% | 0.0% | 65.8% / 40.0% | 8.09 / 4.29 | 1.58 / 2.57 / 4.97 |
-| bandit captain vs skeleton warrior | 100.0% | 0.0% | 0.0% | 71.0% / 37.6% | 8.33 / 5.12 | 2.27 / 3.20 / 5.26 |
-| bandit captain vs ogre | 93.4% | 6.6% | 0.0% | 88.1% / 33.4% | 7.94 / 11.00 | 2.95 / 3.73 / 5.69 |
-| bandit captain vs orc warrior | 94.4% | 5.6% | 0.0% | 62.2% / 42.0% | 8.14 / 7.66 | 2.66 / 4.27 / 7.61 |
-| bandit captain vs bandit captain | 46.6% | 53.4% | 0.0% | 52.9% / 54.2% | 8.33 / 8.29 | 3.32 / 5.45 / 9.37 |
-| bandit captain vs cave drake | 33.8% | 66.2% | 0.0% | 76.6% / 48.0% | 8.29 / 14.82 | 2.57 / 4.66 / 7.03 |
-| bandit captain vs troll | 39.6% | 60.4% | 0.0% | 78.7% / 45.6% | 8.13 / 13.72 | 2.14 / 5.17 / 9.06 |
+| bandit captain vs zombie | 100.0% | 0.0% | 0.0% | 86.9% / 24.4% | 8.05 / 4.47 | 2.33 / 2.97 / 4.46 |
+| bandit captain vs wolf | 99.60% | 0.40% | 0.0% | 58.1% / 47.0% | 8.32 / 5.24 | 1.50 / 2.39 / 4.36 |
+| bandit captain vs goblin warrior | 100.0% | 0.0% | 0.0% | 65.3% / 40.2% | 8.10 / 4.30 | 1.59 / 2.59 / 5.03 |
+| bandit captain vs skeleton warrior | 100.0% | 0.0% | 0.0% | 71.4% / 39.0% | 8.25 / 5.09 | 2.27 / 3.22 / 5.29 |
+| bandit captain vs ogre | 93.0% | 7.0% | 0.0% | 86.3% / 33.7% | 7.92 / 10.79 | 2.94 / 3.83 / 5.94 |
+| bandit captain vs orc warrior | 94.0% | 6.0% | 0.0% | 63.4% / 42.7% | 8.15 / 7.64 | 2.54 / 4.27 / 7.42 |
+| bandit captain vs bandit captain | 50.2% | 49.8% | 0.0% | 51.6% / 51.8% | 8.34 / 8.32 | 3.48 / 5.73 / 10.07 |
+| bandit captain vs cave drake | 33.2% | 66.8% | 0.0% | 75.1% / 48.2% | 8.25 / 14.87 | 2.45 / 4.63 / 7.07 |
+| bandit captain vs troll | 41.8% | 58.2% | 0.0% | 79.6% / 41.8% | 8.08 / 13.86 | 2.05 / 5.54 / 9.39 |
 | cave drake vs giant rat | 100.0% | 0.0% | 0.0% | 46.1% / 57.1% | 14.68 / 0.78 | 0.76 / 1.48 / 3.30 |
 | cave drake vs jackal | 100.0% | 0.0% | 0.0% | 56.8% / 60.8% | 14.90 / 2.39 | 0.76 / 0.84 / 2.47 |
 | cave drake vs goblin | 100.0% | 0.0% | 0.0% | 71.9% / 54.3% | 14.84 / 2.44 | 0.75 / 0.82 / 1.71 |
 | cave drake vs zombie | 100.0% | 0.0% | 0.0% | 86.7% / 46.8% | 14.81 / 4.40 | 1.50 / 1.65 / 2.65 |
 | cave drake vs wolf | 99.80% | 0.20% | 0.0% | 57.3% / 65.3% | 14.88 / 5.26 | 0.76 / 0.86 / 2.51 |
 | cave drake vs goblin warrior | 100.0% | 0.0% | 0.0% | 63.9% / 63.3% | 14.84 / 4.33 | 0.81 / 1.68 / 3.80 |
-| cave drake vs skeleton warrior | 100.0% | 0.0% | 0.0% | 68.4% / 61.0% | 14.70 / 5.06 | 1.54 / 2.36 / 4.24 |
-| cave drake vs ogre | 99.80% | 0.20% | 0.0% | 85.5% / 55.3% | 14.78 / 10.85 | 1.59 / 2.45 / 3.45 |
-| cave drake vs orc warrior | 98.2% | 1.8% | 0.0% | 60.7% / 63.6% | 14.79 / 7.61 | 1.59 / 2.54 / 5.51 |
-| cave drake vs bandit captain | 63.2% | 36.8% | 0.0% | 49.2% / 76.6% | 14.72 / 8.24 | 2.50 / 4.75 / 6.94 |
-| cave drake vs cave drake | 52.4% | 47.6% | 0.0% | 74.3% / 73.9% | 14.91 / 14.85 | 2.82 / 3.33 / 4.59 |
-| cave drake vs troll | 52.4% | 47.6% | 0.0% | 76.1% / 67.1% | 14.77 / 14.33 | 2.03 / 3.49 / 5.51 |
+| cave drake vs skeleton warrior | 100.0% | 0.0% | 0.0% | 69.6% / 61.0% | 14.69 / 5.06 | 1.53 / 2.36 / 4.08 |
+| cave drake vs ogre | 99.60% | 0.40% | 0.0% | 85.9% / 55.8% | 14.74 / 10.76 | 1.60 / 2.45 / 3.46 |
+| cave drake vs orc warrior | 97.8% | 2.2% | 0.0% | 58.7% / 63.8% | 14.73 / 7.60 | 1.58 / 2.71 / 5.66 |
+| cave drake vs bandit captain | 65.8% | 34.2% | 0.0% | 48.8% / 76.6% | 14.79 / 8.34 | 2.59 / 4.70 / 6.94 |
+| cave drake vs cave drake | 49.4% | 50.6% | 0.0% | 74.4% / 74.5% | 14.90 / 14.78 | 2.86 / 3.38 / 4.65 |
+| cave drake vs troll | 50.2% | 49.8% | 0.0% | 74.8% / 68.3% | 14.82 / 14.01 | 2.02 / 3.59 / 5.83 |
 | troll vs giant rat | 100.0% | 0.0% | 0.0% | 41.0% / 58.8% | 14.78 / 0.79 | 0.67 / 1.44 / 5.56 |
 | troll vs jackal | 100.0% | 0.0% | 0.0% | 50.8% / 62.8% | 13.57 / 2.39 | 0.66 / 1.41 / 4.36 |
 | troll vs goblin | 100.0% | 0.0% | 0.0% | 65.3% / 59.4% | 13.10 / 2.44 | 0.65 / 1.40 / 3.14 |
-| troll vs zombie | 100.0% | 0.0% | 0.0% | 82.1% / 51.0% | 12.46 / 4.53 | 1.30 / 2.61 / 5.64 |
-| troll vs wolf | 99.20% | 0.80% | 0.0% | 50.1% / 73.5% | 12.79 / 5.22 | 0.66 / 1.47 / 5.28 |
-| troll vs goblin warrior | 100.0% | 0.0% | 0.0% | 54.3% / 65.0% | 11.62 / 4.36 | 0.68 / 2.80 / 7.50 |
-| troll vs skeleton warrior | 99.80% | 0.20% | 0.0% | 65.4% / 65.1% | 13.03 / 5.05 | 1.26 / 2.46 / 5.64 |
-| troll vs ogre | 97.0% | 3.0% | 0.0% | 81.8% / 60.4% | 12.57 / 10.79 | 1.33 / 2.75 / 6.91 |
-| troll vs orc warrior | 92.2% | 7.8% | 0.0% | 53.5% / 67.4% | 12.34 / 7.67 | 1.36 / 3.81 / 10.23 |
-| troll vs bandit captain | 60.4% | 39.6% | 0.0% | 45.0% / 78.5% | 13.64 / 8.23 | 2.06 / 5.43 / 8.57 |
-| troll vs cave drake | 48.2% | 51.8% | 0.0% | 68.0% / 76.4% | 14.36 / 14.93 | 2.04 / 3.63 / 5.58 |
-| troll vs troll | 51.2% | 48.8% | 0.0% | 70.7% / 69.2% | 13.38 / 13.57 | 2.14 / 3.44 / 9.96 |
+| troll vs zombie | 100.0% | 0.0% | 0.0% | 82.6% / 51.0% | 12.35 / 4.50 | 1.30 / 2.56 / 5.58 |
+| troll vs wolf | 99.40% | 0.60% | 0.0% | 50.4% / 72.9% | 12.67 / 5.23 | 0.66 / 1.48 / 5.24 |
+| troll vs goblin warrior | 100.0% | 0.0% | 0.0% | 54.9% / 65.2% | 11.83 / 4.35 | 0.67 / 2.76 / 7.38 |
+| troll vs skeleton warrior | 100.0% | 0.0% | 0.0% | 65.4% / 65.6% | 13.00 / 5.04 | 1.26 / 2.48 / 5.71 |
+| troll vs ogre | 98.2% | 1.8% | 0.0% | 83.1% / 61.2% | 11.99 / 10.62 | 1.33 / 2.89 / 7.18 |
+| troll vs orc warrior | 94.4% | 5.6% | 0.0% | 54.7% / 68.2% | 12.28 / 7.58 | 1.37 / 3.70 / 10.16 |
+| troll vs bandit captain | 57.2% | 42.8% | 0.0% | 42.7% / 78.3% | 13.60 / 8.28 | 2.15 / 5.79 / 9.04 |
+| troll vs cave drake | 52.4% | 47.6% | 0.0% | 69.0% / 76.3% | 14.83 / 14.90 | 2.05 / 3.53 / 5.66 |
+| troll vs troll | 52.6% | 47.4% | 0.0% | 71.9% / 69.8% | 13.19 / 12.60 | 2.34 / 3.43 / 10.83 |

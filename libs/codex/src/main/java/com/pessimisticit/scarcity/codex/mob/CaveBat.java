@@ -32,7 +32,7 @@ public final class CaveBat extends Bat implements Winged {
                 .radius(0.07)
                 .hp(2.0)
                 .level(1.0)
-                .challenge(0.13)
+                .challenge(0.12)
                 .strength(0.8)
                 .dexterity(7.0)
                 .intelligence(1.0)

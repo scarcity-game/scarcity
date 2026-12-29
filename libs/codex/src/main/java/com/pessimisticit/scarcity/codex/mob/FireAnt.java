@@ -33,7 +33,7 @@ public final class FireAnt extends Ant implements Swarm {
                 .radius(0.06)
                 .hp(2.0)
                 .level(0.76)
-                .challenge(0.15)
+                .challenge(0.14)
                 .strength(0.6)
                 .dexterity(7.0)
                 .intelligence(1.0)

@@ -52,7 +52,7 @@ class DamageTest {
     }
 
     @Test
-    void aBlowFindsTheHpRegainedSinceTheLastAndHoldsBackTheRest() {
+    void aBlowFindsTheHpRegainedSinceTheLast() {
         Creature struck = ((Creature) goblin().withHp(20.0).withMaxHp(20.0)).withBloodColor(null).struck(10.0, -50.0);
         FakeContext ctx = ctx(Map.of(GOBLIN, struck), new ScriptedRandom().normal(0.0));
         double regained = struck.asOf(ctx.time()).hp();
@@ -62,7 +62,7 @@ class DamageTest {
         assertThat(result.hpBefore()).isEqualTo(regained);
         Creature after = (Creature) ctx.entities.get(GOBLIN);
         assertThat(after.hp()).isEqualTo(regained - result.taken());
-        assertThat(after.healing()).isEqualTo(Healing.struck(ctx.time(), Progression.REGENERATION_WHEN_STRUCK));
+        assertThat(after.healing()).isEqualTo(new Healing(ctx.time()));
     }
 
     @Test

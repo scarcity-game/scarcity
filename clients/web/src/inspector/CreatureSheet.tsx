@@ -20,40 +20,30 @@ import { useSheet } from './useSheet.ts';
 /** The panel's rows that the sheet says in full. */
 const IN_THE_SHEET = new Set(['hp', 'level', 'strength', 'dexterity', 'intelligence']);
 
-function healthFacts({ hp, secondsUntilWhole, secondsUntilRecovered, heldBack }: Health): Fact[] {
+function healthFacts({ hp, secondsUntilWhole }: Health): Fact[] {
   const facts: Fact[] = [{ label: 'Hp', ...plainNumber(hp) }];
   if (secondsUntilWhole === null) facts.push({ label: 'Whole', value: 'yes' });
   else facts.push({ label: 'Whole in', ...quantityOf(secondsUntilWhole, 'time') });
-  if (secondsUntilRecovered !== null) {
-    facts.push(
-      { label: 'Held back by a blow', ...percentOf(heldBack) },
-      { label: 'Back to 95% in', ...quantityOf(secondsUntilRecovered, 'time') },
-    );
-  }
   return facts;
 }
 
 function HealthSection({ health, time }: { health: Health; time: number }) {
-  const { maxHp, hpPerSecond, fullHpPerSecond } = health;
+  const { maxHp, hpPerSecond, secondsUntilWhole } = health;
   const asOf = quantityOf(time, 'time');
   return (
     <Section title="Health">
       <FactList facts={healthFacts(health)} />
       <BreakdownRow label="Max hp" shown={plainNumber(maxHp.value)} breakdown={maxHp} />
       <BreakdownRow
-        label="Regained now"
+        label="Regeneration"
         shown={quantityOf(hpPerSecond.value, 'regeneration')}
         breakdown={hpPerSecond}
       />
-      <BreakdownRow
-        label="Regained at the full rate"
-        shown={quantityOf(fullHpPerSecond.value, 'regeneration')}
-        breakdown={fullHpPerSecond}
-      />
-      <p className="sheet-note">
-        Times are game time, from <span title={asOf.title}>{asOf.value}</span>, if nothing strikes
-        again.
-      </p>
+      {secondsUntilWhole !== null && (
+        <p className="sheet-note">
+          In game time, from <span title={asOf.title}>{asOf.value}</span>, if nothing strikes again.
+        </p>
+      )}
     </Section>
   );
 }

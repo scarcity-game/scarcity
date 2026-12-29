@@ -31,14 +31,10 @@ export interface DamageShares {
 export interface Health {
   hp: number;
   maxHp: Breakdown;
+  /** Its regeneration, whole or not. */
   hpPerSecond: Breakdown;
-  fullHpPerSecond: Breakdown;
   /** Null when it is whole. */
   secondsUntilWhole: number | null;
-  /** The share of its regeneration the last blow still holds back. */
-  heldBack: number;
-  /** Until 5% is held back; null when no more is. */
-  secondsUntilRecovered: number | null;
 }
 
 export interface Level {

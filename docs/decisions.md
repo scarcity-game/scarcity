@@ -67,7 +67,8 @@ controllers of different intelligence, all through the same intents API.
 - **Avoiding and absorbing are separate:** evasion makes a blow miss, armour
   shrinks one that lands. Armour adds no draw.
 - **No "in combat" state.** It needs an edge (who counts, how far, how long)
-  that players play around. A blow holds regeneration back and fades instead.
+  that players play around. So a blow doesn't slow regeneration either: that
+  confused players, for about 18 s of hp a blow.
 - **Raising max hp raises hp in proportion;** otherwise levelling or a kept
   skill point is an emergency heal. Open: an effect that lowers max hp for a
   time must decide what its end does to `hp`, as the two halves aren't

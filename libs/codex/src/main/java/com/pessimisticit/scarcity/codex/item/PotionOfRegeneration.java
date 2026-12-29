@@ -4,7 +4,7 @@ import com.pessimisticit.scarcity.codex.effect.Effects;
 import com.pessimisticit.scarcity.world.model.item.Potion;
 import com.pessimisticit.scarcity.world.model.rules.Draught;
 
-/** A potion of regeneration: hp back each second until its drinker is whole, blows or not. */
+/** A potion of regeneration: hp back each second until its drinker is whole. */
 public final class PotionOfRegeneration extends Potion {
 
     /** Its prototype's name. */
