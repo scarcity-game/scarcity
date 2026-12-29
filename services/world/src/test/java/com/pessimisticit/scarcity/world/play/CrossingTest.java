@@ -114,6 +114,30 @@ class CrossingTest extends WorldTest {
     }
 
     @Test
+    void aNewDepthIsANotableEventOfItsGameOnce() throws Exception {
+        setUp();
+        String path = "/api/world/games/" + WorldIds.GAME + "/aggregates";
+        JsonNode before = json(get(port, path, TestSupport.validToken()));
+        assertThat(before.path("events").isEmpty()).isTrue();
+        crossFirst();
+
+        JsonNode after = json(get(port, path, TestSupport.validToken()));
+        assertThat(after.path("totals").path("areasGenerated").asDouble()).isEqualTo(
+                before.path("totals").path("areasGenerated").asDouble() + 1);
+        assertThat(after.path("events").size()).isEqualTo(1);
+        JsonNode event = after.path("events").path(0);
+        assertThat(event.path("kind").asString()).isEqualTo("depth");
+        assertThat(event.path("body").path("depth").asInt()).isEqualTo(1);
+        assertThat(event.path("time").asDouble()).isPositive();
+        assertThat(event.path("wallTime").asString()).isNotEmpty();
+        JsonNode listed = json(get(port, "/api/world/games/totals?game=" + WorldIds.GAME + "&game=game:none",
+                TestSupport.validToken()));
+        assertThat(listed.path("items").findValuesAsString("game")).containsExactly(WorldIds.GAME);
+        assertThat(get(port, "/api/world/games/game:none/aggregates", TestSupport.validToken()).statusCode())
+                .isEqualTo(404);
+    }
+
+    @Test
     void theOtherStairsDownLeadToTheSameLevelAndBackToThemselves() throws Exception {
         setUp();
         String other = "entity:00000000-0000-4000-8000-0000000000d3";

@@ -21,11 +21,13 @@ collaborators in constructors.
 - Each resource is written once. An entity whose items changed is written with
   them, in one version bump.
 - `commit` also publishes the batch, appends the log, prunes it after a snapshot,
-  and offers the area's turn to `TurnOutbox`. A crossing commits without
+  offers the area's turn to `TurnOutbox`, and adds to the game's totals. A crossing commits without
   publishing and calls `publishReload` for the area arrived in.
 - An area with a user's living character in it is published and logged as that
   character's view (`docs/resources.md`, "What a player sees"; `ShownAreas`). A
   change written outside `commit` doesn't reach the view.
+- A game's status is only written through `GameStatuses`, which also records it as a
+  notable event of the game.
 - Batches go through `ChangePublisher`; never call `pg_notify`.
 - A pruned log seq has no root in the snapshot. The engine treats it as its own.
 

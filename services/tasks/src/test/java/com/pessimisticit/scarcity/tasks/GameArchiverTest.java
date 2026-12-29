@@ -1,8 +1,10 @@
 package com.pessimisticit.scarcity.tasks;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.entry;
 
 import com.pessimisticit.scarcity.resourcemodel.ResourceStore;
+import com.pessimisticit.scarcity.world.db.GameAggregates;
 import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.ClosedBecause;
 import com.pessimisticit.scarcity.world.model.Game;
@@ -35,7 +37,8 @@ class GameArchiverTest extends TasksDbTest {
     @BeforeEach
     void empty() {
         jdbc.execute(
-                "TRUNCATE resources, mob_memory, mob_seen_cell, seen_resource, area_log, area_log_head, turn_outbox");
+                "TRUNCATE resources, game_totals, game_events, mob_memory, mob_seen_cell, seen_resource, "
+                        + "area_log, area_log_head, turn_outbox");
     }
 
     /**
@@ -98,6 +101,7 @@ class GameArchiverTest extends TasksDbTest {
     void aGameOnlyServicesPlayedIsArchivedAfterTheUnplayedGraceAndItsAreasDeleted() {
         Made dive = game(SERVICE);
         Made open = game(SERVICE);
+        jdbc.update("INSERT INTO game_totals (game_id, name, amount) VALUES (?, 'mobsKilled', 3)", dive.game());
         closedFor(dive, gameArchiveProperties.unplayedGrace().plusMinutes(1));
         long closedVersion = read(dive.game()).version();
 
@@ -112,6 +116,9 @@ class GameArchiverTest extends TasksDbTest {
         // An open game is left as it was: each area, its cell, entity and item.
         assertThat(rows("resources", open.areas())).isEqualTo(8);
         assertThat(rows("area_log", open.areas())).isEqualTo(2);
+        GameAggregates.Aggregates kept = new GameAggregates(jdbc).of(dive.game()).orElseThrow();
+        assertThat(kept.totals()).as("what was counted is kept").containsExactly(entry("mobsKilled", 3.0));
+        assertThat(kept.events()).extracting(event -> event.body().status()).containsExactly("archived");
 
         assertThat(gameArchiver.run()).isEqualTo(new Task.Outcome(0, 0));
     }

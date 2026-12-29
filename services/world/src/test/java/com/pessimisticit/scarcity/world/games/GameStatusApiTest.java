@@ -214,5 +214,10 @@ class GameStatusApiTest extends WorldTest {
         HttpResponse<String> after = postIntent(waitIntent(goblin, 1.0), TestSupport.userToken(SUB));
         assertThat(after.statusCode()).as(after.body()).isEqualTo(409);
         assertThat(json(after).path("error").asText()).contains("closed");
+        JsonNode kept = json(get(port, "/api/world/games/" + arena.game() + "/aggregates", TestSupport.validToken()));
+        assertThat(kept.path("totals").path("damageTaken").asDouble()).as("the hp it had").isEqualTo(player.hp());
+        JsonNode event = kept.path("events").path(0);
+        assertThat(event.path("kind").asString()).isEqualTo("status");
+        assertThat(event.path("body").path("closedBecause").asString()).isEqualTo("died");
     }
 }

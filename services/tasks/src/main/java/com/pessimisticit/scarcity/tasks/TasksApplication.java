@@ -1,7 +1,10 @@
 package com.pessimisticit.scarcity.tasks;
 
+import com.pessimisticit.scarcity.resourcemodel.ResourceStore;
 import com.pessimisticit.scarcity.world.db.GameActivity;
+import com.pessimisticit.scarcity.world.db.GameAggregates;
 import com.pessimisticit.scarcity.world.db.GameArchive;
+import com.pessimisticit.scarcity.world.db.GameStatuses;
 import com.pessimisticit.scarcity.world.db.TurnOutbox;
 import java.time.Clock;
 import org.springframework.boot.SpringApplication;
@@ -30,6 +33,11 @@ public class TasksApplication {
     @Bean
     GameActivity gameActivity(JdbcTemplate jdbc) {
         return new GameActivity(jdbc);
+    }
+
+    @Bean
+    GameStatuses gameStatuses(ResourceStore resourceStore, GameActivity gameActivity, JdbcTemplate jdbc) {
+        return new GameStatuses(resourceStore, gameActivity, new GameAggregates(jdbc));
     }
 
     @Bean

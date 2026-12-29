@@ -29,12 +29,15 @@ class ArrivalStore {
     private final ResourceStore resourceStore;
     private final RandomGenerator rng;
     private final LevelMaker levelMaker;
+    private final Milestones milestones;
     private final Spans spans;
 
-    ArrivalStore(ResourceStore resourceStore, RandomGenerator rng, LevelMaker levelMaker, Spans spans) {
+    ArrivalStore(ResourceStore resourceStore, RandomGenerator rng, LevelMaker levelMaker,
+            Milestones milestones, Spans spans) {
         this.resourceStore = resourceStore;
         this.rng = rng;
         this.levelMaker = levelMaker;
+        this.milestones = milestones;
         this.spans = spans;
     }
 
@@ -56,6 +59,7 @@ class ArrivalStore {
                 .map(write -> (Stairs) write.entity()).toList();
         Levels.Level level = levelMaker.make(below(result.area(), leading.getFirst()), leading.size(),
                 resourceStore.get(game).map(Game.class::cast).map(Game::seed).orElse(null));
+        milestones.reached(game, level, departure.time());
         resourceStore.create(level.area().withId(toArea), game);
         List<Resource> children = new ArrayList<>();
         for (int i = 0; i < leading.size(); i++) {

@@ -68,6 +68,40 @@ The periods are in `services/tasks/src/main/resources/application.yml`
 - Status changes are not published over `LISTEN/NOTIFY`, since a game is in no
   area. A client reads the game again.
 
+## Totals and notable events
+What is left of a game once its areas and their log are deleted. `GET
+/api/world/games/<game id>/aggregates` (JWT required, **404** for an unknown game):
+
+```json
+{"game": "game:…", "totals": {"damageDealt": 41.7, "mobsKilled": 5, "metresTravelled": 312.4},
+ "events": [{"kind": "depth", "body": {"depth": 1, "area": "Dungeon 2"}, "time": 812.5, "wallTime": "2026-12-30T…"}]}
+```
+
+- **A game's own** are the players and npcs in it: a character, a dive's diver, an
+  orbiter. The totals are of them together.
+
+| total | what it sums |
+|---|---|
+| `mobsKilled` | the creatures that an action of one killed. One mob killing another counts nowhere |
+| `damageDealt`, `damageTaken` | the hp that creatures lost to its actions, and that it lost to anything. What a blow does beyond the hp left isn't counted |
+| `metresTravelled` | the way it went, areas together |
+| `areasGenerated` | the areas made, the first included |
+
+| event | when | `body` |
+|---|---|---|
+| `depth` | the first area at a new greatest depth is reached | `depth`, `area` (its name) |
+| `bottom` | an area at the bottom of its branch is reached | the same |
+| `status` | the game's status changed | `status`, `closedBecause` if it has one |
+
+- **A total absent is 0,** or from before this was counted: nothing is filled in for what
+  happened before.
+- They are written in the transaction of what they count, from the log entries an
+  advance writes. A new total or event kind is only counted from then on.
+- An event's `time` is the game time, `wallTime` the wall time. Events come in the order
+  they happened. A client shows a kind it doesn't know as its name.
+- `GET /api/world/games/totals?game=<id>&game=<id>…` gives the totals of up to 200 games,
+  `{"items": [{"game", "totals"}]}`, without those that have none.
+
 ## High scores
 `GET /api/world/scores` lists how every user's descents went, the best first.
 Any token will do. Only a descent that was won, or that its character's death
