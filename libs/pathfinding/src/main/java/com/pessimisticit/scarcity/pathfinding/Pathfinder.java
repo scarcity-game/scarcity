@@ -6,6 +6,7 @@ import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -81,10 +82,28 @@ public final class Pathfinder {
     /**
      * The waypoints from the mover's position to {@code to}: each one the end of a leg, the last one
      * {@code to}, the mover's position not among them. Empty when the mover can't reach {@code to} (or the
-     * budget ran out); an empty list when it is there.
+     * budget ran out); an empty list when it is there. In an area with cells, whoever stands there is not in the
+     * way: the last leg ends in it.
      */
     public Optional<List<Position>> path(Position to) {
         return plan(to).path();
+    }
+
+    /**
+     * The area without the creatures the mover would touch at {@code to}. As obstacles they would shut the cells round
+     * them, and so the near side of the very one walked to; the same area if there are none.
+     */
+    private AreaView withoutThoseAt(Position to) {
+        List<Entity> there = obstacles(areaView.entities(), probe.moverId())
+                .filter(entity -> !(entity instanceof Fixed)
+                        && entity.position().distanceTo(to) < entity.shape().extent() + probe.radius())
+                .toList();
+        if (there.isEmpty()) {
+            return areaView;
+        }
+        Map<String, Entity> others = new HashMap<>(areaView.entities());
+        others.values().removeAll(there);
+        return AreaView.of(areaView.areaId(), areaView.area(), others, areaView.cells());
     }
 
     /** How a path was found: by which {@code way}, the cells expanded, and the legs mended. */
@@ -116,6 +135,10 @@ public final class Pathfinder {
         }
         if (areaView.cells().isEmpty()) {
             return new Plan(new VisibilityGraph(probe).search(from, to, true), Way.NO_CELLS, 0, 0);
+        }
+        AreaView others = withoutThoseAt(to);
+        if (others != areaView) {
+            return new Pathfinder(others, probe.moverId(), settings).plan(to);
         }
         return cellPlan(new FloorGraph(areaView.cells()), from, to);
     }
