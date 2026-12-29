@@ -62,6 +62,17 @@ public class Intents {
         }));
     }
 
+    /**
+     * Where things stand for {@code entity}, which {@code caller} may act for now: what an advance of no time would
+     * answer. It checks all that an intent's advance does but the action.
+     *
+     * @param ifVersion the entity version the choice was made on; null: any
+     * @throws IntentRejected if an intent for it would be, whatever its action
+     */
+    public Advanced standing(Controller caller, String entity, Long ifVersion) {
+        return tx.execute(_ -> areaAdvance.standing(caller, entity, ifVersion));
+    }
+
     /** A {@code world.advance.tx-commit} span from just before the transaction commits until it has. */
     private void spanCommit() {
         TransactionSynchronizationManager.registerSynchronization(new CommitSpan(spans));

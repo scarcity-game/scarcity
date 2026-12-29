@@ -30,34 +30,34 @@ function roughly(length: number, duration: number | null): string {
 }
 
 /** What a click does with nothing under the pointer. */
-function invitation(mob: Resource | undefined): string {
-  return mob
+function invitation(mobInSight: boolean): string {
+  return mobInSight
     ? 'Click a creature to go up to it, or the floor for one step'
     : 'Click the map or a creature to go there; Esc to leave';
 }
 
 /** "Up to goblin: " */
-function purposeOf(aim: Resource | null, mob: Resource | undefined): string {
+function purposeOf({ aim, oneStep }: Outlook): string {
   if (aim) return `Up to ${resourceName(aim)}: `;
-  return mob ? 'One step: ' : '';
+  return oneStep ? 'One step: ' : '';
 }
 
 /** The way under the pointer. */
-function previewOf(outlook: Outlook, mob: Resource | undefined): string {
+function previewOf(outlook: Outlook, mobInSight: boolean): string {
   const { aim, length, duration, pending, blocked } = outlook;
   if (blocked) return 'No known way there';
   if (pending) return 'Looking for a way';
-  if (length) return `${purposeOf(aim, mob)}${roughly(length, duration)}`;
-  return aim ? `${resourceName(aim)} is near enough` : invitation(mob);
+  if (length) return `${purposeOf(outlook)}${roughly(length, duration)}`;
+  return aim ? `${resourceName(aim)} is near enough` : invitation(mobInSight);
 }
 
 /** What Navigate tells beside its button. */
 export function hintOf(navigation: Navigation, myTurn: boolean): Hint {
-  const { walking, stopped, mob, outlook } = navigation;
+  const { walking, stopped, mobInSight, outlook } = navigation;
   if (walking) return progressOf(outlook);
   if (stopped !== null) return { text: `Stopped: ${stopped}` };
   if (!myTurn) return { text: 'Waiting for your turn' };
-  return { text: previewOf(outlook, mob) };
+  return { text: previewOf(outlook, mobInSight) };
 }
 
 /** The action bar's `step`: Navigate turns going where the map is clicked on and off. */

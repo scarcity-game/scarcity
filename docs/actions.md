@@ -198,7 +198,7 @@ finite, or 0 for an instant type.
   same time as a rat's wait.
 
 ### Interruption
-Four things interrupt an action in progress. It ends at the current game time.
+Five things interrupt an action in progress. It ends at the current game time.
 A mover whose speed changes on the way (`creatures.md`, "Timed effects") isn't
 interrupted: the forecast of contacts holds up to the change, and is made again there.
 1. **An effect acts upon the resource**, as a target or by changing it, even if
@@ -215,6 +215,10 @@ interrupted: the forecast of contacts holds up to the change, and is made again 
    `hear`, or a mob comes into its sight that wasn't at the last look. The engine looks
    after every event, so a mob may come a step into sight first. One in sight when the
    action or the advance begins is no news.
+5. **Being near enough**, but only a `step` with `upTo`: it ends the moment its mover has come
+   within `gap` of that entity, edge to edge, forecast as a contact is. Not when a wall or other
+   fixed obstacle is on the line between their centres then, nor when the mover was nearer
+   already. One that is gone stops nobody.
 
 An interrupted `channel` stays where it got to. An interrupted `end` action
 never applies its effect. A `start` action is not interrupted in its recovery:
@@ -498,29 +502,76 @@ sheet is of now.
 400 when the parameter is missing, 401 as above, 404 for an entity that is
 unknown or out of sight, with the same body, so that it tells nothing.
 
-### The way to a point
-`GET /api/world/way?entity=<entity>&x=<m>&y=<m>` (a user's or a service's JWT)
-says how the entity gets to a point by `step`s, round walls and whoever stands in
-the way now (`libs/pathfinding`). It draws and changes nothing. **Clients never
+### Going somewhere
+`POST /api/world/go` (a user's or a service's JWT) walks a creature toward a point, or up to
+another creature, for at most a second of game time. **The caller sends it again while the
+answer says `more`**, and stops a walk by not doing so: `world` keeps nothing between two.
+
+```json
+{"entity": "entity:…", "ifVersion": 812, "to": {"x": 7.6, "y": 5.5}}
+{"entity": "entity:…", "ifVersion": 812, "to": "entity:…", "distance": "strike"}
+```
+
+- `distance`, with a creature only, is in metres, edge to edge, or `"strike"` or `"throw"`:
+  nine tenths of the reach of what it strikes with, or of the range of `item`, which it
+  carries. Anywhere within the whole reach is near enough.
+- **Near enough counts only with no wall between.** Else it walks on round the wall.
+- It is one ordinary `step`, an intent like any other, along the way as planned now ("The way there").
+  Toward a creature in sight the step ends the moment it is near enough
+  (`upTo`), however the two move.
+- **A creature that is only remembered** is walked to where it was last seen, never to where it is.
+- **To a point with a mob in sight** a walk is one step.
+
+The answer is an intent's, with `more`, and once that is false why in `ended`:
+
+```json
+{"area": "area:…", "time": 1043.0, "logSeq": 5021, "version": 813, "more": false,
+ "ended": "mob-in-sight", "mob": "entity:…"}
+```
+
+| `ended` | when |
+|---|---|
+| `arrived` | it is at the point, or near enough |
+| `no-way` | no way is known ("The way there") |
+| `blocked` | something it touches keeps it from a step, or it can get no nearer |
+| `gone` | the creature isn't in the player's view, or isn't where it was last seen |
+| `out-of-sight` | it is near enough to where the creature was last seen, and doesn't see it |
+| `hurt` | the step cost it hp |
+| `mob-in-sight` | a mob is in sight that wasn't before the step: `mob`, the nearest. Never the one gone up to |
+| `cut-short` | the step was interrupted |
+| `one-step` | to a point, with a mob in sight when it set out |
+
+When it is over before a step, no game time passes and nothing is written. The statuses are
+an intent's, then too. 422 also when the entity has no `speed`, the creature has no `radius`
+or is itself, or `item` isn't one it can throw. An entity that isn't in the view is a 404.
+
+A mob that comes into sight doesn't end the step under way, so it may be in sight for up to a
+second of the walk.
+
+### The way there
+`GET /api/world/way?entity=<entity>&x=<m>&y=<m>`, or `…&to=<entity>&distance=<distance>&item=<item>`
+as in `go` (a user's or a service's JWT), says how the entity would get there by `go`, round walls and
+whoever stands in the way now (`libs/pathfinding`). It draws and changes nothing. **Clients never
 plan a way themselves**, and ask again after each step.
 
 ```json
 {"way": {"legs": [{"x": 4.1, "y": 2.35}, {"x": 7.6, "y": 5.5}],  // the end of each straight leg
-         "length": 6.81}}                                        // metres, all legs together
+         "length": 6.81,                                         // metres, all legs together
+         "oneStep": false}}                                      // it is only the step a walk takes now
 ```
 
-- `{"way": null}` when no way is known: there is none, or the point is in rock,
+- `{"way": null}` when no way is known: there is none, the creature isn't in the view, or the point is in rock,
   outside the area or on floor the player hasn't seen. Nothing says which. No legs
   when the entity is there.
 - A leg may be longer than one `step` reaches.
 - **A point too near a wall** for the entity's body is moved off it, so the last
   leg may end up to about its radius from the point asked for.
-- **To a creature**, ask for its position and stop short of it. The last leg ends
-  inside it.
+- **Up to a creature** it ends where the entity first is near enough with no wall between, as the
+  creature stands now.
 - **It is planned over the player's view** (`resources.md`, "What a player sees"),
   what is remembered included, so it tells of nothing unseen. A way may turn out
   blocked: the `step` is cut short.
 
-400 when a parameter is missing or `x` or `y` isn't a finite number, 401 as
+400 when a parameter is missing, `x` or `y` isn't a finite number or `distance` isn't one, 401 as
 above, 404 for an entity that doesn't exist or isn't in the
-view, 422 when it has no `speed`.
+view, 422 as for `go`.

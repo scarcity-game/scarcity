@@ -280,15 +280,48 @@ function throwOdds(params: URLSearchParams): Reply {
   return ok({ ...drawn, duration: 2, distance });
 }
 
+/** Whether a way is the one step a walk takes, for a mob in sight: a scene sets it. */
+export const wayControl = { oneStep: false };
+
+interface Point {
+  x: number;
+  y: number;
+}
+
+/** The point `share` of the way from the fog level's player to `end`. */
+function onTheWay(end: Point, share: number): Point {
+  const { x, y } = fogView.position;
+  return { x: x + (end.x - x) * share, y: y + (end.y - y) * share };
+}
+
+function distanceTo(end: Point): number {
+  return Math.hypot(end.x - fogView.position.x, end.y - fogView.position.y);
+}
+
+/** Straight up to the creature `id` of the fog level, to `gap` metres from it. */
+function wayUpTo(id: string, gap: number): Point[] {
+  const creature = fogView.entities.find((each) => each.id === id)!;
+  const centre = creature.position as Point;
+  const bodies = Number(creature.radius) + 0.3;
+  return [onTheWay(centre, 1 - (gap + bodies) / distanceTo(centre))];
+}
+
+function legsTo(to: Point): Point[] {
+  const legs = to.x < 8 ? [...QUIET_WAY.slice(0, -1), to] : [to];
+  return wayControl.oneStep ? [onTheWay(legs[0]!, 1 / distanceTo(legs[0]!))] : legs;
+}
+
 /** The way on the fog level: round the corners into the west, else straight. */
 function wayReply(params: URLSearchParams): Reply {
-  const to = { x: Number(params.get('x')), y: Number(params.get('y')) };
-  const legs = to.x < 8 ? [...QUIET_WAY.slice(0, -1), to] : [to];
+  const creature = params.get('to');
+  const legs = creature
+    ? wayUpTo(creature, Number(params.get('distance')) || 0.3)
+    : legsTo({ x: Number(params.get('x')), y: Number(params.get('y')) });
   const points = [fogView.position, ...legs];
   let length = 0;
   for (const [i, leg] of legs.entries())
     length += Math.hypot(leg.x - points[i]!.x, leg.y - points[i]!.y);
-  return ok({ way: { legs, length } });
+  return ok({ way: { legs, length, oneStep: wayControl.oneStep } });
 }
 
 /** The creatures whose sheet is known: the descent's player just after a blow, its goblin, and the arena's player, whole. */
@@ -403,6 +436,7 @@ export async function mockBackend(context: BrowserContext, target: Page): Promis
   socketControl.sockets = [];
   socketControl.refuse = false;
   stuckTurn.reply = { stuck: false };
+  wayControl.oneStep = false;
   await context.addInitScript({
     content: `sessionStorage.setItem('scarcity.session', ${JSON.stringify(session())});`,
   });

@@ -3,7 +3,6 @@ package com.pessimisticit.scarcity.world.engine;
 import com.pessimisticit.scarcity.world.model.ActionInProgress;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Mob;
-import com.pessimisticit.scarcity.world.model.WorldJson;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
 import com.pessimisticit.scarcity.world.model.rules.Catalogue;
 import com.pessimisticit.scarcity.world.model.rules.Sight;
@@ -14,7 +13,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import tools.jackson.databind.node.ObjectNode;
 
 /**
  * Who comes into the sight of those whose action is watchful (docs/actions.md, "Interruption"): the mobs one sees now
@@ -36,12 +34,12 @@ final class Lookout {
     private record Watch(long action, Sight sight, Set<String> seen) {
     }
 
-    /** {@code mob} came into the sight of {@code watcher}, whose {@code action} it ends. */
-    record Sighting(String watcher, long action, String mob) {
+    /** {@code mob} came into the sight of {@code watcher}, whose action it ends. */
+    record Sighting(String watcher, String mob) {
 
         /** What the log says of it. */
-        ObjectNode result() {
-            return WorldJson.MODEL.toObject(new Seen(mob));
+        Record result() {
+            return new Seen(mob);
         }
 
         private record Seen(String sees) {
@@ -59,7 +57,7 @@ final class Lookout {
         List<Sighting> sightings = new ArrayList<>();
         areaView.entities().keySet().stream().filter(this::watches).forEach(id -> {
             long action = areaView.peek(id).actionInProgress().seq();
-            newcomer(id, action).ifPresent(mob -> sightings.add(new Sighting(id, action, mob)));
+            newcomer(id, action).ifPresent(mob -> sightings.add(new Sighting(id, mob)));
         });
         return sightings;
     }

@@ -10,7 +10,7 @@ import com.pessimisticit.scarcity.world.model.rules.AreaView;
  * A throwable {@code item} in the hands of {@code thrower}, as strong as it is now ({@link Entity#affected}): how far
  * it goes and what it strikes with.
  */
-record Missile(Entity thrower, Item item) {
+public record Missile(Entity thrower, Item item) {
 
     static final double GRAMS_PER_KILOGRAM = 1000.0;
 
@@ -19,7 +19,7 @@ record Missile(Entity thrower, Item item) {
      *
      * @throws InvalidAction if it carries none of that id, or it isn't throwable
      */
-    static Missile of(AreaView areaView, String thrower, String item) {
+    public static Missile of(AreaView areaView, String thrower, String item) {
         Item found = areaView.items().get(item);
         if (found == null || !areaView.itemsIn(thrower).contains(item)) {
             throw new InvalidAction("item: " + thrower + " carries no item " + item);
@@ -34,7 +34,7 @@ record Missile(Entity thrower, Item item) {
      * How far it is thrown, edge to edge: {@link Throw#RANGE} times the thrower's attributes' factor, as the item's
      * weapon splits strength and dexterity ({@link Handling#attributeFactor}).
      */
-    double range() {
+    public double range() {
         return Throw.RANGE * new Handling(thrower.attributes(), item.thrown()).attributeFactor();
     }
 

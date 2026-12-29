@@ -23,4 +23,17 @@ public record Applied(Entity entity, Record result) {
     public ObjectNode resultJson() {
         return result == null ? null : WorldJson.MODEL.toObject(result);
     }
+
+    /** {@link #resultJson} with the keys of {@code more} (null: none) added. */
+    public ObjectNode resultWith(Record more) {
+        ObjectNode json = resultJson();
+        if (more == null) {
+            return json;
+        }
+        ObjectNode added = WorldJson.MODEL.toObject(more);
+        if (json != null) {
+            json.setAll(added);
+        }
+        return json == null ? added : json;
+    }
 }

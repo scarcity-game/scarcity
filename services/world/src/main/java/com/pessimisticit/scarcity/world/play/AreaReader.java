@@ -66,6 +66,28 @@ class AreaReader {
         });
     }
 
+    /**
+     * The area of {@code entity} as clients are shown it, what is remembered included, for an answer that must tell
+     * no more than that.
+     *
+     * @throws UnknownEntity if no area has it, or it isn't in what is shown
+     */
+    AreaView shownWith(String entity) {
+        return readOnly.execute(_ -> {
+            AreaView shown = areaRepository.loadShown(resourceStore.areaOf(entity)
+                    .orElseThrow(() -> new UnknownEntity(entity)));
+            if (!shown.exists(entity)) {
+                throw new UnknownEntity(entity);
+            }
+            return shown;
+        });
+    }
+
+    /** The area {@code areaId} as clients are shown it. */
+    AreaView shown(String areaId) {
+        return readOnly.execute(_ -> areaRepository.loadShown(areaId));
+    }
+
     private AreaView load(String entity) {
         String areaId = resourceStore.areaOf(entity).orElseThrow(() -> new UnknownEntity(entity));
         if (seenAreas.hides(areaId, entity)) {

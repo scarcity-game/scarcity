@@ -105,15 +105,14 @@ view. Contracts: `docs/resources.md`, `docs/websocket.md`, `docs/actions.md`.
   Rules mirrored for that (`inReach.ts`, `itemRules.ts`, `skillRules.ts` in
   `src/game/control/`) must match the contract docs. Strike and throw odds come
   from the server (`docs/actions.md`, "Odds"); never work them out here. The same
-  goes for the way to a point ("The way to a point").
+  goes for the way somewhere, how near is near enough, and when a walk is over ("Going somewhere").
 - **The user's turn** is `area.activeEntity.entity` being their entity, read
   from the cached area. Post one intent at a time, with `ifVersion`, and only once
   the view holds the version the last answer gave.
-- **Navigate** (a click on the map) posts one short `step` at a time and plans again
-  after each. A mob that comes into sight doesn't interrupt a step, so its length
-  (`WALK_STEP_SECONDS`) is how long the character walks on in the mob's sight. Up to
-  a creature, steps get shorter so the two don't pass the distance chosen. The
-  next step waits until the map has played the last one: otherwise the character
+- **Navigate** (a click on the map) posts `go` (`docs/actions.md`, "Going somewhere") for as long
+  as the answer says `more`; the server walks and says why it is over, in words of
+  `src/game/control/walk.ts`. Cancelling is not posting the next. The
+  next waits until the map has played the last one: otherwise the character
   is far ahead of its picture when the player stops it.
 - **The arrow keys** step whenever the user has a character in the area, and pan only
   for a spectator. A widget with arrow keys of its own needs a role in

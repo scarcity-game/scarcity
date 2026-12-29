@@ -1,13 +1,20 @@
 import { useCallback, useEffect, useState } from 'react';
+import type { Destination, GoResult } from '../../api/way.ts';
 import type { Resource } from '../../resources/cache.ts';
 import { useClearAfter } from '../useWait.ts';
 import type { Goal } from './approach.ts';
 import type { StepPost } from './useStepPost.ts';
-import { hpOf, judge, type Situation, type Walk } from './walk.ts';
+import { whyOver, type Walk } from './walk.ts';
 
-/** Whether a click goes one step: to a point, with a mob in sight. */
-export function isSingle(goal: Goal | null, inSight: readonly Resource[]): boolean {
-  return goal !== null && 'point' in goal && inSight.length > 0;
+/** All that decides when the walk's next step is asked for. */
+export interface Situation {
+  entity: Resource | undefined;
+  view: ReadonlyMap<string, Resource>;
+  /** The view holds everything the last advance did. */
+  isCurrent: boolean;
+  /** It is the entity's turn, too, and the map has finished playing the last advance. */
+  ready: boolean;
+  destination: Destination | null;
 }
 
 /** The walk under way, and why the last one stopped, for a while. */
@@ -16,13 +23,9 @@ export function useWalk() {
   const [stopped, setStopped] = useState<string | null>(null);
   const clear = useCallback(() => setStopped(null), []);
   useClearAfter(stopped, clear);
-  function start(entity: Resource, goal: Goal, inSight: readonly Resource[]) {
+  function start(entity: Resource, goal: Goal) {
     setStopped(null);
-    setWalk({
-      ...{ entity: entity.id, goal, hp: hpOf(entity), heading: null, legs: [] },
-      mobs: new Set(inSight.map(({ id }) => id)),
-      single: isSingle(goal, inSight),
-    });
+    setWalk({ entity: entity.id, goal, answer: null });
   }
   function end(why: string | null) {
     setWalk(null);
@@ -33,25 +36,25 @@ export function useWalk() {
 
 export type Walking = ReturnType<typeof useWalk>;
 
-/** Takes the walk's next step, or ends it, as soon as a render brings what it waits for. */
+/** Whether `walk` is over, and what there is to say of it; null while it goes on. */
+function endOf(walk: Walk, { entity, view, isCurrent }: Situation): { why: string | null } | null {
+  if (entity?.id !== walk.entity) return { why: null };
+  const isOver = walk.answer?.more === false && isCurrent;
+  return isOver ? { why: whyOver(walk, view) } : null;
+}
+
+/** Asks for the walk's next step while there is more, or ends it, as soon as a render brings what it waits for. */
 export function useWalkOn(walking: Walking, situation: Situation, step: StepPost): void {
   const { walk, setWalk, end } = walking;
   useEffect(() => {
     if (walk === null) return;
-    const verdict = judge(walk, situation);
-    if (verdict.kind === 'stop') end(verdict.why);
-    if (verdict.kind !== 'step') return;
-    // A refusal is shown as the step's own error. A walk begun since isn't its business.
-    function refused() {
-      setWalk((now) => (now?.goal === walk?.goal ? null : now));
+    const over = endOf(walk, situation);
+    if (over) return end(over.why);
+    // A refusal is shown as the step's own error. A walk begun since isn't the answer's business.
+    function answered(answer: GoResult | null) {
+      setWalk((now) => (now?.goal === walk?.goal ? answer && { ...walk!, answer } : now));
     }
-    if (!step.post(verdict.to, refused)) return;
-    const { own, course } = situation;
-    setWalk({
-      ...walk,
-      hp: own?.entity && hpOf(own.entity),
-      heading: verdict.to,
-      legs: course.legs ?? [],
-    });
+    const { ready, destination } = situation;
+    if (ready && destination && walk.answer?.more !== false) step.go(destination, answered);
   });
 }

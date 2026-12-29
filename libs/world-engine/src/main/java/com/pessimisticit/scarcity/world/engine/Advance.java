@@ -16,7 +16,6 @@ import com.pessimisticit.scarcity.world.model.rules.LogTag;
 import com.pessimisticit.scarcity.world.model.rules.Progress;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.Deque;
 import java.util.List;
 import java.util.Map;
@@ -34,6 +33,10 @@ import tools.jackson.databind.node.ObjectNode;
  * interface the catalogue returned; nothing here knows a type's name.
  */
 final class Advance {
+
+    /** What the log says of a mover that was to stop near another, and did. */
+    private record Near(String near) {
+    }
 
     private final AreaRun areaRun;
     private final Forecast forecast;
@@ -133,10 +136,15 @@ final class Advance {
         }
     }
 
-    /** Ends each watchful action whose entity sees a mob it didn't: the cause is the action's own start. */
+    /** Ends each watchful action whose entity sees a mob it didn't. */
     private void lookOut() {
-        lookout.look().forEach(sighting -> interrupt(sighting.watcher(), new Work.Origin(areaRun.time(),
-                sighting.action(), ledger.rootOf(sighting.action()), null), true, sighting.result()));
+        lookout.look().forEach(sighting -> endEarly(sighting.watcher(), sighting.result()));
+    }
+
+    /** Ends the action of {@code id} now for what it was looking for: {@code why}, with its own start as the cause. */
+    private void endEarly(String id, Record why) {
+        long action = areaRun.peek(id).actionInProgress().seq();
+        interrupt(id, new Work.Origin(areaRun.time(), action, ledger.rootOf(action), null), true, why);
     }
 
     private void happen(Forecast.Event event) {
@@ -146,6 +154,8 @@ final class Advance {
             process(event.entity());
         } else if (event.kind() == Forecast.Kind.CONTACT && !stopped) {
             contact(event);
+        } else if (event.kind() == Forecast.Kind.NEAR && !stopped) {
+            endEarly(event.entity(), new Near(event.other()));
         }
     }
 
@@ -218,12 +228,7 @@ final class Advance {
      * moving stays as it is.
      */
     private void contact(Forecast.Event event) {
-        List<String> ids = new ArrayList<>(List.of(event.entity()));
-        if (event.other() != null && areaRun.peek(event.other()).actionInProgress() != null
-                && areaRun.peek(event.other()).actionInProgress().timing() == Timing.CHANNEL) {
-            ids.add(event.other());
-        }
-        ids.sort(Comparator.naturalOrder());
+        List<String> ids = forecast.stoppedBy(event);
         long seq = ledger.allocate();
         LogEntry.Head head = new LogEntry.Head(seq, areaRun.time(), null, seq);
         ledger.add(new ContactEntry(head, event.id(), forecast.result(event)));
@@ -429,8 +434,8 @@ final class Advance {
         interrupt(id, cause, pickNext, null);
     }
 
-    /** The same, with what the entry says of it; null: what the action's own change says. */
-    private void interrupt(String id, Work.Origin cause, boolean pickNext, ObjectNode why) {
+    /** The same; the entry says {@code why} (null: nothing) beside what the action's own change says. */
+    private void interrupt(String id, Work.Origin cause, boolean pickNext, Record why) {
         Entity state = areaRun.peek(id);
         ActionInProgress action = state.actionInProgress();
         BoundAction<?> bound = resume(id, action);
@@ -438,7 +443,7 @@ final class Advance {
         Entity after = settle(id, applied, cause.time());
         LogEntry.Head head = new LogEntry.Head(ledger.allocate(), cause.time(), cause.cause(), cause.root());
         ledger.add(new ActionInterruptedEntry(new LogEntry.Heading(bound.logTag(id, areaRun), head), id,
-                action.endingAt(cause.time()), why == null ? applied.resultJson() : why, after));
+                action.endingAt(cause.time()), applied.resultWith(why), after));
         if (pickNext && after.behaviour() != null) {
             startBehaviour(id, cause.time());
         }

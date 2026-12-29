@@ -1,7 +1,7 @@
 # AGENTS.md: libs/pathfinding
 
 Paths of straight legs round an area's obstacles, for controllers, and for `world`
-to tell a player the way (`docs/actions.md`, "The way to a point"). An advance
+to tell a player the way (`docs/actions.md`, "The way there"). An advance
 never plans one: a `step` goes straight. Contract: `docs/areas.md` ("Shapes", "Cells", "Too big for an area")
 and `docs/actions.md` ("Interruption"). How it searches is in `Pathfinder`'s
 Javadoc.

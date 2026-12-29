@@ -21,7 +21,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import tools.jackson.databind.JsonNode;
 
-/** {@code GET /api/world/way} (docs/actions.md, "The way to a point"), for the hero at (2, 2) in the test room. */
+/** {@code GET /api/world/way} (docs/actions.md, "The way there"), for the hero at (2, 2) in the test room. */
 class WayApiTest extends WorldTest {
 
     private static final String WALL = "entity:00000000-0000-4000-8000-0000000000e1";

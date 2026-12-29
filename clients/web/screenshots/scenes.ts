@@ -1,7 +1,7 @@
 // The scenes. To add one, add an entry: a name and a `show` function that
 // brings the page into the state to photograph (the area view is already open).
 import type { Page, Locator } from '@playwright/test';
-import { socketControl, stuckTurn } from './mock.ts';
+import { socketControl, stuckTurn, wayControl } from './mock.ts';
 import { drunkFrame, drunkLog } from './potions.ts';
 import { busySheet } from './sheets.ts';
 import {
@@ -116,26 +116,30 @@ async function navigateCorner(page: Page): Promise<void> {
   await navigateHover(page, -6.2, -2.65);
   await page.locator('.way').waitFor();
 }
-interface PostedStep {
-  actionSpec: { params: { to: unknown } };
+/** With a mob in sight a click there is one step. */
+async function navigateOneStep(page: Page): Promise<void> {
+  wayControl.oneStep = true;
+  await navigateHover(page, -6.2, -2.65);
+  await page.getByText(/^One step/).waitFor();
 }
+/** A metre along the way there. */
+const QUIET_STEP = { x: 12.041, y: 12.561 };
 /** Clicked there: the first step is taken, the second under way. */
 async function navigateWalking(page: Page): Promise<void> {
   let posts = 0;
-  await page.route('**/api/world/intents', async (route) => {
+  await page.route('**/api/world/go', async (route) => {
     posts += 1;
     if (posts > 1) return; // never answered: the scene stays as it is
-    const { actionSpec } = route.request().postDataJSON() as PostedStep;
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
-      body: JSON.stringify({ area: QUIET, time: 121, logSeq: 0, version: 6 }),
+      body: JSON.stringify({ area: QUIET, time: 121, logSeq: 0, version: 6, more: true }),
     });
     const moved = {
       id: FOG_PLAYER,
       resourceKind: 'entity',
       version: 6,
-      set: { position: actionSpec.params.to },
+      set: { position: QUIET_STEP },
     };
     for (const socket of socketControl.sockets)
       socket.send(JSON.stringify({ type: 'changes', area: QUIET, changes: [moved] }));
@@ -1178,7 +1182,7 @@ export const scenes: Scene[] = [
     name: 'navigate-mob',
     path: FOG_PATH,
     title: 'Dungeon 3',
-    show: (page) => navigateHover(page, -6.2, -2.65),
+    show: navigateOneStep,
   },
   { name: 'navigate-chase', path: FOG_PATH, title: 'Dungeon 3', show: navigateChase },
   {
