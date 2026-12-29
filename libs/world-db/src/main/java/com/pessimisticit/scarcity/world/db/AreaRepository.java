@@ -19,6 +19,7 @@ import com.pessimisticit.scarcity.world.model.ResourceKind;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.SortedMap;
@@ -41,6 +42,7 @@ public final class AreaRepository {
     private final ResourceWrites resourceWrites;
     private final TurnOutbox turnOutbox;
     private final ShownAreas shownAreas;
+    private final GameAggregates gameAggregates;
 
     /** An area repository with no intelligence services: no turn is ever dispatched. */
     public AreaRepository(ResourceStore resourceStore, ChangePublisher changePublisher, JdbcTemplate jdbc,
@@ -59,6 +61,7 @@ public final class AreaRepository {
         this.resourceWrites = new ResourceWrites(resourceStore);
         this.turnOutbox = turnOutbox;
         this.shownAreas = new ShownAreas(new SeenAreas(jdbc), logTable);
+        this.gameAggregates = new GameAggregates(jdbc);
     }
 
     /**
@@ -129,8 +132,8 @@ public final class AreaRepository {
      * Commits {@code result}, the advance of {@code snapshot} that the engine
      * ran from {@link AreaHead#nextSeq()}: the area written once, each entity
      * once, one {@link ChangeBatch} with {@code logSeq}, the snapshot entry
-     * when one was due, the entries, the head, pruning after a snapshot, and the area's turn in the
-     * {@link TurnOutbox}.
+     * when one was due, the entries, the head, pruning after a snapshot, the area's turn in the
+     * {@link TurnOutbox}, and what it adds to its game's totals ({@link GameTally}).
      *
      * @param traceparent the advance's span, for the batch; null: none
      * @throws IllegalStateException if the result doesn't follow the head, or
@@ -166,6 +169,7 @@ public final class AreaRepository {
             logTable.prune(areaId, head.now());
         }
         turnOutbox.offer(areaId, result.area());
+        gameAggregates.add(areaId, new GameTally(snapshot).of(result));
     }
 
     /**
@@ -201,6 +205,7 @@ public final class AreaRepository {
         logTable.append(head.areaId(), head.now(),
                 List.of(new SnapshotEntry(head.snapshotSeq(), snapshot, generation)), List.of());
         shownAreas.begin(snapshot);
+        gameAggregates.add(head.areaId(), new TreeMap<>(Map.of(GameTally.AREAS_GENERATED, 1.0)));
         logTable.saveHead(head.areaId(), head.snapshotSeq(), head.now());
     }
 

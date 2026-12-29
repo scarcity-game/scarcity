@@ -2,6 +2,7 @@ package com.pessimisticit.scarcity.tasks;
 
 import com.pessimisticit.scarcity.resourcemodel.ResourceStore;
 import com.pessimisticit.scarcity.world.db.GameActivity;
+import com.pessimisticit.scarcity.world.db.GameStatuses;
 import com.pessimisticit.scarcity.world.model.Game;
 import java.time.Instant;
 import java.util.List;
@@ -14,10 +15,12 @@ class GameRecords {
 
     private final ResourceStore resourceStore;
     private final GameActivity gameActivity;
+    private final GameStatuses gameStatuses;
 
-    GameRecords(ResourceStore resourceStore, GameActivity gameActivity) {
+    GameRecords(ResourceStore resourceStore, GameActivity gameActivity, GameStatuses gameStatuses) {
         this.resourceStore = resourceStore;
         this.gameActivity = gameActivity;
+        this.gameStatuses = gameStatuses;
     }
 
     /** The ids of the games that can be played. */
@@ -39,7 +42,8 @@ class GameRecords {
         return resourceStore.get(gameId).filter(Game.class::isInstance).map(Game.class::cast);
     }
 
-    void update(Game game) {
-        resourceStore.update(game);
+    /** Writes {@code game}, locked, whose status changed at {@code now}. */
+    void update(Game game, Instant now) {
+        gameStatuses.write(game, now);
     }
 }

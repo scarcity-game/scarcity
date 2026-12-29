@@ -85,7 +85,7 @@ class GameSweep implements Task {
         if (next == game.get()) {
             return false;
         }
-        gameRecords.update(next);
+        gameRecords.update(next, now);
         int cleared = next.playable() ? 0 : turnOutbox.clearGame(gameId);
         LOG.info("{}: {} -> {}, last active {}; {} turns cleared", gameId, name(game.get()), name(next),
                 lastActive.get(), cleared);

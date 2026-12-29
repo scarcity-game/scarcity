@@ -1,11 +1,11 @@
 package com.pessimisticit.scarcity.world.games;
 
-import com.pessimisticit.scarcity.resourcemodel.ResourceStore;
-import com.pessimisticit.scarcity.world.db.GameActivity;
+import com.pessimisticit.scarcity.world.db.GameStatuses;
 import com.pessimisticit.scarcity.world.db.TurnOutbox;
 import com.pessimisticit.scarcity.world.model.ClosedBecause;
 import com.pessimisticit.scarcity.world.model.Game;
 import java.time.Clock;
+import java.time.Instant;
 import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -49,16 +49,13 @@ class GameAbandon {
         }
     }
 
-    private final ResourceStore resourceStore;
-    private final GameActivity gameActivity;
+    private final GameStatuses gameStatuses;
     private final TurnOutbox turnOutbox;
     private final TransactionTemplate tx;
     private final Clock clock;
 
-    GameAbandon(ResourceStore resourceStore, GameActivity gameActivity, TurnOutbox turnOutbox, TransactionTemplate tx,
-            Clock clock) {
-        this.resourceStore = resourceStore;
-        this.gameActivity = gameActivity;
+    GameAbandon(GameStatuses gameStatuses, TurnOutbox turnOutbox, TransactionTemplate tx, Clock clock) {
+        this.gameStatuses = gameStatuses;
         this.turnOutbox = turnOutbox;
         this.tx = tx;
         this.clock = clock;
@@ -72,8 +69,7 @@ class GameAbandon {
      */
     Game abandon(String gameId, String sub) {
         return tx.execute(_ -> {
-            Optional<Game> game = gameActivity.lock(gameId).flatMap(last -> resourceStore.get(gameId))
-                    .filter(Game.class::isInstance).map(Game.class::cast);
+            Optional<Game> game = gameStatuses.lock(gameId);
             if (game.isEmpty()) {
                 throw new Refused(Refusal.UNKNOWN, "unknown game " + gameId);
             }
@@ -83,11 +79,11 @@ class GameAbandon {
             if (!game.get().playable()) {
                 throw new Refused(Refusal.NOT_PLAYABLE, gameId + " is already over");
             }
-            Game closed = game.get().closed(ClosedBecause.ABANDONED, clock.instant());
-            long version = resourceStore.update(closed).version();
+            Instant now = clock.instant();
+            Game closed = gameStatuses.write(game.get().closed(ClosedBecause.ABANDONED, now), now);
             int cleared = turnOutbox.clearGame(gameId);
             LOG.info("{}: abandoned by its owner; {} turns cleared", gameId, cleared);
-            return closed.withVersion(version);
+            return closed;
         });
     }
 }

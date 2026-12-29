@@ -2,8 +2,8 @@ package com.pessimisticit.scarcity.world.play;
 
 import com.pessimisticit.scarcity.resourcemodel.ResourceStore;
 import com.pessimisticit.scarcity.world.db.AreaRepository;
-import com.pessimisticit.scarcity.world.db.GameActivity;
 import com.pessimisticit.scarcity.world.db.GameProgress;
+import com.pessimisticit.scarcity.world.db.GameStatuses;
 import com.pessimisticit.scarcity.world.engine.AdvanceResult;
 import com.pessimisticit.scarcity.world.engine.Write;
 import com.pessimisticit.scarcity.world.model.ClosedBecause;
@@ -13,6 +13,7 @@ import com.pessimisticit.scarcity.world.model.Player;
 import com.pessimisticit.scarcity.world.model.item.Prize;
 import com.pessimisticit.scarcity.world.model.rules.Death;
 import java.time.Clock;
+import java.time.Instant;
 import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -29,15 +30,15 @@ class GameEnd {
     private static final Logger LOG = LoggerFactory.getLogger(GameEnd.class);
 
     private final ResourceStore resourceStore;
-    private final GameActivity gameActivity;
+    private final GameStatuses gameStatuses;
     private final GameProgress gameProgress;
     private final AreaRepository areaRepository;
     private final Clock clock;
 
-    GameEnd(ResourceStore resourceStore, GameActivity gameActivity, GameProgress gameProgress,
+    GameEnd(ResourceStore resourceStore, GameStatuses gameStatuses, GameProgress gameProgress,
             AreaRepository areaRepository, Clock clock) {
         this.resourceStore = resourceStore;
-        this.gameActivity = gameActivity;
+        this.gameStatuses = gameStatuses;
         this.gameProgress = gameProgress;
         this.areaRepository = areaRepository;
         this.clock = clock;
@@ -76,10 +77,9 @@ class GameEnd {
      * would wait for each other; with one player per game only one of them can lose its last.
      */
     private void close(String gameId, ClosedBecause because, GameResult howItWent) {
-        gameActivity.lock(gameId);
-        Game game = resourceStore.get(gameId).filter(Game.class::isInstance).map(Game.class::cast).orElseThrow();
-        resourceStore.update(because == ClosedBecause.WON ? game.won(howItWent, clock.instant())
-                : game.died(howItWent, clock.instant()));
+        Game game = gameStatuses.lock(gameId).orElseThrow();
+        Instant now = clock.instant();
+        gameStatuses.write(because == ClosedBecause.WON ? game.won(howItWent, now) : game.died(howItWent, now), now);
         int cleared = areaRepository.end(gameId);
         LOG.info("{}: {} at depth {}; {} turns cleared", gameId, because, howItWent.depth(), cleared);
     }
