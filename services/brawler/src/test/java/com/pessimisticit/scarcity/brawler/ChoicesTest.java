@@ -353,8 +353,9 @@ class ChoicesTest {
     @Test
     void itDoesNotYellBecauseItHeardAYell() {
         Memory memory = Memory.NONE.hearing(new Heard(Noise.Kind.YELL, 40.0, Compass.NORTH, 9.0));
-        Position to = stepTo(only(turn(voiced(), 10.0, memory)));
-        assertThat(to.y()).as("it goes and looks").isCloseTo(1.0, offset(1e-9));
+        Choice.Plan look = only(turn(voiced(), 10.0, memory));
+        assertThat(stepTo(look).y()).as("it goes and looks").isCloseTo(1.0, offset(1e-9));
+        assertThat(look.mind().left()).as("not to go straight back").isEqualTo(new Position(0.0, 0.0));
     }
 
     @Test

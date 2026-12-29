@@ -2,6 +2,7 @@ package com.pessimisticit.scarcity.brawler;
 
 import com.pessimisticit.scarcity.controller.Choice;
 import com.pessimisticit.scarcity.hunting.Alarm;
+import com.pessimisticit.scarcity.world.model.Mind;
 
 /**
  * {@code choice}, but not feasible on a turn the fighter yells ({@link YellChoice}). It keeps in mind that there was a
@@ -20,6 +21,7 @@ record CalmChoice(Choice choice, Alarm alarm) implements Choice {
             return Plan.none("it yells first");
         }
         Plan plan = choice.plan(situation);
-        return plan.feasible() ? plan.withMind(alarm.after(situation, situation.memory().mind())) : plan;
+        Mind mind = plan.mind() == null ? situation.memory().mind() : plan.mind();
+        return plan.feasible() ? plan.withMind(alarm.after(situation, mind)) : plan;
     }
 }

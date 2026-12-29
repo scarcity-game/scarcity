@@ -22,4 +22,7 @@ instance between a service's choices, or they draw and search again.
   hunter yells again.
 - **A path to a point inside a wall ends in the wall**, so a step toward a point that
   is only a direction has to be clear (`Situation.clearStep`).
+- **A noise gives only a direction, the same from wherever the mob stands**, so a step
+  toward it never leads back to where the last one began (`Mind.left`). Otherwise it
+  swings between two points, a turn each time, and slows every advance.
 - **A reason never says what a mob heard:** it goes into the area log.
