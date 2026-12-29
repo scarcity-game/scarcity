@@ -41,19 +41,22 @@ class DungeonTest {
     private static final Map<Integer, List<Integer>> DEPTHS = Map.of(4, List.of(5), 8, List.of(9, 10, 11, 12),
             12, List.of(13, 14, 15, 16, 17, 18, 19, 20));
 
+    /** How many wings are entered from each floor. */
+    private static final Map<Integer, Integer> ENTRANCES = Map.of(4, 2, 8, 2, 12, 4);
+
     private static GameSeed seed(int value) {
         return new GameSeed(value, "abc123");
     }
 
     @Test
-    void everyGameHasTwoWingsOnFloorsFourEightAndTwelveNoneTwiceAndAlwaysTheSame() {
+    void everyGameHasItsWingsOnFloorsFourEightAndTwelveNoneTwiceAndAlwaysTheSame() {
         Set<List<DungeonBranch>> plans = new HashSet<>();
         for (int value = 0; value < 200; value++) {
             List<DungeonBranch> all = new ArrayList<>();
             for (int depth = 0; depth <= 16; depth++) {
                 List<DungeonBranch> wings = DUNGEON.wingsFrom(depth, seed(value));
                 int entrance = depth;
-                assertThat(wings).as("floor " + depth).hasSize(DEPTHS.containsKey(depth) ? 2 : 0)
+                assertThat(wings).as("floor " + depth).hasSize(ENTRANCES.getOrDefault(depth, 0))
                         .isEqualTo(DUNGEON.wingsFrom(depth, seed(value)))
                         .allMatch(wing -> wing.enteredFrom(entrance));
                 all.addAll(wings);
@@ -87,6 +90,26 @@ class DungeonTest {
                 }
             });
         }
+    }
+
+    @Test
+    void everyGameHasTheUndeadsAndTheDemonsTwelveAreasBehindFloorTwelve() {
+        assertThat(DUNGEON.everyGames()).extracting(wing -> wing.dungeonBranch().areaName(24))
+                .containsExactly("Place of restlessness 12", "Place of torment 12");
+        for (int value = 0; value < 20; value++) {
+            assertThat(DUNGEON.wingsFrom(12, seed(value))).as("game " + value)
+                    .containsAll(DUNGEON.everyGames().stream().map(SpawnTable::dungeonBranch).toList());
+        }
+        List<Integer> depths = IntStream.rangeClosed(13, 24).boxed().toList();
+        assertThat(DUNGEON.everyGames()).allSatisfy(wing -> {
+            DungeonBranch branch = wing.dungeonBranch();
+            assertThat(depths).filteredOn(branch::isBottom).containsExactly(24);
+            assertThat(branch.mobLevel(13)).isEqualTo(36.0);
+            assertThat(branch.mobLevel(24)).isEqualTo(64.0);
+            assertThat(depths).allSatisfy(depth -> assertThat(stray(branch.mobs(), wing.chances(depth)))
+                    .as(branch.name() + " at " + depth).isBetween(0.005, 0.25));
+            assertThat(wing.hoard(new SplittableRandom(1), 24)).hasSize(8);
+        });
     }
 
     private static double stray(Map<Rarity, List<String>> mobs, Map<String, Double> chances) {

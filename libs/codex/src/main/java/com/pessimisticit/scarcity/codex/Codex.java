@@ -14,7 +14,9 @@ import com.pessimisticit.scarcity.codex.wing.Fortress;
 import com.pessimisticit.scarcity.codex.wing.GladiatorsTomb;
 import com.pessimisticit.scarcity.codex.wing.Graveyard;
 import com.pessimisticit.scarcity.codex.wing.OrcBarracks;
+import com.pessimisticit.scarcity.codex.wing.Restlessness;
 import com.pessimisticit.scarcity.codex.wing.Swamp;
+import com.pessimisticit.scarcity.codex.wing.Torment;
 import com.pessimisticit.scarcity.codex.wing.TrashPit;
 import com.pessimisticit.scarcity.world.model.Content;
 import com.pessimisticit.scarcity.world.model.Item;
@@ -74,6 +76,7 @@ public final class Codex implements Content {
     @Override
     public List<DungeonBranch> branches() {
         return List.of(new MainDungeon(), new OrcBarracks(), new Graveyard(), new BeastCave(), new FiendPit(),
-                new Swamp(), new Fortress(), new GladiatorsTomb(), new TrashPit());
+                new Swamp(), new Fortress(), new Restlessness(), new Torment(), new GladiatorsTomb(),
+                new TrashPit());
     }
 }

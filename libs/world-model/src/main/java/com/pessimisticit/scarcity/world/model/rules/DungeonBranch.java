@@ -52,6 +52,14 @@ public interface DungeonBranch {
         return false;
     }
 
+    /**
+     * Whether every game has it, if it is a wing: its entrance is then one more than those of
+     * {@link #wingEntrances}.
+     */
+    default boolean inEveryGame() {
+        return false;
+    }
+
     /** The prototype of the item at its bottom, where stairs down would have been; null for none. */
     default String prize() {
         return null;

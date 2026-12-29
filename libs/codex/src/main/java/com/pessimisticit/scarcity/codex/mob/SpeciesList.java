@@ -11,8 +11,8 @@ public final class SpeciesList {
     /** Makes a blank of every mob class. */
     public SpeciesList() {
         this.blanks = List.of(new AbyssalOoze(), new Adder(), new AncientDragon(), new Archdemon(),
-                new Bandit(), new BanditCaptain(), new Basilisk(), new BlackPudding(),
-                new BoneTyrant(), new BroodQueen(), new BrownBear(), new CaveBat(), new CaveBear(),
+                new Bandit(), new BanditCaptain(), new BarrowKing(), new Basilisk(), new BlackPudding(),
+                new BoneDragon(), new BoneTyrant(), new BroodQueen(), new BrownBear(), new CaveBat(), new CaveBear(),
                 new CaveDrake(), new CaveSpider(), new Crocodile(), new Crow(), new Cutthroat(),
                 new DeathKnight(), new DemonLord(), new DireBoar(), new DireCentipede(),
                 new DireWolf(), new DreadWraith(), new Eagle(), new ElderGazer(), new ElderWyrm(),
