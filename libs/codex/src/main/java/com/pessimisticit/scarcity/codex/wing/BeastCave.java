@@ -19,13 +19,13 @@ public final class BeastCave extends Wing {
         return Map.of(
                 Rarity.COMMON, List.of(
                         "cave-bear", "giant-bat", "giant-spider", "cave-drake", "black-pudding", "brood-queen",
-                        "storm-drake", "brown-bear"),
+                        "storm-drake", "brown-bear", "primal-bear", "dire-centipede"),
                 Rarity.UNCOMMON, List.of(
                         "cave-spider", "giant-scorpion", "gazer", "ochre-jelly", "stone-basilisk", "night-panther",
-                        "elder-gazer", "troll", "cave-bat"),
+                        "elder-gazer", "troll", "cave-bat", "abyssal-ooze", "great-serpent", "tyrant-gazer"),
                 Rarity.RARE, List.of(
                         "toadstool", "razorcap", "grey-ooze", "python", "giant-centipede", "ancient-dragon",
-                        "elder-wyrm"));
+                        "elder-wyrm", "frost-wyrm"));
     }
 
     @Override

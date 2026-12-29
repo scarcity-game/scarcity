@@ -25,38 +25,38 @@ tables (`libs/codex`, `MainDungeon` and the wings): 1000 fights per floor, seed 
 | 6 | 12.9 | 12 | 11.7 | 89% | 0.9% | cave drake 11%, orc chieftain 11%, troll 11%, crocodile 10%, ogre warlord 7%, goblin chief 7%, giant scorpion 5%, orc warrior 5%, cave bear 3% | 31% |
 | 7 | 14.0 | 12 | 13.5 | 93% | 0.3% | ogre warlord 13%, orc chieftain 11%, troll 11%, cave bear 10%, cave drake 10%, crocodile 7%, hill giant 4%, goblin chief 4% | 30% |
 | 8 | 15.3 | 12 | 14.9 | 93% | 2.0% | cave bear 14%, ogre warlord 13%, hill giant 10%, orc chieftain 10%, troll 10%, cave drake 7%, crocodile 5%, basilisk 4%, wight 4%, black pudding 3% | 20% |
-| wing 1 from 8, 1 | 17.1 | 12 | 14.6 | 97% | 0.9% | ogre warlord 14%, basilisk 9%, wight 9%, lesser demon 8%, orc chieftain 7%, cave bear 6%, black pudding 5%, hill giant 4%, wraith 4%, troll 4%, crocodile 4%, skeleton knight 4%, fire drake 4%, cave drake 4% | 14% |
-| wing 1 from 8, 2 | 18.1 | 12 | 16.7 | 96% | 2.8% | ogre warlord 13%, wight 10%, basilisk 8%, black pudding 8%, hill giant 7%, greater demon 7%, fire drake 6%, cave bear 6%, orc chieftain 6%, lesser demon 4%, troll 3% | 21% |
-| wing 1 from 8, 3 | 20.1 | 12 | 19.2 | 87% | 4.3% | ogre warlord 12%, greater demon 11%, black pudding 9%, wight 9%, hill giant 8%, basilisk 7%, fire drake 6%, cave bear 6%, orc chieftain 5%, stone basilisk 4%, frost giant 4%, grave lord 3% | 17% |
-| wing 1 from 8, 4 | 23.4 | 12 | 22.9 | 78% | 1.7% | greater demon 12%, stone basilisk 9%, ogre warlord 9%, black pudding 7%, grave lord 7%, hill giant 6%, frost giant 6%, fire drake 5%, wight 5%, dread wraith 4%, basilisk 4%, cave bear 4%, troll king 3%, brood queen 3%, orc chieftain 3% | 12% |
-| wing 2 from 8, 1 | 27.4 | 12 | 14.6 | 100% | 0.0% | ogre warlord 14%, basilisk 9%, wight 9%, lesser demon 8%, orc chieftain 7%, cave bear 6%, black pudding 5%, hill giant 4%, wraith 4%, troll 4%, crocodile 4%, skeleton knight 4%, fire drake 4%, cave drake 4% | 14% |
-| wing 2 from 8, 2 | 27.5 | 12 | 16.7 | 99% | 0.0% | ogre warlord 13%, wight 10%, basilisk 8%, black pudding 8%, hill giant 7%, greater demon 7%, fire drake 6%, cave bear 6%, orc chieftain 6%, lesser demon 4%, troll 3% | 21% |
-| wing 2 from 8, 3 | 27.7 | 12 | 19.2 | 97% | 0.0% | ogre warlord 12%, greater demon 11%, black pudding 9%, wight 9%, hill giant 8%, basilisk 7%, fire drake 6%, cave bear 6%, orc chieftain 5%, stone basilisk 4%, frost giant 4%, grave lord 3% | 17% |
-| wing 2 from 8, 4 | 28.4 | 12 | 22.9 | 91% | 0.1% | greater demon 12%, stone basilisk 9%, ogre warlord 9%, black pudding 7%, grave lord 7%, hill giant 6%, frost giant 6%, fire drake 5%, wight 5%, dread wraith 4%, basilisk 4%, cave bear 4%, troll king 3%, brood queen 3%, orc chieftain 3% | 12% |
-| 9 | 30.0 | 12 | 20.4 | 97% | 0.0% | hill giant 18%, cave bear 13%, stone basilisk 9%, ogre warlord 8%, grave lord 6%, fire drake 5%, black pudding 4%, orc chieftain 4%, troll 4%, elder gazer 3%, frost giant 3% | 21% |
-| 10 | 30.6 | 12 | 24.3 | 91% | 0.0% | stone basilisk 15%, hill giant 15%, grave lord 11%, cave bear 9%, troll king 6%, ogre warlord 5%, elder gazer 4%, frost giant 4%, fire giant 4%, fire drake 4%, black pudding 3% | 21% |
-| 11 | 32.0 | 12 | 27.6 | 89% | 0.0% | stone basilisk 16%, grave lord 14%, hill giant 10%, troll king 10%, fire giant 7%, cave bear 5%, storm drake 5%, elder gazer 4%, frost giant 4%, brood queen 3%, bone tyrant 3% | 19% |
-| 12 | 33.6 | 12 | 29.1 | 91% | 0.0% | stone basilisk 15%, grave lord 15%, troll king 12%, fire giant 9%, hill giant 8%, storm drake 7%, bone tyrant 4%, elder gazer 4%, frost giant 4%, brood queen 4%, cave bear 3%, dread wraith 3% | 13% |
-| wing 1 from 12, 1 | 35.1 | 12 | 29.2 | 91% | 0.0% | greater demon 13%, grave lord 12%, dread wraith 10%, brood queen 9%, fire giant 7%, frost giant 7%, troll king 6%, storm drake 5%, hill giant 4%, pit fiend 4%, bone tyrant 3%, black pudding 3%, elder gazer 3% | 13% |
-| wing 1 from 12, 2 | 36.3 | 12 | 30.8 | 90% | 0.0% | grave lord 11%, greater demon 10%, dread wraith 10%, fire giant 9%, brood queen 9%, troll king 7%, frost giant 7%, storm drake 6%, pit fiend 6%, bone tyrant 5% | 20% |
-| wing 1 from 12, 3 | 37.6 | 12 | 32.1 | 90% | 0.0% | fire giant 10%, grave lord 10%, dread wraith 10%, brood queen 9%, storm drake 8%, troll king 8%, greater demon 8%, pit fiend 8%, bone tyrant 6%, frost giant 6%, demon lord 3% | 14% |
-| wing 1 from 12, 4 | 38.9 | 12 | 33.2 | 92% | 0.0% | fire giant 11%, grave lord 10%, storm drake 9%, dread wraith 9%, pit fiend 9%, brood queen 9%, troll king 8%, bone tyrant 8%, greater demon 6%, frost giant 5%, demon lord 5% | 12% |
-| wing 1 from 12, 5 | 40.0 | 12 | 34.2 | 98% | 0.0% | fire giant 12%, storm drake 10%, pit fiend 10%, bone tyrant 9%, grave lord 9%, dread wraith 9%, troll king 8%, brood queen 8%, demon lord 7%, frost giant 4%, greater demon 4% | 10% |
-| wing 1 from 12, 6 | 41.1 | 12 | 35.0 | 98% | 0.0% | fire giant 12%, storm drake 11%, pit fiend 11%, bone tyrant 10%, troll king 9%, demon lord 8%, dread wraith 8%, grave lord 8%, brood queen 8%, frost giant 4% | 11% |
-| wing 1 from 12, 7 | 42.2 | 12 | 35.4 | 96% | 0.0% | fire giant 12%, storm drake 12%, bone tyrant 11%, pit fiend 11%, demon lord 10%, troll king 9%, dread wraith 8%, brood queen 8%, grave lord 8%, frost giant 3% | 10% |
-| wing 1 from 12, 8 | 43.1 | 12 | 35.8 | 98% | 0.0% | storm drake 12%, fire giant 12%, bone tyrant 12%, demon lord 11%, pit fiend 11%, troll king 9%, dread wraith 7%, brood queen 7%, grave lord 7% | 12% |
-| wing 2 from 12, 1 | 44.0 | 12 | 29.2 | 100% | 0.0% | greater demon 13%, grave lord 12%, dread wraith 10%, brood queen 9%, fire giant 7%, frost giant 7%, troll king 6%, storm drake 5%, hill giant 4%, pit fiend 4%, bone tyrant 3%, black pudding 3%, elder gazer 3% | 13% |
-| wing 2 from 12, 2 | 44.1 | 12 | 30.8 | 100% | 0.0% | grave lord 11%, greater demon 10%, dread wraith 10%, fire giant 9%, brood queen 9%, troll king 7%, frost giant 7%, storm drake 6%, pit fiend 6%, bone tyrant 5% | 20% |
-| wing 2 from 12, 3 | 44.3 | 12 | 32.1 | 100% | 0.0% | fire giant 10%, grave lord 10%, dread wraith 10%, brood queen 9%, storm drake 8%, troll king 8%, greater demon 8%, pit fiend 8%, bone tyrant 6%, frost giant 6%, demon lord 3% | 14% |
-| wing 2 from 12, 4 | 44.5 | 12 | 33.2 | 99% | 0.0% | fire giant 11%, grave lord 10%, storm drake 9%, dread wraith 9%, pit fiend 9%, brood queen 9%, troll king 8%, bone tyrant 8%, greater demon 6%, frost giant 5%, demon lord 5% | 12% |
-| wing 2 from 12, 5 | 44.8 | 12 | 34.2 | 98% | 0.0% | fire giant 12%, storm drake 10%, pit fiend 10%, bone tyrant 9%, grave lord 9%, dread wraith 9%, troll king 8%, brood queen 8%, demon lord 7%, frost giant 4%, greater demon 4% | 10% |
-| wing 2 from 12, 6 | 45.2 | 12 | 35.0 | 98% | 0.0% | fire giant 12%, storm drake 11%, pit fiend 11%, bone tyrant 10%, troll king 9%, demon lord 8%, dread wraith 8%, grave lord 8%, brood queen 8%, frost giant 4% | 11% |
-| wing 2 from 12, 7 | 45.6 | 12 | 35.4 | 99% | 0.0% | fire giant 12%, storm drake 12%, bone tyrant 11%, pit fiend 11%, demon lord 10%, troll king 9%, dread wraith 8%, brood queen 8%, grave lord 8%, frost giant 3% | 10% |
-| wing 2 from 12, 8 | 46.0 | 12 | 35.8 | 98% | 0.0% | storm drake 12%, fire giant 12%, bone tyrant 12%, demon lord 11%, pit fiend 11%, troll king 9%, dread wraith 7%, brood queen 7%, grave lord 7% | 12% |
-| 13 | 46.4 | 12 | 30.3 | 100% | 0.0% | grave lord 15%, stone basilisk 14%, troll king 13%, fire giant 11%, storm drake 8%, bone tyrant 6%, hill giant 6%, brood queen 4%, dread wraith 3%, elder gazer 3%, frost giant 3% | 14% |
-| 14 | 46.5 | 12 | 31.8 | 100% | 0.0% | troll king 14%, grave lord 13%, fire giant 13%, stone basilisk 12%, storm drake 11%, bone tyrant 9%, hill giant 4%, dread wraith 3%, brood queen 3%, night panther 3% | 13% |
-| 15 | 46.6 | 12 | 32.9 | 100% | 0.0% | fire giant 14%, troll king 14%, storm drake 13%, grave lord 12%, bone tyrant 12%, stone basilisk 11%, night panther 3%, dread wraith 3%, brood queen 3% | 14% |
-| 16 | 46.7 | 12 | 34.4 | 99% | 0.0% | bone tyrant 16%, storm drake 16%, fire giant 15%, troll king 13%, grave lord 10%, stone basilisk 8%, pit fiend 4%, night panther 3%, demon lord 3%, dread wraith 3% | 9% |
+| wing 1 from 8, 1 | 17.2 | 12 | 14.6 | 97% | 0.9% | ogre warlord 14%, basilisk 9%, wight 9%, lesser demon 8%, orc chieftain 7%, cave bear 6%, black pudding 5%, hill giant 4%, wraith 4%, troll 4%, crocodile 4%, skeleton knight 4%, fire drake 4%, cave drake 4% | 14% |
+| wing 1 from 8, 2 | 18.2 | 12 | 16.7 | 95% | 2.8% | ogre warlord 13%, wight 10%, basilisk 8%, black pudding 8%, hill giant 7%, greater demon 7%, fire drake 6%, cave bear 6%, orc chieftain 6%, lesser demon 4%, troll 3% | 21% |
+| wing 1 from 8, 3 | 20.3 | 12 | 19.3 | 86% | 4.6% | ogre warlord 12%, greater demon 11%, black pudding 9%, wight 9%, hill giant 8%, basilisk 7%, fire drake 6%, cave bear 6%, orc chieftain 5%, stone basilisk 4%, frost giant 4%, grave lord 3% | 18% |
+| wing 1 from 8, 4 | 24.1 | 12 | 23.2 | 79% | 3.4% | greater demon 11%, stone basilisk 9%, ogre warlord 9%, black pudding 7%, grave lord 7%, hill giant 6%, frost giant 6%, fire drake 5%, wight 5%, basilisk 4%, dread wraith 4%, cave bear 4%, troll king 3%, brood queen 3%, orc chieftain 3% | 13% |
+| wing 2 from 8, 1 | 28.9 | 12 | 14.6 | 100% | 0.0% | ogre warlord 14%, basilisk 9%, wight 9%, lesser demon 8%, orc chieftain 7%, cave bear 6%, black pudding 5%, hill giant 4%, wraith 4%, troll 4%, crocodile 4%, skeleton knight 4%, fire drake 4%, cave drake 4% | 14% |
+| wing 2 from 8, 2 | 28.9 | 12 | 16.7 | 100% | 0.0% | ogre warlord 13%, wight 10%, basilisk 8%, black pudding 8%, hill giant 7%, greater demon 7%, fire drake 6%, cave bear 6%, orc chieftain 6%, lesser demon 4%, troll 3% | 21% |
+| wing 2 from 8, 3 | 29.1 | 12 | 19.3 | 98% | 0.0% | ogre warlord 12%, greater demon 11%, black pudding 9%, wight 9%, hill giant 8%, basilisk 7%, fire drake 6%, cave bear 6%, orc chieftain 5%, stone basilisk 4%, frost giant 4%, grave lord 3% | 18% |
+| wing 2 from 8, 4 | 29.7 | 12 | 23.2 | 93% | 0.2% | greater demon 11%, stone basilisk 9%, ogre warlord 9%, black pudding 7%, grave lord 7%, hill giant 6%, frost giant 6%, fire drake 5%, wight 5%, basilisk 4%, dread wraith 4%, cave bear 4%, troll king 3%, brood queen 3%, orc chieftain 3% | 13% |
+| 9 | 31.4 | 12 | 20.5 | 98% | 0.0% | hill giant 18%, cave bear 13%, stone basilisk 9%, ogre warlord 8%, grave lord 6%, fire drake 5%, black pudding 4%, orc chieftain 4%, troll 4%, elder gazer 3%, frost giant 3% | 22% |
+| 10 | 32.1 | 12 | 24.7 | 92% | 0.0% | stone basilisk 14%, hill giant 14%, grave lord 11%, cave bear 9%, troll king 6%, ogre warlord 5%, elder gazer 4%, frost giant 4%, fire giant 4%, fire drake 4%, black pudding 3% | 23% |
+| 11 | 33.4 | 12 | 28.4 | 86% | 0.0% | stone basilisk 15%, grave lord 13%, hill giant 9%, troll king 9%, fire giant 7%, cave bear 5%, storm drake 4%, elder gazer 4%, frost giant 4%, brood queen 3% | 26% |
+| 12 | 35.5 | 12 | 30.2 | 87% | 0.0% | stone basilisk 14%, grave lord 14%, troll king 11%, fire giant 8%, hill giant 7%, storm drake 6%, bone tyrant 4%, elder gazer 3%, frost giant 3%, brood queen 3%, cave bear 3% | 24% |
+| wing 1 from 12, 1 | 37.3 | 12 | 30.7 | 88% | 0.0% | grave lord 11%, greater demon 10%, dread wraith 9%, brood queen 7%, frost giant 7%, fire giant 7%, troll king 6%, hellhound 5%, storm drake 4%, hill giant 3%, bone tyrant 3% | 27% |
+| wing 1 from 12, 2 | 38.7 | 12 | 32.7 | 85% | 0.0% | grave lord 10%, dread wraith 9%, fire giant 8%, greater demon 8%, brood queen 7%, hellhound 6%, troll king 6%, frost giant 6%, storm drake 5%, bone tyrant 4%, pit fiend 4%, primal bear 3% | 24% |
+| wing 1 from 12, 3 | 40.3 | 12 | 34.4 | 96% | 0.0% | grave lord 8%, fire giant 8%, dread wraith 8%, hellhound 7%, troll king 6%, brood queen 6%, storm drake 6%, greater demon 5%, bone tyrant 5%, pit fiend 5%, frost giant 5%, primal bear 4% | 26% |
+| wing 1 from 12, 4 | 41.8 | 12 | 35.8 | 94% | 0.0% | fire giant 8%, hellhound 8%, grave lord 7%, dread wraith 7%, pit fiend 6%, troll king 6%, bone tyrant 6%, storm drake 6%, brood queen 5%, primal bear 5%, frost giant 4%, greater demon 4%, storm giant 4%, soul reaper 4%, demon lord 3% | 18% |
+| wing 1 from 12, 5 | 43.1 | 12 | 37.3 | 95% | 0.0% | fire giant 8%, hellhound 8%, pit fiend 7%, bone tyrant 6%, grave lord 6%, dread wraith 6%, storm drake 6%, troll king 6%, primal bear 5%, storm giant 5%, soul reaper 5%, demon lord 4%, brood queen 4%, dire centipede 4%, death knight 3% | 18% |
+| wing 1 from 12, 6 | 44.5 | 12 | 38.5 | 93% | 0.0% | pit fiend 7%, hellhound 7%, fire giant 7%, bone tyrant 6%, storm giant 6%, demon lord 6%, soul reaper 5%, storm drake 5%, primal bear 5%, troll king 5%, dread wraith 5%, grave lord 5%, dire centipede 5%, death knight 4%, brood queen 4% | 18% |
+| wing 1 from 12, 7 | 45.8 | 12 | 39.4 | 94% | 0.0% | pit fiend 7%, hellhound 7%, fire giant 7%, demon lord 6%, storm giant 6%, soul reaper 6%, bone tyrant 6%, primal bear 5%, death knight 5%, storm drake 5%, dire centipede 5%, troll king 5%, dread wraith 4%, grave lord 4%, mountain giant 4%, brood queen 3% | 14% |
+| wing 1 from 12, 8 | 46.9 | 12 | 40.1 | 95% | 0.0% | demon lord 7%, pit fiend 7%, storm giant 7%, hellhound 7%, soul reaper 6%, fire giant 6%, death knight 6%, bone tyrant 6%, dire centipede 6%, primal bear 5%, storm drake 5%, mountain giant 5%, troll king 4%, dread wraith 4%, grave lord 3% | 16% |
+| wing 2 from 12, 1 | 47.9 | 12 | 30.7 | 99% | 0.0% | grave lord 11%, greater demon 10%, dread wraith 9%, brood queen 7%, frost giant 7%, fire giant 7%, troll king 6%, hellhound 5%, storm drake 4%, hill giant 3%, bone tyrant 3% | 27% |
+| wing 2 from 12, 2 | 48.1 | 12 | 32.7 | 99% | 0.0% | grave lord 10%, dread wraith 9%, fire giant 8%, greater demon 8%, brood queen 7%, hellhound 6%, troll king 6%, frost giant 6%, storm drake 5%, bone tyrant 4%, pit fiend 4%, primal bear 3% | 24% |
+| wing 2 from 12, 3 | 48.2 | 12 | 34.4 | 99% | 0.0% | grave lord 8%, fire giant 8%, dread wraith 8%, hellhound 7%, troll king 6%, brood queen 6%, storm drake 6%, greater demon 5%, bone tyrant 5%, pit fiend 5%, frost giant 5%, primal bear 4% | 26% |
+| wing 2 from 12, 4 | 48.4 | 12 | 35.8 | 99% | 0.0% | fire giant 8%, hellhound 8%, grave lord 7%, dread wraith 7%, pit fiend 6%, troll king 6%, bone tyrant 6%, storm drake 6%, brood queen 5%, primal bear 5%, frost giant 4%, greater demon 4%, storm giant 4%, soul reaper 4%, demon lord 3% | 18% |
+| wing 2 from 12, 5 | 48.7 | 12 | 37.3 | 99% | 0.0% | fire giant 8%, hellhound 8%, pit fiend 7%, bone tyrant 6%, grave lord 6%, dread wraith 6%, storm drake 6%, troll king 6%, primal bear 5%, storm giant 5%, soul reaper 5%, demon lord 4%, brood queen 4%, dire centipede 4%, death knight 3% | 18% |
+| wing 2 from 12, 6 | 49.1 | 12 | 38.5 | 98% | 0.0% | pit fiend 7%, hellhound 7%, fire giant 7%, bone tyrant 6%, storm giant 6%, demon lord 6%, soul reaper 5%, storm drake 5%, primal bear 5%, troll king 5%, dread wraith 5%, grave lord 5%, dire centipede 5%, death knight 4%, brood queen 4% | 18% |
+| wing 2 from 12, 7 | 49.5 | 12 | 39.4 | 97% | 0.0% | pit fiend 7%, hellhound 7%, fire giant 7%, demon lord 6%, storm giant 6%, soul reaper 6%, bone tyrant 6%, primal bear 5%, death knight 5%, storm drake 5%, dire centipede 5%, troll king 5%, dread wraith 4%, grave lord 4%, mountain giant 4%, brood queen 3% | 14% |
+| wing 2 from 12, 8 | 50.0 | 12 | 40.1 | 97% | 0.0% | demon lord 7%, pit fiend 7%, storm giant 7%, hellhound 7%, soul reaper 6%, fire giant 6%, death knight 6%, bone tyrant 6%, dire centipede 6%, primal bear 5%, storm drake 5%, mountain giant 5%, troll king 4%, dread wraith 4%, grave lord 3% | 16% |
+| 13 | 50.4 | 12 | 31.8 | 100% | 0.0% | grave lord 13%, stone basilisk 12%, troll king 11%, fire giant 9%, storm drake 7%, bone tyrant 5%, hill giant 5%, brood queen 3%, great serpent 3%, dread wraith 3% | 27% |
+| 14 | 50.5 | 12 | 33.9 | 100% | 0.0% | troll king 11%, grave lord 11%, fire giant 10%, stone basilisk 10%, storm drake 9%, bone tyrant 7%, great serpent 5%, storm giant 4% | 33% |
+| 15 | 50.6 | 12 | 35.6 | 99% | 0.0% | fire giant 10%, troll king 10%, storm drake 10%, grave lord 9%, bone tyrant 9%, stone basilisk 8%, great serpent 7%, storm giant 6%, death knight 3% | 29% |
+| 16 | 50.7 | 12 | 38.1 | 98% | 0.0% | bone tyrant 9%, great serpent 9%, storm drake 9%, storm giant 9%, fire giant 9%, troll king 8%, death knight 7%, grave lord 6%, stone basilisk 5% | 30% |
 
 ## The wings
 
@@ -66,19 +66,19 @@ and **wins** on each of its areas in turn, and its mobs of 3% or more on the las
 | wing | from | mob level | wins | mobs at its bottom |
 |---|---|---|---|---|
 | orc barracks | 4 | 9 | 93% | goblin chief 31%, orc warrior 31%, orc 10%, ogre 7%, orc chieftain 6%, warg 5% |
-| orc barracks | 8 | 13, 14, 15, 18 | 100%, 99%, 97%, 89% | ogre warlord 41%, orc chieftain 17%, troll king 10%, hill giant 6%, troll 4% |
+| orc barracks | 8 | 13, 14, 15, 18 | 100%, 99%, 97%, 88% | ogre warlord 41%, orc chieftain 17%, troll king 10%, hill giant 6%, troll 4% |
 | graveyard | 4 | 10 | 70% | skeleton knight 34%, wraith 34%, ghoul 18% |
-| graveyard | 8 | 14, 15, 19, 26 | 99%, 95%, 81%, 69% | grave lord 34%, wight 26%, dread wraith 23%, bone tyrant 3% |
-| graveyard | 12 | 31, 32, 33, 33, 34, 34, 35, 35 | 89%, 91%, 91%, 91%, 99%, 100%, 99%, 100% | bone tyrant 45%, dread wraith 28%, grave lord 22% |
+| graveyard | 8 | 14, 15, 19, 26 | 99%, 95%, 81%, 70% | grave lord 34%, wight 25%, dread wraith 23%, bone tyrant 3% |
+| graveyard | 12 | 32, 33, 35, 36, 38, 39, 40, 40 | 89%, 86%, 94%, 92%, 95%, 92%, 95%, 95% | soul reaper 24%, death knight 23%, bone tyrant 22%, dread wraith 14%, grave lord 11% |
 | cave | 4 | 9 | 77% | brown bear 37%, cave drake 15%, giant spider 13%, giant scorpion 10%, ochre jelly 6%, giant bat 5% |
-| cave | 8 | 15, 17, 19, 23 | 99%, 95%, 86%, 70% | black pudding 29%, cave bear 20%, brood queen 17%, elder gazer 9%, stone basilisk 7%, storm drake 4% |
-| cave | 12 | 29, 30, 31, 32, 33, 33, 34, 34 | 90%, 89%, 87%, 90%, 99%, 99%, 99%, 98% | storm drake 46%, brood queen 28%, night panther 9%, stone basilisk 4% |
-| fiend pit | 8 | 15, 19, 22, 24 | 91%, 82%, 84%, 87% | greater demon 67%, fire drake 14%, elder gazer 3% |
-| fiend pit | 12 | 29, 31, 34, 36, 38, 40, 41, 41 | 92%, 90%, 87%, 82%, 95%, 92%, 91%, 92% | demon lord 41%, pit fiend 41%, fire giant 8%, greater demon 5% |
+| cave | 8 | 15, 17, 19, 23 | 99%, 95%, 84%, 70% | black pudding 28%, cave bear 20%, brood queen 17%, elder gazer 9%, stone basilisk 7%, storm drake 4% |
+| cave | 12 | 31, 33, 34, 36, 37, 38, 39, 40 | 83%, 77%, 92%, 92%, 92%, 92%, 91%, 93% | dire centipede 22%, primal bear 21%, storm drake 18%, brood queen 11%, great serpent 5%, abyssal ooze 5%, tyrant gazer 4%, night panther 4% |
+| fiend pit | 8 | 15, 19, 22, 25 | 91%, 83%, 85%, 86% | greater demon 64%, fire drake 13%, hellhound 5% |
+| fiend pit | 12 | 31, 33, 35, 37, 38, 40, 40, 41 | 89%, 84%, 98%, 96%, 97%, 94%, 96%, 97% | demon lord 28%, pit fiend 27%, hellhound 25%, fire giant 5%, greater demon 4% |
 | swamp | 4 | 9 | 93% | python 44%, crocodile 32%, ochre jelly 8% |
-| swamp | 8 | 15, 17, 19, 23 | 97%, 94%, 82%, 73% | stone basilisk 43%, basilisk 23%, fire drake 12%, black pudding 11% |
-| fortress | 8 | 16, 18, 21, 24 | 99%, 96%, 92%, 86% | frost giant 33%, hill giant 29%, ogre warlord 10%, troll king 10%, fire giant 6%, grave lord 5% |
-| fortress | 12 | 29, 30, 31, 31, 32, 32, 33, 33 | 98%, 98%, 98%, 98%, 100%, 100%, 99%, 99% | fire giant 40%, troll king 34%, frost giant 11%, grave lord 6% |
+| swamp | 8 | 15, 17, 19, 23 | 97%, 94%, 79%, 74% | stone basilisk 43%, basilisk 23%, fire drake 12%, black pudding 11% |
+| fortress | 8 | 16, 18, 21, 24 | 99%, 96%, 92%, 88% | frost giant 32%, hill giant 29%, ogre warlord 10%, troll king 10%, fire giant 6%, grave lord 5% |
+| fortress | 12 | 30, 31, 33, 34, 36, 37, 39, 40 | 96%, 93%, 98%, 96%, 96%, 94%, 95%, 94% | storm giant 25%, mountain giant 19%, fire giant 19%, troll king 16%, warlord 6%, frost giant 5% |
 
 ## How far a new character gets on floor 0
 

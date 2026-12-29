@@ -238,6 +238,45 @@
       {"item": {"prototype": "greatsword", "quality": "masterwork"}, "p": 0.8},
       {"item": {"prototype": "amulet"}, "p": 0.6},
       {"item": {"prototype": "copper-ring"}, "p": 0.5}
+    ],
+    "warlord": [
+      {"item": {"prototype": "battle-axe", "quality": "masterwork"}, "p": 0.4},
+      {"item": {"prototype": "longsword", "quality": "masterwork"}, "p": 0.6},
+      {"item": {"prototype": "tower-shield", "quality": "fine"}, "p": 0.6},
+      {"item": {"prototype": "plate-armour", "quality": "fine"}, "p": 0.7},
+      {"item": {"prototype": "great-helm", "quality": "fine"}, "p": 0.7},
+      {"item": {"prototype": "gauntlets", "quality": "fine"}, "p": 0.6},
+      {"item": {"prototype": "greaves", "quality": "fine"}, "p": 0.5},
+      {"item": {"prototype": "iron-boots"}, "p": 0.5},
+      {"item": {"prototype": "cloak"}, "p": 0.4}
+    ],
+    "storm-giant": [
+      {"item": {"prototype": "greatsword", "quality": "masterwork"}, "p": 0.6},
+      {"item": {"prototype": "maul", "quality": "masterwork"}, "p": 0.4},
+      {"item": {"prototype": "plate-armour", "quality": "fine"}, "p": 0.6},
+      {"item": {"prototype": "great-helm", "quality": "fine"}, "p": 0.6},
+      {"item": {"prototype": "gauntlets", "quality": "fine"}, "p": 0.5},
+      {"item": {"prototype": "amulet"}, "p": 0.3}
+    ],
+    "death-knight": [
+      {"item": {"prototype": "greatsword", "quality": "masterwork"}, "p": 0.4},
+      {"item": {"prototype": "longsword", "quality": "masterwork"}, "p": 0.6},
+      {"item": {"prototype": "tower-shield", "quality": "masterwork"}, "p": 0.6},
+      {"item": {"prototype": "plate-armour", "quality": "masterwork"}, "p": 0.7},
+      {"item": {"prototype": "great-helm", "quality": "masterwork"}, "p": 0.7},
+      {"item": {"prototype": "gauntlets", "quality": "fine"}, "p": 0.6},
+      {"item": {"prototype": "greaves", "quality": "fine"}, "p": 0.6},
+      {"item": {"prototype": "iron-boots", "quality": "fine"}, "p": 0.5}
+    ],
+    "mountain-giant": [
+      {"item": {"prototype": "great-club", "quality": "masterwork"}, "p": 0.6},
+      {"item": {"prototype": "maul", "quality": "masterwork"}, "p": 0.4},
+      {"item": {"prototype": "great-helm", "quality": "fine"}, "p": 0.4}
+    ],
+    "archdemon": [
+      {"item": {"prototype": "greatsword", "quality": "masterwork"}, "p": 0.8},
+      {"item": {"prototype": "amulet"}, "p": 0.7},
+      {"item": {"prototype": "copper-ring"}, "p": 0.6}
     ]
   }
 }

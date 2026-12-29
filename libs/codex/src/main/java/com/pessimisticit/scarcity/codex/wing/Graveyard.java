@@ -18,7 +18,8 @@ public final class Graveyard extends Wing {
     Map<Rarity, List<String>> natives() {
         return Map.of(
                 Rarity.COMMON, List.of(
-                        "skeleton-knight", "ghoul", "wraith", "wight", "grave-lord", "dread-wraith", "bone-tyrant"),
+                        "skeleton-knight", "ghoul", "wraith", "wight", "grave-lord", "dread-wraith", "bone-tyrant",
+                        "soul-reaper", "death-knight"),
                 Rarity.UNCOMMON, List.of(
                         "skeleton-warrior", "zombie", "skeleton", "ghost"),
                 Rarity.RARE, List.of(
