@@ -22,6 +22,8 @@ export const PREFS = {
   skipBacklog: booleanPreference('scarcity.skipBacklog.v1'),
   /** The map outlines every floor cell under the walls, and a click on one inspects it. */
   showFloorCells: booleanPreference('scarcity.showFloorCells.v1'),
+  /** The inspector's list of an area leaves out what the user's entity doesn't see now; chosen there too. */
+  childrenInSight: booleanPreference('scarcity.childrenInSight.v1'),
   /** What the inspector's list of an area is sorted by; chosen there, not in the dialog. */
   childOrder: choicePreference<ChildOrder>(
     'scarcity.childOrder.v1',

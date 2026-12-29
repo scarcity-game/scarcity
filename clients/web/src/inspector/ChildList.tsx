@@ -1,7 +1,7 @@
 import { formatQuantity } from '../format/units.ts';
 import { PREFS } from '../prefs/catalogue.ts';
 import { usePreference } from '../prefs/store.ts';
-import type { Resource } from '../resources/cache.ts';
+import { isRemembered, type Resource } from '../resources/cache.ts';
 import {
   CHILD_ORDERS,
   isFixture,
@@ -79,6 +79,21 @@ function OrderControl({ measured }: { measured: boolean }) {
   );
 }
 
+/** Whether to list only what the user's entity sees now, not what it remembers. */
+function SightControl() {
+  const [inSight, setInSight] = usePreference(PREFS.childrenInSight);
+  return (
+    <label className="inspector-order">
+      <input
+        type="checkbox"
+        checked={inSight}
+        onChange={(event) => setInSight(event.target.checked)}
+      />{' '}
+      In sight only
+    </label>
+  );
+}
+
 interface ChildListProps {
   parent: Resource;
   resources: Loaded;
@@ -116,12 +131,16 @@ function countOf(fixtures: readonly Resource[]): string {
 function AreaList(props: ChildListProps & { children: Resource[] }) {
   const { parent, resources, own, onSelect, children } = props;
   const [order] = usePreference(PREFS.childOrder);
-  const sorted = ordered(children, order, own);
+  const [inSight] = usePreference(PREFS.childrenInSight);
+  // A spectator sees everything: there is nothing to leave out, nor a way to say so.
+  const shown = own && inSight ? children.filter((child) => !isRemembered(child)) : children;
+  const sorted = ordered(shown, order, own);
   const fixtures = sorted.filter((child) => isFixture(child));
   const rest = { resources, onSelect, from: order === 'nearest' ? own : undefined };
   return (
     <>
       <OrderControl measured={own !== undefined} />
+      {own && <SightControl />}
       <ul className="inspector-children" aria-label={`In ${nameOf(parent)}`}>
         <Rows rows={sorted.filter((child) => !isFixture(child))} {...rest} />
       </ul>

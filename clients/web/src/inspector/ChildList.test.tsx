@@ -83,6 +83,27 @@ describe('what is in an area', () => {
     expect(names().slice(0, 4)).toEqual(['alice', 'cave bat', 'wolf', 'stash']);
   });
 
+  it('leaves out what is only remembered when asked to, and keeps the choice', () => {
+    const wolf = resources.get('entity:wolf')!;
+    const wall = resources.get('entity:w1')!;
+    const remembering = new Map<string, Resource>(resources)
+      .set(wolf.id, { ...wolf, remembered: true })
+      .set(wall.id, { ...wall, remembered: true });
+    render(<ChildList parent={area} resources={remembering} own={alice} onSelect={vi.fn()} />);
+    expect(names()).toContain('wolf');
+    fireEvent.click(screen.getByRole('checkbox', { name: 'In sight only' }));
+    expect(names()).toEqual(['alice', 'cave bat', 'stash', 'stairs down', 'rat corpse']);
+    expect(screen.getByText('1 wall, 1 fixture')).toBeInTheDocument();
+    expect(window.localStorage.getItem('scarcity.childrenInSight.v1')).toBe('true');
+  });
+
+  it('offers a spectator, who sees all, no such choice', () => {
+    window.localStorage.setItem('scarcity.childrenInSight.v1', 'true');
+    show();
+    expect(screen.queryByRole('checkbox')).toBeNull();
+    expect(names()).toContain('wolf');
+  });
+
   it('selects a row', () => {
     const onSelect = show(alice);
     fireEvent.click(screen.getByRole('button', { name: 'wolf' }));
