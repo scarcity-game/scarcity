@@ -93,6 +93,13 @@ async function navigateHover(page: Page, east: number, north: number): Promise<v
   const ppm = Math.min(box.width, box.height) / 20;
   await page.mouse.move(box.x + box.width / 2 + east * ppm, box.y + box.height / 2 - north * ppm);
 }
+/** The way up to the giant rat in sight, 8 m south, to stop 3 m from it. */
+async function navigateChase(page: Page): Promise<void> {
+  await navigateHover(page, 0, -7.96);
+  await page.getByLabel('Stop at').selectOption({ label: '3 m' });
+  await page.getByText(/Up to giant rat/).waitFor();
+}
+
 /** The way round two corners to the western corridor, 6.2 m west and 2.65 m south. */
 async function navigateCorner(page: Page): Promise<void> {
   await navigateHover(page, -6.2, -2.65);
@@ -1156,6 +1163,7 @@ export const scenes: Scene[] = [
     title: 'Dungeon 3',
     show: (page) => navigateHover(page, -6.2, -2.65),
   },
+  { name: 'navigate-chase', path: FOG_PATH, title: 'Dungeon 3', show: navigateChase },
   {
     name: 'arena-zoomed',
     path: `${ARENA_BASE}00`,

@@ -5,15 +5,24 @@ import type { Goal } from './approach.ts';
 import type { StepPost } from './useStepPost.ts';
 import { hpOf, judge, type Situation, type Walk } from './walk.ts';
 
+/** Whether a click goes one step: to a point, with a mob in sight. */
+export function isSingle(goal: Goal | null, inSight: readonly Resource[]): boolean {
+  return goal !== null && 'point' in goal && inSight.length > 0;
+}
+
 /** The walk under way, and why the last one stopped, for a while. */
 export function useWalk() {
   const [walk, setWalk] = useState<Walk | null>(null);
   const [stopped, setStopped] = useState<string | null>(null);
   const clear = useCallback(() => setStopped(null), []);
   useClearAfter(stopped, clear);
-  function start(entity: Resource, goal: Goal) {
+  function start(entity: Resource, goal: Goal, inSight: readonly Resource[]) {
     setStopped(null);
-    setWalk({ entity: entity.id, goal, hp: hpOf(entity), heading: null, legs: [] });
+    setWalk({
+      ...{ entity: entity.id, goal, hp: hpOf(entity), heading: null, legs: [] },
+      mobs: new Set(inSight.map(({ id }) => id)),
+      single: isSingle(goal, inSight),
+    });
   }
   function end(why: string | null) {
     setWalk(null);

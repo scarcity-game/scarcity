@@ -9,8 +9,10 @@ import {
   mobAt,
   navigateButton,
   openMap,
+  PEBBLE,
   pixel,
   stubSocket,
+  THROW_RANGE,
   walkWorld,
   WALL,
   type StepOutcome,
@@ -114,23 +116,126 @@ describe('Navigate: the walk', () => {
   });
 });
 
-describe('Navigate: what prevents it', () => {
-  it('is a mob in sight, which is named', async () => {
+describe('Navigate: with a mob in sight', () => {
+  const seen = { id: GOBLIN, resourceKind: 'entity' };
+
+  it('goes one step at a time to a point, in any direction', async () => {
     const world = walkWorld({ others: [mobAt(23, 23)] });
     const { svg } = await openMap();
-    goTo(svg, 3, 0);
-    expect(screen.getByText("You can't navigate: a goblin is in sight")).toBeInTheDocument();
+    goTo(svg, 3, 4);
+    await waitFor(() => expect(world.steps).toHaveLength(1));
+    expect(world.steps[0]!.x).toBeCloseTo(20.6);
+    expect(world.steps[0]!.y).toBeCloseTo(20.8);
     await aWhile();
-    expect(world.steps).toHaveLength(0);
-    expect(world.asked()).toHaveLength(0);
+    expect(world.steps).toHaveLength(1);
+    expect(screen.queryByText(/Stopped/)).toBeNull();
   });
 
-  it('is not a mob behind a wall, nor an npc', async () => {
+  it('says that a click is one step', async () => {
+    walkWorld({ others: [mobAt(23, 23)] });
+    const { svg } = await openMap();
+    fireEvent.click(navigateButton());
+    fireEvent.pointerMove(svg, { pointerId: 1, ...pixel(5, 0) });
+    expect(await screen.findByText('One step: 1 m, 1 s')).toBeInTheDocument();
+  });
+
+  it('chases one that runs, wherever it is by then', async () => {
+    const world = walkWorld({
+      others: [mobAt(24, 20, { speed: 0.5 })],
+      onStep: (index) => ({
+        changes: [
+          {
+            ...seen,
+            version: 2 + index,
+            set: { position: { x: 24, y: 20 + Math.min(index + 1, 2) } },
+          },
+        ],
+      }),
+    });
+    const { svg } = await openMap();
+    goTo(svg, 4, 0);
+    await waitFor(() => expect(world.steps.length).toBeGreaterThan(3));
+    expect(world.asked().slice(0, 3)).toEqual([20, 21, 22].map((y) => ({ x: 24, y })));
+    await aWhile();
+    const { x, y } = world.steps.at(-1)!;
+    expect(Math.hypot(24 - x, 22 - y)).toBeLessThanOrEqual(0.25 + 0.3 + 0.3);
+  });
+
+  it('stops the chase for another one, or where it was last seen', async () => {
+    const other = mobAt(24, 26, { id: 'entity:other', name: 'orc' });
+    const lost = { ...seen, version: 2, set: { remembered: true } };
+    const comes = { id: other.id, resourceKind: 'entity', version: 2 };
+    const world = walkWorld({
+      others: [mobAt(21.9, 20), { ...other, remembered: true }],
+      onStep: (index) => ({
+        changes: index === 0 ? [lost] : [{ ...comes, set: { remembered: false } }],
+      }),
+    });
+    const { svg } = await openMap();
+    goTo(svg, 1.9, 0);
+    await waitFor(() => expect(world.steps).toHaveLength(2));
+    expect(await screen.findByText('Stopped: an orc is in sight')).toBeInTheDocument();
+  });
+
+  it('says when it got to where the creature was last seen', async () => {
+    const lost = { ...seen, version: 2, set: { remembered: true } };
+    walkWorld({ others: [mobAt(21.9, 20)], onStep: () => ({ changes: [lost] }) });
+    const { svg } = await openMap();
+    goTo(svg, 1.9, 0);
+    expect(await screen.findByText('Stopped: goblin is out of sight')).toBeInTheDocument();
+  });
+
+  it('stops as far from a creature as chosen, with shorter steps as the two close in', async () => {
+    // Both come at 1 m/s: 6 m apart, less 0.55 for their sizes, they are 3 m apart after 1.225 s.
+    let mobX = 26;
+    const world = walkWorld({
+      others: [mobAt(mobX, 20, { speed: 1 })],
+      onStep: (index) => {
+        const from = index === 0 ? 20 : world.steps[index - 1]!.x;
+        mobX -= world.steps[index]!.x - from;
+        return {
+          changes: [{ ...seen, version: 2 + index, set: { position: { x: mobX, y: 20 } } }],
+        };
+      },
+    });
+    const { svg } = await openMap();
+    fireEvent.click(navigateButton());
+    fireEvent.change(screen.getByLabelText('Stop at'), { target: { value: '3' } });
+    fireEvent.click(svg, pixel(6, 0));
+    await waitFor(() => expect(world.steps).toHaveLength(2));
+    await aWhile();
+    expect(world.steps).toHaveLength(2);
+    expect(world.steps[0]!.x).toBeCloseTo(21);
+    expect(mobX - world.steps[1]!.x - 0.55).toBeGreaterThan(2.9);
+    expect(mobX - world.steps[1]!.x - 0.55).toBeLessThan(3.0001);
+  });
+
+  it.each([
+    ['within the throwing range the server gives', [PEBBLE.id], 0.9 * THROW_RANGE],
+    ['at reach with nothing to throw', [], 0.27],
+  ])('stops %s', async (_, children, gap) => {
+    const world = walkWorld({ me: { children }, others: [mobAt(28, 20), PEBBLE] });
+    const { svg } = await openMap();
+    fireEvent.click(navigateButton());
+    fireEvent.change(screen.getByLabelText('Stop at'), { target: { value: 'throw' } });
+    fireEvent.click(svg, pixel(8, 0));
+    const x = 28 - 0.55 - gap;
+    await waitFor(() => expect(world.steps.at(-1)?.x).toBeCloseTo(x), { timeout: 4000 });
+    await aWhile();
+    expect(world.steps.at(-1)!.x).toBeCloseTo(x);
+  });
+
+  it('is not one behind a wall, nor an npc', async () => {
     const npc = mobAt(18, 20, { id: 'entity:npc', entityKind: 'npc', name: 'diver' });
     const world = walkWorld({ others: [WALL, mobAt(24, 20), npc] });
     const { svg } = await openMap();
-    goTo(svg, 0, 0.5);
-    await waitFor(() => expect(world.steps).toEqual([{ x: 20, y: 20.5 }]));
+    goTo(svg, 0, 1.5);
+    await waitFor(() =>
+      expect(world.steps).toEqual([
+        { x: 20, y: 21 },
+        { x: 20, y: 21.5 },
+      ]),
+    );
   });
 });
 
@@ -265,7 +370,7 @@ describe('Navigate: the preview', () => {
     fireEvent.pointerMove(svg, { pointerId: 1, ...pixel(5, 0) });
     expect(await screen.findByText('No known way there')).toBeInTheDocument();
     fireEvent.pointerMove(svg, { pointerId: 1, ...pixel(0.8, 0) });
-    expect(await screen.findByText('diver is within reach')).toBeInTheDocument();
+    expect(await screen.findByText('diver is near enough')).toBeInTheDocument();
   });
 
   it('shows nothing when it is not my turn', async () => {

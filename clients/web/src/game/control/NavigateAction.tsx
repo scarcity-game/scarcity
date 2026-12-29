@@ -2,11 +2,11 @@ import { exactQuantity, formatQuantity, formatRoughQuantity } from '../../format
 import type { Resource } from '../../resources/cache.ts';
 import { resourceName } from '../../resources/resourceName.ts';
 import { ActionError } from './ActionError.tsx';
+import { StopAtSelect } from './StopAtSelect.tsx';
 import { KEY_STEP } from './steps.ts';
 import type { Navigation, Outlook } from './useNavigation.ts';
-import { sightOf } from './walk.ts';
 
-const HELP = `Click the map to go there, round walls. The arrow keys always step ${formatQuantity(KEY_STEP, 'length')}.`;
+const HELP = `Click the map to go there, round walls, or a creature to go up to it, and after it if it runs. With a mob in sight, a click on the floor is one step. The arrow keys always step ${formatQuantity(KEY_STEP, 'length')}.`;
 
 interface Hint {
   text: string;
@@ -29,13 +29,26 @@ function roughly(length: number, duration: number | null): string {
   return duration === null ? far : `${far}, ${formatRoughQuantity(duration, 'time')}`;
 }
 
+/** What a click does with nothing under the pointer. */
+function invitation(mob: Resource | undefined): string {
+  return mob
+    ? 'Click a creature to go up to it, or the floor for one step'
+    : 'Click the map or a creature to go there; Esc to leave';
+}
+
+/** "Up to goblin: " */
+function purposeOf(aim: Resource | null, mob: Resource | undefined): string {
+  if (aim) return `Up to ${resourceName(aim)}: `;
+  return mob ? 'One step: ' : '';
+}
+
 /** The way under the pointer. */
-function previewOf({ aim, length, duration, pending, blocked }: Outlook): string {
+function previewOf(outlook: Outlook, mob: Resource | undefined): string {
+  const { aim, length, duration, pending, blocked } = outlook;
   if (blocked) return 'No known way there';
   if (pending) return 'Looking for a way';
-  if (length) return `${aim ? `Up to ${resourceName(aim)}: ` : ''}${roughly(length, duration)}`;
-  if (aim) return `${resourceName(aim)} is within reach`;
-  return 'Click the map or a creature to go there; Esc to leave';
+  if (length) return `${purposeOf(aim, mob)}${roughly(length, duration)}`;
+  return aim ? `${resourceName(aim)} is near enough` : invitation(mob);
 }
 
 /** What Navigate tells beside its button. */
@@ -43,9 +56,8 @@ export function hintOf(navigation: Navigation, myTurn: boolean): Hint {
   const { walking, stopped, mob, outlook } = navigation;
   if (walking) return progressOf(outlook);
   if (stopped !== null) return { text: `Stopped: ${stopped}` };
-  if (mob) return { text: `You can't navigate: ${sightOf(mob)}` };
   if (!myTurn) return { text: 'Waiting for your turn' };
-  return { text: previewOf(outlook) };
+  return { text: previewOf(outlook, mob) };
 }
 
 /** The action bar's `step`: Navigate turns going where the map is clicked on and off. */
@@ -66,6 +78,7 @@ export function NavigateAction(props: {
       >
         Navigate
       </button>
+      {navigation.active && <StopAtSelect />}
       {navigation.active && (
         <span className="navigate-hint" role="status" title={hint.title}>
           {hint.text}
