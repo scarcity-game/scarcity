@@ -7,15 +7,21 @@ import {
 } from '../../api/intents.ts';
 import { useAuth } from '../../auth/AuthProvider.tsx';
 import type { Resource } from '../../resources/cache.ts';
+import type { Request } from '../../resources/worldApi.ts';
 import { useClearAfter } from '../useWait.ts';
 
 export interface ActionPost {
   /** The buttons are usable: it is the entity's turn, no post is in flight, the view is up to date. */
   ready: boolean;
   error: string | null;
-  /** Posts the action for the entity, on the version the view holds; tells `answered` the answer, null for a refusal. */
-  post: (actionSpec: ActionSpec, answered?: (result: IntentResult | null) => void) => void;
+  /** Posts the action for the entity, on the version the view holds. */
+  post: (actionSpec: ActionSpec) => void;
+  /** The same for what else advances the entity as an intent does; tells `answered` the answer, null for a refusal. */
+  send: <T extends IntentResult>(ask: Ask<T>, answered?: (result: T | null) => void) => void;
 }
+
+/** Asks something of the server for the `entity`, chosen on `ifVersion` of it. */
+type Ask<T> = (request: Request, entity: string, ifVersion: number) => Promise<T>;
 
 interface Outcome {
   busy: boolean;
@@ -24,15 +30,14 @@ interface Outcome {
   settled: number;
 }
 
-/** Posting actions for `entity`, one at a time, only on its turn. */
-export function useActionPost(entity: Resource, myTurn: boolean): ActionPost {
+/** Sending something for the entity on `version` of it, and what became of the last. */
+function useSend(id: string, version: number) {
   const { authRequest } = useAuth();
   const [outcome, setOutcome] = useState<Outcome>({ busy: false, error: null, settled: 0 });
-  const { id, version } = entity;
-  const post = useCallback(
-    (actionSpec: ActionSpec, answered?: (result: IntentResult | null) => void) => {
+  const send = useCallback(
+    <T extends IntentResult>(ask: Ask<T>, answered?: (result: T | null) => void) => {
       setOutcome((previous) => ({ ...previous, busy: true, error: null }));
-      postAction(authRequest, id, actionSpec, version).then(
+      ask(authRequest, id, version).then(
         (result) => {
           setOutcome({ busy: false, error: null, settled: result.version });
           answered?.(result);
@@ -50,6 +55,18 @@ export function useActionPost(entity: Resource, myTurn: boolean): ActionPost {
     [],
   );
   useClearAfter(outcome.error, clearError);
+  return { outcome, send };
+}
+
+/** Posting actions for `entity`, one at a time, only on its turn. */
+export function useActionPost(entity: Resource, myTurn: boolean): ActionPost {
+  const { id, version } = entity;
+  const { outcome, send } = useSend(id, version);
+  const post = useCallback(
+    (actionSpec: ActionSpec) =>
+      send((request, entityId, ifVersion) => postAction(request, entityId, actionSpec, ifVersion)),
+    [send],
+  );
   const ready = myTurn && !outcome.busy && version >= outcome.settled;
-  return { ready, error: outcome.error, post };
+  return { ready, error: outcome.error, post, send };
 }

@@ -103,6 +103,9 @@ class FogApiTest extends WorldTest {
                 .isEqualTo(404);
         assertThat(read("resources/by-id?id=" + hidden.getFirst() + "&id=" + player).path("items"))
                 .extracting(item -> item.path("id").asString()).containsExactly(player);
+        assertThat(get(port, "/api/world/where?from=" + areaId + "&entity=" + hidden.getFirst(),
+                TestSupport.userToken(SUB)).statusCode()).as("nor told where it is").isEqualTo(404);
+        assertThat(read("where?entity=" + player, SPECTATOR).path("area").asString()).isEqualTo(areaId);
         for (String path : List.of("resources?type=entity&size=200&game=" + made.path("game").asString(),
                 "resources/" + areaId, "resources/" + areaId + "/versions", "log?area=" + areaId)) {
             String shown = read(path).toString();

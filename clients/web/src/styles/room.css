@@ -345,6 +345,10 @@
   font-variant-numeric: tabular-nums;
 }
 
+.rest-hint {
+  opacity: 0.8;
+}
+
 .action-bar-gap {
   flex: 1 1 0;
 }

@@ -21,6 +21,7 @@ import com.pessimisticit.scarcity.world.seed.Levels;
 import com.pessimisticit.scarcity.world.seed.WorldIds;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Test;
@@ -111,6 +112,62 @@ class CrossingTest extends WorldTest {
                 .hasSizeGreaterThan(4);
         assertThat(store.children(below, ResourceKind.CELL, 0, 50).total())
                 .as("the level's cells (#353)").isGreaterThan(4);
+    }
+
+    /** Where clients are told that {@code entity} is; null when they aren't. */
+    private String where(String entity, String from) throws Exception {
+        var response = get(port, "/api/world/where?entity=" + entity + (from == null ? "" : "&from=" + from), token());
+        if (response.statusCode() == 404) {
+            return null;
+        }
+        assertThat(response.statusCode()).as(response.body()).isEqualTo(200);
+        assertThat(json(response).path("game").asString()).isEqualTo(WorldIds.GAME);
+        return json(response).path("area").asString();
+    }
+
+    @Test
+    void whereTheTravellerIsIsKnownOnItsWayAndOnceItIsThere() throws Exception {
+        setUp();
+        assertThat(where(HERO, null)).isEqualTo(WorldIds.AREA);
+        traverse(HERO, STAIRS);
+        acts(waitIntent(WorldIds.ORBITER, 1.0), ORBITAL);
+        String below = store.areaOf(((Stairs) entity(STAIRS)).to()).orElseThrow();
+        assertThat(store.exists(HERO)).as("the hero is still on its way").isFalse();
+        assertThat(where(HERO, WorldIds.AREA)).isEqualTo(below);
+        assertThat(where(HERO, null)).as("nothing shows it").isNull();
+        mouseWaits(mouseIn(below));
+        assertThat(where(HERO, WorldIds.AREA)).isEqualTo(below);
+        assertThat(where(HERO, null)).isEqualTo(below);
+        assertThat(where("entity:00000000-0000-4000-8000-0000000000ff", WorldIds.AREA)).isNull();
+        assertThat(where(below, null)).as("no entity").isNull();
+        assertThat(get(port, "/api/world/where", token()).statusCode()).isEqualTo(400);
+        assertThat(get(port, "/api/world/where?entity=" + HERO, null).statusCode()).isEqualTo(401);
+    }
+
+    @Test
+    void whereAMobIsThatWasSeenTakingTheStairsIsKnownFromItsDepartureOnly() throws Exception {
+        setUp();
+        crossFirst();
+        String goblin = "entity:00000000-0000-4000-8000-0000000000d2";
+        tx.executeWithoutResult(_ -> store.create(Prototypes.standard().get("goblin")
+                .withPosition(new Position(3.0, 2.0)).withId(goblin), WorldIds.AREA));
+        String pair = ((Stairs) entity(STAIRS)).to();
+        String below = store.areaOf(pair).orElseThrow();
+        traverse(HERO, pair);
+        mouseWaits(mouseIn(below));
+        String takes = "{\"entity\":\"" + goblin + "\",\"actionSpec\":{\"type\":\"traverse\",\"params\":{\"stairs\":\""
+                + STAIRS + "\"}}}";
+        for (int turn = 0; turn < 20 && store.areaOf(goblin).equals(Optional.of(WorldIds.AREA)); turn++) {
+            String up = area().activeEntity().entity();
+            if (up.equals(goblin)) {
+                acts(store.exists(HERO) ? takes : waitIntent(goblin, 1.0), TestSupport.serviceToken("brawler"));
+            } else {
+                acts(waitIntent(up, 1.0), up.equals(HERO) ? token() : ORBITAL);
+            }
+        }
+        assertThat(store.areaOf(HERO)).contains(WorldIds.AREA);
+        assertThat(where(goblin, WorldIds.AREA)).as("the hero saw where it went").isEqualTo(below);
+        assertThat(where(goblin, null)).as("but doesn't see it there").isNull();
     }
 
     @Test

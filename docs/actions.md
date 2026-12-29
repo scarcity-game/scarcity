@@ -535,7 +535,7 @@ The answer is an intent's, with `more`, and once that is false why in `ended`:
 | `blocked` | something it touches keeps it from a step, or it can get no nearer |
 | `gone` | the creature isn't in the player's view, or isn't where it was last seen |
 | `out-of-sight` | it is near enough to where the creature was last seen, and doesn't see it |
-| `hurt` | the step cost it hp |
+| `hurt` | the step cost it hp, whatever it regained meanwhile |
 | `mob-in-sight` | a mob is in sight that wasn't before the step: `mob`, the nearest. Never the one gone up to |
 | `cut-short` | the step was interrupted |
 | `one-step` | to a point, with a mob in sight when it set out |
@@ -546,6 +546,28 @@ or is itself, or `item` isn't one it can throw. An entity that isn't in the view
 
 A mob that comes into sight doesn't end the step under way, so it may be in sight for up to a
 second of the walk.
+
+### Resting until whole
+`POST /api/world/rest` (a user's or a service's JWT) rests a creature until it has all its hp back,
+for at most a minute of game time. **The caller sends it again while the answer says `more`**,
+as for `go`.
+
+```json
+{"entity": "entity:…", "ifVersion": 812}
+```
+
+It is one ordinary `rest` with `untilWhole`, an intent like any other. The answer is that of `go`,
+with these in `ended`:
+
+| `ended` | when |
+|---|---|
+| `whole` | it has all its hp, or has none to get back |
+| `hurt` | it lost hp, whatever it regained meanwhile |
+| `mob-in-sight` | a mob is in sight that wasn't before the rest: `mob`, the nearest |
+| `cut-short` | anything else ended the rest early: a noise |
+
+One that is whole already is over at once: no game time passes and nothing is written. The
+statuses are an intent's, then too.
 
 ### The way there
 `GET /api/world/way?entity=<entity>&x=<m>&y=<m>`, or `…&to=<entity>&distance=<distance>&item=<item>`
@@ -574,3 +596,20 @@ plan a way themselves**, and ask again after each step.
 400 when a parameter is missing, `x` or `y` isn't a finite number or `distance` isn't one, 401 as
 above, 404 for an entity that doesn't exist or isn't in the
 view, 422 as for `go`.
+
+### Where an entity is
+`GET /api/world/where?entity=<entity>&from=<area>` (a user's or a service's JWT) says which area an entity
+is in now, for a client that follows it from area to area:
+
+```json
+{"game": "game:…", "area": "area:…"}
+```
+
+It tells nothing that the resource API and the log don't (`resources.md`, "What a player sees"):
+- The area that shows the entity, not as `remembered`.
+- Else, with `from`, the area it left that one for: the `toArea` of its `depart`, if that is
+  the last the log of `from` tells of it. So an entity still on its way is known, and so is where a mob
+  went that the character saw taking the stairs.
+
+400 without `entity`, 401 as above, 404 when neither says: it is unknown, dead or out of sight, and
+nothing says which.

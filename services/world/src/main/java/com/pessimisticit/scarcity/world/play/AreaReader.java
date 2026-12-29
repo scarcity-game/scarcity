@@ -1,10 +1,14 @@
 package com.pessimisticit.scarcity.world.play;
 
 import com.pessimisticit.scarcity.resourcemodel.ResourceStore;
+import com.pessimisticit.scarcity.world.db.AreaLogReader;
 import com.pessimisticit.scarcity.world.db.AreaRepository;
 import com.pessimisticit.scarcity.world.db.SeenAreas;
+import com.pessimisticit.scarcity.world.engine.IntentRejected;
+import com.pessimisticit.scarcity.world.model.Controller;
 import com.pessimisticit.scarcity.world.model.InvalidAction;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
+import java.util.Optional;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
@@ -17,13 +21,15 @@ class AreaReader {
     private final ResourceStore resourceStore;
     private final AreaRepository areaRepository;
     private final SeenAreas seenAreas;
+    private final AreaLogReader areaLogReader;
     private final TransactionTemplate readOnly;
 
     AreaReader(ResourceStore resourceStore, AreaRepository areaRepository, SeenAreas seenAreas,
-            PlatformTransactionManager transactionManager) {
+            AreaLogReader areaLogReader, PlatformTransactionManager transactionManager) {
         this.resourceStore = resourceStore;
         this.areaRepository = areaRepository;
         this.seenAreas = seenAreas;
+        this.areaLogReader = areaLogReader;
         this.readOnly = new TransactionTemplate(transactionManager);
         this.readOnly.setReadOnly(true);
         this.readOnly.setIsolationLevel(TransactionDefinition.ISOLATION_REPEATABLE_READ);
@@ -81,6 +87,37 @@ class AreaReader {
             }
             return shown;
         });
+    }
+
+    /**
+     * {@link #shownWith} for {@code caller} to act for {@code entity}.
+     *
+     * @throws IntentRejected if {@code caller} doesn't control it
+     */
+    AreaView shownTo(Controller caller, String entity) {
+        AreaView shown = shownWith(entity);
+        if (!caller.equals(shown.peek(entity).controller())) {
+            throw new IntentRejected(IntentRejected.Reason.NOT_CONTROLLED, "the caller doesn't control " + entity);
+        }
+        return shown;
+    }
+
+    /** An area and its game. */
+    record Place(String game, String area) {
+    }
+
+    /**
+     * Where {@code entity} is: the area clients are shown it in, else the one its departure from {@code from} took it
+     * to, as they read it in the log, whether or not it has arrived.
+     *
+     * @param from the area it was in before; null: not known
+     * @throws UnknownEntity if neither says
+     */
+    Place placeOf(String entity, String from) {
+        return readOnly.execute(_ -> seenAreas.areaShowing(entity)
+                .or(() -> from == null ? Optional.empty() : areaLogReader.departedTo(from, entity))
+                .flatMap(area -> resourceStore.parentOf(area).map(game -> new Place(game, area)))
+                .orElseThrow(() -> new UnknownEntity(entity)));
     }
 
     /** The area {@code areaId} as clients are shown it. */

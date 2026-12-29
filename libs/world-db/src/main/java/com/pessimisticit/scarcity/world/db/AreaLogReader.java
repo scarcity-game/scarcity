@@ -1,12 +1,15 @@
 package com.pessimisticit.scarcity.world.db;
 
 import com.pessimisticit.scarcity.world.model.WorldJson;
+import com.pessimisticit.scarcity.world.model.rules.Depart;
 import com.pessimisticit.scarcity.world.model.rules.LogTag;
 import com.pessimisticit.scarcity.world.model.rules.MessageType;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 import org.springframework.jdbc.core.JdbcTemplate;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
@@ -52,6 +55,26 @@ public final class AreaLogReader {
         out.set("entries", entries(areaId, after, limit, kind));
         out.setAll(bounds);
         return out;
+    }
+
+    /**
+     * The area {@code entity} left {@code areaId} for: where its departure took it, if that is the last that can be
+     * read of it in that log. One that did anything there since came back.
+     */
+    public Optional<String> departedTo(String areaId, String entity) {
+        ObjectNode named = JsonNodeFactory.instance.objectNode();
+        named.putObject("loggedEffect").putObject("params").put("entity", entity);
+        ObjectNode changed = JsonNodeFactory.instance.objectNode();
+        changed.putArray("changes").addObject().put("id", entity);
+        String shown = shownAsSeen(areaId) ? "seen" : "body";
+        return jdbc.query("""
+                SELECT %1$s->'loggedEffect'->>'type' AS effect, %1$s->'result'->>'toArea' AS to_area FROM area_log
+                 WHERE area_id = ? AND %1$s IS NOT NULL AND (resource = ? OR %1$s @> ?::jsonb OR %1$s @> ?::jsonb)
+                 ORDER BY seq DESC LIMIT 1
+                """.formatted(shown),
+                (rs, _) -> Depart.INSTANCE.name().equals(rs.getString("effect")) ? rs.getString("to_area") : null,
+                areaId, entity, WorldJson.MODEL.toJson(named), WorldJson.MODEL.toJson(changed))
+                .stream().filter(Objects::nonNull).findFirst();
     }
 
     private ArrayNode entries(String areaId, long after, int limit, String kind) {

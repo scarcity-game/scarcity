@@ -1,6 +1,7 @@
 import { act, fireEvent, screen } from '@testing-library/react';
 import { vi } from 'vitest';
 import type { Point } from '../resources/fields.ts';
+import type { RestEnd } from '../api/rest.ts';
 import type { Destination, WalkEnd } from '../api/way.ts';
 import { ALICE, json, mockApi, storeTestSession, type RecordedRequest } from './mockApi.ts';
 import { toward } from '../game/control/steps.ts';
@@ -32,6 +33,11 @@ export interface StepOutcome {
   mob?: string;
 }
 
+interface RestOutcome {
+  ended?: RestEnd;
+  mob?: string;
+}
+
 interface WorldOptions {
   me?: Record<string, unknown>;
   others?: State[];
@@ -41,8 +47,8 @@ interface WorldOptions {
   way?: (to: Point) => Point[] | null | Promise<Point[] | null>;
   /** The way is only the one step a walk takes. */
   oneStep?: boolean;
-  /** The game time after the nth action but a step, from 0; 11 by default. */
-  onRest?: (index: number) => number;
+  /** Why the nth rest to full, from 0, is over, and the mob for that; there is more by default. */
+  onRest?: (index: number) => RestOutcome;
   /** The outcome of the nth step, from 0; a promise holds the answer back. */
   onStep?: (index: number) => StepOutcome | Promise<StepOutcome>;
 }
@@ -94,6 +100,15 @@ function placeOf(to: Point | string, others: State[]): Point {
   return others.find(({ id }) => id === to)!.position as Point;
 }
 
+function restsOf(requests: RecordedRequest[]): unknown[] {
+  return requests.filter(({ path }) => path === '/api/world/rest').map(({ body }) => body);
+}
+
+function restAnswer(version: number, outcome: RestOutcome): Response {
+  const more = outcome.ended === undefined;
+  return json(200, { area: AREA, time: 70, logSeq: 0, version, more, ...outcome });
+}
+
 /**
  * The user's character at (20, 20), 1 m/s and at version 5, in an area whose server moves it. The map follows it framed
  * to its vision: at 200 x 200 px that is 10 px a metre, with the character's place at the start at pixel (100, 100).
@@ -105,7 +120,7 @@ export function walkWorld({
   way,
   oneStep = false,
   onStep,
-  onRest = () => 11,
+  onRest = () => ({}),
 }: WorldOptions = {}) {
   let version = 5;
   let areaVersion = 3;
@@ -156,7 +171,7 @@ export function walkWorld({
     if (actionSpec.type === 'step') return move(actionSpec.params.to);
     otherActions.push(actionSpec);
     version += 1;
-    return json(200, { area: AREA, time: onRest(otherActions.length - 1), logSeq: 0, version });
+    return json(200, { area: AREA, time: 11, logSeq: 0, version });
   }
   async function plan({ path }: RecordedRequest) {
     const query = new URL(path, 'http://test').searchParams;
@@ -182,6 +197,10 @@ export function walkWorld({
     'GET /api/world/way': plan,
     'GET /api/world/odds/throw': () => json(200, { range: 4, distance: 5 }),
     'POST /api/world/go': go,
+    'POST /api/world/rest': () => {
+      version += 1;
+      return restAnswer(version, onRest(restsOf(api.requests).length - 1));
+    },
     'POST /api/world/intents': intent,
   });
   return {
@@ -194,6 +213,8 @@ export function walkWorld({
         .map(({ body }) => ({ ...(body as Change), entity: undefined, ifVersion: undefined })),
     /** The posted actions that were no steps. */
     otherActions,
+    /** Each request to rest to full. */
+    rests: () => restsOf(api.requests),
     /** The queries for a way, without the entity: an object of their keys. */
     asked: () =>
       api.requests

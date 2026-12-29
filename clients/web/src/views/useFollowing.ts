@@ -1,14 +1,15 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
+import { getWhere } from '../api/where.ts';
 import { useAuth } from '../auth/AuthProvider.tsx';
 import { ownEntity } from '../game/turn.ts';
-import { departedToArea } from '../log/results.ts';
-import type { LogEntry } from '../log/types.ts';
 import type { Resource } from '../resources/cache.ts';
 import { areaPath } from '../resources/routeIds.ts';
 
-/** How long a follower waits for the log to say where the entity went, then takes it to be gone. */
+/** How long a follower waits to learn where the entity went, or for it to come back, then takes it to be gone. */
 const LOST_MS = 10_000;
+/** How long after a question that failed it is asked again. */
+const RETRY_MS = 1000;
 
 /** The entity this spectator follows (browser state, never game state), if any. Off by default. */
 export interface Following {
@@ -59,66 +60,59 @@ export function useFollowing(where: Where): Following {
   return { followedId, framing, follow, stop };
 }
 
-function touches(entry: LogEntry, entityId: string): boolean {
-  return (
-    entry.resource === entityId ||
-    entry.loggedEffect?.params?.entity === entityId ||
-    entry.changes.some((change) => change.id === entityId)
-  );
-}
-
-/**
- * The area `entityId` left this one for, from the `depart` entry of its crossing (its `result`
- * names `toArea`, docs/action-types.md): undefined unless the newest entry that touches the entity
- * is that departure. A later entry (it came back, and moves here) makes an older departure stale.
- */
-export function departedTo(entries: readonly LogEntry[], entityId: string): string | undefined {
-  const newest = newestTouching(entries, entityId);
-  return newest && departureArea(newest);
-}
-
-function newestTouching(entries: readonly LogEntry[], entityId: string): LogEntry | undefined {
-  let newest: LogEntry | undefined;
-  for (const entry of entries) {
-    if ((newest === undefined || entry.seq > newest.seq) && touches(entry, entityId))
-      newest = entry;
-  }
-  return newest;
-}
-
-/** The `toArea` of a `depart` effect entry; undefined for any other entry. */
-function departureArea(entry: LogEntry): string | undefined {
-  if (entry.kind !== 'effect' || entry.loggedEffect?.type !== 'depart') return undefined;
-  return departedToArea(entry) || undefined;
-}
-
 function holds(resources: ReadonlyMap<string, Resource>, areaId: string, entityId: string | null) {
   return entityId !== null && (resources.get(areaId)?.children.includes(entityId) ?? false);
 }
 
-/** The area page: what it holds now, and its log. */
+/** The area page, and what it holds now. */
 interface Where {
   resources: ReadonlyMap<string, Resource>;
-  logEntries: readonly LogEntry[];
   areaId: string;
   gameId: string;
 }
 
 interface FollowAcross extends Where {
   followedId: string | null;
-  /** The entity left this area, and the log names no area it went to. */
+  /** The entity left this area, and the server doesn't say where to. */
   onLost: () => void;
+}
+
+/** The area the server says `entityId` went to from `areaId`; undefined until it does, and for no entity. */
+function useWhereabouts(entityId: string | null, areaId: string): string | undefined {
+  const { authRequest } = useAuth();
+  const [found, setFound] = useState<{ key: string; area: string } | null>(null);
+  const key = `${areaId}|${entityId}`;
+  useEffect(() => {
+    if (entityId === null) return;
+    const asking = new AbortController();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    function ask(id: string) {
+      getWhere(authRequest, id, areaId, asking.signal).then(
+        (place) => {
+          if (place && !asking.signal.aborted) setFound({ key, area: place.area });
+        },
+        () => {
+          if (!asking.signal.aborted) timer = setTimeout(() => ask(id), RETRY_MS);
+        },
+      );
+    }
+    ask(entityId);
+    return () => {
+      asking.abort();
+      clearTimeout(timer);
+    };
+  }, [authRequest, entityId, areaId, key]);
+  return entityId !== null && found?.key === key ? found.area : undefined;
 }
 
 /**
  * A follower goes where the followed entity goes: when it leaves this area (stairs) the spectator
- * moves to the area its `depart` log entry names, and follows on there; the entity may still be
- * between areas, and turns up when it arrives. The entry comes after the change that removes the
- * entity, so it is awaited for {@link LOST_MS}. Without a followed entity nothing moves the
- * spectator, whoever leaves.
+ * moves to the area the server says it is in, and follows on there; the entity may still be
+ * between areas, and turns up when it arrives. One the server doesn't know the way of is waited for
+ * for {@link LOST_MS}. Without a followed entity nothing moves the spectator, whoever leaves.
  */
 export function useFollowAcross(props: FollowAcross): void {
-  const { resources, logEntries, areaId, gameId, followedId, onLost } = props;
+  const { resources, areaId, gameId, followedId, onLost } = props;
   const navigate = useNavigate();
   const here = holds(resources, areaId, followedId);
   // The area and entity this spectator has seen the entity in: it can only leave from there.
@@ -126,12 +120,7 @@ export function useFollowAcross(props: FollowAcross): void {
   const [seenKey, setSeenKey] = useState<string | null>(null);
   if (here && seenKey !== key) setSeenKey(key);
   const gone = followedId !== null && !here && seenKey === key;
-  const toArea = gone
-    ? departedTo(
-        logEntries.filter((entry) => entry.area === areaId),
-        followedId,
-      )
-    : undefined;
+  const toArea = useWhereabouts(gone ? followedId : null, areaId);
   useEffect(() => {
     if (toArea === undefined || toArea === areaId) return;
     navigate(areaPath(gameId, toArea), { replace: true });
