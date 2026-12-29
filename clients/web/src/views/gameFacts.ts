@@ -23,8 +23,11 @@ export interface Owner {
   username: string;
 }
 
+/** A game, or an event of one, that may say its status. */
+type HasStatus = Readonly<Record<string, unknown>>;
+
 /** A game without a status is open, as the server reads it. */
-export function gameStatus(game: ResourceBody): string {
+export function gameStatus(game: HasStatus): string {
   return typeof game.status === 'string' ? game.status : 'open';
 }
 
@@ -34,7 +37,7 @@ export function isPlayable(game: ResourceBody): boolean {
 }
 
 /** "Open", or "Closed: abandoned by its owner". */
-export function statusText(game: ResourceBody): string {
+export function statusText(game: HasStatus): string {
   const label = STATUS_LABELS[gameStatus(game)] ?? gameStatus(game);
   const because = typeof game.closedBecause === 'string' ? game.closedBecause : null;
   if (because === null) return label;

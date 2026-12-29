@@ -12,6 +12,8 @@ import {
   wonGame,
   ARCHIVED_GAME,
   archivedGame,
+  keptEvents,
+  keptTotals,
   scores,
   DESCENT,
   descent,
@@ -322,10 +324,24 @@ function scoresReply(params: URLSearchParams): Reply {
   });
 }
 
-/** The lists beside the resources: the scores and the log. */
+/** What is kept of games: totals for the list, and one game's totals and events. */
+function keptReply(pathname: string, params: URLSearchParams): Reply | null {
+  if (pathname === '/api/world/games/totals') {
+    const items = params
+      .getAll('game')
+      .slice(1)
+      .map((game) => ({ game, totals: keptTotals }));
+    return ok({ items });
+  }
+  if (!pathname.endsWith('/aggregates')) return null;
+  return ok({ totals: keptTotals, events: keptEvents });
+}
+
+/** The lists beside the resources: the scores, what is kept of games, and the log. */
 function listReply(pathname: string, params: URLSearchParams): Reply | null {
   if (pathname === '/api/world/scores') return scoresReply(params);
-  return pathname === '/api/world/log' ? logReply(params) : null;
+  if (pathname === '/api/world/log') return logReply(params);
+  return keptReply(pathname, params);
 }
 
 /** The reply to a request, or null for a path the mock does not know. */
