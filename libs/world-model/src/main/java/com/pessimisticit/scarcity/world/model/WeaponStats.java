@@ -52,6 +52,12 @@ public record WeaponStats(
                 finesse);
     }
 
+    /** This weapon with its reach and strike time times these factors (a mob's build). */
+    public WeaponStats sized(double reachFactor, double timeFactor) {
+        return new WeaponStats(skill, damage, damageTypes, accuracy, reach * reachFactor, strikeTime * timeFactor,
+                finesse);
+    }
+
     /**
      * This weapon varied as a generated resource's values are ({@link Draws#vary}, sd {@link Draws#VARIATION} of
      * each, unlogged), drawn in the order damage, accuracy, reach, strike time.

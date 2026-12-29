@@ -33,7 +33,7 @@ public final class DireCentipede extends Centipede implements Swarm {
                 .radius(0.85)
                 .hp(92.0)
                 .level(45.0)
-                .challenge(0.65)
+                .challenge(0.64)
                 .strength(17.0)
                 .dexterity(14.0)
                 .intelligence(1.0)

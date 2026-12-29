@@ -31,7 +31,7 @@ public final class Toadstool extends Fungus implements Aberration {
                 .radius(0.2)
                 .hp(5.0)
                 .level(1.3)
-                .challenge(0.053)
+                .challenge(0.057)
                 .strength(1.5)
                 .dexterity(1.0)
                 .intelligence(1.0)

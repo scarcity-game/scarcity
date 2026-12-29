@@ -31,7 +31,7 @@ public final class SkeletonWarrior extends Skeletal implements Undead {
                 .radius(0.27)
                 .hp(14.0)
                 .level(4.8)
-                .challenge(0.5)
+                .challenge(0.49)
                 .strength(4.0)
                 .dexterity(5.0)
                 .intelligence(1.0)

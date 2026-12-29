@@ -33,7 +33,7 @@ public final class NightPanther extends Feline implements Beast {
                 .radius(0.45)
                 .hp(54.0)
                 .level(34.0)
-                .challenge(0.93)
+                .challenge(0.92)
                 .strength(11.0)
                 .dexterity(17.0)
                 .intelligence(3.0)

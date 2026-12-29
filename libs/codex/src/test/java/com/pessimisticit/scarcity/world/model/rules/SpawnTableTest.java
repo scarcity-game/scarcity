@@ -97,7 +97,7 @@ class SpawnTableTest {
         double ogre = Prototypes.standard().get("ogre").radius();
         SplittableRandom rng = new SplittableRandom(1);
         for (int i = 0; i < 500; i++) {
-            assertThat(Prototypes.standard().get(DUNGEON.draw(rng, 30, ogre)).radius()).isLessThanOrEqualTo(ogre);
+            assertThat(DUNGEON.draw(rng, 30, ogre).radius()).isLessThanOrEqualTo(ogre);
         }
     }
 
@@ -107,7 +107,7 @@ class SpawnTableTest {
         int draws = 20_000;
         int rats = 0;
         for (int i = 0; i < draws; i++) {
-            rats += DUNGEON.draw(rng, 0, 10.0).equals("giant-rat") ? 1 : 0;
+            rats += DUNGEON.draw(rng, 0, 10.0).species().prototype().equals("giant-rat") ? 1 : 0;
         }
         assertThat((double) rats / draws).isCloseTo(DUNGEON.chances(0).get("giant-rat"), within(0.015));
     }

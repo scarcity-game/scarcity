@@ -33,7 +33,7 @@ public final class Wolf extends Canine implements Beast {
                 .radius(0.3)
                 .hp(10.0)
                 .level(3.9)
-                .challenge(0.63)
+                .challenge(0.64)
                 .strength(3.0)
                 .dexterity(8.0)
                 .intelligence(2.0)

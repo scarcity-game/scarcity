@@ -33,7 +33,7 @@ public final class StoneBasilisk extends Lizard implements Reptile {
                 .radius(0.65)
                 .hp(62.0)
                 .level(28.0)
-                .challenge(0.53)
+                .challenge(0.56)
                 .strength(13.0)
                 .dexterity(6.0)
                 .intelligence(2.0)

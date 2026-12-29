@@ -39,6 +39,11 @@ public record Attributes(double level, double strength, double dexterity, double
         return new Attributes(level, newStrength, dexterity, intelligence);
     }
 
+    /** The same with this dexterity. */
+    public Attributes withDexterity(double newDexterity) {
+        return new Attributes(level, strength, newDexterity, intelligence);
+    }
+
     /** Checks an entity's flat keys: all four or none, and each above 0 when there are. */
     static void checkAllOrNone(Double level, Double strength, Double dexterity, Double intelligence) {
         boolean any = level != null || strength != null || dexterity != null || intelligence != null;

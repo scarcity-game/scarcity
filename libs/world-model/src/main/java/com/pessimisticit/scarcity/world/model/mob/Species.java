@@ -3,9 +3,11 @@ package com.pessimisticit.scarcity.world.model.mob;
 import com.pessimisticit.scarcity.world.model.Appearance;
 import com.pessimisticit.scarcity.world.model.Controller;
 import com.pessimisticit.scarcity.world.model.Creature;
+import com.pessimisticit.scarcity.world.model.Draws;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Mob;
 import com.pessimisticit.scarcity.world.model.Progression;
+import com.pessimisticit.scarcity.world.model.Skills;
 import com.pessimisticit.scarcity.world.model.rules.PickUp;
 import com.pessimisticit.scarcity.world.model.rules.Sleep;
 import com.pessimisticit.scarcity.world.model.rules.Traverse;
@@ -16,6 +18,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.random.RandomGenerator;
 
 /**
  * A mob that is a class, not a JSON prototype (docs/creatures.md, "Appearance"): {@code Mob} → category
@@ -40,6 +43,13 @@ public abstract class Species extends Mob implements FactionMember {
 
     /** Unthinking: the microbe service. */
     protected static final String MICROBE = "microbe";
+
+    /** The powers of the level that the species' values grow with, fitted to them all ({@link #atLevel}). */
+    private static final double HP_GROWTH = 0.87;
+    private static final double STRENGTH_GROWTH = 0.7;
+    private static final double DAMAGE_GROWTH = 0.67;
+    private static final double ARMOUR_GROWTH = 0.85;
+    private static final double SKILL_GROWTH = 0.66;
 
     protected Species(String prototype, String name, String category) {
         super(prototype, name, category);
@@ -92,6 +102,30 @@ public abstract class Species extends Mob implements FactionMember {
      */
     public double fleesBelow() {
         return 0.3;
+    }
+
+    /**
+     * The same mob as strong as one of {@code newLevel}: its hp, strength, natural weapon and armour, and skills on the
+     * curve that the game's species follow from level to level. How big, fast and nimble it is stays: that is what
+     * makes it one of its species.
+     */
+    public final Species atLevel(double newLevel) {
+        double ratio = newLevel / attributes().level();
+        double tougher = Math.pow(ratio, HP_GROWTH);
+        Creature stronger = (Creature) withHp(tougher * hp()).withMaxHp(tougher * maxHp())
+                .withHpPerLevel(tougher * hpPerLevel())
+                .withAttributes(attributes().withLevel(newLevel)
+                        .withStrength(Math.pow(ratio, STRENGTH_GROWTH) * attributes().strength()))
+                .withSkills(new Skills(skills()).times(Math.pow(ratio, SKILL_GROWTH)));
+        stronger = stronger.withNaturalWeapon(naturalWeapon().scaled(Math.pow(ratio, DAMAGE_GROWTH), 1.0));
+        return (Species) (naturalProtection() == null ? stronger
+                : stronger.withNaturalProtection(naturalProtection().times(Math.pow(ratio, ARMOUR_GROWTH))));
+    }
+
+    /** The same mob of a level varied about its own ({@link Draws#vary}, unlogged), and as strong as that. */
+    public final Species withLevelVaried(RandomGenerator rng) {
+        double drawn = new Draws(rng).vary(attributes().level(), Draws.VARIATION).value();
+        return atLevel(Math.min(Progression.MAX_LEVEL, drawn));
     }
 
     /** Paint slot to colour, one for each slot of its category; the same for every mob of the class. */

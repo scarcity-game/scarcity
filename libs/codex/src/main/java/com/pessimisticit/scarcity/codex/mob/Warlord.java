@@ -35,7 +35,7 @@ public final class Warlord extends Humanoid implements Outlaws {
                 .radius(0.28)
                 .hp(74.0)
                 .level(39.0)
-                .challenge(0.7)
+                .challenge(0.71)
                 .strength(16.0)
                 .dexterity(13.0)
                 .intelligence(12.0)

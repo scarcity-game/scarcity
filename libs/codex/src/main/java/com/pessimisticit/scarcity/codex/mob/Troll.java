@@ -35,7 +35,7 @@ public final class Troll extends Giant implements Giantkin {
                 .radius(0.5)
                 .hp(36.0)
                 .level(13.0)
-                .challenge(0.53)
+                .challenge(0.51)
                 .strength(9.0)
                 .dexterity(5.0)
                 .intelligence(2.0)

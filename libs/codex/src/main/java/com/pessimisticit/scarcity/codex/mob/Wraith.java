@@ -31,7 +31,7 @@ public final class Wraith extends Spectre implements Undead {
                 .radius(0.27)
                 .hp(24.0)
                 .level(11.0)
-                .challenge(0.69)
+                .challenge(0.68)
                 .strength(3.0)
                 .dexterity(8.0)
                 .intelligence(8.0)

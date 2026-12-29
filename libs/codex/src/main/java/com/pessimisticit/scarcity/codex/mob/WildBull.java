@@ -34,7 +34,7 @@ public final class WildBull extends Ungulate implements Beast {
                 .radius(0.55)
                 .hp(22.0)
                 .level(9.4)
-                .challenge(0.45)
+                .challenge(0.46)
                 .strength(8.0)
                 .dexterity(4.0)
                 .intelligence(1.0)

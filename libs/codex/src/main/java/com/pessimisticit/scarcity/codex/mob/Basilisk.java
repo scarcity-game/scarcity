@@ -33,7 +33,7 @@ public final class Basilisk extends Lizard implements Reptile {
                 .radius(0.5)
                 .hp(32.0)
                 .level(16.0)
-                .challenge(0.27)
+                .challenge(0.25)
                 .strength(7.0)
                 .dexterity(5.0)
                 .intelligence(2.0)
