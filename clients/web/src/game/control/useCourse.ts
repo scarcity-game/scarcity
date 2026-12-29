@@ -2,7 +2,9 @@ import { useMemo } from 'react';
 import { positionOf, type Point } from '../../components/shapes.ts';
 import type { Resource } from '../../resources/cache.ts';
 import { upTo, type Goal } from './approach.ts';
-import { canStrike } from './inReach.ts';
+import { gapBetween } from './inReach.ts';
+import { isNear, type Keep } from './stopAt.ts';
+import { useStopAt } from './useStopAt.ts';
 import { useWay } from './useWay.ts';
 import type { Course } from './walk.ts';
 
@@ -28,7 +30,26 @@ interface Asking {
   delay: number;
 }
 
-/** The way for the user's `entity` to `goal` (null: none wanted), up to where it can strike a creature. */
+/** The user's entity on its way up to a creature, and where it is to stop. */
+interface Approach {
+  entity: Resource;
+  aim: Resource;
+  keep: Keep;
+}
+
+function useApproach(entity: Resource | undefined, aim: Resource | null, view: View) {
+  const keep = useStopAt(entity, aim, view);
+  return useMemo(
+    (): Approach | null => (entity && aim && keep ? { entity, aim, keep } : null),
+    [entity, aim, keep],
+  );
+}
+
+function spareOf({ entity, aim, keep }: Approach): number {
+  return gapBetween(entity, aim) - keep.gap;
+}
+
+/** The way for the user's `entity` to `goal` (null: none wanted), up to where the user wants to stop from a creature. */
 export function useCourse(
   entity: Resource | undefined,
   goal: Goal | null,
@@ -36,15 +57,18 @@ export function useCourse(
   asking: Asking,
 ): Course {
   const aim = creatureOf(goal, view);
+  const approach = useApproach(entity, aim, view);
   const near = useMemo(
-    () => entity !== undefined && aim !== null && canStrike(entity, aim, view),
-    [entity, aim, view],
+    () => approach !== null && isNear(approach.entity, approach.aim, approach.keep, view),
+    [approach, view],
   );
   const answer = useWay(entity, asking.now && !near ? placeOf(goal, aim) : null, asking.delay);
   const planned = answer?.way && answer.way.legs;
   const legs = useMemo(() => {
     if (near) return [];
-    return planned && aim && entity ? upTo(entity, aim, planned, view) : planned;
-  }, [near, planned, aim, entity, view]);
-  return { legs, aim, error: answer?.error ?? null, lost: isLost(goal, aim) };
+    if (!planned || !approach) return planned;
+    return upTo(approach.entity, approach.aim, { legs: planned, gap: approach.keep.gap }, view);
+  }, [near, planned, approach, view]);
+  const spare = approach && spareOf(approach);
+  return { legs, aim, spare, error: answer?.error ?? null, lost: isLost(goal, aim) };
 }

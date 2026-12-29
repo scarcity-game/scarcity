@@ -19,16 +19,16 @@ function viewOf(...entities: Resource[]) {
 describe('upTo', () => {
   it('cuts the way short of the creature, where it can be struck', () => {
     const goblin = entity('goblin', 5);
-    const [at, ...more] = upTo(me, goblin, [{ x: 5, y: 0 }], viewOf(goblin));
+    const [at, ...more] = upTo(me, goblin, { legs: [{ x: 5, y: 0 }], gap: 0.9 }, viewOf(goblin));
     expect(more).toEqual([]);
     const there = { ...me, position: at };
     expect(gapBetween(there, goblin)).toBeCloseTo(0.9);
     expect(targetsInReach(there, viewOf(goblin)).map((each) => each.entity.id)).toEqual(['goblin']);
   });
 
-  it('goes by the reach of the fist when nothing is wielded, and by both sizes', () => {
+  it('leaves the gap between the edges, whatever the sizes', () => {
     const giant = entity('giant', 0, { position: { x: 0, y: 6 }, radius: 1 });
-    const [at] = upTo(entity('me', 0), giant, [{ x: 0, y: 6 }], viewOf(giant));
+    const [at] = upTo(entity('me', 0), giant, { legs: [{ x: 0, y: 6 }], gap: 0.27 }, viewOf(giant));
     expect(at!.x).toBeCloseTo(0);
     expect(at!.y).toBeCloseTo(6 - 1 - 0.25 - 0.27);
   });
@@ -41,7 +41,7 @@ describe('upTo', () => {
       { x: 5, y: 0.5 },
       { x: 5, y: 0 },
     ];
-    const cut = upTo(me, goblin, legs, viewOf(goblin));
+    const cut = upTo(me, goblin, { legs, gap: 0.9 }, viewOf(goblin));
     expect(cut).toHaveLength(3);
     expect(cut[2]!.x).toBe(5);
     expect(cut[2]!.y).toBeCloseTo(1.4);
@@ -62,7 +62,7 @@ describe('upTo', () => {
       { x: 0.7, y: 2.5 },
       { x: 1.4, y: 0 },
     ];
-    const cut = upTo(me, goblin, legs, viewOf(goblin, wall));
+    const cut = upTo(me, goblin, { legs, gap: 0.9 }, viewOf(goblin, wall));
     expect(cut).toHaveLength(2);
     expect(Math.hypot(cut[1]!.x - 1.4, cut[1]!.y)).toBeCloseTo(1.4);
   });

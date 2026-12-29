@@ -10,23 +10,19 @@ function isMob(resource: Resource): boolean {
   );
 }
 
-/** The nearest mob `viewer` sees or feels at game time `time`; players and npcs don't count. */
-export function mobInSight(
+/** The mobs `viewer` sees or feels at game time `time`, nearest first; players and npcs don't count. */
+export function mobsInSight(
   viewer: Resource,
   view: ReadonlyMap<string, Resource>,
   time: number | undefined,
-): Resource | undefined {
+): Resource[] {
   const from = positionOf(viewer);
   const mobs = [...view.values()].filter((resource) => isMob(resource));
-  if (!from || mobs.length === 0) return undefined;
+  if (!from || mobs.length === 0) return [];
   const walls = wallsOf(view);
-  let nearest: Resource | undefined;
-  let least = Infinity;
-  for (const mob of mobs) {
-    const distance = apart(from, positionOf(mob) ?? { x: Infinity, y: Infinity });
-    if (distance >= least || !perceives(viewer, mob, walls, time)) continue;
-    nearest = mob;
-    least = distance;
-  }
-  return nearest;
+  return mobs
+    .filter((mob) => perceives(viewer, mob, walls, time))
+    .map((mob) => ({ mob, distance: apart(from, positionOf(mob) ?? from) }))
+    .sort((one, other) => one.distance - other.distance)
+    .map(({ mob }) => mob);
 }

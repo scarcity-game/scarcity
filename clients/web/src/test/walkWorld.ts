@@ -61,6 +61,15 @@ export const WALL: State = {
   ],
 };
 
+/** How far the character throws anything, in metres. */
+export const THROW_RANGE = 4;
+
+/** A pebble the character carries; name it in their `children`. */
+export const PEBBLE: State = {
+  ...{ id: 'item:00000000-0000-4000-8000-0000000000bb', resourceKind: 'item', version: 1 },
+  ...{ children: [], prototype: 'pebble', name: 'pebble', throwable: true, count: 3 },
+};
+
 function page(items: unknown[]) {
   return json(200, { items, page: 0, size: 200, total: items.length });
 }
@@ -90,8 +99,9 @@ export function walkWorld({
   let position = { x: 20, y: 20 };
   const steps: Point[] = [];
   const otherActions: unknown[] = [];
-  const character: State = {
-    ...{ id: ME, resourceKind: 'entity', version, children: [], entityKind: 'player' },
+  const character: State & { children: string[] } = {
+    ...{ id: ME, resourceKind: 'entity', version, entityKind: 'player' },
+    children: [],
     ...{ prototype: 'human', name: 'alice', position, radius: 0.3, speed: 1, stepReach: 5 },
     ...{ vision: 10, damageable: true, hp: 10, maxHp: 10, actions: ['step', 'wait'] },
     controller: mine,
@@ -141,7 +151,10 @@ export function walkWorld({
     [`GET /api/world/resources/${enc(AREA)}`]: () => json(200, area),
     [`GET /api/world/resources/${enc(AREA)}/children?size=200&page=0`]: () =>
       page([character, ...others]),
+    [`GET /api/world/resources/${enc(ME)}/children?size=200&page=0`]: () =>
+      page(others.filter(({ id }) => character.children.includes(id))),
     'GET /api/world/way': plan,
+    'GET /api/world/odds/throw': () => json(200, { range: THROW_RANGE, distance: 5 }),
     'POST /api/world/intents': intent,
   });
   return {

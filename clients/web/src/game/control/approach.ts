@@ -2,14 +2,11 @@
 import { positionOf, type Point } from '../../components/shapes.ts';
 import type { Resource } from '../../resources/cache.ts';
 import { numberField } from '../../resources/fields.ts';
-import { canBeStruck, isStairs, strikeReach, wallBetween } from './inReach.ts';
+import { canBeStruck, isStairs, wallBetween } from './inReach.ts';
 import { apart } from './steps.ts';
 
 /** How near a creature's centre a click aims at it, however small it is (metres). */
 const AIM_RADIUS = 0.3;
-
-/** The gap left, as a share of the reach: inside it, so rounding or a small shift doesn't put the creature out of reach. */
-const STOP_SHARE = 0.9;
 
 type View = ReadonlyMap<string, Resource>;
 
@@ -60,24 +57,23 @@ function entering(start: Point, end: Point, centre: Point, radius: number): Poin
   return { x: start.x + way.x * share, y: start.y + way.y * share };
 }
 
-/** How near `target`'s middle the mover's has to be to strike it, and a little nearer. */
-function strikingDistance(mover: Resource, target: Resource): number {
-  const radii = (numberField(mover, 'radius') ?? 0) + (numberField(target, 'radius') ?? 0);
-  return radii + STOP_SHARE * strikeReach(mover);
+/** How far apart the middles of two are with `gap` metres between their edges. */
+function middlesApart(one: Resource, other: Resource, gap: number): number {
+  return (numberField(one, 'radius') ?? 0) + (numberField(other, 'radius') ?? 0) + gap;
 }
 
-/** `legs`, the mover's way to `target`'s middle, cut where it can strike it with no wall between. */
+/** `legs`, the mover's way to `target`'s middle, cut `gap` metres from it, edge to edge, with no wall between. */
 export function upTo(
   mover: Resource,
   target: Resource,
-  legs: readonly Point[],
+  { legs, gap }: { legs: readonly Point[]; gap: number },
   view: View,
 ): Point[] {
   const path = [positionOf(mover), ...legs].filter((point) => point !== null);
   const centre = positionOf(target);
   if (!centre) return [...legs];
-  const keep = strikingDistance(mover, target);
-  // Back from the end, for as long as it can strike from there.
+  const keep = middlesApart(mover, target, gap);
+  // Back from the end, for as long as it is that near with no wall between.
   for (let i = path.length - 1; i > 0; i -= 1) {
     const [start, end] = [path[i - 1]!, path[i]!];
     if (apart(end, centre) > keep) return path.slice(1, i + 1);

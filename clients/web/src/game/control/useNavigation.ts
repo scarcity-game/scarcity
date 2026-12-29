@@ -5,13 +5,13 @@ import { numberField } from '../../resources/fields.ts';
 import { numberAt } from '../../resources/timedEffects.ts';
 import type { OwnEntity } from '../turn.ts';
 import { goalAt, type Goal } from './approach.ts';
-import { mobInSight } from './mobInSight.ts';
+import { mobsInSight } from './mobInSight.ts';
 import { arrowTarget, lengthOf, toward } from './steps.ts';
 import { useCourse } from './useCourse.ts';
 import { useStepKeys, type StepKeys } from './useStepKeys.ts';
 import { useStepPost, type StepPost } from './useStepPost.ts';
-import { useWalk, useWalkOn, type Walking } from './useWalk.ts';
-import type { Course, Walk } from './walk.ts';
+import { isSingle, useWalk, useWalkOn, type Walking } from './useWalk.ts';
+import { strideOf, type Course, type Walk } from './walk.ts';
 
 /** How long the pointer rests on a point before the server is asked for the way there (wall ms). */
 export const PREVIEW_DELAY_MS = 150;
@@ -46,7 +46,7 @@ export interface Navigation {
   active: boolean;
   toggle: () => void;
   walking: boolean;
-  /** The mob in sight that prevents it. */
+  /** The nearest mob in sight: a click on the floor is one step then. */
   mob: Resource | undefined;
   /** Why the last walk stopped, for a while. */
   stopped: string | null;
@@ -70,18 +70,18 @@ function isWhole({ area, view }: NavigationScene): boolean {
   return (area?.children ?? []).every((id) => !id.startsWith('entity:') || view.has(id));
 }
 
-/** Navigate's switch, the mob that prevents it, and where the pointer would lead. */
+/** Navigate's switch, the mobs in sight, and where the pointer would lead. */
 function useAim(entity: Resource | undefined, { area, view }: NavigationScene) {
   const [active, setActive] = useState(false);
   const [target, setTarget] = useState<Point | null>(null);
   const viewer = active ? entity : undefined;
   const time = numberField(area, 'time');
-  const mob = useMemo(() => viewer && mobInSight(viewer, view, time), [viewer, view, time]);
+  const mobs = useMemo(() => (viewer ? mobsInSight(viewer, view, time) : []), [viewer, view, time]);
   const hovered = useMemo(
-    () => (viewer && target && !mob ? goalAt(viewer, target, view) : null),
-    [viewer, target, mob, view],
+    () => (viewer && target ? goalAt(viewer, target, view) : null),
+    [viewer, target, view],
   );
-  return { active, setActive, setTarget, mob, hovered };
+  return { active, setActive, setTarget, mobs, hovered };
 }
 
 function outlookOf(
@@ -103,12 +103,30 @@ function outlookOf(
   };
 }
 
-/** The course; while it is asked again after a step, what the last one left of the way. */
-function shownCourse(course: Course, walk: Walk | null): Course {
-  return walk && !course.legs ? { ...course, legs: walk.legs } : course;
+/** The course's first step alone. */
+function firstStep(course: Course, entity: Resource | undefined): Course {
+  const from = entity && positionOf(entity);
+  const next = course.legs?.[0];
+  if (!from || !next) return course;
+  const to = toward(from, next, strideOf(entity, course));
+  return { ...course, legs: to ? [to] : [] };
+}
+
+/**
+ * What the map shows of the course: while it is asked again after a step, what the last one left of the way; and of a
+ * walk that is a `single` step, that one.
+ */
+function shownCourse(course: Course, walk: Walk | null, single: boolean, entity?: Resource) {
+  const shown = walk && !course.legs ? { ...course, legs: walk.legs } : course;
+  return single ? firstStep(shown, entity) : shown;
 }
 
 type Pointer = Pick<NavigationOverlay, 'onHover' | 'onGo'>;
+
+/** Whether a click goes somewhere: while it walks, on its turn or not, one starts a new way. */
+function isUp(own: OwnEntity | null, isWalking: boolean): boolean {
+  return isWalking || own?.myTurn === true;
+}
 
 function overlayOf(
   own: OwnEntity | null,
@@ -157,32 +175,28 @@ function useGoing(own: OwnEntity | null, scene: NavigationScene, step: StepPost)
   const { walk } = walking;
   const ready = isReady(own, scene, step);
   const goal = walk?.goal ?? aim.hovered;
-  const asking = { now: ready && !aim.mob, delay: walk ? 0 : PREVIEW_DELAY_MS };
+  const asking = { now: ready, delay: walk ? 0 : PREVIEW_DELAY_MS };
   const course = useCourse(entity, goal, scene.view, asking);
-  useWalkOn(walking, { own, mob: aim.mob, ready, settled: scene.settled, course }, step);
-  // A click while it walks, on its turn or not, starts a new way.
-  const isUp = own?.myTurn === true || walk !== null;
-  return { ...aim, walking, isUp, goal, course: shownCourse(course, walk) };
+  useWalkOn(walking, { own, mobs: aim.mobs, ready, settled: scene.settled, course }, step);
+  const single = walk ? walk.single : isSingle(goal, aim.mobs);
+  return { ...aim, walking, goal, course: shownCourse(course, walk, single, entity) };
 }
 
 /**
  * The ways the user's entity moves. Navigate, which the action bar turns on and off: a click on the map goes to the
  * point there, or up to the creature, round walls, one short `step` after another with the way planned again before
- * each; a mob in sight prevents it. And the arrow keys, always: each steps 1 m.
+ * each. It ends when another mob comes into sight; with one in sight, a click on the floor is a single step. And the
+ * arrow keys, always: each steps 1 m.
  */
 export function useNavigation(own: OwnEntity | null, scene: NavigationScene): Navigation {
   const step = useStepPost(own?.entity);
-  const { active, setActive, setTarget, mob, walking, isUp, goal, course } = useGoing(
-    own,
-    scene,
-    step,
-  );
+  const { active, setActive, setTarget, mobs, walking, goal, course } = useGoing(own, scene, step);
   function leave() {
     setActive(false);
     walking.end(null);
   }
   function onGo(point: Point) {
-    if (own && !mob) walking.start(own.entity, goalAt(own.entity, point, scene.view));
+    if (own) walking.start(own.entity, goalAt(own.entity, point, scene.view), mobs);
   }
   useStepKeys(own && stepKeys(own, { step, walking, leave }));
   const isWalking = walking.walk !== null;
@@ -191,10 +205,10 @@ export function useNavigation(own: OwnEntity | null, scene: NavigationScene): Na
     active,
     toggle: active ? leave : () => setActive(true),
     walking: isWalking,
-    mob,
+    mob: mobs[0],
     stopped: walking.stopped,
     outlook: outlookOf(own?.entity, numberField(scene.area, 'time'), course, goal),
-    overlay: active && isUp ? overlayOf(own, course, pointer) : null,
+    overlay: active && isUp(own, isWalking) ? overlayOf(own, course, pointer) : null,
     error: step.error,
   };
 }

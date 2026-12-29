@@ -1,7 +1,7 @@
 // Walking a way, one short `step` at a time: when to take the next one, and what ends it.
 import { positionOf, type Point } from '../../components/shapes.ts';
 import { indefinite } from '../../log/narrative.ts';
-import type { Resource } from '../../resources/cache.ts';
+import { isRemembered, type Resource } from '../../resources/cache.ts';
 import { numberField } from '../../resources/fields.ts';
 import { resourceName } from '../../resources/resourceName.ts';
 import type { OwnEntity } from '../turn.ts';
@@ -14,6 +14,9 @@ import { apart, toward } from './steps.ts';
  */
 export const WALK_STEP_SECONDS = 1;
 
+/** The least a step up to a creature takes, however near: it bounds how many there are. */
+const LEAST_STEP_SECONDS = 0.25;
+
 /** A step that ended this near where it was to end (metres) got there. */
 const THERE = 1e-6;
 
@@ -22,6 +25,10 @@ export interface Walk {
   /** The character that walks. */
   entity: string;
   goal: Goal;
+  /** The mobs in its sight at the start, by id: only another one ends the walk. */
+  mobs: ReadonlySet<string>;
+  /** It is one step: to a point, with a mob in sight. */
+  single: boolean;
   /** Its hp when it last chose to go on: less than that is being hurt. */
   hp: number | undefined;
   /** Where its last step was to end; null before the first. */
@@ -35,6 +42,8 @@ export interface Course {
   legs: Point[] | null | undefined;
   /** The creature it leads up to. */
   aim: Resource | null;
+  /** How much farther off that creature is than where the walk ends, in metres; null without one. */
+  spare: number | null;
   error: string | null;
   /** The creature it led up to isn't there any more. */
   lost: boolean;
@@ -43,8 +52,8 @@ export interface Course {
 /** All that decides whether a walk goes on. */
 export interface Situation {
   own: OwnEntity | null;
-  /** A mob in the character's sight. */
-  mob: Resource | undefined;
+  /** The mobs in the character's sight, nearest first. */
+  mobs: readonly Resource[];
   /** It is its turn, no step is in flight, and the view holds everything the last advance did. */
   ready: boolean;
   /** The map has finished playing the last advance. */
@@ -80,17 +89,33 @@ function wasCutShort(walk: Walk, at: Point): boolean {
   return walk.heading !== null && apart(at, walk.heading) > THERE;
 }
 
-/** How far one step of a walk goes, in metres. */
-function strideOf(entity: Resource): number {
-  const walked = (numberField(entity, 'speed') ?? 0) * WALK_STEP_SECONDS;
+function speedOf(entity: Resource): number {
+  return numberField(entity, 'speed') ?? 0;
+}
+
+/** How long one step takes: up to a creature, no longer than the two need to meet where the walk ends. */
+function secondsOf(entity: Resource, aim: Resource | null, spare: number | null): number {
+  if (aim === null || spare === null || isRemembered(aim)) return WALK_STEP_SECONDS;
+  const closing = speedOf(entity) + speedOf(aim);
+  return Math.min(WALK_STEP_SECONDS, Math.max(LEAST_STEP_SECONDS, spare / closing));
+}
+
+/** How far one step of a walk along `course` goes, in metres. */
+export function strideOf(entity: Resource, { aim, spare }: Pick<Course, 'aim' | 'spare'>): number {
+  const walked = speedOf(entity) * secondsOf(entity, aim, spare);
   return Math.min(walked, numberField(entity, 'stepReach') ?? Infinity);
 }
 
-/** The next step along `legs`; the end of the walk when none is left. */
-function stepAlong(legs: readonly Point[], entity: Resource, at: Point): Verdict {
-  const next = legs.find((end) => apart(at, end) > 0);
-  const to = next && toward(at, next, strideOf(entity));
-  return to ? { kind: 'step', to } : stop(null);
+/** What to say of a creature that isn't where the walk went, as it was last seen there. */
+function outOfSight(aim: Resource | null): string | null {
+  return aim && isRemembered(aim) ? `${resourceName(aim)} is out of sight` : null;
+}
+
+/** The next step along the course; the end of the walk when none is left. */
+function stepAlong(course: Course, entity: Resource, at: Point): Verdict {
+  const next = course.legs?.find((end) => apart(at, end) > 0);
+  const to = next && toward(at, next, strideOf(entity, course));
+  return to ? { kind: 'step', to } : stop(outOfSight(course.aim));
 }
 
 /** Why the course ends the walk short of its goal; null when it doesn't. */
@@ -101,17 +126,19 @@ function deadEnd({ lost, error, legs }: Course): string | null {
 }
 
 /** Why the walk may not go on, whatever its way; null when it may. */
-function hindrance(walk: Walk, entity: Resource, mob: Resource | undefined): string | null {
+function hindrance(walk: Walk, entity: Resource, mobs: readonly Resource[]): string | null {
   if (isHurt(walk, entity)) return 'you were hurt';
-  return mob ? sightOf(mob) : null;
+  const newcomer = mobs.find(({ id }) => !walk.mobs.has(id));
+  return newcomer ? sightOf(newcomer) : null;
 }
 
 /** The walk's next step on the entity's turn, everything the last one did being known. */
 function goOn(walk: Walk, entity: Resource, at: Point, { settled, course }: Situation): Verdict {
   if (wasCutShort(walk, at)) return stop('the step was cut short');
+  if (walk.single && walk.heading !== null) return stop(null);
   const ended = deadEnd(course);
   if (ended !== null) return stop(ended);
-  return course.legs && settled ? stepAlong(course.legs, entity, at) : WAIT;
+  return course.legs && settled ? stepAlong(course, entity, at) : WAIT;
 }
 
 /** What `walk` does now. */
@@ -119,7 +146,7 @@ export function judge(walk: Walk, situation: Situation): Verdict {
   const entity = situation.own?.entity;
   const at = entity && positionOf(entity);
   if (!at || entity.id !== walk.entity) return stop(null);
-  const hindered = hindrance(walk, entity, situation.mob);
+  const hindered = hindrance(walk, entity, situation.mobs);
   if (hindered !== null) return stop(hindered);
   return situation.ready ? goOn(walk, entity, at, situation) : WAIT;
 }
