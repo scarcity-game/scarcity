@@ -31,7 +31,7 @@ public final class AbyssalOoze extends Ooze implements Aberration {
                 .radius(1.0)
                 .hp(145.0)
                 .level(41.0)
-                .challenge(0.48)
+                .challenge(0.49)
                 .strength(18.0)
                 .dexterity(2.0)
                 .intelligence(1.0)

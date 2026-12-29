@@ -10,8 +10,8 @@ import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Equipment;
 import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.Position;
-import com.pessimisticit.scarcity.world.model.Prototypes;
 import com.pessimisticit.scarcity.world.model.ResourceKind;
+import com.pessimisticit.scarcity.world.model.mob.Variant;
 import com.pessimisticit.scarcity.world.model.rules.Kit;
 import com.pessimisticit.scarcity.world.model.rules.SpawnTable;
 import com.pessimisticit.scarcity.world.model.rules.Spawned;
@@ -22,11 +22,11 @@ import java.util.Map;
 import java.util.random.RandomGenerator;
 
 /**
- * The mobs a level is made with (#1507): their {@code species}, drawn from {@code spawnTable} before the level is laid
- * out, so its cells are sized for the biggest of them ({@link CreatureSet}, #1519), then each made and put on one of
+ * The mobs a level is made with (#1507): the {@code variants}, drawn from {@code spawnTable} before the level is laid
+ * out, so its cells are sized for the biggest of them (as {@link CreatureSet}, #1519), then each made and put on one of
  * the layout's spawns ({@link #settle}). Every draw is unlogged.
  */
-record Population(SpawnTable spawnTable, int depth, List<String> species) {
+record Population(SpawnTable spawnTable, int depth, List<Variant> variants) {
 
     /** The fewest cells a level sized for a mob bigger than the diver is across, so there is room to lay it out. */
     static final double CELLS_ACROSS = 16.0;
@@ -41,21 +41,21 @@ record Population(SpawnTable spawnTable, int depth, List<String> species) {
     static final double ARRIVAL_CLEAR = 5.0;
 
     Population {
-        species = List.copyOf(species);
+        variants = List.copyOf(variants);
     }
 
     /**
-     * The species of a level at {@code depth}: as many as a level in the box {@code counted} has ({@link #count}), each
+     * The mobs of a level at {@code depth}: as many as a level in the box {@code counted} has ({@link #count}), each
      * by the table's weights, among those of radius {@code maxRadius} or less.
      */
     static Population draw(SpawnTable spawnTable, int depth, LevelShape.Box counted, double maxRadius,
             RandomGenerator rng) {
         int count = count(counted, spawnTable.dungeonBranch().squareMetresPerMob(), rng);
-        List<String> species = new ArrayList<>();
+        List<Variant> variants = new ArrayList<>();
         for (int each = 0; each < count; each++) {
-            species.add(spawnTable.draw(rng, depth, maxRadius));
+            variants.add(spawnTable.draw(rng, depth, maxRadius));
         }
-        return new Population(spawnTable, depth, species);
+        return new Population(spawnTable, depth, variants);
     }
 
     /** The widest species {@code box} has room for: a box of cells it passes through is {@link #CELLS_ACROSS} wide. */
@@ -74,13 +74,14 @@ record Population(SpawnTable spawnTable, int depth, List<String> species) {
                 .value()));
     }
 
-    /** The radius the level's passages must let through: its biggest creature's, and at least {@code least}. */
+    /** The radius the level's passages must let through: its biggest mob's, varied, and at least {@code least}. */
     double passerRadius(double least) {
-        return Math.max(least, CreatureSet.of(species).radius());
+        return Math.max(least, CreatureSet.RADIUS_BOUND
+                * variants.stream().mapToDouble(Variant::radius).max().orElseThrow());
     }
 
     /**
-     * Each of the species made and placed, in order. A mob is made as a den makes one: its radius varied; its spot
+     * Each of the variants made and placed, in order. A mob is made as a den makes one: its radius varied; its spot
      * drawn from the spawns it is clear of the walls and of everyone on, {@link #ARRIVAL_CLEAR} from every stairs up if
      * any such is; the rest of it varied ({@link Spawned#varied}); then its kit, of the floor's qualities
      * ({@link SpawnTable#kit}), and each item's id. One with no spot left is not made.
@@ -89,8 +90,8 @@ record Population(SpawnTable spawnTable, int depth, List<String> species) {
         Spots spots = new Spots(layout, travellerRadius);
         Chance chance = new Chance(rng);
         List<Inhabitant> settled = new ArrayList<>();
-        for (String name : species) {
-            Entity base = Prototypes.standard().get(name);
+        for (Variant variant : variants) {
+            Entity base = variant.entity();
             double radius = new Draws(rng).vary(base.radius(), Draws.VARIATION).value();
             List<Position> free = spots.free(radius);
             if (!free.isEmpty()) {

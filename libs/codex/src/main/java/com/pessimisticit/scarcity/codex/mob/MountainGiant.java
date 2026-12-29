@@ -36,7 +36,7 @@ public final class MountainGiant extends Titan implements Giantkin {
                 .radius(1.25)
                 .hp(190.0)
                 .level(51.0)
-                .challenge(0.51)
+                .challenge(0.49)
                 .strength(34.0)
                 .dexterity(10.0)
                 .intelligence(6.0)

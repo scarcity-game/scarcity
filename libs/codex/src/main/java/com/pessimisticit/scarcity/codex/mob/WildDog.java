@@ -34,7 +34,7 @@ public final class WildDog extends Canine implements Beast {
                 .radius(0.22)
                 .hp(6.0)
                 .level(2.1)
-                .challenge(0.94)
+                .challenge(0.96)
                 .strength(3.0)
                 .dexterity(8.0)
                 .intelligence(1.0)

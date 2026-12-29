@@ -40,7 +40,12 @@ record Challenge(Roster roster, int fights, long seed) {
 
     /** @throws IllegalArgumentException if the species can do something a duel doesn't */
     double of(String species) {
-        Foe foe = new Foe(species);
+        return of(new Foe(species));
+    }
+
+    /** The same of one variant of a species. */
+    double of(Foe foe) {
+        String species = foe.species();
         for (String action : foe.prototype().actions()) {
             if (!KNOWN.contains(action)) {
                 throw new IllegalArgumentException(species + ": no duel uses its action " + action);

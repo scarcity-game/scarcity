@@ -39,6 +39,11 @@ public record Attributes(double level, double strength, double dexterity, double
         return new Attributes(level, newStrength, dexterity, intelligence);
     }
 
+    /** The same with this dexterity. */
+    public Attributes withDexterity(double newDexterity) {
+        return new Attributes(level, strength, newDexterity, intelligence);
+    }
+
     /** Checks an entity's flat keys: all four or none, and each above 0 when there are. */
     static void checkAllOrNone(Double level, Double strength, Double dexterity, Double intelligence) {
         boolean any = level != null || strength != null || dexterity != null || intelligence != null;
@@ -67,12 +72,13 @@ public record Attributes(double level, double strength, double dexterity, double
 
     /**
      * These attributes varied as a generated resource's are ({@link Draws#vary}, sd
-     * {@link Draws#VARIATION} of each), drawn in the order level, strength, dexterity, intelligence.
+     * {@link Draws#VARIATION} of each), drawn in the order strength, dexterity, intelligence. The level stays: a mob's
+     * is drawn with all that follows from it ({@code Species.withLevelVaried}), and a character starts at 1.
      */
     public Attributes vary(RandomGenerator rng) {
         Draws draws = new Draws(rng);
         return new Attributes(
-                draws.vary(level, Draws.VARIATION).value(),
+                level,
                 draws.vary(strength, Draws.VARIATION).value(),
                 draws.vary(dexterity, Draws.VARIATION).value(),
                 draws.vary(intelligence, Draws.VARIATION).value());

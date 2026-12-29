@@ -34,7 +34,7 @@ public final class Jackal extends Canine implements Beast {
                 .radius(0.2)
                 .hp(5.0)
                 .level(1.0)
-                .challenge(0.63)
+                .challenge(0.62)
                 .strength(1.5)
                 .dexterity(6.0)
                 .intelligence(1.0)

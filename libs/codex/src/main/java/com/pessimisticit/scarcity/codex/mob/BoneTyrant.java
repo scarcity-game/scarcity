@@ -31,7 +31,7 @@ public final class BoneTyrant extends Skeletal implements Undead {
                 .radius(0.4)
                 .hp(78.0)
                 .level(39.0)
-                .challenge(0.67)
+                .challenge(0.66)
                 .strength(16.0)
                 .dexterity(10.0)
                 .intelligence(6.0)

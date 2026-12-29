@@ -63,10 +63,29 @@ it is lost.
 - **`challenge` is the species'**, not a key of the entity: how hard it is for a
   character of its level, as the hp a fight costs that character for each kill. 1 is
   an equal, and what a character's own death counts. `libs/combat-sim` measures it.
-  Two mobs of a species at different levels share it.
+  Mobs of a species share it, whatever their level and build: another level must
+  leave a mob as hard for *that* level (`libs/combat-sim/floors.md`, "Mobs of
+  another level or build"). `Species.atLevel` is tuned for it.
 - **Speed counts**, because a fast mob can't be outrun. A duel doesn't measure it.
 - **Worth and cost grow alike**, so a character's level follows the level of what it
   kills more than how many: half the kills leave it under 3 levels behind.
+
+### Variants
+A generated area's mobs are **variants** of their species (`Variant`): each has a
+level and a build of its own. Its `prototype` stays the species', and its `name`
+says what is unusual: `mighty huge goblin`.
+
+- **Level:** 0.6 to 1.6 times the species', and at most 6 levels off, so the
+  species still tells what to expect. It is drawn about halfway from the species'
+  to the one the floor is meant for. Hp, strength, skills, and natural weapon and
+  armour follow it; size, speed and dexterity don't, nor does its kit.
+- **`weak`, `strong`, `mighty`** go by where its level is in that range, so a
+  strong bat is far weaker than a weak ogre.
+- **Build:** one in twenty is `huge` (more hp and reach, slower, easier to hit), one
+  in twenty `tiny`, the other way round. Its level is the same: they are about as
+  hard as a usual one.
+- Don't use these words in a species' own name.
+- A den's mobs are of the usual level and build, varied a little.
 
 ## Max hp
 - `maxHp` is always the untoughened hp (its race's or species', plus each

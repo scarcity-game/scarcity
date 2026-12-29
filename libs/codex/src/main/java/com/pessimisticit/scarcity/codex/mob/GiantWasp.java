@@ -33,7 +33,7 @@ public final class GiantWasp extends Insect implements Swarm {
                 .radius(0.08)
                 .hp(2.0)
                 .level(1.3)
-                .challenge(0.6)
+                .challenge(0.59)
                 .strength(1.0)
                 .dexterity(10.0)
                 .intelligence(1.0)

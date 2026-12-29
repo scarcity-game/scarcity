@@ -111,11 +111,11 @@ class SpawnTest {
     void thePickIsByWeightAndTheMobsValuesAreVariedInOrderWithNothingLogged() {
         Spawn.Params spawn = params(List.of(new Spawn.Choice(3.0, "pebble"), new Spawn.Choice(1.0, "mouse")));
         ScriptedRandom random = new ScriptedRandom().uniform(0.9, 0.0)
-                .normal(1.0, 2.0, -1.0, 1.0, -1.0, 0.5, 0.0, 1.0, -1.0, 0.5, 0.0, -2.0, 2.0);
+                .normal(1.0, 0.0, 2.0, -1.0, -1.0, 0.5, 0.0, 1.0, -1.0, 0.5, 0.0, -2.0, 2.0);
         FakeContext ctx = make(room(), random, spawn);
         assertThat(ctx.draws).isEmpty();
         assertThat(random.left())
-                .as("pick, radius, spot, mass, speed, the four attributes, the four of the natural weapon, "
+                .as("pick, radius, spot, level, mass, speed, the other attributes, the four of the natural weapon, "
                         + "the mouse's dodging and hp per level")
                 .isZero();
         Entity base = new EntityTemplate("mouse").at(new Position(0, 0));
@@ -124,7 +124,8 @@ class SpawnTest {
         assertThat(mob.radius()).isCloseTo(varied(base.radius(), 1.0), within(1e-12));
         assertThat(mob.mass()).isCloseTo(varied(base.mass(), 2.0), within(1e-12));
         assertThat(mob.speed()).isCloseTo(varied(base.speed(), -1.0), within(1e-12));
-        assertThat(mob.attributes().level()).isCloseTo(varied(base.attributes().level(), 1.0), within(1e-12));
+        assertThat(mob.attributes().level()).isEqualTo(base.attributes().level());
+        assertThat(mob.attributes().strength()).isCloseTo(varied(base.attributes().strength(), -1.0), within(1e-12));
         assertThat(mob.attributes().intelligence()).isEqualTo(base.attributes().intelligence());
         WeaponStats bite = ((Creature) base).naturalWeapon();
         assertThat(((Creature) mob).naturalWeapon()).isEqualTo(new WeaponStats(bite.skill(), varied(bite.damage(), 1.0),

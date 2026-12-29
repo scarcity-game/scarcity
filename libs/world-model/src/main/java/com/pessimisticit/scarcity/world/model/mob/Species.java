@@ -3,9 +3,11 @@ package com.pessimisticit.scarcity.world.model.mob;
 import com.pessimisticit.scarcity.world.model.Appearance;
 import com.pessimisticit.scarcity.world.model.Controller;
 import com.pessimisticit.scarcity.world.model.Creature;
+import com.pessimisticit.scarcity.world.model.Draws;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Mob;
 import com.pessimisticit.scarcity.world.model.Progression;
+import com.pessimisticit.scarcity.world.model.Skills;
 import com.pessimisticit.scarcity.world.model.rules.PickUp;
 import com.pessimisticit.scarcity.world.model.rules.Sleep;
 import com.pessimisticit.scarcity.world.model.rules.Traverse;
@@ -16,6 +18,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.random.RandomGenerator;
 
 /**
  * A mob that is a class, not a JSON prototype (docs/creatures.md, "Appearance"): {@code Mob} → category
@@ -40,6 +43,23 @@ public abstract class Species extends Mob implements FactionMember {
 
     /** Unthinking: the microbe service. */
     protected static final String MICROBE = "microbe";
+
+    /** The least and the most a mob's level is of its species': beyond them the species would say nothing. */
+    private static final double LEAST = 0.6;
+    private static final double MOST = 1.6;
+
+    /** And the most levels it is off: at high levels a few make another mob of it. */
+    private static final double LEVELS = 6.0;
+
+    /**
+     * The powers of the level that a mob's values grow with ({@link #atLevel}): about those the species follow, tuned
+     * so that one of another level is as hard for that level as its species is ({@code libs/combat-sim}, floors.md).
+     */
+    private static final double HP_GROWTH = 1.0;
+    private static final double STRENGTH_GROWTH = 0.7;
+    private static final double DAMAGE_GROWTH = 0.7;
+    private static final double ARMOUR_GROWTH = 0.85;
+    private static final double SKILL_GROWTH = 0.7;
 
     protected Species(String prototype, String name, String category) {
         super(prototype, name, category);
@@ -92,6 +112,42 @@ public abstract class Species extends Mob implements FactionMember {
      */
     public double fleesBelow() {
         return 0.3;
+    }
+
+    /** The lowest level a {@link Variant} of this species has. */
+    public final double leastLevel() {
+        double own = attributes().level();
+        return Math.max(LEAST * own, own - LEVELS);
+    }
+
+    /** The highest level a {@link Variant} of this species has. */
+    public final double mostLevel() {
+        double own = attributes().level();
+        return Math.min(Progression.MAX_LEVEL, Math.min(MOST * own, own + LEVELS));
+    }
+
+    /**
+     * The same mob as strong as one of {@code newLevel}: its hp, strength, natural weapon and armour, and skills on the
+     * curve that the game's species follow from level to level. How big, fast and nimble it is stays: that is what
+     * makes it one of its species.
+     */
+    public final Species atLevel(double newLevel) {
+        double ratio = newLevel / attributes().level();
+        double tougher = Math.pow(ratio, HP_GROWTH);
+        Creature stronger = (Creature) withHp(tougher * hp()).withMaxHp(tougher * maxHp())
+                .withHpPerLevel(tougher * hpPerLevel())
+                .withAttributes(attributes().withLevel(newLevel)
+                        .withStrength(Math.pow(ratio, STRENGTH_GROWTH) * attributes().strength()))
+                .withSkills(new Skills(skills()).times(Math.pow(ratio, SKILL_GROWTH)));
+        stronger = stronger.withNaturalWeapon(naturalWeapon().scaled(Math.pow(ratio, DAMAGE_GROWTH), 1.0));
+        return (Species) (naturalProtection() == null ? stronger
+                : stronger.withNaturalProtection(naturalProtection().times(Math.pow(ratio, ARMOUR_GROWTH))));
+    }
+
+    /** The same mob of a level varied about its own ({@link Draws#vary}, unlogged), and as strong as that. */
+    public final Species withLevelVaried(RandomGenerator rng) {
+        double drawn = new Draws(rng).vary(attributes().level(), Draws.VARIATION).value();
+        return atLevel(Math.min(Progression.MAX_LEVEL, drawn));
     }
 
     /** Paint slot to colour, one for each slot of its category; the same for every mob of the class. */

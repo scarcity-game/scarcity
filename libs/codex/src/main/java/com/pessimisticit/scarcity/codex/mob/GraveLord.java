@@ -36,7 +36,7 @@ public final class GraveLord extends Humanoid implements Undead {
                 .radius(0.29)
                 .hp(60.0)
                 .level(30.0)
-                .challenge(0.36)
+                .challenge(0.37)
                 .strength(11.0)
                 .dexterity(8.0)
                 .intelligence(10.0)

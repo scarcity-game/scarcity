@@ -33,7 +33,7 @@ public final class Adder extends Serpent implements Reptile {
                 .radius(0.1)
                 .hp(3.0)
                 .level(1.4)
-                .challenge(0.4)
+                .challenge(0.42)
                 .strength(1.5)
                 .dexterity(7.0)
                 .intelligence(1.0)

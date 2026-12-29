@@ -12,6 +12,7 @@ import com.pessimisticit.scarcity.world.model.Scenery;
 import com.pessimisticit.scarcity.world.model.item.Equippable;
 import com.pessimisticit.scarcity.world.model.mob.Mobs;
 import com.pessimisticit.scarcity.world.model.mob.Species;
+import com.pessimisticit.scarcity.world.model.mob.Variant;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.HashSet;
@@ -148,11 +149,12 @@ public record SpawnTable(DungeonBranch dungeonBranch) {
     }
 
     /**
-     * One species of radius {@code maxRadius} or less, drawn by weight for the floor at {@code depth}, unlogged. The
-     * table must have one that small.
+     * One mob of radius {@code maxRadius} or less for the floor at {@code depth}, unlogged: its species by weight,
+     * then its level and its build ({@link Variant#draw}). The table must have a species that small.
      */
-    public String draw(RandomGenerator rng, int depth, double maxRadius) {
-        return pick(rng, weights(depth, maxRadius));
+    public Variant draw(RandomGenerator rng, int depth, double maxRadius) {
+        Species species = Mobs.standard().prototype(pick(rng, weights(depth, maxRadius))).orElseThrow();
+        return Variant.draw(rng, species, dungeonBranch.mobLevel(depth), maxRadius);
     }
 
     /**

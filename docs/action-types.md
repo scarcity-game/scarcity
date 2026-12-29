@@ -90,7 +90,7 @@ end. An action's change to its own resource stays on the action itself.
 | `noise` | Something sounds: `kind` (`step`, `fight`, `yell`), `loudness` a metre away, `from`, `to` when it sounds along a leg walked, `by` who made it, `voice` what a mob's yell sounds like (`howl`; absent: a plain yell). Triggers `hear` for each creature a user plays that hears it, but its maker, and puts what a mob hears in its memory (`actions.md`, "Hearing"). Changes nothing, so it interrupts nobody, but a dormant mob that hears it wakes. |
 | `hear` | What one listener learns of a noise: `kind`, `loudness` where it is, `direction`, `voice`, and whether it sees what made it (`seen`). The first one from out of sight triggers `discover-skill` of `listening`. |
 | `spawn-wait` | Draws the wait of a den's cycle and starts the `spawn` that waits it. |
-| `spawn-make` | The end of a den's cycle. Makes nothing when `cap` live entities already have the den as their `spawner`, or when none of 8 random spots beside the den can be reached without meeting an obstacle. Otherwise draws a prototype by weight, varies its physical values (`Spawned.varied`), draws its gear ("Kits") and triggers `create`. |
+| `spawn-make` | The end of a den's cycle. Makes nothing when `cap` live entities already have the den as their `spawner`, or when none of 8 random spots beside the den can be reached without meeting an obstacle. Otherwise draws a prototype by weight, varies its level, with what follows from it, and its physical values (`Spawned.varied`), draws its gear ("Kits") and triggers `create`. |
 
 ### Action types
 Durations are in seconds, at the usual pace: whatever makes an entity quicker divides them, but
