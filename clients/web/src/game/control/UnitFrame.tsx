@@ -96,14 +96,14 @@ export function unitStats(entity: Resource, now?: number): Stat[] {
   return stats;
 }
 
-/** What works on the entity for a while, each with what is left of it. What it does is in the tooltip. */
+/** What works on the entity, for a while or while it wears something, each with what is left of it. What it does is in the tooltip. */
 function Working({ entity, now }: Pick<Props, 'entity' | 'now'>) {
   const working = workingOn(entity, now);
   if (now === undefined || working.length === 0) return null;
   return (
     <ul className="unit-effects" aria-label="Working on it">
       {working.map((effect) => (
-        <li key={effect.name} title={effectState(effect, now).title}>
+        <li key={effect.worn ?? effect.name} title={effectState(effect, now).title}>
           {effectName(effect.name)} {effectLeft(effect, now).value}
         </li>
       ))}

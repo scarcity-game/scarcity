@@ -61,6 +61,7 @@ const STEP_WORDS: Record<string, string> = {
 const NAMED_WORDS: Record<string, (name: string) => string> = {
   skill: (name) => `${name} skill`,
   'timed-effect': (name) => `${name.replaceAll('-', ' ')}, for a while`,
+  enchantment: (name) => `${name.replaceAll('-', ' ')}, from what it wears`,
   'damage-type': (name) => `${name}, the loudest of its types`,
   'item-mass': (name) => `${name}, in kg`,
 };

@@ -52,7 +52,7 @@ class PotionsTest {
     private static Creature hero() {
         Characters characters = Characters.standard();
         Player made = characters.make(characters.defaultChoice(), "hero", new SplittableRandom(7)).player();
-        return (Creature) new Equipment(made, List.of()).refreshed()
+        return (Creature) new Equipment(made, List.of()).refreshed(0.0)
                 .withPosition(new Position(1.0, 4.0)).withSpeed(1.0).withController(USER);
     }
 

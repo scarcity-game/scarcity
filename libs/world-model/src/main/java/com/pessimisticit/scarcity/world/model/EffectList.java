@@ -2,7 +2,6 @@ package com.pessimisticit.scarcity.world.model;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 /** All that a creature is stored with that works on it for a while, in the order it began; one may have ended. */
 record EffectList(List<TimedEffect> timedEffects) {
@@ -23,27 +22,9 @@ record EffectList(List<TimedEffect> timedEffects) {
         return timedEffects.stream().filter(effect -> effect.worksAt(time)).toList();
     }
 
-    /** Those that change {@code capacity} and count ({@link Entity#working}). */
-    List<TimedEffect> counting(Capacity capacity) {
-        List<TimedEffect> changing = timedEffects.stream()
-                .filter(effect -> effect.changes().containsKey(capacity)).toList();
-        if (capacity.adds() || changing.size() < 2) {
-            return changing;
-        }
-        TimedEffect raises = null;
-        TimedEffect lowers = null;
-        for (TimedEffect effect : changing) {
-            double amount = effect.changes().get(capacity);
-            if (amount >= 1.0 && (raises == null || amount > raises.changes().get(capacity))) {
-                raises = effect;
-            } else if (amount < 1.0 && (lowers == null || amount < lowers.changes().get(capacity))) {
-                lowers = effect;
-            }
-        }
-        List<TimedEffect> counting = new ArrayList<>();
-        Optional.ofNullable(raises).ifPresent(counting::add);
-        Optional.ofNullable(lowers).ifPresent(counting::add);
-        return counting;
+    /** How many of {@code use} those that work at {@code time} have left. */
+    double left(Uses.Use use, double time) {
+        return at(time).stream().mapToDouble(effect -> effect.left(use)).sum();
     }
 
     /** These as of {@code time}, on a creature that is {@code whole} then or not: without what is over. */

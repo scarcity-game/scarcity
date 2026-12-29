@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Resource } from '../resources/cache.ts';
-import { draughtWords } from './effectWords.ts';
+import { draughtWords, enchantmentWords } from './effectWords.ts';
 
 function potion(draught: unknown): Resource {
   return { id: 'item:p', resourceKind: 'item', version: 1, children: [], draught };
@@ -80,5 +80,33 @@ describe('draughtWords', () => {
 
   it('is nothing for an item that is no potion', () => {
     expect(draughtWords(potion(undefined))).toBeNull();
+  });
+});
+
+describe('enchantmentWords', () => {
+  function gear(enchantment: object): Resource {
+    return {
+      ...{ id: 'item:g', resourceKind: 'item', version: 1, children: [] },
+      enchantment: { name: 'x', level: 3, changes: {}, ...enchantment },
+    };
+  }
+
+  it('says what an item does for its wearer', () => {
+    expect(enchantmentWords(gear({ changes: { strength: 1.26 } }))?.value).toBe('strength ×1.26');
+    expect(enchantmentWords(gear({ mending: { flat: 0, share: 0.003 } }))?.value).toBe(
+      'each second gives back 0.3% of max hp, blows or not',
+    );
+  });
+
+  it('says how what is used up comes back', () => {
+    const charges = { use: 'dodge', amount: { flat: 2, share: 0 }, refill: 180 };
+    expect(enchantmentWords(gear({ charges }))).toEqual({
+      value: 'the next 2 blows that would hit miss; fills up in 3:00, from empty when put on',
+      title: 'the next 2 blows that would hit miss; fills up in 180 s, from empty when put on',
+    });
+  });
+
+  it('is null for an item that is not enchanted', () => {
+    expect(enchantmentWords(potion({}))).toBeNull();
   });
 });

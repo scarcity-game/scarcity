@@ -115,7 +115,7 @@ state. Each game second it regains
 
 ## Timed effects
 Something may work on a creature for a while, such as a potion it drank, and later a
-spell or an item:
+spell. (What it wears works as long as it does: `items.md`, "Enchantments".)
 
 ```json
 "timedEffects": [

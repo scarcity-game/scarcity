@@ -52,7 +52,7 @@ public final class OrbiterGame {
                 .toList();
         Area room = TestArea.standard().area();
         Area area = new Area(room.name(), room.time(), room.depth(), new Turn(orbiter.id(), orbiter.controller(), 0.0),
-                mice.stream().map(mouse -> new Turn(mouse.id(), Levels.MICROBE, 0.0)).toList())
+                mice.stream().map(mouse -> new Turn(mouse.id(), TestArea.MICROBE, 0.0)).toList())
                 .withId(ResourceKind.AREA.newId(rng));
         Entity pillar = TestArea.standard().pillar().withId(ResourceKind.ENTITY.newId(rng));
         List<Entity> walls = TestArea.standard().walls().stream()

@@ -90,7 +90,7 @@ class CreatureSheetTest {
     private static FakeContext armed(Creature creature, double time) {
         List<Item> items = KIT.stream().map(ItemPrototypes.standard()::get)
                 .map(item -> item.slots().isEmpty() ? item : (Item) item.withEquipped(true)).toList();
-        FakeContext ctx = context(new Equipment(creature, items).refreshed(), time);
+        FakeContext ctx = context(new Equipment(creature, items).refreshed(0.0), time);
         items.forEach(item -> ctx.createItem(SELF, item));
         return ctx;
     }

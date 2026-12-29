@@ -161,6 +161,36 @@ What a dungeon is gone down for is a `Prize`: the main dungeon's is the
   one may have it by then. Nothing says so until the player sees that mob.
 - It is dropped when its holder dies, like anything it carried.
 
+## Enchantments
+A weapon, a piece of armour, a shield or jewellery may have an **`enchantment`**, which
+does something for whoever wears or wields it, for as long as it does:
+
+```json
+"name": "fine longsword of cleaving (3)",
+"enchantment": {"name": "cleaving", "level": 3, "changes": {},
+                "charges": {"use": "cleave", "amount": {"flat": 3.0, "share": 0.0}, "refill": 60.0}}
+```
+
+- **It says all it does,** like a timed effect (`creatures.md`), in the same terms:
+  `changes`, `mending` (hp each second, an amount) and what uses it up. So a new kind is
+  content (`Enchantments` in `libs/codex`), not a rule, and there is nothing to identify:
+  the item's name and its numbers tell everyone.
+- **`charges`** fill up evenly, in `refill` seconds from nothing. Of what is spent one at
+  a time (`dodge`, `cleave`, `land`) only whole ones count.
+- **The wearer keeps the charge, and it starts empty when the item is put on.** Otherwise
+  one could swap a spent item for a full one in the middle of a fight. The item itself
+  never changes.
+- A creature's **`enchantments`** are those at work on it, in slot order, kept in step by
+  the engine like `wielding`: `{"item", "enchantment", "charge": {"share", "at"}}`, the
+  charge being `share` full at game time `at`. Absent when there are none.
+- **Rules read them together with the timed effects** (`Entity.changed`, `left`, `spent`):
+  of what multiplies one number only the strongest counts, hp given back adds up, and
+  the uses of a timed effect are spent first, as they would be lost.
+- An item has one at most. It costs nothing in weight or slots.
+- They are weaker than the potion of the same name, as they never end.
+
+Which finds are enchanted is in `areas.md`, "What lies on a floor". Kits never are.
+
 ## Quality
 A weapon, armour or shield may have a **`quality`**: `crude`, `fine` or
 `masterwork`. The key is absent for the **common** quality.

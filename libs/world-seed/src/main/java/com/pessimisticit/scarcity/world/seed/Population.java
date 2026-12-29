@@ -107,7 +107,7 @@ record Population(SpawnTable spawnTable, int depth, List<Variant> variants) {
         Creature creature = (Creature) new Spawned(rng).varied(placed);
         List<Item> items = Kit.draw(rng, creature, spawnTable.kit(rng, creature.prototype(), depth)).stream()
                 .map(item -> item.<Item>withId(ResourceKind.ITEM.newId(rng))).toList();
-        return new Inhabitant(new Equipment(creature, items).refreshed(), items);
+        return new Inhabitant(new Equipment(creature, items).refreshed(0.0), items);
     }
 
     /** A spawn of a layout, {@code clearance} metres from the nearest wall. */

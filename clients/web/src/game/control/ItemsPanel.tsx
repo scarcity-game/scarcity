@@ -1,5 +1,5 @@
 import { exactNumber, exactQuantity, formatNumber, formatQuantity } from '../../format/units.ts';
-import { draughtWords } from '../../format/effectWords.ts';
+import { draughtWords, enchantmentWords } from '../../format/effectWords.ts';
 import type { Resource } from '../../resources/cache.ts';
 import { resourceName } from '../../resources/resourceName.ts';
 import type { ItemActionType } from '../../api/intents.ts';
@@ -101,14 +101,14 @@ function ItemRow(props: RowProps) {
   const slots = textList(item, 'slots')
     .map((slot) => slotLabel(slot))
     .join(', ');
-  const draught = draughtWords(item);
+  const does = draughtWords(item) ?? enchantmentWords(item);
   return (
     <li>
       <Amount item={item} /> {resourceName(item)}
       {isEquipped(item) && <span className="item-equipped"> equipped: {slots}</span>}
-      {draught && (
-        <span className="item-draught" title={draught.title}>
-          {draught.value}
+      {does && (
+        <span className="item-draught" title={does.title}>
+          {does.value}
         </span>
       )}
       <span className="item-buttons">

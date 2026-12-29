@@ -6,6 +6,7 @@ import com.pessimisticit.scarcity.world.model.character.Characters;
 import com.pessimisticit.scarcity.world.model.character.Race;
 import com.pessimisticit.scarcity.world.model.mob.Species;
 import com.pessimisticit.scarcity.world.model.rules.DungeonBranch;
+import com.pessimisticit.scarcity.world.model.rules.EnchantmentKind;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
@@ -36,6 +37,9 @@ public interface Content {
 
     /** Every background a character may have ({@link Characters}), the default first; each name once. */
     List<Background> backgrounds();
+
+    /** Every kind of enchantment an item may be found with, in the order a draw over them uses. */
+    List<EnchantmentKind> enchantments();
 
     /** Every branch of the dungeon; each name once. */
     List<DungeonBranch> branches();

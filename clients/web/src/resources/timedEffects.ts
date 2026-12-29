@@ -1,4 +1,5 @@
-// What works on a creature for a while (`docs/creatures.md` "Timed effects"), as its resource says it.
+// What works on a creature, as its resource says it: for a while (`docs/creatures.md` "Timed effects"), or for as long
+// as it wears something enchanted (`docs/items.md` "Enchantments").
 import { field, numberField } from './fields.ts';
 
 /** An effect at work. */
@@ -8,10 +9,12 @@ export interface TimedEffect {
   level?: number | undefined;
   /** What it changes, and by how much. */
   changes: Change[];
-  /** What uses it up, and how much of it is left; one that isn't used up has none. */
-  uses?: { use: string; left: number } | undefined;
+  /** What uses it up, how much of it is left, and the most there is of one that comes back; else none. */
+  uses?: { use: string; left: number; most?: number } | undefined;
   /** The game time it ends at; one that works until the creature is whole has none. */
   until?: number | undefined;
+  /** The id of the item it comes from: an enchantment, which has no end while that is worn. */
+  worn?: string | undefined;
 }
 
 export interface Change {
@@ -47,13 +50,56 @@ export function readEffect(each: unknown): TimedEffect | null {
   };
 }
 
+/** An `Amount`, for one with `maxHp`. */
+function amountOf(amount: unknown, maxHp: number): number {
+  return Math.max(numberField(amount, 'flat') ?? 0, (numberField(amount, 'share') ?? 0) * maxHp);
+}
+
+/** A little more than rounding takes off a whole use. */
+const ROUNDING = 1e-9;
+
+/** What is left at `time` of an enchantment that fills up again: whole uses only, but for the hp of a shell. */
+function chargeOf(worn: unknown, maxHp: number, time: number): TimedEffect['uses'] {
+  const charges = field<unknown>(field(worn, 'enchantment'), 'charges');
+  const use = field<unknown>(charges, 'use');
+  if (typeof use !== 'string') return undefined;
+  const charge = field<unknown>(worn, 'charge');
+  const filled =
+    Math.max(0, time - (numberField(charge, 'at') ?? time)) / (numberField(charges, 'refill') ?? 1);
+  const most = amountOf(field(charges, 'amount'), maxHp);
+  const left = Math.min(1, (numberField(charge, 'share') ?? 0) + filled) * most;
+  return { use, left: use === 'absorb' ? left : Math.floor(left + ROUNDING), most };
+}
+
+/** One entry of `enchantments`, as it works at `time`. */
+function readWorn(worn: unknown, maxHp: number, time: number): TimedEffect | null {
+  const enchantment = field<unknown>(worn, 'enchantment');
+  const effect = readEffect(enchantment);
+  const item = field<unknown>(worn, 'item');
+  if (effect === null || typeof item !== 'string') return null;
+  const mending = field<unknown>(enchantment, 'mending');
+  const changes =
+    mending === undefined
+      ? effect.changes
+      : [...effect.changes, { capacity: 'mending', amount: amountOf(mending, maxHp) }];
+  return { ...effect, changes, uses: chargeOf(worn, maxHp, time), worn: item };
+}
+
+function listOf(entity: unknown, key: string): unknown[] {
+  const listed = field<unknown>(entity, key);
+  return Array.isArray(listed) ? listed : [];
+}
+
 /** The effects at work on `entity` at game time `time`: one that has ended may still be listed, and does nothing. */
 export function workingOn(entity: unknown, time: number | undefined): TimedEffect[] {
-  const listed = field<unknown>(entity, 'timedEffects');
-  if (!Array.isArray(listed) || time === undefined) return [];
-  return listed
-    .flatMap((each: unknown) => readEffect(each) ?? [])
-    .filter(({ until }) => until === undefined || time < until);
+  if (time === undefined) return [];
+  const maxHp = numberField(entity, 'maxHp') ?? 0;
+  return [
+    ...listOf(entity, 'timedEffects')
+      .flatMap((each) => readEffect(each) ?? [])
+      .filter(({ until }) => until === undefined || time < until),
+    ...listOf(entity, 'enchantments').flatMap((worn) => readWorn(worn, maxHp, time) ?? []),
+  ];
 }
 
 /** How much of `use` is left to `entity` at `time`, such as the hp a shell still takes for it. */

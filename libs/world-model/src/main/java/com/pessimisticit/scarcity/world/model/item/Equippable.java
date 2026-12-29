@@ -2,6 +2,7 @@ package com.pessimisticit.scarcity.world.model.item;
 
 import com.pessimisticit.scarcity.world.model.ArmourStats;
 import com.pessimisticit.scarcity.world.model.Check;
+import com.pessimisticit.scarcity.world.model.Enchantment;
 import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.Protection;
 import com.pessimisticit.scarcity.world.model.Quality;
@@ -23,6 +24,7 @@ public abstract class Equippable extends Item {
     private List<Slot> slots;
     private Boolean equipped;
     private Quality quality;
+    private Enchantment enchantment;
 
     /** A unique item class's blank, of {@code grams}, filling {@code slots}. */
     protected Equippable(String prototype, String name, double grams, List<Slot> slots) {
@@ -43,6 +45,29 @@ public abstract class Equippable extends Item {
     @Override
     public final Quality quality() {
         return quality;
+    }
+
+    /** What it does for whoever wears or wields it (docs/items.md, "Enchantments"); null for nothing. */
+    public final Enchantment enchantment() {
+        return enchantment;
+    }
+
+    /**
+     * This item enchanted with {@code newEnchantment}, which its name says last ({@code fine longsword of cleaving
+     * (3)}).
+     *
+     * @throws IllegalArgumentException if it is enchanted already
+     */
+    public final Equippable withEnchantment(Enchantment newEnchantment) {
+        Check.of("enchantment").required(newEnchantment);
+        if (enchantment != null) {
+            throw new IllegalArgumentException("enchantment: " + name() + " has one already");
+        }
+        Equippable copy = copy();
+        copy.enchantment = newEnchantment;
+        copy.remake(name() + " of " + newEnchantment.title(), 1.0);
+        copy.validate();
+        return copy;
     }
 
     /** The actions it lets its wearer take while equipped, beside the wearer's own; none by default. */
@@ -90,8 +115,8 @@ public abstract class Equippable extends Item {
      */
     public final Equippable withQuality(Quality newQuality) {
         Check.of("quality").required(newQuality);
-        if (quality != null) {
-            throw new IllegalArgumentException("quality: " + prototype() + " is " + quality.label() + " already");
+        if (quality != null || enchantment != null) {
+            throw new IllegalArgumentException("quality: " + prototype() + " is made already, as " + name());
         }
         Equippable copy = copy();
         copy.quality = newQuality;

@@ -135,7 +135,7 @@ public final class Characters {
         List<Item> items = Kit.draw(rng, made, background.kit()).stream()
                 .map(item -> item.<Item>withId(ResourceKind.ITEM.newId(rng)))
                 .toList();
-        return new Character((Player) new Equipment(made, items).refreshed(), items);
+        return new Character((Player) new Equipment(made, items).refreshed(0.0), items);
     }
 
     private static double varied(RandomGenerator rng, double value) {

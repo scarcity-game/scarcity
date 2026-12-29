@@ -146,11 +146,20 @@ function templateWords(template: unknown, write: Numbers): string {
   ]);
 }
 
-function leftWords({ uses, until }: TimedEffect, now: number, write: Numbers): string {
-  return joined([
-    uses ? (USES[uses.use]?.left(write.number(uses.left)) ?? write.number(uses.left)) : '',
-    until === undefined ? 'until whole' : `${write.time(until - now)} left`,
-  ]);
+/** "7 dodges"; "1 of 3 cleaves" of one that comes back */
+function usesLeft({ use, left, most }: NonNullable<TimedEffect['uses']>, write: Numbers): string {
+  const count =
+    most === undefined ? write.number(left) : `${write.number(left)} of ${write.number(most)}`;
+  return USES[use]?.left(count) ?? count;
+}
+
+function timeLeft({ until, worn }: TimedEffect, now: number, write: Numbers): string {
+  if (worn !== undefined) return '';
+  return until === undefined ? 'until whole' : `${write.time(until - now)} left`;
+}
+
+function leftWords(effect: TimedEffect, now: number, write: Numbers): string {
+  return joined([effect.uses ? usesLeft(effect.uses, write) : '', timeLeft(effect, now, write)]);
 }
 
 /** What is left of `effect` at game time `now`: "7 dodges, 58 s left" */
@@ -162,6 +171,27 @@ export function effectLeft(effect: TimedEffect, now: number): Worded {
 export function effectState(effect: TimedEffect, now: number): Worded {
   return worded((write) =>
     joined([changesWords(effect.changes, write), leftWords(effect, now, write)]),
+  );
+}
+
+/** What the charges of an enchantment do, and in how long they all come back. */
+function chargesWords(enchantment: unknown, write: Numbers): string {
+  const charges = field<unknown>(enchantment, 'charges');
+  if (charges === undefined) return '';
+  const refill = write.time(numberField(charges, 'refill') ?? 0);
+  return `${supplyWords({ supply: charges }, write)}; fills up in ${refill}, from empty when put on`;
+}
+
+/** What `item` does for whoever wears or wields it; null for one that isn't enchanted. */
+export function enchantmentWords(item: Resource): Worded | null {
+  const enchantment = field<unknown>(item, 'enchantment');
+  if (enchantment === undefined) return null;
+  return worded((write) =>
+    joined([
+      changesWords(changesOf(enchantment), write),
+      mendingWords(enchantment, write),
+      chargesWords(enchantment, write),
+    ]),
   );
 }
 

@@ -1,6 +1,7 @@
 package com.pessimisticit.scarcity.world.seed;
 
 import com.pessimisticit.scarcity.world.model.Area;
+import com.pessimisticit.scarcity.world.model.Controller;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Game;
 import com.pessimisticit.scarcity.world.model.Item;
@@ -22,6 +23,9 @@ import java.util.List;
  * draws nothing: its material patterns are each material's first ({@link MaterialPatterns#fallback}).
  */
 public final class TestArea {
+
+    /** The mouse's controller, which its species names: the microbe service. */
+    static final Controller MICROBE = new Controller.Service("microbe");
 
     /** The room's width and height. */
     public static final double WIDTH = 10.0;
@@ -56,9 +60,9 @@ public final class TestArea {
     public Area area() {
         return new Area("Test room", 0.0, 0,
                 new Turn(WorldIds.ORBITER, orbiter().controller(), 0.0),
-                List.of(new Turn(WorldIds.MOUSE_1, Levels.MICROBE, 0.0),
-                        new Turn(WorldIds.MOUSE_2, Levels.MICROBE, 0.0),
-                        new Turn(WorldIds.MOUSE_3, Levels.MICROBE, 0.0)));
+                List.of(new Turn(WorldIds.MOUSE_1, MICROBE, 0.0),
+                        new Turn(WorldIds.MOUSE_2, MICROBE, 0.0),
+                        new Turn(WorldIds.MOUSE_3, MICROBE, 0.0)));
     }
 
     /** The four granite walls around the room (#296). */

@@ -21,12 +21,19 @@ public abstract class Affectable extends Resource {
         return List.of();
     }
 
+    /** All that is at work on it at {@code time}: its timed effects and the enchantments of what it wears. */
+    @SuppressWarnings("unused")
+    public List<Working> working(double time) {
+        return List.of();
+    }
+
     /**
      * What works on its {@code capacity} at {@code time} and counts: everything for one amounts are added to, else only
      * the strongest that raises it and the strongest that lowers it.
      */
-    public final List<TimedEffect> working(Capacity capacity, double time) {
-        return new EffectList(timedEffects(time)).counting(capacity);
+    @SuppressWarnings("unused")
+    public List<Working> working(Capacity capacity, double time) {
+        return List.of();
     }
 
     /**
@@ -35,22 +42,23 @@ public abstract class Affectable extends Resource {
      */
     public final double changed(Capacity capacity, double value, double time) {
         double changed = value;
-        for (TimedEffect effect : working(capacity, time)) {
+        for (Working effect : working(capacity, time)) {
             double amount = effect.changes().get(capacity);
             changed = capacity.adds() ? changed + amount : changed * amount;
         }
         return changed;
     }
 
-    /** The first time after {@code time} at which an effect on its {@code capacity} ends; infinity when none does. */
+    /** The first time after {@code time} at which something on its {@code capacity} ends; infinity when none does. */
     public final double changesAt(Capacity capacity, double time) {
-        return timedEffects(time).stream().filter(effect -> effect.changes().containsKey(capacity))
-                .mapToDouble(effect -> effect.span().end()).min().orElse(Double.POSITIVE_INFINITY);
+        return working(time).stream().filter(each -> each.changes().containsKey(capacity))
+                .mapToDouble(Working::end).min().orElse(Double.POSITIVE_INFINITY);
     }
 
     /** How many of {@code use} what works on it at {@code time} has left; 0 with nothing of the kind. */
-    public final double left(Uses.Use use, double time) {
-        return timedEffects(time).stream().mapToDouble(effect -> effect.left(use)).sum();
+    @SuppressWarnings("unused")
+    public double left(Uses.Use use, double time) {
+        return 0.0;
     }
 
     /**
@@ -71,8 +79,8 @@ public abstract class Affectable extends Resource {
     }
 
     /**
-     * The same entity with {@code amount} of {@code use} spent at {@code time}, of what began first; no more than it
-     * has.
+     * The same entity with {@code amount} of {@code use} spent at {@code time}, of what began first, and of what it
+     * wears last; no more than it has.
      */
     @SuppressWarnings("unused")
     public Entity spent(Uses.Use use, double amount, double time) {

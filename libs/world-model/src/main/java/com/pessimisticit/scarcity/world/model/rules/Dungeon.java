@@ -47,6 +47,25 @@ public record Dungeon(SpawnTable main, List<SpawnTable> wings) {
         return seed == null ? List.of() : plan(seed).getOrDefault(depth, List.of());
     }
 
+    /**
+     * What the main area at {@code depth} is promised to have, in the game made from {@code seed}: always the same, and
+     * each {@link Promise} at one of the depths the branch says. None without a seed.
+     */
+    public List<Promise> promises(int depth, GameSeed seed) {
+        List<Integer> depths = main.dungeonBranch().promisedDepths();
+        if (seed == null || depths.isEmpty()) {
+            return List.of();
+        }
+        Draws draws = new Draws(new SplittableRandom(seed.value()).split());
+        List<Promise> promises = new ArrayList<>();
+        for (Promise promise : Promise.values()) {
+            if (depths.get((int) draws.uniform(0.0, depths.size()).value()) == depth) {
+                promises.add(promise);
+            }
+        }
+        return promises;
+    }
+
     /** The wings behind the entrances at each depth, drawn for those depths first that the fewest wings fit. */
     private Map<Integer, List<DungeonBranch>> plan(GameSeed seed) {
         Draws draws = new Draws(new SplittableRandom(seed.value()));

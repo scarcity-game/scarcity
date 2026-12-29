@@ -206,7 +206,7 @@ final class EffectRun implements EffectContext {
     }
 
     /** A holder's derived state after its items changed: a stash's size and prize, a creature's {@code wearing},
-     * {@code wielding}, {@code wornProtection} and {@code might}. */
+     * {@code wielding}, {@code wornProtection}, {@code might} and {@code enchantments}. */
     private void refreshHolder(String holder) {
         refreshStash(holder);
         refreshEquipment(holder);
@@ -215,13 +215,13 @@ final class EffectRun implements EffectContext {
     /**
      * A creature's {@code wearing}, the prototypes of its equipped items in slot order, and {@code wielding}, the
      * weapon of its equipped main-hand item, and {@code wornProtection}, the sum of its equipped items'
-     * armour ({@code protection × coverage}) (docs/items.md).
+     * armour ({@code protection × coverage}), and its {@code enchantments} (docs/items.md).
      */
     private void refreshEquipment(String holder) {
         if (!(areaRun.peek(holder) instanceof Creature creature)) {
             return;
         }
-        Entity next = new Equipment(creature, List.copyOf(areaRun.heldBy(holder).values())).refreshed();
+        Entity next = new Equipment(creature, List.copyOf(areaRun.heldBy(holder).values())).refreshed(areaRun.time());
         if (next != creature) {
             areaRun.put(holder, next);
             record(holder, next);

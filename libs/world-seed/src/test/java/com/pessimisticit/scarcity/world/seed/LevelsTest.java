@@ -19,8 +19,13 @@ import com.pessimisticit.scarcity.world.model.Prototypes;
 import com.pessimisticit.scarcity.world.model.Scenery;
 import com.pessimisticit.scarcity.world.model.Stairs;
 import com.pessimisticit.scarcity.world.model.Stash;
+import com.pessimisticit.scarcity.world.model.item.Armour;
+import com.pessimisticit.scarcity.world.model.item.Equippable;
+import com.pessimisticit.scarcity.world.model.item.Shield;
+import com.pessimisticit.scarcity.world.model.item.Weapon;
 import com.pessimisticit.scarcity.world.model.rules.Dungeon;
 import com.pessimisticit.scarcity.world.model.rules.DungeonBranch;
+import com.pessimisticit.scarcity.world.model.rules.Promise;
 import com.pessimisticit.scarcity.world.model.rules.SpawnTable;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -193,7 +198,7 @@ class LevelsTest {
         DungeonBranch branch = SpawnTable.of(SpawnTable.DUNGEON).dungeonBranch();
         for (int seed = 0; seed < 20; seed++) {
             Levels.Level level = new Levels(SMALL, SpawnTable.of(SpawnTable.DUNGEON))
-                    .make(16, 2, List.of(), new SplittableRandom(seed));
+                    .make(16, 2, List.of(), List.of(), new SplittableRandom(seed));
             String which = "seed " + seed;
             assertThat(level.stairsDown()).as(which).isEmpty();
             assertThat(level.stairsUp()).as(which).hasSize(2);
@@ -239,7 +244,8 @@ class LevelsTest {
         Set<Integer> downs = new HashSet<>();
         for (int seed = 0; seed < 80; seed++) {
             int ups = 1 + seed % 5;
-            Levels.Level level = Levels.mainDungeon().make(1 + seed % 15, ups, List.of(), new SplittableRandom(seed));
+            Levels.Level level = Levels.mainDungeon().make(1 + seed % 15, ups, List.of(), List.of(),
+                    new SplittableRandom(seed));
             String which = "seed " + seed;
             assertThat(level.stairsUp()).as(which).hasSize(ups);
             assertThat(level.stairsDown().size()).as(which).isBetween(2, 5);
@@ -262,7 +268,7 @@ class LevelsTest {
     void aFloorWithEntrancesHasOneToEachWingBesideItsStairsFurtherDown() {
         List<DungeonBranch> wings = List.of(branch("graveyard"), branch("orc barracks"));
         for (int seed = 0; seed < 20; seed++) {
-            Levels.Level level = Levels.mainDungeon().make(4, 3, wings, new SplittableRandom(seed));
+            Levels.Level level = Levels.mainDungeon().make(4, 3, wings, List.of(), new SplittableRandom(seed));
             assertThat(level.stairsDown()).as("seed " + seed).filteredOn(stairs -> stairs.branch() != null)
                     .extracting(Stairs::branch, Stairs::leadsTo).containsExactly(
                             tuple("graveyard", "Graveyard"), tuple("orc barracks", "Orc barracks"));
@@ -276,11 +282,24 @@ class LevelsTest {
     }
 
     @Test
+    void whatAFloorIsPromisedLiesThere() {
+        for (int seed = 0; seed < 20; seed++) {
+            Levels.Level level = new Levels(SMALL, SpawnTable.of(SpawnTable.DUNGEON)).make(1, 1, List.of(),
+                    List.of(Promise.values()), new SplittableRandom(seed));
+            assertThat(level.finds()).flatExtracting(FilledStash::items).as("seed " + seed)
+                    .anyMatch(item -> item instanceof Weapon weapon && weapon.enchantment() != null)
+                    .anyMatch(item -> (item instanceof Armour || item instanceof Shield)
+                            && ((Equippable) item).enchantment() != null);
+        }
+    }
+
+    @Test
     void aWingIsMadeOfItsThemeAndHasItsHoardAtItsBottom() {
         for (SpawnTable wing : Dungeon.standard().wings()) {
             DungeonBranch theme = wing.dungeonBranch();
             for (int seed = 0; seed < 6; seed++) {
-                Levels.Level level = new Levels(SMALL, wing).make(12, 1, List.of(), new SplittableRandom(seed));
+                Levels.Level level = new Levels(SMALL, wing).make(12, 1, List.of(), List.of(),
+                        new SplittableRandom(seed));
                 String which = theme.name() + ", seed " + seed;
                 assertThat(theme.walls()).as(which).contains(level.material().name());
                 assertThat(theme.floors()).as(which).contains(level.floor());
@@ -298,7 +317,7 @@ class LevelsTest {
         long near = 0;
         int all = 0;
         for (int seed = 0; seed < 30; seed++) {
-            Levels.Level level = Levels.mainDungeon().make(3, 4, List.of(), new SplittableRandom(seed));
+            Levels.Level level = Levels.mainDungeon().make(3, 4, List.of(), List.of(), new SplittableRandom(seed));
             near += level.mobs().stream().filter(mob -> level.stairsUp().stream().anyMatch(stairs ->
                     stairs.position().distanceTo(mob.creature().position()) < Population.ARRIVAL_CLEAR)).count();
             all += level.mobs().size();

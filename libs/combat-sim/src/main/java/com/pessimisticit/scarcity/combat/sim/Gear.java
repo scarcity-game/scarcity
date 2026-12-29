@@ -1,6 +1,7 @@
 package com.pessimisticit.scarcity.combat.sim;
 
 import com.pessimisticit.scarcity.world.model.Creature;
+import com.pessimisticit.scarcity.world.model.Equipment;
 import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.ItemTemplate;
 import com.pessimisticit.scarcity.world.model.Protection;
@@ -58,6 +59,7 @@ record Gear(List<Item> items) {
                 .filter(Objects::nonNull)
                 .reduce(Protection::plus)
                 .orElse(null);
-        return creature.withWielding(wielding).withWornProtection(worn);
+        return creature.withWielding(wielding).withWornProtection(worn)
+                .withEnchantments(new Equipment(creature, items).refreshed(0.0).enchantments());
     }
 }
