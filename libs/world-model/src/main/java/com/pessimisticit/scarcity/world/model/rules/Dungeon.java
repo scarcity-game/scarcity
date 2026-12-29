@@ -4,6 +4,7 @@ import com.pessimisticit.scarcity.world.model.Content;
 import com.pessimisticit.scarcity.world.model.Draws;
 import com.pessimisticit.scarcity.world.model.GameSeed;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -15,17 +16,21 @@ import java.util.stream.Stream;
  * The dungeon a game goes down (docs/areas.md, "Wings"): its {@code main} branch, whose areas have the entrances
  * ({@link DungeonBranch#wingEntrances}), and the {@code wings} that may lie behind them.
  */
-public record Dungeon(SpawnTable main, List<SpawnTable> wings) {
+public record Dungeon(SpawnTable main, List<SpawnTable> wings, List<SpawnTable> crafted) {
 
     public Dungeon {
         wings = List.copyOf(wings);
+        crafted = List.copyOf(crafted);
     }
 
-    /** The content's: its main dungeon, and every other branch a wing. */
+    /** The content's: its main dungeon, its crafted floors, and every other branch a wing. */
     public static Dungeon standard() {
-        return new Dungeon(SpawnTable.of(SpawnTable.DUNGEON), Content.get().branches().stream()
-                .map(DungeonBranch::name).filter(name -> !name.equals(SpawnTable.DUNGEON)).map(SpawnTable::of)
-                .toList());
+        List<DungeonBranch> others = Content.get().branches().stream()
+                .filter(branch -> !branch.name().equals(SpawnTable.DUNGEON)).toList();
+        return new Dungeon(SpawnTable.of(SpawnTable.DUNGEON),
+                others.stream().filter(branch -> !branch.crafted())
+                        .map(branch -> SpawnTable.of(branch.name())).toList(),
+                others.stream().filter(DungeonBranch::crafted).map(branch -> SpawnTable.of(branch.name())).toList());
     }
 
     /**
@@ -34,7 +39,7 @@ public record Dungeon(SpawnTable main, List<SpawnTable> wings) {
      * @throws IllegalArgumentException if there is none
      */
     public SpawnTable branch(String name) {
-        return name == null ? main : Stream.concat(Stream.of(main), wings.stream())
+        return name == null ? main : Stream.of(List.of(main), wings, crafted).flatMap(List::stream)
                 .filter(table -> table.dungeonBranch().name().equals(name)).findFirst()
                 .orElseThrow(() -> new IllegalArgumentException("branch: there is no " + name));
     }
@@ -45,6 +50,23 @@ public record Dungeon(SpawnTable main, List<SpawnTable> wings) {
      */
     public List<DungeonBranch> wingsFrom(int depth, GameSeed seed) {
         return seed == null ? List.of() : plan(seed).getOrDefault(depth, List.of());
+    }
+
+    /**
+     * The crafted floors entered from the main area at {@code depth}, in the game made from {@code seed}: always the
+     * same, each at one of the depths the main branch says, and no two at one. None without a seed.
+     */
+    public List<DungeonBranch> craftedFrom(int depth, GameSeed seed) {
+        List<Integer> depths = new ArrayList<>(main.dungeonBranch().craftedDepths());
+        if (seed == null || !depths.contains(depth)) {
+            return List.of();
+        }
+        // Its own draws, so that a new crafted floor moves no wing and no promise, which is the first split.
+        SplittableRandom rng = new SplittableRandom(seed.value());
+        rng.split();
+        Collections.shuffle(depths, rng.split());
+        int place = depths.indexOf(depth);
+        return place < crafted.size() ? List.of(crafted.get(place).dungeonBranch()) : List.of();
     }
 
     /**

@@ -3,9 +3,12 @@ package com.pessimisticit.scarcity.combat.sim;
 import com.pessimisticit.scarcity.world.model.Progression;
 import com.pessimisticit.scarcity.world.model.mob.Variant;
 import com.pessimisticit.scarcity.world.model.rules.Dungeon;
+import com.pessimisticit.scarcity.world.model.rules.FloorPlan;
 import com.pessimisticit.scarcity.world.model.rules.SpawnTable;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -130,7 +133,7 @@ record Floors(Dungeon dungeon, Roster roster, int floors, int fights, long seed)
         double mobs = LEVEL_AREA / dungeon.main().dungeonBranch().squareMetresPerMob();
         List<Reached> route = reached(mobs);
         route.forEach(reached -> text.append(row(reached, mobs)));
-        return text.append(wings(route))
+        return text.append(wings(route)).append(crafted(route))
                 .append(new Variants(roster, seed).markdown())
                 .append(new FirstFloor(dungeon.main(), roster, (int) Math.round(mobs), fights, seed).markdown())
                 .toString();
@@ -193,6 +196,39 @@ record Floors(Dungeon dungeon, Roster roster, int floors, int fights, long seed)
             }
         }
         return text.toString();
+    }
+
+    /** The mobs of each crafted floor, for a fighter that has just reached each floor that may lead to it. */
+    private String crafted(List<Reached> route) {
+        List<Integer> entrances = dungeon.main().dungeonBranch().craftedDepths();
+        StringBuilder text = new StringBuilder(String.format(Locale.ROOT, """
+
+                ## The crafted floors
+
+                Each always has the same mobs (`docs/areas.md`): **wins** against one of each, one at a time and at full
+                hp, for the same fighter on reaching floors %s.
+
+                | crafted floor | mob | how many | level | wins |
+                |---|---|---|---|---|
+                """, entrances.stream().map(String::valueOf).collect(Collectors.joining(", "))));
+        for (SpawnTable crafted : dungeon.crafted()) {
+            Map<Variant, Long> mobs = crafted.dungeonBranch().plan().all(FloorPlan.Mob.class).stream()
+                    .map(FloorPlan.Mob::variant)
+                    .collect(Collectors.groupingBy(mob -> mob, LinkedHashMap::new, Collectors.counting()));
+            mobs.forEach((mob, count) -> text.append(String.format(Locale.ROOT, "| %s | %s | %d | %.1f | %s |%n",
+                    crafted.dungeonBranch().name(), mob.name(), count, mob.level(),
+                    joined(entrances.stream().map(entrance -> facing(mob, entrance, route)).toList(), "%.0f%%",
+                            each -> 100 * wins(each)))));
+        }
+        return text.toString();
+    }
+
+    /** Nothing but {@code mob}, met at the level the route has on reaching the floor {@code entrance}. */
+    private Reached facing(Variant mob, int entrance, List<Reached> route) {
+        Stop stop = new Stop(String.valueOf(entrance), entrance, List.of());
+        Reached same = route.stream().filter(each -> each.stop().place().equals(stop.place())).findFirst()
+                .orElseThrow();
+        return new Reached(stop, same.level(), Collections.nCopies(fights, mob), new SplittableRandom(entrance));
     }
 
     /** {@code stop}, of one wing, reached at the level the route has at the same place. */

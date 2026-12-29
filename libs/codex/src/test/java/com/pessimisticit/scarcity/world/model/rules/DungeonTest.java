@@ -4,13 +4,18 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.pessimisticit.scarcity.world.model.Content;
 import com.pessimisticit.scarcity.world.model.Enchantment;
+import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.GameSeed;
 import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.ItemPrototypes;
 import com.pessimisticit.scarcity.world.model.Quality;
+import com.pessimisticit.scarcity.world.model.item.Armour;
 import com.pessimisticit.scarcity.world.model.item.Equippable;
 import com.pessimisticit.scarcity.world.model.item.Jewellery;
+import com.pessimisticit.scarcity.world.model.item.Shield;
+import com.pessimisticit.scarcity.world.model.item.Weapon;
 import com.pessimisticit.scarcity.world.model.mob.Mobs;
+import com.pessimisticit.scarcity.world.model.mob.Variant;
 import com.pessimisticit.scarcity.world.model.rules.EnchantmentKind;
 import com.pessimisticit.scarcity.world.model.rules.Promise;
 import java.util.ArrayList;
@@ -154,6 +159,70 @@ class DungeonTest {
                 assertThat(hoard).filteredOn(item -> item instanceof Equippable gear && gear.takesQuality())
                         .allMatch(item -> Set.of(Quality.FINE, Quality.MASTERWORK).contains(item.quality()));
             }
+        }
+    }
+
+    @Test
+    void everyGameHasEachCraftedFloorOnceFromOneOfFloorsFourToSeven() {
+        Set<List<Integer>> places = new HashSet<>();
+        for (int value = 0; value < 200; value++) {
+            GameSeed seed = seed(value);
+            List<Integer> found = new ArrayList<>();
+            for (SpawnTable crafted : DUNGEON.crafted()) {
+                List<Integer> depths = IntStream.rangeClosed(0, 16).filter(depth ->
+                        DUNGEON.craftedFrom(depth, seed).contains(crafted.dungeonBranch())).boxed().toList();
+                assertThat(depths).as(crafted.dungeonBranch().name()).hasSize(1).allMatch(depth -> depth >= 4
+                        && depth <= 7);
+                found.addAll(depths);
+            }
+            assertThat(found).as("no two from one floor").doesNotHaveDuplicates();
+            places.add(found);
+        }
+        assertThat(places).as("anywhere").hasSize(12);
+        assertThat(DUNGEON.craftedFrom(4, null)).as("a game without a seed").isEmpty();
+        assertThat(DUNGEON.wings()).as("no wing").noneMatch(wing -> wing.dungeonBranch().crafted());
+    }
+
+    @Test
+    void theGladiatorsTombHoldsAFineWeaponOfEveryOneHandedSkillATowerShieldAndAFightersRing() {
+        Set<String> skills = ItemPrototypes.standard().all().values().stream()
+                .filter(item -> item instanceof Weapon weapon && weapon.slots().size() == 1)
+                .map(item -> ((Weapon) item).weapon().skill()).collect(Collectors.toSet());
+        for (int seed = 0; seed < 30; seed++) {
+            List<Item> hoard = lying("gladiator's tomb", seed);
+            assertThat(hoard).filteredOn(Weapon.class::isInstance)
+                    .extracting(item -> ((Weapon) item).weapon().skill()).containsExactlyInAnyOrderElementsOf(skills);
+            assertThat(hoard).filteredOn(item -> ((Equippable) item).takesQuality())
+                    .allMatch(item -> item.quality() == Quality.FINE);
+            assertThat(hoard).filteredOn(Shield.class::isInstance).extracting(Item::prototype)
+                    .containsExactly("tower-shield");
+            assertThat(hoard).filteredOn(Jewellery.class::isInstance).singleElement().satisfies(ring ->
+                    assertThat(((Jewellery) ring).enchantment().name()).isNotEqualTo("intelligence"));
+        }
+    }
+
+    /** What lies on the plan of the crafted floor {@code name}, made. */
+    private static List<Item> lying(String name, int seed) {
+        SpawnTable table = DUNGEON.branch(name);
+        SplittableRandom rng = new SplittableRandom(seed);
+        return table.dungeonBranch().plan().all(FloorPlan.Lying.class).stream()
+                .map(lying -> table.treasure(rng, 6, lying.treasure())).toList();
+    }
+
+    @Test
+    void theTrashPitHoldsFiveEnchantedPiecesAndOneBeastWithThreeTimesTheHp() {
+        List<FloorPlan.Mob> mobs = DUNGEON.branch("trash pit").dungeonBranch().plan().all(FloorPlan.Mob.class);
+        assertThat(mobs).hasSize(1);
+        Variant beast = mobs.getFirst().variant();
+        for (int seed = 0; seed < 30; seed++) {
+            assertThat(lying("trash pit", seed)).hasSize(5)
+                    .allMatch(item -> item instanceof Weapon || item instanceof Armour || item instanceof Shield)
+                    .allMatch(item -> ((Equippable) item).enchantment() != null);
+            Entity made = new Spawned(new SplittableRandom(seed)).varied(beast.entity());
+            Entity usual = new Spawned(new SplittableRandom(seed)).varied(
+                    new Variant(beast.species(), beast.level(), beast.build(), null).entity());
+            assertThat(made.maxHp() / usual.maxHp()).as(made.name()).isBetween(2.9, 3.1);
+            assertThat(made.hp()).as("whole").isEqualTo(made.maxHp());
         }
     }
 }

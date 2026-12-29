@@ -6,6 +6,7 @@ import com.pessimisticit.scarcity.world.model.rules.SpawnTable;
 import com.pessimisticit.scarcity.world.seed.Levels;
 import java.util.List;
 import java.util.random.RandomGenerator;
+import java.util.stream.Stream;
 import org.springframework.stereotype.Component;
 
 /**
@@ -39,14 +40,16 @@ public class LevelMaker {
 
     /**
      * The level at {@code place}, with {@code ups} stairs up, in the game made from {@code seed} (null: it has none):
-     * a level of the main dungeon has the entrances that game has there ({@link Dungeon#wingsFrom}), and what it was
+     * a level of the main dungeon has the entrances that game has there ({@link Dungeon#wingsFrom}, {@link
+     * Dungeon#craftedFrom}), and what it was
      * promised ({@link Dungeon#promises}).
      */
     public Levels.Level make(Place place, int ups, GameSeed seed) {
         SpawnTable table = dungeon.branch(place.branch());
         boolean main = table.equals(dungeon.main());
         return new Levels(levelProperties.ranges(), table).make(place.depth(), ups,
-                main ? dungeon.wingsFrom(place.depth(), seed) : List.of(),
+                main ? Stream.concat(dungeon.wingsFrom(place.depth(), seed).stream(),
+                        dungeon.craftedFrom(place.depth(), seed).stream()).toList() : List.of(),
                 main ? dungeon.promises(place.depth(), seed) : List.of(), rng);
     }
 

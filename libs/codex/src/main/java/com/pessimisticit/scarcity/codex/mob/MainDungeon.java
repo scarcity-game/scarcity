@@ -92,6 +92,12 @@ public final class MainDungeon implements DungeonBranch {
         return Map.of(4, 2, 8, 2, 12, 2);
     }
 
+    /** One each (#1642). */
+    @Override
+    public List<Integer> craftedDepths() {
+        return List.of(4, 5, 6, 7);
+    }
+
     /** The floors before the first wings (#1642). */
     @Override
     public List<Integer> promisedDepths() {
