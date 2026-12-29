@@ -38,7 +38,7 @@ public final class Spawned {
         }
         Attributes attributes = mob.attributes();
         if (attributes != null) {
-            mob = mob.withAttributes(attributes.vary(rng));
+            mob = new Growth(mob).withAttributes(attributes.vary(rng));
         }
         if (mob instanceof Creature creature) {
             mob = creature.withNaturalWeaponVaried(rng).withNaturalProtectionVaried(rng);

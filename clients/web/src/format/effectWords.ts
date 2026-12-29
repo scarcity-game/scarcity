@@ -218,7 +218,7 @@ const DRAUGHTS: Readonly<Record<string, Tell>> = {
   'gain-max-hp': (draught, write) =>
     `raises max hp by ${write.shareOf(numberField(draught, 'share') ?? 0)} it, for good`,
   'gain-strength': (draught, write) =>
-    `raises strength by ${write.number(numberField(draught, 'strength') ?? 0)}, for good`,
+    `raises strength by ${write.number(numberField(draught, 'strength') ?? 0)} for good, and max hp with it`,
   'gain-experience': (draught, write) =>
     `gives the experience of ${write.number(numberField(draught, 'levels') ?? 0)} of a level`,
 };

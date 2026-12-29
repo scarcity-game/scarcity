@@ -33,7 +33,7 @@ public final class FrostWyrm extends Dragon implements Reptile {
                 .radius(1.1)
                 .hp(122.0)
                 .level(47.0)
-                .challenge(0.6)
+                .challenge(0.53)
                 .strength(21.0)
                 .dexterity(11.0)
                 .intelligence(12.0)

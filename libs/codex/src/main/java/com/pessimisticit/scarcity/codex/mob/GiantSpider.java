@@ -33,7 +33,7 @@ public final class GiantSpider extends Arachnid implements Swarm {
                 .radius(0.35)
                 .hp(13.0)
                 .level(5.7)
-                .challenge(0.38)
+                .challenge(0.4)
                 .strength(3.0)
                 .dexterity(8.0)
                 .intelligence(2.0)

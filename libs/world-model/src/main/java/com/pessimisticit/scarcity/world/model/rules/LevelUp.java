@@ -8,17 +8,13 @@ import com.pessimisticit.scarcity.world.model.Check;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Growth;
 import com.pessimisticit.scarcity.world.model.Progression;
-import com.pessimisticit.scarcity.world.model.Toughness;
 
 /**
  * {@code level-up}: {@code entity} reached character level {@code level}, which {@code experience} triggers once for
  * each whole level a share crosses. It gains {@link Progression#SKILL_POINTS_PER_LEVEL} {@code skillPoints}, and, if it
- * is damageable, its {@code hpPerLevel} times its toughness factor ({@link Toughness#factor}), or by
- * default {@link Progression#HP_PER_LEVEL_FRACTION} of its max hp (which has the factor already), added to
- * {@code maxHp}, {@code hp} keeping its share of it ({@link Growth#withMaxHp}); an entity with no {@code maxHp}
- * starts from its current {@code hp}. One with
- * {@code attributeGains} (a character, from its race) adds them to its strength, dexterity and intelligence.
- * Deterministic.
+ * is damageable, the max hp of a level ({@link Growth#levelledUp}), {@code hp} keeping its share of it; an entity
+ * with no {@code maxHp} starts from its current {@code hp}. One with {@code attributeGains} (a character, from its
+ * race) adds them to its strength, dexterity and intelligence, which raises max hp too. Deterministic.
  * An entity that is gone is skipped.
  */
 public final class LevelUp implements Effect<LevelUp.Params> {
@@ -35,8 +31,9 @@ public final class LevelUp implements Effect<LevelUp.Params> {
     }
 
     /**
-     * What it has now; {@code maxHp}, {@code hp} and {@code maxHpGained} are absent for an entity with no hp, and
-     * {@code attributesGained} and {@code attributes} for one with no {@code attributeGains}.
+     * What it has now, {@code maxHpGained} with what the attributes added. That, {@code maxHp} and {@code hp} are
+     * absent for an entity with no hp, and {@code attributesGained} and {@code attributes} for one with no
+     * {@code attributeGains}.
      */
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record Result(String entity, int level, int skillPoints, Double maxHp, Double hp, Double maxHpGained,
@@ -70,9 +67,11 @@ public final class LevelUp implements Effect<LevelUp.Params> {
             return;
         }
         Growth growth = new Growth(ctx.peek(id).asOf(ctx.time()));
-        Double gained = growth.entity().hp() == null ? null : growth.maxHpGained();
         ctx.update(id, current -> new Growth(current.asOf(ctx.time())).levelledUp());
         Entity after = ctx.peek(id);
+        Entity before = growth.entity();
+        Double gained = before.hp() == null ? null
+                : after.maxHp() - (before.maxHp() == null ? before.hp() : before.maxHp());
         AttributeGains attributesGained = growth.attributeGains();
         ctx.result(new Result(id, params.level(), after.skillPoints(), after.maxHp(), after.hp(), gained,
                 attributesGained, attributesGained == null ? null : after.attributes()));

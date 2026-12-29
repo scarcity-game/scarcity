@@ -36,7 +36,7 @@ public final class DeathKnight extends Humanoid implements Undead {
                 .radius(0.28)
                 .hp(104.0)
                 .level(47.0)
-                .challenge(0.32)
+                .challenge(0.28)
                 .strength(20.0)
                 .dexterity(12.0)
                 .intelligence(14.0)

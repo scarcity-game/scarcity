@@ -39,6 +39,7 @@ final class StatEffects {
     private static final String EVASION = "evasion";
     private static final String HEARING = "hearing";
     private static final String REGENERATION = "regeneration";
+    private static final String MAX_HP_FACTOR = "max-hp-factor";
 
     /**
      * One thing {@code stat} does.
@@ -62,6 +63,7 @@ final class StatEffects {
             new Entry(STRENGTH, THROW_RANGE, Operation.MULTIPLY, StatEffects::thrown),
             new Entry(STRENGTH, STRIKE_TIME, Operation.MULTIPLY, (of, _) -> of.slowing()),
             new Entry(STRENGTH, EVASION, Operation.DIVIDE, (of, _) -> of.encumbrance()),
+            new Entry(STRENGTH, MAX_HP_FACTOR, Operation.ADD, (of, _) -> of.strengthsMaxHp()),
             new Entry(STRENGTH, REGENERATION, Operation.ADD, (of, _) -> of.strengthsRegeneration()),
             new Entry(DEXTERITY, BLOW_DAMAGE, Operation.MULTIPLY, StatEffects::blow),
             new Entry(DEXTERITY, THROW_DAMAGE, Operation.MULTIPLY, StatEffects::thrown),
@@ -69,6 +71,7 @@ final class StatEffects {
             new Entry(DEXTERITY, ACCURACY, Operation.MULTIPLY, (of, _) -> of.dexterity()),
             new Entry(DEXTERITY, EVASION, Operation.MULTIPLY, (of, _) -> of.dexterity()),
             new Entry(DEXTERITY, "step-noise", Operation.DIVIDE, (of, _) -> of.quietness()),
+            new Entry(DEXTERITY, MAX_HP_FACTOR, Operation.ADD, (of, _) -> of.dexteritysMaxHp()),
             new Entry(DEXTERITY, REGENERATION, Operation.ADD, (of, _) -> of.dexteritysRegeneration()),
             new Entry(INTELLIGENCE, HEARING, Operation.MULTIPLY, (of, _) -> of.intelligence()),
             new Entry(WORN, EVASION, Operation.DIVIDE, (of, _) -> of.encumbrance()),

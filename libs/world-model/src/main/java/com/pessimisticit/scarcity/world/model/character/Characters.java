@@ -119,10 +119,11 @@ public final class Characters {
                 .withSpeed(varied(rng, profile.speed()))
                 .withRadius(varied(rng, profile.radius()))
                 .withVision(profile.vision())
-                .withAttributes(profile.attributes().withLevel(1.0).vary(rng))
+                .withAttributes(profile.attributes().withLevel(1.0))
                 .withDamageable(true)
                 .withHp(profile.hp())
                 .withMaxHp(profile.hp());
+        creature = (Creature) new Growth(creature).withAttributes(creature.attributes().vary(rng));
         creature = creature.withBody(profile.body()).withBloodColor(profile.bloodColor())
                 .withNaturalWeapon(profile.naturalWeapon().vary(rng))
                 .withAttributeGains(profile.attributeGains())

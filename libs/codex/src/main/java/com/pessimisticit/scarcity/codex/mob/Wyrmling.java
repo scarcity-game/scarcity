@@ -34,7 +34,7 @@ public final class Wyrmling extends Dragon implements Reptile {
                 .radius(0.3)
                 .hp(9.0)
                 .level(3.1)
-                .challenge(0.45)
+                .challenge(0.48)
                 .strength(4.0)
                 .dexterity(6.0)
                 .intelligence(3.0)

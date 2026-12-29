@@ -33,7 +33,7 @@ public final class BrownBear extends Bear implements Beast {
                 .radius(0.5)
                 .hp(24.0)
                 .level(10.0)
-                .challenge(0.38)
+                .challenge(0.4)
                 .strength(8.0)
                 .dexterity(5.0)
                 .intelligence(2.0)

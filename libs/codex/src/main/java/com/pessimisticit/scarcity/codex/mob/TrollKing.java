@@ -34,7 +34,7 @@ public final class TrollKing extends Giant implements Giantkin {
                 .radius(0.7)
                 .hp(80.0)
                 .level(33.0)
-                .challenge(0.35)
+                .challenge(0.32)
                 .strength(16.0)
                 .dexterity(7.0)
                 .intelligence(4.0)

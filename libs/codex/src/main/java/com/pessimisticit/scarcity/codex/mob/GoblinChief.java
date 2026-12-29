@@ -37,7 +37,7 @@ public final class GoblinChief extends Humanoid implements Goblinkin {
                 .radius(0.28)
                 .hp(24.0)
                 .level(9.4)
-                .challenge(0.28)
+                .challenge(0.3)
                 .strength(5.0)
                 .dexterity(6.0)
                 .intelligence(4.0)

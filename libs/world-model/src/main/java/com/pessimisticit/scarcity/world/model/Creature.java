@@ -320,7 +320,7 @@ public abstract class Creature extends Affected {
         if (maxHp() == null) {
             return 0.0;
         }
-        double factor = attributes() == null ? 1.0 : attributes().regenerationFactor();
+        double factor = attributes() == null ? 1.0 : attributes().healthFactor();
         return regenerationShare() * maxHp() * factor;
     }
 
