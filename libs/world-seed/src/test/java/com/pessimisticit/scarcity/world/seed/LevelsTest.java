@@ -25,7 +25,6 @@ import com.pessimisticit.scarcity.world.model.item.Shield;
 import com.pessimisticit.scarcity.world.model.item.Weapon;
 import com.pessimisticit.scarcity.world.model.rules.Dungeon;
 import com.pessimisticit.scarcity.world.model.rules.DungeonBranch;
-import com.pessimisticit.scarcity.world.model.rules.Promise;
 import com.pessimisticit.scarcity.world.model.rules.SpawnTable;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -285,7 +284,7 @@ class LevelsTest {
     void whatAFloorIsPromisedLiesThere() {
         for (int seed = 0; seed < 20; seed++) {
             Levels.Level level = new Levels(SMALL, SpawnTable.of(SpawnTable.DUNGEON)).make(1, 1, List.of(),
-                    List.of(Promise.values()), new SplittableRandom(seed));
+                    SpawnTable.of(SpawnTable.DUNGEON).dungeonBranch().promises(), new SplittableRandom(seed));
             assertThat(level.finds()).flatExtracting(FilledStash::items).as("seed " + seed)
                     .anyMatch(item -> item instanceof Weapon weapon && weapon.enchantment() != null)
                     .anyMatch(item -> (item instanceof Armour || item instanceof Shield)

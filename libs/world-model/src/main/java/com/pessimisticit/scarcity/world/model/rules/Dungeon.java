@@ -71,21 +71,20 @@ public record Dungeon(SpawnTable main, List<SpawnTable> wings, List<SpawnTable> 
 
     /**
      * What the main area at {@code depth} is promised to have, in the game made from {@code seed}: always the same, and
-     * each {@link Promise} at one of the depths the branch says. None without a seed.
+     * each {@link Promise} at one of its depths. Without a seed only those that every game has on the same floor.
      */
     public List<Promise> promises(int depth, GameSeed seed) {
-        List<Integer> depths = main.dungeonBranch().promisedDepths();
-        if (seed == null || depths.isEmpty()) {
-            return List.of();
-        }
-        Draws draws = new Draws(new SplittableRandom(seed.value()).split());
-        List<Promise> promises = new ArrayList<>();
-        for (Promise promise : Promise.values()) {
-            if (depths.get((int) draws.uniform(0.0, depths.size()).value()) == depth) {
-                promises.add(promise);
+        List<Promise> all = main.dungeonBranch().promises();
+        Draws draws = seed == null ? null : new Draws(new SplittableRandom(seed.value()).split());
+        List<Promise> here = new ArrayList<>();
+        for (Promise promise : all) {
+            List<Integer> depths = promise.depths();
+            if (promise.settled() ? depths.getFirst() == depth
+                    : draws != null && depths.get((int) draws.uniform(0.0, depths.size()).value()) == depth) {
+                here.add(promise);
             }
         }
-        return promises;
+        return here;
     }
 
     /** The wings behind the entrances at each depth, drawn for those depths first that the fewest wings fit. */

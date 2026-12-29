@@ -1,6 +1,7 @@
 package com.pessimisticit.scarcity.world.model.rules;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 
 import com.pessimisticit.scarcity.world.model.Content;
 import com.pessimisticit.scarcity.world.model.Enchantment;
@@ -12,6 +13,7 @@ import com.pessimisticit.scarcity.world.model.Quality;
 import com.pessimisticit.scarcity.world.model.item.Armour;
 import com.pessimisticit.scarcity.world.model.item.Equippable;
 import com.pessimisticit.scarcity.world.model.item.Jewellery;
+import com.pessimisticit.scarcity.world.model.item.Potion;
 import com.pessimisticit.scarcity.world.model.item.Shield;
 import com.pessimisticit.scarcity.world.model.item.Weapon;
 import com.pessimisticit.scarcity.world.model.mob.Mobs;
@@ -92,22 +94,33 @@ class DungeonTest {
     }
 
     @Test
-    void everyGameIsPromisedAnEnchantedWeaponAndArmourOnOneOfFloorsOneToThree() {
+    void everyGameIsPromisedGearAndPotionsOnFloorsOneToThree() {
+        List<Promise> gear = DUNGEON.main().dungeonBranch().promises().stream().filter(Promise::enchanted).toList();
+        assertThat(gear).hasSize(2);
         Set<List<Integer>> places = new HashSet<>();
         for (int value = 0; value < 200; value++) {
-            List<Integer> found = new ArrayList<>();
-            for (Promise promise : Promise.values()) {
-                GameSeed seed = seed(value);
-                List<Integer> depths = IntStream.rangeClosed(0, 16).filter(depth ->
-                        DUNGEON.promises(depth, seed).contains(promise)).boxed().toList();
-                assertThat(depths).as(promise + " in game " + value).hasSize(1).allMatch(depth -> depth >= 1
-                        && depth <= 3);
-                found.addAll(depths);
-            }
+            GameSeed seed = seed(value);
+            List<Integer> found = gear.stream().flatMap(promise -> IntStream.rangeClosed(0, 16).filter(depth ->
+                    DUNGEON.promises(depth, seed).contains(promise)).boxed()).toList();
+            assertThat(found).as("game " + value).hasSize(2).allMatch(depth -> depth >= 1 && depth <= 3);
+            assertThat(IntStream.rangeClosed(1, 3).mapToObj(depth -> DUNGEON.promises(depth, seed))
+                    .flatMap(List::stream).filter(promise -> !promise.enchanted())).as("potions, game " + value)
+                    .hasSize(2);
             places.add(found);
         }
         assertThat(places).as("anywhere").hasSize(9);
         assertThat(DUNGEON.promises(1, null)).as("a game without a seed").isEmpty();
+    }
+
+    @Test
+    void theFirstFloorHasDartsAndRocksToThrowAndAPotionInEveryGame() {
+        List<Item> found = DUNGEON.promises(0, null).stream()
+                .map(promise -> DUNGEON.main().promised(new SplittableRandom(1), 0, promise)).toList();
+        assertThat(found).filteredOn(Potion.class::isInstance).hasSize(1);
+        assertThat(found).filteredOn(Item::throwable).extracting(Item::prototype, Item::count)
+                .containsExactlyInAnyOrder(tuple("dart", 8.0), tuple("dart", 8.0), tuple("dart", 8.0),
+                        tuple("rock", 5.0), tuple("rock", 5.0));
+        assertThat(DUNGEON.promises(0, seed(3))).isEqualTo(DUNGEON.promises(0, null));
     }
 
     @Test

@@ -239,9 +239,11 @@ its weight over the sum of all, by the mobs' formula with its home floor over
   on floor 0 and 2% more each floor down, up to 40%, at higher levels too; of a wing's
   hoard, half. Jewellery always is, as it is worth nothing by itself. A kind has a rarity
   and the slots it goes on.
-- **Floors 1 to 3 together have at least one enchanted weapon and one enchanted piece of
-  armour or shield** in every game (`Dungeon.promises`): which floor has which follows
-  from the game's seed.
+- **Some finds are promised to every game** beside those drawn (`DungeonBranch.promises`),
+  of a `count` item as many as one find ever is. Floor 0: three stashes of darts, two of
+  rocks, a potion that helps in a fight. Floors 1 to 3 together: an enchanted weapon, an
+  enchanted piece of armour or shield, and two such potions, on floors that follow from
+  the game's seed (`Dungeon.promises`).
 - Each find has its own stash, on the middle of a cell that a mover of radius
   0.3 m can plan a way to from the stairs up (above, "Passable"), and at least a
   metre from every stairs and from any other find. Layout spawns aren't used: a

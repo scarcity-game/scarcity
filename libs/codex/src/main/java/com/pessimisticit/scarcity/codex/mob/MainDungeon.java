@@ -1,15 +1,32 @@
 package com.pessimisticit.scarcity.codex.mob;
 
+import com.pessimisticit.scarcity.codex.item.Dart;
+import com.pessimisticit.scarcity.codex.item.ItemList;
 import com.pessimisticit.scarcity.codex.item.MainDungeonFinds;
+import com.pessimisticit.scarcity.codex.item.PotionOfAccuracy;
+import com.pessimisticit.scarcity.codex.item.PotionOfBerserkRage;
+import com.pessimisticit.scarcity.codex.item.PotionOfCleaving;
+import com.pessimisticit.scarcity.codex.item.PotionOfDodging;
+import com.pessimisticit.scarcity.codex.item.PotionOfHaste;
+import com.pessimisticit.scarcity.codex.item.PotionOfStoneShell;
+import com.pessimisticit.scarcity.codex.item.PotionOfStrength;
 import com.pessimisticit.scarcity.codex.item.Quintessence;
+import com.pessimisticit.scarcity.codex.item.Rock;
+import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.Scenery;
+import com.pessimisticit.scarcity.world.model.item.Armour;
+import com.pessimisticit.scarcity.world.model.item.Shield;
+import com.pessimisticit.scarcity.world.model.item.Weapon;
 import com.pessimisticit.scarcity.world.model.rules.DungeonBranch;
 import com.pessimisticit.scarcity.world.model.rules.Find;
+import com.pessimisticit.scarcity.world.model.rules.Promise;
 import com.pessimisticit.scarcity.world.model.rules.Rarity;
 import com.pessimisticit.scarcity.world.model.rules.SpawnTable;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * The main dungeon: every mob there is, the ones a dungeon is known for the commonest, and the items of
@@ -55,6 +72,14 @@ public final class MainDungeon implements DungeonBranch {
     private static final List<Double> MOB_LEVELS = List.of(0.8, 2.0, 4.5, 7.0, 8.5, 10.0, 12.5, 15.0, 17.0, 22.0, 24.5,
             27.0, 28.5, 30.0, 32.5, 35.0, 40.0);
 
+    private static final List<Integer> FIRST = List.of(0);
+    private static final List<Integer> BEFORE_WINGS = List.of(1, 2, 3);
+
+    /** Those that help in a fight. */
+    private static final Set<String> FIGHTERS_POTIONS = Set.of(PotionOfAccuracy.PROTOTYPE,
+            PotionOfBerserkRage.PROTOTYPE, PotionOfCleaving.PROTOTYPE, PotionOfDodging.PROTOTYPE,
+            PotionOfHaste.PROTOTYPE, PotionOfStoneShell.PROTOTYPE, PotionOfStrength.PROTOTYPE);
+
     /** The depth of its last floor. */
     private static final int BOTTOM = 16;
 
@@ -98,10 +123,25 @@ public final class MainDungeon implements DungeonBranch {
         return List.of(4, 5, 6, 7);
     }
 
-    /** The floors before the first wings (#1642). */
+    /** On floor 0 what a new character can fight with from afar; the rest before the first wings (#1642). */
     @Override
-    public List<Integer> promisedDepths() {
-        return List.of(1, 2, 3);
+    public List<Promise> promises() {
+        Promise darts = new Promise(Set.of(Dart.PROTOTYPE), false, FIRST);
+        Promise rocks = new Promise(Set.of(Rock.PROTOTYPE), false, FIRST);
+        Promise potion = new Promise(FIGHTERS_POTIONS, false, BEFORE_WINGS);
+        return List.of(new Promise(gear(Weapon.class), true, BEFORE_WINGS),
+                new Promise(gear(Armour.class, Shield.class), true, BEFORE_WINGS),
+                potion, potion, new Promise(FIGHTERS_POTIONS, false, FIRST), darts, darts, darts, rocks, rocks);
+    }
+
+    /** The names of what lies in it of any of {@code classes}. */
+    @SafeVarargs
+    private static Set<String> gear(Class<? extends Item>... classes) {
+        Set<String> found = MainDungeonFinds.FINDS.values().stream().flatMap(List::stream).map(Find::prototype)
+                .collect(Collectors.toSet());
+        return new ItemList().all().stream()
+                .filter(item -> Stream.of(classes).anyMatch(each -> each.isInstance(item))).map(Item::prototype)
+                .filter(found::contains).collect(Collectors.toUnmodifiableSet());
     }
 
     @Override

@@ -78,6 +78,8 @@
     "amulet": {"overlay":"amulet","colours":{"body":"#c8963e","accent":"#d8b45a","detail":"#4a7ab0"}},
     "copper-bracelet": {"overlay":"bracelet","colours":{"body":"#b8703a","accent":"#e0a468"}},
     "copper-ring": {"overlay":"ring","colours":{"body":"#b8703a","accent":"#e0a468"}},
+    "dart": {"overlay":"dart","colours":{"body":"#b8bcc2","accent":"#a4483a","detail":"#8a6a40"}},
+    "rock": {"overlay":"rock","colours":{"body":"#7f7a72","accent":"#a39d92"}},
     "pebble": {"overlay":"pebble","colours":{"body":"#8d8a84","accent":"#b4b0a8"}},
     "rubble": {"overlay":"rubble","colours":{"body":"#7a7268","accent":"#968c7e","detail":"#5e574e"}},
     "quintessence-of-scarcity": {"overlay":"quintessence","colours":{"body":"#7a3fd0","accent":"#ffe9a0"}},

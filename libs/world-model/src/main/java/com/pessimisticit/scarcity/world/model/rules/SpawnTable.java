@@ -84,6 +84,11 @@ public record SpawnTable(DungeonBranch dungeonBranch) {
                 }
             }
         }
+        for (Promise promise : dungeonBranch.promises()) {
+            if (!names.containsAll(promise.oneOf())) {
+                throw new IllegalArgumentException("promises: not all are found there: " + promise.oneOf());
+            }
+        }
     }
 
     /**
@@ -174,23 +179,29 @@ public record SpawnTable(DungeonBranch dungeonBranch) {
         Find find = pick(rng, findWeights(depth, EVERY));
         ItemTemplate template = withQuality(rng, new ItemTemplate(find.prototype()), qualityWeights(depth));
         int count = find.most() == 1 ? 1 : (int) new Draws(rng).uniform(1.0, find.most() + 1.0).value();
+        return enchanting(depth).perhaps(rng, several(rng, template, count), dungeonBranch.enchantedShare(depth));
+    }
+
+    /** {@code count} of {@code template}, each made by itself. */
+    private static Item several(RandomGenerator rng, ItemTemplate template, int count) {
         Item item = template.make(rng);
         for (int each = 1; each < count; each++) {
             item = item.combine(template.make(rng));
         }
-        return enchanting(depth).perhaps(rng, item, dungeonBranch.enchantedShare(depth));
+        return item;
     }
 
     /**
-     * One enchanted find for the floor at {@code depth} that keeps {@code promise}, unlogged and without an id: like
-     * any other of its kind there ({@link #find}).
+     * The find for the floor at {@code depth} that keeps {@code promise}, unlogged and without an id: like any other of
+     * its kind there ({@link #find}), but as many as one find ever is, and enchanted only if promised so.
      */
     public Item promised(RandomGenerator rng, int depth, Promise promise) {
         Map<Find, Double> weights = findWeights(depth, EVERY);
-        weights.keySet().removeIf(find -> !promise.keptBy(ItemPrototypes.standard().get(find.prototype())));
-        ItemTemplate template = withQuality(rng, new ItemTemplate(pick(rng, weights).prototype()),
-                qualityWeights(depth));
-        return enchanting(depth).perhaps(rng, template.make(rng), 1.0);
+        weights.keySet().removeIf(find -> !promise.oneOf().contains(find.prototype()));
+        Find find = pick(rng, weights);
+        ItemTemplate template = withQuality(rng, new ItemTemplate(find.prototype()), qualityWeights(depth));
+        Item item = several(rng, template, find.most());
+        return promise.enchanted() ? enchanting(depth).perhaps(rng, item, 1.0) : item;
     }
 
     private static Enchanting enchanting(int depth) {

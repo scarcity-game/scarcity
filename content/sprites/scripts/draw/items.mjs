@@ -90,6 +90,8 @@ const ITEMS = {
     + path('M -8 4 L 8 4 C 9 9 7 11 3.5 11 L -3.5 11 C -7 11 -9 9 -8 4 Z', BODY) + rect(-4.2, -13, 8.4, 6, DETAIL) },
   quintessence: { mark: [0, 0], svg: `<circle cx="0" cy="0" r="14.5" fill="${ACCENT}" fill-opacity="0.35" stroke="none"/>`
     + poly('0,-12.5 8,-4 8,4 0,12.5 -8,4 -8,-4', BODY) + poly('0,-12.5 3,-3 0,12.5 -3,-3', ACCENT) + path('M -8 -4 L -3 -3 L 3 -3 L 8 -4', 'none') },
+  dart: long([5, 0], rect(-6, -1.2, 14, 2.4, DETAIL) + poly('6,-2.6 14,0 6,2.6', BODY) + poly('-5,0 -9,-5 -14,-5 -11,0 -14,5 -9,5', ACCENT)),
+  rock: { mark: [0, 2], svg: poly('12,-3 13,5 6,11 -6,11 -13,6 -11,-5 -3,-11 7,-10', BODY) + poly('-8,-4 -2,-8.5 5,-7.5 -3,-1.5', ACCENT) + line('M 2 3 L 6 6 L 5 9', OUTLINE) },
   pebble: { mark: [0, 0], svg: poly('8,-4 9,2 4,7 -4,7 -9,3 -7,-4 -1,-7 5,-7', BODY) + poly('-6,-3 -1,-5.5 3,-5 -2,-1', ACCENT) },
   rubble: { mark: [0, 0], svg: poly('-13,9 -11,2 -5,0 -1,4 -1,10 -6,11', BODY) + poly('1,11 0,4 6,0 12,3 13,9 8,11', DETAIL) + poly('-6,1 -4,-7 3,-9 7,-3 5,2 0,4', BODY) + poly('-3,-5 2,-7 4,-3 -1,-2', ACCENT) },
 };

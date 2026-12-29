@@ -97,8 +97,8 @@ A blow is struck with a **weapon**, a flat object, every number above 0:
 - **`finesse`** is the design and isn't varied. It splits the attributes for a
   blow's damage, a throw's damage and a throw's range alike.
 - **`throwable`** is `true` on an item made to be thrown, and absent on any
-  other, which can't be: knife, dagger, hatchet, spear, javelin, and the pebble,
-  which is no weapon in the hand. A thrown one strikes with its weapon's
+  other, which can't be: knife, dagger, hatchet, spear, javelin, and the dart, rock
+  and pebble, which are no weapons in the hand. A thrown one strikes with its weapon's
   `accuracy`, `damageTypes` and `finesse`, but its damage is by its mass
   (`action-types.md`, `line-attack`).
 - A **creature** has an optional **`naturalWeapon`** (fists, a bite, claws),

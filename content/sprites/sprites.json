@@ -8844,6 +8844,20 @@
         0
       ]
     },
+    "dart": {
+      "symbol": "item.dart",
+      "mark": [
+        3.5,
+        -3.5
+      ]
+    },
+    "rock": {
+      "symbol": "item.rock",
+      "mark": [
+        0,
+        2
+      ]
+    },
     "pebble": {
       "symbol": "item.pebble",
       "mark": [

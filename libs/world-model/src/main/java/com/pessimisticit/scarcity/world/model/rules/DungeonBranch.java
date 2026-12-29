@@ -200,8 +200,8 @@ public interface DungeonBranch {
         return Math.min(0.4, 0.03 + 0.02 * depth);
     }
 
-    /** The depths of which one has an enchanted weapon and one, maybe the same, an enchanted piece of armour. */
-    default List<Integer> promisedDepths() {
+    /** What every game has on some of its floors, beside what is drawn for them. */
+    default List<Promise> promises() {
         return List.of();
     }
 
