@@ -17,9 +17,10 @@ import java.util.stream.Stream;
  * Whether a mob of another level or build is as hard for its level as its species is: experience takes that for
  * granted, as {@code challenge} is the species'.
  */
-record Variants(Roster roster, long seed) {
+record Variants(Roster roster, int fights, long seed) {
 
-    private static final int FIGHTS = 200;
+    /** As many as tell: there are a lot of mobs. */
+    static final int MOST_FIGHTS = 200;
 
     /**
      * One way to differ, of any species.
@@ -77,7 +78,7 @@ record Variants(Roster roster, long seed) {
     }
 
     private String row(Way way) {
-        Challenge challenge = new Challenge(roster, FIGHTS, seed);
+        Challenge challenge = new Challenge(roster, fights, seed);
         List<Double> ratios = Mobs.standard().all().values().parallelStream()
                 .filter(species -> species.attributes().level() >= 2.0 && species.challenge() > Challenge.LEAST)
                 .map(species -> challenge.of(new Foe(way.of(species))) / species.challenge() / way.worth())

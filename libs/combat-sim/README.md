@@ -6,9 +6,9 @@ rules. Rules: [AGENTS.md](AGENTS.md).
     cd libs/combat-sim
     mvn -B -f ../../pom.xml -pl libs/combat-sim -am verify
 
-## Regenerating the report
-This rewrites `fights.md`, `floors.md` and the `.challenge(…)` line of every
-species' class in `libs/codex`:
+## Rebalancing
+Only when asked for (root `AGENTS.md`, "Balance"). This rewrites `fights.md`,
+`floors.md` and the `.challenge(…)` line of every species' class in `libs/codex`:
 
     mvn -B -f ../../pom.xml -pl libs/combat-sim -am install -DskipTests
     mvn -B -f ../../pom.xml -pl libs/combat-sim test \
