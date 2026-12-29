@@ -9,6 +9,8 @@ export interface TimedEffect {
   level?: number | undefined;
   /** What it changes, and by how much. */
   changes: Change[];
+  /** The levels it adds to each skill. */
+  skills?: Change[];
   /** What uses it up, how much of it is left, and the most there is of one that comes back; else none. */
   uses?: { use: string; left: number; most?: number } | undefined;
   /** The game time it ends at; one that works until the creature is whole has none. */
@@ -23,9 +25,9 @@ export interface Change {
   amount: number;
 }
 
-/** A `changes` object, in its order. */
-export function changesOf(holder: unknown): Change[] {
-  return Object.entries(field<object>(holder, 'changes') ?? {}).flatMap(([capacity, amount]) =>
+/** A `changes` object, or another such as `skills`, in its order. */
+export function changesOf(holder: unknown, key = 'changes'): Change[] {
+  return Object.entries(field<object>(holder, key) ?? {}).flatMap(([capacity, amount]) =>
     typeof amount === 'number' ? [{ capacity, amount }] : [],
   );
 }
@@ -45,6 +47,7 @@ export function readEffect(each: unknown): TimedEffect | null {
     name,
     level: numberField(each, 'level'),
     changes: changesOf(each),
+    skills: changesOf(each, 'skills'),
     uses: usesOf(each),
     until: numberField(field<unknown>(each, 'span'), 'until'),
   };

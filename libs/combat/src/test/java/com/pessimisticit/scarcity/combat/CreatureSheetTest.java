@@ -295,7 +295,9 @@ class CreatureSheetTest {
                 .isLessThan(blow(armed(skilled(), 15.0), OTHER, SELF, null).evasion().encumbrance());
         assertThat(stat(sheet, "strength").value()).isEqualTo(2 * skilled().attributes().strength());
         assertThat(sheet.senses().vision().value()).isEqualTo(2 * skilled().vision());
-        assertThat(sheet.senses().hearing().value()).isEqualTo(2 * new Hearing(skilled(), 15.0).keenness());
+        assertThat(sheet.senses().hearing().value()).as("doubled, and more by the intelligence that is")
+                .isEqualTo(new Hearing(affected(16.0), 15.0).keenness())
+                .isGreaterThan(2 * new Hearing(skilled(), 15.0).keenness());
         assertThat(sheet.health().fullHpPerSecond().value()).isEqualTo(affected(16.0).hpPerSecond(15.0))
                 .isGreaterThan(skilled().hpPerSecond());
         assertThat(sheet.health().hpPerSecond().value()).as("and the mending")

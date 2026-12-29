@@ -71,12 +71,12 @@ class WeaponsTest {
     void armourAgainstATypeIsNaturalPlusWhatIsWornTimesCoverage() {
         Creature ogre = (Creature) Prototypes.standard().get("young-ogre");
         ArmourStats cap = armour("leather-cap");
-        assertThat(ogre.protection()).isEqualTo(ogre.naturalProtection());
+        assertThat(ogre.protection(0.0)).isEqualTo(ogre.naturalProtection());
         Creature capped = ogre.withWornProtection(cap.worn());
-        assertThat(capped.protection().slashing())
+        assertThat(capped.protection(0.0).slashing())
                 .isCloseTo(ogre.naturalProtection().slashing() + cap.protection().slashing() * cap.coverage(),
                         within(1e-12));
-        assertThat(((Creature) Prototypes.standard().get("goblin")).protection()).isEqualTo(Protection.NONE);
+        assertThat(((Creature) Prototypes.standard().get("goblin")).protection(0.0)).isEqualTo(Protection.NONE);
         Creature read = (Creature) WorldJson.MODEL.fromJson(WorldJson.MODEL.toJson(capped), Entity.class);
         assertThat(read.naturalProtection()).isEqualTo(ogre.naturalProtection());
         assertThat(read.wornProtection()).isEqualTo(cap.worn());

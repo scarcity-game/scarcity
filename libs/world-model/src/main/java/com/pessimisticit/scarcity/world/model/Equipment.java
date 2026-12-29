@@ -53,8 +53,10 @@ public final class Equipment {
                 creature.wielding(), creature.wornProtection(), creature.might(), creature.enchantments()))) {
             return creature;
         }
-        return creature.withWearing(wearing).withWielding(wielding).withWornProtection(worn).withMight(might)
-                .withEnchantments(enchantments);
+        Creature refreshed = creature.withWearing(wearing).withWielding(wielding).withWornProtection(worn)
+                .withMight(might);
+        return enchantments.equals(creature.enchantments()) ? refreshed
+                : new Growth(refreshed).enchanted(enchantments, time);
     }
 
     private List<WornEnchantment> enchantments(List<Equippable> equipped, double time) {

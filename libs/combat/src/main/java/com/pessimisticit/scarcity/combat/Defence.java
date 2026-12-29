@@ -2,6 +2,7 @@ package com.pessimisticit.scarcity.combat;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.pessimisticit.scarcity.world.model.ArmourStats;
+import com.pessimisticit.scarcity.world.model.Capacity;
 import com.pessimisticit.scarcity.world.model.Creature;
 import com.pessimisticit.scarcity.world.model.DamageType;
 import com.pessimisticit.scarcity.world.model.DamageTypes;
@@ -69,7 +70,7 @@ public record Defence(Breakdown evasion, @JsonInclude(JsonInclude.Include.NON_NU
         if (entity.attributes() != null && factors.worn().kilograms() > 0.0) {
             evasion = evasion.with(Operation.DIVIDE, "encumbrance", factors.encumbrance());
         }
-        return evasion.totalling(factors.evasion().value());
+        return factors.affected(evasion, Operation.MULTIPLY, Capacity.EVASION).totalling(factors.evasion().value());
     }
 
     private static Breakdown size(Entity entity) {
@@ -80,8 +81,10 @@ public record Defence(Breakdown evasion, @JsonInclude(JsonInclude.Include.NON_NU
     }
 
     private static Mitigation mitigation(Factors factors, DamageType type) {
-        Protection protection = factors.entity() instanceof Creature creature ? creature.protection() : Protection.NONE;
-        Breakdown armour = armour(factors, type).totalling(protection.of(type));
+        Protection protection = factors.entity() instanceof Creature creature ? creature.protection(factors.time())
+                : Protection.NONE;
+        Breakdown armour = factors.affected(armour(factors, type), Operation.ADD, Capacity.MITIGATION)
+                .totalling(protection.of(type));
         Breakdown divisor = Breakdown.of(Breakdown.ONE, 1.0)
                 .with(Operation.ADD, "armour", armour.softened(Damage.ARMOUR_K))
                 .totalling(Damage.divisor(armour.value()));

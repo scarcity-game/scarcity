@@ -11,8 +11,16 @@ public enum Capacity {
     @JsonProperty("speed") SPEED(false),
     /** Its strength, for all that strength does. */
     @JsonProperty("strength") STRENGTH(false),
+    /** Its dexterity, for all that dexterity does. */
+    @JsonProperty("dexterity") DEXTERITY(false),
+    /** Its intelligence, for all that intelligence does. */
+    @JsonProperty("intelligence") INTELLIGENCE(false),
     /** How well its blows and throws are aimed. */
     @JsonProperty("accuracy") ACCURACY(false),
+    /** How hard it is to hit. */
+    @JsonProperty("evasion") EVASION(false),
+    /** Armour against every type of damage, beside what it wears and its hide. */
+    @JsonProperty("mitigation") MITIGATION(true),
     /** Hp it gets back each second, which no blow holds back. */
     @JsonProperty("mending") MENDING(true),
     /** How loud its steps are. */

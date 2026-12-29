@@ -190,7 +190,7 @@ class StrikeTest {
             1 + Math.log1p(0.2));
     private static final double SIZE = Math.pow(1.25, MeleeAttack.SIZE_POWER);
     private static final MeleeAttack.Evasion EVASION = new MeleeAttack.Evasion(SIZE, 1 + Math.log1p(0.2),
-            1.0, 1.0, 1.0, 1.0, 1.0, SIZE * (1 + Math.log1p(0.2)));
+            1.0, 1.0, 1.0, 1.0, 1.0, 1.0, SIZE * (1 + Math.log1p(0.2)));
     private static final MeleeAttack.Force FORCE = new MeleeAttack.Force(2.0, 1 + Math.log(2.0), 1.0, MEAN);
     /** ln(accuracy / evasion): about -0.112, so a hit needs the draw a little above its mean. */
     private static final double HIT_MEAN = Math.log(ACCURACY.value() / EVASION.value());

@@ -98,11 +98,18 @@ describe('enchantmentWords', () => {
     );
   });
 
+  it('says what it adds to a skill and to armour', () => {
+    expect(enchantmentWords(gear({ skills: { axes: 2 } }))?.value).toBe('axes skill +2');
+    expect(enchantmentWords(gear({ changes: { mitigation: 4.5 } }))?.value).toBe(
+      '+4.5 armour against everything',
+    );
+  });
+
   it('says how what is used up comes back', () => {
-    const charges = { use: 'dodge', amount: { flat: 2, share: 0 }, refill: 180 };
+    const charges = { use: 'dodge', amount: { flat: 2, share: 0 }, refill: 20 };
     expect(enchantmentWords(gear({ charges }))).toEqual({
-      value: 'the next 2 blows that would hit miss; fills up in 3:00, from empty when put on',
-      title: 'the next 2 blows that would hit miss; fills up in 180 s, from empty when put on',
+      value: 'the next 2 blows that would hit miss; fills up in 20 s, from empty when put on',
+      title: 'the next 2 blows that would hit miss; fills up in 20 s, from empty when put on',
     });
   });
 

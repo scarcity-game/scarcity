@@ -191,10 +191,15 @@ public abstract class Creature extends Affected {
         return copy;
     }
 
-    /** Its armour against each damage type: its natural armour plus what it wears; {@link Protection#NONE} if none. */
-    public Protection protection() {
+    /**
+     * Its armour against each damage type at {@code time}: its natural armour, what it wears, and what works on it
+     * ({@link Capacity#MITIGATION}); {@link Protection#NONE} if none.
+     */
+    public Protection protection(double time) {
         Protection natural = naturalProtection == null ? Protection.NONE : naturalProtection;
-        return wornProtection == null ? natural : natural.plus(wornProtection);
+        Protection worn = wornProtection == null ? natural : natural.plus(wornProtection);
+        double mitigation = changed(Capacity.MITIGATION, 0.0, time);
+        return mitigation == 0.0 ? worn : worn.plus(new Protection(mitigation, mitigation, mitigation));
     }
 
     /** What a prize it holds multiplies its attributes and skills by; null when it holds none. */
@@ -289,15 +294,22 @@ public abstract class Creature extends Affected {
         return healing;
     }
 
-    /** With the strength it has now ({@link Capacity#STRENGTH}), and the attributes and skills its might makes. */
+    /** With the attributes and skills that what works on it makes, and then its might. */
     @Override
     public final Entity affected(double time) {
         if (attributes() == null || might == null && working(time).isEmpty()) {
             return this;
         }
-        Attributes now = attributes().withStrength(changed(Capacity.STRENGTH, attributes().strength(), time));
-        return might == null ? withAttributes(now)
-                : withAttributes(now.times(might)).withSkills(new Skills(skills()).times(might));
+        Attributes own = attributes();
+        Attributes now = new Attributes(own.level(), changed(Capacity.STRENGTH, own.strength(), time),
+                changed(Capacity.DEXTERITY, own.dexterity(), time),
+                changed(Capacity.INTELLIGENCE, own.intelligence(), time));
+        Skills skilled = new Skills(skills());
+        for (Working each : working(time)) {
+            skilled = skilled.plus(each.skills());
+        }
+        return might == null ? withAttributes(now).withSkills(skilled.levels())
+                : withAttributes(now.times(might)).withSkills(skilled.times(might));
     }
 
     @Override
@@ -340,7 +352,8 @@ public abstract class Creature extends Affected {
         double from = healing.at();
         double sum = 0.0;
         while (true) {
-            double to = Math.min(time, Math.min(changesAt(Capacity.STRENGTH, from), changesAt(Capacity.MENDING, from)));
+            double to = Math.min(time, Math.min(changesAt(Capacity.MENDING, from),
+                    Math.min(changesAt(Capacity.STRENGTH, from), changesAt(Capacity.DEXTERITY, from))));
             sum += hpPerSecond(from) * (healing.seconds(to) - healing.seconds(from))
                     + changed(Capacity.MENDING, 0.0, from) * (to - from);
             if (to >= time) {

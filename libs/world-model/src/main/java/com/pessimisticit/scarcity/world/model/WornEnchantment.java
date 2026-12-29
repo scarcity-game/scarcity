@@ -51,7 +51,8 @@ public record WornEnchantment(
         if (enchantment.mending() != null) {
             changes.put(Capacity.MENDING, enchantment.mending().of(maxHp));
         }
-        return new Working("enchantment", enchantment.name(), changes, Double.POSITIVE_INFINITY);
+        return new Working("enchantment", enchantment.name(), changes, enchantment.skills(),
+                Double.POSITIVE_INFINITY);
     }
 
     /** How much of {@code use} it has at {@code time}: whole ones only, of what comes in ones. */

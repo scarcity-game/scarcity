@@ -1,5 +1,6 @@
 package com.pessimisticit.scarcity.world.model;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.Map;
 
@@ -11,6 +12,7 @@ import java.util.Map;
  * @param name the kind ({@code cleaving})
  * @param level how much of it there is, the "(3)" of cleaving (3)
  * @param changes the amount of each {@link Capacity} it changes, but for {@code mending}
+ * @param skills the levels it adds to each skill, discovered or not
  * @param mending hp given back each second; absent: none
  * @param charges what uses it up, and how it comes back; absent when nothing does
  */
@@ -18,6 +20,7 @@ public record Enchantment(
         @JsonProperty(required = true) String name,
         @JsonProperty(required = true) int level,
         @JsonProperty(required = true) Map<Capacity, Double> changes,
+        @JsonInclude(JsonInclude.Include.NON_EMPTY) Map<String, Double> skills,
         Amount mending,
         Charges charges) {
 
@@ -25,6 +28,7 @@ public record Enchantment(
         Check.of("name").text(name);
         Check.of("level").positive(level);
         changes = TimedEffect.checked(changes);
+        skills = new Skills(skills).levels();
     }
 
     /**
@@ -47,17 +51,22 @@ public record Enchantment(
 
     /** One that changes numbers. */
     public static Enchantment changing(String name, int level, Map<Capacity, Double> changes) {
-        return new Enchantment(name, level, changes, null, null);
+        return new Enchantment(name, level, changes, null, null, null);
+    }
+
+    /** One that adds {@code levels} to {@code skill}. */
+    public static Enchantment teaching(String name, int level, String skill, double levels) {
+        return new Enchantment(name, level, Map.of(), Map.of(skill, levels), null, null);
     }
 
     /** One that gives hp back each second. */
     public static Enchantment mending(String name, int level, Amount mending) {
-        return new Enchantment(name, level, Map.of(), mending, null);
+        return new Enchantment(name, level, Map.of(), null, mending, null);
     }
 
     /** One that is used up and comes back. */
     public static Enchantment charged(String name, int level, Charges charges) {
-        return new Enchantment(name, level, Map.of(), null, charges);
+        return new Enchantment(name, level, Map.of(), null, null, charges);
     }
 
     /** What an item's name says of it: {@code stone shell (2)}. */

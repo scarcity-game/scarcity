@@ -572,11 +572,11 @@ function arenaEntities(ids: [string, string], stashId: string, held: ArenaItems)
 /** The enchantments of what the player of the arena has: a sword's, a ring's and an amulet's. */
 const CLEAVING = {
   ...{ name: 'cleaving', level: 3, changes: {} },
-  charges: { use: 'cleave', amount: { flat: 3, share: 0 }, refill: 60 },
+  charges: { use: 'cleave', amount: { flat: 3, share: 0 }, refill: 20 },
 };
 const REGENERATION = {
   ...{ name: 'regeneration', level: 2, changes: {} },
-  mending: { flat: 0, share: 0.002 },
+  mending: { flat: 0, share: 0.01 },
 };
 const EAGLE_EYES = { name: 'eagle-eyes', level: 1, changes: { vision: 1.08 } };
 const plainItems = arenaItems(41);
@@ -599,7 +599,7 @@ export const arenaYoursItems: ArenaItems = {
 };
 /** At game time 120 the sword has one of its three cleaves back. */
 const arenaEnchantments = [
-  { item: sword.id, enchantment: CLEAVING, charge: { share: 0, at: 95 } },
+  { item: sword.id, enchantment: CLEAVING, charge: { share: 0, at: 112 } },
   { item: ring.id, enchantment: REGENERATION },
 ];
 export const arenaOtherItems = arenaItems(42);

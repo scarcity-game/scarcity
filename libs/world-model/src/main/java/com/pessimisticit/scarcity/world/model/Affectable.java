@@ -61,9 +61,15 @@ public abstract class Affectable extends Resource {
         return 0.0;
     }
 
+    /** The levels that what it wears adds to {@code skill}; 0 for none. */
+    @SuppressWarnings("unused")
+    public double skillAdded(String skill) {
+        return 0.0;
+    }
+
     /**
-     * The same entity with the attributes it has at {@code time} by what works on it: to read a rule's numbers from,
-     * never to store, or to ask again.
+     * The same entity with the attributes and skills it has at {@code time} by what works on it: to read a rule's
+     * numbers from, never to store, or to ask again.
      */
     @SuppressWarnings("unused")
     public Entity affected(double time) {

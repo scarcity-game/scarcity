@@ -54,6 +54,11 @@ public abstract class Affected extends Entity {
     }
 
     @Override
+    public final double skillAdded(String skill) {
+        return works().added(skill);
+    }
+
+    @Override
     public final Creature withEffect(TimedEffect effect, double time) {
         return withWorks(works().with(works().effects().with(effect, time)));
     }

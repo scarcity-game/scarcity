@@ -48,6 +48,11 @@ record Works(EffectList effects, List<WornEnchantment> enchantments, double maxH
         return counting;
     }
 
+    /** The levels all of them add to {@code skill}: nothing that works for a while adds any. */
+    double added(String skill) {
+        return enchantments.stream().mapToDouble(worn -> worn.enchantment().skills().getOrDefault(skill, 0.0)).sum();
+    }
+
     /** How much of {@code use} there is at {@code time}. */
     double left(Uses.Use use, double time) {
         return effects.left(use, time)

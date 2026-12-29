@@ -61,7 +61,15 @@ function changeWords({ capacity, amount }: Change, write: Numbers): string {
   if (capacity === 'speed')
     return `everything but waiting takes ${write.shareOf(1 / amount)} its time`;
   if (capacity === 'mending') return `${write.number(amount)} hp/s`;
+  if (capacity === 'mitigation') return `+${write.number(amount)} armour against everything`;
   return `${CAPACITIES[capacity] ?? plain(capacity)} ×${write.number(amount)}`;
+}
+
+/** "axes skill +2" */
+function skillsWords(skills: readonly Change[], write: Numbers): string {
+  return joined(
+    skills.map(({ capacity, amount }) => `${plain(capacity)} skill +${write.number(amount)}`),
+  );
 }
 
 function changesWords(changes: readonly Change[], write: Numbers): string {
@@ -170,7 +178,11 @@ export function effectLeft(effect: TimedEffect, now: number): Worded {
 /** What `effect` changes, and what is left of it at `now`. */
 export function effectState(effect: TimedEffect, now: number): Worded {
   return worded((write) =>
-    joined([changesWords(effect.changes, write), leftWords(effect, now, write)]),
+    joined([
+      changesWords(effect.changes, write),
+      skillsWords(effect.skills ?? [], write),
+      leftWords(effect, now, write),
+    ]),
   );
 }
 
@@ -189,6 +201,7 @@ export function enchantmentWords(item: Resource): Worded | null {
   return worded((write) =>
     joined([
       changesWords(changesOf(enchantment), write),
+      skillsWords(changesOf(enchantment, 'skills'), write),
       mendingWords(enchantment, write),
       chargesWords(enchantment, write),
     ]),
