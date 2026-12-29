@@ -14,7 +14,8 @@ public final class ItemList {
     public ItemList() {
         this.blanks = Stream.<Supplier<Item>>of(
                 Amulet::new, BattleAxe::new, Brigandine::new, Broadsword::new, Buckler::new, ChainMail::new,
-                Cloak::new, Club::new, Coif::new, CopperBracelet::new, CopperRing::new, Dagger::new, Dirk::new,
+                Cloak::new, Club::new, Coif::new, CopperBracelet::new, CopperRing::new, Dagger::new, Dart::new,
+                Dirk::new,
                 Flail::new, Gauntlets::new, Glaive::new, GreatAxe::new, GreatClub::new, GreatFlail::new,
                 GreatHelm::new, Greatsword::new, Greaves::new, Halberd::new, Hatchet::new, HideBarding::new,
                 IronBoots::new, Javelin::new, KiteShield::new, Knife::new, LeatherArmour::new, LeatherBoots::new,
@@ -25,7 +26,8 @@ public final class ItemList {
                 PotionOfExperience::new, PotionOfHaste::new, PotionOfHealing::new,
                 PotionOfKeenEars::new, PotionOfLife::new, PotionOfRegeneration::new,
                 PotionOfStealth::new, PotionOfStoneShell::new, PotionOfStrength::new,
-                Quarterstaff::new, Quintessence::new, Rapier::new, RingMail::new, RoundShield::new,
+                Quarterstaff::new, Quintessence::new, Rapier::new, RingMail::new, Rock::new,
+                RoundShield::new,
                 Rubble::new, Sabre::new, ScaleArmour::new, ShortSword::new, Spear::new, SpikedCollar::new,
                 StuddedArmour::new, TowerShield::new, Warhammer::new)
                 .map(Supplier::get)

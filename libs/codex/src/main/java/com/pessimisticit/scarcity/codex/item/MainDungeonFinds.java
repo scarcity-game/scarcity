@@ -15,6 +15,8 @@ public final class MainDungeonFinds {
     public static final Map<Rarity, List<Find>> FINDS = Map.of(
             Rarity.COMMON, List.of(
                     new Find(Pebble.PROTOTYPE, 1.0, 10),
+                    new Find(Dart.PROTOTYPE, 1.0, 8),
+                    new Find(Rock.PROTOTYPE, 1.0, 5),
                     new Find(Dagger.PROTOTYPE, 1.0),
                     new Find(LeatherCap.PROTOTYPE, 1.0),
                     new Find(LeatherGloves.PROTOTYPE, 1.0),
