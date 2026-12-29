@@ -4,6 +4,7 @@ import com.pessimisticit.scarcity.world.model.character.Background;
 import com.pessimisticit.scarcity.world.model.character.CharacterClass;
 import com.pessimisticit.scarcity.world.model.character.Characters;
 import com.pessimisticit.scarcity.world.model.character.Race;
+import com.pessimisticit.scarcity.world.model.mob.MobEnchantment;
 import com.pessimisticit.scarcity.world.model.mob.Species;
 import com.pessimisticit.scarcity.world.model.rules.DungeonBranch;
 import com.pessimisticit.scarcity.world.model.rules.EnchantmentKind;
@@ -40,6 +41,9 @@ public interface Content {
 
     /** Every kind of enchantment an item may be found with, in the order a draw over them uses. */
     List<EnchantmentKind> enchantments();
+
+    /** Every kind of enchantment a mob may have of its own, in the order a draw over them uses. */
+    List<MobEnchantment> mobEnchantments();
 
     /** Every branch of the dungeon; each name once. */
     List<DungeonBranch> branches();

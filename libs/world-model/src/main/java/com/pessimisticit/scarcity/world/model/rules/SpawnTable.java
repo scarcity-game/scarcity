@@ -153,11 +153,13 @@ public record SpawnTable(DungeonBranch dungeonBranch) {
 
     /**
      * One mob of radius {@code maxRadius} or less for the floor at {@code depth}, unlogged: its species by weight,
-     * then its level and its build ({@link Variant#draw}). The table must have a species that small.
+     * then its level, its build and its own enchantment ({@link Variant#draw}). The table must have a species that
+     * small.
      */
     public Variant draw(RandomGenerator rng, int depth, double maxRadius) {
         Species species = Mobs.standard().prototype(pick(rng, weights(depth, maxRadius))).orElseThrow();
-        return Variant.draw(rng, species, dungeonBranch.mobLevel(depth), maxRadius);
+        return Variant.draw(rng, species, dungeonBranch.mobLevel(depth), maxRadius,
+                dungeonBranch.enchantedMobs(depth));
     }
 
     /**

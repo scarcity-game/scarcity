@@ -169,6 +169,11 @@ public interface DungeonBranch {
                 new QualityWeight(Quality.MASTERWORK, 1.0, 25.0));
     }
 
+    /** How likely a mob at {@code depth} has an enchantment of its own; none where a new character starts. */
+    default double enchantedMobs(int depth) {
+        return Math.min(0.25, 0.015 * depth);
+    }
+
     /**
      * How likely a find at {@code depth} that can be worn or wielded is enchanted. Jewellery, which is worth nothing by
      * itself, always is.

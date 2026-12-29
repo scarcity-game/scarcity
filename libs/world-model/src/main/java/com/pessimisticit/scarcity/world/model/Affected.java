@@ -23,9 +23,18 @@ public abstract class Affected extends Entity {
         super(prototype, name);
     }
 
-    /** What the enchantments of what it wears do for it, in slot order (docs/items.md, "Enchantments"). */
+    /**
+     * What its enchantments do for it: a mob's own first, then those of what it wears, in slot order (docs/items.md,
+     * "Enchantments").
+     */
     public final List<WornEnchantment> enchantments() {
         return enchantments == null ? List.of() : enchantments;
+    }
+
+    /** What its own enchantment multiplies the experience of killing it by; 1 without one. */
+    public final double worth() {
+        return enchantments().stream().filter(each -> each.worth() != null)
+                .mapToDouble(WornEnchantment::worth).reduce(1.0, (one, other) -> one * other);
     }
 
     final Works works() {

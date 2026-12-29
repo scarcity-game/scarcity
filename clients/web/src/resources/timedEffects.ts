@@ -15,7 +15,7 @@ export interface TimedEffect {
   uses?: { use: string; left: number; most?: number } | undefined;
   /** The game time it ends at; one that works until the creature is whole has none. */
   until?: number | undefined;
-  /** The id of the item it comes from: an enchantment, which has no end while that is worn. */
+  /** An enchantment, which has no end: the id of the item it comes from, or `own` for a mob's own. */
   worn?: string | undefined;
 }
 
@@ -79,13 +79,17 @@ function readWorn(worn: unknown, maxHp: number, time: number): TimedEffect | nul
   const enchantment = field<unknown>(worn, 'enchantment');
   const effect = readEffect(enchantment);
   const item = field<unknown>(worn, 'item');
-  if (effect === null || typeof item !== 'string') return null;
+  if (effect === null) return null;
   const mending = field<unknown>(enchantment, 'mending');
   const changes =
     mending === undefined
       ? effect.changes
       : [...effect.changes, { capacity: 'mending', amount: amountOf(mending, maxHp) }];
-  return { ...effect, changes, uses: chargeOf(worn, maxHp, time), worn: item };
+  const uses = chargeOf(worn, maxHp, time);
+  // A mob's own comes in one strength.
+  return typeof item === 'string'
+    ? { ...effect, changes, uses, worn: item }
+    : { ...effect, changes, uses, worn: 'own', level: undefined };
 }
 
 function listOf(entity: unknown, key: string): unknown[] {

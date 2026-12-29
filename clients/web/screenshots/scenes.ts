@@ -100,6 +100,17 @@ async function navigateChase(page: Page): Promise<void> {
   await page.getByText(/Up to giant rat/).waitFor();
 }
 
+/** The goblin beside the player, enchanted, in the inspector. */
+async function enchantedMob(page: Page): Promise<void> {
+  const quick = { name: 'quick', level: 1, changes: { speed: 1.35 } };
+  const set = { name: 'goblin (quick)', enchantments: [{ enchantment: quick, worth: 1.3 }] };
+  const change = { id: DESCENT_GOBLIN, resourceKind: 'entity', version: 2, set };
+  for (const socket of socketControl.sockets)
+    socket.send(JSON.stringify({ type: 'changes', area: DESCENT, changes: [change] }));
+  await page.getByRole('button', { name: 'goblin (quick)', exact: true }).first().waitFor();
+  await mark(page, DESCENT_GOBLIN).click();
+}
+
 /** The way round two corners to the western corridor, 6.2 m west and 2.65 m south. */
 async function navigateCorner(page: Page): Promise<void> {
   await navigateHover(page, -6.2, -2.65);
@@ -721,6 +732,12 @@ export const scenes: Scene[] = [
     path: `${DESCENT_BASE}1${DESCENT_AREA}`,
     title: 'Dungeon 2',
     show: async () => {},
+  },
+  {
+    name: 'enchanted-mob',
+    path: `${DESCENT_BASE}1${DESCENT_AREA}`,
+    title: 'Dungeon 2',
+    show: enchantedMob,
   },
   {
     name: 'descent-skills',

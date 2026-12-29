@@ -3,8 +3,13 @@ package com.pessimisticit.scarcity.world.model.mob;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 
+import com.pessimisticit.scarcity.world.model.Content;
+import com.pessimisticit.scarcity.world.model.Entity;
+import com.pessimisticit.scarcity.world.model.Equipment;
 import com.pessimisticit.scarcity.world.model.Progression;
+import com.pessimisticit.scarcity.world.model.Uses;
 import com.pessimisticit.scarcity.world.model.WorldJson;
+import com.pessimisticit.scarcity.world.model.rules.SpawnTable;
 import com.pessimisticit.scarcity.world.model.rules.Spawned;
 import java.util.List;
 import java.util.SplittableRandom;
@@ -21,7 +26,7 @@ class VariantTest {
     private static List<Variant> drawn(String prototype, double meant, double maxRadius) {
         SplittableRandom rng = new SplittableRandom(1);
         return IntStream.range(0, 2000)
-                .mapToObj(_ -> Variant.draw(rng, species(prototype), meant, maxRadius)).toList();
+                .mapToObj(_ -> Variant.draw(rng, species(prototype), meant, maxRadius, 0.0)).toList();
     }
 
     private static double meanLevel(List<Variant> variants) {
@@ -42,8 +47,8 @@ class VariantTest {
         Mobs.standard().all().values().forEach(species -> {
             assertThat(species.mostLevel()).isLessThanOrEqualTo(Progression.MAX_LEVEL);
             for (Build build : Build.values()) {
-                Species weak = new Variant(species, species.leastLevel(), build).entity();
-                Species mighty = new Variant(species, species.mostLevel(), build).entity();
+                Species weak = new Variant(species, species.leastLevel(), build, null).entity();
+                Species mighty = new Variant(species, species.mostLevel(), build, null).entity();
                 assertThat(weak.maxHp()).as(species.name()).isLessThan(mighty.maxHp());
                 assertThat(weak.hp()).as(species.name()).isEqualTo(weak.maxHp());
                 assertThat(weak.speed()).as("its level doesn't change how fast it is").isEqualTo(mighty.speed());
@@ -75,11 +80,11 @@ class VariantTest {
     @Test
     void itsNameSaysHowStrongAndHowBigItIsForItsSpecies() {
         Species goblin = species("goblin");
-        assertThat(new Variant(goblin, goblin.mostLevel(), Build.HUGE).entity().name())
+        assertThat(new Variant(goblin, goblin.mostLevel(), Build.HUGE, null).entity().name())
                 .isEqualTo("mighty huge goblin");
-        assertThat(new Variant(goblin, goblin.leastLevel(), Build.USUAL).name()).isEqualTo("weak goblin");
+        assertThat(new Variant(goblin, goblin.leastLevel(), Build.USUAL, null).name()).isEqualTo("weak goblin");
         Species deepest = species("archdemon");
-        assertThat(new Variant(deepest, deepest.mostLevel(), Build.USUAL).name()).isEqualTo("mighty archdemon");
+        assertThat(new Variant(deepest, deepest.mostLevel(), Build.USUAL, null).name()).isEqualTo("mighty archdemon");
     }
 
     @Test
@@ -92,7 +97,7 @@ class VariantTest {
     @Test
     void theMobMadeFromItKeepsItsNameAndItsHpFollowsTheLevelDrawnForIt() {
         Species orc = species("orc");
-        Species strong = new Variant(orc, orc.mostLevel(), Build.USUAL).entity();
+        Species strong = new Variant(orc, orc.mostLevel(), Build.USUAL, null).entity();
         Species made = (Species) new Spawned(new SplittableRandom(3)).varied(strong);
         assertThat(made.name()).isEqualTo("mighty orc");
         assertThat(made.prototype()).isEqualTo("orc");
@@ -100,5 +105,36 @@ class VariantTest {
                 .isCloseTo(strong.attributes().level(), within(0.25 * strong.attributes().level()));
         double share = made.attributes().level() / strong.attributes().level();
         assertThat(made.maxHp()).isCloseTo(share * strong.maxHp(), within(0.03 * strong.maxHp()));
+    }
+
+    @Test
+    void enchantedOnesAreRareHaveNoneOnTheFirstFloorAndSayItInTheirName() {
+        SpawnTable dungeon = SpawnTable.of(SpawnTable.DUNGEON);
+        for (int depth : List.of(0, 4, 16)) {
+            SplittableRandom rng = new SplittableRandom(depth);
+            List<Variant> variants = IntStream.range(0, 4000).mapToObj(_ -> dungeon.draw(rng, depth, 10.0)).toList();
+            List<Variant> enchanted = variants.stream().filter(each -> each.mobEnchantment() != null).toList();
+            assertThat(enchanted.size() / 4000.0).as("floor " + depth)
+                    .isCloseTo(dungeon.dungeonBranch().enchantedMobs(depth), within(0.02));
+            assertThat(enchanted).allSatisfy(each ->
+                    assertThat(each.entity().name()).endsWith("(" + each.mobEnchantment().word() + ")"));
+        }
+        assertThat(dungeon.dungeonBranch().enchantedMobs(0)).isZero();
+    }
+
+    @Test
+    void everyKindWorksOnAMobFromTheStartReadsBackAndMakesItsDeathWorthItsShare() {
+        Species goblin = species("goblin");
+        double usual = Variant.usual(goblin).worth();
+        for (MobEnchantment kind : Content.get().mobEnchantments()) {
+            Variant variant = new Variant(goblin, goblin.attributes().level(), Build.USUAL, kind);
+            Species made = (Species) new Spawned(new SplittableRandom(5)).varied(variant.entity());
+            assertThat(made.working(0.0).size() + (made.left(Uses.Use.ABSORB, 0.0) > 0 ? 1 : 0)).as(kind.word())
+                    .isPositive();
+            assertThat(WorldJson.MODEL.fromJson(WorldJson.MODEL.toJson(made), Entity.class)).isEqualTo(made);
+            assertThat(variant.worth()).as(kind.word()).isCloseTo(kind.worth() * usual, within(1e-9));
+            assertThat(new Equipment(made, List.of()).refreshed(7.0).enchantments()).as("no item takes it away")
+                    .isEqualTo(made.enchantments());
+        }
     }
 }
