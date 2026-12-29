@@ -83,13 +83,18 @@ public record Growth(Entity entity) {
         return entity instanceof Creature creature ? creature.aptitude(skill) : 1.0;
     }
 
+    /** The level of {@code skill} once {@code points} are spent on it, whether or not it has them. */
+    public double trained(String skill, int points) {
+        return entity.skill(skill) + points * aptitude(skill);
+    }
+
     /**
      * The entity after spending {@code points} of its skill points on {@code skill} ({@code raise-skill}), which it
-     * must have discovered and have the points for: the skill rises by {@code points} times {@link #aptitude};
-     * toughness rescales its hp ({@link #toughened}).
+     * must have discovered and have the points for: the skill rises to {@link #trained}; toughness
+     * rescales its hp ({@link #toughened}).
      */
     public Entity raised(String skill, int points) {
-        double level = entity.skill(skill) + points * aptitude(skill);
+        double level = trained(skill, points);
         Entity spent = entity.withSkillPoints(entity.skillPoints() - points);
         if (Progression.TOUGHNESS.equals(skill)) {
             return new Growth(spent).toughened(level);

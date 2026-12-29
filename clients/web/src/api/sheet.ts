@@ -108,12 +108,27 @@ export interface Senses {
   vision?: Breakdown;
 }
 
+/** A skill at a level, and what it multiplies then. */
+export interface SkillLevel {
+  level: number;
+  factor: number;
+}
+
+/** A discovered skill as it is, and as one point more would make it. */
+export interface Skill {
+  skill: string;
+  now: SkillLevel;
+  trained: SkillLevel;
+}
+
 export interface CreatureSheet {
   /** The game time all of it is as of. */
   time: number;
   health?: Health;
   level?: Level;
   stats: Stat[];
+  /** In the order it found them. */
+  skills: Skill[];
   actions: ActionSheet[];
   defence: Defence;
   senses: Senses;

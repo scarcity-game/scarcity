@@ -80,8 +80,10 @@ public final class AreaLogReader {
     private ArrayNode entries(String areaId, long after, int limit, String kind) {
         List<Object> args = new ArrayList<>(List.of(areaId, after));
         boolean seen = shownAsSeen(areaId);
+        boolean wasSeen = !seen && wasShownAsSeen(areaId);
         StringBuilder sql = new StringBuilder("SELECT seq, game_time, wall_time, kind, cause, root, resource, ")
-                .append(seen ? "seen AS body" : "body").append(" FROM area_log WHERE area_id = ? AND seq > ?");
+                .append(seen ? "seen AS body" : "body")
+                .append(", seen IS NULL AS missed FROM area_log WHERE area_id = ? AND seq > ?");
         if (seen) {
             sql.append(" AND seen IS NOT NULL");
         }
@@ -93,7 +95,11 @@ public final class AreaLogReader {
         args.add(limit);
         ArrayNode entries = JsonNodeFactory.instance.arrayNode();
         jdbc.query(sql.toString(), rs -> {
-            entries.add(entry(areaId, rs));
+            ObjectNode entry = entry(areaId, rs);
+            if (wasSeen && rs.getBoolean("missed")) {
+                entry.put("perceived", false);
+            }
+            entries.add(entry);
         }, args.toArray());
         return entries;
     }
@@ -102,6 +108,13 @@ public final class AreaLogReader {
     private boolean shownAsSeen(String areaId) {
         return Boolean.TRUE.equals(jdbc.queryForObject("SELECT EXISTS (SELECT 1 FROM seen_resource WHERE id = ?)",
                 Boolean.class, areaId));
+    }
+
+    /** Whether it was, while that character lived. */
+    private boolean wasShownAsSeen(String areaId) {
+        return Boolean.TRUE.equals(jdbc.queryForObject(
+                "SELECT EXISTS (SELECT 1 FROM area_log WHERE area_id = ? AND seen IS NOT NULL)", Boolean.class,
+                areaId));
     }
 
     /** The columns, then the stored body's keys in their order (docs/log.md, "An entry"). */

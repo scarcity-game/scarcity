@@ -172,7 +172,8 @@ isn't in it.
 - **Gaps.** `seq`s have gaps, `cause` and `root` may name an entry that isn't there,
   and `first` and `last` are the whole log's bounds. `limit` counts the entries
   returned, so a page with fewer than `limit` has read everything up to `last`.
-- Once the character is dead the whole log can be read.
+- Once the character is dead the whole log can be read. An entry it didn't perceive has
+  `"perceived": false` then, so that its own story can still be told apart.
 
 The stored entry keeps both (`area_log.body` and `area_log.seen`). A view that begins
 in an area with a log turns its newest snapshot into one of the view.

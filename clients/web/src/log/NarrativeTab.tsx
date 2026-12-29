@@ -6,7 +6,6 @@ import type { LogIndex } from './logIndex.ts';
 import { entryView, useLogWindow, WindowedRows, type TabProps } from './MessagesTab.tsx';
 import { narrate, type Line } from './narrative.ts';
 import type { Named, Part } from './narrativeText.ts';
-import { wallsOf, type Wall } from './sight.ts';
 import { useLogScroll } from './useLogScroll.ts';
 
 interface NarrativeProps extends TabProps {
@@ -18,7 +17,6 @@ interface NarrativeProps extends TabProps {
 interface Surroundings {
   cells: number;
   resources: ReadonlyMap<string, Resource>;
-  walls: Wall[];
 }
 
 function cellCount(resources: ReadonlyMap<string, Resource>): number {
@@ -33,8 +31,7 @@ function useSurroundings(resources: ReadonlyMap<string, Resource>): Surroundings
   const known = useRef<Surroundings | null>(null);
   const stale =
     known.current === null || known.current.cells !== cells || known.current.resources.size === 0;
-  if (stale && known.current?.resources !== resources)
-    known.current = { cells, resources, walls: wallsOf(resources) };
+  if (stale && known.current?.resources !== resources) known.current = { cells, resources };
   return known.current!;
 }
 

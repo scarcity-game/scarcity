@@ -1,9 +1,8 @@
 // The log as the player lives it: `narrate` walks the entries, keeping where everything is, and tells what the user's
 // own entity does, suffers and sees.
 import { userEntityIds } from '../game/turn.ts';
-import type { Resource } from '../resources/cache.ts';
+import { isRemembered, type Resource } from '../resources/cache.ts';
 import { say, tell, type Cast, type Part } from './narrativeText.ts';
-import { perceives, type Wall } from './sight.ts';
 import type { LogChange, LogEntry } from './types.ts';
 
 /** One line of the narrative, and the entry it tells of. */
@@ -16,7 +15,6 @@ export interface Line {
 export interface Scene {
   /** The area's resources, for what the loaded entries never mention. */
   resources: ReadonlyMap<string, Resource>;
-  walls: readonly Wall[];
   /** The signed-in user (`sub`). */
   userId: string | undefined;
 }
@@ -58,8 +56,8 @@ class Narrator {
   /** Everything as it is after the entry being told; `before` it, for what the entry removes. */
   private readonly world: World;
   private before: World = new Map();
-  /** The game time of the entry being told. */
-  private time = 0;
+  /** The log is the whole one of a game that is over, not only what the character perceived. */
+  private readonly whole: boolean;
   /** Creatures already told of. */
   private readonly met = new Set<string>();
   /** The first look round has been had. */
@@ -68,6 +66,7 @@ class Narrator {
   constructor(entries: readonly LogEntry[], scene: Scene) {
     this.scene = scene;
     this.entries = entries;
+    this.whole = entries.some((entry) => entry.perceived === false);
     this.bySeq = new Map(entries.map((entry) => [entry.seq, entry]));
     const changes = entries.flatMap((entry) => entry.changes ?? []);
     const changed = new Set(changes.map((change) => change.id));
@@ -82,7 +81,6 @@ class Narrator {
 
   private linesOf(entry: LogEntry): Line[] {
     const changes = entry.changes ?? [];
-    this.time = entry.time;
     this.before = new Map(
       changes.flatMap(({ id }) => {
         const was = this.world.get(id);
@@ -90,6 +88,7 @@ class Narrator {
       }),
     );
     for (const change of changes) apply(this.world, change);
+    if (entry.perceived === false) return [];
     const told = tell(entry, this.cast());
     const sentences = [...(told ? [told] : []), ...this.sightings(entry)];
     return sentences.map((parts, i) => ({ id: `${entry.seq}.${i}`, entry, parts }));
@@ -118,19 +117,9 @@ class Narrator {
     return withArticle(found, article(found));
   }
 
-  /** The user's entity where it stands now (or stood, when this entry took it away). */
-  private self(): Resource | undefined {
-    for (const id of this.you) {
-      const self = this.world.get(id) ?? this.before.get(id);
-      if (self) return self;
-    }
-    return undefined;
-  }
-
+  /** The server marks what is out of the character's sight. */
   private isSeen(entity: Resource | undefined): boolean {
-    if (this.you.size === 0) return entity !== undefined;
-    const self = this.self();
-    return !!self && !!entity && perceives(self, entity, this.scene.walls, this.time);
+    return entity !== undefined && !isRemembered(entity);
   }
 
   /** "you see a jackal", the first time each creature comes into view. */
@@ -138,21 +127,27 @@ class Narrator {
     const ids = (entry.changes ?? []).map((change) => change.id);
     const self = [...this.you].map((id) => this.world.get(id)).find((each) => each !== undefined);
     if (!self || ids.length === 0) return [];
-    // A move of the user's own shows new places; anyone else's only shows them.
-    const all = ids.includes(self.id) || !this.looked;
-    const candidates = all ? [...this.world.values()] : this.changed(ids);
-    const seen = candidates.filter((each) => this.isNewInView(each, self));
+    const seen = this.shownBy(ids, self).filter((each) => this.isNewInView(each));
     for (const { id } of seen) this.met.add(id);
     return this.isMidway(entry, self.id) ? [] : this.greet(entry, seen);
+  }
+
+  /**
+   * Whom an entry with changes of `ids` may bring into view: a move of the user's own shows new places, anyone else's
+   * only shows them. The whole log marks nobody as out of sight, so there it is only who takes part.
+   */
+  private shownBy(ids: string[], self: Resource): Resource[] {
+    const all = !this.whole && (ids.includes(self.id) || !this.looked);
+    return all ? [...this.world.values()] : this.changed(ids);
   }
 
   private changed(ids: string[]): Resource[] {
     return ids.flatMap((id) => this.world.get(id) ?? []);
   }
 
-  private isNewInView(entity: Resource, self: Resource): boolean {
+  private isNewInView(entity: Resource): boolean {
     if (this.you.has(entity.id) || this.met.has(entity.id) || !isCreature(entity)) return false;
-    return perceives(self, entity, this.scene.walls, this.time);
+    return this.isSeen(entity);
   }
 
   /**

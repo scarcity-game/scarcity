@@ -65,6 +65,8 @@ export interface LogEntry {
   reported?: unknown;
   draws: LogDraw[];
   changes: LogChange[];
+  /** False for one the user's character did not perceive, in the whole log served once it is dead. */
+  perceived?: boolean;
 }
 export interface LogPage {
   entries: LogEntry[];

@@ -1,7 +1,14 @@
 // A mocked backend for the browser: REST by route interception, the
 // subscriptions WebSocket by routeWebSocket, a session in sessionStorage.
 import type { BrowserContext, Page, Route, WebSocketRoute } from '@playwright/test';
-import { goblinsOdds, goblinSheet, hurtSheet, oddsOnGoblin, wholeSheet } from './sheets.ts';
+import {
+  goblinsOdds,
+  goblinSheet,
+  hurtSheet,
+  listenersSheet,
+  oddsOnGoblin,
+  wholeSheet,
+} from './sheets.ts';
 import { optionsOf, type Resource } from './options.ts';
 import { field } from '../src/resources/fields.ts';
 import {
@@ -61,6 +68,7 @@ import {
   SOLO_GAME,
   soloGame,
   USER,
+  FOG_PLAYER,
 } from './fixtures.ts';
 
 const character = {
@@ -341,6 +349,7 @@ const SHEETS = new Map<string, unknown>([
   [DESCENT_PLAYER, hurtSheet],
   [DESCENT_GOBLIN, goblinSheet],
   [arenaYoursEntities[0]!.id, wholeSheet],
+  [FOG_PLAYER, listenersSheet],
 ]);
 
 /** What the server says of a stuck turn: a scene sets it. */

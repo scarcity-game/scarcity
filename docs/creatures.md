@@ -272,7 +272,8 @@ when there are none.
 | `listening` | hearing something from out of sight, for a creature a user plays | how faint a noise it hears (`actions.md`, "Hearing") |
 
 Every skill acts through one factor, `1 + ln(1 + level / 9)`: 1 at 0 or
-undiscovered, with no cap. Skills add no draw to a fight.
+undiscovered, with no cap. Skills add no draw to a fight. A sheet says what each comes
+to and what a point would make of it (`actions.md`, "Sheet").
 
 ## Appearance
 Every entity whose prototype is drawn as a sprite has an **`appearance`**:

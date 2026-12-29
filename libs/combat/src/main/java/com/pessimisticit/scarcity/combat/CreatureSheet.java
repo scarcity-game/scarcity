@@ -5,6 +5,7 @@ import com.pessimisticit.scarcity.world.model.Attributes;
 import com.pessimisticit.scarcity.world.model.Capacity;
 import com.pessimisticit.scarcity.world.model.Creature;
 import com.pessimisticit.scarcity.world.model.Entity;
+import com.pessimisticit.scarcity.world.model.Growth;
 import com.pessimisticit.scarcity.world.model.Progression;
 import com.pessimisticit.scarcity.world.model.rules.Action;
 import com.pessimisticit.scarcity.world.model.rules.Actor;
@@ -24,12 +25,13 @@ import java.util.List;
  * @param health absent for one with no max hp
  * @param level absent for one with no attributes
  * @param stats what each of its stats does
+ * @param skills those it has discovered, in the order it found them
  * @param actions what it can do, in the order it lists them, each as the action describes itself
  * @param senses how well it hears and how far it sees
  */
 public record CreatureSheet(double time, @JsonInclude(JsonInclude.Include.NON_NULL) Health health,
         @JsonInclude(JsonInclude.Include.NON_NULL) Level level, List<StatEffects.Stat> stats,
-        List<ActionSheet> actions, Defence defence, Senses senses) {
+        List<SkillSheet> skills, List<ActionSheet> actions, Defence defence, Senses senses) {
 
     /**
      * @param hearing how much fainter a noise it hears than the faintest one with no skill and no attributes does
@@ -79,6 +81,28 @@ public record CreatureSheet(double time, @JsonInclude(JsonInclude.Include.NON_NU
         }
     }
 
+    /** A skill at {@code level}, and what it multiplies then. */
+    public record SkillLevel(double level, double factor) {
+
+        private static SkillLevel of(double level) {
+            return new SkillLevel(level, MeleeAttack.skillFactor(level));
+        }
+    }
+
+    /**
+     * A skill it has discovered, without what works on it.
+     *
+     * @param trained what one point more makes of it, whether or not it has one
+     */
+    public record SkillSheet(String skill, SkillLevel now, SkillLevel trained) {
+
+        private static List<SkillSheet> of(Entity own) {
+            Growth growth = new Growth(own);
+            return own.skills().keySet().stream().map(skill -> new SkillSheet(skill, SkillLevel.of(own.skill(skill)),
+                    SkillLevel.of(growth.trained(skill, 1)))).toList();
+        }
+    }
+
     /** One action it can take. */
     public record ActionSheet(String action, Description description) {
     }
@@ -91,6 +115,7 @@ public record CreatureSheet(double time, @JsonInclude(JsonInclude.Include.NON_NU
         boolean heals = entity instanceof Creature && entity.hp() != null && entity.maxHp() != null;
         return new CreatureSheet(areaView.time(), heals ? Health.of(factors) : null,
                 entity.attributes() == null ? null : Level.of(entity.attributes()), new StatEffects(factors).stats(),
+                SkillSheet.of(factors.own()),
                 catalogue.actionsOf(self).stream()
                         .map(action -> new ActionSheet(action.name(), description(action, self))).toList(),
                 Defence.of(factors), Senses.of(factors));
