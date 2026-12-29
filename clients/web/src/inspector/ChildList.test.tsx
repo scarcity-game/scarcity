@@ -15,7 +15,7 @@ const alice = entity('entity:alice', 'alice', { entityKind: 'player', ...at(0) }
 const dagger = { ...entity('item:dagger', 'dagger', {}), resourceKind: 'item' };
 const things = [
   entity('entity:w1', 'granite wall', { entityKind: 'fixed', prototype: 'wall', ...at(1) }),
-  entity('entity:corpse', 'rat corpse', { entityKind: 'corpse', ...at(2) }),
+  entity('entity:corpse', 'rat corpse', { entityKind: 'fixed', prototype: 'corpse', ...at(2) }),
   entity('entity:down', 'stairs down', {
     entityKind: 'fixed',
     prototype: 'stairs-down',
@@ -27,6 +27,7 @@ const things = [
   entity('entity:wolf', 'wolf', { entityKind: 'mob', prototype: 'wolf', ...at(4) }),
   entity('entity:bat', 'cave bat', { entityKind: 'mob', prototype: 'cave-bat', ...at(8) }),
   entity('entity:w2', 'granite wall', { entityKind: 'fixed', prototype: 'wall', ...at(5) }),
+  entity('entity:lamp', 'wall lamp', { entityKind: 'fixed', prototype: 'wall-lamp', ...at(6) }),
   alice,
 ];
 const area: Resource = {
@@ -58,10 +59,10 @@ function sortBy(order: string) {
 beforeEach(() => window.localStorage.clear());
 
 describe('what is in an area', () => {
-  it('has who is there first, then stashes and stairs, and the walls folded away', () => {
+  it('has who is there first, then stashes and stairs, and the fixtures folded away', () => {
     show(alice);
     expect(names()).toEqual(['alice', 'cave bat', 'wolf', 'stash', 'stairs down', 'rat corpse']);
-    expect(screen.getByText('2 walls').closest('details')).not.toHaveAttribute('open');
+    expect(screen.getByText('2 walls, 1 fixture').closest('details')).not.toHaveAttribute('open');
     expect(screen.getByText('dagger')).toBeInTheDocument();
   });
 

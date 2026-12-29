@@ -27,6 +27,22 @@ export function isWall(child: Resource): boolean {
   return child.prototype === 'wall';
 }
 
+/** The fixed things that are more than part of the place: a player uses them, or they tell what happened there. */
+const NOTABLE: ReadonlySet<string> = new Set([
+  'stash',
+  'stairs-down',
+  'stairs-up',
+  'den',
+  'corpse',
+  'rotten-corpse',
+  'bones',
+]);
+
+/** Whether it is only part of the place: a wall, a lamp, a bloodstain. */
+export function isFixture(child: Resource): boolean {
+  return child.entityKind === 'fixed' && !NOTABLE.has(String(child.prototype));
+}
+
 /** Metres between the middles of two entities; null when either has no position. */
 export function metresBetween(one: Resource, other: Resource): number | null {
   const [from, to] = [field(one, 'position'), field(other, 'position')];
