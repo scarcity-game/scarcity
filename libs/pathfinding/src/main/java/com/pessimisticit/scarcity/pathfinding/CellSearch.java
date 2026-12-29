@@ -16,7 +16,8 @@ import java.util.Optional;
  * The cost of a crossing is the distance from A's point through the edge's midpoint to B's, where a
  * cell's point is its centroid, the mover's position in the start cell and the target in the goal
  * cell; the heuristic is the straight line to the target. A cell other movers are in costs more;
- * within {@link Pathfinder.Settings#near} cells of the start it isn't entered at all.
+ * within {@link Pathfinder.Settings#near} cells of the start it isn't entered at all, and one that
+ * something fixed is in ({@code shut}) never is.
  */
 final class CellSearch {
 
@@ -28,18 +29,20 @@ final class CellSearch {
     private final double radius;
     private final Pathfinder.Settings settings;
     private final int[] occupants;
+    private final boolean[] shut;
     private final List<Integer> refused;
     private int expanded;
 
-    CellSearch(FloorGraph graph, double radius, Pathfinder.Settings settings, int[] occupants) {
+    CellSearch(FloorGraph graph, double radius, Pathfinder.Settings settings, int[] occupants, boolean[] shut) {
         this.graph = graph;
         this.radius = radius;
         this.settings = settings;
         this.occupants = occupants;
+        this.shut = shut;
         this.refused = new ArrayList<>();
     }
 
-    /** The cells left out because others were in them near the start, in the order they were refused. */
+    /** The cells left out because of what is in them, in the order they were refused. */
     List<Integer> refused() {
         return refused;
     }
@@ -109,7 +112,7 @@ final class CellSearch {
     }
 
     private boolean refuse(int cell, int goal, int hop) {
-        if (occupants[cell] == 0 || cell == goal || hop > settings.near()) {
+        if (cell == goal || !shut[cell] && (occupants[cell] == 0 || hop > settings.near())) {
             return false;
         }
         refused.add(cell);

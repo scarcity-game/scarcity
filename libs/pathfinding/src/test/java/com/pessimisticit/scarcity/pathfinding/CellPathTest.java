@@ -21,9 +21,11 @@ import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Materials;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.ResourceKind;
+import com.pessimisticit.scarcity.world.model.Scenery;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
 import com.sun.management.ThreadMXBean;
 import java.lang.management.ManagementFactory;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -171,6 +173,73 @@ class CellPathTest {
         // A pillar in the gap's mouth, 1.5 m ahead: its cells are left out, so the way is round it.
         AreaView view = room(diverAt(2.0, 4.0), pillar(3.5, 4.0), wall(4.8, 1.5, 5.2, 8.0));
         planClear(view, new Position(8.0, 4.0), Pathfinder.Way.CELLS);
+    }
+
+    /** Planned again at every step, as a player's walk is, the way stays the way it was from the start. */
+    @ParameterizedTest
+    @MethodSource("seeds")
+    void statuesOnTheWayChangeNothingOfItAsTheWalkGetsNearThem(long seed) {
+        for (Layout layout : List.of(voronoi(24.0, 18.0, seed), squares(seed))) {
+            AreaView view = level(layout, statues(layout, seed));
+            double planned = Double.NaN;
+            double walked = 0.0;
+            for (int step = 0; step < 200 && !at(view).equals(layout.down()); step++) {
+                List<Position> way = new Pathfinder(view, DIVER).path(layout.down()).orElseThrow();
+                double length = length(at(view), way);
+                planned = step == 0 ? length : planned;
+                assertThat(walked + length).as("step " + step + " of seed " + seed).isLessThan(1.05 * planned + 0.3);
+                Position next = way.getFirst();
+                double leg = Math.min(1.0, at(view).distanceTo(next));
+                Position to = leg < 1.0 ? next : at(view).toward(Math.atan2(next.y() - at(view).y(),
+                        next.x() - at(view).x()), leg);
+                walked += leg;
+                view = moved(view, to);
+            }
+            assertThat(at(view)).isEqualTo(layout.down());
+        }
+    }
+
+    private static Position at(AreaView view) {
+        return view.peek(DIVER).position();
+    }
+
+    private static AreaView moved(AreaView view, Position to) {
+        Map<String, Entity> entities = new HashMap<>(view.entities());
+        entities.put(DIVER, view.peek(DIVER).withPosition(to));
+        return AreaView.of(AREA, new Area("level", 0.0), entities, view.cells());
+    }
+
+    private static double length(Position from, List<Position> way) {
+        double length = 0.0;
+        Position last = from;
+        for (Position next : way) {
+            length += last.distanceTo(next);
+            last = next;
+        }
+        return length;
+    }
+
+    /** Up to six statues, each where the stairs stay in reach, however far off the ones on the way are. */
+    private static Entity[] statues(Layout layout, long seed) {
+        SplittableRandom rng = new SplittableRandom(seed);
+        List<Position> spots = layout.cells().stream().filter(cell -> cell.kind().open() && cell.clearance() > 0.5)
+                .map(Cell::position).filter(spot -> spot.distanceTo(layout.up()) > 2.0
+                        && spot.distanceTo(layout.down()) > 2.0).toList();
+        List<Entity> statues = new ArrayList<>();
+        for (int tries = 0; tries < 30 && statues.size() < 6 && !spots.isEmpty(); tries++) {
+            statues.add(Scenery.of(Scenery.STATUE).withPosition(spots.get(rng.nextInt(spots.size()))));
+            if (!reachable(layout, statues)) {
+                statues.removeLast();
+            }
+        }
+        return statues.toArray(Entity[]::new);
+    }
+
+    /** Whether the stairs down can be walked to with every cell a statue is in or beside shut, from the start. */
+    private static boolean reachable(Layout layout, List<Entity> statues) {
+        Pathfinder.Settings strict = new Pathfinder.Settings(5000, Integer.MAX_VALUE, 2.0);
+        return new Pathfinder(level(layout, statues.toArray(Entity[]::new)), DIVER, strict).path(layout.down())
+                .isPresent();
     }
 
     @Test

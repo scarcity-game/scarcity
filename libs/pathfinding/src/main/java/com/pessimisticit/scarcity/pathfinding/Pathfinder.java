@@ -1,6 +1,7 @@
 package com.pessimisticit.scarcity.pathfinding;
 
 import com.pessimisticit.scarcity.world.model.Entity;
+import com.pessimisticit.scarcity.world.model.Fixed;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
 import java.util.ArrayDeque;
@@ -10,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.stream.Stream;
 
 /**
@@ -19,7 +21,9 @@ import java.util.stream.Stream;
  *
  * <ol>
  * <li>If the straight leg is clear, it is the path.</li>
- * <li>Else A* over the floor cells ({@link CellSearch}), within a budget of cells expanded.</li>
+ * <li>Else A* over the floor cells ({@link CellSearch}), within a budget of cells expanded: round the
+ * cells of whatever is {@link Fixed}, however far off, or the way would change on nearing it; if there
+ * is none, as if that were another mover, since a cell may have room beside it.</li>
  * <li>String-pulling through the corridor's openings ({@link Funnel}), each corner rounded at the
  * mover's radius plus {@link #MARGIN} ({@link Rounding}).</li>
  * <li>Every leg is checked with {@code Contacts.first} ({@link Probe}); one that isn't clear (a
@@ -45,7 +49,7 @@ public final class Pathfinder {
     /**
      * How a search is bounded: at most {@code budget} cells expanded (then there is no path);
      * other movers' cells are not entered within {@code near} cells of the start, and cost
-     * {@code crowding} metres more each beyond.
+     * {@code crowding} metres more each beyond, as the mover may be gone by then.
      */
     public record Settings(int budget, int near, double crowding) {
 
@@ -117,8 +121,13 @@ public final class Pathfinder {
             return new Plan(Optional.empty(), Way.CELLS, 0, 0);
         }
         double clearance = probe.radius() + MARGIN;
-        CellSearch cells = new CellSearch(graph, probe.radius(), settings, occupants(graph, clearance));
+        int[] fixed = occupants(graph, clearance, Fixed.class::isInstance);
+        CellSearch cells = cells(graph, clearance, fixed);
         Optional<CellSearch.Corridor> corridor = cells.search(start, goal, from, to);
+        if (corridor.isEmpty() && !cells.refused().isEmpty()) {
+            cells = cells(graph, clearance, new int[graph.size()]);
+            corridor = cells.search(start, goal, from, to);
+        }
         if (corridor.isEmpty()) {
             return new Plan(Optional.empty(), Way.CELLS, cells.expanded(), 0);
         }
@@ -131,14 +140,23 @@ public final class Pathfinder {
         return new Plan(Optional.of(path), Way.CELLS, cells.expanded(), mender.mended());
     }
 
+    /** A search that enters no cell with any of the {@code fixed} in reach. */
+    private CellSearch cells(FloorGraph graph, double clearance, int[] fixed) {
+        boolean[] shut = new boolean[fixed.length];
+        for (int cell = 0; cell < shut.length; cell++) {
+            shut[cell] = fixed[cell] > 0;
+        }
+        return new CellSearch(graph, probe.radius(), settings, occupants(graph, clearance, _ -> true), shut);
+    }
+
     /**
-     * How many other movers each floor cell has in reach: an obstacle whose position is in a floor
-     * cell (walls are in their own), counted in every floor cell within its extent plus the
-     * clearance of it.
+     * How many obstacles of a {@code kind} each floor cell has in reach: those whose position is in a floor
+     * cell (walls are in their own), counted in every floor cell within their extent plus the
+     * clearance of them.
      */
-    private int[] occupants(FloorGraph graph, double clearance) {
+    private int[] occupants(FloorGraph graph, double clearance, Predicate<Entity> kind) {
         int[] counts = new int[graph.size()];
-        obstacles(probe.entities(), probe.moverId()).forEach(obstacle -> {
+        obstacles(probe.entities(), probe.moverId()).filter(kind).forEach(obstacle -> {
             int home = graph.containing(obstacle.position());
             if (home >= 0) {
                 spread(graph, home, obstacle.position(), obstacle.shape().extent() + clearance, counts);
