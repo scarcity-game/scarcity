@@ -33,7 +33,7 @@ public final class Python extends Serpent implements Reptile {
                 .radius(0.3)
                 .hp(17.0)
                 .level(7.5)
-                .challenge(0.29)
+                .challenge(0.19)
                 .strength(5.0)
                 .dexterity(4.0)
                 .intelligence(1.0)

@@ -33,7 +33,7 @@ public final class YoungOgre extends Giant implements Giantkin {
                 .radius(0.45)
                 .hp(10.0)
                 .level(3.1)
-                .challenge(0.43)
+                .challenge(0.22)
                 .strength(5.0)
                 .dexterity(3.0)
                 .intelligence(1.0)

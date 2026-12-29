@@ -33,7 +33,7 @@ public final class GiantBeetle extends Beetle implements Swarm {
                 .radius(0.25)
                 .hp(12.0)
                 .level(3.9)
-                .challenge(0.32)
+                .challenge(0.18)
                 .strength(3.5)
                 .dexterity(3.0)
                 .intelligence(1.0)

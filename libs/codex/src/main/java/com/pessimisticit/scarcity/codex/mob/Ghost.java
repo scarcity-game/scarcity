@@ -31,7 +31,7 @@ public final class Ghost extends Spectre implements Undead {
                 .radius(0.25)
                 .hp(5.0)
                 .level(2.4)
-                .challenge(0.21)
+                .challenge(0.11)
                 .strength(1.5)
                 .dexterity(6.0)
                 .intelligence(3.0)

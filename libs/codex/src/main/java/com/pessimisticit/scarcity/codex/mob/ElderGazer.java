@@ -31,7 +31,7 @@ public final class ElderGazer extends Eye implements Aberration {
                 .radius(0.5)
                 .hp(56.0)
                 .level(26.0)
-                .challenge(0.6)
+                .challenge(0.51)
                 .strength(5.0)
                 .dexterity(9.0)
                 .intelligence(12.0)

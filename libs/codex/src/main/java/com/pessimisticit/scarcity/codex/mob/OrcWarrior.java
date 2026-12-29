@@ -37,7 +37,7 @@ public final class OrcWarrior extends Humanoid implements Goblinkin {
                 .radius(0.3)
                 .hp(19.0)
                 .level(8.4)
-                .challenge(0.34)
+                .challenge(0.24)
                 .strength(5.0)
                 .dexterity(5.0)
                 .intelligence(2.0)

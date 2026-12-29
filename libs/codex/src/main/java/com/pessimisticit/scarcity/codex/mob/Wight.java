@@ -37,7 +37,7 @@ public final class Wight extends Humanoid implements Undead {
                 .radius(0.27)
                 .hp(32.0)
                 .level(16.0)
-                .challenge(0.3)
+                .challenge(0.23)
                 .strength(6.0)
                 .dexterity(6.0)
                 .intelligence(7.0)

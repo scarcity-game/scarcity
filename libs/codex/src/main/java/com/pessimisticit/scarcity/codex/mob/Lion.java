@@ -34,7 +34,7 @@ public final class Lion extends Feline implements Beast {
                 .radius(0.45)
                 .hp(26.0)
                 .level(13.0)
-                .challenge(0.61)
+                .challenge(0.49)
                 .strength(8.0)
                 .dexterity(8.0)
                 .intelligence(2.0)

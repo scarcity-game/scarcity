@@ -36,7 +36,7 @@ public final class Ghoul extends Shambler implements Undead {
                 .radius(0.27)
                 .hp(15.0)
                 .level(5.7)
-                .challenge(0.89)
+                .challenge(0.6)
                 .strength(3.5)
                 .dexterity(7.0)
                 .intelligence(2.0)

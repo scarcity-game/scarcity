@@ -33,7 +33,7 @@ public final class GiantLizard extends Lizard implements Reptile {
                 .radius(0.3)
                 .hp(12.0)
                 .level(3.9)
-                .challenge(0.41)
+                .challenge(0.27)
                 .strength(3.5)
                 .dexterity(4.0)
                 .intelligence(1.0)

@@ -31,7 +31,7 @@ public final class Skeleton extends Skeletal implements Undead {
                 .radius(0.25)
                 .hp(6.0)
                 .level(1.7)
-                .challenge(0.39)
+                .challenge(0.19)
                 .strength(2.0)
                 .dexterity(4.0)
                 .intelligence(1.0)

@@ -33,7 +33,7 @@ public final class StormDrake extends Drake implements Reptile {
                 .radius(0.75)
                 .hp(72.0)
                 .level(37.0)
-                .challenge(0.72)
+                .challenge(0.63)
                 .strength(14.0)
                 .dexterity(10.0)
                 .intelligence(6.0)

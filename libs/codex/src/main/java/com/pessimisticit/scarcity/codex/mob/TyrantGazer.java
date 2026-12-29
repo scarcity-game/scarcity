@@ -31,7 +31,7 @@ public final class TyrantGazer extends Eye implements Aberration {
                 .radius(0.8)
                 .hp(118.0)
                 .level(50.0)
-                .challenge(0.76)
+                .challenge(0.7)
                 .strength(12.0)
                 .dexterity(16.0)
                 .intelligence(22.0)

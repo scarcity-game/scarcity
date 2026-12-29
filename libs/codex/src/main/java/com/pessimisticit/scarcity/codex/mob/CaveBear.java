@@ -34,7 +34,7 @@ public final class CaveBear extends Bear implements Beast {
                 .radius(0.65)
                 .hp(35.0)
                 .level(17.0)
-                .challenge(0.37)
+                .challenge(0.28)
                 .strength(11.0)
                 .dexterity(5.0)
                 .intelligence(2.0)

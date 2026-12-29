@@ -33,7 +33,7 @@ public final class Kobold extends Smallfolk implements Goblinkin {
                 .radius(0.2)
                 .hp(5.0)
                 .level(1.3)
-                .challenge(0.38)
+                .challenge(0.21)
                 .strength(1.6)
                 .dexterity(5.0)
                 .intelligence(2.0)

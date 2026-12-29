@@ -33,7 +33,7 @@ public final class GreatSerpent extends Serpent implements Reptile {
                 .radius(0.9)
                 .hp(100.0)
                 .level(42.0)
-                .challenge(0.72)
+                .challenge(0.64)
                 .strength(20.0)
                 .dexterity(12.0)
                 .intelligence(3.0)

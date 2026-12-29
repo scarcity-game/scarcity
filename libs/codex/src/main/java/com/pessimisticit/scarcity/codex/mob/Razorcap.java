@@ -31,7 +31,7 @@ public final class Razorcap extends Fungus implements Aberration {
                 .radius(0.25)
                 .hp(9.0)
                 .level(3.1)
-                .challenge(0.1)
+                .challenge(0.066)
                 .strength(2.0)
                 .dexterity(1.0)
                 .intelligence(1.0)
