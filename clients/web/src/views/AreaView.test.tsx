@@ -1,6 +1,6 @@
 import { screen, waitFor, within, act, fireEvent } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ALICE, json, mockApi, storeTestSession } from '../test/mockApi.ts';
+import { ALICE, json, mockApi, problem, storeTestSession } from '../test/mockApi.ts';
 import { openGameTab } from '../test/gameTab.ts';
 import { currentLocation, renderAt } from '../test/renderAt.tsx';
 import { StubWebSocket } from '../test/stubWebSocket.ts';
@@ -248,8 +248,8 @@ describe('area view', () => {
     await waitFor(() => expect(ws.closed).toBe(true));
   });
 
-  it('a 4401 close sends the player back to login', async () => {
-    mockWorld();
+  it('a 4401 close sends the player back to login once the session is over', async () => {
+    mockWorld({ 'POST /api/auth/refresh': () => problem(401) });
     renderAt(AREA_PATH);
     await screen.findByRole('heading', { level: 1, name: 'Test room' });
     const ws = StubWebSocket.last;

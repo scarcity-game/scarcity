@@ -45,7 +45,10 @@ describe('protected routes', () => {
 
   it('sends a player whose stored token is rejected to login, keeping next', async () => {
     storeTestSession();
-    mockApi({ 'GET /api/auth/me': () => problem(401, { detail: 'Invalid token' }) });
+    mockApi({
+      'GET /api/auth/me': () => problem(401, { detail: 'Invalid token' }),
+      'POST /api/auth/refresh': () => problem(401),
+    });
     renderAt('/play');
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Log in' })).toBeInTheDocument();

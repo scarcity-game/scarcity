@@ -87,7 +87,9 @@ client ignores them until their contract is written.
   `auth` gets an `error`. To use a new token, open a new socket.
 
 ## Reconnecting and resume
-- A socket can close at any time. Except after `4401`, a client reconnects with a
+- **After `4401`** a user's client gets a new token first (`POST /api/auth/refresh`)
+  and then reconnects as below; it stops only when the session is over.
+- A socket can close at any time. A client reconnects with a
   back-off that doubles from about 1 s to 30 s, and resets once it is subscribed
   again. **Jitter each wait** to a random point in its upper half: clients cut off
   together would otherwise come back together.

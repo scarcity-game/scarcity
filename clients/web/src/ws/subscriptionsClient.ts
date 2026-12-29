@@ -51,7 +51,7 @@ export interface SubscriptionsHandlers {
   onUnsubscribed?(area: string): void;
   onError?(message: string): void;
   onPong?(): void;
-  /** Close code 4401: the token is missing, invalid or expired. No reconnect follows. */
+  /** The token is missing, or was refused (4401) and the session can't be renewed. No reconnect follows. */
   onUnauthorized?(): void;
 }
 
@@ -74,6 +74,8 @@ export interface Timers {
 export interface SubscriptionsClientOptions {
   url: string;
   getToken: () => string | null;
+  /** Gets a session past a token that was refused; whether there is one. Without it a refusal is final. */
+  renew?: (token: string) => Promise<boolean>;
   handlers?: SubscriptionsHandlers;
   WebSocketImpl?: new (url: string) => WebSocketLike;
   timers?: Timers;
@@ -174,7 +176,7 @@ export class SubscriptionsClient {
     const socket = this.openSocket();
     if (socket === null) return;
     this.socket = socket;
-    const lost = this.lostHandler(socket);
+    const lost = this.lostHandler(socket, token);
     socket.onopen = () => this.onOpen(socket, token);
     socket.onmessage = (event) => this.onMessage(event.data);
     socket.onerror = () => {
@@ -201,8 +203,8 @@ export class SubscriptionsClient {
     }
   }
 
-  // What to do once when `socket` is gone: reconnect, or give up if the token was rejected.
-  private lostHandler(socket: WebSocketLike): (code: number | null) => void {
+  // What to do once when `socket` is gone: reconnect, with a newer token if the server refused `token`.
+  private lostHandler(socket: WebSocketLike, token: string | null): (code: number | null) => void {
     let dead = false;
     return (code) => {
       if (dead || this.socket !== socket) return;
@@ -212,12 +214,13 @@ export class SubscriptionsClient {
       this.clearTimers();
       detach(socket);
       console.debug('[ws] closed', code);
-      if (!this.stopped) this.reportFailure(code);
       if (code === CLOSE_UNAUTHORIZED) {
-        this.giveUp();
-      } else if (!this.stopped) {
-        this.scheduleReconnect();
+        void this.refused(token);
+        return;
       }
+      if (this.stopped) return;
+      this.reportFailure(code);
+      this.scheduleReconnect();
     };
   }
 
@@ -226,6 +229,22 @@ export class SubscriptionsClient {
     if (this.failureReported) return;
     this.failureReported = true;
     reportSocketError(`The subscriptions socket ${failureText(code)}`);
+  }
+
+  // The server closes every socket when its token runs out, so this is no failure while the session goes on. A new token
+  // waits its turn like any reconnect, in case it is refused too.
+  private async refused(token: string | null): Promise<void> {
+    if (token !== null && this.options.renew) {
+      this.setStatus('reconnecting');
+      await this.options.renew(token);
+      if (this.stopped) return;
+      if (this.options.getToken() !== null) {
+        this.scheduleReconnect();
+        return;
+      }
+    }
+    if (!this.stopped) this.reportFailure(CLOSE_UNAUTHORIZED);
+    this.giveUp();
   }
 
   private giveUp(): void {

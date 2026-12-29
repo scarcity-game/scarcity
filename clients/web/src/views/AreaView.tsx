@@ -84,9 +84,7 @@ interface AreaConnection {
 
 /** Values the socket's handlers read as of the latest render. */
 interface Latest {
-  token: string | null;
   animation: AreaAnimation;
-  rejectSession: (reason: 'unauthorized' | 'expired') => void;
 }
 
 interface SocketContext {
@@ -126,7 +124,6 @@ function socketHandlers(context: SocketContext): SubscriptionsHandlers {
       if (logSeq !== undefined) context.logStore.notifyLogSeq(logSeq);
     },
     onError: (message) => context.setLastError(message),
-    onUnauthorized: () => context.latest.current.rejectSession('unauthorized'),
   };
 }
 
@@ -173,8 +170,8 @@ interface AreaSources {
 
 /** Loads the area into `store`, and keeps it and `logStore` current over the subscriptions socket. */
 function useAreaConnection({ areaId, store, logStore, animation }: AreaSources): AreaConnection {
-  const { authRequest, token, rejectSession } = useAuth();
-  const latest = useLatest({ token, animation, rejectSession });
+  const { authRequest, socketAuth } = useAuth();
+  const latest = useLatest({ animation });
   const { status, lastError, setStatus, setLastError } = useSocketState();
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -186,7 +183,7 @@ function useAreaConnection({ areaId, store, logStore, animation }: AreaSources):
     const sync = createSync(areaId, store, io, setLoadError);
     const client = new SubscriptionsClient({
       url: areaSocketUrl(areaId),
-      getToken: () => latest.current.token,
+      ...socketAuth,
       handlers: socketHandlers({ areaId, sync, store, logStore, latest, setStatus, setLastError }),
     });
 
@@ -200,7 +197,7 @@ function useAreaConnection({ areaId, store, logStore, animation }: AreaSources):
       client.unsubscribe(areaId);
       client.stop();
     };
-  }, [authRequest, areaId, store, logStore, latest, setStatus, setLastError]);
+  }, [authRequest, socketAuth, areaId, store, logStore, latest, setStatus, setLastError]);
 
   return { status, lastError, loadError };
 }

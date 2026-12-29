@@ -163,7 +163,8 @@ anywhere else.
   and `/` goes to the web client.
 - A call made because a user did something passes the user's JWT on.
 - **Auth:** `auth` mints RS256 JWTs and services verify them locally against its
-  JWKS. Service principals exchange an API key for a 15-minute JWT
+  JWKS. A user's lasts an hour and is renewed by a refresh token in a cookie.
+  Service principals exchange an API key for a 15-minute JWT
   (`kind=service`); only `auth` holds the keys, and a principal posts intents
   only for entities whose `controller` names it. Keys are never logged, not
   even hashed. Details: `services/auth/AGENTS.md`.

@@ -11,10 +11,13 @@ Other modules depend on this; change it only through the root agent.
 |---|---|---|---|
 | POST | `/api/auth/register` | `{"username","password"}` | `201 {"id","username","createdAt"}`; `409` name taken; `400` invalid |
 | POST | `/api/auth/login` | `{"username","password"}` | `200 {"token","tokenType":"Bearer","expiresAt"}`; `401` bad credentials; `400` field missing |
+| POST | `/api/auth/refresh` | `{"user": <id>}` and the session's cookie | as login; `401` when the session is over, or isn't that user's |
+| POST | `/api/auth/logout` | the session's cookie, no body | `204`; also without a session |
 | GET | `/api/auth/me` | `Authorization: Bearer <jwt>` | `200 {"id","username","createdAt"}`; `401` without a valid user token, or if the user is gone |
 | POST | `/api/auth/service-token` | `X-Api-Key: <key>`, no body | `200 {"token","expiresIn"}`; the same `401` for a missing and an unknown key |
 | GET | `/api/auth/.well-known/jwks.json` | | `200` JWKS, public parameters only |
 
+- Login and refresh also set the session's cookie, and logout clears it ("Sessions").
 - Errors are RFC 7807 `application/problem+json`; a validation `400` adds
   `errors: [{"field","message"}]` with every violation.
 - While Postgres can't be reached, register, login and `/me` give `503` with
@@ -35,6 +38,19 @@ Other modules depend on this; change it only through the root agent.
 - **Service token:** `kind=service`, `sub=<principal>`, no `username`, so `/me`
   rejects it.
 
+## Sessions
+A user token lives an hour (`auth.jwt.ttl`). A login lasts longer: its **refresh token**,
+an opaque random value in the cookie `scarcity_refresh`, gets the next user token.
+- **The cookie** is `HttpOnly`, `Secure`, `SameSite=Strict` and for `/api/auth` only,
+  with no `Max-Age`. Never put a refresh token in a body, log line or span; the
+  database has only its SHA-256.
+- **Each renewal swaps it for a new one.** One used again after `auth.session.reuse`
+  (1 minute, for a second tab or a lost answer) is a stolen copy: its whole session ends.
+- **It ends** 7 days after its last renewal, 30 days after the login, or at logout
+  (`auth.session`). A user token already out stays valid until it expires.
+- The request names the user its page belongs to: a browser has one cookie, and
+  another user may have logged in from another tab.
+
 ## Keys
 - `AUTH_JWT_PRIVATE_KEY_PATH`: an RSA key of at least 2048 bits (3072 expected)
   as PKCS#8 PEM; the public key is derived from it. PKCS#1 is refused. A set but
@@ -52,7 +68,7 @@ Other modules depend on this; change it only through the root agent.
   oracle: not in responses, timing, logs or spans.
 - A password that NFKC changes may get a second compare, on its raw form, for
   hashes made before normalisation; a match replaces the hash.
-- Never put a username, password, hash, API key or key digest in a log line,
+- Never put a username, password, hash, refresh token, API key or key digest in a log line,
   span or metric. Audit lines (`AuditLog`) carry the user id on success only,
   and every login failure logs the same line.
 - No Spring Security starter: `spring-security-crypto` and `nimbus-jose-jwt`

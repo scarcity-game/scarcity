@@ -6,7 +6,7 @@ import { isUser, type User } from '../api/auth.ts';
 
 export interface Session {
   token: string;
-  /** ISO-8601 instant; the token is unusable from this moment on. */
+  /** ISO-8601 instant, by the server's clock: when the token stops working. */
   expiresAt: string;
   user: User;
 }
@@ -54,10 +54,6 @@ export function msUntilExpiry(
 ): number {
   const expiresAt = Date.parse(session.expiresAt);
   return Number.isNaN(expiresAt) ? 0 : expiresAt - now;
-}
-
-export function isExpired(session: Pick<Session, 'expiresAt'>, now: number = Date.now()): boolean {
-  return msUntilExpiry(session, now) <= 0;
 }
 
 function isSession(value: unknown): value is Session {
