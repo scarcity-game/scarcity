@@ -14,13 +14,12 @@ import java.util.List;
 final class Rounding {
 
     /**
-     * A corner to go round on {@code side} (+1: on the left; -1: on the right) at {@code radius}; radius 0 and side 0
-     * for a point.
+     * A corner to go round, on {@code side} of the path, at {@code radius}; radius 0 and side {@code NONE} for a point.
      */
-    record Circle(Position centre, int side, double radius) {
+    record Circle(Position centre, Side side, double radius) {
 
         static Circle point(Position position) {
-            return new Circle(position, 0, 0.0);
+            return new Circle(position, Side.NONE, 0.0);
         }
 
         static Circle of(Funnel.Bend bend) {
@@ -39,7 +38,7 @@ final class Rounding {
         boolean arc(Position from, Position to, List<Position> points) {
             double fromAngle = Math.atan2(from.y() - centre.y(), from.x() - centre.x());
             double toAngle = Math.atan2(to.y() - centre.y(), to.x() - centre.x());
-            double sweep = normal(side > 0 ? toAngle - fromAngle : fromAngle - toAngle);
+            double sweep = normal(side == Side.LEFT ? toAngle - fromAngle : fromAngle - toAngle);
             if (sweep < TINY || sweep > 2 * Math.PI - TINY) {
                 points.add(from);
                 return true;
@@ -51,7 +50,7 @@ final class Rounding {
             double half = sweep / (2 * segments);
             double out = radius / Math.cos(half);
             for (int j = 1; j <= segments; j++) {
-                double angle = fromAngle + side * (2 * j - 1) * half;
+                double angle = fromAngle + side.sign() * (2 * j - 1) * half;
                 points.add(new Position(centre.x() + out * Math.cos(angle), centre.y() + out * Math.sin(angle)));
             }
             return true;
@@ -72,23 +71,26 @@ final class Rounding {
             if (distance == 0.0) {
                 return new Tangent(c1, c2);
             }
-            double k = next.side * next.radius - side * radius;
+            double k = next.offset() - offset();
             double lambda = Math.sqrt(Math.max(0.0, distance * distance - k * k));
             double ux = (lambda * dx + k * dy) / (distance * distance);
             double uy = (lambda * dy - k * dx) / (distance * distance);
             double norm = Math.hypot(ux, uy);
             ux /= norm;
             uy /= norm;
-            // Left of u is (-uy, ux); a touching point is the centre less side * radius of it.
-            double s1 = side * radius;
-            double s2 = next.side * next.radius;
-            return new Tangent(new Position(c1.x() + s1 * uy, c1.y() - s1 * ux),
-                    new Position(c2.x() + s2 * uy, c2.y() - s2 * ux));
+            // Left of u is (-uy, ux); a touching point is the centre less the offset of it.
+            return new Tangent(new Position(c1.x() + offset() * uy, c1.y() - offset() * ux),
+                    new Position(c2.x() + next.offset() * uy, c2.y() - next.offset() * ux));
+        }
+
+        /** How far the centre is to the left of the path. */
+        double offset() {
+            return side.sign() * radius;
         }
     }
 
-    /** A pair of positions (a tangent's two touching points). */
-    record Tangent(Position p1, Position p2) {
+    /** Where a tangent leaves one circle and arrives at the next. */
+    record Tangent(Position leave, Position arrive) {
     }
 
     /**
@@ -120,8 +122,8 @@ final class Rounding {
         Position[] arrive = new Position[size];
         for (int i = 0; i + 1 < size; i++) {
             Tangent tangent = circles[i].tangentTo(circles[i + 1]);
-            leave[i] = tangent.p1();
-            arrive[i + 1] = tangent.p2();
+            leave[i] = tangent.leave();
+            arrive[i + 1] = tangent.arrive();
         }
         List<Position> points = new ArrayList<>();
         List<Integer> owners = new ArrayList<>();
@@ -146,10 +148,10 @@ final class Rounding {
             Circle first = circles[i];
             Circle second = circles[i + 1];
             double distance = first.centre().distanceTo(second.centre()) * FIT;
-            if (Math.abs(second.side() * second.radius() - first.side() * first.radius()) <= distance) {
+            if (Math.abs(second.offset() - first.offset()) <= distance) {
                 continue;
             }
-            if (first.side() != second.side() && first.side() != 0 && second.side() != 0) {
+            if (first.side() != second.side() && first.side() != Side.NONE && second.side() != Side.NONE) {
                 circles[i] = first.withRadius(Math.min(first.radius(), distance / 2));
                 circles[i + 1] = second.withRadius(Math.min(second.radius(), distance / 2));
             } else if (first.radius() > second.radius()) {

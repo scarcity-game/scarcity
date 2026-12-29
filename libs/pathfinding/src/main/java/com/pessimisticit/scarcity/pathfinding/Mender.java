@@ -5,7 +5,9 @@ import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Segment;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.TreeMap;
 
 /**
  * The last resort for a leg that still isn't clear: a visibility graph ({@link VisibilityGraph})
@@ -84,16 +86,13 @@ final class Mender {
      * {@code start}.
      */
     private VisibilityGraph nearby(Position start, List<Position> stretch) {
-        List<Entity> near = new ArrayList<>();
-        List<String> ids = new ArrayList<>();
+        Map<String, Entity> near = new TreeMap<>();
         probe.entities().forEach((id, entity) -> {
-            if (!id.equals(probe.moverId()) && entity.shape() != null && !entity.overlap()
-                    && near(entity, start, stretch)) {
-                near.add(entity);
-                ids.add(id);
+            if (Pathfinder.stops(id, entity, probe.moverId()) && near(entity, start, stretch)) {
+                near.put(id, entity);
             }
         });
-        return new VisibilityGraph(probe.with(near, ids));
+        return new VisibilityGraph(probe.with(near));
     }
 
     private static boolean near(Entity entity, Position start, List<Position> stretch) {

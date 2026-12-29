@@ -60,10 +60,17 @@ final class FloorGraph {
             openings(cell, index, links);
         }
         first[count] = links.size();
-        to = links.stream().mapToInt(Link::to).toArray();
-        width = links.stream().mapToDouble(Link::width).toArray();
-        left = links.stream().map(Link::left).toArray(Position[]::new);
-        right = links.stream().map(Link::right).toArray(Position[]::new);
+        to = new int[links.size()];
+        width = new double[links.size()];
+        left = new Position[links.size()];
+        right = new Position[links.size()];
+        for (int i = 0; i < links.size(); i++) {
+            Link link = links.get(i);
+            to[i] = link.to();
+            width[i] = link.width();
+            left[i] = link.left();
+            right[i] = link.right();
+        }
         buckets = new Buckets(polygons);
     }
 

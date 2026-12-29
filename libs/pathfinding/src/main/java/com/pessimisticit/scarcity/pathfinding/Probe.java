@@ -8,7 +8,6 @@ import com.pessimisticit.scarcity.world.model.rules.AreaView;
 import com.pessimisticit.scarcity.world.model.rules.Contacts;
 import com.pessimisticit.scarcity.world.model.rules.Motion;
 import java.util.Collections;
-import java.util.List;
 import java.util.Map;
 import java.util.SortedMap;
 import java.util.TreeMap;
@@ -60,11 +59,8 @@ final class Probe {
     }
 
     /** A probe against the mover and {@code obstacles} only, in the same area. */
-    Probe with(List<Entity> obstacles, List<String> ids) {
-        Map<String, Entity> some = new TreeMap<>();
-        for (int i = 0; i < obstacles.size(); i++) {
-            some.put(ids.get(i), obstacles.get(i));
-        }
+    Probe with(Map<String, Entity> obstacles) {
+        Map<String, Entity> some = new TreeMap<>(obstacles);
         some.put(moverId, mover);
         return new Probe(view.areaId(), view.area(), some, moverId);
     }

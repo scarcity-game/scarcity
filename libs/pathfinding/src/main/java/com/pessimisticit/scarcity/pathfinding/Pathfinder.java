@@ -94,12 +94,15 @@ public final class Pathfinder {
     /** How a plan was made. */
     enum Way { STRAIGHT, CELLS, NO_CELLS }
 
-    /** Every entity of {@code entities} that stops a mover, but the mover: a shape that doesn't overlap. */
+    /** Every entity of {@code entities} that stops a mover, but the mover. */
     static Stream<Entity> obstacles(Map<String, Entity> entities, String moverId) {
-        return entities.entrySet().stream()
-                .filter(entry -> entry.getValue().shape() != null && !entry.getValue().overlap()
-                        && !entry.getKey().equals(moverId))
+        return entities.entrySet().stream().filter(entry -> stops(entry.getKey(), entry.getValue(), moverId))
                 .map(Map.Entry::getValue);
+    }
+
+    /** Whether {@code entity} stops the mover {@code moverId}: another one, with a shape that doesn't overlap. */
+    static boolean stops(String id, Entity entity, String moverId) {
+        return entity.shape() != null && !entity.overlap() && !id.equals(moverId);
     }
 
     /** The plan behind {@link #path}. */
@@ -114,15 +117,17 @@ public final class Pathfinder {
         if (areaView.cells().isEmpty()) {
             return new Plan(new VisibilityGraph(probe).search(from, to, true), Way.NO_CELLS, 0, 0);
         }
-        FloorGraph graph = new FloorGraph(areaView.cells());
+        return cellPlan(new FloorGraph(areaView.cells()), from, to);
+    }
+
+    private Plan cellPlan(FloorGraph graph, Position from, Position to) {
         int start = graph.locate(from);
         int goal = graph.locate(to);
         if (start < 0 || goal < 0) {
             return new Plan(Optional.empty(), Way.CELLS, 0, 0);
         }
         double clearance = probe.radius() + MARGIN;
-        int[] fixed = occupants(graph, clearance, Fixed.class::isInstance);
-        CellSearch cells = cells(graph, clearance, fixed);
+        CellSearch cells = cells(graph, clearance, occupants(graph, clearance, Fixed.class::isInstance));
         Optional<CellSearch.Corridor> corridor = cells.search(start, goal, from, to);
         if (corridor.isEmpty() && !cells.refused().isEmpty()) {
             cells = cells(graph, clearance, new int[graph.size()]);
@@ -133,11 +138,15 @@ public final class Pathfinder {
         }
         Erosion erosion = new Erosion(graph, clearance, probe.radius() + TIGHT, cells.refused().stream().distinct()
                 .map(graph::polygon).toList());
-        List<Funnel.Bend> bends = straightened(new Funnel(corridor.get(), erosion, from, to).pull());
-        List<Position> rounded = new Refiner(probe).refine(from, bends.stream().map(Rounding.Circle::of).toList());
         Mender mender = new Mender(probe);
-        List<Position> path = mender.mend(from, rounded);
+        List<Position> path = mender.mend(from, pulled(new Funnel(corridor.get(), erosion, from, to), from));
         return new Plan(Optional.of(path), Way.CELLS, cells.expanded(), mender.mended());
+    }
+
+    /** The waypoints after {@code from} of the path {@code funnel} pulls tight, rounded at its corners. */
+    private List<Position> pulled(Funnel funnel, Position from) {
+        return new Refiner(probe).refine(from,
+                straightened(funnel.pull()).stream().map(Rounding.Circle::of).toList());
     }
 
     /** A search that enters no cell with any of the {@code fixed} in reach. */
@@ -200,6 +209,6 @@ public final class Pathfinder {
     /** Whether the tangent from round {@code start} to round {@code end} is clear. */
     private boolean cuttable(Funnel.Bend start, Funnel.Bend end, boolean last) {
         Rounding.Tangent tangent = Rounding.Circle.of(start).tangentTo(Rounding.Circle.of(end));
-        return probe.clear(tangent.p1(), tangent.p2(), last);
+        return probe.clear(tangent.leave(), tangent.arrive(), last);
     }
 }
