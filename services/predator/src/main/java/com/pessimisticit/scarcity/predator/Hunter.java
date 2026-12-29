@@ -121,7 +121,8 @@ final class Hunter {
         double now = turn.turnFrame().since();
         Optional<Entity> target = quarry.target(turn);
         if (target.isEmpty()) {
-            return new Act(seek(turn), before.in(Mode.HUNT, now));
+            Plan plan = seek(turn);
+            return new Act(plan, before.in(Mode.HUNT, now).leaving(plan.mind() == null ? null : plan.mind().left()));
         }
         if (alarm.yells(turn)) {
             return new Act(Plan.of(Yell.specFor()), before.in(Mode.HUNT, now));

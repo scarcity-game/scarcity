@@ -6,6 +6,7 @@ import com.pessimisticit.scarcity.pathfinding.Pathfinder;
 import com.pessimisticit.scarcity.world.model.Draws;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Heard;
+import com.pessimisticit.scarcity.world.model.Mind;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.rules.Step;
 import java.util.Comparator;
@@ -20,7 +21,10 @@ import java.util.stream.DoubleStream;
  * the hunter has been there,
  * so it looks there once. Else toward the loudest noise it heard at most {@code maxHeardAge} ago (#1586): it knows only
  * the direction, so it steps that way, or, with no way there, as little to a side of it as there is one, and draws
- * nothing. Else it roams: up to {@link #TRIES} points are drawn, each by a heading uniform in
+ * nothing. It never goes back toward where its last such step began ({@link Mind#left}): the direction is the same
+ * wherever it stands, so beside a wall it would go to and fro between two places, a few cm apart at worst, for as long
+ * as the noise lasts.
+ * Else it roams: up to {@link #TRIES} points are drawn, each by a heading uniform in
  * {@code [0, 2π)} and a distance uniform in {@code [limit/2, limit]} (where {@code limit} is the
  * step's reach, at most {@code maxDistance}); the draws are not reported. The first point
  * with a way to it ({@link Pathfinder#path}) is stepped toward.
@@ -71,7 +75,19 @@ public class Roaming {
         if (self.radius() == null || limit <= 0.0) {
             return Plan.none("cannot step");
         }
-        return search(turn, limit).or(() -> listen(turn, limit)).orElseGet(() -> draw(turn, limit));
+        return search(turn, limit).map(plan -> leaving(turn, plan, null))
+                .or(() -> listen(turn, limit).map(plan -> leaving(turn, plan, self.position())))
+                .orElseGet(() -> leaving(turn, draw(turn, limit), null));
+    }
+
+    /** {@code plan}, keeping in mind that it sets out from {@code place} toward a noise; null: toward none. */
+    private static Plan leaving(Situation turn, Plan plan, Position place) {
+        Mind mind = turn.memory().mind();
+        if (!plan.feasible() || place == null && (mind == null || mind.left() == null)) {
+            return plan;
+        }
+        Mind now = mind == null ? new Mind(Mind.Mode.HUNT, turn.turnFrame().since(), null, null) : mind;
+        return plan.withMind(now.leaving(place));
     }
 
     /** A step toward where it last saw a foe; empty with none remembered, too long ago or no way there. */
@@ -94,9 +110,16 @@ public class Roaming {
                         .mapToObj(side -> self.position().toward(noise.direction().angle() + side, limit))
                         .flatMap(point -> paths.step(Paths.Purpose.NOISE, turn.areaView(), self.id(), point, limit)
                                 .stream())
-                        .filter(to -> turn.clearStep(to))
+                        .filter(to -> !back(turn, to) && turn.clearStep(to))
                         .findFirst())
                 .map(Roaming::stepTo);
+    }
+
+    /** Whether a step to {@code to} takes it nearer to where its last step toward a noise began. */
+    private static boolean back(Situation turn, Position to) {
+        Mind mind = turn.memory().mind();
+        return mind != null && mind.left() != null
+                && to.distanceTo(mind.left()) < turn.entity().position().distanceTo(mind.left());
     }
 
     private Plan draw(Situation turn, double limit) {

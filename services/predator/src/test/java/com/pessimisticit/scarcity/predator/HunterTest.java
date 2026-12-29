@@ -34,6 +34,7 @@ import java.util.stream.LongStream;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /** What a beast does in a walled room, turn after turn. */
@@ -276,6 +277,43 @@ class HunterTest {
         Position along = to(hunter(1).plan(turn));
         assertThat(atTheWall.position().compassTo(along)).isEqualTo(Compass.NORTH);
         assertThat(turn.clearStep(along)).isTrue();
+    }
+
+    /** The noise goes on, always from the same direction, as of a fight behind a wall. */
+    @ParameterizedTest
+    @EnumSource(Compass.class)
+    void goingAfterANoiseItNeverTurnsBackToWhereItJustWas(Compass direction) {
+        for (String prototype : List.of("jackal", "adder")) {
+            for (int start = 0; start < 60; start += 4) {
+                Position from = new Position(0.7 + 1.43 * (start % 6), 0.7 + 0.93 * (start / 6));
+                if (from.x() > 3.5 && from.x() < 5.5 && from.y() < 7.5) {
+                    continue;
+                }
+                assertThat(turnsBack(beast(prototype, SELF, from, 1.0), direction))
+                        .as(prototype + " from " + from).isZero();
+            }
+        }
+    }
+
+    /** In how many of 30 turns {@code beast} steps to where it was the turn before the last. */
+    private static int turnsBack(Entity beast, Compass direction) {
+        Hunter hunter = hunter(1);
+        Memory memory = Memory.NONE;
+        Position before = null;
+        Entity now = beast;
+        int back = 0;
+        for (int time = 1; time <= 30; time++) {
+            Situation turn = turn(now, time, memory.hearing(new Heard(Noise.Kind.FIGHT, 3.0, direction, time)));
+            Plan plan = hunter.plan(turn);
+            memory = Den.after(turn, plan);
+            if (type(plan).equals("step")) {
+                Position next = Den.stop(turn, to(plan));
+                back += before != null && before.distanceTo(next) < 1e-6 ? 1 : 0;
+                before = now.position();
+                now = now.withPosition(next);
+            }
+        }
+        return back;
     }
 
     @Test

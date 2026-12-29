@@ -16,6 +16,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
  * @param goal the place it is making for; null for none
  * @param alarmed the game time it last had a foe in sight; null for never
  * @param awake the game time of its first turn since it was made or last slept; null for one that has had none
+ * @param left where it set out from on its last step toward a noise, not to go straight back; null for any other step
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonIgnoreProperties(ignoreUnknown = true)
@@ -25,7 +26,8 @@ public record Mind(
         Double nerve,
         Position goal,
         Double alarmed,
-        Double awake) {
+        Double awake,
+        Position left) {
 
     /** What a mob may be doing. */
     public enum Mode {
@@ -51,31 +53,39 @@ public record Mind(
 
     /** One that never had a foe in sight. */
     public Mind(Mode mode, double since, Double nerve, Position goal) {
-        this(mode, since, nerve, goal, null, null);
+        this(mode, since, nerve, goal, null, null, null);
     }
 
-    /** The mind now: {@code newMode} from {@code time} on, or since when it was if it is the same; and no goal. */
+    /**
+     * The mind now: {@code newMode} from {@code time} on, or since when it was if it is the same; and no goal, nor
+     * anywhere it left.
+     */
     public Mind in(Mode newMode, double time) {
-        return new Mind(newMode, newMode == mode ? since : time, nerve, null, alarmed, awake);
+        return new Mind(newMode, newMode == mode ? since : time, nerve, null, alarmed, awake, null);
     }
 
     /** The same, making for {@code newGoal}; null: for nowhere. */
     public Mind toward(Position newGoal) {
-        return new Mind(mode, since, nerve, newGoal, alarmed, awake);
+        return new Mind(mode, since, nerve, newGoal, alarmed, awake, left);
+    }
+
+    /** The same, on its way toward a noise from {@code place}; null: on no such way. */
+    public Mind leaving(Position place) {
+        return new Mind(mode, since, nerve, goal, alarmed, awake, place);
     }
 
     /** The same, with a foe in sight at game time {@code time}. */
     public Mind alarmedAt(double time) {
-        return new Mind(mode, since, nerve, goal, time, awake);
+        return new Mind(mode, since, nerve, goal, time, awake, left);
     }
 
     /** The same, awake since game time {@code time}; null: asleep. */
     public Mind awakeSince(Double time) {
-        return new Mind(mode, since, nerve, goal, alarmed, time);
+        return new Mind(mode, since, nerve, goal, alarmed, time, left);
     }
 
     /** The same, with {@code newNerve}. */
     public Mind withNerve(double newNerve) {
-        return new Mind(mode, since, newNerve, goal, alarmed, awake);
+        return new Mind(mode, since, newNerve, goal, alarmed, awake, left);
     }
 }
