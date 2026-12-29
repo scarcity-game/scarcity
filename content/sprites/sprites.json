@@ -7960,6 +7960,202 @@
           "frameMs": 0
         }
       }
+    },
+    "tree": {
+      "kind": "static",
+      "file": "categories/tree.svg",
+      "fallbackColor": "#5f7a3a",
+      "slots": {
+        "body": {
+          "paints": "the main mass",
+          "large": true
+        },
+        "accent": {
+          "paints": "the bright bit"
+        },
+        "detail": {
+          "paints": "shade or a second colour"
+        },
+        "outline": {
+          "paints": "the dark edge"
+        }
+      },
+      "states": {
+        "static": {
+          "frames": [
+            "tree.static.0"
+          ],
+          "frameMs": 0
+        }
+      }
+    },
+    "giant-mushroom": {
+      "kind": "static",
+      "file": "categories/giant-mushroom.svg",
+      "fallbackColor": "#b06a5a",
+      "slots": {
+        "body": {
+          "paints": "the main mass",
+          "large": true
+        },
+        "accent": {
+          "paints": "the bright bit"
+        },
+        "detail": {
+          "paints": "shade or a second colour"
+        },
+        "outline": {
+          "paints": "the dark edge"
+        }
+      },
+      "states": {
+        "static": {
+          "frames": [
+            "giant-mushroom.static.0"
+          ],
+          "frameMs": 0
+        }
+      }
+    },
+    "bookcase": {
+      "kind": "static",
+      "file": "categories/bookcase.svg",
+      "fallbackColor": "#6a4a2a",
+      "slots": {
+        "body": {
+          "paints": "the main mass",
+          "large": true
+        },
+        "accent": {
+          "paints": "the bright bit"
+        },
+        "detail": {
+          "paints": "shade or a second colour"
+        },
+        "outline": {
+          "paints": "the dark edge"
+        }
+      },
+      "states": {
+        "static": {
+          "frames": [
+            "bookcase.static.0"
+          ],
+          "frameMs": 0
+        }
+      }
+    },
+    "hot-pool": {
+      "kind": "static",
+      "file": "categories/hot-pool.svg",
+      "fallbackColor": "#4a98a8",
+      "slots": {
+        "body": {
+          "paints": "the main mass",
+          "large": true
+        },
+        "accent": {
+          "paints": "the bright bit"
+        },
+        "detail": {
+          "paints": "shade or a second colour"
+        },
+        "outline": {
+          "paints": "the dark edge"
+        }
+      },
+      "states": {
+        "static": {
+          "frames": [
+            "hot-pool.static.0"
+          ],
+          "frameMs": 0
+        }
+      }
+    },
+    "lava": {
+      "kind": "static",
+      "file": "categories/lava.svg",
+      "fallbackColor": "#d8481a",
+      "slots": {
+        "body": {
+          "paints": "the main mass",
+          "large": true
+        },
+        "accent": {
+          "paints": "the bright bit"
+        },
+        "detail": {
+          "paints": "shade or a second colour"
+        },
+        "outline": {
+          "paints": "the dark edge"
+        }
+      },
+      "states": {
+        "static": {
+          "frames": [
+            "lava.static.0"
+          ],
+          "frameMs": 0
+        }
+      }
+    },
+    "ore-cart": {
+      "kind": "static",
+      "file": "categories/ore-cart.svg",
+      "fallbackColor": "#5a5e64",
+      "slots": {
+        "body": {
+          "paints": "the main mass",
+          "large": true
+        },
+        "accent": {
+          "paints": "the bright bit"
+        },
+        "detail": {
+          "paints": "shade or a second colour"
+        },
+        "outline": {
+          "paints": "the dark edge"
+        }
+      },
+      "states": {
+        "static": {
+          "frames": [
+            "ore-cart.static.0"
+          ],
+          "frameMs": 0
+        }
+      }
+    },
+    "sarcophagus": {
+      "kind": "static",
+      "file": "categories/sarcophagus.svg",
+      "fallbackColor": "#a8a294",
+      "slots": {
+        "body": {
+          "paints": "the main mass",
+          "large": true
+        },
+        "accent": {
+          "paints": "the bright bit"
+        },
+        "detail": {
+          "paints": "shade or a second colour"
+        },
+        "outline": {
+          "paints": "the dark edge"
+        }
+      },
+      "states": {
+        "static": {
+          "frames": [
+            "sarcophagus.static.0"
+          ],
+          "frameMs": 0
+        }
+      }
     }
   },
   "overlays": {

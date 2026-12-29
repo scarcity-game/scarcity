@@ -20,9 +20,9 @@ public final class OrcBarracks extends Wing {
                 Rarity.COMMON, List.of(
                         "orc", "orc-warrior", "goblin-chief", "orc-chieftain", "ogre-warlord"),
                 Rarity.UNCOMMON, List.of(
-                        "goblin-warrior", "warg", "ogre", "troll", "goblin", "troll-king"),
+                        "goblin-warrior", "warg", "ogre", "troll", "goblin", "troll-king", "hill-giant"),
                 Rarity.RARE, List.of(
-                        "kobold-warrior", "young-ogre", "hill-giant", "dire-wolf"));
+                        "kobold-warrior", "young-ogre", "dire-wolf"));
     }
 
     @Override

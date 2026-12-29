@@ -32,7 +32,14 @@ public final class Prototypes {
             Map.entry(Scenery.STALAGMITE, Scenery.class),
             Map.entry(Scenery.BRAZIER, Scenery.class),
             Map.entry(Scenery.BANNER, Scenery.class),
-            Map.entry(Scenery.REEDS, Scenery.class));
+            Map.entry(Scenery.REEDS, Scenery.class),
+            Map.entry(Scenery.TREE, Scenery.class),
+            Map.entry(Scenery.GIANT_MUSHROOM, Scenery.class),
+            Map.entry(Scenery.BOOKCASE, Scenery.class),
+            Map.entry(Scenery.HOT_POOL, Scenery.class),
+            Map.entry(Scenery.LAVA, Scenery.class),
+            Map.entry(Scenery.ORE_CART, Scenery.class),
+            Map.entry(Scenery.SARCOPHAGUS, Scenery.class));
 
     private static final Prototypes STANDARD = new Prototypes();
 

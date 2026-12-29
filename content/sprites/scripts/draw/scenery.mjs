@@ -69,6 +69,56 @@ function reeds({ body, accent, detail }) {
     + stems.filter((_, index) => index % 2 === 1).map(([, , x, y]) => `<ellipse cx="${x}" cy="${y}" rx="1.9" ry="4" fill="${detail}"/>`).join('');
 }
 
+function tree({ body, accent, detail }) {
+  const crown = [[-6, -4, 6.5], [6, -4, 6.5], [0, -8.5, 6], [0, -1, 6.5]];
+  return poly('-2.6,3 -3.4,14 3.4,14 2.6,3', detail) + crown.map(([x, y, r]) => circle(x, y, r, body)).join('')
+    + `<g stroke="none">${crown.map(([x, y, r]) => circle(x, y, r - 0.7, body)).join('')}${circle(-6, -7, 2.2, accent)}${circle(1, -11, 2, accent)}${circle(6, -7.5, 1.8, accent)}${circle(-1, -4, 1.8, accent)}</g>`;
+}
+
+function giantMushroom({ body, accent, detail }) {
+  return `<path d="M -3.6 0 C -3 6 -4.6 9 -5 13 L 5 13 C 4.6 9 3 6 3.6 0 Z" fill="${accent}"/>`
+    + `<path d="M -13 1.5 C -12.5 -9 -6 -13 0 -13 C 6 -13 12.5 -9 13 1.5 C 7 4.4 -7 4.4 -13 1.5 Z" fill="${body}"/>`
+    + `<g stroke="none">${circle(-6.4, -4, 2.2, accent)}${circle(1, -8.6, 1.9, accent)}${circle(6.8, -3.2, 2.4, accent)}${circle(0, -2, 1.4, accent)}</g>`
+    + `<path d="M -2 7 L -2.6 11 M 1.6 6.6 L 2 11" fill="none" stroke="${detail}"/>`;
+}
+
+function bookcase({ body, accent, detail }) {
+  const books = (y, widths) => {
+    let x = -9.4;
+    return widths.map((width, index) => {
+      const book = rect(x, y + (index % 3 ? 0 : 1.2), width, 6 - (index % 3 ? 0 : 1.2), [accent, detail, body][index % 3]);
+      x += width;
+      return book;
+    }).join('');
+  };
+  return rect(-12, -13.5, 24, 27, body) + rect(-9.8, -11.6, 19.6, 6.8, OUTLINE) + rect(-9.8, -3, 19.6, 6.8, OUTLINE) + rect(-9.8, 5.4, 19.6, 6.4, OUTLINE)
+    + `<g>${books(-10.8, [4.2, 5, 4, 5])}${books(-2.2, [5, 4, 4.6])}${books(5.8, [4, 4.8, 4.4, 5])}</g>`;
+}
+
+function hotPool({ body, accent, detail }) {
+  return `<path d="M -13 1 C -14 -7 -6 -10 1 -9 C 9 -11 14 -4 13 2 C 14 9 6 12 -1 11 C -9 13 -14 8 -13 1 Z" fill="${detail}"/>`
+    + `<path d="M -10.4 1 C -11 -5 -5 -7.4 1 -6.6 C 7.6 -8 11 -3 10.4 2 C 11 7 5 9.2 -1 8.4 C -7.4 10 -11 6.4 -10.4 1 Z" fill="${body}"/>`
+    + `<path d="M -6 -1 Q -4 -3 -2 -1 Q 0 1 2 -1 M 0 4.4 Q 2 2.4 4 4.4 Q 6 6.4 8 4.4" fill="none" stroke="${accent}"/>`
+    + `<g stroke="none">${circle(-5, 5, 1.5, accent)}${circle(5.4, -2.6, 1.2, accent)}</g>`;
+}
+
+function lava({ body, accent, detail }) {
+  return `<path d="M -13 2 C -14 -6 -7 -11 0 -9 C 8 -12 14 -5 13 1 C 14 8 7 12 0 10 C -8 13 -13 9 -13 2 Z" fill="${body}"/>`
+    + `<path d="M -10 5 C -6 1 -5 -3 -1 -6 M -1 6 C 1 2 6 3 9.6 -3" fill="none" stroke="${accent}" stroke-width="2.2"/>`
+    + poly('-10.6,-2 -7.6,-6.6 -4.4,-5.4 -7,-0.6', detail) + poly('0.6,-1 3.6,-6.4 7.4,-5.4 5,-0.4', detail) + poly('-6.6,7 -4,2.4 -1.6,3 -3,8', detail) + poly('4,7.4 8.6,3.4 9.6,5.6 7,8', detail);
+}
+
+function oreCart({ body, accent, detail }) {
+  return poly('-10,-4 -7,-9.5 -2,-7.6 1.6,-11 6,-8 10,-4', accent) + poly('-12.4,-4.6 12.4,-4.6 9.4,7 -9.4,7', body)
+    + rect(-13.2, -6, 26.4, 3, detail) + `<path d="M -5 -3 L -4 7 M 5 -3 L 4 7" fill="none"/>`
+    + [-6, 6].map((x) => circle(x, 9.4, 3.8, detail) + circle(x, 9.4, 1.2, body)).join('');
+}
+
+function sarcophagus({ body, accent, detail }) {
+  return poly('-13.5,-6 -11,-8.6 11,-8.6 13.5,-6 13.5,8.6 -13.5,8.6', detail) + poly('-11.6,-5.6 -8,-7 9,-7 11.6,-5.6 11.6,4.6 -11.6,4.6', body)
+    + circle(-7.2, -1, 2.6, accent) + poly('-4.4,-3 5,-3.4 9,-2 9,0 5,1.4 -4.4,1', accent) + `<path d="M -1.6 -3 L -1.6 1" fill="none" stroke="${detail}"/>`;
+}
+
 const GENERIC = {
   body: { paints: 'the main mass', large: true },
   accent: { paints: 'the bright bit' },
@@ -84,6 +134,13 @@ const SCENERY = {
   brazier: { draw: brazier, fallbackColor: '#e0762a' },
   banner: { draw: banner, fallbackColor: '#8a2a2a' },
   reeds: { draw: reeds, fallbackColor: '#6f8a42' },
+  tree: { draw: tree, fallbackColor: '#5f7a3a' },
+  'giant-mushroom': { draw: giantMushroom, fallbackColor: '#b06a5a' },
+  bookcase: { draw: bookcase, fallbackColor: '#6a4a2a' },
+  'hot-pool': { draw: hotPool, fallbackColor: '#4a98a8' },
+  lava: { draw: lava, fallbackColor: '#d8481a' },
+  'ore-cart': { draw: oreCart, fallbackColor: '#5a5e64' },
+  sarcophagus: { draw: sarcophagus, fallbackColor: '#a8a294' },
 };
 
 const manifestPath = join(root, 'sprites.json');

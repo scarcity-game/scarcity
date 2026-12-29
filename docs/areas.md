@@ -265,10 +265,10 @@ how a theme gets its look**. Depth doesn't matter.
 |---|---|
 | `wall-lamp` | on a wall's face. It sheds no light: there is no darkness |
 | `lichen` | on the ground |
-| `statue` | on the ground, solid |
-| `gravestone`, `stalagmite`, `brazier` | on the ground, solid, seen over. A brazier burns nobody |
+| `statue`, `tree`, `bookcase` | on the ground, solid |
+| `gravestone`, `stalagmite`, `brazier`, `giant-mushroom`, `ore-cart`, `sarcophagus` | on the ground, solid, seen over. A brazier burns nobody |
 | `banner` | on a wall's face |
-| `reeds` | on the ground |
+| `reeds`, `hot-pool`, `lava` | on the ground, walked through. Lava is crusted over and burns nobody |
 
 - `opaque: true`: it hides what is behind it, for everyone, as a wall does
   (`Entity.hides`), by its circle.

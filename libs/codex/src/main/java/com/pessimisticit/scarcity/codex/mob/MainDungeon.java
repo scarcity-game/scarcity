@@ -58,13 +58,17 @@ public final class MainDungeon implements DungeonBranch {
                     ElderGazer.PROTOTYPE, BroodQueen.PROTOTYPE, DreadWraith.PROTOTYPE, NightPanther.PROTOTYPE,
                     PitFiend.PROTOTYPE, DemonLord.PROTOTYPE, Hellhound.PROTOTYPE, Warlord.PROTOTYPE,
                     PrimalBear.PROTOTYPE, AbyssalOoze.PROTOTYPE, SoulReaper.PROTOTYPE, DireCentipede.PROTOTYPE,
-                    TyrantGazer.PROTOTYPE, MountainGiant.PROTOTYPE),
+                    TyrantGazer.PROTOTYPE, MountainGiant.PROTOTYPE,
+                    ManAtArms.PROTOTYPE, Knight.PROTOTYPE, DeathCap.PROTOTYPE, SporeMother.PROTOTYPE,
+                    MagmaOoze.PROTOTYPE),
             Rarity.RARE, List.of(
                     Crow.PROTOTYPE, Wildcat.PROTOTYPE, Ghost.PROTOTYPE, Imp.PROTOTYPE, WildBoar.PROTOTYPE,
                     Eagle.PROTOTYPE, Lynx.PROTOTYPE, Panther.PROTOTYPE, WildBull.PROTOTYPE,
                     BrownBear.PROTOTYPE, Lion.PROTOTYPE, GreaterDemon.PROTOTYPE, AncientDragon.PROTOTYPE,
                     ElderWyrm.PROTOTYPE, FrostWyrm.PROTOTYPE, Archdemon.PROTOTYPE,
-                    BarrowKing.PROTOTYPE, BoneDragon.PROTOTYPE));
+                    BarrowKing.PROTOTYPE, BoneDragon.PROTOTYPE,
+                    Castellan.PROTOTYPE, MadScholar.PROTOTYPE, Magister.PROTOTYPE, GreatStag.PROTOTYPE,
+                    MoonWolf.PROTOTYPE, FlameSpirit.PROTOTYPE));
 
     /**
      * The level each floor from 0 to 16 is meant for (#1642): what a character is expected to be on reaching it, after
