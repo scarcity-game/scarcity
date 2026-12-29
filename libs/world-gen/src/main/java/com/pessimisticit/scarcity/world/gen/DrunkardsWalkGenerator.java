@@ -2,7 +2,6 @@ package com.pessimisticit.scarcity.world.gen;
 
 import com.pessimisticit.scarcity.world.model.Position;
 import java.util.BitSet;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.IntStream;
@@ -201,9 +200,8 @@ public final class DrunkardsWalkGenerator implements Generator {
 
         /** The walked cell with room for stairs that is the most walked cells from the stairs up. */
         int farthestStairs() {
-            int[] steps = new OpenCells(graph, walked).steps(up);
-            return walked.stream().filter(cell -> cell != up && footing.holdsStairs(cell)).boxed()
-                    .max(Comparator.comparingInt(cell -> steps[cell]))
+            return new OpenCells(graph, walked)
+                    .farthestFrom(up, walked.stream().filter(cell -> cell != up && footing.holdsStairs(cell)))
                     .orElseThrow(() -> new IllegalStateException("drunkard's walk: no place for the stairs down in "
                             + STEPS_PER_CELL + " steps per cell"));
         }

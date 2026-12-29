@@ -115,7 +115,7 @@ public final class MazeGenerator implements Generator {
         }
         Set<Integer> visited = new HashSet<>(group);
         for (Chambers.Pair pair : chambers.pairs()) {
-            if (!visited.contains(pair.a())) {
+            if (!visited.contains(pair.lower())) {
                 continue;
             }
             if (tree.contains(pair)
@@ -144,7 +144,7 @@ public final class MazeGenerator implements Generator {
             }
             int chosen = next.size() == 1 ? next.getFirst()
                     : next.get(chance.index(next.size()));
-            tree.add(current < chosen ? new Chambers.Pair(current, chosen) : new Chambers.Pair(chosen, current));
+            tree.add(Chambers.Pair.of(current, chosen));
             visited.set(chosen);
             stack.push(chosen);
         }

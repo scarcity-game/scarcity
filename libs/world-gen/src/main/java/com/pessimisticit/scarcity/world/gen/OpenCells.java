@@ -12,7 +12,9 @@ import java.util.BitSet;
 import java.util.Deque;
 import java.util.HashSet;
 import java.util.List;
+import java.util.OptionalInt;
 import java.util.Set;
+import java.util.stream.IntStream;
 
 /**
  * The open cells of a {@link CellGraph}, the others rock: what a generator digs and a level is
@@ -177,41 +179,39 @@ final class OpenCells {
         return rest.isEmpty();
     }
 
-    /**
-     * From every reached cell at once, the shortest way to an unreached open cell; the rock on it is opened. -1 if
-     * there is none.
-     */
+    /** Opens the rock on the shortest way from {@code reached} to an open cell that isn't; -1 if there is none. */
     private int carveToNearest(BitSet reached) {
-        int[] parent = new int[cellGraph.size()];
-        Arrays.fill(parent, -2);
-        Deque<Integer> queue = new ArrayDeque<>();
-        reached.stream().forEach(source -> {
-            parent[source] = -1;
-            queue.add(source);
-        });
-        while (!queue.isEmpty()) {
-            int cell = queue.poll();
-            for (int n : cellGraph.neighbours(cell)) {
-                if (parent[n] != -2 || cellGraph.onBorder(n)) {
-                    continue;
-                }
-                parent[n] = cell;
-                if (open.get(n)) {
-                    return carve(parent, cell);
-                }
-                queue.add(n);
-            }
-        }
-        return -1;
+        BitSet unreached = (BitSet) open.clone();
+        unreached.andNot(reached);
+        return new Wavefront(cellGraph, reached).shortestWayTo(unreached).map(way -> {
+            way.forEach(open::set);
+            return way.size() - 2;
+        }).orElse(-1);
     }
 
-    private int carve(int[] parent, int from) {
-        int carved = 0;
-        for (int c = from; parent[c] != -1; c = parent[c]) {
-            open.set(c);
-            carved++;
+    /** The candidate most open cells away from {@code start}, the first of them on a tie; empty without candidates. */
+    OptionalInt farthestFrom(int start, IntStream candidates) {
+        int[] steps = steps(start);
+        return candidates.reduce((best, cell) -> steps[cell] > steps[best] ? cell : best);
+    }
+
+    /**
+     * One round of a cellular automaton: a cell is open when more than half of itself and its neighbours are here;
+     * border cells never are.
+     */
+    BitSet smoothed() {
+        BitSet next = new BitSet(cellGraph.size());
+        for (int cell = 0; cell < cellGraph.size(); cell++) {
+            if (cellGraph.onBorder(cell)) {
+                continue;
+            }
+            List<Integer> neighbours = cellGraph.neighbours(cell);
+            long count = neighbours.stream().filter(open::get).count() + (open.get(cell) ? 1 : 0);
+            if (2 * count > neighbours.size() + 1) {
+                next.set(cell);
+            }
         }
-        return carved;
+        return next;
     }
 
     /**
@@ -222,20 +222,20 @@ final class OpenCells {
      * @throws IllegalStateException if no cell has room
      */
     BitSet widen(double need) {
-        return widen(need, null);
+        return Passages.joiningAll(cellGraph, open).join(need);
     }
 
     /**
-     * As {@link #widen(double)}, but only the regions holding a cell of {@code anchors} are joined
-     * (all of them when it is null); the others are left as they are, open, out of the disc's
+     * As {@link #widen(double)}, but only the regions holding a cell of {@code anchors} are joined;
+     * the others are left as they are, open, out of the disc's
      * reach. A maze's nooks (#422) are such regions: joining each would open the walls round it.
-     * With anchors, a region that can't be joined is left apart too, not filled in: in a maze,
+     * A region that can't be joined is left apart too, not filled in: in a maze,
      * filling a chamber would cut off every chamber beyond it.
      *
      * @return the biggest region holding an anchor
      */
     BitSet widen(double need, BitSet anchors) {
-        return new Passages(cellGraph, open, anchors).join(need);
+        return Passages.joiningAnchors(cellGraph, open, anchors).join(need);
     }
 
     /**

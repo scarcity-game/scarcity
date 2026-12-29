@@ -131,13 +131,7 @@ public final class RoomsAndCorridors implements Generator {
                     + " m can reach; the cells are too small for " + settings);
         }
         int up = rooms.getFirst().centre();
-        int[] steps = new OpenCells(graph, open).steps(up);
-        int down = rooms.get(1).centre();
-        for (Room room : rooms) {
-            if (steps[room.centre()] > steps[down]) {
-                down = room.centre();
-            }
-        }
+        int down = new OpenCells(graph, open).farthestFrom(up, rooms.stream().mapToInt(Room::centre)).orElseThrow();
         List<Integer> spawns = new ArrayList<>();
         for (Room room : rooms) {
             for (int c : room.cells()) {

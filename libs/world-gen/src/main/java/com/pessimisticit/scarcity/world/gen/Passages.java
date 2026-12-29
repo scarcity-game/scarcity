@@ -1,15 +1,8 @@
 package com.pessimisticit.scarcity.world.gen;
 
-import com.pessimisticit.scarcity.world.model.Position;
-import java.util.ArrayDeque;
-import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.BitSet;
-import java.util.Deque;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 
 /**
@@ -29,26 +22,28 @@ final class Passages {
 
     private final CellGraph graph;
     private final BitSet open;
-    private final Map<Position, List<Integer>> cellsAt;
     private final Set<BitSet> widened;
     /** The regions left apart rather than filled in, when only some regions are joined. */
     private final Set<BitSet> apart;
     /** The cells whose regions are joined; null when every region is, and one that can't be is filled in. */
     private final BitSet anchors;
 
-    /** Joins the regions of {@code open} holding a cell of {@code anchors}, or all of them when it is null. */
-    Passages(CellGraph graph, BitSet open, BitSet anchors) {
+    private Passages(CellGraph graph, BitSet open, BitSet anchors) {
         this.graph = graph;
         this.open = open;
         this.anchors = anchors;
-        this.cellsAt = new HashMap<>();
         this.widened = new HashSet<>();
         this.apart = new HashSet<>();
-        for (int c = 0; c < graph.size(); c++) {
-            for (Position v : graph.polygon(c)) {
-                cellsAt.computeIfAbsent(v, _ -> new ArrayList<>()).add(c);
-            }
-        }
+    }
+
+    /** Joins every region of {@code open}. */
+    static Passages joiningAll(CellGraph graph, BitSet open) {
+        return new Passages(graph, open, null);
+    }
+
+    /** Joins the regions of {@code open} that hold a cell of {@code anchors}. */
+    static Passages joiningAnchors(CellGraph graph, BitSet open, BitSet anchors) {
+        return new Passages(graph, open, anchors);
     }
 
     /** {@link OpenCells#widen(double, BitSet)}. */
@@ -89,37 +84,13 @@ final class Passages {
         }
     }
 
+    /** Opens the cells of the shortest way to another region, and every cell that touches one. */
     private void openWayFrom(BitSet region, List<BitSet> regions) {
         BitSet others = new BitSet(graph.size());
         regions.stream().filter(other -> other != region).forEach(others::or);
-        int[] parent = new int[graph.size()];
-        Arrays.fill(parent, -2);
-        Deque<Integer> queue = new ArrayDeque<>();
-        region.stream().forEach(source -> {
-            parent[source] = -1;
-            queue.add(source);
-        });
-        while (!queue.isEmpty()) {
-            int cell = queue.poll();
-            for (int n : graph.neighbours(cell)) {
-                if (parent[n] == -2 && !graph.onBorder(n)) {
-                    parent[n] = cell;
-                    if (others.get(n)) {
-                        widenAlong(parent, n);
-                        return;
-                    }
-                    queue.add(n);
-                }
-            }
-        }
-    }
-
-    /** Opens the cells from {@code end} back to the start of the search, and every cell that touches one. */
-    private void widenAlong(int[] parent, int end) {
-        for (int c = end; c != -1; c = parent[c]) {
-            for (Position v : graph.polygon(c)) {
-                cellsAt.get(v).stream().filter(neighbour -> !graph.onBorder(neighbour)).forEach(open::set);
-            }
-        }
+        new Wavefront(graph, region).shortestWayTo(others).ifPresent(way -> way.forEach(cell -> {
+            open.set(cell);
+            graph.touching(cell).stream().filter(neighbour -> !graph.onBorder(neighbour)).forEach(open::set);
+        }));
     }
 }

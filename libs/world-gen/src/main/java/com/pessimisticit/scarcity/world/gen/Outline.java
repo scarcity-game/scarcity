@@ -2,7 +2,6 @@ package com.pessimisticit.scarcity.world.gen;
 
 import com.pessimisticit.scarcity.world.model.Position;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -73,10 +72,7 @@ public interface Outline {
 
         @Override
         public Map<String, Object> params() {
-            Map<String, Object> params = new LinkedHashMap<>();
-            params.put("minSides", minSides);
-            params.put("maxSides", maxSides);
-            return params;
+            return Params.start().put("minSides", minSides).put("maxSides", maxSides).toMap();
         }
 
         /** The least share of its box any of its polygons covers: a half, for the triangle. */
@@ -171,12 +167,8 @@ public interface Outline {
 
         @Override
         public Map<String, Object> params() {
-            Map<String, Object> params = new LinkedHashMap<>();
-            params.put("minVertices", minVertices);
-            params.put("maxVertices", maxVertices);
-            params.put("minReach", minReach);
-            params.put("jitter", JITTER);
-            return params;
+            return Params.start().put("minVertices", minVertices).put("maxVertices", maxVertices)
+                    .put("minReach", minReach).put("jitter", JITTER).toMap();
         }
 
         @Override

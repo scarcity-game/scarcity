@@ -27,6 +27,8 @@ class PolygonGraph implements CellGraph {
     private final BitSet border;
     private final double minEdge;
     private final List<Position> bounds;
+    /** {@link #touching(int)} of each cell, worked out when first asked for: not every generator asks. */
+    private List<List<Integer>> touching;
 
     /** The graph of {@code polygons}, within the box from {@code lower} to {@code upper}. */
     PolygonGraph(List<List<Position>> polygons, Position lower, Position upper) {
@@ -164,6 +166,30 @@ class PolygonGraph implements CellGraph {
     @Override
     public List<Integer> neighbours(int cell) {
         return neighbours.get(cell);
+    }
+
+    @Override
+    public List<Integer> touching(int cell) {
+        if (touching == null) {
+            touching = touchingEach();
+        }
+        return touching.get(cell);
+    }
+
+    private List<List<Integer>> touchingEach() {
+        Map<Position, List<Integer>> at = new HashMap<>();
+        for (int cell = 0; cell < polygons.size(); cell++) {
+            for (Position vertex : polygons.get(cell)) {
+                at.computeIfAbsent(vertex, _ -> new ArrayList<>()).add(cell);
+            }
+        }
+        List<List<Integer>> touchingEach = new ArrayList<>(polygons.size());
+        for (int cell = 0; cell < polygons.size(); cell++) {
+            int self = cell;
+            touchingEach.add(polygons.get(cell).stream().flatMap(vertex -> at.get(vertex).stream())
+                    .filter(other -> other != self).distinct().sorted().toList());
+        }
+        return touchingEach;
     }
 
     @Override
