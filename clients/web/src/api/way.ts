@@ -1,22 +1,81 @@
-// The way to a point (`docs/actions.md` "The way to a point"): planned by the server, which knows what fits where.
+// Going somewhere (`docs/actions.md`, "Going somewhere" and "The way there"): the server plans, walks and says when to
+// stop.
 import type { Point } from '../resources/fields.ts';
 import type { Request } from '../resources/worldApi.ts';
+import type { IntentResult } from './intents.ts';
+
+/** Where to: a point, or up to a creature as near as `distance`, in metres or in reach of a strike or a throw of `item`. */
+export type Destination =
+  { to: Point } | { to: string; distance: number | 'strike' | 'throw'; item?: string };
 
 export interface Way {
   /** The end of each straight leg, in order; none when the entity is there. */
   legs: Point[];
   /** Metres. */
   length: number;
+  /** It is the one step a walk there takes now, not all the way. */
+  oneStep: boolean;
 }
 
-/** The way for `entity` to `to`; null when there is none. */
+/** Why a walk is over; the words are in `src/game/control/walk.ts`. */
+export type WalkEnd =
+  | 'arrived'
+  | 'no-way'
+  | 'blocked'
+  | 'gone'
+  | 'out-of-sight'
+  | 'hurt'
+  | 'mob-in-sight'
+  | 'cut-short'
+  | 'one-step';
+
+export interface GoResult extends IntentResult {
+  /** Go again for the next step. */
+  more: boolean;
+  /** Why there is no more. */
+  ended?: WalkEnd;
+  /** The mob that came into sight. */
+  mob?: string;
+}
+
+function queryOf(entity: string, destination: Destination): string {
+  if (typeof destination.to !== 'string')
+    return new URLSearchParams({
+      entity,
+      x: String(destination.to.x),
+      y: String(destination.to.y),
+    }).toString();
+  const { to, ...near } = destination as Extract<Destination, { to: string }>;
+  const item = near.item === undefined ? [] : [['item', near.item]];
+  return new URLSearchParams([
+    ['entity', entity],
+    ['to', to],
+    ['distance', String(near.distance)],
+    ...item,
+  ]).toString();
+}
+
+/** The way for `entity` to `destination`; null when there is none. */
 export async function getWay(
   request: Request,
   entity: string,
-  to: Point,
+  destination: Destination,
   signal?: AbortSignal,
 ): Promise<Way | null> {
-  const query = `entity=${encodeURIComponent(entity)}&x=${to.x}&y=${to.y}`;
-  const answer = await request<{ way: Way | null }>(`/api/world/way?${query}`, { signal });
+  const path = `/api/world/way?${queryOf(entity, destination)}`;
+  const answer = await request<{ way: Way | null }>(path, { signal });
   return answer.way;
+}
+
+/** Walks `entity` toward `destination` for a second of game time at most, chosen on `ifVersion` of it. */
+export function postGo(
+  request: Request,
+  entity: string,
+  destination: Destination,
+  ifVersion: number,
+): Promise<GoResult> {
+  return request<GoResult>('/api/world/go', {
+    method: 'POST',
+    body: { entity, ifVersion, ...destination },
+  });
 }

@@ -1,5 +1,6 @@
 package com.pessimisticit.scarcity.world.model.rules;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.pessimisticit.scarcity.world.model.Capacity;
 import com.pessimisticit.scarcity.world.model.Check;
@@ -20,6 +21,7 @@ import java.util.Optional;
  * invalid to start one that touches what it moves toward, or one beyond the
  * entity's {@link Entity#stepLimit} (give or take {@link Contacts#TOUCH}, so a step aimed at exactly the
  * reach isn't refused for a rounding error): a fast entity can go further in one step.
+ * With {@code params.upTo} the engine ends it sooner, the moment it is that near to that entity ({@link UpTo}).
  * A player's or npc's makes a quiet noise (docs/actions.md, "Hearing").
  */
 public final class Step implements Action<Step.Params> {
@@ -44,9 +46,15 @@ public final class Step implements Action<Step.Params> {
         this.noise = noise;
     }
 
-    public record Params(@JsonProperty(required = true) Position to) {
+    /** @param upTo how near to whom it ends sooner; null: it goes on to {@code to} */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    public record Params(@JsonProperty(required = true) Position to, UpTo upTo) {
         public Params {
             Check.of("to").required(to);
+        }
+
+        public Params(Position to) {
+            this(to, null);
         }
     }
 
@@ -121,6 +129,11 @@ public final class Step implements Action<Step.Params> {
         }
     }
 
+    /** How far a step takes {@code self}, which has a speed, in its first {@code seconds}, in metres. */
+    public double distanceIn(double seconds, Actor self) {
+        return gone(self.entity(), seconds, self.areaView().time() + seconds);
+    }
+
     /** Its {@link #duration} counts how quick it is, for as long as it is that. */
     @Override
     public boolean hastened() {
@@ -137,6 +150,9 @@ public final class Step implements Action<Step.Params> {
         }
         if (self.entity().position().equals(params.to())) {
             throw new InvalidAction("to: a zero-length step (it is the entity's position)");
+        }
+        if (params.upTo() != null && params.upTo().entity().equals(self.id())) {
+            throw new InvalidAction("upTo: " + self.id() + " can't step up to itself");
         }
         double distance = self.entity().position().distanceTo(params.to());
         if (distance > self.entity().stepLimit() + Contacts.TOUCH) {
@@ -226,7 +242,7 @@ public final class Step implements Action<Step.Params> {
         double now = self.areaView().time();
         double speed = speed(entity, now);
         return new Motion(from.vectorTo(params.to()).times(speed).over(remaining),
-                entity.changesAt(Capacity.SPEED, now));
+                entity.changesAt(Capacity.SPEED, now), params.upTo());
     }
 
     @Override

@@ -8,17 +8,20 @@ import com.pessimisticit.scarcity.world.model.Timing;
 import com.pessimisticit.scarcity.world.model.WorldJson;
 import com.pessimisticit.scarcity.world.model.rules.Contacts;
 import com.pessimisticit.scarcity.world.model.rules.Motion;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.TreeMap;
+import java.util.stream.Stream;
 import tools.jackson.databind.node.ObjectNode;
 
 /**
  * The contact forecast (docs/actions.md, "Interruption"): the earliest time at which a moving
  * channel's edge touches another entity's shape (a wall's among them), from the straight lines and speeds
  * the channels have now. Computed again after every event, so what appears in a mover's way, or a
- * mover that starts toward another, is found at once.
+ * mover that starts toward another, is found at once. And the time at which one gets as near to
+ * another as it is to stop ({@link Motion#upTo}), from the same lines.
  */
 final class Forecast {
 
@@ -28,18 +31,23 @@ final class Forecast {
         DUE,
         /** The forecast first touch of the moving entity with another. */
         CONTACT,
+        /** The moving entity has come as near to the {@code other} as it is to stop ({@link Motion#upTo}). */
+        NEAR,
         /** The moving entity's pace changes on the way ({@link Motion#until}), so the forecast holds only to here. */
         PACE
     }
 
-    /** An entity's next event; only a contact has an {@code other}, else null. Ordered by the lower id of the two. */
+    /**
+     * An entity's next event; {@code other} is whom it touches or has come near to, else null. Ordered by the entity's
+     * id, a contact by the lower id of the two.
+     */
     record Event(double time, String entity, String other, Kind kind) {
         Event(double time, String entity) {
             this(time, entity, null, Kind.DUE);
         }
 
         String id() {
-            return other == null || entity.compareTo(other) < 0 ? entity : other;
+            return kind != Kind.CONTACT || entity.compareTo(other) < 0 ? entity : other;
         }
 
         boolean before(Event event) {
@@ -67,7 +75,7 @@ final class Forecast {
 
     /**
      * The earliest contact of the channels that are moving, from where they are as of {@code at}, or change of
-     * their pace; null when none falls before its channel's end.
+     * their pace, or end of one that is near enough; null when none falls before its channel's end.
      */
     Event next(double at) {
         Map<String, Motion> motions = new TreeMap<>();
@@ -81,21 +89,38 @@ final class Forecast {
         }
         Event best = null;
         for (Map.Entry<String, Motion> m : motions.entrySet()) {
-            Contacts.Contact contact = new Contacts(areaRun, motions).first(m.getKey(), m.getValue());
-            double end = actions.get(m.getKey()).end();
-            double time = at + contact.time();
-            if (time < end - Contacts.TOUCH) {
-                best = earlier(new Event(time, m.getKey(), contact.other(), Kind.CONTACT), best);
-            }
-            if (m.getValue().until() < end) {
-                best = earlier(new Event(m.getValue().until(), m.getKey(), null, Kind.PACE), best);
+            for (Event event : ahead(m.getKey(), motions, actions.get(m.getKey()), at)) {
+                best = event.before(best) ? event : best;
             }
         }
         return best;
     }
 
-    private static Event earlier(Event event, Event best) {
-        return event.before(best) ? event : best;
+    /** What happens to the mover {@code id} before its {@code action} ends, if nothing else does first. */
+    private List<Event> ahead(String id, Map<String, Motion> motions, ActionInProgress action, double at) {
+        Motion motion = motions.get(id);
+        Contacts contacts = new Contacts(areaRun, motions);
+        Contacts.Contact contact = contacts.first(id, motion);
+        double early = action.end() - Contacts.TOUCH;
+        List<Event> events = new ArrayList<>();
+        if (at + contact.time() < early) {
+            events.add(new Event(at + contact.time(), id, contact.other(), Kind.CONTACT));
+        }
+        double near = at + contacts.nearing(id, motion, at > action.start());
+        if (near < early) {
+            events.add(new Event(near, id, motion.upTo().entity(), Kind.NEAR));
+        }
+        if (motion.until() < action.end()) {
+            events.add(new Event(motion.until(), id, null, Kind.PACE));
+        }
+        return events;
+    }
+
+    /** Whom {@code event}, a contact, stops: the mover, and what it touches if that is moving too. By id. */
+    List<String> stoppedBy(Event event) {
+        ActionInProgress action = areaRun.peek(event.other()).actionInProgress();
+        return action != null && action.timing() == Timing.CHANNEL
+                ? Stream.of(event.entity(), event.other()).sorted().toList() : List.of(event.entity());
     }
 
     /**

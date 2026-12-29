@@ -23,7 +23,21 @@ final class Admission {
      * @throws IntentRejected with the first rule that fails
      */
     BoundAction<?> check(Intent intent, String activeEntity) {
-        String id = intent.entity();
+        Entity state = turnOf(intent.entity(), intent.ifVersion(), activeEntity);
+        try {
+            return catalogue.start(intent.actionSpec(), new Actor(intent.entity(), state, areaRun));
+        } catch (InvalidAction e) {
+            throw new IntentRejected(Reason.INVALID, e.getMessage());
+        }
+    }
+
+    /**
+     * The entity {@code id}, which may start something now, whatever that is.
+     *
+     * @param ifVersion the version the choice is made on; null: any
+     * @throws IntentRejected with the first rule that fails
+     */
+    Entity turnOf(String id, Long ifVersion, String activeEntity) {
         if (!areaRun.exists(id)) {
             throw new IntentRejected(Reason.UNKNOWN_ENTITY, "entity: no entity " + id + " in " + areaRun.areaId());
         }
@@ -32,20 +46,16 @@ final class Admission {
             throw new IntentRejected(Reason.NOT_CONTROLLED, "entity: " + id + " has no controller");
         }
         Long version = areaRun.version(id);
-        if (intent.ifVersion() != null && !intent.ifVersion().equals(version)) {
+        if (ifVersion != null && !ifVersion.equals(version)) {
             throw new IntentRejected(Reason.STALE, "ifVersion: " + id + " is at version " + version
-                    + ", not " + intent.ifVersion());
+                    + ", not " + ifVersion);
         }
         if (!state.idle()) {
             throw new IntentRejected(Reason.BUSY, "entity: " + id + " already has an action ("
                     + state.actionInProgress().type() + " until " + state.actionInProgress().end() + ")");
         }
         checkTurn(id, activeEntity);
-        try {
-            return catalogue.start(intent.actionSpec(), new Actor(id, state, areaRun));
-        } catch (InvalidAction e) {
-            throw new IntentRejected(Reason.INVALID, e.getMessage());
-        }
+        return state;
     }
 
     /**

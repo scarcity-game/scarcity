@@ -1,7 +1,7 @@
 # AGENTS.md: services/world
 
 The game service: HTTP, security and wiring over the world libs. It serves the
-resource, log, intents, odds, sheet, way, games and scores APIs and calls the intelligence services.
+resource, log, intents, go, odds, sheet, way, games and scores APIs and calls the intelligence services.
 The game's rules live in the libs, so read the `AGENTS.md` of the one you need:
 [`world-model`](../../libs/world-model/AGENTS.md),
 [`world-engine`](../../libs/world-engine/AGENTS.md),
@@ -11,7 +11,7 @@ The game's rules live in the libs, so read the `AGENTS.md` of the one you need:
 
 Contracts: [`docs/resources.md`](../../docs/resources.md) (resource API),
 [`docs/games.md`](../../docs/games.md) (new games, abandon, status, high scores),
-[`docs/actions.md`](../../docs/actions.md) (intents, odds, sheet, ways, intelligence services),
+[`docs/actions.md`](../../docs/actions.md) (intents, walks, odds, sheet, ways, intelligence services),
 [`docs/log.md`](../../docs/log.md) (log API).
 
 ## Rules
@@ -27,8 +27,8 @@ Contracts: [`docs/resources.md`](../../docs/resources.md) (resource API),
   who is calling is an HTTP matter.
 - **Never tell a player what their character can't see.** The resource and log APIs
   read the character's view (`docs/resources.md`, "What a player sees"); every
-  other class reads the truth. Answer from `AreaRepository.loadShown`, as
-  `WayController` does, or check `SeenAreas.hides` for an entity the caller names,
+  other class reads the truth. Answer from `AreaReader.shownWith`, as
+  `Walks` and `WayController` do, or check `SeenAreas.hides` for an entity the caller names,
   as `OddsController` does.
 - A new step of the advance gets a span through `Spans`
   (`libs/observability`), named `world.<noun>[.<step>]`. A rejection is an answer,

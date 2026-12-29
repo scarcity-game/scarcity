@@ -55,6 +55,11 @@ class Engines {
         });
     }
 
+    /** {@link Engine#requireTurn}. */
+    void requireTurn(AreaSnapshot snapshot, String entity, Long ifVersion) {
+        new Engine(catalogue).requireTurn(snapshot, entity, ifVersion);
+    }
+
     /** {@link Engine#refresh}. */
     Optional<AdvanceResult> refresh(AreaSnapshot snapshot, long nextSeq) {
         return new Engine(catalogue).refresh(snapshot, nextSeq);

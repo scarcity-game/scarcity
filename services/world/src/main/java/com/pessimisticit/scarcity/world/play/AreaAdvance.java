@@ -61,18 +61,11 @@ public class AreaAdvance {
      * @throws IntentRejected if the intent can't start; the caller rolls back
      */
     Run run(Controller caller, IntentRequest request, Mind mind) {
-        String areaId = resourceStore.areaOf(request.entity()).orElseThrow(() -> unknown(request.entity()));
-        AreaHead head = areaStorage.begin(areaId);
-        gamePlay.requirePlayable(areaId);
-        AreaSnapshot snapshot = areaStorage.load(areaId);
-        Entity entity = snapshot.entities().stream()
-                .filter(candidate -> candidate.id().equals(request.entity()))
-                .findFirst()
-                .orElseThrow(() -> unknown(request.entity()));
-        if (!caller.equals(entity.controller())) {
-            throw new IntentRejected(IntentRejected.Reason.NOT_CONTROLLED,
-                    "the caller doesn't control " + entity.id());
-        }
+        Held held = hold(caller, request.entity());
+        AreaHead head = held.head();
+        AreaSnapshot snapshot = held.snapshot();
+        Entity entity = held.entity();
+        String areaId = head.areaId();
         AreaMemories areaMemories = areaStorage.memories(areaId);
         AdvanceResult result = engines.advance(snapshot, request.by(caller), head.nextSeq(), mind, areaMemories);
         areaStorage.commit(head, snapshot, result, areaMemories, true);
@@ -82,6 +75,35 @@ public class AreaAdvance {
         return new Run(
                 new Intents.Advanced(areaId, result.area().time(), result.lastSeq(), versionAfter(result, entity)),
                 areaId, result);
+    }
+
+    /** An area locked for the transaction, with the entity in it that its controller is acting for. */
+    private record Held(AreaHead head, AreaSnapshot snapshot, Entity entity) {
+    }
+
+    private Held hold(Controller caller, String id) {
+        String areaId = resourceStore.areaOf(id).orElseThrow(() -> unknown(id));
+        AreaHead head = areaStorage.begin(areaId);
+        gamePlay.requirePlayable(areaId);
+        AreaSnapshot snapshot = areaStorage.load(areaId);
+        Entity entity = snapshot.entities().stream().filter(candidate -> candidate.id().equals(id)).findFirst()
+                .orElseThrow(() -> unknown(id));
+        if (!caller.equals(entity.controller())) {
+            throw new IntentRejected(IntentRejected.Reason.NOT_CONTROLLED, "the caller doesn't control " + id);
+        }
+        return new Held(head, snapshot, entity);
+    }
+
+    /**
+     * What an advance of no time would answer for {@code entity}, if it may act now; nothing is started or written.
+     *
+     * @throws IntentRejected as {@link #run} would, whatever the action
+     */
+    Intents.Advanced standing(Controller caller, String entity, Long ifVersion) {
+        Held held = hold(caller, entity);
+        engines.requireTurn(held.snapshot(), entity, ifVersion);
+        return new Intents.Advanced(held.head().areaId(), held.snapshot().area().time(), held.head().lastSeq(),
+                held.entity().version());
     }
 
     /**

@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
 import { worldErrorMessage } from '../../api/client.ts';
-import { getWay, type Way } from '../../api/way.ts';
+import { getWay, type Destination, type Way } from '../../api/way.ts';
 import { useAuth } from '../../auth/AuthProvider.tsx';
-import type { Point } from '../../resources/fields.ts';
 import type { Resource } from '../../resources/cache.ts';
 
 export interface WayAnswer {
@@ -38,27 +37,29 @@ function askLater(
 }
 
 /**
- * The server's way for `entity`, as the view holds it, to `to` (null: none is asked for); undefined until it answers.
- * An answer for another point or an older version is dropped. `delay`: how long (ms) `to` has to stay put first.
+ * The server's way for `entity`, as the view holds it, to `destination` (null: none is asked for); undefined until it
+ * answers. An answer for another destination or an older version is dropped. `delay`: how long (ms) it has to stay put
+ * first.
  */
 export function useWay(
   entity: Resource | undefined,
-  to: Point | null,
+  destination: Destination | null,
   delay: number,
 ): WayAnswer | undefined {
   const { authRequest } = useAuth();
   const [known, setKnown] = useState<Known | null>(null);
   const id = entity?.id;
-  const { x, y } = to ?? {};
-  const key = `${id} ${entity?.version} ${x} ${y}`;
+  // As text, it is the same for as long as it says the same.
+  const wanted = destination && JSON.stringify(destination);
+  const key = `${id} ${entity?.version} ${wanted}`;
   const isKnown = known?.key === key;
   useEffect(() => {
-    if (isKnown || id === undefined || x === undefined || y === undefined) return;
+    if (isKnown || id === undefined || wanted === null) return;
     return askLater(
-      (signal) => getWay(authRequest, id, { x, y }, signal),
+      (signal) => getWay(authRequest, id, JSON.parse(wanted) as Destination, signal),
       delay,
       (found) => setKnown({ key, ...found }),
     );
-  }, [authRequest, id, x, y, key, isKnown, delay]);
+  }, [authRequest, id, wanted, key, isKnown, delay]);
   return isKnown ? known : undefined;
 }

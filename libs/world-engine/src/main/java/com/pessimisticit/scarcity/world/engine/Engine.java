@@ -1,6 +1,8 @@
 package com.pessimisticit.scarcity.world.engine;
 
+import com.pessimisticit.scarcity.world.model.Turn;
 import com.pessimisticit.scarcity.world.model.rules.Catalogue;
+import java.util.List;
 import java.util.Optional;
 import java.util.random.RandomGenerator;
 
@@ -44,6 +46,18 @@ public final class Engine {
      */
     public AdvanceResult advance(AreaSnapshot snapshot, Intent intent, RandomGenerator rng, long nextSeq) {
         return new Advance(snapshot, rng, nextSeq, catalogue, decider).areaRun(intent);
+    }
+
+    /**
+     * Checks that {@code entity} may act now, as {@link #advance} does before it looks at the action; nothing happens.
+     *
+     * @param ifVersion the entity version the choice is made on; null: any
+     * @throws IntentRejected if an intent for it would be, whatever its action
+     */
+    public void requireTurn(AreaSnapshot snapshot, String entity, Long ifVersion) {
+        AreaRun areaRun = new AreaRun(snapshot);
+        List<Turn> queue = new TurnQueue(areaRun, snapshot.area().queue()).queue();
+        new Admission(areaRun, catalogue).turnOf(entity, ifVersion, queue.isEmpty() ? null : queue.getFirst().entity());
     }
 
     /**

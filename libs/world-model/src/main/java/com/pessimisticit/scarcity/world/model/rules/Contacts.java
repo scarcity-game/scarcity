@@ -4,6 +4,7 @@ import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Shape;
 import com.pessimisticit.scarcity.world.model.Sweep;
+import com.pessimisticit.scarcity.world.model.Vector;
 import java.util.Map;
 
 /**
@@ -18,6 +19,12 @@ public record Contacts(AreaView areaView, Map<String, Motion> motions) {
 
     /** Distance within which two edges count as touching, and a contact at the end of a path as not early. */
     public static final double TOUCH = Sweep.TOUCH;
+
+    /**
+     * Two this near to the distance they were to stop at, in metres, are at it: what happens at the very time they get
+     * there may find them there before their own event does.
+     */
+    private static final double EDGE = 1e-7;
 
     /** With everything but the mover standing still. */
     public Contacts(AreaView areaView) {
@@ -56,5 +63,36 @@ public record Contacts(AreaView areaView, Map<String, Motion> motions) {
             }
         }
         return nearest;
+    }
+
+    /**
+     * How long until the entity {@code id}, moving by {@code motion}, has come as near as it is to stop
+     * ({@link Motion#upTo}): 0 when it is just there. Infinity when it isn't to stop, or never comes that near; when a
+     * wall is between the two then; when the other isn't there any more; and when it is nearer already, as only
+     * coming from outside counts.
+     *
+     * @param underWay whether it has moved already: one that starts just there goes on
+     */
+    public double nearing(String id, Motion motion, boolean underWay) {
+        UpTo upTo = motion.upTo();
+        if (upTo == null || !areaView.exists(upTo.entity()) || areaView.peek(upTo.entity()).shape() == null) {
+            return Double.POSITIVE_INFINITY;
+        }
+        Entity mover = areaView.peek(id);
+        Entity other = areaView.peek(upTo.entity());
+        Vector velocity = motions.getOrDefault(upTo.entity(), Motion.STILL).velocity();
+        Vector closing = motion.velocity().minus(velocity);
+        double reach = (mover.radius() == null ? 0.0 : mover.radius()) + upTo.gap();
+        double time = other.shape().contact(mover.position(), closing, reach);
+        if (time == 0.0 && !(underWay && other.shape().contact(mover.position(), closing, reach - EDGE) > 0.0)) {
+            return Double.POSITIVE_INFINITY;
+        }
+        return time == Double.POSITIVE_INFINITY || isWalledOff(mover.withPosition(mover.position()
+                .plus(motion.velocity(), time)), other.withPosition(other.position().plus(velocity, time)))
+                ? Double.POSITIVE_INFINITY : time;
+    }
+
+    private boolean isWalledOff(Entity mover, Entity other) {
+        return new RayCast(areaView).wallBetween(mover, other, 0.0).isPresent();
     }
 }

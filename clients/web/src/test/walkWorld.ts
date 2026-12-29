@@ -1,7 +1,9 @@
 import { act, fireEvent, screen } from '@testing-library/react';
 import { vi } from 'vitest';
 import type { Point } from '../resources/fields.ts';
+import type { Destination, WalkEnd } from '../api/way.ts';
 import { ALICE, json, mockApi, storeTestSession, type RecordedRequest } from './mockApi.ts';
+import { toward } from '../game/control/steps.ts';
 import { renderAt } from './renderAt.tsx';
 import { StubWebSocket } from './stubWebSocket.ts';
 
@@ -16,7 +18,7 @@ const enc = encodeURIComponent;
 type State = { id: string } & Record<string, unknown>;
 type Change = Record<string, unknown>;
 
-/** What the world does with a step: moves the character there, unless told otherwise. */
+/** What the world does with a step, or a request to go: moves the character there, unless told otherwise. */
 export interface StepOutcome {
   /** A refusal instead. */
   refused?: { status: number; error: string };
@@ -24,6 +26,10 @@ export interface StepOutcome {
   set?: Record<string, unknown>;
   /** Other changes of the same advance. */
   changes?: Change[];
+  /** Why a walk is over; by default it is once the character is there, and only then. */
+  ended?: WalkEnd;
+  /** The mob that came into sight, for that. */
+  mob?: string;
 }
 
 interface WorldOptions {
@@ -33,6 +39,8 @@ interface WorldOptions {
   active?: string;
   /** The way to a point; straight there by default. */
   way?: (to: Point) => Point[] | null | Promise<Point[] | null>;
+  /** The way is only the one step a walk takes. */
+  oneStep?: boolean;
   /** The game time after the nth action but a step, from 0; 11 by default. */
   onRest?: (index: number) => number;
   /** The outcome of the nth step, from 0; a promise holds the answer back. */
@@ -61,9 +69,6 @@ export const WALL: State = {
   ],
 };
 
-/** How far the character throws anything, in metres. */
-export const THROW_RANGE = 4;
-
 /** A pebble the character carries; name it in their `children`. */
 export const PEBBLE: State = {
   ...{ id: 'item:00000000-0000-4000-8000-0000000000bb', resourceKind: 'item', version: 1 },
@@ -81,6 +86,14 @@ function lengthOf(points: Point[]): number {
   return length;
 }
 
+const MINE = { kind: 'user', sub: ALICE.id };
+
+/** Where the creature named, or the point, is. */
+function placeOf(to: Point | string, others: State[]): Point {
+  if (typeof to !== 'string') return to;
+  return others.find(({ id }) => id === to)!.position as Point;
+}
+
 /**
  * The user's character at (20, 20), 1 m/s and at version 5, in an area whose server moves it. The map follows it framed
  * to its vision: at 200 x 200 px that is 10 px a metre, with the character's place at the start at pixel (100, 100).
@@ -90,10 +103,10 @@ export function walkWorld({
   others = [],
   active = ME,
   way,
+  oneStep = false,
   onStep,
   onRest = () => 11,
 }: WorldOptions = {}) {
-  const mine = { kind: 'user', sub: ALICE.id };
   let version = 5;
   let areaVersion = 3;
   let position = { x: 20, y: 20 };
@@ -104,19 +117,24 @@ export function walkWorld({
     children: [],
     ...{ prototype: 'human', name: 'alice', position, radius: 0.3, speed: 1, stepReach: 5 },
     ...{ vision: 10, damageable: true, hp: 10, maxHp: 10, actions: ['step', 'wait'] },
-    controller: mine,
+    controller: MINE,
     ...me,
   };
   const area = {
     ...{ id: AREA, resourceKind: 'area', version: areaVersion, name: 'Level', time: 10 },
     children: [ME, ...others.map((other) => other.id)],
-    activeEntity: { entity: active, controller: mine, since: 0 },
+    activeEntity: { entity: active, controller: MINE, since: 0 },
   };
   function send(changes: Change[]) {
     act(() => StubWebSocket.last.receive({ type: 'changes', area: AREA, changes }));
   }
-  async function step({ body }: RecordedRequest) {
-    const { to } = (body as { actionSpec: { params: { to: Point } } }).actionSpec.params;
+  /** A metre of the way, straight there. */
+  function go({ body }: RecordedRequest) {
+    const end = placeOf((body as Destination).to, others);
+    const to = toward(position, end, 1) ?? position;
+    return move(to, lengthOf([to, end]) === 0);
+  }
+  async function move(to: Point, isThere = false) {
     steps.push(to);
     const outcome = (await onStep?.(steps.length - 1)) ?? {};
     if (outcome.refused) return json(outcome.refused.status, { error: outcome.refused.error });
@@ -126,21 +144,29 @@ export function walkWorld({
     position = set.position;
     const moved = { id: ME, resourceKind: 'entity', version, set };
     setTimeout(() => send([...(outcome.changes ?? []), moved]), 0);
-    return json(200, { area: AREA, time: 11, logSeq: 0, version });
+    const ended = outcome.ended ?? (isThere ? 'arrived' : undefined);
+    const walked = { more: ended === undefined, ended, mob: outcome.mob };
+    return json(200, { area: AREA, time: 11, logSeq: 0, version, ...walked });
   }
   /** Any action but a step only takes the turn. */
   function intent(request: RecordedRequest) {
-    const { actionSpec } = request.body as { actionSpec: { type: string } };
-    if (actionSpec.type === 'step') return step(request);
+    const { actionSpec } = request.body as {
+      actionSpec: { type: string; params: { to: Point } };
+    };
+    if (actionSpec.type === 'step') return move(actionSpec.params.to);
     otherActions.push(actionSpec);
     version += 1;
     return json(200, { area: AREA, time: onRest(otherActions.length - 1), logSeq: 0, version });
   }
   async function plan({ path }: RecordedRequest) {
     const query = new URL(path, 'http://test').searchParams;
-    const to = { x: Number(query.get('x')), y: Number(query.get('y')) };
+    const creature = query.get('to');
+    const to = placeOf(
+      creature ?? { x: Number(query.get('x')), y: Number(query.get('y')) },
+      others,
+    );
     const legs = way ? await way(to) : [to];
-    return json(200, { way: legs && { legs, length: lengthOf([position, ...legs]) } });
+    return json(200, { way: legs && { legs, length: lengthOf([position, ...legs]), oneStep } });
   }
   storeTestSession({ token: 'jwt-alice' });
   const api = mockApi({
@@ -154,23 +180,29 @@ export function walkWorld({
     [`GET /api/world/resources/${enc(ME)}/children?size=200&page=0`]: () =>
       page(others.filter(({ id }) => character.children.includes(id))),
     'GET /api/world/way': plan,
-    'GET /api/world/odds/throw': () => json(200, { range: THROW_RANGE, distance: 5 }),
+    'GET /api/world/odds/throw': () => json(200, { range: 4, distance: 5 }),
+    'POST /api/world/go': go,
     'POST /api/world/intents': intent,
   });
   return {
-    /** Where each posted step was to go. */
+    /** Where each step was to go, those of walks included. */
     steps,
+    /** Each request to go, without the entity and its version. */
+    goes: () =>
+      api.requests
+        .filter(({ path }) => path === '/api/world/go')
+        .map(({ body }) => ({ ...(body as Change), entity: undefined, ifVersion: undefined })),
     /** The posted actions that were no steps. */
     otherActions,
-    /** The points the server was asked the way to. */
+    /** The queries for a way, without the entity: an object of their keys. */
     asked: () =>
       api.requests
         .filter((request) => request.path.startsWith('/api/world/way'))
         .map((request) => new URL(request.path, 'http://test').searchParams)
-        .map((query) => ({ x: Number(query.get('x')), y: Number(query.get('y')) })),
+        .map((query) => Object.fromEntries([...query].filter(([key]) => key !== 'entity'))),
     versions: () =>
       api.requests
-        .filter((request) => request.path === '/api/world/intents')
+        .filter(({ path }) => path === '/api/world/intents' || path === '/api/world/go')
         .map((request) => (request.body as { ifVersion: number }).ifVersion),
     send,
     /** The area's next version with these keys. */

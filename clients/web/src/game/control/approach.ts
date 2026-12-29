@@ -1,9 +1,12 @@
-// Where a click leads: what it aims at, and how far up to a creature the way goes instead of into it.
+// Where a click leads: what it aims at, and what the server is asked for it.
+import type { Destination } from '../../api/way.ts';
 import { entityPoint } from '../../components/shapes.ts';
 import type { Resource } from '../../resources/cache.ts';
 import { numberField, type Point } from '../../resources/fields.ts';
-import { canBeStruck, isStairs, wallBetween } from './inReach.ts';
+import { canBeStruck, isStairs } from './inReach.ts';
+import { throwableItems } from './itemRules.ts';
 import { apart } from './steps.ts';
+import type { StopAt } from './stopAt.ts';
 
 /** How near a creature's centre a click aims at it, however small it is (metres). */
 const AIM_RADIUS = 0.3;
@@ -46,40 +49,16 @@ export function goalAt(mover: Resource, point: Point, view: View): Goal {
   return { point: (stairs && entityPoint(stairs)) ?? point };
 }
 
-/** Where the segment from `start`, outside the circle round `centre`, first comes within `radius` of it; `end` is inside. */
-function entering(start: Point, end: Point, centre: Point, radius: number): Point {
-  const way = { x: end.x - start.x, y: end.y - start.y };
-  const off = { x: start.x - centre.x, y: start.y - centre.y };
-  const length2 = way.x * way.x + way.y * way.y;
-  const half = off.x * way.x + off.y * way.y;
-  const rest = off.x * off.x + off.y * off.y - radius * radius;
-  const share = (-half - Math.sqrt(Math.max(0, half * half - length2 * rest))) / length2;
-  return { x: start.x + way.x * share, y: start.y + way.y * share };
-}
-
-/** How far apart the middles of two are with `gap` metres between their edges. */
-function middlesApart(one: Resource, other: Resource, gap: number): number {
-  return (numberField(one, 'radius') ?? 0) + (numberField(other, 'radius') ?? 0) + gap;
-}
-
-/** `legs`, the mover's way to `target`'s middle, cut `gap` metres from it, edge to edge, with no wall between. */
-export function upTo(
+/** `goal` as the server takes it. A `throw` is of what the Throw control offers first; with nothing to throw, in reach. */
+export function destinationOf(
   mover: Resource,
-  target: Resource,
-  { legs, gap }: { legs: readonly Point[]; gap: number },
+  goal: Goal,
+  stopAt: StopAt,
   view: View,
-): Point[] {
-  const path = [entityPoint(mover), ...legs].filter((point) => point !== null);
-  const centre = entityPoint(target);
-  if (!centre) return [...legs];
-  const keep = middlesApart(mover, target, gap);
-  // Back from the end, for as long as it is that near with no wall between.
-  for (let i = path.length - 1; i > 0; i -= 1) {
-    const [start, end] = [path[i - 1]!, path[i]!];
-    if (apart(end, centre) > keep) return path.slice(1, i + 1);
-    if (apart(start, centre) > keep)
-      return [...path.slice(1, i), entering(start, end, centre, keep)];
-    if (wallBetween({ ...mover, position: start }, target, view)) return path.slice(1, i + 1);
-  }
-  return [];
+): Destination {
+  if ('point' in goal) return { to: goal.point };
+  if (stopAt !== 'throw') return { to: goal.creature, distance: stopAt };
+  const item = throwableItems(mover, view)[0];
+  if (!item) return { to: goal.creature, distance: 'strike' };
+  return { to: goal.creature, distance: 'throw', item: item.id };
 }
