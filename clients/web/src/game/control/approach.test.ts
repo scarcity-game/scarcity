@@ -43,29 +43,19 @@ describe('aimedAt', () => {
 });
 
 describe('destinationOf', () => {
+  const goal = { creature: 'goblin' };
+
   it('is the point, or the creature with the distance chosen', () => {
-    expect(destinationOf(me, { point: { x: 1, y: 2 } }, 'strike', viewOf())).toEqual({
-      to: { x: 1, y: 2 },
-    });
-    const goal = { creature: 'goblin' };
-    expect(destinationOf(me, goal, 'strike', viewOf())).toEqual({
-      to: 'goblin',
-      distance: 'strike',
-    });
-    expect(destinationOf(me, goal, 3, viewOf())).toEqual({ to: 'goblin', distance: 3 });
+    expect(destinationOf({ point: { x: 1, y: 2 } }, 'strike', [])).toEqual({ to: { x: 1, y: 2 } });
+    expect(destinationOf(goal, 'strike', [])).toEqual({ to: 'goblin', distance: 'strike' });
+    expect(destinationOf(goal, 3, [])).toEqual({ to: 'goblin', distance: 3 });
   });
 
   it('is a throw of the first thing to throw, and in reach without one', () => {
-    const goal = { creature: 'goblin' };
-    const pebble: Resource = {
-      ...{ id: 'pebble', resourceKind: 'item', version: 1, children: [], throwable: true },
-    };
-    const armed = { ...me, children: ['pebble'] };
-    expect(destinationOf(armed, goal, 'throw', viewOf(armed, pebble))).toEqual({
+    const options = [{ type: 'throw', params: { item: 'pebble', target: 'goblin' } }];
+    expect(destinationOf(goal, 'throw', options)).toEqual({
       ...{ to: 'goblin', distance: 'throw', item: 'pebble' },
     });
-    expect(destinationOf(me, goal, 'throw', viewOf())).toEqual({
-      ...{ to: 'goblin', distance: 'strike' },
-    });
+    expect(destinationOf(goal, 'throw', [])).toEqual({ to: 'goblin', distance: 'strike' });
   });
 });

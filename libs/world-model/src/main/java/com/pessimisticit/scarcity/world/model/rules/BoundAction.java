@@ -1,6 +1,8 @@
 package com.pessimisticit.scarcity.world.model.rules;
 
 import com.pessimisticit.scarcity.world.model.ActionInProgress;
+import com.pessimisticit.scarcity.world.model.ActionSpec;
+import com.pessimisticit.scarcity.world.model.InvalidAction;
 import com.pessimisticit.scarcity.world.model.Timing;
 import com.pessimisticit.scarcity.world.model.WorldJson;
 import java.util.List;
@@ -77,6 +79,19 @@ public record BoundAction<P extends Record>(Action<P> action, P params) {
     /** The {@code action} key of an entity that starts this at {@code start}; {@code seq} may be null. */
     public ActionInProgress inProgress(Actor self, double start, Long seq) {
         return new ActionInProgress(name(), paramsJson(), start, start + duration(self), timing(), seq);
+    }
+
+    /** It as an option of {@code self}; empty when it can't start wherever that stands. */
+    Optional<Option> option(Actor self) {
+        ActionSpec actionSpec = new ActionSpec(name(), paramsJson());
+        Range range = action.range(params, self).orElse(null);
+        try {
+            validate(self);
+            return Optional.of(new Option(actionSpec, range, null));
+        } catch (InvalidAction _) {
+            return Optional.ofNullable(range).map(from -> new Option(actionSpec, from,
+                    from.distance() > from.reach() ? Option.Refusal.TOO_FAR : Option.Refusal.IN_THE_WAY));
+        }
     }
 
     void validate(Actor self) {

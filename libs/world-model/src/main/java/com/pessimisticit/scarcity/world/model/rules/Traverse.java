@@ -9,6 +9,7 @@ import com.pessimisticit.scarcity.world.model.Stairs;
 import com.pessimisticit.scarcity.world.model.Timing;
 import com.pessimisticit.scarcity.world.model.WorldJson;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * {@code traverse}: takes the stairs {@code params.stairs}, within {@link #REACH}
@@ -84,6 +85,19 @@ public final class Traverse implements Action<Traverse.Params> {
         if (distance > REACH) {
             throw new InvalidAction("stairs: " + distance + " away, more than the reach of " + REACH);
         }
+    }
+
+    @Override
+    public List<Params> choices(Actor self) {
+        return self.seen().stream().filter(Stairs.class::isInstance).map(Stairs.class::cast)
+                .filter(stairs -> stairs.leadsDown() || stairs.to() != null)
+                .map(stairs -> new Params(stairs.id())).toList();
+    }
+
+    @Override
+    public Optional<Range> range(Params params, Actor self) {
+        Entity stairs = self.areaView().peek(params.stairs());
+        return Optional.of(new Range(self.entity().position().distanceTo(stairs.position()), REACH));
     }
 
     @Override

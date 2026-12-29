@@ -88,6 +88,12 @@ abstract class ItemAction implements Action<ItemAction.Params> {
         return timing == Timing.END ? List.of(call(params.item(), self)) : List.of();
     }
 
+    /** What it carries; an action on something else says so. */
+    @Override
+    public List<Params> choices(Actor self) {
+        return self.areaView().itemsIn(self.id()).stream().map(Params::new).toList();
+    }
+
     /** That {@code self} holds the item. */
     final void requireCarried(Item item, String holder, Actor self) {
         if (!holder.equals(self.id())) {

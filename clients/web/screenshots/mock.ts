@@ -2,6 +2,7 @@
 // subscriptions WebSocket by routeWebSocket, a session in sessionStorage.
 import type { BrowserContext, Page, Route, WebSocketRoute } from '@playwright/test';
 import { goblinsOdds, goblinSheet, hurtSheet, oddsOnGoblin, wholeSheet } from './sheets.ts';
+import { optionsOf, type Resource } from './options.ts';
 import { field } from '../src/resources/fields.ts';
 import {
   DESCENT_GOBLIN,
@@ -191,26 +192,37 @@ function diveReply(id: string): Reply | null {
   return id === `${DIVE}/children` ? page([...diveEntities, ...diveCells]) : null;
 }
 
+const HELD = [
+  ...arenaYoursItems.carried,
+  ...arenaYoursItems.stashed,
+  ...arenaOtherItems.carried,
+  ...arenaOtherItems.stashed,
+  ...fogItems.carried,
+  ...descentItems,
+].map((each): Resource => ({ children: [], ...each }));
+/** The entities of the areas in which something is carried or lies about. */
+const PEOPLED: readonly (readonly Resource[])[] = [
+  arenaYoursEntities,
+  arenaOtherEntities,
+  fogEntities,
+  descentEntities,
+];
+
+function itemsOf(holder: Resource): Resource[] {
+  return holder.children.map((child) => HELD.find((each) => each.id === child)!);
+}
+
 /** The items of an arena's creatures and stashes: a page of the entity's children. */
 function itemsReply(id: string): Reply | null {
-  const held = [
-    ...arenaYoursItems.carried,
-    ...arenaYoursItems.stashed,
-    ...arenaOtherItems.carried,
-    ...arenaOtherItems.stashed,
-    ...fogItems.carried,
-    ...descentItems,
-  ];
-  const holders = [
-    ...arenaYoursEntities,
-    ...arenaOtherEntities,
-    ...fogEntities,
-    ...descentEntities,
-  ];
-  const holder = holders.find((candidate) => id === `${candidate.id}/children`);
-  return holder
-    ? page(holder.children.map((child) => held.find((each) => each.id === child)!))
-    : null;
+  const holder = PEOPLED.flat().find((candidate) => id === `${candidate.id}/children`);
+  return holder ? page(itemsOf(holder)) : null;
+}
+
+/** What `id` could do; nothing in an area without items. */
+function optionsReply(id: string | null): Reply {
+  const around = PEOPLED.find((entities) => entities.some((each) => each.id === id)) ?? [];
+  const self = around.find((each) => each.id === id);
+  return ok({ time: 0, options: self ? optionsOf(self, around, itemsOf) : [] });
 }
 
 /** The arena areas (one where it is the user's turn, one where it is not), the graveyard of remains and the battlefield of blood. */
@@ -336,15 +348,26 @@ export const stuckTurn: { reply: { stuck: boolean; entity?: string } } = {
   reply: { stuck: false },
 };
 
-/** What the server's rules work out: a way, the odds of a strike, either way round, and a sheet. */
-function rulesReply(pathname: string, params: URLSearchParams): Reply | null {
-  if (pathname === '/api/world/way') return wayReply(params);
-  if (pathname === '/api/world/odds/throw') return throwOdds(params);
-  if (pathname === '/api/world/odds/strike')
-    return ok(params.get('striker') === DESCENT_GOBLIN ? goblinsOdds : oddsOnGoblin);
-  if (pathname !== '/api/world/sheet') return null;
+function strikeOdds(params: URLSearchParams): Reply {
+  return ok(params.get('striker') === DESCENT_GOBLIN ? goblinsOdds : oddsOnGoblin);
+}
+
+function sheetReply(params: URLSearchParams): Reply {
   const sheet = SHEETS.get(params.get('entity') ?? '');
   return sheet === undefined ? { status: 404, body: { error: 'unknown entity' } } : ok(sheet);
+}
+
+/** What the server's rules work out. */
+const RULES = new Map<string, (params: URLSearchParams) => Reply>([
+  ['/api/world/way', wayReply],
+  ['/api/world/options', (params) => optionsReply(params.get('entity'))],
+  ['/api/world/odds/throw', throwOdds],
+  ['/api/world/odds/strike', strikeOdds],
+  ['/api/world/sheet', sheetReply],
+]);
+
+function rulesReply(pathname: string, params: URLSearchParams): Reply | null {
+  return RULES.get(pathname)?.(params) ?? null;
 }
 
 function scoresReply(params: URLSearchParams): Reply {

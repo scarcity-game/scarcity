@@ -1,10 +1,9 @@
 // Where a click leads: what it aims at, and what the server is asked for it.
 import type { Destination } from '../../api/way.ts';
+import type { Option } from '../../api/options.ts';
 import { entityPoint } from '../../components/shapes.ts';
-import type { Resource } from '../../resources/cache.ts';
+import { isRemembered, type Resource } from '../../resources/cache.ts';
 import { numberField, type Point } from '../../resources/fields.ts';
-import { canBeStruck, isStairs } from './inReach.ts';
-import { throwableItems } from './itemRules.ts';
 import { apart } from './steps.ts';
 import type { StopAt } from './stopAt.ts';
 
@@ -36,9 +35,18 @@ function nearestAt(
   return aimed;
 }
 
+/** Something alive in sight, whose circle a click may be on. */
+function isCreature(entity: Resource): boolean {
+  return entity.damageable === true && typeof entity.radius === 'number' && !isRemembered(entity);
+}
+
+function isStairs(entity: Resource): boolean {
+  return entity.prototype === 'stairs-down' || entity.prototype === 'stairs-up';
+}
+
 /** The creature a click at `point` aims at. */
 export function aimedAt(mover: Resource, point: Point, view: View): Resource | undefined {
-  return nearestAt(point, view, (entity) => entity.id !== mover.id && canBeStruck(entity));
+  return nearestAt(point, view, (entity) => entity.id !== mover.id && isCreature(entity));
 }
 
 /** Where a click at `point` leads: up to the creature there, onto the middle of the stairs there, else to the point. */
@@ -50,15 +58,10 @@ export function goalAt(mover: Resource, point: Point, view: View): Goal {
 }
 
 /** `goal` as the server takes it. A `throw` is of what the Throw control offers first; with nothing to throw, in reach. */
-export function destinationOf(
-  mover: Resource,
-  goal: Goal,
-  stopAt: StopAt,
-  view: View,
-): Destination {
+export function destinationOf(goal: Goal, stopAt: StopAt, options: readonly Option[]): Destination {
   if ('point' in goal) return { to: goal.point };
   if (stopAt !== 'throw') return { to: goal.creature, distance: stopAt };
-  const item = throwableItems(mover, view)[0];
-  if (!item) return { to: goal.creature, distance: 'strike' };
-  return { to: goal.creature, distance: 'throw', item: item.id };
+  const item = options.find(({ type }) => type === 'throw')?.params.item;
+  if (typeof item !== 'string') return { to: goal.creature, distance: 'strike' };
+  return { to: goal.creature, distance: 'throw', item };
 }

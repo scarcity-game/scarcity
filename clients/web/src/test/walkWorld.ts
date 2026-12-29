@@ -109,6 +109,15 @@ function restAnswer(version: number, outcome: RestOutcome): Response {
   return json(200, { area: AREA, time: 70, logSeq: 0, version, more, ...outcome });
 }
 
+/** The options there are: a throw of each thing carried at each creature. */
+function throwsOf(carried: readonly string[], others: State[]) {
+  const targets = others.filter(({ damageable }) => damageable === true);
+  const options = carried.flatMap((item) =>
+    targets.map((target) => ({ type: 'throw', params: { item, target: target.id } })),
+  );
+  return json(200, { time: 10, options });
+}
+
 /**
  * The user's character at (20, 20), 1 m/s and at version 5, in an area whose server moves it. The map follows it framed
  * to its vision: at 200 x 200 px that is 10 px a metre, with the character's place at the start at pixel (100, 100).
@@ -195,6 +204,7 @@ export function walkWorld({
     [`GET /api/world/resources/${enc(ME)}/children?size=200&page=0`]: () =>
       page(others.filter(({ id }) => character.children.includes(id))),
     'GET /api/world/way': plan,
+    'GET /api/world/options': () => throwsOf(character.children, others),
     'GET /api/world/odds/throw': () => json(200, { range: 4, distance: 5 }),
     'POST /api/world/go': go,
     'POST /api/world/rest': () => {

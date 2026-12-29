@@ -102,6 +102,19 @@ class AreaReader {
         return shown;
     }
 
+    /**
+     * {@link #shownWith} for an answer about what {@code entity} is now.
+     *
+     * @throws UnknownEntity also if it is only remembered
+     */
+    AreaView inSight(String entity) {
+        AreaView shown = shownWith(entity);
+        if (shown.peek(entity).remembered()) {
+            throw new UnknownEntity(entity);
+        }
+        return shown;
+    }
+
     /** An area and its game. */
     record Place(String game, String area) {
     }

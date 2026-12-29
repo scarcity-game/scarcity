@@ -15,7 +15,9 @@ import com.pessimisticit.scarcity.world.model.rules.Effect;
 import com.pessimisticit.scarcity.world.model.rules.EffectCall;
 import com.pessimisticit.scarcity.world.model.rules.LogTag;
 import com.pessimisticit.scarcity.world.model.rules.MessageType;
+import com.pessimisticit.scarcity.world.model.rules.Range;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * {@code throw}: at its start, a {@code line-attack} at {@code target} with {@code item}, a throwable item the entity
@@ -99,6 +101,20 @@ public final class Throw implements Action<Throw.Params> {
             throw new InvalidAction("target: " + params.target() + " has no radius; only a circle can be thrown at");
         }
         new Reach(self.entity(), target).check(self.areaView(), missile.range());
+    }
+
+    @Override
+    public List<Params> choices(Actor self) {
+        List<String> targets = new Targets(self).ids();
+        return self.areaView().itemsIn(self.id()).stream()
+                .filter(item -> self.areaView().peekItem(item).throwable())
+                .flatMap(item -> targets.stream().map(target -> new Params(item, target))).toList();
+    }
+
+    @Override
+    public Optional<Range> range(Params params, Actor self) {
+        return Optional.of(new Reach(self.entity(), self.areaView().peek(params.target()))
+                .within(Missile.of(self.areaView(), self.id(), params.item()).range()));
     }
 
     @Override

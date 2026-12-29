@@ -1,6 +1,7 @@
+import type { Option } from '../../api/options.ts';
 import type { Resource } from '../../resources/cache.ts';
 import { ActionError } from './ActionError.tsx';
-import { stairsInReach } from './inReach.ts';
+import { choicesOf, startable } from './choices.ts';
 import { useActionPost } from './useActionPost.ts';
 
 function labelOf(stairs: Resource): string {
@@ -13,19 +14,17 @@ export function StairsAction(props: {
   entity: Resource;
   myTurn: boolean;
   view: ReadonlyMap<string, Resource>;
+  options: readonly Option[];
 }) {
-  const { entity, myTurn, view } = props;
+  const { entity, myTurn, view, options } = props;
   const action = useActionPost(entity, myTurn);
-  const stairs = stairsInReach(entity, view);
-  if (stairs === undefined) return <ActionError entity={entity} error={action.error} />;
+  const nearest = startable(choicesOf(options, 'traverse', 'stairs', view))[0];
+  if (nearest === undefined) return <ActionError entity={entity} error={action.error} />;
+  const { type, params } = nearest.option;
   return (
     <div role="group" aria-label="Stairs">
-      <button
-        type="button"
-        disabled={!action.ready}
-        onClick={() => action.post({ type: 'traverse', params: { stairs: stairs.id } })}
-      >
-        {labelOf(stairs)}
+      <button type="button" disabled={!action.ready} onClick={() => action.post({ type, params })}>
+        {labelOf(nearest.aim)}
       </button>
       <ActionError entity={entity} error={action.error} />
     </div>

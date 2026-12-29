@@ -6,6 +6,8 @@ import com.pessimisticit.scarcity.world.model.InvalidAction;
 import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.Stash;
 import com.pessimisticit.scarcity.world.model.WorldJson;
+import java.util.List;
+import java.util.Optional;
 
 /**
  * {@code pick-up}: takes {@code params.item} from a stash whose position is within {@link #REACH} of the entity's.
@@ -43,6 +45,18 @@ public final class PickUp extends ItemAction {
         if (distance > REACH) {
             throw new InvalidAction("item: " + distance + " away, more than the reach of " + REACH);
         }
+    }
+
+    @Override
+    public List<Params> choices(Actor self) {
+        return self.seen().stream().filter(Stash.class::isInstance)
+                .flatMap(stash -> self.areaView().itemsIn(stash.id()).stream()).map(Params::new).toList();
+    }
+
+    @Override
+    public Optional<Range> range(Params params, Actor self) {
+        return self.areaView().holderOf(params.item()).map(self.areaView()::peek)
+                .map(stash -> new Range(self.entity().position().distanceTo(stash.position()), REACH));
     }
 
     @Override

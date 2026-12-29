@@ -117,6 +117,31 @@ function byId(...ids: string[]) {
   return items.filter((candidate) => ids.includes(candidate.id));
 }
 
+/** What the server offers unless a test says otherwise. */
+function offers(...pairs: [string, string][]) {
+  return pairs.map(([type, id]) => ({ type, params: { item: id } }));
+}
+const everything = offers(
+  ...([
+    ['unequip', SWORD],
+    ['drop', SWORD],
+  ] as [string, string][]),
+  ...([
+    ['equip', CAP],
+    ['drop', CAP],
+  ] as [string, string][]),
+  ...([
+    ['unequip', CLUB],
+    ['drop', CLUB],
+  ] as [string, string][]),
+  ...([
+    ['pick-up', BUCKLER],
+    ['drink', POTION],
+  ] as [string, string][]),
+);
+const beyondReach = { type: 'pick-up', params: { item: AMULET }, distance: 1.5, reach: 1 };
+let offered: unknown[] = [];
+
 function accepted() {
   return json(200, { area: AREA, time: 11, logSeq: 9, version: 6 });
 }
@@ -135,10 +160,12 @@ function mockWorld(own = spectator(), active: unknown = myTurn, intent = accepte
     ...pageOf(NEAR, byId(BUCKLER)),
     ...pageOf(FAR, byId(AMULET)),
     [INTENTS]: intent,
+    'GET /api/world/options': () => json(200, { time: 10, options: offered }),
   });
 }
 
 beforeEach(() => {
+  offered = [...everything, { ...beyondReach, refusal: 'too-far' }];
   StubWebSocket.reset();
   vi.stubGlobal('WebSocket', StubWebSocket);
   vi.spyOn(console, 'debug').mockImplementation(() => {});
@@ -188,7 +215,7 @@ describe('the inventory panel', () => {
     expect(button(panel, 'Drop leather cap')).toBeEnabled();
   });
 
-  it('lists only the stash items within 1 m, each with Pick up', async () => {
+  it('lists what can be picked up from here, and not what is too far', async () => {
     mockWorld();
     const panel = await openPanel('Inventory');
     expect(within(panel).getByRole('heading', { name: 'On the ground' })).toBeInTheDocument();
@@ -234,18 +261,13 @@ describe('the inventory panel', () => {
     for (const each of within(panel).getAllByRole('button')) expect(each).toBeDisabled();
   });
 
-  it('disables a button whose action type the entity lacks', async () => {
-    mockWorld(spectator({ actions: ['step', 'wait', 'drop'] }));
+  it('offers only what the server says can be done', async () => {
+    offered = offers(['pick-up', BUCKLER], ['drop', CAP]);
+    mockWorld();
     const panel = await openPanel('Inventory');
-    expect(button(panel, 'Pick up buckler')).toBeDisabled();
-    expect(button(panel, 'Equip leather cap')).toBeDisabled();
     expect(button(panel, 'Drop leather cap')).toBeEnabled();
-  });
-
-  it('offers no Equip for an item whose slot the entity lacks', async () => {
-    mockWorld(spectator({ slots: ['hand.main'] }));
-    const panel = await openPanel('Inventory');
     expect(within(panel).queryByRole('button', { name: 'Equip leather cap' })).toBeNull();
+    expect(within(panel).queryByRole('button', { name: 'Drop short sword' })).toBeNull();
   });
 
   it('shows the server refusal', async () => {

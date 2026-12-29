@@ -99,14 +99,13 @@ view. Contracts: `docs/resources.md`, `docs/websocket.md`, `docs/actions.md`.
 - **Fog of war:** a cell or entity with `remembered: true` is out of sight, shown as
   last seen (`isRemembered`). Draw it dimmed, never act on it (no target, pick-up,
   move arrow or Follow), and never say what it does now, such as that it sleeps.
-  Remembered walls still block a strike.
-- **The server decides.** Controls offer only what the entity's `actions` hold
-  and what would be accepted now, but a refusal is always possible and is shown.
-  Rules mirrored for that (`inReach.ts`, `itemRules.ts`, `skillRules.ts` in
-  `src/game/control/`) must match the contract docs. Strike and throw odds come
-  from the server (`docs/actions.md`, "Odds"); never work them out here. The same
-  goes for the way somewhere, how near is near enough, when a walk or a rest to full is over ("Going
-  somewhere", "Resting until whole"), and where an entity went ("Where an entity is").
+- **The server decides.** Controls offer what `/api/world/options` says can be done now
+  (`docs/actions.md`, "Options"; `useOptions`, `choices.ts`): no reach, wall check or slot rule
+  here. A refusal is always possible and is shown. `skillRules.ts` in `src/game/control/` is
+  still a copy and must match the contract docs. Strike and throw odds come
+  from the server too ("Odds"); never work them out here. The same goes for the way somewhere,
+  how near is near enough, when a walk or a rest to full is over ("Going somewhere", "Resting
+  until whole"), and where an entity went ("Where an entity is").
 - **The user's turn** is `area.activeEntity.entity` being their entity, read
   from the cached area. Post one intent at a time, with `ifVersion`, and only once
   the view holds the version the last answer gave.

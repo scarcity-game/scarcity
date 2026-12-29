@@ -19,6 +19,7 @@ import java.util.SortedSet;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.function.Function;
+import java.util.stream.Stream;
 import tools.jackson.databind.node.ObjectNode;
 
 /**
@@ -176,6 +177,19 @@ public final class Catalogue {
     /** The actions {@code self} can take ({@link #listed}), in the order it lists them. */
     public List<Action<?>> actionsOf(Actor self) {
         return available(self).stream().<Action<?>>map(this::known).toList();
+    }
+
+    /**
+     * Every way {@code self} could act now if it were its turn, by the rules an intent is started by ({@link #start}),
+     * and those it only stands too far away for.
+     */
+    public List<Option> options(Actor self) {
+        return actionsOf(self).stream().flatMap(action -> choices(action, self))
+                .flatMap(bound -> bound.option(self).stream()).toList();
+    }
+
+    private static <P extends Record> Stream<BoundAction<P>> choices(Action<P> action, Actor self) {
+        return action.choices(self).stream().map(params -> new BoundAction<>(action, params));
     }
 
     /**
