@@ -32,7 +32,7 @@ public final class DreadWraith extends Spectre implements Undead {
                 .radius(0.29)
                 .hp(50.0)
                 .level(32.0)
-                .challenge(0.57)
+                .challenge(0.56)
                 .strength(7.0)
                 .dexterity(13.0)
                 .intelligence(12.0)

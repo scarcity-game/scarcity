@@ -1,7 +1,6 @@
 package com.pessimisticit.scarcity.combat.sim;
 
 import com.pessimisticit.scarcity.world.model.Progression;
-import com.pessimisticit.scarcity.world.model.mob.Mobs;
 import com.pessimisticit.scarcity.world.model.mob.Variant;
 import com.pessimisticit.scarcity.world.model.rules.Dungeon;
 import com.pessimisticit.scarcity.world.model.rules.SpawnTable;
@@ -15,6 +14,7 @@ import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.function.ToDoubleFunction;
 import java.util.stream.Collectors;
+import java.util.stream.DoubleStream;
 import java.util.stream.IntStream;
 
 /**
@@ -42,8 +42,21 @@ record Floors(Dungeon dungeon, Roster roster, int floors, int fights, long seed)
     /** The character's level on reaching each stop of the route, and mobs drawn for it. */
     private record Reached(Stop stop, double level, List<Variant> mobs, SplittableRandom rng) {
 
-        double mean(ToDoubleFunction<Variant> value) {
-            return mobs.stream().mapToDouble(value).average().orElseThrow();
+        double meanWorth() {
+            return mean(mobs.stream().mapToDouble(Variant::worth));
+        }
+
+        double meanLevel() {
+            return mean(mobs.stream().mapToDouble(Variant::level));
+        }
+
+        /** The share of the mobs that are {@link #DANGER} above the character. */
+        double danger() {
+            return mean(mobs.stream().mapToDouble(mob -> mob.level() >= DANGER * level ? 1.0 : 0.0));
+        }
+
+        private static double mean(DoubleStream values) {
+            return values.average().orElseThrow();
         }
     }
 
@@ -130,7 +143,7 @@ record Floors(Dungeon dungeon, Roster roster, int floors, int fights, long seed)
         for (Stop stop : route()) {
             Reached reached = new Reached(stop, level, stop.sample(root.split()), root.split());
             route.add(reached);
-            level = new Progression(level).advance(mobs * reached.mean(Variant::worth));
+            level = new Progression(level).advance(mobs * reached.meanWorth());
         }
         return route;
     }
@@ -138,10 +151,10 @@ record Floors(Dungeon dungeon, Roster roster, int floors, int fights, long seed)
     private String row(Reached reached, double mobs) {
         double level = reached.level();
         Map<String, Double> chances = reached.stop().chances();
-        double danger = reached.mean(mob -> mob.level() >= DANGER * level ? 1.0 : 0.0);
+        double danger = reached.danger();
         double rest = chances.values().stream().filter(chance -> chance < LISTED).mapToDouble(chance -> chance).sum();
         return String.format(Locale.ROOT, "| %s | %.1f | %.0f | %.1f | %.0f%% | %.1f%% | %s | %.0f%% |%n",
-                reached.stop().place(), level, mobs, reached.mean(Variant::level), 100 * wins(reached), 100 * danger,
+                reached.stop().place(), level, mobs, reached.meanLevel(), 100 * wins(reached), 100 * danger,
                 listed(chances), 100 * rest);
     }
 
@@ -173,7 +186,7 @@ record Floors(Dungeon dungeon, Roster roster, int floors, int fights, long seed)
                             .map(stop -> alone(stop, route)).toList();
                     text.append(String.format(Locale.ROOT, "| %s | %d | %s | %s | %s |%n",
                             wing.dungeonBranch().name(), entrance,
-                            joined(areas, "%.0f", each -> each.mean(Variant::level)),
+                            joined(areas, "%.0f", Reached::meanLevel),
                             joined(areas, "%.0f%%", each -> 100 * wins(each)),
                             listed(areas.getLast().stop().chances())));
                 }

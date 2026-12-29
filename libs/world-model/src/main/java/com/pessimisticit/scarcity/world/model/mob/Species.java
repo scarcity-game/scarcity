@@ -44,12 +44,22 @@ public abstract class Species extends Mob implements FactionMember {
     /** Unthinking: the microbe service. */
     protected static final String MICROBE = "microbe";
 
-    /** The powers of the level that the species' values grow with, fitted to them all ({@link #atLevel}). */
-    private static final double HP_GROWTH = 0.87;
+    /** The least and the most a mob's level is of its species': beyond them the species would say nothing. */
+    private static final double LEAST = 0.6;
+    private static final double MOST = 1.6;
+
+    /** And the most levels it is off: at high levels a few make another mob of it. */
+    private static final double LEVELS = 6.0;
+
+    /**
+     * The powers of the level that a mob's values grow with ({@link #atLevel}): about those the species follow, tuned
+     * so that one of another level is as hard for that level as its species is ({@code libs/combat-sim}, floors.md).
+     */
+    private static final double HP_GROWTH = 1.0;
     private static final double STRENGTH_GROWTH = 0.7;
-    private static final double DAMAGE_GROWTH = 0.67;
+    private static final double DAMAGE_GROWTH = 0.7;
     private static final double ARMOUR_GROWTH = 0.85;
-    private static final double SKILL_GROWTH = 0.66;
+    private static final double SKILL_GROWTH = 0.7;
 
     protected Species(String prototype, String name, String category) {
         super(prototype, name, category);
@@ -102,6 +112,18 @@ public abstract class Species extends Mob implements FactionMember {
      */
     public double fleesBelow() {
         return 0.3;
+    }
+
+    /** The lowest level a {@link Variant} of this species has. */
+    public final double leastLevel() {
+        double own = attributes().level();
+        return Math.max(LEAST * own, own - LEVELS);
+    }
+
+    /** The highest level a {@link Variant} of this species has. */
+    public final double mostLevel() {
+        double own = attributes().level();
+        return Math.min(Progression.MAX_LEVEL, Math.min(MOST * own, own + LEVELS));
     }
 
     /**

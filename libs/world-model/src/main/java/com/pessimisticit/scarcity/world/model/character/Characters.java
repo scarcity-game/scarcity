@@ -119,7 +119,7 @@ public final class Characters {
                 .withSpeed(varied(rng, profile.speed()))
                 .withRadius(varied(rng, profile.radius()))
                 .withVision(profile.vision())
-                .withAttributes(profile.attributes().vary(rng).withLevel(1.0))
+                .withAttributes(profile.attributes().withLevel(1.0).vary(rng))
                 .withDamageable(true)
                 .withHp(profile.hp())
                 .withMaxHp(profile.hp());

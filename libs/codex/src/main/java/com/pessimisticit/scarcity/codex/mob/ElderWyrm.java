@@ -33,7 +33,7 @@ public final class ElderWyrm extends Dragon implements Reptile {
                 .radius(1.3)
                 .hp(150.0)
                 .level(52.0)
-                .challenge(0.8)
+                .challenge(0.78)
                 .strength(24.0)
                 .dexterity(11.0)
                 .intelligence(16.0)

@@ -6,7 +6,6 @@ import com.pessimisticit.scarcity.world.model.mob.Species;
 import com.pessimisticit.scarcity.world.model.mob.Variant;
 import java.util.List;
 import java.util.Locale;
-import java.util.function.Function;
 
 /**
  * Whether a mob of another level or build is as hard for its level as its species is: experience takes that for
@@ -16,16 +15,18 @@ record Variants(Roster roster, long seed) {
 
     private static final int FIGHTS = 200;
 
-    /** One way to differ, of any species. */
-    private record Way(String name, Function<Species, Variant> of) {
+    /**
+     * One way to differ, of any species.
+     *
+     * @param toward how far its level is from its species' toward the highest it has, 1 being there; below 0 toward the
+     * lowest
+     */
+    private record Way(String name, double toward, Build build) {
 
-        static Way level(double times) {
-            return new Way(String.format(Locale.ROOT, "%.1f x its species' level", times), species ->
-                    new Variant(species, times * species.attributes().level(), Build.USUAL));
-        }
-
-        static Way build(Build build) {
-            return new Way(build.word(), species -> new Variant(species, species.attributes().level(), build));
+        Variant of(Species species) {
+            double own = species.attributes().level();
+            double end = toward < 0 ? species.leastLevel() : species.mostLevel();
+            return new Variant(species, own + Math.abs(toward) * (end - own), build);
         }
     }
 
@@ -40,8 +41,12 @@ record Variants(Roster roster, long seed) {
                 | a mob | a tenth are below | half | a tenth are above |
                 |---|---|---|---|
                 """);
-        List.of(Way.level(Variant.LEAST), Way.level(0.8), Way.level(1.25), Way.level(Variant.MOST),
-                Way.build(Build.HUGE), Way.build(Build.TINY)).forEach(way -> text.append(row(way)));
+        List.of(new Way("of the lowest level its species has", -1.0, Build.USUAL),
+                new Way("halfway there", -0.5, Build.USUAL),
+                new Way("halfway to the highest", 0.5, Build.USUAL),
+                new Way("of the highest", 1.0, Build.USUAL),
+                new Way(Build.HUGE.word(), 0.0, Build.HUGE),
+                new Way(Build.TINY.word(), 0.0, Build.TINY)).forEach(way -> text.append(row(way)));
         return text.toString();
     }
 
@@ -49,7 +54,7 @@ record Variants(Roster roster, long seed) {
         Challenge challenge = new Challenge(roster, FIGHTS, seed);
         List<Double> ratios = Mobs.standard().all().values().parallelStream()
                 .filter(species -> species.attributes().level() >= 2.0 && species.challenge() > Challenge.LEAST)
-                .map(species -> challenge.of(new Foe(way.of().apply(species))) / species.challenge())
+                .map(species -> challenge.of(new Foe(way.of(species))) / species.challenge())
                 .sorted().toList();
         return String.format(Locale.ROOT, "| %s | %.0f%% | %.0f%% | %.0f%% |%n", way.name(), at(ratios, 0.1),
                 at(ratios, 0.5), at(ratios, 0.9));

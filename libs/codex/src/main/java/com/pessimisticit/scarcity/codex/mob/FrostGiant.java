@@ -36,7 +36,7 @@ public final class FrostGiant extends Titan implements Giantkin {
                 .radius(1.0)
                 .hp(55.0)
                 .level(26.0)
-                .challenge(0.16)
+                .challenge(0.15)
                 .strength(14.0)
                 .dexterity(5.0)
                 .intelligence(4.0)

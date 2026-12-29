@@ -45,16 +45,15 @@ class AttributesTest {
     }
 
     @Test
-    void eachAttributeIsDrawnAroundThePrototypesInOrder() {
+    void eachButTheLevelIsDrawnAroundThePrototypesInOrder() {
         Attributes base = Prototypes.standard().get("mouse").attributes();
         Attributes varied = base.vary(new SplittableRandom(3));
 
         SplittableRandom rng = new SplittableRandom(3);
-        List<Double> expected = List.of(new Draws(rng).vary(1.0, Draws.VARIATION).value(),
-                new Draws(rng).vary(0.5, Draws.VARIATION).value(), new Draws(rng).vary(4.0, Draws.VARIATION).value(),
-                new Draws(rng).vary(1.0, Draws.VARIATION).value());
-        assertThat(varied).isEqualTo(new Attributes(expected.get(0), expected.get(1), expected.get(2),
-                expected.get(3)));
+        List<Double> expected = List.of(new Draws(rng).vary(0.5, Draws.VARIATION).value(),
+                new Draws(rng).vary(4.0, Draws.VARIATION).value(), new Draws(rng).vary(1.0, Draws.VARIATION).value());
+        assertThat(varied).as("the level isn't drawn").isEqualTo(new Attributes(base.level(), expected.get(0),
+                expected.get(1), expected.get(2)));
         assertThat(varied).isNotEqualTo(base);
     }
 

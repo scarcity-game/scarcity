@@ -72,12 +72,13 @@ public record Attributes(double level, double strength, double dexterity, double
 
     /**
      * These attributes varied as a generated resource's are ({@link Draws#vary}, sd
-     * {@link Draws#VARIATION} of each), drawn in the order level, strength, dexterity, intelligence.
+     * {@link Draws#VARIATION} of each), drawn in the order strength, dexterity, intelligence. The level stays: a mob's
+     * is drawn with all that follows from it ({@code Species.withLevelVaried}), and a character starts at 1.
      */
     public Attributes vary(RandomGenerator rng) {
         Draws draws = new Draws(rng);
         return new Attributes(
-                draws.vary(level, Draws.VARIATION).value(),
+                level,
                 draws.vary(strength, Draws.VARIATION).value(),
                 draws.vary(dexterity, Draws.VARIATION).value(),
                 draws.vary(intelligence, Draws.VARIATION).value());

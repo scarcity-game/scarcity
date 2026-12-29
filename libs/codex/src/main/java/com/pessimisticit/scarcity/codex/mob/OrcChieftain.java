@@ -37,7 +37,7 @@ public final class OrcChieftain extends Humanoid implements Goblinkin {
                 .radius(0.3)
                 .hp(28.0)
                 .level(13.0)
-                .challenge(0.41)
+                .challenge(0.42)
                 .strength(7.0)
                 .dexterity(6.0)
                 .intelligence(3.0)

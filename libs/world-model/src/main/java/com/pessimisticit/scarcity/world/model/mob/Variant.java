@@ -15,19 +15,15 @@ import java.util.stream.Stream;
  */
 public record Variant(Species species, double level, Build build) {
 
-    /** The least and the most a mob's level is of its species': beyond them the species would say nothing. */
-    public static final double LEAST = 0.6;
-    public static final double MOST = 1.6;
-
     /** How far a mob's level is drawn from its species' toward the one its floor is meant for, on a log scale. */
     private static final double PULL = 0.5;
 
-    /** The sd of its level about that, on a log scale. */
+    /** The sd of its level about that, as a share of the whole range, on a log scale. */
     private static final double SPREAD = 0.15;
 
-    private static final double WEAK = 0.8;
-    private static final double STRONG = 1.25;
-    private static final double MIGHTY = 1.45;
+    /** How far toward the end of the range its level is for its name to say so, on a log scale. */
+    private static final double WORTH_A_WORD = 0.45;
+    private static final double MIGHTY = 0.8;
 
     public Variant {
         Check.of("species").required(species);
@@ -46,10 +42,11 @@ public record Variant(Species species, double level, Build build) {
      */
     public static Variant draw(RandomGenerator rng, Species species, double meant, double maxRadius) {
         double own = species.attributes().level();
-        double least = Math.log(LEAST);
-        double most = Math.log(Math.min(MOST, Progression.MAX_LEVEL / own));
+        double least = Math.log(species.leastLevel() / own);
+        double most = Math.log(species.mostLevel() / own);
         double mean = Math.clamp(PULL * Math.log(meant / own), least, most);
-        double level = own * Math.exp(new Draws(rng).truncatedGaussian(mean, SPREAD, least, most).value());
+        double level = own * Math.exp(
+                new Draws(rng).truncatedGaussian(mean, SPREAD * (most - least), least, most).value());
         Build build = Build.values()[new Draws(rng).categorical(
                 Stream.of(Build.values()).map(Build::chance).toList()).value()];
         Variant drawn = new Variant(species, level, build);
@@ -68,14 +65,15 @@ public record Variant(Species species, double level, Build build) {
     }
 
     private String strength() {
-        double ratio = level / species.attributes().level();
-        if (ratio <= WEAK) {
-            return "weak";
+        double off = Math.log(level / species.attributes().level());
+        if (off < 0) {
+            return off <= WORTH_A_WORD * Math.log(species.leastLevel() / species.attributes().level()) ? "weak" : "";
         }
-        if (ratio < STRONG) {
+        double share = off / Math.log(species.mostLevel() / species.attributes().level());
+        if (share < WORTH_A_WORD) {
             return "";
         }
-        return ratio < MIGHTY ? "strong" : "mighty";
+        return share < MIGHTY ? "strong" : "mighty";
     }
 
     /** What a new mob of it is made from, each of its values varied: the prototype, scaled and named. */
