@@ -22,28 +22,28 @@ class ChooserTest {
         assertThat(chooser.eligible(List.of("throw", "fly", "step"))).extracting(Choice::name)
                 .containsExactly("step", "throw");
         for (int i = 0; i < 100; i++) {
-            Pick pick = chooser.pick(List.of("throw", "fly", "step")).orElseThrow();
+            Pick pick = chooser.pick(chooser.eligible(List.of("throw", "fly", "step"))).orElseThrow();
             assertThat(pick.names()).containsExactly("step", "throw");
         }
-        assertThat(chooser.pick(List.of("fly"))).isEmpty();
+        assertThat(chooser.pick(chooser.eligible(List.of("fly")))).isEmpty();
         assertThat(chooser.pick(List.of())).isEmpty();
     }
 
     @Test
     void onlyFeasibleChoicesAreDrawnFrom() {
         Chooser chooser = Fixtures.chooser(Fixtures.WEIGHTS, 7);
-        Pick pick = chooser.pick(ALL, choice -> choice.name().equals("wait")).orElseThrow();
+        Pick pick = chooser.pick(chooser.eligible(List.of("wait"))).orElseThrow();
         assertThat(pick.names()).containsExactly("wait");
         assertThat(pick.choice().name()).isEqualTo("wait");
-        assertThat(chooser.pick(ALL, choice -> false)).isEmpty();
+        assertThat(chooser.pick(List.of())).isEmpty();
     }
 
     @Test
     void aChoiceInfeasibleOnceIsACandidateAgainNextTime() {
         Chooser chooser = Fixtures.chooser(Fixtures.WEIGHTS, 7);
-        assertThat(chooser.pick(ALL, choice -> !choice.name().equals("step")).orElseThrow().names())
+        assertThat(chooser.pick(chooser.eligible(List.of("throw", "wait"))).orElseThrow().names())
                 .containsExactly("wait", "throw");
-        assertThat(chooser.pick(ALL).orElseThrow().names()).containsExactly("step", "wait", "throw");
+        assertThat(chooser.pick(chooser.eligible(ALL)).orElseThrow().names()).containsExactly("step", "wait", "throw");
     }
 
     @Test
@@ -53,7 +53,7 @@ class ChooserTest {
         Map<String, Integer> counts = new HashMap<>();
         int draws = 10_000;
         for (int i = 0; i < draws; i++) {
-            Pick pick = chooser.pick(ALL).orElseThrow();
+            Pick pick = chooser.pick(chooser.eligible(ALL)).orElseThrow();
             assertThat(pick.names()).containsExactly("step", "wait", "throw");
             assertThat(pick.choice().name()).as("one categorical draw by weight per pick")
                     .isEqualTo(pick.names().get(new Draws(same).categorical(List.of(2.0, 1.0, 1.0)).value()));
@@ -70,8 +70,8 @@ class ChooserTest {
         Chooser first = Fixtures.chooser(Fixtures.WEIGHTS, 99);
         Chooser second = Fixtures.chooser(Fixtures.WEIGHTS, 99);
         for (int i = 0; i < 100; i++) {
-            assertThat(first.pick(ALL).orElseThrow().choice().name())
-                    .isEqualTo(second.pick(ALL).orElseThrow().choice().name());
+            assertThat(first.pick(first.eligible(ALL)).orElseThrow().choice().name())
+                    .isEqualTo(second.pick(second.eligible(ALL)).orElseThrow().choice().name());
         }
     }
 
@@ -80,7 +80,7 @@ class ChooserTest {
         Chooser chooser = Fixtures.chooser(Map.of("wait", 1.0, "step", 0.0), 7);
         assertThat(chooser.eligible(ALL)).extracting(Choice::name).containsExactly("wait");
         for (int i = 0; i < 100; i++) {
-            assertThat(chooser.pick(ALL).orElseThrow().names()).containsExactly("wait");
+            assertThat(chooser.pick(chooser.eligible(ALL)).orElseThrow().names()).containsExactly("wait");
         }
     }
 

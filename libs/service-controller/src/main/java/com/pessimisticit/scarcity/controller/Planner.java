@@ -75,7 +75,8 @@ public final class Planner {
         for (Choice choice : chooser.eligible(self.actions())) {
             plans.put(choice, plan(choice, situation));
         }
-        Optional<Pick> pick = chooser.pick(self.actions(), choice -> plans.get(choice).feasible());
+        Optional<Pick> pick = chooser.pick(
+                plans.keySet().stream().filter(choice -> plans.get(choice).feasible()).toList());
         if (pick.isEmpty()) {
             LOG.debug("{} has no feasible choice among its actions {}", self.id(), self.actions());
             return fallback(self, "no feasible choice", considered(plans));

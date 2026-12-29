@@ -4,14 +4,15 @@ import com.pessimisticit.scarcity.world.model.ActionSpec;
 import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.Entity;
+import com.pessimisticit.scarcity.world.model.ResourceKind;
 import com.pessimisticit.scarcity.world.model.WorldJson;
 import java.io.IOException;
-import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.http.client.ClientHttpResponse;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import tools.jackson.databind.JsonNode;
@@ -55,16 +56,12 @@ public class World {
 
     /** The entity {@code id} as world holds it now. */
     public Entity entity(String id) {
-        JsonNode body = http.get().uri("/api/world/resources/{id}", id)
-                .exchange((request, response) -> read(response.getStatusCode().value(), response.getBody()));
-        return WorldJson.MODEL.fromJson(body, Entity.class);
+        return WorldJson.MODEL.fromJson(get("/api/world/resources/{id}", id), Entity.class);
     }
 
     /** The area {@code id} as world holds it now (its size, its time, who is up). */
     public Area area(String id) {
-        JsonNode body = http.get().uri("/api/world/resources/{id}", id)
-                .exchange((request, response) -> read(response.getStatusCode().value(), response.getBody()));
-        return WorldJson.MODEL.fromJson(body, Area.class);
+        return WorldJson.MODEL.fromJson(get("/api/world/resources/{id}", id), Area.class);
     }
 
     /**
@@ -73,7 +70,7 @@ public class World {
      * or a page comes back empty or short).
      */
     public List<Entity> entities(String id) {
-        return children(id, "entity", Entity.class);
+        return children(id, ResourceKind.ENTITY, Entity.class);
     }
 
     /**
@@ -81,21 +78,23 @@ public class World {
      * of it, as {@link #entities} reads them.
      */
     public List<Cell> cells(String id) {
-        return children(id, "cell", Cell.class);
+        return children(id, ResourceKind.CELL, Cell.class);
     }
 
-    private <T> List<T> children(String id, String type, Class<T> kind) {
+    private <T> List<T> children(String id, ResourceKind resourceKind, Class<T> type) {
         List<T> found = new ArrayList<>();
-        for (int page = 0;; page++) {
-            JsonNode body = http.get()
-                    .uri("/api/world/resources/{id}/children?type={type}&page={page}&size={size}", id, type, page, PAGE)
-                    .exchange((request, response) -> read(response.getStatusCode().value(), response.getBody()));
-            JsonNode items = body.path("items");
-            items.forEach(item -> found.add(WorldJson.MODEL.fromJson(item, kind)));
-            if (items.size() < PAGE || found.size() >= body.path("total").asLong()) {
-                return List.copyOf(found);
-            }
-        }
+        JsonNode body;
+        int page = 0;
+        do {
+            body = get("/api/world/resources/{id}/children?type={type}&page={page}&size={size}", id,
+                    resourceKind.prefix(), page++, PAGE);
+            body.path("items").forEach(item -> found.add(WorldJson.MODEL.fromJson(item, type)));
+        } while (body.path("items").size() == PAGE && found.size() < body.path("total").asLong());
+        return List.copyOf(found);
+    }
+
+    private JsonNode get(String uri, Object... variables) {
+        return http.get().uri(uri, variables).exchange((_, response) -> read(response));
     }
 
     /** Posts an intent; returns world's 200 body ({@code area, time, logSeq, version}). */
@@ -103,11 +102,12 @@ public class World {
         return http.post().uri("/api/world/intents")
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(WorldJson.MODEL.toJson(intent))
-                .exchange((request, response) -> read(response.getStatusCode().value(), response.getBody()));
+                .exchange((_, response) -> read(response));
     }
 
-    private JsonNode read(int status, InputStream body) throws IOException {
-        String text = new String(body.readAllBytes(), StandardCharsets.UTF_8);
+    private JsonNode read(ClientHttpResponse response) throws IOException {
+        int status = response.getStatusCode().value();
+        String text = new String(response.getBody().readAllBytes(), StandardCharsets.UTF_8);
         if (status == UNAUTHORIZED) {
             serviceToken.renew();
         }

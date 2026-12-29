@@ -3,7 +3,6 @@ package com.pessimisticit.scarcity.controller;
 import io.micrometer.observation.Observation;
 import io.micrometer.observation.ObservationRegistry;
 import jakarta.annotation.PreDestroy;
-import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -33,10 +32,15 @@ import org.springframework.stereotype.Component;
 public class Turns {
 
     private static final Logger LOG = LoggerFactory.getLogger(Turns.class);
-    /** Outcomes after which a repeat of the same turn is ignored. */
-    private static final Set<Outcome> TURN_OUTCOMES_THAT_INDICATE_NOT_TO_RETRY =
-            EnumSet.of(Outcome.OK, Outcome.FALLBACK, Outcome.CONFLICT, Outcome.STALE, Outcome.RESTING);
     private static final long STOP_TIMEOUT_SECONDS = 5;
+
+    /** One entity's turn at one version. */
+    private record Playing(String entity, long version) {
+
+        static Playing of(TurnFrame turn) {
+            return new Playing(turn.entity(), turn.version());
+        }
+    }
 
     private final Player player;
     private final ObservationRegistry observations;
@@ -45,8 +49,8 @@ public class Turns {
     private final ScheduledExecutorService thread;
     /** entity → the last version played whose turn is not to be retried. */
     private final Map<String, Long> lastPlayed;
-    /** The turns scheduled or being played, as entity@version. */
-    private final Set<String> playing;
+    /** The turns scheduled or being played. */
+    private final Set<Playing> playing;
 
     @Autowired
     public Turns(Player player, ObservationRegistry observations, ControllerProperties controllerProperties,
@@ -78,7 +82,7 @@ public class Turns {
     public synchronized void offer(TurnFrame turn) {
         Long last = lastPlayed.get(turn.entity());
         boolean alreadyDone = (last != null) && (last == turn.version());
-        boolean alreadyPlaying = !playing.add(key(turn));
+        boolean alreadyPlaying = !playing.add(Playing.of(turn));
         if (alreadyDone || alreadyPlaying) {
             return;
         }
@@ -93,8 +97,8 @@ public class Turns {
     private void play(TurnFrame turn) {
         Outcome outcome = observed(turn);
         synchronized (this) {
-            playing.remove(key(turn));
-            if (TURN_OUTCOMES_THAT_INDICATE_NOT_TO_RETRY.contains(outcome)) {
+            playing.remove(Playing.of(turn));
+            if (outcome.settled()) {
                 lastPlayed.put(turn.entity(), turn.version());
             }
         }
@@ -107,10 +111,6 @@ public class Turns {
             observation.lowCardinalityKeyValue("outcome", outcome.tag());
             return outcome;
         });
-    }
-
-    private static String key(TurnFrame turn) {
-        return turn.entity() + "@" + turn.version();
     }
 
     @PreDestroy

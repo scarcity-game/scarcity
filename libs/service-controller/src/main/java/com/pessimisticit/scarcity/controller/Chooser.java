@@ -20,13 +20,6 @@ import org.springframework.stereotype.Service;
 @Service
 public class Chooser {
 
-    /** Which of the eligible choices may be drawn now. */
-    @FunctionalInterface
-    public interface Feasibility {
-
-        boolean allows(Choice choice);
-    }
-
     private final List<Choice> choices;
     private final Map<Choice, Double> weights;
     private final RandomGenerator rng;
@@ -68,29 +61,13 @@ public class Chooser {
         return List.copyOf(eligible);
     }
 
-    /** The next pick among the {@link #eligible} choices for {@code actions}, or empty if there are none. */
-    public Optional<Pick> pick(Collection<String> actions) {
-        return pick(actions, choice -> true);
-    }
-
-    /**
-     * The next pick among the {@link #eligible} choices for {@code actions} that {@code feasibility}
-     * allows, or empty if none is.
-     */
-    public synchronized Optional<Pick> pick(Collection<String> actions, Feasibility feasibility) {
-        List<Choice> open = new ArrayList<>();
-        List<Double> openWeights = new ArrayList<>();
-        for (Choice choice : eligible(actions)) {
-            if (feasibility.allows(choice)) {
-                open.add(choice);
-                openWeights.add(weights.get(choice));
-            }
-        }
-        if (open.isEmpty()) {
+    /** The next pick among {@code feasible}, some of the {@link #eligible} choices, or empty if there are none. */
+    public synchronized Optional<Pick> pick(List<Choice> feasible) {
+        if (feasible.isEmpty()) {
             return Optional.empty();
         }
-        int index = new Draws(rng).categorical(openWeights).value();
-        return Optional.of(new Pick(open.get(index), open.stream().map(Choice::name).toList()));
+        int index = new Draws(rng).categorical(feasible.stream().map(weights::get).toList()).value();
+        return Optional.of(new Pick(feasible.get(index), feasible.stream().map(Choice::name).toList()));
     }
 
     /**

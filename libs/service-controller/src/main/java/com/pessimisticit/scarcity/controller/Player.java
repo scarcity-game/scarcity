@@ -2,15 +2,11 @@ package com.pessimisticit.scarcity.controller;
 
 import com.pessimisticit.scarcity.controller.World.Intent;
 import com.pessimisticit.scarcity.controller.World.WorldStatus;
-import com.pessimisticit.scarcity.world.model.Area;
-import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Turn;
-import com.pessimisticit.scarcity.world.model.rules.AreaView;
+import com.pessimisticit.scarcity.world.model.TurnAnswer;
 import java.time.Instant;
 import java.util.HashSet;
-import java.util.LinkedHashMap;
-import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import org.slf4j.Logger;
@@ -106,7 +102,8 @@ public class Player {
                     self.version(), turn.version());
             return Outcome.STALE;
         }
-        Planner.Decision decision = planner.decide(situation(turn, self));
+        Planner.Decision decision = planner.decide(Choice.Situation.of(turn, self,
+                world.entities(turn.area()), world.cells(turn.area())));
         return switch (decision.kind()) {
             case UNAVAILABLE -> Outcome.UNAVAILABLE;
             case FALLBACK -> postFallback(self, decision);
@@ -135,31 +132,12 @@ public class Player {
         return up;
     }
 
-    /**
-     * The turn as the entity sees it: its area's entities and cells read once, the entity itself as just
-     * read, each wall resolved against its cell.
-     */
-    private Choice.Situation situation(TurnFrame turn, Entity self) {
-        Map<String, Entity> entities = new LinkedHashMap<>();
-        world.entities(turn.area()).forEach(entity -> entities.put(entity.id(), entity));
-        entities.put(self.id(), self);
-        Map<String, Cell> cells = new LinkedHashMap<>();
-        world.cells(turn.area()).forEach(cell -> cells.put(cell.id(), cell));
-        // Planning reads only the entities and cells, so the area's own state isn't read.
-        AreaView view = AreaView.of(turn.area(), new Area(turn.area(), turn.since()), entities, cells);
-        return new Choice.Situation(turn, self, view);
-    }
-
     private Outcome post(Entity self, Planner.Decision decision) {
-        try {
-            world.post(intent(self, decision));
-        } catch (WorldStatus e) {
-            if (e.status() == UNPROCESSABLE) {
-                warnOnce(decision.choice(), e.error());
-                return decision.isWait() ? Outcome.INVALID
-                        : postFallback(self, planner.fallback(self, "rejected: " + e.error(), null));
-            }
-            throw e;
+        Optional<String> rejection = rejection(self, decision);
+        if (rejection.isPresent()) {
+            warnOnce(decision.choice(), rejection.get());
+            return decision.isWait() ? Outcome.INVALID
+                    : postFallback(self, planner.fallback(self, "rejected: " + rejection.get(), null));
         }
         LOG.debug("{} at version {}: {}", self.id(), self.version(), decision.answer().actionSpec().type());
         return Outcome.OK;
@@ -175,21 +153,27 @@ public class Player {
         if (decision.kind() == Planner.Kind.UNAVAILABLE) {
             return Outcome.UNAVAILABLE;
         }
-        try {
-            world.post(intent(self, decision));
-        } catch (WorldStatus e) {
-            if (e.status() == UNPROCESSABLE) {
-                LOG.warn("{}: even the fallback wait was rejected: {}", self.id(), e.error());
-                return Outcome.INVALID;
-            }
-            throw e;
+        Optional<String> rejection = rejection(self, decision);
+        if (rejection.isPresent()) {
+            LOG.warn("{}: even the fallback wait was rejected: {}", self.id(), rejection.get());
+            return Outcome.INVALID;
         }
         LOG.debug("{} at version {}: waiting instead", self.id(), self.version());
         return Outcome.FALLBACK;
     }
 
-    private static Intent intent(Entity self, Planner.Decision decision) {
-        return new Intent(self.id(), decision.answer().actionSpec(), self.version(), decision.answer().reported());
+    /** Posts the decision's answer; why world rejected it (422), or empty when it took it. */
+    private Optional<String> rejection(Entity self, Planner.Decision decision) {
+        TurnAnswer answer = decision.answer();
+        try {
+            world.post(new Intent(self.id(), answer.actionSpec(), self.version(), answer.reported()));
+            return Optional.empty();
+        } catch (WorldStatus e) {
+            if (e.status() == UNPROCESSABLE) {
+                return Optional.of(e.error());
+            }
+            throw e;
+        }
     }
 
     private void warnOnce(Choice choice, String reason) {
